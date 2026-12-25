@@ -1674,7 +1674,7 @@ journal.cli.host.parser.mcp.oauth.invalid.mcp.oauth.command.value = { $command }
 
 journal.cli.host.parser.mcp.oauth.the.following.arguments.are.required.list.revoke = { $command }: エラー: 次の引数が必要です: { $literal }、{ $literal_2 }
 
-journal.cli.host.parser.mcp.pairing.expected.optional.door.local.lan.solstone.me.hostname.argument = { $command }: エラー: 任意の{ $syntax }引数が必要です
+journal.cli.host.parser.mcp.pairing.expected.optional.door.local.lan.solstone.me.hostname.argument = { $command }: エラー: 指定できる引数は{ $syntax } (任意)だけです
 
 journal.cli.host.parser.mcp.pairing.invalid.mcp.pairing.command.value = { $command }: エラー: 無効な{ $term } pairingコマンド: { $value }
 
@@ -1748,7 +1748,7 @@ journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.none
 
 journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command }: エラー: { $flag }または{ $flag_2 }のどちらかが必要です
 
-journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command }: エラー: { $flag }または{ $flag_2 }のいずれかを指定してください（両方は不可）
+journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command }: エラー: { $flag }または{ $flag_2 }のいずれかを指定してください (両方は不可)
 
 journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: エラー: トークンラベルは空にできません
 
@@ -1770,7 +1770,7 @@ journal.cli.host.parser.mcp.token.the.following.arguments.are.required.create.li
 
 journal.cli.host.parser.schedule.unrecognized.arguments.arguments = { $command }: エラー: 認識できない引数: { $arguments }
 
-journal.cli.host.parser.spl.invalid.choice.choose.from.service.value = { $command }: エラー: 無効な選択肢: { $value }（{ $literal }から選択）
+journal.cli.host.parser.spl.invalid.choice.choose.from.service.value = { $command }: エラー: 無効な選択肢: { $value } ({ $literal }から選択)
 
 journal.cli.host.parser.spl.the.following.arguments.are.required.service = { $command }: エラー: 次の引数が必要です: { $literal }
 
@@ -1782,7 +1782,7 @@ journal.cli.host.parser.supervisor.argument.direct.port.expected.one.argument = 
 
 journal.cli.host.parser.supervisor.argument.direct.port.invalid.int.value = { $command }: エラー: 引数{ $flag }: 無効な整数値です
 
-journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: エラー: 日付は8桁（{ $argument }）である必要があります。指定値: { $value }
+journal.cli.host.parser.validate.day.day.must.be.eight.digits.yyyymmdd.got.value = { $command }: エラー: 日付は8桁 ({ $argument })である必要があります。指定値: { $value }
 
 journal.cli.host.process.admission = ジャーナルのプロセスの受け入れ判定に失敗しました: { $error }
 
@@ -1818,9 +1818,9 @@ journal.cli.host.schedule.help = usage: { $syntax }{ $line_break }{ $line_break 
 
 journal.cli.host.schedule.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }統合observeファイル処理{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }待ち受ける代わりに指定した日（{ $argument }形式）のファイルを処理する{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }{ $flag }使用時の画面説明の最大同時実行数（デフォルト: 1）{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }既存の画面または音声の出力を削除して再処理する（{ $flag }が必要）{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }指定した区間に絞り込む（{ $argument_19 }形式、{ $flag }が必要）{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }指定したストリームに絞り込む（{ $flag }が必要）{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }変更を加えずに、処理（{ $flag_14 }指定時は削除）される内容を表示する{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }デバッグログをオンにする{ $line_break }
+journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }observeファイルの統合処理{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }待ち受ける代わりに指定した日 ({ $argument }形式)のファイルを処理する{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }{ $flag }使用時の画面説明の最大同時実行数 (デフォルト: 1){ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }既存の画面または音声の出力を削除して再処理する ({ $flag }が必要){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }指定した区間に絞り込む ({ $argument_19 }形式、{ $flag }が必要){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }指定したストリームに絞り込む ({ $flag }が必要){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }変更を加えずに、処理 ({ $flag_14 }指定時は削除)される内容を表示する{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }デバッグログをオンにする{ $line_break }
 
-journal.cli.host.sense.sense.batch.failed = senseのバッチに失敗しました: { $error }
+journal.cli.host.sense.sense.batch.failed = senseのバッチ処理に失敗しました: { $error }
 
 journal.cli.host.sense.sense.parent.loss.admission.failed = senseの親プロセス消失時の受け入れ判定に失敗しました: { $error }
 
@@ -1852,9 +1852,9 @@ journal.cli.host.service.could.not.verify.the.solstone.setup.storage = { $solsto
 
 journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = サービスがこのジャーナルを使っているか確認できませんでした。保存済みの場所を更新するには"{ $setup }"を実行してください。
 
-journal.cli.host.service.create.service.directory = サービスディレクトリを作成: { $source }
+journal.cli.host.service.create.service.directory = サービスディレクトリを作成できませんでした: { $source }
 
-journal.cli.host.service.create.service.health.directory = サービスのシステム状態ディレクトリを作成: { $source }
+journal.cli.host.service.create.service.health.directory = サービスのシステム状態ディレクトリを作成できませんでした: { $source }
 
 journal.cli.host.service.duplicate.systemd.property = 重複した{ $systemd }プロパティ: { $key }
 
@@ -1866,13 +1866,13 @@ journal.cli.host.service.executable.parent = 実行ファイルの親ディレ�
 
 journal.cli.host.service.incomplete.systemd.property.set = 不完全な{ $systemd }プロパティセット
 
-journal.cli.host.service.inspect.launchd.directory = { $launchd }ディレクトリを調べる: { $error }
+journal.cli.host.service.inspect.launchd.directory = { $launchd }ディレクトリを調べられませんでした: { $error }
 
-journal.cli.host.service.inspect.service.directory = サービスディレクトリを調べる: { $error }
+journal.cli.host.service.inspect.service.directory = サービスディレクトリを調べられませんでした: { $error }
 
-journal.cli.host.service.inspect.service.health.directory = サービスのシステム状態ディレクトリを調べる: { $error }
+journal.cli.host.service.inspect.service.health.directory = サービスのシステム状態ディレクトリを調べられませんでした: { $error }
 
-journal.cli.host.service.inspect.service.journal.root = サービスのジャーナルのルートを調べる: { $error }
+journal.cli.host.service.inspect.service.journal.root = サービスのジャーナルのルートを調べられませんでした: { $error }
 
 journal.cli.host.service.installation.changed.while.waiting.for.the.new.journal.folder = ジャーナルのフォルダを切り替えている間にインストールが変わりました
 
@@ -1884,7 +1884,7 @@ journal.cli.host.service.launchd.observation.was.not.utf = { $launchd }の確認
 
 journal.cli.host.service.launchd.omitted.or.malformed.arguments = { $launchd }の引数が省略されているか形式が正しくありません
 
-journal.cli.host.service.launchd.omitted.the.runtime.state = { $launchd }がランタイム状態を省略しました
+journal.cli.host.service.launchd.omitted.the.runtime.state = { $launchd }の出力にランタイム状態が含まれていません
 
 journal.cli.host.service.malformed.systemd.property = 形式が正しくない{ $systemd }プロパティ
 
@@ -1942,13 +1942,13 @@ journal.cli.host.service.read = 読み取り: { $error }
 
 journal.cli.host.service.ready.timeout = 120秒以内にサービスの準備ができませんでした
 
-journal.cli.host.service.recheck.stale.launchd.unit = 古い{ $launchd }ユニットを再確認: { $error }
+journal.cli.host.service.recheck.stale.launchd.unit = 古い{ $launchd }ユニットを再確認できませんでした: { $error }
 
-journal.cli.host.service.refused.agent.other = `{ $command }`は実行されませんでした: このlaunch agentはジャーナルが管理しているものではありません。ジャーナルはそのまま残しました。
+journal.cli.host.service.refused.agent.other = `{ $command }`は実行されませんでした: このlaunch agentはジャーナルが管理しているものではありません。ジャーナルは何も変更していません。
 
-journal.cli.host.service.refused.agent.program = `{ $command }`は実行されませんでした: このlaunch agentのプログラムはジャーナルのランチャーではありません。ジャーナルはそのまま残しました。
+journal.cli.host.service.refused.agent.program = `{ $command }`は実行されませんでした: このlaunch agentのプログラムはジャーナルのランチャーではありません。ジャーナルは何も変更していません。
 
-journal.cli.host.service.refused.file = `{ $command }`は実行されませんでした: { $path }はジャーナルが作成したサービスファイルではありません。ジャーナルはそのまま残しました。
+journal.cli.host.service.refused.file = `{ $command }`は実行されませんでした: { $path }はジャーナルが作成したサービスファイルではありません。ジャーナルは何も変更していません。
 
 journal.cli.host.service.refused.restart.agent = 意図したものであれば、自分で`{ $step }`を使ってサービスを再起動してください。
 
@@ -1956,19 +1956,19 @@ journal.cli.host.service.refused.restart.unit = 意図したものであれば�
 
 journal.cli.host.service.refused.run = 意図したものであれば、自分で`{ $step }`を実行してください。
 
-journal.cli.host.service.refused.unit.dropin = `{ $command }`は実行されませんでした: ユニットに、ジャーナルが書いていないドロップインがあります。ジャーナルはそのまま残しました。
+journal.cli.host.service.refused.unit.dropin = `{ $command }`は実行されませんでした: ユニットに、ジャーナルが書いていないドロップインがあります。ジャーナルは何も変更していません。
 
-journal.cli.host.service.refused.unit.file = `{ $command }`は実行されませんでした: ユニットファイルはジャーナルが管理しているものではありません。ジャーナルはそのまま残しました。
+journal.cli.host.service.refused.unit.file = `{ $command }`は実行されませんでした: ユニットファイルはジャーナルが管理しているものではありません。ジャーナルは何も変更していません。
 
-journal.cli.host.service.refused.unit.launcher = `{ $command }`は実行されませんでした: ユニットの{ $exec_start }はジャーナルのランチャーではありません。ジャーナルはそのまま残しました。
+journal.cli.host.service.refused.unit.launcher = `{ $command }`は実行されませんでした: ユニットの{ $exec_start }はジャーナルのランチャーではありません。ジャーナルは何も変更していません。
 
-journal.cli.host.service.refused.unit.name = `{ $command }`は実行されませんでした: この名前には別のユニットが応答します。ジャーナルはそのまま残しました。
+journal.cli.host.service.refused.unit.name = `{ $command }`は実行されませんでした: この名前には別のユニットが応答します。ジャーナルは何も変更していません。
 
-journal.cli.host.service.refused.unit.state = `{ $command }`は実行されませんでした: ユニットが想定外の状態にあります。ジャーナルはそのまま残しました。
+journal.cli.host.service.refused.unit.state = `{ $command }`は実行されませんでした: ユニットが想定外の状態にあります。ジャーナルは何も変更していません。
 
-journal.cli.host.service.remove.service.unit = サービスユニットを削除: { $error }
+journal.cli.host.service.remove.service.unit = サービスユニットを削除できませんでした: { $error }
 
-journal.cli.host.service.remove.stale.launchd.unit = 古い{ $launchd }ユニットを削除: { $error }
+journal.cli.host.service.remove.stale.launchd.unit = 古い{ $launchd }ユニットを削除できませんでした: { $error }
 
 journal.cli.host.service.removed = { $path }を削除しました
 
@@ -1990,9 +1990,9 @@ journal.cli.host.service.route.repair.service.unit.is.not.utf = 経路修復の�
 
 journal.cli.host.service.run.solstone.journal.setup.or.solstone.journal.service.install = インストールするには"{ $setup }"または"{ $install }"を実行してください。
 
-journal.cli.host.service.scan.launchd.directory = { $launchd }ディレクトリを走査: { $error }
+journal.cli.host.service.scan.launchd.directory = { $launchd }ディレクトリを走査できませんでした: { $error }
 
-journal.cli.host.service.scan.launchd.entry = { $launchd }項目を走査: { $error }
+journal.cli.host.service.scan.launchd.entry = { $launchd }項目を走査できませんでした: { $error }
 
 journal.cli.host.service.service.became.active.during.the.journal.folder.change = ジャーナルのフォルダ変更中にサービスがアクティブになりました
 
@@ -2018,7 +2018,7 @@ journal.cli.host.service.service.home = サービスホーム: { $error }
 
 journal.cli.host.service.service.install.could.not.resolve.journal = サービスのインストール: ジャーナルを解決できませんでした
 
-journal.cli.host.service.service.install.current.executable.has.no.directory = サービスのインストール: 実行ファイルにディレクトリがありません
+journal.cli.host.service.service.install.current.executable.has.no.directory = サービスのインストール: 現在の実行ファイルにディレクトリがありません
 
 journal.cli.host.service.service.install.invalid.installation.identity.arguments = サービスのインストール: インストールのアイデンティティ引数が無効です: { $error }
 
@@ -2036,7 +2036,7 @@ journal.cli.host.service.service.loaded.into.launchd = サービスが{ $launchd
 
 journal.cli.host.service.service.lock = サービスロック: { $error }
 
-journal.cli.host.service.service.management.is.supported.only.on.linux.and.mac = サービス管理はlinuxとmacのみ対応しています
+journal.cli.host.service.service.management.is.supported.only.on.linux.and.mac = サービス管理はlinuxとmacにのみ対応しています
 
 journal.cli.host.service.service.not.installed = サービス: 未インストール
 
@@ -2066,7 +2066,7 @@ journal.cli.host.service.service.stopped.but.its.ready.state.could.not.be = サ�
 
 journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written = 公開前にサービスユニットが変更されました。何も書き込まれていません
 
-journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = 操作中にサービスユニットが変更されました。置き換え先のファイルを保持しました
+journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = 操作中にサービスユニットが変更されました。差し替えられたファイルはそのまま残しました
 
 journal.cli.host.service.service.unit.has.no.parent = サービスユニットに親ディレクトリがありません
 
@@ -2082,7 +2082,7 @@ journal.cli.host.service.sign.in.invalid = エラー: { $flag }には{ $literal 
 
 journal.cli.host.service.stale.launchd.plist.changed.during.cleanup.preserved = 整理中に古い{ $launchd }のplistが変更されました。{ $path }を保持しました
 
-journal.cli.host.service.state.running = 状態: 実行中（{ $manager }）
+journal.cli.host.service.state.running = 状態: 実行中 ({ $manager })
 
 journal.cli.host.service.state.stopped = 状態: 停止済み
 
@@ -2106,7 +2106,7 @@ journal.cli.host.service.unrecognized.systemd.active.substate.pair = 認識で�
 
 journal.cli.host.service.unsafe.service.directory = 安全でないサービスディレクトリ: { $path }
 
-journal.cli.host.service.usage = 使い方: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $spaces_2 }（デフォルト: 5015、{ $term }のみ）{ $line_break }{ $spaces_7 }{ $syntax_7 }{ $spaces_2 }（再起動。{ $flag }は未インストール時に何もしません）{ $line_break }{ $spaces_7 }{ $syntax_9 }{ $spaces_29 }（起動と状態表示。サービスがインストール済みであること）{ $line_break }{ $spaces_7 }{ $syntax_11 }{ $spaces_27 }（停止）{ $line_break }
+journal.cli.host.service.usage = 使い方: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $spaces_2 }(デフォルト: 5015、{ $term }のみ){ $line_break }{ $spaces_7 }{ $syntax_7 }{ $spaces_2 }(再起動。{ $flag }は未インストール時に何もしません){ $line_break }{ $spaces_7 }{ $syntax_9 }{ $spaces_29 }(起動と状態表示。サービスがインストール済みであること){ $line_break }{ $spaces_7 }{ $syntax_11 }{ $spaces_27 }(停止){ $line_break }
 
 journal.cli.host.service.windows.only = このサービスコマンドはWindowsでのみ利用できます
 
@@ -2114,13 +2114,13 @@ journal.cli.host.service.wrote = { $path }を書き込みました
 
 journal.cli.host.settings.bind = convey{ $line_break }{ $space_2 }バインドアドレス:{ $space_14 }{ $address }
 
-journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: エラー: 引数{ $literal }: 無効な選択肢: "{ $value }"（{ $literal_3 }から選択）
+journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: エラー: 引数{ $literal }: 無効な選択肢: "{ $value }" ({ $literal_3 }から選択)
 
 journal.cli.host.settings.convey.help = usage: { $syntax }{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }conveyのバインドアドレスとダッシュボード{ $term }の状態を表示する{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }
 
 journal.cli.host.settings.convey.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: エラー: 引数{ $literal }: 無効な選択肢: "{ $value }"（{ $literal_3 }から選択）
+journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: エラー: 引数{ $literal }: 無効な選択肢: "{ $value }" ({ $literal_3 }から選択)
 
 journal.cli.host.settings.error.unrecognized.arguments = { $command }: エラー: 認識できない引数: { $value }
 
@@ -2138,7 +2138,7 @@ journal.cli.host.settings.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.setup.error = { $literal }: エラー: { $detail }
 
-journal.cli.host.setup.usage = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $spaces_21 }{ $syntax_8 }{ $line_break }{ $spaces_21 }{ $syntax_9 }（{ $term }のみ）{ $line_break }
+journal.cli.host.setup.usage = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $spaces_21 }{ $syntax_8 }{ $line_break }{ $spaces_21 }{ $syntax_9 } ({ $term }のみ){ $line_break }
 
 journal.cli.host.spl.help = usage: { $syntax }{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }デバッグログをオンにする{ $line_break }
 
@@ -2146,13 +2146,13 @@ journal.cli.host.spl.service.spl.service.failed = splサービスの実行に失
 
 journal.cli.host.spl.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.start.help = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }ジャーナルのシステム状態を確認します{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term }ポート（0 = 利用可能なポートを自動選択）{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }午前0時の日次処理をオフにする{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 }サーバーを起動しない（デバッグ用に手動で{ $line_break }{ $spaces_21 }実行する）{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }プライベートネットワークのリレーを起動しない{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }{ $term }ウェブアプリを起動しない{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }スケジュールエンジンを初期化・実行しない{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }直接の親プロセスが稼働し続けることを要求する{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }通常のジャーナル解決の代わりに、このパスを{ $line_break }{ $spaces_21 }ジャーナルのルートとして使う{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }ペアリング済みデバイスの接続ポート（デフォルト: 7657）{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }デバッグログをオンにする{ $line_break }
+journal.cli.host.start.help = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }{ $line_break }ジャーナルのシステム状態を確認します{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term }ポート (0 = 利用可能なポートを自動選択){ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }午前0時の日次処理をオフにする{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 }サーバーを起動しない (デバッグ用に手動で{ $line_break }{ $spaces_21 }実行する){ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_11 }プライベートネットワークのリレーを起動しない{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_8 }{ $term }ウェブアプリを起動しない{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_6 }スケジュールエンジンを初期化・実行しない{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_4 }直接の親プロセスが稼働し続けることを要求する{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_2 }通常のジャーナル解決の代わりに、このパスを{ $line_break }{ $spaces_21 }ジャーナルのルートとして使う{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }ペアリング済みデバイスの接続ポート (デフォルト: 7657){ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_6 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_29 }{ $spaces_8 }デバッグログをオンにする{ $line_break }
 
 journal.cli.host.start.usage = usage: { $syntax }{ $line_break }{ $spaces_21 }{ $syntax_4 }{ $line_break }{ $spaces_21 }{ $syntax_5 }{ $line_break }{ $spaces_21 }{ $syntax_6 }{ $line_break }{ $spaces_21 }{ $syntax_7 }{ $line_break }
 
 journal.cli.host.supervisor.admission.wait.active = 最近のジャーナルのアクティビティが見つかったため、別の{ $brand }の起動が待機しています。{ $break_line }その待機中は、この起動を続行しませんでした。{ $break_line }少し待ってから、もう一度お試しください。
 
-journal.cli.host.supervisor.admission.wait.terminal = 別の実行からの最近の定期シグナルが存在します。{ $break_line }その定期シグナルが存在している間、solstoneアプリは起動しませんでした。{ $break_line }少し待ってから、もう一度お試しください。
+journal.cli.host.supervisor.admission.wait.terminal = 別の実行からの最近の定期シグナルが残っています。{ $break_line }その定期シグナルが残っている間、solstoneアプリは起動しませんでした。{ $break_line }少し待ってから、もう一度お試しください。
 
 journal.cli.host.supervisor.admission.wait.unverifiable = 起動状態を確認できませんでした。{ $break_line }少し待ってから、もう一度お試しください。
 
@@ -2172,13 +2172,13 @@ journal.cli.host.supervisor.binding.saved.binding = 保存済みの紐付け: { 
 
 journal.cli.host.supervisor.binding.unreadable = 保存済みのインストールの紐付けを読み込めませんでした
 
-journal.cli.host.supervisor.help = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }ジャーナルのシステム状態を確認します{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term }ポート（0 = 利用可能なポートを自動選択）{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }午前0時の日次処理をオフにする{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 }サーバーを起動しない（デバッグ用に手動で{ $line_break }{ $spaces_21 }実行する）{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }プライベートネットワークのリレーを起動しない{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }{ $term }ウェブアプリを起動しない{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }スケジュールエンジンを初期化・実行しない{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }通常のジャーナル解決の代わりに、このパスを{ $line_break }{ $spaces_21 }ジャーナルのルートとして使う{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }ペアリング済みデバイスの接続ポート（デフォルト: 7657）{ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }デバッグログをオンにする{ $line_break }
+journal.cli.host.supervisor.help = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }ジャーナルのシステム状態を確認します{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }{ $term }ポート (0 = 利用可能なポートを自動選択){ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }午前0時の日次処理をオフにする{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $term_17 }サーバーを起動しない (デバッグ用に手動で{ $line_break }{ $spaces_21 }実行する){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }プライベートネットワークのリレーを起動しない{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }{ $term }ウェブアプリを起動しない{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }スケジュールエンジンを初期化・実行しない{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }通常のジャーナル解決の代わりに、このパスを{ $line_break }{ $spaces_21 }ジャーナルのルートとして使う{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }ペアリング済みデバイスの接続ポート (デフォルト: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }デバッグログをオンにする{ $line_break }
 
-journal.cli.host.supervisor.journal.program.folder = 再インストールまたはアンインストールすると、このプログラムフォルダは削除されます。このフォルダの外にジャーナルの場所を選んでください。ジャーナルがすでにある場合は、journalアプリを終了してください。セットアップが完了している場合は、`{ $stop }`を実行してから`{ $uninstall }`を実行し、成功するまで待ってください。再インストールまたはアンインストールする前に、ジャーナルのフォルダ全体をプログラムフォルダの外へ移動し、そのあと{ $path }を新しい場所に置き換えて`{ $setup }`で新しい場所を選択してください。
+journal.cli.host.supervisor.journal.program.folder = 再インストールまたはアンインストールすると、このプログラムフォルダは削除されます。このフォルダの外にジャーナルの場所を選んでください。ジャーナルがすでにこのフォルダ内にある場合は、journalアプリを終了してください。セットアップが完了している場合は、`{ $stop }`を実行してから`{ $uninstall }`を実行し、成功するまで待ってください。再インストールまたはアンインストールする前に、ジャーナルのフォルダ全体をプログラムフォルダの外へ移動し、そのあと{ $path }を新しい場所に置き換えて`{ $setup }`で新しい場所を選択してください。
 
-journal.cli.host.supervisor.journal.token.mismatch = このインストールを検証できませんでした。{ $line_break }`{ $setup }`を実行して確認してください。セットアップが完了したら、もう一度お試しください。{ $line_break }詳細: 保存済みのインストールの紐付けは別のジャーナルのものです
+journal.cli.host.supervisor.journal.token.mismatch = このインストールを検証できませんでした。{ $line_break }`{ $setup }`を実行して確認してください。セットアップが正常に完了したら、もう一度お試しください。{ $line_break }詳細: 保存済みのインストールの紐付けは別のジャーナルのものです
 
-journal.cli.host.supervisor.lifecycle.redirect = { $supervisor }はサーバー起動コマンドです（ポートを指定）。ライフサイクル操作には{ $service_verb }を使ってください。もしかして: { $requested }？
+journal.cli.host.supervisor.lifecycle.redirect = { $supervisor }はサーバー起動コマンドです (ポートを指定)。ライフサイクル操作には{ $service_verb }を使ってください。もしかして: { $requested }？
 
 journal.cli.host.supervisor.recovery.closing = この起動は続行できませんでした。{ $line_break }{ $line_break }前回の実行がまだ終了処理中です。少し待ってから、もう一度お試しください。{ $line_break }{ $line_break }記憶はそのまま残っています。{ $line_break }
 
@@ -2196,13 +2196,13 @@ journal.cli.host.supervisor.recovery.retry = この起動は続行できませ�
 
 journal.cli.host.supervisor.supervisor.runtime.unavailable = スーパーバイザーのランタイムが利用できません: { $error }
 
-journal.cli.host.supervisor.supervisor.service.capture.unavailable = スーパーバイザーのサービス受け取りが利用できません: { $error }
+journal.cli.host.supervisor.supervisor.service.capture.unavailable = スーパーバイザーのサービス出力の取り込みを利用できません: { $error }
 
 journal.cli.host.supervisor.usage = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
 
 journal.cli.host.supervisor.your.journal.can.t.start.because.another.account.on.this = このコンピューター上の別のアカウントがジャーナルを実行しているため、起動できません。1台のコンピューターで実行できるジャーナルは1つだけなので、そのアカウントがジャーナルを停止するかログアウトすると起動できます。
 
-journal.cli.host.supervisor.your.journal.can.t.start.because.port.on.this.computer = このコンピューターのポート{ $port }がすでに使われているため（通常は別のアカウントで実行中のジャーナルによるものです）、起動できません。1台のコンピューターで実行できるジャーナルは1つだけです。
+journal.cli.host.supervisor.your.journal.can.t.start.because.port.on.this.computer = このコンピューターのポート{ $port }がすでに使われているため (通常は別のアカウントで実行中のジャーナルによるものです)、起動できません。1台のコンピューターで実行できるジャーナルは1つだけです。
 
 journal.cli.host.thinking.chatgpt.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term }のサインイン、トークン、モデルカタログを管理します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_14 }ブラウザ{ $term_9 }で{ $term }にサインインする{ $line_break }{ $spaces_4 }{ $subcommand_10 }{ $spaces_13 }サインアウトして有効な{ $term }の認証情報を取り消す{ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_15 }現在の{ $term }認証状態を表示する{ $line_break }{ $spaces_4 }{ $subcommand_14 }{ $spaces_15 }利用可能な{ $term }モデルを一覧表示する{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }
 
@@ -2224,19 +2224,19 @@ journal.cli.host.thinking.chatgpt.status.usage = usage: { $syntax }{ $line_break
 
 journal.cli.host.thinking.chatgpt.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.thinking.credential.chatgpt.auth.server.temporarily.unavailable = { $literal_1 }認証サーバーは一時的に利用できません（429または5xx）
+journal.cli.host.thinking.credential.chatgpt.auth.server.temporarily.unavailable = { $literal_1 }認証サーバーは一時的に利用できません (429または5xx)
 
-journal.cli.host.thinking.credential.chatgpt.credential.store.busy = { $literal_1 }認証情報ストアは処理中です
+journal.cli.host.thinking.credential.chatgpt.credential.store.busy = { $literal_1 }認証情報ストアは使用中です
 
 journal.cli.host.thinking.credential.chatgpt.request.was.by.auth = { $literal_1 }のリクエストが認証サーバーに拒否されました
 
 journal.cli.host.thinking.credential.chatgpt.request.was.code = { $literal_1 }のリクエストが拒否されました: { $code }
 
-journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload = { $literal_1 }サーバーから形式が正しくないペイロードが返されました（{ $field }がないか無効）
+journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload = { $literal_1 }サーバーから形式が正しくないペイロードが返されました ({ $field }がないか無効)
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = { $literal_1 }サーバーから形式が正しくないペイロードが返されました
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = ジャーナルは現在{ $literal_1 }のサインイン登録を開けません。少し待ってからもう一度お試しください。繰り返し発生する場合は、このコンピューターのキーストア（linuxのキーリングなど）が実行中で、ロックが解除されているか確認してください。
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = ジャーナルは現在{ $literal_1 }のサインインを開けません。少し待ってからもう一度お試しください。繰り返し発生する場合は、このコンピューターのキーストア (linuxのキーリングなど)が実行中で、ロックが解除されているか確認してください。
 
 journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = サーバーから{ $literal_1 }のトークン許可を受け取りましたが、ディスクに保存できませんでした
 
@@ -2248,7 +2248,7 @@ journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $
 
 journal.cli.host.thinking.credential.this.chatgpt.account.isn.t = この{ $literal_1 }アカウントは対象外です
 
-journal.cli.host.thinking.help = usage: { $syntax }{ $line_break }{ $line_break }ジャーナルの思考のオプションを選択するか、{ $term }認証を管理します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }思考のオプション（{ $literal }、{ $literal_10 }、または{ $literal_11 }）を設定する{ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }{ $term }のサインインとトークンを管理する{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }
+journal.cli.host.thinking.help = usage: { $syntax }{ $line_break }{ $line_break }ジャーナルの思考のオプションを選択するか、{ $term }認証を管理します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }思考のオプション ({ $literal }、{ $literal_10 }、または{ $literal_11 })を設定する{ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }{ $term }のサインインとトークンを管理する{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = 変更は保存されましたが、ジャーナルはログ項目を確認できませんでした。
 
@@ -2264,9 +2264,9 @@ journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt = { $literal_1
 
 journal.cli.host.thinking.run.chatgpt.sign.out.signed.out.chatgpt.complete.sign = { $literal_1 }からサインアウトしました。{ $line_break }サインアウトを完了するには、{ $literal_1 }のアカウント設定でsolstoneの接続を解除してください。
 
-journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = プランの使用状況: 拒否済み
+journal.cli.host.thinking.run.chatgpt.status.plan.usage.declined = プランの利用: 拒否済み
 
-journal.cli.host.thinking.run.chatgpt.status.status.not.signed.in = 状態: サインアウト中
+journal.cli.host.thinking.run.chatgpt.status.status.not.signed.in = 状態: 未サインイン
 
 journal.cli.host.thinking.run.chatgpt.status.status.signed.in = 状態: サインイン中
 
@@ -2278,7 +2278,7 @@ journal.cli.host.thinking.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.top.failure = { $command_solstone_journal } top: { $error }
 
-journal.cli.host.top.help = usage: { $syntax }{ $line_break }{ $line_break }対話型のサービス、観測値、タスク、頭脳のアクティビティを表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }デバッグ出力をオンにする{ $line_break }
+journal.cli.host.top.help = usage: { $syntax }{ $line_break }{ $line_break }サービス、観測値、タスク、頭脳のアクティビティを対話形式で表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }デバッグ出力をオンにする{ $line_break }
 
 journal.cli.host.top.usage = usage: { $syntax }{ $line_break }
 
@@ -2286,13 +2286,13 @@ journal.cli.host.up.help = usage: { $syntax }{ $line_break }{ $line_break }イ�
 
 journal.cli.host.usage.commands = 使い方:{ $line_break }{ $commands }
 
-journal.cli.host.warm.development = GAPは開発用レイアウトでビルドされていないため実行されなかった兄弟コンポーネントです。名前は報告されますが、warmは失敗扱いになりません。
+journal.cli.host.warm.development = GAPは開発用レイアウトでビルドされていないため実行されなかった同じ階層のコンポーネントです。名前は報告されますが、warmは失敗扱いになりません。
 
 journal.cli.host.warm.inventory = Warmはホストのmaturin { $bindings }パッケージング定義で宣言された{ $count }個のネイティブバイナリを確認します。
 
-journal.cli.host.warm.linux.dynamic = Linuxでは、{ $solstone_core_speakers_analyze }と{ $solstone_core_vad_analyze }は同梱の{ $onnx }を動的に読み込み、{ $solstone_core_vulkan_probe }はホストの{ $vulkan }ローダーを動的に読み込みます。Warmはそれらのローダー解決と起動を証明します。{ $solstone_core_describe }はここでは静的とも動的とも主張しません。wheel検証で禁止されるのは動的にリンクされた{ $ffmpeg }だけです。
+journal.cli.host.warm.linux.dynamic = Linuxでは、{ $solstone_core_speakers_analyze }と{ $solstone_core_vad_analyze }は同梱の{ $onnx }を動的に読み込み、{ $solstone_core_vulkan_probe }はホストの{ $vulkan }ローダーを動的に読み込みます。Warmはそれらのローダー解決と起動を確認します。{ $solstone_core_describe }はここでは静的とも動的とも主張しません。wheel検証で禁止されるのは動的にリンクされた{ $ffmpeg }だけです。
 
-journal.cli.host.warm.linux.static = Linuxでは、{ $solstone_core }、{ $solstone_core_journal }、{ $solstone_retention }、{ $solstone_core_sol }、{ $solstone_core_depict }は静的リンクされたmuslです。Warmはそれらが起動して自身のコードに到達することを証明します。証明すべき動的ローダー解決はありません。
+journal.cli.host.warm.linux.static = Linuxでは、{ $solstone_core }、{ $solstone_core_journal }、{ $solstone_retention }、{ $solstone_core_sol }、{ $solstone_core_depict }は静的リンクされたmuslです。Warmはそれらが起動して自身のコードに到達することを確認します。確認すべき動的ローダー解決はありません。
 
 journal.cli.host.warm.mac = macOSでは、すべてのMach-Oが{ $library }にリンクします。この性質は空ではありませんがLinuxとは異なり、warmでは署名、検疫、{ $dyld }の失敗が検出されます。
 
@@ -2458,7 +2458,7 @@ journal.cli.host.windows.service.stopped.background.support.for.your.journal.sta
 
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = 停止済み: ジャーナルのバックグラウンド実行は、起動するかjournalアプリを開くまでオフのままです。
 
-journal.cli.host.windows.service.supervisor.readiness.not.ready = スーパーバイザーの準備状況: 未準備
+journal.cli.host.windows.service.supervisor.readiness.not.ready = スーパーバイザーの準備状況: 準備未完了
 
 journal.cli.host.windows.service.supervisor.readiness.ready = スーパーバイザーの準備状況: 準備完了
 
@@ -2480,7 +2480,7 @@ journal.cli.host.windows.service.switch.returned.running = { $target }のジャ�
 
 journal.cli.host.windows.service.switch.returned.stopped = { $target }のジャーナルが起動しなかったため、{ $previous }のジャーナルに戻りました。切り替える前と同じく停止したままです。
 
-journal.cli.host.windows.service.switch.rollback.failed = ジャーナルが使っているフォルダを確認できませんでした（{ $error }）
+journal.cli.host.windows.service.switch.rollback.failed = ジャーナルが使っているフォルダを確認できませんでした ({ $error })
 
 journal.cli.host.windows.service.switch.stayed = ジャーナルは引き続き{ $target }に設定されています。{ $previous }に戻したい場合は、数分待ってから切り替え直してください。
 
@@ -2510,7 +2510,7 @@ journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence =
 
 journal.cli.host.windows.service.task.operation.returned.invalid.json = タスク操作が無効な{ $literal_json }を返しました
 
-journal.cli.host.windows.service.task.profile.unconfirmed = 保存済みのサービスタスクのプロフィールを確認できませんでした
+journal.cli.host.windows.service.task.profile.unconfirmed = 保存済みのサービスタスクのプロファイルを確認できませんでした
 
 journal.cli.host.windows.service.task.request.is.not.a.json.object = タスクリクエストが{ $literal_json }オブジェクトではありません
 
@@ -2532,7 +2532,7 @@ journal.cli.host.windows.service.windows.service.binding.unavailable = windows�
 
 journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = { $literal_windows }のサインイン再開コマンドがRunキーの上限を超えているか、無効なパスを含んでいます
 
-journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $literal_windows }のサインイン再開の{ $action }に失敗しました（{ $literal_windows }エラー{ $code }）
+journal.cli.host.windows.service.windows.sign.in.resume.failed.windows.error = { $literal_windows }のサインイン再開の{ $action }に失敗しました ({ $literal_windows }エラー{ $code })
 
 journal.cli.host.windows.service.windows.sign.in.resume.registry.readback.differed = { $literal_windows }のサインイン再開のレジストリ読み戻しが異なっていました
 
@@ -2550,7 +2550,7 @@ journal.cli.share.facets = 分野を一覧表示できませんでした: { $det
 
 journal.cli.share.failure = { $command }: { $detail }
 
-journal.cli.share.help.match = usage: { $syntax }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }人のエンティティID、または一意な名前か別名{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }読み取る日{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }この分野のみ（デフォルト: すべての分野）
+journal.cli.share.help.match = usage: { $syntax }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }人のエンティティID、または一意な名前か別名{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }読み取る日{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }この分野のみ (デフォルト: すべての分野)
 
 journal.cli.share.help.package = usage: { $syntax }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $person_option }{ $gap_3 }人のエンティティID、または一意な名前か別名{ $line_break }{ $indent_2 }{ $day_option }{ $gap_4 }アクティビティの日付{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_5 }アクティビティの分野{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_5 }アクティビティID
 
@@ -2572,19 +2572,19 @@ journal.cli.share.parse.value = { $command }: エラー: { $flag }には値が�
 
 journal.cli.share.provider.activity.unavailable = アクティビティの要約は利用できません: { $detail }
 
-journal.cli.share.provider.child.cleanup = { $primary }（クリーンアップ: { $cleanup }）
+journal.cli.share.provider.child.cleanup = { $primary } (クリーンアップ: { $cleanup })
 
 journal.cli.share.provider.child.exit = 終了コード{ $code }
 
 journal.cli.share.provider.child.exit.signal = 終了コード{ $code }、シグナル{ $signal }
 
-journal.cli.share.provider.child.invalid = 無効な子プロセスの応答（{ $status }）: { $detail }。{ $stdin_closed_early_field }{ $early }。{ $stdout_field }{ $out }。{ $stderr_field }{ $err }
+journal.cli.share.provider.child.invalid = 無効な子プロセスの応答 ({ $status }): { $detail }。{ $stdin_closed_early_field }{ $early }。{ $stdout_field }{ $out }。{ $stderr_field }{ $err }
 
 journal.cli.share.provider.child.process = プロセスI/Oに失敗しました: { $primary }。{ $status_field }{ $status }。{ $stdin_closed_early_field }{ $early }。{ $stdout_field }{ $out }。{ $stderr_field }{ $err }
 
 journal.cli.share.provider.child.process.cleanup = プロセスI/Oに失敗しました: { $primary }。{ $status_field }{ $status }。{ $stdin_closed_early_field }{ $early }。{ $stdout_field }{ $out }。{ $stderr_field }{ $err }。{ $cleanup_field }{ $cleanup }
 
-journal.cli.share.provider.child.protocol = プロトコル{ $reason }（{ $status }）: { $detail }。{ $stdin_closed_early_field }{ $early }。{ $stdout_field }{ $out }。{ $stderr_field }{ $err }
+journal.cli.share.provider.child.protocol = プロトコル{ $reason } ({ $status }): { $detail }。{ $stdin_closed_early_field }{ $early }。{ $stdout_field }{ $out }。{ $stderr_field }{ $err }
 
 journal.cli.share.provider.child.signal = シグナル{ $signal }
 
@@ -2594,7 +2594,7 @@ journal.cli.share.provider.child.truncated = { $bytes } [切り詰め済み]
 
 journal.cli.share.provider.child.unavailable = 利用できません
 
-journal.cli.share.provider.child.unexpected = 想定外の子プロセス（{ $status }）。{ $stdin_closed_early_field }{ $early }。{ $stdout_field }{ $out }。{ $stderr_field }{ $err }
+journal.cli.share.provider.child.unexpected = 想定外の子プロセス ({ $status })。{ $stdin_closed_early_field }{ $early }。{ $stdout_field }{ $out }。{ $stderr_field }{ $err }
 
 journal.cli.share.provider.entities.read = エンティティを読み取れませんでした: { $detail }
 
@@ -2606,7 +2606,7 @@ journal.cli.share.provider.model.unconfigured = モデルがまだ選ばれて�
 
 journal.cli.share.provider.person.absent = このジャーナルに"{ $query }"という名前の人はいません
 
-journal.cli.share.provider.person.ambiguous = "{ $query }"は複数の人を指しています（{ $people }）。エンティティIDを使ってください
+journal.cli.share.provider.person.ambiguous = "{ $query }"は複数の人を指しています ({ $people })。エンティティIDを使ってください
 
 journal.cli.share.provider.presence.unavailable = 居合わせたことの確認は利用できません: { $detail }
 
@@ -2626,7 +2626,7 @@ journal.cli.share.provider.talent.type = 対応していない処理モジュー
 
 journal.cli.share.provider.talent.unfinished = 処理モジュール"{ $talent }"が完了しませんでした: { $outcome }
 
-journal.cli.share.startup.failed = { $command }に失敗しました: { $detail }
+journal.cli.share.startup.failed = { $command }の実行に失敗しました: { $detail }
 
 journal.cli.share.startup.runtime.current = ワーカー実行ファイルを解決できませんでした: { $error }
 
@@ -2634,17 +2634,17 @@ journal.cli.share.startup.runtime.parent = ワーカー実行ファイルに親�
 
 journal.cli.share.startup.runtime.root = 実行ファイルのディレクトリからインストールルートを解決できませんでした: { $path }
 
-journal.cli.share.startup.sibling.missing = { $command }に失敗しました: 同じ階層の実行ファイル{ $path }がありません
+journal.cli.share.startup.sibling.missing = { $command }の実行に失敗しました: 同じ階層の実行ファイル{ $path }がありません
 
-journal.cli.share.startup.sibling.parent = { $command }に失敗しました: 現在の実行ファイルに親ディレクトリがありません
+journal.cli.share.startup.sibling.parent = { $command }の実行に失敗しました: 現在の実行ファイルに親ディレクトリがありません
 
-journal.cli.share.transport.child.inspect = 終了前に子プロセスを調べる: { $detail }
+journal.cli.share.transport.child.inspect = 終了前に子プロセスを調べられませんでした: { $detail }
 
-journal.cli.share.transport.child.reap = 子プロセスを回収: { $detail }
+journal.cli.share.transport.child.reap = 子プロセスを回収できませんでした: { $detail }
 
-journal.cli.share.transport.child.retry = 子プロセスの回収を再試行: { $detail }
+journal.cli.share.transport.child.retry = 子プロセスの回収を再試行できませんでした: { $detail }
 
-journal.cli.share.transport.child.terminate = 子プロセスを終了: { $detail }
+journal.cli.share.transport.child.terminate = 子プロセスを終了できませんでした: { $detail }
 
 journal.cli.share.transport.collector = { $pipe }コレクター: { $detail }
 
@@ -2680,7 +2680,7 @@ journal.cli.share.transport.worker.channel = パイプワーカーの完了チ�
 
 journal.cli.share.transport.worker.join = { $pipe }ワーカーのjoin: スレッドでpanicが発生しました
 
-journal.cli.share.transport.worker.start = { $pipe }ワーカーの起動: { $detail }
+journal.cli.share.transport.worker.start = { $pipe }ワーカーを起動できませんでした: { $detail }
 
 journal.cli.share.transport.writer = { $stdin }ライター: { $detail }
 
@@ -2706,7 +2706,7 @@ journal.cli.streams.header.sequence = 連番
 
 journal.cli.streams.header.type = 種類
 
-journal.cli.streams.help = usage: { $syntax }{ $paragraph }ストリームのアイデンティティを確認および管理します{ $paragraph }位置引数:{ $break }{ $indent }{ $name_input }{ $name_space }確認するストリーム名（省略するとすべてのストリームを一覧表示）{ $paragraph }オプション:{ $break }{ $indent }{ $help_input }{ $help_space }このヘルプを表示して終了する{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }区間ごとのマーカーからストリームの状態を再構築する{ $break }{ $indent }{ $verbose_input }{ $verbose_space }詳細出力をオンにする{ $break }{ $indent }{ $debug_input }{ $debug_space }デバッグログをオンにする
+journal.cli.streams.help = usage: { $syntax }{ $paragraph }ストリームのアイデンティティを確認および管理します{ $paragraph }位置引数:{ $break }{ $indent }{ $name_input }{ $name_space }確認するストリーム名 (省略するとすべてのストリームを一覧表示){ $paragraph }オプション:{ $break }{ $indent }{ $help_input }{ $help_space }このヘルプを表示して終了する{ $break }{ $indent }{ $rebuild_input }{ $rebuild_space }区間ごとのマーカーからストリームの状態を再構築する{ $break }{ $indent }{ $verbose_input }{ $verbose_space }詳細出力をオンにする{ $break }{ $indent }{ $debug_input }{ $debug_space }デバッグログをオンにする
 
 journal.cli.streams.inspect.malformed = ストリーム{ $path }を読み取れませんでした: 形式が正しくないレコード
 
@@ -2719,7 +2719,7 @@ journal.cli.streams.marker.sequence = 読み取れないマーカー{ $path }: �
 journal.cli.streams.marker.unreadable = 読み取れないマーカー{ $path }: マーカーを読み取れませんでした
 
 journal.cli.streams.rebuild.empty = { $segment_quantity ->
-   *[other] ストリームが見つかりませんでした（{ $segments }個の区間をスキャン）
+   *[other] ストリームが見つかりませんでした ({ $segments }個の区間をスキャン)
 }
 
 journal.cli.streams.rebuild.result = { $stream_quantity ->
@@ -2774,7 +2774,7 @@ journal.cli.talent.compose.settings = ジャーナルの構成を読み取れま
 
 journal.cli.talent.config.access.retired = プロンプト"{ $talent }"は使われていない{ $access_tier }を設定しています
 
-journal.cli.talent.config.activities = アクティビティでスケジュールされたプロンプト"{ $talent }"には、空でない{ $activities }リストが必要です（一致させるアクティビティの種類、またはすべての種類を示す{ $all_types }）。
+journal.cli.talent.config.activities = アクティビティでスケジュールされたプロンプト"{ $talent }"には、空でない{ $activities }リストが必要です (一致させるアクティビティの種類、またはすべての種類を示す{ $all_types })。
 
 journal.cli.talent.config.budget.invalid = プロンプト"{ $talent }"の{ $max_output_tokens } { $value }が無効です。同梱モデルで測定した正の整数が想定されています。
 
@@ -2784,7 +2784,7 @@ journal.cli.talent.config.budget.retired = プロンプト"{ $talent }"は使わ
 
 journal.cli.talent.config.cwd.retired = プロンプト"{ $talent }"は使われていない{ $cwd }を設定しています
 
-journal.cli.talent.config.frontmatter = フロントマターを{ $path }から解析できませんでした
+journal.cli.talent.config.frontmatter = { $path }のフロントマターを解析できませんでした
 
 journal.cli.talent.config.output.required = プロンプト"{ $talent }"はtype={ $generate }ですが、必要な{ $output }フィールドがありません。
 
@@ -2812,13 +2812,13 @@ journal.cli.talent.daily.artifact.snapshot = 固定された必要成果物の�
 
 journal.cli.talent.daily.artifact.snapshot.invalid = 固定された成果物スナップショットが無効です: { $error }
 
-journal.cli.talent.daily.attempt.day = 毎日の試行の日付がありません
+journal.cli.talent.daily.attempt.day = 日次の試行の日付がありません
 
-journal.cli.talent.daily.attempt.day.invalid = 毎日の試行の日付が無効です
+journal.cli.talent.daily.attempt.day.invalid = 日次の試行の日付が無効です
 
 journal.cli.talent.daily.attempt.mismatch = 日次{ $key }が一致しません
 
-journal.cli.talent.daily.attempt.token = 毎日の試行のトークンがありません
+journal.cli.talent.daily.attempt.token = 日次の試行のトークンがありません
 
 journal.cli.talent.daily.commit.observer = エンティティの事実の状態が想定されています
 
@@ -2826,7 +2826,7 @@ journal.cli.talent.daily.commit.suggest = エンティティの提案の状態�
 
 journal.cli.talent.daily.commit.text = テキスト出力が想定されています
 
-journal.cli.talent.daily.facet.changed = 競合: プロンプトの準備後にそれが属する分野が変更されました
+journal.cli.talent.daily.facet.changed = 競合: プロンプトの準備後に所属先の分野が変更されました
 
 journal.cli.talent.daily.facet.identity = 固定された分野のアイデンティティがありません
 
@@ -2852,27 +2852,27 @@ journal.cli.talent.daily.output.outside = 日次出力がジャーナルの外�
 
 journal.cli.talent.daily.output.path = 無効な日次出力パス
 
-journal.cli.talent.daily.owner.alias.claimed = 競合: 昇格先の別名は準備後に取得されました
+journal.cli.talent.daily.owner.alias.claimed = 競合: 準備後に、昇格対象の別名がほかで使われました
 
 journal.cli.talent.daily.owner.alias.target.detached = 競合: 別名の対象は関連付けが外されています
 
-journal.cli.talent.daily.owner.identity.blocked.facet = 競合: 昇格名がこの分野で非表示になっています
+journal.cli.talent.daily.owner.identity.blocked.facet = 競合: 昇格対象の名前がこの分野で非表示になっています
 
 journal.cli.talent.daily.owner.identity.blocked.hidden = 競合: エンティティが非表示のため、名前は変更されませんでした
 
-journal.cli.talent.daily.owner.identity.blocked.identity = 競合: 昇格アイデンティティが非表示です
+journal.cli.talent.daily.owner.identity.blocked.identity = 競合: 昇格対象のアイデンティティが非表示です
 
-journal.cli.talent.daily.owner.identity.changed = 競合: 準備後に昇格アイデンティティが変更されました
+journal.cli.talent.daily.owner.identity.changed = 競合: 準備後に昇格対象のアイデンティティが変更されました
 
-journal.cli.talent.daily.owner.identity.deleted = 競合: 準備後に昇格アイデンティティが削除されました
+journal.cli.talent.daily.owner.identity.deleted = 競合: 準備後に昇格対象のアイデンティティが削除されました
 
-journal.cli.talent.daily.owner.identity.disappeared = 競合: 昇格アイデンティティがなくなりました
+journal.cli.talent.daily.owner.identity.disappeared = 競合: 昇格対象のアイデンティティがなくなりました
 
 journal.cli.talent.daily.owner.identity.map.group.lost = 競合: 昇格対象{ $name }は{ $directory }に一致しますが、アイデンティティマップのグループが失われました
 
-journal.cli.talent.daily.owner.identity.merged = 競合: 準備後に昇格アイデンティティが統合されました
+journal.cli.talent.daily.owner.identity.merged = 競合: 準備後に昇格対象のアイデンティティが統合されました
 
-journal.cli.talent.daily.owner.identity.moved = 競合: 準備後に昇格アイデンティティが移動されました
+journal.cli.talent.daily.owner.identity.moved = 競合: 準備後に昇格対象のアイデンティティが移動されました
 
 journal.cli.talent.daily.owner.identity.unreadable = 競合: 昇格対象{ $name }からエンティティID { $slug }が導出されますが、そのアイデンティティ{ $directory }を読み取れません
 
@@ -2882,11 +2882,11 @@ journal.cli.talent.daily.owner.name.matches.multiple = 競合: 昇格対象{ $na
 
 journal.cli.talent.daily.owner.no.usable.entity.id = 競合: 昇格対象{ $name }に使用できるエンティティIDがありません
 
-journal.cli.talent.daily.owner.owning.facet.changed.absent = 競合: それが属する分野が存在しません
+journal.cli.talent.daily.owner.owning.facet.changed.absent = 競合: 所属先の分野が存在しません
 
-journal.cli.talent.daily.owner.owning.facet.changed.invalid = 競合: それが属する分野に有効な固定IDがありません
+journal.cli.talent.daily.owner.owning.facet.changed.invalid = 競合: 所属先の分野に有効な固定IDがありません
 
-journal.cli.talent.daily.owner.owning.facet.changed.replaced = 競合: 準備後にそれが属する分野が置き換えられました
+journal.cli.talent.daily.owner.owning.facet.changed.replaced = 競合: 準備後に所属先の分野が置き換えられました
 
 journal.cli.talent.daily.owner.principal.grant.refused.exists = 競合: ジャーナルの所有者はすでに存在するため、この人には印が付けられていません
 
@@ -2934,11 +2934,11 @@ journal.cli.talent.daily.review.merges = 確認出力にmergesがありません
 
 journal.cli.talent.daily.review.name = 固定された候補に名前がありません
 
-journal.cli.talent.daily.review.owner = 固定された確認の所有者の状態がありません
+journal.cli.talent.daily.review.owner = 固定された確認の所有元の状態がありません
 
-journal.cli.talent.daily.review.promotion = 固定された昇格の所有者の状態がありません
+journal.cli.talent.daily.review.promotion = 固定された昇格の所有元の状態がありません
 
-journal.cli.talent.daily.review.promotion.changed = 競合: 準備後に昇格の所有者の状態が変更されました
+journal.cli.talent.daily.review.promotion.changed = 競合: 準備後に昇格の所有元の状態が変更されました
 
 journal.cli.talent.daily.review.promotions = 確認出力にpromotionsがありません
 
@@ -2966,9 +2966,9 @@ journal.cli.talent.daily.validation.promotions = 検証: 確認のpromotionsは�
 
 journal.cli.talent.daily.validation.suggest = 検証: suggest entitiesは配列である必要があります
 
-journal.cli.talent.daily.write.contract = { $talent }の対応していない日次書き込みコントラクト
+journal.cli.talent.daily.write.contract = { $talent }の日次書き込みコントラクトに対応していません
 
-journal.cli.talent.error.list.choice = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $flag }: 無効な選択肢: "{ $value }"（{ $choices }から選択）
+journal.cli.talent.error.list.choice = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $flag }: 無効な選択肢: "{ $value }" ({ $choices }から選択)
 
 journal.cli.talent.error.list.unknown = usage: { $syntax }{ $line_break }{ $program }: エラー: 認識できない引数: { $arguments }
 
@@ -2986,7 +2986,7 @@ journal.cli.talent.error.passages.unknown = usage: { $syntax }{ $line_break }{ $
 
 journal.cli.talent.error.passages.value = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $flag }: 引数が1つ必要です
 
-journal.cli.talent.error.root.choice = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $subcommand }: 無効な選択肢: "{ $value }"（{ $choices }から選択）
+journal.cli.talent.error.root.choice = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $subcommand }: 無効な選択肢: "{ $value }" ({ $choices }から選択)
 
 journal.cli.talent.error.root.encoding = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数が有効な{ $encoding }ではありません
 
@@ -3012,21 +3012,21 @@ journal.cli.talent.floor.mismatch = { $entries ->
     }
 }
 
-journal.cli.talent.help.list = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $syntax_continuation_5 }{ $line_break }                        スケジュール種別で絞り込む{ $line_break }{ $syntax_continuation_7 }{ $line_break }                        由来で絞り込む{ $line_break }{ $indent_2 }{ $disabled_option }{ $gap_12 }無効なプロンプトを含める{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl }として出力する
+journal.cli.talent.help.list = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $syntax_continuation_5 }{ $line_break }                        スケジュール種別で絞り込む{ $line_break }{ $syntax_continuation_7 }{ $line_break }                        由来で絞り込む{ $line_break }{ $indent_2 }{ $disabled_option }{ $gap_12 }無効になっているプロンプトも含める{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl }として出力する
 
 journal.cli.talent.help.log = usage: { $syntax }{ $line_break }{ $line_break }位置引数:{ $line_break }  { $id }エージェントID{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_2 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_6 }生の{ $jsonl }を出力する{ $line_break }{ $indent_2 }{ $full_option }{ $gap_6 }イベントの詳細を展開する
 
-journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }位置引数:{ $line_break }  { $agent }指定したエージェントだけに絞り込む{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        実行回数を表示する（デフォルト: 20）{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }この日の実行のみ表示する{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }日次スケジュールの実行のみ表示する{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }エラーの実行のみ表示する{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }グループ別の概要を表示する
+journal.cli.talent.help.logs = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $line_break }位置引数:{ $line_break }  { $agent }指定したエージェントだけに絞り込む{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $syntax_continuation_9 }{ $line_break }                        表示する実行の件数 (デフォルト: 20){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }この日の実行のみ表示する{ $line_break }{ $indent_2 }{ $daily_option }{ $gap_15 }日次スケジュールの実行のみ表示する{ $line_break }{ $indent_2 }{ $errors_option }{ $gap_14 }エラーの実行のみ表示する{ $line_break }{ $indent_2 }{ $summary_option }{ $gap_13 }グループ別の概要を表示する
 
-journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }アクティビティ処理モジュールが読むソースから一節をそのままコピーします。{ $line_break }短いソース単位はモデル呼び出しなしでそのまま残し、長い単位は{ $line_break }コピーする内容を選ぶために1回生成します。一節はジャーナルに{ $line_break }書き込まれません。生成の使用量はほかの処理と同じようにログに残ります。{ $line_break }{ $line_break }位置引数:{ $line_break }  { $name }アクティビティ処理モジュール名（workやconversationなど）{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $json }として一節のドキュメントを出力する{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }アクティビティの日付{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }アクティビティの分野{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }アクティビティID
+journal.cli.talent.help.passages = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }                           name{ $line_break }{ $line_break }アクティビティ処理モジュールが読むソースから一節をそのままコピーします。{ $line_break }短いソース単位はモデル呼び出しなしでそのまま残し、長い単位では{ $line_break }コピーする内容を選ぶために生成を1回行います。一節はジャーナルに{ $line_break }書き込まれません。生成の使用量はほかの処理と同じようにログに残ります。{ $line_break }{ $line_break }位置引数:{ $line_break }  { $name }アクティビティ処理モジュール名 (workやconversationなど){ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $json }として一節のドキュメントを出力する{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }アクティビティの日付{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }アクティビティの分野{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }アクティビティID
 
 journal.cli.talent.help.root = usage: { $syntax }{ $line_break }{ $line_break }処理モジュールのプロンプト構成を調べる{ $line_break }{ $line_break }位置引数:{ $line_break }{ $syntax_continuation_5 }{ $line_break }    { $list }プロンプトをスケジュール別に一覧表示する{ $line_break }    { $show }指定したプロンプトの詳細を表示する{ $line_break }    { $passages }アクティビティのソースから一節をコピーする{ $line_break }    { $logs }最近の処理モジュールの実行ログを表示する{ $line_break }    { $log }エージェント実行のイベントを表示する{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_9 }詳細出力をオンにする{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_11 }デバッグログをオンにする
 
-journal.cli.talent.help.show = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }位置引数:{ $line_break }  { $name }プロンプト名{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl }として出力する{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }プロンプトのコンテキスト全体を表示する（予行モード）{ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }プロンプトのコンテキストの日付{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }区間スケジュールのプロンプトの区間{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }複数分野のプロンプトの分野{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }アクティビティスケジュールのプロンプトのアクティビティID{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }ツールエージェント用のサンプルクエリ{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }切り詰めずに内容全体を表示する
+journal.cli.talent.help.show = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }                           name{ $line_break }{ $line_break }位置引数:{ $line_break }  { $name }プロンプト名{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_12 }このヘルプを表示して終了する{ $line_break }{ $indent_2 }{ $json_option }{ $gap_16 }{ $jsonl }として出力する{ $line_break }{ $indent_2 }{ $prompt_option }{ $gap_14 }プロンプトのコンテキスト全体を表示する (予行モード){ $line_break }{ $indent_2 }{ $day_option }{ $gap_8 }プロンプトのコンテキストの日付{ $line_break }{ $indent_2 }{ $segment_option }{ $gap_2 }区間スケジュールのプロンプトの区間{ $line_break }{ $indent_2 }{ $facet_option }{ $gap_10 }複数分野のプロンプトの分野{ $line_break }{ $indent_2 }{ $activity_option }{ $gap_9 }アクティビティスケジュールのプロンプトのアクティビティID{ $line_break }{ $indent_2 }{ $query_option }{ $gap_10 }ツールエージェント用のサンプルクエリ{ $line_break }{ $indent_2 }{ $full_option }{ $gap_16 }切り詰めずに内容全体を表示する
 
 journal.cli.talent.hook.briefing.date.overflow = 朝のまとめの日付がオーバーフローしました
 
-journal.cli.talent.hook.briefing.failed = 朝のまとめの事前フックに失敗しました: { $error }
+journal.cli.talent.hook.briefing.failed = 朝のまとめの事前フックの実行に失敗しました: { $error }
 
 journal.cli.talent.hook.budget = 準備されたリクエストが下限の入力上限に収まりません
 
@@ -3064,9 +3064,9 @@ journal.cli.talent.hook.lookup.dotcomponent = 無効なパス要素"{ $candidate
 
 journal.cli.talent.hook.lookup.empty = 無効なパス要素"{ $candidate }": 名前が空です
 
-journal.cli.talent.hook.lookup.kind = { $path }はディレクトリではありません（{ $kind }）
+journal.cli.talent.hook.lookup.kind = { $path }はディレクトリではありません ({ $kind })
 
-journal.cli.talent.hook.lookup.layout = 直接レイアウトにはストリーム"{ $default_stream }"が必要です（指定値: { $stream }）
+journal.cli.talent.hook.lookup.layout = 直接レイアウトにはストリーム"{ $default_stream }"が必要です (指定値: { $stream })
 
 journal.cli.talent.hook.lookup.rootorprefix = 無効なパス要素"{ $candidate }": 名前は1つの相対要素である必要があります
 
@@ -3080,7 +3080,7 @@ journal.cli.talent.hook.resolution.hidden = 解決済みのあいまいさ{ $amb
 
 journal.cli.talent.hook.review.changed = 準備中に確認用の入力が変更されました
 
-journal.cli.talent.hook.stream.layout = 直接レイアウトにはストリーム"{ $default_stream }"が必要です（指定値: "{ $stream }"）
+journal.cli.talent.hook.stream.layout = 直接レイアウトにはストリーム"{ $default_stream }"が必要です (指定値: "{ $stream }")
 
 journal.cli.talent.hook.suggest.size = エンティティ提案のコンテキストが{ $count }文字あります。上限は{ $maximum }文字です
 
@@ -3102,7 +3102,7 @@ journal.cli.talent.hook.week.incomplete = { $end }で終わる週は、今日{ $
 
 journal.cli.talent.last.age = { $age }前
 
-journal.cli.talent.last.age.duration = { $age }前（{ $duration }）
+journal.cli.talent.last.age.duration = { $age }前 ({ $duration })
 
 journal.cli.talent.list.empty = フィルターに一致するプロンプトが見つかりませんでした。
 
@@ -3131,7 +3131,7 @@ journal.cli.talent.list.tag.disabled = 無効
 journal.cli.talent.list.tag.fail = 失敗
 
 journal.cli.talent.list.visible = { $count ->
-   *[other] プロンプト{ $count }件（無効{ $hidden }件を非表示。{ $disabled_flag }で表示）
+   *[other] プロンプト{ $count }件 (無効{ $hidden }件を非表示。{ $disabled_flag }で表示)
 }
 
 journal.cli.talent.log.event.thinking = 思考
@@ -3190,11 +3190,11 @@ journal.cli.talent.passages.unit.passages.time = { $count ->
    *[other] # 単位{ $index } · { $kind } · { $time } · 一節{ $count }件
 }
 
-journal.cli.talent.passages.verbatim = ソースからの抜粋（原文）:
+journal.cli.talent.passages.verbatim = ソースからの抜粋 (原文):
 
 journal.cli.talent.path.absolute = ジャーナルのパスは相対パスである必要があります
 
-journal.cli.talent.path.backslash = ジャーナルのパスにはスラッシュ（/）を使ってください
+journal.cli.talent.path.backslash = ジャーナルのパスにはスラッシュ (/)を使ってください
 
 journal.cli.talent.path.component = ジャーナルのパスに無効な要素が含まれています
 
@@ -3202,7 +3202,7 @@ journal.cli.talent.path.day = 日付は{ $day_format }形式である必要が�
 
 journal.cli.talent.path.empty = ジャーナルのパスは空にできません
 
-journal.cli.talent.path.escape = { $relative }がジャーナルのルートの外に出ています（解決先: { $path }）
+journal.cli.talent.path.escape = { $relative }がジャーナルのルートの外に出ています (解決先: { $path })
 
 journal.cli.talent.path.unreadable = ジャーナルのパスを読み取れません
 
@@ -3218,7 +3218,7 @@ journal.cli.talent.prepare.memory.incomplete = 非公開の記憶コンテキス
 
 journal.cli.talent.prepare.request.field.field.is.retired = リクエストフィールド"{ $field }"は使われていません
 
-journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = 処理モジュール"{ $name }"のリクエストによる"{ $field }"の上書きは許可されていません（{ $declared } != { $requested }）
+journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = 処理モジュール"{ $name }"のリクエストによる"{ $field }"の上書きは許可されていません ({ $declared } != { $requested })
 
 journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = "{ $field }"のリクエストによる上書きは許可されていません。思考のプロバイダーとモデルは思考ページでのみ設定します
 
@@ -3236,27 +3236,27 @@ journal.cli.talent.prepare.talent.name.not.found = 処理モジュール"{ $name
 
 journal.cli.talent.prepare.talent.request.missing.name = 処理モジュールのリクエストに名前がありません
 
-journal.cli.talent.preview.all.lines = （全{ $count }行を見るには{ $full_flag }を使ってください）
+journal.cli.talent.preview.all.lines = (全{ $count }行を見るには{ $full_flag }を使ってください)
 
 journal.cli.talent.preview.banner = この処理モジュールが送信する内容のプレビューです。実際の実行と同じ組み立てを行いますが、モデルは呼び出されません。
 
 journal.cli.talent.preview.effective = 適用されるプロンプト: { $talent }
 
-journal.cli.talent.preview.empty = （空）
+journal.cli.talent.preview.empty = (空)
 
 journal.cli.talent.preview.instruction = 指示
 
 journal.cli.talent.preview.no.day = 日付が指定されていないため、このプレビューにはその日の区間が含まれません。含めるには{ $day_flag } { $day_format }を指定してください。
 
 journal.cli.talent.preview.omitted = { $count ->
-   *[other] ...（{ $count }行省略）
+   *[other] ... ({ $count }行省略)
 }
 
-journal.cli.talent.preview.omitted.legacy = ...（{ $count }行省略）
+journal.cli.talent.preview.omitted.legacy = ... ({ $count }行省略)
 
-journal.cli.talent.preview.prestep = プロンプトのプレビューを組み立てられません: 必要な事前の手順が利用できません。
+journal.cli.talent.preview.prestep = プロンプトのプレビューではこの処理モジュールを組み立てられません: 必要な事前の手順が利用できません。
 
-journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = 予測やcogitateの項目ではなく、完了した所有者のアクティビティを選んでください。
+journal.cli.talent.preview.recovery.choose.a.completed.owner.activity.not.an.anticipated.or.cogi = 予定やcogitateの項目ではなく、完了した所有者のアクティビティを選んでください。
 
 journal.cli.talent.preview.recovery.choose.a.talent.configured.for.this.activity.kind = このアクティビティの種類向けに構成された処理モジュールを選んでください。
 
@@ -3272,15 +3272,15 @@ journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requeste
 
 journal.cli.talent.preview.recovery.choose.an.activity.with.at.least.one.recorded.segment = 1個以上の区間を持つアクティビティを選んでください。
 
-journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = { $activity_flag }または{ $segment_flag }のいずれかを選んでください（両方は不可）。
+journal.cli.talent.preview.recovery.choose.either.activity.or.segment.not.both = { $activity_flag }または{ $segment_flag }のいずれかを選んでください (両方は不可)。
 
 journal.cli.talent.preview.recovery.correct.the.activity.preview.input.then.retry.detail = アクティビティのプレビュー入力を修正してから再試行してください: { $detail }
 
 journal.cli.talent.preview.recovery.correct.the.talent.configuration.detail = 処理モジュールの構成を修正してください: { $detail }
 
-journal.cli.talent.preview.recovery.make.the.selected.activity.and.talent.eligible.then.retry = 選択したアクティビティと処理モジュールを対象になる状態にしてから再試行してください。
+journal.cli.talent.preview.recovery.make.the.selected.activity.and.talent.eligible.then.retry = 選択したアクティビティと処理モジュールが対象になるようにしてから、再試行してください。
 
-journal.cli.talent.preview.recovery.make.the.selected.talent.eligible.then.retry = 選択した処理モジュールを対象になる状態にしてから再試行してください。
+journal.cli.talent.preview.recovery.make.the.selected.talent.eligible.then.retry = 選択した処理モジュールが対象になるようにしてから再試行してください。
 
 journal.cli.talent.preview.recovery.pass.day.yyyymmdd.facet.name.and.activity.id = { $day_flag } { $yyyymmdd }、{ $facet_flag } { $name }、および{ $activity_flag } IDを指定してください。
 
@@ -3312,13 +3312,13 @@ journal.cli.talent.show.hook = プロンプト"{ $talent }"はフックプロン
 
 journal.cli.talent.show.missing = プロンプトが見つかりません: { $talent }
 
-journal.cli.talent.show.missing.path = プロンプトが見つかりません: { $talent }{ $line_break }  確認先: { $path }
+journal.cli.talent.show.missing.path = プロンプトが見つかりません: { $talent }{ $line_break }  確認した場所: { $path }
 
 journal.cli.talent.show.variables = 変数:
 
-journal.cli.talent.startup.executable = 処理モジュールに失敗しました: 現在の実行ファイルを調べられませんでした: { $error }
+journal.cli.talent.startup.executable = 処理モジュールの実行に失敗しました: 現在の実行ファイルを調べられませんでした: { $error }
 
-journal.cli.talent.startup.package = 処理モジュールに失敗しました: インストール済みの{ $package }パッケージが見つかりませんでした
+journal.cli.talent.startup.package = 処理モジュールの実行に失敗しました: インストール済みの{ $package }パッケージが見つかりませんでした
 
 journal.cli.talent.work.duration = 無効なWorkソースの期間: { $error }
 
