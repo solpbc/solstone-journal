@@ -1105,6 +1105,9 @@ html[data-window-top] #app-rail::before {
     display: none;
   }
 
+  /* What the keyboard reaches scrolls clear of the dock, not to behind it. */
+  html { scroll-padding-bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + 8px); }
+
   #app-dock {
     position: fixed;
     right: 0;

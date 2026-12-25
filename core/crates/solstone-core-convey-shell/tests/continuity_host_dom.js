@@ -677,6 +677,42 @@ test('journal: behind a new stream the page asks until the journal has said its 
   }
 });
 
+test('journal: an answer to what was asked before the stream broke says nothing of who answers behind the next', async () => {
+  const reads = (page) => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+  const says = (page, call, name) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: name }));
+  for (const name of ['one', 'two']) {
+    for (const way of ['the page\'s own read', 'a read for what comes from memory']) {
+      const why = `${way}, then ${name}`;
+      const page = await pageOf('one');
+      page.policyAnswers = false;
+      const late = way === 'the page\'s own read' ? page.window.solDashboardLock.refresh() : page.window.solDashboardLock.sameJournal();
+      const [old] = reads(page);
+      page.sources[0].onerror({});
+      await page.clock.advance(1000);
+      page.calls.filter((call) => !call.settled && !call.url.includes('dashboard-lock')).forEach((call) => call.respond(200));
+      await page.clock.advance(1000);
+      assert.strictEqual(page.sources.length, 2, why);
+      page.sources[1].open();
+      await flush();
+      const fresh = reads(page).filter((call) => call !== old);
+      assert.strictEqual(fresh.length, 1, `${why}: the new stream has a read of its own`);
+      fresh[0].respond(503);
+      await flush();
+      says(page, old, 'one');
+      await (way === 'the page\'s own read' ? flush() : late);
+      // Nobody presses anything from here on.
+      await page.clock.advance(2000);
+      assert.strictEqual(reads(page).length, 1, `${why}: it goes on asking`);
+      says(page, reads(page)[0], name);
+      await flush();
+      assert.deepStrictEqual([page.left.length, page.assigned], name === 'one' ? [0, []] : [1, ['/']], why);
+      const over = policyReads(page);
+      await page.clock.advance(10_000);
+      assert.strictEqual(policyReads(page), over, `${why}: and then no more`);
+    }
+  }
+});
+
 test('journal: one that never had a name is known by the page\'s first stream alone', async () => {
   // Each step is a new stream ('open'), its end ('cut'), or a name it answers with.
   // The last is what is said of it, now and from then on.
