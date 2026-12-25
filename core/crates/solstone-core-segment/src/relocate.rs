@@ -427,6 +427,7 @@ mod tests {
     use std::fs;
 
     use serde_json::json;
+    #[cfg(feature = "full-tests")]
     use solstone_core_journal_io::activity_obligations::run_with_spoiled_looks;
 
     use super::*;
@@ -590,7 +591,8 @@ mod tests {
     }
 
     /// Five of the looks come after the folder has moved, where only the import
-    /// could finish what a refusal leaves.
+    /// could finish what a refusal leaves. It moves a segment 19 times.
+    #[cfg(feature = "full-tests")]
     #[test]
     fn a_listing_that_changes_during_any_one_look_stops_nothing() {
         let moved = |first, times| {

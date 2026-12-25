@@ -521,8 +521,11 @@ mod tests {
         })
     }
 
+    /// Every run of up to three checks, or four in the full tests: each check
+    /// added makes eighteen times as many.
     #[test]
     fn every_run_of_checks_stops_offload_as_released_or_for_damage_not_read_clean() {
+        const LONGEST: usize = if cfg!(feature = "full-tests") { 4 } else { 3 };
         fn walk(
             now: Option<&Map<String, Value>>,
             before: Option<&Map<String, Value>>,
@@ -555,7 +558,7 @@ mod tests {
                         let check = weekly_check(&config, place, time);
                         assert!(matches!(check, WeeklyCheck::Failed { .. }), "{ran:?}");
                     }
-                    if ran.len() < 4 {
+                    if ran.len() < LONGEST {
                         walk(Some(&now), Some(&before), ran, places);
                     }
                     ran.pop();

@@ -1219,7 +1219,21 @@ mod with_pictures {
     }
 
     #[test]
-    fn a_picture_named_twice_is_one_picture_and_an_oversized_one_is_counted() {
+    fn a_picture_named_twice_is_one_picture() {
+        let uri = "photos_and_videos/a.jpg";
+        let twice = export(
+            &[pictured(T, "One.", &[uri, uri])],
+            &[(uri, image(image::ImageFormat::Jpeg, 2))],
+        );
+        let plan = planned(&twice, "20261222_010000", None);
+        assert_eq!(plan.pictures.len(), 1);
+        assert!(passage(&plan).ends_with("One."), "{}", passage(&plan));
+    }
+
+    /// Builds and reads back a 32 MB ZIP, which takes seconds.
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn an_oversized_picture_is_counted() {
         let uri = "photos_and_videos/a.jpg";
         let mut huge = image(image::ImageFormat::Jpeg, 3);
         huge.resize(crate::attachment::MAX_FILE_BYTES + 1, 0);
@@ -1227,11 +1241,6 @@ mod with_pictures {
             (uri, image(image::ImageFormat::Jpeg, 2)),
             ("photos_and_videos/huge.jpg", huge),
         ];
-        let twice = export(&[pictured(T, "One.", &[uri, uri])], &members);
-        let plan = planned(&twice, "20261222_010000", None);
-        assert_eq!(plan.pictures.len(), 1);
-        assert!(passage(&plan).ends_with("One."), "{}", passage(&plan));
-
         let large = export(
             &[pictured(T, "Two.", &[uri, "photos_and_videos/huge.jpg"])],
             &members,
