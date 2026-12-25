@@ -147,5 +147,8 @@ fn bundle(root: &Path) -> Result<Response> {
     {
         return Err(Failure::Unavailable);
     }
+    // The list was written when the words were picked. The owner may have
+    // hidden something since.
+    let words = words::keep_shown(root, words);
     Ok(([(header::CACHE_CONTROL,"no-store")],Json(json!({"v":1,"stars":STANDARD.encode(STARS),"garden":STANDARD.encode(GARDEN),"words":words}))).into_response())
 }

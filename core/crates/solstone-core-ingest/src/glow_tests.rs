@@ -2542,6 +2542,217 @@ mod enabled {
         assert_eq!(bad_place_names, vec!["tessa", "coffee"]);
     }
 
+    /// The published word list with what the journal stored about its words.
+    fn publish_words(root: &Path, current: Value, typed: Option<String>, ledger: Option<Value>) {
+        let dir = root.join("config/glow/words");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("current.json"), current.to_string()).unwrap();
+        for (name, contents) in [
+            ("typed.json", typed),
+            (
+                "ledger.json",
+                ledger.map(|entries| json!({"version": 1, "entries": entries}).to_string()),
+            ),
+        ] {
+            match contents {
+                Some(contents) => std::fs::write(dir.join(name), contents).unwrap(),
+                None => {
+                    let _ = std::fs::remove_file(dir.join(name));
+                }
+            }
+        }
+    }
+
+    fn write_place(root: &Path, name: &str, hidden: bool) {
+        let dir = root.join("solstone/apps/map");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("places.json"),
+            json!({"version": 1, "places": [{
+                "id": "p1", "latitude": 35.68, "longitude": -105.93, "name": name, "hidden": hidden
+            }]})
+            .to_string(),
+        )
+        .unwrap();
+    }
+
+    async fn bundle_words(app: &axum::Router) -> Vec<String> {
+        let (status, body) = send(app, basis(CID_A), "bundle", "").await;
+        assert_eq!(status, 200, "{body}");
+        let keys: Vec<&str> = body.as_object().unwrap().keys().map(String::as_str).collect();
+        assert_eq!(keys.len(), 4, "{keys:?}");
+        serde_json::from_value(body["words"].clone()).unwrap()
+    }
+
+    async fn typed_words(app: &axum::Router) -> Vec<String> {
+        let (status, _, body) = get_words_raw(app, basis(CID_A), None, false).await;
+        assert_eq!(status, 200);
+        serde_json::from_slice::<Value>(&body).unwrap()["words"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|word| word["word"].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn glow_bundle_leaves_out_what_the_owner_hid_after_it_was_written() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        for (id, name) in [("maya-lin", "Maya Lin"), ("omar-diaz", "Omar Diaz")] {
+            write_entity_record(
+                dir.path(),
+                id,
+                json!({"id": id, "name": name, "type": "Person"}),
+                true,
+            );
+        }
+        write_place(dir.path(), "Old Mill", false);
+        publish_words(
+            dir.path(),
+            json!(["maya", "old mill", "omar", "santa fe", "coffee"]),
+            Some(
+                json!({"v": 1, "entries": [
+                    {"word": "maya", "display": "Maya", "kind": "person", "entity_id": "maya-lin"},
+                    {"word": "old mill", "display": "Old Mill", "kind": "place"},
+                    {"word": "omar", "display": "Omar", "kind": "person", "entity_id": "omar-diaz"},
+                    {"word": "santa fe", "display": "Santa Fe", "kind": "place"},
+                    {"word": "coffee", "display": "coffee", "kind": "moment"}
+                ]})
+                .to_string(),
+            ),
+            None,
+        );
+        let all = ["maya", "old mill", "omar", "santa fe", "coffee"];
+        assert_eq!(bundle_words(&app).await, all);
+        assert_eq!(typed_words(&app).await, all);
+
+        write_place(dir.path(), "Old Mill", true);
+        let without_place = ["maya", "omar", "santa fe", "coffee"];
+        assert_eq!(bundle_words(&app).await, without_place);
+        assert_eq!(typed_words(&app).await, without_place);
+
+        std::fs::write(
+            dir.path().join("facets/personal/hidden-names.json"),
+            json!({"names": [{"name": "Omar Diaz", "hidden_at": "2026-12-10T00:00:00Z"}]})
+                .to_string(),
+        )
+        .unwrap();
+        let without_hidden_person = ["maya", "santa fe", "coffee"];
+        assert_eq!(bundle_words(&app).await, without_hidden_person);
+        assert_eq!(typed_words(&app).await, without_hidden_person);
+
+        write_entity_record(
+            dir.path(),
+            "maya-lin",
+            json!({"id": "maya-lin", "name": "Maya Lin", "type": "Person", "blocked": true}),
+            true,
+        );
+        let without_blocked_person = ["santa fe", "coffee"];
+        assert_eq!(bundle_words(&app).await, without_blocked_person);
+        assert_eq!(typed_words(&app).await, without_blocked_person);
+    }
+
+    /// The bundle checks a word against everything stored about it, and by its
+    /// name alone when nothing is.
+    #[tokio::test]
+    async fn glow_bundle_leaves_out_a_hidden_name_whatever_is_stored_beside_it() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        write_place(dir.path(), "Old Mill", true);
+        write_entity_record(
+            dir.path(),
+            "maya-lin",
+            json!({"id": "maya-lin", "name": "Maya Lin", "type": "Person"}),
+            true,
+        );
+        let typed = |word: &str, kind: &str| {
+            json!({"v": 1, "entries": [{"word": word, "display": word, "kind": kind}]}).to_string()
+        };
+        let ledger = |word: &str, kind: &str| {
+            json!([{"word": word, "kind": kind, "importance": 0.5, "days_seen": 1}])
+        };
+        let current = json!(["old mill", "coffee"]);
+        for (case, typed, ledger) in [
+            ("nothing stored", None, None),
+            ("an older typed list", Some(typed("coffee", "moment")), None),
+            ("a damaged typed list", Some("{bad".to_owned()), None),
+            (
+                "a damaged typed list beside the ledger",
+                Some("{bad".to_owned()),
+                Some(ledger("old mill", "place")),
+            ),
+            (
+                "a theme that became a place",
+                Some(typed("old mill", "theme")),
+                Some(ledger("old mill", "place")),
+            ),
+            (
+                "a place that became a theme",
+                Some(typed("old mill", "place")),
+                Some(ledger("old mill", "theme")),
+            ),
+        ] {
+            publish_words(dir.path(), current.clone(), typed, ledger);
+            assert_eq!(bundle_words(&app).await, ["coffee"], "{case}");
+        }
+
+        // Only the ledger knows which person a word stood for.
+        publish_words(
+            dir.path(),
+            json!(["maya", "gone", "coffee"]),
+            Some("{bad".to_owned()),
+            Some(json!([
+                {"word": "maya", "kind": "person", "importance": 0.9, "days_seen": 1, "entity_id": "maya-lin"},
+                {"word": "gone", "kind": "person", "importance": 0.8, "days_seen": 1, "entity_id": "gone-person"}
+            ])),
+        );
+        assert_eq!(bundle_words(&app).await, ["maya", "coffee"]);
+    }
+
+    #[tokio::test]
+    async fn glow_bundle_leaves_out_what_damaged_hiding_records_cannot_clear() {
+        let dir = root();
+        let app = app(dir.path(), SpyNotifier::succeeding());
+        write_entity_record(
+            dir.path(),
+            "maya-lin",
+            json!({"id": "maya-lin", "name": "Maya Lin", "type": "Person"}),
+            true,
+        );
+        publish_words(
+            dir.path(),
+            json!(["maya", "santa fe", "coffee", "harbor"]),
+            Some(
+                json!({"v": 1, "entries": [
+                    {"word": "maya", "display": "Maya", "kind": "person", "entity_id": "maya-lin"},
+                    {"word": "santa fe", "display": "Santa Fe", "kind": "place"},
+                    {"word": "coffee", "display": "coffee", "kind": "moment"}
+                ]})
+                .to_string(),
+            ),
+            None,
+        );
+        assert_eq!(
+            bundle_words(&app).await,
+            ["maya", "santa fe", "coffee", "harbor"]
+        );
+
+        // Nothing is stored about "harbor", so it could be a hidden place.
+        write_place(dir.path(), "Old Mill", true);
+        let places = dir.path().join("solstone/apps/map/places.json");
+        std::fs::write(&places, "{bad").unwrap();
+        assert_eq!(bundle_words(&app).await, ["maya", "coffee"]);
+
+        std::fs::remove_file(&places).unwrap();
+        std::fs::write(
+            dir.path().join("facets/personal/hidden-names.json"),
+            "{bad",
+        )
+        .unwrap();
+        assert_eq!(bundle_words(&app).await, ["santa fe", "coffee"]);
+    }
+
     #[tokio::test]
     async fn glow_words_single_scan_readonly_no_write_and_256k_budget() {
         let dir = root();

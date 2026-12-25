@@ -188,48 +188,39 @@ fn clean_location_label(raw: &str) -> Option<String> {
     None
 }
 
-fn read_stored_entries(root: &Path) -> Result<Vec<StoredEntry>> {
-    let dir = root.join("config/glow/words");
-    if !dir.try_exists()? {
-        return Ok(Vec::new());
-    }
-    let typed_path = dir.join("typed.json");
-    if typed_path.try_exists()? {
-        let bytes = fs::read(typed_path)?;
-        let file: TypedFile = serde_json::from_slice(&bytes).map_err(|_| Failure::Unavailable)?;
-        if file.v != 1 || file.entries.len() > MAX_WORDS {
-            return Err(Failure::Unavailable);
-        }
-        let mut seen = HashSet::with_capacity(file.entries.len());
-        let mut out = Vec::with_capacity(file.entries.len());
-        for entry in file.entries {
-            if !is_valid_wire_word(&entry.word)
-                || !is_valid_display(&entry.display, &entry.word)
-                || !seen.insert(entry.word.clone())
-            {
-                return Err(Failure::Unavailable);
-            }
-            if let Some(ref eid) = entry.entity_id
-                && (eid.trim() != eid || eid.is_empty() || entry.kind != InternalKind::Person)
-            {
-                return Err(Failure::Unavailable);
-            }
-            out.push(StoredEntry {
-                word: entry.word,
-                display: entry.display,
-                kind: entry.kind,
-                entity_id: entry.entity_id,
-            });
-        }
-        return Ok(out);
-    }
-
-    let ledger_path = dir.join("ledger.json");
-    if !ledger_path.try_exists()? {
+fn read_typed(path: &Path) -> Result<Vec<StoredEntry>> {
+    let bytes = fs::read(path)?;
+    let file: TypedFile = serde_json::from_slice(&bytes).map_err(|_| Failure::Unavailable)?;
+    if file.v != 1 || file.entries.len() > MAX_WORDS {
         return Err(Failure::Unavailable);
     }
-    let bytes = fs::read(ledger_path)?;
-    let mut file: LedgerFallbackFile =
+    let mut seen = HashSet::with_capacity(file.entries.len());
+    let mut out = Vec::with_capacity(file.entries.len());
+    for entry in file.entries {
+        if !is_valid_wire_word(&entry.word)
+            || !is_valid_display(&entry.display, &entry.word)
+            || !seen.insert(entry.word.clone())
+        {
+            return Err(Failure::Unavailable);
+        }
+        if let Some(ref eid) = entry.entity_id
+            && (eid.trim() != eid || eid.is_empty() || entry.kind != InternalKind::Person)
+        {
+            return Err(Failure::Unavailable);
+        }
+        out.push(StoredEntry {
+            word: entry.word,
+            display: entry.display,
+            kind: entry.kind,
+            entity_id: entry.entity_id,
+        });
+    }
+    Ok(out)
+}
+
+fn read_ledger(path: &Path) -> Result<Vec<LedgerFallbackEntry>> {
+    let bytes = fs::read(path)?;
+    let file: LedgerFallbackFile =
         serde_json::from_slice(&bytes).map_err(|_| Failure::Unavailable)?;
     if file.version != 1 {
         return Err(Failure::Unavailable);
@@ -241,7 +232,48 @@ fn read_stored_entries(root: &Path) -> Result<Vec<StoredEntry>> {
     {
         return Err(Failure::Unavailable);
     }
-    file.entries.sort_by(|a, b| {
+    Ok(file.entries)
+}
+
+fn ledger_entry(entry: LedgerFallbackEntry) -> Result<StoredEntry> {
+    if let Some(ref eid) = entry.entity_id
+        && (eid.trim() != eid || eid.is_empty() || entry.kind != InternalKind::Person)
+    {
+        return Err(Failure::Unavailable);
+    }
+    let display = match entry.display {
+        Some(disp) => {
+            if !is_valid_display(&disp, &entry.word) {
+                return Err(Failure::Unavailable);
+            }
+            disp
+        }
+        None => entry.word.clone(),
+    };
+    Ok(StoredEntry {
+        word: entry.word,
+        display,
+        kind: entry.kind,
+        entity_id: entry.entity_id,
+    })
+}
+
+fn read_stored_entries(root: &Path) -> Result<Vec<StoredEntry>> {
+    let dir = root.join("config/glow/words");
+    if !dir.try_exists()? {
+        return Ok(Vec::new());
+    }
+    let typed_path = dir.join("typed.json");
+    if typed_path.try_exists()? {
+        return read_typed(&typed_path);
+    }
+
+    let ledger_path = dir.join("ledger.json");
+    if !ledger_path.try_exists()? {
+        return Err(Failure::Unavailable);
+    }
+    let mut entries = read_ledger(&ledger_path)?;
+    entries.sort_by(|a, b| {
         b.importance
             .total_cmp(&a.importance)
             .then_with(|| b.days_seen.cmp(&a.days_seen))
@@ -249,35 +281,32 @@ fn read_stored_entries(root: &Path) -> Result<Vec<StoredEntry>> {
     });
     let mut seen = HashSet::new();
     let mut out = Vec::new();
-    for entry in file.entries {
+    for entry in entries {
         if !seen.insert(entry.word.clone()) {
             continue;
         }
-        if let Some(ref eid) = entry.entity_id
-            && (eid.trim() != eid || eid.is_empty() || entry.kind != InternalKind::Person)
-        {
-            return Err(Failure::Unavailable);
-        }
-        let display = match entry.display {
-            Some(disp) => {
-                if !is_valid_display(&disp, &entry.word) {
-                    return Err(Failure::Unavailable);
-                }
-                disp
-            }
-            None => entry.word.clone(),
-        };
-        out.push(StoredEntry {
-            word: entry.word,
-            display,
-            kind: entry.kind,
-            entity_id: entry.entity_id,
-        });
+        out.push(ledger_entry(entry)?);
         if out.len() >= MAX_WORDS {
             break;
         }
     }
     Ok(out)
+}
+
+/// Every stored entry for each word, from the typed list and the whole ledger.
+/// Publishing writes one file after another, so they can disagree. A file that
+/// can't be read adds nothing.
+fn all_stored_entries(root: &Path) -> HashMap<String, Vec<StoredEntry>> {
+    let dir = root.join("config/glow/words");
+    let typed = read_typed(&dir.join("typed.json")).unwrap_or_default();
+    let ledger = read_ledger(&dir.join("ledger.json"))
+        .and_then(|entries| entries.into_iter().map(ledger_entry).collect())
+        .unwrap_or_else(|_| Vec::new());
+    let mut by_word: HashMap<String, Vec<StoredEntry>> = HashMap::new();
+    for entry in typed.into_iter().chain(ledger) {
+        by_word.entry(entry.word.clone()).or_default().push(entry);
+    }
+    by_word
 }
 
 fn insert_name_and_first(target: &mut HashSet<String>, raw: &str) {
@@ -407,6 +436,138 @@ impl LivePrivacyState {
     fn projects_blocked(&self) -> bool {
         self.hidden_damaged || self.entities_damaged
     }
+
+    /// The entry as it may be shown now, with the folder its photo comes from,
+    /// or nothing when the owner has hidden or blocked what it names, or when
+    /// the state that would say so can't be read.
+    fn shown(&self, root: &Path, entry: StoredEntry) -> Option<(WireWord, Option<String>)> {
+        match entry.kind {
+            InternalKind::Person => {
+                if self.persons_blocked()
+                    || self.is_hidden(&entry.word)
+                    || self.is_hidden(&entry.display)
+                {
+                    return None;
+                }
+                let mut display = entry.display;
+                let photo_folder = if let Some(eid) = entry.entity_id.as_deref() {
+                    let live_id = if self.entities_by_id.contains_key(eid) {
+                        eid.to_owned()
+                    } else {
+                        live_merge_successor_in(root, &self.identity_map, eid)?
+                    };
+                    let (folder, entity) = self.entities_by_id.get(&live_id)?;
+                    let is_owner = entity.is_principal()
+                        || (!self.owner_entity_id.is_empty() && entity.id == self.owner_entity_id);
+                    if entity.is_blocked()
+                        || is_owner
+                        || entity.entity_type() != Some("Person")
+                        || entity_is_hidden(folder, entity, self)
+                    {
+                        return None;
+                    }
+                    Some(folder.clone())
+                } else {
+                    if self.blocked_or_owner_person_keys.contains(&entry.word) {
+                        return None;
+                    }
+                    self.unique_live_person_by_word.get(&entry.word).map(
+                        |(_, folder, canon_display)| {
+                            if display == entry.word
+                                && is_valid_display(canon_display, &entry.word)
+                                && !is_all_caps_shouting(canon_display)
+                            {
+                                display = canon_display.clone();
+                            }
+                            folder.clone()
+                        },
+                    )
+                };
+                Some((
+                    WireWord {
+                        word: entry.word,
+                        kind: WireKind::Person,
+                        display,
+                        photo: None,
+                    },
+                    photo_folder,
+                ))
+            }
+            InternalKind::Place => {
+                if self.places_damaged
+                    || self.hidden_or_work_places.contains(&entry.word)
+                    || self.blocked_entity_keys.contains(&entry.word)
+                    || self.is_hidden(&entry.word)
+                    || self.is_hidden(&entry.display)
+                {
+                    return None;
+                }
+                Some((entry.plain(WireKind::Place), None))
+            }
+            InternalKind::Project => {
+                if self.projects_blocked()
+                    || self.blocked_entity_keys.contains(&entry.word)
+                    || self.is_hidden(&entry.word)
+                    || self.is_hidden(&entry.display)
+                {
+                    return None;
+                }
+                Some((entry.plain(WireKind::Project), None))
+            }
+            InternalKind::Theme | InternalKind::Moment | InternalKind::Health => {
+                if self.blocked_entity_keys.contains(&entry.word) || self.is_hidden(&entry.word) {
+                    return None;
+                }
+                let kind = entry.kind.wire();
+                Some((entry.plain(kind), None))
+            }
+        }
+    }
+}
+
+impl StoredEntry {
+    fn plain(self, kind: WireKind) -> WireWord {
+        WireWord {
+            word: self.word,
+            kind,
+            display: self.display,
+            photo: None,
+        }
+    }
+}
+
+/// Of the published `words`, the ones that may be shown now, in the same order.
+/// A word is left out when any stored entry for it may not be shown, and one
+/// with no entry when any rule would leave out its name.
+pub(super) fn keep_shown(root: &Path, words: Vec<String>) -> Vec<String> {
+    if words.is_empty() {
+        return words;
+    }
+    let state = load_live_privacy_state(root);
+    let mut stored = all_stored_entries(root);
+    words
+        .into_iter()
+        .filter(|word| {
+            let entries = stored.remove(word).unwrap_or_else(|| {
+                [
+                    InternalKind::Person,
+                    InternalKind::Place,
+                    InternalKind::Project,
+                    InternalKind::Theme,
+                ]
+                .map(|kind| StoredEntry {
+                    word: word.clone(),
+                    display: word.clone(),
+                    kind,
+                    entity_id: None,
+                })
+                .into()
+            });
+            entries
+                .into_iter()
+                .all(|entry| state.shown(root, entry).is_some())
+        })
+        .collect()
 }
 
 fn load_live_privacy_state(root: &Path) -> LivePrivacyState {
@@ -776,109 +937,9 @@ pub(super) fn serve(root: &Path, if_none_match: Option<&str>) -> Result<Response
     let mut photo_folders: Vec<Option<String>> = Vec::with_capacity(stored.len());
 
     for entry in stored {
-        match entry.kind {
-            InternalKind::Person => {
-                if state.persons_blocked()
-                    || state.is_hidden(&entry.word)
-                    || state.is_hidden(&entry.display)
-                {
-                    continue;
-                }
-                let mut display = entry.display;
-                let photo_folder = if let Some(eid) = entry.entity_id.as_deref() {
-                    let live_id = if state.entities_by_id.contains_key(eid) {
-                        Some(eid.to_owned())
-                    } else {
-                        live_merge_successor_in(root, &state.identity_map, eid)
-                    };
-                    let Some(live_id) = live_id else {
-                        continue;
-                    };
-                    let Some((folder, entity)) = state.entities_by_id.get(&live_id) else {
-                        continue;
-                    };
-                    let is_owner = entity.is_principal()
-                        || (!state.owner_entity_id.is_empty()
-                            && entity.id == state.owner_entity_id);
-                    if entity.is_blocked()
-                        || is_owner
-                        || entity.entity_type() != Some("Person")
-                        || entity_is_hidden(folder, entity, &state)
-                    {
-                        continue;
-                    }
-                    Some(folder.clone())
-                } else {
-                    if state.blocked_or_owner_person_keys.contains(&entry.word) {
-                        continue;
-                    }
-                    if let Some((_, folder, canon_display)) =
-                        state.unique_live_person_by_word.get(&entry.word)
-                    {
-                        if display == entry.word
-                            && is_valid_display(canon_display, &entry.word)
-                            && !is_all_caps_shouting(canon_display)
-                        {
-                            display = canon_display.clone();
-                        }
-                        Some(folder.clone())
-                    } else {
-                        None
-                    }
-                };
-                wire_words.push(WireWord {
-                    word: entry.word,
-                    kind: WireKind::Person,
-                    display,
-                    photo: None,
-                });
-                photo_folders.push(photo_folder);
-            }
-            InternalKind::Place => {
-                if state.places_damaged
-                    || state.hidden_or_work_places.contains(&entry.word)
-                    || state.blocked_entity_keys.contains(&entry.word)
-                    || state.is_hidden(&entry.word)
-                    || state.is_hidden(&entry.display)
-                {
-                    continue;
-                }
-                wire_words.push(WireWord {
-                    word: entry.word,
-                    kind: WireKind::Place,
-                    display: entry.display,
-                    photo: None,
-                });
-                photo_folders.push(None);
-            }
-            InternalKind::Project => {
-                if state.projects_blocked()
-                    || state.blocked_entity_keys.contains(&entry.word)
-                    || state.is_hidden(&entry.word)
-                    || state.is_hidden(&entry.display)
-                {
-                    continue;
-                }
-                wire_words.push(WireWord {
-                    word: entry.word,
-                    kind: WireKind::Project,
-                    display: entry.display,
-                    photo: None,
-                });
-                photo_folders.push(None);
-            }
-            InternalKind::Theme | InternalKind::Moment | InternalKind::Health => {
-                if state.blocked_entity_keys.contains(&entry.word) || state.is_hidden(&entry.word) {
-                    continue;
-                }
-                wire_words.push(WireWord {
-                    word: entry.word,
-                    kind: entry.kind.wire(),
-                    display: entry.display,
-                    photo: None,
-                });
-                photo_folders.push(None);
-            }
+        if let Some((word, photo_folder)) = state.shown(root, entry) {
+            wire_words.push(word);
+            photo_folders.push(photo_folder);
         }
     }
 
