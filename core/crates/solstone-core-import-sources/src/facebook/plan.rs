@@ -209,11 +209,16 @@ fn instagram_new(records: Vec<Record>, journal: &Path) -> io::Result<Sorted> {
             unmatched.push((key, record, anchor));
         }
     }
+    // A layout change can add or remove the file name. Prefer matching
+    // two unnamed entries, then use Facebook's same-second edit rule
+    // where only one side has a name. Never pair different known names.
+    unmatched.sort_by_key(|(_, _, anchor)| anchor.is_some());
     for (key, record, anchor) in unmatched {
         let before = held.entry(key).or_default();
         if let Some(i) = before
             .iter()
-            .position(|row| anchor.is_none() && row.media_key.is_none())
+            .position(|row| row.media_key.is_none())
+            .or_else(|| (anchor.is_none() && !before.is_empty()).then_some(0))
         {
             before.swap_remove(i);
             sorted.edited += 1;

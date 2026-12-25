@@ -608,6 +608,13 @@ fn chats(path: &Path, more: bool) {
 
 /// Every chat in the journal: its stream and what each file says.
 fn chat_streams(journal: &Path) -> BTreeMap<String, String> {
+    streams_matching(
+        journal,
+        solstone_core_format::content::segment_items::messenger_stream,
+    )
+}
+
+fn streams_matching(journal: &Path, accept: fn(&str) -> bool) -> BTreeMap<String, String> {
     let mut found: BTreeMap<String, String> = BTreeMap::new();
     let Ok(days) = fs::read_dir(journal.join("chronicle")) else {
         return found;
@@ -618,7 +625,7 @@ fn chat_streams(journal: &Path) -> BTreeMap<String, String> {
         .flat_map(|rows| rows.flatten())
     {
         let name = stream.file_name().into_string().unwrap();
-        if !solstone_core_format::content::segment_items::chat_stream(&name) {
+        if !accept(&name) {
             continue;
         }
         for segment in fs::read_dir(stream.path()).unwrap().flatten() {
@@ -1332,7 +1339,7 @@ fn instagram_review_publishes_pictures_and_extends_only_chats_the_owner_wrote_in
     let choices = &[("chats", "all"), ("pictures", "chats")];
     let first = bring_social("instagram", run_ig, j, FIRST, choices, |p| make(p, false));
     assert_eq!(first["entries"], 3, "{first}");
-    let held = chat_streams(j);
+    let held = streams_matching(j, instagram_chat_stream);
     assert_eq!(held.len(), 1);
     let (stream, text) = held.first_key_value().unwrap();
     assert!(instagram_chat_stream(stream));
@@ -1368,7 +1375,7 @@ fn instagram_review_publishes_pictures_and_extends_only_chats_the_owner_wrote_in
     assert_eq!(words.len(), 2);
     assert!(words[0].0 == 1 && words[0].1.contains("first caption"));
     assert!(words[1].0 == 3 && words[1].1.contains("new neighbor"));
-    let messages = chat_streams(j);
+    let messages = streams_matching(j, instagram_chat_stream);
     assert_eq!(messages.len(), 1);
     assert_eq!(messages[stream].matches("opening soon").count(), 1);
     assert!(messages[stream].contains("doors open"));
@@ -1491,4 +1498,48 @@ fn instagram_matches_caption_only_receipts_before_pairing_edits_in_either_order(
         content.contains("neighbor") && !content.contains("first"),
         "{content}"
     );
+}
+
+#[test]
+fn instagram_counts_an_edit_when_only_one_export_names_the_picture() {
+    for named_first in [true, false] {
+        let tmp = tempfile::tempdir().unwrap();
+        let j = tmp.path();
+        let make = |path: &Path, later: bool| {
+            let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+            zip.start_file(
+                "content/posts_1.json",
+                zip::write::SimpleFileOptions::default(),
+            )
+            .unwrap();
+            let title = if later { "changed" } else { "original" };
+            let mut rows = vec![json!({"title":title,"creation_timestamp":T})];
+            if named_first != later {
+                rows[0]["uri"] = json!("media/original.jpg");
+            }
+            if later {
+                rows.push(json!({"title":"next","creation_timestamp":T,"uri":"media/next.jpg"}));
+            }
+            zip.write_all(serde_json::to_string(&rows).unwrap().as_bytes())
+                .unwrap();
+            zip.finish().unwrap();
+        };
+        bring_social("instagram", run_ig, j, FIRST, &[], |p| make(p, false));
+        let later = bring_social("instagram", run_ig, j, SECOND, &[], |p| make(p, true));
+        assert_eq!(later["entries"], 1, "{later}");
+        let dir = j.join("imports").join(SECOND);
+        let finish = fs::read_to_string(dir.join("finish.txt")).unwrap();
+        assert!(finish.contains("kept as they were: 1"), "{finish}");
+        let content = fs::read_to_string(dir.join("content_manifest.jsonl")).unwrap();
+        assert!(
+            content.contains("next") && !content.contains("changed"),
+            "{content}"
+        );
+        let repeat = j.join("repeat.zip");
+        make(&repeat, true);
+        assert_eq!(
+            review_with(run_ig, j, &repeat, "20261203_030000", &[])["entries"],
+            0
+        );
+    }
 }
