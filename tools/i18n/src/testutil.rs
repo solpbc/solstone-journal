@@ -2173,6 +2173,9 @@ fn test_freshness_hashing_collision_resistance_and_idempotence() {
     let fix = fixture_dir();
     let temp_cat = unique_temp_dir("lock_byte_identical");
     copy_dir_recursive(&fix, &temp_cat);
+    let path = temp_cat.join("source-lock.json");
+    let original = crate::freshness::SourceLock::load_from_file(&path).unwrap();
+    assert!(original.messages.iter().any(|m| !m.locales.is_empty()));
 
     let cat_str = temp_cat.to_str().unwrap().to_string();
     assert_eq!(
@@ -2183,12 +2186,17 @@ fn test_freshness_hashing_collision_resistance_and_idempotence() {
         ]),
         0
     );
-    let lock_bytes1 = fs::read(temp_cat.join("source-lock.json")).unwrap();
+    let lock_bytes1 = fs::read(&path).unwrap();
+    assert_eq!(
+        crate::freshness::SourceLock::load_from_file(&path).unwrap(),
+        original
+    );
+    assert!(lock_bytes1.len() < serde_json::to_vec_pretty(&original).unwrap().len());
     assert_eq!(
         crate::cli::run(vec!["i18n-catalog".into(), "lock".into(), cat_str.into()]),
         0
     );
-    let lock_bytes2 = fs::read(temp_cat.join("source-lock.json")).unwrap();
+    let lock_bytes2 = fs::read(&path).unwrap();
     assert_eq!(
         lock_bytes1, lock_bytes2,
         "Two lock writes of unchanged catalog must be byte-identical"

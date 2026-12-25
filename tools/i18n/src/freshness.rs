@@ -112,6 +112,18 @@ pub fn compute_protected_hash(meta: &MessageMetadata) -> String {
     sha256_hex(&bytes)
 }
 
+struct LockFormatter;
+
+impl serde_json::ser::Formatter for LockFormatter {
+    fn begin_array_value<W: std::io::Write + ?Sized>(
+        &mut self,
+        writer: &mut W,
+        first: bool,
+    ) -> std::io::Result<()> {
+        writer.write_all(if first { b"\n" } else { b",\n" })
+    }
+}
+
 impl SourceLock {
     pub fn load_from_file(path: &Path) -> Result<Self, Fault> {
         let content = std::fs::read_to_string(path).map_err(|_| Fault::catalog("lock-missing"))?;
@@ -140,10 +152,14 @@ impl SourceLock {
         for m in &mut self.messages {
             m.locales.sort_by(|a, b| a.locale.cmp(&b.locale));
         }
-        let mut content =
-            serde_json::to_string_pretty(self).map_err(|_| Fault::catalog("lock-syntax"))?;
-        content.push('\n');
-        atomic_write_file(path, content.as_bytes())
+        let mut content = Vec::new();
+        self.serialize(&mut serde_json::Serializer::with_formatter(
+            &mut content,
+            LockFormatter,
+        ))
+        .map_err(|_| Fault::catalog("lock-syntax"))?;
+        content.push(b'\n');
+        atomic_write_file(path, &content)
     }
 
     pub fn check_translation(
