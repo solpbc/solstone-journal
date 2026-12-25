@@ -620,6 +620,90 @@ test('journal: a name that wasn\'t known yet is read at the press', async () => 
   assert.strictEqual(await whose(), 'other');
 });
 
+test('journal: what comes out of the page\'s memory goes on only in the journal that said its name', async () => {
+  const page = await pageOf('one');
+  const { sameJournal } = page.window.solDashboardLock;
+  page.policyAnswers = false;
+  page.window.solDashboardLock.refresh();
+  const out = policyReads(page);
+  const asked = sameJournal();
+  assert.strictEqual(policyReads(page), out + 1, 'not the answer to a read that was already out');
+  page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(503));
+  assert.strictEqual(await asked, 'unread');
+  page.policyAnswers = true;
+  // A journal that can't read its name for a moment answers without it.
+  for (const [name, cut, answer] of [
+    ['one', false, 'same'], ['unmarked', false, 'unread'], ['one', false, 'same'],
+    ['unmarked', true, 'unread'], ['one', false, 'same'], ['unmarked', false, 'unread'], ['two', false, 'other'],
+  ]) {
+    if (cut) page.sources.at(-1).onerror({});
+    page.policy.journal_id = name;
+    assert.deepStrictEqual([await sameJournal(), page.left.length], [answer, answer === 'other' ? 1 : 0], `${name}${cut ? ', cut' : ''}`);
+  }
+  assert.deepStrictEqual(page.assigned, ['/']);
+});
+
+test('journal: one that never had a name is known by the page\'s first stream alone', async () => {
+  // Each step is a new stream ('open'), its end ('cut'), or a name it answers with.
+  // The last is what is said of it, now and from then on.
+  for (const [steps, answer] of [
+    [['open', 'unmarked', 'unmarked'], 'same'],
+    [['unmarked', 'open', 'unmarked'], 'same'],
+    [['open', 'unmarked', 'one'], 'same'],
+    [['open', 'unmarked', 'cut', 'unmarked'], 'unread'],
+    [['open', 'unmarked', 'cut', 'open', 'unmarked'], 'unproved'],
+    [['open', 'unmarked', 'cut', 'open', 'one'], 'unproved'],
+    [['open', 'unmarked', 'cut', 'one', 'open', 'one'], 'unproved'],
+    [['open', 'unmarked', 'cut', 'one'], 'unproved'],
+    [['unmarked', 'open', 'one'], 'unproved'],
+    [['unmarked', 'one'], 'unproved'],
+    [['unmarked', 'open', 'cut', 'open', 'unmarked'], 'unproved'],
+    [['unmarked', 'open', 'cut', 'open', 'one'], 'unproved'],
+  ]) {
+    const page = await pageOf(steps.find((step) => !['open', 'cut'].includes(step)), { stream: false });
+    const lock = page.window.solDashboardLock;
+    for (const step of steps) {
+      if (step === 'open') {
+        // After a cut the page asks for its heartbeat, and then opens another one.
+        if (page.sources.at(-1).readyState === 2) {
+          await page.clock.advance(1000);
+          page.calls.filter((call) => !call.settled).forEach((call) => call.respond(200));
+          await page.clock.advance(1000);
+        }
+        assert.strictEqual(page.sources.at(-1).readyState, 0, steps.join(', '));
+        page.policyAnswers = false;
+        page.sources.at(-1).open();
+        page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(503));
+        await flush();
+        page.policyAnswers = true;
+      } else if (step === 'cut') {
+        page.sources.at(-1).onerror({});
+      } else {
+        page.policy.journal_id = step;
+        await lock.refresh(true);
+      }
+    }
+    assert.deepStrictEqual([await lock.sameJournal(), await lock.sameJournal(), page.left], [answer, answer, []], steps.join(', '));
+  }
+  const page = await pageOf('unmarked');
+  page.window.solDashboardLock.startOver('/app/search/');
+  assert.deepStrictEqual([page.left, dark(page), page.assigned, page.window.sessionStorage.getItem('a notice')], [[0], true, ['/app/search/'], null]);
+});
+
+test('journal: the page is as far down after the cover as it was before it', async () => {
+  const page = makePage({ pin: true, grant: true });
+  await page.clock.advance(0);
+  assert.strictEqual(page.covered(), false);
+  page.window.scrollTo = (_x, y) => { page.window.scrollY = y; };
+  page.window.scrollY = 700;
+  const said = page.window.solDashboardLock.beforeNavigation();
+  assert.strictEqual(page.covered(), true);
+  // Nothing under the cover has a height.
+  page.window.scrollY = 0;
+  assert.strictEqual(await said, 'open');
+  assert.deepStrictEqual([page.covered(), page.window.scrollY], [false, 700]);
+});
+
 test('journal: no usable answer is said as that, in the time of one read, and a PIN on the same journal changes nothing', async () => {
   const page = await pageOf('one');
   const whose = page.window.solContinuity.thisJournal();

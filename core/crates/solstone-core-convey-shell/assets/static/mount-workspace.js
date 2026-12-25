@@ -117,10 +117,14 @@
         `<button type="button" class="surface-state-retry">${window.JournalI18n.renderHtml('journal.window.shared.mount.workspace.button.label.try.again')}</button>` +
         '</div>';
     }
-    const button = target.querySelector('.surface-state-retry');
-    if (button) {
-      button.addEventListener('click', retry, { once: true });
-    }
+    // One press at a time. It can be pressed again when the owner said no to losing
+    // something, or the journal hadn't said which one it is.
+    let out = false;
+    target.querySelector('.surface-state-retry')?.addEventListener('click', () => {
+      if (out) return;
+      out = true;
+      Promise.resolve(retry()).catch(() => {}).then(() => { out = false; });
+    });
   }
 
   function cloneScript(script) {
@@ -365,19 +369,26 @@
     return window.JournalI18n.renderWorkspace(html);
   }
 
+  // Whether the page can be loaded again. The page holds what the owner left
+  // unfinished in every view, so it never goes by itself then. It asks them when
+  // they pressed for it.
+  async function mayLoadAgain(pressed) {
+    const risk = window.solPlaces?.risk({ whole: true });
+    return !risk || (pressed && window.solRouter.agreesToLoad(risk));
+  }
+
   // What a mount does by itself when it can't have what it needs. It puts a
-  // view where there is none, a page's first or one that failed, so nothing is
-  // lost by loading the page again, once, when the journal is another build or
-  // the phone app's proxy refused it. A denial leaves for the front door, as it
-  // does for any read.
-  function leavesFor(error) {
+  // view where there is none, a page's first or one that failed, so it can load
+  // the page again, once, when the journal is another build or the phone app's
+  // proxy refused it. A denial leaves for the front door, as it does for any read.
+  async function leavesFor(error, pressed) {
     if (error?.reason === 'denied') {
       window.accessEnded('/');
       return true;
     }
-    if (['build', 'stale'].includes(error?.reason)) return window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY) === true;
-    if (error?.reason === 'refused') return window.recoverFromLoopbackRefusal?.() === true;
-    return false;
+    const another = ['build', 'stale'].includes(error?.reason);
+    if ((!another && error?.reason !== 'refused') || !(await mayLoadAgain(pressed))) return false;
+    return (another ? window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY) : window.recoverFromLoopbackRefusal?.()) === true;
   }
 
   function isContractView(appName) {
@@ -390,12 +401,12 @@
   // whole page; before it, nothing was attached and the fragment is simply
   // asked for again. A view on the contract took back what it added, so it is
   // always simply mounted again.
-  function retryAfter(chain, again) {
+  async function retryAfter(chain, again) {
     if (chain.ran && !chain.contract) {
-      window.location.reload();
+      if (await mayLoadAgain(true)) window.location.reload();
       return;
     }
-    again();
+    await again();
   }
 
   const BUILD_RELOAD_STAMP_KEY = 'solstone.serverBuildReloadAt';
@@ -524,11 +535,9 @@
           window.settleEarly?.();
           if (signal.aborted) return;
           window.SolViews.dispose();
-          renderFailure(target, () => {
-            mountWorkspaceFragment(app.workspace_url, {
-              appName: app.name, fragmentText: html, allMessages: error?.name === 'MissingMessageError'
-            }).catch(() => {});
-          }, error);
+          renderFailure(target, () => mountWorkspaceFragment(app.workspace_url, {
+            appName: app.name, fragmentText: html, allMessages: error?.name === 'MissingMessageError', again: 'pressed'
+          }), error);
           reportReady('error');
           window.logError?.(error, { context: 'workspace-fragment-mount', url: app.workspace_url });
           return;
@@ -548,37 +557,44 @@
   //   its text or null; never rejects.
   // - `allMessages`: load every view's messages first, not only this one's.
   // - `signal`: a newer navigation took over; stop without drawing.
+  // - `again`: the view failed here, and is mounted once more because the owner
+  //   'pressed' for it, or 'connected' because the stream is back.
   async function mountWorkspaceFragment(url, options = {}) {
     const target = getTarget(options);
     if (!target) {
       throw new Error('mountWorkspaceFragment requires a target');
     }
 
+    const contract = isContractView(options.appName);
+    const pressed = options.again === 'pressed';
+    if (options.again && contract) {
+      // Its address, and the place it was opened with, are of this page's journal.
+      const failed = activeMount;
+      if (!(await window.solRouter.sameJournal()) || failed !== activeMount) return;
+    }
     // The journal was upgraded under this page. A mount here would mix this
     // page's code with the new build's, so load the page from the new build.
-    if (window.appEvents?.buildChanged?.() && window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY)) {
-      return;
+    if (window.appEvents?.buildChanged?.()) {
+      if (options.again && !(await mayLoadAgain(pressed))) return;
+      if (window.reloadOnce?.(BUILD_RELOAD_STAMP_KEY)) return;
     }
-
-    const contract = isContractView(options.appName);
+    if (options.again && contract) window.solRouter.mountsAgain();
     window.beginViewGeneration?.();
     const startedEarly = window.claimEarlyView?.(options.appName || null) === true;
     activeMount = { view: options.appName || null, ready: false };
     const reportReady = window.createViewReady(activeMount.view);
     const chain = { ran: false, contract, missing: false };
     const superseded = () => !!options.signal?.aborted;
-    const retry = () => {
-      retryAfter(chain, () => {
-        const again = Object.assign({}, options, {
-          signal: null, allMessages: options.allMessages || chain.missing
-        });
-        mountWorkspaceFragment(url, again).catch((error) => {
-          if (window.logError) {
-            window.logError(error, { context: 'workspace-fragment-retry', url });
-          }
-        });
+    const retry = () => retryAfter(chain, () => {
+      const again = Object.assign({}, options, {
+        signal: null, allMessages: options.allMessages || chain.missing, again: 'pressed'
       });
-    };
+      return mountWorkspaceFragment(url, again).catch((error) => {
+        if (window.logError) {
+          window.logError(error, { context: 'workspace-fragment-retry', url });
+        }
+      });
+    });
 
     try {
       const fetched = await fetchFragment(url, options);
@@ -618,8 +634,7 @@
       if (!contract) window.loadShellRest?.();
       publishWorkspaceMount({ appName: options.appName || null, url: url });
     } catch (error) {
-      if (superseded()) return;
-      if (leavesFor(error)) return;
+      if (superseded() || await leavesFor(error, pressed)) return;
       chain.missing = error?.name === 'MissingMessageError';
       window.settleEarly?.();
       // The error state is this view's, at its address: the view it replaces

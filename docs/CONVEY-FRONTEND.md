@@ -292,9 +292,25 @@ What opens at the place, and what doesn't:
   destination. Further links keep that first one. The menu ends it, and keeps
   every view's place.
 - A link into a view that holds unfinished work leaves that work for the menu. More
-  lists those views.
+  lists those views. So does a step back to an older place of that view: only the
+  visit that was opened with the unfinished work can replace it.
+- What a view was opened with stays its place until the view has drawn, however often
+  it fails. From then on `save()` has the last word.
+- A page that holds unfinished work, in any view, never loads itself again. When the
+  owner presses "try again" and that needs a page load, they are asked first.
 - A detail opened from a list in the same view keeps the list. Back, or a link to
   the list's exact address, opens it as it was.
+- Whatever comes from memory waits for the journal: a kept place, the return button,
+  every Back and Forward, and "try again" on a view that failed. Its reads carry the
+  owner's words, so the page first asks which journal answers now, with a read of its
+  own, and nothing kept is read or drawn until it has said its name. It is asked again
+  after a lost link, before the page turns if the event stream has broken, and before a
+  page load that takes the address with it. `ctx.move` with `mode: 'pop'` does this by
+  itself. A view that reads on its own `popstate` without a move first awaits
+  `ctx.sameJournal()`: true to go on, false when there is nothing more to do.
+- A journal that never had a name is known by the page's first event stream. Once that
+  has broken, nothing kept goes on: a new page opens the view at its root, and the
+  owner is asked first when something is unfinished.
 - A layer over the view (a glance) calls `solRouter.holdBack(close)` as it opens, and
   the release it returns as it goes. One Back then closes only that layer.
 

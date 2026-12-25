@@ -23,8 +23,9 @@
   // origin that was showing there.
   const trail = new Map();
   let origin = null;
-  // The view on the page: the place it was opened with, whether leaving it
-  // replaces the view's stored place, and the list a detail was opened from.
+  // The view on the page: the place it was opened with, whether it has drawn since,
+  // whether leaving it replaces the view's stored place, and the list a detail was
+  // opened from.
   let on = null;
   let lastFocus = null;
   let follow = null;
@@ -33,6 +34,15 @@
   const labelOf = (view) => (window.solShellData?.apps || []).find((app) => app.name === view)?.label || view;
   const hooks = () => window.SolViews?.current()?.ctx.kept || null;
   const unfinishedIn = (place) => !!place?.unfinished;
+  // Opened with a place that it hasn't drawn yet, or couldn't. That place is still
+  // all there is of where the owner was, and of what they had in hand.
+  const undrawn = () => {
+    const view = window.SolViews?.current();
+    return !!on?.place && !on.drew && (!view || view.state === null || view.state === 'error');
+  };
+  // A visit takes over the view's stored place, unless unfinished work is waiting
+  // there that this visit wasn't opened with.
+  const takesOver = (kept, place) => (kept === place || !unfinishedIn(kept)) && (place ? place.own : true);
 
   // ---- keeping
 
@@ -120,11 +130,9 @@
   // The place of the view that is about to go, or null when it doesn't take
   // part. `anchor` is what the owner pressed to leave.
   function capture({ href, entry, at, anchor }) {
-    const view = window.SolViews?.current();
-    if (!on || !view || !hooks()) return null;
+    if (!on || !(undrawn() || (window.SolViews?.current() && hooks()))) return null;
     let place;
-    if (on.place && (view.state === null || view.state === 'error')) {
-      // It never drew what it was opened with, so that is still where the owner was.
+    if (undrawn()) {
       place = Object.assign({}, on.place, { entry, at });
     } else {
       const saved = ask('save') || {};
@@ -185,15 +193,9 @@
       // it was asked about, and the owner let it go.
       if (left?.unfinished) Object.assign(left, { state: null, unfinished: false });
       const parent = place ? place.parent : on?.parent || left;
-      on = { view, own: place ? place.own : on ? on.own : true, place, parent: parent || null };
+      on = { view, own: (place || !on || on.own) && takesOver(stored.get(view), place), place, parent: parent || null };
     } else {
-      const kept = stored.get(view);
-      on = {
-        view,
-        own: place ? place.own : intent === 'menu' || !unfinishedIn(kept),
-        place,
-        parent: place?.parent || null
-      };
+      on = { view, own: takesOver(stored.get(view), place), place, parent: place?.parent || null };
     }
     // From here on the view itself knows where the owner is. It is kept again
     // when it goes, and until then a back to its entry is its own.
@@ -225,8 +227,9 @@
       .find((place) => place && place.view === view && place.entry === entry) || null;
   }
 
-  // What the menu opens. Today always opens today.
-  const forMenu = (view) => (view === 'home' ? null : stored.get(view) || null);
+  // What the menu opens. Today always opens today. A view on the page that couldn't
+  // draw its place is opened there again.
+  const forMenu = (view) => (view === 'home' ? null : stored.get(view) || (on?.view === view && undrawn() ? on.place : null));
 
   // The place a link goes back to, when it names just that address: the origin,
   // or the list the detail on the page was opened from.
@@ -304,12 +307,13 @@
     window[armed ? 'addEventListener' : 'removeEventListener']('beforeunload', onUnload);
   }
 
-  // Null, or the question to ask before a move. `key` says what it was asked about.
-  function risk({ whole = false, intent = null, sameView = false } = {}) {
+  // Null, or the question to ask before a move. `key` says what it was asked about,
+  // and `place` is the one the move opens.
+  function risk({ whole = false, intent = null, sameView = false, place = null } = {}) {
     const blocked = ask('blocks');
     const question = (value, key) => Object.assign({ key }, value === true ? {} : value);
     if (blocked) return question(blocked, 'blocks');
-    const saved = ask('save');
+    const saved = undrawn() ? on.place : ask('save');
     if (saved === FAILED) return { key: 'blocks' };
     const unsaved = !!saved?.unfinished;
     if (whole) {
@@ -320,7 +324,7 @@
       return null;
     }
     // The view keeps one place, and this would mount it at another.
-    if (unsaved && sameView) return { key: 'same' };
+    if (unsaved && sameView && !(place && place === on?.place)) return { key: 'same' };
     // One view holds one unfinished place. This visit would make a second.
     if (unsaved && on && !on.own && !(intent === 'link' && !origin)) return { key: 'second' };
     if (intent === 'menu' && origin && !origin.place.own && unfinishedIn(origin.place)) return { key: 'origin' };
@@ -389,6 +393,18 @@
   // The scroll alone, for the first frame of a view that has drawn already.
   function putScroll() {
     if (on?.place) put(on.place);
+  }
+
+  // The view has drawn (views.js). From here on it holds what the owner has.
+  function drew(view) {
+    if (on?.view === view) on.drew = true;
+  }
+
+  // The view is about to be mounted again where it is. What it holds goes with it,
+  // when it had drawn: the place it was opened with is old by then.
+  function mountsAgain(stands) {
+    if (!on || undrawn() || !hooks()) return;
+    Object.assign(on, { place: capture(stands), drew: false });
   }
 
   // Puts back the scroll and the focus of the place the view on the page was
@@ -474,7 +490,7 @@
     isOrigin,
     stateIn,
     // What the view being mounted was opened with.
-    arriving: (view) => (on?.view === view ? stateIn(on.place) : null),
+    arriving: (view) => (on?.view === view && !on.drew ? stateIn(on.place) : null),
     returning: () => !!origin,
     risk,
     holdPage,
@@ -482,6 +498,8 @@
     loadAgreed: () => { agreed = armed; },
     unfinished,
     putScroll,
+    drew,
+    mountsAgain,
     restore,
     mountedAgain,
     release,

@@ -1021,6 +1021,8 @@
     const drawn = drawnFields.get(field);
     drawnFields.set(field, value);
     if (drawn === undefined || field.value === drawn) field.value = value;
+    // What is saved isn't the owner's typing, for the page's own question too.
+    field.defaultValue = value;
   }
 
   // What is typed now, and a way to say it was saved: unless it has changed

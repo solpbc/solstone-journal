@@ -104,13 +104,25 @@
     });
   }
 
+  // Waits until the move may read, or turn the page: the link is there, and what
+  // `run` was given as `before` holds. That is asked again each time, because a
+  // journal can have changed while the link was gone.
+  async function ready(held) {
+    for (;;) {
+      await attemptable(held);
+      const holds = held.committed || !held.before || await held.before(held);
+      if (held.signal.aborted) throw held.signal.reason;
+      if (holds && !window.solContinuity.resting()) return;
+    }
+  }
+
   // Runs `ask(signal)` until it has an answer. A link that is lost meanwhile
   // ends what is out, since that may never be answered even once the link is
   // back, and the move waits for the return. No answer on a link that is
   // thought to work is asked about first: if it does work, that is a failure.
   async function attempt(held, ask) {
     for (;;) {
-      await attemptable(held);
+      await (held.before ? ready(held) : attemptable(held));
       // A cancel, or another loss, from just before this turn has no event left
       // to tell.
       if (held.signal.aborted) throw held.signal.reason;
@@ -148,7 +160,9 @@
       await attemptable(held);
       const answers = await window.appEvents.checkLink();
       if (held.signal.aborted) throw held.signal.reason;
-      if (answers) return;
+      if (!answers) continue;
+      if (held.before) await ready(held);
+      return;
     }
   }
 
@@ -159,9 +173,12 @@
   // - `restore()`: puts the held view's address back, when the browser had
   //   already changed it (Back).
   // - `again()`: starts it over, for "try again".
+  // - `before(held)`: for one that brings something out of the page's memory. It
+  //   answers whether the move may go on, and false has it asked once more. It is
+  //   asked before every read, and by `move.ready()` before the page turns.
   // - `asked`: false for one the page starts by itself. Nobody is waiting for
   //   it, so it says nothing while it is out, and a lost link ends it.
-  async function run({ url = null, mode = 'push', to, write, restore, again, asked = true }, job) {
+  async function run({ url = null, mode = 'push', to, write, restore, again, before = null, asked = true }, job) {
     out?.end('superseded');
     clearNotice();
     const controller = window.SolStore.createAbort();
@@ -182,6 +199,7 @@
       mode,
       asked,
       signal,
+      before,
       // The glance the owner asked for it from, if there was one.
       from: (asked && window.SolGlance?.current()) || null,
       unsent: Date.now() - stoppedAt < PRESS_MS,
@@ -227,6 +245,7 @@
       get committed() { return committed; },
       attempt: (ask) => attempt(held, ask),
       linkReady: () => linkReady(held),
+      ready: () => (before ? ready(held) : undefined),
       // From here it only loads the page that asks for the PIN at its address.
       passLock() { held.pastLock = true; },
       read: (address, options) => attempt(held, (asked) => window.apiJson(address, Object.assign({}, options, {

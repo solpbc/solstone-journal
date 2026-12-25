@@ -245,6 +245,10 @@
       // Asks whether to go on when a step inside the view would lose something.
       // `{ back: true }` from the view's own `popstate` (router.js).
       confirmLoss: (options) => window.solRouter.confirmLoss(Object.assign({}, options, { signal: abort.signal })),
+      // For the view's own back when it reads without `ctx.move`, which waits by
+      // itself: true once the journal that answers has said it is this page's. False
+      // when the view has gone, or the page is on its way to another (router.js).
+      sameJournal: () => window.solRouter.sameJournal(abort.signal),
 
       // Sends a change once. While the link is known to be lost, or the PIN is
       // needed, it isn't sent at all, and rejects at once as `not_sent`
@@ -367,6 +371,7 @@
         } else if (instance.state === 'error') {
           instance.state = state;
         }
+        if (state !== 'error' && current === instance) window.solPlaces?.drew(instance.name);
       }
       report(state);
     };

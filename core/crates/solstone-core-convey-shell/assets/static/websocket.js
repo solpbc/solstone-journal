@@ -30,6 +30,7 @@
   const parseErrorHandlers = new Set();
   const connectionStateHandlers = new Set();
   let eventSource;
+  let streams = 0;
   let statusIcon = null;
 
   // Connection metrics
@@ -1413,6 +1414,7 @@
 
     source.onopen = () => {
       if (source !== eventSource) return;
+      streams += 1;
       window.solDashboardLock?.refresh(true);
       lastEventAt = Date.now();
       answered();
@@ -1612,6 +1614,8 @@
     // The stream that is open, or null. As long as it is the same one, nothing
     // came between the page and the journal.
     openStream: () => (eventSource?.readyState === 1 ? eventSource : null),
+    // How many the page has had open.
+    streams: () => streams,
 
     // For api.js: which visit a read belongs to, and that part of its answer
     // arrived.

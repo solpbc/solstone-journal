@@ -31,6 +31,11 @@
   let journal = null; // whose page this is, once it has said
   let journalName = null; // what the last answer called it: 'unmarked' is a journal with no name
   let left = false; // that journal is gone from here, or the owner's access to it
+  // A journal that has never said a name is only known by the page's first event
+  // stream. Once that is gone, whichever answers could be another one, and so could
+  // one that then says a name.
+  let unnamedOn = null;
+  let unproved = false;
   let checked = 0;
   let lastClock = Date.now();
   let sequence = 0;
@@ -47,6 +52,7 @@
   let storageBlocked = false;
   let title = null;
   let focusBefore = null;
+  let scrolledTo = 0;
   let focusPinOnPrompt = false;
 
   const covered = () => root.hasAttribute('data-dashboard-covered');
@@ -334,6 +340,8 @@
     if (!covered()) {
       title = document.title;
       focusBefore = document.activeElement;
+      // Nothing under the cover has a height, so the browser goes to the top.
+      scrolledTo = window.scrollY || 0;
       focusPinOnPrompt = true;
       root.setAttribute('data-dashboard-covered', '');
       pauseMedia();
@@ -369,6 +377,7 @@
     if (screen.open) screen.close();
     window.ConveyModalLayer?.reconcile({ restore: false });
     if (title !== null) document.title = title;
+    if (scrolledTo) window.scrollTo(0, scrolledTo);
     if (window.solDeferredDashboardEntry) {
       clearTimeout(coldTimer);
       window.solDeferredDashboardEntry();
@@ -524,16 +533,42 @@
   // It has no name while its identity can't be read, and that is no other one.
   function answeredBy(name) {
     if (!name) return;
+    if (!journal) {
+      const stream = window.appEvents?.openStream?.() || null;
+      if (!unnamedOn && window.appEvents?.streams?.() === 1 && (journalName === null || name === 'unmarked')) unnamedOn = stream;
+      // Without a stream an answer with no name settles nothing yet.
+      if (journalName !== null && (stream ? stream !== unnamedOn : name !== 'unmarked')) unproved = true;
+    }
     journalName = name;
     if (name === 'unmarked') return;
     const another = journal && journal !== name;
     journal = name;
     if (!another) return;
+    startOver('/');
+  }
+  // Leaves everything of this page's journal behind and opens `path` in a new page.
+  function startOver(path) {
+    if (left) return;
     window.SolWrites?.otherJournal();
     leave();
     // The view goes with its reads, its timers and any question it asks a page
     // that is leaving.
-    try { window.SolViews?.dispose?.(); } finally { window.location.replace('/'); }
+    try { window.SolViews?.dispose?.(); } finally { window.location.replace(path); }
+  }
+
+  // Whether the journal that answers now is the one this page is of, for what comes
+  // out of the page's memory or its history (router.js). 'same', or 'unread' while it
+  // hasn't said: a journal answers without its name when it can't read it just then.
+  // 'unproved' when it never had one and the stream has broken since, so nothing can
+  // tell it from another. 'other' when this page is on its way out.
+  async function sameJournal() {
+    const heard = journalName !== null;
+    const answer = await whoAnswers();
+    if (left) return 'other';
+    if (!answer?.name) return 'unread';
+    if (unproved) return 'unproved';
+    if (journal) return answer.name === 'unmarked' ? 'unread' : 'same';
+    return !heard || window.appEvents?.openStream?.() ? 'same' : 'unread';
   }
 
   // Which journal answers now: `{ name }`, `{ refused: true }` when it answers but
@@ -920,6 +955,8 @@
     // The last name it was known by, or 'unmarked' if it never had one.
     get journalName() { return journal ?? journalName; },
     whoAnswers,
+    sameJournal,
+    startOver,
     stay,
     // The owner's access has ended (api.js).
     leave,

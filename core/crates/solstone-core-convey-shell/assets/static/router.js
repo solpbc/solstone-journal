@@ -323,9 +323,9 @@
       return true;
     }
     const place = window.solPlaces?.forMenu(name) || null;
-    const target = place && current?.name !== name ? new URL(place.href, window.location.href) : url;
+    const target = place ? new URL(place.href, window.location.href) : url;
     if (!decide(target)) return false;
-    go(target, target.pathname === here().pathname ? 'replace' : 'push', { intent: 'menu', place: target === url ? null : place });
+    go(target, target.pathname === here().pathname ? 'replace' : 'push', { intent: 'menu', place });
     return true;
   }
 
@@ -428,24 +428,27 @@
 
   // ---- asking before something is lost
 
-  // What the owner has said yes to losing: how far `inputs` was, and what they
-  // were asked about. It doesn't cover what they do after it.
-  const agreement = (risk) => ({ inputs, key: risk?.key ?? null });
-  const covers = (agreed, risk) => !!agreed && agreed.inputs === inputs && (!risk || agreed.key === risk.key);
+  // What the owner has said yes to losing: how far `inputs` was, and everything they
+  // were asked about on the way. It doesn't cover what they do after it.
+  const agreement = (risk, earlier = null) => ({
+    inputs, keys: [...(earlier?.inputs === inputs ? earlier.keys : []), risk?.key ?? null]
+  });
+  const covers = (agreed, risk) => !!agreed && agreed.inputs === inputs && (!risk || agreed.keys.includes(risk.key));
   let popAgreed = null;
   // The place in the history a back went to, or null for any other move.
   const poppedTo = (mode) => (mode === 'pop' ? window.history.state?.solRoute?.at ?? null : null);
 
   // Asks, and on yes runs `again(agreed)`. A back has already moved the browser,
   // so it returns to the view that stayed first, and yes is that step again.
-  async function askThen(to, risk, again) {
+  async function askThen(to, risk, again, { agreed: earlier = null, intent = null } = {}) {
     if (Number.isInteger(to) && !restoring) putBack(drawn());
     await browserStill();
     const whole = risk.key === 'whole' || risk.key === 'page';
     if (!(await askLeave(risk, whole))) return 'cancelled';
-    const agreed = agreement(risk);
+    const agreed = agreement(risk, earlier);
     if (!Number.isInteger(to)) return again(agreed);
     popAgreed = agreed;
+    returning = intent === 'return';
     window.history.go(to - position);
     return 'cancelled';
   }
@@ -861,7 +864,7 @@
       write() {
         if (target.whole) return;
         const places = window.solPlaces;
-        const sameView = window.SolViews.current()?.name === trip.view;
+        const sameView = viewNow() === trip.view;
         const left = trip.step || trip.remount ? null : places?.capture({
           href: drawnHref, entry: entryId, at: position, anchor: anchorOf(trip.anchor)
         });
@@ -885,7 +888,8 @@
         dropLayer();
         onCommit?.();
       },
-      restore
+      restore,
+      before: trip.remembered ? ownJournal(viewOf(url.pathname)) : null
     }, async (move) => {
       releaseScroll();
       window.solPlaces?.release();
@@ -894,6 +898,9 @@
     });
   }
 
+  // The view on the page, also when it couldn't be put there and shows its error.
+  const viewNow = () => window.SolViews.current()?.name || viewOf(mountedPath);
+
   // A link in a glance leaves the control that opened the glance.
   const anchorOf = (link) => (link?.closest?.('.sol-glance') ? window.SolGlance?.current?.()?.opener ?? null : link);
 
@@ -901,23 +908,87 @@
   // read says nothing, so the move waits and it is read again.
   const POLICY_AGAIN_MS = 5000;
 
+  // A pause before the lock is asked once more.
+  function pause(signal) {
+    return new Promise((resolve) => {
+      const done = () => {
+        window.clearTimeout(timer);
+        window.removeEventListener('sol-dashboard-unlocked', done);
+        signal?.removeEventListener('abort', done);
+        resolve();
+      };
+      const timer = window.setTimeout(done, POLICY_AGAIN_MS);
+      window.addEventListener('sol-dashboard-unlocked', done);
+      signal?.addEventListener('abort', done);
+    });
+  }
+
+  // ---- whose memory this is
+
+  // A place the page kept, and an address in its history, are of the journal this
+  // page is of, and what is read for them carries the owner's words. So a move that
+  // brings one back asks first which journal answers now (`sameJournal`,
+  // dashboard-lock.js), and again whenever the event stream that was open then isn't
+  // any more. Until it has said, the view on the page stays, and nothing kept is read
+  // or drawn. Another journal replaces the page by itself.
+  function ownJournal(view) {
+    let stream = null;
+    let asking = null;
+    const open = () => window.appEvents.openStream?.() || null;
+    async function ask(held) {
+      const before = open();
+      const answer = await window.solDashboardLock.sameJournal();
+      if (held.signal.aborted) return false;
+      // Another stream since then, and the answer can be from before it.
+      if (answer === 'same' && before !== open()) return false;
+      if (answer === 'same') {
+        stream = before;
+        return true;
+      }
+      if (answer === 'unproved') {
+        held.end('cancelled');
+        startOver(view);
+      } else if (await window.appEvents.checkLink() !== false) {
+        await pause(held.signal);
+      }
+      return false;
+    }
+    return (held) => {
+      if (!window.solDashboardLock || (stream && stream === open())) return true;
+      // The parts of a move start together, and one answer does for all of them.
+      asking ??= ask(held).finally(() => { asking = null; });
+      return asking;
+    };
+  }
+
+  // The same for a view's own read. False when it is no longer to be made.
+  async function sameJournal(signal = null) {
+    const over = window.SolStore.createAbort();
+    const held = { signal: window.SolStore.eitherSignal(signal, over.signal), end: () => over.abort() };
+    const before = ownJournal(viewNow());
+    while (!held.signal.aborted) {
+      if (await before(held)) return !held.signal.aborted;
+    }
+    return false;
+  }
+
+  // Nothing can tell whose journal this is any more, so nothing of this page goes on
+  // into it: a new page opens the view as if for the first time. Unfinished work
+  // would go with this one, so the owner is asked, and it stays here if they say no.
+  async function startOver(view) {
+    await browserStill();
+    const risk = window.solPlaces?.risk({ whole: true });
+    if (risk && !(await window.solRouter.agreesToLoad(risk))) return;
+    window.solDashboardLock.startOver(`/app/${encodeURIComponent(view)}/`);
+  }
+
   async function admitted(move) {
     for (;;) {
       const answer = await move.attempt(async () => window.solDashboardLock?.beforeNavigation() ?? 'open');
       if (move.signal.aborted) throw move.signal.reason;
       if (answer !== 'unread') return answer === 'open';
       if ((await window.appEvents.checkLink()) === false) continue;
-      await new Promise((resolve) => {
-        const done = () => {
-          window.clearTimeout(timer);
-          window.removeEventListener('sol-dashboard-unlocked', done);
-          move.signal.removeEventListener('abort', done);
-          resolve();
-        };
-        const timer = window.setTimeout(done, POLICY_AGAIN_MS);
-        window.addEventListener('sol-dashboard-unlocked', done);
-        move.signal.addEventListener('abort', done);
-      });
+      await pause(move.signal);
     }
   }
 
@@ -948,15 +1019,15 @@
   }
 
   // A page off the view contract, on either side of the move.
-  async function leave(url, mode, agreed = null) {
+  async function leave(url, mode, agreed = null, remembered = mode === 'pop') {
     const app = knownApp(viewOf(url.pathname));
     const wholeRisk = () => window.solPlaces?.risk({ whole: true }) || null;
     const first = wholeRisk();
     const to = poppedTo(mode);
-    const askAbout = (risk) => askThen(to, risk, (yes) => leave(url, 'push', yes));
+    const askAbout = (risk) => askThen(to, risk, (yes) => leave(url, 'push', yes, remembered), { agreed });
     if (first && !covers(agreed, first)) return askAbout(first);
     let ask = null;
-    const result = await startMove({ url, mode, to: placeName(url, app), again: () => leave(url, 'push') }, null,
+    const result = await startMove({ url, mode, to: placeName(url, app), again: () => leave(url, 'push', null, remembered), trip: { remembered } }, null,
       (move, target) => loadWhole(move, target, null, mode, () => {
         const risk = wholeRisk();
         if (risk && !covers(agreed, risk)) ask = risk;
@@ -1010,7 +1081,7 @@
   // The journal is another build, so only a new page can show the address, and
   // it takes what is typed here with it. That is asked about once the move has
   // ended: a question isn't something to wait for.
-  async function askFirst(url, mode, trip) {
+  async function askFirst(url, mode, trip, agreed) {
     if (restoring) await restoring.over;
     const risk = window.solPlaces?.risk({ whole: true });
     // What is waiting on another view goes with the page too, and the reload
@@ -1020,27 +1091,26 @@
       action: window.JournalI18n.render('journal.window.shared.move.reload.action')
     }));
     if (!yes) return 'cancelled';
-    const agreed = agreement(risk);
-    return go(url, mode === 'pop' ? 'push' : mode, Object.assign({}, trip, { agreed }));
+    return go(url, mode === 'pop' ? 'push' : mode, Object.assign({}, trip, { agreed: agreement(risk, agreed) }));
   }
 
-  async function go(url, mode, { asked = true, agreed = null, intent = null, place = null, anchor = null } = {}) {
+  async function go(url, mode, { asked = true, agreed = null, intent = null, place = null, anchor = null, remembered = mode === 'pop' || !!place } = {}) {
     const name = viewOf(url.pathname);
     const app = knownApp(name);
     const current = window.SolViews.current();
     // The same view, another day: the view takes it in place. Not once the
     // journal is another build, whose data this page's code may not know.
     const params = current && current.name === name ? dayParams(url, name) : null;
-    const sameView = current?.name === name;
+    const sameView = viewNow() === name;
     const remount = sameView && mode === 'replace' && url.href === here().href;
-    const trip = { view: name, intent, place, anchor, remount };
+    const trip = { view: name, intent, place, anchor, remount, remembered };
     // What the owner would lose by this move, if they haven't said yes to it.
     const unasked = () => {
-      const risk = asked && window.solPlaces?.risk({ intent, sameView });
+      const risk = asked && window.solPlaces?.risk({ intent, sameView, place });
       return risk && !covers(agreed, risk) ? risk : null;
     };
     const to = poppedTo(mode);
-    const askAbout = (risk) => askThen(to, risk, (yes) => go(url, mode, Object.assign({}, trip, { agreed: yes })));
+    const askAbout = (risk) => askThen(to, risk, (yes) => go(url, mode, Object.assign({}, trip, { agreed: yes })), { agreed, intent });
     const first = unasked();
     if (first) return askAbout(first);
     let install = null;
@@ -1054,7 +1124,7 @@
     };
     // Not for a return to a place, which is a mount of its own.
     if (params && !place && typeof current.handle?.update === 'function' && !window.appEvents?.buildChanged?.()) {
-      const stepped = await step(url, mode, name, params, current.staged, asked, mayTurn);
+      const stepped = await step(url, mode, name, params, current.staged, asked, mayTurn, remembered);
       return lost ? askAbout(lost) : stepped;
     }
     const loadNewBuild = (move, target, stampKey) => loadWhole(move, target, stampKey, mode, () => {
@@ -1078,7 +1148,7 @@
       }
     });
     if (lost) return askAbout(lost);
-    return ask ? askFirst(url, mode, trip) : result;
+    return ask ? askFirst(url, mode, trip, agreed) : result;
   }
 
   function clearMarks() {
@@ -1115,7 +1185,7 @@
   // Another day of the view on the page. A `staged` view reads that day itself
   // and commits when it has it. For any other the day is read first here, and
   // the view then turns with the answers waiting.
-  function step(url, mode, name, params, staged, asked, mayTurn) {
+  function step(url, mode, name, params, staged, asked, mayTurn, remembered) {
     let reportReady = null;
     let early = null;
     const onCommit = () => {
@@ -1128,12 +1198,13 @@
       watchLoading();
       performance.mark('view:update', { detail: { view: name } });
     };
-    return startMove({ url, mode, to: placeName(url, knownApp(name)), asked, trip: { view: name, step: true } }, onCommit, async (move, target) => {
+    return startMove({ url, mode, to: placeName(url, knownApp(name)), asked, trip: { view: name, step: true, remembered } }, onCommit, async (move, target) => {
       if (!(await admitted(move))) return lockedOut(move, target, mode);
       if (staged) {
         await window.SolViews.updateStaged(params, Object.create(move, { commit: { value: () => mayTurn() && move.commit() } }));
       } else {
         early = await readNeeds(move, name, url);
+        await move.ready();
         if (mayTurn() && move.commit()) window.SolViews.update(params, { reportReady });
       }
       if (move.committed && !move.signal.aborted) settleAfterMove(mode, null);
@@ -1182,6 +1253,7 @@
       throw error;
     }
     if (!view || move.signal.aborted) return;
+    await move.ready();
     await swapWith(async () => {
       // The owner took something in hand while the new day was being read.
       if (!move.asked && inHand()) return;
@@ -1243,9 +1315,12 @@
         if (url && mode !== 'pop') viewEntry(mode, url.href);
         onCommit();
       },
-      restore
+      restore,
+      before: mode === 'pop' ? ownJournal(viewNow()) : null
     }, async (move) => {
       if (restoring) await restoring.over;
+      // The view can draw this from what it holds, without a read.
+      await move.ready();
       return fn(move);
     });
   }
@@ -1397,7 +1472,8 @@
     performance.mark('router:reread', { detail: { view: name } });
     window.mountWorkspaceFragment(app.workspace_url, {
       appName: name,
-      fragmentText: fragments.get(name)?.text
+      fragmentText: fragments.get(name)?.text,
+      again: 'connected'
     }).catch(() => {}).then(() => { rereading = false; });
     return true;
   }
@@ -1456,6 +1532,15 @@
     backState,
     holdBack,
     confirmLoss,
+    sameJournal,
+    // The owner's yes to a page load that takes unfinished work with it.
+    async agreesToLoad(risk) {
+      if (!(await askLeave(risk, true))) return false;
+      window.solPlaces?.loadAgreed();
+      return true;
+    },
+    // The view on the page is about to be put there once more (mount-workspace.js).
+    mountsAgain: () => window.solPlaces?.mountsAgain({ href: drawnHref, entry: entryId, at: position }),
     renew,
     moveInView,
     openDay,

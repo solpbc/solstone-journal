@@ -1220,6 +1220,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
       return () => linkHandlers.delete(fn);
     },
     verify: () => Promise.resolve(!lost),
+    openStream: () => page.stream,
     // Whether the journal answers right now. An unanswered question makes the
     // loss known, as websocket.js does.
     checkLink() {
@@ -3749,7 +3750,7 @@ asyncCase('move: once it is on its way to the page that asks for the PIN, a PIN 
   const page = makePage();
   page.answerAll();
   await page.boot('home');
-  page.window.solDashboardLock = { covered: true, beforeNavigation: async () => 'locked' };
+  page.window.solDashboardLock = { covered: true, beforeNavigation: async () => 'locked', sameJournal: async () => 'same' };
   page.silent = true;
   page.window.solRouter.navigate('/app/body/');
   await page.clock.advance(6000);
@@ -3803,7 +3804,7 @@ asyncCase('move: a lock policy that can\'t be read waits, and a page that is loc
   answerDays(page);
   await page.boot('home');
   let answer = 'unread';
-  page.window.solDashboardLock = { covered: false, stay: 'here', beforeNavigation: async () => answer };
+  page.window.solDashboardLock = { covered: false, stay: 'here', beforeNavigation: async () => answer, sameJournal: async () => 'same' };
   page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(12000);
   assertHomeStands(page);
@@ -3828,7 +3829,7 @@ asyncCase('move: one that finds another journal goes nowhere: the page that repl
     page.setConnected(true);
     page.setBuildChanged(build);
     let asked = 0;
-    const lock = { covered: false, left: false, beforeNavigation: async () => {
+    const lock = { covered: false, left: false, sameJournal: async () => 'same', beforeNavigation: async () => {
       asked += 1;
       Object.assign(lock, { covered: true, left: true });
       page.window.dispatchEvent({ type: 'sol-dashboard-journal-left' });
@@ -3855,7 +3856,7 @@ asyncCase('move: a held back that finds another journal doesn\'t walk the entrie
   page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(1000);
   assert.ok(page.view('memories'));
-  const lock = { covered: false, left: false, beforeNavigation: async () => {
+  const lock = { covered: false, left: false, sameJournal: async () => 'same', beforeNavigation: async () => {
     Object.assign(lock, { covered: true, left: true });
     page.window.dispatchEvent({ type: 'sol-dashboard-journal-left' });
     return 'locked';
@@ -4442,7 +4443,7 @@ asyncCase('new day: a journal that is another build by morning is never loaded w
 asyncCase('new day: behind a real lock nothing is read, loaded or said, and the return after it takes the day', async () => {
   const page = await keptOvernight('home', { hosted: true });
   let answer = 'locked';
-  page.window.solDashboardLock = { covered: false, beforeNavigation: async () => answer };
+  page.window.solDashboardLock = { covered: false, beforeNavigation: async () => answer, sameJournal: async () => 'same' };
   const reads = page.server.of(PULSE).length;
   page.setLinkLost(false);
   assert.strictEqual(await page.describeView(), 'content');
@@ -6209,6 +6210,7 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
         k.addresses.push(location.pathname + location.search);
         k.ctx = ctx;
         k.draws?.();
+        if (k.throws) throw new Error('no view');
         ctx.keep({ save: () => { k.saves += 1; return k.save; }, blocks: () => k.blocks });
         ctx.ready(k.fails ? 'error' : 'content');
         return () => { k.disposes += 1; };
@@ -6998,6 +7000,394 @@ asyncCase('a phone\'s Back: a second press before the first has settled does not
   await page.clock.advance(100);
   assert.ok(page.view('support'));
   assert.ok(support.places.length > 1);
+});
+
+// ---- whose journal a kept place is of
+
+// The lock as `sameJournal` sees it: `says` is the test's to change.
+function named(page, says = 'same') {
+  const lock = {
+    covered: false, left: false, says, asks: 0, over: [],
+    beforeNavigation: async () => 'open',
+    startOver: (path) => lock.over.push(path),
+    async sameJournal() {
+      lock.asks += 1;
+      return typeof lock.says === 'function' ? lock.says() : lock.says;
+    }
+  };
+  page.window.solDashboardLock = lock;
+  return lock;
+}
+
+const DRAFT = { state: { text: 'half a note' }, unfinished: true };
+
+// Support was left with a draft, on an address that names something.
+async function leftDraft() {
+  const page = await keeperPage('support', '?ticket=4');
+  page.kept.support.save = DRAFT;
+  const lock = named(page);
+  return { page, lock, support: page.kept.support, seen: () => page.kept.support.places.length };
+}
+
+asyncCase('whose journal: until it has said, nothing kept is read or drawn, and then the same one brings all of it back', async () => {
+  const ways = {
+    'the menu': async (page) => { await page.menu('sources'); return () => page.menu('support'); },
+    'the return button': async (page) => { await page.press('/app/sources/?item=7'); return () => last(page.returns).onReturn(); },
+    'a back': async (page) => { await page.press('/app/sources/?item=7'); return () => page.history.back(); },
+    'a phone\'s back': async (page) => { await page.press('/app/sources/?item=7'); return () => page.window.solRouter.back(); }
+  };
+  for (const [way, away] of Object.entries(ways)) {
+    for (const end of ['same', 'cancel', 'other']) {
+      const why = `${way}, ${end}`;
+      const { page, lock, support, seen } = await leftDraft();
+      const go = await away(page);
+      const before = [seen(), support.needs.length];
+      lock.says = 'unread';
+      const asks = lock.asks;
+      go();
+      await page.clock.advance(12000);
+      assert.ok(lock.asks > asks + 1, `${why}: it is asked again`);
+      assert.ok(page.view('sources'), why);
+      assert.deepStrictEqual([seen(), support.needs.length], before, why);
+      assert.strictEqual(page.notice()?.getAttribute('data-kind'), 'progress', `${why}: and says that it is waiting`);
+      if (end === 'other') {
+        lock.says = () => {
+          Object.assign(lock, { covered: true, left: true });
+          leftJournal(page);
+          return 'other';
+        };
+        await page.clock.advance(12000);
+        assert.deepStrictEqual([seen(), support.needs.length, page.record.assigned, page.window.solPlaces.held().views.length], [...before, [], 0], why);
+        continue;
+      }
+      if (end === 'cancel') {
+        page.pressNotice(page.window.JournalI18n.render('journal.window.shared.question.visible.text.cancel'));
+        await page.clock.advance(2000);
+        assert.deepStrictEqual([page.address(), seen(), page.asked.length], [way === 'the menu' ? '/app/sources/' : '/app/sources/?item=7', before[0], 0], why);
+        lock.says = 'same';
+        await page.menu('support');
+      } else {
+        lock.says = 'same';
+        await page.clock.advance(6000);
+      }
+      assert.deepStrictEqual([page.address(), last(support.places), last(support.needs)], ['/app/support/?ticket=4', DRAFT.state, DRAFT.state], why);
+      assert.deepStrictEqual([page.asked.length, page.record.assigned], [0, []], why);
+    }
+  }
+});
+
+asyncCase('whose journal: an address and a link the owner pressed ask nothing, and go as ever', async () => {
+  const { page, lock } = await leftDraft();
+  lock.says = 'unread';
+  await page.press('/app/sources/?item=7');
+  await page.menu('agents');
+  assert.ok(page.view('agents'), 'never opened before, so there is nothing kept');
+  assert.strictEqual(lock.asks, 0);
+});
+
+asyncCase('whose journal: it is asked again when the stream broke before the page turns, and after a lost link', async () => {
+  for (const how of ['the stream', 'the link']) {
+    const { page, lock, support, seen } = await leftDraft();
+    await page.menu('sources');
+    page.stream = {};
+    let done;
+    support.wait = new Promise((resolve) => { done = resolve; });
+    const [before, asks] = [seen(), lock.asks];
+    await page.menu('support');
+    assert.deepStrictEqual([support.needs.length, lock.asks], [1, asks + 1], `${how}: once, while the stream lasts`);
+    lock.says = 'unread';
+    if (how === 'the link') {
+      page.setLinkLost(true);
+      page.stream = {};
+      page.setLinkLost(false);
+      await page.clock.advance(100);
+      assert.strictEqual(support.needs.length, 1, 'nothing is read again before it has said');
+    } else {
+      page.stream = {};
+    }
+    done();
+    await page.clock.advance(7000);
+    assert.ok(page.view('sources'), how);
+    assert.strictEqual(seen(), before, how);
+    support.wait = undefined;
+    lock.says = 'same';
+    await page.clock.advance(7000);
+    assert.deepStrictEqual([page.address(), last(support.places)], ['/app/support/?ticket=4', DRAFT.state], how);
+  }
+});
+
+asyncCase('whose journal: an answer that was out while the stream changed isn\'t one, and it is asked again', async () => {
+  // What the page does once the first answer, given by this page's journal, is let go.
+  const ways = {
+    'a place': (page) => { page.menu('support'); },
+    'a page load': (page) => { page.setBuildChanged(true); page.menu('support'); },
+    'a view\'s own read': (page, said) => { page.kept.sources.ctx.sameJournal().then((yes) => said.push(yes)); }
+  };
+  for (const [way, go] of Object.entries(ways)) {
+    for (const [now, streams] of [['other', 1], ['same', 1], ['same', 2]]) {
+      const why = `${way}, then ${now}, ${streams} new`;
+      const { page, lock, support, seen } = await leftDraft();
+      support.save = { state: 'a filter' };
+      await page.menu('sources');
+      page.stream = {};
+      const held = [];
+      lock.says = () => new Promise((resolve) => held.push(resolve));
+      const [before, needs, said] = [seen(), support.needs.length, []];
+      go(page, said);
+      await page.clock.advance(100);
+      for (let n = 0; n < streams; n += 1) {
+        assert.strictEqual(held.length, n + 1, why);
+        page.stream = {};
+        held.at(-1)('same');
+        await page.clock.advance(100);
+        assert.deepStrictEqual([seen(), support.needs.length, page.record.assigned, said], [before, needs, [], []], why);
+      }
+      assert.strictEqual(held.length, streams + 1, `${why}: at once`);
+      if (now === 'other') {
+        Object.assign(lock, { covered: true, left: true });
+        leftJournal(page);
+      }
+      lock.says = now;
+      held.at(-1)(now);
+      await page.clock.advance(500);
+      const went = now === 'same';
+      if (way === 'a place') assert.deepStrictEqual([seen(), last(support.places)], went ? [before + 1, 'a filter'] : [before, null], why);
+      else if (way === 'a page load') assert.deepStrictEqual([seen(), page.record.assigned], [before, went ? ['/app/support/'] : []], why);
+      else assert.deepStrictEqual(said, went ? [true] : [], why);
+    }
+  }
+});
+
+asyncCase('whose journal: a page load in place of the move takes the kept address nowhere before it has said', async () => {
+  const loads = {
+    'another build': (page) => page.setBuildChanged(true),
+    'the PIN': (page, lock) => { lock.beforeNavigation = async () => 'locked'; }
+  };
+  for (const [how, make] of Object.entries(loads)) {
+    const { page, lock, support } = await leftDraft();
+    support.save = {};
+    await page.menu('sources');
+    make(page, lock);
+    // It has said so once, and then the stream breaks while the link is asked about.
+    let asked = 0;
+    lock.says = () => ((asked += 1) === 1 ? 'same' : 'unread');
+    await page.menu('support');
+    await page.clock.advance(12000);
+    assert.deepStrictEqual(JSON.stringify([page.record.assigned, asked > 1, page.asked.length]), JSON.stringify([[], true, 0]), how);
+    lock.says = 'same';
+    await page.clock.advance(6000);
+    assert.deepStrictEqual(page.record.assigned, ['/app/support/'], how);
+  }
+});
+
+asyncCase('whose journal: when nothing can tell, a new page opens the view plainly, and a draft anywhere is asked about first', async () => {
+  for (const [hidden, yes] of [[false, null], [true, false], [true, true]]) {
+    const why = `a draft in a third view: ${hidden}, ${yes}`;
+    const { page, lock, support, seen } = await leftDraft();
+    support.save = { state: 'a filter' };
+    await page.menu('agents');
+    if (hidden) page.kept.agents.save = DRAFT;
+    await page.menu('sources');
+    const before = seen();
+    lock.says = 'unproved';
+    await page.menu('support');
+    assert.deepStrictEqual([seen(), page.asked.length], [before, hidden ? 1 : 0], why);
+    if (hidden) {
+      assert.strictEqual(page.asked[0].message, page.window.JournalI18n.render('journal.window.shared.leave.page.question'));
+      assert.deepStrictEqual(lock.over, [], why);
+      await page.answer(yes);
+    }
+    assert.deepStrictEqual(lock.over, yes === false ? [] : ['/app/support/'], why);
+    assert.deepStrictEqual([seen(), page.address()], [before, '/app/sources/'], why);
+    if (yes === false) assert.deepStrictEqual([...page.window.solPlaces.held().unfinished], ['agents'], 'a no keeps it all');
+  }
+});
+
+asyncCase('whose journal: a view that failed with what it was opened with isn\'t tried again before it has said', async () => {
+  for (const how of ['the stream is back', 'try again']) {
+    const { page, lock, support, seen } = await leftDraft();
+    await page.menu('sources');
+    support.throws = how === 'try again';
+    support.fails = true;
+    await page.menu('support');
+    const before = seen();
+    Object.assign(support, { throws: false, fails: false });
+    lock.says = 'unread';
+    if (how === 'try again') page.main().walk().find((node) => node.tagName === 'BUTTON' && node.classList.contains('surface-state-retry')).click();
+    else page.setConnected(true);
+    await page.clock.advance(12000);
+    assert.strictEqual(seen(), before, how);
+    lock.says = 'same';
+    await page.clock.advance(6000);
+    assert.deepStrictEqual([seen(), last(support.places), page.asked.length], [before + 1, DRAFT.state, 0], how);
+  }
+});
+
+asyncCase('whose journal: a view\'s own back waits as well, by its move or by asking', async () => {
+  const { page, find, at } = await finding('search');
+  const lock = named(page);
+  await find('beta');
+  assert.strictEqual(lock.asks, 0);
+  lock.says = 'unread';
+  const ALPHA = '/app/search/api/search?q=alpha';
+  const reads = page.server.of(ALPHA).length;
+  page.history.back();
+  await page.clock.advance(12000);
+  assert.deepStrictEqual([page.server.of(ALPHA).length, page.document.getElementById('search-root').textContent], [reads, 'beta']);
+  lock.says = 'same';
+  await page.clock.advance(6000);
+  assert.strictEqual(at(), 'alpha /app/search/?q=alpha');
+
+  const { page: other, lock: its, support } = await leftDraft();
+  its.says = 'unread';
+  const answers = [];
+  const ask = () => support.ctx.sameJournal().then((answer) => answers.push(answer));
+  const { ctx } = support;
+  ask();
+  await other.clock.advance(6000);
+  assert.deepStrictEqual(answers, []);
+  its.says = 'same';
+  await other.clock.advance(6000);
+  assert.deepStrictEqual(answers, [true]);
+  its.says = 'unread';
+  ask();
+  await other.press('/app/sources/?item=7');
+  await other.clock.advance(6000);
+  assert.deepStrictEqual([answers, ctx.disposed], [[true, false], true], 'a view that has gone reads nothing');
+});
+
+// ---- a draft is never dropped without a word
+
+asyncCase('drafts: an older place of a view never takes the one with the draft away', async () => {
+  for (const how of ['the return button', 'a back']) {
+    const page = await keeperPage('sources', '?item=1');
+    const { sources } = page.kept;
+    sources.save = { state: 'the list' };
+    await page.press('/app/agents/?about=3');
+    await page.press('/app/sources/?item=7');
+    sources.save = DRAFT;
+    await page.press('/app/support/?ticket=9');
+    if (how === 'a back') { await page.back(); await page.back(); await page.back(); } else {
+      last(page.returns).onReturn();
+      await page.clock.advance(50);
+    }
+    const asked = page.asked.length;
+    sources.save = { state: 'the list' };
+    if (how === 'the return button') {
+      assert.deepStrictEqual([page.address(), last(sources.places), asked], ['/app/sources/?item=1', 'the list', 0], how);
+      assert.deepStrictEqual([...page.window.solPlaces.held().unfinished], [], 'the view on the page is not its own hint');
+      await page.menu('home');
+      await page.menu('sources');
+      assert.deepStrictEqual([page.address(), last(sources.places)], ['/app/sources/?item=7', DRAFT.state], how);
+    }
+  }
+});
+
+asyncCase('drafts: today never takes over the place of unfinished work that is waiting there', async () => {
+  const page = await keeperPage();
+  const places = page.window.solPlaces;
+  const at = (view, extra) => places.turn(Object.assign({ view, mode: 'push', intent: 'menu', entry: `${view}.${Math.random()}`, at: 9 }, extra));
+  const kept = { view: 'home', href: '/app/home/', unfinished: true, own: true, rows: [], boxes: [], state: '"ticks"', y: 0 };
+  at('support', { left: kept });
+  at('home');
+  at('support');
+  assert.deepStrictEqual([...places.held().unfinished], ['home']);
+});
+
+asyncCase('drafts: what a view was opened with and never drew is still asked about, and still opens', async () => {
+  for (const how of ['it failed', 'it threw']) {
+    const { page, support } = await leftDraft();
+    await page.menu('sources');
+    Object.assign(support, { fails: true, throws: how === 'it threw', save: {} });
+    await page.menu('support');
+    assert.deepStrictEqual(last(support.places), DRAFT.state, how);
+    // A page load would take it.
+    page.window.solRouter.navigate('/app/settings/?tab=2');
+    await page.clock.advance(500);
+    assert.deepStrictEqual([page.asked.length, page.record.assigned], [1, []], how);
+    await page.answer(false);
+    // Another view, and back.
+    await page.menu('agents');
+    Object.assign(support, { throws: false });
+    await page.menu('support');
+    assert.deepStrictEqual([page.address(), last(support.places)], ['/app/support/?ticket=4', DRAFT.state], how);
+    // The menu's own entry, on the view that failed.
+    support.fails = false;
+    await page.menu('support');
+    assert.deepStrictEqual([page.address(), last(support.places), page.asked.length], ['/app/support/?ticket=4', DRAFT.state, 1], how);
+  }
+});
+
+asyncCase('drafts: once a view has drawn, what it was opened with is over', async () => {
+  const { page, support } = await leftDraft();
+  await page.menu('sources');
+  await page.menu('support');
+  assert.deepStrictEqual(last(support.places), DRAFT.state);
+  // The owner sends it, and steps to another day, which is still being read.
+  support.save = { state: 'a new filter' };
+  page.window.SolViews.turn({});
+  assert.strictEqual(page.window.SolViews.current().state, null);
+  await page.menu('sources');
+  assert.deepStrictEqual([...page.window.solPlaces.held().unfinished], []);
+  await page.menu('support');
+  assert.strictEqual(last(support.places), 'a new filter');
+  // A step that fails, and the stream is back: what it holds now goes with it.
+  support.save = { state: 'newer still' };
+  page.window.SolViews.turn({});
+  page.window.SolViews.current().state = 'error';
+  page.setConnected(true);
+  await page.clock.advance(100);
+  assert.strictEqual(last(support.places), 'newer still');
+});
+
+asyncCase('drafts: a yes counts on the way, so a changed build asks about the view and then the page, and goes', async () => {
+  const { page } = await leftDraft();
+  page.setBuildChanged(true);
+  page.click('/app/support/one');
+  await page.clock.advance(50);
+  assert.strictEqual(page.asked.length, 1);
+  await page.answer(true);
+  await page.clock.advance(500);
+  assert.strictEqual(page.asked.length, 2);
+  await page.answer(true);
+  await page.clock.advance(500);
+  assert.deepStrictEqual([page.asked.length, page.record.assigned], [2, ['/app/support/one']]);
+});
+
+asyncCase('drafts: a page that would load itself again stays while one is held, and asks when the owner presses', async () => {
+  const { page, support } = await leftDraft();
+  await page.menu('sources');
+  page.kept.agents.throws = true;
+  await page.menu('agents');
+  page.setBuildChanged(true);
+  page.setConnected(true);
+  await page.clock.advance(500);
+  assert.deepStrictEqual([page.record.reloads.length, page.asked.length], [0, 0]);
+  const again = page.main().walk().find((node) => node.tagName === 'BUTTON' && node.classList.contains('surface-state-retry'));
+  again.click();
+  await page.clock.advance(100);
+  assert.deepStrictEqual([page.record.reloads.length, page.asked.length], [0, 1]);
+  await page.answer(false);
+  again.click();
+  await page.clock.advance(100);
+  assert.strictEqual(page.asked.length, 2, 'the button still works after a no');
+  await page.answer(true);
+  await page.clock.advance(100);
+  assert.strictEqual(page.record.reloads.length, 1);
+  assert.strictEqual(support.disposes, 1);
+});
+
+asyncCase('leaving: the way back stays the way back when it is asked about first', async () => {
+  const page = await keeperPage();
+  await page.press('/app/sources/?item=7');
+  await page.press('/app/agents/?about=3');
+  page.kept.agents.blocks = true;
+  last(page.returns).onReturn();
+  await page.clock.advance(50);
+  assert.strictEqual(page.asked.length, 1);
+  await page.answer(true);
+  assert.strictEqual(page.address(), '/app/support/');
+  assert.strictEqual(page.window.solRouter.backState(), 'none', 'the links before it are over');
 });
 
 asyncCase('places: a hundred visits leave one place a view, and nothing followed', async () => {
