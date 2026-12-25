@@ -79,7 +79,11 @@ function page({ types = [contract.menu, contract.escape], names = [], host = tru
     disconnect() { watching.delete(this); this.records = []; }
     takeRecords() { return this.records.splice(0); }
   }
-  const change = () => { for (const each of watching) each.records.push({}); };
+  const change = ({ was, is } = {}) => {
+    const record = was === undefined ? { type: 'childList' }
+      : { type: 'attributes', attributeNamespace: null, attributeName: 'hidden', oldValue: was, target: { getAttributeNS: () => is } };
+    for (const each of watching) each.records.push(record);
+  };
   const deliver = () => {
     for (const each of watching) if (each.records.length) each.callback(each.takeRecords(), each);
   };
@@ -99,7 +103,7 @@ function page({ types = [contract.menu, contract.escape], names = [], host = tru
     };
     window.heard('keydown', event, true);
     options.page?.(event);
-    if (options.changes) change();
+    if (options.changes) change(options.changes);
     if (options.changes !== 'last') deliver();
     if (!options.stopped) window.heard('keydown', event);
   };
@@ -193,6 +197,7 @@ const cases = {
     const told = () => p.of(contract.escape).length;
     p.press({ changes: true });
     p.press({ changes: 'last' });
+    p.press({ changes: { was: null, is: '' } });
     p.press({ page: event => { event.defaultPrevented = true; } });
     p.press({ stopped: true });
     p.press({ field: true });
@@ -208,7 +213,8 @@ const cases = {
     assert.strictEqual(told(), 0);
     p.press();
     assert.strictEqual(told(), 1);
-    p.press();
+    // Hiding what is hidden already is no use of the key.
+    p.press({ changes: { was: '', is: '' } });
     assert.strictEqual(told(), 2);
   },
   'an app that knows none of it is told nothing'() {

@@ -88,6 +88,11 @@
       try { return document.querySelector(open) !== null; } catch (_) { return false; }
     });
   }
+  // Hiding what is hidden already changes nothing.
+  function note(records) {
+    changed ||= records.some(one => one.type !== 'attributes'
+      || one.oldValue !== one.target.getAttributeNS(one.attributeNamespace, one.attributeName));
+  }
   function pressed(event) {
     window.removeEventListener('keydown', unused);
     watching?.disconnect();
@@ -97,14 +102,16 @@
     // The browser hands changes over between two listeners, so most come here.
     // Only what the last one changed is still to be taken in `unused`.
     changed = false;
-    watching = new MutationObserver(() => { changed = true; });
-    watching.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+    watching = new MutationObserver(note);
+    watching.observe(document, {
+      subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true
+    });
     // Added during the press, so it comes after every other listener.
     window.addEventListener('keydown', unused);
   }
   function unused(event) {
     window.removeEventListener('keydown', unused);
-    if (watching?.takeRecords().length) changed = true;
+    if (watching) note(watching.takeRecords());
     watching?.disconnect();
     watching = null;
     if (event.key === 'Escape' && !event.defaultPrevented && !changed) send(words.escape);
