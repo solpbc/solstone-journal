@@ -2591,8 +2591,6 @@ journal.window.speakers.heading.no.audio.sources = keine Audioquellen
 
 journal.window.speakers.heading.no.sentences.to.review = keine Sätze zum Prüfen
 
-journal.window.speakers.heading.no.speakers.found = keine Sprecher gefunden
-
 journal.window.speakers.known.count.sample.one = { $count }{ $slot1 }Probe
 
 journal.window.speakers.known.count.sample.other = { $count }{ $slot1 }Proben
@@ -2909,13 +2907,9 @@ journal.window.speakers.visible.text.couldn.t.load.audio.the.file = Audio konnte
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = dieses Audio konnte nicht geladen werden
 
-journal.window.speakers.visible.text.failed.to.load.speakers = Sprecher konnten nicht geladen werden
-
 journal.window.speakers.visible.text.loading = wird geladen…
 
 journal.window.speakers.visible.text.loading.new.voices = unbenannte Stimmen werden geladen…
-
-journal.window.speakers.visible.text.loading.speakers = Sprecher werden geladen…
 
 journal.window.speakers.visible.text.needs.review = Prüfung nötig
 
@@ -3013,8 +3007,6 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting = keine unb
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = keine unbenannten Stimmen warten. prüfe jederzeit erneut.
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = noch keine Sprechersegmente für diesen Tag gefunden
-
-journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = in diesem Segment wurden keine Sprecherstimmen erkannt
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = heute keine Sprecher entdeckt
 

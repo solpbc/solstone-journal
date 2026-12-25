@@ -1,0 +1,34 @@
+{
+  "description": "Entities view, a person's connections. How many entries in the journal have both the owner and this person, and the latest day.",
+  "context": "Journal window. Entities view, a person's connections. How many entries in the journal have both the owner and this person, and the latest day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "entries_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "entries",
+      "type": "string"
+    },
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "2c4c40d58cbc234d278c86cbad9f5d09d58e94b02b990c9fb6abcb193d81163d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "entries_quantity",
+    "type": "cardinal"
+  }
+}

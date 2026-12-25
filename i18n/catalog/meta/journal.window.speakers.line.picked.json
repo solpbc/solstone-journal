@@ -1,0 +1,21 @@
+{
+  "description": "Speakers view, one line of a recording. Spoken label of the button that says who was picked for it, before the owner saves.",
+  "context": "Journal window. Speakers view, one line of a recording. Spoken label of the button that says who was picked for it, before the owner saves.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5c584268decdda0ff31c2fc8d78ffeccf16a36a2cf3e915d907d0857902e9824",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -102,6 +102,15 @@
     return String(name || '').trim().split(/\s+/)[0] || String(name || '').trim();
   }
 
+  const PLAY_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg>';
+  const STOP_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+  function drawPlay(button, playing) {
+    button.classList.toggle('is-playing', playing);
+    button.setAttribute('aria-label', window.JournalI18n.render(playing ? 'journal.window.entities.voice.stop' : 'journal.window.entities.voice.play'));
+    button.innerHTML = playing ? STOP_ICON : PLAY_ICON;
+  }
+
   function normalizePerson(row) {
     return {
       entity_id: String(row?.entity_id ?? row?.id ?? ''),
@@ -264,6 +273,7 @@
       this.notice = '';
       this.searchSeq = 0;
       this.searchTimer = null;
+      this.playback = null;
       this.requestSignature = '';
       this.requestId = '';
       this.mainState = this.emptyMainState();
@@ -349,6 +359,7 @@
         clearTimeout(this.searchTimer);
         this.searchTimer = null;
       }
+      this.stopSample();
       this.backdrop.hidden = true;
       clear(this.dialog);
       if (this.trigger) {
@@ -485,7 +496,7 @@
     redrawMain() {
       if (!this.dialog.classList.contains('spk-who-main-state') || this.mainState.query
         || this.dialog.querySelector('.spk-who-status, .spk-who-notice')
-        || Array.from(this.dialog.querySelectorAll('audio')).some((audio) => audio.paused === false)) return;
+        || this.playback) return;
       const was = this.doc.activeElement;
       this.captureMainScroll();
       this.renderMain();
@@ -493,6 +504,7 @@
     }
 
     renderFrame(stateClass) {
+      this.stopSample();
       clear(this.dialog);
       this.dialog.className = `spk-who-dialog ${stateClass || ''}`.trim();
       const title = textEl(this.doc, 'h2', 'spk-who-title', copyText(this.copy, COPY.SHEET_TITLE));
@@ -596,33 +608,60 @@
       if (!setting && stream) {
         labelSpan.setAttribute('title', stream);
       }
-      append(row, labelSpan);
-      const audioUrl = sample?.audio_url;
-      if (!audioUrl) {
-        this.markSampleUnavailable(row);
-        return row;
+      const words = String(sample?.text || '').trim();
+      const said = el(this.doc, 'div', 'spk-who-sample-said');
+      if (words) append(said, textEl(this.doc, 'span', 'spk-who-sample-text', words));
+      append(said, labelSpan);
+      if (sample?.audio_url) {
+        const play = buttonEl(this.doc, 'spk-who-sample-play', '', () => this.playSample(sample, play, row));
+        drawPlay(play, false);
+        append(row, play);
       }
-      const audio = el(this.doc, 'audio', 'spk-who-sample-audio');
-      audio.controls = true;
-      audio.preload = 'metadata';
-      audio.src = String(audioUrl);
-      audio.addEventListener('error', () => {
-        this.markSampleUnavailable(row, audio);
-      });
-      append(row, audio);
+      append(row, said);
+      if (!sample?.audio_url) this.markSampleUnavailable(row);
       return row;
     }
 
-    markSampleUnavailable(row, audio) {
-      if (audio) {
-        audio.hidden = true;
-        audio.setAttribute('aria-hidden', 'true');
-      }
+    // Plays the sample's own line: a recording can hold others before and after
+    // it. One plays at a time.
+    playSample(sample, button, row) {
+      const again = this.playback?.button === button;
+      this.stopSample();
+      if (again) return;
+      row.querySelector('.spk-who-sample-unavailable')?.remove();
+      const audio = new Audio(String(sample.audio_url));
+      const playback = { audio, button };
+      this.playback = playback;
+      drawPlay(button, true);
+      const live = () => this.playback === playback;
+      const failed = () => {
+        if (!live()) return;
+        this.stopSample();
+        this.markSampleUnavailable(row);
+      };
+      const start = Number.isFinite(sample.offset_s) ? sample.offset_s : 0;
+      const end = Number.isFinite(sample.end_s) && sample.end_s > start ? sample.end_s + 0.25 : null;
+      audio.onerror = failed;
+      audio.onended = () => { if (live()) this.stopSample(); };
+      audio.ontimeupdate = () => { if (live() && end !== null && audio.currentTime >= end) this.stopSample(); };
+      if (start > 0) audio.onloadedmetadata = () => { if (live()) audio.currentTime = start; };
+      audio.play()?.catch?.(failed);
+    }
+
+    stopSample() {
+      const { playback } = this;
+      this.playback = null;
+      if (!playback) return;
+      playback.audio.pause();
+      playback.audio.src = '';
+      drawPlay(playback.button, false);
+    }
+
+    markSampleUnavailable(row) {
       if (row.querySelector('.spk-who-sample-unavailable')) return;
       const status = textEl(this.doc, 'span', 'spk-who-sample-unavailable', copyText(this.copy, COPY.SAMPLE_UNAVAILABLE));
       status.setAttribute('role', 'status');
-      row.setAttribute('aria-disabled', 'true');
-      append(row, status);
+      append(row.querySelector('.spk-who-sample-said'), status);
     }
 
     evidenceLine(candidate) {

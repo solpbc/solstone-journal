@@ -64,70 +64,6 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 
 journal.window.entities.connections.you.calendar.latest = သင့်ပြက္ခဒိန်တွင်သာ ရှိသည် · နောက်ဆုံး { $day }
 
-journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အတူတက်ရောက်မှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အနီးအနား ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး ဖန်တီးမှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး { $evidence_name } ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး မိသားစုဆက်နွယ်မှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး သိကျွမ်းမှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး ထည့်ပြောမှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး မက်ဆေ့ချ်ပို့မှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး ဆက်နွယ်မှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး ပါဝင်ပတ်သက်မှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး တင်ပြချက် ဆက်နွယ်မှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အတူပါမည့် အစီအစဉ် ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး စကားပြောမှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အသုံးပြုမှု ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အလုပ်လုပ်ရာနေရာ ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-    *[other] အတူရှိခဲ့သည့် အခိုက်အတန့် { $moments } ခု · နောက်ဆုံး အတူအလုပ်လုပ်မှု ({ $day })
-    }
-
 journal.window.entities.copy.cards.empty = ဤကဏ္ဍထဲတွင် မှတ်သားထားသည့် အရာ မရှိသေးပါ။ ဆက်ထားလိုသည်ကို အောက်တွင် ကြယ်ပွင့်တပ်ပါ သို့မဟုတ် ကိုယ်တိုင် တစ်ခု ထည့်ပါ။
 
 journal.window.entities.copy.conn.ambiguous = ဤအချက်က မှတ်သားထားသည့် အရာ တစ်ခုထက်ပိုပြီး ကိုက်ညီနိုင်သည်။
@@ -206,8 +142,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = အတူတက်�
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = ဂျာနယ်တွင် သိမ်းထားသည့်အရာ
-
 journal.window.entities.copy.conn.source.words.calendar = ပြက္ခဒိန်အစီအစဉ်များ
 
 journal.window.entities.copy.conn.source.words.co.presence = အတူရှိခဲ့သည့် အခိုက်အတန့်များ
@@ -220,11 +154,7 @@ journal.window.entities.copy.conn.source.words.mention = စကားဝို�
 
 journal.window.entities.copy.conn.source.words.messaging = မက်ဆေ့ချ်များ
 
-journal.window.entities.copy.conn.source.words.observation = ဂျာနယ်တွင် သိမ်းထားသည့်အရာ
-
 journal.window.entities.copy.conn.source.words.participation = လုပ်ဆောင်ချက်မှတ်တမ်းများ
-
-journal.window.entities.copy.conn.source.words.relation = ဂျာနယ်တွင် သိမ်းထားသည့်အရာ
 
 journal.window.entities.copy.conn.source.words.speaker = စကားဝိုင်း
 
@@ -235,12 +165,6 @@ journal.window.entities.copy.conn.summary.calendar = သင့်ပြက္ခ
 journal.window.entities.copy.conn.with.you.eyebrow = သင်နှင့်အတူ
 
 journal.window.entities.copy.conn.with.you.failed = ဤမှတ်သားထားသည့် အရာနှင့် ပတ်သက်သည့် ကိုယ်ပိုင်မှတ်တမ်းကို ယခု စစ်ဆေးမရပါ။
-
-journal.window.entities.copy.conn.with.you.summary = အတူရှိသည့် အခိုက်အတန့် { $slot1 } ခု · နောက်ဆုံး { $slot2 } ({ $slot3 })
-
-journal.window.entities.copy.conn.with.you.summary.one = အတူရှိခဲ့သည့် အခိုက်အတန့် 1 ခု · နောက်ဆုံး { $slot1 } ({ $slot2 })
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = သင့်ပြက္ခဒိန်တွင်သာ ရှိသည် · နောက်ဆုံး { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = နောက်ခံ အခိုက်အတန့်များ ›
 
@@ -495,8 +419,6 @@ journal.window.entities.copy.voice.remove.last.confirm = နောက်ဆု�
 journal.window.entities.copy.voice.remove.title = ဤအသံနမူနာကို ဖယ်ရှားမည်လား။
 
 journal.window.entities.copy.voice.retry = ထပ်စမ်းပါ
-
-journal.window.entities.copy.voice.sentence = ဝါကျ { $slot1 }
 
 journal.window.entities.curation.browse.bridge.add = သဲလွန်စများ ထည့်
 
@@ -1815,8 +1737,6 @@ journal.window.entities.voice.remove.last.body.unnamed = ဤလူ၏ နော�
 journal.window.entities.voice.remove.last.title = { $name } ၏ နောက်ဆုံး အသံနမူနာကို ဖယ်ရှားမည်လား။
 
 journal.window.entities.voice.remove.last.title.unnamed = ဤလူ၏ နောက်ဆုံး အသံနမူနာကို ဖယ်ရှားမည်လား။
-
-journal.window.entities.voice.sample.sentence = ဝါကျ { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = သီးခြားစီ ထားမရပါ။ စာရင်းတွင် ရှိနေသေးသည်။
 

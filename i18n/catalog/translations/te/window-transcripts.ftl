@@ -2589,8 +2589,6 @@ journal.window.speakers.heading.no.audio.sources = ఆడియో మూలా�
 
 journal.window.speakers.heading.no.sentences.to.review = సమీక్షించడానికి వాక్యాలు లేవు
 
-journal.window.speakers.heading.no.speakers.found = మాట్లాడిన వారు ఎవరూ కనబడలేదు
-
 journal.window.speakers.known.count.sample.one = { $count }{ $slot1 }నమూనా
 
 journal.window.speakers.known.count.sample.other = { $count }{ $slot1 }నమూనాలు
@@ -2907,13 +2905,9 @@ journal.window.speakers.visible.text.couldn.t.load.audio.the.file = ఆడియ
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = ఈ ఆడియో లోడ్ చేయలేకపోయింది
 
-journal.window.speakers.visible.text.failed.to.load.speakers = మాట్లాడిన వారి జాబితాను లోడ్ చేయడం సాధ్యం కాలేదు
-
 journal.window.speakers.visible.text.loading = లోడ్ అవుతోంది…
 
 journal.window.speakers.visible.text.loading.new.voices = పేరు లేని గొంతులు లోడ్ అవుతున్నాయి…
-
-journal.window.speakers.visible.text.loading.speakers = మాట్లాడిన వారి వివరాలు లోడ్ అవుతున్నాయి…
 
 journal.window.speakers.visible.text.needs.review = సమీక్ష కావాలి
 
@@ -3011,8 +3005,6 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting = పేర
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = పేరు లేని గొంతులు ఏవీ వేచి లేవు. ఎప్పుడైనా మళ్ళీ తనిఖీ చేయండి.
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ఈ రోజు మాట్లాడిన వారి సెగ్మెంట్‌లు ఇంకా కనబడలేదు
-
-journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = ఈ సెగ్మెంట్‌లో మాట్లాడిన వారి గొంతులు గుర్తించబడలేదు
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = ఈ రోజు మాట్లాడిన వారు ఎవరూ కనుగొనబడలేదు
 

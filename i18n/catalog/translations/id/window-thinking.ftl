@@ -904,8 +904,6 @@ journal.window.speakers.heading.no.audio.sources = tidak ada sumber audio
 
 journal.window.speakers.heading.no.sentences.to.review = tidak ada kalimat untuk ditinjau
 
-journal.window.speakers.heading.no.speakers.found = pembicara tidak ditemukan
-
 journal.window.speakers.known.all.samples = { $samples_quantity ->
    *[other] semua sampel ({ $samples })
 }
@@ -1238,13 +1236,9 @@ journal.window.speakers.visible.text.couldn.t.load.audio.the.file = tidak dapat 
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = tidak dapat memuat audio ini
 
-journal.window.speakers.visible.text.failed.to.load.speakers = Gagal memuat pembicara
-
 journal.window.speakers.visible.text.loading = memuat…
 
 journal.window.speakers.visible.text.loading.new.voices = memuat suara tanpa nama…
-
-journal.window.speakers.visible.text.loading.speakers = memuat pembicara…
 
 journal.window.speakers.visible.text.needs.review = perlu ditinjau
 
@@ -1331,8 +1325,6 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting = tidak ada
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = tidak ada suara tanpa nama yang menunggu. periksa lagi kapan saja.
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = belum ada segmen pembicara yang ditemukan untuk tanggal ini
-
-journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = tidak ada suara pembicara yang terdeteksi di segmen ini
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = tidak ada pembicara yang ditemukan hari ini
 

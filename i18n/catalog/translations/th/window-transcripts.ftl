@@ -2371,8 +2371,6 @@ journal.window.speakers.heading.no.audio.sources = ไม่มีแหล่�
 
 journal.window.speakers.heading.no.sentences.to.review = ไม่มีประโยคให้ตรวจทาน
 
-journal.window.speakers.heading.no.speakers.found = ไม่พบผู้พูด
-
 journal.window.speakers.known.count.sample.one = { $count }{ $slot1 }ตัวอย่าง
 
 journal.window.speakers.known.count.sample.other = { $count }{ $slot1 }ตัวอย่าง
@@ -2633,13 +2631,9 @@ journal.window.speakers.visible.text.couldn.t.load.audio.the.file = โหลด
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = โหลดเสียงนี้ไม่ได้
 
-journal.window.speakers.visible.text.failed.to.load.speakers = โหลดผู้พูดไม่ได้
-
 journal.window.speakers.visible.text.loading = กำลังโหลด…
 
 journal.window.speakers.visible.text.loading.new.voices = กำลังโหลดเสียงที่ยังไม่มีชื่อ…
-
-journal.window.speakers.visible.text.loading.speakers = กำลังโหลดผู้พูด…
 
 journal.window.speakers.visible.text.needs.review = ต้องตรวจทาน
 
@@ -2724,8 +2718,6 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting = ไม่
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = ไม่มีเสียงที่ยังไม่มีชื่อรออยู่ คุณตรวจสอบอีกครั้งได้ทุกเมื่อ
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ยังไม่พบช่วงที่มีผู้พูดสำหรับวันนี้
-
-journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = ไม่พบเสียงผู้พูดในช่วงนี้
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = วันนี้ไม่พบผู้พูด
 

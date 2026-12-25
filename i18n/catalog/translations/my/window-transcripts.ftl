@@ -2377,8 +2377,6 @@ journal.window.speakers.heading.no.audio.sources = အသံ ရင်းမြ�
 
 journal.window.speakers.heading.no.sentences.to.review = ပြန်စစ်ရန် စာကြောင်း မရှိပါ
 
-journal.window.speakers.heading.no.speakers.found = ပြောသူ မတွေ့ပါ
-
 journal.window.speakers.known.count.sample.one = နမူနာ { $count }{ $slot1 }ခု
 
 journal.window.speakers.known.count.sample.other = နမူနာ { $count }{ $slot1 }ခု
@@ -2639,13 +2637,9 @@ journal.window.speakers.visible.text.couldn.t.load.audio.the.file = အသံက
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = ဤအသံကို ဖွင့်၍မရပါ
 
-journal.window.speakers.visible.text.failed.to.load.speakers = ပြောသူများကို ဖွင့်၍မရပါ
-
 journal.window.speakers.visible.text.loading = ဖွင့်နေသည်…
 
 journal.window.speakers.visible.text.loading.new.voices = အမည်မတပ်ရသေးသည့် အသံများ ဖွင့်နေသည်…
-
-journal.window.speakers.visible.text.loading.speakers = ပြောသူများ ဖွင့်နေသည်…
 
 journal.window.speakers.visible.text.needs.review = ပြန်စစ်ရန်လိုသည်
 
@@ -2730,8 +2724,6 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting = စော
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = စောင့်နေသည့် အမည်မတပ်ရသေးသည့် အသံ မရှိပါ။ အချိန်မရွေး ပြန်စစ်နိုင်သည်။
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ဤရက်အတွက် ပြောသူပါသည့် အပိုင်း မတွေ့သေးပါ
-
-journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = ဤအပိုင်းတွင် ပြောသူ၏ အသံ မတွေ့ပါ
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = ယနေ့ ပြောသူအသစ် မတွေ့ပါ
 

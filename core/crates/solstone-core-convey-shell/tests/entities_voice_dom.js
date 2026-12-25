@@ -15,6 +15,7 @@ module.exports = async function(manifestDir) {
   const copy = readCopyTable(path.join(manifestDir,'../solstone-core-entities/src/data/entities_copy.json'));
   const section = new Node(null,'section');
   const previewPanel = new Node(null,'div');
+  section.querySelectorAll = (selector) => section.all((n) => n.classList.contains(selector.slice(1)));
   const doc = { createElement: tag => new Node(doc,tag), getElementById: id => id === 'journal-detail-voice-samples' ? section : id === 'journal-detail-merge-preview' ? previewPanel : null };
   let fail = true;
   let samples = [{key:'selected', day:'20261112', stream:'mic', stream_layout:'named', segment_key:'120000_300', source:'audio', sentence_id:7}];
@@ -22,6 +23,7 @@ module.exports = async function(manifestDir) {
   const entity = {id:'person',type:'Person'};
   const context = {URLSearchParams, document:doc, ENT_COPY:copy, currentDetailEntity:entity, ctx:{disposed:false},
     groupedCount: value => String(value),
+    entitiesEntryId: () => null, entityVoiceRows: new Map(),
     entityErrorMessage:(_e,fallback) => fallback,
     apiJson:async (url, init={}) => {
       calls.push({url,init});
@@ -36,7 +38,7 @@ module.exports = async function(manifestDir) {
   // Stand-ins that echo what they were given: the row must ask the
   // dashboard's own formatters, and their answers must reach it.
   context.JournalFormat = {
-    stream: (raw) => `label<${raw}>`,
+    knownStream: (raw) => `label<${raw}>`,
     dayFull: (day) => `day<${day}>`,
     segmentTimeOfDay: (segment) => `time<${segment}>`,
   };
@@ -56,7 +58,7 @@ module.exports = async function(manifestDir) {
   let rows = section.all(n => n.className === 'voice-sample-row');
   check(rows.length===1,'the owner sees the saved row');
   check(rows[0].textContent.includes('day<20261112>') && rows[0].textContent.includes('time<120000_300>'),'date and time are from the original segment');
-  const device = rows[0].all(n => n.tagName === 'SPAN')[0];
+  const device = rows[0].all(n => n.tagName === 'SMALL')[0];
   check(device && device.textContent === 'label<mic>', 'the device reads by its label');
   check(device.title.startsWith('mic / 120000_300'), 'the exact recording name stays in its tooltip');
   check(!rows[0].textContent.includes('mic / 120000_300'), 'the raw name is not in the row\'s text');

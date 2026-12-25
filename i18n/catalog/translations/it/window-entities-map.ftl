@@ -114,102 +114,6 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 
 journal.window.entities.connections.you.calendar.latest = solo sul tuo calendario · più recente: { $day }
 
-journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-    [one] 1 momento insieme · ultimi eventi ({ $day })
-    [many] { $moments } di momenti insieme · ultimi eventi ({ $day })
-   *[other] { $moments } momenti insieme · ultimi eventi ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    [one] 1 momento insieme · più recente nelle vicinanze ({ $day })
-    [many] { $moments } di momenti insieme · più recente nelle vicinanze ({ $day })
-   *[other] { $moments } momenti insieme · più recente nelle vicinanze ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: creato ({ $day })
-    [many] { $moments } di momenti insieme · più recente: creato ({ $day })
-   *[other] { $moments } momenti insieme · più recente: creato ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: { $evidence_name } ({ $day })
-    [many] { $moments } di momenti insieme · più recente: { $evidence_name } ({ $day })
-   *[other] { $moments } momenti insieme · più recente: { $evidence_name } ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: legame familiare ({ $day })
-    [many] { $moments } di momenti insieme · più recente: legame familiare ({ $day })
-   *[other] { $moments } momenti insieme · più recente: legame familiare ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: conosce ({ $day })
-    [many] { $moments } di momenti insieme · più recente: conosce ({ $day })
-   *[other] { $moments } momenti insieme · più recente: conosce ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-    [one] 1 momento insieme · ultima menzione ({ $day })
-    [many] { $moments } di momenti insieme · ultima menzione ({ $day })
-   *[other] { $moments } momenti insieme · ultima menzione ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-    [one] 1 momento insieme · ultimo messaggio ({ $day })
-    [many] { $moments } di momenti insieme · ultimo messaggio ({ $day })
-   *[other] { $moments } momenti insieme · ultimo messaggio ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: in relazione ({ $day })
-    [many] { $moments } di momenti insieme · più recente: in relazione ({ $day })
-   *[other] { $moments } momenti insieme · più recente: in relazione ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: figura come parte ({ $day })
-    [many] { $moments } di momenti insieme · più recente: figura come parte ({ $day })
-   *[other] { $moments } momenti insieme · più recente: figura come parte ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: fa capo a ({ $day })
-    [many] { $moments } di momenti insieme · più recente: fa capo a ({ $day })
-   *[other] { $moments } momenti insieme · più recente: fa capo a ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: in programma ({ $day })
-    [many] { $moments } di momenti insieme · più recente: in programma ({ $day })
-   *[other] { $moments } momenti insieme · più recente: in programma ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: parlato ({ $day })
-    [many] { $moments } di momenti insieme · più recente: parlato ({ $day })
-   *[other] { $moments } momenti insieme · più recente: parlato ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: usa ({ $day })
-    [many] { $moments } di momenti insieme · più recente: usa ({ $day })
-   *[other] { $moments } momenti insieme · più recente: usa ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: lavora presso ({ $day })
-    [many] { $moments } di momenti insieme · più recente: lavora presso ({ $day })
-   *[other] { $moments } momenti insieme · più recente: lavora presso ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-    [one] 1 momento insieme · più recente: lavora con ({ $day })
-    [many] { $moments } di momenti insieme · più recente: lavora con ({ $day })
-   *[other] { $moments } momenti insieme · più recente: lavora con ({ $day })
-    }
-
 journal.window.entities.copy.cards.empty = ancora nessuna entità in questa faccetta. segna con una stella ciò che vuoi tenere qui sotto, o aggiungine una tu.
 
 journal.window.entities.copy.conn.ambiguous = potrebbe corrispondere a più di un'entità.
@@ -286,8 +190,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = 1 evento insieme · 
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = ciò che il tuo diario tiene
-
 journal.window.entities.copy.conn.source.words.calendar = eventi del calendario
 
 journal.window.entities.copy.conn.source.words.co.presence = momenti condivisi
@@ -300,11 +202,7 @@ journal.window.entities.copy.conn.source.words.mention = conversazione
 
 journal.window.entities.copy.conn.source.words.messaging = messaggi
 
-journal.window.entities.copy.conn.source.words.observation = ciò che il tuo diario tiene
-
 journal.window.entities.copy.conn.source.words.participation = voci di attività
-
-journal.window.entities.copy.conn.source.words.relation = ciò che il tuo diario tiene
 
 journal.window.entities.copy.conn.source.words.speaker = conversazione
 
@@ -315,12 +213,6 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } solo dal tuo cal
 journal.window.entities.copy.conn.with.you.eyebrow = con te
 
 journal.window.entities.copy.conn.with.you.failed = non è stato possibile controllare la tua cronologia con questa entità proprio ora.
-
-journal.window.entities.copy.conn.with.you.summary = { $slot1 } momenti insieme · più recente: { $slot2 } ({ $slot3 })
-
-journal.window.entities.copy.conn.with.you.summary.one = 1 momento insieme · più recente: { $slot1 } ({ $slot2 })
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = solo sul tuo calendario · più recente: { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = i momenti alla base di questa connessione ›
 
@@ -561,8 +453,6 @@ journal.window.entities.copy.voice.open = apri la registrazione
 journal.window.entities.copy.voice.remove = rimuovi
 
 journal.window.entities.copy.voice.retry = riprova
-
-journal.window.entities.copy.voice.sentence = frase { $slot1 }
 
 journal.window.entities.delete.all.items.gone = { $removed_quantity ->
     [one] non è più in elenco qui.
@@ -2087,8 +1977,6 @@ journal.window.entities.voice.heading.count = { $samples_quantity ->
     }
 
 journal.window.entities.voice.invalid.key = chiave del campione di voce non valida
-
-journal.window.entities.voice.sample.sentence = frase { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = non è stato possibile tenerla separata. è ancora elencata.
 

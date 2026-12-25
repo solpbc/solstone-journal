@@ -522,6 +522,10 @@ fn load_state(root: &Path, today: Date, locale: &str, query: &StateQuery) -> Res
             .get(&candidate_ids)
             .cloned()
             .unwrap_or_default();
+        // The names closest to a match come first: the page asks about a few at
+        // a time.
+        let mut rows = rows;
+        rows.sort_by(|left, right| closest_score(right).total_cmp(&closest_score(left)));
         let mut members = Vec::new();
         let mut strength = 0;
         for r in rows {
@@ -776,6 +780,15 @@ fn entity_item(row: Value) -> Value {
         Value::Object(evidence),
         strength,
     )
+}
+
+fn closest_score(row: &Map<String, Value>) -> f64 {
+    row.get("ranked_candidates")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|candidate| candidate.get("score").and_then(Value::as_f64))
+        .fold(0.0, f64::max)
 }
 
 fn ambiguity_item(row: Value) -> Value {
@@ -2395,6 +2408,38 @@ mod tests {
             })
             .collect::<Vec<_>>();
         assert_eq!(paged, whole);
+    }
+
+    #[test]
+    fn a_group_asks_about_the_names_closest_to_their_match_first() {
+        let root = crate::test_support::phase_root("populated");
+        let path = root.path().join("entities/ambiguities.jsonl");
+        let one: Value =
+            serde_json::from_str(fs::read_to_string(&path).expect("rows").trim()).expect("row");
+        let rows = [("far", 0.41), ("near", 0.93), ("between", 0.6)].map(|(name, score)| {
+            let mut row = one.clone();
+            row["ambiguity_id"] = json!(solstone_core_entity::ambiguity_id(&format!(
+                "facet:work|{name}"
+            )));
+            row["normalized_query"] = json!(name);
+            row["ranked_candidates"] =
+                json!([{"id": "a-match", "name": "a-match", "score": score, "tier": 5}]);
+            format!("{row}\n")
+        });
+        crate::test_support::write(&path, &rows.concat());
+        let state = load_state(
+            root.path(),
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            &StateQuery::default(),
+        )
+        .expect("state");
+        let names: Vec<_> = state["ambiguity_groups"][0]["members"]
+            .as_array()
+            .expect("names")
+            .iter()
+            .map(|member| member["normalized_query"].as_str().expect("name"))
+            .collect();
+        assert_eq!(names, ["near", "between", "far"]);
     }
 
     #[tokio::test]

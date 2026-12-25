@@ -21,7 +21,7 @@ use solstone_core_convey_http::{envelope::error_envelope, identity::AccessBasis}
 use solstone_core_entity::{
     ChosenEntity, VoiceprintRemoval, remove_voiceprints_by_key, try_load_entity_voiceprints_file,
 };
-use std::{path::Path, sync::Arc};
+use std::{collections::BTreeMap, path::Path, sync::Arc};
 
 const PAGE_SIZE: usize = 50;
 
@@ -44,6 +44,111 @@ fn refused(locale: &str, error: photos::Error) -> Response {
     }
 }
 
+/// One line a person's voice was taken from: the row that says where it is, and
+/// any other row the archive keeps of the same line.
+struct Line {
+    raw: String,
+    value: Value,
+    copy: Option<String>,
+}
+
+/// Where a row says its line is: day, time, source and sentence.
+type Place = (String, String, String, i64);
+/// A row as the archive keeps it, and as a reader needs it.
+type Row = (String, Value);
+
+fn place(value: &Value) -> Place {
+    let text = |field: &str| value[field].as_str().unwrap_or_default().to_owned();
+    (
+        text("day"),
+        text("segment_key"),
+        text("source"),
+        value["sentence_id"].as_i64().unwrap_or(-1),
+    )
+}
+
+/// A row says where its recording is filed. One from before rows did is read as
+/// the archive's own keys read it, or its recording isn't found.
+fn with_its_folder(mut value: Value) -> Value {
+    if !value.is_object() {
+        return value;
+    }
+    if value["stream"].as_str().is_none_or(str::is_empty) {
+        value["stream"] = json!(solstone_core_journal_io::DEFAULT_STREAM);
+    }
+    let stream = value["stream"].as_str().unwrap_or_default();
+    if value["stream_layout"].as_str().is_none()
+        && let Some(layout) = solstone_core_entity::saved_stream_layout(None, stream)
+    {
+        value["stream_layout"] = json!(layout.as_str());
+    }
+    value
+}
+
+/// Whether a row names no device. An older row can: the recording it came from
+/// was filed under its device later, and taken in again from there.
+fn names_no_device(value: &Value) -> bool {
+    value["stream"].as_str() == Some(solstone_core_journal_io::DEFAULT_STREAM)
+}
+
+/// The archive's rows as the lines they are of, the newest first. A row that
+/// names no device goes with the one row of a named device at the same place,
+/// when the words read the same in both.
+fn lines(root: &Path, metadata: &[String]) -> Result<Vec<Line>, String> {
+    let mut places: BTreeMap<Place, Vec<Row>> = BTreeMap::new();
+    for raw in metadata {
+        let value: Value = serde_json::from_str(raw).map_err(|error| error.to_string())?;
+        let value = with_its_folder(value);
+        places
+            .entry(place(&value))
+            .or_default()
+            .push((raw.clone(), value));
+    }
+    let doubled = |rows: &[Row]| matches!(rows, [(_, one), (_, other)] if names_no_device(one) != names_no_device(other));
+    // Read together, so a recording that holds many of them is read once.
+    let asked: Vec<Value> = places
+        .values()
+        .rev()
+        .filter(|rows| doubled(rows))
+        .flatten()
+        .map(|(_, value)| value.clone())
+        .collect();
+    let mut words =
+        solstone_core_speaker_resolve::owner_candidate_hydrate::hydrate_voice_samples_playback(
+            root, &asked,
+        )
+        .into_iter()
+        .map(|read| read.text);
+    let mut lines = Vec::with_capacity(metadata.len());
+    for mut rows in places.into_values().rev() {
+        let mut copy = None;
+        if doubled(&rows) {
+            let (one, other) = (words.next().flatten(), words.next().flatten());
+            if one.is_some() && one == other {
+                let unnamed = usize::from(names_no_device(&rows[1].1));
+                copy = Some(rows.remove(unnamed).0);
+            }
+        }
+        lines.extend(rows.into_iter().map(|(raw, value)| Line {
+            raw,
+            value,
+            copy: copy.take(),
+        }));
+    }
+    Ok(lines)
+}
+
+/// How many lines of a person's voice the journal has, as `list_with_options`
+/// counts them. An archive that can't be read counts none.
+pub(crate) fn count(root: &Path, entity_id: &str) -> usize {
+    try_load_entity_voiceprints_file(root, entity_id)
+        .ok()
+        .flatten()
+        .map_or(0, |archive| {
+            lines(root, &archive.metadata).map_or(archive.metadata.len(), |lines| lines.len())
+        })
+}
+
 #[cfg(all(test, feature = "full-tests"))]
 pub(crate) fn list(root: &Path, id: &str, cursor: usize) -> Result<Value, photos::Error> {
     list_with_options(root, id.into(), cursor, PAGE_SIZE, false)
@@ -59,15 +164,12 @@ pub(crate) fn list_with_options(
     let id = photos::entity_id(root, entity)?;
     let archive = try_load_entity_voiceprints_file(root, &id).map_err(|e| e.to_string())?;
     let metadata = archive.map(|a| a.metadata).unwrap_or_default();
-    let total = metadata.len();
+    let lines = lines(root, &metadata)?;
+    let total = lines.len();
     let take = limit.clamp(1, PAGE_SIZE);
-    let mut raw_entries: Vec<(&String, Value)> = Vec::new();
-    for raw in metadata.iter().skip(cursor).take(take) {
-        let value: Value = serde_json::from_str(raw).map_err(|e| e.to_string())?;
-        raw_entries.push((raw, value));
-    }
+    let shown: Vec<Line> = lines.into_iter().skip(cursor).take(take).collect();
     let hydrated = if hydrate {
-        let values: Vec<Value> = raw_entries.iter().map(|(_, v)| v.clone()).collect();
+        let values: Vec<Value> = shown.iter().map(|line| line.value.clone()).collect();
         Some(
             solstone_core_speaker_resolve::owner_candidate_hydrate::hydrate_voice_samples_playback(
                 root, &values,
@@ -76,8 +178,8 @@ pub(crate) fn list_with_options(
     } else {
         None
     };
-    let mut items = Vec::with_capacity(raw_entries.len());
-    for (idx, (raw, value)) in raw_entries.into_iter().enumerate() {
+    let mut items = Vec::with_capacity(shown.len());
+    for (idx, Line { raw, value, .. }) in shown.into_iter().enumerate() {
         let mut item = json!({
             "key": URL_SAFE_NO_PAD.encode(raw),
             "day": value["day"],
@@ -126,16 +228,29 @@ pub(crate) fn remove(
             sha256: "0".repeat(64),
             width: 256,
         });
-    let report = remove_voiceprints_by_key(
-        root,
-        &id,
-        &[VoiceprintRemoval {
+    // Another row of the same line goes with it: the voice would still be
+    // learned from the one that stayed.
+    let here = place(&metadata);
+    let beside: Vec<String> = archive
+        .metadata
+        .into_iter()
+        .filter(|row| serde_json::from_str(row).is_ok_and(|value: Value| place(&value) == here))
+        .collect();
+    let copy = lines(root, &beside)?
+        .into_iter()
+        .find(|line| line.raw.as_bytes() == raw)
+        .and_then(|line| line.copy)
+        .map(|copy| serde_json::from_str(&copy).map_err(|error| error.to_string()))
+        .transpose()?;
+    let removals: Vec<_> = std::iter::once(metadata)
+        .chain(copy)
+        .map(|metadata: Value| VoiceprintRemoval {
             key: metadata.clone(),
             expected_metadata: Some(metadata),
-        }],
-        &encoder,
-    )
-    .map_err(|e| e.to_string())?;
+        })
+        .collect();
+    let report =
+        remove_voiceprints_by_key(root, &id, &removals, &encoder).map_err(|e| e.to_string())?;
     Ok(json!({"removed": report.removed_count}))
 }
 

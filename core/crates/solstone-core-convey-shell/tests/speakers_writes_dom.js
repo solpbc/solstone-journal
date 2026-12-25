@@ -151,7 +151,6 @@ function voiceJournal(env) {
     return data;
   };
 
-  j.speakers = () => ({ matched: [{ entity_name: 'Ada', detected_name: 'Ada' }], unmatched: [] });
 
   // Saved voices of people, and their samples.
   j.samples = [];
@@ -185,7 +184,6 @@ function voiceJournal(env) {
       const presence = /\/discovery\/cluster\/([^/]+)\/presence$/.exec(path);
       const read = /\/api\/review\/([^/]+)\/[^/]+\/([^/]+)\//.exec(path);
       if (read) return j.review(read[1], read[2]);
-      if (/\/api\/speakers\/\d{8}\//.test(path)) return j.speakers();
       if (presence) {
         const voice = j.clusters.find((c) => c.cluster_id === presence[1]);
         if (!voice) return refusal(404, 'speaker_cluster_not_found')();
@@ -970,10 +968,17 @@ module.exports = async function speakersWritesCases(manifestDir) {
   // ---- the lines of a recording
 
   const row = (p, id) => p.q(`.spk-sentence[data-id="${id}"]`);
+  const picked = (p, id) => row(p, id).querySelector('.spk-line-who').dataset.value;
+  const option = (p, id, value) => row(p, id).querySelector(`.spk-line-option[data-entity-id="${value}"]`);
+  // Opens a line's search and picks someone, typing the id when they aren't offered.
   const pick = (p, id, value) => {
-    const select = row(p, id).querySelector('select');
-    select.value = value;
-    p.doc.dispatch(select, { type: 'change' });
+    row(p, id).querySelector('.spk-line-who').click();
+    if (!option(p, id, value)) {
+      const search = row(p, id).querySelector('.spk-line-search');
+      search.value = value;
+      p.doc.dispatch(search, { type: 'input' });
+    }
+    option(p, id, value).click();
   };
   async function openRecording(p, index) {
     p.byId('spkSegmentList').querySelectorAll('.spk-segment')[index].click();
@@ -1003,7 +1008,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
         await settle();
         assert.ok(named(p), row(p, change.id).textContent);
         assert.ok(!row(p, change.id).querySelector('.spk-status-error'));
-        assert.ok(!row(p, change.id).querySelector('select').value, 'the pick is used up');
+        assert.ok(!picked(p, change.id), 'the pick is used up');
         assert.deepStrictEqual(p.j.commits, [change.commit]);
         assert.strictEqual(p.j.sent.length, 1);
       });
@@ -1011,12 +1016,12 @@ module.exports = async function speakersWritesCases(manifestDir) {
 
     await test(`${name}, no answer and nothing to show for it: said on its line, the pick stays, and it asks before it sends again`, async () => {
       const p = await start();
-      const picked = row(p, change.id).querySelector('select').value;
+      const before = picked(p, change.id);
       p.j.next = { commit: false, reply: noAnswer };
       change.press(p);
       await settle();
       assert.ok(row(p, change.id).textContent.includes(unconfirmed(p)));
-      assert.strictEqual(row(p, change.id).querySelector('select').value, picked);
+      assert.strictEqual(picked(p, change.id), before);
       assert.strictEqual(row(p, change.id).querySelectorAll('button').some((button) => button.disabled), false);
       p.j.next = null;
       change.press(p);
@@ -1034,7 +1039,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
       const p = await start();
       p.holds.push((call) => call.method === 'POST');
       change.press(p);
-      assert.ok(row(p, change.id).querySelectorAll('select').every((select) => select.disabled));
+      assert.ok(row(p, change.id).querySelector('.spk-line-who').disabled);
       change.press(p);
       await settle();
       assert.strictEqual(p.writes().length, 1);
@@ -1094,7 +1099,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     p.j.next = null;
     row(p, 1).querySelector('.spk-confirm-btn').click();
     await settle();
-    assert.strictEqual(row(p, 3).querySelector('select').value, 'ada');
+    assert.strictEqual(picked(p, 3), 'ada');
     assert.strictEqual(row(p, 3).querySelector('.spk-apply-btn').style.display, '');
     assert.ok(row(p, 2).textContent.includes(unconfirmed(p)));
     assert.ok(p.byId('spkAudio') === player);
@@ -1102,7 +1107,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.strictEqual(player.currentTime, 3);
     assert.ok(row(p, 2).classList.contains('spk-playing'), 'the line being heard is still marked');
     await openRecording(p, 1);
-    assert.ok(!row(p, 3).querySelector('select').value, 'a pick stays with its recording');
+    assert.ok(!picked(p, 3), 'a pick stays with its recording');
   });
 
   await test('a line\'s change, unconfirmed and then seen by the page\'s own read: the same press later goes without a question', async () => {
@@ -1140,12 +1145,12 @@ module.exports = async function speakersWritesCases(manifestDir) {
     p.byId('spkOwnerHelp').click();
     await settle();
     assert.strictEqual(p.location.hash, '#owner-teach');
-    assert.strictEqual(row(p, 3).querySelector('select').value, 'ada');
+    assert.strictEqual(picked(p, 3), 'ada');
     p.window.history.back();
     await settle();
     assert.strictEqual(p.location.href, href);
     assert.deepStrictEqual([...p.loads], []);
-    assert.strictEqual(row(p, 3).querySelector('select').value, 'ada');
+    assert.strictEqual(picked(p, 3), 'ada');
   });
 
   await test('while another source loads, no line of the last one can be changed', async () => {
@@ -1488,14 +1493,23 @@ module.exports = async function speakersWritesCases(manifestDir) {
     }
   });
 
-  await test('a day: speakers and voices that are read again stay when the read is lost', async () => {
+  await test('a line whose change is out takes no other answer: its open search closes', async () => {
+    const p = await open(`/app/speakers/${DAY}`);
+    await openRecording(p, 0);
+    row(p, 1).querySelector('.spk-line-who').click();
+    assert.ok(row(p, 1).querySelector('.spk-line-search'));
+    row(p, 1).querySelector('.spk-confirm-btn').click();
+    assert.ok(!row(p, 1).querySelector('.spk-line-search'));
+    await settle();
+    assert.ok(!row(p, 1).querySelector('.spk-line-search') && !picked(p, 1), 'nor does it open again on the saved line');
+  });
+
+  await test('a day: voices that are read again stay when the read is lost', async () => {
     const p = await open(`/app/speakers/${DAY}`);
     await openRecording(p, 0);
     const banner = p.byId('spkDiscoveryBanner').textContent;
-    const speakers = p.byId('spkSpeakers').innerHTML;
-    assert.ok(p.q('.spk-speaker-card') && banner);
+    assert.ok(banner);
     fail(p, `${API}/discovery/cache`);
-    p.j.speakers = () => { throw new TypeError('Failed to fetch'); };
     const reads = p.calls.length;
     pick(p, 3, 'owner');
     row(p, 3).querySelector('.spk-apply-btn').click();
@@ -1503,9 +1517,8 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.strictEqual(p.byId('spkDiscoveryBanner').textContent, banner);
     await wait(p);
     const urls = p.calls.slice(reads).map((call) => call.url).join();
-    assert.ok(urls.includes('/discovery/cache') && urls.includes('/api/speakers/'), urls);
+    assert.ok(urls.includes('/discovery/cache'), urls);
     assert.strictEqual(p.byId('spkDiscoveryBanner').textContent, banner);
-    assert.strictEqual(p.byId('spkSpeakers').innerHTML, speakers);
   });
 
   await test('what is read behind the sheet and a voice\'s samples, lost: asked again on return', async () => {
@@ -1610,7 +1623,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
       press: change.press, commit: change.commit, done: change.done,
     }])),
     ...Object.fromEntries(Object.entries(LINES).map(([name, change]) => [name, {
-      reads: [...LISTS.day, `${API}/review/${DAY}/`, `${API}/speakers/${DAY}/`],
+      reads: [...LISTS.day, `${API}/review/${DAY}/`],
       start: async () => {
         const p = await open(`/app/speakers/${DAY}`);
         await openRecording(p, 0);
@@ -1619,7 +1632,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
       },
       press: change.press, commit: change.commit,
       done: (p) => (change.name === null ? !row(p, change.id).querySelector('.spk-confirm-btn') : row(p, change.id).querySelector('.spk-sentence-speaker').textContent.includes(change.name))
-        && !row(p, change.id).querySelector('select').value,
+        && !picked(p, change.id),
     }])),
     'that\'s me': {
       reads: LISTS.today, start: () => teaching(), press: press('#spkOwnerTeachMine'), commit: 'taught 090000_300 3',
@@ -1780,10 +1793,9 @@ module.exports = async function speakersWritesCases(manifestDir) {
     readOnce(await locked(day, () => {
       day.j.lines['080000_300:2'] = 'ada';
       day.j.clusters = [];
-      day.j.speakers = () => ({ matched: [{ entity_name: 'Cy', detected_name: 'Cy' }], unmatched: [] });
-    }), [...LISTS.day, `${API}/review/${DAY}/`, `${API}/speakers/${DAY}/`, `${API}/discovery/cache`]);
+    }), [...LISTS.day, `${API}/review/${DAY}/`, `${API}/discovery/cache`]);
     assert.ok(row(day, 2).querySelector('.spk-sentence-speaker').textContent.includes('ada'));
-    assert.ok(day.byId('spkSpeakers').textContent.includes('Cy'));
+    assert.ok(day.byId('spkSpeakers').textContent.includes('ada'), 'the people named are the ones on the lines now');
     assert.ok(!day.byId('spkDiscoveryBanner').querySelector('.spk-who-trigger'));
     LINES['saying yes to a suggested name'].press(day);
     await settle();
@@ -2711,7 +2723,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
       await locked(p, () => { if (changed) p.j.lines['080000_300:2'] = 'ada'; });
       assert.strictEqual(row(p, 3) === line, !changed, 'the lines are drawn again only when one changed');
       assert.ok(p.byId('spkAudio') === player && player.currentTime === 3);
-      assert.strictEqual(row(p, 3).querySelector('select').value, 'ada');
+      assert.strictEqual(picked(p, 3), 'ada');
       assert.ok(p.doc.activeElement === row(p, 3).querySelector('.spk-apply-btn'), 'the focus stays on its button');
       p.doc.activeElement.click();
       await settle();

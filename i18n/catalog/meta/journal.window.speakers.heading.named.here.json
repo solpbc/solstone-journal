@@ -1,0 +1,16 @@
+{
+  "description": "Speakers view, a recording. Heading over the people named on its lines.",
+  "context": "Journal window. Speakers view, a recording. Heading over the people named on its lines.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "713a9c0f43df6d26a4ad509f5625672f6aef1228f92683e07cde9824381b62bc",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

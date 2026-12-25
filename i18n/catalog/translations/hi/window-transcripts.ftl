@@ -2631,8 +2631,6 @@ journal.window.speakers.heading.no.audio.sources = कोई ऑडियो ड
 
 journal.window.speakers.heading.no.sentences.to.review = समीक्षा के लिए कोई वाक्य नहीं
 
-journal.window.speakers.heading.no.speakers.found = कोई वक्ता नहीं मिला
-
 journal.window.speakers.known.count.sample.one = { $count }{ $slot1 }नमूना
 
 journal.window.speakers.known.count.sample.other = { $count }{ $slot1 }नमूने
@@ -2969,13 +2967,9 @@ journal.window.speakers.visible.text.couldn.t.load.audio.the.file = ऑडिय
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = यह ऑडियो लोड नहीं हो सका
 
-journal.window.speakers.visible.text.failed.to.load.speakers = वक्ता लोड नहीं हो सके
-
 journal.window.speakers.visible.text.loading = लोड हो रहा है…
 
 journal.window.speakers.visible.text.loading.new.voices = बिना नाम वाली आवाज़ें लोड हो रही हैं…
-
-journal.window.speakers.visible.text.loading.speakers = वक्ता लोड हो रहे हैं…
 
 journal.window.speakers.visible.text.needs.review = समीक्षा की ज़रूरत
 
@@ -3078,8 +3072,6 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting = कोई
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = कोई बिना नाम वाली आवाज़ प्रतीक्षा में नहीं है। किसी भी समय फिर जाँचें।
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = इस दिन के लिए वक्ताओं वाले खंड अभी नहीं मिले
-
-journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = इस खंड में किसी वक्ता की आवाज़ नहीं मिली
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = आज कोई वक्ता नहीं मिला
 

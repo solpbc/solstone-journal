@@ -8,7 +8,7 @@ use std::path::Path;
 use jiff::ZonedDateTime;
 use solstone_core_entity::load_all_journal_entities;
 
-use crate::cadence::{compute_cadence, list_active_entity_ids};
+use crate::cadence::{compute_cadence, last_spoke_or_met, list_active_entity_ids};
 use crate::error::{ProfileError, ProfileResult};
 use crate::relationships::{
     description_for, detached_facets, load_facet_descriptions, selected_facets,
@@ -82,6 +82,8 @@ pub(crate) fn cadence(
 
 /// Cadence for the journal entity with exactly this id. The entities view
 /// asks about the entity it is showing, so no name match may stand in for it.
+/// It shows `last_seen` as the last day they spoke or met, so here that day is
+/// looked for past the cadence window, and in the recordings of their voice.
 pub(crate) fn cadence_by_id(
     journal_root: &Path,
     entity_id: &str,
@@ -91,7 +93,9 @@ pub(crate) fn cadence_by_id(
     if !entities.iter().any(|entity| entity.id == entity_id) {
         return Ok(None);
     }
-    compute_cadence(journal_root, entity_id, false, now).map(|(cadence, _)| Some(cadence))
+    let (mut cadence, _) = compute_cadence(journal_root, entity_id, false, now)?;
+    cadence.last_seen = last_spoke_or_met(journal_root, entity_id, cadence.last_seen, now)?;
+    Ok(Some(cadence))
 }
 
 pub(crate) fn list_active(

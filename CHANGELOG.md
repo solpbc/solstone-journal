@@ -19,6 +19,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the items view, a screenshot from one of your devices is now named by its description, and the whole description shows when you open it. until your journal has described it, it goes by its time. before, it was named by the first words on the screen. you can still search for those words.
 - on the sources view, under photos, the question before you move photos to trash is shorter, and the rest is under "what else changes".
 - on the sources view, under photos, times now read like the rest of the dashboard, such as "7:24 PM". on the items view, photos and screenshots with a title now show their time too.
+- on the speakers view, naming a line of a recording now opens a small search. the people already named in that recording come first, and a few letters find anyone else. before, it was one long menu of everyone in your journal.
+- on the suggestions view, each question under "names to clarify" now asks about up to ten names, the closest matches first, with the answers right under them. "none of these" answers only for the names in that question. before, one question could list dozens.
+- on the entities view, a person's voice samples now come newest first, with the day, the time and the device if your journal knows it. a line your journal had saved twice is listed once, and removing it removes both.
+- on the entities view, the "with you" line in a person's connections now gives a count of entries and the latest day. before, it said "moments together", even when an entry only said you work together.
+- on the entities view, hiding, deleting or moving someone no longer calls them "it", and keeping an entity out of a facet is called "keep out" everywhere. before, some places said "detach".
 
 ### Fixed
 
@@ -105,6 +110,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the items view, words read in a photo now have their own heading, "text in the photo". before, they ran on from the description behind a "visible text" label.
 - on the items view, a long file name no longer runs past the edge.
 - in the terminal, `solstone journal doctor` could say your journal can't read a day when notes or other files from a synced folder came in a few minutes apart. nothing was missing from your journal. that day no longer shows as a problem.
+- on the speakers view, when you name a voice, each sample now plays the words that voice said, with those words beside it. before, it played from the start of the recording, often long before the voice came in.
+- on the speakers view, a recording with names on its lines now lists those people and how many lines each has. before, it could say "no speakers found".
+- on the entities view, "open recording" beside a voice sample now opens the recording at that line, ready to play from it. before, it opened at the top.
+- on the entities view, going back or reloading now returns you to the tab of a person's page you were on, and in voice samples to the row you left. before, it opened their notes.
+- on the entities view, "last spoke or met" now counts recordings of a person's voice too, however long ago. before, it could miss a later day, and it showed nothing after 90 days.
 
 ## [2.0.121] - 2026-12-25
 

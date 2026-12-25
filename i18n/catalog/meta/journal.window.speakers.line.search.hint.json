@@ -1,0 +1,16 @@
+{
+  "description": "Speakers view, one line of a recording. Under the people offered first when naming who said it.",
+  "context": "Journal window. Speakers view, one line of a recording. Under the people offered first when naming who said it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0876bdfcb63103ae86fed2f38ce7d1c047c74bee88f1c9fe17adffe016326614",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

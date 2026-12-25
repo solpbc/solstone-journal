@@ -23,7 +23,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "ececfc78bdd54d67a0466e1071c154bcae4d130673bc640ac3280dfc32dee5bc",
+  "source_revision": "8020e791c2d61718dbcc7424fa3b14e9a5cc35a6896b6395bdc740ea9ce2ec8d",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

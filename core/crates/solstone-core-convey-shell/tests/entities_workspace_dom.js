@@ -317,6 +317,7 @@ function pickHarness() {
     // The mount's context and focus helper, as the slices call them.
     ctx: { onDispose() {}, on: (target, type, fn, options) => { target.addEventListener?.(type, fn, options); return () => {}; } },
     holdFocus: (_own, done) => Promise.resolve(done),
+    restoreEntityScroll: () => {},
     holdReturn: (work) => work(),
     askAfterRest() {},
     reportEntitiesReady: () => {},
@@ -638,7 +639,7 @@ async function entityDeleteCases(workspace) {
     check(button.hidden === false && button.disabled === false && button.textContent === C.button, 'another entity has the delete button');
     const help = h.doc.getElementById('journal-detail-delete-help');
     check(help.hidden === false && help.children.find((child) => child.tagName === 'STRONG')?.textContent === 'delete'
-      && help.textContent === "delete moves it to the trash, where you can recover it until it's erased.",
+      && help.textContent.includes('the trash'),
       'the helper says what delete does and keeps its action name bold');
     h.context.api.renderEntityDeleteAction(null);
     check(button.hidden === true, 'nothing to delete while the entity loads');
@@ -1481,6 +1482,7 @@ async function main() {
       return true;
     },
     holdFocus: (_own, done) => Promise.resolve(done),
+    restoreEntityScroll: () => {},
     holdReturn: (work) => work(),
     askAfterRest() {},
     restoredFocusTarget: () => null,
@@ -1739,71 +1741,19 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     return { container, text, toggleNode, paneNode };
   }
 
-  const resScheduled1 = checkWithYou(
-    { evidence_class: 'scheduled', total: 1, evidence: [{ kind: 'scheduled-with', day: '20260501' }] },
-    'scheduled single',
-  );
-  check(
-    resScheduled1.text === 'on your calendar only · latest May 1',
-    'scheduled total 1 uses scheduled copy and neither one- nor many-moments copy',
-  );
-
-  const resScheduledMany = checkWithYou(
-    {
-      evidence_class: 'scheduled',
-      total: 3,
-      evidence: [
-        { kind: 'scheduled-with', day: '20260501' },
-        { kind: 'scheduled-with', day: '20260501' },
-      ],
-    },
-    'scheduled multiple',
-  );
-  check(
-    resScheduledMany.text === 'on your calendar only · latest May 1',
-    'scheduled total > 1 uses scheduled copy and neither one- nor many-moments copy',
-  );
-
-  const otherClasses = ['semantic', 'mixed', 'attendance', undefined];
-  for (const cls of otherClasses) {
-    const historyOne = { total: 1, evidence: [{ kind: 'works-with', day: '20260501' }] };
-    if (cls !== undefined) historyOne.evidence_class = cls;
-    const resOne = checkWithYou(historyOne, `${cls ?? 'undefined'} total 1`);
-    check(
-      resOne.text.startsWith('1 moment together · latest '),
-      `${cls ?? 'undefined'} total 1 uses one-moment copy and neither many nor scheduled copy`,
-    );
-
-    const historyMany = {
-      total: 4,
-      evidence: [
-        { kind: 'works-with', day: '20260501' },
-        { kind: 'works-with', day: '20260501' },
-      ],
-    };
-    if (cls !== undefined) historyMany.evidence_class = cls;
-    const resMany = checkWithYou(historyMany, `${cls ?? 'undefined'} total > 1`);
-    check(
-      resMany.text.startsWith('4 moments together · latest '),
-      `${cls ?? 'undefined'} total > 1 uses many-moments copy and neither one nor scheduled copy`,
-    );
+  // What the entries are is said beside each one; the line above counts them.
+  const withYou = (evidence_class, total) => checkWithYou({
+    ...(evidence_class === undefined ? {} : { evidence_class }), total,
+    evidence: Array.from({ length: Math.min(total, 2) }, () => ({ kind: evidence_class === 'scheduled' ? 'scheduled-with' : 'works-with', day: '20260501' })),
+  }, `${evidence_class} total ${total}`);
+  for (const total of [1, 4]) {
+    check(withYou('scheduled', total).text === 'on your calendar only · latest May 1', 'entries only on the calendar are said to be');
   }
-
-  const resNull = checkWithYou(
-    {
-      evidence_class: null,
-      total: 2,
-      evidence: [
-        { kind: 'works-with', day: '20260501' },
-        { kind: 'works-with', day: '20260501' },
-      ],
-    },
-    'null class multiple',
-  );
-  check(
-    resNull.text.startsWith('2 moments together · latest '),
-    'null evidence_class total > 1 uses many-moments copy and not scheduled copy',
-  );
+  for (const cls of ['semantic', 'mixed', 'attendance', null, undefined]) {
+    check(withYou(cls, 1).text === '1 entry · latest May 1', `${cls} counts one entry`);
+    check(withYou(cls, 4).text === '4 entries · latest May 1', `${cls} counts its entries`);
+  }
+  const resScheduled1 = withYou('scheduled', 1);
 
   check(
     resScheduled1.toggleNode

@@ -571,7 +571,7 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
     replaceLoading(id, html) { const node = doc.getElementById(id); if (node) node.innerHTML = html; },
     serverMessageFrom: (err) => err?.serverMessage || '',
   };
-  window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (raw) => raw, segmentTimeOfDay: (key) => key, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], timestamp: (ts) => String(ts) };
+  window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (raw) => raw, knownStream: (raw) => raw, segmentTimeOfDay: (key) => key, eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]], timestamp: (ts) => String(ts) };
   window.AppServices = { notifications: { show: (notice) => notices.push(notice) && notice, dismiss: (notice) => { if (notices.includes(notice)) notices.splice(notices.indexOf(notice), 1); } }, escapeHtml: (s) => String(s) };
   window.logError = (error, context) => { errors.push({ error, context }); };
   // The modal layer reconciles a frame after a dialog opens or closes; the
@@ -2586,6 +2586,63 @@ module.exports = async function entitiesContractCases(manifestDir) {
     const p = await boot(env, '/app/entities/?tab=voice#p3', { answers });
     assert.strictEqual(p.byId('journal-tab-voice').getAttribute('aria-selected'), 'true', 'voice tab is selected from ?tab=voice');
     assert.strictEqual(p.calls.filter((c) => c.url.includes('/voice-samples')).length, 1, 'voice samples load immediately for ?tab=voice');
+  });
+
+  await test('the tab a person\'s page is on is in the address, without a new step to go back through', async () => {
+    const p = await boot(env, '/app/entities/#p3', { answers: journal(copy) });
+    const steps = p.window.history.length;
+    p.byId('journal-tab-voice').click();
+    await settle();
+    assert.strictEqual(p.location.search, '?tab=voice');
+    assert.strictEqual(p.location.hash, '#p3');
+    p.byId('journal-tab-moments').click();
+    await settle();
+    assert.strictEqual(p.location.search, '', 'the first tab needs no name');
+    assert.strictEqual(p.window.history.length, steps);
+  });
+
+  await test('back and a reload return to a person\'s voice tab, with as many samples drawn, at the same scroll', async () => {
+    const serve = journal(copy);
+    const samples = Array.from({ length: 45 }, (_, i) => ({ key: `s${i}`, day: '20261110', stream: 'mic', stream_layout: 'named', segment_key: '080000_300', source: 'audio', sentence_id: i }));
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (!u.pathname.endsWith('/p3/voice-samples')) return serve(url, opts);
+      const from = Number(u.searchParams.get('cursor')) || 0;
+      return { total: 45, cursor: from + 20 < 45 ? from + 20 : null, items: samples.slice(from, from + 20) };
+    };
+    const storage = new Map();
+    const p = await boot(env, '/app/entities/#p3', { answers, storage });
+    const rows = (page) => page.byId('journal-detail-voice-samples').querySelectorAll('.voice-sample-row').length;
+    p.byId('journal-tab-voice').click();
+    await settle();
+    assert.strictEqual(rows(p), 20);
+    p.byId('journal-detail-voice-samples').querySelectorAll('button').at(-1).click();
+    await settle();
+    assert.strictEqual(rows(p), 40);
+    p.window.scrollTo(0, 2600);
+
+    p.window.fire({ type: 'pagehide' });
+    const again = await boot(env, p.location.href, { answers, storage });
+    assert.strictEqual(again.byId('journal-tab-voice').getAttribute('aria-selected'), 'true');
+    assert.deepStrictEqual([rows(again), again.window.scrollY], [40, 2600], 'after a reload');
+
+    p.q('#journal-entity-detail-view [data-entities-action="list"]').click();
+    await settle();
+    p.window.scrollTo(0, 0);
+    p.window.history.back();
+    await settle();
+    assert.strictEqual(p.byId('journal-tab-voice').getAttribute('aria-selected'), 'true');
+    assert.deepStrictEqual([rows(p), p.window.scrollY], [40, 2600], 'after back');
+  });
+
+  await test('a voice sample\'s link to its recording carries its line', async () => {
+    const serve = journal(copy);
+    const p = await boot(env, '/app/entities/?tab=voice#p3', { answers: (url, opts) => (new URL(url, ORIGIN).pathname.endsWith('/p3/voice-samples')
+      ? { total: 1, cursor: null, items: [{ key: 's1', day: '20261110', stream: 'mic', stream_layout: 'named', segment_key: '080000_300', source: 'audio', sentence_id: 7, text: 'hello there', audio_url: '/sample.flac', offset_s: 190, end_s: 194 }] }
+      : serve(url, opts)) });
+    const links = p.byId('journal-detail-voice-samples').querySelectorAll('a').map((a) => a.getAttribute('href') || a.href);
+    const line = links.filter((href) => href.startsWith('/app/speakers/20261110#')).map((href) => JSON.parse(decodeURIComponent(href.split('#')[1])));
+    assert.deepStrictEqual(line, [['20261110', 'named', 'mic', '080000_300', 'audio', 7]]);
   });
 
   await sampleLockCases({

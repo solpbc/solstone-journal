@@ -472,7 +472,7 @@ function review(day, key) {
   return {
     day, segment_key: key, source: 'audio', audio_file: `/app/speakers/api/audio/${day}/${key}.flac`,
     has_labels: true, summary: { total: 2, confirmed: 0, needs_review: 1 },
-    entities: [{ id: 'ada', name: 'Ada' }, { id: 'owner', name: 'Me' }],
+    all_entities: [{ entity_id: 'ada', name: 'Ada' }, { entity_id: 'owner', name: 'Me', is_principal: true }],
     sentences: [
       { id: 1, text: 'first line', start: 0, end: 2, speaker_entity_id: null, speaker_name: null, candidate: { entity_id: 'ada', name: 'Ada', is_owner: false }, review_revision: 'revision-1', method: 'acoustic', confidence: 'medium', needs_review: true },
       { id: 2, text: 'second line', start: 2, end: 4, speaker: 'owner', speaker_name: 'Me', method: 'owner_centroid', confidence: 0.9 },
@@ -500,7 +500,6 @@ function journal(copy) {
       return { segments: [segment(0, day), segment(1, day), segment(2, day)], total: 3 };
     }
     if (p.startsWith('/app/speakers/api/speakers/known')) return { speakers: [] };
-    if (p.startsWith('/app/speakers/api/speakers/')) return { speakers: [{ id: 'ada', name: 'Ada', count: 1 }] };
     if (p.startsWith('/app/speakers/api/review/')) {
       const parts = p.split('/');
       return review(parts[5], parts[7]);
@@ -587,7 +586,7 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
     empty: ({ heading = '' } = {}) => `<div class="surface-state surface-state--empty"><h2 class="surface-state-heading">${heading}</h2></div>`,
     serverMessageFrom: (err) => err?.serverMessage || '',
   };
-  window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (s) => s, timestamp: (ts) => String(ts) };
+  window.JournalFormat = { day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, stream: (s) => s, knownStream: (s) => s, timestamp: (ts) => String(ts) };
   window.JournalClock = { today: () => TODAY, dayKey: () => TODAY, placeNote() {} };
   window.ConveyIcons = { svg: () => '<svg></svg>' };
   window.formatDateShort = (v) => String(v);
@@ -1102,6 +1101,18 @@ module.exports = async function speakersContractCases(manifestDir) {
     },
   });
 
+  await sampleLockCases({
+    test, settle, view: 'the who-is-this sheet', button: '.spk-who-sample-play', failure: '.spk-who-sample-unavailable',
+    open: async () => {
+      const p = await boot(env, `/app/speakers/${DAY}`, { answers: withVoice({
+        '/app/speakers/api/discovery/cache': { GET: () => ({ status: 'complete', clusters: [{ cluster_id: 'c1', size: 3, segment_count: 2, samples: [sample] }] }) },
+        '/app/speakers/api/discovery/cluster/c1/presence': { GET: () => ({ evidence_complete: true, cluster_id: 'c1', facts: { samples: [sample] }, samples: [sample], candidates: [] }) },
+      }) });
+      await openSheet(p);
+      return p;
+    },
+  });
+
   function sheetOpen(p) {
     const backdrop = p.q('.spk-who-backdrop');
     return !!backdrop && !backdrop.hidden;
@@ -1115,6 +1126,40 @@ module.exports = async function speakersContractCases(manifestDir) {
     assert.ok(sheetOpen(p), 'the sheet opens');
     p.window.ConveyModalLayer.reconcile();
   }
+
+  await test('a recording lists the people on its lines and how many each has, and nobody when no line has a name', async () => {
+    const base = journal(env.copy);
+    let named = true;
+    const p = await boot(env, `/app/speakers/${DAY}`, { answers: (url, opts) => {
+      const at = new URL(url, ORIGIN).pathname;
+      if (!at.startsWith('/app/speakers/api/review/')) return base(url, opts);
+      const answer = base(url, opts);
+      answer.sentences = [1, 2, 3, 4].map((id) => ({
+        ...answer.sentences[1], id, text: `line ${id}`,
+        speaker_entity_id: named && id < 4 ? (id < 3 ? 'ada' : 'owner') : null,
+        speaker_name: named && id < 4 ? (id < 3 ? 'Ada' : 'Me') : null,
+      }));
+      return answer;
+    } });
+    const recordings = () => p.byId('spkSegmentList').querySelectorAll('.spk-segment');
+    recordings()[0].click();
+    await settle();
+    const cards = p.byId('spkSpeakers').querySelectorAll('.spk-speaker-card').map((one) => one.textContent);
+    assert.strictEqual(cards.length, 2);
+    assert.ok(cards[0].includes('Ada') && cards[0].includes('2') && cards[1].includes('Me') && cards[1].includes('1'), cards.join(' | '));
+    named = false;
+    recordings()[1].click();
+    await settle();
+    assert.strictEqual(p.byId('spkSpeakers').querySelectorAll('.spk-speaker-card').length, 0);
+    assert.strictEqual(p.byId('spkSpeakers').textContent.trim(), '', 'no line about missing people');
+  });
+
+  await test('an address that names a line opens its recording at that line', async () => {
+    const p = await boot(env, `/app/speakers/${DAY}#${encodeURIComponent(JSON.stringify([DAY, 'named', 'mic', '090000_300', 'audio', 2]))}`);
+    const open = p.byId('spkSegmentList').querySelectorAll('.spk-segment').map((row) => row.getAttribute('aria-selected'));
+    assert.deepStrictEqual(open, ['false', 'true', 'false'], 'its recording is open');
+    assert.ok(p.doc.activeElement?.closest?.('.spk-sentence[data-id="2"]'), `the line has focus: ${p.doc.activeElement?.className}`);
+  });
 
   await test('the who-is-this sheet: its search timer, its listeners and the sheet itself go with the view', async () => {
     const p = await boot(env, `/app/speakers/${DAY}`, { answers: withVoice() });

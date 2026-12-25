@@ -427,6 +427,11 @@
   flex-wrap: wrap;
 }
 
+.spk-sentence-actions .spk-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 .spk-btn {
   padding: 4px 10px;
   border: none;
@@ -469,17 +474,67 @@
   background: var(--hairline);
 }
 
-.spk-select-small {
-  padding: 4px 8px;
+.spk-line-who {
+  max-width: 200px;
   border: 1px solid var(--hairline-2);
-  border-radius: 4px;
-  font-size: 12px;
-  background: var(--paper);
-  min-width: 150px;
-  transition: border-color 0.15s;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
-.spk-select-small:hover { border-color: var(--hairline-2); }
+.spk-line-picker {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 420px;
+  padding: 10px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 8px;
+  background: var(--paper);
+}
+
+.spk-line-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.spk-line-options {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.spk-line-option {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.spk-line-option:hover { background: var(--cream-bright); }
+
+.spk-line-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-soft-paper);
+}
+
+.spk-line-note:empty { display: none; }
 
 .spk-status {
   padding: 6px 10px;
@@ -596,6 +651,10 @@
   margin-bottom: 20px;
 }
 
+.spk-speakers[hidden] {
+  display: none;
+}
+
 .spk-speakers-title {
   font-size: 15px;
   font-weight: 600;
@@ -611,39 +670,27 @@
 
 .spk-speaker-card {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
+  min-width: 0;
   padding: 8px 12px;
+  border: 1px solid var(--hairline);
   border-radius: 8px;
-  font-size: 14px;
-}
-
-.spk-speaker-matched {
-  background: var(--success-wash);
-  border: 1px solid var(--success);
-  color: var(--success-ink);
-}
-
-.spk-speaker-unmatched {
   background: var(--cream-bright);
-  border: 1px solid var(--hairline-2);
-  color: var(--ink-faint);
+  font-size: 14px;
+  color: var(--ink);
 }
 
 .spk-speaker-entity {
+  font-size: inherit;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
-.spk-speaker-detected {
+.spk-speaker-lines {
+  flex: none;
   font-size: 12px;
-}
-
-.spk-speaker-matched .spk-speaker-detected {
-  color: var(--success-ink);
-}
-
-.spk-speaker-unmatched .spk-speaker-detected {
-  color: var(--ink-faint);
+  color: var(--ink-soft-paper);
 }
 
 .spk-owner-banner {
@@ -1016,18 +1063,50 @@ summary.spk-discovery-title {
 
 .spk-who-sample {
   display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spk-who-sample-play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--hairline-2);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.spk-who-sample-play:hover { background: var(--cream); }
+
+.spk-who-sample-play:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.spk-who-sample-said {
+  display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 2px;
+  min-width: 0;
+}
+
+.spk-who-sample-text {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .spk-who-sample-label,
 .spk-who-sample-unavailable {
   font-size: 13px;
   color: var(--ink-soft-paper);
-}
-
-.spk-who-sample-audio {
-  width: 100%;
 }
 
 .spk-who-shelf-title {
@@ -1105,7 +1184,8 @@ summary.spk-discovery-title {
 }
 
 /* Inputs and selects use :focus (browser convention - always show focus ring) */
-.spk-select-small:focus,
+.spk-line-search:focus,
+.spk-line-option:focus-visible,
 .spk-who-search-input:focus {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -1239,12 +1319,8 @@ summary.spk-discovery-title {
     flex-wrap: wrap;
     min-width: 0;
   }
-  .spk-select-small { max-width: 100%; }
   .spk-discovery-clusters {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  }
-  .spk-select-small {
-    min-width: 120px;
   }
 }
 
@@ -1264,7 +1340,6 @@ summary.spk-discovery-title {
     flex-wrap: wrap;
     min-width: 0;
   }
-  .spk-select-small { max-width: 100%; }
   .spk-discovery-clusters {
     grid-template-columns: 1fr;
   }
@@ -1275,13 +1350,10 @@ summary.spk-discovery-title {
   .spk-discovery-banner {
     padding: 12px;
   }
-  .spk-select-small {
-    min-width: 0;
-  }
   /* Font size floor - no text below 14px on mobile */
   .spk-source-badge,
   .spk-confidence-label,
-  .spk-speaker-detected,
+  .spk-speaker-lines,
   .spk-speaker-count,
   .spk-review-badge,
   .spk-segment-meta,
@@ -1293,7 +1365,6 @@ summary.spk-discovery-title {
   .spk-sentence-time,
   .spk-filter-btn,
   .spk-btn,
-  .spk-select-small,
   .spk-status,
   .spk-discovery-sample-text,
   .spk-segments-count,
@@ -1332,10 +1403,6 @@ summary.spk-discovery-title {
   .spk-source-tab {
     min-height: 44px;
     padding: 10px 14px;
-  }
-  .spk-select-small {
-    min-height: 44px;
-    padding: 10px 12px;
   }
   .spk-expand-btn {
     min-height: 44px;
@@ -1940,7 +2007,6 @@ summary.spk-discovery-title {
     flex-wrap: wrap;
     min-width: 0;
   }
-  .spk-select-small { max-width: 100%; }
   .spk-discovery-clusters {
     grid-template-columns: 1fr;
   }
@@ -2613,7 +2679,6 @@ function runDay(ctx, page) {
   // give, and the quiet sentences are answers. Fresh-eyes 3 #1.
   let dayDiscoveryRead = false;
   let segmentsRequestSeq = 0;
-  let segmentSpeakersRequestSeq = 0;
   let reviewRequestSeq = 0;
   let reviewDrawn = '';
   let ownerRevealPendingSource = null;
@@ -2647,7 +2712,7 @@ function runDay(ctx, page) {
   function segmentForHash(rawHash) {
     try {
       const identity = JSON.parse(decodeURIComponent(rawHash));
-      if (Array.isArray(identity) && identity.length === 4) {
+      if (Array.isArray(identity) && identity.length >= 4) {
         const [identityDay, layout, stream, key] = identity;
         return segments.find(seg => (
           identityDay === day
@@ -2667,6 +2732,17 @@ function runDay(ctx, page) {
     }
     const legacyMatches = segments.filter(seg => seg.key === legacyKey);
     return legacyMatches.length === 1 ? legacyMatches[0] : null;
+  }
+
+  // A link to a recording can ask for one of its lines: the line's source and
+  // number follow the recording's own four parts.
+  function lineInHash(rawHash) {
+    try {
+      const [, , , , source, id] = JSON.parse(decodeURIComponent(rawHash));
+      return source && Number.isInteger(id) ? { source, id } : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   function validatedSegments(value) {
@@ -2880,10 +2956,7 @@ function runDay(ctx, page) {
       loadSegments({ throwOnError: true }),
     ]);
     if (activeSegment && activeSource) {
-      await Promise.all([
-        loadSpeakers(activeSegment, { throwOnError: true }),
-        loadReview(activeSegment, activeSource, { throwOnError: true }),
-      ]);
+      await loadReview(activeSegment, activeSource, { throwOnError: true });
     }
   }
 
@@ -4622,7 +4695,7 @@ function runDay(ctx, page) {
     const seg = segmentForHash(hash);
     if (seg) {
       // The open one stays as it is, with the names picked on its lines.
-      if (!sameSegment(selectedSegment, seg)) selectSegment(seg);
+      if (!sameSegment(selectedSegment, seg)) selectSegment(seg, lineInHash(hash));
       const row = segmentList.querySelector('.spk-segment[aria-selected="true"]');
       if (row && row.getBoundingClientRect) {
         // Move only the list so the player stays in view.
@@ -4633,15 +4706,38 @@ function runDay(ctx, page) {
     return !!seg;
   }
 
-  function selectSegment(seg) {
+  function selectSegment(seg, line = null) {
     const switchingSegment = !sameSegment(selectedSegment, seg);
+    askedLine = line && seg.sources.includes(line.source) ? line : null;
     selectedSegment = seg;
-    selectedSource = seg.sources[0] || null;
+    selectedSource = askedLine?.source || seg.sources[0] || null;
     currentFilter = 'all';
-    // Lines waiting for review are what the owner came for.
-    if (switchingSegment) detailExpanded = seg.attribution_needs_review > 0;
+    // Lines waiting for review, or the one asked for, are what the owner came for.
+    if (switchingSegment) detailExpanded = Boolean(askedLine) || seg.attribution_needs_review > 0;
     renderSegmentList();
     renderDetail(seg);
+  }
+
+  // The line a link asked for is shown once: in view, marked, and with the
+  // player at its start.
+  let askedLine = null;
+  function showAskedLine() {
+    if (!askedLine || askedLine.source !== selectedSource) return;
+    const { id } = askedLine;
+    askedLine = null;
+    const sentence = currentSentences.find((s) => s.id === id);
+    const row = sentence && detailPanel.querySelector(`.spk-sentence[data-id="${id}"]`);
+    if (!row) return;
+    if (audioPlayer) {
+      audioPlayer.currentTime = sentence.offset;
+      updateActiveSentence(sentence.offset);
+    } else {
+      row.classList.add('spk-playing');
+    }
+    ctx.afterArrival(() => {
+      row.scrollIntoView({ block: 'center' });
+      ctx.focus(row.querySelector('.spk-play-btn'));
+    });
   }
 
   function detailSummaryHtml(seg) {
@@ -4657,8 +4753,8 @@ function runDay(ctx, page) {
     return summaryParts.join('');
   }
 
-  // The open recording's counts and speakers after a change, leaving the
-  // lines and any notice on them in place.
+  // The open recording's counts after a change, leaving the lines and any
+  // notice on them in place.
   function refreshOpenDetail(seg) {
     const summary = document.getElementById('spkDetailSummary');
     if (summary) {
@@ -4666,7 +4762,6 @@ function runDay(ctx, page) {
       summary.innerHTML = html;
       summary.hidden = !html;
     }
-    loadSpeakers(seg);
   }
 
   function renderDetail(seg) {
@@ -4687,7 +4782,7 @@ function runDay(ctx, page) {
       </div>
     `;
 
-    html += `<div class="spk-speakers" id="spkSpeakers"><div class="spk-empty">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.loading.speakers')}</div></div>`;
+    html += '<div class="spk-speakers" id="spkSpeakers" hidden></div>';
 
     if (seg.sources.length > 1) {
       html += `
@@ -4729,7 +4824,10 @@ function runDay(ctx, page) {
     detailPanel.querySelectorAll('.spk-source-tab').forEach(tab => {
       tab.addEventListener('click', () => {
         // A change must not reach a line of this source from a row of the other.
-        if (selectedSource !== tab.dataset.source) document.getElementById('spkSentences').replaceChildren();
+        if (selectedSource !== tab.dataset.source) {
+          document.getElementById('spkSentences').replaceChildren();
+          document.getElementById('spkSpeakers').hidden = true;
+        }
         selectedSource = tab.dataset.source;
         detailPanel.querySelectorAll('.spk-source-tab').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
@@ -4737,89 +4835,35 @@ function runDay(ctx, page) {
       });
     });
 
-    loadSpeakers(seg);
     loadReview(seg, selectedSource);
   }
 
-  function loadSpeakers(seg, options) {
-    const throwOnError = Boolean(options?.throwOnError);
-    const requestSeq = segmentSpeakersRequestSeq + 1;
-    segmentSpeakersRequestSeq = requestSeq;
-    const container = document.getElementById('spkSpeakers');
-    if (!container) return Promise.resolve(false);
-
-    return apiJson(segmentRequestUrl('/app/speakers/api/speakers', seg))
-      .then(data => {
-        if (requestSeq !== segmentSpeakersRequestSeq) return false;
-        if (
-          selectedSegment
-          && !sameSegment(selectedSegment, seg)
-        ) {
-          return false;
-        }
-        if (data.error) {
-          container.innerHTML = `<div class="spk-empty">${escapeHtml(data.error)}</div>`;
-          return false;
-        }
-        renderSpeakerCards(data);
-        return true;
-      })
-      .catch((err) => {
-        if (requestSeq !== segmentSpeakersRequestSeq) return false;
-        if (container.querySelector('.spk-speaker-card') && window.readOutcome(err) === 'transient') {
-          if (throwOnError) throw err;
-          return false;
-        }
-        container.innerHTML = `<div class="spk-empty">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.failed.to.load.speakers')}</div>`;
-        if (throwOnError) throw err;
-        return false;
-      });
+  // The people named on the lines, those with the most lines first.
+  function namedInLines() {
+    const people = new Map();
+    currentSentences.forEach((sentence) => {
+      if (sentence.candidate || !sentence.speaker_name) return;
+      const key = sentence.speaker_entity_id || sentence.speaker_name;
+      const person = people.get(key) || { entity_id: sentence.speaker_entity_id, name: sentence.speaker_name, lines: 0 };
+      person.lines += 1;
+      people.set(key, person);
+    });
+    return [...people.values()].sort((a, b) => b.lines - a.lines || a.name.localeCompare(b.name));
   }
 
-  function renderSpeakerCards(data) {
+  function renderNamedPeople() {
     const container = document.getElementById('spkSpeakers');
     if (!container) return;
-
-    const { matched, unmatched } = data;
-    const hasMatched = matched && matched.length > 0;
-    const hasUnmatched = unmatched && unmatched.length > 0;
-    const matchedCount = matched ? matched.length : 0;
-    const unmatchedCount = unmatched ? unmatched.length : 0;
-
-    if (!hasMatched && !hasUnmatched) {
-      container.innerHTML = window.SurfaceState.empty({
-        icon: window.ConveyIcons.svg('users'),
-        heading: window.JournalI18n.render('journal.window.speakers.heading.no.speakers.found'),
-        desc: window.JournalI18n.render('journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in')
-      });
-      return;
-    }
-
-    let titleParts = [];
-    if (matchedCount > 0) titleParts.push(`${matchedCount} matched`);
-    if (unmatchedCount > 0) titleParts.push(`${unmatchedCount} unmatched`);
-    const title = `Speakers (${titleParts.join(', ')})`;
-
-    let html = `<h2 class="spk-speakers-title">${title}</h2><ul class="spk-speaker-cards">`;
-    if (hasMatched) {
-      matched.forEach(m => {
-        html += `
-          <li class="spk-speaker-card spk-speaker-matched">
-            <h3 class="spk-speaker-entity">${escapeHtml(m.entity_name)}</h3>
-            ${m.detected_name !== m.entity_name ? `<span class="spk-speaker-detected">(${escapeHtml(m.detected_name)})</span>` : ''}
-          </li>
-        `;
-      });
-    }
-
-    if (hasUnmatched) {
-      unmatched.forEach(name => {
-        html += `<li class="spk-speaker-card spk-speaker-unmatched"><h3 class="spk-speaker-entity">${escapeHtml(name)}</h3></li>`;
-      });
-    }
-
-    html += '</ul>';
-    container.innerHTML = html;
+    const people = namedInLines();
+    container.hidden = !people.length;
+    container.innerHTML = people.length ? `
+      <h2 class="spk-speakers-title">${window.JournalI18n.renderHtml('journal.window.speakers.heading.named.here')}</h2>
+      <ul class="spk-speaker-cards">${people.map((person) => `
+        <li class="spk-speaker-card">
+          <h3 class="spk-speaker-entity">${escapeHtml(person.name)}</h3>
+          <span class="spk-speaker-lines">${window.JournalI18n.renderHtml('journal.window.speakers.named.line.count', speakerCountArgs('count', person.lines))}</span>
+        </li>`).join('')}
+      </ul>` : '';
   }
 
   function loadReview(seg, source, options) {
@@ -4866,6 +4910,7 @@ function runDay(ctx, page) {
         reviewSummary = data.summary || null;
         playingSentenceId = null;
         renderReview(data);
+        showAskedLine();
         return true;
       })
       .catch((err) => {
@@ -4929,20 +4974,24 @@ function runDay(ctx, page) {
     renderReviewList();
   }
 
-  // What the owner picked on a line and hasn't applied, and why its last
-  // change isn't saved, stay when the same recording's lines are drawn again.
+  // What the owner picked on a line and hasn't applied, the search open on it,
+  // and why its last change isn't saved, stay when the same recording's lines
+  // are drawn again.
   function keepLines(container) {
     const recording = `${segmentIdentity(selectedSegment)}:${selectedSource}`;
     const kept = new Map();
+    const focused = document.activeElement;
     container.querySelectorAll('.spk-sentence').forEach((row) => {
-      kept.set(row.dataset.id, { pick: row.querySelector('select')?.value, error: row.querySelector('.spk-status-error') });
+      kept.set(row.dataset.id, { pick: pickOn(row), picker: row.querySelector('.spk-line-picker'), error: row.querySelector('.spk-status-error') });
     });
     return () => container.querySelectorAll('.spk-sentence').forEach((row) => {
-      const { pick, error } = kept.get(row.dataset.id) || {};
-      const select = row.querySelector('select');
-      if (pick && select) {
-        select.value = pick;
-        if (select.value === pick) showApply(select);
+      const { pick, picker, error } = kept.get(row.dataset.id) || {};
+      const who = row.querySelector('.spk-line-who');
+      if (who && pick && reviewEntities.some((person) => person.entity_id === pick.value)) setPick(row, pick);
+      if (who && picker) {
+        row.appendChild(picker);
+        who.setAttribute('aria-expanded', 'true');
+        if (picker.contains(focused)) ctx.focus(focused);
       }
       if (error) row.querySelector('.spk-status-container').replaceChildren(error);
       if (linesOut.has(`${recording}:${row.dataset.id}`)) holdLine(row, true);
@@ -4952,6 +5001,7 @@ function runDay(ctx, page) {
   function renderReviewList() {
     const container = document.getElementById('spkSentences');
     if (!container) return;
+    renderNamedPeople();
 
     const sentences = filteredSentences();
     const total = currentSentences.length;
@@ -4999,15 +5049,121 @@ function runDay(ctx, page) {
     setupSentenceHandlers();
   }
 
-  // A pick on a line shows its apply button.
-  function showApply(select) {
-    const applyBtn = select.nextElementSibling;
-    if (select.value) {
-      applyBtn.dataset.value = select.value;
-      applyBtn.style.display = '';
-    } else {
-      applyBtn.style.display = 'none';
-    }
+  // The person picked on a line shows on its button, beside the one that
+  // applies it. Without one, both are as they were drawn.
+  function setPick(row, pick) {
+    const who = row?.querySelector('.spk-line-who');
+    if (!who) return;
+    who.dataset.value = pick?.value || '';
+    who.textContent = pick?.name || who.dataset.label;
+    who.setAttribute('aria-label', pick
+      ? window.JournalI18n.render('journal.window.speakers.line.picked', [['name', pick.name]])
+      : who.dataset.name);
+    row.querySelector('.spk-apply-btn').style.display = pick ? '' : 'none';
+  }
+
+  function pickOn(row) {
+    const who = row?.querySelector('.spk-line-who');
+    return who?.dataset.value ? { value: who.dataset.value, name: who.textContent } : null;
+  }
+
+  // Who can be picked for a line. With nothing typed, that is who this
+  // recording's lines name, then the owner. Typed words find anyone, those
+  // people first, then names that begin with the words.
+  const PICKER_SHOWN = 10;
+  function pickerPeople(typed) {
+    const lines = new Map();
+    currentSentences.forEach((sentence) => {
+      const id = sentence.speaker_entity_id || sentence.candidate?.entity_id;
+      if (id) lines.set(id, (lines.get(id) || 0) + 1);
+    });
+    const words = window.JournalI18n.filterText(typed.trim());
+    const rows = reviewEntities.map((person) => {
+      const name = window.JournalI18n.filterText(person.name);
+      return { person, name, lines: lines.get(person.entity_id) || 0, starts: name.startsWith(words) };
+    });
+    const everyone = rows.length <= PICKER_SHOWN;
+    const found = rows
+      .filter((row) => (words ? row.name.includes(words) : everyone || row.lines || row.person.is_principal))
+      .sort((a, b) => b.lines - a.lines || Number(b.starts) - Number(a.starts));
+    return {
+      people: found.slice(0, PICKER_SHOWN).map((row) => row.person),
+      more: Math.max(0, found.length - PICKER_SHOWN),
+      note: words ? (found.length ? '' : 'none') : (everyone ? '' : 'type'),
+    };
+  }
+
+  function drawPicker(panel) {
+    const { people, more, note } = pickerPeople(panel.querySelector('.spk-line-search').value);
+    panel.querySelector('.spk-line-options').innerHTML = people.map((person) => (
+      `<button type="button" class="spk-line-option" data-entity-id="${escapeHtml(person.entity_id)}">${escapeHtml(person.name)}</button>`
+    )).join('');
+    let said = '';
+    if (more) said = window.JournalI18n.render('journal.window.speakers.line.search.more', speakerCountArgs('count', more));
+    else if (note === 'none') said = window.JournalI18n.render('journal.window.transcripts.speaker.copy.picker.no.results');
+    else if (note === 'type') said = window.JournalI18n.render('journal.window.speakers.line.search.hint');
+    panel.querySelector('.spk-line-note').textContent = said;
+  }
+
+  function closePicker(options) {
+    const panel = detailPanel.querySelector('.spk-line-picker');
+    if (!panel) return;
+    const who = panel.closest('.spk-sentence').querySelector('.spk-line-who');
+    panel.remove();
+    who.setAttribute('aria-expanded', 'false');
+    if (options?.focus) who.focus();
+  }
+
+  function openPicker(who) {
+    const row = who.closest('.spk-sentence');
+    const wasOpen = Boolean(row.querySelector('.spk-line-picker'));
+    closePicker();
+    if (wasOpen) return;
+    const find = window.JournalI18n.renderHtml('journal.window.transcripts.speaker.copy.picker.search.placeholder');
+    const panel = document.createElement('div');
+    panel.className = 'spk-line-picker';
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', window.JournalI18n.render('journal.window.transcripts.speaker.copy.picker.title'));
+    panel.innerHTML = `
+      <input class="spk-line-search" type="search" autocomplete="off" aria-label="${find}" placeholder="${find}">
+      <div class="spk-line-options"></div>
+      <p class="spk-line-note" role="status"></p>
+    `;
+    const search = panel.querySelector('.spk-line-search');
+    const choose = (option) => {
+      const line = panel.closest('.spk-sentence');
+      closePicker();
+      setPick(line, { value: option.dataset.entityId, name: option.textContent });
+      line.querySelector('.spk-apply-btn').focus();
+    };
+    search.addEventListener('input', () => drawPicker(panel));
+    panel.addEventListener('click', (event) => {
+      const option = event.target.closest('.spk-line-option');
+      if (option) choose(option);
+    });
+    panel.addEventListener('keydown', (event) => {
+      const options = [...panel.querySelectorAll('.spk-line-option')];
+      const stops = [search, ...options];
+      const at = stops.indexOf(document.activeElement);
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        closePicker({ focus: true });
+      } else if (event.key === 'ArrowDown') {
+        stops[Math.min(at + 1, stops.length - 1)].focus();
+      } else if (event.key === 'ArrowUp') {
+        stops[Math.max(at - 1, 0)].focus();
+      } else if (event.key === 'Enter' && at === 0 && search.value.trim() && options.length && !event.isComposing) {
+        choose(options[0]);
+      } else {
+        return;
+      }
+      event.preventDefault();
+    });
+    row.appendChild(panel);
+    who.setAttribute('aria-expanded', 'true');
+    drawPicker(panel);
+    search.focus();
+    panel.scrollIntoView({ block: 'nearest' });
   }
 
   function filteredSentences() {
@@ -5092,36 +5248,19 @@ function runDay(ctx, page) {
       return `<span class="spk-review-state">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.not.yet.identified')}</span>`;
     }
 
-    const options = reviewEntities.map(entity => (
-      `<option value="${escapeHtml(entity.entity_id)}">${escapeHtml(entity.name)}</option>`
-    )).join('');
-
-    if (sentence.speaker_entity_id || sentence.candidate) {
-      const correctSelect = `
-        <select class="spk-select-small spk-correct-select" aria-label="${window.JournalI18n.renderHtml('journal.window.speakers.accessible.name.correct.attribution')}" data-sentence-id="${sentence.id}">
-          <option value="">${window.JournalI18n.renderHtml('journal.window.speakers.option.label.correct')}</option>
-          ${options}
-        </select>
-        <button class="spk-btn spk-btn-primary spk-apply-btn" data-sentence-id="${sentence.id}" data-action="correct" style="display:none" aria-label="${window.JournalI18n.renderHtml('journal.window.speakers.accessible.name.apply.correction')}">&#10003;</button>
-      `;
-
-      if (sentence.candidate) {
-        return `
-          <button class="spk-btn spk-btn-primary spk-confirm-btn" data-sentence-id="${sentence.id}">${window.JournalI18n.renderHtml('journal.window.speakers.button.label.confirm')}</button>
-          ${correctSelect}
-          <button class="spk-btn spk-unknown-btn" data-sentence-id="${sentence.id}">${window.JournalI18n.renderHtml('journal.window.transcripts.speaker.copy.picker.unknown')}</button>
-        `;
-      }
-
-      return correctSelect;
-    }
-
+    const known = Boolean(sentence.speaker_entity_id || sentence.candidate);
+    const label = window.JournalI18n.renderHtml(known ? 'journal.window.speakers.option.label.correct' : 'journal.window.speakers.option.label.assign');
+    const name = window.JournalI18n.renderHtml(known ? 'journal.window.speakers.accessible.name.correct.attribution' : 'journal.window.speakers.accessible.name.assign.speaker');
+    const apply = window.JournalI18n.renderHtml(known ? 'journal.window.speakers.accessible.name.apply.correction' : 'journal.window.speakers.accessible.name.apply.assignment');
+    const who = `
+      <button type="button" class="spk-btn spk-btn-secondary spk-line-who" data-label="${label}" data-name="${name}" aria-label="${name}" aria-expanded="false">${label}</button>
+      <button class="spk-btn spk-btn-primary spk-apply-btn" data-sentence-id="${sentence.id}" data-action="${known ? 'correct' : 'assign'}" style="display:none" aria-label="${apply}">&#10003;</button>
+    `;
+    if (!sentence.candidate) return who;
     return `
-      <select class="spk-select-small spk-assign-select" aria-label="${window.JournalI18n.renderHtml('journal.window.speakers.accessible.name.assign.speaker')}" data-sentence-id="${sentence.id}">
-        <option value="">${window.JournalI18n.renderHtml('journal.window.speakers.option.label.assign')}</option>
-        ${options}
-      </select>
-      <button class="spk-btn spk-btn-primary spk-apply-btn" data-sentence-id="${sentence.id}" data-action="assign" style="display:none" aria-label="${window.JournalI18n.renderHtml('journal.window.speakers.accessible.name.apply.assignment')}">&#10003;</button>
+      <button class="spk-btn spk-btn-primary spk-confirm-btn" data-sentence-id="${sentence.id}">${window.JournalI18n.renderHtml('journal.window.speakers.button.label.confirm')}</button>
+      ${who}
+      <button class="spk-btn spk-unknown-btn" data-sentence-id="${sentence.id}">${window.JournalI18n.renderHtml('journal.window.transcripts.speaker.copy.picker.unknown')}</button>
     `;
   }
 
@@ -5153,17 +5292,14 @@ function runDay(ctx, page) {
       });
     });
 
-    detailPanel.querySelectorAll('.spk-correct-select, .spk-assign-select').forEach(select => {
-      select.addEventListener('change', () => {
-        showApply(select);
-        window.SolFocus.keepAfterPick(select, ctx);
-      });
+    detailPanel.querySelectorAll('.spk-line-who').forEach((who) => {
+      who.addEventListener('click', () => openPicker(who));
     });
 
     detailPanel.querySelectorAll('.spk-apply-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const sentenceId = parseInt(btn.dataset.sentenceId, 10);
-        const value = btn.dataset.value;
+        const value = pickOn(btn.closest('.spk-sentence'))?.value;
         if (btn.dataset.action === 'correct') {
           correctAttribution(sentenceId, value);
         } else if (btn.dataset.action === 'assign') {
@@ -5229,7 +5365,7 @@ function runDay(ctx, page) {
         return undefined;
       }
       if (here()) {
-        dropPick(row);
+        setPick(row, null);
         row?.querySelector('.spk-status-error')?.remove();
         await (ctx.readSince(result, 'review') ? undefined : loadReview(line.seg, line.source));
         if (here()) done?.();
@@ -5251,16 +5387,10 @@ function runDay(ctx, page) {
 
   // A line whose change is out can still be played, and nothing else.
   function holdLine(row, held) {
-    row.querySelectorAll('.spk-sentence-actions button, .spk-sentence-actions select').forEach((control) => {
+    if (held && row.querySelector('.spk-line-picker')) closePicker();
+    row.querySelectorAll('.spk-sentence-actions button').forEach((control) => {
       if (!control.classList.contains('spk-play-btn')) control.disabled = held;
     });
-  }
-
-  function dropPick(row) {
-    const select = row?.querySelector('select');
-    if (!select) return;
-    select.value = '';
-    select.nextElementSibling.style.display = 'none';
   }
 
   async function answerCandidateUnknown(sentenceId) {
@@ -5482,7 +5612,10 @@ function runDay(ctx, page) {
   }
 
   // The lock pauses only what plays in the document, and a sample's Audio isn't.
-  ctx.on(window, 'sol-dashboard-locked', stopDayDiscoveryPlayback);
+  ctx.on(window, 'sol-dashboard-locked', () => {
+    stopDayDiscoveryPlayback();
+    whoIsThisSheet?.stopSample();
+  });
   ctx.onDispose(() => {
     stopDayDiscoveryPlayback();
     if (whoIsThisSheet) {
@@ -6414,7 +6547,7 @@ function runOverview(ctx, page) {
     const stream = sample.stream || '_default';
     const dayText = window.JournalFormat?.dayFull ? window.JournalFormat.dayFull(day) : day;
     const timeText = window.JournalFormat?.segmentTimeOfDay ? window.JournalFormat.segmentTimeOfDay(segment, { omitMissing: true }) : '';
-    const deviceText = window.JournalFormat?.stream ? window.JournalFormat.stream(stream) : stream;
+    const deviceText = window.JournalFormat?.knownStream ? window.JournalFormat.knownStream(stream) : '';
     return [dayText, timeText, deviceText].filter(Boolean).join(' · ');
   }
 
@@ -6423,7 +6556,8 @@ function runOverview(ctx, page) {
     const segment = String(sample.segment_key || '');
     const stream = sample.stream || '_default';
     const layout = sample.stream_layout || (stream === '_default' ? 'direct' : 'named');
-    return `/app/speakers/${encodeURIComponent(day)}#${encodeURIComponent(JSON.stringify([day, layout, stream, segment]))}`;
+    const line = sample.source && Number.isInteger(sample.sentence_id) ? [sample.source, sample.sentence_id] : [];
+    return `/app/speakers/${encodeURIComponent(day)}#${encodeURIComponent(JSON.stringify([day, layout, stream, segment, ...line]))}`;
   }
 
   function knownSamplesUrl(entityId) {
@@ -7466,7 +7600,10 @@ function runOverview(ctx, page) {
 
 
   // The lock pauses only what plays in the document, and a sample's Audio isn't.
-  ctx.on(window, 'sol-dashboard-locked', stopKnownSamplePlayback);
+  ctx.on(window, 'sol-dashboard-locked', () => {
+    stopKnownSamplePlayback();
+    whoIsThisSheet?.stopSample();
+  });
   ctx.onDispose(() => {
     stopKnownSamplePlayback();
     if (whoIsThisSheet) {

@@ -85,86 +85,6 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 
 journal.window.entities.connections.you.calendar.latest = nur in deinem Kalender · zuletzt { $day }
 
-journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: Ereignisse ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: Ereignisse ({ $day })
-}
-
-journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt in der Nähe ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt in der Nähe ({ $day })
-}
-
-journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: erstellt ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: erstellt ({ $day })
-}
-
-journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: { $evidence_name } ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: { $evidence_name } ({ $day })
-}
-
-journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: Familie ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: Familie ({ $day })
-}
-
-journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: kennt ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: kennt ({ $day })
-}
-
-journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: erwähnt ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: erwähnt ({ $day })
-}
-
-journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: Nachricht ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: Nachricht ({ $day })
-}
-
-journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: zugehörig ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: zugehörig ({ $day })
-}
-
-journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: beteiligt ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: beteiligt ({ $day })
-}
-
-journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: berichtet an ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: berichtet an ({ $day })
-}
-
-journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: geplant ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: geplant ({ $day })
-}
-
-journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: gesprochen ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: gesprochen ({ $day })
-}
-
-journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: nutzt ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: nutzt ({ $day })
-}
-
-journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: arbeitet bei ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: arbeitet bei ({ $day })
-}
-
-journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-    [one] 1 gemeinsamer Moment · zuletzt: arbeitet mit ({ $day })
-   *[other] { $moments } gemeinsame Momente · zuletzt: arbeitet mit ({ $day })
-}
-
 journal.window.entities.copy.cards.empty = noch keine Entitäten in dieser Facette. markiere unten mit einem Stern, was du behalten willst, oder füge eine hinzu.
 
 journal.window.entities.copy.conn.ambiguous = das stimmt vielleicht mit mehr als einer Entität überein.
@@ -243,8 +163,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = 1 gemeinsames Ereign
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = was dein Journal hält
-
 journal.window.entities.copy.conn.source.words.calendar = Kalenderereignisse
 
 journal.window.entities.copy.conn.source.words.co.presence = gemeinsame Momente
@@ -257,11 +175,7 @@ journal.window.entities.copy.conn.source.words.mention = Gespräch
 
 journal.window.entities.copy.conn.source.words.messaging = Nachrichten
 
-journal.window.entities.copy.conn.source.words.observation = was dein Journal hält
-
 journal.window.entities.copy.conn.source.words.participation = Aktivitätsdatensätze
-
-journal.window.entities.copy.conn.source.words.relation = was dein Journal hält
 
 journal.window.entities.copy.conn.source.words.speaker = Gespräch
 
@@ -272,12 +186,6 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } nur aus deinem K
 journal.window.entities.copy.conn.with.you.eyebrow = mit dir
 
 journal.window.entities.copy.conn.with.you.failed = dein eigener Verlauf mit dieser Entität konnte gerade eben nicht geprüft werden.
-
-journal.window.entities.copy.conn.with.you.summary = { $slot1 } gemeinsame Momente · zuletzt: { $slot2 } ({ $slot3 })
-
-journal.window.entities.copy.conn.with.you.summary.one = 1 gemeinsamer Moment · zuletzt: { $slot1 } ({ $slot2 })
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = nur in deinem Kalender · zuletzt { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = die Momente dahinter ›
 
@@ -532,8 +440,6 @@ journal.window.entities.copy.voice.remove.last.confirm = letzte Stimmprobe entfe
 journal.window.entities.copy.voice.remove.title = diese Stimmprobe entfernen?
 
 journal.window.entities.copy.voice.retry = erneut versuchen
-
-journal.window.entities.copy.voice.sentence = Satz { $slot1 }
 
 journal.window.entities.curation.browse.bridge.add = Hinweise hinzufügen
 
@@ -2033,8 +1939,6 @@ journal.window.entities.voice.remove.last.body.unnamed = die letzte Stimmprobe d
 journal.window.entities.voice.remove.last.title = letzte Stimmprobe von { $name } entfernen?
 
 journal.window.entities.voice.remove.last.title.unnamed = letzte Stimmprobe dieser Person entfernen?
-
-journal.window.entities.voice.sample.sentence = Satz { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = das Paar konnte nicht getrennt gehalten werden. der Vorschlag bleibt auf der Liste.
 
