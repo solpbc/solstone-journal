@@ -869,6 +869,107 @@ fn finishes_an_interrupted_import(retry: bool) {
 }
 
 #[test]
+fn youtube_confirm_replay_and_refine_a_whole_second() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("journal");
+    put(
+        &root.join("config/journal.json"),
+        br#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    let file = tmp.path().join("export.zip");
+    let run = |id: &str, dry: bool| {
+        let seams = SourceSeams {
+            pdf: &NullPdfWorker,
+            model: &NullDocumentModelClient,
+            image: &DescribedImage,
+            reindex: &IndexScan {
+                journal: root.clone(),
+            },
+        };
+        dispatch_products(
+            dispatch(&file, id, &[], dry),
+            &root,
+            &seams,
+            |d, journal| {
+                let mut archive = Archive::open(&d.media).map_err(message)?;
+                let plan = takeout::youtube::plan(
+                    &mut archive,
+                    journal,
+                    &d.bulk_selection,
+                    &jiff::tz::TimeZone::UTC,
+                    "2026-12-01".parse().unwrap(),
+                    |k, n| format!("{k:?} {n}"),
+                )
+                .map_err(message)?;
+                Ok((vec![plan], |_: &PlannedAsset| -> io::Result<Vec<u8>> {
+                    unreachable!()
+                }))
+            },
+        )
+        .0
+    };
+    let write = |name: &str, body: &str| {
+        let mut zip = zip::ZipWriter::new(fs::File::create(&file).unwrap());
+        zip.start_file(
+            format!("Takeout/YouTube and YouTube Music/history/watch-history.{name}"),
+            zip::write::SimpleFileOptions::default(),
+        )
+        .unwrap();
+        zip.write_all(body.as_bytes()).unwrap();
+        zip.finish().unwrap();
+    };
+    let review = |id: &str| {
+        let r = run(id, true);
+        assert_eq!(r.exit_code, 0, "{}", r.stderr);
+        serde_json::from_str::<Value>(&r.stdout).unwrap()
+    };
+    let save = |id: &str, size: &Value| {
+        confirm(&root, &file, id, size);
+        let r = run(id, false);
+        assert_eq!(r.exit_code, 0, "{}", r.stderr);
+    };
+    write(
+        "html",
+        r#"<div class="outer-cell"><div class="header-cell">YouTube</div><div class="content-cell">Watched <a href="https://www.youtube.com/watch?v=demo">Original</a><br>Jun 5, 2026, 9:00:00 PM PDT</div></div>"#,
+    );
+    let initial = review(ID);
+    assert_eq!(initial["entries"], 1);
+    assert_ne!(run(ID, false).exit_code, 0);
+    assert!(!root.join("chronicle").exists());
+    save(ID, &initial);
+    let precise = |ms: &str, title: &str| json!({"header":"YouTube","title":format!("Watched {title}"),"titleUrl":"https://www.youtube.com/watch?v=demo","time":format!("2026-06-06T04:00:00.{ms}Z")});
+    let first = precise("123", "Renamed");
+    let second = precise("987", "Another");
+    write("json", &json!([first]).to_string());
+    let delta = review(NEXT);
+    assert_eq!(delta["entries"], 0);
+    assert_eq!(delta["ready"], true);
+    assert!(delta["review_lines"].to_string().contains("Changed"));
+    save(NEXT, &delta);
+    let third = "20261202_010002";
+    write("json", &json!([second]).to_string());
+    let more = review(third);
+    assert_eq!(more["entries"], 1);
+    save(third, &more);
+    let fourth = "20261202_010003";
+    for rows in [json!([second]), json!([first]), json!([first, second])] {
+        write("json", &rows.to_string());
+        assert_eq!(review(fourth)["nothing_new"], true);
+    }
+    let files = fs::read_dir(root.join("chronicle/20260606/import.youtube"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_dir())
+        .map(|path| fs::read_to_string(path.join("youtube_transcript.md")).unwrap())
+        .collect::<Vec<_>>()
+        .join("\n");
+    assert!(files.contains("Original") && files.contains("Another"));
+    assert!(!files.contains("Renamed"));
+    assert!(!takeout::claims_path(&file));
+}
+
+#[test]
 fn tiktok_mixed_review_binds_choices_and_overlapping_downloads_add_only_new_rows() {
     use solstone_core_import::{originals, snapshot};
     use solstone_core_import_sources::tiktok;

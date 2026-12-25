@@ -12,6 +12,7 @@ const path = require('path');
 const vm = require('vm');
 const { journalContext, readCopyTable } = require('./journal_catalog_dom.js');
 const { loadMoves } = require('./moves_dom.js');
+const sampleLockCases = require('./sample_lock_dom.js');
 
 const ORIGIN = 'http://journal.test';
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -698,6 +699,7 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
     // Covers the page, or uncovers it, as dashboard-lock.js and moves.js do.
     lock() {
       window.solDashboardLock = { covered: true };
+      window.fire({ type: 'sol-dashboard-locked' });
       window.fire({ type: 'sol-dashboard-lock-engaged' });
       window.fire({ type: 'sol-dashboard-pin-needed' });
       window.SolWrites.lock();
@@ -1079,6 +1081,26 @@ module.exports = async function speakersContractCases(manifestDir) {
       return base(url, opts);
     };
   }
+
+  const sample = { key: 's1', day: DAY, stream: 'mic', segment_key: '080000_300', text: 'hello there', audio_url: '/sample.flac', offset_s: 3, end_s: 9 };
+  await sampleLockCases({
+    test, settle, view: 'a day', button: '[data-day-sample]', failure: '.spk-discovery-sample-error',
+    open: () => boot(env, `/app/speakers/${DAY}`, { answers: withVoice({
+      '/app/speakers/api/discovery/cache': { GET: () => ({ status: 'complete', clusters: [{ cluster_id: 'c1', size: 3, segment_count: 2, samples: [sample] }] }) },
+    }) }),
+  });
+  await sampleLockCases({
+    test, settle, view: 'the overview', button: '[data-spk-play]', failure: '[data-spk-audio-err]',
+    open: async () => {
+      const p = await boot(env, '/app/speakers/', { answers: withVoice({
+        '/app/speakers/api/speakers/known': { GET: () => ({ speakers: [{ entity_id: 'ada', name: 'Ada', embedding_count: 2, intra_cosine_p25: 0.9, usable: true }] }) },
+        '/app/entities/api/journal/entity/ada/voice-samples': { GET: () => ({ items: [sample], total: 1 }) },
+      }) });
+      p.q('[data-spk-listen]').click();
+      await settle();
+      return p;
+    },
+  });
 
   function sheetOpen(p) {
     const backdrop = p.q('.spk-who-backdrop');

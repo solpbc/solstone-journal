@@ -1441,7 +1441,7 @@ journal.window.export.transfer.pause = พัก
 
 journal.window.export.transfer.paused.body = บันทึกแล้ว { $done } จาก { $total } อุปกรณ์นี้เก็บความคืบหน้าไว้และจะทำต่อจากจุดที่หยุด
 
-journal.window.export.transfer.paused.disconnected = การเชื่อมต่อกับ journal ขาดหาย จะทำต่อทันทีที่เชื่อมต่ออีกครั้ง
+journal.window.export.transfer.paused.disconnected = การเชื่อมต่อกับ journal ขาดหาย เมื่อเชื่อมต่อได้อีกครั้ง ให้เลือก "ถ่ายโอนต่อ"
 
 journal.window.export.transfer.paused.relay = เปลี่ยนไปใช้รีเลย์แล้ว การถ่ายโอนขนาดใหญ่ใช้เวลานานขึ้นเมื่ออยู่นอกเครือข่ายภายใน
 

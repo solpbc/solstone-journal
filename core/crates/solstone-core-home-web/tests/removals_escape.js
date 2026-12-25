@@ -35,6 +35,8 @@ function mountView(window, document, appName) {
 // What the page's own document would know: the control the owner is on.
 const page = { activeElement: null, visibility: 'visible' };
 
+const SELECTION = '/app/home/api/removals/selection';
+
 class Focusable {
   focus() { page.activeElement = this; }
   matches() { return true; }
@@ -250,12 +252,29 @@ function escaped(value) {
   })[char]);
 }
 
+// The journal's answer about ticked rows, by the rule the removal uses: a file
+// is one file however many of them name it, and one that a backup row among
+// them names isn't kept in the trash. It takes the page's whole context and the
+// ids of those rows, and nothing else.
+function countSelection(list, options) {
+  const body = JSON.parse(options.body);
+  assert.strictEqual(options.method, 'POST');
+  assert.deepStrictEqual(Object.keys(body).sort(), ['mark_ids', 'review_context']);
+  assert.strictEqual(body.review_context, list.review_context);
+  const ticked = body.mark_ids.map(id => list.removals.find(row => row.id === id));
+  const named = from => new Set(ticked.filter(row => row.origin === from)
+    .flatMap(row => row.files || Array.from({ length: row.count }, (_, index) => `${row.id}/${index}`)));
+  const permanent = named('offload');
+  return { state: 'selection.ready', to_trash: [...named('policy')].filter(file => !permanent.has(file)).length, permanent: permanent.size };
+}
+
 async function boot(source, lists, responses, labels = null, options = {}) {
   let root = new Element();
   const timers = new Map();
   let nextTimer = 0;
   const listResponses = Array.isArray(lists) ? lists : [lists];
   let listIndex = 0;
+  let listed = null;
   const calls = [];
   const window = { createViewReady: () => () => {},
     setTimeout(callback) { const id = ++nextTimer; timers.set(id, callback); return id; },
@@ -264,6 +283,7 @@ async function boot(source, lists, responses, labels = null, options = {}) {
     SolWrites: { unsettledText: (state) => (state === 'not_sent' ? 'it was not sent' : '') },
     apiJson(url, options) {
       calls.push({ url, options: options || null });
+      if (url === SELECTION) return Promise.resolve((responses.selection || countSelection)(listed, options));
       if (url.startsWith('/app/home/api/removals/')) return Promise.resolve(responses.group(url, options));
       if (url.startsWith('/app/home/api/removals?')) {
         let response = listResponses[Math.min(listIndex, listResponses.length - 1)];
@@ -274,7 +294,8 @@ async function boot(source, lists, responses, labels = null, options = {}) {
               && (response.state === 'list.ready' || response.state === 'list.empty')) {
             response = { ...response, review_context: JSON.stringify({ root_observation: 'fixture', marks: response.removals }) };
           }
-          return response && { offset: 0, next_offset: null, total_rows: response.removals?.length || 0, ...response };
+          listed = response && { offset: 0, next_offset: null, total_rows: response.removals?.length || 0, ...response };
+          return listed;
         });
       }
       if (url === '/app/home/api/approve') return Promise.resolve(typeof responses.approve === 'function' ? responses.approve(options) : responses.approve);
@@ -1152,6 +1173,10 @@ async function main() {
   await runningElsewhere(source);
   await heldElsewhere(source);
   await saysWhatItCameTo(source);
+  await selectionsSayWhereEachFileGoes(source);
+  await uncountedSelections(source);
+  await lateSelectionAnswers(source);
+  await questionsFollowTheTicks(source);
 }
 
 // Each row says what its original holds. Silence, an original nothing has read,
@@ -1542,6 +1567,328 @@ function standInJournal({ marks = 6, each = () => ({}), device = 'field.watch', 
     }
   };
   return j;
+}
+
+// The settings and a backup can each put the same file on the list, as a row of
+// its own. What a dialog says is what deleting exactly the ticked rows does.
+function sharedRows() {
+  const row = (id, from, stream, day, dir, names) => ({
+    ...marked(id, from, names.length, stream), day, dir, files: names.map(name => `chronicle/${day}/${stream}/${dir}/${name}`)
+  });
+  return [
+    row('part-kept', 'policy', 'watch', '20261203', '100000_60', ['a.flac', 'b.flac']),
+    row('part-copied', 'offload', 'watch', '20261203', '100000_60', ['a.flac']),
+    row('more-kept', 'policy', 'watch', '20261203', '100000_60', ['b.flac', 'c.flac']),
+    row('all-kept', 'policy', 'watch', '20261203', '110000_60', ['a.flac', 'b.flac']),
+    row('all-copied', 'offload', 'watch', '20261203', '110000_60', ['a.flac', 'b.flac']),
+    row('one-kept', 'policy', 'watch', '20261203', '120000_60', ['a.flac']),
+    row('one-copied', 'offload', 'watch', '20261203', '120000_60', ['a.flac']),
+    // Another group: the same file name, but not the same file.
+    row('apart', 'policy', 'phone', '20261104', '100000_60', ['a.flac'])
+  ];
+}
+
+async function selectionsSayWhereEachFileGoes(source) {
+  const expected = {
+    'part-kept': { like: 'part-kept' },
+    'part-copied': { like: 'part-copied' },
+    'part-kept part-copied': { deletes: 1, moves: 1 },
+    'part-kept more-kept': { deletes: 0, moves: 3 },
+    'all-kept all-copied': { deletes: 2, moves: 0 },
+    'one-kept one-copied': { like: 'one-copied' },
+    'part-kept part-copied apart': { deletes: 1, moves: 2 },
+    'all-copied apart': { deletes: 2, moves: 1 }
+  };
+  for (const removals of [sharedRows(), sharedRows().reverse()]) {
+    const open = async (ticked, action, id) => {
+      const card = await boot(source, { state: 'list.ready', removals, trash_days: 7 }, { approve: { state: 'approve.refused_before_start' } });
+      for (const row of ticked) clickSelect(card, row);
+      click(card, action, id);
+      await settle();
+      return card;
+    };
+    const said = {}, right = {};
+    for (const [ids, { like, deletes, moves }] of Object.entries(expected)) {
+      const card = await open(ids.split(' '), 'delete-selected');
+      const section = confirmSection(card);
+      if (like) {
+        // Word for word the dialog of the row that says where the file goes.
+        said[ids] = section;
+        right[ids] = confirmSection(await open([], 'approve', like));
+      } else {
+        const say = (key, ...values) => card.window.JournalI18n.renderHtml('journal.window.home.originals.' + key, values);
+        const lead = section.match(/<p>([\s\S]*?)<\/p>/)?.[1] || '';
+        const counts = deletes && moves ? say('confirm.mixed.summary', ['deleted_count', String(deletes)], ['trashed_count', String(moves)])
+          : deletes ? say('confirm.bulk.delete.first', ['original_count', String(deletes)])
+          : say('confirm.bulk.trash.until.erase.first', ['original_count', String(moves)]);
+        said[ids] = [lead.startsWith(counts) ? counts : lead, section.match(/data-removal-action="confirm"[^>]*>([^<]*)</)?.[1],
+          !section.includes('removals-card-confirm--trash') && !section.includes('removals-go-trash')];
+        right[ids] = [counts, deletes ? say('confirm.delete.action', ['quantity', card.window.JournalI18n.cardinalQuantity(2)])
+          : say('copy.confirm.go.trash'), deletes > 0];
+      }
+      // However it is worded, a yes is to every ticked row, as listed.
+      click(card, 'confirm');
+      await settle();
+      const sent = JSON.parse(posts(card, '/app/home/api/approve')[0].options.body);
+      assert.deepStrictEqual(new Set(sent.mark_ids), new Set(ids.split(' ')));
+      assert.deepStrictEqual(JSON.parse(sent.review_context).marks, removals);
+    }
+    // No message of its own, so a failure lists each selection worded wrongly.
+    assert.deepStrictEqual(said, right);
+  }
+}
+
+const besideTheButton = card => (card.innerHTML.match(/<div class="removals-card-toolbar[^"]*">([\s\S]*?)<\/div>/)?.[1] || '').match(/<p [^>]*role="alert"[^>]*>([^<]*)<\/p>/)?.[1];
+
+// A selection that can't be counted opens nothing and deletes nothing. It says
+// so beside the button, the same way whatever went wrong.
+async function uncountedSelections(source) {
+  const removals = sharedRows();
+  const list = { state: 'list.ready', removals };
+  const ready = { state: 'selection.ready', to_trash: 1, permanent: 1 };
+  const failures = {
+    'refused': () => Promise.reject(Object.assign(new Error('400'), { status: 400, payload: { state: 'request.invalid' } })),
+    'never sent': () => Promise.reject(Object.assign(new Error('offline'), { outcome: 'not_sent' })),
+    'no answer in time': null,
+    'nothing': () => null,
+    'another state': () => ({ ...ready, state: 'request.invalid' }),
+    'no count': () => ({ state: 'selection.ready', permanent: 1 }),
+    'no other count': () => ({ state: 'selection.ready', to_trash: 1 }),
+    'a count in words': () => ({ ...ready, to_trash: '1' }),
+    'less than none': () => ({ ...ready, to_trash: -1, permanent: 2 }),
+    'part of one': () => ({ ...ready, permanent: 0.5 }),
+    'too large to be exact': () => ({ ...ready, permanent: 2 ** 53 }),
+    'none at all': () => ({ ...ready, to_trash: 0, permanent: 0 })
+  };
+  for (const [name, answer] of Object.entries(failures)) {
+    let fails = true, reply = null;
+    const never = () => { reply = deferred(); return reply.promise; };
+    const card = await boot(source, list, { selection: (...asked) => (fails ? (answer || never)() : countSelection(...asked)) });
+    clickSelect(card, 'part-kept'); clickSelect(card, 'part-copied');
+    const press = async () => { click(card, 'delete-selected'); await settle(); if (!answer && fails) await card.tick(); };
+    await press();
+    const said = besideTheButton(card);
+    assert.strictEqual(said, card.window.JournalI18n.renderHtml('journal.window.home.originals.group.unread'), `${name}: said beside the button`);
+    assert.strictEqual(card.innerHTML.split('role="alert"').length, 2, `${name}: said once`);
+    const stands = () => {
+      assert.strictEqual(confirmSection(card), '', `${name}: no dialog`);
+      assert.strictEqual(outcome(card), '', `${name}: and nothing else is said`);
+      assert.strictEqual((card.innerHTML.match(/ checked=/g) || []).length, 2, `${name}: the ticks stay`);
+      assert.strictEqual(posts(card, '/app/home/api/approve').length, 0);
+    };
+    stands();
+    reply?.resolve(ready); await settle();
+    stands();
+    assert.strictEqual(besideTheButton(card), said, `${name}: a reply after that changes nothing`);
+    // It goes with the next tick, and with the next press.
+    clickSelect(card, 'apart');
+    assert.strictEqual(besideTheButton(card), undefined, `${name}: gone with a tick`);
+    clickSelect(card, 'apart');
+    await press();
+    assert(besideTheButton(card));
+    fails = false;
+    click(card, 'delete-selected');
+    assert.strictEqual(besideTheButton(card), undefined, `${name}: gone with a press`);
+    await settle();
+    assert(confirmSection(card), `${name}: and asking again can be answered`);
+  }
+}
+
+// An answer opens a dialog only for the rows still ticked on the list it was
+// asked about, and only while nothing else has been pressed.
+async function lateSelectionAnswers(source) {
+  const removals = sharedRows();
+  const failed = { id: 'failed', state: 'failed', day: '20261203', stream: 'watch' };
+  const page = { state: 'list.ready', removals: [...removals, failed], total_rows: 30, next_offset: 20 };
+  const changed = { ...page, review_context: 'changed' };
+  const tick = card => { clickSelect(card, 'part-kept'); clickSelect(card, 'part-copied'); };
+  const asked = async (lists, responses = {}) => {
+    const reply = deferred();
+    const card = await boot(source, lists, { selection: () => reply.promise, ...responses });
+    tick(card);
+    click(card, 'delete-selected');
+    await settle();
+    assert.strictEqual(confirmSection(card), '', 'nothing opens before the answer');
+    return { card, answer: async () => { reply.resolve({ state: 'selection.ready', to_trash: 1, permanent: 1 }); await settle(); } };
+  };
+  const moved = {
+    'another row ticked': [[page], card => clickSelect(card, 'apart')],
+    'a row unticked': [[page], card => clickSelect(card, 'part-copied')],
+    'the list changed, and ticked the same': [[page, changed], async card => { await card.refresh(); tick(card); }],
+    'a deletion found at work': [[page, { ...page, running: '7' }], card => card.refresh(), {
+      receive: () => ({ generation: '7', state: 'running', worker_settled: false, cancellation_requested: false, report: null })
+    }],
+    'another dialog opened and closed': [[page], card => { click(card, 'approve', 'apart'); click(card, 'cancel'); }],
+    'kept instead, but not sent': [[page], async card => { click(card, 'keep-selected'); await settle(); }, {
+      decline: () => Promise.reject(Object.assign(new Error('offline'), { outcome: 'not_sent' }))
+    }],
+    'left and come back to': [[page], async card => { const next = await card.replace('home'); tick(next); return next; }]
+  };
+  for (const [name, [lists, move, responses]] of Object.entries(moved)) {
+    const { card, answer } = await asked(lists, responses);
+    const now = (await move(card)) || card;
+    await answer();
+    assert.strictEqual(confirmSection(now), '', `${name}: no dialog`);
+    assert.strictEqual(besideTheButton(now), undefined, `${name}: and no word of it`);
+  }
+  // The dialog that was opened meanwhile is the one that stays.
+  {
+    const { card, answer } = await asked([page]);
+    click(card, 'approve', 'apart');
+    const open = confirmSection(card);
+    await answer();
+    assert(open);
+    assert.strictEqual(confirmSection(card), open);
+  }
+  // On the way to another page of the list, which then comes.
+  {
+    const next = deferred();
+    const { card, answer } = await asked([page, () => next.promise]);
+    click(card, 'next'); await settle();
+    await answer();
+    assert.strictEqual(confirmSection(card), '', 'a page that is turning asks nothing');
+    next.resolve({ state: 'list.ready', removals: [removals[7]], offset: 20, total_rows: 30 }); await settle(); await settle();
+    assert.strictEqual(card.selects.length, 1, 'and it turns');
+  }
+  // Pressed after that, the owner has begun something here, and here it stays.
+  {
+    const next = deferred(), reply = deferred();
+    const card = await boot(source, [page, () => next.promise], { selection: () => reply.promise });
+    tick(card);
+    click(card, 'next'); await settle();
+    click(card, 'delete-selected'); await settle();
+    next.resolve({ state: 'list.ready', removals: [removals[7]], offset: 20, total_rows: 30 }); await settle(); await settle();
+    assert.strictEqual(card.selects.length, removals.length, 'the page it was pressed on stays');
+    reply.resolve({ state: 'selection.ready', to_trash: 1, permanent: 1 }); await settle();
+    assert(confirmSection(card));
+  }
+  // Reading the same list again meanwhile is no reason to lose the press.
+  {
+    const { card, answer } = await asked([page]);
+    await card.refresh();
+    await answer();
+    assert(confirmSection(card), 'an unchanged list read again still opens the dialog');
+  }
+}
+
+// "delete selected" asks about the ticked rows. When they change the question
+// is over, however many it was about, and a yes to it deletes nothing. A
+// question about something else isn't ended by a tick.
+async function questionsFollowTheTicks(source) {
+  const removals = sharedRows();
+  const every = removals.map(row => row.id);
+  const list = {
+    state: 'list.ready', trash_days: 7, removals: [...removals, { id: 'failed', state: 'failed', day: '20261203', stream: 'watch' }],
+    groups: [{ month: '202611', device: 'phone', originals: 1, bytes: 1, failed: 0 }]
+  };
+  const group = {
+    state: 'group.ready', trash_days: 7, to_trash: { count: 1, bytes: 1 }, permanent: { count: 0, bytes: 0 },
+    policy: true, backup: false, batches: [[{ id: 'apart', revision: 'r1' }]], left_out: [], failed: 0
+  };
+  const shown = async (ticked, responses = {}) => {
+    const card = await boot(source, list, { group: () => group, approve: { state: 'approve.refused_before_start' }, ...responses });
+    for (const id of ticked) clickSelect(card, id);
+    return card;
+  };
+  const press = async (card, action, id) => { click(card, action, id); await settle(); };
+  const confirmButton = card => card.controls.find(item => item.dataset.removalAction === 'confirm');
+  const sent = card => posts(card, '/app/home/api/approve').map(call => JSON.parse(call.options.body).mark_ids);
+  const flip = id => card => clickSelect(card, id);
+  const all = card => click(card, 'select-all');
+  const none = card => click(card, 'clear-selection');
+  const changes = [
+    [['part-kept', 'part-copied'], 'one unticked', flip('part-copied'), ['part-kept']],
+    [['part-kept', 'part-copied'], 'another ticked', flip('apart'), ['part-kept', 'part-copied', 'apart']],
+    [['part-kept', 'part-copied'], 'all ticked', all, every],
+    [['part-kept', 'part-copied'], 'cleared', none, []],
+    [['part-copied'], 'its one row unticked', flip('part-copied'), []],
+    [['part-copied'], 'another ticked beside its one row', flip('part-kept'), ['part-kept', 'part-copied']],
+    [['part-copied'], 'all ticked after one row', all, every],
+    [['part-copied'], 'its one row cleared', none, []]
+  ];
+  // What a yes deletes once the ticks have changed: from the button that was
+  // there before, and from any that still is.
+  const deleted = {};
+  for (const [ticked, name, change] of changes) {
+    const card = await shown(ticked);
+    await press(card, 'delete-selected');
+    const before = confirmButton(card);
+    assert(before, `${name}: asked`);
+    change(card);
+    before.click();
+    confirmButton(card)?.click();
+    await settle();
+    if (sent(card).length) deleted[name] = sent(card);
+  }
+  assert.deepStrictEqual(deleted, {});
+  // Asked again, it is about the rows ticked now: their dialog, and their ids.
+  for (const [ticked, name, change, left] of changes) {
+    const card = await shown(ticked);
+    await press(card, 'delete-selected');
+    change(card);
+    assert.strictEqual(confirmSection(card), '', `${name}: the question is gone`);
+    const now = left.length ? left : ['more-kept', 'apart'];
+    if (!left.length) for (const id of now) clickSelect(card, id);
+    await press(card, 'delete-selected');
+    const afresh = await shown(now);
+    await press(afresh, 'delete-selected');
+    assert(confirmSection(card), `${name}: asked again`);
+    assert.strictEqual(confirmSection(card), confirmSection(afresh), `${name}: with the counts of the rows ticked now`);
+    await press(card, 'confirm');
+    assert.deepStrictEqual(sent(card).map(ids => ids.sort()), [[...now].sort()], `${name}: and those are the rows sent`);
+  }
+  // Pressed twice, and the second press answered first. The first answer comes
+  // after that question has ended, with the same rows ticked again.
+  {
+    const first = deferred();
+    let asked = 0;
+    const card = await shown(['part-kept', 'part-copied'], { selection: (...count) => (asked++ === 0 ? first.promise : countSelection(...count)) });
+    await press(card, 'delete-selected');
+    await press(card, 'delete-selected');
+    assert(confirmSection(card));
+    clickSelect(card, 'part-copied'); clickSelect(card, 'part-copied');
+    assert.strictEqual(confirmSection(card), '');
+    first.resolve({ state: 'selection.ready', to_trash: 1, permanent: 1 }); await settle();
+    assert.strictEqual(confirmSection(card), '', 'a late answer brings no ended question back');
+  }
+  // Ticks put back because something else wasn't sent are a change too.
+  {
+    const reply = deferred();
+    const card = await shown(['part-kept'], { recover: () => reply.promise });
+    await press(card, 'finish'); await press(card, 'confirm-finish');
+    clickSelect(card, 'part-copied');
+    await press(card, 'delete-selected');
+    assert(confirmSection(card));
+    reply.reject(Object.assign(new Error('offline'), { outcome: 'not_sent' })); await settle();
+    assert.strictEqual(confirmSection(card), '', 'the question was about other rows');
+  }
+  // Pressing "select all" with every row ticked changes nothing.
+  {
+    const card = await shown(every);
+    await press(card, 'delete-selected');
+    const open = confirmSection(card);
+    all(card);
+    assert(open);
+    assert.strictEqual(confirmSection(card), open, 'the same rows, so the question stays');
+  }
+  const others = {
+    'a row\'s own button': ['approve', 'part-copied'], 'a group, to delete': ['group-delete'],
+    'a group, to keep': ['group-keep'], 'what was left unfinished': ['finish']
+  };
+  for (const [name, [action, id]] of Object.entries(others)) {
+    for (const change of [flip('part-copied'), flip('apart'), all, none]) {
+      const card = await shown(['part-copied']);
+      await press(card, action, id);
+      const open = confirmSection(card);
+      assert(open, `${name}: asked`);
+      change(card);
+      assert.strictEqual(confirmSection(card), open, `${name}: isn't about the ticks`);
+      if (id) {
+        await press(card, 'confirm');
+        assert.deepStrictEqual(sent(card), [[id]], `${name}: and a yes is to that row`);
+      }
+    }
+  }
 }
 
 const STALE = () => Promise.reject(Object.assign(new Error('409'), { status: 409, payload: { state: 'approve.stale' } }));

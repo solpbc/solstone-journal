@@ -7855,7 +7855,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365 = paus
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e626f6479 = bisher sind { $done } von { $total } gespeichert. Der Fortschritt bleibt auf diesem Gerät erhalten. Es geht an derselben Stelle weiter.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = die Verbindung zu deinem Journal ist abgebrochen. Sobald sie wieder da ist, geht es weiter.
+m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = die Verbindung zu deinem Journal ist abgebrochen. Sobald sie wieder da ist, wähle "Übertragung fortsetzen".
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e72656c6179 = auf das Relay gewechselt. Außerhalb deines lokalen Netzwerks dauern große Übertragungen länger.
 

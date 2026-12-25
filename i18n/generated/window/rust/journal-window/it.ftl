@@ -8286,7 +8286,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365 = paus
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e626f6479 = finora salvati { $done } su { $total }. i progressi restano su questo dispositivo e il salvataggio riprenderà da dove si era interrotto.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = connessione al diario interrotta. il trasferimento riprenderà appena si riconnette.
+m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = la connessione al diario si è interrotta. quando torna, scegli "riprendi il trasferimento".
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e72656c6179 = passaggio al relay. fuori dalla rete locale i trasferimenti di grandi dimensioni richiedono più tempo.
 

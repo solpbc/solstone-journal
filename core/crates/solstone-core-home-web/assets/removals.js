@@ -10,6 +10,7 @@
   const LIST_URL = '/app/home/api/removals';
   const GROUP_URL = LIST_URL + '/group';
   const REVIEW_URL = LIST_URL + '/review';
+  const SELECTION_URL = LIST_URL + '/selection';
   const APPROVE_URL = '/app/home/api/approve';
   const DECLINE_URL = '/app/home/api/decline';
   const RECOVER_URL = '/app/home/api/recover';
@@ -57,6 +58,11 @@
   let unreadGroup = null;
   // The latest dialog asked for. An answer about any other comes too late.
   let asking = 0;
+  // The one of those still waiting for its rows to be counted, 0 when none is.
+  // Any other press ends the wait.
+  let counting = 0;
+  // The ticked rows were asked about and couldn't be counted.
+  let unreadSelection = false;
   // The approval the last list read found at work, whoever started it.
   let runningNow = null;
   // An answer for a whole group, given in batches while this page is open.
@@ -305,6 +311,7 @@
       + '<button type="button" data-removal-action="keep-selected">' + renderHtml('journal.window.home.originals.copy.bulk.keep') + '</button>'
       + selectAll
       + '<button type="button" data-removal-action="clear-selection">' + renderHtml('journal.window.home.originals.copy.bulk.clear') + '</button>'
+      + (unreadSelection ? '<p class="removals-card-failed-badge" role="alert">' + renderHtml('journal.window.home.originals.group.unread') + '</p>' : '')
       + '<p class="removals-card-scope">' + renderHtml('journal.window.home.originals.copy.page.selection') + '</p>'
       + '</div>';
   }
@@ -509,7 +516,7 @@
     }
     const confirmRows = confirmation.rows;
     if (confirmRows.length === 1) return confirmSingleRow(confirmRows[0]);
-    return confirmSelectedRows(confirmRows);
+    return confirmSelectedRows(confirmRows, confirmation.counts);
   }
 
   function retentionDaysArgs() {
@@ -557,13 +564,17 @@
       renderHtml('journal.window.home.originals.confirm.delete.action', numbered), false);
   }
 
-  function confirmSelectedRows(confirmRows) {
-    const byOrigin = { policy: 0, offload: 0 };
-    confirmRows.forEach(row => { byOrigin[origin(row)] += rowCount(row); });
-    const n = byOrigin.policy + byOrigin.offload;
+  // The counts are the journal's for exactly these rows. The rows' own don't
+  // add up to them: two rows can name one file, and it goes one way.
+  function confirmSelectedRows(confirmRows, { to_trash: moved, permanent: deleted }) {
+    const n = moved + deleted;
+    // Every row names the same one file, so the row that says where it goes
+    // speaks for all of them.
+    const one = n === 1 && confirmRows.find(row => (origin(row) === 'offload') === (deleted === 1));
+    if (one) return confirmSingleRow(one);
     const selectedRows = [quantity(confirmRows.length)];
     const heading = renderHtml('journal.window.home.originals.confirm.delete.heading', selectedRows);
-    if (byOrigin.offload === 0) {
+    if (deleted === 0) {
       const erase = trashDays === null
         ? renderHtml('journal.window.home.originals.confirm.bulk.trash.third')
         : renderHtml('journal.window.home.originals.confirm.bulk.trash.until.erase.third', retentionDaysArgs());
@@ -578,7 +589,7 @@
     }
     const unavailable = renderHtml('journal.window.home.originals.confirm.delete.named.stream.second');
     const go = renderHtml('journal.window.home.originals.confirm.delete.action', selectedRows);
-    if (byOrigin.policy === 0) {
+    if (moved === 0) {
       const sentences = [
         renderHtml('journal.window.home.originals.confirm.bulk.delete.first', [originalCount(n)]),
         unavailable,
@@ -588,21 +599,21 @@
       return confirmSection(heading, [sentences.join(' ')], go, false);
     }
     const offload = [
-      renderHtml('journal.window.home.originals.confirm.mixed.delete.first', [quantity(byOrigin.offload)]),
+      renderHtml('journal.window.home.originals.confirm.mixed.delete.first', [quantity(deleted)]),
       unavailable,
-      renderHtml('journal.window.home.originals.confirm.mixed.delete.third', [quantity(byOrigin.offload)])
+      renderHtml('journal.window.home.originals.confirm.mixed.delete.third', [quantity(deleted)])
     ];
     const erase = trashDays === null
-      ? renderHtml('journal.window.home.originals.confirm.mixed.trash.first', [quantity(byOrigin.policy)])
+      ? renderHtml('journal.window.home.originals.confirm.mixed.trash.first', [quantity(moved)])
       : renderHtml('journal.window.home.originals.confirm.mixed.trash.until.erase.first',
-        [quantity(byOrigin.policy), ...retentionDaysArgs()]);
+        [quantity(moved), ...retentionDaysArgs()]);
     const policy = [
       erase,
-      renderHtml('journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth', [quantity(byOrigin.policy)])
+      renderHtml('journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth', [quantity(moved)])
     ];
     return confirmSection(heading, [
       renderHtml('journal.window.home.originals.confirm.mixed.summary', [
-        ['deleted_count', String(byOrigin.offload)], ['trashed_count', String(byOrigin.policy)]
+        ['deleted_count', String(deleted)], ['trashed_count', String(moved)]
       ]),
       offload.join(' '), policy.join(' ')
     ], go, false);
@@ -1215,7 +1226,7 @@
       });
     } catch (error) {
       if (window.writeOutcome(error) === 'not_sent') {
-        selected = chosen;
+        choose(chosen);
         notSent();
         return;
       }
@@ -1553,7 +1564,7 @@
       } while (asked !== refreshGeneration);
       if (!Number.isSafeInteger(response?.offset)) throw new Error('home: the originals list could not be read');
       // One that was found at work has no rows of the owner's choosing.
-      const began = confirmation || run !== pageRun || (activeAction !== pageAction && activeAction?.rows.length);
+      const began = confirmation || counting || run !== pageRun || (activeAction !== pageAction && activeAction?.rows.length);
       if (card !== pageCard || mountEpoch !== pageEpoch || began || !move.commit()) return;
       refreshGeneration += 1;
       filter = next.group;
@@ -1573,10 +1584,52 @@
     return listState === 'list.register_unavailable' && !busy() ? refresh() : undefined;
   }
 
-  function openDeleteConfirmation(rows) {
+  // A question about the ticked rows ends when they change, so a yes is only
+  // ever to the rows still ticked. One opened from a row's own button, a group
+  // or what a deletion left unfinished isn't about the ticks, and stays.
+  function choose(ids) {
+    const next = new Set(ids);
+    if (confirmation?.fromSelection && !sameNames(Array.from(next), Array.from(selected))) confirmation = null;
+    selected = next;
+  }
+
+  function openDeleteConfirmation(rows, fromSelection) {
     if (busy() || !reviewContext) return;
+    if (rows.length > 1) { askSelection(rows); return; }
     asking += 1;
-    confirmation = { kind: 'delete', rows: rows, reviewContext: reviewContext, opener: focusedKey() };
+    confirmation = { kind: 'delete', fromSelection: fromSelection, rows: rows, reviewContext: reviewContext, opener: focusedKey() };
+    render();
+  }
+
+  function validCounts(counts) {
+    return counts?.state === 'selection.ready'
+      && [counts.to_trash, counts.permanent].every(function (count) { return Number.isSafeInteger(count) && count >= 0; })
+      && counts.to_trash + counts.permanent > 0;
+  }
+
+  // Several rows are counted by the journal before the dialog opens, from the
+  // very body an approval of them would send.
+  async function askSelection(rows) {
+    const opener = focusedKey();
+    const context = reviewContext;
+    const ids = rows.map(function (row) { return row.id; });
+    const number = ++asking;
+    counting = number;
+    confirmation = null;
+    render();
+    let counts;
+    try {
+      counts = await post(SELECTION_URL, { review_context: context, mark_ids: ids }, READ_WAIT_MS);
+    } catch (_) {
+      counts = null;
+    }
+    if (number !== counting) return;
+    counting = 0;
+    // No longer the rows the owner chose. A deletion found at work takes every
+    // tick off, so it ends here too.
+    if (context !== reviewContext || !sameNames(selectedRows().map(function (row) { return row.id; }), ids)) return;
+    if (validCounts(counts)) confirmation = { kind: 'delete', fromSelection: true, rows: rows, counts: counts, reviewContext: context, opener: opener };
+    else unreadSelection = true;
     render();
   }
 
@@ -1595,6 +1648,11 @@
       if (busy() && !looking && !['stop', 'stop-run'].includes(control.dataset.removalAction)) control.disabled = true;
       control.addEventListener('click', function () {
         if (generation !== renderGeneration || context !== reviewContext) return;
+        counting = 0;
+        if (unreadSelection) {
+          unreadSelection = false;
+          render();
+        }
         const action = control.dataset.removalAction;
         if (action === 'stop') { stop(activeAction); return; }
         if (action === 'stop-run') {
@@ -1635,7 +1693,7 @@
         if (action === 'group-delete' && group) askGroup('approve', group);
         if (action === 'group-keep' && group) askGroup('decline', group);
         if (action === 'confirm' && confirmation?.kind === 'group') { startRun(); return; }
-        if (action === 'approve' && row) openDeleteConfirmation([row]);
+        if (action === 'approve' && row) openDeleteConfirmation([row], false);
         if (action === 'decline' && row) submit('decline', [row], context);
         if (action === 'cancel') {
           const opener = confirmation?.opener;
@@ -1646,11 +1704,11 @@
           submit('approve', confirmation.rows, confirmation.reviewContext);
         }
         if (action === 'select-all') {
-          selected = new Set(markedRows().map(function (item) { return item.id; }));
+          choose(markedRows().map(function (item) { return item.id; }));
           render();
         }
         if (action === 'clear-selection') {
-          selected = new Set();
+          choose([]);
           render(actionKey('select-all'));
         }
         if (action === 'delete-selected') {
@@ -1659,7 +1717,7 @@
             tooManySelected();
             return;
           }
-          openDeleteConfirmation(selectedRows());
+          openDeleteConfirmation(selectedRows(), true);
         }
         if (action === 'keep-selected') {
           if (selected.size === 0) return;
@@ -1683,8 +1741,9 @@
         if (busy() || generation !== renderGeneration || context !== reviewContext || !context) return;
         const id = control.dataset.markId;
         if (!id) return;
-        if (selected.has(id)) selected.delete(id);
-        else selected.add(id);
+        const ids = Array.from(selected);
+        choose(selected.has(id) ? ids.filter(function (other) { return other !== id; }) : ids.concat(id));
+        unreadSelection = false;
         render();
       });
     });
@@ -1701,6 +1760,8 @@
     renderGeneration += 1;
     if (activeAction?.timer !== null && activeAction?.timer !== undefined) window.clearTimeout(activeAction.timer);
     activeAction = null;
+    counting = 0;
+    unreadSelection = false;
     card = null;
     mountedRoot = null;
   }

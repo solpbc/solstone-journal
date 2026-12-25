@@ -13,6 +13,7 @@ const path = require('path');
 const vm = require('vm');
 const { journalContext, readCopyTable } = require('./journal_catalog_dom.js');
 const { loadMoves } = require('./moves_dom.js');
+const sampleLockCases = require('./sample_lock_dom.js');
 
 const ORIGIN = 'http://journal.test';
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -658,6 +659,7 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
     // Covers the page, or uncovers it, as dashboard-lock.js and moves.js do.
     lock() {
       window.solDashboardLock = { covered: true };
+      window.fire({ type: 'sol-dashboard-locked' });
       window.fire({ type: 'sol-dashboard-lock-engaged' });
       window.fire({ type: 'sol-dashboard-pin-needed' });
       window.SolWrites.lock();
@@ -2449,6 +2451,16 @@ module.exports = async function entitiesContractCases(manifestDir) {
     const p = await boot(env, '/app/entities/?tab=voice#p3', { answers });
     assert.strictEqual(p.byId('journal-tab-voice').getAttribute('aria-selected'), 'true', 'voice tab is selected from ?tab=voice');
     assert.strictEqual(p.calls.filter((c) => c.url.includes('/voice-samples')).length, 1, 'voice samples load immediately for ?tab=voice');
+  });
+
+  await sampleLockCases({
+    test, settle, view: 'the voice tab', button: '[data-voice-action="play"]', failure: '.voice-sample-status-note',
+    open: () => {
+      const serve = journal(copy);
+      const sample = { key: 's1', day: '20261110', stream: 'mic', segment_key: '080000_300', source: 'audio', sentence_id: 1, text: 'hello there', audio_url: '/sample.flac', offset_s: 3, end_s: 9 };
+      return boot(env, '/app/entities/?tab=voice#p3', { answers: (url, opts) => (new URL(url, ORIGIN).pathname.endsWith('/p3/voice-samples')
+        ? { total: 1, cursor: null, items: [sample] } : serve(url, opts)) });
+    },
   });
 
   await test('unhide failure surfaces inline in the hidden banner, hide triggers one summary read, and hidden folder suppresses tidy-up', async () => {

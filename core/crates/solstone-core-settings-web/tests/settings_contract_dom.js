@@ -5320,6 +5320,19 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  // One rule changed as the journal does it: in the list it has, whatever the
+  // page shows. A page that sends a whole list is broken.
+  const ruleChanged = (rules, { redact, redact_change: change }) => {
+    if (redact) throw new Error('a whole list of rules was sent');
+    if (!change) return rules;
+    const { from, to } = change;
+    const stays = (rule) => rule !== from && rule !== to;
+    const at = [rules.indexOf(from), rules.indexOf(to), rules.length].find((i) => i >= 0);
+    const made = rules.filter(stays);
+    if (to !== null) made.splice(rules.slice(0, at).filter(stays).length, 0, to);
+    return made;
+  };
+
   // A journal that keeps kinds of screen as the real one does: a PUT replaces a
   // kind's whole choice, or drops it for null, and answers with everything.
   function visionJournal() {
@@ -5334,7 +5347,7 @@ module.exports = async function settingsContractCases(crateDir) {
       const u = new URL(url, ORIGIN);
       if (u.pathname !== '/app/settings/api/vision') return base(url, opts);
       const sent = opts?.body ? JSON.parse(opts.body) : {};
-      if (sent.redact) saved.redact = sent.redact;
+      saved.redact = ruleChanged(saved.redact, sent);
       for (const [name, choice] of Object.entries(sent.categories || {})) {
         if (choice === null) delete saved.categories[name];
         else saved.categories[name] = choice;
@@ -5652,7 +5665,7 @@ module.exports = async function settingsContractCases(crateDir) {
         return { maintenance_time: sent.maintenance_time };
       }
       if (path === '/app/settings/api/vision') {
-        if (sent.redact) kept.vision.redact = sent.redact;
+        kept.vision.redact = ruleChanged(kept.vision.redact, sent);
         if (sent.max_extractions) kept.vision.max_extractions = sent.max_extractions;
         for (const [name, choice] of Object.entries(sent.categories || {})) {
           if (choice === null) delete kept.vision.categories[name];
@@ -5776,7 +5789,14 @@ module.exports = async function settingsContractCases(crateDir) {
   const picked = (p, el, value) => { el.value = value; p.doc.dispatch(el, { type: 'change' }); };
   const waited = async (p) => { p.clock.advance(600); await settle(); };
   const ruleAt = (p, i) => ({ text: p.qa('.redact-text')[i], input: p.qa('.redact-input')[i], remove: p.qa('.redact-remove')[i] });
+  // The rules that aren't in the list, with why.
+  const unsavedRules = (p) => p.qa('.redact-unsaved').map((el) => [el.children[0].textContent, el.querySelector('.control-save-error')?.textContent ?? '']);
+  const rulesKept = (p) => p.qa('.redact-text').map((el) => el.textContent);
   const lineOf = (p, id) => p.byId(id).textContent;
+  const openSection = async (p, name) => {
+    p.press(p.q(`.settings-nav-item[data-section="${name}"]`));
+    await settle();
+  };
 
   // Each change: where it's made, how, and what the page shows of it once the
   // journal has it. `same` is a value set, which may be sent again unasked.
@@ -5800,14 +5820,14 @@ module.exports = async function settingsContractCases(crateDir) {
     'when the PIN is asked for': { at: '#lock', same: true, press: (p) => picked(p, p.byId('pinDelay'), '60'), shows: (p) => p.window.solDashboardLock.changes.length + p.window.solDashboardLock.asks === 1, keeps: (p) => p.byId('pinDelay').value === '300' },
     'a kind of screen': { at: '#vision', same: true, press: (p) => picked(p, kindRow(p, 'social').querySelector('.vision-kind-level'), 'low'), shows: (p) => kindRow(p, 'social').dataset.importance === 'low', keeps: (p) => kindRow(p, 'social').querySelector('.vision-kind-level').value === 'normal' },
     'the most to read': { at: '#vision', same: true, press: (p) => typed(p, 'field-max-extractions', '33'), shows: (p) => p.q('.status-saved'), keeps: (p) => p.byId('field-max-extractions').value === '33' },
-    'a rule added': { at: '#vision', same: true, press: (p) => { p.byId('redactAddInput').value = 'third rule'; p.press(p.byId('redactAddBtn')); }, shows: (p) => p.qa('.redact-text').length === 3 && p.byId('redactAddInput').value === '', keeps: (p) => p.byId('redactAddInput').value === 'third rule' },
+    'a rule added': { at: '#vision', same: true, press: (p) => { p.byId('redactAddInput').value = 'third rule'; p.press(p.byId('redactAddBtn')); }, shows: (p) => p.qa('.redact-text').length === 3 && p.byId('redactAddInput').value === '' && !unsavedRules(p).length, keeps: (p) => unsavedRules(p).map(([rule]) => rule).join() === 'third rule' },
     'a rule changed': { at: '#vision', same: true, press: (p) => {
       const { text, input } = ruleAt(p, 0);
       if (input.style.display !== 'block') p.press(text);
       input.value = 'another rule';
       p.key(input, 'Enter');
       p.doc.dispatch(input, { type: 'blur', bubbles: false });
-    }, shows: (p) => ruleAt(p, 0).text.textContent === 'another rule', keeps: (p) => ruleAt(p, 0).input.style.display === 'block' && ruleAt(p, 0).input.value === 'another rule' },
+    }, shows: (p) => ruleAt(p, 0).text.textContent === 'another rule' && !unsavedRules(p).length, keeps: (p) => ruleAt(p, 0).text.textContent === 'first rule' && unsavedRules(p).map(([rule]) => rule).join() === 'another rule' },
     'a rule taken out': { at: '#vision', same: true, press: (p) => p.press(ruleAt(p, 0).remove), shows: (p) => p.qa('.redact-text').length === 1, keeps: (p) => p.qa('.redact-text').length === 2 },
     ...CHANGES_MORE({ tick, picked, typed, lineOf }),
   };
@@ -6088,6 +6108,304 @@ module.exports = async function settingsContractCases(crateDir) {
     p.leave();
   });
 
+  const VISION = '/app/settings/api/vision';
+  const addRule = (p, text) => { p.byId('redactAddInput').value = text; p.key(p.byId('redactAddInput'), 'Enter'); };
+  const untilUnsure = async (p) => { for (let i = 0; i < 16; i += 1) { p.clock.advance(5000); await settle(); } };
+  const againAt = (p, i) => p.byId('redactUnsavedList').querySelectorAll('.redact-add-btn')[i];
+
+  await test('a rule refused while the next one is typed stays on the page, named only there, and goes again on a press', async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.journal.mode = 'late';
+    addRule(p, 'rule A');
+    await settle();
+    p.byId('redactAddInput').value = 'rule B';
+    p.journal.sent[0].answer({ error: 'one value was invalid', reason_code: 'invalid_config_value', detail: 'at most 50 rules' }, 400);
+    await settle();
+    assert.deepStrictEqual([unsavedRules(p), p.byId('redactAddInput').value], [[['rule A', 'at most 50 rules']], 'rule B']);
+    p.journal.mode = 'refuse';
+    addRule(p, 'rule B');
+    await settle();
+    assert.deepStrictEqual(unsavedRules(p).map(([rule]) => rule), ['rule A', 'rule B']);
+    assert.ok(!JSON.stringify(p.notices).includes('rule'), 'no notice names one');
+    // Sent again once, however often it's pressed, and it can't go meanwhile.
+    p.journal.mode = 'late';
+    const before = p.journal.sent.length;
+    p.press(againAt(p, 0));
+    await settle();
+    p.press(againAt(p, 0));
+    p.press(p.q('.redact-drop'));
+    await settle();
+    assert.deepStrictEqual([unsavedRules(p)[0], p.journal.sent.length - before], [['rule A', ''], 1]);
+    p.journal.late.forEach((answer) => answer());
+    p.journal.mode = null;
+    await settle();
+    assert.deepStrictEqual([p.journal.kept.vision.redact.slice(2), unsavedRules(p).map(([rule]) => rule)], [['rule A'], ['rule B']]);
+    const sent = p.journal.sent.length;
+    p.press(p.q('.redact-drop'));
+    await settle();
+    assert.deepStrictEqual([unsavedRules(p), p.journal.sent.length, p.journal.kept.vision.redact.slice(2)], [[], sent, ['rule A']]);
+    p.leave();
+  });
+
+  await test("a rule saved without anybody knowing is still there after the next one, and isn't shown as unsaved", async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.holds.unshift((call) => {
+      if (call.method !== 'GET' || call.url !== VISION || unsavedRules(p).length) return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+      return true;
+    });
+    p.journal.mode = 'commit-no-answer';
+    addRule(p, 'rule A');
+    await settle();
+    p.journal.mode = null;
+    addRule(p, 'rule B');
+    p.byId('redactAddInput').value = 'half a ru';
+    await untilUnsure(p);
+    assert.deepStrictEqual(p.journal.kept.vision.redact.slice(2), ['rule A', 'rule B']);
+    assert.deepStrictEqual([rulesKept(p).slice(2), unsavedRules(p), p.byId('redactAddInput').value], [['rule A', 'rule B'], [], 'half a ru']);
+    p.leave();
+  });
+
+  await test("a rule whose answer comes long after the next one was saved: both are there, whichever landed first", async () => {
+    for (const first of [true, false]) {
+      const p = await keptPage('/app/settings/#vision');
+      p.journal.mode = first ? 'held' : 'late';
+      // Nothing can be read until it's said to be unconfirmed.
+      p.holds.unshift((call) => {
+        if (call.method !== 'GET' || call.url !== VISION || unsavedRules(p).length) return false;
+        Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+        return true;
+      });
+      addRule(p, 'rule A');
+      await settle();
+      await untilUnsure(p);
+      assert.deepStrictEqual(unsavedRules(p), [['rule A', p.unsettled('unconfirmed')]]);
+      p.journal.mode = null;
+      addRule(p, 'rule B');
+      await settle();
+      assert.strictEqual(p.window.SolQuestion.asked, 0);
+      p.journal.late.forEach((answer) => answer());
+      await settle();
+      const both = first ? ['rule A', 'rule B'] : ['rule B', 'rule A'];
+      assert.deepStrictEqual([p.journal.kept.vision.redact.slice(2), rulesKept(p).slice(2), unsavedRules(p)], [both, both, []]);
+      assert.strictEqual(p.window.sessionStorage.getItem('solstone.openWrites'), null, 'nothing is left to ask about');
+      p.leave();
+    }
+  });
+
+  // Rule A was sent, its answer is still out, and nothing can be read. `held` is
+  // in the journal already, `late` only once it answers.
+  const ruleInDoubt = async (mode, section) => {
+    const p = await keptPage('/app/settings/#vision');
+    p.reads = false;
+    p.holds.unshift((call) => {
+      if (call.method !== 'GET' || call.url !== VISION || p.reads) return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+      return true;
+    });
+    p.journal.mode = mode;
+    addRule(p, 'rule A');
+    await settle();
+    if (section) await openSection(p, section);
+    await untilUnsure(p);
+    assert.deepStrictEqual(unsavedRules(p), [['rule A', p.unsettled('unconfirmed')]]);
+    p.journal.mode = null;
+    return p;
+  };
+
+  await test("a rule's late answer leaves the list and its row as they are while nothing can be read", async () => {
+    const p = await ruleInDoubt('late');
+    addRule(p, 'rule B');
+    await settle();
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    await untilUnsure(p);
+    assert.deepStrictEqual([rulesKept(p).slice(2), unsavedRules(p)], [['rule B'], [['rule A', p.unsettled('unconfirmed')]]]);
+    p.reads = true;
+    addRule(p, 'rule C');
+    await settle();
+    assert.deepStrictEqual([rulesKept(p).slice(2), unsavedRules(p)], [['rule B', 'rule A', 'rule C'], []]);
+    p.leave();
+  });
+
+  await test('two rules whose answers cross are both on the page', async () => {
+    const p = await ruleInDoubt('late');
+    p.reads = true;
+    p.journal.mode = 'held';
+    addRule(p, 'rule B');
+    await settle();
+    const [answerA, answerB] = p.journal.late;
+    answerA();
+    await settle();
+    answerB();
+    await settle();
+    assert.deepStrictEqual([rulesKept(p).slice(2), unsavedRules(p)], [['rule B', 'rule A'], []]);
+    p.leave();
+  });
+
+  await test("a rule taken out while its late answer is looked up doesn't come back", async () => {
+    const p = await ruleInDoubt('held');
+    const reads = [];
+    p.holds.unshift((call) => call.method === 'GET' && call.url === VISION && reads.push(call) > 0);
+    p.journal.mode = 'held';
+    addRule(p, 'rule B');
+    await settle();
+    const [answerA, answerB] = p.journal.late;
+    answerA();
+    await settle();
+    answerB();
+    await settle();
+    assert.deepStrictEqual([rulesKept(p).slice(2), reads.length], [['rule A', 'rule B'], 1]);
+    p.journal.mode = null;
+    p.press(ruleAt(p, 2).remove);
+    await settle();
+    for (let i = 0; i < reads.length; i += 1) { reads[i].answer(p.journal.kept.vision); await settle(); }
+    assert.deepStrictEqual([rulesKept(p).slice(2), unsavedRules(p), p.journal.kept.vision.redact.slice(2)], [['rule B'], [], ['rule B']]);
+    p.leave();
+  });
+
+  await test('rules that are no list on disk are an error, not rules', async () => {
+    const p = await keptPage('/app/settings/#vision', (kept) => { kept.vision.redact = 'not a list'; });
+    assert.deepStrictEqual(rulesKept(p), []);
+    assert.ok(p.byId('visionLoadState').textContent.includes(p.window.JournalI18n.render('journal.window.settings.settings.copy.heading.couldn.t.load.vision.settings')));
+    p.leave();
+  });
+
+  await test("another setting's answer from before a rule was saved never takes it off the page", async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.journal.mode = 'held';
+    typed(p, 'field-max-extractions', '33');
+    await settle();
+    p.journal.mode = null;
+    addRule(p, 'rule A');
+    await settle();
+    p.journal.late.forEach((answer) => answer());
+    p.journal.mode = 'refuse';
+    addRule(p, 'rule B');
+    await settle();
+    assert.deepStrictEqual(rulesKept(p).slice(2), ['rule A']);
+    p.leave();
+  });
+
+  await test("another setting's late answer never takes a rule saved since off the page", async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.holds.unshift((call) => {
+      if (call.method !== 'GET' || call.url !== VISION) return false;
+      Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch')));
+      return true;
+    });
+    p.journal.mode = 'held';
+    typed(p, 'field-max-extractions', '33');
+    await settle();
+    await untilUnsure(p);
+    p.journal.mode = null;
+    addRule(p, 'rule A');
+    await settle();
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    // Drawn again from what the page holds.
+    p.journal.mode = 'refuse';
+    addRule(p, 'rule B');
+    await settle();
+    assert.deepStrictEqual(rulesKept(p).slice(2), ['rule A']);
+    p.leave();
+  });
+
+  await test("a rule in doubt that a later answer shows is over: its row, its notice, and what a reload would ask", async () => {
+    const p = await ruleInDoubt('held', 'about');
+    const open = () => p.window.sessionStorage.getItem('solstone.openWrites');
+    const [told] = p.notices.slice(-1);
+    assert.ok(open() && JSON.stringify(told).includes(p.unsettled('unconfirmed')) && !JSON.stringify(told).includes('rule'), JSON.stringify(told));
+    await openSection(p, 'vision');
+    addRule(p, 'rule B');
+    await settle();
+    assert.deepStrictEqual([rulesKept(p).slice(2), unsavedRules(p), open()], [['rule A', 'rule B'], [], null]);
+    assert.ok(!p.notices.includes(told), 'and its notice went');
+    p.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.deepStrictEqual([rulesKept(p).slice(2), unsavedRules(p)], [['rule A', 'rule B'], []]);
+    p.leave();
+  });
+
+  await test("a rule's row that was taken away stays away, and nothing is sent", async () => {
+    const p = await ruleInDoubt('held');
+    const sent = p.journal.sent.length;
+    p.q('.redact-drop').focus();
+    p.press(p.q('.redact-drop'));
+    assert.deepStrictEqual([unsavedRules(p), p.doc.activeElement === p.byId('redactAddInput')], [[], true]);
+    p.journal.sent[0].answer({ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400);
+    await settle();
+    addRule(p, 'rule B');
+    await settle();
+    assert.deepStrictEqual([unsavedRules(p), p.journal.sent.length - sent, p.window.sessionStorage.getItem('solstone.openWrites')], [[], 1, null]);
+    p.leave();
+  });
+
+  await test("a rule that couldn't be taken out stays in the list, with why in a notice, and can be again", async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.journal.mode = 'refuse';
+    p.press(ruleAt(p, 0).remove);
+    await settle();
+    assert.deepStrictEqual([rulesKept(p), unsavedRules(p)], [['first rule', 'second rule'], []]);
+    assert.ok(p.said().includes('the journal says why'), p.said().slice(-300));
+    p.journal.mode = null;
+    p.press(ruleAt(p, 0).remove);
+    await settle();
+    assert.deepStrictEqual([rulesKept(p), p.journal.kept.vision.redact], [['second rule'], ['second rule']]);
+    p.leave();
+  });
+
+  await test("an answer that says saved without the rule in it isn't taken for one", async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.holds.unshift((call) => {
+      if (call.method === 'GET' || call.url !== VISION) return false;
+      Promise.resolve().then(() => call.answer(p.journal.kept.vision));
+      return true;
+    });
+    addRule(p, 'rule A');
+    await settle();
+    assert.deepStrictEqual(unsavedRules(p).map(([rule, why]) => [rule, Boolean(why)]), [['rule A', true]]);
+    p.leave();
+  });
+
+  await test('a rule that is in the list twice is drawn once, and goes in one press', async () => {
+    const p = await keptPage('/app/settings/#vision', (kept) => { kept.vision.redact = ['same', 'other', 'same']; });
+    assert.deepStrictEqual(rulesKept(p), ['same', 'other']);
+    p.press(ruleAt(p, 0).remove);
+    await settle();
+    assert.deepStrictEqual([rulesKept(p), p.journal.kept.vision.redact], [['other'], ['other']]);
+    p.leave();
+  });
+
+  await test("a rule's row stays until the list can be drawn again, when an open edit is over", async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.journal.mode = 'refuse';
+    addRule(p, 'rule A');
+    await settle();
+    p.journal.mode = null;
+    p.press(ruleAt(p, 0).text);
+    p.press(againAt(p, 0));
+    await settle();
+    assert.deepStrictEqual([p.journal.kept.vision.redact.slice(2), unsavedRules(p)], [['rule A'], [['rule A', '']]]);
+    p.key(ruleAt(p, 0).input, 'Escape');
+    p.doc.dispatch(ruleAt(p, 0).input, { type: 'blur', bubbles: false });
+    await settle();
+    assert.deepStrictEqual([rulesKept(p).slice(2), unsavedRules(p)], [['rule A'], []]);
+    p.leave();
+  });
+
+  await test('a rule changed to new words is never lost, though the one it was made from has gone', async () => {
+    const p = await keptPage('/app/settings/#vision');
+    p.press(ruleAt(p, 0).text);
+    ruleAt(p, 0).input.value = 'new words';
+    p.journal.kept.vision.redact = ['second rule', 'from elsewhere'];
+    p.doc.dispatch(ruleAt(p, 0).input, { type: 'blur', bubbles: false });
+    await settle();
+    assert.deepStrictEqual(p.journal.kept.vision.redact, ['second rule', 'from elsewhere', 'new words']);
+    assert.deepStrictEqual(rulesKept(p), p.journal.kept.vision.redact);
+    p.leave();
+  });
+
   await test('two presses on a control whose save is out send one', async () => {
     for (const name of ['audio with no speech', 'local access', 'the PIN', 'a rule added', 'the daily time', 'a facet added', "a facet's mute", 'an activity added', 'an activity taken out', 'an activity of their own', 'logs deleted now', 'a notice paused']) {
       const p = await keptPage(`/app/settings/${CHANGES[name].at}`);
@@ -6113,11 +6431,6 @@ module.exports = async function settingsContractCases(crateDir) {
     p.holds.unshift(hold);
     return () => p.holds.splice(p.holds.indexOf(hold), 1);
   };
-  const openSection = async (p, name) => {
-    p.press(p.q(`.settings-nav-item[data-section="${name}"]`));
-    await settle();
-  };
-
   await test('a list read again with no answer stays as drawn, with what is picked in it', async () => {
     const drawn = {
       trash: ['/app/settings/api/trash', (p) => p.qa('#trashList input[type="checkbox"]').map((box) => `${box.dataset.trashId}${box.checked}`).join(' ')],
@@ -7171,7 +7484,7 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
-  await test('a changed rule that was not saved is open again with its text, also beside another being edited', async () => {
+  await test('a changed rule that was not saved is on the page with its text, also beside another being edited', async () => {
     const p = await keptPage('/app/settings/#vision');
     p.journal.mode = 'late';
     p.press(ruleAt(p, 0).text);
@@ -7182,7 +7495,8 @@ module.exports = async function settingsContractCases(crateDir) {
     ruleAt(p, 1).input.value = 'being typed';
     p.journal.sent[0].answer({ error: 'the journal says why', reason_code: 'invalid_config_value' }, 400);
     await settle();
-    assert.deepStrictEqual([0, 1].map((i) => [ruleAt(p, i).input.style.display, ruleAt(p, i).input.value]), [['block', 'first now'], ['block', 'being typed']]);
+    assert.deepStrictEqual(unsavedRules(p), [['first now', 'the journal says why']]);
+    assert.deepStrictEqual([ruleAt(p, 1).input.style.display, ruleAt(p, 1).input.value], ['block', 'being typed']);
     p.leave();
   });
 

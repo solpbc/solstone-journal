@@ -2562,6 +2562,67 @@ async fn journal_summary_filters_by_bucket_and_by_name() {
 }
 
 #[tokio::test]
+async fn journal_summary_breaks_page_ties_by_folder_in_both_orders() {
+    let j = Journal::new();
+    for i in 0..6 {
+        seed_entity(
+            j.path(),
+            &format!("p{i}"),
+            if i % 2 == 0 { "Lee" } else { "LEE" },
+        );
+    }
+    for sort in ["", "&sort=name"] {
+        let mut seen = Vec::new();
+        for offset in [0, 2, 4] {
+            let url = format!(
+                "/app/entities/api/journal/summary?type=person&hidden=exclude&offset={offset}&limit=2{sort}"
+            );
+            let (status, page) = call(j.path(), &url).await;
+            assert_eq!(status, 200);
+            assert_eq!(page["total"], 6);
+            seen.extend(summary_ids(&page));
+        }
+        assert_eq!(seen, ["p0", "p1", "p2", "p3", "p4", "p5"]);
+    }
+}
+
+#[tokio::test]
+async fn summary_and_tidy_share_detection_dates_but_muted_notes_prevent_hiding() {
+    let j = Journal::new();
+    let root = j.path();
+    seed_entity(root, "plan", "plan.pdf");
+    write(root, "facets/work/facet.json", json!({"title":"Work"}));
+    seed_facet_entity(root, "work", "plan");
+    seed_search_detected(
+        root,
+        "work",
+        "20260105",
+        &[json!({"id":"plan","type":"Person","name":"plan.pdf"})],
+    );
+    let summary = "/app/entities/api/journal/summary";
+    let tidy = "/app/entities/api/journal/tidy-up";
+    let (_, list) = call(root, summary).await;
+    let (_, groups) = call(root, tidy).await;
+    assert_eq!(list["items"][0]["last_active_day"], "20260105");
+    assert_eq!(
+        groups["id_shaped"]["items"][0]["last_active_day"],
+        "20260105"
+    );
+
+    write(
+        root,
+        "facets/quiet/facet.json",
+        json!({"title":"Quiet","muted":true}),
+    );
+    seed_facet_entity(root, "quiet", "plan");
+    seed_moments(root, "quiet", "plan", &[(1, "note", "20260106")]);
+    let (_, list) = call(root, summary).await;
+    let (_, groups) = call(root, tidy).await;
+    assert_eq!(list["items"][0]["total_observation_count"], 0);
+    assert_eq!(groups["id_shaped"]["members"], json!([]));
+}
+
+#[tokio::test]
 async fn journal_summary_pages_without_repeating_or_dropping_an_entity() {
     let j = Journal::new();
     for index in 0..5 {

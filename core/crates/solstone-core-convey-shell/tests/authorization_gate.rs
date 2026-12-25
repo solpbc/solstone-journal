@@ -687,15 +687,18 @@ async fn first_minutes_serves_setup_progress_to_a_linked_device_and_not_a_pairin
             .to_string(),
     )
     .expect("committed identity state");
-    // Two controlled records: an abandoned thinking download (in flight, no
-    // installer holding it) and a failed speech download.
+    // Only speech has a live installer. Its progress takes precedence even
+    // on a Mac with a verified speech model in the user's home directory.
     fs::create_dir_all(fixture.root.join("health/providers")).expect("providers directory");
-    let record = |provider: &str, state: &str, error_code: Option<&str>| {
+    let _speech_lease = solstone_core_local::install::lease::acquire(&fixture.root, "parakeet")
+        .expect("speech lease")
+        .expect("uncontested fixture");
+    let record = |provider: &str| {
         json!({
             "schema_version": 1,
             "provider": provider,
             "revision": 3,
-            "install_state": state,
+            "install_state": "downloading",
             "attempt_id": format!("{provider}-attempt"),
             "target_fingerprint_json": null,
             "target_fingerprint_sha256": null,
@@ -705,20 +708,20 @@ async fn first_minutes_serves_setup_progress_to_a_linked_device_and_not_a_pairin
             "completed_at": null,
             "progress_bytes_received": 512,
             "progress_bytes_total": 2048,
-            "install_error": error_code.map(|_| "stopped"),
-            "error_code": error_code,
+            "install_error": null,
+            "error_code": null,
             "owner": null,
         })
         .to_string()
     };
     fs::write(
         fixture.root.join("health/providers/local.json"),
-        record("local", "downloading", None),
+        record("local"),
     )
     .expect("thinking record");
     fs::write(
         fixture.root.join("health/providers/parakeet.json"),
-        record("parakeet", "failed", Some("install_failed")),
+        record("parakeet"),
     )
     .expect("speech record");
 
@@ -764,7 +767,14 @@ async fn first_minutes_serves_setup_progress_to_a_linked_device_and_not_a_pairin
         assert_eq!(keys, ["actions", "downloads", "thinking"]);
     }
     assert_eq!(local_state["downloads"]["thinking"]["state"], "error");
-    assert_eq!(local_state["downloads"]["speech"]["state"], "error");
+    assert_eq!(
+        local_state["downloads"]["thinking"]["error"]["code"],
+        "install_interrupted"
+    );
+    let speech = &local_state["downloads"]["speech"];
+    assert_eq!(speech["state"], "downloading");
+    assert_eq!(speech["bytes_done"], 512);
+    assert_eq!(speech["bytes_total"], 2048);
 
     for carrier in [Carrier::Direct, Carrier::ViaSpl] {
         let (status, body) = request(

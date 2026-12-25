@@ -1489,7 +1489,7 @@ journal.window.export.transfer.pause = mettre en pause
 
 journal.window.export.transfer.paused.body = { $done } sur { $total } déjà enregistrés. la progression est conservée sur cet appareil et le transfert reprendra au même point.
 
-journal.window.export.transfer.paused.disconnected = connexion à ton journal perdue. reprise dès le rétablissement de la connexion.
+journal.window.export.transfer.paused.disconnected = la connexion à ton journal a été perdue. quand elle sera rétablie, choisis "reprendre le transfert".
 
 journal.window.export.transfer.paused.relay = passage par le relais. les gros transferts prennent plus de temps hors de ton réseau local.
 

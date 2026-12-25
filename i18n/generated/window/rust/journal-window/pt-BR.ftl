@@ -8286,7 +8286,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365 = paus
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e626f6479 = { $done } de { $total } salvos até agora. seu progresso fica guardado neste dispositivo e vai continuar de onde parou.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = conexão com seu diário perdida. a transferência será retomada assim que reconectar.
+m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = a conexão com seu diário foi perdida. quando ela voltar, escolha "retomar transferência".
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e72656c6179 = passou a usar o retransmissor. transferências grandes demoram mais fora da sua rede local.
 

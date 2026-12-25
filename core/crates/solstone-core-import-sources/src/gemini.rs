@@ -278,7 +278,7 @@ fn strip_html(html: &str) -> String {
     unescape_html(&output).trim().to_owned()
 }
 
-fn unescape_html(input: &str) -> String {
+pub(crate) fn unescape_html(input: &str) -> String {
     let mut output = String::new();
     let mut remaining = input;
     while let Some(start) = remaining.find('&') {

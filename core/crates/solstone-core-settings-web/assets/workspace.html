@@ -1333,7 +1333,31 @@ input:checked + .slider:before {
   outline: none;
 }
 
-.redact-remove {
+/* The buttons go under the words where there isn't room beside them. */
+#redactUnsavedList .redact-item {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.redact-unsaved {
+  flex: 1 1 14em;
+  min-width: 0;
+  padding: 0.35em 0.55em;
+  font-size: 0.9em;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.redact-unsaved .control-save-error {
+  display: block;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.9em;
+}
+
+.redact-remove,
+.redact-drop {
   background: none;
   border: none;
   color: var(--ink-faint);
@@ -1347,11 +1371,13 @@ input:checked + .slider:before {
   transition: color 0.15s;
 }
 
-.redact-remove:hover {
+.redact-remove:hover,
+.redact-drop:hover {
   color: var(--danger);
 }
 
 .redact-remove:focus-visible,
+.redact-drop:focus-visible,
 .redact-add-btn:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
@@ -3821,6 +3847,7 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
         <div class="drawer-body">
           <p style="color:var(--ink-soft);font-size:0.9em;margin:0 0 1em 0">{{journal.window.settings.visible.text.instructions.the.model.follows.when.describing}}</p>
           <div class="redact-list" id="redactRulesList"></div>
+          <div id="redactUnsavedList"></div>
           <div class="redact-add-row">
             <input type="text" class="redact-add-input" id="redactAddInput" placeholder="{{journal.window.settings.field.placeholder.add.a.redaction.rule}}" maxlength="200">
             <button type="button" class="redact-add-btn" id="redactAddBtn">{{journal.window.settings.button.label.add}}</button>
@@ -13000,8 +13027,11 @@ async function loadVision() {
 // One change to the screen settings. What the journal holds after it, from its
 // reply or the read that stood in for it, is kept in `visionData`.
 async function changeVision(subject, body, shown, { late, ...change } = {}) {
-  const keep = result => {
-    if (result.state === 'saved' && result.value) visionData = result.value;
+  // The rules are taken only from a rule's own answer in time. Any other can be
+  // from before a rule that was saved since.
+  const keep = (result, inTime = true) => {
+    const rules = inTime && change.kind === 'redact' ? {} : { redact: visionData?.redact };
+    if (result.state === 'saved' && result.value) visionData = { ...result.value, ...rules };
     else if (result.error) console.error('Error saving vision:', result.error);
     return result;
   };
@@ -13012,7 +13042,7 @@ async function changeVision(subject, body, shown, { late, ...change } = {}) {
     refused: [400],
     check: async () => (visionData = await readFresh(VISION_URL)),
     shown,
-    late: result => late(keep(result)),
+    late: result => late(keep(result, false)),
     ...change,
   }));
 }
@@ -13238,8 +13268,9 @@ const redactEditing = () => Array.from(document.querySelectorAll('.redact-input'
 function renderRedactRules(data) {
   redactStale = redactEditing();
   if (redactStale) return;
+  // Equal rules are one. Anything but a list is an error, as it is to the journal.
+  const rules = (data.redact || []).filter((rule, index, all) => all.indexOf(rule) === index);
   const container = document.getElementById('redactRulesList');
-  const rules = data.redact || [];
   const active = settingsPage.activeElement;
   const heldIndex = active && container.contains(active) ? Number(active.dataset.index) : -1;
   setDrawerLine('visionRedactionLine', window.SettingsRender.redactionRulesLine(rules.length));
@@ -13247,6 +13278,7 @@ function renderRedactRules(data) {
   if (rules.length === 0) {
     container.innerHTML = `<div class="redact-empty">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.redaction.rules.configured')}</div>`;
     settingsLand(heldIndex >= 0, [document.getElementById('redactAddInput')]);
+    endShownRedactChanges(data);
     return;
   }
 
@@ -13261,6 +13293,7 @@ function renderRedactRules(data) {
 
   setupRedactListeners();
   if (heldIndex >= 0) settingsLand(true, [container.querySelectorAll('.redact-text')[Math.min(heldIndex, rules.length - 1)]]);
+  endShownRedactChanges(data);
 }
 
 function setupRedactListeners() {
@@ -13297,28 +13330,12 @@ function setupRedactListeners() {
 
       if (!newValue) {
         // Empty = remove the rule
-        removeRedactRule(rule);
+        changeRedactRule(rule, null);
       } else if (newValue.length > 200) {
         showRedactValidation(window.JournalI18n.render('journal.window.settings.settings.feedback.rule.must.be.characters.or.less'));
         input.value = rule;
       } else if (newValue !== rule) {
-        changeRedactRules(rules => rules.map((kept, i) => (i === rules.indexOf(rule) ? newValue : kept)), rule, () => {
-          // What was typed goes back in the row, open, to be sent again.
-          const row = Array.from(document.querySelectorAll('.redact-item')).find(item => item.querySelector('.redact-text').textContent === rule);
-          if (!row || row.querySelector('.redact-input').style.display === 'block') return;
-          row.querySelector('.redact-text').style.display = 'none';
-          row.querySelector('.redact-input').style.display = 'block';
-          row.querySelector('.redact-input').value = newValue;
-        }, () => {
-          // Saved after all: nothing is left to send again.
-          document.querySelectorAll('.redact-item').forEach(item => {
-            const open = item.querySelector('.redact-input');
-            if (open.style.display !== 'block' || open.value.trim() !== newValue) return;
-            open.style.display = 'none';
-            item.querySelector('.redact-text').style.display = 'block';
-          });
-          renderRedactRules(visionData);
-        });
+        changeRedactRule(rule, newValue);
       }
       if (redactStale) renderRedactRules(visionData);
     });
@@ -13336,44 +13353,104 @@ function setupRedactListeners() {
   // Remove buttons
   document.querySelectorAll('.redact-remove').forEach(btn => {
     btn.addEventListener('click', () => {
-      removeRedactRule(document.querySelector(`.redact-text[data-index="${btn.dataset.index}"]`).textContent);
+      changeRedactRule(document.querySelector(`.redact-text[data-index="${btn.dataset.index}"]`).textContent, null);
     });
   });
 }
 
-function removeRedactRule(rule) {
-  return changeRedactRules(rules => rules.filter((_, i) => i !== rules.indexOf(rule)), rule);
+// The changes to a rule that the list doesn't show, by subject: refused, or with
+// nothing to vouch for them. One is over once the list shows it or the owner
+// takes its row away, and then all that is said or still asked about it goes.
+const redactOpen = new Map();
+function endRedactChange(subject) {
+  const { row } = redactOpen.get(subject);
+  redactOpen.delete(subject);
+  unsure.delete(subject);
+  takeNotices(noticesOf.get(subject) || []);
+  window.SolWrites.settled(ctx, subject);
+  if (!row) return;
+  const active = settingsPage.activeElement;
+  const held = active && row.contains(active) ? active : null;
+  row.remove();
+  settingsLand(held, [document.getElementById('redactAddInput')]);
+}
+function endShownRedactChanges(data) {
+  Array.from(redactOpen).forEach(([subject, { made }]) => { if (made(data)) endRedactChange(subject); });
 }
 
-// Each save holds the whole list, so they go one at a time, each made from the
-// list the one before it left. `rule` is the one it's about, when it has to be
-// there; `failed` runs when it wasn't saved, `late` when it was after all.
+// New words that aren't in the list have a row of their own, whatever is in the
+// box or open by then: what the owner wrote, why, and a way to send it again.
+function showRedactRow(open, result) {
+  if (!open.row) {
+    open.row = document.createElement('div');
+    open.row.className = 'redact-item';
+    open.row.innerHTML = `
+      <div class="redact-unsaved"><div>${escapeHtml(open.to)}</div></div>
+      <button type="button" class="redact-add-btn">${window.JournalI18n.renderHtml('journal.window.settings.button.label.try.again')}</button>
+      <button type="button" class="redact-drop" title="${window.JournalI18n.renderHtml('journal.window.settings.tooltip.remove')}">&times;</button>
+    `;
+    const again = open.row.querySelector('.redact-add-btn');
+    again.addEventListener('click', () => {
+      if (window.SolFocus.isBusy(again)) return;
+      setRedactRowBusy(open, true);
+      showSaveError(open.row.querySelector('.redact-unsaved'), '');
+      changeRedactRule(open.from, open.to);
+    });
+    open.row.querySelector('.redact-drop').addEventListener('click', () => {
+      if (!window.SolFocus.isBusy(again)) endRedactChange(open.subject);
+    });
+    document.getElementById('redactUnsavedList').append(open.row);
+  }
+  const why = result.error?.reasonCode === 'invalid_config_value' && result.error.rawDetail;
+  showSaveError(open.row.querySelector('.redact-unsaved'), why || settingsUnsaved(result), result);
+}
+function setRedactRowBusy(open, busy) {
+  open?.row?.querySelectorAll('button').forEach(button => window.SolFocus.setBusy(button, busy));
+}
+
+// One rule added (`to`), taken out (`from`) or changed (both). The journal makes
+// the change in the list it has, so nothing drawn here, however old, can undo
+// another one. They go one at a time, so a reply in time has the newest list.
 let redactWrites = Promise.resolve();
-function changeRedactRules(make, rule = null, failed = () => {}, late = () => {}) {
+function changeRedactRule(from, to) {
+  const name = `redact ${JSON.stringify([from, to])}`;
+  const subject = `vision:${name}`;
+  const made = data => {
+    const rules = data?.redact || [];
+    return !rules.includes(from) && (to === null || rules.includes(to));
+  };
+  const done = result => {
+    const open = redactOpen.get(subject) || { subject, from, to, made, row: null };
+    redactOpen.set(subject, open);
+    renderRedactRules(visionData);
+    // It's in the list, which is drawn again once an open edit is over.
+    if (made(visionData)) return;
+    if (to === null) tellUnsaved(result);
+    else showRedactRow(open, result);
+  };
   redactWrites = redactWrites.then(async () => {
     if (ctx.disposed) {
       saveLeft({ state: 'not_sent' }, 'vision');
-      return false;
+      return;
     }
-    const before = visionData?.redact || [];
-    if (rule !== null && !before.includes(rule)) return true;
-    const rules = make(before);
-    const result = await changeVision('redact', { redact: rules }, read => settingsSame(read?.redact, rules), {
+    const result = await changeVision(name, { redact_change: { from, to } }, made, {
       kind: 'redact',
-      late: result => {
-        renderRedactRules(visionData);
-        if (result.state === 'saved') late();
-        else tellUnsaved(result);
+      late: async result => {
+        if (result.state === 'saved') {
+          await noneOut();
+          const read = await readForReturn(VISION_URL).catch(() => null);
+          if (!read || ctx.disposed) return;
+          visionData = read;
+        }
+        // Another answer can have shown it meanwhile, or the owner let it go.
+        if (redactOpen.has(subject)) done(result);
+        else renderRedactRules(visionData);
       },
     });
-    if (ctx.disposed || result.state === 'dropped') return false;
-    renderRedactRules(visionData);
-    if (result.state === 'saved') return true;
-    tellUnsaved(result);
-    failed();
-    return false;
+    if (ctx.disposed) return;
+    setRedactRowBusy(redactOpen.get(subject), false);
+    if (result.state !== 'dropped') done(result);
   });
-  return redactWrites;
 }
 
 function showRedactValidation(message) {
@@ -13394,7 +13471,7 @@ document.getElementById('redactAddInput').addEventListener('keydown', (e) => {
   }
 });
 
-async function addRedactRule() {
+function addRedactRule() {
   const input = document.getElementById('redactAddInput');
   const value = input.value.trim();
 
@@ -13411,12 +13488,8 @@ async function addRedactRule() {
   }
 
   // The next rule can be typed while this one is saved, and is saved behind it.
-  // What the journal didn't take comes back, unless something else is there.
   input.value = '';
-  const saved = await changeRedactRules(rules => [...rules, value], null, undefined, () => {
-    if (input.value.trim() === value) input.value = '';
-  });
-  if (!saved && !input.value) input.value = value;
+  changeRedactRule(null, value);
 }
 
 // ========== ACTIVITIES ==========

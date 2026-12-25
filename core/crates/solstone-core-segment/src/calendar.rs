@@ -437,11 +437,10 @@ pub fn may_be_glow_stream(journal: &Path, stream: &str) -> bool {
 /// Whether `stream` is bound to the Obsidian source: note changes reported
 /// from a vault.
 pub fn is_obsidian_stream(journal: &Path, stream: &str) -> bool {
-    is_safe_stream_component(stream)
-        && matches!(
-            read_typed_stream_record(&stream_record_path(journal, stream)),
-            Ok(Some(record)) if record.source.as_deref() == Some(OBSIDIAN_SOURCE)
-        )
+    matches!(
+        crate::bound_stream_source(journal, stream),
+        Ok(Some(source)) if source == OBSIDIAN_SOURCE
+    )
 }
 
 /// Whether `stream` is bound to the screenshots source: screenshots a device

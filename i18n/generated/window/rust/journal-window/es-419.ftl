@@ -8286,7 +8286,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365 = paus
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e626f6479 = se guardaron { $done } de { $total }. el avance se conserva en este dispositivo y la transferencia se reanudará desde donde quedó.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = se perdió la conexión con tu diario. se reanudará en cuanto se vuelva a conectar.
+m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = se perdió la conexión con tu diario. cuando vuelva, elige "reanudar transferencia".
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e72656c6179 = la transferencia pasó al servidor de retransmisión. las transferencias grandes tardan más fuera de tu red local.
 
