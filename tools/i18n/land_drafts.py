@@ -506,6 +506,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
                 "production",
                 "--out",
                 str(prod_before),
+                "--no-cases",
             ]
             for tgt in targets:
                 cmd.extend(["--target", tgt])
@@ -568,6 +569,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
                 args.locale,
                 "--out",
                 str(dev_out),
+                "--no-cases",
             ]
             if args.fallback_stale:
                 dev_cmd.append("--fallback-stale")
@@ -584,6 +586,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
                 "production",
                 "--out",
                 str(prod_after),
+                "--no-cases",
             ]
             for tgt in targets:
                 prod_cmd.extend(["--target", tgt])
