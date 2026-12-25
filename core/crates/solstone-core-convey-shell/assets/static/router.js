@@ -91,7 +91,8 @@
 
   function stateWith(id, owner) {
     const base = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
-    return Object.assign({}, base, { solRoute: { id, owner, at: position } });
+    const stay = window.solDashboardLock?.stay;
+    return Object.assign({}, base, { solRoute: { id, owner, at: position, ...(stay ? { stay } : {}) } });
   }
 
   // Behind the first page there is nothing of the journal's, so a back while its
@@ -133,6 +134,8 @@
 
   // Puts the address of the view that stayed back in the browser.
   function putBack(to) {
+    // The page is being replaced, and a walk through its entries would get in the way.
+    if (window.solDashboardLock?.left) return;
     const at = window.history.state?.solRoute?.at;
     standAt(to);
     if (at === position) {
@@ -209,6 +212,8 @@
   }
 
   function fullLoad(url, stampKey, mode) {
+    // Another page is on its way already, and this address was the old journal's.
+    if (window.solDashboardLock?.left) return true;
     // Assign and reload can still be declined. Aborting a view read first
     // would leave the page that stays with a read that never settles.
     if (stampKey) {
@@ -296,7 +301,7 @@
   }
 
   function onPopState(event) {
-    if (!active) return;
+    if (!active || window.solDashboardLock?.left) return;
     tookLast = false;
     if (restoring) {
       take(event);

@@ -15,9 +15,11 @@
 // and no read is stacked on another.
 (function () {
   const subscribers = new Set();
-  // How often the PIN has been needed on this page.
+  // How often the PIN has been needed on this page, or the journal it was opened
+  // from was left: another one answers, or the owner's access has ended.
   let locks = 0;
   window.addEventListener('sol-dashboard-pin-needed', () => { locks += 1; });
+  window.addEventListener('sol-dashboard-journal-left', () => { locks += 1; });
   // The page rested, and the return from it hasn't been told yet.
   let resting = false;
   // The question this return asks. Anything that ends the return, or starts
@@ -100,7 +102,8 @@
     resting: () => resting && (outOfUse() || covered()),
 
     // For work that goes on over several requests. What it returns answers true
-    // until the PIN is needed, and never again after that, however short it was:
+    // until the PIN is needed or the journal is left, and never again after that,
+    // however short it was:
     //
     //     const still = solContinuity.visit();
     //     for (const item of items) { if (!still()) break; await change(item); }
@@ -108,6 +111,40 @@
       const needed = () => window.solDashboardLock?.pinNeeded === true;
       const at = needed() ? -1 : locks;
       return () => !needed() && at === locks;
+    },
+
+    // For work that sends more without a new press. Taken at the press, and asked
+    // right before each send:
+    //
+    //     const whose = solContinuity.thisJournal();
+    //     if ((await whose()) === 'same') await send(part);
+    //
+    // Each time it reads which journal answers now, and says 'same', 'other',
+    // 'refused' when it won't say, 'unread' when no usable answer came, or
+    // 'unproved': its name came or went, or it has none. A journal with no name is the same one only while the stream that
+    // was open at the press still is. When none was open yet, only the first send
+    // goes: that one is the press itself. Nothing here waits for a PIN. `visit()`
+    // tells about that.
+    thisJournal() {
+      const lock = window.solDashboardLock;
+      let stream = window.appEvents.openStream();
+      let name = lock.journalName;
+      const atPress = name === null ? lock.whoAnswers() : null;
+      let asked = 0;
+      return async () => {
+        const first = (asked += 1) === 1;
+        const [then, answer] = await Promise.all([atPress, lock.whoAnswers()]);
+        name ??= then?.name ?? null;
+        if (!answer) return 'unread';
+        if (answer.refused) return 'refused';
+        const now = answer.name;
+        const open = window.appEvents.openStream();
+        if (first) stream ??= open;
+        const unbroken = first ? stream === open : !!stream && stream === open;
+        if (unbroken) name ??= now;
+        if (name && ![name, now].includes('unmarked')) return now === name ? 'same' : 'other';
+        return now === name && unbroken ? 'same' : 'unproved';
+      };
     },
 
     // Something that starts while the page may ask has just read what it

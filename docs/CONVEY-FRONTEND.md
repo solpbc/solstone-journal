@@ -505,10 +505,27 @@ The lock also pauses every `audio` and `video` in the document. A view that play
 from an `Audio` of its own stops it on `sol-dashboard-locked`, and an unlock
 starts nothing.
 
-**Work made of several changes stops at a lock.** `solContinuity.visit()` returns a
-function that answers true until the PIN is needed, and never again after that. Ask
-it before each further change. A lock may have come and gone since the last one, and
-the owner who is there now didn't start this.
+**Work made of several changes stops at a lock, and when the journal is left.**
+`solContinuity.visit()` returns a function that answers true until the PIN is needed,
+another journal answers here or the owner's access ends, and never again after that.
+Ask it before each further change. A lock may have come and gone since the last one,
+and the owner who is there now didn't start this.
+
+**A page doesn't outlive its journal.** When another one answers at the same address,
+or this one ends the owner's access (a 401 or 403 of its own), the page goes dark at
+once, sends no more changes, forgets what its tab had stored, and a new page is loaded. The browser keeps the addresses
+from before, but Back to one opens the start page: each entry carries the tab's stay
+in its journal (`solRoute.stay`), and the page's first script checks it. The window hears
+`sol-dashboard-journal-left` first: end any request, and let go of any file or leave
+question. A journal whose name can't be read is not another one.
+
+**Work that sends an owner's file or text on by itself first asks whose journal
+answers.** The page hears of another journal a moment after it starts to answer, so
+`visit()` alone can be late. `solContinuity.thisJournal()`, taken at the press, returns
+a function that reads the name now and says `same`, `other`, `unproved`, `refused` or
+`unread`.
+Send only on `same`. Otherwise stop and let the owner start again: their next press asks
+afresh, so a journal that has no name takes what they start whenever the page is connected.
 
 **A change isn't sent while the link is known lost or the PIN is needed, then or
 later.** It rejects at once as `not_sent`. Whether the PIN is needed is judged when the

@@ -13,9 +13,24 @@
   const form = node('form');
   const error = node('error');
   const tab = Math.random().toString(36).slice(2);
+  // This tab's stay in this journal, a random word. Each entry the page makes in
+  // the browser's history carries it (router.js), across page loads, so an entry
+  // from a journal that was left can be told from this one's (shell.html).
+  const STAY = 'solstone:stay';
+  const LEFT = 'solstone:left';
+  const stay = (() => {
+    try {
+      if (!sessionStorage.getItem(STAY)) sessionStorage.setItem(STAY, tab);
+      return sessionStorage.getItem(STAY);
+    } catch (_) {
+      return null;
+    }
+  })();
   const freshness = 15000;
   let policy = null;
   let journal = null; // whose page this is, once it has said
+  let journalName = null; // what the last answer called it: 'unmarked' is a journal with no name
+  let left = false; // that journal is gone from here, or the owner's access to it
   let checked = 0;
   let lastClock = Date.now();
   let sequence = 0;
@@ -314,6 +329,7 @@
     }
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   }
+  const coverTitle = () => (left ? 'solstone' : node('heading').textContent);
   function cover() {
     if (!covered()) {
       title = document.title;
@@ -324,7 +340,8 @@
       window.ConveyModalLayer?.reconcile({ restore: false });
       window.dispatchEvent(new Event('sol-dashboard-locked'));
     }
-    document.title = node('heading').textContent;
+    document.title = coverTitle();
+    if (left) return;
     if (!screen.open && typeof screen.showModal === 'function') screen.showModal();
     const hiddenFocus = form.hidden && form.contains(document.activeElement);
     const seen = !document.hidden && onScreen();
@@ -344,7 +361,7 @@
     cover();
   }
   function reveal() {
-    if (document.hidden || suspended || !covered() || bootFailed) return;
+    if (document.hidden || suspended || !covered() || bootFailed || left) return;
     // Set the class synchronously. The deferred bundle is loaded exactly once;
     // subsequent covers keep the in-progress view and its native picker alive.
     root.removeAttribute('data-dashboard-covered');
@@ -470,8 +487,75 @@
     }
   }
 
+  // This page is of a journal that no longer answers here, or that its owner can no
+  // longer open. No PIN brings it back: nothing on it, or still added to it, is seen,
+  // read out or sent on from here, and a new page takes its place. That goes for a
+  // browser that brings this one back too, and for what the tab had stored.
+  function leave() {
+    if (left) return;
+    left = true;
+    window.dispatchEvent(new Event('sol-dashboard-journal-left'));
+    supersede(); clearTimeout(coldTimer);
+    root.style.setProperty('display', 'none', 'important');
+    cover();
+    window.dispatchEvent(new Event('sol-dashboard-lock-engaged'));
+    // Only what is this journal's: the next page has named its own stay, and this
+    // one can still be brought back after it.
+    const forget = () => {
+      try {
+        const now = sessionStorage.getItem(STAY);
+        if (now && now !== stay) return;
+        const earlier = (sessionStorage.getItem(LEFT) || '').split(' ').filter(word => word && word !== stay);
+        sessionStorage.clear();
+        if (stay) sessionStorage.setItem(LEFT, [...earlier, stay].slice(-20).join(' '));
+      } catch (_) {}
+    };
+    forget();
+    window.addEventListener('pagehide', forget);
+  }
+  // An earlier page of this tab can be brought back whole, with what it showed.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted || !(left || window.solLeftBehind?.({ solRoute: { stay } }))) return;
+    leave();
+    window.location.replace('/');
+  });
+
+  // Another journal can answer here now. writes.js comes with the dashboard.
+  // It has no name while its identity can't be read, and that is no other one.
+  function answeredBy(name) {
+    if (!name) return;
+    journalName = name;
+    if (name === 'unmarked') return;
+    const another = journal && journal !== name;
+    journal = name;
+    if (!another) return;
+    window.SolWrites?.otherJournal();
+    leave();
+    // The view goes with its reads, its timers and any question it asks a page
+    // that is leaving.
+    try { window.SolViews?.dispose?.(); } finally { window.location.replace('/'); }
+  }
+
+  // Which journal answers now: `{ name }`, `{ refused: true }` when it answers but
+  // won't say, or null when nothing usable came. Always a read of its own, on
+  // screen or off it: one that is already out can have been answered before
+  // whatever asks this began.
+  async function whoAnswers() {
+    try {
+      const { status, data, proxy } = await request('', undefined, { offScreen: true });
+      if (proxy) return null;
+      if (status === 401 || status === 403) window.accessEnded?.('/');
+      if (status >= 400 && status < 500) return { refused: true };
+      if (status !== 200 || typeof data?.journal_id !== 'string' || !data.journal_id) return null;
+      answeredBy(data.journal_id);
+      return { name: data.journal_id };
+    } catch (_) {
+      return null;
+    }
+  }
+
   function accept(next) {
-    if (bootFailed) return;
+    if (bootFailed || left) return;
     if (typeof next?.enabled !== 'boolean' || typeof next.revision !== 'string'
         || (next.enabled && (!next.journal_id || ![0, 60, 300, 900].includes(next.timeout_seconds)))) {
       throw new Error('dashboard policy unavailable');
@@ -481,12 +565,8 @@
       localGrant = null; clearEntry();
       node('forgot').open = false;
     }
-    // Another journal answers here now. writes.js comes with the dashboard.
-    // It has no name while its identity can't be read, and that is no other one.
-    if (next.journal_id && next.journal_id !== 'unmarked') {
-      if (journal && journal !== next.journal_id) window.SolWrites?.otherJournal();
-      journal = next.journal_id;
-    }
+    answeredBy(next.journal_id);
+    if (left) return;
     const toggled = policy?.enabled !== next.enabled;
     if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
     policy = next;
@@ -507,7 +587,7 @@
   // the message it last answered under.
   let answeredUnder;
   const away = () => hostState?.availability === 'unavailable' && answeredUnder !== hostState.sequence;
-  async function request(path, options, again = false) {
+  async function request(path, options, { again = false, offScreen = false } = {}) {
     const sent = ++requests;
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 8000);
@@ -521,19 +601,23 @@
       if (root.lang) headers['X-Solstone-Locale'] = root.lang;
       const response = await fetch('/api/dashboard-lock' + path, {
         method: options ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
-        redirect: 'error', headers, signal: controller.signal, body: options ? JSON.stringify(options) : undefined
+        redirect: 'error', headers, signal: controller.signal, body: options ? JSON.stringify(options) : undefined, offScreen
       });
       if (refusedByProxy(response)) {
         clearTimeout(deadline);
         // On the full page api.js has already asked a refused read once more.
         const reasked = again || (!options && window.recoverFromLoopbackRefusal);
-        if (!reasked && await restoreAccess(sent)) return request(path, options, true);
+        if (!reasked && await restoreAccess(sent)) return request(path, options, { again: true, offScreen });
         if (!options && !continuityHost()) reloadForAccess();
       }
-      const data = await response.json();
+      // A refusal is one whatever it is written in.
+      const data = await response.json().catch(error => {
+        if (options || response.ok) throw error;
+        return null;
+      });
       // The phone's proxy answers for a journal it can't reach with a 502.
       heard(response.status < (options ? 500 : 300));
-      return { status: response.status, data };
+      return { status: response.status, data, proxy: refusedByProxy(response) };
     } catch (error) {
       heard(false);
       throw error;
@@ -613,7 +697,7 @@
   // is opened: the page was locked, or its grant ran out. Said once each time,
   // for this page's own code.
   function needPin() {
-    if (pinNeeded || !covered()) return;
+    if (pinNeeded || left || !covered()) return;
     pinNeeded = true;
     window.dispatchEvent(new Event('sol-dashboard-pin-needed'));
   }
@@ -632,7 +716,7 @@
     return deviceLeft !== null && policy.timeout_seconds !== 0 && time >= deviceLeft && time - deviceLeft < lifetime();
   }
   function judgeLock() {
-    if (pinNeeded) return true;
+    if (pinNeeded || left) return true;
     const time = now();
     if (lockOpen(time) || (suspended && time >= leftAt && time - leftAt < 1000)) return false;
     if (!covered()) assess();
@@ -822,9 +906,9 @@
   window.addEventListener('pageshow', event => { if (event.persisted) resume(); });
   window.addEventListener('online', () => refresh());
   new MutationObserver(() => {
-    if (covered() && document.title !== node('heading').textContent) {
+    if (covered() && document.title !== coverTitle()) {
       title = document.title;
-      document.title = node('heading').textContent;
+      document.title = coverTitle();
     }
   }).observe(document.querySelector('title'), { childList: true, subtree: true, characterData: true });
 
@@ -832,6 +916,14 @@
   // response. Native admission belongs only to this document.
   window.solDashboardLock = {
     changed, lock, refresh, beginSettingsWrite, deviceState, deviceScreenLocked,
+    // For continuity.js: whose journal this is, as last read and as read now.
+    // The last name it was known by, or 'unmarked' if it never had one.
+    get journalName() { return journal ?? journalName; },
+    whoAnswers,
+    stay,
+    // The owner's access has ended (api.js).
+    leave,
+    get left() { return left; },
     deviceActivity: deviceActivityFromHost,
     deviceUnlockVersion: 1,
     // Nothing here may be seen, or done, until the PIN is entered.

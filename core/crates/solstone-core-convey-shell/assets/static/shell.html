@@ -14,6 +14,24 @@
   }
 </script>
   <script>
+    // Back can open an address from before another journal took this one's place
+    // (dashboard-lock.js), with what was searched for or open there. Nothing here
+    // reads it or asks this journal for it: the page opens at its start instead.
+    window.solLeftBehind = function (state) {
+      try {
+        var stay = state && state.solRoute && state.solRoute.stay;
+        return !!stay && (sessionStorage.getItem('solstone:left') || '').split(' ').indexOf(stay) !== -1;
+      } catch (_) {
+        return false;
+      }
+    };
+    if (window.solLeftBehind(window.history.state)) {
+      document.documentElement.style.setProperty('display', 'none', 'important');
+      window.stop();
+      window.location.replace('/');
+    }
+  </script>
+  <script>
     // The page's own files have the build in their addresses. When the journal
     // is updated or rolled back between this page and those files, they are
     // gone, and the code that would say so is in them. So it is said here. When

@@ -1609,6 +1609,10 @@
       return unanswered;
     },
 
+    // The stream that is open, or null. As long as it is the same one, nothing
+    // came between the page and the journal.
+    openStream: () => (eventSource?.readyState === 1 ? eventSource : null),
+
     // For api.js: which visit a read belongs to, and that part of its answer
     // arrived.
     visit: () => visits,

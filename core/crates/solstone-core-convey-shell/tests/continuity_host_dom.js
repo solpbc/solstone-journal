@@ -77,7 +77,7 @@ function events(target) {
 function element(document, id) {
   const attributes = new Map();
   return events({
-    id, hidden: false, disabled: false, value: '', textContent: '', dataset: {}, style: {}, elements: [], open: false,
+    id, hidden: false, disabled: false, value: '', textContent: '', dataset: {}, style: { setProperty(name, value) { this[name] = value; } }, elements: [], open: false,
     childNodes: [], isConnected: true,
     setAttribute: (name, value) => attributes.set(name, String(value)),
     getAttribute: (name) => attributes.get(name) ?? null,
@@ -133,7 +133,7 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
     if (call.url === '/api/dashboard-lock' && page.policyAnswers) call.respond(200, JSON.stringify(policy));
   });
   class FakeDate extends Date { static now() { return 1_800_000_000_000 + page.turned + clock.now(); } }
-  const location = { origin: ORIGIN, host: 'journal.test', pathname: '/app/home/', search: '', hash: '', reload: () => reloads.push(clock.now()) };
+  const location = { origin: ORIGIN, host: 'journal.test', pathname: '/app/home/', search: '', hash: '', reload: () => reloads.push(clock.now()), replace: (value) => assigned.push(String(value)) };
   Object.defineProperty(location, 'href', { get: () => ORIGIN + location.pathname, set: (value) => assigned.push(String(value)) });
   const document = events({ hidden: false, title: '', readyState: 'complete', focused: [], activeElement: null, body: null });
   const nodes = new Map();
@@ -148,9 +148,9 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
     : selector === 'script[data-dashboard-boot]' ? { dataset: { dashboardBoot: '/static/shell.js' } } : null);
   document.createElement = () => element(document, 'made');
   document.head = { appendChild() {} };
-  const storage = () => ({ getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
+  const storage = (kept) => ({ getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key), clear: () => kept.clear() });
   const window = events({
-    location, document, fetch, localStorage: storage(), sessionStorage: storage(), performance: { mark() {} },
+    location, document, fetch, localStorage: storage(stored), sessionStorage: storage(new Map()), performance: { mark() {} },
     setTimeout: clock.setTimeout, clearTimeout: clock.clear, setInterval: clock.setInterval, clearInterval: clock.clear,
     matchMedia: () => ({ matches: false }), convey: { diagnosticConsole: { push() {} } },
   });
@@ -322,6 +322,204 @@ test('lock: an answer from another journal lets go of every unanswered change, a
   Object.assign(page.policy, { journal_id: 'two', revision: 'r3' });
   await page.window.solDashboardLock.refresh();
   assert.strictEqual(told, 1);
+});
+
+// A page with its stream open, of a journal by this name.
+async function pageOf(name, options = {}) {
+  const page = makePage(options);
+  if (name) page.policy.journal_id = name;
+  page.left = [];
+  page.window.addEventListener('sol-dashboard-journal-left', () => page.left.push(page.assigned.length));
+  await page.clock.advance(0);
+  if (options.stream !== false) page.sources[0].open();
+  await page.clock.advance(0);
+  page.document.title = 'jane';
+  page.window.sessionStorage.setItem('a notice', 'jane');
+  return page;
+}
+const dark = (page) => page.document.documentElement.style.display === 'none' && page.covered() && page.document.title === 'solstone';
+
+test('journal: once another one answers the page goes dark, sends nothing more and is replaced, PIN or none', async () => {
+  for (const pin of [false, true]) {
+    const page = await pageOf(pin ? null : 'one', pin ? { pin, grant: true } : {});
+    const lock = page.window.solDashboardLock;
+    const still = page.window.solContinuity.visit();
+    let needed = 0;
+    let disposed = 0;
+    page.window.SolViews = { dispose() { disposed += 1; } };
+    page.window.addEventListener('sol-dashboard-pin-needed', () => { needed += 1; });
+    for (const name of pin ? ['one'] : ['one', 'unmarked', 'one']) {
+      page.policy.journal_id = name;
+      await lock.refresh();
+      assert.deepStrictEqual([still(), page.left, dark(page), lock.left], [true, [], false, false], name);
+    }
+    Object.assign(page.policy, { journal_id: 'two', revision: pin ? 'r2' : 'off' });
+    await lock.refresh();
+    assert.deepStrictEqual([still(), page.left, dark(page), page.assigned], [false, [0], true, ['/']], 'work ends before the page goes');
+    assert.deepStrictEqual([needed, disposed], [0, 1], 'no PIN is asked for here, and the view is gone');
+    assert.strictEqual(page.window.sessionStorage.getItem('a notice'), null);
+
+    // What was still out comes back to a page that is on its way.
+    page.window.sessionStorage.setItem('a notice', 'jane');
+    assert.strictEqual(await outcomeOf(page), 'not_sent');
+    const part = settledState(page.window.apiJson(SAVE, { method: 'POST', body: '{}', resumes: true }));
+    await flush();
+    assert.deepStrictEqual([page.of(SAVE, 'POST').length, page.window.writeOutcome(part.error)], [0, 'not_sent'], 'a part of an upload neither');
+    await lock.refresh();
+    lock.heartbeat('off');
+    hide(page, true);
+    hide(page, false);
+    await page.clock.advance(1000);
+    assert.deepStrictEqual([dark(page), page.left, page.window.solContinuity.visit()()], [true, [0], false], 'nothing opens it again');
+    page.window.dispatchEvent({ type: 'pagehide', persisted: true });
+    assert.strictEqual(page.window.sessionStorage.getItem('a notice'), null);
+    page.window.dispatchEvent({ type: 'pageshow', persisted: true });
+    assert.deepStrictEqual([dark(page), page.assigned.at(-1)], [true, '/'], 'nor does the browser bringing it back');
+  }
+});
+
+test('journal: an address or a page from before another journal isn\'t opened in it', async () => {
+  const script = source('shell.html').match(/<script>(\s*\/\/ Back can open an address[\s\S]*?)<\/script>/)[1];
+  for (const [entry, left, behind] of [
+    [{ solRoute: { stay: 'a' } }, 'b a', true], [{ solRoute: { stay: 'c' } }, 'b a', false],
+    [{ solRoute: {} }, 'b a', false], [null, 'b a', false], [{ solRoute: { stay: 'a' } }, null, false],
+  ]) {
+    const did = [];
+    vm.runInNewContext(script, {
+      window: { history: { state: entry }, stop: () => did.push('stop'), location: { replace: (to) => did.push(to) } },
+      document: { documentElement: { style: { setProperty: (name, value) => did.push(value) } } },
+      sessionStorage: { getItem: (key) => (key === 'solstone:left' ? left : null) },
+    });
+    assert.deepStrictEqual(did, behind ? ['none', 'stop', '/'] : []);
+  }
+
+  const page = await pageOf('one');
+  const { stay } = page.window.solDashboardLock;
+  page.window.solLeftBehind = (entry) => (page.window.sessionStorage.getItem('solstone:left') || '').includes(entry.solRoute.stay);
+  page.window.dispatchEvent({ type: 'pageshow', persisted: true });
+  assert.strictEqual(dark(page), false, 'the same journal\'s page comes back as it was');
+  // The other journal's page has been here since, with a stay and state of its own.
+  const tab = page.window.sessionStorage;
+  tab.clear();
+  Object.entries({ 'solstone:left': stay, 'solstone:stay': 'theirs', 'a notice': 'bob' }).forEach(([key, value]) => tab.setItem(key, value));
+  page.window.dispatchEvent({ type: 'pageshow', persisted: true });
+  assert.deepStrictEqual([dark(page), page.assigned], [true, ['/']]);
+  page.window.dispatchEvent({ type: 'pagehide', persisted: false });
+  assert.deepStrictEqual(['solstone:left', 'solstone:stay', 'a notice'].map((key) => tab.getItem(key)), [stay, 'theirs', 'bob'],
+    'a page brought back takes nothing from the journal that is there now');
+});
+
+test('journal: the end of access darkens the page as well, and a PIN only locks it', async () => {
+  const page = await pageOf('one');
+  const still = page.window.solContinuity.visit();
+  page.window.accessEnded('/init');
+  assert.deepStrictEqual([still(), page.left, dark(page), page.assigned], [false, [0], true, ['/init']]);
+
+  const pin = await pageOf(null, { pin: true, grant: true });
+  pin.window.solDashboardLock.lock();
+  await pin.clock.advance(0);
+  assert.deepStrictEqual([pin.covered(), dark(pin), pin.left, pin.assigned, pin.window.sessionStorage.getItem('a notice')],
+    [true, false, [], [], 'jane']);
+});
+
+test('journal: what sends more without a press asks whose journal answers now', async () => {
+  for (const [before, now, cut, answer] of [
+    ['one', 'one', false, 'same'], ['one', 'one', true, 'same'],
+    ['one', 'two', false, 'other'], ['one', 'two', true, 'other'],
+    ['one', 'unmarked', false, 'unproved'], ['one', 'unmarked', true, 'unproved'],
+    ['unmarked', 'unmarked', false, 'same'], ['unmarked', 'unmarked', true, 'unproved'],
+    ['unmarked', 'one', false, 'unproved'], ['unmarked', 'one', true, 'unproved'],
+  ]) {
+    const name = `${before}, then ${now}${cut ? ', cut' : ''}`;
+    const page = await pageOf(before);
+    const whose = page.window.solContinuity.thisJournal();
+    assert.strictEqual(await whose(), 'same', name);
+    if (cut) page.sources[0].onerror({});
+    page.policy.journal_id = now;
+    assert.strictEqual(await whose(), answer, name);
+    assert.strictEqual(page.left.length, answer === 'other' ? 1 : 0, name);
+    if (answer === 'other') continue;
+    // Once it has had a name, only that name proves it.
+    const next = before === 'one' && now === 'unmarked' ? 'unproved' : 'same';
+    assert.strictEqual(await page.window.solContinuity.thisJournal()(), next, `${name}: the owner's next press`);
+  }
+});
+
+test('journal: with no stream open yet a name still proves it, and with no name only the press itself goes', async () => {
+  const named = await pageOf('one', { stream: false });
+  const known = named.window.solContinuity.thisJournal();
+  assert.deepStrictEqual([await known(), await known()], ['same', 'same']);
+  const page = await pageOf('unmarked', { stream: false });
+  const whose = page.window.solContinuity.thisJournal();
+  assert.deepStrictEqual([await whose(), await whose()], ['same', 'unproved']);
+  page.sources[0].open();
+  await page.clock.advance(0);
+  const next = page.window.solContinuity.thisJournal();
+  assert.deepStrictEqual([await whose(), await next(), await next()], ['unproved', 'same', 'same'], 'the next press goes on');
+});
+
+test('journal: a name that wasn\'t known yet is read at the press', async () => {
+  const page = await pageOf('one', { policyAnswers: false });
+  const [early, cut] = [0, 1].map(() => {
+    const asks = page.window.solContinuity.thisJournal();
+    page.of('/api/dashboard-lock').at(-1).respond(500);
+    return asks;
+  });
+  page.policyAnswers = true;
+  const out = policyReads(page);
+  const whose = page.window.solContinuity.thisJournal();
+  assert.strictEqual(policyReads(page), out + 1, 'not the answer to a read that was already out');
+  assert.deepStrictEqual([await whose(), await early()], ['same', 'same'], 'or at the first send, when nothing came between');
+  page.sources[0].onerror({});
+  assert.deepStrictEqual([await whose(), await cut()], ['same', 'unproved']);
+  page.policy.journal_id = 'two';
+  assert.strictEqual(await whose(), 'other');
+});
+
+test('journal: no usable answer is said as that, in the time of one read, and a PIN on the same journal changes nothing', async () => {
+  const page = await pageOf('one');
+  const whose = page.window.solContinuity.thisJournal();
+  page.policyAnswers = false;
+  const last = () => page.of('/api/dashboard-lock').at(-1);
+  for (const end of [(call) => call.respond(500), (call) => call.respond(200, '{}'), (call) => call.respond(200, 'no'), (call) => call.fail()]) {
+    const asked = whose();
+    end(last());
+    assert.strictEqual(await asked, 'unread');
+  }
+  const asked = settledState(whose());
+  await page.clock.advance(8000);
+  assert.deepStrictEqual([asked.done, asked.value], [true, 'unread']);
+  page.policyAnswers = true;
+  assert.strictEqual(await whose(), 'same', 'and it can be asked again');
+
+  for (const [status, body, headers, answer, assigned] of [
+    [401, 'no', undefined, 'refused', ['/']], [403, '{}', undefined, 'refused', ['/']], [404, '{}', undefined, 'refused', []],
+    [403, 'no', REFUSED, 'unread', []],
+  ]) {
+    const asked = await pageOf('one');
+    const which = asked.window.solContinuity.thisJournal();
+    asked.policyAnswers = false;
+    const said = which();
+    asked.of('/api/dashboard-lock').at(-1).respond(status, body, headers);
+    assert.deepStrictEqual([await said, asked.assigned, dark(asked)], [answer, assigned, assigned.length > 0], `${status} ${body}`);
+  }
+
+  const away = await pageOf('one', { stream: false, start: state(1, 'hidden') });
+  assert.strictEqual(await away.window.solContinuity.thisJournal()(), 'same', 'off the app\'s screen it asks as well');
+  const going = await pageOf('one');
+  const during = going.window.solContinuity.thisJournal();
+  going.policyAnswers = false;
+  const out = during();
+  going.says(state(2, 'hidden'));
+  going.of('/api/dashboard-lock').at(-1).respond(200, JSON.stringify(going.policy));
+  assert.strictEqual(await out, 'same', 'and when the page goes off it while it is asked');
+
+  const pin = await pageOf(null, { pin: true, grant: true });
+  const locked = pin.window.solContinuity.thisJournal();
+  const still = pin.window.solContinuity.visit();
+  pin.window.solDashboardLock.lock();
+  await pin.clock.advance(0);
+  assert.deepStrictEqual([await locked(), still()], ['same', false]);
 });
 
 const policyReads = (page) => page.of('/api/dashboard-lock').length;

@@ -299,6 +299,11 @@
     out?.end('cancelled');
     if (notice?.kind !== 'unsaved') clearNotice();
   });
+  // Nor does one go on into another journal, whatever it was on its way to.
+  window.addEventListener('sol-dashboard-journal-left', () => {
+    out?.end('cancelled');
+    clearNotice();
+  });
 
   window.solMoves = {
     run,

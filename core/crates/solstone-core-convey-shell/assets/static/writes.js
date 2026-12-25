@@ -722,8 +722,8 @@
       forgetAll();
     },
 
-    // Another journal answers at this address, and the page stays: nothing it
-    // knows of a change holds there.
+    // Another journal answers at this address: nothing the page knows of a change
+    // holds there.
     otherJournal() {
       pages.forEach(close);
       forgetAll();

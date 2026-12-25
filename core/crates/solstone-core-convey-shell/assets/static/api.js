@@ -261,6 +261,7 @@
   const RELOAD_ONCE_WINDOW_MS = 10000;
 
   function reloadOnce(stampKey) {
+    if (window.solDashboardLock?.left) return false;
     const now = Date.now();
     try {
       const last = Number(window.sessionStorage.getItem(stampKey)) || 0;
@@ -302,6 +303,7 @@
   // the setup page itself does without).
   function accessEnded(address) {
     window.SolWrites?.dropAll();
+    window.solDashboardLock?.leave?.();
     window.location.href = address;
   }
 
@@ -731,7 +733,7 @@
   // It is not kept to send later either. The PIN has its own words for this, and
   // a sender that `resumes` finds its own place again.
   function stoppedChange(url, method, resumes) {
-    if (resumes || method === 'GET' || method === 'HEAD') return null;
+    if (method === 'GET' || method === 'HEAD' || (resumes && !window.solDashboardLock?.left)) return null;
     const lost = window.appEvents?.linkLost();
     if (!lost && !window.solDashboardLock?.pinNeeded) return null;
     const target = new URL(url, window.location.href);
@@ -896,7 +898,8 @@
     if (!nativeFetch) return Promise.reject(new TypeError('fetch unavailable'));
     const caller = init?.signal || (isRequest(input) ? input.signal : null);
     const method = String(init?.method || (isRequest(input) ? input.method : 'GET')).toUpperCase();
-    const shown = () => (waitsToBeShown(method) ? shownAgain(caller ? [caller] : []) : null);
+    // `offScreen`: a read that work the owner left running needs, such as an upload.
+    const shown = () => (!init?.offScreen && waitsToBeShown(method) ? shownAgain(caller ? [caller] : []) : null);
     if (!boundedFetchApplies(input, init)) {
       const send = () => {
         const stopped = stoppedChange(url, method, init?.resumes);
@@ -983,7 +986,7 @@
       controller.abort(PARKED);
       finish();
     };
-    parked.addEventListener('abort', onPark, { once: true });
+    if (!init?.offScreen) parked.addEventListener('abort', onPark, { once: true });
     // An aborted read is over: a body nobody reads keeps no stall clock.
     const onAbort = () => {
       controller.abort(reasonOf(callerSignal));

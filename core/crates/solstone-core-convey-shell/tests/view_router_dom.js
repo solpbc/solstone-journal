@@ -3748,7 +3748,7 @@ asyncCase('move: a lock policy that can\'t be read waits, and a page that is loc
   answerDays(page);
   await page.boot('home');
   let answer = 'unread';
-  page.window.solDashboardLock = { covered: false, beforeNavigation: async () => answer };
+  page.window.solDashboardLock = { covered: false, stay: 'here', beforeNavigation: async () => answer };
   page.window.solRouter.navigate('/app/memories/20260102');
   await page.clock.advance(12000);
   assertHomeStands(page);
@@ -3756,11 +3756,62 @@ asyncCase('move: a lock policy that can\'t be read waits, and a page that is loc
   answer = 'open';
   await page.clock.advance(6000);
   assert.ok(page.view('memories'));
+  assert.strictEqual(page.window.history.state.solRoute.stay, 'here');
   answer = 'locked';
   page.window.solRouter.navigate('/app/body/');
   await page.clock.advance(400);
   assert.deepStrictEqual(page.record.assigned, ['/app/body/']);
   assert.ok(page.view('memories'));
+});
+
+asyncCase('move: one that finds another journal goes nowhere: the page that replaces this one is on its way', async () => {
+  for (const build of [false, true]) {
+    const page = makePage();
+    page.answerAll();
+    answerDays(page);
+    await page.boot('home');
+    page.setConnected(true);
+    page.setBuildChanged(build);
+    let asked = 0;
+    const lock = { covered: false, left: false, beforeNavigation: async () => {
+      asked += 1;
+      Object.assign(lock, { covered: true, left: true });
+      page.window.dispatchEvent({ type: 'sol-dashboard-journal-left' });
+      return 'locked';
+    } };
+    page.window.solDashboardLock = lock;
+    page.window.solRouter.navigate('/app/memories/20260102');
+    await page.clock.advance(12000);
+    assert.deepStrictEqual([asked, page.record.assigned, page.record.replaced, page.record.reloads], [1, [], [], []], `build changed: ${build}`);
+    assert.strictEqual(page.window.solMoves.current(), null);
+    assert.strictEqual(page.server.of(DAY).length, 0);
+    // A press that comes after it, before the new page is there.
+    page.window.solRouter.navigate('/app/settings/');
+    await page.clock.advance(12000);
+    assert.deepStrictEqual([page.record.assigned, page.record.replaced, page.record.reloads], [[], [], []]);
+  }
+});
+
+asyncCase('move: a held back that finds another journal doesn\'t walk the entries under the new page', async () => {
+  const page = makePage();
+  page.answerAll();
+  answerDays(page);
+  await page.boot('home');
+  page.window.solRouter.navigate('/app/memories/20260102');
+  await page.clock.advance(1000);
+  assert.ok(page.view('memories'));
+  const lock = { covered: false, left: false, beforeNavigation: async () => {
+    Object.assign(lock, { covered: true, left: true });
+    page.window.dispatchEvent({ type: 'sol-dashboard-journal-left' });
+    return 'locked';
+  } };
+  page.window.solDashboardLock = lock;
+  const walks = [];
+  const go = page.window.history.go;
+  page.window.history.go = function (by) { walks.push(by); return go.call(this, by); };
+  await page.history.back();
+  await page.clock.advance(12000);
+  assert.deepStrictEqual([lock.left, walks, page.record.assigned, page.record.reloads], [true, [-1], [], []], 'only the owner\'s own back');
 });
 
 asyncCase('move: a page load asks whether the journal is there at that moment, and waits for it', async () => {
