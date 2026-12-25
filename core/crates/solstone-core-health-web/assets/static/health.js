@@ -2382,7 +2382,8 @@
     const daysTotal = Math.max(0, Number(receipt.days_total) || 0);
     const daysUnreadable = Math.max(0, Number(receipt.days_unreadable) || 0);
     const incomplete = receipt.incomplete === true || daysUnreadable > 0;
-    const checkedAtMs = Number.isFinite(Number(receipt.checked_at_ms)) ? Number(receipt.checked_at_ms) : null;
+    // No time, null or zero, is a check that never ran, not one from 1970.
+    const checkedAtMs = Number(receipt.checked_at_ms) > 0 ? Number(receipt.checked_at_ms) : null;
 
     let effectiveState;
     if (urgentCount > 0) {

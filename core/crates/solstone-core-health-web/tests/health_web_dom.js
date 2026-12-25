@@ -3130,6 +3130,7 @@ test('integrity card renders all 7 verdict states and synthesizes live low disk 
   assert.strictEqual(env.section.dataset.verdict, 'not_checked_yet');
   assert.strictEqual(env.badge.dataset.tone, 'neutral');
   assert.ok(env.badge.querySelector('.integrity-badge-ring'));
+  assert.strictEqual(env.meta.textContent, '', 'a check that never ran has no date');
 
   // 5b. not_checked_yet + live journal_disk.low promotes to needs_attention with /app/settings/#storage
   render(

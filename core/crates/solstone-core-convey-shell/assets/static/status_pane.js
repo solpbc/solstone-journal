@@ -16,6 +16,11 @@ window.whenShellReady(() => {
   // the same fact twice with two different numbers. Both now read the count
   // from the one rollup this pane already fetches.
   const SILENT_DEVICE_MESSAGE = 'journal.window.shared.websocket.label.a.device.hasn.t.added.recently';
+  const CONNECTION_STATES = {
+    connected: 'journal.window.shared.websocket.message.live.updates.connected',
+    connecting: 'journal.window.shared.websocket.label.connecting',
+    disconnected: 'journal.window.shared.websocket.label.disconnected',
+  };
   let silentDeviceCount = 0;
   function statusLabelText() {
     const label = window.appEvents?.statusLabel || window.JournalI18n.render('journal.window.shared.websocket.label.connecting');
@@ -386,7 +391,8 @@ window.whenShellReady(() => {
     }
 
     if (wsStatusRaw) {
-      wsStatusRaw.textContent = metrics.state;
+      const said = CONNECTION_STATES[metrics.state];
+      wsStatusRaw.textContent = said ? window.JournalI18n.render(said) : metrics.state;
     }
 
     if (wsUptimeRaw) {
