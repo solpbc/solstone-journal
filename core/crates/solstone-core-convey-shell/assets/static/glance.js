@@ -300,6 +300,35 @@
     return handle;
   }
 
+  // The link again, once its list was drawn anew under the glance: the same part of
+  // the same row, or outside a row the one to the same address.
+  function finds(link, root) {
+    const spot = (node) => {
+      const row = node.closest('[data-place]');
+      return row ? [row.getAttribute('data-place'), node.getAttribute('data-place-part')] : [null, node.getAttribute('href')];
+    };
+    const look = link.getAttribute('data-look');
+    const [row, name] = spot(link);
+    return () => (link.isConnected ? link : Array.from(root.querySelectorAll('a[data-look]')).find((other) => {
+      const [otherRow, otherName] = spot(other);
+      return other.getAttribute('data-look') === look && otherRow === row && otherName === name;
+    }));
+  }
+
+  // Every link in `root` marked `data-look="<look>"` calls `open` with what a glance
+  // needs, and stays a plain link otherwise. One pressed for a new tab, or to save,
+  // is left to the browser.
+  function listen(root, { look, open: show, signal }) {
+    root.addEventListener('click', (event) => {
+      const link = event.target.closest?.('a[data-look]');
+      if (!link || link.getAttribute('data-look') !== look) return;
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+      event.preventDefault();
+      show({ link, href: link.getAttribute('href'), opener: finds(link, root), signal });
+    }, { signal });
+  }
+
   // Said for a real lock only. The cover a move puts up for a moment is not one.
   global.addEventListener('sol-dashboard-pin-needed', () => shown?.lock());
   global.addEventListener('sol-dashboard-unlocked', () => {
@@ -316,6 +345,7 @@
 
   global.SolGlance = {
     open,
+    listen,
     current: () => shown,
     leave: () => shown?.leave()
   };

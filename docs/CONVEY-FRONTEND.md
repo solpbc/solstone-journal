@@ -373,6 +373,10 @@ window.SolGlance.open({
   cancelled loses nothing. A lock closes it at once, and so does another journal or
   the end of the owner's access.
 - One at a time. One opened from inside another takes its place.
+- For links that open one, mark each `data-look="person"` and call
+  `SolGlance.listen(root, { look: 'person', open, signal })` once. A plain press calls
+  `open({ link, href, opener, signal })`, and `opener` finds the link again in a list
+  that was drawn anew. A press for a new tab stays the browser's.
 - **A view's own listener for presses outside a menu or a sheet ignores `.sol-glance`.**
   Every `pointerdown` in a glance reaches the document. So do clicks on its links and
   buttons, because the router and the shared states need them.

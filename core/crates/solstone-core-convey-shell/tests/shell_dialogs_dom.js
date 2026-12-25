@@ -26,6 +26,8 @@ class Target {
   constructor() { this.listeners = new Map(); }
   addEventListener(type, fn, options) {
     const capture = typeof options === 'boolean' ? options : !!options?.capture;
+    if (options?.signal?.aborted) return;
+    options?.signal?.addEventListener('abort', () => this.removeEventListener(type, fn, capture), { once: true });
     const list = this.listeners.get(type) || [];
     if (!list.some((l) => l.fn === fn && l.capture === capture)) list.push({ fn, capture, once: !!options?.once });
     this.listeners.set(type, list);
@@ -1786,6 +1788,51 @@ async function main() {
       assert.strictEqual(p.el('move-notice')?.getAttribute('data-kind'), 'unsaved', how);
       assert.ok(p.el('move-notice').parentNode === p.doc.body);
     }
+  });
+
+  await test('a marked link opens a glance on a plain press only, and is found again in a list drawn anew', async () => {
+    const p = glancePage();
+    const ends = new AbortController();
+    const root = p.doc.createElement('div');
+    p.el('main-content').append(root);
+    const link = (look, href, place, part) => {
+      const row = p.doc.createElement('div');
+      if (place) row.setAttribute('data-place', place);
+      const a = p.doc.createElement('a');
+      a.setAttribute('data-look', look);
+      a.setAttribute('href', href);
+      if (part) a.setAttribute('data-place-part', part);
+      row.append(a);
+      return row;
+    };
+    const draw = () => root.replaceChildren(
+      link('person', '/p#a', 'one', 'who'), link('person', '/p#a', 'two', 'who'), link('person', '/p#b', 'two', 'other'),
+      link('person', '/p#c'), link('person', '/p#d'), link('moment', '/m#a', 'two', 'who'));
+    const links = () => root.querySelectorAll('a[data-look]');
+    draw();
+    const asked = [];
+    p.win.SolGlance.listen(root, { look: 'person', signal: ends.signal, open: (options) => { asked.push(options); } });
+    const press = (node, init) => p.doc.dispatch(node, Object.assign({ type: 'click', bubbles: true, button: 0 }, init));
+
+    for (const at of [1, 4]) {
+      const pressed = links()[at];
+      assert.ok(press(pressed).defaultPrevented, 'the router leaves it');
+      const { link: given, href, opener, signal } = asked.pop();
+      assert.ok(given === pressed && href === pressed.getAttribute('href') && signal === ends.signal);
+      assert.ok(opener() === pressed);
+      draw();
+      assert.ok(opener() === links()[at], `${at}: the one in its place now`);
+      links()[at].closest('div').remove();
+      assert.ok(!opener(), `${at}: none, once it is gone`);
+      draw();
+    }
+    for (const init of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
+      assert.ok(!press(links()[0], init).defaultPrevented, JSON.stringify(init));
+    }
+    assert.ok(!press(links()[5]).defaultPrevented, 'another look is not its own');
+    ends.abort();
+    assert.ok(!press(links()[0]).defaultPrevented, 'over with the view');
+    assert.strictEqual(asked.length, 0);
   });
 
   await test('the way back is one button, kept as it changes, and calls the latest answer', () => {
