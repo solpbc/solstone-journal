@@ -1171,6 +1171,26 @@ fn ac33_dropping_one_clone_does_not_terminate_worker_another_clone_holds() {
     wait_until(|| process_is_gone(pid));
 }
 
+/// Ends the process however the test ends: the child waits for ever by itself.
+struct EndOnDrop(u32);
+
+impl EndOnDrop {
+    fn end(&self) {
+        let _ = nix::sys::signal::kill(
+            nix::unistd::Pid::from_raw(self.0 as i32),
+            nix::sys::signal::Signal::SIGKILL,
+        );
+    }
+}
+
+impl Drop for EndOnDrop {
+    fn drop(&mut self) {
+        self.end();
+    }
+}
+
+/// Over a real process tree, with a time limit on each visit, so that a recovery
+/// that waits on itself fails the test and doesn't hang it.
 #[test]
 fn group_member_outliving_its_parent_holds_the_partition_until_it_exits() {
     let bed = Bed::new("fork-hold");
@@ -1188,32 +1208,46 @@ fn group_member_outliving_its_parent_holds_the_partition_until_it_exits() {
         .trim()
         .parse()
         .expect("parse child pid");
+    let child = EndOnDrop(child_pid);
 
     queue.submit(request("follower", &command(&["lines"]), None, None));
     assert_eq!(queue.collect_queue_counts().values().sum::<usize>(), 1);
 
-    for _ in 0..5 {
-        queue.enforce_deadlines(Instant::now());
-        assert!(!process_is_gone(child_pid));
-        assert_eq!(queue.collect_queue_counts().values().sum::<usize>(), 1);
+    // The parent has ended and its child hasn't. The child keeps the parent's
+    // output open, so the queue waits out both drains first.
+    let deadline = Instant::now() + Duration::from_secs(30);
+    while queue
+        .collect_status_snapshot(Instant::now())
+        .held
+        .is_empty()
+    {
+        assert!(Instant::now() < deadline, "the child holds the partition");
         std::thread::sleep(Duration::from_millis(10));
     }
+    assert!(!process_is_gone(child_pid));
 
-    let _ = nix::sys::signal::kill(
-        nix::unistd::Pid::from_raw(child_pid as i32),
-        nix::sys::signal::Signal::SIGKILL,
-    );
+    // On its own thread, so that a visit that never ends fails the test.
+    let visit = || {
+        let (done, visited) = mpsc::channel();
+        let queue = queue.clone();
+        std::thread::spawn(move || {
+            queue.enforce_deadlines(Instant::now());
+            let _ = done.send(());
+        });
+        visited
+            .recv_timeout(Duration::from_secs(10))
+            .expect("recovery comes back from a held child");
+    };
+    visit();
+    assert!(!process_is_gone(child_pid));
+    assert_eq!(queue.collect_queue_counts().values().sum::<usize>(), 1);
+
+    child.end();
     wait_until(|| process_is_gone(child_pid));
-
-    for _ in 0..50 {
-        queue.enforce_deadlines(Instant::now());
-        if queue.history().len() >= 2 {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(10));
-    }
-
-    wait_for_history(&queue, 2);
+    wait_until(|| {
+        visit();
+        queue.history().len() >= 2
+    });
     let history = queue.history();
     assert_eq!(history[0].reference, "fork-parent");
     assert_eq!(history[1].reference, "follower");

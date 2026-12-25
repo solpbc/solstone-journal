@@ -2557,30 +2557,30 @@ impl TaskQueue {
                                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
                         }
 
-                        let proc = match proc_handle.try_lock() {
-                            Ok(guard) => guard,
-                            Err(std::sync::TryLockError::Poisoned(p)) => p.into_inner(),
-                            Err(std::sync::TryLockError::WouldBlock) => {
-                                continue;
-                            }
-                        };
-                        // Only `poll` needs the guard mutable.
-                        #[cfg(any(unix, test))]
-                        let mut proc = proc;
-
-                        #[cfg(any(unix, test))]
+                        // The guard ends with this block: observing takes the
+                        // same lock again.
                         {
-                            let _ = proc.poll();
+                            let proc = match proc_handle.try_lock() {
+                                Ok(guard) => guard,
+                                Err(std::sync::TryLockError::Poisoned(p)) => p.into_inner(),
+                                Err(std::sync::TryLockError::WouldBlock) => {
+                                    continue;
+                                }
+                            };
+                            // Only `poll` needs the guard mutable.
+                            #[cfg(any(unix, test))]
+                            {
+                                let mut proc = proc;
+                                let _ = proc.poll();
+                            }
+                            #[cfg(all(windows, not(test)))]
+                            {
+                                let _ = proc.is_quiescent();
+                            }
                         }
                         #[cfg(test)]
                         {
-                            drop(proc);
                             let _ = observer.job_quiescent();
-                        }
-                        #[cfg(all(windows, not(test)))]
-                        {
-                            let _ = proc.is_quiescent();
-                            drop(proc);
                         }
 
                         let obs = collect_observations(
@@ -2628,16 +2628,22 @@ impl TaskQueue {
                         for ident in &bound_identities {
                             let verdict = observer.observe(&ident.instance);
                             if let InstanceVerdict::SameLive { .. } = verdict {
-                                if let Some(first_term) =
-                                    bound_first_terminate_at.get(&ident.instance.pid)
-                                    && now.saturating_duration_since(*first_term)
-                                        >= CAP_TERMINATION_TIMEOUT
-                                {
-                                    let _ = observer.signal_exact(ident.instance, SignalKind::Kill);
-                                } else {
-                                    let _ = observer
-                                        .signal_exact(ident.instance, SignalKind::Terminate);
-                                    bound_first_terminate_at.insert(ident.instance.pid, now);
+                                match bound_first_terminate_at.entry(ident.instance.pid) {
+                                    std::collections::btree_map::Entry::Occupied(entry) => {
+                                        if now.saturating_duration_since(*entry.get())
+                                            >= CAP_TERMINATION_TIMEOUT
+                                        {
+                                            let _ = observer
+                                                .signal_exact(ident.instance, SignalKind::Kill);
+                                        }
+                                    }
+                                    std::collections::btree_map::Entry::Vacant(entry) => {
+                                        let _ = observer
+                                            .signal_exact(ident.instance, SignalKind::Terminate);
+                                        // Kept across visits, or a visit a second
+                                        // would never reach the timeout.
+                                        entry.insert(now);
+                                    }
                                 }
                             }
                         }
@@ -10343,6 +10349,66 @@ mod tests {
         let start = Instant::now();
         queue.enforce_deadlines(Instant::now());
         assert!(start.elapsed() < Duration::from_millis(40));
+    }
+
+    /// Recovery visits a held child about once a second, so the first time it
+    /// was asked to end has to outlast a visit, or it is never made to.
+    #[test]
+    fn a_held_child_is_asked_once_then_made_to_end() {
+        let queue = queue(true, 10, VecDeque::new());
+        let observer = Arc::new(FakeTreeObserver::default());
+        *observer.job_quiescent.lock().unwrap() = Some(Ok(false));
+        let live = InstanceVerdict::SameLive {
+            execution: ExecutionState::Running,
+        };
+        observer.verdicts.lock().unwrap().insert(105, live);
+        observer
+            .verdicts
+            .lock()
+            .unwrap()
+            .insert(106, InstanceVerdict::NotSameOrExited);
+        queue.set_tree_observer(observer.clone());
+        let bound = |pid| LaunchedProcessIdentity {
+            instance: ProcessInstance {
+                pid,
+                birth: test_birth(u64::from(pid)),
+            },
+            uid: current_task_uid(),
+        };
+        let cleanups = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        queue.inner.state.lock().unwrap().held.insert(
+            Partition::new("svc"),
+            HeldEntry {
+                dispatch: dispatch("held-child"),
+                process: Some(Arc::new(Mutex::new(Box::new(FakeProcess::idle(
+                    1, cleanups,
+                ))))),
+                owner_uid: current_task_uid(),
+                bound_identities: vec![bound(105), bound(106)],
+                bound_first_terminate_at: BTreeMap::new(),
+                first_held_at: Instant::now(),
+                first_held_at_unix: 0,
+                reasons: vec![ReasonCode::BoundLive],
+                exit_code: 0,
+                termination_error: None,
+                snapshot_unavailable: false,
+                persisted: false,
+                records: Vec::new(),
+            },
+        );
+
+        let start = Instant::now();
+        let sent = |after: Duration| {
+            queue.enforce_deadlines(start + after);
+            let held = !queue.collect_status_snapshot(start + after).held.is_empty();
+            assert!(held, "a live child keeps the hold");
+            observer.signals.lock().unwrap().clone()
+        };
+        let asked = (bound(105).instance, SignalKind::Terminate);
+        let made = (bound(105).instance, SignalKind::Kill);
+        assert_eq!(sent(Duration::ZERO), [asked]);
+        assert_eq!(sent(Duration::from_secs(1)), [asked]);
+        assert_eq!(sent(CAP_TERMINATION_TIMEOUT), [asked, made]);
     }
 
     #[test]
