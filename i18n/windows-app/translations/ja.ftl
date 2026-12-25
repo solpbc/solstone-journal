@@ -22,7 +22,7 @@ journal.windows.choose.location = 選択
 
 journal.windows.close = 閉じる
 
-journal.windows.confirmed.line = これはジャーナルです
+journal.windows.confirmed.line = これが自分のジャーナルです
 
 journal.windows.continue.button = 続ける
 
@@ -64,7 +64,7 @@ journal.windows.display.other.account = 実行していません
 
 journal.windows.display.running = 実行中
 
-journal.windows.display.starting = 開始しています…
+journal.windows.display.starting = 起動しています…
 
 journal.windows.display.stopped = 停止済み
 
@@ -140,7 +140,7 @@ journal.windows.error.route.unknown = { $method } { $path }はこのアプリが
 
 journal.windows.error.runtime.missing = このPCにはMicrosoft Edge WebView2 Runtimeがありません。MicrosoftからWebView2 Runtimeをインストールしてから、journalアプリをもう一度開いてください。
 
-journal.windows.error.setup.actions = このビルドではネイティブのセットアップ操作を利用できません
+journal.windows.error.setup.actions = このビルドではネイティブのセットアップ操作は利用できません
 
 journal.windows.error.setup.continuation = ジャーナルを変更する前に、solstoneアプリでセットアップを完了してください。
 
@@ -148,7 +148,7 @@ journal.windows.error.setup.continuation.unreadable = アプリのセットア�
 
 journal.windows.error.setup.copy = セットアップ文言のJSONが無効です: { $error }
 
-journal.windows.error.setup.sequence = このビルドではセットアップの手順を利用できません
+journal.windows.error.setup.sequence = このビルドではセットアップの手順は利用できません
 
 journal.windows.error.setup.start = セットアップを開始できませんでした: { $error }
 
@@ -164,13 +164,13 @@ journal.windows.error.shell.open = windowsは{ $target }を開けませんでし
 
 journal.windows.error.shell.open.failed = そのフォルダを開けませんでした。
 
-journal.windows.error.signin.open = スタートアップアプリを開けませんでした（windowsエラー{ $opened }）
+journal.windows.error.signin.open = スタートアップアプリの一覧を開けませんでした（windowsエラー{ $opened }）
 
-journal.windows.error.signin.open.failed = スタートアップアプリを開けませんでした。もう一度お試しください。
+journal.windows.error.signin.open.failed = スタートアップアプリの一覧を開けませんでした。もう一度お試しください。
 
-journal.windows.error.signin.write = スタートアップアプリを変更できませんでした（windowsエラー{ $result }）
+journal.windows.error.signin.write = スタートアップアプリの一覧を変更できませんでした（windowsエラー{ $result }）
 
-journal.windows.error.signin.write.failed = スタートアップアプリを変更できませんでした。もう一度お試しください。
+journal.windows.error.signin.write.failed = スタートアップアプリの一覧を変更できませんでした。もう一度お試しください。
 
 journal.windows.error.status.missing = ジャーナルからステータスが返されませんでした
 
@@ -184,7 +184,7 @@ journal.windows.error.terminal.open.failed = ターミナルを開けません�
 
 journal.windows.error.thinking.choice = 不明な思考の選択肢です
 
-journal.windows.error.thinking.unavailable = このデバイスではローカルの思考を利用できません
+journal.windows.error.thinking.unavailable = ローカルの思考は、このデバイスでは利用できません
 
 journal.windows.error.window.open = journalアプリがウィンドウを開けませんでした。{ $linebreak }{ $reason }
 
@@ -228,9 +228,9 @@ journal.windows.location.new.journal.hosted.share = このジャーナルのバ�
 
 journal.windows.location.other.journals = このPC上のほかのジャーナル
 
-journal.windows.location.same.mark = どちらも同じしるしを持っているため、デバイスは実行中のジャーナルに接続します。
+journal.windows.location.same.mark = どちらもしるしが同じなので、デバイスは実行中のほうのジャーナルに接続します。
 
-journal.windows.location.shared.hosted = { $path }のジャーナルは、sol pbcが運営するこの暗号化バックアップを共有しており、利用できるのは1つだけです。このジャーナルのバックアップが停止した場合は、バックアップで再びオンにしてください。
+journal.windows.location.shared.hosted = { $path }のジャーナルは、sol pbcが運営するこの暗号化バックアップを共有しており、利用できるジャーナルは1つだけです。このジャーナルのバックアップが停止した場合は、バックアップ画面で再びオンにしてください。
 
 journal.windows.location.start.new.journal = 新しいジャーナルを開始
 
@@ -282,9 +282,9 @@ journal.windows.network.close.cta = ネットワーク上のデバイスに対�
 
 journal.windows.network.closed = ネットワーク上のデバイスには閉じています
 
-journal.windows.network.closed.help = このPC上のsolstoneアプリからはここからペアリングでき、プライベートネットワークをオンにすればほかのデバイスもペアリングできます。自分のネットワーク経由でスマートフォンやほかのコンピューターをペアリングするには、ネットワーク上のデバイスにジャーナルを開いてください。
+journal.windows.network.closed.help = このPC上のsolstoneアプリは、引き続きここからペアリングできます。プライベートネットワークをオンにすれば、ほかのデバイスもペアリングできます。自分のネットワーク経由でスマートフォンやほかのコンピューターをペアリングするには、ネットワーク上のデバイスにジャーナルを開いてください。
 
-journal.windows.network.closed.help.windows = このPC上のsolstoneアプリからはここからペアリングでき、プライベートネットワークをオンにすればほかのデバイスもペアリングできます。自分のネットワーク経由でスマートフォンやほかのコンピューターをペアリングするには、ネットワーク上のデバイスにジャーナルを開いてください。その後、windowsがjournalにネットワークの使用を許可するかどうか尋ねる場合があり、標準アカウントでは管理者が許可する必要があります。
+journal.windows.network.closed.help.windows = このPC上のsolstoneアプリは、引き続きここからペアリングできます。プライベートネットワークをオンにすれば、ほかのデバイスもペアリングできます。自分のネットワーク経由でスマートフォンやほかのコンピューターをペアリングするには、ネットワーク上のデバイスにジャーナルを開いてください。その後、windowsがjournalにネットワークの使用を許可するかどうか尋ねる場合があり、標準アカウントでは管理者が許可する必要があります。
 
 journal.windows.network.failed = ネットワーク上のデバイスに対してジャーナルを開くかどうかを変更できませんでした。もう一度お試しください。
 
@@ -296,23 +296,23 @@ journal.windows.network.open = ネットワーク上のデバイスに開いて�
 
 journal.windows.network.open.agents = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。
 
-journal.windows.network.open.agents.windows = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前のwindowsの設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの"ファイアウォールとネットワーク保護" › "ファイアウォールによるアプリケーションの許可"で許可できます。
+journal.windows.network.open.agents.windows = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前にwindowsで選んだ設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの"ファイアウォールとネットワーク保護" › "ファイアウォールによるアプリケーションの許可"で許可できます。
 
 journal.windows.network.open.cta = ネットワーク上のデバイスに開く
 
 journal.windows.network.open.direct = 同じネットワーク上のデバイスは、ジャーナルと直接ペアリングできます。
 
-journal.windows.network.open.direct.windows = 同じネットワーク上のデバイスは、ジャーナルと直接ペアリングできます。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前のwindowsの設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの"ファイアウォールとネットワーク保護" › "ファイアウォールによるアプリケーションの許可"で許可できます。
+journal.windows.network.open.direct.windows = 同じネットワーク上のデバイスは、ジャーナルと直接ペアリングできます。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前にwindowsで選んだ設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの"ファイアウォールとネットワーク保護" › "ファイアウォールによるアプリケーションの許可"で許可できます。
 
 journal.windows.network.open.until = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。ジャーナルのエージェント画面でオフにすると閉じます。
 
-journal.windows.network.open.until.windows = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。ジャーナルのエージェント画面でオフにすると閉じます。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前のwindowsの設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの"ファイアウォールとネットワーク保護" › "ファイアウォールによるアプリケーションの許可"で許可できます。
+journal.windows.network.open.until.windows = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。ジャーナルのエージェント画面でオフにすると閉じます。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前にwindowsで選んだ設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの"ファイアウォールとネットワーク保護" › "ファイアウォールによるアプリケーションの許可"で許可できます。
 
 journal.windows.never.connected = まだ接続していません
 
 journal.windows.never.connected.paired = まだ接続していません · ペアリング日: { $date }
 
-journal.windows.open.backup = バックアップを開く
+journal.windows.open.backup = バックアップ画面を開く
 
 journal.windows.open.browser = セットアップページを開く
 
@@ -320,7 +320,7 @@ journal.windows.open.fresh.link = 新しいペアリングリンクを開く
 
 journal.windows.open.journal = ジャーナルを開く
 
-journal.windows.other.account.body = 1台のコンピューターで同時に実行できるジャーナルは1つだけで、ここでは別のアカウントがジャーナルを実行しています。そのアカウントがジャーナルを停止するかログオフすると起動できます。
+journal.windows.other.account.body = 1台のコンピューターで同時に実行できるジャーナルは1つだけで、ここでは別のアカウントがジャーナルを実行しています。そのアカウントがジャーナルを停止するかログオフすると、自分のジャーナルを起動できます。
 
 journal.windows.other.account.title = このコンピューターで別のアカウントのジャーナルが実行中です
 
@@ -332,11 +332,11 @@ journal.windows.paired.heading = "{ $label }"からジャーナルに接続で�
 
 journal.windows.paired.heading.unnamed = 新しいデバイスからジャーナルに接続できるようになりました
 
-journal.windows.paired.note = そのデバイスで同じしるしが表示されているか確認し、そのデバイスで応答してください。ペアリングした覚えがありませんか？
+journal.windows.paired.note = そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。ペアリングした覚えがありませんか？
 
-journal.windows.paired.note.anywhere = そのデバイスで同じしるしが表示されているか確認し、そのデバイスで応答してください。このデバイスはどこからでもジャーナルに接続できます。ペアリングした覚えがありませんか？
+journal.windows.paired.note.anywhere = そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。そのデバイスはどこからでもジャーナルに接続できます。ペアリングした覚えがありませんか？
 
-journal.windows.paired.note.this.pc = solstoneアプリで確認が出たら、同じしるしが表示されているか確認して、そこで応答してください。ペアリングした覚えがありませんか？
+journal.windows.paired.note.this.pc = solstoneアプリが尋ねた場合は、同じしるしが表示されていることを確認してから、そちらで答えてください。ペアリングした覚えがありませんか？
 
 journal.windows.paired.remove.failed = このデバイスのペアリングを解除できませんでした。もう一度試すか、デバイス画面から外してください。
 
@@ -348,11 +348,11 @@ journal.windows.pairing.closed = ネットワーク上のデバイスに対し�
 
 journal.windows.pairing.code = ペアリングコード
 
-journal.windows.pairing.failed.title = ペアリングを開けませんでした
+journal.windows.pairing.failed.title = ペアリングを開始できませんでした
 
 journal.windows.pairing.instructions = 追加するデバイスでこのコードを読み取るか、ペアリングリンクを開いてください。
 
-journal.windows.pairing.opening = ペアリングを開いています…
+journal.windows.pairing.opening = ペアリングを開始しています…
 
 journal.windows.pairing.this.pc = このペアリングリンクは、このPC上のsolstoneアプリでのみ使えます。コピー済みなので、solstoneアプリに貼り付けてペアリングしてください。
 
@@ -424,7 +424,7 @@ journal.windows.setup.name.error.placeholder = 一般的なラベルではなく
 
 journal.windows.setup.name.error.required = ジャーナルで使う名前を入力してください。
 
-journal.windows.setup.name.help = ジャーナルはこの名前を要約と文字起こしに使い、どの声が自分の声かを見分けるために使います。設定からいつでも変更できます。
+journal.windows.setup.name.help = ジャーナルはこの名前を要約と文字起こしに使い、どの声が自分の声かを見分けるためにも使います。設定からいつでも変更できます。
 
 journal.windows.setup.name.label = 名前
 
@@ -456,7 +456,7 @@ journal.windows.setup.title = ジャーナルをセットアップしていま�
 
 journal.windows.show.in.explorer = エクスプローラーで表示
 
-journal.windows.signin.failed = サインインの起動に失敗しました
+journal.windows.signin.failed = サインイン時の起動に失敗しました
 
 journal.windows.size.bytes = { $quantity ->
    *[other] { $quantity }バイト
@@ -470,9 +470,9 @@ journal.windows.size.mb = { $value } MB
 
 journal.windows.size.tb = { $value } TB
 
-journal.windows.start = 開始
+journal.windows.start = 起動
 
-journal.windows.start.at.sign.in = サインイン時にjournalを開始
+journal.windows.start.at.sign.in = サインイン時にjournalを起動
 
 journal.windows.startup.title = 起動
 
@@ -516,7 +516,7 @@ journal.windows.updates.check.now = 今すぐ確認
 
 journal.windows.updates.checking = 確認しています…
 
-journal.windows.updates.checking.with.downloaded = バージョン{ $downloaded }をダウンロード済みです。新しいバージョンを確認しています…
+journal.windows.updates.checking.with.downloaded = バージョン{ $downloaded }はダウンロード済みです。新しいバージョンを確認しています…
 
 journal.windows.updates.day = 毎日
 
@@ -530,7 +530,7 @@ journal.windows.updates.deferral.unknown = この接続がバックグラウン�
 
 journal.windows.updates.download = ダウンロード
 
-journal.windows.updates.downloading.retains.downloaded = 新しいバージョンの完了まで、バージョン{ $downloaded }はダウンロード済みのまま残ります。
+journal.windows.updates.downloading.retains.downloaded = 新しいバージョンのダウンロードが完了するまで、バージョン{ $downloaded }はダウンロード済みのまま残ります。
 
 journal.windows.updates.downloading.title = { $target }をダウンロードしています
 
@@ -578,7 +578,7 @@ journal.windows.updates.prefs.save.failed = アップデート設定を保存で
 
 journal.windows.updates.privacy = 利用状況データは送信されません。確認時にはバージョン一覧を取得します。バックグラウンドでのダウンロードは、制限のない接続でのみ実行されます。
 
-journal.windows.updates.ready.title = バージョン{ $downloaded }をダウンロード済みです。次にjournalアプリを起動したときにインストールされます。
+journal.windows.updates.ready.title = バージョン{ $downloaded }はダウンロード済みです。次にjournalアプリを起動したときにインストールされます。
 
 journal.windows.updates.retry.check = 確認を再試行
 

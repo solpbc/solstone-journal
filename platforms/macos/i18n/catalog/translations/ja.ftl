@@ -16,9 +16,9 @@ journal.mac.connection.link.failed = journalアプリはブラウザでジャー
 
 journal.mac.connection.refused = journalアプリはこのmacのジャーナルに接続できませんでした。
 
-journal.mac.connection.timed.out = journalアプリからの接続がタイムアウトしました。もう一度お試しください。
+journal.mac.connection.timed.out = journalアプリからジャーナルへの接続がタイムアウトしました。もう一度お試しください。
 
-journal.mac.connection.unavailable = ジャーナルはまだjournalアプリを使う準備ができていません。少し待ってからもう一度お試しください。
+journal.mac.connection.unavailable = ジャーナルは、まだjournalアプリから接続できる状態ではありません。少し待ってからもう一度お試しください。
 
 journal.mac.devices.add.device = デバイスをペアリング
 
@@ -50,7 +50,7 @@ journal.mac.devices.loading = デバイスを読み込んでいます…
 
 journal.mac.devices.local.network.closed = ネットワーク上のデバイスには閉じています
 
-journal.mac.devices.local.network.closed.note = プライベートネットワークがオンのときは、プライベートネットワーク経由でデバイスをペアリングできます。自分のネットワーク経由でスマートフォンやほかのコンピューターをペアリングするには、ネットワーク上のデバイスにジャーナルを開いてください。
+journal.mac.devices.local.network.closed.note = プライベートネットワークがオンのときは、引き続きプライベートネットワーク経由でデバイスをペアリングできます。自分のネットワーク経由でスマートフォンやほかのコンピューターをペアリングするには、ネットワーク上のデバイスにジャーナルを開いてください。
 
 journal.mac.devices.local.network.closing.note = ネットワーク上のデバイスに対してジャーナルを閉じています。同じネットワーク上のデバイスを直接ペアリングしたい場合は、ここで再び開いてください。
 
@@ -76,7 +76,7 @@ journal.mac.devices.network.home = このmac
 
 journal.mac.devices.network.local = ローカルネットワーク
 
-journal.mac.devices.not.ready.body = 今、デバイスを読み込めませんでした。少し待ってからもう一度お試しください。
+journal.mac.devices.not.ready.body = 現在、デバイスを読み込めません。少し待ってからもう一度お試しください。
 
 journal.mac.devices.not.ready.title = デバイスの準備ができていません
 
@@ -92,9 +92,9 @@ journal.mac.devices.paired.heading = "{ $label }"からジャーナルに接続�
 
 journal.mac.devices.paired.heading.unnamed = 新しいデバイスからジャーナルに接続できるようになりました
 
-journal.mac.devices.paired.note = そのデバイスで同じしるしが表示されているか確認し、そのデバイスで応答してください。ペアリングした覚えがありませんか？
+journal.mac.devices.paired.note = そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。ペアリングした覚えがありませんか？
 
-journal.mac.devices.paired.note.anywhere = そのデバイスで同じしるしが表示されているか確認し、そのデバイスで応答してください。このデバイスはどこからでもジャーナルに接続できます。ペアリングした覚えがありませんか？
+journal.mac.devices.paired.note.anywhere = そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。そのデバイスはどこからでもジャーナルに接続できます。ペアリングした覚えがありませんか？
 
 journal.mac.devices.paired.remove.failed = このデバイスのペアリングを解除できませんでした。もう一度試すか、デバイス画面から外してください。
 
@@ -104,17 +104,17 @@ journal.mac.devices.paired.unpair = このデバイスのペアリングを解�
 
 journal.mac.devices.pairing.code = ペアリングコード
 
-journal.mac.devices.pairing.failed.title = ペアリングを開けませんでした
+journal.mac.devices.pairing.failed.title = ペアリングを開始できませんでした
 
 journal.mac.devices.pairing.instructions = ペアリングするデバイスでこのコードを読み取るか、リンクを開いてください。
 
 journal.mac.devices.pairing.link.label = ペアリングリンク
 
-journal.mac.devices.pairing.local.network.closed.body = ネットワーク上のデバイスに対してジャーナルが閉じているため、ほかのデバイスはまだ直接接続できません。ペアリングを続けるにはネットワーク上のデバイスにジャーナルを開くか、どこからでもペアリングできるようにプライベートネットワークをオンにしてください。
+journal.mac.devices.pairing.local.network.closed.body = ネットワーク上のデバイスに対してジャーナルが閉じているため、ほかのデバイスはまだ直接接続できません。ペアリングを続けるにはネットワーク上のデバイスにジャーナルを開くか、どこからでもペアリングできるようにジャーナルでプライベートネットワークをオンにしてください。
 
 journal.mac.devices.pairing.local.network.closed.title = ネットワーク上のデバイスには閉じています
 
-journal.mac.devices.pairing.opening = ペアリングを開いています…
+journal.mac.devices.pairing.opening = ペアリングを開始しています…
 
 journal.mac.devices.pairing.title = デバイスをペアリング
 
@@ -152,9 +152,9 @@ journal.mac.events.doctor.summary = { $total ->
    *[other] doctor: { $total }件のチェック（失敗{ $failed }件、警告{ $warnings }件、スキップ{ $skipped }件）
 }
 
-journal.mac.events.done = 手順{ $step }完了（{ $outcome }）
+journal.mac.events.done = ステップ{ $step }完了（{ $outcome }）
 
-journal.mac.events.done.duration = 手順{ $step }完了（{ $outcome }、{ $duration_ms }ms）
+journal.mac.events.done.duration = ステップ{ $step }完了（{ $outcome }、{ $duration_ms }ms）
 
 journal.mac.events.fail = 失敗
 
@@ -168,19 +168,19 @@ journal.mac.events.ok = OK
 
 journal.mac.events.skip = スキップ
 
-journal.mac.events.skipped = 手順{ $step }をスキップしました
+journal.mac.events.skipped = ステップ{ $step }をスキップしました
 
-journal.mac.events.skipped.reason = 手順{ $step }をスキップしました（{ $reason }）
+journal.mac.events.skipped.reason = ステップ{ $step }をスキップしました（{ $reason }）
 
 journal.mac.events.started = セットアップを開始しました
 
 journal.mac.events.started.version = セットアップを開始しました（バージョン{ $version }、{ $mode }）
 
-journal.mac.events.step = 手順: { $step }
+journal.mac.events.step = ステップ: { $step }
 
-journal.mac.events.step.failed = 手順{ $step }が失敗しました: { $message }
+journal.mac.events.step.failed = ステップ{ $step }が失敗しました: { $message }
 
-journal.mac.events.step.indexed = 手順{ $index }/{ $total }: { $step }
+journal.mac.events.step.indexed = ステップ{ $index }/{ $total }: { $step }
 
 journal.mac.events.unknown = 不明
 
@@ -224,7 +224,7 @@ journal.mac.info.cfbundle.name = journal
 
 journal.mac.info.nshuman.readable.copyright = © 2026 { $company }. All rights reserved.
 
-journal.mac.local.endpoint.unavailable = ジャーナルはまだjournalアプリを使う準備ができていません。少し待ってからもう一度お試しください。
+journal.mac.local.endpoint.unavailable = ジャーナルは、まだjournalアプリから接続できる状態ではありません。少し待ってからもう一度お試しください。
 
 journal.mac.location.cancel = キャンセル
 
@@ -234,9 +234,9 @@ journal.mac.location.new.journal.hosted.share = このジャーナルのバッ�
 
 journal.mac.location.other.journals = このmac上のほかのジャーナル
 
-journal.mac.location.same.mark.template = どちらも同じしるしを持っているため、デバイスは実行中のジャーナルに接続します。
+journal.mac.location.same.mark.template = どちらもしるしが同じなので、デバイスは実行中のほうのジャーナルに接続します。
 
-journal.mac.location.shared.hosted.template = { $path }のジャーナルは、{ $company }が運営するこの暗号化バックアップを共有しており、利用できるのは1つだけです。このジャーナルのバックアップが停止した場合は、バックアップ画面で再びオンにしてください。
+journal.mac.location.shared.hosted.template = { $path }のジャーナルは、{ $company }が運営するこの暗号化バックアップを共有しており、利用できるジャーナルは1つだけです。このジャーナルのバックアップが停止した場合は、バックアップ画面で再びオンにしてください。
 
 journal.mac.location.show.in.finder = Finderで表示
 
@@ -290,9 +290,9 @@ journal.mac.runtime.installer.readiness.gate.failed = このmacでジャーナ�
 
 journal.mac.runtime.journal.child.breaker.tripped = 1分以内にジャーナルが何度も予期せず停止しました
 
-journal.mac.runtime.journal.child.containment.unresolved = ジャーナルは停止しましたが、すべてのプロセスが閉じたことを確認できませんでした
+journal.mac.runtime.journal.child.containment.unresolved = ジャーナルは停止しましたが、すべてのプロセスが終了したことを確認できませんでした
 
-journal.mac.runtime.journal.drive.cannot.run = このドライブはジャーナルが必要とする方法でファイルを保存できないため、ここでは実行できません。mac用にフォーマットされたドライブを使用してください。
+journal.mac.runtime.journal.drive.cannot.run = このドライブはジャーナルが必要とする方法でファイルを保存できないため、このドライブではジャーナルを実行できません。ジャーナルにはmac用にフォーマットされたドライブを使用してください。
 
 journal.mac.runtime.journal.materialize.failed = ジャーナルをセットアップできませんでした。もう一度お試しください。解消しない場合は、solstone.appからjournalアプリを入れ直してください。
 
@@ -304,7 +304,7 @@ journal.mac.runtime.journal.spawn.blocked.legacy.service = ほかの仕組みが
 
 journal.mac.runtime.journal.spawn.blocked.ports = ジャーナルのポートがまだ使用中です
 
-journal.mac.runtime.journal.spawn.port.check.failed = ジャーナルのポートが空いているか検証できませんでした
+journal.mac.runtime.journal.spawn.port.check.failed = ジャーナルのポートが空いていることを確認できませんでした
 
 journal.mac.runtime.journal.spawn.port.held.elsewhere = 別のアプリがこのmacでジャーナルに必要な接続を使用しているため、ジャーナルを起動できません。共有macの場合、通常は別のアカウントのジャーナルです。
 
@@ -330,7 +330,7 @@ journal.mac.settings.launch.the.journal.when.you.log.in = ログイン時にjour
 
 journal.mac.settings.location = 場所
 
-journal.mac.settings.open.backup = バックアップを開く
+journal.mac.settings.open.backup = バックアップ画面を開く
 
 journal.mac.settings.open.your.journal = ジャーナルを開く
 
@@ -340,7 +340,7 @@ journal.mac.settings.run.state = 実行状態
 
 journal.mac.settings.run.state.link = 実行状態 →
 
-journal.mac.settings.start = 開始
+journal.mac.settings.start = 起動
 
 journal.mac.settings.startup = 起動
 
@@ -414,13 +414,13 @@ journal.mac.setup.location.field = 場所
 
 journal.mac.setup.login.item.change.failed = ログイン時に開く設定を変更できませんでした。
 
-journal.mac.setup.login.item.unavailable = このアプリの場所からはログイン時に開く設定を利用できません。
+journal.mac.setup.login.item.unavailable = アプリが今ある場所では、ログイン時に開く設定は利用できません。
 
 journal.mac.setup.name.error.invalid = 名前はプレーンテキストで入力してください。
 
 journal.mac.setup.name.error.required = ジャーナルで使う名前を入力してください。
 
-journal.mac.setup.name.help = ジャーナルはこの名前を要約と文字起こしに使い、どの声が自分の声かを見分けるために使います。設定からいつでも変更できます。
+journal.mac.setup.name.help = ジャーナルはこの名前を要約と文字起こしに使い、どの声が自分の声かを見分けるためにも使います。設定からいつでも変更できます。
 
 journal.mac.setup.name.label = 名前
 
@@ -482,7 +482,7 @@ journal.mac.setup.your.journal = ジャーナル
 
 journal.mac.updates.deferred = ジャーナルの準備ができ次第、アップデートを続けます。
 
-journal.mac.updates.ready.to.install = journalアプリ{ $version }をダウンロード済みで、インストールできます。
+journal.mac.updates.ready.to.install = journalアプリ{ $version }はダウンロード済みで、インストールできます。
 
 journal.mac.window.model.backup = バックアップ
 
@@ -504,7 +504,7 @@ journal.mac.window.model.run.state = 実行状態
 
 journal.mac.window.model.running = 実行中
 
-journal.mac.window.model.starting = 開始しています…
+journal.mac.window.model.starting = 起動しています…
 
 journal.mac.window.model.startup = 起動
 
