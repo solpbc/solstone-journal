@@ -1760,6 +1760,41 @@ fn ocr_saved_record_and_faults_preserve_actual_pipeline_requests_and_verdicts() 
 }
 
 #[test]
+fn a_file_that_is_not_a_screen_is_refused_and_nothing_beside_it_changes() {
+    let mut test = TestRun::new("wrong-input-kind");
+    let words = b"{\"raw\":\"audio.flac\"}\n{\"start\":\"00:00:01\",\"text\":\"kept\"}\n";
+    fs::write(test.root.join("audio.jsonl"), words).unwrap();
+    for input in ["events.jsonl", "other.JSONL", "audio.flac", "audio.npz"] {
+        test.video = test.root.join(input);
+        fs::write(&test.video, words).unwrap();
+        let entries = || {
+            fs::read_dir(&test.root)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .filter(|path| path.is_file())
+                .map(|path| (path.clone(), fs::read(path).unwrap()))
+                .collect::<BTreeMap<_, _>>()
+        };
+        let before = entries();
+        for redo in [false, true] {
+            let factory = ScriptedFactory::new(default_response);
+            let result = super::run_prepared(
+                test.options(redo, Vec::new()),
+                &factory,
+                &super::SpawnScreenDetector,
+                &mut crate::screen_ocr::MobileOcrGap,
+                &|| false,
+                None,
+                super::DecodeStart::Video,
+            );
+            assert!(matches!(result, Err(RunError::Internal(_))), "{input}");
+            assert!(factory.requests().is_empty());
+            assert_eq!(entries(), before, "{input}, redo {redo}");
+        }
+    }
+}
+
+#[test]
 fn cancellation_during_final_staging_preserves_the_previous_reading() {
     let test = TestRun::new("cancel-final-stage");
     let prior = b"previous successful reading\n";

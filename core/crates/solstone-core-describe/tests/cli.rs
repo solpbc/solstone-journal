@@ -357,6 +357,28 @@ fn malformed_invocation_is_a_usage_error() {
 }
 
 #[test]
+fn describing_a_result_or_a_sound_file_is_a_usage_error_that_changes_nothing() {
+    let root = tempfile::tempdir().expect("temporary journal");
+    let words = b"{\"start\":\"00:00:01\",\"text\":\"kept\"}\n";
+    fs::write(root.path().join("audio.jsonl"), words).unwrap();
+    for file in ["events.jsonl", "audio.flac", "audio.npz"] {
+        let input = root.path().join(file);
+        fs::write(&input, words).unwrap();
+        for redo in [false, true] {
+            let mut command = describe(root.path(), &input, "normal");
+            if redo {
+                command.arg("--redo");
+            }
+            let output = command.output().expect("run describe binary");
+            assert_eq!(output.status.code(), Some(2), "{file}, redo {redo}");
+            assert!(output.stdout.is_empty(), "{file}, redo {redo}");
+            assert_eq!(fs::read(&input).unwrap(), words);
+            assert_eq!(fs::read(root.path().join("audio.jsonl")).unwrap(), words);
+        }
+    }
+}
+
+#[test]
 fn version_names_libavcodec() {
     let output = Command::new(BINARY)
         .arg("--version")

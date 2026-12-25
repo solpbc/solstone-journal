@@ -190,6 +190,8 @@ fn run(arguments: impl IntoIterator<Item = OsString>) -> Result<(), CliError> {
                 })
         }
         Command::Describe(arguments) => {
+            pipeline::admit_input(&arguments.video_path)
+                .map_err(|error| CliError::Usage(error.render(locale)))?;
             let journal = effective_journal(arguments.journal.as_deref())?;
             let config = read_config(&journal)?;
             let capture = pipeline::CaptureContext::from_environment_detail()

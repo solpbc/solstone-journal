@@ -1,0 +1,21 @@
+{
+  "description": "Refusal when the file given to journal depict isn't an image.",
+  "context": "Printed in the terminal. Nothing was read, locked or written. path is the file the person named.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "49547889ecfa156430ae0fcc2cc3cd3d2510593a29484f7a5aef6351c385e31e",
+  "max_length": 190,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

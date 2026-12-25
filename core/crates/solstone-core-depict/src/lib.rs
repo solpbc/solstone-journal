@@ -688,7 +688,7 @@ fn run_depict(
     if checkpoint() {
         return Err(DepictError::Cancelled);
     }
-    validate_image_path(image_path)?;
+    validate_image_path(locale, image_path)?;
     let camera = if solstone_core_segment::glow::is_input(image_path) {
         Some(
             solstone_core_segment::glow::input(image_path)
@@ -1119,11 +1119,24 @@ fn encode_png(image: &DynamicImage) -> Result<Vec<u8>, DepictError> {
     Ok(bytes.into_inner())
 }
 
-fn validate_image_path(path: &Path) -> Result<(), DepictError> {
+fn validate_image_path(locale: &str, path: &Path) -> Result<(), DepictError> {
     if !path.is_file() {
         return Err(DepictError::Usage(format!(
             "Image not found: {}",
             path.display()
+        )));
+    }
+    // The result is named after its input. Anything but an image could be a file
+    // that already has that name, or one whose own words are saved under it.
+    let extension = path.extension().and_then(|value| value.to_str());
+    let image = extension.and_then(solstone_core_processing_record::media_kind)
+        == Some(solstone_core_processing_record::MediaKind::Image);
+    let frame = solstone_core_segment::glow::is_input(path) && extension == Some("gframe");
+    if !image && !frame {
+        return Err(DepictError::Usage(solstone_core_cli_copy::display_for(
+            locale,
+            "journal.cli.depict.input.kind",
+            [("path", &path.display())],
         )));
     }
     let parent = path
@@ -2106,6 +2119,48 @@ mod tests {
         );
         assert_eq!(wire.calls.load(Ordering::SeqCst), 0);
         assert_eq!(processing_record(&output)["attempts"], 1);
+    }
+
+    #[test]
+    fn a_file_that_is_not_an_image_is_refused_and_nothing_beside_it_changes() {
+        let _env = lock_depict_env();
+        let (_root, image) = fixture_image();
+        let segment = image.parent().unwrap();
+        fs::remove_file(&image).unwrap();
+        let words = b"{\"raw\":\"audio.flac\"}\n{\"start\":\"00:00:01\",\"text\":\"kept\"}\n";
+        for (input, beside) in [
+            ("events.jsonl", None),
+            ("other.JSONL", None),
+            ("audio.flac", Some("audio.jsonl")),
+            // Voice samples saved beside the transcript they belong to.
+            ("audio.npz", Some("audio.jsonl")),
+            ("screen.webm", Some("screen.jsonl")),
+            ("glow-1.gwav", Some("glow-1.gtext")),
+        ] {
+            fs::write(segment.join(input), words).unwrap();
+            if let Some(beside) = beside {
+                fs::write(segment.join(beside), words).unwrap();
+            }
+            let before = entries(segment);
+            for redo in [false, true] {
+                let wire = CountingFailWire::new();
+                let error =
+                    run_with_clients(&segment.join(input), redo, &wire, &NoDetector).unwrap_err();
+                assert!(matches!(error, DepictError::Usage(_)), "{input}: {error:?}");
+                assert_eq!(wire.calls.load(Ordering::SeqCst), 0);
+                assert_eq!(entries(segment), before, "{input}, redo {redo}");
+            }
+        }
+    }
+
+    fn entries(directory: &Path) -> std::collections::BTreeMap<std::ffi::OsString, Vec<u8>> {
+        fs::read_dir(directory)
+            .unwrap()
+            .map(|entry| {
+                let entry = entry.unwrap();
+                (entry.file_name(), fs::read(entry.path()).unwrap())
+            })
+            .collect()
     }
 
     #[test]

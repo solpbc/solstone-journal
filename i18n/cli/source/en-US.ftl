@@ -4830,6 +4830,8 @@ journal.cli.depict.detection.unavailable.windows = object detection is unavailab
 
 journal.cli.depict.help = usage: { $syntax }
 
+journal.cli.depict.input.kind = not an image: { $path }. nothing was changed. choose an image file instead.
+
 journal.cli.depict.metadata.invalid = native depict: invalid { $variable } { $format }
 
 journal.cli.describe.cancelled = describe cancelled
@@ -4843,6 +4845,8 @@ journal.cli.describe.deferred.reason = describe deferred: { $reason }
 journal.cli.describe.faces.skipped = face enrichment skipped: { $kind }
 
 journal.cli.describe.file.encoding = video path must have a { $encoding } filename
+
+journal.cli.describe.input.kind = not a screen recording or an image: { $path }. nothing was changed. choose a video or an image file instead.
 
 journal.cli.describe.output.encode = failed to encode output: { $error }
 

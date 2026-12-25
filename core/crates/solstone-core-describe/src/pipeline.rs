@@ -238,6 +238,24 @@ pub fn frames(
     })
 }
 
+/// Refuse anything but a screen recording or an image, before it is locked or
+/// written. The result is named after its input, so any other file could be the
+/// result itself, or have its own words saved under that name.
+pub fn admit_input(video: &Path) -> Result<(), MessageDetail> {
+    use solstone_core_processing_record::{MediaKind, media_kind};
+    let kind = video
+        .extension()
+        .and_then(|value| value.to_str())
+        .and_then(media_kind);
+    if matches!(kind, Some(MediaKind::Video | MediaKind::Image)) {
+        return Ok(());
+    }
+    Err(MessageDetail::message(
+        "journal.cli.describe.input.kind",
+        [("path", &video.display())],
+    ))
+}
+
 pub fn run(options: DescribeOptions<'_>) -> Result<(), RunError> {
     run_with_factory(options, &SystemSessionFactory)
 }
@@ -383,6 +401,7 @@ fn run_prepared(
             [],
         )));
     }
+    admit_input(options.video).map_err(RunError::Internal)?;
     // Captured before decode. A later waiting notice is a new episode, not one
     // this run is allowed to retire.
     let describe_episodes = solstone_core_push::current_describe_episodes(options.journal).ok();

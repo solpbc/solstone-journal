@@ -1,0 +1,21 @@
+{
+  "description": "Refusal when the file given to journal describe is a sound file or a results file instead of a video or an image.",
+  "context": "Printed in the terminal. Nothing was read, locked or written. path is the file the person named.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9315ba0f7b94589f6a4508cbd9c2b15683ddb95135d74ecb2634e37e807e6a45",
+  "max_length": 190,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

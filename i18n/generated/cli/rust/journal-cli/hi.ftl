@@ -1475,6 +1475,8 @@ m6a6f75726e616c2e636c692e6465706963742e646574656374696f6e2e756e617661696c61626c6
 
 m6a6f75726e616c2e636c692e6465706963742e68656c70 = इस्तेमाल: { "solstone journal depict [-h] [--redo] [-v] [-d] FILE" }
 
+m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = not an image: { $path }. nothing was changed. choose an image file instead.
+
 m6a6f75726e616c2e636c692e6465706963742e6d657461646174612e696e76616c6964 = नेटिव depict: अमान्य { "SEGMENT_META" } { "JSON" }
 
 m6a6f75726e616c2e636c692e64657363726962652e63616e63656c6c6564 = describe रद्द हुआ
@@ -1488,6 +1490,8 @@ m6a6f75726e616c2e636c692e64657363726962652e64656665727265642e726561736f6e = desc
 m6a6f75726e616c2e636c692e64657363726962652e66616365732e736b6970706564 = चेहरों की अतिरिक्त जानकारी जोड़ने का चरण छोड़ दिया गया: { $kind }
 
 m6a6f75726e616c2e636c692e64657363726962652e66696c652e656e636f64696e67 = वीडियो पाथ में { "UTF-8" } फ़ाइल नाम होना चाहिए।
+
+m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = not a screen recording or an image: { $path }. nothing was changed. choose a video or an image file instead.
 
 m6a6f75726e616c2e636c692e64657363726962652e6f75747075742e656e636f6465 = आउटपुट एन्कोड नहीं हो सका: { $error }
 
