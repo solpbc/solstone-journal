@@ -608,25 +608,30 @@ fn constructor_and_read_only_apis_perform_zero_fs_mutations_and_clean_host_inten
 
     // Refused ensure_demand (either by opt-out or an unadmitted target authority) leaves zero
     // phantom claimants and zero filesystem writes.
-    let refused_optout = mgr.ensure_demand(&te_demand(), opted_out_intent(), "unit-2");
-    assert_eq!(refused_optout.state, HostPackReadinessState::Suppressed);
-    assert_eq!(
-        mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
-        0
-    );
-    let refused_manual = mgr.ensure_demand(&te_demand(), manual_intent(), "unit-3");
-    assert_eq!(
-        refused_manual.state,
-        if current_host_is_speech_pilot_qualified() {
-            HostPackReadinessState::NotInstalledManual
-        } else {
-            HostPackReadinessState::TargetUnsupported
-        }
-    );
-    assert_eq!(
-        mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
-        0
-    );
+    for request in [
+        HostSpeechPackManager::ensure_demand,
+        HostSpeechPackManager::claim_demand,
+    ] {
+        let refused_optout = request(&mgr, &te_demand(), opted_out_intent(), "unit-2");
+        assert_eq!(refused_optout.state, HostPackReadinessState::Suppressed);
+        assert_eq!(
+            mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
+            0
+        );
+        let refused_manual = request(&mgr, &te_demand(), manual_intent(), "unit-3");
+        assert_eq!(
+            refused_manual.state,
+            if current_host_is_speech_pilot_qualified() {
+                HostPackReadinessState::NotInstalledManual
+            } else {
+                HostPackReadinessState::TargetUnsupported
+            }
+        );
+        assert_eq!(
+            mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
+            0
+        );
+    }
 
     struct UnadmittedFetchAuthority;
     impl FetchAuthority for UnadmittedFetchAuthority {
@@ -647,12 +652,17 @@ fn constructor_and_read_only_apis_perform_zero_fs_mutations_and_clean_host_inten
     );
     refused_cfg.fetch_authority = Arc::new(UnadmittedFetchAuthority);
     let refused_mgr = HostSpeechPackManager::new(refused_cfg);
-    let refused = refused_mgr.ensure_demand(&te_demand(), auto_intent(), "unit-1");
-    assert_eq!(refused.state, HostPackReadinessState::TargetUnsupported);
-    assert_eq!(
-        refused_mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
-        0
-    );
+    for request in [
+        HostSpeechPackManager::ensure_demand,
+        HostSpeechPackManager::claim_demand,
+    ] {
+        let refused = request(&refused_mgr, &te_demand(), auto_intent(), "unit-1");
+        assert_eq!(refused.state, HostPackReadinessState::TargetUnsupported);
+        assert_eq!(
+            refused_mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
+            0
+        );
+    }
 
     // Unknown withdraw_demand is idempotent and never underflows.
     mgr.withdraw_demand(&te_demand(), "never-registered");
@@ -711,13 +721,18 @@ fn future_schema_with_unknown_fields_and_corrupt_state_fail_closed_with_zero_wri
             "{label}"
         );
 
-        let ed = mgr.ensure_demand(&te_demand(), auto_intent(), "c1");
-        assert_eq!(ed.state, HostPackReadinessState::Unknown, "{label}");
-        assert_eq!(
-            mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
-            0,
-            "{label}"
-        );
+        for request in [
+            HostSpeechPackManager::ensure_demand,
+            HostSpeechPackManager::claim_demand,
+        ] {
+            let refused = request(&mgr, &te_demand(), auto_intent(), "c1");
+            assert_eq!(refused.state, HostPackReadinessState::Unknown, "{label}");
+            assert_eq!(
+                mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
+                0,
+                "{label}"
+            );
+        }
 
         assert!(
             mgr.start_install(&te_demand(), MeteredOverride::DeferOnMetered)
@@ -3587,6 +3602,294 @@ mod full_suite {
             .acquire_generation_lease(&te_demand(), auto_intent())
             .expect_err("withdrawn lease refused");
         assert_eq!(w_lease_err.state, HostPackReadinessState::TargetUnsupported);
+    }
+
+    /// Counts launches and attaches on `mgr`, so a transfer that makes no request is still seen.
+    fn count_job_launches(mgr: &HostSpeechPackManager) -> Arc<AtomicUsize> {
+        let launches = Arc::new(AtomicUsize::new(0));
+        let seen = Arc::clone(&launches);
+        mgr.set_after_spawn_hook(Some(Arc::new(move || {
+            seen.fetch_add(1, Ordering::AcqRel);
+        })));
+        launches
+    }
+
+    fn saved_claim(
+        paths: &SpeechPackPaths,
+        sc: &JournalScope,
+    ) -> Option<crate::policy::LanguageClaim> {
+        read_state_read_only(paths)
+            .expect("state")
+            .journal(sc)
+            .and_then(|journal| journal.claims.get("te").cloned())
+    }
+
+    #[test]
+    fn claim_demand_saves_the_claim_and_leaves_the_transfer_to_a_host() {
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"));
+        let r1 = standard_r1();
+        let digest = r1.descriptor.descriptor_digest();
+        let server = LoopbackOriginServer::start(r1.blobs.clone());
+        let disk = Arc::new(FixedDisk {
+            available: 50 * 1024 * 1024,
+            same_vol: true,
+        });
+        let make = |journal: &str, wake: Arc<RecordingWakeSink>| {
+            make_manager(
+                paths.clone(),
+                scope("inst-claim", journal),
+                r1.descriptor.clone(),
+                &server.base_url,
+                Arc::new(TrackingProbe::ok()),
+                wake,
+                disk.clone(),
+            )
+        };
+
+        // 1. An eligible request is durable, and starts nothing.
+        let short_a = make("journal-a", Arc::new(RecordingWakeSink::new()));
+        let launches_a = count_job_launches(&short_a);
+        let snap = short_a.claim_demand(&te_demand(), auto_intent(), "unit-a");
+        short_a.join_background_workers();
+        assert_eq!(snap.state, HostPackReadinessState::NotInstalledAuto);
+        assert!(snap.active_operation.is_none());
+        assert!(snap.operation_id.is_none());
+        assert_eq!(launches_a.load(Ordering::Acquire), 0);
+        assert_eq!(server.total_hits(), 0);
+        assert!(!paths.cache_root.exists());
+        let claim_a = saved_claim(&paths, &scope("inst-claim", "journal-a")).expect("claim a");
+        assert!(claim_a.desired);
+        assert_eq!(
+            claim_a.pending_target_digest.as_deref(),
+            Some(digest.as_str())
+        );
+        drop(short_a);
+
+        // 2. The host path launches exactly one transfer for the same request.
+        let entered = Arc::new(Barrier::new(2));
+        let release = Arc::new(Barrier::new(2));
+        server.set_fault(
+            &r1.weights_key,
+            KeyFault::BarrierAfterPrefix {
+                prefix_bytes: 1024,
+                entered: Arc::clone(&entered),
+                release: Arc::clone(&release),
+            },
+        );
+        let wake_a = Arc::new(RecordingWakeSink::new());
+        let host_a = make("journal-a", wake_a.clone());
+        let host_launches = count_job_launches(&host_a);
+        let _ = host_a.ensure_demand(&te_demand(), auto_intent(), "unit-a");
+        assert_eq!(host_launches.load(Ordering::Acquire), 1);
+        entered.wait();
+
+        // 3. Mid-transfer, another journal's request is saved for itself and joins no job.
+        let short_b = make("journal-b", Arc::new(RecordingWakeSink::new()));
+        let launches_b = count_job_launches(&short_b);
+        let _ = short_b.claim_demand(&te_demand(), auto_intent(), "unit-b");
+        assert_eq!(launches_b.load(Ordering::Acquire), 0);
+        let claim_b = saved_claim(&paths, &scope("inst-claim", "journal-b")).expect("claim b");
+        assert!(claim_b.desired);
+        assert_eq!(
+            claim_b.pending_target_digest.as_deref(),
+            Some(digest.as_str())
+        );
+
+        // 4. The one transfer publishes to both.
+        release.wait();
+        host_a.join_background_workers();
+        assert_eq!(server.hits_for(&r1.weights_key), 1);
+        for mgr in [&host_a, &short_b] {
+            assert_eq!(
+                mgr.probe(&te_demand(), auto_intent()).state,
+                HostPackReadinessState::Ready
+            );
+        }
+        assert_eq!(wake_a.events().len(), 1);
+
+        // 5. A third journal binds the sealed pack in place: no job, no request.
+        let hits = server.total_hits();
+        let short_c = make("journal-c", Arc::new(RecordingWakeSink::new()));
+        let launches_c = count_job_launches(&short_c);
+        let bound = short_c.claim_demand(&te_demand(), auto_intent(), "unit-c");
+        assert_eq!(bound.state, HostPackReadinessState::Ready);
+        assert_eq!(launches_c.load(Ordering::Acquire), 0);
+        assert_eq!(server.total_hits(), hits);
+    }
+
+    #[test]
+    fn claim_demand_refusals_save_no_claim_and_register_no_claimant() {
+        let r1 = standard_r1();
+        let r2 = standard_r2_shared_weights(r1.blobs[&r1.weights_key].clone());
+        let mut blobs = r1.blobs.clone();
+        blobs.extend(r2.blobs.clone());
+        let server = LoopbackOriginServer::start(blobs);
+        let sc = scope("inst-refuse", "journal-a");
+        let make = |paths: &SpeechPackPaths,
+                    descriptor: &FamilyDescriptor,
+                    available: u64,
+                    metered: MeteredConnectionState| {
+            let catalog =
+                SpeechPackCatalog::from_families(vec![descriptor.clone()]).expect("catalog");
+            let mut cfg = HostSpeechPackConfig::new(paths.clone(), sc.clone(), catalog);
+            cfg.headroom_bytes = 4096;
+            cfg.fetch_authority = Arc::new(FixtureFetchAuthority::allow_all());
+            cfg.fetch_transport = Arc::new(LoopbackFetchTransport::new(&server.base_url));
+            cfg.readiness_probe = Arc::new(TrackingProbe::ok());
+            cfg.disk_provider = Arc::new(FixedDisk {
+                available,
+                same_vol: true,
+            });
+            cfg.metered_provider = Arc::new(StaticMeteredProvider(metered));
+            HostSpeechPackManager::new(cfg)
+        };
+        // Refused means: the state file is byte-identical, nobody is registered, nothing launched
+        // and nothing requested.
+        let refused = |label: &str,
+                       paths: &SpeechPackPaths,
+                       mgr: &HostSpeechPackManager,
+                       demand: PackDemand,
+                       expected: HostPackReadinessState| {
+            let before = fs::read(paths.state_file()).ok();
+            let launches = count_job_launches(mgr);
+            server.reset_hits();
+            let snap = mgr.claim_demand(&demand, auto_intent(), "unit-refused");
+            assert_eq!(snap.state, expected, "{label}");
+            assert_eq!(fs::read(paths.state_file()).ok(), before, "{label}");
+            assert_eq!(
+                mgr.active_family_claimant_count(INDIC_600M_EXT2_FAMILY_ID),
+                0,
+                "{label}"
+            );
+            assert_eq!(launches.load(Ordering::Acquire), 0, "{label}");
+            assert_eq!(server.total_hits(), 0, "{label}");
+        };
+        const ROOM: u64 = 50 * 1024 * 1024;
+        let fresh = |tmp: &TempDir| {
+            SpeechPackPaths::new(tmp.path().join("cache"), tmp.path().join("state"))
+        };
+
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = fresh(&tmp);
+        refused(
+            "metered",
+            &paths,
+            &make(
+                &paths,
+                &r1.descriptor,
+                ROOM,
+                MeteredConnectionState::Metered,
+            ),
+            te_demand(),
+            HostPackReadinessState::MeteredHold,
+        );
+        refused(
+            "low disk",
+            &paths,
+            &make(
+                &paths,
+                &r1.descriptor,
+                1024,
+                MeteredConnectionState::Unmetered,
+            ),
+            te_demand(),
+            HostPackReadinessState::LowDisk,
+        );
+
+        // An earlier install that failed its integrity check still stands.
+        server.set_fault(&r1.weights_key, KeyFault::CorruptBody);
+        let mgr = make(
+            &paths,
+            &r1.descriptor,
+            ROOM,
+            MeteredConnectionState::Unmetered,
+        );
+        assert!(
+            mgr.install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .is_err()
+        );
+        server.clear_fault(&r1.weights_key);
+        refused(
+            "earlier integrity failure",
+            &paths,
+            &mgr,
+            te_demand(),
+            HostPackReadinessState::FailedIntegrity,
+        );
+
+        // A revision this journal rolled back from is not asked for again, by this language or by
+        // another in its family. r2 is still sealed on disk, so binding it for `hi` would undo the
+        // rollback for `te` too.
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = fresh(&tmp);
+        for descriptor in [&r1.descriptor, &r2.descriptor] {
+            make(&paths, descriptor, ROOM, MeteredConnectionState::Unmetered)
+                .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+                .expect("install");
+        }
+        let mgr = make(
+            &paths,
+            &r2.descriptor,
+            ROOM,
+            MeteredConnectionState::Unmetered,
+        );
+        mgr.rollback_family(&te_demand(), auto_intent())
+            .expect("roll back to r1");
+        refused(
+            "rolled back, same language",
+            &paths,
+            &mgr,
+            te_demand(),
+            HostPackReadinessState::Ready,
+        );
+        refused(
+            "rolled back, sibling language",
+            &paths,
+            &mgr,
+            hi_demand(),
+            HostPackReadinessState::NotInstalledAuto,
+        );
+
+        // Metered, with a sealed copy on disk that no longer verifies: the reason stays the
+        // connection, not "not installed yet".
+        let tmp = TempDir::new().expect("tempdir");
+        let paths = fresh(&tmp);
+        let other = make_manager(
+            paths.clone(),
+            scope("inst-refuse", "journal-other"),
+            r1.descriptor.clone(),
+            &server.base_url,
+            Arc::new(TrackingProbe::ok()),
+            Arc::new(RecordingWakeSink::new()),
+            Arc::new(FixedDisk {
+                available: ROOM,
+                same_vol: true,
+            }),
+        );
+        other
+            .install_blocking(&te_demand(), MeteredOverride::DeferOnMetered)
+            .expect("other journal installs r1");
+        let weights = other
+            .acquire_generation_lease(&te_demand(), auto_intent())
+            .expect("lease")
+            .generation_dir()
+            .join("indic-conformer-600m.int8.weights");
+        let mut bytes = fs::read(&weights).expect("read weights");
+        bytes[0] ^= 0x55;
+        fs::write(&weights, &bytes).expect("tamper weights");
+        refused(
+            "metered with a damaged sealed copy",
+            &paths,
+            &make(
+                &paths,
+                &r1.descriptor,
+                ROOM,
+                MeteredConnectionState::Metered,
+            ),
+            te_demand(),
+            HostPackReadinessState::MeteredHold,
+        );
     }
 
     #[test]
