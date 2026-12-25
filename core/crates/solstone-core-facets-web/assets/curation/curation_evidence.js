@@ -45,20 +45,22 @@
     return `<span class="ev-meta" title="${escapeHtml(stream)}">${escapeHtml(format.stream(stream))}</span>`;
   }
 
-  // What the moment was, then when. The row leads to it.
+  // What the moment was, then when. The row leads to it, by its stream too:
+  // two recordings can share a segment.
   function renderSample(sample) {
     const field = (name) => String(sample[name] ?? '').trim();
     const [day, segment, title] = [field('day'), field('segment'), field('title')];
     const when = [day && global.JournalFormat.day(day), segment && global.JournalFormat.segmentTimeOfDay(segment)]
       .filter(Boolean).join(META_SEPARATOR);
     const name = escapeHtml(title || when);
-    const href = `/app/memories/${encodeURIComponent(day)}#${encodeURIComponent(segment)}`;
+    const stream = field('stream');
+    const href = `/app/memories/${encodeURIComponent(day)}${stream ? `?stream=${encodeURIComponent(stream)}` : ''}#${encodeURIComponent(segment)}`;
     return '<li class="drawer-evidence-row">' +
       (day && segment
         ? `<a class="drawer-evidence-title" href="${escapeHtml(href)}">${name}</a>`
         : `<span class="drawer-evidence-title">${name}</span>`) +
       (title && when ? `<span class="ev-meta">${escapeHtml(when)}</span>` : '') +
-      sourceHtml(field('stream')) +
+      sourceHtml(stream) +
       '</li>';
   }
 

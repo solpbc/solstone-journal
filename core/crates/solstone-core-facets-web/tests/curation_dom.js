@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const { loadWindowCatalog } = require('../../solstone-core-convey-shell/tests/journal_catalog_dom.js');
+const { loadMoves } = require('../../solstone-core-convey-shell/tests/moves_dom.js');
 
 const manifestDir = process.argv[2];
 assert.ok(manifestDir, 'manifest directory argument is required');
@@ -28,7 +29,7 @@ const curationEvidenceSource = fs.readFileSync(
 );
 
 const agentSuggestionsSource = fs.readFileSync(path.join(manifestDir, 'assets/curation/agent_suggestions.js'), 'utf8');
-const shellSources = ['api.js', 'store.js', 'continuity.js', 'writes.js'].map((name) => new vm.Script(
+const shellSources = ['api.js', 'store.js', 'continuity.js', 'views.js', 'writes.js', 'router.js'].map((name) => new vm.Script(
   fs.readFileSync(path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'),
   { filename: name }
 ));
@@ -176,6 +177,7 @@ class Element {
   }
   get classList() { return { contains: (name) => this.className.split(/\s+/).includes(name) }; }
   get firstElementChild() { return this.children[0] || null; }
+  get href() { return new URL(this.getAttribute('href'), 'http://journal.test/app/curation/').href; }
   getAttributeNames() { return Object.keys(this.attributes); }
   get outerHTML() {
     const attributes = this.getAttributeNames().map((name) => ` ${name}="${escapeForTest(this.getAttribute(name))}"`).join('');
@@ -194,7 +196,11 @@ class Element {
     if (place === 'beforeend') holder.children.slice().forEach((child) => this.appendChild(child));
     else holder.children.slice().forEach((child) => this.insertAdjacentElement(place, child));
   }
-  clear() { this.children.forEach((child) => { child.parentElement = null; }); this.children = []; }
+  clear() {
+    if (this.children.some((child) => child.contains(keyboard.on))) keyboard.on = null;
+    this.children.forEach((child) => { child.parentElement = null; });
+    this.children = [];
+  }
   get className() { return this.getAttribute('class') || ''; }
   set className(value) { this.setAttribute('class', value); }
   get hidden() { return this.hasAttribute('hidden'); }
@@ -345,7 +351,8 @@ function journalOf(payload, cards) {
       }
       if (pathname === '/app/agents/api/suggestions') {
         const wanted = query.get('status').split(',');
-        const items = kept.cards.filter((one) => wanted.includes(one.status));
+        const items = kept.cards.filter((one) => wanted.includes(one.status)
+          && [null, one.agent.source].includes(query.get('agent')));
         return { items: clone(items), agents: [], next_cursor: null };
       }
       assert.strictEqual(pathname, '/app/curation/api/state');
@@ -413,6 +420,8 @@ function journalOf(payload, cards) {
   return journal;
 }
 
+// As the shell does it: the fragment's code runs once and registers, and the view
+// is mounted through the real view contract.
 async function renderWorkspace(payload, { cards = null, holds = null, search = '' } = {}) {
   const journal = journalOf(payload, cards);
   journal.holds = holds;
@@ -424,9 +433,15 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
   Element.prototype.focus = function focus() { keyboard.on = this; };
   const question = { asked: 0, yes: null };
   const returns = [];
+  const connections = [];
   const kept = new Map();
   const events = {};
-  const fire = (type) => { (events[type] || []).slice().forEach((fn) => fn({ type })); };
+  const fire = (type) => { const event = { type }; (events[type] || []).slice().forEach((fn) => fn(event)); };
+  const pageEvents = {};
+  const entries = [{ state: null, href: `http://journal.test/app/curation/${search}` }];
+  let at = 0;
+  const loaded = [];
+  const told = [];
   // The shell's own short waits pass at once; its long ones when a case says.
   const timers = new Map();
   let timer = 0;
@@ -438,7 +453,8 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
   const document = {
     body,
     hidden: false,
-    addEventListener() {},
+    addEventListener(type, fn) { (pageEvents[type] ||= []).push(fn); },
+    removeEventListener(type, fn) { pageEvents[type] = (pageEvents[type] || []).filter((one) => one !== fn); },
     get activeElement() { return keyboard.on || body; },
     createElement: (tag) => new Element(tag),
     querySelector: (selector) => (selector === '[data-curation-root]' ? root : null),
@@ -447,7 +463,22 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
     document,
     console,
     fetch: (url, init) => journal.fetch(url, init),
-    location: { pathname: '/app/curation/', search, hash: '', href: `http://journal.test/app/curation/${search}`, origin: 'http://journal.test' },
+    location: Object.assign(new URL(`http://journal.test/app/curation/${search}`), { assign: (url) => loaded.push(url), replace: (url) => loaded.push(url) }),
+    history: {
+      get state() { return entries[at].state; },
+      pushState(state, _, url) { entries.splice(at + 1); entries.push({}); at += 1; this.replaceState(state, _, url); },
+      replaceState(state, _, url) {
+        if (url) context.location.href = new URL(url, context.location.href).href;
+        entries[at] = { state: clone(state), href: context.location.href };
+      },
+      go(by) {
+        at += by;
+        context.location.href = entries[at].href;
+        setImmediate(() => fire('popstate'));
+      },
+    },
+    __SOL_ENTRY_TABLE__: { views: { curation: { contract: true, scripts: [], styles: [] } } },
+    solShellData: { apps: [{ name: 'curation', label: 'suggestions', workspace_url: '/app/curation/workspace' }] },
     navigator: { userAgent: 'test', onLine: true },
     crypto: require('crypto').webcrypto,
     sessionStorage: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) },
@@ -456,15 +487,14 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
     URL, URLSearchParams, AbortController, AbortSignal, DOMException, Headers, Response, ReadableStream, TextDecoder, performance,
     addEventListener(type, fn) { (events[type] ||= []).push(fn); },
     removeEventListener(type, fn) { events[type] = (events[type] || []).filter((one) => one !== fn); },
-    createViewReady: () => () => {},
-    AppServices: { escapeHtml: escapeForTest, notifications: { show() {} } },
+    AppServices: { escapeHtml: escapeForTest, notifications: { show(notice) { told.push(notice); } } },
     SurfaceState: {
       loading: () => '<p>loading</p>',
       error: () => '<p class="surface-error"></p><button class="surface-state-retry"></button>',
       serverMessageFrom: (err) => err?.serverMessage || '',
     },
     SolQuestion: { async ask() { question.asked += 1; return question.yes; } },
-    appEvents: { linkLost: () => false, onLink: () => () => {}, onConnectionState: () => () => {}, verify: async () => true, listen: () => () => {} },
+    appEvents: { linkLost: () => false, onLink: () => () => {}, onConnectionState: (fn) => { connections.push(fn); return () => {}; }, verify: async () => true, listen: () => () => {} },
     logError() {},
   });
   context.window = context;
@@ -475,16 +505,47 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
   let passed = 0;
   context.elapsed = () => passed;
   vm.runInContext('((real) => { Date.now = () => real() + elapsed(); })(Date.now)', context);
-  shellSources.forEach((script) => script.runInContext(context));
+  shellSources.slice(0, 3).forEach((script) => script.runInContext(context));
+  loadMoves(context);
+  shellSources.slice(3).forEach((script) => script.runInContext(context));
   const { onReturn } = context.solContinuity;
   context.solContinuity = { ...context.solContinuity, onReturn: (fn, options) => { returns.push(fn); return onReturn(fn, options); } };
   vm.runInContext(curationEvidenceSource, context);
   if (cards) vm.runInContext(agentSuggestionsSource, context);
   vm.runInContext(workspaceScript, context);
+  assert.strictEqual(journal.reads.length, 0, 'its code only registers');
+  // The router asks the day as it starts; the dates drawn here are the browser's own.
+  context.JournalClock = { today: () => '20260101' };
+  context.solRouter.start('curation');
+  delete context.JournalClock;
+  await context.SolViews.mount('curation');
   await settle();
   root.page = context;
+  root.loaded = loaded;
+  root.told = told;
+  // A click goes to the view's root, then the page, where the router was first,
+  // and then to what loads a new page.
+  root.click = async (target, more = {}) => {
+    const event = { type: 'click', target, button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...more };
+    if (root.contains(target)) root.listeners.click.forEach((listener) => listener(event));
+    [pageEvents, events].forEach((heard) => (heard.click || []).slice().forEach((listener) => listener(event)));
+    await settle();
+  };
+  root.menu = async (href) => {
+    const link = new Element('a');
+    link.setAttribute('href', href);
+    body.appendChild(link);
+    await root.click(link);
+    link.remove();
+  };
   root.journal = journal;
   root.question = question;
+  // As the shell mounts a view again whose first load failed.
+  context.mountWorkspaceFragment = () => root.arrive();
+  root.connects = async () => {
+    [false, true].forEach((connected) => connections.forEach((fn) => fn({ connected })));
+    await settle();
+  };
   root.comeBack = async () => { returns.forEach((fn) => fn()); await settle(); };
   // As dashboard-lock.js and moves.js do it.
   root.lock = async () => {
@@ -511,6 +572,19 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
     }
   };
   root.unsettled = (state) => context.SolWrites.unsettledText(state);
+  // As the shell does it: another view takes the page, and a later visit starts on this one's markup as it shipped.
+  root.leave = async () => {
+    context.SolViews.register('elsewhere', { mount: (ctx) => ctx.ready('content') });
+    await context.SolViews.mount('elsewhere');
+    await settle();
+  };
+  root.arrive = async () => {
+    root.innerHTML = '';
+    root.listeners = {};
+    await context.SolViews.mount('curation');
+    await settle();
+  };
+  root.goBack = async () => { context.history.go(-1); await settle(); };
   return root;
 }
 
@@ -518,8 +592,7 @@ async function press(root, button) {
   assert.ok(button, 'the button to press is on the page');
   if (button.disabled) return;
   button.focus();
-  root.listeners.click.forEach((listener) => listener({ type: 'click', target: button }));
-  await settle();
+  await root.click(button);
 }
 const act = (scope, name) => scope.querySelector(`[data-action="${name}"]`);
 const change = (root, target) => root.listeners.change.forEach((listener) => listener({ type: 'change', target }));
@@ -695,7 +768,7 @@ test('a moment behind a facet suggestion says what it was, then when, and leads 
   const when = `${format.day(at.day)} · ${format.segmentTimeOfDay(at.segment)}`;
   const words = (html) => (html.match(/>[^<]+</g) || []).map((text) => text.slice(1, -1));
   assert.deepStrictEqual(rows.map(words), [['Planting &lt;the&gt; beds', when, 'LABEL-ONE'], [when], [when], [format.day(at.day)]]);
-  assert.deepStrictEqual(rows.map((row) => row.match(/href="([^"]*)"/)?.[1]), [...Array(3).fill('/app/memories/20260403#120000_300'), undefined]);
+  assert.deepStrictEqual(rows.map((row) => row.match(/href="([^"]*)"/)?.[1]), [...['desk', '_default', 'gone'].map((stream) => `/app/memories/20260403?stream=${stream}#120000_300`), undefined]);
 });
 
 const PAIR_SAMPLES = ['100000_300', '110000_300', '120000_300'].map((segment, index) => ({
@@ -1268,7 +1341,7 @@ asyncTest('of two reads that overlap, an older one never draws over a newer, and
   await settle();
   for (const kind of ['entity_ambiguity_set_aside', 'entity_merge_set_aside', 'speaker_name_variant']) assert.ok(itemOf(root, kind) === null, kind);
 
-  // Two reads of a page that couldn't be loaded: the first to be sent lands last.
+  // A page that couldn't be loaded is loaded again once, however often it is asked.
   const waiting = [];
   let down = true;
   const late = await renderWorkspace(stateWithEveryGroup(), {
@@ -1281,14 +1354,12 @@ asyncTest('of two reads that overlap, an older one never draws over a newer, and
   });
   down = false;
   await late.comeBack();
-  late.journal.kept.state.speaker_items = [];
   await late.comeBack();
-  assert.strictEqual(waiting.length, 2);
-  for (const answer of waiting.reverse()) {
-    answer();
-    await settle();
-    assert.ok(itemOf(late, 'speaker_name_variant') === null && itemOf(late, 'facet_candidate') !== null);
-  }
+  await late.connects();
+  assert.strictEqual(waiting.length, 1);
+  waiting[0]();
+  await settle();
+  assert.ok(itemOf(late, 'speaker_name_variant') !== null);
 });
 
 asyncTest('"show more" passes over nothing after an answer nobody can vouch for, repeats nothing, and stays through a redraw', async () => {
@@ -1330,6 +1401,18 @@ asyncTest('a first load that got no answer is made again when the page is used a
   await root.comeBack();
   assert.strictEqual(root.journal.reads.length, reads + 1);
   assert.ok(itemOf(root, 'speaker_name_variant') === null);
+});
+
+asyncTest('a first load that failed is made again when the live stream connects', async () => {
+  let down = true;
+  const root = await renderWorkspace(populatedState, { holds: () => (down ? jsonReply(500, { error: 'no' }) : null) });
+  assert.ok(root.querySelector('.surface-error') !== null);
+  down = false;
+  await root.connects();
+  assert.strictEqual(root.querySelectorAll('[data-kind="facet_candidate"]').length, 2);
+  const reads = root.journal.reads.length;
+  await root.connects();
+  assert.strictEqual(root.journal.reads.length, reads, 'one that is drawn is not read again for it');
 });
 
 // ---- what agents suggested
@@ -1426,6 +1509,177 @@ asyncTest("a read of the agents' suggestions that got no answer keeps the ones o
   down = false;
   await first.comeBack();
   assert.ok(cardOf(first, 's1') !== null);
+});
+
+// ---- one agent's suggestions, or everyone's
+
+const FROM_ONE = '?agent=abcd1234';
+const OF_ANOTHER = { ...ACCOUNT, id: 's3', agent: { source: 'efgh5678', label: 'another' } };
+const ofAgents = (options) => renderWorkspace(populatedState, { cards: [ACCOUNT, OF_ANOTHER], ...options });
+// What the page shows: its address, whose cards, whether it says it's one
+// agent's, and how many it says wait.
+const shownAgents = (root) => {
+  const group = root.querySelector('[data-review-group="agents"]');
+  return {
+    search: root.page.location.search,
+    cards: group.querySelectorAll('[data-agent-suggestion]').map((node) => node.dataset.suggestionId),
+    filtered: group.querySelector('[data-agent-show-all]') !== null,
+    count: group.querySelector('[data-group-count]').textContent.replace(/\D/g, ''),
+  };
+};
+const ONE = { search: FROM_ONE, cards: ['s1'], filtered: true, count: '1' };
+const EVERYONE = { search: '', cards: ['s1', 's3'], filtered: false, count: '2' };
+const showAll = (root) => press(root, root.querySelector('[data-agent-show-all]'));
+
+test('the fragment declares the view contract and its first reads', () => {
+  assert.ok(workspaceHtml.includes('<!-- view-contract -->'));
+  assert.ok(/<!-- first-read: \/app\/curation\/ -> \/app\/curation\/api\/state\?/.test(workspaceHtml));
+});
+
+asyncTest("every agent's suggestions, and a back to one agent's, are shown without leaving the page", async () => {
+  const root = await ofAgents({ search: FROM_ONE });
+  assert.deepStrictEqual(shownAgents(root), ONE);
+  await showAll(root);
+  assert.deepStrictEqual(shownAgents(root), EVERYONE);
+  assert.strictEqual(root.page.document.activeElement.tagName, 'SUMMARY', 'the link is gone, and the keyboard stays with its group');
+  await root.goBack();
+  assert.deepStrictEqual(shownAgents(root), ONE);
+  await root.menu('/app/curation/');
+  assert.deepStrictEqual(shownAgents(root), EVERYONE, 'as a link from outside the view does');
+  assert.deepStrictEqual(root.loaded, [], 'no page is loaded');
+});
+
+asyncTest('a press that opens a new tab, and a link that leaves the view, are left alone', async () => {
+  const root = await ofAgents({ search: FROM_ONE });
+  await root.click(root.querySelector('[data-agent-show-all]'), { metaKey: true });
+  assert.deepStrictEqual(shownAgents(root), ONE);
+  await root.menu('/app/memories/');
+  assert.deepStrictEqual([root.loaded.map((url) => new URL(url).pathname), shownAgents(root)], [['/app/memories/'], ONE]);
+});
+
+for (const [how, go, before, after] of [
+  ['show all', showAll, ONE, EVERYONE],
+  ['a back', (root) => root.goBack(), EVERYONE, ONE],
+]) {
+  asyncTest(`${how} that can't be read leaves the list, its line, its count and its address as they were`, async () => {
+    const root = await ofAgents({ search: FROM_ONE });
+    if (before === EVERYONE) await showAll(root);
+    root.journal.holds = (url) => (url.startsWith('/app/agents/') ? Promise.reject(new TypeError('Failed to fetch')) : null);
+    await go(root);
+    assert.deepStrictEqual(shownAgents(root), before);
+    root.journal.holds = null;
+    await root.comeBack();
+    assert.deepStrictEqual(shownAgents(root), before, 'a read of the page keeps to the list that is shown');
+    if (before === ONE) await showAll(root);
+    else await root.menu(`/app/curation/${FROM_ONE}`);
+    assert.deepStrictEqual(shownAgents(root), after);
+  });
+}
+
+asyncTest("a read of one agent's list that comes after show all isn't shown as everyone's", async () => {
+  const root = await ofAgents({ search: FROM_ONE });
+  const waiting = [];
+  root.journal.holds = (url) => (url.includes('agent=abcd1234') ? new Promise((resolve) => {
+    waiting.push(() => resolve(jsonReply(200, root.journal.read(url))));
+  }) : null);
+  await root.comeBack();
+  assert.strictEqual(waiting.length, 2);
+  await showAll(root);
+  assert.deepStrictEqual(shownAgents(root), EVERYONE);
+  waiting.forEach((go) => go());
+  await settle();
+  assert.deepStrictEqual(shownAgents(root), EVERYONE);
+});
+
+asyncTest('show all draws only the agents group again, and a back leaves out what was said of another agent', async () => {
+  const root = await renderWorkspace(stateWithEveryGroup(), { cards: [ACCOUNT, OF_ANOTHER], search: FROM_ONE });
+  const other = itemOf(root, 'facet_candidate');
+  await showAll(root);
+  assert.ok(itemOf(root, 'facet_candidate') === other, 'only the agents group is drawn again');
+  await press(root, act(cardOf(root, 's3'), 'agent-dismiss'));
+  await root.goBack();
+  assert.deepStrictEqual(shownAgents(root), ONE, "another agent's receipt isn't among this one's");
+});
+
+asyncTest('a view that was left draws and hears nothing, and a later visit starts afresh', async () => {
+  const root = await renderWorkspace(stateWithEveryGroup(), { cards: [ACCOUNT, SAME_PERSON] });
+  const pick = cardOf(root, 's2').querySelectorAll('input')[1];
+  pick.checked = true;
+  change(root, pick);
+  root.journal.mode = 'held';
+  await press(root, act(itemOf(root, 'facet_candidate'), 'facet-dismiss'));
+  await root.leave();
+  const left = root.outerHTML;
+  const reads = root.journal.reads.length;
+  root.journal.late.forEach((answer) => answer());
+  await root.comeBack();
+  await root.lock();
+  await root.unlock();
+  assert.ok(root.outerHTML === left, 'nothing is drawn');
+  assert.strictEqual(root.journal.reads.length, reads, 'and nothing read');
+  root.journal.mode = null;
+  await root.arrive();
+  assert.strictEqual(root.querySelectorAll('[data-kind="facet_candidate"]').length, 1, 'what was answered on the way out is answered');
+  assert.deepStrictEqual(cardOf(root, 's2').querySelectorAll('input').map((one) => one.checked), [true, false]);
+  await press(root, act(itemOf(root, 'facet_candidate'), 'facet-dismiss'));
+  assert.ok(itemOf(root, 'facet_candidate') === null, 'one press is one answer');
+  assert.strictEqual(root.journal.sent.length, 2);
+});
+
+asyncTest('a change the journal makes only after the owner is back is shown at the next return, and made once', async () => {
+  const root = await renderWorkspace(stateWithEveryGroup());
+  const waiting = () => root.querySelectorAll('[data-kind="facet_candidate"]').length;
+  const before = waiting();
+  root.journal.mode = 'late';
+  await press(root, act(itemOf(root, 'facet_candidate'), 'facet-dismiss'));
+  await root.leave();
+  await root.arrive();
+  assert.strictEqual(waiting(), before, 'the journal still has it open');
+  root.journal.late.forEach((answer) => answer());
+  await settle();
+  await root.comeBack();
+  assert.strictEqual(waiting(), before - 1);
+  assert.deepStrictEqual([root.journal.commits, root.journal.sent.length], [1, 1]);
+});
+
+asyncTest('an answer for several that the owner leaves partway says the rest were not sent', async () => {
+  const state = stateWithEveryGroup();
+  const [group] = state.ambiguity_groups;
+  group.members.push({ ...group.members[0], ambiguity_id: 'amb-3' });
+  const root = await renderWorkspace(state);
+  root.journal.mode = 'held';
+  await press(root, act(itemOf(root, 'ambiguity_group'), 'ambiguity-dismiss'));
+  assert.strictEqual(root.journal.sent.length, 1);
+  await root.leave();
+  assert.deepStrictEqual(root.told.map((notice) => notice.title), [root.unsettled('not_sent')]);
+  assert.ok(root.told[0].message.includes('Jordan'), root.told[0].message);
+  root.journal.late.forEach((answer) => answer());
+  await settle();
+  assert.strictEqual(root.journal.sent.length, 1);
+});
+
+asyncTest("one agent's address, opened before the page could draw, never shows everyone's cards", async () => {
+  let failing = (url) => url.startsWith('/app/curation/api/state');
+  const root = await ofAgents({ holds: (url) => (failing(url) ? Promise.reject(new TypeError('Failed to fetch')) : null) });
+  assert.ok(root.querySelector('.surface-error') !== null);
+  failing = (url) => url.includes('agent=abcd1234');
+  await root.menu(`/app/curation/${FROM_ONE}`);
+  const { cards } = shownAgents(root);
+  assert.deepStrictEqual(cards, []);
+});
+
+asyncTest('a facet made as the owner leaves is not said to be unsaved for a second spelling of its name', async () => {
+  const twin = { ...populatedState.facet_items[0] };
+  const spelled = twin.name.toUpperCase() === twin.name ? twin.name.toLowerCase() : twin.name.toUpperCase();
+  const root = await renderWorkspace({ ...populatedState, facet_items: [twin, { ...twin, key: `${twin.key}-twin`, name: spelled }] });
+  assert.strictEqual(root.querySelectorAll('[data-kind="facet_candidate"]').length, 1, 'one row for both');
+  root.journal.mode = 'held';
+  await press(root, act(itemOf(root, 'facet_candidate'), 'facet-accept'));
+  assert.strictEqual(root.journal.sent.length, 1);
+  await root.leave();
+  root.journal.late.forEach((answer) => answer());
+  await settle();
+  assert.deepStrictEqual(root.told, []);
 });
 
 // ---- the dashboard's lock, and the one read each return makes

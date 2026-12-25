@@ -5,8 +5,31 @@
 // part of a card comes from the journal except the agent's reason, which is
 // shown as its own words under a line naming the agent. Nothing an agent
 // suggests changes the journal until the owner accepts it here.
-(function (global) {
+(() => {
+const API = '/app/agents/api/suggestions';
+const PAGE = 20;
+const PENDING_STATUS = 'pending';
+const EARLIER_STATUS = 'accepted,dismissed,undone,stale';
+
+// The one agent an address asks about, or '' for every agent.
+const agentIn = (url) => new URL(url, window.location.href).searchParams.get('agent') || '';
+
+function listUrl(status, limit, before, agent) {
+  const params = new URLSearchParams({status, limit: String(limit)});
+  if (before) params.set('before', before);
+  if (agent) params.set('agent', agent);
+  return `${API}?${params}`;
+}
+
+// The first lists an address asks for: what waits, and what was answered.
+window.agentSuggestionLists = (url) => [PENDING_STATUS, EARLIER_STATUS]
+  .map((status) => listUrl(status, PAGE, null, agentIn(url)));
+
+// One visit's own: `ctx` is the suggestions view's, and nothing is kept after it.
+window.startAgentSuggestions = (ctx) => {
   'use strict';
+
+  const global = window;
 
   // --- owner-facing strings ---
   const S = {
@@ -101,13 +124,10 @@
   const SEP = ' · ';
   // --- end owner-facing strings ---
 
-  const API = '/app/agents/api/suggestions';
-  const PAGE = 20;
   const LIST_MAX = 100;
   const LOAD = {bounds: {firstByteMs: 60000, stallMs: 20000}, fresh: true};
 
   const escapeHtml = global.AppServices.escapeHtml;
-  const page = global.SolWrites.page();
 
   function suggestionCount(value) {
     return [['quantity', window.JournalI18n.cardinalQuantity(value)], ['count', String(value)]];
@@ -116,14 +136,6 @@
   function inlineSuggestion(id, args, elements) {
     return window.JournalI18n.renderMarkup(id, args, elements)
       .map(part => typeof part === 'string' ? escapeHtml(part) : part.outerHTML).join('');
-  }
-
-  function agentFilter() {
-    try {
-      return new URLSearchParams(global.location.search).get('agent') || '';
-    } catch (err) {
-      return '';
-    }
   }
 
   function keyOf(agent) {
@@ -502,20 +514,14 @@
   }
 
   // --- state -----------------------------------------------------------------
-  // `wanted` is how many waiting ones the owner has open.
-  const state = {wanted: PAGE, pending: [], earlier: [], agents: [], failed: false, loaded: false, pendingNext: null, earlierNext: null, pendingTotal: null};
+  // `wanted` is how many waiting ones the owner has open, and `agent` whose the
+  // lists are: the address can be ahead of them.
+  const unread = (url) => ({agent: agentIn(url), wanted: PAGE, pending: [], earlier: [], agents: [], failed: false, loaded: false, pendingNext: null, earlierNext: null, pendingTotal: null});
+  const state = unread(global.location.href);
+  const ownPath = global.location.pathname;
   const byId = new Map();
 
-  const PENDING_STATUS = 'pending';
-  const EARLIER_STATUS = 'accepted,dismissed,undone,stale';
-
-  function query(status, limit, before) {
-    const params = new URLSearchParams({status, limit: String(limit)});
-    if (before) params.set('before', before);
-    const agent = agentFilter();
-    if (agent) params.set('agent', agent);
-    return `${API}?${params}`;
-  }
+  const query = (status, limit, before) => listUrl(status, limit, before, state.agent);
 
   let loads = 0;
   let loadedSeq = 0;
@@ -526,25 +532,51 @@
     const earlierLimit = Math.min(Math.max(PAGE, state.earlier.length), LIST_MAX);
     try {
       const [pending, earlier] = await Promise.all([
-        page.read(query(PENDING_STATUS, Math.min(state.wanted, LIST_MAX)), LOAD),
-        page.read(query(EARLIER_STATUS, earlierLimit), LOAD)
+        ctx.read(query(PENDING_STATUS, Math.min(state.wanted, LIST_MAX)), LOAD),
+        ctx.read(query(EARLIER_STATUS, earlierLimit), LOAD)
       ]);
       if (seq < loadedSeq) return;
       loadedSeq = seq;
-      state.pending = Array.isArray(pending?.items) ? pending.items : [];
-      state.earlier = Array.isArray(earlier?.items) ? earlier.items : [];
-      state.agents = Array.isArray(pending?.agents) ? pending.agents : [];
-      state.pendingNext = pending?.next_cursor || null;
-      state.earlierNext = earlier?.next_cursor || null;
-      state.pendingTotal = totalWaiting();
-      state.failed = false;
+      take(pending, earlier);
     } catch (err) {
       global.logError?.(err, {context: 'curation-agent-suggestions'});
-      if (seq < loadedSeq || (loadedSeq && global.readOutcome(err) === 'transient')) return;
+      if (seq < loadedSeq || (state.loaded && global.readOutcome(err) === 'transient')) return;
       state.pending = [];
       state.earlier = [];
       state.failed = true;
+      know();
     }
+  }
+
+  // Turns to the agent, or everyone, an address asks about. What was read for
+  // the one before is not taken any more.
+  function turnTo(url) {
+    Object.assign(state, unread(url));
+    loadedSeq = ++loads;
+  }
+
+  // Reads the lists an address asks about, and answers with what puts them in
+  // place of the ones shown.
+  async function readFor(url, read) {
+    const [pending, earlier] = await Promise.all(global.agentSuggestionLists(url).map((list) => read(list, LOAD)));
+    return () => {
+      turnTo(url);
+      take(pending, earlier);
+    };
+  }
+
+  function take(pending, earlier) {
+    state.pending = Array.isArray(pending?.items) ? pending.items : [];
+    state.earlier = Array.isArray(earlier?.items) ? earlier.items : [];
+    state.agents = Array.isArray(pending?.agents) ? pending.agents : [];
+    state.pendingNext = pending?.next_cursor || null;
+    state.earlierNext = earlier?.next_cursor || null;
+    state.pendingTotal = totalWaiting();
+    state.failed = false;
+    know();
+  }
+
+  function know() {
     state.loaded = true;
     // The lists come a page at a time. One that was answered here and isn't on
     // them is still what the journal last said it was.
@@ -555,7 +587,7 @@
   // The group's count is every waiting suggestion, not just the page shown:
   // the journal reports each agent's waiting count beside the list.
   function totalWaiting() {
-    const source = agentFilter();
+    const source = state.agent;
     const counts = state.agents
       .filter((agent) => !source || agent.source === source)
       .map((agent) => Number(agent.pending_count))
@@ -607,7 +639,7 @@
     button.disabled = true;
     let more;
     try {
-      more = await page.read(query(earlier ? EARLIER_STATUS : PENDING_STATUS, limit, before), LOAD);
+      more = await ctx.read(query(earlier ? EARLIER_STATUS : PENDING_STATUS, limit, before), LOAD);
     } finally {
       button.disabled = false;
     }
@@ -648,7 +680,7 @@
   }
 
   function filteredAgent() {
-    const source = agentFilter();
+    const source = state.agent;
     if (!source) return null;
     return state.agents.find((agent) => agent.source === source)
       || state.pending.concat(state.earlier).map((card) => card.agent).find((agent) => agent?.source === source)
@@ -656,7 +688,7 @@
   }
 
   function showAllHref() {
-    return `${global.location.pathname || '/app/curation/'}${global.location.hash || ''}`;
+    return `${ownPath}${global.location.hash || ''}`;
   }
 
   // The group renders whenever there is anything to say: something waiting,
@@ -757,7 +789,7 @@
           // Under any answer, since another one may be looked up in this.
           const params = new URLSearchParams({status: 'pending,stale,accepted,dismissed,undone', limit: String(LIST_MAX)});
           if (before) params.set('before', before);
-          const read = await page.read(`${API}?${params}`, LOAD);
+          const read = await ctx.read(`${API}?${params}`, LOAD);
           found = read.items.find((item) => String(item.id) === String(card.id)) || null;
           before = read.next_cursor;
         } while (!found && before);
@@ -867,6 +899,7 @@
     const out = (node) => waiting.has(idOf(node));
     // What was said of one stays, with its undo, for as long as it's so.
     const said = (node) => node.dataset.phase && byId.get(idOf(node))?.status === node.dataset.phase;
+    const listed = (node) => !state.agent || byId.get(idOf(node))?.agent?.source === state.agent;
     const box = now.querySelector('.curation-group-items');
     const end = box.querySelector('[data-action="agent-more"][data-list="pending"]') || earlier;
     const ids = cards[0].map(idOf);
@@ -880,7 +913,7 @@
       }
       // One the list no longer has stays in its place: it is answered, or waits
       // there for the reply.
-      if (!said(node) && !out(node)) return;
+      if (!(said(node) && listed(node)) && !out(node)) return;
       const next = cardAfter(cards[1], idOf, {before: ids.slice(0, index), after: ids.slice(index + 1)}) || end;
       if (next) next.insertAdjacentElement('beforebegin', node);
       else box.appendChild(node);
@@ -967,5 +1000,8 @@
     }
   }
 
-  global.CurationAgentSuggestions = {load, groupHtml, keep, handle, pendingCount, setFacetTitles};
-})(window);
+  const showsFor = (url) => agentIn(url) === state.agent;
+
+  return {load, readFor, turnTo, showsFor, groupHtml, keep, handle, pendingCount, setFacetTitles};
+};
+})();

@@ -1,3 +1,5 @@
+<!-- first-read: /app/curation/ -> /app/curation/api/state?limit=20&owner_view=true /app/agents/api/suggestions?status=pending&limit=20 /app/agents/api/suggestions?status=accepted%2Cdismissed%2Cundone%2Cstale&limit=20 -->
+<!-- view-contract -->
 <style>
 .curation-shell {
   display: flex;
@@ -338,16 +340,25 @@
 <script src="/app/curation/static/curation_evidence.js"></script>
 <script src="/app/curation/static/agent_suggestions.js"></script>
 <script>
-let CUR_COPY = {};
-window.CUR_COPY = CUR_COPY;
+(() => {
+  const CURATION_PAGE_SIZE = 20;
+  const statePath = (limit) => `/app/curation/api/state?limit=${limit}&owner_view=true`;
 
-(function() {
-  const reportCurationReady = window.createViewReady('curation');
+  // The page also opens when what the agents suggested can't be read, and says so.
+  window.SolViews.register('curation', {
+    needs: (route, read) => Promise.all([
+      read(statePath(CURATION_PAGE_SIZE)),
+      ...window.agentSuggestionLists(route.pathname + route.search).map((url) => read(url).catch(() => {}))
+    ]),
+    mount: mountCuration
+  });
 
+  // Everything below is one visit's, and goes with it.
+  function mountCuration(ctx) {
+  let CUR_COPY = {};
   const root = document.querySelector('[data-curation-root]');
-  if (!root) return;
   const escapeHtml = window.AppServices.escapeHtml;
-  const page = window.SolWrites.page();
+  const agents = window.startAgentSuggestions?.(ctx);
 
   // G2-35: server-resolved slug -> declared-title map (the same source
   // thinking's runs facet filter reads), refreshed on every state load.
@@ -781,9 +792,7 @@ window.CUR_COPY = CUR_COPY;
   // under `totals`, and the rest from `?group=&offset=`, where the offset is
   // what this page still shows, so suggestions already reviewed here are not
   // skipped. The short ones come whole, and `rest` holds what isn't shown.
-  const CURATION_PAGE_SIZE = 20;
   const CURATION_PAGE_MAX = 200;
-  const statePath = (limit) => `/app/curation/api/state?limit=${limit}&owner_view=true`;
   // A request that never answers (a dropped relay mid-body) would otherwise
   // leave the spinner up for good; past this it falls through to "try again".
   const CURATION_LOAD = {bounds: {firstByteMs: 60000, stallMs: 20000}};
@@ -854,7 +863,7 @@ window.CUR_COPY = CUR_COPY;
     const say = (group, count) => {
       group.querySelector('[data-group-count]').textContent = count > 0 && count <= CURATION_PAGE_SIZE ? `(${formatGroupCount(count)})` : '';
     };
-    const agentsWaiting = window.CurationAgentSuggestions ? window.CurationAgentSuggestions.pendingCount() : 0;
+    const agentsWaiting = agents ? agents.pendingCount() : 0;
     let waiting = 0;
     root.querySelectorAll('[data-review-group]').forEach((group) => {
       const key = group.dataset.reviewGroup;
@@ -868,11 +877,21 @@ window.CUR_COPY = CUR_COPY;
     else lead.textContent = agentsWaiting === 0 ? CUR_COPY.CUR_EMPTY_STATE : '';
   }
 
+  function rememberOpen(group) {
+    group.addEventListener('toggle', () => {
+      if (group.open) {
+        openReviewGroups.add(group.dataset.reviewGroup);
+        if (group.dataset.reviewGroup === 'pair') hydratePairAudio(group);
+      } else {
+        openReviewGroups.delete(group.dataset.reviewGroup);
+      }
+    });
+  }
+
   function renderState(payload) {
     CUR_COPY = payload.copy || {};
-    window.CUR_COPY = CUR_COPY;
     curationFacetTitles = payload.facet_titles || {};
-    window.CurationAgentSuggestions?.setFacetTitles(curationFacetTitles);
+    agents?.setFacetTitles(curationFacetTitles);
     curationTotals = payload.totals || {};
     const facetRows = groupFacetItems(payload.facet_items || []);
     const ambiguityGroups = payload.ambiguity_groups || [];
@@ -890,7 +909,7 @@ window.CUR_COPY = CUR_COPY;
     const held = root.contains(document.activeElement) ? document.activeElement : null;
     markup = {};
     rest = {};
-    const agentGroup = window.CurationAgentSuggestions ? window.CurationAgentSuggestions.groupHtml(openReviewGroups.has('agents')) : '';
+    const agentGroup = agents ? agents.groupHtml(openReviewGroups.has('agents')) : '';
     window.Drawer.preserveOpen(root, () => {
       root.innerHTML = `
         <h1 class="page-title" tabindex="-1">${escapeHtml(CUR_COPY.CUR_HEADING)}</h1>
@@ -910,16 +929,9 @@ window.CUR_COPY = CUR_COPY;
           keepItem(before.get(idOf(item)), item);
         });
         putBack(group, answered.filter((place) => place.group === group.dataset.reviewGroup));
-        if (group.dataset.reviewGroup === 'agents') window.CurationAgentSuggestions.keep(agentsBefore, group, cardAfter);
+        if (group.dataset.reviewGroup === 'agents') agents.keep(agentsBefore, group, cardAfter);
         if (group.open && group.dataset.reviewGroup === 'pair') hydratePairAudio(group);
-        group.addEventListener('toggle', () => {
-          if (group.open) {
-            openReviewGroups.add(group.dataset.reviewGroup);
-            if (group.dataset.reviewGroup === 'pair') hydratePairAudio(group);
-          } else {
-            openReviewGroups.delete(group.dataset.reviewGroup);
-          }
-        });
+        rememberOpen(group);
       });
       const setAsideSummary = root.querySelector('details[data-review-group="set_aside"] > summary');
       if (setAsideSummary && window.JournalClock?.placeNote) {
@@ -932,13 +944,13 @@ window.CUR_COPY = CUR_COPY;
       held.focus({preventScroll: true});
       if (typeof start === 'number') held.setSelectionRange(start, end);
     }
-    reportCurationReady(root.querySelector('[data-review-group]') ? 'content' : 'empty');
+    ctx.ready(root.querySelector('[data-review-group]') ? 'content' : 'empty');
   }
 
   // The agents' suggestions load beside the journal's own; a failure there
   // shows inside its group and never takes the page down.
   function loadAgentSuggestions() {
-    return window.CurationAgentSuggestions ? window.CurationAgentSuggestions.load() : Promise.resolve();
+    return agents ? agents.load() : Promise.resolve();
   }
 
   // The newest read drawn, and how many choices have been saved. A read made
@@ -946,25 +958,17 @@ window.CUR_COPY = CUR_COPY;
   let readSeq = 0;
   let drawnSeq = 0;
   let saved = 0;
-  // The page is behind the journal: a read of it failed.
-  let behind = false;
 
   async function readCurationState(limit) {
     const seq = ++readSeq;
     let payload;
     let from;
-    try {
-      do {
-        from = saved;
-        [payload] = await Promise.all([page.read(statePath(limit), {...CURATION_LOAD, fresh: true}), loadAgentSuggestions()]);
-      } while (from !== saved);
-    } catch (err) {
-      behind = true;
-      throw err;
-    }
+    do {
+      from = saved;
+      [payload] = await Promise.all([ctx.read(statePath(limit), {...CURATION_LOAD, fresh: true}), loadAgentSuggestions()]);
+    } while (from !== saved);
     if (seq < drawnSeq) return null;
     drawnSeq = seq;
-    behind = false;
     return payload;
   }
 
@@ -987,7 +991,7 @@ window.CUR_COPY = CUR_COPY;
     } catch (err) {
       if (drawnSeq) return;
       renderError(err, loadInitialState);
-      reportCurationReady('error');
+      ctx.ready('error');
     }
   }
 
@@ -999,7 +1003,7 @@ window.CUR_COPY = CUR_COPY;
   // What a return has read so far, each address once, and its drawing.
   let returned = null;
   let unlocks = 0;
-  window.addEventListener('sol-dashboard-unlocked', () => { unlocks += 1; });
+  ctx.on(window, 'sol-dashboard-unlocked', () => { unlocks += 1; });
 
   async function drawReturn(mine) {
     for (const look of [...unsure.values()]) await look().catch(() => {});
@@ -1010,16 +1014,14 @@ window.CUR_COPY = CUR_COPY;
 
   loadInitialState();
   // Each return reads the page once more. It waits for a choice that is out or
-  // whose question is open, and shows those that were made after all.
-  page.onReturn(async () => {
+  // whose question is open, and shows those that were made after all. A first
+  // load that failed is the shell's to make again.
+  ctx.onReturn(async () => {
     const before = unlocks;
     while (out) await new Promise((go) => waitingForNone.push(go));
     // An unlock ended them, and has a return of its own.
     if (before !== unlocks) return;
-    if (!drawnSeq) {
-      if (behind) await loadInitialState();
-      return;
-    }
+    if (!drawnSeq) return;
     const mine = returned = {reads: new Map(), state: null};
     mine.drawn = drawReturn(mine);
     try {
@@ -1053,7 +1055,7 @@ window.CUR_COPY = CUR_COPY;
         from = saved;
         offset = listed();
         limit = missing() + itemsIn(group).length - offset;
-        more = await page.read(`/app/curation/api/state?group=${key}&offset=${offset}&limit=${limit}&owner_view=true`, {...CURATION_LOAD, fresh: true});
+        more = await ctx.read(`/app/curation/api/state?group=${key}&offset=${offset}&limit=${limit}&owner_view=true`, {...CURATION_LOAD, fresh: true});
       } while (from !== saved);
       if (!group.isConnected) return [];
       items = more.items;
@@ -1229,7 +1231,7 @@ window.CUR_COPY = CUR_COPY;
   }
 
   function postJson(path, payload, options = {}) {
-    return page.read(path, {
+    return ctx.read(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -1254,7 +1256,7 @@ window.CUR_COPY = CUR_COPY;
     returned = null;
     unsure.delete(subject);
     out += 1;
-    const result = await window.SolWrites.settle(page, {
+    const result = await window.SolWrites.settle(ctx, {
       subject, kind, refused, limitMs,
       intent: JSON.stringify([path, body]),
       first,
@@ -1280,14 +1282,14 @@ window.CUR_COPY = CUR_COPY;
     if (!out) waitingForNone.splice(0).forEach((go) => go());
     if (result.state !== 'unconfirmed') return result;
     if (looked && (!left || no.status === 400)) {
-      window.SolWrites.settled(page, subject);
+      window.SolWrites.settled(ctx, subject);
       return {state: 'refused', error: no};
     }
     const look = async () => {
       const read = await check();
       const made = shown(read) === true;
       if (!(made || left?.(read)) || unsure.get(subject) !== look) return;
-      window.SolWrites.settled(page, subject);
+      window.SolWrites.settled(ctx, subject);
       unsure.delete(subject);
       if (made) late({state: 'saved'});
     };
@@ -1298,7 +1300,7 @@ window.CUR_COPY = CUR_COPY;
   function fresh(path) {
     const before = returned?.reads.get(path);
     if (before) return before;
-    const read = page.read(path, {...CURATION_LOAD, fresh: true});
+    const read = ctx.read(path, {...CURATION_LOAD, fresh: true});
     returned?.reads.set(path, read);
     return read;
   }
@@ -1363,12 +1365,14 @@ window.CUR_COPY = CUR_COPY;
 
   // The choice behind a press. It can stand for several stored suggestions,
   // each its own change, sent in turn; the first one not saved stops the rest.
-  // `made` is told of each that was, and stops the rest with false.
+  // `made` is told of each that was, and stops the rest with false. Only the
+  // first `asked` are what the owner asked for.
   async function answer(button, keys, choiceFor, made, {
-    refuse = (err) => showError(button, plainReason(err))
+    refuse = (err) => showError(button, plainReason(err)), asked = keys.length
   } = {}) {
+    const about = (itemFor(button)?.querySelector('.curation-body') || button.closest('[data-facet-receipt]')?.querySelector('p'))?.textContent.trim();
     startAction(button);
-    for (const key of keys) {
+    for (const [at, key] of keys.entries()) {
       const draw = (result) => {
         if (result.state === 'saved') {
           clearError(button);
@@ -1382,7 +1386,17 @@ window.CUR_COPY = CUR_COPY;
         else if (result.state !== 'dropped') refuse(result.error);
         return false;
       };
-      if (!draw(await choose({...choiceFor(key), late: draw}))) return;
+      const result = await choose({...choiceFor(key), late: draw});
+      if (draw(result)) continue;
+      // The view went meanwhile. What becomes of this one is told by the shared
+      // code; those after it were never sent.
+      if (ctx.disposed && at + (result.unsent ? 0 : 1) < asked) {
+        window.AppServices.notifications.show({
+          app: 'curation', icon: 'triangle-alert', title: window.SolWrites.unsettledText('not_sent'),
+          message: about, dismissible: true, action: ownPath
+        });
+      }
+      return;
     }
   }
 
@@ -1541,7 +1555,7 @@ window.CUR_COPY = CUR_COPY;
       } else if (item.dataset.created) removeItem(item, toldChoice(button));
       else showFacetReceipt(item);
       return !value?.dismissed;
-    });
+    }, create ? {asked: creating ? 1 : 0} : {});
   }
 
   // The stored questions a card's names still stand for.
@@ -1669,7 +1683,7 @@ window.CUR_COPY = CUR_COPY;
   }
 
   root.addEventListener('submit', (event) => {
-    window.CurationAgentSuggestions?.handle(event, agentTools);
+    agents?.handle(event, agentTools);
   });
 
   root.addEventListener('change', (event) => {
@@ -1678,11 +1692,70 @@ window.CUR_COPY = CUR_COPY;
       syncAmbiguityGroupButtons(itemFor(box));
       return;
     }
-    window.CurationAgentSuggestions?.handle(event, agentTools);
+    agents?.handle(event, agentTools);
+  });
+
+  // The agents' group by itself, once its list is another one.
+  function drawAgents() {
+    const was = root.querySelector('[data-review-group="agents"]');
+    const holder = document.createElement('div');
+    holder.innerHTML = agents.groupHtml(openReviewGroups.has('agents'));
+    const now = holder.firstElementChild;
+    if (now) {
+      if (was) was.replaceWith(now);
+      else root.querySelector('[data-curation-list]').prepend(now);
+      agents.keep(was, now, cardAfter);
+      rememberOpen(now);
+    } else {
+      was?.remove();
+    }
+    refreshGroupCounts();
+    focusAfter(now, -1);
+  }
+
+  // One agent's suggestions, or everyone's, is this view's own address. What is
+  // shown stays, with its address, until the other list is here.
+  function showAgents(url, mode) {
+    return ctx.move(url.href, {mode}, async (move) => {
+      if (!drawnSeq) {
+        if (!move.commit()) return;
+        agents.turnTo(url);
+        await loadInitialState();
+        return;
+      }
+      let take;
+      let from;
+      do {
+        from = saved;
+        take = await agents.readFor(url, move.read);
+      } while (from !== saved);
+      if (!move.commit()) return;
+      take();
+      drawAgents();
+    });
+  }
+
+  const ownPath = window.location.pathname;
+  const isOwn = (url) => url.origin === window.location.origin && url.pathname === ownPath
+    && window.location.pathname === ownPath;
+  ctx.on(window, 'popstate', () => {
+    const url = new URL(window.location.href);
+    if (agents && isOwn(url) && !agents.showsFor(url)) showAgents(url, 'pop');
+  });
+  // A link to this view's own path with another agent, here or in the menu,
+  // once the router has left it.
+  ctx.on(document, 'click', (event) => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+    const url = new URL(link.href, window.location.href);
+    if (!agents || !isOwn(url) || url.search === window.location.search) return;
+    event.preventDefault();
+    showAgents(url, 'push');
   });
 
   root.addEventListener('click', (event) => {
-    if (window.CurationAgentSuggestions?.handle(event, agentTools)) return;
+    if (agents?.handle(event, agentTools)) return;
     const button = event.target.closest('[data-action]');
     if (!button) return;
     const item = itemFor(button);
@@ -1897,5 +1970,6 @@ window.CUR_COPY = CUR_COPY;
       }, {refuse: (err) => (combine ? showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED) : showError(button, plainReason(err)))});
     }
   });
+  }
 })();
 </script>
