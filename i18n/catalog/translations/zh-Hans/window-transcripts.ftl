@@ -1057,13 +1057,13 @@ journal.window.health.storage.privacy.changed = 你的 journal 的存储已更�
 
 journal.window.health.storage.privacy.heading = journal 文件夹隐私
 
-journal.window.health.storage.privacy.private = 你的 journal 文件夹在其所在电脑上仅你的账户可访问。
+journal.window.health.storage.privacy.private = 你的 journal 文件夹在其所在电脑上对你的账户是私密的。
 
 journal.window.health.storage.privacy.save.failed = 无法保存你的选择。请重试。
 
 journal.window.health.storage.privacy.unavailable = 无法检查你的 journal 的文件夹隐私。
 
-journal.window.health.storage.privacy.warning = 你的 journal 所在电脑上的其他账户可能可以读取你的 journal。其文件夹无法在这块磁盘上设为仅你的账户可访问。你可以将它留在这块磁盘上，或移到可将文件夹设为私密的磁盘。
+journal.window.health.storage.privacy.warning = 你的 journal 所在电脑上的其他账户可能可以读取你的 journal。其文件夹无法在这块磁盘上设为私密。你可以将它留在这块磁盘上，或移到可将文件夹设为私密的磁盘。
 
 journal.window.health.talent.names.entities.detection.entity.detection = 实体检测
 

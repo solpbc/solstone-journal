@@ -278,7 +278,7 @@ journal.window.agents.byo.off.scope.note = เมื่อปิดโดเม�
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = journal ของคุณยังไม่มีใบรับรอง
 
-journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = ที่อยู่ของคุณเชื่อมต่อกับ journal ผ่านเซิร์ฟเวอร์ของคุณได้ การตรวจสอบนี้ทำงานจากคอมพิวเตอร์ของ journal คุณ หากเอเจนต์ยังเชื่อมต่อไม่ได้ ให้ตรวจสอบไฟร์วอลล์ของเซิร์ฟเวอร์
+journal.window.agents.byo.outside.copy.outside.ok.your.address.reaches.your.journal.through = ที่อยู่ของคุณเชื่อมต่อกับ journal ผ่านเซิร์ฟเวอร์ของคุณได้ การตรวจสอบนี้ทำงานจากคอมพิวเตอร์ของ journal ของคุณ หากเอเจนต์ยังเชื่อมต่อไม่ได้ ให้ตรวจสอบไฟร์วอลล์ของเซิร์ฟเวอร์
 
 journal.window.agents.byo.outside.copy.outside.unreachable.your.address.doesn.t.reach.your = ที่อยู่ของคุณยังเข้าถึง journal ไม่ได้ ตรวจสอบว่าเปิดพอร์ต 443 บนเซิร์ฟเวอร์และในไฟร์วอลล์ของผู้ให้บริการแล้ว
 
@@ -358,9 +358,9 @@ journal.window.agents.connection.again.action = เชื่อมต่อ { $a
 
 journal.window.agents.connection.again.instructions = เพิ่งตั้งค่า { $agent_name } ใหม่หรือย้ายไปอีกอุปกรณ์ใช่ไหม? เชื่อมต่ออีกครั้งจากที่นี่ เอเจนต์จะยังเป็นตัวเดิมพร้อมความทรงจำและสิทธิ์เข้าถึงเดิม ตัวที่เชื่อมต่ออยู่จะหยุดทำงานเมื่อตัวใหม่เชื่อมต่อสำเร็จ
 
-journal.window.agents.connection.agents.on.this.device.and.through = เอเจนต์บนคอมพิวเตอร์ของ journal คุณ และที่เชื่อมต่อผ่าน solstone.me ยังทำงานต่อได้
+journal.window.agents.connection.agents.on.this.device.and.through = เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณ และที่เชื่อมต่อผ่าน solstone.me ยังทำงานต่อได้
 
-journal.window.agents.connection.agents.on.this.device.keep.working = เอเจนต์บนคอมพิวเตอร์ของ journal คุณยังทำงานต่อได้
+journal.window.agents.connection.agents.on.this.device.keep.working = เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณยังทำงานต่อได้
 
 journal.window.agents.connection.agents.through.solstone.me.keep.working = เอเจนต์ที่เชื่อมต่อผ่าน solstone.me ยังทำงานต่อได้
 
@@ -536,15 +536,15 @@ journal.window.agents.local.address.taken = เปิดอยู่ แต่�
 
 journal.window.agents.local.addresses.one.taken = เปิดอยู่ แต่มีอย่างอื่นใช้ที่อยู่หนึ่งของ journal ของคุณอยู่
 
-journal.window.agents.local.taken.address.warning = มีอย่างอื่นบนคอมพิวเตอร์ของ journal คุณใช้ { $address } อยู่ เอเจนต์ที่ใช้ที่อยู่นั้นจะเชื่อมต่อกับสิ่งที่อยู่ที่นั่นแทน journal ของคุณ ซึ่งอาจเป็น journal ภายใต้บัญชีเข้าสู่ระบบอื่นบนคอมพิวเตอร์เครื่องนั้น หรือโปรแกรมที่แอบอ้างเป็น journal ของคุณ จนกว่าปัญหานี้จะหมดไป อย่าใส่รหัสจับคู่ในหน้าที่เปิดผ่าน { $address } และปิดหน้าที่เปิดอยู่ทั้งหมด
+journal.window.agents.local.taken.address.warning = มีอย่างอื่นบนคอมพิวเตอร์ของ journal ของคุณใช้ { $address } อยู่ เอเจนต์ที่ใช้ที่อยู่นั้นจะเชื่อมต่อกับสิ่งที่อยู่ที่นั่นแทน journal ของคุณ ซึ่งอาจเป็น journal ภายใต้บัญชีเข้าสู่ระบบอื่นบนคอมพิวเตอร์เครื่องนั้น หรือโปรแกรมที่แอบอ้างเป็น journal ของคุณ จนกว่าปัญหานี้จะหมดไป อย่าใส่รหัสจับคู่ในหน้าที่เปิดผ่าน { $address } และปิดหน้าที่เปิดอยู่ทั้งหมด
 
 journal.window.agents.local.taken.addresses.warning = { $quantity ->
-   *[other] มีอย่างอื่นบนคอมพิวเตอร์ของ journal คุณใช้ที่อยู่เหล่านี้อยู่ เอเจนต์ที่ใช้ที่อยู่ใดจะเชื่อมต่อกับสิ่งที่อยู่ที่นั่นแทน journal ของคุณ ซึ่งอาจเป็น journal ภายใต้บัญชีเข้าสู่ระบบอื่นบนคอมพิวเตอร์เครื่องนั้น หรือโปรแกรมที่แอบอ้างเป็น journal ของคุณ จนกว่าปัญหานี้จะหมดไป อย่าใส่รหัสจับคู่ในหน้าที่เปิดผ่าน { $addresses } หากมีหน้าเปิดอยู่ ให้ปิด
+   *[other] มีอย่างอื่นบนคอมพิวเตอร์ของ journal ของคุณใช้ที่อยู่ที่ระบุอยู่ เอเจนต์ที่ใช้ที่อยู่ใดจะเชื่อมต่อกับสิ่งที่อยู่ที่นั่นแทน journal ของคุณ ซึ่งอาจเป็น journal ภายใต้บัญชีเข้าสู่ระบบอื่นบนคอมพิวเตอร์เครื่องนั้น หรือโปรแกรมที่แอบอ้างเป็น journal ของคุณ จนกว่าปัญหานี้จะหมดไป อย่าใส่รหัสจับคู่ในหน้าที่เปิดผ่าน { $addresses } หากมีหน้าเปิดอยู่ ให้ปิด
     }
 
 journal.window.agents.me.off.confirm.action = ปิด solstone.me
 
-journal.window.agents.me.off.confirm.body = เอเจนต์บนคอมพิวเตอร์ของ journal คุณ บน wifi หรือ VPN หรือบนโดเมนของคุณเองยังทำงานต่อได้ เอเจนต์ที่เชื่อมต่อกับ journal ผ่าน solstone.me จะเชื่อมต่อไม่ได้ ส่วน journal ของคุณไม่เปลี่ยนแปลง การปิดรายการนี้ที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ
+journal.window.agents.me.off.confirm.body = เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณ บน wifi หรือ VPN หรือบนโดเมนของคุณเองยังทำงานต่อได้ เอเจนต์ที่เชื่อมต่อกับ journal ผ่าน solstone.me จะเชื่อมต่อไม่ได้ ส่วน journal ของคุณไม่เปลี่ยนแปลง การปิดรายการนี้ที่นี่ไม่เปลี่ยนอะไรในหน้าบริการ
 
 journal.window.agents.me.off.receipt = ปิด solstone.me แล้ว ที่อยู่และการจับคู่เอเจนต์ของคุณยังคงอยู่
 
@@ -618,7 +618,7 @@ journal.window.agents.move.byo.relay.agents.count = { $quantity ->
     *[other] คุณเปิด solstone.me ไว้ด้วย มีเอเจนต์เชื่อมต่อผ่านช่องทางนี้ { $agents } ตัว ได้แก่ { $agent_names }
     }
 
-journal.window.agents.network.certificate.agent.variables = ตอนเริ่ม Claude Code ให้ตั้ง { $claude_variable } เป็นไฟล์นั้น สำหรับ Codex CLI ให้ตั้ง { $codex_variable } เป็นไฟล์เดียวกัน เปิดการตรวจสอบ TLS ไว้ ใช้การตั้งค่านี้กับเอเจนต์ที่ต้องใช้ที่อยู่นี้เท่านั้น เอเจนต์จะเชื่อถือใบรับรองทุกใบที่ CA ของ journal ลงนาม การตั้งค่านี้ไม่ได้ทำให้เบราว์เซอร์เชื่อถือ CA หากที่อยู่เครือข่ายของคอมพิวเตอร์ของ journal คุณเปลี่ยน ให้ใช้ที่อยู่ใหม่ CA เดิมจะลงนามในใบรับรองใหม่
+journal.window.agents.network.certificate.agent.variables = ตอนเริ่ม Claude Code ให้ตั้ง { $claude_variable } เป็นไฟล์นั้น สำหรับ Codex CLI ให้ตั้ง { $codex_variable } เป็นไฟล์เดียวกัน เปิดการตรวจสอบ TLS ไว้ ใช้การตั้งค่านี้กับเอเจนต์ที่ต้องใช้ที่อยู่นี้เท่านั้น เอเจนต์จะเชื่อถือใบรับรองทุกใบที่ CA ของ journal ลงนาม การตั้งค่านี้ไม่ได้ทำให้เบราว์เซอร์เชื่อถือ CA หากที่อยู่เครือข่ายของคอมพิวเตอร์ของ journal ของคุณเปลี่ยน ให้ใช้ที่อยู่ใหม่ CA เดิมจะลงนามในใบรับรองใหม่
 
 journal.window.agents.notice.connected.body = หากคุณเป็นคนเชื่อมต่อ ก็ไม่ต้องทำอะไร หากไม่ได้เชื่อมต่อเอง ให้ยกเลิกการเชื่อมต่อในหน้าเอเจนต์
 
@@ -807,7 +807,7 @@ journal.window.agents.section.heading.paused = หยุดไว้ชั่ว
 
 journal.window.agents.section.heading.suggestions = ข้อเสนอแนะ
 
-journal.window.agents.section.heading.turn.off.agents.on.this.device = ปิดเอเจนต์บนคอมพิวเตอร์ของ journal คุณไหม?
+journal.window.agents.section.heading.turn.off.agents.on.this.device = ปิดเอเจนต์บนคอมพิวเตอร์ของ journal ของคุณไหม?
 
 journal.window.agents.section.heading.turn.off.agents.on.your.network = ปิดการเข้าถึงของเอเจนต์บนเครือข่ายของคุณไหม?
 
@@ -843,7 +843,7 @@ journal.window.agents.service.offline = journal ของคุณออฟไ�
 
 journal.window.agents.service.retrying = journal จะลองต่อไปเอง
 
-journal.window.agents.service.services.unavailable = คอมพิวเตอร์ของ journal คุณเชื่อมต่อกับ { $slot1 } ไม่ได้ จะลองอีกครั้งเมื่อบริการเริ่มทำงานใหม่
+journal.window.agents.service.services.unavailable = คอมพิวเตอร์ของ journal ของคุณเชื่อมต่อกับ { $slot1 } ไม่ได้ จะลองอีกครั้งเมื่อบริการเริ่มทำงานใหม่
 
 journal.window.agents.service.subscription = { $slot1 } ยังไม่เปิดใช้ journal จะลองต่อไปเอง เปิดใช้งานให้เสร็จในหน้าบริการ
 
@@ -915,7 +915,7 @@ journal.window.agents.status.text.on.but.solstone.me.didn.t = เปิดอย
 
 journal.window.agents.status.text.on.but.something.else.has.the = เปิดอยู่ แต่มีอย่างอื่นใช้ที่อยู่นี้อยู่
 
-journal.window.agents.status.text.on.but.this.device.isn.t = เปิดอยู่ แต่คอมพิวเตอร์ของ journal คุณไม่ได้อยู่บนเครือข่ายที่ journal ใช้ได้
+journal.window.agents.status.text.on.but.this.device.isn.t = เปิดอยู่ แต่คอมพิวเตอร์ของ journal ของคุณไม่ได้อยู่บนเครือข่ายที่ journal ใช้ได้
 
 journal.window.agents.status.text.on.but.your.journal.can.t = เปิดอยู่ แต่ journal อ่านที่อยู่บนคอมพิวเตอร์ของ journal ไม่ได้
 
@@ -1029,9 +1029,9 @@ journal.window.agents.visible.text.agents.on.other.devices.on.your = เอเ�
 
 journal.window.agents.visible.text.agents.on.the.same.device.as = เอเจนต์บนอุปกรณ์เดียวกับ journal ของคุณ
 
-journal.window.agents.visible.text.agents.on.this.device.can.t = เอเจนต์บนคอมพิวเตอร์ของ journal คุณเชื่อมต่อกับ journal ไม่ได้ เอเจนต์ที่เชื่อมต่อไว้และสิ่งที่แต่ละตัวเข้าถึงได้ยังคงอยู่สำหรับตอนที่คุณเปิดกลับ
+journal.window.agents.visible.text.agents.on.this.device.can.t = เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณเชื่อมต่อกับ journal ไม่ได้ เอเจนต์ที่เชื่อมต่อไว้และสิ่งที่แต่ละตัวเข้าถึงได้ยังคงอยู่สำหรับตอนที่คุณเปิดกลับ
 
-journal.window.agents.visible.text.agents.on.this.device.stop.reaching = เอเจนต์บนคอมพิวเตอร์ของ journal คุณจะเชื่อมต่อกับ journal ไม่ได้ภายในไม่กี่วินาที
+journal.window.agents.visible.text.agents.on.this.device.stop.reaching = ภายในไม่กี่วินาที เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณจะเลิกเชื่อมต่อกับ journal ของคุณ
 
 journal.window.agents.visible.text.agents.on.your.network = เอเจนต์บนเครือข่ายของคุณ
 
@@ -1043,7 +1043,7 @@ journal.window.agents.visible.text.an.agent.anywhere.through.solstone.me = เ�
 
 journal.window.agents.visible.text.an.agent.on.another.device.on = เอเจนต์บนอุปกรณ์อื่นใน wifi หรือ VPN ของคุณ · ใช้ที่อยู่ในเครือข่ายเดียวกับอุปกรณ์นั้น
 
-journal.window.agents.visible.text.an.agent.that.uses.it.reaches = เอเจนต์ที่ใช้ที่อยู่นี้จะเชื่อมต่อกับสิ่งที่อยู่ที่นั่นแทน journal ของคุณ ซึ่งอาจเป็น journal ภายใต้บัญชีเข้าสู่ระบบอื่นบนคอมพิวเตอร์ของ journal คุณ หรือโปรแกรมที่แอบอ้างเป็น journal ของคุณ
+journal.window.agents.visible.text.an.agent.that.uses.it.reaches = เอเจนต์ที่ใช้ที่อยู่นี้จะเชื่อมต่อกับสิ่งที่อยู่ที่นั่นแทน journal ของคุณ ซึ่งอาจเป็น journal ภายใต้บัญชีเข้าสู่ระบบอื่นบนคอมพิวเตอร์ของ journal ของคุณ หรือโปรแกรมที่แอบอ้างเป็น journal ของคุณ
 
 journal.window.agents.visible.text.and = และ
 
@@ -1077,7 +1077,7 @@ journal.window.agents.visible.text.from.the.device.running.your.journal = จา
 
 journal.window.agents.visible.text.how.your.agents.reach.your.journal = วิธีที่เอเจนต์ของคุณเข้าถึง journal ของคุณ
 
-journal.window.agents.visible.text.if.another.device.can.t.reach = หากอุปกรณ์อื่นเชื่อมต่อไม่ได้ ให้ตรวจสอบว่าไฟร์วอลล์บนคอมพิวเตอร์ของ journal คุณบล็อกการเชื่อมต่อขาเข้าอยู่หรือไม่
+journal.window.agents.visible.text.if.another.device.can.t.reach = หากอุปกรณ์อื่นเชื่อมต่อไม่ได้ ให้ตรวจสอบว่าไฟร์วอลล์บนคอมพิวเตอร์ของ journal ของคุณบล็อกการเชื่อมต่อขาเข้าอยู่หรือไม่
 
 journal.window.agents.visible.text.if.the.device.running.your.journal = ถ้าอุปกรณ์ที่เปิด journal ของคุณใช้ OpenSSH ควบคู่กันได้ ให้ส่งต่อพอร์ต TCP 443 จากเซิร์ฟเวอร์สาธารณะที่คุณควบคุมมายังที่อยู่นี้ โดยคงข้อมูลที่เข้ารหัสไว้เหมือนเดิม
 
@@ -1151,21 +1151,21 @@ journal.window.agents.visible.text.the.open.code.no.longer.works = รหัส�
 
 journal.window.agents.visible.text.the.part.of.your.journal.that = ส่วนของ journal ที่ให้เอเจนต์เชื่อมต่อไม่ได้ทำงาน ที่อยู่เหล่านี้จึงปิดอยู่
 
-journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = ส่วนของ journal ที่ให้บริการเอเจนต์ไม่ได้ทำงาน เอเจนต์บนคอมพิวเตอร์ของ journal คุณจึงเชื่อมต่อไม่ได้
+journal.window.agents.visible.text.the.part.of.your.journal.that.variant2 = ส่วนของ journal ที่ให้บริการเอเจนต์ไม่ได้ทำงาน เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณจึงเชื่อมต่อไม่ได้
 
 journal.window.agents.visible.text.the.relay.sol.pbc.runs.sees = รีเลย์ที่ { $slot1 } ดำเนินการเห็นที่อยู่เครือข่ายของทั้งสองฝั่ง เวลาที่เชื่อมต่อ และปริมาณข้อมูลที่ผ่าน กฎสาธารณะสำหรับที่อยู่ของคุณให้เฉพาะ journal ขอใบรับรองของที่อยู่นั้นได้ รีเลย์ขอไม่ได้ ผู้ที่ควบคุมชื่อ solstone.me (ปัจจุบันคือ { $slot2 } และ Cloudflare) สามารถเปลี่ยนกฎ ขอใบรับรองเอง และอ่านสิ่งที่เอเจนต์อ่านได้ { $slot3 } ไม่ได้ทำเช่นนั้น โดยปกติใบรับรองใหม่จะปรากฏในบันทึกใบรับรองสาธารณะ ผู้ที่เห็นข้อมูลยืนยันตัวตนด้วยวิธีนั้นจะเข้าถึง journal ได้จนกว่าคุณจะตัดการเชื่อมต่อเอเจนต์ หากเป็นคีย์ที่คุณสร้าง จะเข้าถึงได้จนกว่าคุณจะเพิกถอนคีย์
 
 journal.window.agents.visible.text.the.server.s.openssh.must.let = OpenSSH บนเซิร์ฟเวอร์ต้องให้การส่งต่อนี้รับการเชื่อมต่อแบบสาธารณะที่พอร์ต 443 ได้ ตั้ง GatewayPorts เป็น yes และใช้บัญชีที่รับการเชื่อมต่อที่พอร์ตนี้ได้
 
-journal.window.agents.visible.text.these.addresses.can.change.when.this = ที่อยู่เหล่านี้อาจเปลี่ยนเมื่อคอมพิวเตอร์ของ journal คุณเข้าร่วมเครือข่ายอีกครั้ง หากเปลี่ยน ให้แจ้งที่อยู่ใหม่กับเอเจนต์ คุณอาจต้องเชื่อมต่ออีกครั้งด้วยรหัสจับคู่ใหม่
+journal.window.agents.visible.text.these.addresses.can.change.when.this = ที่อยู่เหล่านี้อาจเปลี่ยนเมื่อคอมพิวเตอร์ของ journal ของคุณเข้าร่วมเครือข่ายอีกครั้ง หากเปลี่ยน ให้แจ้งที่อยู่ใหม่กับเอเจนต์ คุณอาจต้องเชื่อมต่ออีกครั้งด้วยรหัสจับคู่ใหม่
 
 journal.window.agents.visible.text.this.address.goes.into.public.certificate = ที่อยู่นี้จะอยู่ในบันทึกใบรับรองสาธารณะอย่างถาวร
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = รหัสนี้ปิดแล้ว หากป้อนรหัสไปแล้ว ให้ทำต่อจนเสร็จที่หน้าของ journal ในเบราว์เซอร์
 
-journal.window.agents.visible.text.this.device.has.no.local.network = ตอนนี้คอมพิวเตอร์ของ journal คุณไม่มีที่อยู่เครือข่ายภายในหรือ VPN ที่ journal ใช้ได้ journal ใช้เฉพาะที่อยู่เครือข่ายภายในและ VPN ไม่ใช้ที่อยู่สาธารณะหรือสายที่ต่อระหว่างอุปกรณ์ 2 เครื่องโดยตรง เมื่อคอมพิวเตอร์เครื่องนั้นเข้าร่วมเครือข่ายที่ใช้ได้ journal จะเปิดที่อยู่เอง
+journal.window.agents.visible.text.this.device.has.no.local.network = ตอนนี้คอมพิวเตอร์ของ journal ของคุณไม่มีที่อยู่เครือข่ายภายในหรือ VPN ที่ journal ใช้ได้ journal ใช้เฉพาะที่อยู่เครือข่ายภายในและ VPN ไม่ใช้ที่อยู่สาธารณะหรือสายที่ต่อระหว่างอุปกรณ์ 2 เครื่องโดยตรง เมื่อคอมพิวเตอร์เครื่องนั้นเข้าร่วมเครือข่ายที่ใช้ได้ journal จะเปิดที่อยู่เอง
 
-journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = ตอนนี้คอมพิวเตอร์ของ journal คุณเชื่อมต่อกับ solstone.me ไม่ได้ เอเจนต์จึงเชื่อมต่อกับ journal ผ่านช่องทางนี้ไม่ได้ journal จะลองต่อไปเอง
+journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = ตอนนี้คอมพิวเตอร์ของ journal ของคุณเชื่อมต่อกับ solstone.me ไม่ได้ เอเจนต์จึงเชื่อมต่อกับ journal ผ่านช่องทางนี้ไม่ได้ journal จะลองต่อไปเอง
 
 journal.window.agents.visible.text.this.isn.t.available.in.this = ยังใช้ไม่ได้ใน journal รุ่นนี้
 
@@ -1179,7 +1179,7 @@ journal.window.agents.visible.text.two.records.at.your.dns.host = สองร�
 
 journal.window.agents.visible.text.until.it.can.these.addresses.stay = ที่อยู่เหล่านี้จะยังปิดอยู่จนกว่า journal จะอ่านได้ เอเจนต์ที่เชื่อมต่อและสิทธิ์ของแต่ละตัวยังคงเดิม
 
-journal.window.agents.visible.text.until.it.can.this.stays.as = การตั้งค่านี้จะคงเดิมจนกว่า journal จะอ่านได้ และตอนนี้เอเจนต์บนคอมพิวเตอร์ของ journal คุณเชื่อมต่อกับ journal ไม่ได้ เอเจนต์ที่เชื่อมต่อไว้และสิ่งที่แต่ละตัวเข้าถึงได้ไม่เปลี่ยนแปลง
+journal.window.agents.visible.text.until.it.can.this.stays.as = การตั้งค่านี้จะคงเดิมจนกว่า journal จะอ่านได้ และตอนนี้เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณเชื่อมต่อกับ journal ไม่ได้ เอเจนต์ที่เชื่อมต่อไว้และสิ่งที่แต่ละตัวเข้าถึงได้ไม่เปลี่ยนแปลง
 
 journal.window.agents.visible.text.until.this.clears.don.t.enter = จนกว่าจะแก้ไขได้ อย่าใส่รหัสจับคู่ในหน้าที่เปิดผ่านที่อยู่นี้ และปิดหน้าที่เปิดอยู่ทั้งหมด
 
@@ -1233,7 +1233,7 @@ journal.window.agents.visible.text.your.journal.s.certificate.for.these = ใบ
 
 journal.window.agents.visible.text.your.journal.s.settings.file.has = ไฟล์การตั้งค่าของ journal มีค่าที่อ่านความหมายไม่ได้ จึงปิดตัวเลือกนี้ไว้ หากเปิดใช้ ค่านั้นจะถูกแทนที่
 
-journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = ไฟล์การตั้งค่าของ journal มีค่าที่ไม่เข้าใจสำหรับรายการนี้ เอเจนต์บนคอมพิวเตอร์ของ journal คุณจึงเชื่อมต่อไม่ได้ การเปิดรายการนี้จะแทนที่ค่านั้น
+journal.window.agents.visible.text.your.journal.s.settings.file.has.variant2 = ไฟล์การตั้งค่าของ journal มีค่าที่ไม่เข้าใจสำหรับรายการนี้ เอเจนต์บนคอมพิวเตอร์ของ journal ของคุณจึงเชื่อมต่อไม่ได้ การเปิดรายการนี้จะแทนที่ค่านั้น
 
 journal.window.agents.visible.text.your.server = เซิร์ฟเวอร์ของคุณ
 
@@ -1317,9 +1317,9 @@ journal.window.agents.window.explanation.sol.pbc.is.never.in.the = เส้น�
 
 journal.window.agents.window.explanation.something.else.is.using.it = มีอย่างอื่นใช้อยู่
 
-journal.window.agents.window.explanation.something.else.on.this.device.is = มีอย่างอื่นบนคอมพิวเตอร์ของ journal คุณใช้ที่อยู่ของ journal สำหรับเอเจนต์อยู่
+journal.window.agents.window.explanation.something.else.on.this.device.is = มีอย่างอื่นบนคอมพิวเตอร์ของ journal ของคุณใช้ที่อยู่ของ journal สำหรับเอเจนต์อยู่
 
-journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = มีอย่างอื่นบนคอมพิวเตอร์ของ journal คุณใช้หนึ่งในที่อยู่ของ journal สำหรับเอเจนต์บนเครือข่ายของคุณอยู่
+journal.window.agents.window.explanation.something.else.on.this.device.is.variant2 = มีอย่างอื่นบนคอมพิวเตอร์ของ journal ของคุณใช้หนึ่งในที่อยู่ของ journal สำหรับเอเจนต์บนเครือข่ายของคุณอยู่
 
 journal.window.agents.window.explanation.the.device.running.your.journal = อุปกรณ์ที่เปิด journal ของคุณ
 
@@ -1335,7 +1335,7 @@ journal.window.agents.window.explanation.this.isn.t.available.on.windows = ย�
 
 journal.window.agents.window.explanation.this.memory.couldn.t.be.read = อ่านความทรงจำนี้ไม่ได้
 
-journal.window.agents.window.explanation.turn.off.agents.on.this.device = ปิดเอเจนต์บนคอมพิวเตอร์ของ journal คุณ
+journal.window.agents.window.explanation.turn.off.agents.on.this.device = ปิดเอเจนต์บนคอมพิวเตอร์ของ journal ของคุณ
 
 journal.window.agents.window.explanation.use.this.address.only.for.an = ใช้ที่อยู่นี้เฉพาะกับเอเจนต์บนอุปกรณ์ที่เปิด journal ของคุณ หากเป็นเอเจนต์บนอุปกรณ์อื่น ให้เปิดการเข้าถึงของเอเจนต์บนเครือข่ายและใช้ที่อยู่เครือข่าย
 
@@ -3903,7 +3903,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = สถานะบนเครื่องเปลี่ยนแล้ว ให้ตรวจสอบอีกครั้ง
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = เริ่มการคิดบนเครื่องบนคอมพิวเตอร์ของ journal คุณไม่ได้
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = การคิดบนเครื่องเริ่มบนคอมพิวเตอร์ของ journal ของคุณไม่ได้
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = model ต้องเป็นสตริงที่ไม่ว่าง
 
@@ -4641,4 +4641,4 @@ journal.window.agents.memory.receipt.erase.when = { $when ->
 
 journal.window.thinking.lane.switch.local.from.endpoint = การประมวลผลจะทำงานบนคอมพิวเตอร์ของ journal ของคุณโดยตรง เอนด์พอยต์ของคุณจะยังบันทึกไว้ สลับกลับได้ทุกเมื่อ
 
-journal.window.thinking.chatgpt.store.unavailable = ตอนนี้ journal ของคุณเปิดข้อมูลการลงชื่อเข้าใช้ ChatGPT ไม่ได้ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง หากยังเกิดขึ้นอีก ให้ตรวจสอบว่าตัวเก็บคีย์บนคอมพิวเตอร์ของ journal คุณ เช่น พวงกุญแจบน linux กำลังทำงานและปลดล็อกอยู่
+journal.window.thinking.chatgpt.store.unavailable = ตอนนี้ journal ของคุณเปิดข้อมูลการลงชื่อเข้าใช้ ChatGPT ไม่ได้ โหลดหน้านี้ใหม่เพื่อลองอีกครั้ง หากยังเกิดขึ้นอีก ให้ตรวจสอบว่าตัวเก็บคีย์บนคอมพิวเตอร์ของ journal ของคุณ เช่น พวงกุญแจบน linux กำลังทำงานและปลดล็อกอยู่

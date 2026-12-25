@@ -526,7 +526,7 @@ journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = 打开
 
 journal.window.backup.copy.operation.reason.labels.backup.only.held = 你的备份留着你的一部分媒体的唯一副本，所以没有做任何备份更改。先恢复全部内容，然后重试。
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = 你的备份留着一些较早媒体的唯一副本，这些媒体无法与你 journal 中的录制文件匹配，因此无法恢复，也没有对备份做任何更改。如果你的 journal 被移动或复制过，把缺失的那些天放回去，然后重试。
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = 你的备份留着一些较早媒体的唯一副本，这些媒体无法与你的 journal 中的录制文件匹配，因此无法恢复，也没有对备份做任何更改。如果你的 journal 被移动或复制过，把缺失的那些天放回去，然后重试。
 
 journal.window.backup.copy.operation.reason.labels.backup.operation.failed = 未能完成此操作。重试；如果再次发生，获取帮助。
 
@@ -4831,10 +4831,10 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = 隐藏此提示
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    *[other] 恢复你的 journal 时，有 { $files } 个文件没有恢复过来，你的 journal 无法判断它们是不是有意移除的。获取帮助以查找这些文件，在此之前保留你的备份存储：它们可能仍在那里。
+    *[other] 恢复你的 journal 时，有 { $files } 个文件没有恢复过来，你的 journal 无法判断它们是不是有意移除的。获取帮助以查找这些文件，在找回它们之前一直保留你的备份存储：它们可能仍在那里。
 }
 
-journal.window.backup.restored.untold.unknown = 恢复你的 journal 时，无法检查是否有文件缺失。获取帮助以查找缺失的文件，在此之前保留你的备份存储：它们可能仍在那里。
+journal.window.backup.restored.untold.unknown = 恢复你的 journal 时，无法检查是否有文件缺失。获取帮助以查找缺失的文件，在找回它们之前一直保留你的备份存储：它们可能仍在那里。
 
 journal.window.export.err.busy.body = 另一份副本正在准备或下载中。完成后重试。
 

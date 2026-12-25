@@ -3224,7 +3224,7 @@ journal.window.settings.trash.backup.stays.count = { $quantity ->
 
 }
 
-journal.window.settings.trash.backup.storage.refused = 存储拒绝了，或报告已删除但仍保留了它们。如果你的 journal 使用的存储密钥无法删除文件，为它授予该权限。
+journal.window.settings.trash.backup.storage.refused = 存储拒绝了，或答应了却仍留着它们。如果你的 journal 使用的存储密钥无法删除文件，为它授予该权限。
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
     *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容。你的 journal 无法确认它们的副本是否已从你的存储桶中删除。

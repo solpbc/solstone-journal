@@ -1051,7 +1051,7 @@ journal.window.health.status.working = กำลังทำงาน…
 
 journal.window.health.storage.privacy.accept = เก็บไว้ในไดรฟ์นี้
 
-journal.window.health.storage.privacy.accepted = คุณเลือกเก็บ journal ไว้ในไดรฟ์นี้ ซึ่งบัญชีอื่นบนคอมพิวเตอร์ของ journal คุณอาจอ่านได้
+journal.window.health.storage.privacy.accepted = คุณเลือกเก็บ journal ไว้ในไดรฟ์นี้ ซึ่งบัญชีอื่นบนคอมพิวเตอร์ของ journal ของคุณอาจอ่านได้
 
 journal.window.health.storage.privacy.changed = ที่จัดเก็บ journal ของคุณเปลี่ยนไป โหลดหน้านี้ใหม่ก่อนเลือก
 
@@ -1063,7 +1063,7 @@ journal.window.health.storage.privacy.save.failed = บันทึกตัว�
 
 journal.window.health.storage.privacy.unavailable = ตรวจสอบความเป็นส่วนตัวของโฟลเดอร์ journal ของคุณไม่ได้
 
-journal.window.health.storage.privacy.warning = บัญชีอื่นบนคอมพิวเตอร์ของ journal คุณอาจอ่าน journal ของคุณได้ ตั้งโฟลเดอร์ให้เป็นส่วนตัวบนไดรฟ์นี้ไม่ได้ คุณเก็บไว้ในไดรฟ์นี้หรือย้ายไปยังไดรฟ์ที่เก็บโฟลเดอร์ให้เป็นส่วนตัวได้
+journal.window.health.storage.privacy.warning = บัญชีอื่นบนคอมพิวเตอร์ของ journal ของคุณอาจอ่าน journal ของคุณได้ ตั้งโฟลเดอร์ให้เป็นส่วนตัวบนไดรฟ์นี้ไม่ได้ คุณเก็บไว้ในไดรฟ์นี้หรือย้ายไปยังไดรฟ์ที่เก็บโฟลเดอร์ให้เป็นส่วนตัวได้
 
 journal.window.health.talent.names.entities.detection.entity.detection = การตรวจหาเอนทิตี
 
@@ -4891,7 +4891,7 @@ journal.window.health.integrity.facets.like = ชื่อคล้ายกั�
 
 journal.window.health.integrity.facets.like.muted = ชื่อคล้ายกับ facet "{ $facet }" ที่ปิดเสียงอยู่ของคุณ
 
-journal.window.transcripts.browse.dayerror = โหลดวันนี้ไม่ได้
+journal.window.transcripts.browse.dayerror = โหลดวันนั้นไม่ได้
 
 journal.window.transcripts.browse.entry.absent = รายการที่ลิงก์นี้ชี้ไปไม่อยู่ใน journal ของคุณ
 
@@ -4903,7 +4903,7 @@ journal.window.transcripts.browse.start.heading = ยังไม่มีรา
 
 journal.window.transcripts.browse.start.invite = ตั้งค่าแอป solstone บนอุปกรณ์ แล้วแอปจะรับสิ่งที่คุณแชร์ โดยทั้งหมดจะเข้าสู่ journal ของคุณ
 
-journal.window.transcripts.browse.start.waiting = จับคู่แอป solstone แล้ว สิ่งที่แอปรับเข้ามาจะเข้าสู่ journal ของคุณ และจะแสดงที่นี่
+journal.window.transcripts.browse.start.waiting = จับคู่แอป solstone แล้ว แอปรับสิ่งที่คุณแชร์เข้าสู่ journal ของคุณ และจะแสดงที่นี่
 
 journal.window.transcripts.consent.trash.copy.imported.content = เนื้อหาที่นำเข้า
 
