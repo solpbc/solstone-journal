@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.121 (build 175)] - 2026-12-25
+
+### Changed
+
+- updated the bundled journal to [2.0.121](https://solstone.app/releases#v2.0.121) →
+
 ## [2.0.120 (build 174)] - 2026-12-24
 
 ### Added
