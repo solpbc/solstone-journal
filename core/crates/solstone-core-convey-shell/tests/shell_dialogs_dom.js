@@ -131,6 +131,8 @@ class Element extends Target {
   set id(v) { this.setAttribute('id', v); }
   get className() { return this.getAttribute('class') || ''; }
   set className(v) { this.setAttribute('class', v); }
+  get tabIndex() { return Number(this.getAttribute('tabindex') ?? -1); }
+  set tabIndex(v) { this.setAttribute('tabindex', v); }
   get type() { return this.getAttribute('type') || ''; }
   set type(v) { this.setAttribute('type', v); }
   get href() { return this.getAttribute('href') || ''; }
@@ -450,6 +452,15 @@ function makePage(options = {}) {
   // The notices are in the boot file, the layer in the rest that loads after.
   const files = options.notices ? ['convey_icons.js', 'app.js'] : [];
   files.push('modal_layer.js', 'question.js', 'error-handler.js', 'report-error.js');
+  if (options.glance) {
+    Object.assign(win, timing, {
+      appEvents: { linkLost: () => false, onLink: () => () => {}, want: () => () => {}, checkLink: async () => true, heartbeatLate: () => false },
+      solContinuity: { onReturn: () => () => {}, resting: () => false },
+      SolWrites: { lock() {} },
+      readOutcome: () => 'failed',
+    }, options.glance);
+    files.push('store.js', 'moves.js', 'glance.js', 'return.js');
+  }
   if (options.console) files.push('diagnostic-console.js');
   for (const file of files) {
     vm.runInContext(fs.readFileSync(path.join(staticDir, file), 'utf8'), context, { filename: file });
@@ -1381,6 +1392,365 @@ async function main() {
     assert.strictEqual(await pending, null, 'question cancelled by Escape');
     assert.ok(p.doc.querySelector('.report-error-modal'), 'underlying report dialog stayed open');
     assert.ok(reportModal.hasAttribute('data-convey-active-dialog'), 'report dialog regains active marker');
+  });
+
+  // ---- a glance (glance.js) and the way back to a task (return.js)
+
+  // A page with a glance's own scripts, the opener in focus, and what is asked of
+  // it by name. `given` answers `load` by hand unless the case brings its own.
+  function glancePage(host = {}) {
+    const p = makePage({ notices: true, glance: host });
+    p.el('unpair').focus();
+    p.layer = () => p.doc.querySelector('.sol-glance');
+    p.part = (name) => p.layer()?.querySelector(`.sol-glance-${name}`) || null;
+    p.node = (text) => { const node = p.doc.createElement('p'); node.textContent = text; return node; };
+    p.glance = (options = {}) => {
+      const asked = [];
+      const handle = p.win.SolGlance.open({
+        kind: 'person',
+        title: 'Mia Torres',
+        source: 'meeting',
+        empty: 'nothing here',
+        load: ({ signal }) => new Promise((resolve, reject) => asked.push({ signal, resolve, reject })),
+        ...options,
+      });
+      return { asked, handle };
+    };
+    return p;
+  }
+  // How a handle has ended so far, or null while it is open.
+  async function ended(handle) {
+    return Promise.race([handle.closed, settle().then(() => null)]);
+  }
+
+  await test('a glance opens on close, holds the page still, and shows what was read', async () => {
+    const p = glancePage();
+    const { asked, handle } = p.glance({ full: { label: 'open it', href: '/app/entities/#mia' } });
+    assert.ok(p.doc.activeElement === p.part('close'), 'close has focus before anything is read');
+    assert.ok(p.el('main-content').inert, 'the task is inert');
+    assert.strictEqual(p.layer().getAttribute('aria-labelledby'), p.part('title').id);
+    assert.strictEqual(p.part('title').textContent, 'Mia Torres');
+    assert.strictEqual(p.part('source').textContent, 'meeting');
+    assert.ok(p.part('body').querySelector('.surface-state--loading'));
+    assert.strictEqual(p.part('full').getAttribute('href'), '/app/entities/#mia');
+    const node = p.node('met in march');
+    asked[0].resolve(node);
+    await settle();
+    assert.ok(node.parentNode === p.part('body') && p.part('body').children.length === 1, 'the node itself is there, alone');
+    assert.strictEqual(p.layer().querySelector('[role="status"]').textContent, 'Mia Torres', 'its arrival is said');
+    assert.ok(p.doc.activeElement === p.part('close'), 'focus did not move');
+    assert.strictEqual(await ended(handle), null);
+  });
+
+  for (const how of ['close', 'Escape', 'backdrop', 'code']) {
+    for (const state of ['loading', 'failed', 'empty', 'ready']) {
+      await test(`a glance that is ${state} goes by ${how}, once, back to its opener`, async () => {
+        const p = glancePage();
+        const heard = [];
+        p.doc.addEventListener('keydown', (event) => heard.push(event.key));
+        p.doc.addEventListener('click', () => heard.push('click'));
+        const { asked, handle } = p.glance();
+        if (state === 'failed') asked[0].reject(new Error('no'));
+        if (state === 'empty') asked[0].resolve(null);
+        if (state === 'ready') asked[0].resolve(p.node('x'));
+        await settle();
+        const layer = p.layer();
+        if (how === 'close') p.part('close').click();
+        if (how === 'Escape') p.key('Escape');
+        if (how === 'code') handle.close();
+        if (how === 'backdrop') {
+          p.doc.dispatch(layer, { type: 'pointerdown', bubbles: true });
+          layer.click();
+        }
+        assert.strictEqual(await ended(handle), 'closed');
+        assert.ok(p.layer() === null && layer.children.length === 0, 'gone, and emptied');
+        assert.ok(!p.el('main-content').inert && p.win.SolGlance.current() === null);
+        focusIs(p, 'unpair', how);
+        assert.deepStrictEqual(heard, [], 'the view underneath heard none of it');
+      });
+    }
+  }
+
+  await test('text let go outside the card, or a press on its words, leaves a glance open', async () => {
+    const p = glancePage();
+    const { asked, handle } = p.glance();
+    const node = p.node('a passage');
+    asked[0].resolve(node);
+    await settle();
+    p.doc.dispatch(node, { type: 'pointerdown', bubbles: true });
+    p.doc.dispatch(p.layer(), { type: 'click', bubbles: true });
+    assert.strictEqual(await ended(handle), null, 'a selection that ends on the backdrop');
+    const heard = [];
+    p.doc.addEventListener('click', (event) => heard.push(event.target.tagName));
+    node.click();
+    assert.ok(p.layer().contains(p.doc.activeElement), 'focus stays in the glance');
+    p.part('body').append(p.doc.createElement('button'));
+    p.part('body').querySelector('button').click();
+    assert.deepStrictEqual(heard, ['BUTTON'], 'only a control in it reaches the page');
+  });
+
+  await test('keys pressed with focus on nothing go to the glance, not the view', async () => {
+    const p = glancePage();
+    const heard = [];
+    p.doc.addEventListener('keydown', (event) => heard.push(event.key));
+    const { handle } = p.glance();
+    p.doc.focused = p.doc.body;
+    p.key(']');
+    assert.strictEqual(await ended(handle), null);
+    p.key('Escape');
+    assert.strictEqual(await ended(handle), 'closed');
+    assert.deepStrictEqual(heard, []);
+    p.key(']');
+    assert.deepStrictEqual(heard, [']'], 'and the view has them again after');
+  });
+
+  await test('a failed read says so and tries the read again, with focus kept inside', async () => {
+    const p = glancePage();
+    const { asked } = p.glance();
+    asked[0].reject(new Error('the journal said no'));
+    await settle();
+    assert.ok(p.part('body').querySelector('.surface-state--error'));
+    const heard = [];
+    p.doc.addEventListener('click', () => heard.push('click'));
+    p.part('body').querySelector('.surface-state-retry').click();
+    assert.strictEqual(asked.length, 2, 'the read runs again');
+    assert.ok(asked[0].signal.aborted && !asked[1].signal.aborted, 'as an attempt of its own');
+    assert.ok(p.doc.activeElement === p.part('close'));
+    assert.deepStrictEqual(heard, []);
+    asked[1].resolve(p.node('here'));
+    await settle();
+    assert.strictEqual(p.part('body').textContent, 'here');
+  });
+
+  await test('an answer from an attempt that is over draws nothing', async () => {
+    for (const how of ['close', 'lock', 'another']) {
+      const p = glancePage();
+      const { asked, handle } = p.glance();
+      const body = p.part('body');
+      if (how === 'close') handle.close();
+      if (how === 'lock') p.win.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
+      if (how === 'another') p.glance({ title: 'the next' });
+      asked[0].resolve({ node: p.node('late'), title: 'late' });
+      await settle();
+      assert.ok(!body.textContent.includes('late'), `${how}: not in the one that ended`);
+      assert.ok(!(p.layer()?.textContent || '').includes('late'), `${how}: nor in what is there now`);
+    }
+  });
+
+  await test('a glance is named from the start and takes the words that come with the answer', async () => {
+    const p = glancePage();
+    const { asked } = p.glance({ title: undefined, source: undefined });
+    assert.strictEqual(p.part('title').textContent, 'person', 'its kind names it until then');
+    assert.ok(p.part('kind').hidden && p.part('source').hidden && p.part('foot').hidden);
+    asked[0].resolve({ node: p.node('x'), title: 'standup', source: 'laptop', full: { label: 'open it', href: '/app/memories/20260309' } });
+    await settle();
+    assert.strictEqual(p.part('title').textContent, 'standup');
+    assert.strictEqual(p.part('kind').textContent, 'person');
+    assert.ok(!p.part('kind').hidden && !p.part('source').hidden && !p.part('foot').hidden);
+    assert.strictEqual(p.part('full').getAttribute('href'), '/app/memories/20260309');
+  });
+
+  await test('the opener is found again in a list that was drawn again, and the view has focus if it is gone', async () => {
+    const p = glancePage();
+    const { handle } = p.glance({ opener: () => p.el('make-report') });
+    assert.ok(p.win.SolGlance.current().opener === p.el('make-report'), 'as an element, for the place that is saved');
+    handle.close();
+    focusIs(p, 'make-report', 'the one there now');
+    const gone = p.el('unpair');
+    const second = p.glance({ opener: gone });
+    gone.remove();
+    second.handle.close();
+    focusIs(p, 'main-content', 'no opener left');
+  });
+
+  await test('one opened from a glance takes its place, and closing it goes back to the task', async () => {
+    let holds = 0;
+    let releases = 0;
+    const p = glancePage({ solRouter: { holdBack: () => { holds += 1; return () => { releases += 1; }; } } });
+    const first = p.glance();
+    const second = p.glance({ title: 'the next', opener: p.part('close') });
+    assert.strictEqual(await ended(first.handle), 'left');
+    assert.strictEqual(p.doc.querySelectorAll('.sol-glance').length, 1);
+    assert.ok(p.doc.activeElement === p.part('close'));
+    assert.deepStrictEqual([holds, releases], [1, 0], 'one step for Back between them');
+    second.handle.close();
+    focusIs(p, 'unpair', 'the task');
+    assert.deepStrictEqual([holds, releases], [1, 1]);
+  });
+
+  await test('a glance over the view\'s own dialog goes back to the control in it', async () => {
+    const p = glancePage();
+    p.showDialog('view-dialog');
+    p.frame();
+    p.el('view-save').focus();
+    const { handle } = p.glance();
+    assert.ok(p.el('main-content').inert);
+    handle.close();
+    p.frame();
+    assert.ok(p.el('view-dialog').hasAttribute('data-convey-active-dialog'), 'the dialog is still open');
+    focusIs(p, 'view-save', 'its control');
+  });
+
+  await test('Back closes only what is on top', async () => {
+    let back = null;
+    let holds = 0;
+    const p = glancePage({ solRouter: { tookBack: () => true, holdBack: (fn) => { holds += 1; back = fn; return () => { back = null; }; } } });
+    const { handle } = p.glance();
+    const answer = p.win.SolQuestion.ask({ message: 'leave?', action: 'leave' });
+    const press = () => { const fn = back; back = null; fn(); p.back(); };
+    press();
+    assert.strictEqual(await answer, null, 'the question over it is cancelled');
+    assert.strictEqual(await ended(handle), null, 'the glance is still there');
+    assert.strictEqual(holds, 2, 'and has the next Back');
+    p.frame();
+    press();
+    assert.strictEqual(await ended(handle), 'closed');
+    focusIs(p, 'unpair', 'the opener');
+    assert.strictEqual(back, null);
+  });
+
+  await test('a lock empties a glance at once, and the short cover of a move doesn\'t', async () => {
+    const p = glancePage();
+    const { asked, handle } = p.glance();
+    const player = p.doc.createElement('audio');
+    let paused = 0;
+    player.pause = () => { paused += 1; };
+    asked[0].resolve(player);
+    await settle();
+    p.win.dispatchEvent({ type: 'sol-dashboard-locked' });
+    p.win.dispatchEvent({ type: 'sol-dashboard-unlocked' });
+    assert.strictEqual(await ended(handle), null);
+    assert.ok(player.parentNode === p.part('body') && paused === 0, 'the player was left alone');
+    p.win.dispatchEvent({ type: 'sol-dashboard-locked' });
+    p.win.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
+    assert.ok(p.layer() === null && !player.isConnected && paused === 1, 'gone in the same turn, and quiet');
+    assert.strictEqual(await ended(handle), 'locked');
+    p.doc.focused = p.doc.body;
+    p.win.dispatchEvent({ type: 'sol-dashboard-unlocked' });
+    focusIs(p, 'unpair', 'after the unlock');
+    assert.ok(p.layer() === null, 'and it doesn\'t come back');
+  });
+
+  await test('Tab goes through a player\'s own controls, and wraps at the page\'s', async () => {
+    const p = glancePage();
+    const { asked } = p.glance();
+    const player = p.doc.createElement('audio');
+    player.setAttribute('controls', '');
+    player.pause = () => {};
+    asked[0].resolve(player);
+    await settle();
+    assert.ok(!p.key('Tab').defaultPrevented, 'from close, on to the player');
+    player.focus();
+    assert.ok(p.doc.activeElement === player);
+    assert.ok(!p.key('Tab').defaultPrevented, 'the player has the next stop');
+    player.remove();
+    p.part('close').focus();
+    assert.ok(p.key('Tab').defaultPrevented, 'with none, focus wraps');
+  });
+
+  await test('a glance goes with its view, or a move inside it, and never takes the move\'s focus', async () => {
+    const p = glancePage();
+    const view = new AbortController();
+    const { handle } = p.glance({ signal: view.signal });
+    view.abort();
+    assert.strictEqual(await ended(handle), 'left');
+    p.tick(0);
+    focusIs(p, 'BODY', 'the next view places focus');
+    const late = p.glance({ signal: view.signal });
+    assert.ok(p.layer() === null, 'none opens for a view that has gone');
+    assert.strictEqual(await ended(late.handle), 'left');
+
+    p.el('unpair').focus();
+    const inside = p.glance({ signal: new AbortController().signal });
+    p.doc.dispatch(p.win, { type: 'hashchange' });
+    assert.strictEqual(await ended(inside.handle), 'left');
+    p.tick(0);
+    focusIs(p, 'main-content', 'nothing else placed it');
+  });
+
+  await test('a full open leaves the glance until it commits, and closing gives that open up', async () => {
+    const p = glancePage();
+    const go = (job) => p.win.solMoves.run({ to: { view: 'entities' } }, job);
+    const { handle } = p.glance();
+    let move;
+    let ends;
+    const failing = go((held) => { move = held; return new Promise((_, reject) => { ends = reject; }); });
+    await settle();
+    p.tick(2000);
+    const notice = p.el('move-notice');
+    assert.ok(p.layer().contains(notice), 'how it is going can be pressed');
+    ends(new Error('no'));
+    assert.strictEqual(await failing, 'failed');
+    assert.strictEqual(await ended(handle), null, 'one that failed leaves the glance');
+    assert.ok(p.layer().contains(p.el('move-notice')));
+
+    const again = go((held) => {
+      move = held;
+      return new Promise((_, reject) => held.signal.addEventListener('abort', () => reject(held.signal.reason)));
+    });
+    await settle();
+    handle.close();
+    assert.ok(move.signal.aborted && !move.committed, 'the open is given up');
+    assert.strictEqual(await again, 'cancelled');
+    assert.ok(!p.el('move-notice'), 'and nothing is left of it');
+    focusIs(p, 'unpair', 'the opener');
+
+    const other = p.glance();
+    const committed = go(async (held) => { held.commit(); p.win.SolGlance.leave(); });
+    assert.strictEqual(await committed, 'committed');
+    assert.strictEqual(await ended(other.handle), 'left');
+  });
+
+  await test('a move from before the glance goes on without it, and its notice moves in and out', async () => {
+    const p = glancePage();
+    let move;
+    p.win.solMoves.run({ to: { view: 'today' } }, (held) => { move = held; return new Promise(() => {}); });
+    await settle();
+    p.tick(2000);
+    assert.ok(p.el('move-notice').parentNode === p.doc.body);
+    const { handle } = p.glance();
+    assert.ok(p.layer().contains(p.el('move-notice')), 'its cancel can still be pressed');
+    handle.close();
+    assert.ok(p.el('move-notice').parentNode === p.doc.body && !move.signal.aborted);
+  });
+
+  await test('that a change wasn\'t saved is still said after a glance closes or is locked', async () => {
+    for (const how of ['close', 'lock']) {
+      const p = glancePage();
+      const { handle } = p.glance();
+      p.win.solMoves.changeStopped();
+      assert.ok(p.layer().contains(p.el('move-notice')));
+      if (how === 'close') handle.close();
+      else p.win.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
+      assert.strictEqual(p.el('move-notice')?.getAttribute('data-kind'), 'unsaved', how);
+      assert.ok(p.el('move-notice').parentNode === p.doc.body);
+    }
+  });
+
+  await test('the way back is one button, kept as it changes, and calls the latest answer', () => {
+    const p = glancePage();
+    const slot = p.doc.createElement('div');
+    p.doc.body.append(slot);
+    const calls = [];
+    const draw = (position, name = 'first') => p.win.SolReturn.render(slot, { view: 'curation', label: 'suggestions', position, onReturn: () => calls.push(name) });
+    draw({ at: 4, of: 7 });
+    const button = slot.querySelector('button');
+    const count = button.querySelector('.sol-return-position');
+    assert.ok(button.textContent.includes('suggestions'));
+    assert.ok(!count.hidden && count.textContent.includes('4') && count.textContent.includes('7'));
+    button.focus();
+    draw({ at: 5, of: 7 }, 'second');
+    assert.ok(slot.querySelector('button') === button && p.doc.activeElement === button, 'the same button, still in focus');
+    assert.ok(count.textContent.includes('5'));
+    button.click();
+    assert.deepStrictEqual(calls, ['second']);
+    for (const wrong of [null, undefined, { at: 8, of: 7 }, { at: 0, of: 7 }, { at: 4 }, { at: '4', of: '7' }]) {
+      draw(wrong);
+      assert.ok(count.hidden && !count.textContent, JSON.stringify(wrong));
+    }
+    p.win.SolReturn.render(slot, null);
+    assert.strictEqual(slot.children.length, 0);
+    p.win.SolReturn.render(slot, null);
   });
 
   if (failed.length) {

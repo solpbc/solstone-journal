@@ -1670,6 +1670,233 @@ a.notification-card:active {
 .convey-question [data-question-accept] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .convey-question :is(button, input):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* A glance (glance.js): a look at something, over the task it was opened from. A
+   card in a wide pane, a sheet from the bottom in a narrow one. The card is what
+   scrolls, so the arrow keys work from the close button that has focus, and its
+   name, close and the way to all of it stay in view. */
+.sol-glance {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modals);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(var(--window-top) + 1.5rem) 1.5rem 1.5rem;
+  background: color-mix(in srgb, var(--surface-dark) 50%, transparent);
+}
+.sol-glance-holds-page {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.sol-glance-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 600px;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22);
+}
+.sol-glance-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 16px 12px 20px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper);
+}
+.sol-glance-words {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sol-glance-kind,
+.sol-glance-source {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.sol-glance-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.sol-glance-close {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--hairline-2);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sol-glance-body {
+  padding: 16px 20px;
+  overflow-wrap: anywhere;
+}
+.sol-glance-body :is(audio, video, img) {
+  max-width: 100%;
+}
+.sol-glance-body audio {
+  width: 100%;
+}
+.sol-glance-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 8px 20px;
+  border-top: 1px solid var(--hairline);
+  background: var(--paper);
+}
+.sol-glance-full {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.sol-glance-close:hover {
+  border-color: var(--ink-faint);
+  background: var(--cream-bright);
+}
+.sol-glance-card:focus {
+  outline: none;
+}
+.sol-glance :is(.sol-glance-close, .sol-glance-full):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .sol-glance {
+    align-items: flex-end;
+    padding: calc(var(--window-top) + 2.5rem) 0 0;
+  }
+  .sol-glance-card {
+    max-width: none;
+    min-height: min(45dvh, 100%);
+    display: flex;
+    flex-direction: column;
+    border-width: 1px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  .sol-glance-body {
+    flex: 1 0 auto;
+  }
+  .sol-glance-card > :last-child:not([hidden]),
+  .sol-glance-card:has(> .sol-glance-foot[hidden]) > .sol-glance-body {
+    padding-bottom: calc(12px + var(--app-dock-safe-bottom));
+  }
+}
+/* In a short pane, or at a large type size in one, fixed ends would leave no room
+   between them. */
+@media (max-height: 30em) {
+  .sol-glance { padding-top: calc(var(--window-top) + 8px); padding-bottom: 0; }
+  .sol-glance-foot { position: static; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sol-glance-card { animation: sol-glance-in 0.16s ease-out; }
+}
+@keyframes sol-glance-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* The way back to a task left by a link (return.js). It names the view, and where
+   in it when that is known. */
+.sol-return {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0 0 16px;
+  padding-block: 5px;
+  padding-inline: 10px 15px;
+  border: 1px solid var(--hairline-2);
+  border-radius: 22px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.94em;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+}
+.sol-return:is(:hover, :active) {
+  background: var(--orange-wash);
+}
+.sol-return:focus-visible,
+.sol-parent:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.sol-return-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sol-return-position {
+  color: var(--ink-soft);
+  font-weight: 400;
+  white-space: nowrap;
+}
+/* The chevron both ways up use, pointing back in the direction the page reads. */
+.sol-return-mark,
+.sol-parent::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 6px 2px;
+  border: solid var(--orange-ink);
+  border-block-width: 0 2px;
+  border-inline-width: 2px 0;
+  transform: rotate(45deg);
+}
+[dir="rtl"] .sol-return-mark,
+[dir="rtl"] .sol-parent::before {
+  transform: rotate(-45deg);
+}
+
+/* The way up from one thing to the list it is in, in the same view: a link that
+   says the list's name. It is always there, with or without a return above it, and
+   quieter than one. */
+.sol-parent {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin-inline-start: -6px;
+  padding-inline: 0 6px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sol-parent:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* The browser centers its own dialogs in the window, so in what is left of it. */
 html[data-window-top] dialog[open]:not(#dashboard-lock-screen) {
   top: var(--window-top);
@@ -2238,7 +2465,7 @@ a:focus-visible {
 }
 
 .surface-state-action > button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.6em 1.2em;
   border: 1px solid var(--hairline-2);
   border-radius: 6px;
@@ -2286,7 +2513,7 @@ a:focus-visible {
 
 .surface-state-action-row > button,
 .surface-state-action-row > a {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.6em 1.2em;
   border: 1px solid var(--hairline-2);
   border-radius: 6px;

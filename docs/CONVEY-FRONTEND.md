@@ -340,6 +340,45 @@ again.
 appear. Their "still working…" line is hidden from assistive technology; the
 page says it instead, once, when the view's first load passes ten seconds.
 
+## A look without leaving, and the way back
+
+**A glance** (`static/glance.js`) shows a person, a recording or a passage over the
+task it was opened from. Use it where the owner needs to check something, and a link
+where they need to do something there.
+
+```js
+window.SolGlance.open({
+  signal: ctx.signal,             // the glance ends with the view
+  opener: button,                 // or a function that finds it, for a list drawn again
+  kind: 'person', title, source,  // what it is, its name, where it was read
+  async load({ read, signal }) {  // only reads. "try again" runs it again
+    return drawPerson(await read(url));
+  },
+  empty: words,                   // said when `load` gives null
+  full: { label, href }           // optional: the way to all of it, a plain link
+});
+```
+
+- `load` gives a DOM node, never markup in a string. It can give
+  `{ node, title, source, kind, full }` when the words come with the answer. An answer
+  that comes after the glance closed, or after a lock, is never drawn.
+- Loading, empty, a failed read with "try again", focus, the keys, the narrow and the
+  wide shape, and pausing a player are the component's. The node is put in once and
+  never moved. Nothing in it starts to play by itself.
+- Close, Escape, the backdrop and Back close the glance and nothing else. A full open
+  leaves it in place until the next view takes the page, so one that fails or is
+  cancelled loses nothing. A lock closes it at once.
+- One at a time. One opened from inside another takes its place.
+- **A view's own listener for presses outside a menu or a sheet ignores `.sol-glance`.**
+  Presses on links and buttons in a glance reach the document, because the router
+  and the shared states need them.
+
+**The return button** (`static/return.js`) is drawn by the shell above a view that was
+opened by a link from a task. A view never draws its own.
+
+**A view's way up from one thing to its list** is a link with the class `sol-parent`
+that says the list's name. It shows whether or not there is a return above it.
+
 ## `GET /api/shell` (contract sketch)
 
 The shell's per-request part, `no-store`, read on every page:

@@ -19,6 +19,8 @@
     'iframe',
     'object',
     'embed',
+    'audio[controls]',
+    'video[controls]',
     '[contenteditable="true"]',
     '[contenteditable=""]',
     '[tabindex]',
@@ -259,6 +261,9 @@
 
   function shouldWrapFocus(dialog, focused, reverse) {
     if (!focused || !dialog.contains(focused)) return true;
+    // A player's own buttons are stops the page can't see, so it can't tell which
+    // of them is the last. The browser takes Tab through them and on.
+    if (typeof focused.matches === 'function' && focused.matches('audio, video')) return false;
     const candidates = focusableCandidates(dialog);
     if (!candidates.length || focused === dialog) return true;
     return focused === (reverse ? candidates[0] : candidates[candidates.length - 1]);
