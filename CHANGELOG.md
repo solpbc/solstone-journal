@@ -32,6 +32,13 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the entities view, the arrows that turn the page are now under the list as well as above it.
 - on the entities view, the two cards above the list, about names that look like an ID and possible duplicates, are gone. they appeared a few seconds late and pushed the list down. both are still in the links beside the list, as "look like an ID" and "possible duplicates".
 - on the search view, only the whole words you searched for are now highlighted. before, searching for "art" also highlighted part of "start". if your word has four or more letters and an entry has only longer words that begin with it, their beginnings are highlighted.
+- on the today view, "how this was written" now shows the words your journal wrote. before, it could say nothing was saved when your journal had kept them. the run log and the instructions are under "technical details".
+- on the map view, each stop in a day now shows the place, its times and how long you were there. if more than one device reported that day, it says which ones were there. the rest is under "details".
+- a week now starts on sunday everywhere, including the requests "this week" on the agents view and searches for "this week" or "last week".
+- a stretch of time is now written the same way on the today, memories, activities, experiences, speakers and map views and in "your week", like "7:06–7:11 AM".
+- in "your week", pressing a day in the row at the top now takes you down to that day on the page, if it has anything to show.
+- on the experiences view on a phone, opening an experience or starting a new one now shows only "back to list" above it.
+- on the memories view, opening an entry that only holds a location now shows the name of the place.
 
 ### Fixed
 
@@ -106,6 +113,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the imports view, a long file name could push the other columns off the side of the table. now it wraps, and every column fits.
 - on the entities view, a facet you'd muted still had a dot in the list. now it doesn't, the same as on the entity's own page.
 - on the entities view, the year could be cut off when something was last mentioned in an earlier year. now it fits.
+- on the year view of a large journal, the "threads" list could take up to half a minute to show, and sometimes didn't. now the page waits until the list is ready. when you come back the same day, it shows at once, and updates in the background when something has changed.
+- on the map view, town names on a day's map could print over each other. now the towns nearest to where you were keep their names, and the rest are dots until you zoom in.
+- on the activities view, the total next to "all facets" could be lower than the number of activities shown. now it counts them all.
 
 ## [2.0.120] - 2026-12-24
 
