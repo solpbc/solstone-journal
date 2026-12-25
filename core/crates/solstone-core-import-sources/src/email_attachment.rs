@@ -396,7 +396,7 @@ fn resolve_input_metadata(segment: &Path, id: &str, fallback_name: &str) -> (Str
             .parent()
             .and_then(Path::file_name)
             .and_then(|stream| stream.to_str())
-            .is_some_and(segment_items::messenger_stream);
+            .is_some_and(segment_items::picture_chat_stream);
         return (name, mime, !chat);
     }
     (

@@ -26,6 +26,7 @@ pub fn first_claimed<'a>(
 pub fn claims(source: RegistrySource, path: &Path) -> Result<bool, SourceError> {
     match source {
         RegistrySource::GoogleTakeout => Ok(crate::takeout::claims_path(path)),
+        RegistrySource::Instagram => Ok(false),
         RegistrySource::Facebook => Ok(crate::facebook::claims_path(path)),
         RegistrySource::Linkedin => Ok(crate::linkedin::claims_path(path)),
         RegistrySource::Mem => Ok(crate::mem::claims_path(path)),

@@ -903,18 +903,27 @@ fn prepare(
     let entries: u64 = plans.iter().map(|p| p.entries as u64).sum();
     let messages: u64 = plans
         .iter()
-        .filter(|p| matches!(p.source, facebook::MESSENGER | linkedin::MESSAGES))
+        .filter(|p| {
+            matches!(
+                p.source,
+                facebook::MESSENGER | facebook::instagram::MESSAGES | linkedin::MESSAGES
+            )
+        })
         .map(|p| p.entries as u64)
         .sum();
     let source = d.source.name();
     for (key, count) in [("messagesadded", messages), ("added", entries - messages)] {
-        if count == 0 && (key == "messagesadded" || source == "facebook") {
+        if count == 0 && (key == "messagesadded" || matches!(source, "facebook" | "instagram")) {
             continue;
         }
         let count = count.to_string();
         lines.insert(
             0,
             match source {
+                "instagram" => solstone_core_cli_copy::strings(
+                    &format!("journal.cli.importer.facebook.{key}"),
+                    [("value", count.as_str())],
+                ),
                 "facebook" | "linkedin" | "mem" => solstone_core_cli_copy::strings(
                     &format!("journal.cli.importer.{source}.{key}"),
                     [("value", count.as_str())],

@@ -1,0 +1,16 @@
+{
+  "description": "Instagram export import and review.",
+  "context": "Shown when reviewing an Instagram export or alongside an imported entry.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b1b0fa7780df0a97ff6a373e9649327fc162c22f3354276e94ab015fd0f5f1e",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -178,6 +178,7 @@ impl Held {
             .get("pictures")
             .is_some_and(|chosen| chosen == "chats");
         let planned = chat_plan::plan(
+            &chat_plan::MESSENGER_CHATS,
             found,
             owner,
             self.imports.values().flatten().cloned().collect(),

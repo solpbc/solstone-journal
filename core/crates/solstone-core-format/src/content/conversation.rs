@@ -172,6 +172,9 @@ pub fn conversation_item(root: &Path, relative: &str, name: &str) -> Option<Conv
             Some("import.gemini") => Some("Gemini"),
             Some("import.text") => Some("imported"),
             Some("import.email") => Some("email"),
+            Some(stream) if super::segment_items::instagram_chat_stream(stream) => {
+                Some("Instagram")
+            }
             Some(stream) if super::segment_items::messenger_stream(stream) => Some("Messenger"),
             Some(stream) if super::segment_items::linkedin_chat_stream(stream) => Some("LinkedIn"),
             _ => None,
@@ -1225,6 +1228,7 @@ mod tests {
     fn an_imported_chat_is_written_messages_with_its_first_and_last_times() {
         for (stream, service) in [
             ("import.facebook_messenger.0123456789ab", "Messenger"),
+            ("import.instagram_messages.0123456789ab", "Instagram"),
             ("import.linkedin_messages.0123456789ab", "LinkedIn"),
         ] {
             let root = tempfile::tempdir().unwrap();

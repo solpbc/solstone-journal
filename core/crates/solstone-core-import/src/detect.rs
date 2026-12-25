@@ -68,6 +68,7 @@ pub fn is_admitted_structured_export(path: &Path) -> bool {
 pub enum RegistrySource {
     GoogleTakeout,
     Facebook,
+    Instagram,
     Linkedin,
     Mem,
     Ics,
@@ -98,6 +99,7 @@ impl RegistrySource {
         Some(match name {
             "google_takeout" => Self::GoogleTakeout,
             "facebook" => Self::Facebook,
+            "instagram" => Self::Instagram,
             "linkedin" => Self::Linkedin,
             "mem" => Self::Mem,
             "ics" => Self::Ics,
@@ -125,6 +127,7 @@ impl RegistrySource {
         match self {
             Self::GoogleTakeout => "google_takeout",
             Self::Facebook => "facebook",
+            Self::Instagram => "instagram",
             Self::Linkedin => "linkedin",
             Self::Mem => "mem",
             Self::Ics => "ics",

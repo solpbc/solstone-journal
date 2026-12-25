@@ -125,7 +125,7 @@ impl Record {
             .flatten()
     }
 
-    fn new(surface: Surface, at: i64) -> Self {
+    pub(super) fn new(surface: Surface, at: i64) -> Self {
         Self {
             surface,
             at,
@@ -216,7 +216,7 @@ fn list(value: &Value) -> &[Value] {
 }
 
 /// Zero, tiny placeholders and the year-zero sentinel are not times.
-fn usable(at: Option<i64>) -> Option<i64> {
+pub(super) fn usable(at: Option<i64>) -> Option<i64> {
     at.filter(|at| *at >= 86_400 && jiff::Timestamp::from_second(*at).is_ok())
 }
 

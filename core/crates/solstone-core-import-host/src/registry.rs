@@ -65,7 +65,7 @@ pub fn run(dispatch: RegistryDispatch, journal: &Path) -> CliRun {
     run_bound(dispatch, journal).0
 }
 
-/// Run a Facebook or LinkedIn import. `encrypted` offers the chats in a separate
+/// Run a social export import. `encrypted` offers the chats in a separate
 /// download of encrypted Messenger chats.
 fn run_social(
     dispatch: RegistryDispatch,
@@ -80,7 +80,11 @@ fn run_social(
             .date();
         let (media, chosen) = (&dispatch.media, &dispatch.bulk_selection);
         let id = &dispatch.timestamp;
-        let plans = if dispatch.source == RegistrySource::Facebook {
+        let plans = if dispatch.source == RegistrySource::Instagram {
+            solstone_core_import_sources::facebook::instagram::plan(
+                media, journal, chosen, &zone, today, id,
+            )
+        } else if dispatch.source == RegistrySource::Facebook {
             solstone_core_import_sources::facebook::plan(
                 media, journal, chosen, &zone, today, id, encrypted,
             )
@@ -120,7 +124,7 @@ pub(crate) fn run_with_seams(
     }
     if matches!(
         dispatch.source,
-        RegistrySource::Facebook | RegistrySource::Linkedin
+        RegistrySource::Facebook | RegistrySource::Linkedin | RegistrySource::Instagram
     ) {
         return run_social(
             dispatch,
@@ -360,7 +364,7 @@ pub(crate) fn run_with_seams(
         RegistrySource::GoogleTakeout => unreachable!("handled by reviewed dispatch"),
         RegistrySource::OldBlogs => unreachable!("handled by reviewed blog dispatch"),
         RegistrySource::Mem => unreachable!("handled by reviewed Mem dispatch"),
-        RegistrySource::Facebook | RegistrySource::Linkedin => {
+        RegistrySource::Facebook | RegistrySource::Linkedin | RegistrySource::Instagram => {
             unreachable!("handled by reviewed social dispatch")
         }
         RegistrySource::Daylio => run_daylio(dispatch, journal, &mut selected, seams),
@@ -4216,6 +4220,7 @@ pub fn run_bound(dispatch: RegistryDispatch, journal: &Path) -> (CliRun, Option<
         RegistrySource::Image
         | RegistrySource::GoogleTakeout
         | RegistrySource::Facebook
+        | RegistrySource::Instagram
         | RegistrySource::Linkedin
         | RegistrySource::Mem
         | RegistrySource::OldBlogs => {

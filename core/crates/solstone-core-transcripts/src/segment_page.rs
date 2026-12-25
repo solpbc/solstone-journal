@@ -1200,6 +1200,13 @@ fn source_channel(
                 Some("import.gemini") => "Gemini Conversation",
                 Some("import.email") => "Email",
                 Some(stream)
+                    if solstone_core_format::content::segment_items::instagram_chat_stream(
+                        stream,
+                    ) =>
+                {
+                    "Instagram"
+                }
+                Some(stream)
                     if solstone_core_format::content::segment_items::messenger_stream(stream) =>
                 {
                     "Messenger"
@@ -1232,6 +1239,7 @@ fn source_channel(
             | Some("import.daylio") => "Note",
             Some("import.kindle") => "Highlights",
             Some("import.ics") => "Calendar Event",
+            Some("import.instagram") => "Instagram",
             Some("import.facebook") => "Facebook",
             Some("import.linkedin") => "LinkedIn",
             Some(stream) if solstone_core_format::obsidian::is_obsidian_stream_name(stream) => {

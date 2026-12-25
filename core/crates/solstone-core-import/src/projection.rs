@@ -1004,6 +1004,7 @@ fn derive_source_display(source_type: &str) -> String {
         "google_takeout" => "Google Takeout".to_owned(),
         "old_blogs" => "old blogs".to_owned(),
         "facebook" => "Facebook".to_owned(),
+        "instagram" => "Instagram".to_owned(),
         "linkedin" => "LinkedIn".to_owned(),
         "mem" => "Mem".to_owned(),
         "apple_journal" => "Apple Journal".to_owned(),

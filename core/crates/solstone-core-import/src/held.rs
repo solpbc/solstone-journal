@@ -4,6 +4,9 @@
 //! Imports that are built but not offered yet. Setting a switch to `false`
 //! offers that import in the journal window, the terminal and detection.
 
+/// Instagram JSON exports.
+pub const INSTAGRAM: bool = true;
+
 /// LinkedIn exports.
 pub const LINKEDIN: bool = false;
 
@@ -16,5 +19,5 @@ pub const ENCRYPTED_MESSENGER: bool = true;
 /// brought into a journal is still read, searched, exported and deleted.
 #[must_use]
 pub fn is_held(source: &str) -> bool {
-    LINKEDIN && source == "linkedin"
+    (LINKEDIN && source == "linkedin") || (INSTAGRAM && source == "instagram")
 }

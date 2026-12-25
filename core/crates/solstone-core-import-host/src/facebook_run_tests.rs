@@ -145,13 +145,27 @@ fn bring_in_export_with(
     choices: &[(&str, &str)],
     make: impl Fn(&Path),
 ) -> Value {
+    bring_social("facebook", run, journal, id, choices, make)
+}
+
+fn bring_social(
+    source: &str,
+    run: Run,
+    journal: &Path,
+    id: &str,
+    choices: &[(&str, &str)],
+    make: impl Fn(&Path),
+) -> Value {
     let dir = journal.join("imports").join(id);
     fs::create_dir_all(&dir).unwrap();
-    let file = dir.join("facebook.zip");
+    let file = dir.join(format!("{source}.zip"));
     make(&file);
-    let mut meta = json!({"source_type": "facebook", "source_hint": "facebook", "timestamp": id,
+    let mut meta = json!({"source_type": source, "source_hint": source, "timestamp": id,
         "file_path": file, "source_hash": solstone_core_import::hash_source(&file).unwrap().as_str(),
         "confirmation_required": true, "bulk_selection": selection(choices)});
+    if source == "instagram" {
+        meta["bulk_keep_original"] = json!(true);
+    }
     let fields = meta.as_object_mut().unwrap();
     solstone_core_import::originals::record_staged_upload(fields, &file);
     let write = |meta: &Value| {
@@ -164,6 +178,11 @@ fn bring_in_export_with(
     meta["preview"] = json!({"size": size, "source": file, "relative": snapshot.relative,
         "digest": snapshot.digest, "token": "reviewed"});
     write(&meta);
+    if source == "instagram" {
+        let stale = run(journal, &media, id, &[("chats", "none")], false);
+        assert_ne!(stale.exit_code, 0);
+        assert!(!dir.join("imported.json").exists());
+    }
     let saved = run(journal, &media, id, choices, false);
     assert_eq!(saved.exit_code, 0, "{}\n{size}", saved.stderr);
     // Another ZIP can only be added before the import runs.
@@ -599,7 +618,7 @@ fn chat_streams(journal: &Path) -> BTreeMap<String, String> {
         .flat_map(|rows| rows.flatten())
     {
         let name = stream.file_name().into_string().unwrap();
-        if !name.starts_with("import.facebook_messenger.") {
+        if !solstone_core_format::content::segment_items::chat_stream(&name) {
             continue;
         }
         for segment in fs::read_dir(stream.path()).unwrap().flatten() {
@@ -1236,4 +1255,123 @@ fn an_export_in_three_zips_lands_as_one_would() {
         assert_eq!(elsewhere(&all), Value::Null);
         assert_eq!(landed(&at(&all)), whole);
     }
+}
+
+#[test]
+fn instagram_review_publishes_pictures_and_extends_only_chats_the_owner_wrote_in() {
+    use solstone_core_format::content::segment_items::{
+        instagram_chat_stream, pending_raw_attachments,
+    };
+    fn run_ig(
+        journal: &Path,
+        media: &Path,
+        id: &str,
+        choices: &[(&str, &str)],
+        dry_run: bool,
+    ) -> CliRun {
+        let mut d = dispatch(media, id, choices, dry_run);
+        d.source = RegistrySource::Instagram;
+        run_bound(d, journal).0
+    }
+    let make = |path: &Path, later: bool| {
+        let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        let stored = zip::write::SimpleFileOptions::default();
+        let message = |sender: &str, text: &str, offset: i64| json!({"sender_name":sender,"content":text,"timestamp_ms":T*1000+offset});
+        let mut messages = vec![message("Kai", "opening soon", 250)];
+        messages[0]["photos"] = json!([{"uri":"media/chat.jpg"}]);
+        if later {
+            messages.insert(0, message("Kai", "doors open", 1250));
+        }
+        let thread = "your_instagram_activity/messages/inbox/kai_42";
+        let (posts, rows) = if later {
+            (
+                "your_instagram_activity/media/posts.json",
+                json!([
+                    {"timestamp":T,"label_values":[{"label":"Caption","value":"new neighbor"},{"label":"Media","media":[{"uri":"media/new.jpg"}]}]},
+                    {"timestamp":T,"label_values":[{"label":"Caption","value":"changed caption"},{"label":"Media","media":[{"uri":"media/first.jpg"}]}]}
+                ]),
+            )
+        } else {
+            (
+                "your_instagram_activity/content/posts_1.json",
+                json!([{"media":[{"uri":"media/first.jpg","creation_timestamp":T,"title":"first caption"}]}]),
+            )
+        };
+        for (name, value) in [
+            (posts, rows),
+            (
+                "personal_information/personal_information/personal_information.json",
+                json!({"profile_user":[{"string_map_data":{"Name":{"value":"Kit"}}}]}),
+            ),
+            (
+                &format!("{thread}/message_1.json"),
+                json!({"title":"Kai","participants":[{"name":"Kai"},{"name":"Kit"}],"messages":messages}),
+            ),
+            (
+                &format!("{thread}/message_2.json"),
+                json!({"messages":[message("Kit","on my way",5)]}),
+            ),
+            (
+                "your_instagram_activity/messages/message_requests/other_53/message_1.json",
+                json!({"participants":[{"name":"Kit"},{"name":"Other"}],"messages":[message("Other","incoming only",11)]}),
+            ),
+        ] {
+            zip.start_file(name, stored).unwrap();
+            zip.write_all(value.to_string().as_bytes()).unwrap();
+        }
+        for (name, mark) in [("first", 1u8), ("chat", 2), ("new", 3)] {
+            zip.start_file(format!("media/{name}.jpg"), stored).unwrap();
+            zip.write_all(PIXEL).unwrap();
+            zip.write_all(&[mark]).unwrap();
+        }
+        zip.finish().unwrap();
+    };
+    let temp = tempfile::tempdir().unwrap();
+    let j = temp.path();
+    let choices = &[("chats", "all"), ("pictures", "chats")];
+    let first = bring_social("instagram", run_ig, j, FIRST, choices, |p| make(p, false));
+    assert_eq!(first["entries"], 3, "{first}");
+    let held = chat_streams(j);
+    assert_eq!(held.len(), 1);
+    let (stream, text) = held.first_key_value().unwrap();
+    assert!(instagram_chat_stream(stream));
+    assert!(
+        text.contains("opening soon")
+            && text.contains("on my way")
+            && !text.contains("incoming only")
+    );
+    for (stream, mark) in [("import.instagram", 1u8), (stream.as_str(), 2)] {
+        let dirs = segments(j, stream);
+        assert_eq!(dirs.len(), 1);
+        assert_eq!(pending_raw_attachments(&dirs[0]).unread.len(), 1);
+        assert_eq!(
+            fs::read(&raw_pictures(&dirs[0])[0]).unwrap().last(),
+            Some(&mark)
+        );
+    }
+    let repeat = j.join("again.zip");
+    make(&repeat, false);
+    let same = review_with(run_ig, j, &repeat, SECOND, choices);
+    assert_eq!(same["entries"], 0, "{same}");
+    let later = bring_social("instagram", run_ig, j, SECOND, choices, |p| make(p, true));
+    assert_eq!(later["entries"], 2, "{later}");
+    let mut words = Vec::new();
+    for dir in segments(j, "import.instagram") {
+        let passage = fs::read_to_string(dir.join("social_transcript.md")).unwrap();
+        let mark = *fs::read(&raw_pictures(&dir)[0]).unwrap().last().unwrap();
+        words.push((mark, passage));
+    }
+    words.sort();
+    assert_eq!(words.len(), 2);
+    assert!(words[0].0 == 1 && words[0].1.contains("first caption"));
+    assert!(words[1].0 == 3 && words[1].1.contains("new neighbor"));
+    let messages = chat_streams(j);
+    assert_eq!(messages.len(), 1);
+    assert_eq!(messages[stream].matches("opening soon").count(), 1);
+    assert!(messages[stream].contains("doors open"));
+    make(&repeat, true);
+    assert_eq!(
+        review_with(run_ig, j, &repeat, "20261203_030000", choices)["entries"],
+        0
+    );
 }

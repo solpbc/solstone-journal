@@ -892,7 +892,7 @@ fn read_item_content(
         let individual = match stream_name.as_str() {
             "import.google_keep" | "import.mem" => item.get("body"),
             "import.old_blogs" => item.get("blog_text"),
-            "import.facebook" | "import.linkedin" => item.get("social_text"),
+            "import.facebook" | "import.instagram" | "import.linkedin" => item.get("social_text"),
             _ => None,
         };
         if let Some(body) = individual.and_then(Value::as_str) {

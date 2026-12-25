@@ -137,6 +137,16 @@ pub const MESSENGER_PREFIX: &str = "import.facebook_messenger.";
 /// Chats from a LinkedIn export, one stream for each.
 pub const LINKEDIN_CHAT_PREFIX: &str = "import.linkedin_messages.";
 
+pub const INSTAGRAM_CHAT_PREFIX: &str = "import.instagram_messages.";
+
+pub fn instagram_chat_stream(stream: &str) -> bool {
+    numbered(stream, INSTAGRAM_CHAT_PREFIX)
+}
+
+pub fn picture_chat_stream(stream: &str) -> bool {
+    messenger_stream(stream) || instagram_chat_stream(stream)
+}
+
 fn numbered(stream: &str, prefix: &str) -> bool {
     stream.strip_prefix(prefix).is_some_and(|id| {
         id.len() == 12
@@ -157,14 +167,17 @@ pub fn linkedin_chat_stream(stream: &str) -> bool {
 /// Whether a stream is one imported chat between people, whichever service it
 /// came from.
 pub fn chat_stream(stream: &str) -> bool {
-    messenger_stream(stream) || linkedin_chat_stream(stream)
+    picture_chat_stream(stream) || linkedin_chat_stream(stream)
 }
 
 /// Whether everything on a stream is social media, whichever service it came
 /// from. Permissions, topics and prompts ask this; [`social_stream`] only names
 /// Bluesky's records.
 pub fn social_source(stream: &str) -> bool {
-    matches!(stream, "import.facebook" | "import.linkedin") || social_stream(stream)
+    matches!(
+        stream,
+        "import.facebook" | "import.instagram" | "import.linkedin"
+    ) || social_stream(stream)
 }
 
 /// Whether everything on a stream is what Home Assistant reported.
@@ -192,7 +205,10 @@ pub fn attachment_stream(stream: &str) -> bool {
 /// Whether a segment is thought about only once its attachments have been read.
 /// Bluesky's posts are not held for theirs.
 pub fn thinking_waits_for_attachments(stream: &str) -> bool {
-    matches!(stream, "import.email" | "import.facebook") || messenger_stream(stream)
+    matches!(
+        stream,
+        "import.email" | "import.facebook" | "import.instagram"
+    ) || picture_chat_stream(stream)
 }
 
 /// The same, for a stream name that came in a path or an address, where a
@@ -204,7 +220,7 @@ pub fn holds_private_items(stream: &str) -> bool {
 /// The file that shows a segment of this stream is complete.
 fn parent_record(stream: Option<&str>) -> &'static str {
     match stream {
-        Some("import.facebook") => "social_transcript.md",
+        Some("import.facebook" | "import.instagram") => "social_transcript.md",
         Some(stream) if social_stream(stream) => "social.json",
         _ => "conversation_transcript.jsonl",
     }

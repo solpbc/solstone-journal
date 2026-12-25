@@ -29,6 +29,7 @@ pub const BULK_REVIEW_SOURCES: &[&str] = &[
     "day_one",
     "daylio",
     "facebook",
+    "instagram",
     "google_takeout",
     "linkedin",
     "mem",

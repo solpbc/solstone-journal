@@ -59038,6 +59038,294 @@
       "selector": null
     },
     {
+      "id": "journal.cli.importer.instagram.archived",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6172636869766564",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.chats",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6368617473",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.comment",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e636f6d6d656e74",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.left",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6c656674",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.mediaonly",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6d656469616f6e6c79",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.newchats",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e65776368617473",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.nothing",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e6f7468696e67",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.omitted",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6f6d6974746564",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.picturechoice",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726563686f696365",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.picturesinchats",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726573696e6368617473",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.picturesonposts",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e70696374757265736f6e706f737473",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.post",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e706f7374",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.reach",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616368",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.reaction",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616374696f6e",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.reel",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265656c",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.several",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7365766572616c",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.small",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.smallfound",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c666f756e64",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.story",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e73746f7279",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.importer.instagram.videos",
+      "resource": "m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e766964656f73",
+      "namespace": "journal.cli.importer.instagram",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "value",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.importer.keep.added",
       "resource": "m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e6164646564",
       "namespace": "journal.cli.importer.keep",

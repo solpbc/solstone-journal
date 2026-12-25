@@ -240,6 +240,7 @@ pub fn reimport_brings_back(journal: &Path, manifest: &Path) -> bool {
             | "apple_journal"
             | "old_blogs"
             | "facebook"
+            | "instagram"
             | "linkedin"
             | "mem"
     ) {

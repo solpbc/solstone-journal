@@ -729,9 +729,11 @@ fn import_summary_permission(journal: Option<&Path>, path: &str) -> Option<Admit
         | "daylio" | "kindle" | "mem" => C::Notes,
         // One kind cannot cover an import that also brought in chats, so its
         // summary is shown to no agent.
-        source @ ("facebook" | "linkedin")
+        source @ ("facebook" | "instagram" | "linkedin")
             if manifest["files_created"].as_array()?.iter().any(|file| {
-                let chats = if source == "facebook" {
+                let chats = if source == "instagram" {
+                    super::segment_items::INSTAGRAM_CHAT_PREFIX
+                } else if source == "facebook" {
                     super::segment_items::MESSENGER_PREFIX
                 } else {
                     super::segment_items::LINKEDIN_CHAT_PREFIX
@@ -741,7 +743,7 @@ fn import_summary_permission(journal: Option<&Path>, path: &str) -> Option<Admit
         {
             return None;
         }
-        "facebook" | "linkedin" => C::Social,
+        "facebook" | "instagram" | "linkedin" => C::Social,
         "document" => C::Documents,
         "ics" => C::Calendar,
         "image" => C::Photos,
@@ -796,7 +798,7 @@ pub fn segment_file_permission(path: &str) -> AdmittedCategory {
             .unwrap_or(path)
             .split('/')
             .nth(1)
-            .is_some_and(super::segment_items::messenger_stream)
+            .is_some_and(super::segment_items::picture_chat_stream)
     {
         return AdmittedCategory::Messages;
     }
@@ -1069,6 +1071,7 @@ mod tests {
     fn a_social_export_summary_is_social_until_the_import_holds_chats() {
         for (source, chats) in [
             ("facebook", "facebook_messenger"),
+            ("instagram", "instagram_messages"),
             ("linkedin", "linkedin_messages"),
         ] {
             let journal = tempfile::tempdir().unwrap();
@@ -1142,7 +1145,11 @@ mod tests {
             segment_file_permission(email_path),
             AdmittedCategory::Messages
         );
-        for source in ["facebook_messenger", "linkedin_messages"] {
+        for source in [
+            "facebook_messenger",
+            "instagram_messages",
+            "linkedin_messages",
+        ] {
             let chat = format!(
                 "20170714/import.{source}.{}/024000_300/conversation_transcript.jsonl",
                 "a".repeat(12)

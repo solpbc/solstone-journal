@@ -53,6 +53,7 @@ impl Planned {
 /// what the journal holds. `pictures` is the export to take pictures from, when
 /// the owner chose those in their chats.
 pub(super) fn plan(
+    rules: &Rules,
     found: Chats,
     profile: Option<String>,
     rows: Vec<Kept>,
@@ -66,9 +67,10 @@ pub(super) fn plan(
     if chats.is_empty() && unreadable.is_empty() {
         return Ok(Planned::nothing(true));
     }
-    let reach = reach(&MESSENGER_CHATS, lead, at.selection, at.today)?;
+    let reach = reach(rules, lead, at.selection, at.today)?;
     if matches!(reach, Reach::Nothing) {
-        lead.lines.push(detail("chats", &chats.len().to_string()));
+        lead.lines
+            .push(rules.detail("chats", &chats.len().to_string()));
         return Ok(Planned::nothing(true));
     }
     let whole = unreadable.is_empty();
@@ -78,7 +80,7 @@ pub(super) fn plan(
     if chats.is_empty() {
         return Ok(Planned::nothing(whole));
     }
-    let owner = owner(&MESSENGER_CHATS, lead, at.selection, &chats, profile)?;
+    let owner = owner(rules, lead, at.selection, &chats, profile)?;
     let (Some(owner), Reach::From(from)) = (owner, reach) else {
         lead.ready = false;
         return Ok(Planned::nothing(whole));
@@ -94,7 +96,7 @@ pub(super) fn plan(
     for chat in chats {
         if chat.people.iter().filter(|name| **name == owner).count() > 1 {
             lead.asides
-                .push(detail("twoyou", &called(&MESSENGER_CHATS, &chat, &owner)));
+                .push(detail("twoyou", &called(rules, &chat, &owner)));
         } else if !chat.senders.contains(&owner) {
             unwritten += 1;
         } else {
@@ -136,7 +138,7 @@ pub(super) fn plan(
     let passes = [false, true]
         .map(|encrypted| mine.iter().filter(|c| c.encrypted == encrypted).collect())
         .into();
-    let (plans, pictures) = write_chats(&MESSENGER_CHATS, &owner, passes, rows, days, at, lead)?;
+    let (plans, pictures) = write_chats(rules, &owner, passes, rows, days, at, lead)?;
     let total = |count: fn(&Chat) -> usize| mine.iter().map(count).sum::<usize>();
     for (key, count) in [
         ("notyours", unwritten),

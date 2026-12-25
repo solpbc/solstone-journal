@@ -618,7 +618,15 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         Kind::Social,
     ),
     segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.instagram/*/items/*/image_transcript.md",
+        Kind::Social,
+    ),
+    segment_items::spec(
         "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.facebook/*/items/*/screenshot_transcript.md",
+        Kind::Social,
+    ),
+    segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.instagram/*/items/*/screenshot_transcript.md",
         Kind::Social,
     ),
     segment_items::spec(
@@ -626,7 +634,15 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         Kind::Messages,
     ),
     segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.instagram_messages.*/*/items/*/image_transcript.md",
+        Kind::Messages,
+    ),
+    segment_items::spec(
         "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.facebook_messenger.*/*/items/*/screenshot_transcript.md",
+        Kind::Messages,
+    ),
+    segment_items::spec(
+        "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.instagram_messages.*/*/items/*/screenshot_transcript.md",
         Kind::Messages,
     ),
     segment_items::spec(
@@ -981,6 +997,21 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
     },
     FilePattern {
         pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.facebook/*/social_transcript.md",
+        format: FileFormat::Content(Family::Markdown),
+        classification: ContentResolution::Indexed(Family::Markdown),
+        kind: KindAssignment::Settled(Kind::Social),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: Some(SegmentRule::new(OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS)),
+    },
+    FilePattern {
+        pattern: "[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]/import.instagram/*/social_transcript.md",
         format: FileFormat::Content(Family::Markdown),
         classification: ContentResolution::Indexed(Family::Markdown),
         kind: KindAssignment::Settled(Kind::Social),
@@ -1471,6 +1502,21 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: None,
     },
     FilePattern {
+        pattern: "*/import.instagram_messages.*/*/conversation_transcript.jsonl",
+        format: FileFormat::Content(Family::AiChat),
+        classification: ContentResolution::Indexed(Family::AiChat),
+        kind: KindAssignment::Settled(Kind::Messages),
+        unit: ContentUnit::Segment,
+        offered_to: OfferedTo::SEARCH_DASHBOARD_AGENT_TALENTS,
+        condition: FileCondition::Path,
+        root: PatternRoot::DayRooted,
+        disposition: IndexDisposition::Admitted {
+            category: AdmittedCategory::Transcripts,
+            basis: ScopeBasis::SegmentAssigned,
+        },
+        segment: None,
+    },
+    FilePattern {
         pattern: "*/import.linkedin_messages.*/*/conversation_transcript.jsonl",
         format: FileFormat::Content(Family::AiChat),
         classification: ContentResolution::Indexed(Family::AiChat),
@@ -1930,6 +1976,18 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: None,
     },
     FilePattern {
+        pattern: "*/import.instagram/*/att_*",
+        root: PatternRoot::DayRooted,
+        format: FileFormat::NotContent,
+        classification: ContentResolution::Unrecognized,
+        disposition: IndexDisposition::Excluded,
+        kind: KindAssignment::NotContent,
+        unit: ContentUnit::Record,
+        offered_to: OfferedTo::NONE,
+        condition: FileCondition::Path,
+        segment: None,
+    },
+    FilePattern {
         pattern: "*/import.facebook_messenger.*/*/att_*",
         root: PatternRoot::DayRooted,
         format: FileFormat::NotContent,
@@ -1942,7 +2000,31 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: None,
     },
     FilePattern {
+        pattern: "*/import.instagram_messages.*/*/att_*",
+        root: PatternRoot::DayRooted,
+        format: FileFormat::NotContent,
+        classification: ContentResolution::Unrecognized,
+        disposition: IndexDisposition::Excluded,
+        kind: KindAssignment::NotContent,
+        unit: ContentUnit::Record,
+        offered_to: OfferedTo::NONE,
+        condition: FileCondition::Path,
+        segment: None,
+    },
+    FilePattern {
         pattern: "*/import.facebook/*/pictures.json",
+        root: PatternRoot::DayRooted,
+        format: FileFormat::NotContent,
+        classification: ContentResolution::Unrecognized,
+        disposition: IndexDisposition::Excluded,
+        kind: KindAssignment::NotContent,
+        unit: ContentUnit::Record,
+        offered_to: OfferedTo::NONE,
+        condition: FileCondition::Path,
+        segment: None,
+    },
+    FilePattern {
+        pattern: "*/import.instagram/*/pictures.json",
         root: PatternRoot::DayRooted,
         format: FileFormat::NotContent,
         classification: ContentResolution::Unrecognized,
@@ -2965,6 +3047,8 @@ pub fn classify_file(path: &std::path::Path, rel: &str) -> ContentResolution {
 fn valid_item_coordinate(rel: &str) -> bool {
     ![
         "/import.email/",
+        "/import.instagram/",
+        "/import.instagram_messages.",
         "/import.facebook/",
         "/import.facebook_messenger.",
     ]

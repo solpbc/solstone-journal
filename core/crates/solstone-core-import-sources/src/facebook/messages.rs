@@ -17,17 +17,19 @@ use crate::chats::{Chat, Key, Message, key};
 /// the same things differently.
 #[derive(Default, Deserialize)]
 #[serde(default)]
-pub(super) struct ChatJson {
+pub(super) struct ChatJson<M = MessageJson> {
     participants: Vec<Value>,
     title: Value,
     #[serde(rename = "threadName")]
     thread_name: Value,
-    messages: Option<Vec<MessageJson>>,
+    messages: Option<Vec<M>>,
+    #[serde(skip)]
+    omitted: usize,
 }
 
 #[derive(Default, Deserialize)]
 #[serde(default)]
-struct MessageJson {
+pub(super) struct MessageJson {
     sender_name: Value,
     #[serde(rename = "senderName")]
     encrypted_sender: Value,
@@ -41,6 +43,65 @@ struct MessageJson {
     is_unsent: Value,
     #[serde(rename = "isUnsent")]
     encrypted_unsent: Value,
+}
+
+// Keep the extra fields only for Instagram, where they contribute to
+// the review even on messages that also have words.
+#[derive(Default, Deserialize)]
+pub(super) struct InstagramMessage {
+    #[serde(flatten)]
+    row: MessageJson,
+    #[serde(flatten)]
+    extra: BTreeMap<String, Value>,
+}
+
+impl ChatJson<InstagramMessage> {
+    pub(super) fn counted(self) -> ChatJson {
+        let mut omitted = 0;
+        let messages = self.messages.map(|rows| {
+            rows.into_iter()
+                .filter_map(|InstagramMessage { row, extra }| {
+                    if first_text([&row.sender_name, &row.encrypted_sender]).is_empty() {
+                        omitted += 1;
+                        return None;
+                    }
+                    for (key, value) in extra {
+                        match key.as_str() {
+                            "is_geoblocked_for_viewer"
+                            | "is_unsent_image_by_messenger_kid_parent"
+                            | "type" => (),
+                            _ if value.is_null() => (),
+                            _ => omitted += value.as_array().map_or(1, Vec::len),
+                        }
+                    }
+                    omitted += row
+                        .photos
+                        .iter()
+                        .chain(&row.media)
+                        .filter(|v| {
+                            let uri = text(&v["uri"]);
+                            uri.is_empty() || super::pictures::is_video(&uri)
+                        })
+                        .count();
+                    if !row.share.is_null()
+                        && !text(&row.share["link"])
+                            .split_once("://")
+                            .is_some_and(|(scheme, _)| is_web(scheme))
+                    {
+                        omitted += 1;
+                    }
+                    Some(row)
+                })
+                .collect()
+        });
+        ChatJson {
+            participants: self.participants,
+            title: self.title,
+            thread_name: self.thread_name,
+            messages,
+            omitted,
+        }
+    }
 }
 
 impl ChatJson {
@@ -226,6 +287,7 @@ pub(super) struct Chats {
     pub unreadable: Vec<String>,
     /// Encrypted chats left alone, because they are not offered.
     pub held: usize,
+    pub omitted: usize,
     /// Every picture a main export's message names, with when it was sent, from
     /// both copies of a chat that is there twice.
     pub named: Vec<(i64, String)>,
@@ -270,6 +332,7 @@ pub(super) fn read(export: &mut Export, latest: i64, encrypted: bool) -> Chats {
                 out.unreadable.push(file.path);
                 continue;
             };
+            out.omitted += json.omitted;
             if chat.people.is_empty() {
                 chat.title = first_text([&json.title, &json.thread_name]);
                 chat.people = json

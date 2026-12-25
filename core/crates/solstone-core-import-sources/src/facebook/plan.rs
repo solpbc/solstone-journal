@@ -15,7 +15,7 @@ use sha2::{Digest, Sha256};
 use super::pictures;
 use super::records::{Record, Surface};
 use super::{Export, Refusal, invalid, read};
-use crate::chats::{Place, Selection, day, history as chats_held};
+use crate::chats::{Place, Rules, Selection, day, history as chats_held};
 use crate::save::SegmentFile;
 use crate::shared::{WINDOW_SECONDS, Window, window_by_offset};
 use crate::takeout::keep_plan;
@@ -54,6 +54,8 @@ struct Held {
     surface: Surface,
     at: i64,
     content: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    media_key: Option<String>,
     day: String,
     segment: String,
 }
@@ -147,6 +149,72 @@ pub(super) fn sort_new(
     Ok(out)
 }
 
+/// A basename survives changes to the layout and wrapping folder. Remember
+/// its digest only, so two posts in one second can be told apart after edits.
+fn media_key(record: &Record) -> io::Result<Option<String>> {
+    super::instagram::anchor(record)
+        .map(|name| hash(&name))
+        .transpose()
+}
+
+fn instagram_new(records: Vec<Record>, journal: &Path) -> io::Result<Sorted> {
+    let mut held: BTreeMap<_, Vec<Held>> = BTreeMap::new();
+    for row in live_records(journal, super::instagram::SOURCE)? {
+        let row: Held = serde_json::from_value(row)?;
+        held.entry((row.surface, row.at)).or_default().push(row);
+    }
+    let mut sorted = Sorted::default();
+    let mut pending = Vec::new();
+    for record in records {
+        let key = (identity(&record), record.at);
+        let before = held.entry(key).or_default();
+        let anchor = media_key(&record)?;
+        let says = content(&record)?;
+        if let Some(i) = before
+            .iter()
+            .position(|row| row.media_key == anchor && row.content == says)
+        {
+            before.swap_remove(i);
+            sorted.already += 1;
+        } else {
+            pending.push((key, record, anchor, says));
+        }
+    }
+    let mut rest = Vec::new();
+    for (key, record, anchor, says) in pending {
+        let before = held.entry(key).or_default();
+        if let Some(i) = before
+            .iter()
+            .position(|row| anchor.is_some() && row.media_key == anchor)
+        {
+            before.swap_remove(i);
+            sorted.edited += 1;
+        } else {
+            rest.push((key, record, anchor, says));
+        }
+    }
+    for (key, record, anchor, says) in rest {
+        let before = held.entry(key).or_default();
+        if let Some(i) = before
+            .iter()
+            .position(|row| row.content == says && !record.words.is_empty())
+        {
+            before.swap_remove(i);
+            sorted.already += 1;
+        } else if let Some(i) = before
+            .iter()
+            .position(|row| anchor.is_none() && row.media_key.is_none())
+        {
+            before.swap_remove(i);
+            sorted.edited += 1;
+        } else {
+            sorted.new.push(record);
+        }
+    }
+    sorted.new.sort_by_key(|r| (r.at, r.surface));
+    Ok(sorted)
+}
+
 fn history(journal: &Path) -> io::Result<BTreeMap<(Surface, i64), Vec<String>>> {
     let mut held: BTreeMap<_, Vec<String>> = BTreeMap::new();
     for source in [SOURCE, EVENTS] {
@@ -160,8 +228,8 @@ fn history(journal: &Path) -> io::Result<BTreeMap<(Surface, i64), Vec<String>>> 
     Ok(held)
 }
 
-fn label(surface: Surface) -> String {
-    copy(match surface {
+fn label(rules: &Rules, surface: Surface) -> String {
+    rules.copy(match surface {
         Surface::Post => "post",
         Surface::OtherPage => "otherpage",
         Surface::Archived => "archived",
@@ -220,7 +288,7 @@ fn check_ins(records: &[Record]) -> io::Result<Option<String>> {
 
 /// What a reader sees for one record. Nothing here names a speaker: these are
 /// written words, and only the export says who wrote them.
-fn passage(record: &Record, zone: &TimeZone, brought: usize) -> io::Result<String> {
+fn passage(rules: &Rules, record: &Record, zone: &TimeZone, brought: usize) -> io::Result<String> {
     let at = local(record.at, zone)?;
     let mut lines = Vec::new();
     if record.surface == Surface::Event {
@@ -241,7 +309,7 @@ fn passage(record: &Record, zone: &TimeZone, brought: usize) -> io::Result<Strin
         lines.push(format!(
             "**{} · {}**",
             at.strftime("%H:%M"),
-            label(record.surface)
+            label(rules, record.surface)
         ));
         if !record.sentence.is_empty() {
             lines.push(record.sentence.clone());
@@ -322,6 +390,7 @@ fn short(text: &str) -> String {
 }
 
 fn item(
+    rules: &Rules,
     record: &Record,
     text: &str,
     day: &str,
@@ -331,7 +400,7 @@ fn item(
     let title = [&record.name, &record.words, &record.sentence]
         .into_iter()
         .find(|text| !text.is_empty())
-        .map_or_else(|| label(record.surface), |text| short(text));
+        .map_or_else(|| label(rules, record.surface), |text| short(text));
     Ok(json!({
         "id": hash(&(record, segment))?,
         "title": title,
@@ -372,6 +441,7 @@ fn yes_no(
 /// Whether to bring in the pictures on posts, and those in chats. The first is on
 /// and the second off until the owner says otherwise.
 fn picture_choice(
+    rules: &Rules,
     plan: &mut ProductPlan,
     selection: &Selection,
     on_posts: bool,
@@ -407,7 +477,7 @@ fn picture_choice(
     };
     let options: Vec<_> = options
         .into_iter()
-        .map(|(value, label)| json!({"value": value, "label": copy(label)}))
+        .map(|(value, label)| json!({"value": value, "label": rules.copy(label)}))
         .collect();
     let selected = match (posts, chats) {
         (_, true) => "chats",
@@ -415,7 +485,7 @@ fn picture_choice(
         _ => "none",
     };
     plan.choices
-        .push(json!({"key": "pictures", "label": copy(label),
+        .push(json!({"key": "pictures", "label": rules.copy(label),
             "options": options, "selected": selected}));
     Ok((posts, chats))
 }
@@ -432,17 +502,61 @@ pub fn plan(
     import_id: &str,
     offer_encrypted: bool,
 ) -> io::Result<Vec<ProductPlan>> {
-    let mut export = Export::open(media)?.ok_or_else(|| invalid(copy("nothing")))?;
+    plan_export(
+        media,
+        journal,
+        selection,
+        zone,
+        today,
+        import_id,
+        Download::Facebook { offer_encrypted },
+    )
+}
+
+pub(super) enum Download {
+    Facebook { offer_encrypted: bool },
+    Instagram,
+}
+
+/// Facebook optionally includes a separate encrypted download. Instagram
+/// has only chats in the main export.
+pub(super) fn plan_export(
+    media: &Path,
+    journal: &Path,
+    selection: &Selection,
+    zone: &TimeZone,
+    today: Date,
+    import_id: &str,
+    download: Download,
+) -> io::Result<Vec<ProductPlan>> {
+    let instagram = matches!(download, Download::Instagram);
+    let encrypted = matches!(
+        download,
+        Download::Facebook {
+            offer_encrypted: true
+        }
+    );
+    let (source, rules) = if instagram {
+        (super::instagram::SOURCE, &super::instagram::CHATS)
+    } else {
+        (SOURCE, &super::chat_plan::MESSENGER_CHATS)
+    };
+    let mut export =
+        Export::open_as(media, instagram)?.ok_or_else(|| invalid(rules.copy("nothing")))?;
     if let Some(refusal) = export.refusal() {
-        return Err(invalid(copy(match refusal {
+        return Err(invalid(rules.copy(match refusal {
             Refusal::Html => "html",
             Refusal::MediaOnly => "mediaonly",
             Refusal::Nothing => "nothing",
             Refusal::SeveralExports => "several",
         })));
     }
-    let found = read(&mut export)?;
-    let mut posts = ProductPlan::new(SOURCE);
+    let mut posts = ProductPlan::new(source);
+    let (found, profile) = if instagram {
+        super::instagram::read(&mut export, &mut posts)?
+    } else {
+        (read(&mut export)?, None)
+    };
     let mut events = ProductPlan::new(EVENTS);
 
     let from = chosen_day(selection, "from")?;
@@ -467,7 +581,12 @@ pub fn plan(
         .map_err(invalid)?
         .as_millisecond()
         - 1;
-    let chats = super::messages::read(&mut export, latest, offer_encrypted);
+    let chats = super::messages::read(&mut export, latest, encrypted);
+    if chats.omitted > 0 {
+        posts
+            .lines
+            .push(rules.detail("omitted", &chats.omitted.to_string()));
+    }
     for chat in &chats.chats {
         for message in chat
             .messages
@@ -484,7 +603,7 @@ pub fn plan(
         .iter()
         .any(|record| pictures::named(&record.media) > 0);
     let small = if found.records.iter().any(|r| r.surface.is_small()) {
-        yes_no(&mut posts, selection, "small", copy("small"))?
+        yes_no(&mut posts, selection, "small", rules.copy("small"))?
     } else {
         false
     };
@@ -515,7 +634,7 @@ pub fn plan(
         .iter()
         .flat_map(|chat| chat.messages.iter().chain(&chat.pictured))
         .any(|message| !message.media.is_empty());
-    let (chosen, chat_pictures) = picture_choice(&mut posts, selection, pictured, in_chats)?;
+    let (chosen, chat_pictures) = picture_choice(rules, &mut posts, selection, pictured, in_chats)?;
     let on_posts = |records: &[Record]| -> usize {
         records
             .iter()
@@ -538,11 +657,19 @@ pub fn plan(
             }
         }
     }
-    let sorted = sort_new(wanted, &history(journal)?, |record| {
-        !pictures::usable(&mut export, &record.media).0.is_empty()
-    })?;
+    let sorted = if instagram {
+        instagram_new(wanted, journal)?
+    } else {
+        sort_new(wanted, &history(journal)?, |record| {
+            !pictures::usable(&mut export, &record.media).0.is_empty()
+        })?
+    };
     let in_new = on_posts(&sorted.new);
-    let owner = export.owner_name();
+    let owner = if instagram {
+        profile
+    } else {
+        export.owner_name()
+    };
     let mut counts = pictures::Counts::default();
     let mut from_albums = 0;
 
@@ -582,7 +709,7 @@ pub fn plan(
         }
     }
     let mut receipts = Vec::new();
-    let stream = format!("import.{SOURCE}");
+    let stream = format!("import.{source}");
     for window in windows {
         let clock = window.segment_key.split('_').next().unwrap_or_default();
         let segment = free_segment(
@@ -600,6 +727,7 @@ pub fn plan(
                 surface: identity(record),
                 at: record.at,
                 content: content(record)?,
+                media_key: if instagram { media_key(record)? } else { None },
                 day: window.day.clone(),
                 segment: segment.clone(),
             });
@@ -614,7 +742,7 @@ pub fn plan(
                     .strftime("%Y-%m-%d %H:%M")
                     .to_string();
                 let mut name: Vec<_> = owner.iter().cloned().collect();
-                name.push(label(record.surface));
+                name.push(label(rules, record.surface));
                 if record.surface == Surface::Album {
                     // Thinking reads each picture apart from its entry.
                     if !record.name.is_empty() {
@@ -645,10 +773,10 @@ pub fn plan(
                 counts.add(found);
                 posts.pictures.extend(added);
             }
-            let text = passage(&record, zone, brought)?;
+            let text = passage(rules, &record, zone, brought)?;
             posts
                 .items
-                .push(item(&record, &text, &window.day, &segment, &stream)?);
+                .push(item(rules, &record, &text, &window.day, &segment, &stream)?);
             texts.push(text);
             records.push(record);
         }
@@ -664,7 +792,7 @@ pub fn plan(
                 display_receipt: None,
             });
         }
-        let snapshot = json!({"schema": "solstone.social.records.v1", "source": SOURCE,
+        let snapshot = json!({"schema": "solstone.social.records.v1", "source": source,
             "records": records});
         for (name, contents, units) in [
             (PASSAGE, texts.join("\n\n---\n\n"), units),
@@ -697,15 +825,16 @@ pub fn plan(
             (1..WINDOW_SECONDS).rev(),
             &mut reserved,
         )?;
-        let text = passage(&record, zone, 0)?;
+        let text = passage(rules, &record, zone, 0)?;
         events
             .items
-            .push(item(&record, &text, &day, &segment, "import.ics")?);
+            .push(item(rules, &record, &text, &day, &segment, "import.ics")?);
         receipts.push(Held {
             identity: moment(Surface::Event, record.at)?,
             surface: Surface::Event,
             at: record.at,
             content: content(&record)?,
+            media_key: None,
             day: day.clone(),
             segment: segment.clone(),
         });
@@ -740,9 +869,10 @@ pub fn plan(
         posts.lines.push(detail("chats", &chats.held.to_string()));
     }
     let chats = super::chat_plan::plan(
+        rules,
         chats,
         owner,
-        chats_held(&super::chat_plan::MESSENGER_CHATS, journal)?,
+        chats_held(rules, journal)?,
         &place,
         &mut posts,
         chat_pictures.then_some(&mut export),
@@ -754,7 +884,9 @@ pub fn plan(
     let held_pictures = if chosen { in_range - in_new } else { 0 };
     let mut missing = counts;
     missing.add(in_chats.found);
-    posts.elsewhere = missing.elsewhere;
+    if !instagram {
+        posts.elsewhere = missing.elsewhere;
+    }
     if let Some((first, last)) = span {
         posts
             .lines
@@ -786,10 +918,10 @@ pub fn plan(
         ("media", export.media.difference(&told).count()),
     ] {
         if count > 0 {
-            posts.lines.push(detail(key, &count.to_string()));
+            posts.lines.push(rules.detail(key, &count.to_string()));
         }
     }
-    if missing.elsewhere > 0 {
+    if !instagram && missing.elsewhere > 0 {
         // Another ZIP can only be added while the import waits.
         let line = detail("pictureselsewhere", &missing.elsewhere.to_string());
         posts.asides.push(line);
@@ -803,7 +935,10 @@ pub fn plan(
     if !found.unreadable.is_empty() || !chats.whole {
         posts.ready &= yes_no(&mut posts, selection, "partial", copy("partial"))?;
     }
-    let mut plans = vec![posts, events];
+    let mut plans = vec![posts];
+    if !instagram {
+        plans.push(events);
+    }
     plans.extend(chats.plans);
     Ok(plans)
 }

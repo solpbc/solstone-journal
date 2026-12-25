@@ -1697,13 +1697,13 @@ fn process_segment(
                             )
                             .and_then(|st| st.partial)
                             .unwrap_or_else(|| info.is_some_and(|meta| meta.partial));
-                            let header = if host == "import.facebook" {
+                            let header = if host == "import.instagram" {"[Picture on the owner's Instagram post]".to_owned()} else if host == "import.facebook" {
                                 if album {
                                     "[Picture added to Facebook, not posted]".to_owned()
                                 } else {
                                     "[Picture on the owner's Facebook post]".to_owned()
                                 }
-                            } else if solstone_core_format::content::segment_items::messenger_stream(
+                            } else if solstone_core_format::content::segment_items::picture_chat_stream(
                                 host,
                             ) {
                                 match info.and_then(|meta| meta.sender.as_deref()) {
@@ -3352,6 +3352,12 @@ fn transcript_header(stream: Option<&str>) -> &'static str {
         Some("import.gemini") => "Gemini Conversation",
         Some("import.email") => "Email",
         Some("import.ics") => "Calendar Event",
+        Some("import.instagram") => "Instagram",
+        Some(stream)
+            if solstone_core_format::content::segment_items::instagram_chat_stream(stream) =>
+        {
+            "Instagram"
+        }
         Some("import.facebook") => "Facebook",
         Some("import.linkedin") => "LinkedIn",
         Some(stream) if solstone_core_format::content::segment_items::messenger_stream(stream) => {
@@ -5386,98 +5392,108 @@ mod tests {
             heard_owner: None,
             strava_tiles: false,
         };
-        let tmp = tempfile::tempdir().unwrap();
-        let seg = tmp
-            .path()
-            .join("chronicle/20261206/import.facebook/101600_300");
-        let id = "0a".repeat(32);
-        fs::create_dir_all(seg.join("items").join(&id)).unwrap();
-        fs::write(
-            seg.join("social_transcript.md"),
-            "**10:16 · post**\n\nWindy today.",
-        )
-        .unwrap();
-        fs::write(
-            seg.join("items").join(&id).join("image_transcript.md"),
-            "# Ada Example · post · 2026-12-06 10:16\n\nA red kite over a beach.\n",
-        )
-        .unwrap();
-        let (read, _) = cluster_for_screen_talent(tmp.path(), "20261206", &sources());
-        for part in [
-            "Windy today.",
-            "[Picture on the owner's Facebook post]\n",
-            "2026-12-06 10:16",
-            "A red kite over a beach.",
+        for (stream, service) in [
+            ("import.facebook", "Facebook"),
+            ("import.instagram", "Instagram"),
         ] {
-            assert!(read.text.contains(part), "{}", read.text);
-        }
-        assert_eq!(
-            read.input_kinds.unwrap(),
-            [AdmittedCategory::Social].into_iter().collect()
-        );
+            let tmp = tempfile::tempdir().unwrap();
+            let seg = tmp
+                .path()
+                .join(format!("chronicle/20261206/{stream}/101600_300"));
+            let id = "0a".repeat(32);
+            fs::create_dir_all(seg.join("items").join(&id)).unwrap();
+            fs::write(
+                seg.join("social_transcript.md"),
+                "**10:16 · post**\n\nWindy today.",
+            )
+            .unwrap();
+            fs::write(
+                seg.join("items").join(&id).join("image_transcript.md"),
+                "# Ada Example · post · 2026-12-06 10:16\n\nA red kite over a beach.\n",
+            )
+            .unwrap();
+            let (read, _) = cluster_for_screen_talent(tmp.path(), "20261206", &sources());
+            for part in [
+                "Windy today.",
+                &format!("[Picture on the owner's {service} post]\n"),
+                "2026-12-06 10:16",
+                "A red kite over a beach.",
+            ] {
+                assert!(read.text.contains(part), "{}", read.text);
+            }
+            assert_eq!(
+                read.input_kinds.unwrap(),
+                [AdmittedCategory::Social].into_iter().collect()
+            );
 
-        // A picture from an album was never posted.
-        fs::write(
-            seg.join("social.json"),
-            r#"{"records": [{"surface": "album"}]}"#,
-        )
-        .unwrap();
-        let (read, _) = cluster_for_screen_talent(tmp.path(), "20261206", &sources());
-        assert!(
-            read.text
-                .contains("[Picture added to Facebook, not posted]\n")
-                && !read.text.contains("Facebook post]"),
-            "{}",
-            read.text
-        );
+            if service != "Facebook" {
+                continue;
+            }
+            // A picture from an album was never posted.
+            fs::write(
+                seg.join("social.json"),
+                r#"{"records": [{"surface": "album"}]}"#,
+            )
+            .unwrap();
+            let (read, _) = cluster_for_screen_talent(tmp.path(), "20261206", &sources());
+            assert!(
+                read.text
+                    .contains("[Picture added to Facebook, not posted]\n")
+                    && !read.text.contains("Facebook post]"),
+                "{}",
+                read.text
+            );
+        }
     }
 
     #[test]
     fn a_chat_picture_is_told_by_who_sent_it_as_messages() {
-        let tmp = tempfile::tempdir().unwrap();
-        let seg = tmp
-            .path()
-            .join("chronicle/20261206/import.facebook_messenger.0123456789ab/101600_300");
-        let mut rows = "{}\n".to_owned();
-        for (n, (speaker, mine)) in [("Sam Reyes", false), ("You", true), ("Unknown", false)]
-            .into_iter()
-            .enumerate()
-        {
-            let id = format!("{n:02x}").repeat(32);
-            let item = seg.join("items").join(&id);
-            fs::create_dir_all(&item).unwrap();
-            fs::write(item.join("image_transcript.md"), format!("Kite {n}.")).unwrap();
-            let row = json!({"speaker": speaker, "is_owner": mine, "text": "sent with an image",
+        for source in ["facebook_messenger", "instagram_messages"] {
+            let tmp = tempfile::tempdir().unwrap();
+            let seg = tmp.path().join(format!(
+                "chronicle/20261206/import.{source}.0123456789ab/101600_300"
+            ));
+            let mut rows = "{}\n".to_owned();
+            for (n, (speaker, mine)) in [("Sam Reyes", false), ("You", true), ("Unknown", false)]
+                .into_iter()
+                .enumerate()
+            {
+                let id = format!("{n:02x}").repeat(32);
+                let item = seg.join("items").join(&id);
+                fs::create_dir_all(&item).unwrap();
+                fs::write(item.join("image_transcript.md"), format!("Kite {n}.")).unwrap();
+                let row = json!({"speaker": speaker, "is_owner": mine, "text": "sent with an image",
                 "wordless": true, "source_ms": 1_796_552_160_000_i64 + n as i64,
                 "attachments": [{"attachment_id": id, "name": "a picture",
                     "mime": "image/jpeg", "sender": speaker}]});
-            rows.push_str(&format!("{row}\n"));
+                rows.push_str(&format!("{row}\n"));
+            }
+            fs::write(seg.join("conversation_transcript.jsonl"), rows).unwrap();
+            let (read, _) = cluster_for_screen_talent(
+                tmp.path(),
+                "20261206",
+                &Sources {
+                    transcripts: true,
+                    percepts: false,
+                    talents: TalentSource::Disabled,
+                    voices: None,
+                    candidate_labels: None,
+                    heard_owner: None,
+                    strava_tiles: false,
+                },
+            );
+            for part in [
+                "[Picture Sam Reyes sent in this chat]\nKite 0.",
+                "[Picture the owner sent in this chat]\nKite 1.",
+                "[Picture sent in this chat, sender unknown]\nKite 2.",
+            ] {
+                assert!(read.text.contains(part), "{}", read.text);
+            }
+            assert_eq!(
+                read.input_kinds.unwrap(),
+                [AdmittedCategory::Messages].into_iter().collect()
+            );
         }
-        fs::write(seg.join("conversation_transcript.jsonl"), rows).unwrap();
-        let (read, _) = cluster_for_screen_talent(
-            tmp.path(),
-            "20261206",
-            &Sources {
-                transcripts: true,
-                percepts: false,
-                talents: TalentSource::Disabled,
-                voices: None,
-                candidate_labels: None,
-                heard_owner: None,
-                strava_tiles: false,
-            },
-        );
-        for part in [
-            "[Picture Sam Reyes sent in this chat]\nKite 0.",
-            "[Picture the owner sent in this chat]\nKite 1.",
-            "[Picture sent in this chat, sender unknown]\nKite 2.",
-        ] {
-            assert!(read.text.contains(part), "{}", read.text);
-        }
-        assert_eq!(
-            read.input_kinds.unwrap(),
-            [AdmittedCategory::Messages].into_iter().collect()
-        );
     }
 
     #[test]

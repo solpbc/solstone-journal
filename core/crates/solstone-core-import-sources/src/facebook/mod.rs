@@ -7,6 +7,7 @@
 mod archive;
 mod chat_plan;
 mod combine;
+pub mod instagram;
 mod messages;
 pub(crate) mod pictures;
 mod plan;

@@ -194692,6 +194692,146 @@
       ]
     },
     {
+      "id": "journal.cli.importer.instagram.archived",
+      "source": "9d2e802faa7b3b977ad89b74e897d3b806c9443d2219272bbdb9a4f91fb689f0",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.chats",
+      "source": "362da6f27c133c914bdf09f72a2cc696eb955f603bd8450a2738abc49aeb5b8f",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.comment",
+      "source": "21912e1996056d63d2be3aa61b97dda53cd161ff6d82cbd2d921ac0ac5b32a8a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.left",
+      "source": "14f19dd7e373f10a00e788661b677901d1b7ffbe1edc13e6a03c6b2a67597e86",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.mediaonly",
+      "source": "bc8233739dffdebf6db4ee356b665b5f83a269b20bda4293ad9ece7349e025c8",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.newchats",
+      "source": "41306d063f6f561aecbe2d938f932c215c41cf7c33a1c19ec8f1690d2b13d0aa",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.nothing",
+      "source": "877edfa72c97955a90d88984164a9401702314bfd166839e8b9fb63da60ed0ca",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.omitted",
+      "source": "3c3fcda22dd30291a65371a3d1bd8488998d4e79fbc289a6b698174456821777",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.picturechoice",
+      "source": "aa4c34b26b9a4f2115bf0234ff958b6e0982b3f83eb2f9ff39687773e4b9cafa",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.picturesinchats",
+      "source": "1d844845351ce69f7c3042a9c32b558322a64d655de85cf9d1f63fa1dd201578",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.picturesonposts",
+      "source": "8a0fffb18905fa1e24d822de24c53d5a51aae033f53bfc505c7ddca9943c411b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.post",
+      "source": "0ef26efde57b19ca2fe15a24dee84d6a72e573c4ce0e8bafe2b272fd147902aa",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.reach",
+      "source": "c4725c6c2ded45a1abf77c7eb5ed5e0a812da33d5a087aa758560e3690144c19",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.reaction",
+      "source": "e5c2f7f397f89b9a2037286a88c337df263a0f764e40e98c9535855e49cc3296",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.reel",
+      "source": "aafad9648aabe134a9c23297737648ed6e72f35824ec3ae99340c2368f9130b4",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.several",
+      "source": "4b1b0fa7780df0a97ff6a373e9649327fc162c22f3354276e94ab015fd0f5f1e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.small",
+      "source": "9d8956537cd1fb0c9e9817673e39ab468bd764139a4840a7ab18a5b4d517ac1f",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.smallfound",
+      "source": "36edac8201235ee644c02229dd6a847ba047db30bc2a4ab2d64cdfd85f61f82d",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.story",
+      "source": "155692eda8116cd299dbe024a59d6bb209ee0585bbbbb6b294580b9134d8a3b2",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.cli.importer.instagram.videos",
+      "source": "69929bd3340aa83acb926b17610884147afff25c40159719cd7157b2e825a673",
+      "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.cli.importer.keep.added",
       "source": "9a88314ae5132af6086154a4e25b8df242106b3d71f017d17a1f31c306a32a75",
       "contract": "9cf396ba34ede9eab732feebd7a1d0477ae59ea3abe03341b4db03d24af554fd",

@@ -11,7 +11,7 @@ use crate::zip_names::fixtures::{ascii, build_zip};
 
 const T: i64 = 1_500_000_000;
 
-fn zip(files: &[(&str, &[u8])]) -> NamedTempFile {
+pub(super) fn zip(files: &[(&str, &[u8])]) -> NamedTempFile {
     let mut file = NamedTempFile::new().unwrap();
     file.write_all(&build_zip(
         &files

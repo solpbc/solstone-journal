@@ -540,6 +540,7 @@ fn stream_content_description(
             "import.apple_notes" => return "an imported note from Apple Notes".to_owned(),
             "import.day_one" => return "an imported entry from Day One".to_owned(),
             "import.old_blogs" => return "imported blog writing".to_owned(),
+            "import.instagram" => return "imported Instagram posts and activity".to_owned(),
             "import.facebook" => return "imported Facebook posts and activity".to_owned(),
             "import.linkedin" => return "imported LinkedIn posts and activity".to_owned(),
             "import.mem" => return "an imported note from Mem".to_owned(),
@@ -547,6 +548,9 @@ fn stream_content_description(
             "import.apple_journal" => return "an imported entry from Apple Journal".to_owned(),
             "import.document" => return "an imported document".to_owned(),
             "import.kindle" => return "imported Kindle reading highlights".to_owned(),
+            _ if solstone_core_format::content::segment_items::instagram_chat_stream(stream) => {
+                return "messages from one imported Instagram chat".to_owned();
+            }
             _ if messenger_stream(stream) => {
                 return "messages from one imported Facebook Messenger chat".to_owned();
             }
@@ -574,6 +578,7 @@ const UNSPOKEN_IMPORTS: &[&str] = &[
     "obsidian",
     "evernote",
     "facebook",
+    "instagram",
     "linkedin",
     "mem",
     "apple_notes",

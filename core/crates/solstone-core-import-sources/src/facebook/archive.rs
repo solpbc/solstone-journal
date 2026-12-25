@@ -155,6 +155,8 @@ pub struct Export {
     /// Pictures, videos and sound, by their place in the ZIP.
     pub(super) media: BTreeSet<usize>,
     refusal: Option<Refusal>,
+    pub(super) unopened: usize,
+    pub(super) instagram: bool,
 }
 
 pub(super) fn safe_path(name: &str) -> bool {
@@ -315,6 +317,10 @@ fn is_media(extension: &str) -> bool {
 impl Export {
     /// `Ok(None)` when the ZIP is sound but is not a Facebook export.
     pub fn open(path: &Path) -> io::Result<Option<Self>> {
+        Self::open_as(path, false)
+    }
+
+    pub(super) fn open_as(path: &Path, instagram: bool) -> io::Result<Option<Self>> {
         let file = open_regular_file(path)?;
         if file.metadata()?.len() > MAX_ARCHIVE {
             return Err(invalid("export ZIP exceeds the file limit"));
@@ -327,28 +333,36 @@ impl Export {
             // Its own error can give a chat's path, which holds a person's name.
             .map_err(|_| invalid("export ZIP has unsafe or repeated names"))?;
 
-        let mut folders: BTreeSet<&str> = names
-            .iter()
-            .filter_map(|name| below_activity(name).map(|(folder, _)| folder))
-            .collect();
-        if folders.is_empty() {
-            if names.iter().any(|name| {
-                name.split('/')
-                    .any(|part| part == "your_instagram_activity")
-            }) {
+        let (folder, flat, several) = if instagram {
+            let Some(folder) = super::instagram::folder(&names)? else {
                 return Ok(None);
+            };
+            (folder, false, false)
+        } else {
+            let mut folders: BTreeSet<&str> = names
+                .iter()
+                .filter_map(|name| below_activity(name).map(|(folder, _)| folder))
+                .collect();
+            if folders.is_empty() {
+                if names.iter().any(|name| {
+                    name.split('/')
+                        .any(|part| part == "your_instagram_activity")
+                }) {
+                    return Ok(None);
+                }
+                folders = names.iter().filter_map(|name| older_folder(name)).collect();
             }
-            folders = names.iter().filter_map(|name| older_folder(name)).collect();
-        }
-        let (folder, flat) = match folders.first() {
-            Some(folder) => ((*folder).to_owned(), false),
-            None => match encrypted_folder(&mut zip, &names)? {
-                Some(folder) => (folder, true),
-                None => return Ok(None),
-            },
-        };
+            let (folder, flat) = match folders.first() {
+                Some(folder) => ((*folder).to_owned(), false),
+                None => match encrypted_folder(&mut zip, &names)? {
+                    Some(folder) => (folder, true),
+                    None => return Ok(None),
+                },
+            };
 
-        let several = folders.len() > 1;
+            (folder, flat, folders.len() > 1)
+        };
+        let mut unopened = 0;
         let mut found: BTreeMap<String, Found> = BTreeMap::new();
         let (mut albums, mut chats, mut profile) = (Vec::new(), Vec::new(), None);
         let (mut media, mut html) = (BTreeSet::new(), false);
@@ -365,14 +379,27 @@ impl Export {
             if entry.is_dir() {
                 continue;
             }
-            let relative = match below_activity(name) {
-                Some((_, relative)) => relative,
-                None => match name.strip_prefix(&folder) {
-                    Some(relative) => relative,
-                    None => continue,
-                },
+            let relative = if instagram {
+                let Some(relative) = name.strip_prefix(&folder) else {
+                    unopened += 1;
+                    continue;
+                };
+                relative
+                    .strip_prefix("your_instagram_activity/")
+                    .unwrap_or(relative)
+            } else {
+                match below_activity(name) {
+                    Some((_, relative)) => relative,
+                    None => match name.strip_prefix(&folder) {
+                        Some(relative) => relative,
+                        None => continue,
+                    },
+                }
             };
             let Some((stem, extension, numbered)) = stem(relative) else {
+                if instagram {
+                    media.insert(index);
+                }
                 // Some pictures have no extension, and their bytes say what they are.
                 members.insert(name.clone(), index);
                 continue;
@@ -383,7 +410,9 @@ impl Export {
             if !matches!(extension, "json" | "html") {
                 members.insert(name.clone(), index);
             }
-            if let Some((folder, part)) = chat_part(relative, flat) {
+            if let Some((folder, part)) = chat_part(relative, flat)
+                && (!instagram || folder.is_some())
+            {
                 chats.push(ChatFile {
                     entry: name.clone(),
                     path: relative.to_owned(),
@@ -394,11 +423,20 @@ impl Export {
                 });
                 continue;
             }
-            if extension == "json" && PROFILES.contains(&stem.as_str()) {
+            if extension == "json"
+                && if instagram {
+                    super::instagram::PROFILES.contains(&stem.as_str())
+                } else {
+                    PROFILES.contains(&stem.as_str())
+                }
+            {
+                if instagram && profile.is_some() {
+                    return Err(invalid("ambiguous export profile"));
+                }
                 profile = Some((index, entry.size()));
                 continue;
             }
-            if extension == "json" && lists_pictures(&stem) {
+            if !instagram && extension == "json" && lists_pictures(&stem) {
                 albums.push(Found {
                     path: relative.to_owned(),
                     shape: Shape::Album,
@@ -408,7 +446,18 @@ impl Export {
                 });
                 continue;
             }
-            let Some((_, shape)) = FILES.iter().find(|(known, _)| *known == stem) else {
+            let shape = if instagram {
+                super::instagram::shape(&stem)
+            } else {
+                FILES
+                    .iter()
+                    .find(|(known, _)| *known == stem)
+                    .map(|(_, shape)| *shape)
+            };
+            let Some(shape) = shape else {
+                if instagram && !media.contains(&index) {
+                    unopened += 1;
+                }
                 html |= extension == "html" && relative.contains('/');
                 continue;
             };
@@ -420,7 +469,7 @@ impl Export {
                         name.clone(),
                         Found {
                             path: relative.to_owned(),
-                            shape: *shape,
+                            shape,
                             numbered,
                             index,
                             size: entry.size(),
@@ -454,6 +503,8 @@ impl Export {
             profile,
             media,
             refusal,
+            unopened,
+            instagram,
         }))
     }
 
@@ -477,13 +528,25 @@ impl Export {
     }
 
     pub(super) fn chat(&mut self, file: &ChatFile) -> io::Result<super::messages::ChatJson> {
-        self.decode(file.index, file.size)
+        if self.instagram {
+            self.decode::<super::messages::ChatJson<super::messages::InstagramMessage>>(
+                file.index, file.size,
+            )
+            .map(|chat| chat.counted())
+        } else {
+            self.decode(file.index, file.size)
+        }
+    }
+
+    pub(super) fn profile(&mut self) -> io::Result<Option<Value>> {
+        self.profile
+            .map(|(index, size)| self.decode(index, size))
+            .transpose()
     }
 
     /// The name on the owner's profile, where the export has one.
     pub(super) fn owner_name(&mut self) -> Option<String> {
-        let (index, size) = self.profile?;
-        let profile: Value = self.decode(index, size).ok()?;
+        let profile = self.profile().ok()??;
         let name = super::records::text(&profile["profile_v2"]["name"]["full_name"]);
         (!name.is_empty()).then_some(name)
     }
