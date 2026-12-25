@@ -87,12 +87,17 @@ macro_rules! chat_closing {
     };
 }
 
-const MESSENGER_RULE: &str = concat!(
-    chat_closing!("Facebook Messenger"),
-    " A line that says only \"sent with an image\" or \"sent with images\" is a picture or several with no words. An entry headed [Picture Noor Haddad sent in this chat] says what that picture shows: tell it as something its sender sent, \"Noor Haddad sent a picture of a red kite over a beach\", or \"Sent Noor Haddad a picture of...\" when the owner sent it. Call the people in a picture people, never by a name, and never say that the owner or the sender is in it."
-);
+macro_rules! picture_chat {
+    ($service:literal) => {
+        concat!(
+            chat_closing!($service),
+            " A line that says only \"sent with an image\" or \"sent with images\" is a picture or several with no words. An entry headed [Picture Noor Haddad sent in this chat] says what that picture shows: tell it as something its sender sent, \"Noor Haddad sent a picture of a red kite over a beach\", or \"Sent Noor Haddad a picture of...\" when the owner sent it. Call the people in a picture people, never by a name, and never say that the owner or the sender is in it."
+        )
+    };
+}
 
-const INSTAGRAM_CHAT_RULE: &str = chat_closing!("Instagram");
+const MESSENGER_RULE: &str = picture_chat!("Facebook Messenger");
+const INSTAGRAM_CHAT_RULE: &str = picture_chat!("Instagram");
 
 const LINKEDIN_CHAT_RULE: &str = chat_closing!("LinkedIn");
 
@@ -1166,6 +1171,12 @@ mod tests {
         let chat = social_rule("import.facebook_messenger.0123456789ab").unwrap();
         assert!(chat.contains("nobody is speaking") && chat.contains("never the owner's"));
         assert_eq!(social_rule("import.facebook_messenger.sam"), None);
+        let instagram = social_rule("import.instagram_messages.0123456789ab").unwrap();
+        assert_eq!(instagram, chat.replace("Facebook Messenger", "Instagram"));
+        assert!(instagram.contains("never say that the owner or the sender is in it"));
+        let activity = social_rule("import.instagram").unwrap();
+        assert!(activity.contains("only the owner's own words"));
+        assert!(activity.contains("Never infer someone's identity"));
         let linkedin = social_rule("import.linkedin_messages.0123456789ab").unwrap();
         assert!(
             chat.starts_with(&linkedin.replace("LinkedIn", "Facebook Messenger")),

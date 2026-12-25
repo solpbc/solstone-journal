@@ -253,6 +253,57 @@ pub(super) fn anchor(record: &Record) -> Option<&str> {
         .or_else(|| record.links.first().map(String::as_str))
 }
 
+/// At one instant on one surface, keep as many occurrences as the fullest
+/// listing. Pair file names first. A caption alone can stand for a pictured
+/// post only when those words match and one listing lacks a file name.
+fn reconcile(records: &mut Vec<Record>, seen: &mut Vec<usize>, rows: Vec<Record>) {
+    let mut available = seen.clone();
+    let mut matches = vec![None; rows.len()];
+    for exact in [true, false] {
+        for (row, matched) in rows.iter().zip(&mut matches) {
+            if matched.is_some() {
+                continue;
+            }
+            let Some(index) = available.iter().position(|&index| {
+                let old = &records[index];
+                match (anchor(old), anchor(row)) {
+                    (Some(a), Some(b)) => exact && a == b,
+                    _ => {
+                        !exact
+                            && !row.words.is_empty()
+                            && old.words == row.words
+                            && old.name == row.name
+                    }
+                }
+            }) else {
+                continue;
+            };
+            *matched = Some(available.swap_remove(index));
+        }
+    }
+    for (row, index) in rows.into_iter().zip(matches) {
+        let Some(index) = index else {
+            seen.push(records.len());
+            records.push(row);
+            continue;
+        };
+        let kept = &mut records[index];
+        if kept.words.is_empty() {
+            kept.words = row.words;
+        }
+        if row.surface == Surface::Reel {
+            kept.surface = Surface::Reel;
+        }
+        if row.media.len() > kept.media.len() {
+            kept.media = row.media;
+            kept.pictures = kept.media.len();
+        }
+        if kept.links.is_empty() {
+            kept.links = row.links;
+        }
+    }
+}
+
 pub(super) fn read(
     export: &mut Export,
     lead: &mut ProductPlan,
@@ -280,49 +331,23 @@ pub(super) fn read(
             None
         }
     };
-    // Keep as many copies as the fullest listing. One file can repeat an
-    // item legitimately, while two layouts can describe the same activity.
-    #[derive(Clone, Eq, Ord, PartialEq, PartialOrd)]
-    enum Evidence {
-        FileOrLink(String),
-        Words(String, String),
-    }
     let mut seen = BTreeMap::new();
     for file in std::mem::take(&mut export.files) {
         let Ok(value) = export.json(&file) else {
             out.unreadable.push(file.path);
             continue;
         };
-        let mut occurrences = BTreeMap::new();
+        let mut groups: BTreeMap<_, Vec<Record>> = BTreeMap::new();
         for row in entries(&value) {
-            let Some(record) = activity(file.shape, row, &mut out) else {
-                continue;
-            };
-            let key = (
-                super::plan::identity(&record),
-                record.at,
-                match anchor(&record) {
-                    Some(name) => Evidence::FileOrLink(name.to_owned()),
-                    None => Evidence::Words(record.words.clone(), record.name.clone()),
-                },
-            );
-            let n = occurrences.entry(key.clone()).or_insert(0usize);
-            *n += 1;
-            let index = *seen.entry((key, *n)).or_insert(out.records.len());
-            if let Some(kept) = out.records.get_mut(index) {
-                if kept.words.is_empty() {
-                    kept.words = record.words;
-                }
-                if record.surface == Surface::Reel {
-                    kept.surface = Surface::Reel;
-                }
-                if record.media.len() > kept.media.len() {
-                    kept.media = record.media;
-                    kept.pictures = kept.media.len();
-                }
-                continue;
+            if let Some(record) = activity(file.shape, row, &mut out) {
+                groups
+                    .entry((super::plan::identity(&record), record.at))
+                    .or_default()
+                    .push(record);
             }
-            out.records.push(record);
+        }
+        for (key, rows) in groups {
+            reconcile(&mut out.records, seen.entry(key).or_default(), rows);
         }
     }
     let videos = out

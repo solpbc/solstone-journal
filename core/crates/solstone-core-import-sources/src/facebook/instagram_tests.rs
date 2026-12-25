@@ -168,12 +168,14 @@ fn across_layouts_keep_the_fullest_listing_and_distinct_item_ids() {
         ("content/stories.json", story),
         ("media/stories.json", story),
         ("content/posts_1.json", br#"[{"creation_timestamp":1500011970,"title":"again"},{"creation_timestamp":1500011970,"title":"again"}]"#),
-        ("media/posts.json", br#"[{"timestamp":1500011970,"title":"again"},{"timestamp":1500011970,"uri":"media/a.jpg"},{"timestamp":1500011970,"uri":"media/b.jpg"}]"#),
+        ("media/posts.json", br#"[{"timestamp":1500011970,"title":"again","uri":"media/c.jpg"},{"timestamp":1500011970,"uri":"media/a.jpg"},{"timestamp":1500011970,"uri":"media/b.jpg"}]"#),
         ("media/a.jpg", b"\xff\xd8\xffa"),
+        ("media/c.jpg", b"\xff\xd8\xffc"),
     ], &[]);
     let items = &plans[0].items;
     assert_eq!(items.len(), 5);
     assert_eq!(items.iter().filter(|i| i["preview"] == "again").count(), 2);
+    assert_eq!(plans[0].pictures.len(), 3);
     let ids: BTreeSet<_> = items.iter().map(|i| i["id"].as_str().unwrap()).collect();
     assert_eq!(ids.len(), items.len());
     let captions: Vec<_> = items
