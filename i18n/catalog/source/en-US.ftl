@@ -2037,7 +2037,7 @@ journal.window.entities.observation.grid.count = { $quantity ->
 
 journal.window.entities.observation.latest.day = most recent day: { $day }
 
-journal.window.entities.observation.none.with.entity = nothing with { $entity_name } yet.
+journal.window.entities.observation.none.with.entity = no notes on { $entity_name } here yet.
 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
@@ -5264,7 +5264,7 @@ journal.window.settings.faces.state.off.note = profile pics are hidden and no ne
 
 journal.window.settings.faces.state.on.note = turning this off hides chosen profile pics across your journal and stops finding new faces. nothing is erased.
 
-journal.window.settings.facet.mute.scope.note = keeps past history and notes intact, stops placing new moments in this facet, and hides it from default views and clues.
+journal.window.settings.facet.mute.scope.note = if you mute this facet, new moments stop going here and the facet disappears from default views and clues. your past moments and notes stay.
 
 journal.window.settings.facet.mute.toast = muted "{ $facet }". past history and notes stay, and new moments won't be placed here.
 
@@ -17449,7 +17449,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = provider to
 
 journal.window.stats.accessible.name.selected.token.day = selected token day
 
-journal.window.stats.activities.accessible = activities bar chart showing activity counts over the last 30 days
+journal.window.stats.activities.accessible = activity counts by kind for the last 30 days with activities
 
 journal.window.stats.activities.empty = no activity data yet
 
@@ -17519,7 +17519,7 @@ journal.window.stats.chart.inspection.caption = day{ $slot1 }
 
 journal.window.stats.chart.inspection.label = day
 
-journal.window.stats.facets.accessible = facets bar chart showing facet distribution over the last 30 days
+journal.window.stats.facets.accessible = activity counts by facet for the last 30 days with activities
 
 journal.window.stats.facets.empty = no facet data yet
 
@@ -17571,7 +17571,7 @@ journal.window.stats.section.heading.activities = activities
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = activity heatmap (since your journal began)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = audio and screen hours in your journal, per day
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = audio and screen hours per day, counting both when they overlap
 
 journal.window.stats.section.heading.facets = facets
 
@@ -17641,7 +17641,7 @@ journal.window.stats.visible.text.since.your.journal.began = since your journal 
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = the chart shows the daily summary. selected-day totals include the latest entries, so they may briefly differ from the chart.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = the last 30 days, split two ways: by facet below, then by activity.
+journal.window.stats.visible.text.the.last.days.split.two.ways = activity counts for the last 30 days with activities, first by facet, then by kind
 
 journal.window.settings.accessible.name.close = close
 

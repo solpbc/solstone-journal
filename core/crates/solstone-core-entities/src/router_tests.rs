@@ -10858,6 +10858,10 @@ async fn journal_moments_report_full_store_facet_counts_and_filter_server_side()
         "entities/ada/entity.json",
         json!({"id":"ada","name":"Ada","type":"Person","blocked":true}),
     );
+    let (_, hidden) = call(root, "/app/entities/api/journal/summary?hidden=only").await;
+    assert_eq!(hidden["items"][0]["total_observation_count"], 0);
+    let (_, detail) = call(root, "/app/entities/api/journal/entity/ada").await;
+    assert_eq!(detail["entity"]["total_observation_count"], 0);
     let (status, hidden_entity) =
         call(root, "/app/entities/api/journal/entity/ada/observations").await;
     assert_eq!(status, 200, "{hidden_entity}");
@@ -10924,6 +10928,15 @@ async fn journal_moments_fold_cross_facet_duplicates_in_all_view_only_and_page_a
             + "\n",
     )
     .unwrap();
+
+    for (url, path) in [
+        ("/app/entities/api/journal/summary", "/items/0"),
+        ("/app/entities/api/journal/entity/ada", "/entity"),
+    ] {
+        let (status, page) = call(root, url).await;
+        assert_eq!(status, 200, "{page}");
+        assert_eq!(page.pointer(path).unwrap()["total_observation_count"], 6);
+    }
 
     // 7 raw rows -> 6 folded groups (only "Prefers async." / "  prefers   async! " folds).
     // Paging at offset=1&limit=1 slices AFTER folding so the folded item lands at index 1.
@@ -11011,6 +11024,46 @@ async fn journal_moments_fold_cross_facet_duplicates_in_all_view_only_and_page_a
     assert!(home_items.iter().all(|item| item.get("copies").is_none()));
     assert_eq!(home_items[0]["id"], 1);
     assert_eq!(home_items[0]["facet"], "home");
+
+    // A copy in a third facet must not collapse the two repeats in work.
+    write(root, "facets/club/facet.json", json!({"title":"Club"}));
+    seed_facet_entity(root, "club", "ada");
+    let file = root.join("facets/club/entities/ada/observations.jsonl");
+    fs::write(
+        &file,
+        json!({"id":1,"content":"same facet repeat!","observed_at":1700000000}).to_string(),
+    )
+    .unwrap();
+    let (_, list) = call(root, "/app/entities/api/journal/summary").await;
+    let (_, page) = call(root, "/app/entities/api/journal/entity/ada").await;
+    let (_, notes) = call(
+        root,
+        "/app/entities/api/journal/entity/ada/observations?facet=work",
+    )
+    .await;
+    assert_eq!(list["items"][0]["total_observation_count"], 6);
+    assert_eq!(page["entity"]["total_observation_count"], 6);
+    assert_eq!(notes["all_count"], 6);
+    assert_eq!(notes["total"], 5);
+
+    fs::write(file, [0xff]).unwrap();
+    let (_, list) = call(root, "/app/entities/api/journal/summary").await;
+    let (_, page) = call(root, "/app/entities/api/journal/entity/ada").await;
+    assert_eq!(
+        list["items"][0].get("total_observation_count"),
+        Some(&Value::Null)
+    );
+    assert_eq!(
+        page["entity"].get("total_observation_count"),
+        Some(&Value::Null)
+    );
+    write(
+        root,
+        "facets/club/facet.json",
+        json!({"title":"Club","muted":true}),
+    );
+    let (_, list) = call(root, "/app/entities/api/journal/summary").await;
+    assert_eq!(list["items"][0]["total_observation_count"], 6);
 }
 
 #[tokio::test]

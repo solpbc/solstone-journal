@@ -8,6 +8,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on the entities view, a note in two facets now counts once in the list, just as it does when you open the name. before, the count could drop when you opened it.
+- on the stats view, the charts now explain what they count, including how overlapping audio and screen time add up. the settings view makes it clearer that muting a facet keeps your past moments and notes.
 - on linux, a new journal now keeps running after you log out, and starts when the computer does. before, it stopped when you logged out, and after a restart it stayed off until you logged in. a journal you already have doesn't change: `solstone journal service status` says if yours stops when you log out, and how to keep it running.
 - on the suggestions view, a suggestion you answer now stays where it is until you open the view again, and says what you chose. before, the next one moved up under your finger, so a second tap could answer it by mistake.
 - on the search view, a result from an entry on the memories view now opens that entry, with "open in memories", and says what time it's from when your journal knows it. before, many said only the day and had no link.

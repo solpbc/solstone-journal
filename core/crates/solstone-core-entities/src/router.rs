@@ -2718,6 +2718,64 @@ async fn restore_facet_candidate_route(
     }
 }
 
+/// Each group in fold_journal_moments has at most one copy per facet.
+/// Its count for a given text is the largest multiplicity in any one facet.
+/// Visit facets in order, including every link in a facet before the next.
+#[derive(Default)]
+struct NoteCopies {
+    facet_index: usize,
+    in_facet: u64,
+    most: u64,
+}
+
+#[derive(Default)]
+struct JournalNotes {
+    copies: HashMap<String, NoteCopies>,
+    count: u64,
+    unreadable: bool,
+}
+
+impl JournalNotes {
+    fn add(&mut self, facet_index: usize, content: &str) {
+        let text = solstone_core_facets::normalize_observation_content(content);
+        if text.is_empty() {
+            self.count += 1;
+            return;
+        }
+        let copies = self.copies.entry(text).or_default();
+        if copies.facet_index != facet_index {
+            copies.facet_index = facet_index;
+            copies.in_facet = 0;
+        }
+        copies.in_facet += 1;
+        if copies.in_facet > copies.most {
+            copies.most = copies.in_facet;
+            self.count += 1;
+        }
+    }
+
+    fn read_link(
+        &mut self,
+        root: &Path,
+        zone: &solstone_core_journal_config::TimeZone,
+        facet: &str,
+        relationship: &str,
+        active: Option<usize>,
+    ) -> Option<solstone_core_facets::ObservationSummary> {
+        let parsed = solstone_core_facets::read_parsed_observations(root, facet, relationship).ok();
+        if let Some(index) = active {
+            if let Some(rows) = &parsed {
+                for row in rows.live_rows() {
+                    self.add(index, &row.content);
+                }
+            } else {
+                self.unreadable = true;
+            }
+        }
+        parsed.map(|rows| rows.summary(zone))
+    }
+}
+
 pub(crate) fn assemble_journal_entity_records(
     root: &Path,
     only: Option<&str>,
@@ -2781,8 +2839,11 @@ pub(crate) fn assemble_journal_entity_records(
                 .map(|entity_dir| (entity_dir.to_owned(), index))
         })
         .collect();
-    let mut aggregates = HashMap::<String, (u64, bool, Option<i64>)>::new();
-    for facet_dir in solstone_core_facets::list_facet_directories(root)? {
+    let mut aggregates = HashMap::<String, (JournalNotes, Option<i64>)>::new();
+    for (index, facet_dir) in solstone_core_facets::list_facet_directories(root)?
+        .into_iter()
+        .enumerate()
+    {
         let declaration = match solstone_core_facets::read_facet_declaration(root, &facet_dir) {
             Ok(Some(declaration)) => declaration,
             Ok(None) | Err(_) => continue,
@@ -2841,12 +2902,18 @@ pub(crate) fn assemble_journal_entity_records(
         let summaries: Vec<_> = scoped_entities
             .iter()
             .map(|scoped| {
-                solstone_core_facets::observation_summary(
-                    root,
-                    &facet_dir,
-                    &scoped.relationship_dir,
-                )
-                .ok()
+                let blocked = records[record_indexes[&scoped.entity_dir]]["blocked"] == true;
+                aggregates
+                    .entry(scoped.entity_dir.clone())
+                    .or_default()
+                    .0
+                    .read_link(
+                        root,
+                        &zone,
+                        &facet_dir,
+                        &scoped.relationship_dir,
+                        (!muted && !scoped.detached && !blocked).then_some(index),
+                    )
             })
             .collect();
         let link_refs: Vec<_> = scoped_entities
@@ -2907,16 +2974,8 @@ pub(crate) fn assemble_journal_entity_records(
                     .expect("facet record is an object")
                     .insert("detached".to_owned(), Value::Bool(true));
             } else {
-                let aggregate = aggregates
-                    .entry(scoped.entity_dir.clone())
-                    .or_insert((0, false, None));
-                if !muted {
-                    match summary {
-                        Some(summary) => aggregate.0 += summary.count,
-                        None => aggregate.1 = true,
-                    }
-                }
-                aggregate.2 = aggregate.2.max(activity_ts);
+                let aggregate = aggregates.entry(scoped.entity_dir.clone()).or_default();
+                aggregate.1 = aggregate.1.max(activity_ts);
             }
             records[record_index]
                 .get_mut("facets")
@@ -2927,10 +2986,7 @@ pub(crate) fn assemble_journal_entity_records(
     }
     for record in &mut records {
         let entity_dir = record["id"].as_str().expect("entity record has id");
-        let (observation_count, observation_err, facet_activity_ts) = aggregates
-            .get(entity_dir)
-            .copied()
-            .unwrap_or((0, false, None));
+        let (notes, facet_activity_ts) = aggregates.remove(entity_dir).unwrap_or_default();
         let identity_last_seen_ts = record["last_active_ts"].as_i64();
         let activity_ts = facet_activity_ts
             .into_iter()
@@ -2944,11 +3000,7 @@ pub(crate) fn assemble_journal_entity_records(
         let object = record.as_object_mut().expect("entity record is an object");
         object.insert(
             "total_observation_count".to_owned(),
-            if observation_err {
-                Value::Null
-            } else {
-                json!(observation_count)
-            },
+            json!((!notes.unreadable).then_some(notes.count)),
         );
         insert_activity(object, activity_ts, &zone);
     }
@@ -3512,14 +3564,15 @@ fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Va
     let blocked = solstone_core_entity::entity_is_hidden(value);
 
     let mut facets: Vec<Value> = Vec::new();
-    let mut observation_count: u64 = 0;
-    let mut observation_err = false;
+    let mut notes = JournalNotes::default();
     let mut facet_activity_ts: Option<i64> = None;
     let mut active_links: BTreeMap<String, Vec<(String, usize, Option<i64>)>> = BTreeMap::new();
 
     if let Some(ref target_entity_id) = winning_entity_id {
-        for facet_dir in
-            solstone_core_facets::list_facet_directories(root).map_err(|e| e.to_string())?
+        for (index, facet_dir) in solstone_core_facets::list_facet_directories(root)
+            .map_err(|e| e.to_string())?
+            .into_iter()
+            .enumerate()
         {
             let declaration = match solstone_core_facets::read_facet_declaration(root, &facet_dir) {
                 Ok(Some(declaration)) => declaration,
@@ -3560,12 +3613,13 @@ fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Va
             let summaries: Vec<_> = scoped_entities
                 .iter()
                 .map(|scoped| {
-                    solstone_core_facets::observation_summary(
+                    notes.read_link(
                         root,
+                        &zone,
                         &facet_dir,
                         &scoped.relationship_dir,
+                        (!muted && !scoped.detached && !blocked).then_some(index),
                     )
-                    .ok()
                 })
                 .collect();
             let link_refs: Vec<_> = scoped_entities
@@ -3634,10 +3688,6 @@ fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Va
                             count,
                             latest_obs,
                         ));
-                        match summary {
-                            Some(s) => observation_count += s.count,
-                            None => observation_err = true,
-                        }
                     }
                     facet_activity_ts = facet_activity_ts.max(activity_ts);
                 }
@@ -3662,7 +3712,7 @@ fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Va
         "blocked": Value::Bool(blocked),
         "has_photo": crate::photos::has_photo_in_dir(root, id, faces_enabled),
         "facets": facets,
-        "total_observation_count": if observation_err { Value::Null } else { json!(observation_count) },
+        "total_observation_count": (!notes.unreadable).then_some(notes.count),
     });
     insert_activity(
         entity.as_object_mut().expect("entity record is an object"),
@@ -3699,8 +3749,8 @@ fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Va
         && crate::id_shape::looks_like_generated_id(name)
         && !blocked
         && !solstone_core_entity::entity_is_hide_protected(&identity)
-        && !observation_err
-        && observation_count == 0;
+        && !notes.unreadable
+        && notes.count == 0;
 
     let voice_sample_count = match winning_entity_id.as_deref() {
         Some(eid) => crate::voice_samples::count(root, eid),

@@ -1307,41 +1307,36 @@ pub fn observation_summary(
     facet: &str,
     entity_dir: &str,
 ) -> Result<ObservationSummary, ObservationStoreError> {
-    let path = facet_entity_observations_path(journal_root, facet, entity_dir)?;
-    if !path_lexists(&path)? {
-        return Ok(ObservationSummary {
-            count: 0,
-            latest_observed_at: None,
-            latest_day: None,
-            latest_source_day: None,
-        });
+    let parsed = read_parsed_observations(journal_root, facet, entity_dir)?;
+    Ok(parsed.summary(&solstone_core_journal_config::owner_zone(journal_root)))
+}
+
+impl ParsedObservations {
+    /// Compute the same metrics when a caller also needs the live rows.
+    pub fn summary(&self, zone: &TimeZone) -> ObservationSummary {
+        let live_rows: Vec<&ObservationRow> = self.live_rows().collect();
+        let count = live_rows.len() as u64;
+        let latest_observed_at = live_rows.iter().map(|r| r.observed_at).max();
+        let latest_day = live_rows
+            .iter()
+            .filter_map(|r| observation_day(r, zone))
+            .max();
+        // A day still to come has not been lived yet, so it never hides an earlier one.
+        let today = Timestamp::now().to_zoned_datetime(zone.clone()).date();
+        let latest_source_day = live_rows
+            .iter()
+            .filter_map(|r| r.source_day.as_deref().and_then(normalize_day))
+            .filter(|day| *day <= today)
+            .max()
+            .map(solstone_core_time::day_key);
+
+        ObservationSummary {
+            count,
+            latest_observed_at,
+            latest_day,
+            latest_source_day,
+        }
     }
-
-    let zone = solstone_core_journal_config::owner_zone(journal_root);
-    let text = read_text(&path, String::new())?;
-    let parsed = parse_observation_file(&text, ObservationParseSource::Path(&path))?;
-    let live_rows: Vec<&ObservationRow> = parsed.live_rows().collect();
-    let count = live_rows.len() as u64;
-    let latest_observed_at = live_rows.iter().map(|r| r.observed_at).max();
-    let latest_day = live_rows
-        .iter()
-        .filter_map(|r| observation_day(r, &zone))
-        .max();
-    // A day still to come has not been lived yet, so it never hides an earlier one.
-    let today = Timestamp::now().to_zoned_datetime(zone).date();
-    let latest_source_day = live_rows
-        .iter()
-        .filter_map(|r| r.source_day.as_deref().and_then(normalize_day))
-        .filter(|day| *day <= today)
-        .max()
-        .map(solstone_core_time::day_key);
-
-    Ok(ObservationSummary {
-        count,
-        latest_observed_at,
-        latest_day,
-        latest_source_day,
-    })
 }
 
 /// Count live observations for an entity relationship.
