@@ -177,6 +177,12 @@
   // The page has changed hands. `left` is the place of the view that went, and
   // `place` the one the new view was opened with.
   function turn({ view, mode, intent, place = null, left = null, entry, at, sameView = false }) {
+    // An entry left again is as the owner has it now, also for a page further on that
+    // was opened from it before.
+    if (left) trail.forEach((record) => {
+      const from = showing(record.origin);
+      if (from && from.place.view === left.view && from.place.entry === left.entry) from.place = left;
+    });
     if (mode === 'pop') {
       const record = trail.get(entry);
       if (record) {

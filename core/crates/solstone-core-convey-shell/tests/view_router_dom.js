@@ -6345,6 +6345,27 @@ asyncCase('places: pressing the menu for the view on the page leaves it as it is
   assert.strictEqual(page.window.solPlaces.forMenu('home'), null);
 });
 
+asyncCase('places: what the owner changes on the way comes back as they left it last, by back and by the return', async () => {
+  for (const byReturn of [false, true]) {
+    const page = await keeperPage('support');
+    const { support, sources } = page.kept;
+    support.save = { state: { ticked: ['a'] }, unfinished: true };
+    await page.press('/app/sources/?item=7');
+    sources.save = {};
+    await page.back();
+    assert.deepStrictEqual([page.address(), last(support.places)], ['/app/support/', { ticked: ['a'] }]);
+    support.save = { state: { ticked: ['b'] }, unfinished: true };
+    page.history.forward();
+    await page.clock.advance(50);
+    assert.strictEqual(page.address(), '/app/sources/?item=7', 'control');
+    if (byReturn) {
+      last(page.returns).onReturn();
+      await page.clock.advance(50);
+    } else await page.back();
+    assert.deepStrictEqual([page.address(), last(support.places)], ['/app/support/', { ticked: ['b'] }]);
+  }
+});
+
 asyncCase('places: a link opens what it names, and the first view it was followed from is the way back', async () => {
   const page = await keeperPage();
   const { support, sources, agents } = page.kept;
