@@ -3767,8 +3767,6 @@ journal.window.facets.experiences.sheet.pane.choose = चुनें
 
 journal.window.facets.experiences.sheet.pane.preview = प्रीव्यू
 
-journal.window.facets.experiences.sheet.person.linked = उनका Atmosphere हैंडल साथ जाता है।
-
 journal.window.facets.experiences.sheet.photo.help = फ़ोटो के साथ उनकी जगह या कैमरे की जानकारी नहीं जाती।
 
 journal.window.facets.experiences.sheet.place.help = सिर्फ़ जगह का नाम जाता है। नक्शे पर उसकी जगह नहीं जाती।

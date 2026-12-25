@@ -3792,8 +3792,6 @@ journal.window.facets.experiences.sheet.pane.choose = ఎంచుకోండ�
 
 journal.window.facets.experiences.sheet.pane.preview = ప్రివ్యూ
 
-journal.window.facets.experiences.sheet.person.linked = వారి Atmosphere హ్యాండిల్‌తో వెళ్తుంది.
-
 journal.window.facets.experiences.sheet.photo.help = ఫోటోల లొకేషన్ లేదా కెమెరా వివరాలు వెళ్ళవు.
 
 journal.window.facets.experiences.sheet.place.help = పేరు మాత్రమే వెళ్తుంది. మ్యాప్‌లో స్థానం వెళ్ళదు.

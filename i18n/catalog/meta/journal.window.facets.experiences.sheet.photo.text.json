@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet, under the list of photos. The description is text shown beside each photo: what the journal wrote about it, or the words read off it. \"save here\" is the share sheet's own save button (sheet.photo.text).",
+  "context": "Journal window. Share sheet, under the list of photos. The description is text shown beside each photo: what the journal wrote about it, or the words read off it. \"save here\" is the share sheet's own save button (sheet.photo.text).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b80f0ce02564d675c03d5d703aacc791a470e143f5d96437789cbdb814390d6a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

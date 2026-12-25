@@ -25,6 +25,10 @@ async fn a_default_build_serves_no_sharing_script_or_route() {
             "PUT",
             "/app/experiences/api/social/experience/20260304/exp_20260304_a1b2c3d4/shares/link1?facet=personal",
         ),
+        (
+            "POST",
+            "/app/experiences/api/social/experience/20260304/exp_20260304_a1b2c3d4/record?facet=personal",
+        ),
     ] {
         let response = router
             .clone()

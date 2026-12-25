@@ -91,12 +91,15 @@ impl Mask {
     }
 }
 
-/// Binds a text opt-in to the precise words selected. The digest and references
-/// stay in the sending journal alongside the mask.
+/// Binds a text opt-in to the precise words selected, and a photo to the
+/// description the owner was shown with it. The digests and references stay in
+/// the sending journal alongside the mask.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ApprovedWords {
     activities: Vec<(ActivityRef, String)>,
     segments: BTreeMap<String, String>,
+    #[serde(default)]
+    photos: BTreeMap<String, String>,
 }
 
 fn digest(text: &str) -> String {
@@ -124,6 +127,31 @@ impl ApprovedWords {
             }
         }
         words
+    }
+
+    /// `shown` holds the description the owner saw with each photo, by media ref:
+    /// empty for one that had none.
+    pub fn with_photo_text(
+        mut self,
+        shown: &BTreeMap<String, String>,
+        h: &HydratedExperience,
+    ) -> Self {
+        self.photos = h
+            .hydrated
+            .media
+            .iter()
+            .filter_map(|m| Some((m.media_ref.clone(), digest(shown.get(&m.media_ref)?))))
+            .collect();
+        self
+    }
+
+    /// The photo as it goes. The journal can rewrite a description at any time,
+    /// so it goes only while it still says what the owner was shown.
+    pub fn describe(&self, mut image: Value, media: &HydratedMedia) -> Value {
+        if self.photos.get(&media.media_ref) == Some(&digest(&media.caption)) {
+            words(&mut image, "alt", &media.caption, 2000, 20_000);
+        }
+        image
     }
 
     pub fn reconcile(&self, mask: &mut Mask, h: &HydratedExperience) {
@@ -164,7 +192,7 @@ fn utc_with(zone: &TimeZone, text: &str, latest: bool) -> Result<Timestamp, &'st
         .map_err(|_| "journal.window.facets.experiences.error.invalid.experience.time")
 }
 
-pub(crate) fn truncate_text(value: &str, max_chars: usize, max_bytes: usize) -> Option<String> {
+fn truncate_text(value: &str, max_chars: usize, max_bytes: usize) -> Option<String> {
     let trimmed = value.trim();
     if trimmed.is_empty() {
         return None;
@@ -497,7 +525,6 @@ mod tests {
                     Ok(Some(json!({
                         "$type": "app.solstone.memory.defs#image",
                         "mimeType": "image/jpeg",
-                        "alt": "Photo",
                         "aspectRatio": {"width": 16, "height": 9},
                         "blob": {"$type": "blob", "ref": {"$link": blob_cid}, "mimeType": "image/jpeg", "size": 5}
                     })))

@@ -5048,8 +5048,6 @@ journal.window.facets.experiences.sheet.pane.choose = elegir
 
 journal.window.facets.experiences.sheet.pane.preview = vista previa
 
-journal.window.facets.experiences.sheet.person.linked = va con su identificador de Atmosphere.
-
 journal.window.facets.experiences.sheet.photo.help = las fotos se comparten sin su ubicación ni los datos de la cámara.
 
 journal.window.facets.experiences.sheet.place.help = se comparte el nombre, sin un punto en el mapa.

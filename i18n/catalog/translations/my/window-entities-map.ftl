@@ -3487,8 +3487,6 @@ journal.window.facets.experiences.sheet.pane.choose = ရွေး
 
 journal.window.facets.experiences.sheet.pane.preview = အစမ်းကြည့်
 
-journal.window.facets.experiences.sheet.person.linked = Atmosphere ပေါ်ရှိ ထိုသူ၏ သုံးစွဲသူလိပ်စာပါ ပို့မည်။
-
 journal.window.facets.experiences.sheet.photo.help = ဓာတ်ပုံများကို တည်နေရာနှင့် ကင်မရာ အသေးစိတ်များ မပါဘဲ ပို့သည်။
 
 journal.window.facets.experiences.sheet.place.help = မြေပုံပေါ်ရှိ အမှတ်တစ်ခုအစား နေရာအမည်ကိုသာ ပို့သည်။

@@ -841,7 +841,10 @@ const OTHER = { ...FRIEND, id: 'l2', name: 'Juliet', handle: 'juliet.example', m
 const GROUP = { id: 'g1', kind: 'group', name: 'Choir', role: 'authority', members: [BEN] };
 const SHARED = { link_id: 'l1', tier: 'moments', mask: { people: [], places: [], moments: [], media: [], activities: [] }, state: 'up_to_date' };
 const RECORD = { id: 'r1', link_id: 'l1', by: { name: 'Benvolio' }, title: 'a walk' };
+const previewAt = (tier) => `/app/activities/api/day/${DAY}/experience/standup/share-preview?facet=work&tier=${tier}`;
 const social = (overrides = {}) => ({
+  [previewAt('overview')]: { preview: { title: 'the standup' } },
+  [previewAt('moments')]: { preview: { title: 'the standup', moments: [] } },
   [STATUS]: { signed_in: true, handle: 'me.example' },
   [LINKS]: { links: [FRIEND] },
   [RECEIVED]: { items: [RECORD], access_lost: [] },
@@ -1069,6 +1072,117 @@ const SHARING = {
     unusable: RECEIVED,
   },
 };
+// A photo's description is written by the journal: it is shown before it goes.
+const PHOTOS = [
+  { media_ref: 'p1', live: true, image_url: '/p1.jpg', caption: 'Rosaline at the gate' },
+  { media_ref: 'p2', live: true, image_url: '/p2.jpg', caption: 'two cups' },
+  { media_ref: 'p3', live: true, image_url: '/p3.jpg', caption: '' },
+];
+const PICTURED = experience('standup', {
+  moments: [{ id: 'm1', summary: 'by the gate', media_refs: PHOTOS.map((m) => m.media_ref) }],
+  hydrated: { people: [{ entity_id: 'rosaline', name: 'Rosaline Capulet' }], media: PHOTOS },
+});
+const PREVIEW = previewAt('moments');
+const RECORD_FOR = `POST ${SOCIAL}/experience/${DAY}/standup/record?facet=work&link=l1`;
+const pictured = async (answers = {}, media = PHOTOS) => {
+  const { title, summary, moments } = PICTURED;
+  const env = await createPage({
+    list: listOf([PICTURED]),
+    sharing: social({ [PREVIEW]: { preview: { title, summary, moments, media, people: ['Rosaline Capulet'] } }, ...answers }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-open]');
+  await env.fire('[data-share-pick]', 'change');
+  return env;
+};
+const maskBox = (env, group, value) => env.q(`[data-share-mask="${group}"][value="${value}"]`);
+const setKept = async (env, group, value, kept) => {
+  maskBox(env, group, value).checked = kept;
+  await env.fire(maskBox(env, group, value), 'change');
+};
+const copyOf = (env, id) => env.win.JournalI18n.render(`journal.window.facets.experiences.${id}`);
+
+test('sharing, photos: each description is shown where the photo is chosen and where it is previewed', async () => {
+  const env = await pictured();
+  for (const { media_ref: ref, caption } of PHOTOS.slice(0, 2)) {
+    assert.ok(maskBox(env, 'media', ref).closest('label').textContent.includes(caption));
+    assert.ok(env.q('.exp-share-rcard').textContent.includes(caption));
+  }
+  await setKept(env, 'media', 'p2', false);
+  assert.ok(maskBox(env, 'media', 'p2').closest('label').textContent.includes('two cups'), 'it can still be read, to put it back');
+  assert.ok(!env.q('.exp-share-rcard').textContent.includes('two cups'));
+});
+
+test('sharing, photos: a description is sent as it was shown, and only with a photo that goes', async () => {
+  // The journal has written another since the view was read.
+  const env = await pictured({ [`PUT ${shareUrl('l1')}`]: { share: SHARED } }, [{ ...PHOTOS[0], caption: 'Rosaline by the wall' }, ...PHOTOS.slice(1)]);
+  assert.ok(maskBox(env, 'media', 'p1').closest('label').textContent.includes('Rosaline by the wall'));
+  await setKept(env, 'media', 'p2', false);
+  await env.click('[data-share-send]');
+  const sent = env.posts.find(({ method }) => method === 'PUT').body;
+  assert.deepStrictEqual(sent.photo_text, { p1: 'Rosaline by the wall', p3: '' });
+});
+
+test('sharing, photos: someone left out but named in a description is said, until that photo is left out too', async () => {
+  const env = await pictured();
+  const noteFor = () => maskBox(env, 'people', 'rosaline').closest('label').querySelector('.exp-share-warn');
+  const advises = (id) => plain(noteFor().textContent).includes(copyOf(env, id));
+  assert.ok(!noteFor());
+  await setKept(env, 'people', 'rosaline', false);
+  assert.ok(advises('sheet.named.fix.photo'));
+  assert.ok(!advises('sheet.named.fix.words'), 'editing the experience would not change it');
+  await setKept(env, 'media', 'p1', false);
+  assert.ok(!noteFor());
+});
+
+test('sharing, photos: one in a moment that waits for review can be read and left out once the moment goes', async () => {
+  const waits = { ...SHARED, revision: 2, pending: { moments: PICTURED.moments } };
+  const env = await pictured({ [SHARES]: { shares: [waits] } });
+  await env.click('[data-share-close]');
+  await env.click('[data-share-change]');
+  assert.ok(!maskBox(env, 'media', 'p1'));
+  await setKept(env, 'moments', 'm1', true);
+  assert.ok(maskBox(env, 'media', 'p1').closest('label').textContent.includes('Rosaline at the gate'));
+});
+
+test('sharing: nothing is sent until what goes has been shown', async () => {
+  const env = await pictured({ [PREVIEW]: () => answered(500, 'no'), [`PUT ${shareUrl('l1')}`]: { share: SHARED } });
+  await env.click('[data-share-send]');
+  assert.strictEqual(env.posts.length, 0);
+  assert.ok(env.q('.exp-share-sheet-foot .exp-error'));
+  env.answers[PREVIEW] = { preview: { title: PICTURED.title, moments: [] } };
+  await env.click('[data-share-send]');
+  assert.strictEqual(env.posts.length, 0, 'it has only just been shown');
+  assert.ok(env.q('.exp-share-rcard'));
+  await env.click('[data-share-send]');
+  assert.strictEqual(env.posts.length, 1);
+});
+
+test('sharing, the record itself: it is the journal\'s own, asked for when opened and again as the choice changes', async () => {
+  const env = await pictured({ [RECORD_FOR]: { record: { title: 'as it goes', timezone: 'Europe/Rome' } } });
+  const asked = () => env.posts.filter(({ method, url }) => `${method} ${url}` === RECORD_FOR);
+  assert.strictEqual(asked().length, 0);
+  env.q('[data-share-record]').open = true;
+  await env.fire('[data-share-record]', 'toggle');
+  assert.strictEqual(asked().length, 1);
+  assert.deepStrictEqual(asked()[0].body.photo_text, { p1: 'Rosaline at the gate', p2: 'two cups', p3: '' });
+  assert.ok(env.q('[data-share-record]').textContent.includes('Europe/Rome'));
+  await setKept(env, 'media', 'p2', false);
+  assert.strictEqual(asked().length, 2);
+  assert.deepStrictEqual(asked()[1].body.mask.media, ['p2']);
+
+  // One that can't be read says so, and is asked for again when reopened.
+  env.answers[RECORD_FOR] = () => answered(500, 'no');
+  await setKept(env, 'media', 'p2', true);
+  assert.strictEqual(asked().length, 3);
+  assert.ok(env.q('[data-share-record] .exp-error'));
+  for (const open of [false, true]) {
+    env.q('[data-share-record]').open = open;
+    await env.fire('[data-share-record]', 'toggle');
+  }
+  assert.strictEqual(asked().length, 4);
+});
+
 for (const [name, change] of Object.entries(SHARING)) {
   const open = async (reply) => {
     const env = await createPage({ list: listOf([experience('standup'), experience('chores')]), sharing: social(change.start) });

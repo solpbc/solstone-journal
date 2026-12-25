@@ -90,10 +90,12 @@
     return `${ref.day}|${facet}|${ref.stream || ''}|${ref.id}`;
   }
 
+  function sharingPath(exp, tail) {
+    return `/experience/${encodeURIComponent(exp.anchor_day)}/${encodeURIComponent(exp.id)}/${tail}?facet=${encodeURIComponent(exp.primary_facet)}`;
+  }
+
   function sharesPath(exp, linkId) {
-    const base = `/experience/${encodeURIComponent(exp.anchor_day)}/${encodeURIComponent(exp.id)}/shares`;
-    const tail = linkId ? `/${encodeURIComponent(linkId)}` : '';
-    return `${base}${tail}?facet=${encodeURIComponent(exp.primary_facet)}`;
+    return sharingPath(exp, linkId ? `shares/${encodeURIComponent(linkId)}` : 'shares');
   }
 
   function send(ctx, method, path, body) {
@@ -267,13 +269,6 @@
   function linkName(id) {
     const l = linkById(id);
     return l ? (l.name || l.handle || id) : id;
-  }
-
-  function linkedPerson(name) {
-    const links = S.links && S.links.data;
-    if (!Array.isArray(links) || !name) return false;
-    const wanted = String(name).trim().toLowerCase();
-    return links.some((l) => (l.members || []).some((m) => String(m.name || '').trim().toLowerCase() === wanted && m.handle));
   }
 
   // ── loading ────────────────────────────────────────────────────────────
@@ -541,6 +536,8 @@
       validation: false,
       sending: null, // the link its last change is on its way to
       previews: {},
+      recordOpen: false,
+      record: null, // { asked, value, failed }: the record itself, for the choice asked about, or why not
       opener: opener || null,
       loading: true,
     };
@@ -599,7 +596,7 @@
     if (people.length) record.people = people;
     const places = (preview.locations || []).filter((name) => !sheet.mask.places.has(name));
     if (places.length) record.locations = places;
-    const mediaByRef = new Map((preview.media || []).map((m) => [m.media_ref, m]));
+    const mediaByRef = new Map((preview.media || []).filter((m) => m.image_url).map((m) => [m.media_ref, m]));
     const keptActs = new Set();
     if (Array.isArray(preview.activities)) {
       preview.activities.forEach((a) => {
@@ -637,12 +634,55 @@
     return { record, mediaByRef };
   }
 
-  function wireRecord(record) {
-    const copy = JSON.parse(JSON.stringify(record));
-    (copy.moments || []).forEach((m) => {
-      if (m.photos) m.photos = m.photos.map((p) => ({ alt: p.alt }));
-    });
-    return copy;
+  // A photo and the description beside it: the preview's once that is here, as
+  // that is what goes.
+  function photoRow(sheet, ref, known) {
+    const entry = sheet.previews[sheet.tier];
+    const previewed = ((entry && entry.data && entry.data.media) || []).find((m) => m.media_ref === ref);
+    const hydrated = (sheet.exp.hydrated?.media || []).find((m) => m && m.media_ref === ref);
+    const media = previewed || hydrated || {};
+    const text = media.caption || (previewed ? '' : known);
+    const label = text ? app.esc(text) : `<span class="exp-share-muted">${te('media.photo.alt')}</span>`;
+    return checkRow('media', ref, label, '', !sheet.mask.media.has(ref), media.image_url);
+  }
+
+  // The photos that go, each with the description shown beside it.
+  function photosThatGo(sheet) {
+    const masked = maskedRecord(sheet);
+    return ((masked && masked.record.moments) || []).flatMap((m) => m.photos || []);
+  }
+
+  // What is sent for the sheet as it stands, with each photo's description as
+  // it was shown, or empty for one without. The journal sends no other.
+  function choiceOf(sheet) {
+    const choice = {
+      tier: sheet.tier,
+      mask: maskForWire(sheet),
+      photo_text: Object.fromEntries(photosThatGo(sheet).map((p) => [p.ref, p.alt])),
+    };
+    if (sheet.pending && sheet.revision !== null && sheet.revision !== undefined) choice.reviewed_revision = sheet.revision;
+    return choice;
+  }
+
+  // The record is the journal's to write, so it is asked for what it would
+  // write now. What it said before stays up until it has answered.
+  async function loadRecord(sheet, asked, choice) {
+    sheet.record = { asked, value: sheet.record && sheet.record.value };
+    const link = sheet.link ? `&link=${encodeURIComponent(sheet.link)}` : '';
+    const r = await call('POST', `${sharingPath(sheet.exp, 'record')}${link}`, choice);
+    if (S.sheet !== sheet || sheet.record?.asked !== asked) return;
+    sheet.record = r.ok && r.data && r.data.record ? { asked, value: r.data.record } : { asked, failed: failText(r, t('load.error')) };
+    renderOverlay();
+  }
+
+  function recordHtml(sheet) {
+    if (!sheet.recordOpen) return '';
+    const choice = choiceOf(sheet);
+    const asked = JSON.stringify([sheet.link, choice]);
+    if (!sheet.record || sheet.record.asked !== asked) loadRecord(sheet, asked, choice);
+    if (sheet.record.failed) return `<p class="exp-error" role="alert">${app.esc(sheet.record.failed)}</p>`;
+    if (!sheet.record.value) return `<p class="exp-share-muted">${te('loading')}</p>`;
+    return `<pre>${app.esc(JSON.stringify(sheet.record.value, null, 2))}</pre>`;
   }
 
   function namedIn(sheet, words) {
@@ -650,29 +690,33 @@
     const patterns = words.filter(Boolean).map((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu'));
     const has = (text) => Boolean(text) && patterns.some((p) => p.test(text));
     const where = [];
-    let inActivity = false;
+    const fixes = [];
     if (has(exp.title)) where.push(t('where.title'));
     if (has(exp.summary)) where.push(t('where.summary'));
     if (sheet.tier !== 'overview' && (exp.moments || []).some((m) => !sheet.mask.moments.has(m.id) && has(m.summary))) where.push(t('where.moment'));
+    if (where.length) fixes.push(t('sheet.named.fix.words'));
+    if (photosThatGo(sheet).some((p) => has(p.alt))) {
+      where.push(t('where.photo'));
+      fixes.push(t('sheet.named.fix.photo'));
+    }
     if (sheet.tier === 'full' && liveActivities(exp).some((a) => !sheet.mask.activities.has(refKey(a.ref, exp.primary_facet)) && has(a.title))) {
       where.push(t('where.activity'));
-      inActivity = true;
+      fixes.push(t('sheet.named.fix.activity'));
     }
-    return { where, inActivity };
+    return { where, fixes };
   }
 
   function namedNoteHtml(sheet, label, words) {
-    const { where, inActivity } = namedIn(sheet, words);
+    const { where, fixes } = namedIn(sheet, words);
     if (!where.length) return '';
-    const sentences = [t('sheet.named', [['first', label], ['where', list(where)]])];
-    if (where.length > (inActivity ? 1 : 0)) sentences.push(t('sheet.named.fix.words'));
-    if (inActivity) sentences.push(t('sheet.named.fix.activity'));
+    const sentences = [t('sheet.named', [['first', label], ['where', list(where)]]), ...fixes];
     return `<span class="exp-share-warn">${icon('signin')}<span>${app.esc(sentences.join(' '))}</span></span>`;
   }
 
-  function checkRow(group, value, labelHtml, noteHtml, kept, extraCls) {
-    return `<label class="exp-share-inc${kept ? '' : ' exp-share-inc--out'}${extraCls ? ` ${extraCls}` : ''}">`
+  function checkRow(group, value, labelHtml, noteHtml, kept, imageUrl) {
+    return `<label class="exp-share-inc${kept ? '' : ' exp-share-inc--out'}">`
       + `<input type="checkbox" data-share-mask="${group}" value="${app.esc(value)}" data-share-focus="mask-${group}-${app.esc(value)}"${kept ? ' checked' : ''}>`
+      + (imageUrl ? `<img class="exp-share-thumb" src="${app.esc(imageUrl)}" alt="" loading="lazy">` : '')
       + `<span class="exp-share-inc-main"><span>${labelHtml}</span>${noteHtml ? `<span class="exp-share-inc-note">${noteHtml}</span>` : ''}</span>`
       + `</label>`;
   }
@@ -766,7 +810,7 @@
       });
       (p.media || []).forEach((m) => {
         if (!m || !m.media_ref) return;
-        rows.push(checkRow('media', m.media_ref, app.esc(m.alt || t('media.photo.alt')), '', !sheet.mask.media.has(m.media_ref)));
+        rows.push(photoRow(sheet, m.media_ref, m.alt));
       });
       if (rows.length) {
         groups.push(`<div class="exp-share-group exp-share-review" data-share-review-group><span class="exp-share-inc-h">${te('sheet.review.heading')}</span>`
@@ -780,7 +824,6 @@
         const first = String(p.name || '').split(/\s+/)[0];
         let note = '';
         if (!kept) note = namedNoteHtml(sheet, first, [p.name, first, ...(p.aliases || [])]);
-        else if (linkedPerson(p.name)) note = te('sheet.person.linked');
         return checkRow('people', p.entity_id, app.esc(p.name), note, kept);
       }).join('')}</div>`);
     }
@@ -801,20 +844,16 @@
           return checkRow('moments', m.id, label, '', !sheet.mask.moments.has(m.id));
         }).join('')}</div>`);
       }
-      const mediaByRef = new Map((exp.hydrated?.media || []).filter((m) => m && m.live && m.image_url).map((m) => [m.media_ref, m]));
+      const live = new Set((exp.hydrated?.media || []).filter((m) => m && m.live && m.image_url).map((m) => m.media_ref));
       const photos = [];
-      moments.filter((m) => !sheet.mask.moments.has(m.id)).forEach((m) => {
+      // One waiting for review can hold photos that were here before.
+      (exp.moments || []).filter((m) => !sheet.mask.moments.has(m.id)).forEach((m) => {
         (m.media_refs || []).forEach((ref) => {
-          if (mediaByRef.has(ref) && !waiting.media.has(ref) && !photos.includes(ref)) photos.push(ref);
+          if (live.has(ref) && !waiting.media.has(ref) && !photos.includes(ref)) photos.push(ref);
         });
       });
       if (photos.length) {
-        groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.photos')}</span><div class="exp-share-photos">${photos.map((ref) => {
-          const m = mediaByRef.get(ref);
-          const kept = !sheet.mask.media.has(ref);
-          const alt = m.caption || t('media.photo.alt');
-          return `<label class="exp-share-photo${kept ? '' : ' exp-share-inc--out'}"><input type="checkbox" data-share-mask="media" value="${app.esc(ref)}" data-share-focus="mask-media-${app.esc(ref)}"${kept ? ' checked' : ''} aria-label="${app.esc(alt)}"><img src="${app.esc(m.image_url)}" alt="" loading="lazy"></label>`;
-        }).join('')}</div><p class="exp-share-muted">${te('sheet.photo.help')}</p></div>`);
+        groups.push(`<div class="exp-share-group"><span class="exp-share-inc-h">${te('sheet.group.photos')}</span>${photos.map((ref) => photoRow(sheet, ref)).join('')}<p class="exp-share-muted">${te('sheet.photo.text')}</p><p class="exp-share-muted">${te('sheet.photo.help')}</p></div>`);
       }
     }
     if (sheet.tier === 'full') {
@@ -849,10 +888,7 @@
       + (record.summary ? `<p class="exp-share-rcard-sum">${app.esc(record.summary)}</p>` : '');
     if (record.moments) {
       html += `<ol class="exp-share-rcard-moments">${record.moments.map((m) => `<li><p>${app.esc(m.summary || '')}</p>${(m.photos || []).length
-        ? `<div class="exp-share-photos">${m.photos.map((p) => {
-          const media = mediaByRef.get(p.ref);
-          return media && media.image_url ? `<img class="exp-share-rcard-photo" src="${app.esc(media.image_url)}" alt="${app.esc(p.alt || t('media.photo.alt'))}" loading="lazy">` : '';
-        }).join('')}</div>`
+        ? `<div class="exp-share-rcard-photos">${m.photos.map((p) => `<figure class="exp-share-rcard-photo"><img class="exp-share-thumb" src="${app.esc(mediaByRef.get(p.ref).image_url)}" alt="${p.alt ? '' : te('media.photo.alt')}" loading="lazy">${p.alt ? `<figcaption>${app.esc(p.alt)}</figcaption>` : ''}</figure>`).join('')}</div>`
         : ''}</li>`).join('')}</ol>`;
     }
     if (record.activities) {
@@ -901,7 +937,7 @@
       + `<h3 class="exp-share-preview-h" id="exp-share-preview-h">${who ? app.esc(t('sheet.preview', [['name', who]])) : te('sheet.preview.none')}</h3>`
       + `<p class="exp-share-muted">${app.esc(t('sheet.preview.help', [['name', whoOr]]))}</p>`
       + recipientCardHtml(sheet, masked)
-      + (masked ? `<details class="exp-share-raw exp-share-disclosure"><summary>${te('sheet.preview.record')}</summary><pre>${app.esc(JSON.stringify(wireRecord(masked.record), null, 2))}</pre></details>` : '')
+      + (masked ? `<details class="exp-share-raw exp-share-disclosure" data-share-record${sheet.recordOpen ? ' open' : ''}><summary data-share-focus="record">${te('sheet.preview.record')}</summary>${recordHtml(sheet)}</details>` : '')
       + `<div class="exp-share-custody"><p>${te('sheet.custody')}</p><details class="exp-share-disclosure"><summary>${te('sheet.custody.more')}</summary>`
       + `<p>${te('sheet.custody.hosts')}</p><p>${te('sheet.custody.signed')}</p><p>${te('sheet.custody.unshare')}</p></details></div>`
       + `</aside>`;
@@ -914,7 +950,8 @@
       ? t('sheet.action.retry')
       : (who ? t(sheet.editing ? 'sheet.submit.update' : 'sheet.submit', [['name', who]]) : t('sheet.submit.none'));
     const selected = sheet.link ? linkById(sheet.link) : null;
-    const submitDisabled = (sheet.link && sheet.sending === sheet.link) || (selected && selected.role === 'reader');
+    const previewed = sheet.previews[sheet.tier];
+    const submitDisabled = (sheet.link && (sheet.sending === sheet.link || (previewed && previewed.loading))) || (selected && selected.role === 'reader');
     const foot = `<footer class="exp-share-sheet-foot">`
       + (who ? scopeLineHtml(sheet, masked, who) : '')
       + (sheet.error ? `<p class="exp-error" role="alert">${app.esc(sheet.error)}</p>` : '')
@@ -932,12 +969,23 @@
       return;
     }
     if (sheet.sending === sheet.link) return;
+    // What goes has to have been shown first.
+    if (!maskedRecord(sheet)) {
+      const { tier } = sheet;
+      if (sheet.previews[tier] && sheet.previews[tier].loading) return;
+      delete sheet.previews[tier];
+      sheet.error = null;
+      await loadPreview(tier);
+      if (S.sheet !== sheet || sheet.tier !== tier || maskedRecord(sheet)) return;
+      sheet.error = t('load.error');
+      renderOverlay();
+      return;
+    }
     const { exp, link } = sheet;
     sheet.sending = link;
     sheet.error = null;
     renderOverlay();
-    const body = { tier: sheet.tier, mask: maskForWire(sheet) };
-    if (sheet.pending && sheet.revision !== null && sheet.revision !== undefined) body.reviewed_revision = sheet.revision;
+    const body = choiceOf(sheet);
     const chosen = () => JSON.stringify([sheet.tier, maskForWire(sheet)]);
     const sent = chosen();
     const listed = S.shares.get(expKeyOf(exp));
@@ -2558,7 +2606,14 @@
     api.ctx.on(document, 'keydown', onKeydown);
     api.ctx.on(root, 'input', onInput);
     api.ctx.on(root, 'toggle', (e) => {
-      if (e.target instanceof Element && e.target.matches('[data-share-signin-more]')) S.signin.pasteOpen = e.target.open;
+      if (!(e.target instanceof Element)) return;
+      if (e.target.matches('[data-share-signin-more]')) S.signin.pasteOpen = e.target.open;
+      // Drawing it open says so again, which changes nothing.
+      if (e.target.matches('[data-share-record]') && S.sheet && S.sheet.recordOpen !== e.target.open) {
+        S.sheet.recordOpen = e.target.open;
+        if (S.sheet.record && S.sheet.record.failed) S.sheet.record = null;
+        renderOverlay();
+      }
     }, true);
     api.ctx.on(window, 'resize', placeOverlay);
     api.ctx.on(window, 'scroll', placeOverlay, { passive: true });
@@ -2625,7 +2680,7 @@
 .exp-share-fs legend { font-weight: 600; font-size: 0.95rem; padding: 0; margin-bottom: 0.35rem; }
 .exp-share-picks { display: flex; flex-direction: column; gap: 0.35rem; }
 .exp-share-pick, .exp-share-tier, .exp-share-inc, .exp-share-act-head { font-size: 0.88rem; line-height: 1.45; display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.5rem 0.65rem; min-height: var(--touch-min, 44px); border: 1px solid var(--hairline); border-radius: 8px; cursor: pointer; background: var(--paper); }
-.exp-share-pick input, .exp-share-tier input, .exp-share-inc input, .exp-share-act-head input, .exp-share-photo input { margin: 0.13rem 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--orange); }
+.exp-share-pick input, .exp-share-tier input, .exp-share-inc input, .exp-share-act-head input { margin: 0.13rem 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--orange); }
 .exp-share-pick--on, .exp-share-tier--on { border-color: var(--orange); background: var(--orange-wash); }
 .exp-share-pick--dis { opacity: 0.6; cursor: default; }
 .exp-share-pick-main, .exp-share-inc-main { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; flex: 1; }
@@ -2636,10 +2691,7 @@
 .exp-share-warn { display: inline-flex; gap: 0.35rem; align-items: flex-start; color: var(--ink); }
 .exp-share-group { display: flex; flex-direction: column; gap: 0.35rem; }
 .exp-share-inc-h { font-size: 0.78rem; font-weight: 600; color: var(--ink-soft); text-transform: lowercase; }
-.exp-share-photos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.exp-share-photo { position: relative; display: inline-flex; flex-direction: column; gap: 0.25rem; cursor: pointer; }
-.exp-share-photo img, .exp-share-rcard-photo { width: 96px; height: 72px; object-fit: cover; border-radius: 6px; border: 1px solid var(--hairline); }
-.exp-share-photo input { position: absolute; top: 6px; left: 6px; }
+.exp-share-thumb { width: 96px; height: 72px; flex: none; object-fit: cover; border-radius: 6px; border: 1px solid var(--hairline); }
 .exp-share-act { display: flex; flex-direction: column; gap: 0.25rem; padding: 0 0.65rem 0.5rem; border: 1px solid var(--hairline); border-radius: 8px; background: var(--paper); }
 .exp-share-act-head { padding: 0.5rem 0 0; border: 0; min-height: var(--touch-min, 44px); cursor: pointer; }
 .exp-share-act-title { font-weight: 600; overflow-wrap: anywhere; }
@@ -2657,6 +2709,9 @@
 .exp-share-rcard-sum { margin: 0; font-size: 0.88rem; line-height: 1.5; }
 .exp-share-rcard-moments { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.85rem; }
 .exp-share-rcard-moments p { margin: 0; }
+.exp-share-rcard-photos { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.4rem; }
+.exp-share-rcard-photo { margin: 0; display: flex; gap: 0.6rem; align-items: flex-start; }
+.exp-share-rcard-photo figcaption { min-width: 0; line-height: 1.45; color: var(--ink-soft); overflow-wrap: anywhere; }
 .exp-share-rcard-acts ul, .exp-share-rparts { margin: 0.25rem 0 0; padding-left: 1.1rem; font-size: 0.84rem; }
 .exp-share-disclosure > summary { display: block; list-style: none; min-height: var(--touch-min, 44px); padding: 0.6rem 0 0.6rem 1.15rem; position: relative; cursor: pointer; font-size: 0.88rem; font-weight: 600; line-height: 1.45; color: var(--ink); }
 .exp-share-disclosure > summary::-webkit-details-marker { display: none; }

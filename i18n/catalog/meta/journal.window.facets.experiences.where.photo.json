@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet, a place a left-out name still appears (inserted into a list). The description is text the journal wrote about the photo (where.photo).",
+  "context": "Journal window. Share sheet, a place a left-out name still appears (inserted into a list). The description is text the journal wrote about the photo (where.photo).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0325d132de8aeba38ca3e556b0fa660bbdc8dc6f9f6ec17a89f8d9bc3cc5be5d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

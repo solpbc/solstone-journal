@@ -79341,6 +79341,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.facets.experiences.sheet.named.fix.photo",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e6e616d65642e6669782e70686f746f",
+      "namespace": "journal.window.facets.experiences.sheet.named.fix",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.facets.experiences.sheet.named.fix.words",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e6e616d65642e6669782e776f726473",
       "namespace": "journal.window.facets.experiences.sheet.named.fix",
@@ -79381,7 +79393,7 @@
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e706572736f6e2e6c696e6b6564",
       "namespace": "journal.window.facets.experiences.sheet.person",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -79391,6 +79403,18 @@
     {
       "id": "journal.window.facets.experiences.sheet.photo.help",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e70686f746f2e68656c70",
+      "namespace": "journal.window.facets.experiences.sheet.photo",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.experiences.sheet.photo.text",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e70686f746f2e74657874",
       "namespace": "journal.window.facets.experiences.sheet.photo",
       "owner": "journal",
       "tombstone": false,
@@ -80316,6 +80340,18 @@
     {
       "id": "journal.window.facets.experiences.where.moment",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e77686572652e6d6f6d656e74",
+      "namespace": "journal.window.facets.experiences.where",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.experiences.where.photo",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e77686572652e70686f746f",
       "namespace": "journal.window.facets.experiences.where",
       "owner": "journal",
       "tombstone": false,

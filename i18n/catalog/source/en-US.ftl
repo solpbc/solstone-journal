@@ -26586,21 +26586,23 @@ journal.window.facets.experiences.sheet.named = { $first } is still named in { $
 
 journal.window.facets.experiences.sheet.named.fix.activity = to keep the name out of the activities, leave out that activity.
 
+journal.window.facets.experiences.sheet.named.fix.photo = to keep the name out of a photo's description, leave out that photo.
+
 journal.window.facets.experiences.sheet.named.fix.words = to change the words, edit the experience.
 
 journal.window.facets.experiences.sheet.pane.choose = choose
 
 journal.window.facets.experiences.sheet.pane.preview = preview
 
-journal.window.facets.experiences.sheet.person.linked = goes with their Atmosphere handle.
-
 journal.window.facets.experiences.sheet.photo.help = photos go without their location or camera details.
+
+journal.window.facets.experiences.sheet.photo.text = each photo goes with the description beside it. if your journal changes a description later, the photo goes without it until you save here again.
 
 journal.window.facets.experiences.sheet.place.help = goes as its name, not a spot on a map.
 
 journal.window.facets.experiences.sheet.preview = what { $name } will see
 
-journal.window.facets.experiences.sheet.preview.help = this is everything that goes to { $name }. their app decides how it looks.
+journal.window.facets.experiences.sheet.preview.help = this is what goes to { $name }, plus details in the record below, like full names, exact times and your time zone. their app decides how it looks.
 
 journal.window.facets.experiences.sheet.preview.none = what they'll see
 
@@ -26680,6 +26682,8 @@ journal.window.facets.experiences.unshare.title = unshare with { $name }?
 journal.window.facets.experiences.where.activity = an activity
 
 journal.window.facets.experiences.where.moment = a moment
+
+journal.window.facets.experiences.where.photo = a photo's description
 
 journal.window.facets.experiences.where.summary = the summary
 

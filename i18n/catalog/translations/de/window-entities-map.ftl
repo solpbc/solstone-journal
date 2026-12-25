@@ -3794,8 +3794,6 @@ journal.window.facets.experiences.sheet.pane.choose = auswählen
 
 journal.window.facets.experiences.sheet.pane.preview = Vorschau
 
-journal.window.facets.experiences.sheet.person.linked = wird zusammen mit dem Atmosphere-Handle der Person geteilt.
-
 journal.window.facets.experiences.sheet.photo.help = Fotos werden ohne Orts- oder Kameradetails geteilt.
 
 journal.window.facets.experiences.sheet.place.help = geteilt wird der Name des Ortes, kein Punkt auf der Karte.

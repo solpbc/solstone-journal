@@ -4915,8 +4915,6 @@ journal.window.facets.experiences.sheet.pane.choose = scegli
 
 journal.window.facets.experiences.sheet.pane.preview = anteprima
 
-journal.window.facets.experiences.sheet.person.linked = viene inviato con il suo handle Atmosphere.
-
 journal.window.facets.experiences.sheet.photo.help = le foto vengono inviate senza i dati sulla posizione o sulla fotocamera.
 
 journal.window.facets.experiences.sheet.place.help = viene inviato il nome del luogo, senza un punto sulla mappa.

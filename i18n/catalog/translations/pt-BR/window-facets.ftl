@@ -2446,8 +2446,6 @@ journal.window.facets.experiences.sheet.pane.choose = escolher
 
 journal.window.facets.experiences.sheet.pane.preview = prévia
 
-journal.window.facets.experiences.sheet.person.linked = vai com o nome de usuário dessa pessoa na Atmosphere.
-
 journal.window.facets.experiences.sheet.photo.help = as fotos vão sem a localização nem os dados da câmera.
 
 journal.window.facets.experiences.sheet.place.help = vai como o nome, não como um ponto no mapa.

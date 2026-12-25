@@ -16,6 +16,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- security fix: when you shared an experience, each photo's description went with it without being shown beside the photo, even when it named someone you'd left out. when your journal rewrote a description later, that went out too. now the share screen shows each description, and tells you when someone or somewhere you left out is named in one. a description goes only if you were shown it.
+- if you've already shared an experience with photos, your journal takes their descriptions out of what you shared soon after this update. if a share says "sign in again", it waits until you do. a copy someone already has can stay with them. to send the descriptions again, choose "change" beside each person or group, then save.
+- on the share screen, "see the record itself" now shows what goes, including your time zone and when you shared it. before, it left those out. the screen also no longer says a person's Atmosphere handle goes with their name. the handle never went.
+- on the experiences view, a photo your journal couldn't describe no longer shows the reason as its description, and words read off a photo no longer start with a "visible text" label.
 - on the entities view, a note you add from a person's page is now always saved to that person, and so is one you add for them in the terminal. before, if someone else in the same facet had the same name, it could be saved to them instead. if two people in one of your facets share a name, check that their notes are where you meant them to be.
 - on the entities view, you can now add someone to a facet from their page when someone else in your journal has the same name. before, your journal could refuse, or add the other person instead.
 - on the entities view, the list no longer shows a dot for a facet you muted.

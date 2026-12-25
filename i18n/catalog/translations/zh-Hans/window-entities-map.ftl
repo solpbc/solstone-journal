@@ -3484,8 +3484,6 @@ journal.window.facets.experiences.sheet.pane.choose = 选择
 
 journal.window.facets.experiences.sheet.pane.preview = 预览
 
-journal.window.facets.experiences.sheet.person.linked = 会同时发出此人的 Atmosphere 用户名。
-
 journal.window.facets.experiences.sheet.photo.help = 照片发出时不带位置或相机详细信息。
 
 journal.window.facets.experiences.sheet.place.help = 以它的名称发出，而不是地图上的一个点。

@@ -17,7 +17,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_facets::{
-    ActivityRef, HydratedExperience, ShareDetailPolicy, get_experience, hydrate_experience,
+    ActivityRef, HydratedExperience, HydratedMedia, ShareDetailPolicy, get_experience,
+    hydrate_experience,
 };
 use solstone_core_system::owner_ask;
 use std::collections::{BTreeMap, BTreeSet};
@@ -49,6 +50,18 @@ pub struct Share {
     omitted_photos: usize,
     #[serde(default)]
     reviewed_revision: u64,
+}
+
+/// What the owner chose in the share sheet.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct Selection {
+    pub tier: String,
+    pub mask: Mask,
+    /// The description the sheet showed with each photo that goes, by media ref.
+    #[serde(default)]
+    pub photo_text: BTreeMap<String, String>,
+    #[serde(default)]
+    pub reviewed_revision: Option<u64>,
 }
 
 fn owned_activity_key(primary: &str, act: &ActivityRef) -> (String, String, String, String) {
@@ -427,30 +440,17 @@ fn pending_owner_compose(root: &Path, address: &Address) -> Result<bool, Error> 
     }))
 }
 
-pub fn put(
-    root: &Path,
-    address: Address,
-    id: &str,
-    tier: &str,
-    mask: Mask,
-    reviewed_revision: Option<u64>,
-) -> Result<Value, Error> {
-    put_with(root, address, id, tier, mask, reviewed_revision, push)
+pub fn put(root: &Path, address: Address, id: &str, choice: Selection) -> Result<Value, Error> {
+    put_with(root, address, id, choice, push)
 }
 
 fn put_with(
     root: &Path,
     address: Address,
     id: &str,
-    tier: &str,
-    mask: Mask,
-    reviewed_revision: Option<u64>,
+    choice: Selection,
     deliver: impl FnOnce(&Path, &Link, &mut Share) -> Result<(), Error>,
 ) -> Result<Value, Error> {
-    let policy = ShareDetailPolicy::parse_tier(tier).ok_or(Error(
-        400,
-        "journal.window.facets.experiences.error.choose.much.experience.share",
-    ))?;
     let _guard = links::lock(root)?;
     let links = links::list(root)?;
     let link = links::find(&links, id)?;
@@ -470,7 +470,23 @@ fn put_with(
             "journal.window.facets.experiences.error.link.sharing.access",
         ));
     }
-    let h = hydrate(root, &address)?.ok_or(Error(
+    let h = shareable(root, &address)?;
+    let mut all = list(root)?;
+    let (idx, is_new) = stage(root, &mut all, &h, address, id, choice)?;
+    save(root, &all)?;
+    if let Err(err) = deliver(root, link, &mut all[idx]) {
+        if is_new && all[idx].digest.is_none() && !all[idx].put_pending {
+            all.remove(idx);
+            let _ = save(root, &all);
+        }
+        return Err(err);
+    }
+    save(root, &all)?;
+    Ok(all[idx].view_with(Some(&h)))
+}
+
+fn shareable(root: &Path, address: &Address) -> Result<HydratedExperience, Error> {
+    let h = hydrate(root, address)?.ok_or(Error(
         404,
         "journal.window.facets.experiences.error.find.experience",
     ))?;
@@ -486,20 +502,46 @@ fn put_with(
             "journal.window.facets.experiences.error.experience.no.visible.activities.share",
         ));
     }
-    if let Some(rev) = reviewed_revision
-        && rev > h.experience.revision
-    {
+    Ok(h)
+}
+
+/// Puts what the owner chose on the share it is for, and says which one that is
+/// and whether it is new. Nothing is saved.
+fn stage(
+    root: &Path,
+    all: &mut Vec<Share>,
+    h: &HydratedExperience,
+    address: Address,
+    id: &str,
+    choice: Selection,
+) -> Result<(usize, bool), Error> {
+    let policy = ShareDetailPolicy::parse_tier(&choice.tier).ok_or(Error(
+        400,
+        "journal.window.facets.experiences.error.choose.much.experience.share",
+    ))?;
+    let Selection {
+        mask,
+        photo_text,
+        reviewed_revision,
+        ..
+    } = choice;
+    // The words beside a photo can be rewritten while the sheet is open.
+    let rewritten = h.hydrated.media.iter().any(|media| {
+        photo_text
+            .get(&media.media_ref)
+            .is_some_and(|shown| *shown != media.caption)
+    });
+    if rewritten || reviewed_revision.is_some_and(|rev| rev > h.experience.revision) {
         return Err(Error(
             409,
             "journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again",
         ));
     }
-    let mut all = list(root)?;
     let existing_pos = all
         .iter()
         .position(|s| s.link_id == id && s.address == address);
     let existing_mask = existing_pos.map(|i| &all[i].mask);
-    if !mask.validate_with_existing(&h, existing_mask) {
+    if !mask.validate_with_existing(h, existing_mask) {
         return Err(Error(
             409,
             "journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again",
@@ -532,28 +574,87 @@ fn put_with(
     if !is_new {
         if let Some(rev) = reviewed_revision {
             s.reviewed_revision = s.reviewed_revision.max(rev);
-        } else if pending_view(&h, s).is_none() {
+        } else if pending_view(h, s).is_none() {
             s.reviewed_revision = s.reviewed_revision.max(h.experience.revision);
         }
     }
     s.tier = policy.tier_token().into();
     s.mask = mask;
-    s.approved = match effective_for_share(root, &h, s) {
+    s.approved = match effective_for_share(root, h, s) {
         EffectiveExperience::Ready(ref effective) => ApprovedWords::selected(&s.mask, effective),
-        EffectiveExperience::Hold => ApprovedWords::selected(&s.mask, &h),
-    };
+        EffectiveExperience::Hold => ApprovedWords::selected(&s.mask, h),
+    }
+    .with_photo_text(&photo_text, h);
     s.state = "updating".into();
     s.remove = false;
-    save(root, &all)?;
-    if let Err(err) = deliver(root, link, &mut all[idx]) {
-        if is_new && all[idx].digest.is_none() && !all[idx].put_pending {
-            all.remove(idx);
-            let _ = save(root, &all);
+    Ok((idx, is_new))
+}
+
+/// The record this choice would send now, with each picture itself left out.
+/// Nothing is sent or saved.
+pub fn record(
+    root: &Path,
+    address: Address,
+    id: Option<&str>,
+    choice: Selection,
+) -> Result<Value, Error> {
+    let h = shareable(root, &address)?;
+    let photos_go = links::list(root)?
+        .iter()
+        .find(|link| Some(link.id.as_str()) == id)
+        .is_none_or(|link| crate::cli::photo_grant(root, &link.account));
+    let mut all = list(root)?;
+    let (idx, _) = stage(root, &mut all, &h, address, id.unwrap_or_default(), choice)?;
+    let s = &mut all[idx];
+    let EffectiveExperience::Ready(h) = effective_for_share(root, &h, s) else {
+        return Err(Error(
+            409,
+            "journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again",
+        ));
+    };
+    let mut record = compose(root, s, &h, |media| {
+        Ok((photos_go && crate::photo::stored(root, media).is_some())
+            .then(|| json!({"$type": "app.solstone.memory.defs#image", "mimeType": "image/jpeg"})))
+    })?;
+    record["updatedAt"] = Timestamp::now().to_string().into();
+    Ok(record)
+}
+
+/// The record a share comes to, dated as it was first shared. `picture` gives
+/// each photo without its description, or nothing for one that can't go.
+fn compose(
+    root: &Path,
+    s: &mut Share,
+    h: &HydratedExperience,
+    mut picture: impl FnMut(&HydratedMedia) -> Result<Option<Value>, Error>,
+) -> Result<Value, Error> {
+    s.approved.reconcile(&mut s.mask, h);
+    let created = s.created_at.parse().map_err(|_| {
+        Error(
+            500,
+            "journal.window.facets.experiences.error.read.share.date",
+        )
+    })?;
+    let tier = ShareDetailPolicy::parse_tier(&s.tier).ok_or(Error(
+        500,
+        "journal.window.facets.experiences.error.read.share.settings",
+    ))?;
+    let approved = &s.approved;
+    let mut omitted = std::collections::BTreeSet::new();
+    let record = project::<ProjectError>(root, h, tier, &s.mask, created, created, |media| {
+        let image = picture(media)?;
+        if image.is_none() {
+            omitted.insert(media.media_ref.clone());
         }
-        return Err(err);
-    }
-    save(root, &all)?;
-    Ok(all[idx].view_with(Some(&h)))
+        Ok(image.map(|image| approved.describe(image, media)))
+    })
+    .map_err(|err| err.0)?
+    .ok_or(Error(
+        409,
+        "journal.window.facets.experiences.error.experience.changed.being.shared",
+    ))?;
+    s.omitted_photos = omitted.len();
+    Ok(record)
 }
 
 fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
@@ -680,37 +781,10 @@ fn write_live(
     s: &mut Share,
     h: &HydratedExperience,
 ) -> Result<(), Error> {
-    s.approved.reconcile(&mut s.mask, h);
     let now = Timestamp::now();
-    let created = s.created_at.parse().map_err(|_| {
-        Error(
-            500,
-            "journal.window.facets.experiences.error.read.share.date",
-        )
-    })?;
-    let tier = ShareDetailPolicy::parse_tier(&s.tier).ok_or(Error(
-        500,
-        "journal.window.facets.experiences.error.read.share.settings",
-    ))?;
     let mut uploads = Uploads::load(root, &link.space, &s.rkey, session.did, session.pds)?;
-    let mut omitted = std::collections::BTreeSet::new();
-    let Some(mut record) =
-        project::<ProjectError>(root, h, tier, &s.mask, created, created, |media| {
-            let image = uploads.photo(root, session, media)?;
-            if image.is_none() {
-                omitted.insert(media.media_ref.clone());
-            }
-            Ok(image)
-        })
-        .map_err(|err| err.0)?
-    else {
-        return Err(Error(
-            409,
-            "journal.window.facets.experiences.error.experience.changed.being.shared",
-        ));
-    };
+    let mut record = compose(root, s, h, |media| uploads.photo(root, session, media))?;
     let digest = crate::record::hex(&Sha256::digest(record.to_string().as_bytes()));
-    s.omitted_photos = omitted.len();
     if !s.put_pending && s.digest.as_ref() == Some(&digest) {
         return Ok(());
     }
@@ -900,7 +974,7 @@ mod tests {
                     body: b"{}".to_vec(),
                 });
             }
-            if request.url.contains("/xrpc/com.atproto.space.uploadBlob") {
+            if request.url.ends_with("/xrpc/com.atproto.repo.uploadBlob") {
                 let bytes = request.body.as_deref().unwrap_or_default();
                 let cid = crate::photo::raw_cid(bytes);
                 let resp = json!({
@@ -1025,6 +1099,15 @@ mod tests {
         }
     }
 
+    fn full(mask: Mask, reviewed_revision: Option<u64>) -> Selection {
+        Selection {
+            tier: "full".into(),
+            mask,
+            reviewed_revision,
+            ..Default::default()
+        }
+    }
+
     fn sync_all_with(root: &Path, session: &Session<'_>) {
         let all_links = links::list(root).unwrap();
         let mut all = list(root).unwrap();
@@ -1116,9 +1199,7 @@ mod tests {
             root,
             addr.clone(),
             &link_a.id,
-            "full",
-            Mask::default(),
-            None,
+            full(Mask::default(), None),
             deliver_for(&session),
         )
         .unwrap();
@@ -1126,9 +1207,7 @@ mod tests {
             root,
             addr.clone(),
             &link_b.id,
-            "full",
-            Mask::default(),
-            None,
+            full(Mask::default(), None),
             deliver_for(&session),
         )
         .unwrap();
@@ -1247,6 +1326,20 @@ mod tests {
             assert!(!rec.to_string().contains("clinic"));
             assert!(!rec.to_string().contains("Doctor"));
         }
+        // The record an owner can look at holds the same back.
+        let mut looked = record(
+            root,
+            addr.clone(),
+            Some(&link_a.id),
+            full(Mask::default(), None),
+        )
+        .unwrap();
+        let (_, sent) = owner_edit_writes
+            .iter()
+            .find(|(space, _)| *space == link_a.space)
+            .unwrap();
+        looked["updatedAt"] = sent["updatedAt"].clone();
+        assert_eq!(looked, *sent);
 
         // 5. Before Link A submits its review of `rev_after_a2`, detection folds in a3 (Pharmacy)
         // and recomposes again -> newer additions arrive!
@@ -1321,9 +1414,7 @@ mod tests {
             root,
             addr.clone(),
             &link_a.id,
-            "full",
-            stale_mask.clone(),
-            Some(rev_after_a2),
+            full(stale_mask.clone(), Some(rev_after_a2)),
             deliver_for(&session),
         )
         .unwrap();
@@ -1397,9 +1488,7 @@ mod tests {
             root,
             addr.clone(),
             &link_a.id,
-            "full",
-            final_mask,
-            Some(rev_after_a3),
+            full(final_mask, Some(rev_after_a3)),
             deliver_for(&session),
         )
         .unwrap();
@@ -1426,6 +1515,181 @@ mod tests {
         assert_eq!(deletes.len(), 2);
         assert!(deletes.contains(&link_a.space));
         assert!(deletes.contains(&link_b.space));
+    }
+
+    /// Signs in with leave to upload photos.
+    fn allow_photos(root: &Path) {
+        use solstone_core_oauth::store::{
+            ClientRegistration, OAuthCredentialDoc, OAuthTokens, ServiceId, save_credential_file,
+        };
+        let service = ServiceId::new("atproto-experiences").unwrap();
+        let mut doc = OAuthCredentialDoc::new(&service, "https://auth.test/token");
+        doc.subject = Some("did:plc:owner".into());
+        doc.registration = Some(ClientRegistration {
+            client_id: "http://localhost?x".into(),
+            client_secret: None,
+            mode: solstone_core_oauth::registration::RegistrationMode::Static,
+            client_refused: false,
+        });
+        doc.tokens = Some(OAuthTokens {
+            access_token: "tok".into(),
+            refresh_token: None,
+            token_type: "DPoP".into(),
+            expires_at: None,
+            scopes: vec!["blob:image/*".into()],
+        });
+        save_credential_file(root, &service, &doc).unwrap();
+        assert!(crate::cli::photo_grant(root, "did:plc:owner"));
+    }
+
+    #[test]
+    fn a_photo_goes_with_the_description_the_owner_was_shown_and_no_other() {
+        let (dir, link, _, act, _, _) = setup_journal();
+        let root = dir.path();
+        let server = MockSpaceServer::new();
+        let key = DpopKeyPair::generate().unwrap();
+        let session = Session {
+            http: &server,
+            did: "did:plc:owner",
+            pds: "https://owner.test",
+            access_token: "tok",
+            dpop_key: &key,
+            now_unix: 100,
+            nonce: Default::default(),
+        };
+        let photo = "20261120/photos/111500_0";
+        let describe = |text: &str| {
+            std::fs::write(
+                root.join("chronicle/20261120/photos/111500_0/image_transcript.md"),
+                text,
+            )
+            .unwrap();
+        };
+        let exp = upsert_detected_experience(
+            root,
+            "personal",
+            "20261120",
+            None,
+            "Morning coffee",
+            None,
+            vec![act.clone()],
+            "2026-11-20T09:00:00",
+            "2026-11-20T09:30:00",
+            "2026-11-20T10:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+        apply_composed_experience(
+            root,
+            &exp,
+            ComposedExperienceUpdate {
+                title: "Morning coffee".into(),
+                summary: "Coffee at the cafe.".into(),
+                locations: vec![],
+                entity_refs: vec![],
+                moments: vec![ExperienceMoment {
+                    id: "m1".into(),
+                    started_at: "2026-11-20T09:00:00".into(),
+                    ended_at: "2026-11-20T09:30:00".into(),
+                    summary: "Met for espresso.".into(),
+                    activity_refs: vec![act],
+                    segment_refs: vec![],
+                    media_refs: vec![photo.into()],
+                }],
+                started_at: None,
+                ended_at: None,
+            },
+            "2026-11-20T10:01:00Z",
+        )
+        .unwrap()
+        .unwrap();
+        let address = Address {
+            facet: "personal".into(),
+            anchor_day: "20261120".into(),
+            exp_id: exp.id,
+        };
+        let shown = |text: &str| Selection {
+            photo_text: BTreeMap::from([(photo.into(), text.into())]),
+            ..full(Mask::default(), None)
+        };
+        let share = |choice: Selection| {
+            put_with(
+                root,
+                address.clone(),
+                &link.id,
+                choice,
+                deliver_for(&session),
+            )
+            .unwrap();
+        };
+        // The one photo in the only record written since the last look.
+        let written = || {
+            let mut writes = server.take_writes();
+            assert_eq!(writes.len(), 1);
+            let record = writes.remove(0).1;
+            let image = record["moments"][0]["media"][0].clone();
+            assert_eq!(image["blob"]["$type"], "blob", "the photo itself goes");
+            (record, image["alt"].clone())
+        };
+
+        describe("Quinn by the sign");
+        let look = || {
+            let choice = shown("Quinn by the sign");
+            record(root, address.clone(), Some(&link.id), choice).unwrap()
+        };
+        // Without leave to upload photos, none goes, so none is listed.
+        assert!(!look().to_string().contains("defs#image"));
+        allow_photos(root);
+        share(shown("Quinn by the sign"));
+        let (mut sent, alt) = written();
+        assert_eq!(alt, "Quinn by the sign");
+
+        // What the owner can look at before sending is what was sent.
+        let mut looked = look();
+        assert!(server.take_writes().is_empty());
+        for one in [&mut sent, &mut looked] {
+            one.as_object_mut().unwrap().remove("updatedAt").unwrap();
+            let image = one["moments"][0]["media"][0].as_object_mut().unwrap();
+            image.remove("blob");
+            image.remove("aspectRatio");
+        }
+        assert_eq!(looked, sent);
+
+        // The journal writes another one: it isn't sent until it has been shown.
+        describe("Alex by the sign");
+        sync_all_with(root, &session);
+        assert_eq!(written().1, Value::Null);
+        sync_all_with(root, &session);
+        assert!(server.take_writes().is_empty());
+        share(shown("Alex by the sign"));
+        assert_eq!(written().1, "Alex by the sign");
+
+        // One rewritten while the sheet was open is refused, not dropped unsaid.
+        describe("Robin by the sign");
+        let refused = put_with(
+            root,
+            address.clone(),
+            &link.id,
+            shown("Alex by the sign"),
+            deliver_for(&session),
+        );
+        assert_eq!(refused.unwrap_err().0, 409);
+        assert!(server.take_writes().is_empty());
+
+        // A page that says nothing of what it showed sends the photo alone.
+        share(full(Mask::default(), None));
+        assert_eq!(written().1, Value::Null);
+
+        // A share from before descriptions were shown.
+        share(shown("Robin by the sign"));
+        assert_eq!(written().1, "Robin by the sign");
+        let path = root.join("social/sent/experience-shares.json");
+        let mut saved: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        let approved = saved[0]["approved"].as_object_mut().unwrap();
+        assert!(approved.remove("photos").is_some());
+        std::fs::write(&path, saved.to_string()).unwrap();
+        sync_all_with(root, &session);
+        assert_eq!(written().1, Value::Null);
     }
 
     #[test]
@@ -1482,9 +1746,7 @@ mod tests {
             root,
             address,
             &link.id,
-            "full",
-            Mask::default(),
-            None,
+            full(Mask::default(), None),
             deliver_for(&session),
         );
         assert!(first.is_err());
@@ -1590,9 +1852,7 @@ mod tests {
             root,
             addr.clone(),
             &link_a.id,
-            "full",
-            Mask::default(),
-            None,
+            full(Mask::default(), None),
             deliver_for(&session),
         )
         .unwrap();

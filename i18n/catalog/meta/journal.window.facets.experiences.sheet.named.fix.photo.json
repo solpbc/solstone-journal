@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet note when a left-out person or place is still named in the description that goes with a photo. The description is text the journal wrote about the photo. The owner can't edit it, so the fix is to leave the photo out (sheet.named.fix.photo).",
+  "context": "Journal window. Share sheet note when a left-out person or place is still named in the description that goes with a photo. The description is text the journal wrote about the photo. The owner can't edit it, so the fix is to leave the photo out (sheet.named.fix.photo).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "347a72133714e1249345b33c10484961607456bb703263a0c747894dbca5545c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

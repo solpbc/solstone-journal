@@ -12,7 +12,11 @@ use sha2::{Digest, Sha256};
 use solstone_core_facets::HydratedMedia;
 use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
 use solstone_core_oauth::atproto_client::XrpcBody;
-use std::{collections::BTreeMap, io::Cursor, path::Path};
+use std::{
+    collections::BTreeMap,
+    io::Cursor,
+    path::{Path, PathBuf},
+};
 
 pub const MAX_JPEG: usize = 2 * 1024 * 1024;
 
@@ -74,6 +78,39 @@ pub struct Uploads {
     acquired: BTreeMap<String, Value>,
 }
 
+/// Where the picture is kept, when it is one that can go.
+pub fn stored(journal: &Path, media: &HydratedMedia) -> Option<PathBuf> {
+    let name = media
+        .image_url
+        .as_deref()?
+        .strip_prefix("/app/transcripts/api/serve_file/")?
+        .rsplit('/')
+        .next()?;
+    if !matches!(
+        name,
+        "original.jpg"
+            | "original.jpeg"
+            | "original.png"
+            | "original.webp"
+            | "original.screenshot.png"
+            | "original.screenshot.jpg"
+            | "image.jpg"
+            | "image.png"
+    ) {
+        return None;
+    }
+    let dir = solstone_core_segment::live_segment_dir(
+        journal,
+        &media.day,
+        &media.stream,
+        &media.segment,
+    )?;
+    if solstone_core_segment::photo_observation::private_library_photo_segment(&dir) {
+        return None;
+    }
+    Some(dir.join(name))
+}
+
 impl Uploads {
     pub fn load(
         journal: &Path,
@@ -108,6 +145,9 @@ impl Uploads {
         Ok(())
     }
 
+    /// The photo without its description, which [`ApprovedWords::describe`] adds.
+    ///
+    /// [`ApprovedWords::describe`]: crate::experience::ApprovedWords::describe
     pub fn photo(
         &mut self,
         journal: &Path,
@@ -117,40 +157,9 @@ impl Uploads {
         if !self.can_upload {
             return Ok(None);
         }
-        let Some(url) = &media.image_url else {
+        let Some(file) = stored(journal, media) else {
             return Ok(None);
         };
-        let Some(name) = url
-            .strip_prefix("/app/transcripts/api/serve_file/")
-            .and_then(|s| s.rsplit('/').next())
-        else {
-            return Ok(None);
-        };
-        if !matches!(
-            name,
-            "original.jpg"
-                | "original.jpeg"
-                | "original.png"
-                | "original.webp"
-                | "original.screenshot.png"
-                | "original.screenshot.jpg"
-                | "image.jpg"
-                | "image.png"
-        ) {
-            return Ok(None);
-        }
-        let Some(dir) = solstone_core_segment::live_segment_dir(
-            journal,
-            &media.day,
-            &media.stream,
-            &media.segment,
-        ) else {
-            return Ok(None);
-        };
-        if solstone_core_segment::photo_observation::private_library_photo_segment(&dir) {
-            return Ok(None);
-        }
-        let file = dir.join(name);
         let err = Error(
             500,
             "journal.window.facets.experiences.error.read.selected.photo",
@@ -214,16 +223,12 @@ impl Uploads {
             }
         };
         self.acquired.insert(key, blob.clone());
-        let mut encoded = json!({
+        Ok(Some(json!({
             "$type": "app.solstone.memory.defs#image",
             "mimeType": "image/jpeg",
             "aspectRatio": {"width": w, "height": h},
             "blob": blob,
-        });
-        if let Some(alt) = crate::experience::truncate_text(&media.caption, 2000, 20_000) {
-            encoded["alt"] = alt.into();
-        }
-        Ok(Some(encoded))
+        })))
     }
 
     pub fn bind(mut self, journal: &Path) -> Result<(), store::StoreError> {

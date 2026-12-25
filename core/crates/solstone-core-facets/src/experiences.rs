@@ -16,6 +16,7 @@ use solstone_core_entity::{
 use solstone_core_format::content::experiences::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ShareDetailPolicy,
 };
+use solstone_core_format::stored_markdown::imported_image_description_is_unavailable;
 use solstone_core_segment::{effective_activity_stream, live_segment_dir};
 
 use crate::store::experiences::{activity_row_bounds_secs, format_hm, format_iso_day};
@@ -989,9 +990,16 @@ fn hydrate_media_ref_uncached(
         } else {
             dir.join("image_transcript.md")
         };
-        let caption = std::fs::read_to_string(transcript_file)
+        let caption = std::fs::read_to_string(&transcript_file)
             .ok()
-            .map(|text| extract_compact_image_caption(&text))
+            .map(|text| {
+                let unavailable = imported_image_description_is_unavailable(
+                    journal_root,
+                    &transcript_file,
+                    &text,
+                );
+                extract_compact_image_caption(&text, unavailable)
+            })
             .unwrap_or_default();
         (kind, caption)
     } else {
@@ -1016,19 +1024,29 @@ fn hydrate_media_ref_uncached(
 }
 
 /// Extract clean image caption lines from an `image_transcript.md` or `screenshot_transcript.md`.
+///
+/// The quoted block holds the description and any words read off the image, each
+/// under its own label. A description that couldn't be made says why in its
+/// place, over as many lines as the reason has, and that describes nothing.
+/// `unavailable` is what the transcript's receipt says about that, when it has one.
 #[must_use]
-pub fn extract_compact_image_caption(text: &str) -> String {
+pub fn extract_compact_image_caption(text: &str, unavailable: Option<bool>) -> String {
+    let mut described = false;
     let mut quoted = Vec::new();
     for line in text.lines() {
         let trimmed = line.trim();
-        if trimmed.starts_with('>') && !trimmed.contains("[image description") {
+        if trimmed.starts_with('>') {
+            described = true;
             let cleaned = trimmed.trim_start_matches('>').trim();
-            if !cleaned.is_empty() {
+            if !cleaned.is_empty()
+                && !cleaned.starts_with("[image description")
+                && !cleaned.starts_with("[visible text")
+            {
                 quoted.push(cleaned);
             }
         }
     }
-    let joined = if !quoted.is_empty() {
+    let joined = if described {
         quoted.join(" ")
     } else {
         text.lines()
@@ -1038,7 +1056,17 @@ pub fn extract_compact_image_caption(text: &str) -> String {
             .collect::<Vec<_>>()
             .join(" ")
     };
-    solstone_core_format::markdown::plain_text_from_literal(&joined)
+    let plain = solstone_core_format::markdown::plain_text_from_literal(&joined);
+    let plain = plain.trim();
+    if unavailable.unwrap_or_else(|| {
+        described
+            && (plain == "unavailable"
+                || plain.starts_with("unavailable —")
+                || plain.starts_with("unavailable -"))
+    }) {
+        return String::new();
+    }
+    plain
         .chars()
         .take(260)
         .collect::<String>()
@@ -1131,9 +1159,73 @@ mod tests {
     fn compact_image_caption_shows_the_description_as_written() {
         let transcript = "# Three boats in the reeds\n\n**Type:** Image\n\n---\n\n> [image description — model-derived]\n> Three willow\\-bark boats\\, children\\'s hands at the frame\\'s edge\\. No faces\\. Tom &amp; Ann \\(left\\)\\!\n";
         assert_eq!(
-            extract_compact_image_caption(transcript),
+            extract_compact_image_caption(transcript, None),
             "Three willow-bark boats, children's hands at the frame's edge. No faces. Tom & Ann (left)!"
         );
+    }
+
+    #[test]
+    fn compact_image_caption_leaves_out_labels_and_the_reason_there_is_none() {
+        let caption = |block: &str, unavailable| {
+            extract_compact_image_caption(
+                &format!(
+                    "# A photo\n\n**Type:** Image\n\n---\n\n> [image description — model-derived]\n{block}"
+                ),
+                unavailable,
+            )
+        };
+        assert_eq!(
+            caption(
+                "> A shop door\\.\n>\n> [visible text — model-derived]\n> Closed on Mondays\n",
+                None
+            ),
+            "A shop door. Closed on Mondays"
+        );
+        let long = "> unavailable — provider error\n> \\{\n> \"code\"\\: 429\n>\n> \\}\n";
+        for block in ["> unavailable — No active provider configured\n", long] {
+            assert_eq!(caption(block, None), "");
+            assert_eq!(caption(block, Some(true)), "");
+        }
+        assert_eq!(
+            caption("> unavailable — printed on a sign\n", Some(false)),
+            "unavailable — printed on a sign"
+        );
+    }
+
+    #[test]
+    fn a_photos_caption_follows_its_transcripts_receipt() {
+        use solstone_core_format::stored_markdown::{Document, imported::Copy};
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let write = |segment: &str, finish: &dyn Fn(&mut Document)| {
+            let dir = root.join("chronicle/20261201/import.image").join(segment);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("original.jpg"), b"fake-jpeg").unwrap();
+            let mut doc = Document::plain("# Photo\n\n".into());
+            doc.push_imported(Copy::ImageDescriptionHeader);
+            doc.push_str("\n");
+            finish(&mut doc);
+            let path = dir.join("image_transcript.md");
+            std::fs::write(&path, doc.as_bytes()).unwrap();
+            doc.save_display_receipt_private(&path).unwrap();
+        };
+        write("090000_300", &|doc| {
+            doc.push_str("> unavailable — printed on a sign\n");
+        });
+        write("091000_300", &|doc| {
+            doc.push_imported(Copy::ImageDescriptionUnavailable {
+                reason: "provider error".into(),
+            });
+            doc.push_str("\n> code 429\n");
+        });
+        let caption = |segment: &str| {
+            hydrate_media_ref(root, &format!("20261201/import.image/{segment}"))
+                .unwrap()
+                .caption
+        };
+        assert_eq!(caption("090000_300"), "unavailable — printed on a sign");
+        assert_eq!(caption("091000_300"), "");
     }
 
     #[test]

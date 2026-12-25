@@ -14,9 +14,8 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 use solstone_core_social_memory::{
-    experience::Mask,
     links::{self, Error, Link},
-    shares::{self, Address},
+    shares::{self, Address, Selection},
 };
 use std::path::{Path as FsPath, PathBuf};
 
@@ -186,6 +185,7 @@ pub(crate) fn routes(journal: std::path::PathBuf) -> Router {
         .route("/links/{id}/members", post(add_members))
         .route("/links/{id}/members/{handle}", delete(remove_member))
         .route("/experience/{day}/{exp}/shares", get(all_shares))
+        .route("/experience/{day}/{exp}/record", post(record))
         .route(
             "/experience/{day}/{exp}/shares/{link}",
             put(put_share).delete(delete_share),
@@ -228,15 +228,13 @@ struct Handles {
     handles: Vec<String>,
 }
 #[derive(Deserialize)]
-struct Selection {
-    tier: String,
-    mask: Mask,
-    #[serde(default)]
-    reviewed_revision: Option<u64>,
-}
-#[derive(Deserialize)]
 struct Facet {
     facet: String,
+}
+#[derive(Deserialize)]
+struct RecordFor {
+    facet: String,
+    link: Option<String>,
 }
 
 #[derive(Default)]
@@ -367,11 +365,25 @@ async fn put_share(
                     exp_id,
                 },
                 &id,
-                &choice.tier,
-                choice.mask,
-                choice.reviewed_revision,
+                choice,
             )?
         }))
+    })
+    .await
+}
+async fn record(
+    State(root): State<PathBuf>,
+    Path((anchor_day, exp_id)): Path<(String, String)>,
+    Query(q): Query<RecordFor>,
+    Json(choice): Json<Selection>,
+) -> Response {
+    run(move || {
+        let address = Address {
+            facet: q.facet,
+            anchor_day,
+            exp_id,
+        };
+        Ok(json!({"record": shares::record(&root, address, q.link.as_deref(), choice)?}))
     })
     .await
 }

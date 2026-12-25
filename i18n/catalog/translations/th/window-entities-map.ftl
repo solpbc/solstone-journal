@@ -3484,8 +3484,6 @@ journal.window.facets.experiences.sheet.pane.choose = เลือก
 
 journal.window.facets.experiences.sheet.pane.preview = ตัวอย่าง
 
-journal.window.facets.experiences.sheet.person.linked = ส่งพร้อมแฮนเดิล Atmosphere ของบุคคลนั้น
-
 journal.window.facets.experiences.sheet.photo.help = ส่งรูปภาพโดยไม่รวมข้อมูลตำแหน่งหรือรายละเอียดกล้อง
 
 journal.window.facets.experiences.sheet.place.help = ส่งเฉพาะชื่อสถานที่ โดยไม่ส่งจุดบนแผนที่

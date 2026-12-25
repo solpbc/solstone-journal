@@ -2316,8 +2316,6 @@ journal.window.facets.experiences.sheet.pane.choose = pilih
 
 journal.window.facets.experiences.sheet.pane.preview = pratinjau
 
-journal.window.facets.experiences.sheet.person.linked = disertakan bersama nama pengguna Atmosphere mereka.
-
 journal.window.facets.experiences.sheet.photo.help = foto dikirim tanpa lokasi atau detail kamera.
 
 journal.window.facets.experiences.sheet.place.help = dikirim sebagai namanya, bukan titik di peta.
