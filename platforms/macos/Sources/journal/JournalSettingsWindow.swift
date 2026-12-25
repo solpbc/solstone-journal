@@ -82,9 +82,20 @@ struct JournalSettingsWindow: View {
             .navigationSplitViewColumnWidth(min: 180, ideal: 200)
         } detail: {
             ScrollView {
-                detailContent
-                    .padding(20)
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                VStack(alignment: .leading, spacing: 16) {
+                    // On the page, not over the window: there it lay across the sidebar and the
+                    // page's title.
+                    if firstRunModel?.adoptMessage == JournalFirstRunCopy.adoptLandingLine {
+                        GroupBox {
+                            Text(JournalFirstRunCopy.adoptLandingLine)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                    detailContent
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
             }
             .background(.regularMaterial)
         }

@@ -270,23 +270,12 @@ private struct JournalWindowSceneRoot: View {
     var body: some View {
         Group {
             if firstRunModel.route == .home {
-                ZStack(alignment: .top) {
-                    JournalSettingsWindow(model: model, updateController: updateController, firstRunModel: firstRunModel)
-                        .task(id: model.supervisor.state == .running) {
-                            await model.loadForWindowOpen()
-                        }
-
-                    if firstRunModel.adoptMessage == JournalFirstRunCopy.adoptLandingLine {
-                        Text(JournalFirstRunCopy.adoptLandingLine)
-                            .font(.callout)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .padding(.top, 12)
+                JournalSettingsWindow(model: model, updateController: updateController, firstRunModel: firstRunModel)
+                    .task(id: model.supervisor.state == .running) {
+                        await model.loadForWindowOpen()
                     }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(SunArcBackgroundView())
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(SunArcBackgroundView())
             } else {
                 JournalFirstRunView(model: firstRunModel)
             }
