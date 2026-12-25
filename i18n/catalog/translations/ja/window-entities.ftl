@@ -6,17 +6,17 @@ journal.setup.fits.journal.computer = ジャーナルのあるコンピュータ
 
 journal.setup.fits.journal.phone = このスマートフォン上にあり、ジャーナルに入ったものをすべて保管します。
 
-journal.setup.fits.thinking = 保管した内容をジャーナルが整理して理解するのを助けます。どこで処理するかは、下か後で選べます。
+journal.setup.fits.thinking = 保管しているものの意味をジャーナルが理解するのを助けます。どこで処理するかは、この下か、あとで選べます。
 
 journal.setup.fits.thinking.term = 思考
 
-journal.setup.fits.title = どう組み合わさるか
+journal.setup.fits.title = 全体のしくみ
 
 journal.setup.footer.computer = ジャーナルは、ジャーナルのあるコンピューターに保管されます。思考には選んだオプションを使います。
 
 journal.setup.footer.phone = ジャーナルは、このスマートフォンに保管されます。思考には選んだオプションを使います。
 
-journal.window.automatic.update.notice.paused.body = アップデートのインストールに2回続けて失敗したため、ジャーナルは試行を停止しました。現在のバージョンは引き続き実行されます。
+journal.window.automatic.update.notice.paused.body = アップデートを2回続けてインストールできなかったため、ジャーナルはインストールの試行をやめました。現在のバージョンは引き続き動作します。
 
 journal.window.automatic.update.notice.paused.title = 自動アップデートが停止しました
 
@@ -35,7 +35,7 @@ journal.window.briefing.coverage.note = このまとめに含まれていない�
 journal.window.briefing.coverage.pulse = 最新の経過まとめ
 
 journal.window.briefing.coverage.stories = { $count ->
-   *[other] アクティビティのストーリー{ $count }件
+   *[other] アクティビティ{ $count }件のまとめの文章
 }
 
 journal.window.briefing.gap.activities = { $count ->
@@ -57,10 +57,10 @@ journal.window.briefing.gap.location = { $count ->
 journal.window.briefing.gap.pulse = 最新のpulse
 
 journal.window.briefing.gap.stories = { $count ->
-   *[other] 含まれていないアクティビティのストーリー: { $count }件。
+   *[other] 含まれていないアクティビティのまとめの文章: { $count }件。
 }
 
-journal.window.briefing.section.attention = 確認が必要です
+journal.window.briefing.section.attention = 確認が必要な項目
 
 journal.window.briefing.section.empty = 報告することはありません。
 
@@ -136,7 +136,7 @@ journal.window.chrome.report.privacy.note = サポートウェブサイトでフ
 
 journal.window.chrome.report.recent.label = 最近のエラー行
 
-journal.window.chrome.report.route.label = ルート
+journal.window.chrome.report.route.label = 経路
 
 journal.window.chrome.report.title = このレポートを確認
 
@@ -153,12 +153,12 @@ journal.window.chrome.view.status.document.title = { $view ->
     [activities] アクティビティ - journal
     [backup] バックアップ - journal
     [body] からだのデータ - journal
-    [curation] 提案 - journal
+    [curation] 候補 - journal
     [entities] エンティティ - journal
     [health] 状態 - journal
     [home] 今日 - journal
     [import] インポート - journal
-    [map] マップ - journal
+    [map] 地図 - journal
     [more] その他 - journal
     [network] ネットワーク - journal
     [search] 検索 - journal
@@ -216,7 +216,7 @@ journal.window.entities.connections.calendar.last.day = { $day }
 journal.window.entities.connections.direct.heading = 直接の証拠あり（{ $count }件）
 
 journal.window.entities.connections.events.disclosure = { $events_quantity ->
-   *[other] 共有された予定のみ{ $events }件
+   *[other] 一緒の予定のみ{ $events }件
 }
 
 journal.window.entities.connections.evidence.show.more = { $shown_quantity ->
@@ -241,14 +241,14 @@ journal.window.entities.connections.showing.count = { $shown_quantity ->
 
 journal.window.entities.connections.summary = { $direct_quantity ->
    *[other] { $shared_quantity ->
-       *[other] 直接の証拠あり{ $direct }件 · 共有された予定のみ{ $shared }件
+       *[other] 直接の証拠あり{ $direct }件 · 一緒の予定のみ{ $shared }件
     }
 }
 
 journal.window.entities.connections.summary.with.calendar = { $direct_quantity ->
    *[other] { $shared_quantity ->
        *[other] { $calendar_quantity ->
-           *[other] 直接の証拠あり{ $direct }件 · 共有された予定のみ{ $shared }件 · カレンダーのみ{ $calendar }件
+           *[other] 直接の証拠あり{ $direct }件 · 一緒の予定のみ{ $shared }件 · カレンダーのみ{ $calendar }件
         }
     }
 }
@@ -259,7 +259,7 @@ journal.window.entities.connections.you.entries = { $entries_quantity ->
    *[other] { $entries }件の項目 · 最新: { $day }
 }
 
-journal.window.entities.copy.cards.empty = この分野にはまだエンティティがありません。残したいものにスターを付けるか、自分で追加してください。
+journal.window.entities.copy.cards.empty = この分野にはまだエンティティがありません。下にあるもののうち残したいものにスターを付けるか、自分で追加してください。
 
 journal.window.entities.copy.conn.ambiguous = 複数のエンティティに一致する可能性があります。
 
@@ -307,7 +307,7 @@ journal.window.entities.copy.conn.kind.words.other = 関連
 
 journal.window.entities.copy.conn.kind.words.party.of = 当事者
 
-journal.window.entities.copy.conn.kind.words.reports.to = 報告先
+journal.window.entities.copy.conn.kind.words.reports.to = 上司と部下
 
 journal.window.entities.copy.conn.kind.words.scheduled.with = 予定あり
 
@@ -339,11 +339,11 @@ journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
 journal.window.entities.copy.conn.source.words.calendar = カレンダーの予定
 
-journal.window.entities.copy.conn.source.words.co.presence = 共有した場面
+journal.window.entities.copy.conn.source.words.co.presence = 一緒にいた場面
 
 journal.window.entities.copy.conn.source.words.document = 書類
 
-journal.window.entities.copy.conn.source.words.event.legacy = 以前のカレンダーの予定
+journal.window.entities.copy.conn.source.words.event.legacy = カレンダーの古い予定
 
 journal.window.entities.copy.conn.source.words.mention = 会話
 
@@ -353,7 +353,7 @@ journal.window.entities.copy.conn.source.words.participation = アクティビ�
 
 journal.window.entities.copy.conn.source.words.speaker = 会話
 
-journal.window.entities.copy.conn.summary = 直接の証拠あり{ $slot1 }件 · 共有された予定のみ{ $slot2 }件
+journal.window.entities.copy.conn.summary = 直接の証拠あり{ $slot1 }件 · 一緒の予定のみ{ $slot2 }件
 
 journal.window.entities.copy.conn.summary.calendar = カレンダーのみ{ $slot1 }件
 
@@ -399,7 +399,7 @@ journal.window.entities.copy.detected.hide.done.detail = その後何度出て�
 
 journal.window.entities.copy.detected.hide.failed = { $slot1 }を非表示にできませんでした。変更はありません。
 
-journal.window.entities.copy.detected.hide.no.search = 検索と接続されたエージェントで、この分野でのこの名前の検出が引き続き見つかる可能性があります。
+journal.window.entities.copy.detected.hide.no.search = 検索でも、接続されたエージェントからも、この分野でのこの名前の検出が引き続き見つかる可能性があります。
 
 journal.window.entities.copy.detected.hide.try.again = 再試行
 
@@ -413,7 +413,7 @@ journal.window.entities.copy.detected.unhide.failed = { $slot1 }を再表示で�
 
 journal.window.entities.copy.detected.unreadable = ここでは検出を表示できません。この分野でどの名前を非表示にしたか、ジャーナルが読み取れませんでした。
 
-journal.window.entities.copy.faces.busy = ジャーナルが今、顔データを処理中のため、変更はありません。
+journal.window.entities.copy.faces.busy = ジャーナルが今、顔データを処理中のため、何も変更されませんでした。
 
 journal.window.entities.copy.faces.change = プロフィール写真を変更
 
@@ -421,15 +421,15 @@ journal.window.entities.copy.faces.changed = ページの読み込み後に変�
 
 journal.window.entities.copy.faces.chosen.alt = { $slot1 }のプロフィール写真
 
-journal.window.entities.copy.faces.confirmed.lede = { $slot1 }のプロフィール写真としてこれを選びました。
+journal.window.entities.copy.faces.confirmed.lede = { $slot1 }のプロフィール写真として自分で選んだものです。
 
-journal.window.entities.copy.faces.disabled = プロフィール写真の提案がオフのため、変更はありません。
+journal.window.entities.copy.faces.disabled = プロフィール写真の提案がオフのため、何も変更されませんでした。
 
-journal.window.entities.copy.faces.dismissed.lede = { $slot1 }にはプロフィール写真を選びませんでした。{ $slot2 }かもしれない別の顔が見つかると、ここに表示されることがあります。
+journal.window.entities.copy.faces.dismissed.lede = { $slot1 }にはプロフィール写真を使わないことを選びました。{ $slot2 }かもしれない別の顔が見つかると、ここに表示されることがあります。
 
 journal.window.entities.copy.faces.done.chosen = { $slot1 }のプロフィール写真を保存しました。
 
-journal.window.entities.copy.faces.done.dismissed = { $slot1 }にはプロフィール写真を設定しませんでした。
+journal.window.entities.copy.faces.done.dismissed = { $slot1 }にはプロフィール写真を使いません。
 
 journal.window.entities.copy.faces.done.rejected = わかりました。これは{ $slot1 }ではありません。
 
@@ -447,7 +447,7 @@ journal.window.entities.copy.faces.heading = プロフィール写真
 
 journal.window.entities.copy.faces.load.failed = これらの顔を読み込めませんでした。
 
-journal.window.entities.copy.faces.merge.reason = 会議に写っていた顔から、同じ人の可能性があります。
+journal.window.entities.copy.faces.merge.reason = 会議に写っていた顔から見て、同じ人の可能性があります。
 
 journal.window.entities.copy.faces.none = どれでもない
 
@@ -463,7 +463,7 @@ journal.window.entities.copy.faces.remove = プロフィール写真を使わな
 
 journal.window.entities.copy.faces.retry = 再試行
 
-journal.window.entities.copy.faces.see.others = 別の顔を選ぶ
+journal.window.entities.copy.faces.see.others = 別のものを選択
 
 journal.window.entities.copy.faces.settings.link = 設定でオンにする
 
@@ -503,11 +503,11 @@ journal.window.entities.copy.grid.day.other = 日
 
 journal.window.entities.copy.grid.default.day = 直近の日: { $slot1 }
 
-journal.window.entities.copy.grid.lede = { $slot3 }{ $slot4 }間で{ $slot1 }{ $slot2 }
+journal.window.entities.copy.grid.lede = { $slot3 }{ $slot4 }間の{ $slot2 }: { $slot1 }件
 
 journal.window.entities.copy.grid.range = { $slot1 }～{ $slot2 }
 
-journal.window.entities.copy.grid.show.all = { $slot1 }{ $slot2 }をすべて表示
+journal.window.entities.copy.grid.show.all = { $slot2 }{ $slot1 }件をすべて表示
 
 journal.window.entities.copy.grid.title = メモの推移
 
@@ -517,7 +517,7 @@ journal.window.entities.copy.grid.unit.one = メモ
 
 journal.window.entities.copy.grid.unit.other = メモ
 
-journal.window.entities.copy.hide.pane.help = このエンティティを非表示に移動します。あとで再表示できます。保存済みのメモと、分野内でのこの名前の検出は検索から除外され、接続されたエージェントからも参照できません。
+journal.window.entities.copy.hide.pane.help = このエンティティを非表示の一覧に移動します。そこから再表示できます。保存済みのメモと、分野内でのこの名前の検出は検索から除外され、接続されたエージェントからも参照できません。
 
 journal.window.entities.copy.obs.disclosure = { $slot2 }件の場面のうち最新の{ $slot1 }件を表示中
 
@@ -531,7 +531,7 @@ journal.window.entities.copy.obs.source.link.title = この日を見る
 
 journal.window.entities.copy.scope.empty.action = ジャーナル全体を表示
 
-journal.window.entities.copy.scope.empty.body = ジャーナルがこの分野の人、場所、プロジェクトを保管すると、ここにエンティティが表示されます。
+journal.window.entities.copy.scope.empty.body = この分野の人、場所、プロジェクトがジャーナルに入ると、ここにエンティティが表示されます。
 
 journal.window.entities.copy.scope.empty.title = { $slot1 }にはまだ何もありません。
 
@@ -585,11 +585,11 @@ journal.window.entities.copy.trust.suggestions.empty = このエンティティ�
 
 journal.window.entities.copy.trust.suggestions.heading = 未処理の統合候補
 
-journal.window.entities.copy.voice.changed = そのサンプルは変更されました。外す前にリストを更新してください。
+journal.window.entities.copy.voice.changed = そのサンプルは変更されました。削除する前にリストを更新してください。
 
 journal.window.entities.copy.voice.empty = この人の保存済みの声のサンプルはありません。
 
-journal.window.entities.copy.voice.error = これらの声のサンプルを読み取るか変更できませんでした。もう一度お試しください。
+journal.window.entities.copy.voice.error = これらの声のサンプルの読み取りまたは変更ができませんでした。もう一度お試しください。
 
 journal.window.entities.copy.voice.heading = 声のサンプル
 
@@ -603,15 +603,15 @@ journal.window.entities.copy.voice.owner.notice = 自分の声は、ほかの人
 
 journal.window.entities.copy.voice.owner.open.speakers = 話者ページを開く
 
-journal.window.entities.copy.voice.remove = 外す
+journal.window.entities.copy.voice.remove = 削除
 
 journal.window.entities.copy.voice.remove.cancel = サンプルを残す
 
-journal.window.entities.copy.voice.remove.confirm = サンプルを外す
+journal.window.entities.copy.voice.remove.confirm = サンプルを削除
 
-journal.window.entities.copy.voice.remove.last.confirm = 最後のサンプルを外す
+journal.window.entities.copy.voice.remove.last.confirm = 最後のサンプルを削除
 
-journal.window.entities.copy.voice.remove.title = この声のサンプルを外しますか？
+journal.window.entities.copy.voice.remove.title = この声のサンプルを削除しますか？
 
 journal.window.entities.copy.voice.retry = 再試行
 
@@ -637,7 +637,7 @@ journal.window.entities.curation.facets.add.back.tip.notes = { $quantity ->
    *[other] { $facet_name }の保存済みメモ{ $count }件を復元します
 }
 
-journal.window.entities.curation.facets.add.context = 前後の内容を追加
+journal.window.entities.curation.facets.add.context = 補足を追加
 
 journal.window.entities.curation.facets.add.submit = 追加
 
@@ -649,25 +649,25 @@ journal.window.entities.curation.facets.clues.link = 手がかり一覧
 
 journal.window.entities.curation.facets.context.placeholder = { $entity_name }がこの分野にどう関わるかのメモ（任意）
 
-journal.window.entities.curation.facets.edit.context = 前後の内容を編集
+journal.window.entities.curation.facets.edit.context = 補足を編集
 
 journal.window.entities.curation.facets.keep.out = 除外
 
-journal.window.entities.curation.facets.kept.out.label = 除外先:
+journal.window.entities.curation.facets.kept.out.label = 除外した分野:
 
-journal.window.entities.curation.facets.move = 移動先…
+journal.window.entities.curation.facets.move = 移動…
 
 journal.window.entities.curation.facets.none.active = 現在どの分野にも入っていません。
 
-journal.window.entities.curation.facets.subtitle = { $entity_name }がジャーナルのどこに属するかを示します。{ $entity_name }を上位20件の手がかりの1つに使っている分野は、下に表示されます。
+journal.window.entities.curation.facets.subtitle = { $entity_name }がジャーナルのどこに属するかを示します。{ $entity_name }を上位20件の手がかりの1つに使っている分野は、下で印が付きます。
 
 journal.window.entities.curation.lifecycle.delete.button = 削除
 
-journal.window.entities.curation.lifecycle.delete.desc = { $entity_name }と保存済みのメモをゴミ箱に移動します。消去されるまでは復旧できます。今後の日でこの名前が再び現れた場合、ジャーナルがもう一度検出することがあります。それを防ぐには、代わりに非表示にしてください。
+journal.window.entities.curation.lifecycle.delete.desc = { $entity_name }と保存済みのメモをゴミ箱へ移動します。消去されるまでは復元できます。今後この名前がまた出てくると、ジャーナルがもう一度検出することがあります。それを防ぐには、代わりに非表示にしてください。
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = 代わりに非表示にする
 
-journal.window.entities.curation.lifecycle.delete.title = ゴミ箱に削除
+journal.window.entities.curation.lifecycle.delete.title = 削除してゴミ箱へ移動
 
 journal.window.entities.curation.lifecycle.heading = 非表示または削除
 
@@ -675,7 +675,7 @@ journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name }は�
 
 journal.window.entities.curation.lifecycle.hide.button = 非表示にする
 
-journal.window.entities.curation.lifecycle.hide.desc = { $entity_name }をすべての分野と手がかりから外します。{ $entity_name }についての保存済みのメモと、分野内でのこの名前の検出は検索と接続されたエージェントから除外され、ジャーナルがこの名前を戻したり、それらの分野に表示したりすることはありません。非表示からいつでも{ $entity_name }を再表示できます。
+journal.window.entities.curation.lifecycle.hide.desc = { $entity_name }をすべての分野と手がかりから外します。{ $entity_name }についての保存済みのメモと、分野内でのこの名前の検出は、検索からも接続されたエージェントからも除外され、ジャーナルがこの名前を戻したり、それらの分野に表示したりすることはありません。{ $entity_name }は、非表示の一覧からいつでも再表示できます。
 
 journal.window.entities.curation.lifecycle.hide.title = ジャーナルから非表示にする
 
@@ -691,9 +691,9 @@ journal.window.entities.curation.notes.add.trigger = + メモを追加
 
 journal.window.entities.curation.notes.edit.cancel = キャンセル
 
-journal.window.entities.curation.notes.edit.helper = 編集したメモが毎日の更新で上書きされることはなく、それより前の日を読み直しても以前の表現に戻ることはありません。
+journal.window.entities.curation.notes.edit.helper = 編集したメモが毎日の更新で上書きされることはなく、ジャーナルが過去の日を読み直しても、編集前の表現に戻ることはありません。
 
-journal.window.entities.curation.notes.edit.helper.multi = { $facets }でこのメモを更新します。編集したメモが毎日の更新で上書きされることはなく、それより前の日を読み直しても以前の表現に戻ることはありません。
+journal.window.entities.curation.notes.edit.helper.multi = { $facets }でこのメモを更新します。編集したメモが毎日の更新で上書きされることはなく、ジャーナルが過去の日を読み直しても、編集前の表現に戻ることはありません。
 
 journal.window.entities.curation.notes.edit.save = 保存
 
@@ -737,7 +737,7 @@ journal.window.entities.curation.notes.menu.keep = 1個の分野に残す…
 
 journal.window.entities.curation.notes.menu.label = メモの操作
 
-journal.window.entities.curation.notes.menu.move = 移動先…
+journal.window.entities.curation.notes.menu.move = 移動…
 
 journal.window.entities.curation.notes.move.effect = このメモを{ $to_facet }に移動します。{ $entity_name }がまだ{ $to_facet }にない場合、名前もそこに追加されます。
 
@@ -749,9 +749,9 @@ journal.window.entities.delete.all.items.gone = { $removed_quantity ->
 
 journal.window.entities.delete.couldn.t.erase.that = そのエンティティを消去できませんでした
 
-journal.window.entities.delete.couldn.t.recover.that = そのエンティティを復旧できませんでした
+journal.window.entities.delete.couldn.t.recover.that = そのエンティティを復元できませんでした
 
-journal.window.entities.delete.detail.action.help = { $action_start }削除{ $action_end }{ $description_start }はこのエンティティをゴミ箱に移動します。消去されるまでは復旧できます。{ $description_end }
+journal.window.entities.delete.detail.action.help = { $action_start }削除{ $action_end }{ $description_start }すると、このエンティティはゴミ箱へ移動します。消去されるまでは復元できます。{ $description_end }
 
 journal.window.entities.delete.erased.from.your.journal = { $total_quantity ->
    *[other] ジャーナルから{ $total }件のエンティティを消去しました
@@ -764,9 +764,9 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
 }
 
 journal.window.entities.delete.erases.when = { $when ->
-    [today] 復旧しない限り、今日消去されます。
-    [tomorrow] 復旧しない限り、明日消去されます。
-   *[date] 復旧しない限り、{ $erase_day }に消去されます。
+    [today] 復元しない限り、今日消去されます。
+    [tomorrow] 復元しない限り、明日消去されます。
+   *[date] 復元しない限り、{ $erase_day }に消去されます。
 }
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
@@ -778,7 +778,7 @@ journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gon
 }
 
 journal.window.entities.delete.items.find.after.failed.erase = { $remaining_quantity ->
-   *[other] 下またはゴミ箱で確認してください。
+   *[other] 下の一覧かゴミ箱を確認してください。
 }
 
 journal.window.entities.delete.many.delete.entities = { $total_quantity ->
@@ -799,12 +799,12 @@ journal.window.entities.delete.more.and.more = { $more_quantity ->
 
 journal.window.entities.delete.moved.of.to.the = { $processed_quantity ->
    *[other] { $total_quantity ->
-       *[other] { $total }件中{ $processed }件をゴミ箱に移動しました
+       *[other] { $total }件中{ $processed }件をゴミ箱へ移動しました
     }
 }
 
 journal.window.entities.delete.moved.to.the.trash = { $total_quantity ->
-   *[other] { $total }件のエンティティをゴミ箱に移動しました
+   *[other] { $total }件のエンティティをゴミ箱へ移動しました
 }
 
 journal.window.entities.delete.none.still.many.are.still.in.your.journal = { $remaining_quantity ->
@@ -818,7 +818,7 @@ journal.window.entities.delete.other.items.gone = { $other_quantity ->
 }
 
 journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity ->
-   *[other] ほかは消去されませんでした。下またはゴミ箱で確認してください。
+   *[other] ほかは消去されませんでした。下の一覧かゴミ箱を確認してください。
 }
 
 journal.window.entities.delete.partial.items.not.recovered = { $remaining_quantity ->
@@ -828,16 +828,16 @@ journal.window.entities.delete.partial.items.not.recovered = { $remaining_quanti
 journal.window.entities.delete.pick.label.select.name = { $entity_name }を選択
 
 journal.window.entities.delete.recovered.count = { $total_quantity ->
-   *[other] { $total }件のエンティティを復旧しました
+   *[other] { $total }件のエンティティを復元しました
 }
 
 journal.window.entities.delete.recovered.of = { $processed_quantity ->
    *[other] { $total_quantity ->
-       *[other] { $total }件中{ $processed }件を復旧しました
+       *[other] { $total }件中{ $processed }件を復元しました
     }
 }
 
-journal.window.entities.delete.recovered.one = エンティティを復旧しました
+journal.window.entities.delete.recovered.one = エンティティを復元しました
 
 journal.window.entities.delete.selected.selected = { $selected_quantity ->
    *[other] { $selected }件選択中
@@ -848,9 +848,9 @@ journal.window.entities.delete.still.many.couldn.t.be.moved.and = { $remaining_q
 }
 
 journal.window.entities.delete.they.erase.when = { $when ->
-    [today] 復旧しない限り、今日消去されます。
-    [tomorrow] 復旧しない限り、明日消去されます。
-   *[date] 復旧しない限り、{ $erase_day }に消去されます。
+    [today] 復元しない限り、今日消去されます。
+    [tomorrow] 復元しない限り、明日消去されます。
+   *[date] 復元しない限り、{ $erase_day }に消去されます。
 }
 
 journal.window.entities.detail.aliases.more = { $more_quantity ->
@@ -925,7 +925,7 @@ journal.window.entities.detected.page.range = { $total_quantity ->
 
 journal.window.entities.detected.unhide.failed = { $entity_name }を再表示できませんでした。変更はありません。
 
-journal.window.entities.edit.type.leave.person.warning = 種類を"人"以外に変更すると、この項目では自動の話者照合とプロフィール写真用の顔照合がオフになります。保存済みのサンプルはジャーナルに残るため、戻せば引き続き使えます。
+journal.window.entities.edit.type.leave.person.warning = 種類を"人"以外に変更すると、この項目では自動の話者照合とプロフィール写真用の顔照合がオフになります。保存済みのサンプルはジャーナルに残り、種類を戻したときもそのままです。
 
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = 今後この名前をジャーナルが再び見つけた場合、新しいエンティティとして追加されます。
 
@@ -957,13 +957,13 @@ journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = これはもうジャーナルにありません。
 
-journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ジャーナルには、一時停止中でない分野が少なくとも1個必要です。
+journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ジャーナルには、一時停止中でない分野が1個以上必要です。
 
-journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = これで消去されるもの:
+journal.window.entities.entity.delete.copy.lead.this.erases.the.entity.s.own = 消去されるのは、このエンティティ自身の次のものです:
 
-journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = これで移動されるもの:
+journal.window.entities.entity.delete.copy.lead.this.moves.the.entity.s.own = 移動されるのは、このエンティティ自身の次のものです:
 
-journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = ゴミ箱に移動
+journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = ゴミ箱へ移動
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = ゴミ箱を開く
 
@@ -977,13 +977,13 @@ journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = 
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = これは自分のエンティティのため、削除できません。
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = このエンティティは今ジャーナルの外に出て、復旧できません。
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = このエンティティは今すぐジャーナルからなくなり、復元できません。
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = このエンティティは今ジャーナルの外に出て、ゴミ箱で消去待ちになります。それまでは復旧できます。
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = このエンティティは今すぐジャーナルからゴミ箱へ移動し、消去を待ちます。それまでは復元できます。
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = これらは今ジャーナルの外に出て、復旧できません。
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = 今すぐジャーナルからなくなり、復元できません。
 
-journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = これらは今ジャーナルの外に出て、ゴミ箱で消去待ちになり、その後消去されます。それまではそれぞれ復旧できます。
+journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and.variant2 = 今すぐジャーナルからゴミ箱へ移動し、その後消去されます。それまではそれぞれ復元できます。
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its = ジャーナルはエンティティの一覧を更新できませんでした。何も移動していません。
 
@@ -993,7 +993,7 @@ journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.
 
 journal.window.entities.entity.delete.copy.record.damaged.your.journal.couldn.t.update.its.variant4 = ジャーナルはエンティティの一覧を更新できませんでした。そのため、これは消去されていません。
 
-journal.window.entities.entity.delete.copy.recover.recover = 復旧
+journal.window.entities.entity.delete.copy.recover.recover = 復元
 
 journal.window.entities.entity.delete.copy.select.all.page.select.all.on.this.page = このページをすべて選択
 
@@ -1001,9 +1001,9 @@ journal.window.entities.entity.delete.copy.select.all.select.all = すべてを�
 
 journal.window.entities.entity.delete.copy.select.select = 選択
 
-journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = ジャーナルのほかの場所にある文字起こし、要約、アクティビティは消去されず、引き続き言及が残る場合があります。
+journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = ジャーナルのほかの場所にある文字起こし、要約、アクティビティは消去されず、引き続きこれらへの言及が残る場合があります。
 
-journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = ジャーナルのほかの場所にある文字起こし、要約、アクティビティはそのまま残り、引き続き言及が残る場合があります。
+journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = ジャーナルのほかの場所にある文字起こし、要約、アクティビティはそのまま残り、引き続きこれらへの言及が残る場合があります。
 
 journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = ジャーナルのほかの場所にある文字起こし、要約、アクティビティは消去されず、引き続きこの名前への言及が残る場合があります。
 
@@ -1015,13 +1015,13 @@ journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.i
 
 journal.window.entities.faces.chosen.alt = { $entity_name }のプロフィール写真
 
-journal.window.entities.faces.confirmed.lede = { $entity_name }のプロフィール写真としてこれを選びました。
+journal.window.entities.faces.confirmed.lede = { $entity_name }のプロフィール写真として自分で選んだものです。
 
-journal.window.entities.faces.dismissed.lede = { $entity_name }にはプロフィール写真を選びませんでした。{ $entity_name }かもしれない別の顔が見つかると、ここに表示されることがあります。
+journal.window.entities.faces.dismissed.lede = { $entity_name }にはプロフィール写真を使わないことを選びました。{ $entity_name }かもしれない別の顔が見つかると、ここに表示されることがあります。
 
 journal.window.entities.faces.done.chosen = { $entity_name }のプロフィール写真を保存しました。
 
-journal.window.entities.faces.done.dismissed = { $entity_name }にはプロフィール写真を設定しませんでした。
+journal.window.entities.faces.done.dismissed = { $entity_name }にはプロフィール写真を使いません。
 
 journal.window.entities.faces.done.rejected = わかりました。これは{ $entity_name }ではありません。
 
@@ -1033,15 +1033,15 @@ journal.window.entities.faces.from.day = { $day }の会議から
 
 journal.window.entities.faces.from.photo.day = { $day }の写真から
 
-journal.window.entities.faces.meeting.alt.photos = { $day }の会議に写っていた{ $entity_name }かもしれないプロフィール写真
+journal.window.entities.faces.meeting.alt.photos = { $day }の会議から見つかった、{ $entity_name }かもしれないプロフィール写真
 
 journal.window.entities.faces.not.them = { $entity_name }ではない
 
-journal.window.entities.faces.photo.alt = { $day }の写真に写っていた{ $entity_name }かもしれないプロフィール写真
+journal.window.entities.faces.photo.alt = { $day }の写真から見つかった、{ $entity_name }かもしれないプロフィール写真
 
 journal.window.entities.faces.possible.lede = 会議に写っていたこれらの顔は{ $entity_name }かもしれません。どれかを選ぶまで使われません。
 
-journal.window.entities.faces.possible.lede.photos = 会議または写真に写っていたこれらのプロフィール写真は{ $entity_name }かもしれません。どれかを選ぶまで使われません。
+journal.window.entities.faces.possible.lede.photos = 会議または写真から見つかったこれらのプロフィール写真は、{ $entity_name }かもしれません。どれかを選ぶまで使われません。
 
 journal.window.entities.faces.possible.title = { $entity_name }のプロフィール写真を選択
 
@@ -1049,27 +1049,27 @@ journal.window.entities.faces.self.chosen.alt = 自分のプロフィール写�
 
 journal.window.entities.faces.self.confirmed.lede = これを自分のプロフィール写真に選びました。
 
-journal.window.entities.faces.self.dismissed.lede = 自分のプロフィール写真を選びませんでした。自分かもしれない別のプロフィール写真が見つかると、ここに表示されることがあります。
+journal.window.entities.faces.self.dismissed.lede = 自分のプロフィール写真は使わないことを選びました。自分かもしれない別のプロフィール写真が見つかると、ここに表示されることがあります。
 
 journal.window.entities.faces.self.done.chosen = 自分のプロフィール写真を保存しました。
 
-journal.window.entities.faces.self.done.dismissed = 自分のプロフィール写真は保存しませんでした。
+journal.window.entities.faces.self.done.dismissed = 自分のプロフィール写真は保存されていません。
 
 journal.window.entities.faces.self.done.rejected = わかりました。これは自分ではありません。
 
 journal.window.entities.faces.self.facet.hint = 自分のプロフィール写真を選択
 
-journal.window.entities.faces.self.meeting.alt = { $day }の会議に写っていた自分かもしれないプロフィール写真
+journal.window.entities.faces.self.meeting.alt = { $day }の会議から見つかった、自分かもしれないプロフィール写真
 
 journal.window.entities.faces.self.not.them = 自分ではありません
 
-journal.window.entities.faces.self.photo.alt = { $day }の写真に写っていた自分かもしれないプロフィール写真
+journal.window.entities.faces.self.photo.alt = { $day }の写真から見つかった、自分かもしれないプロフィール写真
 
-journal.window.entities.faces.self.possible.lede = 会議に写っていたこれらのプロフィール写真は自分かもしれません。どれかを選ぶまで使われません。
+journal.window.entities.faces.self.possible.lede = 会議から見つかったこれらのプロフィール写真は、自分かもしれません。どれかを選ぶまで使われません。
 
-journal.window.entities.faces.self.possible.lede.photos = 会議または写真に写っていたこれらのプロフィール写真は自分かもしれません。どれかを選ぶまで使われません。
+journal.window.entities.faces.self.possible.lede.photos = 会議または写真から見つかったこれらのプロフィール写真は、自分かもしれません。どれかを選ぶまで使われません。
 
-journal.window.entities.faces.self.possible.lede.photos.only = 写真に写っていたこれらのプロフィール写真は自分かもしれません。どれかを選ぶまで使われません。
+journal.window.entities.faces.self.possible.lede.photos.only = 写真から見つかったこれらのプロフィール写真は、自分かもしれません。どれかを選ぶまで使われません。
 
 journal.window.entities.faces.self.possible.title = 自分のプロフィール写真を選択
 
@@ -1081,20 +1081,20 @@ journal.window.entities.faces.self.suggested.title = これは自分ですか？
 
 journal.window.entities.faces.suggested.title = これは{ $entity_name }ですか？
 
-journal.window.entities.faces.unconfirmed.alt = { $entity_name }かもしれない会議の顔（未確認）
+journal.window.entities.faces.unconfirmed.alt = 会議に写っていた、{ $entity_name }かもしれない顔（未確認）
 
-journal.window.entities.faces.unconfirmed.alt.photos = { $entity_name }かもしれない会議または写真のプロフィール写真（未確認）
+journal.window.entities.faces.unconfirmed.alt.photos = 会議または写真から見つかった、{ $entity_name }かもしれないプロフィール写真（未確認）
 
-journal.window.entities.facet.detach.confirm = { $entity_name }を{ $facet_name }から除外しますか？ ジャーナルの外に出るものはなく、いつでも{ $entity_name }をもう一度追加できます。
+journal.window.entities.facet.detach.confirm = { $entity_name }を{ $facet_name }から除外しますか？ ジャーナルからなくなるものはありません。{ $entity_name }はいつでもまた追加できます。
 
 journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-   *[other] { $total }件のエンティティを{ $facet_name }から除外しますか？ ジャーナルの外に出るものはなく、いつでももう一度追加できます。
+   *[other] { $total }件のエンティティを{ $facet_name }から除外しますか？ ジャーナルからなくなるものはありません。いつでもまた追加できます。
 }
 
 journal.window.entities.facet.detach.done = { $facet_name }から除外しました。{ $entity_name }はジャーナルに残っています。
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
-   *[other] { $total }件のエンティティを{ $facet_name }から除外しました。ジャーナルの外に出たものはありません。
+   *[other] { $total }件のエンティティを{ $facet_name }から除外しました。ジャーナルからなくなったものはありません。
 }
 
 journal.window.entities.facet.detach.set.none = どれも{ $facet_name }から除外できませんでした。
@@ -1109,9 +1109,9 @@ journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
 
 journal.window.entities.facet.empty.heading = { $facet_name }にはまだ何もありません。
 
-journal.window.entities.facet.membership.list = { $leading_facets }と{ $final_facet }内
+journal.window.entities.facet.membership.list = 分野: { $leading_facets }、{ $final_facet }
 
-journal.window.entities.facet.membership.single = { $facet_name }内
+journal.window.entities.facet.membership.single = 分野: { $facet_name }
 
 journal.window.entities.field.label.alternative.names.akas = 別名（AKA）
 
@@ -1157,7 +1157,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
    *[other] { $existing }件はすでに非表示になっているか、もうありません。
 }
 
-journal.window.entities.hide.detail.action.help = { $action_start }非表示にする{ $action_end }{ $description_start }は、このエンティティを非表示に移動します。あとで再表示できます。保存済みのメモと、分野内でのこの名前の検出は検索から除外され、接続されたエージェントからも参照できません。{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }非表示にする{ $action_end }{ $description_start }と、このエンティティは非表示の一覧に移動し、そこから再表示できます。保存済みのメモと、分野内でのこの名前の検出は検索から除外され、接続されたエージェントからも参照できなくなります。{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
    *[other] { $hidden }件のエンティティを非表示にしました。
@@ -1198,7 +1198,7 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.help = { $hidden_quantity ->
-   *[other] 元に戻すと、分野も含めて元の状態に戻ります。非表示からいつでも再表示できます。
+   *[other] 元に戻すと、分野も含めて元の状態に戻ります。非表示の一覧から、いつでも再表示できます。
 }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
@@ -1220,7 +1220,7 @@ journal.window.entities.hide.undo.records.missing.one.entity = { $records_quanti
 }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
-   *[other] 一部の項目は、すべての分野が戻っていない可能性があります: ジャーナル内の項目{ $records }件を読み取れません（{ $paths }）。
+   *[other] 一部のエンティティは、分野の一部が戻っていない可能性があります: ジャーナル内の項目{ $records }件を読み取れません（{ $paths }）。
 }
 
 journal.window.entities.hide.undo.stopped = { $restored_quantity ->
@@ -1233,7 +1233,7 @@ journal.window.entities.link.label.back.to.entities = ← エンティティに�
 
 journal.window.entities.link.label.edit = 編集
 
-journal.window.entities.link.label.in.all.facets = すべての分野で →
+journal.window.entities.link.label.in.all.facets = （すべての分野） →
 
 journal.window.entities.linkedin.connected = { $day }にLinkedInでつながりました
 
@@ -1288,16 +1288,16 @@ journal.window.entities.list.sort.type = 種類順
 journal.window.entities.merge.confirm.none = 統合
 
 journal.window.entities.merge.confirm.selection = { $selected_quantity ->
-   *[other] { $selected }件を統合
+   *[other] { $selected }組を統合
 }
 
-journal.window.entities.merge.evidence.meeting.photos = 会議の写真から、同じ人の可能性があります。
+journal.window.entities.merge.evidence.meeting.photos = 会議の写真から見て、同じ人の可能性があります。
 
 journal.window.entities.merge.evidence.name.variant = 2つの名前が似ています
 
 journal.window.entities.merge.evidence.same.email = 同じメールアドレスを持っています
 
-journal.window.entities.merge.evidence.shared.alias = 同じ名前でも知られています
+journal.window.entities.merge.evidence.shared.alias = どちらも同じ名前で知られています
 
 journal.window.entities.merge.keep.done = { $total_quantity ->
    *[other] { $total }組を別々のままにしました。
@@ -1349,18 +1349,18 @@ journal.window.entities.merge.preview.failed = 統合のプレビューを読み
 
 journal.window.entities.merge.progress = { $done_quantity ->
    *[other] { $total_quantity ->
-       *[other] 統合しています… { $total }件中{ $done }件
+       *[other] 統合しています… { $total }組中{ $done }組
     }
 }
 
 journal.window.entities.merge.progress.initial = { $total_quantity ->
-   *[other] 統合しています… { $total }件中0件
+   *[other] 統合しています… { $total }組中0組
 }
 
-journal.window.entities.merge.suggestion.facets = { $facets }内
+journal.window.entities.merge.suggestion.facets = 分野: { $facets }
 
 journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
-   *[other] ほか{ $pairs }組は統合されずに一覧から外れます: 上で統合済みのエンティティが含まれています。
+   *[other] ほか{ $pairs }組は統合されずに一覧から外れます: それぞれ、上の統合でなくなるエンティティを含んでいます。
 }
 
 journal.window.entities.message.it.may.already.be.back.in = すでにジャーナルに戻っている可能性があります。再読み込みして確認してください。
@@ -1395,7 +1395,7 @@ journal.window.entities.notes.none = メモなし
 
 journal.window.entities.observation.coverage = { $observations_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $days }日間のメモ{ $observations }件
+       *[other] { $days }日分のメモ{ $observations }件
     }
 }
 
@@ -1413,7 +1413,7 @@ journal.window.entities.observation.latest.day = 直近の日: { $day }
 
 journal.window.entities.observation.none.with.entity = { $entity_name }に関する項目はまだありません。
 
-journal.window.entities.observation.none.with.entity.shared = { $entity_name }のメモはまだここにありません。上のつながりは共有された予定から来ています。
+journal.window.entities.observation.none.with.entity.shared = { $entity_name }のメモはまだここにありません。上のつながりは、一緒の予定にもとづいています。
 
 journal.window.entities.observation.range = { $start_day }～{ $end_day }
 
@@ -1441,7 +1441,7 @@ journal.window.entities.response.candidate.facet.facet.creation.failed = 分野�
 
 journal.window.entities.response.candidate.facet.facet.lookup.failed = 分野の検索に失敗しました
 
-journal.window.entities.response.candidate.facet.slug.invalid = 分野名'{ $facet }'は無効です: 小文字で、先頭は文字にし、文字、数字、ハイフン、アンダースコアだけを使ってください
+journal.window.entities.response.candidate.facet.slug.invalid = 分野名'{ $facet }'は無効です: 小文字で、先頭は英字にし、英字、数字、ハイフン、アンダースコアだけを使ってください
 
 journal.window.entities.response.candidate.not.found = 候補が見つかりません
 
@@ -1459,7 +1459,7 @@ journal.window.entities.response.delete.refusal.bad.request = その削除リク
 
 journal.window.entities.response.delete.refusal.busy = ジャーナルが処理中です。少し待ってからもう一度お試しください
 
-journal.window.entities.response.delete.refusal.failed = ジャーナルはこれをゴミ箱に移動できませんでした
+journal.window.entities.response.delete.refusal.failed = ジャーナルはこれをゴミ箱へ移動できませんでした
 
 journal.window.entities.response.delete.refusal.gone = そのエンティティはジャーナルにありません
 
@@ -1467,7 +1467,7 @@ journal.window.entities.response.delete.refusal.link.unreadable = 分野の関�
 
 journal.window.entities.response.delete.refusal.principal = 自分自身は削除できません
 
-journal.window.entities.response.delete.refusal.record.damaged = ジャーナルの削除済みエンティティの項目を更新できませんでした
+journal.window.entities.response.delete.refusal.record.damaged = ジャーナルにある削除済みエンティティの控えを更新できませんでした
 
 journal.window.entities.response.detail.access.denied = アクセスが拒否されました
 
@@ -1477,7 +1477,7 @@ journal.window.entities.response.detail.after.id.must.be.a.non.negative.integer 
 
 journal.window.entities.response.detail.aka.is.required = akaは必須です
 
-journal.window.entities.response.detail.ambiguity.dismiss.failed = あいまいな一致の解除に失敗しました
+journal.window.entities.response.detail.ambiguity.dismiss.failed = あいまいな一致を閉じることに失敗しました
 
 journal.window.entities.response.detail.ambiguity.id.is.required = { $slot1 }は必須です
 
@@ -1615,7 +1615,7 @@ journal.window.entities.response.detail.member.ids.must.not.be.empty = { $slot1 
 
 journal.window.entities.response.detail.merge.candidate.accept.failed = 統合の候補の承認に失敗しました
 
-journal.window.entities.response.detail.merge.candidate.dismiss.failed = 統合の候補の解除に失敗しました
+journal.window.entities.response.detail.merge.candidate.dismiss.failed = 統合の候補を閉じることに失敗しました
 
 journal.window.entities.response.detail.merge.candidate.record.failed = 統合の候補の保存に失敗しました
 
@@ -1643,9 +1643,9 @@ journal.window.entities.response.detail.operation.is.required = operationは必�
 
 journal.window.entities.response.detail.operation.must.be.a.string = operationは文字列である必要があります
 
-journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = 残っているエンティティの選択がこの分野にありません
+journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = 保存されているエンティティの選択がこの分野にありません
 
-journal.window.entities.response.detail.recorded.entity.choice.is.hidden = 残っているエンティティの選択は非表示です
+journal.window.entities.response.detail.recorded.entity.choice.is.hidden = 保存されている選択のエンティティは非表示です
 
 journal.window.entities.response.detail.request.body.could.not.be.read = リクエスト本文を読み取れませんでした
 
@@ -1659,7 +1659,7 @@ journal.window.entities.response.detail.review.read.failed = 確認内容の読�
 
 journal.window.entities.response.detail.review.restore.failed = 確認項目の復元に失敗しました
 
-journal.window.entities.response.detail.review.sweep.failed = 見直しの一括チェックに失敗しました
+journal.window.entities.response.detail.review.sweep.failed = 確認項目の一括チェックに失敗しました
 
 journal.window.entities.response.detail.revision.is.required = revisionは必須です
 
@@ -1797,7 +1797,7 @@ journal.window.entities.text.loading = 読み込んでいます…
 
 journal.window.entities.text.loading.entities = エンティティを読み込んでいます…
 
-journal.window.entities.text.undo.stopped.before.putting.any.back = 元に戻す処理は、1件も戻す前に止まりました。まだ非表示にあります。
+journal.window.entities.text.undo.stopped.before.putting.any.back = 元に戻す処理は、1件も戻す前に止まりました。まだ非表示の一覧にあります。
 
 journal.window.entities.tidy.duplicate.count = { $pairs_quantity ->
    *[other] 重複の可能性{ $pairs }組
@@ -1811,17 +1811,17 @@ journal.window.entities.tidy.id.count = { $entities_quantity ->
 
 journal.window.entities.title.couldn.t.erase.those = 消去できませんでした
 
-journal.window.entities.title.couldn.t.move.that.to.the = ゴミ箱に移動できませんでした
+journal.window.entities.title.couldn.t.move.that.to.the = ゴミ箱へ移動できませんでした
 
-journal.window.entities.title.couldn.t.move.those.to.the = ゴミ箱に移動できませんでした
+journal.window.entities.title.couldn.t.move.those.to.the = ゴミ箱へ移動できませんでした
 
-journal.window.entities.title.couldn.t.recover.those = 復旧できませんでした
+journal.window.entities.title.couldn.t.recover.those = 復元できませんでした
 
 journal.window.entities.title.delete.this.entity = このエンティティを削除しますか？
 
 journal.window.entities.title.erase.this.entity.now = 今すぐこのエンティティを消去しますか？
 
-journal.window.entities.title.moved.to.the.trash = ゴミ箱に移動しました
+journal.window.entities.title.moved.to.the.trash = ゴミ箱へ移動しました
 
 journal.window.entities.title.your.journal.didn.t.answer = ジャーナルが応答しませんでした
 
@@ -2017,7 +2017,7 @@ journal.window.entities.visible.text.select.a.facet.to.add.entities = ジャー�
 
 journal.window.entities.visible.text.still.working = まだ処理しています…
 
-journal.window.entities.visible.text.they.move.to.hidden.where.you = 非表示に移動します。あとで再表示できます。接続されたエージェントからは参照できません。自分のエンティティがこのグループに入ることはありません。
+journal.window.entities.visible.text.they.move.to.hidden.where.you = 非表示の一覧に移動し、そこから再表示できます。接続されたエージェントからは参照できません。自分のエンティティがこのグループに入ることはありません。
 
 journal.window.entities.visible.text.try.again = 再試行
 
@@ -2033,7 +2033,7 @@ journal.window.entities.visible.text.worth.a.look = 確認する価値あり
 
 journal.window.entities.visible.text.you = 自分
 
-journal.window.entities.voice.audio.unavailable = 音声サンプルを利用できません
+journal.window.entities.voice.audio.unavailable = 音声サンプルは利用できません
 
 journal.window.entities.voice.heading.count = { $samples_quantity ->
    *[other] 声のサンプル（{ $samples }件）
@@ -2047,25 +2047,25 @@ journal.window.entities.voice.playing = サンプルを再生しています…
 
 journal.window.entities.voice.recording.removed = ジャーナルから録音が削除されました
 
-journal.window.entities.voice.remove.body = このサンプルを{ $name }の保存済みの声からこの先ずっと外します。過去の話者ラベルはそのまま残り、今後の録音では{ $name }との照合に使われません。
+journal.window.entities.voice.remove.body = このサンプルを{ $name }の保存済みの声から削除します。削除したサンプルがこの先戻ることはありません。過去の話者ラベルはそのまま残り、今後の録音では{ $name }との照合に使われません。
 
-journal.window.entities.voice.remove.body.unnamed = このサンプルをこの人の保存済みの声からこの先ずっと外します。過去の話者ラベルはそのまま残り、今後の録音ではこの人との照合に使われません。
+journal.window.entities.voice.remove.body.unnamed = このサンプルをこの人の保存済みの声から削除します。削除したサンプルがこの先戻ることはありません。過去の話者ラベルはそのまま残り、今後の録音ではこの人との照合に使われません。
 
-journal.window.entities.voice.remove.last.body = { $name }の最後の声のサンプルをこの先ずっと外します。もう一度声を指定するまで、{ $name }の自動の声の照合は停止します。過去の話者ラベルはそのまま残ります。
+journal.window.entities.voice.remove.last.body = { $name }の最後の声のサンプルを削除します。削除したサンプルがこの先戻ることはありません。もう一度声に名前を付けるまで、{ $name }の声の自動照合は停止します。過去の話者ラベルはそのまま残ります。
 
-journal.window.entities.voice.remove.last.body.unnamed = この人の最後の声のサンプルをこの先ずっと外します。もう一度声を指定するまで、この人の自動の声の照合は停止します。過去の話者ラベルはそのまま残ります。
+journal.window.entities.voice.remove.last.body.unnamed = この人の最後の声のサンプルを削除します。削除したサンプルがこの先戻ることはありません。もう一度声に名前を付けるまで、この人の声の自動照合は停止します。過去の話者ラベルはそのまま残ります。
 
-journal.window.entities.voice.remove.last.title = { $name }の最後の声のサンプルを外しますか？
+journal.window.entities.voice.remove.last.title = { $name }の最後の声のサンプルを削除しますか？
 
-journal.window.entities.voice.remove.last.title.unnamed = この人の最後の声のサンプルを外しますか？
+journal.window.entities.voice.remove.last.title.unnamed = この人の最後の声のサンプルを削除しますか？
 
-journal.window.entities.voice.removed.done = 声のサンプルを外しました。
+journal.window.entities.voice.removed.done = 声のサンプルを削除しました。
 
 journal.window.entities.voice.stop = サンプルを停止
 
-journal.window.entities.voice.subtitle = サンプルを再生すると音声が読み込まれます。{ $name }のものでないサンプルは外してください。
+journal.window.entities.voice.subtitle = サンプルを再生すると音声が読み込まれます。{ $name }のものでないサンプルは削除してください。
 
-journal.window.entities.voice.subtitle.unnamed = サンプルを再生すると音声が読み込まれます。ここに属さないサンプルは外してください。
+journal.window.entities.voice.subtitle.unnamed = サンプルを再生すると音声が読み込まれます。ここに属さないサンプルは削除してください。
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = 別々のままにできませんでした。まだ一覧に残っています。
 
@@ -2135,9 +2135,9 @@ journal.window.network.address.home.invalid.port = ジャーナルに接続で�
 
 journal.window.network.app.onoff.label = ネットワーク
 
-journal.window.network.app.onoff.sub.byo = オン、自分のネットワーク経由で接続可能
+journal.window.network.app.onoff.sub.byo = オン（自分のネットワーク経由で接続可能）
 
-journal.window.network.app.onoff.sub.byo.closed = オン、ネットワーク上のデバイスには閉じています
+journal.window.network.app.onoff.sub.byo.closed = オン（ネットワーク上のデバイスには閉じています）
 
 journal.window.network.app.onoff.sub.hosted = オン（どこからでも接続可能）
 
@@ -2171,7 +2171,7 @@ journal.window.network.computer.linux.note = linuxでは、リンクを{ $filena
 
 journal.window.network.computer.step.one = 下のペアリングリンクをそのコンピューターに送り、そこで開きます
 
-journal.window.network.computer.step.two = "solstoneアプリで開く"を選ぶか、リンクを入力する欄でsolstoneアプリに貼り付けます
+journal.window.network.computer.step.two = "solstoneアプリで開く"を選ぶか、solstoneアプリのリンク入力欄にリンクを貼り付けます
 
 journal.window.network.connection.line.labels.connected.connected.now = 今は接続済み
 
@@ -2183,7 +2183,7 @@ journal.window.network.delivery.adding = 追加中
 
 journal.window.network.delivery.checkin.never = まだありません
 
-journal.window.network.delivery.connection.unavailable = 接続を利用できません
+journal.window.network.delivery.connection.unavailable = 接続は利用できません
 
 journal.window.network.delivery.earlier = 以前にデータを追加
 
@@ -2199,13 +2199,13 @@ journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = しばら
 
 journal.window.network.delivery.group.labels.recent.added.recently = 最近データを追加
 
-journal.window.network.delivery.group.labels.unknown.delivery.unavailable = 配信状況を利用できません
+journal.window.network.delivery.group.labels.unknown.delivery.unavailable = 配信状況は利用できません
 
 journal.window.network.delivery.never = まだ追加されていません
 
 journal.window.network.delivery.pair.image = ペアリング用QRコード
 
-journal.window.network.delivery.unknown = 配信状況を利用できません
+journal.window.network.delivery.unknown = 配信状況は利用できません
 
 journal.window.network.details.disclosure = 技術的な詳細
 
@@ -2253,7 +2253,7 @@ journal.window.network.device.refusal.that.device.couldn.t.be.removed = その�
 
 journal.window.network.device.remove.heading = ジャーナルから外す
 
-journal.window.network.device.security.body = { $device }上のsolstoneアプリは{ $installed }を実行中で、セキュリティ修正が含まれていません。{ $fixed_in }以降にアップデートしてください。
+journal.window.network.device.security.body = { $device }上のsolstoneアプリ（{ $installed }）には、セキュリティ修正が含まれていません。{ $fixed_in }以降にアップデートしてください。
 
 journal.window.network.device.security.body.no.version = { $device }上のsolstoneアプリにはセキュリティ修正が含まれていません。{ $fixed_in }以降にアップデートしてください。
 
@@ -2288,7 +2288,7 @@ journal.window.network.error.authorization.ledger.unreadable.authorized.client.l
 
 journal.window.network.error.client.description.unreadable.client.description.store.could.not = クライアント説明の保存先を読み取れませんでした
 
-journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this = このデバイスの配信記録を読み取れなかったため、今は登録を解除できません。
+journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this = このデバイスの配信の控えを読み取れなかったため、今は登録を解除できません。
 
 journal.window.network.error.device.has.delivered.this.device.has.added.material = このデバイスはジャーナルにデータを追加済みのため、ここからは登録を解除できません。代わりにデバイスの詳細画面からペアリングを解除してください。
 
@@ -2304,7 +2304,7 @@ journal.window.network.error.linked.device.access.required = リンク済みデ�
 
 journal.window.network.error.linked.device.revoked.or.unlisted = リンク済みデバイスは取り消されたか、一覧にありません
 
-journal.window.network.error.local.network.closed.your.journal.is.closed.to = ジャーナルはネットワーク上のデバイスには閉じています。別のデバイスを直接ペアリングするには開くか、リレー経由でペアリングするにはプライベートネットワークをオンにしてください。
+journal.window.network.error.local.network.closed.your.journal.is.closed.to = ジャーナルはネットワーク上のデバイスには閉じています。別のデバイスを直接ペアリングするには、ジャーナルを開いてください。リレー経由でペアリングするには、プライベートネットワークをオンにしてください。
 
 journal.window.network.error.missing.required.field.fingerprint.or.device.label.is = fingerprintまたはdevice_labelが必要です
 
@@ -2312,7 +2312,7 @@ journal.window.network.error.missing.required.field.nonce.is.required = nonceが
 
 journal.window.network.error.missing.required.field.that.device.couldn.t.be = そのデバイスを識別できませんでした。
 
-journal.window.network.error.pair.window.manager.unavailable = ペアリングの受付時間マネージャーを利用できません
+journal.window.network.error.pair.window.manager.unavailable = ペアリングの受付時間マネージャーは利用できません
 
 journal.window.network.error.paired.device.not.found.paired.device.not.found = ペアリング済みデバイスが見つかりません
 
@@ -2330,13 +2330,13 @@ journal.window.network.error.relay.access.is.unavailable = リレーへのアク
 
 journal.window.network.error.relay.service.configuration.changed = リレーサービスの設定が変更されました
 
-journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = ジャーナルがある場所では同じコンピューターでのペアリングは利用できません
+journal.window.network.error.same.computer.pairing.unavailable.same.computer.pairing.isn.t = ジャーナルのあるコンピューターでは、同じコンピューターでのペアリングは利用できません
 
 journal.window.network.error.service.operation.failed.couldn.t.save.your.journal = ジャーナルのアドレスを保存できませんでした
 
 journal.window.network.error.the.choice.couldn.t.be.saved.nothing.changed = 選択を保存できませんでした。変更はありません。
 
-journal.window.network.error.the.journal.is.stopping = ジャーナルは停止しています。
+journal.window.network.error.the.journal.is.stopping = ジャーナルは停止処理中です。
 
 journal.window.network.expired.button = このコードは期限切れです。新しいコードを表示
 
@@ -2350,7 +2350,7 @@ journal.window.network.free.cancelled.headline = プライベートネットワ�
 
 journal.window.network.free.contact.support = サポートにお問い合わせ
 
-journal.window.network.free.detail.p1 = { $slot1 }はこのリレーを{ $slot2 }上で運営し、責任を負っています。このリレーは、読めない暗号化されたバイトを通過させるだけです。{ $slot3 }と{ $slot4 }に見えるのは、ネットワークアドレス、タイミング、移動した暗号化データの量だけで、中身は見えません。プライベートネットワークではサインインを求めません。
+journal.window.network.free.detail.p1 = { $slot1 }はこのリレーを{ $slot2 }上で運営し、責任を負っています。このリレーは、読めない暗号化されたバイトを通過させます。{ $slot3 }と{ $slot4 }には、ネットワークアドレス、タイミング、移動した暗号化データの量が見えますが、中身は見えません。プライベートネットワークではサインインを求めません。
 
 journal.window.network.free.detail.p2 = ジャーナルを実行しているコンピューターは、外出先からデバイスが接続できるように引き続きスリープさせずに起動しておく必要があります。
 
@@ -2362,7 +2362,7 @@ journal.window.network.free.detail.summary = 保護の仕組み
 
 journal.window.network.free.disable.confirm = プライベートネットワークをオフにしますか？ ジャーナルは安全なまま、デバイスもペアリングされたままで、自分のWi-FiまたはVPNからは引き続き接続できます。オフにすると、どこからでも接続できる機能が停止し、アクティブなリレー接続が閉じ、ジャーナルによるリレーアクセスの更新も停止します。いつでももう一度オンにできます。
 
-journal.window.network.free.disable.confirm.closed = プライベートネットワークをオフにしますか？ ジャーナルは安全なまま、デバイスもペアリングされたままですが、ローカルネットワークアクセスが閉じている間はほかのデバイスから接続できません。オフにすると、どこからでも接続できる機能が停止し、アクティブなリレー接続が閉じ、ジャーナルによるリレーアクセスの更新も停止します。いつでももう一度オンにするか、ローカルネットワークアクセスを開けます。
+journal.window.network.free.disable.confirm.closed = プライベートネットワークをオフにしますか？ ジャーナルは安全なまま、デバイスもペアリングされたままですが、ローカルネットワークアクセスが閉じている間はほかのデバイスから接続できません。オフにすると、どこからでも接続できる機能が停止し、アクティブなリレー接続が閉じ、ジャーナルによるリレーアクセスの更新も停止します。いつでも、もう一度オンにすることも、ローカルネットワークアクセスを開くこともできます。
 
 journal.window.network.free.enrollments.paused.detail = ジャーナルは引き続き試行します。キャンセルするとオフのままにできます。ローカルネットワークとVPNアクセスには影響しません。
 
@@ -2378,7 +2378,7 @@ journal.window.network.free.outage.body = { $slot1 }のサービスが復旧す�
 
 journal.window.network.free.outage.status = { $slot1 }のサービスに接続できない間、プライベートネットワークは一時停止中です。ジャーナルは自動で再試行します。ローカルネットワークとVPNアクセスには影響しません。
 
-journal.window.network.free.pair.local.closed.body = ジャーナルはネットワーク上のデバイスには閉じています。同じWi-FiまたはVPN上のデバイスをペアリングするには開くか、どこからでもペアリングするにはプライベートネットワークをオンにしてください。
+journal.window.network.free.pair.local.closed.body = ジャーナルはネットワーク上のデバイスには閉じています。同じWi-FiまたはVPN上のデバイスをペアリングするには、ジャーナルを開いてください。どこからでもペアリングするには、プライベートネットワークをオンにしてください。
 
 journal.window.network.free.pair.network.expiry = ペアリングするには、デバイスが同じネットワーク（またはVPN）上にある必要があります。有効期限まで{ $remaining_time }。
 
@@ -2432,15 +2432,15 @@ journal.window.network.local.network.failed = ネットワーク上のデバイ�
 
 journal.window.network.local.network.firewall.blocked = windowsがネットワーク上のデバイスからジャーナルへの接続をブロックしています。
 
-journal.window.network.local.network.firewall.blocked.note = windowsにjournalの受信ブロック規則が残っている可能性があります（"キャンセル"を選んだ後に残ることがあります）。管理者が{ $windowsRules }を開いて、このジャーナルの{ $executable }のブロック規則を削除し、ファイアウォール経由でjournalを許可する必要があります。その後、この画面を再読み込みしてください。
+journal.window.network.local.network.firewall.blocked.note = windowsにjournalの受信ブロック規則があります。"キャンセル"を選んだ後に残ることがあります。管理者が{ $windowsRules }を開いて、このジャーナルの{ $executable }のブロック規則を削除し、ファイアウォール経由でjournalを許可する必要があります。その後、この画面を再読み込みしてください。
 
 journal.window.network.local.network.firewall.note = windowsが確認を表示せず、それでもデバイスからジャーナルに接続できない場合は、以前windowsで選んだ設定がjournalをブロックしている可能性があります。管理者は{ $windowsSecurity }の{ $windowsPath }で許可できます。
 
 journal.window.network.local.network.not.reachable = 今はデバイスからジャーナルに接続できません。
 
-journal.window.network.local.network.open = ネットワーク上のデバイスに開く
+journal.window.network.local.network.open = ネットワーク上のデバイスに開いています
 
-journal.window.network.local.network.open.cta = ネットワーク上のデバイスに開く
+journal.window.network.local.network.open.cta = ネットワーク上のデバイスに対して開く
 
 journal.window.network.local.network.open.note = 同じネットワーク上のデバイスは、ジャーナルと直接ペアリングできます。
 
@@ -2452,7 +2452,7 @@ journal.window.network.local.network.paired.closed.note = プライベートネ�
 
 journal.window.network.local.network.this.pc = ネットワーク上のデバイスには閉じています
 
-journal.window.network.local.network.this.pc.note = このコンピューター上のsolstoneアプリは"デバイスをペアリング"から引き続きペアリングでき、プライベートネットワークがオンになれば別のデバイスも同様にペアリングできます。スマートフォンや別のコンピューターを自分のネットワーク経由でペアリングするには、ジャーナルをそれに開いてください。
+journal.window.network.local.network.this.pc.note = このコンピューター上のsolstoneアプリは"デバイスをペアリング"から引き続きペアリングでき、プライベートネットワークがオンになれば別のデバイスも同様にペアリングできます。スマートフォンや別のコンピューターを自分のネットワーク経由でペアリングするには、そのデバイスに対してジャーナルを開いてください。
 
 journal.window.network.local.network.windows.asks.note = その後、windowsがjournalのネットワーク使用を許可するか尋ねることがあり、標準アカウントでは管理者が許可する必要があります。
 
@@ -2490,7 +2490,7 @@ journal.window.network.pair.devices = デバイスを確認
 
 journal.window.network.pair.error.body = ペアリングを開始できません。ジャーナルはまだネットワークアドレスから接続できる状態ではありません。
 
-journal.window.network.pair.help = 以前のアプリをお使いですか？
+journal.window.network.pair.help = 古いバージョンのアプリを使っていますか？
 
 journal.window.network.pair.link.addresses.line = このリンクは次のアドレスを指します:
 
@@ -2504,9 +2504,9 @@ journal.window.network.pair.link.field.label = ペアリングリンク
 
 journal.window.network.pair.local.network.closed.body = ジャーナルはネットワーク上のデバイスには閉じているため、スマートフォンや別のコンピューターはまだペアリングのために接続できません。開くと、同じWi-FiまたはVPN上のデバイスがジャーナルと直接ペアリングできるようになります。このコンピューター上のsolstoneアプリをペアリングしたり、{ $company }が運営するリレーをセットアップしてどこからでもペアリングしたりすることもできます。
 
-journal.window.network.pair.local.network.closed.paired.body = ジャーナルはネットワーク上のデバイスには閉じています。同じWi-FiまたはVPN上のデバイスをペアリングするにはジャーナルを実行しているコンピューターでローカルネットワークアクセスを開くか、どこからでもペアリングするには{ $company }が運営するリレーをセットアップしてください。
+journal.window.network.pair.local.network.closed.paired.body = ジャーナルはネットワーク上のデバイスには閉じています。同じWi-FiまたはVPN上のデバイスをペアリングするには、ジャーナルを実行しているコンピューターでローカルネットワークアクセスを開いてください。どこからでもペアリングするには、{ $company }が運営するリレーをセットアップしてください。
 
-journal.window.network.pair.local.network.closed.without.local.body = ジャーナルはネットワーク上のデバイスには閉じています。同じWi-FiまたはVPN上のデバイスをペアリングするには開くか、どこからでもペアリングするには{ $company }が運営するリレーをセットアップしてください。
+journal.window.network.pair.local.network.closed.without.local.body = ジャーナルはネットワーク上のデバイスには閉じています。同じWi-FiまたはVPN上のデバイスをペアリングするには、ジャーナルを開いてください。どこからでもペアリングするには、{ $company }が運営するリレーをセットアップしてください。
 
 journal.window.network.pair.moved = ペアリングが新しいデバイスに移動しました
 
@@ -2516,9 +2516,9 @@ journal.window.network.pair.movehelp = 自分で移動した覚えがない場�
 
 journal.window.network.pair.network.expiry = ペアリングするには、このデバイスが同じネットワーク（またはVPN）上にある必要があります。有効期限まで{ $remaining_time }。
 
-journal.window.network.pair.note = このリンクを使うと以前のアプリをペアリングできます。できるだけ早くアプリをアップデートしてください。
+journal.window.network.pair.note = このリンクを使うと古いバージョンのアプリをペアリングできます。できるだけ早くアプリをアップデートしてください。
 
-journal.window.network.pair.older = 以前のアプリをペアリング
+journal.window.network.pair.older = 古いバージョンのアプリをペアリング
 
 journal.window.network.pair.public.address.expiry = このペアリングリンクは公開アドレスを使います。有効期限まで{ $remaining_time }。
 
@@ -2552,9 +2552,9 @@ journal.window.network.pairing.refusal.address.unavailable = ペアリングに�
 
 journal.window.network.pairing.refusal.nonce.encoding = nonceのエンコードが無効です
 
-journal.window.network.pairing.refusal.randomness.unavailable = システムの乱数が利用できません
+journal.window.network.pairing.refusal.randomness.unavailable = システムの乱数は利用できません
 
-journal.window.network.pairing.refusal.relay.off.machine = リレー経由のペアリングには、このコンピューターの外からのリクエストが必要です
+journal.window.network.pairing.refusal.relay.off.machine = リレー経由のペアリングには、ジャーナルのコンピューターの外からのリクエストが必要です
 
 journal.window.network.pairing.refusal.role.invalid = roleが無効です
 
@@ -2596,7 +2596,7 @@ journal.window.network.private.link.setting.up = プライベートネットワ�
 
 journal.window.network.private.link.setup.failed = プライベートネットワークのセットアップを完了できませんでした。
 
-journal.window.network.private.link.setup.success = プライベートネットワークがオンになりました。どこからでもデバイスからジャーナルに接続できます。
+journal.window.network.private.link.setup.success = プライベートネットワークがオンになりました。どこにいても、デバイスからジャーナルに接続できます。
 
 journal.window.network.private.link.timeout.body = プライベートネットワークが時間内に応答しませんでした。もう一度お試しください。
 
@@ -2638,11 +2638,11 @@ journal.window.network.reach.selector.title = デバイスからジャーナル�
 
 journal.window.network.reach.spl.active.body = どこにいても、インターネット経由でデバイスからジャーナルに接続できます。
 
-journal.window.network.reach.spl.connecting.note = ジャーナルが接続しています。通常はすぐ終わります。
+journal.window.network.reach.spl.connecting.note = ジャーナルの接続を進めています。通常はすぐ終わります。
 
 journal.window.network.reach.spl.manage.label = サービスポータルでプライベートネットワークを管理 →
 
-journal.window.network.reach.spl.trust.line = 接続はエンドツーエンドで暗号化されています。{ $company }とCloudflareに見えるのは、デバイスとジャーナルがいつ通信したかと、どれだけの量が通過したかだけで、中身は見えません。
+journal.window.network.reach.spl.trust.line = 接続はエンドツーエンドで暗号化されています。{ $company }とCloudflareには、デバイスとジャーナルがいつ通信したかと、どれだけの量が通過したかが見えますが、中身は見えません。
 
 journal.window.network.reach.vpn.candidate.label = VPNアドレス
 
@@ -2706,7 +2706,7 @@ journal.window.network.success.verify.note.this.computer = solstoneアプリが�
 
 journal.window.network.text.loading.network = ネットワークを読み込んでいます…
 
-journal.window.network.this.computer.app.finds = このコンピューター上のsolstoneアプリがまだペアリングされていない場合、自分でジャーナルを見つけられます。アプリを開き、"ジャーナルに接続"を選んでください。代わりにリンクを使うには:
+journal.window.network.this.computer.app.finds = このコンピューター上のsolstoneアプリがまだペアリングされていない場合、アプリがジャーナルを自動で見つけられます。アプリを開き、"ジャーナルに接続"を選んでください。代わりにリンクを使うには:
 
 journal.window.network.this.computer.step.one = 下のペアリングリンクをコピーし、このコンピューターのブラウザで開きます
 
@@ -2720,7 +2720,7 @@ journal.window.network.unpair.body.named = { $device_name }はすぐにアクセ
 
 journal.window.network.unpair.cancel = ペアリングを維持
 
-journal.window.network.unpair.named.device = "{ $device_name }"のペアリングを解除しますか？
+journal.window.network.unpair.named.device = '{ $device_name }'のペアリングを解除しますか？
 
 journal.window.network.unpair.unnamed.device = 'このデバイス'のペアリングを解除しますか？
 
