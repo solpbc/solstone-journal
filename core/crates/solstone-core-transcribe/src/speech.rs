@@ -793,6 +793,8 @@ pub(crate) struct StatementBoundary {
     previous_end: f64,
     last_precision: Option<Precision>,
     ended: bool,
+    /// The previous fragments end in a digit and a dot, as in `2.500` or `3.14`.
+    after_digit_dot: bool,
     uses_pause: bool,
 }
 
@@ -875,6 +877,8 @@ impl StatementBoundary {
             tail = cluster;
         }
         let trailing_punct_only = is_trailing_punctuation_only(&span.text);
+        // A digit joined to `2.` without a space continues the number.
+        let continues_number = self.after_digit_dot && span.text.starts_with(char::is_numeric);
         // Keep Unicode combining marks (including Myanmar Mc dependent vowel and
         // visarga signs U+102B/U+102C/U+1038 that UAX #29 treats as GCB=Other)
         // and cross-boundary canonical compositions attached to their syllable.
@@ -886,7 +890,7 @@ impl StatementBoundary {
                 || previous == Precision::Segment
                 || (!trailing_punct_only
                     && boundary
-                    && (self.ended
+                    && ((self.ended && !continues_number)
                         || ((pause_aware || self.uses_pause)
                             && (start - self.previous_end >= PAUSE_SECONDS
                                 || (length_boundary
@@ -897,6 +901,9 @@ impl StatementBoundary {
         } else {
             self.graphemes + cluster_count.saturating_sub(usize::from(prev_len > 0))
         };
+        let mut ending = joined.chars().rev();
+        self.after_digit_dot =
+            ending.next() == Some('.') && ending.next().is_some_and(char::is_numeric);
         self.last_cluster = tail.to_owned();
         self.previous_end = end;
         self.last_precision = Some(span.precision);
@@ -1538,6 +1545,29 @@ mod tests {
         };
         assert!(!state.observe(&word(" long", 0.0), None));
         assert!(!state.observe(&word(" pause", 5.0), None));
+    }
+
+    #[test]
+    fn a_dot_inside_a_number_does_not_end_the_statement() {
+        let split_before = |fragments: &[&str]| -> Vec<usize> {
+            let mut state = StatementBoundary::default();
+            fragments
+                .iter()
+                .enumerate()
+                .filter(|(index, text)| state.observe(&fragment(text, *index as f64 * 0.1), None))
+                .map(|(index, _)| index)
+                .collect()
+        };
+        assert_eq!(
+            split_before(&[
+                " Rp", "2", ".", "5", "0", "0", ".", "0", "0", "0", ".", " Besok"
+            ]),
+            [11]
+        );
+        assert_eq!(split_before(&[" 3.", "14", " meter"]), [0_usize; 0]);
+        // A spaced number after a sentence that ends in a number starts a new statement.
+        assert_eq!(split_before(&[" 20", "26", ".", " 3", " orang"]), [3]);
+        assert_eq!(split_before(&[" selesai", ".", "5"]), [2]);
     }
 
     #[test]
