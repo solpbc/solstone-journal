@@ -11,8 +11,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the entities view, a note in two facets now counts once in the list, just as it does when you open the name. before, the count could drop when you opened it.
 - on the stats view, the charts now explain what they count, including how overlapping audio and screen time add up. the settings view makes it clearer that muting a facet keeps your past moments and notes.
 - on linux, a new journal now keeps running after you log out, and starts when the computer does. before, it stopped when you logged out, and after a restart it stayed off until you logged in. a journal you already have doesn't change: `solstone journal service status` says if yours stops when you log out, and how to keep it running.
-- on the more view, what you type to filter the views is still there when you come back. before, it was cleared each time you left.
-- on a phone, you can now pin views from the more view. the bottom bar shows your first two pins.
 - on the more view, what you type to filter the views is still there when you come back from most views. before, it was cleared each time you left.
 - on a phone, you can now pin views from the more view. the bottom bar shows the two pinned first.
 - on the suggestions view, a suggestion you answer now stays where it is until you open the view again, and says what you chose. before, the next one moved up under your finger, so a second tap could answer it by mistake.
