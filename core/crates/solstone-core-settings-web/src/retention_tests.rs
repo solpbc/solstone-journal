@@ -162,6 +162,14 @@ impl Harness {
     }
 
     fn invocations(&self) -> Vec<Vec<String>> {
+        self.sent_invocations()
+            .into_iter()
+            .map(normalize_argv)
+            .collect()
+    }
+
+    /// Every invocation as the stub received it, dates and times included.
+    fn sent_invocations(&self) -> Vec<Vec<String>> {
         let Ok(text) = fs::read_to_string(&self.log) else {
             return Vec::new();
         };
@@ -170,14 +178,14 @@ impl Harness {
         for line in text.lines() {
             if line == "--END--" {
                 if !current.is_empty() {
-                    invocations.push(normalize_argv(std::mem::take(&mut current)));
+                    invocations.push(std::mem::take(&mut current));
                 }
             } else {
                 current.push(line.to_owned());
             }
         }
         if !current.is_empty() {
-            invocations.push(normalize_argv(current));
+            invocations.push(current);
         }
         invocations
     }
@@ -484,6 +492,86 @@ fn ac5_releasing_policy_argv_is_semantically_equal_to_the_corpus() {
             expected_policy["minimum_age"]
         );
         assert_eq!(observed_policy["enabled"], expected_policy["enabled"]);
+    }
+}
+
+#[test]
+fn the_listing_day_turns_at_the_journals_midnight() {
+    // Each pair is the last second before midnight in the journal's zone and
+    // midnight itself, and both instants share a UTC date.
+    for (zone, before, after, days) in [
+        (
+            "America/Denver",
+            "2026-11-17T06:59:59Z",
+            "2026-11-17T07:00:00Z",
+            ["2026-11-16", "2026-11-17"],
+        ),
+        (
+            "Asia/Tokyo",
+            "2026-11-16T14:59:59Z",
+            "2026-11-16T15:00:00Z",
+            ["2026-11-16", "2026-11-17"],
+        ),
+    ] {
+        let root = root_from_config(&json!({"identity": {"timezone": zone}}));
+        let day = |at: &str| {
+            crate::retention::listing_day(root.path(), at.parse().expect("fixture instant"))
+        };
+        assert_eq!([day(before), day(after)], days, "{zone}");
+    }
+}
+
+// This fixture executes a POSIX /bin/sh retention stub.
+#[cfg(all(test, unix, feature = "full-tests"))]
+#[test]
+fn listing_originals_sends_the_journals_day_at_the_instant_it_sends() {
+    // These zones are 25 hours apart, so their dates always differ and no
+    // computer's own date can match both.
+    for name in ["Pacific/Kiritimati", "Pacific/Pago_Pago"] {
+        let retention = json!({"raw_media": "days", "raw_media_days": 7});
+        let harness = Harness::new(&retention);
+        write_json(
+            harness.root.path(),
+            "config/journal.json",
+            &json!({
+                "setup": {"completed_at": 1_700_000_000_000_i64},
+                "identity": {"timezone": name},
+                "retention": retention,
+            }),
+        );
+        let (status, _body) = ExecutorEnvironment::install(
+            Some(&harness.stub),
+            harness.root.path(),
+            &harness.log,
+            None,
+            || {
+                run_async(send(
+                    harness.router(),
+                    "POST",
+                    "/app/settings/api/storage/list",
+                    Some(&json!({})),
+                ))
+            },
+        );
+        assert_eq!(status, StatusCode::OK, "{name}");
+        let sent = harness.sent_invocations();
+        let argument = |flag: &str| {
+            let index = sent[1]
+                .iter()
+                .position(|argument| argument == flag)
+                .expect("flag");
+            sent[1][index + 1].as_str()
+        };
+        let now = argument("--now");
+        assert_eq!(now.len(), "2026-11-17T07:00:00Z".len(), "{now}");
+        let zone = solstone_core_time::zone(name).expect("fixture zone");
+        let day = now
+            .parse::<jiff::Timestamp>()
+            .expect("UTC instant")
+            .to_zoned_datetime(zone)
+            .strftime("%Y-%m-%d")
+            .to_string();
+        assert_eq!(argument("--today"), day, "{name} at {now}");
     }
 }
 
