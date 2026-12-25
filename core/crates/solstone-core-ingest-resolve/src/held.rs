@@ -20,36 +20,32 @@ pub(crate) struct ResolveManifestEntry {
 /// Read the exploratory ingest manifest with Python's intentionally lenient
 /// semantics. A malformed manifest is indistinguishable from no manifest.
 pub(crate) fn read_lenient_manifest(segment_path: &Path) -> BTreeMap<String, ResolveManifestEntry> {
-    let path = segment_path.join("ingest.json");
-    let Ok(bytes) = fs::read(path) else {
-        return BTreeMap::new();
-    };
-    let Ok(Value::Object(root)) = serde_json::from_slice::<Value>(&bytes) else {
-        return BTreeMap::new();
-    };
-    if root.get("schema_version").and_then(Value::as_u64) != Some(1) {
-        return BTreeMap::new();
-    }
-    let Some(files) = root.get("files").and_then(Value::as_object) else {
-        return BTreeMap::new();
-    };
-    if !files.values().all(Value::is_object) {
+    fs::read(segment_path.join("ingest.json"))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .map(|value| manifest_entries(&value))
+        .unwrap_or_default()
+}
+
+/// The file entries a manifest can vouch for. One entry of the wrong shape, or
+/// another schema, leaves none.
+pub(crate) fn manifest_entries(manifest: &Value) -> BTreeMap<String, ResolveManifestEntry> {
+    if manifest.get("schema_version").and_then(Value::as_u64) != Some(1) {
         return BTreeMap::new();
     }
-    files
-        .iter()
-        .map(|(name, value)| {
-            (
-                name.clone(),
-                ResolveManifestEntry {
-                    fields: value
-                        .as_object()
-                        .expect("entries were checked as objects")
-                        .clone(),
-                },
-            )
+    manifest
+        .get("files")
+        .and_then(Value::as_object)
+        .and_then(|files| {
+            files
+                .iter()
+                .map(|(name, value)| {
+                    let fields = value.as_object()?.clone();
+                    Some((name.clone(), ResolveManifestEntry { fields }))
+                })
+                .collect()
         })
-        .collect()
+        .unwrap_or_default()
 }
 
 pub(crate) fn manifest_entry_matches(

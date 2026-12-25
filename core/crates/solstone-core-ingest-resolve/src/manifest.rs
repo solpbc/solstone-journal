@@ -15,7 +15,7 @@ use solstone_core_journal_io::{
 use solstone_core_segment::SegmentDir;
 
 use crate::apply::{AppliedDisposition, AppliedFile, ApplyError};
-use crate::held::{manifest_fields, read_lenient_manifest};
+use crate::held::{manifest_entries, manifest_fields};
 use crate::{ApplyPlan, FileDisposition};
 
 const ADVANCE_PENDING: &str = "stream_advance_pending";
@@ -272,7 +272,10 @@ pub fn write_ingest_manifest(
     let path = segment.path().join("ingest.json");
     let _lock = hold_lock(&path, LockOptions::default()).map_err(ApplyError::Lock)?;
     let prior: Option<Value> = read_ingest_json(&path)?;
-    let mut merged: BTreeMap<String, Map<String, Value>> = read_lenient_manifest(segment.path())
+    let mut merged: BTreeMap<String, Map<String, Value>> = prior
+        .as_ref()
+        .map(manifest_entries)
+        .unwrap_or_default()
         .into_iter()
         .map(|(name, entry)| (name, manifest_fields(entry)))
         .collect();
@@ -314,11 +317,162 @@ pub fn write_ingest_manifest(
 mod tests {
     use std::fs;
 
+    use serde_json::{Value, json};
+    use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
     use solstone_core_segment::{ContentName, SegmentDir};
 
-    use crate::{AppliedDisposition, AppliedFile};
+    use crate::{
+        AppliedDisposition, AppliedFile, ApplyError, IngestFile, Resolution, apply_plan,
+        resolve_ingest,
+    };
 
     use super::write_ingest_manifest;
+
+    /// Write one new file over `prior`, returning the segment and the outcome.
+    fn write_over(
+        root: &std::path::Path,
+        prior: impl FnOnce(&std::path::Path),
+    ) -> (std::path::PathBuf, Result<(), ApplyError>) {
+        let segment = SegmentDir::resolve(root, "20260804", "120000_1", "device").unwrap();
+        fs::create_dir_all(segment.path()).unwrap();
+        prior(&segment.path().join("ingest.json"));
+        let written = AppliedFile {
+            name: ContentName::new("audio.flac").unwrap(),
+            sha256: "new".to_owned(),
+            size: 5,
+            disposition: AppliedDisposition::Written,
+        };
+        let result = write_ingest_manifest(&segment, "120000_1", &[written]);
+        (segment.path().to_owned(), result)
+    }
+
+    #[test]
+    fn a_write_keeps_what_the_prior_record_can_show() {
+        let older = json!({"sha256":"old","size":3,"added":{"by":"another version"}});
+        let proofs = json!({
+            "stream_advance_pending": true,
+            "notified_files": {"older.flac":{"sha256":"old","size":3}},
+        });
+        let record = |schema: u64, files: Value| {
+            let mut value = proofs.clone();
+            value["schema_version"] = json!(schema);
+            value["requested_segment"] = json!("old");
+            value["files"] = files;
+            value.to_string()
+        };
+        for (case, prior, keeps_older, keeps_proofs) in [
+            ("absent", None, false, false),
+            ("empty", Some(String::new()), false, false),
+            ("not an object", Some("[1]".to_owned()), false, false),
+            (
+                "current",
+                Some(record(1, json!({"older.flac": older}))),
+                true,
+                true,
+            ),
+            (
+                "another schema",
+                Some(record(2, json!({"older.flac": older}))),
+                false,
+                true,
+            ),
+            (
+                "files is not an object",
+                Some(record(1, json!([older]))),
+                false,
+                true,
+            ),
+            (
+                "an entry is not an object",
+                Some(record(1, json!({"older.flac": older, "odd.flac": 1}))),
+                false,
+                true,
+            ),
+        ] {
+            let dir = tempfile::TempDir::new().unwrap();
+            let (segment, result) = write_over(dir.path(), |path| {
+                if let Some(prior) = &prior {
+                    fs::write(path, prior).unwrap();
+                }
+            });
+            result.unwrap();
+            let mut expected = if keeps_proofs {
+                proofs.clone()
+            } else {
+                json!({})
+            };
+            expected["schema_version"] = json!(1);
+            expected["requested_segment"] = json!("120000_1");
+            expected["files"] = json!({"audio.flac":{"sha256":"new","size":5}});
+            if keeps_older {
+                expected["files"]["older.flac"] = older.clone();
+            }
+            let bytes = fs::read(segment.join("ingest.json")).unwrap();
+            let actual: Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(actual, expected, "{case}");
+        }
+    }
+
+    #[test]
+    fn a_damaged_or_unreadable_prior_record_is_never_replaced() {
+        const DAMAGED: &[u8] = b"{\"schema_version\":1,";
+        for damaged in [true, false] {
+            let dir = tempfile::TempDir::new().unwrap();
+            let (segment, result) = write_over(dir.path(), |path| {
+                if damaged {
+                    fs::write(path, DAMAGED).unwrap();
+                } else {
+                    fs::create_dir(path).unwrap();
+                }
+            });
+            assert!(matches!(result, Err(ApplyError::Read(_))), "{result:?}");
+            assert!(!segment.join("ingest.json").is_file());
+            let aside = fs::read_dir(&segment)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .find(|path| path.to_string_lossy().contains(SET_ASIDE_MARKER))
+                .expect("the prior record is kept");
+            assert!(!damaged || fs::read(aside).unwrap() == DAMAGED);
+        }
+    }
+
+    #[test]
+    fn a_later_file_and_a_repeat_after_offload_keep_every_entry() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let file = |name: &str, bytes: &'static [u8]| IngestFile {
+            name: ContentName::new(name).unwrap(),
+            bytes,
+        };
+        let send = |files: &[IngestFile<'_>]| {
+            let resolved = resolve_ingest(dir.path(), "20260804", "device", "120000_1", files);
+            let Resolution::Apply(plan) = resolved.unwrap() else {
+                panic!("expected apply plan");
+            };
+            let applied = apply_plan(&plan, files).unwrap();
+            let bytes = fs::read(applied.segment.path().join("ingest.json")).unwrap();
+            let value: Value = serde_json::from_slice(&bytes).unwrap();
+            (applied, value["files"].clone())
+        };
+        let (_, first) = send(&[file("audio.flac", b"sound")]);
+        let both = [file("audio.flac", b"sound"), file("notes.json", b"{}")];
+        let (applied, second) = send(&both);
+        assert_eq!(second["audio.flac"], first["audio.flac"]);
+        assert_eq!(second.as_object().unwrap().len(), 2);
+
+        // Offload takes the original once its transcript shows it was used.
+        let segment = applied.segment.path();
+        fs::write(
+            segment.join("audio.jsonl"),
+            json!({"_solstone_processing":{"schema":"solstone.processing.v1","state":"analyzed","handler":"transcribe","input_size":5}}).to_string()
+                + "\nsecond\n",
+        )
+        .unwrap();
+        fs::remove_file(segment.join("audio.flac")).unwrap();
+        let (repeat, third) = send(&[file("audio.flac", b"sound")]);
+        assert_eq!(repeat.files[0].disposition, AppliedDisposition::AlreadyHeld);
+        assert_eq!(third, second);
+        assert!(!segment.join("audio.flac").exists());
+    }
 
     #[test]
     fn merge_preserves_other_entries_and_skips_unwritten_files() {

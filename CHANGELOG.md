@@ -97,6 +97,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the sources view, photos and photo folders now say that your journal keeps a small copy of each photo, so if you delete the original, only the small copy is left. a folder where you chose to keep originals doesn't say so. on the items view, a photo kept only as a small copy now says so beside its size.
 - on the items view, words read in a photo now have their own heading, "text in the photo". before, they ran on from the description behind a "visible text" label.
 - on the items view, a long file name no longer runs past the edge.
+- in the terminal, `solstone journal doctor` could say your journal can't read a day when notes or other files from a synced folder came in a few minutes apart. nothing was missing from your journal. that day no longer shows as a problem.
 
 ## [2.0.121] - 2026-12-25
 

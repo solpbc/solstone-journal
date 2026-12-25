@@ -4,16 +4,30 @@
 //! Read-only, replay-safe device-ingest listing assembly.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
+use std::fs::{self, File};
+use std::io::{self, Read};
 use std::path::Path;
 
 use serde_json::{Map, Value};
+use sha2::{Digest, Sha256};
 use solstone_core_callosum::{DeviceIngestEvent, read_device_ingest_events};
+use solstone_core_format::folder::{
+    DOCUMENT_TRANSCRIPT_FILE, FOLDER_TRANSCRIPT_FILE, is_folder_source_name,
+};
+use solstone_core_format::obsidian::NOTE_TRANSCRIPT_FILE;
 use solstone_core_ingest_resolve::SegmentTerminalProof;
 use solstone_core_segment::{
     ContentName, SegmentDir, StreamVisibilityIndex, TerminalProofVerifier,
     is_safe_stream_component, list_stream_segments, receipt_cids_for_stream,
 };
+
+/// Files a watched-folder upload adds its text to the end of. Each upload
+/// records the whole file, so two in one window leave two records of one name.
+const FOLDER_APPENDED_FILES: [&str; 3] = [
+    NOTE_TRANSCRIPT_FILE,
+    DOCUMENT_TRANSCRIPT_FILE,
+    FOLDER_TRANSCRIPT_FILE,
+];
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub(crate) enum FileStatus {
@@ -165,6 +179,8 @@ pub(crate) fn merge_day_listing(
         let accumulator = by_segment
             .entry((event.segment.clone(), event.stream.clone()))
             .or_default();
+        // Every record in a stream carries that stream's one source.
+        accumulator.from_folder = is_folder_source_name(&event.source);
         for file in event.files {
             let entry = project_event_file(journal_root, day, &event.stream, &event.segment, file)?;
             accumulator.insert(entry);
@@ -172,7 +188,12 @@ pub(crate) fn merge_day_listing(
         // DeviceIngestEvent carries no segment_original equivalent; do not infer one.
     }
     let mut physical_segments = Vec::new();
-    for ((segment, stream), accumulator) in by_segment {
+    for ((segment, stream), mut accumulator) in by_segment {
+        if accumulator.from_folder {
+            let directory = SegmentDir::resolve(journal_root, day, &segment, &stream)
+                .map_err(|_| ListingError::JournalRead)?;
+            accumulator.settle_folder_appends(directory.path());
+        }
         let original_key = accumulator.original_key.clone();
         let files = accumulator.reduce_effective_names()?;
         if !files.is_empty() {
@@ -336,6 +357,7 @@ fn resolve_file_status(
 #[derive(Default)]
 struct SegmentAccumulator {
     original_key: Option<String>,
+    from_folder: bool,
     // Held-wins is a safer generalization of the Python reference's
     // last-write-wins behavior, not an equivalent behavior across streams.
     by_identity: BTreeMap<(String, String), ListingFile>,
@@ -351,6 +373,35 @@ impl SegmentAccumulator {
             }
             _ => {
                 self.by_identity.insert(key, entry);
+            }
+        }
+    }
+
+    /// Keep only the longest record of a file that folder uploads added to, once
+    /// the file itself shows that every record of it describes its start. The
+    /// records are left alone, and so ambiguous, when it can't show that.
+    fn settle_folder_appends(&mut self, segment: &Path) {
+        for name in FOLDER_APPENDED_FILES {
+            let mut records = self
+                .by_identity
+                .values()
+                .filter(|entry| entry.name == name)
+                .map(|entry| (entry.size, entry.sha256.clone()))
+                .collect::<Vec<_>>();
+            if records.len() < 2 {
+                continue;
+            }
+            records.sort();
+            match starts_with_each(&segment.join(name), &records) {
+                Ok(true) => {
+                    let longest = &records[records.len() - 1].1;
+                    self.by_identity
+                        .retain(|(written, sha256), _| written != name || sha256 == longest);
+                }
+                Ok(false) => {}
+                Err(error) => {
+                    log::warn!("cannot check {name} against its upload records: {error}");
+                }
             }
         }
     }
@@ -385,12 +436,28 @@ impl SegmentAccumulator {
     }
 }
 
+/// Whether the first `size` bytes of `path` have the given SHA-256, for every
+/// record, shortest first. Reads the file once and no further than the longest.
+fn starts_with_each(path: &Path, records: &[(u64, String)]) -> io::Result<bool> {
+    let mut file = File::open(path)?;
+    let mut hasher = Sha256::new();
+    let mut read = 0;
+    for (size, sha256) in records {
+        read += io::copy(&mut file.by_ref().take(size - read), &mut hasher)?;
+        if read != *size || format!("{:x}", hasher.clone().finalize()) != *sha256 {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
 #[cfg(test)]
 #[allow(clippy::disallowed_methods, clippy::disallowed_types)]
 mod tests {
     use std::fs;
 
     use serde_json::Map;
+    use sha2::{Digest, Sha256};
     use solstone_core_callosum::{
         DeviceIngestEvent, DurableEvent, FileDescriptor, append_durable_event,
     };
@@ -403,6 +470,7 @@ mod tests {
     use super::{
         FileStatus, ListingError, ListingFile, SegmentAccumulator, listing_files_json,
         merge_day_listing, native_events, resolve_file_status, segment_events, segment_item_json,
+        starts_with_each,
     };
 
     const DAY: &str = "20261004";
@@ -694,6 +762,133 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    /// List one window whose upload records are `recorded`, each the whole of
+    /// `name` as it stood then, over the file as it stands now.
+    fn list_window(
+        source: &str,
+        name: &str,
+        on_disk: Option<&[u8]>,
+        recorded: &[&[u8]],
+    ) -> Result<Vec<(u64, String)>, ListingError> {
+        let dir = tempfile::TempDir::new().unwrap();
+        plant_file(dir.path(), "folder", "120000_300", "photo.png", b"image");
+        if let Some(bytes) = on_disk {
+            plant_file(dir.path(), "folder", "120000_300", name, bytes);
+        }
+        let mut events = recorded
+            .iter()
+            .map(|bytes| {
+                let file = descriptor(name, name, bytes.len() as u64, &digest(bytes));
+                event("folder", "120000_300", vec![file])
+            })
+            .collect::<Vec<_>>();
+        events.push(event(
+            "folder",
+            "120000_300",
+            vec![descriptor("photo.png", "photo.png", 5, &digest(b"image"))],
+        ));
+        for event in &mut events {
+            event.source = source.to_owned();
+        }
+        let mut listing = merge_day_listing(dir.path(), DAY, events)?;
+        assert_eq!(listing.segments.len(), 1);
+        let mut files = listing.segments.remove(0).files;
+        assert_eq!(files.pop().unwrap().name, "photo.png");
+        assert!(files.iter().all(|file| file.name == name));
+        Ok(files.into_iter().map(|f| (f.size, f.sha256)).collect())
+    }
+
+    fn digest(bytes: &[u8]) -> String {
+        format!("{:x}", Sha256::digest(bytes))
+    }
+
+    const FOLDER: &str = "folder_0123456789ab";
+    const NOTES: &str = "note_transcript.md";
+    const ONE: &[u8] = b"plum";
+    const TWO: &[u8] = b"plum\n\nquince";
+    const THREE: &[u8] = b"plum\n\nquince\n\nmedlar";
+
+    #[test]
+    fn records_of_a_growing_folder_file_list_as_the_longest() {
+        for name in [NOTES, "document_transcript.md", "folder_transcript.jsonl"] {
+            for (on_disk, recorded, expected) in [
+                (THREE, &[ONE, TWO, THREE][..], THREE),
+                (THREE, &[THREE, ONE, TWO, ONE][..], THREE),
+                // An upload stopped after its text landed and before its record.
+                (THREE, &[ONE, TWO][..], TWO),
+            ] {
+                assert_eq!(
+                    list_window(FOLDER, name, Some(on_disk), recorded).expect("listed"),
+                    [(expected.len() as u64, digest(expected))]
+                );
+            }
+            // Text whose only record never landed isn't listed, and the day still is.
+            let unrecorded = list_window(FOLDER, name, Some(ONE), &[]).expect("listed");
+            assert!(unrecorded.is_empty());
+        }
+    }
+
+    #[test]
+    fn records_the_folder_file_does_not_bear_out_stay_ambiguous() {
+        let pear: &[u8] = b"pear";
+        let plum_medlar: &[u8] = b"plum\n\nmedlar";
+        for (case, source, name, on_disk, recorded) in [
+            ("same size", FOLDER, NOTES, Some(ONE), &[ONE, pear][..]),
+            ("first", FOLDER, NOTES, Some(TWO), &[pear, TWO]),
+            (
+                "middle",
+                FOLDER,
+                NOTES,
+                Some(THREE),
+                &[ONE, plum_medlar, THREE],
+            ),
+            ("last", FOLDER, NOTES, Some(TWO), &[ONE, plum_medlar]),
+            ("shorter file", FOLDER, NOTES, Some(ONE), &[ONE, TWO]),
+            ("missing file", FOLDER, NOTES, None, &[ONE, TWO]),
+            ("another source", "browser", NOTES, Some(TWO), &[ONE, TWO]),
+            ("another file", FOLDER, "a.png", Some(TWO), &[ONE, TWO]),
+        ] {
+            assert!(
+                matches!(
+                    list_window(source, name, on_disk, recorded),
+                    Err(ListingError::AmbiguousName)
+                ),
+                "{case}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_record_longer_than_the_folder_file_is_not_borne_out_by_its_digest() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let path = dir.path().join(NOTES);
+        fs::write(&path, TWO).unwrap();
+        let records = |longest: usize| [(4, digest(ONE)), (longest as u64, digest(TWO))];
+        assert!(starts_with_each(&path, &records(TWO.len())).unwrap());
+        assert!(!starts_with_each(&path, &records(TWO.len() + 1)).unwrap());
+    }
+
+    #[test]
+    fn a_folder_file_that_cannot_be_read_stays_ambiguous() {
+        let dir = tempfile::TempDir::new().unwrap();
+        let segment = dir
+            .path()
+            .join(format!("chronicle/{DAY}/folder/120000_300"));
+        fs::create_dir_all(segment.join(NOTES)).unwrap();
+        let events = [ONE, TWO]
+            .map(|bytes| {
+                let file = descriptor(NOTES, NOTES, bytes.len() as u64, &digest(bytes));
+                let mut event = event("folder", "120000_300", vec![file]);
+                event.source = FOLDER.to_owned();
+                event
+            })
+            .to_vec();
+        assert!(matches!(
+            merge_day_listing(dir.path(), DAY, events),
+            Err(ListingError::AmbiguousName)
+        ));
     }
 
     #[test]

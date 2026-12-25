@@ -1829,6 +1829,145 @@ async fn folder_retry_after_notification_failure_preserves_interleaved_edits_onc
     assert_eq!(doc.matches("second paragraph").count(), 1, "{doc}");
 }
 
+/// One upload into `segment` of a single file, sent as `kind`.
+async fn send_folder_file(
+    app: &Router,
+    segment: &str,
+    clock: &str,
+    kind: &str,
+    (name, bytes): (&str, &[u8]),
+) -> (StatusCode, Value) {
+    let at = format!("2026-11-27T{clock}Z");
+    let line = json!({
+        "v":1,"event":"added","path":name,"at":at,"observed_at":at,
+        "kind_hint":kind,"content_hash":sha256(bytes),"part":name
+    });
+    let meta = json!({"v":1,"id":"letters","name":"letters","kinds":[kind]});
+    post_folder(app, "20261127", segment, meta, &[line], &[(name, bytes)]).await
+}
+
+async fn folder_day(app: &Router) -> (StatusCode, Value) {
+    let uri = "/app/devices/ingest/segments/20261127?source=folder";
+    call_json(app, Method::GET, uri, None).await
+}
+
+fn listed(name: &str, bytes: &[u8]) -> Value {
+    json!([{"name":name,"size":bytes.len(),"sha256":sha256(bytes),"status":"present"}])
+}
+
+#[tokio::test]
+async fn a_day_lists_a_folder_file_that_two_uploads_added_to() {
+    let cue = |text: &str| format!("1\n00:00:05,400 --> 00:00:08,500\n{text}\n").into_bytes();
+    for (kind, ext, target, texts) in [
+        (
+            "notes",
+            "md",
+            "note_transcript.md",
+            [b"plum".to_vec(), b"quince".to_vec(), b"medlar".to_vec()],
+        ),
+        (
+            "documents",
+            "txt",
+            "document_transcript.md",
+            [b"plum".to_vec(), b"quince".to_vec(), b"medlar".to_vec()],
+        ),
+        (
+            "transcripts",
+            "srt",
+            "folder_transcript.jsonl",
+            [cue("plum"), cue("quince"), cue("medlar")],
+        ),
+    ] {
+        let dir = journal();
+        let app = test_app(dir.path(), Arc::default(), FakePdfReader::ok("unused"));
+        let [first, second, neighbor] = texts;
+        for (segment, clock, name, bytes) in [
+            ("120000_300", "12:01:00", format!("a.{ext}"), &first),
+            ("120000_300", "12:02:00", format!("b.{ext}"), &second),
+            ("120500_300", "12:06:00", format!("c.{ext}"), &neighbor),
+        ] {
+            let (status, body) = send_folder_file(&app, segment, clock, kind, (&name, bytes)).await;
+            assert_eq!(status, StatusCode::OK, "{kind}: {body}");
+        }
+        let day = dir.path().join("chronicle/20261127");
+        let merged_dir = find_segment_dir(&day, "120000_300");
+        let merged = fs::read(merged_dir.join(target)).unwrap();
+        let text = String::from_utf8(merged.clone()).unwrap();
+        assert!(text.contains("plum") && text.contains("quince"), "{text}");
+        // Nothing but the receipts is left to explain the file.
+        let proofs = fs::read_dir(merged_dir.join(".folder-merge")).unwrap();
+        assert_eq!(proofs.count(), 0);
+        // The receipts name this folder's own stream source, not the wire one.
+        let receipts = solstone_core_callosum::read_device_ingest_events(&merged_dir)
+            .unwrap()
+            .records;
+        let source = solstone_core_format::folder::folder_stream_source("letters");
+        assert_eq!(receipts.len(), 2);
+        assert!(receipts.iter().all(|receipt| receipt.source == source));
+
+        let (status, listing) = folder_day(&app).await;
+        assert_eq!(status, StatusCode::OK, "{kind}: {listing}");
+        let alone = fs::read(find_segment_dir(&day, "120500_300").join(target)).unwrap();
+        assert_eq!(
+            listing["items"],
+            json!([
+                {"key":"120000_300","files":listed(target, &merged)},
+                {"key":"120500_300","files":listed(target, &alone)},
+            ]),
+            "{kind}"
+        );
+        let faults = crate::health::device_day_listing_faults(dir.path(), 1).unwrap();
+        assert_eq!(faults, Some(Vec::new()), "{kind}");
+    }
+}
+
+#[tokio::test]
+async fn a_folder_upload_sent_again_after_another_joined_its_file_lists_once() {
+    let dir = journal();
+    let notifier = Arc::new(RecordingNotifier::default());
+    let app = test_app(dir.path(), notifier.clone(), FakePdfReader::ok("unused"));
+    let interrupt = |yes| {
+        notifier
+            .fail_next
+            .store(yes, std::sync::atomic::Ordering::SeqCst)
+    };
+    let send = |clock: &'static str, name: &'static str| {
+        let app = app.clone();
+        async move {
+            send_folder_file(&app, "120000_300", clock, "notes", (name, name.as_bytes())).await
+        }
+    };
+    let target = dir.path().join("chronicle/20261127");
+    let target = || find_segment_dir(&target, "120000_300").join("note_transcript.md");
+    // The receipt lands, then the upload fails before it is acknowledged.
+    interrupt(true);
+    let (status, _) = send("12:01:00", "plum.md").await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+    let alone = fs::read(target()).unwrap();
+    assert_eq!(
+        folder_day(&app).await.1["items"][0]["files"],
+        listed("note_transcript.md", &alone)
+    );
+    for (clock, name) in [("12:02:00", "quince.md"), ("12:01:00", "plum.md")] {
+        let (status, body) = send(clock, name).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let whole = fs::read(target()).unwrap();
+        assert!(whole.len() > alone.len());
+        let (status, listing) = folder_day(&app).await;
+        assert_eq!(status, StatusCode::OK, "{listing}");
+        assert_eq!(listing["total"], 1);
+        assert_eq!(
+            listing["items"][0]["files"],
+            listed("note_transcript.md", &whole)
+        );
+    }
+    let text = fs::read_to_string(target()).unwrap();
+    assert_eq!(
+        text.matches("plum.md").count(),
+        text.matches("quince.md").count()
+    );
+}
+
 #[tokio::test]
 async fn folder_declared_transcript_uses_its_observed_layout_and_refuses_unrelated_tables() {
     let dir = journal();
