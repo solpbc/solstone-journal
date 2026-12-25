@@ -1515,6 +1515,42 @@ fn mark_does_not_change_marks_owned_by_other_classes() {
     );
 }
 
+/// Settings builds its list through this verb.
+#[test]
+fn mark_proposes_once_the_register_has_held_an_offload_offer() {
+    let bed = Bed::new("mark-version-two");
+    bed.proven_segment(
+        "20260701",
+        "field.audio",
+        "070000_17",
+        "2026-07-01T00:00:00Z",
+    );
+    fs::create_dir(bed.journal().join("health")).unwrap();
+    fs::write(
+        bed.journal().join("health/retention-marks.json"),
+        r#"{"version":2,"marks":{}}"#,
+    )
+    .unwrap();
+    let output = bed.run(
+        "mark",
+        &[
+            "--journal",
+            bed.journal().to_str().unwrap(),
+            "--today",
+            "2026-08-06",
+            "--now",
+            "2026-08-06T00:00:00Z",
+            "--policy",
+            &armed_policy(),
+        ],
+    );
+    let body = receipt(&output);
+    assert_eq!(output.status.code(), Some(0), "{body}");
+    assert_eq!(body["marks"]["version"], 2);
+    assert_eq!(body["marks"]["marks"].as_object().unwrap().len(), 1);
+    assert_eq!(register_json(&bed), body["marks"]);
+}
+
 #[test]
 fn marks_refuses_unsupported_and_unknown_register_shapes() {
     for version in [1, 2] {

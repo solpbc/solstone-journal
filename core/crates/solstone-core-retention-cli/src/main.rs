@@ -58,9 +58,9 @@ use solstone_core_retention::logs::{
     CLASSES, COMPACTABLE, Compaction, EntryKind, Kept, LogPlan, LogPolicy, day_key,
     plan as plan_logs, plan_compactions,
 };
+use solstone_core_retention::mark_mutation::reconcile_policy;
 use solstone_core_retention::marks::{
-    Failure, MarkId, RemovalClass, decline, load, preflight, reconcile, reconcile_recovered,
-    record_failure,
+    Failure, MarkId, RemovalClass, decline, load, preflight, reconcile_recovered, record_failure,
 };
 use solstone_core_retention::oplog_retention::{OplogRetentionPlan, plan_oplog_retention};
 use solstone_core_retention::original_deletion::RawReleaseClass;
@@ -1179,33 +1179,12 @@ fn run_mark(args: &Args) -> ExitCode {
             EXIT_REFUSED,
         );
     }
-    let mut proposals = plan
+    let proposals = plan
         .candidates
         .iter()
         .map(solstone_core_retention::sweep::Candidate::proposal)
         .collect::<Vec<_>>();
-    if !plan.unreadable_days.is_empty() {
-        let register = match load(&journal) {
-            Ok(register) => register,
-            Err(error) => {
-                return emit(
-                    serde_json::json!({ "ok": false, "verb": "mark", "error": error.to_string() }),
-                    EXIT_REFUSED,
-                );
-            }
-        };
-        proposals.extend(
-            register
-                .marks
-                .values()
-                .filter(|mark| {
-                    mark.class == RemovalClass::PolicyRawRelease
-                        && plan.unreadable_days.contains(&mark.target.day)
-                })
-                .map(|mark| (mark.target.clone(), mark.proposal.clone())),
-        );
-    }
-    match reconcile(&journal, RemovalClass::PolicyRawRelease, &proposals, now) {
+    match reconcile_policy(&journal, &proposals, &plan.unreadable_days, now, &|| Ok(())) {
         Ok(register) => emit(
             serde_json::json!({ "ok": true, "verb": "mark", "marks": register, "plan": plan_json(&plan) }),
             EXIT_OK,
