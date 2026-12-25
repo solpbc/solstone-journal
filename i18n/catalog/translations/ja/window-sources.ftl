@@ -26,7 +26,7 @@ journal.setup.name.error.placeholder = 一般的なラベルではなく、ふ�
 
 journal.setup.name.error.required = ジャーナルで使う名前を入力してください。
 
-journal.setup.name.help = ジャーナルはこれを要約と文字起こしに使い、どの声が自分のものかを見分けます。設定でいつでも変更できます。
+journal.setup.name.help = この名前は、ジャーナルの要約と文字起こしに使われるほか、どれが自分の声かを見分けるためにも使われます。設定でいつでも変更できます。
 
 journal.setup.name.label = 名前
 
@@ -58,7 +58,7 @@ journal.window.handoff.sme.outcome.guidance.network.error = services.solstone.ap
 
 journal.window.handoff.sme.outcome.guidance.revoked = 準備ができたら、もう一度お試しください。
 
-journal.window.handoff.spl.outcome.guidance.expired = このオンにするためのリンクはもう有効ではありません。新しい手続きを開始してください。
+journal.window.handoff.spl.outcome.guidance.expired = オンにするためのこのリンクは、もう有効ではありません。新しい手続きを開始してください。
 
 journal.window.handoff.spl.outcome.guidance.local.error = ローカルのサービス状態を書き込めませんでした。ジャーナルの権限を確認して、もう一度お試しください。
 
@@ -126,11 +126,11 @@ journal.window.shell.error.view.must.be.a.string = viewは文字列でなけれ�
 
 journal.window.shell.error.your.settings.couldn.t.be.read = 設定を読み取れませんでした。
 
-journal.window.shell.guard.authorization.revoked = ペアリング済みデバイスは取り消されていたため、使用できませんでした。
+journal.window.shell.guard.authorization.revoked = そのペアリング済みデバイスは取り消されていたため、使用できませんでした。
 
 journal.window.shell.guard.authorization.revoked.detail = ペアリング済みデバイスが取り消されました
 
-journal.window.shell.guard.authorization.unavailable.detail = ペアリング済みデバイスの認証が利用できません
+journal.window.shell.guard.authorization.unavailable.detail = ペアリング済みデバイスの承認は利用できません
 
 journal.window.shell.guard.authorization.unavailable.mac = ジャーナルは、どのデバイスとペアリングされているかを確認できませんでした。続く場合は、ジャーナルが動いているmacでjournalアプリのjournalメニューから管理者のターミナルを開き、`{ $slot1 }`を実行してください。
 
@@ -194,11 +194,11 @@ journal.window.shell.status = 状態
 
 journal.window.shell.status.details = ジャーナルの状態の詳細
 
-journal.window.shell.status.silent.devices = { $count }{ $slot1 }台のデバイスから最近データが追加されていません
+journal.window.shell.status.silent.devices = { $slot1 }{ $count }台のデバイスから最近データが追加されていません
 
 journal.window.shell.technical.details = 技術的な詳細
 
-journal.window.shell.title = ジャーナル
+journal.window.shell.title = journal
 
 journal.window.shell.update.link = ジャーナルのアップデート方法
 
@@ -208,13 +208,13 @@ journal.window.shell.version = バージョン
 
 journal.window.shell.version.unknown = バージョン不明
 
-journal.window.shell.views = 表示
+journal.window.shell.views = 画面
 
 journal.window.sources.bluesky.acct.details.summary = アカウントの詳細
 
 journal.window.sources.bluesky.acct.details.with.unsupported = アカウントの詳細 · 取り込まれないコレクション（{ $count }件）
 
-journal.window.sources.bluesky.acct.did.note = ハンドル名を変更したりホストを移動したりしても、この固定IDを追います。
+journal.window.sources.bluesky.acct.did.note = ハンドルを変更したりサーバーを移動したりしても、この変わらないIDを使い続けます。
 
 journal.window.sources.bluesky.action.change = 取り込む内容を変更
 
@@ -240,7 +240,7 @@ journal.window.sources.bluesky.catalog.desc = BlueskyとAtmosphereアカウン�
 
 journal.window.sources.bluesky.confirm.action.cancel = 追加せずにキャンセル
 
-journal.window.sources.bluesky.confirm.action.future = アカウントを追加して今後分から始める
+journal.window.sources.bluesky.confirm.action.future = アカウントを追加して今後の分から始める
 
 journal.window.sources.bluesky.confirm.action.history = アカウントを追加して履歴を取り込む
 
@@ -266,27 +266,27 @@ journal.window.sources.bluesky.confirm.est.thought.count = { $quantity ->
    *[other] 思考{ $count }回
 }
 
-journal.window.sources.bluesky.confirm.est.unknown.before = アカウントの履歴を読み取るにつれて、ジャーナルは区間、日数、思考の回数を集計します。過去の履歴は今日の処理に譲り、一時停止できるページ:
+journal.window.sources.bluesky.confirm.est.unknown.before = アカウントの履歴を読み取るにつれて、ジャーナルは区間、日数、思考の回数を集計します。過去の履歴より今日の処理が優先されます。一時停止できるページ:
 
-journal.window.sources.bluesky.confirm.est.unknown.gloss = アカウントの履歴を読み取るにつれて、ジャーナルは区間、日数、思考の回数を集計します。過去の履歴は今日の処理に譲り、状態ページで一時停止できます。
+journal.window.sources.bluesky.confirm.est.unknown.gloss = アカウントの履歴を読み取るにつれて、ジャーナルは区間、日数、思考の回数を集計します。今日の処理が優先され、過去の履歴の処理は状態ページで一時停止できます。
 
 journal.window.sources.bluesky.confirm.est.unknown.title = 見積もりはまだ不明です
 
 journal.window.sources.bluesky.confirm.fact.account = アカウント
 
-journal.window.sources.bluesky.confirm.fact.did = 固定ID
+journal.window.sources.bluesky.confirm.fact.did = 変わらないID
 
 journal.window.sources.bluesky.confirm.fact.host = アカウントのサーバー
 
 journal.window.sources.bluesky.confirm.fact.signin = サインイン
 
-journal.window.sources.bluesky.confirm.fact.signin.val = 本人確認を検証済み
+journal.window.sources.bluesky.confirm.fact.signin.val = 本人確認済み
 
 journal.window.sources.bluesky.confirm.group.reactions = リアクション
 
 journal.window.sources.bluesky.confirm.group.writing = 投稿と記事
 
-journal.window.sources.bluesky.confirm.host.limit = アカウントのサーバーに保管されているのは現在存在するものだけです。最初の読み取り前に削除された投稿、いいねを取り消した項目、確認の合間に行われた以前の変更は復旧できません。
+journal.window.sources.bluesky.confirm.host.limit = アカウントのサーバーに保管されているのは現在存在するものだけです。最初の読み取り前に削除された投稿、いいねを取り消した項目、確認と確認の間にあった途中の変更は復元できません。
 
 journal.window.sources.bluesky.confirm.kinds.err = 取り込む種類を1つ以上選んでください。
 
@@ -294,7 +294,7 @@ journal.window.sources.bluesky.confirm.kinds.heading = 取り込む内容
 
 journal.window.sources.bluesky.confirm.range.all.sub = 選んだ種類のうち現在残っているすべての項目
 
-journal.window.sources.bluesky.confirm.range.future = 今後分のみ
+journal.window.sources.bluesky.confirm.range.future = 今後の分のみ
 
 journal.window.sources.bluesky.confirm.range.future.sub = 確定した時点から始まります。それより前の項目と過去の日付の項目は含めません
 
@@ -304,7 +304,7 @@ journal.window.sources.bluesky.confirm.unsupported.body = ジャーナルは次�
 
 journal.window.sources.bluesky.confirm.unsupported.summary = 取り込まれないほかのコレクション（{ $count }件）
 
-journal.window.sources.bluesky.confirm.verified.heading = アカウントを確認しました
+journal.window.sources.bluesky.confirm.verified.heading = アカウントを検証しました
 
 journal.window.sources.bluesky.confirm.verified.note = まだジャーナルには何も追加されていません。下で取り込む内容を選んでください。
 
@@ -316,7 +316,7 @@ journal.window.sources.bluesky.connect.another.note = 接続したアカウン�
 
 journal.window.sources.bluesky.connect.field.hint = Blueskyのハンドル、独自ドメイン、セルフホストのAtmosphereアカウント（またはdid:plc / did:web ID）で使えます。
 
-journal.window.sources.bluesky.connect.field.label = ハンドルまたは固定ID
+journal.window.sources.bluesky.connect.field.label = ハンドルまたは変わらないID
 
 journal.window.sources.bluesky.connect.field.placeholder = you.bsky.socialまたは独自ドメイン
 
@@ -352,15 +352,15 @@ journal.window.sources.bluesky.err.expired = そのサインインの試行は�
 
 journal.window.sources.bluesky.err.identity = サインインしたアカウントが{ $handle }と一致しませんでした。ジャーナルには何も追加されていません。
 
-journal.window.sources.bluesky.err.load = 現在Blueskyアカウントを読み込めませんでした。もう一度お試しください。
+journal.window.sources.bluesky.err.load = 現在、Blueskyアカウントを読み込めません。もう一度お試しください。
 
-journal.window.sources.bluesky.err.network = 現在アカウントのサーバーに接続できませんでした。接続を確認して、もう一度お試しください。
+journal.window.sources.bluesky.err.network = 現在、アカウントのサーバーに接続できません。接続を確認して、もう一度お試しください。
 
 journal.window.sources.bluesky.err.notfound = { $handle }のAtmosphereアカウントが見つかりませんでした。スペルを確認するか、完全なドメインを試してください。
 
 journal.window.sources.bluesky.err.scope = サインインから本人確認のみの権限が返らなかったため、ジャーナルには何も追加されていません。もう一度お試しください。
 
-journal.window.sources.bluesky.err.storage = ジャーナルに保存できませんでした。ジャーナルに空き容量があるか確認して、もう一度お試しください。
+journal.window.sources.bluesky.err.storage = ジャーナルに保存できませんでした。ジャーナルに空き容量があることを確認して、もう一度お試しください。
 
 journal.window.sources.bluesky.err.unsupported = そのアカウントのサーバーは標準のAtmosphereサインインに対応していません。
 
@@ -370,7 +370,7 @@ journal.window.sources.bluesky.fact.counts = 投稿（{ $posts }） · 記事（
 
 journal.window.sources.bluesky.fact.in.journal = ジャーナル内
 
-journal.window.sources.bluesky.fact.last.check = 最後の正常な確認
+journal.window.sources.bluesky.fact.last.check = 最後に成功した確認
 
 journal.window.sources.bluesky.fact.last.check.none = まだ完了していません
 
@@ -384,7 +384,7 @@ journal.window.sources.bluesky.fact.since = { $date }以降
 
 journal.window.sources.bluesky.footer.edits = ジャーナルにすでにある投稿または記事が編集されると、ここでも更新されます。一度取り込まれた項目は、Blueskyまたはアカウントのサーバーで削除または取り消されてもジャーナルに残ります。
 
-journal.window.sources.bluesky.footer.trash = 投稿、記事、アクションをジャーナルから削除するには、記憶画面でその日を開き、ゴミ箱に移動してください。削除した項目は今後の同期では戻りません。
+journal.window.sources.bluesky.footer.trash = 投稿、記事、アクションをジャーナルから削除するには、記憶画面で該当する日からその項目を開き、ゴミ箱に移動してください。削除した項目は今後の同期では戻りません。
 
 journal.window.sources.bluesky.kind.article = Standard.siteの記事
 
@@ -454,13 +454,13 @@ journal.window.sources.bluesky.row.syncing.count = { $quantity ->
    *[other] { $account }: これまでに{ $count }件を取り込んでいます。
 }
 
-journal.window.sources.bluesky.row.syncing.link = 状態ページで過去の履歴を見る
+journal.window.sources.bluesky.row.syncing.link = 状態ページで過去の履歴の進行状況を見る
 
 journal.window.sources.bluesky.row.syncing.of.count = { $quantity ->
    *[other] { $account }: { $total }件中{ $done }件を取り込んでいます。
 }
 
-journal.window.sources.bluesky.state.attn.account = { $account }の公開レコードをサーバーから読み取れませんでした。現在のサーバーでアカウントが有効で接続できるか確認するか、アカウントを再検証してください。ジャーナルにすでにある項目は残ります。
+journal.window.sources.bluesky.state.attn.account = { $account }の公開レコードをサーバーから読み取れませんでした。アカウントが有効で、現在のサーバーで接続できることを確認するか、アカウントを再検証してください。ジャーナルにすでにある項目は残ります。
 
 journal.window.sources.bluesky.state.attn.account.short = { $account }の公開レコードをサーバーから読み取れませんでした。
 
@@ -468,9 +468,9 @@ journal.window.sources.bluesky.state.attn.host = 最近の確認で{ $pds }に�
 
 journal.window.sources.bluesky.state.attn.host.short = 最近の確認で{ $pds }に接続できませんでした。
 
-journal.window.sources.bluesky.state.attn.storage = ジャーナルは{ $account }からの新しい項目を保存できませんでした。ジャーナルに空き容量があるか確認してください。ジャーナルにすでにある項目は残ります。
+journal.window.sources.bluesky.state.attn.storage = ジャーナルは{ $account }からの新しい項目を保存できませんでした。ジャーナルに空き容量があることを確認してください。ジャーナルにすでにある項目は残ります。
 
-journal.window.sources.bluesky.state.attn.storage.short = { $account }からの新しい項目を保存できませんでした。ジャーナルに空き容量があるか確認してください。
+journal.window.sources.bluesky.state.attn.storage.short = { $account }からの新しい項目を保存できませんでした。ジャーナルに空き容量があることを確認してください。
 
 journal.window.sources.bluesky.state.empty = 接続済みで最新の状態です。このアカウントに該当する項目はこれまでに0件です。
 
@@ -500,11 +500,11 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
    *[other] レコード{ $count }件を読み取れなかったためスキップしました。
 }
 
-journal.window.sources.bluesky.trust.b1 = ジャーナルはアカウントの管理権を確認するため、本人確認のサインインだけを求めます。サインインのトークンは同期には保存されません。
+journal.window.sources.bluesky.trust.b1 = ジャーナルはアカウントの管理権を確認するため、本人確認のサインインだけを求めます。サインインのトークンを同期のために残すことはありません。
 
 journal.window.sources.bluesky.trust.b2 = 投稿、アップロード、ダイレクトメッセージの送信、体験の共有を行う権限は求めません。体験の共有は別になっており、どちらの接続を解除してももう一方は動き続けます。
 
-journal.window.sources.bluesky.trust.b3 = 検証が終わると、ジャーナルはアカウントの固定IDを使ってアカウントのサーバーから公開レコードを直接読み取ります。そのため、ハンドルを変更してもサーバーを移動しても履歴はまとまったままになります。
+journal.window.sources.bluesky.trust.b3 = 検証が終わると、ジャーナルはアカウントの変わらないIDを使ってアカウントのサーバーから公開レコードを直接読み取ります。そのため、ハンドルを変更してもサーバーを移動しても履歴はまとまったままになります。
 
 journal.window.sources.bluesky.trust.b4 = アカウントのサーバーからは、ジャーナルが行う公開リクエストが見えます。取り込まれたものはすべてジャーナルに保管され、選んだモデルを使ってジャーナルが要約します。
 
@@ -522,7 +522,7 @@ journal.window.sources.bluesky.waiting.fallback.label = リダイレクト先の
 
 journal.window.sources.bluesky.waiting.fallback.submit = 検証を完了
 
-journal.window.sources.bluesky.waiting.fallback.summary = サインイン後に自動で戻りませんか？
+journal.window.sources.bluesky.waiting.fallback.summary = サインイン後に自動で戻らない場合
 
 journal.window.sources.bluesky.waiting.heading = サインインを待っています
 
@@ -700,13 +700,13 @@ journal.window.sources.discovery.group.syncs = ジャーナル同期
 
 journal.window.sources.discovery.heading = ジャーナルに追加
 
-journal.window.sources.discovery.importers.show.all = すべてのインポート機能を表示（{ $count }件）
+journal.window.sources.discovery.importers.show.all = すべてのインポート機能を表示（{ $count }個）
 
 journal.window.sources.discovery.importers.show.fewer = 人気のインポート機能を表示
 
 journal.window.sources.discovery.lede = ジャーナル同期を接続するか、ファイルをドロップするか、1回限りのインポート機能を見てみてください。
 
-journal.window.sources.discovery.load.failed = 現在ソースカタログ全体を読み込めませんでした。
+journal.window.sources.discovery.load.failed = 現在、ソースカタログ全体を読み込めません。
 
 journal.window.sources.discovery.reset = すべて表示
 
@@ -726,7 +726,7 @@ journal.window.sources.email.choose.confirm = { $quantity ->
    *[other] { $count }件のメッセージを取り込む
 }
 
-journal.window.sources.email.choose.estimate.gloss1 = 近い時刻に送信されたメッセージは同じ1個の区間に入ります。
+journal.window.sources.email.choose.estimate.gloss1 = 近い時刻に送信されたメッセージは、同じ区間に入ります。
 
 journal.window.sources.email.choose.estimate.gloss2 = 過去のメールは今日のアクティビティのあとで新しい順に処理されます。状態ページでいつでも一時停止または再開できます。
 
@@ -778,7 +778,7 @@ journal.window.sources.email.connect.guide.step3 = 16文字のパスワードを
 
 journal.window.sources.email.connect.help.body = アプリ パスワードを作成するには、Googleの2段階認証プロセスが必要です。また、セキュリティキーのみを使うアカウント、高度な保護機能プログラムに登録されたアカウント、Google Workspaceで管理されている一部の職場または学校のアカウントでは、Googleがアプリ パスワードをオフにしています。IMAPでGmailに接続するにはアプリ パスワードが必要です。
 
-journal.window.sources.email.connect.help.body.offer = アプリ パスワードを作成するには、Googleの2段階認証プロセスが必要です。また、セキュリティキーのみを使うアカウント、高度な保護機能プログラムに登録されたアカウント、Google Workspaceで管理されている一部の職場または学校のアカウントでは、Googleがアプリ パスワードをオフにしています。IMAPで接続するにはアプリ パスワードが必要です。代わりに上のGoogleでサインインをお試しください（高度な保護機能プログラムと一部のGoogle Workspaceアカウントでは、サードパーティのアプリがブロックされることがあります）。
+journal.window.sources.email.connect.help.body.offer = アプリ パスワードを作成するには、Googleの2段階認証プロセスが必要です。また、セキュリティキーのみを使うアカウント、高度な保護機能プログラムに登録されたアカウント、Google Workspaceで管理されている一部の職場または学校のアカウントでは、Googleがアプリ パスワードをオフにしています。IMAPで接続するにはアプリ パスワードが必要です。代わりに上の"Googleでサインイン"をお試しください（高度な保護機能プログラムと一部のGoogle Workspaceアカウントでは、サードパーティのアプリがブロックされることがあります）。
 
 journal.window.sources.email.connect.help.summary = Googleでアプリ パスワードが見つかりませんか？
 
@@ -832,7 +832,7 @@ journal.window.sources.email.connect.imap.trust.bullet4 = プロバイダーが�
 
 journal.window.sources.email.connect.imap.trust.surface = 通常、IMAPのパスワードまたはアプリ パスワードは、メールの送信と削除を含むメールボックスへのフルアクセスを与えます。ジャーナルは読み取るだけで、メールの送信、既読化、移動、削除は一切行いません。ジャーナルはメールサーバーに直接接続し、sol pbcはサインインと同期に関わりません。
 
-journal.window.sources.email.connect.lede = 書いたメールと、各返信が返答した元のメッセージを取り込みます。ジャーナルは最初にメールボックスをスキャンし、同期が始まる前に取り込む内容を選べるようにします。
+journal.window.sources.email.connect.lede = 自分が書いたメールと、それぞれの返信元のメッセージを取り込みます。ジャーナルは最初にメールボックスをスキャンし、同期が始まる前に取り込む内容を選べるようにします。
 
 journal.window.sources.email.connect.placeholder.email = you@gmail.com
 
@@ -876,7 +876,7 @@ journal.window.sources.email.disconnected.note.none = Gmailの接続を解除し
 
 journal.window.sources.email.disconnected.reconnect = Gmailに再接続
 
-journal.window.sources.email.disconnected.rescan = 再接続すると、ジャーナルはメールボックスをもう一度スキャンし、取り込む内容を選び直すことになります。
+journal.window.sources.email.disconnected.rescan = 再接続すると、ジャーナルがメールボックスをもう一度スキャンし、そのあと取り込む内容を選べます。
 
 journal.window.sources.email.discover.action = 設定を探す
 
@@ -884,7 +884,7 @@ journal.window.sources.email.discover.checking = 確認しています…
 
 journal.window.sources.email.discover.detected = { $provider }（{ $host }:{ $port }）
 
-journal.window.sources.email.discover.error = 現在そのアドレスの設定を調べられませんでした。下でIMAPサーバーの詳細を入力できます。
+journal.window.sources.email.discover.error = 現在、そのアドレスの設定を調べられません。下でIMAPサーバーの詳細を入力できます。
 
 journal.window.sources.email.discover.forwarder = { $provider }は別のメールボックスにメールを転送するサービスであり、IMAPでメッセージを保管しません。代わりに、メールが届くメールアドレスを入力してください。
 
@@ -918,7 +918,7 @@ journal.window.sources.email.discover.hint.generic.app.pw = メールプロバ�
 
 journal.window.sources.email.discover.hint.gmx.webde = まずプロバイダーのメール設定でPOP3とIMAPのアクセスをオンにしてください。2要素認証を使っている場合は、アプリケーション固有のパスワードを使ってください。
 
-journal.window.sources.email.discover.hint.icloud.app.password = Appleアカウント設定の"サインインとセキュリティ"でアプリ用パスワードを作成し、下に貼り付けてください。
+journal.window.sources.email.discover.hint.icloud.app.password = Apple Accountの設定の"サインインとセキュリティ"でアプリ用パスワードを作成し、下に貼り付けてください。
 
 journal.window.sources.email.discover.hint.icloud.custom.domain = iCloud+の独自ドメインでは、メインの@icloud.comアドレスとAppleのアプリ用パスワードでIMAPにログインします。下のIMAPのログイン名にメインの@icloud.comアドレスを入力してください。
 
@@ -968,11 +968,11 @@ journal.window.sources.email.discover.unsupported.spectrum = SpectrumのIMAPサ�
 
 journal.window.sources.email.discover.unsupported.tuta = TutaはIMAPアクセスを提供していません。Tutaのデスクトップアプリからメッセージをエクスポートできます。
 
-journal.window.sources.email.error.action = 現在その操作を完了できませんでした。もう一度お試しください。
+journal.window.sources.email.error.action = 現在、その操作を完了できません。もう一度お試しください。
 
 journal.window.sources.email.error.app.password.required = このプロバイダーでは、IMAPに通常のアカウントパスワードではなくアプリ用パスワードが必要です。メールプロバイダーの設定で作成してから、もう一度お試しください。
 
-journal.window.sources.email.error.auth = Gmailはこのメールアドレスとアプリ パスワードを受け付けませんでした。通常のGoogleパスワードではなく16文字のアプリ パスワードを使ったか確認して、もう一度お試しください。
+journal.window.sources.email.error.auth = Gmailはこのメールアドレスとアプリ パスワードを受け付けませんでした。通常のGoogleパスワードではなく16文字のアプリ パスワードを使ったことを確認して、もう一度お試しください。
 
 journal.window.sources.email.error.busy = メールのスキャンまたは同期がすでに実行中です。しばらく待ってから、もう一度お試しください。
 
@@ -988,7 +988,7 @@ journal.window.sources.email.error.imap.missing.host = IMAPサーバーのアド
 
 journal.window.sources.email.error.imap.missing.password = IMAPのパスワードまたはアプリ パスワードを入力してください。
 
-journal.window.sources.email.error.imap.unreachable = 現在メールサーバーに接続できませんでした。サーバーアドレス、ポート、インターネット接続を確認してから、もう一度お試しください。
+journal.window.sources.email.error.imap.unreachable = 現在、メールサーバーに接続できません。サーバーアドレス、ポート、インターネット接続を確認してから、もう一度お試しください。
 
 journal.window.sources.email.error.invalid.input = 入力した内容を確認して、もう一度お試しください。
 
@@ -1006,7 +1006,7 @@ journal.window.sources.email.error.preview = メッセージ件数を更新で�
 
 journal.window.sources.email.error.rate.limited = メールサーバーから速度を落とすよう求められました。数分待ってから、もう一度お試しください。
 
-journal.window.sources.email.error.storage = ジャーナルはメールから届いた内容を保存できませんでした。ジャーナルに空き容量があるか確認してから、もう一度お試しください。ジャーナルにすでにあるメッセージは残ります。
+journal.window.sources.email.error.storage = ジャーナルはメールから届いた内容を保存できませんでした。ジャーナルに空き容量があることを確認してから、もう一度お試しください。ジャーナルにすでにあるメッセージは残ります。
 
 journal.window.sources.email.error.sync.incomplete = 直近のメール同期が完了前に停止しました。ジャーナルは自動で試行を続けますが、今すぐもう一度試すこともできます。ジャーナルにすでにあるメッセージは残ります。
 
@@ -1014,17 +1014,17 @@ journal.window.sources.email.error.tls.failed = このメールサーバーと�
 
 journal.window.sources.email.error.tls.untrusted = ローカルのメールサーバーが、信頼したものとは異なる証明書を提示しました。接続を解除して再接続し、新しいフィンガープリントを確認して信頼してください。
 
-journal.window.sources.email.error.unreachable = 現在Gmailに接続できませんでした。ジャーナルのインターネット接続を確認して、もう一度お試しください。
+journal.window.sources.email.error.unreachable = 現在、Gmailに接続できません。ジャーナルのインターネット接続を確認して、もう一度お試しください。
 
 journal.window.sources.email.error.web.login.required = メールプロバイダーが、IMAPアクセスを許可する前にウェブでログインするよう求めました。ウェブでログインしてから、もう一度お試しください。
 
-journal.window.sources.email.fetch.explanation = ジャーナルは選んだメッセージを新しい順に取得し、そのあと過去の日を今日のアクティビティのあとで処理します。
+journal.window.sources.email.fetch.explanation = ジャーナルは選んだメッセージを新しい順に取得します。その後、過去の日は今日のアクティビティのあとで処理されます。
 
 journal.window.sources.email.fetch.heading = 選んだメッセージを取り込んでいます
 
 journal.window.sources.email.fetch.progress = ジャーナル内のメッセージ: { $total }件中{ $done }件
 
-journal.window.sources.email.fetch.status.link = 状態ページで過去の履歴を見て一時停止する
+journal.window.sources.email.fetch.status.link = 状態ページで過去の履歴の進行状況を見て一時停止する
 
 journal.window.sources.email.file.action.bring.in = 取り込む
 
@@ -1080,13 +1080,13 @@ journal.window.sources.email.files.found = { $quantity ->
    *[other] 添付ファイル{ $count }個（最大{ $size }）
 }
 
-journal.window.sources.email.files.found.note = メッセージ本文内のファイル、または大きすぎて自動では取り込めないファイルは、そのメッセージから取り込めます。大きすぎてジャーナルで読み取れないファイルは名前のまま残ります。何も読み取る前にメッセージヘッダーから数えた値のため、実際に取り込まれる内容は異なる場合があります。
+journal.window.sources.email.files.found.note = メッセージ本文内のファイル、または大きすぎて自動では取り込めないファイルは、そのメッセージから取り込めます。大きすぎてジャーナルで読み取れないファイルは名前のまま残ります。読み取りを始める前にメッセージヘッダーから数えた値のため、実際に取り込まれる内容は異なる場合があります。
 
 journal.window.sources.email.files.heading = 添付ファイル
 
 journal.window.sources.email.files.names.too.large = 名前のみ: 大きすぎて自動では取り込めません
 
-journal.window.sources.email.files.names.uncertain = メッセージ本文内のファイル（装飾の可能性があります）
+journal.window.sources.email.files.names.uncertain = メッセージ本文内のファイル（一部は装飾の可能性があります）
 
 journal.window.sources.email.files.names.unsupported = 名前のみ: ジャーナルが読み取らない種類のファイル
 
@@ -1124,9 +1124,9 @@ journal.window.sources.email.gmail.error.expired = そのGoogleサインイン�
 
 journal.window.sources.email.gmail.error.network = ジャーナルはGoogleでの確認を完了できませんでした。しばらくしてから、もう一度お試しください。
 
-journal.window.sources.email.gmail.error.scope = Googleからメールの閲覧専用とは異なる権限が返されたため、ジャーナルはサインイン登録を残しませんでした。もう一度試してメールの閲覧専用を許可するか、下のGoogleのアプリ パスワードを使ってください。
+journal.window.sources.email.gmail.error.scope = Googleからメールの閲覧専用とは異なる権限が返されたため、ジャーナルはサインイン登録を残しませんでした。もう一度試してメールの閲覧のみを許可するか、下のGoogleのアプリ パスワードを使ってください。
 
-journal.window.sources.email.gmail.error.unavailable = ここではGoogleサインインを利用できません。代わりにGoogleのアプリ パスワードを使えます。
+journal.window.sources.email.gmail.error.unavailable = ここではGoogleサインインは利用できません。代わりにGoogleのアプリ パスワードを使えます。
 
 journal.window.sources.email.gmail.fold.index = スキャンを高速に保つため、ジャーナルはローカルにヘッダーの索引を保管します。Gmailでメールを削除すると、メールボックスの同期に合わせてジャーナルからも削除されます。接続を解除したりサインイン登録が停止したりした場合は、ジャーナルにすでにあるメッセージは残ります。接続を解除するとヘッダーの索引も削除されます。
 
@@ -1134,7 +1134,7 @@ journal.window.sources.email.gmail.fold.provider = ジャーナルに外部の�
 
 journal.window.sources.email.gmail.fold.revoke = 接続を解除するとメールの同期が停止し、保存したGoogleのサインイン登録が削除されます。可能な場合、ジャーナルはGoogleにメールへのアクセスを取り消すよう求めます。Googleアカウントでもsolstoneのアクセスを取り消せます。
 
-journal.window.sources.email.gmail.fold.scan = ジャーナルはGoogleのメールインターフェイス経由でメールボックスを確認してまずヘッダーを索引付けし、選んだメッセージだけを読み取って保存します。選ぶまでジャーナルには何も入りません。
+journal.window.sources.email.gmail.fold.scan = ジャーナルはGoogleのメールインターフェイス経由でメールボックスを確認してまずヘッダーを索引付けし、選んだメッセージだけを保存します。選ぶまでジャーナルには何も入りません。
 
 journal.window.sources.email.gmail.fold.storage.hardware = Googleのサインイン登録は、ジャーナルを動かしているコンピューターに組み込まれたキーで封印されているため、そのコンピューターでのみ開けます。また、バックアップからは除外されます。ジャーナルを移動したり復元したりする場合は、もう一度サインインすることになりますが、ジャーナルにすでにあるメールは失われません。
 
@@ -1190,17 +1190,17 @@ journal.window.sources.email.gmail.signin.starting = Googleサインインを開
 
 journal.window.sources.email.gmail.signout.warning = 可能な場合、ジャーナルはGoogleにこのメールボックスへのsolstoneのアクセスを取り消すよう求めます。
 
-journal.window.sources.email.gmail.stopped.alert = このGoogleのサインイン登録は動作しなくなりました。ジャーナルにすでにあるメッセージは残ります。同期を再開するには、もう一度サインインしてください。
+journal.window.sources.email.gmail.stopped.alert = このGoogleのサインイン登録は使えなくなりました。ジャーナルにすでにあるメッセージは残ります。同期を再開するには、もう一度サインインしてください。
 
-journal.window.sources.email.gmail.stopped.alert.nooffer = このGoogleのサインイン登録は動作しなくなったため、新しい項目は届いていません。ジャーナルにすでにあるメッセージは残ります。同期を再開するには、下のGoogleのアプリ パスワードで接続してください。
+journal.window.sources.email.gmail.stopped.alert.nooffer = このGoogleのサインイン登録は使えなくなったため、新しい項目は届いていません。ジャーナルにすでにあるメッセージは残ります。同期を再開するには、下のGoogleのアプリ パスワードで接続してください。
 
-journal.window.sources.email.gmail.stopped.row = このGoogleのサインイン登録は動作しなくなりました。新しい項目は届いていませんが、ジャーナルにすでにあるメッセージは残ります。もう一度サインインするか、アプリ パスワードを使ってください。
+journal.window.sources.email.gmail.stopped.row = このGoogleのサインイン登録は使えなくなりました。新しい項目は届いていませんが、ジャーナルにすでにあるメッセージは残ります。もう一度サインインするか、アプリ パスワードを使ってください。
 
-journal.window.sources.email.gmail.stopped.row.nooffer = このGoogleのサインイン登録は動作しなくなりました。新しい項目は届いていませんが、ジャーナルにすでにあるメッセージは残ります。アプリ パスワードで接続してください。
+journal.window.sources.email.gmail.stopped.row.nooffer = このGoogleのサインイン登録は使えなくなりました。新しい項目は届いていませんが、ジャーナルにすでにあるメッセージは残ります。アプリ パスワードで接続してください。
 
 journal.window.sources.email.gmail.stopped.signin = Googleでもう一度サインイン
 
-journal.window.sources.email.gmail.switch.action = Googleでサインインに切り替え
+journal.window.sources.email.gmail.switch.action = Googleでのサインインに切り替え
 
 journal.window.sources.email.gmail.switch.body = { $account }をアプリ パスワードから閲覧専用のGoogleサインインに切り替えます。ジャーナルは保存したアプリ パスワードを削除し、ジャーナルにすでにあるメッセージと現在の選択内容はそのまま残ります。
 
@@ -1212,9 +1212,9 @@ journal.window.sources.email.gmail.switch.error.failed = 切り替えを完了�
 
 journal.window.sources.email.gmail.switch.error.scope = ジャーナルにはメールの閲覧専用のアクセスが必要です。もう一度試して、その権限だけを許可してください。
 
-journal.window.sources.email.gmail.switch.heading = Googleでサインインに切り替え
+journal.window.sources.email.gmail.switch.heading = Googleでのサインインに切り替え
 
-journal.window.sources.email.gmail.switch.receipt = Googleでサインインに切り替えました。アプリ パスワードはジャーナルから削除され、メールと選択内容はそのまま残りました。不要であれば、Googleで古いアプリ パスワードを削除できます。
+journal.window.sources.email.gmail.switch.receipt = Googleでのサインインに切り替えました。アプリ パスワードはジャーナルから削除され、メールと選択内容はそのまま残りました。不要であれば、Googleで古いアプリ パスワードを削除できます。
 
 journal.window.sources.email.gmail.trust.surface = ジャーナルはGoogleにメールメッセージと設定の閲覧だけを求め、Gmail内で送信、変更、削除は一切行いません。ジャーナルはGoogleに直接接続し、sol pbcはサインインと同期に関わりません。
 
@@ -1246,13 +1246,13 @@ journal.window.sources.email.imap.row.attention.oauth = メールのサインイ
 
 journal.window.sources.email.imap.row.attention.password = メールサーバーがこのパスワードを受け付けなくなりました。新しい項目は届いていません。
 
-journal.window.sources.email.imap.row.attention.unreachable = 現在メールサーバーに接続できませんでした。新しい項目は届いていません。
+journal.window.sources.email.imap.row.attention.unreachable = 現在、メールサーバーに接続できません。新しい項目は届いていません。
 
 journal.window.sources.email.imap.runs.modal.body = { $quantity ->
-   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱に移動します。メールサーバー上は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復旧できます。削除したメッセージは今後の同期では戻りません。
+   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱に移動します。メールサーバー上は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復元できます。削除したメッセージは今後の同期では戻りません。
 }
 
-journal.window.sources.email.imap.steady.boundary.fold.body = 返信先のメールをジャーナルが削除しても、自分の返信は元のメッセージがない状態で残ります。削除したメールだけに属していた添付ファイルは一緒に削除されます。バージョン2.0.120より前に保存したメールについては、添付ファイルの取得と再試行はできません。
+journal.window.sources.email.imap.steady.boundary.fold.body = 返信元のメールをジャーナルが削除しても、自分の返信は元のメッセージがない状態で残ります。削除したメールだけに属していた添付ファイルは一緒に削除されます。バージョン2.0.120より前に保存したメールについては、添付ファイルの取得と再試行はできません。
 
 journal.window.sources.email.imap.steady.boundary1 = メールサーバー上でメールを削除すると、メールボックスの同期に合わせてジャーナルのゴミ箱を経由せずにジャーナルから削除されます。バージョン2.0.120より前にジャーナルが保存したメールは残ります。削除されたメールを戻すには、サーバー上に残っている間にサーバー上で復元してください。
 
@@ -1292,9 +1292,9 @@ journal.window.sources.email.microsoft.code.starting = Microsoftからサイン�
 
 journal.window.sources.email.microsoft.code.waiting = Microsoftサインインを待っています…
 
-journal.window.sources.email.microsoft.consent.manage.link = Microsoftアプリのアクセス許可を開く
+journal.window.sources.email.microsoft.consent.manage.link = Microsoftアカウントのアプリのアクセス許可を開く
 
-journal.window.sources.email.microsoft.disconnect.modal.body = これにより保存したMicrosoftのサインイン登録が削除され、新しいメールの同期が停止します。ジャーナルにすでにあるメッセージは残ります。ジャーナルはヘッダーの索引と保存した選択も削除するため、あとで再接続するときはメールボックスをもう一度スキャンして、取り込む内容を選び直すことになります。Microsoft側でもsolstoneの権限を削除するには、Microsoftアプリのアクセス許可を開いてください。
+journal.window.sources.email.microsoft.disconnect.modal.body = これにより保存したMicrosoftのサインイン登録が削除され、新しいメールの同期が停止します。ジャーナルにすでにあるメッセージは残ります。ジャーナルはヘッダーの索引と保存した選択も削除するため、あとで再接続するときはメールボックスをもう一度スキャンして、取り込む内容を選び直すことになります。Microsoft側でもsolstoneの権限を削除するには、Microsoftアカウントのアプリのアクセス許可を開いてください。
 
 journal.window.sources.email.microsoft.disconnect.modal.title = Outlookの接続を解除しますか？
 
@@ -1306,7 +1306,7 @@ journal.window.sources.email.microsoft.disconnected.note.none = Outlookの接続
 
 journal.window.sources.email.microsoft.disconnected.reconnect = Outlookに再接続
 
-journal.window.sources.email.microsoft.disconnected.revoke.note = 保存したMicrosoftのサインイン登録はジャーナルから削除されました。Microsoft側でも権限を取り消すには、Microsoftアプリのアクセス許可でsolstoneを外してください。
+journal.window.sources.email.microsoft.disconnected.revoke.note = 保存したMicrosoftのサインイン登録はジャーナルから削除されました。Microsoft側でも権限を取り消すには、Microsoftアカウントのアプリのアクセス許可でsolstoneを外してください。
 
 journal.window.sources.email.microsoft.error.denied = Microsoft側でサインインがキャンセルされました。準備ができたらもう一度お試しください。
 
@@ -1314,7 +1314,7 @@ journal.window.sources.email.microsoft.error.exchange = Microsoftでのサイン
 
 journal.window.sources.email.microsoft.error.expired = そのMicrosoftサインインの試行は期限切れです。もう一度サインインしてみてください。
 
-journal.window.sources.email.microsoft.error.network = 現在Microsoftに接続できませんでした。ジャーナルのインターネット接続を確認して、もう一度お試しください。
+journal.window.sources.email.microsoft.error.network = 現在、Microsoftに接続できません。ジャーナルのインターネット接続を確認して、もう一度お試しください。
 
 journal.window.sources.email.microsoft.error.no.mailbox = このMicrosoftアカウントにはOutlook.comのメールボックスがありません。メールのある個人用のOutlook.com、Hotmail、Live、またはMSNアカウントでサインインしてください。
 
@@ -1324,7 +1324,7 @@ journal.window.sources.email.microsoft.error.scope = Microsoftからメールの
 
 journal.window.sources.email.microsoft.error.unavailable = 現在、このジャーナルはMicrosoftのサインイン登録を保管していません。
 
-journal.window.sources.email.microsoft.error.unreachable = 現在Outlookに接続できませんでした。ジャーナルのインターネット接続を確認して、もう一度お試しください。
+journal.window.sources.email.microsoft.error.unreachable = 現在、Outlookに接続できません。ジャーナルのインターネット接続を確認して、もう一度お試しください。
 
 journal.window.sources.email.microsoft.fold.index = スキャンを高速に保つため、ジャーナルはローカルにヘッダーの索引を保管します。Outlookでメールを削除すると、メールボックスの同期に合わせてジャーナルからも削除されます。接続を解除したりサインイン登録が停止したりした場合は、ジャーナルにすでにあるメッセージは残ります。接続を解除するとヘッダーの索引も削除されます。
 
@@ -1342,11 +1342,11 @@ journal.window.sources.email.microsoft.fold.storage.osstore = Microsoftのサイ
 
 journal.window.sources.email.microsoft.needed.alert = 同期を再開するには、Microsoftでもう一度サインインしてください。ジャーナルにすでにあるメールは残ります。
 
-journal.window.sources.email.microsoft.needed.alert.nooffer = メールの同期が一時停止しています。このバージョンのジャーナルではMicrosoftサインインを利用できません。ジャーナルにすでにあるメールは残ります。
+journal.window.sources.email.microsoft.needed.alert.nooffer = メールの同期が一時停止しています。このバージョンのジャーナルではMicrosoftサインインは利用できません。ジャーナルにすでにあるメールは残ります。
 
 journal.window.sources.email.microsoft.needed.row = 同期を再開するには、Microsoftでもう一度サインインしてください。
 
-journal.window.sources.email.microsoft.needed.row.nooffer = メールの同期が一時停止しています。このバージョンのジャーナルではMicrosoftサインインを利用できません。
+journal.window.sources.email.microsoft.needed.row.nooffer = メールの同期が一時停止しています。このバージョンのジャーナルではMicrosoftサインインは利用できません。
 
 journal.window.sources.email.microsoft.paste.placeholder = http://localhost:.../auth/callback?...
 
@@ -1356,10 +1356,10 @@ journal.window.sources.email.microsoft.reconnect.error.account = { $expected }�
 
 journal.window.sources.email.microsoft.row.attention.general = 同期を再開する前に、Outlookの確認が必要です。新しい項目は届いていません。
 
-journal.window.sources.email.microsoft.row.attention.unreachable = 現在Outlookに接続できませんでした。新しい項目は届いていません。
+journal.window.sources.email.microsoft.row.attention.unreachable = 現在、Outlookに接続できません。新しい項目は届いていません。
 
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
-   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱に移動します。Outlook側は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復旧できます。削除したメッセージは今後の同期では戻りません。
+   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱に移動します。Outlook側は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復元できます。削除したメッセージは今後の同期では戻りません。
 }
 
 journal.window.sources.email.microsoft.sign.in = Microsoftでサインイン
@@ -1372,7 +1372,7 @@ journal.window.sources.email.microsoft.steady.check.started = Outlookに新し�
 
 journal.window.sources.email.microsoft.stopped.alert = Microsoftがこのサインイン登録を停止したため、新しい項目は届いていません。これは、Microsoftアカウントでsolstoneを削除した場合、Microsoftのパスワードを変更した場合、またはMicrosoftがsolstoneのサインインを許可しなくなった場合に起こることがあります。ジャーナルにすでにあるメッセージは残ります。
 
-journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoftがこのサインイン登録を停止したため、新しい項目は届いていません。ジャーナルにすでにあるメッセージは残ります。このバージョンのジャーナルではMicrosoftサインインを利用できません。ジャーナルにあるものを残すか、接続を解除して別のメールボックスを接続できます。
+journal.window.sources.email.microsoft.stopped.alert.nooffer = Microsoftがこのサインイン登録を停止したため、新しい項目は届いていません。ジャーナルにすでにあるメッセージは残ります。このバージョンのジャーナルではMicrosoftサインインは利用できません。ジャーナルにあるものを残すか、接続を解除して別のメールボックスを接続できます。
 
 journal.window.sources.email.microsoft.stopped.hint = もう一度サインインすれば、メッセージと選択内容はそのまま残ります。
 
@@ -1382,9 +1382,9 @@ journal.window.sources.email.microsoft.stopped.row.nooffer = Microsoftがこの�
 
 journal.window.sources.email.microsoft.stopped.signin = Microsoftでもう一度サインイン
 
-journal.window.sources.email.microsoft.switch.disconnected.note = ジャーナルにすでにあるメッセージは残ります。あとで{ $account }に再接続すると、ジャーナルはもう一度スキャンし、取り込む内容を選び直すことになります。
+journal.window.sources.email.microsoft.switch.disconnected.note = ジャーナルにすでにあるメッセージは残ります。あとで{ $account }に再接続すると、ジャーナルがもう一度スキャンし、そのあと取り込む内容を選べます。
 
-journal.window.sources.email.microsoft.switch.modal.change = ジャーナルは一度に1個のメールボックスだけを追います。Outlookを接続すると{ $current }の同期が停止し、保存したサインイン登録、ヘッダーの索引、保存した選択が外れます。
+journal.window.sources.email.microsoft.switch.modal.change = ジャーナルが同期するのは、一度に1個のメールボックスだけです。Outlookを接続すると{ $current }の同期が停止し、保存したサインイン登録、ヘッダーの索引、保存した選択が削除されます。
 
 journal.window.sources.email.microsoft.switch.modal.confirm = Microsoftサインインへ進む
 
@@ -1396,7 +1396,7 @@ journal.window.sources.email.microsoft.switch.modal.title = { $current }からOu
 
 journal.window.sources.email.microsoft.trust.surface = ジャーナルはMicrosoftにメールの読み取りだけを求め、Outlook内で送信、変更、削除は一切行いません。ジャーナルはMicrosoftに直接接続し、sol pbcはサインインと同期に関わりません。
 
-journal.window.sources.email.microsoft.waiting.code.switch = リダイレクトで戻りませんか？ 代わりに短いコードを使う
+journal.window.sources.email.microsoft.waiting.code.switch = ブラウザから戻らない場合は、代わりに短いコードを使う
 
 journal.window.sources.email.oauth.attention.alert = メールのサインイン登録を更新する必要があります。同期を再開するにはもう一度サインインしてください。ジャーナルにすでにあるメッセージは残ります。
 
@@ -1414,9 +1414,9 @@ journal.window.sources.email.oauth.error.exchange = メールプロバイダー�
 
 journal.window.sources.email.oauth.error.expired = そのサインインの試行は期限切れです。もう一度サインインしてみてください。
 
-journal.window.sources.email.oauth.error.imap = サインインはできましたが、ジャーナルはIMAPで接続できませんでした。メールプロバイダーでIMAPがオンになっているか確認して、もう一度お試しください。
+journal.window.sources.email.oauth.error.imap = サインインはできましたが、ジャーナルはIMAPで接続できませんでした。メールプロバイダーでIMAPがオンになっていることを確認して、もう一度お試しください。
 
-journal.window.sources.email.oauth.error.unavailable = 現在このメールプロバイダーでのサインインを開始できませんでした。もう一度お試しください。
+journal.window.sources.email.oauth.error.unavailable = 現在、このメールプロバイダーでのサインインを開始できません。もう一度お試しください。
 
 journal.window.sources.email.oauth.needed.alert = 同期を再開するにはもう一度サインインしてください。ジャーナルにすでにあるメールは残ります。
 
@@ -1430,7 +1430,7 @@ journal.window.sources.email.oauth.paste.placeholder = http://127.0.0.1:...ま�
 
 journal.window.sources.email.oauth.paste.submit = サインインを完了
 
-journal.window.sources.email.oauth.paste.summary = リダイレクトで戻りませんか？ サインインアドレスを貼り付ける
+journal.window.sources.email.oauth.paste.summary = ブラウザから戻らない場合は、サインインアドレスを貼り付ける
 
 journal.window.sources.email.oauth.scope.disclosure = { $provider }のサインイン権限には、メールの読み取り、送信、管理が含まれます。ジャーナルは読み取るだけで、メールの送信、既読化、移動、削除は一切行いません。ジャーナルは{ $provider }に直接接続し、メールもサインインのトークンもsol pbcを通ることはありません。
 
@@ -1470,9 +1470,9 @@ journal.window.sources.email.row.attention.incomplete = 直近のメール同期
 
 journal.window.sources.email.row.attention.password = Gmailがこのアプリ パスワードを受け付けなくなりました。新しい項目は届いていません。
 
-journal.window.sources.email.row.attention.storage = 新しいメールを保存できませんでした。ジャーナルに空き容量があるか確認してください。
+journal.window.sources.email.row.attention.storage = 新しいメールを保存できませんでした。ジャーナルに空き容量があることを確認してください。
 
-journal.window.sources.email.row.attention.unreachable = 現在Gmailに接続できませんでした。新しい項目は届いていません。
+journal.window.sources.email.row.attention.unreachable = 現在、Gmailに接続できません。新しい項目は届いていません。
 
 journal.window.sources.email.row.bringing.in = { $total }件中{ $done }件のメッセージを取り込んでいます
 
@@ -1486,9 +1486,9 @@ journal.window.sources.email.row.disconnected = { $quantity ->
 
 journal.window.sources.email.row.disconnected.none = 接続解除済み。
 
-journal.window.sources.email.row.fix = メールで修正
+journal.window.sources.email.row.fix = メールの画面で修正
 
-journal.window.sources.email.row.follow.status = 状態ページで過去のメールを見る
+journal.window.sources.email.row.follow.status = 状態ページで過去のメールの進行状況を見る
 
 journal.window.sources.email.row.in.journal = ジャーナル内: { $count }件
 
@@ -1513,7 +1513,7 @@ journal.window.sources.email.row.scanning = ヘッダーをスキャンしてい
 journal.window.sources.email.row.scanning.empty = ヘッダーをスキャンしています。本文はまだ読み取っていません。
 
 journal.window.sources.email.runs.modal.body = { $quantity ->
-   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱に移動します。Gmail側は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復旧できます。削除したメッセージは今後の同期では戻りません。
+   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱に移動します。Gmail側は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復元できます。削除したメッセージは今後の同期では戻りません。
 }
 
 journal.window.sources.email.runs.modal.confirm = { $quantity ->
@@ -1530,11 +1530,11 @@ journal.window.sources.email.runs.receipt.moved = { $quantity ->
 
 journal.window.sources.email.runs.receipt.open.trash = ゴミ箱を開く
 
-journal.window.sources.email.runs.receipt.recover = 復旧
+journal.window.sources.email.runs.receipt.recover = 復元
 
-journal.window.sources.email.runs.receipt.recover.failed = ここでメッセージを復旧できませんでした。ゴミ箱を開いてもう一度お試しください。
+journal.window.sources.email.runs.receipt.recover.failed = ここではそれらのメッセージを復元できませんでした。ゴミ箱を開いてもう一度お試しください。
 
-journal.window.sources.email.runs.receipt.recovered = ゴミ箱からメッセージを復旧しました。
+journal.window.sources.email.runs.receipt.recovered = ゴミ箱からメッセージを復元しました。
 
 journal.window.sources.email.runs.summary = 過去の同期
 
@@ -1552,9 +1552,9 @@ journal.window.sources.email.scan.resume = スキャンを再開
 
 journal.window.sources.email.scan.stat.bodies = 読み取った本文
 
-journal.window.sources.email.scan.stat.earliest = 見つかった最も古い送信済みメッセージ
+journal.window.sources.email.scan.stat.earliest = これまでに見つかった最も古い送信済みメッセージ
 
-journal.window.sources.email.scan.stat.sent = 見つかった送信済みメッセージ
+journal.window.sources.email.scan.stat.sent = これまでに見つかった送信済みメッセージ
 
 journal.window.sources.email.steady.action.change = 取り込む内容を変更
 
@@ -1564,7 +1564,7 @@ journal.window.sources.email.steady.action.password = 新しいパスワード�
 
 journal.window.sources.email.steady.action.switch = メールボックスを切り替え
 
-journal.window.sources.email.steady.boundary.fold.body = メールボックスで返信先のメールを削除すると、自分の返信は削除されたメッセージがない状態で残ります。削除したメールだけに属していた添付ファイルは一緒に削除されます。
+journal.window.sources.email.steady.boundary.fold.body = メールボックスで返信元のメールを削除すると、自分の返信は削除されたメッセージがない状態で残ります。削除したメールだけに属していた添付ファイルは一緒に削除されます。
 
 journal.window.sources.email.steady.boundary.fold.summary = 返信と添付ファイルの扱い
 
@@ -1634,7 +1634,7 @@ journal.window.sources.email.storage.details = サインイン登録の保管方
 
 journal.window.sources.email.storage.file = ジャーナルはこのサインイン登録を{ $system }上の暗号化されていないファイルに保存します。管理者と、ジャーナルのアカウントで動作しているプログラムがそれを読めます。ジャーナルはこれをバックアップから除外します。
 
-journal.window.sources.email.storage.google = { $system }では保護されたストレージが利用できません。Googleのサインイン登録を安全に保存できるようになる前にジャーナルが再起動すると、もう一度サインインが必要になります。
+journal.window.sources.email.storage.google = { $system }では保護されたストレージは利用できません。Googleのサインイン登録を安全に保存できるようになる前にジャーナルが再起動すると、もう一度サインインが必要になります。
 
 journal.window.sources.email.storage.help = 再起動後もサインイン登録を残す方法
 
@@ -1776,9 +1776,9 @@ journal.window.sources.folders.photos.bringing.stat.pending = 説明待ち
 
 journal.window.sources.folders.photos.bringing.stat.waiting = デバイスで待機中
 
-journal.window.sources.folders.photos.bringing.status.link = 状態ページで過去の履歴を見て一時停止する
+journal.window.sources.folders.photos.bringing.status.link = 状態ページで過去の履歴の進行状況を見る、または一時停止する
 
-journal.window.sources.folders.photos.bringing.status.paused = 過去の履歴の処理は状態ページで一時停止中です。今日入った写真は届いたときに説明が作られますが、過去の写真は説明待ちになります。
+journal.window.sources.folders.photos.bringing.status.paused = 過去の履歴の処理は状態ページで一時停止中です。今日の写真は引き続き届いたときに説明が作られますが、過去の写真は説明待ちになります。
 
 journal.window.sources.folders.photos.bringing.status.paused.link = 状態を開く
 
@@ -1910,9 +1910,9 @@ journal.window.sources.folders.photos.leftout.summary = { $quantity ->
    *[other] { $count }件を含めていません
 }
 
-journal.window.sources.folders.photos.off.body = ジャーナルにすでにある写真は残ります。このフォルダから写真を取り込み直すには、{ $device }のsolstoneアプリでもう一度オンにしてください。
+journal.window.sources.folders.photos.off.body = ジャーナルにすでにある写真は残ります。このフォルダからの写真の取り込みを再開するには、{ $device }のsolstoneアプリでもう一度オンにしてください。
 
-journal.window.sources.folders.photos.off.body.nodevice = ジャーナルにすでにある写真は残ります。このフォルダから写真を取り込み直すには、お使いのデバイスのsolstoneアプリでもう一度オンにしてください。
+journal.window.sources.folders.photos.off.body.nodevice = ジャーナルにすでにある写真は残ります。このフォルダからの写真の取り込みを再開するには、お使いのデバイスのsolstoneアプリでもう一度オンにしてください。
 
 journal.window.sources.folders.photos.off.heading = フォルダの写真はオフです
 
@@ -1962,7 +1962,7 @@ journal.window.sources.folders.photos.reason.noise = 雑音として除外
 
 journal.window.sources.folders.photos.reason.rejected = 除外の印付き
 
-journal.window.sources.folders.photos.reason.saved.shared = 保存と共有の画像
+journal.window.sources.folders.photos.reason.saved.shared = 保存または共有した画像
 
 journal.window.sources.folders.photos.reason.screenshots = スクリーンショット
 
@@ -2123,14 +2123,14 @@ journal.window.sources.folders.photos.widen.confirm = { $quantity ->
 }
 
 journal.window.sources.folders.photos.widen.delta = { $quantity ->
-   *[other] +写真{ $count }枚
+   *[other] 写真+{ $count }枚
 }
 
 journal.window.sources.folders.photos.widen.estimate.gloss = この範囲で追加される写真だけが取り込まれます。ジャーナルにすでにある写真はもう一度コピーされません。
 
 journal.window.sources.folders.photos.widen.heading = 過去の写真を取り込む
 
-journal.window.sources.folders.photos.widen.intro = 下で広い範囲を選ぶと、何かを取り込む前に、写真、日数、思考の回数がどれだけ追加されるかを確認できます。
+journal.window.sources.folders.photos.widen.intro = 下でより広い範囲を選ぶと、何かを取り込む前に、写真、日数、思考の回数がどれだけ追加されるかを確認できます。
 
 journal.window.sources.folders.photos.widen.total = 合計{ $count }枚
 
@@ -2200,7 +2200,7 @@ journal.window.sources.ha.empty = まだ場面はありません。
 
 journal.window.sources.ha.error.address = Home Assistantの自宅ネットワークのアドレスを、ページ名とサインインの詳細を含めずに入力してください。
 
-journal.window.sources.ha.error.busy = 別の確認またはサインインが進行中です。まもなくもう一度お試しください。
+journal.window.sources.ha.error.busy = 別の確認またはサインインが進行中です。少し待ってから、もう一度お試しください。
 
 journal.window.sources.ha.error.cancelled = このサインインは終了しました。接続するには最初から始めてください。
 
@@ -2210,7 +2210,7 @@ journal.window.sources.ha.error.date = 今日またはそれより前の日付�
 
 journal.window.sources.ha.error.gap = Home Assistantの変化がHistoryから欠けています。Home Assistantが記録するデバイスを確認してください。
 
-journal.window.sources.ha.error.history = Home AssistantでHistoryが有効になっているか確認してください。
+journal.window.sources.ha.error.history = Home AssistantでHistoryが有効になっていることを確認してください。
 
 journal.window.sources.ha.error.large = 一度に読み取るには履歴が多すぎます。
 
@@ -2258,7 +2258,7 @@ journal.window.sources.ha.range = 空欄のままにすると、過去10日間�
 
 journal.window.sources.ha.recent = 最近の場面
 
-journal.window.sources.ha.remove = 接続を解除すると新しい確認が停止し、保存した場面は残ります。場面を外すには、その日を開いてゴミ箱に移動してください。
+journal.window.sources.ha.remove = 接続を解除すると新しい確認が停止し、保存した場面は残ります。場面を外すには、その日を開いて、その場面をゴミ箱に移動してください。
 
 journal.window.sources.ha.resume = 再開
 
@@ -2270,7 +2270,7 @@ journal.window.sources.ha.since = 確認の開始日
 
 journal.window.sources.ha.through = 確認済みの範囲
 
-journal.window.sources.ha.trust = この自宅ネットワークを信頼します。HTTPでは、通信を読める人が代わりにサインインしてデバイスを操作できてしまう可能性があります。
+journal.window.sources.ha.trust = この自宅ネットワークを信頼します。HTTPでは、通信を読み取れる人が本人になりすましてサインインし、デバイスを操作できてしまう可能性があります。
 
 journal.window.sources.ha.unavailable = ジャーナルはHome Assistantに接続できませんでした。アドレスと自宅ネットワークを確認してください。
 
@@ -2278,7 +2278,7 @@ journal.window.sources.ha.untracked = トラッカーなし
 
 journal.window.sources.ha.waiting = サインインを完了してから、ここに戻ってください。
 
-journal.window.sources.ha.who = どの人ですか？
+journal.window.sources.ha.who = どの人が自分ですか？
 
 journal.window.sources.ha.working = Home Assistantを確認しています…
 
@@ -2290,7 +2290,7 @@ journal.window.sources.lunchmoney.add = 別の予算を接続
 
 journal.window.sources.lunchmoney.back = 口座を変更
 
-journal.window.sources.lunchmoney.backfill.incomplete = それより前の履歴がまだ取り込み待ちです。次回の確認で続きから取り込みますが、今すぐ確認することもできます。
+journal.window.sources.lunchmoney.backfill.incomplete = 以前の履歴がまだ取り込み待ちです。次回の確認で続きから取り込みますが、今すぐ確認することもできます。
 
 journal.window.sources.lunchmoney.cash = 現金
 
@@ -2392,7 +2392,7 @@ journal.window.sources.months.label.september = 9月
 
 journal.window.sources.oura.attention.auth = Ouraはこのサインイン登録を受け付けなくなりました。続けるにはもう一度サインインしてください。
 
-journal.window.sources.oura.attention.membership = Ouraから、このアカウントには有効なサブスクリプションがないと返されたため、新しい項目は届いていません。続けるにはOuraでサブスクリプションを更新してください。
+journal.window.sources.oura.attention.membership = Ouraから、このアカウントには有効なメンバーシップがないと返されたため、新しい項目は届いていません。続けるにはOuraでメンバーシップを更新してください。
 
 journal.window.sources.oura.busy = 別のOuraサインインが開いています。それを完了するか、5分後にもう一度お試しください。
 
@@ -2460,7 +2460,7 @@ journal.window.sources.photos.bringing.heading = 選んだ写真を取り込ん�
 
 journal.window.sources.photos.bringing.honesty = 写真はsolstoneアプリを開いている間にジャーナルへ届くため、大量の写真はアプリを開くたびに少しずつ届きます。
 
-journal.window.sources.photos.bringing.honesty.mac = 写真はmacが起きている間、ほかのデバイスからはsolstoneアプリを開いている間に届くため、大量の写真は時間がかかる場合があります。
+journal.window.sources.photos.bringing.honesty.mac = 写真は、macからはスリープしていない間に、ほかのデバイスからはsolstoneアプリを開いている間に届くため、大量の写真は時間がかかる場合があります。
 
 journal.window.sources.photos.bringing.icloud = { $quantity ->
    *[other] { $device }で写真{ $count }枚がiCloudからのダウンロード待ちです。
@@ -2492,7 +2492,7 @@ journal.window.sources.photos.bringing.progress.nodevice = { $quantity ->
 
 journal.window.sources.photos.bringing.status.active = 過去の日の処理は最近の日のあとで実行されます。
 
-journal.window.sources.photos.bringing.status.active.link = 状態ページで過去の履歴を見て一時停止する
+journal.window.sources.photos.bringing.status.active.link = 状態ページで過去の履歴の進行状況を見る、または一時停止する
 
 journal.window.sources.photos.bringing.status.paused = 過去の履歴の処理は状態ページで一時停止中です。{ $device }で今日撮影された写真の説明は引き続き作られますが、過去の写真は再開まで待ちます。
 
@@ -2512,7 +2512,7 @@ journal.window.sources.photos.choose.range.count = { $quantity ->
 
 journal.window.sources.photos.choose.range.helper = 条件に合う新しい写真は、開始後にsolstoneアプリを開いたときに届きます。この範囲はあとで広げられます。
 
-journal.window.sources.photos.choose.range.helper.mac = 条件に合う新しい写真は、開始後にmacが起きている間に届きます。この範囲はあとで広げられます。
+journal.window.sources.photos.choose.range.helper.mac = 条件に合う新しい写真は、開始後、macがスリープしていない間に届きます。この範囲はあとで広げられます。
 
 journal.window.sources.photos.choose.range.none.count = 過去の写真0枚
 
@@ -2598,13 +2598,13 @@ journal.window.sources.photos.leftout.none.footer = 非表示の写真は決し�
 
 journal.window.sources.photos.leftout.none.summary = 自動で含めないもの
 
-journal.window.sources.photos.leftout.note.choose.faces = 保存と共有の画像: 自分で印を付けていない保存または共有した画像（場面の近くのものは開始後に確認し、会議からジャーナルが認識している人が写っている場合のみ残します）。スクリーンショット: スクリーンショットには専用のソースがあります。非表示の写真は決して読み取りません。含めなかったものについて、写真の内容は保存されません。
+journal.window.sources.photos.leftout.note.choose.faces = 保存または共有した画像: 自分で印を付けていないもの（場面の近くのものは開始後に確認し、会議からジャーナルが認識している人が写っている場合のみ残します）。スクリーンショット: スクリーンショットには専用のソースがあります。非表示の写真は決して読み取りません。含めなかったものについて、写真の内容は保存されません。
 
-journal.window.sources.photos.leftout.note.choose.nofaces = 保存と共有の画像: 自分で印を付けていない保存または共有した画像。スクリーンショット: スクリーンショットには専用のソースがあります。非表示の写真は決して読み取りません。含めなかったものについて、写真の内容は保存されません。
+journal.window.sources.photos.leftout.note.choose.nofaces = 保存または共有した画像: 自分で印を付けていないもの。スクリーンショット: スクリーンショットには専用のソースがあります。非表示の写真は決して読み取りません。含めなかったものについて、写真の内容は保存されません。
 
-journal.window.sources.photos.leftout.note.steady.faces = 保存と共有の画像: 自分で印を付けておらず、場面の近くで会議からジャーナルが認識している人が写っていない保存または共有した画像。スクリーンショット: スクリーンショットには専用のソースがあります。雑音として除外: 説明を作るときに除外したぼやけた写真、誤撮影、真っ白な写真。含めなかったものについて、写真の内容は保存されません。非表示の写真は決して読み取りません。
+journal.window.sources.photos.leftout.note.steady.faces = 保存または共有した画像: 自分で印を付けておらず、場面の近くで会議からジャーナルが認識している人が写っていないもの。スクリーンショット: スクリーンショットには専用のソースがあります。雑音として除外: 説明を作るときに除外したぼやけた写真、誤撮影、真っ白な写真。含めなかったものについて、写真の内容は保存されません。非表示の写真は決して読み取りません。
 
-journal.window.sources.photos.leftout.note.steady.nofaces = 保存と共有の画像: 自分で印を付けていない保存または共有した画像。スクリーンショット: スクリーンショットには専用のソースがあります。雑音として除外: 説明を作るときに除外したぼやけた写真、誤撮影、真っ白な写真。含めなかったものについて、写真の内容は保存されません。非表示の写真は決して読み取りません。
+journal.window.sources.photos.leftout.note.steady.nofaces = 保存または共有した画像: 自分で印を付けていないもの。スクリーンショット: スクリーンショットには専用のソースがあります。雑音として除外: 説明を作るときに除外したぼやけた写真、誤撮影、真っ白な写真。含めなかったものについて、写真の内容は保存されません。非表示の写真は決して読み取りません。
 
 journal.window.sources.photos.leftout.steady.summary = { $quantity ->
    *[other] { $count }件を含めていません
@@ -2666,7 +2666,7 @@ journal.window.sources.photos.reason.near.duplicates = よく似た写真
 
 journal.window.sources.photos.reason.noise = 雑音として除外
 
-journal.window.sources.photos.reason.saved.shared = 保存と共有の画像
+journal.window.sources.photos.reason.saved.shared = 保存または共有した画像
 
 journal.window.sources.photos.reason.screenshots = スクリーンショット
 
@@ -2686,7 +2686,7 @@ journal.window.sources.photos.row.bringing.in = { $quantity ->
 
 journal.window.sources.photos.row.choose = 取り込む内容を選択
 
-journal.window.sources.photos.row.follow.status = 状態ページで過去の日を見る
+journal.window.sources.photos.row.follow.status = 状態ページで過去の日の進行状況を見る
 
 journal.window.sources.photos.row.in.journal = { $quantity ->
    *[other] ジャーナル内に写真{ $count }枚
@@ -2775,7 +2775,7 @@ journal.window.sources.photos.transfer.pending = ジャーナルの判定待ち
 journal.window.sources.photos.transfer.received = 選んだ日付についてジャーナルが受け取ったコピー
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-   *[other] 選んだ写真は今ジャーナルから外れ、ゴミ箱で待機した後に消去されます。それまでは復旧できます。写真ライブラリ上は何も変更されません。
+   *[other] 選んだ写真は今ジャーナルからゴミ箱へ移動し、そこで待機した後に消去されます。それまでは復元できます。写真ライブラリ上は何も変更されません。
 }
 
 journal.window.sources.photos.trash.modal.confirm = ゴミ箱に移動
@@ -2809,14 +2809,14 @@ journal.window.sources.photos.widen.confirm = { $quantity ->
 }
 
 journal.window.sources.photos.widen.delta = { $quantity ->
-   *[other] +さらに写真{ $count }枚
+   *[other] 写真+{ $count }枚
 }
 
 journal.window.sources.photos.widen.estimate.gloss = 検索できるように、各写真には1回だけ説明が作られます。過去の日は最近の日のあとで新しい順に処理されます。
 
 journal.window.sources.photos.widen.estimate.heading = 追加された範囲で処理される内容
 
-journal.window.sources.photos.widen.heading = どこまでさかのぼるかを広げる
+journal.window.sources.photos.widen.heading = さかのぼる範囲を広げる
 
 journal.window.sources.photos.widen.intro = ライブラリのさらに過去までさかのぼります。ジャーナルにすでにある写真はもう一度取り込まれません。
 
@@ -2998,7 +2998,7 @@ journal.window.sources.waiting.heading.check = インポート
 
 journal.window.sources.waiting.lede = 確認が必要な同期、確認待ちのインポート、進行中のアップロードです。
 
-journal.window.sources.waiting.load.failed = 現在、保留中のインポートを確認できませんでした。
+journal.window.sources.waiting.load.failed = 現在、保留中のインポートを確認できません。
 
 journal.window.sources.waiting.repair.expiring = { $source }のキーの期限切れ間近
 
@@ -3088,7 +3088,7 @@ journal.window.tiles.add.file.submit = タイルを追加
 
 journal.window.tiles.add.file.submitting = 追加しています…
 
-journal.window.tiles.add.file.too.large = 6 MBの上限を超えています。小さい.tileファイルを選んでください。
+journal.window.tiles.add.file.too.large = そのファイルは6 MBの上限を超えています。より小さい.tileファイルを選んでください。
 
 journal.window.tiles.add.heading = タイルを追加
 
@@ -3160,7 +3160,7 @@ journal.window.tiles.err.packagetoolarge = このタイルは大きすぎて追�
 
 journal.window.tiles.err.payloadtoolarge = そのメッセージはタイル表示には大きすぎます。
 
-journal.window.tiles.err.pdsfetchfailed = 現在、ジャーナルはそのタイルをダウンロードできませんでした。しばらくしてからお試しください。
+journal.window.tiles.err.pdsfetchfailed = 現在、ジャーナルはそのタイルをダウンロードできません。しばらくしてから、もう一度お試しください。
 
 journal.window.tiles.err.registrycorrupt = ジャーナルはタイル一覧を読み取れませんでした。ファイルには手を加えていません。
 
@@ -3190,7 +3190,7 @@ journal.window.tiles.lede = ジャーナルのタイルを開くか、solstone�
 
 journal.window.tiles.lede.browser = タイルはsolstoneアプリで開きます。ここでは追加、固定、取り外しができます。
 
-journal.window.tiles.load.error.fallback = 現在ジャーナルに接続できませんでした。少し待ってからもう一度お試しください。
+journal.window.tiles.load.error.fallback = 現在、ジャーナルに接続できません。少し待ってから、もう一度お試しください。
 
 journal.window.tiles.load.error.heading = タイルを読み込めませんでした
 
@@ -3224,7 +3224,7 @@ journal.window.tiles.placeholder.remove = タイルを外す
 
 journal.window.tiles.placeholder.unavailable.body = 今、solstoneアプリでタイル表示を開けませんでした。もう一度試すか、このままここでこのタイルを管理してください。
 
-journal.window.tiles.placeholder.unavailable.heading = 現在{ $name }を開けませんでした。
+journal.window.tiles.placeholder.unavailable.heading = 現在、{ $name }を開けません。
 
 journal.window.tiles.placeholder.unsupported.body = このデバイスまたはアプリのバージョンには、制限されたタイル表示がまだありません。ここで{ $name }の固定、アップデート、取り外しはできます。
 
