@@ -757,11 +757,18 @@ pub fn merge_folder_activity_with_screen_text(
     activity: &StoredFolderActivity,
     ocr_markdown: &str,
 ) -> String {
-    let folder_md = render_folder_activity_markdown(activity);
+    join_folder_and_screen_text(&render_folder_activity_markdown(activity), ocr_markdown)
+}
+
+/// The one way `talents/screen_text.md` holds a folder's part and recognized
+/// screen text: the folder's part first, then the text, either of them alone
+/// when the other is empty.
+#[must_use]
+pub fn join_folder_and_screen_text(folder_md: &str, ocr_markdown: &str) -> String {
     let ocr = ocr_markdown.trim();
     match (folder_md.is_empty(), ocr.is_empty()) {
         (true, true) => String::new(),
-        (false, true) => folder_md,
+        (false, true) => folder_md.to_owned(),
         (true, false) => format!("{ocr}\n"),
         (false, false) => format!("{folder_md}\n{ocr}\n"),
     }
@@ -771,18 +778,40 @@ pub fn merge_folder_activity_with_screen_text(
 /// from an existing `talents/screen_text.md` file.
 #[must_use]
 pub fn extract_non_folder_screen_text(existing: &str) -> String {
-    let mut out = String::new();
+    split_screen_text(existing).1.trim().to_owned()
+}
+
+/// Extract the folder's part of an existing `talents/screen_text.md`, as
+/// [`render_folder_activity_markdown`] wrote it.
+#[must_use]
+pub fn extract_folder_screen_text(existing: &str) -> String {
+    let folder = split_screen_text(existing).0;
+    match folder.trim() {
+        "" => String::new(),
+        folder => format!("{folder}\n"),
+    }
+}
+
+/// Split into the folder's part and everything else. A folder section is its
+/// heading and the list under it, so the notice that opens recognized text ends
+/// the section even though it isn't a heading.
+fn split_screen_text(existing: &str) -> (String, String) {
+    let (mut folder, mut other) = (String::new(), String::new());
     let mut in_folder_section = false;
     for line in existing.split_inclusive('\n') {
         let trimmed = line.trim_end_matches(['\n', '\r']);
         if trimmed.starts_with("## ") {
             in_folder_section = trimmed.contains(" · Folder: ");
+        } else if !trimmed.is_empty() && !trimmed.starts_with("- ") {
+            in_folder_section = false;
         }
-        if !in_folder_section {
-            out.push_str(line);
+        if in_folder_section {
+            folder.push_str(line);
+        } else {
+            other.push_str(line);
         }
     }
-    out.trim().to_owned()
+    (folder, other)
 }
 
 fn sanitize_heading_label(label: &str) -> String {

@@ -996,6 +996,42 @@ fn retire_display(segment: &Path, authority: &dyn Fn() -> io::Result<()>) -> io:
     Ok(())
 }
 
+/// The watched folder's part of `talents/screen_text.md`, which recognized text
+/// is joined to. Read it under segment publication exclusion before saving.
+///
+/// Activity that is there but can't be read is not the same as none: what the
+/// record already says about the folder is kept until the activity reads again.
+fn folder_part(segment: &Path) -> io::Result<String> {
+    use solstone_core_format::folder;
+    let directory = segment.join("talents");
+    match fs::read(directory.join(folder::FOLDER_ACTIVITY_FILE)) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(String::new()),
+        Ok(raw) => {
+            if let Ok(activity) = serde_json::from_slice::<folder::StoredFolderActivity>(&raw) {
+                return Ok(folder::render_folder_activity_markdown(&activity));
+            }
+        }
+        Err(_) => {}
+    }
+    match fs::read(directory.join("screen_text.md")) {
+        Ok(existing) => Ok(folder::extract_folder_screen_text(
+            &String::from_utf8_lossy(&existing),
+        )),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(String::new()),
+        Err(error) => Err(error),
+    }
+}
+
+/// Without a folder's part the recognized text is saved exactly as written,
+/// because its display receipt names those bytes.
+fn with_folder_part(folder: &str, text: &str) -> String {
+    if folder.is_empty() {
+        text.to_owned()
+    } else {
+        solstone_core_format::folder::join_folder_and_screen_text(folder, text)
+    }
+}
+
 /// Called only under segment publication exclusion. An empty replacement
 /// withholds all prior text while preserving the normal saved-file queue seam.
 fn publish_record(
@@ -1011,28 +1047,21 @@ fn publish_record(
     commit.revalidate()?;
     let directory = segment.join("talents");
     let path = directory.join("screen_text.md");
-    let folder_activity =
-        fs::read(directory.join(solstone_core_format::folder::FOLDER_ACTIVITY_FILE))
-            .ok()
-            .and_then(|raw| {
-                serde_json::from_slice::<solstone_core_format::folder::StoredFolderActivity>(&raw)
-                    .ok()
-            });
-    if lines.is_empty() && folder_activity.is_none() {
+    let folder = match folder_part(segment) {
+        Ok(folder) => folder,
+        // Withholding recognized text never waits on the folder's part.
+        Err(_) if lines.is_empty() => String::new(),
+        Err(error) => return Err(error),
+    };
+    if lines.is_empty() && folder.is_empty() {
         let _ = retire_display(segment, &|| commit.revalidate());
         if !path.try_exists()? {
             return Ok(());
         }
     }
     let doc = record_text(lines);
-    let combined_text;
-    let bytes = if let Some(activity) = &folder_activity {
-        combined_text =
-            solstone_core_format::folder::merge_folder_activity_with_screen_text(activity, &doc);
-        combined_text.as_bytes()
-    } else {
-        doc.as_bytes()
-    };
+    let text = with_folder_part(&folder, &doc);
+    let bytes = text.as_bytes();
     let unchanged = fs::symlink_metadata(&path)
         .ok()
         .is_some_and(|metadata| metadata.file_type().is_file())
@@ -1042,7 +1071,7 @@ fn publish_record(
             commit.revalidate().map_err(|error| error.to_string())
         })?;
     }
-    if folder_activity.is_none()
+    if folder.is_empty()
         && let Ok(Some(receipt)) = doc.display_receipt_bytes()
     {
         let _ = publish_record_bytes(
@@ -1206,6 +1235,25 @@ pub(crate) struct PreparedPublication {
     record: Option<crate::publication::StagedFile>,
     display: Option<crate::publication::StagedFile>,
     withdrawal: Option<crate::publication::StagedFile>,
+    parent: Option<std::sync::Arc<solstone_core_journal_io::JournalRoot>>,
+    text: solstone_core_format::stored_markdown::Document,
+    /// The folder's part that `record` and `withdrawal` were staged with.
+    folder: String,
+}
+
+/// Stage `talents/screen_text.md` as the folder's part and recognized text.
+fn stage_record(
+    parent: &std::sync::Arc<solstone_core_journal_io::JournalRoot>,
+    folder: &str,
+    text: &str,
+    stop: &dyn Fn() -> bool,
+) -> io::Result<crate::publication::StagedFile> {
+    crate::publication::StagedFile::prepare_in(
+        std::sync::Arc::clone(parent),
+        std::ffi::OsStr::new("screen_text.md"),
+        stop,
+        |writer| writer.write_all(with_folder_part(folder, text).as_bytes()),
+    )
 }
 
 impl PreparedPublication {
@@ -1259,19 +1307,20 @@ impl PreparedPublication {
             word_overlap: combined_word_overlap(&sources),
         };
         let path = segment.join("talents/screen_text.md");
-        let needed = !folded.lines.is_empty() || path.try_exists()?;
+        let folder = folder_part(segment)?;
+        let text = record_text(&folded.lines);
+        let needed = !folded.lines.is_empty() || !folder.is_empty() || path.try_exists()?;
         let parent = needed.then(|| record_directory(segment)).transpose()?;
         // Reserve the small fail-closed projection before staging larger files.
-        // A later ENOSPC must not discard this withdrawal and publish stale text.
+        // A later ENOSPC must not discard this withdrawal and publish stale text,
+        // and neither must a folder's part that doesn't fit.
         let withdrawal = parent
             .as_ref()
-            .map(|parent| {
-                crate::publication::StagedFile::prepare_in(
-                    std::sync::Arc::clone(parent),
-                    std::ffi::OsStr::new("screen_text.md"),
-                    stop,
-                    |_| Ok(()),
-                )
+            .map(|parent| match stage_record(parent, &folder, "", stop) {
+                Err(error) if !folder.is_empty() && !crate::publication::is_cancelled(&error) => {
+                    stage_record(parent, "", "", stop)
+                }
+                staged => staged,
             })
             .transpose()?;
         let mut display = None;
@@ -1295,14 +1344,10 @@ impl PreparedPublication {
             let record = parent
                 .as_ref()
                 .map(|parent| {
-                    let text = record_text(&folded.lines);
-                    let record = crate::publication::StagedFile::prepare_in(
-                        std::sync::Arc::clone(parent),
-                        std::ffi::OsStr::new("screen_text.md"),
-                        stop,
-                        |writer| writer.write_all(text.as_bytes()),
-                    )?;
-                    if let Ok(Some(bytes)) = text.display_receipt_bytes() {
+                    let record = stage_record(parent, &folder, &text, stop)?;
+                    if folder.is_empty()
+                        && let Ok(Some(bytes)) = text.display_receipt_bytes()
+                    {
                         match crate::publication::StagedFile::prepare_in(
                             std::sync::Arc::clone(parent),
                             std::ffi::OsStr::new("screen_text.md.display"),
@@ -1347,7 +1392,26 @@ impl PreparedPublication {
             record,
             display,
             withdrawal,
+            parent,
+            text,
+            folder,
         })
+    }
+
+    /// Stage `text` again when the folder's part changed after preparation, so
+    /// neither the finished record nor a withdrawal puts older activity back.
+    fn with_current_folder(
+        &self,
+        text: &str,
+    ) -> io::Result<Option<crate::publication::StagedFile>> {
+        let Some(parent) = &self.parent else {
+            return Ok(None);
+        };
+        let folder = folder_part(&self.segment)?;
+        if folder == self.folder {
+            return Ok(None);
+        }
+        stage_record(parent, &folder, text, &|| false).map(Some)
     }
 
     /// Called under segment exclusion before accepting the final commit.
@@ -1378,7 +1442,13 @@ impl PreparedPublication {
                 commit.revalidate()?;
                 file.install()?;
             }
-            if self.display.is_none() {
+            let refreshed = match &self.record {
+                Some(_) => self.with_current_folder(&self.text)?,
+                None => None,
+            };
+            // The receipt names the staged bytes, so newer bytes go without one.
+            let display = self.display.as_ref().filter(|_| refreshed.is_none());
+            if display.is_none() {
                 let _ = retire_display(&self.segment, &|| {
                     commit.revalidate()?;
                     if let Some(record) = &self.record {
@@ -1387,11 +1457,11 @@ impl PreparedPublication {
                     Ok(())
                 });
             }
-            if let Some(record) = &self.record {
+            if let Some(record) = refreshed.as_ref().or(self.record.as_ref()) {
                 commit.revalidate()?;
                 record.install()?;
                 commit.revalidate()?;
-                if let Some(display) = self.display.as_ref() {
+                if let Some(display) = display {
                     let _ = display.validate_stage().and_then(|()| display.install());
                 }
                 solstone_core_indexer_todo::enqueue_path(
@@ -1428,7 +1498,9 @@ impl PreparedPublication {
             }
             Ok(())
         });
-        if let Some(withdrawal) = &self.withdrawal {
+        // Taking recognized text away can't depend on staging a newer file.
+        let refreshed = self.with_current_folder("").unwrap_or_default();
+        if let Some(withdrawal) = refreshed.as_ref().or(self.withdrawal.as_ref()) {
             commit.revalidate()?;
             withdrawal.install()?;
             solstone_core_indexer_todo::enqueue_path(
@@ -3224,6 +3296,132 @@ mod tests {
                     serde_json::from_slice(&fs::read(folded_path(&segment)).unwrap()).unwrap();
                 assert_eq!(folded["policy_error"], "policy_unavailable");
             }
+        }
+    }
+
+    /// Activity as a folder upload stores it, and its part of the record.
+    #[cfg(feature = "full-tests")]
+    fn write_activity(segment: &Path, names: &[&str]) -> String {
+        let events: Vec<_> = names
+            .iter()
+            .map(|name| {
+                json!({
+                    "key": name, "event": "added", "path": name,
+                    "at": "2026-10-20T09:00:00Z", "at_ms": 0, "offset_ms": 0,
+                })
+            })
+            .collect();
+        let raw = json!({
+            "v": 1, "folder_id": "letters", "folder_name": "Letters", "events": events,
+        });
+        let activity: solstone_core_format::folder::StoredFolderActivity =
+            serde_json::from_value(raw.clone()).unwrap();
+        fs::write(
+            segment.join("talents/folder_activity.json"),
+            raw.to_string(),
+        )
+        .unwrap();
+        solstone_core_format::folder::render_folder_activity_markdown(&activity)
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_finished_screenshot_keeps_the_folders_part_of_the_record() {
+        let public = |segment: &Path| fs::read_to_string(segment.join("talents/screen_text.md"));
+        let display = |segment: &Path| segment.join("talents/screen_text.md.display").exists();
+        let finish = |activity: Option<&[&str]>, blank: bool, between: &dyn Fn(&Path)| {
+            let (journal, segment, claims, input, mut source) = prepared_fixture();
+            let folder = activity.map(|names| write_activity(&segment, names));
+            fs::write(
+                segment.join("talents/screen_text.md"),
+                folder.clone().unwrap_or_default(),
+            )
+            .unwrap();
+            if blank {
+                source.frames.clear();
+            }
+            let prepared =
+                PreparedPublication::prepare(journal.path(), &segment, &source, &|| false).unwrap();
+            between(&segment);
+            let commit = input.commit(&claims).unwrap();
+            prepared.validate_authority().unwrap();
+            prepared.install(&commit).unwrap();
+            drop(commit);
+            (
+                public(&segment).unwrap(),
+                display(&segment),
+                folder,
+                journal,
+                segment,
+            )
+        };
+        let (alone, receipt, ..) = finish(None, false, &|_| {});
+        assert!(alone.contains("private literal") && receipt);
+
+        let (both, receipt, folder, ..) = finish(Some(&["a.txt"]), false, &|_| {});
+        assert_eq!(both, format!("{}\n{alone}", folder.unwrap()));
+        assert!(!receipt, "the receipt describes recognized text alone");
+
+        let (blank, _, folder, ..) = finish(Some(&["a.txt"]), true, &|_| {});
+        assert_eq!(blank, folder.unwrap());
+
+        // A folder upload that lands between preparation and publication wins.
+        let (newer, receipt, ..) = finish(Some(&["a.txt"]), false, &|segment| {
+            write_activity(segment, &["a.txt", "b.txt"]);
+        });
+        assert!(
+            newer.contains("b\\.txt") && newer.ends_with(&alone),
+            "{newer}"
+        );
+        assert!(!receipt);
+        let (newer, receipt, ..) = finish(None, false, &|segment| {
+            write_activity(segment, &["b.txt"]);
+        });
+        assert!(
+            newer.contains("b\\.txt") && newer.ends_with(&alone),
+            "{newer}"
+        );
+        assert!(!receipt, "the receipt was staged for other bytes");
+
+        // Activity that can't be read is not a folder that did nothing.
+        let (kept, _, folder, ..) = finish(Some(&["a.txt"]), false, &|segment| {
+            fs::write(segment.join("talents/folder_activity.json"), "{").unwrap();
+        });
+        assert_eq!(kept, format!("{}\n{alone}", folder.unwrap()));
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn withholding_recognized_text_keeps_the_folders_part_and_nothing_else() {
+        // A change after preparation, and activity that can't be read.
+        for (change, expected) in [(true, true), (false, false)] {
+            let (journal, segment, claims, input, source) = prepared_fixture();
+            let public = segment.join("talents/screen_text.md");
+            let folder = write_activity(&segment, &["a.txt"]);
+            fs::write(
+                &public,
+                solstone_core_format::folder::join_folder_and_screen_text(
+                    &folder,
+                    "previous private literal",
+                ),
+            )
+            .unwrap();
+            let prepared =
+                PreparedPublication::prepare(journal.path(), &segment, &source, &|| false).unwrap();
+            if change {
+                write_activity(&segment, &["a.txt", "b.txt"]);
+            } else {
+                fs::write(segment.join("talents/folder_activity.json"), "{").unwrap();
+            }
+            // The aggregate can't be replaced, so publication withdraws.
+            fs::create_dir(folded_path(&segment)).unwrap();
+            let commit = input.commit(&claims).unwrap();
+            prepared.validate_authority().unwrap();
+            assert!(prepared.install(&commit).is_err());
+            let left = fs::read_to_string(&public).unwrap();
+            assert!(!left.contains("literal"), "{left}");
+            assert!(left.contains("a\\.txt"), "{left}");
+            assert_eq!(left.contains("b\\.txt"), expected, "{left}");
         }
     }
 

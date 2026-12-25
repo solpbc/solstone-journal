@@ -198,6 +198,28 @@ fn golden_activity_lines_validate_and_render_deterministically() {
 }
 
 #[test]
+fn a_folders_part_and_recognized_text_come_apart_as_they_were_joined() {
+    let folder =
+        "## 02:15 · Folder: Downloads\n- Added a\n\n## 03:00 · Folder: Downloads\n- Removed a\n";
+    // Recognized text opens with a notice that isn't a heading.
+    let text = "text recognized from your screens.\n\n## 00:00 · code\n- Hello\n";
+    let joined = join_folder_and_screen_text(folder, text);
+    assert_eq!(extract_folder_screen_text(&joined), folder);
+    assert_eq!(extract_non_folder_screen_text(&joined), text.trim());
+    assert_eq!(
+        join_folder_and_screen_text(
+            &extract_folder_screen_text(&joined),
+            &extract_non_folder_screen_text(&joined)
+        ),
+        joined
+    );
+    assert_eq!(join_folder_and_screen_text(folder, ""), folder);
+    assert_eq!(join_folder_and_screen_text("", text), text);
+    assert_eq!(extract_folder_screen_text(text), "");
+    assert_eq!(extract_non_folder_screen_text(folder), "");
+}
+
+#[test]
 fn rejects_out_of_window_and_invalid_paths() {
     let outside = json!({
         "v": 1,

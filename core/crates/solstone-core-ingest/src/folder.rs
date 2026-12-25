@@ -64,12 +64,15 @@ use solstone_core_import_sources::document::{
     extract_pdf_bytes_with_local_ocr,
 };
 use solstone_core_ingest_resolve::IngestNotice;
-use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, create_directory_with_mode};
+use solstone_core_journal_io::{
+    AtomicWriteOptions, LockOptions, atomic_replace, create_directory_with_mode,
+};
 use solstone_core_photos_library::{
     FolderActivityLinkUpdate, collection_root, folder_pending_pixels_remaining,
     folder_photos_enabled, record_folder_event_links, record_has_live_or_pending_custody,
     resolve_folder_item_id,
 };
+use solstone_core_segment::output_attempt::SegmentMutation;
 use solstone_core_segment::photo_receipt::{
     FolderEventLink, PhotoReceiptError, PhotoReceiptLookup, PhotoReceiptMatch, PhotoReceiptRecord,
     PhotoReceiptRequest, PhotoSourceRef, ReceiptAliasKey,
@@ -1512,6 +1515,18 @@ pub(crate) fn write_folder(
 
     // Merge and persist `talents/folder_activity.json` and deterministic
     // `talents/screen_text.md` (preserving any existing OCR blocks).
+    // Describe joins the same two parts when it finishes a screenshot, so both
+    // files are read and written under the exclusion it publishes under.
+    let exclusion = match SegmentMutation::acquire(seg_dir.path(), LockOptions::default()) {
+        Ok(exclusion) => exclusion,
+        Err(error) => {
+            log::warn!("folder activity can't claim its segment: {error}");
+            return retryable(
+                ReasonCode::JournalWriteFailed,
+                "this segment is being written; try again",
+            );
+        }
+    };
     let activity_json_path = talents_dir.join(FOLDER_ACTIVITY_FILE);
     let mut stored_activity = match read_json_optional::<StoredFolderActivity>(&activity_json_path)
     {
@@ -1571,6 +1586,7 @@ pub(crate) fn write_folder(
             "cannot write folder screen_text record",
         );
     }
+    drop(exclusion);
     if descriptors.is_empty() {
         total_written_bytes += rendered_screen_text.len() as u64;
         descriptors.push(written_descriptor(

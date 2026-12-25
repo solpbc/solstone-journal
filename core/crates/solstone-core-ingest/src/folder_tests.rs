@@ -1789,6 +1789,84 @@ async fn unreadable_folder_document_is_preserved_when_another_arrives_in_its_win
 }
 
 #[tokio::test]
+async fn folder_activity_waits_for_the_segment_and_keeps_recognized_text() {
+    let dir = journal();
+    let app = test_app(dir.path(), Arc::default(), FakePdfReader::ok("unused"));
+    let send = |name: &'static str| {
+        let line = json!({"v":1,"event":"added","path":name,"at":"2026-11-27T12:01:00Z","observed_at":"2026-11-27T12:01:00Z"});
+        let meta = json!({"v":1,"id":"letters","name":"letters","kinds":["other"]});
+        let app = app.clone();
+        async move { post_folder(&app, "20261127", "120000_300", meta, &[line], &[]).await }
+    };
+    assert_eq!(send("a.bin").await.0, StatusCode::OK);
+    let segment = find_segment_dir(&dir.path().join("chronicle").join("20261127"), "120000_300");
+    let record = segment.join("talents/screen_text.md");
+    let recognized = "text recognized from your screens.\n\n## 00:00 · code\n- Hello\n";
+    let folder = fs::read_to_string(&record).unwrap();
+    fs::write(&record, format!("{folder}\n{recognized}")).unwrap();
+    let before = fs::read(&record).unwrap();
+    let held = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        &segment,
+        Default::default(),
+    )
+    .unwrap();
+    // An upload that arrives while the segment is being written waits its turn.
+    let seen = {
+        let record = record.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(500));
+            let seen = fs::read(record).unwrap();
+            drop(held);
+            seen
+        })
+    };
+    for name in ["b.bin", "c.bin"] {
+        let (status, body) = send(name).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+    }
+    assert_eq!(seen.join().unwrap(), before);
+    let after = fs::read_to_string(&record).unwrap();
+    assert!(
+        after.contains("a\\.bin") && after.contains("b\\.bin"),
+        "{after}"
+    );
+    assert!(after.ends_with(&format!("\n{recognized}")), "{after}");
+}
+
+#[cfg(feature = "full-tests")] // Waits out the segment's lock.
+#[tokio::test]
+async fn folder_activity_refused_by_a_busy_segment_arrives_once_when_sent_again() {
+    let dir = journal();
+    let app = test_app(dir.path(), Arc::default(), FakePdfReader::ok("unused"));
+    let send = |name: &'static str| {
+        let line = json!({"v":1,"event":"added","path":name,"at":"2026-11-27T12:01:00Z","observed_at":"2026-11-27T12:01:00Z"});
+        let meta = json!({"v":1,"id":"letters","name":"letters","kinds":["other"]});
+        let app = app.clone();
+        async move { post_folder(&app, "20261127", "120000_300", meta, &[line], &[]).await }
+    };
+    assert_eq!(send("a.bin").await.0, StatusCode::OK);
+    let segment = find_segment_dir(&dir.path().join("chronicle").join("20261127"), "120000_300");
+    let files = ["talents/screen_text.md", "talents/folder_activity.json"];
+    let read = || files.map(|file| fs::read(segment.join(file)).unwrap());
+    let before = read();
+    let held = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        &segment,
+        Default::default(),
+    )
+    .unwrap();
+    let (status, body) = send("b.bin").await;
+    assert!(status.is_server_error(), "{status} {body}");
+    assert_eq!(read(), before);
+    drop(held);
+    for _ in 0..2 {
+        assert_eq!(send("b.bin").await.0, StatusCode::OK);
+    }
+    let after = String::from_utf8(read()[0].clone()).unwrap();
+    assert_eq!(after.matches("b\\.bin").count(), 1, "{after}");
+    assert_eq!(after.matches("a\\.bin").count(), 1, "{after}");
+}
+
+#[tokio::test]
 async fn folder_retry_after_notification_failure_preserves_interleaved_edits_once() {
     let dir = journal();
     let notifier = Arc::new(RecordingNotifier::default());
