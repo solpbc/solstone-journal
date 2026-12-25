@@ -6186,7 +6186,7 @@ async function keeperPage(name = 'support', query = '') {
   // The page's own layout: rows stand where they say, and the page scrolls.
   FakeNode.prototype.getBoundingClientRect ??= function rect() {
     const top = Number(this.getAttribute('data-top') || 0) - this.ownerDocument.defaultView.scrollY;
-    const height = this.hasAttribute('data-top') ? 80 : 0;
+    const height = this.hasAttribute('data-top') && !this.hasAttribute('hidden') ? 80 : 0;
     return { top, height, width: height, bottom: top + height };
   };
   page.window.innerHeight = 600;
@@ -6246,10 +6246,19 @@ asyncCase('places: a row that has moved is found by its name, one drawn late is 
   row.setAttribute('data-top', '1400');
   page.drew();
   assert.strictEqual(page.window.scrollY, 1350, 'the row stands where it did on the screen');
+  // Folded away it stands nowhere, and it is found again when it unfolds.
+  row.setAttribute('hidden', '');
+  row.setAttribute('data-top', '0');
+  page.drew();
+  assert.strictEqual(page.window.scrollY, 1350);
+  row.removeAttribute('hidden');
+  row.setAttribute('data-top', '1500');
+  page.drew();
+  assert.strictEqual(page.window.scrollY, 1450);
   page.window.dispatchEvent({ type: 'wheel' });
   row.setAttribute('data-top', '2000');
   page.drew();
-  assert.strictEqual(page.window.scrollY, 1350, 'the owner has the page');
+  assert.strictEqual(page.window.scrollY, 1450, 'the owner has the page');
   assert.strictEqual(page.drawers.size, 0);
   // The part is gone, so the row itself takes the focus.
   page.focusOn('support-b');

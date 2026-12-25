@@ -80,6 +80,13 @@
     return { box: null, fixed };
   }
 
+  // Folded away, or in a tab that isn't showing, a row has no size and stands
+  // nowhere.
+  function drawnAt(row) {
+    const rect = row.getBoundingClientRect?.();
+    return rect && (rect.width || rect.height) ? rect : null;
+  }
+
   const topOf = (node, box) => node.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0);
 
   // One row for each thing that scrolls: the one the owner was on, when it is in
@@ -89,8 +96,8 @@
     const found = new Map();
     const byParent = new Map();
     for (const row of rows()) {
-      const rect = row.getBoundingClientRect?.();
-      if (!rect || !(rect.width || rect.height)) continue;
+      const rect = drawnAt(row);
+      if (!rect) continue;
       let scroller = byParent.get(row.parentElement);
       if (!scroller) byParent.set(row.parentElement, (scroller = scrollerOf(row)));
       const { box, fixed } = scroller;
@@ -332,7 +339,7 @@
     let page = false;
     for (const { key, top } of place.rows) {
       const row = rowOf(key);
-      if (!row) continue;
+      if (!row || !drawnAt(row)) continue;
       const { box } = scrollerOf(row);
       if (!box) page = true;
       scrollBox(box, topOf(row, box) - top);
