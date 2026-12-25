@@ -5,6 +5,7 @@
 // desktop app that draws its window buttons over the page, and what it does
 // with a view the app asks for.
 
+require('../../../../tests/node/solstone-node-test-guard.js');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
