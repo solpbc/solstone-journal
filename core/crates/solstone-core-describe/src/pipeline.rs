@@ -15,7 +15,7 @@ use solstone_core_processing_record::{
 };
 
 use crate::WinnowConfig;
-use crate::categories::OutputKind;
+use crate::categories::{CategoryMeta, OutputKind};
 use crate::decode::{PullNext, QualifiedFrame, RedecodeFail, resize_for_vlm_png};
 use solstone_core_journal_io::LockOptions;
 use solstone_core_segment::output_attempt::{InputObservation, OutputClaims};
@@ -1014,16 +1014,6 @@ fn run_prepared(
             &mut staged_ocr,
         )?
     };
-    let staged_ocr = std::cell::RefCell::new(staged_ocr);
-    let publish_ocr_diagnostics = |diagnostic_rows: &[Value]| -> Result<(), RunError> {
-        if checkpoint() {
-            return Err(RunError::Cancelled);
-        }
-        if let Some(sidecar) = staged_ocr.borrow_mut().as_mut() {
-            screen_ocr::update_frame_diagnostics(sidecar, diagnostic_rows);
-        }
-        Ok(())
-    };
     categorization?;
     let session_ref = session
         .as_deref()
@@ -1145,12 +1135,7 @@ fn run_prepared(
                         ));
                     }
                 };
-                faces.add_frame(
-                    &row.data,
-                    &frame.png,
-                    staged_ocr.borrow().as_ref(),
-                    ocr_factory,
-                )?;
+                faces.add_frame(&row.data, &frame.png, staged_ocr.as_ref(), ocr_factory)?;
             }
             Ok(())
         })?;
@@ -1163,6 +1148,60 @@ fn run_prepared(
         || plan
             .as_ref()
             .is_some_and(|plan| !plan.phase3_gaps.is_empty());
+    // Both kinds of row below read their categories here: one described in this run, and
+    // one kept from an earlier run that is missing some. A category that fails marks the
+    // row and the rest are still read. One that stops the run saves nothing from it.
+    let extract_into = |row: &mut Value,
+                        frame_id: u64,
+                        png: &[u8],
+                        categories: &[&'static CategoryMeta]|
+     -> Result<(), RunError> {
+        for category in categories {
+            let record = match extract_category(
+                session_ref,
+                frame_id,
+                category,
+                png,
+                &options.redact_rules,
+                phone,
+                checkpoint,
+            ) {
+                Ok((value, record, bounded)) => {
+                    solstone_core_format::stored_markdown::set_screen_extraction(
+                        row,
+                        category.name,
+                        value,
+                        bounded,
+                    );
+                    Some(record)
+                }
+                Err(ExtractionError::Failed { error, record }) => {
+                    if row.get("error").is_none() {
+                        row["error"] = json!(error);
+                    }
+                    record
+                }
+                Err(ExtractionError::Blocked { code }) => {
+                    if checkpoint() {
+                        return Err(RunError::Cancelled);
+                    }
+                    let _ = session_ref.close();
+                    return Err(blocked(options.journal, work_key, code.as_deref()));
+                }
+                Err(ExtractionError::Cancelled) => {
+                    let _ = session_ref.close();
+                    return Err(RunError::Cancelled);
+                }
+            };
+            if let Some(record) = record {
+                row["requests"]
+                    .as_array_mut()
+                    .expect("requests array")
+                    .push(record);
+            }
+        }
+        Ok(())
+    };
     let mut detection_disabled = None;
     for row in categorized {
         let mut result =
@@ -1228,67 +1267,9 @@ fn run_prepared(
             &row.png,
             checkpoint,
         )?;
-        for category in categories {
-            match extract_category(
-                session_ref,
-                row.frame_id,
-                category,
-                &png,
-                &options.redact_rules,
-                phone,
-                checkpoint,
-            ) {
-                Ok((value, record, bounded)) => {
-                    result["requests"]
-                        .as_array_mut()
-                        .expect("requests array")
-                        .push(record);
-                    solstone_core_format::stored_markdown::set_screen_extraction(
-                        &mut result,
-                        category.name,
-                        value,
-                        bounded,
-                    );
-                }
-                Err(ExtractionError::Failed { error, record }) => {
-                    if let Some(record) = record {
-                        result["requests"]
-                            .as_array_mut()
-                            .expect("requests array")
-                            .push(record);
-                    }
-                    if result.get("error").is_none() {
-                        result["error"] = json!(error);
-                    }
-                }
-                Err(ExtractionError::Blocked { code }) => {
-                    let mut diagnostic_rows = final_rows.clone();
-                    let mut failed = result.clone();
-                    failed["error"] = json!("extraction_failed");
-                    diagnostic_rows.push(failed);
-                    publish_ocr_diagnostics(&diagnostic_rows)?;
-                    let _ = session_ref.close();
-                    return Err(blocked(options.journal, work_key, code.as_deref()));
-                }
-                Err(ExtractionError::Cancelled) => {
-                    let _ = session_ref.close();
-                    return Err(RunError::Cancelled);
-                }
-                Err(ExtractionError::Session) => {
-                    let mut diagnostic_rows = final_rows.clone();
-                    let mut failed = result.clone();
-                    failed["error"] = json!("extraction_failed");
-                    diagnostic_rows.push(failed);
-                    publish_ocr_diagnostics(&diagnostic_rows)?;
-                    let _ = session_ref.close();
-                    return Err(blocked(options.journal, work_key, None));
-                }
-            }
-        }
+        extract_into(&mut result, row.frame_id, &png, &categories)?;
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
-        faces.apply(|faces| {
-            faces.add_frame(&result, &png, staged_ocr.borrow().as_ref(), ocr_factory)
-        })?;
+        faces.apply(|faces| faces.add_frame(&result, &png, staged_ocr.as_ref(), ocr_factory))?;
         emit_value(&mut rows, &mut incremental_rows, result.clone())?;
         final_rows.push(result);
     }
@@ -1331,76 +1312,29 @@ fn run_prepared(
             let analysis = result.get("analysis").expect("merge rows have analysis");
             let categories =
                 extraction::categories_for_analysis(analysis, &options.category_overrides);
-            for name in missing_categories {
-                let category = categories
-                    .iter()
-                    .find(|category| category.name == *name)
-                    .expect("merge plan category is current");
-                match extract_category(
-                    session_ref,
-                    *frame_id,
-                    category,
-                    &png,
-                    &options.redact_rules,
-                    phone,
-                    checkpoint,
-                ) {
-                    Ok((value, record, bounded)) => {
-                        result["requests"]
-                            .as_array_mut()
-                            .expect("requests array")
-                            .push(record);
-                        solstone_core_format::stored_markdown::set_screen_extraction(
-                            &mut result,
-                            name,
-                            value,
-                            bounded,
-                        );
-                    }
-                    Err(ExtractionError::Failed { error, record }) => {
-                        if let Some(record) = record {
-                            result["requests"]
-                                .as_array_mut()
-                                .expect("requests array")
-                                .push(record);
-                        }
-                        if result.get("error").is_none() {
-                            result["error"] = json!(error);
-                        }
-                    }
-                    Err(ExtractionError::Blocked { code }) => {
-                        let mut diagnostic_rows = final_rows.clone();
-                        let mut failed = result.clone();
-                        failed["error"] = json!("extraction_failed");
-                        diagnostic_rows.push(failed);
-                        publish_ocr_diagnostics(&diagnostic_rows)?;
-                        let _ = session_ref.close();
-                        return Err(blocked(options.journal, work_key, code.as_deref()));
-                    }
-                    Err(ExtractionError::Cancelled) => {
-                        let _ = session_ref.close();
-                        return Err(RunError::Cancelled);
-                    }
-                    Err(ExtractionError::Session) => {
-                        let mut diagnostic_rows = final_rows.clone();
-                        let mut failed = result.clone();
-                        failed["error"] = json!("extraction_failed");
-                        diagnostic_rows.push(failed);
-                        publish_ocr_diagnostics(&diagnostic_rows)?;
-                        let _ = session_ref.close();
-                        return Err(blocked(options.journal, work_key, None));
-                    }
-                }
-            }
+            let missing = missing_categories
+                .iter()
+                .map(|name| {
+                    *categories
+                        .iter()
+                        .find(|category| category.name == *name)
+                        .expect("merge plan category is current")
+                })
+                .collect::<Vec<_>>();
+            extract_into(&mut result, *frame_id, &png, &missing)?;
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
-            faces.apply(|faces| {
-                faces.add_frame(&result, &png, staged_ocr.borrow().as_ref(), ocr_factory)
-            })?;
+            faces
+                .apply(|faces| faces.add_frame(&result, &png, staged_ocr.as_ref(), ocr_factory))?;
             emit_value(&mut rows, &mut incremental_rows, result.clone())?;
             final_rows.push(result);
         }
     }
-    publish_ocr_diagnostics(&final_rows)?;
+    if checkpoint() {
+        return Err(RunError::Cancelled);
+    }
+    if let Some(sidecar) = staged_ocr.as_mut() {
+        screen_ocr::update_frame_diagnostics(sidecar, &final_rows);
+    }
     if let Some(incremental_rows) = incremental_rows.take() {
         for (_, row) in incremental_rows {
             match row {
@@ -1423,7 +1357,6 @@ fn run_prepared(
     }
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     let prepared_faces = faces.prepare(options.video, checkpoint)?;
-    let staged_ocr = staged_ocr.into_inner();
     let prepared_ocr =
         prepare_ocr_publication(options.journal, segment, staged_ocr.as_ref(), checkpoint)?;
     promote(Promotion {
@@ -1462,6 +1395,7 @@ fn run_prepared(
 }
 
 enum ExtractionError {
+    /// The run can't go on. A lost session has no code.
     Blocked {
         code: Option<String>,
     },
@@ -1469,7 +1403,6 @@ enum ExtractionError {
         error: String,
         record: Option<Value>,
     },
-    Session,
     Cancelled,
 }
 
@@ -1698,7 +1631,7 @@ fn frame_ignored(row: &CategorizedRow, overrides: &BTreeMap<String, CategoryOver
 fn extract_category(
     session: &dyn DescribeSession,
     frame_id: u64,
-    category: &crate::categories::CategoryMeta,
+    category: &CategoryMeta,
     png: &[u8],
     redact_rules: &[String],
     phone: Option<PhoneScreen>,
@@ -1720,12 +1653,10 @@ fn extract_category(
             })?;
         let id = request.id.clone().expect("extraction ids are present");
         let submitted_at = Instant::now();
-        session
-            .submit(request)
-            .map_err(|_| ExtractionError::Session)?;
-        let completion = session.recv().map_err(|_| ExtractionError::Session)?;
-        let SessionCompletion::Response(response) = completion else {
-            return Err(ExtractionError::Session);
+        let lost = || ExtractionError::Blocked { code: None };
+        session.submit(request).map_err(|_| lost())?;
+        let SessionCompletion::Response(response) = session.recv().map_err(|_| lost())? else {
+            return Err(lost());
         };
         if matches!(response, GenerateResponse::Cancelled) {
             return Err(ExtractionError::Cancelled);
@@ -1736,7 +1667,7 @@ fn extract_category(
             GenerateResponse::Cancelled => None,
         };
         if response_id != Some(id.as_str()) {
-            return Err(ExtractionError::Session);
+            return Err(lost());
         }
         let duration = submitted_at.elapsed().as_secs_f64();
         let (failure, model) = match response {

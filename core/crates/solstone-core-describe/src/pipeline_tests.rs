@@ -22,6 +22,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode, header};
 use image::{DynamicImage, ImageBuffer, ImageFormat, Rgb};
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_generate::{
     GenerateRequest, GenerateResponse, GeneratedResponse, ReasonCode, ReasonCodeValue,
@@ -48,6 +49,7 @@ struct ScriptedSession {
     plan: Arc<ResponsePlan>,
     requests: Arc<Mutex<Vec<GenerateRequest>>>,
     responses: Arc<Mutex<VecDeque<SessionCompletion>>>,
+    closes: Arc<AtomicU64>,
 }
 
 impl ScriptedSession {
@@ -56,6 +58,7 @@ impl ScriptedSession {
             plan: Arc::new(plan),
             requests: Arc::new(Mutex::new(Vec::new())),
             responses: Arc::new(Mutex::new(VecDeque::new())),
+            closes: Arc::new(AtomicU64::new(0)),
         }
     }
 
@@ -87,6 +90,7 @@ impl DescribeSession for ScriptedSession {
     }
 
     fn close(&self) -> Result<(), SessionCloseError> {
+        self.closes.fetch_add(1, Ordering::Relaxed);
         Ok(())
     }
 }
@@ -1921,6 +1925,196 @@ fn blocked_redo_retains_previous_ocr_and_index_effects() {
             .unwrap()
             .keys,
         queued
+    );
+}
+
+type Answer = fn(&GenerateRequest) -> SessionCompletion;
+
+/// One frame showing a chat beside some code. The chat reads cleanly unless `chat` says otherwise.
+fn chat_beside_code(chat: Option<Answer>, code: Answer) -> ScriptedFactory {
+    ScriptedFactory::new(move |request| match request.context.as_str() {
+        "observe.describe.frame" => generated(request, category("messaging", "code", false)),
+        "observe.describe.messaging" => chat.unwrap_or(default_response)(request),
+        "observe.describe.code" => code(request),
+        _ => default_response(request),
+    })
+}
+
+fn refuse_once(request: &GenerateRequest) -> SessionCompletion {
+    refused(request, false, false, None)
+}
+
+fn describe_one_frame(
+    test: &TestRun,
+    factory: &ScriptedFactory,
+    checkpoint: &dyn Fn() -> bool,
+) -> Result<(), RunError> {
+    super::run_prepared(
+        test.options(false, Vec::new()),
+        factory,
+        &super::SpawnScreenDetector,
+        &mut LiteralOcr,
+        checkpoint,
+        None,
+        super::DecodeStart::Ready(decoded(&[1])),
+    )
+}
+
+/// Every file beside the recording, by path. A run leaves its empty lock files behind.
+fn saved_files(folder: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut files = BTreeMap::new();
+    for entry in fs::read_dir(folder).expect("read segment") {
+        let path = entry.expect("segment entry").path();
+        if path.is_dir() {
+            files.extend(saved_files(&path));
+        } else if path.extension().is_none_or(|extension| extension != "lock") {
+            files.insert(path.clone(), fs::read(&path).expect("read saved file"));
+        }
+    }
+    files
+}
+
+#[test]
+fn a_category_ends_the_same_on_a_new_row_and_on_one_kept_from_before() {
+    const KEY: &str = "observe.describe:provider_key_missing";
+    let coded: Answer = |request| refused(request, false, true, Some("provider_key_missing"));
+    let lost: Answer = |request| {
+        SessionCompletion::Failure(SessionFailure {
+            id: request.id.clone().expect("request id"),
+            reason: SessionFailureReason::ChildExited,
+            retryable: false,
+            blocking: true,
+        })
+    };
+    let cancelled: Answer = |_| SessionCompletion::Response(GenerateResponse::Cancelled);
+    let cut_off: Answer =
+        |request| generated_with_finish(request, "let kept = 1;\nlet cut", "length", None);
+    // The answer for the code beside the chat, whether the run is stopped while that answer
+    // is on its way back, and how the run ends.
+    let cases: [(&str, Answer, bool, &str); 10] = [
+        ("read", default_response, false, "saved"),
+        ("cut off", cut_off, false, "saved"),
+        ("failed", refuse_once, false, "saved"),
+        (
+            "blocked with a code",
+            coded,
+            false,
+            "blocked: provider_key_missing",
+        ),
+        ("blocked without one", no_engine, false, "blocked"),
+        ("session lost", lost, false, "blocked"),
+        ("cancelled", cancelled, false, "cancelled"),
+        ("stopped, then a code", coded, true, "cancelled"),
+        ("stopped, then no code", no_engine, true, "cancelled"),
+        ("stopped, then lost", lost, true, "cancelled"),
+    ];
+    for (case, answer, stop, ending) in cases {
+        for kept in [false, true] {
+            let what = format!("{case}, {}", if kept { "kept row" } else { "new row" });
+            let test = ocr_test_run("category-ending");
+            let folder = test.video.parent().unwrap();
+            if kept {
+                describe_one_frame(&test, &chat_beside_code(None, refuse_once), &|| false)
+                    .expect("the first run keeps the chat");
+                assert_eq!(
+                    test.rows()[1]["content"],
+                    json!({"messaging": {"ok": true}})
+                );
+            }
+            let before = saved_files(folder);
+            let factory = chat_beside_code(None, answer);
+            let result = describe_one_frame(&test, &factory, &|| {
+                stop && !phase_requests(&factory.requests(), "observe.describe.code").is_empty()
+            });
+            let ended = match result {
+                Ok(()) => "saved".to_owned(),
+                Err(RunError::Blocked(None)) => "blocked".to_owned(),
+                Err(RunError::Blocked(Some(code))) => format!("blocked: {code}"),
+                Err(RunError::Cancelled) => "cancelled".to_owned(),
+                Err(RunError::Internal(detail)) => panic!("{what}: {detail}"),
+            };
+            assert_eq!(ended, ending, "{what}");
+            assert_eq!(
+                factory.session.closes.load(Ordering::Relaxed),
+                u64::from(!stop),
+                "{what}: a stopped run leaves the session to its owner"
+            );
+            assert_eq!(
+                history_file(&test.journal).exists() && !history_key_gone(&test.journal, KEY),
+                ending == "blocked: provider_key_missing",
+                "{what}: the owner is told only about a block they can fix"
+            );
+            if ending != "saved" {
+                assert_eq!(saved_files(folder), before, "{what}: nothing saved changes");
+                continue;
+            }
+            let row = test.rows().remove(1);
+            assert_eq!(row["content"]["messaging"], json!({"ok": true}), "{what}");
+            let asked = row["requests"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|request| request["category"].as_str().unwrap_or("frame").to_owned())
+                .collect::<Vec<_>>();
+            let expected: &[&str] = if kept {
+                &["frame", "messaging", "code", "code"]
+            } else {
+                &["frame", "messaging", "code"]
+            };
+            assert_eq!(asked, expected, "{what}");
+            let code = row["content"]["code"].as_str();
+            let (error, receipts) = match case {
+                "read" => {
+                    assert_eq!(code, Some("# extracted markdown"), "{what}");
+                    (Value::Null, Value::Null)
+                }
+                "cut off" => {
+                    let code = code.expect("what was read before the cut");
+                    assert!(code.starts_with("let kept = 1;"), "{what}: {code}");
+                    assert!(!code.contains("let cut"), "{what}: {code}");
+                    let receipt = format!("{:x}", Sha256::digest(code.as_bytes()));
+                    (Value::Null, json!({"code": receipt}))
+                }
+                _ => {
+                    assert_eq!(code, None, "{what}");
+                    (json!("scripted refusal"), Value::Null)
+                }
+            };
+            assert_eq!(row["error"], error, "{what}");
+            assert_eq!(row["bounded_extractions"], receipts, "{what}");
+        }
+    }
+}
+
+#[test]
+fn a_kept_row_missing_two_categories_reports_the_first_to_fail() {
+    let test = ocr_test_run("category-first-error");
+    describe_one_frame(
+        &test,
+        &chat_beside_code(Some(refuse_once), refuse_once),
+        &|| false,
+    )
+    .expect("the first run saves the frame without either");
+    let empty: Answer = |request| generated(request, "");
+    let factory = chat_beside_code(Some(empty), empty);
+    describe_one_frame(&test, &factory, &|| false).expect("the retry completes");
+    let row = test.rows().remove(1);
+    assert_eq!(row["content"], json!({}));
+    let error = row["error"].as_str().expect("error");
+    assert!(
+        error.contains("for code"),
+        "the first one read names the row's error: {error}"
+    );
+    let first = |context: &str| {
+        factory
+            .requests()
+            .iter()
+            .position(|request| request.context == context)
+            .expect("category request")
+    };
+    assert!(
+        first("observe.describe.code") < first("observe.describe.messaging"),
+        "missing categories are read in the plan's order"
     );
 }
 
