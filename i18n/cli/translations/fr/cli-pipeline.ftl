@@ -218,7 +218,7 @@ journal.cli.backup.prune.failure.auth.failed = Échec de la purge : la clé de 
 
 journal.cli.backup.prune.failure.binding.invalid = Échec de la purge : la liaison de cet ordinateur à la sauvegarde chiffrée a été refusée.
 
-journal.cli.backup.prune.failure.binding.superseded = Échec de la purge : une autre copie de ton journal a repris la sauvegarde chiffrée.
+journal.cli.backup.prune.failure.binding.superseded = Échec de la purge : une autre copie de ton journal a pris en charge la sauvegarde chiffrée.
 
 journal.cli.backup.prune.failure.broker.error = Échec de la purge : le service de sauvegarde exploité par { $company } n’a pas pu traiter la demande.
 
@@ -432,7 +432,7 @@ journal.cli.backup.rotation.failure.auth.failed = Échec du remplacement de la c
 
 journal.cli.backup.rotation.failure.binding.invalid = Échec du remplacement de la clé : la liaison de cet ordinateur à la sauvegarde chiffrée a été refusée.
 
-journal.cli.backup.rotation.failure.binding.superseded = Échec du remplacement de la clé : une autre copie de ton journal a repris la sauvegarde chiffrée.
+journal.cli.backup.rotation.failure.binding.superseded = Échec du remplacement de la clé : une autre copie de ton journal a pris en charge la sauvegarde chiffrée.
 
 journal.cli.backup.rotation.failure.broker.error = Échec du remplacement de la clé : le service de sauvegarde exploité par { $company } n’a pas pu traiter la demande.
 

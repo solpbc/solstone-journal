@@ -3725,7 +3725,7 @@ journal.cli.backup.destination.refused.backup.key.refused = พื้นที�
 
 journal.cli.backup.enable.refused.access = พื้นที่จัดเก็บปฏิเสธการเข้าถึง ตรวจสอบชื่อบักเก็ต และตรวจสอบว่าข้อมูลยืนยันตัวตนนี้ใช้อ่าน เขียน และลบที่นั่นได้ ไม่มีการเปิดใช้งานใด ๆ
 
-journal.cli.backup.offload.restore.reason.auth.failed = คีย์ที่ journal คุณใช้เปิดข้อมูลสำรองไม่ได้
+journal.cli.backup.offload.restore.reason.auth.failed = คีย์ที่ journal ของคุณใช้เปิดข้อมูลสำรองไม่ได้
 
 journal.cli.backup.offload.restore.reason.hosted.entitlement.inactive = ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ การกู้คืนจึงหยุดลง
 
@@ -3753,9 +3753,9 @@ journal.cli.backup.rotation.failure.journal.busy = มีการเปลี�
 
 journal.cli.backup.rotation.failure.not.turned.on.in.portal = เปลี่ยนคีย์กู้คืนไม่สำเร็จ: ยังไม่ได้เปิดข้อมูลสำรองที่เข้ารหัสในหน้าบริการ
 
-journal.cli.backup.rotation.failure.pds.recovery.bound = เปลี่ยนคีย์กู้คืนไม่ได้ เพราะเซิร์ฟเวอร์ข้อมูลส่วนตัวของ journal คุณต้องใช้คีย์นี้
+journal.cli.backup.rotation.failure.pds.recovery.bound = เปลี่ยนคีย์กู้คืนไม่ได้ เพราะเซิร์ฟเวอร์ข้อมูลส่วนตัวของ journal ของคุณต้องใช้คีย์นี้
 
-journal.cli.backup.rotation.failure.recovery.key.refused = คีย์กู้คืนที่ journal คุณมีอยู่เปิดข้อมูลสำรองนี้ไม่ได้ จึงเปลี่ยนคีย์ที่นี่ไม่ได้ ให้ขอความช่วยเหลือสำหรับปัญหานี้
+journal.cli.backup.rotation.failure.recovery.key.refused = คีย์กู้คืนที่ journal ของคุณมีอยู่เปิดข้อมูลสำรองนี้ไม่ได้ จึงเปลี่ยนคีย์ที่นี่ไม่ได้ ให้ขอความช่วยเหลือสำหรับปัญหานี้
 
 journal.cli.backup.rotation.keys.changing = เปลี่ยนเป็นคีย์กู้คืนใหม่ไม่เสร็จ รัน `{ $command_show }` แล้วบันทึกคีย์ใหม่ โดยเก็บคีย์เก่าไว้ด้วย เปลี่ยนคีย์อีกครั้งเพื่อทำขั้นตอนให้เสร็จด้วยคีย์ใหม่เดิม หากยังไม่ได้ผล ให้ขอความช่วยเหลือ
 

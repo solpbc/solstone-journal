@@ -3722,7 +3722,7 @@ journal.cli.backup.destination.refused.access = 存储拒绝了访问。检查�
 
 journal.cli.backup.destination.refused.backup.key.refused = 存储接受了这些凭据，但你的 journal 自己的密钥无法打开那里的备份，因此没有保存任何内容。针对此问题获取帮助。
 
-journal.cli.backup.enable.refused.access = 存储拒绝了访问。检查存储桶名称，并确认这些凭据在该存储桶中有读取、写入和删除权限。没有开启任何内容。
+journal.cli.backup.enable.refused.access = 存储拒绝了访问。检查存储桶名称，并确认这些凭据在该存储桶中有读取、写入和删除权限。什么都没有开启。
 
 journal.cli.backup.offload.restore.reason.auth.failed = 你的 journal 使用的密钥无法打开你的备份
 

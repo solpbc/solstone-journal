@@ -3767,4 +3767,4 @@ journal.cli.backup.rotation.keys.unchanged = သင့်ပြန်ရယူ�
 
 journal.cli.backup.teardown.already.off = အရန်သိမ်းခြင်းသည် ပိတ်ထားပြီးဖြစ်သဖြင့် ပိတ်စရာ မရှိပါ။
 
-journal.cli.client.erase.backups.unavailable.here = အမှား: သင့်ဂျာနယ်သည် သင့်အရန်မိတ္တူများထဲမှ အရာများကို ဖယ်ရှား၍ မရပါ။ သင့်ဂျာနယ်ထဲမှသာ အပြီးဖျက်ရန် { $skip_backups } ကို ထည့်သွင်းပါ။
+journal.cli.client.erase.backups.unavailable.here = အမှား: သင့်ဂျာနယ်သည် သင့်အရန်မိတ္တူများထဲမှ အရာများကို ဖယ်ရှား၍ မရပါ။ သင့်ဂျာနယ်ထဲမှသာ အပြီးဖျက်ရန် { $skip_backups } ကို ထည့်ပါ။

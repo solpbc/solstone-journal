@@ -3814,6 +3814,6 @@ journal.cli.sol.link.status.unverified = 状态：未验证：其私有端点上
 
 journal.cli.journal.recovery.retry.storage.needed = 这次恢复会从你自己的存储空间复制，但你的 journal 没有存储凭据。在浏览器中打开你的 journal 并输入这些凭据；或者把开始恢复时用的存储详细信息放进一个 JSON 文件（包含 `repository`、`backend` 和 `credentials`），再用 `--byo-credentials-file` 和该文件路径重新运行此命令。
 
-journal.cli.journal.archive.stopped.try.again = 重试；如果再次中断，获取帮助。
+journal.cli.journal.archive.stopped.try.again = 重试；如果再次停止，获取帮助。
 
 journal.cli.sol.call.thinking.key.set = 已设置密钥

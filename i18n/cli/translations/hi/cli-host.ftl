@@ -3542,6 +3542,6 @@ journal.cli.doctor.durability.action.restored = जिन फ़ाइलों 
 
 journal.cli.doctor.durability.heading.restored = रीस्टोर के दौरान जो फ़ाइलें किसी रिकॉर्डिंग से मेल नहीं खा सकीं ({ $count }):
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = आपका जर्नल अभी अपना { $literal_1 } साइन-इन नहीं खोल सकता। थोड़ी देर में फिर कोशिश करें। अगर ऐसा होता रहे, तो जाँचें कि इस कंप्यूटर पर की स्टोर, जैसे Linux पर कीरिंग, चल रहा है और अनलॉक है।
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = आपका जर्नल अभी अपना { $literal_1 } साइन-इन नहीं खोल सकता। थोड़ी देर में फिर कोशिश करें। अगर ऐसा होता रहे, तो जाँचें कि इस कंप्यूटर पर कुंजी स्टोर, जैसे linux पर कीरिंग, चल रहा है और अनलॉक है।
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = आपका बदलाव सहेजा गया, लेकिन आपका जर्नल इसकी लॉग प्रविष्टि की पुष्टि नहीं कर सका।

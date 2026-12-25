@@ -3851,4 +3851,4 @@ journal.cli.backup.rotation.keys.unchanged = Wiederherstellungsschlüssel wurde 
 
 journal.cli.backup.teardown.already.off = die Sicherung ist schon aus, es gibt also nichts auszuschalten.
 
-journal.cli.client.erase.backups.unavailable.here = Fehler: dein Journal kann nichts aus deinen Sicherungen entfernen. übergib { $skip_backups }, um nur aus deinem Journal endgültig zu löschen.
+journal.cli.client.erase.backups.unavailable.here = Fehler: dein Journal kann nichts aus deinen Sicherungen entfernen. Übergib { $skip_backups }, um nur aus deinem Journal endgültig zu löschen.

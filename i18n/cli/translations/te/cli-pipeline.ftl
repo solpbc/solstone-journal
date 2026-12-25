@@ -194,7 +194,7 @@ journal.cli.backup.prune.failure.rclone.unavailable = ప్రూన్ వి�
 
 journal.cli.backup.prune.failure.repo.exists = ప్రూన్ విఫలమైంది: అక్కడ ఇప్పటికే బ్యాకప్ ఉంది.
 
-journal.cli.backup.prune.failure.repo.missing = ప్రూన్ విఫలమైంది: మీ బ్యాకప్ గమ్యం కనుగొనలేకపోయింది.
+journal.cli.backup.prune.failure.repo.missing = ప్రూన్ విఫలమైంది: మీ బ్యాకప్ గమ్యాన్ని కనుగొనలేకపోయింది.
 
 journal.cli.backup.prune.failure.repository.unsupported = ప్రూన్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ సంబంధిత backend‌కు సరిపోయే { $s3_backend } లేదా { $b2_backend }తో మొదలవడం లేదు.
 
@@ -352,7 +352,7 @@ journal.cli.backup.rotation.failure.rclone.unavailable = రొటేషన్ �
 
 journal.cli.backup.rotation.failure.repo.exists = రొటేషన్ విఫలమైంది: అక్కడ ఇప్పటికే బ్యాకప్ ఉంది.
 
-journal.cli.backup.rotation.failure.repo.missing = రొటేషన్ విఫలమైంది: మీ బ్యాకప్ గమ్యం కనుగొనలేకపోయింది.
+journal.cli.backup.rotation.failure.repo.missing = రొటేషన్ విఫలమైంది: మీ బ్యాకప్ గమ్యాన్ని కనుగొనలేకపోయింది.
 
 journal.cli.backup.rotation.failure.repository.unsupported = రొటేషన్ విఫలమైంది: మీ బ్యాకప్ సెట్టింగ్‌లలోని రిపోజిటరీ సంబంధిత backend‌కు సరిపోయే { $s3_backend } లేదా { $b2_backend }తో మొదలవడం లేదు.
 
@@ -3850,4 +3850,4 @@ journal.cli.backup.rotation.keys.unchanged = మీ రికవరీ కీ �
 
 journal.cli.backup.teardown.already.off = బ్యాకప్ ఇప్పటికే ఆఫ్‌లో ఉంది, కాబట్టి ఆఫ్ చేయడానికి ఏమీ లేదు.
 
-journal.cli.client.erase.backups.unavailable.here = లోపం: మీ బ్యాకప్‌ల నుండి అంశాలను మీ జర్నల్ తీసివేయలేదు. మీ జర్నల్ నుండి మాత్రమే తుడిచివేయడానికి { $skip_backups } ఫ్లాగ్ ఇవ్వండి.
+journal.cli.client.erase.backups.unavailable.here = లోపం: మీ బ్యాకప్‌ల నుండి అంశాలను మీ జర్నల్ తీసివేయలేకపోతోంది. మీ జర్నల్ నుండి మాత్రమే తుడిచివేయడానికి { $skip_backups } ఫ్లాగ్ ఇవ్వండి.

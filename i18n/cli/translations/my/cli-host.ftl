@@ -3431,6 +3431,6 @@ journal.cli.doctor.durability.action.restored = ပြန်ယူမှုက �
 
 journal.cli.doctor.durability.heading.restored = ပြန်ယူမှုက အသံနှင့် မျက်နှာပြင် ဖိုင်တစ်ခုခုနှင့် ကိုက်ညီအောင် တွဲ၍ မရခဲ့သည့် ဖိုင်များ ({ $count }):
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = သင့်ဂျာနယ်သည် ၎င်း၏ { $literal_1 } ဝင်ရောက်ထားမှုကို ယခု ဖွင့်၍ မရပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။ ဆက်ဖြစ်နေပါက ဤကွန်ပျူတာပေါ်ရှိ ကီးသိုလှောင်စနစ် (ဥပမာ Linux ပေါ်ရှိ keyring) လည်ပတ်နေပြီး သော့ဖွင့်ထားခြင်း ရှိမရှိ စစ်ပါ။
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = သင့်ဂျာနယ်သည် ၎င်း၏ { $literal_1 } ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ယခု ဖွင့်၍ မရပါ။ ခဏအကြာတွင် ထပ်စမ်းပါ။ ဆက်ဖြစ်နေပါက ဤကွန်ပျူတာပေါ်ရှိ ကီးသိုလှောင်စနစ် (ဥပမာ linux ပေါ်ရှိ keyring) လည်ပတ်နေပြီး သော့ဖွင့်ထားခြင်း ရှိမရှိ စစ်ပါ။
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = သင့်ပြောင်းလဲမှုကို သိမ်းထားပြီးဖြစ်သော်လည်း သင့်ဂျာနယ်က ၎င်း၏ လုပ်ဆောင်မှုမှတ်တမ်း ထည့်သွင်းချက်ကို အတည်မပြုနိုင်ခဲ့ပါ။

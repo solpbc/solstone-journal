@@ -245,7 +245,7 @@ journal.cli.journal.archive.negative.identity = die Identität des Ursprungs ist
 
 journal.cli.journal.archive.negative.size = die Größe der regulären Datei ist negativ
 
-journal.cli.journal.archive.offload.degraded = Warnung: der vollständige Nachweis darüber, was die Medienauslagerung verschoben hat, konnte nicht gelesen werden. einige ältere Aufnahmen liegen möglicherweise nur in deiner Sicherung und nicht in diesem { $token_zip }. behalte deine Sicherung und hol dir Hilfe, bevor du dieses Journal außer Betrieb nimmst.
+journal.cli.journal.archive.offload.degraded = Warnung: der vollständige Datensatz darüber, was die Medienauslagerung verschoben hat, konnte nicht gelesen werden. einige ältere Aufnahmen liegen möglicherweise nur in deiner Sicherung und nicht in diesem { $token_zip }. behalte deine Sicherung und hol dir Hilfe, bevor du dieses Journal außer Betrieb nimmst.
 
 journal.cli.journal.archive.offload.note = { $days ->
     [one] Hinweis: { $days } Tag ({ $size }) älterer Aufnahmen wurde in deine Sicherung verschoben und ist nicht in diesem { $token_zip }. öffne Sicherung in deinem Journal, um ihn zu prüfen oder wiederherzustellen.
