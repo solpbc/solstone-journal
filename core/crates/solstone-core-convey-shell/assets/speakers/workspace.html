@@ -5723,12 +5723,8 @@ function runOverview(ctx, page) {
     if (!value) return '&mdash;';
     const ms = typeof value === 'number' ? value : Date.parse(value);
     if (!Number.isFinite(ms)) return '&mdash;';
-    if (window.RelativeTime?.formatTimestamp) return window.RelativeTime.formatTimestamp(ms);
-    const delta = Math.max(0, Date.now() - ms);
-    const hours = Math.floor(delta / 3600000);
-    if (hours < 1) return window.JournalI18n.render('journal.window.speakers.window.state.text.just.now');
-    if (hours < 48) return `${hours}h ago`;
-    return `${Math.floor(hours / 24)}d ago`;
+    if (Date.now() - ms < 3600000) return window.JournalI18n.renderHtml('journal.window.speakers.window.state.text.just.now');
+    return escapeHtml(window.JournalFormat.relativeTimestamp(ms));
   }
 
   function cohesionBin(value) {
