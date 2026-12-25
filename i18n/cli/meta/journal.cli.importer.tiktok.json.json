@@ -1,0 +1,16 @@
+{
+  "description": "TikTok export review and dated activity.",
+  "context": "Shown when reviewing a TikTok export or reading its entries.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "45d244f634c8c5b4347105ca2031124a1c81d8897b0b04e3308ede9fa46673dd",
+  "max_length": 172,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

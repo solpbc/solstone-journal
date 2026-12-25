@@ -51,6 +51,7 @@ pub mod save;
 pub mod shared;
 pub mod strava;
 pub mod takeout;
+pub mod tiktok;
 mod zip_names;
 
 pub use producer::{

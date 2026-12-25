@@ -137,6 +137,8 @@ pub const MESSENGER_PREFIX: &str = "import.facebook_messenger.";
 /// Chats from a LinkedIn export, one stream for each.
 pub const LINKEDIN_CHAT_PREFIX: &str = "import.linkedin_messages.";
 
+pub const TIKTOK_CHAT_PREFIX: &str = "import.tiktok_messages.";
+
 fn numbered(stream: &str, prefix: &str) -> bool {
     stream.strip_prefix(prefix).is_some_and(|id| {
         id.len() == 12
@@ -157,14 +159,17 @@ pub fn linkedin_chat_stream(stream: &str) -> bool {
 /// Whether a stream is one imported chat between people, whichever service it
 /// came from.
 pub fn chat_stream(stream: &str) -> bool {
-    messenger_stream(stream) || linkedin_chat_stream(stream)
+    messenger_stream(stream) || linkedin_chat_stream(stream) || numbered(stream, TIKTOK_CHAT_PREFIX)
 }
 
 /// Whether everything on a stream is social media, whichever service it came
 /// from. Permissions, topics and prompts ask this; [`social_stream`] only names
 /// Bluesky's records.
 pub fn social_source(stream: &str) -> bool {
-    matches!(stream, "import.facebook" | "import.linkedin") || social_stream(stream)
+    matches!(
+        stream,
+        "import.facebook" | "import.linkedin" | "import.tiktok"
+    ) || social_stream(stream)
 }
 
 /// Whether everything on a stream is what Home Assistant reported.

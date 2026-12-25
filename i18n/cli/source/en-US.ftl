@@ -14352,3 +14352,24 @@ journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: error
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: error: { $flag } may only be given once
 
 journal.cli.client.error.port.closed = local access through this port is closed. use the account that runs your journal, check that the right journal is selected and try again without { $variable }.
+
+journal.cli.importer.tiktok.json = choose the JSON file from TikTok or the ZIP that holds it. if you have text files, ask TikTok for your data again and choose JSON.
+journal.cli.importer.tiktok.several = this ZIP holds more than one TikTok export. choose one JSON file at a time.
+journal.cli.importer.tiktok.zone = some times have no time zone. your journal treats those times as UTC, so some entries may fall on a different day.
+journal.cli.importer.tiktok.reach = how far back to bring in TikTok chats
+journal.cli.importer.tiktok.newchats = TikTok chats with messages to add ({ $value })
+journal.cli.importer.tiktok.chats = TikTok chats left out ({ $value })
+journal.cli.importer.tiktok.watch = bring in your watch history ({ $value })
+journal.cli.importer.tiktok.likes = bring in links to videos you liked ({ $value })
+journal.cli.importer.tiktok.favorites = bring in links to your favorites ({ $value })
+journal.cli.importer.tiktok.comment = your comment
+journal.cli.importer.tiktok.post = video you posted
+journal.cli.importer.tiktok.watched = video you watched
+journal.cli.importer.tiktok.liked = video you liked
+journal.cli.importer.tiktok.saved = favorite
+journal.cli.importer.tiktok.unreadable = entries your journal couldn't read ({ $value })
+journal.cli.importer.tiktok.outside = entries after today, left out ({ $value })
+journal.cli.importer.tiktok.sections = sections your journal left out ({ $value })
+journal.cli.importer.tiktok.fields = fields your journal left out ({ $value })
+journal.cli.importer.tiktok.files = other files left out, including any pictures and videos ({ $value })
+journal.cli.importer.tiktok.activity = comments and links to add ({ $value })
