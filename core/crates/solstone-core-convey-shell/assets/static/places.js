@@ -194,10 +194,10 @@
         place,
         parent: place?.parent || null
       };
-      // From here on the view itself knows where the owner is. It is kept again
-      // when it goes, and until then a back to its entry is its own.
-      if (on.own) stored.delete(view);
     }
+    // From here on the view itself knows where the owner is. It is kept again
+    // when it goes, and until then a back to its entry is its own.
+    if (on.own) stored.delete(view);
     showReturn();
   }
 

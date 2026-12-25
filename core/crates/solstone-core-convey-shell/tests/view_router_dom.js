@@ -6650,6 +6650,23 @@ asyncCase('places: a view that was opened where it was left is asked about its o
   assert.strictEqual(last(sources.places), 'the new filter');
 });
 
+asyncCase('places: the way back into the view on the page leaves no older copy of its work to ask about', async () => {
+  const page = await keeperPage('sources');
+  const { sources } = page.kept;
+  sources.save = { state: 'a draft', unfinished: true };
+  await page.press('/app/agents/?about=3');
+  sources.save = {};
+  await page.press('/app/sources/?item=7');
+  assert.strictEqual(last(sources.places), null, 'a visit, and the draft stays kept');
+  last(page.returns).onReturn();
+  await page.clock.advance(50);
+  assert.strictEqual(last(sources.places), 'a draft');
+  assert.deepStrictEqual([...page.window.solPlaces.held().views].includes('sources'), false);
+  // The owner finishes it. A whole page load has nothing left to ask about.
+  await page.loads('/app/settings/?tab=2');
+  assert.strictEqual(page.asked.length, 0);
+});
+
 asyncCase('leaving: a view can ask about a step of its own in its own words', async () => {
   const page = await keeperPage();
   const answer = page.kept.support.ctx.confirmLoss({ message: 'drop the chosen file?', action: 'drop it' });
