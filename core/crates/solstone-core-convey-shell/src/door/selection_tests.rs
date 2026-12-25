@@ -182,12 +182,18 @@ async fn network_transport_unavailable_does_not_publish_or_fall_back() {
         ))
     ));
     assert!(failed.bound_addr().is_none());
-    assert!(failed.parts.relay_admissions.door_availability().is_none());
+    assert!(
+        failed
+            .options
+            .relay_admissions
+            .door_availability()
+            .is_none()
+    );
     failed.shutdown_and_wait().await;
     let ready = door(&f, LIMIT);
     assert!(ready.ensure_started().await);
     assert!(ready.bound_addr().is_some());
-    assert!(ready.parts.relay_admissions.door_availability().is_some());
+    assert!(ready.options.relay_admissions.door_availability().is_some());
     ready.shutdown_and_wait().await;
 }
 
@@ -207,9 +213,9 @@ async fn network_offers_do_not_touch_legacy_and_only_one_boot_shares_a_leaf() {
     assert_eq!(first, second);
     assert_ne!(traffic, movement);
     assert_eq!(first, offered(addr, None).await.0);
-    assert_eq!(d.parts.carrier_loop_iterations.load(Ordering::Relaxed), 0);
+    assert_eq!(d.options.carrier_loop_iterations.load(Ordering::Relaxed), 0);
     assert_eq!(
-        d.parts
+        d.options
             .handshake_authorization_read_ticks
             .load(Ordering::Relaxed),
         0
@@ -235,7 +241,7 @@ async fn network_offers_do_not_touch_legacy_and_only_one_boot_shares_a_leaf() {
     }
     #[cfg(debug_assertions)]
     assert_eq!(
-        d.parts
+        d.options
             .handshake_authorization_read_ticks
             .load(Ordering::Relaxed),
         1
@@ -248,6 +254,8 @@ async fn network_offers_do_not_touch_legacy_and_only_one_boot_shares_a_leaf() {
         let next = door(home, LIMIT);
         assert!(next.ensure_started().await);
         assert_ne!(first, offered(local(&next), Some(0)).await.0);
+        offered(local(&next), Some(1)).await;
+        paired(home, local(&next)).await;
         next.shutdown_and_wait().await;
     }
 }
@@ -277,7 +285,7 @@ async fn delayed(d: &DoorLifecycle, elapsed: Duration) -> (TcpStream, tokio::tas
         .await
         .unwrap();
     assert_eq!(slot.accepted, accepted);
-    let router = d.parts.router.clone();
+    let router = d.options.router.clone();
     let task = tokio::spawn(async move {
         let mut scope = recovery::Scope::default();
         serve_carrier(
@@ -320,7 +328,12 @@ async fn network_budget_is_measured_from_accept() {
     drop(peer);
     timeout(LIMIT, task).await.unwrap().unwrap();
     assert!(
-        preauth::reserve(local(&d), Instant::now() - LIMIT, d.parts.handshake_timeout).is_none()
+        preauth::reserve(
+            local(&d),
+            Instant::now() - LIMIT,
+            d.options.handshake_timeout
+        )
+        .is_none()
     );
     d.shutdown_and_wait().await;
     let d = door(&f, Duration::from_secs(3));
@@ -357,7 +370,7 @@ async fn network_blocked_legacy_certificate_cannot_hold_selection_or_extend_budg
     worker.await.unwrap();
     #[cfg(debug_assertions)]
     assert_eq!(
-        d.parts
+        d.options
             .handshake_authorization_read_ticks
             .load(Ordering::Relaxed),
         1
@@ -452,7 +465,7 @@ async fn controlled_until(
     } else {
         d.loopback_carriers.clone()
     };
-    let router = d.parts.router.clone();
+    let router = d.options.router.clone();
     let config = active_config(d);
     let stream = Parked {
         stream,
@@ -537,7 +550,8 @@ async fn network_recovery_joins_parked_drivers_before_changing_home() {
     let f = Fixture::established(1);
     let d = door(&f, LIMIT);
     assert!(d.ensure_started().await);
-    let leaf = offered(local(&d), Some(0)).await.0;
+    let addr = local(&d);
+    let leaf = offered(addr, Some(0)).await.0;
     let mut network = blocked(&f, &d, true).await;
     let mut loopback = blocked(&f, &d, false).await;
     timeout(Duration::from_secs(2), d.pause_for_recovery(&f.root))
@@ -556,8 +570,25 @@ async fn network_recovery_joins_parked_drivers_before_changing_home() {
         std::fs::copy(restored.root.join(file), f.root.join(file)).unwrap();
     }
     d.resume_after_recovery(&f.root).await.unwrap();
-    assert_ne!(leaf, offered(local(&d), Some(0)).await.0);
+    // These options ask for any free port. Recovery returns to the one in use.
+    assert_eq!(local(&d), addr);
+    assert_ne!(leaf, offered(addr, Some(0)).await.0);
+    offered(addr, Some(1)).await;
+    paired(&restored, addr).await;
     d.shutdown_and_wait().await;
+}
+
+// A device already paired with this home signs in and gets a reply.
+async fn paired(home: &Fixture, addr: SocketAddr) {
+    let mut peer = tls(
+        TcpStream::connect(addr).await.unwrap(),
+        home.client_config(0),
+    )
+    .await;
+    let mut decoder = spl_core::frame::FrameDecoder::new();
+    let mut dialer = spl_core::frame::FrameDialer::default();
+    let reply = get_over_carrier(&mut peer, &mut decoder, &mut dialer, "/test");
+    assert_eq!(timeout(LIMIT, reply).await.unwrap().status, 200);
 }
 
 async fn certless(f: &Fixture, d: &DoorLifecycle) -> TlsStream<TcpStream> {
