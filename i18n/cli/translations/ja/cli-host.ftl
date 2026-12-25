@@ -1,12 +1,12 @@
 journal.cli.check.disk.error = { $path }の空き容量を検証できませんでした: { $message }
 
-journal.cli.check.disk.free = { $path }の空き容量は{ $gb } GBです（20 GB必要）
+journal.cli.check.disk.free = { $path }の空き容量は{ $gb } GBです (20 GB必要)
 
 journal.cli.check.disk.low = ジャーナルとローカルモデルには20 GB以上の空き容量が必要です。{ $path }の空き容量は{ $gb } GBです
 
 journal.cli.check.disk.overflow = 空き容量の値がオーバーフローしました
 
-journal.cli.check.feedback = このコンピューターの表示結果が誤っていると思いますか？ パッチを歓迎します: { $url }
+journal.cli.check.feedback = このコンピューターの判定結果が誤っていると思いますか？ パッチを歓迎します: { $url }
 
 journal.cli.check.gpu.absent = 使えるGPUが見つかりませんでした。同梱のローカルモデルにはハードウェアGPUが必要です
 
@@ -14,15 +14,15 @@ journal.cli.check.gpu.absent.linux = 使えるGPUが見つかりませんでし�
 
 journal.cli.check.gpu.cuda.integrity = CUDAランタイムの整合性エラー
 
-journal.cli.check.gpu.low.linux = GPU { $gpu }の容量は{ $gb } GBです。同梱のローカルモデルには6 GB以上が必要です
+journal.cli.check.gpu.low.linux = GPU { $gpu }のメモリは{ $gb } GBです。同梱のローカルモデルには6 GB以上が必要です
 
-journal.cli.check.gpu.low.windows = GPU { $gpu }の容量は{ $gb } GBです。同梱のローカルモデルには6 GB以上が必要です
+journal.cli.check.gpu.low.windows = GPU { $gpu }のメモリは{ $gb } GBです。同梱のローカルモデルには6 GB以上が必要です
 
 journal.cli.check.gpu.nvidia = { $gb } GBのNVIDIA GPU
 
 journal.cli.check.gpu.nvidia.cpu = { $gb } GBのNVIDIA GPUです。このコンピューターでは、モデルはGPUで、文字起こしはCPUで動作します
 
-journal.cli.check.gpu.nvidia.low = NVIDIA GPUの容量は{ $gb } GBです。同梱のローカルモデルには6 GB以上が必要です
+journal.cli.check.gpu.nvidia.low = NVIDIA GPUのメモリは{ $gb } GBです。同梱のローカルモデルには6 GB以上が必要です
 
 journal.cli.check.gpu.nvidia.unknown = NVIDIA GPUを検出しましたが、メモリ容量を読み取れませんでした。GPUの準備状況は不明です
 
@@ -30,9 +30,9 @@ journal.cli.check.gpu.readiness.unknown = GPUの準備状況を判定できま�
 
 journal.cli.check.gpu.render.permission = { $path }の下にGPUレンダーノードがありますが、現在のユーザーは開けません。`{ $repair }`でrenderグループに追加し、ログアウトしてもう一度ログインしてから、もう一度`{ $command }`を実行してください
 
-journal.cli.check.gpu.unified = { $gb } GBのNVIDIA GPU（ユニファイドメモリ）
+journal.cli.check.gpu.unified = { $gb } GBのNVIDIA GPU (ユニファイドメモリ)
 
-journal.cli.check.gpu.unified.cpu = { $gb } GBのNVIDIA GPU（ユニファイドメモリ）です。このコンピューターでは、モデルはGPUで、文字起こしはCPUで動作します
+journal.cli.check.gpu.unified.cpu = { $gb } GBのNVIDIA GPU (ユニファイドメモリ)です。このコンピューターでは、モデルはGPUで、文字起こしはCPUで動作します
 
 journal.cli.check.gpu.unknown = GPUメモリを読み取れませんでした。ローカル思考には6 GB以上が必要です
 
@@ -68,7 +68,7 @@ journal.cli.check.memory.available = 全体のメモリは十分ですが、現�
 
 journal.cli.check.memory.eligible = メモリは{ $gb } GBあり、最小要件の16 GBを満たしています
 
-journal.cli.check.memory.minimum = Apple Siliconでは、同梱のローカルモデルに16 GB以上のメモリが必要です（このMacは{ $gb } GBです）
+journal.cli.check.memory.minimum = Apple Siliconでは、同梱のローカルモデルに16 GB以上のメモリが必要です (このMacは{ $gb } GBです)
 
 journal.cli.check.memory.unknown = 利用可能なメモリを検証できませんでした
 
@@ -76,7 +76,7 @@ journal.cli.check.overall.blocked = 準備ができていません。このコ�
 
 journal.cli.check.overall.ready = 準備ができました。次はジャーナルをインストールします: { $file }を参照してください
 
-journal.cli.check.overall.warning = おおむね準備ができています（上の警告を確認してください）。ジャーナルをインストールできます: { $file }を参照してください
+journal.cli.check.overall.warning = おおむね準備ができています (上の警告を確認してください)。ジャーナルをインストールできます: { $file }を参照してください
 
 journal.cli.check.platform.apple = Apple Silicon macOS (arm64)
 
@@ -102,7 +102,7 @@ journal.cli.depict.admission.binding.mismatch = 起動時のインストール�
 
 journal.cli.depict.admission.birth.invalid = { $linux }のプロセスの起動情報に形式が正しくない{ $boot }があります
 
-journal.cli.depict.admission.birth.position = { $linux }のプロセスの起動情報に形式が正しくない{ $boot }があります（{ $line }行目、{ $column }列目）
+journal.cli.depict.admission.birth.position = { $linux }のプロセスの起動情報に形式が正しくない{ $boot }があります ({ $line }行目、{ $column }列目)
 
 journal.cli.depict.admission.byte.count = 起動時のパイプが無効なバイト数を返しました
 
@@ -146,33 +146,33 @@ journal.cli.depict.admission.guard.missing = インストールの保護: アイ
 
 journal.cli.depict.admission.handle.invalid = 無効な引き継ぎハンドル
 
-journal.cli.depict.admission.identity.io.local.folder = { $local_data }の既知のフォルダを解決: { $error }
+journal.cli.depict.admission.identity.io.local.folder = { $local_data }の既知のフォルダを解決できませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.marker.clone = 引き継ぎのマーカーを複製: { $error }
+journal.cli.depict.admission.identity.io.marker.clone = 引き継ぎのマーカーを複製できませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.marker.read = 引き継ぎのマーカーを読み取る: { $error }
+journal.cli.depict.admission.identity.io.marker.read = 引き継ぎのマーカーを読み取れませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.marker.stat = 引き継ぎのマーカーの情報を取得: { $error }
+journal.cli.depict.admission.identity.io.marker.stat = 引き継ぎのマーカーの情報を取得できませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.namespace.read = 名前空間ディレクトリを読み取る: { $error }
+journal.cli.depict.admission.identity.io.namespace.read = 名前空間ディレクトリを読み取れませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.owner.open = アカウントのディレクトリを開く: { $error }
+journal.cli.depict.admission.identity.io.owner.open = アカウントのディレクトリを開けませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.record.read = アイデンティティのレコードを読み取る: { $error }
+journal.cli.depict.admission.identity.io.record.read = アイデンティティのレコードを読み取れませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.record.stat = アイデンティティのレコードの情報を取得: { $error }
+journal.cli.depict.admission.identity.io.record.stat = アイデンティティのレコードの情報を取得できませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.root = ルートを正規化: { $error }
+journal.cli.depict.admission.identity.io.root = ルートを正規化できませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.storage.attrs = ストレージの属性を問い合わせる: { $error }
+journal.cli.depict.admission.identity.io.storage.attrs = ストレージの属性を問い合わせられませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.storage.file = ストレージのファイルを開く: { $error }
+journal.cli.depict.admission.identity.io.storage.file = ストレージのファイルを開けませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.storage.identity = ストレージのアイデンティティを問い合わせる: { $error }
+journal.cli.depict.admission.identity.io.storage.identity = ストレージのアイデンティティを問い合わせられませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.storage.lock = アイデンティティのストレージをロック: { $error }
+journal.cli.depict.admission.identity.io.storage.lock = アイデンティティのストレージをロックできませんでした: { $error }
 
-journal.cli.depict.admission.identity.io.storage.open = ストレージディレクトリを開く: { $error }
+journal.cli.depict.admission.identity.io.storage.open = ストレージディレクトリを開けませんでした: { $error }
 
 journal.cli.depict.admission.identity.local.encoding = { $local_data }の既知のフォルダが有効な{ $utf }ではありません
 
@@ -198,7 +198,7 @@ journal.cli.depict.admission.identity.path.nul = { $windows }のパスに途中�
 
 journal.cli.depict.admission.identity.path.relative = { $windows }のパスは完全修飾パスでなければなりません
 
-journal.cli.depict.admission.identity.path.server = { $windows }の{ $unc }パスにサーバーがありません
+journal.cli.depict.admission.identity.path.server = { $windows }の{ $unc }パスにサーバー名がありません
 
 journal.cli.depict.admission.identity.path.share = { $windows }の{ $unc }パスに共有名がありません
 
@@ -218,7 +218,7 @@ journal.cli.depict.admission.identity.storage.file = ストレージのパスが
 
 journal.cli.depict.admission.identity.storage.reparse = ストレージのパスは再解析ポイントです
 
-journal.cli.depict.admission.identity.tombstoned = インストールのアイデンティティレコードは削除の印付きです
+journal.cli.depict.admission.identity.tombstoned = インストールのアイデンティティレコードは削除の印付き (tombstone)です
 
 journal.cli.depict.admission.nonce = 無効な起動エンドポイントのnonce
 
@@ -244,7 +244,7 @@ journal.cli.depict.admission.record.checksum = アイデンティティレコー
 
 journal.cli.depict.admission.record.field = 無効なアイデンティティレコードの{ $field }
 
-journal.cli.depict.admission.record.lines = アイデンティティレコードがちょうど8行の{ $linefeed }行ではありません
+journal.cli.depict.admission.record.lines = アイデンティティレコードが{ $linefeed }区切りのちょうど8行ではありません
 
 journal.cli.depict.admission.record.size = アイデンティティレコードが{ $size }を超えています
 
@@ -256,13 +256,13 @@ journal.cli.depict.admission.snapshot.absent = 現在のプロセスが親スナ
 
 journal.cli.depict.admission.task.provenance = 無効なインストール済みタスクの由来
 
-journal.cli.depict.admission.wait.complete = 起動{ $io }待機に失敗しました: { $error }（{ $io }のキャンセルは完了）
+journal.cli.depict.admission.wait.complete = 起動{ $io }待機に失敗しました: { $error } ({ $io }のキャンセルは完了)
 
-journal.cli.depict.admission.wait.deadline.complete = 起動の期限が過ぎました（{ $io }のキャンセルは完了）
+journal.cli.depict.admission.wait.deadline.complete = 起動の期限が過ぎました ({ $io }のキャンセルは完了)
 
-journal.cli.depict.admission.wait.deadline.incomplete = 起動の期限が過ぎました（{ $io }のクリーンアップは未完了のため保持）
+journal.cli.depict.admission.wait.deadline.incomplete = 起動の期限が過ぎました ({ $io }のクリーンアップは未完了のまま保持)
 
-journal.cli.depict.admission.wait.incomplete = 起動{ $io }待機に失敗しました: { $error }（{ $io }のクリーンアップは未完了のため保持）
+journal.cli.depict.admission.wait.incomplete = 起動{ $io }待機に失敗しました: { $error } ({ $io }のクリーンアップは未完了のまま保持)
 
 journal.cli.depict.detection.unavailable = 物体検出は利用できません。`{ $command }`を実行して{ $engine }のファイルを確認または修復してください。
 
@@ -282,7 +282,7 @@ journal.cli.describe.deferred.reason = describeは延期されました: { $reas
 
 journal.cli.describe.faces.skipped = 顔の追加処理をスキップしました: { $kind }
 
-journal.cli.describe.file.encoding = 動画のパスは{ $encoding }のファイル名である必要があります
+journal.cli.describe.file.encoding = 動画のパスには{ $encoding }のファイル名が必要です
 
 journal.cli.describe.output.encode = 出力のエンコードに失敗しました: { $error }
 
@@ -300,7 +300,7 @@ journal.cli.describe.pipeline.flat.normal = 名前は1つの通常の要素で�
 
 journal.cli.describe.pipeline.flat.read.flat.directory.identity = { $path }のフラットディレクトリのアイデンティティの読み取りに失敗しました: { $detail }
 
-journal.cli.describe.pipeline.flat.relative = パスは通常の持ち運び可能な要素からなる空でない並びである必要があります
+journal.cli.describe.pipeline.flat.relative = パスは通常の移植可能な要素からなる空でない並びである必要があります
 
 journal.cli.describe.pipeline.flat.revalidate.flat.directory = { $path }のフラットディレクトリの再検証に失敗しました: { $detail }
 
@@ -312,11 +312,11 @@ journal.cli.describe.pipeline.flat.utf8 = 名前が有効な{ $encoding }テキ�
 
 journal.cli.describe.pipeline.frames.failed = describeのフレームリクエストがすべて失敗しました
 
-journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: 移動後のインストール先を確認: { $detail }
+journal.cli.describe.pipeline.install.observe.installed.destination.after.move = { $path }: 移動後のインストール先を確認できませんでした: { $detail }
 
-journal.cli.describe.pipeline.install.reconcile.install.after.failed.move = { $path }: 移動失敗後のインストールを照合: { $detail }
+journal.cli.describe.pipeline.install.reconcile.install.after.failed.move = { $path }: 移動失敗後のインストールを照合できませんでした: { $detail }
 
-journal.cli.describe.pipeline.install.revalidate.install.paths.after.move = { $path }: 移動後のインストールパスを再検証: { $detail }
+journal.cli.describe.pipeline.install.revalidate.install.paths.after.move = { $path }: 移動後のインストールパスを再検証できませんでした: { $detail }
 
 journal.cli.describe.pipeline.jobs = { $flag }は正の数である必要があります
 
@@ -330,7 +330,7 @@ journal.cli.describe.pipeline.ocr.publication = 画面の{ $ocr }の公開に失
 
 journal.cli.describe.pipeline.ocr.retire = 画面の{ $ocr }の古い集計データを整理できませんでした: { $kind }
 
-journal.cli.describe.pipeline.parent = 動画に親がありません
+journal.cli.describe.pipeline.parent = 動画に親ディレクトリがありません
 
 journal.cli.describe.pipeline.progress = describeのフレーム範囲で処理が進みませんでした
 
@@ -366,7 +366,7 @@ journal.cli.describe.pipeline.publish.mode.exceeds.o = モードが{ $octal }を
 
 journal.cli.describe.pipeline.publish.move.spelling.contains.an.interior.nul = 移動の表記に途中の{ $nul }が含まれています
 
-journal.cli.describe.pipeline.publish.parent = 公開先の親がありません
+journal.cli.describe.pipeline.publish.parent = 公開先の親ディレクトリがありません
 
 journal.cli.describe.pipeline.publish.path = { $path }: { $detail }
 
@@ -408,7 +408,7 @@ journal.cli.describe.pipeline.resize = 分類フレームのサイズ変更に�
 
 journal.cli.describe.pipeline.response.id = セッション応答にIDがありません
 
-journal.cli.describe.pipeline.response.unmatched = 対応しない応答
+journal.cli.describe.pipeline.response.unmatched = 対応するリクエストのない応答
 
 journal.cli.describe.pipeline.retry.binding = { $ocr }再試行フレームの紐付けが変更されました
 
@@ -424,7 +424,7 @@ journal.cli.describe.pipeline.retry.input.changed = 読み取り中に再試行�
 
 journal.cli.describe.pipeline.retry.input.regular = 再試行の入力が通常のファイルではありません
 
-journal.cli.describe.pipeline.retry.io.allocate = 準備用領域を割り当てられませんでした
+journal.cli.describe.pipeline.retry.io.allocate = 準備用ファイルを割り当てられませんでした
 
 journal.cli.describe.pipeline.retry.io.dest.namespace = 公開前に公開先の名前空間が変更されました
 
@@ -432,21 +432,21 @@ journal.cli.describe.pipeline.retry.io.file.kind = 項目が通常のファイ�
 
 journal.cli.describe.pipeline.retry.io.file.reparse = 項目は再解析ポイントです
 
-journal.cli.describe.pipeline.retry.io.fsync = { $path }の親ディレクトリのfsyncの性能が低下しています: { $error }
+journal.cli.describe.pipeline.retry.io.fsync = { $path }の親ディレクトリのfsyncに一部問題があります: { $error }
 
-journal.cli.describe.pipeline.retry.io.parent.identity = 紐付けられた親ディレクトリが公開前に変更されました
+journal.cli.describe.pipeline.retry.io.parent.identity = 公開前に、紐付けられた親ディレクトリのアイデンティティが変更されました
 
-journal.cli.describe.pipeline.retry.io.parent.kind = 親が通常のディレクトリではありません
+journal.cli.describe.pipeline.retry.io.parent.kind = 親が実体のあるディレクトリではありません
 
 journal.cli.describe.pipeline.retry.io.parent.rename = 公開前に親パス名が変更されました
 
-journal.cli.describe.pipeline.retry.io.parent.reparse = 親が再解析ポイントです
+journal.cli.describe.pipeline.retry.io.parent.reparse = 親ディレクトリが再解析ポイントです
 
-journal.cli.describe.pipeline.retry.io.prepare = 準備中に準備用領域のアイデンティティが変更されました
+journal.cli.describe.pipeline.retry.io.prepare = 準備中に準備用ファイルのアイデンティティが変更されました
 
-journal.cli.describe.pipeline.retry.io.stage.identity = 公開前に準備用領域のアイデンティティが変更されました
+journal.cli.describe.pipeline.retry.io.stage.identity = 公開前に準備用ファイルのアイデンティティが変更されました
 
-journal.cli.describe.pipeline.retry.io.stage.namespace = 公開前に準備用領域の名前空間が変更されました
+journal.cli.describe.pipeline.retry.io.stage.namespace = 公開前に準備用ファイルの名前空間が変更されました
 
 journal.cli.describe.pipeline.retry.io.tmp = 一意な一時ファイルを割り当てられませんでした
 
@@ -458,7 +458,7 @@ journal.cli.describe.pipeline.retry.permission.changed = ネイティブの再�
 
 journal.cli.describe.pipeline.retry.permission.missing = ネイティブの再試行の権限がありません
 
-journal.cli.describe.pipeline.root.canonicalize.journal.root = ジャーナルのルートを正規化: { $detail }
+journal.cli.describe.pipeline.root.canonicalize.journal.root = ジャーナルのルートを正規化できませんでした: { $detail }
 
 journal.cli.describe.pipeline.root.cloud.files.sync.root.status.could.not.be.verified = { $cloud_files }同期ルートの状態を検証できませんでした
 
@@ -470,7 +470,7 @@ journal.cli.describe.pipeline.root.journal.root.contains.a.reparse.point = ジ�
 
 journal.cli.describe.pipeline.root.journal.root.contains.an.interior.nul = ジャーナルのルートに途中の{ $nul }が含まれています
 
-journal.cli.describe.pipeline.root.journal.root.has.an.invalid.portable.name = ジャーナルのルートに無効な持ち運び可能な名前があります
+journal.cli.describe.pipeline.root.journal.root.has.an.invalid.portable.name = ジャーナルのルートに、移植可能な名前として無効なものがあります
 
 journal.cli.describe.pipeline.root.journal.root.is.a.cloud.files.sync.root = ジャーナルのルートは{ $cloud_files }同期ルートです
 
@@ -488,55 +488,55 @@ journal.cli.describe.pipeline.root.journal.root.must.use.a.fully.qualified.drive
 
 journal.cli.describe.pipeline.root.journal.root.volume.type.is.unknown = ジャーナルのルートのボリューム種類が不明です
 
-journal.cli.describe.pipeline.root.open.filesystem.root = ファイルシステムのルートを開く: { $detail }
+journal.cli.describe.pipeline.root.open.filesystem.root = ファイルシステムのルートを開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.directory = ジャーナルのディレクトリを開く: { $detail }
+journal.cli.describe.pipeline.root.open.journal.directory = ジャーナルのディレクトリを開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root = ジャーナルのルートを開く: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root = ジャーナルのルートを開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.ancestor = ジャーナルのルートの親ディレクトリを開く: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.ancestor = ジャーナルのルートの親ディレクトリを開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = ジャーナルのルートの名前空間ウォッチを開く: { $detail }
+journal.cli.describe.pipeline.root.open.journal.root.namespace.watch = ジャーナルのルートの名前空間ウォッチを開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.open.verified.drive.root = 検証済みのドライブルートを開く: { $detail }
+journal.cli.describe.pipeline.root.open.verified.drive.root = 検証済みのドライブルートを開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.open.verified.journal.root = 検証済みのジャーナルのルートを開く: { $detail }
+journal.cli.describe.pipeline.root.open.verified.journal.root = 検証済みのジャーナルのルートを開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.ancestor.attributes = ジャーナルのルートの親ディレクトリの属性を問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.ancestor.attributes = ジャーナルのルートの親ディレクトリの属性を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.attributes = ジャーナルのルートの属性を問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.attributes = ジャーナルのルートの属性を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.drive.type = ジャーナルのルートのドライブ種類を問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.drive.type = ジャーナルのルートのドライブ種類を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.identity = ジャーナルのルートのアイデンティティを問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.identity = ジャーナルのルートのアイデンティティを問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = ジャーナルのルートの名前空間ウォッチの属性を問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.attributes = ジャーナルのルートの名前空間ウォッチの属性を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = ジャーナルのルートの名前空間ウォッチのアイデンティティを問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.journal.root.namespace.watch.identity = ジャーナルのルートの名前空間ウォッチのアイデンティティを問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.retained.journal.root.attributes = 保持中のジャーナルのルートの属性を問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.retained.journal.root.attributes = 保持中のジャーナルのルートの属性を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.retained.journal.root.identity = 保持中のジャーナルのルートのアイデンティティを問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.retained.journal.root.identity = 保持中のジャーナルのルートのアイデンティティを問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.drive.root.attributes = 検証済みのドライブルートの属性を問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.verified.drive.root.attributes = 検証済みのドライブルートの属性を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.drive.root.identity = 検証済みのドライブルートのアイデンティティを問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.verified.drive.root.identity = 検証済みのドライブルートのアイデンティティを問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.journal.root.attributes = 検証済みのジャーナルのルートの属性を問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.verified.journal.root.attributes = 検証済みのジャーナルのルートの属性を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.query.verified.journal.root.identity = 検証済みのジャーナルのルートのアイデンティティを問い合わせる: { $detail }
+journal.cli.describe.pipeline.root.query.verified.journal.root.identity = 検証済みのジャーナルのルートのアイデンティティを問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.read.source.file.identity = 元ファイルのアイデンティティを読み取る: { $detail }
+journal.cli.describe.pipeline.root.read.source.file.identity = 元ファイルのアイデンティティを読み取れませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.restat.acquired.journal.root = 取得したジャーナルのルートの情報を再取得: { $detail }
+journal.cli.describe.pipeline.root.restat.acquired.journal.root = 取得したジャーナルのルートの情報を再取得できませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.stat.acquired.journal.root = 取得したジャーナルのルートの情報を取得: { $detail }
+journal.cli.describe.pipeline.root.stat.acquired.journal.root = 取得したジャーナルのルートの情報を取得できませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.stat.canonical.root.component = 正規ルートの要素の情報を取得: { $detail }
+journal.cli.describe.pipeline.root.stat.canonical.root.component = 正規ルートの要素の情報を取得できませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.stat.opened.canonical.root.component = 開いた正規ルートの要素の情報を取得: { $detail }
+journal.cli.describe.pipeline.root.stat.opened.canonical.root.component = 開いた正規ルートの要素の情報を取得できませんでした: { $detail }
 
-journal.cli.describe.pipeline.root.stat.opened.filesystem.root = 開いたファイルシステムのルートの情報を取得: { $detail }
+journal.cli.describe.pipeline.root.stat.opened.filesystem.root = 開いたファイルシステムのルートの情報を取得できませんでした: { $detail }
 
 journal.cli.describe.pipeline.row.frame = describeの行に{ $frame_key }がありません
 
@@ -554,7 +554,7 @@ journal.cli.describe.pipeline.temp = describe用の一時ファイルを割り�
 
 journal.cli.describe.pipeline.timestamp = describeフレーム{ $frame }にタイムスタンプがありません
 
-journal.cli.describe.pipeline.windows.cleanup = { $detail }（準備用領域{ $stage }を外せませんでした: { $error }）
+journal.cli.describe.pipeline.windows.cleanup = { $detail } (準備用ファイル{ $stage }を削除できませんでした: { $error })
 
 journal.cli.describe.pipeline.windows.name.alternate.data.stream = 名前にコロンが含まれています
 
@@ -578,11 +578,11 @@ journal.cli.describe.pipeline.windows.name.trailing.dot.or.space = 名前がド�
 
 journal.cli.describe.pipeline.windows.path.already.exists = 新規作成のみの実行中に公開パスの上位要素"{ $component }"が出現しました
 
-journal.cli.describe.pipeline.windows.path.classify.install.source = インストール元を分類: { $detail }
+journal.cli.describe.pipeline.windows.path.classify.install.source = インストール元を分類できませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.component = 公開パスの要素は持ち運びできません: { $detail }
+journal.cli.describe.pipeline.windows.path.component = 公開パスの要素は移植可能ではありません: { $detail }
 
-journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = 公開パスの上位要素を作成: { $detail }
+journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = 公開パスの上位要素を作成できませんでした: { $detail }
 
 journal.cli.describe.pipeline.windows.path.dot.component = 公開パスに"."または".."が含まれています
 
@@ -598,39 +598,39 @@ journal.cli.describe.pipeline.windows.path.interior.nul = 公開パスに途中�
 
 journal.cli.describe.pipeline.windows.path.missing = 公開パスの要素"{ $component }"が存在しません
 
-journal.cli.describe.pipeline.windows.path.move.spelling.diverged = 公開パスの移動先の表記が末端の親ディレクトリを指していません
+journal.cli.describe.pipeline.windows.path.move.spelling.diverged = 公開パスの移動先の表記が末端の親ディレクトリを指さなくなりました
 
 journal.cli.describe.pipeline.windows.path.not.directory = 公開パスの上位要素"{ $component }"がディレクトリではありません
 
 journal.cli.describe.pipeline.windows.path.not.regular.file = 公開パスの末端"{ $component }"が通常のファイルではありません
 
-journal.cli.describe.pipeline.windows.path.open.install.source = インストール元を開く: { $detail }
+journal.cli.describe.pipeline.windows.path.open.install.source = インストール元を開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = 公開パスの上位要素を開く: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = 公開パスの上位要素を開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = 公開パスのアンカーを開く: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = 公開パスのアンカーを開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = 公開パスの移動先の表記を開く: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = 公開パスの移動先の表記を開けませんでした: { $detail }
 
 journal.cli.describe.pipeline.windows.path.path.too.long = 公開パスが拡張長の上限を超えています
 
-journal.cli.describe.pipeline.windows.path.query.install.path.attributes = インストールパスの属性を問い合わせる: { $detail }
+journal.cli.describe.pipeline.windows.path.query.install.path.attributes = インストールパスの属性を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.install.source.identity = インストール元のアイデンティティを問い合わせる: { $detail }
+journal.cli.describe.pipeline.windows.path.query.install.source.identity = インストール元のアイデンティティを問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = 公開パスの属性を問い合わせる: { $detail }
+journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = 公開パスの属性を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.publication.path.identity = 公開パスのアイデンティティを問い合わせる: { $detail }
+journal.cli.describe.pipeline.windows.path.query.publication.path.identity = 公開パスのアイデンティティを問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = 公開パスの上位要素を開き直す: { $detail }
+journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = 公開パスの上位要素を開き直せませんでした: { $detail }
 
 journal.cli.describe.pipeline.windows.path.reparse.point = 公開パスの上位要素"{ $component }"は再解析ポイントです
 
-journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = 公開パスの現在のディレクトリを解決: { $detail }
+journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = 公開パスの現在のディレクトリを解決できませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.revalidate.install.source.after.classification = 分類後にインストール元を再検証: { $detail }
+journal.cli.describe.pipeline.windows.path.revalidate.install.source.after.classification = 分類後にインストール元を再検証できませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.root.only = 公開パスがドライブルートのみで、保存先がありません
+journal.cli.describe.pipeline.windows.path.root.only = 公開パスがドライブルートのみで、公開先がありません
 
 journal.cli.describe.pipeline.windows.path.rooted.without.drive = 公開パスがドライブ指定のないルートパスです
 
@@ -668,9 +668,9 @@ journal.cli.describe.stored.error.schema.detail = { $category }のスキーマ�
 
 journal.cli.describe.stored.error.truncated = { $category }のMarkdown応答が途中で切れています
 
-journal.cli.describe.stored.note.bounded = [{ $mark }: ジャーナルに入れる前に抽出出力を制限しました（異常な長さを整形または切り詰め済み）]
+journal.cli.describe.stored.note.bounded = [{ $mark }: ジャーナルに入れる前に抽出出力を制限しました (異常な長さを整形または切り詰め済み)]
 
-journal.cli.describe.stored.note.ocr = 画面から認識したテキストです。認識誤りが含まれることがあります。これは画面に見えていた内容を示すもので、読んだもの、入力したもの、操作したものを示すものではありません。パスワードなどの機密情報の伏せ字化はできる範囲で行います。画面の説明から除外した内容は、このテキストからは削除されません。
+journal.cli.describe.stored.note.ocr = 画面から認識したテキストです。認識誤りが含まれることがあります。これは画面に見えていた内容を示すもので、読んだもの、入力したもの、行ったことを示すものではありません。パスワードなどの機密情報の伏せ字化はできる範囲で行います。画面の説明から除外した内容は、このテキストからは削除されません。
 
 journal.cli.describe.stored.ocr.heading = { $clock } · { $category }
 
@@ -680,7 +680,7 @@ journal.cli.describe.usage.backfill.arguments = usage: { $syntax }{ $line_break 
 
 journal.cli.describe.usage.backfill.budget = usage: { $syntax }{ $line_break }{ $command }: エラー: 未処理の顔の処理の上限が許容範囲外です
 
-journal.cli.describe.usage.backfill.desktop = usage: { $syntax }{ $line_break }{ $command }: エラー: 未処理の顔の処理はデスクトップのジャーナルのみ利用できます
+journal.cli.describe.usage.backfill.desktop = usage: { $syntax }{ $line_break }{ $command }: エラー: 未処理の顔の処理はデスクトップのジャーナルでのみ利用できます
 
 journal.cli.describe.usage.describe.repeated = usage: { $syntax }{ $line_break }{ $command }: エラー: { $describe_flag }が複数回指定されました
 
@@ -714,7 +714,7 @@ journal.cli.describe.usage.version.extra = usage: { $syntax }{ $line_break }{ $c
 
 journal.cli.host.arguments.invalid = { $command }: エラー: 無効な引数です
 
-journal.cli.host.backfill.facet.ids.help = usage: { $syntax }{ $line_break }{ $line_break }すべての分野の宣言で不足している{ $term }識別子を一括で補います。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }補った分野IDをディスクに書き込む（デフォルトは予行）{ $line_break }
+journal.cli.host.backfill.facet.ids.help = usage: { $syntax }{ $line_break }{ $line_break }すべての分野の宣言で不足している{ $term }識別子を一括で補います。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_4 }補った分野IDをディスクに書き込む (デフォルトは予行){ $line_break }
 
 journal.cli.host.backfill.facet.ids.solstone.journal.backfill.facet.ids.error = { $command_solstone_journal_backfill_facet_ids }: エラー: { $error }
 
@@ -722,13 +722,13 @@ journal.cli.host.backfill.facet.ids.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.backfill.facets.applied = { $scanned_quantity ->
    *[other] { $backfilled_quantity ->
-       *[other] 分野を{ $scanned }個調べ、{ $backfilled }個の分野にIDを埋め込みました。
+       *[other] 分野を{ $scanned }個調べ、{ $backfilled }個の分野にIDを補いました。
     }
 }
 
 journal.cli.host.backfill.facets.dry = { $scanned_quantity ->
    *[other] { $backfilled_quantity ->
-       *[other] 予行: 分野を{ $scanned }個調べました。{ $backfilled }個の分野でIDが必要です（適用するには{ $literal_commit }を指定）。
+       *[other] 予行: 分野を{ $scanned }個調べました。{ $backfilled }個の分野でIDが必要です (適用するには{ $literal_commit }を指定)。
     }
 }
 
@@ -736,7 +736,7 @@ journal.cli.host.check.help = usage: { $syntax }{ $line_break }{ $line_break }�
 
 journal.cli.host.check.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: アイデンティティの受け入れ判定が拒否されました: { $error }
+journal.cli.host.config.admit.rewrite.identity.admission = solstone journal config: アイデンティティの受け入れ判定で拒否されました: { $error }
 
 journal.cli.host.config.admit.rewrite.identity.owner = solstone journal config: ホームディレクトリを使用できませんでした: { $error }
 
@@ -746,7 +746,7 @@ journal.cli.host.config.admit.rewrite.path = solstone journal config: ジャー�
 
 journal.cli.host.config.corrupt.settings.file.at.path.couldn = { $path }の設定ファイルを読み取れませんでした。設定は変更されていません。ファイルを修復するかバックアップから{ $literal_1 }を復元してから、もう一度お試しください。
 
-journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: 拒否されました: ファイルシステムをまたいで移動できません（ファイルシステムID { $source_device }と{ $target_device }）。"{ $literal_1 }"でジャーナルを停止し、ジャーナルのフォルダを新しいパスへコピーし、{ $literal_3 }を使ってから、"{ $literal_2 }"で再起動してください
+journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: 拒否されました: ファイルシステムをまたいで移動できません (ファイルシステムID { $source_device }と{ $target_device })。"{ $literal_1 }"でジャーナルを停止し、ジャーナルのフォルダを新しいパスへコピーし、{ $literal_3 }を使ってから、"{ $literal_2 }"で再起動してください
 
 journal.cli.host.config.decide.move.requires.not.active.target = solstone journal config: 拒否されました: { $literal_3 }には非アクティブな対象が必要です。現在は{ $current_state }、対象は{ $target_state }です。有効なフラグ: { $literal_1 }、{ $literal_2 }
 
@@ -754,7 +754,7 @@ journal.cli.host.config.execute.already.set.path = solstone journal config: ジ�
 
 journal.cli.host.config.execute.before.mutation = solstone journal config: 変更前に拒否されました: { $error }
 
-journal.cli.host.config.execute.warning.force.bypasses.confirmation.and = solstone journal config: 警告: { $literal_1 }は確認と対象の稼働チェックを飛ばします
+journal.cli.host.config.execute.warning.force.bypasses.confirmation.and = solstone journal config: 警告: { $literal_1 }は確認と対象の稼働チェックをスキップします
 
 journal.cli.host.config.existing.target.move.target.already.exists.path = solstone journal config: 拒否されました: 移動先がすでに存在します: { $path }
 
@@ -778,9 +778,9 @@ journal.cli.host.config.plan.action.action = 操作: { $action }
 
 journal.cli.host.config.plan.current.left.intact.re.adopt = 現在のジャーナルはそのまま残ります。あとでもう一度引き継ぐには: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.plan.current.path.state = 現在: { $path }（{ $state }）
+journal.cli.host.config.plan.current.path.state = 現在: { $path } ({ $state })
 
-journal.cli.host.config.plan.dry.run.yes.nothing.will = 予行: はい（実際には変更しません）
+journal.cli.host.config.plan.dry.run.yes.nothing.will = 予行: はい (実際には変更しません)
 
 journal.cli.host.config.plan.filesystem.different.devices = ファイルシステム: 異なるデバイス
 
@@ -796,7 +796,7 @@ journal.cli.host.config.plan.re.run.with.yes.proceed = 続行するには{ $lite
 
 journal.cli.host.config.plan.switch = 切り替え
 
-journal.cli.host.config.plan.target.path.state = 対象: { $path }（{ $state }）
+journal.cli.host.config.plan.target.path.state = 対象: { $path } ({ $state })
 
 journal.cli.host.config.preflight.coordinates.saved.location.not.recognized.or = 保存済みのジャーナルの場所が認識できないか読み取れませんでした。設定は変更されていません
 
@@ -806,13 +806,13 @@ journal.cli.host.config.prepare.folder.relocation.requires.managed.posix = ジ�
 
 journal.cli.host.config.read.wrapper.targets.cannot.read.path.e = solstone journal config: 拒否されました: { $path }を読み取れません: { $e }
 
-journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = このコマンドの待機中にジャーナルの場所が変更されました。フォルダの変更をもう一度試してください
+journal.cli.host.config.read.wrapper.targets.location.changed.while.this.command = このコマンドの待機中にジャーナルの場所が変更されました。フォルダの変更をもう一度お試しください
 
 journal.cli.host.config.refusal.current.current.state.and.target = solstone journal config: 拒否されました: 現在は{ $current_state }、対象は{ $target_state }です。有効なフラグ: { $flags }
 
 journal.cli.host.config.rewrite.preflighted.with.path.not.utf8 = ジャーナルのパスが{ $literal_1 }ではありません
 
-journal.cli.host.config.run.move.could.not.stop.service.before = solstone journal config: 移動前にサービスを停止できませんでした（{ $error }）
+journal.cli.host.config.run.move.could.not.stop.service.before = solstone journal config: 移動前にサービスを停止できませんでした ({ $error })
 
 journal.cli.host.config.run.move.could.not.stop.service.before.stop.service.before.move = solstone journal config: 移動前にサービスを停止できませんでした
 
@@ -820,9 +820,9 @@ journal.cli.host.config.run.move.move.failed.e = solstone journal config: 移動
 
 journal.cli.host.config.run.move.moved.wrapper.updated.service.restarted = ジャーナルを移動しました。ラッパーを更新しました。サービスを再起動しました。
 
-journal.cli.host.config.run.move.remains.at.target.could.not = ジャーナルは{ $target }にあります。新しい場所を保存しきれませんでした: { $e }。再試行: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.move.remains.at.target.could.not = ジャーナルは{ $target }に残っています。新しい場所を保存しきれませんでした: { $e }。再試行: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
-journal.cli.host.config.run.move.remains.at.target.retry.path = ジャーナルは{ $target }にあります。再試行: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
+journal.cli.host.config.run.move.remains.at.target.retry.path = ジャーナルは{ $target }に残っています。再試行: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
 
 journal.cli.host.config.run.move.service.installed.but.not.running = サービスはインストール済みですが実行中ではありません。ジャーナルを移動しました。ラッパーを更新しました。
 
@@ -848,7 +848,7 @@ journal.cli.host.config.run.switch.service.installed.but.not.running = サービ
 
 journal.cli.host.config.run.switch.service.not.installed.wrapper.updated = サービスは未インストールです。ラッパーを更新しました。
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: ラッパーを{ $target }に書き換えましたが、ジャーナルサービスの再起動を実行できませんでした（{ $error }）。手動で再起動してください
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: ラッパーを{ $target }に書き換えましたが、ジャーナルサービスの再起動を実行できませんでした ({ $error })。手動で再起動してください
 
 journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: ラッパーを{ $target }に書き換えましたが、"{ $literal_1 }"が終了コード{ $code }で終了しました。調べて手動で再起動してください
 
@@ -870,11 +870,11 @@ journal.cli.host.config.service.summary.service.not.installed.will.rewrite = サ
 
 journal.cli.host.config.show.next.next = 次: { $next }
 
-journal.cli.host.config.show.source.built.in.default = 組み込みのデフォルト（{ $literal_1 }）
+journal.cli.host.config.show.source.built.in.default = 組み込みのデフォルト ({ $literal_1 })
 
 journal.cli.host.config.show.source.source.tree.fallback = ソースツリーのフォールバック
 
-journal.cli.host.config.show.source.user.toml = ユーザー単位の設定（{ $literal_1 }）
+journal.cli.host.config.show.source.user.toml = ユーザー単位の設定 ({ $literal_1 })
 
 journal.cli.host.config.state.active = アクティブ
 
@@ -884,7 +884,7 @@ journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ 
 
 journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path }を別の場所へ移してから、"{ $literal_1 }"を実行してください
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: 拒否されました: { $wrapper }は管理対象のラッパーではありません（先に"{ $literal_1 }"を実行してラッパーをインストールしてください）
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: 拒否されました: { $wrapper }は管理対象のラッパーではありません (先に"{ $literal_1 }"を実行してラッパーをインストールしてください)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = コントラクト: ブラウザスキーマのバイト列が{ $literal_1 }と異なります
 
@@ -904,7 +904,7 @@ journal.cli.host.contract.build.help = usage: { $syntax }{ $line_break }{ $line_
 
 journal.cli.host.contract.build.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }バンドルとジャーナルファイルをスキーマと照合します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }検証する追加のジャーナルルート（複数指定可）{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }コントラクトのチェックアウトまたはインストール済みパッケージのルート{ $line_break }
+journal.cli.host.contract.check.help = usage: { $syntax }{ $line_break }{ $line_break }バンドルとジャーナルファイルをスキーマと照合します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }検証する追加のジャーナルルート (複数指定可){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_11 }コントラクトのチェックアウトまたはインストール済みパッケージのルート{ $line_break }
 
 journal.cli.host.contract.check.usage = usage: { $syntax }{ $line_break }
 
@@ -950,7 +950,7 @@ journal.cli.host.contract.run.check.bundle.artifact.missing.path = コントラ�
 
 journal.cli.host.contract.run.check.no.covered.files.found.under = コントラクト: { $path }以下にコントラクト対象ファイルが見つかりませんでした
 
-journal.cli.host.contract.run.check.tree.not.found.path.expected = コントラクト: ジャーナルのツリーが見つかりません: { $path }（想定: { $expected }）
+journal.cli.host.contract.run.check.tree.not.found.path.expected = コントラクト: ジャーナルのツリーが見つかりません: { $path } (想定: { $expected })
 
 journal.cli.host.contract.usage = usage: { $syntax }{ $line_break }
 
@@ -982,7 +982,7 @@ journal.cli.host.convey.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.cortex.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term } { $term_4 }処理モジュールマネージャー{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_2 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_4 }デバッグログをオンにする{ $line_break }
 
-journal.cli.host.cortex.service.cortex.service.failed = cortexサービスに失敗しました: { $error }
+journal.cli.host.cortex.service.cortex.service.failed = cortexサービスの実行に失敗しました: { $error }
 
 journal.cli.host.cortex.usage = usage: { $syntax }{ $line_break }
 
@@ -1000,7 +1000,7 @@ journal.cli.host.facet.candidates.run.facet.candidates.root.path.not = solstone 
 
 journal.cli.host.facet.candidates.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }検出済みの画面の画像を確認し、任意で画像ファイルとして書き出します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }パストークン: { $path_tokens }{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }選択した画面の画像をここに書き出す（{ $extension }、{ $extension_12 }、{ $extension_13 }、または{ $line_break }{ $spaces_17 }{ $extension_15 }）{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }既存の出力パスを置き換える{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }表や通常の出力の代わりに{ $term }を出力する{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }デバッグログをオンにする{ $line_break }
+journal.cli.host.grab.help = usage: { $syntax }{ $line_break }{ $line_break }検出済みの画面の画像を確認し、任意で画像ファイルとして書き出します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_11 }パストークン: { $path_tokens }{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_6 }選択した画面の画像をここに書き出す ({ $extension }、{ $extension_12 }、{ $extension_13 }、または{ $line_break }{ $spaces_17 }{ $extension_15 }){ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_8 }既存の出力パスを置き換える{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_9 }表や通常の出力の代わりに{ $term }を出力する{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_2 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_4 }デバッグログをオンにする{ $line_break }
 
 journal.cli.host.grab.usage = usage: { $syntax }{ $line_break }
 
@@ -1024,25 +1024,25 @@ journal.cli.host.health.crashed = { $line_break }予期せず終了しました:
 
 journal.cli.host.health.heartbeat.ok = 定期シグナル: 正常{ $line_break }
 
-journal.cli.host.health.heartbeat.stale = { $line_break }定期シグナル: 古くなっています（{ $stale }）
+journal.cli.host.health.heartbeat.stale = { $line_break }定期シグナル: 古くなっています ({ $stale })
 
 journal.cli.host.health.held = { $space_2 }保留中 { $partition } { $reason }
 
-journal.cli.host.health.help = usage: { $syntax }{ $line_break }{ $line_break }保持中のスーパーバイザーサービスの状態を表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }デバッグ出力をオンにする{ $line_break }
+journal.cli.host.health.help = usage: { $syntax }{ $line_break }{ $line_break }スーパーバイザーの保持済みサービス状態を表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }デバッグ出力をオンにする{ $line_break }
 
-journal.cli.host.health.logs.help = usage: { $syntax }{ $line_break }{ $line_break }サービスの動作ログを表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }表示する行数（デフォルト: 5）{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }ログ出力に追従する{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }{ $argument }以降の行を表示する{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }1つのサービスの行を表示する{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $argument_16 }に一致する行を表示する{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }デバッグ出力をオンにする{ $line_break }
+journal.cli.host.health.logs.help = usage: { $syntax }{ $line_break }{ $line_break }サービスの動作ログを表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_18 }表示する行数 (デフォルト: 5){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_20 }ログ出力に追従する{ $line_break }{ $spaces_2 }{ $option_10 }{ $spaces_10 }{ $argument }以降の行を表示する{ $line_break }{ $spaces_2 }{ $option_13 }{ $spaces_8 }1つのサービスの行を表示する{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }{ $argument_16 }に一致する行を表示する{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_9 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }デバッグ出力をオンにする{ $line_break }
 
 journal.cli.host.health.logs.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.health.media.absent = メディア処理: 報告なし
 
-journal.cli.host.health.media.depth.stale = メディア処理: { $depth }件待機中（古くなっています。最後のbeaconから{ $seconds }秒）
+journal.cli.host.health.media.depth.stale = メディア処理: { $depth }件未完了 (古くなっています。最後のbeaconから{ $seconds }秒)
 
 journal.cli.host.health.media.idle = メディア処理: 待機中
 
-journal.cli.host.health.media.pending = メディア処理: { $depth }件待機中
+journal.cli.host.health.media.pending = メディア処理: { $depth }件未完了
 
-journal.cli.host.health.media.stale = メディア処理: 古くなっています（最後のbeaconから{ $seconds }秒）
+journal.cli.host.health.media.stale = メディア処理: 古くなっています (最後のbeaconから{ $seconds }秒)
 
 journal.cli.host.health.not.running = 接続できません: ジャーナルは実行中ではありません{ $line_break }
 
@@ -1050,7 +1050,7 @@ journal.cli.host.health.queue = { $space_2 }順番待ち { $name } { $count }
 
 journal.cli.host.health.queue.hold = { $space_2 }順番待ちの保留 { $reason } { $details }
 
-journal.cli.host.health.rfdetr.assets = RF-DETRのファイルが利用できないため、物体検出の一部に問題があります。画面の説明は続けられます。RF-DETRのファイルを確認または修復するには、`{ $command }`を使ってください。
+journal.cli.host.health.rfdetr.assets = RF-DETRのファイルが利用できないため、物体検出の一部に問題があります。画面の説明は引き続き行われます。RF-DETRのファイルを確認または修復するには、`{ $command }`を使ってください。
 
 journal.cli.host.health.rfdetr.package = 物体検出は利用できません。ジャーナルを修復するか再インストールしてください。
 
@@ -1092,18 +1092,18 @@ journal.cli.host.health.status.invalid = 接続できません: スーパーバ�
 
 journal.cli.host.health.task.running = { $space_2 }{ $name } { $duration }秒
 
-journal.cli.host.health.task.slow = { $space_2 }{ $name } { $duration }秒{ $space_2 }低速（上限{ $limit }秒）
+journal.cli.host.health.task.slow = { $space_2 }{ $name } { $duration }秒{ $space_2 }低速 (上限{ $limit }秒)
 
-journal.cli.host.health.task.stuck = { $space_2 }{ $name } { $duration }秒{ $space_2 }止まっています（上限{ $limit }秒）
+journal.cli.host.health.task.stuck = { $space_2 }{ $name } { $duration }秒{ $space_2 }止まっています (上限{ $limit }秒)
 
 journal.cli.host.health.tasks = タスク:{ $line_break }
 
 journal.cli.host.health.tasks.empty = タスク: なし{ $line_break }
 
-journal.cli.host.health.timeout = スーパーバイザーのステータスを待機中にタイムアウトしました（10秒）{ $line_break }
+journal.cli.host.health.timeout = スーパーバイザーのステータスを待機中にタイムアウトしました (10秒){ $line_break }
 
 journal.cli.host.health.timeout.malformed.frames = { $quantity ->
-   *[other] スーパーバイザーのステータスを待機中にタイムアウトしました（10秒、形式が正しくないフレーム{ $count }件を破棄）{ $line_break }
+   *[other] スーパーバイザーのステータスを待機中にタイムアウトしました (10秒、形式が正しくないフレーム{ $count }件を破棄){ $line_break }
 }
 
 journal.cli.host.health.usage = usage: { $syntax }{ $line_break }
@@ -1116,25 +1116,25 @@ journal.cli.host.heartbeat.oplog = 定期シグナルの動作ログを作成で
 
 journal.cli.host.heartbeat.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.hosted.service.hosted.service.admission.refused = ホスト型{ $service }サービスの受け入れ判定が拒否されました: { $error }
+journal.cli.host.hosted.service.hosted.service.admission.refused = ホスト型{ $service }サービスの受け入れ判定で拒否されました: { $error }
 
 journal.cli.host.importer.desktop.run.resolved.could.not.show.import.day = インポート日の通知を表示できませんでした: { $error }{ $line_break }
 
 journal.cli.host.importer.desktop.run.resolved.could.not.show.import.size = インポートサイズを表示できませんでした: { $error }{ $line_break }
 
-journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeetのファイル: { $literal_2 }から{ $model } { $literal_4 }モデル（{ $literal_3 }）をダウンロードしています。{ $literal_1 }を参照してください。
+journal.cli.host.install.models.coreml.disclosure.parakeet.assets.downloading.parakeet.tdt = parakeetのファイル: { $literal_2 }から{ $model } { $literal_4 }モデル ({ $literal_3 })をダウンロードしています。{ $literal_1 }を参照してください。
 
-journal.cli.host.install.models.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }{ $term }に同梱の{ $argument }モデル（ローカル{ $argument_8 }および同梱の{ $line_break }{ $term_9 }{ $path }のファイル）をインストールおよび検証します。デフォルトの動作ではローカルの{ $argument_8 }成果物を確認し、{ $line_break }不足していれば取得します。{ $flag }は再取得し、{ $flag_12 }は検証のみを行い、{ $line_break }問題があれば0以外で終了します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }取得せずに同梱のファイルとローカルの{ $argument_8 }成果物を{ $line_break }{ $spaces_24 }検証する{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }準備状況を無視し、ローカルの{ $argument_8 }成果物を再取得して{ $line_break }{ $spaces_24 }検証する{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }ジャーナルの準備に必要な同梱モデルのみをインストールまたは{ $line_break }{ $spaces_24 }検証し、任意のプロバイダーは取得しない{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }インストールまたは検証するジャーナルのバリアント。{ $literal }は{ $line_break }{ $spaces_24 }{ $literal_27 }{ $path_28 }上の{ $argument_26 }を参照し、そのあと{ $literal }で検出する{ $line_break }
+journal.cli.host.install.models.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_30 }{ $syntax_4 }{ $line_break }{ $spaces_30 }{ $syntax_5 }{ $line_break }{ $line_break }{ $term }に同梱の{ $argument }モデル (ローカル{ $argument_8 }および同梱の{ $line_break }{ $term_9 }{ $path }のファイル)をインストールおよび検証します。デフォルトの動作ではローカルの{ $argument_8 }成果物を確認し、{ $line_break }不足していれば取得します。{ $flag }は再取得し、{ $flag_12 }は検証のみを行い、{ $line_break }問題があれば0以外で終了します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_15 }取得せずに同梱のファイルとローカルの{ $argument_8 }成果物を{ $line_break }{ $spaces_24 }検証する{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_15 }準備状況を無視し、ローカルの{ $argument_8 }成果物を再取得して{ $line_break }{ $spaces_24 }検証する{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_7 }ジャーナルの準備に必要な同梱モデルのみをインストールまたは{ $line_break }{ $spaces_24 }検証し、任意のプロバイダーは取得しない{ $line_break }{ $spaces_2 }{ $flag_23 } { $choices }{ $line_break }{ $spaces_24 }インストールまたは検証するジャーナルのバリアント。{ $literal }は{ $line_break }{ $spaces_24 }{ $literal_27 }{ $path_28 }上の{ $argument_26 }を参照し、そのあと{ $literal }で検出する{ $line_break }
 
 journal.cli.host.install.models.install.required.rfdetr.rf.detr.install.unsupported.platform = { $literal_1 }のインストール: 対応していないプラットフォーム{ $os }/{ $arch }のため、{ $literal_1 }物体検出のファイルをスキップします
 
-journal.cli.host.install.models.install.with.live.progress.parakeet.model.model.name.percent = parakeetモデル{ $model_name }: { $percent }%（{ $received } / { $total } MB）
+journal.cli.host.install.models.install.with.live.progress.parakeet.model.model.name.percent = parakeetモデル{ $model_name }: { $percent }% ({ $received } / { $total } MB)
 
 journal.cli.host.install.models.install.with.live.progress.parakeet.model.model.name.verifying = parakeetモデル{ $model_name }: ダウンロードを検証しています
 
 journal.cli.host.install.models.install.with.live.progress.parakeet.setup.download.starting = parakeetセットアップ: ダウンロードを開始しています
 
-journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downloading.required.files = parakeetセットアップ: 必要なファイルをダウンロードしています: { $percent }%（{ $received } / { $total } MB）
+journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downloading.required.files = parakeetセットアップ: 必要なファイルをダウンロードしています: { $percent }% ({ $received } / { $total } MB)
 
 journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = parakeetの音声モデルを準備しています: { $model_name }
 
@@ -1172,7 +1172,7 @@ journal.cli.host.install.models.resolve.variant.variant.cuda.not.supported.on = 
 
 journal.cli.host.install.models.resolve.variant.variant.cuda.not.supported.on.supported.on.os.arch = バリアント{ $literal_1 }は{ $os }/{ $arch }に対応していません
 
-journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.verifying.bundled = rf-detrのファイル: 同梱の{ $literal_2 } { $version }エンジン（{ $literal_3 }）と{ $literal_4 } nano { $literal_5 }の重み（{ $literal_3 }）を検証しています。{ $literal_1 }を参照してください。
+journal.cli.host.install.models.rfdetr.bundled.asset.disclosure.rf.detr.assets.verifying.bundled = rf-detrのファイル: 同梱の{ $literal_2 } { $version }エンジン ({ $literal_3 })と{ $literal_4 } nano { $literal_5 }の重み ({ $literal_3 })を検証しています。{ $literal_1 }を参照してください。
 
 journal.cli.host.install.models.rfdetr.repair.object.detection.unavailable.repair.or = 物体検出は利用できません。ジャーナルを修復するか再インストールしてください。{ $error }
 
@@ -1192,17 +1192,17 @@ journal.cli.host.install.models.usage = usage: { $syntax }{ $line_break }{ $spac
 
 journal.cli.host.install.provider.dispatch.message.provider.install.failed = { $provider }のインストールに失敗しました
 
-journal.cli.host.install.provider.global.local.model.assets.downloading.llama = ローカルモデルのファイル: { $literal_2 }から{ $literal_4 }ランタイム（{ $literal_7 }。{ $literal_6 }ビルドには{ $literal_5 }ライセンスのランタイムコンポーネントも含まれます）とモデル（{ $literal_3 }）をダウンロードしています。{ $literal_1 }を参照してください。
+journal.cli.host.install.provider.global.local.model.assets.downloading.llama = ローカルモデルのファイル: { $literal_2 }から{ $literal_4 }ランタイム ({ $literal_7 }。{ $literal_6 }ビルドには{ $literal_5 }ライセンスのランタイムコンポーネントも含まれます)とモデル ({ $literal_3 })をダウンロードしています。{ $literal_1 }を参照してください。
 
-journal.cli.host.install.provider.global.local.thinking.downloads.model.and = ローカル思考では、必要なときに{ $literal_2 }からモデルと画像認識プロジェクター（{ $literal_3 }）をダウンロードします。ランタイムはジャーナルに含まれています。{ $literal_1 }を参照してください。
+journal.cli.host.install.provider.global.local.thinking.downloads.model.and = ローカル思考では、必要なときに{ $literal_2 }からモデルと画像認識プロジェクター ({ $literal_3 })をダウンロードします。ランタイムはジャーナルに含まれています。{ $literal_1 }を参照してください。
 
-journal.cli.host.install.provider.global.local.thinking.downloads.model.apache = ローカル思考では、{ $literal_2 }からモデル（{ $literal_3 }）をダウンロードします。{ $literal_4 }ランタイムはジャーナルに含まれています。{ $literal_1 }を参照してください。
+journal.cli.host.install.provider.global.local.thinking.downloads.model.apache = ローカル思考では、{ $literal_2 }からモデル ({ $literal_3 })をダウンロードします。{ $literal_4 }ランタイムはジャーナルに含まれています。{ $literal_1 }を参照してください。
 
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = windowsでは{ $literal_2 }とその音声モデルがジャーナルに含まれているため、インストールは不要です。{ $literal_1 }を参照してください。
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 }はmacでは動作しません。macでは代わりに{ $literal_2 }モデルで文字起こしします。
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 }はジャーナルに同梱されています。実行できるようになる前に、ジャーナルが{ $literal_2 }から音声モデル（{ $literal_4 }）をこのジャーナルのプロバイダーキャッシュに取得します。{ $literal_1 }を参照してください。
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 }はジャーナルに同梱されています。実行できるようになる前に、ジャーナルが{ $literal_2 }から音声モデル ({ $literal_4 })をこのジャーナルのプロバイダーキャッシュに取得します。{ $literal_1 }を参照してください。
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }プロバイダーのランタイムをインストールまたは再試行します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }インストールするプロバイダー: "{ $literal }"または"{ $literal_7 }"。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }
 
@@ -1228,19 +1228,19 @@ journal.cli.host.installation.executable = 現在の実行ファイルを解決�
 
 journal.cli.host.installation.executable.parent = 現在の実行ファイルに親ディレクトリがありません
 
-journal.cli.host.installation.recovery = このインストールを検証できませんでした。{ $line_break }`{ $setup }`を実行して確認してください。セットアップが完了したら、もう一度お試しください。{ $line_break }詳細: { $detail }
+journal.cli.host.installation.recovery = このインストールを検証できませんでした。{ $line_break }`{ $setup }`を実行して確認してください。セットアップが正常に完了したら、もう一度お試しください。{ $line_break }詳細: { $detail }
 
 journal.cli.host.installation.root = { $directory }からインストールのアイデンティティルートを解決できませんでした
 
 journal.cli.host.logs.count = 無効な件数: { $detail }
 
-journal.cli.host.logs.follow.descriptor = { $path }のカタログに失敗しました: 追従中に動作ログの記述子が変更されました
+journal.cli.host.logs.follow.descriptor = { $path }のカタログ作成に失敗しました: 追従中に動作ログの記述子が変更されました
 
 journal.cli.host.logs.follow.empty = ログファイルは見つかりませんでした。
 
 journal.cli.host.logs.follow.failed = { $path }の{ $operation }に失敗しました
 
-journal.cli.host.logs.follow.root = { $path }のカタログに失敗しました: ジャーナルのルートが利用できません
+journal.cli.host.logs.follow.root = { $path }のカタログ作成に失敗しました: ジャーナルのルートが利用できません
 
 journal.cli.host.logs.follow.source = { $path }の{ $operation }に失敗しました: { $source }
 
@@ -1254,7 +1254,7 @@ journal.cli.host.logs.health.error = 状態ログ: { $detail }
 
 journal.cli.host.logs.health.usage = { $command }: エラー: { $detail }
 
-journal.cli.host.logs.service.empty = === サービスログ === (動作ログの末端なし)
+journal.cli.host.logs.service.empty = === サービスログ === (動作ログのファイルなし)
 
 journal.cli.host.logs.service.error = サービスログ: { $detail }
 
@@ -1284,7 +1284,7 @@ journal.cli.host.mcp.activity.bytes = { $space_4 }バイト:{ $space_3 }  { $byt
 
 journal.cli.host.mcp.activity.created = { $space_4 }作成日時:   { $created }
 
-journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }接続が何を要求し、各リクエストがどう終わったかを表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }Bearerトークン接続のみをラベルで絞り込む{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }{ $term }接続のみをクライアントIDで絞り込む{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }このツールへのリクエストのみ{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }この結果で終わったリクエストのみ{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }この日以降{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }この日以前（当日を含む）{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }最大N件のリクエスト（1～1000、デフォルト: 20）{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }{ $term_25 }で出力する{ $line_break }
+journal.cli.host.mcp.activity.help = usage: { $syntax }{ $line_break }{ $spaces_37 }{ $syntax_4 }{ $line_break }{ $spaces_37 }{ $syntax_5 }{ $line_break }{ $line_break }接続が何を要求し、各リクエストがどう終わったかを表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }Bearerトークン接続のみをラベルで絞り込む{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }{ $term }接続のみをクライアントIDで絞り込む{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_10 }このツールへのリクエストのみ{ $line_break }{ $spaces_2 }{ $option_18 }{ $spaces_4 }この結果で終わったリクエストのみ{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_2 }この日以降{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_4 }この日以前 (当日を含む){ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_12 }最大N件のリクエスト (1～1000、デフォルト: 20){ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_15 }{ $term_25 }で出力する{ $line_break }
 
 journal.cli.host.mcp.activity.no.match = { $examined_quantity ->
    *[other] 調べた{ $examined }件の項目に一致するものは見つかりませんでした。さらに前の項目が存在する可能性があります。
@@ -1302,9 +1302,9 @@ journal.cli.host.mcp.activity.record = { $space_4 }項目:{ $space_2 }     { $da
 
 journal.cli.host.mcp.activity.request = { $space_4 }リクエスト: { $rendered }
 
-journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }リクエスト: （引数が項目の上限を超えたため保存されませんでした）
+journal.cli.host.mcp.activity.request.arguments.exceeded.the.record.bound.and.were.not.stored = { $space_4 }リクエスト: (引数が項目の上限を超えたため保存されませんでした)
 
-journal.cli.host.mcp.activity.request.legacy = { $space_4 }リクエスト: （スキーマ1: 未保存）
+journal.cli.host.mcp.activity.request.legacy = { $space_4 }リクエスト: (スキーマ1: 未保存)
 
 journal.cli.host.mcp.activity.result = { $count_quantity ->
    *[other] { $space_4 }結果:{ $space_2 }     { $count }件、ハッシュ{ $digest }
@@ -1318,37 +1318,37 @@ journal.cli.host.mcp.activity.result.truncated = { $count_quantity ->
    *[other] { $space_4 }結果:{ $space_2 }     { $count }件、ハッシュ{ $digest }、対象{ $targets }、...
 }
 
-journal.cli.host.mcp.activity.schema.connection = （スキーマ1: 接続の記録なし）
+journal.cli.host.mcp.activity.schema.connection = (スキーマ1: 接続は残っていません)
 
 journal.cli.host.mcp.activity.shown.complete = { $shown_quantity ->
    *[other] 調べた{ $examined }件のうち{ $shown }件を表示しました。{ $counts }
 }
 
 journal.cli.host.mcp.activity.shown.partial = { $shown_quantity ->
-   *[other] 調べた{ $examined }件のうち{ $shown }件を表示しました（さらに前の項目が存在する可能性があります）。{ $counts }
+   *[other] 調べた{ $examined }件のうち{ $shown }件を表示しました (さらに前の項目が存在する可能性があります)。{ $counts }
 }
 
 journal.cli.host.mcp.activity.unreadable = { $count_quantity ->
    *[other] 範囲内の{ $count }件の項目を解析できなかったため、上の件数には含まれていません。
 }
 
-journal.cli.host.mcp.connect.clients.footer = 確認が表示されたら、ブラウザでペアリングコードを入力して権限を選んでください。
+journal.cli.host.mcp.connect.clients.footer = 求められたら、ブラウザでペアリングコードを入力して権限を選んでください。
 
 journal.cli.host.mcp.connect.clients.heading = このコンピューター上のコーディングエージェントを接続:
 
 journal.cli.host.mcp.connect.help = usage: { $syntax }{ $line_break }{ $line_break }ローカルのコーディングエージェントの接続方法を表示し、ローカル{ $term }の準備状況を確認します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $json_option }{ $spaces_8 }機械可読な{ $json_term }を出力する{ $line_break }
 
-journal.cli.host.mcp.connect.local.config.error = ローカル{ $term }: { $url }（ジャーナルの構成を読み取れませんでした）
+journal.cli.host.mcp.connect.local.config.error = ローカル{ $term }: { $url } (ジャーナルの構成を読み取れませんでした)
 
-journal.cli.host.mcp.connect.local.disabled = ローカル{ $term }: { $url }（エージェント画面でオフ）
+journal.cli.host.mcp.connect.local.disabled = ローカル{ $term }: { $url } (エージェント画面でオフ)
 
-journal.cli.host.mcp.connect.local.listening = ローカル{ $term }: { $url }（接続を待ち受けています）
+journal.cli.host.mcp.connect.local.listening = ローカル{ $term }: { $url } (接続を待ち受けています)
 
-journal.cli.host.mcp.connect.local.not.running = ローカル{ $term }: { $url }（実行中ではありません。{ $up_cmd }でジャーナルを起動するか、journalアプリを開いてください。）
+journal.cli.host.mcp.connect.local.not.running = ローカル{ $term }: { $url } (実行中ではありません。{ $up_cmd }でジャーナルを起動するか、journalアプリを開いてください。)
 
-journal.cli.host.mcp.connect.local.port.in.use = ローカル{ $term }: { $url }（ポート{ $port }が別のプログラムに使われています）
+journal.cli.host.mcp.connect.local.port.in.use = ローカル{ $term }: { $url } (ポート{ $port }が別のプログラムに使われています)
 
-journal.cli.host.mcp.connect.local.unreachable = ローカル{ $term }: { $url }（実行中と報告されましたが、応答しませんでした）
+journal.cli.host.mcp.connect.local.unreachable = ローカル{ $term }: { $url } (実行中と報告されましたが、応答しませんでした)
 
 journal.cli.host.mcp.connect.not.compiled = { $cmd }はこのビルドに組み込まれていません
 
@@ -1356,11 +1356,11 @@ journal.cli.host.mcp.connect.pairing.closed = ペアリングの受付時間: �
 
 journal.cli.host.mcp.connect.pairing.locked = ペアリングの受付時間: 試行回数が多すぎるためロックされています。新しいペアリングコードを取得するには、ジャーナルのエージェント画面を開いてください:
 
-journal.cli.host.mcp.connect.pairing.open = ペアリングの受付時間: 有効（有効期限: { $expires_at }）
+journal.cli.host.mcp.connect.pairing.open = ペアリングの受付時間: 受付中 (有効期限: { $expires_at })
 
 journal.cli.host.mcp.connect.pairing.other.door = ペアリングの受付時間: 現在のペアリングコードは別の経路用です。ローカルのペアリングコードを取得するには、ジャーナルのエージェント画面を開いてください:
 
-journal.cli.host.mcp.connect.pairing.unavailable = ペアリングの受付時間: 利用できません（{ $oauth_term }ストアを読み取れませんでした）
+journal.cli.host.mcp.connect.pairing.unavailable = ペアリングの受付時間: 利用できません ({ $oauth_term }ストアを読み取れませんでした)
 
 journal.cli.host.mcp.connect.remote.heading = ほかの有効な{ $term }経路:
 
@@ -1374,7 +1374,7 @@ journal.cli.host.mcp.local.door.help = usage: { $syntax }{ $line_break }{ $line_
 
 journal.cli.host.mcp.local.door.local.door.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_local_door }はこのビルドに組み込まれていません
 
-journal.cli.host.mcp.local.door.mcp.local.door.failed = mcpのlocal-doorに失敗しました: { $class }
+journal.cli.host.mcp.local.door.mcp.local.door.failed = mcpのlocal-doorの実行に失敗しました: { $class }
 
 journal.cli.host.mcp.oauth.error.detail = { $command_solstone_journal_mcp } { $command } { $operation }: { $error }
 
@@ -1412,9 +1412,9 @@ journal.cli.host.mcp.pairing.at.revoked.the.active.pairing.code = 有効なペ�
 
 journal.cli.host.mcp.pairing.at.save.this.now.it.will.not.be.shown.again.and = 今すぐ保存してください。もう一度表示されることはなく、復旧できません:
 
-journal.cli.host.mcp.pairing.generate.help = usage: { $syntax }{ $line_break }{ $line_break }エージェント用のペアリングコードを生成します（10分間、1回限り有効）。1回だけ表示されます。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $flag } { $choices }{ $line_break }{ $spaces_24 }コードが使える場所（デフォルト: { $literal }、このコンピューター上のエージェント）{ $line_break }
+journal.cli.host.mcp.pairing.generate.help = usage: { $syntax }{ $line_break }{ $line_break }エージェント用のペアリングコードを生成します (10分間、1回限り有効)。1回だけ表示されます。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $flag } { $choices }{ $line_break }{ $spaces_24 }コードが使える場所 (デフォルト: { $literal }、このコンピューター上のエージェント){ $line_break }
 
-journal.cli.host.mcp.pairing.generated = ペアリングコードを生成しました（10分間、1回限り有効）。
+journal.cli.host.mcp.pairing.generated = ペアリングコードを生成しました (10分間、1回限り有効)。
 
 journal.cli.host.mcp.pairing.help = usage: { $syntax }{ $line_break }{ $line_break }エージェントのペアリングコードを管理します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }{ $line_break }サブコマンド:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_4 }ペアリングコードを生成する{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_6 }現在のペアリングコードを取り消す{ $line_break }
 
@@ -1424,7 +1424,7 @@ journal.cli.host.mcp.pairing.revoke.help = usage: { $syntax }{ $line_break }{ $l
 
 journal.cli.host.mcp.permission.categories = カテゴリ:       { $categories }
 
-journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }1つの接続の権限を消去します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }Bearerトークン接続（ラベルで指定）{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term }接続（クライアントIDで指定）{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }
+journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }1つの接続の権限を消去します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }Bearerトークン接続 (ラベルで指定){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term }接続 (クライアントIDで指定){ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = 接続{ $connection }の権限を消去しました。
 
@@ -1435,9 +1435,9 @@ journal.cli.host.mcp.permission.generation = 世代:           { $generation }
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }接続の権限を管理します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }{ $line_break }サブコマンド:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }すべてまたは1つの接続の権限を表示する{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }1つの接続の権限を設定する{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }1つの接続の権限を消去する{ $line_break }
 
 journal.cli.host.mcp.permission.list.facets.v2 = { $state ->
-    [paused] { $connection }{ $tab }世代: { $generation }{ $tab }状態: 一時停止中{ $tab }読み取り: 分野（{ $facets }）
-    [active] { $connection }{ $tab }世代: { $generation }{ $tab }状態: アクティブ{ $tab }読み取り: 分野（{ $facets }）
-   *[unknown] { $connection }{ $tab }世代: { $generation }{ $tab }状態: 不明{ $tab }読み取り: 分野（{ $facets }）
+    [paused] { $connection }{ $tab }世代: { $generation }{ $tab }状態: 一時停止中{ $tab }読み取り: 分野 ({ $facets })
+    [active] { $connection }{ $tab }世代: { $generation }{ $tab }状態: アクティブ{ $tab }読み取り: 分野 ({ $facets })
+   *[unknown] { $connection }{ $tab }世代: { $generation }{ $tab }状態: 不明{ $tab }読み取り: 分野 ({ $facets })
 }
 
 journal.cli.host.mcp.permission.list.none.v2 = { $state ->
@@ -1450,7 +1450,7 @@ journal.cli.host.mcp.permission.list.tiles.off = タイル: オフ
 
 journal.cli.host.mcp.permission.list.tiles.on = タイル: オン
 
-journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }タイル: オン（読み取りと提案）
+journal.cli.host.mcp.permission.list.tiles.only = { $connection }{ $tab }タイル: オン (読み取りと提案)
 
 journal.cli.host.mcp.permission.list.tiles.only.unreadable = { $connection }{ $tab }タイル: 読み取り不可
 
@@ -1486,19 +1486,19 @@ journal.cli.host.mcp.permission.places.precision = 場所の詳細度: { $precis
 
 journal.cli.host.mcp.permission.read.no.read.permission.configured = 読み取り:{ $space_7 }読み取り権限は設定されていません
 
-journal.cli.host.mcp.permission.scope.facets = 読み取り範囲:   分野（{ $facets }）
+journal.cli.host.mcp.permission.scope.facets = 読み取り範囲:   分野 ({ $facets })
 
 journal.cli.host.mcp.permission.scope.whole = 読み取り範囲:   { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.facet.requires.category = { $command_solstone_journal_mcp_permission_set }: { $flag_facet }には{ $flag_preset }または1つ以上の{ $flag_category }が必要です
 
-journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }{ $flag }設定時の位置情報の詳細度: { $values }（デフォルト: { $default }）{ $line_break }
+journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }{ $flag }設定時の位置情報の詳細度: { $values } (デフォルト: { $default }){ $line_break }
 
-journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }{ $val_everyday }または{ $val_everything }を適用する（利用可能な場合はタイルを含む）{ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }タイルファイルの読み取りとタイルの提案を許可する（{ $flag_preset }または{ $opt_tiles }を指定しない限りオフ。{ $sub_set }は毎回既存の権限を置き換える）{ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }{ $flag_preset }または{ $flag_category }の使用時にタイルをオフにする（すべての権限を外すには{ $sub_clear }を使う）{ $line_break }
+journal.cli.host.mcp.permission.set.help.tiles = { $spaces_2 }{ $opt_preset }{ $spaces_5 }{ $val_everyday }または{ $val_everything }を適用する (利用可能な場合はタイルを含む){ $line_break }{ $spaces_2 }{ $opt_tiles }{ $spaces_13 }タイルファイルの読み取りとタイルの提案を許可する ({ $flag_preset }または{ $opt_tiles }を指定しない限りオフ。{ $sub_set }は毎回既存の権限を置き換える){ $line_break }{ $spaces_2 }{ $opt_no_tiles }{ $spaces_10 }{ $flag_preset }または{ $flag_category }の使用時にタイルをオフにする (すべての権限を外すには{ $sub_clear }を使う){ $line_break }
 
-journal.cli.host.mcp.permission.set.help.v3 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }1つの接続の権限を設定します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }Bearerトークン接続（ラベルで指定）{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }{ $term }接続（クライアントIDで指定）{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }この接続が読み取ってよい種類（種類ごとに繰り返す）{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }ジャーナル読み取りをこの分野（名前指定、複数指定可）に限定する（デフォルト: ジャーナル全体）{ $line_break }
+journal.cli.host.mcp.permission.set.help.v3 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }1つの接続の権限を設定します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }Bearerトークン接続 (ラベルで指定){ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }{ $term }接続 (クライアントIDで指定){ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }この接続が読み取ってよい種類 (種類ごとに繰り返す){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }ジャーナル読み取りをこの分野 (名前指定、複数指定可)に限定する (デフォルト: ジャーナル全体){ $line_break }
 
-journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = 接続{ $connection }の{ $literal_mcp }読み取り権限を設定しました（世代{ $generation }）。
+journal.cli.host.mcp.permission.set.mcp.read.permission.for.connection.generation = 接続{ $connection }の{ $literal_mcp }読み取り権限を設定しました (世代{ $generation })。
 
 journal.cli.host.mcp.permission.set.preset.conflict = { $command_solstone_journal_mcp_permission_set }: { $flag_preset }は{ $flag_category }や{ $flag_places_precision }と併用できません
 
@@ -1508,7 +1508,7 @@ journal.cli.host.mcp.permission.set.tiles.only = 接続{ $connection }の{ $lite
 
 journal.cli.host.mcp.permission.set.tiles.unavailable = { $command_solstone_journal_mcp_permission_set }: タイル権限はこのビルドに組み込まれていません
 
-journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }すべてまたは1つの接続の権限を表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }Bearerトークン接続（ラベルで指定）{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term }接続（クライアントIDで指定）{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }
+journal.cli.host.mcp.permission.show.help = usage: { $syntax }{ $line_break }{ $line_break }すべてまたは1つの接続の権限を表示します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }Bearerトークン接続 (ラベルで指定){ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term }接続 (クライアントIDで指定){ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }
 
 journal.cli.host.mcp.permission.status = { $state ->
     [paused] 状態: 一時停止中
@@ -1518,19 +1518,19 @@ journal.cli.host.mcp.permission.status = { $state ->
 
 journal.cli.host.mcp.permission.tiles.off = タイル: オフ
 
-journal.cli.host.mcp.permission.tiles.on = タイル: オン（読み取りと提案）
+journal.cli.host.mcp.permission.tiles.on = タイル: オン (読み取りと提案)
 
-journal.cli.host.mcp.permission.tiles.unreadable = タイル: 読み取り不可（オフとして扱われます）
+journal.cli.host.mcp.permission.tiles.unreadable = タイル: 読み取り不可 (オフとして扱われます)
 
-journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }ポートを開かずに、接続として{ $term_8 }読み取りを1回呼び出します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }Bearerトークン接続（ラベルで指定）{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }{ $term_16 }接続（クライアントIDで指定）{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }{ $flag_18 }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }呼び出すツール{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }ツールの引数（{ $term }オブジェクト）{ $line_break }
+journal.cli.host.mcp.probe.help = usage: { $syntax }{ $line_break }{ $spaces_34 }{ $flag } { $argument } { $flag_6 } { $term }{ $line_break }{ $line_break }ポートを開かずに、接続として{ $term_8 }読み取りを1回呼び出します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_8 }Bearerトークン接続 (ラベルで指定){ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_4 }{ $term_16 }接続 (クライアントIDで指定){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_2 }{ $flag_18 }と併用し、1つのクライアントIDに複数の許可があるときに指定する{ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_10 }呼び出すツール{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_5 }ツールの引数 ({ $term }オブジェクト){ $line_break }
 
 journal.cli.host.mcp.service.help = usage: { $syntax }{ $line_break }{ $line_break }{ $term }エンドポイントを実行します。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }
 
-journal.cli.host.mcp.service.mcp.service.failed = mcpサービスに失敗しました: { $class }
+journal.cli.host.mcp.service.mcp.service.failed = mcpサービスの実行に失敗しました: { $class }
 
 journal.cli.host.mcp.service.service.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_service }はこのビルドに組み込まれていません
 
-journal.cli.host.mcp.status.capability.compiled.in.true = 機能は組み込み済み: true
+journal.cli.host.mcp.status.capability.compiled.in.true = 機能の組み込み: true
 
 journal.cli.host.mcp.status.capability.disabled = 機能: オフ
 
@@ -1580,13 +1580,13 @@ journal.cli.host.mcp.token.save.this.token.now.it.will.not.be.shown.again = こ�
 
 journal.cli.host.mcp.token.token.management.is.not.compiled.into.this.build = { $command_solstone_journal_mcp_token }管理はこのビルドに組み込まれていません
 
-journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = 権限を設定するまで、このトークンを使うエージェントに見えるのは{ $literal_save_memory }と{ $literal_recall_memory }だけです。ジャーナルの読み取りにふだん使いのプリセットを適用し、さらに利用可能な場合はタイルの読み取りと提案も含めるには（ジャーナルの読み取りをその分野だけに限定するには{ $literal_facet } NAMEを追加してください。タイルは引き続きジャーナル全体が対象です）:
+journal.cli.host.mcp.token.until.you.grant.it.read.access.an.agent.using.this = 権限を設定するまで、このトークンを使うエージェントに見えるのは{ $literal_save_memory }と{ $literal_recall_memory }だけです。ジャーナルの読み取りにふだん使いのプリセットを適用し、さらに利用可能な場合はタイルの読み取りと提案も含めるには (ジャーナルの読み取りをその分野だけに限定するには{ $literal_facet } NAMEを追加してください。タイルは引き続きジャーナル全体が対象です):
 
 journal.cli.host.mcp.usage = usage: { $syntax }{ $line_break }
 
 journal.cli.host.mcp.usage.v2 = usage: { $syntax }{ $line_break }
 
-journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: エラー: { $option }はもう対応していません。分野の選択は移動先の{ $term }に指定してください。例: { $path }
+journal.cli.host.navigate.error.is.no.longer.supported.put.facet.selection.in.the.destination.url.for = { $command }: エラー: { $option }には対応しなくなりました。分野の選択は移動先の{ $term }に指定してください。例: { $path }
 
 journal.cli.host.navigate.help = usage: { $syntax }{ $line_break }{ $line_break }ブラウザを指定したパスへ移動します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_18 }移動先の{ $term }パス{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }
 
@@ -1598,7 +1598,7 @@ journal.cli.host.navigate.run.navigate.failed.encode.callosum.request = solstone
 
 journal.cli.host.navigate.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.open.help = usage: { $syntax }{ $line_break }{ $line_break }1回限りのリンクを使って、ブラウザでジャーナルを開きます。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_10 }開くページ（デフォルト: /）{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_3 }ブラウザを開かず、1回限りのリンクを表示する{ $line_break }
+journal.cli.host.open.help = usage: { $syntax }{ $line_break }{ $line_break }1回限りのリンクを使って、ブラウザでジャーナルを開きます。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_10 }開くページ (デフォルト: /){ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_4 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_3 }ブラウザを開かず、1回限りのリンクを表示する{ $line_break }
 
 journal.cli.host.open.mint.could.not.make.link = ジャーナルがリンクを作成できませんでした: { $error }
 
@@ -1656,7 +1656,7 @@ journal.cli.host.parser.mcp.activity.expected.argument.after.name = { $command }
 
 journal.cli.host.parser.mcp.activity.limit.must.be.between.n1.and.n1000 = { $command }: エラー: { $flag }は1～1000の範囲である必要があります
 
-journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: エラー: { $name }は空でない必要があります
+journal.cli.host.parser.mcp.activity.must.be.nonempty.name = { $command }: エラー: { $name }は空にできません
 
 journal.cli.host.parser.mcp.activity.unknown.option.accepted.token.oauth.created.tool.outcome.day.from.day.to.limit.json.other = { $command }: エラー: 不明なオプション{ $other }。指定できるオプション: { $flag }、{ $flag_2 }、{ $flag_3 }、{ $flag_4 }、{ $flag_5 }、{ $flag_6 }、{ $flag_7 }、{ $flag_8 }、{ $flag_9 }
 
@@ -1664,7 +1664,7 @@ journal.cli.host.parser.mcp.connect.unexpected.arg = { $command }: エラー: { 
 
 journal.cli.host.parser.mcp.invalid.mcp.command.value = { $command }: エラー: 無効な{ $term }コマンド: { $value }
 
-journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: client-idは有効な{ $term }で空でない必要があります
+journal.cli.host.parser.mcp.oauth.client.id.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: client-idは空でない有効な{ $term }である必要があります
 
 journal.cli.host.parser.mcp.oauth.client.id.expected.exactly.one.client.id.client.id.argument = { $command }: エラー: { $flag } { $argument }の引数はちょうど1つ必要です
 
@@ -1686,9 +1686,9 @@ journal.cli.host.parser.mcp.permission.invalid.mcp.permission.command.value = { 
 
 journal.cli.host.parser.mcp.permission.set.at.least.one.category.is.required = { $command }: エラー: { $flag }が1つ以上必要です
 
-journal.cli.host.parser.mcp.permission.set.category.must.be.nonempty = { $command }: エラー: categoryは空でない必要があります
+journal.cli.host.parser.mcp.permission.set.category.must.be.nonempty = { $command }: エラー: categoryは空にできません
 
-journal.cli.host.parser.mcp.permission.set.category.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: categoryは有効な{ $term }で空でない必要があります
+journal.cli.host.parser.mcp.permission.set.category.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: categoryは空でない有効な{ $term }である必要があります
 
 journal.cli.host.parser.mcp.permission.set.choice.required = { $command }: エラー: { $flag_preset }、1つ以上の{ $flag_category }、または{ $flag_tiles }を指定してください
 
@@ -1700,19 +1700,19 @@ journal.cli.host.parser.mcp.permission.set.expected.argument.after.places.precis
 
 journal.cli.host.parser.mcp.permission.set.expected.argument.after.preset = { $command }: エラー: { $flag }の後ろに引数が必要です
 
-journal.cli.host.parser.mcp.permission.set.facet.name.must.be.nonempty = { $command }: エラー: 分野名は空でない必要があります
+journal.cli.host.parser.mcp.permission.set.facet.name.must.be.nonempty = { $command }: エラー: 分野名は空にできません
 
-journal.cli.host.parser.mcp.permission.set.facet.name.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: 分野名は有効な{ $term }で空でない必要があります
+journal.cli.host.parser.mcp.permission.set.facet.name.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: 分野名は空でない有効な{ $term }である必要があります
 
 journal.cli.host.parser.mcp.permission.set.notiles.alone = { $command }: エラー: { $flag_no_tiles }には{ $flag_preset }または1つ以上の{ $flag_category }が必要です。すべての権限を外すには{ $sub_clear }を使ってください
 
-journal.cli.host.parser.mcp.permission.set.places.precision.must.be.nonempty = { $command }: エラー: 場所の詳細度は空でない必要があります
+journal.cli.host.parser.mcp.permission.set.places.precision.must.be.nonempty = { $command }: エラー: 場所の詳細度は空にできません
 
-journal.cli.host.parser.mcp.permission.set.places.precision.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: 場所の詳細度は有効な{ $term }で空でない必要があります
+journal.cli.host.parser.mcp.permission.set.places.precision.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: 場所の詳細度は空でない有効な{ $term }である必要があります
 
 journal.cli.host.parser.mcp.permission.set.places.precision.repeated = { $command }: エラー: { $flag }は1回だけ指定できます
 
-journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: エラー: プリセットは有効な{ $term }で空でない必要があります
+journal.cli.host.parser.mcp.permission.set.preset.nonempty = { $command }: エラー: プリセットは空でない有効な{ $term }である必要があります
 
 journal.cli.host.parser.mcp.permission.set.preset.repeated = { $command }: エラー: { $flag }は1回だけ指定できます
 
@@ -1732,9 +1732,9 @@ journal.cli.host.parser.mcp.required.v2 = { $command }: エラー: 次の引数�
 
 journal.cli.host.parser.mcp.target.created.cannot.be.used.with.token = { $command }: エラー: { $flag }は{ $flag_2 }と併用できません
 
-journal.cli.host.parser.mcp.target.created.timestamp.must.be.nonempty = { $command }: エラー: 作成タイムスタンプは空でない必要があります
+journal.cli.host.parser.mcp.target.created.timestamp.must.be.nonempty = { $command }: エラー: 作成タイムスタンプは空にできません
 
-journal.cli.host.parser.mcp.target.created.timestamp.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: 作成タイムスタンプは有効な{ $term }で空でない必要があります
+journal.cli.host.parser.mcp.target.created.timestamp.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: 作成タイムスタンプは空でない有効な{ $term }である必要があります
 
 journal.cli.host.parser.mcp.target.expected.argument.after.created = { $command }: エラー: { $flag }の後ろに引数が必要です
 
@@ -1742,17 +1742,17 @@ journal.cli.host.parser.mcp.target.expected.argument.after.oauth = { $command }:
 
 journal.cli.host.parser.mcp.target.expected.argument.after.token = { $command }: エラー: { $flag }の後ろに引数が必要です
 
-journal.cli.host.parser.mcp.target.oauth.client.id.must.be.nonempty = { $command }: エラー: oauthのclient-idは空でない必要があります
+journal.cli.host.parser.mcp.target.oauth.client.id.must.be.nonempty = { $command }: エラー: oauthのclient-idは空にできません
 
-journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: oauthのclient-idは有効な{ $term }で空でない必要があります
+journal.cli.host.parser.mcp.target.oauth.client.id.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: oauthのclient-idは空でない有効な{ $term }である必要があります
 
 journal.cli.host.parser.mcp.target.one.of.token.or.oauth.is.required = { $command }: エラー: { $flag }または{ $flag_2 }のどちらかが必要です
 
 journal.cli.host.parser.mcp.target.specify.either.token.or.oauth.not.both = { $command }: エラー: { $flag }または{ $flag_2 }のいずれかを指定してください（両方は不可）
 
-journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: エラー: トークンラベルは空でない必要があります
+journal.cli.host.parser.mcp.target.token.label.must.be.nonempty = { $command }: エラー: トークンラベルは空にできません
 
-journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: トークンラベルは有効な{ $term }で空でない必要があります
+journal.cli.host.parser.mcp.target.token.label.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: トークンラベルは空でない有効な{ $term }である必要があります
 
 journal.cli.host.parser.mcp.target.unexpected.argument.option = { $command }: エラー: 想定外の引数: { $option }
 
@@ -1762,7 +1762,7 @@ journal.cli.host.parser.mcp.token.invalid.mcp.token.command.value = { $command }
 
 journal.cli.host.parser.mcp.token.label.expected.exactly.one.label.label.argument = { $command }: エラー: { $flag } { $argument }の引数はちょうど1つ必要です
 
-journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: ラベルは有効な{ $term }で空でない必要があります
+journal.cli.host.parser.mcp.token.label.label.must.be.valid.utf.n8.and.nonempty = { $command }: エラー: ラベルは空でない有効な{ $term }である必要があります
 
 journal.cli.host.parser.mcp.token.label.the.following.arguments.are.required.label.label = { $command }: エラー: 次の引数が必要です: { $flag } { $argument }
 
@@ -1824,7 +1824,7 @@ journal.cli.host.sense.sense.batch.failed = senseのバッチに失敗しまし�
 
 journal.cli.host.sense.sense.parent.loss.admission.failed = senseの親プロセス消失時の受け入れ判定に失敗しました: { $error }
 
-journal.cli.host.sense.service.sense.service.failed = senseサービスに失敗しました: { $class }
+journal.cli.host.sense.service.sense.service.failed = senseサービスの実行に失敗しました: { $class }
 
 journal.cli.host.sense.usage = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }
 
@@ -2142,7 +2142,7 @@ journal.cli.host.setup.usage = usage: { $syntax }{ $line_break }{ $spaces_21 }{ 
 
 journal.cli.host.spl.help = usage: { $syntax }{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_5 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_2 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_7 }{ $spaces_4 }デバッグログをオンにする{ $line_break }
 
-journal.cli.host.spl.service.spl.service.failed = splサービスに失敗しました: { $class }
+journal.cli.host.spl.service.spl.service.failed = splサービスの実行に失敗しました: { $class }
 
 journal.cli.host.spl.usage = usage: { $syntax }{ $line_break }
 
@@ -2666,7 +2666,7 @@ journal.cli.share.transport.outcome = 応答の結果に対応していません
 
 journal.cli.share.transport.pipe.missing = 通信用{ $pipe }が利用できません
 
-journal.cli.share.transport.request.empty = { $contents }は空でない必要があります
+journal.cli.share.transport.request.empty = { $contents }は空にできません
 
 journal.cli.share.transport.request.overflow = { $overflow }では最初の内容パートがテキストである必要があります
 
