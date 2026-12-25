@@ -670,7 +670,7 @@ impl OAuthCredentialManager {
     ) -> Result<AccessTokenView, CredentialError> {
         let now = now_unix_secs();
 
-        // 1. Lock-free fast path (only when no renewal sidecar is waiting to be promoted).
+        // Lock-free fast path (only when no renewal sidecar is waiting to be promoted).
         if !renewal_sidecar_held(&self.journal, &self.service) {
             match load_credential_file(&self.journal, &self.service) {
                 LoadResult::Present(doc) => {
@@ -695,44 +695,7 @@ impl OAuthCredentialManager {
             }
         }
 
-        // 2. Acquire 45s flock.
-        let _lock = acquire_credential_lock(&self.journal, &self.service, self.lock_timeout)
-            .map_err(|err| match err {
-                LockError::Timeout(_) => CredentialError::Busy,
-                other => CredentialError::Io(other.to_string()),
-            })?;
-
-        // 3. Re-read under lock & reconcile any crash-left renewal sidecar first.
-        let mut doc = match load_credential_file(&self.journal, &self.service) {
-            LoadResult::Present(doc) => doc,
-            LoadResult::Absent => {
-                clear_renewal_sidecar(&self.journal, &self.service);
-                return Err(CredentialError::SignInRequired);
-            }
-            LoadResult::Unreadable => {
-                return Err(CredentialError::Storage(credential_path(
-                    &self.journal,
-                    &self.service,
-                )));
-            }
-        };
-
-        if !accepts(&doc) {
-            return Err(CredentialError::SignInRequired);
-        }
-        apply_held_renewal_locked(&self.journal, &self.service, &mut doc)?;
-
-        let now = now_unix_secs();
-        if let Some(tokens) = &doc.tokens {
-            if self.is_token_fresh(tokens, now) {
-                return Ok(Self::token_view(&doc, tokens));
-            }
-        } else {
-            return Err(CredentialError::SignInRequired);
-        }
-
-        // 4. Perform refresh under lock.
-        self.perform_refresh_locked(&mut doc)
+        self.locked_access_token(None, accepts)
     }
 
     /// Force a locked refresh after a resource server rejected `rejected_access_token` with 401.
@@ -749,6 +712,17 @@ impl OAuthCredentialManager {
         rejected_access_token: &str,
         accepts: impl Fn(&OAuthCredentialDoc) -> bool,
     ) -> Result<AccessTokenView, CredentialError> {
+        self.locked_access_token(Some(rejected_access_token), accepts)
+    }
+
+    /// Hold the credential `flock` from the read to the end of any refresh, so `accepts` checks
+    /// the same credential that supplies the token. `accepts` runs before a pending renewal
+    /// sidecar is reconciled. A fresh token is returned unless it is the `rejected` one.
+    fn locked_access_token(
+        &self,
+        rejected: Option<&str>,
+        accepts: impl Fn(&OAuthCredentialDoc) -> bool,
+    ) -> Result<AccessTokenView, CredentialError> {
         let _lock = acquire_credential_lock(&self.journal, &self.service, self.lock_timeout)
             .map_err(|err| match err {
                 LockError::Timeout(_) => CredentialError::Busy,
@@ -757,7 +731,12 @@ impl OAuthCredentialManager {
 
         let mut doc = match load_credential_file(&self.journal, &self.service) {
             LoadResult::Present(doc) => doc,
-            LoadResult::Absent => return Err(CredentialError::SignInRequired),
+            LoadResult::Absent => {
+                if rejected.is_none() {
+                    clear_renewal_sidecar(&self.journal, &self.service);
+                }
+                return Err(CredentialError::SignInRequired);
+            }
             LoadResult::Unreadable => {
                 return Err(CredentialError::Storage(credential_path(
                     &self.journal,
@@ -772,12 +751,11 @@ impl OAuthCredentialManager {
         apply_held_renewal_locked(&self.journal, &self.service, &mut doc)?;
 
         let now = now_unix_secs();
-        if let Some(tokens) = &doc.tokens {
-            if tokens.access_token != rejected_access_token && self.is_token_fresh(tokens, now) {
-                return Ok(Self::token_view(&doc, tokens));
-            }
-        } else {
+        let Some(tokens) = &doc.tokens else {
             return Err(CredentialError::SignInRequired);
+        };
+        if rejected != Some(tokens.access_token.as_str()) && self.is_token_fresh(tokens, now) {
+            return Ok(Self::token_view(&doc, tokens));
         }
 
         self.perform_refresh_locked(&mut doc)
@@ -1179,6 +1157,282 @@ mod tests {
                 );
             }
             other => panic!("expected Present, got {other:?}"),
+        }
+    }
+
+    const REFUSED: &str = "old-access";
+    /// An ordinary request, then one made after a server refused `old-access`.
+    const BOTH_REQUESTS: [Option<&str>; 2] = [None, Some(REFUSED)];
+
+    fn request_token(
+        manager: &OAuthCredentialManager,
+        refused: Option<&str>,
+        accepts: impl Fn(&OAuthCredentialDoc) -> bool,
+    ) -> Result<AccessTokenView, CredentialError> {
+        match refused {
+            None => manager.access_token_if(accepts),
+            Some(token) => manager.access_token_after_rejection_if(token, accepts),
+        }
+    }
+
+    fn renewed(n: u32) -> HttpResponse {
+        HttpResponse {
+            status: 200,
+            headers: Vec::new(),
+            body: format!(
+                r#"{{"access_token":"new-access-{n}","refresh_token":"new-refresh-{n}","token_type":"Bearer","expires_in":3600}}"#
+            )
+            .into_bytes(),
+        }
+    }
+
+    fn scripted_manager(
+        journal: &Path,
+        responses: Vec<HttpResponse>,
+    ) -> (Arc<ScriptedHttp>, OAuthCredentialManager) {
+        let http = Arc::new(ScriptedHttp::new(responses));
+        let service = ServiceId::new("plaud").unwrap();
+        let manager = OAuthCredentialManager::new(journal.to_path_buf(), service, http.clone());
+        (http, manager)
+    }
+
+    /// Leave the renewal a crash would: `old-refresh` spent, `held-access` not yet saved.
+    fn hold_renewal(manager: &OAuthCredentialManager) {
+        let mut tokens = seed_doc(manager.service(), 5000).tokens.unwrap();
+        tokens.access_token = "held-access".to_owned();
+        tokens.refresh_token = Some("held-refresh".to_owned());
+        let held = HeldRenewal {
+            version: 1,
+            service: manager.service().as_str().to_owned(),
+            epoch: seed_doc(manager.service(), 0).epoch,
+            spent_refresh_token: "old-refresh".to_owned(),
+            tokens,
+            dpop_nonce: None,
+        };
+        write_renewal_sidecar(manager.journal(), manager.service(), &held);
+        assert!(renewal_sidecar_held(manager.journal(), manager.service()));
+    }
+
+    #[test]
+    fn a_refused_token_is_renewed_while_it_looks_fresh_and_another_fresh_one_is_reused() {
+        let dir = tempfile::tempdir().unwrap();
+        let (http, manager) = scripted_manager(dir.path(), vec![renewed(1), renewed(2)]);
+        let doc = seed_doc(manager.service(), 5000);
+        save_credential_file(dir.path(), manager.service(), &doc).unwrap();
+
+        for (now, refused, expected, requests) in [
+            (1000, None, "old-access", 0),
+            (1000, Some(REFUSED), "new-access-1", 1),
+            // Another caller still holding the refused token gets the renewed one.
+            (1000, Some(REFUSED), "new-access-1", 1),
+            // `new-access-1` differs from the refused token, but has expired since.
+            (4600, Some(REFUSED), "new-access-2", 2),
+        ] {
+            let view = with_test_now_secs(now, || request_token(&manager, refused, |_| true));
+            assert_eq!(view.unwrap().access_token, expected);
+            assert_eq!(http.requests.lock().unwrap().len(), requests);
+        }
+    }
+
+    #[test]
+    fn a_sign_in_that_changes_before_the_lock_is_read_and_checked_again() {
+        for (mailbox, expected) in [
+            ("maya@example.com", Ok("other-access")),
+            ("other@example.com", Err(CredentialError::SignInRequired)),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let (http, manager) = scripted_manager(dir.path(), Vec::new());
+            let mut doc = seed_doc(manager.service(), 100);
+            doc.account_label = Some("maya@example.com".to_owned());
+            save_credential_file(dir.path(), manager.service(), &doc).unwrap();
+
+            let looks = std::cell::Cell::new(0);
+            let view = with_test_now_secs(1000, || {
+                manager.access_token_if(|seen| {
+                    looks.set(looks.get() + 1);
+                    if looks.get() == 1 {
+                        // Another caller saves its own result after the look without the lock.
+                        let mut other = seed_doc(manager.service(), 5000);
+                        other.account_label = Some(mailbox.to_owned());
+                        other.tokens.as_mut().unwrap().access_token = "other-access".to_owned();
+                        save_credential_file(dir.path(), manager.service(), &other).unwrap();
+                    }
+                    seen.account_label.as_deref() == Some("maya@example.com")
+                })
+            });
+            assert_eq!(
+                view.map(|view| view.access_token),
+                expected.map(str::to_owned)
+            );
+            assert_eq!(looks.get(), 2);
+            assert!(http.requests.lock().unwrap().is_empty());
+        }
+    }
+
+    #[test]
+    fn a_sign_in_for_another_mailbox_is_refused_before_its_held_renewal_is_applied() {
+        for refused in BOTH_REQUESTS {
+            let dir = tempfile::tempdir().unwrap();
+            let (http, manager) = scripted_manager(dir.path(), vec![renewed(1)]);
+            let mut doc = seed_doc(manager.service(), 100);
+            doc.account_label = Some("other@example.com".to_owned());
+            save_credential_file(dir.path(), manager.service(), &doc).unwrap();
+            hold_renewal(&manager);
+            let before = fs::read(credential_path(dir.path(), manager.service())).unwrap();
+
+            let view = with_test_now_secs(1000, || {
+                request_token(&manager, refused, |doc| {
+                    doc.account_label.as_deref() == Some("maya@example.com")
+                })
+            });
+            assert_eq!(view, Err(CredentialError::SignInRequired), "{refused:?}");
+            assert_eq!(
+                fs::read(credential_path(dir.path(), manager.service())).unwrap(),
+                before
+            );
+            assert!(renewal_sidecar_held(dir.path(), manager.service()));
+            assert!(http.requests.lock().unwrap().is_empty());
+        }
+    }
+
+    #[test]
+    fn absent_unreadable_and_tokenless_sign_ins_each_keep_their_result() {
+        for refused in BOTH_REQUESTS {
+            for held in [false, true] {
+                let case = format!("refused {refused:?}, held {held}");
+
+                let dir = tempfile::tempdir().unwrap();
+                let (http, manager) = scripted_manager(dir.path(), vec![renewed(1)]);
+                let path = credential_path(dir.path(), manager.service());
+                let renewal = renewal_sidecar_path(dir.path(), manager.service());
+                let locked_keyring = dir.path().join(".test-locked-keyring");
+                let request = || request_token(&manager, refused, |_| true);
+                let hold = || {
+                    if held {
+                        hold_renewal(&manager);
+                    }
+                };
+
+                hold();
+                assert_eq!(request(), Err(CredentialError::SignInRequired), "{case}");
+                // Only an ordinary request clears what an absent sign-in left behind.
+                assert_eq!(renewal.exists(), held && refused.is_some(), "{case}");
+
+                // The sign-in is there, but the key store is down.
+                let doc = seed_doc(manager.service(), 5000);
+                save_credential_file(dir.path(), manager.service(), &doc).unwrap();
+                hold();
+                let on_disk = || (fs::read(&path).unwrap(), fs::read(&renewal).ok());
+                let before = on_disk();
+                fs::write(&locked_keyring, b"").unwrap();
+                assert_eq!(
+                    request(),
+                    Err(CredentialError::Storage(path.clone())),
+                    "{case}"
+                );
+                assert!(on_disk() == before, "{case}");
+                fs::remove_file(&locked_keyring).unwrap();
+
+                let mut doc = seed_doc(manager.service(), 5000);
+                doc.tokens = None;
+                save_credential_file(dir.path(), manager.service(), &doc).unwrap();
+                hold();
+                assert_eq!(request(), Err(CredentialError::SignInRequired), "{case}");
+                assert!(!renewal.exists(), "{case}");
+                assert!(http.requests.lock().unwrap().is_empty(), "{case}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_held_renewal_answers_either_request_while_the_saved_token_looks_fresh() {
+        for refused in BOTH_REQUESTS {
+            let dir = tempfile::tempdir().unwrap();
+            let (http, manager) = scripted_manager(dir.path(), vec![renewed(1)]);
+            let doc = seed_doc(manager.service(), 5000);
+            save_credential_file(dir.path(), manager.service(), &doc).unwrap();
+            hold_renewal(&manager);
+
+            let view = with_test_now_secs(1000, || request_token(&manager, refused, |_| true));
+            assert_eq!(view.unwrap().access_token, "held-access", "{refused:?}");
+            assert!(http.requests.lock().unwrap().is_empty());
+            assert!(!renewal_sidecar_held(dir.path(), manager.service()));
+            match load_credential_file(dir.path(), manager.service()) {
+                LoadResult::Present(saved) => {
+                    assert_eq!(saved.tokens.unwrap().access_token, "held-access");
+                }
+                other => panic!("expected Present, got {other:?}"),
+            }
+        }
+    }
+
+    #[test]
+    fn a_held_renewal_that_cannot_be_saved_is_reported_and_kept() {
+        for refused in BOTH_REQUESTS {
+            let dir = tempfile::tempdir().unwrap();
+            let (http, manager) = scripted_manager(dir.path(), vec![renewed(1)]);
+            let doc = seed_doc(manager.service(), 100);
+            save_credential_file(dir.path(), manager.service(), &doc).unwrap();
+            hold_renewal(&manager);
+
+            let path = credential_path(dir.path(), manager.service());
+            let view = with_test_now_secs(1000, || {
+                request_token(&manager, refused, |_| {
+                    // The sign-in is read by now. A folder in its place can't be replaced.
+                    fs::remove_file(&path).unwrap();
+                    fs::create_dir(&path).unwrap();
+                    true
+                })
+            });
+            assert_eq!(view, Err(CredentialError::GrantNotSaved), "{refused:?}");
+            assert!(renewal_sidecar_held(dir.path(), manager.service()));
+            assert!(http.requests.lock().unwrap().is_empty());
+        }
+    }
+
+    #[test]
+    fn the_lock_covers_the_renewal_and_a_fresh_token_does_not_wait_for_it() {
+        struct LockHeldHttp {
+            journal: PathBuf,
+            service: ServiceId,
+        }
+        impl OAuthHttpClient for LockHeldHttp {
+            fn send(&self, _request: &HttpRequest) -> Result<HttpResponse, SsrfFetchError> {
+                let lock = acquire_credential_lock(&self.journal, &self.service, Duration::ZERO);
+                assert!(matches!(lock, Err(LockError::Timeout(_))), "{lock:?}");
+                Ok(renewed(1))
+            }
+        }
+
+        for refused in BOTH_REQUESTS {
+            let dir = tempfile::tempdir().unwrap();
+            let service = ServiceId::new("plaud").unwrap();
+            let manager = OAuthCredentialManager::new(
+                dir.path().to_path_buf(),
+                service.clone(),
+                Arc::new(LockHeldHttp {
+                    journal: dir.path().to_path_buf(),
+                    service: service.clone(),
+                }),
+            )
+            .with_lock_timeout(Duration::ZERO);
+            let request =
+                || with_test_now_secs(1000, || request_token(&manager, refused, |_| true));
+            let access = |view: AccessTokenView| view.access_token;
+
+            save_credential_file(dir.path(), &service, &seed_doc(&service, 100)).unwrap();
+            let lock = acquire_credential_lock(dir.path(), &service, Duration::ZERO).unwrap();
+            assert_eq!(request(), Err(CredentialError::Busy), "{refused:?}");
+            save_credential_file(dir.path(), &service, &seed_doc(&service, 5000)).unwrap();
+            let while_held = match refused {
+                None => Ok("old-access".to_owned()),
+                Some(_) => Err(CredentialError::Busy),
+            };
+            assert_eq!(request().map(access), while_held, "{refused:?}");
+            drop(lock);
+
+            save_credential_file(dir.path(), &service, &seed_doc(&service, 100)).unwrap();
+            assert_eq!(request().map(access), Ok("new-access-1".to_owned()));
         }
     }
 
