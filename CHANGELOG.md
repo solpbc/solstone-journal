@@ -42,6 +42,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the entities view, you can open either name in a pair of possible duplicates before you decide whether to merge them. go back to the list and the pairs you checked stay checked. when you sort the list by name, the old order no longer reappears while you wait.
+- if a page times out, choose "show details" to see how long it waited and whether the answer ever started.
+- on a phone, the search box and sort menu for known voices now sit together. on the activities and experiences views, you can see a full photo without leaving the dashboard.
 - security fix: if a line in your body data was damaged, an agent with the body permission could get everything on that line, including things you hadn't let it see: a workout's exact coordinates, cycle and pregnancy details, or part of a night or workout from a day you'd hidden. your journal can't tell whether that happened. now agents don't get damaged lines at all. the lines stay in your journal.
 - security fix: two facets in your journal could have the same id, for example if you'd copied a facet's folder by hand. an agent you'd let see only one of them could then also get things from the other, such as its people and activities. that agent's activity on the agents view may show whether it did. now it gets nothing from either until their ids are different.
 - the link to quiet notifications in settings now tells you when nothing was held back. switching to unread clears a read notification from the right pane. support no longer points you to a "report this" button beside every error.

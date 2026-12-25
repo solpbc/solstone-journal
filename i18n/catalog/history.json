@@ -66421,6 +66421,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.facets.activities.media.fit",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e6d656469612e666974",
+      "namespace": "journal.window.facets.activities.media",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.facets.activities.media.heading",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e6d656469612e68656164696e67",
       "namespace": "journal.window.facets.activities.media",
@@ -192778,6 +192790,46 @@
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.shared.app.timeout.stalled",
+      "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e6170702e74696d656f75742e7374616c6c6564",
+      "namespace": "journal.window.shared.app.timeout",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "seconds",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.shared.app.timeout.waiting",
+      "resource": "m6a6f75726e616c2e77696e646f772e7368617265642e6170702e74696d656f75742e77616974696e67",
+      "namespace": "journal.window.shared.app.timeout",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "seconds",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
       "protected_slots": [],
       "selector": null
     },

@@ -1634,6 +1634,7 @@
   max-height: 92vh;
 }
 
+.act-media-viewer .act-media-link-btn { min-height: 44px; }
 .act-media-viewer::backdrop { background: rgb(26 26 26 / 0.72); }
 
 .act-media-viewer-head,
@@ -1652,11 +1653,14 @@
   gap: 0.65rem;
 }
 
-.act-media-viewer-img {
+#dashboard-lock-photo.act-media-viewer { box-sizing: border-box; max-width: min(94vw, 880px); }
+.act-media-frame { margin: 0.5rem auto; max-height: 68vh; overflow: auto; }
+#dashboard-lock-photo .act-media-frame.is-full img { max-width: none; max-height: none; }
+#dashboard-lock-photo .act-media-viewer-img {
   display: block;
   max-width: 100%;
   max-height: 68vh;
-  margin: 0.5rem auto;
+  margin: auto;
   object-fit: contain;
   border-radius: 4px;
   background: var(--cream);
@@ -4394,18 +4398,22 @@
     const dialog = document.createElement('dialog');
     dialog.id = 'dashboard-lock-photo';
     dialog.className = 'act-media-viewer';
+    // On a phone the panel under the picture is itself a modal. Keep the
+    // shell from making the picture inert while the panel is open.
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
     dialog.setAttribute('aria-label', activityText(`media.viewer.label.${kindTag}`));
     dialog.innerHTML =
       `<div class="act-media-viewer-head">` +
       `<span class="act-media-meta">${esc(meta)}</span>` +
       `<button type="button" class="act-btn" data-media-viewer-close>${esc(closeLbl)}</button>` +
       `</div>` +
-      `<img class="act-media-viewer-img" src="${esc(media.serve_url)}" alt="${esc(media.alt || kindLbl)}">` +
+      `<div class="act-media-frame"><img class="act-media-viewer-img" src="${esc(media.serve_url)}" alt="${esc(media.alt || kindLbl)}"></div>` +
       (media.caption ? `<p class="act-media-viewer-caption">${esc(media.caption)}</p>` : '') +
       `<div class="act-media-viewer-foot">` +
       `<div class="act-media-viewer-group">` +
       `<a class="act-media-link-btn" href="${esc(media.transcript_href)}">${STRINGS['evidence-open']}</a>` +
-      (!locked ? `<a class="act-media-link-btn" data-media-open-external href="${esc(media.serve_url)}" target="_blank" rel="noreferrer">${esc(activityText('media.open.image'))}</a>` : '') +
+      (!locked ? `<button type="button" class="act-media-link-btn" data-media-size>${esc(activityText('media.open.image'))}</button>` : '') +
       `</div>` +
       (!readOnly
         ? `<div class="act-media-viewer-group">` +
@@ -4415,17 +4423,27 @@
         : '') +
       `</div>`;
 
+    const frame = dialog.querySelector('.act-media-frame');
+    const size = dialog.querySelector('[data-media-size]');
+    size?.addEventListener('click', () => {
+      const full = !frame.classList.contains('is-full');
+      frame.classList.toggle('is-full', full);
+      size.textContent = activityText(full ? 'media.fit' : 'media.open.image');
+    });
     const img = dialog.querySelector('.act-media-viewer-img');
     img?.addEventListener('error', () => {
       const fb = document.createElement('div');
       fb.className = 'act-media-fallback';
       fb.textContent = activityText('media.load.failed');
+      size?.remove();
       img.replaceWith(fb);
     });
 
     const onPolicy = () => {
       if (window.solDashboardLock?.enabled) {
-        dialog.querySelector('[data-media-open-external]')?.remove();
+        frame.classList.remove('is-full');
+        if (size && document.activeElement === size) dialog.querySelector('[data-media-viewer-close]').focus();
+        size?.remove();
       }
     };
     window.addEventListener('sol-dashboard-policy', onPolicy);
@@ -4433,12 +4451,14 @@
     dialog.addEventListener('close', () => {
       window.removeEventListener('sol-dashboard-policy', onPolicy);
       dialog.remove();
+      window.ConveyModalLayer?.reconcile({ restore: false });
       if (restoreFocus && triggerEl && triggerEl.isConnected) triggerEl.focus();
     });
     dialog.querySelector('[data-media-viewer-close]')?.addEventListener('click', () => dialog.close());
     dialog.querySelector('[data-media-viewer-move]')?.addEventListener('click', () => {
       restoreFocus = false;
       dialog.close();
+      window.ConveyModalLayer?.reconcile({ restore: false });
       state.movingMediaKey = mediaKeyId(media);
       state.mediaMoveQuery = '';
       state.mediaMoveError = null;
@@ -4449,6 +4469,7 @@
     dialog.querySelector('[data-media-viewer-remove]')?.addEventListener('click', () => {
       restoreFocus = false;
       dialog.close();
+      window.ConveyModalLayer?.reconcile({ restore: false });
       mutateMediaRemove(item, media, idx);
     });
     document.body.appendChild(dialog);
@@ -4832,13 +4853,16 @@
       // they are opening.
       const path = e.composedPath();
       const landedIn = (sel) => path.some((node) => typeof node.matches === 'function' && node.matches(sel));
-      if (isMobile() && state.selectedId && !e.defaultPrevented && !landedIn('[data-panel-area]') && !landedIn('button.act-block') && !landedIn('.act-untimed-row')) {
+      if (isMobile() && state.selectedId && !e.defaultPrevented && !landedIn('[data-panel-area]') && !landedIn('.act-media-viewer') && !landedIn('button.act-block') && !landedIn('.act-untimed-row')) {
         closePanel();
       }
     });
 
     // Keydown handling on document
     ctx.on(document, 'keydown', (e) => {
+      // Escape belongs to the native photo dialog, including when a change
+      // to the lock has just removed the focused control.
+      if (document.querySelector('.act-media-viewer[open]')) return;
       if (state.listboxOpen) {
         const listbox = document.querySelector('[data-scope-listbox]');
         const options = Array.from(listbox?.querySelectorAll('.act-scope-option') || []);
@@ -5040,6 +5064,7 @@
     const mine = mountCtx;
     mountCtx.onDispose(() => {
       stopPoll();
+      document.querySelector('.act-media-viewer[open]')?.close();
       if (dayScope) dayScope.abort();
       dayScope = null;
       state.peoplePromise = null;

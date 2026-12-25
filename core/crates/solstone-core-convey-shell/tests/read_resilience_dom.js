@@ -2554,6 +2554,25 @@ function hide(page, hidden) {
   page.document.dispatchEvent({ type: 'visibilitychange' });
 }
 
+asyncCase('read deadlines explain the wait in details without showing browser messages or addresses', async () => {
+  const page = appPage();
+  const { SurfaceState, JournalI18n } = page.window;
+  const render = detail => SurfaceState.error({ detail, serverMessage: SurfaceState.serverMessageFrom(detail) });
+  const first = settledState(page.window.apiJson('/app/home/api/private-first'));
+  const part = settledState(page.window.apiJson('/app/home/api/private-part'));
+  await flush();
+  page.server.last().respondStreaming(200, { 'Content-Type': 'application/json' }).push('{"a":');
+  await page.clock.advance(31000);
+  for (const [read, phase, seconds] of [[first, 'waiting', '30'], [part, 'stalled', '20']]) {
+    const html = render(read.error);
+    assert.ok(html.includes('<details'));
+    assert.ok(html.includes(JournalI18n.renderHtml('journal.window.shared.app.timeout.' + phase, [['seconds', seconds]])));
+    assert.ok(!html.includes('private-'));
+  }
+  const ordinary = render({ name: 'TimeoutError', message: 'private-text', url: '/private-url' });
+  assert.ok(!ordinary.includes('private-') && !ordinary.includes('<details'));
+});
+
 // Time passes with the stream alive.
 async function alive(page, ms) {
   for (let t = 0; t < ms; t += 5000) {

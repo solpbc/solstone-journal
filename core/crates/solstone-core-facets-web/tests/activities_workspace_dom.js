@@ -1681,7 +1681,7 @@ test('activity media strip renders, removes with owner header and undo, moves, r
     return respond(200, { ...pictures, target_title });
   };
   const env = await createPage({
-    items: [primary, rival],
+    items: [primary, rival], narrow: true,
     url: `https://journal.example/app/activities/${DAY}#work/act-1`,
     post: async (req) => {
       if (failNext) {
@@ -1706,15 +1706,25 @@ test('activity media strip renders, removes with owner header and undo, moves, r
   assert.ok(section, 'media section rendered');
   assert.strictEqual(section.querySelector('[data-media-cue]'), null, 'undated material_reviewed omits earlier cue');
 
-  // Viewer removes external open link when dashboard lock toggles on.
+  // The original stays inside the dialog, and a lock restores the fitted view.
   env.win.solDashboardLock = { enabled: false };
   await env.click(section.querySelector('[data-media-open="0"]'));
   const dlg = env.doc.querySelector('#dashboard-lock-photo');
   assert.ok(dlg, 'in-page viewer dialog opened');
-  assert.ok(dlg.querySelector('[data-media-open-external]'), 'external link allowed while unlocked');
+  const frame = dlg.querySelector('.act-media-frame');
+  const size = dlg.querySelector('[data-media-size]');
+  await env.click(size);
+  assert.ok(frame.classList.contains('is-full'));
+  assert.ok(env.panel().querySelector('[data-activity-media]'), 'the sheet stays open behind the viewer');
+  await env.click(size);
+  assert.ok(!frame.classList.contains('is-full'));
+  await env.click(size);
+  size.focus();
   env.win.solDashboardLock = { enabled: true };
   env.win.dispatchEvent({ type: 'sol-dashboard-policy' });
-  assert.strictEqual(dlg.querySelector('[data-media-open-external]'), null, 'external link stripped when dashboard lock turns on');
+  assert.ok(env.doc.activeElement === dlg.querySelector('[data-media-viewer-close]'));
+  assert.strictEqual(dlg.querySelector('[data-media-size]'), null);
+  assert.ok(!frame.classList.contains('is-full'));
   await env.click(dlg.querySelector('[data-media-viewer-close]'));
 
   // Error on remove surfaces role="alert" without dropping the card.

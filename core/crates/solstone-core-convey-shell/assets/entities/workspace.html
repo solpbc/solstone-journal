@@ -2233,7 +2233,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-tidy-back:hover { text-decoration: underline; }
 .journal-tidy-paused { padding: 0.75em 0.9em; border-radius: 8px; background: var(--warn-wash); color: var(--warn-ink); overflow-wrap: anywhere; }
 .journal-dup-row { grid-template-columns: auto minmax(0, 1fr) minmax(0, 12rem); cursor: default; }
-.journal-dup-row .journal-row-name { white-space: normal; overflow-wrap: anywhere; }
+.journal-dup-row .journal-row-name { white-space: normal; overflow-wrap: anywhere; overflow: visible; }
+.journal-dup-row .journal-tidy-link { min-width: 44px; max-width: 100%; font-size: inherit; text-align: start; text-decoration: underline; text-underline-offset: 0.15em; }
 .journal-dup-facets { color: var(--ink-soft); font-size: 0.85em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .journal-dup-confirm { margin-top: 0.9em; padding: 0.9em; border: 1px solid var(--hairline-2); border-radius: 10px; background: var(--paper); }
 .journal-dup-confirm h4 { margin: 0 0 0.35em; }
@@ -4877,6 +4878,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       if (node && node.style.display !== 'none') return document.getElementById(heading);
     }
     if (!lastDetailId) return null;
+    if (!currentFacet && journalFolder === 'duplicates') {
+      return Array.from(document.querySelectorAll('[data-dup-person]'))
+        .find(node => node.dataset.dupPerson === lastDuplicateButton) || null;
+    }
     return Array.from(document.querySelectorAll('[data-entity-id]')).find((row) => row.dataset.entityId === lastDetailId) || null;
   }
 
@@ -7825,6 +7830,7 @@ ctx.on(window, 'popstate', () => {
 });
 
 let lastDetailId = null;
+let lastDuplicateButton = null;
 // Where the list was when an entity was opened from it. An entity's page
 // opens at its top, as it does on its own address, so its focused name is in
 // view; its back link puts the list back where it was.
@@ -10554,6 +10560,7 @@ function paintEntityPick() {
     byId('journal-pick-idle').hidden = count > 0;
     byId('journal-pick-some').hidden = count === 0;
     byId('journal-pick-all-label').textContent = pages ? C.selectAllPage : C.selectAll;
+    byId('journal-pick-all').disabled = journalSummaryKey !== journalListStateKey();
     byId('journal-pick-all').checked = false;
     byId('journal-pick-all').onchange = selectAllEntities;
     byId('journal-pick-count').textContent = C.selected({ n: count });
@@ -10628,6 +10635,7 @@ function syncEntityPickFolder() {
 
 // The rows on this page; your own entity is never picked.
 function selectAllEntities() {
+  if (journalSummaryKey !== journalListStateKey()) return;
   entityPageItems().filter(entity => entity.is_principal !== true).forEach(entity => {
     entityPick.items.set(entity.id, entityDeleteItem(entity));
   });
@@ -11976,6 +11984,8 @@ function journalFilterLoadingLabel() {
 
 async function loadJournalEntities({refresh = false, silent = false, queryChanged = false} = {}) {
   readJournalListState();
+  const request = ++journalSummaryRequest;
+  hideJournalListError();
   if (!refresh && journalSummary !== null && journalSummaryKey === journalListStateKey()) {
     renderLoadedJournalEntities();
     return;
@@ -11985,6 +11995,11 @@ async function loadJournalEntities({refresh = false, silent = false, queryChange
   const countEl = document.getElementById('journal-card-search-count');
   if (silent && container) {
     if (queryChanged) {
+      syncEntityPickFolder();
+      renderJournalPanels();
+      paintEntityPick();
+      document.getElementById('journal-list-pager')?.replaceChildren();
+      document.getElementById('journal-list-pager-end')?.replaceChildren();
       container.innerHTML = window.SurfaceState.loading({ text: journalFilterLoadingLabel() });
       document.getElementById('no-journal-card-matches')?.style.setProperty('display', 'none');
       document.getElementById('no-journal-entities')?.style.setProperty('display', 'none');
@@ -11992,7 +12007,6 @@ async function loadJournalEntities({refresh = false, silent = false, queryChange
     container.setAttribute('aria-busy', 'true');
     if (countEl) { countEl.style.display = ''; countEl.textContent = window.JournalI18n.render('journal.window.entities.visible.text.loading.entities'); }
   }
-  const request = ++journalSummaryRequest;
   try {
     const summary = await fetchJournalSummary();
     if (request !== journalSummaryRequest) return;
@@ -12103,11 +12117,19 @@ function showJournalListError(err) {
   retry.type = 'button';
   retry.textContent = window.JournalI18n.render('journal.window.entities.visible.text.try.again');
   retry.onclick = () => {
-    hideJournalListError();
-    loadJournalEntities({refresh: true, silent: true});
+    loadJournalEntities({refresh: true, silent: true, queryChanged: journalSummaryKey !== journalListStateKey()});
   };
   box.append(retry);
   box.hidden = false;
+}
+
+function renderJournalPanels() {
+  renderJournalFolders();
+  const groupFolder = journalFolder === 'ids' || journalFolder === 'duplicates';
+  document.getElementById('journal-list-panel').hidden = groupFolder;
+  document.getElementById('journal-ids-panel').hidden = journalFolder !== 'ids';
+  document.getElementById('journal-dups-panel').hidden = journalFolder !== 'duplicates';
+  return groupFolder;
 }
 
 function renderJournalEntities() {
@@ -12117,14 +12139,17 @@ function renderJournalEntities() {
   const noMatchEl = document.getElementById('no-journal-card-matches');
   if (!container || !journalSummary) return;
   syncEntityPickFolder();
-  renderJournalFolders();
-  const groupFolder = journalFolder === 'ids' || journalFolder === 'duplicates';
-  document.getElementById('journal-list-panel').hidden = groupFolder;
-  document.getElementById('journal-ids-panel').hidden = journalFolder !== 'ids';
-  document.getElementById('journal-dups-panel').hidden = journalFolder !== 'duplicates';
-  if (groupFolder) paintEntityPick();
-  if (journalFolder === 'ids') { renderIdsPanel(); return; }
-  if (journalFolder === 'duplicates') { renderDupsPanel(); return; }
+  if (renderJournalPanels()) {
+    paintEntityPick();
+    if (journalFolder === 'ids') renderIdsPanel();
+    else renderDupsPanel();
+    return;
+  }
+  // A tidy count can arrive while a different list is loading or after it failed.
+  if (journalSummaryKey !== journalListStateKey()) {
+    paintEntityPick();
+    return;
+  }
   const items = journalSummary.items || [];
   const total = journalSummary.total || 0;
   const entityTotal = journalSummary.entity_total || 0;
@@ -12152,6 +12177,7 @@ function renderJournalEntities() {
   // visible state has to name its own display value.
   noMatchEl.textContent = journalEntitySearch ? window.JournalI18n.render('journal.window.entities.search.none.match', [['query', String(journalEntitySearch)]]) : window.JournalI18n.render('journal.window.entities.visible.text.nothing.here');
   noMatchEl.style.display = entityTotal && !total ? 'block' : 'none';
+  countEl.style.display = '';
   countEl.textContent = total
     ? window.JournalI18n.render('journal.window.entities.list.page.range', [['first', String(groupedCount(start + 1))], ['last', String(groupedCount(start + items.length))], ['total', String(groupedCount(total))]])
     : '';
@@ -12174,7 +12200,7 @@ function renderJournalEntities() {
       button.onclick = () => {
         journalEntityPage += delta;
         if (!writeJournalListState()) return;
-        holdFocus(true, loadJournalEntities({silent: true}).then(() => {
+        holdFocus(true, loadJournalEntities({silent: true, queryChanged: true}).then(() => {
           countEl.tabIndex = -1; countEl.focus(); countEl.scrollIntoView({block: 'center'});
         }), countEl);
       };
@@ -12210,12 +12236,17 @@ function selectJournalFolder(folder) {
   const searchInput = document.getElementById('journal-entity-card-search');
   if (searchInput) searchInput.value = '';
   if (folder === 'ids') { tidyState.idsPage = 0; captureIdSelection(); }
-  if (folder === 'duplicates') tidyState.dupsPage = 0;
+  if (folder === 'duplicates') {
+    tidyState.dupsPage = 0;
+    tidyState.dupsPageData = tidyState.data;
+    ++tidyState.dupsRequest;
+  }
   if (!writeJournalListState()) return;
   // The folders are drawn again, so focus goes to the one chosen.
   const chosen = () => Array.from(document.querySelectorAll('#journal-folders .journal-folder'))
     .find((button) => button.dataset.folder === folder) || null;
   if (folder === 'ids' || folder === 'duplicates') {
+    ++journalSummaryRequest;
     renderJournalEntities();
     reportEntitiesReady('content');
     if (!tidyState.data && !tidyState.loading) loadTidyGroups();
@@ -12929,6 +12960,7 @@ const tidyState = {
   pending: null,
   idsPage: 0,
   dupsPage: 0,
+  dupsRequest: 0,
   idsPageData: null,
   dupsPageData: null,
   captured: null,
@@ -12992,11 +13024,20 @@ async function readTidyGroups({attempts = 1, resetCapture = false} = {}) {
 async function loadTidyPanelPages() {
   try {
     if (tidyState.idsPage > 0) tidyState.idsPageData = await fetchTidyPage(tidyState.idsPage * TIDY_PAGE_SIZE);
-    if (tidyState.dupsPage > 0) tidyState.dupsPageData = await fetchTidyPage(tidyState.dupsPage * TIDY_PAGE_SIZE);
   } catch (err) {
     window.logError(err, { context: 'entities: tidy-up page failed' });
     if (!tidyState.idsPageData) tidyState.idsPageData = { error: err };
-    if (!tidyState.dupsPageData) tidyState.dupsPageData = { error: err };
+  }
+  if (tidyState.dupsPage > 0) await loadDuplicatePage();
+}
+
+async function loadDuplicatePage() {
+  const request = ++tidyState.dupsRequest;
+  try {
+    const data = await fetchTidyPage(tidyState.dupsPage * TIDY_PAGE_SIZE);
+    if (request === tidyState.dupsRequest) tidyState.dupsPageData = data;
+  } catch (err) {
+    if (request === tidyState.dupsRequest) tidyState.dupsPageData = { error: err };
   }
 }
 
@@ -13664,9 +13705,13 @@ function duplicateProvenanceNode(item) {
   return reason;
 }
 
+function duplicateLabel(member, index) {
+  return member.names[index]?.trim() || member.pair[index];
+}
+
 function mergePairDirectionText(member) {
-  const sourceName = String(member.names[0] || '');
-  const targetName = String(member.names[1] || '');
+  const sourceName = member.names[0]?.trim();
+  const targetName = member.names[1]?.trim();
   if (sourceName && targetName && sourceName !== targetName) {
     return window.JournalI18n.render('journal.window.entities.merge.preview.direction.keep.aka', [
       ['source_name', sourceName],
@@ -13674,8 +13719,8 @@ function mergePairDirectionText(member) {
     ]);
   }
   return window.JournalI18n.render('journal.window.entities.merge.preview.direction', [
-    ['source_name', sourceName],
-    ['target_name', targetName],
+    ['source_name', duplicateLabel(member, 0)],
+    ['target_name', duplicateLabel(member, 1)],
   ]);
 }
 
@@ -13758,13 +13803,11 @@ function renderDupsPanel() {
     tidyState.dupsPage = page;
     tidyState.dupsPageData = page === 0 ? tidyState.data : null;
     renderDupsPanel();
-    if (page > 0) {
-      try {
-        tidyState.dupsPageData = await fetchTidyPage(page * TIDY_PAGE_SIZE);
-      } catch (err) {
-        tidyState.dupsPageData = { error: err };
-      }
-      renderDupsPanel();
+    if (page === 0) {
+      ++tidyState.dupsRequest;
+    } else {
+      await loadDuplicatePage();
+      if (page === tidyState.dupsPage) renderDupsPanel();
     }
   }));
   sticky.append(bar);
@@ -13828,9 +13871,9 @@ function renderDupsPanel() {
   } else {
     pageItems.forEach(item => {
       const key = dupKey(item.pair);
-      const row = document.createElement('label');
+      const row = document.createElement('div');
       row.className = 'journal-row journal-dup-row';
-      const tick = document.createElement('span');
+      const tick = document.createElement('label');
       tick.className = 'journal-row-tick';
       const box = document.createElement('input');
       box.type = 'checkbox';
@@ -13845,7 +13888,22 @@ function renderDupsPanel() {
       tick.append(box);
       const name = document.createElement('span');
       name.className = 'journal-row-name';
-      name.textContent = window.JournalI18n.render('journal.window.entities.merge.preview.direction', [['source_name', String(item.names[0])], ['target_name', String(item.names[1])]]);
+      const [source_name, target_name] = item.pair.map((_, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'journal-tidy-link';
+        button.dataset.dupPerson = JSON.stringify([item.pair, index]);
+        const folder = item.folders?.[index];
+        button.textContent = duplicateLabel(item, index);
+        button.disabled = busy || !folder;
+        button.onclick = () => {
+          lastDuplicateButton = button.dataset.dupPerson;
+          navigateToEntity(folder);
+        };
+        return button;
+      });
+      name.append(...window.JournalI18n.renderMarkup('journal.window.entities.merge.preview.direction', [], { fixed: { source_name, target_name } }));
+      box.setAttribute('aria-label', name.textContent);
       const provenance = duplicateProvenanceNode(item);
       if (provenance) name.append(provenance);
       if ((item.bases || []).includes(FACES_MERGE_BASIS)) name.append(facesMergeReason(item));
@@ -13901,7 +13959,7 @@ function renderMergeConfirm(plan) {
     leaving.dataset.list = 'leaving';
     plan.leaving.forEach(member => {
       const li = document.createElement('li');
-      li.textContent = `${member.names[0]} → ${member.names[1]}`;
+      li.textContent = `${duplicateLabel(member, 0)} → ${duplicateLabel(member, 1)}`;
       leaving.append(li);
     });
     box.append(line, leaving);

@@ -3749,7 +3749,7 @@ journal.window.home.originals.group.stopped.owner = you stopped it.
 
 journal.window.home.originals.group.stopped.partial = it stopped because one of these didn't go as planned.
 
-journal.window.home.originals.group.stopped.refused = it stopped because it couldn't start on the next ones. something else may be using these originals, like a backup or another tab.
+journal.window.home.originals.group.stopped.refused = couldn't start on the next set of originals. something else may be using these originals, like a backup or your journal open in another window.
 
 journal.window.home.originals.group.stopped.unknown = it stopped because it's unclear what happened to the last ones.
 
@@ -13297,6 +13297,10 @@ journal.window.shared.app.visible.text.server.reason = Server reason:
 
 journal.window.shared.app.visible.text.still.working = still working…
 
+journal.window.shared.app.timeout.waiting = no answer came back in { $seconds } seconds.
+
+journal.window.shared.app.timeout.stalled = the answer started, then nothing more came through for { $seconds } seconds.
+
 journal.window.shared.app.visible.text.time = time:
 
 journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = also remove it from your backups
@@ -15170,11 +15174,11 @@ journal.window.thinking.chatgpt.training = on a personal ChatGPT plan, OpenAI ma
 
 journal.window.thinking.chatgpt.unlink.confirm.action = unlink account
 
-journal.window.thinking.chatgpt.unlink.confirm.body = pauses thinking and unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.
+journal.window.thinking.chatgpt.unlink.confirm.body = pauses thinking and unlinks your ChatGPT account right away, even if you stop before signing in again. use "sign out" instead to keep the link ready to sign back in.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = unlinks your ChatGPT account right away, even if you stop before signing in again. use "sign out" instead to keep the link ready to sign back in.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = unlinks your ChatGPT account right away, even if you close the next sign-in tab.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = unlinks your ChatGPT account right away, even if you stop before signing in again.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = keep linked
 
@@ -15276,7 +15280,7 @@ journal.window.thinking.copy.changing = changing
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT no longer accepts this journal's sign-in. start over with ChatGPT.
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT opened in a new tab. sign in there, and this page carries on by itself.
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = sign in with ChatGPT. this page continues on its own once you sign in.
 
 journal.window.thinking.copy.check = Check
 
@@ -15458,7 +15462,7 @@ journal.window.thinking.copy.on = on
 
 journal.window.thinking.copy.on.needs.a.check = on, needs a check
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = open the ChatGPT tab again
+journal.window.thinking.copy.open.the.chatgpt.tab.again = open ChatGPT again
 
 journal.window.thinking.copy.open.the.services.portal = open the services portal
 
@@ -15658,7 +15662,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = you can try setup ag
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = your audio is transcribed on the service: sent over the verified channel, processed, and not kept. on while confidential processing is in use.
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = your browser blocked the ChatGPT tab. allow pop-ups for this page, then try again.
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = your browser blocked the ChatGPT sign-in page. allow pop-ups for this page, then try again.
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = your ChatGPT account no longer offers the model you picked. pick another.
 
@@ -30717,7 +30721,9 @@ journal.window.facets.activities.media.open.label.photo.described = open photo, 
 
 journal.window.facets.activities.media.open.label.screenshot.described = open screenshot, { $time }: { $description }
 
-journal.window.facets.activities.media.open.image = open full image
+journal.window.facets.activities.media.fit = fit to window
+
+journal.window.facets.activities.media.open.image = show full size
 
 journal.window.facets.activities.media.viewer.label.photo = photo viewer
 

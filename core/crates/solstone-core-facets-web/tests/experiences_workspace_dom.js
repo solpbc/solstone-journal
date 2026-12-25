@@ -715,6 +715,27 @@ test('a change nobody can tell of is looked for on the return', async () => {
   assert.strictEqual(env.posts.length, 1);
 });
 
+test('a moment photo opens in place and closes back to the same experience with or without lock', async () => {
+  const image = '/app/transcripts/api/serve_file/20261029/photos/100000_60/photo.jpg';
+  const start = experience('standup', {
+    moments: [{ ...MOMENT, media_refs: ['photo'] }],
+    hydrated: { media: [{ media_ref: 'photo', live: true, image_url: image }] },
+  });
+  const env = await createPage({ list: listOf([start]) });
+  await env.click('[data-exp-card-id="standup"]');
+  const before = env.win.location.href;
+  for (const enabled of [false, true]) {
+    env.win.solDashboardLock = { enabled };
+    await env.click('[data-exp-open-photo]');
+    const viewer = env.q('#dashboard-lock-photo');
+    assert.ok(viewer.open);
+    assert.strictEqual(viewer.querySelector('img').src, image);
+    await env.click(viewer.querySelector('button'));
+    assert.strictEqual(env.q('#dashboard-lock-photo'), null);
+    assert.strictEqual(env.win.location.href, before);
+  }
+});
+
 test('moments that only look alike do not say that new ones were saved', async () => {
   const start = experience('standup', { revision: 1, moments: [MOMENT] });
   const env = await createPage({ list: listOf([start]) });

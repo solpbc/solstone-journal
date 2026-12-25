@@ -1,0 +1,16 @@
+{
+  "description": "Button fitting the enlarged image back inside the activities viewer.",
+  "context": "Journal window, activities picture viewer. Hidden when dashboard lock is enabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "03b6491a555dc929ba21df3cf6023b6b7bedcd0307a66ac13fe054d473aea2a3",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

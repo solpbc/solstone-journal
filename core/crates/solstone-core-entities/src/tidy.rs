@@ -39,6 +39,8 @@ pub struct DuplicateReviewRow {
 #[derive(Debug, Serialize)]
 pub struct DuplicateItem {
     pub pair: [String; 2],
+    /// The folders to open, in the same order as the effective IDs in the pair.
+    pub folders: [String; 2],
     pub names: [String; 2],
     pub facets: Vec<String>,
     pub keys: Vec<String>,
@@ -300,8 +302,13 @@ pub fn build_tidy_up_response(
                 .take(limit)
                 .map(|pair| {
                     let data = &pair_data[pair];
+                    // open_duplicate_pairs retains only pairs resolved on both sides.
                     DuplicateItem {
                         pair: [pair.0.clone(), pair.1.clone()],
+                        folders: [
+                            identity_map.resolved[&pair.0].clone(),
+                            identity_map.resolved[&pair.1].clone(),
+                        ],
                         names: data.names.clone(),
                         facets: data.facets.clone(),
                         keys: data.keys.clone(),
