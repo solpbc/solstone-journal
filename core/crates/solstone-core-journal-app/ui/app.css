@@ -674,12 +674,12 @@ details.detail p { margin-top: var(--space-2); user-select: text; overflow-wrap:
 #firstrun[data-phase] .setup-footer { justify-content: flex-start; border-top: 1px solid var(--hairline); }
 #firstrun[data-phase] .setup-footer > button.primary { margin-left: auto; padding: 0 18px; min-height: 40px; }
 #firstrun[data-phase] .setup-progress-label { margin-left: 10px; font-size: 13px; color: var(--ink-faint); white-space: nowrap; }
-#firstrun[data-phase] .setup-downloads { flex: 0 1 260px; margin-left: auto; }
-#firstrun[data-phase] .setup-download { flex-wrap: wrap; row-gap: 4px; }
+/* The box takes the row's spare room, so the button keeps its place at the right edge when it wraps. */
+#firstrun[data-phase] .setup-downloads { flex: 1 1 260px; align-items: flex-end; }
+#firstrun[data-phase] .setup-download { width: 100%; max-width: 260px; flex-wrap: wrap; row-gap: 4px; }
 #firstrun[data-phase] .setup-download-bytes { color: var(--ink-faint); margin-left: auto; }
 #firstrun[data-phase] .setup-download-bar { flex: 1 0 100%; height: 4px; }
 #firstrun[data-phase] .setup-download-fill { display: block; height: 100%; background: var(--orange); border-radius: 2px; }
-#firstrun[data-phase] .setup-downloads + button.primary { margin-left: 18px; }
 #firstrun[data-phase] .setup-card > button { align-self: flex-start; }
 #firstrun[data-phase] .setup-card-center > button { align-self: center; }
 #firstrun[data-phase] .setup-card:empty { display: none; }
