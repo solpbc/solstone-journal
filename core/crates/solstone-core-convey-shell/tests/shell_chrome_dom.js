@@ -676,7 +676,6 @@ function createHarness(options = {}) {
     vm.runInContext(read(name), context, { filename: name });
   }
   if (options.boot) {
-    vm.runInContext(fs.readFileSync(path.resolve(crateDir, '../../../i18n/generated/window/classic/journal-window/api.js'), 'utf8'), context);
     vm.runInContext(read('convey_copy.js'), context, { filename: 'convey_copy.js' });
   }
   const bootSource = read('shell_boot.js').replace(
