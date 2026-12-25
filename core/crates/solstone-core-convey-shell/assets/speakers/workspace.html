@@ -5473,6 +5473,8 @@ function runDay(ctx, page) {
       .replace(/_/g, ' ');
   }
 
+  // The lock pauses only what plays in the document, and a sample's Audio isn't.
+  ctx.on(window, 'sol-dashboard-locked', stopDayDiscoveryPlayback);
   ctx.onDispose(() => {
     stopDayDiscoveryPlayback();
     if (whoIsThisSheet) {
@@ -7455,6 +7457,8 @@ function runOverview(ctx, page) {
   }
 
 
+  // The lock pauses only what plays in the document, and a sample's Audio isn't.
+  ctx.on(window, 'sol-dashboard-locked', stopKnownSamplePlayback);
   ctx.onDispose(() => {
     stopKnownSamplePlayback();
     if (whoIsThisSheet) {

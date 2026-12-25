@@ -2540,7 +2540,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     assert.strictEqual(p.j.sent.length, 1);
   });
 
-  await test('a lock over the overview: an open question about a sample or the voice stays, with the sound and the focus', async () => {
+  await test('a lock over the overview: an open question about a sample or the voice stays, with the focus, and the sample stops', async () => {
     const p = await openSamples();
     p.q('[data-spk-play]').click();
     const [audio] = p.sounds;
@@ -2553,7 +2553,7 @@ module.exports = async function speakersWritesCases(manifestDir) {
     p.byId('spkOwnerUndoConfirm').focus();
     // One more sample, before the one that is asked about.
     readOnce(await locked(p, () => { p.j.samples = ['s0', ...p.j.samples]; }), [...LISTS.overview, '/app/entities/api/journal/entity/ada/voice-samples']);
-    assert.strictEqual(audio.paused, false);
+    assert.strictEqual(audio.paused, true);
     assert.strictEqual(p.byId('spkKnownFilter').value, 'ad');
     assert.ok(p.doc.activeElement === p.byId('spkOwnerUndoConfirm'));
     p.q('[data-spk-confirm-remove]').click();
