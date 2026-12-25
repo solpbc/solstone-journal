@@ -46,7 +46,7 @@
     if (focused && back?.isConnected) back.focus({ preventScroll: true });
   }
 
-  function showNotice(kind, text, actions) {
+  function showNotice(kind, text, actions, from = null) {
     const back = notice ? notice.back : document.activeElement;
     clearNotice();
     const node = document.createElement('div');
@@ -73,7 +73,7 @@
     else document.body.appendChild(node);
     // Text put into a live region already on the page is what is announced.
     line.textContent = text;
-    notice = { kind, node, back };
+    notice = { kind, node, back, from };
   }
 
   // ---- one move
@@ -177,6 +177,8 @@
       mode,
       asked,
       signal,
+      // The glance the owner asked for it from, if there was one.
+      from: (asked && window.SolGlance?.current()) || null,
       unsent: Date.now() - stoppedAt < PRESS_MS,
       pastLock: false,
       get committed() { return committed; },
@@ -197,7 +199,7 @@
       if (!asked || !slow || window.appEvents.linkLost()) return;
       showNotice('progress', opening(to), [
         [words('journal.window.shared.question.visible.text.cancel'), () => held.end('cancelled')]
-      ]);
+      ], held.from);
     };
     if (asked) release = window.appEvents.want(() => held.end('cancelled'));
     timer = window.setTimeout(() => {
@@ -246,7 +248,7 @@
       showNotice('failed', failed(to), [
         ...(again ? [[words('journal.window.shared.mount.workspace.button.label.try.again'), () => { clearNotice(); again(); }]] : []),
         [words('journal.window.chrome.console.action.close'), clearNotice]
-      ]);
+      ], held.from);
       return 'failed';
     } finally {
       stopLink();
@@ -310,9 +312,15 @@
     clearNotice();
   });
 
+  // What is said of a move that failed goes with the glance it was asked from.
+  function forgetFailed(glance) {
+    if (notice?.kind === 'failed' && notice.from === glance) clearNotice();
+  }
+
   window.solMoves = {
     run,
     current: () => out,
+    forgetFailed,
     changeStopped
   };
 })();

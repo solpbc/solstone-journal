@@ -1591,22 +1591,45 @@ async function main() {
     focusIs(p, 'view-save', 'its control');
   });
 
-  await test('Back closes only what is on top', async () => {
-    let back = null;
-    let holds = 0;
-    const p = glancePage({ solRouter: { tookBack: () => true, holdBack: (fn) => { holds += 1; back = fn; return () => { back = null; }; } } });
-    const { handle } = p.glance();
-    const answer = p.win.SolQuestion.ask({ message: 'leave?', action: 'leave' });
-    const press = () => { const fn = back; back = null; fn(); p.back(); };
-    press();
-    assert.strictEqual(await answer, null, 'the question over it is cancelled');
-    assert.strictEqual(await ended(handle), null, 'the glance is still there');
-    assert.strictEqual(holds, 2, 'and has the next Back');
-    p.frame();
-    press();
-    assert.strictEqual(await ended(handle), 'closed');
-    focusIs(p, 'unpair', 'the opener');
-    assert.strictEqual(back, null);
+  for (const over of ['question', 'error box', 'report']) {
+    await test(`Back closes the ${over} over a glance, and the next one the glance`, async () => {
+      let back = null;
+      let holds = 0;
+      const p = glancePage({ solRouter: { tookBack: () => true, holdBack: (fn) => { holds += 1; back = fn; return () => { back = null; }; } } });
+      p.win.addEventListener('popstate', () => { const fn = back; back = null; fn?.(); });
+      const { handle } = p.glance();
+      const answer = over === 'question' ? p.win.SolQuestion.ask({ message: 'leave?', action: 'leave' }) : null;
+      if (over === 'error box') p.win.showError('no');
+      if (over === 'report') await p.openReport();
+      p.frame();
+      const open = () => !p.layer().hasAttribute('data-convey-active-dialog');
+      assert.ok(open(), 'it is on top');
+      p.back();
+      if (answer) assert.strictEqual(await answer, null);
+      p.frame();
+      assert.ok(!open() && !p.errorOpen() && !p.doc.querySelector('.report-error-modal'), 'it is gone');
+      assert.strictEqual(await ended(handle), null, 'the glance is still there');
+      assert.strictEqual(holds, 2, 'and has the next Back');
+      p.back();
+      assert.strictEqual(await ended(handle), 'closed');
+      focusIs(p, 'unpair', 'the opener');
+      assert.strictEqual(back, null);
+    });
+  }
+
+  await test('a glance and its late answer are gone once the journal or the access is another', async () => {
+    const p = glancePage();
+    const { asked, handle } = p.glance();
+    const layer = p.layer();
+    p.win.dispatchEvent({ type: 'sol-places-ended' });
+    assert.ok(p.layer() === null && asked[0].signal.aborted);
+    assert.strictEqual(await ended(handle), 'locked');
+    asked[0].resolve(p.node('late'));
+    await settle();
+    assert.ok(!layer.textContent.includes('late'));
+    p.doc.focused = p.doc.body;
+    p.win.dispatchEvent({ type: 'sol-dashboard-unlocked' });
+    focusIs(p, 'BODY', 'the task it was opened from is over too');
   });
 
   await test('a lock empties a glance at once, and the short cover of a move doesn\'t', async () => {
@@ -1714,6 +1737,42 @@ async function main() {
     assert.ok(p.layer().contains(p.el('move-notice')), 'its cancel can still be pressed');
     handle.close();
     assert.ok(p.el('move-notice').parentNode === p.doc.body && !move.signal.aborted);
+  });
+
+  await test('that a move from before the glance failed is still said after it closes', async () => {
+    for (const when of ['before', 'under it']) {
+      const p = glancePage();
+      let fail;
+      const run = p.win.solMoves.run({ to: { view: 'today' }, again() {} }, () => new Promise((_, reject) => { fail = reject; }));
+      await settle();
+      const early = when === 'before';
+      if (early) { fail(new Error('no')); await run; }
+      const { handle } = p.glance();
+      if (!early) { fail(new Error('no')); await run; }
+      assert.ok(p.part('foot').contains(p.el('move-notice')), when);
+      handle.close();
+      assert.ok(p.el('move-notice')?.parentNode === p.doc.body, `${when}: with its try again`);
+    }
+  });
+
+  await test('what a full open that failed said goes with its glance', async () => {
+    const p = glancePage();
+    const { handle } = p.glance();
+    await p.win.solMoves.run({ to: { view: 'entities' } }, async () => { throw new Error('no'); });
+    p.part('foot').querySelector('button').focus();
+    handle.close();
+    assert.ok(!p.el('move-notice'));
+    focusIs(p, 'unpair', 'the opener');
+  });
+
+  await test('closing a glance leaves a move the owner didn\'t ask for', async () => {
+    const p = glancePage();
+    const { handle } = p.glance();
+    let move;
+    p.win.solMoves.run({ to: { place: 'today' }, asked: false }, (held) => { move = held; return new Promise(() => {}); });
+    await settle();
+    handle.close();
+    assert.ok(!move.signal.aborted);
   });
 
   await test('that a change wasn\'t saved is still said after a glance closes or is locked', async () => {

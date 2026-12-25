@@ -371,11 +371,12 @@ window.SolGlance.open({
   never moved. Nothing in it starts to play by itself.
 - Close, Escape, the backdrop and Back close the glance and nothing else. A full open
   leaves it in place until the next view takes the page, so one that fails or is
-  cancelled loses nothing. A lock closes it at once.
+  cancelled loses nothing. A lock closes it at once, and so does another journal or
+  the end of the owner's access.
 - One at a time. One opened from inside another takes its place.
 - **A view's own listener for presses outside a menu or a sheet ignores `.sol-glance`.**
-  Presses on links and buttons in a glance reach the document, because the router
-  and the shared states need them.
+  Every `pointerdown` in a glance reaches the document. So do clicks on its links and
+  buttons, because the router and the shared states need them.
 
 **The return button** (`static/return.js`) is drawn by the shell above a view that was
 opened by a link from a task. A view never draws its own.

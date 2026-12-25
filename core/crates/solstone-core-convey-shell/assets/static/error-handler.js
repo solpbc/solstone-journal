@@ -441,8 +441,16 @@
 
   function closeErrorModal(errorModal, restore = true) {
     if (!isOpen(errorModal)) return;
+    window.removeEventListener('popstate', onBack);
     errorModal.style.display = 'none';
     settleFocus(restore);
+  }
+
+  // A back with the box open closes it, as a view's dialog closes on one; the
+  // move places focus. It listens only while it is open, so the router hears the
+  // back first and a glance under the box stays.
+  function onBack() {
+    closeErrorModal(document.getElementById('errorModal'), false);
   }
 
   window.showError = (text) => {
@@ -455,6 +463,7 @@
         document.body.appendChild(errorModal);
       }
       errorModal.style.display = 'block';
+      window.addEventListener('popstate', onBack);
       // The layer makes it the top dialog now, rather than at the next frame:
       // over another dialog the box was inert with the rest of the page. It
       // takes focus to its close button, or keeps it when it already has it.
@@ -487,12 +496,6 @@
       e.stopImmediatePropagation();
       closeErrorModal(errorModal);
     }, true);
-
-    // A back with the box open closes it, as a view's dialog closes on one;
-    // the move places focus.
-    window.addEventListener('popstate', () => {
-      closeErrorModal(errorModal, false);
-    });
   }
 
   if (document.readyState === 'loading') {

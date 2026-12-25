@@ -47,7 +47,8 @@
   const onTop = (layer) => layer.hasAttribute('data-convey-active-dialog');
 
   // Back closes the glance and nothing else. What is open over it, a question or
-  // the error box, takes the step first, so the next one is asked for again.
+  // the error box, takes the step first, so the next one is asked for again. Those
+  // listen for a back only while they are open, so the router hears it before them.
   function holdBack() {
     releaseBack = global.solRouter?.holdBack?.(() => {
       releaseBack = null;
@@ -70,7 +71,6 @@
     // One at a time. Another opened from inside takes its place, and closing that
     // still goes back to the task.
     const from = before ? before.from : opener;
-    const heldMove = global.solMoves?.current() || null;
 
     const overlay = element('div', 'sol-glance');
     overlay.setAttribute('role', 'dialog');
@@ -179,8 +179,10 @@
       global.removeEventListener('pagehide', leave);
       overlay.querySelectorAll('audio, video').forEach((player) => player.pause());
       // One about a full open that failed goes with the glance it was asked from.
+      // Any other is the page's.
+      global.solMoves?.forgetFailed(handle);
       const notice = told.children[0];
-      if (notice && notice.getAttribute('data-kind') !== 'failed') document.body.appendChild(notice);
+      if (notice) document.body.appendChild(notice);
       overlay.remove();
       overlay.replaceChildren();
       if (shown === handle) {
@@ -199,7 +201,7 @@
       if (finished) return;
       const move = global.solMoves?.current();
       finish('closed');
-      if (move && move !== heldMove && !move.committed) move.end('cancelled');
+      if (move?.from === handle && !move.committed) move.end('cancelled');
       focusOpener(from);
     }
 
@@ -211,8 +213,8 @@
       global.setTimeout(() => { if (!shown && !signal?.aborted) focusLost(); });
     }
 
-    // The view under it went to another place of its own. A back to another view
-    // is only held so far (router.js), and one given up leaves this open.
+    // The view under it went to another place of its own. A back the router took
+    // for something else isn't that.
     function onMoved(event) {
       if (!global.solRouter?.tookBack?.(event)) leave();
     }
@@ -304,6 +306,12 @@
     const opener = afterUnlock;
     afterUnlock = null;
     if (opener && document.activeElement === document.body) focusOpener(opener);
+  });
+  // Another journal answers, or the owner's access is over (places.js). Neither
+  // needs a PIN to be asked for, and what is shown is from before.
+  global.addEventListener('sol-places-ended', () => {
+    shown?.lock();
+    afterUnlock = null;
   });
 
   global.SolGlance = {
