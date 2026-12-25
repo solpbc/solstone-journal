@@ -459,7 +459,7 @@ function makePage(options = {}) {
       SolWrites: { lock() {} },
       readOutcome: () => 'failed',
     }, options.glance);
-    files.push('store.js', 'moves.js', 'glance.js', 'return.js');
+    files.push('store.js', 'moves.js', 'glance.js', 'return.js', 'date_format.js', 'memory_preview.js');
   }
   if (options.console) files.push('diagnostic-console.js');
   for (const file of files) {
@@ -1812,6 +1812,92 @@ async function main() {
     p.win.SolReturn.render(slot, null);
     assert.strictEqual(slot.children.length, 0);
     p.win.SolReturn.render(slot, null);
+  });
+
+  // ---- an entry in Memories, in a glance (memory_preview.js)
+
+  const MEMORY = '/app/memories/20260309';
+  const said = (time, text, more = {}) => ({ type: 'audio', time, timestamp: Date.UTC(2026, 2, 9, ...time.split(':').map(Number)), markdown: text, ...more });
+  // `answers` is by address. One that is an Error is a read that failed.
+  async function memoryPage(href, answers) {
+    const p = glancePage();
+    const asked = [];
+    p.win.location = { href: 'http://journal.test/app/curation/' };
+    p.win.AppServices.renderMarkdown = (text) => `<p>${text}</p>`;
+    p.win.SolStore = Object.assign({}, p.win.SolStore, {
+      scope: () => ({ read: async (url) => {
+        asked.push(url);
+        if (!(url in answers) || answers[url] instanceof Error) throw answers[url] || Object.assign(new Error('gone'), { status: 404 });
+        return answers[url];
+      } }),
+    });
+    const handle = p.win.SolMemoryPreview.open({ href });
+    await settle();
+    const lines = p.layer().querySelectorAll('.sol-memory-line');
+    return {
+      p, asked, handle, lines,
+      here: lines.filter((line) => line.getAttribute('aria-current') === 'true').map((line) => line.querySelector('.sol-memory-text').textContent),
+      full: p.part('full').getAttribute('href'),
+      audio: p.layer().querySelector('audio'),
+    };
+  }
+
+  await test('a recording is shown around the second its link names, its player waiting there', async () => {
+    const chunks = Array.from({ length: 12 }, (_, i) => said(`09:00:${String(10 + i * 4).padStart(2, '0')}`, `line ${i}`));
+    const href = `${MEMORY}?stream=desk#090000_300/audio/090030`;
+    const seen = await memoryPage(href, { '/app/transcripts/api/segment/20260309/desk/090000_300': { chunks, audio_file: '/audio.flac' } });
+    assert.deepStrictEqual(seen.here, ['line 5'], 'the line being said then');
+    assert.strictEqual(seen.lines.length, 6);
+    assert.strictEqual(seen.full, href, 'the way to all of it is the link it was given');
+    assert.strictEqual(seen.audio.currentTime || 0, 0);
+    // The stand-in has no `play`, so a player that started by itself would throw.
+    seen.p.doc.dispatch(seen.audio, { type: 'loadedmetadata' });
+    assert.strictEqual(seen.audio.currentTime, 20);
+
+    // With no second named, it is how the recording starts.
+    const start = await memoryPage(`${MEMORY}?stream=desk#090000_300`, { '/app/transcripts/api/segment/20260309/desk/090000_300': { chunks } });
+    assert.deepStrictEqual(start.here, []);
+    assert.strictEqual(start.lines[0].querySelector('.sol-memory-text').textContent, 'line 0');
+    assert.strictEqual(start.audio, null);
+  });
+
+  await test('a message is shown from its passage, and a name the journal guesses says so', async () => {
+    const text = 'first part\n\nsecond part';
+    const turn = (id, author) => ({ type: 'transcript', time: null, text, message: { turn_id: id, author, blocks: [{ start: 0, end: 10 }, { start: 12, end: 23 }] } });
+    const seen = await memoryPage(`${MEMORY}?stream=import.claude&turn=b&at=14#101500_300/transcript`, {
+      '/app/transcripts/api/segment/20260309/import.claude/101500_300': { chunks: [turn('a', 'Ana'), turn('b', 'Ben')] },
+    });
+    assert.strictEqual(seen.here.length, 1);
+    assert.ok(seen.here[0].includes('second part') && !seen.here[0].includes('first part'));
+
+    const names = [{ confidence_state: 'high', name: 'Mia' }, { confidence_state: 'medium', name: 'Mia' }, { confidence_state: 'unknown', name: 'Mia' }];
+    const spoken = await memoryPage(`${MEMORY}?stream=desk#090000_300`, {
+      '/app/transcripts/api/segment/20260309/desk/090000_300': { chunks: names.map((label) => said('09:00:10', 'hello', { speaker_label: label })) },
+    });
+    const who = spoken.lines.map((line) => line.querySelector('b')?.textContent || '');
+    assert.strictEqual(who[0], 'Mia');
+    assert.ok(who[1].includes('Mia') && who[1] !== 'Mia', 'a likely name is not stated as known');
+    assert.strictEqual(who[2], '');
+  });
+
+  await test('an entry that is gone offers its day, and a read that fails can be tried again', async () => {
+    const gone = await memoryPage(`${MEMORY}?stream=desk#090000_300`, {});
+    assert.strictEqual(gone.full, MEMORY);
+    assert.ok(gone.p.part('body').textContent.length > 0);
+
+    const address = '/app/transcripts/api/segment/20260309/desk/090000_300';
+    const answers = { [address]: Object.assign(new Error('busy'), { status: 503 }) };
+    const failing = await memoryPage(`${MEMORY}?stream=desk#090000_300`, answers);
+    assert.strictEqual(failing.full, `${MEMORY}?stream=desk#090000_300`, 'nothing says it is gone');
+    answers[address] = { chunks: [said('09:00:10', 'hello')] };
+    failing.p.doc.dispatch(failing.p.part('body').querySelector('.surface-state-retry'), { type: 'click', bubbles: true });
+    await settle();
+    assert.strictEqual(failing.p.layer().querySelectorAll('.sol-memory-line').length, 1);
+
+    // A link that names no device finds the one that has the entry.
+    const old = await memoryPage(`${MEMORY}#090000_300`, { '/app/transcripts/api/day/20260309': { segments: [{ key: '090000_300', stream: 'desk' }] }, ...answers });
+    assert.deepStrictEqual(old.asked, ['/app/transcripts/api/day/20260309', address]);
+    assert.strictEqual(old.lines.length, 1);
   });
 
   if (failed.length) {

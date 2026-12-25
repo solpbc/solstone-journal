@@ -1849,6 +1849,52 @@ a.notification-card:active {
   from { opacity: 0; transform: translateY(12px); }
 }
 
+/* An entry in Memories, in a glance (memory_preview.js). */
+.sol-memory-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sol-memory-audio + .sol-memory-lines {
+  margin-top: 12px;
+}
+.sol-memory-line {
+  padding: 8px 12px;
+  border-inline-start: 3px solid transparent;
+}
+/* The line the link names. */
+.sol-memory-line[aria-current] {
+  border-inline-start-color: var(--orange-ink);
+  background: var(--cream);
+}
+.sol-memory-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.sol-memory-text {
+  line-height: 1.55;
+}
+.sol-memory-line > .sol-memory-text:not(:has(*)) {
+  white-space: pre-line;
+}
+.sol-memory-text > :first-child {
+  margin-top: 0;
+}
+.sol-memory-text > :last-child {
+  margin-bottom: 0;
+}
+.sol-memory-text :is(h1, h2, h3, h4) {
+  font-size: 1rem;
+}
+.sol-memory-text pre {
+  overflow: auto;
+}
+
 /* The way back to a task left by a link (return.js). It names the view, and where
    in it when that is known. */
 .sol-return {
