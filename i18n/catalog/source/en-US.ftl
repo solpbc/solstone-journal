@@ -12786,7 +12786,7 @@ journal.window.more.group.runs = how it runs
 
 journal.window.more.group.shape = what you shape
 
-journal.window.more.dock.pins = the bottom bar shows your first two pins.
+journal.window.more.dock.pins = the bottom bar shows the two pinned first.
 
 journal.window.more.page.heading.more = more
 
