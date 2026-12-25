@@ -2353,7 +2353,7 @@ journal.window.search.link.entity = abrir entidad
 
 journal.window.search.link.map = abrir en el mapa
 
-journal.window.search.link.transcript = abrir transcripción
+journal.window.search.link.transcript = abrir en recuerdos
 
 journal.window.search.link.week = abrir esa semana →
 

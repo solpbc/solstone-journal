@@ -341,13 +341,17 @@ pub struct OwnerTime {
 /// One stay at a place as the map app lists it.
 #[derive(Debug, Clone)]
 pub struct PlaceStay {
-    /// The day whose page lists it whole: the one its last report is kept
-    /// under, which for a stay past midnight is the one it ended on.
+    /// The first day whose page lists it. For a stay past midnight it is the
+    /// one it began on.
     pub day: String,
     pub start: Option<OwnerTime>,
     pub end: Option<OwnerTime>,
+    /// Seconds between its two ends, when both are known.
+    pub lasted: Option<i64>,
     /// [`places::StayRecord::kind`].
     pub kind: String,
+    /// How many photos were taken during it, or are this row.
+    pub photos: usize,
 }
 
 /// One place as the map app shows it: the owner's choices, the stays at it,
@@ -706,13 +710,15 @@ fn place_view(
             lately.since(&stay.device, &spot, start)
         })
     };
-    let stays = places::joined(&members, away, since)
+    let stays = places::with_photos_folded(places::joined(&members, away, since))
         .into_iter()
-        .map(|places::Joined { stay, .. }| PlaceStay {
+        .map(|places::Listed { stay, day, photos }| PlaceStay {
             start: owner_time(stay.start),
             end: owner_time(stay.end),
-            day: stay.day,
+            lasted: stay.start.zip(stay.end).map(|(start, end)| end - start),
+            day,
             kind: stay.kind,
+            photos,
         })
         .collect();
     let mut area = tier.name_point(place.latitude, place.longitude);

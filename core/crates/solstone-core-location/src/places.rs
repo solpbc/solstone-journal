@@ -27,6 +27,7 @@
 
 use solstone_core_window_catalog::{ENGLISH, text};
 use std::cmp::Reverse;
+use std::collections::btree_map::Entry::{Occupied, Vacant};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -479,6 +480,69 @@ pub struct Joined {
     pub stay: StayRecord,
     /// The reports themselves.
     pub reports: Vec<StayRecord>,
+}
+
+/// One row of a place's page: a stay, or the photos of one day.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Listed {
+    pub stay: StayRecord,
+    /// The first day whose page lists it.
+    pub day: String,
+    /// How many photos it stands for.
+    pub photos: usize,
+}
+
+/// A place's stays, in time order, with its photos counted: one taken during a
+/// stay goes with it, and the others of one day are one row, from the first to
+/// the last.
+pub fn with_photos_folded(stays: Vec<Joined>) -> Vec<Listed> {
+    let (photos, mut rows): (Vec<Listed>, Vec<Listed>) = (stays.into_iter())
+        .map(|Joined { stay, reports }| Listed {
+            day: (reports.iter().map(crate::across::first_day).min())
+                .unwrap_or_else(|| stay.day.clone()),
+            photos: usize::from(stay.kind == "photo"),
+            stay,
+        })
+        .partition(|row| row.stay.kind == "photo");
+    // The stays by when they start: one a photo is in started before it.
+    let mut starts: Vec<(i64, usize)> = (rows.iter().enumerate())
+        .filter(|(_, row)| !row.stay.is_moment())
+        .filter_map(|(index, row)| Some((row.stay.start?, index)))
+        .collect();
+    starts.sort_unstable();
+    let mut days: BTreeMap<String, Listed> = BTreeMap::new();
+    for photo in photos {
+        let Some(taken) = photo.stay.start else {
+            rows.push(photo);
+            continue;
+        };
+        let before = &starts[..starts.partition_point(|&(start, _)| start <= taken)];
+        let held = before.iter().rev().map(|&(_, index)| index).find(|&index| {
+            let stay = &rows[index].stay;
+            // With no end known, it is told only from the photo's own day.
+            stay.end
+                .map_or(stay.day == photo.stay.day, |end| taken <= end)
+        });
+        if let Some(index) = held {
+            rows[index].photos += 1;
+            continue;
+        }
+        match days.entry(photo.day.clone()) {
+            Occupied(mut row) => {
+                let row = row.get_mut();
+                row.stay.start = row.stay.start.min(Some(taken));
+                row.stay.end = row.stay.end.max(Some(taken));
+                row.photos += 1;
+            }
+            Vacant(day) => {
+                let row = day.insert(photo);
+                row.stay.end = Some(taken);
+            }
+        }
+    }
+    rows.extend(days.into_values());
+    rows.sort_by_key(|row| row.stay.start.or(row.stay.end));
+    rows
 }
 
 /// Whether `stays`, from everywhere, put a device somewhere other than `place`

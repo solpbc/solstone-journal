@@ -176,6 +176,22 @@ fn is_same_visit(other: &StayRecord, stay: &StayRecord) -> bool {
         || (is_whole(other) && one_visit(other, stay, -TWIN_ARRIVAL_SECONDS..=TWIN_ARRIVAL_SECONDS))
 }
 
+/// The first day whose page lists a stay: the one it began on by its device's
+/// clock when its complete report is shown there, or the one it is kept under.
+pub(crate) fn first_day(stay: &StayRecord) -> String {
+    let began = || {
+        let [offset, _] = stay.offsets?;
+        let offset = jiff::tz::Offset::from_seconds(offset).ok()?;
+        let began = date_of(stay.start?, &offset.to_time_zone())?;
+        let ahead = (parse_day(&stay.day)? - began).get_days();
+        (0..=DAYS_AHEAD).contains(&ahead).then(|| day_key(began))
+    };
+    is_whole(stay)
+        .then(began)
+        .flatten()
+        .unwrap_or_else(|| stay.day.clone())
+}
+
 /// The complete reports that may be shown on more days than the one they are
 /// kept under, one for each visit: the one that has it end last.
 fn whole_stays(stays: impl Iterator<Item = StayRecord>, owner: &TimeZone) -> Vec<StayRecord> {

@@ -794,6 +794,12 @@ body.has-managed-dialog .workspace {
   align-items: stretch;
   overflow-x: hidden;
   overflow-y: auto;
+  /* The bottom edge is shaded while there is more below it. The first layer
+     moves with the rows and covers the shade once the last one is reached. */
+  background:
+    linear-gradient(transparent, var(--paper) 60%) bottom / 100% 40px no-repeat local,
+    linear-gradient(transparent, color-mix(in srgb, var(--ink) 18%, transparent)) bottom / 100% 20px no-repeat scroll,
+    var(--paper);
   scrollbar-width: thin;
   scrollbar-color: var(--hairline-2) transparent;
   gap: 6px;
@@ -889,6 +895,21 @@ body.has-managed-dialog .workspace {
   #app-rail .journal-about-link {
     justify-content: center;
     padding: 0;
+  }
+}
+
+/* A tablet on its side is short, so the rows close up and the last ones stay
+   on screen. Each is still tall enough to press. */
+@media (min-width: 701px) and (max-width: 1100px) and (max-height: 900px) {
+  #app-rail {
+    gap: 2px;
+    padding-block: 6px;
+  }
+
+  #app-rail .app-rail-link {
+    min-height: 46px;
+    gap: 2px;
+    padding-block: 2px;
   }
 }
 

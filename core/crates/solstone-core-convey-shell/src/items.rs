@@ -3028,6 +3028,23 @@ fn truncate_word_boundary(text: &str, max_chars: usize, min_break: usize) -> Str
     format!("{bounded}…")
 }
 
+/// A transcript row's preview: its first words, from where the title stops when
+/// the title is those words.
+fn transcript_snippet(title: &str, turns: &[TurnRow]) -> String {
+    let words = (turns.iter().take(3))
+        .map(|turn| turn.text.trim())
+        .collect::<Vec<_>>()
+        .join(" ");
+    let said = title.trim_end_matches('…').trim();
+    let rest = (words.strip_prefix(said))
+        .filter(|rest| {
+            let cut = title.ends_with('…') || !rest.starts_with(char::is_alphanumeric);
+            !said.is_empty() && cut
+        })
+        .unwrap_or(&words);
+    rest.trim_start().chars().take(160).collect()
+}
+
 fn strip_inline_markdown(input: &str) -> String {
     let trimmed = input.trim().trim_start_matches('>').trim();
     let trimmed = trimmed
@@ -4278,15 +4295,7 @@ fn extract_folder_segment_items(
             .map(str::to_owned)
             .or(topic)
             .unwrap_or_else(|| format!("{folder_name} · {time}"));
-        let snippet: String = turns
-            .iter()
-            .take(3)
-            .map(|t| t.text.as_str())
-            .collect::<Vec<_>>()
-            .join(" ")
-            .chars()
-            .take(160)
-            .collect();
+        let snippet = transcript_snippet(&title, &turns);
         let id = ItemId {
             day: day.to_owned(),
             stream: stream.to_owned(),
@@ -4738,16 +4747,9 @@ fn extract_import_segment_items(
             } else if let Some(tr_path) = find_jsonl_transcript_file(seg_dir)
                 && let Some((topic, turns, _)) = parse_jsonl_turns(&tr_path, 256 * 1024, None)
             {
-                let snippet: String = turns
-                    .iter()
-                    .take(3)
-                    .map(|t| t.text.as_str())
-                    .collect::<Vec<_>>()
-                    .join(" ")
-                    .chars()
-                    .take(160)
-                    .collect();
-                (topic.unwrap_or_else(|| import_label.clone()), snippet)
+                let title = topic.unwrap_or_else(|| import_label.clone());
+                let snippet = transcript_snippet(&title, &turns);
+                (title, snippet)
             } else if is_regular_file(&seg_dir.join(NOTE_TRANSCRIPT_FILE))
                 && let Ok((raw, _)) =
                     read_bounded_string(&seg_dir.join(NOTE_TRANSCRIPT_FILE), 256 * 1024)
@@ -5153,15 +5155,7 @@ fn extract_live_generic_items(
                 .map(|t| truncate_word_boundary(&t.text, 72, 24))
                 .unwrap_or_else(|| format!("{source_label} · {time}"))
         });
-        let snippet: String = turns
-            .iter()
-            .take(3)
-            .map(|t| t.text.as_str())
-            .collect::<Vec<_>>()
-            .join(" ")
-            .chars()
-            .take(160)
-            .collect();
+        let snippet = transcript_snippet(&title, &turns);
         let id = ItemId {
             day: day.to_owned(),
             stream: stream.to_owned(),
@@ -7800,6 +7794,43 @@ mod tests {
 
         let bare_failed = "unavailable — incomplete\\-json\\: ceiling\n";
         assert_eq!(photo_title_from_caption(bare_failed), None);
+    }
+
+    #[test]
+    fn a_transcript_preview_starts_where_its_title_stops() {
+        let turn = |text: &str| TurnRow {
+            speaker: String::new(),
+            time: String::new(),
+            clock: None,
+            text: text.to_owned(),
+        };
+        let turns = [
+            turn(
+                "the kiln has to cool all night before anyone opens the door, or the glaze will craze",
+            ),
+            turn("so tomorrow then"),
+        ];
+        let title = truncate_word_boundary(&turns[0].text, 72, 24);
+        let said = title.trim_end_matches('…').to_owned();
+        let rest = transcript_snippet(&title, &turns);
+        assert_eq!(
+            format!("{said} {rest}"),
+            format!("{} {}", turns[0].text, turns[1].text)
+        );
+        // The whole first line is the title, so the next one follows.
+        assert_eq!(transcript_snippet("so tomorrow then", &turns[1..]), "");
+        // A title cut in a script without spaces stops between two letters.
+        assert_eq!(
+            transcript_snippet("窯は一晩…", &[turn("窯は一晩冷ます")]),
+            "冷ます"
+        );
+        // A name of its own isn't the transcript's words, nor is part of one.
+        for title in ["pottery class", "the ki"] {
+            assert!(
+                transcript_snippet(title, &turns).starts_with("the kiln has"),
+                "{title}"
+            );
+        }
     }
 
     #[test]

@@ -22,6 +22,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the tiles view, the message after you press a button now shows at the bottom of the window, wherever you've scrolled. before, it appeared above your tiles and pushed them down.
 - on the suggestions view, a name with one possible match is now a yes or no question, and several names are a list you tick. the days they came up are in a section you can open.
 - on the suggestions view, each group of your journal's own suggestions now shows its 20 strongest first, with "show more" for the rest. the total at the top of the view is gone. nothing breaks if you never answer them.
+- on the suggestions view, a suggestion you answer now stays where it is until you open the view again, and says what you chose. before, the next one moved up under your finger, so a second tap could answer it by mistake.
 - on the suggestions view, a suggested facet now leaves the list after 60 days with nothing new behind it, and returns if it comes up again. each moment behind it now shows the title of its activity, when there is one.
 - on the imports view on a phone, each app or export is now one row, and a line at the top shows how many imports you have and takes you to them.
 - on the imports view, opening an import now starts with its file and how much came in. the rest is under "details".
@@ -33,7 +34,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the entities view, the two cards above the list, about names that look like an ID and possible duplicates, are gone. they appeared a few seconds late and pushed the list down. both are still in the links beside the list, as "look like an ID" and "possible duplicates".
 - on the search view, only the whole words you searched for are now highlighted. before, searching for "art" also highlighted part of "start". if your word has four or more letters and an entry has only longer words that begin with it, their beginnings are highlighted.
 - on the today view, "how this was written" now shows the words your journal wrote. before, it could say nothing was saved when your journal had kept them. the run log and the instructions are under "technical details".
+- on the search view, a result from an entry on the memories view now opens that entry, with "open in memories", and says what time it's from when your journal knows it. before, many said only the day and had no link.
+- on the search view, a result now shows the part of the entry your words are in. before, a long one showed only its beginning, so your words could be missing. when your journal wrote exactly the same thing twice about one entry, it's now shown once.
 - on the map view, each stop in a day now shows the place, its times and how long you were there. if more than one device reported that day, it says which ones were there. the rest is under "details".
+- on the map view, a photo taken during a visit is now counted in that visit, on the day, the week and the place's own page. the other photos you took at one spot in a day share one row. before, each photo was listed as a visit of its own.
+- on the map view, each visit on a place's page now says when you arrived and how long you stayed, such as "2 hr 5 min", instead of when you left.
 - a week now starts on sunday everywhere, including the requests "this week" on the agents view and searches for "this week" or "last week".
 - a stretch of time is now written the same way on the today, memories, activities, experiences, speakers and map views and in "your week", like "7:06–7:11 AM".
 - in "your week", pressing a day in the row at the top now takes you down to that day on the page, if it has anything to show.
@@ -42,6 +47,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on a tablet held sideways, the last views in the side rail could be cut off with nothing to show there were more. the bottom of the rail is now shaded while there's more below, and on some tablets the rows are closer together.
+- on the items view, a transcript's preview no longer repeats its title. it goes on from where the title stops.
+- on the map view, a place you've been to in more than one year now says the year at both ends, such as "April 2024 to December 2026".
 - on the entities view, you can open either name in a pair of possible duplicates before you decide whether to merge them. go back to the list and the pairs you checked stay checked. when you sort the list by name, the old order no longer reappears while you wait.
 - if a page times out, choose "show details" to see how long it waited and whether the answer ever started.
 - on a phone, the search box and sort menu for known voices now sit together. on the activities and experiences views, you can see a full photo without leaving the dashboard.

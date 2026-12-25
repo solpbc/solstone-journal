@@ -1421,8 +1421,9 @@ test('the week, places and a place page render from their own data', async () =>
   const place = { id: '0123456789ab', label: 'the reading room', owner_name: 'the reading room', name: 'the reading room',
     alias: 'home', hidden: false, area: { label: 'near Denver, Colorado' }, words: null, dates: 9, first: '20260929',
     last: '20261009', night_dates: 9, stays: [
-      { day: '20261008', start: { day: '20261007', clock: '21:00' }, end: { day: '20261008', clock: '07:00' }, kind: 'reported' },
-      { day: '20261009', start: { day: '20261009', clock: '12:00' }, end: { day: '20261009', clock: '13:00' }, kind: 'worked' },
+      { day: '20261005', start: { day: '20261004', clock: '18:00' }, end: { day: '20261004', clock: '19:00' }, lasted: 3600, kind: 'reported' },
+      { day: '20261007', start: { day: '20261007', clock: '21:00' }, end: { day: '20261008', clock: '07:00' }, lasted: 36000, kind: 'reported' },
+      { day: '20261009', start: { day: '20261009', clock: '12:00' }, end: { day: '20261009', clock: '13:00' }, lasted: 3600, kind: 'worked' },
     ] };
   const places = await run({ pathname: '/app/map/places', responses: { '/app/map/api/places': { places: [place] } } });
   const placesMarkup = places.elements['map-view-root'].innerHTML;
@@ -1434,11 +1435,86 @@ test('the week, places and a place page render from their own data', async () =>
   assert.ok(pageMarkup.includes('<option value="home" selected>home</option>'));
   assert.ok(pageMarkup.includes('<input type="checkbox" name="hidden">'), 'a place shown has its hide unchecked');
   const at = (dayKey, clock, shown) => page.workspace.moment({ day: dayKey, clock }, shown);
-  const rows = page.elements['map-view-root'].querySelectorAll('[data-place-stays-list] li').map((row) => row.querySelectorAll('span')[1].textContent);
+  const { duration } = page.page.JournalFormat;
+  const rows = page.elements['map-view-root'].querySelectorAll('[data-place-stays-list] li')
+    .map((row) => [row.querySelector('a').getAttribute('href'), spaced(row.querySelectorAll('span')[1].textContent)]);
   assert.deepStrictEqual(rows, [
-    `${page.page.JournalFormat.clockSpan(at('20261009', '12:00', '20261009'), at('20261009', '13:00', '20261009')).replace('–', '–\u200b')} · a stay your journal worked out`,
-    `${at('20261007', '21:00', null)}–\u200b${at('20261008', '07:00', null)}`,
-  ], 'a stay past midnight carries both its days, and a device needs no naming');
+    ['/app/map/20261009', spaced(`${at('20261009', '12:00', '20261009')} · ${duration(3600)} · a stay your journal worked out`)],
+    ['/app/map/20261007', spaced(`${at('20261007', '21:00', '20261007')} · ${duration(36000)}`)],
+    ['/app/map/20261005', spaced(`${at('20261004', '18:00', '20261005')} · ${duration(3600)}`)],
+  ], 'each says when it began and how long it went on, under the first day that lists it, and a device needs no naming');
+  assert.notStrictEqual(at('20261004', '18:00', '20261005'), at('20261005', '18:00', '20261005'), 'another day is named');
+});
+
+// Text with its no-break spaces as plain ones.
+const spaced = (text) => text.replaceAll('\u00a0', ' ');
+
+test('photos are counted in the stop they were taken in, and the rest at one spot share a row', async () => {
+  const at = (clock) => ({ utc: `2026-10-02T${clock}:00Z`, clock, day: '20261002' });
+  const visit = (device, from, to, photos) => ({ kind: 'visit', device, area: { label: 'near Denver, Colorado' },
+    arrival: at(from), departure: at(to), point: [39.75, -105.0, 40], segments: [], ...(photos ? { photos: photos.map(at) } : {}) });
+  const entries = [
+    visit(0, '09:00', '11:00', ['09:10', '10:20']),
+    visit(1, '12:00', '12:00', ['12:00', '12:40', '13:30']),
+    visit(1, '15:00', '15:00', ['15:00']),
+    visit(0, '16:00', '17:00'),
+  ];
+  const devices = [{ phrase: 'your iphone', word: 'iphone', platform: 'ios', readings: 0, visits: 2 },
+    { phrase: 'a photo', word: 'photo', word_key: 'photo', platform: 'photo', readings: 0, visits: 6 }];
+  const week = { start: '20260927', previous: '20260920', next: '20261004',
+    days: [{ day: '20261002', readings: 0, devices: ['iphone', 'photo'], items: entries }] };
+  const pages = {
+    day: ['/app/map/20261002', '/app/map/api/day/20261002', { day: '20261002', journal_has_location: true, devices, entries, map: null }, '[data-map-entry]'],
+    week: ['/app/map/week/20261002', '/app/map/api/week/20261002', week, '.map-week-items li'],
+  };
+  for (const [name, [pathname, url, answer, row]] of Object.entries(pages)) {
+    const { elements, page, workspace } = await run({ pathname, responses: { [url]: answer } });
+    const i18n = page.JournalI18n;
+    const said = (count) => i18n.render('journal.window.map.count.photo', [['quantity', i18n.cardinalQuantity(count)], ['count', String(count)]]);
+    const over = i18n.render('journal.window.map.count.photo.over', [['quantity', i18n.cardinalQuantity(3)], ['count', '3'], ['duration', page.JournalFormat.duration(90 * 60)]]);
+    const one = i18n.render('journal.window.map.window.explanation.from.a.photo');
+    const root = elements['map-view-root'];
+    const rows = root.querySelectorAll(row).map((one) => spaced(shownText(one)));
+    assert.strictEqual(rows.length, 4, name);
+    assert.ok(rows[0].includes(said(2)), `${name}: ${rows[0]}`);
+    assert.ok(rows[1].includes(over) && !rows[1].includes(one), `${name}: ${rows[1]}`);
+    assert.ok(rows[1].includes(spaced(workspace.moment(at('12:00'), '20261002'))), `${name}: at the first one's time`);
+    assert.ok(rows[2].includes(one), `${name}: ${rows[2]}`);
+    assert.ok(![said(1), said(2), said(3), one].some((words) => rows[3].includes(words)), `${name}: ${rows[3]}`);
+    if (name === 'week') assert.strictEqual(root.querySelectorAll('.map-strip [data-kind]').length, 6, 'the bar marks each photo');
+  }
+});
+
+test('a place counts the photos taken there and never says how long they were a visit', async () => {
+  const at = (day, clock) => ({ day, clock });
+  const stay = (day, from, to, more) => ({ day, start: at(day, from), end: at(day, to), ...more });
+  const place = { id: '0123456789ab', label: 'the reading room', hidden: false, area: null, words: null, dates: 3, night_dates: 0,
+    first: '20251003', last: '20261003', stays: [
+      stay('20261001', '09:00', '09:00', { kind: 'photo', lasted: 0, photos: 1 }),
+      stay('20261002', '09:00', '10:30', { kind: 'photo', lasted: 5400, photos: 4 }),
+      stay('20261003', '09:00', '11:00', { kind: 'reported', lasted: 7200, photos: 2 }),
+    ] };
+  const { elements, page, workspace } = await run({ pathname: '/app/map/place/0123456789ab', responses: { '/app/map/api/place/0123456789ab': place } });
+  const i18n = page.JournalI18n;
+  const { duration } = page.JournalFormat;
+  const counted = (id, count, more = []) => i18n.render(id, [['quantity', i18n.cardinalQuantity(count)], ['count', String(count)], ...more]);
+  const nine = spaced(workspace.moment(at('20261001', '09:00'), '20261001'));
+  const rows = elements['map-view-root'].querySelectorAll('[data-place-stays-list] li').map((row) => spaced(row.querySelectorAll('span')[1].textContent));
+  assert.deepStrictEqual(rows, [
+    `${nine} · ${duration(7200)} · ${counted('journal.window.map.count.photo', 2)}`,
+    `${nine} · ${counted('journal.window.map.count.photo.over', 4, [['duration', duration(5400)]])}`,
+    `${nine} · ${i18n.render('journal.window.map.window.explanation.from.a.photo')}`,
+  ]);
+});
+
+test('a place known in two years says the year at both ends', async () => {
+  const place = { id: '0123456789ab', label: 'the reading room', hidden: false, area: null, words: null, dates: 3, night_dates: 0, stays: [] };
+  const said = async (first, last) => (await run({
+    pathname: '/app/map/places', responses: { '/app/map/api/places': { places: [{ ...place, first, last }] } },
+    journalFormat: { month: (key, { withYear = false } = {}) => `${key}${withYear ? ' with its year' : ''}` },
+  })).elements['map-view-root'].innerHTML;
+  assert.ok((await said('20251230', '20260102')).includes('202512 with its year to 202601 with its year'));
+  assert.ok((await said('20260130', '20260302')).includes('202601 to 202603'));
 });
 
 test('a place says its days, nights and months in one line, and how nights are counted once a page', async () => {
@@ -2322,7 +2398,7 @@ test('photo visits, open visit times, multi-device week rows, and place stay pag
   const placeRes = await run({ pathname: '/app/map/place/0123456789ab', responses: { '/app/map/api/place/0123456789ab': busyPlace } });
   const placeMarkup = placeRes.elements['map-view-root'].innerHTML;
   const nineClock = placeRes.workspace.moment({ day: '20261001', clock: '09:00' }, '20261001');
-  assert.ok(placeMarkup.includes(`${nineClock} · from a photo`), 'photo stay on place page shows single time and photo label');
+  assert.ok(spaced(placeMarkup).includes(`${spaced(nineClock)} · from a photo`), 'photo stay on place page shows single time and photo label');
   assert.ok(placeMarkup.includes('from a check-in'), 'check-in on place page has its own label');
   assert.ok(placeMarkup.includes(`<span>from ${nineClock}</span>`), 'open stay uses plain wording');
   const more = placeRes.elements['map-view-root'].querySelector('[data-place-stays-more]');
@@ -3083,7 +3159,7 @@ test('clock formatting delegates to JournalFormat.segmentTimeOfDay across day, p
     id: '0123456789ab', label: 'the reading room', owner_name: 'the reading room', name: 'the reading room',
     alias: 'home', hidden: false, area: { label: 'near Denver, Colorado' }, words: null, dates: 1, first: '20261009',
     last: '20261009', night_dates: 1,
-    stays: [{ day: '20261009', start: { day: '20261009', clock: '14:00' }, end: { day: '20261009', clock: '21:00' }, kind: 'reported' }],
+    stays: [{ day: '20261009', start: { day: '20261009', clock: '14:00' }, end: { day: '20261009', clock: '21:00' }, lasted: 25200, kind: 'reported' }],
   };
   const placeRes = await run({
     pathname: '/app/map/place/0123456789ab',
@@ -3091,7 +3167,7 @@ test('clock formatting delegates to JournalFormat.segmentTimeOfDay across day, p
     journalFormat,
   });
   const placeMarkup = placeRes.elements['map-view-root'].innerHTML;
-  assert.ok(placeMarkup.includes('2:00–\u200b9:00\u00a0PM'), placeMarkup);
+  assert.ok(spaced(placeMarkup).includes(`2:00 PM · ${placeRes.page.JournalFormat.duration(25200)}`), placeMarkup);
 
   const monthData = makeMonth({
     '20261002': {

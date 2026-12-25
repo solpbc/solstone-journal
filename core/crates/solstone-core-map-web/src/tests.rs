@@ -879,10 +879,12 @@ async fn an_overnight_stay_two_devices_reported_is_one_row_with_both_its_dates()
     assert_eq!(
         place["stays"],
         json!([{
-            "day": "20261003",
+            "day": "20261001",
             "start": {"day": "20261001", "clock": "21:01"},
             "end": {"day": "20261003", "clock": "07:00"},
+            "lasted": 122_340,
             "kind": "reported",
+            "photos": 0,
         }])
     );
 

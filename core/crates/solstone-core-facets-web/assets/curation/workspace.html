@@ -168,16 +168,8 @@
   scroll-margin: 16px;
 }
 
-.curation-outcomes {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
-}
-
-.curation-outcome {
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
-  padding: 0.8em;
+.curation-answered {
+  box-sizing: border-box;
   background: var(--cream-bright);
 }
 
@@ -334,7 +326,7 @@
 .sg-people{list-style:none;margin:0;padding:0;display:grid;gap:.3em}.sg-people strong{font-weight:650;overflow-wrap:anywhere}.sg-person-meta{display:block;color:var(--ink-faint);font-size:.88em;line-height:1.4}
 .sg-keep{display:flex;flex-wrap:wrap;gap:.2em 1.2em}.sg-keep-option{display:inline-flex;align-items:center;gap:.5em;min-height:44px;cursor:pointer;overflow-wrap:anywhere}.sg-keep-option input{width:1.1em;height:1.1em;margin:0;accent-color:var(--orange);flex:none}
 .sg-edit label{display:block;font-weight:650;font-size:.92em;margin:1em 0 .35em}.sg-edit textarea,.sg-edit input{width:100%;box-sizing:border-box;border:1px solid var(--hairline-2);border-radius:8px;padding:.6em .7em;font:inherit;background:var(--paper);color:var(--ink);line-height:1.5}.sg-edit textarea{min-height:7.5em;resize:vertical}.sg-hint{margin:.35em 0 0;color:var(--ink-faint);font-size:.88em}
-.sg-receipt{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;border:1px solid var(--hairline);border-radius:8px;background:var(--cream-bright);padding:.6em 1em}.sg-receipt p{margin:0;flex:1;min-width:12em;line-height:1.45}.sg-receipt .curation-item-error{flex-basis:100%}.sg-updating{color:var(--ink-faint)}
+.sg-receipt{display:flex;align-items:center;align-content:flex-start;gap:.8em;flex-wrap:wrap;border:1px solid var(--hairline);border-radius:8px;background:var(--cream-bright);padding:.6em 1em}.sg-receipt p{margin:0;flex:1;min-width:12em;line-height:1.45}.sg-receipt .curation-item-error{flex-basis:100%}.sg-updating{color:var(--ink-faint)}
 .sg-stale{border-left:3px solid var(--warn)}.sg-stale-lead{margin:.8em 0 0;line-height:1.5}.sg-chip{font-size:.75em;font-weight:600;border-radius:999px;padding:1px 8px;background:var(--warn-wash);color:var(--ink);margin-left:.4em;vertical-align:.12em}
 .sg-earlier{border-top:1px solid var(--hairline);padding-top:.4em}.sg-earlier>summary{cursor:pointer;color:var(--ink-soft);font-weight:600;min-height:44px;display:flex;align-items:center}.sg-earlier ul{list-style:none;margin:0;padding:0}.sg-earlier li{display:flex;gap:.8em;align-items:baseline;flex-wrap:wrap;padding:.55em 0;border-top:1px solid var(--hairline);line-height:1.4}.sg-earlier li:first-child{border-top:0}.sg-earlier .what{flex:1;min-width:14em}.sg-earlier .meta{color:var(--ink-faint);font-size:.88em}.sg-earlier a{color:var(--orange-text-aa);text-underline-offset:2px;display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:640px){.curation-group>summary{padding:14px 12px}.curation-group-items{padding:0 0 8px;gap:0}.curation-group-items .curation-item{border:0;border-top:1px solid var(--hairline);border-radius:0;padding:14px 12px}.curation-group-lead{padding:0 12px 14px}.curation-speaker-pair-samples ul{padding-left:0;list-style:none}.curation-listen-btn{width:auto}.sg-grid{grid-template-columns:1fr;gap:.15em}.sg-grid dd{margin-bottom:.6em}.sg-lines{grid-template-columns:auto minmax(0,1fr)}.sg-lines .who,.sg-lines .said{grid-column:2}.sg-open{margin-left:0;justify-content:center}}
@@ -883,10 +875,7 @@ window.CUR_COPY = CUR_COPY;
     else lead.textContent = agentsWaiting === 0 ? CUR_COPY.CUR_EMPTY_STATE : '';
   }
 
-  function renderState(payload, preserveOutcomes = false) {
-    const savedOutcomes = preserveOutcomes
-      ? Array.from(root.querySelector('[data-curation-outcomes]')?.children || [])
-      : [];
+  function renderState(payload) {
     CUR_COPY = payload.copy || {};
     window.CUR_COPY = CUR_COPY;
     curationFacetTitles = payload.facet_titles || {};
@@ -901,8 +890,10 @@ window.CUR_COPY = CUR_COPY;
     const before = new Map(itemsIn(root).map((item) => [idOf(item), item]));
     const agentsBefore = root.querySelector('[data-review-group="agents"]');
     const open = new Set((payload.facet_items || []).map((item) => item.key));
-    const receipts = Array.from(root.querySelectorAll('[data-facet-receipt]'))
-      .filter((receipt) => !receipt.dataset.answered && !facetKeys(receipt).some((key) => open.has(key)));
+    const answered = answeredPlaces()
+      .filter(({box}) => !box.matches('[data-facet-receipt]')
+        || (!box.dataset.answered && !facetKeys(box).some((key) => open.has(key))));
+    const keep = (key) => answered.some((place) => place.group === key);
     const held = root.contains(document.activeElement) ? document.activeElement : null;
     markup = {};
     rest = {};
@@ -911,25 +902,22 @@ window.CUR_COPY = CUR_COPY;
       root.innerHTML = `
         <h1 class="page-title" tabindex="-1">${escapeHtml(CUR_COPY.CUR_HEADING)}</h1>
         <p class="curation-lead" data-review-lead></p>
-        <div class="curation-outcomes" data-curation-outcomes></div>
         <div class="curation-list" data-curation-list>
           ${agentGroup}
-          ${reviewGroup('facet', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.facet.suggestions'), facetRows, {lead: window.JournalI18n.render('journal.window.facets.curation.facet.create.scope'), keep: receipts.length > 0})}
-          ${reviewGroup('ambiguity', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.names.to.clarify'), ambiguityGroups)}
-          ${reviewGroup('speaker', window.JournalI18n.render('journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names'), speakerItems)}
-          ${reviewGroup('pair', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices'), speakerCandidatePairItems)}
-          ${reviewGroup('set_aside', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.automatic.review'), setAsideItems, {subtitle: window.JournalI18n.render('journal.window.facets.curation.set.aside.subtitle')})}
+          ${reviewGroup('facet', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.facet.suggestions'), facetRows, {lead: window.JournalI18n.render('journal.window.facets.curation.facet.create.scope'), keep: keep('facet')})}
+          ${reviewGroup('ambiguity', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.names.to.clarify'), ambiguityGroups, {keep: keep('ambiguity')})}
+          ${reviewGroup('speaker', window.JournalI18n.render('journal.window.facets.curation.window.explanation.possible.duplicate.speaker.names'), speakerItems, {keep: keep('speaker')})}
+          ${reviewGroup('pair', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.possible.duplicate.voices'), speakerCandidatePairItems, {keep: keep('pair')})}
+          ${reviewGroup('set_aside', window.JournalI18n.render('journal.window.facets.curation.suggestion.display.text.automatic.review'), setAsideItems, {subtitle: window.JournalI18n.render('journal.window.facets.curation.set.aside.subtitle'), keep: keep('set_aside')})}
         </div>
       `;
-      const outcomes = root.querySelector('[data-curation-outcomes]');
-      savedOutcomes.forEach((outcome) => outcomes?.appendChild(outcome));
       root.querySelectorAll('[data-review-group]').forEach(group => {
         itemsIn(group).forEach((item, index) => {
           drawnFrom.set(item, markup[group.dataset.reviewGroup]?.[index]);
           keepItem(before.get(idOf(item)), item);
         });
-        if (group.dataset.reviewGroup === 'facet') group.querySelector('.curation-group-items').prepend(...receipts);
-        if (group.dataset.reviewGroup === 'agents') window.CurationAgentSuggestions.keep(agentsBefore, group);
+        putBack(group, answered.filter((place) => place.group === group.dataset.reviewGroup));
+        if (group.dataset.reviewGroup === 'agents') window.CurationAgentSuggestions.keep(agentsBefore, group, cardAfter);
         if (group.open && group.dataset.reviewGroup === 'pair') hydratePairAudio(group);
         group.addEventListener('toggle', () => {
           if (group.open) {
@@ -995,7 +983,7 @@ window.CUR_COPY = CUR_COPY;
     // The return that is on draws it, once.
     if (returned) return returned.drawn;
     const payload = await readShown();
-    if (payload) renderState(payload, true);
+    if (payload) renderState(payload);
   }
 
   async function loadInitialState() {
@@ -1024,7 +1012,7 @@ window.CUR_COPY = CUR_COPY;
     for (const look of [...unsure.values()]) await look().catch(() => {});
     const payload = await (mine.state ||= readShown());
     if (returned === mine) returned = null;
-    if (payload) renderState(payload, true);
+    if (payload) renderState(payload);
   }
 
   loadInitialState();
@@ -1191,15 +1179,26 @@ window.CUR_COPY = CUR_COPY;
       .filter((control) => control.dataset.action !== 'pair-sample-listen');
   }
 
-  // One choice at a time on a suggestion.
+  // One choice at a time on a suggestion. It keeps its height until it is
+  // answered, also as the names on it are saved one by one.
   function startAction(button) {
     clearError(button);
+    const item = itemFor(button);
+    if (item) {
+      keepHeight(item, item);
+      item.dataset.saving = 'true';
+    }
     choicesOf(button).filter((control) => !control.disabled).forEach((control) => setBusy(control, true));
   }
 
   function endAction(button) {
     choicesOf(button).filter((control) => control.dataset.busy === 'true').forEach((control) => setBusy(control, false));
-    syncAmbiguityGroupButtons(itemFor(button));
+    const item = itemFor(button);
+    if (item) {
+      item.style.minHeight = '';
+      delete item.dataset.saving;
+    }
+    syncAmbiguityGroupButtons(item);
   }
 
   function ambiguityErrorMessage(err) {
@@ -1409,25 +1408,89 @@ window.CUR_COPY = CUR_COPY;
       || root.querySelector('h1'))?.focus({preventScroll: true});
   }
 
-  function removeItem(item) {
+  function removeItem(item, told) {
     // Drawn again meanwhile, the page is without it already.
     if (!item.isConnected) return;
     const group = item.closest('[data-review-group]');
     const at = itemsIn(group).indexOf(item);
-    const beside = group.nextElementSibling || group.previousElementSibling;
     item.dataset.removing = 'true';
-    item.remove();
+    item.replaceWith(answeredCard(item, told));
     refill(group);
-    const over = !itemsIn(group).length && !group.querySelector(`[data-facet-receipt], ${MORE_BUTTON}`);
-    if (over) group.remove();
     refreshGroupCounts();
-    focusAfter(over ? beside : group, over ? -1 : at);
+    focusAfter(group, at);
+  }
+
+  // An answered suggestion keeps its place and its height until the page is
+  // opened again, with what the owner chose where its buttons were. Most answers
+  // can't be taken back, so no other question may move up under the finger.
+  function answeredCard(item, told) {
+    const box = document.createElement('div');
+    box.className = 'curation-item curation-answered';
+    box.setAttribute('data-answered-card', '');
+    keepHeight(box, item);
+    const question = document.createElement('p');
+    question.className = 'curation-body';
+    question.textContent = (item.querySelector('.curation-body')?.textContent || '').trim();
+    const said = document.createElement('p');
+    said.setAttribute('role', 'status');
+    said.textContent = told;
+    box.appendChild(question);
+    box.appendChild(said);
+    return box;
+  }
+
+  function keepHeight(box, item) {
+    if (item.offsetHeight) box.style.minHeight = `${item.offsetHeight}px`;
+  }
+
+  // What the owner chose, in the words of the button they pressed.
+  function toldChoice(button) {
+    return window.JournalI18n.render('journal.window.facets.curation.answered.choice', [['choice', button.textContent.trim()]]);
+  }
+
+  // Each answered card on the page, with the suggestions beside it. One answered
+  // in part is asked again right under what was saved, and one whose answer is
+  // still out waits in its place for the reply.
+  function answeredPlaces() {
+    const open = (card) => card.matches('[data-curation-item], [data-review-history]');
+    return Array.from(root.querySelectorAll('[data-review-group]')).flatMap((group) => {
+      const cards = Array.from(group.querySelector('.curation-group-items')?.children || []);
+      return cards.flatMap((card, index) => {
+        const {told} = card.dataset;
+        delete card.dataset.told;
+        const waiting = !told && open(card) && card.dataset.saving === 'true';
+        if (!told && !waiting && !card.matches('[data-answered-card], [data-facet-receipt]')) return [];
+        const before = cards.slice(0, index).filter(open).map(idOf);
+        const after = cards.slice(told ? index : index + 1).filter(open).map(idOf);
+        return [{group: group.dataset.reviewGroup, box: told ? answeredCard(card, told) : card, waiting, before, after}];
+      });
+    });
+  }
+
+  // The card on the page now that comes after one that was between these. With
+  // none of those after it left, what is new comes after it too.
+  function cardAfter(cards, id, {before, after}) {
+    const last = cards.findLastIndex((card) => before.includes(id(card)));
+    return cards.find((card) => after.includes(id(card))) || cards[last + 1];
+  }
+
+  function putBack(group, places) {
+    const items = itemsIn(group);
+    const more = group.querySelector(MORE_BUTTON);
+    const ids = items.map(idOf);
+    places.forEach(({box, waiting, before, after}) => {
+      if (waiting && ids.includes(idOf(box))) return;
+      const next = cardAfter(items, idOf, {before, after}) || more;
+      if (next) next.insertAdjacentElement('beforebegin', box);
+      else group.querySelector('.curation-group-items').appendChild(box);
+    });
   }
 
   // Answering here draws the page again, so the group the owner was in takes
   // the keyboard back.
-  async function refreshAfterAnswer(button, reviewGroupKey) {
+  async function refreshAfterAnswer(button, reviewGroupKey, told = '') {
     const scope = itemFor(button) || button.closest('[data-facet-receipt]');
+    if (told) scope.dataset.told = told;
     const at = itemsIn(scope.closest('[data-review-group]')).indexOf(scope);
     scope.dataset.answered = 'true';
     try {
@@ -1436,7 +1499,9 @@ window.CUR_COPY = CUR_COPY;
       window.logError?.(err, {context: 'curation-refresh-after-answer'});
       // It is answered; only the page couldn't be drawn from it.
       delete scope.dataset.answered;
+      const tall = scope.style.minHeight;
       endAction(button);
+      scope.style.minHeight = tall;
       showError(button, window.JournalI18n.render('journal.window.facets.curation.visible.text.could.not.load.suggestions'));
       return;
     }
@@ -1458,6 +1523,7 @@ window.CUR_COPY = CUR_COPY;
     receipt.setAttribute('data-facet-receipt', '');
     receipt.setAttribute('data-name-keys', item.dataset.dismissedKeys);
     receipt.setAttribute('role', 'status');
+    keepHeight(receipt, item);
     receipt.innerHTML = `<p>${window.JournalI18n.renderHtml('journal.window.facets.curation.facet.dismissed.receipt', [['facet_name', String(item.dataset.facetName)]])}</p><button class="curation-button" type="button" data-action="facet-restore">${window.JournalI18n.renderHtml('journal.window.facets.curation.suggestions.undo')}</button>`;
     item.replaceWith(receipt);
     refill(receipt.closest('[data-review-group]'));
@@ -1479,7 +1545,7 @@ window.CUR_COPY = CUR_COPY;
       if (left.length) {
         item.dataset.nameKey = left[0];
         item.querySelector('.curation-body').innerHTML = facetQuestionHtml(groupFacetItems(left.map((other) => facetItems.get(other)))[0]);
-      } else if (item.dataset.created) removeItem(item);
+      } else if (item.dataset.created) removeItem(item, toldChoice(button));
       else showFacetReceipt(item);
       return !value?.dismissed;
     });
@@ -1504,31 +1570,6 @@ window.CUR_COPY = CUR_COPY;
     const set = (button, off) => { if (button.dataset.busy !== 'true') button.disabled = off; };
     matches.forEach((button) => set(button, !ticked));
     set(card.querySelector('button[data-action="ambiguity-dismiss"]'), matches.length > 1 ? !ticked : ticked);
-  }
-
-  function appendStatusOutcome(message) {
-    const outcomes = root.querySelector('[data-curation-outcomes]');
-    if (!outcomes || !message) return;
-    const row = document.createElement('div');
-    row.className = 'curation-outcome';
-    row.setAttribute('role', 'status');
-    row.setAttribute('aria-live', 'polite');
-    const text = document.createElement('span');
-    text.textContent = message;
-    row.appendChild(text);
-    outcomes.prepend(row);
-  }
-
-  function appendMergeOutcome(mergeId, label) {
-    const outcomes = root.querySelector('[data-curation-outcomes]');
-    if (!outcomes) return;
-    const row = document.createElement('div');
-    row.className = 'curation-outcome';
-    if (typeof mergeId === 'string' && mergeId.length > 0) row.dataset.mergeId = mergeId;
-    const text = document.createElement('span');
-    text.textContent = label || CUR_COPY.CUR_ENTITY_MERGE_ACTION;
-    row.appendChild(text);
-    outcomes.appendChild(row);
   }
 
   const agentTools = {onChange: refreshGroupCounts, reload: reloadAgentSuggestions, choose};
@@ -1692,21 +1733,17 @@ window.CUR_COPY = CUR_COPY;
         check: () => fresh(AMBIGUITIES),
         shown: clarified(memberIds, (row) => row.status === 'resolved' && row.resolved_entity_id === entityId)
       }), () => {
-        // Said once, also when the page has to be read again by a second press.
-        if (card.dataset.told !== memberIds.join(' ')) {
-          card.dataset.told = memberIds.join(' ');
-          appendStatusOutcome(remainingQuestions > 0
-            ? window.JournalI18n.render('journal.window.facets.curation.ambiguity.resolved.partial', [
-                ...curationCount(resolvedQuestions, undefined, 'resolved'),
-                ...curationCount(remainingQuestions, undefined, 'remaining'),
-                ['candidate_name', candidateName],
-              ])
-            : window.JournalI18n.render('journal.window.facets.curation.ambiguity.resolved.receipt', [
-                ...curationCount(resolvedQuestions, undefined, 'resolved'),
-                ['candidate_name', candidateName],
-              ]));
-        }
-        refreshAfterAnswer(button, 'ambiguity');
+        const told = remainingQuestions > 0
+          ? window.JournalI18n.render('journal.window.facets.curation.ambiguity.resolved.partial', [
+              ...curationCount(resolvedQuestions, undefined, 'resolved'),
+              ...curationCount(remainingQuestions, undefined, 'remaining'),
+              ['candidate_name', candidateName],
+            ])
+          : window.JournalI18n.render('journal.window.facets.curation.ambiguity.resolved.receipt', [
+              ...curationCount(resolvedQuestions, undefined, 'resolved'),
+              ['candidate_name', candidateName],
+            ]);
+        refreshAfterAnswer(button, 'ambiguity', told);
       }, {refuse: (err) => showError(button, ambiguityErrorMessage(err))});
       return;
     }
@@ -1723,7 +1760,7 @@ window.CUR_COPY = CUR_COPY;
         shown: (read) => (target.target === 'ambiguity'
           ? read.ambiguity_cards.some((card) => card.members.some((row) => row.ambiguity_id === target.ambiguity_id))
           : !read.set_aside_merge_candidates.some((row) => ['facet', 'source_slug', 'target_slug'].every((field) => row[field] === target[field])))
-      }), () => refreshAfterAnswer(button, 'set_aside'));
+      }), () => refreshAfterAnswer(button, 'set_aside', toldChoice(button)));
       return;
     }
 
@@ -1747,7 +1784,7 @@ window.CUR_COPY = CUR_COPY;
       }), (id) => {
         // The last one stays named, for a press after a read that failed.
         if (memberIdsOf(names).length === 1) {
-          refreshAfterAnswer(button, 'ambiguity');
+          refreshAfterAnswer(button, 'ambiguity', toldChoice(button));
           return;
         }
         const name = names.find((one) => memberIdsOf([one]).includes(id));
@@ -1813,8 +1850,7 @@ window.CUR_COPY = CUR_COPY;
         // keeps. The suggestion then stays open.
         shown: (read) => read.merge === 'open' && !read.open
       }), (key, data) => {
-        appendMergeOutcome(data?.merge_id, data?.candidate?.target_label || item.dataset.targetName || key);
-        removeItem(item);
+        removeItem(item, window.JournalI18n.render('journal.window.facets.curation.answered.merged', [['name', data?.candidate?.target_label || item.dataset.targetName || key]]));
       }, {refuse: (err) => showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED)});
       return;
     }
@@ -1829,7 +1865,7 @@ window.CUR_COPY = CUR_COPY;
         refused: [400],
         check: () => readNames(payload),
         shown: (read) => !read.merge && !read.open
-      }), () => removeItem(item));
+      }), () => removeItem(item, toldChoice(button)));
       return;
     }
 
@@ -1864,8 +1900,7 @@ window.CUR_COPY = CUR_COPY;
         shown: () => false,
         left: (state) => !state.speaker_candidate_pair_items.some((pair) => pair.key === key)
       }), () => {
-        if (combine) appendMergeOutcome(null, window.JournalI18n.render('journal.window.facets.curation.pair.combined.receipt'));
-        removeItem(item);
+        removeItem(item, combine ? window.JournalI18n.render('journal.window.facets.curation.pair.combined.receipt') : toldChoice(button));
       }, {refuse: (err) => (combine ? showMutationError(item, button, err, CUR_COPY.CUR_ACTION_FAILED) : showError(button, plainReason(err)))});
     }
   });

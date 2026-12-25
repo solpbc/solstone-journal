@@ -2471,6 +2471,10 @@ journal.window.facets.curation.facet.create.scope = part of your journal doesn't
 
 journal.window.facets.curation.list.items = { $preceding_items } and { $last_item }
 
+journal.window.facets.curation.answered.choice = you chose: { $choice }
+
+journal.window.facets.curation.answered.merged = merged into { $name }.
+
 journal.window.facets.curation.pair.combined.receipt = combined into one voice.
 
 journal.window.facets.curation.pair.confirm.action = combine voices
@@ -4756,6 +4760,16 @@ journal.window.map.count.day = { $quantity ->
 journal.window.map.count.night = { $quantity ->
     [one] { $count } night
    *[other] { $count } nights
+}
+
+journal.window.map.count.photo = { $quantity ->
+    [one] { $count } photo
+   *[other] { $count } photos
+}
+
+journal.window.map.count.photo.over = { $quantity ->
+    [one] { $count } photo over { $duration }
+   *[other] { $count } photos over { $duration }
 }
 
 journal.window.map.count.reading = { $quantity ->
@@ -13153,7 +13167,7 @@ journal.window.search.link.entity = open entity
 
 journal.window.search.link.map = open on the map
 
-journal.window.search.link.transcript = open transcript
+journal.window.search.link.transcript = open in memories
 
 journal.window.search.link.week = open that week →
 

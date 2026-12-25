@@ -309,6 +309,7 @@ fn search_response_with_index_in(
         BTreeMap::new()
     };
     let mut day_results = Vec::new();
+    let mut folded_in_all = 0_u64;
     let mut source_checks = std::collections::BTreeMap::new();
     let mut projections = if owner_view && locale != ENGLISH {
         localized_hit_text(journal_root, &day_hits_vec, locale)
@@ -324,6 +325,8 @@ fn search_response_with_index_in(
         .then(|| open_own_memory_index(journal_root, std::time::Duration::from_secs(1)).ok())
         .flatten();
     for ((day, total), (_hit_day, hits)) in page.into_iter().zip(day_hits_vec) {
+        let mut said_already = std::collections::BTreeSet::new();
+        let mut folded = 0_u64;
         let results = hits
             .into_iter()
             .filter_map(|hit| {
@@ -369,6 +372,19 @@ fn search_response_with_index_in(
                 } else {
                     search_display_text(&hit.metadata.path, &hit.text)
                 };
+                let display_text = if owner_view {
+                    owner_excerpt(&hit.metadata.path, display_text, &request.query)
+                } else {
+                    display_text
+                };
+                // Two outputs of one moment can say the same thing.
+                if owner_view
+                    && let Some(said) = said_in_moment(&hit.metadata.path, &display_text)
+                    && !said_already.insert(said)
+                {
+                    folded += 1;
+                    return None;
+                }
                 let agent_label = if sense.is_some() {
                     if is_sense_list { text(locale, "journal.window.search.hit.names") } else { String::new() }
                 } else {
@@ -380,7 +396,7 @@ fn search_response_with_index_in(
                 // the stored record becomes the excerpt, and sending it again
                 // as `record` printed the same JSON twice on one card.
                 let (excerpt, excerpt_is_record) =
-                    excerpt_html(&display_text, readable.as_ref(), &request.query);
+                    excerpt_html(&display_text, readable.as_ref(), &request.query, owner_view);
                 let week_url = week_link(
                     journal_root,
                     &hit.metadata.agent,
@@ -438,6 +454,9 @@ fn search_response_with_index_in(
                     // Tentative: the journal's guess at who or what was meant.
                     hit_obj["possible_name"] = Value::Bool(true);
                 }
+                if owner_view && let Some(time) = moment_time(&hit.metadata.path, &hit.text) {
+                    hit_obj["time"] = Value::String(time);
+                }
                 if let Some(offset_ms) = hit.metadata.group_offset_ms {
                     let segment =
                         solstone_core_format::content::screen_text::screen_text_segment(&hit.metadata.path);
@@ -454,7 +473,7 @@ fn search_response_with_index_in(
                     }
                 }
                 if hit.metadata.path.ends_with("/glow.json"){
-                    glow_hit(&mut hit_obj,&hit.metadata.path,&hit.text,&request.query,locale)?;
+                    glow_hit(&mut hit_obj,&hit.metadata.path,&hit.text,&request.query,locale,owner_view)?;
                 }
                 if let Some((creation_label, origin)) = memory {
                     hit_obj["creation_label"] = Value::String(creation_label);
@@ -466,6 +485,8 @@ fn search_response_with_index_in(
                 Some(hit_obj)
             })
             .collect::<Vec<_>>();
+        let total = total.saturating_sub(folded);
+        folded_in_all += folded;
         day_results.push(json!({
             "day": day,
             "date": format_date(&day),
@@ -474,6 +495,12 @@ fn search_response_with_index_in(
             "results": results,
         }));
     }
+    // With every day on this page, the count at the top is the days' own.
+    let total = if day_results.len() == total_days {
+        total.saturating_sub(folded_in_all)
+    } else {
+        total
+    };
     let mut body = json!({
         "total": total,
         "total_days": total_days,
@@ -560,7 +587,14 @@ fn named_entities(
     named.into_iter().take(SHOWN).map(|(_, row)| row).collect()
 }
 
-fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str, locale: &str) -> Option<()> {
+fn glow_hit(
+    hit: &mut Value,
+    path: &str,
+    line: &str,
+    query: &str,
+    locale: &str,
+    owner_view: bool,
+) -> Option<()> {
     let mut parts = path.trim_start_matches("chronicle/").split('/');
     let (day, stream, key) = (parts.next()?, parts.next()?, parts.next()?);
     if !solstone_core_format::GLOW_ENABLED
@@ -589,7 +623,7 @@ fn glow_hit(hit: &mut Value, path: &str, line: &str, query: &str, locale: &str) 
     hit["segment"] = json!(key);
     hit["stream"] = json!(stream);
     hit["glow_url"] = json!(format!("/app/memories/{day}?stream={stream}#{key}"));
-    hit["text"] = json!(excerpt_html(content, None, query).0);
+    hit["text"] = json!(excerpt_html(content, None, query, owner_view).0);
     hit["record"] = Value::Null;
     hit.as_object_mut()?.remove("minute");
     Some(())
@@ -604,6 +638,7 @@ fn glow_search_owner_hit() {
         "[glow 00:00:02 +4000ms owner typed] café <script>",
         "café",
         ENGLISH,
+        true,
     );
     if !solstone_core_format::GLOW_ENABLED {
         assert!(
@@ -639,6 +674,7 @@ fn glow_search_owner_hit() {
         "[glow 23:59:58 +0ms owner tapped from watch] i'm with Maya",
         "Maya",
         ENGLISH,
+        true,
     )
     .unwrap();
     assert_eq!(tapped_hit["modality"], "tapped");
@@ -759,6 +795,126 @@ async fn entry_api(
     locale: &'static str,
 ) -> Response {
     entry_response(journal_root, query, locale, true).await
+}
+
+/// The day, stream and segment key of the moment a file was recorded in. An
+/// older journal's segments sit right under their day.
+fn moment(path: &str) -> Option<(&str, Option<&str>, &str)> {
+    let mut parts = path.strip_prefix("chronicle/").unwrap_or(path).split('/');
+    let day = parts.next().filter(|day| is_day_key(day))?;
+    // A segment's folder can carry more than its key.
+    let is_key = |name: &str| {
+        solstone_core_format::segment::segment_key(name).is_some_and(|key| name.starts_with(&key))
+    };
+    let first = parts.next()?;
+    let second = parts.next()?;
+    if parts.next().is_some() && is_key(second) {
+        Some((day, Some(first), second))
+    } else {
+        is_key(first).then_some((day, None, first))
+    }
+}
+
+/// When an entry happened on the recording device's clock: a spoken line's own
+/// time, else its moment's start. An import's key can be a stand-in for a time
+/// its source never gave, and a saved memory isn't a moment.
+fn moment_time(path: &str, text: &str) -> Option<String> {
+    let (_, stream, key) = moment(path)?;
+    if let Some((time, _)) = spoken_line(path, text) {
+        return Some(time.to_owned());
+    }
+    if stream.is_some_and(|name| name.starts_with("import.") || name.starts_with("agent-memory-")) {
+        return None;
+    }
+    let clock = solstone_core_format::segment::segment_parse(key)?.clock()?;
+    Some(clock.strftime("%H:%M:%S").to_string())
+}
+
+/// A spoken line's time and its words, from `[HH:MM:SS] words`.
+fn spoken_line<'a>(path: &str, text: &'a str) -> Option<(&'a str, &'a str)> {
+    if !path.ends_with("audio.jsonl") {
+        return None;
+    }
+    let (time, words) = text.strip_prefix('[')?.split_once(']')?;
+    let clock = time.len() == 8
+        && time.bytes().enumerate().all(|(at, byte)| {
+            if matches!(at, 2 | 5) {
+                byte == b':'
+            } else {
+                byte.is_ascii_digit()
+            }
+        });
+    let words = words.trim_start();
+    (clock && !words.is_empty()).then_some((time, words))
+}
+
+/// What a card shows of an entry, without what the card says beside it or the
+/// entry says twice: a topics list's own heading, and the facet lines of a
+/// summary that repeat it. A line that repeats stays when only it matched.
+fn owner_excerpt<'a>(path: &str, text: Cow<'a, str>, query: &str) -> Cow<'a, str> {
+    if path.ends_with("/talents/topics.md") {
+        let topics = match text.split_once('\n') {
+            Some((heading, rest)) if heading.starts_with('#') && !rest.trim().is_empty() => {
+                rest.trim_start().to_owned()
+            }
+            _ => return text,
+        };
+        return Cow::Owned(topics);
+    }
+    if !path.ends_with("/talents/sense.json") {
+        return text;
+    }
+    let once = without_facet_labels(&text, false);
+    let shown = |text: &str| highlight(text, query).contains("<strong>");
+    if once.is_empty() || (!shown(&once) && shown(&text)) {
+        return Cow::Owned(without_facet_labels(&text, true));
+    }
+    Cow::Owned(once)
+}
+
+/// A summary's text without its facets heading and how sure each facet is. The
+/// heading is the only one left in it, in whichever language it is shown.
+fn without_facet_labels(text: &str, repeats: bool) -> String {
+    let summary = text.lines().next().unwrap_or_default().trim();
+    let mut facets = false;
+    let mut lines = Vec::new();
+    for line in text.lines() {
+        if line.starts_with("### ") {
+            facets = true;
+            continue;
+        }
+        let Some(item) = line.strip_prefix("- ").filter(|_| facets) else {
+            facets &= line.trim().is_empty();
+            lines.push(line.to_owned());
+            continue;
+        };
+        let item = [" (high)", " (medium)", " (low)"]
+            .iter()
+            .find_map(|level| item.strip_suffix(level))
+            .unwrap_or(item);
+        let activity = item.split_once(": ").map_or(item, |(_, activity)| activity);
+        if repeats || !summary.contains(activity.trim()) {
+            lines.push(format!("- {item}"));
+        }
+    }
+    lines.join("\n").trim().to_owned()
+}
+
+/// What a moment's written output says, to tell one that says the same as
+/// another of the same moment.
+fn said_in_moment(path: &str, text: &str) -> Option<(String, String)> {
+    let (day, stream, key) = moment(path)?;
+    let (_, file) = path.rsplit_once('/')?;
+    if !path.ends_with(&format!("/{key}/talents/{file}")) {
+        return None;
+    }
+    let words = strip_line_markers(text)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase();
+    let words = words.trim_end_matches(['.', '\u{2026}']).to_owned();
+    (!words.is_empty()).then(|| (format!("{day}/{}/{key}", stream.unwrap_or_default()), words))
 }
 
 fn purchase_segment(path: &str) -> bool {
@@ -1357,14 +1513,16 @@ fn strip_line_markers(text: &str) -> String {
         .join("\n")
 }
 
+const EXCERPT_WORDS: usize = 50;
+
 fn cap_words(text: &str) -> String {
     let text = strip_line_markers(text);
     let mut value = text
         .split_whitespace()
-        .take(50)
+        .take(EXCERPT_WORDS)
         .collect::<Vec<_>>()
         .join(" ");
-    if text.split_whitespace().count() > 50 {
+    if text.split_whitespace().count() > EXCERPT_WORDS {
         value.push_str("...");
     }
     value
@@ -1382,7 +1540,20 @@ fn cap_words(text: &str) -> String {
 /// The flag exists because the card also offers the record behind a "the
 /// stored record" disclosure. On the row where the record *is* the excerpt,
 /// that disclosure printed the same JSON a second time, so the caller drops it.
-fn excerpt_html(raw: &str, readable: Option<&ReadableRecord>, query: &str) -> (String, bool) {
+///
+/// The owner's page shows the part around the match. Other callers keep the
+/// opening words.
+fn excerpt_html(
+    raw: &str,
+    readable: Option<&ReadableRecord>,
+    query: &str,
+    owner_view: bool,
+) -> (String, bool) {
+    let highlight = if owner_view {
+        highlight
+    } else {
+        highlight_opening
+    };
     let Some(record) = readable else {
         return (highlight(raw, query), true);
     };
@@ -1427,6 +1598,9 @@ fn owner_entry_text(path: &str, text: &str, locale: &str) -> String {
     };
     if is_facet_entity_path(path) {
         return owner_facet_entity_text(text, locale);
+    }
+    if let Some((_, words)) = spoken_line(path, text) {
+        return words.to_owned();
     }
     if !is_screen_text_path(path) {
         return text.to_owned();
@@ -1662,7 +1836,35 @@ fn message_excerpt(original: &str, span: std::ops::Range<usize>) -> String {
 }
 
 fn highlight(text: &str, query: &str) -> String {
-    let text = cap_words(text);
+    let text = strip_line_markers(text)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    marked(&excerpt_around(&text, &match_spans(&text, query)), query)
+}
+
+fn highlight_opening(text: &str, query: &str) -> String {
+    marked(&cap_words(text), query)
+}
+
+/// The text as HTML, with the searched words marked.
+fn marked(text: &str, query: &str) -> String {
+    let spans = match_spans(text, query);
+    let mut value = String::new();
+    let mut cursor = 0;
+    for (start, end) in spans {
+        value.push_str(&html_escape(&text[cursor..start]));
+        value.push_str("<strong>");
+        value.push_str(&html_escape(&text[start..end]));
+        value.push_str("</strong>");
+        cursor = end;
+    }
+    value.push_str(&html_escape(&text[cursor..]));
+    value
+}
+
+/// Where the searched words show in the text, in order and never overlapping.
+fn match_spans(text: &str, query: &str) -> Vec<(usize, usize)> {
     let lower = text.to_ascii_lowercase();
     let mut matches = Vec::new();
     for term in highlight_terms(query) {
@@ -1681,17 +1883,37 @@ fn highlight(text: &str, query: &str) -> String {
             spans.push((start, end));
         }
     }
-    let mut value = String::new();
-    let mut cursor = 0;
-    for (start, end) in spans {
-        value.push_str(&html_escape(&text[cursor..start]));
-        value.push_str("<strong>");
-        value.push_str(&html_escape(&text[start..end]));
-        value.push_str("</strong>");
-        cursor = end;
+    spans
+}
+
+/// The part of a long entry a card shows: its opening, or the words around the
+/// first match when the opening holds none.
+fn excerpt_around(text: &str, spans: &[(usize, usize)]) -> String {
+    const BEFORE: usize = 12;
+    let starts: Vec<usize> = std::iter::once(0)
+        .chain(text.match_indices(' ').map(|(at, _)| at + 1))
+        .collect();
+    if starts.len() <= EXCERPT_WORDS {
+        return text.to_owned();
     }
-    value.push_str(&html_escape(&text[cursor..]));
-    value
+    let opening = starts[EXCERPT_WORDS] - 1;
+    let first = match spans.first() {
+        Some(&(start, _)) if !spans.iter().any(|&(_, end)| end <= opening) => start,
+        _ => return format!("{}...", &text[..opening]),
+    };
+    let word = starts.partition_point(|&start| start <= first) - 1;
+    let from = word
+        .saturating_sub(BEFORE)
+        .min(starts.len() - EXCERPT_WORDS);
+    let shown = match starts.get(from + EXCERPT_WORDS) {
+        Some(end) => format!("{} \u{2026}", &text[starts[from]..end - 1]),
+        None => text[starts[from]..].to_owned(),
+    };
+    if from == 0 {
+        shown
+    } else {
+        format!("\u{2026} {shown}")
+    }
 }
 
 /// Where one searched word or phrase shows in the text, as whole words.
@@ -2016,7 +2238,7 @@ mod highlight_phrase_tests {
         append_screen_text_line(&mut stored, "tomatoes, & <img> &lt;tag&gt;");
         let display = search_display_text(path, &stored);
         assert_eq!(
-            excerpt_html(&display, None, "tomatoes").0,
+            excerpt_html(&display, None, "tomatoes", true).0,
             "<strong>tomatoes</strong>, &amp; &lt;img&gt; &amp;lt;tag&amp;gt;"
         );
     }
@@ -2095,6 +2317,115 @@ mod highlight_phrase_tests {
         assert_eq!(
             cap_words("Checked #balcony-beta - all green\n#hashtag first\n2 * 3"),
             "Checked #balcony-beta - all green #hashtag first 2 * 3"
+        );
+    }
+
+    #[test]
+    fn a_long_entry_shows_the_words_around_a_match_past_its_opening() {
+        let words =
+            |from: usize, to: usize| (from..to).map(|n| format!("w{n}")).collect::<Vec<_>>();
+        let mut long = words(0, 200);
+        long[120] = "kiln".to_owned();
+        let shown = highlight(&long.join(" "), "kiln");
+        assert!(shown.contains("<strong>kiln</strong>"), "{shown}");
+        assert!(
+            shown.starts_with('\u{2026}') && shown.ends_with('\u{2026}'),
+            "{shown}"
+        );
+        assert_eq!(shown.matches('w').count(), EXCERPT_WORDS - 1, "{shown}");
+
+        // The last word still gets a full excerpt, with nothing cut after it.
+        long[199] = "glaze".to_owned();
+        let last = highlight(&long.join(" "), "glaze");
+        assert!(last.ends_with("<strong>glaze</strong>"), "{last}");
+        assert_eq!(last.split_whitespace().count(), EXCERPT_WORDS + 1, "{last}");
+
+        // A match in the opening, or none at all, keeps the opening.
+        long[3] = "kiln".to_owned();
+        assert!(highlight(&long.join(" "), "kiln").starts_with("w0 "));
+        assert!(highlight(&long.join(" "), "absent").starts_with("w0 "));
+        // Only the owner's page moves to the match.
+        let shown = |owner_view| excerpt_html(&long.join(" "), None, "glaze", owner_view).0;
+        assert!(shown(true).contains("<strong>glaze</strong>"));
+        assert!(shown(false).starts_with("w0 ") && shown(false).ends_with("..."));
+    }
+
+    #[test]
+    fn a_match_that_crosses_the_end_of_the_opening_is_shown_whole() {
+        let mut long = (0..80).map(|n| format!("w{n}")).collect::<Vec<_>>();
+        long[49] = "wood".to_owned();
+        long[50] = "kiln".to_owned();
+        assert!(highlight(&long.join(" "), "\"wood kiln\"").contains("<strong>wood kiln</strong>"));
+    }
+
+    #[test]
+    fn a_spoken_line_gives_its_time_to_the_card_and_keeps_its_words() {
+        let path = "chronicle/20260101/default/100000_300/audio.jsonl";
+        let line = "[10:02:09] Mira: the kiln";
+        assert_eq!(moment_time(path, line).as_deref(), Some("10:02:09"));
+        assert_eq!(owner_entry_text(path, line, ENGLISH), "Mira: the kiln");
+        for other in ["[laughs] the kiln", "[10:02:09]", "the kiln"] {
+            assert_eq!(moment_time(path, other).as_deref(), Some("10:00:00"));
+            assert_eq!(owner_entry_text(path, other, ENGLISH), other);
+        }
+    }
+
+    #[test]
+    fn an_entry_takes_its_moments_start_and_only_when_it_has_one() {
+        for path in [
+            "20260101/default/100000_300/talents/activity.md",
+            "chronicle/20260101/100000_300/talents/activity.md",
+        ] {
+            assert_eq!(moment_time(path, "").as_deref(), Some("10:00:00"), "{path}");
+        }
+        for path in [
+            "20260101/talents/pulse.jsonl",
+            "20260101/import.lunchmoney/120000_300/transaction_rows.jsonl",
+            "20260101/agent-memory-ab12/100000_0/memory.md",
+            "entity_search:kiln",
+        ] {
+            assert_eq!(moment_time(path, ""), None, "{path}");
+        }
+    }
+
+    #[test]
+    fn a_summary_says_each_thing_once_and_without_its_labels() {
+        let path = "20260101/default/100000_300/talents/sense.json";
+        let shown = |text: &'static str, query| owner_excerpt(path, Cow::Borrowed(text), query);
+        let repeated = "Fired the kiln.\n\n- Mira \u{2014} Loaded it.\n\n### Facets\n- studio: Fired the kiln. (high)\n- home: Cooked. (low)\n\n**Speakers:** Mira";
+        assert_eq!(
+            shown(repeated, "kiln"),
+            "Fired the kiln.\n\n- Mira \u{2014} Loaded it.\n\n- home: Cooked.\n\n**Speakers:** Mira"
+        );
+        // Only the facet's name matched, so its line stays to show why.
+        assert!(shown(repeated, "studio").contains("- studio: Fired the kiln."));
+        let topics = "20260101/default/100000_300/talents/topics.md";
+        assert_eq!(
+            owner_excerpt(topics, Cow::Borrowed("## Topics\n\n- glazes"), "glazes"),
+            "- glazes"
+        );
+    }
+
+    #[test]
+    fn outputs_of_one_moment_that_say_the_same_are_one() {
+        let said = |path: &str, text: &str| said_in_moment(path, text);
+        let summary = "20260101/default/100000_300/talents/sense.json";
+        let activity = "20260101/default/100000_300/talents/activity.md";
+        assert_eq!(
+            said(summary, "Fired the kiln."),
+            said(activity, "- Fired the  kiln")
+        );
+        assert_ne!(
+            said(activity, "Fired the kiln."),
+            said(
+                "20260101/default/101000_300/talents/activity.md",
+                "Fired the kiln."
+            )
+        );
+        // Two people can say the same word in one moment.
+        assert_eq!(
+            said("20260101/default/100000_300/audio.jsonl", "Yes."),
+            None
         );
     }
 
@@ -2237,20 +2568,21 @@ mod highlight_phrase_tests {
         })
         .to_string();
         let readable = readable_record(&record).expect("a stored record reads");
-        let (excerpt, excerpt_is_record) = excerpt_html(&record, Some(&readable), "qwen3.5");
+        let (excerpt, excerpt_is_record) = excerpt_html(&record, Some(&readable), "qwen3.5", true);
         assert!(excerpt.contains("<strong>qwen3.5</strong>"), "{excerpt}");
         // Fresh-eyes 3 #3: the card must not then print the same JSON again
         // under "the stored record".
         assert!(excerpt_is_record);
         // An ordinary hit still reads as sentences, not as a stored record.
-        let (ordinary, ordinary_is_record) = excerpt_html(&record, Some(&readable), "thursday");
+        let (ordinary, ordinary_is_record) =
+            excerpt_html(&record, Some(&readable), "thursday", true);
         assert_eq!(
             ordinary,
             "<strong>thursday</strong> afternoon. it finished."
         );
         assert!(!ordinary_is_record);
         // No match anywhere leaves the sentences, never the braces.
-        let (neither, neither_is_record) = excerpt_html(&record, Some(&readable), "garden");
+        let (neither, neither_is_record) = excerpt_html(&record, Some(&readable), "garden", true);
         assert_eq!(neither, "thursday afternoon. it finished.");
         assert!(!neither_is_record);
     }
@@ -2420,7 +2752,12 @@ mod facet_reader_tests {
             text(&raw),
             "## Topics\n\nmatching synthetic wording and Topics"
         );
-        assert_eq!(hit["text"], highlight(&text(&entry), "matching"));
+        // The card already says these are topics, so its excerpt is what follows
+        // the heading, with the writer's own "Topics" left alone.
+        assert_eq!(
+            hit["text"],
+            highlight("matching synthetic wording and Topics", "matching")
+        );
         assert_eq!(
             json(search(false)).await["days"][0]["results"][0]["text"],
             highlight(&text(&raw), "matching")
@@ -2459,6 +2796,16 @@ mod facet_reader_tests {
         let later = index.fetch_localized_day_hits(&plan, &days, 5).unwrap();
         assert_eq!(localized_hit_text(root, &later, "en-XA").len(), 1);
         drop(index);
+        let excerpt = |last: &str| {
+            highlight(
+                &format!("matching synthetic wording and {last}"),
+                "matching",
+            )
+        };
+        assert_eq!(
+            json(search(true)).await["days"][0]["results"][0]["text"],
+            excerpt(&Message::Topics.render("en-XA"))
+        );
         let original = std::fs::read(&path).unwrap();
         std::fs::write(&path, "## Changed\n- another name\n").unwrap();
         let stale = json(entry_api(root.into(), Query(query()), "en-XA").await).await;
@@ -2471,10 +2818,10 @@ mod facet_reader_tests {
         );
         assert_eq!(
             json(search(true)).await["days"][0]["results"][0]["text"],
-            json(search(false)).await["days"][0]["results"][0]["text"]
+            excerpt("Topics")
         );
         // The reader can open a pre-stamp database before the writer has upgraded it.
-        doc.save_display_receipt(&path).unwrap();
+        revised.save_display_receipt(&path).unwrap();
         db.execute("ALTER TABLE files DROP COLUMN display_stamp", [])
             .unwrap();
         assert_eq!(
@@ -2483,7 +2830,7 @@ mod facet_reader_tests {
         );
         assert_eq!(
             json(search(true)).await["days"][0]["results"][0]["text"],
-            json(search(false)).await["days"][0]["results"][0]["text"]
+            excerpt("Topics")
         );
     }
 

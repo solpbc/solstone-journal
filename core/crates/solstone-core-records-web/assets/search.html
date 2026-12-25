@@ -109,14 +109,13 @@
   if(purchase)return '/app/memories/'+purchase[1]+'?stream='+encodeURIComponent(purchase[2])+'#'+encodeURIComponent(purchase[3])+'/transcript';
   const social=/^(?:chronicle\/)?(\d{8})\/(import\.bluesky\.[^/]+)\/([^/]+)\/(?:social_transcript\.md|items\/[^/]+\/[^/]+|social_[^/]+\.jsonl)$/.exec(path);
   if(social)return '/app/memories/'+social[1]+'?stream='+encodeURIComponent(social[2])+'#'+encodeURIComponent(social[3])+'/transcript';
-  const screen=/^(?:chronicle\/)?(\d{8})\/([^/]+)\/([^/]+)\/talents\/screen_text\.md$/.exec(path);
-  if(screen)return '/app/memories/'+screen[1]+'?stream='+encodeURIComponent(screen[2])+'#'+encodeURIComponent(screen[3]);
-  const segment=/^(?:chronicle\/)?(\d{8})\/(?:(?<stream>[^/]+)\/)?([^/]+)\/(?:audio|screen|[^/]+_(?:audio|screen))\.jsonl/.exec(path);
-  if(segment)return '/app/memories/'+segment[1]+(segment.groups.stream?'?stream='+encodeURIComponent(segment.groups.stream):'')+'#'+encodeURIComponent(segment[3]);
   const memory=memoryPath(path);
   if(memory)return '/app/agents/#memories/'+memory.source+'/'+memory.day+'/'+encodeURIComponent(memory.segment);
   const location=/^(?:chronicle\/)?(\d{8})\/location\.md$/.exec(path);
   if(location)return '/app/map/'+location[1];
+  // Anything else kept in a moment opens that moment, whichever file it is in.
+  const moment=/^(?:chronicle\/)?(\d{8})\/(?:([^/]+)\/)?(\d{6}_\d+[^/]*)\//.exec(path);
+  if(moment)return '/app/memories/'+moment[1]+(moment[2]?'?stream='+encodeURIComponent(moment[2]):'')+'#'+encodeURIComponent(moment[3]);
   return null;
  }
  function sourceLabel(hit){
@@ -302,7 +301,9 @@
   const text=node('p','search-excerpt');
   text.append(excerpt(hit.text));
   card.append(text);
-  const actions=node('div','search-actions');const destination=sourceLink(hit);
+  // A message or an extracted file opens at its own place in the moment.
+  const passage=hit.attachment_url||passageLink(hit);
+  const actions=node('div','search-actions');const destination=passage?null:sourceLink(hit);
   if(destination){const a=node('a','search-link',sourceLabel(hit));a.href=destination;actions.append(a);}
   else if(hit.week_url){const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.week'));a.href=hit.week_url;actions.append(a);}
   // G2-B09: this link goes exactly where the day heading above it already
@@ -323,10 +324,8 @@
    actions.append(ext);
   }
   const path=String(hit.path||'');
-  const passage=hit.attachment_url || passageLink(hit);
   if(passage){
-   // A message opens in the reader at the passage, not as a stored record.
-   const a=node('a','search-link',window.JournalI18n.render('journal.window.search.entry.open'));a.href=passage;actions.append(a);card.append(actions);
+   const a=node('a','search-link',window.JournalI18n.render('journal.window.search.link.transcript'));a.href=passage;actions.append(a);card.append(actions);
   }else if((social||transaction)&&destination){
    if(actions.childNodes.length)card.append(actions);
   }else if(path&&!path.startsWith('entity_search:')&&hit.entry_id){
