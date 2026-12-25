@@ -2521,10 +2521,19 @@
     stopPolling();
     stopDoubtPoll?.();
     dropShownKey();
-    // A change that is still out keeps this markup, but not what was typed in it.
-    for (const input of root.querySelectorAll('input,textarea')) input.value = '';
+    forgetTyped();
+  }
+
+  // A change that is still out keeps this markup, and so does a page the
+  // browser may bring back whole. Neither keeps what was typed in it. The
+  // number fields show saved settings.
+  function forgetTyped() {
+    for (const field of root.querySelectorAll('input,textarea')) {
+      if (field.getAttribute('type') !== 'number') field.value = '';
+    }
+    disarmTeardownConfirm();
+    hideExistingGate();
     destinationSaved = null;
-    existingBackup = null;
   }
 
   function wireRealtime() {
@@ -2573,8 +2582,10 @@
     }));
     realtimeCleanup.push(page.onReturn(checkShownKey));
     ctx.on(window, 'sol-dashboard-pin-needed', coverKey);
-    // The browser can bring this page back whole.
-    ctx.on(window, 'pagehide', () => { if (keyStatus) showPanel(initialPanel()); });
+    ctx.on(window, 'pagehide', () => {
+      if (keyStatus) showPanel(initialPanel());
+      forgetTyped();
+    });
   }
 
   function applyOffloadPayload(payload) {

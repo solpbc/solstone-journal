@@ -2826,7 +2826,20 @@ asyncCase('leaving takes the shown key and what was typed with it, and a late an
   assert.deepStrictEqual([late.root.querySelectorAll('[data-recovery-block]').length, panel()], [0, before]);
 });
 
-asyncCase('a page the browser may bring back whole has no key on it', async () => {
+asyncCase('a page the browser may bring back whole has no key on it, and nothing typed', async () => {
+  for (const type of [() => keyHarness(), async () => { const h = createHarness(); await ready(h); return h; }]) {
+    const h = await type();
+    const fields = ['repository', 'access_key_id', 'secret_access_key', 'account_id', 'account_key', 'teardown_confirm', 'recovery_key']
+      .map((name) => h.root.querySelector(`[name="${name}"]`)).filter(Boolean);
+    const budget = h.root.querySelector('[name="budget_gb"]');
+    assert.ok(fields.length);
+    fields.forEach((field) => { field.value = 'typed here'; });
+    if (budget) { budget.setAttribute('type', 'number'); budget.value = '40'; }
+    h.fire('pagehide');
+    assert.strictEqual(fields.map((field) => field.value).join(''), '');
+    if (budget) assert.strictEqual(budget.value, '40', 'a saved setting stays');
+    h.detach();
+  }
   const h = await keyHarness();
   h.fire('pagehide');
   assert.strictEqual(h.root.querySelectorAll('[data-recovery-block]').length, 0);
