@@ -292,7 +292,8 @@ fn attach_daily_location(
                         }
                     }
 
-                    let new_preamble = coverage_preamble(&prepared.briefing_gaps);
+                    let new_preamble =
+                        coverage_preamble(prepared.briefing_language(), &prepared.briefing_gaps);
                     let mut meta_val: Value =
                         serde_json::from_str(&curr_meta_str).map_err(|e| {
                             failure(prepared, format!("invalid briefing_metadata JSON: {e}"))
@@ -398,7 +399,7 @@ fn attach_daily_location(
                 .briefing_gaps
                 .push(Gap::Location { count: omitted });
         }
-        let new_preamble = coverage_preamble(&prepared.briefing_gaps);
+        let new_preamble = coverage_preamble(prepared.briefing_language(), &prepared.briefing_gaps);
         obj.insert(
             "gaps".to_owned(),
             json!(gap_labels(&prepared.briefing_gaps)),
@@ -552,7 +553,7 @@ fn fit_location_part(
 
     let mut worst_gaps = prepared.briefing_gaps.clone();
     worst_gaps.push(worst_gap);
-    let worst_preamble = coverage_preamble(&worst_gaps);
+    let worst_preamble = coverage_preamble(prepared.briefing_language(), &worst_gaps);
     meta_obj.insert("gaps".into(), json!(gap_labels(&worst_gaps)));
     meta_obj.insert("coverage_preamble".into(), Value::String(worst_preamble));
     let worst_meta_str = serde_json::to_string_pretty(&meta_obj)
@@ -1000,6 +1001,32 @@ mod tests {
         std::fs::write(path, bytes).unwrap();
     }
 
+    const ENGLISH: &str = solstone_core_window_catalog::ENGLISH;
+    const LANGUAGES: [Option<&str>; 2] = [None, Some("de")];
+
+    /// Set the language the journal's model writes in.
+    fn write_in(root: &std::path::Path, language: Option<&str>) {
+        let path = root.join("config/journal.json");
+        let mut config: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        if let Some(language) = language {
+            config["identity"]["language"] = json!(language);
+        }
+        std::fs::write(path, config.to_string()).unwrap();
+    }
+
+    /// The line the owner reads, as the model is sent it, is in the language of
+    /// the briefing. A packet for English says nothing about a language.
+    fn assert_left_out_line(packet: &Value, language: Option<&str>, line: &str) {
+        let start = match language {
+            None => "Not in this briefing: ",
+            Some(_) => "Nicht in diesem Briefing: ",
+        };
+        assert!(line.starts_with(start), "{line}");
+        let stored = &packet["state"]["MorningBriefing"];
+        assert_eq!(stored.get("language").and_then(Value::as_str), language);
+        assert!(stored.get("gap_reasons").is_some());
+    }
+
     fn location_journal(root: &std::path::Path, cutoff: &str) {
         write(
             root,
@@ -1231,8 +1258,15 @@ mod tests {
 
     #[test]
     fn frozen_morning_briefing_with_location_fits_the_floor_budget() {
+        for language in LANGUAGES {
+            check_frozen_morning_briefing_with_location_fits_the_floor_budget(language);
+        }
+    }
+
+    fn check_frozen_morning_briefing_with_location_fits_the_floor_budget(language: Option<&str>) {
         let root = tempfile::tempdir().unwrap();
         location_journal(root.path(), LOCATION_DAY);
+        write_in(root.path(), language);
 
         let loc_path = root.path().join(format!(
             "chronicle/{LOCATION_DAY}/phone/140000_300/location.jsonl"
@@ -1477,15 +1511,28 @@ mod tests {
             !preamble.to_lowercase().contains("complete"),
             "coverage_preamble must not contain 'complete'"
         );
-        assert!(preamble.contains(" location entr"), "{preamble}");
+        assert_left_out_line(&packet, language, preamble);
+        let places = if language.is_some() {
+            " Ortseintr"
+        } else {
+            " location entr"
+        };
+        assert!(preamble.contains(places), "{preamble}");
         assert!(!preamble.contains("act-1"), "{preamble}");
         assert!(!preamble.contains(".."), "{preamble}");
     }
 
     #[test]
     fn morning_briefing_total_location_omission_fits_floor_budget() {
+        for language in LANGUAGES {
+            check_morning_briefing_total_location_omission_fits_floor_budget(language);
+        }
+    }
+
+    fn check_morning_briefing_total_location_omission_fits_floor_budget(language: Option<&str>) {
         let root = tempfile::tempdir().unwrap();
         location_journal(root.path(), LOCATION_DAY);
+        write_in(root.path(), language);
         let observations = rendered_observations(root.path());
         assert!(!observations.is_empty());
         let total = observations.len();
@@ -1553,7 +1600,7 @@ mod tests {
         )
         .unwrap();
         reasons.push(Gap::Stories { count: 1 });
-        let story_dropped_preamble = coverage_preamble(&reasons);
+        let story_dropped_preamble = coverage_preamble(language.unwrap_or(ENGLISH), &reasons);
         let mut story_dropped_meta_val = orig_meta_val.clone();
         {
             let obj = story_dropped_meta_val.as_object_mut().unwrap();
@@ -1579,7 +1626,7 @@ mod tests {
         reasons.push(Gap::Location {
             count: u32::try_from(total).unwrap(),
         });
-        let final_preamble = coverage_preamble(&reasons);
+        let final_preamble = coverage_preamble(language.unwrap_or(ENGLISH), &reasons);
         let mut final_meta_val = story_dropped_meta_val.clone();
         {
             let obj = final_meta_val.as_object_mut().unwrap();
@@ -1727,17 +1774,31 @@ mod tests {
         );
         let preamble = metadata["coverage_preamble"].as_str().unwrap();
         assert!(!preamble.to_lowercase().contains("complete"));
-        assert!(preamble.contains(" location entr"), "{preamble}");
+        assert_left_out_line(&packet, language, preamble);
+        let places = if language.is_some() {
+            " Ortseintr"
+        } else {
+            " location entr"
+        };
+        assert!(preamble.contains(places), "{preamble}");
         assert!(!preamble.contains("act-1"), "{preamble}");
         assert!(!preamble.contains(".."), "{preamble}");
     }
 
     #[test]
     fn morning_briefing_drops_removable_activity_to_fit_location_coverage() {
+        // The German line is a little longer, so its activity is shorter.
+        for (language, words) in LANGUAGES.into_iter().zip([31344, 31304]) {
+            check_morning_briefing_drops_removable_activity(language, words);
+        }
+    }
+
+    fn check_morning_briefing_drops_removable_activity(language: Option<&str>, words: usize) {
         let root = tempfile::tempdir().unwrap();
         location_journal(root.path(), LOCATION_DAY);
+        write_in(root.path(), language);
         solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
-        let description = " a".repeat(31344);
+        let description = " a".repeat(words);
         let record = json!({
             "id": "act-1",
             "title": "Activity",
@@ -1773,6 +1834,14 @@ mod tests {
         )
         .unwrap();
         (stage.prompt_override.unwrap())(&mut probe_talent, &state).unwrap();
+        // The line is written here first, and again once the places are fitted.
+        let metadata = probe_talent.config["briefing_metadata"].as_str().unwrap();
+        let first = if language.is_some() {
+            "Nicht in diesem Briefing: "
+        } else {
+            "Not in this briefing: "
+        };
+        assert!(metadata.contains(first), "{metadata}");
         let ordinary_tokens: u32 = crate::model_text_parts(&probe_talent.config)
             .iter()
             .map(|part| solstone_core_tokens::count(part))
@@ -1787,9 +1856,18 @@ mod tests {
             1024,
             solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
         );
-        assert_eq!(
-            ordinary_request_tokens, floor_budget,
-            "ordinary request tokens ({ordinary_request_tokens}) must equal floor budget ({floor_budget})"
+        if language.is_none() {
+            assert_eq!(
+                ordinary_request_tokens, floor_budget,
+                "ordinary request tokens ({ordinary_request_tokens}) must equal floor budget ({floor_budget})"
+            );
+        }
+        // The activity goes to make room for the places, not before.
+        assert!(ordinary_request_tokens <= floor_budget);
+        assert!(
+            crate::model_text_parts(&probe_talent.config)
+                .iter()
+                .any(|part| part.contains(&description))
         );
 
         let packet = freeze(talent, &context).expect("freeze must succeed");
@@ -1821,6 +1899,11 @@ mod tests {
         assert!(
             gaps.iter().any(|g| g.as_str() == Some("the latest pulse")),
             "gaps must still include initial gap 'the latest pulse': {gaps:?}"
+        );
+        assert_left_out_line(
+            &packet,
+            language,
+            metadata["coverage_preamble"].as_str().unwrap(),
         );
 
         assert!(

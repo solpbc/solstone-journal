@@ -96,6 +96,7 @@ pub struct PreparedTalent {
     transaction: Option<transactions::Input>,
     preview_language: Option<PreviewLanguage>,
     briefing_gaps: Vec<morning_briefing::Gap>,
+    briefing_language: Option<String>,
     diagnostic_locale: Option<String>,
     /// Bound to the exact loaded text, before sparse notes or request fitting.
     pub(crate) passage_layout: Option<([u8; 32], solstone_core_transcripts::TranscriptLayout)>,
@@ -131,6 +132,12 @@ struct PreviewLanguage {
 }
 
 impl PreparedTalent {
+    fn briefing_language(&self) -> &str {
+        self.briefing_language
+            .as_deref()
+            .unwrap_or(solstone_core_window_catalog::ENGLISH)
+    }
+
     fn diagnostic_locale(&self) -> &str {
         self.diagnostic_locale
             .as_deref()
@@ -157,6 +164,7 @@ impl PreparedTalent {
             transaction: None,
             preview_language: None,
             briefing_gaps: Vec::new(),
+            briefing_language: None,
             diagnostic_locale: None,
             passage_layout: None,
             topic_input_kinds: None,

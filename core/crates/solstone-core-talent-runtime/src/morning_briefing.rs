@@ -61,6 +61,9 @@ pub struct MorningBriefingPreState {
         deserialize_with = "read_gap_reasons"
     )]
     pub(crate) gap_reasons: Option<Vec<Gap>>,
+    /// The language the briefing is written in, when it isn't English.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) language: Option<String>,
 
     pub counts: Value,
     pub generated: String,
@@ -176,7 +179,7 @@ pub fn apply_prompt_override(
             "model": briefing_state.model,
             "sources": briefing_state.counts,
             "gaps": gap_labels(&current_gaps),
-            "coverage_preamble": coverage_preamble(&current_gaps),
+            "coverage_preamble": coverage_preamble(briefing_state.language(), &current_gaps),
         });
         values.insert("activity_digest".into(), Value::String(digest_text));
         values.insert(
@@ -247,6 +250,7 @@ pub fn apply_prompt_override(
         &include_stories,
     ));
     prepared.briefing_gaps = reasons;
+    prepared.briefing_language = briefing_state.language.clone();
     let inclusion = briefing_state
         .activities
         .iter()
@@ -331,12 +335,13 @@ fn build_briefing_state_in(
     let pulse = read_pulse(&home, day, &mut gaps);
     let counts = json!({"segments": 0});
     let generated = generated_stamp(&home);
+    let language = solstone_core_journal_config::read_output_language(&context.journal);
     let metadata = json!({
         "generated": generated,
         "model": model,
         "sources": counts,
         "gaps": gap_labels(&gaps),
-        "coverage_preamble": coverage_preamble(&gaps),
+        "coverage_preamble": coverage_preamble(language.unwrap_or(ENGLISH), &gaps),
     });
     let n = digest_activities.len();
     let include_activities = vec![true; n];
@@ -382,6 +387,7 @@ fn build_briefing_state_in(
         activities: digest_activities,
         initial_gaps: gap_labels(&gaps),
         gap_reasons: Some(gaps),
+        language: language.map(str::to_owned),
         counts,
         generated,
         model: model.to_owned(),
@@ -839,41 +845,58 @@ fn read_gap_reasons<'de, D: serde::Deserializer<'de>>(
     Ok(serde_json::from_value(value).ok())
 }
 
+impl MorningBriefingPreState {
+    fn language(&self) -> &str {
+        self.language.as_deref().unwrap_or(ENGLISH)
+    }
+}
+
 impl Gap {
+    /// The model's words for it, always in English.
     pub(crate) fn label(&self) -> String {
+        self.label_in(ENGLISH)
+    }
+
+    fn label_in(&self, language: &str) -> String {
         match self {
-            Self::Facets => copy::text(ENGLISH, "journal.window.briefing.gap.facets"),
-            Self::Pulse => copy::text(ENGLISH, "journal.window.briefing.gap.pulse"),
+            Self::Facets => copy::text(language, "journal.window.briefing.gap.facets"),
+            Self::Pulse => copy::text(language, "journal.window.briefing.gap.pulse"),
             Self::UnreadableLine { facet } => copy::strings(
-                ENGLISH,
+                language,
                 "journal.window.briefing.gap.line",
                 [("facet", facet)],
             ),
             Self::MissingId { facet } => copy::strings(
-                ENGLISH,
+                language,
                 "journal.window.briefing.gap.id",
                 [("facet", facet)],
             ),
             Self::UnreadableFile { facet } => copy::strings(
-                ENGLISH,
+                language,
                 "journal.window.briefing.gap.file",
                 [("facet", facet)],
             ),
-            Self::Activities { count } => {
-                counted("journal.window.briefing.gap.activities", *count as i64)
-            }
-            Self::Stories { count } => {
-                counted("journal.window.briefing.gap.stories", *count as i64)
-            }
-            Self::Location { count } => {
-                counted("journal.window.briefing.gap.location", i64::from(*count))
-            }
+            Self::Activities { count } => counted(
+                language,
+                "journal.window.briefing.gap.activities",
+                *count as i64,
+            ),
+            Self::Stories { count } => counted(
+                language,
+                "journal.window.briefing.gap.stories",
+                *count as i64,
+            ),
+            Self::Location { count } => counted(
+                language,
+                "journal.window.briefing.gap.location",
+                i64::from(*count),
+            ),
         }
     }
 }
 
-fn counted(id: &str, count: i64) -> String {
-    copy::render(ENGLISH, id, &[("count", copy::Value::Cardinal(count))])
+fn counted(language: &str, id: &str, count: i64) -> String {
+    copy::render(language, id, &[("count", copy::Value::Cardinal(count))])
 }
 
 pub(crate) fn gap_labels(gaps: &[Gap]) -> Vec<String> {
@@ -906,7 +929,8 @@ pub(crate) fn omission_gaps(
     gaps
 }
 
-pub(crate) fn coverage_preamble(gaps: &[Gap]) -> String {
+/// The one gap line the owner reads, so it is in the briefing's own language.
+pub(crate) fn coverage_preamble(language: &str, gaps: &[Gap]) -> String {
     let mut parts = Vec::new();
     let mut activities = 0;
     let mut stories = 0;
@@ -915,31 +939,34 @@ pub(crate) fn coverage_preamble(gaps: &[Gap]) -> String {
             Gap::Activities { count } => activities += count,
             Gap::Stories { count } => stories += count,
             Gap::Pulse => parts.push(copy::text(
-                ENGLISH,
+                language,
                 "journal.window.briefing.coverage.pulse",
             )),
             Gap::Location { count } => parts.push(counted(
+                language,
                 "journal.window.briefing.coverage.location",
                 i64::from(*count),
             )),
-            other => parts.push(other.label()),
+            other => parts.push(other.label_in(language)),
         }
     }
     if activities > 0 {
         parts.push(counted(
+            language,
             "journal.window.briefing.coverage.activities",
             activities as i64,
         ));
     }
     if stories > 0 {
         parts.push(counted(
+            language,
             "journal.window.briefing.coverage.stories",
             stories as i64,
         ));
     }
     let Some(items) = parts.into_iter().reduce(|items, item| {
         copy::strings(
-            ENGLISH,
+            language,
             "journal.window.briefing.coverage.list",
             [("items", &items), ("item", &item)],
         )
@@ -947,7 +974,7 @@ pub(crate) fn coverage_preamble(gaps: &[Gap]) -> String {
         return String::new();
     };
     copy::strings(
-        ENGLISH,
+        language,
         "journal.window.briefing.coverage.note",
         [("items", &items)],
     )
@@ -976,9 +1003,9 @@ mod tests {
 
     #[test]
     fn coverage_preamble_names_only_what_is_missing() {
-        assert_eq!(coverage_preamble(&[]), "");
+        assert_eq!(coverage_preamble(ENGLISH, &[]), "");
         assert_eq!(
-            coverage_preamble(&[Gap::Pulse]),
+            coverage_preamble(ENGLISH, &[Gap::Pulse]),
             "Not in this briefing: the latest running summary."
         );
     }
@@ -993,10 +1020,43 @@ mod tests {
             Gap::Location { count: 3 },
         ];
         assert_eq!(
-            coverage_preamble(&gaps),
+            coverage_preamble(ENGLISH, &gaps),
             "Not in this briefing: the latest running summary; 3 location entries; \
              one activity; the stories of 2 activities."
         );
+    }
+
+    #[test]
+    fn the_coverage_line_is_in_the_language_of_the_briefing() {
+        let journal = tempfile::tempdir().unwrap();
+        let context = ExecutionContext {
+            journal: journal.path().to_path_buf(),
+        };
+        let day = solstone_core_time::parse_day("20261224").unwrap();
+        let stored = |language: Option<&str>| {
+            std::fs::create_dir_all(journal.path().join("config")).unwrap();
+            let config = json!({"identity": {"language": language}});
+            std::fs::write(
+                journal.path().join("config/journal.json"),
+                config.to_string(),
+            )
+            .unwrap();
+            let state = build_briefing_state_in(ENGLISH, "20261224", day, "m", &context).unwrap();
+            let metadata = state.values["briefing_metadata"].as_str().unwrap();
+            let metadata: Value = serde_json::from_str(metadata).unwrap();
+            (state.language, metadata)
+        };
+        let (language, english) = stored(None);
+        assert_eq!(language, None);
+        let line = english["coverage_preamble"].as_str().unwrap();
+        assert!(line.starts_with("Not in this briefing: "), "{line}");
+        let (language, german) = stored(Some("de"));
+        assert_eq!(language.as_deref(), Some("de"));
+        let line = german["coverage_preamble"].as_str().unwrap();
+        assert!(line.starts_with("Nicht in diesem Briefing: "), "{line}");
+        assert!(!line.contains("active facets"), "{line}");
+        // What the model is told stays in English.
+        assert_eq!(german["gaps"], english["gaps"]);
     }
 
     #[test]
@@ -1605,6 +1665,7 @@ mod tests {
             gap_reasons: Some(vec![Gap::UnreadableFile {
                 facet: "Work".into(),
             }]),
+            language: None,
             counts: json!({"segments": 0}),
             generated: "2026-10-20T07:00:00Z".into(),
             model: "test-model".into(),
