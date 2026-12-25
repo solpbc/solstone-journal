@@ -106,7 +106,7 @@ fn sense_spawn_resolution_uses_only_the_current_executable_sibling() {
     );
     assert_eq!(
         fs::read_to_string(receipt).expect("sibling argument receipt"),
-        "sense\n--day\n20260731\n--segment\n090000_300\n--stream\nfield\n--reprocess\naudio\n"
+        "sense\n--day\n20260731\n--segment\n090000_300\n--stream\nfield\n--reprocess\naudio\n--unfinished\n"
     );
 }
 

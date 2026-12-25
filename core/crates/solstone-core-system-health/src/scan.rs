@@ -15,8 +15,9 @@ use solstone_core_format::audio_archive::{
 use solstone_core_format::segment::segment_start_and_end_seconds;
 use solstone_core_journal_io::{SegmentIdentityError, SegmentLayout, StreamLocation};
 use solstone_core_processing_record::{
-    MediaKind, TerminalProofOutcome, analysis_row_key, evaluate_terminal_proof,
-    is_transcribe_output, jsonl_has_row_with_key, media_kind, read_processing_record_header, vocab,
+    MediaKind, TerminalProofOutcome, analysis_row_key, evaluate_terminal_proof, holds_speech,
+    is_transcribe_output, jsonl_has_row_with_key, media_kind, output_under_another_name,
+    read_processing_record_header, should_reenter_analysis_output, sound_beside, vocab,
 };
 
 use crate::{
@@ -1056,27 +1057,28 @@ fn detect_data_state_inner(
                 archive_audio_state(journal, segment_path, &placement, now)
             })
     } else {
-        let record = read_processing_record(&audio_jsonl);
-        let state = derive_modality_state(
-            segment_path,
-            "audio",
-            audio_jsonl
-                .iter()
-                .any(|path| jsonl_has_row_with_key(path, vocab::AUDIO_TRANSCRIPT_ROW_KEY)
-                    // A Granola note is ready even when it holds notes alone.
-                    || jsonl_has_row_with_key(path, solstone_core_format::content::granola::HEADER_KEY))
-                || markdown.iter().any(|path| has_nonempty_text(path)),
-            !audio_jsonl.is_empty(),
-            !audio_raw_paths.is_empty(),
-            record.as_ref(),
-            now,
-        );
-        // A recordless, unfinished sidecar without an original has nothing
-        // for Sense to transcribe. Keep content, outcomes and analysis markers.
-        if state == DataState::Pending && audio_raw_paths.is_empty() && record.is_none() {
-            DataState::Absent
-        } else {
-            state
+        match originals_state(segment_path, "audio", &listing.files, now) {
+            Some(judged) => judged.state,
+            None => {
+                let record = read_processing_record(&audio_jsonl);
+                let state = derive_modality_state(
+                    segment_path,
+                    "audio",
+                    audio_jsonl.iter().any(|path| holds_words("audio", path))
+                        || markdown.iter().any(|path| has_nonempty_text(path)),
+                    !audio_jsonl.is_empty(),
+                    !audio_raw_paths.is_empty(),
+                    record.as_ref(),
+                    now,
+                );
+                // A recordless, unfinished sidecar without an original has nothing
+                // for Sense to transcribe. Keep content, outcomes and analysis markers.
+                if state == DataState::Pending && audio_raw_paths.is_empty() && record.is_none() {
+                    DataState::Absent
+                } else {
+                    state
+                }
+            }
         }
     };
 
@@ -1091,23 +1093,18 @@ fn detect_data_state_inner(
         .iter()
         .filter(|path| media_kind_for(path) == Some(MediaKind::Video) || is_screenshot(path))
         .collect();
-    let screen = if screen_raw_paths.is_empty() {
+    let screen = match originals_state(segment_path, "screen", &listing.files, now) {
+        Some(judged) => judged.state,
         // Retained sidecars and terminal text have no raw input for Sense to repair.
-        let screen_analyzed = screen_jsonl
-            .iter()
-            .any(|path| jsonl_has_row_with_key(path, vocab::SCREEN_ANALYSIS_ROW_KEY));
-        derive_modality_state(
+        None => derive_modality_state(
             segment_path,
             "screen",
-            screen_analyzed,
+            screen_jsonl.iter().any(|path| holds_words("screen", path)),
             !screen_jsonl.is_empty(),
-            has_raw_media(&listing.files, MediaKind::Video)
-                || listing.files.iter().any(|path| is_screenshot(path)),
+            !screen_raw_paths.is_empty(),
             read_processing_record(&screen_jsonl).as_ref(),
             now,
-        )
-    } else {
-        aggregate_screen_state(segment_path, &screen_raw_paths, &screen_jsonl, now)
+        ),
     };
 
     let image_state = unclaimed_image_state_from_files(
@@ -1251,61 +1248,154 @@ fn detect_data_state_inner(
     Ok((DataStateMap(states), modality_input_mtime_ms))
 }
 
-/// Match Sense's source-by-source sidecar lookup before folding screen health.
-fn aggregate_screen_state(
+/// What a segment's originals of one kind add up to.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OriginalsState {
+    pub state: DataState,
+    /// The processing record of the file that decided `state`.
+    pub record: Option<Value>,
+}
+
+/// Judge `"audio"` or `"screen"` original by original, each by the output Sense
+/// writes for it, so a finished file can't hide one beside it that isn't.
+///
+/// `files` are the segment's own files. Finished text no original is named
+/// after, like a note taken during the recording, doesn't count for one.
+///
+/// `None` leaves the answer to the caller's own rule: there is no original
+/// here, a separate placement record says which there were, or the only outputs
+/// are ones Sense would never open again and can't be called finished. Such an
+/// output has no say beside others either, because work nobody will do must not
+/// hold back the recording it is in.
+pub fn originals_state(
     segment_path: &Path,
-    raw_paths: &[&PathBuf],
-    retained_outputs: &[PathBuf],
+    modality: &str,
+    files: &[PathBuf],
     now: Timestamp,
-) -> DataState {
-    let state_for = |output: &PathBuf, has_raw| {
+) -> Option<OriginalsState> {
+    let audio = modality == "audio";
+    let handler = if audio {
+        vocab::HANDLER_TRANSCRIBE
+    } else {
+        vocab::HANDLER_DESCRIBE
+    };
+    let mut outputs = files
+        .iter()
+        .filter(|path| {
+            (if audio {
+                media_kind_for(path) == Some(MediaKind::Audio)
+            } else {
+                media_kind_for(path) == Some(MediaKind::Video) || is_screenshot(path)
+            })
+                // Sense passes over a hidden file.
+                && file_name(path).is_some_and(|name| !name.starts_with('.'))
+                && fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_file())
+        })
+        .map(|raw| {
+            audio
+                .then(|| output_under_another_name(raw))
+                .flatten()
+                .unwrap_or_else(|| raw.with_extension("jsonl"))
+        })
+        .collect::<BTreeSet<_>>();
+    if outputs.is_empty()
+        || (audio
+            && files
+                .iter()
+                .any(|path| file_name(path) == Some(AUDIO_ARCHIVE_PLACEMENT_FILENAME)))
+    {
+        return None;
+    }
+    if !audio {
+        // A video that shares its name with a sound file or its transcript is
+        // never described, so there's nothing to wait for.
+        outputs.retain(|output| {
+            !(sound_beside(output) || holds_speech(output)) || holds_words("screen", output)
+        });
+    }
+    let judge = |output: &Path, has_raw: bool| {
         let record = if has_raw {
             read_processing_record_header(output)
         } else {
-            read_processing_record(std::slice::from_ref(output))
+            read_processing_record(&[output.to_path_buf()])
         };
-        derive_modality_state(
+        // Speech in a file transcribe can't have written isn't its transcript.
+        let words = holds_words(modality, output) && (!audio || is_audio_jsonl(output));
+        let has_output = output.is_file();
+        let state = derive_modality_state(
             segment_path,
-            "screen",
-            jsonl_has_row_with_key(output, vocab::SCREEN_ANALYSIS_ROW_KEY),
-            output.is_file(),
+            modality,
+            words,
+            has_output,
             has_raw,
             record.as_ref(),
             now,
-        )
+        );
+        // A failure counts only while Sense would open it again, or for good.
+        let counts = crate::SENSED_TERMINAL_STATES.contains(&state.as_str())
+            || (has_raw
+                && (!has_output
+                    || should_reenter_analysis_output(record.as_ref(), output, handler)));
+        counts.then_some(OriginalsState { state, record })
     };
-    let outputs = raw_paths
+    let mut judged = outputs
         .iter()
-        .map(|raw| raw.with_extension("jsonl"))
-        .collect::<BTreeSet<_>>();
-    let mut states = outputs
-        .iter()
-        .map(|output| state_for(output, true))
+        .filter_map(|output| judge(output, true))
         .collect::<Vec<_>>();
     // Released originals keep their terminal evidence, including exhausted
     // failures, but an orphan cannot owe work that Sense has no source to run.
-    states.extend(
-        retained_outputs
+    judged.extend(
+        files
             .iter()
-            .filter(|output| !outputs.contains(*output))
-            .map(|output| state_for(output, false))
-            .filter(|state| crate::SENSED_TERMINAL_STATES.contains(&state.as_str())),
+            .filter(|path| {
+                (if audio {
+                    is_audio_jsonl(path)
+                } else {
+                    is_screen_jsonl(path)
+                }) && !outputs.contains(*path)
+            })
+            .filter_map(|output| judge(output, false))
+            .filter(|kept| crate::SENSED_TERMINAL_STATES.contains(&kept.state.as_str())),
     );
+    if outputs.is_empty() && judged.is_empty() {
+        return Some(OriginalsState {
+            state: DataState::Absent,
+            record: None,
+        });
+    }
     // Unfinished work wins over terminal siblings. With every input terminal,
     // preserve exhausted failures for completion and health consumers.
-    for state in [
+    let mut decided = [
         DataState::Failed,
         DataState::Analyzing,
         DataState::Pending,
         DataState::FailedFinal,
         DataState::Analyzed,
         DataState::Empty,
-    ] {
-        if states.contains(&state) {
-            return state;
-        }
+    ]
+    .into_iter()
+    .find_map(|state| judged.iter().find(|file| file.state == state))?
+    .clone();
+    // A run that is going now outranks what the last one recorded.
+    if matches!(
+        decided.state,
+        DataState::Failed | DataState::Pending | DataState::FailedFinal
+    ) && crate::data_state::analysis_is_running(segment_path, modality, now)
+    {
+        decided.state = DataState::Analyzing;
     }
-    DataState::Absent
+    Some(decided)
+}
+
+/// Whether an output holds finished words, or frames for a screen.
+fn holds_words(modality: &str, output: &Path) -> bool {
+    if modality == "audio" {
+        jsonl_has_row_with_key(output, vocab::AUDIO_TRANSCRIPT_ROW_KEY)
+            // A Granola note is ready even when it holds notes alone.
+            || jsonl_has_row_with_key(output, solstone_core_format::content::granola::HEADER_KEY)
+    } else {
+        jsonl_has_row_with_key(output, vocab::SCREEN_ANALYSIS_ROW_KEY)
+    }
 }
 
 fn archive_audio_state(
@@ -1607,10 +1697,6 @@ fn claimed_by_non_depict_handler(raw: &Path) -> bool {
 
 fn has_nonempty_text(path: &Path) -> bool {
     fs::metadata(path).is_ok_and(|metadata| metadata.len() > 0)
-}
-
-fn has_raw_media(files: &[PathBuf], kind: MediaKind) -> bool {
-    files.iter().any(|path| media_kind_for(path) == Some(kind))
 }
 
 /// The newest modification time, in epoch milliseconds, among a segment's input files.
@@ -3795,9 +3881,9 @@ mod multi_file_tests {
     }
 
     #[derive(Default)]
-    struct DescribeWriter(std::sync::Mutex<Vec<std::path::PathBuf>>);
+    struct FixtureWriter(std::sync::Mutex<Vec<std::path::PathBuf>>);
 
-    impl solstone_core_sense::dispatch::SenseExecutor for DescribeWriter {
+    impl solstone_core_sense::dispatch::SenseExecutor for FixtureWriter {
         fn execute(
             &self,
             handler: &str,
@@ -3806,22 +3892,45 @@ mod multi_file_tests {
             _attempt: Option<&solstone_core_system::work_retry::Attempt>,
             _cancel: &std::sync::atomic::AtomicBool,
         ) -> solstone_core_sense::dispatch::SenseJobResult {
-            assert_eq!(handler, "describe");
-            analyzed(path, "timestamp");
+            analyzed(
+                path,
+                match handler {
+                    "describe" => "timestamp",
+                    "transcribe" => "start",
+                    other => panic!("no fixture for {other}"),
+                },
+            );
             self.0.lock().unwrap().push(path.to_path_buf());
             solstone_core_sense::dispatch::SenseJobResult::Finished(0)
         }
     }
 
     #[test]
-    fn missing_monitor_is_owed_until_sense_repairs_it() {
+    fn a_missing_file_is_owed_until_sense_finishes_it() {
+        // Two monitors, and a Linux recording's microphone and system sound
+        // stopped between the two, in either order.
+        for (done, waiting, modality) in [
+            ("a_screen.webm", "b_screen.webm", "screen"),
+            ("mic_audio.flac", "sys_audio.flac", "audio"),
+            ("sys_audio.flac", "mic_audio.flac", "audio"),
+        ] {
+            missing_file_is_owed(done, waiting, modality);
+        }
+    }
+
+    fn missing_file_is_owed(done: &str, waiting: &str, modality: &str) {
+        let (row_key, handler) = if modality == "screen" {
+            ("timestamp", "describe")
+        } else {
+            ("start", "transcribe")
+        };
         let root = TempDir::new().unwrap();
         let dir = segment(root.path());
-        let left = dir.join("a_screen.webm");
-        let right = dir.join("b_screen.webm");
-        fs::write(&left, "video").unwrap();
-        fs::write(&right, "video").unwrap();
-        analyzed(&left, "timestamp");
+        let left = dir.join(done);
+        let right = dir.join(waiting);
+        fs::write(&left, "raw").unwrap();
+        fs::write(&right, "raw").unwrap();
+        analyzed(&left, row_key);
         let original_left = fs::read(left.with_extension("jsonl")).unwrap();
         let backlog_not_sensed = || {
             let view = crate::read_backlog_view(
@@ -3841,9 +3950,10 @@ mod multi_file_tests {
         let row = scan(root.path());
         assert!(
             !segment_fully_sensed(&row.data_state),
-            "a described sibling hides missing screen output"
+            "a finished sibling hides a missing output"
         );
-        assert_eq!(row.types, ["screen"]);
+        assert_eq!(row.types, [modality]);
+        assert_eq!(row.data_state.0[modality], "pending");
         let work = solstone_core_sense::batch::scan_unprocessed(
             root.path(),
             &root.path().join("chronicle").join(DAY),
@@ -3854,10 +3964,10 @@ mod multi_file_tests {
         .unwrap();
         assert_eq!(work.len(), 1);
         assert_eq!(work[0].path, right);
-        assert_eq!(work[0].handler, "describe");
+        assert_eq!(work[0].handler, handler);
 
         // Exercise the real batch scanner/dispatcher; replace only the model handler.
-        let writer = std::sync::Arc::new(DescribeWriter::default());
+        let writer = std::sync::Arc::new(FixtureWriter::default());
         let request = solstone_core_sense::batch::BatchRequest {
             day: DAY.into(),
             jobs: 1,
@@ -3910,26 +4020,29 @@ mod multi_file_tests {
 
     #[test]
     fn each_terminal_header_belongs_only_to_its_own_source() {
-        let (extension, modality, row_key, handler) = ("webm", "screen", "timestamp", "describe");
-        for terminal_first in [false, true] {
-            for (state, reason, attempts, expected) in [
-                ("empty", "no_decodable_frames", 1, "empty"),
-                ("failed", "corrupt_input", 1, "failed_final"),
-                ("failed", "decode_transient", 1, "failed"),
-            ] {
-                let root = TempDir::new().unwrap();
-                let dir = segment(root.path());
-                let terminal = dir.join(format!(
-                    "{}_{modality}.{extension}",
-                    if terminal_first { "a" } else { "b" }
-                ));
-                let other = dir.join(format!(
-                    "{}_{modality}.{extension}",
-                    if terminal_first { "b" } else { "a" }
-                ));
-                fs::write(&terminal, "raw").unwrap();
-                fs::write(&other, "raw").unwrap();
-                fs::write(
+        for (extension, modality, row_key, handler) in [
+            ("webm", "screen", "timestamp", "describe"),
+            ("flac", "audio", "start", "transcribe"),
+        ] {
+            for terminal_first in [false, true] {
+                for (state, reason, attempts, expected) in [
+                    ("empty", "no_decodable_frames", 1, "empty"),
+                    ("failed", "corrupt_input", 1, "failed_final"),
+                    ("failed", "decode_transient", 1, "failed"),
+                ] {
+                    let root = TempDir::new().unwrap();
+                    let dir = segment(root.path());
+                    let terminal = dir.join(format!(
+                        "{}_{modality}.{extension}",
+                        if terminal_first { "a" } else { "b" }
+                    ));
+                    let other = dir.join(format!(
+                        "{}_{modality}.{extension}",
+                        if terminal_first { "b" } else { "a" }
+                    ));
+                    fs::write(&terminal, "raw").unwrap();
+                    fs::write(&other, "raw").unwrap();
+                    fs::write(
                     terminal.with_extension("jsonl"),
                     format!(
                         "{}\n",
@@ -3940,47 +4053,340 @@ mod multi_file_tests {
                     ),
                 )
                 .unwrap();
-                // Neither an empty nor an exhausted first header completes its sibling.
-                assert!(!segment_fully_sensed(&scan(root.path()).data_state));
-                let work = solstone_core_sense::batch::scan_unprocessed(
-                    root.path(),
-                    &root.path().join("chronicle").join(DAY),
-                    None,
-                    None,
-                    None,
-                )
-                .unwrap();
-                assert!(work.iter().any(|item| item.path == other));
-                assert_eq!(work.len(), if expected == "failed" { 2 } else { 1 });
-                analyzed(&other, row_key);
-                let scanned = scan(root.path());
-                let aggregate = if expected == "empty" {
-                    "analyzed"
-                } else {
-                    expected
-                };
-                assert_eq!(scanned.data_state.0[modality], aggregate);
-                assert_eq!(
-                    segment_fully_sensed(&scanned.data_state),
-                    expected != "failed"
-                );
-                let completion =
-                    crate::classify_segment_completion(&[scanned.into()], &Default::default());
-                assert_eq!(
-                    completion.exhausted.len(),
-                    usize::from(expected == "failed_final")
-                );
-                let work = solstone_core_sense::batch::scan_unprocessed(
-                    root.path(),
-                    &root.path().join("chronicle").join(DAY),
-                    None,
-                    None,
-                    None,
-                )
-                .unwrap();
-                assert_eq!(work.len(), usize::from(expected == "failed"));
+                    // Neither an empty nor an exhausted first header completes its sibling.
+                    assert!(!segment_fully_sensed(&scan(root.path()).data_state));
+                    let work = solstone_core_sense::batch::scan_unprocessed(
+                        root.path(),
+                        &root.path().join("chronicle").join(DAY),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap();
+                    assert!(work.iter().any(|item| item.path == other));
+                    assert_eq!(work.len(), if expected == "failed" { 2 } else { 1 });
+                    analyzed(&other, row_key);
+                    let scanned = scan(root.path());
+                    let aggregate = if expected == "empty" {
+                        "analyzed"
+                    } else {
+                        expected
+                    };
+                    assert_eq!(scanned.data_state.0[modality], aggregate);
+                    assert_eq!(
+                        segment_fully_sensed(&scanned.data_state),
+                        expected != "failed"
+                    );
+                    let completion =
+                        crate::classify_segment_completion(&[scanned.into()], &Default::default());
+                    assert_eq!(
+                        completion.exhausted.len(),
+                        usize::from(expected == "failed_final")
+                    );
+                    let work = solstone_core_sense::batch::scan_unprocessed(
+                        root.path(),
+                        &root.path().join("chronicle").join(DAY),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap();
+                    assert_eq!(work.len(), usize::from(expected == "failed"));
+                }
             }
         }
+    }
+
+    /// Outputs Sense can find beside an original.
+    fn outputs(handler: &str, row_key: &str) -> Vec<(&'static str, Option<String>)> {
+        let record = |state: &str, reason: &str, attempts: u32| {
+            format!(
+                "{}\n",
+                serde_json::json!({"_solstone_processing":{
+                    "schema":"solstone.processing.v1", "handler":handler, "state":state,
+                    "reason_code":reason, "attempts":attempts,
+                }})
+            )
+        };
+        let row = format!("{}\n", serde_json::json!({row_key:0, "text":"fixture"}));
+        vec![
+            ("none", None),
+            (
+                "finished",
+                Some(format!("{}{row}", record("analyzed", "ok", 1))),
+            ),
+            ("empty", Some(record("empty", "no_speech", 1))),
+            ("tries left", Some(record("failed", "decode_transient", 1))),
+            ("tries used", Some(record("failed", "decode_transient", 3))),
+            (
+                "failed for good",
+                Some(record("failed", "corrupt_input", 1)),
+            ),
+            ("header only", Some(record("analyzed", "ok", 1))),
+            (
+                "bare record",
+                Some("{\"_solstone_processing\":{\"state\":\"empty\"}}\n".into()),
+            ),
+            (
+                "bare failure",
+                Some("{\"_solstone_processing\":{\"state\":\"failed\",\"attempts\":1}}\n".into()),
+            ),
+            ("damaged", Some("not json\n".into())),
+            ("no bytes", Some(String::new())),
+            (
+                "someone else's",
+                Some("{\"note\":1}\n{\"note\":2}\n".into()),
+            ),
+        ]
+    }
+
+    #[test]
+    fn a_pair_is_unfinished_exactly_when_sense_would_run_one_of_them() {
+        for (extension, modality, row_key, handler) in [
+            ("webm", "screen", "timestamp", "describe"),
+            ("flac", "audio", "start", "transcribe"),
+        ] {
+            let outputs = outputs(handler, row_key);
+            for (first, first_output) in &outputs {
+                for (second, second_output) in &outputs {
+                    let root = TempDir::new().unwrap();
+                    let dir = segment(root.path());
+                    for (name, output) in [("a", first_output), ("b", second_output)] {
+                        let raw = dir.join(format!("{name}_{modality}.{extension}"));
+                        fs::write(&raw, "raw").unwrap();
+                        if let Some(output) = output {
+                            fs::write(raw.with_extension("jsonl"), output).unwrap();
+                        }
+                    }
+                    let state = scan(root.path()).data_state.0[modality].clone();
+                    let work = solstone_core_sense::batch::scan_unprocessed(
+                        root.path(),
+                        &root.path().join("chronicle").join(DAY),
+                        None,
+                        None,
+                        None,
+                    )
+                    .unwrap();
+                    let files = crate::scan::segment_files(&dir).unwrap();
+                    // Two outputs Sense won't open and can't call finished
+                    // read the way one always has.
+                    if crate::originals_state(&dir, modality, &files, Timestamp::now()).is_none() {
+                        assert!(work.is_empty(), "{modality}: {first} + {second}");
+                        continue;
+                    }
+                    assert_eq!(
+                        matches!(state.as_str(), "pending" | "failed"),
+                        !work.is_empty(),
+                        "{modality}: {first} + {second} reads {state}"
+                    );
+                    if work.is_empty() && [first, second].contains(&&"finished") {
+                        let lost = [first, second]
+                            .iter()
+                            .any(|name| ["tries used", "failed for good"].contains(name));
+                        assert_eq!(state, if lost { "failed_final" } else { "analyzed" });
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_transcript_kept_without_its_original_neither_finishes_nor_holds_the_rest() {
+        let root = TempDir::new().unwrap();
+        let dir = segment(root.path());
+        let removed = dir.join("mic_audio.flac");
+        analyzed(&removed, "start");
+        assert_eq!(scan(root.path()).data_state.0["audio"], "analyzed");
+        let waiting = dir.join("sys_audio.flac");
+        fs::write(&waiting, "raw").unwrap();
+        assert_eq!(scan(root.path()).data_state.0["audio"], "pending");
+        analyzed(&waiting, "start");
+        assert_eq!(scan(root.path()).data_state.0["audio"], "analyzed");
+    }
+
+    fn waiting(root: &Path) -> Vec<std::path::PathBuf> {
+        solstone_core_sense::batch::scan_unprocessed(
+            root,
+            &root.join("chronicle").join(DAY),
+            None,
+            None,
+            None,
+        )
+        .unwrap()
+        .into_iter()
+        .map(|item| item.path)
+        .collect()
+    }
+
+    #[test]
+    fn a_note_beside_a_recording_does_not_finish_it() {
+        let root = TempDir::new().unwrap();
+        let dir = segment(root.path());
+        fs::write(dir.join("activity_transcript.md"), "a note\n").unwrap();
+        let sound = dir.join("mic_audio.flac");
+        fs::write(&sound, "raw").unwrap();
+        assert_eq!(scan(root.path()).data_state.0["audio"], "pending");
+        assert_eq!(waiting(root.path()), std::slice::from_ref(&sound));
+        analyzed(&sound, "start");
+        assert_eq!(scan(root.path()).data_state.0["audio"], "analyzed");
+        assert!(waiting(root.path()).is_empty());
+    }
+
+    #[test]
+    fn a_transcript_that_names_its_recording_finishes_it_whatever_its_own_name() {
+        for transcripts in [
+            &["audio.jsonl"][..],
+            &["mic_audio.jsonl", "sys_audio.jsonl"],
+        ] {
+            let root = TempDir::new().unwrap();
+            let dir = segment(root.path());
+            let sound = dir.join("raw.flac");
+            fs::write(&sound, "raw").unwrap();
+            let header = "{\"raw\":\"raw.flac\",\"model\":\"m\"}\n";
+            for name in transcripts {
+                fs::write(dir.join(name), header).unwrap();
+            }
+            // A header alone made no words, so the recording still waits.
+            assert_eq!(scan(root.path()).data_state.0["audio"], "pending");
+            assert_eq!(waiting(root.path()), std::slice::from_ref(&sound));
+            for name in transcripts {
+                fs::write(
+                    dir.join(name),
+                    format!("{header}{{\"start\":\"12:00:00\",\"text\":\"hi\"}}\n"),
+                )
+                .unwrap();
+            }
+            assert_eq!(scan(root.path()).data_state.0["audio"], "analyzed");
+            assert!(waiting(root.path()).is_empty());
+            // One that Sense would open again hasn't finished it.
+            let half = dir.join(transcripts[0]);
+            let finished = fs::read(&half).unwrap();
+            fs::write(
+                &half,
+                "{\"raw\":\"raw.flac\",\"_solstone_processing\":{\"state\":\"failed\",\"handler\":\"transcribe\",\"attempts\":1}}\n{\"start\":0}\n",
+            )
+            .unwrap();
+            if transcripts.len() == 1 {
+                assert_eq!(scan(root.path()).data_state.0["audio"], "pending");
+                assert_eq!(waiting(root.path()), std::slice::from_ref(&sound));
+            }
+            fs::write(&half, finished).unwrap();
+            // Nor has a file that no transcript is called.
+            fs::write(
+                dir.join("notes.jsonl"),
+                "{\"raw\":\"other.flac\"}\n{\"start\":0}\n",
+            )
+            .unwrap();
+            let unread = dir.join("other.flac");
+            fs::write(&unread, "raw").unwrap();
+            assert_eq!(scan(root.path()).data_state.0["audio"], "pending");
+            assert_eq!(waiting(root.path()), std::slice::from_ref(&unread));
+            fs::remove_file(unread).unwrap();
+            // A hidden file is nobody's recording.
+            fs::write(dir.join("._raw.flac"), "raw").unwrap();
+            assert_eq!(scan(root.path()).data_state.0["audio"], "analyzed");
+            assert!(waiting(root.path()).is_empty());
+            // Another recording there is still judged on its own.
+            let other = dir.join("phone_audio.m4a");
+            fs::write(&other, "raw").unwrap();
+            assert_eq!(scan(root.path()).data_state.0["audio"], "pending");
+            assert_eq!(waiting(root.path()), [other]);
+        }
+    }
+
+    #[test]
+    fn a_video_that_shares_its_name_with_a_transcript_never_replaces_the_words() {
+        let root = TempDir::new().unwrap();
+        let dir = segment(root.path());
+        fs::write(dir.join("audio.mp4"), "raw").unwrap();
+        fs::write(
+            dir.join("audio.jsonl"),
+            "{\"raw\":\"audio.m4a\"}\n{\"start\":\"12:00:00\",\"text\":\"hi\"}\n",
+        )
+        .unwrap();
+        let states = scan(root.path()).data_state.0;
+        assert_eq!(states["audio"], "analyzed");
+        assert!(!states.contains_key("screen"), "{states:?}");
+        assert!(waiting(root.path()).is_empty());
+        // Nor when the transcript records a failure that could be tried again.
+        fs::write(
+            dir.join("audio.jsonl"),
+            concat!(
+                "{\"raw\":\"audio.m4a\",\"_solstone_processing\":{\"state\":\"failed\",\"handler\":\"transcribe\",\"attempts\":1}}\n",
+                "{\"start\":\"12:00:00\",\"text\":\"hi\"}\n",
+            ),
+        )
+        .unwrap();
+        assert!(!scan(root.path()).data_state.0.contains_key("screen"));
+        assert!(waiting(root.path()).is_empty());
+        // Nor before there are any words: the sound file comes first.
+        let sound = dir.join("audio.m4a");
+        fs::write(&sound, "raw").unwrap();
+        fs::remove_file(dir.join("audio.jsonl")).unwrap();
+        let states = scan(root.path()).data_state.0;
+        assert_eq!(states["audio"], "pending");
+        assert!(!states.contains_key("screen"), "{states:?}");
+        assert_eq!(waiting(root.path()), std::slice::from_ref(&sound));
+        // Another video there is still described.
+        let screen = dir.join("a_screen.webm");
+        fs::write(&screen, "raw").unwrap();
+        assert_eq!(scan(root.path()).data_state.0["screen"], "pending");
+        assert_eq!(waiting(root.path()), [screen, sound]);
+    }
+
+    #[test]
+    fn a_picture_that_shares_a_videos_name_does_not_stop_the_video() {
+        let root = TempDir::new().unwrap();
+        let dir = segment(root.path());
+        let video = dir.join("moment.mov");
+        fs::write(&video, "raw").unwrap();
+        fs::write(dir.join("moment.png"), "raw").unwrap();
+        fs::write(
+            dir.join("moment.jsonl"),
+            "{\"raw\":\"moment.png\",\"_solstone_processing\":{\"state\":\"analyzed\",\"handler\":\"depict\"}}\n{\"start\":\"00:00:00\",\"text\":\"a garden\"}\n",
+        )
+        .unwrap();
+        assert_eq!(scan(root.path()).data_state.0["screen"], "pending");
+        assert_eq!(waiting(root.path()), [video]);
+    }
+
+    #[test]
+    fn a_run_in_progress_shows_over_what_the_last_one_recorded() {
+        let root = TempDir::new().unwrap();
+        let dir = segment(root.path());
+        let failed = dir.join("mic_audio.flac");
+        let finished = dir.join("sys_audio.flac");
+        for raw in [&failed, &finished] {
+            fs::write(raw, "raw").unwrap();
+        }
+        analyzed(&finished, "start");
+        for (name, output) in outputs("transcribe", "start") {
+            if !["none", "tries left", "tries used", "failed for good"].contains(&name) {
+                continue;
+            }
+            match output {
+                Some(output) => fs::write(failed.with_extension("jsonl"), output).unwrap(),
+                None => drop(fs::remove_file(failed.with_extension("jsonl"))),
+            }
+            let marker = dir.join(".analyzing_audio");
+            fs::write(&marker, "{}").unwrap();
+            assert_eq!(
+                scan(root.path()).data_state.0["audio"],
+                "analyzing",
+                "{name}"
+            );
+            fs::remove_file(marker).unwrap();
+            assert_ne!(
+                scan(root.path()).data_state.0["audio"],
+                "analyzing",
+                "{name}"
+            );
+        }
+        // The reason that goes with a state is the deciding file's own.
+        let files = crate::scan::segment_files(&dir).unwrap();
+        let judged = crate::originals_state(&dir, "audio", &files, Timestamp::now()).unwrap();
+        assert_eq!(judged.state, crate::DataState::FailedFinal);
+        assert_eq!(judged.record.unwrap()["reason_code"], "corrupt_input");
     }
 
     #[test]

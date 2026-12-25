@@ -563,11 +563,10 @@ fn project_first_minutes_in(input: &FirstMinutesInput, locale: &str) -> Value {
 
                     let mut heard_proof = None;
                     for ac in &audio_candidates {
-                        // A Glow's verified reader returns only transcribed
-                        // speech, so one analyzed recording is heard even
-                        // while another in the same Glow is not settled.
-                        if ac.candidate.speech_state() != Some("analyzed")
-                            && ac.candidate.glow_voice.is_none()
+                        // Words already written are heard, whatever another file
+                        // in the same recording is still waiting for.
+                        if ac.candidate.glow_voice.is_none()
+                            && matches!(ac.candidate.speech_state(), Some("empty" | "purged"))
                         {
                             continue;
                         }
@@ -1920,6 +1919,19 @@ mod tests {
             assert!(out["proof"]["start_at"].is_string());
         }
 
+        // 4b. words already written are heard, whatever else is still owed
+        for state in ["pending", "analyzing", "failed", "failed_final"] {
+            let mut input = base_input();
+            let mut cand = base_cand.clone();
+            cand.data_state = DataStateMap(BTreeMap::from([("audio".into(), state.into())]));
+            input.segments = Some(vec![cand]);
+            input.segment_words = Box::new(|_| Some("finished words".into()));
+            let out = project_first_minutes(&input);
+            assert_eq!(out["proof"]["state"], "heard", "{state}");
+            assert_eq!(out["proof"]["text"], "finished words", "{state}");
+            assert_eq!(out["checks"]["heard"], true, "{state}");
+        }
+
         // 5. nothing_heard: empty
         let mut input = base_input();
         let mut cand = base_cand.clone();
@@ -2141,7 +2153,7 @@ mod tests {
             format!("/app/memories/{target_day}?stream=stream1#120000_300")
         );
 
-        // Case C: A newer non-analyzed segment (pending or empty) is not passed to the reader
+        // Case C: A newer pending segment is read, and without words an older one is heard
         let segs_c = vec![
             SegmentCandidate {
                 day: "20261012".into(),
@@ -2178,7 +2190,7 @@ mod tests {
         let out_c = project_first_minutes(&input);
         assert_eq!(out_c["proof"]["state"], "heard");
         assert_eq!(out_c["proof"]["text"], "older words win");
-        assert!(!*pending_passed.borrow());
+        assert!(*pending_passed.borrow());
     }
 
     #[test]

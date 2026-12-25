@@ -4512,7 +4512,9 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = uso: { "solstone
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = uso: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = uso: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Processore unificato di file observe{ "\u000a" }{ "\u000a" }opzioni:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }mostra questo messaggio di aiuto ed esci{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Elabora i file di un giorno specifico (formato { "YYYYMMDD" }) invece di attendere nuovi file{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Numero massimo di compiti screen-describe simultanei quando si usa { "--day" } (predefinito: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Elimina gli output esistenti di schermo o audio e rielabora (richiede { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filtra per un segmento specifico (formato { "HHMMSS_LEN" }, richiede { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filtra per un flusso specifico (richiede { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Mostra ciò che verrebbe elaborato (o eliminato con { "--reprocess" }) senza apportare modifiche{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Attiva l'output dettagliato{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Attiva la registrazione di debug{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Unified observe file processor{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Process files from specific day ({ "YYYYMMDD" } format) instead of watching{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Max concurrent screen-describe jobs when using { "--day" } (default: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filter to specific segment ({ "HHMMSS_LEN" } format, requires { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filter to specific stream (requires { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Show what would be processed (or deleted with { "--reprocess" }) without making changes{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Enable debug logging{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }With { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = lotto sense non riuscito: { $error }
 
@@ -14494,6 +14496,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6
     [one] conservata { $count } trascrizione creata prima che "lascia fuori le altre voci" fosse attivo: disattivalo per rielaborare quella trascrizione
     [many] conservate { $count } di trascrizioni create prima che "lascia fuori le altre voci" fosse attivo: disattivalo per rielaborarle
    *[other] conservate { $count } trascrizioni create prima che "lascia fuori le altre voci" fosse attivo: disattivalo per rielaborarle
+}
+
+m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6f6e6c792e636f7079 = { $i18nCategory ->
+    [one] kept { $count } output file that this run wouldn't make again
+   *[other] kept { $count } output files that this run wouldn't make again
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e766f6963652e6f6e6c79 = { $i18nCategory ->

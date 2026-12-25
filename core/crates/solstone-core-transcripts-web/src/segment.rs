@@ -36,7 +36,7 @@ use solstone_core_format::segment::{segment_parse, without_segment_prefix};
 use solstone_core_journal_io::durability::SET_ASIDE_MARKER;
 use solstone_core_journal_io::is_segment_key;
 use solstone_core_processing_record::vocab;
-use solstone_core_system_health::{DataState, derive_modality_state};
+use solstone_core_system_health::{DataState, derive_modality_state, originals_state};
 use solstone_core_time::Precision;
 use solstone_core_transcripts::POSSIBLE_SPEAKER_CHANGE_WITHIN_SENTENCE;
 
@@ -675,7 +675,13 @@ fn prepare_segment_localized_with(
         let has_chunks = chunks
             .iter()
             .any(|chunk| chunk.get("type").and_then(Value::as_str) == Some(modality));
-        let state = if has_chunks {
+        // File by file first, so finished words can't hide a file beside them that
+        // still has to run. The reason shown is the deciding file's own.
+        let judged = originals_state(&dir, modality, &files, now);
+        let state = if let Some(judged) = judged {
+            records.insert(modality.to_owned(), judged.record);
+            judged.state
+        } else if has_chunks {
             derive_modality_state(
                 &dir,
                 modality,

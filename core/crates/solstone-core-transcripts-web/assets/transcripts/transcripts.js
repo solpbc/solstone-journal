@@ -4000,6 +4000,7 @@
                 return;
               }
               renderSegmentTimeline(segmentData, false, true, pane, false, false);
+              if (pane._returnTo && activeTab === tabId) contentEl.scrollTop = pane._returnTo;
               if (browser && activeTab === tabId && linkedMoment && !linkedMoment.cued) {
                 browser.revealMoment(pane, linkedMoment, revealBoundedEntry);
               }
@@ -4231,6 +4232,32 @@
         });
       }
       return '';
+    }
+
+    // Work still owed beside entries that are already there. It never offers
+    // what a finished or lost state offers, which reaches the whole recording,
+    // and leaves out sizes and lengths, which cover the finished files too.
+    function renderOwedCard(modality, data) {
+      const state = data.data_state?.[modality];
+      if (state === 'failed') {
+        return window.SurfaceState.empty({
+          icon: emptyIconForModality(modality),
+          heading: dataStateCopy(modality, 'failed'),
+          action: renderAnalyzeButton(modality, BTN_LABEL_FAILED)
+        });
+      }
+      if (state !== 'pending' && state !== 'analyzing') return '';
+      return renderDataStateAffordance(modality, state, { ...data, duration: 0, media_sizes: {} });
+    }
+
+    // A file lost for good beside entries from the same recording. Its own card
+    // offers what reaches the whole recording, so this only says it.
+    function renderLostPart(modality, data) {
+      if (data.data_state?.[modality] !== 'failed_final') return '';
+      const key = modality === 'audio'
+        ? 'journal.window.transcripts.state.failed.final.audio.part'
+        : 'journal.window.transcripts.state.failed.final.screen.part';
+      return `<div class="tr-purge-notice" role="presentation" data-role="lost-part">${window.JournalI18n.renderHtml(key)}</div>`;
     }
 
     function tabExists(tabId) {
@@ -5918,6 +5945,13 @@
     }
 
     function rerenderSegmentAfterAnalysis(data, preferredTab = activeTab) {
+      // The reader stays where they were, and sound that was playing goes on.
+      const player = [...(tabPanes[preferredTab]?.querySelectorAll('audio[data-audio-url]') || [])]
+        .find(audio => audio.paused === false);
+      const playing = player
+        ? { url: player.dataset.audioUrl, at: player.currentTime, rate: player.playbackRate }
+        : null;
+      const scrolled = contentEl.scrollTop;
       stopAllAudioIn(panel);
       currentVideoFiles = {};
       currentImageFiles = {};
@@ -5927,6 +5961,24 @@
       screenDecoded = false;
       frameCapture.clear();
       renderLoadedSegmentData(data, preferredTab);
+      contentEl.scrollTop = scrolled;
+      // A screen's entries come once its frames are read.
+      if (activeTab === 'screen') tabPanes.screen._returnTo = scrolled;
+      const players = playing ? [...(tabPanes[activeTab]?.querySelectorAll('audio[data-audio-url]') || [])] : [];
+      const next = players.find(audio => audio.dataset.audioUrl === playing.url)
+        || players.find(audio => audio.dataset.role === 'segment-audio');
+      if (next) {
+        // The one player now belongs to the file that just finished.
+        if (next.dataset.audioUrl !== playing.url) {
+          next.src = playing.url;
+          next.dataset.audioUrl = playing.url;
+        }
+        next.currentTime = playing.at;
+        // Finding the length of a file without one seeks, then returns here.
+        tabPanes[activeTab]._speechCueSeconds = playing.at;
+        next.playbackRate = playing.rate;
+        next.play()?.catch?.(() => {});
+      }
     }
 
     function showAnalyzeError(button, message) {
@@ -6056,16 +6108,17 @@
         applySegmentDataState(dataState, data.processing_reason_code);
 
         const watched = [...analyzePollModalities];
+        // Whatever it became, the run that was watched is over. An import is
+        // watched while it waits, too.
         const complete = watched.every(modality => (
-          dataState[modality] === 'analyzed'
-          || dataState[modality] === 'empty'
-          || dataState[modality] === 'failed'
-          || dataState[modality] === 'failed_final'
+          dataState[modality] !== 'analyzing'
+          && !(modality === 'transaction' && dataState[modality] === 'pending')
         ));
         if (complete) {
           const preferredTab = activeTab;
           stopAnalyzePoller();
-          if (hasAudioSpeechSources(data)) {
+          // Redrawing in place covers the words and recordings, not screens.
+          if (hasAudioSpeechSources(data) && watched.every(modality => modality === 'audio')) {
             reconcileLoadedSegmentInPlace(data);
           } else {
             rerenderSegmentAfterAnalysis(data, preferredTab);
@@ -8783,7 +8836,14 @@
           + window.JournalI18n.renderHtml('journal.window.transcripts.visible.text.body.context')
           + '</summary>' + body + '</details>';
       }
-      let html = body + granolaNotes + conversationHead;
+      const ownTab = showImage || showBrowser || showAudio === showScreen ? '' : showAudio ? 'audio' : 'screen';
+      // A file waiting in the recordings list above has its own card there.
+      const cardAbove = ownTab === 'audio' && useAudioSpeechDock && data.audio_speech.sources.some(isSpeechSourceWaiting);
+      // A screenshot's own entry says where its text stands.
+      const partShown = modality => chunks.some(chunk => chunk.type === modality && !chunk.screenshot);
+      const owedCard = ownTab && partShown(ownTab) && !cardAbove && !data.granola ? renderOwedCard(ownTab, data) : '';
+      const lostPart = modality => partShown(modality) ? renderLostPart(modality, data) : '';
+      let html = (owedCard && `<div class="tr-owed">${owedCard}</div>`) + body + granolaNotes + conversationHead;
       html += `<div class="tr-unified" role="list" aria-label="${window.JournalI18n.renderHtml('journal.window.transcripts.entries.quantity', transcriptCount('items', displayItems.length))}">`;
 
       // Audio player section (if we have audio and no per-source speech dock already mounted players)
@@ -8800,8 +8860,8 @@
         return `<div class="${cls}" role="presentation"${attr}>${escapeHtml(data.media_removal[modality])}`
           + (mediaInTrash(data, modality) ? ` · ${mediaTrashLink()}` : '') + '</div>';
       };
-      if (audioPurged) html += purgeNotice('audio');
-      if (screenPurged) html += purgeNotice('screen');
+      html += audioPurged ? purgeNotice('audio') : lostPart('audio');
+      html += screenPurged ? purgeNotice('screen') : lostPart('screen');
 
       // Render items (chunks or groups)
       displayItems.forEach((item, idx) => {

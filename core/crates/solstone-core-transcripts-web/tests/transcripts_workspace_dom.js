@@ -1893,6 +1893,26 @@ async function shotEnvironment(text, markdown) {
   return env;
 }
 
+test('a screenshot says for itself where its text stands, with no second card or line', async () => {
+  for (const [text, state] of [['waiting', 'pending'], ['no_processing', 'pending'], ['unreadable', 'failed_final']]) {
+    const env = await createEnvironment(undefined, 'analyzed', false, SHOT_SEGMENTS, { journalFormat: shotFormat() });
+    click(getZoomPills(env.doc)[0]);
+    await env.releasePendingSegmentGets(state, {
+      data_state: { screen: state },
+      chunks: [shotChunk(text)],
+      image_files: { 'screenshot_screen.png': '/app/transcripts/api/media/shot.png' },
+    });
+    for (const tab of ['transcript', 'screen']) {
+      if (tab !== 'transcript') click(env.doc.querySelector(`#trTabs .tr-tab[data-tab="${tab}"]`));
+      await new Promise(resolve => setTimeout(resolve, 10));
+      const pane = env.doc.querySelector(`#tr-tabpanel-${tab}`);
+      assert.ok(pane.querySelector('.tr-entry-screenshot'), `${text} on ${tab}`);
+      assert.equal(pane.querySelector('.surface-state'), null, `${text} on ${tab}`);
+      assert.equal(pane.querySelector('[data-role="lost-part"]'), null, `${text} on ${tab}`);
+    }
+  }
+});
+
 test('a screenshot pill names one moment, not a stretch', async () => {
   const env = await createEnvironment(undefined, 'analyzed', false, SHOT_SEGMENTS, { journalFormat: shotFormat() });
   const pill = getZoomPills(env.doc)[0];
@@ -2274,6 +2294,222 @@ test('no-speech analysis finishes polling and renders the terminal segment witho
   assert.strictEqual(getActiveTab(env.doc), 'transcript');
   assert.strictEqual(env.history.length, historyLength);
   assert.strictEqual(isDeleteBtnVisible(env.doc), true);
+});
+
+// One of two sound files is finished and the other is still owed.
+const halfHeard = (audio, extra = {}) => ({
+  data_state: { audio },
+  audio_file: '/app/transcripts/api/serve_file/20200115/room/114500_300/mic_audio.flac',
+  media_sizes: { audio: 5000000 },
+  chunks: [{ type: 'audio', time: '11:45:01', timestamp: 1000, markdown: 'words already here' }],
+  ...extra,
+});
+const openTab = (env, tab) => click(env.doc.querySelector(`#trTabs .tr-tab[data-tab="${tab}"]`));
+
+test('work still owed shows above the finished entries on its own tab, with nothing that reaches the whole recording', async () => {
+  for (const [state, button] of [['pending', true], ['failed', true], ['analyzing', false]]) {
+    const env = await createEnvironment();
+    click(getZoomPills(env.doc)[0]);
+    await env.releasePendingSegmentGets(state, halfHeard(state));
+    const together = env.doc.querySelector('#tr-tabpanel-transcript');
+    assert.ok(together.textContent.includes('words already here'), state);
+    assert.equal(together.querySelector('.surface-state'), null, `${state}: the combined tab has no card`);
+
+    openTab(env, 'audio');
+    const pane = env.doc.querySelector('#tr-tabpanel-audio');
+    assert.equal(pane.querySelectorAll('.surface-state').length, 1, state);
+    assert.ok(pane.innerHTML.indexOf('surface-state') < pane.innerHTML.indexOf('tr-unified'), `${state}: above the entries`);
+    assert.ok(pane.textContent.includes('words already here'), state);
+    assert.equal(pane.querySelectorAll('.tr-analyze-action').length, button ? 1 : 0, state);
+    assert.equal(pane.querySelector('.tr-trash-segment-action'), null, state);
+    assert.ok(!pane.innerHTML.includes('5.0 MB') && !pane.innerHTML.includes('4.8 MB'), `${state}: no size that covers both files`);
+  }
+});
+
+test('a finished or lost file beside finished entries adds no card', async () => {
+  for (const state of ['analyzed', 'empty', 'failed_final', 'purged']) {
+    const env = await createEnvironment();
+    click(getZoomPills(env.doc)[0]);
+    await env.releasePendingSegmentGets(state, halfHeard(state, { media_removal: { audio: 'removed' } }));
+    openTab(env, 'audio');
+    const pane = env.doc.querySelector('#tr-tabpanel-audio');
+    assert.ok(pane.textContent.includes('words already here'), state);
+    assert.equal(pane.querySelector('.surface-state'), null, state);
+    assert.equal(pane.querySelector('.tr-trash-segment-action'), null, state);
+  }
+});
+
+test('a file lost for good beside finished entries is said once, wherever those entries show, and offers nothing', async () => {
+  const both = { audio: 'words already here', screen: 'an orchard plan' };
+  const shown = pane => [...pane.querySelectorAll('[data-role="lost-part"]')];
+  const open = async (data_state, kinds, extra = {}) => {
+    const env = await createEnvironment();
+    click(getZoomPills(env.doc)[0]);
+    await env.releasePendingSegmentGets('lost', halfHeard('', {
+      data_state,
+      chunks: kinds.map(type => ({ type, time: '11:45:01', timestamp: 1000, markdown: both[type] })),
+      ...extra,
+    }));
+    return env;
+  };
+  for (const kind of ['audio', 'screen']) {
+    const env = await open({ [kind]: 'failed_final' }, [kind]);
+    for (const tab of ['transcript', kind]) {
+      if (tab !== 'transcript') openTab(env, tab);
+      await new Promise(resolve => setTimeout(resolve, 10));
+      const pane = env.doc.querySelector(`#tr-tabpanel-${tab}`);
+      assert.equal(shown(pane).length, 1, `${kind} on ${tab}`);
+      assert.ok(pane.innerHTML.indexOf('lost-part') < pane.innerHTML.indexOf(both[kind]), `${kind} on ${tab}: above the entries`);
+      assert.equal(shown(pane)[0].querySelector('a, button'), null, `${kind} on ${tab}`);
+      assert.equal(pane.querySelector('.tr-trash-segment-action, .tr-analyze-action'), null, `${kind} on ${tab}`);
+      assert.ok(pane.textContent.includes(both[kind]), `${kind} on ${tab}`);
+    }
+  }
+  // Only a lost file, and only beside entries of its own kind.
+  for (const state of ['analyzed', 'empty', 'pending', 'analyzing', 'failed', 'purged']) {
+    const env = await open({ audio: state }, ['audio']);
+    assert.equal(shown(env.doc).length, 0, state);
+  }
+  const other = await open({ audio: 'failed_final', screen: 'analyzed' }, ['screen']);
+  assert.equal(shown(other.doc).length, 0, 'none of the sound was heard');
+  const removed = await open({ audio: 'failed_final' }, ['audio'], {
+    audio_file: null, media_purged: { audio: true }, media_removal: { audio: 'removed' },
+  });
+  assert.ok(removed.doc.querySelector('.tr-purge-notice'));
+  assert.equal(shown(removed.doc).length, 0, 'the removed notice is the only one');
+});
+
+test("a waiting file's own card in the recordings list is the only one", async () => {
+  const env = await createEnvironment();
+  click(getZoomPills(env.doc)[0]);
+  await env.releasePendingSegmentGets('pending', halfHeard('pending', {
+    audio_speech: {
+      schema_version: 1, primary_source_id: 'mic_audio.wav',
+      sources: [samplePendingSource()], retarget_options: sampleRetargetOptions(),
+    },
+  }));
+  openTab(env, 'audio');
+  const pane = env.doc.querySelector('#tr-tabpanel-audio');
+  assert.equal(pane.querySelectorAll('.tr-speech-wait').length, 1);
+  assert.equal(pane.querySelector('.surface-state'), null);
+  assert.ok(pane.textContent.includes('words already here'));
+});
+
+test('trying the rest keeps the words, and sound that was playing goes on when they arrive', async () => {
+  const env = await createEnvironment();
+  click(getZoomPills(env.doc)[0]);
+  await env.releasePendingSegmentGets('analyzing', halfHeard('analyzing'));
+  openTab(env, 'audio');
+  const pane = () => env.doc.querySelector('#tr-tabpanel-audio');
+  const before = pane().querySelector('audio');
+  before.paused = false;
+  before.currentTime = 42;
+  before.playbackRate = 1.5;
+  assert.equal(env.intervals.size, 1);
+
+  let poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolve('analyzing', halfHeard('analyzing'));
+  await poll;
+  assert.equal(pane().querySelector('audio'), before, 'nothing is redrawn while it works');
+  assert.ok(pane().textContent.includes('words already here'));
+
+  // The one player belongs to the last file to finish, not the one playing.
+  const heard = halfHeard('analyzed').audio_file;
+  const done = halfHeard('analyzed', { audio_file: heard.replace('mic_audio', 'sys_audio') });
+  done.chunks.push({ type: 'audio', time: '11:45:09', timestamp: 9000, markdown: 'the rest of them' });
+  poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolve('analyzed', done);
+  await poll;
+  assert.equal(getActiveTab(env.doc), 'audio');
+  assert.ok(pane().textContent.includes('words already here'));
+  assert.ok(pane().textContent.includes('the rest of them'));
+  assert.equal(pane().querySelector('.surface-state'), null);
+  const after = pane().querySelector('audio');
+  assert.notEqual(after, before);
+  assert.equal(after._playing, true);
+  assert.equal(after.src, heard);
+  assert.equal(after.dataset.audioUrl, heard);
+  assert.equal(after.currentTime, 42);
+  assert.equal(after.playbackRate, 1.5);
+  // A file whose length isn't known yet goes on from there too.
+  after.dispatchEvent({ type: 'loadedmetadata' });
+  after.duration = 300;
+  after.dispatchEvent({ type: 'durationchange' });
+  assert.equal(after.currentTime, 42);
+});
+
+test('the reader stays where they were when a recording is redrawn', async () => {
+  const frames = (screen) => ({
+    data_state: { audio: 'analyzed', screen },
+    chunks: [{ type: 'screen', time: '11:45:01', timestamp: 1000, markdown: 'a frame already read' }],
+  });
+  for (const [tab, before, after] of [
+    ['audio', ['analyzing', halfHeard('analyzing')], ['analyzed', halfHeard('analyzed')]],
+    ['screen', ['analyzed', frames('analyzing')], ['analyzed', frames('analyzed')]],
+  ]) {
+    const env = await createEnvironment('https://journal.example/app/memories/20200115?view=list&from=660');
+    env.doc.querySelector('.tr-b-row').dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+    const polls = new Set(env.intervals.keys());
+    await env.releasePendingSegmentGets(...before);
+    openTab(env, tab);
+    await settle();
+    const words = () => env.doc.querySelector(`#tr-tabpanel-${tab}`)?.textContent.includes('already');
+    let at = 77;
+    let there = null;
+    // A browser can't scroll to entries that aren't there yet.
+    Object.defineProperty(env.doc.getElementById('trContent'), 'scrollTop', {
+      get: () => at,
+      set(value) { at = value; there = words(); },
+    });
+    const [poll] = [...env.intervals].filter(([id]) => !polls.has(id)).map(([, run]) => run);
+    const reading = poll();
+    env.segmentGetRequests.at(-1).resolve(...after);
+    await reading;
+    await settle();
+    assert.equal(at, 77, tab);
+    assert.ok(there, tab);
+  }
+});
+
+test('a run that ends with more still owed offers it again', async () => {
+  const env = await createEnvironment();
+  click(getZoomPills(env.doc)[0]);
+  await env.releasePendingSegmentGets('analyzing', halfHeard('analyzing'));
+  openTab(env, 'audio');
+  const pane = () => env.doc.querySelector('#tr-tabpanel-audio');
+  assert.equal(pane().querySelectorAll('.tr-analyze-action').length, 0);
+  const poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolve('pending', halfHeard('pending'));
+  await poll;
+  assert.equal(pane().querySelectorAll('.tr-analyze-action').length, 1);
+  assert.equal(env.intervals.size, 0);
+  assert.ok(pane().textContent.includes('words already here'));
+});
+
+test('a finished screen is redrawn even where the recordings list shows', async () => {
+  const half = (screen) => ({
+    data_state: { audio: 'analyzed', screen },
+    chunks: [{ type: 'screen', time: '11:45:01', timestamp: 1000, markdown: 'a frame already read' }],
+    audio_speech: {
+      schema_version: 1, primary_source_id: 'mic_audio.wav',
+      sources: [samplePendingSource({ state: 'analyzed', wait: null })], retarget_options: [],
+    },
+  });
+  const env = await createEnvironment();
+  click(getZoomPills(env.doc)[0]);
+  await env.releasePendingSegmentGets('analyzed', half('analyzing'));
+  openTab(env, 'screen');
+  await settle();
+  const pane = () => env.doc.querySelector('#tr-tabpanel-screen');
+  assert.ok(pane().innerHTML.includes('tr-analyzing-state'));
+  assert.ok(pane().textContent.includes('a frame already read'));
+  const poll = [...env.intervals.values()][0]();
+  env.segmentGetRequests.at(-1).resolve('analyzed', half('analyzed'));
+  await poll;
+  await settle();
+  assert.ok(!pane().innerHTML.includes('tr-analyzing-state'));
+  assert.ok(pane().textContent.includes('a frame already read'));
 });
 
 test('a late same-key response from another stream cannot replace the current segment', async () => {

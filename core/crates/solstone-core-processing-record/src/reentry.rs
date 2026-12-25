@@ -5,7 +5,7 @@
 
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -106,7 +106,7 @@ pub fn is_transcribe_output(path: &Path) -> bool {
         return header_names_transcribe(&header);
     }
     header_is_early_transcribe(&header)
-        && beside_its_recording(path)
+        && sound_beside(path)
         && jsonl_has_row_with_key(path, vocab::AUDIO_TRANSCRIPT_ROW_KEY)
 }
 
@@ -186,8 +186,9 @@ pub fn header_is_early_transcribe(header: &serde_json::Map<String, Value>) -> bo
         && !header.contains_key(vocab::AUDIO_TRANSCRIPT_ROW_KEY)
 }
 
-/// Whether an audio recording with this JSONL's name sits beside it.
-fn beside_its_recording(path: &Path) -> bool {
+/// Whether a sound file with this file's name sits beside it. A video that has
+/// one isn't described: both would write one output, and words come first.
+pub fn sound_beside(path: &Path) -> bool {
     crate::media::audio_extensions().any(|extension| path.with_extension(extension).is_file())
 }
 
@@ -224,13 +225,16 @@ pub fn try_jsonl_has_row_with_key_from(file: impl Read, row_key: &str) -> std::i
 /// holding no speech is still transcribed, and a sidecar that holds speech is
 /// kept as it is. Transcribe's own skip guard asks this too (`already_processed`).
 /// Describe also retries incomplete sidecars with no screen rows, even when
-/// they already hold a processing header.
+/// they already hold a processing header. Never one that [`holds_speech`].
 pub fn should_reenter_analysis_output(
     record: Option<&Value>,
     output_path: &Path,
     handler: &str,
 ) -> bool {
     if handler == vocab::HANDLER_DESCRIBE {
+        if holds_speech(output_path) {
+            return false;
+        }
         let state = record
             .and_then(|record| record.get("state"))
             .and_then(Value::as_str);
@@ -260,6 +264,61 @@ pub fn should_reenter_analysis_output(
         })
 }
 
+/// Whether an output holds spoken words, or an imported note's own. A video can
+/// share its name with a sound file, and describing it would replace them.
+///
+/// Depict's one row is shaped like speech, but describes a picture.
+pub fn holds_speech(output: &Path) -> bool {
+    read_processing_record_header(output)
+        .is_none_or(|record| record["handler"] != vocab::HANDLER_DEPICT)
+        && [vocab::AUDIO_TRANSCRIPT_ROW_KEY, "granola"]
+            .iter()
+            .any(|key| jsonl_has_row_with_key(output, key))
+}
+
+/// The finished transcript of `raw` when it has another name, for a `raw` with
+/// none under its own.
+pub fn output_under_another_name(raw: &Path) -> Option<PathBuf> {
+    if raw.with_extension("jsonl").exists() {
+        return None;
+    }
+    outputs_naming(raw).into_iter().next()
+}
+
+/// The finished transcripts with other names whose headers name `raw`.
+///
+/// Transcripts were once all called `audio.jsonl`, and a recording with two
+/// voices' channels left a `mic_audio.jsonl` and a `sys_audio.jsonl`. Their
+/// headers name the recording, so it isn't transcribed a second time. One that
+/// would be opened again isn't finished.
+pub fn outputs_naming(raw: &Path) -> Vec<PathBuf> {
+    let (Some(name), Some(parent)) = (raw.file_name().and_then(|name| name.to_str()), raw.parent())
+    else {
+        return Vec::new();
+    };
+    let own = raw.with_extension("jsonl");
+    std::fs::read_dir(parent)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
+            *path != own
+                && path
+                    .file_name()
+                    .and_then(|name| name.to_str()?.strip_suffix(".jsonl")?.strip_suffix("audio"))
+                    .is_some_and(|before| before.is_empty() || before.ends_with('_'))
+                && read_jsonl_header(path).is_some_and(|header| header["raw"] == name)
+                && jsonl_has_row_with_key(path, vocab::AUDIO_TRANSCRIPT_ROW_KEY)
+                && !should_reenter_analysis_output(
+                    read_processing_record_header(path).as_ref(),
+                    path,
+                    vocab::HANDLER_TRANSCRIBE,
+                )
+        })
+        .collect()
+}
+
 /// Keys that make a row more than a note: speech, a processing record (a
 /// header too long for the record reader still has one), and a Granola note,
 /// which health counts as ready.
@@ -274,7 +333,7 @@ const NOTE_PROTECTED_KEYS: [&str; 3] = [
 /// was made, or an empty file. Only such a file may be replaced by the
 /// transcript, so nothing but its header is lost, and the transcript keeps
 /// that. A file that cannot be read, or holds a second row, is not a note.
-fn is_header_only_note(path: &Path) -> bool {
+pub fn is_header_only_note(path: &Path) -> bool {
     let Ok(file) = File::open(path) else {
         return false;
     };
@@ -741,7 +800,7 @@ mod tests {
             return super::header_names_transcribe(&header);
         }
         super::header_is_early_transcribe(&header)
-            && super::beside_its_recording(path)
+            && super::sound_beside(path)
             && jsonl_has_row_with_key(path, vocab::AUDIO_TRANSCRIPT_ROW_KEY)
     }
 

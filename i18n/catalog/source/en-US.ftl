@@ -24998,6 +24998,10 @@ journal.window.transcripts.state.empty.other.desc = your journal checked this se
 
 journal.window.transcripts.state.failed.final.audio.desc = the audio file is damaged, so trying again won't work.
 
+journal.window.transcripts.state.failed.final.audio.part = part of this recording's audio couldn't be turned into words. your journal won't try again.
+
+journal.window.transcripts.state.failed.final.screen.part = some of what was on screen in this recording couldn't be described. your journal won't try again.
+
 journal.window.transcripts.state.failed.final.screen.desc = the screen media file is damaged, so trying again won't work.
 
 journal.window.transcripts.state.failed.final.other.desc = this file is damaged, so trying again won't work.

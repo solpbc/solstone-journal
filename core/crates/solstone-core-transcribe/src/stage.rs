@@ -350,10 +350,7 @@ pub(crate) fn finish_context_output_admitted(
 // Read only while holding this transcript's output claim. Ordinary retries
 // have no explicit retry context, but own replacement of their failed output,
 // and of a sidecar with no processing record that holds no transcript.
-/// Where a transcript that replaced another program's speechless note keeps
-/// that note's header, whatever the outcome: it is the only record of where
-/// the file came from.
-pub(crate) const REPLACED_SIDECAR_KEY: &str = "replaced_sidecar";
+pub(crate) use solstone_core_processing_record::vocab::REPLACED_SIDECAR_KEY;
 
 /// A kept header is bounded well under the 64 KB a record reader takes in, so
 /// keeping it can never make the new record unreadable.
@@ -798,6 +795,7 @@ pub(crate) fn process_one_with_speech_runtime(
     if automatic_retry
         && !redo
         && !admitted_retry
+        && std::env::var_os(solstone_core_processing_record::vocab::OWNER_ASKED_ENV).is_none()
         && !is_embedded
         && speech_route.uses_hosted_service(explicit_backend, config)
         && crate::overload::is_resting(
@@ -7937,6 +7935,43 @@ mod tests {
                 service.attempt(Some(200), false, None).unwrap(),
                 ProcessOutcome::Transcribed
             );
+        }
+
+        /// Trying again on a recording keeps its saved failure and starts an
+        /// ordinary run, so only the environment says that an owner asked.
+        #[cfg(all(test, feature = "full-tests"))]
+        #[test]
+        fn a_run_an_owner_asked_for_does_not_wait() {
+            let asked = vocab::OWNER_ASKED_ENV;
+            if std::env::var_os(asked).is_none() {
+                let (_, module) = module_path!().split_once("::").unwrap();
+                let child = std::process::Command::new(std::env::current_exe().unwrap())
+                    .arg(format!("{module}::a_run_an_owner_asked_for_does_not_wait"))
+                    .args(["--exact", "--nocapture"])
+                    .env(asked, "1")
+                    .output()
+                    .unwrap();
+                let printed = String::from_utf8_lossy(&child.stdout);
+                assert!(
+                    child.status.success() && printed.contains("1 passed"),
+                    "{printed}{}",
+                    String::from_utf8_lossy(&child.stderr)
+                );
+                return;
+            }
+            for language in [None, Some("te")] {
+                let service = HostedService::new(language, 404);
+                for _ in 0..2 {
+                    assert_eq!(reason(service.attempt(Some(429), false, None)), OVERLOADED);
+                    assert_eq!(service.sends(), 1, "{language:?}");
+                    assert_eq!(service.record()["attempts"], 0, "{language:?}");
+                }
+                assert_eq!(
+                    service.attempt(Some(200), false, None).unwrap(),
+                    ProcessOutcome::Transcribed,
+                    "{language:?}"
+                );
+            }
         }
 
         #[test]

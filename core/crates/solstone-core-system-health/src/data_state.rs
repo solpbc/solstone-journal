@@ -68,6 +68,12 @@ pub fn derive_modality_state(
     DataState::Absent
 }
 
+/// Whether an analysis run asked for from the page is going now.
+pub(crate) fn analysis_is_running(segment_path: &Path, modality: &str, now: Timestamp) -> bool {
+    let marker = segment_path.join(format!(".analyzing_{modality}"));
+    classify_marker(&marker, false, now) == MarkerVerdict::Active
+}
+
 fn classify_marker(marker_path: &Path, has_chunks: bool, now: Timestamp) -> MarkerVerdict {
     if has_chunks {
         return MarkerVerdict::ChunksWin;

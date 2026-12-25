@@ -407,7 +407,7 @@ pub const SENSE_HELP: &str = concat!(
     "  --day DAY             Process files from specific day (YYYYMMDD format) instead of watching\n",
     "  -j JOBS, --jobs JOBS  Max concurrent screen-describe jobs when using --day (default: 1).\n",
     "  --reprocess {screen,audio,image,all}\n",
-    "                        Delete existing screen or audio outputs and reprocess (requires --day)\n",
+    "                        Delete existing screen or audio outputs whose originals are still here, and reprocess (requires --day)\n",
     "  --segment SEGMENT     Filter to specific segment (HHMMSS_LEN format, requires --day)\n",
     "  --stream STREAM       Filter to specific stream (requires --day)\n",
     "  --dry-run             Show what would be processed (or deleted with --reprocess) without making changes\n",
@@ -1456,6 +1456,10 @@ pub enum SenseReprocessKind {
     Audio,
     Image,
     All,
+    /// `--reprocess screen --unfinished`
+    UnfinishedScreen,
+    /// `--reprocess audio --unfinished`
+    UnfinishedAudio,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -5098,6 +5102,7 @@ fn parse_sense(args: &[OsString]) -> Result<SenseParse, ()> {
     let mut day = None;
     let mut jobs = 1;
     let mut reprocess = None;
+    let mut unfinished = false;
     let mut segment = None;
     let mut stream = None;
     let mut dry_run = false;
@@ -5113,6 +5118,7 @@ fn parse_sense(args: &[OsString]) -> Result<SenseParse, ()> {
             Some("-v" | "--verbose") => verbose = true,
             Some("-d" | "--debug") => debug = true,
             Some("--dry-run") => dry_run = true,
+            Some("--unfinished") => unfinished = true,
             Some("-j" | "--jobs") => {
                 let value = sense_value(args, &mut index)?;
                 jobs = value.parse::<i64>().map_err(|_| ())?;
@@ -5153,6 +5159,14 @@ fn parse_sense(args: &[OsString]) -> Result<SenseParse, ()> {
             _ => return Err(()),
         }
         index += 1;
+    }
+    if unfinished {
+        // Only recordings and screens have a result to finish.
+        reprocess = Some(match reprocess {
+            Some(SenseReprocessKind::Screen) => SenseReprocessKind::UnfinishedScreen,
+            Some(SenseReprocessKind::Audio) => SenseReprocessKind::UnfinishedAudio,
+            _ => return Err(()),
+        });
     }
     // Match the reference's combination validation order before validating the
     // individual filter formats. This parser runs before journal resolution.
@@ -10488,6 +10502,37 @@ mod tests {
                 Ok(Command::SenseUsage),
                 "{stream:?}"
             );
+        }
+    }
+
+    #[test]
+    fn sense_unfinished_goes_with_audio_or_screen_only() {
+        let run = |values: &[&str]| {
+            let mut all = vec!["sense", "--day", "20260812"];
+            all.extend_from_slice(values);
+            match evaluate_args(&args(&all)) {
+                Ok(Command::Sense(options)) => options.reprocess,
+                Ok(Command::SenseUsage) => None,
+                other => panic!("{other:?}"),
+            }
+        };
+        for (kind, unfinished) in [
+            ("audio", SenseReprocessKind::UnfinishedAudio),
+            ("screen", SenseReprocessKind::UnfinishedScreen),
+        ] {
+            assert_eq!(
+                run(&["--reprocess", kind, "--unfinished"]),
+                Some(unfinished)
+            );
+            let joined = format!("--reprocess={kind}");
+            assert_eq!(run(&["--unfinished", &joined]), Some(unfinished));
+        }
+        for values in [
+            &["--unfinished"][..],
+            &["--unfinished", "--reprocess", "all"],
+            &["--unfinished", "--reprocess", "image"],
+        ] {
+            assert_eq!(run(values), None, "{values:?}");
         }
     }
 

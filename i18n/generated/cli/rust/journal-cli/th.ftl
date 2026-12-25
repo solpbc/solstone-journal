@@ -4248,7 +4248,9 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = usage: { "solsto
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = usage: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }ตัวประมวลผลไฟล์ observe แบบรวม{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }ประมวลผลไฟล์ของวันที่ระบุ (รูปแบบ { "YYYYMMDD" }) แทนการรอไฟล์ใหม่{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }จำนวนงานสร้างคำอธิบายหน้าจอพร้อมกันสูงสุดเมื่อใช้ { "--day" } (ค่าเริ่มต้น: 1){ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }ลบผลลัพธ์หน้าจอหรือเสียงเดิมแล้วประมวลผลใหม่ (ต้องใช้ { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }กรองเฉพาะช่วงที่ระบุ (รูปแบบ { "HHMMSS_LEN" } ต้องใช้ { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }กรองเฉพาะสตรีมข้อมูลที่ระบุ (ต้องใช้ { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }แสดงสิ่งที่จะประมวลผล (หรือจะลบเมื่อใช้ { "--reprocess" }) โดยไม่เปลี่ยนแปลงข้อมูล{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }เปิดการแสดงผลแบบละเอียด{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }เปิดบันทึกระบบสำหรับแก้จุดบกพร่อง{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Unified observe file processor{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Process files from specific day ({ "YYYYMMDD" } format) instead of watching{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Max concurrent screen-describe jobs when using { "--day" } (default: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filter to specific segment ({ "HHMMSS_LEN" } format, requires { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filter to specific stream (requires { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Show what would be processed (or deleted with { "--reprocess" }) without making changes{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Enable debug logging{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }With { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = sense ประมวลผลชุดงานไม่สำเร็จ: { $error }
 
@@ -13404,6 +13406,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6472792e776
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6265666f72652e766f6963652e6f6e6c79 = { $i18nCategory ->
    *[other] เก็บข้อความถอดเสียง { $count } รายการที่สร้างก่อนเปิด "เว้นเสียงของคนอื่น" ไว้ ปิดตัวเลือกนี้เพื่อประมวลผลข้อความเหล่านั้นซ้ำ
+}
+
+m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6f6e6c792e636f7079 = { $i18nCategory ->
+    [one] kept { $count } output file that this run wouldn't make again
+   *[other] kept { $count } output files that this run wouldn't make again
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e766f6963652e6f6e6c79 = { $i18nCategory ->

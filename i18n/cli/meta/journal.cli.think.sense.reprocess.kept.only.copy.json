@@ -1,0 +1,30 @@
+{
+  "description": "How many results a reprocess left alone because nothing could make them again.",
+  "context": "Printed by journal sense --reprocess, which deletes a result only when the same run makes it again. These stayed: the recording or screen they were made from isn't in the same folder any more, or already has another finished result there.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "8925aa8c2f3bfeba255ddb8de35daea2e2d090d727e59cfa73fae3d1ab259353",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

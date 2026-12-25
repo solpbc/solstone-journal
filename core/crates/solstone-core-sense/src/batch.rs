@@ -3,7 +3,7 @@
 
 //! Historical-day scanning and dispatch for `journal sense --day`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -14,11 +14,12 @@ use std::time::{Duration, Instant};
 use serde_json::{Map, Value};
 use solstone_core_callosum::{CallosumEnvelope, CallosumSocketConnection};
 use solstone_core_journal_io::{
-    DEFAULT_STREAM, PathOrDay, Segment, SegmentIdentityError, bump_stream_marker,
-    check_record_identities, iter_segments, sync_dir,
+    AtomicWriteOptions, DEFAULT_STREAM, PathOrDay, Segment, SegmentIdentityError, atomic_replace,
+    bump_stream_marker, check_record_identities, iter_segments, sync_dir,
 };
 use solstone_core_processing_record::{
-    MediaKind, media_kind, read_processing_record_header, should_reenter_analysis_output,
+    MediaKind, is_header_only_note, media_kind, outputs_naming, read_processing_record_header,
+    should_reenter_analysis_output, sound_beside,
 };
 use thiserror::Error;
 
@@ -36,16 +37,34 @@ pub enum ReprocessKind {
     Audio,
     Image,
     All,
+    /// Finish the screens that have no description yet, and leave the rest alone.
+    UnfinishedScreen,
+    /// Finish the recordings that have no words yet, and leave the rest alone.
+    UnfinishedAudio,
 }
 
 impl ReprocessKind {
     pub const fn as_str(self) -> &'static str {
         match self {
-            Self::Screen => "screen",
-            Self::Audio => "audio",
+            Self::Screen | Self::UnfinishedScreen => "screen",
+            Self::Audio | Self::UnfinishedAudio => "audio",
             Self::Image => "image",
             Self::All => "all",
         }
+    }
+
+    /// The originals a run of this kind scans, or `None` for all of them.
+    const fn modality(self) -> Option<Self> {
+        match self {
+            Self::Screen | Self::UnfinishedScreen => Some(Self::Screen),
+            Self::Audio | Self::UnfinishedAudio => Some(Self::Audio),
+            Self::Image => Some(Self::Image),
+            Self::All => None,
+        }
+    }
+
+    const fn unfinished(self) -> bool {
+        matches!(self, Self::UnfinishedScreen | Self::UnfinishedAudio)
     }
 }
 
@@ -259,6 +278,80 @@ pub fn run_batch_in(
     timeout: Option<Duration>,
     marker_policy: BatchMarkerPolicy,
 ) -> Result<(), BatchError> {
+    run_batch_with_dispatcher(
+        terminal_locale,
+        journal,
+        request,
+        timeout,
+        marker_policy,
+        |outbound, describe_workers| {
+            SenseDispatcher::new_batch_with_environment(
+                terminal_locale,
+                journal.to_path_buf(),
+                request.verbose,
+                request.debug,
+                outbound,
+                describe_workers,
+                environment_for(request, child_environment),
+                marker_policy,
+            )
+        },
+    )
+}
+
+/// What a run's handlers start with. A reprocess is always an owner's doing.
+fn environment_for(
+    request: &BatchRequest,
+    inherited: &solstone_core_system::process::ChildLaunchContext,
+) -> solstone_core_system::process::ChildLaunchContext {
+    let mut context = inherited.clone();
+    if request.reprocess.is_some() {
+        context.environment.insert(
+            solstone_core_processing_record::vocab::OWNER_ASKED_ENV.into(),
+            "1".into(),
+        );
+    }
+    context
+}
+
+#[cfg(feature = "test-stubs")]
+/// [`run_batch`], with the built fixture handler in place of the native ones.
+pub fn run_batch_with_fixture_program(
+    journal: &Path,
+    request: &BatchRequest,
+    program: PathBuf,
+) -> Result<(), BatchError> {
+    run_batch_with_dispatcher(
+        None,
+        journal,
+        request,
+        None,
+        BatchMarkerPolicy::AdvanceStream,
+        |outbound, describe_workers| {
+            SenseDispatcher::new_batch_with_fixture_program(
+                journal.to_path_buf(),
+                request.verbose,
+                request.debug,
+                outbound,
+                describe_workers,
+                program,
+                BatchMarkerPolicy::AdvanceStream,
+            )
+        },
+    )
+}
+
+fn run_batch_with_dispatcher<F>(
+    terminal_locale: Option<&str>,
+    journal: &Path,
+    request: &BatchRequest,
+    timeout: Option<Duration>,
+    marker_policy: BatchMarkerPolicy,
+    make_dispatcher: F,
+) -> Result<(), BatchError>
+where
+    F: FnOnce(mpsc::Sender<Outbound>, usize) -> SenseDispatcher,
+{
     let deadline = timeout.map(BatchDeadline::new);
     check_deadline(deadline)?;
     let day_dir = journal.join("chronicle").join(&request.day);
@@ -305,11 +398,14 @@ pub fn run_batch_in(
     check_deadline(deadline)?;
 
     let locale = terminal_locale.unwrap_or(solstone_core_cli_copy::ENGLISH);
+    let modality = request.reprocess.and_then(ReprocessKind::modality);
+    let mut gone = BTreeSet::new();
     if let Some(reprocess) = request.reprocess {
         let DeletedOutputs {
             deleted,
             kept_voice_only,
             kept_while_voice_only_on,
+            kept_only_copy,
         } = delete_outputs_counted_in(
             terminal_locale,
             journal,
@@ -358,6 +454,25 @@ pub fn run_batch_in(
                 )
             );
         }
+        if kept_only_copy > 0 {
+            let count = kept_only_copy.to_string();
+            println!(
+                "{}",
+                solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.think.sense.reprocess.kept.only.copy",
+                    &[
+                        (
+                            "quantity",
+                            solstone_core_cli_copy::Value::Cardinal(
+                                i64::try_from(kept_only_copy).unwrap_or(i64::MAX),
+                            ),
+                        ),
+                        ("count", solstone_core_cli_copy::Value::String(&count)),
+                    ],
+                )
+            );
+        }
         if request.dry_run {
             if deleted.is_empty() {
                 println!(
@@ -386,44 +501,46 @@ pub fn run_batch_in(
                         ],
                     )
                 );
-                for path in deleted {
-                    println!("  {}", journal_relative_path(journal, &path));
+                for path in &deleted {
+                    println!("  {}", journal_relative_path(journal, path));
                 }
             }
-            return Ok(());
-        }
-        let count = deleted.len().to_string();
-        println!(
-            "{}",
-            solstone_core_cli_copy::render_for(
-                locale,
-                "journal.cli.think.sense.reprocess.deleted.count",
-                &[
-                    (
-                        "quantity",
-                        solstone_core_cli_copy::Value::Cardinal(
-                            i64::try_from(deleted.len()).unwrap_or(i64::MAX),
+            // One that only finishes what's waiting often deletes nothing, so
+            // the list below is the rest of the answer.
+            if !reprocess.unfinished() {
+                return Ok(());
+            }
+            gone.extend(deleted);
+        } else {
+            let count = deleted.len().to_string();
+            println!(
+                "{}",
+                solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.think.sense.reprocess.deleted.count",
+                    &[
+                        (
+                            "quantity",
+                            solstone_core_cli_copy::Value::Cardinal(
+                                i64::try_from(deleted.len()).unwrap_or(i64::MAX),
+                            ),
                         ),
-                    ),
-                    ("count", solstone_core_cli_copy::Value::String(&count)),
-                ],
-            )
-        );
+                        ("count", solstone_core_cli_copy::Value::String(&count)),
+                    ],
+                )
+            );
+        }
     }
 
-    let modality = match request.reprocess {
-        Some(ReprocessKind::Audio) => Some(ReprocessKind::Audio),
-        Some(ReprocessKind::Screen) => Some(ReprocessKind::Screen),
-        Some(ReprocessKind::Image) => Some(ReprocessKind::Image),
-        Some(ReprocessKind::All) | None => None,
-    };
     if request.dry_run {
-        let work = scan_unprocessed(
+        let work = scan_with_executor(
             journal,
             &day_dir,
             request.segment.as_deref(),
             request.stream.as_deref(),
             modality,
+            None,
+            &gone,
         )?;
         check_deadline(deadline)?;
         print_dry_run(terminal_locale, journal, &work);
@@ -478,14 +595,13 @@ pub fn run_batch_in(
         ),
     };
     println!("{message}");
-    process_day_with_environment(
+    process_day_with_dispatcher(
         terminal_locale,
         journal,
         request,
         modality,
-        child_environment,
+        make_dispatcher,
         deadline,
-        marker_policy,
     )
 }
 
@@ -533,9 +649,11 @@ pub fn scan_unprocessed(
         stream_filter,
         modality_filter,
         None,
+        &BTreeSet::new(),
     )
 }
 
+/// Scan a day as if the outputs in `gone` were already deleted.
 fn scan_with_executor(
     journal: &Path,
     day_dir: &Path,
@@ -543,6 +661,7 @@ fn scan_with_executor(
     stream_filter: Option<&str>,
     modality_filter: Option<ReprocessKind>,
     executor: Option<&dyn SenseExecutor>,
+    gone: &BTreeSet<PathBuf>,
 ) -> Result<Vec<BatchWork>, BatchError> {
     let mut work = Vec::new();
     for segment in iter_segments(journal, PathOrDay::Directory(day_dir))? {
@@ -552,137 +671,156 @@ fn scan_with_executor(
         if segment_filter.is_some_and(|value| value != segment.key()) {
             continue;
         }
-        let identity = segment.record_identity()?;
-        if identity.stream == "photos"
-            && matches!(
-                modality_filter,
-                None | Some(ReprocessKind::All | ReprocessKind::Image)
-            )
-            && solstone_core_segment::photo_observation::library_photo_is_pending(segment.path())
+        work.extend(scan_segment(&segment, modality_filter, executor, gone)?);
+    }
+    work.sort_by(|left, right| left.path.cmp(&right.path));
+    Ok(work)
+}
+
+fn scan_segment(
+    segment: &Segment,
+    modality_filter: Option<ReprocessKind>,
+    executor: Option<&dyn SenseExecutor>,
+    gone: &BTreeSet<PathBuf>,
+) -> Result<Vec<BatchWork>, BatchError> {
+    let mut work = Vec::new();
+    let identity = segment.record_identity()?;
+    if identity.stream == "photos"
+        && matches!(
+            modality_filter,
+            None | Some(ReprocessKind::All | ReprocessKind::Image)
+        )
+        && solstone_core_segment::photo_observation::library_photo_is_pending(segment.path())
+    {
+        // A crash in cleanup may already have removed the pixels. The
+        // manifest still obligates the handler to finish the disposition.
+        work.push(BatchWork {
+            path: segment
+                .path()
+                .join(solstone_core_format::content::LIBRARY_PHOTO_RAW),
+            handler: "depict",
+            stream: identity.stream.to_owned(),
+            segment: identity.key.to_owned(),
+        });
+    }
+    if solstone_core_format::content::segment_items::attachment_stream(identity.stream)
+        && matches!(
+            modality_filter,
+            None | Some(ReprocessKind::All | ReprocessKind::Image)
+        )
+    {
+        let pending =
+            solstone_core_format::content::segment_items::pending_raw_attachments(segment.path());
+        // Explicit batch repair includes `waiting` files so newly configured engines
+        // or newly installed local readers pick up parked email attachments.
+        for item in pending
+            .unread
+            .into_iter()
+            .chain(pending.waiting)
+            .chain(pending.needs_cleanup)
+            .filter(|item| executor.is_none_or(|host| host.admit_attachment(item)))
         {
-            // A crash in cleanup may already have removed the pixels. The
-            // manifest still obligates the handler to finish the disposition.
+            if modality_filter == Some(ReprocessKind::Image)
+                && !matches!(
+                    item.path
+                        .extension()
+                        .and_then(|e| e.to_str())
+                        .map(str::to_ascii_lowercase)
+                        .as_deref(),
+                    Some("jpg" | "jpeg" | "png" | "webp" | "gif")
+                )
+            {
+                continue;
+            }
             work.push(BatchWork {
-                path: segment
-                    .path()
-                    .join(solstone_core_format::content::LIBRARY_PHOTO_RAW),
+                path: item.path,
                 handler: "depict",
                 stream: identity.stream.to_owned(),
                 segment: identity.key.to_owned(),
             });
         }
-        if solstone_core_format::content::segment_items::attachment_stream(identity.stream)
-            && matches!(
-                modality_filter,
-                None | Some(ReprocessKind::All | ReprocessKind::Image)
-            )
-        {
-            let pending = solstone_core_format::content::segment_items::pending_raw_attachments(
-                segment.path(),
-            );
-            // Explicit batch repair includes `waiting` files so newly configured engines
-            // or newly installed local readers pick up parked email attachments.
-            for item in pending
-                .unread
-                .into_iter()
-                .chain(pending.waiting)
-                .chain(pending.needs_cleanup)
-                .filter(|item| executor.is_none_or(|host| host.admit_attachment(item)))
-            {
-                if modality_filter == Some(ReprocessKind::Image)
-                    && !matches!(
-                        item.path
-                            .extension()
-                            .and_then(|e| e.to_str())
-                            .map(str::to_ascii_lowercase)
-                            .as_deref(),
-                        Some("jpg" | "jpeg" | "png" | "webp" | "gif")
-                    )
-                {
-                    continue;
-                }
-                work.push(BatchWork {
-                    path: item.path,
-                    handler: "depict",
-                    stream: identity.stream.to_owned(),
-                    segment: identity.key.to_owned(),
-                });
-            }
-        }
-        let followers = solstone_core_segment::glow::load(segment.path())
-            .map(|g| g.followers())
-            .unwrap_or_default();
-        let entries = fs::read_dir(segment.path()).map_err(|source| BatchError::Scan {
+    }
+    let followers = solstone_core_segment::glow::load(segment.path())
+        .map(|g| g.followers())
+        .unwrap_or_default();
+    let entries = fs::read_dir(segment.path()).map_err(|source| BatchError::Scan {
+        path: segment.path().to_path_buf(),
+        source,
+    })?;
+    for entry in entries {
+        let entry = entry.map_err(|source| BatchError::Scan {
             path: segment.path().to_path_buf(),
             source,
         })?;
-        for entry in entries {
-            let entry = entry.map_err(|source| BatchError::Scan {
-                path: segment.path().to_path_buf(),
+        let path = entry.path();
+        if !entry
+            .file_type()
+            .map_err(|source| BatchError::Scan {
+                path: path.clone(),
                 source,
-            })?;
-            let path = entry.path();
-            if !entry
-                .file_type()
-                .map_err(|source| BatchError::Scan {
-                    path: path.clone(),
-                    source,
-                })?
-                .is_file()
-            {
-                continue;
-            }
-            if crate::registry::is_library_photo_raw(&path)
-                || crate::registry::is_email_attachment_raw(&path)
-            {
-                continue;
-            }
-            if path
-                .file_name()
-                .and_then(|v| v.to_str())
-                .is_some_and(|n| followers.contains(n))
-            {
-                continue;
-            }
-            let Some(handler) = handler_for_path(&path) else {
-                continue;
-            };
-            if !matches_modality(&path, modality_filter) {
-                continue;
-            }
-            let output = solstone_core_segment::glow::output(&path);
-            if modality_filter == Some(ReprocessKind::Image) {
-                if output.exists() {
-                    continue;
-                }
-            } else if output.exists()
-                && !should_reenter_analysis_output(
-                    read_processing_record_header(&output).as_ref(),
-                    &output,
-                    handler,
-                )
-            {
-                continue;
-            }
-            if handler == "depict"
-                && (identity.stream.starts_with("import.")
-                    || identity.stream == "photos"
-                    || segment
-                        .path()
-                        .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
-                        .is_file())
-            {
-                continue;
-            }
-            work.push(BatchWork {
-                path,
-                handler,
-                stream: identity.stream.to_owned(),
-                segment: identity.key.to_owned(),
-            });
+            })?
+            .is_file()
+        {
+            continue;
         }
+        if crate::registry::is_library_photo_raw(&path)
+            || crate::registry::is_email_attachment_raw(&path)
+        {
+            continue;
+        }
+        if path
+            .file_name()
+            .and_then(|v| v.to_str())
+            .is_some_and(|n| followers.contains(n))
+        {
+            continue;
+        }
+        let Some(handler) = handler_for_path(&path) else {
+            continue;
+        };
+        if !matches_modality(&path, modality_filter)
+            || (handler == "describe" && sound_beside(&path))
+        {
+            continue;
+        }
+        let output = solstone_core_segment::glow::output(&path);
+        let made = output.exists() && !gone.contains(&output);
+        if modality_filter == Some(ReprocessKind::Image) {
+            if made {
+                continue;
+            }
+        } else if made {
+            if !should_reenter_analysis_output(
+                read_processing_record_header(&output).as_ref(),
+                &output,
+                handler,
+            ) {
+                continue;
+            }
+        } else if handler == "transcribe"
+            && outputs_naming(&path)
+                .iter()
+                .any(|other| !gone.contains(other))
+        {
+            continue;
+        }
+        if handler == "depict"
+            && (identity.stream.starts_with("import.")
+                || identity.stream == "photos"
+                || segment
+                    .path()
+                    .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
+                    .is_file())
+        {
+            continue;
+        }
+        work.push(BatchWork {
+            path,
+            handler,
+            stream: identity.stream.to_owned(),
+            segment: identity.key.to_owned(),
+        });
     }
-    work.sort_by(|left, right| left.path.cmp(&right.path));
     Ok(work)
 }
 
@@ -715,6 +853,171 @@ pub struct DeletedOutputs {
     /// Transcripts made without voice-only filtering, left in place while it is on: reprocessing
     /// them now would filter them and delete their originals.
     pub kept_while_voice_only_on: usize,
+    /// Results left in place because this run couldn't make them again: the original isn't
+    /// beside them, or another result still stands for it.
+    pub kept_only_copy: usize,
+}
+
+/// What a result file holds, and the originals beside it that it was or could be
+/// made from: the one its header names, or else those with its name.
+struct OutputEvidence {
+    /// Spoken words, or an imported note's own.
+    words: bool,
+    frames: bool,
+    /// Any readable row with something in it.
+    rows: bool,
+    originals: Vec<PathBuf>,
+}
+
+impl OutputEvidence {
+    fn has(&self, kind: ReprocessKind) -> bool {
+        self.originals
+            .iter()
+            .any(|original| matches_modality(original, Some(kind)))
+    }
+}
+
+/// Read an output whole. One that can't be read is an error, never an empty one.
+fn output_evidence(segment: &Path, output: &Path) -> io::Result<OutputEvidence> {
+    use solstone_core_processing_record::vocab;
+    let mut evidence = OutputEvidence {
+        words: false,
+        frames: false,
+        rows: false,
+        originals: Vec::new(),
+    };
+    for line in fs::read(output)?.split(|byte| *byte == b'\n') {
+        let Ok(row) = serde_json::from_slice::<Map<String, Value>>(line) else {
+            continue;
+        };
+        evidence.rows |= !row.is_empty();
+        evidence.words |= row.contains_key(vocab::AUDIO_TRANSCRIPT_ROW_KEY)
+            || row.contains_key(solstone_core_format::content::granola::HEADER_KEY);
+        evidence.frames |= row.contains_key(vocab::SCREEN_ANALYSIS_ROW_KEY);
+    }
+    let named = solstone_core_processing_record::read_jsonl_header(output)
+        .and_then(|header| header["raw"].as_str().map(str::to_owned))
+        .filter(|name| !name.contains(['/', '\\']));
+    for entry in fs::read_dir(segment)? {
+        let entry = entry?;
+        let path = entry.path();
+        let original = match &named {
+            Some(named) => entry.file_name().to_str() == Some(named),
+            None => path.file_stem() == output.file_stem(),
+        };
+        if original && entry.file_type()?.is_file() && handler_for_path(&path).is_some() {
+            evidence.originals.push(path);
+        }
+    }
+    Ok(evidence)
+}
+
+/// What a reprocess may do with a selected output.
+#[derive(PartialEq)]
+enum Clearing {
+    Delete,
+    /// Nothing was found in the original. Only worth another look when nothing
+    /// beside it failed.
+    DeleteEmpty,
+    /// Nothing could make it again.
+    KeepOnlyCopy,
+    /// It is finished, or holds something this command didn't write.
+    Leave,
+}
+
+fn clearing(segment: &Path, output: &Path, reprocess: ReprocessKind) -> io::Result<Clearing> {
+    use solstone_core_processing_record::vocab;
+    let evidence = output_evidence(segment, output)?;
+    let record = read_processing_record_header(output);
+    if reprocess.unfinished() {
+        if evidence.words || evidence.frames || !evidence.has(reprocess) {
+            return Ok(Clearing::Leave);
+        }
+        let state = record.as_ref().map(|record| record["state"].as_str());
+        return Ok(match state {
+            Some(Some(vocab::STATE_FAILED)) => Clearing::Delete,
+            Some(Some(vocab::STATE_EMPTY)) => Clearing::DeleteEmpty,
+            Some(_) => Clearing::Leave,
+            // Rows without this journal's record are another program's.
+            None if evidence.rows => Clearing::Leave,
+            None => Clearing::Delete,
+        });
+    }
+    let note = is_header_only_note(output) && !evidence.frames;
+    Ok(if evidence.originals.is_empty() {
+        if note {
+            Clearing::Delete
+        } else {
+            Clearing::KeepOnlyCopy
+        }
+    } else if record.is_none()
+        && evidence.rows
+        && !evidence.words
+        && !evidence.frames
+        && evidence.has(ReprocessKind::Audio)
+    {
+        // Another program's rows. Transcribe opens a lone note as it is and
+        // keeps its row, and never replaces more than that.
+        if note {
+            Clearing::Leave
+        } else {
+            Clearing::KeepOnlyCopy
+        }
+    } else {
+        Clearing::Delete
+    })
+}
+
+/// The outputs in `going` that this run makes again once all of them are gone,
+/// and the notes with no original at all.
+///
+/// Sense runs an original only when no result stands for it. An older recording
+/// can have several, under its own name and others, so they go together or not
+/// at all. Words and frames go only when one original alone writes their file:
+/// of two with one name, whichever is second finds a finished result and stops.
+fn made_again(
+    segment: &Segment,
+    reprocess: ReprocessKind,
+    mut going: BTreeSet<PathBuf>,
+) -> Result<BTreeSet<PathBuf>, BatchError> {
+    while !going.is_empty() {
+        let work = scan_segment(segment, reprocess.modality(), None, &going)?;
+        let mut lost = BTreeSet::new();
+        for output in &going {
+            let evidence =
+                output_evidence(segment.path(), output).map_err(|source| BatchError::Scan {
+                    path: output.clone(),
+                    source,
+                })?;
+            let output_of = |item: &BatchWork| solstone_core_segment::glow::output(&item.path);
+            let runs = work
+                .iter()
+                .filter(|item| evidence.originals.contains(&item.path))
+                .collect::<Vec<_>>();
+            let alone = |handler| {
+                runs.iter().any(|item| {
+                    item.handler == handler
+                        && work
+                            .iter()
+                            .filter(|other| output_of(other) == output_of(item))
+                            .count()
+                            == 1
+                })
+            };
+            if !evidence.originals.is_empty()
+                && (runs.is_empty()
+                    || (evidence.words && !alone("transcribe"))
+                    || (evidence.frames && !alone("describe")))
+            {
+                lost.insert(output.clone());
+            }
+        }
+        if lost.is_empty() {
+            break;
+        }
+        going.retain(|output| !lost.contains(output));
+    }
+    Ok(going)
 }
 
 /// A finished transcript made without voice-only filtering.
@@ -784,6 +1087,9 @@ pub fn delete_outputs_counted_in(
 ) -> Result<DeletedOutputs, BatchError> {
     let locale = terminal_locale.unwrap_or(solstone_core_cli_copy::ENGLISH);
     let mut outcome = DeletedOutputs::default();
+    // Choose everything before deleting anything, so an output that can't be
+    // read stops the command with every other one still in place.
+    let mut chosen: Vec<(Segment, BTreeSet<PathBuf>)> = Vec::new();
     if !day_dir.exists() {
         return Ok(outcome);
     }
@@ -797,13 +1103,14 @@ pub fn delete_outputs_counted_in(
         if segment_filter.is_some_and(|value| value != segment.key()) {
             continue;
         }
-        let admitted =
-            solstone_core_journal_io::JournalRoot::open(segment.path()).map_err(|error| {
-                BatchError::Scan {
-                    path: segment.path().to_path_buf(),
-                    source: std::io::Error::other(error.to_string()),
-                }
-            })?;
+        // Sense's scan opens what's waiting, and a failure with tries left,
+        // without deleting anything. A recording with such work needs no more.
+        if reprocess.unfinished()
+            && !scan_segment(&segment, reprocess.modality(), None, &BTreeSet::new())?.is_empty()
+        {
+            continue;
+        }
+        let mut going = BTreeMap::new();
         for entry in fs::read_dir(segment.path()).map_err(|source| BatchError::Scan {
             path: segment.path().to_path_buf(),
             source,
@@ -832,8 +1139,18 @@ pub fn delete_outputs_counted_in(
                 ReprocessKind::Screen => screen_output_name(&path),
                 ReprocessKind::Audio => audio_output_name(&path),
                 ReprocessKind::Image => false,
+                // Selected by original, whatever the recording is called.
+                ReprocessKind::UnfinishedAudio | ReprocessKind::UnfinishedScreen => true,
             };
             if !selected {
+                continue;
+            }
+            let clearing =
+                clearing(segment.path(), &path, reprocess).map_err(|source| BatchError::Scan {
+                    path: path.clone(),
+                    source,
+                })?;
+            if clearing == Clearing::Leave {
                 continue;
             }
             if is_voice_only_output(&path) {
@@ -844,153 +1161,218 @@ pub fn delete_outputs_counted_in(
                 outcome.kept_while_voice_only_on += 1;
                 continue;
             }
-            if dry_run {
-                outcome.deleted.push(path.clone());
+            if clearing == Clearing::KeepOnlyCopy {
+                outcome.kept_only_copy += 1;
             } else {
-                let failure = |source| BatchError::Delete {
-                    path: path.clone(),
-                    source,
-                };
-                let claims = solstone_core_segment::output_attempt::OutputClaims::acquire(
-                    [path.clone()],
-                    solstone_core_journal_io::LockOptions::default(),
-                )
-                .map_err(failure)?;
-                let _commit = claims.commit(segment.path()).map_err(failure)?;
-                admitted
-                    .revalidate_canonical_binding()
-                    .map_err(|error| failure(std::io::Error::other(error.to_string())))?;
-                if !fs::symlink_metadata(&path)
-                    .map_err(failure)?
-                    .file_type()
-                    .is_file()
-                    || (matches!(reprocess, ReprocessKind::All)
-                        && !has_exact_media_source(segment.path(), &path))
-                {
-                    return Err(failure(std::io::Error::other(
-                        "reprocess selection changed before deletion",
-                    )));
-                }
-                // Re-read under the claim: a voice-only result published after selection
-                // is final too.
-                if is_voice_only_output(&path) {
-                    outcome.kept_voice_only += 1;
-                    continue;
-                }
-                // A journal rel is `/`-separated on every platform; the native
-                // spelling carries backslashes on Windows, which `sync_dir` refuses.
-                let parent = path
-                    .parent()
-                    .and_then(|parent| parent.strip_prefix(journal).ok())
-                    .and_then(|parent| {
-                        parent
-                            .components()
-                            .map(|component| component.as_os_str().to_str())
-                            .collect::<Option<Vec<_>>>()
-                    })
-                    .map(|components| components.join("/"))
-                    .ok_or_else(|| BatchError::Unrepresentable {
-                        reason: format!(
-                            "reprocess output parent is not journal-relative UTF-8: {}",
-                            path.display()
-                        ),
-                    })?;
-                let day = day_dir
-                    .file_name()
-                    .and_then(|value| value.to_str())
-                    .filter(|value| !value.is_empty())
-                    .ok_or_else(|| BatchError::Unrepresentable {
-                        reason: format!(
-                            "reprocess day directory has no UTF-8 day key: {}",
-                            day_dir.display()
-                        ),
-                    })?
-                    .to_owned();
-                fs::remove_file(&path).map_err(|source| BatchError::Delete {
-                    path: path.clone(),
-                    source,
-                })?;
-                outcome.deleted.push(path.clone());
-                // The unlink and its dirty transition precede every later
-                // fallible scan/deadline/dispatcher step. A failed marker is
-                // terminal, but cannot pretend the already-removed output was
-                // restored.
-                let sync = sync_dir(journal, &parent).map_err(|error| error.to_string());
-                let marker = bump_stream_marker(journal, &day).map_err(|error| error.to_string());
-                if sync.is_err() || marker.is_err() {
-                    let mut details = Vec::new();
-                    if let Err(error) = sync {
-                        details.push(format!("output directory sync failed: {error}"));
-                    }
-                    if let Err(error) = marker {
-                        details.push(format!("stream marker write failed: {error}"));
-                    }
-                    return Err(BatchError::PostDelete {
-                        path,
-                        day,
-                        detail: details.join("; "),
-                    });
-                }
-                println!(
-                    "{}",
-                    solstone_core_cli_copy::display_for(
-                        locale,
-                        "journal.cli.think.sense.reprocess.deleted.file",
-                        [("path", &path.display())],
-                    )
-                );
+                going.insert(path, clearing);
             }
         }
+        if going.values().any(|clearing| *clearing == Clearing::Delete) {
+            going.retain(|_, clearing| *clearing == Clearing::Delete);
+        }
+        let selected = going.len();
+        let going = made_again(&segment, reprocess, going.into_keys().collect())?;
+        if !reprocess.unfinished() {
+            outcome.kept_only_copy += selected - going.len();
+        }
+        if !going.is_empty() {
+            chosen.push((segment, going));
+        }
+    }
+    if dry_run {
+        outcome.deleted = chosen.into_iter().flat_map(|(_, going)| going).collect();
+        outcome.deleted.sort();
+        return Ok(outcome);
+    }
+    for (segment, selected) in chosen {
+        let failure = |path: &Path, source| BatchError::Delete {
+            path: path.to_path_buf(),
+            source,
+        };
+        let refused = |error: String| failure(segment.path(), std::io::Error::other(error));
+        let admitted = solstone_core_journal_io::JournalRoot::open(segment.path())
+            .map_err(|error| refused(error.to_string()))?;
+        // Every claim, and every file checked again, before the first one goes.
+        let claims = solstone_core_segment::output_attempt::OutputClaims::acquire(
+            selected.iter().cloned(),
+            solstone_core_journal_io::LockOptions::default(),
+        )
+        .map_err(|source| failure(segment.path(), source))?;
+        let _commit = claims
+            .commit(segment.path())
+            .map_err(|source| failure(segment.path(), source))?;
+        admitted
+            .revalidate_canonical_binding()
+            .map_err(|error| refused(error.to_string()))?;
+        let mut going = BTreeSet::new();
+        for path in selected {
+            if !fs::symlink_metadata(&path)
+                .map_err(|source| failure(&path, source))?
+                .file_type()
+                .is_file()
+                || (matches!(reprocess, ReprocessKind::All)
+                    && !has_exact_media_source(segment.path(), &path))
+            {
+                return Err(failure(
+                    &path,
+                    std::io::Error::other("reprocess selection changed before deletion"),
+                ));
+            }
+            // A voice-only result published after selection is final too, and an
+            // original can go in between.
+            if is_voice_only_output(&path) {
+                outcome.kept_voice_only += 1;
+                continue;
+            }
+            match clearing(segment.path(), &path, reprocess)
+                .map_err(|source| failure(&path, source))?
+            {
+                Clearing::Delete | Clearing::DeleteEmpty => {
+                    going.insert(path);
+                }
+                Clearing::KeepOnlyCopy => outcome.kept_only_copy += 1,
+                Clearing::Leave => {}
+            }
+        }
+        let selected = going.len();
+        let going = made_again(&segment, reprocess, going)?;
+        if !reprocess.unfinished() {
+            outcome.kept_only_copy += selected - going.len();
+        }
+        delete_together(
+            locale,
+            journal,
+            day_dir,
+            segment.path(),
+            &going,
+            &clear_result,
+        )?;
+        outcome.deleted.extend(going);
     }
     outcome.deleted.sort();
     Ok(outcome)
 }
 
-/// Dispatch a scanned day through the native handler worker/process path.
-pub fn process_day(
-    journal: &Path,
-    request: &BatchRequest,
-    modality_filter: Option<ReprocessKind>,
-) -> Result<(), BatchError> {
-    process_day_with_environment(
-        None,
-        journal,
-        request,
-        modality_filter,
-        &solstone_core_system::process::ChildLaunchContext::default(),
-        None,
-        BatchMarkerPolicy::AdvanceStream,
-    )
+/// Remove a result. One that replaced another program's note leaves that note as
+/// it was, which is how Sense found it the first time.
+fn clear_result(path: &Path) -> io::Result<()> {
+    let note = read_processing_record_header(path).and_then(|record| {
+        record
+            .get(solstone_core_processing_record::vocab::REPLACED_SIDECAR_KEY)
+            .filter(|note| note.is_object())
+            .cloned()
+    });
+    match note {
+        Some(note) => write_whole(path, format!("{note}\n").as_bytes()),
+        None => fs::remove_file(path),
+    }
 }
 
-fn process_day_with_environment(
-    terminal_locale: Option<&str>,
+fn write_whole(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    atomic_replace(path, bytes, AtomicWriteOptions::default()).map_err(io::Error::other)
+}
+
+/// Clear a recording's chosen outputs, all or none, then mark its day before
+/// anything after can fail.
+fn delete_together(
+    locale: &str,
     journal: &Path,
-    request: &BatchRequest,
-    modality_filter: Option<ReprocessKind>,
-    child_environment: &solstone_core_system::process::ChildLaunchContext,
-    deadline: Option<BatchDeadline>,
-    marker_policy: BatchMarkerPolicy,
+    day_dir: &Path,
+    segment: &Path,
+    going: &BTreeSet<PathBuf>,
+    clear: &dyn Fn(&Path) -> io::Result<()>,
 ) -> Result<(), BatchError> {
-    process_day_with_dispatcher(
-        terminal_locale,
-        journal,
-        request,
-        modality_filter,
-        |outbound, describe_workers| {
-            SenseDispatcher::new_batch_with_environment(
-                terminal_locale,
-                journal.to_path_buf(),
-                request.verbose,
-                request.debug,
-                outbound,
-                describe_workers,
-                child_environment.clone(),
-                marker_policy,
+    // A journal rel is `/`-separated on every platform; the native
+    // spelling carries backslashes on Windows, which `sync_dir` refuses.
+    let parent = segment
+        .strip_prefix(journal)
+        .ok()
+        .and_then(|parent| {
+            parent
+                .components()
+                .map(|component| component.as_os_str().to_str())
+                .collect::<Option<Vec<_>>>()
+        })
+        .map(|components| components.join("/"))
+        .ok_or_else(|| BatchError::Unrepresentable {
+            reason: format!(
+                "reprocess output parent is not journal-relative UTF-8: {}",
+                segment.display()
+            ),
+        })?;
+    let day = day_dir
+        .file_name()
+        .and_then(|value| value.to_str())
+        .filter(|value| !value.is_empty())
+        .ok_or_else(|| BatchError::Unrepresentable {
+            reason: format!(
+                "reprocess day directory has no UTF-8 day key: {}",
+                day_dir.display()
+            ),
+        })?
+        .to_owned();
+    let failure = |path: &Path, source| BatchError::Delete {
+        path: path.to_path_buf(),
+        source,
+    };
+    // Half of an older pair would stand for the whole recording, so one that
+    // can't go puts the others back.
+    let mut removed = Vec::new();
+    let mut stopped = None;
+    for path in going {
+        let cleared = fs::read(path).and_then(|bytes| clear(path).map(|()| bytes));
+        match cleared {
+            Ok(bytes) => removed.push((path, bytes)),
+            Err(source) => {
+                stopped = Some(failure(path, source));
+                break;
+            }
+        }
+    }
+    if stopped.is_some() {
+        for (path, bytes) in &removed {
+            if let Err(source) = write_whole(path, bytes) {
+                stopped = Some(failure(path, source));
+            }
+        }
+    }
+    // The unlinks and their dirty transition precede every later
+    // fallible scan/deadline/dispatcher step. A failed marker is
+    // terminal, but cannot pretend the already-removed outputs were
+    // restored.
+    let mut unmarked = None;
+    if let Some((path, _)) = removed.first() {
+        let sync = sync_dir(journal, &parent).map_err(|error| error.to_string());
+        let marker = bump_stream_marker(journal, &day).map_err(|error| error.to_string());
+        if stopped.is_none() && (sync.is_err() || marker.is_err()) {
+            let mut details = Vec::new();
+            if let Err(error) = sync {
+                details.push(format!("output directory sync failed: {error}"));
+            }
+            if let Err(error) = marker {
+                details.push(format!("stream marker write failed: {error}"));
+            }
+            unmarked = Some(BatchError::PostDelete {
+                path: path.to_path_buf(),
+                day,
+                detail: details.join("; "),
+            });
+        }
+    }
+    if let Some(stopped) = stopped {
+        return Err(stopped);
+    }
+    for (path, _) in removed {
+        println!(
+            "{}",
+            solstone_core_cli_copy::display_for(
+                locale,
+                "journal.cli.think.sense.reprocess.deleted.file",
+                [("path", &path.display())],
             )
-        },
-        deadline,
-    )
+        );
+    }
+    unmarked.map_or(Ok(()), Err)
 }
 
 #[cfg(feature = "test-stubs")]
@@ -1203,6 +1585,7 @@ pub fn run_batch_with_executor(
         request.stream.as_deref(),
         None,
         Some(executor.as_ref()),
+        &BTreeSet::new(),
     )?;
     process_work_with_dispatcher(
         None,
@@ -1611,16 +1994,18 @@ fn matches_modality(path: &Path, modality: Option<ReprocessKind>) -> bool {
         .unwrap_or_default();
     if let Some(handler) = solstone_core_segment::glow::handler(path) {
         return match modality {
-            Some(ReprocessKind::Audio) => handler == "transcribe",
+            Some(ReprocessKind::Audio | ReprocessKind::UnfinishedAudio) => handler == "transcribe",
             Some(ReprocessKind::Image) => handler == "depict",
-            Some(ReprocessKind::Screen) => false,
+            Some(ReprocessKind::Screen | ReprocessKind::UnfinishedScreen) => false,
             Some(ReprocessKind::All) | None => true,
         };
     }
     let screenshot = is_screenshot(path);
     match modality {
-        Some(ReprocessKind::Audio) => media_kind(extension) == Some(MediaKind::Audio),
-        Some(ReprocessKind::Screen) => {
+        Some(ReprocessKind::Audio | ReprocessKind::UnfinishedAudio) => {
+            media_kind(extension) == Some(MediaKind::Audio)
+        }
+        Some(ReprocessKind::Screen | ReprocessKind::UnfinishedScreen) => {
             screenshot || media_kind(extension) == Some(MediaKind::Video)
         }
         Some(ReprocessKind::Image) => {
@@ -1638,6 +2023,10 @@ fn is_screenshot(path: &Path) -> bool {
 }
 
 fn handler_for_path(path: &Path) -> Option<&'static str> {
+    // Sense passes over a hidden file, and a name it can't write down.
+    if path.file_name()?.to_str()?.starts_with('.') {
+        return None;
+    }
     if solstone_core_segment::glow::is_input(path) {
         return solstone_core_segment::glow::handler(path);
     }
@@ -1835,6 +2224,7 @@ mod tests {
             let directory = segment(temp.path());
             let output = directory.join("audio.jsonl");
             fs::write(&output, b"proof").unwrap();
+            fs::write(directory.join("audio.flac"), b"sound").unwrap();
             let claim = solstone_core_segment::output_attempt::OutputClaims::acquire(
                 [output.clone()],
                 Default::default(),
@@ -1908,6 +2298,555 @@ mod tests {
                 .expect("audio scan")
                 .is_empty()
         );
+    }
+
+    const DAY: &str = "20260812";
+
+    fn result(handler: &str, state: &str, reason: &str, row: &str) -> String {
+        format!(
+            "{}\n{row}",
+            serde_json::json!({"_solstone_processing": {
+                "schema": "solstone.processing.v1", "handler": handler,
+                "state": state, "reason_code": reason, "attempts": 1,
+            }})
+        )
+    }
+
+    fn reprocess(journal: &Path, kind: ReprocessKind, dry_run: bool) -> DeletedOutputs {
+        delete_outputs_counted(
+            journal,
+            &journal.join("chronicle").join(DAY),
+            kind,
+            None,
+            None,
+            dry_run,
+        )
+        .expect("reprocess")
+    }
+
+    #[test]
+    fn reprocess_never_takes_words_nothing_could_make_again() {
+        let words = result(
+            "transcribe",
+            "analyzed",
+            "ok",
+            "{\"start\":0,\"text\":\"hi\"}\n",
+        );
+        let frames = result("describe", "analyzed", "ok", "{\"timestamp\":0}\n");
+        let terminal =
+            "{\"frame_id\":1,\"timestamp\":0.25,\"content\":{\"tmux\":{\"session\":\"main\"}}}\n"
+                .to_owned();
+        use ReprocessKind::{All, Audio, Screen};
+        for (output, held, original, kind, remade) in [
+            ("mic_audio", &words, &[][..], Audio, false),
+            ("mic_audio", &words, &["flac"], Audio, true),
+            ("a_screen", &frames, &[], Screen, false),
+            ("a_screen", &frames, &["webm"], Screen, true),
+            // A terminal's screens have no recording and no header of ours.
+            ("tmux_main_screen", &terminal, &[], Screen, false),
+            // A video isn't the sound its spoken words came from.
+            ("audio", &words, &["mp4"], All, false),
+            ("audio", &words, &["m4a"], All, true),
+            ("a_screen", &frames, &["flac"], All, false),
+            // Two with one name write one result, and the second finds it finished.
+            ("audio", &words, &["m4a", "wav"], Audio, false),
+            // A video beside its sound isn't described, so only the sound writes.
+            ("audio", &words, &["flac", "mp4"], All, true),
+            ("a_screen", &words, &["flac", "mp4"], Screen, false),
+            ("audio", &frames, &["flac", "mp4"], Audio, false),
+        ] {
+            let temp = tempfile::tempdir().expect("journal");
+            let path = segment(temp.path());
+            let output = path.join(format!("{output}.jsonl"));
+            fs::write(&output, held).unwrap();
+            for extension in original {
+                fs::write(output.with_extension(extension), "original").unwrap();
+            }
+            for dry_run in [true, false] {
+                let outcome = reprocess(temp.path(), kind, dry_run);
+                let case = format!("{} {original:?} {}", output.display(), kind.as_str());
+                assert_eq!(outcome.deleted.len(), usize::from(remade), "{case}");
+                assert_eq!(outcome.kept_only_copy, usize::from(!remade), "{case}");
+            }
+            assert_eq!(output.exists(), !remade);
+        }
+    }
+
+    #[test]
+    fn words_stay_when_the_file_beside_them_is_not_what_they_were_made_from() {
+        let words = "{\"start\":0,\"text\":\"hi\"}\n";
+        for (header, beside) in [
+            // The header names a recording that has gone.
+            ("{\"raw\":\"raw.flac\"}\n", "audio.m4a"),
+            // Sense passes over a hidden file.
+            ("{\"raw\":\".audio.m4a\"}\n", ".audio.m4a"),
+        ] {
+            let temp = tempfile::tempdir().expect("journal");
+            let path = segment(temp.path());
+            fs::write(path.join(beside), "sound").unwrap();
+            fs::write(path.join("audio.jsonl"), format!("{header}{words}")).unwrap();
+            let outcome = reprocess(temp.path(), ReprocessKind::Audio, false);
+            assert!(outcome.deleted.is_empty(), "{beside}");
+            assert_eq!(outcome.kept_only_copy, 1, "{beside}");
+        }
+        // Nor does a name that can't be written down match a header without one.
+        #[cfg(target_os = "linux")]
+        {
+            use std::os::unix::ffi::OsStrExt;
+            let temp = tempfile::tempdir().expect("journal");
+            let path = segment(temp.path());
+            let stray = std::ffi::OsStr::from_bytes(b"m\xe9mo.m4a");
+            fs::write(path.join(stray), "sound").unwrap();
+            fs::write(path.join("audio.jsonl"), words).unwrap();
+            let outcome = reprocess(temp.path(), ReprocessKind::Audio, false);
+            assert!(outcome.deleted.is_empty());
+            assert!(handler_for_path(&path.join(stray)).is_none());
+        }
+    }
+
+    #[test]
+    fn a_rebuild_keeps_what_another_program_wrote() {
+        let origin = serde_json::json!({"raw": "mic_audio.flac", "from": "a phone"});
+        let lone = format!("{origin}\n");
+        let several = "{\"note\":1}\n{\"note\":2}\n".to_owned();
+        let kept_in = |state: &str, row: &str| {
+            let record = serde_json::json!({
+                "schema": "solstone.processing.v1", "handler": "transcribe", "state": state,
+                "reason_code": "corrupt_input", "attempts": 1, "replaced_sidecar": origin,
+            });
+            format!(
+                "{}\n{row}",
+                serde_json::json!({"raw": "mic_audio.flac", "_solstone_processing": record})
+            )
+        };
+        use ReprocessKind::{Audio, UnfinishedAudio};
+        for (held, kind, left, deleted, kept) in [
+            // Sense opens a lone note as it is, and never replaces more.
+            (&lone, Audio, &lone, 0, 0),
+            (&several, Audio, &several, 0, 1),
+            // A note a transcript replaced is put back, for the next one to keep.
+            (&kept_in("analyzed", "{\"start\":0}\n"), Audio, &lone, 1, 0),
+            (&kept_in("failed", ""), UnfinishedAudio, &lone, 1, 0),
+        ] {
+            let temp = tempfile::tempdir().expect("journal");
+            let path = segment(temp.path());
+            let output = path.join("mic_audio.jsonl");
+            fs::write(path.join("mic_audio.flac"), "sound").unwrap();
+            fs::write(&output, held).unwrap();
+            let outcome = reprocess(temp.path(), kind, false);
+            assert_eq!(outcome.deleted.len(), deleted, "{held}");
+            assert_eq!(outcome.kept_only_copy, kept, "{held}");
+            assert_eq!(&fs::read_to_string(&output).unwrap(), left);
+            let day = temp.path().join("chronicle").join(DAY);
+            let work = scan_unprocessed(temp.path(), &day, None, None, None).unwrap();
+            assert_eq!(work.len(), usize::from(left == &lone), "{held}");
+        }
+    }
+
+    #[test]
+    fn a_result_that_cannot_go_puts_the_other_half_back() {
+        let temp = tempfile::tempdir().expect("journal");
+        let path = segment(temp.path());
+        let halves = BTreeSet::from([path.join("mic_audio.jsonl"), path.join("sys_audio.jsonl")]);
+        for half in &halves {
+            fs::write(half, NAMED).unwrap();
+        }
+        let stopped = delete_together(
+            solstone_core_cli_copy::ENGLISH,
+            temp.path(),
+            &temp.path().join("chronicle").join(DAY),
+            &path,
+            &halves,
+            &|output| {
+                if output.ends_with("sys_audio.jsonl") {
+                    return Err(io::Error::other("in use"));
+                }
+                clear_result(output)
+            },
+        );
+        assert!(matches!(
+            stopped,
+            Err(BatchError::Delete { path: output, .. }) if output == path.join("sys_audio.jsonl")
+        ));
+        for half in &halves {
+            assert_eq!(fs::read_to_string(half).unwrap(), NAMED);
+        }
+    }
+
+    #[test]
+    fn an_output_that_cannot_be_read_stops_a_reprocess_before_it_deletes_anything() {
+        let temp = tempfile::tempdir().expect("journal");
+        let path = segment(temp.path());
+        let later = path.parent().unwrap().join("130000_1");
+        fs::create_dir_all(&later).unwrap();
+        for output in [path.join("a_audio"), later.join("z_audio")] {
+            fs::write(output.with_extension("flac"), "sound").unwrap();
+            fs::write(output.with_extension("jsonl"), "{}\n").unwrap();
+        }
+        let ok = output_evidence(&path, &path.join("a_audio.jsonl")).unwrap();
+        assert!(ok.has(ReprocessKind::Audio) && !ok.rows && !ok.words);
+        assert!(output_evidence(&path, &path.join("gone_audio.jsonl")).is_err());
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let locked = later.join("z_audio.jsonl");
+            fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+            if fs::read(&locked).is_ok() {
+                return; // This user reads everything.
+            }
+            for kind in [ReprocessKind::Audio, ReprocessKind::UnfinishedAudio] {
+                assert!(matches!(
+                    delete_outputs_counted(
+                        temp.path(),
+                        &temp.path().join("chronicle").join(DAY),
+                        kind,
+                        None,
+                        None,
+                        false,
+                    ),
+                    Err(BatchError::Scan { path, .. }) if path == locked
+                ));
+                assert!(path.join("a_audio.jsonl").exists());
+            }
+        }
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn an_original_that_goes_while_a_reprocess_waits_keeps_its_words() {
+        let temp = tempfile::tempdir().unwrap();
+        let directory = segment(temp.path());
+        let output = directory.join("mic_audio.jsonl");
+        let original = directory.join("mic_audio.flac");
+        fs::write(
+            &output,
+            result("transcribe", "analyzed", "ok", "{\"start\":0}\n"),
+        )
+        .unwrap();
+        fs::write(&original, "sound").unwrap();
+        let claim = solstone_core_segment::output_attempt::OutputClaims::acquire(
+            [output.clone()],
+            Default::default(),
+        )
+        .unwrap();
+        let journal = temp.path().to_path_buf();
+        let (done_tx, done_rx) = mpsc::channel();
+        let worker = std::thread::spawn(move || {
+            done_tx
+                .send(reprocess(&journal, ReprocessKind::Audio, false))
+                .unwrap();
+        });
+        // Still waiting on the claim, so the choice is made.
+        assert!(done_rx.recv_timeout(Duration::from_millis(300)).is_err());
+        fs::remove_file(&original).unwrap();
+        drop(claim);
+        let outcome = done_rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        worker.join().unwrap();
+        assert!(outcome.deleted.is_empty());
+        assert_eq!(outcome.kept_only_copy, 1);
+        assert!(output.exists());
+    }
+
+    #[test]
+    fn trying_again_clears_only_a_result_that_holds_nothing() {
+        let words = "{\"start\":0,\"text\":\"hi\"}\n";
+        for (output, held, original, kind, cleared) in [
+            // Tried again: failed for good, empty, or damaged.
+            (
+                "sys_audio",
+                result("transcribe", "failed", "corrupt_input", ""),
+                "flac",
+                ReprocessKind::UnfinishedAudio,
+                true,
+            ),
+            (
+                "sys_audio",
+                result("transcribe", "empty", "no_speech", ""),
+                "flac",
+                ReprocessKind::UnfinishedAudio,
+                true,
+            ),
+            (
+                "sys_audio",
+                "not json\n".into(),
+                "flac",
+                ReprocessKind::UnfinishedAudio,
+                true,
+            ),
+            (
+                "memo",
+                result("transcribe", "failed", "corrupt_input", ""),
+                "m4a",
+                ReprocessKind::UnfinishedAudio,
+                true,
+            ),
+            (
+                "a_screen",
+                result("describe", "failed", "corrupt_input", ""),
+                "webm",
+                ReprocessKind::UnfinishedScreen,
+                true,
+            ),
+            // Left alone: words, frames, a finished record whose words were cut
+            // short, another program's rows, or no original.
+            (
+                "sys_audio",
+                result("transcribe", "analyzed", "ok", "{\"sta"),
+                "flac",
+                ReprocessKind::UnfinishedAudio,
+                false,
+            ),
+            (
+                "sys_audio",
+                result("transcribe", "analyzed", "ok", words),
+                "flac",
+                ReprocessKind::UnfinishedAudio,
+                false,
+            ),
+            (
+                "sys_audio",
+                result("transcribe", "failed", "corrupt_input", words),
+                "flac",
+                ReprocessKind::UnfinishedAudio,
+                false,
+            ),
+            (
+                "a_screen",
+                result("describe", "failed", "corrupt_input", "{\"timestamp\":0}\n"),
+                "webm",
+                ReprocessKind::UnfinishedScreen,
+                false,
+            ),
+            (
+                "sys_audio",
+                "{\"note\":1}\n{\"note\":2}\n".into(),
+                "flac",
+                ReprocessKind::UnfinishedAudio,
+                false,
+            ),
+            (
+                "sys_audio",
+                result("transcribe", "failed", "corrupt_input", ""),
+                "webm",
+                ReprocessKind::UnfinishedAudio,
+                false,
+            ),
+        ] {
+            let temp = tempfile::tempdir().expect("journal");
+            let path = segment(temp.path());
+            let output = path.join(format!("{output}.jsonl"));
+            fs::write(&output, &held).unwrap();
+            fs::write(output.with_extension(original), "original").unwrap();
+            // A finished file beside it is never touched.
+            fs::write(path.join("mic_audio.flac"), "sound").unwrap();
+            let finished = result("transcribe", "analyzed", "ok", words);
+            fs::write(path.join("mic_audio.jsonl"), &finished).unwrap();
+            let outcome = reprocess(temp.path(), kind, false);
+            assert_eq!(output.exists(), !cleared, "{} {held}", output.display());
+            assert_eq!(outcome.deleted.len(), usize::from(cleared));
+            assert_eq!(
+                fs::read_to_string(path.join("mic_audio.jsonl")).unwrap(),
+                finished
+            );
+        }
+    }
+
+    #[test]
+    fn trying_again_leaves_a_recording_with_waiting_work_and_its_empty_files_alone() {
+        let temp = tempfile::tempdir().expect("journal");
+        let path = segment(temp.path());
+        let lost = result("transcribe", "failed", "corrupt_input", "");
+        let empty = result("transcribe", "empty", "no_speech", "");
+        for (name, output) in [("mic", &lost), ("sys", &empty)] {
+            fs::write(path.join(format!("{name}_audio.flac")), "sound").unwrap();
+            fs::write(path.join(format!("{name}_audio.jsonl")), output).unwrap();
+        }
+        let phone = path.join("phone_audio.m4a");
+        fs::write(&phone, "sound").unwrap();
+        // Another recording of the same day, where nothing waits.
+        let other = path.parent().unwrap().join("130000_1");
+        fs::create_dir_all(&other).unwrap();
+        fs::write(other.join("mic_audio.flac"), "sound").unwrap();
+        fs::write(other.join("mic_audio.jsonl"), &empty).unwrap();
+
+        let kind = ReprocessKind::UnfinishedAudio;
+        let cleared = reprocess(temp.path(), kind, true).deleted;
+        assert_eq!(cleared, [other.join("mic_audio.jsonl")]);
+        // With nothing waiting, the failed one goes and the silent one stays.
+        fs::remove_file(phone).unwrap();
+        let cleared = reprocess(temp.path(), kind, false).deleted;
+        assert_eq!(
+            cleared,
+            [path.join("mic_audio.jsonl"), other.join("mic_audio.jsonl")]
+        );
+        assert!(path.join("sys_audio.jsonl").exists());
+        assert!(reprocess(temp.path(), kind, true).deleted.is_empty());
+    }
+
+    #[test]
+    fn a_rebuild_finds_the_recording_a_transcript_names() {
+        let temp = tempfile::tempdir().expect("journal");
+        let path = segment(temp.path());
+        let output = path.join("audio.jsonl");
+        fs::write(&output, "{\"raw\":\"raw.flac\"}\n{\"start\":0}\n").unwrap();
+        assert_eq!(
+            reprocess(temp.path(), ReprocessKind::Audio, false).kept_only_copy,
+            1
+        );
+        fs::write(path.join("raw.flac"), "sound").unwrap();
+        assert_eq!(
+            reprocess(temp.path(), ReprocessKind::Audio, false).deleted,
+            [output]
+        );
+    }
+
+    const NAMED: &str = "{\"raw\":\"raw.flac\"}\n{\"start\":0,\"text\":\"hi\"}\n";
+
+    #[test]
+    fn a_rebuild_keeps_words_while_another_result_stands_for_their_recording() {
+        for own in [
+            result("transcribe", "empty", "no_speech", ""),
+            result("transcribe", "failed", "corrupt_input", ""),
+            result("transcribe", "analyzed", "ok", "{\"start\":0}\n"),
+        ] {
+            let temp = tempfile::tempdir().expect("journal");
+            let path = segment(temp.path());
+            fs::write(path.join("raw.flac"), "sound").unwrap();
+            fs::write(path.join("raw.jsonl"), &own).unwrap();
+            fs::write(path.join("audio.jsonl"), NAMED).unwrap();
+            for dry_run in [true, false] {
+                let outcome = reprocess(temp.path(), ReprocessKind::Audio, dry_run);
+                assert!(outcome.deleted.is_empty(), "{own}");
+                assert_eq!(outcome.kept_only_copy, 1, "{own}");
+            }
+            // Selected by the exact name, its own result can't go either.
+            if own.contains("start") {
+                assert!(
+                    reprocess(temp.path(), ReprocessKind::All, false)
+                        .deleted
+                        .is_empty()
+                );
+            }
+            assert_eq!(fs::read_to_string(path.join("audio.jsonl")).unwrap(), NAMED);
+            assert_eq!(fs::read_to_string(path.join("raw.jsonl")).unwrap(), own);
+        }
+        // Both can go when the rebuild takes both.
+        let temp = tempfile::tempdir().expect("journal");
+        let path = segment(temp.path());
+        fs::write(path.join("raw_audio.flac"), "sound").unwrap();
+        fs::write(path.join("raw_audio.jsonl"), "{}\n{\"start\":0}\n").unwrap();
+        fs::write(
+            path.join("audio.jsonl"),
+            NAMED.replace("raw.flac", "raw_audio.flac"),
+        )
+        .unwrap();
+        assert_eq!(
+            reprocess(temp.path(), ReprocessKind::Audio, false).deleted,
+            [path.join("audio.jsonl"), path.join("raw_audio.jsonl")]
+        );
+    }
+
+    #[test]
+    fn a_rebuild_takes_both_halves_of_an_older_pair_or_neither() {
+        let voice_only = "{\"raw\":\"raw.flac\",\"_solstone_processing\":{\"state\":\"analyzed\",\"owner_voice_filter\":true}}\n{\"start\":0,\"text\":\"me\"}\n";
+        for (other, together) in [(NAMED, true), (voice_only, false)] {
+            let temp = tempfile::tempdir().expect("journal");
+            let path = segment(temp.path());
+            fs::write(path.join("raw.flac"), "sound").unwrap();
+            let halves = [path.join("mic_audio.jsonl"), path.join("sys_audio.jsonl")];
+            fs::write(&halves[0], NAMED).unwrap();
+            fs::write(&halves[1], other).unwrap();
+            for dry_run in [true, false] {
+                let outcome = reprocess(temp.path(), ReprocessKind::Audio, dry_run);
+                assert_eq!(outcome.deleted == halves, together);
+                assert_eq!(outcome.deleted.is_empty(), !together);
+                assert_eq!(outcome.kept_only_copy, usize::from(!together));
+                assert_eq!(outcome.kept_voice_only, usize::from(!together));
+            }
+            for half in halves {
+                assert_eq!(half.exists(), !together);
+            }
+        }
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_half_that_must_stay_keeps_the_other_while_a_reprocess_waits() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = segment(temp.path());
+        fs::write(path.join("raw.flac"), "sound").unwrap();
+        let halves = [path.join("mic_audio.jsonl"), path.join("sys_audio.jsonl")];
+        for half in &halves {
+            fs::write(half, NAMED).unwrap();
+        }
+        // The claim on the second half holds the whole recording back.
+        let claim = solstone_core_segment::output_attempt::OutputClaims::acquire(
+            [halves[1].clone()],
+            Default::default(),
+        )
+        .unwrap();
+        let journal = temp.path().to_path_buf();
+        let (done_tx, done_rx) = mpsc::channel();
+        let worker = std::thread::spawn(move || {
+            done_tx
+                .send(reprocess(&journal, ReprocessKind::Audio, false))
+                .unwrap();
+        });
+        assert!(done_rx.recv_timeout(Duration::from_millis(300)).is_err());
+        assert!(halves[0].exists());
+        fs::write(
+            &halves[1],
+            "{\"raw\":\"raw.flac\",\"_solstone_processing\":{\"state\":\"analyzed\",\"owner_voice_filter\":true}}\n{\"start\":0}\n",
+        )
+        .unwrap();
+        drop(claim);
+        let outcome = done_rx.recv_timeout(Duration::from_secs(5)).unwrap();
+        worker.join().unwrap();
+        assert!(outcome.deleted.is_empty());
+        assert_eq!((outcome.kept_voice_only, outcome.kept_only_copy), (1, 1));
+        assert!(halves.iter().all(|half| half.exists()));
+    }
+
+    #[test]
+    fn trying_again_counts_only_files_it_would_have_cleared() {
+        let temp = tempfile::tempdir().expect("journal");
+        let path = segment(temp.path());
+        let voice_only = |state: &str| {
+            format!(
+                "{{\"_solstone_processing\":{{\"state\":\"{state}\",\"owner_voice_filter\":true}}}}\n"
+            )
+        };
+        fs::write(path.join("mic_audio.flac"), "sound").unwrap();
+        fs::write(path.join("mic_audio.jsonl"), voice_only("analyzed")).unwrap();
+        for kind in [
+            ReprocessKind::UnfinishedAudio,
+            ReprocessKind::UnfinishedScreen,
+        ] {
+            assert_eq!(reprocess(temp.path(), kind, true).kept_voice_only, 0);
+        }
+        fs::write(path.join("mic_audio.jsonl"), voice_only("failed")).unwrap();
+        let outcome = reprocess(temp.path(), ReprocessKind::UnfinishedAudio, false);
+        assert_eq!(outcome.kept_voice_only, 1);
+        assert!(outcome.deleted.is_empty());
+    }
+
+    #[test]
+    fn a_photo_or_video_is_never_finished_by_a_transcript_that_names_it() {
+        for original in ["photo.png", "clip.mp4"] {
+            let temp = tempfile::tempdir().expect("journal");
+            let path = segment(temp.path());
+            fs::write(path.join(original), "original").unwrap();
+            fs::write(
+                path.join("audio.jsonl"),
+                format!("{{\"raw\":\"{original}\"}}\n{{\"start\":0,\"text\":\"hi\"}}\n"),
+            )
+            .unwrap();
+            let day = temp.path().join("chronicle").join(DAY);
+            let work = scan_unprocessed(temp.path(), &day, None, None, None).unwrap();
+            assert_eq!(work.len(), 1, "{original}");
+            assert_eq!(work[0].path, path.join(original));
+        }
     }
 
     #[test]
@@ -2118,6 +3057,39 @@ mod tests {
                     b"retained audio"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn only_a_reprocess_tells_its_handlers_an_owner_asked() {
+        let mut inherited = solstone_core_system::process::ChildLaunchContext::default();
+        inherited.environment.insert("KEPT".into(), "yes".into());
+        for reprocess in [
+            None,
+            Some(ReprocessKind::UnfinishedAudio),
+            Some(ReprocessKind::UnfinishedScreen),
+            Some(ReprocessKind::Audio),
+            Some(ReprocessKind::All),
+        ] {
+            let request = BatchRequest {
+                day: "20260812".into(),
+                jobs: 1,
+                reprocess,
+                segment: None,
+                stream: None,
+                dry_run: false,
+                verbose: false,
+                debug: false,
+            };
+            let mut expected = inherited.environment.clone();
+            if reprocess.is_some() {
+                expected.insert("SOLSTONE_SENSE_OWNER_ASKED".into(), "1".into());
+            }
+            assert_eq!(
+                environment_for(&request, &inherited).environment,
+                expected,
+                "{reprocess:?}"
+            );
         }
     }
 

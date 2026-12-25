@@ -44969,6 +44969,44 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.sense.help.unfinished",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564",
+      "namespace": "journal.cli.host.sense.help",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "spaces_2",
+          "kind": "whitespace",
+          "value": "  "
+        },
+        {
+          "name": "option",
+          "kind": "command",
+          "value": "--unfinished"
+        },
+        {
+          "name": "spaces_10",
+          "kind": "whitespace",
+          "value": "          "
+        },
+        {
+          "name": "flag",
+          "kind": "command",
+          "value": "--reprocess"
+        },
+        {
+          "name": "kinds",
+          "kind": "command",
+          "value": "{screen,audio}"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.sense.sense.batch.failed",
       "resource": "m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564",
       "namespace": "journal.cli.host.sense.sense.batch",
@@ -136069,6 +136107,38 @@
       "id": "journal.cli.think.sense.reprocess.kept.before.voice.only",
       "resource": "m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6265666f72652e766f6963652e6f6e6c79",
       "namespace": "journal.cli.think.sense.reprocess.kept.before.voice",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.cli.think.sense.reprocess.kept.only.copy",
+      "resource": "m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6f6e6c792e636f7079",
+      "namespace": "journal.cli.think.sense.reprocess.kept.only",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

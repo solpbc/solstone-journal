@@ -23,7 +23,8 @@ use solstone_core_convey_http::{
     coalesce::ResponseLocale,
     window_catalog::{response_locale, strings, text},
 };
-use solstone_core_system_health::{DataState, derive_modality_state};
+use solstone_core_processing_record::is_failure_exhausted;
+use solstone_core_system_health::{DataState, derive_modality_state, originals_state};
 use solstone_core_time::Precision;
 
 use crate::day::valid_day;
@@ -59,7 +60,7 @@ pub(crate) trait SenseSpawner: Send + Sync {
 }
 
 pub(crate) fn sense_reprocess_args(request: &SenseRequest) -> Vec<String> {
-    vec![
+    let mut args = vec![
         "sense".to_string(),
         "--day".to_string(),
         request.day.clone(),
@@ -69,7 +70,12 @@ pub(crate) fn sense_reprocess_args(request: &SenseRequest) -> Vec<String> {
         request.stream.clone(),
         "--reprocess".to_string(),
         request.modality.clone(),
-    ]
+    ];
+    // Trying again finishes what's owed. It never makes a finished file again.
+    if request.modality != "image" {
+        args.push("--unfinished".to_string());
+    }
+    args
 }
 
 #[derive(Default)]
@@ -404,6 +410,7 @@ pub(crate) async fn reprocess_segment(
     let watch_state = Arc::clone(&state);
     let watch_segment = segment_dir.clone();
     let watch_modality = modality.clone();
+    let retried = signals.state;
     let request_id = marker.request_id.clone();
     tokio::spawn(async move {
         let result = tokio::task::spawn_blocking(move || child.wait()).await;
@@ -412,6 +419,7 @@ pub(crate) async fn reprocess_segment(
                 &watch_segment,
                 &watch_modality,
                 &request_id,
+                retried,
                 exit,
                 watch_state.clock.now(),
             );
@@ -538,6 +546,7 @@ fn watch_reprocess_completion(
     segment_dir: &Path,
     modality: &str,
     request_id: &str,
+    retried: DataState,
     exit: ChildExit,
     now: Timestamp,
 ) {
@@ -550,11 +559,14 @@ fn watch_reprocess_completion(
         return;
     }
     if exit.code == 0 {
-        let state = modality_signals(segment_dir, modality, now).state;
+        let signals = modality_signals(segment_dir, modality, now);
         let success = if modality == "image" {
-            state == DataState::Analyzed
+            signals.state == DataState::Analyzed
         } else {
-            matches!(state, DataState::Analyzed | DataState::Empty)
+            matches!(signals.state, DataState::Analyzed | DataState::Empty)
+                // What was owed ran, beside a file that had already failed for
+                // good. A run that tried that file again has to clear it.
+                || (signals.failed_for_good && retried != DataState::FailedFinal)
         };
         if success {
             let _ = fs::remove_file(marker);
@@ -654,6 +666,9 @@ struct Signals {
     state: DataState,
     has_raw: bool,
     has_chunks: bool,
+    /// Nothing is left to run and a file here failed for good. A run's own
+    /// marker reads as analyzing over that until the run is settled.
+    failed_for_good: bool,
 }
 
 fn modality_signals(segment_dir: &Path, modality: &str, now: Timestamp) -> Signals {
@@ -671,12 +686,14 @@ fn modality_signals(segment_dir: &Path, modality: &str, now: Timestamp) -> Signa
             Ok(unclaimed) => Signals {
                 has_raw: unclaimed.state != DataState::Absent,
                 has_chunks: unclaimed.state == DataState::Analyzed,
+                failed_for_good: false,
                 state: unclaimed.state,
             },
             Err(_) => Signals {
                 state: DataState::Absent,
                 has_raw: false,
                 has_chunks: false,
+                failed_for_good: false,
             },
         };
     }
@@ -684,6 +701,7 @@ fn modality_signals(segment_dir: &Path, modality: &str, now: Timestamp) -> Signa
     let mut has_jsonl = false;
     let mut has_chunks = false;
     let mut record = None;
+    let mut files = Vec::new();
     if let Ok(entries) = fs::read_dir(segment_dir) {
         for entry in entries.flatten() {
             let path = entry.path();
@@ -709,6 +727,7 @@ fn modality_signals(segment_dir: &Path, modality: &str, now: Timestamp) -> Signa
             {
                 has_raw = true;
             }
+            files.push(path.clone());
             if name.ends_with(&format!("{modality}.jsonl")) {
                 has_jsonl = true;
                 if let Ok(text) = fs::read_to_string(path) {
@@ -728,19 +747,27 @@ fn modality_signals(segment_dir: &Path, modality: &str, now: Timestamp) -> Signa
             }
         }
     }
-    let state = derive_modality_state(
-        segment_dir,
-        modality,
-        has_chunks,
-        has_jsonl,
-        has_raw,
-        record.as_ref(),
-        now,
-    );
+    // The page's own reading of the segment, file by file.
+    let (state, record) = match originals_state(segment_dir, modality, &files, now) {
+        Some(judged) => (judged.state, judged.record),
+        None => {
+            let state = derive_modality_state(
+                segment_dir,
+                modality,
+                has_chunks,
+                has_jsonl,
+                has_raw,
+                record.as_ref(),
+                now,
+            );
+            (state, record)
+        }
+    };
     Signals {
         state,
         has_raw,
         has_chunks,
+        failed_for_good: record.as_ref().is_some_and(is_failure_exhausted),
     }
 }
 
@@ -798,13 +825,13 @@ mod tests {
     use axum::body::{Body, to_bytes};
     use axum::http::{Request, StatusCode};
     use jiff::Timestamp;
-    use serde_json::Value;
+    use serde_json::{Value, json};
     use tempfile::TempDir;
     use tokio::sync::Notify;
     use tower::ServiceExt;
 
     use super::{
-        ChildExit, CreateMarkerError, SenseChild, SenseRequest, SenseSpawner,
+        ChildExit, CreateMarkerError, DataState, SenseChild, SenseRequest, SenseSpawner,
         analyzing_marker_path, create_analyzing_marker, data_state, failed_marker_path,
         marker_payload, repair_modality_markers, sense_reprocess_args, sibling_sense_binary_beside,
         watch_reprocess_completion,
@@ -1096,6 +1123,7 @@ mod tests {
             root.path(),
             "audio",
             &marker.request_id,
+            DataState::Pending,
             ChildExit {
                 code: 7,
                 stderr: "broken".into(),
@@ -1115,6 +1143,7 @@ mod tests {
             root.path(),
             "audio",
             "wrong",
+            DataState::Pending,
             ChildExit {
                 code: 0,
                 stderr: String::new(),
@@ -1133,6 +1162,7 @@ mod tests {
             root.path(),
             "audio",
             &no_output.request_id,
+            DataState::Pending,
             ChildExit {
                 code: 0,
                 stderr: String::new(),
@@ -1151,6 +1181,7 @@ mod tests {
             root.path(),
             "audio",
             &success.request_id,
+            DataState::Pending,
             ChildExit {
                 code: 0,
                 stderr: String::new(),
@@ -1313,6 +1344,218 @@ mod tests {
         assert_only_segment_changed(&before, &after);
     }
 
+    const PAIR: &str = "chronicle/20260731/field/090000_300";
+    const PAIR_API: &str = "/app/transcripts/api/segment/20260731/field/090000_300";
+
+    fn transcript(state: &str, reason: &str, words: &str) -> String {
+        let header = json!({"raw": "x", "_solstone_processing": {
+            "schema": "solstone.processing.v1", "handler": "transcribe",
+            "state": state, "reason_code": reason, "attempts": 1,
+        }});
+        if words.is_empty() {
+            format!("{header}\n")
+        } else {
+            format!(
+                "{header}\n{}\n",
+                json!({"start": "09:00:00", "text": words})
+            )
+        }
+    }
+
+    async fn answer(router: axum::Router, request: Request<Body>) -> (StatusCode, Value) {
+        let response = router.oneshot(request).await.unwrap();
+        let status = response.status();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        (status, serde_json::from_slice(&body).unwrap())
+    }
+
+    /// One file is lost and the other can still be tried. The recording and the
+    /// day it is in both say why the one that can be tried failed.
+    #[tokio::test]
+    async fn the_reason_shown_is_the_one_behind_the_state() {
+        let root = TempDir::new().unwrap();
+        for (name, reason) in [
+            ("mic_audio", "corrupt_input"),
+            ("sys_audio", "decode_transient"),
+        ] {
+            write(root.path(), &format!("{PAIR}/{name}.flac"), b"sound");
+            write(
+                root.path(),
+                &format!("{PAIR}/{name}.jsonl"),
+                transcript("failed", reason, "").as_bytes(),
+            );
+        }
+        let router = test_router(
+            root.path(),
+            Arc::new(DelayedSpawner {
+                launches: Arc::default(),
+                release: Arc::default(),
+            }),
+        );
+        let get = |path: &str| Request::get(path).body(Body::empty()).unwrap();
+        let (_, recording) = answer(router.clone(), get(PAIR_API)).await;
+        assert_eq!(recording["data_state"]["audio"], "failed");
+        assert_eq!(
+            recording["processing_reason_code"]["audio"],
+            "decode_transient"
+        );
+        let (_, day) = answer(router, get("/app/transcripts/api/segments/20260731")).await;
+        assert_eq!(day["segments"][0]["data_state"]["audio"], "failed", "{day}");
+        assert_eq!(
+            day["segments"][0]["processing_reason_code"]["audio"],
+            "decode_transient"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_finished_sound_file_neither_hides_nor_joins_the_one_tried_again() {
+        // The microphone is finished and system sound isn't, then the reverse.
+        for (done, waiting) in [("mic_audio", "sys_audio"), ("sys_audio", "mic_audio")] {
+            // What the waiting file comes to, and what the page then says.
+            for (result, settled, state) in [
+                (transcript("analyzed", "ok", "second"), true, "analyzed"),
+                (transcript("empty", "no_speech", ""), true, "analyzed"),
+                (
+                    transcript("failed", "corrupt_input", ""),
+                    true,
+                    "failed_final",
+                ),
+                (
+                    transcript("failed", "decode_transient", ""),
+                    false,
+                    "failed",
+                ),
+            ] {
+                let root = TempDir::new().unwrap();
+                for name in [done, waiting] {
+                    write(root.path(), &format!("{PAIR}/{name}.flac"), b"sound");
+                }
+                let finished = transcript("analyzed", "ok", "first");
+                write(
+                    root.path(),
+                    &format!("{PAIR}/{done}.jsonl"),
+                    finished.as_bytes(),
+                );
+                let release = Arc::new(Notify::new());
+                let launches = Arc::new(AtomicUsize::new(0));
+                let router = test_router(
+                    root.path(),
+                    Arc::new(DelayedSpawner {
+                        launches: Arc::clone(&launches),
+                        release: Arc::clone(&release),
+                    }),
+                );
+                let page = || Request::get(PAIR_API).body(Body::empty()).unwrap();
+                let retry = || {
+                    Request::post(format!("{PAIR_API}/reprocess"))
+                        .body(Body::from(r#"{"modality":"audio"}"#))
+                        .unwrap()
+                };
+                let words = |body: &Value| {
+                    body["chunks"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .filter(|chunk| chunk["type"] == "audio")
+                        .count()
+                };
+
+                let (_, body) = answer(router.clone(), page()).await;
+                assert_eq!(body["data_state"]["audio"], "pending");
+                assert_eq!(words(&body), 1);
+                let (status, body) = answer(router.clone(), retry()).await;
+                assert_eq!(status, StatusCode::OK, "{body}");
+                assert_eq!(body["data_state"]["audio"], "analyzing");
+                let (_, body) = answer(router.clone(), page()).await;
+                assert_eq!(body["data_state"]["audio"], "analyzing");
+                assert_eq!(words(&body), 1);
+                let (_, body) = answer(router.clone(), retry()).await;
+                assert_eq!(body["repair_status"], "running", "{body}");
+                assert_eq!(launches.load(Ordering::SeqCst), 1);
+
+                write(
+                    root.path(),
+                    &format!("{PAIR}/{waiting}.jsonl"),
+                    result.as_bytes(),
+                );
+                release.notify_one();
+                let segment = root.path().join(PAIR);
+                let marker = analyzing_marker_path(&segment, "audio");
+                wait_until(|| !marker.exists(), "the run settles").await;
+                assert_eq!(failed_marker_path(&segment, "audio").exists(), !settled);
+                let (_, body) = answer(router, page()).await;
+                assert_eq!(body["data_state"]["audio"], state);
+                assert!(words(&body) >= 1);
+                if state == "failed_final" {
+                    assert_eq!(body["processing_reason_code"]["audio"], "corrupt_input");
+                }
+                assert_eq!(
+                    fs::read_to_string(segment.join(format!("{done}.jsonl"))).unwrap(),
+                    finished
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_retry_of_a_lost_file_settles_only_when_it_is_no_longer_lost() {
+        let now = "2026-08-02T00:00:00Z".parse::<Timestamp>().unwrap();
+        for (retried, failed) in [(DataState::Pending, false), (DataState::FailedFinal, true)] {
+            let root = TempDir::new().unwrap();
+            for name in ["mic_audio", "sys_audio"] {
+                write(root.path(), &format!("{name}.flac"), b"sound");
+            }
+            let lost = transcript("failed", "corrupt_input", "");
+            write(root.path(), "mic_audio.jsonl", lost.as_bytes());
+            let done = transcript("analyzed", "ok", "words");
+            write(root.path(), "sys_audio.jsonl", done.as_bytes());
+            let marker = create_analyzing_marker(root.path(), "audio").unwrap();
+            watch_reprocess_completion(
+                root.path(),
+                "audio",
+                &marker.request_id,
+                retried,
+                ChildExit {
+                    code: 0,
+                    stderr: String::new(),
+                },
+                now,
+            );
+            assert!(!marker.path.exists());
+            assert_eq!(failed_marker_path(root.path(), "audio").exists(), failed);
+        }
+    }
+
+    #[test]
+    fn trying_again_from_the_page_finishes_only_what_is_owed() {
+        for (modality, kind) in [
+            (
+                "audio",
+                solstone_core_cli::SenseReprocessKind::UnfinishedAudio,
+            ),
+            (
+                "screen",
+                solstone_core_cli::SenseReprocessKind::UnfinishedScreen,
+            ),
+        ] {
+            let args = super::sense_reprocess_args(&SenseRequest {
+                day: "20260731".into(),
+                stream: "_default".into(),
+                key: "090000_300".into(),
+                modality: modality.into(),
+            });
+            let args: Vec<std::ffi::OsString> = args.into_iter().map(Into::into).collect();
+            match solstone_core_cli::evaluate_args(&args).unwrap() {
+                solstone_core_cli::Command::Sense(options) => {
+                    assert_eq!(options.reprocess, Some(kind));
+                    assert_eq!(options.segment.as_deref(), Some("090000_300"));
+                    assert_eq!(options.stream.as_deref(), Some("_default"));
+                }
+                other => panic!("{other:?}"),
+            }
+        }
+    }
+
     #[test]
     fn sense_reprocess_args_parses_with_solstone_core_cli() {
         let request = SenseRequest {
@@ -1350,6 +1593,7 @@ mod tests {
             root.path(),
             "image",
             &marker.request_id,
+            DataState::Pending,
             ChildExit {
                 code: 0,
                 stderr: String::new(),
@@ -1373,6 +1617,7 @@ mod tests {
             root.path(),
             "image",
             &marker2.request_id,
+            DataState::Pending,
             ChildExit {
                 code: 0,
                 stderr: String::new(),
@@ -1390,6 +1635,7 @@ mod tests {
             root.path(),
             "image",
             &marker3.request_id,
+            DataState::Pending,
             ChildExit {
                 code: 1,
                 stderr: "failure output".into(),
@@ -1737,6 +1983,7 @@ mod tests {
             &direct_dir,
             "audio",
             &request_id,
+            DataState::Pending,
             ChildExit {
                 code: 0,
                 stderr: String::new(),
@@ -1767,6 +2014,7 @@ mod tests {
             &direct_dir,
             "audio",
             &failed_marker.request_id,
+            DataState::Pending,
             ChildExit {
                 code: 1,
                 stderr: "crash".into(),

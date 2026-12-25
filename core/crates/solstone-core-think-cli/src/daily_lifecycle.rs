@@ -3779,7 +3779,9 @@ mod tests {
             .join("090000_300");
         fs::create_dir_all(segment.join("talents")).unwrap();
         fs::write(segment.join("audio.jsonl"), "{\"start\":\"00:00:01\",\"text\":\"A sufficiently detailed synthetic meeting about the garden project.\"}\n").unwrap();
-        fs::write(segment.join("090000_300_screen.wav"), b"synthetic media").unwrap();
+        // The recording's other sound file, which had no speech in it.
+        fs::write(segment.join("sys_audio.wav"), b"synthetic media").unwrap();
+        fs::write(segment.join("sys_audio.jsonl"), "{\"_solstone_processing\":{\"schema\":\"solstone.processing.v1\",\"state\":\"empty\",\"handler\":\"transcribe\",\"input_size\":15}}\n").unwrap();
         fs::write(
             segment.join("talents/sense.json"),
             r#"{"density":"idle","content_type":"work","entities":[],"facets":[{"facet":"home"}]}"#,
@@ -3972,8 +3974,8 @@ mod tests {
             .unwrap();
             context.rebuild = Some(Arc::new(lease));
             context.rebuild_admission_checkpoint().unwrap();
-            // A derived media projection can appear without a new raw generation.
-            fs::write(segment.join("090000_300_screen.jsonl"), "{\"_solstone_processing\":{\"schema\":\"solstone.processing.v1\",\"state\":\"analyzed\",\"handler\":\"transcribe\",\"input_size\":15}}\n{\"start\":\"00:00:01\",\"text\":\"derived\"}\n").unwrap();
+            // A derived media projection can change without a new raw generation.
+            fs::write(segment.join("sys_audio.jsonl"), "{\"_solstone_processing\":{\"schema\":\"solstone.processing.v1\",\"state\":\"analyzed\",\"handler\":\"transcribe\",\"input_size\":15}}\n{\"start\":\"00:00:01\",\"text\":\"derived\"}\n").unwrap();
             assert_eq!(stream_generation(&context).unwrap(), generation);
             assert_eq!(
                 read_raw_input_fingerprint(journal.path(), DAY).unwrap(),

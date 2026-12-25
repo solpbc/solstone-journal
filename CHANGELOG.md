@@ -150,6 +150,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you add an activity to a facet, it's now saved whatever script its name is in. before, once a facet had one activity named only in a script such as Chinese, Korean or Thai, the next one named that way wasn't saved, and nothing said so. if one is missing, add it again.
 - short names in Chinese, Japanese and other writing without spaces, such as 王小明 or 佐々木, are now kept when your journal notes who and what came up. before, a name of three characters was left out unless it stood on its own.
 - quotes in Chinese, Japanese, Thai and Burmese now show under "topics" on the memories view and, when you said them, under "said by you" in "your week". before, most were left out. "said by you" now also keeps quotes in languages that mark them with « » or „ “. this applies to what your journal writes from now on.
+- in the terminal, `solstone journal sense --reprocess` with `audio` or `screen` now keeps a transcript or description when its original is gone. before, it deleted them, and your journal couldn't make them again. add `--unfinished` to finish only what has no words or description yet.
+- on the memories view, when a recording held two sound files, such as your microphone and your computer's sound, and your journal had finished only one, it said the audio was done and wouldn't let you start the other. now the recording says it's pending until both are done, and the audio tab has "analyze now" above the words you already have. a recording with two screen videos works the same way.
+- on the memories view, "analyze now" and "try again" for a recording's audio or screen now do only the part that has no result yet, and keep the rest.
+- on the memories view, sound you're playing no longer stops when your journal finishes with that recording.
+- on the memories view, when a recording has more than one sound file, or more than one screen file, and your journal can't finish one of them, it now says so above the words or screens it does have. before, the recording showed them as if nothing was missing.
 
 ## [2.0.121] - 2026-12-25
 

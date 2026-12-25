@@ -143,8 +143,6 @@ fn ac1_comprehensive_day_tree_populates_every_day_field() {
     write(first.join("browser_page.jsonl"), "browser row\n");
     write(first.join("clip.flac"), "raw");
     write(first.join("clip.jsonl"), "processed\n");
-    write(first.join("wrong.m4a"), "raw");
-    write(first.join("wrong.m4a.jsonl"), "wrong sibling\n");
 
     let second = segment(root, Some("stream"), "150000_60");
     write(
@@ -156,6 +154,8 @@ fn ac1_comprehensive_day_tree_populates_every_day_field() {
         "{\"header\":true}\n{\"start\":\"15:02:00\"}\n",
     );
     write(second.join("foo_screen.jsonl"), "{\"header\":true}\n");
+    write(second.join("wrong.m4a"), "raw");
+    write(second.join("wrong.m4a.jsonl"), "wrong sibling\n");
 
     let direct = segment(root, None, "160000_60");
     write(direct.join("browser_page.jsonl"), "browser row\n");

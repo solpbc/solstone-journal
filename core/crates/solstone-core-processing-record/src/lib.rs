@@ -22,8 +22,10 @@ pub use predicate::{
     TerminalProofOutcome, evaluate_terminal_proof, is_failure_exhausted, record_attempts,
 };
 pub use reentry::{
-    header_is_early_transcribe, header_names_transcribe, is_transcribe_output,
-    jsonl_has_row_with_key, jsonl_has_row_with_key_from, read_jsonl_header, read_jsonl_header_from,
-    read_processing_record_header, should_reenter_analysis_output, try_jsonl_has_row_with_key_from,
+    header_is_early_transcribe, header_names_transcribe, holds_speech, is_header_only_note,
+    is_transcribe_output, jsonl_has_row_with_key, jsonl_has_row_with_key_from,
+    output_under_another_name, outputs_naming, read_jsonl_header, read_jsonl_header_from,
+    read_processing_record_header, should_reenter_analysis_output, sound_beside,
+    try_jsonl_has_row_with_key_from,
 };
 pub use rows::{LeadingRow, read_leading_rows};

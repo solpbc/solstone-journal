@@ -10922,7 +10922,9 @@ journal.cli.host.schedule.help = usage: { $syntax }{ $line_break }{ $line_break 
 
 journal.cli.host.schedule.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }Unified observe file processor{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Process files from specific day ({ $argument } format) instead of watching{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Max concurrent screen-describe jobs when using { $flag } (default: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Delete existing screen or audio outputs and reprocess (requires { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Filter to specific segment ({ $argument_19 } format, requires { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Filter to specific stream (requires { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Show what would be processed (or deleted with { $flag_14 }) without making changes{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Enable verbose output{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Enable debug logging{ $line_break }
+journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }Unified observe file processor{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }show this help message and exit{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }Process files from specific day ({ $argument } format) instead of watching{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }Max concurrent screen-describe jobs when using { $flag } (default: 1).{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { $flag }){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }Filter to specific segment ({ $argument_19 } format, requires { $flag }){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }Filter to specific stream (requires { $flag }){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }Show what would be processed (or deleted with { $flag_14 }) without making changes{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }Enable verbose output{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }Enable debug logging{ $line_break }
+
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }With { $flag } { $kinds }, finish what has no words or descriptions yet and keep the rest
 
 journal.cli.host.sense.sense.batch.failed = sense batch failed: { $error }
 
@@ -12451,6 +12453,11 @@ journal.cli.think.sense.reprocess.kept.voice.only = { $quantity ->
 journal.cli.think.sense.reprocess.kept.before.voice.only = { $quantity ->
     [one] kept { $count } transcript made before "leave out other voices" was on: turn it off to reprocess that transcript
     *[other] kept { $count } transcripts made before "leave out other voices" was on: turn it off to reprocess them
+    }
+
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+    [one] kept { $count } output file that this run wouldn't make again
+    *[other] kept { $count } output files that this run wouldn't make again
     }
 
 journal.cli.think.sense.reprocess.dry.empty = no files to delete

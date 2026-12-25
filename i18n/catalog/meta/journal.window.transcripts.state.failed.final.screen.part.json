@@ -1,0 +1,16 @@
+{
+  "description": "Memories view. A note above a recording's finished entries. One of its screen files was lost for good; the rest is shown below.",
+  "context": "Journal window. Memories view, an open recording. Plain status, with no button. It covers only part of the recording, never all of it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "62e76577881dfbb112f148c3f54479ed4f59ddf6c8f302a20274992dcf748e7b",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

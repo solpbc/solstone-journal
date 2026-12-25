@@ -4367,7 +4367,9 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = इस्ते�
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = इस्तेमाल: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = इस्तेमाल: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }डेटा लेने वाले observe घटक की फ़ाइलों की प्रोसेसिंग एक जगह करें{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }यह मदद दिखाएँ और बाहर निकलें{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }नई फ़ाइलों की प्रतीक्षा की जगह दिए गए दिन ({ "YYYYMMDD" } फ़ॉर्मैट) की फ़ाइलें प्रोसेस करें{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }{ "--day" } इस्तेमाल करते समय एक साथ स्क्रीन विवरण बनाने वाले कामों की सीमा (डिफ़ॉल्ट: 1)।{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }मौजूदा स्क्रीन या ऑडियो नतीजे मिटाएँ और दोबारा प्रोसेस करें (इसके लिए { "--day" } चाहिए){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }सिर्फ़ एक खंड तक सीमित करें ({ "HHMMSS_LEN" } फ़ॉर्मैट, इसके लिए { "--day" } चाहिए){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }सिर्फ़ एक डेटा स्ट्रीम तक सीमित करें (इसके लिए { "--day" } चाहिए){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }बिना बदलाव किए दिखाएँ कि क्या प्रोसेस होगा (या { "--reprocess" } के साथ क्या मिटेगा){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }ज़्यादा विवरण दिखाएँ{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }डीबग लॉग चालू करें{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Unified observe file processor{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Process files from specific day ({ "YYYYMMDD" } format) instead of watching{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Max concurrent screen-describe jobs when using { "--day" } (default: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filter to specific segment ({ "HHMMSS_LEN" } format, requires { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filter to specific stream (requires { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Show what would be processed (or deleted with { "--reprocess" }) without making changes{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Enable debug logging{ "\u000a" }
+
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }With { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = sense की बैच प्रोसेसिंग विफल रही: { $error }
 
@@ -13863,6 +13865,11 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6472792e776
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6265666f72652e766f6963652e6f6e6c79 = { $i18nCategory ->
     [one] "दूसरी आवाज़ें शामिल न करें" चालू करने से पहले बनी बातचीत का टेक्स्ट रखा गया (गिनती: { $count })। फिर प्रोसेस करने के लिए वह सेटिंग बंद करें।
    *[other] "दूसरी आवाज़ें शामिल न करें" चालू करने से पहले बने बातचीत के टेक्स्ट रखे गए (गिनती: { $count })। फिर प्रोसेस करने के लिए वह सेटिंग बंद करें।
+}
+
+m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6f6e6c792e636f7079 = { $i18nCategory ->
+    [one] kept { $count } output file that this run wouldn't make again
+   *[other] kept { $count } output files that this run wouldn't make again
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e766f6963652e6f6e6c79 = { $i18nCategory ->

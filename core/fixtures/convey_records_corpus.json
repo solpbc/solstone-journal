@@ -2408,11 +2408,11 @@
               {
                 "end": "09:15",
                 "start": "09:00",
-                "state": "analyzed",
+                "state": "pending",
                 "streams": [
                   "field"
                 ],
-                "think": "awaiting"
+                "think": null
               },
               {
                 "end": "10:15",
@@ -2461,7 +2461,7 @@
                 "streams": [
                   "field"
                 ],
-                "think": "awaiting"
+                "think": null
               }
             ]
           },
@@ -2485,7 +2485,7 @@
             "segments": [
               {
                 "data_state": {
-                  "audio": "analyzed",
+                  "audio": "pending",
                   "browser": "analyzed",
                   "screen": "analyzed"
                 },
@@ -2494,7 +2494,7 @@
                 "start": "09:00",
                 "stream": "field",
                 "stream_layout": "named",
-                "think": "awaiting",
+                "think": null,
                 "types": [
                   "audio",
                   "screen",
@@ -2681,11 +2681,11 @@
               {
                 "end": "09:15",
                 "start": "09:00",
-                "state": "analyzed",
+                "state": "pending",
                 "streams": [
                   "field"
                 ],
-                "think": "awaiting"
+                "think": null
               },
               {
                 "end": "10:15",
@@ -2734,13 +2734,13 @@
                 "streams": [
                   "field"
                 ],
-                "think": "awaiting"
+                "think": null
               }
             ],
             "segments": [
               {
                 "data_state": {
-                  "audio": "analyzed",
+                  "audio": "pending",
                   "browser": "analyzed",
                   "screen": "analyzed"
                 },
@@ -2749,7 +2749,7 @@
                 "start": "09:00",
                 "stream": "field",
                 "stream_layout": "named",
-                "think": "awaiting",
+                "think": null,
                 "types": [
                   "audio",
                   "screen",
@@ -3594,7 +3594,7 @@
               }
             ],
             "data_state": {
-              "audio": "analyzed",
+              "audio": "pending",
               "browser": "analyzed",
               "screen": "analyzed"
             },
@@ -4226,6 +4226,7 @@
               }
             ],
             "data_state": {
+              "audio": "pending",
               "markdown": "analyzed"
             },
             "duration": 0.0,

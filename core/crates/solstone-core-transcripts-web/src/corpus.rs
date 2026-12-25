@@ -1785,7 +1785,8 @@ mod tests {
             let method = case["method"].as_str().unwrap().parse().unwrap();
             let body = match case["why"].as_str().unwrap() {
                 "invalid modality refusal" => Body::from(r#"{"modality":"other"}"#),
-                "analyzed refusal" | "purged refusal" => Body::from(r#"{"modality":"audio"}"#),
+                "analyzed refusal" => Body::from(r#"{"modality":"screen"}"#),
+                "purged refusal" => Body::from(r#"{"modality":"audio"}"#),
                 _ => Body::empty(),
             };
             let (status, headers, body) = request_body(

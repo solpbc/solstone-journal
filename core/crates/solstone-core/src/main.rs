@@ -1176,6 +1176,14 @@ fn main() -> ExitCode {
                 "{}",
                 solstone_core_cli_copy::render_for(locale, "journal.cli.host.sense.help", &[])
             );
+            println!(
+                "{}",
+                solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.host.sense.help.unfinished",
+                    &[]
+                )
+            );
             ExitCode::SUCCESS
         }
         Ok(Command::Cortex(options)) => run_cortex_service(
@@ -6673,6 +6681,12 @@ fn run_sense(
         SenseReprocessKind::Audio => solstone_core_sense::batch::ReprocessKind::Audio,
         SenseReprocessKind::Image => solstone_core_sense::batch::ReprocessKind::Image,
         SenseReprocessKind::All => solstone_core_sense::batch::ReprocessKind::All,
+        SenseReprocessKind::UnfinishedScreen => {
+            solstone_core_sense::batch::ReprocessKind::UnfinishedScreen
+        }
+        SenseReprocessKind::UnfinishedAudio => {
+            solstone_core_sense::batch::ReprocessKind::UnfinishedAudio
+        }
     });
     let request = solstone_core_sense::batch::BatchRequest {
         day,

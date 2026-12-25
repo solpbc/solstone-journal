@@ -1,0 +1,43 @@
+{
+  "description": "Last line of the options in the help for journal sense.",
+  "context": "One option, laid out like the lines above it. kinds is typed as shown.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a7b4d4b8c238a3ba7a11ce25cad559552321479f6b016faa781f1db24c0d301f",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "spaces_2",
+      "value": "  ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "option",
+      "value": "--unfinished",
+      "kind": "command"
+    },
+    {
+      "name": "spaces_10",
+      "value": "          ",
+      "kind": "whitespace"
+    },
+    {
+      "name": "flag",
+      "value": "--reprocess",
+      "kind": "command"
+    },
+    {
+      "name": "kinds",
+      "value": "{screen,audio}",
+      "kind": "command"
+    }
+  ]
+}

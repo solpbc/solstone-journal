@@ -235,13 +235,20 @@ pub(crate) fn attach_processing_reason_codes(
                     paths.sort();
                     paths
                 });
-                paths
-                    .iter()
-                    .filter(|path| sidecar_of(modality, path))
-                    .filter_map(|path| {
-                        solstone_core_processing_record::read_processing_record_header(path)
-                    })
-                    .find_map(|record| crate::segment::record_reason_code(&record))
+                // The reason shown is the one of the file that decided the state.
+                match solstone_core_system_health::originals_state(&directory, modality, paths, now)
+                {
+                    Some(judged) => judged
+                        .record
+                        .and_then(|record| crate::segment::record_reason_code(&record)),
+                    None => paths
+                        .iter()
+                        .filter(|path| sidecar_of(modality, path))
+                        .filter_map(|path| {
+                            solstone_core_processing_record::read_processing_record_header(path)
+                        })
+                        .find_map(|record| crate::segment::record_reason_code(&record)),
+                }
             };
             if let Some(code) = code {
                 segment

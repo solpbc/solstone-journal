@@ -18,8 +18,8 @@ use solstone_core_journal_io::{
 use solstone_core_sense::{
     SenseDispatcher,
     batch::{
-        BatchError, BatchRequest, process_day_with_fixture_program,
-        process_day_with_fixture_program_and_timeout,
+        BatchError, BatchRequest, ReprocessKind, process_day_with_fixture_program,
+        process_day_with_fixture_program_and_timeout, run_batch_with_fixture_program,
     },
     dispatch::Outbound,
     service::run_until,
@@ -176,6 +176,149 @@ async fn batch_processing_publishes_observed_to_a_real_callosum_socket() {
     assert_eq!(observed.extra["segment"], "120000_2");
     assert!(segment.join("audio.flac.handler").is_file());
     server.stop().await;
+}
+
+/// What the page's retry runs: the file that has no words, once, and never the
+/// one beside it that does.
+#[tokio::test]
+async fn trying_again_runs_only_the_file_that_is_owed() {
+    let failed = r#"{"_solstone_processing":{"schema":"solstone.processing.v1","state":"failed","reason_code":"corrupt_input","handler":"transcribe","attempts":3,"input_size":5}}"#;
+    let silent = r#"{"_solstone_processing":{"schema":"solstone.processing.v1","state":"empty","reason_code":"no_speech","handler":"transcribe","attempts":1,"input_size":5}}"#;
+    for (kind, done, owed, held, row) in [
+        (
+            ReprocessKind::UnfinishedAudio,
+            "mic_audio.flac",
+            "sys_audio.flac",
+            None,
+            "start",
+        ),
+        (
+            ReprocessKind::UnfinishedAudio,
+            "sys_audio.flac",
+            "mic_audio.flac",
+            None,
+            "start",
+        ),
+        (
+            ReprocessKind::UnfinishedAudio,
+            "mic_audio.flac",
+            "sys_audio.flac",
+            Some(failed),
+            "start",
+        ),
+        (
+            ReprocessKind::UnfinishedAudio,
+            "mic_audio.flac",
+            "sys_audio.flac",
+            Some(silent),
+            "start",
+        ),
+        (
+            ReprocessKind::UnfinishedScreen,
+            "a_screen.webm",
+            "b_screen.webm",
+            None,
+            "timestamp",
+        ),
+    ] {
+        let root = tempfile::tempdir().expect("journal");
+        let segment = root.path().join("chronicle/20260812/default/120000_2");
+        std::fs::create_dir_all(&segment).expect("segment");
+        for name in [done, owed] {
+            std::fs::write(segment.join(name), b"media").expect("original");
+        }
+        let finished = segment.join(done).with_extension("jsonl");
+        std::fs::write(&finished, format!("{{}}\n{{\"{row}\":0,\"kept\":true}}\n"))
+            .expect("finished");
+        let waiting = segment.join(owed).with_extension("jsonl");
+        if let Some(held) = held {
+            std::fs::write(&waiting, format!("{held}\n")).expect("held");
+        }
+        let before = std::fs::read(&finished).expect("finished");
+        let modified = || std::fs::metadata(&finished).unwrap().modified().unwrap();
+        let written = modified();
+        let request = |dry_run| BatchRequest {
+            day: "20260812".into(),
+            jobs: 1,
+            reprocess: Some(kind),
+            segment: Some("120000_2".into()),
+            stream: Some("default".into()),
+            dry_run,
+            verbose: false,
+            debug: false,
+        };
+        for (dry_run, runs) in [(true, 0), (false, 1), (false, 1)] {
+            let (journal, request) = (root.path().to_path_buf(), request(dry_run));
+            let handler = PathBuf::from(env!("CARGO_BIN_EXE_solstone-core-sense-test-handler"));
+            tokio::task::spawn_blocking(move || {
+                run_batch_with_fixture_program(&journal, &request, handler)
+            })
+            .await
+            .expect("batch task")
+            .expect("batch");
+            let log = std::fs::read_to_string(segment.join(format!("{owed}.handler")))
+                .unwrap_or_default();
+            assert_eq!(
+                log.matches("SOL_SEGMENT=").count(),
+                runs,
+                "{owed} {held:?} dry run {dry_run}: {log}"
+            );
+            assert!(!segment.join(format!("{done}.handler")).exists(), "{done}");
+            assert_eq!(std::fs::read(&finished).unwrap(), before);
+            assert_eq!(modified(), written);
+        }
+        assert!(std::fs::read_to_string(&waiting).unwrap().contains(row));
+    }
+}
+
+/// The dry run names the file the real run would try, though clearing its lost
+/// result is what lets it.
+#[cfg(target_os = "linux")]
+#[test]
+fn the_dry_run_lists_what_trying_again_would_run() {
+    if std::env::var_os("SOLSTONE_TEST_DRY_RUN").is_some() {
+        let request = BatchRequest {
+            day: "20260812".into(),
+            jobs: 1,
+            reprocess: Some(ReprocessKind::UnfinishedAudio),
+            segment: None,
+            stream: None,
+            dry_run: true,
+            verbose: false,
+            debug: false,
+        };
+        let journal = PathBuf::from(std::env::var_os("SOLSTONE_TEST_DRY_RUN").unwrap());
+        solstone_core_sense::batch::run_batch(&journal, &request).expect("dry run");
+        return;
+    }
+    let root = tempfile::tempdir().expect("journal");
+    let segment = root.path().join("chronicle/20260812/default/120000_2");
+    std::fs::create_dir_all(&segment).expect("segment");
+    std::fs::write(segment.join("sys_audio.flac"), b"sound").expect("original");
+    std::fs::write(
+        segment.join("sys_audio.jsonl"),
+        "{\"_solstone_processing\":{\"state\":\"failed\",\"reason_code\":\"corrupt_input\",\"handler\":\"transcribe\",\"attempts\":3}}\n",
+    )
+    .expect("lost");
+    let output = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "the_dry_run_lists_what_trying_again_would_run",
+            "--nocapture",
+        ])
+        .env("SOLSTONE_TEST_DRY_RUN", root.path())
+        .output()
+        .expect("dry run");
+    let shown = String::from_utf8_lossy(&output.stdout);
+    assert!(output.status.success(), "{shown}");
+    let listed = |name: &str| {
+        shown
+            .lines()
+            .any(|line| line.trim() == format!("chronicle/20260812/default/120000_2/{name}"))
+    };
+    assert!(listed("sys_audio.jsonl"), "{shown}");
+    assert!(listed("sys_audio.flac"), "{shown}");
+    assert!(segment.join("sys_audio.jsonl").exists());
 }
 
 #[tokio::test]

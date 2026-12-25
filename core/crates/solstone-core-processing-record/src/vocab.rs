@@ -35,6 +35,13 @@ pub const HANDLER_DESCRIBE: &str = "describe";
 pub const HANDLER_TRANSCRIBE: &str = "transcribe";
 // Rust-native: no Python parity counterpart.
 pub const HANDLER_DEPICT: &str = "depict";
+/// Where a transcript that replaced another program's speechless note keeps
+/// that note's header, whatever the outcome: it is the only record of where
+/// the file came from.
+pub const REPLACED_SIDECAR_KEY: &str = "replaced_sidecar";
+/// Set in the environment of a run an owner asked for. Such a run tries now,
+/// even when the last answer was that the service is busy.
+pub const OWNER_ASKED_ENV: &str = "SOLSTONE_SENSE_OWNER_ASKED";
 
 /// The JSONL row key proving screen (`describe`) analysis rows exist.
 pub const SCREEN_ANALYSIS_ROW_KEY: &str = "timestamp";
