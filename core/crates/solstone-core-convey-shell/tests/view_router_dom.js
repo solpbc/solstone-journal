@@ -6955,6 +6955,20 @@ for (const how of ['a phone\'s Back', 'Escape']) {
   }
 }
 
+asyncCase('a phone\'s Back: a view\'s own dialog hears it with nothing in focus', async () => {
+  const page = await keeperPage('support', '', { dialogs: ['modal_layer.js'] });
+  const { window, document } = page;
+  const dialog = document.createElement('div');
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  document.body.appendChild(dialog);
+  dialog.addEventListener('keydown', (event) => { if (event.key === 'Escape') dialog.remove(); });
+  window.ConveyModalLayer.reconcile();
+  document.activeElement = document.body;
+  assert.strictEqual(window.solRouter.back(), true);
+  assert.ok(!dialog.isConnected);
+});
+
 asyncCase('a phone\'s Back: a second press before the first has settled does nothing more', async () => {
   const page = await keeperPage();
   const { support, sources } = page.kept;

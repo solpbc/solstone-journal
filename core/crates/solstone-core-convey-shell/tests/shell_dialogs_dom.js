@@ -801,6 +801,21 @@ async function main() {
     focusIs(p, 'unpair', 'one close returns');
   });
 
+  await test('Escape cancels a question that a press on its words left out of focus, and not one under an error', async () => {
+    const p = makePage();
+    p.el('unpair').focus();
+    const answer = p.win.SolQuestion.ask({message: 'remove?', action: 'remove'});
+    p.win.showError('x');
+    p.frame();
+    p.doc.focused = p.doc.body;
+    p.key('Escape');
+    assert.ok(!p.errorOpen() && p.doc.querySelector('.convey-question'), 'only the error closed');
+    p.doc.focused = p.doc.body;
+    p.key('Escape');
+    assert.ok(!p.doc.querySelector('.convey-question'), 'the question is gone');
+    assert.strictEqual(await answer, null);
+  });
+
   // ---- one over the other
 
   await test('the error over the review closes back into the review, where focus was', async () => {

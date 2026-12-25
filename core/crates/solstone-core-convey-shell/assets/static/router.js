@@ -357,7 +357,9 @@
   // asked, and can say no as it does to the key.
   function putAway(dialog) {
     if (!dialog.matches('dialog')) {
-      (document.activeElement || document.body).dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+      // A press on plain words in it leaves focus on nothing, and it is still the one asked.
+      const focused = document.activeElement;
+      (dialog.contains(focused) ? focused : dialog).dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     } else if (typeof dialog.requestClose === 'function') {
       dialog.requestClose();
     } else if (dialog.dispatchEvent(new window.Event('cancel', { cancelable: true }))) {

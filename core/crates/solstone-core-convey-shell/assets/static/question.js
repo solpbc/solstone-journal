@@ -56,6 +56,7 @@
         finished = true;
         pending = false;
         signal?.removeEventListener('abort', leave);
+        global.removeEventListener('keydown', onStrayKey, true);
         global.removeEventListener('popstate', leave);
         global.removeEventListener('hashchange', leave);
         global.removeEventListener('pagehide', leave);
@@ -69,6 +70,18 @@
         resolve(moving || signal?.aborted || global.location.href !== address ? null : answer);
       }
       function leave() { finish(null, true); }
+      // A covered question never hears Escape from the dialog above it.
+      function onKey(event) {
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        event.preventDefault();
+        event.stopPropagation();
+        finish(null);
+      }
+      // A press on plain words in it leaves focus on nothing. A key then reaches the
+      // page and not the question.
+      function onStrayKey(event) {
+        if (event.target === document.body && overlay.hasAttribute('data-convey-active-dialog')) onKey(event);
+      }
       function submit(event) {
         event.preventDefault();
         finish(editing ? input.value : true);
@@ -77,13 +90,8 @@
       accept.addEventListener('click', submit);
       form.addEventListener('submit', submit);
       overlay.addEventListener('click', event => { if (event.target === overlay) finish(null); });
-      // A covered question never hears Escape from the dialog above it.
-      overlay.addEventListener('keydown', event => {
-        if (event.key !== 'Escape' || event.defaultPrevented) return;
-        event.preventDefault();
-        event.stopPropagation();
-        finish(null);
-      });
+      overlay.addEventListener('keydown', onKey);
+      global.addEventListener('keydown', onStrayKey, true);
       signal?.addEventListener('abort', leave, { once: true });
       global.addEventListener('popstate', leave);
       global.addEventListener('hashchange', leave);
