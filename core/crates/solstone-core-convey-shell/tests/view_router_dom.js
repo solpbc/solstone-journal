@@ -287,6 +287,21 @@ class FakeNode extends FakeEventTarget {
     for (let node = this; node; node = node.parent) if (node.inert) return;
     this.ownerDocument.activeElement = this;
   }
+  // One a script sends that bubbles, such as a key: the document's capturing
+  // listeners hear it first, then this element and what is around it.
+  dispatchEvent(event) {
+    if (!event.bubbles) return super.dispatchEvent(event);
+    let stopped = false;
+    event.target = this;
+    event.preventDefault = () => { event.defaultPrevented = true; };
+    event.stopPropagation = event.stopImmediatePropagation = () => { stopped = true; };
+    const { ownerDocument } = this;
+    for (const { fn } of (ownerDocument.listeners.get(event.type) || []).filter((entry) => entry.capture)) {
+      if (!stopped) fn.call(ownerDocument, event);
+    }
+    for (let node = this; node && !stopped; node = node.parent) super.dispatchEvent.call(node, event);
+    return !event.defaultPrevented;
+  }
   // Drawn, as far as this page can tell: connected, and neither it nor an
   // ancestor is hidden or styled out of the layout.
   checkVisibility() {
@@ -6210,9 +6225,11 @@ async function keeperPage(name = 'support', query = '', options = {}) {
   page.returns = [];
   page.window.SolReturn = { render(slot, to) { assert.strictEqual(slot.id, 'view-return'); page.returns.push(to); } };
   page.asked = [];
-  page.window.SolQuestion = {
-    ask: (question) => new Promise((resolve) => { page.asked.push(Object.assign({ answer: resolve }, question)); })
-  };
+  if (!options.dialogs?.includes('question.js')) {
+    page.window.SolQuestion = {
+      ask: (question) => new Promise((resolve) => { page.asked.push(Object.assign({ answer: resolve }, question)); })
+    };
+  }
   page.answer = async (yes) => { page.asked.at(-1).answer(yes); await page.clock.advance(50); };
   page.menu = async (name) => {
     const link = page.document.getElementById('app-rail').querySelector(`a[data-app-name="${name}"]`);
@@ -6894,6 +6911,49 @@ asyncCase('a phone\'s Back: an open dialog is put away first, and the reconnect 
   page.document.body.appendChild(dialog);
   assert.deepStrictEqual([router.backState(), router.back(), keys.length], ['none', false, 1]);
 });
+
+// The browser's own back is a step in the history: it closes whatever boxes are
+// open. A phone's Back and Escape close the one on top, and what is under it has
+// focus again.
+for (const how of ['a phone\'s Back', 'Escape']) {
+  for (const under of ['report', 'question about leaving']) {
+    asyncCase(`${how}: an error box over a ${under} is closed alone, and the ${under} is as it was`, async () => {
+      const page = await keeperPage('support', '', { dialogs: ['error-handler.js', 'modal_layer.js', 'question.js', 'report-error.js'] });
+      const { window, document } = page;
+      const press = async () => {
+        if (how === 'Escape') document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        else assert.deepStrictEqual([window.solRouter.backState(), window.solRouter.back()], ['layer', true]);
+        await page.clock.advance(50);
+      };
+      page.focusOn('support-b');
+      const at = page.history.index();
+      if (under === 'report') {
+        page.server.answers.set('/app/support/api/context', page.server.json({}));
+        window.convey.reportError({ heading: 'no' });
+        await page.clock.advance(50);
+      } else {
+        page.kept.support.blocks = { key: 'send', message: 'it is being sent', action: 'leave' };
+        await page.press('/app/sources/?item=7');
+      }
+      // The observer's part, on the frame after it opened.
+      window.ConveyModalLayer.reconcile();
+      const below = () => document.querySelector(under === 'report' ? '.report-error-modal' : '.convey-question');
+      const errorOpen = () => document.getElementById('errorModal').style.display === 'block';
+      const inFocus = below().querySelector('button');
+      inFocus.focus();
+      document.dispatchEvent({ type: 'focusin', target: inFocus });
+      window.showError('no');
+      assert.ok(errorOpen() && below().inert);
+      await press();
+      assert.ok(!errorOpen() && below() && !below().inert, 'only the error');
+      assert.strictEqual(document.activeElement, inFocus);
+      await press();
+      assert.ok(!below(), 'the next one');
+      assert.deepStrictEqual([page.view('support'), page.history.index(), document.activeElement.id], [true, at, 'support-b']);
+      assert.deepStrictEqual(window.__scriptErrors, []);
+    });
+  }
+}
 
 asyncCase('a phone\'s Back: a second press before the first has settled does nothing more', async () => {
   const page = await keeperPage();
