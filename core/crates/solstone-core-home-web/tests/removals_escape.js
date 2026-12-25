@@ -1176,6 +1176,7 @@ async function main() {
   await selectionsSayWhereEachFileGoes(source);
   await uncountedSelections(source);
   await lateSelectionAnswers(source);
+  await questionsFollowTheTicks(source);
 }
 
 // Each row says what its original holds. Silence, an original nothing has read,
@@ -1767,6 +1768,126 @@ async function lateSelectionAnswers(source) {
     await card.refresh();
     await answer();
     assert(confirmSection(card), 'an unchanged list read again still opens the dialog');
+  }
+}
+
+// "delete selected" asks about the ticked rows. When they change the question
+// is over, however many it was about, and a yes to it deletes nothing. A
+// question about something else isn't ended by a tick.
+async function questionsFollowTheTicks(source) {
+  const removals = sharedRows();
+  const every = removals.map(row => row.id);
+  const list = {
+    state: 'list.ready', trash_days: 7, removals: [...removals, { id: 'failed', state: 'failed', day: '20261203', stream: 'watch' }],
+    groups: [{ month: '202611', device: 'phone', originals: 1, bytes: 1, failed: 0 }]
+  };
+  const group = {
+    state: 'group.ready', trash_days: 7, to_trash: { count: 1, bytes: 1 }, permanent: { count: 0, bytes: 0 },
+    policy: true, backup: false, batches: [[{ id: 'apart', revision: 'r1' }]], left_out: [], failed: 0
+  };
+  const shown = async (ticked, responses = {}) => {
+    const card = await boot(source, list, { group: () => group, approve: { state: 'approve.refused_before_start' }, ...responses });
+    for (const id of ticked) clickSelect(card, id);
+    return card;
+  };
+  const press = async (card, action, id) => { click(card, action, id); await settle(); };
+  const confirmButton = card => card.controls.find(item => item.dataset.removalAction === 'confirm');
+  const sent = card => posts(card, '/app/home/api/approve').map(call => JSON.parse(call.options.body).mark_ids);
+  const flip = id => card => clickSelect(card, id);
+  const all = card => click(card, 'select-all');
+  const none = card => click(card, 'clear-selection');
+  const changes = [
+    [['part-kept', 'part-copied'], 'one unticked', flip('part-copied'), ['part-kept']],
+    [['part-kept', 'part-copied'], 'another ticked', flip('apart'), ['part-kept', 'part-copied', 'apart']],
+    [['part-kept', 'part-copied'], 'all ticked', all, every],
+    [['part-kept', 'part-copied'], 'cleared', none, []],
+    [['part-copied'], 'its one row unticked', flip('part-copied'), []],
+    [['part-copied'], 'another ticked beside its one row', flip('part-kept'), ['part-kept', 'part-copied']],
+    [['part-copied'], 'all ticked after one row', all, every],
+    [['part-copied'], 'its one row cleared', none, []]
+  ];
+  // What a yes deletes once the ticks have changed: from the button that was
+  // there before, and from any that still is.
+  const deleted = {};
+  for (const [ticked, name, change] of changes) {
+    const card = await shown(ticked);
+    await press(card, 'delete-selected');
+    const before = confirmButton(card);
+    assert(before, `${name}: asked`);
+    change(card);
+    before.click();
+    confirmButton(card)?.click();
+    await settle();
+    if (sent(card).length) deleted[name] = sent(card);
+  }
+  assert.deepStrictEqual(deleted, {});
+  // Asked again, it is about the rows ticked now: their dialog, and their ids.
+  for (const [ticked, name, change, left] of changes) {
+    const card = await shown(ticked);
+    await press(card, 'delete-selected');
+    change(card);
+    assert.strictEqual(confirmSection(card), '', `${name}: the question is gone`);
+    const now = left.length ? left : ['more-kept', 'apart'];
+    if (!left.length) for (const id of now) clickSelect(card, id);
+    await press(card, 'delete-selected');
+    const afresh = await shown(now);
+    await press(afresh, 'delete-selected');
+    assert(confirmSection(card), `${name}: asked again`);
+    assert.strictEqual(confirmSection(card), confirmSection(afresh), `${name}: with the counts of the rows ticked now`);
+    await press(card, 'confirm');
+    assert.deepStrictEqual(sent(card).map(ids => ids.sort()), [[...now].sort()], `${name}: and those are the rows sent`);
+  }
+  // Pressed twice, and the second press answered first. The first answer comes
+  // after that question has ended, with the same rows ticked again.
+  {
+    const first = deferred();
+    let asked = 0;
+    const card = await shown(['part-kept', 'part-copied'], { selection: (...count) => (asked++ === 0 ? first.promise : countSelection(...count)) });
+    await press(card, 'delete-selected');
+    await press(card, 'delete-selected');
+    assert(confirmSection(card));
+    clickSelect(card, 'part-copied'); clickSelect(card, 'part-copied');
+    assert.strictEqual(confirmSection(card), '');
+    first.resolve({ state: 'selection.ready', to_trash: 1, permanent: 1 }); await settle();
+    assert.strictEqual(confirmSection(card), '', 'a late answer brings no ended question back');
+  }
+  // Ticks put back because something else wasn't sent are a change too.
+  {
+    const reply = deferred();
+    const card = await shown(['part-kept'], { recover: () => reply.promise });
+    await press(card, 'finish'); await press(card, 'confirm-finish');
+    clickSelect(card, 'part-copied');
+    await press(card, 'delete-selected');
+    assert(confirmSection(card));
+    reply.reject(Object.assign(new Error('offline'), { outcome: 'not_sent' })); await settle();
+    assert.strictEqual(confirmSection(card), '', 'the question was about other rows');
+  }
+  // Pressing "select all" with every row ticked changes nothing.
+  {
+    const card = await shown(every);
+    await press(card, 'delete-selected');
+    const open = confirmSection(card);
+    all(card);
+    assert(open);
+    assert.strictEqual(confirmSection(card), open, 'the same rows, so the question stays');
+  }
+  const others = {
+    'a row\'s own button': ['approve', 'part-copied'], 'a group, to delete': ['group-delete'],
+    'a group, to keep': ['group-keep'], 'what was left unfinished': ['finish']
+  };
+  for (const [name, [action, id]] of Object.entries(others)) {
+    for (const change of [flip('part-copied'), flip('apart'), all, none]) {
+      const card = await shown(['part-copied']);
+      await press(card, action, id);
+      const open = confirmSection(card);
+      assert(open, `${name}: asked`);
+      change(card);
+      assert.strictEqual(confirmSection(card), open, `${name}: isn't about the ticks`);
+      if (id) {
+        await press(card, 'confirm');
+        assert.deepStrictEqual(sent(card), [[id]], `${name}: and a yes is to that row`);
+      }
+    }
   }
 }
 

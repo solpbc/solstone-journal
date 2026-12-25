@@ -1226,7 +1226,7 @@
       });
     } catch (error) {
       if (window.writeOutcome(error) === 'not_sent') {
-        selected = chosen;
+        choose(chosen);
         notSent();
         return;
       }
@@ -1584,11 +1584,20 @@
     return listState === 'list.register_unavailable' && !busy() ? refresh() : undefined;
   }
 
-  function openDeleteConfirmation(rows) {
+  // A question about the ticked rows ends when they change, so a yes is only
+  // ever to the rows still ticked. One opened from a row's own button, a group
+  // or what a deletion left unfinished isn't about the ticks, and stays.
+  function choose(ids) {
+    const next = new Set(ids);
+    if (confirmation?.fromSelection && !sameNames(Array.from(next), Array.from(selected))) confirmation = null;
+    selected = next;
+  }
+
+  function openDeleteConfirmation(rows, fromSelection) {
     if (busy() || !reviewContext) return;
     if (rows.length > 1) { askSelection(rows); return; }
     asking += 1;
-    confirmation = { kind: 'delete', rows: rows, reviewContext: reviewContext, opener: focusedKey() };
+    confirmation = { kind: 'delete', fromSelection: fromSelection, rows: rows, reviewContext: reviewContext, opener: focusedKey() };
     render();
   }
 
@@ -1619,7 +1628,7 @@
     // No longer the rows the owner chose. A deletion found at work takes every
     // tick off, so it ends here too.
     if (context !== reviewContext || !sameNames(selectedRows().map(function (row) { return row.id; }), ids)) return;
-    if (validCounts(counts)) confirmation = { kind: 'delete', rows: rows, counts: counts, reviewContext: context, opener: opener };
+    if (validCounts(counts)) confirmation = { kind: 'delete', fromSelection: true, rows: rows, counts: counts, reviewContext: context, opener: opener };
     else unreadSelection = true;
     render();
   }
@@ -1684,7 +1693,7 @@
         if (action === 'group-delete' && group) askGroup('approve', group);
         if (action === 'group-keep' && group) askGroup('decline', group);
         if (action === 'confirm' && confirmation?.kind === 'group') { startRun(); return; }
-        if (action === 'approve' && row) openDeleteConfirmation([row]);
+        if (action === 'approve' && row) openDeleteConfirmation([row], false);
         if (action === 'decline' && row) submit('decline', [row], context);
         if (action === 'cancel') {
           const opener = confirmation?.opener;
@@ -1695,11 +1704,11 @@
           submit('approve', confirmation.rows, confirmation.reviewContext);
         }
         if (action === 'select-all') {
-          selected = new Set(markedRows().map(function (item) { return item.id; }));
+          choose(markedRows().map(function (item) { return item.id; }));
           render();
         }
         if (action === 'clear-selection') {
-          selected = new Set();
+          choose([]);
           render(actionKey('select-all'));
         }
         if (action === 'delete-selected') {
@@ -1708,7 +1717,7 @@
             tooManySelected();
             return;
           }
-          openDeleteConfirmation(selectedRows());
+          openDeleteConfirmation(selectedRows(), true);
         }
         if (action === 'keep-selected') {
           if (selected.size === 0) return;
@@ -1732,8 +1741,8 @@
         if (busy() || generation !== renderGeneration || context !== reviewContext || !context) return;
         const id = control.dataset.markId;
         if (!id) return;
-        if (selected.has(id)) selected.delete(id);
-        else selected.add(id);
+        const ids = Array.from(selected);
+        choose(selected.has(id) ? ids.filter(function (other) { return other !== id; }) : ids.concat(id));
         unreadSelection = false;
         render();
       });
