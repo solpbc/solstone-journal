@@ -654,7 +654,9 @@ struct JournalFirstRunView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .scrollBounceBehavior(.basedOnSize)
-                        .frame(maxHeight: 280)
+                        // The most the card can take at 880 x 580 with the page's padding, so the
+                        // preselected choice shows under the longest note.
+                        .frame(maxHeight: 340)
                     } else {
                         cardContent
                     }
