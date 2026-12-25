@@ -1621,7 +1621,7 @@ async function main() {
     const p = glancePage();
     const { asked, handle } = p.glance();
     const layer = p.layer();
-    p.win.dispatchEvent({ type: 'sol-places-ended' });
+    p.win.dispatchEvent({ type: 'sol-dashboard-journal-left' });
     assert.ok(p.layer() === null && asked[0].signal.aborted);
     assert.strictEqual(await ended(handle), 'locked');
     asked[0].resolve(p.node('late'));

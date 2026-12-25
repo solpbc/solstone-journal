@@ -307,9 +307,9 @@
     afterUnlock = null;
     if (opener && document.activeElement === document.body) focusOpener(opener);
   });
-  // Another journal answers, or the owner's access is over (places.js). Neither
+  // Another journal answers, or the owner's access is over. Neither
   // needs a PIN to be asked for, and what is shown is from before.
-  global.addEventListener('sol-places-ended', () => {
+  global.addEventListener('sol-dashboard-journal-left', () => {
     shown?.lock();
     afterUnlock = null;
   });
