@@ -134,7 +134,9 @@ pub fn generate_and_store_keys(journal: &Path) -> Result<BackupKeys, BackupError
 
 pub fn set_destination(journal: &Path, destination: &Destination) -> Result<(), BackupError> {
     let value = destination_value(destination);
-    mutate_backup_section(journal, |backup| set_value(backup, "destination", value))
+    mutate_backup_section(journal, |backup| set_value(backup, "destination", value))?;
+    crate::forget_turn_off_proof(journal);
+    Ok(())
 }
 
 fn destination_value(destination: &Destination) -> Value {
@@ -169,13 +171,17 @@ pub fn set_first_destination(
     destination: &Destination,
 ) -> Result<bool, BackupError> {
     let value = destination_value(destination);
-    mutate_backup_section(journal, |backup| {
+    let saved = mutate_backup_section(journal, |backup| {
         if destination_in_use(backup) {
             return Ok((false, false));
         }
         let (changed, ()) = set_value(backup, "destination", value)?;
         Ok((changed, true))
-    })
+    })?;
+    if saved {
+        crate::forget_turn_off_proof(journal);
+    }
+    Ok(saved)
 }
 
 pub fn set_enabled(journal: &Path, enabled: bool) -> Result<(), BackupError> {

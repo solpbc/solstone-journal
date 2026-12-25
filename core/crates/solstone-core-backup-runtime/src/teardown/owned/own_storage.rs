@@ -22,12 +22,16 @@ use super::{
 #[cfg(not(target_os = "ios"))]
 use crate::repo::listed_ids;
 #[cfg(not(target_os = "ios"))]
+use crate::restore_catalog::is_full_lower_hex_id;
+#[cfg(not(target_os = "ios"))]
 use crate::runner::{
     ResticResult, ToolOutput, ToolRequest, ToolRunner, reason_for_returncode, run_restic,
 };
 use crate::teardown_admission::{CarrierTeardownAdmission, TeardownReader};
 
 const RETENTION_CHECK_TIMEOUT: Duration = Duration::from_secs(30);
+#[cfg(not(target_os = "ios"))]
+const ID_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 /// Snapshot ids one `forget` names. Offload makes a snapshot per recording, and
 /// the shortest command line, Windows', holds about 500 full ids.
 #[cfg(not(target_os = "ios"))]
@@ -135,6 +139,8 @@ pub(super) struct Repository {
     restic: std::path::PathBuf,
     location: String,
     password: String,
+    /// Opens it too, and may be the only key a delete that was cut short left.
+    recovery: String,
     env: BTreeMap<String, Option<String>>,
 }
 
@@ -149,12 +155,24 @@ impl Repository {
             restic: restic.to_owned(),
             location: destination.repository.clone(),
             password: keys.daily_key.clone(),
+            recovery: keys.recovery_key.clone(),
             env: crate::engine::value_env(destination)?,
         })
     }
 
     pub(super) fn run(
         &self,
+        operation: &TeardownOperation,
+        args: &[String],
+        json: bool,
+        limit: Option<Duration>,
+    ) -> Result<ResticResult, TeardownRemoteRefusal> {
+        self.run_with(&self.password, operation, args, json, limit)
+    }
+
+    fn run_with(
+        &self,
+        password: &str,
         operation: &TeardownOperation,
         args: &[String],
         json: bool,
@@ -171,7 +189,7 @@ impl Repository {
             },
             args,
             &self.location,
-            &self.password,
+            password,
             self.restic.as_path(),
             Some(&self.env),
             json,
@@ -186,6 +204,19 @@ impl Repository {
             reason: "failed",
             said: None,
         })
+    }
+
+    /// The repository's own id, which only something that opens it can read.
+    pub(super) fn id(&self, operation: &TeardownOperation) -> Option<String> {
+        let args = ["cat".into(), "config".into(), "--no-lock".into()];
+        [&self.password, &self.recovery]
+            .into_iter()
+            .find_map(|key| {
+                let read = self.run_with(key, operation, &args, true, Some(ID_TIMEOUT));
+                let config = succeeded(read.ok()?).ok()?.json?;
+                let id = config.get("id")?.as_str()?;
+                is_full_lower_hex_id(id).then(|| id.to_owned())
+            })
     }
 
     /// The ids of every one of `what` the repository holds. `restic snapshots`

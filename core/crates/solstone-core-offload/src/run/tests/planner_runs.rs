@@ -8,6 +8,7 @@ use std::sync::Arc;
 use solstone_core_journal_io::media::{MediaPrimitive, run_with_media_hook};
 use solstone_core_journal_io::paths::SegmentLayout;
 use solstone_core_retention::archive_offer::OffloadOfferRefusal;
+use solstone_core_retention::let_go::NOTED;
 use solstone_core_retention::mark_mutation::PlannedMarkMutation;
 use solstone_core_retention::marks::{Mark, MarkId, Register};
 
@@ -421,7 +422,29 @@ fn a_run_uploads_reads_back_records_and_offers_and_keeps_the_original() {
         let proof = &marks[0].offload.as_ref().unwrap().proof;
         assert_eq!(proof.repository_id, CURRENT_REPO);
         assert_eq!(&proof.snapshot_id, snapshot);
+        // Its id says that this version notes what an approval removes. The
+        // ids of its files are as they always were.
+        let hex = |id: &str| id.len() == 64 && id.bytes().all(|byte| byte.is_ascii_hexdigit());
+        let noted = proof.manifest_id.strip_prefix(NOTED).unwrap();
+        assert!(hex(noted), "{noted}");
+        assert!(proof.files.iter().all(|file| hex(&file.witness_id)));
         assert_eq!(proof.layout, layout);
+        // The recording's own log says that the upload is of it.
+        let files = proof.files.iter();
+        let files = files.map(|file| json!({"name": file.name, "witness_id": file.witness_id}));
+        let folder = fixture.segment.strip_prefix(fixture.root.canonical_path());
+        let folder = solstone_core_journal_io::media::MediaDirectory::open(
+            Arc::clone(&fixture.root),
+            folder.unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            noted_uploads(&fixture),
+            [json!({"tract": "retention", "event": "original_uploaded",
+                    "ts": CURRENT_NOW * 1000, "manifest_id": proof.manifest_id,
+                    "journal_id": proof.journal_id, "folder": folder.identity(),
+                    "files": files.collect::<Vec<_>>()})]
+        );
         for (file, (name, bytes)) in proof
             .files
             .iter()
@@ -468,6 +491,8 @@ fn a_recorded_upload_is_offered_without_a_second_upload() {
         marks[0].offload.as_ref().unwrap().proof,
         fixture.marks[0].offload.as_ref().unwrap().proof
     );
+    // It is on record already, so nothing says now that it was made of this.
+    assert!(noted_uploads(&fixture).is_empty());
 }
 
 /// The computer restarted, and gave the journal's disk another device number.
@@ -682,6 +707,23 @@ fn offered() -> (CurrentFixture, Archive) {
     (fixture, archive)
 }
 
+/// The lines of the recording's log that say which uploads are of it.
+fn noted_uploads(fixture: &CurrentFixture) -> Vec<Value> {
+    let text = fs::read_to_string(fixture.segment.join("events.jsonl")).unwrap_or_default();
+    text.lines()
+        .map(|line| serde_json::from_str::<Value>(line).unwrap())
+        .filter(|row| row["event"] == "original_uploaded")
+        .collect()
+}
+
+/// The upload that the one offer waiting is of.
+fn offered_upload(fixture: &CurrentFixture) -> String {
+    let [mark] = &register(fixture).marks.into_values().collect::<Vec<_>>()[..] else {
+        panic!("one offer")
+    };
+    mark.offload.as_ref().unwrap().proof.manifest_id.clone()
+}
+
 /// How many offers wait after a run, or why it stopped.
 fn offer(fixture: &CurrentFixture, archive: &Archive) -> Result<usize, String> {
     let (plan, outside) = archive.plan(prepare_owned(&fixture.root, CURRENT_NOW), at());
@@ -787,6 +829,306 @@ fn erase(fixture: &CurrentFixture, item: &str, backups: bool) {
         backups,
     )
     .unwrap();
+}
+
+const ENDINGS: [&str; 3] = ["in the trash", "erased", "erased with backups"];
+
+/// What became of an original the owner deleted.
+fn end(fixture: &CurrentFixture, item: &str, ending: &str) {
+    if ending != "in the trash" {
+        erase(fixture, item, ending == "erased with backups");
+    }
+}
+
+fn originals(fixture: &CurrentFixture) -> [std::path::PathBuf; 2] {
+    ["first.webm", "second.webm"].map(|name| fixture.segment.join(name))
+}
+
+/// Put the same two originals there again.
+fn add_again(fixture: &CurrentFixture) {
+    for (raw, bytes) in originals(fixture).iter().zip([&b"one"[..], b"four"]) {
+        fs::write(raw, bytes).unwrap();
+    }
+}
+
+/// An upload is recorded before the owner answers its offer, and until then the
+/// originals are theirs to delete like any others. What they delete stays
+/// deleted, and holds up no turn-off. What they let the backup keep for them
+/// comes back, and does.
+#[test]
+fn an_original_deleted_while_its_offer_waits_is_not_brought_back() {
+    let mut told = Vec::new();
+    for ending in ["approved"].into_iter().chain(ENDINGS) {
+        let (fixture, archive) = offered();
+        let raw = originals(&fixture);
+        assert!(raw.iter().all(|file| file.is_file()), "only offered so far");
+        if ending == "approved" {
+            approve_all(&fixture, &archive);
+        } else {
+            let item = release_originals(&fixture);
+            end(&fixture, &item, ending);
+        }
+        assert!(!raw.iter().any(|file| file.exists()), "{ending}");
+        let turns_off = may_turn_off(&fixture);
+        let back = bring_back(&fixture, &archive);
+        assert_eq!(
+            raw.iter().filter(|file| file.is_file()).count() as u64,
+            back
+        );
+        told.push((ending, back, turns_off));
+    }
+    assert_eq!(
+        told,
+        [
+            ("approved", 2, false),
+            ("in the trash", 0, true),
+            ("erased", 0, true),
+            ("erased with backups", 0, true)
+        ]
+    );
+}
+
+/// Offload can't be turned on there, so nothing changes: both sides go by the
+/// record alone, and never by two different answers.
+#[test]
+fn a_phone_brings_back_whatever_was_uploaded_as_it_always_has() {
+    for ending in ["in the trash", "erased"] {
+        let (fixture, archive) = offered();
+        let item = release_originals(&fixture);
+        end(&fixture, &item, ending);
+        crate::teardown::tests::on_a_phone(|| {
+            assert!(!may_turn_off(&fixture), "{ending}");
+            assert_eq!(bring_back(&fixture, &archive), 2, "{ending}");
+            assert!(may_turn_off(&fixture), "{ending}");
+        });
+    }
+}
+
+/// The erase took the first upload away or is about to, so the same file, added
+/// again, is uploaded again. An approval depends on that one alone.
+#[test]
+fn an_original_added_again_after_its_erase_gets_an_upload_of_its_own() {
+    for ending in ["erased", "erased with backups"] {
+        let (fixture, archive) = offered();
+        let before = offered_upload(&fixture);
+        let item = release_originals(&fixture);
+        end(&fixture, &item, ending);
+        // Nothing waits to depend on the first any more.
+        assert!(register(&fixture).marks.is_empty(), "{ending}");
+
+        add_again(&fixture);
+        assert_eq!(archive.restic.ran("backup"), 1);
+        assert_eq!(offer(&fixture, &archive), Ok(1), "{ending}");
+        assert_eq!(archive.restic.ran("backup"), 2, "{ending}");
+        assert_ne!(offered_upload(&fixture), before, "{ending}");
+        approve_all(&fixture, &archive);
+        assert!(!may_turn_off(&fixture), "{ending}");
+        assert_eq!(bring_back(&fixture, &archive), 2, "{ending}");
+        assert_eq!(fs::read(&originals(&fixture)[1]).unwrap(), b"four");
+    }
+}
+
+/// Move the recording to `aside`, or the one that is there back to its place.
+fn swap(fixture: &CurrentFixture, aside: &str, back: Option<&str>) {
+    let root = fixture.journal.path();
+    fs::rename(&fixture.segment, root.join(aside)).unwrap();
+    match back {
+        Some(back) => fs::rename(root.join(back), &fixture.segment).unwrap(),
+        // Another recording comes here, with the same two files.
+        None => {
+            fs::create_dir(&fixture.segment).unwrap();
+            add_again(fixture);
+            for raw in originals(fixture) {
+                write_eligible_sidecar(&raw);
+            }
+        }
+    }
+}
+
+/// A moved recording takes its log along, and one that comes to its place can
+/// have the same files. Whether the offer of the first still waits or not, the
+/// second gets an upload of its own. So when the first is back and its owner
+/// erases its originals, that takes nothing from the second.
+#[test]
+fn a_recording_at_the_place_of_another_never_depends_on_the_others_upload() {
+    for waits in [true, false] {
+        for ending in ENDINGS {
+            let case = format!("{waits}, {ending}");
+            let (fixture, archive) = offered();
+            let first = offered_upload(&fixture);
+            swap(&fixture, "first", None);
+            let raw = originals(&fixture);
+            if waits {
+                // Its owner says yes to it now. The files stay, and so does the
+                // offer, which can still be declined.
+                approve_all(&fixture, &archive);
+                assert!(raw.iter().all(|file| file.is_file()), "{case}");
+                assert!(!fixture.segment.join("events.jsonl").exists(), "{case}");
+                assert_eq!(offered_upload(&fixture), first, "{case}");
+            } else {
+                fixture.save(&[]);
+            }
+            assert_eq!(offer(&fixture, &archive), Ok(1), "{case}");
+            assert_eq!(archive.restic.ran("backup"), 2, "{case}");
+            let second = offered_upload(&fixture);
+            assert_ne!(second, first, "{case}");
+            assert_eq!(noted_uploads(&fixture)[0]["manifest_id"], second, "{case}");
+            approve_all(&fixture, &archive);
+            assert!(!raw.iter().any(|file| file.exists()), "{case}");
+
+            // The first is back at its place.
+            swap(&fixture, "second", Some("first"));
+            assert_eq!(noted_uploads(&fixture)[0]["manifest_id"], first, "{case}");
+            let item = release_originals(&fixture);
+            end(&fixture, &item, ending);
+            swap(&fixture, "first", Some("second"));
+            assert!(!may_turn_off(&fixture), "{case}");
+            assert_eq!(bring_back(&fixture, &archive), 2, "{case}");
+            assert_eq!(fs::read(&raw[1]).unwrap(), b"four", "{case}");
+        }
+    }
+}
+
+/// An export made while the offer waited brings a copy of the log back, line and
+/// all. The recording it is of has moved, and has its only copy in that upload.
+#[test]
+fn a_copy_of_a_recording_takes_nothing_from_the_one_that_moved() {
+    for ending in ENDINGS {
+        let (fixture, archive) = offered();
+        let first = offered_upload(&fixture);
+        let root = fixture.journal.path();
+        let export = root.join("export");
+        fs::create_dir(&export).unwrap();
+        for file in fs::read_dir(&fixture.segment).unwrap() {
+            let file = file.unwrap();
+            fs::copy(file.path(), export.join(file.file_name())).unwrap();
+        }
+        approve_all(&fixture, &archive);
+        swap(&fixture, "first", Some("export"));
+        assert_eq!(noted_uploads(&fixture)[0]["manifest_id"], first, "{ending}");
+        let item = release_originals(&fixture);
+        end(&fixture, &item, ending);
+        assert!(!may_turn_off(&fixture), "{ending}");
+        assert_eq!(bring_back(&fixture, &archive), 2, "{ending}");
+    }
+}
+
+/// The run stopped before it could say whose upload it is, or couldn't write
+/// that. Nothing can show later that it was let go of, so nothing may depend on
+/// it: a yes to its offer leaves the files, and the next run uploads again.
+#[test]
+fn an_upload_without_its_line_is_uploaded_again() {
+    let (fixture, archive) = offered();
+    let first = offered_upload(&fixture);
+    fs::remove_file(fixture.segment.join("events.jsonl")).unwrap();
+    approve_all(&fixture, &archive);
+    let raw = originals(&fixture);
+    assert!(raw.iter().all(|file| file.is_file()));
+    assert_eq!(offer(&fixture, &archive), Ok(1));
+    assert_eq!(archive.restic.ran("backup"), 2);
+    assert_ne!(offered_upload(&fixture), first);
+    approve_all(&fixture, &archive);
+    assert!(!raw.iter().any(|file| file.exists()));
+    assert!(!may_turn_off(&fixture));
+    assert_eq!(bring_back(&fixture, &archive), 2);
+}
+
+/// A line nobody can read, from long ago, doesn't make every run upload again.
+#[test]
+fn a_damaged_log_takes_the_line_and_its_upload_is_used_again() {
+    let (fixture, archive) = offered();
+    let log = fixture.segment.join("events.jsonl");
+    let text = fs::read_to_string(&log).unwrap();
+    fs::write(&log, format!("{{\n{text}")).unwrap();
+    fixture.save(&[]);
+    assert_eq!(offer(&fixture, &archive), Ok(1));
+    assert_eq!(archive.restic.ran("backup"), 1);
+    assert_eq!(fs::read_to_string(&log).unwrap(), format!("{{\n{text}"));
+    approve_all(&fixture, &archive);
+    assert!(!originals(&fixture).iter().any(|file| file.exists()));
+    assert_eq!(bring_back(&fixture, &archive), 2);
+}
+
+/// What the owner erased is named for good. A later file of its name that comes
+/// and goes changes nothing about it.
+#[test]
+fn an_erased_original_stays_gone_after_another_file_of_its_name_was_deleted() {
+    for ending in ENDINGS {
+        let (fixture, archive) = offered();
+        let item = release_originals(&fixture);
+        erase(&fixture, &item, false);
+        let raw = &originals(&fixture)[0];
+        fs::write(raw, b"another").unwrap();
+        write_eligible_sidecar(raw);
+        let later = release_originals(&fixture);
+        end(&fixture, &later, ending);
+        assert!(may_turn_off(&fixture), "{ending}");
+        assert_eq!(bring_back(&fixture, &archive), 0, "{ending}");
+        assert!(!raw.exists(), "{ending}");
+    }
+}
+
+/// An approval removed the originals and stopped before it could say so. The
+/// line it leaves first is all that shows that the upload may be the only copy,
+/// whether the owner had deleted the same file before or did so later.
+#[test]
+fn an_approval_that_stopped_before_its_record_leaves_the_upload_the_owners() {
+    let stopped = |fixture: &CurrentFixture| {
+        let log = fixture.segment.join("events.jsonl");
+        let text = fs::read_to_string(&log).unwrap();
+        let (gone, left): (Vec<&str>, Vec<&str>) = text
+            .split_inclusive('\n')
+            .partition(|line| line.contains("\"offload_raw_release\""));
+        assert_eq!(gone.len(), 2, "{text}");
+        fs::write(log, left.concat()).unwrap();
+    };
+    for deleted_first in [true, false] {
+        for ending in ENDINGS {
+            let (fixture, archive) = offered();
+            let deleted = deleted_first.then(|| {
+                let item = release_originals(&fixture);
+                add_again(&fixture);
+                assert_eq!(offer(&fixture, &archive), Ok(1));
+                item
+            });
+            approve_all(&fixture, &archive);
+            stopped(&fixture);
+            let item = deleted.unwrap_or_else(|| {
+                add_again(&fixture);
+                release_originals(&fixture)
+            });
+            end(&fixture, &item, ending);
+            let case = format!("{deleted_first}, {ending}");
+            assert_eq!(archive.restic.ran("backup"), 1, "{case}");
+            assert!(!may_turn_off(&fixture), "{case}");
+            assert_eq!(bring_back(&fixture, &archive), 2, "{case}");
+        }
+    }
+}
+
+/// Without the file nothing could show again that its upload was let go of, so
+/// the timer doesn't erase it under a turn-off, which asks before every delete.
+#[test]
+fn the_trash_waits_with_an_erase_while_a_turn_off_runs() {
+    use solstone_core_retention::original_trash::Originals;
+    let (fixture, _archive) = offered();
+    let item = release_originals(&fixture);
+    let journal = fixture.journal.path();
+    let due = Timestamp::now() + jiff::SignedDuration::from_hours(24 * 40);
+    let turn_off = solstone_core_backup_runtime::admit_teardown(Arc::clone(&fixture.root)).unwrap();
+    let covered = || turn_off.check(&mut crate::teardown::read_teardown_coverage);
+    assert!(covered().is_ok());
+    let swept = solstone_core_trash::sweep(journal, &[&Originals], due);
+    assert_eq!((swept.erased, swept.failed.len()), (0, 1), "{swept:?}");
+    let waits = solstone_core_trash::item(journal, &item).unwrap().unwrap();
+    assert_eq!(waits.state, solstone_core_trash::State::Erasing);
+    assert!(covered().is_ok());
+    drop(turn_off);
+
+    let swept = solstone_core_trash::sweep(journal, &[&Originals], due);
+    assert_eq!((swept.resumed, swept.failed.len()), (1, 0), "{swept:?}");
+    assert!(solstone_core_trash::item(journal, &item).unwrap().is_none());
+    assert!(may_turn_off(&fixture));
 }
 
 /// Only the backup has what an offload moved there. A file that took its name

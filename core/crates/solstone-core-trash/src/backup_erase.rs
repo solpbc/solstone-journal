@@ -247,6 +247,12 @@ pub fn path_in_trash(id: &str, path: &str) -> String {
     format!("{TRASH_DIR}/{id}/{FILES_DIR}/{path}")
 }
 
+/// The search pattern for `place`, itself one, in any item: among what it moved
+/// or what it set aside.
+pub fn pattern_in_trash(place: &str) -> String {
+    format!("{TRASH_DIR}/*/*/{place}")
+}
+
 /// The names in a folder, or none when it isn't there.
 fn names_in(folder: &Path) -> std::io::Result<BTreeSet<String>> {
     match std::fs::read_dir(folder) {

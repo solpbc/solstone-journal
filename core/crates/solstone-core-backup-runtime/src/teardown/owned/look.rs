@@ -6,17 +6,24 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::Value;
+use solstone_core_backup::HostedBinding;
 use solstone_core_backup::teardown_configuration::TeardownConfiguration;
 
 use super::own_storage::{Repository, resolve_restic, succeeded};
 use super::{Cause, TeardownOperation, TeardownRemoteRefusal, s3_credentials};
+use crate::erase_paths::{by_length, pattern_for, searched_all};
 use crate::hosted_runtime::{
     HostedCredsReason, decode_hosted_credentials, hosted_credentials_request, operated_destination,
 };
-use crate::restore_catalog::{SnapshotKind, is_full_lower_hex_id as is_id, snapshot_kind};
+use crate::restic_paths::listed_tree_path;
+use crate::restore_catalog::{
+    SnapshotKind, is_full_lower_hex_id as is_id, journal_snapshot, snapshot_kind,
+};
+use crate::s3_wipe::S3Credentials;
+use crate::s3_wipe::owned::names_in;
 
 /// How long the listing of what every snapshot is may take. Without it the owner
 /// is asked or refused, so waiting longer only makes them wait.
@@ -27,6 +34,8 @@ pub struct BackupLook {
     pub names: BTreeSet<String>,
     /// Which of restic and the key is missing, when one is.
     repository: Result<Repository, &'static str>,
+    /// Hosted storage, which can say what it has without either.
+    hosted: Option<(HostedBinding, S3Credentials)>,
 }
 
 pub enum LookRefusal {
@@ -43,6 +52,9 @@ pub struct Snapshot {
     pub original: Option<String>,
     pub kind: SnapshotKind,
     pub paths: Vec<String>,
+    /// The journal it is of, as restic's tree names the folder. Unknown when its
+    /// paths aren't a journal's.
+    pub journal: Option<String>,
     /// Unix seconds.
     pub made: Option<i64>,
     /// Unknown when the restic that made it kept no summary.
@@ -67,6 +79,9 @@ impl Snapshot {
                 .filter_map(Value::as_str)
                 .map(str::to_owned)
                 .collect(),
+            journal: journal_snapshot(row)
+                .ok()
+                .and_then(|journal| listed_tree_path(&journal.path)),
             made: word("time")
                 .and_then(|time| solstone_core_time::parse_rfc3339(time).ok())
                 .map(|time| time.timestamp().as_second()),
@@ -134,6 +149,7 @@ impl TeardownOperation {
             return Ok(BackupLook {
                 names: ids.into_iter().collect(),
                 repository: Ok(repository),
+                hosted: None,
             });
         };
         let request = hosted_credentials_request(binding, "maintenance", version);
@@ -146,10 +162,74 @@ impl TeardownOperation {
             }
         })?;
         let repository = repository(&operated_destination(binding, &credentials));
-        let names =
-            crate::s3_wipe::owned::snapshot_names(self, binding, &s3_credentials(credentials))
-                .map_err(unreached)?;
-        Ok(BackupLook { names, repository })
+        let credentials = s3_credentials(credentials);
+        let names = names_in(self, binding, &credentials, "snapshots/").map_err(unreached)?;
+        Ok(BackupLook {
+            names,
+            repository,
+            hosted: Some((binding.clone(), credentials)),
+        })
+    }
+
+    /// The storage's own id, which the offload record gives for each upload.
+    pub fn storage_id(&self, look: &BackupLook) -> Option<String> {
+        look.repository.as_ref().ok()?.id(self)
+    }
+
+    /// Whether hosted storage itself lists no snapshot, and not all of what opens
+    /// a backup: a delete got as far as the last thing it takes. Restic refusing
+    /// to open it doesn't show that, since a wrong key does the same.
+    pub fn nothing_opens(&self, look: &BackupLook) -> bool {
+        let Some((binding, credentials)) = &look.hosted else {
+            return false;
+        };
+        names_in(self, binding, credentials, "").is_ok_and(|names| {
+            let has = |folder: &str| names.iter().any(|name| name.starts_with(folder));
+            !has("snapshots/") && !(names.contains("config") && has("keys/"))
+        })
+    }
+
+    /// Whether a backup other than an upload has a file at one of `patterns`, each
+    /// from a journal's folder down. `None` when that can't be told.
+    pub fn in_a_backup(
+        &self,
+        look: &BackupLook,
+        snapshots: &[Snapshot],
+        patterns: &[String],
+        limit: Duration,
+    ) -> Option<bool> {
+        let journals: BTreeSet<_> = snapshots
+            .iter()
+            .filter(|snapshot| snapshot.kind != SnapshotKind::Upload)
+            .map(|snapshot| snapshot.journal.as_deref())
+            .collect::<Option<_>>()?;
+        let patterns: Vec<_> = journals
+            .into_iter()
+            .map(|journal| pattern_for(journal.trim_end_matches('/')))
+            .flat_map(|journal| {
+                let below = patterns.iter();
+                below.map(move |pattern| format!("{journal}/{pattern}"))
+            })
+            .collect();
+        let until = Instant::now() + limit;
+        for patterns in by_length(&patterns) {
+            let mut args = vec![
+                "find".to_owned(),
+                "--ignore-case".into(),
+                "--no-lock".into(),
+            ];
+            args.extend(patterns.iter().cloned());
+            let limit = until.checked_duration_since(Instant::now())?;
+            let found = look.repository.as_ref().ok()?;
+            let found = succeeded(found.run(self, &args, true, Some(limit)).ok()?).ok()?;
+            if !searched_all(&found) {
+                return None;
+            }
+            if !found.json.as_ref()?.as_array()?.is_empty() {
+                return Some(true);
+            }
+        }
+        Some(false)
     }
 
     /// What each of those snapshots is. Refused unless restic described them and no

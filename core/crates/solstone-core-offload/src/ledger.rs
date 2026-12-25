@@ -16,8 +16,7 @@ use std::sync::Arc;
 use solstone_core_backup::EarlierOffload;
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_retention::archive_catalog::{
-    DayCatalog, JournalCatalog, OffloadFile, SegmentCatalog,
-    codec::{fold_lines, valid_day},
+    DayCatalog, JournalCatalog, OffloadFile, SegmentCatalog, codec::valid_day,
 };
 
 pub(crate) mod set_aside;
@@ -75,13 +74,12 @@ impl JournalOffloadSummary {
     }
 }
 
+pub use solstone_core_retention::archive_catalog::catalog_day;
+use solstone_core_retention::archive_catalog::{ledger_directory, ledger_path as path};
 pub use solstone_core_retention::archive_moves::{
     archive_moves, current_archive_id, record_archive_moves,
 };
 
-fn path(journal: &Path, day: &str) -> PathBuf {
-    journal.join("health/offload").join(format!("{day}.jsonl"))
-}
 pub fn ledger_path_for_day(journal: &Path, day: &str) -> Result<PathBuf, String> {
     if !valid_day(day) {
         return Err("day must be in YYYYMMDD format".into());
@@ -89,56 +87,6 @@ pub fn ledger_path_for_day(journal: &Path, day: &str) -> Result<PathBuf, String>
     Ok(path(journal, day))
 }
 
-// A missing optional store is empty; a non-directory, symlink or IO failure is unknown.
-fn ledger_directory(journal: &Path) -> Result<bool, PathBuf> {
-    for dir in [
-        journal.to_path_buf(),
-        journal.join("health"),
-        journal.join("health/offload"),
-    ] {
-        match fs::symlink_metadata(&dir) {
-            Ok(meta) if meta.is_dir() => {}
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound && dir != journal => {
-                return Ok(false);
-            }
-            _ => return Err(dir),
-        }
-    }
-    Ok(true)
-}
-pub fn catalog_day(journal: &Path, day: &str) -> Result<DayCatalog, String> {
-    if !valid_day(day) {
-        return Err("day must be in YYYYMMDD format".into());
-    }
-    let mut result = DayCatalog {
-        day: day.into(),
-        ..Default::default()
-    };
-    match ledger_directory(journal) {
-        Ok(false) => return Ok(result),
-        Err(dir) => {
-            result.unreadable_ledgers.push(dir.display().to_string());
-            return Ok(result);
-        }
-        Ok(true) => {}
-    }
-    let file = path(journal, day);
-    match fs::symlink_metadata(&file) {
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(result),
-        Ok(meta) if meta.is_file() => {}
-        _ => {
-            result.unreadable_ledgers.push(file.display().to_string());
-            return Ok(result);
-        }
-    }
-    match fs::read(&file) {
-        Ok(bytes) => Ok(fold_lines(day, &bytes)),
-        Err(_) => {
-            result.unreadable_ledgers.push(file.display().to_string());
-            Ok(result)
-        }
-    }
-}
 pub fn catalog_segment(
     journal: &Path,
     day: &str,
@@ -333,7 +281,7 @@ mod catalog_tests {
     use super::*;
     use serde_json::{Value, json};
     use solstone_core_retention::archive_catalog::{
-        ArchiveWitness, RestoreDisposition, RestoreFileV2, RestoreOperation,
+        ArchiveWitness, RestoreDisposition, RestoreFileV2, RestoreOperation, codec::fold_lines,
     };
 
     fn file(name: &str) -> OffloadFile {

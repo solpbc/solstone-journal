@@ -10,7 +10,7 @@ use solstone_core_journal_io::durability::{ArtifactId, DurabilityClass, artifact
 /// Journal files read under their owning module's policy instead of the
 /// shared durable readers. Other crates may observe these paths without
 /// performing a durable read or repair.
-const OWNER_MANAGED_PATHS: [&str; 8] = [
+const OWNER_MANAGED_PATHS: [&str; 9] = [
     // Provider install status: the installer reads it strictly and leaves a
     // damaged record in place; the thinking status reads it only to tell
     // whether a local model download is under way, and an unreadable record
@@ -50,6 +50,10 @@ const OWNER_MANAGED_PATHS: [&str; 8] = [
     // banner; an unreadable or missing record reads as no hold and no owner
     // intent or journal content is lost.
     "health/stt-memory-hold.json",
+    // What a hosted turn-off had shown before it deleted anything. One that
+    // can't be read or belongs to another setup is no evidence, and then the
+    // turn-off refuses; no owner intent or journal content is lost.
+    "health/hosted-turn-off.json",
 ];
 
 const NO_SEMANTIC_VARIANTS: [ArtifactId; 13] = [

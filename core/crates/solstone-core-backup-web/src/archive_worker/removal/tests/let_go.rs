@@ -244,13 +244,32 @@ fn an_original_kept_for_a_known_reason_ends_the_approval() {
     approving.assert_over(&generation);
 }
 
+/// The log says that an original goes before it does. One that can't take the
+/// line keeps it.
+#[test]
+fn an_original_whose_log_takes_no_line_is_kept_and_ends_the_approval() {
+    let approving = Approving::new(&["audio.flac"]);
+    fs::create_dir(approving.segment.join("events.jsonl")).unwrap();
+    let generation = approving.approve(DispatchControl::default());
+    let ended = approving.ended(&generation);
+    assert_eq!(ended.state, ApprovalState::Completed, "{ended:?}");
+    assert!(!ended.let_go);
+    let kept = vec![("audio.flac".to_owned(), false)];
+    assert_eq!(told(&ended), (vec![], kept));
+    assert_eq!(fs::read(approving.segment.join("audio.flac")).unwrap(), RAW);
+    approving.assert_over(&generation);
+}
+
 #[test]
 fn an_uncertain_approval_lets_go_and_keeps_its_answer() {
     type Case = (&'static str, bool, fn(&Approving) -> DispatchControl);
     let cases: [Case; 7] = [
         ("its event isn't written", true, |approving| {
-            fs::create_dir(approving.segment.join("events.jsonl")).unwrap();
-            DispatchControl::default()
+            let log = approving.segment.join("events.jsonl");
+            fault(MediaPrimitive::RemovalCompletion, 1, move || {
+                fs::remove_file(&log)?;
+                fs::create_dir(log)
+            })
         }),
         ("the list changed meanwhile", true, |approving| {
             let list = approving.journal.path().join("health/retention-marks.json");

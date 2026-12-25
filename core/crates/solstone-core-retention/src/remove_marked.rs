@@ -392,7 +392,7 @@ fn refused(mark: &Mark, reason: &str) -> TargetOutcome {
     }
 }
 
-const REVIEW_REFUSED: &str =
+pub(crate) const REVIEW_REFUSED: &str =
     "the originals couldn't be deleted because their current state couldn't be confirmed.";
 #[cfg(any(unix, windows))]
 fn review_uncertain() -> String {
@@ -1544,6 +1544,7 @@ impl OrdinaryRelease {
 pub(crate) enum ReviewedCheckpoint {
     Hashed,
     BeforeRaw,
+    BeforeNote,
     AfterRaw,
     BeforeBookkeeping,
     BeforeFinalCas,
@@ -1791,6 +1792,9 @@ fn execute_reviewed_mode(
             .filter(|(_, mark)| group.holds(mark))
             .collect::<Vec<_>>();
         let mut refused = false;
+        // Its log can't take a line, so nothing of it that an offload names is
+        // removed. The other recordings are.
+        let mut unnoted = false;
         if !stop
             && asked.iter().any(|(_, mark)| {
                 mark.proposal
@@ -1836,6 +1840,18 @@ fn execute_reviewed_mode(
                         } else {
                             None
                         };
+                        checkpoint(ReviewedCheckpoint::BeforeNote, &path);
+                        match note_offloading(&root, open, &group.relative(), &asked, name, now) {
+                            Ok(()) => {}
+                            Err(unsaved) if unsaved.began => {
+                                return Err(ReviewedRemovalRefusal::Io(unsaved.error));
+                            }
+                            Err(unsaved) => {
+                                log::warn!("{}: {}", path.display(), unsaved.error);
+                                unnoted = true;
+                                return Ok(());
+                            }
+                        }
                         let stage = match MediaStage::create(
                             Arc::clone(&open.parent),
                             Arc::clone(&activity),
@@ -1995,6 +2011,7 @@ fn execute_reviewed_mode(
                 }
                 let reason = match group.removable(mark, name) {
                     Err(reason) => reason,
+                    Ok(_) if unnoted => REVIEW_REFUSED,
                     // The one the run stopped at, then the ones after it.
                     Ok(_) if std::mem::take(&mut refused) => REVIEW_REFUSED,
                     Ok(_) => {
@@ -2283,14 +2300,7 @@ fn reviewed_bookkeeping(
     let native = attempt.native.receipt();
     let native_settled = native.source_durability == Durability::Synced
         && native.claim_durability == Durability::Synced;
-    let append_settled = attempt.append.as_ref().is_some_and(|a| {
-        a.confirmation() == solstone_core_journal_io::append::BoundAppendConfirmation::Confirmed
-            && a.file_durability()
-                == solstone_core_journal_io::append::BoundAppendDurability::Synced
-            && a.parent_durability()
-                == solstone_core_journal_io::append::BoundAppendDurability::Synced
-            && a.failures().is_empty()
-    });
+    let append_settled = attempt.append.as_ref().is_some_and(append_settled);
     let marker_settled = attempt.marker.as_ref().is_some_and(|m| match m {
         Ok(m) => {
             matches!(
@@ -2305,39 +2315,159 @@ fn reviewed_bookkeeping(
         native_settled && append_settled && marker_settled && attempt.binding.is_none();
 }
 
+/// A line that a recording's log didn't take.
+#[cfg(any(unix, windows))]
+struct Unsaved {
+    /// Whether writing had begun. When it hadn't, the log is as it was.
+    began: bool,
+    error: std::io::Error,
+}
+
+/// Before the original `name` is removed, say in its recording's log which
+/// uploads of it an approved offload is about to depend on. From then on each
+/// may be the only copy, whatever stops the removal or its own record: a mark
+/// of any other kind may be the one that does the removing.
+///
+/// An offer can outlive the recording it was made for, and another can be in
+/// its place by now. The upload is then not of this one, so the file stays.
+#[cfg(any(unix, windows))]
+fn note_offloading(
+    root: &std::sync::Arc<solstone_core_journal_io::JournalRoot>,
+    open: &OpenRecording,
+    relative: &str,
+    approved: &[(usize, &Mark)],
+    name: &str,
+    now: Timestamp,
+) -> Result<(), Unsaved> {
+    let uploads = approved
+        .iter()
+        .filter_map(|(_, mark)| mark.offload.as_ref())
+        .flat_map(|offer| {
+            let files = offer.proof.files.iter().filter(|file| file.name == name);
+            files.map(|file| (offer.proof.manifest_id.clone(), file.witness_id.clone()))
+        })
+        .collect::<BTreeSet<_>>();
+    let log = crate::let_go::RecordingLog::read(root, relative);
+    if !uploads
+        .iter()
+        .all(|(manifest_id, witness_id)| log.may_serve(name, manifest_id, witness_id))
+    {
+        return Err(Unsaved {
+            began: false,
+            error: std::io::Error::other("its offered upload isn't one of this recording"),
+        });
+    }
+    for (manifest_id, witness_id) in uploads {
+        let mut extra = serde_json::Map::new();
+        for (field, value) in [
+            ("name", name.to_owned()),
+            ("manifest_id", manifest_id),
+            ("witness_id", witness_id),
+        ] {
+            extra.insert(field.to_owned(), serde_json::Value::String(value));
+        }
+        let event = solstone_core_callosum::CallosumEnvelope {
+            tract: "retention".to_owned(),
+            event: crate::original_deletion::ORIGINAL_OFFLOADING_EVENT.to_owned(),
+            ts: Some(now.as_millisecond()),
+            extra,
+        };
+        append_before_removal(open, relative, &event)?;
+    }
+    Ok(())
+}
+
+/// Append `event` as the line about a removal is, before one.
+#[cfg(unix)]
+fn append_before_removal(
+    open: &OpenRecording,
+    relative: &str,
+    event: &solstone_core_callosum::CallosumEnvelope,
+) -> Result<(), Unsaved> {
+    let receipt = solstone_core_journal_io::append::append_jsonl_bound(
+        &open.events,
+        std::ffi::OsStr::new("events.jsonl"),
+        event,
+    );
+    if append_settled(&receipt) {
+        return Ok(());
+    }
+    let cause = receipt
+        .failures()
+        .first()
+        .map_or_else(|| "not confirmed".to_owned(), ToString::to_string);
+    Err(Unsaved {
+        began: receipt.effect()
+            != solstone_core_journal_io::append::BoundAppendEffect::NotAttempted,
+        error: std::io::Error::other(format!("{relative}: events.jsonl: {cause}")),
+    })
+}
+
+#[cfg(unix)]
+fn append_settled(receipt: &solstone_core_journal_io::append::BoundAppendReceipt) -> bool {
+    use solstone_core_journal_io::append::{BoundAppendConfirmation, BoundAppendDurability};
+    receipt.confirmation() == BoundAppendConfirmation::Confirmed
+        && receipt.file_durability() == BoundAppendDurability::Synced
+        && receipt.parent_durability() == BoundAppendDurability::Synced
+        && receipt.failures().is_empty()
+}
+
+/// Append `event` as the line about a removal is, before one.
+#[cfg(windows)]
+fn append_before_removal(
+    open: &OpenRecording,
+    relative: &str,
+    event: &solstone_core_callosum::CallosumEnvelope,
+) -> Result<(), Unsaved> {
+    append_windows_removal_event(&open.events, open.directory.diagnostic_path(), event).map_err(
+        |unsaved| Unsaved {
+            error: std::io::Error::other(format!("{relative}: events.jsonl: {}", unsaved.error)),
+            ..unsaved
+        },
+    )
+}
+
 #[cfg(windows)]
 fn append_windows_removal_event(
     parent: &solstone_core_journal_io::WindowsFlatDirectory,
     diagnostic: &Path,
     event: &solstone_core_callosum::CallosumEnvelope,
-) -> std::io::Result<()> {
+) -> Result<(), Unsaved> {
     use std::io::{Read, Seek, SeekFrom, Write};
 
-    let mut contents = serde_json::to_vec(event).map_err(std::io::Error::other)?;
-    contents.push(b'\n');
-    parent.revalidate_bound().map_err(std::io::Error::other)?;
-    let mut file =
-        solstone_core_journal_io::windows_sync_dir::create_or_open_windows_append_file_bound(
-            parent,
-            std::ffi::OsStr::new("events.jsonl"),
-            diagnostic,
-        )
-        .map_err(std::io::Error::other)?;
-    if file.seek(SeekFrom::End(0))? != 0 {
-        file.seek(SeekFrom::End(-1))?;
-        let mut tail = [0];
-        file.read_exact(&mut tail)?;
-        if tail != *b"\n" {
-            return Err(std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                "removal event log has an unfinished record",
-            ));
+    let opened = || -> std::io::Result<(std::fs::File, Vec<u8>)> {
+        let mut contents = serde_json::to_vec(event).map_err(std::io::Error::other)?;
+        contents.push(b'\n');
+        parent.revalidate_bound().map_err(std::io::Error::other)?;
+        let mut file =
+            solstone_core_journal_io::windows_sync_dir::create_or_open_windows_append_file_bound(
+                parent,
+                std::ffi::OsStr::new("events.jsonl"),
+                diagnostic,
+            )
+            .map_err(std::io::Error::other)?;
+        if file.seek(SeekFrom::End(0))? != 0 {
+            file.seek(SeekFrom::End(-1))?;
+            let mut tail = [0];
+            file.read_exact(&mut tail)?;
+            if tail != *b"\n" {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidData,
+                    "removal event log has an unfinished record",
+                ));
+            }
         }
-    }
-    parent.revalidate_bound().map_err(std::io::Error::other)?;
-    file.write_all(&contents)?;
-    file.sync_all()?;
-    parent.revalidate_bound().map_err(std::io::Error::other)
+        parent.revalidate_bound().map_err(std::io::Error::other)?;
+        Ok((file, contents))
+    };
+    let (mut file, contents) = opened().map_err(|error| Unsaved {
+        began: false,
+        error,
+    })?;
+    file.write_all(&contents)
+        .and_then(|()| file.sync_all())
+        .and_then(|()| parent.revalidate_bound().map_err(std::io::Error::other))
+        .map_err(|error| Unsaved { began: true, error })
 }
 
 #[cfg(windows)]

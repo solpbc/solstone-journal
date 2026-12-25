@@ -767,6 +767,17 @@ mod current {
             at.timestamp(),
             DecisionPurpose::OffloadProposal,
         );
+        // An offer that nothing may depend on frees no space. Counted as if it
+        // did, it would keep its recording from ever being uploaded again.
+        let log = solstone_core_retention::let_go::RecordingLog::read(
+            root,
+            &solstone_core_retention::layout::segment_rel_with_layout(
+                &target.day,
+                &target.stream,
+                &target.dir,
+                layout,
+            ),
+        );
         let mut hashes: BTreeMap<String, MediaObservation> = BTreeMap::new();
         let start = decision.eligible.len();
         for mark in marks {
@@ -800,6 +811,7 @@ mod current {
                 if current.bytes() != file.bytes
                     || current.processing() != &file.processing
                     || catalog.active_witness(proof, file).is_none()
+                    || !log.may_serve(&file.name, &proof.manifest_id, &file.witness_id)
                 {
                     decision.refuse(Some(mark), CurrentOffloadRefusalReason::Unbound);
                     continue;

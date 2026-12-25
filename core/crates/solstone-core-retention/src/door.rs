@@ -162,7 +162,7 @@ pub fn release_raw(
             EvidenceTally::default(),
         );
     }
-    match admit_whole_segment_activity(journal) {
+    match admit_whole_segment_activity(journal).map_err(String::from) {
         Ok(admitted) => {
             let guard = WholeSegmentActivity::admitted(&admitted);
             release_raw_for_activity(&guard, proven, class, at)
@@ -412,7 +412,7 @@ pub fn remove_segments(
             halted: None,
         };
     }
-    match admit_whole_segment_activity(journal) {
+    match admit_whole_segment_activity(journal).map_err(String::from) {
         Ok(admitted) => remove_segments_guarded(
             &WholeSegmentActivity::admitted(&admitted),
             targets,
@@ -520,6 +520,38 @@ fn remove_segments_guarded(
     outcome
 }
 
+/// Why a hold wasn't given.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Unheld {
+    /// Another job has it. It's free again when that ends.
+    Busy(String),
+    /// It couldn't be taken, and waiting doesn't change that.
+    Failed(String),
+}
+
+impl Unheld {
+    fn lock(error: &solstone_core_journal_io::LockError, said: String) -> Self {
+        match error {
+            solstone_core_journal_io::LockError::Timeout(_) => Self::Busy(said),
+            solstone_core_journal_io::LockError::Io { .. } => Self::Failed(said),
+        }
+    }
+}
+
+impl From<String> for Unheld {
+    fn from(reason: String) -> Self {
+        Self::Failed(reason)
+    }
+}
+
+impl From<Unheld> for String {
+    fn from(unheld: Unheld) -> Self {
+        match unheld {
+            Unheld::Busy(reason) | Unheld::Failed(reason) => reason,
+        }
+    }
+}
+
 /// What keeps the journal's other writers off one segment while the trash
 /// moves it: the same admission, location lock and segment lock the
 /// whole-segment verb takes, held until dropped.
@@ -540,17 +572,31 @@ impl SegmentHold {
         Self::acquire_many(journal, std::slice::from_ref(target))
     }
 
+    /// [`SegmentHold::acquire`], for a caller that waits for another job but
+    /// goes on when the hold can't be had at all.
+    pub fn acquire_unless_busy(journal: &Path, target: &Target) -> Result<Self, Unheld> {
+        Self::hold_many(journal, std::slice::from_ref(target))
+    }
+
     /// Hold every one of `targets` under one lease, for a thing that is many
     /// segments (an import). Segment locks are taken in path order, so two
     /// holders never wait on each other. None of them need exist.
     pub fn acquire_many(journal: &Path, targets: &[Target]) -> Result<Self, String> {
+        Self::hold_many(journal, targets).map_err(String::from)
+    }
+
+    fn hold_many(journal: &Path, targets: &[Target]) -> Result<Self, Unheld> {
         let admitted = admit_whole_segment_activity(journal)?;
         let guard = WholeSegmentActivity::admitted(&admitted);
         for target in targets {
             guard.target(target)?;
         }
-        let admission = hold_daily_location_admission(guard.journal())
-            .map_err(|_| "couldn't hold your journal for this; try again".to_owned())?;
+        let admission = hold_daily_location_admission(guard.journal()).map_err(|error| {
+            Unheld::lock(
+                &error,
+                "couldn't hold your journal for this; try again".to_owned(),
+            )
+        })?;
         let mut targets = targets.to_vec();
         targets.sort_by_key(segment_rel);
         targets.dedup_by_key(|target| segment_rel(target));
@@ -564,8 +610,14 @@ impl SegmentHold {
                     .map_err(|error| owner_reason(&error))?;
             }
             locks.push(
-                hold_lock(guard.journal().join(&live), LockOptions::default())
-                    .map_err(|_| stored_reason("journal.cli.retention.recovery.segment.busy"))?,
+                hold_lock(guard.journal().join(&live), LockOptions::default()).map_err(
+                    |error| {
+                        Unheld::lock(
+                            &error,
+                            stored_reason("journal.cli.retention.recovery.segment.busy"),
+                        )
+                    },
+                )?,
             );
         }
         Ok(Self {
@@ -1031,13 +1083,15 @@ struct AdmittedActivity {
     census_clear: bool,
 }
 
-fn admit_whole_segment_activity(journal: &Path) -> Result<AdmittedActivity, String> {
+fn admit_whole_segment_activity(journal: &Path) -> Result<AdmittedActivity, Unheld> {
     let root = JournalRoot::open(journal).map_err(|error| binding_hold("open", error))?;
     let activity = ActivityLease::try_acquire(Arc::new(root)).map_err(|error| match error {
-        ActivityAdmissionError::Busy => {
-            stored_reason("journal.cli.retention.recovery.activity.busy")
+        ActivityAdmissionError::Busy => Unheld::Busy(stored_reason(
+            "journal.cli.retention.recovery.activity.busy",
+        )),
+        error @ ActivityAdmissionError::Unavailable(_) => {
+            Unheld::Failed(binding_hold("admission", error))
         }
-        error @ ActivityAdmissionError::Unavailable(_) => binding_hold("admission", error),
     })?;
     // An owner deletion must not wait on what an ended owner left behind. When
     // something was, each phase's fresh census still decides. When nothing was,
@@ -1053,7 +1107,9 @@ fn admit_whole_segment_activity(journal: &Path) -> Result<AdmittedActivity, Stri
 }
 
 pub(crate) fn admit_legacy_raw_activity(journal: &Path) -> Result<Arc<ActivityLease>, String> {
-    admit_whole_segment_activity(journal).map(|admitted| admitted.activity)
+    admit_whole_segment_activity(journal)
+        .map(|admitted| admitted.activity)
+        .map_err(String::from)
 }
 
 pub(crate) fn require_legacy_raw_target(
@@ -1654,7 +1710,7 @@ fn finish_staged(
 /// — including any segment where a *raw release* was merely interrupted, which by
 /// definition must keep its derived output.
 pub fn recover(journal: &Path, deleted_at: &str, reason: RemovalReason, cid: &str) -> Outcome {
-    match admit_whole_segment_activity(journal) {
+    match admit_whole_segment_activity(journal).map_err(String::from) {
         Ok(admitted) => recover_guarded(
             &WholeSegmentActivity::admitted(&admitted),
             deleted_at,
@@ -1902,7 +1958,10 @@ mod tests {
         let bed = Bed::new();
         fs::write(bed.root.join("health"), b"not a directory").unwrap();
         let (result, trace) = run_with_census_trace(|| admit_whole_segment_activity(&bed.root));
-        assert_eq!(result.err().as_deref(), Some(WHOLE_BINDING_HOLD));
+        assert_eq!(
+            result.err(),
+            Some(Unheld::Failed(WHOLE_BINDING_HOLD.to_owned()))
+        );
         assert_eq!(
             trace.walks, 1,
             "permanent census failure must not fall through to recovery passes"

@@ -16,24 +16,37 @@ use std::fs;
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use jiff::tz::Offset;
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
-use solstone_core_backup::archive_admission::ArchiveCancellation;
+use solstone_core_backup::archive_activity::OwnedPreparedArchiveOperation;
+use solstone_core_backup::archive_admission::{ArchiveBudget, ArchiveCancellation};
+use solstone_core_backup::archive_readback::OwnedReadOperation;
 use solstone_core_backup::{
-    Destination, generate_and_store_keys, set_destination, set_enabled, set_recovery_key_confirmed,
+    Destination, generate_and_store_keys, record_verification_result, set_destination, set_enabled,
+    set_offload, set_recovery_key_confirmed,
 };
 use solstone_core_backup_runtime::hosted_runtime::{
     HttpError, HttpRequest, HttpResponse, HttpTransport,
 };
 use solstone_core_backup_runtime::{
-    BackupServices, Clock, NativeJournalMaintenance, SystemToolRunner, UreqHttpTransport,
-    init_repository, run_backup,
+    BackupServices, Clock, DirectReadFinishOwner, NativeJournalMaintenance, SystemToolRunner,
+    UreqHttpTransport, admit_prepared_archive_owned_creator_installed,
+    admit_prepared_archive_owned_read_installed, init_repository, run_backup,
 };
 use solstone_core_journal_io::JournalRoot;
+use solstone_core_offload::run::{
+    OwnedOffloadPlanFinish, create_owned_planned_offload_offers, prepare_owned_offload_plan,
+};
 use solstone_core_removals::{Action, Page, Surface, Unit};
+use solstone_core_retention::marks::Mark;
+use solstone_core_retention::remove_marked::{
+    OwnedReviewedArchiveFinish, remove_reviewed_with_owned_archive,
+};
+use solstone_core_retention::review_context::{check_review_context, read_review_context};
 
 const DAY: &str = "20261101";
 const STREAM: &str = "macbook";
@@ -108,6 +121,15 @@ fn required(name: &str) -> PathBuf {
     PathBuf::from(std::env::var_os(name).unwrap_or_else(|| panic!("{name} is required")))
 }
 
+fn native_tempdir(prefix: &str) -> tempfile::TempDir {
+    let within =
+        std::env::var_os("SOLSTONE_NATIVE_TMP").map_or_else(std::env::temp_dir, PathBuf::from);
+    tempfile::Builder::new()
+        .prefix(prefix)
+        .tempdir_in(within)
+        .unwrap()
+}
+
 fn serve_s3(rclone: &Path, directory: &Path) -> (OwnedChild, String) {
     fs::create_dir_all(directory.join("fixture-bucket")).unwrap();
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -160,13 +182,7 @@ impl Fixture {
             restic.display()
         );
         let rclone = required("SOLSTONE_NATIVE_RCLONE");
-        let tmp = tempfile::Builder::new()
-            .prefix("backup-erase-")
-            .tempdir_in(
-                std::env::var_os("SOLSTONE_NATIVE_TMP")
-                    .map_or_else(std::env::temp_dir, PathBuf::from),
-            )
-            .unwrap();
+        let tmp = native_tempdir("backup-erase-");
         let (server, endpoint) = serve_s3(&rclone, &tmp.path().join("s3"));
         let repository = format!("s3:{endpoint}/fixture-bucket/byo");
         let destination = Destination {
@@ -1289,6 +1305,248 @@ fn an_original_leaves_an_upload_it_shared_and_the_other_stays_whole() {
             other
         );
     }
+}
+
+/// Set in the run of this program that [`in_a_package`] starts.
+const PACKAGED: &str = "SOLSTONE_NATIVE_PACKAGED";
+
+/// Whether this is already the run from inside a package. Otherwise `test` is
+/// run that way here, as an installed journal is: it reads what was uploaded
+/// only with the restic that is listed beside it.
+fn in_a_package(test: &str) -> bool {
+    use solstone_core_installed_payload::{
+        COMPILED_VERSION, INSTALLED_PAYLOAD_MANIFEST, PRODUCT, compiled_target,
+        render_installed_payload,
+    };
+    if std::env::var_os(PACKAGED).is_some() {
+        return true;
+    }
+    let restic = required("SOLSTONE_NATIVE_RESTIC");
+    let package = native_tempdir("backup-erase-package-");
+    let root = package.path().canonicalize().unwrap();
+    let tools = root.join("lib/solstone-restic");
+    fs::create_dir_all(&tools).unwrap();
+    for tool in ["restic", "restic-erase"] {
+        fs::copy(restic.with_file_name(tool), tools.join(tool)).unwrap();
+    }
+    let manifest = render_installed_payload(
+        &root,
+        PRODUCT,
+        COMPILED_VERSION,
+        compiled_target(),
+        "fixture",
+    )
+    .unwrap();
+    let listed = root.join(INSTALLED_PAYLOAD_MANIFEST);
+    fs::create_dir_all(listed.parent().unwrap()).unwrap();
+    fs::write(listed, manifest).unwrap();
+    fs::create_dir(root.join("bin")).unwrap();
+    let program = root.join("bin/backup-erase-native");
+    fs::copy(std::env::current_exe().unwrap(), &program).unwrap();
+    let run = Command::new(program)
+        .args(["--ignored", "--exact", test, "--nocapture"])
+        .env(PACKAGED, "1")
+        .env("SOLSTONE_NATIVE_RESTIC", tools.join("restic"))
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&run.stdout);
+    assert!(
+        run.status.success() && said.contains("1 passed"),
+        "{said}\n{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    false
+}
+
+impl Fixture {
+    fn root(&self) -> Arc<JournalRoot> {
+        Arc::new(JournalRoot::open(&self.journal).unwrap())
+    }
+
+    /// What every transfer of an original starts from.
+    fn prepared(&self) -> OwnedPreparedArchiveOperation {
+        let clock = Arc::new(WallClock);
+        let budget = ArchiveBudget::new(clock.as_ref()).unwrap();
+        OwnedPreparedArchiveOperation::prepare(self.root(), budget, clock)
+            .unwrap_or_else(|failure| panic!("preparation: {:?}", failure.reason()))
+    }
+
+    fn read(&self) -> (OwnedReadOperation, DirectReadFinishOwner) {
+        let config: Value =
+            serde_json::from_str(&self.restic(&["cat", "config", "--json"])).unwrap();
+        admit_prepared_archive_owned_read_installed(
+            self.prepared(),
+            config["id"].as_str().unwrap().to_owned(),
+            self.restic.as_path(),
+            "backup-erase-fixture",
+            &UreqHttpTransport,
+        )
+        .unwrap_or_else(|failure| panic!("admission: {:?}", failure.error()))
+        .into_parts()
+    }
+
+    /// Upload the originals that can go, and offer to remove them. The offers.
+    fn offer(&self) -> Vec<Mark> {
+        let prepared = self.prepared();
+        let now = solstone_core_time::at_offset(Timestamp::now(), Offset::UTC);
+        let inputs = prepare_owned_offload_plan(&prepared, now)
+            .unwrap_or_else(|failure| panic!("plan: {:?}", failure.reason()));
+        let (admitted, outside) = admit_prepared_archive_owned_creator_installed(
+            prepared,
+            self.restic.as_path(),
+            None::<&Path>,
+            "backup-erase-fixture",
+            &UreqHttpTransport,
+        )
+        .unwrap_or_else(|failure| panic!("admission: {:?}", failure.error()))
+        .into_parts();
+        let plan = create_owned_planned_offload_offers(admitted, inputs);
+        assert!(plan.reason().is_none(), "{:?}", plan.reason());
+        match plan.finish() {
+            OwnedOffloadPlanFinish::Settled(settled) => {
+                drop(outside.finish_owned(settled.into_parts().0));
+            }
+            OwnedOffloadPlanFinish::Held(held) => panic!("{:?}", held.finish_refusal()),
+        }
+        let register = solstone_core_retention::marks::load(&self.journal).unwrap();
+        register.marks.into_values().collect()
+    }
+
+    /// The uploads the storage has now.
+    fn uploads(&self) -> Vec<String> {
+        let held = self.snapshots();
+        held.iter()
+            .filter(|held| {
+                let tags = held["tags"].as_array().into_iter().flatten();
+                tags.into_iter().any(|tag| *tag == "spb-offload-archive")
+            })
+            .map(|held| held["id"].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    /// The files a stock restic lists in `upload`, without what it was made of.
+    fn files_in(&self, upload: &str) -> Vec<String> {
+        self.restic(&["ls", "--json", upload])
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .filter(|node| node["type"] == "file")
+            .map(|node| node["name"].as_str().unwrap().to_owned())
+            .collect()
+    }
+}
+
+/// One upload holds two originals. The owner deletes one before they answer its
+/// offer, and erases it from the backups too: the upload is made anew without
+/// it. The other one is still offered from there. The owner approves that, which
+/// leaves its only copy in the backup, and brings it back. Every step is the
+/// journal's own, with its own restic.
+#[test]
+#[ignore = "requires native restic, its erase helper and rclone; see the module doc"]
+fn the_other_original_of_an_upload_is_approved_and_brought_back() {
+    if !in_a_package("the_other_original_of_an_upload_is_approved_and_brought_back") {
+        return;
+    }
+    const SHARED: &str = "100000_300";
+    let [erased, other] = ["first.webm", "second.webm"];
+    let screen = |name: &str| format!("synthetic screen in {name} ").repeat(4000);
+    let fixture = Fixture::new();
+    let segment = segment_rel(SHARED);
+    for name in [erased, other] {
+        fixture.put(&format!("{segment}/{name}"), screen(name));
+        let looked_at = json!({"_solstone_processing": {
+            "schema": "solstone.processing.v1", "state": "empty", "handler": "describe",
+            "reason_code": "no_decodable_frames", "attempted_at": "2026-11-01T17:00:00Z",
+            "input_size": screen(name).len(),
+        }});
+        let beside = Path::new(name).with_extension("jsonl");
+        let beside = format!("{segment}/{}", beside.display());
+        fixture.put(&beside, format!("{looked_at}\n"));
+    }
+    // Where an approval notes what it removed. A running journal has it.
+    fs::create_dir_all(fixture.journal.join(format!("chronicle/{DAY}/health"))).unwrap();
+    fixture.backup();
+    let now = json!(Timestamp::now().as_second());
+    record_verification_result(
+        &fixture.journal,
+        "ok",
+        now,
+        Value::Null,
+        json!("1/52"),
+        None,
+    )
+    .unwrap();
+    let small = json!({"enabled": true, "budget_bytes": 1, "floor_bytes": 1});
+    set_offload(&fixture.journal, small.as_object().unwrap()).unwrap();
+
+    let [offer] = &fixture.offer()[..] else {
+        panic!("one offer of both")
+    };
+    assert_eq!(offer.proposal.names, [erased, other]);
+    let [first] = &fixture.uploads()[..] else {
+        panic!("one upload of both")
+    };
+    assert_eq!(fixture.files_in(first), [erased, other]);
+
+    let item = solstone_core_retention::original_trash::trash_originals(
+        &fixture.journal,
+        &solstone_core_retention::receipt::Target {
+            day: DAY.into(),
+            stream: STREAM.into(),
+            dir: SHARED.into(),
+        },
+        vec![erased.into()],
+        Action::OriginalsRelease,
+        web(),
+        &|| Ok(()),
+    )
+    .unwrap();
+    erase(&fixture.journal, &item.id, true);
+    let removes = BucketSays { versioning: "" };
+    let services = fixture.services_with(&removes);
+    let report = solstone_core_offload::backup_erase::run(&fixture.journal, &services);
+    assert_eq!((report.removed, report.partly), (1, 0), "{report:?}");
+    let [anew] = &fixture.uploads()[..] else {
+        panic!("one upload, made anew")
+    };
+    assert_ne!(anew, first);
+    assert_eq!(fixture.files_in(anew), [other]);
+    assert!(!fixture.listed_anywhere(&format!("{segment}/{erased}")));
+
+    // The one that is left needs no other upload.
+    let [offer] = &fixture.offer()[..] else {
+        panic!("one offer of what is left")
+    };
+    assert_eq!(offer.proposal.names, [other]);
+    assert_eq!(fixture.uploads(), std::slice::from_ref(anew));
+
+    let (read, outside) = fixture.read();
+    let root = Arc::clone(read.journal_root());
+    let context = read_review_context(&root, std::slice::from_ref(&offer.id)).unwrap();
+    let checked = check_review_context(root, &context).unwrap();
+    let at = solstone_core_time::at_offset(Timestamp::now(), Offset::UTC);
+    let run = remove_reviewed_with_owned_archive(checked, read, at.date(), at.timestamp());
+    assert!(run.refusal().is_none(), "{:?}", run.refusal());
+    match run.finish() {
+        OwnedReviewedArchiveFinish::Settled(settled) => {
+            drop(outside.finish_owned(settled.into_parts().0));
+        }
+        OwnedReviewedArchiveFinish::Held(held) => panic!("{:?}", held.outcome()),
+    }
+    let folder = fixture.journal.join(&segment);
+    assert!(!folder.join(other).exists());
+
+    let (read, outside) = fixture.read();
+    let now = u64::try_from(Timestamp::now().as_second()).unwrap();
+    let outcome = solstone_core_offload::restore::owned::restore_owned_all(read, now);
+    assert_eq!(outcome.report().files_restored, 1, "{:?}", outcome.report());
+    match outcome.settle_direct() {
+        Ok((read, _report)) => drop(outside.finish_owned(read)),
+        Err(_held) => panic!("the bring-back didn't settle"),
+    }
+    let back = fs::read_to_string(folder.join(other)).unwrap();
+    assert_eq!(back, screen(other));
+    assert!(!folder.join(erased).exists());
+    fixture.restic(&["check", "--read-data", "-q"]);
 }
 
 /// An original waits in the trash with a record that can't be read, and its

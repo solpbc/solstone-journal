@@ -26,7 +26,9 @@ use std::path::Path;
 use jiff::{SignedDuration, Timestamp};
 use serde_json::{Value, json};
 use solstone_core_backup_runtime::engine::BackupServices;
-use solstone_core_backup_runtime::erase_paths::{Destination, has_tag, this_computer};
+use solstone_core_backup_runtime::erase_paths::{
+    Destination, by_length, has_tag, pattern_for, this_computer,
+};
 use solstone_core_retention::content::JournalMedia;
 use solstone_core_retention::restore_intent::in_a_restores_folder;
 use solstone_core_retention::{ContentName, MediaClassifier as _};
@@ -581,13 +583,9 @@ pub(super) fn in_an_unread_item(
             }
         }
     }
-    // Each path by itself: an item can hold far more than was erased. What a
-    // pattern gives a meaning matches any one character, and the answer is
-    // compared with the path itself.
-    let patterns: Vec<String> = places
-        .keys()
-        .map(|place| place.replace(['*', '?', '[', ']', '\\'], "?"))
-        .collect();
+    // Each path by itself: an item can hold far more than was erased. The answer
+    // is compared with the path.
+    let patterns: Vec<String> = places.keys().map(|place| pattern_for(place)).collect();
     let mut held = BTreeSet::new();
     for patterns in by_length(&patterns) {
         let rows = destination
@@ -605,20 +603,6 @@ pub(super) fn in_an_unread_item(
         }
     }
     Ok(held)
-}
-
-/// Runs of patterns short enough for one command line everywhere.
-fn by_length(patterns: &[String]) -> impl Iterator<Item = &[String]> {
-    const LONGEST: usize = 16_000;
-    let mut length = 0;
-    patterns.chunk_by(move |_, next| {
-        length += next.len();
-        let fits = length < LONGEST;
-        if !fits {
-            length = 0;
-        }
-        fits
-    })
 }
 
 /// Each file a search found, with the backup that holds it.

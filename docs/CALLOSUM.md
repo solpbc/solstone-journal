@@ -126,7 +126,7 @@ and remote-network boundary, not a defense against malware already running as th
 
 **Event Log:** A segment's `events.jsonl` is a mixed durable log with two kinds of writer.
 - **Copied from the bus:** the supervisor appends `observe` and `think` events that carry `day` + `segment` (`solstone-core/src/supervisor/tick.rs`, `handle_segment_event_log`). That allowlist is the whole set it copies.
-- **Appended directly by the producer**, never broadcast: `observe.transcribed` (transcribe), `observe.interrupted` (sense), device-ingest records (ingest), and `retention.original_deleted` (see the `retention` tract).
+- **Appended directly by the producer**, never broadcast: `observe.transcribed` (transcribe), `observe.interrupted` (sense), device-ingest records (ingest), and the `retention` tract's rows.
 - **Path:** `<day>/<stream>/<segment>/events.jsonl` when the event carries a `stream`, and `<day>/<segment>/events.jsonl` when it does not.
 - **After a removal:** the supervisor can append a line to a segment that was just removed, beside its tombstone. Daylio, chat, note, calendar and text imports still take that place later when the log holds only `observe.observed` and `think` progress about that segment (`solstone-core-segment/src/late_log.rs`), and the log stays. Any other row can be read back as if it were about the new segment, so it keeps the place taken. Writers that need an empty folder, or put body records there, leave the place as it is.
 
@@ -176,16 +176,26 @@ and remote-network boundary, not a defense against malware already running as th
 **Purpose:** Navigate the browser to a URL path. Workspace-local facet selection stays in that workspace's URL/query contract.
 
 ### `retention` - Raw-original deletion records
-**Source:** `solstone-core-retention` (`door.rs`, `release_raw`; `owner_voice.rs`)
-**Purpose:** Record why the journal deleted a raw original, so the transcripts page names a cause only from a record and never from a missing file, and record an original that voice-only transcription keeps for good because it changed after it was transcribed.
-**Events:** `original_deleted`, `original_release_refused`
+**Source:** `solstone-core-retention` (`door.rs`, `release_raw`; `owner_voice.rs`; `remove_marked.rs`; `let_go.rs`)
+**Purpose:** Record why the journal deleted a raw original, so the transcripts page names a cause only from a record and never from a missing file, record an original that voice-only transcription keeps for good because it changed after it was transcribed, and tell an upload that is a file's only copy from one its owner let go of.
+**Events:** `original_deleted`, `original_recovered`, `original_release_refused`, `original_uploaded`, `original_offloading`, `original_erased`
 **Key fields:**
 - `name` (string): The filename within the segment directory (e.g., `"audio.flac"`, `"screen.webm"`)
 - `class` (string): Wire cause tag (`"policy_raw_release"`, `"offload_raw_release"`, `"owner_raw_release"`, `"owner_voice_raw_release"`)
 - `reason` (string, `original_release_refused` only): `"size_changed"` or `"bytes_changed"`
+- `item` (string): The trash item the row is about. `original_deleted` has it only when the file went to the trash as itself
+- `manifest_id` (string, `original_uploaded` and `original_offloading` only): The upload, as the offload record names it
+- `witness_id` (string, `original_offloading` only): The file's copy in that upload, as the offload record names it
+- `files` (array, `original_uploaded` only): The files of that upload, each with its `name` and `witness_id`
+- `journal_id`, `folder` (`original_uploaded` only): The journal's folder and the recording's, by the numbers their disk gives them
+- `uploads` (array, `original_erased` only): The uploads of that file nobody depends on, each with its `manifest_id` and `witness_id`
 - `ts` (integer): Milliseconds since Unix epoch
 **Semantics:**
-- Durable-only: written to `chronicle/**/<seg>/events.jsonl` by the deletion door after a confirmed unlink
+- Durable-only: written to `chronicle/**/<seg>/events.jsonl`. `original_deleted` is written by the deletion door after a confirmed unlink
+- `original_uploaded` is written once a new upload is on record, in the log of the very recording it was made of. A moved recording takes its log along, another can come to its place with the same files, and an export carries a copy of the log. So only the very folder the line names may depend on that upload. Anywhere else, and without the line, the upload isn't used again, no approval removes a file for it, and it is never taken for one its owner let go of
+- `original_offloading` is written and synced **before** an approval removes a file that an offload names, and is never taken back: from then on that upload may be the file's only copy. If it can't be written, the file stays
+- `original_erased` is written **before** the trash erases an original, for the uploads that are shown to be of it. Bringing back, turning backup off and erasing from backups go by it once the file itself is gone
+- An older version writes none of these three. One that approves an offload in the same journal leaves no `original_offloading`, and if it also stops before its `original_deleted` row, a later version can take that upload for one its owner let go of. An upload whose `manifest_id` doesn't start with `noted-` was made by a version that writes no `original_uploaded`. It can be used again and approved as it always could, and is never taken for one that was let go of
 - Never broadcast on the live bus
 - Not in `core/fixtures/callosum_registry.json`
 - The supervisor does not log this tract (its event-log allowlist is `observe` | `think`); the retention crate writes these rows itself

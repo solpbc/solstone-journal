@@ -1,6 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+thread_local! {
+    static PHONE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+pub(super) fn as_on_a_phone() -> bool {
+    PHONE.get()
+}
+
+/// Run something as a phone would, which passes over nothing.
+pub(crate) fn on_a_phone<T>(run: impl FnOnce() -> T) -> T {
+    PHONE.set(true);
+    let done = run();
+    PHONE.set(false);
+    done
+}
+
 #[cfg(unix)]
 mod unix {
     use std::collections::BTreeMap;

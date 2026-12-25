@@ -124,6 +124,7 @@ fn run_refusal(value: &TeardownRunRefusal) -> Value {
             "copies":amount(&question.copies), "others":amount(&question.others),
         }),
         TeardownRunRefusal::BackupUnread(_) => json!({"kind":"backup_unread"}),
+        TeardownRunRefusal::ProofUnsaved(_) => json!({"kind":"proof_unsaved"}),
         TeardownRunRefusal::Clear => json!({"kind":"clear"}),
         TeardownRunRefusal::Binding => json!({"kind":"binding"}),
         #[cfg(any(unix, windows))]

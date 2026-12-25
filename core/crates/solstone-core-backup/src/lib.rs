@@ -58,6 +58,7 @@ mod step;
 pub mod teardown_configuration;
 pub mod teardown_recovery;
 mod tool_message;
+mod turn_off_proof;
 
 pub use answer::{
     BackupAnswer, BackupState, LatestTry, PERSISTENT_BACKUP_REASONS, TrySetup, backup_answer,
@@ -99,6 +100,7 @@ pub use state::{
 pub use step::{Scheduled, Step, WayOut, way_out, way_out_after_try};
 pub use teardown_recovery::{TEARDOWN_RECOVERY_VERSION, teardown_recovery_path};
 pub use tool_message::{public_setting, shortened, system_error, tool_message, without_a_path};
+pub use turn_off_proof::{TURN_OFF_PROOF_FILE, TurnOffProof, forget_turn_off_proof};
 
 pub(crate) const OFFLOAD_STATUSES: [&str; 4] = ["ok", "skipped", "stalled", "error"];
 pub(crate) const VERIFICATION_STATUSES: [&str; 3] = ["ok", "skipped", "error"];

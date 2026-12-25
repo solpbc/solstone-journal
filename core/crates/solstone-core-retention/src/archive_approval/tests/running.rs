@@ -990,19 +990,36 @@ fn a_confirmed_removal_takes_the_originals_and_keeps_their_records() {
             transcript(&file.name, true)
         );
     }
-    let events = fs::read_to_string(group.segment.join("events.jsonl")).unwrap();
-    let removed = events
-        .lines()
-        .map(|line| serde_json::from_str::<serde_json::Value>(line).unwrap())
-        .map(|event| (event["event"].clone(), event["name"].clone()))
+    // Which upload each is about to depend on, and then that it is gone.
+    let recorded = running
+        .events(0)
+        .iter()
+        .map(|event| {
+            ["event", "name", "manifest_id", "witness_id"].map(|field| event[field].clone())
+        })
         .collect::<Vec<_>>();
-    assert_eq!(
-        removed,
-        [
-            (json!("original_deleted"), json!("first.flac")),
-            (json!("original_deleted"), json!("second.flac")),
-        ]
-    );
+    let expected = group
+        .proof()
+        .files
+        .iter()
+        .flat_map(|file| {
+            [
+                [
+                    json!("original_offloading"),
+                    json!(file.name),
+                    json!(group.proof().manifest_id),
+                    json!(file.witness_id),
+                ],
+                [
+                    json!("original_deleted"),
+                    json!(file.name),
+                    json!(null),
+                    json!(null),
+                ],
+            ]
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(recorded, expected);
     assert!(running.register().marks.is_empty());
     assert!(matches!(
         run.finish(),

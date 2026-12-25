@@ -40,12 +40,20 @@ pub fn restic_tree_path(path: &Path) -> String {
     value
 }
 
-#[cfg(any(windows, test))]
+/// The tree path of a folder that a listed snapshot was made of, on whichever
+/// computer that was. `None` for one that restic's tree names another way.
+#[cfg(not(target_os = "ios"))]
+pub(crate) fn listed_tree_path(path: &str) -> Option<String> {
+    let tree = windows_tree_path(path);
+    tree.starts_with('/').then_some(tree)
+}
+
+#[cfg(any(test, not(target_os = "ios")))]
 fn windows_filesystem_path(value: &str) -> &str {
     value.strip_prefix(r"\\?\").unwrap_or(value)
 }
 
-#[cfg(any(windows, test))]
+#[cfg(any(test, not(target_os = "ios")))]
 fn windows_tree_path(value: &str) -> String {
     let value = windows_filesystem_path(value);
     let bytes = value.as_bytes();

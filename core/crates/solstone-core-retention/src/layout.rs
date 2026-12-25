@@ -73,7 +73,8 @@ pub(crate) fn stream_rel_with_layout(day: &str, stream: &str, layout: SegmentLay
     }
 }
 
-pub(crate) fn segment_rel_with_layout(
+/// [`segment_rel`], in the given layout.
+pub fn segment_rel_with_layout(
     day: &str,
     stream: &str,
     dir: &str,
@@ -82,7 +83,8 @@ pub(crate) fn segment_rel_with_layout(
     format!("{}/{dir}", stream_rel_with_layout(day, stream, layout))
 }
 
-pub(crate) fn content_rel_with_layout(
+/// [`content_rel`], in the given layout.
+pub fn content_rel_with_layout(
     day: &str,
     stream: &str,
     dir: &str,

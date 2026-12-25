@@ -13,11 +13,20 @@ use solstone_core_journal_io::{DirEntryKind, list_dir_entries};
 
 use crate::marks::RemovalClass;
 
-const EVENTS_FILE: &str = "events.jsonl";
-const RETENTION_TRACT: &str = "retention";
-const ORIGINAL_DELETED_EVENT: &str = "original_deleted";
+pub(crate) const EVENTS_FILE: &str = "events.jsonl";
+pub(crate) const RETENTION_TRACT: &str = "retention";
+pub(crate) const ORIGINAL_DELETED_EVENT: &str = "original_deleted";
 /// The trash put a released original back: the name reads as present again.
 pub const ORIGINAL_RECOVERED_EVENT: &str = "original_recovered";
+/// The trash erased an original, and these uploads of it are nobody's now.
+/// Readers of deletions pass over it.
+pub const ORIGINAL_ERASED_EVENT: &str = "original_erased";
+/// An upload of a recording's originals was recorded, and this is the log of
+/// the recording it is of. One that comes to its place later has another log.
+pub const ORIGINAL_UPLOADED_EVENT: &str = "original_uploaded";
+/// An approved offload is about to remove an original: from here on the upload
+/// may be the only copy. It stays, whatever becomes of the removal.
+pub const ORIGINAL_OFFLOADING_EVENT: &str = "original_offloading";
 /// Tract for durable integrity provenance events (strictly distinct from retention deletions).
 pub const INTEGRITY_TRACT: &str = "integrity";
 /// Owner acknowledged an unrecorded missing original. Clears active integrity alerts

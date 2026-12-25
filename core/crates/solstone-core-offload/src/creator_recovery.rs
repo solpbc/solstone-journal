@@ -140,8 +140,10 @@ fn catalog_revision_facts(catalog: &JournalCatalog) -> Value {
                         restore_bindings,
                         legacy_restores,
                         active,
-                        // What the history and the restores took out of `active`.
+                        // What the history and the restores took out of `active`,
+                        // and when each upload was made.
                         former: _,
+                        uploaded: _,
                         skipped_records,
                         unreadable_ledgers,
                     } = segment;
@@ -1137,6 +1139,7 @@ mod revision_tests {
                     legacy_restores: Vec::new(),
                     active: vec![witness],
                     former: Vec::new(),
+                    uploaded: BTreeMap::new(),
                     skipped_records: 1,
                     unreadable_ledgers: vec!["a.jsonl".into()],
                 }],

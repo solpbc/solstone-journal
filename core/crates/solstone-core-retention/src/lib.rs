@@ -63,6 +63,7 @@ pub mod eligibility;
 pub mod grouped;
 pub mod layout;
 pub mod leftovers;
+pub mod let_go;
 pub mod logs;
 pub mod made_from;
 pub mod mark_mutation;

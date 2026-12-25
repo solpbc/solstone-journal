@@ -3,7 +3,7 @@
 
 //! Fresh coverage evidence for the retained teardown admission.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use serde_json::{Map, Value};
@@ -17,6 +17,7 @@ use solstone_core_journal_io::paths::{Segment, SegmentLayout};
 use solstone_core_journal_io::{JournalRoot, JournalRootError};
 use solstone_core_retention::archive_catalog::{JournalCatalog, read_complete_catalog};
 use solstone_core_retention::brought_back::discover;
+use solstone_core_retention::let_go::{Digests, Evidence, PASSED_OVER};
 use solstone_core_segment::{OwnerDeletionState, owner_deletion_state};
 
 use crate::ledger::set_aside;
@@ -147,6 +148,7 @@ pub fn held_reason(outcome: &OwnedTeardownOutcome) -> Option<&'static str> {
         TeardownRunRefusal::Remote(TeardownRemoteRefusal::Restic {
             reason: "locked", ..
         }) if nothing_deleted => "locked",
+        TeardownRunRefusal::ProofUnsaved(_) => "teardown_not_started",
         TeardownRunRefusal::Remote(
             TeardownRemoteRefusal::Changed { .. }
             // The reader let it start, so this came up since.
@@ -175,6 +177,10 @@ pub fn cause(outcome: &OwnedTeardownOutcome) -> Option<Cause> {
     match outcome.refusal()? {
         TeardownRunRefusal::Question(question) => question.unread.clone(),
         TeardownRunRefusal::BackupUnread(cause) => Some(cause.clone()),
+        TeardownRunRefusal::ProofUnsaved(said) => Some(Cause {
+            code: refusal_code(outcome.refusal()?),
+            said: Some(said.clone()),
+        }),
         TeardownRunRefusal::Remote(TeardownRemoteRefusal::Admission(_)) => None,
         TeardownRunRefusal::Remote(refusal) => Some(refusal.cause()),
         // Words of their own would name it. These only say how far it got, or send
@@ -209,6 +215,7 @@ pub fn refusal_code(refusal: &TeardownRunRefusal) -> &'static str {
         TeardownRunRefusal::Remote(_) => "remote_refused",
         TeardownRunRefusal::Question(_) => "backup_unaccounted",
         TeardownRunRefusal::BackupUnread(_) => "backup_unread",
+        TeardownRunRefusal::ProofUnsaved(_) => "turn_off_record_unsaved",
         TeardownRunRefusal::Clear => "configuration_refused",
         TeardownRunRefusal::Binding => "binding_refused",
         #[cfg(any(unix, windows))]
@@ -396,13 +403,51 @@ pub fn read_teardown_coverage(
     configuration: &TeardownConfiguration,
     carrier: Option<RootCarrierObservation<'_>>,
 ) -> Result<(), TeardownReaderRefusal> {
-    read_coverage(root, configuration, carrier, false).map(|_| ())
+    let digests = Digests::default();
+    read_coverage(root, configuration, carrier, &Reading::new(false, &digests)).map(|_| ())
 }
 
 /// What the coverage check read: the record, and the recordings that are here.
 struct Observed {
     catalog: JournalCatalog,
     local: RawMediaPopulation,
+    /// Uploaded files that aren't here, by witness, whose recordings are. What
+    /// a turn-off does about them is for its caller to say.
+    absent: BTreeSet<String>,
+    /// Those of them that their owner let go of. Nothing waits for these.
+    let_go: BTreeSet<String>,
+}
+
+/// What a reading of the coverage goes by.
+struct Reading<'a> {
+    /// The backup itself was looked through, so the record needn't be whole.
+    looked: bool,
+    /// Originals that were let go of are passed over. Each held file that shows
+    /// it is read once.
+    let_go: Option<&'a Digests>,
+    /// Uploaded files the storage was found not to have, by witness. Deleting
+    /// the backup loses nothing of them.
+    gone: Option<&'a BTreeSet<String>>,
+}
+
+/// Whether bring-back and turn-off pass over what was let go of, and a turn-off
+/// over what the storage doesn't have either.
+pub(crate) fn passes_over() -> bool {
+    #[cfg(all(test, feature = "full-tests"))]
+    if tests::as_on_a_phone() {
+        return false;
+    }
+    PASSED_OVER
+}
+
+impl<'a> Reading<'a> {
+    fn new(looked: bool, digests: &'a Digests) -> Self {
+        Self {
+            looked,
+            let_go: passes_over().then_some(digests),
+            gone: None,
+        }
+    }
 }
 
 /// The record of what offload moved can't answer for all of it: a line was cut
@@ -426,8 +471,13 @@ fn coverage_reader(
     &TeardownConfiguration,
     Option<RootCarrierObservation<'_>>,
 ) -> Result<(), TeardownReaderRefusal> {
+    let digests = Digests::default();
     move |root, configuration, carrier| {
-        let observed = read_coverage(root, configuration, carrier, basis.looked)?;
+        let reading = Reading {
+            gone: Some(&basis.gone),
+            ..Reading::new(basis.looked, &digests)
+        };
+        let observed = read_coverage(root, configuration, carrier, &reading)?;
         basis
             .still_holds(root, &observed)
             .map_err(TeardownReaderRefusal::Changed)
@@ -438,7 +488,23 @@ fn read_coverage(
     root: &Arc<JournalRoot>,
     configuration: &TeardownConfiguration,
     carrier: Option<RootCarrierObservation<'_>>,
-    looked: bool,
+    reading: &Reading<'_>,
+) -> Result<Observed, TeardownReaderRefusal> {
+    let observed = observe_coverage(root, configuration, carrier, reading)?;
+    let lost = |id| reading.gone.is_some_and(|gone| gone.contains(id));
+    if observed.absent.iter().all(lost) {
+        Ok(observed)
+    } else {
+        Err(TeardownReaderRefusal::BackupOnlyHeld)
+    }
+}
+
+/// [`read_coverage`], with what is only missing here left to the caller.
+fn observe_coverage(
+    root: &Arc<JournalRoot>,
+    configuration: &TeardownConfiguration,
+    carrier: Option<RootCarrierObservation<'_>>,
+    reading: &Reading<'_>,
 ) -> Result<Observed, TeardownReaderRefusal> {
     let catalog =
         read_complete_catalog(root).map_err(|_| TeardownReaderRefusal::CatalogUnavailable)?;
@@ -462,7 +528,7 @@ fn read_coverage(
     // one that was lost behind it.
     // Then only a look through the backup itself can say what is in it.
     let empty = catalog.days.is_empty() && offload_recorded(configuration.backup());
-    if (empty || set_aside::any(root)) && !looked {
+    if (empty || set_aside::any(root)) && !reading.looked {
         return Err(TeardownReaderRefusal::CatalogUnavailable);
     }
     let local = measure_local_media(root.canonical_path());
@@ -474,9 +540,26 @@ fn read_coverage(
     let mut days = BTreeMap::new();
     let mut restorable = false;
     let mut unplaced = false;
+    let (mut absent, mut passed_over) = (BTreeSet::new(), BTreeSet::new());
+    let evidence = reading.let_go.map(|digests| Evidence::read(root, digests));
+    let let_go = |file: &CatalogMediaObservation| {
+        let segments = catalog.days.iter().flat_map(|day| &day.segments);
+        let mut segments = segments.filter(|segment| segment.active.contains(&file.witness));
+        evidence
+            .as_ref()
+            .is_some_and(|evidence| segments.any(|segment| evidence.let_go(segment, &file.witness)))
+    };
     for file in &observed.files {
         match coverage(root, &mut days, file) {
             Coverage::Covered => {}
+            Coverage::Missing => {
+                let not_here = if let_go(file) {
+                    &mut passed_over
+                } else {
+                    &mut absent
+                };
+                not_here.insert(file.witness.witness_id.clone());
+            }
             Coverage::Restorable => restorable = true,
             Coverage::Unplaced => unplaced = true,
         }
@@ -490,7 +573,12 @@ fn read_coverage(
     } else if unplaced {
         Err(TeardownReaderRefusal::BackupOnlyUnplaced)
     } else {
-        Ok(Observed { catalog, local })
+        Ok(Observed {
+            catalog,
+            local,
+            absent,
+            let_go: passed_over,
+        })
     }
 }
 
@@ -506,6 +594,8 @@ pub fn offload_recorded(backup: &Map<String, Value>) -> bool {
 
 enum Coverage {
     Covered,
+    /// Not here, and its recording is: a restore returns it, if the backup has it.
+    Missing,
     /// Only in the backup, with a local recording a restore can return it to.
     Restorable,
     /// Only in the backup, with no single local recording to return it to.
@@ -544,6 +634,7 @@ fn coverage(
                 {
                     Coverage::Unplaced
                 }
+                Ok(OwnerDeletionState::Live) if path.is_dir() => Coverage::Missing,
                 _ => Coverage::Restorable,
             }
         }
@@ -573,4 +664,4 @@ fn coverage(
 }
 
 #[cfg(all(test, feature = "full-tests"))]
-mod tests;
+pub(crate) mod tests;

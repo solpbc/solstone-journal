@@ -62,16 +62,33 @@ impl Running {
         crate::review_context::check_review_context(Arc::clone(&self.root), &context).unwrap()
     }
 
-    /// The class of each removal that's on record, in one recording's folder.
-    fn recorded(&self, group: usize) -> Vec<(String, String)> {
+    /// Every line of one recording's log.
+    pub(super) fn events(&self, group: usize) -> Vec<serde_json::Value> {
         fs::read_to_string(self.groups[group].segment.join("events.jsonl"))
             .unwrap_or_default()
             .lines()
-            .map(|line| {
-                let event: serde_json::Value = serde_json::from_str(line).unwrap();
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect()
+    }
+
+    /// The class of each removal that's on record, in one recording's folder.
+    fn recorded(&self, group: usize) -> Vec<(String, String)> {
+        self.events(group)
+            .iter()
+            .filter(|event| event["event"] == "original_deleted")
+            .map(|event| {
                 let text = |key: &str| event[key].as_str().unwrap().to_owned();
                 (text("name"), text("class"))
             })
+            .collect()
+    }
+
+    /// The files whose upload is on record as one to depend on.
+    fn noted(&self, group: usize) -> Vec<String> {
+        self.events(group)
+            .iter()
+            .filter(|event| event["event"] == "original_offloading")
+            .map(|event| event["name"].as_str().unwrap().to_owned())
             .collect()
     }
 }
@@ -168,6 +185,8 @@ fn a_stop_after_some_removals_leaves_the_list_right() {
             running.recorded(0),
             [("first.flac".into(), "offload_raw_release".into())]
         );
+        assert_eq!(running.noted(0), ["first.flac"]);
+        assert!(running.events(1).is_empty() && running.events(2).is_empty());
         assert!(
             matches!(run.mutation(), Some(Ok(BoundMutationOutcome::Published(_)))),
             "{stop:?}: {:?}",
@@ -260,6 +279,8 @@ fn rows_of_one_recording_share_its_removal_and_keep_their_own_outcome() {
                 );
                 assert_eq!(left(run.outcome()), [0, 0, 0]);
                 assert_eq!(running.recorded(0), [by_age, by_backup]);
+                // The first went by age, and the backup is to keep it as well.
+                assert_eq!(running.noted(0), ["first.flac", "second.flac"]);
                 assert!(running.register().marks.is_empty());
             }
             "the other recording" => {
@@ -287,4 +308,91 @@ fn rows_of_one_recording_share_its_removal_and_keep_their_own_outcome() {
         // Whoever admitted it ends it from here. No other owner is left.
         assert!(TeardownLease::try_acquire(Arc::clone(&running.root)).is_ok());
     }
+}
+
+/// The line that says which upload a removal depends on goes first. A log that
+/// ends in a line cut short can't take it, so nothing of that recording is
+/// removed, now or the next time, and its offer is still the owner's to decline.
+#[test]
+fn a_recording_whose_log_cant_take_a_line_is_left_and_the_others_are_finished() {
+    let running = Running::new(&[
+        &["first.flac", "second.flac"],
+        &["third.flac"],
+        &["fourth.flac"],
+    ]);
+    let cut = "{\"tract\":\"retention\"";
+    let log = running.groups[0].segment.join("events.jsonl");
+    fs::write(&log, cut).unwrap();
+    let before = running.groups[0].observed();
+    let [kept, ..] = &running.marks()[..] else {
+        panic!("three offers")
+    };
+
+    let run = running.remove();
+    assert!(run.refusal().is_none(), "{:?}", run.refusal());
+    assert_eq!(run.attempts().len(), 2);
+    assert_eq!(running.still_there(), ["first.flac", "second.flac"]);
+    let refused = &run.outcome().targets[0];
+    assert!(refused.removed.is_empty());
+    let reasons = |row: &crate::TargetOutcome| {
+        let left = row.not_removed.iter();
+        left.map(|left| left.reason.clone()).collect::<Vec<_>>()
+    };
+    let said = reasons(refused);
+    assert_eq!(said, [crate::remove_marked::REVIEW_REFUSED; 2]);
+    assert_eq!(
+        removed(run.outcome()),
+        [vec![], vec!["third.flac"], vec!["fourth.flac"]]
+    );
+    drop(settled(run));
+
+    // The same offer again, by itself.
+    let checked = running.choose(std::slice::from_ref(kept));
+    let run = running.remove_at(checked, |_, _| {});
+    assert!(run.attempts().is_empty());
+    assert_eq!(reasons(&run.outcome().targets[0]), said);
+    drop(run);
+    assert_eq!(running.groups[0].observed(), before);
+    assert_eq!(fs::read_to_string(&log).unwrap(), cut);
+    let offers = running.register().marks;
+    assert_eq!(offers.values().collect::<Vec<_>>(), [kept]);
+    let checked = running.choose(std::slice::from_ref(kept));
+    let declined = crate::mark_mutation::decline_reviewed(checked).unwrap();
+    let applied = matches!(
+        &declined,
+        crate::mark_mutation::BoundMutationOutcome::Published(_)
+    );
+    assert!(applied, "{declined:?}");
+    assert!(running.register().marks.is_empty());
+}
+
+/// It stops with the line saved and the file not yet touched. The line stays, so
+/// nothing takes the upload for one that nobody needs.
+#[test]
+fn an_approval_that_stops_after_its_line_leaves_the_file_and_the_line() {
+    let running = std::rc::Rc::new(Running::new(&[&["first.flac"]]));
+    let raw = running.groups[0].segment.join("first.flac");
+    let (then, file) = (std::rc::Rc::clone(&running), raw.clone());
+    let mut steps = Vec::new();
+    let (run, stopped) = run_with_media_hook(
+        MediaPrimitive::BeforeRemovalClaim,
+        move || {
+            assert!(file.is_file());
+            assert_eq!(then.noted(0), ["first.flac"]);
+            Err(std::io::Error::other("stopped"))
+        },
+        || {
+            running.remove_at(running.checked(), |step, _| {
+                if step == ReviewedCheckpoint::BeforeNote {
+                    steps.push(running.noted(0));
+                }
+            })
+        },
+    );
+    assert!(stopped);
+    assert_eq!(steps, [Vec::<String>::new()]);
+    assert_eq!(run.outcome().removed_paths().count(), 0);
+    assert!(raw.is_file());
+    assert_eq!(running.noted(0), ["first.flac"]);
+    assert!(running.recorded(0).is_empty());
 }

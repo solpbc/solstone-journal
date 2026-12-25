@@ -12,11 +12,11 @@ use super::*;
 /// Up to 2.0.41 an upload had the first of these.
 pub(super) const TAGS: [&str; 2] = ["solstone-archive", "spb-offload-archive"];
 const OTHER: &[u8] = b"synthetic RECORDING";
-const LONGER: &[u8] = b"synthetic recording, and more of it";
+pub(super) const LONGER: &[u8] = b"synthetic recording, and more of it";
 /// 2026-01-01T00:00:00Z, when every upload here was made.
 const UPLOADED: i64 = 1_767_225_600;
 
-fn id(upload: &str) -> String {
+pub(super) fn id(upload: &str) -> String {
     upload.repeat(32)
 }
 
@@ -93,7 +93,7 @@ impl OwnStorage {
         self.storage.trees.lock().unwrap().insert(id(upload), tree);
     }
 
-    fn row(&self, upload: &str, change: impl FnOnce(&mut serde_json::Value)) {
+    pub(super) fn row(&self, upload: &str, change: impl FnOnce(&mut serde_json::Value)) {
         let mut catalog = self.storage.catalog.lock().unwrap();
         let mut rows = catalog.as_array_mut().unwrap().iter_mut();
         change(rows.find(|row| row["id"] == json!(id(upload))).unwrap());
@@ -124,7 +124,8 @@ impl OwnStorage {
         self.assert_kept(&outcome, "backup_unaccounted", &settings);
         assert!(outcome.refused_before_effects());
         assert_eq!(*self.storage.snapshots.lock().unwrap(), held);
-        let only_looked = |asked: &String| ["list", "snapshots", "cat"].contains(&asked.as_str());
+        let only_looked =
+            |asked: &String| ["list", "snapshots", "cat", "find"].contains(&asked.as_str());
         assert!(self.storage.asked().iter().all(only_looked));
         let Some(TeardownRunRefusal::Question(question)) = outcome.refusal() else {
             panic!("a question")
@@ -135,7 +136,7 @@ impl OwnStorage {
 
     /// It asks, a yes to something else asks the same again, and its own yes
     /// finishes.
-    fn asks_then_finishes(self) -> TeardownQuestion {
+    pub(super) fn asks_then_finishes(self) -> TeardownQuestion {
         let question = self.asks(None);
         let again = self.asks(Some("0123456789abcdef"));
         assert_eq!(again.code, question.code);
@@ -143,7 +144,7 @@ impl OwnStorage {
         question
     }
 
-    fn finishes_unasked(self) {
+    pub(super) fn finishes_unasked(self) {
         self.assert_off(self.turn_off());
     }
 
@@ -688,16 +689,18 @@ fn no_answer_gets_past_a_refusal() {
     gone.lost(FIRST);
     let unplaced = one_upload(TAGS[0]);
     fs::remove_dir_all(unplaced.folder(FIRST)).unwrap();
-    for (journal, reason) in [
-        (gone, "backup_only_held"),
-        (unplaced, "backup_only_unplaced"),
+    // One that isn't here is looked for in the backup, which has it.
+    for (journal, reason, looked) in [
+        (gone, "backup_only_held", true),
+        (unplaced, "backup_only_unplaced", false),
     ] {
         journal.holds("b2", TAGS[0], LONGER);
         let settings = journal.settings();
         for answer in [None, Some("0123456789abcdef")] {
             let outcome = journal.turn_off_with(answer);
             journal.assert_kept(&outcome, reason, &settings);
-            assert!(journal.storage.asked().is_empty());
+            assert!(outcome.refused_before_effects());
+            assert_eq!(journal.storage.asked().is_empty(), !looked);
         }
     }
 }

@@ -83,6 +83,8 @@ pub enum TeardownRunRefusal {
     Question(Box<super::TeardownQuestion>),
     /// Neither the record nor the backup can say what offload put there.
     BackupUnread(Cause),
+    /// What a hosted turn-off passes over couldn't be saved. Nothing was deleted.
+    ProofUnsaved(String),
     Clear,
     Binding,
     #[cfg(any(unix, windows))]
@@ -656,7 +658,7 @@ fn execute(
         version,
         answer,
     );
-    let basis = match outside.remaining().and(decided) {
+    let mut basis = match outside.remaining().and(decided) {
         Ok(basis) => basis,
         Err(refusal) => {
             return held(
@@ -667,6 +669,7 @@ fn execute(
             );
         }
     };
+    let proof = basis.proof.take();
     let mut reader = super::coverage_reader(basis);
     let carrier = match catch_unwind(AssertUnwindSafe(|| admitted.prepare_carrier(&mut reader))) {
         Ok(Ok(carrier)) => carrier,
@@ -681,6 +684,15 @@ fn execute(
         Err(_) => return unknown(outside, None, TeardownRunPhase::Preparation),
     };
     outside.carrier = Some(carrier.carrier().clone());
+    let root = outside.root.clone().expect("admitted root");
+    if let Err(error) = proof.map_or(Ok(()), |proof| proof.keep(&root)) {
+        return held(
+            outside,
+            Some(PhaseOwner::Carrier(Box::new(carrier))),
+            TeardownRunPhase::Preparation,
+            TeardownRunRefusal::ProofUnsaved(format!("health: {}", error.kind())),
+        );
+    }
     let remote = catch_unwind(AssertUnwindSafe(|| {
         outside
             .operation
@@ -738,6 +750,7 @@ fn execute(
         Err(_) => return unknown(outside, None, TeardownRunPhase::Clear),
     };
     outside.publication = Some(cleared.publication_receipt().clone());
+    solstone_core_backup::forget_turn_off_proof(root.canonical_path());
     if let Err(refusal) = outside.remaining() {
         return held(
             outside,

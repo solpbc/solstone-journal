@@ -26,6 +26,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use jiff::{SignedDuration, Timestamp};
 use serde::{Deserialize, Serialize};
@@ -34,8 +35,10 @@ use solstone_core_backup_runtime::engine::BackupServices;
 use solstone_core_backup_runtime::erase_paths;
 use solstone_core_backup_runtime::storage_use::{self, StorageUseRefusal};
 use solstone_core_backup_runtime::teardown::owned::{StorageKeeps, StorageRetention};
+use solstone_core_journal_io::JournalRoot;
 use solstone_core_removals::{Action, Event, OperationId, Page, Removal, Surface};
 use solstone_core_retention::archive_catalog::RestoreDisposition;
+use solstone_core_retention::let_go::{Digests, Evidence};
 use solstone_core_retention::restore_intent::set_aside_places;
 use solstone_core_time::Precision;
 use solstone_core_trash::backup_erase::{self, Entry, MARKER_KEY, MARKER_NAME};
@@ -230,6 +233,14 @@ struct Archives {
 /// `Err` when the ledger can't be read in full for this segment.
 fn archive_paths(journal: &Path, entry: &Entry) -> Result<Archives, &'static str> {
     let mut found = Archives::default();
+    let root = Arc::new(JournalRoot::open(journal).map_err(|_| "ledger")?);
+    let digests = Digests::default();
+    // Only an original's entry asks what its erase said.
+    let originals = entry
+        .paths
+        .iter()
+        .any(|path| recording_of(path).is_some_and(|(_, file)| file.is_some()));
+    let evidence = originals.then(|| Evidence::read(&root, &digests));
     for path in &entry.paths {
         let Some((recording, file)) = recording_of(path) else {
             continue;
@@ -284,7 +295,12 @@ fn archive_paths(journal: &Path, entry: &Entry) -> Result<Archives, &'static str
             };
             // The segment stays, so an archive it still brings this file back
             // from may be the only copy of it.
-            let goes = file.is_none() || came_back.contains(witness.witness_id.as_str());
+            let goes = file.is_none()
+                || came_back.contains(witness.witness_id.as_str())
+                // Its erase said that nobody depended on it, and nobody has since.
+                || evidence
+                    .as_ref()
+                    .is_some_and(|evidence| evidence.let_go_with(witness, &entry.id, path));
             let kind = if goes {
                 &mut found.paths
             } else {

@@ -30,6 +30,7 @@ use super::super::{cause, held_reason, record_backup_off};
 use super::*;
 
 mod cut_off;
+mod gone;
 mod question;
 
 const NOW: i64 = 1_700_000_000;
@@ -52,6 +53,41 @@ fn answer(returncode: i32, stdout: &str) -> io::Result<ToolOutput> {
     })
 }
 
+/// Whether restic's search finds `path` with `pattern`: folder by folder, with
+/// `*` and `?` as it reads them.
+fn finds(pattern: &str, path: &str) -> bool {
+    fn fits(pattern: &[char], name: &[char]) -> bool {
+        match pattern.split_first() {
+            None => name.is_empty(),
+            Some(('*', rest)) => (0..=name.len()).any(|at| fits(rest, &name[at..])),
+            Some((one, rest)) => name
+                .split_first()
+                .is_some_and(|(first, left)| ['?', *first].contains(one) && fits(rest, left)),
+        }
+    }
+    let folders = |path: &str| -> Vec<Vec<char>> {
+        let folders = path.to_lowercase();
+        folders
+            .split('/')
+            .map(|one| one.chars().collect())
+            .collect()
+    };
+    let (pattern, path) = (folders(pattern), folders(path));
+    pattern.len() == path.len() && pattern.iter().zip(&path).all(|(one, name)| fits(one, name))
+}
+
+/// What restic's search says of `files`, each in a snapshot, for one call.
+pub(super) fn found(files: &[(String, String)], call: &[String]) -> String {
+    assert!(call.iter().any(|word| word == "--ignore-case"));
+    let patterns: Vec<_> = call.iter().filter(|word| word.starts_with('/')).collect();
+    assert!(!patterns.is_empty());
+    let found = files
+        .iter()
+        .filter(|(_, path)| patterns.iter().any(|pattern| finds(pattern, path)))
+        .map(|(snapshot, path)| json!({"matches":[{"path":path}], "hits":1, "snapshot":snapshot}));
+    serde_json::Value::from_iter(found).to_string()
+}
+
 fn lists(call: &[String], what: &str) -> bool {
     call[0] == "list" && call[1] == what
 }
@@ -70,6 +106,10 @@ struct Storage {
     catalog: Mutex<serde_json::Value>,
     /// What `restic cat tree` says is in each snapshot's folder.
     trees: Mutex<std::collections::BTreeMap<String, serde_json::Value>>,
+    /// The id a record line gives for the storage of an upload.
+    id: Mutex<String>,
+    /// Files in its backups of a journal: the snapshot, and where.
+    files: Mutex<Vec<(String, String)>>,
     /// Whether a delete that was killed left its lock behind.
     left_locked: Mutex<bool>,
     calls: Mutex<Vec<Vec<String>>>,
@@ -85,6 +125,7 @@ impl Storage {
             data: Mutex::new(true),
             catalog: Mutex::new(ids.iter().map(backup).collect()),
             snapshots: Mutex::new(ids),
+            id: Mutex::new("a".repeat(64)),
             ..Self::default()
         })
     }
@@ -158,6 +199,11 @@ impl ToolRunner for StandIn {
                 answer(0, &self.0.snapshots.lock().unwrap().join("\n"))
             }
             "snapshots" => answer(0, &self.0.catalog.lock().unwrap().to_string()),
+            "cat" if call[1] == "config" => {
+                let id = self.0.id.lock().unwrap().clone();
+                answer(0, &json!({"version":2, "id":id}).to_string())
+            }
+            "find" => answer(0, &found(&self.0.files.lock().unwrap(), &call)),
             "cat" => {
                 let (id, folder) = call[2].split_once(':').unwrap();
                 assert_eq!((call[1].as_str(), folder), ("tree", STORED_IN));
@@ -243,10 +289,13 @@ impl OwnStorage {
         outcome
     }
 
+    /// The turn-offs in the removal history.
     fn deletions_recorded(&self) -> usize {
-        solstone_core_removals::history(self.path(), 10)
-            .unwrap()
-            .total
+        let history = solstone_core_removals::history(self.path(), 10).unwrap();
+        let turn_off = |entry: &&solstone_core_removals::Entry| {
+            entry.action == solstone_core_removals::Action::BackupOff
+        };
+        history.entries.iter().filter(turn_off).count()
     }
 
     /// The backup is gone, the settings say so, and the journal is free.
@@ -743,6 +792,14 @@ fn a_cut_line_leaves_it_to_the_owner_what_happens_to_an_upload_no_line_names() {
             }
             // A line that only lost its newline still names what it named.
             let reason = if removed && cut == "newline" {
+                let id = "b".repeat(64);
+                journal.storage.snapshots.lock().unwrap()[1] = id.clone();
+                let mut catalog = journal.storage.catalog.lock().unwrap();
+                catalog[1]["id"] = json!(id);
+                catalog[1]["paths"] = json!([format!("{STORED_IN}/audio.flac")]);
+                let node = json!({"name":"audio.flac", "type":"file", "content":["ab"]});
+                let tree = json!({"nodes":[node]});
+                journal.storage.trees.lock().unwrap().insert(id, tree);
                 "backup_only_held"
             } else {
                 "backup_unaccounted"

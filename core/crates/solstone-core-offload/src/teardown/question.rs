@@ -12,19 +12,31 @@ use std::time::{Duration, Instant};
 
 use sha2::{Digest, Sha256};
 use solstone_core_backup::teardown_configuration::TeardownConfiguration;
+use solstone_core_backup::{TurnOffProof, backup_setup_fingerprint};
 use solstone_core_backup_runtime::JournalChange;
+use solstone_core_backup_runtime::erase_paths::pattern_for;
 use solstone_core_backup_runtime::teardown::owned::{
     BackupLook, LookRefusal, Snapshot, SnapshotKind, StoredFiles, Take, TeardownOperation,
 };
 use solstone_core_journal_io::JournalRoot;
+use solstone_core_retention::archive_moves::current_archive_id;
 use solstone_core_retention::brought_back::{BroughtBack, Line};
+use solstone_core_retention::layout::content_rel_with_layout;
+use solstone_core_retention::let_go::Digests;
+use solstone_core_trash::backup_erase::pattern_in_trash;
 
-use super::{Amount, Observed, TeardownQuestion, TeardownRunRefusal, read_coverage};
+use super::{
+    Amount, Observed, Reading, TeardownQuestion, TeardownRunRefusal, observe_coverage, passes_over,
+};
 
 /// How long telling uploads apart by their stored pieces may take. Past it, the
 /// owner is asked about every upload the record doesn't name, and every named one
 /// that can't be told from those by its size.
 const COMPARING: Duration = Duration::from_secs(5 * 60);
+
+/// How long looking for uploaded files that aren't here may take. Without an
+/// answer the turn-off is refused.
+const SEARCHING: Duration = Duration::from_secs(30 * 60);
 
 /// What a turn-off rests on. Its reader checks it again before each step.
 #[derive(Default)]
@@ -33,6 +45,10 @@ pub(super) struct Basis {
     /// is short of a line is no reason to refuse.
     pub looked: bool,
     copies: Option<Copies>,
+    /// Uploaded files that aren't here and that the storage doesn't have either.
+    pub gone: BTreeSet<String>,
+    /// What shows that, for a hosted turn-off to save before it deletes anything.
+    pub proof: Option<TurnOffProof>,
 }
 
 #[derive(Default)]
@@ -56,7 +72,7 @@ impl Basis {
         let Some(copies) = &self.copies else {
             return Ok(());
         };
-        let journal = brought_back(root, observed);
+        let journal = brought_back(root, observed, &self.gone);
         let (looked, now) = (
             copies.lines.len(),
             copies.lines.intersection(&ids(&journal)).count(),
@@ -94,17 +110,42 @@ pub(super) fn decide(
     version: &str,
     answer: Option<&str>,
 ) -> Result<Basis, TeardownRunRefusal> {
-    let Ok(observed) = read_coverage(root, configuration, None, true) else {
-        // The reader finds the same again, and gives its own reason.
-        return Ok(Basis {
-            looked: true,
-            copies: None,
-        });
+    let digests = Digests::default();
+    // The reader finds the same again, and gives its own reason.
+    let left_to_the_reader = || Basis {
+        looked: true,
+        ..Basis::default()
+    };
+    let reading = Reading::new(true, &digests);
+    let Ok(observed) = observe_coverage(root, configuration, None, &reading) else {
+        return Ok(left_to_the_reader());
     };
     let short = super::record_incomplete(root, &observed.catalog, configuration);
     let never_offloaded = observed.catalog.days.is_empty() && !short;
     let hosted = configuration.binding().is_some();
-    let look = match operation.look(configuration, version) {
+    if !observed.absent.is_empty() && (short || !passes_over()) {
+        return Ok(left_to_the_reader());
+    }
+    let look = operation.look(configuration, version);
+    // Files that aren't here come before any question: no answer stands in for
+    // seeing that the storage doesn't have them either.
+    let mut lost = Lost::default();
+    if !observed.absent.is_empty() {
+        let seen = look
+            .as_ref()
+            .ok()
+            .and_then(|look| lost_everywhere(operation, look, root, configuration, &observed));
+        match seen {
+            Some(seen) => lost = seen,
+            None => return Ok(left_to_the_reader()),
+        }
+    }
+    let Lost {
+        gone,
+        proof,
+        snapshots: listed,
+    } = lost;
+    let look = match look {
         Ok(look) => look,
         // It has nothing of this journal's to delete any more.
         Err(LookRefusal::TakenOver) => return Ok(Basis::default()),
@@ -118,7 +159,7 @@ pub(super) fn decide(
         Err(LookRefusal::Unreached(refusal)) => return Err(TeardownRunRefusal::Remote(refusal)),
     };
     operation.may_take(Take::These(look.names.clone()));
-    let journal = brought_back(root, &observed);
+    let journal = brought_back(root, &observed, &gone);
     let missing = journal.missing();
     let ask = |question: TeardownQuestion| {
         Err(TeardownRunRefusal::Question(Box::new(TeardownQuestion {
@@ -136,11 +177,13 @@ pub(super) fn decide(
             settled: missing.iter().map(|line| line.id().to_owned()).collect(),
             ..Copies::default()
         }),
+        gone: gone.clone(),
+        proof,
     };
     if !short && answer == Some(&unchecked.code) {
         return Ok(yes_to_all);
     }
-    let snapshots = match operation.snapshots(&look) {
+    let snapshots = match listed.map_or_else(|| operation.snapshots(&look), Ok) {
         Ok(snapshots) => snapshots,
         Err(cause) if short => return Err(TeardownRunRefusal::BackupUnread(cause)),
         Err(_) if never_offloaded && hosted => return Ok(Basis::default()),
@@ -209,6 +252,98 @@ pub(super) fn decide(
             relied_on,
             ..copies
         }),
+        gone: yes_to_all.gone,
+        proof: yes_to_all.proof,
+    })
+}
+
+/// Uploaded files that are nowhere.
+#[derive(Default)]
+struct Lost {
+    gone: BTreeSet<String>,
+    proof: Option<TurnOffProof>,
+    /// What the storage lists, when it had to be asked.
+    snapshots: Option<Vec<Snapshot>>,
+}
+
+/// Whether the storage has none of the uploaded files that aren't here. Then
+/// deleting it loses nothing of them. `None` when it has one, or can't be sure.
+fn lost_everywhere(
+    operation: &TeardownOperation,
+    look: &BackupLook,
+    root: &Arc<JournalRoot>,
+    configuration: &TeardownConfiguration,
+    observed: &Observed,
+) -> Option<Lost> {
+    let hosted = configuration.binding();
+    let setup = backup_setup_fingerprint(configuration.backup(), hosted);
+    let Some(storage) = operation.storage_id(look) else {
+        // Only the end of a turn-off that saw it before leaves so little.
+        let saved = TurnOffProof::saved(root, setup.as_ref().filter(|_| hosted.is_some())?)?;
+        let ends = saved.gone().is_superset(&observed.absent) && operation.nothing_opens(look);
+        return (ends && look.names.is_empty()).then(|| Lost {
+            gone: observed.absent.clone(),
+            proof: Some(saved),
+            snapshots: Some(Vec::new()),
+        });
+    };
+    let until = Instant::now() + SEARCHING;
+    let snapshots = operation.snapshots(look).ok()?;
+    let segments = observed.catalog.days.iter().flat_map(|day| &day.segments);
+    let lines = segments.flat_map(|segment| {
+        let active = segment.active.iter();
+        active.map(move |witness| Line { segment, witness })
+    });
+    let mut places = BTreeSet::new();
+    let mut read = BTreeMap::<&str, StoredFiles>::new();
+    for line in lines.filter(|line| observed.absent.contains(line.id())) {
+        let (segment, witness) = (line.segment, line.witness);
+        if witness.repository_id.as_ref() != Some(&storage) {
+            return None;
+        }
+        // An erase that took something out of an upload gave it a new id. Both can
+        // be there, if it stopped before it was done.
+        let recorded = witness.snapshot_id.as_str();
+        let current = current_archive_id(root.canonical_path(), recorded);
+        for upload in snapshots.iter().filter(|one| {
+            one.id == current || one.id == recorded || one.original.as_deref() == Some(recorded)
+        }) {
+            if !read.contains_key(upload.id.as_str()) {
+                let limit = until.checked_duration_since(Instant::now())?;
+                read.insert(&upload.id, operation.stored_files(look, upload, limit)?);
+            }
+            if read[upload.id.as_str()].contains_key(&witness.file.name) {
+                return None;
+            }
+        }
+        places.insert(content_rel_with_layout(
+            &segment.day,
+            &segment.stream,
+            witness.segment_dir.as_ref()?,
+            &witness.file.name,
+            witness.layout?,
+        ));
+    }
+    // A backup of the journal can still have one of them, where it was or in an
+    // item in the trash.
+    let patterns: Vec<_> = places
+        .iter()
+        .map(|place| pattern_for(place))
+        .flat_map(|place| [pattern_in_trash(&place), place])
+        .collect();
+    let limit = until.checked_duration_since(Instant::now())?;
+    if operation.in_a_backup(look, &snapshots, &patterns, limit)? {
+        return None;
+    }
+    let gone = observed.absent.clone();
+    let proof = match hosted {
+        Some(_) => Some(TurnOffProof::new(root, setup?, storage, gone.clone())?),
+        None => None,
+    };
+    Some(Lost {
+        gone,
+        proof,
+        snapshots: Some(snapshots),
     })
 }
 
@@ -218,7 +353,11 @@ fn ids(journal: &BroughtBack<'_>) -> BTreeSet<String> {
 
 /// The record beside the recordings that are here now, at the sizes already
 /// measured.
-fn brought_back<'a>(root: &'a Arc<JournalRoot>, observed: &'a Observed) -> BroughtBack<'a> {
+fn brought_back<'a>(
+    root: &'a Arc<JournalRoot>,
+    observed: &'a Observed,
+    gone: &BTreeSet<String>,
+) -> BroughtBack<'a> {
     let sizes: BTreeMap<_, _> = observed
         .local
         .files
@@ -242,6 +381,7 @@ fn brought_back<'a>(root: &'a Arc<JournalRoot>, observed: &'a Observed) -> Broug
         let name = line.witness.file.name.as_str();
         sizes.get(&(day, stream, layout, folder, name)).copied()
     })
+    .without(gone | &observed.let_go)
 }
 
 /// The record's lines by the upload they name.

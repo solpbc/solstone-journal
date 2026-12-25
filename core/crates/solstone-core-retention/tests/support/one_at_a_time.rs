@@ -124,6 +124,7 @@ fn an_approval_checks_them_all_and_then_works_on_one_at_a_time() {
                 assert_eq!(several.recorded().len(), recording(path) - 1);
                 ("next", recording(path))
             }
+            ReviewedCheckpoint::BeforeNote => ("note", recording(path)),
             ReviewedCheckpoint::AfterRaw => ("gone", recording(path)),
             ReviewedCheckpoint::BeforeBookkeeping => return,
             ReviewedCheckpoint::BeforeFinalCas => {
@@ -141,10 +142,13 @@ fn an_approval_checks_them_all_and_then_works_on_one_at_a_time() {
             ("checked", 2),
             ("checked", 3),
             ("next", 1),
+            ("note", 1),
             ("gone", 1),
             ("next", 2),
+            ("note", 2),
             ("gone", 2),
             ("next", 3),
+            ("note", 3),
             ("gone", 3),
             ("list", 0),
         ]
@@ -413,7 +417,7 @@ fn a_keep_waits_until_the_approval_is_on_the_list() {
             }));
         }
     });
-    assert_eq!(looks, 3 * 3 + 1);
+    assert_eq!(looks, 3 * 4 + 1);
     assert!(run.refusal().is_none());
     assert!(waiting.unwrap().join().unwrap().is_err());
     assert!(several.still_there().is_empty());

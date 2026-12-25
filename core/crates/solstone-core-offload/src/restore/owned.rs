@@ -21,6 +21,7 @@ use solstone_core_retention::archive_catalog::{
     ArchiveWitness, LegacyRestoreBinding, RestoreDisposition, SegmentCatalog, read_complete_catalog,
 };
 use solstone_core_retention::brought_back::discover;
+use solstone_core_retention::let_go::{Digests, Evidence};
 use solstone_core_retention::mark_mutation::{
     BoundMutationOutcome, BoundMutationRefusal, RestoredMarkRefusal,
 };
@@ -430,11 +431,23 @@ fn select(
     if catalog.degraded() {
         return Err(Box::new(base("error", Some("ledger_degraded"), scope, day)));
     }
+    let digests = Digests::default();
+    let evidence = crate::teardown::passes_over().then(|| Evidence::read(root, &digests));
     let segments: Vec<SegmentCatalog> = catalog
         .days
         .into_iter()
         .filter(|candidate| day.is_none_or(|day| candidate.day == day))
         .flat_map(|day| day.segments)
+        // An original its owner deleted while its upload was only offered
+        // isn't one to bring back, whether the trash still has it or not.
+        .map(|mut segment| {
+            if let Some(evidence) = &evidence {
+                let mut active = std::mem::take(&mut segment.active);
+                active.retain(|witness| !evidence.let_go(&segment, witness));
+                segment.active = active;
+            }
+            segment
+        })
         .filter(|segment| !segment.active.is_empty())
         // A recording in the trash, or erased from it, has nothing here to
         // restore into. It is left out rather than reported as a problem.

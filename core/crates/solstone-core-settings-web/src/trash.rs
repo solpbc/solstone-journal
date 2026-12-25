@@ -1090,24 +1090,39 @@ fn erase_one(
                 Err(error) => Err(error),
             }
         }
-        None => erased(solstone_core_trash::erase_with(
+        None => erased(
             root,
-            kinds,
             id,
-            action,
-            page_surface(None),
-            Some(operation),
-            backups,
-        ))
+            solstone_core_trash::erase_with(
+                root,
+                kinds,
+                id,
+                action,
+                page_surface(None),
+                Some(operation),
+                backups,
+            ),
+        )
         .map(|()| vec![id.to_owned()]),
     })
 }
 
 /// An item that is no longer in the trash when its erase comes was erased
-/// with one it needed or that held it: what erase asked for.
-fn erased(result: Result<(), TrashError>) -> Result<(), TrashError> {
+/// with one it needed or that held it: what erase asked for. One that waits for
+/// its recording to be free is on its way out: nothing recovers it any more,
+/// and the trash's next sweep finishes it.
+fn erased(root: &Path, id: &str, result: Result<(), TrashError>) -> Result<(), TrashError> {
     match result {
         Err(TrashError::NotInTrash) => Ok(()),
+        Err(TrashError::Io(reason))
+            if reason == solstone_core_retention::let_go::RECORDING_BUSY
+                && solstone_core_trash::item(root, id)
+                    .ok()
+                    .flatten()
+                    .is_some_and(|item| item.state == solstone_core_trash::State::Erasing) =>
+        {
+            Ok(())
+        }
         result => result,
     }
 }
@@ -1828,6 +1843,53 @@ mod tests {
                 assert!(goes.is_none_or(|id| !waits(&id) && leaves_backups(&id) == backups));
                 assert!(stays.is_none_or(|id| waits(&id) && !leaves_backups(&id)));
             }
+        }
+    }
+
+    /// Something else has the recording, such as an offload. The erase was
+    /// accepted and finishes by itself, so nothing says that it failed.
+    #[tokio::test]
+    async fn an_erase_that_waits_for_its_recording_is_not_a_failed_one() {
+        use solstone_core_journal_io::{JournalRoot, activity::ActivityLease};
+        for act in ["erase", "empty"] {
+            let temp = journal();
+            let root = temp.path();
+            let item = trash_original(root, "audio.flac");
+            // Only an original that may have been uploaded waits.
+            let line = json!({
+                "event_kind": "offload_archive_v2", "schema_version": 2, "time": 1,
+                "day": "20260731", "stream": "field", "segment": "090000_300",
+                "segment_dir": "090000_300", "layout": "named",
+                "journal_id": "native-root-v1:unix:0000000000000001:0000000000000002",
+                "manifest_id": "noted-upload", "repository_id": "f".repeat(64),
+                "snapshot_id": "a".repeat(64),
+                "files": [{"witness_id": "witness", "name": "audio.flac", "bytes": 3,
+                           "sha256": "b".repeat(64), "archive_path": "/stage/audio.flac",
+                           "processing": {"record": null, "has_analysis_row": true}}],
+            });
+            fs::create_dir_all(root.join("health/offload")).unwrap();
+            fs::write(
+                root.join("health/offload/20260731.jsonl"),
+                format!("{line}\n"),
+            )
+            .unwrap();
+            let journal = std::sync::Arc::new(JournalRoot::open(root).unwrap());
+            let busy = ActivityLease::try_acquire(journal).unwrap();
+            let answer = post(root, act, json!({"ids": [item]})).await;
+            assert_eq!(answer["failed"], json!([]), "{act}: {answer}");
+            assert_eq!(answer["done"], json!([item]), "{act}: {answer}");
+            let state = || solstone_core_trash::item(root, &item).unwrap();
+            assert_eq!(state().unwrap().state, State::Erasing, "{act}");
+            // Whatever else stops an erase part way is still a failure.
+            let stopped = Err(TrashError::Io("no space left".to_owned()));
+            assert!(erased(root, &item, stopped).is_err(), "{act}");
+
+            drop(busy);
+            let swept = solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+                solstone_core_trash::sweep(root, kinds, jiff::Timestamp::now())
+            });
+            assert_eq!(swept.failed, Vec::<String>::new(), "{act}");
+            assert!(state().is_none(), "{act}");
         }
     }
 

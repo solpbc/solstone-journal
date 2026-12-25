@@ -113,7 +113,9 @@ pub fn save_hosted_binding(journal: &Path, binding: &HostedBinding) -> Result<()
             ..JsonWriteOptions::default()
         },
     )
-    .map_err(|_| BackupError::HostedWrite)
+    .map_err(|_| BackupError::HostedWrite)?;
+    crate::forget_turn_off_proof(journal);
+    Ok(())
 }
 
 pub fn delete_hosted_binding(journal: &Path) -> Result<(), BackupError> {

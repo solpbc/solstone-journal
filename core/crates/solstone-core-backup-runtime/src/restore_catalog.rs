@@ -164,7 +164,9 @@ fn nested_photo_recording(root: &str, candidate: &str) -> bool {
         && solstone_core_processing_record::media::independent_recording(std::path::Path::new(file))
 }
 
-fn journal_snapshot(entry: &Map<String, Value>) -> Result<JournalSnapshot, CatalogError> {
+pub(crate) fn journal_snapshot(
+    entry: &Map<String, Value>,
+) -> Result<JournalSnapshot, CatalogError> {
     let id = entry
         .get("id")
         .and_then(Value::as_str)

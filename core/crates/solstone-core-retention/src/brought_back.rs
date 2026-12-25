@@ -8,7 +8,7 @@
 //! be the only one, so a turn-off asks its owner before it deletes the backup.
 
 use std::cell::RefCell;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -84,6 +84,8 @@ pub struct BroughtBack<'a> {
     root: &'a Arc<JournalRoot>,
     catalog: &'a JournalCatalog,
     size: Box<Size<'a>>,
+    /// Lines whose file is known not to be here, by witness.
+    not_here: BTreeSet<String>,
     days: RefCell<BTreeMap<&'a str, Vec<Segment>>>,
 }
 
@@ -97,8 +99,16 @@ impl<'a> BroughtBack<'a> {
             root,
             catalog,
             size: Box::new(size),
+            not_here: BTreeSet::new(),
             days: RefCell::default(),
         }
+    }
+
+    /// With lines whose file isn't here and isn't missed: the backup doesn't have
+    /// it either, or its owner let go of it.
+    #[must_use]
+    pub fn without(self, not_here: BTreeSet<String>) -> Self {
+        Self { not_here, ..self }
     }
 
     fn segments(&self) -> impl Iterator<Item = &'a SegmentCatalog> + use<'a> {
@@ -139,12 +149,17 @@ impl<'a> BroughtBack<'a> {
 
     /// Whether the owner, a setting or an import removed the recording here after
     /// `left`, in Unix seconds. Offload removes one because the backup has it.
-    fn removed_since(&self, line: &Line<'a>, left: u64) -> bool {
+    /// The log here speaks of the original that was here, so it answers for a copy
+    /// only if that one `came_back`.
+    fn removed_since(&self, line: &Line<'a>, left: u64, came_back: bool) -> bool {
         let Some(path) = self.recording(line) else {
             return false;
         };
         if matches!(owner_deletion_state(&path), Ok(OwnerDeletionState::Deleted)) {
             return true;
+        }
+        if !came_back {
+            return false;
         }
         original_deletions(&path)
             .get(&line.witness.file.name)
@@ -177,6 +192,11 @@ impl<'a> BroughtBack<'a> {
             .filter(|line| same_file(line.witness, copy.witness))
             .last()
             .unwrap_or(*copy);
+        // It says nothing of an older upload then, and neither does the log here:
+        // both can be of another recording that came to this place since.
+        if self.not_here.contains(newest.id()) {
+            return false;
+        }
         let (newest_file, file) = (&newest.witness.file, &copy.witness.file);
         // Only the size of what is here is known. A later upload of the same size
         // with something else in it leaves nothing to tell the two apart by.
@@ -191,12 +211,13 @@ impl<'a> BroughtBack<'a> {
             // The reader has already looked for this one.
             return true;
         }
-        let left = segment
-            .former
-            .iter()
-            .find(|former| former.witness.witness_id == line.id())
-            .map_or(u64::MAX, |former| former.left);
-        can_tell && self.holds(line) || self.removed_since(line, left)
+        let former = |line: &Line<'a>| {
+            let mut former = segment.former.iter();
+            former.find(|former| former.witness.witness_id == line.id())
+        };
+        let left = former(line).map_or(u64::MAX, |former| former.left);
+        let came_back = former(copy).is_some_and(|former| former.came_back);
+        can_tell && self.holds(line) || self.removed_since(line, left, came_back)
     }
 }
 

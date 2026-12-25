@@ -4,6 +4,7 @@
 //! Archive history and fresh retained catalog coverage. Historical records and
 //! decoded models describe storage; they do not authorize removal.
 
+use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::path::Path;
 use std::sync::Arc;
@@ -171,6 +172,9 @@ pub struct SegmentCatalog {
     pub stream: String,
     pub segment: String,
     pub history: Vec<ArchiveManifest>,
+    /// When each upload in `history` was recorded, by its id: Unix seconds,
+    /// from the lines themselves.
+    pub uploaded: BTreeMap<String, u64>,
     pub restores: Vec<RestoreOperation>,
     pub restore_bindings: Vec<LegacyRestoreBinding>,
     pub legacy_restores: Vec<LegacyRestoreOperation>,
@@ -188,6 +192,9 @@ pub struct FormerCopy {
     pub uploaded: u64,
     /// The last line that took it out of `active`, or that restored it again.
     pub left: u64,
+    /// Whether a restore brought it back. One that was only replaced can be of
+    /// another recording than the one that is at its place now.
+    pub came_back: bool,
 }
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct DayCatalog {
@@ -421,6 +428,7 @@ pub mod codec {
                 witness: self.witness,
                 uploaded: self.time,
                 left,
+                came_back: false,
             }
         }
     }
@@ -435,6 +443,7 @@ pub mod codec {
             for copy in &mut self.catalog.former {
                 if copy.witness.witness_id == witness_id {
                     copy.left = copy.left.max(time);
+                    copy.came_back = true;
                 }
             }
         }
@@ -787,6 +796,9 @@ pub mod codec {
                         Vec::new()
                     };
                 manifests.insert(archive.manifest_id.clone());
+                fold.catalog
+                    .uploaded
+                    .insert(archive.manifest_id.clone(), time);
                 for witness in &archive.files {
                     witnesses.insert(witness.witness_id.clone());
                     let replaced = fold.active.insert(
@@ -820,6 +832,62 @@ pub mod codec {
                     fold.catalog
                 })
                 .collect(),
+        }
+    }
+}
+
+/// Where the ledger of `day` is.
+pub fn ledger_path(journal: &Path, day: &str) -> std::path::PathBuf {
+    journal.join("health/offload").join(format!("{day}.jsonl"))
+}
+// A missing optional store is empty; a non-directory, symlink or IO failure is unknown.
+pub fn ledger_directory(journal: &Path) -> Result<bool, std::path::PathBuf> {
+    for dir in [
+        journal.to_path_buf(),
+        journal.join("health"),
+        journal.join("health/offload"),
+    ] {
+        match std::fs::symlink_metadata(&dir) {
+            Ok(meta) if meta.is_dir() => {}
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound && dir != journal => {
+                return Ok(false);
+            }
+            _ => return Err(dir),
+        }
+    }
+    Ok(true)
+}
+/// What the ledger of one day says. One that can't be read says so.
+pub fn catalog_day(journal: &Path, day: &str) -> Result<DayCatalog, String> {
+    if !valid_day(day) {
+        return Err("day must be in YYYYMMDD format".into());
+    }
+    let mut result = DayCatalog {
+        day: day.into(),
+        ..Default::default()
+    };
+    match ledger_directory(journal) {
+        Ok(false) => return Ok(result),
+        Err(dir) => {
+            result.unreadable_ledgers.push(dir.display().to_string());
+            return Ok(result);
+        }
+        Ok(true) => {}
+    }
+    let file = ledger_path(journal, day);
+    match std::fs::symlink_metadata(&file) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(result),
+        Ok(meta) if meta.is_file() => {}
+        _ => {
+            result.unreadable_ledgers.push(file.display().to_string());
+            return Ok(result);
+        }
+    }
+    match std::fs::read(&file) {
+        Ok(bytes) => Ok(fold_lines(day, &bytes)),
+        Err(_) => {
+            result.unreadable_ledgers.push(file.display().to_string());
+            Ok(result)
         }
     }
 }

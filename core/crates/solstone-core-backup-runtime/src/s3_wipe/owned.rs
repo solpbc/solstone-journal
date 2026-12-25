@@ -196,17 +196,18 @@ fn list(
     }
 }
 
-/// What the storage lists where this backup keeps its snapshots, by name. It
-/// needs nothing of the backup's own, which a wipe that was cut short can leave
-/// too little of for restic to open.
+/// What the storage lists in one folder of this backup, by name, or in all of it
+/// for an empty `folder`. It needs nothing of the backup's own, which a wipe that
+/// was cut short can leave too little of for restic to open.
 #[cfg(not(target_os = "ios"))]
-pub(crate) fn snapshot_names(
+pub(crate) fn names_in(
     operation: &TeardownOperation,
     binding: &HostedBinding,
     credentials: &S3Credentials,
+    folder: &str,
 ) -> Result<BTreeSet<String>, TeardownRemoteRefusal> {
     check_endpoint(credentials)?;
-    let prefix = format!("{}/snapshots/", binding.prefix.trim_end_matches('/'));
+    let prefix = format!("{}/{folder}", binding.prefix.trim_end_matches('/'));
     let keys = list(&prefix, &mut Default::default(), |query| {
         let signer = Signer {
             credentials,

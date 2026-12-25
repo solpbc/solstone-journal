@@ -88,6 +88,34 @@ pub fn journal_root(journal: &Path) -> Option<String> {
     Some(crate::restic_paths::restic_tree_path(&resolved))
 }
 
+/// Whether a search read everything. `restic find` exits 0 when it couldn't read
+/// a snapshot or a folder, and says so on the side.
+pub(crate) fn searched_all(output: &crate::runner::ResticResult) -> bool {
+    ["Ignoring", "Unable to load"]
+        .iter()
+        .all(|word| !output.stderr.contains(word) && !output.stdout.contains(word))
+}
+
+/// A search pattern for just this path. What a pattern gives a meaning matches any
+/// one character, so it can find a file whose name differs in that one.
+pub fn pattern_for(path: &str) -> String {
+    path.replace(['*', '?', '[', ']', '\\'], "?")
+}
+
+/// Runs of patterns short enough for one command line everywhere.
+pub fn by_length(patterns: &[String]) -> impl Iterator<Item = &[String]> {
+    const LONGEST: usize = 16_000;
+    let mut length = 0;
+    patterns.chunk_by(move |_, next| {
+        length += next.len();
+        let fits = length < LONGEST;
+        if !fits {
+            length = 0;
+        }
+        fits
+    })
+}
+
 /// Where a setup restore records the place its snapshot came from. In
 /// `config/`, so it is backed up and a later whole-journal restore keeps it.
 pub const ORIGINS_FILE: &str = "config/backup-origins.json";
@@ -428,10 +456,7 @@ impl Destination {
     /// folder: it says so on the side, and that is a failed search.
     fn find(&self, services: &BackupServices<'_>, args: Vec<String>) -> Result<Vec<Value>, String> {
         let output = self.read(services, args, true, FIND_TIMEOUT_SECONDS)?;
-        if ["Ignoring", "Unable to load"]
-            .iter()
-            .any(|word| output.stderr.contains(word) || output.stdout.contains(word))
-        {
+        if !searched_all(&output) {
             return Err("unreadable_search".into());
         }
         match output.json {

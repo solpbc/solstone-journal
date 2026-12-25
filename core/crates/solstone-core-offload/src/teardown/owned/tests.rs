@@ -30,6 +30,9 @@ use solstone_core_journal_io::media::ActivityCarrierRetirementEffect;
 #[cfg(any(feature = "full-tests", target_os = "android"))]
 use solstone_core_journal_io::media::{Confirmation, Durability};
 
+#[cfg(feature = "full-tests")]
+mod hosted_end;
+
 struct TestClock(AtomicI64);
 impl Clock for TestClock {
     fn now_unix(&self) -> i64 {
@@ -247,13 +250,13 @@ fn backup_only_media_refuses_before_any_remote_or_config_effect() {
     use solstone_core_backup_runtime::teardown_admission::{
         TeardownAdmissionRefusal, TeardownCarrierRefusal,
     };
-    for case in ["absent", "unbound", "resized"] {
+    // One that isn't here at all is looked for in the storage first.
+    for case in ["unbound", "resized"] {
         let journal = OperatedJournal::new();
         let local = journal.archive(case != "unbound");
         match case {
             "unbound" => fs::write(&local, b"abc").unwrap(),
-            "resized" => fs::write(&local, b"different local bytes").unwrap(),
-            _ => {}
+            _ => fs::write(&local, b"different local bytes").unwrap(),
         }
         let before = journal.effects();
         let local_before = fs::read(&local).ok();
@@ -369,6 +372,12 @@ struct HostedStorage {
     rows: BTreeMap<String, serde_json::Value>,
     /// A snapshot that arrives while restic lists them.
     arrives: Option<String>,
+    /// The storage's own id, when it isn't the one the record gives.
+    id: Option<String>,
+    /// Files in its backups of the journal: the snapshot, and where.
+    files: Vec<(String, String)>,
+    /// Keys that no longer open it.
+    refused_keys: BTreeSet<String>,
     /// Another copy of the journal has the backup.
     taken_over: bool,
     /// How often credentials were asked for, and what restic was.
@@ -393,8 +402,14 @@ impl solstone_core_backup_runtime::runner::ToolRunner for Opens {
         if let Some(id) = storage.arrives.take() {
             storage.keys.insert(format!("owner/snapshots/{id}"));
         }
+        let password = &request.env[std::ffi::OsStr::new("RESTIC_PASSWORD")];
+        let refused = storage.refused_keys.contains(password.to_str().unwrap());
+        let words = || -> Vec<String> {
+            let words = request.argv.iter().map(|word| word.to_str().unwrap());
+            words.map(str::to_owned).collect()
+        };
         let (returncode, stdout) = match command {
-            _ if storage.named("keys/").is_empty() => (12, String::new()),
+            _ if refused || storage.named("keys/").is_empty() => (12, String::new()),
             _ if !storage.keys.contains("owner/config") => (10, String::new()),
             "snapshots" => {
                 let ids = ids.iter().filter(|id| id.len() == 64);
@@ -411,6 +426,15 @@ impl solstone_core_backup_runtime::runner::ToolRunner for Opens {
                 });
                 (0, serde_json::Value::from_iter(backups).to_string())
             }
+            "cat" if request.argv[1] == "config" => {
+                let id = storage.id.clone().unwrap_or_else(|| "c".repeat(64));
+                (0, json!({"version":2, "id":id}).to_string())
+            }
+            "cat" => {
+                let file = json!({"name":"clip.webm", "type":"file", "size":3, "content":["ab"]});
+                (0, json!({"nodes":[file]}).to_string())
+            }
+            "find" => (0, super::own_storage_tests::found(&storage.files, &words())),
             other => panic!("unexpected call: {other}"),
         };
         Ok(solstone_core_backup_runtime::runner::ToolOutput {

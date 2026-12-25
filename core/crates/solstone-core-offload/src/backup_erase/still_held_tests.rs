@@ -137,12 +137,17 @@ impl ToolRunner for StandIn {
                 .uses
                 .iter()
                 .partition(|(_, path, _)| still_in_trash(&request, path));
+            // One that was rewritten answers to its first id too.
+            let first = |snapshot: char| {
+                let mut rows = self.snapshots.iter();
+                let row = rows.find(|row| row["id"] == json!(id(snapshot)));
+                row.and_then(|row| row["original"].as_str()?.chars().next())
+            };
             let all_taken = !self.uses.is_empty()
                 && elsewhere.iter().all(|(snapshot, path, _)| {
                     let requests = self.requests.borrow();
-                    requests
-                        .iter()
-                        .any(|request| takes(request, *snapshot, path))
+                    let mut names = [Some(*snapshot), first(*snapshot)].into_iter().flatten();
+                    names.any(|name| requests.iter().any(|request| takes(request, name, path)))
                 });
             let in_use = if self.in_no_backup || all_taken {
                 0
@@ -948,6 +953,8 @@ fn an_uploaded_zip_that_may_hold_it_is_said_to() {
 }
 
 const ORIGINAL: &str = "chronicle/20261101/macbook/090000_300/audio.m4a";
+/// Its recording's log.
+const LOG: &str = "chronicle/20261101/macbook/090000_300/events.jsonl";
 const SOUND: &str = "sound";
 
 /// The folder a restore set an original aside in, and where it was before.
@@ -1004,6 +1011,9 @@ impl Case {
         let text = fs::read_to_string(&written).unwrap().replace(&item, "t1");
         fs::remove_file(written).unwrap();
         fs::write(entries.join("t1.json"), text).unwrap();
+        // The recording's log names the item too.
+        let log = fs::read_to_string(self.journal().join(LOG)).unwrap();
+        self.write(LOG, &log.replace(&item, "t1"));
     }
 
     /// Say these are the folders the erase took.
@@ -1188,11 +1198,45 @@ impl Case {
         self.write("health/offload/20261101.jsonl", &ledger);
     }
 
+    /// Say that a version which notes what an approval removes made the upload,
+    /// here and of this very sound. Then the erase can show who let go of it.
+    fn noted(&self) {
+        let ledger = self.journal().join("health/offload/20261101.jsonl");
+        let mut line: Value =
+            serde_json::from_str(fs::read_to_string(&ledger).unwrap().trim_end()).unwrap();
+        let root = solstone_core_journal_io::JournalRoot::open(&self.journal()).unwrap();
+        let sound = solstone_core_journal_io::media::digest_reader(&mut SOUND.as_bytes()).unwrap();
+        line["manifest_id"] = json!("noted-manifest");
+        line["journal_id"] = json!(root.identity().observation_id());
+        line["files"][0]["sha256"] = json!(sound.sha256);
+        fs::write(ledger, format!("{line}\n")).unwrap();
+        let line = uploaded_here(&self.journal(), "noted-manifest");
+        self.write(LOG, &format!("{line}\n"));
+    }
+
+    /// One more line at the end of the recording's log.
+    fn say(&self, row: &Value) {
+        let text = fs::read_to_string(self.journal().join(LOG)).unwrap();
+        self.write(LOG, &format!("{text}{row}\n"));
+    }
+
     /// The backup `b` has it where the journal had it.
     fn backed_up(&mut self) {
         let path = format!("{}/{ORIGINAL}", self.root());
         self.storage.uses.push(('b', path, PIECES.to_vec()));
     }
+}
+
+/// The line in the recording's log that says an upload is of it.
+fn uploaded_here(journal: &Path, manifest_id: &str) -> Value {
+    use solstone_core_journal_io::{JournalRoot, media::MediaDirectory};
+    let folder = Path::new(LOG).parent().unwrap();
+    fs::create_dir_all(journal.join(folder)).unwrap();
+    let root = std::sync::Arc::new(JournalRoot::open(journal).unwrap());
+    let here = MediaDirectory::open(std::sync::Arc::clone(&root), folder).unwrap();
+    json!({"tract": "retention", "event": "original_uploaded", "ts": 1, "manifest_id": manifest_id,
+           "journal_id": root.identity().observation_id(), "folder": here.identity(),
+           "files": [{"name": "audio.m4a", "witness_id": "witness"}]})
 }
 
 /// The record names an upload by its file's name, which another file can have
@@ -1274,6 +1318,104 @@ fn an_upload_that_may_hold_an_erased_original_stays_and_the_owner_is_told() {
             if (asked, outcome.as_deref()) != (gone, Some(wanted)) {
                 wrong.push(format!("{name}, {in_a_backup}: {asked}, {outcome:?}"));
             }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// The erase says which uploads nobody depends on any more. Those go with it,
+/// also from an archive that another erase has given another id since.
+#[test]
+fn an_upload_its_owner_let_go_of_leaves_with_the_original() {
+    let mut wrong = Vec::new();
+    for (letter, noted) in [('c', true), ('d', true), ('c', false), ('d', false)] {
+        for in_a_backup in [true, false] {
+            let mut case = Case::new();
+            case.uploaded(Some((letter, OLD)), true, false);
+            if noted {
+                case.noted();
+            }
+            case.erase_original();
+            if in_a_backup {
+                case.backed_up();
+            }
+            case.storage.in_no_backup = !in_a_backup;
+            case.run();
+            let requests = case.requests();
+            let asked = requests
+                .iter()
+                .any(|asked| takes(asked, 'c', STAGED) || takes(asked, 'd', STAGED));
+            let wanted = if noted {
+                "BackupErase"
+            } else {
+                "BackupErasePartly"
+            };
+            let outcome = case.outcome();
+            if (asked, outcome.as_deref()) != (noted, Some(wanted)) {
+                wrong.push(format!(
+                    "{letter}, {noted}, {in_a_backup}: {asked}, {outcome:?}"
+                ));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// A run finds the entry later. Whatever may have come to depend on the upload
+/// since, or can't be told, leaves it there, and the owner is told.
+#[test]
+fn an_upload_let_go_of_stays_once_something_may_depend_on_it() {
+    let row = |event: &str, more: Value| {
+        let mut row = json!({"tract": "retention", "event": event, "ts": 2, "name": "audio.m4a"});
+        let fields = row.as_object_mut().unwrap();
+        fields.extend(more.as_object().unwrap().clone());
+        row
+    };
+    type Change<'a> = &'a dyn Fn(&mut Case);
+    let since: &[(&str, Change)] = &[
+        ("an approval's line", &|case| {
+            case.say(&row(
+                "original_offloading",
+                json!({"manifest_id": "noted-manifest", "witness_id": "witness"}),
+            ));
+        }),
+        ("an older version's offload", &|case| {
+            case.say(&row(
+                "original_deleted",
+                json!({"class": "offload_raw_release"}),
+            ));
+        }),
+        ("another item's erase", &|case| {
+            let text = fs::read_to_string(case.journal().join(LOG)).unwrap();
+            let mut rows: Vec<Value> = text
+                .lines()
+                .map(|line| serde_json::from_str(line).unwrap())
+                .collect();
+            for row in &mut rows {
+                if row["event"] == "original_erased" {
+                    row["item"] = json!("another");
+                }
+            }
+            let text: String = rows.iter().map(|row| format!("{row}\n")).collect();
+            case.write(LOG, &text);
+        }),
+        ("a line nobody can read", &|case| {
+            case.say(&json!("not a row"))
+        }),
+    ];
+    let mut wrong = Vec::new();
+    for (name, change) in since {
+        let mut case = Case::new();
+        case.uploaded(Some(('c', OLD)), true, false);
+        case.noted();
+        case.erase_original();
+        change(&mut case);
+        case.run();
+        let requests = case.requests();
+        let asked = requests.iter().any(|asked| takes(asked, 'c', STAGED));
+        let outcome = case.outcome();
+        if (asked, outcome.as_deref()) != (false, Some("BackupErasePartly")) {
+            wrong.push(format!("{name}: {asked}, {outcome:?}"));
         }
     }
     assert!(wrong.is_empty(), "{wrong:#?}");

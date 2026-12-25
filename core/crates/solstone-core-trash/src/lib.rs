@@ -3072,8 +3072,9 @@ fn all_items(journal: &Path) -> Result<Vec<Item>, TrashError> {
     })
 }
 
-/// Every item, for a reader whose answer must not miss one.
-fn every_item(journal: &Path) -> Result<Vec<Item>, TrashError> {
+/// Every item whatever its state, for a reader whose answer must not miss one:
+/// an unreadable record is an error.
+pub fn every_item(journal: &Path) -> Result<Vec<Item>, TrashError> {
     items_read(journal, |_, error| Err(error))
 }
 

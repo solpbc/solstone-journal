@@ -59,6 +59,9 @@ pub const COPY_EXCLUDES: &[&str] = &[
     // Local obligation: what an erase left for the backup to remove. A copy or
     // restore must not bring the list back, nor the names it holds.
     "health/backup-erase",
+    // What a hosted turn-off had shown of this computer's setup before it
+    // deleted anything. It can end only the turn-off that saved it.
+    "health/hosted-turn-off.json",
     "health/!solstone-claim-00000000-*",
     "health/brain.log",
     "health/brain-fingerprint.key",

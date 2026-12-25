@@ -51,6 +51,7 @@ const SOURCES: &[(&str, &str)] = &[
     ("grouped", include_str!("../src/grouped.rs")),
     ("layout", include_str!("../src/layout.rs")),
     ("leftovers", include_str!("../src/leftovers.rs")),
+    ("let_go", include_str!("../src/let_go.rs")),
     ("logs", include_str!("../src/logs.rs")),
     ("made_from", include_str!("../src/made_from.rs")),
     ("marks", include_str!("../src/marks.rs")),

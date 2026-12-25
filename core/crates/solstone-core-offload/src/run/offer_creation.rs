@@ -163,6 +163,8 @@ mod native {
         archive_catalog::{ArchiveManifest, ArchiveWitness, JournalCatalog, codec::Event},
         archive_offer::ObservedOffloadGroup,
         archive_proof::{ArchiveFileProof, OffloadProof},
+        layout::segment_rel_with_layout,
+        let_go::{NOTED, RecordingLog, note_uploaded},
         mark_mutation::BoundMutationOutcome,
         marks::{Register, RemovalClass},
         receipt::Target,
@@ -497,7 +499,7 @@ mod native {
     fn reusable(
         catalog: &JournalCatalog,
         group: &ObservedOffloadGroup,
-        root: &JournalRoot,
+        root: &Arc<JournalRoot>,
         repository: &str,
     ) -> Result<Option<(OffloadProof, OffloadProof)>, OffloadCreationRefusal> {
         let mut manifests = catalog
@@ -555,15 +557,37 @@ mod native {
         {
             return Ok(None);
         }
+        // An upload of the recording that was at this place before isn't one to
+        // depend on, and neither is one of an original its owner erased: both
+        // may be on their way out, whatever bytes are here now.
+        let target = &group.selection().target;
+        let recording = segment_rel_with_layout(
+            &target.day,
+            &target.stream,
+            &target.dir,
+            group.selection().layout,
+        );
+        let log = RecordingLog::read(root, &recording);
+        if !proof
+            .files
+            .iter()
+            .all(|file| log.may_serve(&file.name, &proof.manifest_id, &file.witness_id))
+        {
+            return Ok(None);
+        }
         Ok(Some((proof, complete)))
     }
 
-    fn identifier(used: &mut BTreeSet<String>) -> Result<String, OffloadCreationRefusal> {
+    /// A new id that starts with `kind`. The whole id is what can't be taken.
+    fn identifier(
+        kind: &str,
+        used: &mut BTreeSet<String>,
+    ) -> Result<String, OffloadCreationRefusal> {
         let mut bytes = [0; 32];
         getrandom::fill(&mut bytes).map_err(|_| OffloadCreationRefusal::Entropy)?;
-        let id = bytes
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
+        let hex = bytes.iter().map(|byte| format!("{byte:02x}"));
+        let id = std::iter::once(kind.to_owned())
+            .chain(hex)
             .collect::<String>();
         if !used.insert(id.clone()) {
             return Err(OffloadCreationRefusal::Entropy);
@@ -739,7 +763,7 @@ mod native {
                     .discover_owned_snapshot(&snapshot.snapshot_id, &source)
                     .map_err(OffloadCreationRefusal::Readback)?;
                 files.push(ArchiveFileProof {
-                    witness_id: identifier(&mut used)?,
+                    witness_id: identifier("", &mut used)?,
                     name: file.name().into(),
                     bytes: file.observation().digest.size,
                     sha256: file.observation().digest.sha256.clone(),
@@ -749,7 +773,7 @@ mod native {
             }
             let proof = OffloadProof {
                 journal_id: read.journal_root().identity().observation_id(),
-                manifest_id: identifier(&mut used)?,
+                manifest_id: identifier(NOTED, &mut used)?,
                 target: group.selection().target.clone(),
                 layout: group.selection().layout,
                 repository_id: snapshot.repository_id.clone(),
@@ -818,9 +842,21 @@ mod native {
             let accepted = result
                 .as_ref()
                 .is_ok_and(|receipt| durable(receipt, write.reused));
+            let appended = result.as_ref().is_ok_and(|receipt| {
+                matches!(receipt.effect(), LedgerWriteEffect::Appended { .. })
+            });
             resources.ledger.push(result);
             if !accepted {
                 return Err(OffloadCreationRefusal::Ledger);
+            }
+            // Only an upload that this run put on record is said to be of this
+            // recording, never one that is used again. Without the line it can't
+            // be approved, so its offer does no harm, and the next run uploads
+            // again.
+            if appended && let Err(error) = note_uploaded(root, &write.proof, now.as_millisecond())
+            {
+                let target = &write.proof.target;
+                log::warn!("{}/{}: {error}", target.day, target.dir);
             }
         }
         Ok(())
