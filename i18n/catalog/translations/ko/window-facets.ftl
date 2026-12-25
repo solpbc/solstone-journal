@@ -20,7 +20,7 @@ journal.setup.recovery.check = 복원 상태 확인
 
 journal.setup.recovery.checking = 복원 상태 확인 중…
 
-journal.setup.recovery.continue = 복원 계속하기
+journal.setup.recovery.continue = 복원 계속
 
 journal.setup.recovery.credentials.incomplete = 저장소 자격 증명 두 가지를 모두 입력하세요.
 
@@ -50,7 +50,7 @@ journal.setup.recovery.stop = 복원 중지
 
 journal.setup.recovery.stop.unread = 중지 결과를 읽지 못했습니다. 복원 상태를 확인하세요.
 
-journal.setup.recovery.unavailable = 복원 기록을 사용할 수 없어서 내 저널이 준비되지 않았습니다. 도움을 받으시고, 그때까지 백업은 그대로 두세요. 내 저널의 유일한 사본이 백업에 들어 있을 수 있습니다.
+journal.setup.recovery.unavailable = 복원 기록을 사용할 수 없어서 내 저널이 준비되지 않았습니다. 도움을 받고, 그때까지 백업은 그대로 두세요. 내 저널의 유일한 사본이 백업에 들어 있을 수 있습니다.
 
 journal.setup.recovery.unfinished = 복원이 끝나지 않았습니다. 계속하려면 복구 키를 입력하세요.
 
@@ -58,7 +58,7 @@ journal.setup.recovery.unfinished.storage = 복원이 끝나지 않았습니다.
 
 journal.window.access.notice.removed.body = 더 이상 접근할 수 없습니다.
 
-journal.window.access.notice.still.body = 아직 접근할 수 있습니다.
+journal.window.access.notice.still.body = 여전히 접근할 수 있습니다.
 
 journal.window.atmosphere.account = Atmosphere 로그인 정보 설정
 
@@ -136,15 +136,15 @@ journal.window.atmosphere.confirm.card3.title.offline = 내 저널이 오프라�
 
 journal.window.atmosphere.confirm.card4.details.p1 = solstone.me에서는 sol pbc가 릴레이 호스트와 DNS 영역을 운영합니다. 릴레이는 네트워크 주소, 시점, 트래픽 크기, 서버 호스트 이름을 볼 수 있으며, 지나가는 암호화된 HTTPS 트래픽은 읽을 수 없습니다.
 
-journal.window.atmosphere.confirm.card4.details.p2 = sol pbc는 생성된 서버 주소의 인증서 발급을 내 저널의 Let's Encrypt 계정 키로 한정하는 DNS 고정을 공개합니다. 그래도 solstone.me DNS 영역을 제어하면 그 고정을 바꾸고 다른 인증서를 받을 수 있으며, 공개 인증서는 인증서 투명성 로그에 영구적인 항목을 남깁니다.
+journal.window.atmosphere.confirm.card4.details.p2 = sol pbc는 생성된 서버 주소의 인증서 발급을 내 저널의 Let's Encrypt 계정 키로 한정하는 DNS 고정을 공개합니다. 그래도 solstone.me DNS 영역의 제어권이 있으면 그 고정을 바꾸고 다른 인증서를 발급받을 수 있으며, 공개 인증서는 인증서 투명성 로그에 영구적인 항목을 남깁니다.
 
-journal.window.atmosphere.confirm.card4.details.p3 = 선택한 @name.solstone.me 핸들의 경우, sol pbc는 그 이름을 내 영구 ID에 연결하는 공개 DNS TXT 레코드를 공개합니다. sol pbc는 이름 규칙 위반, 확인된 악용, 기만 또는 침해, 법적 절차가 있을 때만 solstone.me 핸들을 철회하며, 법이 허용하는 경우 이를 알리고 이의를 제기할 수 있게 합니다. 핸들을 다른 사람에게 절대 넘기지 않습니다. 직접 소유한 도메인에서는 그 TXT 레코드를 내 DNS 호스트에서 직접 공개하고 제거합니다.
+journal.window.atmosphere.confirm.card4.details.p3 = 선택한 @name.solstone.me 핸들의 경우, sol pbc는 그 이름을 내 영구 ID에 연결하는 공개 DNS TXT 레코드를 공개합니다. sol pbc는 이름 규칙 위반, 확인된 악용, 기만 또는 침해, 법적 절차가 있을 때만 solstone.me 핸들을 철회하며, 법이 허용하는 경우 이를 알리고 이의를 제기할 수 있게 합니다. sol pbc는 핸들을 다른 사람에게 절대 넘기지 않습니다. 직접 소유한 도메인에서는 그 TXT 레코드를 내 DNS 호스트에서 직접 공개하고 제거합니다.
 
 journal.window.atmosphere.confirm.card4.details.p4 = 개인 데이터 서버는 내 저널 안에서 자체 저장소와 키를 가진 별도의 관리 프로세스로 실행됩니다. 일반 저널 기억은 분리되어 있으며 이 서버가 접근할 수 없습니다. 비공개 스페이스는 이를 받는 참여 호스트가 읽을 수 있습니다.
 
 journal.window.atmosphere.confirm.card4.details.summary = 보호 방식
 
-journal.window.atmosphere.confirm.card4.surface.sme = 내 저널은 자체 TLS 키를 갖고 있으며 서버를 로컬에서 실행합니다. solstone.me 릴레이는 읽을 수 없는 암호화된 바이트를 전달합니다. sol pbc는 암호화된 연결이 있었다는 사실을 볼 수 있으며, 내 로그인 정보와 이 서버 주소, 그리고 solstone.me 핸들이 있으면 그 핸들 사이의 연결 정보를 보유합니다.
+journal.window.atmosphere.confirm.card4.surface.sme = 내 저널은 자체 TLS 키를 갖고 있으며 서버를 로컬에서 실행합니다. solstone.me 릴레이는 암호화된 바이트를 전달하며 그 내용은 읽을 수 없습니다. sol pbc는 암호화된 연결이 있었다는 사실을 볼 수 있으며, 내 로그인 정보와 이 서버 주소, 그리고 solstone.me 핸들이 있으면 그 핸들 사이의 연결 정보를 보유합니다.
 
 journal.window.atmosphere.confirm.card4.surface.tunnel = sol pbc는 경로에 없습니다. https://{ $tunnel_host } 주소로 오는 Atmosphere 트래픽은 내 터널이 내 저널로 전달하며, 내 저널은 그 수신기에서 Atmosphere 요청에만 응답합니다.
 
@@ -180,7 +180,7 @@ journal.window.atmosphere.detach.confirm.commit = 서버를 분리하고 사용 
 
 journal.window.atmosphere.detach.confirm.keep = 서버 연결 유지
 
-journal.window.atmosphere.detach.confirm.reversibility = 이 자리에서 되돌릴 수 없습니다. 나중에 이 신원을 다시 실행하려면 저널 복구 키로 암호화된 서버 백업을 복원하세요. 분리해도 서비스 포털에서는 아무것도 바뀌지 않습니다.
+journal.window.atmosphere.detach.confirm.reversibility = 그대로 되돌릴 수 없습니다. 나중에 이 신원을 다시 실행하려면 저널 복구 키로 암호화된 서버 백업을 복원하세요. 분리해도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
 journal.window.atmosphere.detach.confirm.safe = 저널의 기억과 저장해 둔 암호화 백업은 그대로 유지됩니다. 중지된 서버 사본은 오래된 업데이트를 보내지 못하도록 사용이 종료된 상태로 디스크에 보관됩니다.
 
@@ -246,7 +246,7 @@ journal.window.atmosphere.existing.signin.note = 현재 호스트가 계속 관�
 
 journal.window.atmosphere.existing.signin.title = 지금 있는 곳에서 로그인
 
-journal.window.atmosphere.existing.title = 계정으로 무엇을 하시겠습니까?
+journal.window.atmosphere.existing.title = 계정을 어떻게 하시겠습니까?
 
 journal.window.atmosphere.expired = 확인이 만료되었거나 바뀐 내용이 있습니다. 세부 정보를 다시 검토하세요.
 
@@ -268,7 +268,7 @@ journal.window.atmosphere.handle.opt.domain.desc = alice.example처럼 이미 �
 
 journal.window.atmosphere.handle.opt.domain.title = 직접 소유한 도메인 사용
 
-journal.window.atmosphere.handle.opt.sme.desc = 내가 쓰는 문자로 선착순으로 정합니다. 내 저널이 오프라인일 때도 DNS에서 확인됩니다.
+journal.window.atmosphere.handle.opt.sme.desc = 사용하는 문자로 선착순 배정됩니다. 내 저널이 오프라인일 때도 DNS에서 확인됩니다.
 
 journal.window.atmosphere.handle.opt.sme.title = @name.solstone.me 선택
 
@@ -294,7 +294,7 @@ journal.window.atmosphere.invalid.domain = alice.example처럼 직접 소유한 
 
 journal.window.atmosphere.loading = Atmosphere 확인 중…
 
-journal.window.atmosphere.migrate.in.awaiting.activation = https://{ $server_host } 주소로의 전환이 서명되었으며, 끝내려면 아직 Atmosphere 서버를 켜야 합니다. 이전 호스트에 새 게시물을 올리지 마세요. 내 저널에서 전환을 마치세요.
+journal.window.atmosphere.migrate.in.awaiting.activation = https://{ $server_host } 주소로의 전환이 서명되었으며, 끝내려면 Atmosphere 서버를 마저 켜야 합니다. 이전 호스트에 새 게시물을 올리지 마세요. 내 저널에서 전환을 마치세요.
 
 journal.window.atmosphere.migrate.in.complete = 이전이 완료되었습니다. 영구 ID는 그대로입니다. Bluesky와 다른 Atmosphere 앱에서 https://{ $server_host } 주소로 다시 로그인하고, 필요하면 앱 비밀번호나 패스키를 설정하세요(이전 호스트에서 옮겨지지 않습니다).
 
@@ -302,9 +302,9 @@ journal.window.atmosphere.migrate.in.cta.activate = 전환 마치기
 
 journal.window.atmosphere.migrate.in.cta.resume = 전송 재개
 
-journal.window.atmosphere.migrate.in.leg.blobs = 미디어 복사 중({ $total } 중 { $synced })
+journal.window.atmosphere.migrate.in.leg.blobs = 미디어 복사 중({ $total }개 중 { $synced }개)
 
-journal.window.atmosphere.migrate.in.leg.plc = 서명된 이전을 이전 호스트에서 확인하는 중
+journal.window.atmosphere.migrate.in.leg.plc = 기존 호스트에서 서명된 이전을 확인하는 중
 
 journal.window.atmosphere.migrate.in.leg.repo = 저장소 레코드 복사 중
 
@@ -312,7 +312,7 @@ journal.window.atmosphere.migrate.in.safe = 서명된 최종 전환을 하기 �
 
 journal.window.atmosphere.migration.note = 내 서버에서 계속하세요. 초대 코드를 물으면 이 코드를 입력하세요. 이전을 승인하기 전에 게시물, 미디어, 스페이스가 거기에 있는지 확인하세요.
 
-journal.window.atmosphere.migration.open = 이전 계속하기
+journal.window.atmosphere.migration.open = 이전 계속
 
 journal.window.atmosphere.mismatch = 표시된 이름을 정확히 입력하세요.
 
@@ -356,7 +356,7 @@ journal.window.atmosphere.page.primer.p2.body = 소셜 계정을 다른 사람�
 
 journal.window.atmosphere.page.primer.p2.title = 내 저널이 내 신원을 담고 있습니다
 
-journal.window.atmosphere.page.primer.p3.body = 영구 ID는 내 것입니다. 원할 때 언제든 신원과 데이터를 받아 주는 다른 Atmosphere 호스트로 옮길 수 있습니다.
+journal.window.atmosphere.page.primer.p3.body = 영구 ID는 내 것입니다. 원할 때 언제든 전송을 받아 주는 다른 Atmosphere 호스트로 신원과 데이터를 옮길 수 있습니다.
 
 journal.window.atmosphere.page.primer.p3.title = 언제든 옮길 수 있는 내 것
 
@@ -402,7 +402,7 @@ journal.window.atmosphere.reach.tunnel.host.label = 공개 HTTPS 호스트 이�
 
 journal.window.atmosphere.reach.tunnel.host.placeholder = pds.alice.example
 
-journal.window.atmosphere.reach.tunnel.setup.body = 유효한 공개 HTTPS 인증서를 사용해 { $tunnel_host } 호스트의 443번 포트가 { $listener } 주소를 가리키게 하세요. 외부 터널이나 프록시에서 HTTPS 연결이 끝나면 그곳을 지나는 Atmosphere 트래픽을 읽을 수 있습니다. 직접 제어하는 컴퓨터에서 HTTPS 연결이 끝나게 한 다음 { $listener } 주소로 전달하세요.
+journal.window.atmosphere.reach.tunnel.setup.body = 유효한 공개 HTTPS 인증서를 사용해 { $tunnel_host } 호스트의 443번 포트가 { $listener } 주소를 가리키게 하세요. HTTPS 연결이 끝나는 외부 터널이나 프록시는 그곳을 지나는 Atmosphere 트래픽을 읽을 수 있습니다. 직접 제어하는 컴퓨터에서 HTTPS 연결이 끝나게 한 다음 { $listener } 주소로 전달하세요.
 
 journal.window.atmosphere.reach.tunnel.setup.summary = 터널이 내 저널을 가리키게 하는 방법
 
@@ -422,7 +422,7 @@ journal.window.atmosphere.restore.file = 내 저널 폴더에 있는 백업 파�
 
 journal.window.atmosphere.review.reason = 이 이름이 나에게 맞는 이유는 무엇입니까?
 
-journal.window.atmosphere.review.sent = 검토 요청 { $ticket }번을 받았습니다. 이름이 예약되어 있습니다. 예약 만료: { $deadline }.
+journal.window.atmosphere.review.sent = 검토 요청({ $ticket })을 받았습니다. 이름이 예약되어 있습니다. 예약 만료: { $deadline }.
 
 journal.window.atmosphere.running = 내 저널에서 서버가 실행 중입니다.
 
@@ -462,7 +462,7 @@ journal.window.atmosphere.transfer.code = 전송 코드 보기
 
 journal.window.atmosphere.transfer.empty = 대기 중인 전송 코드가 없습니다. 새 호스트나 전송 페이지에서 코드를 요청한 다음 다시 확인하세요.
 
-journal.window.atmosphere.transfer.warning = 영구 ID를 옮겨 달라고 직접 요청했고 새 호스트를 확인한 경우에만 이 코드를 입력하세요. 이 코드와 Atmosphere 계정에 접근할 수 있는 사람은 누구나 신원을 옮길 수 있습니다.
+journal.window.atmosphere.transfer.warning = 영구 ID를 옮겨 달라고 직접 요청했고 새 호스트를 확인한 경우에만 이 코드를 입력하세요. 이 코드를 가지고 있고 Atmosphere 계정에 접근할 수 있는 사람은 누구나 신원을 옮길 수 있습니다.
 
 journal.window.atmosphere.type.handle = 확인하려면 아래 이름을 입력하세요
 
@@ -480,7 +480,7 @@ journal.window.atmosphere.withdraw.name.confirm.commit = @{ $handle } 포기
 
 journal.window.atmosphere.withdraw.name.confirm.keep = @{ $handle } 유지
 
-journal.window.atmosphere.withdraw.name.confirm.reversibility = @{ $handle } 핸들을 포기하면 끝이며 되돌릴 수 없습니다. Atmosphere 앱에서 계속 나를 찾을 수 있도록 계정을 @{ $default_handle } 핸들로 되돌리거나 다른 핸들로 바꿀 수 있습니다.
+journal.window.atmosphere.withdraw.name.confirm.reversibility = @{ $handle } 핸들을 포기하면 취소하거나 되돌릴 수 없습니다. Atmosphere 앱에서 계속 나를 찾을 수 있도록 계정을 @{ $default_handle } 핸들로 되돌리거나 다른 핸들로 바꿀 수 있습니다.
 
 journal.window.atmosphere.withdraw.name.confirm.safe = 저널의 기억, 영구 ID, 게시물, 미디어, 스페이스는 그대로 유지됩니다. 이름을 포기해도 서비스 포털에서는 아무것도 바뀌지 않습니다.
 
@@ -853,7 +853,7 @@ journal.window.facets.activities.media.removed.note = 제거한 이미지는 내
 
 journal.window.facets.activities.media.removed.summary =
     { $quantity ->
-       *[other] { $count }개 제거됨
+       *[other] { $count }장 제거됨
     }
 
 journal.window.facets.activities.media.restore.error = 그 이미지를 복원하지 못했습니다. 다시 시도하세요.
@@ -910,7 +910,7 @@ journal.window.facets.activities.place.device.then = 그때 { $device_name }: { 
 
 journal.window.facets.activities.response.detail.disallowed.fields = 패치에 허용되지 않는 필드가 있습니다: { $field_list }
 
-journal.window.facets.activities.response.detail.previous.answer.unreadable = 이 수정으로 바뀌기 전의 답을 읽지 못했습니다: { $read_error }
+journal.window.facets.activities.response.detail.previous.answer.unreadable = 이 수정으로 바뀌기 전의 답을 읽을 수 없습니다: { $read_error }
 
 journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path } 구간은 이 활동의 구간이 아닙니다
 
@@ -996,7 +996,7 @@ journal.window.facets.activities.tip.heading = 활동이란
 
 journal.window.facets.activities.tip.schematic.activity = 활동 하나
 
-journal.window.facets.activities.tip.schematic.activity.sub = 한 패싯에 집중한 시간
+journal.window.facets.activities.tip.schematic.activity.sub = 한 패싯 안의 집중된 시간 단위
 
 journal.window.facets.activities.tip.schematic.experience = 경험
 
@@ -1078,7 +1078,7 @@ journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen 
 
 journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = 공유한 것을 저널이 처리하는 대로 활동을 추가합니다.
 
-journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = 이 줄은 누가 말했는지 답할 수 없습니다. 대신 무슨 일이 있었는지 내 저널에 알려 줄 수 있습니다.
+journal.window.facets.activities.window.explanation.these.lines.can.t.take.an = 이 줄에는 누가 말했는지 답할 수 없습니다. 대신 무슨 일이 있었는지 내 저널에 알려 줄 수 있습니다.
 
 journal.window.facets.activities.window.explanation.these.lines.have.changed.since.they = 이 줄은 표시된 이후 바뀌었습니다. 뒤로 돌아가 다시 여세요.
 
@@ -1112,7 +1112,7 @@ journal.window.facets.activities.window.explanation.your.journal.will.think.this
 
 journal.window.facets.awareness.response.detail.multiple.import.answers = { $slot1 } 중 정확히 하나만 제공하세요. 받은 값: { $answer_list }
 
-journal.window.facets.awareness.response.detail.unknown.section = 이름이 '{ $section_name }'인 awareness 섹션이 없습니다
+journal.window.facets.awareness.response.detail.unknown.section = 이름이 '{ $section_name }'인 상황 인식 섹션이 없습니다
 
 journal.window.facets.awareness.response.detail.unreadable.settings = { $settings_path } 경로의 설정 파일을 읽지 못했습니다. 설정은 바뀌지 않았습니다. 파일을 복구하거나 백업에서 { $slot3 } 파일을 복원한 다음 다시 시도하세요.
 
@@ -1122,7 +1122,7 @@ journal.window.facets.awareness.response.error.detail.no.request.body = 요청 �
 
 journal.window.facets.awareness.response.error.detail.request.body.must.be.a.json = 요청 본문은 { $slot1 } 객체여야 합니다
 
-journal.window.facets.awareness.response.error.message.a.required.field.is.missing = 필수 필드가 비어 있습니다.
+journal.window.facets.awareness.response.error.message.a.required.field.is.missing = 필수 입력란이 비어 있습니다.
 
 journal.window.facets.awareness.response.error.message.one.of.those.values.couldn.t = 그 값 중 하나를 사용하지 못했습니다.
 
@@ -1134,7 +1134,7 @@ journal.window.facets.awareness.response.error.message.that.request.didn.t.finis
 
 journal.window.facets.awareness.response.error.message.that.request.had.no.data.in = 해당 요청에 데이터가 없었습니다.
 
-journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = awareness 작업이 사용 중입니다.
+journal.window.facets.awareness.response.error.message.the.awareness.operation.is.busy = 상황 인식 작업이 사용 중입니다.
 
 journal.window.facets.awareness.response.error.message.your.settings.couldn.t.be.read = 설정을 읽지 못했습니다.
 
@@ -1297,7 +1297,7 @@ journal.window.facets.curation.response.copy.ambiguity.choose.action = { $slot1 
 
 journal.window.facets.curation.response.copy.ambiguity.dismiss.action = 이 중에 없음
 
-journal.window.facets.curation.response.copy.ambiguity.origin.label = 알아차린 곳
+journal.window.facets.curation.response.copy.ambiguity.origin.label = 나온 곳
 
 journal.window.facets.curation.response.copy.empty.state = 지금은 검토할 것이 없습니다.
 
@@ -1411,7 +1411,7 @@ journal.window.facets.curation.response.error.detail.key.does.not.match.anchor.a
 
 journal.window.facets.curation.response.error.detail.key.does.not.match.source.id = key 값이 { $slot1 } 값과 일치하지 않습니다
 
-journal.window.facets.curation.response.error.message.a.required.field.is.missing = 필수 필드가 비어 있습니다.
+journal.window.facets.curation.response.error.message.a.required.field.is.missing = 필수 입력란이 비어 있습니다.
 
 journal.window.facets.curation.response.error.message.one.of.those.values.couldn.t = 그 값 중 하나를 사용하지 못했습니다.
 
