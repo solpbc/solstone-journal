@@ -329,7 +329,7 @@ mod tests {
 
     #[test]
     fn every_untranscribed_language_has_its_own_name() {
-        for tag in ["zh-Hans", "hi", "th", "te", "my"] {
+        for tag in ["zh-Hans", "hi", "th", "te", "my", "id"] {
             let (found, name) = note_language(None, tag).expect("untranscribed");
             assert_eq!(found, tag);
             assert!(!name.is_empty());
@@ -337,30 +337,18 @@ mod tests {
     }
 
     #[test]
-    fn staged_indonesian_preserves_interface_fallback_and_dismissal() {
-        let mut stored = config(json!({
-            "identity": {"language": "id"},
-            "transcribe": {"pilots": ["id"]}
-        }));
-        use solstone_core_journal_config::speech_language::ReleaseOfferState;
-
-        let catalog = super::ReleaseCatalog::default();
-        let decide = |locale, release| {
-            super::note_decision_with(Some(&stored), locale, release, |_| false, "linux", "x86_64")
+    fn indonesian_note_follows_the_journal_language_over_the_interface() {
+        let release = super::ReleaseCatalog::default();
+        let decide = |stored: &Map<String, Value>, locale| {
+            super::note_decision_with(Some(stored), locale, &release, |_| false, "linux", "x86_64")
+                .expect("a note")
         };
-        assert!(decide("en-US", &catalog).is_none());
-        let fallback = decide("th", &catalog).unwrap();
-        assert_eq!(fallback.tag, "th");
-        assert_eq!(fallback.kind, super::LanguageNoteKind::Unsupported);
-        let pilot = catalog
-            .clone()
-            .with_language_release_state("id", ReleaseOfferState::LocalPilot);
-        assert_eq!(
-            decide("en-US", &pilot).unwrap().kind,
-            super::LanguageNoteKind::LocalPilot
-        );
-        mark_seen(&mut stored).unwrap();
-        assert_eq!(note_language(Some(&stored), "th"), None);
+        let unenrolled = config(json!({ "identity": { "language": "id" } }));
+        for locale in ["en-US", "th"] {
+            let note = decide(&unenrolled, locale);
+            assert_eq!(note.tag, "id");
+            assert_eq!(note.kind, super::LanguageNoteKind::Unsupported);
+        }
     }
 
     #[test]

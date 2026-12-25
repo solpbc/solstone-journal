@@ -142,8 +142,6 @@ impl SpeechLanguageOrigin {
 /// Pure inputs to spoken-language precedence resolution.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct SpeechSelectionInput<'a> {
-    /// When resolving journal intent, keep staged languages out of the active selection.
-    pub catalog: Option<&'a ReleaseCatalog>,
     pub per_source_correction: Option<&'a str>,
     pub existing_bound_intent: Option<(&'a str, SpeechLanguageOrigin)>,
     pub explicit_transcribe_language: Option<&'a str>,
@@ -329,7 +327,7 @@ pub struct LanguageOffer {
 /// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active and admits five
 /// additional languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`) strictly as per-journal
 /// opt-in [`ReleaseOfferState::LocalPilot`] ([`PilotAdmission::NotEnrolled`] by default) on the
-/// five qualified desktop targets. Indonesian stays staged and unoffered.
+/// five qualified desktop targets. Indonesian is cataloged and not offered.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReleaseCatalog {
     pub pilot_admission: PilotAdmission,
@@ -567,7 +565,7 @@ const BASELINE_LANGUAGES: [BaselineLanguageEntry; BASELINE_EUROPEAN_LANGUAGE_COU
     },
 ];
 
-/// Additional cataloged non-European languages, including staged packs.
+/// Additional cataloged non-European languages, in canonical display order.
 pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 6] = ["zh-Hans", "hi", "th", "te", "my", "id"];
 
 /// Freshly qualified desktop targets admitted for the scoped local Telugu pilot.
@@ -660,11 +658,6 @@ impl Default for JournalSpeechPackPolicy {
     }
 }
 
-// Portable opt-outs use the compiled release, independent of per-journal enrollment.
-// Preserve tags for future releases verbatim, including on unrelated settings writes.
-static RELEASE: std::sync::LazyLock<ReleaseCatalog> =
-    std::sync::LazyLock::new(ReleaseCatalog::default);
-
 impl JournalSpeechPackPolicy {
     /// True when policy equals the legacy absence default (`auto_download: true`, zero opt-outs).
     pub fn is_default(&self) -> bool {
@@ -677,7 +670,7 @@ impl JournalSpeechPackPolicy {
         if trimmed.is_empty() {
             return false;
         }
-        match RELEASE.canonicalize_for_release(trimmed) {
+        match canonicalize_speech_language(trimmed) {
             CanonicalizeOutcome::Known {
                 canonical,
                 is_baseline: false,
@@ -695,7 +688,7 @@ impl JournalSpeechPackPolicy {
     /// Returns `true` when the language was newly added, or `false` if already present or
     /// ineligible (empty or baseline European).
     pub fn suppress(&mut self, tag: &str) -> bool {
-        match RELEASE.canonicalize_for_release(tag) {
+        match canonicalize_speech_language(tag) {
             CanonicalizeOutcome::Known {
                 canonical,
                 is_baseline: false,
@@ -719,7 +712,7 @@ impl JournalSpeechPackPolicy {
             canonical,
             is_baseline: false,
             ..
-        } = RELEASE.canonicalize_for_release(trimmed)
+        } = canonicalize_speech_language(trimmed)
         {
             removed |= self.suppressed_languages.remove(canonical);
         }
@@ -756,7 +749,7 @@ pub fn read_journal_speech_pack_policy(config: &Map<String, Value>) -> JournalSp
             let Some(raw) = item.as_str().map(str::trim).filter(|s| !s.is_empty()) else {
                 continue;
             };
-            match RELEASE.canonicalize_for_release(raw) {
+            match canonicalize_speech_language(raw) {
                 CanonicalizeOutcome::Known {
                     canonical,
                     is_baseline: false,
@@ -1107,11 +1100,7 @@ pub fn resolve_speech_language(input: SpeechSelectionInput<'_>) -> ResolvedSpeec
         };
     };
 
-    let language = input
-        .catalog
-        .unwrap_or(&RELEASE)
-        .canonicalize_for_release(selected.0);
-    match language {
+    match canonicalize_speech_language(selected.0) {
         CanonicalizeOutcome::Known {
             canonical,
             autonym,
@@ -1246,7 +1235,7 @@ impl ReleaseCatalog {
                 model_bytes: Some(PERKUTUT_0_6B_EXT2_MODEL_BYTES),
                 timing_precision: SpeechTimingPrecision::TokenStarts,
                 supports_desktop_local: true,
-                qualified_local_targets: Some(&["linux-x86_64"]),
+                qualified_local_targets: None,
             },
         ]);
         Self {
@@ -1310,7 +1299,7 @@ impl ReleaseCatalog {
             canonical,
             is_baseline: false,
             ..
-        } = self.canonicalize_for_release(tag)
+        } = canonicalize_speech_language(tag)
         {
             self.pilot_enrolled_tags.insert(canonical.to_owned());
         }
@@ -1329,7 +1318,7 @@ impl ReleaseCatalog {
                 canonical,
                 is_baseline: false,
                 ..
-            } = self.canonicalize_for_release(tag.as_ref())
+            } = canonicalize_speech_language(tag.as_ref())
             {
                 self.pilot_enrolled_tags.insert(canonical.to_owned());
             }
@@ -1339,9 +1328,8 @@ impl ReleaseCatalog {
 
     /// Whether `canonical_tag` is pilot-enrolled (either globally or explicitly per-tag).
     pub fn is_pilot_enrolled_for(&self, canonical_tag: &str) -> bool {
-        !self.is_staged(canonical_tag)
-            && (self.pilot_admission == PilotAdmission::Enrolled
-                || self.pilot_enrolled_tags.contains(canonical_tag))
+        self.pilot_admission == PilotAdmission::Enrolled
+            || self.pilot_enrolled_tags.contains(canonical_tag)
     }
 
     /// True if any additional language in this compiled catalog is `LocalPilot` or `Available`
@@ -1364,29 +1352,6 @@ impl ReleaseCatalog {
     /// Look up one compiled language offer by canonical tag.
     pub fn offer_for(&self, canonical_tag: &str) -> Option<&LanguageOffer> {
         self.offers.iter().find(|offer| offer.tag == canonical_tag)
-    }
-
-    /// Indonesian was previously unknown to speech routing. Until its first offer,
-    /// preserve unsupported intent instead of using legacy dark follow-mode fallback.
-    pub fn is_staged(&self, canonical_tag: &str) -> bool {
-        canonical_tag == "id"
-            && self
-                .offer_for(canonical_tag)
-                .is_some_and(|offer| offer.release_state == ReleaseOfferState::Dark)
-    }
-
-    /// Resolve a raw tag as it would have been recognized before staging.
-    pub fn canonicalize_for_release(&self, raw: &str) -> CanonicalizeOutcome {
-        let outcome = canonicalize_speech_language(raw);
-        if outcome
-            .canonical_tag()
-            .is_some_and(|tag| self.is_staged(tag))
-        {
-            return CanonicalizeOutcome::Unsupported {
-                raw: raw.trim().to_owned(),
-            };
-        }
-        outcome
     }
 
     /// Whether any additional language is offered and admitted in this catalog.
@@ -1600,7 +1565,7 @@ impl ReleaseCatalog {
             canonical,
             is_baseline,
             ..
-        } = self.canonicalize_for_release(tag)
+        } = canonicalize_speech_language(tag)
         else {
             return None;
         };
@@ -1667,9 +1632,6 @@ impl ReleaseCatalog {
         let mut confidential_enabled_tags = Vec::new();
         let mut still_working_on_tags = Vec::new();
         for tag in ADDITIONAL_LANGUAGE_TAGS {
-            if self.is_staged(tag) {
-                continue;
-            }
             if let Some(avail) =
                 self.evaluate(tag, os, arch, ActiveSpeechLane::Local, hosted_admits(tag))
             {
@@ -1863,7 +1825,6 @@ mod tests {
             existing_bound_intent: Some(("te", SpeechLanguageOrigin::ExplicitSetting)),
             explicit_transcribe_language: Some("de"),
             raw_configured_journal_language: Some("fr"),
-            ..Default::default()
         });
         assert_eq!(r.tag_str(), "hi");
         assert_eq!(r.origin(), SpeechLanguageOrigin::OwnerCorrection);
@@ -1924,10 +1885,8 @@ mod tests {
         // and denying mobile / non-qualified hosts and hosted Confidential Processing.
         let prod_default = ReleaseCatalog::default();
         assert!(!prod_default.has_any_additional_offer());
-        let pilots = ADDITIONAL_LANGUAGE_TAGS
-            .into_iter()
-            .filter(|tag| !prod_default.is_staged(tag));
-        for pilot_tag in pilots.clone() {
+        const PILOTS: [&str; 5] = ["zh-Hans", "hi", "th", "te", "my"];
+        for pilot_tag in PILOTS {
             for (os, arch, expect_eligible) in [
                 ("linux", "x86_64", true),
                 ("linux", "aarch64", true),
@@ -1974,7 +1933,7 @@ mod tests {
                     assert!(!eval.is_selectable(), "{pilot_tag} {os}/{arch}");
                 }
                 // Single-language enrollment keeps every other pilot strictly PilotDark.
-                for other_tag in pilots.clone().filter(|&t| t != pilot_tag) {
+                for other_tag in PILOTS.into_iter().filter(|&t| t != pilot_tag) {
                     let other = enrolled
                         .evaluate(other_tag, os, arch, ActiveSpeechLane::Local, false)
                         .unwrap();
@@ -2011,7 +1970,7 @@ mod tests {
             dual_enrolled.family_shared_offered_tags(INDIC_600M_EXT2_FAMILY_ID, Some("hi")),
             vec!["te"]
         );
-        // Enrolling all five pilots clears still_working_on_tags on qualified desktop targets
+        // Enrolling all five pilots leaves only Indonesian in still_working_on_tags on qualified desktop targets
         // while keeping confidential_enabled_tags empty.
         let all_five = prod_default
             .clone()
@@ -2024,10 +1983,7 @@ mod tests {
             ("windows", "aarch64"),
         ] {
             let summary = all_five.availability_summary(os, arch, |_| false);
-            assert!(
-                summary.still_working_on_tags.is_empty(),
-                "{os}/{arch} all-five must clear still_working_on_tags"
-            );
+            assert_eq!(summary.still_working_on_tags, vec!["id"], "{os}/{arch}");
             assert_eq!(
                 summary.local_pilot_tags,
                 vec!["zh-Hans", "hi", "th", "te", "my"],
@@ -2129,9 +2085,6 @@ mod tests {
     fn language_note_uses_compiled_catalog_for_dark_local_pilot_and_hosted_unavailable() {
         let dark = ReleaseCatalog::default();
         for tag in ADDITIONAL_LANGUAGE_TAGS {
-            if dark.is_staged(tag) {
-                continue;
-            }
             let note = dark
                 .language_note_for(tag, "linux", "x86_64", ActiveSpeechLane::Local, false)
                 .expect("untranscribed while dark");
@@ -2409,59 +2362,36 @@ mod tests {
     }
 
     #[test]
-    fn staged_indonesian_opt_out_survives_an_unrelated_settings_write() {
+    fn indonesian_opt_out_saved_as_a_regional_tag_applies() {
         let mut cfg =
             map(json!({"transcribe": {"speech_packs": {"suppressed_languages": ["id-ID"]}}}));
         let mut policy = read_journal_speech_pack_policy(&cfg);
         assert!(policy.is_suppressed("id-ID"));
-        assert!(!policy.is_suppressed("id"));
+        assert!(policy.is_suppressed("id"));
         policy.auto_download = false;
         apply_journal_speech_pack_policy(cfg["transcribe"].as_object_mut().unwrap(), &policy);
         assert_eq!(
             cfg["transcribe"]["speech_packs"]["suppressed_languages"],
-            json!(["id-ID"])
+            json!(["id"])
         );
     }
 
     #[test]
-    fn staged_indonesian_is_not_enrolled_even_when_named_in_pilots() {
+    fn unoffered_indonesian_follows_baseline_even_when_named_in_pilots() {
         let cfg =
             map(json!({"identity": {"language": "id-ID"}, "transcribe": {"pilots": ["id", "th"]}}));
+        let resolution = resolve_speech_language(SpeechSelectionInput {
+            raw_configured_journal_language: Some("id-ID"),
+            ..Default::default()
+        });
+        assert_eq!(resolution.tag_str(), "id");
         let catalog = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
-        let offer = catalog.offer_for("id").expect("Indonesian offer");
-        assert_eq!(offer.release_state, ReleaseOfferState::Dark);
-        assert!(!catalog.is_pilot_enrolled_for("id"));
-        assert!(catalog.is_pilot_enrolled_for("th"));
         let availability = catalog
             .evaluate("id", "linux", "x86_64", ActiveSpeechLane::Local, false)
             .unwrap();
         assert_eq!(availability.offer_state, OfferState::NotOffered);
         assert!(!availability.is_selectable());
-        assert!(!availability.is_optional_local_eligible());
-        let resolution = resolve_speech_language(SpeechSelectionInput {
-            catalog: Some(&catalog),
-            raw_configured_journal_language: Some("id-ID"),
-            ..Default::default()
-        });
-        assert!(
-            matches!(resolution, ResolvedSpeechLanguage::Unsupported { raw, .. } if raw == "id-ID")
-        );
-        let pilot = ReleaseCatalog::default()
-            .with_language_release_state("id", ReleaseOfferState::LocalPilot);
-        assert!(!pilot.is_pilot_enrolled_for("id"));
-        let pilot = catalog_with_journal_pilots(&pilot, &cfg);
-        assert!(
-            pilot
-                .evaluate("id", "linux", "x86_64", ActiveSpeechLane::Local, false)
-                .unwrap()
-                .is_selectable()
-        );
-        assert!(
-            !pilot
-                .evaluate("id", "macos", "aarch64", ActiveSpeechLane::Local, false)
-                .unwrap()
-                .is_selectable()
-        );
+        assert!(catalog.keeps_legacy_dark_follow_mode(&resolution));
     }
 
     #[test]

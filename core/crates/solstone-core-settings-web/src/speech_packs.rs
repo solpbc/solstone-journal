@@ -472,7 +472,7 @@ fn validate_action_common(
         canonical,
         is_baseline: false,
         ..
-    } = service.catalog.canonicalize_for_release(raw_tag)
+    } = canonicalize_speech_language(raw_tag)
     else {
         return Err(speech_error_box(
             StatusCode::BAD_REQUEST,
@@ -677,7 +677,6 @@ pub(crate) fn drive_waiting_intents_after_auto_download_enabled(
             continue;
         }
         let resolved = resolve_speech_language(SpeechSelectionInput {
-            catalog: Some(&effective_catalog),
             existing_bound_intent: Some((record.language.as_str(), record.origin)),
             ..Default::default()
         });
@@ -1318,7 +1317,7 @@ pub async fn notices(
             canonical,
             is_baseline: false,
             ..
-        } = service.catalog.canonicalize_for_release(&tag)
+        } = canonicalize_speech_language(&tag)
         else {
             return speech_error(
                 StatusCode::BAD_REQUEST,

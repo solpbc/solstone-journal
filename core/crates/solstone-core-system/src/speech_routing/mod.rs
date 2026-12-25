@@ -238,9 +238,6 @@ pub fn pack_demand_for_language(
     catalog: &ReleaseCatalog,
     canonical_tag: &str,
 ) -> Option<PackDemand> {
-    if catalog.is_staged(canonical_tag) {
-        return None;
-    }
     let offer = catalog.offer_for(canonical_tag)?;
     let family_id = offer.family_id?;
     Some(PackDemand {
@@ -815,7 +812,6 @@ pub fn read_speech_packs_projection(
         .map(read_journal_speech_pack_policy)
         .unwrap_or_default();
     let resolved = resolve_speech_language(SpeechSelectionInput {
-        catalog: Some(catalog),
         explicit_transcribe_language: explicit_lang,
         raw_configured_journal_language: raw_journal_lang,
         ..Default::default()
@@ -847,9 +843,6 @@ pub fn read_speech_packs_projection(
     let mut overall_tone = "ok";
 
     for tag in relevant_tags {
-        if catalog.is_staged(&tag) {
-            continue;
-        }
         let Some(offer) = catalog.offer_for(&tag) else {
             continue;
         };
@@ -956,7 +949,6 @@ pub fn read_settings_speech_projections(
     let raw_journal_lang = config.and_then(raw_identity_language);
     let active_lane = active_speech_lane_from_config(config, os, arch);
     let resolved = resolve_speech_language(SpeechSelectionInput {
-        catalog: Some(catalog),
         explicit_transcribe_language: explicit_lang,
         raw_configured_journal_language: raw_journal_lang,
         ..Default::default()
@@ -1113,9 +1105,6 @@ pub fn read_settings_speech_projections(
     let mut metered_detection_supported = false;
 
     for tag in ADDITIONAL_LANGUAGE_TAGS {
-        if catalog.is_staged(tag) {
-            continue;
-        }
         let hosted_admits = hosted_admits_catalog_tag(catalog, hosted_caps, tag);
         let Some(avail) = catalog.evaluate(tag, os, arch, active_lane, hosted_admits) else {
             continue;
@@ -1342,7 +1331,6 @@ pub fn read_thinking_speech_fallback(
     let explicit_lang = explicit_transcribe_language(config);
     let raw_journal_lang = raw_identity_language(config);
     let resolved = resolve_speech_language(SpeechSelectionInput {
-        catalog: Some(catalog),
         explicit_transcribe_language: explicit_lang,
         raw_configured_journal_language: raw_journal_lang,
         ..Default::default()
@@ -2159,13 +2147,6 @@ mod tests {
     }
 
     #[test]
-    fn staged_indonesian_cannot_create_a_pack_demand() {
-        let catalog = ReleaseCatalog::default().with_pilot_enrolled_tags(["id", "th"]);
-        assert!(pack_demand_for_language(&catalog, "id").is_none());
-        assert!(pack_demand_for_language(&catalog, "th").is_some());
-    }
-
-    #[test]
     fn thinking_fallback_keeps_legacy_flag_conservative_and_honors_usable_predecessor() {
         let cfg = serde_json::from_value::<Map<String, Value>>(json!({
             "transcribe": { "language": "te" }
@@ -2411,7 +2392,6 @@ mod tests {
         // On host B, routing honors portable opt-out even if host B reports the pack ready or auto-downloadable.
         let catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
         let resolved = resolve_speech_language(SpeechSelectionInput {
-            catalog: Some(&catalog),
             explicit_transcribe_language: Some("te"),
             ..Default::default()
         });
@@ -3027,7 +3007,6 @@ mod tests {
         let policy = JournalSpeechPackPolicy::default();
         let readiness = DarkHostSpeechReadiness;
         let resolved = resolve_speech_language(SpeechSelectionInput {
-            catalog: Some(&catalog),
             explicit_transcribe_language: Some("te"),
             ..Default::default()
         });

@@ -465,7 +465,6 @@ pub(crate) fn build_segment_audio_speech(
         };
 
         let resolved = resolve_speech_language(SpeechSelectionInput {
-            catalog: Some(&effective_catalog),
             existing_bound_intent: intent.map(|rec| (rec.language.as_str(), rec.origin)),
             explicit_transcribe_language: explicit_lang,
             raw_configured_journal_language: raw_journal_lang,
@@ -504,7 +503,6 @@ pub(crate) fn build_segment_audio_speech(
         let wait_json = if state == "missing_original" {
             let model_bytes = effective_catalog
                 .offer_for(&bound_tag)
-                .filter(|_| !effective_catalog.is_staged(&bound_tag))
                 .and_then(|offer| offer.model_bytes);
             json!({
                 "state": "missing_original",
@@ -538,7 +536,6 @@ pub(crate) fn build_segment_audio_speech(
                 SpeechRouteDecision::Wait(wait) => {
                     let offer_model = effective_catalog
                         .offer_for(&bound_tag)
-                        .filter(|_| !effective_catalog.is_staged(&bound_tag))
                         .and_then(|offer| offer.model_bytes);
                     let raw_snapshot = wait
                         .demand
@@ -623,7 +620,6 @@ pub(crate) fn build_segment_audio_speech(
     }
 
     let journal_default = resolve_speech_language(SpeechSelectionInput {
-        catalog: Some(&effective_catalog),
         explicit_transcribe_language: explicit_lang,
         raw_configured_journal_language: raw_journal_lang,
         ..Default::default()
@@ -879,7 +875,6 @@ fn execute_retarget_blocking(
             .map(read_journal_speech_pack_policy)
             .unwrap_or_default();
         let resolved = resolve_speech_language(SpeechSelectionInput {
-            catalog: Some(&effective_catalog),
             existing_bound_intent: Some((&record.language, record.origin)),
             ..Default::default()
         });
@@ -993,7 +988,7 @@ mod tests {
     use jiff::Timestamp;
     use serde_json::{Value, json};
     use solstone_core_journal_config::speech_language::{
-        PilotAdmission, ReleaseCatalog, SpeechLanguageOrigin,
+        PERKUTUT_0_6B_EXT2_MODEL_BYTES, PilotAdmission, ReleaseCatalog, SpeechLanguageOrigin,
     };
     use solstone_core_system::speech_routing::{
         GenerationLease, HostPackReadinessState, HostPackSnapshot, HostSpeechReadiness,
@@ -1097,7 +1092,7 @@ mod tests {
     }
 
     #[test]
-    fn staged_indonesian_pending_source_has_no_pack_or_retarget_option() {
+    fn unoffered_indonesian_pending_source_names_its_language_without_offering_it() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         let (day, stream, key) = ("20260812", "field", "120000_60");
@@ -1131,13 +1126,15 @@ mod tests {
         let result =
             super::build_segment_audio_speech(root, &segment, day, stream, key, false, &speech)
                 .unwrap();
-        assert_eq!(result["default_language"]["tag"], "id-ID");
-        assert!(result["default_language"]["autonym"].is_null());
+        assert_eq!(result["default_language"]["tag"], "id");
+        assert_eq!(result["default_language"]["autonym"], "Bahasa Indonesia");
         let source = &result["sources"][0];
         assert_eq!(source["bound_language"]["tag"], "id");
-        assert!(source["bound_language"]["autonym"].is_null());
-        assert!(source["wait"]["model_bytes"].is_null());
-        assert_eq!(source["wait"]["reason_code"], "speech_language_unsupported");
+        assert_eq!(source["bound_language"]["autonym"], "Bahasa Indonesia");
+        assert_eq!(
+            source["wait"]["model_bytes"],
+            PERKUTUT_0_6B_EXT2_MODEL_BYTES
+        );
         let choices = result["retarget_options"].as_array().unwrap();
         assert!(choices.iter().all(|choice| choice["tag"] != "id"));
         assert!(choices.iter().any(|choice| choice["tag"] == "th"));

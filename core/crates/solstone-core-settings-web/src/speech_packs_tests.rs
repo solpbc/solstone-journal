@@ -534,16 +534,6 @@ async fn ac1_wire_parity_nullables_redaction_and_validation() {
         assert_eq!(body["reason_code"], "unsupported_language", "{bad_tag}");
     }
 
-    let (st, body) = send_json(
-        &app,
-        Method::GET,
-        "/app/settings/api/speech-packs/notices/id-ID",
-        None,
-    )
-    .await;
-    assert_eq!(st, StatusCode::BAD_REQUEST);
-    assert_eq!(body["reason_code"], "unsupported_language");
-
     // Redaction twin 1: HostSpeechPackControl::Unavailable containing secret path + foreign journal.
     let secret_path = "/Users/foreign-owner/PrivateJournalAlpha/cache/blob.bin";
     host.state.lock().unwrap().install_result = Some(Err(SpeechPackControlError::Unavailable(
