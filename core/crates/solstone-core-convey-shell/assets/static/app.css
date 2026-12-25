@@ -1927,7 +1927,7 @@ a.notification-card:active {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-.sol-return-label {
+.sol-return-words {
   min-width: 0;
   overflow-wrap: anywhere;
 }

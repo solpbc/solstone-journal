@@ -17,8 +17,11 @@
     button.type = 'button';
     const mark = part('span', 'sol-return-mark');
     mark.setAttribute('aria-hidden', 'true');
-    // The space is what keeps the two apart when they are read out.
-    button.append(mark, part('span', 'sol-return-label'), ' ', part('span', 'sol-return-position'));
+    // One run of text, so a long name and its count wrap as a sentence does. The space
+    // is also what keeps the two apart when they are read out.
+    const line = part('span', 'sol-return-words');
+    line.append(part('span', 'sol-return-label'), ' ', part('span', 'sol-return-position'));
+    button.append(mark, line);
     return button;
   }
 
