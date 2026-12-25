@@ -149,6 +149,14 @@ function notifyMutation(record) {
   }
 }
 
+// Plain words given to `append` or `replaceChildren`.
+const isText = (node) => node.tagName === '#TEXT';
+function textNode(text) {
+  const node = new Element('#text', null);
+  node.textContent = text;
+  return node;
+}
+
 class Element {
   constructor(tagName, ownerDocument) {
     this.tagName = tagName.toUpperCase();
@@ -233,10 +241,11 @@ class Element {
   }
 
   get textContent() {
-    return this._textContent || '';
+    return this.children.some(isText) ? this.children.map((child) => child.textContent).join('') : this._textContent || '';
   }
 
   set textContent(value) {
+    this.children = this.children.filter((child) => !isText(child));
     this._textContent = String(value);
   }
 
@@ -274,7 +283,7 @@ class Element {
   }
 
   append(...children) {
-    children.forEach((child) => this.appendChild(child));
+    children.forEach((child) => this.appendChild(typeof child === 'string' ? textNode(child) : child));
   }
 
   replaceChildren(...children) {
