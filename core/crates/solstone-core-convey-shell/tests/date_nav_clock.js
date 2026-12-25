@@ -646,6 +646,20 @@ async function run() {
   const cell20261008 = cells.find((c) => c.dataset.value === '20261008');
   assert.strictEqual(cell20261008.tabIndex, 0, 'ArrowDown from October 1 moves to October 8');
 
+  // Escape closes the calendar wherever the focus is: a press on the date
+  // button leaves it there, or nowhere. With nothing open the key is not ours.
+  const escape = (target) => {
+    let used = false;
+    documentObj.dispatchEvent({ type: 'keydown', key: 'Escape', target, preventDefault: () => { used = true; } });
+    return used;
+  };
+  for (const [where, target] of [['the date button', triggerBtn], ['the page', body]]) {
+    if (triggerBtn.getAttribute('aria-expanded') !== 'true') triggerBtn.click();
+    assert.strictEqual(escape(target), true, `Escape from ${where} is used by the open calendar`);
+    assert.strictEqual(triggerBtn.getAttribute('aria-expanded'), 'false', `Escape from ${where} closes the calendar`);
+    assert.strictEqual(escape(target), false, `Escape from ${where} is left alone once it is closed`);
+  }
+
   // 3. Heading element contains one [data-zone-note]
   const headingNote = headingEl.querySelector('[data-zone-note]');
   assert.ok(headingNote, 'heading contains one [data-zone-note]');

@@ -1470,6 +1470,10 @@
     if (event.defaultPrevented) return;
     if (!state.config || isTypingTarget(event.target)) return;
     if (state.root && state.root.contains(event.target) && event.target.matches('[data-date-nav-cell]')) return;
+    if (event.key === 'Escape' && state.open) {
+      event.preventDefault();
+      hidePanel();
+    }
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
       if (state.open) movePanel(-1);
