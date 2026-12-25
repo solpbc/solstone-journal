@@ -315,13 +315,18 @@
     }));
   }
 
-  // Every link in `root` marked `data-look="<look>"` calls `open` with what a glance
-  // needs, and stays a plain link otherwise. One pressed for a new tab, or to save,
-  // is left to the browser.
-  function listen(root, { look, open: show, signal }) {
+  // What opens a marked link, by the name in its `data-look`. A preview adds itself
+  // as it loads, which can be after the first view is up.
+  const looks = Object.create(null);
+
+  // Every link in `root` marked `data-look="<look>"` calls that look with what a
+  // glance needs. One whose look isn't here yet is the plain link it is, and one
+  // pressed for a new tab, or to save, is left to the browser.
+  function listen(root, { signal }) {
     root.addEventListener('click', (event) => {
       const link = event.target.closest?.('a[data-look]');
-      if (!link || link.getAttribute('data-look') !== look) return;
+      const show = link && looks[link.getAttribute('data-look')];
+      if (!show) return;
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
       event.preventDefault();
@@ -345,6 +350,7 @@
 
   global.SolGlance = {
     open,
+    looks,
     listen,
     current: () => shown,
     leave: () => shown?.leave()

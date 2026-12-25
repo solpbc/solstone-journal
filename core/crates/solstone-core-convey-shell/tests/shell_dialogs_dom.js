@@ -1811,8 +1811,12 @@ async function main() {
     const links = () => root.querySelectorAll('a[data-look]');
     draw();
     const asked = [];
-    p.win.SolGlance.listen(root, { look: 'person', signal: ends.signal, open: (options) => { asked.push(options); } });
+    const { looks } = p.win.SolGlance;
+    Object.keys(looks).forEach((name) => delete looks[name]);
+    p.win.SolGlance.listen(root, { signal: ends.signal });
     const press = (node, init) => p.doc.dispatch(node, Object.assign({ type: 'click', bubbles: true, button: 0 }, init));
+    assert.ok(!press(links()[0]).defaultPrevented, 'a plain link until its look is loaded');
+    looks.person = (options) => { asked.push(options); };
 
     for (const at of [1, 4]) {
       const pressed = links()[at];
@@ -1829,7 +1833,11 @@ async function main() {
     for (const init of [{ metaKey: true }, { ctrlKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
       assert.ok(!press(links()[0], init).defaultPrevented, JSON.stringify(init));
     }
-    assert.ok(!press(links()[5]).defaultPrevented, 'another look is not its own');
+    assert.ok(!press(links()[5]).defaultPrevented, 'one look says nothing of another');
+    const odd = links()[0];
+    odd.setAttribute('data-look', 'constructor');
+    assert.ok(!press(odd).defaultPrevented);
+    draw();
     ends.abort();
     assert.ok(!press(links()[0]).defaultPrevented, 'over with the view');
     assert.strictEqual(asked.length, 0);
