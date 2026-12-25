@@ -1283,9 +1283,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = กำลั�
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = ลบระเบียน A ที่ผู้ให้บริการ DNS ก่อน แล้วลบระเบียน CAA หรือลบทั้งสองระเบียนพร้อมกัน อย่าปล่อยให้ระเบียน A ชี้ไปยังเซิร์ฟเวอร์ที่คุณไม่มีแล้ว
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = กำลังขอใบรับรอง (ไม่ถึง 1 นาที) คีย์ของใบรับรองจะไม่ออกจากคอมพิวเตอร์ของ journal คุณ
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = กำลังขอใบรับรอง (ไม่ถึง 1 นาที)
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = กำลังขอใบรับรอง คีย์ของใบรับรองจะไม่ออกจากคอมพิวเตอร์ของ journal คุณ
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = กำลังขอใบรับรอง
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = กำลังขอที่อยู่ให้ journal ของคุณ
 

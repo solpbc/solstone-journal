@@ -1283,9 +1283,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = 正在连接�
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = 先在你的 DNS 托管商删除 A 记录，再删除 CAA 记录，或者一起删除。不要让 A 记录继续指向一台你已经不再拥有的服务器。
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = 正在为它获取证书（不到 1 分钟）。它的密钥不会离开你的 journal 所在电脑。
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = 正在为它获取证书（不到 1 分钟）
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = 正在获取证书。它的密钥不会离开你的 journal 所在电脑。
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = 正在获取证书
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = 正在为你的 journal 取得地址
 

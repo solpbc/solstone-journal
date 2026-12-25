@@ -1284,9 +1284,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = ရီလေ�
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = DNS ဝန်ဆောင်မှုတွင် A မှတ်တမ်းကို ဦးစွာ ဖျက်ပြီးမှ CAA မှတ်တမ်းကို ဖျက်ပါ။ နှစ်ခုလုံး တစ်ပြိုင်တည်းလည်း ဖျက်နိုင်သည်။ မရှိတော့သည့် ဆာဗာကို A မှတ်တမ်းက ဆက်ညွှန်းမနေပါစေနှင့်။
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = လက်မှတ် ရယူနေသည် (တစ်မိနစ် မပြည့်ပါ)။ ၎င်း၏ ကီးသည် သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မည်သည့်အခါမျှ မထွက်ပါ။
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = လက်မှတ် ရယူနေသည် (တစ်မိနစ် မပြည့်ပါ)
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = လက်မှတ် ရယူနေသည်။ ၎င်း၏ ကီးသည် သင့်ဂျာနယ်၏ ကွန်ပျူတာမှ မည်သည့်အခါမျှ မထွက်ပါ။
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = လက်မှတ် ရယူနေသည်
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = ဂျာနယ်အတွက် လိပ်စာရယူနေသည်
 

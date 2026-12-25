@@ -1307,9 +1307,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = wird mit dem 
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = lösch beim DNS-Host zuerst den A-Eintrag, dann den CAA-Eintrag, oder lösch beide zusammen. lass den A-Eintrag nicht auf einen Server zeigen, den du nicht mehr hast.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = für die Adresse wird ein Zertifikat abgerufen (weniger als eine Minute). sein Schlüssel verlässt den Computer deines Journals nie.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = für die Adresse wird ein Zertifikat abgerufen (weniger als eine Minute)
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = das Zertifikat wird abgerufen. sein Schlüssel verlässt den Computer deines Journals nie.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = das Zertifikat wird abgerufen
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = die Adresse für dein Journal wird abgerufen
 

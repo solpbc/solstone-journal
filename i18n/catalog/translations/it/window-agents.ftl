@@ -1257,9 +1257,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = connessione a
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = elimina presso il tuo host DNS prima il record A e poi il record CAA, oppure eliminali insieme. il record A non deve puntare a un server che non hai più.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = richiesta certificato in corso (meno di un minuto). la sua chiave non lascia mai il computer del tuo diario.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = richiesta certificato in corso (meno di un minuto)
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = richiesta certificato in corso. la chiave non lascia mai il computer del tuo diario.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = richiesta certificato in corso
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = il tuo diario sta ottenendo il suo indirizzo
 

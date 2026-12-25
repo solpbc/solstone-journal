@@ -1331,9 +1331,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = connexion au 
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = supprime d’abord l’enregistrement A chez ton hébergeur DNS, puis le CAA, ou supprime les deux ensemble. ne laisse pas l’enregistrement A pointer vers un serveur que tu n’as plus.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obtention du certificat (moins d’une minute). sa clé ne quitte jamais l’ordinateur de ton journal.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obtention du certificat (moins d’une minute)
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obtention du certificat. sa clé ne quitte jamais l’ordinateur de ton journal.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obtention du certificat
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = obtention de l’adresse de ton journal
 

@@ -1307,9 +1307,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = रिले 
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = अपने DNS होस्ट पर पहले A रिकॉर्ड मिटाएँ, फिर CAA रिकॉर्ड मिटाएँ। या दोनों एक साथ मिटाएँ। A रिकॉर्ड को ऐसे सर्वर की ओर न रहने दें जो अब आपके पास नहीं है।
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = इसके लिए प्रमाणपत्र लिया जा रहा है (एक मिनट से कम)। इसकी कुंजी कभी आपके जर्नल के कंप्यूटर से बाहर नहीं जाती।
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = इसके लिए प्रमाणपत्र लिया जा रहा है (एक मिनट से कम)
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = प्रमाणपत्र लिया जा रहा है। इसकी कुंजी कभी आपके जर्नल के कंप्यूटर से बाहर नहीं जाती।
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = प्रमाणपत्र लिया जा रहा है
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = आपके जर्नल के लिए उसका पता लिया जा रहा है
 

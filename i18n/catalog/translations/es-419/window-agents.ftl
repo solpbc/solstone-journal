@@ -1145,9 +1145,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = conectando co
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = elimina primero el registro A en tu host de DNS, luego el registro CAA, o los dos juntos. no dejes el registro A apuntando a un servidor que ya no tienes.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obteniendo un certificado para la dirección (menos de un minuto). su clave nunca sale de la computadora de tu diario.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = obteniendo un certificado para la dirección (menos de un minuto)
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obteniendo el certificado. su clave nunca sale de la computadora de tu diario.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = obteniendo el certificado
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = obteniendo la dirección de tu diario
 

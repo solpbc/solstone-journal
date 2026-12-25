@@ -1307,9 +1307,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = రిలే�
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = ముందు మీ DNS హోస్ట్ వద్ద A రికార్డ్ తొలగించండి, తర్వాత CAA రికార్డ్, లేదా రెండూ కలిపి. మీ వద్ద ఇక లేని సర్వర్‌ను A రికార్డ్ చూపిస్తూ వదిలేయవద్దు.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = దాని కోసం సర్టిఫికెట్ తీసుకుంటోంది (ఒక నిమిషం లోపే). దాని కీ ఎప్పుడూ మీ జర్నల్ కంప్యూటర్‌ను వదలదు.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = దాని కోసం సర్టిఫికెట్ తీసుకుంటోంది (ఒక నిమిషం లోపే)
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = సర్టిఫికెట్ తీసుకుంటోంది. దాని కీ ఎప్పుడూ మీ జర్నల్ కంప్యూటర్‌ను వదలదు.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = సర్టిఫికెట్ తీసుకుంటోంది
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = మీ జర్నల్‌కు చిరునామా తెస్తోంది
 

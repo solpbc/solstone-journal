@@ -1562,9 +1562,9 @@ journal.window.agents.window.explanation.connecting.to.the.relay = menghubungkan
 
 journal.window.agents.window.explanation.delete.the.a.record.at.your = hapus record A di penyedia DNS Anda terlebih dahulu, lalu record CAA, atau keduanya sekaligus. jangan biarkan record A mengarah ke server yang tidak Anda miliki lagi.
 
-journal.window.agents.window.explanation.getting.a.certificate.for.it.its = mendapatkan sertifikat untuknya (kurang dari satu menit). kunci privatnya tidak pernah keluar dari perangkat ini.
+journal.window.agents.window.explanation.getting.a.certificate.for.it.its = mendapatkan sertifikat untuknya (kurang dari satu menit)
 
-journal.window.agents.window.explanation.getting.the.certificate.its.key.never = mendapatkan sertifikat. kunci privatnya tidak pernah keluar dari perangkat ini.
+journal.window.agents.window.explanation.getting.the.certificate.its.key.never = mendapatkan sertifikat
 
 journal.window.agents.window.explanation.getting.your.journal.its.address = mendapatkan alamat untuk jurnal Anda
 

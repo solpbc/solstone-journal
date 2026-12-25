@@ -1,12 +1,12 @@
 {
   "description": "Window explanation in the journal's agents view.",
-  "context": "Journal window, agents view. Window explanation.",
+  "context": "Journal window, agents view. A step in the short numbered list shown while the journal sets up its solstone.me address. The step before it is \"getting your journal its address\"; \"it\" here is that address. A label, so no closing period.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "beda6ca2f88fec1b3801568f7750eca70e9586e6cb15b6fead3a5dc57a7e971c",
+  "source_revision": "8921c7c22211394c04b3b5f36de63f132963549864249ba253243eb5d160cb33",
   "max_length": 130,
   "risk": "routine",
   "auto_merge": true,
