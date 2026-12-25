@@ -267,9 +267,10 @@ root, as before.
   owner is asked before the view goes.
 - `blocks()` is for work `state` can't hold, such as a chosen file. It answers
   true, or `{ message, action }`, and the owner is asked before they leave. A view
-  asks the same question about a step of its own with `ctx.confirmLoss()`. In its
-  own `popstate` it passes `{ back: true }`: that puts the address back while it
-  asks, and a yes takes the step again.
+  asks the same question about a step of its own with `ctx.confirmLoss()`, and can
+  give it its own `message` and `action`. In its own `popstate` it passes
+  `{ back: true }`: that puts the address back while it asks, and a yes takes the
+  step again.
 - `solPlaces.holdPage(fn)` returns a release. It is for work that goes on after
   the view has gone, such as an upload: only a whole page load asks about it. The
   browser's own leave question comes from here too, so a view adds none.

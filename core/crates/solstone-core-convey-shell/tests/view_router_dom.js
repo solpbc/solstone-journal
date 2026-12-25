@@ -6631,6 +6631,34 @@ asyncCase('places: one that fails to draw is kept, and try again draws it', asyn
   assert.strictEqual(last(support.places), 'kept', 'what never drew has nothing newer to keep');
 });
 
+asyncCase('places: a view that was opened where it was left is asked about its own entries itself', async () => {
+  const page = await keeperPage();
+  const { sources } = page.kept;
+  await page.menu('sources');
+  sources.save = { state: 'the old filter' };
+  await page.press('/app/agents/?about=3');
+  await page.back();
+  assert.strictEqual(last(sources.places), 'the old filter');
+  // The owner changes it, and then opens something in the view and goes back.
+  sources.save = { state: 'the new filter' };
+  const mounts = sources.places.length;
+  sources.ctx.history.push('/app/sources/?guide=1');
+  await page.back();
+  assert.deepStrictEqual([page.address(), sources.places.length, sources.disposes], ['/app/sources/', mounts, 1], 'not opened again with what it was left with');
+  await page.press('/app/agents/?about=3');
+  await page.back();
+  assert.strictEqual(last(sources.places), 'the new filter');
+});
+
+asyncCase('leaving: a view can ask about a step of its own in its own words', async () => {
+  const page = await keeperPage();
+  const answer = page.kept.support.ctx.confirmLoss({ message: 'drop the chosen file?', action: 'drop it' });
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.asked.at(-1).message, page.asked.at(-1).action], ['drop the chosen file?', 'drop it']);
+  await page.answer(true);
+  assert.strictEqual(await answer, true);
+});
+
 asyncCase('places: another journal, or the end of the owner\'s access, clears all of it, and none of it is written anywhere', async () => {
   const page = await keeperPage();
   const { support, sources } = page.kept;
@@ -6802,7 +6830,7 @@ asyncCase('places: a hundred visits leave one place a view, and nothing followed
   await page.clock.advance(11000);
   assert.deepStrictEqual(footprint(page), before);
   const { views, following } = page.window.solPlaces.held();
-  assert.deepStrictEqual([views.length, following, page.drawers.size], [2, false, 0]);
+  assert.deepStrictEqual([views.length, following, page.drawers.size], [1, false, 0], 'only the one that isn\'t on the page');
 });
 
 (async () => {

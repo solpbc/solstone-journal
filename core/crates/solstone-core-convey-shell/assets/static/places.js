@@ -194,6 +194,9 @@
         place,
         parent: place?.parent || null
       };
+      // From here on the view itself knows where the owner is. It is kept again
+      // when it goes, and until then a back to its entry is its own.
+      if (on.own) stored.delete(view);
     }
     showReturn();
   }
@@ -313,7 +316,7 @@
       const held = heldNow();
       if (held) return question(held, 'page');
       if (unsaved || unfinishedIn(origin?.place)
-        || [...stored.values()].some((place) => !(on?.own && place.view === on.view) && unfinishedIn(place))) return { key: 'whole' };
+        || [...stored.values()].some(unfinishedIn)) return { key: 'whole' };
       return null;
     }
     // The view keeps one place, and this would mount it at another.

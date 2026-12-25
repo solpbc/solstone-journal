@@ -468,7 +468,7 @@
   // back or forward: the address returns to what is on the page while it asks. A
   // yes then answers false and takes the step again, and that time it is true.
   let stepAgreed = null;
-  async function confirmLoss({ back: popped = false, signal } = {}) {
+  async function confirmLoss({ back: popped = false, message, action, signal } = {}) {
     const agreed = stepAgreed;
     stepAgreed = null;
     if (popped && covers(agreed)) return true;
@@ -476,7 +476,7 @@
     const to = position;
     if (stays) putBack(stays);
     await browserStill();
-    const yes = await askLeave({}, false, signal);
+    const yes = await askLeave({ message, action }, false, signal);
     if (!stays || !yes) return yes;
     stepAgreed = agreement();
     window.history.go(to - position);
