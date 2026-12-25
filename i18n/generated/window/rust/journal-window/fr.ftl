@@ -3558,7 +3558,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c64 = { 
    *[other] lors de la restauration de ton journal, { $files } fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies cherchés : ils s’y trouvent peut-être encore.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour en chercher et conserve le stockage de ta sauvegarde jusqu’à ce que quelqu’un ait pu t’aider à chercher : ils s’y trouvent peut-être encore.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour chercher d’éventuels fichiers manquants et conserve le stockage de ta sauvegarde jusqu’à ce que quelqu’un ait pu t’aider à chercher : ils s’y trouvent peut-être encore.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e6163746976652e6c6162656c_v7365747570 = configuration de la sauvegarde en cours
 

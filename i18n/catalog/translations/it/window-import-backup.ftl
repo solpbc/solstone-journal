@@ -5359,7 +5359,7 @@ journal.window.backup.restored.untold = { $files_quantity ->
    *[other] quando il tuo diario è stato ripristinato, { $files } file non sono tornati e il tuo diario non può sapere se siano stati rimossi di proposito. chiedi aiuto per cercarli e conserva lo spazio di archiviazione del tuo backup finché qualcuno non ti avrà aiutato a cercarli: potrebbero essere ancora lì.
 }
 
-journal.window.backup.restored.untold.unknown = quando il tuo diario è stato ripristinato, non ha potuto controllare se mancano file. chiedi aiuto per cercarne eventuali e conserva lo spazio di archiviazione del tuo backup finché qualcuno non ti avrà aiutato a cercare: potrebbero essere ancora lì.
+journal.window.backup.restored.untold.unknown = quando il tuo diario è stato ripristinato, non ha potuto controllare se mancano file. chiedi aiuto per cercare eventuali file mancanti e conserva lo spazio di archiviazione del tuo backup finché qualcuno non ti avrà aiutato a cercare: potrebbero essere ancora lì.
 
 journal.window.export.err.busy.body = un'altra copia è già in preparazione o in scaricamento. riprova quando finisce.
 
