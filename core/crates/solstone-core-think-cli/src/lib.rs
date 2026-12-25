@@ -1113,7 +1113,8 @@ fn configured_local_selection(journal: &Path) -> (bool, LocalEndpointResolution)
 }
 
 /// Validate the arguments and return the default segment worker count. Only an
-/// active bundled engine is asked for its slots.
+/// active bundled engine is asked for its slots, and never for a cadence check:
+/// asking wakes an idle engine, and the check has no use for the answer.
 fn segment_worker_setup(
     args: &args::ThinkArgs,
     cpu_count: Option<usize>,
@@ -1121,11 +1122,12 @@ fn segment_worker_setup(
     endpoint: LocalEndpointResolution,
     bundled_slots: impl FnOnce() -> Option<u32>,
 ) -> Result<usize, CliError> {
-    let bundled_slots = if uses_local && matches!(endpoint, LocalEndpointResolution::Bundled) {
-        bundled_slots()
-    } else {
-        None
-    };
+    let bundled_slots =
+        if uses_local && !args.cadence && matches!(endpoint, LocalEndpointResolution::Bundled) {
+            bundled_slots()
+        } else {
+            None
+        };
     let default_segment_workers =
         workers::default_segment_workers(cpu_count, uses_local, endpoint.clone(), bundled_slots);
     validate(args, cpu_count, uses_local, endpoint, bundled_slots)?;

@@ -39,6 +39,7 @@ pub use generate::{
     normalize_finish_reason, parse_response, prepare_bundled_request, prepare_exact_text_request,
     prepare_local_schema, serialized_message_text,
 };
+pub use idle_wake::await_engine;
 pub use install::apple_memory::{
     APPLE_SILICON_TOTAL_MEMORY_MIN_BYTES, AppleTotalMemoryVerdict, apple_physical_memory_bytes,
     apple_total_memory_verdict,

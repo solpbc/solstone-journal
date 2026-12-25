@@ -1028,6 +1028,20 @@ impl LocalAnalysisPause {
         }
     }
 
+    /// Start a waiting check of what is due while this pause holds everything
+    /// else. Another controller's pause still holds the check.
+    pub(crate) fn admit_due_check(&self) {
+        let selection = Selection::read(&self.queue.inner);
+        let dispatches = {
+            let mut state = self.queue.inner.state.lock().expect("queue state");
+            let lone_pause = state.thinking_pauses == 1;
+            take_ready_admitting(&mut state, selection, lone_pause)
+        };
+        for dispatch in dispatches {
+            start_dispatch(Arc::clone(&self.queue.inner), dispatch);
+        }
+    }
+
     pub fn is_idle(&self) -> bool {
         let state = self.queue.inner.state.lock().expect("queue state");
         !state.shutdown
@@ -1053,6 +1067,16 @@ impl Drop for LocalAnalysisPause {
         }
         self.queue.resume_processing();
     }
+}
+
+/// What the queue holds for the local model, running or waiting.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum LocalWork {
+    None,
+    /// Only the scheduled check of what is due, which usually finds nothing. It
+    /// needs the model only once it has found work, and then wakes it itself.
+    DueCheck,
+    Other,
 }
 
 #[derive(Clone)]
@@ -2082,25 +2106,41 @@ impl TaskQueue {
         }
     }
 
-    /// Whether any local analysis task or model check is currently running,
-    /// held, pending, queued, or waiting in discovered backlog.
-    pub fn has_pending_local_work(&self) -> bool {
+    /// The local analysis tasks and model checks currently running, held,
+    /// pending, queued, or waiting in discovered backlog.
+    pub(crate) fn local_work(&self) -> LocalWork {
         let state = self.inner.state.lock().expect("queue state");
-        let matches = |cmd: &[String]| is_local_analysis_command(cmd) || is_model_check(cmd);
-        state.running.values().any(|slot| matches(&slot.command))
-            || state
-                .held
-                .values()
-                .any(|entry| matches(&entry.dispatch.submission.command))
-            || state.pending.iter().any(|sub| matches(&sub.command))
-            || state
-                .queues
-                .values()
-                .any(|queue| queue.iter().any(|entry| matches(&entry.command)))
-            || state
-                .discovered
-                .iter()
-                .any(|entry| matches(&entry.submission.command))
+        let running = state.running.values().map(|slot| &slot.command);
+        let held = state
+            .held
+            .values()
+            .map(|entry| &entry.dispatch.submission.command);
+        let pending = state.pending.iter().map(|submission| &submission.command);
+        let queued = state.queues.values().flatten().map(|entry| &entry.command);
+        let discovered = state
+            .discovered
+            .iter()
+            .map(|entry| &entry.submission.command);
+        let mut work = LocalWork::None;
+        for command in running
+            .chain(held)
+            .chain(pending)
+            .chain(queued)
+            .chain(discovered)
+        {
+            if is_due_check(command) {
+                work = LocalWork::DueCheck;
+            } else if is_local_analysis_command(command) || is_model_check(command) {
+                return LocalWork::Other;
+            }
+        }
+        work
+    }
+
+    pub(crate) fn due_check_running(&self) -> bool {
+        let state = self.inner.state.lock().expect("queue state");
+        let mut running = state.running.values();
+        running.any(|slot| is_due_check(&slot.command))
     }
 
     /// Atomically close callable admission/reservation and cancel all unstarted
@@ -3913,6 +3953,16 @@ enum Pick {
 // line, so this is the whole scheduling policy, the same for every engine.
 // Independent maintenance remains runnable while thinking runs.
 fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
+    take_ready_admitting(state, selection, false)
+}
+
+/// [`take_ready`], where `due_check` lets the scheduled check of what is due,
+/// and no other thinking, start in spite of a pause.
+fn take_ready_admitting(
+    state: &mut QueueState,
+    selection: Selection,
+    due_check: bool,
+) -> Vec<Dispatch> {
     let Selection {
         allowed,
         own_endpoint,
@@ -3927,7 +3977,7 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
         let model_busy = state.running.values().any(|slot| {
             is_analysis_command(&slot.command) || (own_endpoint && is_model_check(&slot.command))
         });
-        let thinking = allowed && state.thinking_pauses == 0 && !model_busy;
+        let thinking = allowed && (state.thinking_pauses == 0 || due_check) && !model_busy;
         // A check gets the next turn after running thinking, before another
         // background task. Its execution budget starts only when it runs.
         // It remains available when the owner pauses ordinary processing.
@@ -3966,6 +4016,7 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
                         queue.iter().enumerate().filter_map(move |(index, entry)| {
                             let priority = entry.priority.resolve(&entry.command, today);
                             (is_analysis_command(&entry.command)
+                                && (!due_check || is_due_check(&entry.command))
                                 && runnable(partition, &entry.command, priority))
                             .then(|| (Pick::Queued(partition.clone(), index), priority))
                         })
@@ -3974,7 +4025,8 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
             })
             .flatten();
         // The ranking is sorted, so its first runnable entry is its best.
-        let discovered = (thinking && discovered_open(state, SystemTime::now()))
+        let discovering = thinking && !due_check && discovered_open(state, SystemTime::now());
+        let discovered = discovering
             .then(|| {
                 let mut runnable_entries =
                     state.discovered.iter().enumerate().filter(|(_, entry)| {
@@ -4261,6 +4313,13 @@ fn asks_for_thinking(command: &[String]) -> bool {
 
 fn is_analysis_command(command: &[String]) -> bool {
     journal_verb(command).is_some_and(|verb| verb == "think")
+}
+
+/// The scheduled check of what is due, exactly as the schedule submits it.
+fn is_due_check(command: &[String]) -> bool {
+    let command = crate::partition::journal_alias_form(command);
+    matches!(command.as_ref(), [journal, think, cadence]
+        if journal == "journal" && think == "think" && cadence == "--cadence")
 }
 
 fn is_model_check(command: &[String]) -> bool {
@@ -7798,6 +7857,52 @@ mod tests {
             state.queues[&Partition::new("segment")][0].references,
             ["held-live"]
         );
+    }
+
+    #[test]
+    fn local_work_tells_the_scheduled_check_from_everything_else() {
+        let holding = |commands: &[&[&str]]| {
+            let queue = queue(false, 10, VecDeque::new());
+            for (index, command) in commands.iter().enumerate() {
+                queue.submit(command_request(command, &format!("ref-{index}"), None));
+            }
+            let pending = queue.local_work();
+            let mut state = queue.inner.state.lock().unwrap();
+            for submission in std::mem::take(&mut state.pending) {
+                enqueue_locked(&mut state, submission);
+            }
+            drop(state);
+            assert_eq!(queue.local_work(), pending, "{commands:?}");
+            pending
+        };
+        // As shipped now, and as older journals still schedule it.
+        let shipped = crate::partition::canonical_journal_command(["think", "--cadence"]);
+        let shipped = shipped.iter().map(String::as_str).collect::<Vec<_>>();
+        let older = &["journal", "think", "--cadence"][..];
+        let upkeep = &["journal", "maintenance"][..];
+        for (commands, expected) in [
+            (&[][..], LocalWork::None),
+            (&[upkeep], LocalWork::None),
+            (&[&shipped], LocalWork::DueCheck),
+            (&[older], LocalWork::DueCheck),
+            (&[upkeep, older], LocalWork::DueCheck),
+            (
+                &[&["journal", "think", "--cadence", "--refresh"]],
+                LocalWork::Other,
+            ),
+            (&[&["journal", "think", "--settle"]], LocalWork::Other),
+            (&[&["journal", "brain", "refresh"]], LocalWork::Other),
+            (
+                &[older, &["journal", "think", "--day", "20260101"]],
+                LocalWork::Other,
+            ),
+            (
+                &[&["journal", "describe", "segment"], older],
+                LocalWork::Other,
+            ),
+        ] {
+            assert_eq!(holding(commands), expected, "{commands:?}");
+        }
     }
 
     /// Selects on the given lane, where history is permitted.
@@ -11996,6 +12101,10 @@ mod tests {
                 .into_iter()
                 .map(|d| d.submission.reference)
                 .collect()
+        }
+
+        pub(crate) fn nothing_running(&self) -> bool {
+            self.inner.state.lock().unwrap().running.is_empty()
         }
 
         pub(crate) fn finish_fixture(&self) {

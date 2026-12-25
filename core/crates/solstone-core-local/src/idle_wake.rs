@@ -6,7 +6,8 @@
 //! The supervisor's "unavailable" reply does not say why there is no engine, so
 //! it can never start a wait. The runtime record does say why. A caller that
 //! read "unloaded for being idle" there before its first connection attempt may
-//! keep attempting while the record shows that same model starting. Every other
+//! keep attempting while the record shows that same model starting. The
+//! scheduled check may also join a wake that is already under way. Every other
 //! refusal stays immediate.
 
 use std::path::Path;
@@ -16,7 +17,7 @@ use serde_json::Value;
 use solstone_core_brain::{RuntimeRecordInspection, inspect_runtime_health};
 use solstone_core_journal_config::read_journal_config;
 
-use crate::connect::ConnectOutcome;
+use crate::connect::{ConnectOutcome, LocalInferenceAuthority};
 use crate::fixture::runtime_transition_phases;
 
 const POLL_INTERVAL: Duration = Duration::from_millis(250);
@@ -107,6 +108,30 @@ impl WakeClock for SystemWakeClock {
     }
 }
 
+/// Ask the supervisor for the bundled engine, and wait until `deadline` for one
+/// that is asleep or already starting. Returns at once when there is nothing to
+/// wait for, and asks nothing of the model itself.
+pub fn await_engine(
+    journal: &Path,
+    authority: &mut LocalInferenceAuthority,
+    supervisor_is_ready: &dyn Fn(&Path) -> bool,
+    deadline: Instant,
+) {
+    let observe = || observe(journal, supervisor_is_ready);
+    let from = observe();
+    if from.is_none() {
+        return;
+    }
+    let _ = attempt_through_wake(
+        &SystemWakeClock,
+        deadline,
+        from,
+        observe,
+        || authority.begin_operation(deadline),
+        Result::is_err,
+    );
+}
+
 /// Attempt a connection, and keep attempting only through an idle wake.
 ///
 /// The model is observed before the first attempt because that attempt is what
@@ -116,18 +141,32 @@ pub(crate) fn connect_through_idle_wake(
     clock: &dyn WakeClock,
     deadline: Instant,
     mut observe: impl FnMut() -> Option<WakeState>,
-    mut attempt: impl FnMut() -> ConnectOutcome,
+    attempt: impl FnMut() -> ConnectOutcome,
 ) -> ConnectOutcome {
     let idle = observe().filter(|state| state.phase == WakePhase::Idle);
+    attempt_through_wake(clock, deadline, idle, observe, attempt, |outcome| {
+        matches!(outcome, ConnectOutcome::NotReady { .. })
+    })
+}
+
+/// Attempt once, and again while the model seen in `from` is on its way up.
+fn attempt_through_wake<T>(
+    clock: &dyn WakeClock,
+    deadline: Instant,
+    from: Option<WakeState>,
+    mut observe: impl FnMut() -> Option<WakeState>,
+    mut attempt: impl FnMut() -> T,
+    not_ready: impl Fn(&T) -> bool,
+) -> T {
     let mut outcome = attempt();
-    let Some(idle) = idle else {
+    let Some(from) = from else {
         return outcome;
     };
     let started = clock.now();
-    let mut phase = idle.phase;
+    let mut phase = from.phase;
     let mut phase_since = started;
     let ended = loop {
-        if !matches!(outcome, ConnectOutcome::NotReady { .. }) {
+        if !not_ready(&outcome) {
             break "answered";
         }
         let remaining = deadline.saturating_duration_since(clock.now());
@@ -136,7 +175,7 @@ pub(crate) fn connect_through_idle_wake(
         if now >= deadline {
             break "deadline";
         }
-        let Some(state) = observe().filter(|state| state.fingerprint == idle.fingerprint) else {
+        let Some(state) = observe().filter(|state| state.fingerprint == from.fingerprint) else {
             break "no longer waking";
         };
         if state.phase != phase {
@@ -304,6 +343,26 @@ mod tests {
             assert_eq!(run.outcome, not_ready(), "{first:?}");
             assert_eq!(run.attempts, 1, "{first:?}");
             assert_eq!(run.elapsed, Duration::ZERO, "{first:?}");
+        }
+    }
+
+    #[test]
+    fn a_caller_may_join_a_wake_that_is_already_under_way() {
+        for (from, attempts) in [(state(WakePhase::Starting), 5), (None, 1)] {
+            let clock = FakeClock::new();
+            let tried = Cell::new(0);
+            let connected = attempt_through_wake(
+                &clock,
+                clock.start + Duration::from_secs(60),
+                from,
+                || state(WakePhase::Starting),
+                || {
+                    tried.set(tried.get() + 1);
+                    clock.elapsed.get() >= Duration::from_secs(1)
+                },
+                |connected| !connected,
+            );
+            assert_eq!((connected, tried.get()), (attempts > 1, attempts));
         }
     }
 

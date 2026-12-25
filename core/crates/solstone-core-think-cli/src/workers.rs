@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use std::path::Path;
+use std::time::{Duration, Instant};
 
 use solstone_core_local::LocalEndpointResolution;
 
@@ -24,6 +25,27 @@ pub(crate) fn bundled_slots(journal: &Path) -> Option<u32> {
         journal,
         authority.as_mut(),
     ))
+}
+
+/// How long one check may spend waiting for the bundled engine. The wait and the
+/// call after it both fit in a check's ten minutes.
+pub(crate) const ENGINE_WAIT: Duration = Duration::from_secs(300);
+
+/// Have the bundled engine up for the call a check is about to make.
+pub(crate) fn await_engine(journal: &Path, deadline: Instant) {
+    if let Some(refresh) = solstone_core_callosum::local_inference_refresh(journal) {
+        solstone_core_local::await_engine(
+            journal,
+            &mut solstone_core_local::LocalInferenceAuthority::new(
+                0,
+                0,
+                String::new(),
+                Some(refresh),
+            ),
+            &|journal| solstone_core_system::lifecycle::readiness_is_valid(journal),
+            deadline,
+        );
+    }
 }
 
 pub(crate) fn default_segment_workers(

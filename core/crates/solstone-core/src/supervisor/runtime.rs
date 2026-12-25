@@ -2102,15 +2102,17 @@ pub(crate) async fn boot_and_tick(
     };
     let local_standby_for_server = truth.standby_handle();
     let local_shared_for_server = local_shared.clone();
+    let queue_for_server = queue.clone();
     server.set_local_inference_snapshot_source(move || {
-        if let Some((generation, port, token)) = local_shared_for_server.launch_credentials() {
+        let credentials = local_shared_for_server.launch_credentials();
+        local_standby_for_server.engine_requested(&queue_for_server, credentials.is_some());
+        if let Some((generation, port, token)) = credentials {
             solstone_core_callosum::LocalInferenceSnapshot::try_new(generation, port, &token)
                 .map_or(
                     solstone_core_callosum::LocalInferenceSnapshotOffer::Unavailable,
                     solstone_core_callosum::LocalInferenceSnapshotOffer::Ready,
                 )
         } else {
-            local_standby_for_server.request_wake();
             solstone_core_callosum::LocalInferenceSnapshotOffer::Unavailable
         }
     });

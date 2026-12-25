@@ -129,7 +129,9 @@ still be interrupted. a missing Ready activity observation is logged and disable
 recycling for that admission.
 
 unless `processing.unload_when_idle` is off, the supervisor also unloads the
-bundled model after ten minutes without queued work. a direct `local generate`
+bundled model after ten minutes without queued work. the scheduled
+`think --cadence` check doesn't count when it has nothing to do: it runs without
+waking the model or restarting the ten minutes. a direct `local generate`
 call that finds it unloaded for that reason waits for it to start, within the
 call's own timeout, and then sends its one request. `local connect` and other
 callers are refused at once, and their request starts the model for the next

@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use crate::processing::{ProcessingHoldReason, processing_hold_reason, processing_settings};
-use crate::queue::{LocalAnalysisPause, TaskQueue};
+use crate::queue::{LocalAnalysisPause, LocalWork, TaskQueue};
 
 use super::model::{ProviderRuntimeState, RuntimePhase, is_local_standby_reason};
 use super::store::RuntimeClock;
@@ -23,6 +23,7 @@ pub const IDLE_UNLOAD_SECONDS: f64 = 600.0;
 struct SharedStandby {
     reason: Mutex<Option<&'static str>>,
     wake_requested: AtomicBool,
+    check_asked: AtomicBool,
 }
 
 /// Thread-safe handle shared between `LocalIdleStandby`, `LocalTruthSeam`, and
@@ -45,12 +46,17 @@ impl LocalStandbyHandle {
         self.reason() == Some("idle-unloaded")
     }
 
-    /// Ask the supervisor's next tick to wake an `idle-unloaded` local model
-    /// (called when a non-queued caller like `sense` `describe`/`depict` or
-    /// `solstone local generate` requests an inference snapshot).
-    pub fn request_wake(&self) {
-        if self.is_idle_unloaded() {
+    /// A caller asked the supervisor for the engine. If there was none to offer,
+    /// the next tick wakes an `idle-unloaded` local model, which is how a
+    /// non-queued caller like `sense` `describe`/`depict` or `solstone local
+    /// generate` wakes it. A running check of what is due has then found work,
+    /// whether the engine is loaded or not.
+    pub fn engine_requested(&self, queue: &TaskQueue, offered: bool) {
+        if !offered && self.is_idle_unloaded() {
             self.shared.wake_requested.store(true, Ordering::Release);
+        }
+        if queue.due_check_running() {
+            self.shared.check_asked.store(true, Ordering::Release);
         }
     }
 
@@ -58,8 +64,9 @@ impl LocalStandbyHandle {
         self.shared.wake_requested.swap(false, Ordering::AcqRel)
     }
 
-    fn clear_wake_requested(&self) {
+    fn clear_requests(&self) {
         self.shared.wake_requested.store(false, Ordering::Release);
+        self.shared.check_asked.store(false, Ordering::Release);
     }
 }
 
@@ -144,6 +151,17 @@ impl LocalIdleStandby {
         self.advance_with_inputs(state, now_monotonic, bundled_active, unload_when_idle, hold)
     }
 
+    /// What needs the model now. A scheduled check that asked for the engine
+    /// counts as work on the first pass that finds the queue empty after it, so
+    /// the whole idle wait follows it.
+    fn local_work(&self) -> LocalWork {
+        let asked = &self.handle.shared.check_asked;
+        match self.queue.local_work() {
+            LocalWork::None if asked.swap(false, Ordering::AcqRel) => LocalWork::Other,
+            work => work,
+        }
+    }
+
     pub(super) fn advance_with_inputs(
         &self,
         state: &mut ProviderRuntimeState,
@@ -158,7 +176,7 @@ impl LocalIdleStandby {
         // Shutting down or switched off bundled local: release everything cleanly.
         if state.shutdown_requested || !bundled_active {
             self.handle.set_reason(None);
-            self.handle.clear_wake_requested();
+            self.handle.clear_requests();
             *memory = StandbyMemory::default();
             return false;
         }
@@ -193,7 +211,7 @@ impl LocalIdleStandby {
         if let Some(target_reason) = policy_reason {
             memory.quiet_since = None;
             memory.waking = false;
-            self.handle.clear_wake_requested();
+            self.handle.clear_requests();
 
             if current_reason == Some(target_reason) {
                 if state.latest_phase == RuntimePhase::NotDesired && state.stop_cleanup.is_none() {
@@ -266,7 +284,8 @@ impl LocalIdleStandby {
             current_reason,
             Some("deferred-window-closed" | "paused-on-battery")
         ) {
-            let has_work = self.queue.has_pending_local_work() || self.handle.take_wake_requested();
+            let has_work =
+                self.local_work() == LocalWork::Other || self.handle.take_wake_requested();
             if !unload_when_idle || has_work {
                 memory.waking = true;
                 memory.quiet_since = None;
@@ -274,8 +293,8 @@ impl LocalIdleStandby {
                 state.next_truth_at = now_monotonic;
                 return true;
             }
-            // Window opened while unload_when_idle is on and queue is empty: stay
-            // unloaded as `idle-unloaded` with a pause guard so incoming work wakes cleanly.
+            // Window opened while unload_when_idle is on and nothing needs the model:
+            // stay unloaded as `idle-unloaded` with a pause guard so incoming work wakes cleanly.
             self.handle.set_reason(Some("idle-unloaded"));
             state.next_truth_at = now_monotonic;
             return true;
@@ -283,15 +302,34 @@ impl LocalIdleStandby {
 
         // If currently idle-unloaded: wake on config opt-out, queued/discovered work, or direct RPC wake.
         if current_reason == Some("idle-unloaded") {
-            let wake_now = !unload_when_idle
-                || self.queue.has_pending_local_work()
-                || self.handle.take_wake_requested();
+            let work = self.local_work();
+            let wake_now =
+                !unload_when_idle || work == LocalWork::Other || self.handle.take_wake_requested();
             if wake_now {
                 memory.waking = true;
                 memory.quiet_since = None;
                 self.handle.set_reason(None);
                 state.next_truth_at = now_monotonic;
                 return true;
+            }
+            // The reason is set before the engine is stopped and the record says
+            // so. A check with work reads that record, so it waits for both.
+            let settled = match state.latest_phase {
+                RuntimePhase::Ready
+                | RuntimePhase::ReadyProofUnavailable
+                | RuntimePhase::StopDeferred
+                | RuntimePhase::Stopping => false,
+                RuntimePhase::NotDesired => state
+                    .latest_reason_code
+                    .as_ref()
+                    .is_some_and(|code| code.as_str() == "idle-unloaded"),
+                _ => true,
+            };
+            if settled
+                && work == LocalWork::DueCheck
+                && let Some(pause) = &memory.pause
+            {
+                pause.admit_due_check();
             }
             return false;
         }
@@ -305,7 +343,9 @@ impl LocalIdleStandby {
                 .is_some_and(|code| is_local_standby_reason(code.as_str()))
             && !memory.waking
         {
-            let has_work = self.queue.has_pending_local_work() || self.handle.take_wake_requested();
+            // A check can't ask for this wake: that needs the handle's reason.
+            let has_work =
+                self.local_work() != LocalWork::None || self.handle.take_wake_requested();
             if !unload_when_idle || has_work {
                 if memory.pause.is_none() {
                     memory.pause = Some(self.queue.pause_local_analysis());
@@ -329,7 +369,8 @@ impl LocalIdleStandby {
             return false;
         }
 
-        if self.queue.has_pending_local_work() || self.handle.take_wake_requested() {
+        let work = self.local_work();
+        if work == LocalWork::Other || self.handle.take_wake_requested() {
             memory.quiet_since = None;
             if memory.pause.is_some() && !memory.waking {
                 memory.pause = None;
@@ -348,12 +389,16 @@ impl LocalIdleStandby {
         if memory.pause.is_none() {
             memory.pause = Some(self.queue.pause_local_analysis());
         }
+        let work = self.local_work();
         if !memory.pause.as_ref().expect("idle pause").is_idle()
-            || self.queue.has_pending_local_work()
+            || work != LocalWork::None
             || self.handle.take_wake_requested()
         {
             memory.pause = None;
-            memory.quiet_since = None;
+            // A check doesn't restart the wait here, but the model stays until it ends.
+            if work != LocalWork::DueCheck {
+                memory.quiet_since = None;
+            }
             return false;
         }
 
@@ -372,6 +417,8 @@ pub(super) mod tests {
     use crate::request::{BusTaskRequest, ExecutionRequest, TaskArgv};
     use std::collections::BTreeMap;
     use std::path::Path;
+    #[cfg(feature = "full-tests")]
+    use std::sync::mpsc;
     use std::time::Duration;
 
     #[derive(Default)]
@@ -417,7 +464,6 @@ pub(super) mod tests {
     #[cfg(feature = "full-tests")]
     #[test]
     fn cancelled_battery_drain_resumes_the_next_callable_twice() {
-        use std::sync::mpsc;
         let dir = tempfile::tempdir().unwrap();
         std::fs::create_dir(dir.path().join("config")).unwrap();
         std::fs::write(
@@ -627,7 +673,7 @@ pub(super) mod tests {
 
         // Direct local_inference_snapshot RPC wake request clears standby.
         state.latest_phase = RuntimePhase::NotDesired;
-        handle.request_wake();
+        handle.engine_requested(&queue, false);
         assert!(standby.advance_with_inputs(&mut state, 705.0, true, true, None));
         assert_eq!(handle.reason(), None);
         assert_eq!(state.next_truth_at, 705.0);
@@ -644,7 +690,7 @@ pub(super) mod tests {
         assert_eq!(handle.reason(), Some("idle-unloaded"));
         state.latest_phase = RuntimePhase::NotDesired;
 
-        // Enqueue a think task -> has_pending_local_work becomes true -> wakes standby.
+        // Enqueue a think task -> the queue holds other work -> wakes standby.
         let _ = queue.submit(ExecutionRequest::Bus(BusTaskRequest {
             cmd: TaskArgv::from_wire(vec![
                 "journal".into(),
@@ -660,7 +706,7 @@ pub(super) mod tests {
             priority: None,
             daily_catchup_provenance: None,
         }));
-        assert!(queue.has_pending_local_work());
+        assert_eq!(queue.local_work(), LocalWork::Other);
         assert!(standby.advance_with_inputs(&mut state, 1315.0, true, true, None));
         assert_eq!(handle.reason(), None);
 
@@ -668,5 +714,423 @@ pub(super) mod tests {
         state.latest_phase = RuntimePhase::Failed;
         assert!(!standby.advance_with_inputs(&mut state, 1320.0, true, true, None));
         assert!(standby.memory.lock().unwrap().pause.is_none());
+    }
+
+    /// A controller over a queue that really runs what it admits, one task at a
+    /// time until the test ends it.
+    #[cfg(feature = "full-tests")]
+    struct Checked {
+        _dir: tempfile::TempDir,
+        queue: TaskQueue,
+        clock: Arc<TestClock>,
+        handle: LocalStandbyHandle,
+        standby: LocalIdleStandby,
+        state: ProviderRuntimeState,
+        started: mpsc::Receiver<String>,
+        finish: mpsc::Sender<()>,
+        finish_describing: mpsc::Sender<()>,
+    }
+
+    #[cfg(feature = "full-tests")]
+    impl Checked {
+        const CHECK: [&'static str; 4] = ["solstone", "journal", "think", "--cadence"];
+        const THINK: [&'static str; 4] = ["journal", "think", "--day", "20260101"];
+        const DESCRIBE: [&'static str; 3] = ["journal", "describe", "segment"];
+        const PATIENCE: Duration = Duration::from_secs(10);
+
+        fn new() -> Self {
+            let dir = tempfile::tempdir().unwrap();
+            std::fs::create_dir(dir.path().join("config")).unwrap();
+            std::fs::write(
+                dir.path().join("config/journal.json"),
+                r#"{"providers":{"active":{"provider":"local","model":"local/qwen3.5-4b"}}}"#,
+            )
+            .unwrap();
+            let (start, started) = mpsc::channel();
+            let (finish, finished) = mpsc::channel();
+            let finished = Mutex::new(finished);
+            let (finish_describing, described) = mpsc::channel();
+            let described = Mutex::new(described);
+            let queue = TaskQueue::with_callable_worker(
+                TaskQueueOptions {
+                    #[cfg(windows)]
+                    read_file_grants: Vec::new(),
+                    journal_root: dir.path().into(),
+                    cap_resolver: Arc::new(crate::cap::DefaultCapResolver::default()),
+                    process_state_probe: Arc::new(UnknownProbe),
+                    queue_sink: None,
+                    process_sink: None,
+                    ready: true,
+                    before_deadline_commit: None,
+                    child_environment: BTreeMap::new(),
+                    task_binary: None,
+                },
+                Arc::new(move |command: &[String], _| {
+                    let _ = start.send(command.join(" "));
+                    let ended = if command == Self::DESCRIBE {
+                        &described
+                    } else {
+                        &finished
+                    };
+                    let _ = ended.lock().unwrap().recv_timeout(Self::PATIENCE);
+                    0
+                }),
+            );
+            let clock = Arc::new(TestClock::default());
+            let handle = LocalStandbyHandle::default();
+            let standby = LocalIdleStandby::new(
+                dir.path().into(),
+                queue.clone(),
+                clock.clone(),
+                handle.clone(),
+            );
+            let mut state = ProviderRuntimeState::new(ProviderName::Local);
+            state.latest_phase = RuntimePhase::Ready;
+            Self {
+                _dir: dir,
+                queue,
+                clock,
+                handle,
+                standby,
+                state,
+                started,
+                finish,
+                finish_describing,
+            }
+        }
+
+        fn asleep() -> Self {
+            let mut checked = Self::new();
+            assert!(!checked.advance(0.0));
+            assert!(checked.advance(600.0));
+            checked.stopped_for("idle-unloaded");
+            checked.expect_asleep();
+            checked
+        }
+
+        /// What the reconciler records once the engine is down.
+        fn stopped_for(&mut self, reason: &'static str) {
+            self.state.latest_phase = RuntimePhase::NotDesired;
+            self.state.latest_reason_code =
+                Some(crate::provider_runtime::model::ReasonCode::known(reason));
+        }
+
+        fn advance(&mut self, now: f64) -> bool {
+            self.advance_under(now, None)
+        }
+
+        fn advance_under(&mut self, now: f64, hold: Option<ProcessingHoldReason>) -> bool {
+            self.clock.set(now);
+            self.standby
+                .advance_with_inputs(&mut self.state, now, true, true, hold)
+        }
+
+        fn expect_asleep(&self) {
+            assert_eq!(self.handle.reason(), Some("idle-unloaded"));
+        }
+
+        fn request(command: &[&str], reference: &str) -> BusTaskRequest {
+            BusTaskRequest {
+                cmd: TaskArgv::from_wire(command.iter().map(|part| (*part).into()).collect())
+                    .unwrap(),
+                reference: reference.into(),
+                day: None,
+                scheduler_name: None,
+                queue_if_active_cmd_differs: false,
+                priority: None,
+                daily_catchup_provenance: None,
+            }
+        }
+
+        fn submit(&self, command: &[&str], reference: &str) {
+            let request = Self::request(command, reference);
+            let _ = self.queue.submit(ExecutionRequest::Bus(request));
+        }
+
+        fn admit_due_check(&self) {
+            let memory = self.standby.memory.lock().unwrap();
+            memory.pause.as_ref().unwrap().admit_due_check();
+        }
+
+        fn until(&self, what: &str, reached: impl Fn() -> bool) {
+            let began = std::time::Instant::now();
+            while !reached() {
+                assert!(
+                    began.elapsed() < Self::PATIENCE,
+                    "waited too long for {what}"
+                );
+                std::thread::sleep(Duration::from_millis(1));
+            }
+        }
+
+        fn expect_started(&self, command: &[&str]) {
+            assert_eq!(
+                self.started.recv_timeout(Self::PATIENCE).unwrap(),
+                command.join(" ")
+            );
+        }
+
+        /// An admitted task reserves its lane before the call returns.
+        fn expect_nothing_started(&self) {
+            assert!(self.queue.nothing_running());
+            assert!(self.started.try_recv().is_err());
+        }
+
+        /// What the supervisor does when a caller asks it for the engine.
+        fn ask_for_engine(&self) {
+            let offered = self.state.latest_phase == RuntimePhase::Ready;
+            self.handle.engine_requested(&self.queue, offered);
+        }
+
+        fn finish(&self) {
+            self.finish.send(()).unwrap();
+            self.until("the task to end", || self.queue.nothing_running());
+        }
+    }
+
+    #[cfg(feature = "full-tests")]
+    impl Drop for Checked {
+        fn drop(&mut self) {
+            // Closes the channels first, so nothing waits out its patience.
+            self.finish = mpsc::channel().0;
+            self.finish_describing = mpsc::channel().0;
+            let _ = self.queue.shutdown();
+            let _ = self.queue.join_callable_workers();
+        }
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_check_with_nothing_to_do_runs_while_the_model_stays_asleep() {
+        let mut checked = Checked::asleep();
+        for (reference, now) in [("check-1", 900.0), ("check-2", 1_200.0)] {
+            checked.submit(&Checked::CHECK, reference);
+            checked.expect_nothing_started();
+            assert!(!checked.advance(now));
+            checked.expect_started(&Checked::CHECK);
+            assert!(!checked.advance(now + 1.0));
+            checked.finish();
+            assert!(!checked.advance(now + 2.0));
+            checked.expect_asleep();
+        }
+
+        // Ordinary work beside a check still wakes the model before either runs.
+        checked.submit(&Checked::CHECK, "check-3");
+        checked.submit(&Checked::THINK, "think");
+        assert!(checked.advance(1_500.0));
+        assert_eq!(checked.handle.reason(), None);
+        assert!(!checked.advance(1_501.0));
+        checked.expect_nothing_started();
+        checked.state.latest_phase = RuntimePhase::Ready;
+        assert!(!checked.advance(1_502.0));
+        assert!(checked.started.recv_timeout(Checked::PATIENCE).is_ok());
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_check_that_asks_for_the_model_wakes_it_and_other_work_waits_for_ready() {
+        let mut checked = Checked::asleep();
+        checked.submit(&Checked::CHECK, "check");
+        assert!(!checked.advance(900.0));
+        checked.expect_started(&Checked::CHECK);
+        checked.ask_for_engine();
+        assert!(checked.advance(901.0));
+        assert_eq!(checked.handle.reason(), None);
+        checked.submit(&Checked::THINK, "think");
+        checked.finish();
+        assert!(!checked.advance(902.0));
+        checked.expect_nothing_started();
+        checked.state.latest_phase = RuntimePhase::Ready;
+        assert!(!checked.advance(903.0));
+        checked.expect_started(&Checked::THINK);
+    }
+
+    /// Other work can arrive between the look at the queue and the start.
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn only_the_check_is_let_past_the_pause() {
+        let checked = Checked::asleep();
+        checked.submit(&Checked::THINK, "think");
+        checked
+            .queue
+            .add_discovered(vec![crate::queue::DiscoveredTask {
+                day_request: None,
+                request: Checked::request(&["journal", "think", "--day", "20260102"], "found"),
+            }]);
+        checked.admit_due_check();
+        checked.expect_nothing_started();
+        assert_eq!(checked.queue.discovered_len(), 1);
+
+        checked.submit(&Checked::CHECK, "check");
+        checked.admit_due_check();
+        checked.expect_started(&Checked::CHECK);
+        checked.finish();
+        checked.expect_nothing_started();
+        assert_eq!(checked.queue.discovered_len(), 1);
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn another_controllers_pause_still_holds_a_check() {
+        let mut checked = Checked::asleep();
+        checked.submit(&Checked::CHECK, "check");
+        let other = checked.queue.pause_local_analysis();
+        assert!(!checked.advance(900.0));
+        checked.expect_nothing_started();
+        drop(other);
+        checked.expect_nothing_started();
+        assert!(!checked.advance(901.0));
+        checked.expect_started(&Checked::CHECK);
+        checked.expect_asleep();
+    }
+
+    /// The wait began at 100 and is over at 700.
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_check_restarts_the_idle_wait_only_when_it_used_the_model() {
+        for used in [false, true] {
+            let mut checked = Checked::new();
+            assert!(!checked.advance(100.0));
+            checked.submit(&Checked::CHECK, "check");
+            checked.expect_started(&Checked::CHECK);
+            assert!(!checked.advance(300.0));
+            if used {
+                checked.ask_for_engine();
+            }
+            for now in [301.0, 700.0, 701.0] {
+                assert!(!checked.advance(now), "the check is still running");
+            }
+            checked.finish();
+            if used {
+                assert!(!checked.advance(702.0));
+                assert!(!checked.advance(703.0));
+                assert!(!checked.advance(1_302.0));
+                assert!(checked.advance(1_303.0));
+            } else {
+                assert!(checked.advance(702.0));
+            }
+            checked.expect_asleep();
+        }
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_check_that_used_the_model_between_two_passes_restarts_the_idle_wait() {
+        let mut checked = Checked::new();
+        assert!(!checked.advance(100.0));
+        checked.submit(&Checked::CHECK, "check");
+        checked.expect_started(&Checked::CHECK);
+        checked.ask_for_engine();
+        checked.finish();
+        assert!(!checked.advance(700.0));
+        assert!(!checked.advance(701.0));
+        assert!(!checked.advance(1_300.0));
+        assert!(checked.advance(1_301.0));
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_check_that_asks_beside_other_work_restarts_the_idle_wait_when_it_ends() {
+        let mut checked = Checked::new();
+        checked.submit(&Checked::DESCRIBE, "describe");
+        checked.expect_started(&Checked::DESCRIBE);
+        checked.submit(&Checked::CHECK, "check");
+        checked.expect_started(&Checked::CHECK);
+        checked.ask_for_engine();
+        assert!(!checked.advance(100.0));
+        checked.finish_describing.send(()).unwrap();
+        checked.until("the description to end", || {
+            checked.queue.local_work() == LocalWork::DueCheck
+        });
+        assert!(!checked.advance(101.0));
+        checked.finish();
+        assert!(!checked.advance(500.0));
+        assert!(!checked.advance(501.0));
+        assert!(!checked.advance(1_100.0));
+        assert!(checked.advance(1_101.0));
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_check_waits_for_an_unload_to_settle_and_for_nothing_else() {
+        let mut checked = Checked::new();
+        assert!(!checked.advance(0.0));
+        assert!(checked.advance(600.0));
+        checked.submit(&Checked::CHECK, "check");
+        for phase in [RuntimePhase::Ready, RuntimePhase::Stopping] {
+            checked.state.latest_phase = phase;
+            assert!(!checked.advance(601.0));
+            checked.expect_nothing_started();
+        }
+        checked.stopped_for("idle-unloaded");
+        assert!(!checked.advance(602.0));
+        checked.expect_started(&Checked::CHECK);
+        checked.finish();
+
+        // A later look at the host can find a model that couldn't start.
+        for phase in [RuntimePhase::HostBlocked, RuntimePhase::ArtifactNotReady] {
+            checked.state.latest_phase = phase;
+            checked.submit(&Checked::CHECK, phase.as_str());
+            assert!(!checked.advance(900.0));
+            checked.expect_started(&Checked::CHECK);
+            checked.finish();
+        }
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_direct_caller_without_a_check_leaves_the_idle_wait_alone() {
+        let mut checked = Checked::new();
+        assert!(!checked.advance(100.0));
+        checked.ask_for_engine();
+        assert!(!checked.advance(300.0));
+        assert!(checked.advance(700.0));
+
+        // An engine on its way out can still be offered. That isn't a wake.
+        checked.ask_for_engine();
+        assert!(!checked.advance(701.0));
+        checked.expect_asleep();
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn leaving_a_hold_wakes_for_work_and_not_for_a_check() {
+        let hold = Some(ProcessingHoldReason::DeferredWindowClosed);
+        for work in [false, true] {
+            let mut checked = Checked::new();
+            // A check that used the model as the hold began has no say after it.
+            checked.submit(&Checked::CHECK, "last check");
+            checked.expect_started(&Checked::CHECK);
+            checked.ask_for_engine();
+            assert!(!checked.advance_under(1.0, hold));
+            checked.finish();
+            assert!(checked.advance_under(2.0, hold));
+            checked.stopped_for("deferred-window-closed");
+            assert!(!checked.advance_under(3.0, hold));
+
+            checked.submit(&Checked::CHECK, "check");
+            if work {
+                checked.submit(&Checked::THINK, "think");
+            }
+            assert!(!checked.advance_under(4.0, hold));
+            checked.queue.resume_processing();
+            checked.expect_nothing_started();
+            assert!(checked.advance(5.0));
+            checked.expect_nothing_started();
+            if work {
+                assert_eq!(checked.handle.reason(), None);
+            } else {
+                checked.expect_asleep();
+                // The record still names the hold.
+                assert!(!checked.advance(6.0));
+                checked.expect_nothing_started();
+                checked.stopped_for("idle-unloaded");
+                assert!(!checked.advance(7.0));
+                checked.expect_started(&Checked::CHECK);
+                checked.finish();
+                assert!(!checked.advance(8.0));
+                checked.expect_asleep();
+            }
+        }
     }
 }

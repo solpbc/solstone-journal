@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::time::Instant;
+
 use serde_json::{Map, Value};
 use solstone_core_system_health::{FilesystemHealthLogSource, read_completed_since};
 use solstone_core_talent_config::{TalentConfig, TalentFilter};
@@ -49,6 +51,7 @@ pub(crate) fn run(
     let mut state = CadenceState::load(context.locale(), &context.journal);
     let source = FilesystemHealthLogSource::new(&context.journal);
     let runtime = runtime()?;
+    let engine_deadline = Instant::now() + crate::workers::ENGINE_WAIT;
     let mut result = ModeResult::default();
     let mut dirty = false;
     for (_, configs) in grouped(configs) {
@@ -119,6 +122,8 @@ pub(crate) fn run(
                     ),
                 ])),
             )]);
+            // The supervisor starts a check without waking an idle model for it.
+            crate::workers::await_engine(&context.journal, engine_deadline);
             match dispatch(context, &runtime, &config, "cadence", None, force, extra) {
                 Ok(item) => {
                     let mut fields = Map::new();

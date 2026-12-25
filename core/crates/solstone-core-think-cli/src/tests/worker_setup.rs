@@ -96,6 +96,16 @@ fn only_the_bundled_engine_is_asked_for_slots() {
     }
 }
 
+/// Asking wakes an engine that was unloaded for idling.
+#[test]
+fn a_cadence_check_never_asks_for_slots() {
+    for arguments in [&["--cadence"][..], &["--cadence", "--dry-run"]] {
+        let (result, probes) = setup(BUNDLED, Some(16), arguments);
+        assert!(result.is_ok(), "{arguments:?}");
+        assert_eq!(probes, 0, "{arguments:?}");
+    }
+}
+
 #[test]
 fn an_explicit_worker_count_decides_the_refusal() {
     let with_workers = |workers| ["--segments", "--jobs", "0", "--segment-workers", workers];
