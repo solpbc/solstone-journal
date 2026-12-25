@@ -887,19 +887,23 @@ struct JournalFirstRunView: View {
                         .buttonStyle(SetupTextButtonStyle())
                         .accessibilityIdentifier(AXID.Journal.Ritual.back)
                     }
-                    if offersReturn, let root = model.returnJournalRoot, model.canChangeJournal {
-                        Button(JournalFirstRunCopy.goBack(to: root)) {
-                            returnTarget = root
-                        }
-                        .buttonStyle(SetupTextButtonStyle())
-                        .accessibilityIdentifier(AXID.Journal.Ritual.returnToJournal)
+                    if offersReturn, !downloads {
+                        returnButton
                     }
                 }
             },
             progress: {
-                if let progress {
-                    SetupProgress(index: progress.index, count: progress.count, label: progress.label)
-                        .accessibilityIdentifier(AXID.Journal.Ritual.progress)
+                // Beside the download rows the way back to another journal was left a few letters
+                // of width, so on those steps it goes under the step count.
+                VStack(alignment: .leading, spacing: 0) {
+                    if let progress {
+                        SetupProgress(index: progress.index, count: progress.count, label: progress.label)
+                            .accessibilityIdentifier(AXID.Journal.Ritual.progress)
+                    }
+                    if offersReturn, downloads {
+                        returnButton
+                            .padding(.leading, -8) // the text button's own inset
+                    }
                 }
             },
             downloads: {
@@ -923,7 +927,8 @@ struct JournalFirstRunView: View {
                 // While an operation runs (a mark commit, the thinking save and hand-off, a
                 // refusal's open), a small spinner shows beside the step's button, in place of the
                 // window-wide one that sat in the band over the sun. It rides in the gap before
-                // the button and takes no width, so the button keeps its line.
+                // the button and takes no width, so the button keeps its line. The button takes
+                // its width before the way back does, so its words never break.
                 if let primary {
                     primary
                         .overlay(alignment: .leading) {
@@ -935,6 +940,7 @@ struct JournalFirstRunView: View {
                                     .allowsHitTesting(false)
                             }
                         }
+                        .layoutPriority(1)
                 } else if showsFooterBusy {
                     ProgressView()
                         .controlSize(.small)
@@ -943,6 +949,17 @@ struct JournalFirstRunView: View {
         )
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(AXID.Journal.Ritual.footer)
+    }
+
+    @ViewBuilder
+    private var returnButton: some View {
+        if let root = model.returnJournalRoot, model.canChangeJournal {
+            Button(JournalFirstRunCopy.goBack(to: root)) {
+                returnTarget = root
+            }
+            .buttonStyle(SetupTextButtonStyle())
+            .accessibilityIdentifier(AXID.Journal.Ritual.returnToJournal)
+        }
     }
 
     @ViewBuilder
