@@ -363,9 +363,10 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
     Some(things)
 }
 
-/// Write the notes of these segments again. When told that every entry must be
-/// read, one that can't be stops it before any note changes.
-pub type DaylioRecomposeFn = fn(&Path, &[String], bool) -> Result<(), String>;
+/// Write the notes of these segments again. The second list is those of them a recovered import
+/// has a place in, where a removal's marker gives way. When told that every entry must be read,
+/// one that can't be stops it before any note changes.
+pub type DaylioRecomposeFn = fn(&Path, &[String], &[String], bool) -> Result<(), String>;
 
 static DAYLIO_RECOMPOSE: std::sync::RwLock<Option<DaylioRecomposeFn>> =
     std::sync::RwLock::new(None);
@@ -376,17 +377,68 @@ pub fn set_daylio_recomposer(f: DaylioRecomposeFn) {
     }
 }
 
-fn recompose_daylio(journal: &Path, segments: &[String], every: bool) -> Result<(), String> {
+fn recompose_daylio(
+    journal: &Path,
+    segments: &[String],
+    returned: &[String],
+    every: bool,
+) -> Result<(), String> {
     if segments.is_empty() {
         return Ok(());
     }
     if let Ok(lock) = DAYLIO_RECOMPOSE.read()
         && let Some(hook) = *lock
     {
-        hook(journal, segments, every)
+        hook(journal, segments, returned, every)
     } else {
         Err("daylio recomposition hook is not registered".to_owned())
     }
+}
+
+/// The segments recovered Daylio import `id` shares and has a place in again: those its item
+/// names, where one of its own entries, back in the journal, says it belongs. The item's list
+/// alone proves nothing.
+fn daylio_places(journal: &Path, item: &Item, id: &str) -> Vec<Target> {
+    let places: BTreeSet<String> = item
+        .paths
+        .iter()
+        .filter(|path| path.starts_with("config/daylio-imports/entries/"))
+        .filter_map(|path| {
+            let bytes = std::fs::read(journal.join(path)).ok()?;
+            let entry: Value = serde_json::from_slice(&bytes).ok()?;
+            let (day, segment) = (str_of(&entry, "day")?, str_of(&entry, "segment")?);
+            (str_of(&entry, "import_id") == Some(id))
+                .then(|| format!("chronicle/{day}/import.daylio/{segment}"))
+        })
+        .filter(|place| item.refs.contains(place))
+        .collect();
+    places
+        .iter()
+        .filter_map(|place| target_of_path(place))
+        .collect()
+}
+
+/// Give a returned note its place in Daylio's stream when its folder was emptied: search takes a
+/// note without one for a note of no stream.
+fn place_in_daylio_stream(journal: &Path, place: &Target) -> Result<(), String> {
+    use crate::publish::{CreatedSegment, NativePublicationOperations, PublicationOperations};
+    let segment = segment_rel(&place.day, &place.stream, &place.dir);
+    let marker = journal.join(&segment).join("stream.json");
+    if solstone_core_journal_io::paths::path_lexists(&marker).map_err(|error| error.to_string())? {
+        return Ok(());
+    }
+    NativePublicationOperations
+        .advance_stream(
+            journal,
+            &CreatedSegment {
+                day: place.day.clone(),
+                segment: place.dir.clone(),
+                stream: place.stream.clone(),
+                hints: solstone_core_segment::StreamHints::default(),
+            },
+        )
+        .map(|_| ())
+        .map_err(|error| format!("{segment} has no place in its stream: {error}"))
 }
 
 fn daylio_things(journal: &Path, id: &str, record: &str) -> ImportThings {
@@ -1263,6 +1315,7 @@ impl Kind for Imports<'_> {
         // The windows a body import's rows were split out of, or merged back
         // into: their records file changed, and search reads it again.
         let mut changed: Vec<String> = Vec::new();
+        let mut targets = targets_of(item);
         match change {
             Change::Detached => {
                 if let Unit::Import { source, id } = &item.unit {
@@ -1272,7 +1325,7 @@ impl Kind for Imports<'_> {
                     && source == "daylio"
                     && !item.refs.is_empty()
                 {
-                    recompose_daylio(journal, &item.refs, self.timer)?;
+                    recompose_daylio(journal, &item.refs, &[], self.timer)?;
                     for seg in &item.refs {
                         changed.push(format!("{seg}/note_transcript.md"));
                     }
@@ -1318,9 +1371,14 @@ impl Kind for Imports<'_> {
                 }
                 restore_pending_tiles(journal, item)?;
                 put_back_strava_names(journal, &item.id)?;
-                if let Unit::Import { source, .. } = &item.unit
+                if let Unit::Import { source, id } = &item.unit
                     && source == "daylio"
                 {
+                    let places = daylio_places(journal, item, id);
+                    let returned: Vec<String> = places
+                        .iter()
+                        .map(|place| segment_rel(&place.day, &place.stream, &place.dir))
+                        .collect();
                     let mut segs = item.refs.clone();
                     for path in &item.paths {
                         if parse_segment_rel(path).is_some() {
@@ -1328,10 +1386,24 @@ impl Kind for Imports<'_> {
                         }
                     }
                     if !segs.is_empty() {
-                        recompose_daylio(journal, &segs, self.timer)?;
+                        recompose_daylio(journal, &segs, &returned, self.timer)?;
                         for seg in &segs {
                             changed.push(format!("{seg}/note_transcript.md"));
                         }
+                    }
+                    for place in places {
+                        // With no entry that can be read it got no note, and stays as it was.
+                        let note = segment_rel(&place.day, &place.stream, &place.dir);
+                        let note = journal.join(note).join("note_transcript.md");
+                        if !solstone_core_journal_io::paths::path_lexists(&note)
+                            .map_err(|error| error.to_string())?
+                        {
+                            continue;
+                        }
+                        place_in_daylio_stream(journal, &place)?;
+                        // Every try: a stop can come after the place is written and before its
+                        // day is queued.
+                        targets.push(place);
                     }
                 }
                 let returned: Vec<String> = files
@@ -1346,8 +1418,8 @@ impl Kind for Imports<'_> {
         .map_err(|error| format!("search was not updated: {}", error.reason))?;
         // Connections come and go without changing what their day holds to think
         // about, so they leave a finished day finished.
-        let days: BTreeSet<String> = targets_of(item)
-            .into_iter()
+        let days: BTreeSet<String> = targets
+            .iter()
             .filter(|target| {
                 !solstone_core_segment::is_connections_dir(&journal.join(segment_rel(
                     &target.day,
@@ -1355,14 +1427,14 @@ impl Kind for Imports<'_> {
                     &target.dir,
                 )))
             })
-            .map(|target| target.day)
+            .map(|target| target.day.clone())
             .collect();
         for day in days {
             solstone_core_journal_io::bump_stream_marker(journal, &day)
                 .map_err(|error| format!("the day was not queued for follow-up: {error}"))?;
         }
         self.made
-            .recordings_changed(journal, item, change, &targets_of(item))
+            .recordings_changed(journal, item, change, &targets)
     }
 
     fn check_claims(&self, journal: &Path, item: &Item, erase: bool) -> Result<(), String> {

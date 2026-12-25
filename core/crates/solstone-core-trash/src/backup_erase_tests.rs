@@ -242,6 +242,7 @@ fn a_resumed_erase_keeps_the_owners_choice() {
         at: utc_z(Timestamp::now(), Precision::Millis),
         operation: None,
         backups: true,
+        rest: Vec::new(),
     });
     publish(&root, &marked).unwrap();
     let swept = sweep(&root, &[&Kind1], Timestamp::now());

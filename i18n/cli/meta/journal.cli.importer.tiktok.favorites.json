@@ -1,0 +1,21 @@
+{
+  "description": "TikTok export review and dated activity.",
+  "context": "Shown when reviewing a TikTok export or reading its entries. $value gives the count.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "value",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8bbdb190f490bb5944ceee9101f6e0470d186cfbde1731e95bdd3751156f88f4",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

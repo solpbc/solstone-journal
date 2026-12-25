@@ -12,7 +12,7 @@ use axum::response::Response;
 use serde_json::{Value, json};
 use solstone_core_removals::{Action, OperationId, Page, Surface, Unit};
 use solstone_core_retention::tombstone::TOMBSTONE_NAME;
-use solstone_core_trash::{Item, TrashError};
+use solstone_core_trash::{Item, Kind, State, TrashError};
 
 use crate::http::{invalid_config_value, json_response};
 
@@ -705,8 +705,10 @@ pub async fn backups(locale: &'static str, journal_root: PathBuf) -> Response {
 /// What a trash act was asked to do.
 #[derive(serde::Deserialize)]
 struct Selection {
-    #[serde(default)]
-    ids: Vec<String>,
+    /// Missing isn't empty: only an empty trash asks which ([`empty`]), and to
+    /// it a list that names nothing means nothing.
+    #[serde(default, deserialize_with = "named")]
+    ids: Option<Vec<String>>,
     /// Also remove what this erases from the backups. Only an owner's tick
     /// sets it; missing means no.
     #[serde(default)]
@@ -717,10 +719,15 @@ struct Selection {
     page: Option<String>,
 }
 
+/// A list that is there: `null` isn't one, and stays unreadable.
+fn named<'de, D: serde::Deserializer<'de>>(ids: D) -> Result<Option<Vec<String>>, D::Error> {
+    serde::Deserialize::deserialize(ids).map(Some)
+}
+
 fn parse(body: &Bytes) -> Option<Selection> {
     if body.iter().all(u8::is_ascii_whitespace) {
         return Some(Selection {
-            ids: Vec::new(),
+            ids: None,
             page: None,
             backups: false,
         });
@@ -751,33 +758,229 @@ fn page_surface(page: Option<&str>) -> Surface {
     Surface::Web { page }
 }
 
-/// Put each selected item back where it was, all under one operation.
+/// Put each selected item back where it was, all under one operation. One that
+/// would take the place of what another of them just put back stays in the
+/// trash, still the owner's to recover on its own.
 pub async fn recover(locale: &'static str, journal_root: PathBuf, body: Bytes) -> Response {
     solstone_core_import_sources::daylio::ensure_daylio_recomposer_registered();
     let Some(selection) = parse(&body) else {
         return unreadable_selection(locale);
     };
     let surface = page_surface(selection.page.as_deref());
-    let ids = recover_order(&journal_root, selection.ids);
+    let ids = recover_order(&journal_root, selection.ids.unwrap_or_default());
+    // The places this request has put things back in, and the ones something
+    // stopped on its way back will take on the next sweep, by item.
+    let mut filled = std::collections::BTreeSet::new();
+    let mut coming: Option<Vec<Returning>> = None;
     run(locale, journal_root, ids, move |root, id, operation| {
-        solstone_core_import::trash_kinds::with_kinds(root, |kinds| match stretch_of(root, id) {
-            // A stretch comes back whole, as one act, or not at all.
-            Some(stretch) => solstone_core_trash::recover_stretch(
-                root,
-                kinds,
-                &stretch,
-                Action::Recover,
-                surface,
-                operation,
-            )
-            .map(|items| items.into_iter().map(|item| item.id).collect()),
-            None => {
-                solstone_core_trash::attach_in(root, kinds, id, Action::Recover, surface, operation)
-                    .map(|_| vec![id.to_owned()])
+        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+            // Worked out before anything moves: a merge's record goes with it.
+            let going: Vec<_> = items_of(root, id)?
+                .into_iter()
+                .map(|item| {
+                    let places = lands_on(root, &item);
+                    (item, places)
+                })
+                .collect();
+            // Read again for the next one after a stop here, or when it couldn't
+            // be read: what may be coming back isn't taken for nothing.
+            let mut returning = match coming.take() {
+                Some(returning) => returning,
+                None => coming_back(root, kinds)?,
+            };
+            let refused = |code: &str| TrashError::Held(json!({"code": code}).to_string());
+            if returning.iter().any(|stopped| stopped.holds_up(&going)) {
+                coming = Some(returning);
+                return Err(refused("busy"));
             }
+            if going
+                .iter()
+                .any(|(item, places)| takes_a_place(root, kinds, item, places, &filled))
+            {
+                coming = Some(returning);
+                return Err(refused(SAME_PLACE));
+            }
+            let recovered = match stretch_of(root, id) {
+                // A stretch comes back whole, as one act, or not at all.
+                Some(stretch) => solstone_core_trash::recover_stretch(
+                    root,
+                    kinds,
+                    &stretch,
+                    Action::Recover,
+                    surface,
+                    operation,
+                )
+                .map(|items| items.into_iter().map(|item| item.id).collect()),
+                None => solstone_core_trash::attach_in(
+                    root,
+                    kinds,
+                    id,
+                    Action::Recover,
+                    surface,
+                    operation,
+                )
+                .map(|_| vec![id.to_owned()]),
+            };
+            for (item, places) in going {
+                if matches!(solstone_core_trash::item(root, &item.id), Ok(None)) {
+                    filled.extend(places);
+                }
+            }
+            if let Ok(back) = &recovered {
+                returning.retain(|stopped| !back.contains(&stopped.item.id));
+                coming = Some(returning);
+            }
+            recovered
         })
     })
     .await
+}
+
+/// Why one of several recovered together stays: it would take the place of one
+/// of the others, which is back. A code the page has no words of its own for,
+/// because the row then says what recovering it replaces.
+const SAME_PLACE: &str = "same_place";
+
+/// Where recovering `item` puts it: where it was, but for what a facet merge
+/// left out, which goes into the facet itself.
+fn lands_on(journal_root: &Path, item: &Item) -> Vec<String> {
+    if item.unit == Unit::FacetFile {
+        let files = solstone_core_facets::facet_trash::FacetDrops::lands_on(journal_root, item);
+        if !files.is_empty() {
+            return files;
+        }
+    }
+    item.paths.clone()
+}
+
+/// Something a stopped recover will still bring back, on the next sweep.
+struct Returning {
+    item: Item,
+    /// Where recovering it puts it, and which of those it has still to land on.
+    places: Vec<String>,
+    owed: Vec<String>,
+}
+
+/// What stopped on its way back. A place it got to that is empty again, like a
+/// person's who was deleted again, isn't owed: it won't land there a second
+/// time. Rows split out of a shared window aren't back until they are merged.
+fn coming_back(journal_root: &Path, kinds: &[&dyn Kind]) -> Result<Vec<Returning>, TrashError> {
+    let left_again = |item: &Item, place: &String| {
+        let landed = || {
+            let held = solstone_core_trash::held_file(journal_root, &item.id, place);
+            let held = held.map(std::fs::symlink_metadata);
+            matches!(held, Ok(Err(error)) if error.kind() == std::io::ErrorKind::NotFound)
+        };
+        item.paths.contains(place)
+            && solstone_core_import::body_trash::split_of(place).is_none()
+            && landed()
+            && kinds
+                .iter()
+                .find(|kind| kind.handles(&item.unit))
+                .is_some_and(|kind| !kind.present(journal_root, place))
+    };
+    Ok(solstone_core_trash::coming_back(journal_root)?
+        .into_iter()
+        .map(|item| {
+            let places = lands_on(journal_root, &item);
+            let mut owed = places.clone();
+            owed.retain(|place| !left_again(&item, place));
+            Returning { item, places, owed }
+        })
+        .collect())
+}
+
+impl Returning {
+    /// Whether this would take what recovering `going` brings back. The next
+    /// sweep lands it over whatever is there by then, so this holds with nothing
+    /// there now, and for an original too, which would be inside what goes.
+    ///
+    /// Not when `going` brings back anything this waits for, which it could then
+    /// never do: a home of one of its places, like the facet a person's link
+    /// goes into, what its record names as shared, or the person it already put
+    /// back, whom the rest of a person's recovery reads. An item already on its
+    /// way back is finished whatever is asked.
+    fn holds_up(&self, going: &[(Item, Vec<String>)]) -> bool {
+        fn window(path: &str) -> Option<&str> {
+            solstone_core_import::body_trash::split_of(path).map(|(window, _)| window)
+        }
+        let asked = || {
+            going
+                .iter()
+                .filter(|(item, _)| item.state == State::Trashed)
+                .flat_map(|(_, places)| places)
+        };
+        let person = self.item.unit == Unit::Entity;
+        let waited_for = asked().any(|path| {
+            self.item.refs.iter().any(|other| within(other, path))
+                || self.places.iter().any(|there| {
+                    within(there, path) && (path != there || person && !self.owed.contains(there))
+                })
+        });
+        !waited_for
+            && asked().any(|path| {
+                self.owed.iter().any(|there| {
+                    within(path, there)
+                        // Two imports' rows land in the one window they share.
+                        || window(path).is_some() && window(path) == window(there)
+                })
+            })
+    }
+}
+
+/// Whether recovering `item` would put it over something in `filled`, by where
+/// it would really land: a path with no home to come back to, or with nothing
+/// there, takes no place.
+fn takes_a_place(
+    journal_root: &Path,
+    kinds: &[&dyn Kind],
+    item: &Item,
+    places: &[String],
+    filled: &std::collections::BTreeSet<String>,
+) -> bool {
+    use solstone_core_import::body_trash;
+    // One already on its way back is finished whatever is asked. An original
+    // never replaces another file at its name, and says so in its own words.
+    if filled.is_empty()
+        || item.state != State::Trashed
+        || matches!(item.unit, Unit::Originals { .. })
+    {
+        return false;
+    }
+    let Some(kind) = kinds.iter().find(|kind| kind.handles(&item.unit)) else {
+        return false;
+    };
+    places.iter().any(|path| {
+        // Rows split out of a shared window land on that window's rows.
+        if let Some((window, _)) = body_trash::split_of(path) {
+            return body_trash::split_overwrites(journal_root, &item.id, path, |run| {
+                filled.contains(window)
+                    || run.is_some_and(|run| filled.contains(&body_trash::split_file(window, run)))
+            });
+        }
+        filled
+            .iter()
+            .any(|there| within(path, there) || within(there, path))
+            && if item.paths.contains(path) {
+                kind.returns(journal_root, item, path) && kind.present(journal_root, path)
+            } else {
+                std::fs::symlink_metadata(journal_root.join(path)).is_ok()
+            }
+    })
+}
+
+/// Whether `path` is `folder`, or inside it.
+fn within(path: &str, folder: &str) -> bool {
+    path.strip_prefix(folder)
+        .is_some_and(|rest| rest.is_empty() || rest.starts_with('/'))
+}
+
+/// The items an id stands for: every item of its stretch, or the one it names.
+fn items_of(journal_root: &Path, id: &str) -> Result<Vec<Item>, TrashError> {
+    match stretch_of(journal_root, id) {
+        Some(stretch) => solstone_core_trash::stretch_members(journal_root, &stretch),
+        None => solstone_core_trash::item(journal_root, id).map(|item| item.into_iter().collect()),
+    }
 }
 
 /// The stretch an id stands for: the stretch of the item it names, or the
@@ -809,6 +1012,12 @@ fn recover_order(journal_root: &Path, ids: Vec<String>) -> Vec<String> {
             Unit::Originals { .. } => 3,
             // After the import whose upload it needs.
             Unit::Segment { .. } if !item.needs.is_empty() => 2,
+            // After its import, whose folder it goes back into.
+            Unit::Import { source, .. }
+                if source == solstone_core_import::merged_zip_trash::MERGED_ZIP =>
+            {
+                2
+            }
             _ => 1,
         },
         _ => 1,
@@ -824,7 +1033,7 @@ pub async fn erase(locale: &'static str, journal_root: PathBuf, body: Bytes) -> 
     let Some(selection) = parse(&body) else {
         return unreadable_selection(locale);
     };
-    let ids = erase_order(&journal_root, selection.ids);
+    let ids = erase_order(&journal_root, selection.ids.unwrap_or_default());
     let backups = selection.backups;
     run(locale, journal_root, ids, move |root, id, operation| {
         erase_one(root, id, Action::Erase, operation, backups)
@@ -893,25 +1102,30 @@ fn erase_order(journal_root: &Path, ids: Vec<String>) -> Vec<String> {
     first.into_iter().chain(rest).collect()
 }
 
-/// Erase everything in the trash.
+/// Empty the trash: erase the items the owner confirmed, by id. A body with no
+/// `ids` at all is how a page from before the confirmation named them asks, and
+/// takes everything there is; nothing can tie that request to what its owner
+/// saw, so something trashed since goes too. An empty list is never that: it
+/// erases nothing.
 pub async fn empty(locale: &'static str, journal_root: PathBuf, body: Bytes) -> Response {
     let Some(selection) = parse(&body) else {
         return unreadable_selection(locale);
     };
     let backups = selection.backups;
-    let ids = match tokio::task::spawn_blocking({
-        let root = journal_root.clone();
-        move || solstone_core_trash::list(&root)
-    })
-    .await
-    {
-        Ok(Ok(items)) => erase_order(
-            &journal_root,
-            items.into_iter().map(|item| item.id).collect(),
-        ),
-        Ok(Err(error)) => return unreadable(locale, error.to_string()),
-        Err(error) => return unreadable(locale, error.to_string()),
+    let confirmed = match selection.ids {
+        Some(ids) => ids,
+        None => match tokio::task::spawn_blocking({
+            let root = journal_root.clone();
+            move || solstone_core_trash::list(&root)
+        })
+        .await
+        {
+            Ok(Ok(items)) => items.into_iter().map(|item| item.id).collect(),
+            Ok(Err(error)) => return unreadable(locale, error.to_string()),
+            Err(error) => return unreadable(locale, error.to_string()),
+        },
     };
+    let ids = erase_order(&journal_root, confirmed);
     run(locale, journal_root, ids, move |root, id, operation| {
         erase_one(root, id, Action::EmptyTrash, operation, backups)
     })
@@ -924,7 +1138,7 @@ async fn run(
     locale: &'static str,
     journal_root: PathBuf,
     ids: Vec<String>,
-    act: impl Fn(&Path, &str, &OperationId) -> Result<Vec<String>, TrashError> + Send + 'static,
+    mut act: impl FnMut(&Path, &str, &OperationId) -> Result<Vec<String>, TrashError> + Send + 'static,
 ) -> Response {
     let outcome = tokio::task::spawn_blocking(move || {
         let operation = OperationId::fresh(jiff::Timestamp::now());
@@ -1059,6 +1273,25 @@ mod tests {
             )
             .unwrap()
             .id
+    }
+
+    /// The 9:00 segment's own recording, deleted on its own.
+    fn trash_original(root: &Path) -> String {
+        solstone_core_trash::detach(
+            root,
+            &solstone_core_retention::original_trash::Originals,
+            Unit::Originals {
+                day: "20260731".into(),
+                stream: "field".into(),
+                segment: "090000_300".into(),
+                files: vec!["audio.flac".into()],
+            },
+            Action::RetentionTool,
+            page_surface(None),
+            vec![format!("{SEGMENT}/audio.flac")],
+        )
+        .unwrap()
+        .id
     }
 
     async fn call(root: &Path, method: Method, path: &str, body: &str) -> (StatusCode, Value) {
@@ -1455,6 +1688,927 @@ mod tests {
             assert_eq!(status.is_success(), ok, "{days}");
         }
         assert_eq!(solstone_core_trash::erase_after_days(root.path()), 30);
+    }
+
+    /// A facet named `work` holding one news file, moved to the trash.
+    fn trash_work(root: &Path, news: &str) -> String {
+        // A journal keeps its last facet.
+        if !root.join("facets/home").exists() {
+            solstone_core_facets::create_facet(root, "home", "Home", "", "", "", None).unwrap();
+        }
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        let folder = root.join("facets/work/news");
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(folder.join("20260731.md"), news).unwrap();
+        let index = RetentionIndex::new(root);
+        solstone_core_facets::facet_trash::Facets::new(&index)
+            .trash(root, "work", Action::FacetDelete, page_surface(None))
+            .unwrap()
+            .id
+    }
+
+    async fn post(root: &Path, act: &str, body: Value) -> Value {
+        let path = format!("/app/settings/api/trash/{act}");
+        call(root, Method::POST, &path, &body.to_string()).await.1
+    }
+
+    async fn waiting(root: &Path) -> Vec<Value> {
+        let (_, listed) = call(root, Method::GET, "/app/settings/api/trash", "").await;
+        listed["items"].as_array().unwrap().clone()
+    }
+
+    /// Two things trashed from one place and recovered together: the first
+    /// asked for comes back, and the other is still in the trash, whichever way
+    /// round they were asked for. Recovering that one alone then replaces.
+    #[tokio::test]
+    async fn two_from_one_place_recovered_together_lose_neither() {
+        for newest_first in [true, false] {
+            let dir = journal();
+            let root = dir.path();
+            let news = || fs::read_to_string(root.join("facets/work/news/20260731.md")).unwrap();
+            let mut order = [
+                (trash_work(root, "older"), "older"),
+                (trash_work(root, "newer"), "newer"),
+            ];
+            if newest_first {
+                order.reverse();
+            }
+            let [(first, its_news), (second, other_news)] = order;
+            let answer = post(root, "recover", json!({"ids": [first, second]})).await;
+            assert_eq!(answer["done"], json!([first]), "{answer}");
+            assert_eq!(answer["failed"][0]["id"], json!(second), "{answer}");
+            assert_eq!(answer["failed"][0]["reason"], "same_place");
+            assert_eq!(news(), its_news);
+            let left = waiting(root).await;
+            assert_eq!(left.len(), 1);
+            assert_eq!(left[0]["id"], json!(second));
+            assert_eq!(left[0]["replaces"], true);
+            // Asked for by itself, it overwrites.
+            let answer = post(root, "recover", json!({"ids": [second]})).await;
+            assert_eq!(answer["done"], json!([second]), "{answer}");
+            assert_eq!(news(), other_news);
+            assert!(waiting(root).await.is_empty());
+        }
+    }
+
+    /// A health import trashed from a window it shared, where it put one
+    /// reading the owner's other import didn't have.
+    fn trash_rows(root: &Path, id: &str, value: &str) -> String {
+        trash_health(root, id, value, &[])
+    }
+
+    /// The same, for one that also filled the windows `alone` by itself.
+    fn trash_health(root: &Path, id: &str, value: &str, alone: &[&str]) -> String {
+        let row = |row: &str, run: &str, value: &str| {
+            json!({"id": row, "kind": "reading", "at": "2026-07-31T06:10:00+00:00",
+                "by": "Watch", "type": "heart_rate", "value": value, "unit": "count/min",
+                "label": "heart rate", "v": 1, "source": "apple_health", "run": run})
+            .to_string()
+        };
+        let write = |rel: &str, text: String| {
+            let path = root.join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        };
+        write(
+            "chronicle/20260731/import.apple_health/060000_3600/body.jsonl",
+            [
+                row("kept", "20260701_090000", "50"),
+                row("shared", id, value),
+            ]
+            .join("\n"),
+        );
+        for window in alone {
+            write(
+                &format!("chronicle/20260731/import.apple_health/{window}/body.jsonl"),
+                row(window, id, value),
+            );
+        }
+        let import = |name: &str| format!("imports/{id}/{name}");
+        write(
+            &import("manifest.json"),
+            json!({"source_type": "apple_health"}).to_string(),
+        );
+        write(
+            &import("import.json"),
+            json!({"import_id": id, "original_filename": "export.zip"}).to_string(),
+        );
+        write(&import("body-touched.jsonl"), {
+            let windows = alone.iter().chain([&"060000_3600"]);
+            let windows: Vec<Value> = windows.map(|window| json!([window, 1, 0, 0])).collect();
+            json!({"day": "20260731", "windows": windows}).to_string() + "\n"
+        });
+        let index = RetentionIndex::new(root);
+        solstone_core_import::import_trash::Imports::new(
+            &index,
+            &solstone_core_retention::made_from::NothingMade,
+        )
+        .trash(root, id, Action::ImportDelete, page_surface(None))
+        .unwrap()
+        .id
+    }
+
+    /// Two imports of the same readings hold different files, and still land on
+    /// the same rows.
+    #[tokio::test]
+    async fn two_imports_of_the_same_rows_recovered_together_lose_neither() {
+        let dir = journal();
+        let root = dir.path();
+        let older = trash_rows(root, "20260801_090000", "60");
+        let newer = trash_rows(root, "20260802_090000", "61");
+        let answer = post(root, "recover", json!({"ids": [newer, older]})).await;
+        assert_eq!(answer["done"], json!([newer]), "{answer}");
+        assert_eq!(answer["failed"][0]["reason"], "same_place", "{answer}");
+        assert_eq!(waiting(root).await[0]["id"], json!(older));
+        let rows = fs::read_to_string(
+            root.join("chronicle/20260731/import.apple_health/060000_3600/body.jsonl"),
+        )
+        .unwrap();
+        assert!(rows.contains("\"61\"") && rows.contains("\"50\""), "{rows}");
+        // Asked for again, beside something from elsewhere, it replaces a row
+        // this request didn't bring back.
+        let facet = trash_work(root, "news");
+        let answer = post(root, "recover", json!({"ids": [facet, older]})).await;
+        assert_eq!(answer["done"], json!([facet, older]), "{answer}");
+    }
+
+    /// An original never replaces another at its name, asked for together or
+    /// not, and the second one says that in its own words.
+    #[tokio::test]
+    async fn two_originals_of_one_name_recovered_together_lose_neither() {
+        let dir = journal();
+        let root = dir.path();
+        let audio = root.join(SEGMENT).join("audio.flac");
+        fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
+        let first = trash_original(root);
+        fs::write(&audio, b"again").unwrap();
+        let second = trash_original(root);
+        let answer = post(root, "recover", json!({"ids": [first, second]})).await;
+        assert_eq!(answer["done"], json!([first]), "{answer}");
+        assert_eq!(answer["failed"][0]["id"], json!(second), "{answer}");
+        assert_eq!(answer["failed"][0]["reason"], "name_taken", "{answer}");
+        assert_eq!(fs::read(&audio).unwrap(), b"raw");
+        assert_eq!(waiting(root).await[0]["id"], json!(second));
+    }
+
+    /// A stretch one of whose segments was brought in and deleted again since,
+    /// recovered together with that one: all of the stretch stays.
+    #[tokio::test]
+    async fn a_stretch_whose_segment_came_back_with_it_stays_whole() {
+        let dir = journal();
+        let root = dir.path();
+        let stretch = trash_stretch(root);
+        // Brought in again, over the marker the delete left.
+        fs::remove_dir_all(root.join(SEGMENT)).unwrap();
+        fs::create_dir_all(root.join(SEGMENT)).unwrap();
+        fs::write(root.join(SEGMENT).join("audio.flac"), b"again").unwrap();
+        let segment = trash_one(root);
+        let answer = post(root, "recover", json!({"ids": [segment, stretch]})).await;
+        assert_eq!(answer["done"], json!([segment]), "{answer}");
+        assert_eq!(answer["failed"][0]["reason"], "same_place", "{answer}");
+        let kept = fs::read(root.join(SEGMENT).join("audio.flac")).unwrap();
+        assert_eq!(kept, b"again");
+        let members = solstone_core_trash::stretch_members(root, &stretch).unwrap();
+        assert_eq!(members.len(), 2);
+        assert!(members.iter().all(|item| item.state == State::Trashed));
+        assert_eq!(waiting(root).await[0]["replaces"], true);
+        // Asked for by itself, all of it comes back.
+        let answer = post(root, "recover", json!({"ids": [stretch]})).await;
+        assert_eq!(answer["failed"], json!([]), "{answer}");
+        let kept = fs::read(root.join(SEGMENT).join("audio.flac")).unwrap();
+        assert_eq!(kept, b"raw");
+    }
+
+    /// A later export holds the readings of the one before it. A reading the two
+    /// agree on isn't lost by either, so both imports come back.
+    #[tokio::test]
+    async fn two_imports_that_agree_on_a_reading_both_come_back() {
+        let dir = journal();
+        let root = dir.path();
+        let older = trash_rows(root, "20260801_090000", "60");
+        let newer = trash_rows(root, "20260802_090000", "60");
+        let answer = post(root, "recover", json!({"ids": [newer, older]})).await;
+        assert_eq!(answer["done"], json!([newer, older]), "{answer}");
+        assert!(waiting(root).await.is_empty());
+    }
+
+    /// What a merge of another facet into `work` left out, trashed: the other's
+    /// copy of each of `files`.
+    fn trash_leftovers(root: &Path, merge: &str, files: &[(&str, &str)]) -> String {
+        let read = |path: PathBuf| fs::read(path).unwrap();
+        let work: Value = serde_json::from_slice(&read(
+            solstone_core_facets::facet_declaration_file(&root.join("facets/work")),
+        ))
+        .unwrap();
+        let folder = format!(".facet-merge-{merge}.dropped");
+        for (rel, text) in files {
+            let path = root.join("facets").join(&folder).join("files").join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, text).unwrap();
+        }
+        let names: Vec<&str> = files.iter().map(|(rel, _)| *rel).collect();
+        fs::write(
+            root.join("facets").join(&folder).join("manifest.json"),
+            json!({"dest_id": work["id"], "dest_name": "work", "files": names}).to_string(),
+        )
+        .unwrap();
+        let index = RetentionIndex::new(root);
+        solstone_core_facets::facet_trash::FacetDrops::new(&index)
+            .trash(root, &folder, Action::FacetMerge, page_surface(None))
+            .unwrap()
+            .id
+    }
+
+    /// Two merges' leftovers wait in folders of their own and go back into one
+    /// facet: a file they both hold is only ever one of theirs, so the second
+    /// stays with its copy. Different files both go back.
+    #[tokio::test]
+    async fn leftovers_of_two_merges_that_hold_one_file_lose_neither() {
+        for (name, both) in [("news/20260731.md", false), ("news/20260801.md", true)] {
+            let dir = journal();
+            let root = dir.path();
+            solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+            let one = trash_leftovers(root, "one", &[("news/20260731.md", "one")]);
+            let two = trash_leftovers(root, "two", &[(name, "two")]);
+            let answer = post(root, "recover", json!({"ids": [one, two]})).await;
+            let kept = fs::read_to_string(root.join("facets/work/news/20260731.md")).unwrap();
+            assert_eq!(kept, "one", "{answer}");
+            if both {
+                assert_eq!(answer["done"], json!([one, two]), "{answer}");
+                continue;
+            }
+            assert_eq!(answer["done"], json!([one]), "{answer}");
+            assert_eq!(answer["failed"][0]["reason"], "same_place", "{answer}");
+            assert_eq!(waiting(root).await[0]["id"], json!(two));
+            let answer = post(root, "recover", json!({"ids": [two]})).await;
+            assert_eq!(answer["done"], json!([two]), "{answer}");
+            let now = fs::read_to_string(root.join("facets/work/news/20260731.md")).unwrap();
+            assert_eq!(now, "two", "its copy was whole in the trash");
+        }
+    }
+
+    /// A facet and what a merge into it left out: the facet comes back, and what
+    /// would replace a file in it stays. With no such file both come back.
+    #[tokio::test]
+    async fn a_facet_keeps_its_file_from_leftovers_recovered_with_it() {
+        for (name, both) in [("news/20260731.md", false), ("news/20260801.md", true)] {
+            let dir = journal();
+            let root = dir.path();
+            solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+            let id = fs::read(solstone_core_facets::facet_declaration_file(
+                &root.join("facets/work"),
+            ))
+            .unwrap();
+            let leftovers = trash_leftovers(root, "one", &[(name, "left out")]);
+            fs::remove_dir_all(root.join("facets/work")).unwrap();
+            let facet = trash_work(root, "its own");
+            // The same facet the merge went into.
+            let held = solstone_core_trash::held_file(root, &facet, "facets/work").unwrap();
+            fs::write(solstone_core_facets::facet_declaration_file(&held), id).unwrap();
+            let answer = post(root, "recover", json!({"ids": [leftovers, facet]})).await;
+            let done = if both {
+                json!([facet, leftovers])
+            } else {
+                json!([facet])
+            };
+            assert_eq!(answer["done"], done, "{answer}");
+            let kept = fs::read_to_string(root.join("facets/work/news/20260731.md")).unwrap();
+            assert_eq!(kept, "its own");
+            assert_eq!(waiting(root).await.len(), usize::from(!both));
+        }
+    }
+
+    /// Things from different places, one of them inside another, all come back.
+    #[tokio::test]
+    async fn a_selection_from_different_places_comes_back_whole() {
+        let dir = journal();
+        let root = dir.path();
+        let released = format!("{SEGMENT}/audio.flac");
+        fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
+        let originals = trash_original(root);
+        let segment = trash_one(root);
+        let facet = trash_work(root, "news");
+        let answer = post(root, "recover", json!({"ids": [originals, facet, segment]})).await;
+        assert_eq!(answer["failed"], json!([]), "{answer}");
+        assert_eq!(fs::read(root.join(released)).unwrap(), b"raw");
+        assert!(root.join("facets/work/news/20260731.md").is_file());
+    }
+
+    /// A facet comes back without the link of someone deleted from it before,
+    /// so that link's place is free and both come back.
+    #[tokio::test]
+    async fn a_facet_and_someone_who_was_in_it_both_come_back() {
+        let dir = journal();
+        let root = dir.path();
+        solstone_core_facets::create_facet(root, "home", "Home", "", "", "", None).unwrap();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::attach_or_reactivate_entity_for_owner(
+            root, "work", "Person", "Bob", "",
+        )
+        .unwrap();
+        let index = RetentionIndex::new(root);
+        let person = solstone_core_facets::entity_trash::Entities::new(&index)
+            .trash(root, "bob", Action::EntityDelete, page_surface(None))
+            .unwrap()
+            .id;
+        let facet = solstone_core_facets::facet_trash::Facets::new(&index)
+            .trash(root, "work", Action::FacetDelete, page_surface(None))
+            .unwrap()
+            .id;
+        let answer = post(root, "recover", json!({"ids": [person, facet]})).await;
+        assert_eq!(answer["done"], json!([facet, person]), "{answer}");
+        assert!(root.join("facets/work/entities/bob").is_dir());
+    }
+
+    /// Two segments of a watched folder can each hold what was last read of one
+    /// note. Only one goes back, with the first of them; the other segment comes
+    /// back without it.
+    #[tokio::test]
+    async fn two_segments_that_hold_one_note_both_come_back() {
+        let dir = journal();
+        let root = dir.path();
+        let note = solstone_core_import::folder_erasure::note_relative_path("desk", "note.md");
+        let write = |rel: &str, value: Value| {
+            let path = root.join(rel);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, value.to_string()).unwrap();
+        };
+        let ids = ["090000_300", "090500_300"].map(|segment| {
+            let path = format!("chronicle/20260731/folder.desk/{segment}");
+            write(
+                &format!("{path}/talents/folder_activity.json"),
+                json!({"v": 1, "folder_id": "desk", "folder_name": "desk", "events": [{
+                    "key": segment, "event": "changed", "path": "note.md",
+                    "at": "2026-07-31T09:00:00Z", "at_ms": 0, "offset_ms": 0,
+                    "content_hash": "one", "kind": "notes",
+                }]}),
+            );
+            write(&note, json!({"content_hash": "one", "text": segment}));
+            let index = RetentionIndex::new(root);
+            let item = solstone_core_import::segment_trash::trash_segment(
+                root,
+                &index,
+                &solstone_core_retention::made_from::NothingMade,
+                Unit::Segment {
+                    day: "20260731".into(),
+                    stream: "folder.desk".into(),
+                    segment: segment.into(),
+                },
+                path,
+                Action::SegmentDelete,
+                page_surface(None),
+            )
+            .unwrap()
+            .0;
+            assert!(item.paths.contains(&note), "{:?}", item.paths);
+            item.id
+        });
+        let answer = post(root, "recover", json!({"ids": ids})).await;
+        assert_eq!(answer["done"], json!(ids), "{answer}");
+        assert!(
+            fs::read_to_string(root.join(&note))
+                .unwrap()
+                .contains("090000_300")
+        );
+    }
+
+    /// A recover that stopped part way comes back on the next sweep, so what
+    /// would take its place stays now.
+    #[tokio::test]
+    async fn one_that_stopped_part_way_keeps_its_place() {
+        let dir = journal();
+        let root = dir.path();
+        let first = trash_work(root, "older");
+        let second = trash_work(root, "newer");
+        // One made since, which the first can't set aside just now.
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        let blocked = root.join(".trash").join(&first).join("displaced");
+        fs::write(&blocked, b"").unwrap();
+        let answer = post(root, "recover", json!({"ids": [first, second]})).await;
+        assert_eq!(answer["done"], json!([]), "{answer}");
+        assert_eq!(answer["failed"][1]["id"], json!(second), "{answer}");
+        assert_eq!(answer["failed"][1]["reason"], "busy", "{answer}");
+        fs::remove_file(blocked).unwrap();
+        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+            solstone_core_trash::sweep(root, kinds, jiff::Timestamp::now())
+        });
+        let news = fs::read_to_string(root.join("facets/work/news/20260731.md")).unwrap();
+        assert_eq!(news, "older");
+        assert_eq!(waiting(root).await[0]["id"], json!(second));
+    }
+
+    /// One that stopped before any of it moved left nothing at its place, and
+    /// the next sweep still brings it back there. So what would land there stays,
+    /// in the same request and in a later one.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn one_that_stopped_before_it_moved_keeps_its_place() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = journal();
+        let root = dir.path();
+        let first = trash_work(root, "older");
+        let second = trash_work(root, "newer");
+        let held = root.join(".trash").join(&first).join("files/facets");
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o500)).unwrap();
+        for ids in [vec![&first, &second], vec![&second]] {
+            let answer = post(root, "recover", json!({"ids": ids})).await;
+            assert!(!root.join("facets/work").exists(), "{answer}");
+            assert_eq!(answer["done"], json!([]), "{answer}");
+            let last = answer["failed"].as_array().unwrap().last().unwrap();
+            assert_eq!(last["id"], json!(second), "{answer}");
+            assert_eq!(last["reason"], "busy", "{answer}");
+        }
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o700)).unwrap();
+        // Finished by asking again, it is back, and the other can replace it.
+        let answer = post(root, "recover", json!({"ids": [first, second]})).await;
+        assert_eq!(answer["done"], json!([first]), "{answer}");
+        assert_eq!(answer["failed"][0]["reason"], "same_place", "{answer}");
+        let news = || fs::read_to_string(root.join("facets/work/news/20260731.md")).unwrap();
+        assert_eq!(news(), "older");
+        let answer = post(root, "recover", json!({"ids": [second]})).await;
+        assert_eq!(answer["done"], json!([second]), "{answer}");
+        assert_eq!(news(), "newer");
+    }
+
+    /// What may be on its way back can't be told from a trash that can't be
+    /// listed, so nothing is brought back until it can.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn nothing_comes_back_while_the_trash_cannot_be_listed() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = journal();
+        let root = dir.path();
+        let facet = trash_work(root, "news");
+        let trash = root.join(".trash");
+        fs::set_permissions(&trash, fs::Permissions::from_mode(0o300)).unwrap();
+        let answer = post(root, "recover", json!({"ids": [facet]})).await;
+        fs::set_permissions(&trash, fs::Permissions::from_mode(0o700)).unwrap();
+        assert_eq!(answer["done"], json!([]), "{answer}");
+        assert!(!root.join("facets/work").exists());
+        let answer = post(root, "recover", json!({"ids": [facet]})).await;
+        assert_eq!(answer["done"], json!([facet]), "{answer}");
+    }
+
+    /// The next sweep brings a stopped recording back over the one that arrived
+    /// since, with all that is in it. So an original of that one waits.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn an_original_waits_for_a_recording_on_its_way_back_to_its_place() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = journal();
+        let root = dir.path();
+        let older = trash_one(root);
+        fs::remove_dir_all(root.join(SEGMENT)).unwrap();
+        fs::create_dir_all(root.join(SEGMENT)).unwrap();
+        fs::write(root.join(SEGMENT).join("audio.flac"), b"again").unwrap();
+        fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
+        let original = trash_original(root);
+        // The one there now can't be set aside for it.
+        let aside = root.join(".trash").join(&older).join("displaced");
+        fs::create_dir(&aside).unwrap();
+        fs::set_permissions(&aside, fs::Permissions::from_mode(0o500)).unwrap();
+        for ids in [vec![&older, &original], vec![&original]] {
+            let answer = post(root, "recover", json!({"ids": ids})).await;
+            assert_eq!(answer["done"], json!([]), "{answer}");
+            let last = answer["failed"].as_array().unwrap().last().unwrap();
+            assert_eq!(last["id"], json!(original), "{answer}");
+            assert_eq!(last["reason"], "busy", "{answer}");
+        }
+        fs::set_permissions(&aside, fs::Permissions::from_mode(0o700)).unwrap();
+        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+            solstone_core_trash::sweep(root, kinds, jiff::Timestamp::now())
+        });
+        assert_eq!(
+            fs::read(root.join(SEGMENT).join("audio.flac")).unwrap(),
+            b"raw"
+        );
+        let kept =
+            solstone_core_trash::held_file(root, &original, &format!("{SEGMENT}/audio.flac"));
+        assert_eq!(fs::read(kept.unwrap()).unwrap(), b"again");
+    }
+
+    /// What waits for a home doesn't keep that home in the trash: a facet comes
+    /// back ahead of someone stopped on their way into it, and a recording ahead
+    /// of its original. The next sweep then brings both back whole.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_home_comes_back_ahead_of_what_waits_for_it() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = journal();
+        let root = dir.path();
+        let index = RetentionIndex::new(root);
+        solstone_core_facets::create_facet(root, "home", "Home", "", "", "", None).unwrap();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::attach_or_reactivate_entity_for_owner(
+            root, "work", "Person", "Bob", "",
+        )
+        .unwrap();
+        let person = solstone_core_facets::entity_trash::Entities::new(&index)
+            .trash(root, "bob", Action::EntityDelete, page_surface(None))
+            .unwrap()
+            .id;
+        fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
+        let original = trash_original(root);
+        let stopped = [
+            (&person, "entities".to_owned()),
+            (&original, SEGMENT.to_owned()),
+        ]
+        .map(|(id, dir)| {
+            let held = root.join(".trash").join(id).join("files").join(dir);
+            fs::set_permissions(&held, fs::Permissions::from_mode(0o500)).unwrap();
+            held
+        });
+        let answer = post(root, "recover", json!({"ids": [person, original]})).await;
+        assert_eq!(answer["done"], json!([]), "{answer}");
+        for id in [&person, &original] {
+            let item = solstone_core_trash::item(root, id).unwrap().unwrap();
+            assert_eq!(item.state, State::Attaching);
+        }
+        let facet = solstone_core_facets::facet_trash::Facets::new(&index)
+            .trash(root, "work", Action::FacetDelete, page_surface(None))
+            .unwrap()
+            .id;
+        let segment = trash_one(root);
+        let answer = post(root, "recover", json!({"ids": [facet, segment]})).await;
+        assert_eq!(answer["done"], json!([facet, segment]), "{answer}");
+        for held in stopped {
+            fs::set_permissions(&held, fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+            solstone_core_trash::sweep(root, kinds, jiff::Timestamp::now())
+        });
+        assert!(root.join("entities/bob").is_dir());
+        assert!(root.join("facets/work/entities/bob").is_dir());
+        assert_eq!(
+            fs::read(root.join(SEGMENT).join("audio.flac")).unwrap(),
+            b"raw"
+        );
+        assert!(solstone_core_trash::ids(root).unwrap().is_empty());
+    }
+
+    /// The next sweep finishes one that stopped on its way back, whatever is
+    /// asked. So asking for it again finishes it too, and never says it stays.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn one_that_stopped_is_finished_when_asked_for_again() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = journal();
+        let root = dir.path();
+        let index = RetentionIndex::new(root);
+        solstone_core_facets::create_facet(root, "home", "Home", "", "", "", None).unwrap();
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::attach_or_reactivate_entity_for_owner(
+            root, "work", "Person", "Bob", "",
+        )
+        .unwrap();
+        let person = solstone_core_facets::entity_trash::Entities::new(&index)
+            .trash(root, "bob", Action::EntityDelete, page_surface(None))
+            .unwrap()
+            .id;
+        let held = root.join(".trash").join(&person).join("files/entities");
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o500)).unwrap();
+        let answer = post(root, "recover", json!({"ids": [person]})).await;
+        assert_eq!(answer["done"], json!([]), "{answer}");
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o700)).unwrap();
+        // The facet comes back with something where that one's link goes.
+        let link = root.join("facets/work/entities/bob");
+        fs::create_dir_all(&link).unwrap();
+        fs::write(link.join("notes.md"), b"since").unwrap();
+        let facet = solstone_core_facets::facet_trash::Facets::new(&index)
+            .trash(root, "work", Action::FacetDelete, page_surface(None))
+            .unwrap()
+            .id;
+        let answer = post(root, "recover", json!({"ids": [facet, person]})).await;
+        assert_eq!(answer["done"], json!([facet, person]), "{answer}");
+        assert!(solstone_core_trash::ids(root).unwrap().is_empty());
+    }
+
+    /// What is still on its way back holds up what it would take, and nothing it
+    /// waits for.
+    #[test]
+    fn what_is_on_its_way_back_gives_way_to_what_it_waits_for() {
+        let dir = journal();
+        let any = solstone_core_trash::item(dir.path(), &trash_one(dir.path()));
+        let any = any.unwrap().unwrap();
+        let strings = |paths: &[&str]| paths.iter().map(ToString::to_string).collect::<Vec<_>>();
+        let check = |stopped: &Returning, asked: &[&str], held: bool| {
+            let going: Vec<_> = asked
+                .iter()
+                .map(|path| (any.clone(), strings(&[*path])))
+                .collect();
+            assert_eq!(stopped.holds_up(&going), held, "{asked:?}");
+        };
+        // An import with a segment of its own, one it only lists, and rows in a
+        // window it shares.
+        let places = strings(&["imports/a", "day/chat/1", "day/health/3/body.a.jsonl"]);
+        let mut import = Returning {
+            item: any.clone(),
+            owed: places.clone(),
+            places,
+        };
+        import.item.state = State::Attaching;
+        import.item.refs = strings(&["day/chat/2"]);
+        for (asked, held) in [
+            (&["day/chat/1"][..], true),
+            (&["day/chat/1/audio.flac"], true),
+            (&["day/health/3/body.c.jsonl"], true),
+            (&["day/chat/9", "day/chat/1"], true),
+            (&["day/chat/9"], false),
+            (&["day/chat/10"], false),
+            // A home of its rows, and one it only lists: alone, and together
+            // with a place of its own.
+            (&["day/health/3"], false),
+            (&["day/chat/2"], false),
+            (&["day/chat/1", "day/health/3"], false),
+            (&["day/chat/1", "day/chat/2"], false),
+        ] {
+            check(&import, asked, held);
+        }
+        // A segment it put back that is gone again isn't taken a second time.
+        import.owed.retain(|place| place != "day/chat/1");
+        check(&import, &["day/chat/1"], false);
+        check(&import, &["day/chat/1", "imports/a"], true);
+        // A person put back keeps their place while they are there. Deleted
+        // again, they are what it waits for.
+        let places = strings(&["entities/bob", "facets/work/entities/bob"]);
+        let mut person = Returning {
+            item: import.item,
+            owed: places.clone(),
+            places,
+        };
+        person.item.unit = Unit::Entity;
+        check(&person, &["entities/bob"], true);
+        person.owed.remove(0);
+        check(&person, &["facets/work/entities/bob"], true);
+        check(&person, &["entities/bob"], false);
+        check(
+            &person,
+            &["entities/bob", "facets/work/entities/bob"],
+            false,
+        );
+    }
+
+    /// The rest of a person's recovery reads the person. Deleted again before it
+    /// is done, they come back from there, and then the first recovery finishes.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_person_deleted_again_comes_back_ahead_of_the_recovery_that_stopped() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = journal();
+        let root = dir.path();
+        let index = RetentionIndex::new(root);
+        solstone_core_facets::create_facet(root, "work", "Work", "", "", "", None).unwrap();
+        let make = || {
+            solstone_core_facets::attach_or_reactivate_entity_for_owner(
+                root, "work", "Person", "Bob", "",
+            )
+            .unwrap();
+        };
+        let trash = || {
+            solstone_core_facets::entity_trash::Entities::new(&index)
+                .trash(root, "bob", Action::EntityDelete, page_surface(None))
+                .unwrap()
+                .id
+        };
+        let sweep = || {
+            solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+                solstone_core_trash::sweep(root, kinds, jiff::Timestamp::now())
+            });
+        };
+        let returning = || {
+            let back = solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+                coming_back(root, kinds)
+            });
+            back.unwrap().pop().unwrap()
+        };
+        let link = "facets/work/entities/bob".to_owned();
+        make();
+        let first = trash();
+        let held = root.join(".trash").join(&first).join("files");
+        let held = held.join(&link).parent().unwrap().to_owned();
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o500)).unwrap();
+        let answer = post(root, "recover", json!({"ids": [first]})).await;
+        assert!(root.join("entities/bob").is_dir(), "{answer}");
+        assert_eq!(answer["done"], json!([]), "{answer}");
+        // The person is back, so their place is still taken.
+        assert_eq!(returning().owed, returning().places);
+        // Linked to the facet again, and deleted with that link.
+        make();
+        assert!(root.join(&link).is_dir());
+        let again = trash();
+        assert_eq!(returning().owed, std::slice::from_ref(&link));
+        sweep();
+        let stopped = solstone_core_trash::item(root, &first).unwrap().unwrap();
+        assert_eq!(stopped.state, State::Attaching);
+        let answer = post(root, "recover", json!({"ids": [again]})).await;
+        assert_eq!(answer["done"], json!([again]), "{answer}");
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o700)).unwrap();
+        sweep();
+        assert!(root.join("entities/bob").is_dir());
+        assert!(root.join(&link).is_dir());
+        assert!(solstone_core_trash::ids(root).unwrap().is_empty());
+    }
+
+    /// A stretch comes back whole, so one of its segments can be what a stopped
+    /// import waits for while another sits where that import already put one.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_stretch_comes_back_ahead_of_an_import_that_waits_for_part_of_it() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = journal();
+        let root = dir.path();
+        let import = trash_health(root, "20260801_090000", "60", &["050000_3600"]);
+        let stream = "chronicle/20260731/import.apple_health";
+        let [own, shared] = ["050000_3600", "060000_3600"].map(|key| format!("{stream}/{key}"));
+        let held = root.join(".trash").join(&import).join("files");
+        let held = held.join(&shared);
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o500)).unwrap();
+        let answer = post(root, "recover", json!({"ids": [import]})).await;
+        assert_eq!(answer["done"], json!([]), "{answer}");
+        // Its own window is back; its rows in the shared one are not.
+        let rows = |window: &str| {
+            fs::read_to_string(root.join(window).join("body.jsonl")).unwrap_or_default()
+        };
+        assert!(rows(&own).contains("\"60\""));
+        assert!(!rows(&shared).contains("\"60\""));
+        let at = |value| solstone_core_import::stretch_trash::parse_wall(value).unwrap();
+        let (from, to) = (at("2026-07-31T05:00"), at("2026-07-31T07:00"));
+        let surface = page_surface(None);
+        let stretch = solstone_core_import::stretch_trash::trash(root, from, to, surface, false)
+            .unwrap()
+            .unwrap()
+            .stretch
+            .id;
+        assert!(!root.join(&own).join("body.jsonl").exists());
+        assert!(!root.join(&shared).join("body.jsonl").exists());
+        let answer = post(root, "recover", json!({"ids": [stretch]})).await;
+        assert_eq!(answer["failed"], json!([]), "{answer}");
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o700)).unwrap();
+        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+            solstone_core_trash::sweep(root, kinds, jiff::Timestamp::now())
+        });
+        assert!(rows(&own).contains("\"60\""));
+        assert!(rows(&shared).contains("\"60\"") && rows(&shared).contains("\"50\""));
+        assert!(solstone_core_trash::ids(root).unwrap().is_empty());
+    }
+
+    /// An import that stopped before its rows moved still puts them in the
+    /// window it shares, so another's rows for that window wait.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn rows_on_their_way_back_keep_their_window() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = journal();
+        let root = dir.path();
+        let older = trash_rows(root, "20260801_090000", "60");
+        let newer = trash_rows(root, "20260802_090000", "61");
+        let window = "chronicle/20260731/import.apple_health/060000_3600";
+        let held = root.join(".trash").join(&older).join("files").join(window);
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o500)).unwrap();
+        let answer = post(root, "recover", json!({"ids": [older, newer]})).await;
+        assert_eq!(answer["done"], json!([]), "{answer}");
+        assert_eq!(answer["failed"][1]["id"], json!(newer), "{answer}");
+        assert_eq!(answer["failed"][1]["reason"], "busy", "{answer}");
+        fs::set_permissions(&held, fs::Permissions::from_mode(0o700)).unwrap();
+        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+            solstone_core_trash::sweep(root, kinds, jiff::Timestamp::now())
+        });
+        let rows = fs::read_to_string(root.join(window).join("body.jsonl")).unwrap();
+        assert!(rows.contains("\"60\"") && rows.contains("\"50\""), "{rows}");
+        assert_eq!(waiting(root).await[0]["id"], json!(newer));
+    }
+
+    /// A stretch that stopped while it was being marked comes back whole on the
+    /// next sweep, the one not marked yet too: nothing else lands on that one's
+    /// place meanwhile.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_stretch_that_stopped_while_marking_keeps_all_its_places() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = journal();
+        let root = dir.path();
+        let stretch = trash_stretch(root);
+        let members = solstone_core_trash::stretch_members(root, &stretch).unwrap();
+        let unmarked = &members[1];
+        let place = root.join(&unmarked.paths[0]);
+        fs::remove_dir_all(&place).unwrap();
+        fs::create_dir_all(&place).unwrap();
+        fs::write(place.join("audio.flac"), b"again").unwrap();
+        let key = place.file_name().unwrap().to_str().unwrap().to_owned();
+        let other = trash_segment(root, &key);
+        let record = root.join(".trash").join(&unmarked.id);
+        fs::set_permissions(&record, fs::Permissions::from_mode(0o500)).unwrap();
+        let answer = post(root, "recover", json!({"ids": [stretch, other]})).await;
+        assert_eq!(answer["done"], json!([]), "{answer}");
+        assert_eq!(answer["failed"][1]["id"], json!(other), "{answer}");
+        assert_eq!(answer["failed"][1]["reason"], "busy", "{answer}");
+        fs::set_permissions(&record, fs::Permissions::from_mode(0o700)).unwrap();
+        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+            solstone_core_trash::sweep(root, kinds, jiff::Timestamp::now())
+        });
+        assert_eq!(fs::read(place.join("audio.flac")).unwrap(), b"raw");
+        assert_eq!(waiting(root).await[0]["id"], json!(other));
+    }
+
+    /// The ZIP of a journal merge goes back into its import's folder, so the
+    /// import comes back first, whichever was asked for first.
+    #[tokio::test]
+    async fn a_merged_zip_comes_back_after_its_import() {
+        let dir = journal();
+        let root = dir.path();
+        let id = "20261103_120000";
+        let folder = root.join("imports").join(id);
+        fs::create_dir_all(&folder).unwrap();
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            json!({"setup": {"completed_at": 1_700_000_000_000_i64}}).to_string(),
+        )
+        .unwrap();
+        fs::write(folder.join("export.zip"), b"zip").unwrap();
+        fs::write(
+            folder.join("import.json"),
+            json!({
+                "source_type": "journal_archive", "source_hint": "journal_archive",
+                "original_filename": "export.zip",
+                "file_path": format!("imports/{id}/export.zip"),
+                "merge_summary": {"imports_skipped": 0, "entity_links_skipped": 0},
+                "attempt": {
+                    "schema": "solstone.import.attempt.v1", "attempt_id": format!("{id}-1"),
+                    "generation": 1, "started_at_ms": 1_000, "finished_at_ms": 2_000,
+                    "state": "completed",
+                },
+            })
+            .to_string(),
+        )
+        .unwrap();
+        solstone_core_import::merged_zip_trash::trash_finished(root).unwrap();
+        let zip = solstone_core_trash::list(root).unwrap()[0].id.clone();
+        let index = RetentionIndex::new(root);
+        let import = solstone_core_import::import_trash::Imports::new(
+            &index,
+            &solstone_core_retention::made_from::NothingMade,
+        )
+        .trash(root, id, Action::ImportDelete, page_surface(None))
+        .unwrap()
+        .id;
+        let answer = post(root, "recover", json!({"ids": [zip, import]})).await;
+        assert_eq!(answer["done"], json!([import, zip]), "{answer}");
+        assert_eq!(fs::read(folder.join("export.zip")).unwrap(), b"zip");
+    }
+
+    /// Emptying erases what the owner confirmed. A body that names nothing is
+    /// the older page's, which means everything; one that names an empty
+    /// selection means nothing.
+    #[tokio::test]
+    async fn emptying_erases_the_confirmed_selection_only() {
+        let other = "chronicle/20260731/field/091000_300";
+        for (body, erases) in [
+            ("", "all"),
+            (r#"{"backups":false}"#, "all"),
+            (r#"{"ids":[],"backups":false}"#, "none"),
+            ("confirmed", "confirmed"),
+        ] {
+            let dir = journal();
+            let root = dir.path();
+            let confirmed = trash_one(root);
+            // Trashed after the page asked, and before its answer came.
+            fs::create_dir_all(root.join(other)).unwrap();
+            fs::write(root.join(other).join("audio.flac"), b"raw").unwrap();
+            let arrived = trash_segment(root, "091000_300");
+            let body = match body {
+                "confirmed" => json!({"ids": [confirmed], "backups": false}).to_string(),
+                body => body.to_owned(),
+            };
+            let path = "/app/settings/api/trash/empty";
+            let (status, answer) = call(root, Method::POST, path, &body).await;
+            assert_eq!(status, StatusCode::OK);
+            let left: Vec<Value> = waiting(root)
+                .await
+                .iter()
+                .map(|row| row["id"].clone())
+                .collect();
+            let kept = match erases {
+                "all" => vec![],
+                "none" => vec![json!(arrived), json!(confirmed)],
+                _ => vec![json!(arrived)],
+            };
+            assert_eq!(left, kept, "{body}: {answer}");
+            let erased = solstone_core_removals::history(root, 10).unwrap().entries;
+            assert!(
+                erased
+                    .iter()
+                    .filter(|entry| entry.event == solstone_core_removals::Event::Erased)
+                    .all(|entry| entry.action == Action::EmptyTrash)
+            );
+        }
+        // A selection that can't be read is refused, never taken as everything.
+        let dir = journal();
+        let kept = trash_one(dir.path());
+        let path = "/app/settings/api/trash/empty";
+        let (status, _) = call(dir.path(), Method::POST, path, r#"{"ids":null}"#).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(waiting(dir.path()).await[0]["id"], json!(kept));
     }
 
     #[tokio::test]

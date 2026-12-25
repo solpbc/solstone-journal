@@ -84,6 +84,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if you changed an experience after deleting a recording it drew on, recovering that recording put the old version back over your changes. now the title, summary and moments you changed stay, and so do activities and moments you added.
 - if a Garmin sync failed partway through bringing in your earlier history, the days it had read could be left out for good. now they're kept, and the next sync goes on from there. to fill days an earlier version left out, open a terminal on your journal's computer and run `solstone journal importer --sync garmin --save --date-from 2026-01-01` with your own date. it reads every day from that date to today, and any Garmin data you'd deleted from those days comes back too.
 - after you deleted a Daylio import, importing its file again could fail, and so could every Daylio import after it. now it comes back. a Daylio import that stopped just before it finished no longer holds up the next one either.
+- if two Daylio imports had notes from the same few minutes, and you deleted both and then erased one, recovering the other could get stuck partway. now its notes come back. if a recovery is already stuck, it finishes on its own after you update.
+- recovering a stretch of time with several Daylio notes in it could get stuck before any of the notes came back. now they all come back. if a recovery is already stuck, it finishes on its own after you update.
+- if a Daylio import stopped partway and you then recovered a stretch of time with Daylio notes in it, each could wait for the other, and neither finished. now, the next time you import from Daylio, the stopped import finishes first and then the recovery does. if you were adding a new file, add it again after that.
 - when two Daylio imports had notes from the same few minutes, the items view could list all of them under one import and none under the other. now each note is under the import that first brought it in, even if a later import changed it. if your journal can't tell which import a note came from, the note just says Daylio.
 - an import of photos you chose from Google Takeout had a "browse by kind" link that opened an empty list. now the link isn't there. it's still on your other Takeout imports.
 - each time Plaud didn't have a recording ready, your journal kept an empty import for it, and after enough tries that recording couldn't come in at all. a recording you'd already imported yourself could be downloaded again on every sync. now neither happens.
@@ -155,6 +158,10 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the experiences view, the link from a moment to its activity now fits on one line, starting with the time, and opens at the activity's title.
 - on the stats view, the facets chart now uses your facets' own colors, and a large disk usage number stays inside its card.
 - in "your week", "activities on this day" now has an arrow to show that it opens.
+- if your journal stopped partway through recovering or erasing a stretch of time, only part of it could come back or be erased. now it finishes the whole stretch, and an erase keeps your "also remove it from your backups" choice. if this already happened to you, what it didn't get to stayed in the trash. if it's still there, recover or erase it before the date beside it.
+- when you recovered several things from the trash at once and two of them had the same place in your journal, like two facets with the same name, the second replaced the first, and the first was gone for good. now the first comes back and the other stays in the trash. you can still recover that one on its own.
+- if something new had taken the place of a thing in the trash since you opened the list, recovering that thing replaced it without asking. now your journal asks first.
+- if something moved to the trash while your journal was asking you to confirm "empty trash", it was erased too, even though it wasn't on your list. now only what was on the list is erased.
 
 ## [2.0.120] - 2026-12-24
 

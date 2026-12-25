@@ -147,6 +147,8 @@ pub fn picture_chat_stream(stream: &str) -> bool {
     messenger_stream(stream) || instagram_chat_stream(stream)
 }
 
+pub const TIKTOK_CHAT_PREFIX: &str = "import.tiktok_messages.";
+
 fn numbered(stream: &str, prefix: &str) -> bool {
     stream.strip_prefix(prefix).is_some_and(|id| {
         id.len() == 12
@@ -167,7 +169,9 @@ pub fn linkedin_chat_stream(stream: &str) -> bool {
 /// Whether a stream is one imported chat between people, whichever service it
 /// came from.
 pub fn chat_stream(stream: &str) -> bool {
-    picture_chat_stream(stream) || linkedin_chat_stream(stream)
+    picture_chat_stream(stream)
+        || linkedin_chat_stream(stream)
+        || numbered(stream, TIKTOK_CHAT_PREFIX)
 }
 
 /// Whether everything on a stream is social media, whichever service it came
@@ -179,7 +183,7 @@ pub fn chat_stream(stream: &str) -> bool {
 pub fn social_source(stream: &str) -> bool {
     matches!(
         stream,
-        "import.facebook" | "import.instagram" | "import.linkedin"
+        "import.facebook" | "import.instagram" | "import.linkedin" | "import.tiktok"
     ) || social_stream(stream)
 }
 

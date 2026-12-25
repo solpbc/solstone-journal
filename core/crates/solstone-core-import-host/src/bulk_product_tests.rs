@@ -968,3 +968,213 @@ fn youtube_confirm_replay_and_refine_a_whole_second() {
     assert!(!files.contains("Renamed"));
     assert!(!takeout::claims_path(&file));
 }
+
+#[test]
+fn tiktok_mixed_review_binds_choices_and_overlapping_downloads_add_only_new_rows() {
+    use solstone_core_import::{originals, snapshot};
+    use solstone_core_import_sources::tiktok;
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    put(
+        &journal.join("config/journal.json"),
+        br#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    let seams = SourceSeams {
+        pdf: &NullPdfWorker,
+        model: &NullDocumentModelClient,
+        image: &DescribedImage,
+        reindex: &IndexScan {
+            journal: journal.into(),
+        },
+    };
+    // Use the bulk test carrier for the envelope only. The planner, stream
+    // names, transaction and on-disk receipts are the ones under test.
+    let run = |file: &Path, id: &str, choices: &[(&str, &str)], dry: bool| {
+        dispatch_products(dispatch(file, id, choices, dry), journal, &seams, |d, j| {
+            let plans = tiktok::plan(
+                &d.media,
+                j,
+                &d.bulk_selection,
+                &jiff::tz::TimeZone::UTC,
+                jiff::civil::date(2026, 12, 2),
+                &d.timestamp,
+            )
+            .map_err(message)?;
+            Ok((plans, |_: &PlannedAsset| {
+                Err(io::Error::other("unexpected media"))
+            }))
+        })
+        .0
+    };
+    let when = "2026-10-02 09:30:00";
+    let video = json!({"Date":when,"Link":"https://example.org/v"});
+    let mut data = json!({
+        "Profile And Settings":{"Profile Info":{"ProfileMap":{"userName":"river"}}},
+        "Video":{"Videos":{"VideoList":[video]}},
+        "Your Activity":{
+            "Watch History":{"VideoList":[video,video]},
+            "Like List":{"ItemFavoriteList":[video]},
+            "Favorite Videos":{"FavoriteVideoList":[video]}
+        },
+        "Comment":{"Comments":{"CommentsList":[{"Date":when,"Comment":"before"}]}},
+        "Direct Message":{"Direct Messages":{"ChatHistory":{
+            "Chat History with sky:":[
+                {"Date":"2026-10-02 09:29:00","From":"river","Content":"shared context"},
+                {"Date":when,"From":"river","Content":"original"},
+                {"Date":when,"From":"river","Content":"also mine"},
+                {"Date":"2026-10-02 09:31:00","From":"sky","Content":"later"}],
+            "Chat History with tea:":[{"Date":when,"From":"river","Content":"different chat"}]
+        }}}
+    });
+    let bring = |id: &str, data: &Value, choices: &[(&str, &str)], expected: usize| {
+        let dir = journal.join("imports").join(id);
+        fs::create_dir_all(&dir).unwrap();
+        let upload = dir.join("download.zip");
+        let mut zip = zip::ZipWriter::new(fs::File::create(&upload).unwrap());
+        zip.start_file(
+            "user_data_tiktok.json",
+            zip::write::SimpleFileOptions::default(),
+        )
+        .unwrap();
+        serde_json::to_writer(&mut zip, data).unwrap();
+        drop(zip.finish().unwrap());
+        let initial = json!({"file_path":upload, "source_hint":"google_takeout"});
+        solstone_core_import::write_import_metadata(journal, id, initial.as_object().unwrap())
+            .unwrap();
+        let snap = snapshot::create(journal, id, &upload).unwrap();
+        let media = dir.join(&snap.relative);
+        let review = |choices: &[(&str, &str)]| {
+            let result = run(&media, id, choices, true);
+            assert_eq!(result.exit_code, 0, "{}", result.stderr);
+            serde_json::from_str::<Value>(&result.stdout).unwrap()
+        };
+        let confirm = |size: &Value| {
+            let mut meta = json!({"timestamp":id,"source_type":"google_takeout","source_hint":"google_takeout",
+                "file_path":upload,"source_hash":solstone_core_import::hash_source(&upload).unwrap().as_str(),
+                "confirmation_required":true,"preview":{"size":size,"source":upload,"relative":snap.relative,"digest":snap.digest,"token":"reviewed"}});
+            originals::record_staged_upload(meta.as_object_mut().unwrap(), &upload);
+            put(
+                &dir.join("import.json"),
+                &serde_json::to_vec(&meta).unwrap(),
+            )
+            .unwrap();
+        };
+        if id == ID {
+            assert_ne!(run(&media, id, choices, false).exit_code, 0);
+            let pending = review(&[]);
+            assert_eq!(pending["ready"], false);
+            confirm(&pending);
+            assert_ne!(run(&media, id, &[], false).exit_code, 0);
+            let no = review(&[("chats", "none")]);
+            assert_eq!(no["ready"], true);
+            assert_eq!(no["entries"], 2);
+            confirm(&no);
+            assert_ne!(
+                run(&media, id, &[("chats", "none"), ("watch", "yes")], false).exit_code,
+                0
+            );
+            assert!(!journal.join("chronicle").exists());
+        }
+        let size = review(choices);
+        assert_eq!(size["entries"], expected, "{size}");
+        confirm(&size);
+        let done = run(&media, id, choices, false);
+        assert_eq!(done.exit_code, 0, "{}", done.stderr);
+        assert!(!media.exists() && !upload.exists());
+        assert!(dir.join("takeout-tiktok.json").is_file());
+        if id == ID {
+            assert!(dir.join("takeout-tiktok_messages.json").is_file());
+        }
+        let again = tmp.path().join("again.json");
+        fs::write(&again, data.to_string()).unwrap();
+        let result = run(&again, "20261202_020000", choices, true);
+        assert_eq!(result.exit_code, 0, "{}", result.stderr);
+        let repeat: Value = serde_json::from_str(&result.stdout).unwrap();
+        assert_eq!(repeat["entries"], 0, "{repeat}");
+        size
+    };
+    let all = [("chats", "all"), ("watch", "yes")];
+    bring(ID, &data, &all, 9);
+    let history =
+        &mut data["Direct Message"]["Direct Messages"]["ChatHistory"]["Chat History with sky:"];
+    history[1] = json!({"Date":when,"From":"sky","Content":"opposite side"});
+    history[2]["Content"] = json!("edited");
+    data["Comment"]["Comments"]["CommentsList"][0]["Comment"] = json!("changed");
+    data["Your Activity"]["Watch History"]["VideoList"][0]["Link"] =
+        json!("https://example.org/other");
+    let after = bring(
+        NEXT,
+        &data,
+        &[("chats", "all"), ("watch", "yes"), ("likes", "yes")],
+        3,
+    );
+    assert!(after["review_lines"].as_array().unwrap().contains(&json!(
+        solstone_core_cli_copy::strings(
+            "journal.cli.importer.facebook.messagesedited",
+            [("value", "1")]
+        )
+    )));
+    data["Your Activity"]["Watch History"]["VideoList"] = json!([video, video, video]);
+    bring(
+        "20261202_010002",
+        &data,
+        &[("chats", "all"), ("favorites", "yes"), ("watch", "yes")],
+        2,
+    );
+    let mut text = String::new();
+    let mut streams = 0;
+    for stream in fs::read_dir(journal.join("chronicle/20261002"))
+        .unwrap()
+        .flatten()
+    {
+        let name = stream.file_name();
+        let chat = name
+            .to_string_lossy()
+            .starts_with("import.tiktok_messages.");
+        if !chat && name != "import.tiktok" {
+            continue;
+        }
+        streams += 1;
+        for segment in fs::read_dir(stream.path())
+            .unwrap()
+            .flatten()
+            .filter(|s| s.path().is_dir())
+        {
+            let file = if chat {
+                "conversation_transcript.jsonl"
+            } else {
+                "social_transcript.md"
+            };
+            text.push_str(&fs::read_to_string(segment.path().join(file)).unwrap());
+        }
+    }
+    assert_eq!(streams, 3);
+    for phrase in [
+        "shared context",
+        "opposite side",
+        "original",
+        "also mine",
+        "different chat",
+        "before",
+        "https://example.org/other",
+    ] {
+        assert_eq!(text.matches(phrase).count(), 1, "{phrase} {text}");
+    }
+    assert_eq!(text.matches("https://example.org/v").count(), 6);
+    assert!(!text.contains("changed") && !text.contains("edited"));
+    for stream in [
+        "import.tiktok_messages.invalid",
+        "import.unknown.0123456789ab",
+    ] {
+        assert!(
+            coordinate(&Output {
+                day: "20261002".into(),
+                segment: "093000_300".into(),
+                stream: stream.into(),
+                files: BTreeSet::new()
+            })
+            .is_err()
+        );
+    }
+}

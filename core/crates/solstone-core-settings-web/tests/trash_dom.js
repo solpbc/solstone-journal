@@ -313,7 +313,7 @@ for (const lang of ['de', 'en']) {
   await flush();
   assert.ok(calls.some((call) => call.url === '/app/settings/api/trash/erase'));
 
-  // Empty confirms too, and posts no selection.
+  // Empty confirms too, and posts the rows it confirmed.
   cases += 1;
   answers['/app/settings/api/trash'] = { erase_after_days: 7, items: [seg('a')] };
   await api.loadTrash();
@@ -323,7 +323,7 @@ for (const lang of ['de', 'en']) {
   answers['/app/settings/api/trash/empty'] = { done: ['a'], failed: [] };
   byId.trashConfirmErase.fire('click');
   await flush();
-  assert.deepStrictEqual(JSON.parse(calls.find((call) => call.url === '/app/settings/api/trash/empty').options.body), { backups: false }, 'empty sends only the backups choice');
+  assert.deepStrictEqual(JSON.parse(calls.find((call) => call.url === '/app/settings/api/trash/empty').options.body), { ids: ['a'], backups: false }, 'empty names what was confirmed');
 
   // One act at a time: a held erase keeps its opener busy, never disabled,
   // the other acts are off without being busy, and no press starts another.

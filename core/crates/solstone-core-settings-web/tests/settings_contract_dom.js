@@ -1035,7 +1035,7 @@ const leftTrash = (kept, event, id, kind = 'segment') => {
 const commitMore = (kept, call, sent) => {
   const act = call.url.match(/^\/app\/settings\/api\/trash\/([a-z]+)$/)?.[1];
   if (act) {
-    const done = act === 'empty' ? kept.trash.items.map((item) => item.id) : sent.ids;
+    const done = sent.ids;
     done.forEach((id) => leftTrash(kept, act === 'recover' ? 'recovered' : 'erased', id));
     return { done, failed: [] };
   }
@@ -1719,6 +1719,100 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(f.doc.body.style.overflow, 'hidden');
     f.leave();
     assert.strictEqual(f.doc.body.style.overflow, '', "the page scrolls again once settings has gone");
+  });
+
+  // The trash as the journal has it, which can change under a page that drew it.
+  const changingTrash = async (items) => {
+    const kept = { items };
+    const rest = journal({ '/app/settings/api/trash/recover#POST': { done: [], failed: [] }, '/app/settings/api/trash/empty#POST': { done: [], failed: [] } });
+    const answers = (url, opts) => (url.endsWith('/app/settings/api/trash') ? { erase_after_days: 7, items: kept.items.map((item) => ({ ...item })) } : rest(url, opts));
+    const p = await boot(env, '/app/settings/#trash', { answers });
+    const press = async (el) => { p.press(el); p.clock.advance(20); await settle(); };
+    const sent = () => p.writes().filter((call) => call.url.startsWith('/app/settings/api/trash/')).map((call) => [call.url.split('/').pop(), ...JSON.parse(call.body).ids]);
+    const rowButton = (id) => p.qa('#trashList .trash-row-recover').find((btn) => btn.dataset.trashRecoverId === id);
+    return { p, kept, press, sent, rowButton, asked: () => p.shownModals().includes('trashConfirmModal') };
+  };
+
+  await test('a recover that has come to replace something is asked about before it goes', async () => {
+    const { p, kept, press, sent, rowButton, asked } = await changingTrash([trashItem('t1'), trashItem('t2')]);
+    const plain = rowButton('t1').textContent;
+    // Its place was taken after the list was drawn.
+    kept.items[0].replaces = true;
+    await press(rowButton('t1'));
+    assert.ok(asked(), 'the owner is asked');
+    assert.deepStrictEqual(sent(), [], 'and nothing is sent');
+    assert.notStrictEqual(rowButton('t1').textContent, plain, 'the row says it too');
+    await press(p.byId('trashConfirmCancel'));
+    assert.ok(!asked());
+    assert.deepStrictEqual(sent(), [], 'keeping what is there sends nothing');
+    await press(rowButton('t1'));
+    await press(p.byId('trashConfirmErase'));
+    assert.ok(!asked(), 'asked once');
+    assert.deepStrictEqual(sent(), [['recover', 't1']]);
+  });
+
+  await test('a selection already asked about is asked again for a row that came to replace something since', async () => {
+    const { p, kept, press, sent, asked } = await changingTrash([trashItem('t1'), trashItem('t2'), { ...trashItem('t3'), replaces: true }]);
+    for (const box of p.qa('#trashList input[type="checkbox"]')) {
+      box.checked = true;
+      p.doc.dispatch(box, { type: 'change' });
+    }
+    await press(p.byId('trashRecoverBtn'));
+    assert.ok(asked(), 'for the row that replaces something');
+    const first = p.byId('trashConfirmBody').textContent;
+    // One of them goes, and the place of another is taken, while the owner reads.
+    kept.items = [{ ...trashItem('t2'), replaces: true }, { ...trashItem('t3'), replaces: true }];
+    await press(p.byId('trashConfirmErase'));
+    assert.ok(asked(), 'asked for what it replaces now');
+    assert.notStrictEqual(p.byId('trashConfirmBody').textContent, first);
+    assert.deepStrictEqual(sent(), []);
+    await press(p.byId('trashConfirmErase'));
+    assert.ok(!asked(), 'the same rows and the same replacements go through');
+    assert.deepStrictEqual(sent(), [['recover', 't2', 't3']]);
+  });
+
+  await test('nothing else in the trash can be started while a replace question is on its way', async () => {
+    const { p, kept, press, sent, rowButton, asked } = await changingTrash([trashItem('t1'), trashItem('t2')]);
+    kept.items[0].replaces = true;
+    // The list drawn under the question is slow to come.
+    let reads = 0;
+    p.holds.push((call) => call.url === '/app/settings/api/trash' && (reads += 1) > 1);
+    await press(rowButton('t1'));
+    const list = p.calls.find((call) => call.url === '/app/settings/api/trash' && !call.settled);
+    assert.ok(list, 'the list is being read');
+    await press(p.byId('trashEmptyBtn'));
+    await press(rowButton('t2'));
+    assert.ok(!asked(), 'no other question is asked');
+    p.holds.length = 0;
+    list.answer({ erase_after_days: 7, items: kept.items });
+    await settle();
+    assert.ok(asked(), 'the owner is asked about what it replaces');
+    await press(p.byId('trashConfirmErase'));
+    assert.deepStrictEqual(sent(), [['recover', 't1']], 'and what they confirm is that');
+  });
+
+  await test('an older trash question still being put together is dropped', async () => {
+    const { p, press, sent, rowButton, asked } = await changingTrash([trashItem('t1'), { ...trashItem('t2'), replaces: true }]);
+    let choice;
+    p.window.BackupErase.row = () => new Promise((resolve) => { choice = resolve; });
+    await press(p.byId('trashEmptyBtn'));
+    assert.ok(!asked(), 'its choice is still being read');
+    await press(rowButton('t2'));
+    assert.ok(asked(), 'the newer question is up');
+    const text = p.byId('trashConfirmBody').textContent;
+    choice(null);
+    await settle();
+    assert.strictEqual(p.byId('trashConfirmBody').textContent, text, 'and stays as asked');
+    await press(p.byId('trashConfirmErase'));
+    assert.deepStrictEqual(sent(), [['recover', 't2']]);
+  });
+
+  await test('emptying sends the rows the owner confirmed, not one trashed since', async () => {
+    const { p, kept, press, sent } = await changingTrash([trashItem('t1'), trashItem('t2')]);
+    await press(p.byId('trashEmptyBtn'));
+    kept.items = [trashItem('t3'), ...kept.items];
+    await press(p.byId('trashConfirmErase'));
+    assert.deepStrictEqual(sent(), [['empty', 't1', 't2']]);
   });
 
   await test("a facet deleted on its page moves to the list in the page, which shows the receipt, and its recover works from another view", async () => {

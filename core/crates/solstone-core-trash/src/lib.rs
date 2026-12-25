@@ -143,6 +143,11 @@ pub struct Pending {
     /// act erases carries it, so each leaves its own entry.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub backups: bool,
+    /// The other items of its stretch this act takes, by id, only until each is
+    /// marked too ([`mark_rest`]). On the first item marked, whose record then
+    /// holds the whole act; nothing finishes that item while it names any.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rest: Vec<String>,
 }
 
 /// One thing in the trash.
@@ -227,6 +232,15 @@ impl Item {
         parse_rfc3339(&self.trashed_at)
             .ok()
             .map(|at| at.timestamp())
+    }
+
+    /// Whether the act it is under still names items to mark ([`Pending::rest`]).
+    fn still_marking(&self) -> bool {
+        matches!(self.state, State::Attaching | State::Erasing)
+            && self
+                .pending
+                .as_ref()
+                .is_some_and(|pending| !pending.rest.is_empty())
     }
 
     /// When the trash erases it.
@@ -626,6 +640,19 @@ fn any_moved(journal: &Path, item: &Item) -> bool {
     })
 }
 
+/// Whether `item`, on its way into the trash or back, may be part way between
+/// the two. Only a recovery with every path still in the trash, and nothing set
+/// aside for it, has not begun. What can't be read counts as begun.
+pub fn begun(journal: &Path, item: &Item) -> bool {
+    let lexists = |rel: &str| Ok::<_, TrashError>(path_lexists(&trash_entry(journal, rel)?)?);
+    item.state != State::Attaching
+        || lexists(&format!("{}/{DISPLACED_DIR}", item.id)).unwrap_or(true)
+        || item
+            .paths
+            .iter()
+            .any(|path| !lexists(&files_rel(&item.id, path)).unwrap_or(false))
+}
+
 /// Remove an item whose detach moved nothing.
 fn abandon(journal: &Path, item: &Item) {
     #[expect(
@@ -692,7 +719,7 @@ fn attach_as(
     hold.check().map_err(TrashError::Held)?;
     let _lock = lock(journal)?;
     // Read again under the lock: another step may have settled it.
-    item = read_item(journal, id)?.ok_or(TrashError::NotInTrash)?;
+    item = whole_act(journal, id)?;
     match item.state {
         State::Trashed => {}
         State::Attaching => {}
@@ -712,6 +739,7 @@ fn attach_as(
             at: utc_z(Timestamp::now(), Precision::Millis),
             operation,
             backups: false,
+            rest: Vec::new(),
         });
         publish(journal, &item)?;
     }
@@ -786,18 +814,22 @@ fn erase_as(
     erase_as_choosing(journal, kinds, id, action, surface, operation, false)
 }
 
+/// Refuse an erase that a kind, or an act still being marked, has a claim
+/// against: on `item`, or on what needs it and goes with it. Under the trash's
+/// lock.
 fn check_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), TrashError> {
     if let Ok(kind) = kind_for(kinds, &item.unit) {
         kind.check_claims(journal, item, true)
             .map_err(TrashError::Held)?;
     }
-    for other in needing(journal, item)? {
+    let needing = needing(journal, item)?;
+    for other in &needing {
         if let Ok(kind) = kind_for(kinds, &other.unit) {
-            kind.check_claims(journal, &other, true)
+            kind.check_claims(journal, other, true)
                 .map_err(TrashError::Held)?;
         }
     }
-    Ok(())
+    not_owed(journal, &needing)
 }
 
 fn erase_as_choosing(
@@ -810,7 +842,7 @@ fn erase_as_choosing(
     backups: bool,
 ) -> Result<(), TrashError> {
     let lock = lock(journal)?;
-    let mut item = read_item(journal, id)?.ok_or(TrashError::NotInTrash)?;
+    let mut item = whole_act(journal, id)?;
     match item.state {
         State::Trashed => {
             check_erase(journal, kinds, &item)?;
@@ -827,6 +859,7 @@ fn erase_as_choosing(
                 at: utc_z(Timestamp::now(), Precision::Millis),
                 operation,
                 backups,
+                rest: Vec::new(),
             });
             publish(journal, &item)?;
         }
@@ -1016,11 +1049,12 @@ pub fn recover_stretch(
     surface: Surface,
     operation: &OperationId,
 ) -> Result<Vec<Item>, TrashError> {
-    let members = {
+    let mut ordered = {
         let _lock = lock(journal)?;
         if stretch_finishing(journal, id) {
             return Err(refused_code(STRETCH_FINISHING, None));
         }
+        finish_marking(journal);
         let members = stretch_members(journal, id)?;
         if members.is_empty() {
             return Err(TrashError::NotInTrash);
@@ -1059,21 +1093,11 @@ pub fn recover_stretch(
             at: utc_z(Timestamp::now(), Precision::Millis),
             operation: Some(operation.to_string()),
             backups: false,
+            rest: Vec::new(),
         };
-        let mut marked = Vec::new();
-        for mut item in members {
-            item.state = State::Attaching;
-            item.pending = Some(pending.clone());
-            publish(journal, &item)?;
-            marked.push(item);
-        }
-        marked
+        mark_whole(journal, members, State::Attaching, pending)?
     };
-    let mut ordered = members;
-    ordered.sort_by_key(|item| {
-        let needed = kind_for(kinds, &item.unit).is_ok_and(|kind| kind.may_be_needed(&item.unit));
-        (!needed, !item.needs.is_empty())
-    });
+    ordered.sort_by_key(|item| return_order(kinds, item));
     let mut first_error = None;
     for item in &ordered {
         // Marked recovering: each is finished, now or by the sweep.
@@ -1125,14 +1149,14 @@ pub fn erase_stretch_with(
         if stretch_finishing(journal, id) {
             return Err(refused_code(STRETCH_FINISHING, None));
         }
+        finish_marking(journal);
         let members = stretch_members(journal, id)?;
         if members.is_empty() {
             return Err(TrashError::NotInTrash);
         }
-        if members
-            .iter()
-            .any(|item| matches!(item.state, State::Detaching | State::Attaching))
-        {
+        if members.iter().any(|item| {
+            matches!(item.state, State::Detaching | State::Attaching) || item.still_marking()
+        }) {
             return Err(TrashError::InFlight);
         }
         for item in &members {
@@ -1145,16 +1169,9 @@ pub fn erase_stretch_with(
             at: utc_z(Timestamp::now(), Precision::Millis),
             operation: Some(operation.to_string()),
             backups,
+            rest: Vec::new(),
         };
-        let mut marked = Vec::new();
-        for mut item in members {
-            if item.state == State::Trashed {
-                item.state = State::Erasing;
-                item.pending = Some(pending.clone());
-                publish(journal, &item)?;
-            }
-            marked.push(item);
-        }
+        let marked = mark_whole(journal, members, State::Erasing, pending)?;
         let mut needing = Vec::new();
         for item in &marked {
             needing.extend(mark_needing_erased(journal, item)?);
@@ -1172,6 +1189,153 @@ pub fn erase_stretch_with(
     }
     maybe_settle_erasure(journal);
     Ok(members)
+}
+
+/// What comes back first when several do: what another may need, then what
+/// needs nothing.
+fn return_order(kinds: &[&dyn Kind], item: &Item) -> (bool, bool) {
+    let needed = kind_for(kinds, &item.unit).is_ok_and(|kind| kind.may_be_needed(&item.unit));
+    (!needed, !item.needs.is_empty())
+}
+
+/// Mark every waiting item of a stretch `state` under one act, and return all
+/// of `members` as they are now. The first record written names the rest, so
+/// from that write on the act is the owner's whole act: a stop, or an item that
+/// can't be written, leaves the rest for the sweep to mark. Under the trash's
+/// lock.
+fn mark_whole(
+    journal: &Path,
+    members: Vec<Item>,
+    state: State,
+    mut pending: Pending,
+) -> Result<Vec<Item>, TrashError> {
+    let (waiting, mut marked): (Vec<Item>, Vec<Item>) = members
+        .into_iter()
+        .partition(|item| item.state == State::Trashed);
+    let mut waiting = waiting.into_iter();
+    let Some(mut first) = waiting.next() else {
+        return Ok(marked);
+    };
+    pending.rest = waiting.map(|item| item.id).collect();
+    first.state = state;
+    first.pending = Some(pending);
+    publish(journal, &first)?;
+    let id = first.id.clone();
+    marked.extend(mark_rest(journal, first).map_err(|error| {
+        log::warn!("trash item {id}: the rest of its stretch left for the sweep: {error}");
+        TrashError::Unfinished(id)
+    })?);
+    Ok(marked)
+}
+
+/// Mark the items `first`'s act still names, as it is marked, then let `first`
+/// go on: its record names them until every one is. Returns it and what it
+/// marked. Only a waiting item of the same stretch is taken: whatever else a
+/// record names says nothing about what the owner chose. One that can't be
+/// read or written doesn't hold up the others, and `first` waits for it.
+/// Safe to run again. Under the trash's lock.
+fn mark_rest(journal: &Path, mut first: Item) -> Result<Vec<Item>, TrashError> {
+    let stretch = first.stretch.as_ref().map(|stretch| stretch.id.clone());
+    let rest = match &mut first.pending {
+        Some(pending) if !pending.rest.is_empty() => std::mem::take(&mut pending.rest),
+        _ => return Ok(vec![first]),
+    };
+    let mut marked = Vec::new();
+    let mut failed = None;
+    for id in rest {
+        let one = read_item(journal, &id).and_then(|other| {
+            let Some(mut other) = other.filter(|other| {
+                other.state == State::Trashed
+                    && stretch.is_some()
+                    && other.stretch.as_ref().map(|stretch| &stretch.id) == stretch.as_ref()
+            }) else {
+                return Ok(None);
+            };
+            other.state = first.state;
+            other.pending.clone_from(&first.pending);
+            publish(journal, &other)?;
+            Ok(Some(other))
+        });
+        match one {
+            Ok(other) => marked.extend(other),
+            Err(error) => failed = Some(error),
+        }
+    }
+    if let Some(error) = failed {
+        return Err(error);
+    }
+    publish(journal, &first)?;
+    marked.insert(0, first);
+    Ok(marked)
+}
+
+/// Finish marking every act over a stretch that a stop left part way, before
+/// anything decides on what its items are. Under the trash's lock.
+fn finish_marking(journal: &Path) {
+    for item in all_items(journal).unwrap_or_default() {
+        let id = item.id.clone();
+        if let Err(error) = finish_marking_of(journal, item) {
+            log::warn!("trash item {id}: the rest of its stretch isn't marked yet: {error}");
+        }
+    }
+}
+
+fn finish_marking_of(journal: &Path, item: Item) -> Result<(), TrashError> {
+    if !item.still_marking() {
+        return Ok(());
+    }
+    if item.state == State::Erasing {
+        // As when the act began: before another item is marked erasing.
+        erasure_epoch::begin_erasure(journal)?;
+    }
+    mark_rest(journal, item).map(|_| ())
+}
+
+/// Item `id`, once the act it is under has marked all it takes: finishing it
+/// sooner would lose which others the owner chose with it. Under the trash's
+/// lock.
+fn whole_act(journal: &Path, id: &str) -> Result<Item, TrashError> {
+    let item = read_item(journal, id)?.ok_or(TrashError::NotInTrash)?;
+    match item.state {
+        State::Trashed => not_owed(journal, std::slice::from_ref(&item))?,
+        _ => finish_marking_of(journal, item)?,
+    }
+    read_item(journal, id)?.ok_or(TrashError::NotInTrash)
+}
+
+/// Refuse while an act over a stretch still owes one of `items` its mark, after
+/// marking what can be: another act taking it first would split the stretch.
+/// Under the trash's lock.
+fn not_owed(journal: &Path, items: &[Item]) -> Result<(), TrashError> {
+    // An act only takes items of its own stretch.
+    if items.iter().all(|item| item.stretch.is_none()) {
+        return Ok(());
+    }
+    finish_marking(journal);
+    let owed = owed_ids(&all_items(journal)?, |_| true);
+    if items.iter().any(|item| owed.contains(&item.id)) {
+        return Err(TrashError::InFlight);
+    }
+    Ok(())
+}
+
+/// The items that acts not done marking still name, by id.
+fn owed_ids(items: &[Item], act: impl Fn(&Item) -> bool) -> std::collections::BTreeSet<String> {
+    items
+        .iter()
+        .filter(|item| act(item))
+        .filter_map(|item| item.pending.as_ref())
+        .flat_map(|pending| pending.rest.iter().cloned())
+        .collect()
+}
+
+/// What a recover that stopped part way will still bring back, on the next
+/// sweep: each item marked recovering, and any its act names and hasn't marked.
+pub fn coming_back(journal: &Path) -> Result<Vec<Item>, TrashError> {
+    let mut items = all_items(journal)?;
+    let owed = owed_ids(&items, |item| item.state == State::Attaching);
+    items.retain(|item| item.state == State::Attaching || owed.contains(&item.id));
+    Ok(items)
 }
 
 /// Stretches whose set a stop left part way: still being moved into the trash,
@@ -2183,13 +2347,31 @@ pub fn sweep(journal: &Path, kinds: &[&dyn Kind], now: Timestamp) -> Swept {
             None
         }
     };
-    // Soonest due first, so an item erased with one it needed is met after.
-    let items = match all_items(journal) {
+    // An act over a stretch is whole before any of it is finished or found due.
+    // What can't be marked yet is said when its own step is tried below.
+    let mut read = all_items(journal);
+    if read
+        .as_ref()
+        .is_ok_and(|items| items.iter().any(Item::still_marking))
+    {
+        match lock(journal) {
+            Ok(_lock) => finish_marking(journal),
+            Err(error) => swept.failed.push(error.to_string()),
+        }
+        read = all_items(journal);
+    }
+    // What is coming back first, in the order a recover brings it; then the
+    // soonest due, so an item erased with one it needed is met after.
+    let items = match read {
         Ok(mut items) => {
-            items.sort_by(|left, right| {
-                left.erase_at
-                    .cmp(&right.erase_at)
-                    .then(left.id.cmp(&right.id))
+            items.sort_by_cached_key(|item| {
+                let back = item.state == State::Attaching;
+                (
+                    !back,
+                    back.then(|| return_order(kinds, item)),
+                    item.erase_at.clone(),
+                    item.id.clone(),
+                )
             });
             items
         }
@@ -2536,6 +2718,7 @@ fn finish_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), 
         at: utc_z(Timestamp::now(), Precision::Millis),
         operation: None,
         backups: false,
+        rest: Vec::new(),
     });
     let at = parse_rfc3339(&pending.at)
         .map(|at| at.timestamp())
@@ -3403,6 +3586,7 @@ mod tests {
             at: utc_z(Timestamp::now(), Precision::Millis),
             operation: None,
             backups: false,
+            rest: Vec::new(),
         });
         publish(&root, &first).unwrap();
         kind.conflict = true;
@@ -3763,6 +3947,7 @@ mod tests {
             at: utc_z(Timestamp::now(), Precision::Millis),
             operation: None,
             backups: false,
+            rest: Vec::new(),
         });
         publish(&root, &item).unwrap();
         let mut set = set_of(true);
@@ -4186,6 +4371,490 @@ mod tests {
         }
     }
 
+    /// A stop while a stretch's items are still being marked: the second one's
+    /// record can't be written.
+    #[cfg(unix)]
+    fn stopped_while_marking(
+        root: &Path,
+        stretch: &Stretch,
+        act: impl FnOnce() -> Result<Vec<Item>, TrashError>,
+        meanwhile: impl FnOnce(),
+    ) {
+        use std::os::unix::fs::PermissionsExt;
+        let members = stretch_members(root, &stretch.id).unwrap();
+        let second = root.join(TRASH_DIR).join(&members[1].id);
+        fs::set_permissions(&second, fs::Permissions::from_mode(0o500)).unwrap();
+        assert!(act().is_err());
+        meanwhile();
+        fs::set_permissions(&second, fs::Permissions::from_mode(0o700)).unwrap();
+    }
+
+    /// A recover accepted for a stretch brings all of it back, whenever the stop
+    /// came, and a timer due meanwhile erases none of it.
+    #[cfg(unix)]
+    #[test]
+    fn a_stretch_recover_stopped_while_marking_is_finished_whole() {
+        let (_dir, root) = journal();
+        let kind = Plain::default();
+        let stretch = stretch_of_people(&root, &kind);
+        let due = Timestamp::now() + SignedDuration::from_hours(24 * 60);
+        let operation = OperationId::fresh(Timestamp::now());
+        stopped_while_marking(
+            &root,
+            &stretch,
+            || {
+                recover_stretch(
+                    &root,
+                    &[&kind],
+                    &stretch.id,
+                    Action::Recover,
+                    web(),
+                    &operation,
+                )
+            },
+            || {
+                // Still stopped: no part of it comes back or is erased alone.
+                sweep(&root, &[&kind], due);
+                assert_eq!(stretch_members(&root, &stretch.id).unwrap().len(), 2);
+            },
+        );
+        let swept = sweep(&root, &[&kind], due);
+        assert_eq!(swept.erased, 0, "{swept:?}");
+        assert!(stretch_members(&root, &stretch.id).unwrap().is_empty());
+        for path in PEOPLE {
+            assert!(root.join(path).join("entity.json").is_file());
+        }
+        let recovered: Vec<_> = entries(&root)
+            .into_iter()
+            .filter(|entry| entry.event == Event::Recovered)
+            .collect();
+        assert_eq!(recovered.len(), 2);
+        assert_eq!(one_operation(&recovered), operation.to_string());
+    }
+
+    /// An erase accepted for a stretch erases all of it, as it was asked: one
+    /// operation, one action, and gone from the backups too.
+    #[cfg(unix)]
+    #[test]
+    fn a_stretch_erase_stopped_while_marking_is_finished_whole_as_asked() {
+        let (_dir, root) = journal();
+        backed_up(&root);
+        let kind = Plain::default();
+        let stretch = stretch_of_people(&root, &kind);
+        let operation = OperationId::fresh(Timestamp::now());
+        stopped_while_marking(
+            &root,
+            &stretch,
+            || {
+                erase_stretch_with(
+                    &root,
+                    &[&kind],
+                    &stretch.id,
+                    Action::EmptyTrash,
+                    web(),
+                    &operation,
+                    true,
+                )
+            },
+            || {
+                // Nothing goes, or is let go of, while the second can't be
+                // marked: not by the timer, by erasing again without the
+                // backups, or by recovering the one that still waits.
+                let due = Timestamp::now() + SignedDuration::from_hours(24 * 60);
+                sweep(&root, &[&kind], due);
+                let again = OperationId::fresh(Timestamp::now());
+                let erased = erase_stretch_with(
+                    &root,
+                    &[&kind],
+                    &stretch.id,
+                    Action::Erase,
+                    web(),
+                    &again,
+                    false,
+                );
+                assert!(matches!(erased, Err(TrashError::InFlight)), "{erased:?}");
+                let left = stretch_members(&root, &stretch.id).unwrap();
+                assert_eq!(left.len(), 2);
+                let waits = left.iter().find(|item| item.state == State::Trashed);
+                let recovered = attach(&root, &[&kind], &waits.unwrap().id, Action::Recover, web());
+                assert!(recovered.is_err(), "{recovered:?}");
+                assert_eq!(stretch_members(&root, &stretch.id).unwrap().len(), 2);
+            },
+        );
+        sweep(&root, &[&kind], Timestamp::now());
+        assert!(stretch_members(&root, &stretch.id).unwrap().is_empty());
+        let erased: Vec<_> = entries(&root)
+            .into_iter()
+            .filter(|entry| entry.event == Event::Erased)
+            .collect();
+        assert_eq!(erased.len(), 2);
+        assert!(
+            erased
+                .iter()
+                .all(|entry| entry.action == Action::EmptyTrash)
+        );
+        assert_eq!(one_operation(&erased), operation.to_string());
+        assert_eq!(backup_erase::pending(&root).0.len(), 2);
+    }
+
+    /// Backup set up: what an erase removes from backups is kept to drain.
+    fn backed_up(root: &Path) {
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            br#"{"backup":{"enabled":true}}"#,
+        )
+        .unwrap();
+    }
+
+    /// Three things deleted as one stretch, and one deleted on its own.
+    fn stretch_of_three(root: &Path, kind: &dyn Kind) -> (Vec<Item>, Item) {
+        let chosen = |name: &str| {
+            let path = format!("entities/{name}");
+            fs::create_dir_all(root.join(&path)).unwrap();
+            fs::write(root.join(&path).join("entity.json"), b"{}").unwrap();
+            Chosen {
+                unit: Unit::Entity,
+                paths: vec![path],
+                label: None,
+            }
+        };
+        let (stretch, _) = detach_stretch(
+            root,
+            &[kind],
+            ["alice", "bob", "cleo"]
+                .map(|name| (chosen(name), a_stretch("")))
+                .into(),
+            Action::StretchDelete,
+            web(),
+            false,
+            a_stretch(""),
+        )
+        .unwrap();
+        let alone = chosen("dina");
+        let alone = detach(
+            root,
+            kind,
+            alone.unit,
+            Action::SegmentDelete,
+            web(),
+            alone.paths,
+        )
+        .unwrap();
+        (stretch_members(root, &stretch.id).unwrap(), alone)
+    }
+
+    /// `item` as an act left it: `state`, naming `rest`.
+    fn left(root: &Path, item: &Item, state: State, rest: Vec<String>) {
+        let mut item = item.clone();
+        item.state = state;
+        item.pending = Some(Pending {
+            action: match state {
+                State::Erasing => Action::EmptyTrash,
+                _ => Action::Recover,
+            },
+            surface: web(),
+            at: utc_z(Timestamp::now(), Precision::Millis),
+            operation: Some(OperationId::fresh(Timestamp::now()).to_string()),
+            backups: state == State::Erasing,
+            rest,
+        });
+        publish(root, &item).unwrap();
+    }
+
+    /// Wherever a stop came while an act was being marked, a second one while it
+    /// was being resumed included, the sweep finishes the whole act as it was
+    /// asked, and no timer takes any of it first.
+    #[test]
+    fn a_stretch_act_stopped_anywhere_while_marking_is_finished_whole() {
+        let due = Timestamp::now() + SignedDuration::from_hours(24 * 60);
+        for state in [State::Attaching, State::Erasing] {
+            for marked in 1..=3 {
+                let (_dir, root) = journal();
+                backed_up(&root);
+                let kind = Plain::default();
+                let (members, _) = stretch_of_three(&root, &kind);
+                let rest = members[1..].iter().map(|item| item.id.clone()).collect();
+                left(&root, &members[0], state, rest);
+                let first = read_item(&root, &members[0].id).unwrap().unwrap();
+                for other in &members[1..marked] {
+                    let mut other = other.clone();
+                    other.state = state;
+                    other.pending = first.pending.clone();
+                    if let Some(pending) = &mut other.pending {
+                        pending.rest.clear();
+                    }
+                    publish(&root, &other).unwrap();
+                }
+                sweep(&root, &[&kind], due);
+                assert!(
+                    members
+                        .iter()
+                        .all(|item| read_item(&root, &item.id).unwrap().is_none()),
+                    "{state:?} after {marked}"
+                );
+                let back = state == State::Attaching;
+                for item in &members {
+                    assert_eq!(
+                        root.join(&item.paths[0]).join("entity.json").is_file(),
+                        back
+                    );
+                }
+                let event = if back {
+                    Event::Recovered
+                } else {
+                    Event::Erased
+                };
+                let done: Vec<_> = entries(&root)
+                    .into_iter()
+                    .filter(|entry| entry.event == event && entry.action != Action::Erase)
+                    .collect();
+                assert_eq!(done.len(), 3, "{state:?} after {marked}");
+                one_operation(&done);
+                assert_eq!(
+                    backup_erase::pending(&root).0.len(),
+                    if back { 0 } else { 3 }
+                );
+            }
+        }
+    }
+
+    /// An act a stop left before records named the rest finishes what it marked.
+    /// The others wait: nothing says the owner's act took them.
+    #[test]
+    fn a_part_marked_stretch_that_names_no_rest_finishes_only_what_was_marked() {
+        let (_dir, root) = journal();
+        let kind = Plain::default();
+        let (members, _) = stretch_of_three(&root, &kind);
+        left(&root, &members[0], State::Attaching, Vec::new());
+        let record = fs::read_to_string(item_file(&root, &members[0]).unwrap()).unwrap();
+        assert!(!record.contains("\"rest\""), "{record}");
+        sweep(&root, &[&kind], Timestamp::now());
+        assert!(read_item(&root, &members[0].id).unwrap().is_none());
+        for other in &members[1..] {
+            let other = read_item(&root, &other.id).unwrap().unwrap();
+            assert_eq!(other.state, State::Trashed);
+        }
+    }
+
+    /// A record naming something outside its stretch takes nothing of it.
+    #[test]
+    fn a_stretch_act_takes_only_its_own_items() {
+        let (_dir, root) = journal();
+        let kind = Plain::default();
+        let (members, alone) = stretch_of_three(&root, &kind);
+        let rest = vec![alone.id.clone(), "../outside".into(), members[1].id.clone()];
+        left(&root, &members[0], State::Erasing, rest);
+        sweep(&root, &[&kind], Timestamp::now());
+        let state = |item: &Item| {
+            read_item(&root, &item.id)
+                .ok()
+                .flatten()
+                .map(|item| item.state)
+        };
+        assert_eq!(state(&alone), Some(State::Trashed));
+        assert_eq!(state(&members[1]), None);
+        assert_eq!(state(&members[2]), Some(State::Trashed), "never named");
+    }
+
+    /// One of its own items that something else took meanwhile is that act's: a
+    /// record that still names it changes nothing about it.
+    #[test]
+    fn a_stretch_act_leaves_an_item_another_act_already_took() {
+        let (_dir, root) = journal();
+        backed_up(&root);
+        let kind = Plain::default();
+        let (members, _) = stretch_of_three(&root, &kind);
+        left(&root, &members[1], State::Attaching, Vec::new());
+        let rest = members[1..].iter().map(|item| item.id.clone()).collect();
+        left(&root, &members[0], State::Erasing, rest);
+        sweep(&root, &[&kind], Timestamp::now());
+        assert!(
+            stretch_members(&root, &members[0].stretch.clone().unwrap().id)
+                .unwrap()
+                .is_empty()
+        );
+        assert!(
+            root.join(&members[1].paths[0]).exists(),
+            "recovered, not erased"
+        );
+        assert_eq!(backup_erase::pending(&root).0.len(), 2);
+    }
+
+    /// Asked anything else while an act is still being marked, a stretch keeps to
+    /// the first, whichever way it is asked and whichever of its items: the
+    /// asking marks the rest for the first act, before it is answered.
+    #[test]
+    fn a_stretch_asked_again_while_marking_keeps_the_first_act() {
+        let kind = Plain::default();
+        let marking = |state: State| {
+            let (dir, root) = journal();
+            backed_up(&root);
+            let (members, _) = stretch_of_three(&root, &kind);
+            let rest = members[1..].iter().map(|item| item.id.clone()).collect();
+            left(&root, &members[0], state, rest);
+            let first = read_item(&root, &members[0].id).unwrap().unwrap();
+            let operation = first.pending.unwrap().operation.unwrap();
+            let id = members[0].stretch.clone().unwrap().id;
+            (dir, root, id, members, operation)
+        };
+        let by = |root: &Path, event: Event| {
+            let found: Vec<_> = entries(root)
+                .into_iter()
+                .filter(|entry| entry.event == event)
+                .collect();
+            assert_eq!(found.len(), 3);
+            one_operation(&found)
+        };
+        let states = |root: &Path, id: &str| -> Vec<State> {
+            let members = stretch_members(root, id).unwrap();
+            members.iter().map(|item| item.state).collect()
+        };
+        let again = OperationId::fresh(Timestamp::now());
+
+        for (state, event) in [
+            (State::Erasing, Event::Erased),
+            (State::Attaching, Event::Recovered),
+        ] {
+            let (_dir, root, id, _, first) = marking(state);
+            let refused = recover_stretch(&root, &[&kind], &id, Action::Recover, web(), &again);
+            assert!(matches!(refused, Err(TrashError::InFlight)), "{refused:?}");
+            assert_eq!(states(&root, &id), [state; 3]);
+            sweep(&root, &[&kind], Timestamp::now());
+            assert_eq!(by(&root, event), first);
+        }
+
+        let (_dir, root, id, members, _) = marking(State::Erasing);
+        let refused = attach(&root, &[&kind], &members[1].id, Action::Recover, web());
+        assert!(matches!(refused, Err(TrashError::InFlight)), "{refused:?}");
+        assert_eq!(states(&root, &id), [State::Erasing; 3]);
+
+        let (_dir, root, id, _, first) = marking(State::Erasing);
+        erase_stretch(&root, &[&kind], &id, Action::Erase, web(), &again).unwrap();
+        assert_eq!(by(&root, Event::Erased), first);
+        assert_eq!(backup_erase::pending(&root).0.len(), 3);
+    }
+
+    /// While the rest of a stretch can't be marked, nothing else takes one of
+    /// them: not a recover of it alone, nor an erase of something it needs.
+    #[test]
+    fn an_item_a_stopped_act_still_owes_is_not_taken_another_way() {
+        let (_dir, root) = journal();
+        let kind = Plain::default();
+        let (mut members, other) = stretch_of_three(&root, &kind);
+        members[1].needs = other.paths.clone();
+        publish(&root, &members[1]).unwrap();
+        let rest = members[1..].iter().map(|item| item.id.clone()).collect();
+        left(&root, &members[0], State::Erasing, rest);
+        // Nothing can be marked for erasing while this can't be written.
+        let health = root.join("health");
+        let kept = root.join("health-kept");
+        fs::create_dir_all(&health).unwrap();
+        fs::rename(&health, &kept).unwrap();
+        fs::write(&health, b"").unwrap();
+        let alone = attach(&root, &[&kind], &members[1].id, Action::Recover, web());
+        assert!(matches!(alone, Err(TrashError::InFlight)), "{alone:?}");
+        let needed = erase(&root, &[&kind], &other.id, Action::Erase, web());
+        assert!(matches!(needed, Err(TrashError::InFlight)), "{needed:?}");
+        for item in members[1..].iter().chain([&other]) {
+            let now = read_item(&root, &item.id).unwrap().unwrap();
+            assert_eq!(now.state, State::Trashed);
+        }
+        fs::remove_file(&health).unwrap();
+        fs::rename(&kept, &health).unwrap();
+        sweep(&root, &[&kind], Timestamp::now());
+        let left: Vec<String> = every_item(&root)
+            .unwrap()
+            .into_iter()
+            .map(|item| item.id)
+            .collect();
+        assert_eq!(left, [other.id]);
+    }
+
+    /// Whoever read the journal between a stop and the rest being marked for
+    /// erasing learns that it changed.
+    #[test]
+    fn marking_the_rest_for_erasing_begins_an_erasure_again() {
+        let (_dir, root) = journal();
+        let kind = Plain::default();
+        let (members, _) = stretch_of_three(&root, &kind);
+        erasure_epoch::begin_erasure(&root).unwrap();
+        left(
+            &root,
+            &members[0],
+            State::Erasing,
+            vec![members[1].id.clone()],
+        );
+        let before = read_erasure_epoch(&root).unwrap().epoch;
+        finish_marking(&root);
+        assert_eq!(
+            read_item(&root, &members[1].id).unwrap().unwrap().state,
+            State::Erasing
+        );
+        assert!(read_erasure_epoch(&root).unwrap().epoch > before);
+    }
+
+    /// The sweep brings back what needs nothing before what needs something, as
+    /// a recover does.
+    #[test]
+    fn a_sweep_brings_things_back_in_a_recovers_order() {
+        #[derive(Default)]
+        struct Told {
+            plain: Plain,
+            back: std::cell::RefCell<Vec<String>>,
+        }
+        impl Kind for Told {
+            fn handles(&self, unit: &Unit) -> bool {
+                self.plain.handles(unit)
+            }
+            fn hold<'a>(&'a self, root: &Path, item: &Item) -> Result<Box<dyn Hold + 'a>, String> {
+                self.plain.hold(root, item)
+            }
+            fn present(&self, root: &Path, path: &str) -> bool {
+                self.plain.present(root, path)
+            }
+            fn references(
+                &self,
+                _: &Path,
+                item: &Item,
+                change: Change,
+                _: &[String],
+            ) -> Result<(), String> {
+                if change == Change::Attached {
+                    self.back.borrow_mut().push(item.id.clone());
+                }
+                Ok(())
+            }
+        }
+        let (_dir, root) = journal();
+        let kind = Told::default();
+        let (mut members, _) = stretch_of_three(&root, &kind);
+        members[0].needs = members[2].paths.clone();
+        for item in &members {
+            left(&root, item, State::Attaching, Vec::new());
+        }
+        sweep(&root, &[&kind], Timestamp::now());
+        let back = kind.back.borrow();
+        assert_eq!(back.len(), 3, "{back:?}");
+        assert_eq!(back[2], members[0].id, "{back:?}");
+    }
+
+    /// Only the record that begins an act names the others, and only until they
+    /// are marked.
+    #[test]
+    fn a_marked_stretch_names_its_items_nowhere() {
+        let (_dir, root) = journal();
+        let kind = Balky::default();
+        let stretch = stretch_of_people(&root, &kind);
+        kind.balks.set(true);
+        let op = OperationId::fresh(Timestamp::now());
+        recover_stretch(&root, &[&kind], &stretch.id, Action::Recover, web(), &op).unwrap_err();
+        for item in stretch_members(&root, &stretch.id).unwrap() {
+            assert_eq!(item.state, State::Attaching);
+            assert!(item.pending.unwrap().rest.is_empty());
+        }
+    }
+
     /// Erasing a stretch erases all of it under one operation.
     #[test]
     fn a_stretch_erased_now_goes_whole_under_one_operation() {
@@ -4410,6 +5079,38 @@ mod tests {
         assert_eq!(list(&root).unwrap().len(), 1);
     }
 
+    /// A recovery has begun once anything of it left the trash or was set aside
+    /// for it, and whenever that can't be told. A delete always has.
+    #[test]
+    fn a_recovery_has_begun_unless_all_of_it_is_still_in_the_trash() {
+        let (_dir, root) = journal();
+        let mut item = trash(&root, &Fake::default());
+        item.state = State::Detaching;
+        assert!(begun(&root, &item));
+        item.state = State::Attaching;
+        assert!(!begun(&root, &item));
+
+        let folder = root.join(TRASH_DIR).join(&item.id);
+        let (files, away) = (folder.join(FILES_DIR), folder.join("away"));
+        // One path of several is back.
+        item.paths.push("imports/one".into());
+        assert!(begun(&root, &item));
+        fs::create_dir_all(files.join("imports/one")).unwrap();
+        assert!(!begun(&root, &item));
+
+        // What was in the way is set aside, with every path still in the trash.
+        let displaced = trash_root(&root).join(displaced_rel(&item.id, SEGMENT));
+        fs::create_dir_all(&displaced).unwrap();
+        assert!(begun(&root, &item));
+        fs::remove_dir_all(folder.join(DISPLACED_DIR)).unwrap();
+        assert!(!begun(&root, &item));
+
+        // A file where the folder of its files goes.
+        fs::rename(&files, &away).unwrap();
+        fs::write(&files, b"").unwrap();
+        assert!(begun(&root, &item));
+    }
+
     /// A stop half-way through a recovery that had set aside what was in the
     /// way: the sweep puts the item back and drops what was set aside.
     #[test]
@@ -4427,6 +5128,7 @@ mod tests {
             at: utc_z(Timestamp::now(), Precision::Millis),
             operation: None,
             backups: false,
+            rest: Vec::new(),
         });
         publish(&root, &item).unwrap();
         let displaced = displaced_rel(&item.id, SEGMENT);
@@ -4463,6 +5165,7 @@ mod tests {
             at: utc_z(Timestamp::now(), Precision::Millis),
             operation: None,
             backups: false,
+            rest: Vec::new(),
         });
         publish(&root, &item).unwrap();
         fs::remove_file(
