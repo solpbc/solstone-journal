@@ -111,6 +111,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on a phone, "apply" and "no icon (dot only)" could be out of sight below the icons when you picked a facet's icon. now they stay at the bottom of the window.
 - on the items view, filtering a large journal by words could take many seconds for each word you tried. now it's much faster after the first word you try, until your journal restarts. the list also dims as soon as you type, so you can tell it doesn't match your new words yet.
 - on the imports view, a long file name could push the other columns off the side of the table. now it wraps, and every column fits.
+- in a large journal, the list on the entities view could take so long to open that it timed out. it now opens faster. entries with the same name also stay in the same order when you turn the page, so you don't see one twice and miss another.
 - on the entities view, a facet you'd muted still had a dot in the list. now it doesn't, the same as on the entity's own page.
 - on the entities view, the year could be cut off when something was last mentioned in an earlier year. now it fits.
 - on the year view of a large journal, the "threads" list could take up to half a minute to show, and sometimes didn't. now the page waits until the list is ready. when you come back the same day, it shows at once, and updates in the background when something has changed.

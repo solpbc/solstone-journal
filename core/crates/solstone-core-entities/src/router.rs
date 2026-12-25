@@ -3207,20 +3207,21 @@ fn summarize_journal_entities(
                 .as_deref()
                 .is_none_or(|needle| row.name_key.contains(needle))
     });
-    if params.by_name {
-        rows.sort_by(|left, right| {
+    // Each page reads a fresh identity map. Break ties with the unique
+    // folder so equal names and dates cannot move across page boundaries.
+    rows.sort_by(|left, right| {
+        let order = if params.by_name {
             left.name_key
                 .cmp(&right.name_key)
                 .then_with(|| right.last_active_ts.cmp(&left.last_active_ts))
-        });
-    } else {
-        rows.sort_by(|left, right| {
+        } else {
             left.rank
                 .cmp(&right.rank)
                 .then_with(|| right.last_active_ts.cmp(&left.last_active_ts))
                 .then_with(|| left.name_key.cmp(&right.name_key))
-        });
-    }
+        };
+        order.then_with(|| left.item["id"].as_str().cmp(&right.item["id"].as_str()))
+    });
     let total = rows.len();
     let items: Vec<Value> = rows
         .into_iter()
