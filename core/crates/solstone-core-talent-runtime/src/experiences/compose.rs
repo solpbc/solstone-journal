@@ -851,7 +851,8 @@ fn render_composer_packet_fitted(
         .map(|a| format!("{} {}", format_iso_day(&a.day), a.start_hm))
         .unwrap_or_default();
     let anchor_end = act_entries
-        .last()
+        .iter()
+        .max_by_key(|a| (a.day.as_str(), a.end_s))
         .map(|a| format!("{} {}", format_iso_day(&a.day), a.end_hm))
         .unwrap_or_default();
 
@@ -2576,6 +2577,25 @@ mod tests {
         );
         assert!(prompt.contains("location (device reported): near Golden, Colorado"));
         assert!(prompt.contains("location (device reported): at Lookout Mountain"));
+
+        // The walk goes on after the photo, so the episode ends when the walk does.
+        let longer_walk = ComposerActivityEntry {
+            end_s: 13 * 3600,
+            end_hm: "13:00".to_owned(),
+            ..act1.clone()
+        };
+        let prompt = render_composer_packet_fitted(
+            &owner,
+            "personal",
+            &[],
+            &BTreeMap::new(),
+            &[longer_walk, act2.clone()],
+            4096,
+        );
+        assert!(
+            prompt.contains("Episode span: 2026-03-04 12:00 to 2026-03-04 13:00 (2 activities)"),
+            "{prompt}"
+        );
 
         let packet = ComposePacket {
             experience_id: "exp_photo".to_owned(),

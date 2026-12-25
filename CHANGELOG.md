@@ -50,6 +50,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the activities view, opening an activity from the keyboard now takes you into it, and escape takes you back to the one you came from. before, tab started again at the first activity of the day.
 - on the memories view, a terminal entry's preview now shows the first line that's new in that entry. before, many of them showed the same line, such as a row of tabs.
 - on the memories view, wide terminal output now keeps its lines whole and scrolls sideways, so its columns stay lined up. "list", "previews" and "hours" also stay where they are when you switch between them.
+- on the experiences view, an experience could show an end time that was too early when something shorter, such as a photo, started partway through it. now it ends when everything in it has ended. one your journal already made may still show the earlier time.
 - on the experiences view, the link from a moment to its activity now fits on one line, starting with the time, and opens at the activity's title.
 - on the stats view, the facets chart now uses your facets' own colors, and a large disk usage number stays inside its card.
 - in "your week", "activities on this day" now has an arrow to show that it opens.

@@ -1203,7 +1203,11 @@ pub fn postprocess_stage1a_facet(
                 used.insert((it.day.clone(), it.stream.clone(), it.id.clone()));
             }
             let first = &sg[0];
-            let last = &sg[sg.len() - 1];
+            // The last to start isn't always the last to end.
+            let last = sg
+                .iter()
+                .max_by_key(|it| (it.day.as_str(), it.end_s))
+                .unwrap_or(first);
             // An id names a previous-day row, so it holds only for a candidate anchored
             // there (its first item is from the previous evening) and only for an open
             // experience of this facet the prompt listed. Otherwise the candidate would take
@@ -2289,6 +2293,40 @@ mod tests {
             "family",
         );
         assert_eq!(audit.extends_dropped, 0, "a kept extension is not counted");
+    }
+
+    #[test]
+    fn an_experience_ends_when_its_last_activity_does() {
+        let ended_at = |pool: &DayPool, handles: &[&str]| {
+            let (cands, _) = postprocess_stage1a_facet(&extending(handles, ""), pool, "family");
+            assert_eq!(cands.len(), 1, "{handles:?}");
+            candidates_to_upsert_inputs(&cands)[0].ended_at.clone()
+        };
+        let at = |h: i64, m: i64| h * 3600 + m * 60;
+        let mut pool = cross_midnight_pool();
+        for (handle, stream, activity, start, end) in [
+            ("FA03", "watch-audio", "meeting", at(16, 2), at(16, 26)),
+            ("FA04", "photos", "productivity", at(16, 13), at(16, 13)),
+            ("FA05", "watch-audio", "social", at(16, 20), at(16, 40)),
+        ] {
+            pool.items.push(sample_item(
+                handle,
+                "family",
+                stream,
+                activity,
+                start,
+                end,
+                vec!["Maya"],
+                "Maya tries on the dress.",
+            ));
+        }
+
+        // The photo starts last, inside the meeting.
+        assert_eq!(ended_at(&pool, &["FA03", "FA04"]), "2026-03-04T16:26:00");
+        // The last to start is also the last to end.
+        assert_eq!(ended_at(&pool, &["FA03", "FA05"]), "2026-03-04T16:40:00");
+        // 23:55 is a later clock time than 00:50, on an earlier day.
+        assert_eq!(ended_at(&pool, &["FA01", "FA02"]), "2026-03-04T00:50:00");
     }
 
     #[test]

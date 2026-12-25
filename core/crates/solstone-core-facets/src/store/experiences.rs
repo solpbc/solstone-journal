@@ -655,6 +655,23 @@ pub fn compute_activities_span(
     primary_facet: &str,
     activities: &[ActivityRef],
 ) -> (String, String) {
+    known_activities_span(root, primary_facet, activities).unwrap_or_else(|| {
+        let day = activities
+            .iter()
+            .map(|act| act.day.as_str())
+            .min()
+            .unwrap_or("19700101");
+        let midnight = format!("{}T00:00:00", format_iso_day(day));
+        (midnight.clone(), midnight)
+    })
+}
+
+/// [`compute_activities_span`], or `None` when no activity's times can be read.
+fn known_activities_span(
+    root: &Path,
+    primary_facet: &str,
+    activities: &[ActivityRef],
+) -> Option<(String, String)> {
     let mut min_bound: Option<(String, u32)> = None;
     let mut max_bound: Option<(String, u32)> = None;
     let mut day_cache: BTreeMap<(String, String), Vec<Map<String, Value>>> = BTreeMap::new();
@@ -693,20 +710,9 @@ pub fn compute_activities_span(
         }
     }
 
-    let fallback_day = activities
-        .iter()
-        .map(|act| act.day.as_str())
-        .min()
-        .unwrap_or("19700101");
-    let started_at = match min_bound {
-        Some((day, sec)) => format!("{}T{}:00", format_iso_day(&day), format_hm(sec)),
-        None => format!("{}T00:00:00", format_iso_day(fallback_day)),
-    };
-    let ended_at = match max_bound {
-        Some((day, sec)) => format!("{}T{}:00", format_iso_day(&day), format_hm(sec)),
-        None => started_at.clone(),
-    };
-    (started_at, ended_at)
+    let stamp =
+        |(day, sec): (String, u32)| format!("{}T{}:00", format_iso_day(&day), format_hm(sec));
+    Some((stamp(min_bound?), stamp(max_bound?)))
 }
 
 /// Create a manual owner Experience from `1..N` activities (supports explicit cross-facet refs).
@@ -808,7 +814,7 @@ pub fn create_owner_experience(
 /// What [`upsert_detected_experience_outcome`] did with one detected candidate.
 #[derive(Clone, Debug, PartialEq)]
 pub enum DetectedUpsert {
-    /// A row was created, or an existing row grew or absorbed another.
+    /// A row was created, or an existing row grew, absorbed another or ends later.
     Written(ExperienceRecord),
     /// An existing row already holds every activity of the candidate; nothing was written.
     Current(ExperienceRecord),
@@ -1047,6 +1053,9 @@ pub fn upsert_detected_experience_outcome(
                     absorbed_rows.push(idx);
                 }
 
+                let replaceable = shared
+                    .as_ref()
+                    .is_some_and(|shared| detection_may_replace(&rows[primary_idx], shared));
                 let existing = &mut rows[primary_idx];
                 let prior = ExperienceWordsSnapshot::from_record(existing);
                 let mut added_activities = Vec::new();
@@ -1075,7 +1084,15 @@ pub fn upsert_detected_experience_outcome(
                     added_activities.push(act.clone());
                 }
                 let added_any = !added_activities.is_empty();
-                if !added_any && absorbed_rows.is_empty() {
+                // The same activities can end later than they did: a recording can arrive
+                // after detection has run. One can also be deleted while it runs, so the
+                // activities as they are now have to reach that end too.
+                let ends_later = replaceable
+                    && !skipped_any
+                    && ended_at > existing.ended_at.as_str()
+                    && known_activities_span(root, &existing.primary_facet, &existing.activities)
+                        .is_some_and(|(_, ends)| ends.as_str() >= ended_at);
+                if !added_any && absorbed_rows.is_empty() && !ends_later {
                     let outcome = if skipped_any {
                         DetectedUpsert::Withheld
                     } else {
@@ -1084,12 +1101,19 @@ pub fn upsert_detected_experience_outcome(
                     return Ok((rows, false, outcome));
                 }
                 existing.activities.sort();
-                if allow_later_day || !incoming_has_later_day {
-                    if started_at < existing.started_at.as_str() {
-                        existing.started_at = started_at.to_owned();
+                // The candidate's times cover activities this row may not have taken, so
+                // when it left one out the span comes from what it holds.
+                let span = if skipped_any {
+                    known_activities_span(root, &existing.primary_facet, &existing.activities)
+                } else {
+                    Some((started_at.to_owned(), ended_at.to_owned()))
+                };
+                if let Some((started, ended)) = span {
+                    if started < existing.started_at {
+                        existing.started_at = started;
                     }
-                    if ended_at > existing.ended_at.as_str() {
-                        existing.ended_at = ended_at.to_owned();
+                    if ended > existing.ended_at {
+                        existing.ended_at = ended;
                     }
                 }
                 if let Some(es) = extra_started
@@ -1129,6 +1153,7 @@ pub fn upsert_detected_experience_outcome(
             }
 
             // Filter out any activities explicitly excluded across existing rows on this day.
+            let offered = activities.len();
             let filtered: Vec<ActivityRef> = activities
                 .into_iter()
                 .filter(|act| {
@@ -1153,13 +1178,25 @@ pub fn upsert_detected_experience_outcome(
                 return Ok((rows, false, DetectedUpsert::Withheld));
             }
 
+            // As above: the candidate's times can come from an activity left out of it here.
+            let (started_at, ended_at) = (filtered.len() < offered)
+                .then(|| known_activities_span(root, primary_facet, &filtered))
+                .flatten()
+                .map(|(start, end)| {
+                    (
+                        start.max(started_at.to_owned()),
+                        end.min(ended_at.to_owned()),
+                    )
+                })
+                .unwrap_or_else(|| (started_at.to_owned(), ended_at.to_owned()));
+
             let record = ExperienceRecord {
                 id,
                 primary_facet: primary_facet.to_owned(),
                 destination_id: Some(facet_id.to_owned()),
                 anchor_day: anchor_day.to_owned(),
-                started_at: started_at.to_owned(),
-                ended_at: ended_at.to_owned(),
+                started_at,
+                ended_at,
                 membership_source: MembershipSource::Auto,
                 hidden: false,
                 owner_holds: OwnerHolds::default(),
@@ -2626,6 +2663,21 @@ mod tests {
         }
     }
 
+    fn write_activities(dir: &TempDir, rows: &[(&str, &str)]) {
+        let folder = dir.path().join("facets/personal/activities");
+        std::fs::create_dir_all(&folder).unwrap();
+        let lines: String = rows
+            .iter()
+            .map(|(id, segment)| {
+                let row = json!({
+                    "id": id, "stream": "watch", "activity": "social", "segments": [segment]
+                });
+                format!("{row}\n")
+            })
+            .collect();
+        std::fs::write(folder.join("20260304.jsonl"), lines).unwrap();
+    }
+
     fn detect(dir: &TempDir, acts: &[&str], start: &str, end: &str) -> ExperienceRecord {
         upsert_detected_experience(
             dir.path(),
@@ -2848,6 +2900,175 @@ mod tests {
         )
         .unwrap();
         assert_eq!(outcome(&["a1", "a2"]), DetectedUpsert::Withheld);
+    }
+
+    #[test]
+    fn detecting_the_same_activities_again_moves_only_an_untouched_rows_end() {
+        let dir = test_journal();
+        write_activities(
+            &dir,
+            &[
+                ("a1", "080000_4800"),
+                ("b1", "100000_4800"),
+                ("c1", "120000_4800"),
+                ("d1", "140000_3600"),
+            ],
+        );
+        let untouched = detect(&dir, &["a1"], "2026-03-04T08:00:00", "2026-03-04T09:00:00");
+        detect(&dir, &["d1"], "2026-03-04T14:00:00", "2026-03-04T15:00:00");
+        let titled = detect(&dir, &["b1"], "2026-03-04T10:00:00", "2026-03-04T11:00:00");
+        update_experience_direct(
+            dir.path(),
+            "personal",
+            "20260304",
+            &titled.id,
+            ExperienceDirectPatch {
+                title: Some("Mine".to_owned()),
+                summary: None,
+                locations: None,
+                moments: None,
+                release_holds: Vec::new(),
+                note: None,
+            },
+            "owner:update",
+            "2026-03-04T23:10:00Z",
+        )
+        .unwrap();
+        let shared = detect(&dir, &["c1"], "2026-03-04T12:00:00", "2026-03-04T13:00:00");
+        let sent = dir.path().join("social/sent");
+        std::fs::create_dir_all(&sent).unwrap();
+        std::fs::write(
+            sent.join("experience-shares.json"),
+            serde_json::to_vec(&json!([{ "address": {
+                "facet": "personal", "anchor_day": "20260304", "exp_id": shared.id
+            }}]))
+            .unwrap(),
+        )
+        .unwrap();
+        let file = dir
+            .path()
+            .join("facets/personal/experiences/20260304.jsonl");
+        let again = |id: &str, start: &str, end: &str| {
+            upsert_detected_experience_outcome(
+                dir.path(),
+                "personal",
+                "20260304",
+                None,
+                "Detected again",
+                None,
+                vec![act(id)],
+                start,
+                end,
+                "2026-03-04T23:30:00Z",
+            )
+            .unwrap()
+        };
+
+        // The owner's words and what someone was sent stay as they are, and so does an end
+        // the activity no longer reaches: its last recording was deleted meanwhile.
+        let before = std::fs::read(&file).unwrap();
+        for (id, start, end) in [
+            ("b1", "2026-03-04T10:00:00", "2026-03-04T11:20:00"),
+            ("c1", "2026-03-04T12:00:00", "2026-03-04T13:20:00"),
+            ("d1", "2026-03-04T14:00:00", "2026-03-04T15:20:00"),
+        ] {
+            assert!(matches!(again(id, start, end), DetectedUpsert::Current(_)));
+        }
+        assert_eq!(std::fs::read(&file).unwrap(), before);
+
+        let later = || again("a1", "2026-03-04T08:00:00", "2026-03-04T09:20:00");
+        let DetectedUpsert::Written(moved) = later() else {
+            panic!("a later end is written");
+        };
+        assert_eq!(moved.id, untouched.id);
+        assert_eq!(moved.started_at, "2026-03-04T08:00:00");
+        assert_eq!(moved.ended_at, "2026-03-04T09:20:00");
+        assert_eq!(moved.activities, untouched.activities);
+        assert!(moved.detect_recompose_pending);
+
+        // The same answer again, or an earlier end, writes nothing.
+        let after = std::fs::read(&file).unwrap();
+        assert!(matches!(later(), DetectedUpsert::Current(_)));
+        assert!(matches!(
+            again("a1", "2026-03-04T08:00:00", "2026-03-04T09:00:00"),
+            DetectedUpsert::Current(_)
+        ));
+        assert_eq!(std::fs::read(&file).unwrap(), after);
+    }
+
+    #[test]
+    fn an_activity_left_out_of_an_experience_doesnt_set_its_times() {
+        let dir = test_journal();
+        // A call 15:40 to 15:50, a meeting 16:02 to 16:26, a photo at 16:13, an errand
+        // 16:15 to 16:20, a walk 16:10 to 16:15, and a talk from 23:58 past midnight.
+        write_activities(
+            &dir,
+            &[
+                ("call", "154000_600"),
+                ("meeting", "160200_1440"),
+                ("photo", "161300_0"),
+                ("errand", "161500_300"),
+                ("walk", "161000_300"),
+                ("talk", "235800_360"),
+            ],
+        );
+
+        let meeting = detect(
+            &dir,
+            &["call", "meeting"],
+            "2026-03-04T15:40:00",
+            "2026-03-04T16:26:00",
+        );
+        update_experience_direct(
+            dir.path(),
+            "personal",
+            "20260304",
+            &meeting.id,
+            ExperienceDirectPatch {
+                title: Some("Mine".to_owned()),
+                summary: None,
+                locations: None,
+                moments: None,
+                release_holds: Vec::new(),
+                note: None,
+            },
+            "owner:update",
+            "2026-03-04T23:10:00Z",
+        )
+        .unwrap();
+        // The retitled row keeps the meeting, so the rest is an Experience of its own.
+        let rest = detect(
+            &dir,
+            &["meeting", "photo", "errand"],
+            "2026-03-04T16:02:00",
+            "2026-03-04T16:26:00",
+        );
+        assert_eq!(rest.activities, vec![act("errand"), act("photo")]);
+        assert_eq!(rest.started_at, "2026-03-04T16:13:00");
+        assert_eq!(rest.ended_at, "2026-03-04T16:20:00");
+
+        // The same when the rest grows by one and the meeting is offered with it.
+        let grown = detect(
+            &dir,
+            &["meeting", "photo", "errand", "walk"],
+            "2026-03-04T16:02:00",
+            "2026-03-04T16:26:00",
+        );
+        assert_eq!(grown.id, rest.id);
+        assert_eq!(grown.activities.len(), 3);
+        assert_eq!(grown.started_at, "2026-03-04T16:10:00");
+        assert_eq!(grown.ended_at, "2026-03-04T16:20:00");
+
+        // Detection counts a recording only to the end of its day. What's left does too.
+        let talk = detect(
+            &dir,
+            &["meeting", "talk"],
+            "2026-03-04T16:02:00",
+            "2026-03-04T23:59:00",
+        );
+        assert_eq!(talk.activities, vec![act("talk")]);
+        assert_eq!(talk.started_at, "2026-03-04T23:58:00");
+        assert_eq!(talk.ended_at, "2026-03-04T23:59:00");
     }
 
     #[test]
