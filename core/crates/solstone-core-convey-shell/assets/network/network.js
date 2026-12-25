@@ -953,40 +953,9 @@
     return { close, open, dispose, refreshLocalNetworkRecovery, localNetworkOpened };
   }
 
-  // ── delivery vs connection ────────────────────────────────────────────────
-  // A paired device carries two independent measurements: whether material is
-  // arriving (capture_state / last_accepted_ingest_at) and whether a heartbeat
-  // is fresh (state / last_seen_at). The card leads with delivery, because that
-  // is what the owner is asking about; the heartbeat is a secondary line.
-  const DELIVERY_GROUP_ORDER = ['failing', 'adding', 'recent', 'quiet', 'never', 'unknown'];
-  const DELIVERY_GROUP_LABELS = {
-    failing: global.JournalI18n.render('journal.window.network.delivery.group.labels.failing.not.adding.right.now'),
-    adding: global.JournalI18n.render('journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now'),
-    recent: global.JournalI18n.render('journal.window.network.delivery.group.labels.recent.added.recently'),
-    quiet: global.JournalI18n.render('journal.window.network.delivery.group.labels.quiet.quiet.for.a.while'),
-    never: global.JournalI18n.render('journal.window.network.delivery.group.labels.never.nothing.added.yet'),
-    unknown: global.JournalI18n.render('journal.window.network.delivery.group.labels.unknown.delivery.unavailable'),
-  };
-  const DELIVERY_GROUP_CHIP_CLASS = {
-    failing: 'stale',
-    adding: 'connected',
-    recent: 'neutral',
-    quiet: 'neutral',
-    never: 'neutral',
-    unknown: 'neutral',
-  };
-  const CONNECTION_LINE_LABELS = {
-    connected: global.JournalI18n.render('journal.window.network.connection.line.labels.connected.connected.now'),
-    stale: global.JournalI18n.render('journal.window.network.connection.line.labels.stale.connection.not.reporting'),
-    disconnected: global.JournalI18n.render('journal.window.network.connection.line.labels.disconnected.not.connected.right.now'),
-  };
-
-  function hasSourceAttention(client) {
-    const sources = client && client.source_delivery;
-    if (!sources || typeof sources !== 'object' || Array.isArray(sources)) return false;
-    return Object.values(sources).some((entry) => entry && typeof entry === 'object' && entry.state === 'needs_attention');
-  }
-
+  // ── a device's details ──
+  // What an open device shows beyond the shared card's status: when it last checked
+  // in, its last journal segment, and the first reason one of its sources gave.
   function firstSourceAttentionReason(client) {
     const sources = client && client.source_delivery;
     if (!sources || typeof sources !== 'object' || Array.isArray(sources)) return null;
@@ -998,54 +967,11 @@
     return null;
   }
 
-  // A paired device with no upload in under two hours is briefly quiet rather
-  // than quiet for a while, matching health.js and status_pane.js.
-  const DEVICE_QUIET_GRACE_MS = 2 * 60 * 60 * 1000;
-
-  function effectiveElapsedMs(client, nowMs) {
-    if (!client || typeof client !== 'object') return null;
-    if (typeof client.capture_elapsed_ms === 'number' && Number.isFinite(client.capture_elapsed_ms) && client.capture_elapsed_ms >= 0) {
-      return client.capture_elapsed_ms;
-    }
-    if (client.clock_skew) return null;
-    return elapsedSince(client.last_accepted_ingest_at, nowMs);
-  }
-
-  function deliveryGroupFor(client, nowMs) {
-    if (!client || typeof client !== 'object') return 'unknown';
-    if (client.failing || client.capture_state === 'degraded' || hasSourceAttention(client)) return 'failing';
-    if (client.capture_state === 'active') return 'adding';
-    if (client.capture_state === 'stale') return 'recent';
-    if (client.capture_state === 'unknown') return 'unknown';
-    if (!client.last_accepted_ingest_at) return 'never';
-    const elapsed = effectiveElapsedMs(client, nowMs);
-    return elapsed !== null && elapsed < DEVICE_QUIET_GRACE_MS ? 'recent' : 'quiet';
-  }
-
-  function deliveryChipClass(client) {
-    return DELIVERY_GROUP_CHIP_CLASS[deliveryGroupFor(client)];
-  }
-
   function elapsedSince(timestamp, nowMs) {
     const parsed = Date.parse(timestamp);
     if (!Number.isFinite(parsed)) return null;
     const now = Number.isFinite(nowMs) ? nowMs : Date.now();
     return Math.max(0, now - parsed);
-  }
-
-  function deliveryChipLabel(client, nowMs) {
-    const group = deliveryGroupFor(client, nowMs);
-    if (group === 'failing') return global.JournalI18n.render('journal.window.network.delivery.failing');
-    if (group === 'adding') return global.JournalI18n.render('journal.window.network.delivery.adding');
-    if (group === 'never') return global.JournalI18n.render('journal.window.network.delivery.never');
-    if (group === 'unknown') return global.JournalI18n.render('journal.window.network.delivery.unknown');
-    const elapsed = effectiveElapsedMs(client, nowMs);
-    return elapsed === null ? global.JournalI18n.render('journal.window.network.delivery.earlier') : global.JournalI18n.render('journal.window.health.device.activity.last.added', [['age', global.relativeTime(elapsed, 'journal.window.shared.status.pane.age.elapsed')]]);
-  }
-
-  function connectionLineLabel(client) {
-    if (!client || typeof client !== 'object') return global.JournalI18n.render('journal.window.network.delivery.connection.unavailable');
-    return CONNECTION_LINE_LABELS[client.state] || global.JournalI18n.render('journal.window.network.delivery.connection.unavailable');
   }
 
   function checkInLabel(client, nowMs) {
@@ -1089,53 +1015,6 @@
       month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
     });
     return { readable, key };
-  }
-
-  /// Local calendar day of an instant, as the YYYYMMDD key JournalFormat.day reads.
-  function dayKeyFor(timestamp) {
-    if (!timestamp) return '';
-    if (global.JournalClock?.dayKey) {
-      const key = global.JournalClock.dayKey(timestamp);
-      if (key) return key;
-    }
-    const value = new Date(timestamp);
-    if (Number.isNaN(value.getTime())) return '';
-    const month = String(value.getMonth() + 1).padStart(2, '0');
-    const day = String(value.getDate()).padStart(2, '0');
-    return `${value.getFullYear()}${month}${day}`;
-  }
-
-  function parseTimestampMs(timestamp) {
-    if (!timestamp) return null;
-    const parsed = Date.parse(timestamp);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-
-  function compareClientsByRecency(left, right) {
-    for (const field of ['last_accepted_ingest_at', 'last_seen_at', 'paired_at']) {
-      const a = parseTimestampMs(left?.[field]);
-      const b = parseTimestampMs(right?.[field]);
-      if (a !== b) {
-        if (a === null) return 1;
-        if (b === null) return -1;
-        return b - a;
-      }
-    }
-    const labelA = String(left?.display_label || left?.cid || '').toLowerCase();
-    const labelB = String(right?.display_label || right?.cid || '').toLowerCase();
-    return labelA.localeCompare(labelB);
-  }
-
-  function groupClientsByDelivery(clients, nowMs) {
-    const groups = new Map(DELIVERY_GROUP_ORDER.map((group) => [group, []]));
-    for (const client of clients || []) {
-      groups.get(deliveryGroupFor(client, nowMs)).push(client);
-    }
-    return DELIVERY_GROUP_ORDER.filter((group) => groups.get(group).length).map((group) => ({
-      group,
-      label: DELIVERY_GROUP_LABELS[group],
-      clients: groups.get(group).sort(compareClientsByRecency),
-    }));
   }
 
   // `request` answers as `SolWrites.settle` does. `confirmed` hears of a name
@@ -1244,17 +1123,9 @@
     resolve,
     initPairingCeremony,
     removalText,
-    DELIVERY_GROUP_ORDER,
-    DELIVERY_GROUP_LABELS,
-    deliveryGroupFor,
     firstSourceAttentionReason,
-    deliveryChipClass,
-    deliveryChipLabel,
-    connectionLineLabel,
     checkInLabel,
     segmentDisplay,
-    dayKeyFor,
-    groupClientsByDelivery,
   };
   global.NetworkRender = NetworkRender;
   if (typeof module !== 'undefined' && module.exports) {

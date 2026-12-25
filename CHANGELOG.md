@@ -122,6 +122,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the year view of a large journal, the "threads" list could take up to half a minute to show, and sometimes didn't. now the page waits until the list is ready. when you come back the same day, it shows at once, and updates in the background when something has changed.
 - on the map view, town names on a day's map could print over each other. now the towns nearest to where you were keep their names, and the rest are dots until you zoom in.
 - on the activities view, the total next to "all facets" could be lower than the number of activities shown. now it counts them all.
+- on the network view, a device's page could keep an old time at the top, such as "last added 6 minutes ago", while its card in the list moved on. now both show the same time. a card that says "security update needed" keeps its time current too. and a warning that arrived while you were renaming a device could stay off its page after you cancelled. now it shows once you cancel.
 
 ## [2.0.120] - 2026-12-24
 
