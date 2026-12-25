@@ -4027,6 +4027,10 @@ printf '{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processin
         fs::remove_file(t.path().join("tombstone.json")).unwrap();
         write("corrupt_input");
         assert!(!job.should_retry(1, None));
+        // An overloaded service waits for a later pass, never the short retry.
+        write("hosted_transcribe_backpressure");
+        assert!(!job.should_retry(69, None));
+        assert!(!job.should_retry(1, None));
         write("server_not_ready");
         let now = Instant::now();
         let due = now + Duration::from_secs(5);

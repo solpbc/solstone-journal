@@ -131,12 +131,33 @@ pub fn embedded_retry_context(
     )
 }
 
+/// Whether this offer has nothing to do: the recording is settled, or it is
+/// waiting out an overload of the hosted speech service. Phones offer owed work
+/// every few seconds, so this answers before anything reads the recording.
 pub fn embedded_already_processed(
     journal: &Path,
     audio: &Path,
     retry: Option<&RetryContext>,
 ) -> bool {
     crate::args::should_skip_process_one_processed(audio, false, Some(journal), retry)
+        || (retry.is_none() && waits_out_an_overload(journal, audio))
+}
+
+fn waits_out_an_overload(journal: &Path, audio: &Path) -> bool {
+    let Ok(metadata) = std::fs::metadata(audio) else {
+        return false;
+    };
+    crate::overload::is_resting(journal, audio, metadata.len(), None, jiff::Timestamp::now())
+        && crate::config::read_transcribe_config(journal).is_ok_and(|config| {
+            // The same choice `select_backend` makes for an attempt.
+            let pinned_here = crate::requested_backend(None, &config).is_ok_and(|backend| {
+                backend.is_some_and(crate::backend::confidential::is_local_backend)
+            });
+            !pinned_here
+                && crate::config::confidential_audio_enabled(&config)
+                && (crate::backend::confidential::confidential_channel_plausible(&config)
+                    || crate::backend::confidential::confidential_provenance(&config).is_some())
+        })
 }
 
 pub fn embedded_retryable_failure(audio: &Path) -> bool {

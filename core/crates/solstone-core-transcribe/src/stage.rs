@@ -793,6 +793,23 @@ pub(crate) fn process_one_with_speech_runtime(
     } else {
         (false, None)
     };
+    // Only an attempt nobody asked for waits out an overload. An asked retry has
+    // already spent its permission here, so it goes on to a real try.
+    if automatic_retry
+        && !redo
+        && !admitted_retry
+        && !is_embedded
+        && speech_route.uses_hosted_service(explicit_backend, config)
+        && crate::overload::is_resting(
+            journal_path,
+            audio_path,
+            observation.input_size(),
+            Some(&sha256_hex(observation.input_sha256())),
+            jiff::Timestamp::now(),
+        )
+    {
+        return Err(crate::overload::still_waiting());
+    }
     // Keep both ordinary and explicitly admitted retry authority through
     // successful, empty and failed publication under this output claim.
     let redo = redo || admitted_retry || automatic_retry;
@@ -1837,6 +1854,28 @@ enum AdmittedSpeechRoute {
 }
 
 impl AdmittedSpeechRoute {
+    /// Whether this attempt would send audio to the hosted service. A route that
+    /// cannot be resolved is left for the attempt itself to report.
+    fn uses_hosted_service(
+        &self,
+        explicit_backend: Option<&str>,
+        config: &JournalConfigRead,
+    ) -> bool {
+        match self {
+            Self::Baseline { .. } => resolve_default_backend(
+                explicit_backend,
+                local_stt_backend(),
+                read_available_bytes(),
+                platform_floor_bytes(),
+                confidential::confidential_channel_plausible(config),
+                confidential_audio_enabled(config),
+            )
+            .is_ok_and(|resolution| resolution.backend == "confidential"),
+            Self::AdditionalLocal { .. } => false,
+            Self::HostedAdditional { .. } => true,
+        }
+    }
+
     fn guard(&self) -> &SpeechPublicationGuard {
         match self {
             Self::Baseline { guard }
@@ -2883,7 +2922,7 @@ fn segment_from_path(path: &Path) -> Option<String> {
         .filter(|name| solstone_core_journal_io::is_segment_key(name))
         .map(str::to_owned)
 }
-fn day_from_path(path: &Path) -> Option<String> {
+pub(crate) fn day_from_path(path: &Path) -> Option<String> {
     path.components()
         .filter_map(|component| component.as_os_str().to_str())
         .find(|part| solstone_core_journal_io::is_day_key(part))
@@ -2998,7 +3037,14 @@ pub(crate) fn write_failed_record(
     let prior_header = read_processing_record_header(&jsonl_path);
     let prior_attempts = prior_header.as_ref().map(record_attempts).unwrap_or(0);
     let base = std::cmp::max(0, prior_attempts);
-    processing["attempts"] = json!(base + 1);
+    processing["attempts"] = json!(if processing["reason_code"] == crate::overload::REASON {
+        let held = prior_header
+            .as_ref()
+            .is_some_and(solstone_core_processing_record::is_failure_exhausted);
+        crate::overload::attempts_after(base, held)
+    } else {
+        base + 1
+    });
     merge_record_extra(&mut processing, &facts.record_extra);
 
     write_terminal(TerminalWrite {
@@ -7555,6 +7601,446 @@ mod tests {
                 assert!(wav.exists(), "{case}");
                 assert!(owner_voice_deletion_owed(&segment, &jsonl), "{case}");
             }
+        }
+
+        const OVERLOADED: &str = "hosted_transcribe_backpressure";
+
+        /// A journal whose recordings go to the hosted service, which answers each
+        /// send with the next status. A status of 200 returns recognized words.
+        struct HostedService {
+            root: tempfile::TempDir,
+            wav: PathBuf,
+            language: Option<&'static str>,
+            statuses: Arc<Mutex<std::collections::VecDeque<u16>>>,
+            channels: Arc<AtomicUsize>,
+            _transport: crate::backend::confidential::HostedV2TestTransportGuard,
+        }
+
+        impl HostedService {
+            /// `language` picks the lane: an added language, or the first hosted lane.
+            fn new(language: Option<&'static str>, probe_status: u16) -> Self {
+                let statuses = Arc::new(Mutex::new(std::collections::VecDeque::<u16>::new()));
+                let channels = Arc::new(AtomicUsize::new(0));
+                let (answers, opened) = (statuses.clone(), channels.clone());
+                let transport = crate::backend::confidential::install_hosted_v2_test_transport(
+                    crate::backend::confidential::HostedV2TestTransport {
+                        readiness: Box::new(|_| {
+                            solstone_core_spp_ratls::NvattestEnsureStatus::AlreadyInstalled
+                        }),
+                        establish: Box::new(move |_, _, _| {
+                            opened.fetch_add(1, Ordering::SeqCst);
+                            let answers = answers.clone();
+                            Ok((
+                                hosted_v2_verdict(V2_TEST_PCR),
+                                Box::new(StageMockV2Stream::new(
+                                    probe_status,
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    Arc::new(Mutex::new(Vec::new())),
+                                    move |_, req| {
+                                        let status = answers
+                                            .lock()
+                                            .unwrap()
+                                            .pop_front()
+                                            .expect("an unexpected send");
+                                        let body = json!({
+                                            "protocol_version": 2,
+                                            "request_id": req.meta["request_id"],
+                                            "profile_id": V2_TE_PROFILE,
+                                            "sample_rate": 16000,
+                                            "samples_len": req.meta["samples_len"],
+                                            "audio_sha256": req.meta["audio_sha256"],
+                                            "precision": "token_onset",
+                                            "text": "ఈ",
+                                            "fragments": [{"join": "ఈ", "start_sample": 0, "end_sample": 0, "confidence": null}]
+                                        });
+                                        v2_http_response(
+                                            status,
+                                            &serde_json::to_vec(&body).unwrap(),
+                                            &[],
+                                        )
+                                    },
+                                )),
+                            ))
+                        }),
+                        make_clock: Box::new(|| {
+                            Box::new(solstone_core_spp_ratls::SystemAdmissionClock)
+                        }),
+                    },
+                );
+                let root = tempfile::tempdir().unwrap();
+                let segment = root
+                    .path()
+                    .join("chronicle")
+                    .join("20260812")
+                    .join("field")
+                    .join("120000_60");
+                fs::create_dir_all(&segment).unwrap();
+                let wav = segment.join("mic_audio.wav");
+                write_wav(&wav, 1);
+                Self {
+                    root,
+                    wav,
+                    language,
+                    statuses,
+                    channels,
+                    _transport: transport,
+                }
+            }
+
+            fn jsonl(&self) -> PathBuf {
+                self.wav.with_extension("jsonl")
+            }
+
+            fn record(&self) -> Value {
+                read_jsonl_lines(&self.jsonl()).remove(0)["_solstone_processing"].clone()
+            }
+
+            fn edit_record(&self, change: impl FnOnce(&mut Value)) {
+                let mut header = read_jsonl_lines(&self.jsonl()).remove(0);
+                change(&mut header["_solstone_processing"]);
+                fs::write(self.jsonl(), format!("{header}\n")).unwrap();
+            }
+
+            /// Move the saved answer back in time.
+            fn age(&self, seconds: i64) {
+                self.edit_record(|record| {
+                    record["attempted_at"] = json!(
+                        (jiff::Timestamp::now() - jiff::SignedDuration::from_secs(seconds))
+                            .to_string()
+                    );
+                });
+            }
+
+            fn hold(&self, reason: &str, attempts: i64) {
+                let header = json!({"raw": "mic_audio.wav", "_solstone_processing": {
+                    "schema": vocab::SCHEMA, "handler": vocab::HANDLER_TRANSCRIBE,
+                    "state": vocab::STATE_FAILED, "reason_code": reason, "attempts": attempts,
+                    "input_size": fs::metadata(&self.wav).unwrap().len(),
+                    "attempted_at": "2026-08-12T12:00:05Z"
+                }});
+                fs::write(self.jsonl(), format!("{header}\n")).unwrap();
+            }
+
+            fn evidence(&self) -> work_retry::raw::Evidence {
+                work_retry::raw::inspect_output(self.root.path(), &self.jsonl())
+                    .unwrap()
+                    .expect("held evidence")
+            }
+
+            fn permission(&self) -> Option<work_retry::RetryContext> {
+                work_retry::raw::context_for_output(
+                    self.root.path(),
+                    &self.jsonl(),
+                    vocab::HANDLER_TRANSCRIBE,
+                )
+                .unwrap()
+            }
+
+            /// Nothing carries over between tries except what is on disk.
+            fn attempt(
+                &self,
+                status: Option<u16>,
+                redo: bool,
+                retry: Option<&work_retry::RetryContext>,
+            ) -> Result<ProcessOutcome, TranscribeError> {
+                crate::backend::confidential::set_confidential_send_hook(self.language.is_none());
+                crate::backend::confidential::set_confidential_send_status(
+                    status.filter(|status| *status != 200),
+                );
+                *self.statuses.lock().unwrap() = status.into_iter().collect();
+                install_vad(VadResult {
+                    duration_s: 1.0,
+                    speech_duration_s: 1.0,
+                    speech_segments: vec![(0.0, 1.0)],
+                    has_speech: true,
+                    noisy_rms: None,
+                    noisy_s: 0.0,
+                    loud_windows: 0,
+                    speech_loud_windows: 0,
+                });
+                install_passthrough_speakers(|| {});
+                let pilot = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+                let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+                let hosted_caps =
+                    HostedSpeechCapabilities::with_capability(te_capability_for(V2_TEST_PCR));
+                let runtime = SpeechRuntime {
+                    catalog: &pilot,
+                    readiness: &readiness,
+                    hosted_caps: &hosted_caps,
+                    recognizer: &UnavailableAdditionalRecognizer,
+                    os: "linux",
+                    arch: "x86_64",
+                };
+                process_one_with_speech_runtime(
+                    solstone_core_cli_copy::ENGLISH,
+                    &self.wav,
+                    self.root.path(),
+                    redo,
+                    Some("confidential"),
+                    &hosted_v2_config(self.language),
+                    &AttestationStateStore::new(),
+                    #[cfg(windows)]
+                    &solstone_core_system::process::ChildLaunchContext::default(),
+                    #[cfg(all(feature = "embedded", unix))]
+                    None,
+                    retry,
+                    &runtime,
+                )
+            }
+
+            fn sends(&self) -> usize {
+                if self.language.is_none() {
+                    crate::backend::confidential::take_confidential_sends().len()
+                } else {
+                    self.channels.swap(0, Ordering::SeqCst)
+                }
+            }
+        }
+
+        impl Drop for HostedService {
+            fn drop(&mut self) {
+                crate::backend::confidential::set_confidential_send_hook(false);
+            }
+        }
+
+        fn reason(result: Result<ProcessOutcome, TranscribeError>) -> String {
+            match result.unwrap_err() {
+                error @ TranscribeError::ConfidentialDeferred { .. } => {
+                    assert_eq!(error.exit_code(), 69);
+                    let TranscribeError::ConfidentialDeferred { reason, .. } = error else {
+                        unreachable!()
+                    };
+                    reason
+                }
+                other => panic!("expected a deferral: {other:?}"),
+            }
+        }
+
+        #[test]
+        fn a_recording_outlasts_any_number_of_overloads_and_then_gets_its_words() {
+            for language in [None, Some("te")] {
+                let service = HostedService::new(language, 404);
+                let unit =
+                    unit_for_segment_raw("20260812", "field", "120000_60", "mic_audio.wav", false)
+                        .unwrap();
+                let intent = intent_path(service.root.path(), &unit.id().unwrap());
+                for status in [429, 503, 504, 429, 503] {
+                    assert_eq!(
+                        reason(service.attempt(Some(status), false, None)),
+                        OVERLOADED
+                    );
+                    assert_eq!(service.sends(), 1, "{language:?} {status}");
+                    let record = service.record();
+                    assert_eq!(record["reason_code"], OVERLOADED);
+                    assert_eq!(record["attempts"], 0, "{language:?} {status}");
+                    assert!(record["input_sha256"].is_string());
+                    assert_eq!(intent.exists(), language.is_some(), "the language is kept");
+                    service.age(300);
+                }
+                assert_eq!(
+                    service.attempt(Some(200), false, None).unwrap(),
+                    ProcessOutcome::Transcribed,
+                    "{language:?}"
+                );
+                assert!(service.wav.exists());
+                assert!(!intent.exists());
+            }
+        }
+
+        #[test]
+        fn real_failures_still_run_out_around_an_overload() {
+            for language in [None, Some("te")] {
+                let service = HostedService::new(language, 404);
+                // 418 is not an overload, so it counts.
+                for (status, attempts) in [
+                    (429, 0),
+                    (503, 0),
+                    (418, 1),
+                    (504, 1),
+                    (418, 2),
+                    (429, 2),
+                    (429, 2),
+                    (418, 3),
+                ] {
+                    let _ = reason(service.attempt(Some(status), false, None));
+                    let record = service.record();
+                    assert_eq!(record["attempts"], attempts, "{language:?} {status}");
+                    assert_eq!(
+                        solstone_core_processing_record::is_failure_exhausted(&record),
+                        attempts == 3
+                    );
+                    service.age(300);
+                }
+                assert!(
+                    service.permission().is_none(),
+                    "nothing reopens it by itself"
+                );
+            }
+        }
+
+        #[test]
+        fn a_service_that_is_not_ready_still_counts() {
+            // The admission check answers 503, so no audio is sent.
+            let service = HostedService::new(Some("te"), 503);
+            for attempts in 1..=3 {
+                assert_eq!(
+                    reason(service.attempt(None, false, None)),
+                    "local_endpoint_unreachable"
+                );
+                assert_eq!(service.record()["attempts"], attempts);
+            }
+            assert!(solstone_core_processing_record::is_failure_exhausted(
+                &service.record()
+            ));
+        }
+
+        #[test]
+        fn an_overloaded_recording_rests_without_a_trace_until_five_minutes_pass() {
+            for language in [None, Some("te")] {
+                let service = HostedService::new(language, 404);
+                let events = service.wav.with_file_name("events.jsonl");
+                assert_eq!(reason(service.attempt(Some(429), false, None)), OVERLOADED);
+                assert_eq!(service.sends(), 1);
+                for seconds in [0, 290] {
+                    service.age(seconds);
+                    let saved = (
+                        fs::read(service.jsonl()).unwrap(),
+                        fs::read(&events).unwrap(),
+                    );
+                    assert_eq!(reason(service.attempt(None, false, None)), OVERLOADED);
+                    assert_eq!(service.sends(), 0, "{language:?} after {seconds} s");
+                    assert_eq!(
+                        (
+                            fs::read(service.jsonl()).unwrap(),
+                            fs::read(&events).unwrap()
+                        ),
+                        saved
+                    );
+                }
+                service.age(300);
+                assert_eq!(reason(service.attempt(Some(503), false, None)), OVERLOADED);
+                assert_eq!(service.sends(), 1, "{language:?}");
+            }
+        }
+
+        #[test]
+        fn an_explicit_redo_and_a_day_request_do_not_wait() {
+            let service = HostedService::new(Some("te"), 404);
+            assert_eq!(reason(service.attempt(Some(429), false, None)), OVERLOADED);
+            assert_eq!(service.sends(), 1);
+            assert_eq!(reason(service.attempt(Some(429), true, None)), OVERLOADED);
+            assert_eq!(service.sends(), 1, "redo");
+            service.age(20);
+            solstone_core_system::work_intent::register(service.root.path(), "20260812", false)
+                .unwrap();
+            assert_eq!(
+                service.attempt(Some(200), false, None).unwrap(),
+                ProcessOutcome::Transcribed
+            );
+        }
+
+        #[test]
+        fn a_recording_that_can_be_transcribed_here_does_not_wait() {
+            let service = HostedService::new(Some("te"), 404);
+            assert_eq!(reason(service.attempt(Some(429), false, None)), OVERLOADED);
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 1.0,
+                speech_segments: vec![(0.0, 1.0)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            let local = config_read(json!({"transcribe": {"language": "te"}}));
+            assert_eq!(
+                run_to_empty(&service.wav, service.root.path(), true, &local, None).unwrap(),
+                ProcessOutcome::Preserved
+            );
+        }
+
+        #[test]
+        fn a_held_recording_stays_held_through_an_overload_until_a_retry_succeeds() {
+            // An old hold, damaged audio held after one failure, and replaced audio.
+            for (held_for, attempts, replaced) in [
+                (OVERLOADED, 3, false),
+                ("analysis_failed", 3, false),
+                ("analysis_failed", 3, true),
+                ("corrupt_input", 1, true),
+            ] {
+                let case = format!("{held_for} replaced={replaced}");
+                let service = HostedService::new(Some("te"), 404);
+                service.hold(held_for, attempts);
+                let evidence = service.evidence();
+                work_retry::raw::observe(service.root.path(), &evidence).unwrap();
+                if replaced {
+                    let mut bytes = fs::read(&service.wav).unwrap();
+                    *bytes.last_mut().unwrap() ^= 1;
+                    fs::write(&service.wav, bytes).unwrap();
+                } else {
+                    assert!(service.permission().is_none(), "{case}: no proof, no retry");
+                    work_retry::request(service.root.path(), &evidence.unit).unwrap();
+                }
+                let context = service.permission().expect("one permission");
+                assert_eq!(
+                    reason(service.attempt(Some(429), false, Some(&context))),
+                    OVERLOADED,
+                    "{case}"
+                );
+                assert_eq!(service.sends(), 1, "{case}");
+                let record = service.record();
+                assert_eq!(record["attempts"], 3, "{case}");
+                assert!(solstone_core_processing_record::is_failure_exhausted(
+                    &record
+                ));
+                let id = evidence.unit.id().unwrap();
+                let ledger = || work_retry::read(service.root.path(), &id).unwrap().unwrap();
+                assert!(ledger().held, "{case}");
+                assert!(service.permission().is_none(), "{case}: one ask, one try");
+
+                // The owner's next retry goes straight through and settles both.
+                work_retry::request(service.root.path(), &evidence.unit).unwrap();
+                let context = service.permission().expect("the owner asked again");
+                assert_eq!(
+                    service.attempt(Some(200), false, Some(&context)).unwrap(),
+                    ProcessOutcome::Transcribed,
+                    "{case}"
+                );
+                assert!(!ledger().held, "{case}: a success clears the hold");
+            }
+        }
+
+        #[test]
+        fn a_declared_fix_that_meets_an_overload_leaves_the_hold() {
+            let service = HostedService::new(Some("te"), 404);
+            service.hold("attestation_failed", 3);
+            let evidence = service.evidence();
+            work_retry::raw::observe(service.root.path(), &evidence).unwrap();
+            let context = service.permission().expect("the fix grants one try");
+            assert!(context.attempt.cause.starts_with("fix:"));
+            assert_eq!(
+                reason(service.attempt(Some(503), false, Some(&context))),
+                OVERLOADED
+            );
+            assert_eq!(service.record()["attempts"], 3);
+            let id = evidence.unit.id().unwrap();
+            assert!(
+                work_retry::read(service.root.path(), &id)
+                    .unwrap()
+                    .unwrap()
+                    .held
+            );
+            assert!(service.permission().is_none());
+        }
+
+        #[test]
+        fn an_overload_after_waits_for_the_local_engine_stays_eligible() {
+            let service = HostedService::new(Some("te"), 404);
+            service.hold("server_not_ready", 7);
+            assert_eq!(reason(service.attempt(Some(429), false, None)), OVERLOADED);
+            assert_eq!(service.sends(), 1, "another kind of wait does not rest");
+            assert_eq!(service.record()["attempts"], 2);
         }
 
         #[test]

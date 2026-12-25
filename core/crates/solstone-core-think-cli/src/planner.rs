@@ -4972,6 +4972,69 @@ mod tests {
         }
     }
 
+    #[test]
+    fn recordings_waiting_out_a_speech_overload_do_not_hide_an_older_one() {
+        let root = fixture("local");
+        let day = daily_coverage::local_day(root.path(), jiff::Timestamp::now());
+        let notes = root.path().join("chronicle").join(&day).join("notes");
+        // Newest first: forty waiting, one held at the shared bound, one never tried.
+        let waiting = (0..40)
+            .map(|minute| format!("14{minute:02}00_60"))
+            .collect::<Vec<_>>();
+        let (held, ready) = ("130000_60".to_owned(), "120000_60".to_owned());
+        for (segment, attempts) in waiting
+            .iter()
+            .map(|segment| (segment, Some(2)))
+            .chain([(&held, Some(3)), (&ready, None)])
+        {
+            let directory = notes.join(segment);
+            std::fs::create_dir_all(&directory).unwrap();
+            std::fs::write(directory.join("audio.wav"), b"retained audio").unwrap();
+            if let Some(attempts) = attempts {
+                let header = serde_json::json!({"raw":"audio.wav","_solstone_processing":{
+                    "schema":"solstone.processing.v1","handler":"transcribe","state":"failed",
+                    "reason_code":"hosted_transcribe_backpressure","attempts":attempts,
+                    "attempted_at":jiff::Timestamp::now().to_string(),"input_size":14
+                }});
+                std::fs::write(directory.join("audio.jsonl"), format!("{header}\n")).unwrap();
+            }
+        }
+        for segment in waiting.iter().chain([&held, &ready]) {
+            assert_eq!(
+                sense_has_work(root.path(), &day, segment, "notes"),
+                *segment != held,
+                "{segment}"
+            );
+        }
+        let queue = queue(root.path());
+        let mut report = WorkInventory::default();
+        let work = inspect_day(
+            root.path(),
+            &day,
+            &queue,
+            None,
+            DaySources {
+                imports: &[],
+                archive_coordinates: &BTreeSet::new(),
+                roots: None,
+                coverage_pass: None,
+                day_health: None,
+                ask: Default::default(),
+            },
+            WorkPolicy::read(root.path()).unwrap(),
+            &mut report,
+            &|| Ok(()),
+        )
+        .unwrap();
+        for segment in waiting.iter().chain([&ready]) {
+            assert!(
+                work.candidates.iter().any(|task| task.request.reference
+                    == format!("supervisor-work-{day}-notes-{segment}")),
+                "{segment}"
+            );
+        }
+    }
+
     #[cfg(feature = "glow-dev")]
     #[test]
     fn glow_speech_discovery_replaces_only_covered_holds() {

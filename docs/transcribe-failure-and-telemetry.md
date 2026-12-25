@@ -43,6 +43,23 @@ The supervisor's `--no-daily` option disables automatic discovery passes. Explic
 
 A failed or held processing record is not a successful transcript. Do not reset retry evidence or write a placeholder success to make retained input appear complete.
 
+### When the hosted speech service is overloaded
+
+A 429, 503 or 504 answer to a transcription is `hosted_transcribe_backpressure`. The service is reachable, attested and admitted, and only busy, so the answer says nothing about the recording. It saves the failed record with its reason and adds no attempt. Every other hosted failure still counts, including a 503 from the admission check, and the limit on real failures does not change.
+
+What happens next depends on whether the recording was waiting or already held. An overload never moves it from one to the other.
+
+| Before the overload | After it | Who tries again |
+|---------------------|----------|-----------------|
+| **Waiting:** it still had tries | Still waiting. It keeps its tries and its saved language for as long as the overload lasts. | Ordinary passes, at least five minutes after each busy answer. |
+| **Held:** its tries were used up, or its audio was unreadable | Still held. The overload used the one try it was given. | The owner, by asking again. Each ask gives one try. |
+
+A held recording gets its one try from an owner's retry, a declared fix or a replaced file. All three end the same way if the service is busy: the recording stays held, in its own record and in the retry record. Automatic work does not pick it up again when the overload ends. Recordings held for this reason by an earlier version stay held too, because their record does not say which language or route they had.
+
+For five minutes after a busy answer, automatic work leaves a waiting recording alone. `overload.rs` decides this from the saved answer, so it holds across restarts, and it saves nothing, so it cannot extend itself. The next ordinary pass after that sends the recording again. There is no separate timer. An explicit redo, an owner's retry, a day the owner asked for since the answer, a changed recording and a local route do not wait. The desktop checks after it admits the retry and before it decodes. Phones offer owed work every few seconds, so `embedded_already_processed` answers before anything reads the recording. It compares the file's size only, so on a phone a replacement of exactly the same size can wait up to five minutes too.
+
+Until its words arrive, a waiting recording is still owed. Its segment is not thought about and its day is not finished, however short it is. The allowance that lets a day finish without a small share of its thinking covers only segments whose recordings already have their words.
+
 ## Defer vs. fail
 
 Backend-specific policy:
@@ -60,7 +77,8 @@ Backend-specific policy:
 | Confidential backend selected and the encoded request exceeds the byte budget | Defer (`69`) | No fallback is attempted; the input stays on disk for a later retry after the provider limit is addressed. |
 | Stranded confidential channel before dispatch and local RAM below floor | Fail (`1`) | `resolve_default_backend` surfaces the local-STT requirement before `_process_one`; no JSONL is written, input audio stays on disk, and the segment remains `incomplete`. |
 | Confidential hosted STT 400/413 or bad 200 contract | Defer (`69`) | Hosted STT is operated infrastructure. A 400 can be an engine-side regression, and owner audio is irreplaceable; preserving it for a post-fix drain is safer than failing permanently. |
-| Confidential hosted STT unreachable, backpressured, or unexpected status | Defer (`69`) | These are service-side or lane-side conditions. The deferred event carries the reason so health surfaces can show the condition without leaking content. |
+| Confidential hosted STT unreachable or unexpected status | Defer (`69`) | These are service-side or lane-side conditions. The deferred event carries the reason so health surfaces can show the condition without leaking content. |
+| Confidential hosted STT backpressured | Defer (`69`), no attempt counted | The service answered and is only busy. The recording rests for five minutes, then an ordinary pass tries again. |
 | Native speakers-analyze helper exits non-zero, times out, exceeds stream bounds, emits malformed JSON, or violates the response schema | Fail (`1`) | Speaker analysis is now the only speaker plane. A failed helper leaves the input audio on disk and writes no transcript or embedding archive. |
 | Helper inference/request error, malformed JSON, or contract violation (legacy HTTP 5xx) | Fail (`1`) | The helper answered, so it is broken rather than absent. Retrying the same request reproduces it. |
 | Malformed request or bad URL scheme (`LocalProtocolError`, `UnsupportedProtocol`) | Fail (`1`) | These are transport errors, but the bug is on *our* side of the wire. A retry cannot fix them, and deferring would hide the bug behind a daily retry forever. |
@@ -106,7 +124,7 @@ Every deferred and failed event carries a machine-readable `reason`.
 | `attestation_not_yet_verified` | confidential probe status | Confidential provenance exists, but this process has no verified attestation session yet. Reused from the confidential lane health vocabulary. |
 | `attestation_stale` | confidential probe status | Confidential attestation cadence lapsed. Reused from the confidential lane health vocabulary. |
 | `hosted_transcribe_rejected` | confidential backend | Hosted STT returned 400 or 413. |
-| `hosted_transcribe_backpressure` | confidential backend | Hosted STT returned 429, 503, or 504. |
+| `hosted_transcribe_backpressure` | confidential backend | Hosted STT returned 429, 503, or 504. Adds no attempt. |
 | `hosted_transcribe_unreachable` | confidential backend | The hosted STT POST timed out or failed at the transport layer, or required local credential/device header data was unavailable. |
 | `hosted_transcribe_contract_failed` | confidential backend | Hosted STT returned 200 with invalid JSON, a non-object body, or a body that violated the expected word-timing contract. |
 | `hosted_transcribe_unexpected_status` | confidential backend | Hosted STT returned a non-200 status outside the named rejected/backpressure buckets. |
@@ -129,7 +147,7 @@ instead of inventing audio-specific attestation names. `AttestationFailedError` 
 
 ## The `observe.transcribed` event
 
-One event name, four outcomes. Every attempt emits exactly one event.
+One event name, four outcomes. Every attempt emits exactly one event. A pass that leaves a recording to rest after an overload is not an attempt and emits none.
 
 | Field | Type | Present on |
 |-------|------|-----------|
@@ -210,7 +228,8 @@ right now.
   reason-tagged `deferred` event, so counting those per input across the daily retry
   cadence *is* the count. An in-memory counter would always read 1 (each retry is a
   fresh process), and a durable attempt ledger is a metrics service — a much larger
-  thing than this problem justifies.
+  thing than this problem justifies. An overload emits its event like any other attempt,
+  so this count can be higher than the record's `attempts`, which leaves overloads out.
 - **Cold vs. warm start.** STT runs one process per file with a fresh HTTP client. The
   persistent server's warmth is a property of the supervisor, not reliably observable
   from the client. A `cold` flag here would be a guess.

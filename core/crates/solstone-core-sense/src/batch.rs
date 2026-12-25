@@ -2122,6 +2122,23 @@ mod tests {
     }
 
     #[test]
+    fn a_speech_overload_reenters_ordinary_scan_until_the_shared_bound() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = segment(temp.path());
+        fs::write(path.join("audio.flac"), b"retained audio").unwrap();
+        let day = temp.path().join("chronicle/20260812");
+        for (attempts, owed) in [(0, true), (2, true), (3, false)] {
+            let header = serde_json::json!({"_solstone_processing":{
+                "schema":"solstone.processing.v1","handler":"transcribe","state":"failed",
+                "reason_code":"hosted_transcribe_backpressure","attempts":attempts
+            }});
+            fs::write(path.join("audio.jsonl"), format!("{header}\n")).unwrap();
+            let work = scan_unprocessed(temp.path(), &day, None, None, None).unwrap();
+            assert_eq!(work.len(), usize::from(owed), "attempts={attempts}");
+        }
+    }
+
+    #[test]
     fn interrupted_library_copy_reenters_the_still_worker_until_disposed() {
         use crate::registry::{default_registry, match_handler};
         use solstone_core_format::content::{

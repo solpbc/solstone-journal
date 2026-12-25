@@ -542,7 +542,7 @@ pub(crate) fn parse_v2_response(
             "hosted speech v2 request size or framing was rejected",
         )),
         429 | 503 | 504 => Err(deferred(
-            "hosted_transcribe_backpressure",
+            crate::overload::REASON,
             "hosted speech v2 service is temporarily busy or timed out",
         )),
         _ => Err(deferred(

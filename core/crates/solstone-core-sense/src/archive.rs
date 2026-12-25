@@ -213,4 +213,23 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn a_speech_overload_stays_owed_in_archive_admission_until_the_shared_bound() {
+        let root = tempfile::tempdir().unwrap();
+        let raw = root.path().join("part.ogg");
+        std::fs::write(&raw, b"audio").unwrap();
+        for (attempts, expected) in [
+            (0, ArchiveTranscription::Owed),
+            (2, ArchiveTranscription::Owed),
+            (3, ArchiveTranscription::Held),
+        ] {
+            let header = json!({"_solstone_processing":{
+                "schema":vocab::SCHEMA,"state":"failed","handler":"transcribe",
+                "reason_code":"hosted_transcribe_backpressure","attempts":attempts,"input_size":5
+            }});
+            std::fs::write(raw.with_extension("jsonl"), format!("{header}\n")).unwrap();
+            assert_eq!(transcription_state(&raw), expected, "attempts={attempts}");
+        }
+    }
 }

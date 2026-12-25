@@ -55,6 +55,7 @@ pub use embedded_units::{MOBILE_CED_CANCELLED, install_mobile_ced_engine};
 #[allow(dead_code)]
 mod event;
 mod model_assets;
+mod overload;
 mod owner_voice;
 mod speakers_installation;
 mod vad_runtime;

@@ -146,6 +146,19 @@ mod tests {
             }
         }
 
+        for (attempts, expected) in [
+            (0, DataState::Failed),
+            (2, DataState::Failed),
+            (3, DataState::FailedFinal),
+        ] {
+            let record = json!({"state":"failed","handler":"transcribe",
+                "reason_code":"hosted_transcribe_backpressure","attempts":attempts});
+            assert_eq!(
+                derive_modality_state(dummy, "audio", true, true, true, Some(&record), now),
+                expected
+            );
+        }
+
         let no_audio_stream = json!({
             "state": "failed",
             "reason_code": "no_audio_stream",

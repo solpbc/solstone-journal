@@ -367,6 +367,12 @@ pub(crate) fn transcribe_cancellable(
     #[cfg(all(test, feature = "full-tests"))]
     if CONFIDENTIAL_SEND_HOOK.with(|cell| cell.get()) {
         CONFIDENTIAL_SENDS.with(|cell| cell.borrow_mut().push(audio.len()));
+        if let Some(status) = CONFIDENTIAL_SEND_STATUS.with(|cell| cell.get()) {
+            return hosted_response(HttpResponse {
+                status,
+                body: Vec::new(),
+            });
+        }
         return Ok((
             Recognition {
                 text: "c.".to_owned(),
@@ -746,6 +752,7 @@ fn open_hosted_v2_runner_session(
 #[cfg(all(test, feature = "full-tests"))]
 thread_local! {
     static CONFIDENTIAL_SEND_HOOK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static CONFIDENTIAL_SEND_STATUS: std::cell::Cell<Option<u16>> = const { std::cell::Cell::new(None) };
     static CONFIDENTIAL_SENDS: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
     static HOSTED_V2_TEST_TRANSPORT: std::cell::RefCell<Option<HostedV2TestTransport>> = const { std::cell::RefCell::new(None) };
 }
@@ -754,9 +761,16 @@ thread_local! {
 #[cfg(all(test, feature = "full-tests"))]
 pub(crate) fn set_confidential_send_hook(enabled: bool) {
     CONFIDENTIAL_SEND_HOOK.with(|cell| cell.set(enabled));
+    CONFIDENTIAL_SEND_STATUS.with(|cell| cell.set(None));
     if !enabled {
         CONFIDENTIAL_SENDS.with(|cell| cell.borrow_mut().clear());
     }
+}
+
+/// Have the stand-in answer with this HTTP status instead of a transcript.
+#[cfg(all(test, feature = "full-tests"))]
+pub(crate) fn set_confidential_send_status(status: Option<u16>) {
+    CONFIDENTIAL_SEND_STATUS.with(|cell| cell.set(status));
 }
 
 /// Lengths of confidential sends captured since the hook was enabled.
@@ -988,7 +1002,7 @@ fn hosted_response(response: HttpResponse) -> Result<(Recognition, ModelInfo), T
             ),
         )),
         429 | 503 | 504 => Err(deferred(
-            "hosted_transcribe_backpressure",
+            crate::overload::REASON,
             crate::TranscribeDetail::message(
                 "journal.cli.transcribe.error.confidential.hosted.stt.returned.http.status",
                 [("status", &(response.status))],

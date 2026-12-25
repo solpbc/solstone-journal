@@ -4675,6 +4675,87 @@ mod tests {
     }
 
     #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
+    #[test]
+    fn a_phone_offer_leaves_an_overloaded_recording_alone_for_five_minutes() {
+        let _hooks = ClearEmbeddedHooks::arm();
+        crate::speakers::set_embedded_unit_speaker_empty(true);
+        set_embedded_vad_sticky(Some(speech_vad));
+        let root = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let hosted = r#"{"transcribe":{"backend":"confidential","confidential_audio":true},"services":{"confidential":{}}}"#;
+        write_config(root.path(), hosted);
+        let (audio, bytes) = write_pcm_wav(root.path(), "120000_232", 16_000);
+        let jsonl = audio.with_extension("jsonl");
+        let offer = |retry| crate::embedded::embedded_already_processed(root.path(), &audio, retry);
+        let answered = |ago: jiff::SignedDuration| {
+            let mut header: Value =
+                serde_json::from_str(std::fs::read_to_string(&jsonl).unwrap().trim()).unwrap();
+            header["_solstone_processing"]["attempted_at"] =
+                json!((jiff::Timestamp::now() - ago).to_string());
+            std::fs::write(&jsonl, format!("{header}\n")).unwrap();
+        };
+        assert!(!offer(None), "a new recording is offered");
+
+        crate::backend::confidential::set_confidential_send_hook(true);
+        for status in [429, 503, 504, 429] {
+            crate::backend::confidential::set_confidential_send_status(Some(status));
+            let error = run_file(&audio, root.path(), &PanicAsr, &|| false).unwrap_err();
+            assert_eq!(error.exit_code(), 69, "{status}: {error:?}");
+            let header = solstone_core_processing_record::read_jsonl_header(&jsonl).unwrap();
+            let record = &header["_solstone_processing"];
+            assert_eq!(record["reason_code"], "hosted_transcribe_backpressure");
+            assert_eq!(record["attempts"], 0, "{status}");
+            assert!(crate::embedded::embedded_retryable_failure(&audio));
+        }
+        assert_eq!(
+            crate::backend::confidential::take_confidential_sends().len(),
+            4
+        );
+
+        let saved = std::fs::read(&jsonl).unwrap();
+        // Other bytes of the same length: the answer comes before anything reads them.
+        let mut other = bytes.clone();
+        *other.last_mut().unwrap() ^= 1;
+        std::fs::write(&audio, &other).unwrap();
+        assert!(offer(None));
+        std::fs::write(&audio, &bytes).unwrap();
+        assert_eq!(
+            std::fs::read(&jsonl).unwrap(),
+            saved,
+            "a rest saves nothing"
+        );
+
+        // An owner's retry, a phone set to transcribe by itself, and time each end it.
+        let context = solstone_core_system::work_retry::RetryContext {
+            unit_id: "0".repeat(64),
+            attempt: solstone_core_system::work_retry::Attempt {
+                cause: "owner:test".into(),
+                input: String::new(),
+                reason: "hosted_transcribe_backpressure".into(),
+            },
+        };
+        assert!(!offer(Some(&context)));
+        for here in [
+            r#"{"transcribe":{"confidential_audio":false},"services":{"confidential":{}}}"#,
+            r#"{"transcribe":{"backend":"parakeet","confidential_audio":true},"services":{"confidential":{}}}"#,
+            r#"{"transcribe":{"backend":"parakeet-cpp","confidential_audio":true},"services":{"confidential":{}}}"#,
+        ] {
+            write_config(root.path(), here);
+            assert!(!offer(None), "{here}");
+        }
+        write_config(root.path(), hosted);
+        assert!(offer(None));
+        answered(jiff::SignedDuration::from_secs(290));
+        assert!(offer(None));
+        answered(jiff::SignedDuration::from_secs(300));
+        assert!(!offer(None));
+
+        crate::backend::confidential::set_confidential_send_status(None);
+        let file = run_file(&audio, root.path(), &PanicAsr, &|| false).unwrap();
+        assert_eq!(file.outcome, crate::TranscribeOutcome::Transcribed);
+        assert!(offer(None), "finished");
+    }
+
+    #[cfg(all(unix, feature = "embedded", feature = "full-tests"))]
     fn aba_script(len: usize) -> Value {
         if len == 1_760_000 {
             json!({"text":"a.","words":[{"word":"a.","start":1.0,"end":1.2}]})
