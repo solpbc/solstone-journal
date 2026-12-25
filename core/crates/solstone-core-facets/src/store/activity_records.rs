@@ -1482,6 +1482,40 @@ pub(super) fn composer_inputs_for_day(
     Ok(inputs)
 }
 
+/// The rows of a day file as they are on disk, for a caller deciding whether
+/// an activity is gone: hidden ones, and ones another record stands for now,
+/// are there. With `current`, only the ones the day still uses, hidden ones
+/// included, which are the ones the composer can read.
+///
+/// # Errors
+///
+/// When the file can't be looked for or read, or a line in it isn't a record.
+/// Only a file that isn't there has no rows.
+pub(super) fn activity_rows_on_disk(
+    root: &Path,
+    facet: &str,
+    day: &str,
+    current: bool,
+) -> Result<Vec<ActivityRecord>, ActivityRecordStoreError> {
+    let path = day_path(root, facet, day)?;
+    let there = path.try_exists().map_err(|source| ReadError::Io {
+        path: path.clone(),
+        source,
+    })?;
+    if !there {
+        return Ok(Vec::new());
+    }
+    let rows = read_rows_strict(&path)?
+        .into_iter()
+        .map(normalize)
+        .collect::<Vec<_>>();
+    Ok(if current {
+        current_activity_rows(root, facet, day, rows, true)
+    } else {
+        rows
+    })
+}
+
 pub fn read_activity_records_strict(
     root: &Path,
     facet: &str,

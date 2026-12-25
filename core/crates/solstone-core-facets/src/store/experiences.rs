@@ -682,6 +682,43 @@ fn known_activities_span(
     primary_facet: &str,
     activities: &[ActivityRef],
 ) -> Option<(String, String)> {
+    activities_span(root, primary_facet, activities, true)
+}
+
+/// [`compute_activities_span`] from the activities the owner still sees, so that
+/// the times don't tell when a hidden one was. With only hidden ones, from those.
+/// `None` when no activity's times can be read.
+fn shown_activities_span(
+    root: &Path,
+    primary_facet: &str,
+    activities: &[ActivityRef],
+) -> Option<(String, String)> {
+    activities_span(root, primary_facet, activities, false)
+        .or_else(|| known_activities_span(root, primary_facet, activities))
+}
+
+/// Work out again when each earlier version was that a share may still be sending,
+/// after a recording was taken out of it.
+fn respan_priors(root: &Path, exp: &mut ExperienceRecord) {
+    for prior in exp
+        .journal_additions
+        .iter_mut()
+        .filter_map(|add| add.prior.as_mut())
+    {
+        let left = shown_activities_span(root, &exp.primary_facet, &prior.activities);
+        if let Some((started_at, ended_at)) = left {
+            prior.started_at = started_at;
+            prior.ended_at = ended_at;
+        }
+    }
+}
+
+fn activities_span(
+    root: &Path,
+    primary_facet: &str,
+    activities: &[ActivityRef],
+    include_hidden: bool,
+) -> Option<(String, String)> {
     let mut min_bound: Option<(String, u32)> = None;
     let mut max_bound: Option<(String, u32)> = None;
     let mut day_cache: BTreeMap<(String, String), Vec<Map<String, Value>>> = BTreeMap::new();
@@ -691,7 +728,7 @@ fn known_activities_span(
         let rows = day_cache
             .entry((facet.clone(), act.day.clone()))
             .or_insert_with(|| {
-                load_activity_records(root, &facet, &act.day, true).unwrap_or_default()
+                load_activity_records(root, &facet, &act.day, include_hidden).unwrap_or_default()
             });
         let found = rows.iter().find(|row| {
             let row_id = row.get("id").and_then(Value::as_str).unwrap_or("");
@@ -1443,7 +1480,12 @@ pub fn apply_composed_experience(
         // A delete left words here that this compose is to put right.
         let cut = restore::cut_since_composed(existing);
         let written_before = cut || existing.composed_at.is_some();
-        let owner_started = written_before && !existing.detect_recompose_pending;
+        let hides_one = {
+            let facet = &existing.primary_facet;
+            let mut activities = existing.activities.iter();
+            activities.any(|act| activity_may_be_hidden(root, facet, act))
+        };
+        let owner_started = written_before && !existing.detect_recompose_pending && !hides_one;
         let live_keys: BTreeSet<(String, String, String, String)> = existing
             .activities
             .iter()
@@ -1967,19 +2009,29 @@ pub fn cascade_experiences_for_removed_segments(
                         any_changed = true;
                         let pfacet = exp.primary_facet.clone();
 
-                        // Prune activities that were explicitly removed or are no longer live on disk.
+                        // Prune activities that were explicitly removed or are no longer on disk.
                         let still_backed = cut_recordings(&mut exp, &seg_keys, &touched, |act| {
                             !removed_act_set.contains(&owned_key(&pfacet, act))
                                 && activity_still_live(root, &pfacet, act)
                         });
-                        if !still_backed {
+                        // With only rows the composer can't read left, nothing would ever
+                        // write over the title the removed recording gave.
+                        if !still_backed
+                            || !exp
+                                .activities
+                                .iter()
+                                .any(|act| activity_composable(root, &pfacet, act))
+                        {
                             retired.push(exp.id.clone());
                             continue;
                         }
-                        let (started_at, ended_at) =
-                            compute_activities_span(root, &pfacet, &exp.activities);
-                        exp.started_at = started_at;
-                        exp.ended_at = ended_at;
+                        if let Some((started_at, ended_at)) =
+                            shown_activities_span(root, &pfacet, &exp.activities)
+                        {
+                            exp.started_at = started_at;
+                            exp.ended_at = ended_at;
+                        }
+                        respan_priors(root, &mut exp);
                         exp.revision = exp.revision.saturating_add(1);
                         exp.composed_at = None;
                         exp.updated_at = Some(now_iso.to_owned());
@@ -2142,11 +2194,36 @@ fn experience_touches_removed(
     })
 }
 
+/// Whether the journal still has `act`, with a recording behind it. One the
+/// owner hid, or another record stands for now, is still there. When its day
+/// file can't be read, nothing shows that it's gone.
 fn activity_still_live(root: &Path, primary_facet: &str, act: &ActivityRef) -> bool {
+    activity_on_disk(root, primary_facet, act, false)
+}
+
+/// Whether the composer could still write from `act`, or its day file can't be
+/// read and so can't say.
+fn activity_composable(root: &Path, primary_facet: &str, act: &ActivityRef) -> bool {
+    activity_on_disk(root, primary_facet, act, true)
+}
+
+/// Whether the composer reads `act` though the owner hid it, or its day file
+/// can't be read and so can't say. By id alone, as the composer falls back to.
+fn activity_may_be_hidden(root: &Path, primary_facet: &str, act: &ActivityRef) -> bool {
     let facet = act.effective_facet(primary_facet);
-    let rows = match load_activity_records(root, facet, &act.day, false) {
-        Ok(rows) => rows,
-        Err(_) => return false,
+    load_activity_records(root, facet, &act.day, true).map_or(true, |rows| {
+        rows.iter().any(|row| {
+            row.get("id").and_then(Value::as_str) == Some(act.id.as_str())
+                && row.get("hidden").and_then(Value::as_bool) == Some(true)
+        })
+    })
+}
+
+fn activity_on_disk(root: &Path, primary_facet: &str, act: &ActivityRef, current: bool) -> bool {
+    let facet = act.effective_facet(primary_facet);
+    let Ok(rows) = super::activity_records::activity_rows_on_disk(root, facet, &act.day, current)
+    else {
+        return true;
     };
     rows.iter().any(|row| {
         let row_id = row.get("id").and_then(Value::as_str).unwrap_or("");

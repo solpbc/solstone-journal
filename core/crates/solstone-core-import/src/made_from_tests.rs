@@ -4625,6 +4625,255 @@ fn a_stretch_an_earlier_release_kept_comes_back_with_what_it_can() {
     assert!(asked_to_compose(rp, &seeded.id));
 }
 
+const STRAVA: &str = "import.strava";
+const RIDE: &str = "080000_300";
+
+fn day_file(rp: &Path) -> std::path::PathBuf {
+    rp.join(format!("facets/work/activities/{DAY}.jsonl"))
+}
+
+fn set_hidden(rp: &Path, id: &str, hidden: bool) {
+    solstone_core_facets::set_activity_hidden(
+        rp,
+        "work",
+        DAY,
+        id,
+        hidden,
+        "owner",
+        None,
+        "2026-11-10T12:10:00Z",
+    )
+    .unwrap()
+    .unwrap();
+}
+
+/// The day of [`separate_activities`], and a ride an earlier release filed.
+fn with_a_ride() -> TempDir {
+    let root = separate_activities();
+    let rp = root.path();
+    write(
+        rp,
+        &format!("chronicle/{DAY}/{STRAVA}/{RIDE}/imported.md"),
+        b"a ride",
+    );
+    let mut ride = activity("ride", &[RIDE], "a ride");
+    ride["stream"] = json!(STRAVA);
+    let rows = fs::read_to_string(day_file(rp)).unwrap();
+    fs::write(day_file(rp), format!("{rows}{ride}\n")).unwrap();
+    root
+}
+
+/// The workout record that stands for the ride from now on.
+fn fold_the_ride(rp: &Path) {
+    let key = format!("{DAY}|work|ride");
+    let workout = json!({"id": "workout", "source": "body", "activity": "workout",
+        "account": {"key": "strava:1", "start": "2026-11-10T08:00:00+00:00",
+            "end": "2026-11-10T08:05:00+00:00", "recorder": "watch"},
+        "converted": {"primary": key, "decided_at": "t",
+            "lines": {key.clone(): {"sha256": "x", "hidden": false, "fields": {}}}}});
+    let rows = fs::read_to_string(day_file(rp)).unwrap();
+    fs::write(day_file(rp), format!("{rows}{workout}\n")).unwrap();
+    let shown = solstone_core_facets::load_activity_records(rp, "work", DAY, true).unwrap();
+    assert!(shown.iter().all(|row| row["id"] != "ride"), "{shown:?}");
+}
+
+/// An owner's Experience over `alpha` alone, with its own words.
+fn seed_over_alpha(rp: &Path) -> solstone_core_facets::ExperienceRecord {
+    seed_over(rp, &["alpha"], |row| {
+        row.moments.truncate(1);
+        row.journal_additions.clear();
+    })
+}
+
+#[test]
+fn an_activity_the_owner_hid_is_not_taken_for_a_deleted_one() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_alpha(rp);
+    set_hidden(rp, "alpha", true);
+    let before = experiences_on_disk(rp);
+    delete(rp, D, &MadeFromIt::new());
+    assert_eq!(experiences_on_disk(rp), before);
+    assert!(!asked_to_compose(rp, &seeded.id), "nothing of it changed");
+    set_hidden(rp, "alpha", false);
+    assert_eq!(experience(rp, &seeded.id).unwrap(), seeded);
+}
+
+#[test]
+fn a_ride_another_record_stands_for_is_not_taken_for_a_deleted_one() {
+    let root = with_a_ride();
+    let rp = root.path();
+    let ride = exp_ref(STRAVA, "ride");
+    let seeded = seed_experience(rp, vec![ride], "A ride.", vec![], &[], |_| {});
+    fold_the_ride(rp);
+    let before = experiences_on_disk(rp);
+    delete(rp, D, &MadeFromIt::new());
+    assert_eq!(experiences_on_disk(rp), before);
+    assert!(!asked_to_compose(rp, &seeded.id), "nothing of it changed");
+}
+
+#[test]
+fn a_hidden_activity_whose_own_recording_is_deleted_goes_and_comes_back() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_alpha(rp);
+    set_hidden(rp, "alpha", true);
+    let gone = delete(rp, A, &MadeFromIt::new());
+    assert!(experience(rp, &seeded.id).is_none());
+    recover(rp, &gone);
+    assert_as_it_was(rp, &seeded, "recovered");
+}
+
+#[test]
+fn a_hidden_activity_keeps_what_is_left_of_its_experience() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    set_hidden(rp, "alpha", true);
+    delete(rp, D, &MadeFromIt::new());
+    let row = experience(rp, &seeded.id).expect("the hidden activity keeps it");
+    assert_eq!(links(&row), ["alpha"]);
+    assert_eq!(moment_ids(&row), ["m1"]);
+    assert_eq!(row.summary, "");
+    assert_eq!(row.started_at, "2026-11-10T09:00:00");
+    assert_eq!(row.ended_at, "2026-11-10T09:05:00");
+    assert!(asked_to_compose(rp, &seeded.id));
+}
+
+#[test]
+fn an_experience_stays_when_its_day_cannot_be_read() {
+    for case in ["its own row", "not text", "folder"] {
+        if case == "folder" && !cfg!(unix) {
+            continue;
+        }
+        let root = separate_activities();
+        let rp = root.path();
+        seed_over_alpha(rp);
+        let folder = day_file(rp).parent().unwrap().to_path_buf();
+        match case {
+            "its own row" => {
+                let rows = fs::read_to_string(day_file(rp)).unwrap();
+                let rest = rows.split_once('\n').unwrap().1;
+                fs::write(day_file(rp), format!("{{\"id\": \"alpha\", \n{rest}")).unwrap();
+            }
+            "not text" => fs::write(day_file(rp), b"\xff\xfe\n").unwrap(),
+            // A name that can't be followed fails for every account, root included.
+            _ => {
+                fs::remove_dir_all(&folder).unwrap();
+                #[cfg(unix)]
+                std::os::unix::fs::symlink(&folder, &folder).unwrap();
+            }
+        }
+        let before = experiences_on_disk(rp);
+        delete(rp, D, &MadeFromIt::new());
+        assert_eq!(experiences_on_disk(rp), before, "{case}");
+    }
+}
+
+#[test]
+fn a_day_a_delete_could_not_read_is_reported_and_its_times_stay() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    fs::write(day_file(rp), b"\xff\xfe\n").unwrap();
+    let made = MadeFromIt::new();
+    delete(rp, A, &made);
+    assert!(
+        made.skipped().contains(&format!("{DAY}/work")),
+        "{:?}",
+        made.skipped()
+    );
+    let row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(moment_ids(&row), ["m2"]);
+    assert_eq!(row.started_at, seeded.started_at);
+    assert_eq!(row.ended_at, seeded.ended_at);
+}
+
+#[test]
+fn an_experience_nothing_could_write_again_goes_with_its_recording() {
+    let root = with_a_ride();
+    let rp = root.path();
+    let refs = vec![exp_ref("laptop", "alpha"), exp_ref(STRAVA, "ride")];
+    let cites = vec![exp_ref("laptop", "alpha")];
+    let at = format!("{DAY}/laptop/{A}");
+    let moments = vec![exp_moment("m1", "heron-moment", cites, &[at])];
+    let seeded = seed_experience(rp, refs, "heron-summary", moments, &[], |row| {
+        row.title = "heron-title".to_owned();
+        row.owner_holds.title = false;
+    });
+    fold_the_ride(rp);
+    // The ride is still on disk, but the composer reads the workout instead.
+    let gone = delete(rp, A, &MadeFromIt::new());
+    assert!(experience(rp, &seeded.id).is_none());
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+    recover(rp, &gone);
+    let back = experience(rp, &seeded.id).expect("recover brings it back");
+    assert_eq!(links(&back), links(&seeded));
+    assert_eq!(back.title, "heron-title");
+}
+
+/// What the journal writes over a hidden activity can tell what it was, so it is
+/// marked as words a share waits with. One it doesn't read, because another record
+/// stands for it, tells nothing.
+#[test]
+fn only_words_from_a_hidden_activity_are_marked_to_wait() {
+    for (case, marked) in [
+        ("both shown", false),
+        ("one hidden", true),
+        ("one hidden, linked by another stream", true),
+        ("its day can't be read", true),
+        ("a folded one hidden", false),
+    ] {
+        let root = with_a_ride();
+        let rp = root.path();
+        let by_another = case == "one hidden, linked by another stream";
+        let stream = if by_another { "phone" } else { "laptop" };
+        let acts = vec![exp_ref(stream, "alpha"), exp_ref(STRAVA, "ride")];
+        let seeded = seed_experience(rp, acts, "Two things.", vec![], &[], |row| {
+            row.composed_at = Some("2026-11-10T12:05:00Z".to_owned());
+        });
+        match case {
+            "one hidden" | "one hidden, linked by another stream" => {
+                set_hidden(rp, "alpha", true);
+            }
+            "its day can't be read" => fs::write(day_file(rp), b"\xff\xfe\n").unwrap(),
+            "a folded one hidden" => {
+                set_hidden(rp, "ride", true);
+                fold_the_ride(rp);
+            }
+            _ => {}
+        }
+        compose(rp, &seeded.id, &[("alpha", A)], &after_the_delete());
+        let row = experience(rp, &seeded.id).unwrap();
+        let wrote = row.journal_additions.last().expect("it was written again");
+        assert_eq!(!wrote.owner_started, marked, "{case}");
+    }
+}
+
+/// A share may still be sending the version from before a rewrite, so what a delete
+/// takes out of that includes when it was.
+#[test]
+fn a_deleted_recordings_time_leaves_the_earlier_versions_too() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |_| {});
+    let all = [("alpha", A), ("bravo", D), ("charlie", C)];
+    compose(rp, &seeded.id, &all, &after_the_delete());
+    let earlier = || -> Vec<String> {
+        let row = experience(rp, &seeded.id).unwrap();
+        let priors = row
+            .journal_additions
+            .iter()
+            .filter_map(|add| add.prior.as_ref());
+        priors.map(|prior| prior.started_at.clone()).collect()
+    };
+    let at_nine = |starts: &[String]| starts.iter().any(|start| start.contains("T09:00"));
+    assert!(at_nine(&earlier()), "alpha was the first");
+    delete(rp, A, &MadeFromIt::new());
+    assert!(!earlier().is_empty(), "a share still has something to send");
+    assert!(!at_nine(&earlier()), "{:?}", earlier());
+}
+
 fn places(names: &[&str]) -> solstone_core_facets::ExperienceDirectPatch {
     solstone_core_facets::ExperienceDirectPatch {
         locations: Some(names.iter().map(|name| (*name).to_owned()).collect()),

@@ -54,6 +54,10 @@ pub struct Share {
     /// to write waits for the owner, even when they leave nothing out.
     #[serde(default)]
     unfinished: bool,
+    /// One of the activities was hidden at a sync since the owner last looked, so a
+    /// heading written meanwhile waits, even once that activity is shown or deleted.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    hid_one: bool,
     /// Whether an older journal sent something here the owner hadn't seen. `None`
     /// when it was saved by one, and that is still to be worked out.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -83,14 +87,17 @@ impl Share {
             mask: &self.mask,
             revision: self.reviewed_revision,
             unfinished: self.unfinished,
+            hid_one: self.hid_one,
             unseen: self.unseen,
             approved: &self.approved,
         }
     }
 
-    fn work_out_unseen(&mut self, h: Option<&HydratedExperience>) {
+    /// What each sync finds and has to remember until the owner looks again.
+    fn remember(&mut self, h: Option<&HydratedExperience>) {
         if let Some(h) = h {
             self.unseen = Some(self.reviewed().sent_unseen(&h.experience));
+            self.hid_one |= crate::review::hides_one(h);
         }
     }
 
@@ -113,7 +120,7 @@ impl Share {
     /// Whether what the journal is writing goes out as soon as it's written, so
     /// that sending can wait for it.
     fn takes_the_next(&self, h: Option<&HydratedExperience>) -> bool {
-        h.is_none_or(|h| !self.reviewed().holds_the_next(&h.experience))
+        h.is_none_or(|h| !self.reviewed().holds_the_next(h))
     }
 
     pub fn is_live_sent(&self) -> bool {
@@ -342,6 +349,7 @@ fn stage(
                 omitted_photos: 0,
                 reviewed_revision: 0,
                 unfinished: false,
+                hid_one: false,
                 unseen: Some(false),
             });
             (all.len() - 1, true)
@@ -364,6 +372,7 @@ fn stage(
     }
     if s.reviewed_revision == current {
         s.unseen = Some(false);
+        s.hid_one = false;
     }
     s.tier = policy.tier_token().into();
     s.mask = mask;
@@ -448,7 +457,7 @@ fn compose(
 
 fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
     let h = hydrate(root, &s.address)?;
-    s.work_out_unseen(h.as_ref());
+    s.remember(h.as_ref());
     let hide = s.remove
         || h.as_ref().is_none_or(|h| {
             h.experience.hidden
@@ -520,7 +529,7 @@ fn push_with_session(
         return delete_remote(root, session, link, s);
     }
     write_live(root, session, link, s, &effective)?;
-    if s.reviewed().sends_all_headings(&h.experience) {
+    if s.reviewed().sends_all_headings(h) {
         s.approved.headings_sent(&effective);
     }
     Ok(())
@@ -922,7 +931,7 @@ mod tests {
         for share in &mut all {
             let link = all_links.iter().find(|l| l.id == share.link_id).unwrap();
             let h = hydrate(root, &share.address).unwrap();
-            share.work_out_unseen(h.as_ref());
+            share.remember(h.as_ref());
             let hide = share.remove
                 || h.as_ref().is_none_or(|h| {
                     h.experience.hidden

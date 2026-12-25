@@ -378,6 +378,7 @@ impl MadeFromIt {
                         Ok(rows) => rows,
                         Err(error) => {
                             log::warn!("trash: activities of {facet} on {day} not read: {error}");
+                            self.skipped.borrow_mut().insert(format!("{day}/{facet}"));
                             continue;
                         }
                     };

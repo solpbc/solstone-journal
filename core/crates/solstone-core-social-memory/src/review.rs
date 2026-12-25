@@ -9,10 +9,11 @@
 //! a share that leaves something out, everything the journal writes waits, and the
 //! same goes once the owner took a moment out of the experience itself. A share of
 //! the whole experience waits only for what the journal added by itself, for what
-//! it was still writing when the share was made, and for new pictures. Whatever the
-//! owner writes goes at once, and so does anything that is taken away. One exception:
-//! an activity's heading, on a share an older journal saved with something left out,
-//! waits whoever wrote it, since that journal could move a title between activities.
+//! it wrote while one of the activities was hidden, for what it was still writing
+//! when the share was made, and for new pictures. Whatever the owner writes goes at
+//! once, and so does anything that is taken away. One exception: an activity's
+//! heading, on a share an older journal saved with something left out, waits whoever
+//! wrote it, since that journal could move a title between activities.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -35,6 +36,8 @@ pub(crate) struct Reviewed<'a> {
     pub revision: u64,
     /// The journal was still writing the experience when it was shared.
     pub unfinished: bool,
+    /// One of the activities was hidden at a sync since the owner last looked.
+    pub hid_one: bool,
     /// As [`Self::sent_unseen`] found, once it was worked out.
     pub unseen: Option<bool>,
     pub approved: &'a ApprovedWords,
@@ -50,6 +53,12 @@ fn key(primary: &str, act: &ActivityRef) -> ActivityKey {
 fn live(h: &HydratedExperience) -> impl Iterator<Item = &HydratedActivity> {
     let activities = h.hydrated.activities.iter();
     activities.filter(|a| !a.missing && !a.hidden)
+}
+
+/// Whether the owner has hidden one of the activities. The journal still reads it
+/// when it writes, so any of what it writes can tell what it was.
+pub(crate) fn hides_one(h: &HydratedExperience) -> bool {
+    h.hydrated.activities.iter().any(|a| a.hidden)
 }
 
 fn as_listed(a: &HydratedActivity) -> Value {
@@ -70,8 +79,9 @@ fn reads_alike(a: &ExperienceMoment, b: &ExperienceMoment) -> bool {
 
 impl Reviewed<'_> {
     /// Whether what the journal writes next will wait, whatever set it off.
-    pub fn holds_the_next(self, exp: &ExperienceRecord) -> bool {
-        self.unfinished || self.is_partial(exp) || !self.waiting(exp).is_empty()
+    pub fn holds_the_next(self, h: &HydratedExperience) -> bool {
+        let exp = &h.experience;
+        self.unfinished || self.is_partial(exp) || hides_one(h) || !self.waiting(exp).is_empty()
     }
 
     /// Whether there is something the owner doesn't want this share to tell.
@@ -154,17 +164,18 @@ impl Reviewed<'_> {
     /// Whether a heading waits unless the owner was shown it as one that goes. It
     /// is the activity's own, so no revision of the experience tells, and it can
     /// name what this share leaves out.
-    fn holds_headings(self, exp: &ExperienceRecord) -> bool {
+    fn holds_headings(self, h: &HydratedExperience) -> bool {
         self.unfinished
             || self.mask.left_out() > 0
-            // What went before they took a moment out is not to be taken back, and
-            // an older journal didn't keep which headings those were.
-            || (moment_taken_out(exp).is_some() && !self.approved.headings_unknown())
+            // What went before they took a moment out, or hid an activity, is not to
+            // be taken back, and an older journal didn't keep which headings those were.
+            || ((self.hid_one || hides_one(h) || moment_taken_out(&h.experience).is_some())
+                && !self.approved.headings_unknown())
     }
 
     /// Whether every heading goes as it is now.
-    pub fn sends_all_headings(self, exp: &ExperienceRecord) -> bool {
-        self.sends_headings() && !self.holds_headings(exp)
+    pub fn sends_all_headings(self, h: &HydratedExperience) -> bool {
+        self.sends_headings() && !self.holds_headings(h)
     }
 
     fn sends_headings(self) -> bool {
@@ -172,7 +183,7 @@ impl Reviewed<'_> {
     }
 
     fn new_headings(self, h: &HydratedExperience) -> BTreeSet<ActivityKey> {
-        if !self.sends_headings() || !self.holds_headings(&h.experience) {
+        if !self.sends_headings() || !self.holds_headings(h) {
             return BTreeSet::new();
         }
         let primary = &h.experience.primary_facet;

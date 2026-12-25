@@ -191,9 +191,11 @@ pub struct JournalAddition {
     /// True when this revision also rewrote derived prose, metadata, or span.
     #[serde(default, skip_serializing_if = "is_false")]
     pub rewrote_words: bool,
-    /// True when it followed something the owner did, such as adding an activity.
-    /// A share that leaves nothing out gets those words as soon as they are
-    /// written; any other share waits for the owner's review.
+    /// True when it followed something the owner did, such as adding an activity,
+    /// and none of the activities was hidden then. A share that leaves nothing
+    /// out gets those words as soon as they are written; any other share waits
+    /// for the owner's review. Words written over a hidden activity can tell
+    /// what it was, so they wait even once it's shown again or deleted.
     #[serde(default, skip_serializing_if = "is_false")]
     pub owner_started: bool,
     /// Experience state immediately before this revision ran. Scrubbed on
