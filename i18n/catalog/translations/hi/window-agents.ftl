@@ -4488,7 +4488,7 @@ journal.window.network.free.pair.network.expiry = जोड़ी बनान�
 
 journal.window.agents.permission.kind.social.label = सोशल मीडिया
 
-journal.window.agents.permission.kind.social.description = कनेक्ट किए गए Bluesky और Atmosphere खातों से सार्वजनिक पोस्ट, जवाब, कोट, रीपोस्ट, लाइक और Standard.site लेख, साथ ही उनके अटैचमेंट।
+journal.window.agents.permission.kind.social.description = आपने जर्नल में जो सोशल मीडिया सेवाएँ जोड़ी हैं (जैसे Bluesky, Facebook या LinkedIn), उनसे आई पोस्ट, लेख, तस्वीरें, अटैचमेंट, टिप्पणियाँ, प्रतिक्रियाएँ, आपके कनेक्शन, प्रोफ़ाइल की जानकारी और दूसरी गतिविधियाँ। इसमें वे चीज़ें भी शामिल हैं जो सार्वजनिक नहीं थीं, और हर वह सोशल मीडिया सेवा भी जो आप बाद में जोड़ेंगे। “संदेश” की अनुमति में चैट और “कैलेंडर” की अनुमति में इवेंट शामिल हैं।
 
 journal.window.agents.activity.reason.read.social = इस कनेक्शन को सोशल मीडिया पढ़ने की अनुमति नहीं है
 

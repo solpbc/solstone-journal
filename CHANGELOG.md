@@ -47,6 +47,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you chose what an agent may read, "social media" was described as public posts from Bluesky and Atmosphere. it also covers posts and other activity you bring in from Facebook, since 2.0.119, and from LinkedIn, since 2.0.120, including posts that weren't public. now the description says so, and says it covers any social media you add later. what your agents can read hasn't changed. if you turned on social media for an agent and don't want it to read those, turn it off for that agent on the agents view. summaries and entities that draw on them follow their own permissions.
 - on a tablet held sideways, the last views in the side rail could be cut off with nothing to show there were more. the bottom of the rail is now shaded while there's more below, and on some tablets the rows are closer together.
 - on the items view, a transcript's preview no longer repeats its title. it goes on from where the title stops.
 - on the map view, a place you've been to in more than one year now says the year at both ends, such as "April 2024 to December 2026".

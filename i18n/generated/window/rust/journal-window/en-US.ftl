@@ -1380,7 +1380,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7368617265642e6c6162656c = shared memories
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736f6369616c2e6465736372697074696f6e = public posts, replies, quotes, reposts, likes and Standard.site articles from connected Bluesky and Atmosphere accounts, plus their attachments.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736f6369616c2e6465736372697074696f6e = posts, articles, pictures, attachments, comments, reactions, people you're connected with, profile details and other activity from social media you've added, like Bluesky, Facebook or LinkedIn. this includes things that weren't public, and any social media you add later. chats are covered by messages, and events by calendar.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736f6369616c2e6c6162656c = social media
 

@@ -3890,7 +3890,7 @@ journal.window.oauth.step.two.reconnect = paso 2 de 2 · reconectar
 
 journal.window.agents.permission.kind.social.label = redes sociales
 
-journal.window.agents.permission.kind.social.description = publicaciones públicas, respuestas, citas, republicaciones, me gusta y artículos de Standard.site de cuentas conectadas de Bluesky y Atmosphere, además de sus archivos adjuntos.
+journal.window.agents.permission.kind.social.description = publicaciones, artículos, imágenes, archivos adjuntos, comentarios, reacciones, tus contactos, datos de perfil y otra actividad de las redes sociales que agregaste, como Bluesky, Facebook o LinkedIn. esto incluye lo que no era público y cualquier red social que agregues más adelante. el permiso de mensajes cubre los chats y el de calendario, los eventos.
 
 journal.window.agents.activity.reason.read.social = esta conexión no tiene permiso para leer redes sociales
 

@@ -4405,7 +4405,7 @@ journal.window.network.free.pair.network.expiry = တွဲချိတ်ရန
 
 journal.window.agents.permission.kind.social.label = လူမှုမီဒီယာ
 
-journal.window.agents.permission.kind.social.description = ချိတ်ဆက်ထားသည့် Bluesky နှင့် Atmosphere အကောင့်များမှ အများမြင် ပို့စ်များ၊ ပြန်ကြားချက်များ၊ ကိုးကားပို့စ်များ၊ ပြန်မျှဝေမှုများ၊ နှစ်သက်မှုများနှင့် Standard.site ဆောင်းပါးများအပြင် ၎င်းတို့၏ ပူးတွဲဖိုင်များ။
+journal.window.agents.permission.kind.social.description = ဂျာနယ်တွင် သင်ထည့်ထားသည့် Bluesky၊ Facebook၊ LinkedIn စသော လူမှုမီဒီယာများမှ ပို့စ်၊ ဆောင်းပါး၊ ပုံ၊ ပူးတွဲဖိုင်၊ မှတ်ချက်၊ တုံ့ပြန်မှု၊ သင့်အဆက်အသွယ်များ၊ ပရိုဖိုင်အချက်အလက်နှင့် အခြားလုပ်ဆောင်ချက်များ။ ထိုအချိန်က အများမမြင်နိုင်သည့် အကြောင်းအရာများနှင့် နောင် သင်ထည့်မည့် လူမှုမီဒီယာအားလုံးလည်း ပါဝင်သည်။ ချတ်များသည် “မက်ဆေ့ချ်များ” ခွင့်ပြုချက်တွင် ပါပြီး အစီအစဉ်များသည် “ပြက္ခဒိန်” ခွင့်ပြုချက်တွင် ပါသည်။
 
 journal.window.agents.activity.reason.read.social = ဤချိတ်ဆက်မှုတွင် လူမှုမီဒီယာ ဖတ်ခွင့် မရှိပါ
 

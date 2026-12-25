@@ -1,13 +1,13 @@
 {
   "description": "Consent description for the social media permission.",
-  "context": "Journal window, OAuth authorize and /app/agents/ permission list.",
+  "context": "Journal window, OAuth authorize and /app/agents/ permission list. Shown under the \"social media\" checkbox when an owner chooses what an agent may read. \"people you're connected with\" are the owner's connections on a service such as LinkedIn. \"things that weren't public\" are posts and comments the owner limited to some people or to themselves. The last sentence names two separate permissions, \"messages\" and \"calendar\": use the labels of journal.window.agents.permission.kind.messages.label and journal.window.agents.permission.kind.calendar.label. \"chats\" and \"events\" are the ones imported from the same services.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "c5902bd9f0c38a13b6b95688294e543b1433fc0a5bef4abb1b36bb7768323055",
-  "max_length": 328,
+  "source_revision": "f17c52059204a77ee51a412c75c32da2f72d1283acd3a35361486719e32bd763",
+  "max_length": 420,
   "risk": "consent",
   "auto_merge": false,
   "surfaces": [

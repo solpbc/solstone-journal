@@ -1414,7 +1414,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e7368617265642e6c6162656c = recuerdos compartidos
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736f6369616c2e6465736372697074696f6e = publicaciones públicas, respuestas, citas, republicaciones, me gusta y artículos de Standard.site de cuentas conectadas de Bluesky y Atmosphere, además de sus archivos adjuntos.
+m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736f6369616c2e6465736372697074696f6e = publicaciones, artículos, imágenes, archivos adjuntos, comentarios, reacciones, tus contactos, datos de perfil y otra actividad de las redes sociales que agregaste, como Bluesky, Facebook o LinkedIn. esto incluye lo que no era público y cualquier red social que agregues más adelante. el permiso de mensajes cubre los chats y el de calendario, los eventos.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e7065726d697373696f6e2e6b696e642e736f6369616c2e6c6162656c = redes sociales
 
