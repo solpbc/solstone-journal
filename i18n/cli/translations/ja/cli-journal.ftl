@@ -1374,7 +1374,7 @@ journal.cli.journal.facet.doctor.history.failed = 操作ログのスキャンに
 
 journal.cli.journal.facet.doctor.history.merged = { $name }は{ $destination }に統合されました
 
-journal.cli.journal.facet.doctor.history.recorded = 操作ログから、使われなくなった分野の名前を残しました:
+journal.cli.journal.facet.doctor.history.recorded = 操作ログから、使われていない分野の名前を残しました:
 
 journal.cli.journal.facet.doctor.history.renamed = { $name }は{ $destination }に名前変更されました
 
@@ -1382,7 +1382,7 @@ journal.cli.journal.facet.doctor.history.reused = これらの分野は以前に
 
 journal.cli.journal.facet.doctor.history.unknown = 操作ログに次の名前がありますが、どこへ移動したかは残っていません: { $names }。資料がまだその名前を使っている場合は、{ $retire_arguments }または{ $deleted_flag }で残してください。
 
-journal.cli.journal.facet.doctor.history.unrecorded = 操作ログ上で使われなくなっているものの、残っていない分野の名前 (残すには{ $fix_flag }付きで実行):
+journal.cli.journal.facet.doctor.history.unrecorded = 操作ログ上では使われていないものの、残っていない分野の名前 (残すには{ $fix_flag }付きで実行):
 
 journal.cli.journal.facet.doctor.leftovers.failed = 統合後に残ったフォルダを読み取れませんでした: { $error }
 
@@ -1448,7 +1448,7 @@ journal.cli.journal.facet.doctor.orphans.count = { $count ->
 
 journal.cli.journal.facet.doctor.orphans.heading = 未登録の分野:
 
-journal.cli.journal.facet.doctor.orphans.held = 操作ログ上これらの分野名は使われなくなっているため、フォルダは登録されていません。残すには{ $fix_flag }付きで実行してください: { $folders }
+journal.cli.journal.facet.doctor.orphans.held = 操作ログ上これらの分野名は使われていないため、フォルダは登録されていません。残すには{ $fix_flag }付きで実行してください: { $folders }
 
 journal.cli.journal.facet.doctor.orphans.none = 未登録の分野は見つかりませんでした。
 
@@ -1462,13 +1462,13 @@ journal.cli.journal.facet.doctor.references.command = 再び到達できるよ�
 
 journal.cli.journal.facet.doctor.references.failed = 参照スキャンに失敗しました: { $error }
 
-journal.cli.journal.facet.doctor.references.missing = 次の分野は存在せず、使われなくなった名前としても残っていませんが、区間から参照されています。選択した分野に制限されたエージェントはこの資料を見られませんが、それ以外は見られます:
+journal.cli.journal.facet.doctor.references.missing = 次の分野は存在せず、使われていない名前としても残っていませんが、区間から参照されています。選択した分野に制限されたエージェントはこの資料を見られませんが、それ以外は見られます:
 
 journal.cli.journal.facet.doctor.registered.none = 登録された未登録の分野はありません。
 
 journal.cli.journal.facet.doctor.registration.failed = { $slug }を登録しましたが、その項目を書き込めませんでした: { $error }
 
-journal.cli.journal.facet.doctor.repair.failed = 使われなくなった分野名を修復できませんでした: { $error }
+journal.cli.journal.facet.doctor.repair.failed = 使われていない分野名を修復できませんでした: { $error }
 
 journal.cli.journal.facet.doctor.repaired.count = { $repaired ->
    *[other] 未登録の分野を{ $repaired }個修復しました。検索の索引を更新中です。
@@ -1588,7 +1588,7 @@ journal.cli.journal.facet.merge.destination.absent = "{ $destination }"は分野
 
 journal.cli.journal.facet.merge.destination.id = "{ $destination }"にはまだ固定IDがありません。先に"{ $backfill_command }"を実行してください
 
-journal.cli.journal.facet.merge.destination.retired = "{ $destination }"は使われなくなった分野名として残っています。詳細は"{ $doctor_command }"を実行してください
+journal.cli.journal.facet.merge.destination.retired = "{ $destination }"は使われていない分野名として残っています。詳細は"{ $doctor_command }"を実行してください
 
 journal.cli.journal.facet.merge.detections.failed = 検出結果は順番待ちに入りませんでした
 
@@ -1626,7 +1626,7 @@ journal.cli.journal.facet.merge.source.declared = "{ $source }"は宣言済み�
 
 journal.cli.journal.facet.merge.source.only = "{ $source }"は一時停止中でない唯一の分野であり、ジャーナルには少なくとも1個必要です。先に"{ $destination }"の一時停止を解除してください
 
-journal.cli.journal.facet.merge.source.retired = "{ $source }"は使われなくなった分野名です
+journal.cli.journal.facet.merge.source.retired = "{ $source }"は使われていない分野名です
 
 journal.cli.journal.facet.merge.trash.failed = 統合は完了しましたが、置き換えたファイルをゴミ箱へ移動できませんでした: { $error }。ファイルは残っており、"{ $repair_command }"でゴミ箱へ移動します
 
@@ -1688,7 +1688,7 @@ journal.cli.journal.facet.record.reason.relation = 空ではない文字列のco
 
 journal.cli.journal.facet.record.reason.retired = 無効な{ $retired_field }フィールドです
 
-journal.cli.journal.facet.record.retired.conflict = 分野名"{ $name }"は別の結果で使われなくなった名前としてすでに残っています
+journal.cli.journal.facet.record.retired.conflict = 分野名"{ $name }"は別の結果で使われていない名前としてすでに残っています
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path }を読み取れませんでした ({ $detail })。"{ $repair_command }"を実行してください
 
