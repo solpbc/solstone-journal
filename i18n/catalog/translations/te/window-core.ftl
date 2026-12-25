@@ -3361,7 +3361,7 @@ journal.window.search.link.entity = ఎంటిటీని తెరవండ�
 
 journal.window.search.link.map = మ్యాప్‌లో తెరవండి
 
-journal.window.search.link.transcript = ట్రాన్స్క్రిప్ట్‌ను తెరవండి
+journal.window.search.link.transcript = జ్ఞాపకాలలో తెరవండి
 
 journal.window.search.link.week = ఆ వారం తెరవండి →
 

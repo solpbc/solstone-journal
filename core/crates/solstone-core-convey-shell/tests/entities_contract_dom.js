@@ -1661,6 +1661,141 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.deepStrictEqual(summaryReads(q), ['name']);
   });
 
+  for (const outcome of ['loaded', 'failed', 'switched', 'cached']) {
+    await test(`a late tidy count cannot replace a new sort: ${outcome}`, async () => {
+      const p = makePage(env);
+      p.loadScript();
+      p.place();
+      p.holds.push(call => call.url.includes('/tidy-up') || call.url.includes('sort=name'));
+      await p.mount();
+      p.startRouter();
+      await settle();
+      const sort = p.byId('journal-entity-sort');
+      const cards = p.byId('journal-entity-cards-content');
+      const choose = value => {
+        sort.value = value;
+        p.doc.dispatch(sort, { type: 'change' });
+      };
+      p.byId('journal-select-btn').click();
+      choose('name');
+      await settle();
+      const all = p.byId('journal-pick-all');
+      assert.ok(all.disabled);
+      p.doc.dispatch(all, { type: 'change' });
+      assert.strictEqual(p.byId('journal-pick-some').hidden, true);
+      const request = p.reads('/app/entities/api/journal/summary').at(-1);
+      const tidy = p.reads('/app/entities/api/journal/tidy-up')[0];
+      const groups = journal(copy)(tidy.url);
+      if (outcome === 'failed') {
+        request.answer({ error: 'unavailable' }, 400);
+        await settle();
+      }
+      tidy.answer(groups);
+      await settle();
+      assert.strictEqual(listRows(p).length, 0);
+      if (outcome === 'failed') {
+        assert.ok(cards.querySelector('.surface-state--error'));
+        assert.ok(all.disabled);
+        p.byId('journal-pick-done-idle').click();
+        assert.ok(p.byId('journal-pick-bar').hidden);
+        p.byId('journal-entity-cards-error').querySelector('button').click();
+        await settle();
+      }
+      assert.ok(cards.querySelector('.surface-state--loading'));
+      assert.strictEqual(cards.getAttribute('aria-busy'), 'true');
+      const folder = key => p.byId('journal-folders').querySelectorAll('button').find(b => b.dataset.folder === key).click();
+      if (outcome === 'cached') choose('');
+      if (outcome === 'switched') folder('duplicates');
+      const data = summary({ total: 2 });
+      data.items.reverse();
+      p.reads('/app/entities/api/journal/summary').at(-1).answer(data);
+      await settle();
+      if (outcome === 'switched') {
+        assert.strictEqual(p.byId('journal-dups-panel').hidden, false);
+        folder('');
+        await settle();
+        assert.strictEqual(p.byId('journal-list-panel').hidden, false);
+        assert.ok(cards.querySelector('.surface-state--loading'));
+        p.reads('/app/entities/api/journal/summary').at(-1).answer(data);
+        await settle();
+      }
+      assert.strictEqual(listRows(p).length, outcome === 'cached' ? 50 : 2);
+      assert.ok(!cards.hasAttribute('aria-busy'));
+      assert.ok(p.byId('journal-entity-cards-error').hidden);
+      assert.ok(!all.disabled);
+    });
+  }
+
+  await test('a failed page turn has no stale rows or next button and retries the requested page', async () => {
+    const p = await boot(env);
+    p.holds.push(call => call.url.includes('/journal/summary'));
+    const pager = p.byId('journal-list-pager');
+    pager.querySelectorAll('button')[1].click();
+    await settle();
+    const read = () => p.reads('/app/entities/api/journal/summary').at(-1);
+    const url = read().url;
+    read().answer({ error: 'unavailable' }, 400);
+    await settle();
+    assert.strictEqual(listRows(p).length, 0);
+    assert.strictEqual(pager.querySelectorAll('button').length, 0);
+    assert.strictEqual(p.byId('journal-card-search-count').style.display, 'none');
+    p.byId('journal-entity-cards-error').querySelector('button').click();
+    await settle();
+    assert.strictEqual(read().url, url);
+    read().answer(summary({ offset: 50 }));
+    await settle();
+    assert.strictEqual(listRows(p).length, 50);
+    assert.strictEqual(p.location.search, '?page=2');
+  });
+
+  await test('either duplicate opens its own detail and back restores the exact occurrence and selection', async () => {
+    const serve = journal(copy);
+    const members = Array.from({ length: 52 }, (_, i) => ({
+      pair: ['slug', 'target' + i], folders: ['p3', 'p' + (4 + i)],
+      names: [i === 50 ? '' : 'Same', 'Same'], facets: [], bases: [],
+    }));
+    const p = await boot(env, '/app/entities/?folder=duplicates', { answers(url, opts) {
+      const reply = serve(url, opts);
+      if (String(url).includes('/tidy-up')) {
+        const offset = Number(new URL(url, ORIGIN).searchParams.get('offset'));
+        reply.duplicates = { count: members.length, members, items: members.slice(offset, offset + 50) };
+      }
+      return reply;
+    } });
+    const panel = p.byId('journal-dups-panel');
+    const turn = index => panel.querySelectorAll('.journal-tidy-pager button')[index].click();
+    p.holds.push(call => call.url.includes('/tidy-up'));
+    turn(1);
+    await settle();
+    const late = p.reads('/app/entities/api/journal/tidy-up').at(-1);
+    turn(0);
+    late.answer({ duplicates: { count: members.length, members, items: members.slice(50) } });
+    await settle();
+    assert.strictEqual(panel.querySelectorAll('.journal-dup-row').length, 50);
+    p.holds.pop();
+    turn(1);
+    await settle();
+    const boxes = () => panel.querySelectorAll('.journal-dup-row input');
+    const names = () => panel.querySelectorAll('[data-dup-person]');
+    assert.strictEqual(boxes().length, 2);
+    assert.strictEqual(names()[0].textContent, 'slug');
+    boxes()[0].checked = true;
+    p.doc.dispatch(boxes()[0], { type: 'change' });
+    for (const [index, hash] of [[2, '#p3'], [3, '#p55']]) {
+      names()[index].focus();
+      names()[index].click();
+      await settle();
+      assert.strictEqual(p.location.hash, hash);
+      if (index === 2) p.window.history.back();
+      else p.byId('journal-entity-detail-view').querySelector('[data-entities-action="list"]').click();
+      await settle();
+      assert.strictEqual(p.location.search, '?folder=duplicates');
+      assert.deepStrictEqual(boxes().map(box => box.checked), [true, false]);
+      assert.ok(p.doc.activeElement === names()[index], 'focus returns to the same name on page two');
+    }
+    assert.ok(!p.calls.some(call => call.method !== 'GET'));
+  });
+
   await test('entity page shows live facet clues pill, inline context edit, add-to-facet, and kept-out add-back', async () => {
     const serve = journal(copy);
     const answers = (url, opts) => {

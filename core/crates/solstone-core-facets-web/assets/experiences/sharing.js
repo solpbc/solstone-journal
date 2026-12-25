@@ -686,7 +686,7 @@
     const source = app.formatStream(act.stream || act.ref?.stream);
     const title = act.title || act.description || act.activity || '';
     const segs = Array.isArray(act.segment_evidence) ? act.segment_evidence : [];
-    const href = `/app/activities/${encodeURIComponent(act.ref?.day || exp.anchor_day)}?facet=${encodeURIComponent(act.facet || exp.primary_facet)}#${encodeURIComponent(act.facet || exp.primary_facet)}/${encodeURIComponent(act.ref?.id || '')}`;
+    // Keep inspection in the disclosure while sharing choices are still unsaved.
     let html = `<div class="exp-share-act${kept ? '' : ' exp-share-inc--out'}">`
       + `<label class="exp-share-act-head"><input type="checkbox" data-share-mask="activities" value="${app.esc(key)}" data-share-focus="mask-activities-${app.esc(key)}"${kept ? ' checked' : ''}>`
       + `<span class="exp-share-inc-main"><span class="exp-share-act-title">${app.esc(title)}</span><span class="exp-share-muted">${app.esc([time, source].filter(Boolean).join(' · '))}</span></span></label>`;
@@ -694,7 +694,6 @@
       const panelId = `exp-share-act-${encodeURIComponent(key).replace(/%/g, '_')}`;
       html += `<div class="exp-share-act-links">`
         + `<button type="button" class="exp-link-btn" data-share-act-toggle="${app.esc(key)}" aria-expanded="${open}" aria-controls="${panelId}" data-share-focus="act-${app.esc(key)}">${te(open ? 'sheet.act.hide' : 'sheet.act.show')}</button>`
-        + `<a class="exp-inline-link exp-share-target" href="${app.esc(href)}" target="_blank" rel="noreferrer">${te('action.open.in.activities')}</a>`
         + `</div>`;
       if (open) {
         const goes = [

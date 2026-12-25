@@ -10149,7 +10149,11 @@ async fn tidy_up_items_carry_folder_names_and_rows() {
         "entities/review-candidates.jsonl",
         candidates.as_bytes(),
     );
-    seed_entity(j.path(), "src_slug", "Source");
+    write(
+        j.path(),
+        "entities/source-folder/entity.json",
+        json!({"id": "src_slug", "name": "Source", "type": "Person"}),
+    );
     seed_entity(j.path(), "tgt_slug", "Target");
 
     let (status, resp) = call(j.path(), "/app/entities/api/journal/tidy-up").await;
@@ -10185,6 +10189,8 @@ async fn tidy_up_items_carry_folder_names_and_rows() {
         .expect("duplicates items array");
     assert_eq!(dup_items.len(), 1);
     let dup_item = &dup_items[0];
+    assert_eq!(dup_item["pair"], json!(["src_slug", "tgt_slug"]));
+    assert_eq!(dup_item["folders"], json!(["source-folder", "tgt_slug"]));
     assert_eq!(dup_item["names"], json!(["", "tgt_slug"]));
     assert_eq!(
         dup_item["rows"],

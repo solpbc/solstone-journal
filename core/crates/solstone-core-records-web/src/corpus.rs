@@ -934,6 +934,59 @@ async fn reflection_search_hit_includes_week_url_when_page_exists() {
 }
 
 #[tokio::test]
+async fn owner_search_shows_what_a_moment_says_twice_once_and_counts_it_once() {
+    let fixture = Fixture::established();
+    let connection = open_index(&fixture.root).unwrap();
+    let add = |day: &str, key: &str, file: &str, content: &str, index: i64| {
+        let path = format!("chronicle/{day}/field/{key}/talents/{file}.md");
+        insert_with_path(&connection, content, day, file, "field", &path, index);
+    };
+    add(
+        "20260801",
+        "101300_300",
+        "flow",
+        "The kestrel nests by the mill.",
+        0,
+    );
+    add(
+        "20260801",
+        "101300_300",
+        "recap",
+        "the kestrel nests by the mill",
+        0,
+    );
+    add(
+        "20260801",
+        "141300_300",
+        "flow",
+        "The kestrel nests by the mill.",
+        0,
+    );
+    let search = |params: &'static str| {
+        let uri = format!("/app/search/api/search?q=kestrel{params}");
+        let root = fixture.root.clone();
+        async move { response_json(request(&root, &uri).await).await }
+    };
+    let counts = |body: &Value| {
+        let days = body["days"].as_array().unwrap();
+        let day = days.iter().find(|day| day["day"] == "20260801").unwrap();
+        assert_eq!(day["showing"], day["results"].as_array().unwrap().len());
+        [&body["total"], &day["total"], &day["showing"]].map(|count| count.as_u64().unwrap())
+    };
+    assert_eq!(counts(&search("&owner_view=true").await), [2, 2, 2]);
+    // Other callers get every entry as it is.
+    assert_eq!(counts(&search("").await), [3, 3, 3]);
+
+    // With more days than one page holds, the count at the top is of them all.
+    for day in 1..=20 {
+        let day = format!("202607{day:02}");
+        add(&day, "101300_300", "flow", "A kestrel again.", 0);
+    }
+    assert_eq!(counts(&search("&owner_view=true").await), [23, 2, 2]);
+    assert_eq!(counts(&search("").await), [23, 3, 3]);
+}
+
+#[tokio::test]
 async fn owner_search_cites_the_current_message_and_utf8_offset() {
     let fixture = Fixture::new("message-passage");
     let file = fixture

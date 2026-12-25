@@ -150,7 +150,13 @@ class Element {
     this.children = [];
     this.parentElement = null;
     this.dataset = {};
+    this.style = {};
     this.ownText = '';
+  }
+  // A line for each thing with words on it, or the height it was told to keep.
+  get offsetHeight() {
+    const lines = (one) => (one.hidden ? 0 : Number(Boolean(one.ownText)) + one.children.reduce((sum, child) => sum + lines(child), 0));
+    return Math.max(lines(this) * 20, parseInt(this.style.minHeight, 10) || 0);
   }
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(value) { if (value) this.setAttribute('disabled', ''); else this.removeAttribute('disabled'); }
@@ -750,7 +756,7 @@ const CHOICES = {
   },
   'a name chosen': {
     button: (root) => act(itemOf(root, 'ambiguity_group'), 'ambiguity-group-resolve'),
-    made: (root) => itemOf(root, 'ambiguity_group') === null && root.querySelectorAll('.curation-outcome').length === 1,
+    made: (root) => itemOf(root, 'ambiguity_group') === null && root.querySelectorAll('[data-answered-card]').length === 1,
     reason: "journal.window.facets.curation.suggestion.display.text.couldn.t.apply.that.choice.refresh",
   },
   'none of these': {
@@ -769,7 +775,7 @@ const CHOICES = {
   'speaker names merged': {
     first: (root) => press(root, act(itemOf(root, 'speaker_name_variant'), 'speaker-preview')),
     button: (root) => act(itemOf(root, 'speaker_name_variant'), 'speaker-accept'),
-    made: (root) => itemOf(root, 'speaker_name_variant') === null && root.querySelector('.curation-outcome').textContent === 'Jordan Vance',
+    made: (root) => itemOf(root, 'speaker_name_variant') === null && root.querySelector('[data-answered-card] [role="status"]').textContent.includes('Jordan Vance'),
   },
   'speaker names kept separate': {
     button: (root) => act(itemOf(root, 'speaker_name_variant'), 'speaker-dismiss'),
@@ -779,7 +785,7 @@ const CHOICES = {
     untold: true,
     first: (root) => press(root, act(itemOf(root, 'speaker_candidate_pair'), 'speaker-pair-accept')),
     button: (root) => act(itemOf(root, 'speaker_candidate_pair'), 'speaker-pair-confirm'),
-    made: (root) => itemOf(root, 'speaker_candidate_pair') === null && root.querySelectorAll('.curation-outcome').length === 1,
+    made: (root) => itemOf(root, 'speaker_candidate_pair') === null && root.querySelectorAll('[data-answered-card]').length === 1,
   },
   'voices kept separate': {
     untold: true,
@@ -899,7 +905,7 @@ asyncTest("the journal's no is shown when the read after it doesn't show the cho
     const button = choice.button(root);
     await press(root, button);
     assert.deepStrictEqual(errorIn(button.closest('[data-curation-item]')).map((note) => note.textContent), ['the journal says why'], name);
-    assert.strictEqual(root.querySelectorAll('.curation-outcome').length, 0, name);
+    assert.strictEqual(root.querySelectorAll('[data-answered-card]').length, 0, name);
   }
   // Said no because it was made: by this press's own change, or before it.
   for (const name of ['a facet created', 'a name chosen', 'speaker names merged']) {
@@ -1422,7 +1428,7 @@ const pageReads = (reads) => reads.filter((url) => url.includes('/curation/api/s
 const twice = (reads) => reads.filter((url, i) => reads.indexOf(url) !== i);
 // Voices leave the list both ways, and only the reply says which.
 const shownMade = (root, choice, name) => (choice.untold
-  ? itemOf(root, 'speaker_candidate_pair') === null && root.querySelectorAll('.curation-outcome').length === 0
+  ? itemOf(root, 'speaker_candidate_pair') === null && root.querySelectorAll('[data-answered-card]').length === 0
   : choice.made(root));
 
 // The choices about one thing, where a later one has to ask about an earlier.
@@ -1854,8 +1860,246 @@ asyncTest('answering a suggestion hands the keyboard to the next one', async () 
   assert.strictEqual(active.tagName, 'BUTTON');
   assert.strictEqual(active.closest('[data-curation-item]').dataset.key, 'next-pair');
   await press(root, root.querySelector('[data-action="speaker-pair-dismiss"]'));
-  assert.ok(root.querySelector('[data-review-group="pair"]') === null, 'nothing is left in the group');
-  assert.strictEqual(root.page.document.activeElement.closest('[data-review-group]').dataset.reviewGroup, 'speaker', 'so it goes to the one beside it');
+  const pairs = root.querySelector('[data-review-group="pair"]');
+  assert.strictEqual(itemOf(root, 'speaker_candidate_pair'), null, 'nothing is left to answer in the group');
+  assert.ok(root.page.document.activeElement === pairs.querySelector('summary'), 'so it goes to the heading of the group');
+});
+
+asyncTest('an answered suggestion keeps its place and says what was saved, also when the page is drawn again', async () => {
+  const answers = {
+    ambiguity: ['ambiguity-group-resolve', 'ambiguity-dismiss'], speaker: ['speaker-dismiss'], pair: ['speaker-pair-dismiss'], set_aside: ['review-restore'],
+  };
+  for (const [key, actions] of Object.entries(answers)) {
+    for (const action of actions) {
+      const about = `${key}, ${action}`;
+      const root = await renderWorkspace(stateOfMany(4));
+      const placed = () => root.querySelector(`[data-review-group="${key}"] .curation-group-items`).children
+        .filter((child) => child.matches('[data-curation-item], [data-review-history], [data-answered-card]'));
+      const names = () => placed().map((card) => (card.matches('[data-answered-card]') ? 'answered' : ['key', 'groupKey', 'restoreId'].map((id) => card.dataset[id]).find(Boolean)));
+      const [first, second, ...rest] = names();
+      const button = act(placed()[1], action);
+      const pressed = button.textContent.trim();
+      await press(root, button);
+      assert.deepStrictEqual(names(), [first, 'answered', ...rest], about);
+      const said = placed()[1].querySelector('[role="status"]').textContent;
+      assert.ok(said.includes(action === 'ambiguity-group-resolve' ? 'Jordan Vance' : pressed), `${about}: ${said}`);
+      assert.strictEqual(placed()[1].querySelector('button'), null, `${about}: nothing on it can be pressed`);
+      await root.comeBack();
+      assert.deepStrictEqual(names(), [first, 'answered', ...rest], `${about}: and after a return`);
+      assert.strictEqual(placed()[1].querySelector('[role="status"]').textContent, said, about);
+      // The next one down is answered in its own place too.
+      await press(root, act(placed()[2], action));
+      assert.deepStrictEqual(names(), [first, 'answered', 'answered', ...rest.slice(1)], `${about}, twice`);
+      assert.ok(second);
+    }
+  }
+});
+
+asyncTest('the last suggestion shown keeps its place when it is answered, and the one brought for it comes after', async () => {
+  for (const [key, action] of [['ambiguity', 'ambiguity-dismiss'], ['speaker', 'speaker-dismiss'], ['pair', 'speaker-pair-dismiss'], ['set_aside', 'review-restore']]) {
+    const root = await renderWorkspace(stateOfMany(30));
+    const placed = () => root.querySelector(`[data-review-group="${key}"] .curation-group-items`).children
+      .filter((child) => child.matches('[data-curation-item], [data-review-history], [data-answered-card]'))
+      .map((card) => (card.matches('[data-answered-card]') ? 'answered' : ['key', 'groupKey', 'restoreId'].map((id) => card.dataset[id]).find(Boolean)));
+    const shown = placed();
+    await press(root, act(cardsIn(root, key).at(-1), action));
+    const now = placed();
+    assert.deepStrictEqual(now.slice(0, 20), [...shown.slice(0, 19), 'answered'], key);
+    assert.ok(now.length === 21 && !shown.includes(now[20]), `${key}: a new one comes last`);
+  }
+});
+
+asyncTest('a suggestion whose reply is still out stays when another answer draws the page again, and then says what was saved', async () => {
+  for (const [key, action] of [['ambiguity', 'ambiguity-dismiss'], ['pair', 'speaker-pair-dismiss'], ['set_aside', 'review-restore']]) {
+    const root = await renderWorkspace(stateOfMany(4));
+    const [, second, third] = cardsIn(root, key);
+    const inPlace = () => second.isConnected || groupOf(root, key).querySelector('[data-answered-card]') !== null;
+    root.journal.mode = ['held', null];
+    await press(root, act(second, action));
+    assert.strictEqual(root.journal.commits, 1, key);
+    // One of another kind draws the whole page again.
+    const other = key === 'ambiguity' ? act(cardsIn(root, 'set_aside')[0], 'review-restore') : act(cardsIn(root, 'ambiguity')[0], 'ambiguity-dismiss');
+    await press(root, other);
+    assert.ok(inPlace() && third.isConnected, `${key}: it waits in its place`);
+    root.journal.late.forEach((answer) => answer());
+    await settle();
+    const now = groupOf(root, key).querySelector('.curation-group-items').children
+      .filter((child) => child.matches('[data-curation-item], [data-review-history], [data-answered-card]'));
+    assert.deepStrictEqual(now.map((card) => card.matches('[data-answered-card]')), [false, true, false, false], key);
+    assert.ok(now[1].querySelector('[role="status"]').textContent, key);
+  }
+});
+
+asyncTest('an answered suggestion is as tall as it was, also when its names are saved one by one', async () => {
+  const several = await renderWorkspace(clarify([ALEX, OTHER], [['a1', 'alex'], ['a2', 'al'], ['a3', 'lex']]));
+  const plain = await renderWorkspace(stateOfMany(3));
+  for (const [root, card, action] of [
+    [several, itemOf(several, 'ambiguity_group'), 'ambiguity-dismiss'],
+    [plain, cardsIn(plain, 'speaker')[1], 'speaker-dismiss'],
+    [plain, cardsIn(plain, 'pair')[1], 'speaker-pair-dismiss'],
+  ]) {
+    card.querySelectorAll('input[data-action="ambiguity-family-select"]').forEach((box) => tick(root, box));
+    const tall = card.offsetHeight;
+    const group = card.closest('[data-review-group]').dataset.reviewGroup;
+    assert.ok(tall > 40, group);
+    await press(root, act(card, action));
+    const answered = groupOf(root, group).querySelector('[data-answered-card]');
+    assert.ok(answered, group);
+    assert.strictEqual(answered.offsetHeight, tall, group);
+  }
+  // Saved, though the page can't be read again: the card is still as tall.
+  const unread = await renderWorkspace(clarify([ALEX, OTHER], [['a1', 'alex'], ['a2', 'al'], ['a3', 'lex']]));
+  const names = itemOf(unread, 'ambiguity_group');
+  names.querySelectorAll('input[data-action="ambiguity-family-select"]').forEach((box) => tick(unread, box));
+  const whole = names.offsetHeight;
+  unread.journal.holds = (url) => (url.startsWith('/app/curation/api/state') ? jsonReply(500, { error: 'no' }) : null);
+  await press(unread, act(names, 'ambiguity-dismiss'));
+  await settle();
+  assert.deepStrictEqual([unread.journal.sent.length, errorIn(names).length], [3, 1]);
+  assert.ok(names.offsetHeight >= whole);
+  // One that didn't go through is as tall as what is on it.
+  const root = await renderWorkspace(stateOfMany(3));
+  root.journal.mode = 'refuse';
+  const card = cardsIn(root, 'speaker')[0];
+  await press(root, act(card, 'speaker-dismiss'));
+  assert.ok(errorIn(card).length === 1 && !card.style.minHeight);
+});
+
+const FOUR_WAITING = ['w1', 'w2', 'w3', 'w4'].map((id) => ({ ...ACCOUNT, id }));
+const agentCards = (root) => groupOf(root, 'agents').querySelector('.curation-group-items').children
+  .filter((child) => child.matches('[data-agent-suggestion]'));
+const answerAnother = (root) => press(root, act(itemOf(root, 'entity_ambiguity_set_aside'), 'review-restore'));
+
+asyncTest('however an answer to an agent suggestion went, the card says so in its place, also through a redraw', async () => {
+  const refused = (reason, suggestion) => [409, { error: reason, reason_code: reason, ...(suggestion && { suggestion }) }];
+  const WAYS = {
+    'answered elsewhere': { phase: 'dismissed', action: 'agent-accept', set: { status: 'dismissed' }, reply: () => refused('not_pending') },
+    'accepted elsewhere': { phase: 'accepted', action: 'agent-dismiss', set: { status: 'accepted', can_undo: true }, reply: () => refused('not_pending') },
+    'changed already': { phase: 'stale', action: 'agent-accept', set: { status: 'stale' }, reply: (card) => refused('already_changed', card) },
+    'changed as it was accepted': { phase: 'stale', action: 'agent-accept', set: { status: 'stale' }, reply: (card) => refused('already_changed', { ...card, status: 'pending' }) },
+  };
+  for (const [name, way] of Object.entries(WAYS)) {
+    const root = await renderWorkspace(stateWithEveryGroup(), { cards: FOUR_WAITING });
+    const tall = agentCards(root)[1].offsetHeight;
+    const three = countOf(root, 'agents').replace('4', '3');
+    const held = Object.assign(root.journal.kept.cards[1], way.set);
+    root.journal.mode = ['refuse', null];
+    root.journal.refusal = way.reply({ ...held });
+    const toldInPlace = () => {
+      assert.deepStrictEqual(agentCards(root).map((card) => card.dataset.suggestionId), ['w1', 'w2', 'w3', 'w4'], name);
+      assert.strictEqual(agentCards(root)[1].dataset.phase, way.phase, name);
+      assert.strictEqual(agentCards(root)[1].offsetHeight, tall, name);
+      assert.strictEqual(countOf(root, 'agents'), three, name);
+    };
+    await press(root, act(agentCards(root)[1], way.action));
+    await settle();
+    toldInPlace();
+    await answerAnother(root);
+    toldInPlace();
+  }
+});
+
+asyncTest('what an agent suggestion became is kept when newer ones fill the list of earlier ones', async () => {
+  const newer = Array.from({ length: 25 }, (_, index) => ({ ...ACCOUNT, id: `n${index}`, status: 'dismissed' }));
+  const root = await renderWorkspace(stateWithEveryGroup(), { cards: [...newer, ...FOUR_WAITING] });
+  // Newest made first and a page at a time, as the journal lists them.
+  root.journal.holds = (url) => {
+    if (!url.startsWith('/app/agents/api/suggestions')) return null;
+    const query = new URL(url, 'http://journal.test').searchParams;
+    const all = root.journal.kept.cards;
+    const from = all.findIndex((one) => one.id === query.get('before')) + 1;
+    const rest = all.slice(from).filter((one) => query.get('status').split(',').includes(one.status));
+    const items = rest.slice(0, Number(query.get('limit')));
+    return jsonReply(200, { items, agents: [], next_cursor: rest.length > items.length ? items.at(-1).id : null });
+  };
+  await root.comeBack();
+  await press(root, act(agentCards(root)[1], 'agent-accept'));
+  await press(root, act(agentCards(root)[2], 'agent-dismiss'));
+  await answerAnother(root);
+  assert.deepStrictEqual(agentCards(root).map((card) => [card.dataset.suggestionId, card.dataset.phase || '']),
+    [['w1', ''], ['w2', 'accepted'], ['w3', 'dismissed'], ['w4', '']]);
+  await press(root, act(root.querySelector('.sg-earlier'), 'agent-more'));
+  assert.strictEqual(root.querySelectorAll('.sg-earlier li').length, 27, 'and they are among the earlier ones');
+});
+
+asyncTest('an undo says so wherever the page has the suggestion, and one the journal refuses leaves it accepted', async () => {
+  for (const [name, from] of [['its place', (root) => agentCards(root)[1]], ['the earlier ones', (root) => root.querySelector('.sg-earlier li')]]) {
+    for (const refuse of [false, true]) {
+      const about = `${name}, ${refuse ? 'refused' : 'undone'}`;
+      const root = await renderWorkspace(stateWithEveryGroup(), { cards: FOUR_WAITING });
+      await press(root, act(agentCards(root)[1], 'agent-accept'));
+      await root.comeBack();
+      if (refuse) {
+        root.journal.mode = ['refuse', null];
+        root.journal.refusal = [409, { error: 'undo_refused', reason_code: 'undo_refused', suggestion: { ...root.journal.kept.cards[1], can_undo: false } }];
+      }
+      await press(root, act(from(root), 'agent-undo'));
+      const both = () => {
+        const told = [agentCards(root)[1], root.querySelector('.sg-earlier li').querySelector('.sg-receipt')];
+        assert.deepStrictEqual(told.map((one) => one?.dataset.phase), Array(2).fill(refuse ? 'accepted' : 'undone'), about);
+        assert.ok(told.every((one) => act(one, 'agent-undo') === null), about);
+        assert.strictEqual(agentCards(root).length, 4, about);
+      };
+      both();
+      await answerAnother(root);
+      both();
+    }
+  }
+});
+
+asyncTest('an undo among the earlier ones: with its reply out the card keeps its place; not confirmed, the row is as the journal has it', async () => {
+  for (const mode of ['held', 'commit-no-answer']) {
+    const root = await renderWorkspace(stateWithEveryGroup(), { cards: FOUR_WAITING });
+    await press(root, act(agentCards(root)[1], 'agent-accept'));
+    await root.comeBack();
+    root.journal.mode = [mode, null];
+    if (mode !== 'held') root.journal.holds = (url) => (url.startsWith('/app/agents') ? jsonReply(500, { error: 'no' }) : null);
+    await press(root, act(root.querySelector('.sg-earlier'), 'agent-undo'));
+    root.journal.holds = null;
+    await answerAnother(root);
+    if (mode === 'held') {
+      assert.strictEqual(agentCards(root).length, 4);
+      root.journal.late.forEach((answer) => answer());
+      await settle();
+      assert.strictEqual(agentCards(root)[1].dataset.phase, 'undone');
+    }
+    assert.ok(act(root.querySelector('.sg-earlier'), 'agent-undo') === null, mode);
+  }
+});
+
+asyncTest('an answered agent suggestion keeps its place and height, also through a redraw and while its reply is out', async () => {
+  const waiting = FOUR_WAITING;
+  const placed = agentCards;
+  const names = (root) => placed(root).map((card) => card.dataset.suggestionId);
+  for (const action of ['agent-accept', 'agent-dismiss']) {
+    for (const at of [1, 3]) {
+      const about = `${action}, ${at}`;
+      const root = await renderWorkspace(stateWithEveryGroup(), { cards: waiting });
+      const order = names(root);
+      assert.strictEqual(order.length, 4);
+      const tall = placed(root)[at].offsetHeight;
+      const answered = () => {
+        assert.deepStrictEqual(names(root), order, about);
+        assert.ok(placed(root)[at].matches('.sg-receipt') && placed(root)[at].dataset.phase, about);
+        assert.strictEqual(placed(root)[at].offsetHeight, tall, about);
+      };
+      await press(root, act(placed(root)[at], action));
+      answered();
+      await root.comeBack();
+      answered();
+    }
+    // Saved, with its reply still out when another answer draws the page again.
+    const root = await renderWorkspace(stateWithEveryGroup(), { cards: waiting });
+    const order = names(root);
+    root.journal.mode = ['held', null];
+    await press(root, act(placed(root)[1], action));
+    await answerAnother(root);
+    assert.deepStrictEqual(names(root), order, `${action}: it waits in its place`);
+    root.journal.late.forEach((answer) => answer());
+    await settle();
+    assert.deepStrictEqual(names(root), order, action);
+    assert.ok(placed(root)[1].dataset.phase, `${action}: and says what was saved`);
+  }
 });
 
 // ---- the strongest few of each group
@@ -1986,8 +2230,9 @@ asyncTest('with nothing left to review the page says so, also beside what was se
   const root = await renderWorkspace({ ...only, set_aside_items: [] });
   assert.strictEqual(leadOf(root), root.page.JournalI18n.render(LEAD));
   await press(root, act(itemOf(root, 'speaker_name_variant'), 'speaker-dismiss'));
-  assert.deepStrictEqual([leadOf(root), root.querySelectorAll('[data-review-group]').length], [state.copy.CUR_EMPTY_STATE, 0]);
-  assert.strictEqual(root.page.document.activeElement.tagName, 'H1');
+  assert.strictEqual(leadOf(root), state.copy.CUR_EMPTY_STATE);
+  assert.strictEqual(root.querySelectorAll('[data-curation-item]').length, 0);
+  assert.strictEqual(root.page.document.activeElement.tagName, 'SUMMARY');
   const aside = await renderWorkspace({ ...only, speaker_items: [] });
   assert.strictEqual(leadOf(aside), state.copy.CUR_EMPTY_STATE);
   assert.strictEqual(cardsIn(aside, 'set_aside').length, 2);

@@ -660,6 +660,9 @@ mod tests {
         is(&journal.ask().await, true, true);
         let hiding = async {
             journal.has_read(2).await;
+            // On a busy machine the page may not have looked yet, and then it
+            // asks for another run. That one fails as well.
+            journal.next_run(Work::Fail);
             hide_detected_name(journal.root(), "home", "Ada Wong").unwrap();
             // The run fails when it is no longer told to go on.
             drop(go);

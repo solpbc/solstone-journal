@@ -1049,7 +1049,11 @@ impl Drop for TunnelLifecycle {
 
 impl GlobalAdmission {
     fn acquire(gate: Arc<RelayAdmissionGate>) -> Option<Self> {
-        gate.try_acquire().then_some(Self { gate, held: true })
+        // Built only once the slot is taken: dropping a guard gives a slot back.
+        if !gate.try_acquire() {
+            return None;
+        }
+        Some(Self { gate, held: true })
     }
 
     fn release(&mut self) {
@@ -1455,21 +1459,90 @@ mod tests {
 
     #[test]
     fn global_admission_releases_on_drop_and_explicit_early_release() {
-        let gate = Arc::new(crate::RelayAdmissionGate::new(1));
+        let gate = Arc::new(crate::RelayAdmissionGate::new(2));
+        // Another tunnel's slot: the count can't go below zero, so a slot given
+        // back twice only shows while someone else holds one.
+        let other = GlobalAdmission::acquire(Arc::clone(&gate));
+        assert!(other.is_some());
+
         let mut guard = GlobalAdmission::acquire(Arc::clone(&gate));
         assert!(guard.is_some());
-        assert_eq!(gate.count(), 1);
+        assert_eq!(gate.count(), 2);
         if let Some(guard) = guard.as_mut() {
             guard.release();
         }
-        assert_eq!(gate.count(), 0);
+        assert_eq!(gate.count(), 1);
         drop(guard);
-        assert_eq!(gate.count(), 0);
+        assert_eq!(gate.count(), 1);
 
         let guard = GlobalAdmission::acquire(Arc::clone(&gate));
         assert!(guard.is_some());
+        assert_eq!(gate.count(), 2);
         drop(guard);
+        assert_eq!(gate.count(), 1);
+
+        drop(other);
         assert_eq!(gate.count(), 0);
+    }
+
+    #[test]
+    fn a_refused_global_admission_leaves_the_held_slot_counted() {
+        let gate = Arc::new(crate::RelayAdmissionGate::new(1));
+        let held = GlobalAdmission::acquire(Arc::clone(&gate));
+        assert!(held.is_some());
+
+        for refusals in 1..=3 {
+            assert!(GlobalAdmission::acquire(Arc::clone(&gate)).is_none());
+            assert_eq!(gate.count(), 1, "held slots after refusal {refusals}");
+            assert_eq!(gate.saturated_count(), refusals);
+        }
+
+        drop(held);
+        assert_eq!(gate.count(), 0);
+        assert!(GlobalAdmission::acquire(Arc::clone(&gate)).is_some());
+        assert_eq!(gate.saturated_count(), 3);
+    }
+
+    #[tokio::test]
+    async fn refused_tunnels_close_and_report_without_freeing_the_held_slot() {
+        let connector = FakeConnector::new();
+        let sockets = [connector.push_socket(), connector.push_socket()];
+        let (peer_sender, _peer_receiver) = oneshot::channel();
+        let emitter = Arc::new(Emitter::default());
+        let client = RelayClient::new_with_connector(
+            client_config(dummy_addr(), "token"),
+            Arc::clone(&emitter) as Arc<dyn CallosumEmit>,
+            Arc::new(Dialer::new(peer_sender)),
+            connector,
+        );
+        let held = GlobalAdmission::acquire(Arc::clone(&client.inner.admission));
+        assert!(held.is_some());
+
+        for (tunnel_id, socket) in ["first", "second"].into_iter().zip(&sockets) {
+            let lifecycle = TunnelLifecycle::new(
+                client.clone(),
+                tunnel_id.to_owned(),
+                Arc::clone(&client.inner.in_flight_tunnel_ids),
+            );
+            client.handle_tunnel(tunnel_id.to_owned(), lifecycle).await;
+            assert!(socket.is_closed(), "{tunnel_id} was not closed");
+            assert_eq!(client.inner.admission.count(), 1, "after {tunnel_id}");
+        }
+
+        let reports: Vec<_> = emitter
+            .snapshot()
+            .into_iter()
+            .filter(|(event, _)| event == "admission_saturated")
+            .map(|(_, fields)| fields)
+            .collect();
+        assert_eq!(
+            reports,
+            [1, 2].map(
+                |count| serde_json::json!({"reason": "relay_admission_saturated", "count": count})
+            )
+        );
+        drop(held);
+        assert_eq!(client.inner.admission.count(), 0);
     }
 
     #[test]

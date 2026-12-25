@@ -3357,7 +3357,7 @@ journal.window.search.link.entity = Entität öffnen
 
 journal.window.search.link.map = auf der Karte öffnen
 
-journal.window.search.link.transcript = Transkript öffnen
+journal.window.search.link.transcript = in Erinnerungen öffnen
 
 journal.window.search.link.week = diese Woche öffnen →
 

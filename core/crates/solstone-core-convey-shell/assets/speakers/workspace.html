@@ -1927,6 +1927,13 @@ summary.spk-discovery-title {
     align-items: flex-start;
     flex-direction: column;
   }
+  .spk-overview-controls {
+    flex: none;
+    width: 100%;
+  }
+  .spk-overview-filter {
+    max-width: none;
+  }
 
   .spk-sentence-actions {
     grid-column: 2;
@@ -1951,6 +1958,7 @@ summary.spk-discovery-title {
 }
 
 @media (max-width: 480px) {
+  .spk-overview-filter { flex-basis: 100%; }
   .spk-overview-filter,
   .spk-overview-select {
     width: 100%;

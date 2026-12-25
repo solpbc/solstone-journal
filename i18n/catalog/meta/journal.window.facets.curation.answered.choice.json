@@ -1,0 +1,21 @@
+{
+  "description": "What the owner chose on a suggestion, shown on the suggestion once it is saved.",
+  "context": "Journal window, suggestions view. choice is the words of the button the owner pressed, such as no, none of these, keep separate, create facet or restore to review. It has been done already.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "choice",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c765906a458763658a6e3b84dfd695bdee32cf09df42304e705de5d5b43cd295",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

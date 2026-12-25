@@ -2932,7 +2932,7 @@ journal.window.search.link.entity = apri l'entità
 
 journal.window.search.link.map = apri sulla mappa
 
-journal.window.search.link.transcript = apri la trascrizione
+journal.window.search.link.transcript = apri in ricordi
 
 journal.window.search.link.week = apri quella settimana →
 

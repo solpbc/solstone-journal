@@ -3794,7 +3794,7 @@ journal.window.oauth.step.two.reconnect = Schritt 2 von 2 · erneut verbinden
 
 journal.window.agents.permission.kind.social.label = soziale Medien
 
-journal.window.agents.permission.kind.social.description = öffentliche Beiträge, Antworten, Zitate, Reposts, Likes und Standard.site-Artikel aus verbundenen Bluesky- und Atmosphere-Konten sowie ihre Anhänge.
+journal.window.agents.permission.kind.social.description = Beiträge, Artikel, Bilder, Anhänge, Kommentare, Reaktionen, deine Kontakte, Profilangaben und andere Aktivitäten aus sozialen Medien, die du hinzugefügt hast, etwa Bluesky, Facebook oder LinkedIn. dazu gehören auch Inhalte, die nicht öffentlich waren, und alle sozialen Medien, die du später hinzufügst. Chats fallen unter Nachrichten, Ereignisse unter Kalender.
 
 journal.window.agents.activity.reason.read.social = diese Verbindung hat keine Berechtigung, soziale Medien zu lesen
 

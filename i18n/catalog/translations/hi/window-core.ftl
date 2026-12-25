@@ -3329,7 +3329,7 @@ journal.window.search.link.entity = पहचानी गई इकाई ख�
 
 journal.window.search.link.map = मैप पर खोलें
 
-journal.window.search.link.transcript = बातचीत का टेक्स्ट खोलें
+journal.window.search.link.transcript = "यादें" में खोलें
 
 journal.window.search.link.week = वह हफ़्ता खोलें →
 

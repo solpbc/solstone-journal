@@ -1030,8 +1030,8 @@ button.map-month-row:hover { background: var(--cream); }
     return date ? window.JournalI18n.render('journal.window.map.date.short.year', [['month', String(SHORT_MONTHS[date.getMonth()])], ['day', String(date.getDate())], ['year', String(date.getFullYear())]]) : "";
   }
 
-  function monthOf(day) {
-    return window.JournalFormat.month(String(day).slice(0, 6));
+  function monthOf(day, withYear = false) {
+    return window.JournalFormat.month(String(day).slice(0, 6), { withYear });
   }
 
   function quantityArgs(count, name = 'count', quantity = 'quantity') {
@@ -1294,7 +1294,8 @@ button.map-month-row:hover { background: var(--cream); }
     const counts = [];
     if (device.readings) counts.push(plural(device.readings, "reading"));
     // The heading already counts check-ins, which are not visits.
-    if (device.visits && device.platform !== "check_in") counts.push(plural(device.visits, "visit"));
+    const photos = device.platform === "photo" || device.word_key === "photo";
+    if (device.visits && device.platform !== "check_in") counts.push(plural(device.visits, photos ? "photo" : "visit"));
     if (device.first && device.last && device.readings > 1) {
       const displayDay = rangeDay(device.first, device.last, day);
       counts.push(window.JournalI18n.render('journal.window.map.date.time.range', [['first', String(moment(device.first, displayDay))], ['last', String(moment(device.last, displayDay))]]));
@@ -1437,7 +1438,37 @@ button.map-month-row:hover { background: var(--cream); }
   // between doesn't alter it. One end alone, or one moment, has no length.
   function lasted(stop) {
     const [start, end] = endsOf(stop).map((time) => Math.floor(Date.parse(time?.utc) / 60000));
-    return end > start ? window.JournalFormat.duration((end - start) * 60) : "";
+    return spell((end - start) * 60);
+  }
+
+  // Whether a row stands for photos alone, and not for a stop they were taken in.
+  function onlyPhotos(stop) {
+    const first = asArray(stop.photos)[0]?.utc;
+    return Boolean(first) && stop.arrival?.utc === first && stop.departure?.utc === first;
+  }
+
+  // A length in words. Under a minute, and one that isn't known, have none.
+  function spell(seconds) {
+    return seconds >= 60 ? window.JournalFormat.duration(Math.floor(seconds / 60) * 60) : "";
+  }
+
+  // A count or a length in a line of parts, never split over two lines.
+  function whole(part) {
+    return part.replaceAll(" ", "\u00a0");
+  }
+
+  // The parts of a line. One that's too long breaks after a dot, not before it.
+  function dotted(parts) {
+    return parts.filter(Boolean).join("\u00a0· ");
+  }
+
+  // The photos a row stands for. They are moments, so the time between the
+  // first and the last is theirs, never how long the owner was there.
+  function photosTaken(count, long) {
+    if (count < 2) return window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo');
+    return long
+      ? window.JournalI18n.render('journal.window.map.count.photo.over', [...quantityArgs(count), ['duration', long]])
+      : plural(count, "photo");
   }
 
   // A device as the week's answer names it.
@@ -1452,10 +1483,15 @@ button.map-month-row:hover { background: var(--cream); }
   // either way. `devices` are the day's, by name.
   function stopSource(stop, devices) {
     const own = devices[stop.device];
-    if (own === "photo") return window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo');
+    const photos = asArray(stop.photos);
+    if (own === "photo" || onlyPhotos(stop)) {
+      return photosTaken(photos.length, spell((Date.parse(photos.at(-1)?.utc) - Date.parse(photos[0]?.utc)) / 1000));
+    }
     if (own === "check-in") return window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin');
-    if (devices.length < 2) return "";
-    return listed([...new Set((stop.reports || [stop]).map((report) => devices[report.device]).filter(Boolean))]);
+    const seen = devices.length < 2
+      ? ""
+      : listed([...new Set((stop.reports || [stop]).map((report) => devices[report.device]).filter(Boolean))]);
+    return dotted([seen, photos.length ? whole(plural(photos.length, "photo")) : ""]);
   }
 
   // What a row rests on: each device's own report of the stop, then the
@@ -2355,10 +2391,12 @@ button.map-month-row:hover { background: var(--cream); }
     if (place.night_dates) parts.push(plural(place.night_dates, "night"));
     const { first, last } = place;
     if (first && last) {
-      const from = monthOf(first);
+      // Two years apart, each end says its own.
+      const years = first.slice(0, 4) !== last.slice(0, 4);
+      const from = monthOf(first, years);
       if (last === journalToday()) parts.push(window.JournalI18n.render('journal.window.map.place.recorded.range.today', [['first', from]]));
-      else if (from === monthOf(last)) parts.push(from);
-      else parts.push(window.JournalI18n.render('journal.window.map.place.recorded.range', [['first', from], ['last', monthOf(last)]]));
+      else if (from === monthOf(last, years)) parts.push(from);
+      else parts.push(window.JournalI18n.render('journal.window.map.place.recorded.range', [['first', from], ['last', monthOf(last, years)]]));
     }
     return parts.join(" · ");
   }
@@ -2392,23 +2430,25 @@ button.map-month-row:hover { background: var(--cream); }
     const stays = asArray(place.stays).slice().reverse();
     const currentYear = String(new Date().getFullYear());
     const PLACE_STAYS_PAGE = 40;
+    // A row says the day and time it began and how long it went on. It links to
+    // the first day that lists it, which on a trip can be the next one here.
     const renderStayRow = (stay) => {
+      const { start, end, day } = stay;
+      const photos = Number(stay.photos) || 0;
+      const long = spell(stay.lasted);
       const how = stay.kind === "worked"
         ? window.JournalI18n.render('journal.window.map.window.explanation.a.stay.your.journal.worked.out')
-        : stay.kind === "photo"
-          ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.photo')
-          : stay.kind === "check_in"
+        : stay.kind === "check_in"
           ? window.JournalI18n.render('journal.window.map.window.explanation.from.a.checkin')
           : "";
-      const date = dayDate(stay.day);
-      const dayText = String(stay.day || "").slice(0, 4) !== currentYear ? shortDayWithYear(stay.day) : shortDay(stay.day);
-      const label = date ? window.JournalI18n.render('journal.window.map.date.short.weekday', [['weekday', String(SHORT_WEEKDAYS[date.getDay()])], ['date', String(dayText)]]) : stay.day;
-      const { start, end } = stay;
-      const when = start && end && start.day === end.day && start.clock === end.clock
-        ? moment(start, stay.day)
-        : range(start, end, stay.day);
-      return `<li><span class="map-muted"><a class="map-link" href="/app/map/${escapeHtml(stay.day)}">${escapeHtml(label)}</a></span>
-        <span>${escapeHtml([when, how].filter(Boolean).join(" · "))}</span></li>`;
+      const parts = [start && (end || stay.kind === "photo") ? moment(start, day) : range(start, end, day)];
+      if (stay.kind === "photo") parts.push(photosTaken(photos, long));
+      else parts.push(whole(long), photos ? whole(plural(photos, "photo")) : "", how);
+      const date = dayDate(day);
+      const dayText = String(day || "").slice(0, 4) !== currentYear ? shortDayWithYear(day) : shortDay(day);
+      const label = date ? window.JournalI18n.render('journal.window.map.date.short.weekday', [['weekday', String(SHORT_WEEKDAYS[date.getDay()])], ['date', String(dayText)]]) : day;
+      return `<li><span class="map-muted"><a class="map-link" href="/app/map/${escapeHtml(day)}">${escapeHtml(label)}</a></span>
+        <span>${escapeHtml(dotted(parts))}</span></li>`;
     };
     let shownStays = Math.min(stays.length, PLACE_STAYS_PAGE);
     const visits = stays.slice(0, shownStays).map(renderStayRow).join("");
@@ -2533,7 +2573,11 @@ button.map-month-row:hover { background: var(--cream); }
     const days = asArray(data.days).filter((day) => !now || day.day <= now.day || day.readings || asArray(day.items).length);
     const sections = days.map((day) => {
       const items = asArray(day.items);
-      const blocks = items.map((item) => {
+      // A row of photos still marks each one on the bar.
+      const marks = items.flatMap((item) => (!onlyPhotos(item)
+        ? [item]
+        : item.photos.map((time) => ({ ...item, arrival: time, departure: time }))));
+      const blocks = marks.map((item) => {
         const start = item.kind === "stay" ? item.first : item.arrival;
         const end = item.kind === "stay" ? item.last : item.departure;
         const minute = (time, fallback) => {

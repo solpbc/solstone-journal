@@ -309,7 +309,9 @@ async fn stats_data(
         // The owner named these facets; the raw storage slug is not their name.
         // Same source the thinking app's talent-runs facet filter already reads
         // from, so the two surfaces agree on one facet's display name (G2-35).
-        response["facet_titles"] = facet_titles(&root);
+        let (titles, colors) = facet_titles_and_colors(&root);
+        response["facet_titles"] = titles;
+        response["facet_colors"] = colors;
         // A mac has no `journal` on its PATH, so the page names the journal app's
         // admin terminal wherever it asks the owner to run one.
         if cfg!(target_os = "macos") {
@@ -357,20 +359,26 @@ async fn stats_data(
     })
     .await
 }
-/// Facet display names, keyed by the same slug the stats corpus counts by.
-/// A missing or unreadable declaration is skipped, not fabricated — the
-/// client falls back to the raw slug when a title isn't in this map.
-fn facet_titles(root: &Path) -> Value {
+/// Facet display names and colors, keyed by the same slug the stats corpus
+/// counts by. A missing or unreadable declaration is skipped, not fabricated —
+/// the client falls back to the raw slug when a title isn't in its map, and to
+/// the chart's own colors when a color isn't.
+fn facet_titles_and_colors(root: &Path) -> (Value, Value) {
     let names = solstone_core_facets::list_declared_facet_names(root).unwrap_or_default();
     let mut titles = Map::new();
+    let mut colors = Map::new();
     for name in names {
-        if let Ok(Some(facet)) = solstone_core_facets::read_facet_declaration(root, &name)
-            && !facet.title.is_empty()
-        {
+        let Ok(Some(facet)) = solstone_core_facets::read_facet_declaration(root, &name) else {
+            continue;
+        };
+        if !facet.color.is_empty() {
+            colors.insert(name.clone(), json!(facet.color));
+        }
+        if !facet.title.is_empty() {
             titles.insert(name, json!(facet.title));
         }
     }
-    Value::Object(titles)
+    (Value::Object(titles), Value::Object(colors))
 }
 fn digits(value: &str, len: usize) -> bool {
     value.len() == len && value.bytes().all(|byte| byte.is_ascii_digit())

@@ -4404,7 +4404,7 @@ journal.window.network.free.pair.network.expiry = 那台设备需要在你的网
 
 journal.window.agents.permission.kind.social.label = 社交媒体
 
-journal.window.agents.permission.kind.social.description = 来自已连接的 Bluesky 和 Atmosphere 账户的公开帖子、回复、引用、转发、点赞和 Standard.site 文章，以及其中的附件。
+journal.window.agents.permission.kind.social.description = 来自你已添加的社交媒体（如 Bluesky、Facebook 或 LinkedIn）的帖子、文章、图像、附件、评论、回应（如点赞）、你的好友、个人资料信息和其他活动。其中包括当时未设为公开的内容，以及你以后添加的任何社交媒体。聊天属于消息权限，日程属于日历权限。
 
 journal.window.agents.activity.reason.read.social = 这个连接没有读取社交媒体的权限。
 

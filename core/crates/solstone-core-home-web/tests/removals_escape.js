@@ -1994,7 +1994,9 @@ async function groupRuns(source) {
     assert.strictEqual(posts(card, '/app/home/api/approve').length, 2, `${name}: nothing sent again`);
     assert(!going(card), `${name}: it is over`);
     const text = runSection(card);
-    assert(/it stopped because/.test(text), `${name}: says why`);
+    const reasons = ['refused', 'a start refused'].includes(name) ? ['refused'] : ['partial', 'unknown'];
+    assert(reasons.some(reason => text.includes(card.window.JournalI18n.renderHtml(
+      'journal.window.home.originals.group.stopped.' + reason))), `${name}: says why`);
     assert(text.includes(`${j.waiting.size} originals are left.`), `${name}: what is left comes from the list`);
     // One that ended held or unknown still keeps the journal from another.
     const offered = !['held', 'unknown'].includes(name);

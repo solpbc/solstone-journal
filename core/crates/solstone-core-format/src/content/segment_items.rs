@@ -165,6 +165,9 @@ pub fn chat_stream(stream: &str) -> bool {
 /// Whether everything on a stream is social media, whichever service it came
 /// from. Permissions, topics and prompts ask this; [`social_stream`] only names
 /// Bluesky's records.
+///
+/// ⚠ A source added here can be read by every agent the owner already allowed
+/// social media. Keep that permission's description true of it.
 pub fn social_source(stream: &str) -> bool {
     matches!(
         stream,

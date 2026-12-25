@@ -9480,7 +9480,7 @@
         label: rawJsonLabel(saved),
         raw: payload[1],
         hasText: texts.length > 0,
-        html: texts.map(text => `<pre>${escapeHtml(text)}</pre>`).join('') + (after ? renderScreenChunkMarkdown(after) : ''),
+        html: texts.map(text => `<pre tabindex="0">${escapeHtml(text)}</pre>`).join('') + (after ? renderScreenChunkMarkdown(after) : ''),
       };
     }
 

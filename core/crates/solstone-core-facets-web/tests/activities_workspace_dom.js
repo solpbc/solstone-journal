@@ -1498,6 +1498,61 @@ test('back to another activity closes a correction of the last one', async () =>
   assert.ok(env.panel().querySelector('.act-panel-title').textContent.includes('Review'));
 });
 
+test('an activity opened from the keyboard takes focus, and Escape gives it back', async () => {
+  const env = await createPage({ items: [activity(), activity(REVIEW)] });
+  const review = () => env.doc.querySelector('button.act-block[data-id="review"]');
+  const press = async (detail) => {
+    review().focus();
+    review().dispatchEvent({ type: 'click', bubbles: true, detail });
+    await settle();
+    assert.ok(env.panel().querySelector('.act-panel-title').textContent.includes('Review'));
+  };
+  await press(0);
+  same(env.doc.activeElement, env.panel());
+  env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  await settle();
+  same(env.doc.activeElement, review());
+  await press(1);
+  same(env.doc.activeElement, review(), 'the mouse leaves it on what was pressed');
+});
+
+test('Escape goes back to the activity in the facet it was opened from', async () => {
+  const env = await createPage({ items: [activity(), activity({ facet: 'home' })] });
+  const inHome = () => env.doc.querySelector('button.act-block[data-id="standup"][data-facet="home"]');
+  assert.ok(inHome());
+  inHome().focus();
+  inHome().dispatchEvent({ type: 'click', bubbles: true, detail: 0 });
+  await settle();
+  same(env.doc.activeElement, env.panel());
+  env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+  await settle();
+  same(env.doc.activeElement, inHome());
+});
+
+test('on a phone, Escape gives focus back once the page behind the sheet can take it', async () => {
+  const env = await createPage({ items: [activity(), activity(REVIEW)], narrow: true });
+  const review = () => env.doc.querySelector('button.act-block[data-id="review"]');
+  let behindIsOff = false;
+  env.win.ConveyModalLayer = { reconcile() { behindIsOff = false; } };
+  const elements = Object.getPrototypeOf(env.panel());
+  const { focus } = elements;
+  elements.focus = function focusUnlessOff(...args) {
+    if (!behindIsOff || env.panel().contains(this)) focus.apply(this, args);
+  };
+  try {
+    review().focus();
+    review().dispatchEvent({ type: 'click', bubbles: true, detail: 0 });
+    await settle();
+    same(env.doc.activeElement, env.panel());
+    behindIsOff = true;
+    env.doc.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {} });
+    await settle();
+    same(env.doc.activeElement, review());
+  } finally {
+    elements.focus = focus;
+  }
+});
+
 test('an answer doesn\'t take focus from where the owner has gone since', async () => {
   const env = await readyTo(CHANGES.hide);
   await CHANGES.hide.press(env);
@@ -1626,7 +1681,7 @@ test('activity media strip renders, removes with owner header and undo, moves, r
     return respond(200, { ...pictures, target_title });
   };
   const env = await createPage({
-    items: [primary, rival],
+    items: [primary, rival], narrow: true,
     url: `https://journal.example/app/activities/${DAY}#work/act-1`,
     post: async (req) => {
       if (failNext) {
@@ -1651,15 +1706,25 @@ test('activity media strip renders, removes with owner header and undo, moves, r
   assert.ok(section, 'media section rendered');
   assert.strictEqual(section.querySelector('[data-media-cue]'), null, 'undated material_reviewed omits earlier cue');
 
-  // Viewer removes external open link when dashboard lock toggles on.
+  // The original stays inside the dialog, and a lock restores the fitted view.
   env.win.solDashboardLock = { enabled: false };
   await env.click(section.querySelector('[data-media-open="0"]'));
   const dlg = env.doc.querySelector('#dashboard-lock-photo');
   assert.ok(dlg, 'in-page viewer dialog opened');
-  assert.ok(dlg.querySelector('[data-media-open-external]'), 'external link allowed while unlocked');
+  const frame = dlg.querySelector('.act-media-frame');
+  const size = dlg.querySelector('[data-media-size]');
+  await env.click(size);
+  assert.ok(frame.classList.contains('is-full'));
+  assert.ok(env.panel().querySelector('[data-activity-media]'), 'the sheet stays open behind the viewer');
+  await env.click(size);
+  assert.ok(!frame.classList.contains('is-full'));
+  await env.click(size);
+  size.focus();
   env.win.solDashboardLock = { enabled: true };
   env.win.dispatchEvent({ type: 'sol-dashboard-policy' });
-  assert.strictEqual(dlg.querySelector('[data-media-open-external]'), null, 'external link stripped when dashboard lock turns on');
+  assert.ok(env.doc.activeElement === dlg.querySelector('[data-media-viewer-close]'));
+  assert.strictEqual(dlg.querySelector('[data-media-size]'), null);
+  assert.ok(!frame.classList.contains('is-full'));
   await env.click(dlg.querySelector('[data-media-viewer-close]'));
 
   // Error on remove surfaces role="alert" without dropping the card.

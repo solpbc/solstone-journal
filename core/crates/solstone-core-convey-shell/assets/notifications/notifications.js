@@ -1612,7 +1612,12 @@
         loadList(null);
       }
       if (action === 'filter') {
+        // Keep a notice open while it becomes read in Unread, but don't
+        // carry a read selection over from All.
+        const selected = findItem(openId);
+        const dropSelection = !filterUnread && openId && (!selected || selected.read || selected.kind === 'test');
         filterUnread = true;
+        if (dropSelection) leave(false);
         pagesLoaded = 1;
         batchNote = null;
         loadList(null);

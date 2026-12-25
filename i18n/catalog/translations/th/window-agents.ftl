@@ -4404,7 +4404,7 @@ journal.window.network.free.pair.network.expiry = อุปกรณ์นั้
 
 journal.window.agents.permission.kind.social.label = โซเชียลมีเดีย
 
-journal.window.agents.permission.kind.social.description = โพสต์สาธารณะ การตอบกลับ โพสต์อ้างอิง รีโพสต์ การถูกใจ และบทความ Standard.site จากบัญชี Bluesky และ Atmosphere ที่เชื่อมต่อไว้ รวมถึงไฟล์แนบ
+journal.window.agents.permission.kind.social.description = โพสต์ บทความ รูปภาพ ไฟล์แนบ ความคิดเห็น การแสดงความรู้สึก คนรู้จักของคุณ ข้อมูลโปรไฟล์ และกิจกรรมอื่น ๆ จากโซเชียลมีเดียที่คุณเพิ่มไว้ เช่น Bluesky, Facebook หรือ LinkedIn รวมถึงเนื้อหาที่ไม่ได้เปิดให้ทุกคนเห็นในขณะนั้น และโซเชียลมีเดียใดก็ตามที่คุณเพิ่มในภายหลัง ส่วนแชตอยู่ภายใต้สิทธิ์ “ข้อความ” และกิจกรรมในปฏิทินอยู่ภายใต้สิทธิ์ “ปฏิทิน”
 
 journal.window.agents.activity.reason.read.social = การเชื่อมต่อนี้ไม่มีสิทธิ์อ่านโซเชียลมีเดีย
 

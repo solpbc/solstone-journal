@@ -4716,6 +4716,83 @@ fn a_screen_text_preview_starts_at_the_first_words() {
     assert_eq!(preview("plain words\n"), ["plain words"]);
 }
 
+/// A terminal opens with the same line on every screen, and one screen can be
+/// larger than other previews read. What it printed since comes first.
+#[test]
+fn a_terminal_preview_leads_with_what_was_printed() {
+    // Each screen is a window's id and name, its active pane's id, and its text.
+    type Screen<'a> = (&'a str, &'a str, &'a str, &'a str);
+    let preview = |sessions: &[&[Screen<'_>]]| {
+        let temporary = TempDir::new().unwrap();
+        let paths = (0..sessions.len())
+            .map(|session| {
+                temporary
+                    .path()
+                    .join(format!("tmux_{session}_screen.jsonl"))
+            })
+            .collect::<Vec<_>>();
+        for (path, screens) in paths.iter().zip(sessions) {
+            let rows = screens
+                .iter()
+                .enumerate()
+                .map(|(second, (window, name, pane, text))| {
+                    // More than most previews read, and little enough that a
+                    // terminal's read takes in every screen here.
+                    let padding = "\u{1b}[0m".repeat(5000);
+                    json!({"timestamp": second, "content": {"tmux": {
+                        "window": {"id": window, "name": name},
+                        "panes": [{"id": pane, "active": true,
+                            "content": format!("kites 40%{padding}\n{text}")}]}}})
+                    .to_string()
+                });
+            write_file(path, rows.collect::<Vec<_>>().join("\n"));
+        }
+        let mut lines = Vec::new();
+        super::preview::extract_screen_preview(
+            temporary.path(),
+            None,
+            &paths,
+            0,
+            1,
+            &mut lines,
+            &mut false,
+        );
+        let line = lines.into_iter().next().unwrap();
+        (line.text, line.offset_sec.unwrap())
+    };
+    let is = |text: &str, second| (text.to_owned(), second);
+
+    let printed: &[Screen<'_>] = &[
+        ("@0", "", "%0", "$ fly"),
+        ("@0", "", "%0", "$ fly\nthe line snapped"),
+    ];
+    assert_eq!(preview(&[printed]), is("the line snapped", 1));
+    // Another window's screen in between, or another pane's, is not what this
+    // one is compared with, even under the same name.
+    let elsewhere: &[Screen<'_>] = &[
+        ("@0", "sail", "%0", "$ fly"),
+        ("@1", "sail", "%1", "$ mend"),
+        ("@0", "sail", "%2", "$ wait"),
+        ("@0", "sail", "%0", "$ fly\nlanded"),
+    ];
+    assert_eq!(preview(&[elsewhere]), is("sail: landed", 3));
+    // A window that changes its name is still the same window.
+    let renamed: &[Screen<'_>] = &[
+        ("@0", "sail", "%0", "$ fly"),
+        ("@0", "kite", "%0", "$ fly\nlanded"),
+    ];
+    assert_eq!(preview(&[renamed]), is("kite: landed", 1));
+    // A count that moved is not a new line, and neither is a masked credential.
+    let nothing: &[Screen<'_>] = &[
+        ("@0", "", "%0", "9 up"),
+        ("@0", "", "%0", "10 up"),
+        ("@0", "", "%0", "10 up\n[sudo] password for kite:"),
+    ];
+    assert_eq!(preview(&[nothing]), is("kites 40%", 0));
+    // A session where nothing was printed gives way to one where something was.
+    assert_eq!(preview(&[nothing, printed]), is("the line snapped", 1));
+}
+
 /// The marks that dress saved screen text are not words. What only looks like
 /// one is.
 #[test]

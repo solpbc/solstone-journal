@@ -2471,6 +2471,10 @@ journal.window.facets.curation.facet.create.scope = part of your journal doesn't
 
 journal.window.facets.curation.list.items = { $preceding_items } and { $last_item }
 
+journal.window.facets.curation.answered.choice = you chose: { $choice }
+
+journal.window.facets.curation.answered.merged = merged into { $name }.
+
 journal.window.facets.curation.pair.combined.receipt = combined into one voice.
 
 journal.window.facets.curation.pair.confirm.action = combine voices
@@ -3749,7 +3753,7 @@ journal.window.home.originals.group.stopped.owner = you stopped it.
 
 journal.window.home.originals.group.stopped.partial = it stopped because one of these didn't go as planned.
 
-journal.window.home.originals.group.stopped.refused = it stopped because it couldn't start on the next ones. something else may be using these originals, like a backup or another tab.
+journal.window.home.originals.group.stopped.refused = couldn't start on the next set of originals. something else may be using these originals, like a backup or your journal open in another window.
 
 journal.window.home.originals.group.stopped.unknown = it stopped because it's unclear what happened to the last ones.
 
@@ -4756,6 +4760,16 @@ journal.window.map.count.day = { $quantity ->
 journal.window.map.count.night = { $quantity ->
     [one] { $count } night
    *[other] { $count } nights
+}
+
+journal.window.map.count.photo = { $quantity ->
+    [one] { $count } photo
+   *[other] { $count } photos
+}
+
+journal.window.map.count.photo.over = { $quantity ->
+    [one] { $count } photo over { $duration }
+   *[other] { $count } photos over { $duration }
 }
 
 journal.window.map.count.reading = { $quantity ->
@@ -13153,7 +13167,7 @@ journal.window.search.link.entity = open entity
 
 journal.window.search.link.map = open on the map
 
-journal.window.search.link.transcript = open transcript
+journal.window.search.link.transcript = open in memories
 
 journal.window.search.link.week = open that week →
 
@@ -13296,6 +13310,10 @@ journal.window.shared.app.visible.text.reference = reference:
 journal.window.shared.app.visible.text.server.reason = Server reason:
 
 journal.window.shared.app.visible.text.still.working = still working…
+
+journal.window.shared.app.timeout.waiting = no answer came back in { $seconds } seconds.
+
+journal.window.shared.app.timeout.stalled = the answer started, then nothing more came through for { $seconds } seconds.
 
 journal.window.shared.app.visible.text.time = time:
 
@@ -14916,7 +14934,7 @@ journal.window.support.report.automatic.disclosure = the journal does not send a
 
 journal.window.support.report.open = make a report
 
-journal.window.support.report.review.disclosure = make a report here, or use "report this" beside any error. you'll review everything before the journal opens the support website.
+journal.window.support.report.review.disclosure = make a report here. you'll review everything before the journal opens the support website.
 
 journal.window.support.requests.link = track requests
 
@@ -15170,11 +15188,11 @@ journal.window.thinking.chatgpt.training = on a personal ChatGPT plan, OpenAI ma
 
 journal.window.thinking.chatgpt.unlink.confirm.action = unlink account
 
-journal.window.thinking.chatgpt.unlink.confirm.body = pauses thinking and unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.
+journal.window.thinking.chatgpt.unlink.confirm.body = pauses thinking and unlinks your ChatGPT account right away, even if you stop before signing in again. use "sign out" instead to keep the link ready to sign back in.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = unlinks your ChatGPT account right away, even if you close the next sign-in tab. use "sign out" instead to keep the link ready to sign back in.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = unlinks your ChatGPT account right away, even if you stop before signing in again. use "sign out" instead to keep the link ready to sign back in.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = unlinks your ChatGPT account right away, even if you close the next sign-in tab.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = unlinks your ChatGPT account right away, even if you stop before signing in again.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = keep linked
 
@@ -15276,7 +15294,7 @@ journal.window.thinking.copy.changing = changing
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT no longer accepts this journal's sign-in. start over with ChatGPT.
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT opened in a new tab. sign in there, and this page carries on by itself.
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = sign in with ChatGPT. this page continues on its own once you sign in.
 
 journal.window.thinking.copy.check = Check
 
@@ -15458,7 +15476,7 @@ journal.window.thinking.copy.on = on
 
 journal.window.thinking.copy.on.needs.a.check = on, needs a check
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = open the ChatGPT tab again
+journal.window.thinking.copy.open.the.chatgpt.tab.again = open ChatGPT again
 
 journal.window.thinking.copy.open.the.services.portal = open the services portal
 
@@ -15658,7 +15676,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = you can try setup ag
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = your audio is transcribed on the service: sent over the verified channel, processed, and not kept. on while confidential processing is in use.
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = your browser blocked the ChatGPT tab. allow pop-ups for this page, then try again.
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = your browser blocked the ChatGPT sign-in page. allow pop-ups for this page, then try again.
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = your ChatGPT account no longer offers the model you picked. pick another.
 
@@ -30717,7 +30735,9 @@ journal.window.facets.activities.media.open.label.photo.described = open photo, 
 
 journal.window.facets.activities.media.open.label.screenshot.described = open screenshot, { $time }: { $description }
 
-journal.window.facets.activities.media.open.image = open full image
+journal.window.facets.activities.media.fit = fit to window
+
+journal.window.facets.activities.media.open.image = show full size
 
 journal.window.facets.activities.media.viewer.label.photo = photo viewer
 
@@ -32022,7 +32042,7 @@ journal.window.network.free.disable.confirm.closed = turn off private network? y
 journal.window.network.free.pair.local.closed.body = your journal is closed to devices on your network. open it to pair devices on the same wifi or VPN, or turn on private network to pair from anywhere.
 journal.window.network.free.pair.network.expiry = the device needs to be on your network (or your VPN) to pair. expires in { $remaining_time }.
 journal.window.agents.permission.kind.social.label = social media
-journal.window.agents.permission.kind.social.description = public posts, replies, quotes, reposts, likes and Standard.site articles from connected Bluesky and Atmosphere accounts, plus their attachments.
+journal.window.agents.permission.kind.social.description = posts, articles, pictures, attachments, comments, reactions, people you're connected with, profile details and other activity from social media you've added, like Bluesky, Facebook or LinkedIn. this includes things that weren't public, and any social media you add later. chats are covered by messages, and events by calendar.
 journal.window.agents.activity.reason.read.social = this connection does not have permission to read social media
 journal.window.sources.bluesky.activity.like = { $account } liked a post by { $subject }.
 journal.window.sources.bluesky.activity.repost = { $account } reposted a post by { $subject }.
@@ -32797,16 +32817,16 @@ journal.window.notifications.group.earlier = earlier
 
 journal.window.notifications.placeholder.title = select a notification
 
-journal.window.notifications.placeholder.body = nothing is marked read until you open it and it shows on screen.
+journal.window.notifications.placeholder.body = you can also mark notifications as read without opening them.
 
 journal.window.notifications.mark.all = { $count ->
-    [one] mark as read
+    [one] mark the unread notification as read
    *[other] mark all { $count } as read
 }
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] mark this one as read
-   *[other] mark these { $count } as read
+    [one] mark the unread notification shown here as read
+   *[other] mark the { $count } shown here as read
 }
 
 journal.window.notifications.settled = nothing left to do here.

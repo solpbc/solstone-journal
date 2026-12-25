@@ -1,12 +1,12 @@
 {
-  "description": "report review disclosure in the journal's support view.",
-  "context": "Journal window, support view. report review disclosure.",
+  "description": "Describe review before opening the support site.",
+  "context": "Support view introduction. Applies to the report made here.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "198b1750f8d796aa5e5363f0bec840ea53599bdae95432175166d02055e4c85a",
+  "source_revision": "bd0aaf1eae5872db15707c1f90519faee994042e64acf62d7e41eafa7d94d412",
   "max_length": 159,
   "risk": "consent",
   "auto_merge": false,

@@ -4606,7 +4606,7 @@ journal.window.network.free.pair.network.expiry = l’appareil doit être sur to
 
 journal.window.agents.permission.kind.social.label = réseaux sociaux
 
-journal.window.agents.permission.kind.social.description = publications publiques, réponses, citations, republications, mentions j’aime et articles Standard.site issus des comptes Bluesky et Atmosphere connectés, ainsi que leurs pièces jointes.
+journal.window.agents.permission.kind.social.description = publications, articles, images, pièces jointes, commentaires, réactions, tes relations, informations de profil et autres activités issues des réseaux sociaux que tu as ajoutés, comme Bluesky, Facebook ou LinkedIn. cela comprend ce qui n’était pas public, ainsi que tout réseau social que tu ajouteras plus tard. l’autorisation « messages » couvre les discussions et l’autorisation « calendrier » couvre les évènements.
 
 journal.window.agents.activity.reason.read.social = cette connexion n’a pas l’autorisation de lire les réseaux sociaux
 

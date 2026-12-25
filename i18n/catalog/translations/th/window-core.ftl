@@ -3119,7 +3119,7 @@ journal.window.search.link.entity = เปิดเอนทิตี
 
 journal.window.search.link.map = เปิดบนแผนที่
 
-journal.window.search.link.transcript = เปิดข้อความถอดเสียง
+journal.window.search.link.transcript = เปิดในความทรงจำ
 
 journal.window.search.link.week = เปิดสัปดาห์นั้น →
 

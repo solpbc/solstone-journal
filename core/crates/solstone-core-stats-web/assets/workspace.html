@@ -93,13 +93,11 @@
   margin-bottom: 1.5em;
 }
 
-@media (min-width: 1140px) {
-  .stats-grid:has(> .stat-card:nth-child(5):last-child) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
+#statsGridBlock {
+  container-type: inline-size;
 }
 
-@media (min-width: 600px) and (max-width: 1139px) {
+@media (min-width: 600px) {
   .stats-grid:has(> .stat-card:nth-child(5):last-child) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -108,6 +106,16 @@
   }
   .stats-grid:has(> .stat-card:nth-child(5):last-child) > .stat-card:nth-child(n+4) {
     grid-column: span 3;
+  }
+}
+
+/* Five in a row only where the widest figure fits its card. */
+@container (min-width: 1160px) {
+  .stats-grid:has(> .stat-card:nth-child(5):last-child) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .stats-grid:has(> .stat-card:nth-child(5):last-child) > .stat-card:nth-child(n) {
+    grid-column: auto;
   }
 }
 
