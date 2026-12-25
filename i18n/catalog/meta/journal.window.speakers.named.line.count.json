@@ -1,0 +1,30 @@
+{
+  "description": "Speakers view, a recording. How many of its lines have this person's name.",
+  "context": "Journal window. Speakers view, a recording. How many of its lines have this person's name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "c71971fefdf7c60013cde084ebc88ce8afcbb54867178d73f406a811e2b7c681",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  }
+}

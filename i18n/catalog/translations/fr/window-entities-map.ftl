@@ -114,102 +114,6 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 
 journal.window.entities.connections.you.calendar.latest = uniquement dans ton calendrier · date la plus récente : { $day }
 
-journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-        [one] { $moments } moment ensemble · derniers évènements ({ $day })
-        [many] { $moments } de moments ensemble · derniers évènements ({ $day })
-       *[other] { $moments } moments ensemble · derniers évènements ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-        [one] { $moments } moment ensemble · plus récent à proximité ({ $day })
-        [many] { $moments } de moments ensemble · plus récent à proximité ({ $day })
-       *[other] { $moments } moments ensemble · plus récent à proximité ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernière création ({ $day })
-        [many] { $moments } de moments ensemble · dernière création ({ $day })
-       *[other] { $moments } moments ensemble · dernière création ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernière trace : { $evidence_name } ({ $day })
-        [many] { $moments } de moments ensemble · dernière trace : { $evidence_name } ({ $day })
-       *[other] { $moments } moments ensemble · dernière trace : { $evidence_name } ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernier lien de parenté ({ $day })
-        [many] { $moments } de moments ensemble · dernier lien de parenté ({ $day })
-       *[other] { $moments } moments ensemble · dernier lien de parenté ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernier "connaît" ({ $day })
-        [many] { $moments } de moments ensemble · dernier "connaît" ({ $day })
-       *[other] { $moments } moments ensemble · dernier "connaît" ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernière mention ({ $day })
-        [many] { $moments } de moments ensemble · dernière mention ({ $day })
-       *[other] { $moments } moments ensemble · dernière mention ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernier échange de messages ({ $day })
-        [many] { $moments } de moments ensemble · dernier échange de messages ({ $day })
-       *[other] { $moments } moments ensemble · dernier échange de messages ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernier lien ({ $day })
-        [many] { $moments } de moments ensemble · dernier lien ({ $day })
-       *[other] { $moments } moments ensemble · dernier lien ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernière fois comme partie ({ $day })
-        [many] { $moments } de moments ensemble · dernière fois comme partie ({ $day })
-       *[other] { $moments } moments ensemble · dernière fois comme partie ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernier lien hiérarchique ({ $day })
-        [many] { $moments } de moments ensemble · dernier lien hiérarchique ({ $day })
-       *[other] { $moments } moments ensemble · dernier lien hiérarchique ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernier rendez-vous prévu ({ $day })
-        [many] { $moments } de moments ensemble · dernier rendez-vous prévu ({ $day })
-       *[other] { $moments } moments ensemble · dernier rendez-vous prévu ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernière conversation ({ $day })
-        [many] { $moments } de moments ensemble · dernière conversation ({ $day })
-       *[other] { $moments } moments ensemble · dernière conversation ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernière utilisation ({ $day })
-        [many] { $moments } de moments ensemble · dernière utilisation ({ $day })
-       *[other] { $moments } moments ensemble · dernière utilisation ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernier lien avec un lieu de travail ({ $day })
-        [many] { $moments } de moments ensemble · dernier lien avec un lieu de travail ({ $day })
-       *[other] { $moments } moments ensemble · dernier lien avec un lieu de travail ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-        [one] { $moments } moment ensemble · dernière collaboration ({ $day })
-        [many] { $moments } de moments ensemble · dernière collaboration ({ $day })
-       *[other] { $moments } moments ensemble · dernière collaboration ({ $day })
-    }
-
 journal.window.entities.copy.cards.empty = pas encore d’entité dans cette facette. marque d’une étoile plus bas celles à garder, ou ajoutes-en une toi-même.
 
 journal.window.entities.copy.conn.ambiguous = peut correspondre à plusieurs entités.
@@ -288,8 +192,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = 1 évènement en com
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = ce que contient ton journal
-
 journal.window.entities.copy.conn.source.words.calendar = évènements du calendrier
 
 journal.window.entities.copy.conn.source.words.co.presence = moments partagés
@@ -302,11 +204,7 @@ journal.window.entities.copy.conn.source.words.mention = conversation
 
 journal.window.entities.copy.conn.source.words.messaging = messages
 
-journal.window.entities.copy.conn.source.words.observation = ce que contient ton journal
-
 journal.window.entities.copy.conn.source.words.participation = éléments d’activité
-
-journal.window.entities.copy.conn.source.words.relation = ce que contient ton journal
 
 journal.window.entities.copy.conn.source.words.speaker = conversation
 
@@ -317,12 +215,6 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } d’après ton c
 journal.window.entities.copy.conn.with.you.eyebrow = avec toi
 
 journal.window.entities.copy.conn.with.you.failed = impossible de vérifier ton historique avec cette entité pour l’instant.
-
-journal.window.entities.copy.conn.with.you.summary = { $slot1 } moments ensemble · dernière trace : { $slot2 } ({ $slot3 })
-
-journal.window.entities.copy.conn.with.you.summary.one = 1 moment ensemble · dernière trace : { $slot1 } ({ $slot2 })
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = uniquement dans ton calendrier · date la plus récente : { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = les moments à l’origine de ce lien ›
 
@@ -577,8 +469,6 @@ journal.window.entities.copy.voice.remove.last.confirm = retirer le dernier éch
 journal.window.entities.copy.voice.remove.title = retirer cet échantillon de voix ?
 
 journal.window.entities.copy.voice.retry = réessayer
-
-journal.window.entities.copy.voice.sentence = phrase { $slot1 }
 
 journal.window.entities.curation.browse.bridge.add = ajouter des indices
 
@@ -2297,8 +2187,6 @@ journal.window.entities.voice.remove.last.body.unnamed = cela retire définitive
 journal.window.entities.voice.remove.last.title = retirer le dernier échantillon de voix de { $name } ?
 
 journal.window.entities.voice.remove.last.title.unnamed = retirer le dernier échantillon de voix de cette personne ?
-
-journal.window.entities.voice.sample.sentence = phrase { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = impossible de garder la paire à part. elle reste dans la liste.
 

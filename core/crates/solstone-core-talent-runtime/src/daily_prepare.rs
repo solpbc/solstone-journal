@@ -3,7 +3,7 @@
 
 //! Frozen, typed input to supported daily hook stages. Workers never rebuild it.
 
-use crate::morning_briefing::{Gap, coverage_preamble, gap_labels};
+use crate::morning_briefing::{BriefingInput, Gap, MorningBriefingPreState};
 use crate::{
     ExecutionContext, PreparedTalent, RuntimeOutcome, StageError,
     contract::{self, GateDecision, PrePostState, StageSpec},
@@ -103,10 +103,11 @@ pub fn freeze(
         }
     };
     attach_daily_location(&mut prepared, &mut state, context, &hook)?;
-    if let FrozenState::MorningBriefing(bs) = &mut state {
-        bs.gap_reasons = Some(std::mem::take(&mut prepared.briefing_gaps));
+    if let FrozenState::MorningBriefing(briefing) = &mut state
+        && let Some(input) = prepared.briefing.take()
+    {
+        briefing.gap_reasons = Some(input.gaps);
     }
-    prepared.config.remove("_briefing_inclusion");
     Ok(
         json!({"version":1,"prepared":{"name":prepared.name,"config":prepared.config},"hook":hook,"state":state}),
     )
@@ -154,194 +155,22 @@ fn attach_daily_location(
     });
     let rendered =
         render_location_part(&context.journal, &day).map_err(|error| failure(prepared, error))?;
-    let mut ordinary = crate::ordinary_text_parts(&prepared.config);
-    let (part, omitted) = if hook == "morning_briefing"
-        && matches!(state, FrozenState::MorningBriefing(_))
-    {
-        let activities = match state {
-            FrozenState::MorningBriefing(bs) => bs.activities.clone(),
-            _ => unreachable!(),
-        };
-
-        match fit_location_part(hook, &day, &rendered, &ordinary, prepared, state) {
-            Ok(res) => res,
-            Err(ref e) if e == "location coverage does not fit the input budget" => {
-                let mut curr_meta_str = prepared
-                    .config
-                    .get("briefing_metadata")
-                    .and_then(Value::as_str)
-                    .map(str::to_owned)
-                    .ok_or_else(|| {
-                        failure(prepared, "missing briefing_metadata in config".to_owned())
-                    })?;
-
-                let inclusion_arr = prepared
-                    .config
-                    .get("_briefing_inclusion")
-                    .and_then(Value::as_array)
-                    .ok_or_else(|| {
-                        failure(
-                            prepared,
-                            "briefing inclusion does not match activities".to_owned(),
-                        )
-                    })?;
-
-                if inclusion_arr.len() != activities.len() {
-                    return Err(failure(
-                        prepared,
-                        "briefing inclusion does not match activities".to_owned(),
-                    ));
-                }
-
-                let n = activities.len();
-                let mut include_activities = Vec::with_capacity(n);
-                let mut include_stories = Vec::with_capacity(n);
-
-                for (i, item) in inclusion_arr.iter().enumerate() {
-                    let Some(obj) = item.as_object() else {
-                        return Err(failure(
-                            prepared,
-                            "briefing inclusion does not match activities".to_owned(),
-                        ));
-                    };
-                    let facet = obj.get("facet").and_then(Value::as_str);
-                    let day = obj.get("day").and_then(Value::as_str);
-                    let id = obj.get("id").and_then(Value::as_str);
-                    let act_inc = obj.get("activity").and_then(Value::as_bool);
-                    let story_inc = obj.get("story").and_then(Value::as_bool);
-
-                    if facet != Some(&activities[i].facet)
-                        || day != Some(&activities[i].day)
-                        || id != Some(&activities[i].id)
-                    {
-                        return Err(failure(
-                            prepared,
-                            "briefing inclusion does not match activities".to_owned(),
-                        ));
-                    }
-                    let (Some(act_inc), Some(story_inc)) = (act_inc, story_inc) else {
-                        return Err(failure(
-                            prepared,
-                            "briefing inclusion does not match activities".to_owned(),
-                        ));
-                    };
-                    include_activities.push(act_inc);
-                    include_stories.push(story_inc);
-                }
-
-                loop {
-                    let story_to_drop = (0..n).rev().find(|&i| {
-                        include_activities[i]
-                            && include_stories[i]
-                            && activities[i].story_body.is_some()
-                    });
-
-                    let (drop_idx, is_story_drop) = if let Some(idx) = story_to_drop {
-                        (idx, true)
-                    } else if let Some(idx) = (0..n).rev().find(|&i| include_activities[i]) {
-                        (idx, false)
-                    } else {
-                        return Err(failure(
-                            prepared,
-                            "prepared request does not fit the floor input budget".to_owned(),
-                        ));
-                    };
-
-                    let prev_digest = crate::morning_briefing::render_digest_activities(
-                        &activities,
-                        &include_activities,
-                        &include_stories,
-                    );
-
-                    let ordinary_has_prev = crate::ordinary_text_parts(&prepared.config)
-                        .iter()
-                        .any(|p| p.contains(&prev_digest));
-                    if !ordinary_has_prev {
-                        return Err(failure(
-                            prepared,
-                            "ordinary text does not contain activity_digest".to_owned(),
-                        ));
-                    }
-
-                    if is_story_drop {
-                        include_stories[drop_idx] = false;
-                    } else {
-                        include_activities[drop_idx] = false;
-                        include_stories[drop_idx] = false;
-                    }
-                    prepared
-                        .briefing_gaps
-                        .retain(|gap| !matches!(gap, Gap::Activities { .. } | Gap::Stories { .. }));
-                    prepared
-                        .briefing_gaps
-                        .extend(crate::morning_briefing::omission_gaps(
-                            &activities,
-                            &include_activities,
-                            &include_stories,
-                        ));
-
-                    let new_digest = crate::morning_briefing::render_digest_activities(
-                        &activities,
-                        &include_activities,
-                        &include_stories,
-                    );
-
-                    for field in ["prompt", "user_instruction", "transcript"] {
-                        if let Some(Value::String(text)) = prepared.config.get_mut(field) {
-                            *text = text.replace(&prev_digest, &new_digest);
-                        }
-                    }
-
-                    let new_preamble =
-                        coverage_preamble(prepared.briefing_language(), &prepared.briefing_gaps);
-                    let mut meta_val: Value =
-                        serde_json::from_str(&curr_meta_str).map_err(|e| {
-                            failure(prepared, format!("invalid briefing_metadata JSON: {e}"))
-                        })?;
-                    let meta_obj = meta_val.as_object_mut().ok_or_else(|| {
-                        failure(prepared, "briefing_metadata must be an object".to_owned())
-                    })?;
-                    meta_obj.insert("gaps".into(), json!(gap_labels(&prepared.briefing_gaps)));
-                    meta_obj.insert("coverage_preamble".into(), Value::String(new_preamble));
-                    let new_meta_str = serde_json::to_string_pretty(&meta_obj).map_err(|e| {
-                        failure(
-                            prepared,
-                            format!("failed to serialize briefing_metadata: {e}"),
-                        )
-                    })?;
-
-                    for field in ["prompt", "user_instruction", "transcript"] {
-                        if let Some(Value::String(text)) = prepared.config.get_mut(field) {
-                            *text = text.replace(&curr_meta_str, &new_meta_str);
-                        }
-                    }
-                    prepared.config.insert(
-                        "briefing_metadata".into(),
-                        Value::String(new_meta_str.clone()),
-                    );
-                    if let FrozenState::MorningBriefing(bs) = state {
-                        bs.values.insert(
-                            "briefing_metadata".into(),
-                            Value::String(new_meta_str.clone()),
-                        );
-                    }
-                    curr_meta_str = new_meta_str;
-
-                    ordinary = crate::ordinary_text_parts(&prepared.config);
-                    match fit_location_part(hook, &day, &rendered, &ordinary, prepared, state) {
-                        Ok(res) => break res,
-                        Err(ref e) if e == "location coverage does not fit the input budget" => {
-                            continue;
-                        }
-                        Err(e) => return Err(failure(prepared, e)),
-                    }
-                }
-            }
-            Err(e) => return Err(failure(prepared, e)),
+    let label = location_label(hook, &day);
+    let has_text = !crate::ordinary_text_parts(&prepared.config).is_empty();
+    let mut briefing = match state {
+        FrozenState::MorningBriefing(briefing) => {
+            let input = prepared.briefing.take().ok_or_else(|| {
+                failure(prepared, "the briefing's day was never written".to_owned())
+            })?;
+            Some((briefing, input))
         }
-    } else {
-        fit_location_part(hook, &day, &rendered, &ordinary, prepared, state)
-            .map_err(|error| failure(prepared, error))?
+        _ => None,
+    };
+    let (part, omitted) = match &mut briefing {
+        Some((briefing, input)) => {
+            fit_briefing_location(prepared, briefing, input, &label, &rendered)?
+        }
+        None => fit_location_part(prepared, &label, &rendered),
     };
     let second = daily_location_fingerprint(&context.journal, &day)
         .map_err(|error| failure(prepared, error.to_string()))?;
@@ -355,9 +184,7 @@ fn attach_daily_location(
         "_daily_location_fingerprint".to_owned(),
         Value::String(second),
     );
-    if !ordinary.is_empty()
-        && let Some(text) = part
-    {
+    if has_text && let Some(text) = part {
         prepared
             .config
             .insert("_daily_location_text".to_owned(), Value::String(text));
@@ -368,91 +195,55 @@ fn attach_daily_location(
             Value::Number(omitted.into()),
         );
     }
-    if hook == "morning_briefing"
-        && let FrozenState::MorningBriefing(bs) = state
-    {
-        let old_meta_str = prepared
-            .config
-            .get("briefing_metadata")
-            .and_then(Value::as_str)
-            .map(str::to_owned)
-            .ok_or_else(|| failure(prepared, "missing briefing_metadata in config".to_owned()))?;
-
-        let ordinary_contains_old = crate::ordinary_text_parts(&prepared.config)
-            .iter()
-            .any(|p| p.contains(&old_meta_str));
-        if !ordinary_contains_old {
-            return Err(failure(
-                prepared,
-                "ordinary text does not contain briefing_metadata".to_owned(),
-            ));
+    if let Some((briefing, mut input)) = briefing {
+        input.write(&mut prepared.config, briefing, omitted);
+        if let Some(metadata) = prepared.config.get("briefing_metadata") {
+            briefing
+                .values
+                .insert("briefing_metadata".into(), metadata.clone());
         }
-
-        let mut metadata: Value = serde_json::from_str(&old_meta_str)
-            .map_err(|e| failure(prepared, format!("invalid briefing_metadata JSON: {e}")))?;
-        let obj = metadata
-            .as_object_mut()
-            .ok_or_else(|| failure(prepared, "briefing_metadata must be an object".to_owned()))?;
-
-        if omitted > 0 {
-            prepared
-                .briefing_gaps
-                .push(Gap::Location { count: omitted });
-        }
-        let new_preamble = coverage_preamble(prepared.briefing_language(), &prepared.briefing_gaps);
-        obj.insert(
-            "gaps".to_owned(),
-            json!(gap_labels(&prepared.briefing_gaps)),
-        );
-        obj.insert("coverage_preamble".to_owned(), Value::String(new_preamble));
-        let new_meta_str = serde_json::to_string_pretty(&obj).map_err(|e| {
-            failure(
-                prepared,
-                format!("failed to serialize briefing_metadata: {e}"),
-            )
-        })?;
-
-        for field in ["prompt", "user_instruction", "transcript"] {
-            if let Some(Value::String(text)) = prepared.config.get_mut(field) {
-                *text = text.replace(&old_meta_str, &new_meta_str);
-            }
-        }
-
-        prepared.config.insert(
-            "briefing_metadata".to_owned(),
-            Value::String(new_meta_str.clone()),
-        );
-        bs.values
-            .insert("briefing_metadata".into(), Value::String(new_meta_str));
-
-        use solstone_core_local::generate::compute_input_budget;
-        let max_output_tokens = prepared
-            .config
-            .get("max_output_tokens")
-            .and_then(Value::as_u64)
-            .and_then(|tokens| u32::try_from(tokens).ok())
-            .unwrap_or(0);
-        let floor_budget = compute_input_budget(
-            max_output_tokens,
-            solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
-        );
-        let schema_tokens = prepared
-            .config
-            .get("json_schema")
-            .map(|s| solstone_core_tokens::count(&s.to_string()))
-            .unwrap_or(0);
-        let total_text_tokens: u32 = crate::model_text_parts(&prepared.config)
-            .iter()
-            .map(|part| solstone_core_tokens::count(part))
-            .sum();
-        if total_text_tokens + schema_tokens > floor_budget {
-            return Err(failure(
-                prepared,
-                "prepared request does not fit the floor input budget".to_owned(),
-            ));
+        prepared.briefing = Some(input);
+        let text_tokens = count_tokens(&crate::model_text_parts(&prepared.config));
+        if text_tokens + schema_tokens(prepared) > floor_budget(prepared) {
+            return Err(briefing_does_not_fit(prepared));
         }
     }
     Ok(())
+}
+
+fn briefing_does_not_fit(prepared: &PreparedTalent) -> RuntimeOutcome {
+    failure(
+        prepared,
+        "prepared request does not fit the floor input budget".to_owned(),
+    )
+}
+
+fn count_tokens(parts: &[String]) -> u32 {
+    parts.iter().fold(0u32, |total, text| {
+        total.saturating_add(solstone_core_tokens::count(text))
+    })
+}
+
+fn schema_tokens(prepared: &PreparedTalent) -> u32 {
+    prepared
+        .config
+        .get("json_schema")
+        .map_or(0, |schema| solstone_core_tokens::count(&schema.to_string()))
+}
+
+/// What a request may hold at the journal's smallest window, so every thinking
+/// backend gets the same one.
+pub(crate) fn floor_budget(prepared: &PreparedTalent) -> u32 {
+    let max_output_tokens = prepared
+        .config
+        .get("max_output_tokens")
+        .and_then(Value::as_u64)
+        .and_then(|tokens| u32::try_from(tokens).ok())
+        .unwrap_or(0);
+    solstone_core_local::generate::compute_input_budget(
+        max_output_tokens,
+        solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
+    )
 }
 
 fn render_location_part(journal: &std::path::Path, day: &str) -> Result<String, String> {
@@ -473,140 +264,58 @@ fn location_label(hook: &str, day: &str) -> String {
     }
 }
 
+/// Location fills the room left beside the talent's own input.
 fn fit_location_part(
-    hook: &str,
-    day: &str,
-    rendered: &str,
-    ordinary: &[String],
     prepared: &PreparedTalent,
-    state: &FrozenState,
-) -> Result<(Option<String>, u32), String> {
-    use solstone_core_local::generate::compute_input_budget;
-    let max_output_tokens = prepared
-        .config
-        .get("max_output_tokens")
-        .and_then(Value::as_u64)
-        .and_then(|tokens| u32::try_from(tokens).ok())
-        .unwrap_or(0);
-    // Location fills the room left beside the talent's own input at the
-    // journal's smallest window, so every thinking backend gets the same request.
-    let budget = compute_input_budget(
-        max_output_tokens,
-        solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
+    label: &str,
+    rendered: &str,
+) -> (Option<String>, u32) {
+    let ordinary_tokens = count_tokens(&crate::ordinary_text_parts(&prepared.config));
+    let room = floor_budget(prepared).saturating_sub(ordinary_tokens);
+    if room == 0 {
+        return (None, clip_location_part(label, rendered, 0).1);
+    }
+    let (part, omitted) = clip_location_to_room(label, rendered, room);
+    debug_assert!(
+        part.as_ref()
+            .is_none_or(|text| solstone_core_tokens::count(text) <= room)
     );
+    (part, omitted)
+}
 
-    if hook != "morning_briefing" || !matches!(state, FrozenState::MorningBriefing(_)) {
-        let ordinary_tokens = ordinary.iter().fold(0u32, |total, text| {
-            total.saturating_add(solstone_core_tokens::count(text))
-        });
-        let room = budget.saturating_sub(ordinary_tokens);
-        let label = location_label(hook, day);
-        if room == 0 {
-            return Ok((None, clip_location_part(&label, rendered, 0).1));
+/// Location fills the room left beside the briefing, which says what was left
+/// out. The day is cut further when even that doesn't fit.
+fn fit_briefing_location(
+    prepared: &mut PreparedTalent,
+    briefing: &MorningBriefingPreState,
+    input: &mut BriefingInput,
+    label: &str,
+    rendered: &str,
+) -> Result<(Option<String>, u32), RuntimeOutcome> {
+    let total = clip_location_part(label, rendered, 0).1;
+    // Hold room for saying that every entry is left out, the longest it can be.
+    let notice = Gap::Location { count: total }.label();
+    let budget = floor_budget(prepared)
+        .saturating_sub(schema_tokens(prepared))
+        .saturating_sub(solstone_core_tokens::count(&notice));
+    let room = loop {
+        input.write(&mut prepared.config, briefing, total);
+        let used = count_tokens(&crate::ordinary_text_parts(&prepared.config));
+        if let Some(room) = budget.checked_sub(used) {
+            break room;
         }
-        let (part, omitted) = clip_location_to_room(&label, rendered, room);
-        debug_assert!(
-            part.as_ref()
-                .is_none_or(|text| solstone_core_tokens::count(text) <= room)
-        );
-        return Ok((part, omitted));
-    }
-
-    let schema_tokens = prepared
-        .config
-        .get("json_schema")
-        .map(|s| solstone_core_tokens::count(&s.to_string()))
-        .unwrap_or(0);
-    let ordinary_tokens = ordinary.iter().fold(0u32, |total, text| {
-        total.saturating_add(solstone_core_tokens::count(text))
-    });
-    let room = budget
-        .saturating_sub(ordinary_tokens)
-        .saturating_sub(schema_tokens);
-
-    let total = u32::try_from(
-        rendered
-            .split_inclusive('\n')
-            .filter(|line| line.starts_with("- "))
-            .count(),
-    )
-    .unwrap_or(u32::MAX);
-
-    if total == 0 {
-        let label = location_label(hook, day);
-        let (part, omitted) = clip_location_part(&label, rendered, 0);
-        return Ok((part, omitted));
-    }
-
-    let worst_gap = Gap::Location { count: total };
-    let worst_notice = worst_gap.label();
-    let old_meta_str = prepared
-        .config
-        .get("briefing_metadata")
-        .and_then(Value::as_str)
-        .ok_or_else(|| "missing briefing_metadata in config".to_owned())?;
-    let mut meta_val: Value = serde_json::from_str(old_meta_str)
-        .map_err(|e| format!("invalid briefing_metadata JSON: {e}"))?;
-    let meta_obj = meta_val
-        .as_object_mut()
-        .ok_or_else(|| "briefing_metadata must be an object".to_owned())?;
-
-    let mut worst_gaps = prepared.briefing_gaps.clone();
-    worst_gaps.push(worst_gap);
-    let worst_preamble = coverage_preamble(prepared.briefing_language(), &worst_gaps);
-    meta_obj.insert("gaps".into(), json!(gap_labels(&worst_gaps)));
-    meta_obj.insert("coverage_preamble".into(), Value::String(worst_preamble));
-    let worst_meta_str = serde_json::to_string_pretty(&meta_obj)
-        .map_err(|e| format!("failed to serialize briefing_metadata: {e}"))?;
-
-    let worst_ordinary_tokens = ordinary.iter().fold(0u32, |sum, part| {
-        if part.contains(old_meta_str) {
-            let replaced = part.replace(old_meta_str, &worst_meta_str);
-            sum.saturating_add(solstone_core_tokens::count(&replaced))
-        } else {
-            sum.saturating_add(solstone_core_tokens::count(part))
-        }
-    });
-    let meta_growth = if ordinary.iter().any(|p| p.contains(old_meta_str)) {
-        worst_ordinary_tokens.saturating_sub(ordinary_tokens)
-    } else {
-        solstone_core_tokens::count(&worst_meta_str)
-            .saturating_sub(solstone_core_tokens::count(old_meta_str))
-    };
-    let notice_tokens = solstone_core_tokens::count(&worst_notice);
-    let needed = notice_tokens + meta_growth;
-
-    if room < needed {
-        return Err("location coverage does not fit the input budget".to_owned());
-    }
-
-    let observation_room = room.saturating_sub(needed);
-
-    let label = location_label(hook, day);
-    let (part, omitted) = if observation_room == 0 {
-        (Some(worst_notice), total)
-    } else {
-        let (clipped_part, omitted) = clip_location_to_room(&label, rendered, observation_room);
-        if omitted == total {
-            (Some(worst_notice), total)
-        } else if omitted > 0 {
-            let actual_notice = Gap::Location { count: omitted }.label();
-            let text = if let Some(mut existing) = clipped_part {
-                if !existing.ends_with('\n') {
-                    existing.push('\n');
-                }
-                existing.push_str(&actual_notice);
-                existing
-            } else {
-                actual_notice
-            };
-            (Some(text), omitted)
-        } else {
-            (clipped_part, 0)
+        if !input.cut(briefing) {
+            return Err(briefing_does_not_fit(prepared));
         }
     };
-
-    Ok((part, omitted))
+    let (part, omitted) = clip_location_to_room(label, rendered, room);
+    if omitted == 0 {
+        return Ok((part, 0));
+    }
+    let notice = Gap::Location { count: omitted }.label();
+    // Kept lines end in a line break, except a day's last, which is never kept
+    // when something is left out.
+    Ok((Some(part.unwrap_or_default() + &notice), omitted))
 }
 
 /// Keep the longest prefix of whole observation lines that fits `room` tokens
@@ -882,6 +591,7 @@ fn capture_owner_expectations(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::morning_briefing::{Kept, coverage_preamble};
     fn write(root: &std::path::Path, rel: &str, text: &str) {
         let path = root.join(rel);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -1788,7 +1498,7 @@ mod tests {
     #[test]
     fn morning_briefing_drops_removable_activity_to_fit_location_coverage() {
         // The German line is a little longer, so its activity is shorter.
-        for (language, words) in LANGUAGES.into_iter().zip([31344, 31304]) {
+        for (language, words) in LANGUAGES.into_iter().zip([31343, 31303]) {
             check_morning_briefing_drops_removable_activity(language, words);
         }
     }
@@ -1966,7 +1676,7 @@ mod tests {
         solstone_core_facets::create_facet(root.path(), "a", "A", "", "", "", None).unwrap();
         solstone_core_facets::create_facet(root.path(), "b", "B", "", "", "", None).unwrap();
 
-        let desc_a = " a".repeat(30733);
+        let desc_a = " a".repeat(30732);
         let story_s = " s".repeat(493);
         let story_t = " t".repeat(493);
 
@@ -2099,31 +1809,10 @@ mod tests {
             "### A must appear before ### B in emitted ordinary text"
         );
 
-        let inclusion = probe_talent
-            .config
-            .get("_briefing_inclusion")
-            .and_then(Value::as_array)
-            .expect("_briefing_inclusion must be present on probe talent");
-        assert_eq!(inclusion.len(), 2, "_briefing_inclusion must have 2 slots");
+        // The two share an id, so what is kept goes by place in the list.
         assert_eq!(
-            inclusion[0],
-            json!({
-                "facet": "a",
-                "day": LOCATION_DAY,
-                "id": "anticipated_meeting_090000_1001",
-                "activity": true,
-                "story": true,
-            })
-        );
-        assert_eq!(
-            inclusion[1],
-            json!({
-                "facet": "b",
-                "day": LOCATION_DAY,
-                "id": "anticipated_meeting_090000_1001",
-                "activity": true,
-                "story": false,
-            })
+            probe_talent.briefing.as_ref().unwrap().kept,
+            [Kept::Whole, Kept::WithoutStory]
         );
 
         let packet = freeze(talent, &context).expect("freeze must succeed");
@@ -2206,10 +1895,6 @@ mod tests {
         assert!(
             thawed.config.get("_daily_location_omitted").is_none(),
             "_daily_location_omitted must be absent"
-        );
-        assert!(
-            thawed.config.get("_briefing_inclusion").is_none(),
-            "_briefing_inclusion must be absent"
         );
 
         let final_text_tokens: u32 = model_parts
@@ -2423,6 +2108,81 @@ mod tests {
         let packet = freeze(prepared, &context).unwrap();
         let (thawed, _) = thaw(&packet).unwrap();
         (crate::model_text_parts(&thawed.config), thawed.config)
+    }
+
+    #[test]
+    fn a_briefing_at_the_limit_is_the_same_request_for_every_model() {
+        let long = "a-long-model-name/".repeat(17);
+        for places in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            // Places count from this day on.
+            location_journal(root.path(), if places { LOCATION_DAY } else { "20270101" });
+            solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            let activity = json!({"id":"a","title":"Activity","start":"09:00","story":{"body":" b".repeat(400)}});
+            write(
+                root.path(),
+                &format!("facets/work/activities/{LOCATION_DAY}.jsonl"),
+                &format!("{activity}\n"),
+            );
+            let context = ExecutionContext {
+                journal: root.path().to_owned(),
+            };
+            let ask = |model: &str, filler: usize| {
+                let mut talent = prepared(
+                    "morning_briefing",
+                    LOCATION_DAY,
+                    json!({
+                        "model": model,
+                        "user_instruction": " a".repeat(filler),
+                        "prompt": "$activity_digest\n$briefing_metadata",
+                    }),
+                );
+                let PrePostState::MorningBriefing(mut state) =
+                    crate::morning_briefing::build(&mut talent, &context).unwrap()
+                else {
+                    panic!("not a briefing")
+                };
+                state.generated = "2026-10-02T02:00:00".to_owned();
+                let state = PrePostState::MorningBriefing(state);
+                crate::morning_briefing::apply_prompt_override(&mut talent, &state).unwrap();
+                let PrePostState::MorningBriefing(state) = state else {
+                    unreachable!()
+                };
+                attach_daily_location(
+                    &mut talent,
+                    &mut FrozenState::MorningBriefing(state),
+                    &context,
+                    "morning_briefing",
+                )
+                .unwrap();
+                let left_out = talent
+                    .briefing
+                    .unwrap()
+                    .gaps
+                    .iter()
+                    .any(|gap| matches!(gap, Gap::Stories { .. } | Gap::Location { .. }));
+                (left_out, crate::model_text_parts(&talent.config))
+            };
+            // The fullest request that still holds everything.
+            let (mut fits, mut over) = (0, 32_000);
+            while over - fits > 1 {
+                let middle = (fits + over) / 2;
+                if ask("m", middle).0 {
+                    over = middle;
+                } else {
+                    fits = middle;
+                }
+            }
+            for filler in [fits, over] {
+                let (left_out, text) = ask("m", filler);
+                assert_eq!(left_out, filler == over);
+                assert_eq!(ask(&long, filler), (left_out, text.clone()));
+                let text = text.concat();
+                assert!(text.contains(r#""model": "solstone""#), "{text}");
+                assert!(!text.contains(&long));
+            }
+        }
     }
 
     #[test]
@@ -2675,15 +2435,8 @@ mod tests {
     fn a_large_whole_first_observation_that_fits_is_not_discarded() {
         let talent = prepared("entities:entity_suggest", LOCATION_DAY, json!({}));
         let rendered = format!("# location\n\n- {}\n", "長".repeat(3500));
-        let (part, omitted) = fit_location_part(
-            "entities:entity_suggest",
-            LOCATION_DAY,
-            &rendered,
-            &["ordinary".into()],
-            &talent,
-            &FrozenState::None,
-        )
-        .expect("fit");
+        let label = location_label("entities:entity_suggest", LOCATION_DAY);
+        let (part, omitted) = fit_location_part(&talent, &label, &rendered);
         let part = part.expect("a complete observation fits the 16 KiB and request budgets");
         assert!(part.len() <= LOCATION_PART_BYTE_CAP);
         assert!(part.ends_with(&format!("- {}\n", "長".repeat(3500))));

@@ -362,6 +362,12 @@
     return render('journal.window.shared.date.format.source.unknown');
   }
 
+  // The same label, or nothing where it would say that the source is unknown.
+  function formatKnownStreamLabel(stream) {
+    const label = formatStreamLabel(stream);
+    return label === window.JournalI18n.render('journal.window.shared.date.format.source.unknown') ? '' : label;
+  }
+
   // Reads the table. Resolves true when the read answered (complete or
   // partial), false when it failed or took longer than LABELS_READ_LIMIT_MS;
   // never rejects. Concurrent callers share one read.
@@ -678,6 +684,7 @@
     namedMonth: formatNamedMonth,
     eraseArgs,
     stream: formatStreamLabel,
+    knownStream: formatKnownStreamLabel,
     streamSays: streamLabelSays,
     installStreamLabels,
     beginStreamLabels,

@@ -255,70 +255,6 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 
 journal.window.entities.connections.you.calendar.latest = hanya di kalender Anda · terbaru { $day }
 
-journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: acara ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: di sekitar ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: dibuat ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: { $evidence_name } ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: keluarga ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: mengenal ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: disebutkan ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: berkirim pesan ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: terkait ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: terlibat dalam ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: melapor kepada ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: dijadwalkan ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: berbicara ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: menggunakan ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: bekerja di ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-       *[other] { $moments } momen bersama · terbaru: bekerja dengan ({ $day })
-    }
-
 journal.window.entities.copy.cards.empty = belum ada entitas di faset ini. beri bintang pada apa pun di bawah yang ingin Anda pertahankan, atau tambahkan sendiri.
 
 journal.window.entities.copy.conn.ambiguous = ini mungkin cocok dengan lebih dari satu entitas.
@@ -397,8 +333,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = 1 acara bersama · {
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = yang disimpan jurnal Anda
-
 journal.window.entities.copy.conn.source.words.calendar = acara kalender
 
 journal.window.entities.copy.conn.source.words.co.presence = momen bersama
@@ -411,11 +345,7 @@ journal.window.entities.copy.conn.source.words.mention = percakapan
 
 journal.window.entities.copy.conn.source.words.messaging = pesan
 
-journal.window.entities.copy.conn.source.words.observation = yang disimpan jurnal Anda
-
 journal.window.entities.copy.conn.source.words.participation = item aktivitas
-
-journal.window.entities.copy.conn.source.words.relation = yang disimpan jurnal Anda
 
 journal.window.entities.copy.conn.source.words.speaker = percakapan
 
@@ -426,12 +356,6 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } hanya dari kalen
 journal.window.entities.copy.conn.with.you.eyebrow = bersama Anda
 
 journal.window.entities.copy.conn.with.you.failed = baru saja tidak dapat memeriksa riwayat Anda sendiri dengan entitas ini.
-
-journal.window.entities.copy.conn.with.you.summary = { $slot1 } momen bersama · terbaru: { $slot2 } ({ $slot3 })
-
-journal.window.entities.copy.conn.with.you.summary.one = 1 momen bersama · terbaru: { $slot1 } ({ $slot2 })
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = hanya di kalender Anda · terbaru { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = momen di balik ini ›
 
@@ -686,8 +610,6 @@ journal.window.entities.copy.voice.remove.last.confirm = hapus sampel terakhir
 journal.window.entities.copy.voice.remove.title = hapus sampel suara ini?
 
 journal.window.entities.copy.voice.retry = coba lagi
-
-journal.window.entities.copy.voice.sentence = kalimat { $slot1 }
 
 journal.window.entities.curation.browse.bridge.add = tambahkan petunjuk
 
@@ -2134,8 +2056,6 @@ journal.window.entities.voice.remove.last.title = hapus sampel suara terakhir { 
 journal.window.entities.voice.remove.last.title.unnamed = hapus sampel suara terakhir orang ini?
 
 journal.window.entities.voice.removed.done = sampel suara dihapus.
-
-journal.window.entities.voice.sample.sentence = kalimat { $sentence_id }
 
 journal.window.entities.voice.stop = hentikan sampel
 

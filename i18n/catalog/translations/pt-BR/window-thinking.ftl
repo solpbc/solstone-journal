@@ -952,8 +952,6 @@ journal.window.speakers.heading.no.audio.sources = nenhuma fonte de áudio
 
 journal.window.speakers.heading.no.sentences.to.review = nenhuma frase para revisar
 
-journal.window.speakers.heading.no.speakers.found = nenhuma pessoa que falou foi encontrada
-
 journal.window.speakers.known.all.samples = { $samples_quantity ->
     [one] { $samples } amostra
     [many] todas as { $samples } de amostras
@@ -1376,13 +1374,9 @@ journal.window.speakers.visible.text.couldn.t.load.audio.the.file = não foi pos
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = não foi possível carregar este áudio
 
-journal.window.speakers.visible.text.failed.to.load.speakers = Falha ao carregar quem falou
-
 journal.window.speakers.visible.text.loading = carregando…
 
 journal.window.speakers.visible.text.loading.new.voices = carregando vozes sem nome…
-
-journal.window.speakers.visible.text.loading.speakers = carregando vozes…
 
 journal.window.speakers.visible.text.needs.review = precisa de revisão
 
@@ -1497,8 +1491,6 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting = nenhuma v
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = nenhuma voz sem nome está esperando. verifique de novo quando quiser.
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = ainda não há segmentos com quem falou neste dia
-
-journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = nenhuma voz foi detectada neste segmento
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = nenhuma pessoa que falou foi descoberta hoje
 

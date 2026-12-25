@@ -640,6 +640,7 @@ window.CUR_COPY = CUR_COPY;
   // One card asks one thing. One name and one possible match is a yes or a no;
   // one name and several matches is which of them; several names have a box each
   // and stay on the list when it isn't ticked.
+  const NAMES_ASKED = 10;
   function ambiguityGroupHtml(group) {
     const candidates = group.candidates || [];
     const families = new Map();
@@ -648,7 +649,11 @@ window.CUR_COPY = CUR_COPY;
       if (!families.has(q)) families.set(q, []);
       families.get(q).push(m);
     });
-    const names = Array.from(families, ([normalized, members]) => ({name: String(members[0].query || normalized), members}));
+    const everyName = Array.from(families, ([normalized, members]) => ({name: String(members[0].query || normalized), members}));
+    // A long list is asked a few names at a time, and every answer is about
+    // the ones on the card. The rest wait for the card's next turn.
+    const names = everyName.slice(0, NAMES_ASKED);
+    const waiting = everyName.length - names.length;
     const only = candidates.length === 1 ? candidates[0] : null;
     const several = names.length > 1;
     const match = ['candidate_name', String(only?.name ?? '')];
@@ -687,11 +692,12 @@ window.CUR_COPY = CUR_COPY;
       return html && `<div>${several ? `<p class="curation-body">${escapeHtml(name)}</p>` : ''}${html}</div>`;
     }).join('');
     return `
-      <article class="curation-item" data-curation-item data-kind="ambiguity_group" data-group-key="${escapeHtml(key)}" data-revision="${escapeHtml(group.revision)}">
+      <article class="curation-item" data-curation-item data-kind="ambiguity_group" data-waiting="${waiting}" data-group-key="${escapeHtml(key)}" data-revision="${escapeHtml(group.revision)}">
         <p class="curation-body" id="${escapeHtml(questionId)}"${several ? '' : ` ${memberIds(names[0]?.members || [])}`}>${question}</p>
         ${several ? `<div class="curation-names" role="group" aria-labelledby="${escapeHtml(questionId)}">
           ${names.map(({name, members}) => `<label class="curation-select"><span class="curation-tap-target"><input type="checkbox" data-action="ambiguity-family-select" ${memberIds(members)}></span><span class="curation-body">${escapeHtml(name)}</span></label>`).join('')}
         </div>
+        ${waiting ? `<p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.waiting', curationCount(waiting, undefined, 'waiting'))}</p>` : ''}
         <p class="curation-group-hint">${window.JournalI18n.renderHtml('journal.window.facets.curation.ambiguity.unticked')}</p>` : ''}
         <div class="curation-actions${only && !several ? ' curation-actions--even' : ''}" role="group" aria-labelledby="${escapeHtml(questionId)}">
           ${choices}
@@ -1721,7 +1727,7 @@ window.CUR_COPY = CUR_COPY;
       const ticked = tickedNames(card);
       const memberIds = memberIdsOf(ticked.length ? ticked : [card.querySelector('[data-member-ids]')]);
       const resolvedQuestions = ticked.length || 1;
-      const remainingQuestions = card.querySelectorAll('[data-member-ids]').length - resolvedQuestions;
+      const remainingQuestions = card.querySelectorAll('[data-member-ids]').length + Number(card.dataset.waiting) - resolvedQuestions;
       const candidateName = button.dataset.candidateName || '';
       // A 400 can be the journal finding this very choice already made.
       answer(button, [memberIds], () => ({

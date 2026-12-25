@@ -95,8 +95,8 @@ pub struct PreparedTalent {
     pub config: Map<String, Value>,
     transaction: Option<transactions::Input>,
     preview_language: Option<PreviewLanguage>,
-    briefing_gaps: Vec<morning_briefing::Gap>,
-    briefing_language: Option<String>,
+    /// Set once a morning briefing's day is written into its request.
+    briefing: Option<morning_briefing::BriefingInput>,
     diagnostic_locale: Option<String>,
     /// Bound to the exact loaded text, before sparse notes or request fitting.
     pub(crate) passage_layout: Option<([u8; 32], solstone_core_transcripts::TranscriptLayout)>,
@@ -132,12 +132,6 @@ struct PreviewLanguage {
 }
 
 impl PreparedTalent {
-    fn briefing_language(&self) -> &str {
-        self.briefing_language
-            .as_deref()
-            .unwrap_or(solstone_core_window_catalog::ENGLISH)
-    }
-
     fn diagnostic_locale(&self) -> &str {
         self.diagnostic_locale
             .as_deref()
@@ -163,8 +157,7 @@ impl PreparedTalent {
             config,
             transaction: None,
             preview_language: None,
-            briefing_gaps: Vec::new(),
-            briefing_language: None,
+            briefing: None,
             diagnostic_locale: None,
             passage_layout: None,
             topic_input_kinds: None,
@@ -2462,6 +2455,9 @@ fn native_generate_request(prepared: &PreparedTalent) -> Result<GenerateRequest,
     })
 }
 
+/// The fields of a talent's config that hold its request's text.
+const TEXT_FIELDS: [&str; 3] = ["user_instruction", "transcript", "prompt"];
+
 pub fn apply_template_vars(config: &mut Map<String, Value>, values: &Map<String, Value>) {
     let mut vars = BTreeMap::new();
     for (key, value) in values {
@@ -2469,7 +2465,7 @@ pub fn apply_template_vars(config: &mut Map<String, Value>, values: &Map<String,
         vars.insert(key.clone(), value.clone());
         vars.insert(python_capitalize(key), python_capitalize(&value));
     }
-    for field in ["user_instruction", "transcript", "prompt"] {
+    for field in TEXT_FIELDS {
         if let Some(Value::String(value)) = config.get_mut(field) {
             *value = solstone_core_talent_cli::safe_substitute(value, &vars);
         }
@@ -5735,9 +5731,14 @@ mod tests {
             {"text":"Prepare for today's meeting","source_id":"sol://calendar/meeting"},
             {"text":"Yesterday's audio is still processing","source_id":"sol://chronicle/20251231/audio"}
         ]);
-        let model_output =
-            json!({"metadata":{},"yesterday":[],"needs_attention":attention,"reading":[]})
-                .to_string();
+        fs::create_dir_all(context.journal.join("config")).unwrap();
+        fs::write(
+            context.journal.join("config/journal.json"),
+            r#"{"providers":{"active":{"provider":"test","model":"prepared-model"}}}"#,
+        )
+        .unwrap();
+        let briefing = |model: &str| json!({"metadata":{"model":model},"yesterday":[],"needs_attention":attention,"reading":[]});
+        let model_output = briefing("solstone").to_string();
         let client =
             OneShotClient::at_path(test_support::one_shot_stub(root.path(), &model_output));
         let output_path = context.journal.join("briefing.json");
@@ -5757,11 +5758,7 @@ mod tests {
             panic!("briefing did not finish")
         };
         let result: Value = serde_json::from_str(&output).unwrap();
-        assert_eq!(result["needs_attention"], attention);
-        assert_eq!(
-            result,
-            serde_json::from_str::<Value>(&model_output).unwrap()
-        );
+        assert_eq!(result, briefing("prepared-model"));
         assert_eq!(fs::read_to_string(output_path).unwrap(), output);
         assert_eq!(fs::read(&historical_path).unwrap(), historical.as_bytes());
     }

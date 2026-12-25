@@ -542,6 +542,9 @@ fn hydrate_one_voice_sample_playback(
                 {
                     duration_s = Some(end - start);
                 }
+                end_s = end_s.or_else(|| {
+                    next_line_start(rows.iter().map(|row| &row.value), offset_s?, segment_key)
+                });
             }
         }
     }
@@ -564,6 +567,18 @@ pub fn row_playback_range(row: &Value, segment_key: &str) -> (Option<f64>, Optio
         compute_row_field_offset(row, "start", segment_key),
         compute_row_field_offset(row, "end", segment_key),
     )
+}
+
+/// Where the line after `start` begins, in seconds. Older transcripts keep no
+/// end for a line, so this is where its sound stops being its own.
+pub fn next_line_start<'a>(
+    rows: impl Iterator<Item = &'a Value>,
+    start: f64,
+    segment_key: &str,
+) -> Option<f64> {
+    rows.filter_map(|row| compute_row_field_offset(row, "start", segment_key))
+        .filter(|next| *next > start)
+        .min_by(f64::total_cmp)
 }
 
 fn compute_row_field_offset(value: &Value, field: &str, segment_key: &str) -> Option<f64> {
@@ -1032,6 +1047,9 @@ pub(crate) mod tests {
             "{\"created_at\": 1}\n",
             "{\"sentence_id\": 1, \"text\": \"first spoken line\", \"timing\": {\"start\": 4.5, \"end\": 7.25}}\n",
             "{\"sentence_id\": 2, \"text\": \"second line\", \"start\": \"14:30:10\", \"end\": \"14:30:14\"}\n",
+            "{\"sentence_id\": 3, \"text\": \"an older line\", \"start\": \"14:30:20\"}\n",
+            "{\"sentence_id\": 4, \"text\": \"in the same second\", \"start\": \"14:30:20\"}\n",
+            "{\"sentence_id\": 5, \"text\": \"the last line\", \"start\": \"14:30:26\"}\n",
         );
         fs::write(seg_dir.join("audio.jsonl"), transcript).unwrap();
         fs::write(seg_dir.join("audio.flac"), b"fake-flac").unwrap();
@@ -1095,5 +1113,15 @@ pub(crate) mod tests {
         assert!(out[2].removed);
         assert!(out[2].audio_url.is_none());
         assert!(out[2].text.is_none());
+
+        // A line kept with no end stops where the next one starts.
+        let older = [3, 5].map(|id| {
+            let mut sample = samples[0].clone();
+            sample["sentence_id"] = json!(id);
+            sample
+        });
+        let out = hydrate_voice_samples_playback(root, &older);
+        assert_eq!((out[0].offset_s, out[0].end_s), (Some(20.0), Some(26.0)));
+        assert_eq!((out[1].offset_s, out[1].end_s), (Some(26.0), None));
     }
 }

@@ -718,6 +718,13 @@ fn clone_error(err: &SpeechPackError) -> SpeechPackError {
     }
 }
 
+/// What [`HostSpeechPackManager::admit_demand`] does once a claim is durable.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum AfterClaim {
+    StartTransfer,
+    LeaveToHost,
+}
+
 type ClaimantMap = BTreeMap<JournalScope, BTreeMap<String, BTreeMap<String, BTreeSet<String>>>>;
 
 #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
@@ -740,7 +747,7 @@ struct ManagerShared {
     active_jobs: Mutex<HashMap<(String, String), Arc<ActiveJob>>>,
     worker_threads: Mutex<Vec<thread::JoinHandle<()>>>,
     shutting_down: AtomicBool,
-    #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
+    #[cfg(feature = "runtime-fetch-test")]
     after_spawn_hook: Mutex<Option<Arc<dyn Fn() + Send + Sync>>>,
     #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
     job_write_observer: Mutex<Option<JobWriteObserver>>,
@@ -785,7 +792,7 @@ impl HostSpeechPackManager {
                 active_jobs: Mutex::new(HashMap::new()),
                 worker_threads: Mutex::new(Vec::new()),
                 shutting_down: AtomicBool::new(false),
-                #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
+                #[cfg(feature = "runtime-fetch-test")]
                 after_spawn_hook: Mutex::new(None),
                 #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
                 job_write_observer: Mutex::new(None),
@@ -1047,7 +1054,36 @@ impl HostSpeechPackManager {
         )
     }
 
-    /// Non-blocking first-use automatic demand admission.
+    /// Non-blocking first-use automatic demand: admit it, then start or join the transfer.
+    ///
+    /// For a long-lived host. A process that may exit before a transfer finishes uses
+    /// [`claim_demand`](Self::claim_demand).
+    pub fn ensure_demand(
+        &self,
+        demand: &PackDemand,
+        intent: JournalSpeechIntent,
+        claimant_id: &str,
+    ) -> HostPackSnapshot {
+        self.admit_demand(demand, intent, claimant_id, AfterClaim::StartTransfer)
+    }
+
+    /// Admit automatic demand exactly as [`ensure_demand`](Self::ensure_demand) does, but leave
+    /// the transfer to a long-lived host.
+    ///
+    /// For an eligible demand, saves THIS journal's claim and pending target digest, and a host's
+    /// next reconcile starts the transfer. If the save fails, the snapshot can read the same as
+    /// a success, so a caller that needs to know checks for the pending claim. An already sealed
+    /// generation is bound locally. Never creates a job or a thread and never uses the network.
+    pub fn claim_demand(
+        &self,
+        demand: &PackDemand,
+        intent: JournalSpeechIntent,
+        claimant_id: &str,
+    ) -> HostPackSnapshot {
+        self.admit_demand(demand, intent, claimant_id, AfterClaim::LeaveToHost)
+    }
+
+    /// The one admission path for automatic demand.
     ///
     /// Evaluates all admission gates (`intent.opted_out`, `intent.auto_download`,
     /// `metered`, `low_disk`, `target_unsupported`, already-`Ready`, corrupt/future
@@ -1056,13 +1092,15 @@ impl HostSpeechPackManager {
     /// When the exact target generation is already sealed on disk locally (e.g.
     /// from another journal or sibling language), binds THIS journal's durable
     /// claim under `install.lock` with zero network traffic (even on a metered
-    /// network). Otherwise synchronously commits THIS journal's durable claim
-    /// and spawns/attaches a non-blocking background transfer job.
-    pub fn ensure_demand(
+    /// network). Otherwise synchronously commits THIS journal's durable claim, and only
+    /// then, for [`AfterClaim::StartTransfer`], spawns/attaches a non-blocking background
+    /// transfer job.
+    fn admit_demand(
         &self,
         demand: &PackDemand,
         intent: JournalSpeechIntent,
         claimant_id: &str,
+        after_claim: AfterClaim,
     ) -> HostPackSnapshot {
         let metered = self.shared.metered_provider.metered_state();
         let metered_supported = self.shared.metered_provider.metered_detection_supported();
@@ -1176,7 +1214,7 @@ impl HostSpeechPackManager {
         }
 
         // All admission gates passed: register claimant idempotently, synchronously
-        // commit THIS journal's durable claim + pending target digest BEFORE spawning.
+        // commit THIS journal's durable claim + pending target digest BEFORE any transfer.
         self.register_claimant_in_memory(demand, claimant_id);
         let Ok(_op_epoch) = self.commit_pending_claim(
             demand,
@@ -1188,19 +1226,19 @@ impl HostSpeechPackManager {
             return self.probe(demand, intent);
         };
 
-        let _job = self.spawn_or_attach_background_job(
-            demand.clone(),
-            descriptor.clone(),
-            digest,
-            JobOrigin::AutomaticDemand,
-        );
-
-        #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
-        self.invoke_after_spawn_hook();
+        if after_claim == AfterClaim::StartTransfer {
+            let _job = self.spawn_or_attach_background_job(
+                demand.clone(),
+                descriptor.clone(),
+                digest,
+                JobOrigin::AutomaticDemand,
+            );
+        }
 
         // Project strictly from the atomic persisted claim + linearized in-process job map:
-        // if the worker is still running this reports Downloading + operation_id; if it
-        // already published or failed fast before probe(), this returns the true terminal state.
+        // if a transfer is running this reports Downloading + operation_id; if it already
+        // published or failed fast before probe(), this returns the true terminal state; if
+        // none was started, the claim alone reads as not installed yet.
         self.probe(demand, intent)
     }
 
@@ -1278,9 +1316,6 @@ impl HostSpeechPackManager {
             digest,
             JobOrigin::ExplicitInstall,
         );
-
-        #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
-        self.invoke_after_spawn_hook();
 
         // Project strictly from atomic persisted claim + linearized active_jobs so a fast
         // publish or fast failure before probe() never fabricates phantom Downloading / operation_id.
@@ -3078,28 +3113,31 @@ impl HostSpeechPackManager {
         origin: JobOrigin,
     ) -> Arc<ActiveJob> {
         let (job, is_owner) = self.get_or_create_active_job(&descriptor.family_id, &digest, origin);
-        if !is_owner {
-            return job;
+        if is_owner {
+            let shared = Arc::clone(&self.shared);
+            let scope = self.scope.clone();
+            let job_bg = Arc::clone(&job);
+            let digest_bg = digest.clone();
+            let handle = thread::spawn(move || {
+                let _ = Self::run_install_job_and_finalize(
+                    Arc::clone(&shared),
+                    scope,
+                    &demand,
+                    &descriptor,
+                    &digest_bg,
+                    Arc::clone(&job_bg),
+                );
+            });
+            self.shared
+                .worker_threads
+                .lock()
+                .expect("lock workers")
+                .push(handle);
         }
-        let shared = Arc::clone(&self.shared);
-        let scope = self.scope.clone();
-        let job_bg = Arc::clone(&job);
-        let digest_bg = digest.clone();
-        let handle = thread::spawn(move || {
-            let _ = Self::run_install_job_and_finalize(
-                Arc::clone(&shared),
-                scope,
-                &demand,
-                &descriptor,
-                &digest_bg,
-                Arc::clone(&job_bg),
-            );
-        });
-        self.shared
-            .worker_threads
-            .lock()
-            .expect("lock workers")
-            .push(handle);
+
+        #[cfg(feature = "runtime-fetch-test")]
+        self.invoke_after_spawn_hook();
+
         job
     }
 
@@ -3337,8 +3375,9 @@ impl HostSpeechPackManager {
         }
     }
 
-    #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
-    pub(crate) fn set_after_spawn_hook(&self, hook: Option<Arc<dyn Fn() + Send + Sync>>) {
+    /// Test-only: run `hook` each time a caller launches or attaches to a transfer job.
+    #[cfg(feature = "runtime-fetch-test")]
+    pub fn set_after_spawn_hook(&self, hook: Option<Arc<dyn Fn() + Send + Sync>>) {
         *self
             .shared
             .after_spawn_hook
@@ -3346,7 +3385,7 @@ impl HostSpeechPackManager {
             .expect("lock after_spawn_hook") = hook;
     }
 
-    #[cfg(all(test, feature = "full-tests", feature = "runtime-fetch-test"))]
+    #[cfg(feature = "runtime-fetch-test")]
     fn invoke_after_spawn_hook(&self) {
         let hook = self
             .shared

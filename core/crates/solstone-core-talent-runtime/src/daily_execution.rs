@@ -959,29 +959,174 @@ mod tests {
         (context, identity, json!({"name":"morning_briefing","day":"20260101","lock_token":"attempt-1","evidence_revision":"E","contract_digest":"contract"}).as_object().unwrap().clone())
     }
 
+    const BRIEFING: &str = "chronicle/20260101/talents/morning_briefing.json";
+
+    fn briefing_reply(model: &str) -> String {
+        json!({
+            "metadata": {"generated":"2026-01-02T03:00:00","model":model,"sources":{"segments":0},"gaps":[],"coverage_preamble":"All there."},
+            "yesterday": ["Searchable blueberry breakfast"],
+            "needs_attention": [],
+        })
+        .to_string()
+    }
+
+    /// A day's briefing that has its reply and isn't published yet. Its request
+    /// was prepared for `model` and called it `asked`.
+    fn replied_briefing(
+        root: &Path,
+        asked: &str,
+        model: &str,
+        reply: &str,
+    ) -> (ExecutionContext, DailyUnitIdentity, Map<String, Value>) {
+        let (context, identity, request) = fixture(root, true);
+        let mut record = load_daily_unit_record(&context.journal, &identity)
+            .unwrap()
+            .unwrap();
+        let packet = record.frozen_packet.as_mut().unwrap();
+        let config = &mut packet["prepared"]["config"];
+        config["output"] = json!("json");
+        config["output_path"] = json!(context.journal.join(BRIEFING));
+        config["_daily_artifact_before"] = json!({(BRIEFING):null});
+        config["model"] = json!(model);
+        let metadata = json!({"generated":"2026-01-02T03:00:00","model":asked,"sources":{"segments":0},"gaps":[],"coverage_preamble":"All there."});
+        config["briefing_metadata"] = json!(format!("{metadata:#}"));
+        record.packet_digest = Some(crate::daily_prepare::packet_digest(packet));
+        record.generated_result.as_mut().unwrap()["response"] = json!(reply);
+        save_daily_unit_record(&context.journal, &record).unwrap();
+        (context, identity, request)
+    }
+
+    #[test]
+    fn a_new_briefing_is_asked_with_one_name_and_saved_with_its_own() {
+        use solstone_core_generate::{ClientError, ContentPart, GenerateRequest, GenerateResponse};
+        let root = tempfile::tempdir().unwrap();
+        let (context, identity, request) = fixture(root.path(), false);
+        let config = json!({
+            "day":"20260101", "type":"generate", "max_output_tokens":1024, "output":"json",
+            "output_path":context.journal.join(BRIEFING), "hook":{"pre":"morning_briefing"},
+            "model":"prepared-model", "provider":"test", "prompt":"$briefing_metadata",
+        });
+        let prepared = PreparedTalent::new(
+            "morning_briefing".to_owned(),
+            config.as_object().unwrap().clone(),
+        );
+        let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+        let mut record = load_daily_unit_record(&context.journal, &identity)
+            .unwrap()
+            .unwrap();
+        record.packet_digest = Some(crate::daily_prepare::packet_digest(&packet));
+        record.frozen_packet = Some(packet);
+        save_daily_unit_record(&context.journal, &record).unwrap();
+        // Copies the metadata it was sent, as the prompt asks.
+        let generate = |asked: &GenerateRequest| -> Result<GenerateResponse, ClientError> {
+            let Some(ContentPart::Text { text }) = asked.contents.last() else {
+                panic!("{:?}", asked.contents)
+            };
+            let metadata: Value = serde_json::from_str(text).unwrap();
+            assert_eq!(metadata["model"], "solstone");
+            let reply = json!({"metadata":metadata,"yesterday":[],"needs_attention":[]});
+            let response =
+                crate::test_support::generated_response_value(&reply.to_string(), Value::Null);
+            Ok(solstone_core_generate::decode_one_shot_response(&response.to_string()).unwrap())
+        };
+        let RuntimeOutcome::Finished { output, .. } =
+            execute(request, &context, &generate, &mut Vec::new())
+        else {
+            panic!("the briefing was not published")
+        };
+        let saved = fs::read_to_string(context.journal.join(BRIEFING)).unwrap();
+        assert_eq!(saved, output);
+        let saved: Value = serde_json::from_str(&saved).unwrap();
+        assert_eq!(saved["metadata"]["model"], "prepared-model");
+    }
+
+    #[test]
+    fn a_resumed_briefing_names_the_model_it_was_prepared_for() {
+        let long = "m".repeat(300);
+        for (model, clipped, saved) in [
+            ("test-model", false, "test-model"),
+            ("test-model", true, "test-model"),
+            (&long, false, &long[..120]),
+        ] {
+            let root = tempfile::tempdir().unwrap();
+            let reply = briefing_reply("solstone");
+            let (context, identity, request) =
+                replied_briefing(root.path(), "solstone", model, &reply);
+            // The settings moved on while the briefing waited.
+            fs::create_dir_all(context.journal.join("config")).unwrap();
+            fs::write(
+                context.journal.join("config/journal.json"),
+                r#"{"providers":{"active":{"provider":"test","model":"newer-model"}}}"#,
+            )
+            .unwrap();
+            let mut expected: Value = serde_json::from_str(&briefing_reply(saved)).unwrap();
+            if clipped {
+                let mut record = load_daily_unit_record(&context.journal, &identity)
+                    .unwrap()
+                    .unwrap();
+                record.generated_result.as_mut().unwrap()["input_budget"] =
+                    json!({"clipped":true,"dropped_entries":2,"dropped_chars":30});
+                save_daily_unit_record(&context.journal, &record).unwrap();
+                expected["partial_input"] = json!({"dropped_entries":2,"dropped_chars":30});
+            }
+            let absent_generate = OneShotClient::at_path(root.path().join("not-installed"));
+            let RuntimeOutcome::Finished { output, .. } =
+                execute(request, &context, &absent_generate, &mut Vec::new())
+            else {
+                panic!("the briefing was not published")
+            };
+            assert_eq!(output, expected.to_string());
+            assert_eq!(
+                fs::read_to_string(context.journal.join(BRIEFING)).unwrap(),
+                output
+            );
+            let record = load_daily_unit_record(&context.journal, &identity)
+                .unwrap()
+                .unwrap();
+            let retained = record.generated_result.unwrap();
+            assert_eq!(retained["output"], output);
+            assert_eq!(retained["response"], reply);
+        }
+    }
+
     #[test]
     fn interrupted_output_requires_a_matching_after_image_and_a_complete_checkpoint() {
+        check_interrupted_briefing(
+            "solstone",
+            &briefing_reply("solstone"),
+            &briefing_reply("test-model"),
+        );
+        // A request frozen before every briefing asked for the same name. Its
+        // reply is saved as it came, spacing and wrong name included.
+        let older = briefing_reply("another-model").replace(":", ": ");
+        check_interrupted_briefing("test-model", &older, &older);
+    }
+
+    fn check_interrupted_briefing(asked: &str, reply: &str, saved: &str) {
         use crate::daily_recovery::finish_interrupted;
         use crate::writers::daily;
         use solstone_core_journal_io as io;
         use solstone_core_system::daily_coverage::{CoverageState, UnitCoverage};
+        let relative = BRIEFING;
+        let published = tempfile::tempdir().unwrap();
+        let (context, _, request) = replied_briefing(published.path(), asked, "test-model", reply);
+        let absent_generate = OneShotClient::at_path(published.path().join("not-installed"));
+        let outcome = execute(request, &context, &absent_generate, &mut Vec::new());
+        assert!(
+            matches!(outcome, RuntimeOutcome::Finished { .. }),
+            "{outcome:?}"
+        );
+        let after = fs::read(context.journal.join(relative)).unwrap();
+        assert_eq!(std::str::from_utf8(&after).unwrap(), saved);
+
         let root = tempfile::tempdir().unwrap();
-        let (context, id, _) = fixture(root.path(), true);
+        let (context, id, _) = replied_briefing(root.path(), asked, "test-model", reply);
         let journal = &context.journal;
+        let target = journal.join(relative);
         let mut record = io::observe_daily_unit_record(journal, &id)
             .unwrap()
             .unwrap();
-        let relative = "chronicle/20260101/talents/morning_briefing.json";
-        let target = journal.join(relative);
-        let after = br#"{"yesterday":["Searchable blueberry breakfast"],"needs_attention":[]}"#;
-        let packet = record.frozen_packet.as_mut().unwrap();
-        packet["prepared"]["config"]["output_path"] = json!(target);
-        packet["prepared"]["config"]["output"] = json!("json");
-        packet["prepared"]["config"]["_daily_artifact_before"] = json!({(relative):null});
-        record.packet_digest = Some(crate::daily_prepare::packet_digest(packet));
-        record.generated_result.as_mut().unwrap()["response"] =
-            json!(std::str::from_utf8(after).unwrap());
-        let action = daily::bind_output_action(journal, &target, after.to_vec(), true).unwrap();
+        let action = daily::bind_output_action(journal, &target, after.clone(), true).unwrap();
         record.receipts.push(json!({"kind":"owner_action","action_id":daily::action_key(0,&action).unwrap(),"token":"attempt-1","state":"started"}));
         record.action_plan = Some(json!({"actions":[action],"no_output":false}));
         io::save_daily_unit_record(journal, &record).unwrap();
@@ -1000,7 +1145,7 @@ mod tests {
         fs::write(&target, b"my edit").unwrap();
         assert!(!finish_interrupted(journal, &unit, &|| Ok(())));
         assert_eq!(fs::read(&target).unwrap(), b"my edit");
-        fs::write(&target, after).unwrap();
+        fs::write(&target, &after).unwrap();
         let file = io::daily_unit_record_path(journal, &id);
         let original = fs::read(&file).unwrap();
         let mut raw: Value = serde_json::from_slice(&original).unwrap();

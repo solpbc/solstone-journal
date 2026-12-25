@@ -2371,8 +2371,6 @@ journal.window.speakers.heading.no.audio.sources = 没有音频来源
 
 journal.window.speakers.heading.no.sentences.to.review = 没有待检查的句子
 
-journal.window.speakers.heading.no.speakers.found = 找不到说话人
-
 journal.window.speakers.known.count.sample.one = { $count }{ $slot1 }个样本
 
 journal.window.speakers.known.count.sample.other = { $count }{ $slot1 }个样本
@@ -2633,13 +2631,9 @@ journal.window.speakers.visible.text.couldn.t.load.audio.the.file = 无法加载
 
 journal.window.speakers.visible.text.couldn.t.load.this.audio = 无法加载这段音频
 
-journal.window.speakers.visible.text.failed.to.load.speakers = 加载说话人失败
-
 journal.window.speakers.visible.text.loading = 正在加载…
 
 journal.window.speakers.visible.text.loading.new.voices = 正在加载未命名的声音…
-
-journal.window.speakers.visible.text.loading.speakers = 正在加载说话人…
 
 journal.window.speakers.visible.text.needs.review = 待检查
 
@@ -2724,8 +2718,6 @@ journal.window.speakers.window.explanation.no.new.voices.are.waiting = 没有等
 journal.window.speakers.window.explanation.no.new.voices.are.waiting.check = 没有等待处理的未命名声音。你可以随时再次检查。
 
 journal.window.speakers.window.explanation.no.speaker.segments.found.for.this = 这一天还没有找到说话人段
-
-journal.window.speakers.window.explanation.no.speaker.voices.were.detected.in = 这段内容里没有检测到人声
 
 journal.window.speakers.window.explanation.no.speakers.discovered.today = 今天没有发现说话人
 

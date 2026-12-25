@@ -3,6 +3,8 @@
 
 //! Morning-briefing pre-hook.
 
+use std::borrow::Cow;
+
 use jiff::Timestamp;
 use jiff::civil::Date;
 use serde_json::{Map, Value, json};
@@ -111,11 +113,7 @@ pub fn build(
         prepared.skip_locale(),
         &day,
         analysis_day,
-        prepared
-            .config
-            .get("model")
-            .and_then(Value::as_str)
-            .unwrap_or("unknown"),
+        configured_model(&prepared.config),
         context,
     )
     .map_err(|error| RuntimeOutcome::Skipped {
@@ -143,133 +141,170 @@ pub fn apply_prompt_override(
         ));
     };
 
-    let max_output_tokens = prepared
-        .config
-        .get("max_output_tokens")
-        .and_then(Value::as_u64)
-        .and_then(|tokens| u32::try_from(tokens).ok())
-        .unwrap_or(0);
-    let floor_budget = solstone_core_local::generate::compute_input_budget(
-        max_output_tokens,
-        solstone_core_local::plan::LOCAL_MIN_CONTEXT_TOKENS,
-    );
+    let floor_budget = crate::daily_prepare::floor_budget(prepared);
     let schema_tokens = match prepared.config.get("json_schema") {
         Some(Value::String(s)) => solstone_core_tokens::count(s),
         Some(val) => solstone_core_tokens::count(&val.to_string()),
         None => 0,
     };
 
-    let n = briefing_state.activities.len();
-    let mut include_stories = vec![true; n];
-    let mut include_activities = vec![true; n];
-
-    let measure = |inc_acts: &[bool], inc_stories: &[bool]| -> (Map<String, Value>, u32) {
-        let mut current_gaps = briefing_state.gap_reasons.clone().unwrap_or_default();
-        current_gaps.extend(omission_gaps(
-            &briefing_state.activities,
-            inc_acts,
-            inc_stories,
-        ));
-
-        let mut values = briefing_state.values.clone();
-        let digest_text =
-            render_digest_activities(&briefing_state.activities, inc_acts, inc_stories);
-        let metadata = json!({
-            "generated": briefing_state.generated,
-            "model": briefing_state.model,
-            "sources": briefing_state.counts,
-            "gaps": gap_labels(&current_gaps),
-            "coverage_preamble": coverage_preamble(briefing_state.language(), &current_gaps),
-        });
-        values.insert("activity_digest".into(), Value::String(digest_text));
-        values.insert(
-            "briefing_metadata".into(),
-            Value::String(serde_json::to_string_pretty(&metadata).unwrap_or_default()),
-        );
-
-        let mut config_clone = prepared.config.clone();
-        apply_template_vars(&mut config_clone, &values);
-
-        let text_tokens: u32 = crate::model_text_parts(&config_clone)
+    let mut input = BriefingInput::new(&prepared.config, briefing_state);
+    loop {
+        input.write(&mut prepared.config, briefing_state, 0);
+        let text_tokens: u32 = crate::model_text_parts(&prepared.config)
             .iter()
             .map(|part| solstone_core_tokens::count(part))
             .sum();
-        let total_tokens = text_tokens + schema_tokens;
-
-        (values, total_tokens)
-    };
-
-    let (mut current_values, mut current_tokens) = measure(&include_activities, &include_stories);
-
-    if current_tokens > floor_budget {
-        for i in (0..n).rev() {
-            if briefing_state.activities[i].story_body.is_some() {
-                include_stories[i] = false;
-                let (vals, tokens) = measure(&include_activities, &include_stories);
-                current_values = vals;
-                current_tokens = tokens;
-                if current_tokens <= floor_budget {
-                    break;
-                }
-            }
+        if text_tokens + schema_tokens <= floor_budget {
+            break;
+        }
+        if !input.cut(briefing_state) {
+            return Err(stage_error(
+                "prompt_override",
+                "morning_briefing",
+                prepared,
+                solstone_core_cli_copy::render_for(
+                    prepared.stage_locale(),
+                    "journal.cli.talent.hook.budget",
+                    &[],
+                ),
+            ));
         }
     }
-
-    if current_tokens > floor_budget {
-        for i in (0..n).rev() {
-            include_activities[i] = false;
-            let (vals, tokens) = measure(&include_activities, &include_stories);
-            current_values = vals;
-            current_tokens = tokens;
-            if current_tokens <= floor_budget {
-                break;
-            }
-        }
-    }
-
-    if current_tokens > floor_budget {
-        return Err(stage_error(
-            "prompt_override",
-            "morning_briefing",
-            prepared,
-            solstone_core_cli_copy::render_for(
-                prepared.stage_locale(),
-                "journal.cli.talent.hook.budget",
-                &[],
-            ),
-        ));
-    }
-
-    if let Some(meta) = current_values.get("briefing_metadata").cloned() {
-        prepared.config.insert("briefing_metadata".into(), meta);
-    }
-    let mut reasons = briefing_state.gap_reasons.clone().unwrap_or_default();
-    reasons.extend(omission_gaps(
-        &briefing_state.activities,
-        &include_activities,
-        &include_stories,
-    ));
-    prepared.briefing_gaps = reasons;
-    prepared.briefing_language = briefing_state.language.clone();
-    let inclusion = briefing_state
-        .activities
-        .iter()
-        .enumerate()
-        .map(|(i, act)| {
-            json!({
-                "facet": act.facet,
-                "day": act.day,
-                "id": act.id,
-                "activity": include_activities[i],
-                "story": include_stories[i],
-            })
-        })
-        .collect::<Vec<_>>();
-    prepared
-        .config
-        .insert("_briefing_inclusion".into(), Value::Array(inclusion));
-    apply_template_vars(&mut prepared.config, &current_values);
+    prepared.briefing = Some(input);
     Ok(())
+}
+
+/// How much of one activity the briefing is given.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Kept {
+    Whole,
+    WithoutStory,
+    LeftOut,
+}
+
+/// What of the day the briefing's request holds so far, and the request's text
+/// from before the day was written into it. It stays beside the request until
+/// that is frozen, so every cut writes the text again and nothing edits it.
+#[derive(Clone, Debug)]
+pub(crate) struct BriefingInput {
+    template: Map<String, Value>,
+    /// One for each of the day's activities, in their order.
+    pub(crate) kept: Vec<Kept>,
+    /// What the request says is missing, as last written.
+    pub(crate) gaps: Vec<Gap>,
+}
+
+impl BriefingInput {
+    fn new(config: &Map<String, Value>, briefing: &MorningBriefingPreState) -> Self {
+        Self {
+            template: crate::TEXT_FIELDS
+                .into_iter()
+                .filter_map(|field| Some((field.to_owned(), config.get(field)?.clone())))
+                .collect(),
+            kept: vec![Kept::Whole; briefing.activities.len()],
+            gaps: Vec::new(),
+        }
+    }
+
+    /// Make the next cut: the last story still in, or the last activity once
+    /// every story is out. False when nothing is left to cut.
+    pub(crate) fn cut(&mut self, briefing: &MorningBriefingPreState) -> bool {
+        let mut last_first = (0..self.kept.len()).rev();
+        if let Some(i) = last_first
+            .clone()
+            .find(|&i| self.kept[i] == Kept::Whole && briefing.activities[i].story_body.is_some())
+        {
+            self.kept[i] = Kept::WithoutStory;
+        } else if let Some(i) = last_first.find(|&i| self.kept[i] != Kept::LeftOut) {
+            self.kept[i] = Kept::LeftOut;
+        } else {
+            return false;
+        }
+        true
+    }
+
+    /// Write what is kept of the day into the request, which says that
+    /// `places` of the day's location entries are left out.
+    pub(crate) fn write(
+        &mut self,
+        config: &mut Map<String, Value>,
+        briefing: &MorningBriefingPreState,
+        places: u32,
+    ) {
+        self.gaps = briefing.gap_reasons.clone().unwrap_or_default();
+        self.gaps.extend(omission_gaps(&self.kept));
+        if places > 0 {
+            self.gaps.push(Gap::Location { count: places });
+        }
+        let metadata = Value::String(render_metadata(
+            &briefing.generated,
+            &briefing.counts,
+            briefing.language(),
+            &self.gaps,
+        ));
+        let mut values = briefing.values.clone();
+        values.insert(
+            "activity_digest".into(),
+            Value::String(render_digest_activities(&briefing.activities, &self.kept)),
+        );
+        values.insert("briefing_metadata".into(), metadata.clone());
+        config.extend(self.template.clone());
+        apply_template_vars(config, &values);
+        config.insert("briefing_metadata".into(), metadata);
+    }
+}
+
+/// What every briefing's request calls its model. The configured name would
+/// make the request longer for some backends than others, and near the limit a
+/// longer request loses a story.
+const REQUEST_MODEL: &str = "solstone";
+/// The longest model name the briefing's schema allows.
+const MODEL_CHARS: usize = 120;
+
+fn configured_model(config: &Map<String, Value>) -> &str {
+    config
+        .get("model")
+        .and_then(Value::as_str)
+        .unwrap_or("unknown")
+}
+
+/// The briefing's reply, naming the model its request was prepared for in
+/// place of [`REQUEST_MODEL`]. A request frozen with the real name in it
+/// doesn't carry that word, and its reply stands as it came.
+pub(crate) fn name_model<'a>(reply: &'a str, prepared: &PreparedTalent) -> Cow<'a, str> {
+    let asked = prepared
+        .config
+        .get("briefing_metadata")
+        .and_then(Value::as_str)
+        .and_then(|metadata| serde_json::from_str::<Value>(metadata).ok());
+    if asked.is_none_or(|metadata| metadata["model"] != REQUEST_MODEL) {
+        return Cow::Borrowed(reply);
+    }
+    let Ok(mut briefing) = serde_json::from_str::<Value>(reply) else {
+        return Cow::Borrowed(reply);
+    };
+    let Some(metadata) = briefing.get_mut("metadata").and_then(Value::as_object_mut) else {
+        return Cow::Borrowed(reply);
+    };
+    let name = configured_model(&prepared.config)
+        .chars()
+        .take(MODEL_CHARS)
+        .collect();
+    metadata.insert("model".into(), Value::String(name));
+    Cow::Owned(briefing.to_string())
+}
+
+/// The metadata the briefing is asked to copy into its reply.
+fn render_metadata(generated: &str, counts: &Value, language: &str, gaps: &[Gap]) -> String {
+    let metadata = json!({
+        "generated": generated,
+        "model": REQUEST_MODEL,
+        "sources": counts,
+        "gaps": gap_labels(gaps),
+        "coverage_preamble": coverage_preamble(language, gaps),
+    });
+    format!("{metadata:#}")
 }
 
 fn configured_day(prepared: &PreparedTalent) -> String {
@@ -336,16 +371,8 @@ fn build_briefing_state_in(
     let counts = json!({"segments": 0});
     let generated = generated_stamp(&home);
     let language = solstone_core_journal_config::read_output_language(&context.journal);
-    let metadata = json!({
-        "generated": generated,
-        "model": model,
-        "sources": counts,
-        "gaps": gap_labels(&gaps),
-        "coverage_preamble": coverage_preamble(language.unwrap_or(ENGLISH), &gaps),
-    });
-    let n = digest_activities.len();
-    let include_activities = vec![true; n];
-    let include_stories = vec![true; n];
+    let metadata = render_metadata(&generated, &counts, language.unwrap_or(ENGLISH), &gaps);
+    let whole = vec![Kept::Whole; digest_activities.len()];
     let values = Map::from_iter([
         (
             "briefing_analysis_day".into(),
@@ -355,23 +382,14 @@ fn build_briefing_state_in(
             "briefing_presentation_day".into(),
             Value::String(presentation_day),
         ),
-        (
-            "briefing_metadata".into(),
-            Value::String(
-                serde_json::to_string_pretty(&metadata).map_err(|error| error.to_string())?,
-            ),
-        ),
+        ("briefing_metadata".into(), Value::String(metadata)),
         (
             "active_facets".into(),
             Value::String(render_facets(&facets)),
         ),
         (
             "activity_digest".into(),
-            Value::String(render_digest_activities(
-                &digest_activities,
-                &include_activities,
-                &include_stories,
-            )),
+            Value::String(render_digest_activities(&digest_activities, &whole)),
         ),
         (
             "pulse_surface".into(),
@@ -733,18 +751,13 @@ fn render_digest_activity(act: &DigestActivity, include_story: bool) -> String {
     lines.join("\n")
 }
 
-pub(crate) fn render_digest_activities(
-    activities: &[DigestActivity],
-    include_activities: &[bool],
-    include_stories: &[bool],
-) -> String {
-    let mut items = Vec::new();
-    for (i, act) in activities.iter().enumerate() {
-        if include_activities.get(i).copied().unwrap_or(true) {
-            let include_story = include_stories.get(i).copied().unwrap_or(true);
-            items.push(render_digest_activity(act, include_story));
-        }
-    }
+fn render_digest_activities(activities: &[DigestActivity], kept: &[Kept]) -> String {
+    let items = activities
+        .iter()
+        .zip(kept)
+        .filter(|(_, kept)| **kept != Kept::LeftOut)
+        .map(|(activity, kept)| render_digest_activity(activity, *kept == Kept::Whole))
+        .collect::<Vec<_>>();
     if items.is_empty() {
         "(none)".to_string()
     } else {
@@ -899,26 +912,16 @@ fn counted(language: &str, id: &str, count: i64) -> String {
     copy::render(language, id, &[("count", copy::Value::Cardinal(count))])
 }
 
-pub(crate) fn gap_labels(gaps: &[Gap]) -> Vec<String> {
+fn gap_labels(gaps: &[Gap]) -> Vec<String> {
     gaps.iter().map(Gap::label).collect()
 }
 
 /// Counts, not record ids: one gap per omitted record grows with the day, and a
 /// day with hundreds of activities could never fit the floor even with all of
-/// them left out. Which records were left out is in `_briefing_inclusion`.
-pub(crate) fn omission_gaps(
-    activities: &[DigestActivity],
-    include_activities: &[bool],
-    include_stories: &[bool],
-) -> Vec<Gap> {
-    let omitted = include_activities.iter().filter(|kept| !**kept).count();
-    let stories = activities
-        .iter()
-        .enumerate()
-        .filter(|(i, act)| {
-            include_activities[*i] && !include_stories[*i] && act.story_body.is_some()
-        })
-        .count();
+/// them left out.
+fn omission_gaps(kept: &[Kept]) -> Vec<Gap> {
+    let count = |wanted| kept.iter().filter(|kept| **kept == wanted).count();
+    let (omitted, stories) = (count(Kept::LeftOut), count(Kept::WithoutStory));
     let mut gaps = Vec::new();
     if omitted > 0 {
         gaps.push(Gap::Activities { count: omitted });
@@ -999,6 +1002,32 @@ mod tests {
             values.insert("briefing_metadata".into(), metadata);
         }
         values
+    }
+
+    #[test]
+    fn only_a_briefing_that_can_name_its_model_is_changed() {
+        let metadata = json!({"model": REQUEST_MODEL}).to_string();
+        let config = json!({"output":"json","model":"real","briefing_metadata":metadata});
+        let briefing = PreparedTalent::new(
+            "morning_briefing".to_owned(),
+            config.as_object().unwrap().clone(),
+        );
+        let reply = r#"{"metadata": {"model": "solstone"}}"#;
+        assert_eq!(
+            crate::partial_input::output(reply, &briefing),
+            r#"{"metadata":{"model":"real"}}"#
+        );
+        for reply in [
+            "not json",
+            "[1, 2]",
+            r#"{"yesterday": []}"#,
+            r#"{"metadata": []}"#,
+        ] {
+            assert_eq!(crate::partial_input::output(reply, &briefing), reply);
+        }
+        let config = json!({"output":"json","model":"real"});
+        let other = PreparedTalent::new("sense".to_owned(), config.as_object().unwrap().clone());
+        assert_eq!(crate::partial_input::output(reply, &other), reply);
     }
 
     #[test]

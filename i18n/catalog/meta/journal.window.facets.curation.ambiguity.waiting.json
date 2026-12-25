@@ -1,0 +1,30 @@
+{
+  "description": "Suggestions, names to clarify. How many more names wait for the next time this question is asked.",
+  "context": "Journal window. Suggestions, names to clarify. How many more names wait for the next time this question is asked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "waiting_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "waiting",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "d33df0973f7434d1c339531f59facf9450076fd26b2db4d4d05c00d1b785d0a9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "waiting_quantity",
+    "type": "cardinal"
+  }
+}

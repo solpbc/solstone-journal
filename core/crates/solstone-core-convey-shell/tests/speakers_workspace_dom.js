@@ -665,6 +665,47 @@ function sampleFallsBackToTheLabel() {
   check(label({ day: '20261016', stream: 'device_9e92ab54', setting: 'kitchen' }) === 'DAY · kitchen', 'a setting still wins');
 }
 
+// A sample plays its own words from a recording that holds more, one at a time.
+function sheetSamplePlaysItsLine() {
+  const source = fs.readFileSync(path.join(__dirname, '../assets/speakers/who_is_this.js'), 'utf8');
+  const bodies = ['playSample(sample, button, row)', 'stopSample()'].map((head) => {
+    const name = head.slice(0, head.indexOf('('));
+    return functionSource(source.replace(`    ${head} {`, `    function ${head} {`), name);
+  });
+  const made = [];
+  class Audio {
+    constructor(url) { Object.assign(this, { url, playing: false, currentTime: 0 }); made.push(this); }
+    play() { this.playing = true; return Promise.resolve(); }
+    pause() { this.playing = false; }
+  }
+  const context = { Audio, drawPlay: (button, on) => { button.on = on; } };
+  journalContext(context);
+  vm.runInContext(bodies.join('\n'), context);
+  const self = { playback: null, markSampleUnavailable: (row) => { row.failed = true; } };
+  self.stopSample = () => vm.runInContext('stopSample', context).call(self);
+  const row = () => ({ failed: false, querySelector: () => null });
+  const press = (sample, button, at = row()) => vm.runInContext('playSample', context).call(self, sample, button, at);
+  const [first, second] = [{}, {}];
+  press({ audio_url: 'a.flac', offset_s: 190, end_s: 194 }, first);
+  made[0].onloadedmetadata();
+  check(made[0].playing && first.on && made[0].currentTime === 190, 'it starts at its words, not at the start of the recording');
+  made[0].currentTime = 193;
+  made[0].ontimeupdate();
+  check(made[0].playing, 'it plays them to the end');
+  made[0].currentTime = 194.3;
+  made[0].ontimeupdate();
+  check(!made[0].playing && !first.on, 'and stops there');
+  press({ audio_url: 'a.flac', offset_s: 190, end_s: 194 }, first);
+  press({ audio_url: 'b.flac', offset_s: 0, end_s: null }, second);
+  check(!made[1].playing && !first.on && made[2].playing && second.on, 'a second sample stops the first');
+  press({ audio_url: 'b.flac', offset_s: 0, end_s: null }, second);
+  check(!made[2].playing && !second.on && made.length === 3, 'pressing again stops it');
+  const broken = row();
+  press({ audio_url: 'c.flac' }, first, broken);
+  made[3].onerror();
+  check(!first.on && broken.failed, 'one that can\'t play says so on its own row');
+}
+
 // ---- a pick from a select, on a phone that blurs it late
 
 // The contract cases' page (a document with focus and events, a clock the
@@ -755,48 +796,59 @@ async function selectLandingCases(manifestDir) {
     await kit.settle();
     return p;
   }
-  const daySelects = [['.spk-correct-select', 'a correction'], ['.spk-assign-select', 'an assignment']];
+  const line = (p, id) => p.q(`.spk-sentence[data-id="${id}"]`);
+  const search = (p, id) => line(p, id).querySelector('.spk-line-search');
+  const people = (p, id) => line(p, id).querySelectorAll('.spk-line-option').map((option) => option.dataset.entityId);
+  const press = (p, target, key) => p.doc.dispatch(target, { type: 'keydown', key });
 
-  for (const [selector, label] of daySelects) {
-    await pickCase(`a day: ${label} picked on a phone keeps focus through the menu's late blur`, async () => {
-      const p = await dayWithSentences();
-      const select = p.q(selector);
-      assert.ok(select, 'the select is drawn');
-      pick(p, select, 'ada');
-      p.clock.advance(865);
-      lateBlur(p, select);
-      p.clock.advance(0);
-      assert.ok(p.doc.activeElement === select, 'focus is back on the same select');
-    });
-
-    await pickCase(`a day: ${label} picked where the select keeps focus leaves nothing behind`, async () => {
-      const p = await dayWithSentences();
-      const select = p.q(selector);
-      const held = JSON.stringify(p.view.ctx.held());
-      const capture = captureListeners(p);
-      pick(p, select, 'ada');
-      p.clock.advance(2000);
-      await kit.settle();
-      assert.ok(p.doc.activeElement === select, 'focus is untouched');
-      assert.ok(JSON.stringify(p.view.ctx.held()) === held, 'the view holds what it held before the pick');
-      assert.ok(captureListeners(p) === capture, 'no capture listener is left on the document');
-    });
-  }
-
-  await pickCase('a day step while a pick waits lands nothing and leaves nothing of the wait', async () => {
+  await pickCase('a day: a line\'s search takes focus, narrows as it is typed in, and is worked from the keyboard', async () => {
     const p = await dayWithSentences();
-    const capture = captureListeners(p);
-    const select = p.q('.spk-correct-select');
-    pick(p, select, 'ada');
-    p.window.solRouter.navigate('/app/speakers/20261111');
+    const who = line(p, 1).querySelector('.spk-line-who');
+    who.click();
+    assert.strictEqual(who.getAttribute('aria-expanded'), 'true');
+    assert.ok(p.doc.activeElement === search(p, 1), 'focus is in the search');
+    assert.deepStrictEqual(people(p, 1).sort(), ['ada', 'owner'], 'a short list is shown whole');
+    search(p, 1).value = 'AD';
+    p.doc.dispatch(search(p, 1), { type: 'input' });
+    assert.deepStrictEqual(people(p, 1), ['ada']);
+    press(p, search(p, 1), 'ArrowDown');
+    assert.strictEqual(p.doc.activeElement.dataset.entityId, 'ada');
+    press(p, p.doc.activeElement, 'ArrowUp');
+    assert.ok(p.doc.activeElement === search(p, 1), 'and back up to the search');
+    press(p, search(p, 1), 'Enter');
+    assert.strictEqual(search(p, 1), null, 'a pick closes the search');
+    assert.strictEqual(who.dataset.value, 'ada');
+    assert.strictEqual(who.getAttribute('aria-expanded'), 'false');
+    assert.ok(p.doc.activeElement === line(p, 1).querySelector('.spk-apply-btn'), 'focus is on the button that applies it');
+  });
+
+  await pickCase('a day: escape closes a line\'s search with nothing picked, and one search is open at a time', async () => {
+    const p = await dayWithSentences();
+    const who = line(p, 1).querySelector('.spk-line-who');
+    who.click();
+    line(p, 2).querySelector('.spk-line-who').click();
+    assert.strictEqual(search(p, 1), null, 'the other line\'s search closed');
+    who.click();
+    press(p, search(p, 1), 'Escape');
+    assert.strictEqual(search(p, 1), null);
+    assert.ok(!who.dataset.value);
+    assert.ok(p.doc.activeElement === who, 'focus is back on its button');
+  });
+
+  await pickCase('a day: a search half typed stays open, with its words and focus, when the lines are drawn again', async () => {
+    const p = await dayWithSentences();
+    line(p, 1).querySelector('.spk-line-who').click();
+    const typed = search(p, 1);
+    typed.value = 'ad';
+    p.doc.dispatch(typed, { type: 'input' });
+    const before = line(p, 1);
+    p.q('.spk-filter-btn[data-filter="needs_review"]').click();
     await kit.settle();
-    assert.ok(!select.isConnected, 'the old day is gone');
-    const after = p.doc.activeElement;
-    lateBlur(p, select, { moveFocus: false });
-    p.clock.advance(2000);
-    await kit.settle();
-    assert.ok(p.doc.activeElement === after, 'focus stays where the step put it');
-    assert.ok(captureListeners(p) === capture, 'no capture listener of the wait is left');
+    assert.ok(line(p, 1) !== before, 'the lines were drawn again');
+    assert.strictEqual(search(p, 1)?.value, 'ad');
+    assert.deepStrictEqual(people(p, 1), ['ada']);
+    assert.strictEqual(line(p, 1).querySelector('.spk-line-who').getAttribute('aria-expanded'), 'true');
+    assert.ok(p.doc.activeElement === search(p, 1), 'focus is still in it');
   });
 
   const sortReads = (p, sort) => p.reads(`/app/speakers/api/speakers/known?sort=${encodeURIComponent(sort)}`).length;
@@ -1001,6 +1053,7 @@ async function main() {
   unnamedVoicesShowAFewAtATime(workspace);
   await statementHandoffResolvesFromThePageContext(workspace);
   sampleFallsBackToTheLabel();
+  sheetSamplePlaysItsLine();
   await selectLandingCases(manifestDir);
   cases += await require('./speakers_contract_dom.js')(manifestDir);
   cases += await require('./speakers_writes_dom.js')(manifestDir);

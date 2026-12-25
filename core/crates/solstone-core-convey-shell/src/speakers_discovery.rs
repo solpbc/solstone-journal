@@ -704,6 +704,20 @@ fn cluster_sample(root: &Path, member: &Member, setting: Option<Option<String>>)
             &member.segment_key,
         )
     });
+    let end_s = end_s.or_else(|| {
+        let contents =
+            fs::read_to_string(segment_dir.join(format!("{}.jsonl", member.source))).ok()?;
+        let rows: Vec<Value> = contents
+            .lines()
+            .skip(1)
+            .filter_map(|line| serde_json::from_str(line).ok())
+            .collect();
+        solstone_core_speaker_resolve::owner_candidate_hydrate::next_line_start(
+            rows.iter(),
+            offset_s?,
+            &member.segment_key,
+        )
+    });
     let mut sample = json!({
         "day": member.day,
         "stream_layout": member.layout.flag(),

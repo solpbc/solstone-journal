@@ -1,0 +1,30 @@
+{
+  "description": "Speakers view, one line of a recording. How many more people match the typed name than are shown.",
+  "context": "Journal window. Speakers view, one line of a recording. How many more people match the typed name than are shown.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count_quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f79146972c00c7a726306712c751d669695af217adfc4c8ea508183d29ba2e14",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count_quantity",
+    "type": "cardinal"
+  }
+}

@@ -1887,15 +1887,11 @@ tr:hover .entity-delete-btn {
 .entity-conn-evidence-list {
   display: flex;
   flex-direction: column;
-  gap: 0.45em;
+  gap: 0.75em;
 }
 
 .entity-conn-evidence-row {
-  align-items: baseline;
   color: var(--ink);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35em;
   line-height: 1.4;
 }
 
@@ -1906,15 +1902,13 @@ tr:hover .entity-delete-btn {
   margin-top: 0.8em;
 }
 
-.entity-conn-evidence-date {
-  color: var(--facet-color, var(--orange-text-aa));
+.entity-conn-evidence-about {
+  color: var(--ink-faint);
   font-size: 0.88em;
 }
 
-.entity-conn-evidence-kind,
-.entity-conn-evidence-source {
-  color: var(--ink-faint);
-  font-size: 0.88em;
+.entity-conn-evidence-date {
+  color: var(--facet-color, var(--orange-text-aa));
 }
 
 .entity-conn-evidence-label {
@@ -3885,6 +3879,17 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // numbers only, so nothing of a mount is kept. The router restores scroll
   // within 300 ms of a move; the list can take longer than that to draw.
   const entityScrolls = new Map();
+  // How many of a person's voice samples an entry had drawn, kept the same way,
+  // so the row the owner left is there to come back to.
+  const entityVoiceRows = new Map();
+  // A reload loses both, so the entry on screen leaves its two numbers for it.
+  const ENTITIES_PLACE_KEY = 'entities.place';
+  try {
+    const [id, y, rows] = JSON.parse(window.sessionStorage.getItem(ENTITIES_PLACE_KEY) || '[]');
+    if (id && Number.isFinite(y)) entityScrolls.set(id, y);
+    if (id && Number.isFinite(rows)) entityVoiceRows.set(id, rows);
+    window.sessionStorage.removeItem(ENTITIES_PLACE_KEY);
+  } catch (_) { /* storage unavailable: a reload opens at the top */ }
 
   // The first reads of an address. What the view says it needs and what
   // mounting asks for are built by the same functions.
@@ -6794,9 +6799,14 @@ function entityConnChipWord(kind) {
   return chips[kind] || entityConnKindWord(kind);
 }
 
-function entityConnSourceWord(source) {
-  const words = entityConnCopyMap('ENT_CONN_SOURCE_WORDS');
-  return words[source] || ENT_COPY.ENT_CONN_SOURCE_WORD_FALLBACK || '';
+// Where an entry came from, when that adds something: not for one that is only
+// "in your journal", nor where what happened says it already.
+const ENTITY_CONN_SOURCE_SAID = {
+  'spoke-with': 'speaker', 'messaged-with': 'messaging', 'scheduled-with': 'calendar', 'co-present': 'co-presence',
+};
+function entityConnSourceWord(row) {
+  if (ENTITY_CONN_SOURCE_SAID[row?.kind] === row?.source) return '';
+  return entityConnCopyMap('ENT_CONN_SOURCE_WORDS')[row?.source] || '';
 }
 
 function entityConnEvidenceLabel(row) {
@@ -7213,12 +7223,9 @@ function renderWithYouBlock(container, entityId, history, referenceDay) {
   if (history?.evidence_class === 'scheduled') {
     summary.textContent = entityWindowText('journal.window.entities.connections.you.calendar.latest', { day });
   } else {
-    const kind = latest.kind || '';
-    const knownKind = Object.hasOwn(entityConnCopyMap('ENT_CONN_KIND_WORDS'), kind);
-    const key = knownKind ? kind.replaceAll('-', '.') : 'fallback';
-    const args = [...entityCountArgs('moments', total), ['day', day]];
-    if (!knownKind) args.push(['evidence_name', kind]);
-    summary.textContent = window.JournalI18n.render(`journal.window.entities.connections.you.latest.${key}`, args);
+    summary.textContent = window.JournalI18n.render('journal.window.entities.connections.you.entries', [
+      ...entityCountArgs('entries', total), ['day', day],
+    ]);
   }
   card.appendChild(summary);
 
@@ -7369,10 +7376,13 @@ function renderEvidencePane(pane, entityId, peerId, history, referenceDay, showV
   pane.dataset.offset = '0';
   pane.dataset.total = String(history?.total || 0);
 
-  const caption = document.createElement('div');
-  caption.className = 'entity-conn-evidence-caption';
-  caption.textContent = ENT_COPY.ENT_CONN_EVIDENCE_CAPTION || '';
-  pane.appendChild(caption);
+  // Under "with you" the button that opened these says it already.
+  if (showViewLink) {
+    const caption = document.createElement('div');
+    caption.className = 'entity-conn-evidence-caption';
+    caption.textContent = ENT_COPY.ENT_CONN_EVIDENCE_CAPTION || '';
+    pane.appendChild(caption);
+  }
 
   const list = document.createElement('div');
   list.className = 'entity-conn-evidence-list';
@@ -7395,42 +7405,33 @@ function evidenceRecording(row) {
   return null;
 }
 
+// One entry: its day, what happened and where it came from on one line, and its
+// words under it. A line that wraps breaks after a separator, never before one.
 function appendEvidenceRows(list, rows, referenceDay) {
   rows.forEach(row => {
     const item = document.createElement('div');
     item.className = 'entity-conn-evidence-row';
+    const about = document.createElement('div');
+    about.className = 'entity-conn-evidence-about';
+    const recorded = /^\d{8}$/.test(row.day || '');
+    const date = document.createElement(recorded ? 'a' : 'span');
+    date.className = 'entity-conn-evidence-date';
+    if (recorded) date.href = transcriptsHref(row.day, evidenceRecording(row));
+    date.textContent = formatEntityConnDay(row.day, referenceDay);
+    about.appendChild(date);
+    const happened = entityConnKindWord(row.kind);
+    const said = [happened, entityConnSourceWord(row)].filter(Boolean)
+      .map((part) => `\u00a0· ${part.replaceAll(' ', '\u00a0')}`).join('');
+    about.appendChild(document.createTextNode(said));
+    item.appendChild(about);
 
-    if (/^\d{8}$/.test(row.day || '')) {
-      const date = document.createElement('a');
-      date.className = 'entity-conn-evidence-date';
-      date.href = transcriptsHref(row.day, evidenceRecording(row));
-      date.textContent = formatEntityConnDay(row.day, referenceDay);
-      item.appendChild(date);
-    } else {
-      const date = document.createElement('span');
-      date.className = 'entity-conn-evidence-date';
-      date.textContent = formatEntityConnDay(row.day, referenceDay);
-      item.appendChild(date);
+    const words = entityConnEvidenceLabel(row);
+    if (words && words !== happened) {
+      const label = document.createElement('div');
+      label.className = 'entity-conn-evidence-label';
+      label.textContent = words;
+      item.appendChild(label);
     }
-
-    item.appendChild(document.createTextNode(' · '));
-    const kind = document.createElement('span');
-    kind.className = 'entity-conn-evidence-kind';
-    kind.textContent = entityConnKindWord(row.kind);
-    item.appendChild(kind);
-
-    item.appendChild(document.createTextNode(' · '));
-    const label = document.createElement('span');
-    label.className = 'entity-conn-evidence-label';
-    label.textContent = entityConnEvidenceLabel(row);
-    item.appendChild(label);
-
-    item.appendChild(document.createTextNode(' · '));
-    const source = document.createElement('span');
-    source.className = 'entity-conn-evidence-source';
-    source.textContent = entityConnSourceWord(row.source);
-    item.appendChild(source);
-
     list.appendChild(item);
   });
 }
@@ -7823,12 +7824,7 @@ ctx.on(window, 'popstate', () => {
   closeDialogsForMove();
   const id = entitiesEntryId();
   moveReady = window.beginViewReady('entities', { update: true });
-  holdFocus(true, syncEntityRoute(), restoredFocusTarget).then(() => {
-    // An entry with no scroll kept is at its top.
-    if (!ctx.disposed && entitiesEntryId() === id) {
-      window.scrollTo(0, entityScrolls.has(id) ? entityScrolls.get(id) : 0);
-    }
-  });
+  holdFocus(true, syncEntityRoute(), restoredFocusTarget).then(() => restoreEntityScroll(id));
 });
 
 let lastDetailId = null;
@@ -7838,9 +7834,17 @@ let lastDuplicateButton = null;
 // view; its back link puts the list back where it was.
 let listScroll = 0;
 
+// Another entity opens on its first tab: the tab in the address was this one's.
+function entityAddress(entityId, search = location.search) {
+  const params = new URLSearchParams(search);
+  params.delete('tab');
+  const query = params.toString();
+  return `${ENTITIES_PATH}${query ? `?${query}` : ''}#${entityId}`;
+}
+
 function navigateToEntity(entityId) {
   if (!location.hash) listScroll = window.scrollY || 0;
-  if (!ownEntry('push', `${ENTITIES_PATH}${location.search}#${entityId}`)) return;
+  if (!ownEntry('push', entityAddress(entityId))) return;
   const done = handleHashChange();
   window.scrollTo(0, 0);
   holdFocus(true, done, restoredFocusTarget);
@@ -8157,6 +8161,19 @@ function syncHeroAvatar(entity, facesData = null) {
   host.textContent = journalEntityInitials(entity.name);
 }
 
+// A tab the owner opens. The address names it, so coming back opens it again;
+// the first one needs no name.
+function openJournalDetailTab(tabId, options) {
+  selectJournalDetailTab(tabId, options);
+  const tab = journalDetailTabState.active;
+  const params = new URLSearchParams(location.search);
+  if ((params.get('tab') || 'moments') === tab) return;
+  if (tab === 'moments') params.delete('tab');
+  else params.set('tab', tab);
+  const query = params.toString();
+  ctx.history.replace(`${ENTITIES_PATH}${query ? `?${query}` : ''}${location.hash}`);
+}
+
 function selectJournalDetailTab(tabId, { focusTab = false } = {}) {
   const entity = currentDetailEntity;
   const isPerson = entity?.type === 'Person' || entity?.is_principal === true;
@@ -8181,14 +8198,28 @@ function selectJournalDetailTab(tabId, { focusTab = false } = {}) {
   if (!entity || journalDetailTabState.entityId !== entity.id) return;
   if (next === 'connections' && !journalDetailTabState.loaded.connections) {
     journalDetailTabState.loaded.connections = true;
-    readConnectionsAgain(entity, 'journal-detail-connections');
+    journalDetailTabState.drawn = readConnectionsAgain(entity, 'journal-detail-connections');
   } else if (next === 'voice' && !journalDetailTabState.loaded.voice) {
     journalDetailTabState.loaded.voice = true;
-    loadVoiceSamples(entity);
+    journalDetailTabState.drawn = loadVoiceSamples(entity);
   } else if (next === 'manage' && !journalDetailTabState.loaded.manage) {
     journalDetailTabState.loaded.manage = true;
-    loadJournalTrustDetails(entity);
+    journalDetailTabState.drawn = loadJournalTrustDetails(entity);
   }
+}
+
+// Puts an entry that is come back to at its scroll, or at its top when none is
+// kept. A tab that reads its own rows can still be too short for it, so it goes
+// there once more when they are in, unless the owner has scrolled meanwhile.
+function restoreEntityScroll(id) {
+  const y = entityScrolls.get(id) || 0;
+  const here = () => !ctx.disposed && entitiesEntryId() === id;
+  if (!here()) return;
+  window.scrollTo(0, y);
+  const landed = window.scrollY || 0;
+  Promise.resolve(journalDetailTabState.drawn).then(() => {
+    if (here() && landed < y && Math.abs((window.scrollY || 0) - landed) < 2) window.scrollTo(0, y);
+  });
 }
 
 function wireJournalDetailTabsOnce() {
@@ -8197,7 +8228,7 @@ function wireJournalDetailTabsOnce() {
   tabList.dataset.wired = '1';
   tabList.querySelectorAll('[data-entity-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      selectJournalDetailTab(btn.dataset.entityTab);
+      openJournalDetailTab(btn.dataset.entityTab);
     });
   });
   tabList.addEventListener('keydown', (event) => {
@@ -8211,13 +8242,13 @@ function wireJournalDetailTabsOnce() {
     else if (event.key === 'End') nextIdx = visibleTabs.length - 1;
     if (nextIdx >= 0) {
       event.preventDefault();
-      selectJournalDetailTab(visibleTabs[nextIdx].dataset.entityTab, { focusTab: true });
+      openJournalDetailTab(visibleTabs[nextIdx].dataset.entityTab, { focusTab: true });
     }
   });
   const editBtn = document.getElementById('journal-hero-edit-btn');
   if (editBtn) {
     editBtn.addEventListener('click', () => {
-      selectJournalDetailTab('manage');
+      openJournalDetailTab('manage');
       document.getElementById('journal-detail-edit-name')?.focus?.();
     });
   }
@@ -8927,7 +8958,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
           chip.appendChild(clue);
         }
         chip.onclick = () => {
-          selectJournalDetailTab('moments');
+          openJournalDetailTab('moments');
           const nextFacet = journalMoments.filterFacet === facet.name ? 'all' : facet.name;
           loadJournalMoments(entity, detailObservationState.token, { more: false, facet: nextFacet, keepFilters: true });
         };
@@ -9079,7 +9110,8 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
     facesPanel.name = entity.name || '';
     renderFacesPanel();
   } else openFacesPanel(entity);
-  loadJournalMoments(entity, detailObservationState.token, { facet: initialFilterFacet, again: Boolean(before) });
+  const moments = loadJournalMoments(entity, detailObservationState.token, { facet: initialFilterFacet, again: Boolean(before) });
+  if (tab === 'moments') journalDetailTabState.drawn = moments;
   const preview = document.getElementById('journal-detail-merge-preview');
   // What the owner has picked for a merge stays, and so does what went wrong.
   if (before && (document.getElementById('journal-detail-merge-target').value || !preview.hidden
@@ -9352,7 +9384,7 @@ function mergeReviewButton(entity, suggestion) {
   button.className = 'btn btn-secondary';
   button.textContent = window.JournalI18n.render('journal.window.entities.detail.hero.duplicate.review');
   button.onclick = () => {
-    selectJournalDetailTab('manage');
+    openJournalDetailTab('manage');
     const trustHeading = document.getElementById('journal-detail-trust-heading');
     if (trustHeading) trustHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
     const target = suggestedMergeTarget(suggestion);
@@ -9647,7 +9679,7 @@ async function commitJournalEntityMerge(source, target, button, bothHaveProfileP
       // Sent by an earlier press, only what was read tells of it.
       const report = result.value || proof.made(result.read || read)?.operation;
       pendingJournalMergeDone = report?.merge_id ? report : null;
-      if (ownEntry('push', `${ENTITIES_PATH}${location.search}#${target.id}`)) {
+      if (ownEntry('push', entityAddress(target.id))) {
         handleHashChange();
         window.scrollTo(0, 0);
       }
@@ -14219,6 +14251,14 @@ ctx.on(window, 'scroll', () => {
   if (entitiesHere()) rememberEntitiesScroll(entitiesEntryId(), window.scrollY || 0);
 }, { passive: true });
 
+ctx.on(window, 'pagehide', () => {
+  const id = entitiesHere() && entitiesEntryId();
+  if (!id) return;
+  try {
+    window.sessionStorage.setItem(ENTITIES_PLACE_KEY, JSON.stringify([id, window.scrollY || 0, entityVoiceRows.get(id)]));
+  } catch (_) { /* storage unavailable: a reload opens at the top */ }
+});
+
 // The journal serves `/app/entities` at `/app/entities/` (a 308 that keeps
 // the hash), so an in-page arrival at it takes the same address.
 if (window.location.pathname === '/app/entities') {
@@ -14227,9 +14267,7 @@ if (window.location.pathname === '/app/entities') {
 
 const arrivedAt = entitiesEntryId();
 initEntities().then(() => entitiesFirstDraw).then(() => {
-  if (!ctx.disposed && arrivedAt && entitiesEntryId() === arrivedAt && entityScrolls.has(arrivedAt)) {
-    window.scrollTo(0, entityScrolls.get(arrivedAt));
-  }
+  if (arrivedAt && entityScrolls.has(arrivedAt)) restoreEntityScroll(arrivedAt);
   if (askedAgain) readAgain();
 });
 restoreTidyOp();
@@ -14865,14 +14903,16 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
         window.JournalFormat.dayFull(day),
         window.JournalFormat.segmentTimeOfDay(segment, { omitMissing: true }),
       ].filter(Boolean).join(' · ');
-      // The device by its name. The recording's own name, and the audio
-      // source within it, stay on hover.
-      const device = document.createElement('span');
-      device.textContent = window.JournalFormat.stream(stream);
-      device.title = [`${stream} / ${segment}`, sample.source].filter(Boolean).join(' · ');
-      const detail = document.createElement('small');
-      detail.append(device, ` · ${entityWindowText('journal.window.entities.voice.sample.sentence', { sentence_id: sample.sentence_id })}`);
-      provenance.append(title, detail);
+      provenance.append(title);
+      // The device by its name, where the journal knows it. The recording's own
+      // name, and the audio source within it, stay on hover.
+      const deviceName = window.JournalFormat.knownStream(stream);
+      if (deviceName) {
+        const device = document.createElement('small');
+        device.textContent = deviceName;
+        device.title = [`${stream} / ${segment}`, sample.source].filter(Boolean).join(' · ');
+        provenance.append(device);
+      }
       if (sample.removed === true) {
         const removedNote = document.createElement('p');
         removedNote.className = 'voice-sample-status-note';
@@ -14887,7 +14927,9 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
       const open = document.createElement('a');
       open.className = 'voice-sample-open-link';
       const layout = sample.stream_layout || (stream === '_default' ? 'direct' : 'named');
-      open.href = `/app/speakers/${encodeURIComponent(day)}#${encodeURIComponent(JSON.stringify([day, layout, stream, segment]))}`;
+      // The line itself, where the sample says which one it is.
+      const line = sample.source && Number.isInteger(sample.sentence_id) ? [sample.source, sample.sentence_id] : [];
+      open.href = `/app/speakers/${encodeURIComponent(day)}#${encodeURIComponent(JSON.stringify([day, layout, stream, segment, ...line]))}`;
       open.textContent = ENT_COPY.ENT_VOICE_OPEN;
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -15017,6 +15059,17 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
       if (progressEl) row.append(progressEl);
       row.append(confirmBox, error);
       panel.appendChild(row);
+    }
+    const drawn = panel.querySelectorAll('.voice-sample-row').length;
+    const entry = entitiesEntryId();
+    if (data.cursor !== null && data.items.length && drawn < (entityVoiceRows.get(entry) || 0)) {
+      await loadVoiceSamples(entity, data.cursor, true);
+      return;
+    }
+    if (entry && drawn > 20) {
+      entityVoiceRows.delete(entry);
+      entityVoiceRows.set(entry, drawn);
+      if (entityVoiceRows.size > ENTITIES_SCROLLS) entityVoiceRows.delete(entityVoiceRows.keys().next().value);
     }
     if (data.cursor !== null) {
       const more = document.createElement('button');

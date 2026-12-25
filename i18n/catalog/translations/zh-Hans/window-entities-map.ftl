@@ -64,70 +64,6 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 
 journal.window.entities.connections.you.calendar.latest = 仅在你的日历上 · 最近 { $day }
 
-journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-    *[other] 共同度过的 { $moments } 个时刻 · 最近共同出席的活动（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近在附近（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近创建（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近 { $evidence_name }（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近的亲属关系记录（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近的相识关系记录（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近提到（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近发过消息（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近相关（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近的当事方关系记录（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近的汇报关系记录（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近已安排（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近交谈过（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近使用（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近的任职关系记录（{ $day }）
-}
-
-journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-    *[other] { $moments } 个一起的时刻 · 最近共事（{ $day }）
-}
-
 journal.window.entities.copy.cards.empty = 这个分面里还没有实体。把下面想留下的加星，或者自己添加一个。
 
 journal.window.entities.copy.conn.ambiguous = 这可能匹配不止一个实体。
@@ -206,8 +142,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = 共同出现 1 次 �
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = 你的 journal 留着的内容
-
 journal.window.entities.copy.conn.source.words.calendar = 日历上的日程
 
 journal.window.entities.copy.conn.source.words.co.presence = 共同的时刻
@@ -220,11 +154,7 @@ journal.window.entities.copy.conn.source.words.mention = 对话
 
 journal.window.entities.copy.conn.source.words.messaging = 消息
 
-journal.window.entities.copy.conn.source.words.observation = 你的 journal 留着的内容
-
 journal.window.entities.copy.conn.source.words.participation = 活动记录
-
-journal.window.entities.copy.conn.source.words.relation = 你的 journal 留着的内容
 
 journal.window.entities.copy.conn.source.words.speaker = 对话
 
@@ -235,12 +165,6 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } 项仅来自你�
 journal.window.entities.copy.conn.with.you.eyebrow = 与你
 
 journal.window.entities.copy.conn.with.you.failed = 现在无法检查你自己和这个实体之间的历史。
-
-journal.window.entities.copy.conn.with.you.summary = { $slot1 } 个共同度过的时刻 · 最近 { $slot2 }（{ $slot3 }）
-
-journal.window.entities.copy.conn.with.you.summary.one = 1 个共同度过的时刻 · 最近 { $slot1 }（{ $slot2 }）
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = 仅在你的日历上 · 最近 { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = 这背后的时刻 ›
 
@@ -495,8 +419,6 @@ journal.window.entities.copy.voice.remove.last.confirm = 移除最后一个样�
 journal.window.entities.copy.voice.remove.title = 移除这个声音样本？
 
 journal.window.entities.copy.voice.retry = 重试
-
-journal.window.entities.copy.voice.sentence = 句子 { $slot1 }
 
 journal.window.entities.curation.browse.bridge.add = 添加线索
 
@@ -1813,8 +1735,6 @@ journal.window.entities.voice.remove.last.body.unnamed = 永久移除这个人�
 journal.window.entities.voice.remove.last.title = 移除 { $name } 的最后一个声音样本？
 
 journal.window.entities.voice.remove.last.title.unnamed = 移除这个人的最后一个声音样本？
-
-journal.window.entities.voice.sample.sentence = 句子 { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = 未能让它保持分开。它仍在列表里。
 

@@ -707,6 +707,25 @@ const PAIR_SAMPLES = ['100000_300', '110000_300', '120000_300'].map((segment, in
   words_start_s: 70,
 }));
 
+asyncTest('a long list of names is asked ten at a time, and "none of these" answers only the ten shown', async () => {
+  const state = stateWithEveryGroup();
+  const [group] = state.ambiguity_groups;
+  const [member] = group.members;
+  group.members = Array.from({ length: 12 }, (_, i) => ({ ...member, ambiguity_id: `amb-n${i}`, normalized_query: `name ${i}`, query: `Name ${i}` }));
+  const root = await renderWorkspace(state);
+  const boxes = () => itemOf(root, 'ambiguity_group').querySelectorAll('[data-action="ambiguity-family-select"]').length;
+  assert.strictEqual(boxes(), 10);
+  assert.ok(itemOf(root, 'ambiguity_group').textContent.includes('2 more'), 'it says how many are left');
+  const ticking = await renderWorkspace(structuredClone(state));
+  const card = itemOf(ticking, 'ambiguity_group');
+  card.querySelectorAll('[data-action="ambiguity-family-select"]').slice(0, 3).forEach((box) => tick(ticking, box));
+  await press(ticking, act(card, 'ambiguity-group-resolve'));
+  assert.ok(ticking.textContent.includes('9 left'), 'what is left counts the names still waiting');
+  await press(root, act(itemOf(root, 'ambiguity_group'), 'ambiguity-dismiss'));
+  assert.strictEqual(boxes(), 2, 'the rest are asked next');
+  assert.ok(!itemOf(root, 'ambiguity_group').textContent.includes('more name'));
+});
+
 asyncTest('a pair shows what each voice said beside its choices, and folds the rest away', async () => {
   const pair = populatedState.speaker_candidate_pair_items[0];
   const root = await renderWorkspace({

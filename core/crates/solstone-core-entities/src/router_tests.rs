@@ -1667,7 +1667,6 @@ async fn state_has_copy_and_attendance() {
         "ENT_CONN_ROW_META_SCHEDULED",
         "ENT_CONN_CALENDAR_ONLY",
         "ENT_CONN_SUMMARY_CALENDAR",
-        "ENT_CONN_WITH_YOU_SUMMARY_SCHEDULED",
     ] {
         let value = v["entities_copy"][key].as_str();
         assert!(
@@ -11123,10 +11122,10 @@ async fn journal_entity_route_surfaces_looks_like_id_voice_count_and_hydrated_vo
         hydrated["items"][0]["audio_url"],
         "/app/speakers/api/serve_audio/20261120/watch/085000_120/audio.flac"
     );
-    assert_eq!(hydrated["items"][0]["text"], "hello from the watch");
-    assert_eq!(hydrated["items"][0]["offset_s"], 2.0);
-    assert_eq!(hydrated["items"][0]["end_s"], 5.5);
-    assert_eq!(hydrated["items"][0]["duration_s"], 3.5);
+    assert_eq!(hydrated["items"][0]["text"], "second sentence");
+    assert_eq!(hydrated["items"][0]["offset_s"], 6.0);
+    assert_eq!(hydrated["items"][0]["end_s"], 8.0);
+    assert_eq!(hydrated["items"][0]["duration_s"], 2.0);
 }
 
 #[tokio::test]

@@ -133,6 +133,70 @@ pub(crate) fn compute_cadence(
     ))
 }
 
+/// The last day this person spoke or met, however long ago: the later of the
+/// last activity they took part in and the last recording their voice was taken
+/// from. `in_window` is the activity day `compute_cadence` found, if any.
+pub(crate) fn last_spoke_or_met(
+    journal_root: &Path,
+    entity_id: &str,
+    in_window: Option<String>,
+    now: &ZonedDateTime,
+) -> ProfileResult<Option<String>> {
+    let met = match in_window {
+        Some(day) => Some(day),
+        None => last_participation_day(journal_root, entity_id, now)?,
+    };
+    Ok(met.max(last_voice_day(journal_root, entity_id, now)))
+}
+
+fn last_participation_day(
+    journal_root: &Path,
+    entity_id: &str,
+    now: &ZonedDateTime,
+) -> ProfileResult<Option<String>> {
+    let today = today_day(now);
+    let plain_id = !entity_id.contains(['"', '\\']);
+    let mut latest: Option<String> = None;
+    for facet in list_declared_facet_names(journal_root).map_err(ProfileError::internal)? {
+        let Ok(stems) = list_activity_day_stems(journal_root, &facet) else {
+            continue;
+        };
+        for day in stems.into_iter().rev().filter(|day| *day <= today) {
+            if latest.as_ref().is_some_and(|best| day <= *best) {
+                break;
+            }
+            if plain_id
+                && !activity_day_mentions(journal_root, &facet, &day, &[entity_id])
+                    .map_err(ProfileError::internal)?
+            {
+                continue;
+            }
+            let records = load_activity_records(journal_root, &facet, &day, false)
+                .map_err(ProfileError::internal)?;
+            if records.iter().any(|record| {
+                !activity_value_or_empty(record.get("id")).trim().is_empty()
+                    && matches_participation(record, entity_id, &["attendee", "heard"])
+            }) {
+                latest = Some(day);
+                break;
+            }
+        }
+    }
+    Ok(latest)
+}
+
+/// A voice file that can't be read has no day to give; the activities still do.
+fn last_voice_day(journal_root: &Path, entity_id: &str, now: &ZonedDateTime) -> Option<String> {
+    let today = today_day(now);
+    solstone_core_entity::load_entity_voiceprints_file(journal_root, entity_id)?
+        .metadata
+        .iter()
+        .filter_map(|row| serde_json::from_str::<Value>(row).ok())
+        .filter_map(|row| row.get("day").and_then(Value::as_str).map(str::to_owned))
+        .filter(|day| solstone_core_time::parse_day(day).is_some() && *day <= today)
+        .max()
+}
+
 fn compute_correspondence(
     journal_root: &Path,
     entity_id: &str,
@@ -335,7 +399,7 @@ mod tests {
     use jiff::tz::{Offset, TimeZone};
     use serde_json::json;
 
-    use super::{compute_cadence, day_minus, list_active_entity_ids, today_day};
+    use super::{compute_cadence, day_minus, last_spoke_or_met, list_active_entity_ids, today_day};
     use crate::test_support::{journal, write_json, write_jsonl};
 
     fn utc(text: &str) -> ZonedDateTime {
@@ -599,5 +663,64 @@ mod tests {
         assert_eq!(marco_cadence.last_corresponded.as_deref(), Some("20210914"));
         assert_eq!(marco_cadence.recent_correspondence_count_30d, Some(0));
         assert_eq!(marco_sources.len(), 1);
+    }
+
+    #[test]
+    fn last_spoke_or_met_reads_past_the_window_and_counts_a_recorded_voice() {
+        let temporary = journal();
+        let root = temporary.path();
+        facet(root, "home", false);
+        facet(root, "work", false);
+        records(
+            root,
+            "work",
+            "20210914",
+            &[interaction("met", 1, "elena", "attendee")],
+        );
+        records(
+            root,
+            "home",
+            "20220301",
+            &[interaction("heard", 2, "elena", "heard")],
+        );
+        records(
+            root,
+            "home",
+            "20230105",
+            &[
+                interaction("mail", 3, "elena", "corresponded"),
+                interaction("said", 4, "elena", "mentioned"),
+            ],
+        );
+        let last = |in_window: Option<&str>| {
+            last_spoke_or_met(root, "elena", in_window.map(str::to_owned), &now()).expect("day")
+        };
+        assert_eq!(last(None).as_deref(), Some("20220301"));
+
+        write_json(
+            root,
+            "entities/elena/entity.json",
+            json!({"id":"elena","name":"Elena","type":"Person"}),
+        );
+        let encoder = solstone_core_entity::EncoderIdentity {
+            id: "test".into(),
+            sha256: "a".repeat(64),
+            width: 256,
+        };
+        let sample = |day: &str| solstone_core_entity::VoiceprintItem {
+            embedding: vec![1.; 256],
+            metadata: json!({"day":day, "stream":"mic", "stream_layout":"named", "segment_key":"120000_300",
+                "source":"audio", "sentence_id":1, "added_at":"2026-11-16T12:00:00Z"}),
+        };
+        // One day is after `now`, as a computer's wrong clock leaves it.
+        let samples = [sample("20240610"), sample("20230620"), sample("20990101")];
+        solstone_core_entity::save_voiceprints_batch(root, "elena", &samples, &encoder)
+            .expect("samples");
+        assert_eq!(last(None).as_deref(), Some("20240610"));
+        assert_eq!(last(Some("20260401")).as_deref(), Some("20260401"));
+        assert_eq!(
+            last_spoke_or_met(root, "nobody", None, &now()).expect("day"),
+            None
+        );
     }
 }

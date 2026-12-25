@@ -64,70 +64,6 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 
 journal.window.entities.connections.you.calendar.latest = เฉพาะในปฏิทินของคุณ · ล่าสุด { $day }
 
-journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ร่วมเหตุการณ์ล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ล่าสุดในบริเวณใกล้เคียง ({ $day })
-}
-
-journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · สร้างล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ล่าสุด: { $evidence_name } ({ $day })
-}
-
-journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ครอบครัวล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · รู้จักกันล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · กล่าวถึงล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ส่งข้อความหากันล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · เกี่ยวข้องกันล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · เป็นฝ่ายที่เกี่ยวข้องล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ขึ้นตรงต่อล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · มีนัดร่วมกันล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · คุยกันล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ใช้งานล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ทำงานที่นั่นล่าสุด ({ $day })
-}
-
-journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-    *[other] มีช่วงเวลาร่วมกัน { $moments } ช่วง · ทำงานด้วยกันล่าสุด ({ $day })
-}
-
 journal.window.entities.copy.cards.empty = ยังไม่มีเอนทิตีใน facet นี้ ติดดาวรายการด้านล่างที่อยากเก็บไว้ หรือเพิ่มเอง
 
 journal.window.entities.copy.conn.ambiguous = รายการนี้อาจตรงกับเอนทิตีมากกว่าหนึ่งรายการ
@@ -206,8 +142,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = ร่วมเห�
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = ข้อมูลที่ journal ของคุณเก็บไว้
-
 journal.window.entities.copy.conn.source.words.calendar = กิจกรรมในปฏิทิน
 
 journal.window.entities.copy.conn.source.words.co.presence = ช่วงเวลาที่มีร่วมกัน
@@ -220,11 +154,7 @@ journal.window.entities.copy.conn.source.words.mention = บทสนทนา
 
 journal.window.entities.copy.conn.source.words.messaging = ข้อความ
 
-journal.window.entities.copy.conn.source.words.observation = ข้อมูลที่ journal ของคุณเก็บไว้
-
 journal.window.entities.copy.conn.source.words.participation = บันทึกกิจกรรม
-
-journal.window.entities.copy.conn.source.words.relation = ข้อมูลที่ journal ของคุณเก็บไว้
 
 journal.window.entities.copy.conn.source.words.speaker = บทสนทนา
 
@@ -235,12 +165,6 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } จากปฏ�
 journal.window.entities.copy.conn.with.you.eyebrow = กับคุณ
 
 journal.window.entities.copy.conn.with.you.failed = เมื่อสักครู่ตรวจสอบประวัติของคุณกับเอนทิตีนี้ไม่ได้
-
-journal.window.entities.copy.conn.with.you.summary = มีช่วงเวลาร่วมกัน { $slot1 } ช่วง · ล่าสุด: { $slot2 } ({ $slot3 })
-
-journal.window.entities.copy.conn.with.you.summary.one = มีช่วงเวลาร่วมกัน 1 ช่วง · ล่าสุด: { $slot1 } ({ $slot2 })
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = เฉพาะในปฏิทินของคุณ · ล่าสุด { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = ช่วงเวลาที่เกี่ยวข้อง ›
 
@@ -495,8 +419,6 @@ journal.window.entities.copy.voice.remove.last.confirm = นำตัวอย�
 journal.window.entities.copy.voice.remove.title = นำตัวอย่างเสียงนี้ออก?
 
 journal.window.entities.copy.voice.retry = ลองอีกครั้ง
-
-journal.window.entities.copy.voice.sentence = ประโยค { $slot1 }
 
 journal.window.entities.curation.browse.bridge.add = เพิ่มเบาะแส
 
@@ -1813,8 +1735,6 @@ journal.window.entities.voice.remove.last.body.unnamed = นำตัวอย�
 journal.window.entities.voice.remove.last.title = นำตัวอย่างเสียงสุดท้ายของ { $name } ออก?
 
 journal.window.entities.voice.remove.last.title.unnamed = นำตัวอย่างเสียงสุดท้ายของบุคคลนี้ออก?
-
-journal.window.entities.voice.sample.sentence = ประโยค { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = คงรายการนี้ไว้แยกกันไม่ได้ ยังอยู่ในรายการ
 

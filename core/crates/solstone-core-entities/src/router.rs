@@ -3703,11 +3703,7 @@ fn read_single_journal_entity_payload(root: &Path, id: &str) -> Result<Option<Va
         && observation_count == 0;
 
     let voice_sample_count = match winning_entity_id.as_deref() {
-        Some(eid) => solstone_core_entity::try_load_entity_voiceprints_file(root, eid)
-            .ok()
-            .flatten()
-            .map(|archive| archive.metadata.len())
-            .unwrap_or(0),
+        Some(eid) => crate::voice_samples::count(root, eid),
         None => 0,
     };
 

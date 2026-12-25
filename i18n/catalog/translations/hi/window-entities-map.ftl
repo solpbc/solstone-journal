@@ -85,86 +85,6 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 
 journal.window.entities.connections.you.calendar.latest = सिर्फ़ आपके कैलेंडर में · सबसे हाल में { $day }
 
-journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल के कार्यक्रम ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल के कार्यक्रम ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    [one] साथ का 1 पल · पिछली बार पास में ({ $day })
-    *[other] साथ के { $moments } पल · पिछली बार पास में ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल में बनाया ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल में बनाया ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल में: { $evidence_name } ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल में: { $evidence_name } ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-    [one] साथ का 1 पल · परिवार का सबसे हाल का ज़िक्र ({ $day })
-    *[other] साथ के { $moments } पल · परिवार का सबसे हाल का ज़िक्र ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-    [one] साथ का 1 पल · जान-पहचान का सबसे हाल का संकेत ({ $day })
-    *[other] साथ के { $moments } पल · जान-पहचान का सबसे हाल का संकेत ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल का ज़िक्र ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल का ज़िक्र ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल का संदेश ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल का संदेश ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल का संबंध ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल का संबंध ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-    [one] साथ का 1 पल · दस्तावेज़ में पक्ष होने का सबसे हाल का ज़िक्र ({ $day })
-    *[other] साथ के { $moments } पल · दस्तावेज़ में पक्ष होने का सबसे हाल का ज़िक्र ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    [one] साथ का 1 पल · रिपोर्टिंग संबंध का सबसे हाल का संकेत ({ $day })
-    *[other] साथ के { $moments } पल · रिपोर्टिंग संबंध का सबसे हाल का संकेत ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल की तय मुलाक़ात ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल की तय मुलाक़ात ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल की बातचीत ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल की बातचीत ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-    [one] साथ का 1 पल · सबसे हाल का इस्तेमाल ({ $day })
-    *[other] साथ के { $moments } पल · सबसे हाल का इस्तेमाल ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-    [one] साथ का 1 पल · कार्यस्थल का सबसे हाल का ज़िक्र ({ $day })
-    *[other] साथ के { $moments } पल · कार्यस्थल का सबसे हाल का ज़िक्र ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-    [one] साथ का 1 पल · साथ काम करने का सबसे हाल का ज़िक्र ({ $day })
-    *[other] साथ के { $moments } पल · साथ काम करने का सबसे हाल का ज़िक्र ({ $day })
-    }
-
 journal.window.entities.copy.cards.empty = इस पहलू में अभी कोई पहचानी गई इकाई नहीं है। नीचे से किसी इकाई को सितारा लगाकर रखें या खुद जोड़ें।
 
 journal.window.entities.copy.conn.ambiguous = यह एक से ज़्यादा पहचानी गई इकाइयों से मेल खा सकता है।
@@ -243,8 +163,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = साथ में 
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = आपके जर्नल में जो है
-
 journal.window.entities.copy.conn.source.words.calendar = कैलेंडर के कार्यक्रम
 
 journal.window.entities.copy.conn.source.words.co.presence = साझा पल
@@ -257,11 +175,7 @@ journal.window.entities.copy.conn.source.words.mention = बातचीत
 
 journal.window.entities.copy.conn.source.words.messaging = संदेश
 
-journal.window.entities.copy.conn.source.words.observation = आपके जर्नल में जो है
-
 journal.window.entities.copy.conn.source.words.participation = गतिविधि के रिकॉर्ड
-
-journal.window.entities.copy.conn.source.words.relation = आपके जर्नल में जो है
 
 journal.window.entities.copy.conn.source.words.speaker = बातचीत
 
@@ -272,12 +186,6 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } सिर्फ�
 journal.window.entities.copy.conn.with.you.eyebrow = आपके साथ
 
 journal.window.entities.copy.conn.with.you.failed = इस पहचानी गई इकाई के साथ आपका इतिहास अभी देखा नहीं जा सका।
-
-journal.window.entities.copy.conn.with.you.summary = साथ के { $slot1 } पल · सबसे हाल में: { $slot2 } ({ $slot3 })
-
-journal.window.entities.copy.conn.with.you.summary.one = साथ का 1 पल · सबसे हाल में: { $slot1 } ({ $slot2 })
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = सिर्फ़ आपके कैलेंडर में · सबसे हाल में { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = इससे जुड़े पल ›
 
@@ -532,8 +440,6 @@ journal.window.entities.copy.voice.remove.last.confirm = आखिरी नम�
 journal.window.entities.copy.voice.remove.title = आवाज़ का यह नमूना हटाएँ?
 
 journal.window.entities.copy.voice.retry = फिर कोशिश करें
-
-journal.window.entities.copy.voice.sentence = वाक्य { $slot1 }
 
 journal.window.entities.curation.browse.bridge.add = संकेत जोड़ें
 
@@ -2029,8 +1935,6 @@ journal.window.entities.voice.remove.last.body.unnamed = इससे इस व
 journal.window.entities.voice.remove.last.title = { $name } की आवाज़ का आखिरी नमूना हटाएँ?
 
 journal.window.entities.voice.remove.last.title.unnamed = इस व्यक्ति की आवाज़ का आखिरी नमूना हटाएँ?
-
-journal.window.entities.voice.sample.sentence = वाक्य { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = इसे अलग नहीं रख सके। यह अब भी सूची में है।
 

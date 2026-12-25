@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 //! Desktop host speech-pack adapter bridging spoken-language routing/control contracts to
-//! `solstone-core-speech-packs`, with acyclic lock ordering, pre-shutdown worker handoff,
+//! `solstone-core-speech-packs`, with acyclic lock ordering, claim-only worker handoff,
 //! bidirectional startup reconciliation, and fail-closed corrupt-config handling.
 
 use std::collections::{BTreeMap, HashMap};
@@ -704,11 +704,9 @@ impl LiveHostSpeechPackService {
 
     /// Construct the short-lived transcribe-worker handoff service.
     ///
-    /// Calls `manager.shutdown_and_join()` once at construction so `ensure_demand` still
-    /// fast-binds already-sealed local packs (zero network) and commits durable
-    /// `pending_target_digest` claims, while its spawned worker thread exits before touching
-    /// `cache_root`, `install.lock`, `job.json`, or `.fetch/`. The worker then joins that thread
-    /// and emits `speech.pack_demand` to Convey.
+    /// Its `ensure_demand` still fast-binds already-sealed local packs (zero network) and commits
+    /// durable `pending_target_digest` claims, but never starts a transfer: this process may exit
+    /// before one finishes. It emits `speech.pack_demand` so Convey starts the transfer instead.
     pub fn production_worker(
         journal_root: PathBuf,
         catalog: ReleaseCatalog,
@@ -865,10 +863,6 @@ impl LiveHostSpeechPackService {
         }
         let wake_retry_notify = Arc::new(Notify::new());
         let manager = Arc::new(sp::HostSpeechPackManager::new(config));
-        // Pre-shutdown the manager BEFORE any demand is processed so `run_install_job_inner`
-        // exits on its first line (before `create_dir_all`, `install.lock`, `job.json`, or
-        // `.fetch/`) while `try_bind_already_sealed_local` and `commit_pending_claim` still run.
-        manager.shutdown_and_join();
         Arc::new(Self {
             journal_root,
             scope,
@@ -2021,8 +2015,8 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
                         }
                         if self.worker_mode && ro_2a.usable_generation.is_none() {
                             // Short-lived transcribe workers NEVER download or extract the helper!
-                            // Fall through to 2A's pre-shutdown `ensure_demand` to commit durable
-                            // pending demand and emit `speech.pack_demand` to the host coordinator.
+                            // Fall through to 2A's `claim_demand` to commit durable pending
+                            // demand and emit `speech.pack_demand` to the host coordinator.
                         } else {
                             let metered = self.metered_provider.metered_state();
                             if metered == sp::MeteredConnectionState::Metered {
@@ -2155,15 +2149,11 @@ impl HostSpeechReadiness for LiveHostSpeechPackService {
             }
         }
 
-        let mut snap = self.manager.ensure_demand(&demand_2a, intent, claimant_id);
-
-        if self.worker_mode {
-            // Wait for the pre-shutdown worker thread's immediate line-1 exit so Convey never
-            // observes a transient in-flight worker state, then re-probe for a deterministic
-            // post-join snapshot.
-            self.manager.join_background_workers();
-            snap = self.manager.probe(&demand_2a, intent);
-        }
+        let snap = if self.worker_mode {
+            self.manager.claim_demand(&demand_2a, intent, claimant_id)
+        } else {
+            self.manager.ensure_demand(&demand_2a, intent, claimant_id)
+        };
 
         let should_signal_convey = self.worker_mode
             && snap.usable_generation.is_none()
@@ -5142,6 +5132,117 @@ sha256 = "{}"
             );
         }
 
+        /// A journal's bus with one subscriber, on its own runtime thread so the synchronous
+        /// `CallosumOneShotSender` never blocks the reactor.
+        struct TestBus {
+            received: mpsc::Receiver<CallosumEnvelope>,
+            stop: Option<tokio::sync::oneshot::Sender<()>>,
+            thread: Option<thread::JoinHandle<()>>,
+        }
+
+        impl TestBus {
+            fn start(journal: &Path) -> Self {
+                let health = journal.join("health");
+                fs::create_dir_all(&health).expect("create health dir");
+                let sock_path = health.join("callosum.sock");
+                let (ready_tx, ready_rx) = mpsc::sync_channel::<()>(1);
+                let (msg_tx, received) = mpsc::channel::<CallosumEnvelope>();
+                let (stop, mut stop_rx) = tokio::sync::oneshot::channel::<()>();
+                let thread = thread::spawn(move || {
+                    #[cfg(windows)]
+                    let _pipe_ns =
+                        solstone_core_callosum::private_pipe::test_pipe_namespace(&sock_path);
+                    let rt = tokio::runtime::Builder::new_current_thread()
+                        .enable_all()
+                        .build()
+                        .expect("tokio rt");
+                    rt.block_on(async move {
+                        let server = solstone_core_callosum::CallosumSocketServer::bind(&sock_path)
+                            .await
+                            .expect("bind callosum server");
+                        let mut sub = solstone_core_callosum::CallosumSocketConnection::new(
+                            &sock_path,
+                            serde_json::Map::new(),
+                        );
+                        sub.start();
+                        tokio::time::timeout(Duration::from_secs(5), async {
+                            while server.client_count() != 1 {
+                                tokio::task::yield_now().await;
+                            }
+                        })
+                        .await
+                        .expect("subscriber connected");
+                        let _ = ready_tx.send(());
+                        loop {
+                            tokio::select! {
+                                _ = &mut stop_rx => break,
+                                msg = sub.next_message() => {
+                                    match msg {
+                                        Some(line) => {
+                                            let _ = msg_tx.send(line);
+                                        }
+                                        None => break,
+                                    }
+                                }
+                            }
+                        }
+                        sub.stop().await;
+                        drop(server);
+                    });
+                });
+                ready_rx
+                    .recv_timeout(Duration::from_secs(5))
+                    .expect("callosum server ready");
+                Self {
+                    received,
+                    stop: Some(stop),
+                    thread: Some(thread),
+                }
+            }
+
+            fn expect_demand(&self) {
+                let got = self
+                    .received
+                    .recv_timeout(Duration::from_secs(2))
+                    .expect("received callosum message");
+                assert_eq!(got.tract, SPEECH_PACK_DEMAND_TRACT);
+                assert_eq!(got.event, SPEECH_PACK_DEMAND_EVENT);
+            }
+
+            fn expect_no_demand(&self) {
+                // A stopped bus also delivers nothing, so only the timeout counts.
+                let got = self.received.recv_timeout(Duration::from_millis(120));
+                assert!(
+                    matches!(got, Err(mpsc::RecvTimeoutError::Timeout)),
+                    "expected no speech.pack_demand envelope, got {got:?}"
+                );
+            }
+        }
+
+        impl Drop for TestBus {
+            fn drop(&mut self) {
+                if let Some(stop) = self.stop.take() {
+                    let _ = stop.send(());
+                }
+                if let Some(thread) = self.thread.take() {
+                    let _ = thread.join();
+                }
+            }
+        }
+
+        /// Counts transfer launches and attaches, which a job that exits before its first request
+        /// would otherwise hide.
+        fn count_job_launches(service: &LiveHostSpeechPackService) -> Arc<AtomicUsize> {
+            let launches = Arc::new(AtomicUsize::new(0));
+            let seen = Arc::clone(&launches);
+            service
+                .manager()
+                .set_after_spawn_hook(Some(Arc::new(move || {
+                    seen.fetch_add(1, Ordering::AcqRel);
+                })));
+            launches
+        }
+
         #[test]
         fn ac5_worker_handoff_zero_artifacts_convey_resume_and_interrupt_upgrade_and_restore_fence()
         {
@@ -5159,7 +5260,9 @@ sha256 = "{}"
             let state = tmp.path().join("state");
             let sink = Arc::new(RecordingWakeSink::new(false));
 
-            // 1. Pre-shutdown worker handoff creates ZERO cache_root / install.lock / job.json / .fetch/
+            // 1. The worker saves the request, signals once, and starts no transfer: no job, no
+            // request, and none of cache_root / install.lock / job.json / .fetch/.
+            let bus = TestBus::start(&j1);
             let worker = build_service(
                 &j1,
                 &cache,
@@ -5173,16 +5276,24 @@ sha256 = "{}"
                 Arc::clone(&sink),
             );
             let demand = te_demand();
+            let worker_launches = count_job_launches(&worker);
             let w_snap = worker.ensure_demand(&demand, "claimant-w1");
+            worker.manager().join_background_workers();
+            assert_eq!(w_snap.state, HostPackReadinessState::NotInstalledAuto);
             assert!(w_snap.usable_generation.is_none());
+            assert_eq!(worker_launches.load(Ordering::Acquire), 0);
+            bus.expect_demand();
+            bus.expect_no_demand();
             assert!(
                 !cache.exists(),
                 "worker mode must not create cache_root or install.lock"
             );
             assert!(worker.has_pending_target_for_language("te"));
             assert_eq!(server_r1.requests(), 0);
+            drop(worker);
 
-            // 2. Convey reconciles, picks up pending demand, downloads r1, and wakes clip1.wav!
+            // 2. Convey starts afterwards, reconciles, picks up pending demand, downloads r1, and
+            // wakes clip1.wav!
             let convey = build_service(
                 &j1,
                 &cache,
@@ -5195,9 +5306,11 @@ sha256 = "{}"
                 false,
                 Arc::clone(&sink),
             );
+            let host_launches = count_job_launches(&convey);
             let rep =
                 reconcile_journal_speech_state(&convey, None, LockOptions::default()).unwrap();
             assert_eq!(rep.resumed_pending_transfers, 1);
+            assert_eq!(host_launches.load(Ordering::Acquire), 1);
             convey.manager().join_background_workers();
             assert_eq!(convey.probe(&demand).state, HostPackReadinessState::Ready);
             assert_eq!(sink.count(), 1);
@@ -5359,6 +5472,67 @@ sha256 = "{}"
             assert!(rep_restore.skipped_restore);
             assert!(convey_j3_r2.acquire_generation_lease(&demand).is_err());
             clear_whole_journal_restore(&j3, &restore).expect("clear restore");
+        }
+
+        #[test]
+        fn owner_cancel_of_a_worker_request_is_not_undone_by_the_next_worker() {
+            let tmp = TempDir::new().expect("tempdir");
+            let journal = tmp.path().join("journal");
+            setup_journal(
+                &journal,
+                Some(r#"{"transcribe":{"language":"te","pilots":["te"]}}"#),
+            );
+            seed_waiting_intent(&journal, "clip.wav", "te");
+            let (toml, files) = make_test_recipe("r1", &vec![b'C'; 65_536]);
+            let server = MiniOriginServer::start(files, true);
+            let cache = tmp.path().join("cache");
+            let state = tmp.path().join("state");
+            let build = |worker_mode: bool| {
+                build_service(
+                    &journal,
+                    &cache,
+                    &state,
+                    &toml,
+                    &server.base_url,
+                    false,
+                    MeteredConnectionState::Unmetered,
+                    worker_mode,
+                    false,
+                    Arc::new(RecordingWakeSink::new(false)),
+                )
+            };
+            let demand = te_demand();
+            let bus = TestBus::start(&journal);
+
+            let _ = build(true).ensure_demand(&demand, "claimant-1");
+            bus.expect_demand();
+
+            // A host picks the saved request up; the owner cancels the running download.
+            let host = build(false);
+            let report =
+                reconcile_journal_speech_state(&host, None, LockOptions::default()).unwrap();
+            assert_eq!(report.resumed_pending_transfers, 1);
+            let operation = host
+                .probe(&demand)
+                .operation_id
+                .expect("running download has an operation id");
+            let cancelled = host
+                .cancel(host.journal_binding_id(), &demand, &operation)
+                .expect("cancel");
+            assert!(!cancelled.cancelled_update_only);
+            server.stalled.store(false, Ordering::Release);
+            host.manager().join_background_workers();
+            let requests = server.requests();
+
+            // The next recording asks again: suppressed, nothing saved, nothing signalled.
+            let worker = build(true);
+            let launches = count_job_launches(&worker);
+            let snap = worker.ensure_demand(&demand, "claimant-2");
+            assert_eq!(snap.state, HostPackReadinessState::Suppressed);
+            assert!(!worker.has_pending_target_for_language("te"));
+            assert_eq!(launches.load(Ordering::Acquire), 0);
+            assert_eq!(server.requests(), requests);
+            bus.expect_no_demand();
         }
 
         #[test]
@@ -9085,70 +9259,10 @@ sha256 = "{}"
 
             seed_waiting_intent(&j, "clip_worker_te.wav", "te");
 
-            // Bind cross-platform CallosumSocketServer + subscriber on a dedicated background
-            // current_thread runtime so synchronous CallosumOneShotSender never blocks the reactor.
-            let sock_path = j.join("health").join("callosum.sock");
-            #[cfg(windows)]
-            let _pipe_ns = {
-                fs::create_dir_all(j.join("health")).expect("create health dir");
-                solstone_core_callosum::private_pipe::test_pipe_namespace(&sock_path)
-            };
-            let (ready_tx, ready_rx) = mpsc::sync_channel::<()>(1);
-            let (msg_tx, msg_rx) = mpsc::channel::<CallosumEnvelope>();
-            let (stop_tx, mut stop_rx) = tokio::sync::oneshot::channel::<()>();
-            let bus_thread = thread::spawn(move || {
-                let rt = tokio::runtime::Builder::new_current_thread()
-                    .enable_all()
-                    .build()
-                    .expect("tokio rt");
-                rt.block_on(async move {
-                    let server = solstone_core_callosum::CallosumSocketServer::bind(&sock_path)
-                        .await
-                        .expect("bind callosum server");
-                    let mut sub = solstone_core_callosum::CallosumSocketConnection::new(
-                        &sock_path,
-                        serde_json::Map::new(),
-                    );
-                    sub.start();
-                    tokio::time::timeout(Duration::from_secs(5), async {
-                        while server.client_count() != 1 {
-                            tokio::task::yield_now().await;
-                        }
-                    })
-                    .await
-                    .expect("subscriber connected");
-                    let _ = ready_tx.send(());
-                    loop {
-                        tokio::select! {
-                            _ = &mut stop_rx => break,
-                            msg = sub.next_message() => {
-                                match msg {
-                                    Some(line) => {
-                                        let _ = msg_tx.send(line);
-                                    }
-                                    None => break,
-                                }
-                            }
-                        }
-                    }
-                    sub.stop().await;
-                    drop(server);
-                });
-            });
-            ready_rx
-                .recv_timeout(Duration::from_secs(5))
-                .expect("callosum server ready");
+            let bus = TestBus::start(&j);
 
             let srv_v2 = GatedOriginServer::start(origin_files, key_v2, true);
             let probe_v2 = probe_with_loopback(&data_root, pin_v2.clone(), &srv_v2.base_url);
-
-            let expect_no_demand = |rx: &mpsc::Receiver<CallosumEnvelope>| {
-                let got = rx.recv_timeout(Duration::from_millis(120));
-                assert!(
-                    got.is_err(),
-                    "negative twin must emit ZERO speech.pack_demand envelopes, got {got:?}"
-                );
-            };
 
             // Negative twins: worker_mode emits 0 envelopes & 0 HTTP for manual, suppressed,
             // metered, low-disk, and unpinned.
@@ -9180,7 +9294,7 @@ sha256 = "{}"
                 w_manual.ensure_demand(&te, "w-manual").state,
                 HostPackReadinessState::NotInstalledManual
             );
-            expect_no_demand(&msg_rx);
+            bus.expect_no_demand();
 
             setup_journal(
                 &j,
@@ -9192,7 +9306,7 @@ sha256 = "{}"
                 w_manual.ensure_demand(&te, "w-supp").state,
                 HostPackReadinessState::Suppressed
             );
-            expect_no_demand(&msg_rx);
+            bus.expect_no_demand();
 
             setup_journal(
                 &j,
@@ -9220,7 +9334,7 @@ sha256 = "{}"
                 w_metered.ensure_demand(&te, "w-metered").state,
                 HostPackReadinessState::MeteredHold
             );
-            expect_no_demand(&msg_rx);
+            bus.expect_no_demand();
 
             let w_low = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
                 j.clone(),
@@ -9244,7 +9358,7 @@ sha256 = "{}"
                 w_low.ensure_demand(&te, "w-low").state,
                 HostPackReadinessState::LowDisk
             );
-            expect_no_demand(&msg_rx);
+            bus.expect_no_demand();
 
             let w_unpinned = LiveHostSpeechPackService::for_loopback_test_with_runtime_probe(
                 j.clone(),
@@ -9272,7 +9386,7 @@ sha256 = "{}"
                 w_unpinned.ensure_demand(&te, "w-unpinned").state,
                 HostPackReadinessState::FailedRuntime
             );
-            expect_no_demand(&msg_rx);
+            bus.expect_no_demand();
             assert_eq!(srv_v2.total_hits(), 0);
             assert!(!pin_v2.component_dir(&data_root).exists());
 
@@ -9309,7 +9423,7 @@ sha256 = "{}"
                 w_ok.ensure_demand(&te, "w-tampered").state,
                 HostPackReadinessState::FailedRuntime
             );
-            expect_no_demand(&msg_rx);
+            bus.expect_no_demand();
             fs::remove_dir_all(&tampered_dir).expect("clear tampered v2");
 
             // Positive worker_mode handoff: 0 HTTP, 0 v2 dirs, NotInstalledAuto, emits speech.pack_demand!
@@ -9317,11 +9431,7 @@ sha256 = "{}"
             assert_eq!(snap.state, HostPackReadinessState::NotInstalledAuto);
             assert_eq!(srv_v2.total_hits(), 0);
             assert!(!pin_v2.component_dir(&data_root).exists());
-            let received = msg_rx
-                .recv_timeout(Duration::from_secs(2))
-                .expect("received callosum message");
-            assert_eq!(received.tract, SPEECH_PACK_DEMAND_TRACT);
-            assert_eq!(received.event, SPEECH_PACK_DEMAND_EVENT);
+            bus.expect_demand();
 
             // Host-side reconcile Step 3c picks up the waiting intent, downloads ONLY v2 (1 HTTP),
             // wakes the intent, and reaches Ready!
@@ -9352,9 +9462,6 @@ sha256 = "{}"
             assert_eq!(srv_v2.total_hits(), 1);
             assert!(host_sink.count() >= 1);
             assert!(host_v2.shutdown_and_join_bounded(Duration::from_secs(5)));
-
-            let _ = stop_tx.send(());
-            bus_thread.join().expect("join callosum bus thread");
         }
 
         #[test]

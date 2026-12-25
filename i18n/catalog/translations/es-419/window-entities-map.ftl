@@ -85,118 +85,6 @@ journal.window.entities.connections.summary.with.calendar =
 
 journal.window.entities.connections.you.calendar.latest = solo en tu calendario · lo más reciente: { $day }
 
-journal.window.entities.connections.you.latest.attended.with =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: eventos ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: eventos ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: eventos ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.co.present =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente cerca ({ $day })
-        [many] { $moments } momentos en común · lo más reciente cerca ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente cerca ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.created =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: creado ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: creado ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: creado ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.fallback =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: { $evidence_name } ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: { $evidence_name } ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: { $evidence_name } ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.family.of =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: familia ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: familia ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: familia ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.knows =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: conoce ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: conoce ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: conoce ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.mentioned =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: mencionado ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: mencionado ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: mencionado ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.messaged.with =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: intercambio de mensajes ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: intercambio de mensajes ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: intercambio de mensajes ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.other =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: relacionado ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: relacionado ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: relacionado ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.party.of =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: figura como parte ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: figura como parte ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: figura como parte ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.reports.to =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: reporta a ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: reporta a ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: reporta a ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.scheduled.with =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: agendado ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: agendado ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: agendado ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.spoke.with =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: habló ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: habló ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: habló ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.uses =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: usa ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: usa ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: usa ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.at =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: trabaja en ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: trabaja en ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: trabaja en ({ $day })
-    }
-
-journal.window.entities.connections.you.latest.works.with =
-    { $moments_quantity ->
-        [one] 1 momento en común · lo más reciente: trabaja con ({ $day })
-        [many] { $moments } momentos en común · lo más reciente: trabaja con ({ $day })
-       *[other] { $moments } momentos en común · lo más reciente: trabaja con ({ $day })
-    }
-
 journal.window.entities.copy.voice.owner.notice = tu voz se administra en la página de hablantes, por separado de las muestras de voz de otras personas.
 
 journal.window.entities.copy.voice.owner.open.speakers = abrir hablantes
@@ -1216,8 +1104,6 @@ journal.window.entities.voice.remove.last.body.unnamed = quita de forma definiti
 journal.window.entities.voice.remove.last.title = ¿quitar la última muestra de voz de { $name }?
 
 journal.window.entities.voice.remove.last.title.unnamed = ¿quitar la última muestra de voz de esta persona?
-
-journal.window.entities.voice.sample.sentence = oración { $sentence_id }
 
 journal.window.entities.window.explanation.look.like.an.id = parecen un ID
 
@@ -2403,8 +2289,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = 1 evento en común �
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = lo que tu diario guarda
-
 journal.window.entities.copy.conn.source.words.calendar = eventos del calendario
 
 journal.window.entities.copy.conn.source.words.co.presence = momentos compartidos
@@ -2417,11 +2301,7 @@ journal.window.entities.copy.conn.source.words.mention = conversación
 
 journal.window.entities.copy.conn.source.words.messaging = mensajes
 
-journal.window.entities.copy.conn.source.words.observation = lo que tu diario guarda
-
 journal.window.entities.copy.conn.source.words.participation = registros de actividad
-
-journal.window.entities.copy.conn.source.words.relation = lo que tu diario guarda
 
 journal.window.entities.copy.conn.source.words.speaker = conversación
 
@@ -2432,12 +2312,6 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } solo de tu calen
 journal.window.entities.copy.conn.with.you.eyebrow = contigo
 
 journal.window.entities.copy.conn.with.you.failed = no se pudo revisar tu propio historial con esta entidad justo ahora.
-
-journal.window.entities.copy.conn.with.you.summary = { $slot1 } momentos en común · lo más reciente: { $slot2 } ({ $slot3 })
-
-journal.window.entities.copy.conn.with.you.summary.one = 1 momento en común · lo más reciente: { $slot1 } ({ $slot2 })
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = solo en tu calendario · lo más reciente: { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = los momentos detrás de esto ›
 
@@ -2678,8 +2552,6 @@ journal.window.entities.copy.voice.open = abrir grabación
 journal.window.entities.copy.voice.remove = quitar
 
 journal.window.entities.copy.voice.retry = reintentar
-
-journal.window.entities.copy.voice.sentence = frase { $slot1 }
 
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = si tu diario la vuelve a encontrar más adelante, se agrega como una entidad nueva.
 

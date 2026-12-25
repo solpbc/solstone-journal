@@ -85,86 +85,6 @@ journal.window.entities.connections.summary.with.calendar = { $direct_quantity -
 
 journal.window.entities.connections.you.calendar.latest = మీ క్యాలెండర్‌లో మాత్రమే · ఇటీవలి { $day }
 
-journal.window.entities.connections.you.latest.attended.with = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: ఈవెంట్‌లు ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: ఈవెంట్‌లు ({ $day })
-}
-
-journal.window.entities.connections.you.latest.co.present = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవల దగ్గర ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవల దగ్గర ({ $day })
-}
-
-journal.window.entities.connections.you.latest.created = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: సృష్టించారు ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: సృష్టించారు ({ $day })
-}
-
-journal.window.entities.connections.you.latest.fallback = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: { $evidence_name } ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: { $evidence_name } ({ $day })
-}
-
-journal.window.entities.connections.you.latest.family.of = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: కుటుంబం ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: కుటుంబం ({ $day })
-}
-
-journal.window.entities.connections.you.latest.knows = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: తెలుసు ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: తెలుసు ({ $day })
-}
-
-journal.window.entities.connections.you.latest.mentioned = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: ప్రస్తావించిన ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: ప్రస్తావించిన ({ $day })
-}
-
-journal.window.entities.connections.you.latest.messaged.with = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: సందేశం ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: సందేశం ({ $day })
-}
-
-journal.window.entities.connections.you.latest.other = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: సంబంధం ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: సంబంధం ({ $day })
-}
-
-journal.window.entities.connections.you.latest.party.of = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: పాలుదారు ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: పాలుదారు ({ $day })
-}
-
-journal.window.entities.connections.you.latest.reports.to = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: నివేదిస్తుంది ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: నివేదిస్తుంది ({ $day })
-}
-
-journal.window.entities.connections.you.latest.scheduled.with = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: షెడ్యూల్ ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: షెడ్యూల్ ({ $day })
-}
-
-journal.window.entities.connections.you.latest.spoke.with = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: మాట్లాడారు ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: మాట్లాడారు ({ $day })
-}
-
-journal.window.entities.connections.you.latest.uses = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: వాడుతుంది ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: వాడుతుంది ({ $day })
-}
-
-journal.window.entities.connections.you.latest.works.at = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: పని చేసే సంస్థ ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: పని చేసే సంస్థ ({ $day })
-}
-
-journal.window.entities.connections.you.latest.works.with = { $moments_quantity ->
-    [one] 1 కలిసి గడిపిన క్షణం · ఇటీవలి ఆధారం: కలిసి పనిచేస్తారు ({ $day })
-   *[other] { $moments } కలిసి గడిపిన క్షణాలు · ఇటీవలి ఆధారం: కలిసి పనిచేస్తారు ({ $day })
-}
-
 journal.window.entities.copy.cards.empty = ఈ ఫాసెట్‌లో ఇంకా ఎంటిటీలు లేవు. కింద మీరు ఉంచుకోవాలనుకునేవాటిని స్టార్ చేయండి, లేదా మీరే ఒకటి చేర్చండి.
 
 journal.window.entities.copy.conn.ambiguous = ఇది ఒకటి కంటే ఎక్కువ ఎంటిటీలతో సరిపోవచ్చు.
@@ -243,8 +163,6 @@ journal.window.entities.copy.conn.row.meta.one.attendance = కలిసి ప�
 
 journal.window.entities.copy.conn.row.meta.scheduled = { $slot1 }
 
-journal.window.entities.copy.conn.source.word.fallback = మీ జర్నల్ ఉంచుకున్నది
-
 journal.window.entities.copy.conn.source.words.calendar = క్యాలెండర్ ఈవెంట్‌లు
 
 journal.window.entities.copy.conn.source.words.co.presence = ఉమ్మడి క్షణాలు
@@ -257,11 +175,7 @@ journal.window.entities.copy.conn.source.words.mention = సంభాషణ
 
 journal.window.entities.copy.conn.source.words.messaging = సందేశాలు
 
-journal.window.entities.copy.conn.source.words.observation = మీ జర్నల్ ఉంచుకున్నది
-
 journal.window.entities.copy.conn.source.words.participation = కార్యకలాప నమోదులు
-
-journal.window.entities.copy.conn.source.words.relation = మీ జర్నల్ ఉంచుకున్నది
 
 journal.window.entities.copy.conn.source.words.speaker = సంభాషణ
 
@@ -272,12 +186,6 @@ journal.window.entities.copy.conn.summary.calendar = { $slot1 } మీ క్య
 journal.window.entities.copy.conn.with.you.eyebrow = మీతో
 
 journal.window.entities.copy.conn.with.you.failed = ఈ ఎంటిటీతో మీ సొంత చరిత్రను ఇప్పుడే తనిఖీ చేయలేకపోయింది.
-
-journal.window.entities.copy.conn.with.you.summary = కలిసి గడిపిన { $slot1 } క్షణాలు · ఇటీవలి ఆధారం: { $slot2 } ({ $slot3 })
-
-journal.window.entities.copy.conn.with.you.summary.one = కలిసి గడిపిన 1 క్షణం · ఇటీవలి ఆధారం: { $slot1 } ({ $slot2 })
-
-journal.window.entities.copy.conn.with.you.summary.scheduled = మీ క్యాలెండర్‌లో మాత్రమే · ఇటీవలి { $slot1 }
 
 journal.window.entities.copy.conn.with.you.toggle = దీని వెనుక ఉన్న క్షణాలు ›
 
@@ -532,8 +440,6 @@ journal.window.entities.copy.voice.remove.last.confirm = చివరి నమ�
 journal.window.entities.copy.voice.remove.title = ఈ గొంతు నమూనాను తీసివేయాలా?
 
 journal.window.entities.copy.voice.retry = మళ్ళీ ప్రయత్నించండి
-
-journal.window.entities.copy.voice.sentence = వాక్యం { $slot1 }
 
 journal.window.entities.curation.browse.bridge.add = ఆధారాలను చేర్చండి
 
@@ -2033,8 +1939,6 @@ journal.window.entities.voice.remove.last.body.unnamed = ఈ వ్యక్త�
 journal.window.entities.voice.remove.last.title = చివరి గొంతు నమూనాను తీసివేయాలా: { $name }?
 
 journal.window.entities.voice.remove.last.title.unnamed = ఈ వ్యక్తి చివరి గొంతు నమూనాను తీసివేయాలా?
-
-journal.window.entities.voice.sample.sentence = వాక్యం { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = దాన్ని వేరుగా ఉంచలేకపోయింది. అది ఇంకా జాబితాలో ఉంది.
 
