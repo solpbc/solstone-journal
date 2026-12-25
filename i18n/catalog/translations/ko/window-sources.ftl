@@ -1748,9 +1748,10 @@ journal.window.sources.folders.photos.avail.offline = 오프라인 드라이브�
 
 journal.window.sources.folders.photos.avail.unavailable = 기기에서 읽을 수 없음 { $count }장
 
-journal.window.sources.folders.photos.avail.unsupported.original = { $quantity ->
-       *[other] 지원되지 않는 원본 파일 { $count }개(64MB 초과 또는 지원되지 않는 형식)
-    }
+journal.window.sources.folders.photos.avail.unsupported.original = {
+    $quantity ->
+       *[other] 지원되지 않는 원본 파일 { $count }개(64 MB 초과 또는 지원되지 않는 형식)
+}
 
 journal.window.sources.folders.photos.bringing.heading = 선택한 사진 가져오는 중
 
@@ -1916,7 +1917,7 @@ journal.window.sources.folders.photos.off.body.nodevice = 이미 내 저널에 �
 
 journal.window.sources.folders.photos.off.heading = 폴더 사진 꺼짐
 
-journal.window.sources.folders.photos.originals.choose.desc = 기본적으로 내 저널은 각 사진의 작은 사본을 저장합니다. 이 옵션을 켜면 선택한 사진의 원본 JPEG, PNG, WebP 또는 GIF 파일도 64MB까지 저장합니다. 어느 쪽이든 원본은 이 폴더에 남습니다.
+journal.window.sources.folders.photos.originals.choose.desc = 기본적으로 내 저널은 각 사진의 작은 사본을 저장합니다. 이 옵션을 켜면 선택한 사진의 원본 JPEG, PNG, WebP 또는 GIF 파일도 64 MB까지 저장합니다. 어느 쪽이든 원본은 이 폴더에 남습니다.
 
 journal.window.sources.folders.photos.originals.choose.label = 원본 사진 파일 보관
 
@@ -1924,7 +1925,7 @@ journal.window.sources.folders.photos.originals.heading = 사진 파일 크기
 
 journal.window.sources.folders.photos.originals.saved = 저장됨
 
-journal.window.sources.folders.photos.originals.steady.desc = 앞으로 새 사진과 새로 넓힌 범위의 원본 JPEG, PNG, WebP 또는 GIF 파일을 64MB까지 저장합니다. 이미 선택한 범위에 있는 사진은 그대로 유지됩니다.
+journal.window.sources.folders.photos.originals.steady.desc = 앞으로 새 사진과 새로 넓힌 범위의 원본 JPEG, PNG, WebP 또는 GIF 파일을 64 MB까지 저장합니다. 이미 선택한 범위에 있는 사진은 그대로 유지됩니다.
 
 journal.window.sources.folders.photos.originals.steady.label = 앞으로 원본 사진 파일 보관
 
@@ -2130,7 +2131,7 @@ journal.window.sources.folders.photos.widen.estimate.gloss = 이 범위에서 �
 
 journal.window.sources.folders.photos.widen.heading = 이전 사진 가져오기
 
-journal.window.sources.folders.photos.widen.intro = 아래에서 더 넓은 범위를 선택하면, 무엇이든 들어오기 전에 사진, 날짜, 생각이 얼마나 추가되는지 볼 수 있습니다.
+journal.window.sources.folders.photos.widen.intro = 아래에서 더 넓은 범위를 선택하면, 실제로 들어오기 전에 사진, 날짜, 생각이 얼마나 추가되는지 볼 수 있습니다.
 
 journal.window.sources.folders.photos.widen.total = 총 { $count }장
 
@@ -2638,7 +2639,7 @@ journal.window.sources.photos.picker.bar.move = { $quantity ->
 
 journal.window.sources.photos.picker.bar.selected = { $count }장 선택됨
 
-journal.window.sources.photos.picker.empty = 이 달에는 사진이 없습니다.
+journal.window.sources.photos.picker.empty = 그달에는 사진이 없습니다.
 
 journal.window.sources.photos.picker.heading = 내 저널에 있는 사진
 
@@ -2774,17 +2775,19 @@ journal.window.sources.photos.transfer.pending = 내 저널의 결정을 기다�
 
 journal.window.sources.photos.transfer.received = 선택한 날짜에 대해 내 저널이 받은 사본
 
-journal.window.sources.photos.trash.modal.body = { $quantity ->
-       *[other] 사진은 지금 내 저널에서 나가 휴지통에서 대기한 다음 영구 삭제됩니다. 그때까지 복원할 수 있습니다. 사진 보관함에서는 아무것도 바뀌지 않습니다.
-    }
+journal.window.sources.photos.trash.modal.body = {
+    $quantity ->
+       *[other] 사진은 지금 내 저널에서 휴지통으로 이동하며, 거기에서 대기한 다음 영구 삭제됩니다. 그때까지 복원할 수 있습니다. 사진 보관함에서는 아무것도 바뀌지 않습니다.
+}
 
 journal.window.sources.photos.trash.modal.confirm = 휴지통으로 옮기기
 
 journal.window.sources.photos.trash.modal.more = 그 밖에 바뀌는 것
 
-journal.window.sources.photos.trash.modal.more.body = { $quantity ->
-       *[other] 각 사진과 그 분석, 위치가 있으면 위치까지 옮깁니다. 이 사진으로 만든 활동에서는 지금 사진이 빠지고, 해당 날짜와 주의 정리 글은 검색에서 빠집니다. 그런 다음 내 저널이 남은 내용으로, 선택한 생각 방식을 써서 정리 글을 다시 작성합니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 계속 이 사진을 언급할 수 있습니다. 삭제한 사진은 이후 동기화에서 다시 들어오지 않습니다.
-    }
+journal.window.sources.photos.trash.modal.more.body = {
+    $quantity ->
+       *[other] 각 사진과 그 분석, 위치가 있으면 위치까지 옮깁니다. 이 사진으로 만든 활동에서는 지금 사진이 빠지고, 해당 날짜와 주의 정리 글은 검색에서 빠집니다. 그런 다음 내 저널이 남은 내용으로, 선택한 생각 방식을 써서 정리 글을 다시 작성합니다. 직접 돌보는 개체는 남으며, 내 저널이 그 개체에 대해 쓴 내용은 여전히 이 사진을 언급할 수 있습니다. 삭제한 사진은 이후 동기화에서 다시 들어오지 않습니다.
+}
 
 journal.window.sources.photos.trash.modal.title = { $quantity ->
        *[other] 사진 { $count }장을 휴지통으로 옮기시겠습니까?
@@ -2802,7 +2805,7 @@ journal.window.sources.photos.turnoff.modal.body.nodevice = 사진 동기화를 
 
 journal.window.sources.photos.turnoff.modal.title = 사진을 끄시겠습니까?
 
-journal.window.sources.photos.unavailable.lede = 이 저널에서는 사진을 사용하도록 설정되어 있지 않습니다.
+journal.window.sources.photos.unavailable.lede = 이 저널에서는 사진이 켜져 있지 않습니다.
 
 journal.window.sources.photos.widen.confirm = { $quantity ->
        *[other] 사진 { $count }장 더 가져오기
@@ -3056,7 +3059,7 @@ journal.window.tiles.action.remove = 제거
 
 journal.window.tiles.action.retry = 다시 시도
 
-journal.window.tiles.action.unpin.aria = solstone 앱의 홈에서 { $name } 타일 고정 해제
+journal.window.tiles.action.unpin.aria = solstone 앱의 홈에서 { $name } 타일 제거
 
 journal.window.tiles.action.update.file = 파일로 업데이트
 
@@ -3078,7 +3081,7 @@ journal.window.tiles.add.error.heading = 이 타일을 추가하지 못했습니
 
 journal.window.tiles.add.file.button = .tile 파일 선택
 
-journal.window.tiles.add.file.drop = 또는 여기에 .tile 파일을 놓으세요(콘텐츠 최대 4MB, 업로드 최대 6MB).
+journal.window.tiles.add.file.drop = 또는 여기에 .tile 파일을 놓으세요(내용 최대 4 MB, 업로드 최대 6 MB).
 
 journal.window.tiles.add.file.missing = 먼저 .tile 파일을 선택하세요.
 
@@ -3088,7 +3091,7 @@ journal.window.tiles.add.file.submit = 타일 추가
 
 journal.window.tiles.add.file.submitting = 추가하는 중…
 
-journal.window.tiles.add.file.too.large = 그 파일은 제한인 6MB를 넘습니다. 더 작은 .tile 파일을 선택하세요.
+journal.window.tiles.add.file.too.large = 그 파일은 제한인 6 MB를 넘습니다. 더 작은 .tile 파일을 선택하세요.
 
 journal.window.tiles.add.heading = 타일 추가
 
@@ -3114,7 +3117,7 @@ journal.window.tiles.added.heading = 내 저널에 있음
 
 journal.window.tiles.detail.address = 공개 주소: { $uri }
 
-journal.window.tiles.detail.readonly = 읽기 전용입니다. solstone 앱에서 열면 이 타일은 내 저널을 읽을 수 있지만, 내 저널에 추가하거나 변경하거나 삭제할 수는 없습니다. 자체 설정만 담은 작은 저장소를 유지합니다.
+journal.window.tiles.detail.readonly = 읽기 전용입니다. solstone 앱에서 열면 이 타일은 내 저널을 읽을 수 있지만, 내 저널에 추가하거나 변경하거나 삭제할 수는 없습니다. 자체 설정을 담는 작은 저장소를 유지합니다.
 
 journal.window.tiles.detail.version = 버전 { $cid }
 
@@ -3236,7 +3239,7 @@ journal.window.tiles.receipt.opened = solstone 앱에서 { $name } 타일을 열
 
 journal.window.tiles.receipt.pinned = solstone 앱의 홈에 { $name } 타일을 고정했습니다.
 
-journal.window.tiles.receipt.unpinned = 홈에서 { $name } 타일의 고정을 해제했습니다.
+journal.window.tiles.receipt.unpinned = 홈에서 { $name } 타일을 제거했습니다.
 
 journal.window.tiles.receipt.up.to.date = { $name } 타일은 이미 최신 상태입니다.
 
