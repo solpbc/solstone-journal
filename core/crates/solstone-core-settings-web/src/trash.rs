@@ -2802,16 +2802,19 @@ mod tests {
             let path = "/app/settings/api/trash/empty";
             let (status, answer) = call(root, Method::POST, path, &body).await;
             assert_eq!(status, StatusCode::OK);
-            let left: Vec<Value> = waiting(root)
+            // Two moved in one millisecond are listed in either order.
+            let left: std::collections::BTreeSet<String> = waiting(root)
                 .await
                 .iter()
-                .map(|row| row["id"].clone())
+                .map(|row| row["id"].as_str().unwrap().to_owned())
                 .collect();
             let kept = match erases {
                 "all" => vec![],
-                "none" => vec![json!(arrived), json!(confirmed)],
-                _ => vec![json!(arrived)],
-            };
+                "none" => vec![arrived, confirmed],
+                _ => vec![arrived],
+            }
+            .into_iter()
+            .collect();
             assert_eq!(left, kept, "{body}: {answer}");
             let erased = solstone_core_removals::history(root, 10).unwrap().entries;
             assert!(
