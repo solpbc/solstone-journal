@@ -3696,6 +3696,8 @@ journal.window.settings.transcribe.language.name.hi = Híndi
 
 journal.window.settings.transcribe.language.name.my = Birmanês
 
+journal.window.settings.transcribe.language.name.id = Indonésio
+
 journal.window.settings.transcribe.language.name.te = Télugo
 
 journal.window.settings.transcribe.language.name.th = Tailandês

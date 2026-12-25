@@ -453,6 +453,7 @@ fn current_mirror_targets_exclude_direct_publish_origin_rows_and_keep_ordinary_u
         "speech-x-asr-zh-en-ext2",
         "speech-pathumma-0.6b-ext2",
         "speech-nara-sar-ext2",
+        "speech-perkutut-0.6b-ext2",
         "speech-worker",
         "ocr-ppocrv5-devanagari",
         "ocr-ppocrv5-te",

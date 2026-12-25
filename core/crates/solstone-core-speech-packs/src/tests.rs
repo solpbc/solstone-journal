@@ -422,6 +422,7 @@ fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_
         X_ASR_ZH_EN_EXT2_FAMILY_ID,
         PATHUMMA_0_6B_EXT2_FAMILY_ID,
         NARA_SAR_EXT2_FAMILY_ID,
+        crate::PERKUTUT_0_6B_EXT2_FAMILY_ID,
     ] {
         let family = catalog
             .family(family_id)
@@ -448,23 +449,6 @@ fn production_authority_admits_only_qualified_hosts_and_rejects_unadmitted_keys_
                 ));
             }
         }
-    }
-
-    // A staged generation is available for inspection but has no runtime fetch authority.
-    let staged = catalog.family(crate::PERKUTUT_0_6B_EXT2_FAMILY_ID).unwrap();
-    assert!(
-        staged
-            .profile_for_demand(crate::PERKUTUT_0_6B_EXT2_R1_ID_PROFILE_ID, "id")
-            .is_some()
-    );
-    assert!(!staged.members.is_empty());
-    for member in &staged.members {
-        assert!(matches!(
-            auth.mint_member(&staged.unit, member),
-            Err(SpeechPackError::MintRefused(
-                solstone_core_assets::FetchMintError::NotFetched
-            ))
-        ));
     }
 
     let unadmitted = PackMember {

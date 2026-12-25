@@ -5873,6 +5873,8 @@ journal.window.settings.transcribe.language.name.th = ไทย
 
 journal.window.settings.transcribe.language.name.my = พม่า
 
+journal.window.settings.transcribe.language.name.id = อินโดนีเซีย
+
 journal.window.settings.transcribe.backend.description.local.multilingual = ทำงานบนคอมพิวเตอร์ที่ journal ของคุณทำงานอยู่: Parakeet รองรับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา และแพ็กเสียงพูดบนเครื่องแบบเลือกติดตั้งจะทำงานบน CPU เมื่อคุณเลือกภาษาอื่นที่รองรับ
 
 journal.window.settings.field.label.spoken.language = ภาษาที่พูด

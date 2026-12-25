@@ -349,6 +349,14 @@ mod tests {
             assert_eq!(note.tag, "id");
             assert_eq!(note.kind, super::LanguageNoteKind::Unsupported);
         }
+        let enrolled = config(json!({
+            "identity": { "language": "id" },
+            "transcribe": { "pilots": ["id"] }
+        }));
+        assert_eq!(
+            decide(&enrolled, "en-US").kind,
+            super::LanguageNoteKind::LocalPilot
+        );
     }
 
     #[test]

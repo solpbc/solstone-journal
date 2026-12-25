@@ -6072,6 +6072,8 @@ journal.window.settings.transcribe.language.name.th = 泰语
 
 journal.window.settings.transcribe.language.name.my = 缅甸语
 
+journal.window.settings.transcribe.language.name.id = 印度尼西亚语
+
 journal.window.settings.transcribe.backend.description.local.multilingual = 在你的 journal 所在的电脑上运行：Parakeet 处理英语和其他 24 种欧洲语言；当你选择其他受支持的语言时，可选的本机语音包会在 CPU 上运行。
 
 journal.window.settings.field.label.spoken.language = 说话语言

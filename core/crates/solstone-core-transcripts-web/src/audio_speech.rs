@@ -1092,7 +1092,7 @@ mod tests {
     }
 
     #[test]
-    fn unoffered_indonesian_pending_source_names_its_language_without_offering_it() {
+    fn enrolled_indonesian_pending_source_names_its_language_and_pack() {
         let tmp = tempfile::tempdir().unwrap();
         let root = tmp.path();
         let (day, stream, key) = ("20260812", "field", "120000_60");
@@ -1136,7 +1136,7 @@ mod tests {
             PERKUTUT_0_6B_EXT2_MODEL_BYTES
         );
         let choices = result["retarget_options"].as_array().unwrap();
-        assert!(choices.iter().all(|choice| choice["tag"] != "id"));
+        assert!(choices.iter().any(|choice| choice["tag"] == "id"));
         assert!(choices.iter().any(|choice| choice["tag"] == "th"));
     }
 

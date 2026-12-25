@@ -385,6 +385,7 @@ fn speech_pack_dir_for_unit(unit: &str) -> Option<&'static str> {
         "speech-x-asr-zh-en-ext2" => Some("core/distribution/speech-packs/x-asr-zh-en-ext2-r1"),
         "speech-pathumma-0.6b-ext2" => Some("core/distribution/speech-packs/pathumma-0.6b-ext2-r1"),
         "speech-nara-sar-ext2" => Some("core/distribution/speech-packs/nara-sar-ext2-r1"),
+        "speech-perkutut-0.6b-ext2" => Some("core/distribution/speech-packs/perkutut-0.6b-ext2-r1"),
         _ => None,
     }
 }
@@ -5451,7 +5452,7 @@ mod tests {
             .nth(3)
             .expect("repo root");
 
-        // All four admitted speech pack units resolve clean upstream + recipe + notice provenance.
+        // All five admitted speech pack units resolve clean upstream + recipe + notice provenance.
         for (unit, dir_rel, expected_rev) in [
             (
                 "speech-indic-600m-ext2",
@@ -5472,6 +5473,11 @@ mod tests {
                 "speech-nara-sar-ext2",
                 "core/distribution/speech-packs/nara-sar-ext2-r1",
                 "d3c838894d9be4f4e8195a7abccaf00ebeb407ef",
+            ),
+            (
+                "speech-perkutut-0.6b-ext2",
+                "core/distribution/speech-packs/perkutut-0.6b-ext2-r1",
+                "3aafd941d516258d2246228a6f5889415598b6f1",
             ),
         ] {
             let art = solstone_core_assets::catalog()
@@ -5634,6 +5640,7 @@ mod tests {
             "speech-x-asr-zh-en-ext2",
             "speech-pathumma-0.6b-ext2",
             "speech-nara-sar-ext2",
+            "speech-perkutut-0.6b-ext2",
             "speech-worker",
         ];
         for target in [

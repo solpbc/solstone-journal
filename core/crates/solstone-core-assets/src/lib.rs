@@ -1659,6 +1659,88 @@ static ARTIFACTS: &[Artifact] = &[
         backend: None,
         extracted_binary_sha256: None,
     },
+    // Optional Indonesian Perkutut INT8 external-weights speech model pack (`r1`).
+    // Flat content-addressed generation members built from
+    // `core/distribution/speech-packs/perkutut-0.6b-ext2-r1/recipe.toml`, admitted
+    // strictly for qualified desktop targets.
+    Artifact {
+        unit: "speech-perkutut-0.6b-ext2",
+        version: "r1",
+        filename: "encoder.weights",
+        sha256: "889acfb386d3ac8cc719f3903c81087bafb3acda5b33fa894559d3531c1e9a1c",
+        size_bytes: 878346240,
+        upstream_url: "https://updates.solstone.app/assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
+        origin_key: "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-perkutut-0.6b-ext2",
+        version: "r1",
+        filename: "encoder.int8.onnx",
+        sha256: "fc488548a2444337c914bdd7d30aafd6e8a544cf79a6ac49f512fadd1a25e05e",
+        size_bytes: 3288710,
+        upstream_url: "https://updates.solstone.app/assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
+        origin_key: "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-perkutut-0.6b-ext2",
+        version: "r1",
+        filename: "decoder.onnx",
+        sha256: "b139150ba31268f305048a5a044797d4309f21d6a627b940174468112985bab7",
+        size_bytes: 47233744,
+        upstream_url: "https://updates.solstone.app/assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
+        origin_key: "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-perkutut-0.6b-ext2",
+        version: "r1",
+        filename: "joiner.onnx",
+        sha256: "38530a10fee225c02dd6dd4fb858b357e8b6d5206894e0aff4f7172274ebb196",
+        size_bytes: 25286331,
+        upstream_url: "https://updates.solstone.app/assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
+        origin_key: "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-perkutut-0.6b-ext2",
+        version: "r1",
+        filename: "tokens.txt",
+        sha256: "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d",
+        size_bytes: 93939,
+        upstream_url: "https://updates.solstone.app/assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
+        origin_key: "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "speech-perkutut-0.6b-ext2",
+        version: "r1",
+        filename: "NOTICE.txt",
+        sha256: "a70ce45e307bf02b87786dcce3e8ae3bd7032fdd80a3c005c83db04d778e26b0",
+        size_bytes: 2759,
+        upstream_url: "https://updates.solstone.app/assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
+        origin_key: "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
+        artifact_key: None,
+        platform: None,
+        backend: None,
+        extracted_binary_sha256: None,
+    },
     // Optional native `solstone-speech-worker` runtime archives (`speech-worker-v2`).
     // Keyed by immutable archive SHA-256 so later signed rebuilds keep SPCH v1 and
     // coexist with older pins (`speech-worker-v1` remains intact on origin for rollback).
@@ -2104,11 +2186,11 @@ mod tests {
     }
 
     /// Optional speech pack and speech-worker catalog rows stay pinned to all
-    /// four committed pack recipes (bound per-member tuples) and to archive-digest
+    /// five committed pack recipes (bound per-member tuples) and to archive-digest
     /// immutable `speech-worker-v2` helper keys for qualified desktop targets only.
     #[test]
     fn speech_pilot_rows_match_recipe_and_exclude_unqualified_targets() {
-        let packs: [(&str, usize, &str); 4] = [
+        let packs: [(&str, usize, &str); 5] = [
             (
                 "speech-indic-600m-ext2",
                 5,
@@ -2130,6 +2212,13 @@ mod tests {
                 "speech-nara-sar-ext2",
                 4,
                 include_str!("../../../distribution/speech-packs/nara-sar-ext2-r1/recipe.toml"),
+            ),
+            (
+                "speech-perkutut-0.6b-ext2",
+                6,
+                include_str!(
+                    "../../../distribution/speech-packs/perkutut-0.6b-ext2-r1/recipe.toml"
+                ),
             ),
         ];
         for (unit, expected_len, recipe) in packs {

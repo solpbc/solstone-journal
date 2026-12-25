@@ -324,10 +324,10 @@ pub struct LanguageOffer {
 
 /// Compiled availability catalog driving all spoken-language routing and projections.
 ///
-/// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active and admits five
-/// additional languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`) strictly as per-journal
+/// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active and admits six
+/// additional languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`, `"id"`) strictly as per-journal
 /// opt-in [`ReleaseOfferState::LocalPilot`] ([`PilotAdmission::NotEnrolled`] by default) on the
-/// five qualified desktop targets. Indonesian is cataloged and not offered.
+/// five qualified desktop targets.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReleaseCatalog {
     pub pilot_admission: PilotAdmission,
@@ -611,6 +611,16 @@ pub const THAI_LOCAL_PILOT_QUALIFIED_TARGETS: &[&str] = &[
 /// Qualified desktop targets admitted for the scoped local Burmese (`my`) pilot.
 /// Mobile and other non-qualified hosts remain excluded.
 pub const BURMESE_LOCAL_PILOT_QUALIFIED_TARGETS: &[&str] = &[
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-arm64",
+    "windows-x86_64",
+    "windows-aarch64",
+];
+
+/// Qualified desktop targets admitted for the scoped local Indonesian (`id`) pilot.
+/// Mobile and other non-qualified hosts remain excluded.
+pub const INDONESIAN_LOCAL_PILOT_QUALIFIED_TARGETS: &[&str] = &[
     "linux-x86_64",
     "linux-aarch64",
     "macos-arm64",
@@ -1127,8 +1137,8 @@ pub fn speech_language_autonym(canonical_tag: &str) -> Option<&'static str> {
 }
 
 impl Default for ReleaseCatalog {
-    /// Compiled production release catalog: baseline European active, five additional
-    /// languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`) admitted strictly as per-journal
+    /// Compiled production release catalog: baseline European active, six additional
+    /// languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`, `"id"`) admitted strictly as per-journal
     /// opt-in [`ReleaseOfferState::LocalPilot`] (`NotEnrolled` by default, empty
     /// `pilot_enrolled_tags`) on the five qualified desktop targets.
     fn default() -> Self {
@@ -1141,6 +1151,7 @@ impl Default for ReleaseCatalog {
             ("zh-Hans", MANDARIN_LOCAL_PILOT_QUALIFIED_TARGETS),
             ("th", THAI_LOCAL_PILOT_QUALIFIED_TARGETS),
             ("my", BURMESE_LOCAL_PILOT_QUALIFIED_TARGETS),
+            ("id", INDONESIAN_LOCAL_PILOT_QUALIFIED_TARGETS),
         ] {
             if let Some(offer) = catalog.offers.iter_mut().find(|offer| offer.tag == tag) {
                 offer.release_state = ReleaseOfferState::LocalPilot;
@@ -1880,13 +1891,12 @@ mod tests {
         assert_eq!(te_dark.route_tier, RouteTier::UnsupportedRelease);
         assert!(!te_dark.is_selectable());
 
-        // Production default keeps unenrolled journals dark while admitting all five local pilots
-        // (zh-Hans, hi, th, te, my) strictly per-journal across all five qualified desktop targets
+        // Production default keeps unenrolled journals dark while admitting all six local pilots
+        // (zh-Hans, hi, th, te, my, id) strictly per-journal across all five qualified desktop targets
         // and denying mobile / non-qualified hosts and hosted Confidential Processing.
         let prod_default = ReleaseCatalog::default();
         assert!(!prod_default.has_any_additional_offer());
-        const PILOTS: [&str; 5] = ["zh-Hans", "hi", "th", "te", "my"];
-        for pilot_tag in PILOTS {
+        for pilot_tag in ADDITIONAL_LANGUAGE_TAGS {
             for (os, arch, expect_eligible) in [
                 ("linux", "x86_64", true),
                 ("linux", "aarch64", true),
@@ -1933,7 +1943,10 @@ mod tests {
                     assert!(!eval.is_selectable(), "{pilot_tag} {os}/{arch}");
                 }
                 // Single-language enrollment keeps every other pilot strictly PilotDark.
-                for other_tag in PILOTS.into_iter().filter(|&t| t != pilot_tag) {
+                for other_tag in ADDITIONAL_LANGUAGE_TAGS
+                    .into_iter()
+                    .filter(|&t| t != pilot_tag)
+                {
                     let other = enrolled
                         .evaluate(other_tag, os, arch, ActiveSpeechLane::Local, false)
                         .unwrap();
@@ -1970,9 +1983,9 @@ mod tests {
             dual_enrolled.family_shared_offered_tags(INDIC_600M_EXT2_FAMILY_ID, Some("hi")),
             vec!["te"]
         );
-        // Enrolling all five pilots leaves only Indonesian in still_working_on_tags on qualified desktop targets
+        // Enrolling all six pilots clears still_working_on_tags on qualified desktop targets
         // while keeping confidential_enabled_tags empty.
-        let all_five = prod_default
+        let all_six = prod_default
             .clone()
             .with_pilot_enrolled_tags(ADDITIONAL_LANGUAGE_TAGS);
         for (os, arch) in [
@@ -1982,11 +1995,14 @@ mod tests {
             ("windows", "x86_64"),
             ("windows", "aarch64"),
         ] {
-            let summary = all_five.availability_summary(os, arch, |_| false);
-            assert_eq!(summary.still_working_on_tags, vec!["id"], "{os}/{arch}");
+            let summary = all_six.availability_summary(os, arch, |_| false);
+            assert!(
+                summary.still_working_on_tags.is_empty(),
+                "{os}/{arch} all-six must clear still_working_on_tags"
+            );
             assert_eq!(
                 summary.local_pilot_tags,
-                vec!["zh-Hans", "hi", "th", "te", "my"],
+                vec!["zh-Hans", "hi", "th", "te", "my", "id"],
                 "{os}/{arch}"
             );
             assert!(summary.confidential_enabled_tags.is_empty(), "{os}/{arch}");
@@ -2306,7 +2322,7 @@ mod tests {
                     "{tag} {os}/{arch}"
                 );
             }
-            for unenrolled_tag in ["zh-Hans", "th", "my"] {
+            for unenrolled_tag in ["zh-Hans", "th", "my", "id"] {
                 assert_eq!(
                     prod_with_cfg
                         .evaluate(unenrolled_tag, os, arch, ActiveSpeechLane::Local, false)
@@ -2329,10 +2345,10 @@ mod tests {
         }
         let prod_multi_cfg = map(json!({
             "identity": {"language": "en-US"},
-            "transcribe": {"pilots": ["hi-IN", "th", "zh-Hans", "my"]}
+            "transcribe": {"pilots": ["hi-IN", "th", "zh-Hans", "my", "id-ID"]}
         }));
         let prod_multi = catalog_with_journal_pilots(&ReleaseCatalog::default(), &prod_multi_cfg);
-        for enrolled_tag in ["hi", "th", "zh-Hans", "my"] {
+        for enrolled_tag in ["hi", "th", "zh-Hans", "my", "id"] {
             assert_eq!(
                 prod_multi
                     .evaluate(
@@ -2362,7 +2378,7 @@ mod tests {
     }
 
     #[test]
-    fn indonesian_opt_out_saved_as_a_regional_tag_applies() {
+    fn indonesian_opt_out_saved_before_the_pilot_still_applies() {
         let mut cfg =
             map(json!({"transcribe": {"speech_packs": {"suppressed_languages": ["id-ID"]}}}));
         let mut policy = read_journal_speech_pack_policy(&cfg);
@@ -2377,7 +2393,7 @@ mod tests {
     }
 
     #[test]
-    fn unoffered_indonesian_follows_baseline_even_when_named_in_pilots() {
+    fn indonesian_pilot_needs_this_journal_enrolled_and_withdraws_like_its_siblings() {
         let cfg =
             map(json!({"identity": {"language": "id-ID"}, "transcribe": {"pilots": ["id", "th"]}}));
         let resolution = resolve_speech_language(SpeechSelectionInput {
@@ -2385,13 +2401,39 @@ mod tests {
             ..Default::default()
         });
         assert_eq!(resolution.tag_str(), "id");
-        let catalog = catalog_with_journal_pilots(&ReleaseCatalog::default(), &cfg);
-        let availability = catalog
+
+        let unenrolled = ReleaseCatalog::default();
+        assert!(!unenrolled.is_pilot_enrolled_for("id"));
+        assert!(unenrolled.keeps_legacy_dark_follow_mode(&resolution));
+
+        let enrolled = catalog_with_journal_pilots(&unenrolled, &cfg);
+        assert!(!enrolled.keeps_legacy_dark_follow_mode(&resolution));
+        for (os, arch) in [
+            ("linux", "x86_64"),
+            ("linux", "aarch64"),
+            ("macos", "aarch64"),
+            ("windows", "x86_64"),
+            ("windows", "aarch64"),
+        ] {
+            assert!(
+                enrolled
+                    .evaluate("id", os, arch, ActiveSpeechLane::Local, false)
+                    .unwrap()
+                    .is_selectable(),
+                "{os}/{arch}"
+            );
+        }
+
+        let withdrawn = catalog_with_journal_pilots(
+            &ReleaseCatalog::default().with_language_release_state("id", ReleaseOfferState::Dark),
+            &cfg,
+        );
+        let availability = withdrawn
             .evaluate("id", "linux", "x86_64", ActiveSpeechLane::Local, false)
             .unwrap();
         assert_eq!(availability.offer_state, OfferState::NotOffered);
         assert!(!availability.is_selectable());
-        assert!(catalog.keeps_legacy_dark_follow_mode(&resolution));
+        assert!(withdrawn.keeps_legacy_dark_follow_mode(&resolution));
     }
 
     #[test]

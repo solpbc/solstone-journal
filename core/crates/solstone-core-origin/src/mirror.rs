@@ -28,6 +28,7 @@ const DIRECT_PUBLISH_UNITS: &[&str] = &[
     "speech-x-asr-zh-en-ext2",
     "speech-pathumma-0.6b-ext2",
     "speech-nara-sar-ext2",
+    "speech-perkutut-0.6b-ext2",
     "speech-worker",
     "ocr-ppocrv5-devanagari",
     "ocr-ppocrv5-te",

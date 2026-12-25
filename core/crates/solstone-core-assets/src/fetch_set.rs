@@ -78,6 +78,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
         | "speech-x-asr-zh-en-ext2"
         | "speech-pathumma-0.6b-ext2"
         | "speech-nara-sar-ext2"
+        | "speech-perkutut-0.6b-ext2"
         | "speech-worker"
         | "ocr-ppocrv5-devanagari"
         | "ocr-ppocrv5-te"
@@ -101,6 +102,7 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
             "speech-x-asr-zh-en-ext2" => "speech-x-asr-zh-en-ext2",
             "speech-pathumma-0.6b-ext2" => "speech-pathumma-0.6b-ext2",
             "speech-nara-sar-ext2" => "speech-nara-sar-ext2",
+            "speech-perkutut-0.6b-ext2" => "speech-perkutut-0.6b-ext2",
             "speech-worker" => "speech-worker",
             "ocr-ppocrv5-devanagari" => "ocr-ppocrv5-devanagari",
             "ocr-ppocrv5-te" => "ocr-ppocrv5-te",
@@ -231,6 +233,7 @@ const SPEECH_PACK_UNITS: &[&str] = &[
     "speech-x-asr-zh-en-ext2",
     "speech-pathumma-0.6b-ext2",
     "speech-nara-sar-ext2",
+    "speech-perkutut-0.6b-ext2",
 ];
 
 const OCR_PACK_UNITS: &[&str] = &[
@@ -742,6 +745,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
+        "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
         "assets/speech-worker/38eccc29c5b0c91f6b276e113b3ec8d2c0499d0ebba9519be9f65363fa641b76/speech-worker-v2-linux-x86_64.tar.zst",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -788,6 +797,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
+        "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
         "assets/speech-worker/703aa090df98f69d7e0877f6e24d29189053ce68d6bb09f94fe5801608aa8ddf/speech-worker-v2-linux-aarch64.tar.zst",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -854,6 +869,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
+        "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
         "assets/speech-worker/adc6e4612e37c6614c14a02b0312c81f012bb8c56a7948a07a9e648dfb31f709/speech-worker-v2-macos-arm64.tar.zst",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -899,6 +920,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
+        "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
         "assets/speech-worker/a06ec1684aa80d13626628ff85af259808830f3ca6ad1542a818018e2ffb69d4/speech-worker-v2-windows-x86_64.zip",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -944,6 +971,12 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
+        "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
+        "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
+        "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
         "assets/speech-worker/b2c284293fb4c4f29b81f97d37d0bb72924927889cf579549392d3147cf46580/speech-worker-v2-windows-aarch64.zip",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -1078,6 +1111,7 @@ mod tests {
             "speech-x-asr-zh-en-ext2",
             "speech-pathumma-0.6b-ext2",
             "speech-nara-sar-ext2",
+            "speech-perkutut-0.6b-ext2",
             "speech-worker",
         ];
         let ocr_pack_units = [
@@ -1142,6 +1176,7 @@ mod tests {
             ("speech-x-asr-zh-en-ext2", 6usize),
             ("speech-pathumma-0.6b-ext2", 6usize),
             ("speech-nara-sar-ext2", 4usize),
+            ("speech-perkutut-0.6b-ext2", 6usize),
         ];
         for qualified in [
             "linux-x86_64",

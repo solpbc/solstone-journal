@@ -91,6 +91,11 @@ const ALLOWLIST: &[AllowlistRow] = &[
     },
     AllowlistRow {
         path: "core/crates/solstone-core-assets/src/lib.rs",
+        marker: "speech-perkutut-0.6b-ext2",
+        reason: "catalog optional speech pack flat generation member upstream_url rows",
+    },
+    AllowlistRow {
+        path: "core/crates/solstone-core-assets/src/lib.rs",
         marker: "speech-worker",
         reason: "catalog optional native speech worker archive upstream_url rows",
     },

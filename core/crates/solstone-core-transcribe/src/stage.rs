@@ -6899,18 +6899,35 @@ mod tests {
         }
 
         #[test]
-        fn unoffered_indonesian_never_requests_a_pack() {
+        fn indonesian_requests_its_pack_only_in_a_journal_enrolled_for_it() {
             use solstone_core_system::speech_routing::list_intents;
 
-            for (config, waits_with) in [
-                (json!({"identity": {"language": "id"}}), None),
+            // (config, wait reason, pack requested)
+            for (config, waits_with, requests_pack) in [
+                (json!({"identity": {"language": "id"}}), None, false),
                 (
-                    json!({"identity": {"language": "id"}, "transcribe": {"pilots": ["id", "th"]}}),
+                    json!({"identity": {"language": "id"}, "transcribe": {"pilots": ["th"]}}),
                     None,
+                    false,
                 ),
                 (
                     json!({"transcribe": {"language": "id"}}),
-                    Some("speech_release_unsupported"),
+                    Some("speech_pilot_not_enrolled"),
+                    false,
+                ),
+                (
+                    json!({"transcribe": {
+                        "pilots": ["id"],
+                        "speech_packs": {"suppressed_languages": ["id-ID"]},
+                        "language": "id"
+                    }}),
+                    Some(HostPackReadinessState::Suppressed.defer_reason()),
+                    false,
+                ),
+                (
+                    json!({"identity": {"language": "id"}, "transcribe": {"pilots": ["id"]}}),
+                    Some(HostPackReadinessState::NotInstalledAuto.defer_reason()),
+                    true,
                 ),
             ] {
                 let tmp = tempfile::tempdir().unwrap();
@@ -6975,7 +6992,19 @@ mod tests {
                         assert!(!wav.with_extension("jsonl").exists(), "{label}");
                     }
                 }
-                assert!(readiness.ensure_calls.lock().unwrap().is_empty(), "{label}");
+                let requested: Vec<_> = readiness
+                    .ensure_calls
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .map(|(_, demand)| demand.family_id.clone())
+                    .collect();
+                let expected: &[&str] = if requests_pack {
+                    &["perkutut-0.6b-ext2"]
+                } else {
+                    &[]
+                };
+                assert_eq!(requested, expected, "{label}");
             }
         }
 
