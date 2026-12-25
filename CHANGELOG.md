@@ -156,6 +156,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the stats view, the facets chart now uses your facets' own colors, and a large disk usage number stays inside its card.
 - in "your week", "activities on this day" now has an arrow to show that it opens.
 - if your journal stopped partway through recovering or erasing a stretch of time, only part of it could come back or be erased. now it finishes the whole stretch, and an erase keeps your "also remove it from your backups" choice. if this already happened to you, what it didn't get to stayed in the trash. if it's still there, recover or erase it before the date beside it.
+- when you recovered several things from the trash at once and two of them had the same place in your journal, like two facets with the same name, the second replaced the first, and the first was gone for good. now the first comes back and the other stays in the trash. you can still recover that one on its own.
+- if something new had taken the place of a thing in the trash since you opened the list, recovering that thing replaced it without asking. now your journal asks first.
+- if something moved to the trash while your journal was asking you to confirm "empty trash", it was erased too, even though it wasn't on your list. now only what was on the list is erased.
 
 ## [2.0.120] - 2026-12-24
 

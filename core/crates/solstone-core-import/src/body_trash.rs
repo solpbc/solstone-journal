@@ -620,6 +620,35 @@ pub fn merge_back(journal: &Path, split: &str) -> Result<Option<String>, String>
 /// Whether rows an item split out of `split`'s window are back there now, from
 /// a re-import: recovering would replace those copies.
 pub fn split_returned(journal: &Path, item_id: &str, split: &str) -> bool {
+    split_meets(journal, item_id, split, |_, _| true)
+}
+
+/// Whether recovering `split` would replace a row there now, from an import
+/// `from` accepts, with one that says something else. A cumulative export holds
+/// the same reading as the one before it, and that loses nothing.
+pub fn split_overwrites(
+    journal: &Path,
+    item_id: &str,
+    split: &str,
+    from: impl Fn(Option<&str>) -> bool,
+) -> bool {
+    split_meets(journal, item_id, split, |held, there| {
+        let unsaid = |row: &BodyRow| BodyRow {
+            run: None,
+            ..row.clone()
+        };
+        from(there.run.as_deref()) && unsaid(held) != unsaid(there)
+    })
+}
+
+/// Whether a row held for `split` and the one of the same id in its window now
+/// are ones `which` picks.
+fn split_meets(
+    journal: &Path,
+    item_id: &str,
+    split: &str,
+    which: impl Fn(&BodyRow, &BodyRow) -> bool,
+) -> bool {
     let Some((window, _)) = split_of(split) else {
         return false;
     };
@@ -630,11 +659,15 @@ pub fn split_returned(journal: &Path, item_id: &str, split: &str) -> bool {
     else {
         return false;
     };
-    let ids: BTreeSet<String> = held.into_iter().map(|row| row.id).collect();
+    let held: BTreeMap<&str, &BodyRow> = held.iter().map(|row| (row.id.as_str(), row)).collect();
     window_rows(journal, window)
         .unwrap_or_default()
         .iter()
-        .any(|row| row.kind != RowKind::Moved && ids.contains(&row.id))
+        .filter(|there| there.kind != RowKind::Moved)
+        .any(|there| {
+            held.get(there.id.as_str())
+                .is_some_and(|held| which(held, there))
+        })
 }
 
 /// The rows import `id` takes at `paths`, by day, read before they move: what an

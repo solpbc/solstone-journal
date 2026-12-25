@@ -16167,6 +16167,9 @@ let trashItems = [];
 let trashConfirmed = null;
 // One act at a time: while one is out, every opener ignores a press.
 let trashActing = false;
+// Moves on with each question asked and each act begun: an older question that
+// is still being put together is dropped.
+let trashConfirmTurn = 0;
 const trashSelected = new Set();
 // The note a refused row carries after an act, by id.
 const trashNotes = new Map();
@@ -16906,7 +16909,8 @@ function trashLandings(act, chosen, order, loaded) {
   return [after, before, heading];
 }
 
-async function runTrashAct(act, chosen, choice = null, opener = null) {
+// `replacing` names the rows the owner was told recovering replaces something of.
+async function runTrashAct(act, chosen, choice = null, opener = null, replacing = []) {
   const event = act === 'recover' ? 'recovered' : 'erased';
   const order = trashItems.map(item => item.id);
   const ids = chosen.map(item => item.id);
@@ -16915,10 +16919,16 @@ async function runTrashAct(act, chosen, choice = null, opener = null) {
   // of the trash and its history.
   let sent = chosen;
   let read = null;
+  // The rows as they are now, when recovering them has come to replace something
+  // the owner wasn't told of: nothing is sent, and they are asked.
+  let toAsk = null;
+  // A question still being put together isn't asked over what this comes to.
+  trashConfirmTurn += 1;
   markTrashActing(opener, true);
   const draw = async (change, late = false) => {
     if (change.state === 'dropped') {
-      markTrashActing(opener, false);
+      // Nothing else is started until the question is up.
+      if (!toAsk || late) markTrashActing(opener, false);
       return;
     }
     const { value } = change;
@@ -16961,24 +16971,31 @@ async function runTrashAct(act, chosen, choice = null, opener = null) {
     settingsLand(held, trashLandings(act, chosen, order, loaded));
     loadRemovalHistory();
   };
-  await draw(await settingsChange(`${TRASH_URL}/${act}`, {
+  const change = await settingsChange(`${TRASH_URL}/${act}`, {
     method: 'POST',
     subject: `trash:${act === 'empty' ? 'all' : ids.join()}`,
     kind: `trash-${act}`,
-    // An empty names nothing it erases, so the next one would pass for this one.
+    // The body is made as it goes, so this is what tells one act from the next.
     intent: JSON.stringify([act, backups, ids]),
     // What has left the trash since the list was drawn isn't sent.
     first: async () => {
       const { items = [], stopped = [] } = await readNow(TRASH_URL);
       const there = new Set([...items, ...stopped].map(item => item.id));
       sent = chosen.filter(item => [item.id, ...(item.ids || [])].some(id => there.has(id)));
-      if (sent.length) return null;
+      if (sent.length) {
+        if (act !== 'recover') return null;
+        const now = sent.map(item => items.find(fresh => fresh.id === item.id) || item);
+        if (now.every(item => !trashReplacesAny(item) || replacing.includes(item.id))) return null;
+        toAsk = now;
+        return { state: 'dropped' };
+      }
       const { entries = [] } = await readNow(REMOVALS_URL).catch(() => ({}));
       read = { items, entries };
       return { state: 'saved' };
     },
+    // Always the rows confirmed, an empty's too: something trashed since stays.
     body: () => ({
-      ...(act !== 'empty' && { ids: sent.map(item => item.id) }),
+      ids: sent.map(item => item.id),
       ...(act !== 'recover' && { backups }),
     }),
     refused: [400],
@@ -16986,23 +17003,38 @@ async function runTrashAct(act, chosen, choice = null, opener = null) {
     shown: now => leftTrash(now, sent, event),
     limitMs: 300000,
     late: change => draw(change, true),
-  }));
+  });
+  await draw(change);
+  if (change.state === 'dropped' && toAsk && !ctx.disposed) await askTrashReplace(toAsk, opener);
+}
+
+// Asked over the list as it is now, so its rows say what the question does.
+async function askTrashReplace(items, opener) {
+  const row = opener?.dataset?.trashRecoverId;
+  await loadTrash();
+  if (ctx.disposed) return;
+  markTrashActing(opener, false);
+  const drawn = Array.from(document.querySelectorAll('#trashList .trash-row-recover'));
+  const at = row ? drawn.find(btn => btn.dataset.trashRecoverId === row) : opener;
+  await openTrashConfirm('replace', items, at || document.getElementById('trashHeading'));
 }
 
 async function openTrashConfirm(act, items, trigger) {
+  const turn = trashConfirmTurn += 1;
   const copy = trashConfirmCopy(act, items);
   document.getElementById('trashConfirmHeading').textContent = copy.title;
   document.getElementById('trashConfirmBody').replaceChildren(...copy.paragraphs.map(text => removalEl('p', '', text)));
   // The choice sits where the thing becomes unrecoverable: erase now and empty.
   const choice = act !== 'replace' && window.BackupErase ? await window.BackupErase.row(items.length) : null;
-  if (ctx.disposed) return;
+  if (ctx.disposed || turn !== trashConfirmTurn) return;
   document.getElementById('trashConfirmChoice').replaceChildren(...(choice ? [choice] : []));
   const confirm = document.getElementById('trashConfirmErase');
   confirm.textContent = copy.confirm;
   confirm.className = act === 'replace' ? 'trash-danger-outline' : 'cleanup-confirm-btn';
   const cancel = document.getElementById('trashConfirmCancel');
   if (cancel) cancel.textContent = copy.cancel || TRASH_COPY.cancel;
-  trashConfirmed = (opener) => runTrashAct(act === 'replace' ? 'recover' : act, items, choice, opener);
+  const replacing = items.filter(trashReplacesAny).map(item => item.id);
+  trashConfirmed = (opener) => runTrashAct(act === 'replace' ? 'recover' : act, items, choice, opener, replacing);
   const modal = document.getElementById('trashConfirmModal');
   modal.style.display = 'block';
   modal._openAccessible(trigger);

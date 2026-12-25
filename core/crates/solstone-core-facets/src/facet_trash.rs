@@ -481,6 +481,25 @@ impl<'a> FacetDrops<'a> {
         DropManifest::read(&held)
     }
 
+    /// The files recovering `item` puts back, where they go: into the facet
+    /// they were merged into, by its name now. None while that facet, or the
+    /// merge's own record, can't be read, which a recover refuses for itself.
+    #[must_use]
+    pub fn lands_on(journal: &Path, item: &Item) -> Vec<String> {
+        let Ok(Some(manifest)) = Self::manifest(journal, item) else {
+            return Vec::new();
+        };
+        let Ok(Some(dest)) = live_facet(journal, &manifest.dest_id) else {
+            return Vec::new();
+        };
+        manifest
+            .files
+            .iter()
+            .filter(|rel| plain_rel(rel))
+            .map(|rel| format!("facets/{dest}/{rel}"))
+            .collect()
+    }
+
     /// Put each staged file into the facet it was merged into, over that
     /// facet's own copy, then remove the staging folder. Each step is skipped
     /// once done, so a resumed recover finishes.
