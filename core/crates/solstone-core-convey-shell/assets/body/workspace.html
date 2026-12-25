@@ -1207,8 +1207,7 @@ a.body-day-cell:focus-visible {
     hideFailed: window.JournalI18n.render('journal.window.body.hide.copy.hide.failed.couldn.t.hide.this.day.nothing'),
     unhideFailed: window.JournalI18n.render('journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing'),
     noAnswer: window.JournalI18n.render('journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer'),
-    noAnswerHide: window.JournalI18n.render('journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload'),
-    noAnswerUnhide: window.JournalI18n.render('journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload'),
+    check: window.JournalI18n.render('journal.window.body.hide.copy.check'),
     markHead: window.JournalI18n.render('journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body'),
     markLine1: window.JournalI18n.render('journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal'),
     markLine2: window.JournalI18n.render('journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave'),
@@ -1295,7 +1294,7 @@ a.body-day-cell:focus-visible {
       `<h2 id="body-history-title" class="body-section-title">${window.JournalI18n.renderHtml('journal.window.body.section.heading.every.day.held')}</h2>`,
       `<div class="body-days" role="group" aria-label="${window.JournalI18n.renderHtml('journal.window.body.accessible.name.days.your.journal.holds.body.data')}">`,
       blocks.map((block) => html([
-        '<div class="body-days-year">',
+        `<div class="body-days-year" data-place="${escapeHtml(block.year)}">`,
         `<span class="body-days-year-label body-num" aria-hidden="true">${escapeHtml(block.year)}</span>`,
         '<div>',
         '<div class="body-days-months" aria-hidden="true">',
@@ -1308,13 +1307,13 @@ a.body-day-cell:focus-visible {
           }
           const title = String(cell.title ?? "");
           if (cell.hidden) {
-            return `<a class="body-day-cell body-day-cell--hidden" href="${bodyDayHref(cell.day)}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}" data-body-hidden-cell></a>`;
+            return `<a class="body-day-cell body-day-cell--hidden" href="${bodyDayHref(cell.day)}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}" data-body-hidden-cell data-place-part="day ${safeDay(cell.day)}"></a>`;
           }
           if (cell.count) {
-            return `<a class="body-day-cell" href="${bodyDayHref(cell.day)}" style="--heat: ${safeNumber(cell.intensity)}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"></a>`;
+            return `<a class="body-day-cell" href="${bodyDayHref(cell.day)}" style="--heat: ${safeNumber(cell.intensity)}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}" data-place-part="day ${safeDay(cell.day)}"></a>`;
           }
           if (cell.earlier) {
-            return `<a class="body-day-cell body-day-cell--empty" href="${bodyDayHref(cell.day)}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}"></a>`;
+            return `<a class="body-day-cell body-day-cell--empty" href="${bodyDayHref(cell.day)}" title="${escapeHtml(title)}" aria-label="${escapeHtml(title)}" data-place-part="day ${safeDay(cell.day)}"></a>`;
           }
           return `<span class="body-day-cell body-day-cell--empty" title="${escapeHtml(title)}" aria-hidden="true"></span>`;
         }).join("")).join(""),
@@ -1622,6 +1621,43 @@ a.body-day-cell:focus-visible {
     });
   }
 
+  // No answer said what became of a change. Its button looks at the day and says how
+  // it is now, wherever the owner is by then. It never sends the change again.
+  function noAnswerToast(day, hidden) {
+    const args = [['day', workoutDayLabel(day)]];
+    const check = async () => {
+      const read = await window.apiJson(`/app/body/api/day/${day}`, { fresh: true }).catch(() => null);
+      if (typeof read?.hidden !== "boolean") {
+        noAnswerToast(day, hidden);
+        return;
+      }
+      if (showing(day) && hooks) hooks.reloadDay(read.hidden ? "[data-body-unhide]" : "[data-body-hide]", read.hidden);
+      if (read.hidden) {
+        hideToast("receipt", {
+          icon: "eye-off",
+          title: window.JournalI18n.render('journal.window.body.hide.data.receipt', args),
+          autoDismiss: 8000,
+          buttons: [{ label: HIDE_COPY.unhide, onClick: () => unhideBodyDay(day) }],
+        });
+        return;
+      }
+      hideToast("notHidden", {
+        icon: "eye",
+        title: window.JournalI18n.render('journal.window.body.hide.data.not.hidden', args),
+        // A hide that didn't happen stays until the owner has seen it.
+        ...(hidden ? { buttons: [{ label: HIDE_COPY.tryAgain, onClick: () => hideBodyDay(day) }] } : { autoDismiss: 8000 }),
+      });
+    };
+    hideToast(hidden ? "noAnswerHide" : "noAnswerUnhide", {
+      icon: "triangle-alert",
+      title: HIDE_COPY.noAnswer,
+      message: hidden
+        ? window.JournalI18n.render('journal.window.body.hide.copy.no.answer.hide.day', args)
+        : window.JournalI18n.render('journal.window.body.hide.copy.no.answer.unhide.day', args),
+      buttons: [{ label: HIDE_COPY.check, onClick: check }],
+    });
+  }
+
   // No confirm: the receipt and the hidden day itself both unhide. Like a
   // workout's delete, a hide keeps going if the owner leaves, and redraws only
   // the day it was made on.
@@ -1633,7 +1669,7 @@ a.body-day-cell:focus-visible {
         return;
       }
       if (state === "unconfirmed") {
-        hideToast("noAnswerHide", { icon: "triangle-alert", title: HIDE_COPY.noAnswer, message: HIDE_COPY.noAnswerHide });
+        noAnswerToast(day, true);
         return;
       }
       if (state !== "saved") {
@@ -1666,7 +1702,7 @@ a.body-day-cell:focus-visible {
       if (state === "not_sent") {
         hideToast("notSent", { icon: "triangle-alert", title: window.SolWrites.unsettledText(state) });
       } else if (state === "unconfirmed") {
-        hideToast("noAnswerUnhide", { icon: "triangle-alert", title: HIDE_COPY.noAnswer, message: HIDE_COPY.noAnswerUnhide });
+        noAnswerToast(day, false);
       } else if (state !== "saved") {
         hideToast("unhideFailed", { icon: "triangle-alert", title: HIDE_COPY.unhideFailed });
       } else if (showing(day) && hooks) {
@@ -1959,6 +1995,9 @@ a.body-day-cell:focus-visible {
       }
     }
     ctx.onReturn(() => (behind ? reloadDay(behind.focus, behind.hidden) : undefined));
+
+    // The day is in the address, and a delete the owner was asked about isn't kept.
+    ctx.keep?.({ save: () => ({}) });
 
     const mine = { reloadDay, write: ctx.write };
     hooks = mine;

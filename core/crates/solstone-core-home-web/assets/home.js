@@ -22,7 +22,7 @@
   async function needs(route, read) {
     const stem = weekStem(route.pathname);
     if (stem) await window.HomeWeek.needs(stem, read);
-    else if (route.pathname.startsWith(ORIGINALS_PAGE)) await window.HomeOriginals.needs(read);
+    else if (route.pathname.startsWith(ORIGINALS_PAGE)) await window.HomeOriginals.needs(read, route.place);
     else await read(pulseUrl(accountTimeFromFragment(route.hash)));
   }
 
@@ -67,7 +67,7 @@
     let drew = false;
     // After a back, the router holds the page at the place it was left until
     // the reader's first input, or for this long.
-    let restoring = window.solRouter?.arrival?.() === 'pop';
+    let restoring = window.solRouter?.arrival?.() === 'pop' || Boolean(ctx.place);
 
     function look() {
       moving = false;
@@ -317,7 +317,7 @@
     let selectedSide = null;
     // What the step this page came back to was left with, until it is painted.
     // Any other visit to it opens afresh, and what was chosen before is over.
-    let leftWith = window.solRouter?.arrival?.() === 'pop' ? steps.get(stepId()) : null;
+    let leftWith = ctx.place || (window.solRouter?.arrival?.() === 'pop' ? steps.get(stepId()) : null);
     if (!leftWith) steps.delete(stepId());
     // The originals list's whole-list item total: undefined until read, null
     // when it couldn't be read. Page state, not pulse data, so every re-render
@@ -712,7 +712,18 @@
       if (!surface) return;
       drawnCards.clear();
       surface.innerHTML = html;
+      nameParts();
       keepGettingStartedFirst();
+    }
+
+    // Names each section, and each link in it by its address, for coming back to it.
+    function nameParts() {
+      surface?.querySelectorAll?.('[data-home-surface]')?.forEach?.(function (section) {
+        section.setAttribute('data-place', section.getAttribute('data-home-surface'));
+      });
+      surface?.querySelectorAll?.('[data-home-surface] a[href]')?.forEach?.(function (link) {
+        link.setAttribute('data-place-part', link.getAttribute('href'));
+      });
     }
 
     // The first-minutes card leads the story cards right after status (and
@@ -755,6 +766,7 @@
         } else {
           current.remove();
         }
+        nameParts();
         keepGettingStartedFirst();
         openMentions();
         place?.check();
@@ -771,6 +783,7 @@
       } else if (typeof surface.insertAdjacentHTML === 'function') {
         surface.insertAdjacentHTML('beforeend', html);
       }
+      nameParts();
       keepGettingStartedFirst();
       openMentions();
       place?.check();
@@ -2706,6 +2719,7 @@
       const hadFocus = !!active && typeof container.contains === 'function' && container.contains(active);
       const href = hadFocus && active.tagName === 'A' ? active.getAttribute('href') : null;
       container.innerHTML = html;
+      nameParts();
       place?.check();
       if (!hadFocus) return true;
       const same = href
@@ -4114,6 +4128,15 @@
       }
       isFirstPage = true;
       place = keepPlace(ctx, root);
+      ctx.keep?.({ save: () => ({
+        state: leftWith || {
+          day: lastPulse?.today,
+          side: selectedSide,
+          today: todayActivitiesExpanded,
+          yesterday: yesterdayActivitiesExpanded,
+          mentions: mentionsOpen,
+        },
+      }) });
       ctx.on(window, 'hashchange', function () {
         // The browser owns same-path fragment changes. Start afresh only if
         // the account clock changes, so reads from the old mount cannot win.

@@ -156,7 +156,7 @@ function test(name, fn) {
 
 // A mounted view over a page that answers `answers` in order. `settle` lets
 // the reads in flight answer.
-function mounted(search, answers) {
+function mounted(search, answers, place) {
   const root = make('main');
   const asked = [];
   const entries = [];
@@ -181,9 +181,13 @@ function mounted(search, answers) {
       return options.data ? host : null;
     },
     legend: () => {},
+    viewed: () => '20250106',
   };
+  let hooks = null;
   const ctx = {
     disposed: false,
+    place: place || null,
+    keep: (given) => { hooks = given; },
     read: (url) => {
       asked.push(url);
       const answer = answers.shift();
@@ -209,7 +213,9 @@ function mounted(search, answers) {
     for (let turn = 0; turn < 5; turn += 1) await new Promise((resolve) => setImmediate(resolve));
   };
   const answer = (next) => answers.push(next);
-  return { root, asked, entries, ready, grids, listeners, disposers, ctx, settle, answer };
+  // Through JSON, as the shell keeps it.
+  const left = () => JSON.parse(JSON.stringify(hooks.save().state));
+  return { root, asked, entries, ready, grids, listeners, disposers, ctx, settle, answer, left };
 }
 
 test('week columns start on sunday and january 1 is in the first', () => {
@@ -735,6 +741,57 @@ const KEPT = {
     { type: 'Company', name: 'Acme', days: ['20250210', '20250211'] },
   ],
 };
+
+test('coming back to threads finds the search, the folds, the pages and the chosen week', async () => {
+  const names = Array.from({ length: 120 }, (_, i) => ({ type: 'Person', name: `Person ${String(i).padStart(3, '0')}`, days: ['20250302', '20250303'] }))
+    .concat([{ type: 'Person', name: 'Only Once', days: ['20250105'] }]);
+  const body = Object.assign({}, PAYLOAD, { names });
+  const rows = (page) => page.root.querySelectorAll('.year-th-row').length;
+  const page = mounted('?year=2025&view=threads', [{ status: 200, body }]);
+  await page.settle();
+  page.root.querySelectorAll('.year-th-more').find((button) => !button.parent.hasAttribute('hidden')).click();
+  page.root.querySelectorAll('.year-th-fold-button').find((button) => !button.parent.hasAttribute('hidden')).click();
+  page.root.querySelector('[data-thread="place:aa"]').querySelector('.year-th-cell').click();
+  const shown = rows(page);
+  const week = page.root.querySelector('.year-peek-when').textContent;
+
+  const back = mounted('?year=2025&view=threads', [{ status: 200, body }], page.left());
+  await back.settle();
+  assert.strictEqual(rows(back), shown);
+  assert.strictEqual(back.root.querySelector('.year-peek-when').textContent, week);
+  assert.strictEqual(back.root.querySelector('[data-thread="place:aa"]').getAttribute('data-place'), 'place:aa');
+
+  // A search, too, and what it hides is there when it is cleared.
+  const find = back.root.querySelector('.year-find');
+  find.value = 'person 11';
+  find.fire('input');
+  const searched = mounted('?year=2025&view=threads', [{ status: 200, body }], back.left());
+  await searched.settle();
+  assert.strictEqual(searched.root.querySelector('.year-find').value, 'person 11');
+  assert.strictEqual(rows(searched), rows(back));
+
+  // The row that was open has gone since. The rest is as it was.
+  const gone = mounted('?year=2025&view=threads', [{ status: 200, body: Object.assign({}, body, { places: [] }) }], page.left());
+  await gone.settle();
+  assert.strictEqual(gone.root.querySelector('.year-peek-when'), null);
+  assert.strictEqual(rows(gone), shown - 1);
+});
+
+test('coming back to days finds the grid where it was, once', async () => {
+  const page = mounted('?year=2025', [{ status: 200, body: PAYLOAD }], { viewed: '20250301' });
+  await page.settle();
+  const drawn = () => page.grids.filter((options) => options.data).pop();
+  assert.strictEqual(drawn().viewed, '20250301');
+  assert.deepStrictEqual(page.left(), { viewed: '20250106' });
+  page.root.querySelector('[data-layer="experiences"]').click();
+  await page.settle();
+  assert.ok(!drawn().viewed, 'another count starts where a grid starts');
+
+  // A read that fails keeps what there is to come back to.
+  const failed = mounted('?year=2025', [{ status: 500 }], { viewed: '20250301' });
+  await failed.settle();
+  assert.deepStrictEqual(failed.left(), { viewed: '20250301' });
+});
 
 test('newer threads take the place of kept ones without moving the owner', async () => {
   let release;

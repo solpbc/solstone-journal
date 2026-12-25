@@ -460,10 +460,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = tampilkan lagi tanggal ini
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = mungkin sudah tersembunyi. muat ulang untuk memeriksa.
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = mungkin sudah ditampilkan lagi. muat ulang untuk memeriksa.
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = jurnal Anda tidak menjawab
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = tetap tersembunyi saat Anda mengimpor atau menyinkronkannya lagi.

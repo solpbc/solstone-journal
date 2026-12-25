@@ -777,10 +777,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = diesen Tag wieder einblenden
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = es ist vielleicht schon ausgeblendet. lade neu zum Prüfen.
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = es ist vielleicht schon wieder eingeblendet. lade neu, um zu prüfen.
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = dein Journal hat nicht geantwortet
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = sie bleiben ausgeblendet, wenn du sie erneut importierst oder abgleichst.
@@ -5041,8 +5037,6 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
     [one] 1 Original wurde gelöscht oder in den Papierkorb verschoben. der Papierkorb konnte nicht gelesen werden, daher ist unklar, welches von beidem.
    *[other] { $original_count } Originale wurden gelöscht oder in den Papierkorb verschoben. der Papierkorb konnte nicht gelesen werden, daher ist unklar, welches von beidem.
     }
-
-journal.window.home.originals.row.open.transcripts = in Erinnerungen öffnen
 
 journal.window.home.originals.row.says.described = Beschreibung: { $words }
 

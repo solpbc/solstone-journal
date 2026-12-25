@@ -23,6 +23,8 @@ function asRouted(window) {
   };
   window.asRouted = (ctx) => {
     ctx.write = (url, options) => window.apiJson(url, options);
+    ctx.place = env.place || null;
+    ctx.keep = (hooks) => { env.kept = hooks; };
     env.ctx = addMoves(ctx);
     return ctx;
   };
@@ -343,6 +345,15 @@ async function boot(source, lists, responses, labels = null, options = {}) {
     assert(entry, 'one observation timer exists');
     timers.delete(entry[0]); entry[1](); await settle();
   };
+  // Leaves the list as the shell does, and comes back to the place it kept.
+  card.comeBack = async function (between) {
+    routed.place = JSON.parse(JSON.stringify(routed.kept.save().state));
+    await card.replace('other');
+    between?.();
+    const next = await card.replace('home');
+    routed.place = null;
+    return next;
+  };
   card.replace = async function (appName, replay) {
     root = appName === 'home' ? new Element() : null;
     window.location.pathname = appName === 'home' ? '/app/home/originals/' : '/app/' + appName;
@@ -414,7 +425,8 @@ function marked(id, origin, count, stream) {
     stream,
     count,
     bytes: count,
-    size: `${count} B`
+    size: `${count} B`,
+    marked_at: '2026-01-02T10:00:00Z'
   };
 }
 
@@ -1174,6 +1186,7 @@ async function main() {
   await heldElsewhere(source);
   await saysWhatItCameTo(source);
   await selectionsSayWhereEachFileGoes(source);
+  await comesBackAsLeft(source);
   await uncountedSelections(source);
   await lateSelectionAnswers(source);
   await questionsFollowTheTicks(source);
@@ -1642,6 +1655,40 @@ const besideTheButton = card => (card.innerHTML.match(/<div class="removals-card
 
 // A selection that can't be counted opens nothing and deletes nothing. It says
 // so beside the button, the same way whatever went wrong.
+// Coming back to the list finds the same page with the same rows ticked, and no
+// question open. A row that holds something else by then isn't ticked any more.
+async function comesBackAsLeft(source) {
+  const j = standInJournal({ marks: 24 });
+  const paged = url => {
+    const offset = Number(new URL(url, 'http://journal').searchParams.get('offset'));
+    const all = j.list(url);
+    const next = offset + 20;
+    return { ...all, offset, total_rows: all.removals.length, next_offset: next < all.removals.length ? next : null, removals: all.removals.slice(offset, next) };
+  };
+  const card = await boot(source, paged, j.responses);
+  assert.strictEqual(card.routed.kept.save().unfinished, false);
+  click(card, 'next');
+  await settle();
+  ['100020', '100021', '100022', '100023'].forEach(id => clickSelect(card, id));
+  click(card, 'delete-selected');
+  await settle();
+  assert(confirmSection(card), 'control: the question is open');
+  const left = card.routed.kept.save();
+  assert.strictEqual(left.unfinished, true);
+  const sent = card.calls.filter(call => call.options?.method === 'POST').length;
+  const back = await card.comeBack(() => {
+    j.waiting.delete('100021');
+    // The owner kept this one somewhere else, and the next list offers it again.
+    j.add('100022', { marked_at: '2026-01-03T10:00:00Z' });
+    j.add('100023', { bytes: 9 });
+  });
+  assert.strictEqual(new URL(j.url, 'http://journal').searchParams.get('offset'), '20');
+  assert(!confirmSection(back), 'the question is not asked again by itself');
+  assert.strictEqual(back.calls.filter(call => call.options?.method === 'POST').length, sent, 'and nothing is sent');
+  const ticked = (back.innerHTML.match(/<input[^>]*data-removal-select[^>]*>/g) || []).filter(input => / checked/.test(input));
+  assert.deepStrictEqual(ticked.map(input => input.match(/data-mark-id="([^"]*)"/)[1]), ['100020']);
+}
+
 async function uncountedSelections(source) {
   const removals = sharedRows();
   const list = { state: 'list.ready', removals };

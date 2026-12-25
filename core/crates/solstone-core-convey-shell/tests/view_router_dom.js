@@ -6425,7 +6425,7 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
 
 async function keeperPage(name = 'support', query = '', options = {}) {
   const page = makePage({ pathname: `/app/${name}/${query}`, ...options });
-  const keepers = [...KEEPERS, ...(options.keepers || [])];
+  const keepers = [...new Set([...KEEPERS, name, ...(options.keepers || [])])];
   page.answerAll({ fragments: Object.fromEntries(keepers.map((name) => [`/app/${name}/workspace`, keeperMarkup(name)])) });
   page.window.__kept = Object.fromEntries(keepers.map((name) => [name, {
     needs: [], places: [], addresses: [], saves: 0, disposes: 0, save: {}, blocks: null, wait: undefined, fails: false
@@ -6751,6 +6751,142 @@ asyncCase('a move puts the focus on what a view says comes first, and back puts 
   await page.menu('support');
   await page.back();
   assert.strictEqual(page.document.activeElement.id, 'more-b');
+});
+
+asyncCase('places: a review left unfinished is kept while today is open, and today\'s link to it opens it as it was', async () => {
+  const page = await keeperPage('home');
+  const { home, support } = page.kept;
+  await page.press('/app/home/one');
+  home.save = { state: { ticked: ['a'] }, unfinished: true };
+  await page.menu('support');
+  home.save = { state: { side: 'left' } };
+  await page.menu('home');
+  assert.deepStrictEqual([page.address(), last(home.places)], ['/app/home/', null], 'today is today');
+  assert.strictEqual(page.window.solPlaces.held().views.includes('home'), true);
+  // A whole page load would end it, so it asks.
+  page.click('/app/settings/?tab=2');
+  await page.clock.advance(50);
+  assert.strictEqual(page.asked.length, 1);
+  await page.answer(false);
+  // Today comes and goes without taking its place.
+  await page.menu('support');
+  await page.menu('home');
+  await page.press('/app/home/one');
+  assert.deepStrictEqual([page.address(), last(home.places)], ['/app/home/one', { ticked: ['a'] }]);
+  assert.strictEqual(page.window.solPlaces.held().views.includes('home'), false, 'it is on the page, so there is no older copy');
+  assert.strictEqual(page.asked.length, 1, 'nothing was lost on the way');
+  // Finished, it is over: the link opens the list afresh.
+  home.save = { state: { ticked: [] } };
+  await page.menu('support');
+  await page.menu('home');
+  await page.press('/app/home/one');
+  assert.strictEqual(last(home.places), null);
+  assert.ok(support.disposes > 0);
+});
+
+// A link on the page itself, where the menu has one to the same address.
+async function pressOnPage(page, href) {
+  page.main().querySelector(`a[href="${href}"]`).click();
+  await page.clock.advance(50);
+}
+
+asyncCase('places: today in the menu opens today from its other pages', async () => {
+  const page = await keeperPage('home');
+  const { home } = page.kept;
+  await page.press('/app/home/one');
+  await page.menu('home');
+  assert.deepStrictEqual([page.address(), last(home.places), page.asked.length], ['/app/home/', null, 0]);
+  const mounts = home.places.length;
+  await page.menu('home');
+  assert.deepStrictEqual([page.address(), home.places.length], ['/app/home/', mounts], 'and leaves today as it is');
+  page.window.history.replaceState(page.window.history.state, '', '/app/home');
+  await page.menu('home');
+  assert.deepStrictEqual([page.address(), home.places.length], ['/app/home', mounts], 'also without its last slash');
+  // Work left unfinished on that page is kept, and today's link to it opens it again.
+  await page.press('/app/home/one');
+  home.save = { state: { ticked: ['a'] }, unfinished: true };
+  await page.menu('home');
+  assert.deepStrictEqual([page.address(), last(home.places), page.asked.length], ['/app/home/', null, 0]);
+  home.save = { state: { side: 'left' } };
+  await page.press('/app/home/one');
+  assert.deepStrictEqual([page.address(), last(home.places), page.asked.length], ['/app/home/one', { ticked: ['a'] }, 0]);
+  // So does a step back from today.
+  home.save = { state: { ticked: ['a', 'b'] }, unfinished: true };
+  await page.menu('home');
+  home.save = {};
+  await page.back();
+  assert.deepStrictEqual([page.address(), last(home.places)], ['/app/home/one', { ticked: ['a', 'b'] }]);
+  // Today going for another view doesn't take the kept page's place, and only a
+  // whole page load would lose it.
+  home.save = { state: { ticked: ['a', 'b'] }, unfinished: true };
+  await page.menu('home');
+  home.save = { state: { side: 'right' } };
+  assert.strictEqual(page.window.solPlaces.risk({ whole: true }).key, 'whole');
+  await page.menu('support');
+  assert.strictEqual(page.window.solPlaces.risk({ whole: true }).key, 'whole');
+  await page.menu('home');
+  assert.deepStrictEqual([page.address(), last(home.places)], ['/app/home/', null]);
+  await page.press('/app/home/one');
+  assert.deepStrictEqual([page.address(), last(home.places), page.asked.length], ['/app/home/one', { ticked: ['a', 'b'] }, 0]);
+  home.save = { state: { ticked: ['a', 'b'] }, unfinished: true };
+  // Any other page of today's would take its place, so that asks.
+  page.window.solRouter.navigate('/app/home/two');
+  await page.clock.advance(50);
+  assert.strictEqual(page.asked.length, 1);
+  await page.answer(false);
+  assert.strictEqual(page.address(), '/app/home/one');
+});
+
+asyncCase('places: a step forward after the page\'s own link back to today opens it as it was left', async () => {
+  const page = await keeperPage('home');
+  const { home } = page.kept;
+  await page.press('/app/home/one');
+  home.save = { state: { ticked: ['a'] }, unfinished: true };
+  await pressOnPage(page, '/app/home/');
+  assert.deepStrictEqual([page.address(), page.asked.length], ['/app/home/', 0]);
+  home.save = {};
+  page.history.forward();
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.address(), last(home.places), page.asked.length], ['/app/home/one', { ticked: ['a'] }, 0]);
+});
+
+asyncCase('places: the phone\'s own back goes from today to the page of its own that was opened first, as it was left', async () => {
+  const page = await keeperPage('home', 'one');
+  const { home } = page.kept;
+  home.save = { state: { ticked: ['a'] }, unfinished: true };
+  await pressOnPage(page, '/app/home/');
+  assert.deepStrictEqual([page.address(), last(home.places), page.asked.length], ['/app/home/', null, 0]);
+  home.save = { state: { side: 'right' } };
+  assert.strictEqual(page.window.solRouter.back(), true);
+  await page.clock.advance(100);
+  assert.deepStrictEqual([page.address(), last(home.places), page.asked.length], ['/app/home/one', { ticked: ['a'] }, 0]);
+});
+
+asyncCase('places: a second unfinished page given up on the way to today leaves the first as it was', async () => {
+  const page = await keeperPage('home');
+  const { home } = page.kept;
+  await page.press('/app/home/one');
+  home.save = { state: { ticked: ['a'] }, unfinished: true };
+  await page.menu('support');
+  home.save = {};
+  // A link from another view opens the page anew, and doesn't touch the kept one.
+  page.window.solRouter.navigate('/app/home/one');
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.address(), last(home.places)], ['/app/home/one', null]);
+  home.save = { state: { ticked: ['b'] }, unfinished: true };
+  await pressOnPage(page, '/app/home/');
+  assert.deepStrictEqual([page.address(), page.asked.length], ['/app/home/one', 1]);
+  await page.answer(true);
+  home.save = {};
+  assert.strictEqual(page.address(), '/app/home/');
+  for (const away of [[], ['sources', 'home'], ['home']]) {
+    for (const view of away) await page.menu(view);
+    await page.press('/app/home/one');
+    assert.deepStrictEqual([page.address(), last(home.places), page.asked.length], ['/app/home/one', { ticked: ['a'] }, 1]);
+    home.save = { state: { ticked: ['a'] }, unfinished: true };
+    await pressOnPage(page, '/app/home/');
+    home.save = {};
+  }
 });
 
 asyncCase('places: what the owner changes on the way comes back as they left it last, by back and by the return', async () => {

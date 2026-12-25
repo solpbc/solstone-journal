@@ -759,10 +759,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = यह दिन फिर दिखाएँ
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = हो सकता है यह पहले से छिपा हो। जाँचने के लिए फिर लोड करें।
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = हो सकता है यह पहले से दिख रहा हो। जाँचने के लिए फिर लोड करें।
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = आपके जर्नल ने जवाब नहीं दिया
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = दोबारा इंपोर्ट या सिंक करने पर भी यह छिपा रहेगा।
@@ -5012,8 +5008,6 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
     [one] { $original_count } मूल प्रति मिट गई या ट्रैश में भेजी गई। ट्रैश पढ़ा नहीं जा सका, इसलिए यह साफ़ नहीं है कि इनमें से क्या हुआ।
    *[other] { $original_count } मूल प्रतियाँ मिट गईं या ट्रैश में भेजी गईं। ट्रैश पढ़ा नहीं जा सका, इसलिए यह साफ़ नहीं है कि इनमें से क्या हुआ।
     }
-
-journal.window.home.originals.row.open.transcripts = "यादें" में खोलें
 
 journal.window.home.originals.row.says.described = विवरण: { $words }
 

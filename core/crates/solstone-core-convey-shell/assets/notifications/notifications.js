@@ -158,12 +158,16 @@
     let total = 0;
     let cursor = null;
     let pagesLoaded = 1;
+    // What takes the focus once an open one has closed.
+    let landing = null;
     let hasLoadedList = false;
     let unreadTotal = null;
     let generation = null;
     let listRevision = null;
     let openId = null;
-    let filterUnread = false;
+    // How the list was left, when the owner comes back to it.
+    const back = (env.ctx && env.ctx.place) || null;
+    let filterUnread = Boolean(back && back.unread);
     let phase = 'loading';
     let detailPhase = null;
     let stale = false;
@@ -176,7 +180,8 @@
     let detailNeedsFocus = null;
     let ownerIntent = null;
     let viewedOpen = null;
-    let skipAutoViewId = null;
+    // One the owner marked unread stays so, also when they come back to it.
+    let skipAutoViewId = (back && back.unreadByOwner) || null;
     let hostOpen = null;
     let hostTicket = 0;
     let navStamp = 0;
@@ -514,7 +519,7 @@
         actions = removeConfirmHtml(open, true);
       } else {
         actions = '<div class="notices-actions">'
-          + (dest ? '<a class="notices-action" data-action="open" href="' + esc(open.target) + '">' + esc(openLabel(dest)) + '</a>' : '')
+          + (dest ? '<a class="notices-action" data-action="open" data-place-part="open" href="' + esc(open.target) + '">' + esc(openLabel(dest)) + '</a>' : '')
           + (open.settled ? '' : '<button type="button" class="notices-action" data-action="read">' + esc(text(open.read ? 'journal.window.notifications.mark.unread' : 'journal.window.notifications.mark.read')) + '</button>')
           + '<button type="button" class="notices-action" data-action="remove-ask">' + esc(text('journal.window.notifications.remove.short')) + '</button>'
           + '</div>'
@@ -569,7 +574,7 @@
           if (!group || !group.length) return;
           listHtml += '<section><h2>' + esc(text('journal.window.notifications.group.' + key)) + '</h2>';
           group.forEach((item) => {
-            listHtml += '<button type="button" class="notices-row" data-id="' + esc(item.id) + '" data-notice-focus="row-' + esc(item.id) + '" data-unread="' + (item.read ? 'false' : 'true') + '" aria-pressed="' + (item.id === openId ? 'true' : 'false') + '">'
+            listHtml += '<button type="button" class="notices-row" data-id="' + esc(item.id) + '" data-notice-focus="row-' + esc(item.id) + '" data-place="' + esc(item.id) + '" data-unread="' + (item.read ? 'false' : 'true') + '" aria-pressed="' + (item.id === openId ? 'true' : 'false') + '">'
               + sourceHtml(item.kind, 'span')
               + '<span class="notices-title">' + esc(item.title) + '</span>'
               + '<span class="notices-body">' + esc(bodyText(item).slice(0, 80)) + '</span>'
@@ -599,7 +604,7 @@
       } else if (openId && detailPhase === 'failed') {
         detailHtml = backControl(wide) + '<p data-notice-state="failed">' + esc(text('journal.window.notifications.failed')) + '</p><button type="button" class="notices-action" data-action="retry-detail">' + esc(text('journal.window.notifications.retry')) + '</button>' + todayLink();
       } else if (openId && !open) {
-        detailHtml = '<p data-notice-state="loading">' + esc(text('journal.window.notifications.loading')) + '</p>';
+        detailHtml = backControl(wide) + '<p data-notice-state="loading">' + esc(text('journal.window.notifications.loading')) + '</p>';
       } else if (open && weekDayOf(open)) {
         detailHtml = weekBar(open, weekPhase || 'loading', wide);
       } else if (open) {
@@ -640,11 +645,30 @@
         }
         if (weekShown()) weekSeen = true;
       }
-      if (keptFocus && typeof keptFocus.focus === 'function') keptFocus.focus();
+      const land = !openId && landing;
+      if (land) landing = null;
+      const row = land && land.map((id) => root.querySelector('[data-notice-focus="row-' + cssEscape(id) + '"]')).find(Boolean);
+      if (row) row.focus();
+      else if (keptFocus && typeof keptFocus.focus === 'function') keptFocus.focus();
       else if (keep) {
         const again = root.querySelector('[data-notice-focus="' + cssEscape(keep) + '"]');
         if (again && typeof again.focus === 'function') again.focus();
       }
+    }
+
+    // The list with one that isn't in it, before the first older one. The rest stay
+    // as the journal lists them.
+    function withItem(list, item) {
+      const at = list.findIndex((row) => row.created_at < item.created_at);
+      return at === -1 ? list.concat(item) : list.slice(0, at).concat(item, list.slice(at));
+    }
+
+    // The one that was open, and if the list no longer has it, the one after it or
+    // else before it.
+    function landOn(id) {
+      const rows = visibleItems();
+      const at = rows.findIndex((item) => item.id === id);
+      landing = at === -1 ? null : [rows[at], rows[at + 1], rows[at - 1]].filter(Boolean).map((item) => item.id);
     }
 
     function numberOrder(incoming, held) {
@@ -693,13 +717,16 @@
       const priorById = new Map(items.map((row) => [row.id, row]));
       const keptOpen = openId && detailPhase !== 'missing' ? findItem(openId) : null;
       if (append) {
-        items = items.concat(page.filter((item) => !items.some((held) => held.id === item.id)));
+        // One that was opened by itself can be older than this page.
+        const held = items.filter((row) => !page.some((item) => item.id === row.id));
+        const older = held.filter((row) => page.length && row.created_at < page[0].created_at);
+        items = older.reduce(withItem, held.filter((row) => !older.includes(row)).concat(page.map((row) => priorById.get(row.id) || row)));
       } else if (firstListSameGen && olderSameGen) {
         items = page.map((row) => newerRow(row, priorById.get(row.id)));
       } else {
         items = page.slice();
       }
-      if (!append && keptOpen && !items.some((item) => item.id === keptOpen.id)) items.push(keptOpen);
+      if (!append && keptOpen && !items.some((item) => item.id === keptOpen.id)) items = withItem(items, keptOpen);
       remoteNote = null;
       if (!append && hasLoadedList) {
         page.forEach((row) => {
@@ -732,7 +759,7 @@
         const attentionKnown = typeof item.attention_revision === 'number' && typeof held.attention_revision === 'number';
         if (!attentionKnown && storeOrder !== 'newer' && storeOrder !== 'same') return 'uncertain';
       }
-      if (index === -1) items.push(item);
+      if (index === -1) items = withItem(items, item);
       else {
         if (readElsewhere(items[index], item)) remoteNote = 'sync';
         items[index] = item;
@@ -778,6 +805,15 @@
       paint();
     }
 
+    // The list as it was left: as many pages as were loaded.
+    function readList() {
+      if (!back || !(back.pages > 1) || hasLoadedList) return loadList(null);
+      pagesLoaded = back.pages;
+      phase = 'loading';
+      paint();
+      return refreshList();
+    }
+
     async function refreshList() {
       const ticket = ++listTicket;
       const targetPages = Math.max(1, pagesLoaded);
@@ -810,7 +846,12 @@
         if (pageIndex === 0) {
           batchGen = body.generation;
         } else if (body.generation !== batchGen) {
-          if (hasLoadedList) stale = true;
+          // Nothing on the page yet to go on showing: the first page alone always agrees with itself.
+          if (!hasLoadedList) {
+            pagesLoaded = 1;
+            return refreshList();
+          }
+          stale = true;
           paint();
           return;
         }
@@ -870,6 +911,7 @@
     }
 
     function closeDeletedOpen(id) {
+      if (openId === id && root.contains(doc.activeElement)) landOn(id);
       items = items.filter((row) => row.id !== id);
       if (closed || openId !== id) return;
       navStamp += 1;
@@ -1362,7 +1404,8 @@
       removeAsk = false;
       leaveNote();
       openId = id;
-      if (!fromPath && history.push) history.push('/app/notifications/' + id);
+      landing = null;
+      if (!fromPath && history.push) history.push('/app/notifications/' + id, { link: !lastWide });
       detailNeedsView = null;
       detailNeedsFocus = null;
       viewedOpen = null;
@@ -1590,7 +1633,7 @@
       }
       const action = node.getAttribute && node.getAttribute('data-action');
       if (action === 'more') loadList(cursor);
-      if (action === 'retry') loadList(null);
+      if (action === 'retry') readList();
       if (action === 'retry-detail' && openId) loadDetail(openId, { focus: true, view: viewedOpen !== openId });
       if (action === 'back') leave(false);
       if (action === 'retry-week' && openId && weekDay) loadWeek(openId, navStamp, weekDay);
@@ -1654,6 +1697,7 @@
       const intent = hostIntent();
       if (rowId && intent) leftIntent = { id: rowId, intent };
       leaveNote();
+      landOn(rowId);
       openId = null;
       removeAsk = false;
       weekPhase = null;
@@ -1667,8 +1711,6 @@
       pageWin.__solstoneNoticeSelection = null;
       if (!fromPop && rowId && history.push) history.push('/app/notifications/');
       paint();
-      const row = rowId && root.querySelector('[data-notice-focus="row-' + cssEscape(rowId) + '"]');
-      if (row && typeof row.focus === 'function') row.focus();
     }
 
     function onKey(event) {
@@ -1802,7 +1844,13 @@
       }
     }
     const onHost = () => setHost(pageWin.__solstoneNoticeHost || null);
-    const onPop = () => { syncPath(); };
+    // After a back another journal may answer at this address by now, so a notice is
+    // read, and told as seen, once this one has said that it is still the same.
+    const onPop = async () => {
+      const id = detailIdFromPath();
+      if (id && id !== openId && !(await env.ctx?.sameJournal?.() ?? true)) return;
+      syncPath();
+    };
     const readVisibleNoticeId = function () { return visibleNoticeId(); };
     if (env.ctx && typeof env.ctx.global === 'function') {
       env.ctx.global('__solstoneVisibleNoticeId', readVisibleNoticeId);
@@ -1844,11 +1892,18 @@
     if (fromPath && !openId) {
       openId = fromPath;
       seedColdHistory(fromPath);
-      detailPromise = loadDetail(fromPath, { focus: true, view: true, stamp: navStamp, fromPath: true });
+      // Coming back, the shell puts the focus where it was.
+      detailPromise = loadDetail(fromPath, { focus: !back, view: true, stamp: navStamp, fromPath: true });
     } else if (fromPath && openId === fromPath) {
       seedColdHistory(fromPath);
     }
-    const listPromise = loadList(null);
+    env.ctx?.keep?.({
+      save: () => ({
+        // Until it has been read again, what there was is what there is.
+        state: hasLoadedList || !back ? { unread: filterUnread, pages: pagesLoaded, unreadByOwner: skipAutoViewId } : back,
+      }),
+    });
+    const listPromise = readList();
     const ready = Promise.all([listPromise, detailPromise || hostPromise]).then(() => {
       if (closed || (env.ctx && env.ctx.disposed)) return;
       if (env.ctx && typeof env.ctx.ready === 'function') {
@@ -1858,7 +1913,7 @@
       const focusNow = () => {
         if (closed || openId !== focusOpen || !focusOpen) return;
         const message = root.querySelector('.notices-message');
-        if (!message || message.getAttribute('data-id') !== focusOpen || typeof message.focus !== 'function') return;
+        if (back || !message || message.getAttribute('data-id') !== focusOpen || typeof message.focus !== 'function') return;
         message.focus();
       };
       if (typeof queueMicrotask === 'function') queueMicrotask(focusNow);
@@ -1886,7 +1941,7 @@
   // words, and so does a journal without this list.
   async function needs(route, read) {
     const id = noticeIdOf(route.pathname);
-    await Promise.all([listUrl(null, false), id && noticeUrl(id)].filter(Boolean)
+    await Promise.all([listUrl(null, Boolean(route.place?.unread)), id && noticeUrl(id)].filter(Boolean)
       .map((url) => read(url, { usable: [404] })));
   }
 

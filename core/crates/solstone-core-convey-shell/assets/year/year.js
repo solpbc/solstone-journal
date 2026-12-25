@@ -323,8 +323,9 @@
       // The grid needs its host in the page to size and scroll itself.
       root.appendChild(section);
       if (opts.dayGrid) {
-        opts.dayGrid.mount(host, { data, mode: 'navigate', appPath: layer.path, unit: layer.unit, today: payload.today, scale: 'rank' });
+        opts.dayGrid.mount(host, { data, mode: 'navigate', appPath: layer.path, unit: layer.unit, today: payload.today, scale: 'rank', viewed: opts.left?.viewed });
         opts.dayGrid.legend(legend, { unit: layer.unit, data });
+        opts.save = () => ({ viewed: opts.dayGrid.viewed(host) });
       }
       return;
     }
@@ -355,6 +356,7 @@
       button.setAttribute('aria-label', label);
       const target = row.held[at + delta];
       button.setAttribute('data-step', String(delta));
+      button.setAttribute('data-place-part', `step ${delta}`);
       if (target == null) button.setAttribute('disabled', '');
       else button.addEventListener('click', () => select(row, target, delta));
       step.appendChild(button);
@@ -372,6 +374,7 @@
       const open = el(doc, 'a', 'year-peek-day', weekdayDate(day));
       open.setAttribute('href', `${base}/${day}`);
       open.setAttribute('data-day', day);
+      open.setAttribute('data-place-part', `day ${day}`);
       links.appendChild(open);
     });
     line.append(...global.JournalI18n.renderMarkup('journal.window.year.thread.week.day.links', [
@@ -450,10 +453,12 @@
       if (row.node) return row.node;
       const node = el(doc, 'div', 'year-th-row');
       node.setAttribute('data-thread', row.id);
+      node.setAttribute('data-place', row.id);
       const label = el(doc, 'button', 'year-th-label', row.label);
       label.setAttribute('type', 'button');
       label.setAttribute('title', row.label);
       label.setAttribute('aria-expanded', 'false');
+      label.setAttribute('data-place-part', 'name');
       row.labelNode = label;
       label.addEventListener('click', () => select(row, null));
       // Left and right walk the weeks this row holds.
@@ -471,6 +476,7 @@
         cell.setAttribute('type', 'button');
         cell.setAttribute('tabindex', '-1');
         cell.setAttribute('data-week', String(week));
+        cell.setAttribute('data-place-part', `week ${week}`);
         cell.setAttribute('aria-label', cellLabel(row, week));
         cell.setAttribute('style', `--year-w:${week};--year-heat:${heat(row.weeks[week].length).toFixed(3)}`);
         cell.addEventListener('click', () => select(row, week));
@@ -654,9 +660,35 @@
       return true;
     }
 
+    // What the owner searched for, opened, paged to and chose.
+    function save() {
+      return {
+        find: find.value,
+        lists: groups.map((group) => [group.key, group.rest.limit, group.once.limit, group.searched ? group.foldBefore : group.foldOpen]),
+        chosen: chosen && [chosen.row.id, chosen.week],
+      };
+    }
+
+    // A row that has gone since leaves the rest as it was.
+    function resume(left) {
+      find.value = left.find || '';
+      (left.lists || []).forEach(([key, rest, once, open]) => {
+        const group = groups.find((item) => item.key === key);
+        if (group) Object.assign(group, { foldOpen: open, rest: Object.assign(group.rest, { limit: rest }), once: Object.assign(group.once, { limit: once }) });
+      });
+      drawGroups(true);
+      const [id, week] = left.chosen || [];
+      const row = id && groups.flatMap((group) => group.rows).find((item) => item.id === id);
+      if (!row) return;
+      ensureRowNode(row);
+      select(row, row.weeks[week] ? week : null);
+    }
+
     groups.forEach((group) => fillGroup(makeGroup(group), group.rows));
     placeGroups();
-    drawGroups(false);
+    if (opts.left?.lists) resume(opts.left);
+    else drawGroups(false);
+    opts.save = save;
     find.addEventListener('input', () => drawGroups(false));
     opts.take = take;
 
@@ -757,7 +789,11 @@
         move(href, next, same ? 'replace' : 'push');
       },
       reload: first,
+      // How the page was left, for the first thing drawn. The address says the rest.
+      left: ctx.place || null,
+      save: null,
     };
+    ctx.keep?.({ save: () => ({ state: opts.left || (opts.save ? opts.save() : null) }) });
 
     // Whether the read this view has says all that a state shows. Threads that
     // were kept from before are listed with that time's counts, so the days are
@@ -828,6 +864,7 @@
 
     function draw(state) {
       let readiness;
+      opts.save = null;
       keepFocus(() => {
         try {
           readiness = render(doc, root, read, state, opts);
@@ -838,6 +875,7 @@
           readiness = render(doc, root, read, state, opts);
         }
       });
+      if (readiness !== 'error') opts.left = null;
       if (readiness !== reported) {
         reported = readiness;
         ctx.ready(readiness);

@@ -1605,10 +1605,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = desocultar este día
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = puede que ya esté oculto. recarga para revisar.
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = puede que ya se haya desocultado. recarga para revisar.
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = tu diario no respondió
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = permanece oculto cuando lo importas o lo sincronizas de nuevo.
@@ -5306,8 +5302,6 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
     [many] { $original_count } de originales se eliminaron o se movieron a la papelera. no se pudo leer la papelera, así que no queda claro cuál de las dos cosas pasó.
    *[other] { $original_count } originales se eliminaron o se movieron a la papelera. no se pudo leer la papelera, así que no queda claro cuál de las dos cosas pasó.
     }
-
-journal.window.home.originals.row.open.transcripts = abrir en recuerdos
 
 journal.window.home.originals.row.says.described = descripción: { $words }
 

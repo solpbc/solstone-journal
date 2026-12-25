@@ -73,6 +73,8 @@ function makeCtx(win, opts = {}) {
       cleanups.push(() => obs.disconnect());
     },
     onReturn(fn) { ctx.back = fn; return () => {}; },
+    place: opts.place || null,
+    keep(hooks) { ctx.kept = hooks; },
     setTimeout: (fn, ms) => (win.setTimeout ? win.setTimeout(fn, ms) : setTimeout(fn, ms).unref()),
     clearTimeout: (id) => (win.clearTimeout ? win.clearTimeout(id) : clearTimeout(id)),
     global(name, value) {
@@ -149,7 +151,7 @@ function mountNotifications(opts = {}) {
   env.document.body.appendChild(root);
   if (opts.coveredAttr) env.document.documentElement.setAttribute('data-dashboard-covered', '1');
   env.runFile(noticeContextPath);
-  const ctx = makeCtx(env.window, { fetch: fetchImpl, appEvents, history: opts.history, storage: opts.storage });
+  const ctx = makeCtx(env.window, { fetch: fetchImpl, appEvents, history: opts.history, storage: opts.storage, place: opts.place });
   if (opts.loadWeek) {
     // What the week's own changes use of the shell.
     Object.assign(env.window.solContinuity, { resting: () => false, onReturn: () => () => {} });
@@ -629,6 +631,101 @@ async function main() {
     assert.strictEqual(urls.length, 1, 'filter reset pagesLoaded back to 1');
   });
 
+  // Three pages of notices, newest first, of which some are read.
+  const queue = (read = []) => {
+    const all = Array.from({ length: 6 }, (_, i) => makeItem(String(i + 1).repeat(32), {
+      created_at: `2026-04-05T12:0${6 - i}:00Z`, read: read.includes(i + 1),
+    }));
+    const journal = { all, urls: [] };
+    journal.fetch = async (url, init = {}) => {
+      const page = { protocol_version: 1, generation: 'g1', revision: 5, unread_total: all.filter((row) => !row.read).length };
+      const id = (url.match(/^\/api\/notifications\/([0-9a-f]{32})/) || [])[1];
+      const row = journal.all.find((held) => held.id === id);
+      if ((init.method || 'GET') !== 'GET') {
+        if (url.endsWith('/view')) row.read = true;
+        return jsonResponse(200, { ...page, item: { ...row } });
+      }
+      journal.urls.push(url);
+      if (id) return row ? jsonResponse(200, { ...page, item: { ...row } }) : jsonResponse(404, {});
+      const asked = new URL(url, 'http://journal').searchParams;
+      const rows = journal.all.filter((held) => !asked.get('unread') || !held.read);
+      const from = Number(asked.get('cursor') || 0);
+      return jsonResponse(200, {
+        ...page, total: rows.length, cursor: from + 2 < rows.length ? String(from + 2) : null, items: rows.slice(from, from + 2).map((held) => ({ ...held })),
+      });
+    };
+    return journal;
+  };
+  const rowIds = (env) => env.root.querySelectorAll('.notices-row').map((row) => row.getAttribute('data-id')[0]).join('');
+
+  await runner.test('coming back finds the unread list with the pages that were loaded, and one marked unread left so', async () => {
+    const journal = queue([2]);
+    const env = mountNotifications({ fetch: journal.fetch });
+    await flush();
+    env.root.querySelector('[data-action="filter"]').click();
+    await flush();
+    env.root.querySelector('[data-action="more"]').click();
+    await flush();
+    assert.strictEqual(rowIds(env), '1345');
+    const place = JSON.parse(JSON.stringify(env.ctx.kept.save().state));
+    assert.ok(!JSON.stringify(place).includes('Notice'), 'nothing a notice says is kept');
+    env.ctx.dispose();
+    // Another came meanwhile, and one was read somewhere else.
+    journal.all.unshift(makeItem('9'.repeat(32), { created_at: '2026-04-05T12:09:00Z' }));
+    journal.all.find((row) => row.id[0] === '3').read = true;
+    journal.urls.length = 0;
+    const again = mountNotifications({ fetch: journal.fetch, place });
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(again.ctx.kept.save().state)), place, 'left again before it was read, it is still known');
+    await flush();
+    assert.strictEqual(rowIds(again), '9145');
+    assert.strictEqual(journal.urls.length, 2, 'the two pages, and no other list first');
+    const first = [];
+    await again.registered.needs({ pathname: '/app/notifications/', place }, async (url) => { first.push(url); });
+    assert.deepStrictEqual(first, [journal.urls[0]]);
+  });
+
+  await runner.test('coming back while the journal starts its list over shows that list, and never waits for good', async () => {
+    const journal = queue();
+    const env = mountNotifications({ fetch: journal.fetch });
+    await flush();
+    env.root.querySelector('[data-action="more"]').click();
+    await flush();
+    assert.strictEqual(rowIds(env), '1234', 'control: two pages');
+    const place = JSON.parse(JSON.stringify(env.ctx.kept.save().state));
+    env.ctx.dispose();
+    // The second page is of a newer list than the first.
+    const again = mountNotifications({
+      place,
+      fetch: async (url, init) => {
+        const answer = await journal.fetch(url, init);
+        return url.includes('cursor=') ? jsonResponse(200, { ...(await answer.json()), generation: 'g2' }) : answer;
+      },
+    });
+    await flush();
+    assert.strictEqual(rowIds(again), '12');
+    assert.strictEqual(again.root.querySelector('[data-notice-state="loading"]'), null);
+  });
+
+  await runner.test('closing a notice puts the focus on its row, or on the next one when it has gone', async () => {
+    for (const [unread, focused] of [[false, '2'], [true, '3']]) {
+      const journal = queue();
+      const env = mountNotifications({ fetch: journal.fetch, clientWidth: 390 });
+      const on = () => env.document.activeElement?.getAttribute('data-id')?.[0];
+      await flush();
+      if (unread) env.root.querySelector('[data-action="filter"]').click();
+      await flush();
+      env.root.querySelector('[data-action="more"]').click();
+      await flush();
+      env.root.querySelector(`.notices-row[data-id="${'2'.repeat(32)}"]`).click();
+      await flush();
+      assert.strictEqual(env.root.querySelector('.notices-message').getAttribute('data-id')[0], '2');
+      assert.strictEqual(journal.all[1].read, true, 'control: opening it read it');
+      env.root.querySelector('[data-action="back"]').click();
+      await flush();
+      assert.strictEqual(on(), focused);
+    }
+  });
+
   // A journal that keeps notices. `mode` is what becomes of the next change's
   // reply, and `down` answers no read.
   function noticeJournal(rows, mode = 'ok') {
@@ -804,6 +901,27 @@ async function main() {
       back(env);
       await flush();
       assert.strictEqual(marks(), 1, `${name}: and only once`);
+    }
+  });
+
+  await runner.test('a back to a notice reads it and marks it seen once the journal has said who it is, and not when it is another', async () => {
+    for (const same of [true, false]) {
+      const journal = noticeJournal([makeItem(ID1), makeItem(ID2)]);
+      const env = mountNotifications({ fetch: journal.fetch });
+      await flush();
+      let say = null;
+      env.ctx.sameJournal = () => new Promise((done) => { say = done; });
+      const before = env.calls.length;
+      env.window.location.pathname = `/app/notifications/${ID1}`;
+      env.window.dispatchEvent('popstate');
+      await flush();
+      assert.ok(say, 'it asks who answers');
+      assert.strictEqual(env.calls.length, before);
+      say(same);
+      await flush();
+      const marks = env.calls.slice(before).filter((call) => call.url.endsWith('/view')).length;
+      assert.strictEqual(marks, same ? 1 : 0);
+      if (!same) assert.strictEqual(env.calls.length, before);
     }
   });
 

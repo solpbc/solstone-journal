@@ -478,6 +478,9 @@ function leafletRecorder() {
           settled.forEach((fn) => fn());
         },
         getSize: () => size,
+        getCenter: () => ({ lat: at.lat, lng: at.lon }),
+        getZoom: () => at.scale,
+        setView([lat, lon], scale) { calls.move({ lat, lon, scale }); },
         latLngToContainerPoint: place,
         on(type, fn) { if (type === 'moveend') settled.push(fn); },
         remove() { calls.removed += 1; },
@@ -575,7 +578,7 @@ function makeClock() {
   };
 }
 
-async function run({ pathname, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null, journalFormat = null, lang, intl = Intl }) {
+async function run({ pathname, place = null, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null, journalFormat = null, lang, intl = Intl }) {
   const timers = clock || { setTimeout, clearTimeout };
   const elements = {
     'map-shell': element('map-shell'),
@@ -617,6 +620,7 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
       return typeof responses[key] === 'function' ? responses[key]() : responses[key];
     },
     solRouter: { arrival: () => arrival },
+    history: { state: { solRoute: { id: 'entry-1' } } },
     location: {
       pathname,
       search: '',
@@ -690,6 +694,8 @@ async function run({ pathname, hash = '', arrival = 'push', responses, withLeafl
   let disposed = false;
   const ctx = {
     view: 'map',
+    place,
+    keep(hooks) { ctx.kept = hooks; },
     write: (url, options) => window.apiJson(url, options),
     onReturn() {},
     route: routeOf(window.location),
@@ -868,6 +874,73 @@ test('readings between two stops are one line that opens in place, below the map
   lines[0].click();
   assert.strictEqual(lines[0].getAttribute('aria-expanded'), 'false');
   assert.ok(view.querySelector('.map-fold-rows').hidden);
+});
+
+// What a page keeps as the owner leaves, as the shell holds it.
+const leaves = (view) => JSON.parse(JSON.stringify(view.ctx.kept.save()));
+
+test('coming back to a day finds its open lines, the record chosen and the map as they were', async () => {
+  const entries = [readingsAt('07:41', 5, '08:10'), readingsAt('08:30', 7, '09:05'), stayDay.entries[0], readingsAt('19:00')];
+  const at = (place, list) => run({ pathname: '/app/map/20261002', place, withLeaflet: true, responses: {
+    '/app/map/api/day/20261002': { ...stayDay, map: day.map, entries: list },
+  } });
+  const first = await at(null, entries);
+  assert.strictEqual(leaves(first).state.view, null, 'a map nobody moved is drawn to fit');
+  const root = first.elements['map-view-root'];
+  const folds = (view) => view.querySelectorAll('.map-fold-line').map((line) => line.getAttribute('aria-expanded'));
+  const parts = (view) => view.querySelectorAll('[data-place]').flatMap((row) => row.querySelectorAll('details'));
+  root.querySelectorAll('.map-fold-line')[0].click();
+  assert.deepStrictEqual([folds(root), parts(root).some((part) => part.open)], [['true', 'false'], false]);
+  parts(root).at(-1).open = true;
+  const open = parts(root).filter((part) => part.open).map((part) => part.textContent);
+  // Not one of the lines that opened, which showing it would open by itself.
+  root.querySelector('[data-map-show="2"]').click();
+  first.calls.move({ lat: 39.7, lon: -105.1, scale: 900 });
+  const { state } = leaves(first);
+  // A record from before the others came in meanwhile, so each has another number.
+  const again = await at(state, [readingsAt('06:00'), stayDay.entries[1] || stayDay.entries[0], ...entries]);
+  const back = again.elements['map-view-root'];
+  const chosen = back.querySelectorAll('[data-map-entry]').filter((row) => row.hasAttribute('data-active'));
+  assert.strictEqual(chosen.length, 1);
+  assert.strictEqual(chosen[0].getAttribute('data-place'), state.chosen);
+  assert.ok(chosen[0].innerHTML.includes(escapeHtml(entries[2].segments[0].url)), 'the same record');
+  assert.deepStrictEqual(folds(back), ['false', 'true', 'false'], 'the line that was open, wherever it is now');
+  assert.deepStrictEqual(parts(back).filter((part) => part.open).map((part) => part.textContent), open);
+  assert.deepStrictEqual(leaves(again).state.view, [[39.7, -105.1], 900]);
+});
+
+test('coming back to a month finds the area or the day that was open', async () => {
+  const stop = (key, lat) => ({ kind: 'visit', device: 0, area: { label: `area ${lat}` }, arrival: time('10:00', key), departure: time('11:00', key), point: [lat, -105.0, 40] });
+  const at = (place) => run({ pathname: '/app/map/month/202610', place, responses: {
+    '/app/map/api/month/202610': makeMonth({ '20261001': { items: [stop('20261001', 39.75)] }, '20261003': { items: [stop('20261003', 39.85)] } }),
+  } });
+  const heading = (view) => view.elements['map-view-root'].querySelector('#map-month-detail-h')?.textContent;
+  const first = await at(null);
+  const none = heading(first);
+  first.elements['map-view-root'].querySelector('[data-map-month-areas] [data-cell]').click();
+  const area = heading(first);
+  assert.ok(area && area !== none, 'control: an area opened');
+  assert.strictEqual(heading(await at(leaves(first).state)), area);
+  const month = await at(null);
+  month.elements['map-view-root'].querySelector('[data-map-month-cal] button[data-day="20261003"]').click();
+  const opened = heading(month);
+  const again = await at(leaves(month).state);
+  assert.strictEqual(heading(again), opened);
+  assert.strictEqual(again.elements['map-view-root'].querySelector('[data-map-month-cal] button[data-day="20261003"]').getAttribute('tabindex'), '0');
+});
+
+test('coming back to a place finds the name being typed, not saved, and says so before it would be lost', async () => {
+  const at = (place) => run({ pathname: '/app/map/place/0123456789ab', place, responses: { [PLACE_URL]: PLACE } });
+  const first = await at(null);
+  assert.strictEqual(leaves(first).unfinished, false);
+  const form = (view) => view.elements['map-view-root'].querySelector('[data-place-form]');
+  form(first).elements.name.value = 'the long table';
+  const left = leaves(first);
+  assert.strictEqual(left.unfinished, true);
+  const again = await at(left.state);
+  assert.strictEqual(form(again).elements.name.value, 'the long table');
+  assert.ok(!again.fetched.some((one) => one.startsWith('POST')));
+  assert.strictEqual(leaves(again).unfinished, true, 'and it is still not saved');
 });
 
 test('a day of only readings lists them, a page at a time', async () => {
@@ -2328,9 +2401,11 @@ test('day page contains this month link, week page contains this month link, mon
       ],
     },
   });
-  const monthRes = await run({ pathname: '/app/map/month/202610', responses: { '/app/map/api/month/202610': p } });
+  const monthOn = (today) => run({ pathname: '/app/map/month/202610', journalClock: { today: () => today }, responses: { '/app/map/api/month/202610': p } });
+  const monthRes = await monthOn('20261015');
   const markup = monthRes.elements['map-view-root'].innerHTML;
-  assert.ok(markup.includes('href="/app/map/"'));
+  assert.ok(markup.includes('href="/app/map/"'), 'with today in it, the day is the latest one');
+  assert.ok((await monthOn('20261205')).elements['map-view-root'].innerHTML.includes('href="/app/map/20261001"'), 'and of a past month, a day of that month');
   assert.ok(markup.includes('href="/app/map/places"'));
   assert.ok(markup.includes('href="/app/map/month/202609"'));
   // a month still ahead of today gets no "next" link; a past one does

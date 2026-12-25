@@ -679,7 +679,7 @@ const settleMicrotasks = () => new Promise((resolve) => setImmediate(resolve));
 // A week open on the page. `journal` holds what is saved; `answer` may change
 // what the page is told about a request, after the journal has acted on it.
 // `embedded` is a week another surface has read and draws in its own page.
-async function openWeek({ saved = primaryModel, hidden = leftOutModel, embedded = false, answer = null } = {}) {
+async function openWeek({ saved = primaryModel, hidden = leftOutModel, embedded = false, answer = null, place = null } = {}) {
   const shown = saved === leftOutModel ? primaryModel : saved;
   const { doc, win, sandbox } = createEnvironment();
   let now = 0;
@@ -721,6 +721,8 @@ async function openWeek({ saved = primaryModel, hidden = leftOutModel, embedded 
   const ctx = {
     view: 'home',
     disposed: false,
+    place,
+    keep(hooks) { page.kept = hooks; },
     on() {}, title() {},
     read: request, write: request, fetch: asFetch,
     ready: (state) => page.states.push(state),
@@ -1107,6 +1109,19 @@ const weekCases = {
     page.saved = leftOutModel;
     await page.back();
     assert.ok(page.isOut(), 'a change made elsewhere');
+  },
+  async 'coming back to a week finds the same days open'() {
+    const page = await openWeek({ saved: realModels.factual });
+    page.surface.querySelector('details').setAttribute('open', '');
+    const place = JSON.parse(JSON.stringify(page.kept.save().state));
+    const again = await openWeek({ saved: realModels.factual, place });
+    assert.ok(again.surface.querySelector('details').hasAttribute('open'));
+    assert.strictEqual(again.surface.querySelectorAll('details[open]').length, 1);
+    // What is shut since stays shut when the week is read again.
+    again.surface.querySelector('details').removeAttribute('open');
+    again.saved = Object.assign({}, realModels.factual, { title: 'a title read again' });
+    await again.back();
+    assert.strictEqual(again.surface.querySelectorAll('details[open]').length, 0);
   },
   async 'a return waits for an open menu, and keeps open days and focus'() {
     const page = await openWeek({ saved: realModels.factual });

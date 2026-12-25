@@ -460,10 +460,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = この日を再表示
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = すでに非表示になっている可能性があります。再読み込みして確認してください。
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = すでに再表示されている可能性があります。再読み込みして確認してください。
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = ジャーナルから応答がありませんでした
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = 再インポートまたは再同期をしても非表示のままです。

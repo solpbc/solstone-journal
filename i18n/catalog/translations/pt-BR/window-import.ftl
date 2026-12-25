@@ -625,10 +625,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = mostrar este dia de novo
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = talvez o dia já esteja oculto. recarregue para verificar.
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = talvez o dia já esteja visível de novo. recarregue para verificar.
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = seu diário não respondeu
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = eles continuam ocultos quando você os importa ou sincroniza de novo.

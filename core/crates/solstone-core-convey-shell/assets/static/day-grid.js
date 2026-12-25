@@ -419,6 +419,8 @@
           cell = document.createElement(config.mode === 'select' ? 'button' : 'a');
           cell.className = 'daygrid-cell';
           cell.setAttribute(DAY_ATTR, cursor);
+          // Coming back to the view finds the day that was opened.
+          cell.setAttribute('data-place-part', `day ${cursor}`);
           cell.textContent = String(Number(cursor.slice(6, 8)));
           if (config.mode === 'select') {
             cell.type = 'button';
@@ -784,6 +786,7 @@
         const open = document.createElement('a');
         open.className = 'daygrid-peek-open';
         open.href = cell.href;
+        open.setAttribute('data-place-part', cell.getAttribute('data-place-part'));
         open.textContent = window.JournalI18n.render('journal.window.shared.day.grid.visible.text.open');
         peek.appendChild(open);
       }
@@ -994,7 +997,7 @@
     }
     // Keep a date anchor as layout changes. A fully visible year has no
     // scroll position to preserve; a manually browsed phone grid does.
-    let viewedDay = targetDay;
+    let viewedDay = options.viewed || targetDay;
     let layoutWidth = scroller.clientWidth;
     const cells = Array.from(root.querySelectorAll(`[${DAY_ATTR}]`));
     function rememberViewedDate() {
@@ -1029,9 +1032,12 @@
     updateOverflowCues();
     requestAnimationFrame(restoreViewedDate);
 
-    stateByHost.set(host, { abort });
+    stateByHost.set(host, { abort, viewed: () => viewedDay });
     return root;
   }
 
-  window.DayGrid = Object.freeze({ mount, legend, gate });
+  // The day in the middle of the grid on `host`, to give back as `viewed`.
+  const viewed = (host) => stateByHost.get(host)?.viewed() || null;
+
+  window.DayGrid = Object.freeze({ mount, legend, gate, viewed });
 })();

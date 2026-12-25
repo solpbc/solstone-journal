@@ -1290,6 +1290,8 @@ journal.window.body.hide.data.from.day = hide body data from { $day }
 
 journal.window.body.hide.data.receipt = body data from { $day } is hidden.
 
+journal.window.body.hide.data.not.hidden = body data from { $day } isn't hidden.
+
 journal.window.body.hide.previous.day.carryover = the rest of a night or workout from { $hidden_day_link }, a day you hid, is hidden here too.
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
@@ -3803,7 +3805,7 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
    *[other] nothing else goes with them.
     }
 
-journal.window.home.originals.row.open.transcripts = open in memories
+journal.window.home.originals.row.preview = see this moment
 
 journal.window.home.originals.row.says.described = description: { $words }
 
@@ -9153,9 +9155,11 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = unhide this day
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = it may already be hidden. reload to check.
+journal.window.body.hide.copy.no.answer.hide.day = body data from { $day } may already be hidden.
 
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = it may already be unhidden. reload to check.
+journal.window.body.hide.copy.check = check
+
+journal.window.body.hide.copy.no.answer.unhide.day = body data from { $day } may already be unhidden.
 
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = your journal didn't answer
 

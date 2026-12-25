@@ -92,6 +92,11 @@
     return window.JournalFormat.clockSpan(start, end);
   }
 
+  // A link goes by its address on the page, for coming back to it.
+  const linkTo = (href) => 'data-place-part="' + esc(href) + '" href="' + esc(href) + '"';
+
+  const rowPlace = (key) => (key ? ' data-place="' + esc(key) + '"' : '');
+
   // The days with something to show, each of which has its own block.
   function populatedDays(weekDays) {
     return (Array.isArray(weekDays) ? weekDays : []).filter(function (day) {
@@ -108,11 +113,11 @@
     populated.forEach(function (day) {
       const exps = Array.isArray(day.experiences) ? day.experiences : [];
       const acts = Array.isArray(day.activities) ? day.activities : [];
-      html += '<div class="week-day-block" data-week-day-entry="' + esc(day.day) + '">';
+      html += '<div class="week-day-block" data-week-day-entry="' + esc(day.day) + '" data-place="' + esc(day.day) + '">';
       html += '<div class="week-day-head">';
       html += '<h3 class="week-day-label" tabindex="-1">' + esc(day.day_label) + '</h3>';
       if (day.activities_href) {
-        html += '<a class="week-day-open" href="' + esc(day.activities_href) + '">'
+        html += '<a class="week-day-open" ' + linkTo(day.activities_href) + '>'
           + window.JournalI18n.renderHtml('journal.window.home.week.day.open.activities')
           + '</a>';
       }
@@ -126,7 +131,7 @@
             : '';
           const facetTitle = exp.facet_title || exp.primary_facet || '';
           const metaParts = [facetTitle, timeRange].filter(Boolean);
-          html += '<a class="week-day-exp" href="' + esc(exp.href || ('/app/experiences/' + day.day)) + '">';
+          html += '<a class="week-day-exp" ' + linkTo(exp.href || ('/app/experiences/' + day.day)) + '>';
           html += '<div class="week-day-exp-meta">' + dot + '<span>' + esc(metaParts.join(' · ')) + '</span></div>';
           html += '<div class="week-day-exp-title">' + esc(exp.title || facetTitle) + '</div>';
           if (exp.summary) {
@@ -150,7 +155,7 @@
             ? '<span class="week-facet-dot" style="background:' + esc(act.facet_color) + '" aria-hidden="true"></span>'
             : '';
           html += '<li class="week-day-activity-row">';
-          html += '<a class="week-day-activity-link" href="' + esc(act.href || day.activities_href || '/app/activities/') + '">';
+          html += '<a class="week-day-activity-link" ' + linkTo(act.href || day.activities_href || '/app/activities/') + '>';
           if (time) html += '<span class="week-day-activity-time">' + esc(time) + '</span>';
           html += dot;
           html += '<span class="week-day-activity-title">' + esc(act.title || '') + '</span>';
@@ -184,25 +189,25 @@
       html += '<p class="week-said-day-label">' + esc(day.day_label) + '</p>';
       (day.rows || []).forEach(function (row) {
         if (row.left_out) {
-          html += '<div class="week-row week-row--left-out" data-memory-key="' + esc(row.key) + '">';
+          html += '<div class="week-row week-row--left-out" data-memory-key="' + esc(row.key) + '"' + rowPlace(row.key) + '>';
           html += `<span class="week-left-out-text">${window.JournalI18n.renderHtml('journal.window.home.visible.text.left.out.of.this.week')} </span>`;
           html += '<button type="button" class="week-undo-btn" data-action="undo" data-key="' + esc(row.key) + `">${window.JournalI18n.renderHtml('journal.window.home.action.undo')}</button>`;
           html += '</div>';
         } else {
-          html += '<div class="week-row" data-memory-key="' + esc(row.key) + '">';
+          html += '<div class="week-row" data-memory-key="' + esc(row.key) + '"' + rowPlace(row.key) + '>';
           html += '<div class="week-row-header">';
           html += '<div class="week-row-actions">';
           html += '<div class="week-menu-wrapper">';
-          html += '<button type="button" class="week-menu-btn" aria-expanded="false" aria-label="' + window.JournalI18n.renderHtml('journal.window.home.week.menu.accessible.name', [['day', String(day.day_label)]]) + '">···</button>';
+          html += '<button type="button" class="week-menu-btn" data-place-part="menu" aria-expanded="false" aria-label="' + window.JournalI18n.renderHtml('journal.window.home.week.menu.accessible.name', [['day', String(day.day_label)]]) + '">···</button>';
           html += '<div class="week-menu-dropdown" hidden style="display:none;">';
           html += '<button type="button" class="week-menu-item week-leave-out-btn" data-action="leave-out" data-key="' + esc(row.key) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.leave.out.of.this.week')}</span><span class="week-menu-hint">` + esc(said.leave_out_hint) + '</span></button>';
-          html += '<a class="week-menu-item" href="' + esc(row.href) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.this.isn.t.right')}</span><span class="week-menu-hint">${window.JournalI18n.renderHtml('journal.window.home.visible.text.opens.where.it.came.from.so')}</span></a>`;
+          html += '<a class="week-menu-item" data-place-part="menu" href="' + esc(row.href) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.this.isn.t.right')}</span><span class="week-menu-hint">${window.JournalI18n.renderHtml('journal.window.home.visible.text.opens.where.it.came.from.so')}</span></a>`;
           html += '</div>';
           html += '</div>';
           html += '</div>';
           html += '</div>';
           html += '<p class="week-said-quote">"' + esc(row.quote) + '"</p>';
-          html += '<a class="week-said-link" href="' + esc(row.href) + '">' + esc(row.link_label) + '</a>';
+          html += '<a class="week-said-link" ' + linkTo(row.href) + '>' + esc(row.link_label) + '</a>';
           html += '</div>';
         }
       });
@@ -280,31 +285,31 @@
     html += '<div class="week-rows">';
     (model.rows || []).forEach(function (r) {
       if (r.left_out) {
-        html += '<div class="week-row week-row--left-out" data-memory-key="' + esc(r.key) + '">';
+        html += '<div class="week-row week-row--left-out" data-memory-key="' + esc(r.key) + '"' + rowPlace(r.key) + '>';
         html += `<span class="week-left-out-text">${window.JournalI18n.renderHtml('journal.window.home.visible.text.left.out.of.this.week')} </span>`;
         html += '<button type="button" class="week-undo-btn" data-action="undo" data-key="' + esc(r.key) + `">${window.JournalI18n.renderHtml('journal.window.home.action.undo')}</button>`;
         html += '</div>';
       } else {
-        html += '<div class="week-row" data-memory-key="' + esc(r.key) + '">';
+        html += '<div class="week-row" data-memory-key="' + esc(r.key) + '"' + rowPlace(r.key) + '>';
         html += '<div class="week-row-header">';
         html += '<span class="week-row-day">' + esc(r.day_label) + '</span>';
         html += '<div class="week-row-actions">';
         html += '<div class="week-menu-wrapper">';
-        html += '<button type="button" class="week-menu-btn" aria-expanded="false" aria-label="' + window.JournalI18n.renderHtml('journal.window.home.week.menu.accessible.name', [['day', String(r.day_label)]]) + '">···</button>';
+        html += '<button type="button" class="week-menu-btn" data-place-part="menu" aria-expanded="false" aria-label="' + window.JournalI18n.renderHtml('journal.window.home.week.menu.accessible.name', [['day', String(r.day_label)]]) + '">···</button>';
         html += '<div class="week-menu-dropdown" hidden style="display:none;">';
         if (r.key) {
           html += '<button type="button" class="week-menu-item week-leave-out-btn" data-action="leave-out" data-key="' + esc(r.key) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.leave.out.of.this.week')}</span><span class="week-menu-hint">${window.JournalI18n.renderHtml('journal.window.home.visible.text.only.this.week.changes.the.memory')}</span></button>`;
         }
-        html += '<a class="week-menu-item" href="' + esc(r.menu_href) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.this.isn.t.right')}</span><span class="week-menu-hint">${window.JournalI18n.renderHtml('journal.window.home.visible.text.opens.where.it.came.from.so')}</span></a>`;
+        html += '<a class="week-menu-item" data-place-part="menu" href="' + esc(r.menu_href) + `"><span class="week-menu-item-label">${window.JournalI18n.renderHtml('journal.window.home.visible.text.this.isn.t.right')}</span><span class="week-menu-hint">${window.JournalI18n.renderHtml('journal.window.home.visible.text.opens.where.it.came.from.so')}</span></a>`;
         html += '</div>';
         html += '</div>'; // week-menu-wrapper
         html += '</div>'; // week-row-actions
         html += '</div>'; // week-row-header
         html += '<div class="week-row-text">' + markdown(r.text) + '</div>';
         if (r.peek_caption) {
-          html += '<div class="week-row-peek"><a href="' + esc(r.peek_href) + '">' + esc(r.peek_caption) + ' · ' + esc(r.peek_label) + '</a></div>';
+          html += '<div class="week-row-peek"><a ' + linkTo(r.peek_href) + '>' + esc(r.peek_caption) + ' · ' + esc(r.peek_label) + '</a></div>';
         } else if (r.peek_href && r.peek_label) {
-          html += '<div class="week-row-peek"><a href="' + esc(r.peek_href) + '">' + esc(r.peek_label) + '</a></div>';
+          html += '<div class="week-row-peek"><a ' + linkTo(r.peek_href) + '>' + esc(r.peek_label) + '</a></div>';
         }
         html += '</div>'; // week-row
       }
@@ -402,6 +407,14 @@
     // it was meant to go.
     const notes = new Map();
 
+    // The days whose activities are open, and those that were when the owner left.
+    let left = given ? null : ctx.place?.open || null;
+    function daysOpen() {
+      return Array.from(container.querySelectorAll('details[open]')).map(function (days) {
+        return days.closest('[data-week-day-entry]')?.getAttribute('data-week-day-entry');
+      }).filter(Boolean);
+    }
+
     function rowOf(key) {
       return container.querySelector('[data-memory-key="' + cssEscape(key) + '"]');
     }
@@ -430,9 +443,8 @@
       const within = Boolean(active) && container.contains(active);
       const line = within ? active.closest('[data-memory-key]')?.getAttribute('data-memory-key') : null;
       const href = within && active.tagName === 'A' ? active.getAttribute('href') : null;
-      const openDays = Array.from(container.querySelectorAll('details[open]')).map(function (days) {
-        return days.closest('[data-week-day-entry]')?.getAttribute('data-week-day-entry');
-      });
+      const openDays = left || daysOpen();
+      left = null;
       const menu = activeMenu && container.contains(activeMenu.wrapper)
         ? activeMenu.wrapper.closest('[data-memory-key]')?.getAttribute('data-memory-key') : null;
       closeOpenMenu();
@@ -617,6 +629,7 @@
 
     if (given) return draw(given.model);
     ctx.onReturn(readAgain);
+    ctx.keep?.({ save: () => ({ state: { open: left || daysOpen() } }) });
     load();
   }
 

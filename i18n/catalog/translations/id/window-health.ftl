@@ -3077,8 +3077,6 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
    *[other] tidak ada hal lain yang ikut.
 }
 
-journal.window.home.originals.row.open.transcripts = buka di kenangan
-
 journal.window.home.originals.row.says.described = deskripsi: { $words }
 
 journal.window.home.originals.row.says.heard = terdengar: "{ $words }"

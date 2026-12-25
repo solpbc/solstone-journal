@@ -1,0 +1,21 @@
+{
+  "description": "The journal didn't answer after the owner hid a day.",
+  "context": "Notice, below the title \"your journal didn't answer\". It can show over any view, so it names the day. A \"check\" button follows.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8ed415904aa6886c521823ce51d6237a474c839b450bcbdbe537be0e9cdf8685",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

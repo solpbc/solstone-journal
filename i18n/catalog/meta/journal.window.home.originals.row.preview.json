@@ -1,0 +1,16 @@
+{
+  "description": "Link in each row of the originals list. It shows what was said or on screen.",
+  "context": "Originals view, in one row. It opens a card over the list, which has its own \"open in memories\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "220d1199ca141588bc8ebb9350b5beb05b378c8ccd574ffcda160d6b1709621f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

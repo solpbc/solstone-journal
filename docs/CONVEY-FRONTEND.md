@@ -371,7 +371,10 @@ root, as before.
 
 What opens at the place, and what doesn't:
 - The menu (the rail, the dock, a card on More) opens a view where it was left.
-  Pressing the view on the page leaves it as it is. Today always opens today.
+  Pressing the view on the page leaves it as it is. Today always opens today, also
+  from a week or the originals.
+  Work left unfinished on one of those pages stays kept, also when the owner goes
+  straight from there to today, and today's own link to that page opens it as it was.
 - A link opens exactly what it names, with no place. The first view a link was
   followed from is the way back, which `#view-return` shows above the
   destination. Further links keep that first one. The menu ends it, and keeps

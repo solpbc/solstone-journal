@@ -2201,6 +2201,22 @@ async function dayCardOverTime() {
   await open('first', 'pop', { ...evening, today: '20261018', briefing_analysis_day: '20261017' });
   assert.deepStrictEqual([side(), rows(part('activities'))], ['today', 6], 'what was chosen on another day is over');
 
+  // The way back from a link finds it as it was left too, and the shell can find
+  // each card and link again by name.
+  await open('third', null, evening);
+  await press(one('#pulse-account-tab-yesterday'));
+  await press(one('[data-yesterday-activities-show-all]'));
+  const left = JSON.parse(JSON.stringify(win.SolViews.current().ctx.kept.save().state));
+  assert(!JSON.stringify(left).includes('activity '), 'nothing the day says is kept');
+  win.solPlaces = { arriving: () => structuredClone(left), drew() {} };
+  await open('fourth', null, evening);
+  assert.deepStrictEqual([side(), rows(one('#pulse-account-panel-yesterday'))], ['yesterday', 8]);
+  const card = one('[data-home-surface]');
+  assert.strictEqual(card.getAttribute('data-place'), card.getAttribute('data-home-surface'));
+  await open('fifth', null, { ...evening, today: '20261018', briefing_analysis_day: '20261017' });
+  assert.strictEqual(side(), 'today', 'on another day it opens the usual way');
+  delete win.solPlaces;
+
   // The names shelf stays open too, and an unchanged card is left alone.
   const named = name => ({ ...evening, connections: { state: 'ok', neighbors: [{ name, entity_id: 'someone', count: 3, evidence_class: 'mention',
     kinds: [{ kind: 'mentioned', count: 3 }], latest_kind: 'mentioned', latest_day: '20261016', latest_label: '' }] } });

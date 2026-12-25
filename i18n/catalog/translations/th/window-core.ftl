@@ -704,10 +704,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = เลิกซ่อนวันนั้น
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = ข้อมูลอาจซ่อนอยู่แล้ว โหลดใหม่เพื่อตรวจสอบ
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = ข้อมูลอาจแสดงอยู่แล้ว โหลดใหม่เพื่อตรวจสอบ
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = journal ของคุณไม่ตอบกลับ
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = ข้อมูลจะยังซ่อนอยู่เมื่อคุณนำเข้าหรือซิงก์อีกครั้ง
@@ -4725,8 +4721,6 @@ journal.window.home.originals.group.wait = กำลังลบข้อมู�
 journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] ไฟล์ต้นฉบับ { $original_count } ไฟล์ถูกลบหรือย้ายไปยังถังขยะแล้ว แต่อ่านถังขยะไม่ได้ จึงไม่ทราบแน่ชัดว่าเป็นอย่างใด
     }
-
-journal.window.home.originals.row.open.transcripts = เปิดในความทรงจำ
 
 journal.window.home.originals.row.says.described = คำอธิบาย: { $words }
 

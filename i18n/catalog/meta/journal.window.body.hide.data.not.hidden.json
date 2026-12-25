@@ -1,0 +1,21 @@
+{
+  "description": "What a check of a day found.",
+  "context": "Notice after the owner chose \"check\" on the notice that a day may already be hidden or unhidden.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e4adae5ab5a14cf084165883f58922d70be5a1fef4d95d089804a05e06e18fe5",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

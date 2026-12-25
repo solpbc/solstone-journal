@@ -3732,8 +3732,6 @@ journal.window.home.originals.row.nothing.else.goes =
        *[other] nada mais vai junto com eles.
     }
 
-journal.window.home.originals.row.open.transcripts = abrir em lembranças
-
 journal.window.home.originals.row.says.described = descrição: { $words }
 
 journal.window.home.originals.row.says.heard = no áudio: "{ $words }"

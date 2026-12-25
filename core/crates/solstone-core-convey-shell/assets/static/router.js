@@ -406,6 +406,9 @@
 
   const addressOf = (url) => url.pathname + url.search + url.hash;
 
+  // Today itself, and not a week or the originals, which are pages of the same view.
+  const isToday = (url) => url.pathname.replace(/\/$/, '') === '/app/home';
+
   // The address a plain press on a link opens in this tab, or null.
   function pressedLink(event) {
     if (event.defaultPrevented || event.button !== 0) return null;
@@ -427,13 +430,14 @@
 
   // The menu. A view that keeps its place is opened there, and pressing the one
   // on the page leaves it as it is, also one that only has a hash for the part it
-  // shows. False when the browser, or a link like any
-  // other, should have it.
+  // shows, except that Today opens today from its other pages. False when the
+  // browser, or a link like any other, should have it.
   function openView(name, url = new URL(`/app/${encodeURIComponent(name)}/`, window.location.href)) {
     const current = window.SolViews?.current();
     if (!active || !isPilot(name)) return false;
     const afresh = standsIn(name, url);
-    if (current?.name === name && (current.ctx.kept || dropsHash(url)) && current.state !== 'error') {
+    const elsewhere = name === 'home' && !isToday(here());
+    if (current?.name === name && (current.ctx.kept || dropsHash(url)) && current.state !== 'error' && !elsewhere) {
       window.solMoves.current()?.end('cancelled');
       if (afresh) window.dispatchEvent(new window.CustomEvent('sol-more-again'));
       return true;
@@ -1088,7 +1092,7 @@
         drawnDay = window.JournalClock.today();
         arrivalMode = mode;
         if (trip.step) places?.step({ mode, intent: 'step', entry: entryId, at: position });
-        else places?.turn(Object.assign({}, trip, { mode, left, entry: entryId, at: position, sameView }));
+        else places?.turn(Object.assign({}, trip, { mode, left, entry: entryId, at: position, sameView, today: isToday(target.url) }));
         dropLayer();
         onCommit?.();
       },
@@ -1369,7 +1373,7 @@
     const trip = { view: name, intent, place, anchor, remount, remembered };
     // What the owner would lose by this move, if they haven't said yes to it.
     const unasked = () => {
-      const risk = asked && window.solPlaces?.risk({ intent, sameView, place, past: pastOf(agreed) });
+      const risk = asked && window.solPlaces?.risk({ intent, sameView, place, today: isToday(url), past: pastOf(agreed) });
       return risk && !covers(agreed, risk) ? risk : null;
     };
     const to = poppedTo(mode);

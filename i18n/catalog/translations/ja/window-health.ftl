@@ -3085,8 +3085,6 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
    *[other] それ以外のものは一緒に削除されません。
 }
 
-journal.window.home.originals.row.open.transcripts = 記憶画面で開く
-
 journal.window.home.originals.row.says.described = 説明: { $words }
 
 journal.window.home.originals.row.says.heard = 発話: 「{ $words }」

@@ -756,10 +756,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = 取消隐藏这一天
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = 它可能已经隐藏。重新加载后再检查。
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = 它可能已经取消隐藏。重新加载后再检查。
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = 你的 journal 没有响应
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = 你再次导入或同步时，它仍会保持隐藏。
@@ -4902,8 +4898,6 @@ journal.window.home.originals.group.wait = 正在执行删除操作。完成后�
 journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] { $original_count } 个原始文件已删除或移到回收站。无法读取回收站，因此不确定属于哪一种。
     }
-
-journal.window.home.originals.row.open.transcripts = 在记忆中打开
 
 journal.window.home.originals.row.says.described = 描述：{ $words }
 

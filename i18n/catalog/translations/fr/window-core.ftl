@@ -814,10 +814,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = afficher de nouveau ce jour
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = ce jour est peut-être déjà masqué. recharge pour vérifier.
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = ce jour est peut-être déjà de nouveau visible. recharge pour vérifier.
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = ton journal n’a pas répondu
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = les données restent masquées si tu les importes ou les synchronises encore.
@@ -5369,8 +5365,6 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
     [many] { $original_count } d’originaux ont été supprimés ou mis à la corbeille. impossible de lire la corbeille pour savoir ce qu’il en est.
    *[other] { $original_count } originaux ont été supprimés ou mis à la corbeille. impossible de lire la corbeille pour savoir ce qu’il en est.
     }
-
-journal.window.home.originals.row.open.transcripts = ouvrir dans souvenirs
 
 journal.window.home.originals.row.says.described = description : { $words }
 

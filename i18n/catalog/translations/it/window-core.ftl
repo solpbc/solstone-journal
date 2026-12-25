@@ -704,10 +704,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = mostra di nuovo questo giorno
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = potrebbe essere già nascosto. ricarica per controllare.
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = potrebbe essere già visibile di nuovo. ricarica per controllare.
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = il tuo diario non ha risposto
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = resta nascosto quando lo importi o lo sincronizzi di nuovo.
@@ -5544,8 +5540,6 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
     [many] { $original_count } di originali sono stati eliminati o spostati nel cestino. non è stato possibile leggere il cestino, quindi non è chiaro quale delle due cose sia avvenuta.
    *[other] { $original_count } originali sono stati eliminati o spostati nel cestino. non è stato possibile leggere il cestino, quindi non è chiaro quale delle due cose sia avvenuta.
     }
-
-journal.window.home.originals.row.open.transcripts = apri in ricordi
 
 journal.window.home.originals.row.says.described = descrizione: { $words }
 

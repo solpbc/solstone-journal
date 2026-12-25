@@ -460,10 +460,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = 이날 숨김 해제
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = 이미 숨겨져 있을 수 있습니다. 새로 고침하여 확인하세요.
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = 이미 숨김 해제되었을 수 있습니다. 새로 고침하여 확인하세요.
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = 내 저널이 응답하지 않았습니다
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = 다시 가져오거나 동기화해도 계속 숨겨집니다.

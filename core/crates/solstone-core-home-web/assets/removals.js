@@ -63,6 +63,9 @@
   let counting = 0;
   // The ticked rows were asked about and couldn't be counted.
   let unreadSelection = false;
+  // The ticks the owner left, until the list is read again: each row's id, and
+  // what it held.
+  let leftTicked = null;
   // The approval the last list read found at work, whoever started it.
   let runningNow = null;
   // An answer for a whole group, given in batches while this page is open.
@@ -178,8 +181,8 @@
     const words = typeof row.line?.text === 'string' ? row.line.text : null;
     const line = key === null ? '' : '<p class="removals-card-line' + (words === null ? ' removals-card-line--none' : '') + '" data-removal-line="' + says + '">'
       + renderHtml(key, words === null ? [] : [['words', words]]) + '</p>';
-    return line + '<p class="removals-card-open"><a href="' + escapeHtml(recordingHref(row)) + '">'
-      + renderHtml('journal.window.home.originals.row.open.transcripts') + '</a></p>';
+    return line + '<p class="removals-card-open"><a data-place-part="open" data-look="moment" aria-haspopup="dialog" href="' + escapeHtml(recordingHref(row)) + '">'
+      + renderHtml('journal.window.home.originals.row.preview') + '</a></p>';
   }
 
   function rowCount(row) {
@@ -206,6 +209,7 @@
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.setAttribute('data-removal-select', '');
+    checkbox.setAttribute('data-place-part', 'select');
     checkbox.setAttribute('data-mark-id', id);
     if (checked) checkbox.setAttribute('checked', '');
     const label = document.createElement('span');
@@ -221,22 +225,22 @@
     const rowSize = typeof row.bytes === 'number' && Number.isFinite(row.bytes)
       ? formatBytes(row.bytes)
       : String(row.size ?? '');
-    return '<article class="removals-card-row" data-removal-row data-mark-id="' + escapeHtml(row.id) + '">'
+    return '<article class="removals-card-row" data-removal-row data-mark-id="' + escapeHtml(row.id) + '" data-place="' + escapeHtml(row.id) + '">'
       + identity(identityText(row), row)
       + lineHtml(row)
       + '<label class="removals-select">' + selectionLabel(row.id, checked) + '</label>'
       + '<p class="removals-card-what">' + renderHtml('journal.window.home.originals.row.contents.count', [quantity(count), originalCount(count), ['size', rowSize]]) + '</p>'
-      + '<button type="button" data-removal-action="approve" data-mark-id="' + escapeHtml(row.id) + '">'
+      + '<button type="button" data-place-part="delete" data-removal-action="approve" data-mark-id="' + escapeHtml(row.id) + '">'
       + renderHtml('journal.window.home.originals.copy.row.delete')
       + '</button>'
-      + '<button type="button" data-removal-action="decline" data-mark-id="' + escapeHtml(row.id) + '">'
+      + '<button type="button" data-place-part="keep" data-removal-action="decline" data-mark-id="' + escapeHtml(row.id) + '">'
       + renderHtml('journal.window.home.originals.copy.row.keep')
       + '</button>'
       + '</article>';
   }
 
   function failedRow(row) {
-    return '<article class="removals-card-row" data-removal-row data-mark-id="' + escapeHtml(row.id) + '">'
+    return '<article class="removals-card-row" data-removal-row data-mark-id="' + escapeHtml(row.id) + '" data-place="' + escapeHtml(row.id) + '">'
       + identity(identityText(row), row)
       + lineHtml(row)
       + '<p class="removals-card-failed-badge">' + renderHtml('journal.window.home.originals.copy.failed.badge') + '</p>'
@@ -244,6 +248,13 @@
       + renderHtml('journal.window.home.originals.copy.failed.body')
       + '</p>'
       + '</article>';
+  }
+
+  // The offer a tick was an answer to. A recording that was kept and is offered
+  // again has the same id and the same files, and is another question: only the
+  // time it was put on the list tells the two apart.
+  function heldBy(row) {
+    return [row.id, row.marked_at, row.bytes ?? row.size ?? null].join(' ');
   }
 
   function markedRows() {
@@ -920,6 +931,12 @@
       pageOffset = response.offset;
       nextOffset = response.next_offset;
       totalRows = response.total_rows;
+    }
+    // A tick is put back only on a row that is still waiting and holds just what it
+    // did. Deleting asks again, as for any other.
+    if (leftTicked && trustworthy) {
+      if (!busy()) selected = new Set(markedRows().filter(function (row) { return leftTicked.includes(heldBy(row)); }).map(function (row) { return row.id; }));
+      leftTicked = null;
     }
     const markedIds = new Set(markedRows().map(function (row) { return row.id; }));
     selected = new Set(Array.from(selected).filter(function (id) { return markedIds.has(id); }));
@@ -1766,7 +1783,17 @@
     mountedRoot = null;
   }
 
-  function mount() {
+  // Where the owner is in the list: the group, the page and the ticks. Never a
+  // question that is open, or an answer that has been sent.
+  function place() {
+    const ticked = leftTicked || (busy() ? [] : selectedRows().map(heldBy));
+    return {
+      state: { group: filter, offset: pageOffset, previous: previousOffsets, groups: allGroups, ticked: ticked },
+      unfinished: ticked.length > 0,
+    };
+  }
+
+  function mount(left) {
     // The originals list has its own page; the first page shows only a row
     // that links to it.
     const pathname = window.location.pathname || '';
@@ -1775,17 +1802,18 @@
     if (root === mountedRoot && card) { refresh(); return; }
     detach();
     reviewContext = null;
-    pageOffset = 0;
+    pageOffset = left?.offset || 0;
     nextOffset = null;
     totalRows = 0;
-    previousOffsets = [];
+    previousOffsets = left?.previous || [];
     selected = new Set();
+    leftTicked = left?.ticked?.length ? left.ticked : null;
     confirmation = null;
     outcomeHtml = '';
     shown = null;
     groups = [];
-    filter = null;
-    allGroups = false;
+    filter = left?.group || null;
+    allGroups = Boolean(left?.groups);
     unreadGroup = null;
     runningNow = null;
     if (window.HomeOriginals.left) run = { name: window.HomeOriginals.left, going: false, halt: { why: 'left' } };
@@ -1799,8 +1827,8 @@
 
   window.HomeOriginals = {
     // A list the journal couldn't read is said with a 200 and has no place in it.
-    async needs(read) {
-      const list = await read(listUrl(0));
+    async needs(read, left) {
+      const list = await read(listUrl(left?.offset || 0, left?.group));
       if (!Number.isSafeInteger(list.offset)) throw new Error('home: the originals list could not be read');
     },
     // The group whose answer was cut short by leaving the page, if any.
@@ -1811,6 +1839,8 @@
       retired = false;
       ctx.on(document, 'visibilitychange', viewChanged);
       ctx.onReturn(returned);
+      ctx.keep?.({ save: place });
+      window.SolGlance?.listen(document.querySelector('[data-home-root]'), { signal: ctx.signal });
       ctx.onDispose(function () {
         detach();
         if (originalsCtx === ctx) {
@@ -1818,7 +1848,7 @@
           reportHomeReady = function () {};
         }
       });
-      mount();
+      mount(ctx.place);
     },
     // The list read again, on the page it is already on.
     refresh() {

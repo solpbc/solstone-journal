@@ -220,7 +220,7 @@
 
   // The page has changed hands. `left` is the place of the view that went, and
   // `place` the one the new view was opened with.
-  function turn({ view, mode, intent, place = null, left = null, entry, at, sameView = false }) {
+  function turn({ view, mode, intent, place = null, left = null, entry, at, sameView = false, today = false }) {
     // An entry left again is as the owner has it now, also for a page further on that
     // was opened from it before. The page can have been given another entry since it was
     // opened there, or have gone on by itself: what was unfinished then is on the page, or
@@ -256,11 +256,17 @@
     // way it was asked about, and the owner let it go, from every way back there is.
     else if (left && !sameView && left.unfinished && !(mode === 'push' && origin?.place === left)) letGo(left);
     lastFocus = null;
-    if (sameView) {
+    if (sameView && today && on?.own && left?.unfinished) {
+      // Today's own link opens it again, as after a visit to another view. With an
+      // older one kept already, the owner was asked about this one and let it go.
+      stored.set(view, left);
+      on = { view, own: false, place: null, parent: null };
+    } else if (sameView) {
       // The list stays kept while a detail of the same view is open. A draft in
       // it was asked about, and the owner let it go.
       if (left?.unfinished) letGo(left);
-      const parent = place ? place.parent : on?.parent || left;
+      // From a second visit to one of today's pages, today still leads to the first.
+      const parent = place ? place.parent : on?.parent || (today && on && !on.own ? null : left);
       on = { view, own: (place || !on || on.own) && takesOver(stored.get(view), place), place, parent: parent || null };
     } else {
       on = { view, own: takesOver(stored.get(view), place), place, parent: place?.parent || null };
@@ -304,9 +310,11 @@
   const forMenu = (view) => (view === 'home' ? null : stored.get(view) || (on?.view === view && undrawn() ? on.place : null));
 
   // The place a link goes back to, when it names just that address: the origin,
-  // or the list the detail on the page was opened from.
+  // the list the detail on the page was opened from, or from today the work left
+  // unfinished on another of its pages.
   function backAt(address) {
-    return [origin?.place, on?.parent].find((place) => place?.href === address) || null;
+    return [origin?.place, on?.parent, on?.view === 'home' && !on.own ? stored.get('home') : null]
+      .find((place) => place?.href === address) || null;
   }
 
   // Where the last link the owner followed was pressed, as a step in the history,
@@ -454,7 +462,7 @@
   // `past`: what the owner has agreed to lose already, so what else there is comes next.
   // `again`: the view is mounted once more where it is, with what it holds.
   // `going`: the whole page is on its way out now, and what a view sends as it goes with it.
-  function risk({ whole = false, going = false, again = false, intent = null, sameView = false, place = null, past = [] } = {}) {
+  function risk({ whole = false, going = false, again = false, intent = null, sameView = false, place = null, today = false, past = [] } = {}) {
     if (over) return null;
     const blocked = !past.includes('blocks') && ask('blocks');
     const question = (value, key) => Object.assign({ key }, value === true ? {} : value);
@@ -472,8 +480,9 @@
       return null;
     }
     if (again) return null;
-    // The view keeps one place, and this would mount it at another.
-    if (unsaved && sameView && !(place && place === on?.place) && !past.includes('same')) return { key: 'same' };
+    // The view keeps one place, and this would mount it at another. Today keeps
+    // what one of its other pages holds.
+    if (unsaved && sameView && !(today && on?.own) && !(place && place === on?.place) && !past.includes('same')) return { key: 'same' };
     // One view holds one unfinished place. This visit would make a second. A yes to the
     // question above was about the same work.
     if (unsaved && on && !on.own && !(intent === 'link' && !origin) && !past.includes('second') && !past.includes('same')) return { key: 'second' };

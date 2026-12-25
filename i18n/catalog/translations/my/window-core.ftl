@@ -704,10 +704,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = ဤရက်ကို ပြန်ပြ
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = ဖျောက်ထားပြီးသား ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပါ။
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = ပြန်ပြထားပြီးသား ဖြစ်နိုင်သည်။ စာမျက်နှာ ပြန်တင်ပါ။
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = ဂျာနယ်က မတုံ့ပြန်ပါ
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = ထပ်ထည့်သွင်းလျှင် သို့မဟုတ် ထပ်တူပြန်ညှိလျှင်လည်း ဖျောက်ထားဆဲ ဖြစ်မည်။
@@ -4728,8 +4724,6 @@ journal.window.home.originals.group.wait = ဖျက်ခြင်းတစ်�
 journal.window.home.originals.receipt.placed.unknown = { $quantity ->
    *[other] မူရင်းဖိုင် { $original_count } ဖိုင်ကို ဖျက်ခဲ့သည် သို့မဟုတ် အမှိုက်ပုံးသို့ ရွှေ့ခဲ့သည်။ အမှိုက်ပုံးကို ဖတ်မရသဖြင့် ထိုနှစ်ခုအနက် မည်သည်ဖြစ်ကြောင်း မသေချာပါ။
     }
-
-journal.window.home.originals.row.open.transcripts = အမှတ်တရများတွင် ဖွင့်
 
 journal.window.home.originals.row.says.described = ဖော်ပြချက်: { $words }
 

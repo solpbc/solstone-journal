@@ -779,10 +779,6 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = ఎంచుకున్న రోజును మళ్ళీ చూపండి
 
-journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = ఇది ఇప్పటికే దాచబడి ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
-
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = ఇది ఇప్పటికే మళ్ళీ కనబడుతూ ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
-
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = మీ జర్నల్ సమాధానం ఇవ్వలేదు
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = మళ్ళీ దిగుమతి చేసినా సింక్ చేసినా ఇది దాచబడి ఉంటుంది.
@@ -5045,8 +5041,6 @@ journal.window.home.originals.receipt.placed.unknown = { $quantity ->
     [one] 1 అసలు ప్రతి తొలగింది లేదా ట్రాష్‌కు తరలింది. ట్రాష్ చదవడం సాధ్యం కాలేదు, కాబట్టి ఏది జరిగిందో స్పష్టంగా లేదు.
    *[other] { $original_count } అసలు ప్రతులు తొలగాయి లేదా ట్రాష్‌కు తరలాయి. ట్రాష్ చదవడం సాధ్యం కాలేదు, కాబట్టి ఏది జరిగిందో స్పష్టంగా లేదు.
     }
-
-journal.window.home.originals.row.open.transcripts = జ్ఞాపకాలలో తెరవండి
 
 journal.window.home.originals.row.says.described = వివరణ: { $words }
 

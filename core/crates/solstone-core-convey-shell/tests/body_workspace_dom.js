@@ -893,9 +893,63 @@ const cases = [
     page.writes[3].reject(new Error('offline'));
     await page.settle();
     assert.deepStrictEqual(page.notices.map((notice) => notice.copyKey), ['hideFailed', 'noAnswerHide', 'unhideFailed', 'noAnswerUnhide']);
-    assert.ok(page.notices.every((notice) => notice.icon === 'triangle-alert' && !notice.autoDismiss && !(notice.buttons || []).length));
+    assert.ok(page.notices.every((notice) => notice.icon === 'triangle-alert' && !notice.autoDismiss));
+    assert.deepStrictEqual(page.notices.map((notice) => (notice.buttons || []).length), [0, 1, 0, 1], 'only what is not known can be checked');
     assert.strictEqual(page.reads.length, reads + 3, 'the step reads, and a lost answer is looked for; a refusal is not');
     assert.ok(keyed(page.root.innerHTML, 'markHead'), page.root.innerHTML);
+  }],
+  ['a hide that got no answer is looked for when asked, and never sent again', async () => {
+    const url = '/app/body/api/day/20260110';
+    const seen = { ...DAY, hidden: false };
+    const page = boot({ [url]: seen });
+    await page.mount('20260110');
+    await page.settle();
+    page.click(page.toggle('data-body-hide', '20260110'));
+    page.writes[0].reject(new Error('offline'));
+    await page.settle();
+    const last = () => page.notices[page.notices.length - 1];
+    const check = async () => { await last().buttons[0].onClick(); await page.settle(); };
+    // Still no answer, so nothing more is known.
+    page.defer(url).reject(new Error('offline'));
+    await check();
+    assert.strictEqual(last().copyKey, 'noAnswerHide');
+    // The day isn't hidden.
+    await check();
+    assert.strictEqual(last().copyKey, 'notHidden');
+    assert.ok(!keyed(page.root.innerHTML, 'markHead'));
+    assert.strictEqual(page.writes.length, 1, 'looking sends nothing');
+    // Asked for again, it is hidden, though no answer said so.
+    last().buttons[0].onClick();
+    // It looks once more before it sends.
+    await page.settle();
+    page.writes[1].reject(new Error('offline'));
+    await page.settle();
+    page.fixtures[url] = { ...HIDDEN_DAY, day: '20260110' };
+    await check();
+    assert.strictEqual(last().copyKey, 'receipt');
+    assert.ok(keyed(page.root.innerHTML, 'markHead'), 'and the day is drawn as it is now');
+    assert.strictEqual(page.writes.length, 2);
+  }],
+  ['an unhide that got no answer and worked says so, also from another day', async () => {
+    const url = '/app/body/api/day/20260110';
+    const seen = { ...DAY, hidden: false };
+    const page = boot({ [url]: { ...HIDDEN_DAY, day: '20260110' }, '/app/body/api/day/20260111': { ...seen, day: '20260111' } });
+    await page.mount('20260110');
+    await page.settle();
+    page.click(page.toggle('data-body-unhide', '20260110'));
+    page.writes[0].reject(new Error('offline'));
+    await page.settle();
+    const last = () => page.notices[page.notices.length - 1];
+    assert.strictEqual(last().copyKey, 'noAnswerUnhide');
+    await page.step('20260111');
+    await page.settle();
+    page.fixtures[url] = seen;
+    const reads = page.reads.length;
+    await last().buttons[0].onClick();
+    await page.settle();
+    assert.deepStrictEqual([last().copyKey, (last().buttons || []).length], ['notHidden', 0]);
+    assert.strictEqual(page.reads.length, reads + 1, 'and the day on the page stays as it is');
+    assert.strictEqual(page.writes.length, 1);
   }],
   ['an unhide whose day then fails to load says so over the day, and tries again', async () => {
     const page = boot({ '/app/body/api/day/20261103': HIDDEN_DAY });
