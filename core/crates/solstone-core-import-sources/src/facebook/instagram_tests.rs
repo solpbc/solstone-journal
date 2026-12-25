@@ -160,3 +160,26 @@ fn instagram_picture_limit_is_visible() {
     assert_eq!(plans[0].pictures.len(), 20);
     assert!(plans[0].lines.contains(&CHATS.detail("picturesover", "1")));
 }
+
+#[test]
+fn across_layouts_keep_the_fullest_listing_and_distinct_item_ids() {
+    let story = br#"{"ig_stories":[{"creation_timestamp":1500011970,"uri":"media/a.jpg"}]}"#;
+    let plans = review(&[
+        ("content/stories.json", story),
+        ("media/stories.json", story),
+        ("content/posts_1.json", br#"[{"creation_timestamp":1500011970,"title":"again"},{"creation_timestamp":1500011970,"title":"again"}]"#),
+        ("media/posts.json", br#"[{"timestamp":1500011970,"title":"again"},{"timestamp":1500011970,"uri":"media/a.jpg"},{"timestamp":1500011970,"uri":"media/b.jpg"}]"#),
+        ("media/a.jpg", b"\xff\xd8\xffa"),
+    ], &[]);
+    let items = &plans[0].items;
+    assert_eq!(items.len(), 5);
+    assert_eq!(items.iter().filter(|i| i["preview"] == "again").count(), 2);
+    let ids: BTreeSet<_> = items.iter().map(|i| i["id"].as_str().unwrap()).collect();
+    assert_eq!(ids.len(), items.len());
+    let captions: Vec<_> = items
+        .iter()
+        .filter(|i| i["preview"] == "" && i["type"] == "post")
+        .collect();
+    assert_eq!(captions.len(), 2);
+    assert_ne!(captions[0]["social_text"], captions[1]["social_text"]);
+}

@@ -69,7 +69,7 @@ fn moment(surface: Surface, at: i64) -> io::Result<String> {
 
 /// An archived post or a reel is the same post in another file, and which file
 /// holds it can change from one export to the next.
-fn identity(record: &Record) -> Surface {
+pub(super) fn identity(record: &Record) -> Surface {
     match record.surface {
         Surface::Archived | Surface::Reel => Surface::Post,
         other => other,
@@ -195,10 +195,11 @@ fn instagram_new(records: Vec<Record>, journal: &Path) -> io::Result<Sorted> {
     }
     for (key, record, anchor, says) in rest {
         let before = held.entry(key).or_default();
-        if let Some(i) = before
-            .iter()
-            .position(|row| row.content == says && !record.words.is_empty())
-        {
+        if let Some(i) = before.iter().position(|row| {
+            (anchor.is_none() || row.media_key.is_none())
+                && row.content == says
+                && !record.words.is_empty()
+        }) {
             before.swap_remove(i);
             sorted.already += 1;
         } else if let Some(i) = before
@@ -396,13 +397,18 @@ fn item(
     day: &str,
     segment: &str,
     stream: &str,
+    position: Option<usize>,
 ) -> io::Result<serde_json::Value> {
     let title = [&record.name, &record.words, &record.sentence]
         .into_iter()
         .find(|text| !text.is_empty())
         .map_or_else(|| label(rules, record.surface), |text| short(text));
+    let id = match position {
+        Some(index) => hash(&(record, segment, index))?,
+        None => hash(&(record, segment))?,
+    };
     Ok(json!({
-        "id": hash(&(record, segment))?,
+        "id": id,
         "title": title,
         "type": record.surface,
         "date": day,
@@ -774,9 +780,15 @@ pub(super) fn plan_export(
                 posts.pictures.extend(added);
             }
             let text = passage(rules, &record, zone, brought)?;
-            posts
-                .items
-                .push(item(rules, &record, &text, &window.day, &segment, &stream)?);
+            posts.items.push(item(
+                rules,
+                &record,
+                &text,
+                &window.day,
+                &segment,
+                &stream,
+                instagram.then_some(post),
+            )?);
             texts.push(text);
             records.push(record);
         }
@@ -826,9 +838,15 @@ pub(super) fn plan_export(
             &mut reserved,
         )?;
         let text = passage(rules, &record, zone, 0)?;
-        events
-            .items
-            .push(item(rules, &record, &text, &day, &segment, "import.ics")?);
+        events.items.push(item(
+            rules,
+            &record,
+            &text,
+            &day,
+            &segment,
+            "import.ics",
+            None,
+        )?);
         receipts.push(Held {
             identity: moment(Surface::Event, record.at)?,
             surface: Surface::Event,

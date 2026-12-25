@@ -280,8 +280,13 @@ pub(super) fn read(
             None
         }
     };
-    // A modern listing and a numbered listing can both describe the same
-    // carousel. Keep each occurrence in one file, with its fullest caption.
+    // Keep as many copies as the fullest listing. One file can repeat an
+    // item legitimately, while two layouts can describe the same activity.
+    #[derive(Clone, Eq, Ord, PartialEq, PartialOrd)]
+    enum Evidence {
+        FileOrLink(String),
+        Words(String, String),
+    }
     let mut seen = BTreeMap::new();
     for file in std::mem::take(&mut export.files) {
         let Ok(value) = export.json(&file) else {
@@ -293,31 +298,29 @@ pub(super) fn read(
             let Some(record) = activity(file.shape, row, &mut out) else {
                 continue;
             };
-            if matches!(
-                record.surface,
-                Surface::Post | Surface::Reel | Surface::Archived
-            ) && let Some(name) = anchor(&record)
-            {
-                let n = occurrences
-                    .entry((record.at, name.to_owned()))
-                    .or_insert(0usize);
-                *n += 1;
-                let index = *seen
-                    .entry((record.at, name.to_owned(), *n))
-                    .or_insert(out.records.len());
-                if let Some(kept) = out.records.get_mut(index) {
-                    if kept.words.is_empty() {
-                        kept.words = record.words;
-                    }
-                    if record.surface == Surface::Reel {
-                        kept.surface = Surface::Reel;
-                    }
-                    if record.media.len() > kept.media.len() {
-                        kept.media = record.media;
-                        kept.pictures = kept.media.len();
-                    }
-                    continue;
+            let key = (
+                super::plan::identity(&record),
+                record.at,
+                match anchor(&record) {
+                    Some(name) => Evidence::FileOrLink(name.to_owned()),
+                    None => Evidence::Words(record.words.clone(), record.name.clone()),
+                },
+            );
+            let n = occurrences.entry(key.clone()).or_insert(0usize);
+            *n += 1;
+            let index = *seen.entry((key, *n)).or_insert(out.records.len());
+            if let Some(kept) = out.records.get_mut(index) {
+                if kept.words.is_empty() {
+                    kept.words = record.words;
                 }
+                if record.surface == Surface::Reel {
+                    kept.surface = Surface::Reel;
+                }
+                if record.media.len() > kept.media.len() {
+                    kept.media = record.media;
+                    kept.pictures = kept.media.len();
+                }
+                continue;
             }
             out.records.push(record);
         }

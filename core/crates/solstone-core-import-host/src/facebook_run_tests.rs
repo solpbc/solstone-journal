@@ -1257,22 +1257,23 @@ fn an_export_in_three_zips_lands_as_one_would() {
     }
 }
 
+fn run_ig(
+    journal: &Path,
+    media: &Path,
+    id: &str,
+    choices: &[(&str, &str)],
+    dry_run: bool,
+) -> CliRun {
+    let mut d = dispatch(media, id, choices, dry_run);
+    d.source = RegistrySource::Instagram;
+    run_bound(d, journal).0
+}
+
 #[test]
 fn instagram_review_publishes_pictures_and_extends_only_chats_the_owner_wrote_in() {
     use solstone_core_format::content::segment_items::{
         instagram_chat_stream, pending_raw_attachments,
     };
-    fn run_ig(
-        journal: &Path,
-        media: &Path,
-        id: &str,
-        choices: &[(&str, &str)],
-        dry_run: bool,
-    ) -> CliRun {
-        let mut d = dispatch(media, id, choices, dry_run);
-        d.source = RegistrySource::Instagram;
-        run_bound(d, journal).0
-    }
     let make = |path: &Path, later: bool| {
         let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
         let stored = zip::write::SimpleFileOptions::default();
@@ -1355,6 +1356,8 @@ fn instagram_review_publishes_pictures_and_extends_only_chats_the_owner_wrote_in
     assert_eq!(same["entries"], 0, "{same}");
     let later = bring_social("instagram", run_ig, j, SECOND, choices, |p| make(p, true));
     assert_eq!(later["entries"], 2, "{later}");
+    let finish = fs::read_to_string(j.join("imports").join(SECOND).join("finish.txt")).unwrap();
+    assert!(finish.contains("kept as they were: 1"), "{finish}");
     let mut words = Vec::new();
     for dir in segments(j, "import.instagram") {
         let passage = fs::read_to_string(dir.join("social_transcript.md")).unwrap();
@@ -1374,4 +1377,61 @@ fn instagram_review_publishes_pictures_and_extends_only_chats_the_owner_wrote_in
         review_with(run_ig, j, &repeat, "20261203_030000", choices)["entries"],
         0
     );
+}
+
+#[test]
+fn instagram_does_not_reuse_facebook_receipts_or_equate_different_pictures() {
+    let temp = tempfile::tempdir().unwrap();
+    let j = temp.path();
+    bring_in_export(j, FIRST, ALL, |file| chats(file, false));
+    let make = |path: &Path, picture: &str| {
+        let mut zip = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        let stored = zip::write::SimpleFileOptions::default();
+        for (name, value) in [
+            (
+                "your_instagram_activity/content/posts_1.json",
+                json!([{"creation_timestamp":T,"title":"We took the ferry.","uri":picture}]),
+            ),
+            (
+                "personal_information/personal_information.json",
+                json!({"profile_user":[{"string_map_data":{"Name":{"value":"Robin Vale"}}}]}),
+            ),
+            (
+                "your_instagram_activity/messages/inbox/samreyes_77/message_1.json",
+                json!({
+                    "title":"Sam Reyes","participants":[{"name":"Sam Reyes"},{"name":"Robin Vale"}],
+                    "messages":[{"timestamp_ms": (T+60)*1000+7, "sender_name":"Robin Vale","content":"yes, seven at the harbour"}]
+                }),
+            ),
+        ] {
+            zip.start_file(name, stored).unwrap();
+            zip.write_all(value.to_string().as_bytes()).unwrap();
+        }
+        zip.start_file(picture, stored).unwrap();
+        zip.write_all(PIXEL).unwrap();
+        zip.write_all(picture.as_bytes()).unwrap();
+        zip.finish().unwrap();
+    };
+    let first = bring_social("instagram", run_ig, j, SECOND, ALL, |p| {
+        make(p, "media/a.jpg")
+    });
+    assert_eq!(first["entries"], 2, "{first}");
+    for (id, products) in [
+        (FIRST, ["facebook", "facebook_messenger"]),
+        (SECOND, ["instagram", "instagram_messages"]),
+    ] {
+        for product in products {
+            assert!(
+                j.join("imports")
+                    .join(id)
+                    .join(format!("takeout-{product}.json"))
+                    .is_file()
+            );
+        }
+    }
+    let next = bring_social("instagram", run_ig, j, "20261203_030000", ALL, |p| {
+        make(p, "media/b.jpg")
+    });
+    assert_eq!(next["entries"], 1, "{next}");
+    assert_eq!(segments(j, "import.instagram").len(), 2);
 }
