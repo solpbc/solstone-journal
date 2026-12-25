@@ -14,14 +14,14 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use crate::byo_dns::resolve_byo_dns;
+use crate::byo_dns::{DnsVerdict, LOOKUP_TIMEOUT, resolve_byo_dns};
 use crate::oauth::OAuthRuntime;
 use crate::permits::try_acquire_connection_permit;
 use crate::server::{RequestGuard, serve_stream};
 use crate::session::SessionTable;
 use crate::tls::{McpEndpointTlsService, mcp_endpoint_server_config};
 use crate::unix;
-use jiff::Timestamp;
+use jiff::{SignedDuration, Timestamp};
 use serde::{Deserialize, Serialize};
 use solstone_core_journal_config::{
     ByoHostnameConfigStatus, ByoRelayConfig, byo_hostname_config, byo_relay_config,
@@ -47,6 +47,19 @@ pub enum ByoSocketBlocker {
 
 pub(crate) const BYO_DOOR_STATE_PATH: &str = "mcp-endpoint/byo-door-state.json";
 pub const DEFAULT_BYO_CONNECTION_PERMITS: usize = 64;
+
+/// How long a DNS verdict admits the hostname, from the start of its lookup.
+const DNS_VERDICT_MAX_AGE: Duration = Duration::from_secs(60);
+/// How long after one lookup starts the next is due. A lookup that runs to its
+/// timeout still answers before the verdict it replaces is too old, with a
+/// second to spare for the wait between ticks.
+const DNS_RECHECK_INTERVAL: Duration =
+    Duration::from_secs(DNS_VERDICT_MAX_AGE.as_secs() - LOOKUP_TIMEOUT.as_secs() - 1);
+
+fn dns_verdict_is_fresh(verdict: &DnsVerdict, now: Timestamp) -> bool {
+    now.duration_since(verdict.observed_at)
+        <= SignedDuration::from_secs(DNS_VERDICT_MAX_AGE.as_secs() as i64)
+}
 
 /// Non-secret status for the BYO owner-hostname door.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -334,9 +347,10 @@ pub(super) struct ByoServiceRuntime {
     service_shutdown_tx: watch::Sender<bool>,
     service_shutdown_rx: watch::Receiver<bool>,
     pub(super) bound_resources: Option<ByoBoundResources>,
-    last_dns_verdict: Option<crate::byo_dns::DnsVerdict>,
+    last_dns_verdict: Option<DnsVerdict>,
     last_dns_addresses: Vec<String>,
     last_dns_account_uri: Option<String>,
+    /// When the last lookup started, which is what its verdict's age counts from.
     last_dns_check: tokio::time::Instant,
     state: Arc<DoorStateWriter>,
     #[cfg(test)]
@@ -497,6 +511,19 @@ impl ByoServiceRuntime {
         self.unbind_ingress(byo_dir).await;
     }
 
+    fn dns_recheck_is_due(&self) -> bool {
+        self.last_dns_verdict.is_none() || self.last_dns_check.elapsed() >= DNS_RECHECK_INTERVAL
+    }
+
+    /// Run one lookup and keep its answer.
+    async fn recheck_dns(&mut self, lookup: impl Future<Output = (DnsVerdict, Vec<String>)>) {
+        let started = tokio::time::Instant::now();
+        let (verdict, addresses) = lookup.await;
+        self.last_dns_check = started;
+        self.last_dns_verdict = Some(verdict);
+        self.last_dns_addresses = addresses;
+    }
+
     pub(super) async fn tick_service_admission(
         &mut self,
         journal_root: &Path,
@@ -542,7 +569,7 @@ impl ByoServiceRuntime {
 
         let uri_str = account_uri.clone().unwrap();
 
-        // 2. DNS Check (recheck every 60s)
+        // 2. DNS Check
         if self.last_dns_account_uri.as_deref() != Some(uri_str.as_str()) {
             // A replacement ACME account has no inherited CAA verdict.
             self.unbind_ingress(byo_dir).await;
@@ -578,16 +605,13 @@ impl ByoServiceRuntime {
             Err(_) => None,
         };
 
+        let dns_due = self.dns_recheck_is_due();
         #[cfg(all(test, feature = "test-hooks"))]
-        let dns_due = self.last_dns_check.elapsed() >= Duration::from_secs(60)
-            || self.last_dns_verdict.is_none()
+        let dns_due = dns_due
             || crate::byo_dns::TEST_VERDICT_OVERRIDE
                 .read()
                 .unwrap()
                 .is_some();
-        #[cfg(not(all(test, feature = "test-hooks")))]
-        let dns_due = self.last_dns_check.elapsed() >= Duration::from_secs(60)
-            || self.last_dns_verdict.is_none();
         if dns_due {
             if self
                 .bound_resources
@@ -638,18 +662,15 @@ impl ByoServiceRuntime {
                 });
             }
 
-            let (verdict, addresses) =
-                resolve_byo_dns(&self.hostname, &uri_str, Timestamp::now()).await;
-            self.last_dns_verdict = Some(verdict);
-            self.last_dns_addresses = addresses;
+            let hostname = self.hostname.clone();
+            self.recheck_dns(resolve_byo_dns(&hostname, &uri_str, Timestamp::now()))
+                .await;
             self.last_dns_account_uri = Some(uri_str.clone());
-            self.last_dns_check = tokio::time::Instant::now();
         }
 
         let verdict = self.last_dns_verdict.clone().unwrap();
-        let dns_fresh =
-            (Timestamp::now() - verdict.observed_at) <= jiff::SignedDuration::from_secs(60);
-        let dns_admitted = verdict.is_admitted() && dns_fresh;
+        let dns_admitted =
+            verdict.is_admitted() && dns_verdict_is_fresh(&verdict, Timestamp::now());
 
         if !dns_admitted {
             self.unbind_ingress(byo_dir).await;
@@ -1220,6 +1241,75 @@ pub async fn run_single_byo_service(
     runtime.stop(&byo_dir).await;
 }
 
+#[cfg(test)]
+mod dns_recheck_tests {
+    use super::*;
+    use crate::byo_dns::DnsVerdictCode;
+
+    fn at(elapsed: Duration) -> Timestamp {
+        Timestamp::from_second(1_700_000_000)
+            .unwrap()
+            .checked_add(elapsed)
+            .unwrap()
+    }
+
+    fn admitted(elapsed: Duration) -> DnsVerdict {
+        DnsVerdict::new(DnsVerdictCode::Admitted, at(elapsed))
+    }
+
+    /// Ten minutes of ticks for each length of lookup, on tokio's paused clock.
+    #[tokio::test(start_paused = true)]
+    async fn a_working_address_is_looked_up_again_before_its_verdict_is_too_old() {
+        let slowest = LOOKUP_TIMEOUT.as_millis() as u64;
+        for lookup in [0, 10, 499, 501, 1_000, slowest - 1, slowest] {
+            let lookup = Duration::from_millis(lookup);
+            let journal = tempfile::TempDir::new_in(crate::test_scratch()).unwrap();
+            let root = JournalRoot::open(journal.path()).unwrap();
+            let byo_dir = unix::open_byo_directory(&root).unwrap();
+            let state = Arc::new(DoorStateWriter::new(Arc::new(root)));
+            let mut service =
+                ByoServiceRuntime::new(state, &byo_dir, "mcp.example.com".to_owned(), 1).unwrap();
+            let started = tokio::time::Instant::now();
+            let mut lookups = 0;
+            while started.elapsed() < Duration::from_secs(600) {
+                if service.dns_recheck_is_due() {
+                    let before = service.last_dns_verdict.clone();
+                    let answer = admitted(started.elapsed());
+                    service
+                        .recheck_dns(async {
+                            tokio::time::sleep(lookup).await;
+                            (answer, Vec::new())
+                        })
+                        .await;
+                    lookups += 1;
+                    let now = started.elapsed();
+                    assert!(
+                        before.is_none_or(|verdict| dns_verdict_is_fresh(&verdict, at(now))),
+                        "a {lookup:?} lookup ended at {now:?}, too late for the one before"
+                    );
+                }
+                let now = started.elapsed();
+                assert!(
+                    dns_verdict_is_fresh(service.last_dns_verdict.as_ref().unwrap(), at(now)),
+                    "with {lookup:?} lookups, a tick at {now:?} had nothing to admit on"
+                );
+                tokio::time::sleep(Duration::from_millis(500)).await;
+            }
+            assert!((10..=12).contains(&lookups), "{lookup:?}: {lookups}");
+        }
+    }
+
+    #[test]
+    fn a_verdict_admits_for_sixty_seconds_from_the_start_of_its_lookup() {
+        let verdict = admitted(Duration::ZERO);
+        assert!(dns_verdict_is_fresh(&verdict, at(Duration::from_secs(60))));
+        assert!(!dns_verdict_is_fresh(
+            &verdict,
+            at(Duration::from_millis(60_001))
+        ));
+    }
+}
+
 #[cfg(all(test, not(feature = "full-tests")))]
 // The owner-hostname door runs on Unix only.
 #[cfg(unix)]
@@ -1308,6 +1398,56 @@ mod tests {
         assert_eq!(state2.socket_blocker, Some(ByoSocketBlocker::Symlink));
         assert_eq!(state2.caa.as_deref(), Some("caa_missing"));
         assert_eq!(state2.next_action.as_deref(), Some("fix_dns"));
+    }
+
+    // A build with test hooks looks up on every tick while a verdict is
+    // stubbed, which would hide the schedule this reads.
+    #[cfg(not(feature = "test-hooks"))]
+    #[tokio::test(start_paused = true)]
+    async fn a_tick_looks_up_again_only_when_a_recheck_is_due() {
+        use crate::byo_dns::{BYO_TEST_SERIAL, DnsVerdictCode, TEST_VERDICT_OVERRIDE};
+
+        struct Unstub;
+        impl Drop for Unstub {
+            fn drop(&mut self) {
+                *TEST_VERDICT_OVERRIDE.write().unwrap() = None;
+            }
+        }
+        // None of these codes admits, so no tick here opens the ingress.
+        let stub = |code| {
+            *TEST_VERDICT_OVERRIDE.write().unwrap() =
+                Some((DnsVerdict::new(code, Timestamp::now()), Vec::new()));
+        };
+
+        let _serial = BYO_TEST_SERIAL.lock().await;
+        let _unstub = Unstub;
+        let (dir, root) = test_journal();
+        let host = "mcp.example.com";
+        let byo_dir = unix::open_byo_directory(&root).unwrap();
+        let account_dir = unix::open_byo_account_directory(&byo_dir, host).unwrap();
+        let key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+        unix::persist_byo_account_key(&account_dir, &key.serialize_der()).unwrap();
+        unix::persist_byo_account_uri(&account_dir, "https://acme.example.com/acct/123").unwrap();
+        let state = Arc::new(DoorStateWriter::new(Arc::new(root)));
+        let mut service = ByoServiceRuntime::new(state, &byo_dir, host.to_owned(), 1).unwrap();
+
+        let mut code_after = async |wait: Duration| {
+            tokio::time::advance(wait).await;
+            service
+                .tick_service_admission(dir.path(), &byo_dir, "unused")
+                .await;
+            assert!(service.bound_resources.is_none());
+            service.last_dns_verdict.as_ref().unwrap().code
+        };
+        stub(DnsVerdictCode::CaaMissing);
+        assert_eq!(code_after(Duration::ZERO).await, DnsVerdictCode::CaaMissing);
+        stub(DnsVerdictCode::LookupError);
+        let early = DNS_RECHECK_INTERVAL - Duration::from_millis(1);
+        assert_eq!(code_after(early).await, DnsVerdictCode::CaaMissing);
+        assert_eq!(
+            code_after(Duration::from_millis(1)).await,
+            DnsVerdictCode::LookupError
+        );
     }
 
     #[test]
