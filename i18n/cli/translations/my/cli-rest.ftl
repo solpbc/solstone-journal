@@ -983,6 +983,7 @@ journal.cli.grab.error.save.image = ပုံကို မသိမ်းနိ�
 journal.cli.grab.error.screen.not.found = { $day }/{ $stream }/{ $segment } တွင် မျက်နှာပြင် { $screen } မတွေ့ပါ
 
 journal.cli.grab.error.segment.not.found = { $day }/{ $stream } တွင် အပိုင်း { $segment } မတွေ့ပါ
+journal.cli.grab.error.segment.two.folders = အပိုင်း { $segment } အတွက် { $day } တွင် ဖိုင်တွဲ နှစ်ခု ရှိပြီး နှစ်ခုစလုံးတွင် မျက်နှာပြင်များ ရှိသည်။ သင် မည်သည့်တစ်ခုကို လိုချင်သည်ကို grab မသိနိုင်သဖြင့် တစ်ခုကို တိုက်ရိုက် ဖွင့်ပါ:
 
 journal.cli.grab.error.stream.not.found = ရက် { $day } တွင် ဆက်တိုက်ဝင်လာသည့် ဒေတာ { $stream } မတွေ့ပါ
 

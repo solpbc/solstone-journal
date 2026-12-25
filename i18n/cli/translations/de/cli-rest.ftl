@@ -991,6 +991,7 @@ journal.cli.grab.error.save.image = das Bild konnte nicht gespeichert werden: { 
 journal.cli.grab.error.screen.not.found = Bildschirm { $screen } nicht gefunden in { $day }/{ $stream }/{ $segment }
 
 journal.cli.grab.error.segment.not.found = Segment { $segment } nicht gefunden in { $day }/{ $stream }
+journal.cli.grab.error.segment.two.folders = Segment { $segment } hat zwei Ordner in { $day }, und beide enthalten Bildschirme. grab kann nicht erkennen, welchen du meinst, also öffne einen direkt:
 
 journal.cli.grab.error.stream.not.found = Datenstrom { $stream } nicht gefunden in { $day }
 

@@ -12223,6 +12223,7 @@ journal.cli.grab.error.stream.not.found = stream { $stream } not found in { $day
 journal.cli.grab.alternatives.streams = Available streams in { $day }:
 
 journal.cli.grab.error.segment.not.found = segment { $segment } not found in { $day }/{ $stream }
+journal.cli.grab.error.segment.two.folders = segment { $segment } has two folders in { $day }, and both have screens. grab can't tell which you want, so open one directly:
 
 journal.cli.grab.alternatives.segments = Available segments in { $day }/{ $stream }:
 

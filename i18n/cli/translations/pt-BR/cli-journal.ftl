@@ -289,6 +289,7 @@ journal.cli.grab.error.save.image = não foi possível salvar a imagem: { $error
 journal.cli.grab.error.screen.not.found = a tela { $screen } não foi encontrada em { $day }/{ $stream }/{ $segment }
 
 journal.cli.grab.error.segment.not.found = o segmento { $segment } não foi encontrado em { $day }/{ $stream }
+journal.cli.grab.error.segment.two.folders = o segmento { $segment } tem duas pastas em { $day }, e as duas têm telas. grab não consegue saber qual você quer, então abra uma diretamente:
 
 journal.cli.grab.error.stream.not.found = o fluxo { $stream } não foi encontrado em { $day }
 

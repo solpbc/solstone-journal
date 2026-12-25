@@ -2908,6 +2908,7 @@ journal.cli.grab.error.stream.not.found = ప్రవాహం { $stream } { $d
 journal.cli.grab.alternatives.streams = { $day } లో అందుబాటులో ఉన్న ప్రవాహాలు:
 
 journal.cli.grab.error.segment.not.found = సెగ్మెంట్ { $segment } { $day }/{ $stream } లో దొరకలేదు
+journal.cli.grab.error.segment.two.folders = సెగ్మెంట్ { $segment } కు { $day } లో రెండు ఫోల్డర్‌లు ఉన్నాయి, రెండింటిలోనూ స్క్రీన్‌లు ఉన్నాయి. మీకు ఏది కావాలో grab గుర్తించలేదు, కాబట్టి ఒకదాన్ని నేరుగా తెరవండి:
 
 journal.cli.grab.alternatives.segments = { $day }/{ $stream } లో అందుబాటులో ఉన్న సెగ్మెంట్‌లు:
 

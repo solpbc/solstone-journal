@@ -1,0 +1,25 @@
+{
+  "description": "Grab error when a segment is in two folders of one day and both have screens, so grab can't open either by name.",
+  "context": "Shown in the terminal. The two folder paths follow, one per line, after the colon. The next step is to open one of those folders outside this command, in a file manager or a terminal. A segment is a stretch of recorded time, named by its start time and length. Screens are recordings of the owner's screen.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "segment",
+      "type": "string"
+    },
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "source_revision": "aa0f70d5cf4feeb009ca3293807392654c404989ccae440b0da6be8ac842db9f",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "format_intent": "text"
+}

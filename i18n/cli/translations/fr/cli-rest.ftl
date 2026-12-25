@@ -991,6 +991,7 @@ journal.cli.grab.error.save.image = échec de l’enregistrement de l’image :
 journal.cli.grab.error.screen.not.found = écran { $screen } introuvable dans { $day }/{ $stream }/{ $segment }
 
 journal.cli.grab.error.segment.not.found = segment { $segment } introuvable dans { $day }/{ $stream }
+journal.cli.grab.error.segment.two.folders = le segment { $segment } a deux dossiers dans { $day }, et les deux contiennent des écrans. grab ne peut pas savoir lequel tu veux, alors ouvres-en un directement :
 
 journal.cli.grab.error.stream.not.found = flux de données { $stream } introuvable dans { $day }
 

@@ -28601,6 +28601,33 @@
       "selector": null
     },
     {
+      "id": "journal.cli.grab.error.segment.two.folders",
+      "resource": "m6a6f75726e616c2e636c692e677261622e6572726f722e7365676d656e742e74776f2e666f6c64657273",
+      "namespace": "journal.cli.grab.error.segment.two",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "segment",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.grab.error.stream.not.found",
       "resource": "m6a6f75726e616c2e636c692e677261622e6572726f722e73747265616d2e6e6f742e666f756e64",
       "namespace": "journal.cli.grab.error.stream.not",

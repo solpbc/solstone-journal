@@ -2930,6 +2930,7 @@ journal.cli.grab.error.stream.not.found = no se encontró el flujo { $stream } e
 journal.cli.grab.alternatives.streams = Flujos disponibles en { $day }:
 
 journal.cli.grab.error.segment.not.found = no se encontró el segmento { $segment } en { $day }/{ $stream }
+journal.cli.grab.error.segment.two.folders = el segmento { $segment } tiene dos carpetas en { $day } y ambas tienen pantallas. grab no puede saber cuál quieres, así que abre una directamente:
 
 journal.cli.grab.alternatives.segments = Segmentos disponibles en { $day }/{ $stream }:
 

@@ -3248,6 +3248,8 @@ m6a6f75726e616c2e636c692e677261622e6572726f722e73637265656e2e6e6f742e666f756e64 
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e7365676d656e742e6e6f742e666f756e64 = segmento { $segment } non trovato in { $day }/{ $stream }
 
+m6a6f75726e616c2e636c692e677261622e6572726f722e7365676d656e742e74776f2e666f6c64657273 = il segmento { $segment } ha due cartelle in { $day } ed entrambe contengono schermi. grab non può sapere quale vuoi, quindi aprine una direttamente:
+
 m6a6f75726e616c2e636c692e677261622e6572726f722e73747265616d2e6e6f742e666f756e64 = flusso { $stream } non trovato in { $day }
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e74696d657374616d702e66696e697465 = il timestamp deve essere un numero finito

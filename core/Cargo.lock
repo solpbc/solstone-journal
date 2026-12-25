@@ -5954,8 +5954,10 @@ dependencies = [
  "solstone-core-cli-copy",
  "solstone-core-format",
  "solstone-core-journal-io",
+ "solstone-core-removals",
  "solstone-core-retention",
  "solstone-core-time",
+ "solstone-core-trash",
  "tempfile",
  "thiserror 2.0.20",
 ]

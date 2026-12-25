@@ -408,3 +408,215 @@ fn failures_and_usage_classes_match_native_contract() {
         assert_eq!(output.status.code(), Some(*exit), "mixed {args:?}");
     }
 }
+
+fn frame_rows(primary: &str) -> [String; 2] {
+    [1, 2].map(|id| {
+        format!(
+            "{{\"frame_id\":{id},\"timestamp\":{id},\"analysis\":{{\"primary\":\"{primary}\"}}}}"
+        )
+    })
+}
+
+#[test]
+fn screens_directly_in_a_day_are_listed_and_their_frames_open() {
+    let temp = TempDir::new();
+    let journal = temp.path.join("journal");
+    let direct = |day: &str, name: &str| {
+        let path = journal.join("chronicle").join(day).join(name);
+        fs::create_dir_all(&path).expect("create direct segment");
+        path
+    };
+    let screen = |segment: &Path, screen: &str, primary: &str| {
+        let [first, second] = frame_rows(primary);
+        write_jsonl(
+            &segment.join(format!("{screen}.jsonl")),
+            &["{\"raw\":\"video.mp4\"}", &first, &second],
+        );
+        make_video(&segment.join("video.mp4"));
+    };
+    screen(&direct("20250102", "101500_300"), "screen", "alone");
+    screen(&direct("20250103", "080000_300"), "early_screen", "early");
+    screen(&direct("20250103", "090000_300"), "late_screen", "late");
+    let work = segment(&journal, "20250103", "work", "090000_300");
+    screen(&work, "work_screen", "work");
+    fs::create_dir_all(journal.join("chronicle/20250103/health")).expect("create health");
+    let fixture = Fixture {
+        _temp: temp,
+        journal,
+    };
+    let read = |args: &[&str]| -> Value {
+        let args = with_json(args);
+        let output = fixture.native(&args);
+        assert_success(&output, &args);
+        serde_json::from_slice(&output.stdout).expect("grab JSON")
+    };
+    let column = |payload: &Value, list: &str, key: &str| -> Vec<Value> {
+        (payload["data"][list].as_array().expect("rows").iter())
+            .map(|row| row[key].clone())
+            .collect()
+    };
+
+    let days = read(&[]);
+    assert_eq!(column(&days, "days", "day"), ["20250102", "20250103"]);
+    assert_eq!(column(&days, "days", "segments"), [1, 3]);
+    let alone = read(&["20250102"]);
+    assert_eq!(column(&alone, "streams", "stream"), ["_default"]);
+    let mixed = read(&["20250103"]);
+    assert_eq!(column(&mixed, "streams", "stream"), ["_default", "work"]);
+    assert_eq!(column(&mixed, "streams", "segments"), [2, 1]);
+    assert_eq!(column(&mixed, "streams", "frames_analyzed"), [4, 2]);
+    let segments = read(&["20250103", "_default"]);
+    assert_eq!(
+        column(&segments, "segments", "segment"),
+        ["080000_300", "090000_300"]
+    );
+
+    // The same time in a stream folder and directly in the day: each opens its
+    // own screen, and neither shows the other's.
+    for (stream, name, folder) in [
+        ("_default", "late", "20250103/090000_300"),
+        ("work", "work", "20250103/work/090000_300"),
+    ] {
+        let screens = read(&["20250103", stream, "090000_300"]);
+        assert_eq!(column(&screens, "screens", "screen"), [name]);
+        assert_eq!(
+            column(&screens, "screens", "jsonl"),
+            [format!("{folder}/{name}_screen.jsonl")]
+        );
+        let frames = read(&["20250103", stream, "090000_300", name]);
+        assert_eq!(column(&frames, "frames", "frame_id"), [1, 2]);
+        let frame = read(&["20250103", stream, "090000_300", name, "2"]);
+        assert_eq!(frame["data"]["frame"]["analysis"]["primary"], name);
+        assert_eq!(
+            frame["data"]["source"]["video"],
+            format!("{folder}/video.mp4")
+        );
+    }
+
+    let out = fixture.journal.join("older.png");
+    let args = plain(&[
+        "20250102",
+        "_default",
+        "101500_300",
+        "screen",
+        "2",
+        "--out",
+        out.to_str().expect("UTF-8 path"),
+    ]);
+    assert_success(&fixture.native(&args), &args);
+    let expected = solstone_core_grab::test_hooks::decode_frames(
+        &(fixture.journal).join("chronicle/20250102/101500_300/video.mp4"),
+        &[2],
+    )
+    .expect("decode fixture video");
+    assert_eq!(
+        decode_rgb8(&out),
+        expected[0].as_ref().expect("frame 2").pixels
+    );
+
+    let missing = fixture.native(&plain(&["20250103", "_default", "100000_300"]));
+    assert_eq!(missing.status.code(), Some(1));
+    assert_eq!(
+        utf8(&missing.stderr),
+        "segment 100000_300 not found in 20250103/_default\n\nAvailable segments in \
+         20250103/_default:\n  080000_300\n  090000_300\n"
+    );
+    let missing = fixture.native(&plain(&["20250103", "missing"]));
+    assert_eq!(
+        utf8(&missing.stderr),
+        "stream missing not found in 20250103\n\nAvailable streams in 20250103:\n  \
+         _default\n  work\n"
+    );
+}
+
+/// Whatever the words are, the refusal has to say where both folders are.
+#[test]
+fn one_segment_in_two_folders_with_screens_is_refused_with_both_named() {
+    let temp = TempDir::new();
+    let journal = temp.path.join("journal");
+    let folders = ["20250103/090000_300", "20250103/_default/090000_300"]
+        .map(|folder| journal.join("chronicle").join(folder));
+    let rows = frame_rows("seen");
+    for folder in &folders {
+        fs::create_dir_all(folder).expect("create segment");
+        write_jsonl(&folder.join("screen.jsonl"), &[&rows[0], &rows[1]]);
+    }
+    let fixture = Fixture {
+        _temp: temp,
+        journal,
+    };
+    let refused = |locale: &str, args: &[&str]| -> String {
+        let output = Command::new(env!("CARGO_BIN_EXE_solstone-core"))
+            .arg("grab")
+            .args(args)
+            .env("SOLSTONE_JOURNAL", &fixture.journal)
+            .env("SOLSTONE_LOCALE", locale)
+            .output()
+            .expect("run native grab");
+        assert_eq!(output.status.code(), Some(1), "{args:?}");
+        assert!(output.stdout.is_empty(), "{args:?}");
+        utf8(&output.stderr)
+    };
+    let segment = ["20250103", "_default", "090000_300"];
+    let english = refused("en", &segment);
+    for args in [
+        &segment[..],
+        &["20250103", "_default", "090000_300", "screen"],
+        &["20250103", "_default", "090000_300", "screen", "1"],
+    ] {
+        assert_eq!(refused("en", args), english);
+    }
+    let german = refused("de", &segment);
+    assert_ne!(german, english);
+    for message in [english, german] {
+        assert!(message.contains("090000_300"), "{message}");
+        let named: Vec<_> = message.lines().skip(1).map(str::trim).collect();
+        assert_eq!(named, folders.each_ref().map(|path| path.to_string_lossy()));
+    }
+}
+
+#[test]
+fn a_folder_that_cannot_be_opened_fails_by_name_and_is_never_an_empty_list() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+
+    let temp = TempDir::new();
+    let journal = temp.path.join("journal");
+    let work = segment(&journal, "20250103", "work", "090000_300");
+    write_jsonl(&work.join("screen.jsonl"), &[&frame_rows("work")[0]]);
+    let stream = journal.join("chronicle/20250103/work");
+    let shut = temp.path.join("shut");
+    fs::create_dir_all(shut.join("day")).expect("create shut folder");
+    let day = journal.join("chronicle/20250104");
+    symlink(shut.join("day"), &day).expect("link a day");
+    let mode = |path: &Path, mode: u32| {
+        fs::set_permissions(path, fs::Permissions::from_mode(mode)).expect("set permissions");
+    };
+    let fixture = Fixture {
+        _temp: temp,
+        journal,
+    };
+    mode(&shut, 0o000);
+    mode(&stream, 0o000);
+    assert!(fs::read_dir(&stream).is_err(), "run without root");
+    let outputs = [
+        (&day, fixture.native(&plain(&["20250104"]))),
+        (&stream, fixture.native(&plain(&["20250103"]))),
+        (&stream, fixture.native(&plain(&["20250103", "work"]))),
+        (
+            &work,
+            fixture.native(&plain(&["20250103", "work", "090000_300"])),
+        ),
+    ];
+    mode(&shut, 0o700);
+    mode(&stream, 0o700);
+    for (path, output) in outputs {
+        assert_eq!(output.status.code(), Some(1));
+        assert!(output.stdout.is_empty());
+        let message = utf8(&output.stderr);
+        assert!(
+            message.contains(path.to_str().expect("UTF-8 path")),
+            "{message}"
+        );
+        assert!(message.contains("Permission denied"), "{message}");
+    }
+}

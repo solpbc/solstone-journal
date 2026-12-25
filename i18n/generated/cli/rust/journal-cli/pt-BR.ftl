@@ -3248,6 +3248,8 @@ m6a6f75726e616c2e636c692e677261622e6572726f722e73637265656e2e6e6f742e666f756e64 
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e7365676d656e742e6e6f742e666f756e64 = o segmento { $segment } não foi encontrado em { $day }/{ $stream }
 
+m6a6f75726e616c2e636c692e677261622e6572726f722e7365676d656e742e74776f2e666f6c64657273 = o segmento { $segment } tem duas pastas em { $day }, e as duas têm telas. grab não consegue saber qual você quer, então abra uma diretamente:
+
 m6a6f75726e616c2e636c692e677261622e6572726f722e73747265616d2e6e6f742e666f756e64 = o fluxo { $stream } não foi encontrado em { $day }
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e74696d657374616d702e66696e697465 = a data e hora precisa ser um valor finito

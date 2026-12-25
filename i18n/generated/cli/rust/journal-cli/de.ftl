@@ -3130,6 +3130,8 @@ m6a6f75726e616c2e636c692e677261622e6572726f722e73637265656e2e6e6f742e666f756e64 
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e7365676d656e742e6e6f742e666f756e64 = Segment { $segment } nicht gefunden in { $day }/{ $stream }
 
+m6a6f75726e616c2e636c692e677261622e6572726f722e7365676d656e742e74776f2e666f6c64657273 = Segment { $segment } hat zwei Ordner in { $day }, und beide enthalten Bildschirme. grab kann nicht erkennen, welchen du meinst, also öffne einen direkt:
+
 m6a6f75726e616c2e636c692e677261622e6572726f722e73747265616d2e6e6f742e666f756e64 = Datenstrom { $stream } nicht gefunden in { $day }
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e74696d657374616d702e66696e697465 = der Zeitstempel muss endlich sein

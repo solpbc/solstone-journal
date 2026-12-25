@@ -29,6 +29,8 @@ test-hooks = []
 
 [dev-dependencies]
 sha2.workspace = true
+solstone-core-removals.workspace = true
+solstone-core-trash.workspace = true
 tempfile = "3.24.0"
 
 [[test]]

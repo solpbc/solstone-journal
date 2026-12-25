@@ -991,6 +991,7 @@ journal.cli.grab.error.save.image = บันทึกรูปภาพไม�
 journal.cli.grab.error.screen.not.found = ไม่พบหน้าจอ { $screen } ใน { $day }/{ $stream }/{ $segment }
 
 journal.cli.grab.error.segment.not.found = ไม่พบช่วง { $segment } ใน { $day }/{ $stream }
+journal.cli.grab.error.segment.two.folders = ช่วง { $segment } มีสองโฟลเดอร์ใน { $day } และทั้งสองโฟลเดอร์มีหน้าจอ grab ไม่รู้ว่าคุณต้องการโฟลเดอร์ไหน ให้เปิดโฟลเดอร์ใดโฟลเดอร์หนึ่งโดยตรง:
 
 journal.cli.grab.error.stream.not.found = ไม่พบสตรีมข้อมูล { $stream } ในวันที่ { $day }
 

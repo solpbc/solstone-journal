@@ -10,9 +10,9 @@ use crate::encode::{refuse_conflicts_in, save_frame_in};
 use crate::error::GrabFailure;
 use crate::extract::decode_frames_in;
 use crate::reader::{
-    ScreenBundle, ScreenStatus, available_days, available_screen_tokens, available_segments,
-    frame_id, load_bundle, normalize_screen_token, require_day, require_stream, screen_stem,
-    streams_except_health,
+    ScreenBundle, ScreenStatus, SegmentPlace, available_days, available_screen_tokens,
+    available_streams, frame_id, load_bundle, load_bundle_at, normalize_screen_token, require_day,
+    require_segment, require_stream, screen_stem, stream_segments,
 };
 use crate::render::{HumanHints, frame_notes, raw_frame_error_text, render_in};
 use crate::request::{GrabDiagnostics, GrabOutput, GrabRequest};
@@ -69,7 +69,8 @@ pub(crate) fn run_in(
             HumanHints::default(),
         ),
         [day, stream, segment] => {
-            list_segment_screens(locale, journal, day, stream, segment, diagnostics)?
+            let place = require_segment(locale, journal, day, stream, segment)?;
+            list_segment_screens(locale, journal, day, stream, segment, &place, diagnostics)?
         }
         [day, stream, segment, screen] => {
             list_screen_frames(locale, journal, day, stream, segment, screen, diagnostics)?
@@ -147,7 +148,7 @@ fn list_day_streams(
 ) -> Result<Value, GrabFailure> {
     let day_path = require_day(locale, journal, day)?;
     let mut streams = Vec::new();
-    for stream in streams_except_health(&day_path)? {
+    for stream in available_streams(&day_path)? {
         let segments = list_stream_segments(locale, journal, day, &stream, diagnostics)?
             .get("data")
             .and_then(|data| data.get("segments"))
@@ -169,15 +170,15 @@ fn list_stream_segments(
     stream: &str,
     diagnostics: &mut dyn GrabDiagnostics,
 ) -> Result<Value, GrabFailure> {
-    let stream_path = require_stream(locale, journal, day, stream)?;
+    let day_path = require_stream(locale, journal, day, stream)?;
     let mut rows = Vec::new();
-    for segment in available_segments(&stream_path)? {
+    for (segment, place) in stream_segments(&day_path, stream)? {
         let window = match segment_window_in(locale, day, &segment) {
             Ok(window) => window,
             Err(_) => continue,
         };
         let (segment_payload, _) =
-            list_segment_screens(locale, journal, day, stream, &segment, diagnostics)?;
+            list_segment_screens(locale, journal, day, stream, &segment, &place, diagnostics)?;
         let screens = segment_payload
             .get("data")
             .and_then(|data| data.get("screens"))
@@ -198,10 +199,10 @@ fn list_segment_screens(
     day: &str,
     stream: &str,
     segment: &str,
+    place: &SegmentPlace,
     diagnostics: &mut dyn GrabDiagnostics,
 ) -> Result<(Value, HumanHints), GrabFailure> {
-    let segment_path = crate::reader::require_segment(locale, journal, day, stream, segment)?;
-    let mut stems: Vec<_> = available_screen_tokens(&segment_path)?
+    let mut stems: Vec<_> = available_screen_tokens(&place.path)?
         .into_iter()
         .map(|token| screen_stem(&token))
         .collect();
@@ -209,12 +210,13 @@ fn list_segment_screens(
     let mut screens = Vec::new();
     let mut statuses = Vec::new();
     for stem in stems {
-        let bundle = load_bundle(
+        let bundle = load_bundle_at(
             locale,
             journal,
             day,
             stream,
             segment,
+            place,
             &stem,
             true,
             diagnostics,

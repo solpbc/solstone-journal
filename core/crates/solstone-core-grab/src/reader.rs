@@ -3,11 +3,16 @@
 
 use std::collections::{BTreeSet, HashMap};
 use std::fs;
+use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use solstone_core_journal_io::{DirEntryKind, day_dirs, list_dir_entries, segment_path};
+use solstone_core_journal_io::paths::{
+    DEFAULT_STREAM, SegmentLayout, is_not_there, is_segment_key, segment_key_os,
+};
+use solstone_core_journal_io::{DirEntryKind, day_dirs, day_path, list_dir_entries};
 
+use solstone_core_retention::layout::segment_rel_with_layout;
 use solstone_core_retention::{RawReleaseClass, recorded_original_deletions};
 
 use crate::error::GrabFailure;
@@ -177,9 +182,25 @@ pub(crate) fn closest_days(day: &str, days: &[String]) -> Vec<String> {
     values
 }
 
+/// Whether `path` is a folder, following a link. One that can't be looked at is
+/// an error: `Path::is_dir` would call it missing.
+fn is_dir(path: &Path) -> Result<bool, GrabFailure> {
+    match fs::metadata(path) {
+        Ok(found) => Ok(found.is_dir()),
+        // A name no file can have is one that isn't there.
+        Err(error) if is_not_there(&error) || error.kind() == ErrorKind::InvalidFilename => {
+            Ok(false)
+        }
+        Err(source) => Err(GrabFailure::Io {
+            path: path.to_path_buf(),
+            source,
+        }),
+    }
+}
+
 pub(crate) fn require_day(locale: &str, journal: &Path, day: &str) -> Result<PathBuf, GrabFailure> {
     let path = journal.join("chronicle").join(day);
-    if path.is_dir() {
+    if is_dir(&path)? {
         return Ok(path);
     }
     let message = solstone_core_cli_copy::render_for(
@@ -195,6 +216,7 @@ pub(crate) fn require_day(locale: &str, journal: &Path, day: &str) -> Result<Pat
     )))
 }
 
+/// The day folder, once `stream` is known to name something in it.
 pub(crate) fn require_stream(
     locale: &str,
     journal: &Path,
@@ -202,11 +224,12 @@ pub(crate) fn require_stream(
     stream: &str,
 ) -> Result<PathBuf, GrabFailure> {
     let day_path = require_day(locale, journal, day)?;
-    let path = day_path.join(stream);
-    if path.is_dir() {
-        return Ok(path);
+    if (!is_segment_name(stream) && is_dir(&day_path.join(stream))?)
+        || (stream == DEFAULT_STREAM && !available_segments(&day_path)?.is_empty())
+    {
+        return Ok(day_path);
     }
-    let streams = streams_except_health(&day_path)?;
+    let streams = available_streams(&day_path)?;
     let message = solstone_core_cli_copy::render_for(
         locale,
         "journal.cli.grab.error.stream.not.found",
@@ -226,19 +249,85 @@ pub(crate) fn require_stream(
     )))
 }
 
+/// Where one segment is: its folder, and whether that sits directly in the day
+/// or in a stream folder.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) struct SegmentPlace {
+    pub path: PathBuf,
+    pub layout: SegmentLayout,
+}
+
+/// Every place in a day where `stream` keeps its segments.
+///
+/// `_default` names the segments directly in the day. A stream folder can have
+/// that name too, so there it means both, and each segment keeps its own place.
+fn stream_places(day_path: &Path, stream: &str) -> Vec<SegmentPlace> {
+    let direct = (stream == DEFAULT_STREAM).then(|| SegmentPlace {
+        path: day_path.to_path_buf(),
+        layout: SegmentLayout::Direct,
+    });
+    let named = SegmentPlace {
+        path: day_path.join(stream),
+        layout: SegmentLayout::Named,
+    };
+    direct.into_iter().chain([named]).collect()
+}
+
+/// A stream's segments on one day, in name order, each with where it is.
+pub(crate) fn stream_segments(
+    day_path: &Path,
+    stream: &str,
+) -> Result<Vec<(String, SegmentPlace)>, GrabFailure> {
+    let mut found = Vec::new();
+    for SegmentPlace { path, layout } in stream_places(day_path, stream) {
+        for segment in available_segments(&path)? {
+            let path = path.join(&segment);
+            found.push((segment, SegmentPlace { path, layout }));
+        }
+    }
+    found.sort_by(|left, right| left.0.cmp(&right.0));
+    Ok(found)
+}
+
 pub(crate) fn require_segment(
     locale: &str,
     journal: &Path,
     day: &str,
     stream: &str,
     segment: &str,
-) -> Result<PathBuf, GrabFailure> {
-    let stream_path = require_stream(locale, journal, day, stream)?;
-    let path = segment_path(journal, day, segment, stream, false).map_err(path_error)?;
-    if path.is_dir() {
-        return Ok(path);
+) -> Result<SegmentPlace, GrabFailure> {
+    require_stream(locale, journal, day, stream)?;
+    // Refuses a name that isn't a day, such as `..`.
+    let day_path = day_path(journal, day, false).map_err(path_error)?;
+    let mut places = Vec::new();
+    for SegmentPlace { path, layout } in stream_places(&day_path, stream) {
+        let path = path.join(segment);
+        // Only a segment opens directly from the day, never a stream folder.
+        if (layout == SegmentLayout::Named || is_segment_name(segment)) && is_dir(&path)? {
+            places.push(SegmentPlace { path, layout });
+        }
     }
-    let segments = truncate_segments(&available_segments(&stream_path)?);
+    if places.len() > 1 {
+        // A listing shows only segments with screens, so that is what opens.
+        let mut held = Vec::new();
+        for place in &places {
+            if !available_screen_tokens(&place.path)?.is_empty() {
+                held.push(place.clone());
+            }
+        }
+        if held.len() > 1 {
+            return Err(two_folders(locale, day, segment, &held));
+        }
+        if !held.is_empty() {
+            places = held;
+        }
+    }
+    if let Some(place) = places.pop() {
+        return Ok(place);
+    }
+    let segments: Vec<_> = (stream_segments(&day_path, stream)?.into_iter())
+        .map(|(segment, _)| segment)
+        .collect();
     let message = solstone_core_cli_copy::render_for(
         locale,
         "journal.cli.grab.error.segment.not.found",
@@ -258,29 +347,59 @@ pub(crate) fn require_segment(
     );
     Err(GrabFailure::runtime(format!(
         "{message}{}",
-        format_alternatives(&header, &segments),
+        format_alternatives(&header, &truncate_segments(&segments)),
     )))
 }
 
-pub(crate) fn streams_except_health(day_path: &Path) -> Result<Vec<String>, GrabFailure> {
-    Ok(list_dir_entries(day_path)
-        .map_err(path_error)?
-        .into_iter()
-        .filter_map(|entry| {
-            (entry.kind == DirEntryKind::Directory && entry.name != "health")
-                .then(|| entry.name.to_string_lossy().into_owned())
-        })
-        .collect())
+/// One name, two folders with screens. Nothing the owner can type tells them
+/// apart, so say where both are.
+fn two_folders(locale: &str, day: &str, segment: &str, places: &[SegmentPlace]) -> GrabFailure {
+    let message = solstone_core_cli_copy::render_for(
+        locale,
+        "journal.cli.grab.error.segment.two.folders",
+        &[
+            ("segment", solstone_core_cli_copy::Value::String(segment)),
+            ("day", solstone_core_cli_copy::Value::String(day)),
+        ],
+    );
+    let folders: Vec<_> = (places.iter())
+        .map(|place| place.path.display().to_string())
+        .collect();
+    GrabFailure::runtime(format!("{message}\n  {}", folders.join("\n  ")))
 }
 
-pub(crate) fn available_segments(stream_path: &Path) -> Result<Vec<String>, GrabFailure> {
-    Ok(list_dir_entries(stream_path)
+/// The stream names a day offers, in name order.
+///
+/// A segment directly in the day is offered as `_default`, never as a stream.
+pub(crate) fn available_streams(day_path: &Path) -> Result<Vec<String>, GrabFailure> {
+    let mut streams = BTreeSet::new();
+    for entry in list_dir_entries(day_path).map_err(path_error)? {
+        if entry.kind != DirEntryKind::Directory || entry.name == "health" {
+            continue;
+        }
+        let name = entry.name.to_string_lossy();
+        if segment_key_os(&entry.name).is_none() {
+            streams.insert(name.into_owned());
+        } else if is_segment_name(&name) {
+            streams.insert(DEFAULT_STREAM.to_owned());
+        }
+    }
+    Ok(streams.into_iter().collect())
+}
+
+/// Whether a folder of this name is a segment grab can place in time.
+fn is_segment_name(name: &str) -> bool {
+    is_segment_key(name) && segment_window("20000101", name).is_ok()
+}
+
+/// The segments sitting directly in `parent`, a stream folder or a day.
+fn available_segments(parent: &Path) -> Result<Vec<String>, GrabFailure> {
+    Ok(list_dir_entries(parent)
         .map_err(path_error)?
         .into_iter()
         .filter_map(|entry| {
             let name = entry.name.to_string_lossy().into_owned();
-            (entry.kind == DirEntryKind::Directory && segment_window("20000101", &name).is_ok())
-                .then_some(name)
+            (entry.kind == DirEntryKind::Directory && is_segment_name(&name)).then_some(name)
         })
         .collect())
 }
@@ -359,7 +478,34 @@ pub(crate) fn load_bundle(
     keep_errors: bool,
     diagnostics: &mut dyn GrabDiagnostics,
 ) -> Result<ScreenBundle, GrabFailure> {
-    let segment_path = require_segment(locale, journal, day, stream, segment)?;
+    let place = require_segment(locale, journal, day, stream, segment)?;
+    load_bundle_at(
+        locale,
+        journal,
+        day,
+        stream,
+        segment,
+        &place,
+        token,
+        keep_errors,
+        diagnostics,
+    )
+}
+
+/// [`load_bundle`], for a segment whose place is already known.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn load_bundle_at(
+    locale: &str,
+    journal: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    place: &SegmentPlace,
+    token: &str,
+    keep_errors: bool,
+    diagnostics: &mut dyn GrabDiagnostics,
+) -> Result<ScreenBundle, GrabFailure> {
+    let segment_path = &place.path;
     let stem = screen_stem(token);
     let candidate_jsonl = segment_path.join(format!("{stem}.jsonl"));
     let (jsonl_path, records) = if candidate_jsonl.is_file() {
@@ -410,7 +556,7 @@ pub(crate) fn load_bundle(
         .and_then(|record| record.get("raw"))
         .and_then(Value::as_str);
     let cause = (jsonl_path.is_some() && video_path.is_none())
-        .then(|| missing_video_cause(&segment_path, header_raw));
+        .then(|| missing_video_cause(segment_path, header_raw));
     // Released to the trash: the owner can still recover it.
     let in_trash = cause.is_some()
         && header_raw
@@ -418,7 +564,7 @@ pub(crate) fn load_bundle(
             .is_some_and(|raw| {
                 solstone_core_retention::original_trash::in_trash(
                     journal,
-                    &solstone_core_retention::layout::segment_rel(day, stream, segment),
+                    &segment_rel_with_layout(day, stream, segment, place.layout),
                     raw,
                 )
             });
@@ -430,6 +576,8 @@ pub(crate) fn load_bundle(
         ),
         (true, true) => ScreenStatus::Analyzed,
         (false, false) => {
+            // `is_file` also says no to a segment that can't be opened.
+            is_dir(&candidate_jsonl)?;
             let message = solstone_core_cli_copy::render_for(
                 locale,
                 "journal.cli.grab.error.screen.not.found",
@@ -451,7 +599,7 @@ pub(crate) fn load_bundle(
             );
             return Err(GrabFailure::runtime(format!(
                 "{message}{}",
-                format_alternatives(&header, &available_screen_tokens(&segment_path)?),
+                format_alternatives(&header, &available_screen_tokens(segment_path)?),
             )));
         }
     };
@@ -561,8 +709,8 @@ mod tests {
     use tempfile::tempdir;
 
     use super::{
-        available_screen_tokens, closest_days, load_analysis_frames, load_bundle,
-        normalize_screen_token, screen_stem, streams_except_health, truncate_segments,
+        available_screen_tokens, available_streams, closest_days, load_analysis_frames,
+        load_bundle, normalize_screen_token, screen_stem, truncate_segments,
     };
     use crate::RecordingDiagnostics;
 
@@ -863,7 +1011,7 @@ mod tests {
         fs::create_dir_all(temp.path().join("chronicle/20260809/empty")).unwrap();
         fs::create_dir_all(temp.path().join("chronicle/20260809/health")).unwrap();
         assert_eq!(
-            streams_except_health(&temp.path().join("chronicle/20260809")).unwrap(),
+            available_streams(&temp.path().join("chronicle/20260809")).unwrap(),
             vec!["empty", "work"]
         );
     }

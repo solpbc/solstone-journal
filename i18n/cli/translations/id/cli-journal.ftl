@@ -279,6 +279,7 @@ journal.cli.grab.error.save.image = gagal menyimpan gambar: { $error }
 journal.cli.grab.error.screen.not.found = layar { $screen } tidak ditemukan di { $day }/{ $stream }/{ $segment }
 
 journal.cli.grab.error.segment.not.found = segmen { $segment } tidak ditemukan di { $day }/{ $stream }
+journal.cli.grab.error.segment.two.folders = segmen { $segment } memiliki dua folder di { $day }, dan keduanya berisi layar. grab tidak dapat mengetahui mana yang Anda inginkan, jadi buka salah satunya secara langsung:
 
 journal.cli.grab.error.stream.not.found = aliran { $stream } tidak ditemukan di { $day }
 

@@ -991,6 +991,7 @@ journal.cli.grab.error.save.image = इमेज नहीं सहेजी �
 journal.cli.grab.error.screen.not.found = { $day }/{ $stream }/{ $segment } में स्क्रीन { $screen } नहीं मिली।
 
 journal.cli.grab.error.segment.not.found = { $day }/{ $stream } में खंड { $segment } नहीं मिला।
+journal.cli.grab.error.segment.two.folders = खंड { $segment } के { $day } में दो फ़ोल्डर हैं और दोनों में स्क्रीन हैं। grab यह नहीं जान सकता कि आपको कौन-सा चाहिए, इसलिए किसी एक को सीधे खोलें:
 
 journal.cli.grab.error.stream.not.found = { $day } में डेटा स्ट्रीम { $stream } नहीं मिली।
 

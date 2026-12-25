@@ -6,6 +6,8 @@
 mod encode;
 mod error;
 mod extract;
+#[cfg(test)]
+mod layout_tests;
 mod payload;
 mod reader;
 mod render;

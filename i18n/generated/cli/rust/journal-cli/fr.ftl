@@ -3248,6 +3248,8 @@ m6a6f75726e616c2e636c692e677261622e6572726f722e73637265656e2e6e6f742e666f756e64 
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e7365676d656e742e6e6f742e666f756e64 = segment { $segment } introuvable dans { $day }/{ $stream }
 
+m6a6f75726e616c2e636c692e677261622e6572726f722e7365676d656e742e74776f2e666f6c64657273 = le segment { $segment } a deux dossiers dans { $day }, et les deux contiennent des écrans. grab ne peut pas savoir lequel tu veux, alors ouvres-en un directement :
+
 m6a6f75726e616c2e636c692e677261622e6572726f722e73747265616d2e6e6f742e666f756e64 = flux de données { $stream } introuvable dans { $day }
 
 m6a6f75726e616c2e636c692e677261622e6572726f722e74696d657374616d702e66696e697465 = l’horodatage doit être un nombre fini

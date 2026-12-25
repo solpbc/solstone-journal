@@ -991,6 +991,7 @@ journal.cli.grab.error.save.image = 保存图像失败：{ $error }
 journal.cli.grab.error.screen.not.found = 在 { $day }/{ $stream }/{ $segment } 中找不到屏幕 { $screen }
 
 journal.cli.grab.error.segment.not.found = 在 { $day }/{ $stream } 中找不到段 { $segment }
+journal.cli.grab.error.segment.two.folders = 段 { $segment } 在 { $day } 中有两个文件夹，并且都有屏幕。grab 无法判断你要哪一个，请直接打开其中一个：
 
 journal.cli.grab.error.stream.not.found = 在 { $day } 中找不到流 { $stream }
 
