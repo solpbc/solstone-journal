@@ -89,15 +89,25 @@ fn evidence_with_roots_in(
 /// Existing daily records already retain capped state beyond log retention.
 /// Project the input under a fixed contract so upgrades grant no permission.
 pub fn observe(journal: &Path, unit: &Unit) -> Result<Option<String>, String> {
-    observe_checked(journal, unit, &|| Ok(()))
+    observe_checked(journal, unit, EndedDeferral::Keep, &|| Ok(()))
+}
+
+/// What to do with the hold of a review whose deferral has ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EndedDeferral {
+    /// The day's own run may take the review up again, so its hold ends.
+    Release,
+    /// The caller is acting on the hold itself, for the owner or a grant.
+    Keep,
 }
 
 pub fn observe_checked(
     journal: &Path,
     unit: &Unit,
+    ended: EndedDeferral,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Option<String>, String> {
-    observe_using_checked(journal, unit, || evidence(journal, unit), checkpoint)
+    observe_using_checked(journal, unit, || evidence(journal, unit), ended, checkpoint)
 }
 
 /// Observe the same durable retry contract using the embedded host's packaged resources.
@@ -106,14 +116,64 @@ pub fn observe_with_roots_checked(
     unit: &Unit,
     talents: &Path,
     apps: &Path,
+    ended: EndedDeferral,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Option<String>, String> {
     observe_using_checked(
         journal,
         unit,
         || evidence_with_roots(journal, unit, talents, apps),
+        ended,
         checkpoint,
     )
+}
+
+/// Ends the hold of a review whose deferral has ended, for a caller about to
+/// stop at that hold. Whether it did.
+///
+/// A unit another process is running keeps its hold, and so does one with a
+/// grant waiting for `input`: the retry runs that. The claim is dropped before
+/// this returns, so the caller can reserve the unit.
+pub fn release_ended_deferral_checked(
+    journal: &Path,
+    unit: &Unit,
+    input: &str,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<bool, String> {
+    let id = identity(unit)?;
+    let _claim = match solstone_core_journal_io::claim_daily_execution(journal, &id) {
+        Ok(claim) => claim,
+        Err(solstone_core_journal_io::DailyUnitError::Lock(_)) => return Ok(false),
+        Err(error) => return Err(error.to_string()),
+    };
+    let record = solstone_core_journal_io::load_daily_unit_record(journal, &id)
+        .map_err(|e| e.to_string())?;
+    let held = super::read(journal, &unit.id()?)?.filter(|r| r.held);
+    match (record, held) {
+        (Some(record), Some(held)) => {
+            end_deferral(journal, unit, &record, &held, input, checkpoint)
+        }
+        _ => Ok(false),
+    }
+}
+
+/// The caller holds the unit's execution claim and read both records under it.
+fn end_deferral(
+    journal: &Path,
+    unit: &Unit,
+    record: &solstone_core_journal_io::DailyUnitRecord,
+    held: &super::Record,
+    input: &str,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+) -> Result<bool, String> {
+    let today = crate::daily_coverage::local_day(journal, jiff::Timestamp::now());
+    if !crate::daily_coverage::review_deferral_ended(record, &today, journal)
+        || held.permission(input, super::DECLARED_FIXES).is_some()
+    {
+        return Ok(false);
+    }
+    super::reconcile_accepted_checked(journal, unit, checkpoint)?;
+    Ok(true)
 }
 
 #[cfg(test)]
@@ -122,13 +182,20 @@ fn observe_using(
     unit: &Unit,
     read_evidence: impl FnOnce() -> Result<crate::daily_evidence::DailyEvidence, String>,
 ) -> Result<Option<String>, String> {
-    observe_using_checked(journal, unit, read_evidence, &|| Ok(()))
+    observe_using_checked(
+        journal,
+        unit,
+        read_evidence,
+        EndedDeferral::Keep,
+        &|| Ok(()),
+    )
 }
 
 fn observe_using_checked(
     journal: &Path,
     unit: &Unit,
     read_evidence: impl FnOnce() -> Result<crate::daily_evidence::DailyEvidence, String>,
+    ended: EndedDeferral,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<Option<String>, String> {
     checkpoint()?;
@@ -168,6 +235,13 @@ fn observe_using_checked(
         }
         return Ok(None);
     }
+    let current = evidence.retry_revision_under(INPUT_CONTRACT);
+    if ended == EndedDeferral::Release
+        && let Some(held) = &held
+        && end_deferral(journal, unit, &record, held, &current, checkpoint)?
+    {
+        return Ok(None);
+    }
     // An entity review whose conflict its own run declines, and which a fresh
     // preparation can clear, waits on the owner the way a capped unit does, so
     // it is held for the same per-unit retry.
@@ -192,7 +266,6 @@ fn observe_using_checked(
     {
         return Ok(None);
     }
-    let current = evidence.retry_revision_under(INPUT_CONTRACT);
     let baseline = if record.identity.name == "daily_schedule"
         || evidence.revision_under(&record.contract_digest) == record.evidence_revision
     {
@@ -392,6 +465,246 @@ mod tests {
             .collect();
         save_daily_unit_record(root, &record).unwrap();
         (unit, evidence)
+    }
+
+    /// The day before the owner's today.
+    fn yesterday(root: &Path) -> String {
+        let today = crate::daily_coverage::local_day(root, jiff::Timestamp::now());
+        let today = solstone_core_time::parse_day(&today).unwrap();
+        solstone_core_time::day_key(today.yesterday().unwrap())
+    }
+
+    /// A review whose conflict put it off yesterday, held as work discovery
+    /// left it that day. `change` edits its record first. Returns the input its
+    /// hold was made for.
+    fn put_off_review(
+        root: &Path,
+        change: impl FnOnce(&mut DailyUnitRecord),
+    ) -> (Unit, crate::daily_evidence::DailyEvidence, String) {
+        let (unit, evidence) = stopped_review(root, Some("merge_proposals_changed"), &[]);
+        let id = identity(&unit).unwrap();
+        let mut record = solstone_core_journal_io::load_daily_unit_record(root, &id)
+            .unwrap()
+            .unwrap();
+        record.attempt_day = Some(yesterday(root));
+        change(&mut record);
+        save_daily_unit_record(root, &record).unwrap();
+        let input = evidence.retry_revision_under(INPUT_CONTRACT);
+        super::super::observe_held(root, &unit, "daily_owner_conflict", &input).unwrap();
+        (unit, evidence, input)
+    }
+
+    fn held(root: &Path, unit: &Unit) -> bool {
+        super::super::read(root, &unit.id().unwrap())
+            .unwrap()
+            .unwrap()
+            .held
+    }
+
+    fn discover(
+        root: &Path,
+        unit: &Unit,
+        evidence: &crate::daily_evidence::DailyEvidence,
+    ) -> Option<String> {
+        let read = || Ok(evidence.clone());
+        observe_using_checked(root, unit, read, EndedDeferral::Release, &|| Ok(())).unwrap()
+    }
+
+    fn run_reaches_hold(root: &Path, unit: &Unit, input: &str) -> bool {
+        release_ended_deferral_checked(root, unit, input, &|| Ok(())).unwrap()
+    }
+
+    /// Discovery and the day's own run end the hold of a review put off until
+    /// today, and of nothing else.
+    #[test]
+    fn only_a_review_put_off_until_today_loses_its_hold() {
+        type Change =
+            Box<dyn Fn(&mut DailyUnitRecord, &str, &crate::daily_evidence::DailyEvidence)>;
+        let cases: [(&str, bool, Change); 11] = [
+            ("put off yesterday", true, Box::new(|_, _, _| {})),
+            (
+                "put off yesterday by an owner's retry",
+                true,
+                Box::new(|record, _, _| record.failure_count = 1),
+            ),
+            (
+                "an earlier version's record, last written long ago",
+                true,
+                Box::new(|record, _, _| {
+                    record.attempt_day = None;
+                    record.updated_at_ms = 1_000;
+                }),
+            ),
+            (
+                "an earlier version's record, written today",
+                false,
+                Box::new(|record, _, _| {
+                    record.attempt_day = None;
+                    record.updated_at_ms = jiff::Timestamp::now().as_millisecond();
+                }),
+            ),
+            (
+                "put off today",
+                false,
+                Box::new(|record, today, _| record.attempt_day = Some(today.into())),
+            ),
+            (
+                "put off today, under an earlier prompt",
+                false,
+                Box::new(|record, today, evidence| {
+                    record.attempt_day = Some(today.into());
+                    record.contract_digest = "earlier contract".into();
+                    record.evidence_revision = evidence.revision_under("earlier contract");
+                }),
+            ),
+            (
+                "a day that can't be read",
+                false,
+                Box::new(|record, _, _| record.attempt_day = Some("some day".into())),
+            ),
+            (
+                "a conflict that waits for the owner",
+                false,
+                Box::new(|record, _, _| record.owner_conflict_kind = Some("alias_claimed".into())),
+            ),
+            (
+                "a write that may have landed",
+                false,
+                Box::new(|record, _, _| {
+                    record.receipts = vec![
+                        serde_json::json!({"kind":"owner_action","action_id":"0:a","token":"t","state":"started"}),
+                    ];
+                }),
+            ),
+            (
+                "a capped unit",
+                false,
+                Box::new(|record, _, _| record.status = DailyUnitStatus::Capped),
+            ),
+            (
+                "a capped unit, under an earlier prompt",
+                false,
+                Box::new(|record, _, evidence| {
+                    record.status = DailyUnitStatus::Capped;
+                    record.contract_digest = "earlier contract".into();
+                    record.evidence_revision = evidence.revision_under("earlier contract");
+                }),
+            ),
+        ];
+        for (case, ends, change) in cases {
+            for by_discovery in [true, false] {
+                let dir = tempfile::tempdir().unwrap();
+                let root = dir.path();
+                let today = crate::daily_coverage::local_day(root, jiff::Timestamp::now());
+                let mut before = None;
+                let (unit, evidence, input) = {
+                    let (_, evidence) = stopped_review(root, Some("merge_proposals_changed"), &[]);
+                    put_off_review(root, |record| {
+                        change(record, &today, &evidence);
+                        before = Some(record.clone());
+                    })
+                };
+                if by_discovery {
+                    let owed = discover(root, &unit, &evidence);
+                    assert!(!ends || owed.is_none(), "{case}");
+                } else {
+                    assert_eq!(run_reaches_hold(root, &unit, &input), ends, "{case}");
+                }
+                assert_eq!(
+                    held(root, &unit),
+                    !ends,
+                    "{case}, discovery: {by_discovery}"
+                );
+                let record = solstone_core_journal_io::load_daily_unit_record(
+                    root,
+                    &identity(&unit).unwrap(),
+                )
+                .unwrap();
+                assert_eq!(
+                    record, before,
+                    "{case}: the review's own record is untouched"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_waiting_grant_keeps_the_hold_and_a_used_one_is_not_granted_again() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let (unit, evidence, input) = put_off_review(root, |_| {});
+        // The owner presses retry the next morning, before discovery has run.
+        let seen = observe_using(root, &unit, || Ok(evidence.clone())).unwrap();
+        assert_eq!(seen.as_ref(), Some(&input));
+        request_using(root, &unit, solstone_core_cli_copy::ENGLISH, || {
+            Ok(evidence.clone())
+        })
+        .unwrap();
+        let ledger = || {
+            super::super::read(root, &unit.id().unwrap())
+                .unwrap()
+                .unwrap()
+        };
+        let grant = ledger()
+            .permission(&input, super::super::DECLARED_FIXES)
+            .unwrap();
+        assert!(grant.cause.starts_with("owner:"));
+        assert_eq!(discover(root, &unit, &evidence).as_ref(), Some(&input));
+        assert!(!run_reaches_hold(root, &unit, &input));
+        assert!(held(root, &unit));
+
+        // That retry ran and conflicted, and the day it was put off to is here.
+        super::super::consume(
+            root,
+            &unit,
+            &grant,
+            "daily_owner_conflict",
+            &input,
+            super::super::DECLARED_FIXES,
+        )
+        .unwrap();
+        assert!(run_reaches_hold(root, &unit, &input));
+        let released = ledger();
+        assert_eq!((released.held, &released.attempt), (false, &None));
+        super::super::observe_held(root, &unit, "daily_owner_conflict", &input).unwrap();
+        assert!(
+            ledger()
+                .permission(&input, super::super::DECLARED_FIXES)
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn a_hold_is_judged_by_the_record_read_under_the_execution_claim() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let (unit, evidence, input) = put_off_review(root, |_| {});
+        let id = identity(&unit).unwrap();
+        let running = solstone_core_journal_io::claim_daily_execution(root, &id).unwrap();
+        assert!(!run_reaches_hold(root, &unit, &input));
+        assert!(held(root, &unit));
+        drop(running);
+
+        // It ran again today between the first look and the claim.
+        let looks = std::cell::Cell::new(0);
+        let read = || Ok(evidence.clone());
+        observe_using_checked(root, &unit, read, EndedDeferral::Release, &|| {
+            looks.set(looks.get() + 1);
+            if looks.get() == 2 {
+                let mut record = solstone_core_journal_io::load_daily_unit_record(root, &id)
+                    .unwrap()
+                    .unwrap();
+                record.attempt_day = Some(crate::daily_coverage::local_day(
+                    root,
+                    jiff::Timestamp::now(),
+                ));
+                save_daily_unit_record(root, &record).unwrap();
+            }
+            Ok(())
+        })
+        .unwrap();
+        assert!(looks.get() >= 2);
+        assert!(held(root, &unit));
     }
 
     #[test]

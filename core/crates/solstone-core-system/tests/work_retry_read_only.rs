@@ -5,16 +5,35 @@
 //! `work_retry`. Kept as a single sequential `#[test]` entry point so flipping
 //! `set_read_only_locks(true)` cannot race sibling tests in the same process.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
+use std::path::{Path, PathBuf};
 
 use solstone_core_journal_io::{
-    JsonWriteOptions, lock_is_held_by_any, set_read_only_locks, write_json,
+    DailyUnitIdentity, DailyUnitRecord, DailyUnitStatus, JsonWriteOptions, lock_is_held_by_any,
+    save_daily_unit_record, set_read_only_locks, write_json,
 };
 use solstone_core_system::work_retry::{
-    RetireReport, Unit, dismiss_stale_transient_checked, execution_claim,
-    postpone_pending_transient_retry_checked, reconcile_accepted_checked, retire_inert_checked,
+    RetireReport, Unit, daily::release_ended_deferral_checked, dismiss_stale_transient_checked,
+    execution_claim, observe_held, postpone_pending_transient_retry_checked,
+    reconcile_accepted_checked, retire_inert_checked,
 };
+
+fn files(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut found = BTreeMap::new();
+    let mut folders = vec![root.to_path_buf()];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                folders.push(path);
+            } else {
+                found.insert(path.clone(), fs::read(&path).unwrap());
+            }
+        }
+    }
+    found
+}
 
 #[test]
 fn read_only_locks_preserve_disk_across_claim_drop_cleanup_and_acquire() {
@@ -122,6 +141,27 @@ fn read_only_locks_preserve_disk_across_claim_drop_cleanup_and_acquire() {
     write_json(&non_pure_path, &non_pure_json, JsonWriteOptions::default()).unwrap();
     let non_pure_bytes_before = fs::read(&non_pure_path).unwrap();
 
+    // A review put off to a day that has come, still held.
+    let put_off = tempfile::tempdir().unwrap();
+    let review = Unit::Daily {
+        day: "20260120".into(),
+        talent: "entities:entities_review".into(),
+        facet: Some("work".into()),
+    };
+    let mut record = DailyUnitRecord::new(
+        DailyUnitIdentity::new("20260120", "entities:entities_review", Some("work".into())),
+        "evidence",
+        "contract",
+    );
+    record.status = DailyUnitStatus::Conflicting;
+    record.reason_code = Some("daily_owner_conflict".into());
+    record.owner_conflict_kind = Some("merge_proposals_changed".into());
+    record.attempt_day = Some("20260121".into());
+    record.failure_count = 2;
+    save_daily_unit_record(put_off.path(), &record).unwrap();
+    observe_held(put_off.path(), &review, "daily_owner_conflict", "input").unwrap();
+    let put_off_before = files(put_off.path());
+
     // Flip process-global read-only mode on.
     set_read_only_locks(true);
 
@@ -166,6 +206,11 @@ fn read_only_locks_preserve_disk_across_claim_drop_cleanup_and_acquire() {
     assert_eq!(fs::read(&pure_path).unwrap(), pure_bytes_before);
     assert_eq!(fs::read(&non_pure_path).unwrap(), non_pure_bytes_before);
     assert!(!work_retry_dir.join("records.lock").exists());
+
+    // (b3) A review whose deferral has ended is seen as not held, and nothing
+    // on disk says so.
+    assert!(release_ended_deferral_checked(put_off.path(), &review, "input", &|| Ok(())).unwrap());
+    assert_eq!(files(put_off.path()), put_off_before);
 
     // (c) execution_claim on a fresh journal succeeds without creating directories or files.
     let fresh = tempfile::tempdir().unwrap();

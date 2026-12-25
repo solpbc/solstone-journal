@@ -262,7 +262,8 @@ pub enum AcceptedReuse {
 /// reads current while its run regenerates it.
 ///
 /// A past briefing is not frozen while an owner ask on its day thaws it
-/// ([`crate::owner_ask::thawed`]); this is the only place that question is asked.
+/// ([`crate::owner_ask::thawed`]). [`unrecorded_briefing_kept`] asks the same
+/// for a past briefing with no accepted result.
 pub fn accepted_reuse(
     journal: &Path,
     record: &solstone_core_journal_io::DailyUnitRecord,
@@ -315,18 +316,8 @@ pub fn accepted_reuse(
     }
     let day = solstone_core_time::parse_day(&record.identity.day)?;
     let today = now.date();
-    // The briefing for day D is presented on the morning of D+1, and its
-    // morning is over at noon.
     if record.identity.name == "morning_briefing"
-        && day
-            .tomorrow()
-            .ok()
-            .zip(
-                i8::try_from(BRIEFING_MORNING_ENDS_HOUR)
-                    .ok()
-                    .and_then(|hour| Time::new(hour, 0, 0, 0).ok()),
-            )
-            .is_some_and(|(next, noon)| now >= next.to_datetime(noon))
+        && briefing_morning_is_over(&record.identity.day, now)
     {
         if crate::owner_ask::thawed(journal, &record.identity.day) {
             return None;
@@ -365,6 +356,80 @@ pub fn accepted_reuse(
         return Some(Some(AcceptedReuse::HistoricalBackfill));
     }
     None
+}
+
+/// The briefing for day D is presented on the morning of D+1, and its morning
+/// is over at noon.
+fn briefing_morning_is_over(day: &str, now: DateTime) -> bool {
+    solstone_core_time::parse_day(day)
+        .and_then(|day| day.tomorrow().ok())
+        .zip(
+            i8::try_from(BRIEFING_MORNING_ENDS_HOUR)
+                .ok()
+                .and_then(|hour| Time::new(hour, 0, 0, 0).ok()),
+        )
+        .is_some_and(|(next, noon)| now >= next.to_datetime(noon))
+}
+
+/// Whether the day's briefing is there as a file. Only a file that isn't there
+/// is absent: one that can't be looked at must not be taken for none.
+fn briefing_file(journal: &Path, day: &str) -> Result<bool, String> {
+    let path = journal
+        .join("chronicle")
+        .join(day)
+        .join("talents/morning_briefing.json");
+    match std::fs::metadata(&path) {
+        Ok(metadata) => Ok(metadata.is_file()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(format!("{}: {error}", path.display())),
+    }
+}
+
+/// Whether `day` has a past briefing that no accepted result stands for, and
+/// that is kept as it is at `now`, the owner's wall-clock time: one written
+/// before results were recorded, also when a later run failed or stopped
+/// without writing anything. [`accepted_reuse`] answers for the others.
+///
+/// ⛔ The coverage reader and the day's own run both ask here, so a briefing
+/// that reads current is never written over. An owner's thaw still writes it
+/// again. So does an open request for the day after a run that failed here:
+/// that may be the owner's rebuild, still to finish. With no record nothing
+/// was tried here, and a request to finish the day keeps the briefing, as it
+/// keeps one with an accepted result.
+///
+/// # Errors
+///
+/// When it can't be told whether the briefing is there.
+pub fn unrecorded_briefing_kept(
+    journal: &Path,
+    identity: &DailyUnitIdentity,
+    record: Option<&solstone_core_journal_io::DailyUnitRecord>,
+    now: DateTime,
+) -> Result<bool, String> {
+    if identity.name != "morning_briefing" || !briefing_morning_is_over(&identity.day, now) {
+        return Ok(false);
+    }
+    let left_nothing = |record: &solstone_core_journal_io::DailyUnitRecord| {
+        record.accepted.is_none()
+            && !record.status.is_terminal_success()
+            && !matches!(
+                record.status,
+                DailyUnitStatus::Conflicting | DailyUnitStatus::Capped
+            )
+            && record.evidence_revision != solstone_core_journal_io::OWNER_REPROCESS_SENTINEL
+            && !record.resuming_publication()
+            && !record
+                .receipts
+                .iter()
+                .any(|receipt| receipt["kind"] == "owner_action")
+            // A rebuild the owner asked for that failed here is still to run.
+            && !crate::work_intent::read(journal)
+                .is_ok_and(|asked| asked.contains_key(&identity.day))
+    };
+    if !record.is_none_or(left_nothing) || !briefing_file(journal, &identity.day)? {
+        return Ok(false);
+    }
+    Ok(!crate::owner_ask::thawed(journal, &identity.day))
 }
 
 pub fn read_daily_coverage(journal: &Path, day: &str) -> Result<DailyCoverage, String> {
@@ -756,12 +821,8 @@ fn morning_briefing_applies_with_backfill(
     if crate::owner_ask::thawed(journal, day) {
         return true;
     }
-    if journal
-        .join("chronicle")
-        .join(day)
-        .join("talents/morning_briefing.json")
-        .is_file()
-    {
+    // One that can't be looked at applies too, so that its reader says so.
+    if briefing_file(journal, day).unwrap_or(true) {
         return true;
     }
     let identity = DailyUnitIdentity::new(day, "morning_briefing", None);
@@ -1001,30 +1062,13 @@ fn read_unit_coverage_cached_with_backfill(
     let record = observe_daily_unit_record(journal, &identity).map_err(|e| e.to_string())?;
     let mut reason = None;
     let mut earlier_version = None;
+    let kept = unrecorded_briefing_kept(journal, &identity, record.as_ref(), now)?;
     let state = match &record {
-        None => {
-            if identity.name == "morning_briefing"
-                && journal
-                    .join("chronicle")
-                    .join(day)
-                    .join("talents/morning_briefing.json")
-                    .is_file()
-                && !crate::owner_ask::thawed(journal, day)
-                && solstone_core_time::parse_day(day)
-                    .and_then(|d| d.tomorrow().ok())
-                    .zip(
-                        i8::try_from(BRIEFING_MORNING_ENDS_HOUR)
-                            .ok()
-                            .and_then(|hour| Time::new(hour, 0, 0, 0).ok()),
-                    )
-                    .is_some_and(|(next, noon)| now >= next.to_datetime(noon))
-            {
-                earlier_version = Some(AcceptedReuse::FrozenBriefing);
-                CoverageState::Current
-            } else {
-                CoverageState::Outstanding
-            }
+        _ if kept => {
+            earlier_version = Some(AcceptedReuse::FrozenBriefing);
+            CoverageState::Current
         }
+        None => CoverageState::Outstanding,
         Some(record) => {
             if record.evidence_revision == e && record.contract_digest == contract {
                 reason = record.reason_code.clone();
@@ -1199,6 +1243,19 @@ pub fn review_conflict_reprepares(record: &solstone_core_journal_io::DailyUnitRe
             .owner_conflict_kind
             .as_deref()
             .is_some_and(|kind| PRE_WRITE_REVIEW_CONFLICTS.contains(&kind))
+}
+
+/// An entity review put off for the rest of an earlier day, which this day's
+/// run may try again: its conflict wrote nothing, and the day it was charged
+/// to is over. How often it failed that day doesn't matter.
+pub fn review_deferral_ended(
+    record: &solstone_core_journal_io::DailyUnitRecord,
+    today: &str,
+    journal: &Path,
+) -> bool {
+    review_conflict_reprepares(record)
+        && stale_receipt_free_conflict(record)
+        && conflict_attempt_day(record, journal).is_some_and(|day| day.as_str() < today)
 }
 
 pub fn conflict_recovery(
@@ -2675,6 +2732,191 @@ mod tests {
             "pass_day excludes retired maintenance"
         );
     }
+    /// A past day whose briefing was written before results were recorded: the
+    /// file is all there is. The fixture's one talent is the briefing.
+    fn day_with_only_a_briefing_file() -> (tempfile::TempDir, PathBuf, PathBuf, String) {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let (talent, apps) = (root.join("payload/talent"), root.join("payload/apps"));
+        fs::create_dir_all(&talent).unwrap();
+        fs::create_dir_all(&apps).unwrap();
+        fs::write(
+            talent.join("morning_briefing.md"),
+            "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"daily\",\"priority\":10,\"output\":\"json\",\"hook\":{\"pre\":\"morning_briefing\"}\n}\nprompt",
+        )
+        .unwrap();
+        utc_journal(root, serde_json::json!({}));
+        let day = closed_days(root, 3).remove(0);
+        source(root, &day, "# Flow\nMeeting.");
+        fs::write(
+            root.join("chronicle")
+                .join(&day)
+                .join("talents/morning_briefing.json"),
+            r#"{"summary":"old"}"#,
+        )
+        .unwrap();
+        (dir, talent, apps, day)
+    }
+
+    #[test]
+    fn a_past_briefing_known_only_by_its_file_is_kept_when_a_later_run_left_nothing() {
+        let (dir, talent, apps, day) = day_with_only_a_briefing_file();
+        let root = dir.path();
+        let now = unit_state(root, &day, &talent, &apps);
+        assert_eq!(now.earlier_version, Some(AcceptedReuse::FrozenBriefing));
+        let kept = |record: &DailyUnitRecord| {
+            save_daily_unit_record(root, record).unwrap();
+            let unit = unit_state(root, &day, &talent, &apps);
+            assert_eq!(
+                unit.state == CoverageState::Current,
+                unit.earlier_version == Some(AcceptedReuse::FrozenBriefing),
+                "{unit:?}"
+            );
+            unit.state == CoverageState::Current
+        };
+        let mut record = DailyUnitRecord::new(
+            now.identity.clone(),
+            &now.evidence_revision,
+            &now.contract_digest,
+        );
+        record.status = DailyUnitStatus::Unfinished;
+        assert!(kept(&record));
+        record.status = DailyUnitStatus::Failed;
+        record.reason_code = Some("provider_unavailable".into());
+        record.failure_count = 1;
+        assert!(kept(&record));
+
+        for (left, status, evidence, receipt) in [
+            ("a conflict", DailyUnitStatus::Conflicting, None, None),
+            ("a capped unit", DailyUnitStatus::Capped, None, None),
+            (
+                "a write that may have landed",
+                DailyUnitStatus::Failed,
+                None,
+                Some("started"),
+            ),
+            (
+                "a write not accepted yet",
+                DailyUnitStatus::Failed,
+                None,
+                Some("committed"),
+            ),
+            (
+                "an owner's rebuild",
+                DailyUnitStatus::Unfinished,
+                Some(solstone_core_journal_io::OWNER_REPROCESS_SENTINEL),
+                None,
+            ),
+        ] {
+            let mut other = record.clone();
+            other.status = status;
+            if let Some(evidence) = evidence {
+                other.evidence_revision = evidence.into();
+                other.contract_digest = evidence.into();
+            }
+            other.receipts = receipt
+                .map(|state| {
+                    serde_json::json!({"kind": "owner_action", "state": state, "action_id": "a", "token": "t"})
+                })
+                .into_iter()
+                .collect();
+            assert!(!kept(&other), "{left}");
+        }
+
+        let mut recovering = record.clone();
+        recovering.status = DailyUnitStatus::Unfinished;
+        recovering.reason_code = Some("daily_publication_recovery".into());
+        assert!(!kept(&recovering), "a write being recovered");
+
+        // One with an accepted result is judged by it, so a later run that
+        // failed over the same day is still to finish.
+        let mut finished = accept_unit(root, &now);
+        finished.status = DailyUnitStatus::Failed;
+        assert!(!kept(&finished));
+
+        // The owner's own request for the day still has to run.
+        assert!(kept(&record));
+        crate::work_intent::register(root, &day, false).unwrap();
+        assert!(!kept(&record));
+    }
+
+    #[test]
+    fn only_an_entity_review_is_put_off_for_a_day() {
+        let dir = tempfile::tempdir().unwrap();
+        for (name, ended) in [
+            ("entities:entities_review", true),
+            ("entities:entity_suggest", false),
+        ] {
+            let identity = DailyUnitIdentity::new("20260101", name, Some("work".into()));
+            let mut record = DailyUnitRecord::new(identity, "evidence", "contract");
+            record.status = DailyUnitStatus::Conflicting;
+            record.reason_code = Some("daily_owner_conflict".into());
+            record.owner_conflict_kind = Some("merge_proposals_changed".into());
+            record.attempt_day = Some("20260101".into());
+            assert_eq!(
+                review_deferral_ended(&record, "20260102", dir.path()),
+                ended,
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_briefing_file_is_kept_from_noon_the_next_day() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let talents = root.join("chronicle/20260101/talents");
+        fs::create_dir_all(&talents).unwrap();
+        let identity = DailyUnitIdentity::new("20260101", "morning_briefing", None);
+        let at = |hour, minute| {
+            unrecorded_briefing_kept(
+                root,
+                &identity,
+                None,
+                jiff::civil::date(2026, 1, 2).at(hour, minute, 0, 0),
+            )
+            .unwrap()
+        };
+        assert!(!at(12, 0), "there is no briefing");
+        fs::write(talents.join("morning_briefing.json"), "{}").unwrap();
+        assert!(!at(11, 59));
+        assert!(at(12, 0));
+        crate::owner_ask::record(root, "20260101", &[], true, 1).unwrap();
+        assert!(!at(12, 0), "the owner asked for it again");
+    }
+
+    /// When the folder can't be looked into, there may be a briefing in it.
+    #[cfg(unix)]
+    #[test]
+    fn a_briefing_that_cannot_be_looked_for_is_neither_current_nor_owed() {
+        let (dir, talent, apps, day) = day_with_only_a_briefing_file();
+        let root = dir.path();
+        let today = local_day(root, Timestamp::now());
+        // Long past the last closed week, and held only by an import.
+        let imported = "20200101";
+        let segment = root.join("chronicle/20200101/import.email/120000_60");
+        fs::create_dir_all(&segment).unwrap();
+        fs::write(segment.join("transcript.md"), "Email thread body.").unwrap();
+        assert!(!morning_briefing_applies_at(root, imported, &today));
+        for day in [day.as_str(), imported] {
+            let talents = root.join("chronicle").join(day).join("talents");
+            let _ = fs::remove_dir_all(&talents);
+            fs::write(&talents, "not a folder").unwrap();
+            assert!(morning_briefing_applies_at(root, day, &today), "{day}");
+            let coverage = DailyCoveragePass::load_with_roots(root, &talent, &apps, day)
+                .unwrap()
+                .read_day_for_discovery(root, day)
+                .unwrap();
+            let [unit] = coverage.units.as_slice() else {
+                panic!("{day}: {:?}", coverage.units);
+            };
+            assert_eq!(unit.identity.name, "morning_briefing");
+            assert_eq!(unit.state, CoverageState::Unreadable, "{day}: {unit:?}");
+            // The ordinary reader refuses the day, so nothing takes it for done.
+            read_daily_coverage_with_roots(root, day, &talent, &apps).unwrap_err();
+        }
+    }
+
     #[test]
     fn a_day_captured_only_through_a_synced_source_is_owed_its_briefing_while_recent() {
         let dir = tempfile::tempdir().unwrap();

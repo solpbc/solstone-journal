@@ -131,9 +131,10 @@ change makes earlier results historical. A contract-only change re-owes today
 and the seven preceding closed days; older accepted results stay kept unless
 their evidence changes or the owner requests `--from-scratch`. A morning
 briefing stays frozen from noon on the morning it is presented. Coverage and
-execution use the same `accepted_reuse` decision. The raw-input marker still
-guards whole-day publication, but cannot prove that a daily analysis consumed new
-evidence.
+execution use the same `accepted_reuse` decision, and the same
+`unrecorded_briefing_kept` for a past briefing with no accepted result. The
+raw-input marker still guards whole-day publication, but cannot prove that a daily
+analysis consumed new evidence.
 
 The daily unit record in `chronicle/<day>/health/daily-units/` retains the prepared
 input, model result, owner actions, and publication receipts. A retry resumes that

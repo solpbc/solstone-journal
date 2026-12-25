@@ -268,10 +268,16 @@ fn observe_daily_retry(
                 unit,
                 &roots.talent,
                 &roots.apps,
+                work_retry::daily::EndedDeferral::Release,
                 checkpoint,
             )
         }
-        None => work_retry::daily::observe_checked(journal, unit, checkpoint),
+        None => work_retry::daily::observe_checked(
+            journal,
+            unit,
+            work_retry::daily::EndedDeferral::Release,
+            checkpoint,
+        ),
     }
 }
 
@@ -8064,14 +8070,9 @@ mod tests {
         }
     }
 
-    /// An entity review whose spent conflict a fresh preparation can clear is
-    /// held as its own step, so the owner's retry on the health page reaches
-    /// it; the day is not run, and the retry is.
-    #[test]
-    fn a_declined_review_conflict_is_held_for_the_owners_retry() {
-        let root = fixture("local");
-        let journal = root.path();
-        let day = "19990110";
+    /// `day`'s recording is thought and published and its other daily work is
+    /// accepted, so its entity review is all it owes. Returns that review.
+    fn day_owing_only_its_review(journal: &Path, day: &str) -> daily_coverage::UnitCoverage {
         solstone_core_facets::create_facet(journal, "work", "Work", "", "", "", None).unwrap();
         thought_without_receipt(journal, day, &["120000_60"]);
         let recording = journal.join("chronicle").join(day).join("notes/120000_60");
@@ -8119,6 +8120,18 @@ mod tests {
             });
             solstone_core_journal_io::save_daily_unit_record(journal, &record).unwrap();
         }
+        review
+    }
+
+    /// An entity review whose spent conflict a fresh preparation can clear is
+    /// held as its own step, so the owner's retry on the health page reaches
+    /// it; the day is not run, and the retry is.
+    #[test]
+    fn a_declined_review_conflict_is_held_for_the_owners_retry() {
+        let root = fixture("local");
+        let journal = root.path();
+        let day = "19990110";
+        let review = day_owing_only_its_review(journal, day);
         let mut record = solstone_core_journal_io::DailyUnitRecord::new(
             review.identity.clone(),
             &review.evidence_revision,
@@ -8152,6 +8165,65 @@ mod tests {
         reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
         assert!(queue.contains_reference(&format!("supervisor-retry-daily-{day}-{id}")));
         assert!(!queue.contains_reference(&format!("supervisor-work-{day}-daily")));
+        queue.shutdown();
+    }
+
+    /// A review put off for the rest of a day is held that day. The next day
+    /// its hold ends by itself and the day's own work is queued for it.
+    #[test]
+    fn a_review_put_off_until_the_next_day_is_queued_with_its_day() {
+        let root = fixture("local");
+        let journal = root.path();
+        let day = "19990110";
+        let review = day_owing_only_its_review(journal, day);
+        let today = daily_coverage::local_day(journal, jiff::Timestamp::now());
+        let yesterday = solstone_core_time::day_key(
+            solstone_core_time::parse_day(&today)
+                .unwrap()
+                .yesterday()
+                .unwrap(),
+        );
+        let put_off_on = |attempt_day: &str| {
+            let mut record = solstone_core_journal_io::DailyUnitRecord::new(
+                review.identity.clone(),
+                &review.evidence_revision,
+                &review.contract_digest,
+            );
+            record.status = solstone_core_journal_io::DailyUnitStatus::Conflicting;
+            record.reason_code = Some("daily_owner_conflict".into());
+            record.owner_conflict_kind = Some("merge_proposals_changed".into());
+            record.failure_count = 2;
+            record.attempt_day = Some(attempt_day.into());
+            solstone_core_journal_io::save_daily_unit_record(journal, &record).unwrap();
+        };
+        let unit = Unit::Daily {
+            day: day.into(),
+            talent: review.identity.name.clone(),
+            facet: review.identity.facet.clone(),
+        };
+        let id = unit.id().unwrap();
+        let held = || work_retry::read(journal, &id).unwrap().unwrap().held;
+        let queue = queue(journal);
+        let days_work = format!("supervisor-work-{day}-daily");
+
+        put_off_on(&today);
+        reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
+        assert!(held());
+        assert!(!queue.contains_reference(&days_work));
+
+        // The health page still offers the owner's retry until then, and
+        // looking for it ends nothing.
+        put_off_on(&yesterday);
+        assert!(
+            work_retry::daily::observe(journal, &unit)
+                .unwrap()
+                .is_some()
+        );
+        assert!(held());
+
+        reconcile(journal, &queue, &AtomicBool::new(false)).unwrap();
+        assert!(!held());
+        assert!(queue.contains_reference(&days_work));
         queue.shutdown();
     }
 

@@ -209,6 +209,7 @@ pub(crate) fn run(
                 &record.unit,
                 &context.talent_root,
                 &context.apps_root,
+                work_retry::daily::EndedDeferral::Keep,
                 &|| context.checkpoint(),
             )?
             .ok_or_else(|| {
