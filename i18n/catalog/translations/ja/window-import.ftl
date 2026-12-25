@@ -74,11 +74,11 @@ journal.setup.refusal.this.journal.isn.t.ready.to.use = このジャーナルは
 
 journal.setup.refusal.unknown.action = 認識できないactionです
 
-journal.setup.refusal.unknown.thinking.choice = 認識できない思考の選択です
+journal.setup.refusal.unknown.thinking.choice = 不明な思考の選択肢です
 
-journal.setup.refusal.whole.journal.restore.is.pending = ジャーナル全体の復元は待機中です
+journal.setup.refusal.whole.journal.restore.is.pending = ジャーナル全体の復元が未完了です
 
-journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = ジャーナルのアイデンティティを設定できませんでした。
+journal.setup.refusal.your.journal.s.identity.couldn.t.be.set.up = ジャーナルのアイデンティティをセットアップできませんでした。
 
 journal.setup.refusal.your.journal.settings.could.not.be.read = ジャーナルの設定を読み取れませんでした
 
@@ -118,13 +118,13 @@ journal.window.body.date.clock.morning = 午前{ $hour }:{ $minute }
 
 journal.window.body.date.clock.range = { $first_clock }～{ $last_clock }
 
-journal.window.body.date.full = {$year}{ $slot1 }{$month}{ $slot2 }{$day}
+journal.window.body.date.full = { $slot1 }{ $slot2 }{$year}年{$month}{$day}日
 
-journal.window.body.date.month.year = {$year}{ $slot1 }{$month}
+journal.window.body.date.month.year = { $slot1 }{$year}年{$month}
 
 journal.window.body.date.time.before = {$date}{ $slot1 }{$time}
 
-journal.window.body.date.with.clock = {$year}{ $slot1 }{$month}{ $slot2 }{$day}{ $slot3 }{$time}
+journal.window.body.date.with.clock = { $slot1 }{ $slot2 }{$year}年{$month}{$day}日{ $slot3 }{$time}
 
 journal.window.body.day.invalid = その日は使えませんでした。
 
@@ -426,7 +426,7 @@ journal.window.body.grid.empty = {$date}{ $slot1 }· 何もありません
 
 journal.window.body.grid.held = {$date}{ $slot1 }· 以前のインポートにあります
 
-journal.window.body.grid.held.month = {$date}{ $slot1 }· 以前のインポートがある月です
+journal.window.body.grid.held.month = {$date}{ $slot1 }· 以前のインポートにデータがある月です
 
 journal.window.body.grid.hidden = {$date}{ $slot1 }· 非表示にした日
 
@@ -456,45 +456,45 @@ journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = この日の�
 
 journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = データはジャーナルに残っており、再インポートまたは再同期をしても非表示のままです。
 
-journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 検索とアクティビティ画面から除外され、接続されたエージェントもアクセスできません。この日に始まった睡眠は、日付をまたいだ後も非表示のままです。
+journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 検索とアクティビティ画面から除外され、接続されたエージェントもアクセスできません。この日に始まる夜のデータも、日付が変わったあとの分まで一緒に非表示になります。
 
-journal.window.body.hide.copy.mark.unhide.unhide.this.day = この日の非表示を解除
+journal.window.body.hide.copy.mark.unhide.unhide.this.day = この日を再表示
 
 journal.window.body.hide.copy.no.answer.hide.it.may.already.be.hidden.reload = すでに非表示になっている可能性があります。再読み込みして確認してください。
 
-journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = すでに非表示が解除されている可能性があります。再読み込みして確認してください。
+journal.window.body.hide.copy.no.answer.unhide.it.may.already.be.unhidden.reload = すでに再表示されている可能性があります。再読み込みして確認してください。
 
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = ジャーナルから応答がありませんでした
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = 再インポートまたは再同期をしても非表示のままです。
 
-journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.still = 検索と接続されたエージェントで見つかる可能性があります。
+journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.still = 検索と、接続されたエージェントでは、引き続き見つかる可能性があります。
 
 journal.window.body.hide.copy.try.again.try.again = 再試行
 
-journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = この日の非表示を解除できませんでした。変更はありません。
+journal.window.body.hide.copy.unhide.failed.couldn.t.unhide.this.day.nothing = この日を再表示できませんでした。変更はありません。
 
 journal.window.body.hide.copy.unhide.unhide = 再表示
 
 journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = 非表示にした日をジャーナルが読み取れないため、すべての日が表示されており、非表示または再表示ができません。読み取れるようになるまで、検索と接続されたエージェントはすべてのからだのデータを除外します。
 
-journal.window.body.hide.data.from.day = { $day }のからだのデータを非表示
+journal.window.body.hide.data.from.day = { $day }のからだのデータを非表示にする
 
 journal.window.body.hide.data.receipt = { $day }のからだのデータを非表示にしました。
 
-journal.window.body.hide.previous.day.carryover = 非表示にした{ $hidden_day_link }からまたいだ睡眠やワークアウトの残りも、ここでは非表示になります。
+journal.window.body.hide.previous.day.carryover = 非表示にした{ $hidden_day_link }から続く睡眠やワークアウトの残りも、ここでは非表示になります。
 
 journal.window.body.import.again.apple.health = 取り込むには、新しいApple Healthのエクスポートからもう一度インポートしてください。
 
-journal.window.body.import.again.dexcom = 現在Dexcom Clarity用のインポーターはないため、そのまま残ります。
+journal.window.body.import.again.dexcom = 現在Dexcom Clarity用のインポート機能はないため、そのまま残ります。
 
 journal.window.body.import.again.oura = 取り込むには、Ouraアカウントからもう一度インポートしてください。
 
-journal.window.body.import.old.day = 以前の{ $slot1 }{$source}{ $slot2 }インポートにこの日のからだのデータが保管されていますが、ここでは読み取れません。{ $slot3 }{$action}
+journal.window.body.import.old.day = { $slot1 }{ $slot2 }以前の{$source}のインポートにこの日のからだのデータが保管されていますが、ここでは読み込まれません。{ $slot3 }{$action}
 
-journal.window.body.import.old.listing = {$source}{ $slot1 }（{$span}）{ $slot2 }は保管されていますが、ここでは読み取れません。{ $slot3 }{$action}
+journal.window.body.import.old.listing = { $slot1 }{ $slot2 }{$source}（{$span}）は保管されていますが、ここでは読み込まれません。{ $slot3 }{$action}
 
-journal.window.body.import.old.month = 以前の{ $slot1 }{$source}{ $slot2 }インポートに{ $slot3 }{$month}のからだのデータが保管されていますが、ここでは読み取れないため、このページには表示されません。{ $slot4 }{$action}
+journal.window.body.import.old.month = { $slot1 }{ $slot2 }{ $slot3 }以前の{$source}のインポートに{$month}のからだのデータが保管されていますが、ここでは読み込まれないため、このページには表示されません。{ $slot4 }{$action}
 
 journal.window.body.import.progress.running.days = { $total_quantity ->
    *[other] { $done_quantity ->
@@ -521,14 +521,14 @@ journal.window.body.import.progress.stopped.entries = { $quantity ->
 }
 
 journal.window.body.import.span.counted.days = { $quantity ->
-   *[other] { $first }～{ $last }、{ $count }日間
+   *[other] { $first }～{ $last }、{ $count }日分
 }
 
 journal.window.body.import.span.counted.months = { $quantity ->
-   *[other] { $first }～{ $last }（{ $count }か月間）
+   *[other] { $first }～{ $last }（{ $count }か月分）
 }
 
-journal.window.body.import.span.month = {$month}{ $slot1 }（月単位）
+journal.window.body.import.span.month = { $slot1 }{$month}（月単位）
 
 journal.window.body.import.span.unknown = 不明な期間
 
@@ -550,7 +550,7 @@ journal.window.body.message.it.may.already.be.in.the = すでにゴミ箱に入�
 
 journal.window.body.message.it.s.back.in.your.journal = ジャーナルに戻りました。
 
-journal.window.body.message.it.s.in.the.trash.you = ゴミ箱に入りました。そこから再試行できます。
+journal.window.body.message.it.s.in.the.trash.you = ゴミ箱にあります。そこから再試行できます。
 
 journal.window.body.message.it.s.still.in.the.trash = まだゴミ箱にあります。そこから再試行できます。
 
@@ -558,7 +558,7 @@ journal.window.body.message.it.s.still.in.your.journal = まだジャーナル�
 
 journal.window.body.section.heading.counts = 件数
 
-journal.window.body.section.heading.earlier.imports.kept.but.not.read = 以前のインポート（保管済み・ここでは非表示）
+journal.window.body.section.heading.earlier.imports.kept.but.not.read = 以前のインポート（保管されていますが、ここでは読み込まれません）
 
 journal.window.body.section.heading.every.day.held = データがあるすべての日
 
@@ -566,7 +566,7 @@ journal.window.body.section.heading.for.this.date = この日のデータ
 
 journal.window.body.section.heading.imports = インポート
 
-journal.window.body.section.heading.logged = 手動入力
+journal.window.body.section.heading.logged = 入力された項目
 
 journal.window.body.section.heading.readings = 測定値
 
@@ -584,11 +584,11 @@ journal.window.body.strava.commute = 通勤
 
 journal.window.body.strava.distance = {$distance}{ $slot1 }km
 
-journal.window.body.strava.duration.hours = {$hours}{ $slot1 }時間
+journal.window.body.strava.duration.hours = { $slot1 }{$hours}時間
 
-journal.window.body.strava.duration.minutes = {$minutes}{ $slot1 }分
+journal.window.body.strava.duration.minutes = { $slot1 }{$minutes}分
 
-journal.window.body.strava.duration.time = {$hours}{ $slot1 }時間{ $slot2 }{$minutes}{ $slot3 }分
+journal.window.body.strava.duration.time = { $slot1 }{ $slot2 }{ $slot3 }{$hours}時間{$minutes}分
 
 journal.window.body.strava.elevation = 獲得標高{ $slot1 }{$metres}{ $slot2 }m
 
@@ -608,11 +608,11 @@ journal.window.body.strava.moving.minutes = 移動時間{ $minutes }分
 
 journal.window.body.strava.moving.time = 移動時間{ $hours }時間{ $minutes }分
 
-journal.window.body.strava.power = パワー 平均{ $slot1 }{$average}{ $slot2 }W、加重{ $slot3 }{$weighted}{ $slot4 }W
+journal.window.body.strava.power = パワー 平均{ $slot1 }{$average}{ $slot2 }W、加重平均{ $slot3 }{$weighted}{ $slot4 }W
 
 journal.window.body.strava.power.average = パワー 平均{ $slot1 }{$value}{ $slot2 }W
 
-journal.window.body.strava.power.weighted = 加重パワー{ $slot1 }{$value}{ $slot2 }W
+journal.window.body.strava.power.weighted = 加重平均パワー{ $slot1 }{$value}{ $slot2 }W
 
 journal.window.body.strava.workout = ワークアウト
 
@@ -660,15 +660,15 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = ゴミ箱に移�
 
 journal.window.body.workout.copy.open.trash.open.trash = ゴミ箱を開く
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = 今すぐジャーナルから削除され、復元できません。
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = 今すぐジャーナルからなくなり、復元できません。
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = 今すぐジャーナルから外れてゴミ箱で待機し、その後消去されます。それまでは復元できます。
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = 今すぐジャーナルからゴミ箱へ移動し、その後消去されます。それまでは復元できます。
 
 journal.window.body.workout.copy.recover.recover = 復元
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = ジャーナル内のほかの場所でこのワークアウトから作られたアクティビティ、概要、エンティティは消去されず、言及が残る場合があります。
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = ジャーナル内のほかの場所でこのワークアウトから作られたアクティビティ、要約、エンティティは消去されず、言及が残る場合があります。
 
-journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = ジャーナル内のほかの場所でこのワークアウトから作られたアクティビティ、概要、エンティティはそのまま残り、言及が続く場合があります。
+journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = ジャーナル内のほかの場所でこのワークアウトから作られたアクティビティ、要約、エンティティはそのままで、言及が残る場合があります。
 
 journal.window.body.workout.delete.name = { $workout_name }を削除
 
@@ -702,7 +702,7 @@ journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close 
 
 journal.window.import.apple.words.reading.reading.your.export = エクスポートを読み取っています…
 
-journal.window.import.body.facet.apple.ask.make.body = ワークアウト、睡眠、そのほかのからだのデータ用の分野を作成しますか？
+journal.window.import.body.facet.apple.ask.make.body = ワークアウト、睡眠、そのほかのからだのデータ用に"からだのデータ"分野を作成しますか？
 
 journal.window.import.body.facet.apple.ask.named = ワークアウト、睡眠、そのほかのからだのデータを、{ $facet_name }と名付けた分野に分類しますか？
 
@@ -714,9 +714,9 @@ journal.window.import.body.facet.apple.no.means = "いいえ"を選ぶと、新�
 
 journal.window.import.body.facet.apple.none.hint = このインポートの新しいワークアウトと睡眠はアクティビティ画面に一覧表示されず、一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
 
-journal.window.import.body.facet.shared.answer.failed = 回答を保存できませんでした。再試行してください。
+journal.window.import.body.facet.shared.answer.failed = 回答を保存できませんでした。もう一度お試しください。
 
-journal.window.import.body.facet.shared.ask.make.body = ワークアウト用の分野を作成しますか？
+journal.window.import.body.facet.shared.ask.make.body = ワークアウト用に"からだのデータ"分野を作成しますか？
 
 journal.window.import.body.facet.shared.ask.named = ワークアウトを、{ $facet_name }と名付けた分野に分類しますか？
 
@@ -728,17 +728,17 @@ journal.window.import.body.facet.shared.heading = 分野
 
 journal.window.import.body.facet.shared.no = いいえ
 
-journal.window.import.body.facet.shared.no.means = "いいえ"を選ぶと、新しいワークアウトはアクティビティ画面に一覧表示されず、そこから人と物事は抽出されません。一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
+journal.window.import.body.facet.shared.no.means = "いいえ"を選ぶと、新しいワークアウトはアクティビティ画面に一覧表示されず、そこから人やものは追加されません。一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
 
-journal.window.import.body.facet.shared.none.hint = このインポートの新しいワークアウトはアクティビティ画面に一覧表示されず、そこから人と物事は抽出されません。一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
+journal.window.import.body.facet.shared.none.hint = このインポートの新しいワークアウトはアクティビティ画面に一覧表示されず、そこから人やものは追加されません。一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
 
 journal.window.import.body.facet.shared.none.option = 分野なし
 
-journal.window.import.body.facet.shared.offer.changed = 分野の確認内容が変更されたため、回答は保存されませんでした。現在の状態がカードに表示されています。
+journal.window.import.body.facet.shared.offer.changed = 分野の質問が表示されたあとで内容が変わったため、回答は保存されませんでした。現在の状態がカードに表示されています。
 
 journal.window.import.body.facet.shared.this.import = このインポートの分野
 
-journal.window.import.body.facet.shared.unanswered = 先に分野の確認に回答してから、もう一度プレビューしてください。
+journal.window.import.body.facet.shared.unanswered = 先に分野の質問に回答してから、もう一度プレビューしてください。
 
 journal.window.import.body.facet.shared.yes = はい
 
@@ -748,19 +748,19 @@ journal.window.import.body.history.carried = 途中で停止しました。{ $sl
 
 journal.window.import.body.history.carried.running = 途中で停止しました。{ $slot1 }{ $time }のインポート（現在実行中）で続行されています。
 
-journal.window.import.body.history.followed.done = 途中で停止しました。その後に{ $slot1 }{ $time }{ $slot2 }のインポートが実行されました。
+journal.window.import.body.history.followed.done = { $slot1 }{ $slot2 }途中で停止しました。その後、{ $time }のインポートが実行されました。
 
-journal.window.import.body.history.followed.running = 途中で停止しました。{ $slot1 }{ $time }{ $slot2 }のインポートが現在実行中です。
+journal.window.import.body.history.followed.running = { $slot1 }{ $slot2 }途中で停止しました。{ $time }のインポートが現在実行中です。
 
-journal.window.import.body.history.partly.saved.many = ジャーナルの{ $count }{ $slot1 }部分が保存を完了しませんでした。{ $slot2 }のエクスポートを再度インポートすると再試行します。
+journal.window.import.body.history.partly.saved.many = { $slot1 }ジャーナルの{ $count }か所で保存が完了しませんでした。どの{ $slot2 }のエクスポートでも、もう一度インポートすると再試行されます。
 
-journal.window.import.body.history.partly.saved.one = ジャーナルの1部分が保存を完了しませんでした。{ $slot1 }のエクスポートを再度インポートすると再試行します。
+journal.window.import.body.history.partly.saved.one = ジャーナルの1か所で保存が完了しませんでした。どの{ $slot1 }のエクスポートでも、もう一度インポートすると再試行されます。
 
-journal.window.import.body.history.partly.saved.unknown = ジャーナルの一部の部分が保存を完了しませんでした。{ $slot1 }のエクスポートを再度インポートすると再試行します。
+journal.window.import.body.history.partly.saved.unknown = ジャーナルの一部で保存が完了しませんでした。どの{ $slot1 }のエクスポートでも、もう一度インポートすると再試行されます。
 
 journal.window.import.body.history.stopped.default = 途中で停止しました。完了するにはエクスポートをもう一度インポートしてください。
 
-journal.window.import.body.history.time.label = { $month }{ $slot1 }{ $day },{ $slot2 }{ $clock }
+journal.window.import.body.history.time.label = { $slot1 }{ $month }{ $day }日{ $slot2 }{ $clock }
 
 journal.window.import.body.label.didnt.start = 未開始
 
@@ -784,7 +784,7 @@ journal.window.import.body.phase.words.write.saving = 保存中
 
 journal.window.import.body.status.reason.busy = 別の{ $slot1 }インポートが実行中だったため、これは開始されませんでした。
 
-journal.window.import.body.status.reason.disk.full = 完了前にジャーナルを実行しているコンピューターのディスクがいっぱいになりました。
+journal.window.import.body.status.reason.disk.full = 完了する前に、ジャーナルを実行しているコンピューターのディスクがいっぱいになりました。
 
 journal.window.import.body.status.reason.export.incomplete = このエクスポートは不完全に見えるため、何も保存されませんでした。{ $slot1 }からもう一度エクスポートして、新しいコピーをインポートしてください。
 
@@ -792,11 +792,11 @@ journal.window.import.body.status.reason.export.too.large = このエクスポ�
 
 journal.window.import.body.status.reason.export.unreadable = このエクスポートを読み取れませんでした。{ $slot1 }からもう一度エクスポートして、新しいコピーをインポートしてください。
 
-journal.window.import.body.status.reason.facet = 選んだ分野が一時停止中か削除されているため、何も取り込まれませんでした。
+journal.window.import.body.status.reason.facet = 選んだ分野が一時停止中かなくなっているため、何も取り込まれませんでした。
 
 journal.window.import.body.status.reason.go.ahead = 了承がなかったため、何も取り込まれませんでした。
 
-journal.window.import.body.status.reason.no.room = ジャーナルを実行しているコンピューターに開始する空き容量がなかったため、何も取り込まれませんでした。空き容量を確保してから、もう一度エクスポートをインポートしてください。
+journal.window.import.body.status.reason.no.room = ジャーナルを実行しているコンピューターに、開始するための空き容量がなかったため、何も取り込まれませんでした。空き容量を確保してから、もう一度エクスポートをインポートしてください。
 
 journal.window.import.body.status.reason.not.started = 開始されなかったため、何も取り込まれませんでした。
 
@@ -804,13 +804,13 @@ journal.window.import.body.status.reason.not.this.import = このインポート
 
 journal.window.import.body.status.reason.other = 完了する前に停止しました。
 
-journal.window.import.body.status.reason.permission = ジャーナルはエクスポートを開くことが許可されませんでした。
+journal.window.import.body.status.reason.permission = ジャーナルにエクスポートを開く許可がありませんでした。
 
-journal.window.import.body.status.reason.preview.again = プレビュー後に分野、タイムゾーン、またはエクスポートが変更されたため、何も取り込まれませんでした。{ $slot1 }カードからもう一度インポートしてください。
+journal.window.import.body.status.reason.preview.again = プレビュー後に分野、タイムゾーン、またはエクスポートが変更されたため、何も取り込まれませんでした。{ $slot1 }カードから、エクスポートをもう一度インポートしてください。
 
 journal.window.import.body.status.reason.whole.export = { $slot1 }のインポートは常にエクスポート全体を読み取るため、何も取り込まれませんでした。
 
-journal.window.import.body.status.reason.windows.not.saving = ジャーナルの複数の箇所を連続して保存できなかったため、停止しました。
+journal.window.import.body.status.reason.windows.not.saving = ジャーナルに保存できない箇所が続きすぎたため、停止しました。
 
 journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }空き容量を確保してから、もう一度エクスポートをインポートしてください。
 
@@ -840,15 +840,15 @@ journal.window.import.button.label.preview.import = インポートをプレビ�
 
 journal.window.import.button.label.validate = 検証
 
-journal.window.import.catalog.empty = "{ $query }"に一致するインポーターはありません。
+journal.window.import.catalog.empty = "{ $query }"に一致するインポート機能はありません。
 
-journal.window.import.catalog.facets.aria = カテゴリでインポーターを絞り込む
+journal.window.import.catalog.facets.aria = カテゴリでインポート機能を絞り込む
 
 journal.window.import.catalog.heading = アプリやエクスポートからインポート
 
-journal.window.import.catalog.reset = すべてのインポーターを表示
+journal.window.import.catalog.reset = すべてのインポート機能を表示
 
-journal.window.import.catalog.search.aria = インポーターを検索
+journal.window.import.catalog.search.aria = インポート機能を検索
 
 journal.window.import.catalog.search.clear = 検索をクリア
 
@@ -868,13 +868,13 @@ journal.window.import.column.heading.status = 状態
 
 journal.window.import.consent.import.removal.erasenow.erase.now = 今すぐ消去
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは既知の声から外れます。手入れ中のエンティティは残り、ジャーナルがそれらについて書いた内容に言及が残る場合があります。
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは知っている声から外れます。手入れ中のエンティティは残り、ジャーナルがエンティティについて書いた内容に言及が残る場合があります。
 
-journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは既知の声から外れます。手入れ中のエンティティは消去されず、ジャーナルがそれらについて書いた内容に言及が残る場合があります。
+journal.window.import.consent.import.removal.found.detected.entities.drop.it.too.and.variant2 = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは知っている声から外れます。手入れ中のエンティティは消去されず、ジャーナルがエンティティについて書いた内容に言及が残る場合があります。
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは既知の声から外れます。手入れ中のエンティティは残り、ジャーナルがそれらについて書いた内容に言及が残る場合があります。
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは知っている声から外れます。手入れ中のエンティティは残り、ジャーナルがエンティティについて書いた内容に言及が残る場合があります。
 
-journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは既知の声から外れます。手入れ中のエンティティは消去されず、ジャーナルがそれらについて書いた内容に言及が残る場合があります。
+journal.window.import.consent.import.removal.foundmany.detected.entities.drop.them.too.and.variant2 = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは知っている声から外れます。手入れ中のエンティティは消去されず、ジャーナルがエンティティについて書いた内容に言及が残る場合があります。
 
 journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own = これにより、このインポートの次のものが消去されます:
 
@@ -886,41 +886,41 @@ journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.o
 
 journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = これにより、各インポートの区間、残していた元のファイル、インポート履歴の行がゴミ箱に移動されます。
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = 今すぐジャーナルから削除され、復元できません。
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = 今すぐジャーナルからなくなり、復元できません。
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = 今すぐジャーナルから外れてゴミ箱で待機し、その後消去されます。それまでは復元できます。
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = 今すぐジャーナルからゴミ箱へ移動し、その後消去されます。それまでは復元できます。
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = 今すぐジャーナルから削除され、復元できません。
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = 今すぐジャーナルからなくなり、復元できません。
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = 今すぐジャーナルから外れてゴミ箱で待機し、その後消去されます。それまではそれぞれ復元できます。
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = 今すぐジャーナルからゴミ箱へ移動し、その後消去されます。それまではそれぞれ復元できます。
 
-journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = 前のインポートが先に取り込んでいたため、取り込んだ内容の一部が残る場合があります。残ったものは前のインポートと一緒に扱われます。
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = ジャーナル内の以前のインポートが先に取り込んでいたため、取り込んだ内容の一部が残る場合があります。残ったものはそのインポートと一緒に扱われます。
 
-journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = 前のインポートが先に取り込んでいたため、取り込んだ内容の一部は消去されず残る場合があります。残ったものは前のインポートと一緒に扱われます。
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = ジャーナル内の以前のインポートが先に取り込んでいたため、取り込んだ内容の一部は消去されず残る場合があります。残ったものはそのインポートと一緒に扱われます。
 
-journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = 前のインポートが先に取り込んでいたため、取り込んだ内容の一部が残る場合があります。残ったものは前のインポートと一緒に扱われます。
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = ジャーナル内の以前のインポートが先に取り込んでいたため、取り込んだ内容の一部が残る場合があります。残ったものはそのインポートと一緒に扱われます。
 
-journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = 前のインポートが先に取り込んでいたため、取り込んだ内容の一部は消去されず残る場合があります。残ったものは前のインポートと一緒に扱われます。
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = ジャーナル内の以前のインポートが先に取り込んでいたため、取り込んだ内容の一部は消去されず残る場合があります。残ったものはそのインポートと一緒に扱われます。
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = これから作られたアクティビティから参照が外れ、日と週のまとめは検索から除外されます。その後、選んだ思考方法で、残りのデータからまとめが作成し直されます。
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = このインポートから作られたアクティビティからは、すぐに参照が外れ、対象の日と週のまとめの文章は検索から除外されます。その後、ジャーナルが、選んだ思考を使って、残ったデータからまとめの文章を書き直します。
 
-journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = ジャーナル内のほかの場所でこれから作られたアクティビティ、概要、エンティティは消去されず、言及が残る場合があります。
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = ジャーナル内のほかの場所でこのインポートから作られたアクティビティ、要約、エンティティは消去されず、言及が残る場合があります。
 
-journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = ジャーナル内のほかの場所でこれから作られたアクティビティ、概要、エンティティはそのまま残り、言及が続く場合があります。
+journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from.variant2 = ジャーナル内のほかの場所でこのインポートから作られたアクティビティ、要約、エンティティはそのままで、言及が残る場合があります。
 
-journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from = ジャーナル内のほかの場所でこれらから作られたアクティビティ、概要、エンティティは消去されず、言及が残る場合があります。
+journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from = ジャーナル内のほかの場所でこれらのインポートから作られたアクティビティ、要約、エンティティは消去されず、言及が残る場合があります。
 
-journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = ジャーナル内のほかの場所でこれらから作られたアクティビティ、概要、エンティティはそのまま残り、言及が続く場合があります。
+journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = ジャーナル内のほかの場所でこれらのインポートから作られたアクティビティ、要約、エンティティはそのままで、言及が残る場合があります。
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = これらから作られたアクティビティから参照が外れ、日と週のまとめは検索から除外されます。その後、選んだ思考方法で、残りのデータからまとめが作成し直されます。
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = これらのインポートから作られたアクティビティからは、すぐに参照が外れ、対象の日と週のまとめの文章は検索から除外されます。その後、ジャーナルが、選んだ思考を使って、残ったデータからまとめの文章を書き直します。
 
 journal.window.import.consent.import.removal.title.delete.this.import = このインポートを削除しますか？
 
 journal.window.import.consent.import.removal.title.erase.this.import.now = このインポートを今すぐ消去しますか？
 
-journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = 前のインポートが先に取り込んでいたため、取り込んだ内容はすべて消去されず残ります。これらは前のインポートと一緒に扱われます。
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = ジャーナル内の以前のインポートが先に取り込んでいたため、取り込んだ内容はすべて消去されず残ります。これらはそのインポートと一緒に扱われます。
 
-journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = 前のインポートが先に取り込んでいたため、取り込んだ内容はすべて残ります。これらは前のインポートと一緒に扱われます。
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = ジャーナル内の以前のインポートが先に取り込んでいたため、取り込んだ内容はすべて残ります。これらはそのインポートと一緒に扱われます。
 
 journal.window.import.consent.removal.again.apple.health.erase = Apple Healthのエクスポートには全履歴が含まれているため、もう一度インポートすると、ここで消去したものが戻ります。
 
@@ -982,7 +982,7 @@ journal.window.import.content.type.audio = 音声
 
 journal.window.import.content.type.conversation = チャット
 
-journal.window.import.content.type.document = ドキュメント
+journal.window.import.content.type.document = 書類
 
 journal.window.import.content.type.event = 予定
 
@@ -1056,11 +1056,11 @@ journal.window.import.daylio.edited = { $count ->
    *[other] 項目{ $count }件を更新しました。
 }
 
-journal.window.import.daylio.fold.ask = { $when }は2回発生しました。どちらを指していますか？
+journal.window.import.daylio.fold.ask = { $when }は2回ありました。どちらのことですか？
 
-journal.window.import.daylio.fold.earlier = 前の時刻
+journal.window.import.daylio.fold.earlier = 早いほう
 
-journal.window.import.daylio.fold.later = 後の時刻
+journal.window.import.daylio.fold.later = 遅いほう
 
 journal.window.import.daylio.interrupted = 完了前にインポートが停止しました。ファイルは残っているため、再試行できます。
 
@@ -1096,7 +1096,7 @@ journal.window.import.daylio.row.gap = 選んだタイムゾーンでは、項�
 
 journal.window.import.daylio.row.time = 項目{ $record }の時刻を読み取れませんでした。
 
-journal.window.import.daylio.selection = インポートの選択のいずれかが利用できなくなりました。選択を確認して再試行してください。
+journal.window.import.daylio.selection = インポートの選択のいずれかが利用できなくなりました。選択を確認してから、もう一度お試しください。
 
 journal.window.import.daylio.skipped = { $count ->
    *[other] 項目{ $count }件を除外しました。
@@ -1123,7 +1123,7 @@ journal.window.import.detail.audio.gap.step.app = 元のファイルがまだ{ $
 journal.window.import.detail.audio.gap.step.file = 元のファイルが手元に残っている場合は、再生して抜けている部分を確認してください。ジャーナルは再試行しません。
 
 journal.window.import.detail.content.attendees = { $quantity ->
-   *[other] 参加者{ $count }人
+   *[other] 出席者{ $count }人
 }
 
 journal.window.import.detail.content.duration.minutes = { $minutes }分
@@ -1240,9 +1240,9 @@ journal.window.import.detail.merge.links.left.out = { $quantity ->
    *[other] エンティティの関連付け{ $count }件を除外
 }
 
-journal.window.import.detail.merge.owner.collision = このジャーナルの所有者は{ $journal_owner }で、インポートしたジャーナルには{ $archive_owner }が所有者として記されています。このジャーナルの所有者は変更されていません。もう一人の人は通常のエンティティとして入りました。
+journal.window.import.detail.merge.owner.collision = このジャーナルの所有者は{ $journal_owner }で、インポートしたジャーナルには{ $archive_owner }が所有者として記されています。このジャーナルの所有者は変更されていません。もう一人は、通常のエンティティとして取り込まれました。
 
-journal.window.import.detail.merge.owner.collision.staged = このジャーナルの所有者は{ $journal_owner }で、インポートしたジャーナルには{ $archive_owner }が所有者として記されています。このジャーナルの所有者は変更されていません。もう一人の人の詳細は追加せず、別に保留しました。
+journal.window.import.detail.merge.owner.collision.staged = このジャーナルの所有者は{ $journal_owner }で、インポートしたジャーナルには{ $archive_owner }が所有者として記されています。このジャーナルの所有者は変更されていません。もう一人の情報は追加せず、保留にしました。
 
 journal.window.import.detail.merge.skipped = { $quantity ->
    *[other] { $count }件をスキップ
@@ -1280,11 +1280,11 @@ journal.window.import.detail.preview.pages.unavailable = { $quantity ->
 
 journal.window.import.detail.preview.recordings = { $recording_quantity ->
    *[other] { $day_quantity ->
-       *[other] { $days }日間に{ $recordings }個の区間
+       *[other] 区間{ $recordings }個（{ $days }日分）
     }
 }
 
-journal.window.import.detail.provenance.importer = { $source_type }インポーター
+journal.window.import.detail.provenance.importer = { $source_type }用のインポート機能
 
 journal.window.import.detail.provenance.processed = 処理完了: { $finished_at }
 
@@ -1312,7 +1312,7 @@ journal.window.import.drop.confirm.cta = 詳細を確認
 
 journal.window.import.drop.continue.cta = { $source }で続ける
 
-journal.window.import.drop.error.generic = このファイルを読み取れませんでした。再試行してください。
+journal.window.import.drop.error.generic = このファイルを読み取れませんでした。もう一度お試しください。
 
 journal.window.import.drop.fallback = { $source } · { $filename }
 
@@ -1320,11 +1320,11 @@ journal.window.import.drop.heading = ここにファイルをドロップ
 
 journal.window.import.drop.open.existing = 既存のインポートを開く
 
-journal.window.import.drop.override.error = インポーターを切り替えられませんでした。再試行してください。
+journal.window.import.drop.override.error = インポート機能を切り替えられませんでした。もう一度お試しください。
 
-journal.window.import.drop.override.label = インポーターが違いますか？
+journal.window.import.drop.override.label = インポート機能が違いますか？
 
-journal.window.import.drop.override.saving = インポーターを切り替えています…
+journal.window.import.drop.override.saving = インポート機能を切り替えています…
 
 journal.window.import.drop.paste = テキストを貼り付け
 
@@ -1332,7 +1332,7 @@ journal.window.import.drop.recognized = { $source }を検出 · { $filename }
 
 journal.window.import.drop.review.cta = インポート前に確認
 
-journal.window.import.drop.subtitle = Day One、Google Takeout、ChatGPT、PDF、音声、画像などに対応。ジャーナルが種類を判別します。
+journal.window.import.drop.subtitle = Day One、Google Takeout、ChatGPT、PDF、音声、画像に対応。ジャーナルが種類を判別します。
 
 journal.window.import.drop.sync.prompt.ics.body = iphone、ipad、またはandroidのsolstoneアプリからカレンダーの予定を継続して取り込むか、このファイルを1回だけインポートできます。
 
@@ -1340,9 +1340,9 @@ journal.window.import.drop.sync.prompt.ics.heading = カレンダーの予定を
 
 journal.window.import.drop.sync.prompt.ics.once = このファイルを1回だけインポート
 
-journal.window.import.drop.sync.prompt.ics.sync = ソースでカレンダーを見る
+journal.window.import.drop.sync.prompt.ics.sync = ソース画面でカレンダーを見る
 
-journal.window.import.field.label.context = 背景情報
+journal.window.import.field.label.context = コンテキスト
 
 journal.window.import.field.label.date = 日付
 
@@ -1368,7 +1368,7 @@ journal.window.import.guide.apple.health.line1 = { $slot1 }のエクスポート
 
 journal.window.import.guide.apple.health.line11 = インポートの前に
 
-journal.window.import.guide.apple.health.line13 = このインポートは、ワークアウト、睡眠、マインドフル時間、心拍数などの測定値、歩数や距離などの1日の合計、食事や症状などの手動入力項目を読み取ります。エクスポート内のそれ以外は除外され、スキップしたほかの種類の項目は概要に名前が記載されます。これらのデータはジャーナルフォルダに保管されるため、そのフォルダをコピーした先にも一緒に含まれ、暗号化バックアップを使っている場合はそちらにも含まれます。エクスポートファイル自体はインポート後に残りません。
+journal.window.import.guide.apple.health.line13 = このインポートは、ワークアウト、睡眠、マインドフル時間、心拍数などの測定値、歩数や距離などの1日の合計、食事や症状などの入力された項目を読み取ります。エクスポート内のそれ以外は除外され、スキップしたほかの種類の項目は要約に名前が記載されます。これらのデータはジャーナルフォルダに保管されるため、そのフォルダをコピーした先にも一緒に含まれ、暗号化バックアップを使っている場合はそちらにも含まれます。エクスポートファイル自体はインポート後に残りません。
 
 journal.window.import.guide.apple.health.line15 = 同じエクスポートをもう一度インポートすると、削除したものだけが戻ります。新しいエクスポートでは新しい内容も追加されます。からだのデータ画面で非表示にした日は、非表示のままです。
 
@@ -1530,7 +1530,7 @@ journal.window.import.guide.journal.archive.line8 = もう一方のジャーナ�
 
 journal.window.import.guide.journal.archive.v2.heading = ほかのジャーナルのエクスポートを統合
 
-journal.window.import.guide.journal.archive.v2.intro = 統合するとこのジャーナルに追加されます。元に戻すことはできません。
+journal.window.import.guide.journal.archive.v2.intro = 統合すると、このジャーナルに内容が追加されます。統合で、このジャーナルを以前の状態に戻すことはできません。
 
 journal.window.import.guide.journal.archive.v2.note = この.zipファイルはジャーナルの内容を読める形のコピーです。統合が終わったら、ダウンロードフォルダから削除してください。
 
@@ -1538,9 +1538,9 @@ journal.window.import.guide.journal.archive.v2.step1 = もう一方のジャー�
 
 journal.window.import.guide.journal.archive.v2.step2 = その.zipファイルをこのコンピューターに移し、下からアップロードします。
 
-journal.window.import.guide.journal.archive.v2.step3 = "プレビュー"を選択して中身を確認し、"確認"を選んでこのジャーナルに統合します。
+journal.window.import.guide.journal.archive.v2.step3 = プレビューして中身を確認してから、このジャーナルへの統合を確定します。
 
-journal.window.import.guide.linkedin.also = このインポートでは記事、推薦、プロフィール、参加したチャットも取り込みます。
+journal.window.import.guide.linkedin.also = このインポートでは記事、推薦、プロフィール、自分がメッセージを書いたチャットも取り込みます。
 
 journal.window.import.guide.linkedin.choose = 大きい方のデータアーカイブを選んでリクエストします。小さい方では投稿、コメント、リアクションが含まれません。
 
@@ -1554,7 +1554,7 @@ journal.window.import.guide.linkedin.open = コンピューターで{ $slot1 }�
 
 journal.window.import.guide.linkedin.wait = { $slot1 }から数分以内に1通目、最大2日後に2通目のメールが届く場合があります。すべてが含まれている2通目を待ってください。
 
-journal.window.import.guide.mem.also = 各メモは、コレクション名と一緒に{ $slot1 }で作成した日の場所に入ります。写真も同じ日に入ります。会議の文字起こしは、メモ内にあるか、メモからリンクされたテキストファイルにある場合に取り込みます。
+journal.window.import.guide.mem.also = 各メモは、{ $slot1 }で作成した日に、コレクション名と一緒に入ります。写真も同じ日に入ります。会議の文字起こしは、メモ内にあるか、メモからリンクされたテキストファイルにある場合に取り込みます。
 
 journal.window.import.guide.mem.choose = "{ $slot1 }"を選んでエクスポートを開始します。
 
@@ -1588,7 +1588,7 @@ journal.window.import.guide.strava.line7 = { $slot1 }からメールでリンク
 
 journal.window.import.guide.strava.line8 = ここにアップロードします
 
-journal.window.import.handoff.busy = アプリでまだファイルを追加しています。少ししてから再試行してください。
+journal.window.import.handoff.busy = アプリでまだファイルを追加しています。少ししてから、もう一度お試しください。
 
 journal.window.import.handoff.cancelled = ファイルが選ばれていません
 
@@ -1624,7 +1624,7 @@ journal.window.import.handoff.origin.mobile = モバイルデバイスから
 
 journal.window.import.handoff.origin.windows = windows用solstoneアプリから
 
-journal.window.import.handoff.refused = アプリはこのファイルを追加できませんでした。再試行してください。
+journal.window.import.handoff.refused = アプリはこのファイルを追加できませんでした。もう一度お試しください。
 
 journal.window.import.handoff.sending = { $name }を送信しています
 
@@ -1690,13 +1690,13 @@ journal.window.import.import.delete.copy.delete.delete = 削除
 
 journal.window.import.import.delete.copy.done.done = 完了
 
-journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = まだインポート中のため消去されませんでした。完了してから再試行してください。
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = まだインポート中のため消去されませんでした。完了してから、もう一度お試しください。
 
-journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = 消去されませんでした。再試行してください。
+journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = 消去されませんでした。もう一度お試しください。
 
 journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = からだのデータ画面で非表示にした日は、再インポートまたは再同期をしても非表示のままです。
 
-journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = まだインポート中のため移動されませんでした。完了してから再試行してください。
+journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = まだインポート中のため移動されませんでした。完了してから、もう一度お試しください。
 
 journal.window.import.import.delete.copy.message.it.may.already.be.back.in = すでにジャーナルに戻っている可能性があります。再読み込みして確認してください。
 
@@ -1706,7 +1706,7 @@ journal.window.import.import.delete.copy.message.it.may.already.be.in.the = す�
 
 journal.window.import.import.delete.copy.message.it.s.back.in.your.journal = ジャーナルに戻りました。
 
-journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = ゴミ箱に入りました。そこから再試行できます。
+journal.window.import.import.delete.copy.message.it.s.in.the.trash.you = ゴミ箱にあります。そこから再試行できます。
 
 journal.window.import.import.delete.copy.message.it.s.still.in.the.trash = まだゴミ箱にあります。そこから再試行できます。
 
@@ -1722,13 +1722,13 @@ journal.window.import.import.delete.copy.message.they.re.back.in.your.journal = 
 
 journal.window.import.import.delete.copy.message.they.re.still.in.the.trash = まだゴミ箱にあります。そこから再試行できます。
 
-journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = このインポートから別でゴミ箱に入っていた区間も一緒に消去されます。
+journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in = このインポートの区間のうち、個別にゴミ箱に入っていたものも一緒に消去されます。
 
 journal.window.import.import.delete.copy.opentrash.open.trash = ゴミ箱を開く
 
-journal.window.import.import.delete.copy.originals.go.many = これらのインポートの区間からゴミ箱に入っている元のメディアも一緒に消去されます。
+journal.window.import.import.delete.copy.originals.go.many = これらのインポートの区間の元のメディアのうち、ゴミ箱にあるものも一緒に消去されます。
 
-journal.window.import.import.delete.copy.originals.go.one = このインポートの区間からゴミ箱に入っている元のメディアも一緒に消去されます。
+journal.window.import.import.delete.copy.originals.go.one = このインポートの区間の元のメディアのうち、ゴミ箱にあるものも一緒に消去されます。
 
 journal.window.import.import.delete.copy.originals.stay.many = これらのインポートの区間から出た破損した元のファイルは、消去日までゴミ箱に残ります。インポートを消去すると、これらの元のファイルは復元できません。
 
@@ -1736,7 +1736,7 @@ journal.window.import.import.delete.copy.originals.stay.one = このインポー
 
 journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = 残していた元のファイル
 
-journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = 移動されませんでした。再試行してください。
+journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = 移動されませんでした。もう一度お試しください。
 
 journal.window.import.import.delete.copy.recover.recover = 復元
 
@@ -1748,9 +1748,9 @@ journal.window.import.import.delete.copy.select.select = 選択
 
 journal.window.import.import.delete.copy.selectall.select.all = すべてを選択
 
-journal.window.import.import.delete.copy.shared.note = このインポートの{ $day }{ $time }の項目に関するジャーナル内の記録が破損しているため、残してあります。別のインポートと共有されているその項目が、唯一残っているコピーである可能性があります。記憶画面でその項目を削除してから、再試行してください。
+journal.window.import.import.delete.copy.shared.note = このインポートの{ $day }{ $time }の項目について、ジャーナル内の情報が破損しているため、削除せずに残してあります。別のインポートと共有されているその項目が、唯一残っているコピーである可能性があります。記憶画面でその項目を削除してから、もう一度お試しください。
 
-journal.window.import.import.delete.copy.title.couldn.t.erase.those = それらを消去できませんでした
+journal.window.import.import.delete.copy.title.couldn.t.erase.those = 消去できませんでした
 
 journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = ゴミ箱に移動できませんでした
 
@@ -1762,9 +1762,9 @@ journal.window.import.import.delete.copy.title.moved.to.the.trash = ゴミ箱に
 
 journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = ジャーナルから応答がありませんでした
 
-journal.window.import.import.delete.copy.waits.erase = 別のインポートまたは削除がまだ実行中のため消去されませんでした。完了してから再試行してください。
+journal.window.import.import.delete.copy.waits.erase = 別のインポートまたは削除がまだ実行中のため消去されませんでした。完了してから、もう一度お試しください。
 
-journal.window.import.import.delete.copy.waits.move = 別のインポートまたは削除がまだ実行中のため移動されませんでした。完了してから再試行してください。
+journal.window.import.import.delete.copy.waits.move = 別のインポートまたは削除がまだ実行中のため移動されませんでした。完了してから、もう一度お試しください。
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = 取り込んだワークアウト
 
@@ -1772,7 +1772,7 @@ journal.window.import.import.source.names.audio.archive.audio.archive = 音声�
 
 journal.window.import.import.source.names.audio.audio.folder = 音声フォルダ
 
-journal.window.import.import.source.names.document.document = ドキュメント
+journal.window.import.import.source.names.document.document = 書類
 
 journal.window.import.import.source.names.ics.calendar = カレンダー
 
@@ -1896,7 +1896,7 @@ journal.window.import.ox.detail.checking = { $name }の中身を確認してい�
 
 journal.window.import.ox.detail.context.hint = 後から見つけやすくするための短いメモ
 
-journal.window.import.ox.detail.context.label = 背景情報（任意）
+journal.window.import.ox.detail.context.label = コンテキスト（任意）
 
 journal.window.import.ox.detail.discard.body = 未開始のファイルをジャーナルから削除します。まだ何もインポートされていません。
 
@@ -1928,7 +1928,7 @@ journal.window.import.ox.detail.nothing.new = このファイルに取り込む�
 
 journal.window.import.ox.detail.space.available = 約{ $need }必要 · ジャーナルの保存先の空き容量は{ $free }
 
-journal.window.import.ox.detail.space.insufficient = ジャーナルの保存先に十分な空き容量がありません。空き容量を確保してから再試行してください。
+journal.window.import.ox.detail.space.insufficient = ジャーナルの保存先に、これを取り込むための十分な空き容量がありません。空き容量を確保してから、もう一度お試しください。
 
 journal.window.import.ox.detail.try.preview.again = もう一度プレビュー
 
@@ -1985,23 +1985,23 @@ journal.window.import.preview.apple.daily.totals.label = { $quantity ->
 }
 
 journal.window.import.preview.apple.left.out = { $quantity ->
-   *[other] ほかに除外された種類が{ $count }件（概要に記載）
+   *[other] ほかに除外された種類が{ $count }件（要約に記載）
 }
 
 journal.window.import.preview.apple.logged = { $quantity ->
-   *[other] 記録された項目{ $count }件
+   *[other] 入力された項目{ $count }件
 }
 
 journal.window.import.preview.apple.logged.label = { $quantity ->
-   *[other] 記録された項目
+   *[other] 入力された項目
 }
 
 journal.window.import.preview.apple.mindful = { $quantity ->
-   *[other] マインドフルセッション{ $count }件
+   *[other] マインドフルネスセッション{ $count }件
 }
 
 journal.window.import.preview.apple.mindful.label = { $quantity ->
-   *[other] マインドフルセッション
+   *[other] マインドフルネスセッション
 }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
@@ -2009,7 +2009,7 @@ journal.window.import.preview.apple.move.listed = { $quantity ->
 }
 
 journal.window.import.preview.apple.nights = { $quantity ->
-   *[other] 睡眠ステージからまとめた夜{ $count }件
+   *[other] 睡眠ステージからまとめた睡眠{ $count }晩分
 }
 
 journal.window.import.preview.apple.nights.label = { $quantity ->
@@ -2114,7 +2114,7 @@ journal.window.import.progress.items.ratio = { $total_quantity ->
 
 journal.window.import.progress.reading.source = { $source }を読み取っています…
 
-journal.window.import.progress.repeat.document = 別のドキュメントをインポート
+journal.window.import.progress.repeat.document = 別の書類をインポート
 
 journal.window.import.progress.repeat.image = 別の画像をインポート
 
@@ -2197,7 +2197,7 @@ journal.window.import.removal.receipt.erased.imports = { $quantity ->
 }
 
 journal.window.import.removal.receipt.gone.more = { $quantity ->
-   *[other] ほかに{ $no_longer_listed }件が一覧に表示されていません。
+   *[other] ほかに{ $no_longer_listed }件は、もう一覧に表示されていません。
 }
 
 journal.window.import.removal.receipt.import.erase.failed = そのインポートを消去できませんでした
@@ -2265,22 +2265,22 @@ journal.window.import.removal.receipt.still = { $quantity ->
 }
 
 journal.window.import.removal.shared.erase = { $quantity ->
-   *[other] { $shared_days }日分については、このジャーナルの前のインポートが先に取り込んでいたため、一部のデータは消去されず残ります。そのデータは前のインポートと一緒に扱われます。
+   *[other] { $shared_days }日分については、ジャーナル内の以前のインポートが先に取り込んでいたため、一部のデータは消去されず残ります。残ったデータは、そのインポートと一緒に扱われます。
 }
 
 journal.window.import.removal.shared.move = { $quantity ->
-   *[other] { $shared_days }日分については、このジャーナルの前のインポートが先に取り込んでいたため、一部のデータは残ります。そのデータは前のインポートと一緒に扱われます。
+   *[other] { $shared_days }日分については、ジャーナル内の以前のインポートが先に取り込んでいたため、一部のデータは残ります。残ったデータは、そのインポートと一緒に扱われます。
 }
 
 journal.window.import.removal.waiting.many.imports = { $quantity ->
-   *[other] これらのインポートから別でゴミ箱に入っていた{ $waiting_segments }個の区間も一緒に消去されます。
+   *[other] これらのインポートの区間のうち、個別にゴミ箱に入っていた{ $waiting_segments }個も一緒に消去されます。
 }
 
 journal.window.import.removal.waiting.one.import = { $quantity ->
-   *[other] このインポートから別でゴミ箱に入っていた{ $waiting_segments }個の区間も一緒に消去されます。
+   *[other] このインポートの区間のうち、個別にゴミ箱に入っていた{ $waiting_segments }個も一緒に消去されます。
 }
 
-journal.window.import.response.apple.insufficient.space = このインポートには約{ $slot1 }{ $need }{ $slot2 }の空き容量が必要ですが、システムの報告ではこのディスクの空き容量は{ $slot3 }{ $free }{ $slot4 }です。約{ $slot5 }{ $difference }空けてから開始してください。
+journal.window.import.response.apple.insufficient.space = { $slot1 }{ $slot2 }{ $slot3 }{ $slot4 }{ $slot5 }このインポートには約{ $need }の空き容量が必要ですが、システムの報告ではこのディスクの空き容量は{ $free }です。約{ $difference }空けてから開始してください。
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
    *[other] HEIC写真{ $count }枚を除外しました。HEIC写真も含めるには、iphone、ipad、またはmacのsolstoneアプリからフォルダごとインポートしてください。
@@ -2288,15 +2288,15 @@ journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
 
 journal.window.import.response.error.a.required.field.is.missing = 必須の入力欄が未入力です。
 
-journal.window.import.response.error.add.already.there = その{ $slot1 }の画像はすでに追加されています。
+journal.window.import.response.error.add.already.there = その{ $slot1 }の写真はすでに追加されています。
 
 journal.window.import.response.error.add.encrypted.chats = その{ $slot1 }は暗号化されたチャットの別ダウンロードのため、まだ取り込めません。
 
-journal.window.import.response.error.add.holds.records = その{ $slot1 }には投稿、チャット、そのほかのアクティビティが含まれているため、別のインポートにする必要があります。その中にこのインポートに対応する画像があっても追加できません。
+journal.window.import.response.error.add.holds.records = その{ $slot1 }には投稿、チャット、そのほかのアクティビティが含まれているため、別のインポートにする必要があります。その中にこのインポートに対応する写真があっても追加できません。
 
 journal.window.import.response.error.add.no.space = ジャーナルを実行しているコンピューターの空き容量が足りないため、その{ $slot1 }を追加できませんでした。空き容量を確保してから、もう一度追加してください。
 
-journal.window.import.response.error.add.none.wanted = その{ $slot1 }内の画像は、どれも選んだ投稿やチャットに対応していません。
+journal.window.import.response.error.add.none.wanted = その{ $slot1 }内の写真は、どれも選んだ投稿やチャットに対応していません。
 
 journal.window.import.response.error.add.not.waiting = このインポートは別の場所で開始、破棄、または変更されたため、その{ $slot1 }は追加されませんでした。現在の状態を見るにはインポート一覧に戻ってください。
 
@@ -2304,9 +2304,9 @@ journal.window.import.response.error.add.several.folders = その{ $slot1 }に�
 
 journal.window.import.response.error.add.too.large = その{ $slot1 }を追加すると、このインポートは大きくなりすぎます。ここでより短い期間を選んでその{ $slot1 }をもう一度追加するか、今ある内容だけで開始してください。
 
-journal.window.import.response.error.add.unreadable = その{ $slot1 }、またはその中から必要な画像を読み取れませんでした。もう一度ダウンロードしてから、ここに追加してください。
+journal.window.import.response.error.add.unreadable = その{ $slot1 }、またはその中から必要な写真を読み取れませんでした。もう一度ダウンロードしてから、ここに追加してください。
 
-journal.window.import.response.error.could.not.read.progress = インポートの進捗を読み取れませんでした
+journal.window.import.response.error.could.not.read.progress = インポートの進行状況を読み取れませんでした
 
 journal.window.import.response.error.one.of.those.values.couldn.t = その値の1つは使えませんでした。
 
@@ -2362,7 +2362,7 @@ journal.window.import.response.error.your.journal.couldn.t.finish.that = 削除�
 
 journal.window.import.response.error.your.journal.couldn.t.move.that = ゴミ箱に移動できなかったため、何も削除されませんでした。
 
-journal.window.import.response.error.your.journal.s.background.service.isn = ジャーナルのバックグラウンドサービスが実行されていません。開始してから再試行してください。
+journal.window.import.response.error.your.journal.s.background.service.isn = ジャーナルのバックグラウンドサービスが実行されていません。開始してから、もう一度お試しください。
 
 journal.window.import.response.evernote.count.attachment = { $quantity ->
    *[other] 添付ファイル{ $count }件
@@ -2390,7 +2390,7 @@ journal.window.import.response.evernote.finish.brought.in = { $quantity ->
    *[other] メモ{ $count }件を取り込みました。
 }
 
-journal.window.import.response.evernote.finish.brought.in.both = { $new_part } { $changed_part }
+journal.window.import.response.evernote.finish.brought.in.both = { $new_part }{ $changed_part }
 
 journal.window.import.response.evernote.finish.brought.in.changed = { $quantity ->
    *[other] すでにあったメモ{ $count }件の変更を取り込みました。
@@ -2408,7 +2408,7 @@ journal.window.import.response.evernote.finish.no.date = { $quantity ->
    *[other] 日付のないメモ{ $count }件は除外されました。
 }
 
-journal.window.import.response.evernote.notebook = 同じ名前のメモがまとまります。
+journal.window.import.response.evernote.notebook = 同じノートブック名のメモは、ひとまとまりになります。
 
 journal.window.import.response.evernote.preview.dated = { $notes }（{ $first }～{ $last }）。{ $attachments }。
 
@@ -2424,9 +2424,9 @@ journal.window.import.response.originals.read = この選択を読み込めま�
 
 journal.window.import.response.originals.unknown.source = 不明なインポートソース
 
-journal.window.import.response.originals.write = この選択を保存できませんでした。再試行してください。
+journal.window.import.response.originals.write = この選択を保存できませんでした。もう一度お試しください。
 
-journal.window.import.response.preview.apple.go.ahead = { $slot1 }のエクスポートを保存するには了承が必要なため、何も取り込まれませんでした。{ $slot2 }{ $where }: { $slot3 }{ $slot4 }
+journal.window.import.response.preview.apple.go.ahead = { $slot2 }{ $slot1 }のエクスポートを保存するには了承が必要なため、何も取り込まれませんでした。{ $where }: { $slot3 }{ $slot4 }
 
 journal.window.import.response.preview.apple.other.records = { $slot1 }の項目
 
@@ -2434,7 +2434,7 @@ journal.window.import.response.preview.archive.other.files = その他のコレ�
 
 journal.window.import.response.preview.embedded.body = { $slot1 }のエクスポートと{ $slot2 }のデータはコンピューター上のジャーナルで取り込むため、何も取り込まれませんでした。
 
-journal.window.import.response.preview.force.day = お知らせ: このファイルの日付は{ $slot1 }{ $fileday }で、前回のインポートでは{ $slot2 }{ $previous }が使われました。今回の{ $slot3 }インポートでは{ $slot4 }{ $planned }を使います。既存の区間は移動されません。{ $slot5 }
+journal.window.import.response.preview.force.day = { $slot1 }{ $slot2 }{ $slot4 }お知らせ: このファイルの日付は{ $fileday }で、以前のインポートでは{ $previous }が使われました。今回の{ $slot3 }インポートでは{ $planned }を使います。既存の区間は移動されません。{ $slot5 }
 
 journal.window.import.response.removal.set.failed = ゴミ箱に移動できませんでした。
 
@@ -2452,7 +2452,7 @@ journal.window.import.scope.calendar.file = カレンダーファイル
 
 journal.window.import.scope.desktop.export.zip = エクスポートZIP · コンピューター推奨
 
-journal.window.import.scope.document.file = ドキュメント
+journal.window.import.scope.document.file = 書類
 
 journal.window.import.scope.export.csv = エクスポートCSV
 
@@ -2538,9 +2538,9 @@ journal.window.import.source.daylio.description = { $slot1 }に保存した気�
 
 journal.window.import.source.daylio.name = { $slot1 }
 
-journal.window.import.source.document.description = { $slot1 }ドキュメントをインポート
+journal.window.import.source.document.description = { $slot1 }の書類をインポート
 
-journal.window.import.source.document.name = ドキュメント
+journal.window.import.source.document.name = 書類
 
 journal.window.import.source.document.upload.prompt = { $slot1 }ファイルをアップロード
 
@@ -2646,9 +2646,9 @@ journal.window.import.status.completed = 完了
 
 journal.window.import.status.conflict.already.imported = このファイルはすでにインポート済みです。一部を削除した場合はゴミ箱から復元するか、インポート全体を削除してファイルをもう一度インポートしてください。
 
-journal.window.import.status.conflict.already.started = このインポートはすでに開始されています。インポート一覧で進捗を確認してください。
+journal.window.import.status.conflict.already.started = このインポートはすでに開始されています。インポート一覧で進行状況を確認してください。
 
-journal.window.import.status.conflict.changed = このインポートは変更されています。ページを更新してから再試行してください。
+journal.window.import.status.conflict.changed = このインポートは変更されています。ページを更新してから、もう一度お試しください。
 
 journal.window.import.status.error.failed = インポート失敗
 
@@ -2670,7 +2670,7 @@ journal.window.import.status.failed.line.publication = ジャーナルへの保�
 
 journal.window.import.status.failed.line.timeout = 完了前にタイムアウトしました
 
-journal.window.import.status.pending = 保留
+journal.window.import.status.pending = 保留中
 
 journal.window.import.status.running = 実行中
 
@@ -2694,7 +2694,7 @@ journal.window.import.status.status.unavailable = 状態は利用できません
 
 journal.window.import.status.stopped = 停止
 
-journal.window.import.status.text.any.supported.file = 対応している任意のファイル
+journal.window.import.status.text.any.supported.file = 対応しているすべてのファイル
 
 journal.window.import.status.text.failed = 失敗
 
@@ -2724,7 +2724,7 @@ journal.window.import.status.unconfirmed.line.timeout = 確認できないまま
 
 journal.window.import.strings.activities.activities = アクティビティ
 
-journal.window.import.strings.artifact.paths.artifact.paths = 出力ファイルのパス
+journal.window.import.strings.artifact.paths.artifact.paths = 成果物のパス
 
 journal.window.import.strings.body.didnt.start.didn.t.start = 未開始
 
@@ -2798,7 +2798,7 @@ journal.window.import.strings.imports.imports = インポート
 
 journal.window.import.strings.merge.highlights.merge.highlights = 統合のハイライト
 
-journal.window.import.strings.merge.summary.merge.summary = 統合の概要
+journal.window.import.strings.merge.summary.merge.summary = 統合の要約
 
 journal.window.import.strings.mime.type.mime.type = MIMEタイプ
 
@@ -2808,13 +2808,13 @@ journal.window.import.strings.nothing.to.import.nothing.to.import = インポー
 
 journal.window.import.strings.original.file.original.file = 元のファイル
 
-journal.window.import.strings.pending.pending = 保留
+journal.window.import.strings.pending.pending = 保留中
 
 journal.window.import.strings.photo.fallback.notice.no.date.in.photo.placed.at = 写真に日付がありません · インポート日時に配置
 
 journal.window.import.strings.preparing.preview.preparing.preview = プレビューを準備しています…
 
-journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = プレビューを用意できませんでした。もう一度試してください。
+journal.window.import.strings.preview.failed.couldn.t.prepare.a.preview.try = プレビューを用意できませんでした。もう一度お試しください。
 
 journal.window.import.strings.preview.import.preview.import = インポートをプレビュー
 
@@ -2832,13 +2832,13 @@ journal.window.import.strings.saved.saved = 保存済み
 
 journal.window.import.strings.segments.segments = 区間
 
-journal.window.import.strings.setting.setting = 設定
+journal.window.import.strings.setting.setting = 場面
 
 journal.window.import.strings.source.source = ソース
 
 journal.window.import.strings.stage.stage = 段階
 
-journal.window.import.strings.staged.entities.staged.entities = 追加せず保留されたエンティティ
+journal.window.import.strings.staged.entities.staged.entities = 追加せず保留したエンティティ
 
 journal.window.import.strings.staging.staging = 一時保存
 
@@ -2856,7 +2856,7 @@ journal.window.import.strings.status.failed.couldn.t.load.the.import.s = イン�
 
 journal.window.import.strings.status.unavailable.import.status.unavailable = インポートの状態は利用できません
 
-journal.window.import.strings.summary.errors.summary.errors = まとめのエラー
+journal.window.import.strings.summary.errors.summary.errors = 要約のエラー
 
 journal.window.import.strings.target.day.target.day = 対象日
 
@@ -2903,7 +2903,7 @@ journal.window.import.takeoutphotos.cancelled.nomore = これ以上の写真は�
 journal.window.import.takeoutphotos.cancelled.none = ジャーナルには何も追加されませんでした。エクスポートはそのまま残ります。
 
 journal.window.import.takeoutphotos.checked = { $quantity ->
-   *[other] 写真{ $display }枚をその場で確認しました。
+   *[other] 写真{ $display }枚を元の場所で確認しました。
 }
 
 journal.window.import.takeoutphotos.confirmed.body = 確認しました。お使いのコンピューターのsolstoneアプリで、選んだ写真を取り込めるようになりました。進行状況はsolstoneアプリで確認できます。エクスポートはそのまま主なコピーとして残ります。
@@ -2928,7 +2928,7 @@ journal.window.import.takeoutphotos.idle.heading = 確認待ちのGoogle Takeout
 
 journal.window.import.takeoutphotos.leftout.ambiguous = 日付または一致が不明確
 
-journal.window.import.takeoutphotos.leftout.busymoments = 動きの多い場面の重複写真
+journal.window.import.takeoutphotos.leftout.busymoments = 撮影が集中した場面の余分な写真
 
 journal.window.import.takeoutphotos.leftout.footer = 除外したものについて写真の内容は保持されません。エクスポートはそのまま変更されません。
 
@@ -2936,7 +2936,7 @@ journal.window.import.takeoutphotos.leftout.localdups = このエクスポート
 
 journal.window.import.takeoutphotos.leftout.localdupsnote = エクスポート内の余分なコピーをローカルで統合
 
-journal.window.import.takeoutphotos.leftout.neardups = 似た写真
+journal.window.import.takeoutphotos.leftout.neardups = よく似た写真
 
 journal.window.import.takeoutphotos.leftout.noise = 除外されたそのほかの写真
 
@@ -2956,7 +2956,7 @@ journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
    *[other] 除外された項目{ $display }件
 }
 
-journal.window.import.takeoutphotos.leftout.uncertain = 撮影元または詳細が不明確
+journal.window.import.takeoutphotos.leftout.uncertain = 入手元または詳細が不明確
 
 journal.window.import.takeoutphotos.leftout.undated = 撮影日なし
 
@@ -3006,7 +3006,7 @@ journal.window.import.takeoutphotos.recap.suppressed = { $quantity ->
    *[other] 選んだ写真のうち{ $display }枚は以前ジャーナルから外されていたため、今回も除外されました。
 }
 
-journal.window.import.takeoutphotos.resuming.lostack = 選んだ写真はすべてすでにジャーナルに反映済みです。確認して、これ以上写真を送信せずにこのインポートを完了します。
+journal.window.import.takeoutphotos.resuming.lostack = 選んだ写真はすべてすでにジャーナルに反映済みです。確認すると、これ以上写真を送信せずにこのインポートが完了します。
 
 journal.window.import.takeoutphotos.resuming.remaining = { $quantity ->
    *[other] 残りの取り込み対象は写真{ $display }枚です。
@@ -3030,7 +3030,7 @@ journal.window.import.takeoutphotos.summary.span = ジャーナルが記憶に�
 
 journal.window.import.takeoutphotos.tgznote = TGZアーカイブは、確認後にお使いのコンピューターで2回目のローカル読み取りが必要です。
 
-journal.window.import.takeoutphotos.thinkingnotsetup = 思考がまだ設定されていません。写真は今取り込んで、後から説明を付けることもできます。
+journal.window.import.takeoutphotos.thinkingnotsetup = 思考がまだセットアップされていません。写真は今取り込んで、後から説明を付けることもできます。
 
 journal.window.import.takeoutphotos.unavailable.body = お使いのジャーナルはまだGoogle Takeoutの写真確認に対応していません。ジャーナルをアップデートしてから、お使いのコンピューターのsolstoneアプリのインポート画面でスキャンを開始してください。
 
@@ -3040,7 +3040,7 @@ journal.window.import.takeoutphotos.units.days = { $quantity ->
    *[other] { $display }日分
 }
 
-journal.window.import.takeoutphotos.units.gloss = 新しい写真は検索できるように1回ずつ説明が付けられます。すでにジャーナルにあるものと完全に同じコピーが見つかった場合は、別のコピーを追加せず到着時に関連付けます。過去の日付は新しい順に、直近の日付の後ろで処理されます。エクスポートはそのまま主なコピーとして残ります。
+journal.window.import.takeoutphotos.units.gloss = 新しい写真は検索できるように1回ずつ説明が付けられます。すでにジャーナルにあるものと完全に同じコピーが見つかった場合は、別のコピーを追加せず到着時に関連付けます。過去の日の処理は、最近の日のあとに、新しい日から順に行われます。エクスポートはそのまま主なコピーとして残ります。
 
 journal.window.import.takeoutphotos.units.heading = このインポートで処理する内容
 
@@ -3064,7 +3064,7 @@ journal.window.import.takeoutphotos.unsupportedskipped = { $quantity ->
    *[other] スキャン中に未対応形式の写真{ $display }枚をスキップしました。
 }
 
-journal.window.import.takeoutphotos.updateerror = この確認を更新するためにジャーナルへ接続できませんでした。再試行してください。
+journal.window.import.takeoutphotos.updateerror = この確認を更新するためにジャーナルへ接続できませんでした。もう一度お試しください。
 
 journal.window.import.transfer.action.cancel = キャンセル
 
@@ -3088,11 +3088,11 @@ journal.window.import.transfer.discard.keep.uploading = アップロードを続
 
 journal.window.import.transfer.discard.title = このアップロードを破棄しますか？
 
-journal.window.import.transfer.error.expired = この未完了のインポートはもう開かれていません。最初からやり直してください。
+journal.window.import.transfer.error.expired = この未完了のインポートは、もう続けられません。最初からやり直してください。
 
 journal.window.import.transfer.error.integrity = ファイルが完全な状態で届きませんでした。もう一度送信してください。
 
-journal.window.import.transfer.error.no.space = 現在、この{ $total }のファイルに十分な空き容量がありません。ジャーナルの保存先の空き容量を確保するか、未完了のインポートをキャンセルしてから再試行してください。
+journal.window.import.transfer.error.no.space = 現在、この{ $total }のファイルに十分な空き容量がありません。ジャーナルの保存先の空き容量を確保するか、未完了のインポートをキャンセルしてから、もう一度お試しください。
 
 journal.window.import.transfer.paused.device.detail = { $filename } · { $total }中{ $sent } · お使いの{ $device }からの送信が再開されると続きから続行します
 
@@ -3150,15 +3150,15 @@ journal.window.import.visible.text.contains.gaps = 抜けている部分があ�
 
 journal.window.import.visible.text.content = 内容
 
-journal.window.import.visible.text.couldn.t.check.status.reload.to = 状態を確認できませんでした。再読み込みして再試行してください。
+journal.window.import.visible.text.couldn.t.check.status.reload.to = 状態を確認できませんでした。再読み込みして、もう一度お試しください。
 
 journal.window.import.visible.text.couldn.t.load.import.details = インポートの詳細を読み込めませんでした。
 
 journal.window.import.visible.text.couldn.t.load.more.imports = ほかのインポートを読み込めませんでした。
 
-journal.window.import.visible.text.couldn.t.load.this.choice.reopen = この選択を読み込めませんでした。インポートを開き直して再試行してください。
+journal.window.import.visible.text.couldn.t.load.this.choice.reopen = この選択を読み込めませんでした。インポートを開き直して、もう一度お試しください。
 
-journal.window.import.visible.text.couldn.t.save.this.choice.try = この選択を保存できませんでした。再試行してください。
+journal.window.import.visible.text.couldn.t.save.this.choice.try = この選択を保存できませんでした。もう一度お試しください。
 
 journal.window.import.visible.text.date.range = 期間:
 
@@ -3212,7 +3212,7 @@ journal.window.import.visible.text.preview.then.merge.your.archive = プレビ�
 
 journal.window.import.visible.text.preview.your.recordings = 録音をプレビュー
 
-journal.window.import.visible.text.progress = 進捗
+journal.window.import.visible.text.progress = 進行状況
 
 journal.window.import.visible.text.ready.to.sync.recordings.into.your = 録音をジャーナルに取り込む準備ができました。
 
@@ -3336,7 +3336,7 @@ journal.window.loading.support = サポートを読み込んでいます…
 
 journal.window.loading.thinking = 思考の設定を読み込んでいます…
 
-journal.window.loading.threads = スレッドを読み込んでいます…
+journal.window.loading.threads = よく出てくる名前と場所を読み込んでいます…
 
 journal.window.loading.transcripts = 文字起こしを読み込んでいます…
 
@@ -3362,7 +3362,7 @@ journal.window.not.found.detail = 指定されたURLはサーバー上に見つ�
 
 journal.window.not.found.heading = ページが見つかりません
 
-journal.window.not.found.title = 404ページが見つかりません
+journal.window.not.found.title = 404: ページが見つかりません
 
 journal.window.notifications.back = 通知
 
@@ -3480,7 +3480,7 @@ journal.window.notifications.open.status = 状態を開く
 
 journal.window.notifications.open.storage = ストレージ設定を開く
 
-journal.window.notifications.open.thinking = 思考を開く
+journal.window.notifications.open.thinking = 思考ページを開く
 
 journal.window.notifications.page.lede = ジャーナルに保存されます。ここで通知を読むと、アラートをオンにしているブラウザのアラートも閉じます。
 
@@ -3568,7 +3568,7 @@ journal.window.notifications.settings.devices.this = このデバイス
 
 journal.window.notifications.settings.devices.title = アラートを受け取るデバイス
 
-journal.window.notifications.settings.devices.unpair = ジャーナルからデバイスのペアリングを解除するには、ネットワークを開いてください。
+journal.window.notifications.settings.devices.unpair = ジャーナルからデバイスのペアリングを解除するには、ネットワーク画面を開いてください。
 
 journal.window.notifications.settings.history.body = アラートをオフにしていても、ジャーナルに保存されたすべての通知を読めます。
 
@@ -3612,7 +3612,7 @@ journal.window.notifications.unread.count = { $count ->
 
 journal.window.notifications.unread.empty = 未読の通知はありません
 
-journal.window.notifications.week.deleted.body = その週の振り返りは削除されたため、この通知からまとめを外しました。
+journal.window.notifications.week.deleted.body = その週の振り返りは削除されたため、この通知から要約を外しました。
 
 journal.window.notifications.week.deleted.title = この週はもうジャーナルにありません
 
