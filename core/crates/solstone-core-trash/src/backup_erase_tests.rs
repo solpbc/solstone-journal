@@ -374,3 +374,53 @@ fn an_entry_that_cant_be_read_stays_and_asks_nothing_of_another_backup() {
         assert_eq!((entries.len(), unreadable.len()), (0, 1), "{unread:?}");
     }
 }
+
+/// A backup's copy of an item goes as an earlier copy only once the item has
+/// left the trash. That is told by its folder, so a record that can't be read,
+/// or is missing, doesn't make it look gone.
+#[test]
+fn every_item_still_in_the_trash_is_known_by_its_folder() {
+    let (_keep, root) = journal(true, None);
+    let known = |root: &Path| {
+        let found = backup_erase::in_trash(root).unwrap();
+        (found.ids, found.unread)
+    };
+    let none = || (vec![], vec![]);
+    assert_eq!(known(&root), none(), "no trash yet");
+    let item = trash_segment(&root);
+    let folder = trash_root(&root).join(&item.id);
+    let there = |unread: bool| {
+        let ids = vec![item.id.clone()];
+        (ids.clone(), if unread { ids } else { vec![] })
+    };
+    assert_eq!(known(&root), there(false));
+
+    let record = folder.join(ITEM_FILE);
+    fs::write(&record, "{ cut").unwrap();
+    assert_eq!(known(&root), there(true), "a record that can't be read");
+    fs::remove_file(&record).unwrap();
+    assert_eq!(known(&root), there(true), "files and no record");
+    let files = folder.join(FILES_DIR);
+    fs::remove_dir_all(&files).unwrap();
+    fs::write(&files, "").unwrap();
+    assert_eq!(known(&root), there(true), "files that can't be listed");
+    fs::remove_file(&files).unwrap();
+    assert_eq!(known(&root), none(), "nothing in it");
+    fs::create_dir(&files).unwrap();
+    assert_eq!(known(&root), none(), "no files in it");
+    fs::write(&record, "{ cut").unwrap();
+    assert_eq!(
+        known(&root),
+        there(true),
+        "only a record that can't be read"
+    );
+
+    // What isn't an item's folder is no item.
+    fs::remove_dir_all(&folder).unwrap();
+    fs::write(&folder, "").unwrap();
+    fs::create_dir_all(trash_root(&root).join("not.an.item/files/chronicle")).unwrap();
+    assert_eq!(known(&root), none());
+    fs::remove_dir_all(trash_root(&root)).unwrap();
+    fs::write(trash_root(&root), "").unwrap();
+    assert!(backup_erase::in_trash(&root).is_err());
+}

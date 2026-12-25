@@ -1289,3 +1289,59 @@ fn an_original_leaves_an_upload_it_shared_and_the_other_stays_whole() {
         );
     }
 }
+
+/// An original waits in the trash with a record that can't be read, and its
+/// recording is erased with its backups. What the backups have of the original
+/// inside its own item stays, by stock restic too; what they had of it in the
+/// recording's folder goes. An item that isn't in the trash any more keeps
+/// nothing.
+#[test]
+#[ignore = "requires native restic, its erase helper and rclone; see the module doc"]
+fn an_unread_original_in_the_trash_stays_in_the_backups_when_its_recording_goes() {
+    for still_there in [true, false] {
+        let fixture = Fixture::new();
+        fixture.backup();
+        let original = solstone_core_retention::original_trash::trash_originals(
+            &fixture.journal,
+            &solstone_core_retention::receipt::Target {
+                day: DAY.into(),
+                stream: STREAM.into(),
+                dir: ERASED.into(),
+            },
+            vec!["audio.m4a".into()],
+            Action::OriginalsRelease,
+            web(),
+        )
+        .unwrap()
+        .id;
+        let folder = format!(".trash/{original}");
+        let copy = format!("{folder}/files/{}/audio.m4a", segment_rel(ERASED));
+        let saved = fixture.backup();
+        let held = Path::new(&copy).parent().unwrap().to_str().unwrap();
+        let pieces = fixture.pieces(&saved, held);
+        assert!(!pieces.is_empty());
+
+        let recording = delete(&fixture.journal, ERASED);
+        fs::write(fixture.journal.join(&folder).join("item.json"), "{ cut").unwrap();
+        if !still_there {
+            fs::remove_dir_all(fixture.journal.join(&folder)).unwrap();
+        }
+        erase(&fixture.journal, &recording, true);
+        let removes = BucketSays { versioning: "" };
+        let services = fixture.services_with(&removes);
+        let report = solstone_core_offload::backup_erase::run(&fixture.journal, &services);
+        let wanted = if still_there { (0, 1) } else { (1, 0) };
+        assert_eq!((report.removed, report.partly), wanted, "{report:?}");
+        assert_eq!(
+            solstone_core_trash::backup_erase::pending(&fixture.journal),
+            (vec![], vec![]),
+            "nothing waits for the item"
+        );
+
+        assert_eq!(fixture.listed_anywhere(&copy), still_there);
+        assert_eq!(fixture.stored_copies(&pieces) > 0, still_there);
+        assert!(!fixture.listed_anywhere(&format!("{}/audio.jsonl", segment_rel(ERASED))));
+        assert!(!fixture.listed_anywhere(&format!("{}/audio.m4a", segment_rel(ERASED))));
+        assert!(fixture.listed_anywhere(&format!("{}/audio.m4a", segment_rel(KEPT))));
+    }
+}

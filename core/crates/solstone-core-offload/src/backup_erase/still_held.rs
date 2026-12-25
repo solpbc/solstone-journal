@@ -30,7 +30,7 @@ use solstone_core_backup_runtime::erase_paths::{Destination, has_tag, this_compu
 use solstone_core_retention::content::JournalMedia;
 use solstone_core_retention::restore_intent::in_a_restores_folder;
 use solstone_core_retention::{ContentName, MediaClassifier as _};
-use solstone_core_trash::backup_erase::Entry;
+use solstone_core_trash::backup_erase::{Entry, path_in_trash};
 
 use super::Recording;
 use crate::ledger::set_aside;
@@ -553,6 +553,72 @@ impl Record {
         }
         Ok(record)
     }
+}
+
+/// The entries whose paths a backup also has inside one of these items, which are
+/// still in the trash and don't say what they are.
+pub(super) fn in_an_unread_item(
+    services: &BackupServices<'_>,
+    destination: &Destination,
+    roots: &[String],
+    entries: &[&Entry],
+    unread: &[String],
+) -> Result<BTreeSet<String>, &'static str> {
+    let mut places: BTreeMap<String, BTreeSet<&str>> = BTreeMap::new();
+    for (entry, path) in entries.iter().flat_map(|entry| {
+        entry
+            .paths
+            .iter()
+            .map(move |path| (entry.id.as_str(), path))
+    }) {
+        for item in unread {
+            let place = path_in_trash(item, path);
+            for root in roots {
+                places
+                    .entry(format!("{root}/{place}"))
+                    .or_default()
+                    .insert(entry);
+            }
+        }
+    }
+    // Each path by itself: an item can hold far more than was erased. What a
+    // pattern gives a meaning matches any one character, and the answer is
+    // compared with the path itself.
+    let patterns: Vec<String> = places
+        .keys()
+        .map(|place| place.replace(['*', '?', '[', ']', '\\'], "?"))
+        .collect();
+    let mut held = BTreeSet::new();
+    for patterns in by_length(&patterns) {
+        let rows = destination
+            .files_matching(services, patterns)
+            .map_err(|_| "offline")?;
+        for (_, file) in matches(&rows)? {
+            let path = file.get("path").and_then(Value::as_str).ok_or("offline")?;
+            held.extend(
+                places
+                    .get(path)
+                    .into_iter()
+                    .flatten()
+                    .map(|id| (*id).to_owned()),
+            );
+        }
+    }
+    Ok(held)
+}
+
+/// Runs of patterns short enough for one command line everywhere.
+fn by_length(patterns: &[String]) -> impl Iterator<Item = &[String]> {
+    const LONGEST: usize = 16_000;
+    let mut length = 0;
+    patterns.chunk_by(move |_, next| {
+        length += next.len();
+        let fits = length < LONGEST;
+        if !fits {
+            length = 0;
+        }
+        fits
+    })
 }
 
 /// Each file a search found, with the backup that holds it.

@@ -111,6 +111,8 @@ impl ToolRunner for StandIn {
             .iter()
             .map(|word| word.to_str().unwrap().to_owned())
             .collect();
+        let length: usize = words.iter().map(|word| word.len() + 1).sum();
+        assert!(length < 32_000, "Windows starts nothing longer: {length}");
         let has = |word: &str| words.iter().any(|have| have == word);
         let after =
             |word: &str| words[words.iter().position(|have| have == word).unwrap() + 1].clone();
@@ -130,8 +132,13 @@ impl ToolRunner for StandIn {
                 json!({"schema": 1, "targets": pieces, "entries": {"t1": pieces}}).to_string(),
             )
             .unwrap();
+            let request = self.requests.borrow().last().unwrap().clone();
+            let (in_trash, elsewhere): (Vec<_>, Vec<_>) = self
+                .uses
+                .iter()
+                .partition(|(_, path, _)| still_in_trash(&request, path));
             let all_taken = !self.uses.is_empty()
-                && self.uses.iter().all(|(snapshot, path, _)| {
+                && elsewhere.iter().all(|(snapshot, path, _)| {
                     let requests = self.requests.borrow();
                     requests
                         .iter()
@@ -146,7 +153,7 @@ impl ToolRunner for StandIn {
             };
             json!({"ok": true, "snapshots_rewritten": [], "unmatched_keys": [],
                    "entries": {"t1": {"snapshots": u8::from(!self.in_no_backup), "files": 1, "in_use_kept": in_use,
-                                      "in_use_trash": 0, "elsewhere": self.elsewhere}}})
+                                      "in_use_trash": in_trash.len(), "elsewhere": self.elsewhere}}})
             .to_string()
         } else if !self.broken.is_empty() && has(self.broken) {
             return Ok(ToolOutput {
@@ -186,6 +193,27 @@ impl ToolRunner for StandIn {
                 };
                 let asked_for = self.records.iter().filter(|(_, path, _)| asked(path));
                 Self::rows(asked_for.map(|(s, path, _)| (*s, path.clone())))
+            } else if words.iter().any(|word| word.contains("/.trash/")) {
+                // A folder or file that matches, and everything below it.
+                let asked = |path: &str| {
+                    words.iter().any(|word| {
+                        path.starts_with('/')
+                            && word.split('/').count() <= path.split('/').count()
+                            && word.split('/').zip(path.split('/')).all(|(word, name)| {
+                                word.chars().count() == name.chars().count()
+                                    && word
+                                        .chars()
+                                        .zip(name.chars())
+                                        .all(|(a, b)| a == '?' || (a == b && a != '['))
+                            })
+                    })
+                };
+                let places = self.uses.iter().flat_map(|(snapshot, path, _)| {
+                    let ends = path.match_indices('/').map(|(at, _)| at);
+                    ends.chain([path.len()])
+                        .map(move |end| (*snapshot, path[..end].to_owned()))
+                });
+                Self::rows(places.filter(|(_, path)| asked(path)))
             } else {
                 // Only what was asked for: a file in the import's own folder, or
                 // one folder further in.
@@ -243,13 +271,29 @@ fn takes(request: &Value, snapshot: char, path: &str) -> bool {
         .iter()
         .any(|target| target["path"] == json!(path))
         || rows(&request["roots"]).iter().any(|root| {
+            if still_in_trash(request, path) {
+                return false;
+            }
             let Some(path) = path.strip_prefix(&format!("{}/", root.as_str().unwrap())) else {
                 return false;
             };
+            // An earlier copy, at the same path inside an item's own files.
+            let path = path
+                .strip_prefix(".trash/")
+                .and_then(|path| path.split_once("/files/"))
+                .map_or(path, |(_, path)| path);
             rows(&request["targets"])
                 .iter()
                 .any(|target| within(path, target["path"].as_str().unwrap()))
         })
+}
+
+/// Whether the helper was told that the item this copy is in is still there.
+fn still_in_trash(request: &Value, path: &str) -> bool {
+    path.split_once("/.trash/").is_some_and(|(_, path)| {
+        let live = request["trash"]["live"].as_array().unwrap();
+        live.contains(&json!(path.split('/').next()))
+    })
 }
 
 struct Case {
@@ -1261,4 +1305,168 @@ fn erasing_a_whole_recording_takes_every_upload_of_it() {
         assert!(requests.iter().any(|asked| takes(asked, 'c', STAGED)));
         assert_eq!(case.outcome().as_deref(), Some("BackupErase"));
     }
+}
+
+/// An item whose record can't be read is still in the trash, and its backup may
+/// be all that can bring it back. So an erase of something else leaves its copy
+/// there, goes on, and doesn't say that everything went.
+#[test]
+fn an_unread_item_in_the_trash_keeps_its_copy_and_holds_nothing_up() {
+    const ITEM: &str = "20261110T000000000Z-0000abcd";
+    const OTHER: &str = "chronicle/20261101/macbook/091000_300/audio.m4a";
+    const NAMED: &str = "chronicle/20261101/macbook/090000_300/audio [1].m4a";
+    let mut wrong = Vec::new();
+    for (name, item, record, files, held, stays, wanted) in [
+        (
+            "a record cut short",
+            ITEM,
+            true,
+            true,
+            Some(ORIGINAL),
+            true,
+            "BackupErasePartly",
+        ),
+        (
+            "no record",
+            ITEM,
+            false,
+            true,
+            Some(ORIGINAL),
+            true,
+            "BackupErasePartly",
+        ),
+        (
+            "only a record",
+            ITEM,
+            true,
+            false,
+            Some(ORIGINAL),
+            true,
+            "BackupErasePartly",
+        ),
+        (
+            "a name with a pattern in it",
+            ITEM,
+            true,
+            true,
+            Some(NAMED),
+            true,
+            "BackupErasePartly",
+        ),
+        (
+            "of another recording",
+            ITEM,
+            true,
+            true,
+            Some(OTHER),
+            true,
+            "BackupEraseShared",
+        ),
+        ("in no backup", ITEM, true, true, None, true, "BackupErase"),
+        (
+            "a folder with nothing in it",
+            ITEM,
+            false,
+            false,
+            Some(ORIGINAL),
+            false,
+            "BackupErase",
+        ),
+        (
+            "the erased item itself",
+            "t1",
+            true,
+            true,
+            Some(ORIGINAL),
+            false,
+            "BackupErase",
+        ),
+    ] {
+        let mut case = Case::new();
+        if held == Some(NAMED) {
+            case.erased(NAMED);
+        }
+        let folder = format!(".trash/{item}");
+        fs::create_dir_all(case.journal().join(&folder)).unwrap();
+        if record {
+            case.write(&format!("{folder}/item.json"), "{ cut");
+        }
+        let copy = format!("{folder}/files/{}", held.unwrap_or(ORIGINAL));
+        if files {
+            case.write(&copy, SOUND);
+        }
+        // The backup has it from before it was deleted too, where it was.
+        let before = held.filter(|_| held != Some(OTHER)).unwrap_or(ORIGINAL);
+        case.also_at(before);
+        if held.is_some() {
+            case.also_at(&copy);
+        }
+        case.run();
+        let got = (
+            case.asked_for(before),
+            held.is_some() && !case.asked_for(&copy),
+            case.outcome(),
+            case.waits(),
+        );
+        let want = (true, held.is_some() && stays, Some(wanted.to_owned()), None);
+        if got != want {
+            wrong.push(format!("{name}: {got:?}"));
+        }
+        let why = (wanted == "BackupErasePartly").then(|| "unnamed_archive".to_owned());
+        assert_eq!(status(&case.journal()).reason, why, "{name}");
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+/// A name can have characters in it that a search gives a meaning. Another file
+/// that it finds that way isn't what was erased.
+#[test]
+fn a_copy_of_another_name_in_an_unread_item_is_not_of_what_was_erased() {
+    const ITEM: &str = ".trash/20261110T000000000Z-0000abcd";
+    const ERASED: &str = "chronicle/20261101/macbook/090000_300/audio [1].m4a";
+    const ALIKE: &str = "chronicle/20261101/macbook/090000_300/audio (1).m4a";
+    let mut case = Case::new();
+    case.erased(ERASED);
+    case.write(&format!("{ITEM}/item.json"), "{ cut");
+    case.also_at(ERASED);
+    case.also_at(&format!("{ITEM}/files/{ALIKE}"));
+    case.run();
+    assert_eq!(case.outcome().as_deref(), Some("BackupEraseShared"));
+    assert_eq!(status(&case.journal()).reason, None);
+}
+
+/// An import can be made of thousands of recordings, and each is looked for.
+#[test]
+fn an_erase_of_many_paths_is_looked_for_whole() {
+    const ITEM: &str = ".trash/20261110T000000000Z-0000abcd";
+    let mut case = Case::new();
+    let paths: Vec<String> = (0..1_000).map(|n| format!("{PATH}_{n:03}")).collect();
+    let file = case.journal().join(backup_erase::DIR).join("t1.json");
+    let mut entry: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+    entry["paths"] = json!(paths);
+    fs::write(file, entry.to_string()).unwrap();
+    case.write(&format!("{ITEM}/item.json"), "{ cut");
+    case.also_at(&format!("{ITEM}/files/{}/audio.m4a", paths[999]));
+    case.run();
+    assert_eq!(case.outcome().as_deref(), Some("BackupErasePartly"));
+}
+
+/// Whether a backup has the erased thing in an unread item is never guessed,
+/// and a trash that can't be listed is never an empty one.
+#[test]
+fn what_the_trash_and_the_backups_still_have_is_never_guessed() {
+    const RECORD: &str = ".trash/20261110T000000000Z-0000abcd/item.json";
+    let mut case = Case::new();
+    case.write(RECORD, "{ cut");
+    case.also_at(ORIGINAL);
+    case.storage.broken = "find";
+    case.run();
+    assert_eq!(case.waits().as_deref(), Some("offline"));
+
+    let case = Case::new();
+    case.write(".trash", "");
+    case.run();
+    assert!(case.requests().is_empty(), "the helper wasn't asked");
+    assert_eq!(status(&case.journal()).state, "waiting");
+    assert_eq!(backup_erase::pending(&case.journal()).0.len(), 1);
 }

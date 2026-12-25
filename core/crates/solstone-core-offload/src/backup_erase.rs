@@ -648,7 +648,7 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
         );
         return report;
     };
-    let Ok(in_trash) = solstone_core_trash::ids(journal) else {
+    let Ok(in_trash) = backup_erase::in_trash(journal) else {
         finish(journal, status, "waiting", Some("error"), true, &mut report);
         return report;
     };
@@ -781,10 +781,13 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
         return report;
     }
     let ours: BTreeSet<&str> = live.iter().map(|entry| entry.id.as_str()).collect();
-    let live_trash: Vec<String> = in_trash
-        .into_iter()
-        .filter(|id| !ours.contains(id.as_str()))
-        .collect();
+    let not_ours = |ids: Vec<String>| -> Vec<String> {
+        ids.into_iter()
+            .filter(|id| !ours.contains(id.as_str()))
+            .collect()
+    };
+    let live_trash = not_ours(in_trash.ids);
+    let unread_trash = not_ours(in_trash.unread);
     // The journal's place now, and the places setup restores recorded it at
     // before: a restored journal is the same journal, so all of them hold
     // its own backups.
@@ -1004,6 +1007,21 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
         Ok(held) => found.left.extend(held),
         Err(reason) => unsettled.extend(may_hold.into_keys().map(|entry| (entry, reason))),
     }
+    // The helper leaves the copies of an item still in the trash. When its record
+    // can't be read, nothing here can say they aren't of what was erased.
+    let in_unread = match still_held::in_an_unread_item(
+        services,
+        &destination,
+        &roots,
+        &runnable,
+        &unread_trash,
+    ) {
+        Ok(held) => held,
+        Err(reason) => {
+            unsettled.extend(runnable.iter().map(|entry| (entry.id.clone(), reason)));
+            BTreeSet::new()
+        }
+    };
     if let Some(keys) = result.get("unmatched_keys").and_then(Value::as_array)
         && !keys.is_empty()
     {
@@ -1093,6 +1111,7 @@ pub fn run(journal: &Path, services: &BackupServices<'_>) -> Report {
             );
             continue;
         }
+        let unnamed_archive = unnamed_archive || in_unread.contains(&entry.id);
         let uploaded_zip = zips.contains(&entry.id);
         let shared = count(&result, entry, "in_use_kept") + count(&result, entry, "in_use_trash");
         let left_alone = legacy.contains(&entry.id);

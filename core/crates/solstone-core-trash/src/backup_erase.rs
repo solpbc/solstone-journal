@@ -21,7 +21,7 @@ use solstone_core_journal_io::entry::sync_dir;
 use solstone_core_removals::{Surface, Unit};
 use solstone_core_time::{Precision, utc_z};
 
-use crate::{Item, TRASH_DIR, TrashError};
+use crate::{FILES_DIR, Item, TRASH_DIR, TrashError};
 
 /// The folder, relative to the journal.
 pub const DIR: &str = "health/backup-erase";
@@ -204,6 +204,47 @@ fn keep_with_item(journal: &Path, item: &Item, entry: &mut Entry) {
             entry.set_aside.insert(name.to_owned());
         }
     }
+}
+
+/// The items that still sit in the trash, by their folders. A backup's copy of
+/// one of them isn't an earlier copy that an erase of something else may take.
+#[derive(Debug, Default, Eq, PartialEq)]
+pub struct InTrash {
+    pub ids: Vec<String>,
+    /// Those of them with no record that says what they are.
+    pub unread: Vec<String>,
+}
+
+/// Every item still in the trash, one whose record can't be read too. A folder
+/// with neither a record nor files holds nothing: a detach stopped before its
+/// first move, or an erase after its last. A trash that can't be listed is an
+/// error, never an empty one.
+pub fn in_trash(journal: &Path) -> Result<InTrash, TrashError> {
+    let mut found = InTrash::default();
+    let root = crate::trash_root(journal);
+    for id in names_in(&root).map_err(|error| TrashError::Io(error.to_string()))? {
+        let folder = root.join(&id);
+        if !crate::valid_id(&id)
+            || std::fs::symlink_metadata(&folder).is_ok_and(|entry| !entry.is_dir())
+        {
+            continue;
+        }
+        match crate::read_item(journal, &id) {
+            Ok(Some(_)) => {}
+            Ok(None) if names_in(&folder.join(FILES_DIR)).is_ok_and(|files| files.is_empty()) => {
+                continue;
+            }
+            _ => found.unread.push(id.clone()),
+        }
+        found.ids.push(id);
+    }
+    Ok(found)
+}
+
+/// Where a backup of the journal has what item `id` held at `path`, relative to
+/// the journal.
+pub fn path_in_trash(id: &str, path: &str) -> String {
+    format!("{TRASH_DIR}/{id}/{FILES_DIR}/{path}")
 }
 
 /// The names in a folder, or none when it isn't there.
