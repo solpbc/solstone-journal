@@ -81,6 +81,71 @@ fn category_label(locale: &str, name: &str, metadata: &Value) -> Value {
         .unwrap_or_else(|| json!(name))
 }
 
+const MAX_REDACT_RULES: usize = 50;
+const TOO_MANY_RULES: &str =
+    "journal.window.settings.vision.detail.redact.may.contain.at.most.rules";
+const RULE_UNFIT: &str =
+    "journal.window.settings.vision.detail.each.redact.rule.must.be.characters";
+const RULES_NOT_A_LIST: &str = "journal.window.settings.vision.detail.redact.must.be.a.list.of";
+
+// Characters, not bytes, so a rule can be as long in any script.
+fn redact_rule_fits(rule: &str) -> bool {
+    rule.chars().count() <= 200
+}
+
+/// One rule added (`to`), taken out (`from`), or changed (both).
+struct RedactChange<'a> {
+    from: Option<&'a str>,
+    to: Option<&'a str>,
+}
+
+impl<'a> RedactChange<'a> {
+    fn read(sent: &'a Value) -> Option<Self> {
+        let side = |name| match sent.get(name)? {
+            Value::Null => Some(None),
+            Value::String(rule) => Some(Some(rule.as_str())),
+            _ => None,
+        };
+        let change = Self {
+            from: side("from")?,
+            to: side("to")?,
+        };
+        let fits = change.to.map_or(change.from.is_some(), |rule| {
+            !rule.trim().is_empty() && redact_rule_fits(rule)
+        });
+        fits.then_some(change)
+    }
+
+    /// The list on disk with this change made, or why it can't be. Made twice,
+    /// it changes nothing more. `to` is in it even when `from` has gone: a rule
+    /// too many is better than one that was typed and lost.
+    fn make(&self, held: Option<&Value>) -> Result<Vec<Value>, &'static str> {
+        let rules = match held {
+            None | Some(Value::Null) => &[][..],
+            Some(Value::Array(rules)) => rules,
+            Some(_) => return Err(RULES_NOT_A_LIST),
+        };
+        let at = |side: Option<&str>| {
+            rules
+                .iter()
+                .position(|rule| side.is_some() && rule.as_str() == side)
+        };
+        let stays = |rule: &&Value| {
+            rule.as_str()
+                .is_none_or(|rule| Some(rule) != self.from && Some(rule) != self.to)
+        };
+        let mut made: Vec<Value> = rules.iter().filter(stays).cloned().collect();
+        if let Some(to) = self.to {
+            let place = at(self.from).or_else(|| at(self.to)).unwrap_or(rules.len());
+            made.insert(rules[..place].iter().filter(stays).count(), Value::from(to));
+        }
+        if made.len() > MAX_REDACT_RULES && made.len() > rules.len() {
+            return Err(TOO_MANY_RULES);
+        }
+        Ok(made)
+    }
+}
+
 pub async fn update(
     locale: &str,
     journal_root: PathBuf,
@@ -109,10 +174,10 @@ pub async fn update(
     }
     let redact = match request.get("redact") {
         Some(Value::Array(values))
-            if values.len() <= 50
+            if values.len() <= MAX_REDACT_RULES
                 && values
                     .iter()
-                    .all(|value| value.as_str().is_some_and(|value| value.len() <= 200)) =>
+                    .all(|value| value.as_str().is_some_and(redact_rule_fits)) =>
         {
             Some(
                 values
@@ -123,33 +188,16 @@ pub async fn update(
                     .collect::<Vec<_>>(),
             )
         }
-        Some(Value::Array(values)) if values.len() > 50 => {
-            return invalid_config_value(
-                locale,
-                text(
-                    locale,
-                    "journal.window.settings.vision.detail.redact.may.contain.at.most.rules",
-                ),
-            );
+        Some(Value::Array(values)) if values.len() > MAX_REDACT_RULES => {
+            return invalid_config_value(locale, text(locale, TOO_MANY_RULES));
         }
-        Some(Value::Array(_)) => {
-            return invalid_config_value(
-                locale,
-                text(
-                    locale,
-                    "journal.window.settings.vision.detail.each.redact.rule.must.be.characters",
-                ),
-            );
-        }
-        Some(_) => {
-            return invalid_config_value(
-                locale,
-                text(
-                    locale,
-                    "journal.window.settings.vision.detail.redact.must.be.a.list.of",
-                ),
-            );
-        }
+        Some(Value::Array(_)) => return invalid_config_value(locale, text(locale, RULE_UNFIT)),
+        Some(_) => return invalid_config_value(locale, text(locale, RULES_NOT_A_LIST)),
+        None => None,
+    };
+    let redact_change = match request.get("redact_change").map(RedactChange::read) {
+        Some(Some(change)) if redact.is_none() => Some(change),
+        Some(_) => return invalid_config_value(locale, text(locale, RULE_UNFIT)),
         None => None,
     };
     let registry = solstone_core_describe_categories::category_registry();
@@ -218,7 +266,28 @@ pub async fn update(
             }
         }
     }
+    let mut refused = None;
     let result = mutate_journal_config(&journal_root, lock_options, |config| {
+        // Made from the list as it is now, under the lock: a change sent from an
+        // older copy of it can't undo another one.
+        let made = redact_change.as_ref().map(|change| {
+            change.make(
+                config
+                    .get("describe")
+                    .and_then(|describe| describe.get("redact")),
+            )
+        });
+        let redact = match made {
+            Some(Ok(rules)) => Some(rules),
+            Some(Err(reason)) => {
+                refused = Some(reason);
+                return JournalConfigMutation {
+                    changed: false,
+                    value: Map::new(),
+                };
+            }
+            None => redact.clone(),
+        };
         let describe = config
             .entry("describe".to_owned())
             .or_insert_with(|| Value::Object(Map::new()));
@@ -243,9 +312,11 @@ pub async fn update(
         if let Some(redact) = &redact {
             let value = Value::Array(redact.clone());
             if describe.get("redact") != Some(&value) {
+                // The log is searchable text: how many there are, not what they say.
+                let old = describe.get("redact").and_then(Value::as_array);
                 changed_fields.insert(
                     "redact".to_owned(),
-                    json!({"old": describe.get("redact"), "new": value}),
+                    json!({"old": old.map_or(0, Vec::len), "new": redact.len()}),
                 );
                 changed = true;
             }
@@ -287,6 +358,9 @@ pub async fn update(
             value: changed_fields,
         }
     });
+    if let Some(reason) = refused {
+        return invalid_config_value(locale, text(locale, reason));
+    }
     match result {
         Ok(transaction) => {
             if !transaction.value.is_empty()
@@ -313,7 +387,213 @@ pub async fn update(
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+
+    use axum::{
+        body::{Body, to_bytes},
+        http::Request,
+    };
+    use serde_json::{Value, json};
     use solstone_core_convey_http::window_catalog::screen_category_label;
+    use tower::ServiceExt;
+
+    async fn put(root: &Path, body: Value) -> (u16, Value) {
+        let request = Request::put("/app/settings/api/vision")
+            .header("content-type", "application/json")
+            .body(Body::from(body.to_string()))
+            .expect("request");
+        let response = crate::test_support::shell_router(root)
+            .oneshot(request)
+            .await
+            .expect("response");
+        let status = response.status().as_u16();
+        let bytes = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("body");
+        (status, serde_json::from_slice(&bytes).expect("json"))
+    }
+
+    fn config(root: &Path) -> Value {
+        let bytes = std::fs::read(root.join("config/journal.json")).expect("config");
+        serde_json::from_slice(&bytes).expect("json")
+    }
+
+    fn action_log(root: &Path) -> String {
+        let Ok(days) = std::fs::read_dir(root.join("config/actions")) else {
+            return String::new();
+        };
+        days.map(|day| std::fs::read_to_string(day.expect("day").path()).expect("log"))
+            .collect()
+    }
+
+    // A journal whose list is this one, whether or not it could be sent.
+    fn with_rules(rules: Value) -> tempfile::TempDir {
+        let root = crate::test_support::phase_root("rich");
+        let mut config = config(root.path());
+        config["describe"]["redact"] = rules;
+        let path = root.path().join("config/journal.json");
+        std::fs::write(path, config.to_string()).expect("config");
+        root
+    }
+
+    fn many(count: usize) -> Vec<String> {
+        (0..count).map(|n| format!("rule {n}")).collect()
+    }
+
+    #[tokio::test]
+    async fn one_rule_is_changed_in_the_list_the_journal_has() {
+        let long = "a".repeat(300);
+        for (rules, from, to, made) in [
+            // Added, changed in its place, and taken out.
+            (json!(["a", "b"]), None, Some("c"), json!(["a", "b", "c"])),
+            (
+                json!(["a", "b", "c"]),
+                Some("b"),
+                Some("d"),
+                json!(["a", "d", "c"]),
+            ),
+            (json!(["a", "b", "c"]), Some("b"), None, json!(["a", "c"])),
+            (Value::Null, None, Some("a"), json!(["a"])),
+            // One that has gone meanwhile: the new words are kept all the same.
+            (json!(["a"]), Some("gone"), Some("c"), json!(["a", "c"])),
+            (json!(["a"]), Some("gone"), None, json!(["a"])),
+            // Equal rules are one rule.
+            (json!(["a", "b"]), None, Some("a"), json!(["a", "b"])),
+            (
+                json!(["a", "b", "c"]),
+                Some("c"),
+                Some("a"),
+                json!(["b", "a"]),
+            ),
+            (json!(["a", "b", "a"]), Some("a"), None, json!(["b"])),
+            (
+                json!(["a", "b", "a"]),
+                Some("a"),
+                Some("c"),
+                json!(["c", "b"]),
+            ),
+            // One that is too long to be sent can still be changed or taken out.
+            (
+                json!([long, "b"]),
+                Some(&long),
+                Some("a"),
+                json!(["a", "b"]),
+            ),
+            (json!([long, "b"]), Some(&long), None, json!(["b"])),
+        ] {
+            let root = with_rules(rules.clone());
+            let mut expected = config(root.path());
+            // The second time, as a browser can send it, changes nothing more.
+            for _ in 0..2 {
+                let sent = json!({"redact_change": {"from": from, "to": to}});
+                let (status, reply) = put(root.path(), sent).await;
+                assert_eq!(
+                    (status, &reply["redact"]),
+                    (200, &made),
+                    "{rules} {from:?} {to:?}"
+                );
+            }
+            expected["describe"]["redact"] = made;
+            assert_eq!(config(root.path()), expected);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_list_past_the_limit_can_be_changed_but_not_grow() {
+        let root = with_rules(json!(many(52)));
+        for (from, to, status, count) in [
+            (None, Some("one more"), 400, 52),
+            (Some("rule 0"), Some("other words"), 200, 52),
+            (Some("rule 1"), None, 200, 51),
+        ] {
+            let sent = json!({"redact_change": {"from": from, "to": to}});
+            assert_eq!(put(root.path(), sent).await.0, status, "{from:?} {to:?}");
+            let kept = &config(root.path())["describe"]["redact"];
+            assert_eq!(kept.as_array().map(Vec::len), Some(count));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_rule_change_that_cannot_be_kept_is_refused_and_writes_nothing() {
+        let file = |root: &Path| std::fs::read(root.join("config/journal.json")).expect("config");
+        let full = json!(many(50));
+        let change = |sent: Value| json!({"redact_change": sent});
+        for (rules, sent) in [
+            (&full, change(json!({"from": null, "to": "one more"}))),
+            (&full, change(json!({"from": "gone", "to": "one more"}))),
+            (
+                &full,
+                change(json!({"from": "rule 0", "to": "界".repeat(201)})),
+            ),
+            (&full, change(json!({"from": "rule 0", "to": "  "}))),
+            (&full, change(json!({"from": null, "to": null}))),
+            // A side left out isn't a rule to take out.
+            (&full, change(json!({"from": "rule 0"}))),
+            (&full, change(json!({"to": "rule 0"}))),
+            (&full, change(json!({"from": 1, "to": "x"}))),
+            (&full, change(json!({"from": "rule 0", "to": ["x"]}))),
+            (&full, change(json!("rule 0"))),
+            (&full, change(Value::Null)),
+            (
+                &full,
+                json!({"redact": [], "redact_change": {"from": "rule 0", "to": null}}),
+            ),
+            (
+                &json!("not a list"),
+                change(json!({"from": null, "to": "a"})),
+            ),
+        ] {
+            let root = with_rules(rules.clone());
+            let before = file(root.path());
+            assert_eq!(put(root.path(), sent.clone()).await.0, 400, "{sent}");
+            assert_eq!(file(root.path()), before, "{sent}");
+            assert_eq!(action_log(root.path()), "", "{sent}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_rule_is_as_long_in_any_script() {
+        let long = "界".repeat(200);
+        for sent in [
+            json!({"redact_change": {"from": null, "to": long}}),
+            json!({"redact": [long]}),
+        ] {
+            let root = with_rules(json!([]));
+            let (status, reply) = put(root.path(), sent).await;
+            assert_eq!((status, &reply["redact"]), (200, &json!([long])));
+        }
+    }
+
+    // The log is searchable text, and a rule can name what it leaves out.
+    #[tokio::test]
+    async fn the_action_log_says_that_rules_changed_and_not_what_they_say() {
+        let root = with_rules(json!(["quartz", "saffron"]));
+        for sent in [
+            json!({"redact_change": {"from": null, "to": "walnut"}}),
+            json!({"redact_change": {"from": "quartz", "to": null}}),
+            json!({"redact": ["walnut"]}),
+        ] {
+            assert_eq!(put(root.path(), sent).await.0, 200);
+        }
+        let log = action_log(root.path());
+        let counts: Vec<Value> = log
+            .lines()
+            .map(|line| serde_json::from_str::<Value>(line).expect("entry"))
+            .map(|entry| entry["params"]["changed_fields"]["redact"].clone())
+            .collect();
+        assert_eq!(
+            counts,
+            [
+                json!({"old": 2, "new": 3}),
+                json!({"old": 3, "new": 2}),
+                json!({"old": 2, "new": 1})
+            ],
+            "{log}"
+        );
+        for rule in ["quartz", "saffron", "walnut"] {
+            assert!(!log.contains(rule), "{log}");
+        }
+    }
 
     #[test]
     fn every_screen_category_has_a_catalog_label() {

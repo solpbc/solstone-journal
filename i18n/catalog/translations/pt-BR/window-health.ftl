@@ -407,7 +407,7 @@ journal.window.export.transfer.pause = pausar
 
 journal.window.export.transfer.paused.body = { $done } de { $total } salvos até agora. seu progresso fica guardado neste dispositivo e vai continuar de onde parou.
 
-journal.window.export.transfer.paused.disconnected = conexão com seu diário perdida. a transferência será retomada assim que reconectar.
+journal.window.export.transfer.paused.disconnected = a conexão com seu diário foi perdida. quando ela voltar, escolha "retomar transferência".
 
 journal.window.export.transfer.paused.relay = passou a usar o retransmissor. transferências grandes demoram mais fora da sua rede local.
 

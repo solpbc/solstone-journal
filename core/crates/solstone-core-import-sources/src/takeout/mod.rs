@@ -14,6 +14,7 @@ use crate::nofollow_open::open_regular_file;
 pub mod keep;
 pub mod keep_plan;
 pub mod plan;
+pub mod youtube;
 
 const MAX_ARCHIVE: u64 = 4 * 1024 * 1024 * 1024;
 const MAX_EXPANDED: u64 = 8 * 1024 * 1024 * 1024;

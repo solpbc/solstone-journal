@@ -28454,7 +28454,7 @@ journal.window.export.transfer.paused.title = transfer paused
 
 journal.window.export.transfer.paused.body = { $done } of { $total } saved so far. your progress is kept on this device and will pick up where it left off.
 
-journal.window.export.transfer.paused.disconnected = lost connection to your journal. resuming as soon as it reconnects.
+journal.window.export.transfer.paused.disconnected = the connection to your journal was lost. when it's back, choose "resume transfer".
 
 journal.window.export.transfer.paused.relay = switched to relay. large transfers take longer away from your local network.
 

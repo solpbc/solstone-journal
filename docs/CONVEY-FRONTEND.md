@@ -501,6 +501,10 @@ again, and needs no case of its own for a lock. `dropped` always means that the
 view went, or that a newer press took over. The next change of a kind that is
 still in doubt asks first.
 
+The lock also pauses every `audio` and `video` in the document. A view that plays
+from an `Audio` of its own stops it on `sol-dashboard-locked`, and an unlock
+starts nothing.
+
 **Work made of several changes stops at a lock.** `solContinuity.visit()` returns a
 function that answers true until the PIN is needed, and never again after that. Ask
 it before each further change. A lock may have come and gone since the last one, and

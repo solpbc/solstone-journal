@@ -4572,7 +4572,7 @@ journal.window.export.transfer.paused.title = transferencia en pausa
 
 journal.window.export.transfer.paused.body = se guardaron { $done } de { $total }. el avance se conserva en este dispositivo y la transferencia se reanudará desde donde quedó.
 
-journal.window.export.transfer.paused.disconnected = se perdió la conexión con tu diario. se reanudará en cuanto se vuelva a conectar.
+journal.window.export.transfer.paused.disconnected = se perdió la conexión con tu diario. cuando vuelva, elige "reanudar transferencia".
 
 journal.window.export.transfer.paused.relay = la transferencia pasó al servidor de retransmisión. las transferencias grandes tardan más fuera de tu red local.
 

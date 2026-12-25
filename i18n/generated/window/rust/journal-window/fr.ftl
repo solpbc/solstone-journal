@@ -8286,7 +8286,7 @@ m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365 = mett
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e626f6479 = { $done } sur { $total } déjà enregistrés. la progression est conservée sur cet appareil et le transfert reprendra au même point.
 
-m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = connexion à ton journal perdue. reprise dès le rétablissement de la connexion.
+m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e646973636f6e6e6563746564 = la connexion à ton journal a été perdue. quand elle sera rétablie, choisis "reprendre le transfert".
 
 m6a6f75726e616c2e77696e646f772e6578706f72742e7472616e736665722e7061757365642e72656c6179 = passage par le relais. les gros transferts prennent plus de temps hors de ton réseau local.
 

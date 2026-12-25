@@ -15209,6 +15209,8 @@ function renderFacetPhotoHint(entity) {
 }
 // --- end photos of people ---
 
+// The lock pauses only what plays in the document, and a sample's Audio isn't.
+ctx.on(window, 'sol-dashboard-locked', stopVoiceSamplePlayback);
 ctx.onDispose(() => {
   if (entitiesHooks === noticeHooks) entitiesHooks = null;
   noticeHooks = null;
