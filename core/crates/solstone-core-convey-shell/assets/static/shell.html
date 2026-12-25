@@ -333,7 +333,7 @@
         var size = Number(state[side]);
         return size > 0 && size <= 200 ? size : 0;
       });
-      ['--window-top', '--window-start', '--window-end'].forEach(function (name, i) {
+      ['--window-strip', '--window-start', '--window-end'].forEach(function (name, i) {
         root.style.setProperty(name, room[i] + 'px');
       });
       root.toggleAttribute('data-window-top', room[0] > 0);

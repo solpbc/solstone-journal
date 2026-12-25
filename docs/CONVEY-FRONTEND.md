@@ -589,9 +589,10 @@ says nothing, `onScreen` is always true and none of the states below occurs.
 The window then has no title bar. The app says how tall its empty strip is and how
 far down its buttons reach at each side, and nothing in the page can be pressed
 under that strip. Everywhere else, all three numbers are 0 and none of this shows.
-- `--window-top` is the strip's height. `--window-start` and `--window-end` are
-  where the buttons end at the left and at the right. The shell's first script sets
-  them, before the first paint and before a PIN.
+- `--window-top` is where the page starts: below the strip, and below the buttons
+  too where they would lie on it. It is the one a view uses. The app's three numbers
+  are `--window-strip`, `--window-start` (left) and `--window-end` (right). The
+  shell's first script sets them, before the first paint and before a PIN.
 - **Anything a view pins to the top of the window, or lets fill it, takes the strip
   into account:** `top: calc(var(--window-top, 0px) + 16px)`, and
   `100vh - var(--window-top, 0px)` for a height. That goes for sticky headers, side
@@ -602,8 +603,8 @@ under that strip. Everywhere else, all three numbers are 0 and none of this show
   nothing shows behind the buttons as the page scrolls. It is under the side menu
   and every dialog.
 - The app can ask for a view by its number in the side menu. The page keeps the last
-  one asked for until the menu is drawn, the page is unlocked and on screen, and
-  ignores it under a dialog.
+  one asked for until the menu is drawn, the page is unlocked and on screen. It drops
+  it when the window is put away, and ignores one that comes under a dialog.
 - The page tells the app when Escape was of no use to it, so the app can leave full
   screen. A handler that uses Escape needs to do nothing for this: the page counts it
   as used when it was prevented or stopped, or when anything on the page changed.

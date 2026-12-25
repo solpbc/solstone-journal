@@ -579,18 +579,30 @@ fn journal_catalog_assets_are_ascii_compressed_only_and_split_fails_closed() {
     );
 }
 
-// A host opens a page out of sight only when the document itself says it can.
-// It is the build's word, so every form of the document has it and nothing else
-// does. A `304` has no type: the page the host keeps has its own.
+// A host opens a page out of sight, or draws its window buttons over it, only
+// when the document itself says it can. It is the build's word, so every form of
+// the document has it and nothing else does. A `304` has no type: the page the
+// host keeps has its own.
 #[tokio::test]
-async fn every_form_of_the_dashboard_document_says_it_can_be_prepared() {
-    let contract: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../contracts/journal-web-host/continuity.json"
-    ))
-    .unwrap();
-    let name = contract["shellParameter"].as_str().unwrap();
-    let value = contract["shellParameterValue"].as_str().unwrap();
-    let marked = format!("text/html; charset=utf-8; {name}={value}");
+async fn every_form_of_the_dashboard_document_says_what_a_host_can_do_with_it() {
+    let contracts: Vec<serde_json::Value> = [
+        include_str!("../../../../contracts/journal-web-host/continuity.json"),
+        include_str!("../../../../contracts/journal-web-host/window.json"),
+    ]
+    .into_iter()
+    .map(|contract| serde_json::from_str(contract).unwrap())
+    .collect();
+    let names: Vec<&str> = contracts
+        .iter()
+        .map(|contract| contract["shellParameter"].as_str().unwrap())
+        .collect();
+    let marked = contracts.iter().zip(&names).fold(
+        "text/html; charset=utf-8".to_owned(),
+        |marked, (contract, name)| {
+            let value = contract["shellParameterValue"].as_str().unwrap();
+            format!("{marked}; {name}={value}")
+        },
+    );
     let journal = established_journal();
     let app = served(journal.path());
     let says = |headers: &HeaderMap| {
@@ -631,7 +643,9 @@ async fn every_form_of_the_dashboard_document_says_it_can_be_prepared() {
     ] {
         let (_, headers, _) = get(&app, path, &[]).await;
         assert!(
-            says(&headers).iter().all(|value| !value.contains(name)),
+            says(&headers)
+                .iter()
+                .all(|value| names.iter().all(|name| !value.contains(name))),
             "{path}"
         );
     }
@@ -664,7 +678,11 @@ async fn every_form_of_the_dashboard_document_says_it_can_be_prepared() {
     let demo = crate::read_only_router(journal.path().to_owned(), None, vec![]);
     let (status, headers, _) = get(&demo, "/", &[("host", "localhost")]).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
-    assert!(says(&headers).iter().all(|value| !value.contains(name)));
+    assert!(
+        says(&headers)
+            .iter()
+            .all(|value| names.iter().all(|name| !value.contains(name)))
+    );
 }
 
 #[tokio::test]

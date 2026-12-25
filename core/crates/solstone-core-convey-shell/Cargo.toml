@@ -135,6 +135,11 @@ path = "tests/read_resilience_dom.rs"
 name = "continuity_host_dom"
 path = "tests/continuity_host_dom.rs"
 
+# What the page and a desktop app that draws its window buttons say to each other.
+[[test]]
+name = "window_host_dom"
+path = "tests/window_host_dom.rs"
+
 # What a view may say about a change whose reply was lost.
 [[test]]
 name = "writes_dom"

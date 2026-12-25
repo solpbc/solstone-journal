@@ -15,6 +15,8 @@
   let messages = 0;
   let sentMenu = null;
   let asked = null;
+  const onScreen = () => window.solDashboardHost?.onScreen !== false;
+  let wasOnScreen = onScreen();
 
   function send(type, fields) {
     const host = window.solstoneJournalHost;
@@ -51,9 +53,9 @@
   // ---- the side menu, by number
   const menuLinks = () => Array.from(document.querySelectorAll('#app-rail a[data-app-name]')).slice(0, words.menuMax);
   // A press waits for the page to be there to take it, and only the last one.
+  // It can come first and the window after it. Putting the window away ends it.
   function openAsked() {
-    if (asked === null || document.documentElement.hasAttribute('data-dashboard-covered')
-        || window.solDashboardHost?.onScreen === false) return;
+    if (asked === null || document.documentElement.hasAttribute('data-dashboard-covered') || !onScreen()) return;
     const links = menuLinks();
     if (!links.length) return;
     const link = links[asked - 1];
@@ -118,7 +120,11 @@
       }
     });
     window.addEventListener('sol-dashboard-unlocked', openAsked);
-    window.addEventListener('sol-host-state', openAsked);
+    window.addEventListener('sol-host-state', () => {
+      if (wasOnScreen && !onScreen()) asked = null;
+      wasOnScreen = onScreen();
+      openAsked();
+    });
     window.addEventListener('keydown', pressed, true);
   }
 

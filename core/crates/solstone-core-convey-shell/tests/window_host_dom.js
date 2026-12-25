@@ -120,13 +120,25 @@ const cases = {
     p.says({ open: 4 });
     assert.deepStrictEqual(p.pressed, []);
     p.covered = false;
-    p.window.solDashboardHost.onScreen = false;
     p.window.heard('sol-dashboard-unlocked', {});
-    assert.deepStrictEqual(p.pressed, []);
-    p.window.solDashboardHost.onScreen = true;
-    p.window.heard('sol-host-state', {});
-    p.window.heard('sol-host-state', {});
+    p.window.heard('sol-dashboard-unlocked', {});
     assert.deepStrictEqual(p.pressed, ['three']);
+  },
+  'a number asked for before the window shows opens then, and closing the window ends one'() {
+    const p = page({ names: MANY });
+    const shown = value => { p.window.solDashboardHost.onScreen = value; p.window.heard('sol-host-state', {}); };
+    p.covered = true;
+    p.says({ open: 3 });
+    shown(false);
+    p.covered = false;
+    shown(true);
+    assert.deepStrictEqual(p.pressed, []);
+    shown(false);
+    p.says({ open: 2 });
+    shown(false);
+    assert.deepStrictEqual(p.pressed, []);
+    shown(true);
+    assert.deepStrictEqual(p.pressed, ['one']);
   },
   'a number does nothing under a dialog, then or later'() {
     for (const kind of ['dialog', 'nativeDialog']) {

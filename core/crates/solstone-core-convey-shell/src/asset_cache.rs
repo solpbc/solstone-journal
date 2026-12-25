@@ -58,12 +58,13 @@ pub(crate) enum CacheClass {
     Personal,
 }
 
-/// Names a dashboard document whose page can be prepared out of sight. A host
-/// that opens one early stops when the answer lacks it, so a page from an older
-/// build never runs unseen. It is a parameter of the document's type because a
-/// phone's private link passes on only the headers it knows. A `304` carries no
-/// type, and the type of the kept copy stands
-/// (`contracts/journal-web-host/continuity.json`).
+/// Names a dashboard document whose page can be prepared out of sight, and one
+/// that keeps clear of the window buttons a desktop app draws over it. A host
+/// that opens one early stops when the answer lacks the first, so a page from an
+/// older build never runs unseen. They are parameters of the document's type
+/// because a phone's private link passes on only the headers it knows. A `304`
+/// carries no type, and the type of the kept copy stands
+/// (`continuity.json` and `window.json` in `contracts/journal-web-host/`).
 const DOCUMENT_TYPE: &str = "text/html; charset=utf-8; solstone-continuity=1; solstone-window=1";
 
 /// The one policy table.

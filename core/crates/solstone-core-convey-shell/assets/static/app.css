@@ -44,6 +44,8 @@
 /* Keep structural elements stable (no animation) */
 ::view-transition-old(app-rail),
 ::view-transition-new(app-rail),
+::view-transition-old(window-top),
+::view-transition-new(window-top),
 ::view-transition-old(notification-center),
 ::view-transition-new(notification-center),
 ::view-transition-old(status-pane),
@@ -88,9 +90,12 @@ html {
   --status-pane-width: 280px;
   /* A desktop app's empty strip over the top of the page, and how far down its
      window buttons reach at each side. All 0 anywhere else (shell.html). */
-  --window-top: 0px;
+  --window-strip: 0px;
   --window-start: 0px;
   --window-end: 0px;
+  /* Where the page starts below them. The side menu is under the ones at the
+     left, so they count only where there is no side menu. */
+  --window-top: max(var(--window-strip), var(--window-end));
 
   /* Z-index hierarchy (increasing order) */
   --z-bars: 100;          /* Rail and dock */
@@ -176,6 +181,13 @@ input[type="checkbox"], input[type="radio"], input[type="range"] {
 }
 html[data-window-top] #window-top {
   display: block;
+  /* Its own layer while one page fades into the next, over the view's. */
+  view-transition-name: window-top;
+}
+@media print {
+  html[data-window-top] #window-top {
+    display: none;
+  }
 }
 @media (prefers-color-scheme: dark) {
   #window-top {
@@ -977,6 +989,12 @@ html[data-window-top] #app-rail::before {
 
 #app-dock {
   display: none;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --window-top: max(var(--window-strip), var(--window-start), var(--window-end));
+  }
 }
 
 @keyframes badge-pop {
@@ -2432,6 +2450,7 @@ body.presentation-mode::after {
 /* Shared chrome boosts — keep these conservative. The big polish lives
    in the app workspaces (graph, entities, transcripts). */
 body.presentation-mode {
+  --window-top: max(var(--window-strip), var(--window-start), var(--window-end));
   --app-rail-width: 0px;
   --app-dock-height: 0px;
   --app-dock-safe-bottom: 0px;

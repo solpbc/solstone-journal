@@ -2071,7 +2071,10 @@ mod tests {
         let app = crate::router(temporary.path().to_path_buf());
         for prefix in NETWORK_ROUTE_PREFIXES {
             for (suffix, content_type) in [
-                ("/", "text/html; charset=utf-8; solstone-continuity=1; solstone-window=1"),
+                (
+                    "/",
+                    "text/html; charset=utf-8; solstone-continuity=1; solstone-window=1",
+                ),
                 ("/workspace", "text/html; charset=utf-8"),
                 ("/static/network.js", "text/javascript; charset=utf-8"),
                 ("/api/state", "application/json"),
