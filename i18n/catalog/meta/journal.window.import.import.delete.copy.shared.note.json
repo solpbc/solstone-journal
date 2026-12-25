@@ -1,0 +1,25 @@
+{
+  "description": "Why a Daylio import was neither moved to the trash nor erased: one of its entries can't be written again without it.",
+  "context": "Journal window, import view. Shown under a title that says the delete didn't happen, and as a note on the import's own row. Daylio notes from the same few minutes share one entry, even from different imports. The journal's record of one of those notes is damaged, so the entry may be the only copy of that note's words. The entry can be deleted on the memories view, which moves it to the trash with everything in it. 'its' is the import's. 'time' is a clock time such as 9:15 AM, and 'day' is a date such as April 7.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    },
+    {
+      "name": "day",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8a936f7d540ef34b3ae3a21e71137cf416a0f5ac2e7223b4195f397c3da63987",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

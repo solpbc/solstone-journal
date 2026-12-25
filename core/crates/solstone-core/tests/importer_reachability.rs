@@ -848,35 +848,46 @@ fn a_daylio_recovery_that_stopped_is_finished_by_the_trash_timer() {
         &solstone_core_retention::NoIndex,
         &solstone_core_retention::made_from::NothingMade,
     );
-    let item = imports
-        .trash(root, "20260407_100000", Action::ImportDelete, Surface::Cli)
-        .expect("delete");
-    assert!(!note.exists());
-    // Nothing in this process can write Daylio's notes, so its recovery stops part way.
-    solstone_core_trash::attach(root, &[&imports], &item.id, Action::Recover, Surface::Cli)
-        .expect_err("a recovery that stops");
-    let state = || {
-        solstone_core_trash::item(root, &item.id)
-            .expect("trash")
-            .map(|item| item.state)
-    };
-    assert_eq!(state(), Some(solstone_core_trash::State::Attaching));
-
-    // An entry that can't be read still holds it where it is.
-    let damaged = root.join("config/daylio-imports/entries/damaged.json");
-    for damage in DAMAGED_ENTRIES {
-        fs::write(&damaged, damage).expect("damaged entry");
-        let (exit, error) = trash_timer(&journal);
-        assert_eq!(exit, Some(1), "{damage}: {error}");
+    let entries = root.join("config/daylio-imports/entries");
+    for damage in DAMAGED_ENTRIES.map(Some).into_iter().chain([None]) {
+        let item = imports
+            .trash(root, "20260407_100000", Action::ImportDelete, Surface::Cli)
+            .expect("delete");
+        assert!(!note.exists());
+        // Nothing in this process can write Daylio's notes, so its recovery stops part way.
+        solstone_core_trash::attach(root, &[&imports], &item.id, Action::Recover, Surface::Cli)
+            .expect_err("a recovery that stops");
+        let state = || {
+            solstone_core_trash::item(root, &item.id)
+                .expect("trash")
+                .map(|item| item.state)
+        };
         assert_eq!(state(), Some(solstone_core_trash::State::Attaching));
-        assert_eq!(fs::read(&note).expect("note"), written);
-    }
-    fs::remove_file(&damaged).expect("damaged entry");
 
-    let (exit, error) = trash_timer(&journal);
-    assert_eq!(exit, Some(0), "{error}");
-    assert_eq!(state(), None);
-    assert_eq!(fs::read(&note).expect("note"), written);
+        // A folder that isn't there isn't one with no entries, however often it's tried.
+        let away = root.join("entries-away");
+        fs::rename(&entries, &away).expect("entries");
+        for _ in 0..2 {
+            let (exit, error) = trash_timer(&journal);
+            assert_eq!(exit, Some(1), "{error}");
+            assert_eq!(state(), Some(solstone_core_trash::State::Attaching));
+            assert_eq!(fs::read(&note).expect("note"), written);
+        }
+        fs::rename(&away, &entries).expect("entries");
+
+        // An entry that can't be read doesn't hold it, and the note keeps its words.
+        let damaged = entries.join("damaged.json");
+        if let Some(damage) = damage {
+            fs::write(&damaged, damage).expect("damaged entry");
+        }
+        let (exit, error) = trash_timer(&journal);
+        assert_eq!(exit, Some(0), "{damage:?}: {error}");
+        assert_eq!(state(), None);
+        assert_eq!(fs::read(&note).expect("note"), written, "{damage:?}");
+        if damage.is_some() {
+            fs::remove_file(&damaged).expect("damaged entry");
+        }
+    }
     import_daylio(&journal, "20260408_100000", "08", "09:15", "Next");
 }
 

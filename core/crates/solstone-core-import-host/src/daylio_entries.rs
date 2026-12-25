@@ -10,10 +10,11 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use solstone_core_import::daylio_entries::{DAYLIO_ENTRIES_REL, Occurrence, StoredOccurrence};
 use solstone_core_import::size::{BulkReviewWork, BulkSelection};
 use solstone_core_import_sources::daylio::{
-    Choice, Diary, FoldSide, Ledger, Occurrence, Plan, PlanRequest, PlannedFile, ReviewKind,
-    ReviewSample, STREAM, review_page,
+    Choice, Diary, FoldSide, Ledger, Plan, PlanRequest, PlannedFile, ReviewKind, ReviewSample,
+    STREAM, review_page,
 };
 use solstone_core_journal_io::{
     AtomicWriteError, AtomicWriteOptions, LockOptions, atomic_replace, create_directory_with_mode,
@@ -21,9 +22,8 @@ use solstone_core_journal_io::{
 };
 use solstone_core_window_catalog::{render, text};
 
-pub use solstone_core_retention::recording_trash::DAYLIO_WRITE_LOCK as DAYLIO_LOCK_NAME;
-pub const DAYLIO_ENTRIES_REL: &str = "config/daylio-imports/entries";
 pub use solstone_core_retention::recording_trash::DAYLIO_PENDING_WRITE as DAYLIO_OPERATION_REL;
+pub use solstone_core_retention::recording_trash::DAYLIO_WRITE_LOCK as DAYLIO_LOCK_NAME;
 
 /// Hold Daylio's source lock for an import, which waits for anything of Daylio's moving. A write
 /// already recorded waits only for a move that has begun: recoveries recorded since wait for that
@@ -51,7 +51,7 @@ pub fn refuse_while_moving(journal: &Path) -> Result<(), String> {
 }
 
 pub use solstone_core_import_sources::daylio::{
-    StoredOccurrence, ensure_daylio_recomposer_registered, occurrence_file_stem,
+    ensure_daylio_recomposer_registered, occurrence_file_stem,
 };
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

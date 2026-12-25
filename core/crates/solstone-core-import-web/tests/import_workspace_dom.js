@@ -4982,7 +4982,7 @@ function importDeleteHarness({ rows = [], fetchAnswers = {} } = {}) {
     addEventListener: () => {},
   };
   const window = {
-    JournalFormat: { day: (key) => `d:${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `d:${key}`]] },
+    JournalFormat: { day: (key) => `d:${key}`, segmentTimeOfDay: (key) => `t:${key}`, eraseArgs: (key) => [['when', 'date'], ['erase_day', `d:${key}`]] },
     JournalClock: { dayKey: (instant) => instant.toISOString().slice(0, 10).replace(/-/g, '') },
     AppServices: { notifications: { show: (notice) => notices.push(notice) } },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
@@ -5023,7 +5023,7 @@ function importDeleteHarness({ rows = [], fetchAnswers = {} } = {}) {
     let nextList = null;
     async function loadImports() { listReads += 1; if (nextList) importsCache = nextList; return nextList !== false; }`, context);
   vm.runInContext(functionSource(workspace, 'sourceLabel'), context);
-  vm.runInContext(`${importDeleteBlock()}\nthis.api = { IMPORT_DELETE_COPY, importPick, importOneListLines, importOneBody, importSetBody, importSetOutcome,
+  vm.runInContext(`${importDeleteBlock()}\nthis.api = { IMPORT_DELETE_COPY, importPick, importOneListLines, importOneBody, importSetBody, importSetOutcome, importNoteText,
     openImportDeleteDialog, importOneSpec, deleteChosenImports, toggleImportPick, paintImportPick, enterImportPick, exitImportPick,
     selectAllImports, deleteSetFromList, deleteOneFromList, importSourceName };`, context);
   return { api: context.api, context, byId, tableRows, notices, requests };
@@ -5407,6 +5407,20 @@ async function runImportSetRefusalsStaySelected() {
   for (let turn = 0; turn < 4; turn += 1) await flushDelete();
   assert.strictEqual(waits.api.importPick.notes.get(ids[0]), 'sourceImporting');
   assert.strictEqual(waits.notices[waits.notices.length - 1].message, C.notes.sourceImporting);
+
+  // A shared Daylio entry keeps an import here: it's named, one by one or in a set.
+  const held = { key: 'note_unreadable', note: { day: '20260401', segment: '091500_300' } };
+  const shared = importDeleteHarness({ rows, fetchAnswers: { [`DELETE /app/import/api/imports/${ids[0]}`]: { status: 409, body: { reason_code: 'import_delete_held', ...held } } } });
+  shared.api.enterImportPick();
+  shared.api.toggleImportPick(shared.tableRows[0]);
+  shared.api.deleteChosenImports();
+  shared.byId.importDeleteModalConfirm.listeners.click[0]();
+  for (let turn = 0; turn < 4; turn += 1) await flushDelete();
+  const why = shared.notices[shared.notices.length - 1].message;
+  assert.ok(why.includes('d:20260401') && why.includes('t:091500_300'), why);
+  assert.strictEqual(note(shared.tableRows[0]).textContent, why);
+  const inSet = shared.api.importSetOutcome(false, ids.slice(0, 1), { done: [], failed: [{ id: ids[0], ...held }] }, new Set(ids));
+  assert.strictEqual(shared.api.importNoteText(inSet.keep[0][1]), why);
   cases += 1;
 }
 

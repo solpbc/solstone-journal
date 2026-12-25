@@ -2172,6 +2172,7 @@
         eraseOther: window.JournalI18n.render('journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again'),
         sourceImporting: window.JournalI18n.render('journal.window.import.import.delete.copy.waits.move'),
         eraseSourceImporting: window.JournalI18n.render('journal.window.import.import.delete.copy.waits.erase'),
+        sharedNote: ({ day, time }) => window.JournalI18n.render('journal.window.import.import.delete.copy.shared.note', [['time', time], ['day', day]]),
       },
       receipt: {
         moved: { title: window.JournalI18n.render('journal.window.import.import.delete.copy.title.moved.to.the.trash'), message: ({ date }) => window.JournalI18n.render('journal.window.import.removal.receipt.erase.when.one', window.JournalFormat.eraseArgs(date)) },
@@ -4408,7 +4409,7 @@ function renderImportRow(imp, picking = false) {
     html += '—';
   }
   html += '</td>';
-  const noteHtml = note ? `<div class="import-row-note">${escapeHtml(IMPORT_DELETE_COPY.notes[note] || IMPORT_DELETE_COPY.notes.other)}</div>` : '';
+  const noteHtml = note ? `<div class="import-row-note">${escapeHtml(importNoteText(note))}</div>` : '';
   const noteInSource = !hasFilename && !sourceEmpty;
   const noteInStatus = !hasFilename && sourceEmpty;
   html += `<td class="import-file-cell">${escapeHtml(fileDisplay)}${hasFilename ? noteHtml : ''}</td>`;
@@ -4827,11 +4828,20 @@ function importOpenTrashButton() {
   return importNoticeTrash(IMPORT_DELETE_COPY);
 }
 
-function importNoteKey(key, erase) {
+// Why an import stayed, as its row keeps it: which of the notes says so, and
+// for a shared Daylio entry, which one.
+function importNoteKey({ key, note }, erase) {
   if (key === 'busy') return 'busy';
   if (key === 'importing') return erase ? 'eraseImporting' : 'importing';
   if (key === 'source_importing') return erase ? 'eraseSourceImporting' : 'sourceImporting';
+  if (key === 'note_unreadable' && note) return `sharedNote:${note.day}:${note.segment}`;
   return erase ? 'eraseOther' : 'other';
+}
+
+function importNoteText(note) {
+  const [name, day, segment] = note.split(':');
+  const { notes } = IMPORT_DELETE_COPY;
+  return importCopyText(notes[name] || notes.other, segment && { day: importDeleteDay(day), time: window.JournalFormat.segmentTimeOfDay(segment) });
 }
 
 // Where a deleted import is: still in the journal, in the trash, or in neither.
@@ -4861,7 +4871,10 @@ async function deleteOneImport(item, erase, late) {
     if (result.error?.status === 404 && where && isGone(where)) return { kind: 'noAnswer' };
     if (result.state === 'dropped') return { kind: 'dropped' };
     if (result.state === 'not_sent') return { kind: 'notSent' };
-    if (result.state === 'refused' || result.state === 'denied') return { kind: 'refused', key: result.error?.payload?.key || 'other' };
+    if (result.state === 'refused' || result.state === 'denied') {
+      const { key = 'other', note } = result.error?.payload || {};
+      return { kind: 'refused', key, note };
+    }
     const data = result.value;
     if (!data || data.success !== true) return { kind: 'noAnswer' };
     if (data.erased === true) return { kind: 'erased', clause };
@@ -4895,8 +4908,8 @@ function showImportOneReceipt(outcome, erase, reload) {
       importReceipt(R.eraseFailed, {}, [importOpenTrashButton()]);
       return;
     case 'refused':
-      importReceipt(erase ? R.eraseRefused : R.moveRefused, {}, [], ['importing', 'source_importing'].includes(outcome.key)
-        ? { message: IMPORT_DELETE_COPY.notes[importNoteKey(outcome.key, erase)] } : {});
+      importReceipt(erase ? R.eraseRefused : R.moveRefused, {}, [], ['importing', 'source_importing', 'note_unreadable'].includes(outcome.key)
+        ? { message: importNoteText(importNoteKey(outcome, erase)) } : {});
       return;
     case 'dropped':
       return;
@@ -4934,7 +4947,7 @@ function importSetOutcome(erase, ids, answer, listed) {
   const still = listed ? failed.filter(entry => listed.has(entry.id)) : [];
   const k = still.length;
   const g = failed.length - k;
-  const keep = still.map(entry => [entry.id, importNoteKey(entry.key, erase)]);
+  const keep = still.map(entry => [entry.id, importNoteKey(entry, erase)]);
   const earliest = moved.map(entry => entry.eraseAt).filter(Boolean).sort((a, b) => new Date(a) - new Date(b))[0];
   const out = { keep, moved, fill: { n, done: done.length, date: importEraseDate(earliest) }, settled: false };
   const R = IMPORT_DELETE_COPY.receipt;
@@ -5047,7 +5060,7 @@ function paintImportPick() {
     if (box) box.checked = picked;
     writeClass(row, 'import-row--picked', picked);
     const note = importPick.on ? importPick.notes.get(id) : null;
-    const words = note ? (C.notes[note] || C.notes.other) : '';
+    const words = note ? importNoteText(note) : '';
     const shown = row.querySelector('.import-row-note');
     if (shown && shown.textContent === words) return;
     shown?.remove();
@@ -5143,7 +5156,7 @@ async function deleteOneFromList(item, erase) {
     showImportOneReceipt(late, erase, loadImports);
   });
   if (outcome.kind === 'refused') {
-    importPick.notes.set(item.id, importNoteKey(outcome.key, erase));
+    importPick.notes.set(item.id, importNoteKey(outcome, erase));
     paintImportPick();
   } else {
     if (!['noAnswer', 'notSent', 'dropped'].includes(outcome.kind)) endImportPick([item.id]);

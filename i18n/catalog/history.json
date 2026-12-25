@@ -120163,6 +120163,33 @@
       "selector": null
     },
     {
+      "id": "journal.window.import.import.delete.copy.shared.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7368617265642e6e6f7465",
+      "namespace": "journal.window.import.import.delete.copy.shared",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "time",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "day",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.import.import.delete.copy.spanmany.n.segments.from.first.to.last",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7370616e6d616e792e6e2e7365676d656e74732e66726f6d2e66697273742e746f2e6c617374",
       "namespace": "journal.window.import.import.delete.copy.spanmany.n.segments.from.first.to",

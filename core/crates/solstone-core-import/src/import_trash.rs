@@ -39,6 +39,7 @@ use solstone_core_retention::receipt::{RemovedPath, Target};
 use solstone_core_retention::recording_trash::{put_back_in_stream, queue_days, recording_left};
 use solstone_core_trash::{Change, Hold, Item, Kind, TrashError};
 
+use crate::daylio_entries::{DAYLIO_ENTRIES_REL, Entry, read_entries};
 use crate::metadata::{AttemptHolder, attempt_holder};
 
 /// Where every import's record lives.
@@ -57,13 +58,15 @@ pub fn deletes_here(source: &str) -> bool {
 }
 
 /// What kind of failure a refused delete was, for the page: a removal
-/// already in progress (`busy`), an import still running (`importing`), or
-/// anything else (`other`).
+/// already in progress (`busy`), an import still running (`importing`), a
+/// Daylio note that can't be written again (`note_unreadable`), or anything
+/// else (`other`).
 pub fn failure_key(error: &TrashError) -> &'static str {
     match error {
         TrashError::InFlight | TrashError::Unfinished(_) => "busy",
         TrashError::Held(reason) if reason == SOURCE_IMPORTING => "source_importing",
         TrashError::Held(reason) if reason == STILL_IMPORTING => "importing",
+        TrashError::Held(reason) if reason == NOTE_UNREADABLE => "note_unreadable",
         TrashError::Held(reason)
             if reason == crate::body_trash::TRASH_MOVING
                 || reason == crate::body_trash::TRASH_STUCK =>
@@ -176,6 +179,9 @@ pub struct ImportThings {
     /// Segments it lists that another import still in the journal also
     /// lists, and that it keeps nothing of its own in: they stay.
     pub shared: Vec<String>,
+    /// For a Daylio import: the shared notes with an entry that can't be read whole. Writing one
+    /// again without this import would lose that entry's words.
+    pub unreadable_notes: Vec<String>,
 }
 
 impl ImportThings {
@@ -290,6 +296,7 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
             workouts: body.workouts,
             unreadable: body.unreadable,
             shared_days: body.shared_days,
+            unreadable_notes: Vec::new(),
         });
     }
     if source == "daylio" {
@@ -366,10 +373,24 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
     Some(things)
 }
 
-/// Write the notes of these segments again. The second list is those of them a recovered import
-/// has a place in, where a removal's marker gives way. When told that every entry must be read,
-/// one that can't be stops it before any note changes.
-pub type DaylioRecomposeFn = fn(&Path, &[String], &[String], bool) -> Result<(), String>;
+/// The Daylio notes to write again from the entries in the journal, once an import that has a part
+/// in them moved.
+pub struct Recompose<'a> {
+    /// The notes' folders.
+    pub segments: &'a [String],
+    /// Those a recovered import has a place in, where a removal's marker gives way.
+    pub returned: &'a [String],
+    pub change: Change,
+    /// What was in a note that one of these, back whole, took the place of.
+    pub replaced: &'a dyn Fn(&str) -> Result<Option<String>, String>,
+    /// On the trash's timer, with no one there: the entries must be there to list, and a delete stops
+    /// before any note changes unless every one can be read. So does a recover that would write a
+    /// note where there is none and an entry that can't be read may belong.
+    pub timer: bool,
+}
+
+/// Writes them.
+pub type DaylioRecomposeFn = fn(&Path, &Recompose<'_>) -> Result<(), String>;
 
 static DAYLIO_RECOMPOSE: std::sync::RwLock<Option<DaylioRecomposeFn>> =
     std::sync::RwLock::new(None);
@@ -380,21 +401,28 @@ pub fn set_daylio_recomposer(f: DaylioRecomposeFn) {
     }
 }
 
-fn recompose_daylio(
-    journal: &Path,
-    segments: &[String],
-    returned: &[String],
-    every: bool,
-) -> Result<(), String> {
-    if segments.is_empty() {
+fn recompose_daylio(journal: &Path, notes: &Recompose<'_>) -> Result<(), String> {
+    if notes.segments.is_empty() {
         return Ok(());
     }
     if let Ok(lock) = DAYLIO_RECOMPOSE.read()
         && let Some(hook) = *lock
     {
-        hook(journal, segments, returned, every)
+        hook(journal, notes)
     } else {
         Err("daylio recomposition hook is not registered".to_owned())
+    }
+}
+
+/// The note of `segment` that recovering `item` set aside, if there was one.
+fn replaced_note(journal: &Path, item: &Item, segment: &str) -> Result<Option<String>, String> {
+    let note = format!("{segment}/note_transcript.md");
+    let aside = solstone_core_trash::set_aside_file(journal, &item.id, &note)
+        .map_err(|error| error.to_string())?;
+    match aside.map(std::fs::read).transpose() {
+        Ok(note) => Ok(note.map(|note| String::from_utf8_lossy(&note).into_owned())),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(format!("the note {segment} replaced: {error}")),
     }
 }
 
@@ -405,7 +433,7 @@ fn daylio_places(journal: &Path, item: &Item, id: &str) -> Vec<Target> {
     let places: BTreeSet<String> = item
         .paths
         .iter()
-        .filter(|path| path.starts_with("config/daylio-imports/entries/"))
+        .filter(|path| Path::new(path).starts_with(DAYLIO_ENTRIES_REL))
         .filter_map(|path| {
             let bytes = std::fs::read(journal.join(path)).ok()?;
             let entry: Value = serde_json::from_slice(&bytes).ok()?;
@@ -445,128 +473,61 @@ fn place_in_daylio_stream(journal: &Path, place: &Target) -> Result<(), String> 
 }
 
 fn daylio_things(journal: &Path, id: &str, record: &str) -> ImportThings {
-    let entries_dir = journal.join("config/daylio-imports/entries");
-    let listing = match std::fs::read_dir(&entries_dir) {
-        Ok(l) => l,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            return ImportThings {
-                source: "daylio".to_owned(),
-                record: record.to_owned(),
-                ..ImportThings::default()
-            };
-        }
-        Err(_) => {
-            return ImportThings {
-                source: "daylio".to_owned(),
-                record: record.to_owned(),
-                unreadable: 1,
-                ..ImportThings::default()
-            };
+    let mut things = ImportThings {
+        source: "daylio".to_owned(),
+        record: record.to_owned(),
+        ..ImportThings::default()
+    };
+    let entries = match read_entries(journal) {
+        Ok(entries) => entries,
+        Err(error) => {
+            things.unreadable = usize::from(error.kind() != std::io::ErrorKind::NotFound);
+            return things;
         }
     };
 
-    let mut unreadable = 0;
-    struct EntryRecord {
-        file_name: String,
-        import_id: String,
-        placement: String,
-    }
-    let mut records = Vec::new();
-
-    for entry_res in listing {
-        let entry = match entry_res {
-            Ok(e) => e,
-            Err(_) => {
-                unreadable += 1;
+    let mut own = BTreeSet::new();
+    let mut others = BTreeSet::new();
+    let mut in_part = BTreeSet::new();
+    for (name, entry) in entries {
+        let (import_id, day, segment, whole) = match entry {
+            Entry::Whole(entry) => (entry.import_id, entry.day, entry.segment, true),
+            Entry::PlaceOnly(place, _) => (place.import_id, place.day, place.segment, false),
+            Entry::Unreadable(_) => {
+                things.unreadable += 1;
                 continue;
             }
         };
-        let path = entry.path();
-        if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
-            continue;
+        let note = format!("chronicle/{day}/import.daylio/{segment}");
+        if !whole {
+            in_part.insert(note.clone());
         }
-        if path.file_stem().and_then(|s| s.to_str()) == Some("operation") {
-            continue;
-        }
-        let Some(file_name) = path.file_name().and_then(|s| s.to_str()).map(str::to_owned) else {
-            unreadable += 1;
-            continue;
-        };
-        let bytes = match std::fs::read(&path) {
-            Ok(b) => b,
-            Err(_) => {
-                unreadable += 1;
-                continue;
-            }
-        };
-        let val: serde_json::Value = match serde_json::from_slice(&bytes) {
-            Ok(v) => v,
-            Err(_) => {
-                unreadable += 1;
-                continue;
-            }
-        };
-        let (Some(imp_id), Some(day), Some(seg)) = (
-            val.get("import_id").and_then(|v| v.as_str()),
-            val.get("day").and_then(|v| v.as_str()),
-            val.get("segment").and_then(|v| v.as_str()),
-        ) else {
-            unreadable += 1;
-            continue;
-        };
-        records.push(EntryRecord {
-            file_name,
-            import_id: imp_id.to_owned(),
-            placement: format!("chronicle/{day}/import.daylio/{seg}"),
-        });
-    }
-
-    if unreadable > 0 {
-        return ImportThings {
-            source: "daylio".to_owned(),
-            record: record.to_owned(),
-            unreadable,
-            ..ImportThings::default()
-        };
-    }
-
-    let mut companions = Vec::new();
-    let mut my_segments = BTreeSet::new();
-    let mut others_segments = BTreeSet::new();
-
-    for r in records {
-        if r.import_id == id {
-            companions.push(format!("config/daylio-imports/entries/{}", r.file_name));
-            my_segments.insert(r.placement);
+        if import_id == id {
+            things
+                .companions
+                .push(format!("{DAYLIO_ENTRIES_REL}/{name}"));
+            own.insert(note);
         } else {
-            others_segments.insert(r.placement);
+            others.insert(note);
         }
     }
-    companions.sort();
-
-    let mut segments = Vec::new();
-    let mut shared = Vec::new();
-    for seg in my_segments {
-        if !live_segment(journal, &seg) {
-            continue;
-        }
-        if others_segments.contains(&seg) {
-            shared.push(seg);
-        } else {
-            segments.push(seg);
-        }
+    if things.unreadable > 0 {
+        // What it holds can't be told.
+        things.companions.clear();
+        return things;
     }
-    segments.sort();
-    shared.sort();
-
-    ImportThings {
-        source: "daylio".to_owned(),
-        record: record.to_owned(),
-        companions,
-        segments,
-        shared,
-        ..ImportThings::default()
-    }
+    things.companions.sort();
+    (things.shared, things.segments) = own
+        .into_iter()
+        .filter(|note| live_segment(journal, note))
+        .partition(|note| others.contains(note));
+    things.unreadable_notes = things
+        .shared
+        .iter()
+        .filter(|note| in_part.contains(*note))
+        .cloned()
+        .collect();
+    things
 }
 fn archive_selections(journal: &Path, id: &str) -> Vec<String> {
     let Ok(listing) = std::fs::read_dir(journal.join(IMPORTS_DIR)) else {
@@ -1022,6 +983,11 @@ fn body_source_of(unit: &Unit) -> Option<&str> {
 pub const PART_UNREADABLE: &str =
     "part of this import couldn't be read, so nothing of it was deleted";
 
+/// Why a Daylio import can't be deleted: a note it shares has an entry that can't be read, and
+/// writing that note again without this import would lose the entry's words.
+const NOTE_UNREADABLE: &str =
+    "part of a note this import shares with another couldn't be read, so nothing of it was deleted";
+
 /// Why a workout can't move: part of the journal's Strava workouts couldn't be
 /// read, and a piece of it could be there.
 pub const WORKOUT_UNREADABLE: &str =
@@ -1210,11 +1176,17 @@ impl Kind for Imports<'_> {
             return Err(words.to_owned());
         }
         if matches!(&item.unit, Unit::Import { source, .. } if source == "daylio")
+            // Only a delete is refused: a recover takes no words out of a note.
+            && item.state == solstone_core_trash::State::Detaching
             && let Some(import_id) = id.as_deref()
             && let Some(things) = import_things(journal, import_id)
-            && things.unreadable > 0
         {
-            return Err(PART_UNREADABLE.to_owned());
+            if things.unreadable > 0 {
+                return Err(PART_UNREADABLE.to_owned());
+            }
+            if !things.unreadable_notes.is_empty() {
+                return Err(NOTE_UNREADABLE.to_owned());
+            }
         }
         let segments = SegmentHold::acquire_lease(journal, &targets_of(item))?;
         let entity = solstone_core_entity::faceprints::hold_source_removal(journal)?;
@@ -1320,7 +1292,16 @@ impl Kind for Imports<'_> {
                     && source == "daylio"
                     && !item.refs.is_empty()
                 {
-                    recompose_daylio(journal, &item.refs, &[], self.timer)?;
+                    recompose_daylio(
+                        journal,
+                        &Recompose {
+                            segments: &item.refs,
+                            returned: &[],
+                            change,
+                            replaced: &|_| Ok(None),
+                            timer: self.timer,
+                        },
+                    )?;
                     for seg in &item.refs {
                         changed.push(format!("{seg}/note_transcript.md"));
                     }
@@ -1385,7 +1366,16 @@ impl Kind for Imports<'_> {
                         }
                     }
                     if !segs.is_empty() {
-                        recompose_daylio(journal, &segs, &returned, self.timer)?;
+                        recompose_daylio(
+                            journal,
+                            &Recompose {
+                                segments: &segs,
+                                returned: &returned,
+                                change,
+                                replaced: &|segment| replaced_note(journal, item, segment),
+                                timer: self.timer,
+                            },
+                        )?;
                         for seg in &segs {
                             changed.push(format!("{seg}/note_transcript.md"));
                         }

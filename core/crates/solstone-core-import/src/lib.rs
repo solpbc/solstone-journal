@@ -18,6 +18,7 @@ pub mod cli_render;
 pub mod connect;
 pub mod contract;
 pub mod creation;
+pub mod daylio_entries;
 pub mod dedupe;
 pub mod detect;
 pub mod email_delete;

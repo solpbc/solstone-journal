@@ -43,7 +43,8 @@ use solstone_core_format::obsidian::{
     NOTE_TRANSCRIPT_FILE, OBSIDIAN_SOURCE, is_obsidian_stream_name,
 };
 use solstone_core_format::segment::{is_date_key, segment_key};
-use solstone_core_import_sources::daylio::{self, StoredOccurrence};
+use solstone_core_import::daylio_entries::StoredOccurrence;
+use solstone_core_import_sources::daylio;
 use solstone_core_ingest::folder::{FolderState, list_synced_folders};
 use solstone_core_journal_io::paths::{
     DEFAULT_STREAM, PathOrDay, StreamLocation, read_day_segments,

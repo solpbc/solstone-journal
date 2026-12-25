@@ -20860,6 +20860,8 @@ journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = a day y
 
 journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = this wasn't moved because it's still importing. try again once it's done.
 
+journal.window.import.import.delete.copy.shared.note = this stayed because your journal's record of its { $time } entry on { $day } is damaged. that entry, shared with another import, may be the only copy left. delete that entry on the memories view, then try again.
+
 journal.window.import.import.delete.copy.waits.erase = this wasn't erased because an import or another delete is still running. try again once it's done.
 
 journal.window.import.import.delete.copy.waits.move = this wasn't moved because an import or another delete is still running. try again once it's done.

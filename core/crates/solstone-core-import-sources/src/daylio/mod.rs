@@ -56,6 +56,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
+use solstone_core_import::daylio_entries::{
+    DAYLIO_ENTRIES_REL, Entry, Occurrence, StoredOccurrence, read_entries,
+};
+use solstone_core_import::import_trash::Recompose;
+use solstone_core_trash::Change;
+
 pub mod plan;
 pub mod read;
 
@@ -280,31 +286,6 @@ pub struct PlanRequest<'a> {
     pub ledger: &'a Ledger,
 }
 
-/// A tracked historical diary occurrence stored in the in-memory ledger.
-#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
-pub struct Occurrence {
-    pub id: String,
-    pub fingerprint: String,
-    pub ordinal: usize,
-    pub source_civil_date: String,
-    pub source_civil_minute: String,
-    pub display_date: String,
-    pub display_weekday: String,
-    pub display_clock: String,
-    pub source_zone_name: String,
-    pub fold_side: Option<String>,
-    pub journal_zone_name: String,
-    pub journal_day: String,
-    pub segment_key: String,
-    pub window_start_epoch: i64,
-    pub mood: String,
-    pub activities: String,
-    pub title: String,
-    pub body: String,
-    pub extras: Vec<(String, String)>,
-    pub edit_lineage: Vec<String>,
-}
-
 /// The in-memory ledger version 1 tracking past imported occurrences.
 #[derive(Clone, Debug, Default, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Ledger {
@@ -396,16 +377,6 @@ pub fn review_page(diary: &Diary, request: &PlanRequest<'_>, page_index: u32) ->
     plan::review_page(diary, request, page_index)
 }
 
-/// A stored occurrence record in `config/daylio-imports/entries/<fingerprint>_<ordinal>.json`.
-#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
-pub struct StoredOccurrence {
-    pub day: String,
-    pub segment: String,
-    pub import_id: String,
-    #[serde(flatten)]
-    pub occurrence: Occurrence,
-}
-
 /// Compute the filename stem for a Daylio occurrence ID.
 ///
 /// Replaces the colon with an underscore to form a cross-platform safe file name.
@@ -426,43 +397,6 @@ pub fn occurrence_file_stem(id: &str) -> Result<String, String> {
     Ok(format!("{fingerprint}_{ordinal}"))
 }
 
-/// The stored entries, passing over what can't be read; with `every`, that is
-/// an error instead.
-fn stored_entries(dir: &std::path::Path, every: bool) -> Result<Vec<StoredOccurrence>, String> {
-    let failed = |path: &std::path::Path, error: &dyn std::fmt::Display| {
-        format!("{}: {error}", path.display())
-    };
-    let listing = match std::fs::read_dir(dir) {
-        Ok(listing) => listing,
-        Err(error) if every => return Err(failed(dir, &error)),
-        Err(_) => return Ok(Vec::new()),
-    };
-    let mut entries = Vec::new();
-    for entry in listing {
-        let read = entry
-            .map_err(|error| failed(dir, &error))
-            .and_then(|entry| {
-                let path = entry.path();
-                // `operation.json` is an import's own marker, not an entry.
-                if path.extension().is_none_or(|ext| ext != "json")
-                    || path.file_stem().is_some_and(|stem| stem == "operation")
-                {
-                    return Ok(None);
-                }
-                let bytes = std::fs::read(&path).map_err(|error| failed(&path, &error))?;
-                serde_json::from_slice(&bytes)
-                    .map(Some)
-                    .map_err(|error| failed(&path, &error))
-            });
-        match read {
-            Ok(entry) => entries.extend(entry),
-            Err(error) if every => return Err(error),
-            Err(_) => {}
-        }
-    }
-    Ok(entries)
-}
-
 /// Say in a note's own folder that it is a note.
 pub fn write_note_kind(segment: &std::path::Path) -> Result<(), String> {
     let bytes = serde_json::to_vec(&serde_json::json!({
@@ -480,31 +414,77 @@ pub fn write_note_kind(segment: &std::path::Path) -> Result<(), String> {
 }
 
 /// Recompose journal chronicle files for Daylio segments from remaining occurrence files.
-/// With `every`, an entry that can't be read stops it before any note changes. `returned` are the
-/// segments a recovered import has a place in again: the marker of a removal gives way there to a
-/// note.
+///
+/// A note can be the only copy left of an entry that can't be read, so none loses words for one. A
+/// delete stops before any note changes when such an entry may be in one of these notes, and on the
+/// timer when there is one anywhere. A recover takes nothing out of a note that may have one, and
+/// adds what the note is missing. With no note there to add to, one written from part of its entries
+/// would look whole, so the timer stops at that too.
 pub fn recompose_daylio_segments(
     journal: &std::path::Path,
-    segments: &[String],
-    returned: &[String],
-    every: bool,
+    notes: &Recompose<'_>,
 ) -> Result<(), String> {
     use std::fs;
-    let entries_dir = journal.join("config/daylio-imports/entries");
+    let entries = match read_entries(journal) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound && !notes.timer => Vec::new(),
+        Err(error) => return Err(format!("{DAYLIO_ENTRIES_REL}: {error}")),
+    };
     let mut occs_by_seg: BTreeMap<(String, String), Vec<Occurrence>> = BTreeMap::new();
-    for stored in stored_entries(&entries_dir, every)? {
-        occs_by_seg
-            .entry((stored.day, stored.segment))
-            .or_default()
-            .push(stored.occurrence);
+    // Where an entry that can't be read belongs; `None` when that can't be told either.
+    let mut in_part: BTreeSet<Option<(String, String)>> = BTreeSet::new();
+    for (_, entry) in entries {
+        let (place, why) = match entry {
+            Entry::Whole(stored) => {
+                occs_by_seg
+                    .entry((stored.day, stored.segment))
+                    .or_default()
+                    .push(stored.occurrence);
+                continue;
+            }
+            Entry::PlaceOnly(place, why) => (Some((place.day, place.segment)), why),
+            Entry::Unreadable(why) => (None, why),
+        };
+        if notes.timer && notes.change == Change::Detached {
+            return Err(why);
+        }
+        in_part.insert(place);
     }
 
-    for segment in returned {
-        // With no entry that can be read there is no note to put back, and a marker stays.
-        let has_entry = segment
+    let mut places = Vec::new();
+    for segment in notes.segments {
+        let Some((day, key)) = segment
             .strip_prefix("chronicle/")
             .and_then(|place| place.split_once(&format!("/{STREAM}/")))
-            .is_some_and(|(day, key)| occs_by_seg.contains_key(&(day.into(), key.into())));
+            .filter(|(day, key)| !day.contains('/') && !key.contains('/'))
+        else {
+            continue;
+        };
+        let place = (day.to_owned(), key.to_owned());
+        // One name at a time: on Windows a note isn't written through a path with a `/` in it.
+        let folder = journal.join("chronicle").join(day).join(STREAM).join(key);
+        let partly = in_part.contains(&None) || in_part.contains(&Some(place.clone()));
+        let keeps = partly
+            && solstone_core_journal_io::paths::path_lexists(&folder.join("note_transcript.md"))
+                .map_err(|error| error.to_string())?;
+        let stops = if notes.change == Change::Detached {
+            keeps
+        } else {
+            partly && !keeps && notes.timer && occs_by_seg.contains_key(&place)
+        };
+        if stops {
+            return Err(format!(
+                "{segment}: an entry that may belong there can't be read"
+            ));
+        }
+        places.push((segment, place, folder, keeps));
+    }
+
+    for segment in notes.returned {
+        // With no entry that can be read there is no note to put back, and a marker stays.
+        let has_entry = places
+            .iter()
+            .any(|(place, at, ..)| *place == segment && occs_by_seg.contains_key(at));
         if !has_entry {
             continue;
         }
@@ -517,49 +497,44 @@ pub fn recompose_daylio_segments(
         }
     }
 
-    for segment_path in segments {
-        let parts: Vec<&str> = segment_path.split('/').collect();
-        let (day, stream, seg_key) = if parts.len() == 4 && parts[0] == "chronicle" {
-            (parts[1], parts[2], parts[3])
+    for (segment, place, folder, keeps) in places {
+        let note = folder.join("note_transcript.md");
+        let occurrences = occs_by_seg.get(&place).map_or(&[][..], Vec::as_slice);
+        let written = if keeps {
+            let mut kept =
+                fs::read(&note).map_err(|error| format!("{}: {error}", note.display()))?;
+            let replaced = (notes.replaced)(segment)?;
+            let missing = plan::missing_from(
+                &String::from_utf8_lossy(&kept),
+                replaced.as_deref(),
+                occurrences,
+            );
+            (!missing.is_empty()).then(|| {
+                // The next one starts after a blank line, as a note's entries do.
+                while kept.last() == Some(&b'\n') {
+                    kept.pop();
+                }
+                kept.extend_from_slice(format!("\n\n{missing}\n").as_bytes());
+                (kept, None)
+            })
+        } else if let Some(file) = render_placed(occurrences).pop() {
+            Some((file.contents.into_bytes(), file.display_receipt))
         } else {
+            let _ = solstone_core_format::stored_markdown::remove_display_receipt(&note);
+            let _ = fs::remove_file(&note);
             continue;
         };
-        if stream != STREAM {
-            continue;
+        if let Some((contents, receipt)) = written {
+            crate::save::write_segment_private(&note, &contents, receipt.as_deref())
+                .map_err(|e| e.detail)?;
         }
-        let seg_dir = journal
-            .join("chronicle")
-            .join(day)
-            .join(STREAM)
-            .join(seg_key);
-        let occurrences = occs_by_seg.get(&(day.to_owned(), seg_key.to_owned()));
-        match occurrences {
-            Some(list) if !list.is_empty() => {
-                let files = render_placed(list);
-                for file in files {
-                    let note_path = seg_dir.join("note_transcript.md");
-                    crate::save::write_segment_private(
-                        &note_path,
-                        file.contents.as_bytes(),
-                        file.display_receipt.as_deref(),
-                    )
-                    .map_err(|e| e.detail)?;
-                }
-                // A folder that was emptied lost its kind too.
-                let kind = seg_dir.join(solstone_core_format::content::IMPORT_KIND_FILENAME);
-                if returned.contains(segment_path)
-                    && !solstone_core_journal_io::paths::path_lexists(&kind)
-                        .map_err(|error| error.to_string())?
-                {
-                    write_note_kind(&seg_dir)?;
-                }
-            }
-            _ => {
-                let note_path = seg_dir.join("note_transcript.md");
-                let display_path = seg_dir.join("note_transcript.md.display");
-                let _ = fs::remove_file(note_path);
-                let _ = fs::remove_file(display_path);
-            }
+        // A folder that was emptied lost its kind too.
+        let kind = folder.join(solstone_core_format::content::IMPORT_KIND_FILENAME);
+        if notes.returned.contains(segment)
+            && !solstone_core_journal_io::paths::path_lexists(&kind)
+                .map_err(|error| error.to_string())?
+        {
+            write_note_kind(&folder)?;
         }
     }
     Ok(())

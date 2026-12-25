@@ -3,10 +3,10 @@
 
 use std::collections::BTreeMap;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use solstone_core_import::body_trash::TRASH_MOVING;
-use solstone_core_import::{RegistrySource, stretch_trash, trash_kinds};
+use solstone_core_import::{RegistrySource, import_trash, stretch_trash, trash_kinds};
 use solstone_core_import_sources::{NullDocumentModelClient, NullPdfWorker, NullWireClient};
 use solstone_core_removals::{Action, OperationId, Surface, Unit};
 use solstone_core_trash::{Change, Hold, Item, Kind, TrashError};
@@ -700,6 +700,8 @@ fn a_whole_daylio_import_recovers_with_its_records() {
 struct Stops<'a> {
     kind: &'a dyn Kind,
     moves: bool,
+    /// Stop once what refers to the item is written, not before.
+    late: bool,
 }
 
 impl Kind for Stops<'_> {
@@ -713,21 +715,40 @@ impl Kind for Stops<'_> {
             Err("stopped".to_owned())
         }
     }
+    fn refs(&self, journal: &Path, unit: &Unit) -> Vec<String> {
+        self.kind.refs(journal, unit)
+    }
     fn present(&self, journal: &Path, path: &str) -> bool {
         self.kind.present(journal, path)
     }
     fn current_paths(&self, journal: &Path, unit: &Unit, _: &[String]) -> Option<Vec<String>> {
         self.kind.current_paths(journal, unit, &[])
     }
-    fn references(&self, _: &Path, _: &Item, _: Change, _: &[String]) -> Result<(), String> {
+    fn references(
+        &self,
+        journal: &Path,
+        item: &Item,
+        change: Change,
+        files: &[String],
+    ) -> Result<(), String> {
+        if self.late {
+            self.kind.references(journal, item, change, files)?;
+        }
         Err("stopped".to_owned())
     }
 }
 
 /// Run `act` with every kind the trash holds, each one stopping.
 fn stopping<T>(root: &Path, moves: bool, act: impl FnOnce(&[&dyn Kind]) -> T) -> T {
+    stopping_at(root, moves, false, act)
+}
+
+fn stopping_at<T>(root: &Path, moves: bool, late: bool, act: impl FnOnce(&[&dyn Kind]) -> T) -> T {
     trash_kinds::with_kinds(root, |kinds| {
-        let stops: Vec<Stops> = kinds.iter().map(|&kind| Stops { kind, moves }).collect();
+        let stops: Vec<Stops> = kinds
+            .iter()
+            .map(|&kind| Stops { kind, moves, late })
+            .collect();
         let stops: Vec<&dyn Kind> = stops.iter().map(|kind| kind as &dyn Kind).collect();
         act(&stops)
     })
@@ -914,12 +935,16 @@ fn an_entry_back_without_its_note(root: &Path) {
     assert_eq!(moving(root), 1);
 }
 
-fn recompose(root: &Path, segments: &[&str], every: bool) -> Result<(), String> {
+fn recompose(root: &Path, segments: &[&str], timer: bool) -> Result<(), String> {
     let segments: Vec<String> = segments.iter().map(|&segment| segment.into()).collect();
-    let returned = [SHARED_NOTE.to_owned()];
-    solstone_core_import_sources::daylio::recompose_daylio_segments(
-        root, &segments, &returned, every,
-    )
+    let notes = import_trash::Recompose {
+        segments: &segments,
+        returned: &[SHARED_NOTE.to_owned()],
+        change: Change::Attached,
+        replaced: &|_| Ok(None),
+        timer,
+    };
+    solstone_core_import_sources::daylio::recompose_daylio_segments(root, &notes)
 }
 
 #[test]
@@ -942,6 +967,21 @@ fn an_unreadable_daylio_entry_stops_a_returned_note_with_its_marker_in_place() {
 /// marker, with nothing beside it, and the import's other note comes back.
 #[test]
 fn a_damaged_daylio_entry_leaves_its_marker_and_the_import_still_recovers() {
+    a_damaged_entry_leaves_its_marker(|root, import| {
+        trash_kinds::with_kinds(root, |kinds| recover(root, kinds, import)).unwrap();
+    });
+}
+
+#[test]
+fn a_damaged_daylio_entry_leaves_its_marker_when_the_timer_finishes_the_recovery() {
+    a_damaged_entry_leaves_its_marker(|root, import| {
+        stopping(root, true, |kinds| recover(root, kinds, import)).unwrap_err();
+        let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+        assert_eq!(swept.failed, Vec::<String>::new());
+    });
+}
+
+fn a_damaged_entry_leaves_its_marker(recover_import: impl Fn(&Path, &str)) {
     let journal = test_journal();
     let root = journal.path();
     let first =
@@ -966,7 +1006,7 @@ fn a_damaged_daylio_entry_leaves_its_marker_and_the_import_still_recovers() {
     let damaged = r#"{"day":"20260407","segment":"091500_300","import_id":"20260407_100000"}"#;
     fs::write(entry.path(), damaged).unwrap();
 
-    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    recover_import(root, &first);
     assert_eq!(moving(root), 0);
     let back = fs::read_to_string(root.join(entries).join(entry.file_name())).unwrap();
     assert_eq!(back, damaged);
@@ -979,6 +1019,286 @@ fn a_damaged_daylio_entry_leaves_its_marker_and_the_import_still_recovers() {
         let noon = root.join("chronicle/20260407/import.daylio/120000_300");
         assert!(noon.join(name).is_file(), "{name}");
     }
+}
+
+/// A third entry in [`SHARED_NOTE`].
+const SAME_NOTE_AGAIN: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:19,meh,reading,Third Occ,Third body
+";
+const BODIES: [&str; 3] = ["First body", "Second body", "Third body"];
+
+/// Damage the entry under `folder` that holds `words`, leaving where it belongs. Says which file it
+/// is and what it held.
+fn damage_entry(folder: &Path, words: &str) -> (PathBuf, String) {
+    let (path, whole) = fs::read_dir(folder.join("config/daylio-imports/entries"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .map(|path| (path.clone(), fs::read_to_string(path).unwrap()))
+        .find(|(_, text)| text.contains(words))
+        .unwrap();
+    let mut entry: serde_json::Value = serde_json::from_str(&whole).unwrap();
+    entry
+        .as_object_mut()
+        .unwrap()
+        .retain(|key, _| ["day", "segment", "import_id"].contains(&key.as_str()));
+    fs::write(&path, entry.to_string()).unwrap();
+    (path, whole)
+}
+
+/// Every file in a note's folder and the folders in it.
+fn note_files(root: &Path, note: &str) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut files = BTreeMap::new();
+    let mut folders = vec![root.join(note)];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                folders.push(path);
+            } else {
+                files.insert(path.clone(), fs::read(path).unwrap());
+            }
+        }
+    }
+    files
+}
+
+/// Writing the note again without any one of them would lose the damaged entry's words, whoever's
+/// it is. Nothing starts to move, so nothing waits for it, and deleting the note is the way on.
+#[test]
+fn no_import_in_a_note_with_a_damaged_entry_is_deleted_until_the_note_is() {
+    let journal = test_journal();
+    let root = journal.path();
+    let imports = ["20260407_100000", "20260407_110000", "20260407_120000"];
+    for (csv, id) in [FIRST_DAY, SAME_NOTE_AND_NOON, SAME_NOTE_AGAIN]
+        .iter()
+        .zip(imports)
+    {
+        assert_eq!(import_csv(root, csv, id).0, 0);
+    }
+    damage_entry(root, "Second body");
+    let before = (note_files(root, SHARED_NOTE), entries(root));
+    for id in imports {
+        let refused = delete_import(root, id).unwrap_err();
+        assert_eq!(
+            import_trash::failure_key(&refused),
+            "note_unreadable",
+            "{refused}"
+        );
+        assert_eq!(moving(root), 0);
+        assert!(solstone_core_trash::list(root).unwrap().is_empty());
+        assert!(root.join("imports").join(id).join("import.json").is_file());
+        assert!(
+            (note_files(root, SHARED_NOTE), entries(root)) == before,
+            "{id}"
+        );
+    }
+
+    let note = delete_notes(root, "09:10", "09:20", 1);
+    for id in imports {
+        delete_import(root, id).unwrap();
+    }
+    assert_eq!(moving(root), 0);
+    let again = import_csv(root, FIRST_DAY, "20260408_100000");
+    assert_eq!(again.0, 0, "{}", again.1);
+    assert_eq!(words_in(root, "091500_300", BODIES), [true, false, false]);
+
+    // The words are still in the note that was deleted, as they were.
+    trash_kinds::with_kinds(root, |kinds| recover_stretch(root, kinds, &note)).unwrap();
+    assert_eq!(words_in(root, "091500_300", BODIES), [true; 3]);
+}
+
+#[test]
+fn a_damaged_daylio_entry_in_another_note_holds_no_import_here() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    assert_eq!(import_csv(root, SAME_NOTE_AND_NOON, "20260407_110000").0, 0);
+    let noon = "chronicle/20260407/import.daylio/120000_300";
+    let (damaged, whole) = damage_entry(root, "Noon body");
+    let before = note_files(root, noon);
+
+    let first = delete_import(root, "20260407_100000").unwrap();
+    assert_eq!(words_in(root, "091500_300", BODIES), [false, true, false]);
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    assert_eq!(words_in(root, "091500_300", BODIES), [true, true, false]);
+    assert!(note_files(root, noon) == before);
+    assert_eq!(moving(root), 0);
+
+    fs::write(damaged, whole).unwrap();
+    let next = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(next.0, 0, "{}", next.1);
+}
+
+/// Whether search has been told to read `note` again.
+fn search_was_told(root: &Path, note: &str) -> bool {
+    let note = note.strip_prefix("chronicle/").unwrap();
+    fs::read_dir(root.join("indexer/todo"))
+        .into_iter()
+        .flatten()
+        .filter_map(|told| fs::read_to_string(told.unwrap().path()).ok())
+        .any(|told| told.contains(note))
+}
+
+/// A recovered import's words go in beside the ones only the note has, which stay as they are.
+/// `placed` says whether the damaged entry still tells which note that is.
+fn a_recovery_adds_to_the_note(placed: bool) {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    assert_eq!(import_csv(root, SAME_NOTE_AND_NOON, "20260407_110000").0, 0);
+    let both = note_text(root, "20260407");
+    let first = delete_import(root, "20260407_100000").unwrap();
+    let kept = note_text(root, "20260407");
+    assert_eq!(words_in(root, "091500_300", BODIES), [false, true, false]);
+    let (damaged, whole) = damage_entry(root, "Second body");
+    if !placed {
+        fs::write(&damaged, "{").unwrap();
+    }
+
+    let _ = fs::remove_dir_all(root.join("indexer/todo"));
+    assert!(!search_was_told(root, SHARED_NOTE));
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    assert!(search_was_told(root, SHARED_NOTE));
+    let note = note_text(root, "20260407");
+    assert!(note.starts_with(kept.trim_end()), "{note}");
+    assert_eq!(note.matches("First body").count(), 1);
+    assert_eq!(note.len(), both.len());
+    assert_eq!(moving(root), 0);
+
+    // Nothing of the recovery is left to hold up an import, and the next time the note can be
+    // written from every entry, it is.
+    fs::write(&damaged, whole).unwrap();
+    let next = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(next.0, 0, "{}", next.1);
+    let first = delete_import(root, "20260407_100000").unwrap();
+    assert_eq!(note_text(root, "20260407"), kept);
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    assert_eq!(note_text(root, "20260407"), both);
+}
+
+#[test]
+fn a_daylio_import_recovers_into_a_note_with_a_damaged_entry_and_takes_no_words_out() {
+    a_recovery_adds_to_the_note(true);
+}
+
+#[test]
+fn a_daylio_import_recovers_beside_an_entry_that_cannot_be_placed() {
+    a_recovery_adds_to_the_note(false);
+}
+
+/// An entry in [`SHARED_NOTE`] even with nothing else there: a note starts at its first entry.
+const SAME_MINUTE: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,rad,coding,Second Occ,Second body
+";
+
+/// The note a recovered import had to itself comes back over the one a newer import wrote in its
+/// place. Whichever entry was damaged meanwhile, the note then has both.
+#[test]
+fn a_recovered_daylio_note_keeps_the_words_of_the_one_it_replaces() {
+    for damaged in ["First body", "Second body"] {
+        let journal = test_journal();
+        let root = journal.path();
+        assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+        let first = delete_import(root, "20260407_100000").unwrap();
+        assert_eq!(import_csv(root, SAME_MINUTE, "20260407_110000").0, 0);
+        let held = root.join(".trash").join(&first).join("files");
+        damage_entry(if damaged == "First body" { &held } else { root }, damaged);
+
+        // A stop once the files are back, another once the note is written, then the timer.
+        stopping(root, true, |kinds| recover(root, kinds, &first)).unwrap_err();
+        let now = jiff::Timestamp::now();
+        let swept = stopping_at(root, true, true, |kinds| {
+            solstone_core_trash::sweep(root, kinds, now)
+        });
+        assert_eq!(swept.failed.len(), 1, "{damaged}");
+        let written = note_files(root, SHARED_NOTE);
+        // Nothing leaves the note while it waits, so no words put back were deleted since.
+        delete_import(root, "20260407_110000").unwrap_err();
+        assert_eq!(trash_kinds::sweep(root, now).failed, Vec::<String>::new());
+        assert_eq!(moving(root), 0);
+        assert!(note_files(root, SHARED_NOTE) == written, "{damaged}");
+        let note = note_text(root, "20260407");
+        for words in ["First body", "Second body"] {
+            assert_eq!(note.matches(words).count(), 1, "{damaged}: {note}");
+        }
+        assert!(note_records(root).iter().all(Option::is_some));
+    }
+}
+
+/// Entries that can't be listed are not none.
+#[test]
+fn a_daylio_note_stays_when_the_entries_cannot_be_listed() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    let before = note_files(root, SHARED_NOTE);
+    let entries = root.join("config/daylio-imports/entries");
+    fs::remove_dir_all(&entries).unwrap();
+    fs::write(&entries, "not a folder").unwrap();
+    recompose(root, &[SHARED_NOTE], false).unwrap_err();
+    assert!(note_files(root, SHARED_NOTE) == before);
+}
+
+/// A note that went whole and came back whole has the words of an entry damaged on the way.
+#[test]
+fn a_whole_daylio_note_comes_back_with_the_words_of_an_entry_damaged_in_the_trash() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, SAME_NOTE_AND_NOON, "20260407_110000").0, 0);
+    // On its own, the note starts at its first entry.
+    let alone = "chronicle/20260407/import.daylio/091800_300";
+    let before = note_files(root, alone);
+    let import = delete_import(root, "20260407_110000").unwrap();
+    damage_entry(
+        &root.join(".trash").join(&import).join("files"),
+        "Second body",
+    );
+
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &import)).unwrap();
+    assert!(note_files(root, alone) == before);
+    assert_eq!(words_in(root, "120000_300", ["Noon body"]), [true]);
+    assert_eq!(moving(root), 0);
+}
+
+/// The delete was decided before the damage, so it waits, and the note still has every word.
+#[test]
+fn a_stopped_daylio_delete_waits_for_an_entry_damaged_since() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    assert_eq!(import_csv(root, SAME_NOTE_AND_NOON, "20260407_110000").0, 0);
+    let unit = Unit::Import {
+        source: "daylio".to_owned(),
+        id: "20260407_100000".to_owned(),
+    };
+    let paths = import_trash::import_things(root, "20260407_100000")
+        .unwrap()
+        .paths();
+    stopping(root, true, |kinds| {
+        let kind = *kinds.iter().find(|kind| kind.handles(&unit)).unwrap();
+        let (action, surface) = (Action::ImportDelete, Surface::Cli);
+        solstone_core_trash::detach(root, kind, unit.clone(), action, surface, paths)
+    })
+    .unwrap_err();
+    let before = note_files(root, SHARED_NOTE);
+    let (damaged, whole) = damage_entry(root, "Second body");
+    let now = jiff::Timestamp::now();
+    // On the timer, and for anything else that finishes what stopped.
+    let swept = trash_kinds::sweep(root, now);
+    assert_eq!(swept.failed.len(), 1);
+    let swept = trash_kinds::with_kinds(root, |kinds| solstone_core_trash::sweep(root, kinds, now));
+    assert_eq!(swept.failed.len(), 1);
+    assert_eq!(moving(root), 1);
+    assert!(note_files(root, SHARED_NOTE) == before);
+
+    fs::write(damaged, whole).unwrap();
+    assert_eq!(trash_kinds::sweep(root, now).failed, Vec::<String>::new());
+    assert_eq!(moving(root), 0);
+    assert_eq!(words_in(root, "091500_300", BODIES), [false, true, false]);
+    let next = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(next.0, 0, "{}", next.1);
 }
 
 #[test]
@@ -2590,7 +2910,7 @@ fn daylio_recovery_marker_partial_ledger_and_edit_only() {
             .unwrap();
     let entries_dir = journal
         .path()
-        .join(crate::daylio_entries::DAYLIO_ENTRIES_REL);
+        .join(solstone_core_import::daylio_entries::DAYLIO_ENTRIES_REL);
     fs::create_dir_all(&entries_dir).unwrap();
     fs::write(
         entries_dir.join(format!("{stem0}.json")),
@@ -2760,11 +3080,11 @@ fn daylio_missing_planned_occurrence_fails_verification() {
             skipped: 0,
             days: 1,
         },
-        stored_occurrences: vec![crate::daylio_entries::StoredOccurrence {
+        stored_occurrences: vec![solstone_core_import::daylio_entries::StoredOccurrence {
             day: "20260407".to_owned(),
             segment: "091500_300".to_owned(),
             import_id: "20260407_120000".to_owned(),
-            occurrence: solstone_core_import_sources::daylio::Occurrence {
+            occurrence: solstone_core_import::daylio_entries::Occurrence {
                 id: "missing_occ_1".to_owned(),
                 fingerprint: "fp1".to_owned(),
                 ordinal: 0,
@@ -3197,9 +3517,9 @@ fn test_write_daylio_entries_sole_writer_creates_updates_and_deletes_obsolete() 
     let journal = test_journal();
     let entries_dir = journal
         .path()
-        .join(crate::daylio_entries::DAYLIO_ENTRIES_REL);
+        .join(solstone_core_import::daylio_entries::DAYLIO_ENTRIES_REL);
 
-    let occ1 = solstone_core_import_sources::daylio::Occurrence {
+    let occ1 = solstone_core_import::daylio_entries::Occurrence {
         id: "a1b2c3d4:0".to_owned(),
         fingerprint: "a1b2c3d4".to_owned(),
         ordinal: 0,
@@ -3221,7 +3541,7 @@ fn test_write_daylio_entries_sole_writer_creates_updates_and_deletes_obsolete() 
         extras: Vec::new(),
         edit_lineage: Vec::new(),
     };
-    let occ2 = solstone_core_import_sources::daylio::Occurrence {
+    let occ2 = solstone_core_import::daylio_entries::Occurrence {
         id: "e5f6a7b8:0".to_owned(),
         fingerprint: "e5f6a7b8".to_owned(),
         ordinal: 0,
@@ -3244,13 +3564,13 @@ fn test_write_daylio_entries_sole_writer_creates_updates_and_deletes_obsolete() 
         edit_lineage: Vec::new(),
     };
 
-    let stored1 = crate::daylio_entries::StoredOccurrence {
+    let stored1 = solstone_core_import::daylio_entries::StoredOccurrence {
         day: "20260401".to_owned(),
         segment: "100000_300".to_owned(),
         import_id: "imp1".to_owned(),
         occurrence: occ1.clone(),
     };
-    let stored2 = crate::daylio_entries::StoredOccurrence {
+    let stored2 = solstone_core_import::daylio_entries::StoredOccurrence {
         day: "20260402".to_owned(),
         segment: "120000_300".to_owned(),
         import_id: "imp1".to_owned(),
@@ -4010,7 +4330,7 @@ fn test_load_daylio_ledger_absent_and_unreadable() {
     let root = journal.path();
 
     // 1. An absent entries directory is Ok and empty
-    let entries_path = root.join(crate::daylio_entries::DAYLIO_ENTRIES_REL);
+    let entries_path = root.join(solstone_core_import::daylio_entries::DAYLIO_ENTRIES_REL);
     assert!(!entries_path.exists());
     let ledger_absent = crate::daylio_entries::load_daylio_ledger(root).unwrap();
     assert!(ledger_absent.occurrences.is_empty());

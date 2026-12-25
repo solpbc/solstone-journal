@@ -1887,7 +1887,7 @@ fn run_daylio(
     selected: &mut Option<String>,
     _seams: &SourceSeams<'_>,
 ) -> CliRun {
-    use solstone_core_import_sources::daylio::StoredOccurrence;
+    use solstone_core_import::daylio_entries::StoredOccurrence;
 
     crate::daylio_entries::ensure_daylio_recomposer_registered();
 
@@ -2108,7 +2108,7 @@ fn run_daylio(
         ));
     }
 
-    let root = journal.join(crate::daylio_entries::DAYLIO_ENTRIES_REL);
+    let root = journal.join(solstone_core_import::daylio_entries::DAYLIO_ENTRIES_REL);
     let mut existing_import_ids: BTreeMap<String, String> = BTreeMap::new();
     if let Ok(listing) = std::fs::read_dir(&root) {
         for entry in listing.flatten() {
@@ -2121,7 +2121,7 @@ fn run_daylio(
             }
         }
     }
-    let prior_map: BTreeMap<&str, &solstone_core_import_sources::daylio::Occurrence> = ledger
+    let prior_map: BTreeMap<&str, &solstone_core_import::daylio_entries::Occurrence> = ledger
         .occurrences
         .iter()
         .map(|o| (o.id.as_str(), o))

@@ -1356,3 +1356,91 @@ fn a_shared_recordings_notes_have_to_match_their_records() {
         [Some("one"), Some("one")]
     );
 }
+
+/// An entry at 09:15 called "Walk" that says `body`.
+fn walk(fingerprint: &str, body: &str) -> super::Occurrence {
+    super::Occurrence {
+        id: format!("{fingerprint}:0"),
+        fingerprint: fingerprint.to_owned(),
+        ordinal: 0,
+        source_civil_date: "2026-04-07".to_owned(),
+        source_civil_minute: "09:15".to_owned(),
+        display_date: "April 7".to_owned(),
+        display_weekday: "Tuesday".to_owned(),
+        display_clock: "09:15".to_owned(),
+        source_zone_name: "UTC".to_owned(),
+        fold_side: None,
+        journal_zone_name: "UTC".to_owned(),
+        journal_day: "20260407".to_owned(),
+        segment_key: "091500_300".to_owned(),
+        window_start_epoch: 0,
+        mood: "good".to_owned(),
+        activities: String::new(),
+        title: "Walk".to_owned(),
+        body: body.to_owned(),
+        extras: Vec::new(),
+        edit_lineage: Vec::new(),
+    }
+}
+
+fn note_of(entries: &[super::Occurrence]) -> String {
+    super::render_placed(entries).remove(0).contents
+}
+
+/// `note` with what it's missing after it, which a second try finds there.
+fn completed(note: &str, replaced: Option<&str>, entries: &[super::Occurrence]) -> String {
+    let missing = super::plan::missing_from(note, replaced, entries);
+    if missing.is_empty() {
+        return note.to_owned();
+    }
+    let whole = format!("{}\n\n{missing}\n", note.trim_end());
+    assert_eq!(super::plan::missing_from(&whole, replaced, entries), "");
+    whole
+}
+
+#[test]
+fn an_edited_entry_is_found_in_a_note_that_still_says_what_changed() {
+    let mut edited = walk("a", "Sunny now");
+    let whole = note_of(std::slice::from_ref(&edited));
+    let words = whole.find("\n\n").unwrap();
+    let note = format!("{}\n\nIt was raining{}", &whole[..words], &whole[words..]);
+    edited.edit_lineage.push("earlier".to_owned());
+
+    // One that can't be read is in the note too, and stays.
+    let both = format!("{}\n\n{}", note.trim_end(), note_of(&[walk("b", "Lost")]));
+    let edited = [edited];
+    assert_eq!(completed(&both, None, &edited), both);
+    // In the note that was replaced, only the other one's words are missing.
+    let lost = note_of(&[walk("b", "Lost")]);
+    let kept = completed(&note, Some(&both), &edited);
+    assert_eq!(kept, format!("{}\n\n{lost}", note.trim_end()));
+}
+
+#[test]
+fn an_entry_that_begins_like_another_is_not_taken_for_it() {
+    for [first, second] in [["a", "b"], ["b", "a"]] {
+        let short = walk(first, "Good day");
+        let long = walk(second, "Good day\nand more");
+        let [note, replaced] = [&short, &long].map(|entry| note_of(std::slice::from_ref(entry)));
+        let both = format!("{}\n\n{replaced}", note.trim_end());
+        // Whether or not the longer one can still be read.
+        for entries in [vec![short.clone()], vec![short.clone(), long.clone()]] {
+            assert_eq!(completed(&note, Some(&replaced), &entries), both);
+            assert_eq!(completed(&both, None, &entries), both);
+        }
+    }
+}
+
+#[test]
+fn an_entry_with_a_heading_of_its_own_is_found_whole() {
+    let entry = walk("a", "Before\n\n## Lunch\n\nAfter");
+    let note = note_of(std::slice::from_ref(&entry));
+    let entries = [entry, walk("b", "Other")];
+    let whole = format!("{}\n\n{}", note.trim_end(), note_of(&entries[1..]));
+    assert_eq!(completed(&note, None, &entries), whole);
+    assert_eq!(completed(&whole, Some(&note), &entries), whole);
+    // Its words are all kept when it's the one that can't be read.
+    let other = note_of(&entries[1..]);
+    let kept = completed(&other, Some(&note), &entries[1..]);
+    assert_eq!(kept, format!("{}\n\n{note}", other.trim_end()));
+}

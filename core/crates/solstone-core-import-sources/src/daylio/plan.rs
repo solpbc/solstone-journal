@@ -930,6 +930,83 @@ pub fn render_placed(occurrences: &[Occurrence]) -> Vec<PlannedFile> {
     files
 }
 
+/// What `note` is missing, to go after it: whatever `replaced`, the note it took the place of, has
+/// that none of `occurrences` gives, and then each of those it doesn't have. For a note with an
+/// entry that can't be read, whose words may be nowhere else. Empty when nothing is missing.
+pub(super) fn missing_from(
+    note: &str,
+    replaced: Option<&str>,
+    occurrences: &[Occurrence],
+) -> String {
+    let mut occurrences: Vec<&Occurrence> = occurrences.iter().collect();
+    sort_occurrences(&mut occurrences);
+    let note = unix_lines(note);
+    let mut others = vec![unix_lines(replaced.unwrap_or_default())];
+    let mut unmatched = vec![note.clone()];
+    let mut absent = Vec::new();
+    for occ in occurrences {
+        take_note(&mut others, occ);
+        if !take_note(&mut unmatched, occ) {
+            absent.push(written(occ, render_occurrence_body(occ)));
+        }
+    }
+    let has = |block: &str| {
+        let ends =
+            |after: &str| after.trim_matches('\n').is_empty() || after.starts_with(NEXT_NOTE);
+        note.match_indices(block).any(|(at, _)| {
+            (at == 0 || note[..at].ends_with("\n\n")) && ends(&note[at + block.len()..])
+        })
+    };
+    let mut missing: Vec<String> = Vec::new();
+    for text in others {
+        for (index, block) in text.trim_matches('\n').split(NEXT_NOTE).enumerate() {
+            let heading = if index == 0 { "" } else { "## " };
+            let block = format!("{heading}{block}");
+            if !block.trim().is_empty() && !has(&block) {
+                missing.push(block);
+            }
+        }
+    }
+    missing.extend(absent);
+    missing.join("\n\n")
+}
+
+/// What comes between one entry of a note and the next.
+const NEXT_NOTE: &str = "\n\n## ";
+
+fn unix_lines(text: &str) -> String {
+    text.lines().collect::<Vec<_>>().join("\n")
+}
+
+/// Take `occ` out of the first of `texts` that has it whole, leaving what was on either side.
+fn take_note(texts: &mut Vec<String>, occ: &Occurrence) -> bool {
+    let heading = written(occ, Document::default());
+    // An entry's own words can look like the next one's heading.
+    let inside = written(occ, render_occurrence_body(occ))
+        .matches(NEXT_NOTE)
+        .count();
+    for index in 0..texts.len() {
+        let text = &texts[index];
+        let found = text.match_indices(&heading).find_map(|(start, _)| {
+            let end = text[start..]
+                .match_indices(NEXT_NOTE)
+                .map(|(at, _)| start + at)
+                .chain([text.trim_end_matches('\n').len()])
+                .nth(inside)?;
+            let whole =
+                (start == 0 || text[..start].ends_with('\n')) && is_note_of(&text[start..end], occ);
+            whole.then_some((start, end))
+        });
+        if let Some((start, end)) = found {
+            let after = text[end..].to_owned();
+            texts[index].truncate(start);
+            texts.insert(index + 1, after);
+            return true;
+        }
+    }
+    false
+}
+
 /// The import each note in one recording belongs to, from that recording's
 /// records.
 ///
@@ -964,23 +1041,24 @@ pub fn note_imports<'a>(notes: &[&str], records: &'a [StoredOccurrence]) -> Vec<
         .collect()
 }
 
-fn is_note_of(note: &str, occ: &Occurrence) -> bool {
-    let written = |body: Document| {
-        let entry = NoteEntry {
-            path: note_path(occ),
-            status: None,
-            body,
-        };
-        let text = render_transcript_document(&[entry]).into_text();
-        text.lines().collect::<Vec<_>>().join("\n")
+/// `occ` as a note on its own, with `body` for its words.
+fn written(occ: &Occurrence, body: Document) -> String {
+    let entry = NoteEntry {
+        path: note_path(occ),
+        status: None,
+        body,
     };
-    let whole = written(render_occurrence_body(occ));
+    unix_lines(&render_transcript_document(&[entry]).into_text())
+}
+
+fn is_note_of(note: &str, occ: &Occurrence) -> bool {
+    let whole = written(occ, render_occurrence_body(occ));
     if note == whole {
         return true;
     }
     // Until it's next written, an edited note says what changed between its
     // heading and its words.
-    let heading = written(Document::default());
+    let heading = written(occ, Document::default());
     !occ.edit_lineage.is_empty()
         && whole.strip_prefix(&heading).is_some_and(|words| {
             note.strip_prefix(&heading)

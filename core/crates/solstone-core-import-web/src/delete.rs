@@ -161,7 +161,7 @@ pub(crate) async fn preview(
     .await
     {
         Ok(Some(Ok(preview))) => json_response(StatusCode::OK, preview),
-        Ok(Some(Err(err))) => trash_error(&err),
+        Ok(Some(Err(err))) => trash_error(&err, None),
         Ok(None) => import_not_found("Import not found"),
         Err(_) => failed("the delete preview stopped"),
     }
@@ -177,13 +177,27 @@ fn failed(detail: &str) -> Response {
     )
 }
 
-fn trash_error(error_value: &TrashError) -> Response {
+/// The shared note that keeps a Daylio import here, for the words that name it. None for any other
+/// refusal.
+fn kept_by(root: &Path, id: &str, error: &TrashError) -> Option<Value> {
+    if failure_key(error) != "note_unreadable" {
+        return None;
+    }
+    let things = import_things(root, id)?;
+    let mut place = things.unreadable_notes.first()?.split('/').skip(1);
+    Some(json!({"day": place.next()?, "segment": place.nth(1)?}))
+}
+
+fn trash_error(error_value: &TrashError, kept_by: Option<Value>) -> Response {
     match error_value {
         TrashError::Missing(_) | TrashError::NotInTrash => import_not_found("Import not found"),
         TrashError::Held(_) | TrashError::InFlight => {
             let mut body =
                 crate::http::error_body("", "import_delete_held", error_value.to_string(), None);
             body["key"] = json!(failure_key(error_value));
+            if let Some(note) = kept_by {
+                body["note"] = note;
+            }
             crate::http::refusal(
                 StatusCode::CONFLICT,
                 body,
@@ -274,6 +288,7 @@ pub(crate) async fn delete(
     };
     let surface = surface_of(&headers);
     let root = state.root.clone();
+    let asked = (root.clone(), id.clone());
     let guard = crate::start_lock::acquire(&root, &id).await;
     let outcome = tokio::task::spawn_blocking(move || {
         let _guard = guard;
@@ -323,7 +338,12 @@ pub(crate) async fn delete(
             json_response(StatusCode::OK, body)
         }
         Ok(Ok(None)) => elsewhere(),
-        Ok(Err(error_value)) => trash_error(&error_value),
+        Ok(Err(refused)) => tokio::task::spawn_blocking(move || {
+            let note = kept_by(&asked.0, &asked.1, &refused);
+            trash_error(&refused, note)
+        })
+        .await
+        .unwrap_or_else(|_| failed("the delete task stopped")),
         Err(_) => failed("the delete task stopped"),
     }
 }
@@ -441,6 +461,7 @@ pub(crate) async fn delete_set(
                         failed.push(json!({
                             "id": id,
                             "key": failure_key(&error),
+                            "note": kept_by(&root, &id, &error),
                             "reason": crate_reason(locale, &error),
                         }));
                     }
@@ -452,7 +473,7 @@ pub(crate) async fn delete_set(
     .await;
     match outcome {
         Ok(Ok(payload)) => json_response(StatusCode::OK, payload),
-        Ok(Err(error_value)) => trash_error(&error_value),
+        Ok(Err(error_value)) => trash_error(&error_value, None),
         Err(_) => failed("the delete task stopped"),
     }
 }
@@ -1001,7 +1022,7 @@ mod tests {
         let id2 = "20260401_120000";
         let seg_rel = "chronicle/20260401/import.daylio/100000_300";
 
-        let occ_a = solstone_core_import_sources::daylio::Occurrence {
+        let occ_a = solstone_core_import::daylio_entries::Occurrence {
             id: "a1b2c3d4:0".to_owned(),
             fingerprint: "a1b2c3d4".to_owned(),
             ordinal: 0,
@@ -1023,7 +1044,7 @@ mod tests {
             extras: Vec::new(),
             edit_lineage: Vec::new(),
         };
-        let occ_b = solstone_core_import_sources::daylio::Occurrence {
+        let occ_b = solstone_core_import::daylio_entries::Occurrence {
             id: "e5f6a7b8:0".to_owned(),
             fingerprint: "e5f6a7b8".to_owned(),
             ordinal: 0,
@@ -1046,13 +1067,13 @@ mod tests {
             edit_lineage: Vec::new(),
         };
 
-        let stored_a = solstone_core_import_sources::daylio::StoredOccurrence {
+        let stored_a = solstone_core_import::daylio_entries::StoredOccurrence {
             day: "20260401".to_owned(),
             segment: "100000_300".to_owned(),
             import_id: id1.to_owned(),
             occurrence: occ_a.clone(),
         };
-        let stored_b = solstone_core_import_sources::daylio::StoredOccurrence {
+        let stored_b = solstone_core_import::daylio_entries::StoredOccurrence {
             day: "20260401".to_owned(),
             segment: "100000_300".to_owned(),
             import_id: id2.to_owned(),
@@ -1129,6 +1150,28 @@ mod tests {
         let initial_text = fs::read_to_string(&note_path).unwrap();
         assert!(initial_text.contains("Body A"));
         assert!(initial_text.contains("Body B"));
+
+        // With the other entry damaged, neither route moves it, and both say which note to delete.
+        let other = "config/daylio-imports/entries/e5f6a7b8_0.json";
+        let damaged = json!({"import_id": id2, "day": "20260401", "segment": "100000_300"});
+        write(path, other, damaged.to_string().as_bytes());
+        for erase in [false, true] {
+            let import = format!("/app/import/api/imports/{id1}");
+            let (status, body) = call(path, Method::DELETE, &import, json!({"erase": erase})).await;
+            assert_eq!(status, StatusCode::CONFLICT, "{body}");
+            assert_eq!(body["key"], "note_unreadable");
+            let note = json!({"day": "20260401", "segment": "100000_300"});
+            assert_eq!(body["note"], note);
+            let set = json!({"ids": [id1, id2], "erase": erase});
+            let (_, body) = call(path, Method::POST, "/app/import/api/imports/delete", set).await;
+            for at in 0..2 {
+                assert_eq!(body["failed"][at]["key"], "note_unreadable", "{body}");
+                assert_eq!(body["failed"][at]["note"], note, "{body}");
+            }
+        }
+        assert_eq!(fs::read_to_string(&note_path).unwrap(), initial_text);
+        assert!(solstone_core_trash::list(path).unwrap().is_empty());
+        write(path, other, &serde_json::to_vec(&stored_b).unwrap());
 
         // DELETE the first import through the web delete route
         let (status, body) = call(
