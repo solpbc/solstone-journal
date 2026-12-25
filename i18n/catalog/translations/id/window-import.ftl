@@ -942,6 +942,14 @@ journal.window.import.consent.removal.multiple.move = { $quantity ->
    *[other] hapus { $import_count } impor?
 }
 
+journal.window.import.consent.removal.never.started.many = impor tersebut tidak pernah dimulai, jadi tidak memasukkan apa pun ke jurnal Anda.
+
+journal.window.import.consent.removal.never.started.one = impor itu tidak pernah dimulai, jadi tidak memasukkan apa pun ke jurnal Anda.
+
+journal.window.import.consent.removal.never.started.own.erase = tindakan ini menghapus permanen file asli apa pun yang disimpan setiap impor, beserta barisnya di riwayat impor Anda.
+
+journal.window.import.consent.removal.never.started.own.move = tindakan ini memindahkan file asli apa pun yang disimpan setiap impor, beserta barisnya di riwayat impor Anda.
+
 journal.window.import.consent.removal.storage.total = ukuran total: { $storage }
 
 journal.window.import.content.fallback.activity.numbered = Aktivitas { $number }
@@ -1102,6 +1110,18 @@ journal.window.import.daylio.zone = zona waktu
 
 journal.window.import.daylio.zone.unknown = zona waktu { $zone } tidak dikenali.
 
+journal.window.import.detail.audio.gap.part = { $start } sampai { $end } dalam rekaman
+
+journal.window.import.detail.audio.gap.recording = { $start } sampai { $end } dalam rekaman dari { $recorded }
+
+journal.window.import.detail.audio.gap.said = { $quantity ->
+   *[other] bagian dari rekaman ({ $count }) tidak dapat dibaca, sehingga tidak ada di jurnal Anda. sisa setiap rekaman ada.
+}
+
+journal.window.import.detail.audio.gap.step.app = jika file aslinya masih ada di { $app }, putar di sana untuk memeriksa apa yang tidak ada. jurnal Anda tidak akan mencoba lagi.
+
+journal.window.import.detail.audio.gap.step.file = jika Anda masih memiliki file aslinya, putar untuk memeriksa apa yang tidak ada. jurnal Anda tidak akan mencoba lagi.
+
 journal.window.import.detail.content.attendees = { $quantity ->
    *[other] { $count } peserta
 }
@@ -1131,6 +1151,8 @@ journal.window.import.detail.count.entries = { $quantity ->
 journal.window.import.detail.count.files = { $quantity ->
    *[other] { $count } file
 }
+
+journal.window.import.detail.details.label = detail
 
 journal.window.import.detail.duration.completed.day = { $quantity ->
    *[other] selesai dalam { $count } hari
@@ -1432,7 +1454,7 @@ journal.window.import.guide.facebook.encrypted = obrolan { $slot1 } yang dienkri
 
 journal.window.import.guide.facebook.format = pilih { $slot1 } sebagai format dan semua waktu sebagai rentang tanggal. pengaturan tersebut mungkin diatur ke pilihan lain.
 
-journal.window.import.guide.facebook.left = jurnal Anda menyimpan salinan kecil gambar di postingan Anda, dan gambar di obrolan jika Anda memilihnya. impor ini tidak memasukkan video, pesan suara { $slot1 }, atau gambar ukuran penuh.
+journal.window.import.guide.facebook.left = jurnal Anda menyimpan salinan kecil gambar di postingan dan album Anda, serta gambar di obrolan Anda jika Anda memilihnya. impor ini tidak memasukkan video, pesan suara { $slot1 }, atau gambar ukuran penuh.
 
 journal.window.import.guide.facebook.open = di { $slot1 }, buka pengaturan dan cari opsi untuk mengekspor informasi Anda. pilih untuk mengekspornya ke perangkat Anda.
 
@@ -1636,6 +1658,10 @@ journal.window.import.history.count.entries.unknown = { $import_quantity ->
    *[other] { $imports } impor, jumlah tidak tersedia.
 }
 
+journal.window.import.history.count.imports = { $import_quantity ->
+   *[other] { $imports } impor
+}
+
 journal.window.import.history.count.summary = { $import_quantity ->
    *[other] { $entry_quantity ->
        *[other] { $imports } impor, { $entries } entri.
@@ -1700,6 +1726,14 @@ journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = buka tong sampah
 
+journal.window.import.import.delete.copy.originals.go.many = media asli dari segmen impor tersebut yang berada di Tong Sampah akan dihapus permanen bersamanya.
+
+journal.window.import.import.delete.copy.originals.go.one = media asli dari segmen impor itu yang berada di Tong Sampah akan dihapus permanen bersamanya.
+
+journal.window.import.import.delete.copy.originals.stay.many = file asli yang rusak dari segmennya tetap berada di Tong Sampah sampai tanggal penghapusan permanennya. setelah impor tersebut dihapus permanen, Anda tidak dapat memulihkannya.
+
+journal.window.import.import.delete.copy.originals.stay.one = file asli yang rusak dari segmennya tetap berada di Tong Sampah sampai tanggal penghapusan permanennya. setelah impor itu dihapus permanen, Anda tidak dapat memulihkannya.
+
 journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = file asli apa pun yang disimpannya
 
 journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = ini tidak dipindahkan. coba lagi.
@@ -1714,6 +1748,8 @@ journal.window.import.import.delete.copy.select.select = pilih
 
 journal.window.import.import.delete.copy.selectall.select.all = pilih semua
 
+journal.window.import.import.delete.copy.shared.note = item ini dibiarkan karena catatan jurnal Anda tentang entri pukul { $time } pada { $day } rusak. entri tersebut, yang dibagikan dengan impor lain, mungkin merupakan satu-satunya salinan yang tersisa. hapus entri itu di tampilan kenangan, lalu coba lagi.
+
 journal.window.import.import.delete.copy.title.couldn.t.erase.those = tidak dapat menghapus permanen item tersebut
 
 journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = tidak dapat memindahkannya ke tong sampah
@@ -1725,6 +1761,10 @@ journal.window.import.import.delete.copy.title.couldn.t.recover.those = tidak da
 journal.window.import.import.delete.copy.title.moved.to.the.trash = dipindahkan ke tong sampah
 
 journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = jurnal Anda tidak menjawab
+
+journal.window.import.import.delete.copy.waits.erase = item ini tidak dihapus permanen karena impor atau penghapusan lain masih berjalan. coba lagi setelah selesai.
+
+journal.window.import.import.delete.copy.waits.move = item ini tidak dipindahkan karena impor atau penghapusan lain masih berjalan. coba lagi setelah selesai.
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = olahraga yang dimasukkannya
 
@@ -2109,6 +2149,8 @@ journal.window.import.progress.time.minutes.seconds = { $minutes } mnt { $second
 journal.window.import.progress.time.seconds = { $seconds } dtk
 
 journal.window.import.progress.time.stage.total = { $stage_time } ({ $total_time } total)
+
+journal.window.import.removal.date.added = ditambahkan { $day }
 
 journal.window.import.removal.date.imported = diimpor { $day }
 
@@ -3405,13 +3447,13 @@ journal.window.notifications.loading = memuat notifikasi...
 journal.window.notifications.locked = jurnal ini terkunci
 
 journal.window.notifications.mark.all = { $count ->
-   *[other] tandai semua { $count } dibaca
+   *[other] tandai semua yang belum dibaca sebagai dibaca ({ $count })
 }
 
 journal.window.notifications.mark.read = tandai dibaca
 
 journal.window.notifications.mark.shown = { $count ->
-   *[other] tandai { $count } ini dibaca
+   *[other] tandai notifikasi belum dibaca di sini sebagai dibaca ({ $count })
 }
 
 journal.window.notifications.mark.unread = tandai belum dibaca
@@ -3450,7 +3492,7 @@ journal.window.notifications.permission.allowed = peringatan diizinkan
 
 journal.window.notifications.permission.blocked = peringatan diblokir
 
-journal.window.notifications.placeholder.body = tidak ada yang ditandai dibaca sampai Anda membukanya dan notifikasi itu tampil di layar.
+journal.window.notifications.placeholder.body = Anda juga dapat menandai notifikasi sebagai dibaca tanpa membukanya.
 
 journal.window.notifications.placeholder.title = pilih notifikasi
 
@@ -3580,7 +3622,7 @@ journal.window.notifications.week.failed.title = tidak dapat memuat minggu terse
 
 journal.window.notifications.week.loading = memuat minggu tersebut dari jurnal Anda...
 
-journal.window.notifications.week.open = buka di tampilan hari ini
+journal.window.notifications.week.open = buka halaman minggu
 
 journal.window.security.notice.device.body = aplikasi solstone di sana belum memiliki perbaikan keamanan. perbarui aplikasi itu ke { $version } atau lebih baru.
 

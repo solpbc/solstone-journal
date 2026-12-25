@@ -162,6 +162,10 @@ journal.window.export.drive.label.temp = drive sementara jurnal
 
 journal.window.export.drive.temp = drive sementara jurnal Anda
 
+journal.window.export.err.busy.body = salinan lain sudah sedang disiapkan atau diunduh. coba lagi setelah selesai.
+
+journal.window.export.err.busy.title = salinan lain sedang diproses
+
 journal.window.export.err.checksum.action = coba simpan lagi
 
 journal.window.export.err.checksum.body = file yang diunduh tidak lolos verifikasi, sehingga file yang sudah ada di lokasi itu dibiarkan utuh. coba simpan lagi.
@@ -178,6 +182,10 @@ journal.window.export.err.dest.write.body = drive terputus atau menolak penulisa
 
 journal.window.export.err.dest.write.title = tidak dapat menyelesaikan penulisan ke drive yang dipilih
 
+journal.window.export.err.download.body = ZIP yang sudah disiapkan tidak ada atau tidak dapat dibaca. siapkan salinan baru, dan jika ini terjadi lagi, minta bantuan.
+
+journal.window.export.err.download.title = tidak dapat mengunduh salinan ini
+
 journal.window.export.err.erased.body = item sudah dihapus permanen dari tong sampah, sehingga salinan yang disiapkan sebelumnya dihapus. siapkan salinan baru saat Anda siap.
 
 journal.window.export.err.erased.title = salinan yang disiapkan dihapus setelah penghapusan permanen dari tong sampah
@@ -188,7 +196,7 @@ journal.window.export.err.expired.body = salinan ini tidak dipakai selama 24 jam
 
 journal.window.export.err.expired.title = salinan yang disiapkan kedaluwarsa
 
-journal.window.export.err.generic.body = sesuatu mengganggu penyiapan, sehingga tidak ada ZIP tidak lengkap yang disimpan. coba siapkan lagi.
+journal.window.export.err.generic.body = sesuatu mengganggu penyiapan, sehingga tidak ada ZIP tidak lengkap yang disimpan. coba lagi, dan jika berhenti lagi, minta bantuan.
 
 journal.window.export.err.generic.title = tidak dapat menyiapkan salinan ini
 
@@ -252,9 +260,9 @@ journal.window.export.move.step4 = setelah jurnal baru berjalan lancar, hapus ZI
 
 journal.window.export.move.summary = memindahkan jurnal Anda ke komputer baru?
 
-journal.window.export.offload.degraded.body = beberapa rekaman lama mungkin hanya ada di cadangan Anda dan mungkin tidak ada di ZIP ini. periksa cadangan sebelum memindahkan atau menghentikan pemakaian jurnal ini.
+journal.window.export.offload.degraded.body = beberapa rekaman lama mungkin hanya ada di cadangan Anda dan tidak ada di ZIP ini. pertahankan cadangan Anda, dan minta bantuan sebelum Anda menghentikan jurnal ini.
 
-journal.window.export.offload.degraded.title = tidak dapat membaca seluruh catatan pemindahan
+journal.window.export.offload.degraded.title = tidak dapat membaca catatan lengkap tentang media yang dipindahkan ke cadangan
 
 journal.window.export.offload.healthy.body = { $size } rekaman yang sudah dipindahkan tidak ada di jurnal ini dan tidak akan ada di ZIP ini. pengaturan cadangan dan catatan pemindahan Anda disertakan, jadi jurnal yang dipulihkan tetap dapat menarik kembali hari-hari itu jika Anda memiliki cadangan dan kunci pemulihan.
 
@@ -265,6 +273,10 @@ journal.window.export.offload.healthy.title = { $days } rekaman lama hanya ada d
 journal.window.export.offload.paused.body = { $size } rekaman yang sudah dipindahkan tidak ada di jurnal ini dan tidak akan ada di ZIP ini. cadangan Anda sedang dijeda, jadi lanjutkan atau periksa cadangan sebelum menghentikan pemakaian jurnal ini.
 
 journal.window.export.offload.paused.title = { $days } rekaman lama hanya ada di cadangan yang dijeda
+
+journal.window.export.offload.unconfirmed.body = { $size } rekaman yang sudah dipindahkan tidak ada di jurnal ini dan tidak akan ada di ZIP ini. jurnal Anda tidak dapat memastikan bahwa cadangan Anda dapat memulihkannya. sebelum menghentikan jurnal ini, buka cadangan dan coba pulihkan rekaman tersebut.
+
+journal.window.export.offload.unconfirmed.title = tidak dapat memastikan apakah rekaman lama selama { $days } dapat dipulihkan
 
 journal.window.export.offload.unreachable.body = { $size } rekaman yang sudah dipindahkan tidak ada di jurnal ini dan tidak akan ada di ZIP ini. karena cadangan Anda tidak dapat dijangkau saat ini, periksa cadangan sebelum menghentikan pemakaian jurnal ini.
 
@@ -864,6 +876,10 @@ journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count } file
 }
 
+journal.window.health.integrity.facets.fold = { $quantity ->
+   *[other] { $count } folder faset tersisa
+}
+
 journal.window.health.integrity.facets.leftover.body = { $quantity ->
    *[other] jurnal Anda membuat folder ini saat tidak dapat mengelompokkan aktivitas ke dalam salah satu faset Anda. Anda dapat membiarkan folder ini apa adanya. memindahkan folder tersebut ke tong sampah turut memindahkan semua isinya, dan Anda dapat memulihkan folder tersebut di sana sampai tanggal penghapusan permanennya.
 }
@@ -906,6 +922,8 @@ journal.window.health.integrity.facets.leftover.move.gone = folder ini berubah s
 
 journal.window.health.integrity.facets.leftover.move.hidden = { $day } · tersembunyi
 
+journal.window.health.integrity.facets.leftover.move.like = pindahkan aktivitas ke "{ $facet }"
+
 journal.window.health.integrity.facets.leftover.move.load.failed = tidak dapat menampilkan daftar aktivitas di folder ini. coba lagi, dan jika terus terjadi, dapatkan bantuan.
 
 journal.window.health.integrity.facets.leftover.move.none.chosen = pilih setidaknya satu aktivitas terlebih dahulu.
@@ -925,8 +943,12 @@ journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
 journal.window.health.integrity.facets.leftover.name = folder "{ $folder }"
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
-   *[other] jurnal Anda memiliki { $count } folder sisa
+   *[other] { $count } folder yang dibuat jurnal Anda
 }
+
+journal.window.health.integrity.facets.like = bernama mirip faset Anda "{ $facet }"
+
+journal.window.health.integrity.facets.like.muted = bernama mirip faset Anda yang dijeda "{ $facet }"
 
 journal.window.health.integrity.facets.newest = terbaru { $day }
 
@@ -1478,7 +1500,7 @@ journal.window.health.speech.packs.explanation.offline = komputer jurnal Anda ti
 
 journal.window.health.speech.packs.explanation.offline.zero.saved = komputer jurnal Anda tidak dapat menjangkau updates.solstone.app. akan dicoba lagi secara otomatis.
 
-journal.window.health.speech.packs.explanation.suppressed = { $language } dikeluarkan atau dibatalkan untuk jurnal ini. instal di pengaturan transkripsi, atau ubah bahasa rekaman yang menunggu di transkrip.
+journal.window.health.speech.packs.explanation.suppressed = { $language } dikeluarkan atau dibatalkan untuk jurnal ini. instal di pengaturan transkripsi, atau ubah bahasa rekaman yang menunggu di tampilan kenangan.
 
 journal.window.health.speech.packs.explanation.unknown = status lokal untuk { $language } tidak dapat dibaca saat ini.
 
@@ -1494,7 +1516,7 @@ journal.window.health.speech.packs.open.settings = buka pengaturan transkripsi
 
 journal.window.health.speech.packs.open.thinking = buka pemikiran
 
-journal.window.health.speech.packs.open.transcripts = lihat di transkrip
+journal.window.health.speech.packs.open.transcripts = lihat di kenangan
 
 journal.window.health.speech.packs.row.title = file ucapan { $language }
 
@@ -1678,19 +1700,19 @@ journal.window.health.status.working = memproses…
 
 journal.window.health.storage.privacy.accept = pertahankan di drive ini
 
-journal.window.health.storage.privacy.accepted = Anda memilih menyimpan jurnal Anda di drive ini, tempat akun lain di komputer ini mungkin dapat membacanya.
+journal.window.health.storage.privacy.accepted = Anda memilih menyimpan jurnal Anda di drive ini, tempat akun lain di komputer jurnal Anda mungkin dapat membacanya.
 
 journal.window.health.storage.privacy.changed = penyimpanan jurnal Anda berubah. silakan muat ulang halaman ini sebelum memilih.
 
 journal.window.health.storage.privacy.heading = privasi folder jurnal
 
-journal.window.health.storage.privacy.private = folder jurnal Anda bersifat pribadi bagi akun Anda di komputer ini.
+journal.window.health.storage.privacy.private = folder jurnal Anda bersifat pribadi bagi akun Anda di komputer jurnal.
 
 journal.window.health.storage.privacy.save.failed = pilihan Anda tidak dapat disimpan. silakan coba lagi.
 
 journal.window.health.storage.privacy.unavailable = privasi folder jurnal Anda tidak dapat diperiksa.
 
-journal.window.health.storage.privacy.warning = akun lain di komputer ini mungkin dapat membaca jurnal Anda. foldernya tidak dapat dibuat pribadi di drive ini. Anda dapat menyimpannya di drive ini atau memindahkannya ke drive yang menjaga folder tetap pribadi.
+journal.window.health.storage.privacy.warning = akun lain di komputer jurnal Anda mungkin dapat membaca jurnal Anda. foldernya tidak dapat dibuat pribadi di drive ini. Anda dapat menyimpannya di drive ini atau memindahkannya ke drive yang menjaga folder tetap pribadi.
 
 journal.window.health.talent.names.entities.detection.entity.detection = deteksi entitas
 
@@ -2112,7 +2134,7 @@ journal.window.health.work.hold.files.aside = { $quantity ->
     }
 }
 
-journal.window.health.work.hold.open.transcripts = buka di transkrip
+journal.window.health.work.hold.open.transcripts = buka di kenangan
 
 journal.window.health.work.hold.page = halaman { $page } dari { $pages }
 
@@ -2835,6 +2857,10 @@ journal.window.home.originals.copy.done.clause.nothing.deleted = tidak ada yang 
 
 journal.window.home.originals.copy.done.declined.failed = tidak dapat dikeluarkan dari daftar, jadi tetap di sana. tidak ada yang dihapus.
 
+journal.window.home.originals.copy.done.declined.gone = yang Anda pilih sudah tidak ada lagi di daftar. mungkin sudah dihapus atau dipertahankan.
+
+journal.window.home.originals.copy.done.declined.gone.some = beberapa yang Anda pilih sudah tidak ada lagi di daftar, jadi tidak ada yang diubah. pilih lagi dari yang tersisa.
+
 journal.window.home.originals.copy.done.declined.unknown = tidak ada yang dihapus. tidak jelas apakah masih ada di daftar.
 
 journal.window.home.originals.copy.done.kept.offload = dipertahankan untuk saat ini. akan muncul lagi setelah cadangan berikutnya.
@@ -2961,7 +2987,7 @@ journal.window.home.originals.group.stopped.owner = Anda menghentikannya.
 
 journal.window.home.originals.group.stopped.partial = berhenti karena salah satu tidak berjalan sesuai rencana.
 
-journal.window.home.originals.group.stopped.refused = berhenti karena tidak dapat memulai file berikutnya. sesuatu yang lain mungkin sedang memakai file asli ini, seperti cadangan atau tab lain.
+journal.window.home.originals.group.stopped.refused = tidak dapat memulai kumpulan file asli berikutnya. sesuatu yang lain mungkin sedang memakai file asli ini, seperti cadangan atau jurnal Anda yang terbuka di jendela lain.
 
 journal.window.home.originals.group.stopped.unknown = berhenti karena tidak jelas apa yang terjadi pada file terakhir.
 
@@ -3049,7 +3075,7 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
    *[other] tidak ada hal lain yang ikut.
 }
 
-journal.window.home.originals.row.open.transcripts = buka di transkrip
+journal.window.home.originals.row.open.transcripts = buka di kenangan
 
 journal.window.home.originals.row.says.described = deskripsi: { $words }
 
@@ -3165,7 +3191,7 @@ journal.window.home.status.service.restarting = { $service } terus berhenti dan 
 
 journal.window.home.status.service.stopped = { $service } berhenti dan tidak mulai ulang sendiri.
 
-journal.window.home.status.transcripts.today = lihat transkrip hari ini
+journal.window.home.status.transcripts.today = lihat hari ini di kenangan
 
 journal.window.home.text.backup.status.is.unavailable = status pencadangan tidak tersedia.
 
@@ -3230,6 +3256,10 @@ journal.window.home.today.experiences.note = pengalaman dari hari ini dikelompok
 journal.window.home.today.facets.measured.count = { $quantity ->
    *[other] waktu di setiap faset · terukur untuk { $measured_count } dari { $activity_count } aktivitas
 }
+
+journal.window.home.today.nothing.written.yet = belum ada yang ditulis dari hari ini. jurnal Anda menambahkan bagian ini seiring hari berjalan.
+
+journal.window.home.today.summary.not.written.yet = ringkasan hari ini belum ditulis.
 
 journal.window.home.visible.text.add.your.phone = tambahkan ponsel Anda
 
@@ -3567,7 +3597,7 @@ journal.window.support.report.automatic.disclosure = jurnal tidak mengirim lapor
 
 journal.window.support.report.open = buat laporan
 
-journal.window.support.report.review.disclosure = buat laporan di sini, atau gunakan "laporkan ini" di samping kesalahan apa pun. Anda akan meninjau semuanya sebelum jurnal membuka situs web dukungan.
+journal.window.support.report.review.disclosure = buat laporan di sini. Anda akan meninjau semuanya sebelum jurnal membuka situs web dukungan.
 
 journal.window.support.requests.link = lihat status permintaan
 
@@ -3583,11 +3613,15 @@ journal.window.view.activities.date.other = aktivitas
 
 journal.window.view.activities.description = apa yang Anda lakukan setiap hari, diurutkan menurut faset
 
+journal.window.view.activities.keywords = hari, kalender, faset, dilakukan, rapat
+
 journal.window.view.activities.label = aktivitas
 
 journal.window.view.activities.source = ditulis oleh jurnal Anda dari apa yang Anda bagikan
 
 journal.window.view.agents.description = hubungkan agen untuk membaca dan mencari di jurnal Anda, dalam batas yang Anda pilih
+
+journal.window.view.agents.keywords = claude, chatgpt, mcp, hubungkan, solstone.me, ai, asisten, akses, privasi
 
 journal.window.view.agents.label = agen
 
@@ -3595,11 +3629,15 @@ journal.window.view.agents.source = agen yang Anda hubungkan
 
 journal.window.view.atmosphere.description = jadikan jurnal Anda server data pribadi Atmosphere Anda, atau hubungkan akun yang sudah ada.
 
+journal.window.view.atmosphere.keywords = Bluesky, PDS, AT Protocol, nama pengguna, handle, solstone.me, Spaces, ruang
+
 journal.window.view.atmosphere.label = Atmosphere
 
 journal.window.view.atmosphere.source = jurnal Anda dan direktori Atmosphere publik
 
 journal.window.view.backup.description = salinan terenkripsi jurnal Anda yang hanya dapat Anda baca
+
+journal.window.view.backup.keywords = pulihkan, kunci, terenkripsi, salinan, pemulihan, cloud, cadangan
 
 journal.window.view.backup.label = cadangan
 
@@ -3617,17 +3655,23 @@ journal.window.view.body.date.other = pengukuran
 
 journal.window.view.body.description = tidur, olahraga, dan pengukuran jantung
 
+journal.window.view.body.keywords = kesehatan, data tubuh, tidur, olahraga, strava, oura, apple, detak jantung, langkah, berat badan, kebugaran
+
 journal.window.view.body.label = data tubuh
 
 journal.window.view.body.source = dari sumber terhubung dan impor Anda
 
 journal.window.view.curation.description = perubahan yang disarankan jurnal Anda, untuk Anda terima atau lewati
 
+journal.window.view.curation.keywords = kurasi, tinjau, saran, duplikat, gabungkan
+
 journal.window.view.curation.label = saran
 
 journal.window.view.curation.source = disarankan oleh jurnal Anda saat bekerja
 
 journal.window.view.entities.description = orang, perusahaan, proyek, dan alat yang disimpan jurnal Anda, untuk diedit, digabung, atau disembunyikan
+
+journal.window.view.entities.keywords = orang, nama, perusahaan, proyek, alat, kontak
 
 journal.window.view.entities.label = entitas
 
@@ -3639,11 +3683,15 @@ journal.window.view.experiences.date.count = { $quantity ->
 
 journal.window.view.experiences.description = episode dan momen berkesan yang dikelompokkan dari aktivitas Anda
 
+journal.window.view.experiences.keywords = momen berkesan, cerita, sorotan, momen, hari, aktivitas, pengalaman
+
 journal.window.view.experiences.label = pengalaman
 
 journal.window.view.experiences.source = dikelompokkan oleh jurnal Anda dari aktivitas Anda, atau dimulai oleh Anda
 
 journal.window.view.export.description = siapkan ZIP portabel jurnal Anda untuk disimpan atau dipindahkan ke komputer lain
+
+journal.window.view.export.keywords = ekspor, zip, unduh, pindah, portabel, salinan
 
 journal.window.view.export.label = ekspor
 
@@ -3651,11 +3699,15 @@ journal.window.view.export.source = semua yang saat ini ada di jurnal ini
 
 journal.window.view.health.description = apakah jurnal Anda tetap terkini: pemrosesan, perangkat, kesalahan
 
+journal.window.view.health.keywords = status, kesehatan sistem, kesalahan, pemrosesan, berjalan, masalah, rusak, lambat, pembaruan, versi
+
 journal.window.view.health.label = kesehatan sistem
 
 journal.window.view.health.source = pemeriksaan milik jurnal Anda sendiri
 
 journal.window.view.home.description = hari ini dan kemarin, sudah dituliskan, serta apa pun yang jurnal Anda perlukan dari Anda
+
+journal.window.view.home.keywords = hari ini, beranda, kemarin, ringkasan, minggu
 
 journal.window.view.home.label = hari ini
 
@@ -3663,11 +3715,15 @@ journal.window.view.home.source = ditulis oleh jurnal Anda dari semua yang ada d
 
 journal.window.view.import.description = impor obrolan, kalender, catatan, audio, dan olahraga
 
+journal.window.view.import.keywords = unggah, impor, chatgpt, claude, gemini, kalender, catatan, strava, file, tambahkan
+
 journal.window.view.import.label = impor
 
 journal.window.view.import.source = file yang Anda masukkan
 
 journal.window.view.items.description = dokumen, catatan, transkrip, foto, dan tangkapan layar di seluruh jurnal Anda
+
+journal.window.view.items.keywords = dokumen, catatan, pdf, foto, tangkapan layar, transkrip, folder, impor, file, gambar
 
 journal.window.view.items.label = item
 
@@ -3685,11 +3741,17 @@ journal.window.view.map.date.other = item
 
 journal.window.view.map.description = di mana Anda berada, hari demi hari, dan tempat yang Anda beri nama
 
+journal.window.view.map.keywords = lokasi, tempat, di mana, gps, perjalanan, peta
+
 journal.window.view.map.label = peta
 
 journal.window.view.map.source = dari aplikasi solstone di ponsel Anda, setelah lokasi aktif di sana
 
+journal.window.view.memories.date.holds = memiliki entri
+
 journal.window.view.memories.description = foto, percakapan, dan tempat dari satu hari di jurnal Anda
+
+journal.window.view.memories.keywords = transkrip, kenangan, hari, lini masa, foto, percakapan, tempat, audio, layar, rekaman, ucapan, dengar
 
 journal.window.view.memories.label = kenangan
 
@@ -3699,11 +3761,15 @@ journal.window.view.more.label = lainnya
 
 journal.window.view.network.description = pasangkan ponsel atau komputer, serta cara perangkat Anda terhubung ke jurnal Anda
 
+journal.window.view.network.keywords = perangkat, pasangkan, ponsel, komputer, pribadi, tautan, qr, wifi, wi-fi, internet, koneksi, tablet, jaringan
+
 journal.window.view.network.label = jaringan
 
 journal.window.view.network.source = perangkat Anda
 
 journal.window.view.notifications.description = baca refleksi mingguan, pemberitahuan akses, dan peringatan yang disimpan di jurnal Anda.
+
+journal.window.view.notifications.keywords = pemberitahuan, peringatan, riwayat, notifikasi
 
 journal.window.view.notifications.label = notifikasi
 
@@ -3711,15 +3777,21 @@ journal.window.view.notifications.source = dari jurnal Anda, termasuk saat perin
 
 journal.window.view.search.description = temukan kata dan frasa di mana saja di jurnal Anda
 
+journal.window.view.search.keywords = cari, temukan, lihat
+
 journal.window.view.search.label = pencarian
 
 journal.window.view.search.source = semua yang disimpan jurnal Anda
 
 journal.window.view.settings.description = profil, kunci, transkripsi, penyimpanan, dan faset Anda
 
+journal.window.view.settings.keywords = profil, faset, kunci, penyimpanan, retensi, transkripsi, kata sandi, masuk, bahasa, zona waktu, privasi, hapus, tong sampah, log, pengaturan
+
 journal.window.view.settings.label = pengaturan
 
 journal.window.view.sources.description = kapan perangkat Anda terakhir menambahkan sesuatu ke jurnal Anda.
+
+journal.window.view.sources.keywords = sumber, perangkat, audio, layar, ditambahkan, mikrofon, kamera, email, browser, ponsel, privasi
 
 journal.window.view.sources.label = sumber
 
@@ -3737,11 +3809,15 @@ journal.window.view.speakers.date.other = segmen
 
 journal.window.view.speakers.description = suara dalam audio Anda: ajarkan milik Anda, beri nama yang lain, perbaiki siapa mengatakan apa
 
+journal.window.view.speakers.keywords = suara, siapa, ucapan, pembicara
+
 journal.window.view.speakers.label = pembicara
 
 journal.window.view.speakers.source = suara dalam audio yang Anda bagikan
 
 journal.window.view.stats.description = berapa banyak yang disimpan jurnal Anda, dan berapa banyak pemrosesan yang sudah dilakukan
+
+journal.window.view.stats.keywords = penggunaan, token, disk, jam, angka, penyimpanan, statistik
 
 journal.window.view.stats.label = statistik
 
@@ -3751,15 +3827,21 @@ journal.window.view.status.label = status
 
 journal.window.view.support.description = buat laporan, atau lihat status laporan yang sudah Anda buat
 
+journal.window.view.support.keywords = bantuan, laporkan, bug, masalah, kontak, pertanyaan, dukungan
+
 journal.window.view.support.label = dukungan
 
 journal.window.view.thinking.description = tempat pemikiran berlangsung, dan setiap proses
+
+journal.window.view.thinking.keywords = model, ai, pemrosesan, lokal, claude, gemini, gpt, proses, chatgpt, kunci api, privasi, pemikiran
 
 journal.window.view.thinking.label = pemikiran
 
 journal.window.view.thinking.source = di komputer jurnal Anda, pada pemrosesan rahasia yang dioperasikan { $slot1 }, atau dengan model Anda sendiri
 
 journal.window.view.tiles.description = lihat, tambahkan, dan kelola petak di jurnal Anda
+
+journal.window.view.tiles.keywords = petak, petak web, tampilan, aplikasi, dasl
 
 journal.window.view.tiles.label = petak
 
@@ -3782,6 +3864,8 @@ journal.window.view.transcripts.label = transkrip
 journal.window.view.transcripts.source = dari mikrofon dan layar Anda melalui aplikasi solstone, dan dari impor
 
 journal.window.view.year.description = setahun penuh sekaligus: setiap hari, serta setiap tempat dan nama per minggu
+
+journal.window.view.year.keywords = tahun, kalender, tempat, orang, nama, minggu
 
 journal.window.view.year.label = tahun
 

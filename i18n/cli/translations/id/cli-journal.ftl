@@ -18,6 +18,8 @@ journal.cli.client.erase.backups.next = Selanjutnya, item akan dikeluarkan dari 
 
 journal.cli.client.erase.backups.resume = Item akan dikeluarkan dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
+journal.cli.client.erase.backups.unavailable.here = Kesalahan: jurnal Anda tidak dapat menghapus item dari cadangan Anda. Sertakan { $skip_backups } untuk menghapus permanen hanya dari jurnal Anda.
+
 journal.cli.client.erase.backups.unchecked = Kesalahan: jurnal Anda baru saja tidak dapat memeriksa cadangan Anda. Coba lagi, atau berikan { $skip_backups } untuk menghapus permanen tanpa mengeluarkannya dari cadangan Anda.
 
 journal.cli.client.error.detail = Kesalahan: { $detail }
@@ -1082,11 +1084,11 @@ journal.cli.journal.archive.negative.identity = identitas sumber bernilai negati
 
 journal.cli.journal.archive.negative.size = ukuran file biasa bernilai negatif
 
-journal.cli.journal.archive.offload.degraded = peringatan: catatan lengkap pemindahan ke cadangan tidak dapat dibaca; beberapa rekaman lama mungkin hanya ada di cadangan Anda dan mungkin tidak ada dalam { $token_zip } ini.
+journal.cli.journal.archive.offload.degraded = peringatan: catatan lengkap tentang media yang dipindahkan ke cadangan tidak dapat dibaca. beberapa rekaman lama mungkin hanya ada di cadangan Anda dan tidak ada dalam { $token_zip } ini. pertahankan cadangan Anda, dan minta bantuan sebelum Anda menghentikan jurnal ini.
 
 journal.cli.journal.archive.offload.note = { $days ->
-   *[other] catatan: { $days } hari ({ $size }) rekaman lama hanya ada di cadangan Anda dan tidak ada dalam { $token_zip } ini.
-    }
+   *[other] catatan: { $days } hari ({ $size }) rekaman lama sudah dipindahkan ke cadangan Anda dan tidak ada dalam { $token_zip } ini. buka cadangan di jurnal Anda untuk memeriksanya atau memulihkannya.
+}
 
 journal.cli.journal.archive.omitted.media = { $files ->
    *[other] { $size } audio dan video yang sudah diproses tidak disertakan ({ $files } file)
@@ -1287,6 +1289,8 @@ journal.cli.journal.archive.source.windows.wait.for.recursive.namespace.witness.
 journal.cli.journal.archive.space.overflow = overflow ruang disk yang tersedia
 
 journal.cli.journal.archive.space.platform = pemeriksaan ruang disk tidak didukung di platform ini
+
+journal.cli.journal.archive.stopped.try.again = coba lagi, dan jika berhenti lagi, minta bantuan.
 
 journal.cli.journal.archive.summary = Penggabungan arsip: { $committed } di-commit, { $skipped } dilewati, { $failed } gagal.
 

@@ -388,7 +388,7 @@ journal.window.sources.bluesky.fact.since = sejak { $date }
 
 journal.window.sources.bluesky.footer.edits = edit pada postingan atau artikel yang sudah ada di jurnal Anda akan memperbaruinya di sini. item yang dihapus atau dibatalkan di Bluesky atau server akun Anda tetap di jurnal Anda setelah dimasukkan.
 
-journal.window.sources.bluesky.footer.trash = untuk menghapus postingan, artikel atau tindakan dari jurnal Anda, buka item tersebut pada tanggalnya di transkrip lalu pindahkan ke tong sampah. item yang dihapus tidak akan muncul kembali pada sinkronisasi berikutnya.
+journal.window.sources.bluesky.footer.trash = untuk menghapus postingan, artikel, atau tindakan dari jurnal Anda, buka item tersebut pada tanggalnya di tampilan kenangan lalu pindahkan ke Tong Sampah. item yang dihapus tidak akan muncul kembali pada sinkronisasi berikutnya.
 
 journal.window.sources.bluesky.kind.article = artikel Standard.site
 
@@ -482,6 +482,10 @@ journal.window.sources.bluesky.state.attn.storage = jurnal Anda tidak dapat meny
 journal.window.sources.bluesky.state.attn.storage.short = tidak dapat menyimpan item baru dari { $account }. periksa apakah jurnal Anda memiliki ruang kosong.
 
 journal.window.sources.bluesky.state.empty = terhubung dan terkini. akun ini memiliki 0 item yang cocok sejauh ini.
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+   *[other] tidak dapat memasukkan { $count } gambar atau video. jurnal Anda terus mencoba.
+}
 
 journal.window.sources.bluesky.state.media.missing.count =
 { $quantity ->
@@ -668,7 +672,7 @@ journal.window.sources.devices.kind.label =
        *[other] perangkat
     }
 
-journal.window.sources.devices.lede = setiap perangkat hanya menampilkan sumber yang telah dibagikannya.
+journal.window.sources.devices.lede = setiap perangkat hanya menampilkan sumber yang telah dibagikannya. ubah apa yang dibagikan perangkat di aplikasi solstone pada perangkat itu.
 
 journal.window.sources.devices.scope.by.kind =
 { $kind ->
@@ -951,7 +955,7 @@ journal.window.sources.email.discover.hint.paid.imap = akses IMAP di penyedia in
 
 journal.window.sources.email.discover.hint.per.device = buat kata sandi IMAP per perangkat di pengaturan keamanan penyedia Anda lalu tempel di bawah.
 
-journal.window.sources.email.discover.hint.proton.bridge = Proton Mail terhubung secara lokal melalui Proton Mail Bridge di komputer ini (127.0.0.1:1143 dengan STARTTLS), yang memerlukan Proton Mail berbayar. tempel kata sandi IMAP Bridge di bawah dan percayai sertifikat lokalnya. akun Proton gratis dapat mengekspor pesan dengan Proton Mail Export Tool.
+journal.window.sources.email.discover.hint.proton.bridge = Proton Mail terhubung melalui Proton Mail Bridge di komputer jurnal Anda (127.0.0.1:1143 dengan STARTTLS), yang memerlukan Proton Mail berbayar. tempel kata sandi IMAP Bridge di bawah dan percayai sertifikat lokalnya. akun Proton gratis dapat mengekspor pesan dengan Proton Mail Export Tool.
 
 journal.window.sources.email.discover.hint.titan = jika proses masuk ditolak, aktifkan aplikasi email pihak ketiga di pengaturan webmail Titan Anda.
 
@@ -1272,7 +1276,9 @@ journal.window.sources.email.imap.runs.modal.body =
        *[other] tindakan ini memindahkan { $count } pesan email dari sinkronisasi { $date } ke tong sampah jurnal Anda. tidak ada yang berubah di server email Anda. pesan menunggu di tong sampah sampai dihapus permanen, dan Anda dapat memulihkannya sampai saat itu. pesan yang dihapus tidak kembali pada sinkronisasi berikutnya.
     }
 
-journal.window.sources.email.imap.steady.boundary1 = jika Anda menghapus di server email Anda sebuah email yang sudah ada di jurnal Anda, email itu dihapus dari jurnal saat kotak surat Anda disinkronkan, tanpa melalui tong sampah jurnal. untuk mengembalikannya, pulihkan di sana selama server Anda masih menyimpannya.
+journal.window.sources.email.imap.steady.boundary.fold.body = saat jurnal Anda mengeluarkan email yang Anda balas, balasan Anda tetap ada tanpa pesan aslinya. lampiran yang hanya milik email yang dikeluarkan itu ikut dikeluarkan. jurnal Anda tidak dapat mengambil atau mencoba ulang lampiran untuk email yang disimpannya sebelum versi 2.0.120.
+
+journal.window.sources.email.imap.steady.boundary1 = saat Anda menghapus email di server email Anda, jurnal Anda mengeluarkannya saat kotak surat disinkronkan, tanpa melalui Tong Sampah jurnal Anda. email yang disimpan jurnal Anda sebelum versi 2.0.120 tetap berada di jurnal Anda. untuk mengembalikan email yang dikeluarkan, pulihkan di server Anda selama email itu masih ada di sana.
 
 journal.window.sources.email.imap.steady.check.started = memeriksa pesan baru di kotak surat Anda.
 
@@ -1598,7 +1604,7 @@ journal.window.sources.email.steady.boundary1 = menghapus email di Gmail yang su
 
 journal.window.sources.email.steady.boundary2 = pesan yang Anda hapus di dalam jurnal Anda masuk ke tong sampah jurnal dan tidak kembali pada sinkronisasi berikutnya.
 
-journal.window.sources.email.steady.boundary3 = untuk memindahkan email ke tong sampah, buka email itu di transkrip lalu hapus.
+journal.window.sources.email.steady.boundary3 = untuk memindahkan email ke Tong Sampah, buka email itu di tampilan kenangan lalu hapus.
 
 journal.window.sources.email.steady.check.started = memeriksa pesan baru di Gmail.
 
@@ -2152,6 +2158,8 @@ journal.window.sources.folders.photos.scan.progress.empty = memulai pemindaian f
 
 journal.window.sources.folders.photos.steady.boundary = foto yang sudah ada di jurnal Anda tetap tersimpan jika Anda menghapusnya dari folder ini.
 
+journal.window.sources.folders.photos.steady.boundary.small.copy = jurnal Anda menyimpan salinan kecil setiap foto. jika Anda menghapus file aslinya dari folder ini, hanya salinan kecilnya yang tersisa.
+
 journal.window.sources.folders.photos.turnoff.modal.body.mixed = file lain di folder ini tetap masuk ke jurnal Anda seperti sebelumnya.
 
 journal.window.sources.folders.photos.turnoff.modal.body.one = tindakan ini menghentikan masuknya foto dari folder ini ke jurnal Anda dan menghapus detail foto yang dipindai serta pengaturannya.
@@ -2511,6 +2519,8 @@ journal.window.sources.photos.attention.restricted = akses foto di { $device } d
 
 journal.window.sources.photos.attention.restricted.nodevice = akses foto di salah satu perangkat Anda dinonaktifkan oleh pembatasan perangkat, sehingga tidak ada foto baru yang masuk dari perangkat itu. foto yang sudah ada di jurnal Anda tetap tersimpan.
 
+journal.window.sources.photos.boundary.small.copy = jurnal Anda menyimpan salinan kecil setiap foto. jika Anda menghapus file aslinya dari Foto, hanya salinan kecilnya yang tersisa.
+
 journal.window.sources.photos.bringing.heading = memasukkan foto yang Anda pilih
 
 journal.window.sources.photos.bringing.honesty = foto sampai ke jurnal Anda selama aplikasi solstone terbuka, jadi kumpulan besar masuk saat Anda membuka aplikasi.
@@ -2714,7 +2724,7 @@ journal.window.sources.photos.picker.empty = tidak ada foto pada bulan tersebut.
 
 journal.window.sources.photos.picker.heading = foto di jurnal Anda
 
-journal.window.sources.photos.picker.intro = pilih satu atau beberapa foto untuk memindahkannya ke tong sampah jurnal Anda. Anda juga dapat menghapus foto apa pun dari harinya di transkrip.
+journal.window.sources.photos.picker.intro = pilih satu atau beberapa foto untuk memindahkannya ke Tong Sampah jurnal Anda. Anda juga dapat menghapus foto apa pun dari tanggalnya di tampilan kenangan.
 
 journal.window.sources.photos.picker.load.more = muat lainnya
 
@@ -2851,12 +2861,17 @@ journal.window.sources.photos.transfer.pending = menunggu keputusan jurnal Anda
 
 journal.window.sources.photos.transfer.received = salinan yang diterima jurnal Anda untuk tanggal yang dipilih
 
-journal.window.sources.photos.trash.modal.body =
-{ $quantity ->
-       *[other] foto yang dipilih keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu. tindakan ini memindahkan setiap foto, analisisnya, dan lokasinya jika ada. aktivitas yang dibuat darinya langsung mengeluarkannya, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda kemudian menulis ulang tulisan tersebut dari apa yang tersisa, dengan pemikiran yang Anda pilih. entitas yang Anda rawat tetap ada, dan tulisan jurnal Anda tentang entitas itu mungkin masih menyebut foto tersebut. tidak ada yang berubah di perpustakaan foto Anda. foto yang dihapus tidak kembali pada sinkronisasi berikutnya.
-    }
+journal.window.sources.photos.trash.modal.body = { $quantity ->
+   *[other] foto ini keluar dari jurnal Anda sekarang dan menunggu di Tong Sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu. tidak ada yang berubah di perpustakaan foto Anda.
+}
 
 journal.window.sources.photos.trash.modal.confirm = pindahkan ke tong sampah
+
+journal.window.sources.photos.trash.modal.more = apa lagi yang berubah
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+   *[other] tindakan ini memindahkan foto, analisisnya, dan lokasinya jika ada. aktivitas yang dibuat darinya langsung mengeluarkannya, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda kemudian menulis ulang tulisan tersebut dari apa yang tersisa, dengan pemikiran yang Anda pilih. entitas yang Anda rawat tetap ada, dan tulisan jurnal Anda tentang entitas itu mungkin masih menyebutnya. foto yang dihapus tidak kembali pada sinkronisasi berikutnya.
+}
 
 journal.window.sources.photos.trash.modal.title =
 { $quantity ->

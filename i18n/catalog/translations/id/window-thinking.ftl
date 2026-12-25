@@ -1776,15 +1776,17 @@ journal.window.thinking.chatgpt.signout.confirm.cancel = tetap masuk
 
 journal.window.thinking.chatgpt.signout.confirm.title = keluar dari ChatGPT?
 
+journal.window.thinking.chatgpt.store.unavailable = jurnal Anda tidak dapat membuka akses masuk ChatGPT saat ini. muat ulang halaman ini untuk mencoba lagi. jika terus terjadi, periksa apakah penyimpanan kunci di komputer jurnal Anda, seperti keyring di linux, sedang berjalan dan tidak terkunci.
+
 journal.window.thinking.chatgpt.training = pada paket ChatGPT pribadi, OpenAI mungkin menggunakan apa yang dikirim jurnal Anda untuk melatih AI-nya. Anda dapat menonaktifkan "Improve the model for everyone" di { $controls_start }kontrol data ChatGPT{ $controls_end }, meskipun OpenAI tidak menyatakan apakah pengaturan itu mencakup aplikasi seperti ini.
 
 journal.window.thinking.chatgpt.unlink.confirm.action = lepaskan kaitan akun
 
-journal.window.thinking.chatgpt.unlink.confirm.body = tindakan ini menjeda pemikiran dan melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda menutup tab masuk berikutnya. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
+journal.window.thinking.chatgpt.unlink.confirm.body = tindakan ini menjeda pemikiran dan melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda berhenti sebelum masuk kembali. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda menutup tab masuk berikutnya. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda berhenti sebelum masuk kembali. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda menutup tab masuk berikutnya.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda berhenti sebelum masuk kembali.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = tetap tertaut
 
@@ -1932,7 +1934,7 @@ journal.window.thinking.copy.changing = sedang berubah
 
 journal.window.thinking.copy.chatgpt.no.longer.accepts.this.journal = ChatGPT tidak lagi menerima akses masuk jurnal ini. mulai ulang dengan ChatGPT.
 
-journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = ChatGPT terbuka di tab baru. masuk di sana, dan halaman ini akan berlanjut sendiri.
+journal.window.thinking.copy.chatgpt.opened.in.a.new.tab = masuk dengan ChatGPT. halaman ini berlanjut sendiri setelah Anda masuk.
 
 journal.window.thinking.copy.check = Periksa
 
@@ -2114,7 +2116,7 @@ journal.window.thinking.copy.on = aktif
 
 journal.window.thinking.copy.on.needs.a.check = aktif, perlu diperiksa
 
-journal.window.thinking.copy.open.the.chatgpt.tab.again = buka tab ChatGPT lagi
+journal.window.thinking.copy.open.the.chatgpt.tab.again = buka ChatGPT lagi
 
 journal.window.thinking.copy.open.the.services.portal = buka portal layanan
 
@@ -2314,7 +2316,7 @@ journal.window.thinking.copy.you.can.try.setup.again.when = Anda dapat mencoba p
 
 journal.window.thinking.copy.your.audio.is.transcribed.on.the = audio Anda ditranskripsi di layanan: dikirim melalui saluran terverifikasi, diproses, dan tidak disimpan. aktif selama pemrosesan rahasia digunakan.
 
-journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = browser Anda memblokir tab ChatGPT. izinkan jendela pop-up untuk halaman ini, lalu coba lagi.
+journal.window.thinking.copy.your.browser.blocked.the.chatgpt.tab = browser Anda memblokir halaman masuk ChatGPT. izinkan jendela pop-up untuk halaman ini, lalu coba lagi.
 
 journal.window.thinking.copy.your.chatgpt.account.no.longer.offers = akun ChatGPT Anda tidak lagi menawarkan model yang Anda pilih. pilih yang lain.
 
@@ -3154,7 +3156,7 @@ journal.window.thinking.thinking.response.error.or.detail.local.status.can.t.be.
 
 journal.window.thinking.thinking.response.error.or.detail.local.status.changed.check.again = status lokal berubah; periksa lagi
 
-journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = pemikiran lokal tidak dapat dimulai di perangkat ini.
+journal.window.thinking.thinking.response.error.or.detail.local.thinking.can.t.start.on = pemikiran lokal tidak dapat dimulai di komputer jurnal Anda.
 
 journal.window.thinking.thinking.response.error.or.detail.model.must.be.a.non.empty = model harus berupa string yang tidak kosong.
 

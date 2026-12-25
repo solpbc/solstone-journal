@@ -204,6 +204,19 @@ journal.cli.doctor.backup.attempt.unknown = { $outcome ->
    *[failed] pencadangan aktif; upaya terakhir yang tercatat: gagal pada { $date }; penyebab tidak diketahui; { $history }; { $association }
 }
 
+journal.cli.doctor.backup.check.failed = { $found ->
+    [damage] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; ditemukan kerusakan
+    [refused] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; kunci pencadangan ditolak
+    [missing] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; tidak ada cadangan di tujuan
+   *[unrecorded] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }
+}
+
+journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
+    [damage] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; ditemukan kerusakan; penyiapan ini sudah digantikan, dan mungkin menyimpan satu-satunya salinan media yang dipindahkan
+    [refused] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; kunci pencadangan ditolak; penyiapan ini sudah digantikan, dan mungkin menyimpan satu-satunya salinan media yang dipindahkan
+   *[missing] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; tidak ada cadangan di tujuan; penyiapan ini sudah digantikan, dan mungkin menyimpan satu-satunya salinan media yang dipindahkan
+}
+
 journal.cli.doctor.backup.date.unknown = tanggal tidak diketahui
 
 journal.cli.doctor.backup.history.incomplete.dated = { $quantity ->
@@ -224,6 +237,8 @@ journal.cli.doctor.backup.invalid.history = pencadangan aktif; status yang terca
 
 journal.cli.doctor.backup.paused.history = pencadangan dijeda oleh Anda sejak { $date }; { $history }
 
+journal.cli.doctor.backup.see.status = jalankan `{ $command_status }` untuk melihat kesalahannya
+
 journal.cli.doctor.backup.snapshot.unknown = tidak diketahui
 
 journal.cli.doctor.backup.status.invalid.pause = status pencadangan tidak tersedia: pengaturan jeda tidak valid
@@ -235,6 +250,8 @@ journal.cli.doctor.backup.status.invalid.switch = status pencadangan tidak terse
 journal.cli.doctor.backup.status.no.attempt = pencadangan aktif; tidak ada upaya yang tercatat
 
 journal.cli.doctor.backup.status.off = pencadangan nonaktif
+
+journal.cli.doctor.backup.status.taken.over = pencadangan nonaktif; salinan lain jurnal Anda mengambil alih cadangan terenkripsi
 
 journal.cli.doctor.backup.status.unavailable.journal = status pencadangan tidak tersedia: jurnal tidak dapat dibaca
 
@@ -390,6 +407,8 @@ journal.cli.doctor.durability.action.recovered = tidak perlu tindakan: item yang
 
 journal.cli.doctor.durability.action.refused = jurnal tidak akan mulai sampai kondisi ini teratasi; setiap baris di atas menjelaskan apakah kondisi ini teratasi setelah komputer dimulai ulang atau memerlukan bantuan
 
+journal.cli.doctor.durability.action.restored = minta bantuan untuk mengembalikan atau menghapus file yang tidak dapat dicocokkan oleh proses pemulihan dengan rekaman
+
 journal.cli.doctor.durability.action.unreadable = periksa jalur di bawah 'tidak dapat diperiksa'; item yang dipulihkan tetap berada di samping file asli dan tercantum di sini
 
 journal.cli.doctor.durability.admission.helper = { $finding ->
@@ -433,6 +452,8 @@ journal.cli.doctor.durability.heading.aside = file internal yang disisihkan ({ $
 journal.cli.doctor.durability.heading.closed = proses yang ditutup oleh proses mulai berikutnya ({ $count }):
 
 journal.cli.doctor.durability.heading.refused = proses mulai yang ditolak ({ $count }):
+
+journal.cli.doctor.durability.heading.restored = file yang tidak dapat dicocokkan oleh proses pemulihan dengan rekaman ({ $count }):
 
 journal.cli.doctor.durability.heading.unreadable = tidak dapat diperiksa ({ $count }):
 
@@ -1446,7 +1467,13 @@ journal.cli.importer.error.unknown.source = sumber pengimpor tidak dikenal: { $s
 
 journal.cli.importer.error.zone.changed.preview = zona waktu berubah setelah pratinjau; lakukan pratinjau lagi sebelum mengimpor
 
-journal.cli.importer.facebook.added = postingan, komentar, dan acara yang ditambahkan: { $value }
+journal.cli.importer.facebook.added = item ditambahkan: { $value }
+
+journal.cli.importer.facebook.album = gambar yang ditambahkan ke Facebook
+
+journal.cli.importer.facebook.albumpicturesadded = gambar yang hanya ada di album Anda turut disertakan, masing-masing pada tanggal saat ditambahkan ke Facebook: { $value }
+
+journal.cli.importer.facebook.albumpicturesleft = gambar di album Anda yang tidak disertakan karena jurnal Anda tidak dapat memastikan gambar mana yang juga ada di postingan Anda: { $value }
 
 journal.cli.importer.facebook.already = sudah dimasukkan sebelumnya: { $value }
 
@@ -1500,6 +1527,8 @@ journal.cli.importer.facebook.hosted = Anda menjadi penyelenggara acara ini
 
 journal.cli.importer.facebook.html = ekspor ini berformat HTML. ekspor ulang informasi Anda dan pilih JSON sebagai formatnya.
 
+journal.cli.importer.facebook.inalbum = album: { $value }
+
 journal.cli.importer.facebook.media = gambar, video, dan file suara, tidak dimasukkan: { $value }
 
 journal.cli.importer.facebook.mediaonly = ZIP ini hanya berisi gambar dan video. di tampilan impor, mulai dari ZIP berisi postingan atau obrolan Anda, lalu tambahkan ZIP ini sebelum memulai impor.
@@ -1526,7 +1555,7 @@ journal.cli.importer.facebook.otherpeople = postingan yang ditulis orang lain di
 
 journal.cli.importer.facebook.partial = lanjutkan tanpa file yang tidak dapat dibaca
 
-journal.cli.importer.facebook.picturechoice = gambar di postingan Anda
+journal.cli.importer.facebook.picturechoice = gambar di postingan dan album Anda
 
 journal.cli.importer.facebook.picturechoicechats = gambar di ekspor ini
 
@@ -1538,7 +1567,7 @@ journal.cli.importer.facebook.pictureselsewhere = gambar yang tidak ditemukan te
 
 journal.cli.importer.facebook.picturesheld = gambar yang tidak ditambahkan karena postingannya sudah dimasukkan sebelumnya: { $value }
 
-journal.cli.importer.facebook.picturesinchats = impor salinan kecil dari gambar di postingan Anda dan di obrolan yang Anda impor
+journal.cli.importer.facebook.picturesinchats = impor salinan kecil gambar dari postingan, album, dan obrolan yang Anda impor
 
 journal.cli.importer.facebook.picturesmissing = gambar yang tidak disertakan karena tidak ditemukan: { $value }
 
@@ -1546,7 +1575,7 @@ journal.cli.importer.facebook.picturesnone = jangan sertakan
 
 journal.cli.importer.facebook.picturesnoroom = ruang kosong di komputer tempat jurnal Anda berjalan tidak cukup untuk gambar ini. kosongkan sebagian ruang, atau jangan sertakan gambar.
 
-journal.cli.importer.facebook.picturesonposts = impor salinan kecil dari gambar di postingan Anda
+journal.cli.importer.facebook.picturesonposts = impor salinan kecil gambar dari postingan dan album Anda
 
 journal.cli.importer.facebook.picturesover = gambar yang tidak disertakan karena hanya 20 gambar yang dapat masuk dari setiap lima menit postingan: { $value }
 
@@ -1703,6 +1732,46 @@ journal.cli.importer.help.positional.media = { $indent }media                 Ja
 journal.cli.importer.help.summary = Impor file media ke jurnal
 
 journal.cli.importer.help.usage = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
+
+journal.cli.importer.instagram.archived = postingan Instagram yang diarsipkan
+
+journal.cli.importer.instagram.chats = obrolan Instagram yang tidak disertakan: { $value }
+
+journal.cli.importer.instagram.comment = komentar Instagram
+
+journal.cli.importer.instagram.left = file lain di ekspor ini yang tidak dibuka: { $value }
+
+journal.cli.importer.instagram.mediaonly = pilih ZIP berisi aktivitas Instagram Anda dalam format JSON.
+
+journal.cli.importer.instagram.newchats = obrolan Instagram dengan pesan untuk ditambahkan: { $value }
+
+journal.cli.importer.instagram.nothing = tidak ditemukan postingan, cerita, reel, komentar, atau obrolan Instagram. pilih ZIP berisi aktivitas Instagram Anda dalam format JSON.
+
+journal.cli.importer.instagram.omitted = bagian pesan yang tidak disertakan, seperti reaksi atau stiker: { $value }
+
+journal.cli.importer.instagram.picturechoice = gambar di postingan dan cerita Anda
+
+journal.cli.importer.instagram.picturesinchats = impor salinan kecil gambar dari postingan, cerita, dan obrolan yang Anda impor
+
+journal.cli.importer.instagram.picturesonposts = impor salinan kecil gambar dari postingan dan cerita Anda
+
+journal.cli.importer.instagram.post = postingan Instagram
+
+journal.cli.importer.instagram.reach = seberapa jauh ke belakang obrolan Instagram yang ingin diimpor
+
+journal.cli.importer.instagram.reaction = tanda suka Instagram
+
+journal.cli.importer.instagram.reel = reel Instagram
+
+journal.cli.importer.instagram.several = ZIP ini berisi lebih dari satu ekspor Instagram. pilih satu ekspor pada satu waktu.
+
+journal.cli.importer.instagram.small = sertakan tanda suka
+
+journal.cli.importer.instagram.smallfound = tanda suka yang tidak disertakan: { $value }
+
+journal.cli.importer.instagram.story = cerita Instagram
+
+journal.cli.importer.instagram.videos = video dan audio yang tidak disertakan dari postingan, cerita, dan reel: { $value }
 
 journal.cli.importer.keep.added = catatan dan entri ditambahkan: { $value }
 
@@ -2162,11 +2231,113 @@ journal.cli.importer.sync.complete = sinkronisasi { $backend } selesai: saved={ 
 
 journal.cli.importer.sync.unknown.backend = Layanan sinkronisasi tidak dikenal: { $backend }
 
+journal.cli.importer.telegram.actions = pemberitahuan dari Telegram, seperti seseorang bergabung ke grup, yang tidak disertakan: { $value }
+
+journal.cli.importer.telegram.edits = saat pesan yang sama memiliki kata-kata yang berbeda, jurnal Anda mempertahankan kedua versinya.
+
+journal.cli.importer.telegram.extra = detail lain yang tidak dikenali jurnal Anda: { $value }
+
+journal.cli.importer.telegram.format = di Telegram Desktop, ekspor obrolan Anda dalam format JSON. pilih result.json, atau kompres folder ekspor menjadi ZIP lalu pilih ZIP tersebut untuk menyertakan gambar.
+
+journal.cli.importer.telegram.limits = Telegram tidak menyertakan obrolan rahasia. beberapa grup dan kanal mungkin hanya menampilkan pesan Anda.
+
+journal.cli.importer.telegram.local = pesan tanpa zona waktu, diberi tanggal menggunakan zona waktu jurnal Anda: { $value }
+
+journal.cli.importer.telegram.loose = untuk menyertakan gambar, kompres folder yang berisi result.json menjadi ZIP lalu pilih ZIP tersebut.
+
+journal.cli.importer.telegram.media = video, pesan suara, stiker, dan file lain yang tidak disertakan: { $value }
+
+journal.cli.importer.telegram.missingowner = file ini tidak memiliki pengirim yang dapat Anda pilih sebagai diri Anda sendiri. coba ekspor obrolan Anda beserta informasi akun Anda.
+
+journal.cli.importer.telegram.omitted = gambar yang dipilih untuk tidak disertakan: { $value }
+
+journal.cli.importer.telegram.oneside = grup dan kanal yang hanya menampilkan pesan Anda di file ini: { $value }
+
+journal.cli.importer.telegram.other = bagian dan file lain yang tidak disertakan: { $value }
+
+journal.cli.importer.telegram.outside = pesan di luar rentang tanggal yang Anda impor: { $value }
+
+journal.cli.importer.telegram.pictures = impor salinan kecil gambar di obrolan ini
+
+journal.cli.importer.telegram.reach = seberapa jauh ke belakang obrolan Telegram yang ingin diimpor
+
+journal.cli.importer.telegram.reactions = pesan yang reaksinya tidak akan tampil di teks: { $value }
+
+journal.cli.importer.telegram.unread = obrolan atau pesan yang tidak dapat dibaca jurnal Anda: { $value }
+
+journal.cli.importer.telegram.unwritten = obrolan yang tidak disertakan karena tidak ada pesan dari Anda di file ini atau impor sebelumnya: { $value }
+
 journal.cli.importer.text.failed = impor teks gagal: { $error }
 
 journal.cli.importer.text.unconfirmed = impor teks disimpan ke jurnal Anda, tetapi tidak dapat memastikan item sudah siap dicari; jalankan lagi
 
+journal.cli.importer.tiktok.activity = komentar dan tautan untuk ditambahkan ({ $value })
+
+journal.cli.importer.tiktok.chats = obrolan TikTok yang tidak disertakan ({ $value })
+
+journal.cli.importer.tiktok.comment = komentar Anda
+
+journal.cli.importer.tiktok.favorites = impor tautan ke favorit Anda ({ $value })
+
+journal.cli.importer.tiktok.fields = kolom yang tidak disertakan jurnal Anda ({ $value })
+
+journal.cli.importer.tiktok.files = file lain yang tidak disertakan, termasuk gambar dan video apa pun ({ $value })
+
+journal.cli.importer.tiktok.json = pilih file JSON dari TikTok atau ZIP yang memuatnya. jika Anda memiliki file teks, minta data Anda lagi dari TikTok lalu pilih JSON.
+
+journal.cli.importer.tiktok.liked = video yang Anda sukai
+
+journal.cli.importer.tiktok.likes = impor tautan ke video yang Anda sukai ({ $value })
+
+journal.cli.importer.tiktok.newchats = obrolan TikTok dengan pesan untuk ditambahkan ({ $value })
+
+journal.cli.importer.tiktok.outside = entri setelah hari ini, tidak disertakan ({ $value })
+
+journal.cli.importer.tiktok.post = video yang Anda posting
+
+journal.cli.importer.tiktok.reach = seberapa jauh ke belakang obrolan TikTok yang ingin diimpor
+
+journal.cli.importer.tiktok.saved = favorit
+
+journal.cli.importer.tiktok.sections = bagian yang tidak disertakan jurnal Anda ({ $value })
+
+journal.cli.importer.tiktok.several = ZIP ini berisi lebih dari satu ekspor TikTok. pilih satu file JSON pada satu waktu.
+
+journal.cli.importer.tiktok.unreadable = entri yang tidak dapat dibaca jurnal Anda ({ $value })
+
+journal.cli.importer.tiktok.watch = impor riwayat tontonan Anda ({ $value })
+
+journal.cli.importer.tiktok.watched = video yang Anda tonton
+
+journal.cli.importer.tiktok.zone = beberapa waktu tidak memiliki zona waktu. jurnal Anda memperlakukannya sebagai UTC, jadi beberapa entri mungkin jatuh pada tanggal yang berbeda.
+
 journal.cli.importer.timestamp.confirm = stempel waktu terdeteksi { $timestamp }; jalankan ulang dengan --timestamp { $timestamp } atau --auto
+
+journal.cli.importer.whatsapp.dates = bagaimana tanggal ditulis di obrolan ini?
+
+journal.cli.importer.whatsapp.held = apakah Anda pernah mengimpor obrolan ini ke jurnal Anda sebelumnya? { $value }
+
+journal.cli.importer.whatsapp.invalid = pilih satu obrolan yang diekspor dari WhatsApp sebagai file teks atau ZIP berisi satu obrolan.
+
+journal.cli.importer.whatsapp.legacy = apakah ini obrolan yang sama dengan yang Anda impor sebagai teks? jika ya, pesan yang cocok akan tetap berada di tempatnya, tanpa waktu kirim aslinya.
+
+journal.cli.importer.whatsapp.mixed = sebagian tanggal menempatkan hari di depan, sebagian lagi bulan. pilih satu urutan untuk semua tanggal. pesan dengan tanggal yang tidak sesuai urutan itu tidak akan disertakan.
+
+journal.cli.importer.whatsapp.notices = pemberitahuan obrolan yang tidak disertakan: { $value }
+
+journal.cli.importer.whatsapp.omitted = pesan dengan media yang tidak ada dalam ekspor: { $value }
+
+journal.cli.importer.whatsapp.partial = hanya pesan dalam file ini yang dapat masuk. pesan yang lebih lama mungkin tidak ada.
+
+journal.cli.importer.whatsapp.photos = gambar yang disertakan bersama obrolan ini: { $value }
+
+journal.cli.importer.whatsapp.skipped = pesan di luar tanggal yang Anda pilih atau setelah hari ini: { $value }
+
+journal.cli.importer.whatsapp.untimed = pesan yang sudah ada di jurnal Anda tanpa waktu kirim aslinya: { $value }
+
+journal.cli.importer.whatsapp.who = nama mana yang merupakan nama Anda di obrolan ini?
+
+journal.cli.importer.whatsapp.zone = file ini tidak memiliki zona waktu. jurnal Anda akan menggunakan { $value }.
 
 journal.cli.maintenance.backup.erase = penghapusan permanen cadangan: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending }
 
@@ -2192,8 +2363,12 @@ journal.cli.maintenance.backup.prune.paused = pemangkasan cadangan: dilewati. pe
 
 journal.cli.maintenance.backup.prune.skipped = pemangkasan cadangan: dilewati
 
+journal.cli.maintenance.backup.prune.skipped.reason = pemangkasan cadangan: dilewati { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.skipped = pencadangan: dilewati
 
+
+journal.cli.maintenance.backup.taken.over = pencadangan: salinan lain jurnal Anda mengambil alih cadangan terenkripsi, jadi pencadangan nonaktif di sini. minta bantuan sebelum Anda menyiapkan pencadangan lagi: { $support_link }
 
 journal.cli.maintenance.backup.unavailable = layanan pemeliharaan cadangan tidak tersedia.
 
@@ -2630,6 +2805,10 @@ journal.cli.schedule.weekly.thursday = Kamis { $time }
 journal.cli.schedule.weekly.tuesday = Selasa { $time }
 
 journal.cli.schedule.weekly.wednesday = Rabu { $time }
+
+journal.cli.setup.after.logout.keeps.running = jurnal Anda tetap berjalan setelah Anda keluar dari sesi, dan ikut mulai saat komputer ini dinyalakan. untuk itu, penyiapan mengaktifkan lingering bagi akun Anda, sehingga layanan latar belakang Anda yang lain juga tetap berjalan, termasuk aplikasi solstone. untuk menonaktifkan lingering: { $command }
+
+journal.cli.setup.after.logout.stops = jurnal Anda berhenti saat Anda keluar dari sesi di komputer ini, dan setelah dimulai ulang tetap nonaktif sampai Anda masuk ke sesi. agar tetap berjalan: { $command }
 
 journal.cli.setup.clean.changed.during.service = instalasi berubah saat layanannya sedang dicopot
 

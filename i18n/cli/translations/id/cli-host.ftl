@@ -2236,6 +2236,8 @@ journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload =
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = server { $literal_1 } mengembalikan muatan berformat salah
 
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = jurnal Anda tidak dapat membuka akses masuk { $literal_1 } saat ini. coba lagi sebentar lagi. jika terus terjadi, periksa apakah penyimpanan kunci di komputer ini, seperti keyring di linux, sedang berjalan dan tidak terkunci.
+
 journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = izin token { $literal_1 } diterima dari server tetapi tidak dapat disimpan ke disk
 
 journal.cli.host.thinking.credential.i.o.during.credential.operation = kesalahan I/O saat operasi kredensial: { $msg }
@@ -2247,6 +2249,8 @@ journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $
 journal.cli.host.thinking.credential.this.chatgpt.account.isn.t = akun { $literal_1 } ini tidak memenuhi syarat
 
 journal.cli.host.thinking.help = usage: { $syntax }{ $line_break }{ $line_break }Pilih opsi pemikiran jurnal atau kelola autentikasi { $term }.{ $line_break }{ $line_break }argumen posisional:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_13 }Atur opsi pemikiran ({ $literal }, { $literal_10 }, atau { $literal_11 }){ $line_break }{ $spaces_4 }{ $subcommand_12 }{ $spaces_14 }Kelola proses masuk dan token { $term }{ $line_break }{ $line_break }opsi:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }tampilkan pesan bantuan ini lalu keluar{ $line_break }
+
+journal.cli.host.thinking.run.chatgpt.saved.unlogged = perubahan Anda disimpan, tetapi jurnal Anda tidak dapat memastikan entri log untuk perubahan itu.
 
 journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt = akun tidak cocok: jalankan '{ $literal_1 }'
 

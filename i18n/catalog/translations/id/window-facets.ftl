@@ -50,7 +50,7 @@ journal.setup.recovery.stop = hentikan pemulihan
 
 journal.setup.recovery.stop.unread = hasil penghentian tidak dapat dibaca. periksa status pemulihan.
 
-journal.setup.recovery.unavailable = catatan pemulihan tidak dapat dibaca. jurnal Anda tidak siap digunakan.
+journal.setup.recovery.unavailable = catatan pemulihan tidak dapat digunakan, sehingga jurnal Anda tidak siap. minta bantuan, dan biarkan cadangan Anda apa adanya sampai saat itu: cadangan itu mungkin menyimpan satu-satunya salinan jurnal Anda.
 
 journal.setup.recovery.unfinished = pemulihan belum selesai. masukkan kunci pemulihan Anda untuk melanjutkan.
 
@@ -582,7 +582,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = tampilkan semua fas
 
 journal.window.facets.activities.copy.empty.today.heading = belum ada apa-apa hari ini
 
-journal.window.facets.activities.copy.evidence.open = buka di transkrip ›
+journal.window.facets.activities.copy.evidence.open = buka di kenangan ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = buka ›
 
@@ -658,9 +658,9 @@ journal.window.facets.activities.copy.untimed.heading = tanpa waktu
 
 journal.window.facets.activities.copy.updating = memperbarui…
 
-journal.window.facets.activities.edit.scope.helper = tetap sesuai tulisan Anda, berlaku untuk aktivitas yang tumpang tindih di faset lain, serta memperbarui tulisan aktivitas tersebut dan ringkasan harian tanggal ini.
+journal.window.facets.activities.edit.scope.helper = apa yang Anda tulis di sini tetap sesuai tulisan Anda. menyimpan akan memperbarui ringkasan tanggal ini. "cerita Anda" juga terbawa ke aktivitas yang tumpang tindih di faset lain, dan tulisannya ikut diperbarui agar cocok.
 
-journal.window.facets.activities.edit.scope.helper.body = tetap sesuai tulisan Anda.
+journal.window.facets.activities.edit.scope.helper.body = apa yang Anda tulis di sini tetap sesuai tulisan Anda.
 
 journal.window.facets.activities.empty.facet.day = tidak ada apa-apa di { $facet_name } pada tanggal ini
 
@@ -774,6 +774,8 @@ journal.window.facets.activities.media.action.restore.label.screenshot = pulihka
 
 journal.window.facets.activities.media.action.undo = urungkan
 
+journal.window.facets.activities.media.fit = sesuaikan dengan jendela
+
 journal.window.facets.activities.media.heading = gambar
 
 journal.window.facets.activities.media.kind.photo = foto
@@ -806,7 +808,7 @@ journal.window.facets.activities.media.move.heading.screenshot = pindahkan tangk
 
 journal.window.facets.activities.media.move.receipt = dipindahkan ke "{ $activity_title }".
 
-journal.window.facets.activities.media.open.image = buka gambar penuh
+journal.window.facets.activities.media.open.image = tampilkan ukuran penuh
 
 journal.window.facets.activities.media.open.label.photo = buka foto, { $time }
 
@@ -1124,6 +1126,14 @@ journal.window.facets.awareness.response.imports.busy.detail = impor sedang sibu
 
 journal.window.facets.awareness.response.one.import.answer = berikan tepat satu dari { $slot1 }
 
+journal.window.facets.curation.ambiguity.apply = simpan
+
+journal.window.facets.curation.ambiguity.no = tidak
+
+journal.window.facets.curation.ambiguity.origins = tempat nama-nama itu muncul
+
+journal.window.facets.curation.ambiguity.origins.one = tempat nama ini muncul
+
 journal.window.facets.curation.ambiguity.question = mana yang cocok dengan "{ $ambiguous_name }"?
 
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
@@ -1135,6 +1145,22 @@ journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity
 journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity ->
     *[other] { $resolved } pilihan disimpan sebagai { $candidate_name }.
 }
+
+journal.window.facets.curation.ambiguity.same = apakah "{ $ambiguous_name }" sama dengan { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.same.person = apakah "{ $ambiguous_name }" orang yang sama dengan { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.unticked = jika Anda mencentang sebagian, sisanya tetap di sini untuk nanti.
+
+journal.window.facets.curation.ambiguity.which.names = mana di antara ini yang merupakan { $candidate_name }?
+
+journal.window.facets.curation.ambiguity.which.ticked = mana yang cocok dengan nama yang Anda centang?
+
+journal.window.facets.curation.ambiguity.yes = ya
+
+journal.window.facets.curation.answered.choice = pilihan Anda: { $choice }
+
+journal.window.facets.curation.answered.merged = digabungkan ke { $name }.
 
 journal.window.facets.curation.button.label.try.again = coba lagi
 
@@ -1240,7 +1266,7 @@ journal.window.facets.curation.response.copy.ambiguity.dismiss.action = bukan sa
 
 journal.window.facets.curation.response.copy.ambiguity.origin.label = terlihat di
 
-journal.window.facets.curation.response.copy.empty.state = tidak ada yang perlu ditinjau. belum ada struktur baru untuk disarankan.
+journal.window.facets.curation.response.copy.empty.state = tidak ada yang perlu ditinjau saat ini.
 
 journal.window.facets.curation.response.copy.entity.batch.confirm.dismiss.action = biarkan semua terpisah
 
@@ -1376,7 +1402,9 @@ journal.window.facets.curation.response.pair.rejected = tidak dapat menggabungka
 
 journal.window.facets.curation.response.speaker.busy.detail = saran pembicara sedang sibuk; coba lagi
 
-journal.window.facets.curation.set.aside.subtitle = ditangani atau disisihkan secara otomatis; tidak termasuk dalam jumlah di atas.
+journal.window.facets.curation.review.lead = saran terkuat jurnal Anda tampil lebih dulu. sisanya dapat menunggu, dan tidak ada yang rusak jika Anda tidak pernah menjawabnya.
+
+journal.window.facets.curation.set.aside.subtitle = ditangani atau disisihkan secara otomatis. tidak ada di sini yang menunggu jawaban.
 
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" dan "{ $target_name }" mungkin pembicara yang sama. gabungkan?
 
@@ -1638,7 +1666,7 @@ journal.window.facets.experiences.action.open.in.activities = buka di aktivitas
 
 journal.window.facets.experiences.action.open.photo = buka foto
 
-journal.window.facets.experiences.action.open.transcripts = buka di transkrip
+journal.window.facets.experiences.action.open.transcripts = buka di kenangan
 
 journal.window.facets.experiences.action.remove = keluarkan
 
@@ -2310,6 +2338,8 @@ journal.window.facets.experiences.sheet.named = { $first } masih disebutkan di {
 
 journal.window.facets.experiences.sheet.named.fix.activity = agar nama tidak ada di aktivitas, jangan sertakan aktivitas itu.
 
+journal.window.facets.experiences.sheet.named.fix.photo = agar nama tersebut tidak muncul di deskripsi foto, kecualikan foto itu.
+
 journal.window.facets.experiences.sheet.named.fix.words = untuk mengubah kata-katanya, edit pengalaman.
 
 journal.window.facets.experiences.sheet.pane.choose = pilih
@@ -2318,11 +2348,13 @@ journal.window.facets.experiences.sheet.pane.preview = pratinjau
 
 journal.window.facets.experiences.sheet.photo.help = foto dikirim tanpa lokasi atau detail kamera.
 
+journal.window.facets.experiences.sheet.photo.text = setiap foto disertakan bersama deskripsi di sampingnya. jika jurnal Anda mengubah deskripsi nanti, foto akan disertakan tanpa deskripsi itu sampai Anda menyimpan di sini lagi.
+
 journal.window.facets.experiences.sheet.place.help = dikirim sebagai namanya, bukan titik di peta.
 
 journal.window.facets.experiences.sheet.preview = yang akan dilihat { $name }
 
-journal.window.facets.experiences.sheet.preview.help = inilah semua yang dikirim ke { $name }. aplikasi mereka menentukan tampilannya.
+journal.window.facets.experiences.sheet.preview.help = inilah yang dikirim ke { $name }, ditambah detail dalam item di bawah, seperti nama lengkap, waktu persis, dan zona waktu Anda. aplikasi mereka menentukan tampilannya.
 
 journal.window.facets.experiences.sheet.preview.none = yang akan mereka lihat
 
@@ -2458,6 +2490,8 @@ journal.window.facets.experiences.where.activity = sebuah aktivitas
 
 journal.window.facets.experiences.where.moment = sebuah momen
 
+journal.window.facets.experiences.where.photo = deskripsi foto
+
 journal.window.facets.experiences.where.summary = ringkasan
 
 journal.window.facets.experiences.where.title = judul
@@ -2520,6 +2554,10 @@ journal.window.shared.app.notification.title = Notifikasi
 
 journal.window.shared.app.request.failed = tidak berhasil. coba lagi sebentar lagi.
 
+journal.window.shared.app.timeout.stalled = jawaban sudah dimulai, lalu tidak ada lagi yang masuk selama { $seconds } detik.
+
+journal.window.shared.app.timeout.waiting = tidak ada jawaban yang kembali dalam { $seconds } detik.
+
 journal.window.shared.app.visible.text.click.to.copy = (klik untuk menyalin)
 
 journal.window.shared.app.visible.text.copied = (disalin)
@@ -2540,11 +2578,17 @@ journal.window.shared.app.window.explanation.also.remove.them.from.your.backups 
 
 journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = pencadangan dijeda, sehingga ini terjadi setelah Anda melanjutkannya.
 
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = memeriksa Tong Sampah untuk file asli…
+
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = tidak dapat memeriksa Tong Sampah untuk file asli, jadi Anda belum dapat menghapus permanen item ini.
+
 journal.window.shared.app.window.explanation.couldn.t.load.this.section = tidak dapat memuat bagian ini
 
 journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = tidak dapat terhubung ke jurnal Anda. sebagian pembaruan latar belakang dijeda.
 
 journal.window.shared.app.window.explanation.reload.to.try.again = muat ulang untuk mencoba lagi.
+
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = penghapusan dari cadangan Anda juga mencakup salinan file asli yang rusak dari sebelum masuk ke Tong Sampah. salinan tersebut mungkin mencakup salinan baik yang terakhir.
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = selanjutnya akan dihapus dari cadangan Anda.
 
@@ -2554,11 +2598,15 @@ journal.window.shared.app.window.explanation.removing.them.from.your.backups.nex
 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = akan dihapus dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = file asli yang rusak tetap berada di Tong Sampah sampai tanggal penghapusan permanennya. setelah segmennya dihapus permanen, Anda tidak dapat memulihkannya.
+
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = setelah itu, memulihkan jurnal Anda dari cadangan tidak dapat mengembalikannya. cadangan Anda tetap ada beserta seluruh isinya yang lain.
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = setelah itu, memulihkan jurnal Anda dari cadangan tidak dapat mengembalikannya. cadangan Anda tetap ada beserta seluruh isinya yang lain.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = jurnal Anda baru saja tidak dapat memeriksa cadangan Anda, jadi ini membiarkannya sebagaimana adanya.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = jurnal Anda baru saja tidak dapat memeriksa cadangan Anda, jadi ini membiarkannya sebagaimana adanya. untuk menghapusnya dari cadangan Anda juga, tunggu dan hapus permanen nanti.
+
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = jurnal Anda baru saja tidak dapat memeriksa cadangan Anda, jadi ini membiarkannya sebagaimana adanya. untuk menghapus item ini dari cadangan Anda juga, tunggu dan hapus permanen nanti.
 
 journal.window.shared.change.not.saved = tindakan itu tidak terkirim. lakukan lagi setelah jurnal Anda terhubung.
 
