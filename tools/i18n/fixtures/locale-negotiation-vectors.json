@@ -9,6 +9,10 @@
       "pt-BR",
       "pt-PT"
     ],
+    "indonesian": [
+      "en-US",
+      "id"
+    ],
     "all_ten": [
       "en-US",
       "es-419",
@@ -112,6 +116,13 @@
     "VE"
   ],
   "single_tag": [
+    { "tag": "id", "packaged": "indonesian", "expected": "id" },
+    { "tag": "id-ID", "packaged": "indonesian", "expected": "id" },
+    { "tag": "id-Latn-ID", "packaged": "indonesian", "expected": "id" },
+    { "tag": "in", "packaged": "indonesian", "expected": "id" },
+    { "tag": "in-ID", "packaged": "indonesian", "expected": "id" },
+    { "tag": "ms", "packaged": "indonesian", "expected": "en-US" },
+    { "tag": "ms-MY", "packaged": "indonesian", "expected": "en-US" },
     { "tag": "pt", "packaged": "pt_br", "expected": "pt-BR" },
     { "tag": "pt-BR", "packaged": "pt_br", "expected": "pt-BR" },
     { "tag": "pt-PT", "packaged": "pt_br", "expected": "pt-BR" },
@@ -223,6 +234,9 @@
     { "tag": "de", "packaged": "en_only", "expected": "en-US" }
   ],
   "accept_language": [
+    { "header": "in-ID,en-US;q=0.9", "packaged": "indonesian", "expected": "id" },
+    { "header": "ms-MY,id-ID;q=0.9,en;q=0.8", "packaged": "indonesian", "expected": "id" },
+    { "header": "en-US,id-ID;q=0.9", "packaged": "indonesian", "expected": "en-US" },
     { "header": "pt-PT,en-US;q=0.9", "packaged": "pt_br", "expected": "pt-BR" },
     { "header": "pt-PT,pt;q=0.9,en;q=0.8", "packaged": "pt_br", "expected": "pt-BR" },
     { "header": "en-US,pt-PT;q=0.9", "packaged": "pt_br", "expected": "en-US" },
