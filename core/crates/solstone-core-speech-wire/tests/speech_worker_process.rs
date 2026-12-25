@@ -38,6 +38,14 @@ const MOCK_MODE_ENV: &str = "SOLSTONE_TEST_MOCK_WORKER_MODE";
 const MOCK_EXIT_MARKER_ENV: &str = "SOLSTONE_TEST_EXIT_MARKER";
 const MOCK_WORKER_SHA_ENV: &str = "SOLSTONE_TEST_WORKER_SHA";
 const MOCK_ORT_SHA_ENV: &str = "SOLSTONE_TEST_ORT_SHA";
+/// Which of its pipes the mock worker leaves open in a second process.
+const MOCK_HELD_PIPE_ENV: &str = "SOLSTONE_TEST_HELD_PIPE";
+/// The file that second process writes just before it lets the pipe go.
+const MOCK_PIPE_MARKER_ENV: &str = "SOLSTONE_TEST_PIPE_MARKER";
+/// How long the pipe stays held after the mock worker is dead.
+const HELD_PIPE_TIME: Duration = Duration::from_millis(300);
+/// What the "stderr_exact" mock writes: more than one of the client's reads.
+const STDERR_EXACT_BYTES: usize = 10_000;
 const SECRET_SENTINEL: &str = "SECRET_SPEECH_PAYLOAD_SENTINEL_9f3c";
 
 fn hex_sha(fill: char) -> String {
@@ -78,7 +86,54 @@ fn send_worker_err(
     }
 }
 
+/// Leave one of this worker's own pipes open in a second process, so that the
+/// client's thread on that pipe can't finish when the worker dies. (On Windows
+/// the second process inherits all three.)
+fn hold_one_pipe_in_a_second_process(pipe: &str) {
+    let mut cmd = Command::new(env::current_exe().unwrap());
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .env(MOCK_MODE_ENV, "hold_pipe");
+    match pipe {
+        "stdin" => cmd.stdin(Stdio::inherit()),
+        "stdout" => cmd.stdout(Stdio::inherit()),
+        _ => cmd.stderr(Stdio::inherit()),
+    };
+    // A pipe back to this worker breaks when this worker is gone.
+    if pipe == "stdout" {
+        cmd.stderr(Stdio::piped());
+    } else {
+        cmd.stdout(Stdio::piped());
+    }
+    // Forgotten, not dropped, so this worker's end stays open until it dies.
+    std::mem::forget(cmd.spawn().expect("spawn pipe holder"));
+}
+
+/// The second process: outlive the worker by `HELD_PIPE_TIME`.
+fn run_pipe_holder() -> ! {
+    let mut worker: Box<dyn Write> = if env::var(MOCK_HELD_PIPE_ENV).as_deref() == Ok("stdout") {
+        Box::new(io::stderr())
+    } else {
+        Box::new(io::stdout())
+    };
+    while worker
+        .write_all(b"\n")
+        .and_then(|()| worker.flush())
+        .is_ok()
+    {
+        thread::sleep(Duration::from_millis(10));
+    }
+    thread::sleep(HELD_PIPE_TIME);
+    fs::write(env::var(MOCK_PIPE_MARKER_ENV).unwrap(), b"released").unwrap();
+    std::process::exit(0);
+}
+
 fn run_mock_worker(mode: &str) -> ! {
+    if mode == "hold_pipe" {
+        run_pipe_holder();
+    }
+
     let mut stdin = BufReader::new(io::stdin().lock());
     let mut stdout = BufWriter::new(io::stdout().lock());
 
@@ -193,6 +248,15 @@ fn run_mock_worker(mode: &str) -> ! {
                         e.to_string(),
                     );
                     std::process::exit(4);
+                }
+
+                if let Ok(pipe) = env::var(MOCK_HELD_PIPE_ENV) {
+                    hold_one_pipe_in_a_second_process(&pipe);
+                }
+                if mode == "stderr_exact" {
+                    io::stderr()
+                        .write_all(&[b'e'; STDERR_EXACT_BYTES])
+                        .expect("write exact stderr");
                 }
 
                 let max_out = match mode {
@@ -405,7 +469,10 @@ fn run_mock_worker(mode: &str) -> ! {
                         let mut err_out = io::stderr().lock();
                         let line = format!("worker-stderr-noise {SECRET_SENTINEL}\n");
                         for _ in 0..4096 {
-                            let _ = err_out.write_all(line.as_bytes());
+                            // The client reads on past its cap, so this never fails.
+                            err_out
+                                .write_all(line.as_bytes())
+                                .expect("stderr stays open");
                         }
                         let _ = err_out.flush();
                         if mode == "stderr_flood_err" {
@@ -459,9 +526,26 @@ fn run_mock_worker(mode: &str) -> ! {
                     thread::sleep(Duration::from_secs(30));
                     std::process::exit(0);
                 }
+                if mode == "close_wrong_reply" {
+                    send_worker_err(
+                        &mut stdout,
+                        None,
+                        ErrorCode::BadRequest,
+                        false,
+                        "not an acknowledgement",
+                    );
+                    thread::sleep(Duration::from_secs(30));
+                    std::process::exit(0);
+                }
                 let ack =
                     Frame::encode_json(MessageKind::CloseAck, &CloseAck {}, Vec::new()).unwrap();
                 let _ = write_frame(&mut stdout, &ack, 0);
+                if mode == "close_ack_then_hang" {
+                    thread::sleep(Duration::from_secs(30));
+                }
+                if mode == "close_ack_then_fail" {
+                    std::process::exit(9);
+                }
                 if let Ok(marker) = env::var(MOCK_EXIT_MARKER_ENV) {
                     // Sleep briefly after CloseAck so the parent MUST wait for process
                     // exit before dropping the lease witness.
@@ -670,6 +754,12 @@ fn create_sealed_mock_component(dir: &Path) -> SpeechComponentManifest {
 }
 
 fn spawn_mock(mode: &str, exit_marker: Option<&Path>) -> std::process::Child {
+    mock_command(mode, exit_marker)
+        .spawn()
+        .expect("spawn mock worker")
+}
+
+fn mock_command(mode: &str, exit_marker: Option<&Path>) -> Command {
     let mut cmd = Command::new(env::current_exe().unwrap());
     cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -680,14 +770,15 @@ fn spawn_mock(mode: &str, exit_marker: Option<&Path>) -> std::process::Child {
     if let Some(m) = exit_marker {
         cmd.env(MOCK_EXIT_MARKER_ENV, m);
     }
-    cmd.spawn().expect("spawn mock worker")
+    cmd
 }
 
 fn tight_limits() -> SpeechWorkerLimits {
     SpeechWorkerLimits {
         startup_timeout: Duration::from_secs(5),
         decode_timeout: Duration::from_millis(300),
-        shutdown_timeout: Duration::from_millis(500),
+        // Nothing waits for this unless the worker hangs at close.
+        shutdown_timeout: Duration::from_secs(5),
         max_output_bytes: DEFAULT_MAX_OUTPUT_BYTES,
         max_stderr_bytes: 4096,
     }
@@ -1346,6 +1437,161 @@ fn t10_open_verified_pre_spawn_refusals_and_special_filesystem_entries() {
     }
 }
 
+fn t11_lease_waits_for_every_io_thread() {
+    let tmp = tempdir().unwrap();
+    let (_gen, open) = create_generation_dir(tmp.path(), "gen");
+
+    // Each case ends the session its own way with one pipe still held after the
+    // worker is dead, so exactly one I/O thread is left to join.
+    for (case, mode, held_pipe) in [
+        ("failed_startup", "bad_worker_sha", "stderr"),
+        ("decode_timeout", "decode_hang_ignore_stdin", "stdin"),
+        ("drop", "normal", "stdout"),
+        ("clean_close", "normal", "stderr"),
+    ] {
+        let marker = tmp.path().join(format!("{case}.marker"));
+        let (lease, dropped, released_before_drop) = LeaseWitness::new(Some(marker.clone()));
+        let child = mock_command(mode, None)
+            .env(MOCK_HELD_PIPE_ENV, held_pipe)
+            .env(MOCK_PIPE_MARKER_ENV, &marker)
+            .spawn()
+            .expect("spawn mock worker");
+        let opened = SpeechWorkerSession::from_child(
+            child,
+            open.clone(),
+            Some(hex_sha('1')),
+            Some(hex_sha('2')),
+            lease,
+            tight_limits(),
+        );
+        match case {
+            "failed_startup" => assert_eq!(
+                opened.err(),
+                Some(SpeechWorkerError::VerificationFailed("worker_sha_mismatch"))
+            ),
+            "decode_timeout" => {
+                let mut session = opened.unwrap();
+                // More than a pipe holds, so the stdin thread is blocked in its write.
+                assert_eq!(
+                    session.decode(&vec![0.125_f32; 80_000]),
+                    Err(SpeechWorkerError::Timeout("decode"))
+                );
+            }
+            "drop" => drop(opened.unwrap()),
+            _ => assert_eq!(opened.unwrap().close().unwrap().exit_code, Some(0)),
+        }
+        assert!(dropped.load(Ordering::SeqCst), "{case}: lease kept");
+        assert!(
+            released_before_drop.load(Ordering::SeqCst),
+            "{case}: lease dropped before the {held_pipe} thread was joined"
+        );
+    }
+}
+
+fn t12_close_classifies_a_bad_reply_and_a_bad_exit() {
+    let tmp = tempdir().unwrap();
+    let (_gen, open) = create_generation_dir(tmp.path(), "gen");
+
+    // Only a worker that acknowledges and then hangs is given until the deadline.
+    for (mode, shutdown_timeout, expected) in [
+        (
+            "close_wrong_reply",
+            Duration::from_secs(20),
+            SpeechWorkerError::Timeout("shutdown"),
+        ),
+        (
+            "close_ack_then_hang",
+            Duration::from_secs(2),
+            SpeechWorkerError::ProcessExited,
+        ),
+        (
+            "close_ack_then_fail",
+            Duration::from_secs(20),
+            SpeechWorkerError::ProcessExited,
+        ),
+    ] {
+        let (lease, dropped, _) = LeaseWitness::new(None);
+        let session = SpeechWorkerSession::from_child(
+            spawn_mock(mode, None),
+            open.clone(),
+            Some(hex_sha('1')),
+            Some(hex_sha('2')),
+            lease,
+            SpeechWorkerLimits {
+                shutdown_timeout,
+                ..tight_limits()
+            },
+        )
+        .unwrap();
+        let t0 = Instant::now();
+        assert_eq!(session.close(), Err(expected), "{mode}");
+        let elapsed = t0.elapsed();
+        assert!(elapsed < Duration::from_secs(10), "{mode}: {elapsed:?}");
+        if mode == "close_ack_then_hang" {
+            assert!(elapsed >= shutdown_timeout, "{mode}: {elapsed:?}");
+        }
+        assert!(dropped.load(Ordering::SeqCst), "{mode}");
+    }
+}
+
+fn t13_stderr_count_below_at_and_over_the_cap() {
+    let tmp = tempdir().unwrap();
+    let (_gen, open) = create_generation_dir(tmp.path(), "gen");
+
+    for (cap, captured, truncated) in [
+        (STDERR_EXACT_BYTES + 1, STDERR_EXACT_BYTES, false),
+        (STDERR_EXACT_BYTES, STDERR_EXACT_BYTES, false),
+        (STDERR_EXACT_BYTES - 1, STDERR_EXACT_BYTES - 1, true),
+        (0, 0, true),
+    ] {
+        let (lease, _dropped, _) = LeaseWitness::new(None);
+        let stats = SpeechWorkerSession::from_child(
+            spawn_mock("stderr_exact", None),
+            open.clone(),
+            Some(hex_sha('1')),
+            Some(hex_sha('2')),
+            lease,
+            SpeechWorkerLimits {
+                max_stderr_bytes: cap,
+                ..tight_limits()
+            },
+        )
+        .unwrap()
+        .close()
+        .unwrap();
+        assert_eq!(
+            (stats.stderr_bytes_captured, stats.stderr_truncated),
+            (captured, truncated),
+            "cap {cap}"
+        );
+    }
+}
+
+fn t14_refused_audio_stops_the_worker() {
+    let tmp = tempdir().unwrap();
+    let (_gen, open) = create_generation_dir(tmp.path(), "gen");
+    let (lease, dropped, _) = LeaseWitness::new(None);
+    let mut session = SpeechWorkerSession::from_child(
+        spawn_mock("normal", None),
+        open,
+        Some(hex_sha('1')),
+        Some(hex_sha('2')),
+        lease,
+        tight_limits(),
+    )
+    .unwrap();
+    assert_eq!(
+        session.decode(&[]),
+        Err(SpeechWorkerError::ProtocolViolation("invalid_pcm_input"))
+    );
+    assert!(dropped.load(Ordering::SeqCst));
+    assert!(session.is_terminated());
+    assert_eq!(
+        session.decode(&[0.0; 16]),
+        Err(SpeechWorkerError::SessionClosed)
+    );
+}
+
 // ============================================================================
 // Minimal libtest-compatible Custom Harness
 // ============================================================================
@@ -1392,6 +1638,22 @@ const TESTS: &[TestFn] = &[
     (
         "t10_open_verified_pre_spawn_refusals_and_special_filesystem_entries",
         t10_open_verified_pre_spawn_refusals_and_special_filesystem_entries,
+    ),
+    (
+        "t11_lease_waits_for_every_io_thread",
+        t11_lease_waits_for_every_io_thread,
+    ),
+    (
+        "t12_close_classifies_a_bad_reply_and_a_bad_exit",
+        t12_close_classifies_a_bad_reply_and_a_bad_exit,
+    ),
+    (
+        "t13_stderr_count_below_at_and_over_the_cap",
+        t13_stderr_count_below_at_and_over_the_cap,
+    ),
+    (
+        "t14_refused_audio_stops_the_worker",
+        t14_refused_audio_stops_the_worker,
     ),
 ];
 

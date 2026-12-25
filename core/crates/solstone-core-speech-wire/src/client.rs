@@ -25,10 +25,10 @@
 use std::fmt;
 use std::io::{self, BufReader, Read};
 use std::path::Path;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, SyncSender};
-use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
@@ -182,47 +182,44 @@ enum InboundMsg {
     Error(FrameError),
 }
 
-struct StderrCapture {
-    bytes: Vec<u8>,
+/// How much the worker wrote to stderr, up to the cap, and whether it wrote
+/// more. The text itself is never kept.
+#[derive(Clone, Copy, Default)]
+struct StderrCount {
+    bytes: usize,
     truncated: bool,
 }
 
 pub struct SpeechWorkerSession<L> {
-    child: Option<Child>,
-    stdin_tx: Option<SyncSender<OutboundMsg>>,
-    stdout_rx: Option<Receiver<InboundMsg>>,
-    stdin_thread: Option<JoinHandle<()>>,
-    stdout_thread: Option<JoinHandle<()>>,
-    stderr_thread: Option<JoinHandle<()>>,
-    stderr_capture: Arc<Mutex<StderrCapture>>,
-    output_cap: Arc<AtomicUsize>,
+    live: LiveHandles<L>,
     limits: SpeechWorkerLimits,
     ready: ReadyResponse,
     next_request_id: u64,
-    lease: Option<L>,
-    terminated: bool,
 }
 
+/// The running worker, its channels and threads, and the lease on what it
+/// reads. Owned from spawn to exit, and stopped only by `terminate`.
 struct LiveHandles<L> {
     child: Option<Child>,
     stdin_tx: Option<SyncSender<OutboundMsg>>,
     stdout_rx: Option<Receiver<InboundMsg>>,
     stdin_thread: Option<JoinHandle<()>>,
     stdout_thread: Option<JoinHandle<()>>,
-    stderr_thread: Option<JoinHandle<()>>,
-    stderr_capture: Arc<Mutex<StderrCapture>>,
+    stderr_thread: Option<JoinHandle<StderrCount>>,
     output_cap: Arc<AtomicUsize>,
     lease: Option<L>,
 }
 
 impl<L> LiveHandles<L> {
-    fn terminate(&mut self) {
+    /// Stop the worker and release the lease. Does nothing the second time.
+    fn terminate(&mut self) -> StderrCount {
         // 1) Drop both channel endpoints BEFORE killing/joining so neither
         //    writer nor reader thread can ever deadlock on a full channel.
         drop(self.stdin_tx.take());
         drop(self.stdout_rx.take());
 
-        // 2) Kill and unconditionally reap the worker child process.
+        // 2) Kill and unconditionally reap the worker child process. Neither call
+        //    does anything to one that `close` already reaped.
         if let Some(mut child) = self.child.take() {
             let _ = child.kill();
             let _ = child.wait();
@@ -235,12 +232,29 @@ impl<L> LiveHandles<L> {
         if let Some(handle) = self.stdout_thread.take() {
             let _ = handle.join();
         }
-        if let Some(handle) = self.stderr_thread.take() {
-            let _ = handle.join();
-        }
+        let stderr = self
+            .stderr_thread
+            .take()
+            .and_then(|handle| handle.join().ok())
+            .unwrap_or_default();
 
         // 4) Drop the generation lease strictly AFTER child reap and thread joins.
         drop(self.lease.take());
+        stderr
+    }
+
+    /// Wait for the worker to exit by itself. `None` if it hasn't by `deadline`.
+    fn wait_for_exit(&mut self, deadline: Instant) -> Option<ExitStatus> {
+        let child = self.child.as_mut()?;
+        loop {
+            match child.try_wait() {
+                Ok(Some(status)) => return Some(status),
+                Ok(None) if Instant::now() < deadline => {
+                    thread::sleep(Duration::from_millis(10));
+                }
+                Ok(None) | Err(_) => return None,
+            }
+        }
     }
 }
 
@@ -354,31 +368,19 @@ fn spawn_io_threads<L>(
         }
     });
 
-    let stderr_capture = Arc::new(Mutex::new(StderrCapture {
-        bytes: Vec::new(),
-        truncated: false,
-    }));
-    let stderr_capture_clone = Arc::clone(&stderr_capture);
     let max_stderr = limits.max_stderr_bytes;
     let stderr_thread = thread::spawn(move || {
         let mut reader = stderr;
         let mut buf = [0u8; 4096];
+        let mut count = StderrCount::default();
+        // Keep reading past the cap so a chatty worker never blocks on a full pipe.
         loop {
             match reader.read(&mut buf) {
-                Ok(0) | Err(_) => break,
+                Ok(0) | Err(_) => return count,
                 Ok(n) => {
-                    if let Ok(mut cap) = stderr_capture_clone.lock() {
-                        let remaining = max_stderr.saturating_sub(cap.bytes.len());
-                        if remaining > 0 {
-                            let take = n.min(remaining);
-                            cap.bytes.extend_from_slice(&buf[..take]);
-                            if take < n {
-                                cap.truncated = true;
-                            }
-                        } else {
-                            cap.truncated = true;
-                        }
-                    }
+                    let counted = n.min(max_stderr - count.bytes);
+                    count.bytes += counted;
+                    count.truncated |= counted < n;
                 }
             }
         }
@@ -391,7 +393,6 @@ fn spawn_io_threads<L>(
         stdin_thread: Some(stdin_thread),
         stdout_thread: Some(stdout_thread),
         stderr_thread: Some(stderr_thread),
-        stderr_capture,
         output_cap,
         lease: Some(lease),
     })
@@ -471,6 +472,17 @@ fn recv_frame_bounded(
             Err(RecvTimeoutError::Timeout) => continue,
             Err(RecvTimeoutError::Disconnected) => return Err(SpeechWorkerError::ProcessExited),
         }
+    }
+}
+
+/// The error an `ErrorResponse` frame stands for.
+fn worker_failure(resp: &Frame) -> SpeechWorkerError {
+    match resp.decode_header::<ErrorResponse>() {
+        Ok(err) => SpeechWorkerError::WorkerFailed {
+            code: err.code,
+            retryable: err.retryable,
+        },
+        Err(_) => SpeechWorkerError::ProtocolViolation("error_json_invalid"),
     }
 }
 
@@ -565,80 +577,52 @@ impl<L> SpeechWorkerSession<L> {
             return Err(SpeechWorkerError::ProtocolViolation("invalid_open_request"));
         }
 
-        // `LiveHandles` guarantees child kill+reap + thread joins BEFORE `lease`
-        // drops on any early return from startup!
-        let mut live = spawn_io_threads(child, limits, lease)?;
+        // Every early return below drops `live`, which stops the worker before
+        // its lease goes.
+        let live = spawn_io_threads(child, limits, lease)?;
 
         let deadline = Instant::now() + limits.startup_timeout;
         let open_frame = Frame::encode_json(MessageKind::OpenRequest, &open_req, Vec::new())
             .map_err(|_| SpeechWorkerError::ProtocolViolation("open_encode_failed"))?;
 
-        if let Err(err) = send_frame_bounded(
+        send_frame_bounded(
             live.stdin_tx.as_ref().expect("live stdin_tx"),
             open_frame,
             0,
             deadline,
             "startup",
             should_cancel,
-        ) {
-            live.terminate();
-            return Err(err);
-        }
-
-        let resp = match recv_frame_bounded(
+        )?;
+        let resp = recv_frame_bounded(
             live.stdout_rx.as_ref().expect("live stdout_rx"),
             deadline,
             "startup",
             should_cancel,
-        ) {
-            Ok(f) => f,
-            Err(err) => {
-                live.terminate();
-                return Err(err);
-            }
-        };
+        )?;
 
         let ready = match resp.kind {
             MessageKind::ReadyResponse => {
-                let parsed: ReadyResponse = match resp.decode_header() {
-                    Ok(r) => r,
-                    Err(_) => {
-                        live.terminate();
-                        return Err(SpeechWorkerError::ProtocolViolation("ready_json_invalid"));
-                    }
-                };
+                let parsed: ReadyResponse = resp
+                    .decode_header()
+                    .map_err(|_| SpeechWorkerError::ProtocolViolation("ready_json_invalid"))?;
                 let max_allowed = limits.max_output_bytes.min(DEFAULT_MAX_OUTPUT_BYTES);
                 if validate_ready_response_with_cap(&open_req, &parsed, max_allowed).is_err() {
-                    live.terminate();
                     return Err(SpeechWorkerError::ProtocolViolation("ready_invariant"));
                 }
                 if let Some(expected_w) = &expected_worker_sha256
                     && &parsed.worker_sha256 != expected_w
                 {
-                    live.terminate();
                     return Err(SpeechWorkerError::VerificationFailed("worker_sha_mismatch"));
                 }
                 if let Some(expected_o) = &expected_ort_sha256
                     && &parsed.ort_sha256 != expected_o
                 {
-                    live.terminate();
                     return Err(SpeechWorkerError::VerificationFailed("ort_sha_mismatch"));
                 }
                 parsed
             }
-            MessageKind::ErrorResponse => {
-                let err_resp: Result<ErrorResponse, _> = resp.decode_header();
-                live.terminate();
-                return match err_resp {
-                    Ok(er) => Err(SpeechWorkerError::WorkerFailed {
-                        code: er.code,
-                        retryable: er.retryable,
-                    }),
-                    Err(_) => Err(SpeechWorkerError::ProtocolViolation("error_json_invalid")),
-                };
-            }
+            MessageKind::ErrorResponse => return Err(worker_failure(&resp)),
             _ => {
-                live.terminate();
                 return Err(SpeechWorkerError::ProtocolViolation(
                     "unexpected_ready_kind",
                 ));
@@ -652,21 +636,11 @@ impl<L> SpeechWorkerSession<L> {
             .min(DEFAULT_MAX_OUTPUT_BYTES);
         live.output_cap.store(effective_cap, Ordering::Release);
 
-        // Move handles out of LiveHandles so Drop on LiveHandles becomes a no-op.
         Ok(Self {
-            child: live.child.take(),
-            stdin_tx: live.stdin_tx.take(),
-            stdout_rx: live.stdout_rx.take(),
-            stdin_thread: live.stdin_thread.take(),
-            stdout_thread: live.stdout_thread.take(),
-            stderr_thread: live.stderr_thread.take(),
-            stderr_capture: Arc::clone(&live.stderr_capture),
-            output_cap: Arc::clone(&live.output_cap),
+            live,
             limits,
             ready,
             next_request_id: 1,
-            lease: live.lease.take(),
-            terminated: false,
         })
     }
 
@@ -677,7 +651,7 @@ impl<L> SpeechWorkerSession<L> {
 
     #[must_use]
     pub const fn is_terminated(&self) -> bool {
-        self.terminated
+        self.live.child.is_none()
     }
 
     /// Decode a single 16 kHz mono `f32` PCM window on the open worker.
@@ -692,24 +666,31 @@ impl<L> SpeechWorkerSession<L> {
         samples: &[f32],
         should_cancel: &dyn Fn() -> bool,
     ) -> Result<DecodeResult, SpeechWorkerError> {
-        if self.terminated {
+        if self.is_terminated() {
             return Err(SpeechWorkerError::SessionClosed);
         }
+        let result = self.decode_live(samples, should_cancel);
+        if result.is_err() {
+            // The worker's state is unknown after any failure, so it gets no more windows.
+            self.live.terminate();
+        }
+        result
+    }
+
+    /// One decode on a live worker. The caller stops the worker on any error.
+    fn decode_live(
+        &mut self,
+        samples: &[f32],
+        should_cancel: &dyn Fn() -> bool,
+    ) -> Result<DecodeResult, SpeechWorkerError> {
         let max_samples = self.ready.max_window_samples as usize;
-        let (pcm_bytes, audio_sha256) = match encode_pcm_f32le(samples, max_samples) {
-            Ok(pair) => pair,
-            Err(_) => {
-                self.terminate();
-                return Err(SpeechWorkerError::ProtocolViolation("invalid_pcm_input"));
-            }
-        };
+        let (pcm_bytes, audio_sha256) = encode_pcm_f32le(samples, max_samples)
+            .map_err(|_| SpeechWorkerError::ProtocolViolation("invalid_pcm_input"))?;
         let req_id = self.next_request_id;
         self.next_request_id = self.next_request_id.saturating_add(1);
 
-        let samples_len = u32::try_from(samples.len()).map_err(|_| {
-            self.terminate();
-            SpeechWorkerError::ProtocolViolation("samples_len_overflow")
-        })?;
+        let samples_len = u32::try_from(samples.len())
+            .map_err(|_| SpeechWorkerError::ProtocolViolation("samples_len_overflow"))?;
         let req = DecodeRequest {
             request_id: req_id,
             profile_id: self.ready.profile_id.clone(),
@@ -717,102 +698,62 @@ impl<L> SpeechWorkerSession<L> {
             samples_len,
             audio_sha256: audio_sha256.clone(),
         };
-        let frame = match Frame::encode_json(MessageKind::DecodeRequest, &req, pcm_bytes) {
-            Ok(f) => f,
-            Err(_) => {
-                self.terminate();
-                return Err(SpeechWorkerError::ProtocolViolation("decode_encode_failed"));
-            }
-        };
+        let frame = Frame::encode_json(MessageKind::DecodeRequest, &req, pcm_bytes)
+            .map_err(|_| SpeechWorkerError::ProtocolViolation("decode_encode_failed"))?;
 
         let deadline = Instant::now() + self.limits.decode_timeout;
         let max_req_body = (self.ready.max_window_samples as usize)
             .saturating_mul(4)
             .min(MAX_REQUEST_BODY_BYTES);
-        if let Err(err) = send_frame_bounded(
-            self.stdin_tx.as_ref().expect("active stdin_tx"),
+        send_frame_bounded(
+            self.live.stdin_tx.as_ref().expect("active stdin_tx"),
             frame,
             max_req_body,
             deadline,
             "decode",
             should_cancel,
-        ) {
-            self.terminate();
-            return Err(err);
-        }
-
-        let resp = match recv_frame_bounded(
-            self.stdout_rx.as_ref().expect("active stdout_rx"),
+        )?;
+        let resp = recv_frame_bounded(
+            self.live.stdout_rx.as_ref().expect("active stdout_rx"),
             deadline,
             "decode",
             should_cancel,
-        ) {
-            Ok(f) => f,
-            Err(err) => {
-                self.terminate();
-                return Err(err);
-            }
-        };
+        )?;
 
         match resp.kind {
             MessageKind::DecodeResponse => {
-                let header: DecodeResponseHeader = match resp.decode_header() {
-                    Ok(h) => h,
-                    Err(_) => {
-                        self.terminate();
-                        return Err(SpeechWorkerError::ProtocolViolation("decode_hdr_invalid"));
-                    }
-                };
+                let header: DecodeResponseHeader = resp
+                    .decode_header()
+                    .map_err(|_| SpeechWorkerError::ProtocolViolation("decode_hdr_invalid"))?;
                 if header.request_id != req_id
                     || header.profile_id != self.ready.profile_id
                     || header.audio_sha256 != audio_sha256
                     || header.samples_len != samples_len
                 {
-                    self.terminate();
                     return Err(SpeechWorkerError::ProtocolViolation("decode_hdr_mismatch"));
                 }
-                let effective_cap = self.output_cap.load(Ordering::Acquire);
+                let effective_cap = self.live.output_cap.load(Ordering::Acquire);
                 if resp.body.len() > effective_cap {
-                    self.terminate();
                     return Err(SpeechWorkerError::ProtocolViolation("body_too_large"));
                 }
-                let payload: DecodePayload = match serde_json::from_slice(&resp.body) {
-                    Ok(p) => p,
-                    Err(_) => {
-                        self.terminate();
-                        return Err(SpeechWorkerError::ProtocolViolation("payload_json_invalid"));
-                    }
-                };
+                let payload: DecodePayload = serde_json::from_slice(&resp.body)
+                    .map_err(|_| SpeechWorkerError::ProtocolViolation("payload_json_invalid"))?;
                 if validate_decode_payload(&payload, samples_len).is_err() {
-                    self.terminate();
                     return Err(SpeechWorkerError::ProtocolViolation("payload_invariant"));
                 }
                 Ok(DecodeResult { header, payload })
             }
-            MessageKind::ErrorResponse => {
-                let err_resp: Result<ErrorResponse, _> = resp.decode_header();
-                self.terminate();
-                match err_resp {
-                    Ok(er) => Err(SpeechWorkerError::WorkerFailed {
-                        code: er.code,
-                        retryable: er.retryable,
-                    }),
-                    Err(_) => Err(SpeechWorkerError::ProtocolViolation("error_json_invalid")),
-                }
-            }
-            _ => {
-                self.terminate();
-                Err(SpeechWorkerError::ProtocolViolation(
-                    "unexpected_decode_kind",
-                ))
-            }
+            MessageKind::ErrorResponse => Err(worker_failure(&resp)),
+            _ => Err(SpeechWorkerError::ProtocolViolation(
+                "unexpected_decode_kind",
+            )),
         }
     }
 
     /// Gracefully close the worker within `shutdown_timeout`, falling back to
     /// forced termination and unconditional reap, then releasing the lease.
     pub fn close(mut self) -> Result<CloseStats, SpeechWorkerError> {
-        if self.terminated {
+        if self.is_terminated() {
             return Err(SpeechWorkerError::SessionClosed);
         }
         let deadline = Instant::now() + self.limits.shutdown_timeout;
@@ -822,7 +763,7 @@ impl<L> SpeechWorkerSession<L> {
 
         let mut clean_ack = false;
         if send_frame_bounded(
-            self.stdin_tx.as_ref().expect("active stdin_tx"),
+            self.live.stdin_tx.as_ref().expect("active stdin_tx"),
             close_frame,
             0,
             deadline,
@@ -831,7 +772,7 @@ impl<L> SpeechWorkerSession<L> {
         )
         .is_ok()
             && let Ok(resp) = recv_frame_bounded(
-                self.stdout_rx.as_ref().expect("active stdout_rx"),
+                self.live.stdout_rx.as_ref().expect("active stdout_rx"),
                 deadline,
                 "shutdown",
                 &|| false,
@@ -842,109 +783,27 @@ impl<L> SpeechWorkerSession<L> {
         }
 
         // Drop stdin so the child sees EOF and exits cleanly.
-        drop(self.stdin_tx.take());
-        drop(self.stdout_rx.take());
+        drop(self.live.stdin_tx.take());
+        drop(self.live.stdout_rx.take());
 
-        let mut exit_code: Option<i32> = None;
-        let mut clean_exit = false;
-        if let Some(mut child) = self.child.take() {
-            if clean_ack {
-                loop {
-                    match child.try_wait() {
-                        Ok(Some(status)) => {
-                            exit_code = status.code();
-                            clean_exit = status.success();
-                            break;
-                        }
-                        Ok(None) => {
-                            if Instant::now() >= deadline {
-                                let _ = child.kill();
-                                let _ = child.wait();
-                                break;
-                            }
-                            thread::sleep(Duration::from_millis(10));
-                        }
-                        Err(_) => {
-                            let _ = child.kill();
-                            let _ = child.wait();
-                            break;
-                        }
-                    }
-                }
-            } else {
-                let _ = child.kill();
-                let _ = child.wait();
-            }
-        }
-
-        if let Some(handle) = self.stdin_thread.take() {
-            let _ = handle.join();
-        }
-        if let Some(handle) = self.stdout_thread.take() {
-            let _ = handle.join();
-        }
-        if let Some(handle) = self.stderr_thread.take() {
-            let _ = handle.join();
-        }
-
-        // Release generation lease strictly AFTER child exit and thread joins.
-        drop(self.lease.take());
-        self.terminated = true;
-
-        let (stderr_bytes_captured, stderr_truncated) = self
-            .stderr_capture
-            .lock()
-            .map(|c| (c.bytes.len(), c.truncated))
-            .unwrap_or((0, false));
+        let exit = if clean_ack {
+            self.live.wait_for_exit(deadline)
+        } else {
+            None
+        };
+        let stderr = self.live.terminate();
 
         if !clean_ack {
             return Err(SpeechWorkerError::Timeout("shutdown"));
         }
-        if !clean_exit {
-            return Err(SpeechWorkerError::ProcessExited);
+        match exit {
+            Some(status) if status.success() => Ok(CloseStats {
+                exit_code: status.code(),
+                stderr_bytes_captured: stderr.bytes,
+                stderr_truncated: stderr.truncated,
+            }),
+            _ => Err(SpeechWorkerError::ProcessExited),
         }
-        Ok(CloseStats {
-            exit_code,
-            stderr_bytes_captured,
-            stderr_truncated,
-        })
-    }
-
-    fn terminate(&mut self) {
-        if self.terminated {
-            return;
-        }
-        // 1) Drop both channel endpoints BEFORE kill/join so neither thread
-        //    can deadlock on a bounded SyncSender.
-        drop(self.stdin_tx.take());
-        drop(self.stdout_rx.take());
-
-        // 2) Kill and unconditionally reap the worker process.
-        if let Some(mut child) = self.child.take() {
-            let _ = child.kill();
-            let _ = child.wait();
-        }
-
-        // 3) Join all I/O threads cleanly.
-        if let Some(handle) = self.stdin_thread.take() {
-            let _ = handle.join();
-        }
-        if let Some(handle) = self.stdout_thread.take() {
-            let _ = handle.join();
-        }
-        if let Some(handle) = self.stderr_thread.take() {
-            let _ = handle.join();
-        }
-
-        // 4) Drop the generation lease strictly AFTER reap + thread joins.
-        drop(self.lease.take());
-        self.terminated = true;
-    }
-}
-
-impl<L> Drop for SpeechWorkerSession<L> {
-    fn drop(&mut self) {
-        self.terminate();
     }
 }
 
