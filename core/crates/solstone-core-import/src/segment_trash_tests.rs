@@ -463,6 +463,7 @@ fn a_recover_a_stop_left_part_way_is_finished_even_with_its_import_in_the_trash(
         at: solstone_core_time::utc_rfc3339(jiff::Timestamp::now()),
         operation: None,
         backups: false,
+        rest: Vec::new(),
     });
     let record = root
         .path()

@@ -155,6 +155,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the experiences view, the link from a moment to its activity now fits on one line, starting with the time, and opens at the activity's title.
 - on the stats view, the facets chart now uses your facets' own colors, and a large disk usage number stays inside its card.
 - in "your week", "activities on this day" now has an arrow to show that it opens.
+- if your journal stopped partway through recovering or erasing a stretch of time, only part of it could come back or be erased. now it finishes the whole stretch, and an erase keeps your "also remove it from your backups" choice. if this already happened to you, what it didn't get to stayed in the trash. if it's still there, recover or erase it before the date beside it.
 
 ## [2.0.120] - 2026-12-24
 

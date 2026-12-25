@@ -760,6 +760,7 @@ fn recovery_intent(path: &Path, id: &str) -> Item {
         at: item.trashed_at.clone(),
         operation: None,
         backups: false,
+        rest: Vec::new(),
     });
     fs::write(
         path.join(solstone_core_trash::TRASH_DIR)

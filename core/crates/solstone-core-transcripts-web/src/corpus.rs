@@ -1117,6 +1117,7 @@ mod tests {
                 at: solstone_core_time::utc_rfc3339(Timestamp::now()),
                 operation: None,
                 backups: false,
+                rest: Vec::new(),
             });
             fs::write(held.join("item.json"), serde_json::to_vec(&item).unwrap()).unwrap();
             let index = solstone_core_indexer_store::RetentionIndex::new(root.path());
