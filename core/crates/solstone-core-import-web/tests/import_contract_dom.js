@@ -640,7 +640,7 @@ function contentAnswer(page = 1) {
 // A request that gets no answer, and one whose answer is cut off.
 const LOST = Symbol('no answer');
 const CUT = Symbol('cut off');
-class Answered { constructor(status, body) { this.status = status; this.body = body; } }
+class Answered { constructor(status, body, headers = {}) { Object.assign(this, { status, body, headers }); } }
 
 // As the journal does it: `needs_review=1` lists only what waits for review, and counts that.
 function asListed(u, answer) {
@@ -792,8 +792,30 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   window.ConveyModalLayer = { reconciles: 0, reconcile() { this.reconciles += 1; } };
   // The owner's answer to a question the page asks.
   window.SolQuestion = { asked: 0, yes: null, async ask() { this.asked += 1; return this.yes; } };
-  const link = { lost: false, listeners: new Set() };
+  const link = { lost: false, listeners: new Set(), stream: {} };
+  // Whose journal answers at this address: its name, 'unmarked' for one that has
+  // none, 'refused', or null when nothing does. `known` is what the page last read.
+  const whose = { answers: 'one', known: 'one', journal: 'one' };
+  // As dashboard-lock.js tells it.
+  window.solDashboardLock = {
+    covered: false, pinNeeded: false, left: false, beforeNavigation: async () => 'open',
+    get journalName() { return whose.known; },
+    async whoAnswers() {
+      const name = whose.answers;
+      whose.asked?.();
+      await flush();
+      if (!name) return null;
+      if (name === 'refused') return { refused: true };
+      whose.known = name;
+      if (name === 'unmarked') return { name };
+      const another = whose.journal && whose.journal !== name;
+      whose.journal = name;
+      if (another) page.leftBy('another journal');
+      return { name };
+    },
+  };
   window.appEvents = {
+    openStream: () => link.stream,
     buildChanged: () => false,
     linkLost: () => link.lost,
     onLink: (fn) => { link.listeners.add(fn); return () => link.listeners.delete(fn); },
@@ -830,10 +852,11 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       body: opts?.body,
       resumes: opts?.resumes === true,
       kind, aborted: false, settled: false,
+      to: whose.answers,
       answer(body, status = 200, extra = {}) {
         if (call.settled) return;
         call.settled = true;
-        const response = new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+        const response = new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...extra.headers } });
         if (extra.redirected) Object.defineProperty(response, 'redirected', { value: true });
         resolve(response);
       },
@@ -854,7 +877,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     };
     const give = (value) => {
       if (value === LOST) Promise.resolve().then(() => call.fail());
-      else if (value instanceof Answered) Promise.resolve().then(() => call.answer(value.body, value.status));
+      else if (value instanceof Answered) Promise.resolve().then(() => call.answer(value.body, value.status, value));
       else if (value === CUT) Promise.resolve().then(() => call.cut());
       else if (value !== undefined) Promise.resolve().then(() => call.answer(value, page.status(call)));
     };
@@ -879,13 +902,25 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   const page = {
     env, window, doc, main, clock, calls, errors, loads, notices, streams, storage,
     link(lost) { link.lost = lost; [...link.listeners].forEach((fn) => fn(lost)); },
+    whose,
+    // The event stream was lost, and another one is open.
+    cut() { link.stream = {}; },
+    // Not connected yet.
+    noStream() { link.stream = null; },
+    // The shell ends the page: its journal is gone from here, or the access to it.
+    leftBy(why) {
+      Object.assign(window.solDashboardLock, { left: true, covered: true, pinNeeded: true });
+      window.SolWrites[why === 'another journal' ? 'otherJournal' : 'dropAll']();
+      window.fire({ type: 'sol-dashboard-journal-left' });
+      if (why === 'another journal') window.SolViews.dispose();
+    },
     hide(hidden) { doc.hidden = hidden; doc.fire({ type: 'visibilitychange' }); },
     // Another tab, and back.
     async away() { page.hide(true); await settle(); page.hide(false); await settle(); },
     // As the shell does it. "lock now" is told twice. When the PIN's time runs
     // out the page hears only that a PIN is needed; its own scripts rest anyway.
     async lock() {
-      window.solDashboardLock = { covered: true, pinNeeded: true, beforeNavigation: async () => 'open' };
+      window.solDashboardLock.covered = window.solDashboardLock.pinNeeded = true;
       window.fire({ type: 'sol-dashboard-pin-needed' });
       if (pinRanOut) page.shellHears.forEach(({ fn }) => fn.call(window, { type: 'sol-dashboard-lock-engaged' }));
       else window.fire({ type: 'sol-dashboard-lock-engaged' });
@@ -3971,12 +4006,15 @@ module.exports = async function importContractCases(crateDir) {
     }
     const localStore = new Map();
     // What a lost reply was about can't be seen yet when it is looked for.
-    const p = await boot(env, '/app/import/', { localStore, answers: (url, opts) => (
-      got.mode === 'reply-lost' && url.includes('client_item_id=') ? listAnswer([]) : j.answer(url, opts)) });
+    const p = await boot(env, '/app/import/', { localStore, answers: (url, opts) => {
+      if (got.mode === 'another' && url.includes('/api/uploads/')) return new Answered(404, { error: 'x', reason_code: 'upload_not_found' });
+      if (got.mode === 'closed' && url.includes('/api/uploads/')) return new Answered(409, { error: 'x', reason_code: 'local_access_closed' });
+      return got.mode === 'reply-lost' && url.includes('client_item_id=') ? listAnswer([]) : j.answer(url, opts);
+    } });
     p.window.SolQuestion.yes = true;
-    const file = (size) => {
+    const file = (size, name = 'notes.md') => {
       const content = randomBytes(size);
-      return { name: 'notes.md', size, type: 'text/markdown', lastModified: 1767225600000, content,
+      return { name, size, type: 'text/markdown', lastModified: 1767225600000, content,
         slice: (from = 0, to = size) => ({ size: to - from, arrayBuffer: async () => new Uint8Array(content.subarray(from, to)).buffer }) };
     };
     const pass = async () => { for (let i = 0; i < 24; i += 1) { await settle(); p.clock.advance(10000); } await settle(); };
@@ -4028,6 +4066,306 @@ module.exports = async function importContractCases(crateDir) {
     await drop(one);
     await pass();
     holds(other, one);
+  });
+
+  // Files dropped in one journal, while whose journal answers changes. The names
+  // are the drop's own: what a journal lists is called notes.md.
+  const BIG = 100 * 1024;
+  const goesOut = (call) => isPiece(call) || call.url === '/app/import/api/save';
+  const wentTo = (p) => p.writes().map((call) => call.to);
+  const shownNames = (p) => ['first.md', 'second.md', 'third.md'].filter((name) => p.main.textContent.includes(name)
+    || JSON.stringify(p.notices.map(({ title, message }) => [title, message])).includes(name));
+  // Drops the files and stops as the first of them goes out.
+  async function dropped(sizes, { name = 'one', before = () => {} } = {}) {
+    const all = await dropping(96 * 1024);
+    const { p, file } = all;
+    Object.assign(p.whose, { answers: name, known: name, journal: name === 'unmarked' ? null : name });
+    const files = sizes.map((size, index) => file(size, ['first.md', 'second.md', 'third.md'][index]));
+    p.holds.push(goesOut);
+    before(p);
+    await all.drop(...files);
+    const out = p.held().find(goesOut);
+    assert.ok(out, 'the first is going out');
+    const goOn = async () => { p.holds.length = 0; out.release(); await all.pass(); };
+    return { ...all, files, out, goOn };
+  }
+
+  for (const size of [64, BIG]) {
+    const kind = size === BIG ? 'large' : 'small';
+    await test(`another journal answers while the first file of a drop goes, a ${kind} one: nothing more is sent and no name stays`, async () => {
+      const { p, got, goOn } = await dropped([size, 64]);
+      p.whose.answers = 'two';
+      await goOn();
+      assert.deepStrictEqual(wentTo(p).filter((name) => name !== 'one'), []);
+      assert.strictEqual(got.staged.length, size === BIG ? 0 : 1);
+      assert.deepStrictEqual([shownNames(p), p.notices, said(p)], [[], [], []]);
+    });
+
+    await test(`the owner's access ends while the first file of a drop goes, a ${kind} one: nothing more is sent and no name stays`, async () => {
+      const { p, out, goOn } = await dropped([size, 64]);
+      const before = p.writes().length;
+      p.leftBy('access ended');
+      assert.ok(size !== BIG || out.aborted, 'the piece on its way is stopped');
+      await goOn();
+      assert.deepStrictEqual([p.writes().length, shownNames(p), p.notices, said(p)], [before, [], [], []]);
+    });
+
+    await test(`nothing says whose journal answers after the first file of a drop, a ${kind} one, and then the same one does`, async () => {
+      const { p, got, files, goOn, drop, pass, holds } = await dropped([size, 64, 64]);
+      p.whose.answers = null;
+      await goOn();
+      assert.strictEqual(got.staged.length, size === BIG ? 0 : 1);
+      if (size === BIG) {
+        assert.deepStrictEqual([got.uploads[0].bytes.length, shownNames(p)], [96 * 1024, ['first.md']], 'it waits');
+        p.whose.answers = 'one';
+        await pass();
+        holds(...files);
+        return;
+      }
+      const rows = () => p.qa('.import-drop-card--error').map((row) => row.textContent);
+      assert.deepStrictEqual(rows().map((row) => row.includes(unsettled(p, 'not_sent'))), [true, true]);
+      p.whose.answers = 'one';
+      await p.away();
+      assert.deepStrictEqual([shownNames(p), p.notices], [['first.md', 'second.md', 'third.md'], []], 'its own journal keeps what it said');
+      await drop(...files.slice(1));
+      await pass();
+      holds(...files);
+    });
+
+    await test(`a journal that has no name takes a whole drop while the page stays connected, a ${kind} file first`, async () => {
+      const { files, goOn, holds } = await dropped([size, 64], { name: 'unmarked' });
+      await goOn();
+      holds(...files);
+    });
+  }
+
+  await test('a journal that has no name, and the page reconnects during a drop: the rest waits for the owner, and their next drop goes', async () => {
+    const { p, files, goOn, drop, pass, holds } = await dropped([64, 64], { name: 'unmarked' });
+    p.cut();
+    await goOn();
+    holds(files[0]);
+    assert.deepStrictEqual([shownNames(p), p.notices.map(({ title }) => title)], [[], [unsettled(p, 'not_sent')]]);
+    assert.deepStrictEqual(p.moves.slice(-1), [p.window.location.href], 'import opens afresh');
+    await drop(files[1]);
+    await pass();
+    holds(...files);
+  });
+
+  await test('a journal that has no name, and a drop before the page is connected: only the first file goes, also when the page connects before the answer', async () => {
+    const { p, files, goOn, holds } = await dropped([64, 64], { name: 'unmarked', before: (page) => {
+      page.noStream();
+      page.whose.asked = () => { page.cut(); page.whose.asked = null; };
+    } });
+    await goOn();
+    holds(files[0]);
+    assert.deepStrictEqual([shownNames(p), p.notices.map(({ title }) => title)], [[], [unsettled(p, 'not_sent')]]);
+  });
+
+  await test('a large file goes on after a reconnect only when the journal knows its upload', async () => {
+    for (const known of [true, false]) {
+      const { p, got, files, out, goOn, holds } = await dropped([BIG, 64], { name: 'unmarked' });
+      p.cut();
+      if (known) {
+        await goOn();
+        holds(...files);
+        assert.deepStrictEqual([got.uploads.length, p.writes().filter(isCommit).length], [1, 1]);
+        continue;
+      }
+      out.release();
+      got.mode = 'another';
+      const before = p.writes().length;
+      await goOn();
+      assert.deepStrictEqual([p.writes().length, got.staged.length, shownNames(p)], [before, 0, []]);
+      assert.deepStrictEqual(p.notices.map(({ title }) => title), [unsettled(p, 'not_sent')]);
+    }
+  });
+
+  // The page reads a part of the file, and something happens before it can go.
+  async function whileReading(happens, { name = 'one' } = {}) {
+    const all = await dropping(96 * 1024);
+    const { p, file, drop, pass } = all;
+    Object.assign(p.whose, { answers: name, known: name, journal: name === 'unmarked' ? null : name });
+    const big = file(BIG, 'first.md');
+    const { slice } = big;
+    let read;
+    big.slice = (...range) => ({ arrayBuffer: () => new Promise((resolve) => { read ??= () => { big.slice = slice; slice(...range).arrayBuffer().then(resolve); }; }) });
+    await drop(big);
+    assert.deepStrictEqual([typeof read, p.writes().filter(isPiece).length], ['function', 0]);
+    await happens(all);
+    read();
+    await pass();
+    return { ...all, big, ranges: p.writes().filter(isPiece).map((call) => Number(new URL(call.url, 'http://x').searchParams.get('offset'))) };
+  }
+
+  await test('another journal answers while a part of a file is read: that part never goes', async () => {
+    const { p, ranges } = await whileReading(({ p: page }) => { page.whose.answers = 'two'; });
+    assert.deepStrictEqual([ranges, shownNames(p), wentTo(p)], [[], [], ['one']]);
+  });
+
+  await test('the page reconnects to the same journal while a part of a file is read: each range goes once, and none that is there already', async () => {
+    for (const name of ['one', 'unmarked']) {
+      const again = await whileReading(({ p }) => p.cut(), { name });
+      assert.deepStrictEqual(again.ranges, [0, 96 * 1024], name);
+      again.holds(again.big);
+    }
+    const ahead = await whileReading(({ p, got }) => {
+      got.uploads[0].bytes = p.byId('universalFileInput').files[0].content.subarray(0, 96 * 1024);
+      p.cut();
+    }, { name: 'unmarked' });
+    assert.deepStrictEqual(ahead.ranges, [96 * 1024], 'the part the journal needs was read instead');
+    ahead.holds(ahead.big);
+  });
+
+  await test('a journal that has lost its name, or that refuses to say, takes no more of a drop', async () => {
+    for (const answers of ['unmarked', 'refused']) for (const size of [64, BIG]) {
+      const { p, got, out, goOn } = await dropped([size, 64]);
+      p.whose.answers = answers;
+      out.release();
+      if (size === BIG) got.mode = 'another';
+      const before = p.writes().length;
+      await goOn();
+      assert.deepStrictEqual([p.writes().length, shownNames(p)], [before, []], `${answers}, ${size}`);
+      assert.deepStrictEqual(p.notices.map(({ title }) => title), [unsettled(p, 'not_sent')]);
+    }
+  });
+
+  await test('an upload that a closed journal refuses is let go with its name when that journal won\'t say whose it is', async () => {
+    const { p, got, out, goOn } = await dropped([BIG]);
+    const still = atTheMove(p, shownNames);
+    p.whose.answers = 'refused';
+    got.mode = 'closed';
+    out.fail();
+    await goOn();
+    assert.deepStrictEqual([still(), shownNames(p), p.notices.map(({ title }) => title)], [[], [], [unsettled(p, 'not_sent')]]);
+  });
+
+  // The move that opens import afresh can wait for the journal. The names don't:
+  // what `shown` tells is read as the move begins.
+  function atTheMove(p, shown) {
+    let seen = null;
+    const { navigate } = p.window.solRouter;
+    p.window.solRouter.navigate = (url) => { seen = shown(p); return navigate(url); };
+    return () => seen;
+  }
+
+  await test('files left from a drop that nothing answered are let go when the journal that answers next has no name', async () => {
+    const { p, goOn } = await dropped([64, 64]);
+    p.whose.answers = null;
+    await goOn();
+    assert.deepStrictEqual(shownNames(p), ['first.md', 'second.md']);
+    const still = atTheMove(p, shownNames);
+    p.whose.answers = 'unmarked';
+    await p.away();
+    assert.deepStrictEqual([still(), shownNames(p), p.notices.map(({ title }) => title)], [[], [], [unsettled(p, 'not_sent')]]);
+  });
+
+  await test('a large file all of whose parts are in, and nobody to ask before its commit: it isn\'t committed, and is let go when the journal that answers next has no name', async () => {
+    const { p, out, pass } = await dropped([BIG]);
+    out.release();
+    await settle();
+    const last = p.held().find(isPiece);
+    assert.ok(last, 'the last part has been asked about, and is going out');
+    p.whose.answers = null;
+    p.holds.length = 0;
+    last.release();
+    await pass();
+    assert.deepStrictEqual([p.writes().filter(isCommit).length, shownNames(p), p.notices], [0, ['first.md'], []]);
+    const still = atTheMove(p, shownNames);
+    p.whose.answers = 'unmarked';
+    await p.away();
+    assert.deepStrictEqual([still(), shownNames(p), p.notices.map(({ title }) => title)], [[], [], [unsettled(p, 'not_sent')]]);
+  });
+
+  await test('a file chosen in a form is let go with its name when the journal that answers has none', async () => {
+    for (const by of ['quick', 'guided']) {
+      const { p, press } = await sendInChunks({ chunkReply: () => null, by, until: () => true });
+      const typed = ['pasteText', 'quickSettingInput', 'guidedSettingInput'];
+      const shown = () => ['fileLabel', 'guidedFileLabel', 'importTransferStrip'].map((id) => p.byId(id)?.textContent || '').join('')
+        + typed.map((id) => p.byId(id)?.value || '').join('');
+      typed.forEach((id) => { if (p.byId(id)) p.byId(id).value = 'something typed'; });
+      assert.ok(shown().includes('big-notes.md'), by);
+      const still = atTheMove(p, shown);
+      p.whose.answers = 'unmarked';
+      p.held().forEach((call) => call.fail());
+      p.holds.length = 0;
+      for (let i = 0; i < 24; i += 1) { await settle(); p.clock.advance(10000); }
+      if (still() === null) await press();
+      await settle();
+      assert.deepStrictEqual([still(), p.notices.map(({ title }) => title)], ['', [unsettled(p, 'not_sent')]], by);
+    }
+  });
+
+  await test('an upload whose journal refuses the page ends, and is not tried for ever', async () => {
+    const { p, up } = await sendInChunks({ chunkReply: (n) => (n === 1 ? LOST : null), status: () => new Answered(409, { error: 'closed', reason_code: 'local_access_closed' }) });
+    assert.deepStrictEqual([up.puts, up.reads, up.commits, said(p).length], [1, 1, 0, 1]);
+  });
+
+  await test("an upload waits while the phone's own proxy says no, as for a lost link, and then goes on", async () => {
+    // It refuses everything, whose journal it is too. The link is back between the last two reads.
+    let page = null;
+    const { p, up, pass } = await sendInChunks({
+      until: isPiece,
+      chunkReply: (n) => (n === 1 ? LOST : null),
+      status: (reads) => {
+        if (reads === 3) page.whose.answers = 'one';
+        return reads <= 3 ? new Answered(403, { error: 'x' }, { 'X-SPL-Loopback-Refused': '1' }) : null;
+      },
+    });
+    page = p;
+    const out = p.held().find(isPiece);
+    p.whose.answers = null;
+    p.holds.length = 0;
+    out.release();
+    await pass();
+    assert.deepStrictEqual([up.reads, up.commits, up.staged, said(p)], [3, 1, 1, []]);
+  });
+
+  await test('a part that is refused ends its upload only when the journal says it is the same one', async () => {
+    for (const [answers, rows, told] of [['one', 1, []], ['refused', 0, ['not_sent']], [null, 0, []]]) {
+      const { p, out, pass } = await dropped([BIG]);
+      p.whose.answers = answers;
+      p.holds.length = 0;
+      out.answer({ error: 'x', reason_code: 'local_access_closed' }, 409);
+      await pass();
+      assert.deepStrictEqual([p.qa('.import-drop-card--error').length, p.notices.map(({ title }) => title)], [rows, told.map((state) => unsettled(p, state))], `${answers}`);
+      // Nobody has said it is over.
+      assert.deepStrictEqual(shownNames(p), answers === 'refused' ? [] : ['first.md'], `${answers}`);
+    }
+  });
+
+  await test('a commit whose reply was lost, and no upload left to say whose journal answers: the import is looked for, and never told as not sent', async () => {
+    for (const there of [true, false]) {
+      const up = await sendInChunks({ chunkReply: () => null, until: isCommit, status: () => new Answered(404, { error: 'x', reason_code: 'upload_not_found' }) });
+      const { p, j } = up;
+      Object.assign(p.whose, { answers: 'unmarked', known: 'unmarked', journal: null });
+      const out = p.held().find(isCommit);
+      j.answer(out.url, { method: 'POST' });
+      if (!there) j.rows.clear();
+      p.holds.length = 0;
+      out.fail();
+      await up.pass();
+      assert.strictEqual(up.up.commits, 1);
+      if (there) assert.deepStrictEqual([said(p), p.notices, p.byId('savedPath').value], [[], [], '/journal/imports/x']);
+      else assert.deepStrictEqual([said(p), p.notices.map(({ title }) => title)], [[], [unsettled(p)]]);
+    }
+  });
+
+  await test('a file chosen in a form goes only once whose journal answers is known, and stays chosen until then', async () => {
+    for (const by of ['quick', 'guided']) {
+      const { p, up, press, pass } = await sendInChunks({ chunkReply: () => null, by, until: () => true });
+      p.held().forEach((call) => call.fail());
+      p.holds.length = 0;
+      await pass();
+      const [creates, told] = [up.creates, said(p).length];
+      p.whose.answers = null;
+      await press();
+      await pass();
+      assert.deepStrictEqual([up.creates, up.puts, said(p).slice(told)], [creates, 0, [unsettled(p, 'not_sent')]], by);
+      p.whose.answers = 'one';
+      await press();
+      await pass();
+      assert.deepStrictEqual([up.staged, up.commits], [1, 1], by);
+    }
   });
 
   await test('small files of the same name, size and time are each staged as themselves after a lost reply, and the same one once', async () => {

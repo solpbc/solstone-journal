@@ -3606,6 +3606,7 @@ async function handleUniversalDropFiles(fileList) {
   const files = Array.from(fileList || []).filter(Boolean);
   if (!files.length) return;
   const still = window.solContinuity.visit();
+  let whose = window.solContinuity.thisJournal();
   await loadSourceGrid();
   if (ctx.disposed) return;
 
@@ -3615,14 +3616,17 @@ async function handleUniversalDropFiles(fileList) {
   dropResults = [];
   renderDropResults();
 
+  const listNotSent = index => {
+    const message = window.SolWrites.unsettledText('not_sent');
+    files.slice(index).forEach(left => dropResults.push({ kind: 'error', filename: left.name, message }));
+    renderDropResults();
+  };
   let anyReviewStaged = false;
   for (const [index, file] of files.entries()) {
     if (revision !== previewRevisions.drop || ctx.disposed) return;
     // Once the PIN was needed, the rest takes another drop.
     if (!still()) {
-      const message = window.SolWrites.unsettledText('not_sent');
-      files.slice(index).forEach(left => dropResults.push({ kind: 'error', filename: left.name, message }));
-      renderDropResults();
+      listNotSent(index);
       break;
     }
     if (statusEl) {
@@ -3639,6 +3643,9 @@ async function handleUniversalDropFiles(fileList) {
           clientItemIdKey: 'dropClientItemId',
           statusId: 'importDropStatus',
           still,
+          whose,
+          // Its upload was known after a cut, so the rest may follow it.
+          proved: afresh => { whose = afresh; },
         });
         response = res.response;
         data = res.data;
@@ -3647,7 +3654,7 @@ async function handleUniversalDropFiles(fileList) {
         fd.append('imported_via', 'browser');
         fd.append('file', file);
         fd.append('client_item_id', importDraft.dropClientItemId);
-        ({ response, data } = await saveBrowserForm(fd, 'drop', still));
+        ({ response, data } = await saveBrowserForm(fd, 'drop', still, whose));
       }
       if (revision !== previewRevisions.drop || ctx.disposed) return;
       if (!response.ok) {
@@ -3698,6 +3705,17 @@ async function handleUniversalDropFiles(fileList) {
       renderDropResults();
     } catch (err) {
       if (err?.cancelled || revision !== previewRevisions.drop || ctx.disposed) return;
+      if (err?.unread) {
+        listNotSent(index);
+        // What answers after a lost link may be another journal.
+        const stop = ctx.onReturn(async () => {
+          const answer = await whose();
+          if (answer === 'unread') return;
+          stop();
+          if (answer !== 'same' && revision === previewRevisions.drop) letGoOfWork('not_sent');
+        });
+        break;
+      }
       dropResults.push({
         kind: 'error',
         filename: file.name,
@@ -7260,6 +7278,8 @@ function setupQuickImportForm() {
     const validateBtn = document.getElementById('validateBtn');
     // While its save is out, a second press or an Enter in the form sends nothing.
     if (window.SolFocus.isBusy(validateBtn)) return;
+    const still = window.solContinuity.visit();
+    const whose = window.solContinuity.thisJournal();
     const revision = previewRevisions.quick;
     const hasFile = currentFile != null;
     const hasText = pasteText.value.trim().length > 0;
@@ -7282,6 +7302,8 @@ function setupQuickImportForm() {
         const res = await uploadBrowserFileResumable(currentFile, {
           clientItemIdKey: 'quickClientItemId',
           setting: settingValue,
+          still,
+          whose,
         });
         response = res.response;
         data = res.data;
@@ -7300,7 +7322,7 @@ function setupQuickImportForm() {
         if (settingValue) {
           fd.append('setting', settingValue);
         }
-        ({response, data} = await saveBrowserForm(fd, 'quick'));
+        ({response, data} = await saveBrowserForm(fd, 'quick', still, whose));
       }
       window.SolFocus.setBusy(validateBtn, false);
       validateBtn.textContent = window.JournalI18n.render('journal.window.import.visible.text.validate');
@@ -7552,7 +7574,9 @@ async function resyncBrowserUploadStatus(uploadId, file, hasher, currentOffset, 
     return { expired: true, errDoc };
   }
   if (!syncResp.ok) {
-    return { ok: false, nextOffset: currentOffset, hasher, advanced: false };
+    // The phone's own proxy says no while it has no link. That isn't the journal's answer.
+    const refused = syncResp.status >= 400 && syncResp.status < 500 && !window.isLoopbackRefusal(syncResp) ? syncResp.status : 0;
+    return { ok: false, refused, errDoc: refused ? await syncResp.json().catch(() => ({})) : null, nextOffset: currentOffset, hasher, advanced: false };
   }
   const syncDoc = await syncResp.json().catch(() => null);
   const srvOff = Number(syncDoc?.next_offset);
@@ -7573,12 +7597,64 @@ async function resyncBrowserUploadStatus(uploadId, file, hasher, currentOffset, 
   return { ok: true, nextOffset: srvOff, hasher: syncedHasher, advanced };
 }
 
+function clearDrop() {
+  invalidateImportPreview('drop');
+  dropResults = [];
+  renderDropResults();
+  const status = document.getElementById('importDropStatus');
+  if (status) status.textContent = '';
+}
+
+// Everything the owner gave this page to send, and its names.
+function forgetFiles() {
+  clearDrop();
+  ['quick', 'guided'].forEach(invalidateImportPreview);
+  currentFile = null;
+  currentGuidedFile = null;
+  ['fileLabel', 'guidedFileLabel'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).textContent = ''; });
+  // A picker that keeps its file says nothing when the same one is chosen again.
+  ['pasteText', 'guidedPathInput', 'fileInput', 'guidedFileInput', 'quickSettingInput', 'guidedSettingInput'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = ''; });
+  transferStripItems.clear();
+  renderTransferStrip();
+}
+
+// Nothing shows that this is still the journal the work was for, so the work
+// ends. A name or a button from before could be on another owner's screen: none
+// stays, what is said names no file, and the view opens afresh.
+function letGoOfWork(state) {
+  if (ctx.disposed || window.solDashboardLock?.left) return;
+  forgetFiles();
+  importNotice({ title: window.SolWrites.unsettledText(state) });
+  window.solRouter.navigate(window.location.href);
+}
+
+function strangeJournal() {
+  return { cancelled: true, superseded: true, letGo: 'not_sent' };
+}
+
+// Asked right before a file goes out. False when nobody answered.
+async function ownJournal(whose) {
+  const answer = await whose();
+  if (answer !== 'same' && answer !== 'unread') throw strangeJournal();
+  return answer === 'same';
+}
+
+// The page is about to go, with the journal it was of or the owner's access to it.
+ctx.on(window, 'sol-dashboard-journal-left', () => {
+  forgetFiles();
+  for (const ctl of localBrowserUploads.values()) {
+    ctl.left = true;
+    ctl.abort();
+  }
+});
+
 // A save sent again with the same item id is answered from what is already
 // staged. One that was sent before is looked for first, so that nothing goes
 // twice, and a refusal of the browser's own second copy isn't taken for one.
 const saveIdsSent = new Set();
-async function savedReply(clientItemId, url, init, { still, ...options } = {}) {
+async function savedReply(clientItemId, url, init, { still, whose, ...options }) {
   let read = null;
+  let stopped = null;
   const check = async () => (read = await savedUpload(clientItemId));
   const result = await importChange(`save:${clientItemId}`, url, init, {
     intent: clientItemId,
@@ -7588,7 +7664,11 @@ async function savedReply(clientItemId, url, init, { still, ...options } = {}) {
     still,
     first: async end => {
       const there = saveIdsSent.has(clientItemId) && await check();
-      if (there) end({ state: 'saved', value: there });
+      if (there) {
+        end({ state: 'saved', value: there });
+        return;
+      }
+      if (!(await ownJournal(whose).catch(error => { stopped = error; return false; }))) end({ state: 'not_sent' });
     },
     send: () => {
       saveIdsSent.add(clientItemId);
@@ -7605,7 +7685,11 @@ async function savedReply(clientItemId, url, init, { still, ...options } = {}) {
     return { response: { ok: false, status: result.error.status }, data: result.error.payload || {} };
   }
   if (result.state === 'dropped') throw { cancelled: true };
-  throw importStepError(result, '');
+  if (stopped) {
+    letGoOfWork(stopped.letGo);
+    throw stopped;
+  }
+  throw Object.assign(importStepError(result, ''), { unread: result.state === 'not_sent' && still() });
 }
 // What a save's own reply would have said, or null with nothing to show for it.
 async function savedUpload(clientItemId) {
@@ -7622,7 +7706,7 @@ async function savedUpload(clientItemId) {
   };
 }
 
-async function saveBrowserForm(form, kind, still = window.solContinuity.visit()) {
+async function saveBrowserForm(form, kind, still, whose) {
   const file = form.get('file');
   const clientItemIdKey = kind + 'ClientItemId';
   const revision = previewRevisions[kind];
@@ -7658,7 +7742,7 @@ async function saveBrowserForm(form, kind, still = window.solContinuity.visit())
       // The journal may accept create just before this page goes away.
       saveLocalResumeState(fingerprintKey, { clientItemId, nextOffset: 0 });
     }
-    return uploadBrowserFileResumable(file, { clientItemIdKey, sourceHint, setting, submission, still });
+    return uploadBrowserFileResumable(file, { clientItemIdKey, sourceHint, setting, submission, still, whose });
   };
   try {
     if (prior?.length) {
@@ -7678,7 +7762,7 @@ async function saveBrowserForm(form, kind, still = window.solContinuity.visit())
       }
     }
     const { response, data } = await savedReply(form.get('client_item_id'),
-      '/app/import/api/save', { method: 'POST', body: form }, { upload: true, fileUpload: Boolean(file), still });
+      '/app/import/api/save', { method: 'POST', body: form }, { upload: true, fileUpload: Boolean(file), still, whose });
     if (response.status === 413 && file) {
       checkSelection();
       if (!canResume || file.size > resumableUploadConfig.maxFileBytes) {
@@ -7694,7 +7778,7 @@ async function saveBrowserForm(form, kind, still = window.solContinuity.visit())
   }
 }
 
-async function uploadBrowserFileResumable(file, options = {}) {
+async function uploadBrowserFileResumable(file, options) {
   const cfg = resumableUploadConfig || {
     thresholdBytes: 16 * 1024 * 1024,
     chunkBytes: 4 * 1024 * 1024,
@@ -7706,10 +7790,17 @@ async function uploadBrowserFileResumable(file, options = {}) {
 
   // Once the PIN was needed, a file that is on its way may finish moving, and
   // nothing else goes out. The next press goes on from there.
-  const { submission, still = window.solContinuity.visit() } = options;
+  const { submission, still } = options;
+  let { whose } = options;
+  const nobodyAnswered = () => Object.assign(new Error(window.SolWrites.unsettledText('not_sent')), { previewStands: true, unread: true });
   const mayBegin = () => {
     submission?.checkSelection();
     if (!still()) throw new Error(window.SolWrites.unsettledText('not_sent'));
+  };
+  const mayGoOut = async () => {
+    mayBegin();
+    if (!(await ownJournal(whose))) throw nobodyAnswered();
+    mayBegin();
   };
   // Each file selection receives a new item ID. Only a submission verified
   // against the complete file can name a checkpoint from another selection.
@@ -7800,7 +7891,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
     }
 
     if (!uploadId) {
-      mayBegin();
+      await mayGoOut();
       const createPayload = {
         client_item_id: clientItemId,
         filename: file.name,
@@ -7837,7 +7928,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
         fd.append('client_item_id', clientItemId);
         if (options.sourceHint) fd.append('source_hint', options.sourceHint);
         if (options.setting) fd.append('setting', options.setting);
-        mayBegin();
+        await mayGoOut();
         const saveResp = await importWrite('/app/import/api/save', {
           method: 'POST',
           body: fd,
@@ -7892,8 +7983,18 @@ async function uploadBrowserFileResumable(file, options = {}) {
     mayBegin();
     let retryIndex = 0;
     let checksumRetries = 0;
+    // An answer that ends the upload, if it is this journal's: another one never
+    // had it. With nobody there to say whose it is, it goes round again.
+    const uploadOver = async (status, doc) => {
+      const answer = await whose();
+      if (answer === 'unread') return;
+      if (answer !== 'same') throw strangeJournal();
+      if (status === 404) clearLocalResumeByClientItem(clientItemId);
+      throw resumableUploadError(status, doc, file.size);
+    };
     // The link that dropped a chunk can drop this read too: only an upload the
-    // journal no longer has ends here, and anything else goes round again.
+    // journal no longer has, or a refusal, ends here. Anything else goes round
+    // again. True when the journal knows the upload.
     const resyncAfterDrop = async () => {
       let synced = null;
       try {
@@ -7901,24 +8002,54 @@ async function uploadBrowserFileResumable(file, options = {}) {
       } catch (_) {
         if (ctlRecord.cancelled) throw { cancelled: true };
       }
-      if (synced?.expired) {
-        clearLocalResumeByClientItem(clientItemId);
-        throw resumableUploadError(404, synced.errDoc, file.size);
-      }
+      if (synced?.expired || synced?.refused) await uploadOver(synced.refused || 404, synced.errDoc);
       if (synced?.ok) {
         nextOffset = synced.nextOffset;
         hasher = synced.hasher;
         if (synced.advanced) retryIndex = 0;
       }
       updateLocalStrip(uploadId, nextOffset, 'sending');
+      return Boolean(synced?.ok);
+    };
+    const waitAndResync = async () => {
+      updateLocalStrip(uploadId, nextOffset, 'paused');
+      const baseMs = RESUMABLE_RETRY_MS[Math.min(retryIndex, RESUMABLE_RETRY_MS.length - 1)];
+      retryIndex += 1;
+      await sleepAbortable(Math.round(baseMs * (0.85 + Math.random() * 0.3)), abortCtl.signal);
+      await resyncAfterDrop();
+    };
+    // Asked right before every part and the commit. Where a name can't say whose journal
+    // answers, the upload can: only the journal that gave out its id knows it.
+    const ownUpload = async () => {
+      let answer = await whose();
+      if (answer === 'unproved') {
+        const afresh = window.solContinuity.thisJournal();
+        answer = 'unread';
+        if (await resyncAfterDrop()) {
+          whose = afresh;
+          options.proved?.(afresh);
+          answer = await whose();
+          if (answer === 'unproved') answer = 'unread';
+        }
+      }
+      if (ctlRecord.cancelled) throw { cancelled: true };
+      return ownJournal(() => answer);
     };
     while (nextOffset < file.size) {
       if (ctlRecord.cancelled) throw { cancelled: true };
+      const from = nextOffset;
       const end = Math.min(nextOffset + chunkBytes, file.size);
       const chunkBuf = await file.slice(nextOffset, end).arrayBuffer();
       const chunkArr = new Uint8Array(chunkBuf);
       const chunkShaHex = await sha256HexForChunk(chunkArr);
 
+      // Last, since reading the file can take a while.
+      if (!(await ownUpload())) {
+        await waitAndResync();
+        continue;
+      }
+      // The journal was asked where it is, and this isn't the part it needs.
+      if (nextOffset !== from) continue;
       submission?.checkSelection();
       let putResp;
       try {
@@ -7940,20 +8071,12 @@ async function uploadBrowserFileResumable(file, options = {}) {
       } catch (_netErr) {
         if (ctlRecord.cancelled) throw { cancelled: true };
         if (ctx.disposed) return never();
-        updateLocalStrip(uploadId, nextOffset, 'paused');
-        const baseMs = RESUMABLE_RETRY_MS[Math.min(retryIndex, RESUMABLE_RETRY_MS.length - 1)];
-        retryIndex += 1;
-        await sleepAbortable(Math.round(baseMs * (0.85 + Math.random() * 0.3)), abortCtl.signal);
-        await resyncAfterDrop();
+        await waitAndResync();
         continue;
       }
 
       if (putResp.status === 502 || putResp.status === 503 || putResp.status === 504) {
-        updateLocalStrip(uploadId, nextOffset, 'paused');
-        const baseMs = RESUMABLE_RETRY_MS[Math.min(retryIndex, RESUMABLE_RETRY_MS.length - 1)];
-        retryIndex += 1;
-        await sleepAbortable(Math.round(baseMs * (0.85 + Math.random() * 0.3)), abortCtl.signal);
-        await resyncAfterDrop();
+        await waitAndResync();
         continue;
       }
 
@@ -7978,8 +8101,9 @@ async function uploadBrowserFileResumable(file, options = {}) {
         // Fallback resync if a proxy or bridge ever stripped the 409 JSON body.
         const synced = await resyncBrowserUploadStatus(uploadId, file, hasher, nextOffset, chunkBytes, fingerprintKey, clientItemId, abortCtl);
         if (synced.expired) {
-          clearLocalResumeByClientItem(clientItemId);
-          throw resumableUploadError(404, synced.errDoc, file.size);
+          await uploadOver(404, synced.errDoc);
+          await waitAndResync();
+          continue;
         }
         if (synced.ok) {
           nextOffset = synced.nextOffset;
@@ -7993,8 +8117,9 @@ async function uploadBrowserFileResumable(file, options = {}) {
         continue;
       }
       if (!putResp.ok) {
-        if (putResp.status === 404) clearLocalResumeByClientItem(clientItemId);
-        throw resumableUploadError(putResp.status, putData, file.size);
+        await uploadOver(putResp.status, putData);
+        await waitAndResync();
+        continue;
       }
 
       retryIndex = 0;
@@ -8016,10 +8141,29 @@ async function uploadBrowserFileResumable(file, options = {}) {
     if (options.item) options.item.digest = finalSha256;
     let commitResp = null;
     let unanswered = false;
+    let sent = false;
+    let doubt = null;
     for (let attempt = 0; attempt < 4; attempt += 1) {
       // One that was sent may be in, so that is looked for instead.
-      if (attempt && !still()) break;
+      if (sent && !still()) break;
       mayBegin();
+      let own;
+      try {
+        own = await ownUpload();
+      } catch (error) {
+        // A commit that went through leaves no upload to know.
+        if (!sent || ctlRecord.cancelled) throw error;
+        doubt = error;
+        break;
+      }
+      if (!own) {
+        if (attempt === 3) break;
+        await sleepAbortable(RESUMABLE_RETRY_MS[attempt], abortCtl.signal);
+        continue;
+      }
+      if (sent && !still()) break;
+      mayBegin();
+      sent = true;
       try {
         commitResp = await importWrite(
           `/app/import/api/uploads/${encodeURIComponent(uploadId)}/commit`,
@@ -8048,6 +8192,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
       }
       break;
     }
+    if (!sent) throw nobodyAnswered();
     let commitData = commitResp ? await commitResp.json().catch(() => null) : null;
     if (!commitResp?.ok || !commitData) {
       // The upload may be in all the same: a reply that was lost, or a commit
@@ -8056,6 +8201,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
       const refused = refusedToAdd(commitData);
       const saved = commitResp?.status === 422 || refused ? null : await savedUpload(clientItemId).catch(() => null);
       if (ctlRecord.cancelled) throw { cancelled: true };
+      if (!saved && doubt?.letGo) throw Object.assign(doubt, { letGo: 'unconfirmed' });
       if (!saved) {
         if (commitResp?.status === 422 || commitResp?.status === 404 || refused) {
           clearLocalResumeByClientItem(clientItemId);
@@ -8091,6 +8237,13 @@ async function uploadBrowserFileResumable(file, options = {}) {
       throw { cancelled: true };
     }
     markLocalResumePaused(clientItemId);
+    if (ctlRecord.left || err?.letGo) {
+      transferStripItems.delete(clientItemId);
+      renderTransferStrip();
+      renderHandoffTray();
+      if (err?.letGo) letGoOfWork(err.letGo);
+      throw strangeJournal();
+    }
     const held = transferStripItems.get(clientItemId);
     if (held) {
       held.localTab = false;
@@ -8106,7 +8259,7 @@ async function uploadBrowserFileResumable(file, options = {}) {
   }
 }
 
-async function uploadGuidedSourceFile(source, still) {
+async function uploadGuidedSourceFile(source, still, whose) {
   const revision = previewRevisions.guided;
   if (!currentGuidedFile) {
     throw new Error(window.JournalI18n.render('journal.window.import.import.view.please.select.a.file.to.import'));
@@ -8124,6 +8277,7 @@ async function uploadGuidedSourceFile(source, still) {
       sourceHint: sourceHint || undefined,
       setting: settingValue || undefined,
       still,
+      whose,
     });
     response = res.response;
     data = res.data;
@@ -8142,7 +8296,7 @@ async function uploadGuidedSourceFile(source, still) {
       fd.append('setting', settingValue);
     }
 
-    ({response, data} = await saveBrowserForm(fd, 'guided', still));
+    ({response, data} = await saveBrowserForm(fd, 'guided', still, whose));
   }
   if (!response.ok) {
     throw new Error(importErrorMessage(data, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import')));
@@ -8294,7 +8448,7 @@ async function reconcileGuidedFolder(source, duringReply = false) {
   } finally { if (live()) folderControls(false); }
 }
 
-async function saveGuidedPath(source) {
+async function saveGuidedPath(source, still, whose) {
   const revision = previewRevisions.guided;
   const pathInput = document.getElementById('guidedPathInput');
   if (!pathInput || !pathInput.value.trim()) {
@@ -8315,7 +8469,7 @@ async function saveGuidedPath(source) {
   }
 
   const { response, data } = await savedReply(payload.client_item_id,
-    '/app/import/api/save-path', importJson('POST', payload));
+    '/app/import/api/save-path', importJson('POST', payload), { still, whose });
   if (!response.ok) {
     throw new Error(importErrorMessage(data, window.JournalI18n.render('journal.window.import.import.view.path.not.found')));
   }
@@ -8597,6 +8751,7 @@ async function startGuidedImport(source, options) {
   if (document.getElementById('guidedOriginals')?.dataset?.originalsPending === "true") return;
   importInFlight.guided = true;
   const still = window.solContinuity.visit();
+  const whose = window.solContinuity.thisJournal();
   const revision = previewRevisions.guided;
   const view = window.location?.hash;
   // On to another file or guide, or back at the sources.
@@ -8610,9 +8765,9 @@ async function startGuidedImport(source, options) {
   try {
     let saved;
     if (source.input_type === 'path_input') {
-      saved = currentGuidedSaved || await saveGuidedPath(source);
+      saved = currentGuidedSaved || await saveGuidedPath(source, still, whose);
     } else {
-      saved = currentGuidedSaved || await uploadGuidedSourceFile(source, still);
+      saved = currentGuidedSaved || await uploadGuidedSourceFile(source, still, whose);
     }
     if (revision !== previewRevisions.guided) return;
     if (isTerminalDuplicate(saved)) {
@@ -9886,11 +10041,13 @@ async function addedItem(file, importId) {
 // journal answers with the import that takes its place.
 async function addZipToWaitingImport(file, importId, onProgress) {
   const still = window.solContinuity.visit();
+  const whose = window.solContinuity.thisJournal();
   const failed = window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import');
   const { data } = await addedItem(file, importId).then(item => uploadBrowserFileResumable(file, {
     addsTo: importId,
     item,
     still,
+    whose,
     sourceHint: 'facebook',
     onProgress: (phase, sent, total) => onProgress(phase === 'checking' ? '' : transferCopy('detail.progress', [
       ['filename', file.name], ['sent', formatTransferSize(sent)], ['total', formatTransferSize(total)],
@@ -10111,7 +10268,8 @@ function disposeImport() {
   window.ImportDetail?.forgetSavedStarts?.();
   window.TakeoutPhotosReview?.unmount?.();
   window.ConveyModalLayer?.reconcile?.({ restore: false });
-  if (pendingFileUploads > 0) {
+  // Another journal is on the way to this page, and this one's news isn't for it.
+  if (pendingFileUploads > 0 && !window.solDashboardLock?.left) {
     importNotice({}, { title: window.JournalI18n.render('journal.window.import.owner.title.upload.interrupted'), message: window.JournalI18n.render('journal.window.import.owner.message.check.your.import.history.before.trying') });
   }
 }

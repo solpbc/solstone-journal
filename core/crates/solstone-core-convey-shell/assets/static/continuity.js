@@ -127,7 +127,7 @@
     // tells about that.
     thisJournal() {
       const lock = window.solDashboardLock;
-      let stream = window.appEvents.openStream();
+      const stream = window.appEvents.openStream();
       let name = lock.journalName;
       const atPress = name === null ? lock.whoAnswers() : null;
       let asked = 0;
@@ -138,9 +138,8 @@
         if (!answer) return 'unread';
         if (answer.refused) return 'refused';
         const now = answer.name;
-        const open = window.appEvents.openStream();
-        if (first) stream ??= open;
-        const unbroken = first ? stream === open : !!stream && stream === open;
+        // One that opened since says nothing about the journal of the press.
+        const unbroken = stream ? stream === window.appEvents.openStream() : first;
         if (unbroken) name ??= now;
         if (name && ![name, now].includes('unmarked')) return now === name ? 'same' : 'other';
         return now === name && unbroken ? 'same' : 'unproved';

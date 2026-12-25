@@ -99,7 +99,7 @@ const SOL_FOCUS = require(path.resolve(crateDir, '../solstone-core-convey-shell/
 // The mount's own helpers around a change, as they are in the page.
 const CHANGE_HELPERS = ['pinEntered', 'importTrash', 'importIsHere', 'importJson', 'importRefused', 'importUnsaved', 'importFailureText',
   'importOfItem', 'stagedImport', 'importHasStarted', 'importSameSetting', 'saveImportMeta', 'startSavedImport', 'afterImportMeta', 'afterImportStart', 'importStartedLate', 'importStepError',
-  'discardStagedImport', 'savedReply', 'savedUpload', 'answerBodyFacet', 'isTerminalState'];
+  'discardStagedImport', 'ownJournal', 'strangeJournal', 'savedReply', 'savedUpload', 'answerBodyFacet', 'isTerminalState'];
 const UNSETTLED = {
   unsettledText: (state) => (state === 'unconfirmed' || state === 'not_sent' ? `unsettled: ${state}` : ''),
   settled() {},
@@ -160,7 +160,7 @@ function makeContext(globals) {
       value.JournalI18n ??= copy;
       value.SolWrites ??= UNSETTLED;
       // import_contract_dom.js runs the real one, and its locks.
-      value.solContinuity = { visit: () => () => true, ...value.solContinuity };
+      value.solContinuity = { visit: () => () => true, thisJournal: () => async () => 'same', ...value.solContinuity };
       value.readOutcome ??= () => 'failed';
       value.apiJson ??= async (url, options) => {
         const response = await context.fetch(url, options);
@@ -623,7 +623,7 @@ async function runRefusedFileRetry() {
         let pendingFileUploads = 0;
         resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
       `, context);
-      const result = vm.runInContext('saveBrowserForm(form, kind)', context);
+      const result = vm.runInContext('saveBrowserForm(form, kind, window.solContinuity.visit(), window.solContinuity.thisJournal())', context);
       if (reselect) {
         await assert.rejects(result, error => error.cancelled && error.superseded);
         assert.deepStrictEqual(requests.map(([method]) => method), ['POST', 'POST']);
@@ -632,7 +632,7 @@ async function runRefusedFileRetry() {
         form.entries = form.entries.filter(([key]) => key !== 'setting' && key !== 'client_item_id');
         form.append('client_item_id', 'fresh-selection');
         vm.runInContext("localBrowserUploads.clear(); transferStripItems.clear(); importDraft[kind + 'ClientItemId'] = 'fresh-selection';", context);
-        const recovered = await vm.runInContext('saveBrowserForm(form, kind)', context);
+        const recovered = await vm.runInContext('saveBrowserForm(form, kind, window.solContinuity.visit(), window.solContinuity.thisJournal())', context);
         assert.strictEqual(recovered.data.status, 'staged');
         assert.strictEqual(requests.filter(([, path]) => path.endsWith('/save')).length, 1);
         assert.strictEqual(requests.filter(([, path]) => path.endsWith('/commit')).length, 1);
@@ -688,7 +688,7 @@ async function runAddZipToWaitingImport() {
     });
     vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
     for (const name of ['addedItem', 'addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage',
-      'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
+      'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'ownJournal', 'strangeJournal', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
       'reconcileHasherToOffset', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
       'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
       vm.runInContext(functionSource(workspace, name), context);
@@ -757,7 +757,7 @@ function addZipPage(journal) {
   });
   vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
   for (const helper of ['addedItem', 'addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage', 'sleepAbortable',
-    'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
+    'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'ownJournal', 'strangeJournal', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
     'reconcileHasherToOffset', 'resyncBrowserUploadStatus', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
     'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
     vm.runInContext(functionSource(workspace, helper), context);

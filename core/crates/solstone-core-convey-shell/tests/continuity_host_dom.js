@@ -456,6 +456,15 @@ test('journal: with no stream open yet a name still proves it, and with no name 
   await page.clock.advance(0);
   const next = page.window.solContinuity.thisJournal();
   assert.deepStrictEqual([await whose(), await next(), await next()], ['unproved', 'same', 'same'], 'the next press goes on');
+  // One that opens after the press, before the first question or its answer, doesn't stand in for the one that wasn't there.
+  for (const asked of [false, true]) {
+    const early = await pageOf('unmarked', { stream: false });
+    const press = early.window.solContinuity.thisJournal();
+    const first = asked ? press() : null;
+    early.sources[0].open();
+    assert.ok(early.window.appEvents.openStream(), 'it is open now');
+    assert.deepStrictEqual([await (first || press()), await press(), await press()], ['same', 'unproved', 'unproved'], `asked before it opened: ${asked}`);
+  }
 });
 
 test('journal: a name that wasn\'t known yet is read at the press', async () => {
