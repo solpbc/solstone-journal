@@ -2009,7 +2009,7 @@ journal.window.thinking.copy.couldn.t.reach.your.journal.just = 방금 내 저�
 
 journal.window.thinking.copy.couldn.t.read.gpu.memory.on = 내 저널이 있는 컴퓨터의 GPU 메모리를 읽지 못했습니다. 잠시 뒤에 다시 확인해 보세요.
 
-journal.window.thinking.copy.couldn.t.refresh.the.local.status = 로컬 상태 확인을 새로 고치지 못했습니다. 확인 결과가 돌아올 때까지 새로 대신할 확인을 시작하지 않습니다.
+journal.window.thinking.copy.couldn.t.refresh.the.local.status = 로컬 상태 확인을 새로 고치지 못했습니다. 확인 결과가 돌아올 때까지 대체 프로세스를 시작하지 않습니다.
 
 journal.window.thinking.copy.couldn.t.save.that.choice.try = 그 선택을 저장하지 못했습니다. 잠시 뒤에 다시 시도하세요.
 
@@ -2133,7 +2133,7 @@ journal.window.thinking.copy.open.the.chatgpt.tab.again = ChatGPT 다시 열기
 
 journal.window.thinking.copy.open.the.services.portal = 서비스 포털 열기
 
-journal.window.thinking.copy.openai.will.see.the.parts.of = 처리에 사용하는 내 저널의 일부를 OpenAI가 보게 됩니다.
+journal.window.thinking.copy.openai.will.see.the.parts.of = 내 저널에서 처리에 사용하는 부분을 OpenAI가 보게 됩니다.
 
 journal.window.thinking.copy.opening.your.browser.to.confirm = 확인을 위해 브라우저를 여는 중…
 
@@ -2251,9 +2251,9 @@ journal.window.thinking.copy.thinking = 생각
 
 journal.window.thinking.copy.thinking.budget = 생각 한도
 
-journal.window.thinking.copy.thinking.may.improve.results.and.it = 생각을 켜면 결과가 나아질 수 있으며, ChatGPT 사용 한도가 더 빨리 소진될 수 있습니다. 처리는 생각 없이도 잘 작동하도록 조정되어 있습니다.
+journal.window.thinking.copy.thinking.may.improve.results.and.it = 생각을 켜면 결과가 나아질 수 있으며, ChatGPT 사용 한도가 더 빨리 소진될 수 있습니다. 처리는 생각 기능을 켜지 않아도 잘 작동하도록 조정되어 있습니다.
 
-journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2 = 생각을 켜면 결과가 나아질 수 있으며, 제공업체 요금이 더 듭니다. 처리는 생각 없이도 잘 작동하도록 조정되어 있습니다.
+journal.window.thinking.copy.thinking.may.improve.results.and.it.variant2 = 생각을 켜면 결과가 나아질 수 있으며, 제공업체 요금이 더 듭니다. 처리는 생각 기능을 켜지 않아도 잘 작동하도록 조정되어 있습니다.
 
 journal.window.thinking.copy.thinking.room = 생각할 여유
 
@@ -2323,7 +2323,7 @@ journal.window.thinking.copy.which.model.should.processing.use = 처리에 어�
 
 journal.window.thinking.copy.which.model.should.your.key.use = 내 키로 어떤 모델을 사용하시겠습니까?
 
-journal.window.thinking.copy.while.this.is.off.processing.asks = 이 옵션이 꺼져 있는 동안에는 처리할 때 모델에 생각하지 말라고 요청하지만, 그래도 생각하는 모델이 있습니다. 모델이 생각하고 끝까지 마칠 여유를 주려면 켜세요. 처리는 생각 없이도 잘 작동하도록 조정되어 있습니다.
+journal.window.thinking.copy.while.this.is.off.processing.asks = 이 옵션이 꺼져 있는 동안에는 처리할 때 모델에 생각하지 말라고 요청하지만, 그래도 생각하는 모델이 있습니다. 모델이 생각하고 끝까지 마칠 여유를 주려면 켜세요. 처리는 생각 기능을 켜지 않아도 잘 작동하도록 조정되어 있습니다.
 
 journal.window.thinking.copy.you.can.try.setup.again.when = 준비되면 설정을 다시 시도할 수 있습니다.
 
@@ -2473,9 +2473,9 @@ journal.window.thinking.keys.openai.endpoint.option = OpenAI API 키를 사용�
 
 journal.window.thinking.keys.paste.provider = { $provider_name } 키 붙여넣기
 
-journal.window.thinking.keys.provider.processing.terms = 처리에 사용하는 내 저널의 일부를 { $provider_name } 제공업체가 보게 되며, 이는 내가 그 업체와 직접 맺은 계약에 따릅니다. { $terms_link }
+journal.window.thinking.keys.provider.processing.terms = 내 저널에서 처리에 사용하는 부분을 { $provider_name } 제공업체가 보게 되며, 이는 내가 그 업체와 직접 맺은 계약에 따릅니다. { $terms_link }
 
-journal.window.thinking.keys.provider.processing.terms.legacy = 처리에 사용하는 내 저널의 일부를 { $provider_name } 제공업체가 보게 되며, 이는 내가 그 업체와 직접 맺은 계약에 따릅니다.
+journal.window.thinking.keys.provider.processing.terms.legacy = 내 저널에서 처리에 사용하는 부분을 { $provider_name } 제공업체가 보게 되며, 이는 내가 그 업체와 직접 맺은 계약에 따릅니다.
 
 journal.window.thinking.keys.reason.network = { $provider_name }에 연결하지 못했습니다. 인터넷 연결을 확인하세요
 
@@ -3245,7 +3245,7 @@ journal.window.thinking.visible.text.loading.your.processing.setup = 처리 설�
 
 journal.window.thinking.visible.text.minimum.requirements = 최소 요구 사항 ↗
 
-journal.window.thinking.visible.text.no.failed.runs.match.this.view = 이 보기와 일치하는 실패한 실행이 없습니다
+journal.window.thinking.visible.text.no.failed.runs.match.this.view = 이 화면에 해당하는 실패한 실행이 없습니다
 
 journal.window.thinking.visible.text.no.request.text.was.saved.for = 이 실행에는 저장된 요청 텍스트가 없습니다.
 
@@ -3255,7 +3255,7 @@ journal.window.thinking.visible.text.no.runs.of.this.kind.on = 이날 이 종류
 
 journal.window.thinking.visible.text.no.runs.on.this.day = 이날 실행이 없습니다
 
-journal.window.thinking.visible.text.no.runs.on.this.day.match = 이날의 실행 중 현재 보기와 일치하는 것이 없습니다. 모든 실행을 보거나 다른 날짜를 선택해 보세요.
+journal.window.thinking.visible.text.no.runs.on.this.day.match = 이날의 실행 중 현재 화면에 해당하는 것이 없습니다. 모든 실행을 보거나 다른 날짜를 선택해 보세요.
 
 journal.window.thinking.visible.text.off = 꺼짐
 
