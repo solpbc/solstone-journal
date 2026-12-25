@@ -1920,7 +1920,7 @@ journal.cli.sol.help.command.body.day = 가져온 하루치 신체 데이터 표
 
 journal.cli.sol.help.command.body.status = 가져온 신체 데이터의 상태 표시.
 
-journal.cli.sol.help.command.body.window = 한 시간대에 해당하는 가져온 신체 정보 맥락 표시.
+journal.cli.sol.help.command.body.window = 지정한 기간의 가져온 신체 정보 맥락 표시.
 
 journal.cli.sol.help.command.entities.accept.merge.candidate = 저장된 합칠 후보 하나 미리보기 또는 수락.
 
@@ -2130,7 +2130,7 @@ journal.cli.sol.help.command.speakers.owner.ready = 소유자 목소리 감지�
 
 journal.cli.sol.help.command.speakers.presence = 발견된 알 수 없는 목소리 묶음의 주변에 누가 있었는지 표시.
 
-journal.cli.sol.help.command.speakers.propagate.correction = 정해진 범위에 수정을 퍼뜨리는 작업 미리보기 또는 적용.{ $line_break }{ $line_break }되돌리려면 같은 명령에서 두 화자 ID를 서로 바꿔 사용하세요.
+journal.cli.sol.help.command.speakers.propagate.correction = 정해진 범위에 수정을 전파하는 작업 미리보기 또는 적용.{ $line_break }{ $line_break }되돌리려면 같은 명령에서 두 화자 ID를 서로 바꿔 사용하세요.
 
 journal.cli.sol.help.command.speakers.rebuild.owner = 현재 직접 붙인 소유자 태그로 소유자 목소리 중심점 다시 만들기.
 
@@ -2465,7 +2465,7 @@ journal.cli.sol.link.label.start = { $label } 값은 '.'으로 시작할 수 없
 
 journal.cli.sol.link.label.traversal = { $label } 값에는 '..'을 사용할 수 없습니다
 
-journal.cli.sol.link.mark.ask.identified = 내 저널과 일치합니까? { $yes } 또는 { $no }라고 입력하세요:
+journal.cli.sol.link.mark.ask.identified = 내 저널의 표식과 일치합니까? { $yes } 또는 { $no }라고 입력하세요:
 
 journal.cli.sol.link.mark.ask.unavailable = 그래도 페어링하려면 { $continue }, 중지하려면 { $cancel }이라고 입력하세요:
 
@@ -2487,9 +2487,9 @@ journal.cli.sol.link.mark.join.unverifiable = 확인하지 못했습니다.{ $li
 
 journal.cli.sol.link.mark.join.wrong = 페어링되지 않았습니다.{ $line_break }입력한 표식 단어가 저널의 표식과 일치하지 않으므로 이 컴퓨터는 페어링되지 않았습니다. 이 컴퓨터가 보관한 것 중 이 링크를 통해 그 저널로 간 것은 하나도 없습니다. 단어를 확인하고, 내 저널에서 새 페어링 링크를 받아 { $solstone_link_join } 명령을 다시 실행하세요.{ $line_break }
 
-journal.cli.sol.link.mark.prompt.identified = 한 단계 더: 내 저널의 표식을 확인하세요.{ $line_break }{ $line_break }{ $space_2 }내 저널의 표식: { $spoken }{ $line_break }{ $line_break }내 저널의 네트워크 화면에 이와 같은 표식이 표시됩니다. 정확히 일치해야 합니다.{ $line_break }내 저널과 일치합니까? { $yes } 또는 { $no }라고 입력하세요:{ $line_break }
+journal.cli.sol.link.mark.prompt.identified = 한 단계 더: 내 저널의 표식을 확인하세요.{ $line_break }{ $line_break }{ $space_2 }내 저널의 표식: { $spoken }{ $line_break }{ $line_break }내 저널의 네트워크 화면에 이와 같은 표식이 표시됩니다. 정확히 일치해야 합니다.{ $line_break }내 저널의 표식과 일치합니까? { $yes } 또는 { $no }라고 입력하세요:{ $line_break }
 
-journal.cli.sol.link.mark.prompt.unavailable = 한 단계 더: 내 저널의 표식을 확인하세요.{ $line_break }{ $line_break }{ $space_2 }내 저널의 표식: 지금은 사용할 수 없음{ $line_break }{ $line_break }확인하지 못했습니다.{ $line_break }이 컴퓨터가 내 저널의 표식을 알아내지 못해 비교할 것이 없습니다. 링크가 내 저널에서 온 것이 확실할 때만 { $continue }를 선택하세요.{ $line_break }그래도 페어링하려면 { $continue }, 중지하려면 { $cancel }이라고 입력하세요:{ $line_break }
+journal.cli.sol.link.mark.prompt.unavailable = 한 단계 더: 내 저널의 표식을 확인하세요.{ $line_break }{ $line_break }{ $space_2 }내 저널의 표식: 지금은 사용할 수 없음{ $line_break }{ $line_break }확인하지 못했습니다.{ $line_break }이 컴퓨터가 내 저널의 표식을 알아내지 못해 비교할 것이 없습니다. 링크가 내 저널에서 온 것이 확실할 때만 { $continue }를 입력하세요.{ $line_break }그래도 페어링하려면 { $continue }, 중지하려면 { $cancel }이라고 입력하세요:{ $line_break }
 
 journal.cli.sol.link.mark.terminal.required = 여기에서는 { $solstone_link_join } 명령이 내 저널의 표식을 물어볼 수 없습니다. 터미널에서 실행하거나, { $mark_word_word } 옵션으로 표식의 두 단어를 전달하세요.{ $line_break }
 
@@ -2517,7 +2517,7 @@ journal.cli.sol.link.open.unverified = 내 계정이 이 연결을 제공하고 
 
 journal.cli.sol.link.open.usage.error = usage: { $solstone_link_open_usage }{ $line_break }{ $solstone_link_open }: 오류: { $error }{ $line_break }
 
-journal.cli.sol.link.pair.closed = 페어링하지 못했습니다. 페어링 유효 시간이 닫혔거나 만료되었습니다. 새 페어링 코드를 생성하고 다시 시도하세요.
+journal.cli.sol.link.pair.closed = 페어링하지 못했습니다. 페어링 유효 시간이 끝났거나 만료되었습니다. 새 페어링 코드를 생성하고 다시 시도하세요.
 
 journal.cli.sol.link.pair.enrollment = 릴레이가 기기 등록을 거부했습니다({ $endpoint } { $http } { $status }).
 
@@ -2525,11 +2525,11 @@ journal.cli.sol.link.pair.failed = 페어링하지 못했습니다({ $code }). �
 
 journal.cli.sol.link.pair.listener = 페어링 수신기에 연결하지 못했습니다.
 
-journal.cli.sol.link.pair.rejected = 페어링하지 못했습니다({ $http } { $status }). 페어링 유효 시간이 닫혔거나 코드가 이미 사용되었습니다.
+journal.cli.sol.link.pair.rejected = 페어링하지 못했습니다({ $http } { $status }). 페어링 유효 시간이 끝났거나 코드가 이미 사용되었습니다.
 
 journal.cli.sol.link.relay.abnormal = 릴레이 연결이 비정상적으로 닫혔습니다. 다시 시도하거나 { $lan_vpn } 환경에서 { $direct } 옵션을 사용하세요.
 
-journal.cli.sol.link.relay.closed = 릴레이의 페어링 유효 시간이 닫혔습니다. 새 코드로 { $solstone_link_join } 명령을 다시 실행하세요.
+journal.cli.sol.link.relay.closed = 릴레이의 페어링 유효 시간이 끝났습니다. 새 코드로 { $solstone_link_join } 명령을 다시 실행하세요.
 
 journal.cli.sol.link.relay.offline = 릴레이가 내 저널이 오프라인이라고 보고합니다. 저널을 시작하거나 LAN/VPN 환경에서 { $direct } 옵션을 사용하세요.
 
@@ -2581,7 +2581,7 @@ journal.cli.sol.link.serve.forward.relay = 전달 중: { $value_127_0_0_1 }{ $po
 
 journal.cli.sol.link.serve.forward.relay.unnamed = 전달 중: { $value_127_0_0_1 }{ $port } -> 내 저널, 릴레이만{ $line_break }
 
-journal.cli.sol.link.serve.help.access = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }옵션:{ $line_break }{ $h_help }{ $space_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $label_label }{ $space_9 }연결 번들 레이블{ $line_break }{ $port_port }{ $space_11 }제공할 루프백 포트(기본값: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }릴레이 { $url } 재정의{ $line_break }{ $direct }{ $space_14 }직접 연결만: 저널에 직접 연결로만 접속하고{ $line_break }{ $space_24 }릴레이는 절대 사용하지 않습니다. 저널에 직접{ $line_break }{ $space_24 }연결할 수 있고(같은 네트워크/VPN) 릴레이에{ $line_break }{ $space_24 }의존하지 않으려 할 때 사용하세요.{ $line_break }{ $relay_only }{ $space_10 }릴레이만: 저널에 릴레이로만 접속하고{ $line_break }{ $space_24 }직접 연결은 절대 사용하지 않습니다. 저널에{ $line_break }{ $space_24 }로컬로 연결할 수 있더라도 직접 연결을{ $line_break }{ $space_24 }시도하면 안 될 때 사용하세요.{ $line_break }{ $open }{ $space_16 }개방 접근: 이 컴퓨터의 모든 계정이 포트를{ $line_break }{ $space_24 }사용할 수 있습니다. 없으면 { $solstone_link_serve }{ $line_break }{ $space_24 }명령은 내 계정에만 응답합니다. { $solstone } 명령은{ $line_break }{ $space_24 }비공개 엔드포인트를 통해, 브라우저는{ $line_break }{ $space_24 }{ $solstone_link_open } 명령을 통해 접속합니다.{ $line_break }
+journal.cli.sol.link.serve.help.access = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }옵션:{ $line_break }{ $h_help }{ $space_12 }이 도움말 메시지를 표시하고 종료{ $line_break }{ $label_label }{ $space_9 }연결 번들 레이블{ $line_break }{ $port_port }{ $space_11 }제공할 루프백 포트(기본값: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }릴레이 { $url } 재정의{ $line_break }{ $direct }{ $space_14 }직접 연결만: 저널에 직접 연결로만 접속하고{ $line_break }{ $space_24 }릴레이는 절대 사용하지 않습니다. 저널에 직접{ $line_break }{ $space_24 }연결할 수 있고(같은 네트워크/VPN) 릴레이에{ $line_break }{ $space_24 }의존하지 않으려 할 때 사용하세요.{ $line_break }{ $relay_only }{ $space_10 }릴레이만: 저널에 릴레이로만 접속하고{ $line_break }{ $space_24 }직접 연결은 절대 사용하지 않습니다. 저널에{ $line_break }{ $space_24 }로컬로 연결할 수 있더라도 직접 연결을{ $line_break }{ $space_24 }시도하면 안 될 때 사용하세요.{ $line_break }{ $open }{ $space_16 }개방 접근: 이 컴퓨터의 모든 계정이 포트를{ $line_break }{ $space_24 }사용할 수 있습니다. 이 옵션이 없으면 { $solstone_link_serve }{ $line_break }{ $space_24 }명령은 내 계정에만 응답합니다. { $solstone } 명령은{ $line_break }{ $space_24 }비공개 엔드포인트를 통해, 브라우저는{ $line_break }{ $space_24 }{ $solstone_link_open } 명령을 통해 접속합니다.{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = 이 연결 번들에는 저널 ID가 없어 이름을 표시할 수 없습니다. { $solstone_link_join } 명령을 다시 실행하세요.{ $line_break }
 
@@ -2897,7 +2897,7 @@ journal.cli.sol.speakers.attribute.segment.sentences = 문장:      { $count }
 
 journal.cli.sol.speakers.attribute.segment.unmatched = 일치 없음: { $count }
 
-journal.cli.sol.speakers.attribute.segment.wrote = { $line_break }씀: { $path }
+journal.cli.sol.speakers.attribute.segment.wrote = { $line_break }작성함: { $path }
 
 journal.cli.sol.speakers.backfill.completed.count = 완료 개수:      { $spacing_11 }{ $count }
 
@@ -3231,7 +3231,7 @@ journal.cli.sol.update.automatic.ineligible = 이 설치는 스스로 업데이�
 
 journal.cli.sol.update.automatic.ineligible.generic = 이 설치는 스스로 업데이트할 수 없습니다.
 
-journal.cli.sol.update.automatic.linux = { $automatic_command } 명령은 Linux에서 작동합니다.
+journal.cli.sol.update.automatic.linux = { $automatic_command } 명령은 linux에서 작동합니다.
 
 journal.cli.sol.update.automatic.off = 자동 업데이트가 꺼져 있습니다. 업데이트하려면 { $update_command } 명령을 실행하세요.
 
@@ -3516,7 +3516,7 @@ journal.cli.sol.update.report.installer.tookover = 내 저널을 업데이트했
 
 journal.cli.sol.update.report.installer.updated = 내 저널을 업데이트했습니다.
 
-journal.cli.sol.update.report.linux = { $update_command } 명령은 Linux에서 사용할 수 있습니다.
+journal.cli.sol.update.report.linux = { $update_command } 명령은 linux에서 사용할 수 있습니다.
 
 journal.cli.sol.update.report.mode = 이 모드는 업데이트가 아닙니다.
 
@@ -3546,7 +3546,7 @@ journal.cli.sol.update.rollback.retained = 그 빌드는 보존되어 있지 않
 
 journal.cli.sol.update.rollback.state = 설치 프로그램이 내 저널의 상태를 확인할 수 없습니다. 아무것도 변경하지 않았습니다.
 
-journal.cli.sol.update.rollback.version = 대상 버전 { $target_version } 버전이 설치된 { $installed_version } 버전보다 이전 버전이 아닙니다
+journal.cli.sol.update.rollback.version = 대상 { $target_version } 버전은 설치된 { $installed_version } 버전 미만이 아닙니다
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 
@@ -3634,9 +3634,10 @@ journal.cli.top.observe.screencast = 화면 녹화 { $elapsed }
 
 journal.cli.top.observe.tmux.badge = [TMUX]
 
-journal.cli.top.observe.tmux.captures = { $quantity ->
-   *[other] 화면 이미지 { $count }개
-}
+journal.cli.top.observe.tmux.captures =
+    { $quantity ->
+       *[other] 화면 이미지 { $count }장
+    }
 
 journal.cli.top.observe.transcribe = 전사
 
