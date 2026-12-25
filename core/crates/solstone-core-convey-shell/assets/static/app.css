@@ -1181,7 +1181,8 @@ html[data-window-top] #app-rail::before {
     line-height: 1.65;
   }
 
-  .workspace {
+  .workspace,
+  .view-return {
     margin-left: 0;
   }
 
