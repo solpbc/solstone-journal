@@ -2708,7 +2708,7 @@ label.backup-erase-choice { display: flex; align-items: flex-start; gap: .6rem; 
 .backup-erase-choice input { margin-top: .2rem; flex: none; width: 18px; height: 18px; }
 .backup-erase-choice-label { display: block; font-weight: 600; color: var(--ink); }
 .backup-erase-choice-hint { display: block; margin-top: .15rem; color: var(--ink-soft); font-size: .88em; line-height: 1.45; }
-.backup-erase-choice-warning:not(:empty) { margin-top: .5rem; color: var(--danger); font-weight: 500; }
+.backup-erase-choice-warning:not(:empty) { margin-top: .5rem; scroll-margin-bottom: 1rem; color: var(--danger); font-weight: 500; }
 p.backup-erase-unchecked { margin: .75rem 0 0; text-align: left; }
 
 /* What an erase does with original media already in the trash: lines among a

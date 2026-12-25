@@ -915,9 +915,16 @@ fn erase_as_choosing(
     result
 }
 
+/// Whether `path` is below `home`. Asked of every pair of a large import's
+/// segments and the originals waiting in the trash, so it makes no string.
+fn below(path: &str, home: &str) -> bool {
+    path.strip_prefix(home)
+        .is_some_and(|rest| rest.starts_with('/'))
+}
+
 /// Whether `held`, a path an item holds, is `needed` or above it.
 fn holds_needed(held: &str, needed: &str) -> bool {
-    needed == held || needed.starts_with(&format!("{held}/"))
+    needed == held || below(needed, held)
 }
 
 /// Whether `item` needs something at or below one of `held`.
@@ -976,11 +983,10 @@ pub fn needing(journal: &Path, item: &Item) -> Result<Vec<Item>, TrashError> {
 /// Whether every file of `item` lived inside one of `homes`.
 fn inside(item: &Item, homes: &[String]) -> bool {
     !item.paths.is_empty()
-        && item.paths.iter().all(|path| {
-            homes
-                .iter()
-                .any(|home| path.starts_with(&format!("{home}/")))
-        })
+        && item
+            .paths
+            .iter()
+            .all(|path| homes.iter().any(|home| below(path, home)))
 }
 
 /// Whether an erase of `homes` takes `item` with it: the originals released

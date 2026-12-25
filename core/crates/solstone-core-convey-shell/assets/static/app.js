@@ -2524,10 +2524,11 @@ window.EraseOriginals = {
    * `ready`, whether the erase can go; `failed`; `warns`, what the backups
    * choice adds; lead(), whether `node` says that too; again(), to ask once
    * more; and drop(), when the confirm closes or asks another. `changed` is
-   * called as any of these change.
+   * called as any of these change. `words` replaces lines of COPY that wouldn't
+   * be plain about what the confirm erases.
    */
-  ask(url, body, count, changed = () => {}) {
-    const C = this.COPY;
+  ask(url, body, count, changed = () => {}, words = {}) {
+    const C = { ...this.COPY, ...words };
     const node = document.createElement('div');
     node.className = 'erase-originals';
     node.setAttribute('role', 'status');
@@ -2597,6 +2598,8 @@ window.EraseOriginals = {
             help.setAttribute('data-solstone-outside', '');
           }
         }
+        // They may have read past its place while it was asking.
+        if (node.firstChild) node.scrollIntoView({ block: 'nearest' });
         changed();
       },
       lead(on) {

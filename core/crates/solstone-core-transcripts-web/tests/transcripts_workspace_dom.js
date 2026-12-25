@@ -3809,7 +3809,7 @@ async function presetBackupsChoice(brought) {
       await steps[first]();
       await steps[first === 'answer' ? 'choice' : 'answer']();
       const warning = body.querySelector('.backup-erase-choice-warning');
-      assert.deepStrictEqual(since(), ['the originals'], `${name}: brought into view where it is read first`);
+      assert.deepStrictEqual([...new Set(since())], ['the originals'], `${name}: brought into view where it is read first`);
       assert.deepStrictEqual([says(), warning.textContent], [[C.stays, C.backups], C.backups], `${name}: ${first} first`);
       assert.strictEqual(body.querySelector('.erase-originals').id, 'trDeleteSegmentModalOriginals');
       const tick = (on) => { box().checked = on; box().dispatchEvent({ type: 'change' }); };

@@ -649,6 +649,10 @@ function asListed(u, answer) {
   return { ...answer, imports, total: imports.length, page: 1, pages: 1 };
 }
 
+// What a delete dialog asks about originals in the trash. It changes nothing.
+const ASKS_ORIGINALS = 'POST /app/import/api/imports/originals';
+const NONE_WAIT = { goes: false, stays: false };
+
 // Answers by address and method. `undefined` leaves the request out.
 function journal(overrides = {}) {
   const answers = journalAnswers(overrides);
@@ -666,6 +670,7 @@ function journalAnswers(overrides) {
     if (method === 'GET' && /\/content$/.test(u.pathname)) return contentAnswer(Number(u.searchParams.get('page')) || 1);
     if (method === 'GET' && /\/content\/[^/]+$/.test(u.pathname)) return { content: [{ type: 'markdown', content: 'hello' }] };
     if (method === 'GET' && /\/api\/imports\/[^/]+\/delete$/.test(u.pathname)) return { segments: 1, days: ['20261101', '20261101'], kept: 0, bytes: 2048 };
+    if (key === ASKS_ORIGINALS) return NONE_WAIT;
     if (method === 'DELETE' && /\/api\/imports\//.test(u.pathname)) return { success: true, trash: { id: 'trash-1', erase_at: '2026-12-01T00:00:00Z' } };
     switch (key) {
       case 'GET /app/import/api/sources': return sourcesAnswer();
@@ -905,7 +910,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     q: (s) => doc.querySelector(s),
     qa: (s) => doc.querySelectorAll(s),
     reads: (prefix) => calls.filter((c) => c.method === 'GET' && c.url.startsWith(prefix)),
-    writes: () => calls.filter((c) => c.method !== 'GET'),
+    writes: () => calls.filter((c) => c.method !== 'GET' && !asksOriginals(c)),
     held: () => calls.filter((c) => !c.settled),
     entries,
     entry: () => entries[index],
@@ -998,6 +1003,16 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       window.apiJson = (url, opts) => apiJson(url, { ...opts, viaApi: true });
     }
   }
+  // Erasing waits for the shell's own check of originals in the trash. Its
+  // backups choice is there only for a case that needs it.
+  const app = fs.readFileSync(path.join(shell, 'app.js'), 'utf8');
+  const piece = (opening, closing) => {
+    const at = app.indexOf(opening);
+    assert.ok(at >= 0, opening);
+    return app.slice(at, app.indexOf(closing, at) + closing.length);
+  };
+  vm.runInContext(`{ ${piece('function reportingEnabled(', '\n}\n')} ${piece('window.EraseOriginals = {', '\n};\n')} }`, context);
+  page.offerBackups = () => vm.runInContext(piece('window.BackupErase = {', '\n};\n'), context);
   page.shellHears = window.listeners.get('sol-dashboard-lock-engaged') || [];
   window.AppServices.visibleInterval = (fn, ms) => {
     let timer = null;
@@ -1058,6 +1073,7 @@ function answerHeld(p, t, body, status = 200, extra) {
 }
 
 const isList = (call) => call.url.startsWith('/app/import/api/list?page=1');
+const asksOriginals = (call) => `${call.method} ${call.url}` === ASKS_ORIGINALS;
 const isSources = (call) => call.url === '/app/import/api/sources';
 const isDetail = (id = DONE) => (call) => call.method === 'GET' && call.url === `/app/import/api/${id}`;
 const GONE = ['mountImport', 'navigateTo', 'showGrid', 'loadImports', 'closeDetectModal', 'loadMoreImports', 'scrollToGrid',
@@ -3250,7 +3266,7 @@ module.exports = async function importContractCases(crateDir) {
         if (u.pathname === '/app/import/api/keep-originals') return { keep_originals: j.keep };
         return fallback(url, opts);
       }
-      if (u.pathname === '/app/import/api/preview') return fallback(url, opts);
+      if (u.pathname === '/app/import/api/preview' || key === ASKS_ORIGINALS) return fallback(url, opts);
       const mode = only(key) ? j.mode : 'ok';
       if (only(key)) j.sent.push(key);
       if (mode === 'never') return LOST;
@@ -4311,7 +4327,7 @@ module.exports = async function importContractCases(crateDir) {
         if (mode === 'commit-404' && ids.length > 1) continue;
         const j = keeping((key) => key.startsWith('DELETE') || key.endsWith('/imports/delete'));
         const p = await boot(env, '/app/import/', { answers: j.answer });
-        p.window.BackupErase = { attach() {}, detach() {}, chosenIn: () => chosen, receiptIn: () => (chosen ? 'and the backups' : '') };
+        p.window.BackupErase = { attach() {}, detach() {}, warnIn() {}, chosenIn: () => chosen, receiptIn: () => (chosen ? 'and the backups' : '') };
         j.mode = mode;
         p.press(p.byId('importSelectBtn'));
         for (const id of ids) {
@@ -4327,6 +4343,212 @@ module.exports = async function importContractCases(crateDir) {
         const receipt = p.notices.at(-1);
         assert.ok(receipt.message !== 'and the backups' && Boolean(receipt.autoDismiss) === !chosen, `${mode} ${chosen} ${ids.length}`);
         assert.ok(!p.q(`tr[data-import-id="${DONE}"]`), 'the list shows it gone');
+      }
+    }
+  });
+
+  // ---- originals waiting in the trash, before an erase
+
+  // A delete dialog open on `ids`, from the list or from an import's own page,
+  // whose question about originals is left out until the case answers it.
+  async function dialogOn(ids, { own = false, backups = null, holds = [], neverStarted = false } = {}) {
+    const j = keeping((key) => key.startsWith('DELETE') || key.endsWith('/imports/delete'));
+    if (neverStarted) {
+      j.answers['GET /app/import/api/list'] = (u) => asListed(u, listAnswer(ids.map((id) => importRow(id, 'pending', { deletable: true }))));
+      j.answers[`GET /app/import/api/imports/${DONE}/delete`] = { segments: 0, days: null, kept: 1, originals: 1, bytes: 2048, never_started: true };
+    }
+    if (backups !== null) j.answers['GET /app/settings/api/trash/backups'] = { set_up: true, available: true, paused: false, setting: backups };
+    const p = await boot(env, own ? `/app/import/${ids[0]}` : '/app/import/', { answers: j.answer });
+    if (backups !== null) p.offerBackups();
+    p.window.SurfaceState.error = ({ heading, retry }) => `<p class="surface-error">${heading}</p>${retry ? '<button class="surface-state-retry">again</button>' : ''}`;
+    p.holds.push(asksOriginals, ...holds);
+    const d = {
+      p, j,
+      words: (many) => ({ goes: many ? 'go.many' : 'go.one', stays: many ? 'stay.many' : 'stay.one' }),
+      asked: () => p.calls.filter(asksOriginals),
+      lines: () => p.qa('#importDeleteModalBody .erase-originals p').map((node) => node.textContent),
+      retry: () => p.q('#importDeleteModalBody .surface-state-retry'),
+      last: p.byId('importDeleteModalEraseConfirm'),
+      async open(chosen = ids) {
+        if (own) {
+          p.press(p.q('[data-import-delete]'));
+        } else {
+          if (p.byId('importSelectBtn').checkVisibility()) p.press(p.byId('importSelectBtn'));
+          for (const box of p.qa('input[data-import-pick]')) {
+            const wanted = chosen.includes(box.closest('tr').getAttribute('data-import-id'));
+            if (box.checked === wanted) continue;
+            box.checked = wanted;
+            p.press(box);
+          }
+          p.press(p.byId('importPickDelete'));
+        }
+        await settle();
+      },
+      async step(id) { p.press(p.byId(id)); await settle(); },
+      async answer(body, status) { d.asked().at(-1).answer(body, status); await settle(); },
+      // Pressed, whether or not it can be.
+      async erase() { p.press(d.last); await settle(); return j.sent.length; },
+    };
+    await d.open();
+    return d;
+  }
+  const OTHER = '20261031_080000';
+  const DIALOGS = [[[DONE]], [[DONE], { own: true }], [[DONE, OTHER]]];
+
+  await test('an erase waits to be told what happens to originals in the trash, and says it', async () => {
+    for (const [ids, where] of DIALOGS) {
+      for (const [goes, stays] of [[false, false], [true, false], [false, true], [true, true]]) {
+        const d = await dialogOn(ids, where);
+        const { p } = d;
+        assert.deepStrictEqual(d.asked().map((call) => JSON.parse(call.body)), [{ ids }], 'asked once, as it opens');
+        assert.ok(!p.byId('importDeleteModalConfirm').disabled, 'moving to the trash waits for nothing');
+        await d.step('importDeleteModalErase');
+        assert.deepStrictEqual(d.lines(), [p.window.EraseOriginals.COPY.checking]);
+        assert.ok(d.last.disabled && await d.erase() === 0, 'nothing is erased before the answer');
+        assert.ok(!p.byId('importDeleteModalBack').disabled && !p.byId('importDeleteModalClose').disabled);
+        p.doc.scrolledTo = null;
+        await d.answer({ goes, stays });
+        assert.strictEqual(p.doc.scrolledTo, goes || stays ? 'importDeleteModalOriginals' : null, 'what it says comes into view');
+        const line = (id) => p.window.JournalI18n.render(`journal.window.import.import.delete.copy.originals.${id}`);
+        const words = d.words(ids.length > 1);
+        assert.deepStrictEqual(d.lines(), [...(goes ? [line(words.goes)] : []), ...(stays ? [line(words.stays)] : [])]);
+        assert.strictEqual(d.last.getAttribute('aria-describedby'), p.q('.erase-originals').id);
+        assert.ok(!d.last.disabled && d.asked().length === 1);
+        assert.ok(await d.erase() === 1, 'then it goes');
+        const sent = p.writes().at(-1);
+        assert.deepStrictEqual(sent.method === 'DELETE' ? [sent.url.split('/').at(-1)] : JSON.parse(sent.body).ids, ids, 'the ones asked about');
+      }
+    }
+  });
+
+  await test('an erase that could not be told stays off, asks again when asked to, and the trash is still open', async () => {
+    for (const [ids, where] of DIALOGS) {
+      const d = await dialogOn(ids, where);
+      const { p } = d;
+      await d.answer({ error: 'no', reason_code: 'originals_unchecked' }, 500);
+      // It failed on the first step, so the next one asks again.
+      await d.step('importDeleteModalErase');
+      assert.strictEqual(d.asked().length, 2);
+      for (const reply of [[{ error: 'no' }, 500], [{}]]) {
+        p.doc.scrolledTo = null;
+        await d.answer(...reply);
+        assert.strictEqual(p.doc.scrolledTo, 'importDeleteModalOriginals');
+        assert.ok(d.retry() && d.last.disabled && await d.erase() === 0);
+        p.press(d.retry());
+        await settle();
+        assert.deepStrictEqual(d.lines(), [p.window.EraseOriginals.COPY.checking]);
+      }
+      await d.answer({ error: 'no' }, 500);
+      await d.step('importDeleteModalBack');
+      assert.ok(!p.byId('importDeleteModalConfirm').disabled);
+      if (ids.length === 1) {
+        await d.step('importDeleteModalErase');
+        await d.answer(NONE_WAIT);
+        assert.ok(!d.last.disabled && await d.erase() === 1);
+      } else {
+        await d.step('importDeleteModalConfirm');
+        assert.ok(d.j.sent.length === 1 && d.j.trash.length === 2, 'moved to the trash');
+      }
+    }
+  });
+
+  await test('an answer about originals is only for the dialog that asked', async () => {
+    const closes = {
+      cancel: (p) => p.press(p.byId('importDeleteModalCancel')),
+      close: (p) => p.press(p.byId('importDeleteModalClose')),
+      escape: (p) => p.key(p.byId('importDeleteModalConfirm'), 'Escape'),
+      leave: (p) => p.leave(),
+    };
+    for (const [how, close] of Object.entries(closes)) {
+      const d = await dialogOn([DONE]);
+      const [first] = d.asked();
+      assert.ok(!first.aborted);
+      close(d.p);
+      await settle();
+      assert.ok(first.aborted, `${how}: the question is given up`);
+      if (how === 'leave') continue;
+      // The same import again, and another choice.
+      await d.open(how === 'close' ? [DONE, OTHER] : [DONE]);
+      await d.step('importDeleteModalErase');
+      first.answer({ goes: true, stays: true });
+      await settle();
+      assert.ok(d.last.disabled && d.lines().length === 1, `${how}: the next dialog waits for its own`);
+      await d.answer(NONE_WAIT);
+      assert.ok(!d.last.disabled && d.lines().length === 0);
+    }
+  });
+
+  await test("an import's size arriving on the erase step leaves what is there: the originals, the backups choice and focus", async () => {
+    const isPreview = (call) => call.method === 'GET' && call.url.endsWith(`/imports/${DONE}/delete`);
+    for (const on of ['box', 'retry', 'back']) {
+      const d = await dialogOn([DONE], { backups: false, holds: [isPreview] });
+      const { p } = d;
+      await d.step('importDeleteModalErase');
+      await d.answer(on === 'retry' ? { error: 'no' } : { goes: true, stays: true }, on === 'retry' ? 500 : 200);
+      const box = p.q('#importDeleteModalBody input[type="checkbox"]');
+      box.checked = true;
+      p.doc.dispatch(box, { type: 'change' });
+      const before = d.lines();
+      const held = { box, retry: d.retry(), back: p.byId('importDeleteModalBack') }[on];
+      held.focus();
+      assert.ok(p.q('#importDeleteModalBody .import-delete-list').children.length === 0);
+      p.held().find(isPreview).release();
+      await settle();
+      assert.ok(p.q('#importDeleteModalBody .import-delete-list').children.length > 0, 'the size is in');
+      assert.ok(p.q('#importDeleteModalBody input[type="checkbox"]') === box && box.checked);
+      assert.deepStrictEqual(d.lines(), before);
+      assert.ok(p.doc.activeElement === held, `focus stays on ${on} (${focusOn(p)})`);
+    }
+  });
+
+  await test('a backups choice still being read when its dialog closes is in no dialog after it', async () => {
+    const isBackups = (call) => call.url === '/app/settings/api/trash/backups';
+    const d = await dialogOn([DONE], { backups: true, holds: [isBackups] });
+    const { p } = d;
+    const boxes = () => p.qa('#importDeleteModalBody input[type="checkbox"]').length;
+    await d.step('importDeleteModalErase');
+    await d.step('importDeleteModalClose');
+    p.held().find(isBackups).release();
+    await settle();
+    assert.strictEqual(boxes(), 0, 'not in the closed one');
+    p.holds.length = 0;
+    await d.open();
+    assert.strictEqual(boxes(), 0, 'nor on the first step');
+    await d.step('importDeleteModalErase');
+    assert.strictEqual(boxes(), 1);
+  });
+
+  await test('imports that never started wait for the same answer, and say so', async () => {
+    for (const ids of [[DONE], [DONE, OTHER]]) {
+      const d = await dialogOn(ids, { neverStarted: true });
+      await d.step('importDeleteModalErase');
+      assert.ok(d.p.q('#importDeleteModalBody .import-delete-never-started'));
+      assert.ok(d.last.disabled && d.lines().length === 1);
+      await d.answer({ error: 'no' }, 500);
+      assert.ok(d.last.disabled && d.retry());
+      d.p.press(d.retry());
+      await settle();
+      await d.answer(NONE_WAIT);
+      assert.ok(!d.last.disabled && d.lines().length === 0 && await d.erase() === 1);
+    }
+  });
+
+  await test('removal from backups says what it adds only while a damaged original stays and the box is ticked', async () => {
+    for (const [ids, where] of DIALOGS) {
+      for (const ticked of [true, false]) {
+        for (const stays of [true, false]) {
+          const d = await dialogOn(ids, { ...where, backups: ticked });
+          const { p } = d;
+          await d.step('importDeleteModalErase');
+          await d.answer({ goes: true, stays });
+          const box = p.q('#importDeleteModalBody input[type="checkbox"]');
+          const says = () => p.q('#importDeleteModalBody .backup-erase-choice-warning').textContent === p.window.EraseOriginals.COPY.backups;
+          assert.ok(box.checked === ticked && says() === (ticked && stays));
+          box.checked = !ticked;
+          p.doc.dispatch(box, { type: 'change' });
+          assert.ok(says() === (!ticked && stays));
+          assert.ok(await d.erase() === 1 && JSON.parse(p.writes().at(-1).body).backups === !ticked);
+        }
       }
     }
   });

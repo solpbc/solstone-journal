@@ -19,7 +19,7 @@ use solstone_core_convey_http::{
 };
 use solstone_core_import::import_trash::{
     ImportThings, Imports, STILL_IMPORTING, deletes_here, failure_key, import_label, import_things,
-    is_import_id, kept_originals, source_of,
+    is_import_id, kept_originals, paths_in_turn, source_of,
 };
 use solstone_core_import::read_import_metadata;
 use solstone_core_indexer_store::RetentionIndex;
@@ -476,6 +476,36 @@ pub(crate) async fn delete_set(
         Ok(Err(error_value)) => trash_error(&error_value, None),
         Err(_) => failed("the delete task stopped"),
     }
+}
+
+/// What erasing these imports now does with originals of theirs that wait in the
+/// trash, for the delete dialog: for the ones the erase would take, in the order
+/// it takes them. Reads only.
+pub(crate) async fn originals(State(state): State<AppState>, body: Bytes) -> Response {
+    let Ok(SetBody { ids, .. }) = serde_json::from_slice(&body) else {
+        return bad_body();
+    };
+    let read = move || {
+        solstone_core_trash::originals_within(&state.root, &[], || {
+            let goes: Vec<String> = ids
+                .into_iter()
+                .filter(|id| is_import_id(id) && stays_now(&state, id).is_none())
+                .collect();
+            Ok(paths_in_turn(&state.root, &goes))
+        })
+    };
+    let detail = match tokio::task::spawn_blocking(read).await {
+        Ok(Ok(originals)) => return json_response(StatusCode::OK, json!(originals)),
+        Ok(Err(error)) => error.cause(),
+        Err(error) => error.to_string(),
+    };
+    error(
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "journal.window.transcripts.response.error.your.journal.couldn.t.read.what",
+        "originals_unchecked",
+        detail,
+        None,
+    )
 }
 
 /// Why one thing of a set didn't move, in words the owner can read.
@@ -1294,5 +1324,301 @@ mod tests {
                 .contains(solstone_core_import::import_trash::PART_UNREADABLE)
         );
         assert!(note_path.is_file(), "notes must still be on disk");
+    }
+
+    // What the dialog is told about originals in the trash, and what the erase
+    // then does with them.
+
+    const LATER: &str = "20260802_090000";
+    const LAST: &str = "20260803_090000";
+
+    fn segment(key: &str) -> String {
+        format!("chronicle/20260801/import.document/{key}")
+    }
+
+    fn journal_of(imports: &[(&str, &[&str])]) -> TempDir {
+        let root = TempDir::new().unwrap();
+        let path = root.path();
+        write(
+            path,
+            "config/journal.json",
+            br#"{"setup":{"completed_at":1700000000000},"backup":{"enabled":true}}"#,
+        );
+        for (id, segments) in imports {
+            let record = json!({"import_id": id, "source_hint": "document"}).to_string();
+            write(
+                path,
+                &format!("imports/{id}/import.json"),
+                record.as_bytes(),
+            );
+            write(
+                path,
+                &format!("imports/{id}/manifest.json"),
+                br#"{"source_type": "document"}"#,
+            );
+            let keys: Vec<Value> = segments
+                .iter()
+                .map(|key| json!({"day": "20260801", "key": key}))
+                .collect();
+            let row = json!({"id": "1", "segments": keys}).to_string();
+            write(
+                path,
+                &format!("imports/{id}/content_manifest.jsonl"),
+                row.as_bytes(),
+            );
+            for key in *segments {
+                write(path, &format!("{}/transcript.md", segment(key)), b"text");
+            }
+        }
+        root
+    }
+
+    fn originals(key: &str, file: &str) -> super::Unit {
+        super::Unit::Originals {
+            day: "20260801".into(),
+            stream: "import.document".into(),
+            segment: key.into(),
+            files: vec![file.into()],
+        }
+    }
+
+    fn settings() -> super::Surface {
+        super::Surface::Web {
+            page: super::Page::Settings,
+        }
+    }
+
+    /// The real kind that moves `unit`.
+    fn with_kind<T>(
+        root: &Path,
+        unit: &super::Unit,
+        act: impl FnOnce(&dyn solstone_core_trash::Kind) -> T,
+    ) -> T {
+        solstone_core_import::trash_kinds::with_kinds(root, |kinds| {
+            act(*kinds.iter().find(|kind| kind.handles(unit)).unwrap())
+        })
+    }
+
+    /// An original retention released, settled in the trash. An erase of its
+    /// segment takes it.
+    fn release(root: &Path, key: &str) -> String {
+        let path = format!("{}/released.pdf", segment(key));
+        write(root, &path, b"synthetic");
+        let unit = originals(key, "released.pdf");
+        with_kind(root, &unit.clone(), |kind| {
+            let linked = solstone_core_trash::detach_linked(
+                root,
+                kind,
+                unit,
+                super::Action::OriginalsRelease,
+                settings(),
+                vec![path.clone()],
+                &[],
+                None,
+            )
+            .unwrap();
+            fs::remove_file(root.join(&path)).unwrap();
+            let settled = solstone_core_trash::finish_linked(root, kind, linked).unwrap();
+            settled.unwrap().id
+        })
+    }
+
+    fn to_trash(root: &Path, unit: super::Unit, path: String) -> String {
+        with_kind(root, &unit.clone(), |kind| {
+            solstone_core_trash::detach(
+                root,
+                kind,
+                unit,
+                super::Action::SegmentDelete,
+                settings(),
+                vec![path],
+            )
+            .unwrap()
+            .id
+        })
+    }
+
+    /// A damaged original moved on its own. It stays until its own date.
+    fn set_aside(root: &Path, key: &str) -> String {
+        let path = format!("{}/damaged.pdf", segment(key));
+        write(root, &path, b"synthetic");
+        to_trash(root, originals(key, "damaged.pdf"), path)
+    }
+
+    fn trash_segment(root: &Path, key: &str) -> String {
+        let unit = super::Unit::Segment {
+            day: "20260801".into(),
+            stream: "import.document".into(),
+            segment: key.into(),
+        };
+        to_trash(root, unit, segment(key))
+    }
+
+    async fn asked(root: &Path, ids: &[&str]) -> (StatusCode, Value) {
+        let uri = "/app/import/api/imports/originals";
+        call(root, Method::POST, uri, json!({"ids": ids})).await
+    }
+
+    fn waiting(root: &Path) -> Vec<String> {
+        let mut ids: Vec<String> = solstone_core_trash::list(root)
+            .unwrap()
+            .into_iter()
+            .map(|item| item.id)
+            .collect();
+        ids.sort();
+        ids
+    }
+
+    /// Ask, erase through the page's own route, and check that exactly `left`
+    /// is still in the trash.
+    async fn told_then_erased(root: &Path, ids: &[&str], told: Value, left: &[&String]) {
+        let before = waiting(root);
+        assert_eq!(asked(root, ids).await, (StatusCode::OK, told));
+        assert_eq!(waiting(root), before, "asking changes nothing");
+        let (status, body) = if let [id] = ids {
+            let one = format!("/app/import/api/imports/{id}");
+            call(root, Method::DELETE, &one, json!({"erase": true})).await
+        } else {
+            let set = "/app/import/api/imports/delete";
+            call(root, Method::POST, set, json!({"ids": ids, "erase": true})).await
+        };
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let mut left: Vec<String> = left.iter().map(|id| (*id).clone()).collect();
+        left.sort();
+        assert_eq!(waiting(root), left, "{body}");
+    }
+
+    #[tokio::test]
+    async fn erasing_an_import_does_what_its_dialog_was_told_about_originals() {
+        for (released, damaged) in [(false, false), (true, false), (false, true), (true, true)] {
+            // Its first segment is still here, or was deleted earlier.
+            for earlier in [false, true] {
+                let root = journal_of(&[
+                    (ID, &["090000_300", "093000_300"]),
+                    (LATER, &["100000_300"]),
+                ]);
+                let path = root.path();
+                let elsewhere = [release(path, "100000_300"), set_aside(path, "100000_300")];
+                if released {
+                    release(path, "090000_300");
+                }
+                let stays = damaged.then(|| set_aside(path, "090000_300"));
+                if earlier {
+                    trash_segment(path, "090000_300");
+                }
+                let told = json!({"goes": released, "stays": damaged});
+                let left: Vec<&String> = elsewhere.iter().chain(&stays).collect();
+                told_then_erased(path, &[ID], told, &left).await;
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_set_is_told_only_about_the_imports_its_erase_takes() {
+        // The last is still importing, so the erase leaves it where it is, with
+        // the segment the first lists too.
+        for (chosen, skipped) in [(true, false), (false, true), (true, true)] {
+            let root = journal_of(&[
+                (ID, &["090000_300"]),
+                (LATER, &["093000_300"]),
+                (LAST, &["090000_300", "100000_300"]),
+            ]);
+            let path = root.path();
+            let record = json!({"import_id": LAST, "source_hint": "document", "task_id": now_ms().to_string()});
+            write(
+                path,
+                &format!("imports/{LAST}/import.json"),
+                record.to_string().as_bytes(),
+            );
+            if chosen {
+                release(path, "093000_300");
+            }
+            let mut left = Vec::new();
+            if skipped {
+                for key in ["090000_300", "100000_300"] {
+                    left.extend([release(path, key), set_aside(path, key)]);
+                }
+            }
+            let told = json!({"goes": chosen, "stays": false});
+            let left: Vec<&String> = left.iter().collect();
+            told_then_erased(path, &[ID, LATER, LAST], told, &left).await;
+            let here = [ID, LATER, LAST].map(|id| path.join("imports").join(id).is_dir());
+            assert_eq!(here, [false, false, true]);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_segment_a_set_shares_goes_with_the_last_import_that_lists_it() {
+        let shared: &[(&str, &[&str])] = &[
+            (ID, &["090000_300", "093000_300"]),
+            (LATER, &["090000_300"]),
+            (LAST, &["090000_300", "100000_300"]),
+        ];
+        let text = format!("{}/transcript.md", segment("090000_300"));
+        // Two of the three: another import still has the segment.
+        let root = journal_of(shared);
+        let left = [
+            release(root.path(), "090000_300"),
+            set_aside(root.path(), "090000_300"),
+        ];
+        let neither = json!({"goes": false, "stays": false});
+        told_then_erased(root.path(), &[ID, LATER], neither, &[&left[0], &left[1]]).await;
+        assert!(root.path().join(&text).is_file());
+
+        // Then the last one that has it, on its own.
+        let both = json!({"goes": true, "stays": true});
+        told_then_erased(root.path(), &[LAST], both.clone(), &[&left[1]]).await;
+
+        // All three at once.
+        let root = journal_of(shared);
+        release(root.path(), "090000_300");
+        let stays = set_aside(root.path(), "090000_300");
+        told_then_erased(root.path(), &[LAST, ID, LATER], both, &[&stays]).await;
+        assert!(!root.path().join(&text).exists());
+    }
+
+    #[tokio::test]
+    async fn a_trash_record_that_cant_be_read_matters_only_to_the_import_it_holds_files_of() {
+        let root = journal_of(&[(ID, &["090000_300"]), (LATER, &["093000_300"])]);
+        let path = root.path();
+        release(path, "093000_300");
+        let item = set_aside(path, "090000_300");
+        write(
+            path,
+            &format!("{}/{item}/item.json", solstone_core_trash::TRASH_DIR),
+            b"{",
+        );
+        let (status, body) = asked(path, &[ID]).await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+        assert_eq!(body["reason_code"], "originals_unchecked", "{body}");
+        assert!(!body["detail"].as_str().unwrap().is_empty(), "{body}");
+        let (status, _) = asked(path, &[LATER, ID]).await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        let goes = json!({"goes": true, "stays": false});
+        assert_eq!(asked(path, &[LATER]).await, (StatusCode::OK, goes));
+    }
+
+    #[tokio::test]
+    async fn a_question_about_imports_the_erase_wont_take_has_nothing_to_tell() {
+        let root = journal();
+        // Its own, which none of these questions is about.
+        let unit = super::Unit::Originals {
+            day: "20260801".into(),
+            stream: "import.document".into(),
+            segment: "090000_0".into(),
+            files: vec!["original.pdf".into()],
+        };
+        to_trash(root.path(), unit, format!("{SEGMENT}/original.pdf"));
+        let neither = json!({"goes": false, "stays": false});
+        for ids in [&[LATER][..], &["../20260801_090000"], &[]] {
+            assert_eq!(
+                asked(root.path(), ids).await,
+                (StatusCode::OK, neither.clone()),
+                "{ids:?}"
+            );
+        }
+        let uri = "/app/import/api/imports/originals";
+        let (status, _) = call(root.path(), Method::POST, uri, json!({"ids": ID})).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
     }
 }

@@ -1,6 +1,6 @@
 {
   "description": "Warning under the checkbox \"also remove it from your backups\", shown while it is ticked and one or more damaged originals stay in the trash.",
-  "context": "Journal window, shared by the memories and settings views' erase confirmations.",
+  "context": "Journal window, shared by the memories, imports and settings views' erase confirmations.",
   "bundles": [
     "journal-window"
   ],

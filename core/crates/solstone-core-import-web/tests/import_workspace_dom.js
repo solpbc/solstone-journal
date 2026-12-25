@@ -4918,6 +4918,8 @@ class DeleteNode {
   getAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null; }
   addEventListener(name, fn) { (this.listeners[name] ||= []).push(fn); }
   focus() { deleteDocument.activeElement = this; }
+  get parentElement() { return this.parent; }
+  contains(node) { return node === this || this.children.some((child) => child.contains?.(node)); }
   matches(selector) {
     if (selector.startsWith('.')) return this.className.split(/\s+/).includes(selector.slice(1));
     const match = /^([a-z]+)\[([a-z-]+)\]$/.exec(selector);
@@ -4960,6 +4962,7 @@ function importDeleteHarness({ rows = [], fetchAnswers = {} } = {}) {
     'importSelectBtn', 'importPickBar', 'importPickIdle', 'importPickSome', 'importPickAll', 'importPickAllLabel',
     'importPickCount', 'importPickDelete', 'importPickDoneIdle', 'importPickDoneSome'];
   const byId = Object.fromEntries(ids.map((id) => [id, new DeleteNode('div')]));
+  new DeleteNode('div').append(byId.importDeleteModalBody);
   const tableRows = rows.map((row) => {
     const tr = new DeleteNode('tr', { 'data-import-id': row.timestamp, 'data-deletable': String(row.deletable === true) });
     const pick = new DeleteNode('td', { class: 'import-pick-col' });
@@ -4987,6 +4990,8 @@ function importDeleteHarness({ rows = [], fetchAnswers = {} } = {}) {
     AppServices: { notifications: { show: (notice) => notices.push(notice) } },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     location: { href: '' },
+    // Nothing of theirs waits in the trash. The shell's own runs in import_contract_dom.js.
+    EraseOriginals: { ask: () => ({ node: new DeleteNode('div'), ready: true, failed: false, warns: '', lead() {}, again() {}, drop() {} }) },
   };
   const fetch = async (url, options = {}) => {
     requests.push({ url, options });

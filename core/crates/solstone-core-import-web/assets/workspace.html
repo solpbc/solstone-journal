@@ -1401,11 +1401,13 @@
 #importDeleteModal .modal-header.danger h3 { color: var(--danger); }
 #importDeleteModal .close { position: static; color: var(--ink-faint); font-size: 28px; line-height: 1; }
 #importDeleteModal .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 20px 24px; }
-#importDeleteModal .modal-footer { padding: 0 24px 24px; }
+#importDeleteModal .modal-footer { padding: 16px 24px 24px; border-top: 1px solid var(--hairline); }
 #importDeleteModal .trash-dlg-note { padding: 16px 18px; border-radius: 12px; background: var(--cream); border-left: 4px solid var(--hairline-2); color: var(--ink); }
 #importDeleteModal .delete-warning { padding: 16px 18px; border-radius: 12px; background: var(--danger-wash); border-left: 4px solid var(--hairline-2); color: var(--danger); }
 #importDeleteModal .trash-dlg-note p, #importDeleteModal .delete-warning p { margin: 0 0 12px; }
 #importDeleteModal .trash-dlg-note p:last-child, #importDeleteModal .delete-warning p:last-child { margin-bottom: 0; }
+/* More of the dialog follows what the trash holds. */
+#importDeleteModal .erase-originals p:last-child { margin-bottom: 12px; }
 #importDeleteModal .trash-dlg-meta { font-size: 14px; }
 #importDeleteModal .trash-dlg-meta strong { white-space: nowrap; }
 #importDeleteModal .import-delete-list { margin: 0 0 12px; padding-left: 20px; }
@@ -1421,6 +1423,7 @@
 #importDeleteModal .btn-secondary { background: var(--cream-bright); color: var(--ink-soft); border: 0; }
 #importDeleteModal .btn-secondary:hover { background: var(--hairline); }
 #importDeleteModal .btn-danger { background: var(--danger); color: var(--ink-on-danger); border: 0; }
+#importDeleteModal .btn-danger:disabled { opacity: .45; cursor: not-allowed; }
 #importDeleteModal .btn-danger:hover { background: color-mix(in srgb, var(--danger) 78%, var(--surface-dark)); }
 /* On a phone the app dock stays above dialogs, so the card stops above it. */
 @media (max-width: 700px) {
@@ -2022,7 +2025,7 @@
     <div class="modal-footer trash-dlg-foot" id="importDeleteModalEraseFoot" hidden>
       <span class="trash-dlg-right">
         <button type="button" id="importDeleteModalBack" class="btn-secondary"></button>
-        <button type="button" id="importDeleteModalEraseConfirm" class="btn-danger"></button>
+        <button type="button" id="importDeleteModalEraseConfirm" class="btn-danger" aria-describedby="importDeleteModalOriginals"></button>
       </span>
     </div>
   </div>
@@ -2139,6 +2142,18 @@
         oneImport: ({ w }) => window.JournalI18n.render('journal.window.import.removal.waiting.one.import', [['quantity', window.JournalI18n.cardinalQuantity(w)], ['waiting_segments', String(w)]]),
         manyImports: ({ w }) => window.JournalI18n.render('journal.window.import.removal.waiting.many.imports', [['quantity', window.JournalI18n.cardinalQuantity(w)], ['waiting_segments', String(w)]]),
         oneUnknown: window.JournalI18n.render('journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.in'),
+      },
+      // Originals from its segments in the trash already, by how many imports
+      // are erased: "its original" here is the file an import kept.
+      originals: {
+        one: {
+          goesOne: window.JournalI18n.render('journal.window.import.import.delete.copy.originals.go.one'),
+          stays: window.JournalI18n.render('journal.window.import.import.delete.copy.originals.stay.one'),
+        },
+        many: {
+          goesMany: window.JournalI18n.render('journal.window.import.import.delete.copy.originals.go.many'),
+          stays: window.JournalI18n.render('journal.window.import.import.delete.copy.originals.stay.many'),
+        },
       },
       // Said once, after the lines above, whenever the dialog holds a body import.
       hideDay: window.JournalI18n.render('journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the'),
@@ -4604,8 +4619,9 @@ function importDayLine(item) {
 }
 
 // One import: its source and day, what moves, what stays, and on the first
-// step its size once the preview has it.
-function importOneBody(step, item, preview) {
+// step its size once the preview has it. `originals` is what the erase step
+// says about the ones in the trash, for this and a set.
+function importOneBody(step, item, preview, originals = []) {
   const copy = IMPORT_DELETE_COPY[step];
   const kind = (preview && preview.source) || item.kind || '';
   // The preview is newer than the page.
@@ -4619,7 +4635,7 @@ function importOneBody(step, item, preview) {
     importDeleteEl('p', 'import-delete-reach', copy.reach),
   ];
   if (neverStarted) {
-    nodes.push(importDeleteEl('p', 'import-delete-lead', copy.lead), list,
+    nodes.push(...originals, importDeleteEl('p', 'import-delete-lead', copy.lead), list,
       importDeleteEl('p', 'import-delete-never-started', IMPORT_DELETE_COPY.neverStarted.one));
     return nodes.concat(sizeLine);
   }
@@ -4631,7 +4647,7 @@ function importOneBody(step, item, preview) {
     const line = waiting === null ? W.oneUnknown : waiting >= 1 ? importCopyText(W.oneImport, { w: waiting }) : null;
     if (line) nodes.push(importDeleteEl('p', 'import-delete-waiting', line));
   }
-  nodes.push(importDeleteEl('p', 'import-delete-lead', copy.lead), list);
+  nodes.push(...originals, importDeleteEl('p', 'import-delete-lead', copy.lead), list);
   // The earlier import's line comes before what stays; what brings it back after.
   const again = body.length && IMPORT_DELETE_COPY.again[kind] ? body.pop() : null;
   body.forEach(line => nodes.push(importDeleteEl('p', 'import-delete-shared', line)));
@@ -4644,7 +4660,7 @@ function importOneBody(step, item, preview) {
 }
 
 // A set: up to five imports by source and day, then how many more, and no counts.
-function importSetBody(step, items) {
+function importSetBody(step, items, originals = []) {
   const copy = IMPORT_DELETE_COPY[step];
   const list = importDeleteEl('ul', 'trash-set-list');
   items.slice(0, IMPORT_SET_SHOWN).forEach(item => {
@@ -4663,7 +4679,7 @@ function importSetBody(step, items) {
   // The lines about what they brought in are for the ones that started.
   const started = items.filter(item => !item.neverStarted);
   if (!started.length) {
-    nodes.push(importDeleteEl('p', 'import-delete-own', copy.ownNeverStarted),
+    nodes.push(...originals, importDeleteEl('p', 'import-delete-own', copy.ownNeverStarted),
       importDeleteEl('p', 'import-delete-never-started', IMPORT_DELETE_COPY.neverStarted.many));
     return nodes;
   }
@@ -4674,7 +4690,7 @@ function importSetBody(step, items) {
     const W = IMPORT_DELETE_COPY.waiting;
     nodes.push(importDeleteEl('p', 'import-delete-waiting', importCopyText(W.manyImports, { w: waiting })));
   }
-  nodes.push(importDeleteEl('p', 'import-delete-own', copy.ownMany));
+  nodes.push(...originals, importDeleteEl('p', 'import-delete-own', copy.ownMany));
   // Some of a body import may stay with an earlier one the page lists outside the set.
   const inSet = new Set(items.map(item => item.id));
   if (started.some(item => (item.kind === 'apple_health' || item.kind === 'oura') && importEarlierOfSource(item.kind, item.id, inSet))) {
@@ -4702,6 +4718,8 @@ function importDialogNodes() {
 function renderImportDeleteStep(step) {
   const nodes = importDialogNodes();
   const erasing = step === 'erase';
+  const held = document.activeElement;
+  const inBody = nodes.body.contains(held);
   importDialog.step = step;
   nodes.title.textContent = importDialog.spec.title(step);
   nodes.header.classList.toggle('danger', erasing);
@@ -4709,12 +4727,24 @@ function renderImportDeleteStep(step) {
   nodes.body.dataset.step = step;
   nodes.moveFoot.hidden = erasing;
   nodes.eraseFoot.hidden = !erasing;
-  nodes.body.replaceChildren(...importDialog.spec.body(step));
+  nodes.body.replaceChildren(...importDialog.spec.body(step, erasing ? [importDialog.originals.node] : []));
   // The erase step offers to also remove it from the backups.
   if (window.BackupErase) {
-    if (erasing) window.BackupErase.attach(nodes.body, importDialog.spec.count || 1);
+    if (erasing) window.BackupErase.attach(nodes.body, importDialog.spec.ids.length);
     else window.BackupErase.detach(nodes.body);
   }
+  syncImportErase();
+  // A preview that draws the step again takes focus from what the owner was on.
+  if (inBody && !nodes.body.contains(document.activeElement)) (nodes.body.contains(held) ? held : nodes.back).focus();
+}
+
+// The last erase now waits for what happens to originals in the trash. The
+// backups choice says what it adds about them.
+function syncImportErase() {
+  const nodes = importDialogNodes();
+  const originals = importDialog?.originals;
+  nodes.eraseConfirm.disabled = !originals?.ready;
+  if (importDialog?.step === 'erase') window.BackupErase?.warnIn(nodes.body, originals);
 }
 
 // What the owner chose in the erase step, read as they confirm.
@@ -4733,7 +4763,10 @@ function wireImportDeleteDialog(nodes) {
   nodes.cancel.addEventListener('click', () => closeImportDeleteDialog());
   nodes.erase.addEventListener('click', () => {
     if (!importDialog) return;
+    if (importDialog.originals.failed) importDialog.originals.again();
     renderImportDeleteStep('erase');
+    // Read from its top, however far down the step before was.
+    nodes.body.parentElement.scrollTop = 0;
     nodes.back.focus();
   });
   nodes.back.addEventListener('click', () => {
@@ -4744,12 +4777,12 @@ function wireImportDeleteDialog(nodes) {
   // The dialog closes onto the control that opened it, which stays busy while
   // the write is out, so a second delete can't start; then the delete lands.
   const act = erase => {
-    if (!importDialog) return;
+    if (!importDialog || (erase && !importDialog.originals.ready)) return;
     const spec = importDialog.spec;
     const opener = importDialog.returnFocus && importOwns(importDialog.returnFocus) ? importDialog.returnFocus : null;
     const body = importDialogNodes().body;
     importEraseBackups = erase && window.BackupErase
-      ? { chosen: window.BackupErase.chosenIn(body), clause: window.BackupErase.receiptIn(body, spec.count || 1) }
+      ? { chosen: window.BackupErase.chosenIn(body), clause: window.BackupErase.receiptIn(body, spec.ids.length) }
       : { chosen: false, clause: '' };
     closeImportDeleteDialog(true);
     pressing(opener, () => spec.act(erase));
@@ -4764,13 +4797,19 @@ function wireImportDeleteDialog(nodes) {
   });
 }
 
-// spec: { title(step), body(step), act(erase) }. Focus lands on the reversible act.
+// spec: { ids, title(step), body(step, originals), act(erase) }. Focus lands on
+// the reversible act.
 function openImportDeleteDialog(spec) {
   const nodes = importDialogNodes();
   if (!nodes.modal) return;
   wireImportDeleteDialog(nodes);
   if (importDialog) closeImportDeleteDialog(false);
   importDialog = { spec, step: 'move', returnFocus: document.activeElement, overflow: document.body.style.overflow };
+  const many = spec.ids.length > 1;
+  importDialog.originals = window.EraseOriginals.ask('/app/import/api/imports/originals', { ids: spec.ids }, spec.ids.length,
+    syncImportErase, IMPORT_DELETE_COPY.originals[many ? 'many' : 'one']);
+  // What the last button is described by.
+  importDialog.originals.node.id = 'importDeleteModalOriginals';
   renderImportDeleteStep('move');
   nodes.modal.style.display = 'flex';
   document.body.style.overflow = 'hidden';
@@ -4780,8 +4819,10 @@ function openImportDeleteDialog(spec) {
 function closeImportDeleteDialog(restoreFocus = true) {
   if (!importDialog) return;
   const nodes = importDialogNodes();
-  const { returnFocus, overflow } = importDialog;
+  const { returnFocus, overflow, originals } = importDialog;
   importDialog = null;
+  originals.drop();
+  window.BackupErase?.detach(nodes.body);
   nodes.modal.style.display = 'none';
   nodes.body.replaceChildren();
   document.body.style.overflow = overflow;
@@ -4796,9 +4837,10 @@ function closeImportDeleteDialog(restoreFocus = true) {
 // that fails leaves words without counts and never blocks the delete.
 function importOneSpec(item, act) {
   const spec = {
+    ids: [item.id],
     preview: undefined,
     title: step => IMPORT_DELETE_COPY[step].title,
-    body: step => importOneBody(step, item, spec.preview),
+    body: (step, originals) => importOneBody(step, item, spec.preview, originals),
     act,
   };
   ctx.fetch(`/app/import/api/imports/${encodeURIComponent(item.id)}/delete`)
@@ -4813,8 +4855,9 @@ function importOneSpec(item, act) {
 
 function importSetSpec(items, act) {
   return {
+    ids: items.map(item => item.id),
     title: step => importCopyText(IMPORT_DELETE_COPY[step].titleMany, { n: items.length }),
-    body: step => importSetBody(step, items),
+    body: (step, originals) => importSetBody(step, items, originals),
     act,
   };
 }
@@ -5119,7 +5162,7 @@ function deleteChosenImports() {
     openImportDeleteDialog(importOneSpec(chosen[0], erase => deleteOneFromList(chosen[0], erase)));
     return;
   }
-  openImportDeleteDialog({ ...importSetSpec(chosen, erase => deleteSetFromList(chosen, erase)), count: chosen.length });
+  openImportDeleteDialog(importSetSpec(chosen, erase => deleteSetFromList(chosen, erase)));
 }
 
 // Where a delete from the list lands once it has gone: the row after the

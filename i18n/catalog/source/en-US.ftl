@@ -20894,6 +20894,14 @@ journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = open trash
 
+journal.window.import.import.delete.copy.originals.go.many = their segments' original media in the trash is erased with them.
+
+journal.window.import.import.delete.copy.originals.go.one = its segments' original media in the trash is erased with it.
+
+journal.window.import.import.delete.copy.originals.stay.many = the damaged originals from their segments stay in the trash until their erase date. once the imports are erased, you can't recover them.
+
+journal.window.import.import.delete.copy.originals.stay.one = the damaged originals from its segments stay in the trash until their erase date. once the import is erased, you can't recover them.
+
 journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = any original file it kept
 
 journal.window.import.import.delete.copy.other.this.wasn.t.moved.try.again = this wasn't moved. try again.

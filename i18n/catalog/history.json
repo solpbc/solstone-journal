@@ -119984,6 +119984,54 @@
       "selector": null
     },
     {
+      "id": "journal.window.import.import.delete.copy.originals.go.many",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e676f2e6d616e79",
+      "namespace": "journal.window.import.import.delete.copy.originals.go",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.import.delete.copy.originals.go.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e676f2e6f6e65",
+      "namespace": "journal.window.import.import.delete.copy.originals.go",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.import.delete.copy.originals.stay.many",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e737461792e6d616e79",
+      "namespace": "journal.window.import.import.delete.copy.originals.stay",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.import.delete.copy.originals.stay.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e737461792e6f6e65",
+      "namespace": "journal.window.import.import.delete.copy.originals.stay",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c756e6b6e6f776e2e616e792e6f726967696e616c2e66696c652e69742e6b657074",
       "namespace": "journal.window.import.import.delete.copy.originalunknown.any.original.file.it",

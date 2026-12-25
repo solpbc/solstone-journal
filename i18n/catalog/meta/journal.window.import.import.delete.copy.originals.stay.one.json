@@ -1,0 +1,16 @@
+{
+  "description": "Line in the confirmation to erase one import, shown when one or more damaged originals (recordings, photos or documents) from the segments it brought in are already in the trash on their own and aren't erased with it. It can follow the line about original media that is erased.",
+  "context": "Journal window, import view. \"their erase date\" is when the trash erases the damaged originals for good, and \"them\" is the damaged originals.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9fdda4d363064f6a77e8214e9a98f4927230591def6b27af79f6b0623dc4379f",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

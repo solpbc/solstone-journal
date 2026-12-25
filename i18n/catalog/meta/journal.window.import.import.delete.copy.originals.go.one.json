@@ -1,0 +1,16 @@
+{
+  "description": "Line in the confirmation to erase one import, shown when original recordings or photos from the segments it brought in are already in the trash on their own and are erased for good with it.",
+  "context": "Journal window, import view. \"it\" is the import.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "228beb51a69770edfe600a655fbea243b564b10ed547a14ddadc38b60a1b39b6",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

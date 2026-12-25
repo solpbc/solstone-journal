@@ -164,6 +164,7 @@ fn router(
         get(content::note_asset),
     )
     .route("/app/import/api/imports/delete", post(delete::delete_set))
+    .route("/app/import/api/imports/originals", post(delete::originals))
     .route(
         "/app/import/api/imports/{timestamp}/delete",
         get(delete::preview),

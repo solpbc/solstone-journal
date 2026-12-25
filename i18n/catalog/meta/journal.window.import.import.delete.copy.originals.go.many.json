@@ -1,0 +1,16 @@
+{
+  "description": "Line in the confirmation to erase several imports, shown when original recordings or photos from the segments they brought in are already in the trash on their own and are erased for good with them.",
+  "context": "Journal window, import view. \"their segments\" are the segments of the imports; \"them\" at the end of the line about original media is the imports.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "274e1b071673d0c542c625eb3a908e74994f77aec3c9040f55bc786652a90d13",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

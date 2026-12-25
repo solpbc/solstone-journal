@@ -27,6 +27,7 @@
 //! was, the search index told about every file that left or came back, and
 //! each day's stream marker. What was made from it elsewhere is not reached.
 
+use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -272,8 +273,72 @@ pub fn is_import_id(id: &str) -> bool {
         })
 }
 
+/// Which imports still here list each segment. A body import's windows are its
+/// own stream's: no other import lists them.
+type Listers = BTreeMap<String, BTreeSet<String>>;
+
+fn listers(journal: &Path) -> Listers {
+    let mut listers = Listers::new();
+    let Ok(listing) = std::fs::read_dir(journal.join(IMPORTS_DIR)) else {
+        return listers;
+    };
+    for entry in listing.flatten() {
+        let Some(id) = entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        if !is_import_id(&id) || !entry.path().is_dir() {
+            continue;
+        }
+        let source = source_of(journal, &id);
+        if crate::body_trash::is_body_source(&source) {
+            continue;
+        }
+        for segment in listed_segments(journal, &id, &source) {
+            listers.entry(segment).or_default().insert(id.clone());
+        }
+    }
+    listers
+}
+
 /// Work out what import `id` holds now. `None` when it has no record.
 pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
+    things_after(journal, id, &BTreeSet::new(), &OnceCell::new())
+}
+
+/// The paths deleting imports `ids` takes, one after another as a set's delete
+/// goes: a segment only they list stays as the first leaves and goes with the
+/// last. One the delete refuses, as part of what it holds can't be read, takes
+/// nothing. For telling what becomes of originals in the trash, so a body or
+/// Daylio import is passed over: no original comes from what it writes, and
+/// working out what is its own reads all of it.
+pub fn paths_in_turn(journal: &Path, ids: &[String]) -> Vec<String> {
+    let all = OnceCell::new();
+    let mut gone = BTreeSet::new();
+    let mut paths = Vec::new();
+    for id in ids {
+        let source = source_of(journal, id);
+        if source == "daylio" || crate::body_trash::is_body_source(&source) {
+            continue;
+        }
+        let Some(things) = things_after(journal, id, &gone, &all) else {
+            continue;
+        };
+        if things.unreadable == 0 {
+            paths.extend(things.paths());
+            gone.insert(id.clone());
+        }
+    }
+    paths
+}
+
+/// What import `id` holds once the imports in `gone`, which share only
+/// segments with it, have left. `all` is read when first needed.
+fn things_after(
+    journal: &Path,
+    id: &str,
+    gone: &BTreeSet<String>,
+    all: &OnceCell<Listers>,
+) -> Option<ImportThings> {
     if !is_import_id(id) {
         return None;
     }
@@ -317,27 +382,6 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
         return Some(things);
     }
     let mine = listed_segments(journal, id, &source);
-    // Every other import still in the journal, and what it lists.
-    let mut others: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    if let Ok(listing) = std::fs::read_dir(journal.join(IMPORTS_DIR)) {
-        for entry in listing.flatten() {
-            let Some(other) = entry.file_name().to_str().map(str::to_owned) else {
-                continue;
-            };
-            if other == id || !is_import_id(&other) || !entry.path().is_dir() {
-                continue;
-            }
-            let other_source = source_of(journal, &other);
-            // A body import's windows are its own stream's: no other import
-            // lists them.
-            if crate::body_trash::is_body_source(&other_source) {
-                continue;
-            }
-            for segment in listed_segments(journal, &other, &other_source) {
-                others.entry(segment).or_default().insert(other.clone());
-            }
-        }
-    }
     let companions = if source == "audio_archive" {
         archive_selections(journal, id)
     } else {
@@ -359,7 +403,12 @@ pub fn import_things(journal: &Path, id: &str) -> Option<ImportThings> {
             things.shared.push(segment);
             continue;
         }
-        if !others.contains_key(&segment) {
+        // Listed by another import still in the journal.
+        let shared = all
+            .get_or_init(|| listers(journal))
+            .get(&segment)
+            .is_some_and(|ids| ids.iter().any(|other| other != id && !gone.contains(other)));
+        if !shared {
             things.segments.push(segment);
             continue;
         }
