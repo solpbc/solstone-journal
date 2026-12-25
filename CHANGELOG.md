@@ -126,6 +126,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the map view, town names on a day's map could print over each other. now the towns nearest to where you were keep their names, and the rest are dots until you zoom in.
 - on the activities view, the total next to "all facets" could be lower than the number of activities shown. now it counts them all.
 - on the network view, a device's page could keep an old time at the top, such as "last added 6 minutes ago", while its card in the list moved on. now both show the same time. a card that says "security update needed" keeps its time current too. and a warning that arrived while you were renaming a device could stay off its page after you cancelled. now it shows once you cancel.
+- on the originals view, if you selected several items and the same original was in more than one of them, the message before you delete counted it more than once. it could say the original would move to the trash, where you could recover it, when it would be deleted without going there, leaving only the copy in your backup. now it counts each original once, and says how many move to the trash and how many are deleted.
 
 ## [2.0.120] - 2026-12-24
 
