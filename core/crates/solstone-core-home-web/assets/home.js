@@ -26,6 +26,13 @@
     else await read(pulseUrl(accountTimeFromFragment(route.hash)));
   }
 
+  // Going back to today shows it as it was left: the side of the day card that
+  // was chosen, and the lists that were opened. Kept by the id of that step in
+  // the browser's history, for the day it was left on.
+  const STEPS = 50;
+  const steps = new Map();
+  const stepId = () => window.history?.state?.solRoute?.id;
+
   // Text above the passage being read can change height at any time: a status
   // note comes or goes, a newer story replaces this one, a font arrives. This
   // remembers which passages were on screen, and where, and puts the one being
@@ -308,6 +315,10 @@
     // Null in the welcome state, which has no switch.
     let paintedSide = null;
     let selectedSide = null;
+    // What the step this page came back to was left with, until it is painted.
+    // Any other visit to it opens afresh, and what was chosen before is over.
+    let leftWith = window.solRouter?.arrival?.() === 'pop' ? steps.get(stepId()) : null;
+    if (!leftWith) steps.delete(stepId());
     // The originals list's whole-list item total: undefined until read, null
     // when it couldn't be read. Page state, not pulse data, so every re-render
     // of the status block keeps it.
@@ -319,6 +330,7 @@
     let yesterdayActivitiesData = null;
     let yesterdayActivitiesExpanded = false;
     let yesterdayActivitiesRequest = null;
+    let mentionsOpen = false;
 
     let firstMinutesPayload = null;
     let firstMinutesClosed = false;
@@ -512,6 +524,111 @@
       askAgain();
     }
 
+    // ── Coming back to the page ──
+    // What the page last said of the journal's health is from before, and it
+    // takes a moment to ask again. For that moment the status says it is
+    // checking: neither the old answer nor a warning. That lasts ten seconds of
+    // looking, and it adds up over short looks. A warning that was showing when
+    // the reader left stays until the journal answers.
+    const CHECK_MS = 10000;
+    // left: what remains of the ten seconds. since: when this look began, null
+    // while away. asked: pulse from before this is too old to stand on. stands:
+    // nothing had run out when it began, so a problem that was showing stays as
+    // it was. One that was already only the last known stays that.
+    let checking = null;
+    let checkingTimer = null;
+    const inView = () => !document.hidden && window.solDashboardHost?.onScreen !== false
+      && window.solDashboardLock?.covered !== true;
+    let awaySince = inView() ? null : Date.now();
+
+    function checkingLeft() {
+      if (!checking) return 0;
+      return checking.left - (checking.since === null ? 0 : Date.now() - checking.since);
+    }
+
+    function stopChecking() {
+      if (checkingTimer !== null) ctx.clearTimeout(checkingTimer);
+      checkingTimer = null;
+      checking = null;
+    }
+
+    function startChecking(stands) {
+      if (!checking) checking = { left: CHECK_MS, since: null, asked: null, stands };
+      if (checking.since !== null || awaySince !== null) return;
+      checking.since = Date.now();
+      checkingTimer = ctx.setTimeout(checkingRanOut, checking.left);
+    }
+
+    // An app can have the page ready before it shows it.
+    if (awaySince !== null) startChecking(true);
+
+    function checkingRanOut() {
+      const old = pulseIsOld();
+      stopChecking();
+      if (old) {
+        failed('pulse');
+        pulseReadFailed = true;
+      }
+      if (lastPulse) renderVitals(lastPulse);
+    }
+
+    function pulseIsOld() {
+      return Boolean(checking?.asked && pulseObservedAt < checking.asked);
+    }
+
+    // The reader left or came back: the page was hidden, its app went off
+    // screen, or the lock covered it.
+    function viewChanged() {
+      if (inView() === (awaySince === null)) return;
+      if (awaySince === null) {
+        const { due } = statusNow();
+        awaySince = Date.now();
+        if (checking) {
+          checking.left = Math.max(0, checkingLeft());
+          checking.since = null;
+          ctx.clearTimeout(checkingTimer);
+          checkingTimer = null;
+        } else if (!due) {
+          startChecking(true);
+        }
+        return;
+      }
+      const ranOut = Date.now() - awaySince >= KEEP_MS;
+      awaySince = null;
+      if (checking) {
+        if (ranOut) checking.asked = Date.now();
+        startChecking();
+      } else if (ranOut) {
+        // A warning was showing. It stays until everything has answered.
+        failed('pulse');
+        pulseReadFailed = true;
+      }
+      if (lastPulse) renderVitals(lastPulse);
+    }
+
+    // What the page can stand on now. `due`: some of it ran out. It is then
+    // being checked, or the journal can't be reached, or it answers and doesn't
+    // say.
+    function statusNow() {
+      const now = Date.now();
+      const workCurrent = Boolean(heldWorkCurrent && heldWorkSnapshot
+        && now - heldWorkSnapshot.observedAt < 30000);
+      const workGrace = !queuedWorkAuthoritySeen && now - pageLoadedAt < 15000;
+      const workDue = !workCurrent && !workGrace;
+      const due = pulseReadFailed || workDue || pulseIsOld();
+      const isChecking = due && checkingLeft() > 0;
+      return {
+        workCurrent, workDue, due, checking: isChecking, stands: isChecking && checking.stands,
+        unreachable: due && !isChecking && window.appEvents?.linkLost?.() === true,
+      };
+    }
+
+    // Everything on the status has been said again since the reader came back.
+    function settleChecking() {
+      if (!checking || checking.since === null || statusNow().due) return;
+      if (heldWorkSnapshot?.observedAt >= checking.since) stopChecking();
+    }
+
     function logError(error, context) {
       if (typeof window.logError === 'function') {
         window.logError(error, { context });
@@ -620,6 +737,13 @@
       }
     }
 
+    // The names shelf is opened after it is drawn, so that an unchanged card is
+    // still left alone.
+    function openMentions() {
+      const shelf = mentionsOpen && surface?.querySelector?.('[data-mentions-shelf]');
+      if (shelf) shelf.open = true;
+    }
+
     function replaceHomeSurface(name, html, previousNames) {
       if (!surface || typeof surface.querySelector !== 'function') return;
       const current = surface.querySelector('[data-home-surface="' + name + '"]');
@@ -632,6 +756,7 @@
           current.remove();
         }
         keepGettingStartedFirst();
+        openMentions();
         place?.check();
         return;
       }
@@ -647,6 +772,7 @@
         surface.insertAdjacentHTML('beforeend', html);
       }
       keepGettingStartedFirst();
+      openMentions();
       place?.check();
     }
 
@@ -704,6 +830,7 @@
 
     function dayHasMaterial(pulse) {
       if (Number(pulse?.segment_count || 0) > 0) return true;
+      if (typeof pulse?.narrative_content === 'string' && pulse.narrative_content.trim()) return true;
       return Array.isArray(pulse?.activities) && pulse.activities.length > 0;
     }
 
@@ -757,18 +884,16 @@
         window.solShellChrome.setHomeBadgeDelta(null);
         return;
       }
-      const workCurrent = heldWorkCurrent && heldWorkSnapshot
-        && Date.now() - heldWorkSnapshot.observedAt < 30000;
+      const status = statusNow();
       const liveIssues = [];
-      if (workCurrent) {
+      if (status.workCurrent || status.stands) {
         crashedServiceIssues().forEach(function (issue) { liveIssues.push(issue); });
         heldWorkIssues().forEach(function (issue) { liveIssues.push(issue); });
       }
-      if (!pulseReadFailed) {
+      if (!pulseReadFailed || status.stands) {
         damagedVoiceIssues(pulse).forEach(function (issue) { liveIssues.push(issue); });
       }
-      const workGrace = !queuedWorkAuthoritySeen && Date.now() - pageLoadedAt < 15000;
-      const liveUncertain = Boolean(pulseReadFailed || (!workCurrent && !workGrace) || securityState === 'unconfirmed');
+      const liveUncertain = !status.checking && (status.due || securityState === 'unconfirmed');
       const severity = liveIssues.length === 0
         ? null
         : (liveIssues.some(function (issue) { return issue.severity === 'red'; }) ? 'red' : 'amber');
@@ -779,9 +904,63 @@
       });
     }
 
+    // The day card as a visit opens it: on yesterday until today has material,
+    // then on today, with its lists short. Only a full paint and a new day
+    // decide this. Going back opens it as it was left, if the day is the same.
+    function openAccount(data) {
+      briefingData = normalizeBriefingFromPulse(data);
+      const left = leftWith?.day === data.today ? leftWith : null;
+      leftWith = null;
+      paintedSide = left?.side || (dayHasMaterial(data) ? 'today' : 'yesterday');
+      selectedSide = paintedSide;
+      todayActivitiesExpanded = left?.today === true;
+      yesterdayActivitiesExpanded = left?.yesterday === true;
+      if (left) mentionsOpen = left.mentions === true;
+    }
+
+    // Once the card is on the page.
+    function settleAccount(data) {
+      // The next read leaves alone what it would only draw the same.
+      [['narrative', renderNarrativeHtml], ['activities', renderTodayHtml]].forEach(function ([part, html]) {
+        const container = accountPart(part);
+        if (container) drawnParts.set(container, html(data));
+      });
+      placeAccountZoneNote();
+      if (selectedSide === 'yesterday') syncYesterdayActivities();
+      overdue.delete('briefing'); // a card painted afresh shows no failure of it
+      refreshBriefing();
+    }
+
+    function accountPart(name) {
+      return surface?.querySelector?.('[data-account-part="' + name + '"]');
+    }
+
+    // The journal's day changed while the page was open. What the card showed
+    // is another day's now, so it starts over as a fresh visit would open it.
+    function dayTurned(data) {
+      return Boolean(lastPulse?.today && data.today && data.today !== lastPulse.today);
+    }
+
+    function startAccountOver(data) {
+      const hadFocus = document.getElementById('pulse-account')?.contains?.(document.activeElement);
+      openAccount(data);
+      replaceHomeSurface('account', renderAccountHtml(data), predecessors('account'));
+      settleAccount(data);
+      if (hadFocus) document.getElementById('pulse-account-tab-' + selectedSide)?.focus({ preventScroll: true });
+    }
+
+    // What the owner chose or opened, for coming back to this step.
+    function rememberStep(change) {
+      const id = stepId();
+      if (!id || !lastPulse) return;
+      const before = steps.get(id);
+      steps.delete(id);
+      steps.set(id, Object.assign({}, before?.day === lastPulse.today ? before : null, { day: lastPulse.today }, change));
+      while (steps.size > STEPS) steps.delete(steps.keys().next().value);
+    }
+
     // A full paint: the first read, a retry, or the journal leaving the welcome
-    // state. Only here is the day switch's opening side decided. It opens on
-    // yesterday until today has material, then on today.
+    // state.
     function renderPulse(data) {
       validatePulse(data);
       lastPulse = data;
@@ -791,10 +970,14 @@
       observeBackup(data);
       observeOriginalsTotal(data);
       renderLanguageNote(data);
-      briefingData = normalizeBriefingFromPulse(data);
       const welcome = data.home_state === 'welcome';
-      paintedSide = welcome ? null : (dayHasMaterial(data) ? 'today' : 'yesterday');
-      selectedSide = paintedSide;
+      if (welcome) {
+        briefingData = normalizeBriefingFromPulse(data);
+        paintedSide = null;
+        selectedSide = null;
+      } else {
+        openAccount(data);
+      }
       const awaitingOpen = Boolean(document.querySelector('#pulse-vitals [data-home-devices-awaiting]')?.open);
       const cards = [renderVitalsHtml(data, { awaitingOpen })];
       const shapeHtml = renderReadyToShapeHtml(data);
@@ -812,12 +995,10 @@
       cards.push(renderAccountHtml(data));
       cards.push(renderPairHtml(data));
       setSurfaceHtml(cards.join(''));
+      openMentions();
       syncHomePinOffer(data);
       syncHomeLiveBadge(data);
-      placeAccountZoneNote();
-      if (selectedSide === 'yesterday') syncYesterdayActivities();
-      overdue.delete('briefing'); // a page painted afresh shows no failure of it
-      refreshBriefing();
+      settleAccount(data);
       reportHomeReady('content');
     }
 
@@ -902,25 +1083,25 @@
       const baseIssues = (g.issues || []).concat(nightIssues).concat(damagedVoiceIssues(pulse));
       const crashed = crashedServiceIssues();
       const holds = heldWorkIssues();
-      const workCurrent = heldWorkCurrent && heldWorkSnapshot
-        && Date.now() - heldWorkSnapshot.observedAt < 30000;
-      const backupCurrent = !pulseReadFailed && pulse.backup?.available === true
+      const status = statusNow();
+      const workStands = status.workCurrent || status.stands;
+      const pulseStands = !pulseReadFailed || status.stands;
+      const backupCurrent = pulseStands && pulse.backup?.available === true
         && typeof pulse.backup.issue === 'boolean';
       const backupIssues = lastBackupIssue ? [lastBackupIssue] : [];
-      const current = (pulseReadFailed ? [] : baseIssues)
-        .concat(workCurrent ? crashed : [])
-        .concat(workCurrent ? holds : [])
+      const current = (pulseStands ? baseIssues : [])
+        .concat(workStands ? crashed : [])
+        .concat(workStands ? holds : [])
         .concat(backupCurrent ? backupIssues : []);
       const retained = issue => Object.assign({}, issue, { text: window.JournalI18n.render('journal.window.home.vitals.last.known', [['issue', String(issue.text)]]), severity: 'amber' });
-      g.issues = baseIssues.map(issue => pulseReadFailed ? retained(issue) : issue)
-        .concat(crashed.map(issue => workCurrent ? issue : retained(issue)))
-        .concat(holds.map(issue => workCurrent ? issue : retained(issue)))
+      g.issues = baseIssues.map(issue => pulseStands ? issue : retained(issue))
+        .concat(crashed.map(issue => workStands ? issue : retained(issue)))
+        .concat(holds.map(issue => workStands ? issue : retained(issue)))
         .concat(backupIssues.map(issue => backupCurrent ? issue : retained(issue)));
-      const notes = [];
+      let notes = [];
       const checked = at => at ? window.JournalI18n.render('journal.window.home.vitals.last.check.timestamp', [['checked_at', new Date(at).toLocaleString(window.JournalI18n.formatLocale)]]) : '';
       if (pulseReadFailed) notes.push({text: [window.JournalI18n.render('journal.window.home.text.service.status.is.unavailable'), checked(pulseObservedAt)].filter(Boolean).join(' '), href:'/app/health/'});
-      const workGrace = !queuedWorkAuthoritySeen && Date.now() - pageLoadedAt < 15000;
-      if (!workCurrent && !workGrace) notes.push({text: [window.JournalI18n.render('journal.window.home.text.queued.work.status.is.unavailable'), checked(heldWorkSnapshot?.observedAt)].filter(Boolean).join(' '), href:'/app/health/#processingHolds'});
+      if (status.workDue) notes.push({text: [window.JournalI18n.render('journal.window.home.text.queued.work.status.is.unavailable'), checked(heldWorkSnapshot?.observedAt)].filter(Boolean).join(' '), href:'/app/health/#processingHolds'});
       const backupUnavailable = !backupCurrent && (pulse.backup || backupObservedAt);
       if (backupUnavailable) notes.push({text: [window.JournalI18n.render('journal.window.home.text.backup.status.is.unavailable'), checked(backupObservedAt)].filter(Boolean).join(' '), href:'/app/health/#backup'});
       const securityUnconfirmed = securityState === 'unconfirmed';
@@ -930,15 +1111,34 @@
           href: '/app/health/#healthSystemDetails',
         });
       }
+      // One cause is one line. What can't be checked is only said by itself once
+      // the journal answers and still doesn't say.
+      if (status.checking || status.unreachable) notes = [];
+      if (status.unreachable) {
+        const at = Math.max(pulseObservedAt || 0, heldWorkSnapshot?.observedAt || 0);
+        g.last_reached = at ? window.JournalFormat.timestamp(at) : '';
+      }
       if (current.length) {
         g.verdict = 'attention';
         g.severity = current.some(issue => issue.severity === 'red') ? 'red' : 'amber';
         g.headline = window.JournalI18n.render('journal.window.home.health.attention.count', [['quantity', window.JournalI18n.cardinalQuantity(g.issues.length)], ['count', String(g.issues.length)]]);
+      } else if (status.checking) {
+        g.verdict = 'checking';
+        g.severity = 'neutral';
+        g.headline = window.JournalI18n.render('journal.window.agents.status.text.checking');
+        g.last_observation = null;
+        g.cta = null;
+      } else if (status.unreachable) {
+        g.verdict = 'unreachable';
+        g.severity = 'amber';
+        g.headline = window.JournalI18n.render('journal.window.network.status.offline');
+        g.last_observation = null;
+        g.cta = null;
       } else if (notes.length) {
         g.verdict = 'unavailable';
         g.severity = 'amber';
         g.headline = pulseReadFailed ? window.JournalI18n.render('journal.window.home.window.explanation.service.status.is.unavailable.right.now')
-          : (!workCurrent && !workGrace) ? window.JournalI18n.render('journal.window.home.window.explanation.queued.work.status.is.unavailable.right')
+          : status.workDue ? window.JournalI18n.render('journal.window.home.window.explanation.queued.work.status.is.unavailable.right')
           : backupUnavailable ? window.JournalI18n.render('journal.window.home.window.explanation.backup.status.is.unavailable.right.now')
           : window.JournalI18n.render('journal.window.home.status.headline.uncertain');
         g.last_observation = null;
@@ -1437,6 +1637,9 @@
         + '<div class="pulse-vitals-item"><span class="pulse-vitals-dot ' + esc(severity) + `" aria-hidden="true"></span>`
         + '<span class="pulse-vitals-verdict ' + esc(severity) + '" id="pulse-status-headline">'
         + esc(g.headline || '') + '</span></div>';
+      if (g.last_reached) {
+        html += `<div class="pulse-vitals-sep"></div><div class="pulse-vitals-item">${window.JournalI18n.renderHtml('journal.window.home.vitals.last.reached.timestamp', [['last_reached_at', g.last_reached]])}</div>`;
+      }
       if (!hasCaptureHealth) {
         if (!g.issues?.length && g.last_observation) {
           html += `<div class="pulse-vitals-sep"></div><div class="pulse-vitals-item">${window.JournalI18n.renderHtml('journal.window.home.vitals.last.reached.timestamp', [['last_reached_at', g.last_observation]])}</div>`;
@@ -1556,6 +1759,7 @@
 
     function renderVitals(pulse) {
       validatePulse(pulse);
+      settleChecking();
       const current = document.getElementById('pulse-vitals');
       const awaitingOpen = Boolean(current?.querySelector('[data-home-devices-awaiting]')?.open);
       const active = document.activeElement;
@@ -2306,16 +2510,16 @@
           + narrativeScope(pulse)
           + '</div>';
       }
-      const empty = Number(pulse.segment_count || 0) > 0
-        ? window.JournalI18n.render('journal.window.home.window.explanation.analysis.will.be.available.after.the')
-        : window.JournalI18n.render('journal.window.home.window.explanation.no.narrative.yet.one.will.appear');
+      const empty = window.JournalI18n.render(Array.isArray(pulse.activities) && pulse.activities.length
+        ? 'journal.window.home.today.summary.not.written.yet'
+        : 'journal.window.home.today.nothing.written.yet');
       return '<div class="pulse-narrative" id="pulse-narrative">'
         + '<div class="pulse-narrative-empty">' + esc(empty) + '</div>'
         + '</div>';
     }
 
     function renderNarrative(pulse) {
-      replaceAccountContent(surface?.querySelector?.('[data-account-part="narrative"]'), renderNarrativeHtml(pulse));
+      replaceAccountContent(accountPart('narrative'), renderNarrativeHtml(pulse));
     }
 
     function renderWeeklyReflectionHtml(pulse) {
@@ -2415,12 +2619,9 @@
         + '<a class="pulse-today-exp-link" href="/app/experiences/">'
         + window.JournalI18n.renderHtml('journal.window.home.action.open.experiences')
         + '</a></div>';
+      // The story above already says what there is so far.
       if (!activities.length) {
-        return '<div class="pulse-today" id="pulse-today">'
-          + `<div class="pulse-narrative-empty">${window.JournalI18n.renderHtml('journal.window.home.visible.text.no.recent.activity.yet.today')}</div>`
-          + allActivities
-          + todayExpNote
-          + '</div>';
+        return '<div class="pulse-today" id="pulse-today">' + todayExpNote + '</div>';
       }
       let html = '<div class="pulse-today" id="pulse-today">';
       if (activities.length) {
@@ -2492,7 +2693,7 @@
     }
 
     function renderToday(pulse) {
-      replaceAccountContent(surface?.querySelector?.('[data-account-part="activities"]'), renderTodayHtml(pulse));
+      replaceAccountContent(accountPart('activities'), renderTodayHtml(pulse));
     }
 
     // Replace part of the account card in place. Focus that was inside it goes
@@ -2758,7 +2959,7 @@
         // The summary says how many rows the disclosure holds, so it stays useful
         // as the only shelf on the card rather than restating the section. G1-28.
         const mentionSummary = window.JournalI18n.render('journal.window.home.connections.mentions.count', [['quantity', window.JournalI18n.cardinalQuantity(mentionRows.length)], ['count', String(mentionRows.length)]]);
-        html += '<details class="pulse-connections-shelf"><summary>' + esc(mentionSummary) + '</summary><div class="pulse-connections-list" data-place-list="mentions">'
+        html += '<details class="pulse-connections-shelf" data-mentions-shelf><summary>' + esc(mentionSummary) + '</summary><div class="pulse-connections-list" data-place-list="mentions">'
           + mentionRows.map(neighbor => connectionRowHtml(neighbor, connections)).join('') + '</div></details>';
       }
       const rendered = relationshipItems.length + attendanceItems.length + calendarItems.length + mentionRows.length;
@@ -3116,9 +3317,13 @@
     }
 
     // The welcome page has no account to update in place: once the journal
-    // has something to show, the page is painted afresh.
-    function leavesWelcome(data) {
-      return lastPulse?.home_state === 'welcome' && data.home_state !== 'welcome';
+    // has something to show, the page is painted afresh. So it is when a new
+    // day in a journal's first week begins with nothing to show.
+    function paintsAfresh(data) {
+      if (!lastPulse) return true;
+      const was = lastPulse.home_state === 'welcome';
+      const is = data.home_state === 'welcome';
+      return was ? !is : is && dayTurned(data);
     }
 
     // The originals list's item total, for the waiting list's originals row.
@@ -3147,7 +3352,8 @@
           if (read < pulseAppliedVersion) return;
           pulseAppliedVersion = read;
           validatePulse(data);
-          if (!lastPulse || leavesWelcome(data)) { renderPulse(data); return; }
+          if (paintsAfresh(data)) { renderPulse(data); return; }
+          const turned = dayTurned(data);
           lastPulse = Object.assign({}, lastPulse || {}, data);
           confirmed('pulse');
           pulseReadFailed = false;
@@ -3155,6 +3361,7 @@
           observeBackup(data);
           observeOriginalsTotal(data);
           renderLanguageNote(data);
+          if (turned && data.home_state !== 'welcome') startAccountOver(data);
           renderPair(data);
           renderVitals(data);
           clearPulseRefreshError('pulse-vitals');
@@ -3201,15 +3408,18 @@
       return readPulse()
         .then(function (data) {
           validatePulse(data);
+          const turned = dayTurned(data);
           // A newer vitals read does not paint the narrative. Keep this
           // refresher's own result even when its health evidence was superseded.
-          if (lastPulse && !leavesWelcome(data)) {
+          // The story and the list under it come from the same read.
+          if (!paintsAfresh(data) && !turned) {
             renderNarrative(data);
+            renderToday(data);
             clearPulseRefreshError('pulse-narrative');
           }
           if (read < pulseAppliedVersion) return;
           pulseAppliedVersion = read;
-          if (!lastPulse || leavesWelcome(data)) { renderPulse(data); return; }
+          if (paintsAfresh(data)) { renderPulse(data); return; }
           lastPulse = Object.assign({}, lastPulse || {}, data);
           confirmed('pulse');
           pulseReadFailed = false;
@@ -3217,6 +3427,7 @@
           observeBackup(data);
           observeOriginalsTotal(data);
           renderLanguageNote(data);
+          if (turned && data.home_state !== 'welcome') startAccountOver(data);
           renderVitals(data);
           renderPair(data);
           clearPulseRefreshError('pulse-vitals');
@@ -3311,13 +3522,14 @@
       const tab = closest(target, '[data-account-tab]');
       if (tab) {
         event.preventDefault();
-        selectAccountSide(tab.dataset.accountTab, false);
+        chooseSide(tab.dataset.accountTab, false);
         return;
       }
       const showAll = closest(target, '[data-activities-show-all]');
       if (showAll) {
         event.preventDefault();
         todayActivitiesExpanded = true;
+        rememberStep({ side: selectedSide, today: true });
         if (lastPulse) renderToday(lastPulse);
         return;
       }
@@ -3325,6 +3537,7 @@
       if (showAllYesterday) {
         event.preventDefault();
         yesterdayActivitiesExpanded = true;
+        rememberStep({ side: selectedSide, yesterday: true });
         // The button goes with the press. Its focus must not pass to the day
         // tabs, where an arrow key changes the day instead of scrolling.
         showAllYesterday.blur();
@@ -3374,13 +3587,24 @@
       else if (event.key === 'End') next = ACCOUNT_SIDES[ACCOUNT_SIDES.length - 1];
       if (!next) return;
       event.preventDefault();
-      selectAccountSide(next, true);
+      chooseSide(next, true);
+    }
+
+    function chooseSide(side, moveFocus) {
+      selectAccountSide(side, moveFocus);
+      rememberStep({ side: selectedSide });
     }
 
     function wireInteractions() {
       if (interactionsWired || !root) return;
       root.addEventListener('click', handleDashboardClick);
       root.addEventListener('keydown', handleDashboardKeydown);
+      // An opened list says so without bubbling.
+      root.addEventListener('toggle', function (event) {
+        if (!event.target?.matches?.('[data-mentions-shelf]')) return;
+        mentionsOpen = event.target.open;
+        rememberStep({ mentions: mentionsOpen });
+      }, true);
       interactionsWired = true;
     }
 
@@ -3586,6 +3810,13 @@
         }
         recover(state);
       });
+      // The link coming back is the journal answering: what ran out meanwhile is
+      // checked before anything is said of it.
+      const stopLink = window.appEvents.onLink?.(function (lost) {
+        if (!lost) startChecking(!statusNow().due);
+        if (lastPulse) renderVitals(lastPulse);
+      });
+      if (stopLink) ctx.onDispose(stopLink);
       ctx.listen('supervisor', receiveSupervisorStatus);
       ctx.listen('observe', function (msg) {
         if (msg.event === 'observed') refreshVitalsAfterInFlight();
@@ -3905,8 +4136,13 @@
       window.solShellChrome?.setHomeBadgeDelta?.(null);
     });
 
+    ['sol-host-state', 'sol-dashboard-pin-needed', 'sol-dashboard-unlocked'].forEach(function (type) {
+      ctx.on(window, type, viewChanged);
+    });
+
     ctx.on(document, 'visibilitychange', function () {
       reachChanged();
+      viewChanged();
       if (isFirstPage && !firstMinutesClosed) {
         readAgents();
       }

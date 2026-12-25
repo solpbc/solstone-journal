@@ -2347,8 +2347,6 @@ journal.window.home.visible.text.no.direct.connections.yet = တိုက်ရ�
 
 journal.window.home.visible.text.no.named.connections.yet = အမည်ပါသည့် ဆက်စပ်မှု မရှိသေးပါ။
 
-journal.window.home.visible.text.no.recent.activity.yet.today = ယနေ့ လတ်တလော လုပ်ဆောင်ချက် မရှိသေးပါ။
-
 journal.window.home.visible.text.no.speech.was.found.in.the = စကားသံ မတွေ့သည့် အပိုင်း၏ အချိန် —
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = မနေ့က အကြောင်း ရေးစရာ ဘာမှ မရှိပါ။
@@ -2571,8 +2569,6 @@ journal.window.home.week.unreadable.with.year = { $year } ခုနှစ်{ $s
 
 journal.window.home.welcome.first.week.framing = ဂျာနယ်တွင် သိမ်းထားသမျှ အများစုသည် တစ်ပတ်ခန့်ကြာမှ အသုံးဝင်လာသည်။ ဂျာနယ်တွင် ရက်အလုံအလောက် ရှိလာမှ ထပ်တလဲလဲ ဖြစ်နေသည့် ပုံစံများကို ပြနိုင်သည်။ ယခု လုပ်ဆောင်နေပြီဖြစ်သည့် အရာများမှာ အောက်ပါအတိုင်း —
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = နောက်တစ်ကြိမ် စီမံလုပ်ဆောင်ပြီးလျှင် သုံးသပ်ချက် ရမည်။
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = လောလောဆယ် အရန်မိတ္တူ အခြေအနေ မရနိုင်ပါ။
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = စဉ်းစားမှု မည်သည့်နေရာတွင် လုပ်မည်ကို ရွေးပါ
@@ -2590,8 +2586,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = စက်တွင်း စဉ်းစားမှု စီစဉ်သတ်မှတ်ခြင်း အပြီးသတ်
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = ကိုယ်ပိုင်မော်ဒယ် စီစဉ်သတ်မှတ်ခြင်း အပြီးသတ်
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ရေးထားသည့် အကြောင်း မရှိသေးပါ။ အသံအချို့ ဂျာနယ်ထဲ ရောက်ပြီးနောက် ဤနေရာတွင် ပေါ်လာမည်။
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = တန်းစီ စောင့်နေသည့် အလုပ်များ၏ အခြေအနေကို ယခု မရနိုင်ပါ။
 

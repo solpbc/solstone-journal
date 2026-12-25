@@ -2556,8 +2556,6 @@ journal.window.home.visible.text.no.direct.connections.yet = నేరుగా 
 
 journal.window.home.visible.text.no.named.connections.yet = పేరున్న కనెక్షన్‌లు ఇంకా లేవు.
 
-journal.window.home.visible.text.no.recent.activity.yet.today = ఈ రోజు ఇటీవలి కార్యకలాపాలేవీ లేవు.
-
 journal.window.home.visible.text.no.speech.was.found.in.the = మాటలు గుర్తించని సెగ్మెంట్ సమయం:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = నిన్న నుండి రాయడానికి ఏమీ లేదు.
@@ -2784,8 +2782,6 @@ journal.window.home.week.unreadable.with.year = { $day }{ $slot1 }{ $month }{ $s
 
 journal.window.home.welcome.first.week.framing = మీ జర్నల్‌లో ఉన్న వాటిలో చాలా వరకు దాదాపు వారం తర్వాత ఉపయోగపడతాయి. అప్పటికి మీ రోజుల్లో ఏది మళ్లీ మళ్లీ జరుగుతుందో చూపించడానికి సరిపడా సమాచారం ఉంటుంది. ప్రస్తుతానికి జరుగుతున్నవి ఇవి:
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = తర్వాతి ప్రాసెసింగ్ చక్రం తర్వాత విశ్లేషణ అందుబాటులో ఉంటుంది.
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = బ్యాకప్ స్థితి ఇప్పుడు అందుబాటులో లేదు.
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = ఆలోచన ఎక్కడ జరుగుతుందో ఎంచుకోండి
@@ -2803,8 +2799,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = లోకల్ ఆలోచన సెటప్ పూర్తి చేయండి
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = మీ సొంత మోడల్ సెటప్ పూర్తి చేయండి
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ఇంకా కథనం లేదు. కొంత ఆడియో మీ జర్నల్‌కు చేరాక ఒకటి కనిపిస్తుంది.
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = వరుసలో ఉన్న పనుల స్థితి ప్రస్తుతం అందుబాటులో లేదు.
 

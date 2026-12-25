@@ -2529,8 +2529,6 @@ journal.window.home.visible.text.no.direct.connections.yet = अभी कोई
 
 journal.window.home.visible.text.no.named.connections.yet = अभी किसी संबंध का नाम नहीं है।
 
-journal.window.home.visible.text.no.recent.activity.yet.today = आज अभी कोई हाल की गतिविधि नहीं है।
-
 journal.window.home.visible.text.no.speech.was.found.in.the = इस समय वाले खंड में बोली नहीं मिली:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = बीते कल के बारे में लिखने के लिए कुछ नहीं है।
@@ -2756,8 +2754,6 @@ journal.window.home.week.unreadable.with.year = { $day }{ $slot1 }{ $month }{ $s
 
 journal.window.home.welcome.first.week.framing = आपका जर्नल जो कुछ रखता है, उसमें से ज़्यादातर करीब एक हफ़्ते बाद काम आने लगता है। तब तक जर्नल के पास आपके इतने दिनों की जानकारी होती है कि वह पैटर्न दिखा सके। अभी यह हो रहा है:
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = अगली बार प्रोसेसिंग होने के बाद विश्लेषण उपलब्ध होगा।
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = बैकअप की स्थिति अभी उपलब्ध नहीं है।
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = चुनें कि विश्लेषण कहाँ हो
@@ -2775,8 +2771,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = स्थानीय विश्लेषण का सेटअप पूरा करें
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = अपने मॉडल का सेटअप पूरा करें
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = अभी दिन का ब्यौरा नहीं है। आपके जर्नल में कुछ ऑडियो आने के बाद यह दिखेगा।
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = कतार में मौजूद काम की स्थिति अभी उपलब्ध नहीं है।
 

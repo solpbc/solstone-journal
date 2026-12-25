@@ -63,16 +63,17 @@ assert(!rows[3].includes('pulse-activity-source'), rows[3]);
 assert(html.includes('href="/app/activities/" data-copy-key="home-today-link"'));
 
 const emptyHtml = renderTodayHtml({});
-assert(emptyHtml.includes('href="/app/activities/" data-copy-key="home-today-link"'));
+assert(!emptyHtml.includes('home-today-link'), 'no link to a list with nothing in it');
 
 assert.strictEqual(PULSE_URL, '/app/home/api/pulse');
 assert.strictEqual(BRIEFING_URL, '/app/home/api/briefing');
 const demo = mount('#today=2025-10-22T15:30');
 assert.strictEqual(demo.PULSE_URL, PULSE_URL + '?today=2025-10-22T15:30');
 assert.strictEqual(demo.BRIEFING_URL, BRIEFING_URL + '?today=2025-10-22T15:30');
-assert(demo.renderTodayHtml({ today: '20251022', now: '2025-10-22T15:30:00.000000' })
+const walk = [{ id: 'a', facet: 'work', description: 'a walk' }];
+assert(demo.renderTodayHtml({ today: '20251022', now: '2025-10-22T15:30:00.000000', activities: walk })
   .includes('href="/app/activities/20251022"'));
-assert(demo.renderTodayHtml({ today: '20261117', now: '2026-11-17T15:30:00.000000' })
+assert(demo.renderTodayHtml({ today: '20261117', now: '2026-11-17T15:30:00.000000', activities: walk })
   .includes('href="/app/activities/"'));
 assert.strictEqual(mount('#today=bad').PULSE_URL, PULSE_URL);
 

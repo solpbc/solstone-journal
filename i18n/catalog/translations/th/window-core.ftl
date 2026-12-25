@@ -2346,8 +2346,6 @@ journal.window.home.visible.text.no.direct.connections.yet = ยังไม่�
 
 journal.window.home.visible.text.no.named.connections.yet = ยังไม่มีความเชื่อมโยงที่ระบุชื่อ
 
-journal.window.home.visible.text.no.recent.activity.yet.today = วันนี้ยังไม่มีกิจกรรมล่าสุด
-
 journal.window.home.visible.text.no.speech.was.found.in.the = ไม่พบเสียงพูดในช่วงตั้งแต่
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = ไม่มีข้อมูลจากเมื่อวานให้เขียนสรุป
@@ -2570,8 +2568,6 @@ journal.window.home.week.unreadable.with.year = อ่านสัปดาห�
 
 journal.window.home.welcome.first.week.framing = ข้อมูลส่วนใหญ่ที่ journal ของคุณเก็บไว้จะเริ่มมีประโยชน์หลังผ่านไปประมาณหนึ่งสัปดาห์ เมื่อมีข้อมูลมากพอให้เห็นรูปแบบของแต่ละวัน ตอนนี้มีสิ่งเหล่านี้เกิดขึ้นแล้ว:
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = ผลวิเคราะห์จะพร้อมหลังการประมวลผลรอบถัดไป
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = ตอนนี้ไม่มีข้อมูลสถานะการสำรองข้อมูล
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = เลือกว่าจะให้การคิดทำงานที่ไหน
@@ -2589,8 +2585,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = ตั้งค่าการคิดบนเครื่องให้เสร็จ
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = ตั้งค่าโมเดลของคุณเองให้เสร็จ
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ยังไม่มีเรื่องราว เรื่องราวจะแสดงหลังมีเสียงส่งเข้า journal ของคุณ
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = ตอนนี้ไม่มีข้อมูลสถานะงานในคิว
 

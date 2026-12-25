@@ -669,7 +669,7 @@ a.pulse-device-chip--failing {
   color: var(--ink-faint);
 }
 
-.pulse-account-meta .pulse-tell-more { margin-top: 0; }
+.pulse-account-meta .pulse-tell-more { margin-block: 0; }
 
 .pulse-account .pulse-activity { text-decoration: none; }
 .pulse-account .pulse-activity:hover .pulse-activity-text { text-decoration: underline; }
@@ -986,7 +986,6 @@ a.pulse-device-chip--failing {
 }
 
 .pulse-connections-more {
-  margin-left: 0.5rem;
   white-space: nowrap;
   /* It can sit inside the italic coverage note; the way out reads upright. */
   font-style: normal;
@@ -1022,6 +1021,31 @@ a.pulse-device-chip--failing {
 .pulse-activity-text {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Times take the width of the longest one, so marks and words line up down the
+   list. A row with no mark leaves that column at nothing. */
+@supports (grid-template-columns: subgrid) {
+  .pulse-activities {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .pulse-activity {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    column-gap: 0;
+  }
+
+  .pulse-activity-time,
+  .pulse-activity .facet-mark {
+    margin-inline-end: 0.5rem;
+  }
+
+  .pulse-activity-text {
+    grid-column: 3;
+  }
 }
 
 .pulse-activity-source {
@@ -1630,6 +1654,15 @@ a.pulse-device-chip--failing {
   border-top: 1px solid var(--hairline);
   font-size: 0.82rem;
   color: var(--ink-soft);
+}
+/* With no list above it there is nothing to rule it off from. */
+.pulse-today-exp-note:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.pulse-yesterday-more {
+  font-size: 0.82rem;
 }
 .pulse-today-exp-link,
 .pulse-yesterday-more {

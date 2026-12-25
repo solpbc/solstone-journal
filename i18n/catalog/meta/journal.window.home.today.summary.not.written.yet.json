@@ -1,0 +1,16 @@
+{
+  "description": "Shown on Today where the written account goes, until the first one is written, when activities from today are already listed under it.",
+  "context": "Journal window, home view. Shown on Today where the written account goes, until the first one is written, when activities from today are already listed under it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e5006e24db2cf16dede073d0519c1de1f3c81204d448aef9635ed077078db413",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

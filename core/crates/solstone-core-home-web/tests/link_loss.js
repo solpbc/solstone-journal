@@ -22,6 +22,7 @@ const interval = /\n {2}visibleInterval\(fn, ms,[\s\S]*?\n {2}\},\n/.exec(
 const source = fs.readFileSync(path.join(manifestDir, 'assets/home.js'), 'utf8').replace(EXPORT_ANCHOR, `
   window.__home = { wireRealtime, refreshVitals, refreshBriefing, readFirstMinutes, readAgents, refreshNoticeUnread, keepPlace, holdPlace: (root) => keepPlace(ctx, root),
     glance: () => { const { glance, notes } = homeHealthGlance(lastPulse); return { verdict: glance.verdict, notes: notes.length }; },
+    status: () => homeHealthGlance(lastPulse).glance,
     issues: () => homeHealthGlance(lastPulse).glance.issues.map((issue) => issue.text),
     setSurface: (value) => { surface = value; }, onFirstPage: () => { isFirstPage = true; },
     state: () => ({ briefing: briefingData?.sections?.yesterday ?? null, pulse: lastPulse, firstMinutes: firstMinutesPayload,
@@ -39,7 +40,7 @@ const briefing = (text) => ({ exists: true, phase: 'ready', sections: { yesterda
 const status = (extra = {}) => ({ event: 'status', services: [], crashed: [], tasks: [], recent_tasks: [], held: [], queues: {}, ...extra });
 
 // `polls`: what the page reads by the clock runs too, not only on a return.
-function makeHome({ outcomes = true, deaf = false, polls = false } = {}) {
+function makeHome({ outcomes = true, deaf = false, polls = false, offScreen = false } = {}) {
   let now = 1_800_000_000_000;
   let timerId = 0;
   const timers = new Map();
@@ -101,7 +102,7 @@ function makeHome({ outcomes = true, deaf = false, polls = false } = {}) {
   const window = {
     document, console: { ...console, warn() {}, error() {}, debug() {} }, Date: Clock,
     location: { href: `${ORIGIN}/app/home/`, origin: ORIGIN, pathname: '/app/home/', search: '', hash: '' },
-    addEventListener(type, fn) { winListeners.add(fn); winTypes.set(fn, type); }, removeEventListener(type, fn) { winListeners.delete(fn); },
+    addEventListener(type, fn) { winListeners.add(fn); winTypes.set(fn, [...(winTypes.get(fn) || []), type]); }, removeEventListener(type, fn) { winListeners.delete(fn); },
     createViewReady: () => () => {},
     setTimeout(fn, ms = 0) { timerId += 1; timers.set(timerId, { fn, due: now + ms }); return timerId; },
     clearTimeout(id) { timers.delete(id); },
@@ -113,6 +114,7 @@ function makeHome({ outcomes = true, deaf = false, polls = false } = {}) {
       return id;
     },
     clearInterval(id) { timers.delete(id); },
+    JournalFormat: { timestamp: (at) => `time ${at}`, dayFull: (day) => day, day: (day) => day, time: (at) => at },
     SurfaceState: { error: ({ heading, retry }) => `[error ${heading}]${retry ? '[try again]' : ''}`, serverMessageFrom: () => '' },
     appEvents: {
       listen(tract, fn) { (tracts[tract] = tracts[tract] || []).push(fn); return () => {}; },
@@ -138,6 +140,7 @@ function makeHome({ outcomes = true, deaf = false, polls = false } = {}) {
     },
   };
   Object.assign(window, { window, Response, Headers, URL, AbortController, AbortSignal, DOMException, ReadableStream, TextDecoder });
+  if (offScreen) window.solDashboardHost = { onScreen: false, preparing: true, sending: () => 0 };
   document.defaultView = window;
   vm.createContext(window);
   // Retries wait exactly 1 s and 3 s, and a lost request fails with the page's own TypeError.
@@ -168,7 +171,7 @@ function makeHome({ outcomes = true, deaf = false, polls = false } = {}) {
     async send(tract, message) { (tracts[tract] || []).forEach((fn) => fn({ tract, ...message })); await flush(); },
     async stream(up) { connection.forEach((fn) => fn({ connected: up, state: up ? 'connected' : 'disconnected' })); await flush(); },
     async link(up) { linkLost = !up; linkListeners.forEach((fn) => fn(linkLost)); await flush(); },
-    async tell(type) { [...winListeners].filter((fn) => winTypes.get(fn) === type).forEach((fn) => fn({ type, persisted: true })); await flush(); },
+    async tell(type) { [...winListeners].filter((fn) => winTypes.get(fn).includes(type)).forEach((fn) => fn({ type, persisted: true })); await flush(); },
     async lock() { window.solDashboardLock = { covered: true }; await page.tell('sol-dashboard-pin-needed'); },
     async unlock() { window.solDashboardLock = { covered: false }; await page.tell('sol-dashboard-unlocked'); },
     async show(visible) { document.hidden = !visible; (docListeners.visibilitychange || []).forEach((fn) => fn()); await flush(); },
@@ -225,6 +228,15 @@ const quiet = (page, why) => {
 const quietly = (page, why) => {
   assert.strictEqual(page.state().briefing, 'confirmed', why);
   assert.ok(page.problem() === null, why);
+};
+const answerPulse = async (page) => {
+  page.of(PULSE).filter((call) => call.open).forEach((call) => call.ok(pulse()));
+  await flush();
+};
+const checking = (page, why) => {
+  assert.deepStrictEqual({ ...page.glance() }, { verdict: 'checking', notes: 0 }, why);
+  const { severity, headline } = page.home.status();
+  assert.deepStrictEqual([severity, headline], ['neutral', 'checking…'], why);
 };
 const said = (page, notes, why) => assert.deepStrictEqual({ ...page.glance() }, { verdict: 'unavailable', notes }, why);
 
@@ -321,7 +333,7 @@ const cases = {
     await page.show(false);
     await page.pass(3 * 3600 * 1000);
     await page.show(true);
-    assert.strictEqual(page.glance().verdict, 'unavailable', 'a three hour old report is not current');
+    checking(page, 'a three hour old report is not current');
     assert.deepStrictEqual(page.warnings, [], 'the account waited');
     await page.passAnswering(4000, BRIEFING, (call) => call.ok(briefing('confirmed')));
     await page.pass(60000);
@@ -333,6 +345,204 @@ const cases = {
     await brief.pass(10000);
     await brief.show(true);
     quiet(brief, 'a short absence says nothing');
+  },
+  async 'coming back checks before anything is said of the journal'() {
+    const ways = {
+      'the page was hidden': [(page) => page.show(false), (page) => page.show(true)],
+      'the PIN was needed': [(page) => page.lock(), (page) => page.unlock()],
+      'its app went off screen': [
+        (page) => { page.window.solDashboardHost = { onScreen: false, sending: () => 0 }; return page.tell('sol-host-state'); },
+        (page) => { page.window.solDashboardHost = { onScreen: true, sending: () => 0 }; return page.tell('sol-host-state'); }],
+    };
+    for (const [way, [leave, back]] of Object.entries(ways)) {
+      const page = await settled();
+      const badges = [];
+      page.window.solShellChrome = { setHomeBadgeDelta: (badge) => badges.push(badge) };
+      await leave(page);
+      await page.pass(40000);
+      await back(page);
+      checking(page, `${way}: nothing has answered`);
+      await page.send('supervisor', status());
+      checking(page, `${way}: pulse is still the one from before`);
+      assert.deepStrictEqual(badges.filter((badge) => badge.uncertain), [], `${way}: nothing on the dock either`);
+      await answerPulse(page);
+      quiet(page, `${way}: both have answered`);
+      await page.pass(12000);
+      quiet(page, `${way}: and it is over`);
+    }
+  },
+  async 'a page an app had ready is checked when it is first shown'() {
+    // Its reads go out, and the stream waits until it is shown.
+    const page = makeHome({ offScreen: true });
+    page.home.refreshVitals();
+    await flush();
+    page.last(PULSE).ok(pulse());
+    await flush();
+    page.home.refreshBriefing();
+    await flush();
+    page.last(BRIEFING).ok(briefing('confirmed'));
+    await page.send('supervisor', status());
+    quiet(page, 'control: it has its first answers');
+    await page.pass(5 * 60 * 1000);
+    page.window.solDashboardHost = { onScreen: true, sending: () => 0 };
+    await page.tell('sol-host-state');
+    checking(page, 'five minutes old');
+    await page.stream(true);
+    await page.send('supervisor', status());
+    await answerPulse(page);
+    quiet(page, 'answered');
+  },
+  async 'checking ends after ten seconds of looking, and the warning then stays until it is answered'() {
+    const page = await settled();
+    await page.show(false);
+    await page.pass(40000);
+    await page.show(true);
+    await page.pass(9500);
+    checking(page, 'inside its time');
+    await page.pass(1000);
+    said(page, 2, 'ten seconds without an answer');
+    await page.show(false);
+    await page.pass(60000);
+    await page.show(true);
+    said(page, 2, 'looking in again does not take it back');
+    await answerPulse(page);
+    said(page, 1, 'pulse has answered, queued work has not');
+    await page.send('supervisor', status());
+    await answerPulse(page);
+    quiet(page, 'both have');
+
+    const looks = await settled();
+    await looks.show(false);
+    await looks.pass(40000);
+    for (const seconds of [4, 8]) {
+      await looks.show(true);
+      await looks.pass(4000);
+      checking(looks, `${seconds} s in all`);
+      await looks.show(false);
+      await looks.pass(5000);
+    }
+    await looks.show(true);
+    await looks.pass(2500);
+    said(looks, 2, 'short looks add up');
+  },
+  async 'a warning that was showing stays until everything has answered'() {
+    const page = await settled();
+    await page.passAnswering(31000, PULSE, (call) => call.ok(pulse()));
+    said(page, 1, 'queued work');
+    await page.show(false);
+    await page.pass(60000);
+    await page.show(true);
+    said(page, 2, 'pulse is from before too');
+    await page.send('supervisor', status());
+    said(page, 1, 'so queued work alone does not make it ready');
+    await answerPulse(page);
+    quiet(page, 'both have answered');
+  },
+  async 'a problem that was showing stays while it is checked'() {
+    const page = await settled();
+    const badges = [];
+    page.window.solShellChrome = { setHomeBadgeDelta: (badge) => badges.push(badge) };
+    await page.send('supervisor', status({ crashed: [{ name: 'convey', phase: 'stopped' }] }));
+    assert.strictEqual(page.glance().verdict, 'attention', 'control');
+    const { headline } = page.home.status();
+    const issues = Array.from(page.home.issues());
+    const before = { ...badges.at(-1) };
+    await page.show(false);
+    await page.pass(40000);
+    await page.show(true);
+    assert.strictEqual(page.glance().verdict, 'attention');
+    assert.strictEqual(page.home.status().headline, headline);
+    assert.deepStrictEqual(Array.from(page.home.issues()), issues, 'in the same words');
+    assert.deepStrictEqual({ ...badges.at(-1) }, before, 'and on the dock');
+    await page.send('supervisor', status());
+    await answerPulse(page);
+    quiet(page, 'it is over');
+  },
+  async 'a problem that was only the last known stays that when the link comes back'() {
+    const page = await settled();
+    await page.send('supervisor', status({ crashed: [{ name: 'convey', phase: 'stopped' }] }));
+    const [current] = page.home.issues();
+    await page.stream(false);
+    await page.link(false);
+    await page.pass(2 * 60 * 60 * 1000);
+    const [known] = page.home.issues();
+    assert.notStrictEqual(known, current, 'control: it is said as the last known');
+    const badges = [];
+    page.window.solShellChrome = { setHomeBadgeDelta: (badge) => badges.push(badge) };
+    await page.link(true);
+    await page.stream(true);
+    checking(page, 'nothing has answered');
+    assert.deepStrictEqual(Array.from(page.home.issues()), [known]);
+    assert.deepStrictEqual(badges.filter((badge) => badge.count || badge.issues || badge.uncertain), [], 'nor on the dock');
+    await page.send('supervisor', status({ crashed: [{ name: 'convey', phase: 'stopped' }] }));
+    await answerPulse(page);
+    assert.strictEqual(page.glance().verdict, 'attention', 'until it is reported again');
+  },
+  async 'a link that comes back just in time is checked too'() {
+    const page = await settled();
+    await page.stream(false);
+    await page.link(false);
+    await page.pass(26000);
+    await page.link(true);
+    await page.stream(true);
+    await answerPulse(page);
+    await page.pass(5000);
+    checking(page, 'the last report ran out a moment later');
+    await page.send('supervisor', status());
+    await answerPulse(page);
+    quiet(page, 'answered');
+  },
+  async 'a report that stops while someone is looking is said at once'() {
+    const page = await settled();
+    await page.show(false);
+    await page.show(true);
+    await page.send('supervisor', status());
+    await answerPulse(page);
+    await page.passAnswering(29000, PULSE, (call) => call.ok(pulse()));
+    quiet(page, 'inside its time');
+    await page.passAnswering(2000, PULSE, (call) => call.ok(pulse()));
+    said(page, 1, 'queued work');
+  },
+  async 'a lost link is one line, and what it hid is only said once the journal answers'() {
+    const lost = async () => {
+      const page = await settled();
+      const heard = page.window.Date.now();
+      await page.stream(false);
+      await page.link(false);
+      await page.pass(29000);
+      quiet(page, 'inside its time');
+      const badges = [];
+      page.window.solShellChrome = { setHomeBadgeDelta: (badge) => badges.push(badge) };
+      await page.pass(2000);
+      unreachable(page, heard, 'one line');
+      assert.strictEqual(badges.at(-1).uncertain, true, 'the dock says so too');
+      return { page, heard };
+    };
+    const unreachable = (page, heard, why) => {
+      assert.deepStrictEqual({ ...page.glance() }, { verdict: 'unreachable', notes: 0 }, why);
+      const { headline, last_reached: at } = page.home.status();
+      assert.deepStrictEqual([headline, at], ["can't reach your journal right now.", `time ${heard}`], why);
+    };
+    const { page, heard } = await lost();
+    await page.show(false);
+    await page.pass(60000);
+    await page.show(true);
+    unreachable(page, heard, 'nothing answered meanwhile');
+    await page.link(true);
+    await page.stream(true);
+    checking(page, 'the journal is there and has said nothing yet');
+    await answerPulse(page);
+    checking(page, 'queued work is still to come');
+    await page.send('supervisor', status());
+    await answerPulse(page);
+    quiet(page, 'both have answered');
+
+    const { page: silent } = await lost();
+    await silent.link(true);
+    await silent.stream(true);
+    await answerPulse(silent);
+    await silent.pass(10500);
+    said(silent, 1, 'the journal answers, and queued work is really unknown');
   },
   async 'an answer that never comes is said after 30 s in all, however the time is broken up'() {
     const good = {

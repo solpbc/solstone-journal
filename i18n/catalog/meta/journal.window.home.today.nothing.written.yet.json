@@ -1,0 +1,16 @@
+{
+  "description": "Shown on Today where the written account goes, when nothing from today has been written up at all. It stands alone early in the day.",
+  "context": "Journal window, home view. Shown on Today where the written account goes, when nothing from today has been written up at all. It stands alone early in the day.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c2df34725120883db9b32d6bb660f36033ac5700f291bd04f593f585e74e4b26",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

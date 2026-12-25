@@ -2399,8 +2399,6 @@ journal.window.home.visible.text.no.direct.connections.yet = ancora nessuna conn
 
 journal.window.home.visible.text.no.named.connections.yet = ancora nessuna connessione con un nome.
 
-journal.window.home.visible.text.no.recent.activity.yet.today = ancora nessuna attività recente oggi.
-
 journal.window.home.visible.text.no.speech.was.found.in.the = nessun parlato rilevato in questo segmento:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = niente di ieri da redigere.
@@ -2619,8 +2617,6 @@ journal.window.home.week.unreadable.with.year = non è stato possibile leggere l
 
 journal.window.home.welcome.first.week.framing = gran parte di ciò che il tuo diario conserva diventa utile dopo circa una settimana, quando ha raccolto abbastanza delle tue giornate da mostrare cosa si ripete. per ora, ecco cosa succede già:
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = l'analisi sarà disponibile dopo il prossimo ciclo di elaborazione.
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = lo stato del backup non è disponibile adesso.
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = scegli dove avviene il ragionamento
@@ -2638,8 +2634,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = finisci di configurare il ragionamento in locale
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = finisci di configurare il tuo modello
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ancora nessun racconto. ne vedrai uno quando nel tuo diario arriverà un po' di audio.
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = lo stato del lavoro in coda non è disponibile in questo momento.
 

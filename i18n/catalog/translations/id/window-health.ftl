@@ -3269,8 +3269,6 @@ journal.window.home.visible.text.no.direct.connections.yet = belum ada keterkait
 
 journal.window.home.visible.text.no.named.connections.yet = belum ada keterkaitan bernama.
 
-journal.window.home.visible.text.no.recent.activity.yet.today = belum ada aktivitas terbaru hari ini.
-
 journal.window.home.visible.text.no.speech.was.found.in.the = tidak ada ucapan terdeteksi dalam segmen dari
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = tidak ada apa pun dari kemarin untuk ditulis.
@@ -3499,8 +3497,6 @@ journal.window.home.week.unreadable.with.year = minggu mulai{ $slot1 }{ $day }{ 
 
 journal.window.home.welcome.first.week.framing = sebagian besar yang disimpan jurnal Anda menjadi berguna setelah sekitar seminggu, setelah jurnal Anda cukup memuat hari-hari Anda untuk menunjukkan pola. untuk saat ini, inilah yang sudah berjalan:
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = analisis akan tersedia setelah siklus pemrosesan berikutnya.
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = status pencadangan tidak tersedia saat ini.
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = pilih tempat pemikiran berlangsung
@@ -3518,8 +3514,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = selesaikan penyiapan pemikiran lokal
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = selesaikan penyiapan model Anda sendiri
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = belum ada cerita hari itu. satu cerita akan muncul setelah ada audio yang masuk ke jurnal Anda.
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = status pekerjaan dalam antrean tidak tersedia saat ini.
 

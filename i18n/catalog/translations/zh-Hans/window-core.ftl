@@ -2481,8 +2481,6 @@ journal.window.home.visible.text.no.direct.connections.yet = 还没有直接关�
 
 journal.window.home.visible.text.no.named.connections.yet = 还没有已命名的关联。
 
-journal.window.home.visible.text.no.recent.activity.yet.today = 今天还没有近期活动。
-
 journal.window.home.visible.text.no.speech.was.found.in.the = 没有发现语音，这段开始于
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = 昨天没有可写成文稿的内容。
@@ -2708,8 +2706,6 @@ journal.window.home.week.unreadable.with.year = { $year }年{ $slot3 }{ $month }
 
 journal.window.home.welcome.first.week.framing = 你的 journal 留着的大部分内容，大约一周后会变得有用，那时你的 journal 里有足够多天的内容来显示规律。目前，已经在发生的是：
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = 分析会在下一次处理周期之后可用。
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = 备份状态现在不可用。
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = 选择思考发生的位置
@@ -2727,8 +2723,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = 完成本机思考的设置
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = 完成你自己的模型设置
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = 还没有叙述。音频进入你的 journal 后，这里就会显示。
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = 已排队工作的状态现在不可用。
 

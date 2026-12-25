@@ -217,7 +217,7 @@
 
     // Top Nav (above title): carry a link back to today on standalone week views,
     // and prev/next week steps everywhere. Embedded in Notifications, the parent
-    // bar already carries "open in today".
+    // bar already carries "open the week page".
     const embedded = Boolean(opts && opts.embedded);
     if (!embedded || model.prev_href || model.next_href) {
       html += '<div class="week-nav">';

@@ -12170,8 +12170,6 @@ journal.window.home.visible.text.no.direct.connections.yet = no direct connectio
 
 journal.window.home.visible.text.no.named.connections.yet = no named connections yet.
 
-journal.window.home.visible.text.no.recent.activity.yet.today = no recent activity yet today.
-
 journal.window.home.visible.text.no.speech.was.found.in.the = no speech was found in the segment from
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = nothing from yesterday to write up.
@@ -12326,8 +12324,6 @@ journal.window.home.week.unreadable.with.year = the week of{ $slot1 }{ $month }{
 
 journal.window.home.welcome.first.week.framing = most of what your journal keeps becomes useful after about a week, once your journal has enough of your days in it to show patterns. for now, here's what's already happening:
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = analysis will be available after the next processing cycle.
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = backup status is unavailable right now.
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = choose where the thinking happens
@@ -12345,8 +12341,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = finish setting up local thinking
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = finish setting up your own model
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = no narrative yet. one will appear after some audio goes into your journal.
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = queued work status is unavailable right now.
 
@@ -26703,6 +26697,10 @@ journal.window.home.action.open.experiences = open experiences
 
 journal.window.home.today.experiences.note = experiences from today are grouped after the day wraps up.
 
+journal.window.home.today.nothing.written.yet = nothing written up from today yet. your journal adds to this as the day goes on.
+
+journal.window.home.today.summary.not.written.yet = today's summary isn't written yet.
+
 journal.window.home.languages.unsupported.heading = solstone is new in { $language }
 
 journal.window.home.languages.unsupported.body = we care about { $language }, and we're working on supporting it fully. the buttons and menus here don't change with your journal's language setting; they follow your computer's language when you open this view from the journal app or, on linux, by running "solstone journal open". turning { $language } speech into text isn't ready yet, so transcripts of it won't be readable.
@@ -32941,7 +32939,7 @@ journal.window.notifications.settings.devices.this = this device
 
 journal.window.notifications.settings.devices.unpair = to unpair a device from your journal, open network.
 
-journal.window.notifications.week.open = open in today
+journal.window.notifications.week.open = open the week page
 
 journal.window.notifications.week.loading = loading this week from your journal...
 

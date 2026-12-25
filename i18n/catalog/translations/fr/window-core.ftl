@@ -2681,8 +2681,6 @@ journal.window.home.visible.text.no.direct.connections.yet = aucune connexion di
 
 journal.window.home.visible.text.no.named.connections.yet = aucune connexion nommée pour l’instant.
 
-journal.window.home.visible.text.no.recent.activity.yet.today = aucune activité récente aujourd’hui pour l’instant.
-
 journal.window.home.visible.text.no.speech.was.found.in.the = aucune parole détectée dans le segment du
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = rien de la journée d’hier à résumer.
@@ -2911,8 +2909,6 @@ journal.window.home.week.unreadable.with.year = impossible de lire la semaine du
 
 journal.window.home.welcome.first.week.framing = la plupart de ce que ton journal garde devient utile au bout d’environ une semaine, quand il a assez de tes journées pour montrer des tendances. pour l’instant, voici ce qui se passe déjà :
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = l’analyse sera disponible après le prochain cycle de traitement.
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = l’état de la sauvegarde est indisponible pour l’instant.
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = choisir où se fait la réflexion
@@ -2930,8 +2926,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = terminer la configuration de la réflexion locale
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = terminer la configuration de ton propre modèle
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = aucun récit pour l’instant. il apparaîtra une fois qu’un peu d’audio sera arrivé dans ton journal.
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = l’état des tâches en attente est indisponible pour l’instant.
 

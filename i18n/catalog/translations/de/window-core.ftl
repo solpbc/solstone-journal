@@ -2554,8 +2554,6 @@ journal.window.home.visible.text.no.direct.connections.yet = noch keine direkten
 
 journal.window.home.visible.text.no.named.connections.yet = noch keine benannten Verbindungen.
 
-journal.window.home.visible.text.no.recent.activity.yet.today = heute noch keine aktuelle Aktivität.
-
 journal.window.home.visible.text.no.speech.was.found.in.the = in diesem Segment wurde nichts Gesprochenes erkannt:
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = nichts von gestern zum Aufschreiben.
@@ -2782,8 +2780,6 @@ journal.window.home.week.unreadable.with.year = die Woche vom{ $slot1 }{ $day }.
 
 journal.window.home.welcome.first.week.framing = das meiste, was dein Journal behält, wird nach etwa einer Woche nützlich. dann hat es genug von deinen Tagen, um Muster zu zeigen. hier siehst du, was schon passiert:
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = die Analyse ist nach dem nächsten Verarbeitungszyklus verfügbar.
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = der Status der Sicherung ist gerade nicht verfügbar.
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = wähle, wo das Denken stattfindet
@@ -2801,8 +2797,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = lokales Denken fertig einrichten
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = dein eigenes Modell fertig einrichten
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = noch keine Erzählung. eine erscheint, sobald etwas Audio in dein Journal eingeht.
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = der Status der Arbeit in der Warteschlange ist gerade nicht verfügbar.
 

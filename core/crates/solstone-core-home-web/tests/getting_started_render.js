@@ -2125,8 +2125,138 @@ async function runTests() {
   );
   delete win.solShellChrome;
 
+  await dayCardOverTime();
   await firstPulseDuringStreamLoss(welcomePulse);
   console.log('all getting_started_render acceptance assertions passed');
+}
+
+// The day card while the page stays open, through a new day, and on the way back.
+async function dayCardOverTime() {
+  const settle = async () => { for (let i = 0; i < 12; i += 1) await new Promise(resolve => setImmediate(resolve)); };
+  const listeners = new Map();
+  const kept = win.appEvents;
+  win.appEvents = { linkLost: () => false, onLink: () => () => {},
+    onConnectionState(callback) { callback({ connected: true, state: 'connected' }); return () => {}; },
+    listen(tract, callback) { listeners.set(tract, callback); return () => listeners.delete(tract); } };
+  const list = count => Array.from({ length: count }, (_, index) => ({ id: 'a' + index, facet: 'work', description: 'activity ' + index }));
+  const day = extra => ({ home_state: 'content', health_glance: { verdict: 'ok', severity: 'green', headline: 'ready' }, needs_you_items: [],
+    today: '20261017', now: '2026-10-17T14:00:00Z', segment_count: 0, activities: [], narrative_content: null, briefing_analysis_day: '20261016', ...extra });
+  let pulse;
+  apiResolver = url => url === '/app/home/api/pulse' ? Promise.resolve(structuredClone(pulse))
+    : url.includes('/day/20261016/') ? Promise.resolve({ items: list(8) })
+      : new Promise(() => {});
+  let arrival = null;
+  win.solRouter = { arrival: () => arrival };
+  const open = async (id, how, data) => {
+    pulse = data;
+    arrival = how;
+    win.history = { state: { solRoute: { id } } };
+    rootEl._listeners = {};
+    surface.innerHTML = '';
+    await win.SolViews.mount('home', { reportReady() {} });
+    await settle();
+  };
+  const refresh = async data => { pulse = data; listeners.get('cortex')({ event: 'finish', name: 'pulse' }); await settle(); };
+  const one = selector => surface.querySelector(selector);
+  const press = async el => { el.dispatchEvent({ type: 'click', preventDefault() {}, stopPropagation() {} }); await settle(); };
+  const part = name => one('[data-account-part="' + name + '"]');
+  const rows = el => el.querySelectorAll('.pulse-activity').length;
+  const side = () => surface.querySelectorAll('[data-account-tab]').find(tab => tab.getAttribute('aria-selected') === 'true').getAttribute('data-account-tab');
+  const dayShown = () => one('[data-account-day-text]').textContent ?? one('[data-account-day-text]').innerHTML;
+
+  // The list, its count and the times under it come with the story.
+  const morning = day({ narrative_content: 'the morning.', activities: list(2), facet_data: { work: { minutes: 20 } } });
+  await open('first', null, morning);
+  assert.strictEqual(side(), 'today');
+  assert.strictEqual(rows(part('activities')), 2);
+  const row = part('activities').querySelector('.pulse-activity');
+  await refresh(morning);
+  assert.strictEqual(part('activities').contains(row), true, 'the same list is not drawn again');
+  await refresh(day({ narrative_content: 'the afternoon.', activities: list(8), facet_data: { work: { minutes: 200 } } }));
+  assert(part('narrative').innerHTML.includes('the afternoon.'));
+  assert.strictEqual(rows(part('activities')), 6, 'the list moved with the story');
+  assert(part('activities').innerHTML.includes('6 of 8'), 'so did its count');
+  assert(part('activities').innerHTML.includes('3h 20m'), 'and the time in each facet');
+  await press(one('[data-activities-show-all]'));
+  assert.strictEqual(rows(part('activities')), 8);
+  await refresh(day({ narrative_content: 'the evening.', activities: list(9) }));
+  assert.strictEqual(rows(part('activities')), 9, 'an opened list stays open');
+
+  // Going back shows the card as it was left; any other visit opens it afresh.
+  const evening = day({ narrative_content: 'the evening.', activities: list(9) });
+  await open('first', 'pop', evening);
+  assert.strictEqual(rows(part('activities')), 9, 'back: the opened list');
+  await press(one('#pulse-account-tab-yesterday'));
+  await press(one('[data-yesterday-activities-show-all]'));
+  await open('first', 'pop', evening);
+  assert.strictEqual(side(), 'yesterday', 'back: the chosen side');
+  assert.strictEqual(rows(one('#pulse-account-panel-yesterday')), 8, 'back: its opened list');
+  await open('second', null, evening);
+  assert.deepStrictEqual([side(), rows(part('activities'))], ['today', 6], 'a new visit opens the usual way');
+  await open('first', null, evening);
+  assert.strictEqual(side(), 'today', 'so does the same step reached without going back');
+  await open('first', 'pop', evening);
+  assert.deepStrictEqual([side(), rows(part('activities'))], ['today', 6], 'and what was chosen before that visit is over');
+  await press(one('#pulse-account-tab-yesterday'));
+  await open('first', 'pop', { ...evening, today: '20261018', briefing_analysis_day: '20261017' });
+  assert.deepStrictEqual([side(), rows(part('activities'))], ['today', 6], 'what was chosen on another day is over');
+
+  // The names shelf stays open too, and an unchanged card is left alone.
+  const named = name => ({ ...evening, connections: { state: 'ok', neighbors: [{ name, entity_id: 'someone', count: 3, evidence_class: 'mention',
+    kinds: [{ kind: 'mentioned', count: 3 }], latest_kind: 'mentioned', latest_day: '20261016', latest_label: '' }] } });
+  const shelf = () => one('[data-mentions-shelf]');
+  await open('names', null, named('Someone'));
+  await refresh(named('Someone')); // the first read after a paint draws each card once more
+  const drawn = shelf();
+  assert(drawn && !drawn.open, 'it starts closed');
+  drawn.open = true;
+  [].concat(rootEl._listeners.toggle).forEach(fn => fn({ type: 'toggle', target: { matches: selector => selector === '[data-mentions-shelf]', open: true } }));
+  await refresh(named('Someone'));
+  assert.strictEqual(shelf(), drawn, 'the same names are not drawn again');
+  await refresh(named('Someone Else'));
+  assert.deepStrictEqual([shelf() === drawn, shelf().open], [false, true], 'new names are, and it stays open');
+  await open('names', 'pop', named('Someone Else'));
+  assert.strictEqual(shelf().open, true, 'back: the opened shelf');
+
+  // A new day starts the card over, and inside a day the side never moves.
+  await open('third', null, evening);
+  await press(one('[data-activities-show-all]'));
+  const night = day({ today: '20261018', briefing_analysis_day: '20261017' });
+  await refresh(night);
+  assert.strictEqual(side(), 'yesterday', 'nothing from the new day yet');
+  assert(dayShown().includes('20261017'), dayShown());
+  assert.strictEqual(rows(part('activities')), 0, "last night's list is not today's");
+  assert(!part('narrative').innerHTML.includes('the evening.'));
+  await refresh({ ...night, narrative_content: 'a new morning.', activities: list(8) });
+  assert.strictEqual(side(), 'yesterday', 'the first of the new day does not move it');
+  assert.strictEqual(rows(part('activities')), 6, 'and its list starts short');
+  await press(one('#pulse-account-tab-today'));
+  assert(dayShown().includes('20261018'), dayShown());
+
+  // In a journal's first week a new day can begin with the welcome page.
+  await open('welcome', null, evening);
+  await refresh({ ...night, home_state: 'welcome' });
+  assert.strictEqual(one('#pulse-account'), null, "last night's card is gone");
+  await refresh({ ...night, narrative_content: 'a new morning.' });
+  assert.strictEqual(side(), 'today', 'and the day opens with its first story');
+
+  // A story is enough to open on today, and it stands without an empty list.
+  await open('fourth', null, day({ narrative_content: 'an early story.' }));
+  assert.strictEqual(side(), 'today', 'a story counts, with no audio and no activity');
+  assert.strictEqual(one('[data-copy-key="home-today-link"]'), null);
+  // With nothing at all, one line says so.
+  await open('fifth', null, day({ segment_count: 3 }));
+  assert.strictEqual(surface.querySelectorAll('.pulse-narrative-empty').length, 1);
+  assert(part('narrative').innerHTML.includes('nothing written up from today yet. your journal adds to this as the day goes on.'));
+  assert.strictEqual(one('[data-copy-key="home-today-link"]'), null);
+  // Above a list from today, only the summary is still to come.
+  await refresh(day({ activities: list(2) }));
+  assert(part('narrative').innerHTML.includes('today&#39;s summary isn&#39;t written yet.') || part('narrative').innerHTML.includes("today's summary isn't written yet."), part('narrative').innerHTML);
+
+  delete win.solRouter;
+  delete win.history;
+  win.appEvents = kept;
+  rootEl._listeners = {};
 }
 
 async function firstPulseDuringStreamLoss(welcomePulse) {
@@ -2145,6 +2275,8 @@ async function firstPulseDuringStreamLoss(welcomePulse) {
       callback({ connected: false, state: 'connecting' });
       return () => { notify = null; };
     },
+    linkLost: () => false,
+    onLink: () => () => {},
     listen(tract, callback) {
       listeners.set(tract, callback);
       return () => listeners.delete(tract);

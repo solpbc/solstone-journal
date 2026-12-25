@@ -77,6 +77,15 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - until its story is written, an experience can have a title taken from one of its activities. that title now ends at a sentence or a comma where it can, and shows "…" when it's cut short. before, it stopped after eight words, sometimes in the middle of a name.
 - on the map view, a day's photos are now on one card with the total. before, photos from two libraries made two cards.
 - when you edit an activity, the note above the form now says which of your changes carry over to overlapping activities in other facets. before, it read as if all of them did.
+- on the today view, today's activities now stay up to date with the summary above them when you leave the page open. before, the summary could be about your afternoon while the list still stopped at your morning.
+- on the today view, a page left open past midnight now starts over, as if you'd just opened it. before, last night's activities could stay there under the new day's date.
+- when you go back to the today view, it now shows the day you'd chosen, today or yesterday, and any list you'd opened. before, it started over.
+- the today view now opens on today as soon as today has a summary. before, it could open on yesterday until your journal had audio or an activity from today.
+- when you come back to a today view you left open, it now says "checking…" until your journal answers. before, it could warn you for a moment that something was unavailable when nothing was wrong.
+- when the today view can't reach your journal, it now says so in one line, with the last time it could. before, that one problem showed as three separate warnings.
+- on the today view, when nothing from today is written up yet, one line now says so. before, it could say so twice, and could say you needed audio when you didn't.
+- on the today view, the times, icons and words in a list of activities now line up.
+- on the notifications view, the link in a weekly notification now says where it goes: "open the week page". before, it said "open in today".
 
 ## [2.0.121] - 2026-12-25
 

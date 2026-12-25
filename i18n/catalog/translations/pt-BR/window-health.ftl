@@ -4013,8 +4013,6 @@ journal.window.home.visible.text.no.direct.connections.yet = ainda não há vín
 
 journal.window.home.visible.text.no.named.connections.yet = ainda não há vínculos com nome.
 
-journal.window.home.visible.text.no.recent.activity.yet.today = ainda não há atividade recente hoje.
-
 journal.window.home.visible.text.no.speech.was.found.in.the = não foi encontrada fala no segmento de
 
 journal.window.home.visible.text.nothing.from.yesterday.to.write.up = não há nada de ontem para gerar um texto.
@@ -4248,8 +4246,6 @@ journal.window.home.week.unreadable.with.year = não foi possível ler a semana 
 
 journal.window.home.welcome.first.week.framing = a maior parte do que seu diário guarda fica útil depois de mais ou menos uma semana, quando o diário já tem dias seus o bastante para mostrar padrões. por enquanto, veja o que já está acontecendo:
 
-journal.window.home.window.explanation.analysis.will.be.available.after.the = a análise vai estar disponível depois do próximo ciclo de processamento.
-
 journal.window.home.window.explanation.backup.status.is.unavailable.right.now = o estado do backup está indisponível agora.
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = escolha onde o pensamento acontece
@@ -4267,8 +4263,6 @@ journal.window.home.window.explanation.finish.setting.up.confidential.processing
 journal.window.home.window.explanation.finish.setting.up.local.thinking = conclua a configuração do pensamento local
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = conclua a configuração do seu próprio modelo
-
-journal.window.home.window.explanation.no.narrative.yet.one.will.appear = ainda não há relato. um relato vai aparecer depois que algum áudio entrar no seu diário.
 
 journal.window.home.window.explanation.queued.work.status.is.unavailable.right = o estado do trabalho na fila está indisponível agora.
 

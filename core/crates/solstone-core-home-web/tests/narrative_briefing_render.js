@@ -120,15 +120,12 @@ assert(weekFirst.includes('your first week comes on monday.'), 'contains first w
 // the health page is green and sending the owner there teaches them to ignore
 // recovery links.
 const emptyDay = renderNarrativeHtml({ narrative_content: null, segment_count: 0 });
-assert(emptyDay.includes('no narrative yet'), emptyDay);
+assert(emptyDay.includes('nothing written up from today yet.'), emptyDay);
 assert.strictEqual(emptyDay.includes('/app/health'), false, emptyDay);
 assert.strictEqual(emptyDay.includes('check system health'), false, emptyDay);
 
-// A day that has audio but no analysis yet is a third state again, and still
-// offers no recovery.
-const awaitingAnalysis = renderNarrativeHtml({ narrative_content: null, segment_count: 4 });
-assert(awaitingAnalysis.includes('analysis will be available after the next processing cycle.'), awaitingAnalysis);
-assert.strictEqual(awaitingAnalysis.includes('/app/health'), false, awaitingAnalysis);
+// The same is said once audio is in: the owner has nothing else to do or know.
+assert.strictEqual(renderNarrativeHtml({ narrative_content: null, segment_count: 4 }), emptyDay);
 
 // The yesterday side never renders empty: any hour with no account and no
 // not-yet state says it wasn't written up, with the run. X-04.
