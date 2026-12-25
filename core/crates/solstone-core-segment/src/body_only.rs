@@ -91,6 +91,12 @@ fn records_file(stream: &str) -> Option<&'static str> {
     }
 }
 
+/// Whether `dir` is a segment of a stream that holds body records.
+pub(crate) fn takes_body_records(dir: &Path) -> bool {
+    let stream = dir.parent().and_then(Path::file_name);
+    stream.is_some_and(|stream| stream.to_str().and_then(records_file).is_some())
+}
+
 fn tombstone_record_of(bytes: &[u8], records_file: &str) -> TombstoneRecord {
     let Ok(body) = serde_json::from_slice::<serde_json::Value>(bytes) else {
         return TombstoneRecord::CantSay;

@@ -1019,6 +1019,7 @@ pub enum Arrival {
     Free,
     /// The owner removed it before and only its tombstone stood there. The
     /// tombstone is gone now and the folder is empty: write the arrival into it.
+    /// [`reclaim_beside_late_log`] can leave a log in it.
     Reclaimed,
     /// A live segment is there.
     Live,
@@ -1028,12 +1029,19 @@ pub enum Arrival {
 }
 
 /// Whether a segment the owner removed holds nothing but its removal's
-/// tombstone, with no removal of it under way: the place [`reclaim_for_arrival`]
-/// gives to what arrives again. Reads only; takes no lock.
+/// tombstone and late lines, with no removal of it under way: the place
+/// [`reclaim_beside_late_log`] gives to what arrives again. Reads only; takes no
+/// lock.
 pub fn reclaimable(segment_dir: &Path) -> Result<bool, SegmentError> {
-    if owner_deletion_state(segment_dir)? != OwnerDeletionState::Deleted {
-        return Ok(false);
-    }
+    Ok(
+        owner_deletion_state(segment_dir)? == OwnerDeletionState::Deleted
+            && gives_way(segment_dir, true)?,
+    )
+}
+
+/// Whether the removal of `segment_dir` is over, and nothing stands beside its
+/// tombstone. With `late_log`, a log of late lines about it may.
+fn gives_way(segment_dir: &Path, late_log: bool) -> Result<bool, SegmentError> {
     let io = |source| SegmentError::Io {
         path: segment_dir.to_path_buf(),
         source,
@@ -1049,7 +1057,13 @@ pub fn reclaimable(segment_dir: &Path) -> Result<bool, SegmentError> {
         }
     }
     for entry in std::fs::read_dir(segment_dir).map_err(io)? {
-        if entry.map_err(io)?.file_name() != TOMBSTONE_NAME {
+        let name = entry.map_err(io)?.file_name();
+        let is_late_log = || {
+            name == crate::body_only::EVENTS_FILE
+                && !crate::body_only::takes_body_records(segment_dir)
+                && crate::late_log::only_late_lines(segment_dir)
+        };
+        if name != TOMBSTONE_NAME && !(late_log && is_late_log()) {
             return Ok(false);
         }
     }
@@ -1065,6 +1079,18 @@ pub fn reclaimable(segment_dir: &Path) -> Result<bool, SegmentError> {
 /// stream's chain may name it. A removal still in progress, or a tombstone
 /// beside other files, is left alone and refused.
 pub fn reclaim_for_arrival(segment_dir: &Path) -> Result<Arrival, SegmentError> {
+    reclaim(segment_dir, false)
+}
+
+/// As [`reclaim_for_arrival`], for a writer that only adds its own files to what
+/// the folder holds. The journal can write a line about a segment just after its
+/// removal; such a log stays, and doesn't keep the place from what arrives. In a
+/// stream of body records it does: with a log a window isn't one any more.
+pub fn reclaim_beside_late_log(segment_dir: &Path) -> Result<Arrival, SegmentError> {
+    reclaim(segment_dir, true)
+}
+
+fn reclaim(segment_dir: &Path, late_log: bool) -> Result<Arrival, SegmentError> {
     match owner_deletion_state(segment_dir)? {
         OwnerDeletionState::Live => {
             return Ok(if path_present(segment_dir)? {
@@ -1084,21 +1110,7 @@ pub fn reclaim_for_arrival(segment_dir: &Path) -> Result<Arrival, SegmentError> 
     if owner_deletion_state(segment_dir)? != OwnerDeletionState::Deleted {
         return reclaim_for_arrival_unlocked(segment_dir);
     }
-    let entries = std::fs::read_dir(segment_dir)
-        .map_err(|source| SegmentError::Io {
-            path: segment_dir.to_path_buf(),
-            source,
-        })?
-        .collect::<Result<Vec<_>, _>>()
-        .map_err(|source| SegmentError::Io {
-            path: segment_dir.to_path_buf(),
-            source,
-        })?;
-    if entries.len() != 1
-        || entries
-            .iter()
-            .any(|entry| entry.file_name() != TOMBSTONE_NAME)
-    {
+    if !gives_way(segment_dir, late_log)? {
         return Ok(Arrival::Removing);
     }
     let tombstone = segment_dir.join(TOMBSTONE_NAME);

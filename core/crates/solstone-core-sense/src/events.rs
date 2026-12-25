@@ -153,4 +153,40 @@ mod tests {
         s.errors.push("bad".into());
         assert_eq!(observed(&s, None)["error"], true);
     }
+
+    /// The journal writes this into the segment's log, and can do so just after
+    /// the owner removed the segment. Whatever it says, the place stays free for
+    /// what arrives next.
+    #[test]
+    fn observed_beside_a_removal_leaves_the_place_free() {
+        let root = tempfile::tempdir().unwrap();
+        let place = "chronicle/20260101/import.daylio/090000_300";
+        let removed = root.path().join(place);
+        std::fs::create_dir_all(&removed).unwrap();
+        std::fs::write(removed.join("tombstone.json"), "{}").unwrap();
+        let mut state = SegmentState::new(SegmentContext {
+            key: SegmentKey {
+                day: "20260101".into(),
+                stream: Some("import.daylio".into()),
+                segment: "090000_300".into(),
+            },
+            cid: Some("cid".into()),
+            source: Some("source".into()),
+            batch: true,
+            meta: Some(Map::from_iter([("app".into(), json!("made up"))])),
+        });
+        state.errors.push("bad".into());
+        let event = solstone_core_callosum::CallosumEnvelope {
+            tract: "observe".into(),
+            event: "observed".into(),
+            ts: Some(1),
+            extra: observed(&state, Some("held")),
+        };
+        let event = solstone_core_callosum::DurableEvent::Callosum(event);
+        solstone_core_callosum::append_durable_event(&removed, &event).unwrap();
+        assert_eq!(
+            solstone_core_segment::reclaim_beside_late_log(&removed).unwrap(),
+            solstone_core_segment::Arrival::Reclaimed
+        );
+    }
 }

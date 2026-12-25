@@ -1368,6 +1368,49 @@ fn a_stopped_daylio_import_and_the_stretch_waiting_for_it_both_finish() {
     assert_eq!(load_daylio_ledger(root).unwrap().occurrences.len(), 6);
 }
 
+/// What the journal can still write in the folder of [`SHARED_NOTE`] once it's deleted.
+const LATE_LINE: &str = "{\"tract\":\"observe\",\"event\":\"observed\",\"ts\":1798183904580,\
+    \"segment\":\"091500_300\",\"day\":\"20260407\",\"stream\":\"import.daylio\",\"batch\":true}\n";
+
+/// The write of an import that arrives where such a line stands is recorded first. It, and every
+/// import after it, goes through once nothing but that line is in the way.
+#[test]
+fn a_late_line_about_a_deleted_daylio_note_holds_up_no_import() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+    delete_import(root, "20260407_100000").unwrap();
+    let log = root.join(SHARED_NOTE).join("events.jsonl");
+    fs::write(&log, LATE_LINE).unwrap();
+    let beside = root.join(SHARED_NOTE).join("audio.flac");
+    fs::write(&beside, "left").unwrap();
+    assert_ne!(import_csv(root, FIRST_DAY, "20260407_110000").0, 0);
+    assert!(root.join(OPERATION).is_file());
+    assert_ne!(import_csv(root, NEXT_DAY, "20260408_100000").0, 0);
+    assert!(beside.exists());
+
+    fs::remove_file(&beside).unwrap();
+    let next = import_csv(root, NEXT_DAY, "20260408_110000");
+    assert_eq!(next.0, 0, "{}", next.1);
+    assert!(!root.join(OPERATION).exists());
+    assert_eq!(note_text(root, "20260407").matches("First body").count(), 1);
+    assert!(note_text(root, "20260408").contains("Next body"));
+    assert_eq!(load_daylio_ledger(root).unwrap().occurrences.len(), 2);
+    assert_eq!(fs::read_to_string(&log).unwrap(), LATE_LINE);
+}
+
+#[test]
+fn a_recovered_daylio_note_comes_back_beside_a_late_line() {
+    let journal = test_journal();
+    let root = journal.path();
+    an_entry_back_without_its_note(root);
+    let log = root.join(SHARED_NOTE).join("events.jsonl");
+    fs::write(&log, LATE_LINE).unwrap();
+    recompose(root, &[SHARED_NOTE], true).unwrap();
+    assert_eq!(words_in(root, "091500_300", ["First body"]), [true]);
+    assert_eq!(fs::read_to_string(&log).unwrap(), LATE_LINE);
+}
+
 #[test]
 fn a_new_daylio_import_waits_for_a_recorded_recovery_after_finishing_a_recorded_write() {
     let journal = test_journal();

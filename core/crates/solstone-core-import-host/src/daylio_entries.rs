@@ -233,7 +233,8 @@ pub fn reconcile_daylio_operation_marker(
             }
         } else {
             // An entry the owner deleted and imports again comes back to its place.
-            if solstone_core_segment::reclaim_for_arrival(&seg_dir).map_err(|e| e.to_string())?
+            if solstone_core_segment::reclaim_beside_late_log(&seg_dir)
+                .map_err(|e| e.to_string())?
                 == solstone_core_segment::Arrival::Removing
             {
                 return Err(format!("{} is still being removed", seg_dir.display()));

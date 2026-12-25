@@ -734,14 +734,26 @@ fn collisions_choose_and_report_a_different_segment_key() {
 
 #[test]
 fn a_transcript_lands_at_a_key_the_owner_removed_and_steps_past_a_removal_in_progress() {
-    let (_temporary, source, day) = setup("t.txt", "WEBVTT\n\n00:01.000 --> 00:02.000\nHello.\n");
-    let removed = day.join("import.text/120000_300");
-    fs::create_dir_all(&removed).unwrap();
-    fs::write(removed.join("tombstone.json"), b"{}").unwrap();
-    let created = run_ok(&source, &day, "12:00:00", &RecordingWire::always(no_engine));
-    assert_eq!(created[0].segment, "120000_300");
-    assert!(!removed.join("tombstone.json").exists());
-    assert!(removed.join("conversation_transcript.jsonl").is_file());
+    for late in [false, true] {
+        let (_temporary, source, day) =
+            setup("t.txt", "WEBVTT\n\n00:01.000 --> 00:02.000\nHello.\n");
+        let removed = day.join("import.text/120000_300");
+        fs::create_dir_all(&removed).unwrap();
+        fs::write(removed.join("tombstone.json"), b"{}").unwrap();
+        // The journal can write a line about it after its removal.
+        let named = day.file_name().unwrap().to_str().unwrap();
+        let line = json!({"tract": "observe", "event": "observed", "ts": 1,
+            "day": named, "stream": "import.text", "segment": "120000_300"});
+        let (log, line) = (removed.join("events.jsonl"), format!("{line}\n"));
+        if late {
+            fs::write(&log, &line).unwrap();
+        }
+        let created = run_ok(&source, &day, "12:00:00", &RecordingWire::always(no_engine));
+        assert_eq!(created[0].segment, "120000_300");
+        assert!(!removed.join("tombstone.json").exists());
+        assert!(removed.join("conversation_transcript.jsonl").is_file());
+        assert_eq!(fs::read_to_string(&log).ok(), late.then_some(line));
+    }
 
     let (_temporary, source, day) = setup("t.txt", "WEBVTT\n\n00:01.000 --> 00:02.000\nHello.\n");
     let staged = day.join("import.text/.removing_120000_300");

@@ -584,7 +584,10 @@ fn manifest_keys(journal: &std::path::Path, import_id: &str) -> Vec<String> {
 
 #[test]
 fn a_removed_key_comes_back_and_a_removal_in_progress_skips_only_that_key() {
-    for staged in [false, true] {
+    // The journal can write a line about a removed key after its removal.
+    let late_line = json!({"tract": "observe", "event": "observed", "ts": 1, "batch": true,
+        "day": "20261101", "stream": "import.chatgpt", "segment": "015800_300"});
+    for (staged, late) in [(false, false), (false, true), (true, false)] {
         let tree = TempTree::new();
         let journal = setup_journal(&tree, "America/Denver");
         let zone = solstone_core_journal_config::owner_zone(&journal);
@@ -614,6 +617,10 @@ fn a_removed_key_comes_back_and_a_removal_in_progress_skips_only_that_key() {
             fs::create_dir_all(&removed_dir).unwrap();
             fs::write(removed_dir.join("tombstone.json"), b"{}").unwrap();
         }
+        let log = removed_dir.join("events.jsonl");
+        if late {
+            fs::write(&log, format!("{late_line}\n")).unwrap();
+        }
 
         let outcome = save::write_rendered(&journal, Some("imp-tomb"), &rendered);
         assert!(outcome.error.is_none());
@@ -639,6 +646,7 @@ fn a_removed_key_comes_back_and_a_removal_in_progress_skips_only_that_key() {
             assert_eq!(created, ["015800_300", "015800_301"]);
             assert!(outcome.created.iter().all(|file| file.path.exists()));
             assert!(!removed_dir.join("tombstone.json").exists());
+            assert_eq!(log.exists(), late);
             assert_eq!(
                 manifest_keys(&journal, "imp-tomb"),
                 vec!["015800_300", "015800_301"]

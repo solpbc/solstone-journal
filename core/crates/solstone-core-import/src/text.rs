@@ -410,9 +410,9 @@ fn import(
         // Planning reserves nothing. Refuse a destination that became occupied before
         // this writer could claim it; do not overwrite a different import's recording.
         // A removed segment's tombstone gives way here; only the caller that
-        // unlinked it gets `Reclaimed`, so its emptied folder is this tile's claim.
+        // unlinked it gets `Reclaimed`, so its folder is this tile's claim.
         let claimed = fs::create_dir_all(&parent).and_then(|()| {
-            match solstone_core_segment::reclaim_for_arrival(&directory)
+            match solstone_core_segment::reclaim_beside_late_log(&directory)
                 .map_err(std::io::Error::other)?
             {
                 solstone_core_segment::Arrival::Reclaimed => Ok(()),

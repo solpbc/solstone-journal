@@ -128,6 +128,7 @@ and remote-network boundary, not a defense against malware already running as th
 - **Copied from the bus:** the supervisor appends `observe` and `think` events that carry `day` + `segment` (`solstone-core/src/supervisor/tick.rs`, `handle_segment_event_log`). That allowlist is the whole set it copies.
 - **Appended directly by the producer**, never broadcast: `observe.transcribed` (transcribe), `observe.interrupted` (sense), device-ingest records (ingest), and `retention.original_deleted` (see the `retention` tract).
 - **Path:** `<day>/<stream>/<segment>/events.jsonl` when the event carries a `stream`, and `<day>/<segment>/events.jsonl` when it does not.
+- **After a removal:** the supervisor can append a line to a segment that was just removed, beside its tombstone. Daylio, chat, note, calendar and text imports still take that place later when the log holds only `observe.observed` and `think` progress about that segment (`solstone-core-segment/src/late_log.rs`), and the log stays. Any other row can be read back as if it were about the new segment, so it keeps the place taken. Writers that need an empty folder, or put body records there, leave the place as it is.
 
 ### `importer` - Media import processing
 **Source:** `solstone-core-import`

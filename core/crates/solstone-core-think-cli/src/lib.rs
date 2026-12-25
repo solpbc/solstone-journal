@@ -6660,6 +6660,66 @@ mod tests {
         assert_eq!(dispatched(&recorder), 1);
     }
 
+    /// The journal writes what a run tells it into the segment's log, and can do so
+    /// just after the owner removed the segment. The place stays free for what
+    /// arrives next.
+    #[cfg(unix)]
+    #[cfg(all(test, feature = "full-tests"))]
+    #[test]
+    fn what_a_run_says_beside_a_removal_leaves_the_place_free() {
+        use solstone_core_callosum::{CallosumEnvelope, DurableEvent, append_durable_event};
+        let metadata = "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"segment\",\"priority\":2,\"output\":\"json\"\n}";
+        for failing in [None, Some("documents"), Some("entities:possible_names")] {
+            let (journal, roots) = (tempdir().unwrap(), tempdir().unwrap());
+            let talents = ["sense", "documents", "entities:possible_names"];
+            let talents = talents.map(|name| (name, metadata));
+            let (talent_root, apps_root) = talent_roots(roots.path(), &talents);
+            let (context, recorder) = recorder_context(journal.path(), "20260813", 9);
+            let context = context.with_talent_roots(talent_root, apps_root);
+            if let Some(name) = failing {
+                let failure = context::DispatchFailure::Unavailable;
+                let mut failures = recorder.dispatch_failures.lock().unwrap();
+                failures.insert(name.to_owned(), failure);
+            }
+            let segment = segment_dir(journal.path(), "20260813", "090000_300");
+            fs::write(segment.join("audio.jsonl"), "{\"start\":\"00:00:01\"}\n").unwrap();
+            let sense =
+                serde_json::json!({"density":"active","content_type":"work","recommend":{}});
+            write_sense_output(&context, "090000_300", sense);
+            fs::create_dir_all(journal.path().join("health")).unwrap();
+            let socket = journal.path().join("health/callosum.sock");
+            let told = std::os::unix::net::UnixListener::bind(socket).unwrap();
+            run_segment(&context, journal.path(), "090000_300", false, false);
+
+            fs::remove_dir_all(&segment).unwrap();
+            fs::create_dir(&segment).unwrap();
+            fs::write(segment.join("tombstone.json"), "{}").unwrap();
+            told.set_nonblocking(true).unwrap();
+            let mut events = BTreeSet::new();
+            while let Ok((stream, _)) = told.accept() {
+                stream.set_nonblocking(false).unwrap();
+                for line in BufReader::new(stream).lines() {
+                    let event: CallosumEnvelope = serde_json::from_str(&line.unwrap()).unwrap();
+                    if event.tract == "think" && event.extra.contains_key("segment") {
+                        events.insert(event.event.clone());
+                        append_durable_event(&segment, &DurableEvent::Callosum(event)).unwrap();
+                    }
+                }
+            }
+            for event in ["completed", "started", "talent_started"] {
+                assert!(
+                    events.contains(event),
+                    "{failing:?}: no {event} in {events:?}"
+                );
+            }
+            assert_eq!(
+                solstone_core_segment::reclaim_beside_late_log(&segment).unwrap(),
+                solstone_core_segment::Arrival::Reclaimed,
+                "{failing:?}: {events:?}"
+            );
+        }
+    }
+
     #[test]
     fn selected_nongating_failures_remain_visible_without_failing_segment_repair() {
         struct FailingTalent {

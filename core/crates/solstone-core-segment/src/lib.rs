@@ -78,6 +78,7 @@ mod cooperation;
 mod device;
 mod error;
 mod identity;
+mod late_log;
 mod manifest;
 pub mod output_attempt;
 pub mod photo_observation;
@@ -135,8 +136,9 @@ pub use segment_dir::{
     classify_named_segment_state, day_has_tombstone, effective_activity_stream,
     is_activity_producing_named_stream, is_safe_stream_component, list_days, list_segments,
     list_segments_in, list_stream_segments, live_segment_dir, owner_deleted, owner_deletion_state,
-    owner_deletion_state_with_mtime, reclaim_for_arrival, reclaimable, record_names_gone_segment,
-    segment_live, segment_removed, stream_segment_dir, tombstone_matches_cid,
+    owner_deletion_state_with_mtime, reclaim_beside_late_log, reclaim_for_arrival, reclaimable,
+    record_names_gone_segment, segment_live, segment_removed, stream_segment_dir,
+    tombstone_matches_cid,
 };
 pub use solstone_core_journal_io::{
     DEFAULT_STREAM, DirEntryKind, LockOptions, PathError, PathOrDay, RecordIdentity, Segment,

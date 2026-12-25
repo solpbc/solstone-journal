@@ -510,7 +510,7 @@ pub fn recompose_daylio_segments(
         }
         // Free and live places are written as they are. One still being removed, or with
         // something beside its marker, stops this before any note changes.
-        let arrival = solstone_core_segment::reclaim_for_arrival(&journal.join(segment))
+        let arrival = solstone_core_segment::reclaim_beside_late_log(&journal.join(segment))
             .map_err(|error| error.to_string())?;
         if arrival == solstone_core_segment::Arrival::Removing {
             return Err(format!("{segment} is still being removed"));

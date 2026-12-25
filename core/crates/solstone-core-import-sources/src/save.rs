@@ -390,7 +390,7 @@ pub fn write_rendered_with(
         let skip = if reclaims {
             // A removed key's tombstone gives way to what arrives again; only a
             // removal still in progress is skipped.
-            solstone_core_segment::reclaim_for_arrival(&segment_dir)
+            solstone_core_segment::reclaim_beside_late_log(&segment_dir)
                 .map(|arrival| arrival == solstone_core_segment::Arrival::Removing)
         } else {
             solstone_core_segment::owner_deleted(&segment_dir)
