@@ -110,7 +110,7 @@ journal.cli.client.network.pair.mark = しるし: { $mark }
 
 journal.cli.client.network.pair.paired = ペアリング済み: { $label }
 
-journal.cli.client.network.pair.result.date = { $indent }ペアリング日時:{ $indent }    { $date }
+journal.cli.client.network.pair.result.date = { $indent }ペアリング日時:{ $indent }   { $date }
 
 journal.cli.client.network.pair.result.fingerprint = { $indent }フィンガープリント: { $fingerprint }
 
