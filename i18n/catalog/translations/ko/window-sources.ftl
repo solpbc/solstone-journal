@@ -36,7 +36,7 @@ journal.setup.speech.cannot.start = 음성 인식 설치를 시작하지 못했�
 
 journal.setup.speech.check.progress = 잠시 후에 음성 인식 진행 상황을 확인하세요.
 
-journal.setup.speech.retry.unavailable = 음성 인식을 다시 시도할 수 없습니다.
+journal.setup.speech.retry.unavailable = 음성 인식 설치를 다시 시도할 수 없습니다.
 
 journal.setup.speech.starting = 음성 인식 설치를 시작하는 중입니다
 
@@ -74,7 +74,7 @@ journal.window.handoff.spl.outcome.guidance.relay.rotation.unsupported = 이 저
 
 journal.window.handoff.spl.outcome.guidance.relay.unavailable = 지금은 비공개 네트워크 서비스를 사용할 수 없습니다. 잠시 후에 다시 시도하세요.
 
-journal.window.handoff.spl.outcome.guidance.revoked = 동의가 부여되지 않았습니다. 준비되면 설정을 새로 시작하세요.
+journal.window.handoff.spl.outcome.guidance.revoked = 동의가 이루어지지 않았습니다. 준비되면 설정을 새로 시작하세요.
 
 journal.window.handoff.spl.private.link.already.enabled.detail = 비공개 네트워크가 이미 켜져 있습니다
 
@@ -440,7 +440,7 @@ journal.window.sources.bluesky.row.ready = 공개 게시물, 글, 반응을 가�
 
 journal.window.sources.bluesky.row.retrying = { $account } 계정의 호스트를 기다리고 있으며 자동으로 다시 시도합니다.
 
-journal.window.sources.bluesky.row.setting.up = { $account } 계정으로 로그인했습니다. 무엇이든 저장되기 전에 가져올 내용을 선택하세요.
+journal.window.sources.bluesky.row.setting.up = { $account } 계정으로 로그인했습니다. 항목이 저장되기 전에 가져올 내용을 선택하세요.
 
 journal.window.sources.bluesky.row.steady.account = { $quantity ->
        *[other] { $account } · 내 저널에 항목 { $count }개 · 마지막 확인: { $when }
@@ -510,7 +510,7 @@ journal.window.sources.bluesky.trust.b4 = 계정의 호스트는 내 저널이 �
 
 journal.window.sources.bluesky.trust.summary = 작동 방식
 
-journal.window.sources.bluesky.trust.surface = 로그인은 내가 이 계정을 관리한다는 것만 증명합니다. 내 저널은 계정의 호스트에서 공개 게시물, 글, 활동을 직접 읽으며, 계정에 게시하거나 좋아요를 표시하거나 무엇이든 변경하는 일은 절대 없습니다. sol pbc는 로그인과 동기화에 관여하지 않습니다.
+journal.window.sources.bluesky.trust.surface = 로그인은 내가 이 계정을 관리한다는 것만 증명합니다. 내 저널은 계정의 호스트에서 공개 게시물, 글, 활동을 직접 읽으며, 계정에 게시하거나 좋아요를 표시하거나 어떤 것도 변경하는 일은 결코 없습니다. sol pbc는 로그인과 동기화에 관여하지 않습니다.
 
 journal.window.sources.bluesky.waiting.body = 브라우저에서 { $handle } 핸들의 로그인을 마친 다음 여기로 돌아오세요. 선택을 확인할 때까지 아무것도 저장되지 않습니다.
 
@@ -832,7 +832,7 @@ journal.window.sources.email.connect.imap.trust.bullet4 = 메일 제공업체가
 
 journal.window.sources.email.connect.imap.trust.surface = IMAP 비밀번호나 앱 비밀번호는 보통 메일 보내기와 삭제를 포함해 메일함 전체에 접근할 수 있는 권한을 줍니다. 내 저널은 읽기만 하며, 메일을 보내거나 읽음으로 표시하거나 옮기거나 삭제하는 일은 절대 없습니다. 내 저널은 메일 서버에 직접 연결하며, sol pbc는 로그인과 동기화에 관여하지 않습니다.
 
-journal.window.sources.email.connect.lede = 내가 쓴 이메일과 각 답장의 원래 메시지를 가져오세요. 내 저널이 먼저 메일함을 스캔하고, 무엇이든 동기화되기 전에 가져올 내용을 선택할 수 있습니다.
+journal.window.sources.email.connect.lede = 내가 쓴 이메일과 각 답장의 원래 메시지를 가져오세요. 내 저널이 먼저 메일함을 스캔하면, 메시지가 동기화되기 전에 가져올 내용을 선택할 수 있습니다.
 
 journal.window.sources.email.connect.placeholder.email = you@gmail.com
 
@@ -1008,7 +1008,7 @@ journal.window.sources.email.error.rate.limited = 메일 서버가 내 저널에
 
 journal.window.sources.email.error.storage = 내 저널이 이메일에서 들어온 내용을 저장하지 못했습니다. 내 저널에 남은 공간이 있는지 확인한 다음 다시 시도하세요. 이미 내 저널에 있는 메시지는 그대로 남습니다.
 
-journal.window.sources.email.error.sync.incomplete = 최근의 이메일 동기화가 연달아 끝나기 전에 중지되었습니다. 내 저널이 스스로 계속 시도하며, 지금 다시 시도할 수도 있습니다. 이미 내 저널에 있는 메시지는 그대로 남습니다.
+journal.window.sources.email.error.sync.incomplete = 최근 이메일 동기화가 끝나기 전에 중지되었습니다. 내 저널이 스스로 계속 시도하며, 지금 다시 시도할 수도 있습니다. 이미 내 저널에 있는 메시지는 그대로 남습니다.
 
 journal.window.sources.email.error.tls.failed = 이 메일 서버에 보안 TLS 연결을 맺지 못했습니다. 서버 주소, 포트, 연결 보안을 확인한 다음 다시 시도하세요.
 
@@ -1070,7 +1070,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
        *[other] 파일 약 { $count }개
     }
 
-journal.window.sources.email.files.estimate.gloss = 파일은 동기화 중에 저장되고 백그라운드에서 읽습니다. 사진과 다른 이미지는 위의 메시지와 별도로 하나마다 생각 1개가 필요할 수 있습니다. 스크린샷과 스캔한 PDF 페이지의 텍스트는 내 저널이 생각 없이 검색할 수 있게 만듭니다.
+journal.window.sources.email.files.estimate.gloss = 파일은 동기화 중에 저장되고 백그라운드에서 읽습니다. 사진과 다른 이미지는 위의 메시지와 별도로 하나마다 생각 1개가 필요할 수 있습니다. 스크린샷과 스캔한 PDF 페이지의 텍스트는 내 저널이 생각을 사용하지 않고도 검색할 수 있게 만듭니다.
 
 journal.window.sources.email.files.estimate.heading = 파일로 추가되는 내용
 
@@ -1080,7 +1080,7 @@ journal.window.sources.email.files.found = { $quantity ->
        *[other] 첨부 파일 { $count }개, 최대 { $size }
     }
 
-journal.window.sources.email.files.found.note = 메시지 본문에 있는 파일이나 너무 커서 자동으로 가져올 수 없는 파일은 해당 메시지에서 가져올 수 있습니다. 너무 커서 내 저널이 읽을 수 없는 파일은 이름만 남습니다. 무엇이든 읽기 전에 메시지 헤더로 센 개수이므로 실제로 들어오는 내용은 다를 수 있습니다.
+journal.window.sources.email.files.found.note = 메시지 본문에 있는 파일이나 너무 커서 자동으로 가져올 수 없는 파일은 해당 메시지에서 가져올 수 있습니다. 너무 커서 내 저널이 읽을 수 없는 파일은 이름만 남습니다. 내용을 읽기 전에 메시지 헤더로 센 개수이므로 실제로 들어오는 내용은 다를 수 있습니다.
 
 journal.window.sources.email.files.heading = 첨부 파일
 
@@ -1216,7 +1216,7 @@ journal.window.sources.email.gmail.switch.heading = Google 계정으로 로그�
 
 journal.window.sources.email.gmail.switch.receipt = Google 계정으로 로그인으로 전환했습니다. 앱 비밀번호는 내 저널에서 제거되었고, 메일과 선택은 그대로 유지되었습니다. 이전 앱 비밀번호가 더 필요하지 않으면 Google에서 삭제해도 됩니다.
 
-journal.window.sources.email.gmail.trust.surface = 내 저널은 Google에 이메일 메시지와 설정 보기만 요청하며, Gmail에서 무엇이든 보내거나 변경하거나 삭제하는 일은 절대 없습니다. 내 저널은 Google에 직접 연결하며, sol pbc는 로그인과 동기화에 관여하지 않습니다.
+journal.window.sources.email.gmail.trust.surface = 내 저널은 Google에 이메일 메시지와 설정 보기만 요청하며, Gmail에서 어떤 것도 보내거나 변경하거나 삭제하는 일은 결코 없습니다. 내 저널은 Google에 직접 연결하며, sol pbc는 로그인과 동기화에 관여하지 않습니다.
 
 journal.window.sources.email.imap.attention.password.alert = 메일 서버가 이 비밀번호를 더 이상 허용하지 않습니다. 동기화를 재개하려면 메일 제공업체의 설정에서 비밀번호를 업데이트하거나 새로 만들어 여기에 저장하세요. 이미 내 저널에 있는 메시지는 그대로 남습니다.
 
@@ -1252,9 +1252,9 @@ journal.window.sources.email.imap.runs.modal.body = { $quantity ->
        *[other] { $date } 동기화에서 가져온 이메일 메시지 { $count }개를 저널 휴지통으로 옮깁니다. 메일 서버에서는 아무것도 바뀌지 않습니다. 메시지는 영구 삭제될 때까지 휴지통에 있으며, 그때까지 복원할 수 있습니다. 삭제한 메시지는 이후 동기화에서 다시 들어오지 않습니다.
     }
 
-journal.window.sources.email.imap.steady.boundary.fold.body = 내가 답장한 이메일을 내 저널이 제거하면 내 답장은 원래 메시지 없이 남습니다. 제거된 이메일에만 있던 첨부 파일도 함께 제거됩니다. 내 저널은 버전 2.0.120 이전에 저장한 이메일의 첨부 파일을 가져오거나 다시 시도할 수 없습니다.
+journal.window.sources.email.imap.steady.boundary.fold.body = 내가 답장한 이메일을 내 저널이 제거하면 내 답장은 원래 메시지 없이 남습니다. 제거된 이메일에만 있던 첨부 파일도 함께 제거됩니다. 내 저널은 2.0.120 버전 이전에 저장한 이메일의 첨부 파일을 가져오거나 다시 시도할 수 없습니다.
 
-journal.window.sources.email.imap.steady.boundary1 = 메일 서버에서 이메일을 삭제하면 메일함이 동기화될 때 내 저널이 저널 휴지통을 거치지 않고 제거합니다. 내 저널이 버전 2.0.120 이전에 저장한 이메일은 내 저널에 남습니다. 제거된 이메일을 되돌리려면 서버에 아직 있을 때 서버에서 복원하세요.
+journal.window.sources.email.imap.steady.boundary1 = 메일 서버에서 이메일을 삭제하면 메일함이 동기화될 때 내 저널이 저널 휴지통을 거치지 않고 제거합니다. 내 저널이 2.0.120 버전 이전에 저장한 이메일은 내 저널에 남습니다. 제거된 이메일을 되돌리려면 서버에 아직 있을 때 서버에서 복원하세요.
 
 journal.window.sources.email.imap.steady.check.started = 메일함에서 새 메시지를 확인하고 있습니다.
 
@@ -1272,7 +1272,7 @@ journal.window.sources.email.microsoft.code.copied = 복사됨
 
 journal.window.sources.email.microsoft.code.copy = 코드 복사
 
-journal.window.sources.email.microsoft.code.entry = 다른 기기에서 로그인하십니까? 짧은 코드 사용
+journal.window.sources.email.microsoft.code.entry = 다른 기기에서 로그인하시겠습니까? 짧은 코드 사용
 
 journal.window.sources.email.microsoft.code.expired = 로그인을 마치기 전에 그 로그인 코드가 만료되었습니다. 다시 시도하려면 새 코드를 받으세요.
 
@@ -1334,7 +1334,7 @@ journal.window.sources.email.microsoft.fold.revoke = 연결을 끊으면 저장�
 
 journal.window.sources.email.microsoft.fold.scan = 내 저널은 Microsoft의 메일 인터페이스로 먼저 헤더를 읽은 다음, 선택한 메시지만 읽고 저장합니다. 선택하기 전에는 아무것도 내 저널에 들어오지 않습니다.
 
-journal.window.sources.email.microsoft.fold.services = sol pbc가 운영하는 선택 서비스를 켜면, 가져온 메일에는 각 서비스의 규칙이 적용됩니다. 암호화 백업은 나만 읽을 수 있는 암호화된 사본을 보관합니다. 기밀 컴퓨팅은 sol pbc가 운영하는 기밀 하드웨어를 사용합니다. 이 서비스는 콘텐츠를 보관하지 않고, 사람이 검토하지 않으며, 어떤 것도 학습에 사용하지 않습니다. 비공개 네트워크는 블라인드 릴레이를 통해 기기와 내 저널을 연결합니다. solstone.me는 에이전트 앱에서 접근을 허용한 에이전트를 위한 주소이자 블라인드 릴레이입니다.
+journal.window.sources.email.microsoft.fold.services = sol pbc가 운영하는 선택 서비스를 켜면, 가져온 메일에는 각 서비스의 규칙이 적용됩니다. 암호화 백업은 본인만 읽을 수 있는 암호화된 사본을 보관합니다. 기밀 컴퓨팅은 sol pbc가 운영하는 기밀 컴퓨팅 하드웨어를 사용합니다. 이 서비스는 내용을 보관하지 않고, 사람이 검토하지 않으며, 어떤 것도 학습에 사용하지 않습니다. 비공개 네트워크는 내용을 볼 수 없는 릴레이를 통해 기기와 내 저널을 연결합니다. solstone.me는 에이전트 화면에서 접근을 허용한 에이전트를 위한 주소이자 내용을 볼 수 없는 릴레이입니다.
 
 journal.window.sources.email.microsoft.fold.storage.hardware = Microsoft 로그인 정보는 내 저널이 실행되는 컴퓨터에 내장된 키로 봉인되어 그 컴퓨터에서만 열리며, 백업에서 제외됩니다. 내 저널을 옮기거나 복원하면 다시 로그인해야 하지만, 이미 내 저널에 있는 메일은 사라지지 않습니다.
 
@@ -1384,7 +1384,7 @@ journal.window.sources.email.microsoft.stopped.signin = Microsoft 계정으로 �
 
 journal.window.sources.email.microsoft.switch.disconnected.note = 이미 내 저널에 있는 메시지는 그대로 남습니다. 나중에 { $account } 계정을 다시 연결하면 내 저널이 다시 스캔하며, 가져올 내용을 선택하게 됩니다.
 
-journal.window.sources.email.microsoft.switch.modal.change = 내 저널은 한 번에 메일함 하나만 따릅니다. Outlook을 연결하면 { $current } 동기화가 중지되고 저장된 로그인 정보, 헤더 색인, 저장된 선택이 제거됩니다.
+journal.window.sources.email.microsoft.switch.modal.change = 내 저널은 한 번에 메일함 하나만 동기화합니다. Outlook을 연결하면 { $current } 동기화가 중지되고 저장된 로그인 정보, 헤더 색인, 저장된 선택이 제거됩니다.
 
 journal.window.sources.email.microsoft.switch.modal.confirm = Microsoft 로그인으로 계속
 
@@ -1394,7 +1394,7 @@ journal.window.sources.email.microsoft.switch.modal.reverse = 나중에 { $curre
 
 journal.window.sources.email.microsoft.switch.modal.title = { $current } 계정에서 Outlook으로 전환하시겠습니까?
 
-journal.window.sources.email.microsoft.trust.surface = 내 저널은 Microsoft에 메일 읽기만 요청하며, Outlook에서 무엇이든 보내거나 변경하거나 삭제하는 일은 절대 없습니다. 내 저널은 Microsoft에 직접 연결하며, sol pbc는 로그인과 동기화에 관여하지 않습니다.
+journal.window.sources.email.microsoft.trust.surface = 내 저널은 Microsoft에 메일 읽기만 요청하며, Outlook에서 어떤 것도 보내거나 변경하거나 삭제하는 일은 결코 없습니다. 내 저널은 Microsoft에 직접 연결하며, sol pbc는 로그인과 동기화에 관여하지 않습니다.
 
 journal.window.sources.email.microsoft.waiting.code.switch = 자동으로 돌아오지 않았습니까? 대신 짧은 코드 사용
 
