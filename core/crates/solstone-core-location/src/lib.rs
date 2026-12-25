@@ -97,7 +97,16 @@ impl DeviceDirectory for JournalDirectory {
                 .records
                 .iter()
                 .rev()
-                .find_map(solstone_core_callosum::DeviceIngestEvent::reported_zone);
+                .find_map(solstone_core_callosum::DeviceIngestEvent::reported_zone)
+                .or_else(|| {
+                    // An upload can name the device but leave the clock to the photo.
+                    let meta = segment_dir.join(solstone_core_format::content::IMAGE_META_FILENAME);
+                    if meta.is_file() {
+                        solstone_core_callosum::read_reported_zone(&self.journal, segment_dir)
+                    } else {
+                        None
+                    }
+                });
             return SegmentContext {
                 cid: Some(record.cid.clone()).filter(|cid| !cid.is_empty()),
                 platform: record

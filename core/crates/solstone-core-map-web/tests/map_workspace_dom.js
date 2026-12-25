@@ -1193,6 +1193,19 @@ test('a day without location offers the nearest days that have it', async () => 
   assert.strictEqual(elements['map-view-root'].hidden, true);
 });
 
+test('a jump from an empty day identifies its year across years and outside the current year', async () => {
+  for (const [day, next, withYear] of [
+    ['20221002', '20261003', true], ['20221002', '20221003', true], ['20261002', '20261003', false],
+  ]) {
+    const empty = { day, devices: [], entries: [], map: null, journal_has_location: true, nearby: { next } };
+    const { elements } = await run({ pathname: '/app/map/' + day, journalClock: { today: () => '20261201' },
+      responses: { ['/app/map/api/day/' + day]: empty } });
+    const link = elements['map-state-gate'].querySelector('a');
+    assert.strictEqual(link.getAttribute('href'), '/app/map/' + next);
+    assert.strictEqual(link.textContent.includes(next.slice(0, 4)), withYear);
+  }
+});
+
 test('a day, week and month that could not be read say so and never say there is no location', async () => {
   const sentence = "your journal couldn't read part of this day's location.";
   const text = (page) => page.elements['map-view-root'].innerHTML.replaceAll('&#39;', "'").replaceAll('\u2019', "'");
@@ -1424,7 +1437,7 @@ test('the week, places and a place page render from their own data', async () =>
     { day: '20260928', readings: 0, devices: [], items: [] },
     { day: '20260929', readings: 3, devices: ['iphone'], items: [stayDay.entries[0]] },
   ] };
-  const weekPage = await run({ pathname: '/app/map/week/20260929', responses: { '/app/map/api/week/20260929': week } });
+  const weekPage = await run({ pathname: '/app/map/week/20260929', journalClock: { today: () => '20261031' }, responses: { '/app/map/api/week/20260929': week } });
   const weekMarkup = weekPage.elements['map-view-root'].innerHTML;
   assert.ok(weekMarkup.includes('the week of Sunday, September 27'));
   assert.ok(weekMarkup.includes('no location kept'));
@@ -1603,6 +1616,9 @@ test('a week and a month of days start on sunday', async () => {
   ]) {
     const { elements } = await run({ pathname: `/app/map/week/${on}`, journalClock: { today: () => '20270301' },
       responses: { [`/app/map/api/week/${on}`]: new Promise(() => {}) } });
+    const title = elements['map-view-root'].querySelector('h1').textContent;
+    assert.ok(title.includes(start.slice(0, 4)), title);
+    assert.ok(title.includes(on.slice(0, 4)), title);
     const links = elements['map-view-root'].querySelectorAll('.map-page-head a').map((link) => link.getAttribute('href'));
     assert.deepStrictEqual(links.filter((href) => href.includes('/week/')), [before, after].map((day) => `/app/map/week/${day}`), on);
     assert.ok(links.includes(`/app/map/month/${start.slice(0, 6)}`), on);

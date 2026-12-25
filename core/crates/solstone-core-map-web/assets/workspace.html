@@ -190,6 +190,10 @@
   white-space: pre-line;
 }
 
+.map-week-offset {
+  white-space: nowrap;
+}
+
 .map-week-entry {
   display: flex;
   flex-direction: column;
@@ -1027,8 +1031,12 @@ button.map-month-row:hover { background: var(--cream); }
     return new Date(Number(day.slice(0, 4)), Number(day.slice(4, 6)) - 1, Number(day.slice(6, 8)));
   }
 
-  function longDay(day) {
+  function longDay(day, withYear = false) {
     const date = dayDate(day);
+    if (date && withYear) {
+      return window.JournalI18n.formatDate(date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })
+        ?? (window.JournalI18n.locale === "en-US" ? `${longDay(day)}, ${date.getFullYear()}` : shortDayWithYear(day));
+    }
     return date ? window.JournalI18n.render('journal.window.map.date.long', [['weekday', String(WEEKDAYS[date.getDay()])], ['month', String(MONTHS[date.getMonth()])], ['day', String(date.getDate())]]) : "";
   }
 
@@ -1241,9 +1249,11 @@ button.map-month-row:hover { background: var(--cream); }
     const dayNavEl = document.getElementById("map-day-nav");
     if (dayNavEl) dayNavEl.innerHTML = mapTabsNav("day", { day });
     const nearby = data.nearby || {};
+    const year = journalToday().slice(0, 4);
+    const needsYear = (value) => !value.startsWith(year) || !day.startsWith(year);
     const links = [nearby.previous, nearby.next]
       .filter((value) => DAY_RE.test(String(value || "")))
-      .map((value) => `<a href="/app/map/${escapeHtml(value)}">${window.JournalI18n.renderHtml('journal.window.map.navigation.go.day', [['date', String(longDay(value))]])}</a>`)
+      .map((value) => `<a href="/app/map/${escapeHtml(value)}">${window.JournalI18n.renderHtml('journal.window.map.navigation.go.day', [['date', longDay(value, needsYear(value))]])}</a>`)
       .join("");
     setGate(window.SurfaceState.empty({
       icon: window.ConveyIcons?.svg("map-pin"),
@@ -2392,12 +2402,17 @@ button.map-month-row:hover { background: var(--cream); }
 
   function weekHead(day, today) {
     const start = dayAfter(day, -dayDate(day).getDay());
+    const end = dayAfter(start, 6);
+    const dates = start.slice(0, 4) === end.slice(0, 4)
+      ? longDay(start, !start.startsWith(today.slice(0, 4)))
+      : window.JournalI18n.formatDateRange(dayDate(start), dayDate(end), { month: "short", day: "numeric", year: "numeric" })
+        ?? `${shortDayWithYear(start)} – ${shortDayWithYear(end)}`;
     const next = dayAfter(start, 7);
     const after = next > today
       ? ""
       : `<a class="map-link" href="/app/map/week/${next}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.after')}</a>`;
     return [
-      window.JournalI18n.render('journal.window.map.week.heading', [['date', String(longDay(start))]]),
+      window.JournalI18n.render('journal.window.map.week.heading', [['date', dates]]),
       mapTabsNav("week", { day: start }),
       {
         stepNav: `<a class="map-link" href="/app/map/week/${dayAfter(start, -7)}">${window.JournalI18n.renderHtml('journal.window.map.link.label.the.week.before')}</a>${after}`,
@@ -2642,7 +2657,9 @@ button.map-month-row:hover { background: var(--cream); }
         // The second date starts its own line, as on the day page.
         let time = entryTime(item, day.day);
         if (rangeDay(item.arrival || item.first, item.departure || item.last, day.day) === null) time = time.replace('–\u200b', '–\n');
-        return `<li><span class="map-muted map-week-time">${escapeHtml(time)}</span>
+        // Allow a break before an offset, never between its sign and digits.
+        const timeHtml = escapeHtml(time).replace(/\u00a0(UTC[+−]\d+(?::\d{2})?)/g, ' <span class="map-week-offset">$1</span>');
+        return `<li><span class="map-muted map-week-time">${timeHtml}</span>
         <span class="map-week-entry"><span class="map-week-entry-title">${escapeHtml(entryTitle(item))}</span>${metaHtml}</span></li>`;
       }).join("");
       const quiet = day.readings

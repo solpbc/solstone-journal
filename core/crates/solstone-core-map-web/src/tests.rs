@@ -128,6 +128,65 @@ async fn a_day_lists_its_records_and_draws_the_same_ones() {
 }
 
 #[tokio::test]
+async fn a_photo_keeps_its_local_date_and_clock_on_the_day_and_week() {
+    use solstone_core_location::{DeviceDirectory, JournalDirectory};
+
+    let journal = tempfile::tempdir().unwrap();
+    let root = journal.path();
+    fs::create_dir(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"identity":{"timezone":"UTC"}}"#,
+    )
+    .unwrap();
+    let instant = "2026-10-01T00:30:00+00:00";
+    let header = r#"{"schema":"solstone.location.segment/1","kind":"location","source":"photo_exif","platform":"photo","accuracy":"full","fix_count":0,"visit_count":1}"#;
+    let photo = visit(instant, Some(instant), HOME.0, HOME.1);
+    write(
+        root,
+        "20261001",
+        "photos",
+        "003000_0",
+        &format!("{header}\n{photo}\n"),
+    );
+    let segment = root.join("chronicle/20261001/photos/003000_0");
+    let cid = format!("sha256:{}", "a".repeat(64));
+    let receipt = |meta: Value| {
+        let event = json!({
+            "record_type": "device_ingest", "record_version": 1, "outcome": "accepted",
+            "protocol_version": 3, "cid": cid, "source": "", "stream": "photos",
+            "day": "20261001", "segment": "003000_0", "files": [], "meta": meta,
+        });
+        fs::write(segment.join("events.jsonl"), format!("{event}\n")).unwrap();
+    };
+    receipt(json!({}));
+    let (_, _, plain) = get(root, "/app/map/api/day/20261001").await;
+    assert_eq!(plain["entries"][0]["arrival"]["clock"], "00:30");
+    fs::write(
+        segment.join("image_meta.json"),
+        r#"{"tz":"America/Los_Angeles","utc_offset_seconds":-25200}"#,
+    )
+    .unwrap();
+    let directory = JournalDirectory::read(root);
+    let context = directory.segment_context(&segment);
+    assert_eq!(context.cid.as_ref(), Some(&cid));
+    let (_, _, day) = get(root, "/app/map/api/day/20261001").await;
+    let (_, _, week) = get(root, "/app/map/api/week/20261001").await;
+    let expected = json!({"utc": instant, "day": "20260930", "clock": "17:30"});
+    for item in [&day["entries"][0], &week["days"][4]["items"][0]] {
+        assert_eq!(item["arrival"], expected, "{item}");
+        assert_eq!(item["photos"][0], expected);
+        assert_eq!(
+            item["segments"][0]["url"],
+            "/app/memories/20261001?stream=photos#003000_0"
+        );
+    }
+    receipt(json!({"tz": "Asia/Tokyo"}));
+    let context = directory.segment_context(&segment);
+    assert_eq!(context.tz.as_deref(), Some("Asia/Tokyo"));
+}
+
+#[tokio::test]
 async fn an_empty_day_says_so_and_points_at_the_nearest_days() {
     let journal = location_only_journal();
     let (status, _, day) = get(journal.path(), "/app/map/api/day/20261002").await;
