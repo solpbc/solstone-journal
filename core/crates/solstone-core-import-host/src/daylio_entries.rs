@@ -28,7 +28,7 @@ pub use solstone_core_retention::recording_trash::DAYLIO_PENDING_WRITE as DAYLIO
 pub fn daylio_lock(journal: &Path) -> Result<solstone_core_journal_io::FileLock, String> {
     let lock = hold_lock(journal.join(DAYLIO_LOCK_NAME), LockOptions::default())
         .map_err(|e| e.to_string())?;
-    if solstone_core_retention::recording_trash::daylio_trash_moving(journal, "")? {
+    if solstone_core_retention::recording_trash::daylio_trash_moving(journal)? {
         return Err(solstone_core_import::body_trash::TRASH_MOVING.to_owned());
     }
     Ok(lock)

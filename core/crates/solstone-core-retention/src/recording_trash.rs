@@ -71,18 +71,28 @@ pub const DAYLIO_PENDING_WRITE: &str = "config/daylio-imports/operation.json";
 pub const SOURCE_IMPORTING: &str =
     "an import or a delete of this kind is running; try again when it's done";
 
-/// Both whole-import and individual-recording removals can change the same Daylio ledger.
-pub fn daylio_trash_moving(journal: &Path, except: &str) -> Result<bool, String> {
-    let items = solstone_core_trash::moving(journal).map_err(|error| error.to_string())?;
-    Ok(items.iter().filter(|item| item.id != except).any(|item| {
+/// Every item moving now that can change the Daylio ledger: whole imports and single recordings.
+fn daylio_moving(journal: &Path) -> Result<Vec<Item>, String> {
+    let mut items = solstone_core_trash::moving(journal).map_err(|error| error.to_string())?;
+    items.retain(|item| {
         matches!(&item.unit, Unit::Import { source, .. } if source == "daylio")
             || item.paths.iter().any(|path| {
                 crate::layout::parse_segment_rel(path)
                     .is_some_and(|(_, stream, _)| stream == "import.daylio")
             })
-    }))
+    });
+    Ok(items)
 }
 
+/// Whether anything of Daylio's is on its way into the trash or back.
+pub fn daylio_trash_moving(journal: &Path) -> Result<bool, String> {
+    Ok(!daylio_moving(journal)?.is_empty())
+}
+
+/// Hold Daylio's import lock while `item` moves. A new move waits for every other one. One already
+/// on record waits only for one that has begun: several can be recorded at once, and would
+/// otherwise wait for each other for good. A move begins only under this lock and only when no
+/// other has, so at most one is ever part way, and that one can go on.
 pub fn hold_daylio_removal(
     journal: &Path,
     item: &Item,
@@ -96,11 +106,17 @@ pub fn hold_daylio_removal(
         },
     )
     .map_err(|_| SOURCE_IMPORTING.to_owned())?;
+    let (own, others): (Vec<Item>, Vec<Item>) = daylio_moving(journal)?
+        .into_iter()
+        .partition(|other| other.id == item.id);
+    let recorded = !own.is_empty();
     if journal
         .join(DAYLIO_PENDING_WRITE)
         .try_exists()
         .map_err(|e| e.to_string())?
-        || daylio_trash_moving(journal, &item.id)?
+        || others
+            .iter()
+            .any(|other| !recorded || solstone_core_trash::begun(journal, other))
     {
         return Err(SOURCE_IMPORTING.to_owned());
     }

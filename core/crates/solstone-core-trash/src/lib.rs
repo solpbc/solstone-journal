@@ -640,6 +640,19 @@ fn any_moved(journal: &Path, item: &Item) -> bool {
     })
 }
 
+/// Whether `item`, on its way into the trash or back, may be part way between
+/// the two. Only a recovery with every path still in the trash, and nothing set
+/// aside for it, has not begun. What can't be read counts as begun.
+pub fn begun(journal: &Path, item: &Item) -> bool {
+    let lexists = |rel: &str| Ok::<_, TrashError>(path_lexists(&trash_entry(journal, rel)?)?);
+    item.state != State::Attaching
+        || lexists(&format!("{}/{DISPLACED_DIR}", item.id)).unwrap_or(true)
+        || item
+            .paths
+            .iter()
+            .any(|path| !lexists(&files_rel(&item.id, path)).unwrap_or(false))
+}
+
 /// Remove an item whose detach moved nothing.
 fn abandon(journal: &Path, item: &Item) {
     #[expect(
@@ -5064,6 +5077,38 @@ mod tests {
         sweep(&root, &[&kind], Timestamp::now());
         assert!(!root.join(SEGMENT).join("audio.flac").exists());
         assert_eq!(list(&root).unwrap().len(), 1);
+    }
+
+    /// A recovery has begun once anything of it left the trash or was set aside
+    /// for it, and whenever that can't be told. A delete always has.
+    #[test]
+    fn a_recovery_has_begun_unless_all_of_it_is_still_in_the_trash() {
+        let (_dir, root) = journal();
+        let mut item = trash(&root, &Fake::default());
+        item.state = State::Detaching;
+        assert!(begun(&root, &item));
+        item.state = State::Attaching;
+        assert!(!begun(&root, &item));
+
+        let folder = root.join(TRASH_DIR).join(&item.id);
+        let (files, away) = (folder.join(FILES_DIR), folder.join("away"));
+        // One path of several is back.
+        item.paths.push("imports/one".into());
+        assert!(begun(&root, &item));
+        fs::create_dir_all(files.join("imports/one")).unwrap();
+        assert!(!begun(&root, &item));
+
+        // What was in the way is set aside, with every path still in the trash.
+        let displaced = trash_root(&root).join(displaced_rel(&item.id, SEGMENT));
+        fs::create_dir_all(&displaced).unwrap();
+        assert!(begun(&root, &item));
+        fs::remove_dir_all(folder.join(DISPLACED_DIR)).unwrap();
+        assert!(!begun(&root, &item));
+
+        // A file where the folder of its files goes.
+        fs::rename(&files, &away).unwrap();
+        fs::write(&files, b"").unwrap();
+        assert!(begun(&root, &item));
     }
 
     /// A stop half-way through a recovery that had set aside what was in the

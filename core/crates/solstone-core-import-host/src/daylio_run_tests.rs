@@ -7,7 +7,7 @@ use std::path::Path;
 
 use solstone_core_import::{RegistrySource, stretch_trash, trash_kinds};
 use solstone_core_import_sources::{NullDocumentModelClient, NullPdfWorker, NullWireClient};
-use solstone_core_removals::{Action, Surface, Unit};
+use solstone_core_removals::{Action, OperationId, Surface, Unit};
 use solstone_core_trash::{Change, Hold, Item, Kind, TrashError};
 use tempfile::TempDir;
 
@@ -980,16 +980,6 @@ fn a_damaged_daylio_entry_leaves_its_marker_and_the_import_still_recovers() {
     }
 }
 
-/// Delete a stretch of 2026-04-07 that holds `notes` notes, and say its id.
-fn delete_notes(root: &Path, from: &str, to: &str, notes: usize) -> String {
-    let at = |time: &str| stretch_trash::parse_wall(&format!("2026-04-07T{time}")).unwrap();
-    let outcome = stretch_trash::trash(root, at(from), at(to), Surface::Cli, false)
-        .unwrap()
-        .unwrap();
-    assert_eq!((outcome.moved, outcome.refused.len()), (notes, 0));
-    outcome.stretch.id
-}
-
 #[test]
 fn a_daylio_import_recovers_into_a_note_deleted_and_erased_on_its_own() {
     let journal = test_journal();
@@ -1132,6 +1122,205 @@ full_date,date,weekday,time,mood,activities,note_title,note
         [1, 1, 0]
     );
     assert_eq!(moving(root), 0);
+}
+
+/// Five entries on one day, each in a note of its own.
+const FIVE_NOTES: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,good,work,One,Body one
+2026-04-07,April 7,Tuesday,12:00,good,work,Two,Body two
+2026-04-07,April 7,Tuesday,15:15,good,work,Three,Body three
+2026-04-07,April 7,Tuesday,18:00,good,work,Four,Body four
+2026-04-07,April 7,Tuesday,21:00,good,work,Five,Body five
+";
+
+/// Which of [`FIVE_NOTES`] are in the journal, each in its own place.
+fn five_notes(root: &Path) -> [bool; 5] {
+    [
+        ("091500_300", "Body one"),
+        ("120000_300", "Body two"),
+        ("151500_300", "Body three"),
+        ("180000_300", "Body four"),
+        ("210000_300", "Body five"),
+    ]
+    .map(|(segment, body)| words_in(root, segment, [body]) == [true])
+}
+
+/// Delete a stretch of 2026-04-07 that holds `notes` notes, and say its id.
+fn delete_notes(root: &Path, from: &str, to: &str, notes: usize) -> String {
+    let at = |time: &str| stretch_trash::parse_wall(&format!("2026-04-07T{time}")).unwrap();
+    let outcome = stretch_trash::trash(root, at(from), at(to), Surface::Cli, false)
+        .unwrap()
+        .unwrap();
+    assert_eq!((outcome.moved, outcome.refused.len()), (notes, 0));
+    outcome.stretch.id
+}
+
+fn delete_two_notes(root: &Path, from: &str, to: &str) -> String {
+    delete_notes(root, from, to, 2)
+}
+
+fn recover_stretch(
+    root: &Path,
+    kinds: &[&dyn Kind],
+    stretch: &str,
+) -> Result<Vec<Item>, TrashError> {
+    let act = OperationId::fresh(jiff::Timestamp::now());
+    solstone_core_trash::recover_stretch(root, kinds, stretch, Action::Recover, Surface::Cli, &act)
+}
+
+#[test]
+fn a_stretch_of_daylio_notes_comes_back_whole() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIVE_NOTES, "20260407_100000").0, 0);
+    let stretch = delete_two_notes(root, "09:10", "12:15");
+    assert_eq!(five_notes(root), [false, false, true, true, true]);
+    trash_kinds::with_kinds(root, |kinds| recover_stretch(root, kinds, &stretch)).unwrap();
+    assert_eq!(five_notes(root), [true; 5]);
+    assert_eq!(moving(root), 0);
+    let next = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(next.0, 0, "{}", next.1);
+}
+
+#[test]
+fn a_stopped_recovery_of_a_daylio_stretch_is_finished_by_the_sweep_and_holds_others_until_then() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIVE_NOTES, "20260407_100000").0, 0);
+    let stretch = delete_two_notes(root, "09:10", "12:15");
+    stopping(root, false, |kinds| recover_stretch(root, kinds, &stretch)).unwrap_err();
+    assert_eq!(moving(root), 2);
+
+    // Nothing new of Daylio's starts while it is part way.
+    assert_ne!(import_csv(root, NEXT_DAY, "20260408_100000").0, 0);
+    assert!(matches!(
+        delete_import(root, "20260407_100000"),
+        Err(TrashError::Held(_))
+    ));
+    assert_eq!(five_notes(root), [false, false, true, true, true]);
+
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    assert_eq!(five_notes(root), [true; 5]);
+    assert_eq!(moving(root), 0);
+    let next = import_csv(root, NEXT_DAY, "20260408_110000");
+    assert_eq!(next.0, 0, "{}", next.1);
+}
+
+#[test]
+fn two_stopped_recoveries_of_daylio_stretches_do_not_wait_for_each_other() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIVE_NOTES, "20260407_100000").0, 0);
+    let stretches =
+        [("09:10", "12:15"), ("15:10", "18:15")].map(|(from, to)| delete_two_notes(root, from, to));
+    assert_eq!(five_notes(root), [false, false, false, false, true]);
+    for stretch in &stretches {
+        stopping(root, false, |kinds| recover_stretch(root, kinds, stretch)).unwrap_err();
+    }
+    assert_eq!(moving(root), 4);
+
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    assert_eq!(five_notes(root), [true; 5]);
+    assert_eq!(moving(root), 0);
+}
+
+#[test]
+fn a_daylio_recovery_with_its_files_back_finishes_before_a_stretch_still_in_the_trash() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIVE_NOTES, "20260407_100000").0, 0);
+    assert_eq!(import_csv(root, NEXT_DAY, "20260408_100000").0, 0);
+    let stretch = delete_two_notes(root, "09:10", "12:15");
+    let begun = delete_import(root, "20260408_100000").unwrap();
+    stopping(root, true, |kinds| recover(root, kinds, &begun)).unwrap_err();
+    stopping(root, false, |kinds| recover_stretch(root, kinds, &stretch)).unwrap_err();
+    assert_eq!(moving(root), 3);
+
+    // The one part way between the two places goes first.
+    let members = solstone_core_trash::stretch_members(root, &stretch).unwrap();
+    let ahead = trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &members[0].id));
+    assert!(matches!(ahead, Err(TrashError::Held(_))));
+    assert_eq!(five_notes(root), [false, false, true, true, true]);
+
+    trash_kinds::sweep(root, jiff::Timestamp::now());
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    assert_eq!(moving(root), 0);
+    assert_eq!(five_notes(root), [true; 5]);
+    assert!(note_text(root, "20260408").contains("Next body"));
+}
+
+/// Two stretches that hold the same notes, both recorded as recovering. The first stopped with the
+/// removal's marker set aside for one of them, before that note itself moved.
+#[test]
+fn a_daylio_recovery_that_set_a_marker_aside_goes_before_another_of_the_same_note() {
+    let journal = test_journal();
+    let root = journal.path();
+    let stretches = ["20260407_100000", "20260407_110000"].map(|id| {
+        let run = import_csv(root, FIVE_NOTES, id);
+        assert_eq!(run.0, 0, "{}", run.1);
+        delete_two_notes(root, "09:10", "12:15")
+    });
+    let [first, second] = stretches.map(|stretch| {
+        stopping(root, false, |kinds| recover_stretch(root, kinds, &stretch)).unwrap_err();
+        let members = solstone_core_trash::stretch_members(root, &stretch).unwrap();
+        let of_note = |item: &Item| item.paths.contains(&SHARED_NOTE.to_owned());
+        members.into_iter().find(of_note).unwrap().id
+    });
+    assert_eq!(moving(root), 4);
+    let aside = root
+        .join(".trash")
+        .join(&first)
+        .join("displaced")
+        .join(SHARED_NOTE);
+    fs::create_dir_all(aside.parent().unwrap()).unwrap();
+    fs::rename(root.join(SHARED_NOTE), aside).unwrap();
+
+    let ahead = trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &second));
+    assert!(matches!(ahead, Err(TrashError::Held(_))), "{ahead:?}");
+    assert!(!root.join(SHARED_NOTE).exists());
+
+    trash_kinds::sweep(root, jiff::Timestamp::now());
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    assert_eq!(moving(root), 0);
+    assert_eq!(five_notes(root), [true; 5]);
+}
+
+#[test]
+fn a_daylio_stretch_waits_for_a_stopped_delete_and_both_finish() {
+    let journal = test_journal();
+    let root = journal.path();
+    assert_eq!(import_csv(root, FIVE_NOTES, "20260407_100000").0, 0);
+    assert_eq!(import_csv(root, NEXT_DAY, "20260408_100000").0, 0);
+    let stretch = delete_two_notes(root, "09:10", "12:15");
+    let unit = Unit::Import {
+        source: "daylio".to_owned(),
+        id: "20260408_100000".to_owned(),
+    };
+    let stopped = stopping(root, true, |kinds| {
+        let kind = kinds.iter().find(|kind| kind.handles(&unit)).unwrap();
+        let (act, by) = (Action::ImportDelete, Surface::Cli);
+        // The kind says what the import holds when it moves.
+        let named = vec!["imports/20260408_100000".to_owned()];
+        solstone_core_trash::detach(root, *kind, unit.clone(), act, by, named)
+    });
+    assert!(matches!(stopped, Err(TrashError::Unfinished(_))));
+    assert_eq!(note_text(root, "20260408"), "");
+
+    trash_kinds::with_kinds(root, |kinds| recover_stretch(root, kinds, &stretch)).unwrap_err();
+    assert_eq!(five_notes(root), [false, false, true, true, true]);
+    assert_eq!(moving(root), 3);
+
+    trash_kinds::sweep(root, jiff::Timestamp::now());
+    let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+    assert_eq!(swept.failed, Vec::<String>::new());
+    assert_eq!(moving(root), 0);
+    assert_eq!(five_notes(root), [true; 5]);
+    assert_eq!(note_text(root, "20260408"), "");
 }
 
 #[test]
