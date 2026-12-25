@@ -15,7 +15,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "source_revision": "f3287e702bb5171a94a18f0e8536fbb870267a9b907756d0860c258062847e0a",
   "max_length": 40,
   "risk": "routine",
   "auto_merge": true,
