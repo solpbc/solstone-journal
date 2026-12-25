@@ -6,7 +6,7 @@
 
 use crate::{
     EXPERIENCE_COLLECTION,
-    experience::{ApprovedWords, Mask, project},
+    experience::{ApprovedWords, Mask, ShownHeading, project},
     links::{self, Error, Link},
     photo::Uploads,
     review::Reviewed,
@@ -68,6 +68,10 @@ pub struct Selection {
     /// The description the sheet showed with each photo that goes, by media ref.
     #[serde(default)]
     pub photo_text: BTreeMap<String, String>,
+    /// Each heading the sheet showed as one that goes. One it doesn't list waits
+    /// when the share leaves something out.
+    #[serde(default)]
+    pub headings: Vec<ShownHeading>,
     #[serde(default)]
     pub reviewed_revision: Option<u64>,
 }
@@ -80,6 +84,7 @@ impl Share {
             revision: self.reviewed_revision,
             unfinished: self.unfinished,
             unseen: self.unseen,
+            approved: &self.approved,
         }
     }
 
@@ -286,16 +291,22 @@ fn stage(
     let Selection {
         mask,
         photo_text,
+        headings,
         reviewed_revision,
         ..
     } = choice;
-    // The words beside a photo can be rewritten while the sheet is open.
+    // The words beside a photo, or a heading, can be rewritten while the sheet is open.
+    let primary = &h.experience.primary_facet;
     let rewritten = h.hydrated.media.iter().any(|media| {
         photo_text
             .get(&media.media_ref)
             .is_some_and(|shown| *shown != media.caption)
     });
-    if rewritten || reviewed_revision.is_some_and(|rev| rev > h.experience.revision) {
+    let retitled = h.hydrated.activities.iter().any(|a| {
+        let mut shown = headings.iter();
+        shown.any(|shown| shown.is(a, primary) && shown.title != a.title)
+    });
+    if rewritten || retitled || reviewed_revision.is_some_and(|rev| rev > h.experience.revision) {
         return Err(Error(
             409,
             "journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again",
@@ -357,7 +368,8 @@ fn stage(
     s.tier = policy.tier_token().into();
     s.mask = mask;
     s.approved = ApprovedWords::selected(&s.mask, &s.reviewed().split(root, h).0)
-        .with_photo_text(&photo_text, h);
+        .with_photo_text(&photo_text, h)
+        .with_headings(&headings, h);
     s.state = "updating".into();
     s.remove = false;
     Ok((idx, is_new))
@@ -507,7 +519,11 @@ fn push_with_session(
         // additions remain; retract the remote copy without publishing unreviewed items.
         return delete_remote(root, session, link, s);
     }
-    write_live(root, session, link, s, &effective)
+    write_live(root, session, link, s, &effective)?;
+    if s.reviewed().sends_all_headings(&h.experience) {
+        s.approved.headings_sent(&effective);
+    }
+    Ok(())
 }
 
 fn delete_remote(
@@ -877,6 +893,18 @@ mod tests {
             s.state = "up_to_date".into();
             Ok(())
         }
+    }
+
+    /// Every activity's heading as it is now, as the sheet would show it.
+    fn headings_now(root: &Path, addr: &Address) -> Vec<ShownHeading> {
+        let h = hydrate(root, addr).unwrap().unwrap();
+        let activities = h.hydrated.activities.into_iter();
+        activities
+            .map(|a| ShownHeading {
+                activity: a.ref_item,
+                title: a.title,
+            })
+            .collect()
     }
 
     fn full(mask: Mask, reviewed_revision: Option<u64>) -> Selection {
@@ -1273,7 +1301,10 @@ mod tests {
             root,
             addr.clone(),
             &link_a.id,
-            full(final_mask, Some(rev_after_a3)),
+            Selection {
+                headings: headings_now(root, &addr),
+                ..full(final_mask, Some(rev_after_a3))
+            },
             deliver_for(&session),
         )
         .unwrap();

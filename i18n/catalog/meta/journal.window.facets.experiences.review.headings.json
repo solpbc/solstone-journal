@@ -1,0 +1,30 @@
+{
+  "description": "A count of activities whose heading the owner has not looked at yet, inserted into a list such as \"2 moments and 1 activity heading\" (review.headings).",
+  "context": "Journal window. A count of activities whose heading the owner has not looked at yet, inserted into a list such as \"2 moments and 1 activity heading\" (review.headings).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "52a987b74a444db09c1edc41e4d75bcddb1e6261ddaf67ddebb62c87e7ec0000",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

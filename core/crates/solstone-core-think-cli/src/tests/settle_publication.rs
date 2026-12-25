@@ -590,6 +590,12 @@ fn late_earlier_starting_segment_absorbs_settled_subset_and_preserves_owner_edit
             .unwrap()
             .unwrap();
     assert_eq!(folded["title"], "Release PR review");
+    // Kept as the owner's, and known to have been written for the smaller one.
+    let edits = folded["edits"].as_array().unwrap();
+    assert_eq!(edits.last().unwrap()["carried_from"], "work_090500_300");
+    assert!(!solstone_core_format::content::activity_field_own(
+        &folded, "title"
+    ));
     assert_eq!(folded["details"], "Owner note kept across fold");
     assert_eq!(folded["playback"], true);
     assert!(solstone_core_facets::activity_field_held(&folded, "title"));

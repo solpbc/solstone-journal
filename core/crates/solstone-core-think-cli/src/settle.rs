@@ -43,7 +43,8 @@ use solstone_core_facets::{
     is_retired_plan, load_activity_records, observe_declared_facet_inventory, remake_activity_day,
 };
 use solstone_core_format::content::{
-    EDIT_STRETCH, STRETCH_ID, edit_names, edit_removed, is_strava_reading, owner_edit,
+    EDIT_CARRIED_FROM, EDIT_STRETCH, STRETCH_ID, edit_names, edit_removed, is_strava_reading,
+    owner_edit,
 };
 use solstone_core_journal_io::{
     AtomicWriteOptions, DEFAULT_STREAM, LockOptions, PathOrDay, atomic_replace, hold_lock,
@@ -1046,7 +1047,8 @@ fn edit_timestamp(edit: &Map<String, Value>) -> &str {
 
 /// Carry forward owner-held field values and active owner edits from absorbed
 /// strict-subset sibling rows onto `target`. Any field already held by the
-/// owner on `target` keeps `target`'s value and edit precedence.
+/// owner on `target` keeps `target`'s value and edit precedence. Each edit says
+/// which row it came from: a title written for one of them isn't about them all.
 fn carry_forward_owner_edits(target: &mut ActivityRecord, absorbed: &[&ActivityRecord]) {
     let mut target_held = BTreeSet::new();
     for key in target.keys() {
@@ -1115,23 +1117,30 @@ fn carry_forward_owner_edits(target: &mut ActivityRecord, absorbed: &[&ActivityR
             .then_with(|| a.3.cmp(&b.3))
     });
 
+    let mut seen_edits = Vec::<Value>::new();
     let mut carried_before_owner = Vec::<Value>::new();
     let mut carried_after_existing = Vec::<Value>::new();
     let mut carried_fields = Vec::<(String, Option<Value>)>::new();
 
-    for (_, _, _, _, row, edit) in pending_edits {
+    for (_, _, id, _, row, edit) in pending_edits {
         if let Some(stretch_id) = edit_stretch_id(edit)
             && !seen_stretches.insert(stretch_id.to_owned())
         {
             continue;
         }
+        let mut carried = edit.clone();
+        carried
+            .entry(EDIT_CARRIED_FROM)
+            .or_insert_with(|| Value::from(id));
+        let carried = Value::Object(carried);
         let edit_value = Value::Object(edit.clone());
         if existing_edits.contains(&edit_value)
-            || carried_before_owner.contains(&edit_value)
-            || carried_after_existing.contains(&edit_value)
+            || existing_edits.contains(&carried)
+            || seen_edits.contains(&edit_value)
         {
             continue;
         }
+        seen_edits.push(edit_value);
         let overlaps_target_hold = target_held.iter().any(|field| edit_names(edit, field));
         for field in edit
             .get("fields")
@@ -1148,9 +1157,9 @@ fn carry_forward_owner_edits(target: &mut ActivityRecord, absorbed: &[&ActivityR
             }
         }
         if overlaps_target_hold {
-            carried_before_owner.push(edit_value);
+            carried_before_owner.push(carried);
         } else {
-            carried_after_existing.push(edit_value);
+            carried_after_existing.push(carried);
         }
     }
 

@@ -10,7 +10,9 @@
 //! same goes once the owner took a moment out of the experience itself. A share of
 //! the whole experience waits only for what the journal added by itself, for what
 //! it was still writing when the share was made, and for new pictures. Whatever the
-//! owner writes goes at once, and so does anything that is taken away.
+//! owner writes goes at once, and so does anything that is taken away. One exception:
+//! an activity's heading, on a share an older journal saved with something left out,
+//! waits whoever wrote it, since that journal could move a title between activities.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -22,7 +24,7 @@ use solstone_core_facets::{
     hydrate_experience, moment_taken_out,
 };
 
-use crate::experience::{Mask, has_activity};
+use crate::experience::{ApprovedWords, Mask, has_activity};
 
 /// What a share was last saved with, as far as waiting goes.
 #[derive(Clone, Copy)]
@@ -35,6 +37,7 @@ pub(crate) struct Reviewed<'a> {
     pub unfinished: bool,
     /// As [`Self::sent_unseen`] found, once it was worked out.
     pub unseen: Option<bool>,
+    pub approved: &'a ApprovedWords,
 }
 
 type ActivityKey = (String, String, String, String);
@@ -47,6 +50,15 @@ fn key(primary: &str, act: &ActivityRef) -> ActivityKey {
 fn live(h: &HydratedExperience) -> impl Iterator<Item = &HydratedActivity> {
     let activities = h.hydrated.activities.iter();
     activities.filter(|a| !a.missing && !a.hidden)
+}
+
+fn as_listed(a: &HydratedActivity) -> Value {
+    json!({
+        "ref": a.ref_item,
+        "title": a.title,
+        "started_at": a.started_at,
+        "ended_at": a.ended_at,
+    })
 }
 
 fn reads_alike(a: &ExperienceMoment, b: &ExperienceMoment) -> bool {
@@ -139,6 +151,37 @@ impl Reviewed<'_> {
             .collect()
     }
 
+    /// Whether a heading waits unless the owner was shown it as one that goes. It
+    /// is the activity's own, so no revision of the experience tells, and it can
+    /// name what this share leaves out.
+    fn holds_headings(self, exp: &ExperienceRecord) -> bool {
+        self.unfinished
+            || self.mask.left_out() > 0
+            // What went before they took a moment out is not to be taken back, and
+            // an older journal didn't keep which headings those were.
+            || (moment_taken_out(exp).is_some() && !self.approved.headings_unknown())
+    }
+
+    /// Whether every heading goes as it is now.
+    pub fn sends_all_headings(self, exp: &ExperienceRecord) -> bool {
+        self.sends_headings() && !self.holds_headings(exp)
+    }
+
+    fn sends_headings(self) -> bool {
+        ShareDetailPolicy::parse_tier(self.tier) == Some(ShareDetailPolicy::FullHydratedDetail)
+    }
+
+    fn new_headings(self, h: &HydratedExperience) -> BTreeSet<ActivityKey> {
+        if !self.sends_headings() || !self.holds_headings(&h.experience) {
+            return BTreeSet::new();
+        }
+        let primary = &h.experience.primary_facet;
+        live(h)
+            .filter(|a| self.approved.new_heading(a, primary))
+            .map(|a| key(primary, &a.ref_item))
+            .collect()
+    }
+
     /// The experience as this share may send it now, and what waits, if anything.
     ///
     /// When all a rewrite did was take things away, there is nothing to look at,
@@ -152,7 +195,8 @@ impl Reviewed<'_> {
         let waiting = self.waiting(exp);
         let unseen = self.sent_unseen(exp);
         let new_media = self.new_media(exp);
-        if waiting.is_empty() && !unseen && new_media.is_empty() {
+        let mut new_headings = self.new_headings(h);
+        if waiting.is_empty() && !unseen && new_media.is_empty() && new_headings.is_empty() {
             return (Box::new(h.clone()), None);
         }
         let mut rec = match waiting {
@@ -176,8 +220,15 @@ impl Reviewed<'_> {
         for moment in &mut rec.moments {
             moment.media_refs.retain(|media| !new_media.contains(media));
         }
-        let ready = hydrate_experience(root, rec, None);
-        match self.pending(h, &ready, unseen) {
+        let mut ready = hydrate_experience(root, rec, None);
+        // The activities were read again here, and one can have been written since.
+        new_headings.extend(self.new_headings(&ready));
+        for activity in &mut ready.hydrated.activities {
+            if new_headings.contains(&key(&exp.primary_facet, &activity.ref_item)) {
+                activity.title.clear();
+            }
+        }
+        match self.pending(h, &ready, unseen, &new_headings) {
             Some(pending) => (Box::new(ready), Some(pending)),
             None => (Box::new(h.clone()), None),
         }
@@ -353,6 +404,7 @@ impl Reviewed<'_> {
         h: &HydratedExperience,
         ready: &HydratedExperience,
         unseen: bool,
+        new_headings: &BTreeSet<ActivityKey>,
     ) -> Option<Value> {
         let (exp, mask) = (&h.experience, self.mask);
         let primary = &exp.primary_facet;
@@ -363,18 +415,18 @@ impl Reviewed<'_> {
             .map(|act| key(primary, act))
             .collect();
         let activities: Vec<_> = live(h)
+            .filter(|a| !going.contains(&key(primary, &a.ref_item)))
+            .filter(|a| !has_activity(&mask.activities, &a.ref_item, primary))
+            .map(as_listed)
+            .collect();
+        // Their activities go already, with their times.
+        let headings: Vec<_> = live(h)
             .filter(|a| {
-                !going.contains(&key(primary, &a.ref_item))
-                    && !has_activity(&mask.activities, &a.ref_item, primary)
+                let key = key(primary, &a.ref_item);
+                going.contains(&key) && new_headings.contains(&key)
             })
-            .map(|a| {
-                json!({
-                    "ref": a.ref_item,
-                    "title": a.title,
-                    "started_at": a.started_at,
-                    "ended_at": a.ended_at,
-                })
-            })
+            .filter(|a| !has_activity(&mask.activities, &a.ref_item, primary))
+            .map(as_listed)
             .collect();
         let moments: Vec<_> = exp
             .moments
@@ -427,6 +479,7 @@ impl Reviewed<'_> {
         let title = words(&exp.title, &ready.experience.title);
         let summary = words(&exp.summary, &ready.experience.summary);
         if activities.is_empty()
+            && headings.is_empty()
             && moments.is_empty()
             && media.is_empty()
             && people.is_empty()
@@ -438,8 +491,9 @@ impl Reviewed<'_> {
         }
         Some(json!({
             "since_revision": self.revision,
-            "may_have_gone": unseen,
+            "may_have_gone": unseen || (self.approved.headings_unknown() && !headings.is_empty()),
             "activities": activities,
+            "headings": headings,
             "moments": moments,
             "media": media,
             "people": people,

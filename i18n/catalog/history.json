@@ -78591,6 +78591,38 @@
       }
     },
     {
+      "id": "journal.window.facets.experiences.review.headings",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e68656164696e6773",
+      "namespace": "journal.window.facets.experiences.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
       "id": "journal.window.facets.experiences.review.summary",
       "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e73756d6d617279",
       "namespace": "journal.window.facets.experiences.review",
@@ -79624,6 +79656,26 @@
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.facets.experiences.sheet.review.headings",
+      "resource": "m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e6773",
+      "namespace": "journal.window.facets.experiences.sheet.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
       "protected_slots": [],
       "selector": null
     },

@@ -29244,6 +29244,11 @@ journal.window.facets.experiences.review.activities = { $quantity ->
        *[other] { $count } activities
     }
 
+journal.window.facets.experiences.review.headings = { $quantity ->
+        [one] 1 activity heading
+       *[other] { $count } activity headings
+    }
+
 journal.window.facets.experiences.review.summary = a new summary
 
 journal.window.facets.experiences.review.title = a new title
@@ -29257,6 +29262,8 @@ journal.window.facets.experiences.shared.state.review.body = your journal added 
 journal.window.facets.experiences.shared.state.review.sent = an earlier version of your journal may already have sent some of this to { $name }.
 
 journal.window.facets.experiences.sheet.review.heading = new since you shared
+
+journal.window.facets.experiences.sheet.review.headings = an activity's heading goes to { $name } when you save. to change it first, edit the activity's title. to keep it back, leave the activity out.
 
 journal.window.facets.experiences.sheet.review.help = your journal added these. check what should go to { $name }. anything you leave unchecked stays out.
 

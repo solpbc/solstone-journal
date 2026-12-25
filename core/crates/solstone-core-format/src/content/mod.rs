@@ -4,11 +4,11 @@
 mod action_logs;
 mod activities;
 pub use activities::{
-    BODY_ENTRY_LINE, BODY_RECORD_SOURCE, EDIT_REMOVED, EDIT_STRETCH, STRETCH_ID, STRETCH_SEGMENTS,
-    VISUAL_INPUT, VISUAL_ORIGIN, activity_field_held, body_record_at, body_record_indexed,
-    correction_segments, edit_names, edit_removed, is_body_record, is_hidden_activity,
-    is_retired_plan, is_strava_reading, non_body_entries, ordinary_entries, owner_edit,
-    strip_visual_origins, visual_input,
+    BODY_ENTRY_LINE, BODY_RECORD_SOURCE, EDIT_CARRIED_FROM, EDIT_REMOVED, EDIT_STRETCH, STRETCH_ID,
+    STRETCH_SEGMENTS, VISUAL_INPUT, VISUAL_ORIGIN, activity_field_held, activity_field_own,
+    body_record_at, body_record_indexed, correction_segments, edit_names, edit_removed,
+    is_body_record, is_hidden_activity, is_retired_plan, is_strava_reading, non_body_entries,
+    ordinary_entries, owner_edit, strip_visual_origins, visual_input,
 };
 mod ai_chat;
 mod audio;

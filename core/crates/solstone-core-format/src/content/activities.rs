@@ -96,6 +96,23 @@ pub fn activity_field_held(record: &JsonObject, field: &str) -> bool {
         .any(|edit| owner_edit(edit) && !edit_removed(edit) && edit_names(edit, field))
 }
 
+/// On an owner edit that came with another activity's words when this one took
+/// that activity in, its id.
+pub const EDIT_CARRIED_FROM: &str = "carried_from";
+
+/// Whether the owner's standing value of `field` was written on this activity,
+/// and not on one it has taken in.
+pub fn activity_field_own(record: &JsonObject, field: &str) -> bool {
+    record
+        .get("edits")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_object)
+        .rfind(|edit| owner_edit(edit) && !edit_removed(edit) && edit_names(edit, field))
+        .is_some_and(|edit| !edit.contains_key(EDIT_CARRIED_FROM))
+}
+
 /// What an owner correction edit carries when it was made over a stretch of
 /// segments: the same correction stands on every activity over that stretch,
 /// in any facet, and each of them names it by the one id.

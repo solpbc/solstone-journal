@@ -95,15 +95,39 @@ impl Mask {
     }
 }
 
-/// Binds a text opt-in to the precise words selected, and a photo to the
-/// description the owner was shown with it. The digests and references stay in
-/// the sending journal alongside the mask.
+/// Binds a text opt-in to the precise words selected, a photo to the description
+/// the owner was shown with it, and an activity to its heading. The digests and
+/// references stay in the sending journal alongside the mask.
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct ApprovedWords {
     activities: Vec<(ActivityRef, String)>,
     segments: BTreeMap<String, String>,
     #[serde(default)]
     photos: BTreeMap<String, String>,
+    /// `None` when an older journal saved it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    headings: Option<Vec<(ActivityRef, String)>>,
+}
+
+/// The heading an activity goes with, as it goes. A locally displayed title can be
+/// a fallback to the private description.
+fn heading(a: &HydratedActivity) -> Option<String> {
+    let line = a.title.lines().next().unwrap_or_default();
+    truncate_text(line, 300, 3000).filter(|_| a.title != a.description)
+}
+
+/// An activity's heading as the share sheet showed it.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ShownHeading {
+    #[serde(rename = "ref")]
+    pub activity: ActivityRef,
+    pub title: String,
+}
+
+impl ShownHeading {
+    pub fn is(&self, a: &HydratedActivity, primary: &str) -> bool {
+        self.activity.key(primary) == a.ref_item.key(primary)
+    }
 }
 
 fn digest(text: &str) -> String {
@@ -147,6 +171,50 @@ impl ApprovedWords {
             .filter_map(|m| Some((m.media_ref.clone(), digest(shown.get(&m.media_ref)?))))
             .collect();
         self
+    }
+
+    /// `shown` holds each heading the owner saw as one that goes.
+    pub fn with_headings(mut self, shown: &[ShownHeading], h: &HydratedExperience) -> Self {
+        let primary = &h.experience.primary_facet;
+        self.approve_headings(h, |a| {
+            shown
+                .iter()
+                .any(|shown| shown.is(a, primary) && shown.title == a.title)
+        });
+        self
+    }
+
+    /// Each heading as `h` has it was sent, with nothing left out.
+    pub fn headings_sent(&mut self, h: &HydratedExperience) {
+        self.approve_headings(h, |_| true);
+    }
+
+    fn approve_headings(
+        &mut self,
+        h: &HydratedExperience,
+        seen: impl Fn(&HydratedActivity) -> bool,
+    ) {
+        let seen = live(h).filter(|a| seen(a));
+        let headings = seen.filter_map(|a| Some((a.ref_item.clone(), digest(&heading(a)?))));
+        self.headings = Some(headings.collect());
+    }
+
+    /// Whether `a` would go with a heading that isn't the owner's, and that they
+    /// weren't shown as one that goes. An older journal could give an activity the
+    /// owner's title for another and not say so, so in what it saved, any is new.
+    pub fn new_heading(&self, a: &HydratedActivity, primary: &str) -> bool {
+        let own = a.title_own && !self.headings_unknown();
+        let Some(heading) = heading(a).filter(|_| !own) else {
+            return false;
+        };
+        let now = digest(&heading);
+        let mut seen = self.headings.iter().flatten();
+        !seen.any(|(act, was)| act.key(primary) == a.ref_item.key(primary) && *was == now)
+    }
+
+    /// Whether an older journal saved this, and sent each heading as it was.
+    pub fn headings_unknown(&self) -> bool {
+        self.headings.is_none()
     }
 
     /// The photo as it goes. The journal can rewrite a description at any time,
@@ -257,15 +325,8 @@ fn activity(
 ) -> Result<Value, &'static str> {
     let mut item = times(zone, &a.started_at, &a.ended_at)?;
     item["id"] = id.into();
-    // A locally displayed title can be a fallback to the private description.
-    if a.title != a.description {
-        words(
-            &mut item,
-            "title",
-            a.title.lines().next().unwrap_or_default(),
-            300,
-            3000,
-        );
+    if let Some(heading) = heading(a) {
+        words(&mut item, "title", &heading, 300, 3000);
     }
     if has_activity(&mask.activity_text, &a.ref_item, primary) {
         words(&mut item, "summary", &a.description, 2000, 20_000);

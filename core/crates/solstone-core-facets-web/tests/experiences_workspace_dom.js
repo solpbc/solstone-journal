@@ -1188,6 +1188,85 @@ test('sharing: a change says no more was shown than both the experience and its 
   }
 });
 
+test('sharing: a new heading is shown before it goes, and its activity stays in', async () => {
+  const clinic = { ref: { day: DAY, stream: 'room', id: 'b' }, title: 'met Tybalt at the clinic', started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:30:00' };
+  const share = { ...SHARED, revision: 1, tier: 'full', pending: { headings: [clinic] } };
+  const env = await createPage({
+    list: listOf([{ ...PICTURED, revision: 1, hydrated: { ...PICTURED.hydrated, activities: [clinic] } }]),
+    sharing: social({
+      [SHARES]: { shares: [share] },
+      [previewAt('full')]: { preview: { title: PICTURED.title, moments: [], activities: [clinic] } },
+      [`PUT ${shareUrl('l1')}`]: { share: SHARED },
+    }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  assert.ok(env.q('.exp-share-shared').textContent.includes(copyOf(env, 'review.headings', [quantity(env, 1), ['count', '1']])));
+  await env.click('[data-share-change]');
+  const box = plain(env.q('[data-share-review-group]').textContent);
+  assert.ok(box.includes('met Tybalt at the clinic'));
+  assert.ok(box.includes(copyOf(env, 'sheet.review.headings', [['name', 'Benvolio']])));
+  assert.ok(!box.includes(copyOf(env, 'sheet.review.help', [['name', 'Benvolio']])));
+  await env.click('[data-share-send]');
+  assert.deepStrictEqual(sentShare(env).mask.activities, []);
+  assert.deepStrictEqual(sentShare(env).headings, [{ ref: clinic.ref, title: clinic.title }]);
+});
+
+test('sharing: an activity that waits is listed with the heading it would go with', async () => {
+  const clinic = { ref: { day: DAY, stream: 'room', id: 'b' }, title: 'the clinic', started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:30:00' };
+  const env = await createPage({
+    list: listOf([{ ...PICTURED, revision: 2, hydrated: { ...PICTURED.hydrated, activities: [clinic] } }]),
+    sharing: social({
+      [SHARES]: { shares: [{ ...SHARED, revision: 2, tier: 'full', pending: { activities: [clinic] } }] },
+      [previewAt('full')]: { preview: { title: PICTURED.title, moments: [], activities: [{ ...clinic, title: 'met Tybalt at the clinic' }] } },
+    }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-change]');
+  assert.ok(env.q('[data-share-review-group]').textContent.includes('met Tybalt at the clinic'));
+});
+
+test('sharing: an activity whose heading is only its description is previewed with its times', async () => {
+  const clinic = { ref: { day: DAY, stream: 'room', id: 'b' }, title: 'met Tybalt', description: 'met Tybalt', started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:30:00' };
+  const env = await createPage({
+    list: listOf([{ ...PICTURED, revision: 1, hydrated: { ...PICTURED.hydrated, activities: [clinic] } }]),
+    sharing: social({
+      [SHARES]: { shares: [{ ...SHARED, revision: 1, tier: 'full' }] },
+      [previewAt('full')]: { preview: { title: PICTURED.title, moments: [], activities: [clinic] } },
+      [`PUT ${shareUrl('l1')}`]: { share: SHARED },
+    }),
+  });
+  await env.click('[data-exp-card-id="standup"]');
+  await env.click('[data-share-change]');
+  assert.ok(!env.q('.exp-share-rcard-acts').textContent.includes('Tybalt'));
+  await env.click('[data-share-act-toggle]');
+  assert.ok(!env.q('.exp-share-act-goes').textContent.includes('Tybalt'));
+  const heading = copyOf(env, 'sheet.act.goes.heading', [['title', '']]).split('"')[0];
+  assert.ok(!env.q('.exp-share-act-goes').textContent.includes(heading), 'no empty heading is listed');
+  assert.ok(env.q('.exp-share-stays').textContent.includes('met Tybalt'));
+  await env.click('[data-share-send]');
+  assert.deepStrictEqual(sentShare(env).headings, []);
+});
+
+test('sharing: the heading shown for each activity that goes is sent, and only when activities go', async () => {
+  const part = (id, title) => ({ ref: { day: DAY, stream: 'room', id }, title, started_at: '2026-10-29T10:00:00', ended_at: '2026-10-29T10:30:00' });
+  const parts = [part('a', 'the walk'), part('b', 'the clinic')];
+  for (const [tier, expected] of [['full', [{ ref: parts[0].ref, title: 'the walk home' }]], ['moments', []]]) {
+    const env = await createPage({
+      list: listOf([{ ...PICTURED, revision: 1, hydrated: { ...PICTURED.hydrated, activities: parts } }]),
+      sharing: social({
+        [SHARES]: { shares: [{ ...SHARED, revision: 1, tier, mask: { ...SHARED.mask, activities: [parts[1].ref] } }] },
+        [previewAt(tier)]: { preview: { title: PICTURED.title, moments: [], activities: [{ ...parts[0], title: 'the walk home' }, parts[1]] } },
+        [`PUT ${shareUrl('l1')}`]: { share: SHARED },
+      }),
+    });
+    await env.click('[data-exp-card-id="standup"]');
+    await env.click('[data-share-change]');
+    if (tier === 'full') assert.strictEqual(env.q('.exp-share-act-title').textContent, 'the walk home');
+    await env.click('[data-share-send]');
+    assert.deepStrictEqual(sentShare(env).headings, expected);
+  }
+});
+
 test('sharing: a sheet closed while it was being read puts nothing in the next one', async () => {
   const open = { ...SHARED, revision: 1 };
   const partial = { ...SHARED, link_id: 'l2', revision: 1, mask: { ...SHARED.mask, moments: ['m1'] } };

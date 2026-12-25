@@ -1,0 +1,21 @@
+{
+  "description": "Share sheet, under new since you shared: a note below one or more activities' headings that wait for the owner. They have no checkbox: each goes with its activity, which has one further down (sheet.review.headings).",
+  "context": "Journal window. Share sheet, under new since you shared: a note below one or more activities' headings that wait for the owner. They have no checkbox: each goes with its activity, which has one further down (sheet.review.headings).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ebc673c774562ec8d8d13e8433282a145ef8f2bcb09ccf97c03a448ecf2f9f24",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

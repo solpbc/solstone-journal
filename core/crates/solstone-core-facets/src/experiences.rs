@@ -13,6 +13,7 @@ use solstone_core_entity::{
     EntityIdentityMap, hidden_participation_ids_for_live, live_journal_entities,
     live_merge_successor_in, read_identity_map,
 };
+use solstone_core_format::content::activity_field_own;
 use solstone_core_format::content::experiences::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ShareDetailPolicy,
 };
@@ -58,6 +59,9 @@ pub struct HydratedActivity {
     pub stream: String,
     pub activity: String,
     pub title: String,
+    /// Whether the owner wrote the title for this activity.
+    #[serde(skip)]
+    pub title_own: bool,
     pub description: String,
     pub started_at: String,
     pub ended_at: String,
@@ -437,6 +441,7 @@ fn hydrate_experience_cached(
                     stream: act_ref.stream.clone(),
                     activity: String::new(),
                     title: String::new(),
+                    title_own: false,
                     description: String::new(),
                     started_at: String::new(),
                     ended_at: String::new(),
@@ -925,6 +930,7 @@ fn hydrate_activity_row_with(
             .unwrap_or("")
             .to_owned(),
         title,
+        title_own: activity_field_own(row, "title"),
         description,
         started_at,
         ended_at,

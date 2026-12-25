@@ -154,16 +154,25 @@ impl Shared {
             .unwrap()
     }
 
+    /// Save what the owner chose, having read every heading as it is now.
     fn save(&self, mask: Mask, revision: Option<u64>) -> Value {
+        let shown = headings_now(self.root(), &self.addr);
+        self.save_shown(mask, revision, shown).unwrap()
+    }
+
+    fn save_shown(
+        &self,
+        mask: Mask,
+        revision: Option<u64>,
+        headings: Vec<ShownHeading>,
+    ) -> Result<Value, Error> {
         let session = self.session();
-        put_with(
-            self.root(),
-            self.addr.clone(),
-            &self.link.id,
-            full(mask, revision),
-            deliver_for(&session),
-        )
-        .unwrap()
+        let choice = Selection {
+            headings,
+            ..full(mask, revision)
+        };
+        let (root, addr) = (self.root(), self.addr.clone());
+        put_with(root, addr, &self.link.id, choice, deliver_for(&session))
     }
 
     /// What the last send put on the host, if anything was sent.
@@ -272,6 +281,22 @@ impl Shared {
             ..Default::default()
         };
         self.edit(patch, now);
+    }
+
+    /// Write over the clinic's own title, description or both, as `actor`.
+    fn writes_the_clinic(&self, patch: Value, actor: &str) {
+        solstone_core_facets::update_activity_record(
+            self.root(),
+            "personal",
+            "20261120",
+            &self.clinic.id,
+            patch.as_object().unwrap(),
+            actor,
+            "",
+            "2026-11-20T15:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
     }
 
     fn asks_to_be_written(&self, cause: &str) {
@@ -1397,4 +1422,220 @@ fn a_new_share_does_not_say_an_older_journal_sent_some_of_it() {
     shared.save(mask, Some(behind));
     shared.sync();
     assert_ne!(shared.pending()["may_have_gone"], true);
+}
+
+/// The headings that went, with nothing for an activity that went without one.
+fn headings(record: &Value) -> Vec<&str> {
+    let activities = record["activities"].as_array().unwrap().iter();
+    activities
+        .map(|a| a["title"].as_str().unwrap_or_default())
+        .collect()
+}
+
+/// A share that leaves out a place, and so has something to give away.
+fn without_a_place() -> Mask {
+    let mut mask = Mask::default();
+    mask.places.insert("Pharmacy".into());
+    mask
+}
+
+const HEADING: &str = "Met Tybalt at the clinic";
+
+#[test]
+fn a_heading_the_journal_writes_again_waits_and_the_owners_goes() {
+    let shared = Shared::written();
+    shared.save(without_a_place(), Some(shared.row().revision));
+    let sent = shared.sent().unwrap();
+    assert!(headings(&sent).iter().all(|heading| !heading.is_empty()));
+
+    let again = json!({"title": HEADING, "description": "A checkup"});
+    shared.writes_the_clinic(again, "story");
+    let sent = shared.sync().expect("the old heading comes out");
+    assert!(!sent.to_string().contains("Tybalt"));
+    assert_eq!(headings(&sent)[0], "");
+    let pending = shared.pending();
+    assert_eq!(waiting(&pending, "headings", "title"), [HEADING]);
+    assert!(waiting(&pending, "activities", "title").is_empty());
+    assert_eq!(pending["may_have_gone"], false);
+
+    // A page that doesn't say it was shown doesn't let it go.
+    shared
+        .save_shown(without_a_place(), Some(shared.row().revision), Vec::new())
+        .unwrap();
+    assert!(waiting(&shared.pending(), "headings", "title").contains(&HEADING));
+    shared.save(without_a_place(), Some(shared.row().revision));
+    assert_eq!(headings(&shared.sent().unwrap())[0], HEADING);
+    assert!(shared.pending().is_null());
+
+    shared.writes_the_clinic(json!({"title": "Checkup"}), "owner:update");
+    assert_eq!(headings(&shared.sync().unwrap())[0], "Checkup");
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn a_heading_that_was_not_going_waits_once_only_its_description_changes() {
+    // The same line in both isn't sent, as it's the private description.
+    for actor in ["owner:update", "activity"] {
+        let shared = Shared::written();
+        let both = json!({"title": HEADING, "description": HEADING});
+        shared.writes_the_clinic(both.clone(), "story");
+        shared.save(without_a_place(), Some(shared.row().revision));
+        assert_eq!(headings(&shared.sent().unwrap())[0], "");
+        shared.writes_the_clinic(both, "story");
+        shared.sync();
+        assert!(shared.pending().is_null(), "nothing new would go");
+
+        shared.writes_the_clinic(json!({"description": "A checkup"}), actor);
+        let sent = shared.sync();
+        assert!(sent.is_none_or(|sent| !sent.to_string().contains("Tybalt")));
+        assert_eq!(waiting(&shared.pending(), "headings", "title"), [HEADING]);
+    }
+}
+
+#[test]
+fn a_new_heading_goes_at_once_when_nothing_is_left_out() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    let again = json!({"title": HEADING, "description": "A checkup"});
+    shared.writes_the_clinic(again, "story");
+    assert_eq!(headings(&shared.sync().unwrap())[0], HEADING);
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn the_headings_an_older_journal_sent_come_out_until_the_owner_looks() {
+    let shared = left_by_2_0_121("shared", Some(without_a_place()));
+    let mut all = list(shared.root()).unwrap();
+    all[0].tier = "full".into();
+    save(shared.root(), &all).unwrap();
+    shared.writes_the_clinic(json!({"title": "Checkup"}), "owner:update");
+    let sent = shared.sync().unwrap();
+    // The owner's too: it could be one they wrote for an activity they left out.
+    assert_eq!(headings(&sent), ["", ""]);
+    let pending = shared.pending();
+    assert_eq!(waiting(&pending, "headings", "title").len(), 2);
+    assert_eq!(pending["may_have_gone"], true);
+    shared.save(without_a_place(), Some(shared.row().revision));
+    assert_eq!(headings(&shared.sent().unwrap())[0], "Checkup");
+    assert!(shared.pending().is_null());
+}
+
+#[test]
+fn a_heading_written_while_the_sheet_was_open_is_not_taken_for_one_it_showed() {
+    let shared = Shared::written();
+    let again = json!({"title": HEADING, "description": "A checkup"});
+    shared.writes_the_clinic(again, "story");
+    let shown = |title: &str| {
+        let (activity, title) = (shared.clinic.clone(), title.into());
+        let headings = vec![ShownHeading { activity, title }];
+        shared.save_shown(without_a_place(), Some(shared.row().revision), headings)
+    };
+    assert_eq!(shown("Doctor visit").unwrap_err().0, 409);
+    assert!(shared.sent().is_none());
+    shown(HEADING).unwrap();
+    assert_eq!(headings(&shared.sent().unwrap())[0], HEADING);
+}
+
+#[test]
+fn the_title_of_an_activity_this_one_took_in_waits() {
+    let shared = Shared::written();
+    shared.save(without_a_place(), Some(shared.row().revision));
+    shared.sent();
+    // The owner wrote it for the other one, which they may have left out.
+    let title = json!({"title": HEADING, "description": "A checkup"});
+    shared.writes_the_clinic(title, "owner:update");
+    let day = shared
+        .root()
+        .join("facets/personal/activities/20261120.jsonl");
+    let rows = std::fs::read_to_string(&day).unwrap();
+    let carried = rows.lines().map(|line| {
+        let mut row: Value = serde_json::from_str(line).unwrap();
+        if row["id"] == shared.clinic.id.as_str() {
+            let edits = row["edits"].as_array_mut().unwrap();
+            edits.last_mut().unwrap()["carried_from"] = "met_tybalt".into();
+        }
+        format!("{row}\n")
+    });
+    std::fs::write(&day, carried.collect::<String>()).unwrap();
+    assert_eq!(headings(&shared.sync().unwrap())[0], "");
+    assert_eq!(waiting(&shared.pending(), "headings", "title"), [HEADING]);
+    shared.save(without_a_place(), Some(shared.row().revision));
+    assert_eq!(headings(&shared.sent().unwrap())[0], HEADING);
+}
+
+#[test]
+fn a_title_the_owner_puts_back_by_undoing_theirs_waits() {
+    let shared = Shared::written();
+    let journals = json!({"title": HEADING, "description": "A checkup"});
+    shared.writes_the_clinic(journals, "story");
+    shared.writes_the_clinic(json!({"title": "Checkup"}), "owner:update");
+    shared.save(without_a_place(), Some(shared.row().revision));
+    assert_eq!(headings(&shared.sent().unwrap())[0], "Checkup");
+    let (root, id) = (shared.root(), &shared.clinic.id);
+    let row = solstone_core_facets::get_activity_record(root, "personal", "20261120", id)
+        .unwrap()
+        .unwrap();
+    let last = row["edits"].as_array().unwrap().len() - 1;
+    let (made, undone) = ("2026-11-20T15:00:00Z", "2026-11-20T16:00:00Z");
+    let by = "owner:update";
+    solstone_core_facets::remove_activity_edit(
+        root, "personal", "20261120", id, last, made, by, undone,
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(headings(&shared.sync().unwrap())[0], "");
+    assert_eq!(waiting(&shared.pending(), "headings", "title"), [HEADING]);
+}
+
+#[test]
+fn a_new_heading_waits_on_a_share_made_while_the_journal_was_writing() {
+    let shared = Shared::written();
+    shared.asks_to_be_written("owner");
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent().expect("what was there goes out");
+    let again = json!({"title": HEADING, "description": "A checkup"});
+    shared.writes_the_clinic(again, "story");
+    assert_eq!(headings(&shared.sync().unwrap())[0], "");
+    assert_eq!(waiting(&shared.pending(), "headings", "title"), [HEADING]);
+}
+
+#[test]
+fn a_new_heading_waits_once_the_owner_took_a_moment_out() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    let before = shared.sent().unwrap();
+    shared.take_out(PRIVATE, "2026-11-20T15:10:00Z");
+    let sent = shared.sync().expect("the moment is taken out of the copy");
+    assert_eq!(headings(&sent), headings(&before), "those went already");
+    let again = json!({"title": HEADING, "description": "A checkup"});
+    shared.writes_the_clinic(again, "story");
+    let sent = shared.sync().unwrap();
+    assert_eq!(headings(&sent), ["", headings(&before)[1]]);
+    assert_eq!(waiting(&shared.pending(), "headings", "title"), [HEADING]);
+}
+
+#[test]
+fn a_heading_written_while_a_share_was_being_sent_does_not_go() {
+    // The activities are read before a send, and again to work out what waits.
+    let as_one = json!({"title": HEADING, "description": HEADING});
+    let apart = json!({"title": HEADING, "description": "A checkup"});
+    for (first, then) in [(&as_one, &apart), (&apart, &as_one)] {
+        let shared = Shared::written();
+        shared.save(without_a_place(), Some(shared.row().revision));
+        if first == &as_one {
+            // They are only read again when something else waits.
+            let words = overview("Clinic and pharmacy", "Both.", &["Pharmacy"]);
+            shared.compose(words, vec![], "2026-11-20T14:30:00Z");
+        }
+        shared.writes_the_clinic(first.clone(), "story");
+        let h = hydrate(shared.root(), &shared.addr).unwrap().unwrap();
+        shared.writes_the_clinic(then.clone(), "story");
+        let share = list(shared.root()).unwrap().remove(0);
+        let (effective, _) = share.reviewed().split(shared.root(), &h);
+        let mut activities = effective.hydrated.activities.iter();
+        let clinic = activities.find(|a| a.ref_item.id == shared.clinic.id);
+        let clinic = clinic.unwrap();
+        assert!(clinic.title.is_empty() || clinic.title == clinic.description);
+    }
 }

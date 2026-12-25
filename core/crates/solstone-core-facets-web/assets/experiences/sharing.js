@@ -461,6 +461,7 @@
     const parts = [];
     const n = (xs) => (Array.isArray(xs) ? xs.length : 0);
     if (n(pending.activities)) parts.push(t('review.activities', count(n(pending.activities))));
+    if (n(pending.headings)) parts.push(t('review.headings', count(n(pending.headings))));
     if (n(pending.moments)) parts.push(t('scope.moments', count(n(pending.moments))));
     if (n(pending.media)) parts.push(t('scope.photos', count(n(pending.media))));
     if (n(pending.people)) parts.push(t('scope.people', count(n(pending.people))));
@@ -641,7 +642,7 @@
       const acts = preview.activities
         .filter((a) => keptActs.has(refKey(a.ref, exp.primary_facet)))
         .map((a) => ({
-          title: a.title,
+          title: headingOf(a),
           started_at: a.started_at,
           ended_at: a.ended_at,
           segments: (a.segment_evidence || []).map((ev) => {
@@ -673,6 +674,29 @@
     return ((masked && masked.record.moments) || []).flatMap((m) => m.photos || []);
   }
 
+  // An activity with the words the preview has for it, once that is here, as those
+  // are what goes.
+  function previewedActivity(sheet, act) {
+    const facet = sheet.exp.primary_facet;
+    const entry = sheet.previews.full;
+    const known = ((entry && entry.data && entry.data.activities) || []).find((a) => a && a.ref && refKey(a.ref, facet) === refKey(act.ref, facet));
+    return known ? { ...act, title: known.title, description: known.description } : act;
+  }
+
+  // The heading an activity goes with. One that is only its description stays
+  // here, and the activity goes with its times.
+  function headingOf(act) {
+    return act.title && act.title !== act.description ? act.title : '';
+  }
+
+  // Each heading the preview shows as one that goes.
+  function headingsThatGo(sheet) {
+    const entry = sheet.tier === 'full' ? sheet.previews.full : null;
+    return ((entry && entry.data && entry.data.activities) || [])
+      .filter((a) => a && a.ref && headingOf(a) && !sheet.mask.activities.has(refKey(a.ref, sheet.exp.primary_facet)))
+      .map((a) => ({ ref: a.ref, title: a.title }));
+  }
+
   // What is sent for the sheet as it stands, with each photo's description as
   // it was shown, or empty for one without. The journal sends no other. The
   // revision says how much was shown, and what is later waits: the lower one, when
@@ -683,6 +707,7 @@
       tier: sheet.tier,
       mask: maskForWire(sheet),
       photo_text: Object.fromEntries(photosThatGo(sheet).map((p) => [p.ref, p.alt])),
+      headings: headingsThatGo(sheet),
       reviewed_revision: Math.min(shown, sheet.revision ?? shown),
     };
   }
@@ -722,7 +747,7 @@
       where.push(t('where.photo'));
       fixes.push(t('sheet.named.fix.photo'));
     }
-    if (sheet.tier === 'full' && liveActivities(exp).some((a) => !sheet.mask.activities.has(refKey(a.ref, exp.primary_facet)) && has(a.title))) {
+    if (sheet.tier === 'full' && liveActivities(exp).some((a) => !sheet.mask.activities.has(refKey(a.ref, exp.primary_facet)) && has(headingOf(previewedActivity(sheet, a))))) {
       where.push(t('where.activity'));
       fixes.push(t('sheet.named.fix.activity'));
     }
@@ -744,8 +769,9 @@
       + `</label>`;
   }
 
-  function sheetActivityHtml(sheet, act, who) {
+  function sheetActivityHtml(sheet, known, who) {
     const exp = sheet.exp;
+    const act = previewedActivity(sheet, known);
     const key = refKey(act.ref, exp.primary_facet);
     const kept = !sheet.mask.activities.has(key);
     const open = sheet.actOpen.has(key);
@@ -758,18 +784,18 @@
       + `<label class="exp-share-act-head"><input type="checkbox" data-share-mask="activities" value="${app.esc(key)}" data-share-focus="mask-activities-${app.esc(key)}"${kept ? ' checked' : ''}>`
       + `<span class="exp-share-inc-main"><span class="exp-share-act-title">${app.esc(title)}</span><span class="exp-share-muted">${app.esc([time, source].filter(Boolean).join(' · '))}</span></span></label>`;
     if (kept) {
+      const heading = headingOf(act);
       const panelId = `exp-share-act-${encodeURIComponent(key).replace(/%/g, '_')}`;
       html += `<div class="exp-share-act-links">`
         + `<button type="button" class="exp-link-btn" data-share-act-toggle="${app.esc(key)}" aria-expanded="${open}" aria-controls="${panelId}" data-share-focus="act-${app.esc(key)}">${te(open ? 'sheet.act.hide' : 'sheet.act.show')}</button>`
         + `</div>`;
       if (open) {
         const goes = [
-          t('sheet.act.goes.heading', [['title', title]]),
+          ...(heading ? [t('sheet.act.goes.heading', [['title', heading]])] : []),
           t('sheet.act.goes.times', [['time', time]]),
           t('sheet.act.goes.parts', count(segs.length)),
         ];
-        // Only show what stays when there is something beyond the heading to show.
-        const stays = (act.description && act.description !== title ? `<p class="exp-share-stays">${app.esc(act.description)}</p>` : '')
+        const stays = (act.description ? `<p class="exp-share-stays">${app.esc(act.description)}</p>` : '')
           + segs.filter((ev) => ev.summary).map((ev) => `<p class="exp-share-stays"><span class="exp-share-muted">${app.esc(segmentRange(ev.segment))}</span> ${app.esc(ev.summary)}</p>`).join('');
         html += `<div class="exp-share-act-split${stays ? '' : ' exp-share-act-split--one'}" id="${panelId}">`
           + `<div class="exp-share-act-goes"><span class="exp-share-inc-h">${app.esc(t('sheet.act.goes', [['name', who]]))}</span><ul>${goes.map((g) => `<li>${app.esc(g)}</li>`).join('')}</ul></div>`
@@ -832,8 +858,7 @@
     if (sheet.pending) {
       const p = sheet.pending;
       const rows = [];
-      (p.activities || []).forEach((a) => {
-        if (!a || !a.ref) return;
+      (p.activities || []).filter((a) => a && a.ref).map((a) => previewedActivity(sheet, a)).forEach((a) => {
         const key = refKey(a.ref, exp.primary_facet);
         const time = app.formatTimeRange(a.started_at, a.ended_at);
         rows.push(checkRow('activities', key, `<strong>${app.esc(a.title || '')}</strong>${time ? ` <span class="exp-share-muted">· ${app.esc(time)}</span>` : ''}`, '', !sheet.mask.activities.has(key)));
@@ -858,6 +883,9 @@
       const words = [['field.title', p.title], ['field.summary', p.summary]].filter(([, text]) => text);
       words.forEach(([label, text]) => rows.push(`<div class="exp-share-review-words"><span class="exp-share-muted">${te(label)}</span><p>${app.esc(text)}</p></div>`));
       if (words.length) rows.push(`<p class="exp-share-muted">${app.esc(t('sheet.review.words', whom))}</p>`);
+      const headings = sheet.tier === 'full' ? (p.headings || []).filter((a) => a && a.ref).map((a) => previewedActivity(sheet, a)).filter(headingOf) : [];
+      headings.forEach((a) => rows.push(`<div class="exp-share-review-words"><span class="exp-share-muted">${app.esc(app.formatTimeRange(a.started_at, a.ended_at))}</span><p>${app.esc(a.title)}</p></div>`));
+      if (headings.length) rows.push(`<p class="exp-share-muted">${app.esc(t('sheet.review.headings', whom))}</p>`);
       if (rows.length) {
         groups.push(`<div class="exp-share-group exp-share-review" data-share-review-group><span class="exp-share-inc-h">${te('sheet.review.heading')}</span>`
           + `${help}${rows.join('')}</div>`);
@@ -928,7 +956,7 @@
         : ''}</li>`).join('')}</ol>`;
     }
     if (record.activities) {
-      html += `<div class="exp-share-rcard-acts"><span class="exp-share-inc-h">${te('preview.made.from')}</span><ul>${record.activities.map((a) => `<li><details class="exp-share-disclosure"><summary>${app.esc(a.title || '')} <span class="exp-share-muted">· ${app.esc([app.formatTimeRange(a.started_at, a.ended_at), t('preview.parts', count(a.segments.length))].filter(Boolean).join(' · '))}</span></summary>`
+      html += `<div class="exp-share-rcard-acts"><span class="exp-share-inc-h">${te('preview.made.from')}</span><ul>${record.activities.map((a) => `<li><details class="exp-share-disclosure"><summary>${a.title ? `${app.esc(a.title)} ` : ''}<span class="exp-share-muted">${a.title ? '· ' : ''}${app.esc([app.formatTimeRange(a.started_at, a.ended_at), t('preview.parts', count(a.segments.length))].filter(Boolean).join(' · '))}</span></summary>`
         + `<ol class="exp-share-rparts">${a.segments.map((s) => `<li class="exp-share-muted">${app.esc(s.started_at ? app.formatTimeRange(s.started_at, s.ended_at) : app.formatSegmentTime(s.segment))}</li>`).join('')}</ol></details></li>`).join('')}</ul></div>`;
     }
     return `${html}</div>`;
