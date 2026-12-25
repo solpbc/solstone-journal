@@ -38,11 +38,10 @@ use solstone_core_journal_io::durability::{
     ArtifactId, DurableObservation, SET_ASIDE_MARKER, artifact, observe_json_durable,
 };
 use solstone_core_journal_io::jsonl_integrity::{inspect_jsonl, operational_heal_recurrence};
-use solstone_core_processing_record::{MediaKind, media_kind};
 use solstone_core_retention::original_deletion::{
     SEGMENT_MISSING_WILDCARD, acknowledged_missing_originals, recorded_original_deletions,
 };
-use solstone_core_retention::original_trash::segments_with_originals_in_trash;
+use solstone_core_retention::original_trash::{modality, segments_with_originals_in_trash};
 use solstone_core_retention::quarantined_ingest_trash::list_quarantined_ingest_for_day;
 use solstone_core_retention::summary::{
     import_segments_without_originals, is_granola_only_jsonl, is_non_media_import_stream,
@@ -51,6 +50,9 @@ use solstone_core_retention::summary::{
 use solstone_core_segment::{DEFAULT_STREAM, list_segments};
 
 use crate::index_health::{IndexHealthState, evaluate_index_health};
+
+mod originals;
+pub use originals::{OriginalCheck, Originals, is_original_name, settle_original_finding};
 
 /// Receipt schema version persisted in the durable integrity receipt.
 pub const INTEGRITY_RECEIPT_SCHEMA_VERSION: u32 = 1;
@@ -171,6 +173,14 @@ pub struct IntegrityFinding {
     pub segment: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub file: Option<String>,
+    /// What a damaged original is, by the trash's words for it: `audio`,
+    /// `screen` or `document`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub modality: Option<String>,
+    /// `false` for a damaged file that can't be moved to the trash from here,
+    /// because its segment doesn't keep it as an original.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub can_trash: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files: Option<Vec<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -239,6 +249,8 @@ impl IntegrityFinding {
             stream: None,
             segment: None,
             file: None,
+            modality: None,
+            can_trash: None,
             files: None,
             stamp: None,
             size_bytes: None,
@@ -427,14 +439,51 @@ pub fn read_journal_disk_status(journal: &Path) -> Option<JournalDiskStatus> {
     })
 }
 
+/// The saved receipt without what no longer holds whatever a new pass would
+/// find: an empty table or web page, which older versions listed as damaged, and
+/// a file or folder that has left its place since.
+fn load_receipt(journal: &Path) -> DurableObservation<IntegrityReceipt> {
+    let mut loaded = observe_json_durable::<IntegrityReceipt>(
+        ArtifactId::IntegrityReceipt,
+        &integrity_receipt_path(journal),
+    );
+    if let DurableObservation::Present(receipt) = &mut loaded {
+        receipt.findings.retain_mut(|finding| {
+            let original = originals::is_original_finding(finding);
+            if original && finding.modality.is_none() {
+                finding.modality = finding
+                    .file
+                    .as_deref()
+                    .and_then(modality)
+                    .map(str::to_owned);
+            }
+            if finding.kind == originals::EMPTY
+                && finding.file.as_deref().is_some_and(originals::can_be_empty)
+            {
+                return false;
+            }
+            let movable = original
+                || matches!(
+                    finding.kind.as_str(),
+                    "quarantined_ingest" | "undeclared_facet"
+                );
+            !(movable
+                && finding.path.as_deref().is_some_and(|path| {
+                    fs::symlink_metadata(journal.join(path))
+                        .is_err_and(|error| error.kind() == io::ErrorKind::NotFound)
+                }))
+        });
+    }
+    loaded
+}
+
 /// Read the last persisted integrity receipt without mutating the journal.
 /// Returns `NotCheckedYet` when absent and `Unavailable` when unreadable or
 /// malformed.
 #[must_use]
 pub fn read_integrity_receipt(journal: &Path) -> IntegrityReceipt {
     let disk = read_journal_disk_status(journal);
-    let path = integrity_receipt_path(journal);
-    match observe_json_durable::<IntegrityReceipt>(ArtifactId::IntegrityReceipt, &path) {
+    match load_receipt(journal) {
         DurableObservation::Present(mut receipt) => {
             receipt.journal_disk = disk.or(receipt.journal_disk);
             receipt.recompute_verdict();
@@ -489,10 +538,7 @@ pub fn run_integrity_scan(
     let started = Instant::now();
     let now_ts = Timestamp::now();
     let now_sys = SystemTime::now();
-    let prior = match observe_json_durable::<IntegrityReceipt>(
-        ArtifactId::IntegrityReceipt,
-        &integrity_receipt_path(journal),
-    ) {
+    let prior = match load_receipt(journal) {
         DurableObservation::Present(receipt) => Some(receipt),
         _ => None,
     };
@@ -546,10 +592,12 @@ pub fn run_integrity_scan(
     // 5. Undeclared facet folders (Tier 2 maintenance choice) & damaged facet.json (Tier 1).
     check_facet_folders(journal, &mut findings);
 
-    // 6. Re-verify any prior checksum_mismatch findings so trashing or replacing
-    // a damaged file immediately clears the alert on re-check.
+    // 6. Look again at every original an earlier pass listed, whether or not
+    // this one visits its day. Trashing or replacing a damaged file clears its
+    // alert at once, and one that is still damaged stays listed.
+    let originals = Originals::new(journal);
     if let Some(prior_receipt) = &prior {
-        recheck_prior_checksum_mismatches(journal, &prior_receipt.findings, &mut findings);
+        recheck_originals(&originals, &prior_receipt.findings, &mut findings);
     }
 
     // 7. Bounded chronicle walk: recent days + rolling older slice.
@@ -584,6 +632,7 @@ pub fn run_integrity_scan(
         }
         let day_ok = inspect_chronicle_day(
             journal,
+            &originals,
             day,
             started,
             options.budget,
@@ -623,10 +672,7 @@ pub fn run_integrity_scan(
         for prior_finding in &prior_receipt.findings {
             let is_day_scoped = matches!(
                 prior_finding.kind.as_str(),
-                "damaged_transcript_jsonl"
-                    | "zero_byte_original"
-                    | "missing_original"
-                    | "quarantined_ingest"
+                "damaged_transcript_jsonl" | "missing_original" | "quarantined_ingest"
             );
             if is_day_scoped
                 && let Some(day) = prior_finding.day.as_deref()
@@ -686,20 +732,20 @@ pub fn verify_kept_originals(
     let started = Instant::now();
     let now_ms = Timestamp::now().as_millisecond();
 
-    let mut receipt = match observe_json_durable::<IntegrityReceipt>(
-        ArtifactId::IntegrityReceipt,
-        &integrity_receipt_path(journal),
-    ) {
+    let mut receipt = match load_receipt(journal) {
         DurableObservation::Present(receipt) => receipt,
         _ => run_integrity_scan(journal, IntegrityScanOptions::default())?,
     };
 
-    // Drop previous checksum_mismatch findings; this pass produces fresh truth.
-    receipt
-        .findings
-        .retain(|finding| finding.kind != "checksum_mismatch");
+    // Set what was listed of originals aside; this pass produces fresh truth for
+    // every file it settles.
+    let (prior_originals, kept): (Vec<_>, Vec<_>) = std::mem::take(&mut receipt.findings)
+        .into_iter()
+        .partition(originals::is_original_finding);
+    receipt.findings = kept;
+    let mut settled: BTreeSet<String> = BTreeSet::new();
 
-    let import_hashes = load_import_checksum_index(journal);
+    let originals = Originals::new(journal);
     let mut summary = ChecksumVerificationSummary {
         verified_at_ms: now_ms,
         checksums_verified: 0,
@@ -737,9 +783,17 @@ pub fn verify_kept_originals(
                 .record_identity()
                 .map(|id| id.stream.to_owned())
                 .unwrap_or_else(|_| DEFAULT_STREAM.to_owned());
-            let segment_key = seg.key().to_owned();
-            let segment_dir_name = seg.name().to_str().unwrap_or(seg.key()).to_owned();
-            let ingest_hashes = read_ingest_sha256_map(seg_dir);
+            let Some(rel) = journal_relative_slash(journal, seg_dir) else {
+                continue;
+            };
+            let segment = originals::Segment {
+                dir: seg_dir.to_owned(),
+                rel,
+                day: day.clone(),
+                stream,
+                name: seg.name().to_str().unwrap_or(seg.key()).to_owned(),
+            };
+            let ingest = originals::read_ingest(seg_dir);
 
             let entries = match fs::read_dir(seg_dir) {
                 Ok(entries) => entries,
@@ -765,53 +819,43 @@ pub fn verify_kept_originals(
                     continue;
                 }
                 let file_path = entry.path();
-                if !is_raw_media_file(&file_path) {
-                    continue;
-                }
                 let Some(file_name) = entry.file_name().to_str().map(str::to_owned) else {
                     continue;
                 };
+                if !is_original_name(&file_name) {
+                    continue;
+                }
                 summary.checksums_total_kept += 1;
 
-                let expected = ingest_hashes
-                    .get(&file_name)
-                    .or_else(|| {
-                        import_hashes.tile_parts.get(&(
-                            day.clone(),
-                            segment_key.clone(),
-                            file_name.clone(),
-                        ))
-                    })
-                    .or_else(|| {
-                        import_hashes.audio_original_parts.get(&(
-                            day.clone(),
-                            stream.clone(),
-                            segment_key.clone(),
-                            file_name.clone(),
-                        ))
-                    });
-
-                let Some(expected_sha) = expected else {
-                    summary.checksums_unavailable_older += 1;
-                    continue;
+                let path = format!("{}/{file_name}", segment.rel);
+                let expected = match originals.saved_checksum(&segment, &file_name, &ingest) {
+                    Ok(Some(expected)) => expected,
+                    // What was listed of it before is looked at again below.
+                    _ => {
+                        summary.checksums_unavailable_older += 1;
+                        continue;
+                    }
                 };
 
                 match sha256_file(&file_path, started, options.budget) {
-                    Ok(Some(actual_sha)) => {
-                        if actual_sha.eq_ignore_ascii_case(expected_sha) {
+                    Ok(Some(actual)) => {
+                        settled.insert(path);
+                        let size = entry.metadata().ok().map(|metadata| metadata.len());
+                        let same = actual == expected;
+                        if same {
                             summary.checksums_verified += 1;
                         } else {
                             summary.mismatches += 1;
-                            let mut finding = IntegrityFinding::base(1, "checksum_mismatch");
-                            finding.path = journal_relative_slash(journal, &file_path);
-                            finding.day = Some(day.clone());
-                            finding.stream = Some(stream.clone());
-                            finding.segment = Some(segment_dir_name.clone());
-                            finding.file = Some(file_name);
-                            finding.expected_sha256 = Some(expected_sha.to_ascii_lowercase());
-                            finding.actual_sha256 = Some(actual_sha);
-                            receipt.findings.push(finding);
                         }
+                        // Empty says more than changed, and is what a scan finds.
+                        let now = if size == Some(0) && !originals::can_be_empty(&file_name) {
+                            segment.finding(originals::EMPTY, &file_name)
+                        } else if !same {
+                            segment.mismatch(&file_name, size, expected, actual)
+                        } else {
+                            continue;
+                        };
+                        originals::list(&mut receipt.findings, now);
                     }
                     Ok(None) => {
                         summary.incomplete = true;
@@ -830,13 +874,26 @@ pub fn verify_kept_originals(
     if !summary.incomplete {
         verify_import_preserved_originals(
             journal,
-            &import_hashes,
+            originals.imports(),
             started,
             options.budget,
             &mut summary,
+            &mut settled,
             &mut receipt.findings,
         );
     }
+
+    // What this pass didn't get to, or couldn't read, is still what it was.
+    let left: Vec<_> = prior_originals
+        .into_iter()
+        .filter(|prior| {
+            prior
+                .path
+                .as_ref()
+                .is_none_or(|path| !settled.contains(path))
+        })
+        .collect();
+    recheck_originals(&originals, &left, &mut receipt.findings);
 
     sort_findings(&mut receipt.findings);
     receipt.checksums = Some(summary);
@@ -1028,17 +1085,28 @@ fn check_facet_folders(journal: &Path, findings: &mut Vec<IntegrityFinding>) {
     }
 }
 
-fn recheck_prior_checksum_mismatches(
-    journal: &Path,
+/// How long looking again at what an earlier pass listed may take.
+const RECHECK_BUDGET: Duration = Duration::from_secs(10);
+
+/// List what `prior_findings` said of originals as each of them is now.
+fn recheck_originals(
+    originals: &Originals<'_>,
     prior_findings: &[IntegrityFinding],
     findings: &mut Vec<IntegrityFinding>,
 ) {
+    let journal = originals.journal();
     let started = Instant::now();
-    let cap = Duration::from_secs(10);
     for prior in prior_findings
         .iter()
-        .filter(|finding| finding.kind == "checksum_mismatch")
+        .filter(|finding| originals::is_original_finding(finding))
     {
+        if prior.day.is_some() {
+            if let Some(now) = originals.recheck(prior, started, RECHECK_BUDGET) {
+                originals::list(findings, now);
+            }
+            continue;
+        }
+        // One in an import's own folder, which only a checksum lists.
         let Some(rel) = prior.path.as_deref() else {
             continue;
         };
@@ -1050,7 +1118,7 @@ fn recheck_prior_checksum_mismatches(
             continue;
         }
         if let Some(expected) = prior.expected_sha256.as_deref()
-            && let Ok(Some(actual)) = sha256_file(&full, started, cap)
+            && let Ok(Some(actual)) = sha256_file(&full, started, RECHECK_BUDGET)
         {
             if actual.eq_ignore_ascii_case(expected) {
                 continue;
@@ -1120,6 +1188,7 @@ fn select_days_for_pass(
 #[allow(clippy::too_many_arguments)]
 fn inspect_chronicle_day(
     journal: &Path,
+    originals: &Originals<'_>,
     day: &str,
     started: Instant,
     budget: Duration,
@@ -1182,7 +1251,7 @@ fn inspect_chronicle_day(
 
         *segments_checked += 1;
 
-        let mut present_raw: BTreeMap<String, u64> = BTreeMap::new();
+        let mut present_raw: BTreeSet<String> = BTreeSet::new();
         let mut transcript_files: Vec<PathBuf> = Vec::new();
         let mut sidecar_expected_raw: BTreeSet<String> = BTreeSet::new();
         let mut has_media_sidecar = false;
@@ -1205,18 +1274,33 @@ fn inspect_chronicle_day(
                 continue;
             };
 
-            if is_raw_media_file(&file_path) {
-                let len = fs::metadata(&file_path).map(|m| m.len()).unwrap_or(0);
-                present_raw.insert(file_name.clone(), len);
-                if len == 0 {
-                    let mut finding = IntegrityFinding::base(1, "zero_byte_original");
-                    finding.path = journal_relative_slash(journal, &file_path);
-                    finding.day = Some(day.to_owned());
-                    finding.stream = Some(stream.clone());
-                    finding.segment = Some(segment_key.clone());
-                    finding.file = Some(file_name);
-                    findings.push(finding);
+            if is_original_name(&file_name) {
+                match fs::symlink_metadata(&file_path) {
+                    Ok(metadata) if metadata.len() > 0 => {}
+                    // It left after the folder was listed.
+                    Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+                    _ => {
+                        let segment = originals::Segment {
+                            dir: seg_dir.to_owned(),
+                            rel: seg_rel.clone(),
+                            day: day.to_owned(),
+                            stream: stream.clone(),
+                            name: segment_key.clone(),
+                        };
+                        match originals.check_in(&segment, &file_name, started, budget) {
+                            OriginalCheck::Damaged(finding)
+                            | OriginalCheck::NotProven(Some(finding)) => {
+                                if !originals::is_listed(findings, finding.path.as_deref()) {
+                                    findings.push(*finding);
+                                }
+                            }
+                            OriginalCheck::NotProven(None) | OriginalCheck::Missing => {}
+                            // What was listed of it before still stands.
+                            OriginalCheck::Unknown => day_readable = false,
+                        }
+                    }
                 }
+                present_raw.insert(file_name);
             } else if is_owner_transcript_jsonl(&file_name) {
                 transcript_files.push(file_path.clone());
                 // These names say a recording belongs here, even when they name none.
@@ -1301,7 +1385,7 @@ fn inspect_chronicle_day(
             expected_raw
                 .into_iter()
                 .filter(|name| {
-                    !present_raw.contains_key(name)
+                    !present_raw.contains(name)
                         && !deleted.contains_key(name)
                         && !wildcard_ack
                         && !acknowledged.contains(name)
@@ -1363,15 +1447,26 @@ struct ImportChecksumIndex {
     audio_original_parts: BTreeMap<(String, String, String, String), String>,
     /// `(import_id, relative_slash_path) -> sha256` for preserved originals under `imports/<id>/originals/`.
     preserved_originals: BTreeMap<(String, String), String>,
+    /// Whether an import has a record that couldn't be read, so a file with no
+    /// checksum here may have one after all.
+    unreadable: bool,
 }
 
 fn load_import_checksum_index(journal: &Path) -> ImportChecksumIndex {
     let mut index = ImportChecksumIndex::default();
     let imports_dir = journal.join("imports");
-    let Ok(entries) = fs::read_dir(&imports_dir) else {
-        return index;
+    let entries = match fs::read_dir(&imports_dir) {
+        Ok(entries) => entries,
+        Err(error) => {
+            index.unreadable = error.kind() != io::ErrorKind::NotFound;
+            return index;
+        }
     };
-    for entry in entries.flatten() {
+    for entry in entries {
+        let Ok(entry) = entry else {
+            index.unreadable = true;
+            continue;
+        };
         let name = entry.file_name();
         let Some(import_id) = name.to_str() else {
             continue;
@@ -1381,13 +1476,16 @@ fn load_import_checksum_index(journal: &Path) -> ImportChecksumIndex {
             continue;
         }
         let dir = entry.path();
-        if !entry.file_type().is_ok_and(|ft| ft.is_dir()) {
+        let file_type = entry.file_type();
+        index.unreadable |= file_type.is_err();
+        if !file_type.is_ok_and(|ft| ft.is_dir()) {
             continue;
         }
 
         // 1. Read import.json audio_originals_v1 (segment parts + preserved originals).
-        if let Ok(bytes) = fs::read(dir.join("import.json"))
-            && let Ok(doc) = serde_json::from_slice::<Value>(&bytes)
+        let record = originals::read_saved(&dir.join("import.json"));
+        index.unreadable |= record.is_err();
+        if let Ok(Some(doc)) = record
             && let Some(parts) = doc
                 .pointer("/audio_originals_v1/parts")
                 .and_then(Value::as_array)
@@ -1429,9 +1527,16 @@ fn load_import_checksum_index(journal: &Path) -> ImportChecksumIndex {
         }
 
         // 2. Read imports/<id>/tiles/*.intent.json for audio-archive segment tiles.
-        let tiles_dir = dir.join("tiles");
-        if let Ok(tiles) = fs::read_dir(&tiles_dir) {
-            for tile in tiles.flatten() {
+        let tiles = fs::read_dir(dir.join("tiles"));
+        index.unreadable |= tiles
+            .as_ref()
+            .is_err_and(|error| error.kind() != io::ErrorKind::NotFound);
+        if let Ok(tiles) = tiles {
+            for tile in tiles {
+                let Ok(tile) = tile else {
+                    index.unreadable = true;
+                    continue;
+                };
                 if !tile
                     .file_name()
                     .to_str()
@@ -1439,10 +1544,9 @@ fn load_import_checksum_index(journal: &Path) -> ImportChecksumIndex {
                 {
                     continue;
                 }
-                let Ok(bytes) = fs::read(tile.path()) else {
-                    continue;
-                };
-                let Ok(doc) = serde_json::from_slice::<Value>(&bytes) else {
+                let record = originals::read_saved(&tile.path());
+                index.unreadable |= record.is_err();
+                let Ok(Some(doc)) = record else {
                     continue;
                 };
                 let (Some(day), Some(segment_key), Some(parts)) = (
@@ -1513,6 +1617,7 @@ fn verify_import_preserved_originals(
     started: Instant,
     budget: Duration,
     summary: &mut ChecksumVerificationSummary,
+    settled: &mut BTreeSet<String>,
     findings: &mut Vec<IntegrityFinding>,
 ) {
     let imports_dir = journal.join("imports");
@@ -1578,11 +1683,15 @@ fn verify_import_preserved_originals(
                     .preserved_originals
                     .get(&(import_id.clone(), rel_within_originals.clone()))
                 else {
+                    if !import_hashes.unreadable {
+                        settled.extend(journal_relative_slash(journal, &path));
+                    }
                     summary.checksums_unavailable_older += 1;
                     continue;
                 };
                 match sha256_file(&path, started, budget) {
                     Ok(Some(actual_sha)) => {
+                        settled.extend(journal_relative_slash(journal, &path));
                         if actual_sha.eq_ignore_ascii_case(expected_sha) {
                             summary.checksums_verified += 1;
                         } else {
@@ -1608,29 +1717,6 @@ fn verify_import_preserved_originals(
     }
 }
 
-fn read_ingest_sha256_map(segment_dir: &Path) -> BTreeMap<String, String> {
-    let mut out = BTreeMap::new();
-    let Ok(bytes) = fs::read(segment_dir.join("ingest.json")) else {
-        return out;
-    };
-    let Ok(doc) = serde_json::from_slice::<Value>(&bytes) else {
-        return out;
-    };
-    let Some(files) = doc.get("files").and_then(Value::as_object) else {
-        return out;
-    };
-    for (name, meta) in files {
-        if let Some(sha) = meta
-            .get("sha256")
-            .and_then(Value::as_str)
-            .filter(|s| is_valid_sha256(s))
-        {
-            out.insert(name.clone(), sha.to_ascii_lowercase());
-        }
-    }
-    out
-}
-
 fn sha256_file(path: &Path, started: Instant, budget: Duration) -> io::Result<Option<String>> {
     let mut file = File::open(path)?;
     let mut hasher = Sha256::new();
@@ -1650,18 +1736,6 @@ fn sha256_file(path: &Path, started: Instant, budget: Duration) -> io::Result<Op
 
 fn is_valid_sha256(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(|b| b.is_ascii_hexdigit())
-}
-
-fn is_raw_media_file(path: &Path) -> bool {
-    let Some(ext) = path.extension().and_then(|ext| ext.to_str()) else {
-        return false;
-    };
-    let lower = ext.to_ascii_lowercase();
-    matches!(
-        media_kind(&lower),
-        Some(MediaKind::Audio | MediaKind::Video | MediaKind::Image)
-    ) || lower == "pdf"
-        || solstone_core_doc_extract::is_supported_extension(&lower)
 }
 
 /// Whether a segment file is a transcript the integrity scan reads and the owner

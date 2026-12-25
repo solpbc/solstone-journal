@@ -177,6 +177,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you erase a segment, an import or a stretch of time, the memories and settings views now check the trash for its originals, and tell you what's erased with it and what stays. before, the transcripts and settings views could say damaged originals were erased when they stayed in the trash until their erase date. if you tick "also remove it from your backups", you're now told when that includes copies of the damaged originals from before they went to the trash. for a stretch, you're no longer told segments already in the trash stay there when they're erased with their import.
 - on the speakers view, if your journal looked for unnamed voices again just as you named or dismissed one, your choice could go to a different voice. now your journal first checks that it's still the voice you were shown. if it isn't, nothing changes and you're told.
 - on the speakers view, undoing a name could say it had restored only part of a voice when all of it was back. that's fixed.
+- on the status view, you couldn't move a damaged PDF or office document to the trash. now you can, and you can recover it from there until its erase date. an empty CSV, TSV or HTML file is no longer listed as damaged just for being empty, because an export can be empty.
+- on the status view, if you'd replaced a damaged original with a good copy, "move original file to the trash" could still move the good copy until your journal's next check. now your journal checks the file again when you press the button, and moves it only if it's damaged.
 
 ## [2.0.120] - 2026-12-24
 

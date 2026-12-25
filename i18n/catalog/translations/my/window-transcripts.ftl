@@ -577,6 +577,10 @@ journal.window.health.integrity.finding.trash.original.confirm.title = မူရ
 
 journal.window.health.integrity.finding.trash.original.done = မူရင်းဖိုင်ကို အမှိုက်ပုံးသို့ ရွှေ့ပြီးပါပြီ။
 
+journal.window.health.integrity.finding.trash.original.not.damaged = ဘာကိုမျှ မရွှေ့ခဲ့ပါ။ သင့်ဂျာနယ်က { $file } ကို ပြန်စစ်ခဲ့သော်လည်း ပျက်စီးနေကြောင်း အတည်မပြုနိုင်ခဲ့ပါ။
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = ဘာကိုမျှ မရွှေ့ခဲ့ပါ။ သင့်ဂျာနယ်က { $file } ကို ပြန်စစ်ခဲ့သော်လည်း ပျက်စီးနေကြောင်း အတည်မပြုနိုင်ခဲ့ပါ။ ထို့ကြောင့် ဤစာရင်းတွင် မရှိတော့ပါ။
+
 journal.window.health.integrity.finding.undeclared.facet.action.add = ဆက်တင်များတွင် ထည့်
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = အမှိုက်ပုံးသို့ ရွှေ့
@@ -589,9 +593,11 @@ journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $fac
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" ကို အမှိုက်ပုံးသို့ ရွှေ့ပြီးပါပြီ။
 
-journal.window.health.integrity.finding.zero.byte.body = ဤမူရင်းဖိုင်သည် ဒစ်ခ်ပေါ်တွင် 0 ဘိုက်ရှိပြီး ဖွင့်၍ဖြစ်စေ ဖွင့်ပြ၍ဖြစ်စေ မရပါ။ အမှိုက်ပုံးသို့ ရွှေ့လျှင် သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် စာသား ရှိပါက မပြောင်းလဲပါ။
+journal.window.health.integrity.finding.zero.byte.body = ဤမူရင်းဖိုင်သည် ဒစ်ခ်ပေါ်တွင် 0 ဘိုက်သာ ရှိသဖြင့် ဖွင့်ကြည့်စရာ ဘာမျှ မရှိပါ။ အရန်မိတ္တူရှိလျှင် ပြန်ယူပါ၊ သို့မဟုတ် ဤဖိုင်ကို အမှိုက်ပုံးသို့ ရွှေ့ပါ။ သိမ်းထားသည့် အသံမှ ကူးထားသည့်စာ သို့မဟုတ် စာသား ရှိလျှင် မပြောင်းလဲပါ။
 
-journal.window.health.integrity.finding.zero.byte.title = ဗလာဖြစ်နေသည့် မူရင်း မီဒီယာဖိုင်
+journal.window.health.integrity.finding.zero.byte.body.stays = ဤဖိုင်သည် ဒစ်ခ်ပေါ်တွင် 0 ဘိုက်သာ ရှိသဖြင့် ဖွင့်ကြည့်စရာ ဘာမျှ မရှိပါ။ ဤအပိုင်းအတွက် သင့်ဂျာနယ် သိမ်းထားသည့် မူရင်းဖိုင်များထဲမှ မဟုတ်သဖြင့် ဤနေရာမှ အမှိုက်ပုံးသို့ ရွှေ့၍ မရပါ။ အရန်မိတ္တူရှိလျှင် ပြန်ယူပါ။
+
+journal.window.health.integrity.finding.zero.byte.title = ဗလာဖိုင်
 
 journal.window.health.integrity.heading = ဂျာနယ် ပြည့်စုံမှန်ကန်မှု
 

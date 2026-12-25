@@ -2607,6 +2607,10 @@ journal.window.settings.removal.history.group.originals.count = { $quantity ->
        *[other] สื่อต้นฉบับจาก { $count } ช่วง
     }
 
+journal.window.settings.removal.history.group.originals.document.count = { $quantity ->
+       *[other] เอกสารต้นฉบับจาก { $count } ช่วง
+    }
+
 journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
        *[other] ไฟล์ที่ส่งเข้ามาและถูกพักไว้ { $count } ไฟล์
     }
@@ -2654,6 +2658,8 @@ journal.window.settings.removal.kind.memory.memory.an.agent.saved = ความ
 journal.window.settings.removal.kind.original.original.media = สื่อต้นฉบับ
 
 journal.window.settings.removal.kind.originals.original.media = สื่อต้นฉบับ
+
+journal.window.settings.removal.kind.originals.document.original.document = เอกสารต้นฉบับ
 
 journal.window.settings.removal.kind.quarantined.ingest = ไฟล์ที่ส่งเข้ามาและถูกพักไว้
 
@@ -3282,6 +3288,8 @@ journal.window.settings.trash.kind.label.import.import = ชุดนำเข�
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = ความทรงจำที่เอเจนต์บันทึกไว้
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = เสียงต้นฉบับ
+
+journal.window.settings.trash.kind.label.originals.document.original.document = เอกสารต้นฉบับ
 
 journal.window.settings.trash.kind.label.originals.original.media = สื่อต้นฉบับ
 

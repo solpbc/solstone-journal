@@ -10,9 +10,11 @@
 //! work hints and send a supervisor wakeup, honoring the single-index-writer
 //! contract.
 
+use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Component, Path, PathBuf};
+use std::time::Duration;
 
 use axum::extract::Query;
 use axum::http::header::{
@@ -33,7 +35,6 @@ use solstone_core_indexer_todo::{
 };
 use solstone_core_journal_io::contained_path;
 use solstone_core_journal_io::jsonl_integrity::quarantine_damaged_jsonl_lines;
-use solstone_core_processing_record::{MediaKind, media_kind};
 use solstone_core_removals::{Action, Page, Surface};
 use solstone_core_retention::layout::{parse_quarantined_ingest_rel, segment_rel};
 use solstone_core_retention::original_deletion::record_original_missing_acknowledged;
@@ -42,15 +43,26 @@ use solstone_core_retention::quarantined_ingest_trash::QuarantinedIngest;
 use solstone_core_retention::receipt::Target;
 use solstone_core_segment::DEFAULT_STREAM;
 use solstone_core_system_health::integrity::{
-    ChecksumVerifyOptions, IntegrityScanOptions, IntegrityScopeKind, OLDER_MISSING_CUTOFF_DAY,
-    is_owner_transcript_jsonl, read_integrity_receipt, run_integrity_scan, verify_kept_originals,
-    write_integrity_receipt,
+    ChecksumVerifyOptions, IntegrityReceipt, IntegrityScanOptions, IntegrityScopeKind,
+    OLDER_MISSING_CUTOFF_DAY, OriginalCheck, Originals, is_original_name,
+    is_owner_transcript_jsonl, read_integrity_receipt, run_integrity_scan, settle_original_finding,
+    verify_kept_originals, write_integrity_receipt,
 };
 use solstone_core_trash::TrashError;
 
 const MAX_SET_ASIDE_PATHS: usize = 200;
 const MAX_RECORD_MISSING_ITEMS: usize = 5_000;
 const MAX_QUARANTINED_DOWNLOAD_BYTES: u64 = 256 * 1024 * 1024;
+
+/// How long the check of an original may hold its segment. No other recording
+/// can be moved meanwhile. The page waits longer than this and the scan after it.
+const MOVE_CHECK_BUDGET: Duration = Duration::from_secs(120);
+
+const ORIGINAL_NOT_FOUND: (StatusCode, &str, &str) = (
+    StatusCode::NOT_FOUND,
+    "not_found",
+    "original file not found",
+);
 
 pub(crate) fn routes(journal_root: PathBuf) -> Router {
     let check_root = journal_root.clone();
@@ -166,6 +178,12 @@ fn trash_error_response(error: &TrashError) -> Response {
     }
 }
 
+/// The findings after a move to the trash. When the new scan can't be saved, the
+/// saved findings without what has left: the move is done either way.
+fn receipt_after_move(root: &Path, scanned: std::io::Result<IntegrityReceipt>) -> IntegrityReceipt {
+    scanned.unwrap_or_else(|_| read_integrity_receipt(root))
+}
+
 fn notify_supervisor_drain(root: &Path) -> bool {
     crate::actions::send(
         root,
@@ -219,21 +237,6 @@ fn validate_single_component(name: &str) -> bool {
             Path::new(name).components().next(),
             Some(Component::Normal(_))
         )
-}
-
-fn is_raw_media_leaf(name: &str) -> bool {
-    if !validate_single_component(name) {
-        return false;
-    }
-    let Some(ext) = Path::new(name).extension().and_then(|ext| ext.to_str()) else {
-        return false;
-    };
-    let lower = ext.to_ascii_lowercase();
-    matches!(
-        media_kind(&lower),
-        Some(MediaKind::Audio | MediaKind::Video | MediaKind::Image)
-    ) || lower == "pdf"
-        || solstone_core_doc_extract::is_supported_extension(&lower)
 }
 
 /// Parse a journal-relative chronicle segment directory path:
@@ -733,7 +736,7 @@ async fn trash_original(root: PathBuf, headers: HeaderMap, body: Option<Json<Val
             return error_response(
                 StatusCode::BAD_REQUEST,
                 "invalid_path",
-                "path must name a chronicle original media file",
+                "path must name an original file in a segment",
             );
         };
         let Some(target) = validate_segment_target(&day, &stream, &segment) else {
@@ -758,11 +761,11 @@ async fn trash_original(root: PathBuf, headers: HeaderMap, body: Option<Json<Val
         };
         (target, file.to_owned())
     };
-    if !is_raw_media_leaf(&file) {
+    if !validate_single_component(&file) || !is_original_name(&file) {
         return error_response(
             StatusCode::BAD_REQUEST,
             "invalid_path",
-            "only original media files may be trashed through this endpoint",
+            "only original files may be trashed through this endpoint",
         );
     }
 
@@ -779,60 +782,58 @@ async fn trash_original(root: PathBuf, headers: HeaderMap, body: Option<Json<Val
                 "invalid path",
             )));
         };
-        let file_len = match fs::symlink_metadata(&full) {
-            Ok(meta) if meta.file_type().is_file() => meta.len(),
-            Ok(_) => {
-                return Err(Err((
-                    StatusCode::BAD_REQUEST,
-                    "invalid_path",
-                    "target must be a regular file",
-                )));
-            }
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
-                return Err(Err((
-                    StatusCode::NOT_FOUND,
-                    "not_found",
-                    "original media file not found",
-                )));
-            }
-            Err(_) => {
-                return Err(Err((
-                    StatusCode::BAD_REQUEST,
-                    "invalid_path",
-                    "target cannot be inspected",
-                )));
-            }
-        };
-        let is_checksum_mismatch = file_len > 0
-            && read_integrity_receipt(&root)
-                .findings
-                .iter()
-                .any(|finding| {
-                    finding.kind == "checksum_mismatch"
-                        && finding.path.as_deref() == Some(rel.as_str())
-                });
-        if file_len > 0 && !is_checksum_mismatch {
-            return Err(Err((
-                StatusCode::CONFLICT,
-                "original_not_damaged",
-                "only a zero-byte or checksum-mismatched original may be trashed from health",
-            )));
+        // Taking the hold makes the folder a segment would be in, so a file
+        // that isn't there is answered first.
+        if fs::symlink_metadata(&full)
+            .is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound)
+        {
+            return Err(Err(ORIGINAL_NOT_FOUND));
         }
-        let item = trash_originals(
+        let originals = Originals::new(&root);
+        originals.read_ahead(&target, &file);
+        let refused = RefCell::new(None);
+        let moved = trash_originals(
             &root,
             &target,
-            vec![file],
+            vec![file.clone()],
             Action::OriginalsRelease,
             surface,
-        )
-        .map_err(Ok)?;
-        let receipt = run_integrity_scan(&root, IntegrityScanOptions::default()).map_err(|_| {
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "integrity_check_failed",
-                "original trashed but integrity receipt refresh failed",
-            ))
-        })?;
+            &|| match originals.check(&target, &file, MOVE_CHECK_BUDGET) {
+                OriginalCheck::Damaged(_) => Ok(()),
+                other => {
+                    refused.replace(Some(other));
+                    Err("the original wasn't shown to be damaged".to_owned())
+                }
+            },
+        );
+        match refused.into_inner() {
+            Some(OriginalCheck::NotProven(now)) => {
+                if let Err(error) =
+                    settle_original_finding(&root, &target, &file, now.map(|now| *now))
+                {
+                    log::warn!("the finding for a refused original wasn't updated: {error}");
+                }
+                return Err(Err((
+                    StatusCode::CONFLICT,
+                    "original_not_damaged",
+                    "only an original that is damaged now may be trashed from here",
+                )));
+            }
+            Some(OriginalCheck::Missing) => return Err(Err(ORIGINAL_NOT_FOUND)),
+            Some(_) => {
+                return Err(Err((
+                    StatusCode::CONFLICT,
+                    "original_unreadable",
+                    "the original or its saved checksum couldn't be read",
+                )));
+            }
+            None => {}
+        }
+        let item = moved.map_err(Ok)?;
+        let receipt = receipt_after_move(
+            &root,
+            run_integrity_scan(&root, IntegrityScanOptions::default()),
+        );
         Ok((item, receipt))
     })
     .await;
@@ -997,13 +998,10 @@ async fn observer_failed_trash(
     let result = tokio::task::spawn_blocking(move || {
         let item = QuarantinedIngest::trash(&root, &rel, Action::QuarantinedIngestDiscard, surface)
             .map_err(Ok)?;
-        let receipt = run_integrity_scan(&root, IntegrityScanOptions::default()).map_err(|_| {
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "integrity_check_failed",
-                "file trashed but integrity receipt refresh failed",
-            ))
-        })?;
+        let receipt = receipt_after_move(
+            &root,
+            run_integrity_scan(&root, IntegrityScanOptions::default()),
+        );
         Ok((item, receipt))
     })
     .await;
@@ -1233,13 +1231,10 @@ async fn facets_discard(root: PathBuf, headers: HeaderMap, body: Option<Json<Val
         let item = Facets::new(&index)
             .trash_undeclared(&root, &facet, Action::FacetDelete, surface)
             .map_err(Ok)?;
-        let receipt = run_integrity_scan(&root, IntegrityScanOptions::default()).map_err(|_| {
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "integrity_check_failed",
-                "facet trashed but integrity receipt refresh failed",
-            ))
-        })?;
+        let receipt = receipt_after_move(
+            &root,
+            run_integrity_scan(&root, IntegrityScanOptions::default()),
+        );
         Ok((facet, item, receipt))
     })
     .await;
@@ -1337,6 +1332,7 @@ mod tests {
     use axum::body::{Body, to_bytes};
     use axum::http::Request;
     use sha2::{Digest, Sha256};
+    use solstone_core_retention::original_trash;
     use tower::ServiceExt;
 
     async fn post_json(app: Router, uri: &str, payload: Value) -> (StatusCode, Value) {
@@ -1539,6 +1535,290 @@ mod tests {
             1
         );
         assert_eq!(verified["integrity"]["checksums"]["mismatches"], 0);
+    }
+
+    const DOCUMENT_DIR: &str = "chronicle/20261120/import.document/100000_60";
+
+    fn sha(bytes: &[u8]) -> String {
+        format!("{:x}", Sha256::digest(bytes))
+    }
+
+    /// A file's name, what it holds, and what the bytes that arrived were.
+    type Kept<'a> = (&'a str, &'a [u8], Option<&'a [u8]>);
+
+    /// A journal with one segment of a document: its text, and `files` as they
+    /// are now and, for those with one, as `ingest.json` says they arrived.
+    fn document_journal(files: &[Kept<'_>]) -> tempfile::TempDir {
+        let root = crate::test_support::root();
+        let dir = root.path().join(DOCUMENT_DIR);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("document_transcript.md"), "what it said").unwrap();
+        let mut arrived = serde_json::Map::new();
+        for (name, bytes, saved) in files {
+            fs::write(dir.join(name), bytes).unwrap();
+            if let Some(saved) = saved {
+                arrived.insert((*name).into(), json!({ "sha256": sha(saved) }));
+            }
+        }
+        if !arrived.is_empty() {
+            fs::write(
+                dir.join("ingest.json"),
+                json!({ "files": arrived }).to_string(),
+            )
+            .unwrap();
+        }
+        root
+    }
+
+    async fn trash(root: &Path, name: &str) -> (StatusCode, Value) {
+        post_json(
+            crate::routes(root.to_path_buf()),
+            "/app/health/api/integrity/trash-original",
+            json!({ "path": format!("{DOCUMENT_DIR}/{name}") }),
+        )
+        .await
+    }
+
+    /// List `name` as damaged whatever it is now, as an earlier check may have.
+    fn list_as_changed(root: &Path, name: &str) {
+        let mut receipt = run_integrity_scan(root, IntegrityScanOptions::default()).unwrap();
+        let finding = json!({
+            "tier": 1, "kind": "checksum_mismatch", "path": format!("{DOCUMENT_DIR}/{name}"),
+            "day": "20261120", "stream": "import.document", "segment": "100000_60", "file": name,
+            "expected_sha256": sha(b"before"),
+        });
+        receipt
+            .findings
+            .push(serde_json::from_value(finding).unwrap());
+        write_integrity_receipt(root, &receipt).unwrap();
+    }
+
+    fn listed(receipt: &Value, name: &str) -> Vec<Value> {
+        let path = format!("{DOCUMENT_DIR}/{name}");
+        receipt["findings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|finding| finding["path"] == path.as_str())
+            .cloned()
+            .collect()
+    }
+
+    fn saved_receipt(root: &Path) -> Value {
+        serde_json::to_value(read_integrity_receipt(root)).unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_damaged_document_moves_to_the_trash_and_comes_back_as_it_was() {
+        let attachment = format!("att_{}.pdf", "a".repeat(64));
+        for (name, now, saved) in [
+            ("original.pdf", &b""[..], None),
+            (attachment.as_str(), b"", None),
+            ("report.docx", b"", Some(&b"before"[..])),
+            ("report.pdf", b"after", Some(b"before")),
+            ("table.csv", b"", Some(b"a,b")),
+            ("audio.flac", b"", None),
+            ("audio.flac", b"after", Some(b"before")),
+        ] {
+            let root = document_journal(&[(name, now, saved)]);
+            let file = root.path().join(DOCUMENT_DIR).join(name);
+            let (status, moved) = trash(root.path(), name).await;
+            assert_eq!(status, StatusCode::OK, "{name}: {moved}");
+            assert!(listed(&moved["integrity"], name).is_empty(), "{name}");
+            assert!(!file.exists(), "{name}");
+            assert_eq!(
+                fs::read(file.with_file_name("document_transcript.md")).unwrap(),
+                b"what it said"
+            );
+
+            let items = solstone_core_trash::list(root.path()).unwrap();
+            assert_eq!(items.len(), 1, "{name}");
+            assert_eq!(moved["trash"]["id"], items[0].id.as_str());
+            assert_eq!(
+                original_trash::modalities(&items[0].paths),
+                [if name == "audio.flac" {
+                    "audio"
+                } else {
+                    "document"
+                }]
+            );
+            solstone_core_trash::attach(
+                root.path(),
+                &[&original_trash::Originals],
+                &items[0].id,
+                Action::Recover,
+                health_surface(&HeaderMap::new()),
+            )
+            .unwrap();
+            assert_eq!(fs::read(&file).unwrap(), now, "{name}");
+            let events = fs::read_to_string(file.with_file_name("events.jsonl")).unwrap();
+            assert!(events.contains("original_deleted"), "{name}: {events}");
+            assert!(events.contains("original_recovered"), "{name}: {events}");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_import_source_that_changed_since_can_be_moved() {
+        for (now, expected) in [
+            (&b"after"[..], StatusCode::OK),
+            (b"before", StatusCode::CONFLICT),
+        ] {
+            let root = document_journal(&[("original.pdf", now, None)]);
+            fs::write(
+                root.path().join(DOCUMENT_DIR).join("document_source.json"),
+                json!({ "source_sha256": sha(b"before") }).to_string(),
+            )
+            .unwrap();
+            assert_eq!(trash(root.path(), "original.pdf").await.0, expected);
+        }
+    }
+
+    #[tokio::test]
+    async fn an_original_that_is_not_shown_to_be_damaged_stays() {
+        for (name, now, saved) in [
+            // What arrived is back, and an earlier check still lists it.
+            ("original.pdf", &b"before"[..], Some(&b"before"[..])),
+            ("audio.flac", b"before", Some(b"before")),
+            // Another file is there now, and nothing says what it should be.
+            ("original.docx", b"another", None),
+            ("table.csv", b"", None),
+            ("table.html", b"", Some(b"")),
+            ("stray.pdf", b"", None),
+        ] {
+            let root = document_journal(&[(name, now, saved)]);
+            list_as_changed(root.path(), name);
+            let (status, refused) = trash(root.path(), name).await;
+            assert_eq!(status, StatusCode::CONFLICT, "{name}: {refused}");
+            assert_eq!(refused["reason_code"], "original_not_damaged", "{name}");
+            assert_eq!(
+                fs::read(root.path().join(DOCUMENT_DIR).join(name)).unwrap(),
+                now
+            );
+            assert!(solstone_core_trash::list(root.path()).unwrap().is_empty());
+            assert!(solstone_core_trash::moving(root.path()).unwrap().is_empty());
+            // The next read has no button for it.
+            for finding in listed(&saved_receipt(root.path()), name) {
+                assert_eq!(name, "stray.pdf");
+                assert_eq!(finding["can_trash"], false);
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn an_original_that_cannot_be_checked_stays_listed_and_in_place() {
+        let root = document_journal(&[("original.pdf", b"after", None)]);
+        fs::write(
+            root.path().join(DOCUMENT_DIR).join("ingest.json"),
+            "{cut off",
+        )
+        .unwrap();
+        list_as_changed(root.path(), "original.pdf");
+        let (status, refused) = trash(root.path(), "original.pdf").await;
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert_eq!(refused["reason_code"], "original_unreadable");
+        assert!(
+            root.path()
+                .join(DOCUMENT_DIR)
+                .join("original.pdf")
+                .is_file()
+        );
+        assert!(solstone_core_trash::list(root.path()).unwrap().is_empty());
+        assert_eq!(listed(&saved_receipt(root.path()), "original.pdf").len(), 1);
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn a_link_and_what_it_points_at_both_stay() {
+        let root = document_journal(&[]);
+        let target = root.path().join("imports/one/originals/report.pdf");
+        fs::create_dir_all(target.parent().unwrap()).unwrap();
+        fs::write(&target, b"").unwrap();
+        let link = root.path().join(DOCUMENT_DIR).join("original.pdf");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+        list_as_changed(root.path(), "original.pdf");
+        let (status, refused) = trash(root.path(), "original.pdf").await;
+        assert_eq!(status, StatusCode::CONFLICT, "{refused}");
+        assert_eq!(refused["reason_code"], "original_not_damaged");
+        assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
+        assert!(target.is_file());
+
+        // A file kept with its import is no segment's, and is refused as before.
+        let (status, refused) = post_json(
+            crate::routes(root.path().to_path_buf()),
+            "/app/health/api/integrity/trash-original",
+            json!({ "path": "imports/one/originals/report.pdf" }),
+        )
+        .await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(refused["reason_code"], "invalid_path");
+    }
+
+    #[tokio::test]
+    async fn a_file_that_is_not_there_makes_no_folder() {
+        let root = crate::test_support::root();
+        let (status, missing) = trash(root.path(), "original.pdf").await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{missing}");
+        assert!(!root.path().join("chronicle/20261120").exists());
+    }
+
+    #[tokio::test]
+    async fn a_move_is_done_even_when_the_scan_after_it_is_not_saved() {
+        let root = document_journal(&[("original.pdf", b"", None), ("report.pdf", b"", None)]);
+        list_as_changed(root.path(), "report.pdf");
+        run_integrity_scan(root.path(), IntegrityScanOptions::default()).unwrap();
+        assert_eq!(listed(&saved_receipt(root.path()), "original.pdf").len(), 1);
+        let before = fs::read(root.path().join("health/integrity.json")).unwrap();
+        assert_eq!(trash(root.path(), "original.pdf").await.0, StatusCode::OK);
+
+        // The receipt as it was, with a scan that failed.
+        fs::write(root.path().join("health/integrity.json"), before).unwrap();
+        let answer = receipt_after_move(root.path(), Err(std::io::Error::other("disk full")));
+        let answer = serde_json::to_value(answer).unwrap();
+        for receipt in [answer, saved_receipt(root.path())] {
+            assert!(listed(&receipt, "original.pdf").is_empty());
+            assert_eq!(listed(&receipt, "report.pdf").len(), 1);
+        }
+    }
+
+    #[tokio::test]
+    async fn no_move_is_called_failed_for_a_receipt_that_cannot_be_written() {
+        let root = document_journal(&[("original.pdf", b"", None)]);
+        let upload = "chronicle/20261120/observer/failed/130000_60/1700000000000/one.bin";
+        fs::create_dir_all(root.path().join(upload).parent().unwrap()).unwrap();
+        fs::write(root.path().join(upload), "x").unwrap();
+        fs::create_dir_all(root.path().join("facets/garden")).unwrap();
+        fs::write(root.path().join("facets/garden/note.md"), "x").unwrap();
+        // A folder where the receipt goes.
+        fs::create_dir_all(root.path().join("health/integrity.json")).unwrap();
+        run_integrity_scan(root.path(), IntegrityScanOptions::default()).unwrap_err();
+
+        for (route, body, moved) in [
+            (
+                "trash-original",
+                json!({ "path": format!("{DOCUMENT_DIR}/original.pdf") }),
+                format!("{DOCUMENT_DIR}/original.pdf"),
+            ),
+            (
+                "observer-failed/trash",
+                json!({ "path": upload }),
+                upload.to_owned(),
+            ),
+            (
+                "facets/discard",
+                json!({ "facet": "garden" }),
+                "facets/garden".to_owned(),
+            ),
+        ] {
+            let (status, answer) = post_json(
+                crate::routes(root.path().to_path_buf()),
+                &format!("/app/health/api/integrity/{route}"),
+                body,
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{route}: {answer}");
+            assert!(!root.path().join(moved).exists(), "{route}");
+        }
+        assert_eq!(solstone_core_trash::list(root.path()).unwrap().len(), 3);
     }
 
     #[tokio::test]

@@ -627,6 +627,10 @@ journal.window.health.integrity.finding.trash.original.confirm.title = Originald
 
 journal.window.health.integrity.finding.trash.original.done = Originaldatei in den Papierkorb verschoben.
 
+journal.window.health.integrity.finding.trash.original.not.damaged = es wurde nichts verschoben. dein Journal hat { $file } noch einmal geprüft und konnte nicht bestätigen, dass die Datei beschädigt ist.
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = es wurde nichts verschoben. dein Journal hat { $file } noch einmal geprüft und konnte nicht bestätigen, dass die Datei beschädigt ist. sie steht deshalb nicht mehr auf dieser Liste.
+
 journal.window.health.integrity.finding.undeclared.facet.action.add = zu den Einstellungen hinzufügen
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = in den Papierkorb verschieben
@@ -639,9 +643,11 @@ journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $fac
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" wurde in den Papierkorb verschoben.
 
-journal.window.health.integrity.finding.zero.byte.body = diese Originaldatei hat auf dem Laufwerk 0 Byte und lässt sich nicht öffnen oder abspielen. wenn du sie in den Papierkorb verschiebst, bleiben gespeicherte Transkripte oder Texte erhalten.
+journal.window.health.integrity.finding.zero.byte.body = diese Originaldatei hat auf dem Laufwerk 0 Byte, es gibt darin also nichts zu öffnen. stelle eine Kopie aus der Sicherung wieder her, falls du eine hast, oder verschiebe die Datei in den Papierkorb. gespeicherte Transkripte oder Texte bleiben erhalten.
 
-journal.window.health.integrity.finding.zero.byte.title = leere Original-Mediendatei
+journal.window.health.integrity.finding.zero.byte.body.stays = diese Datei hat auf dem Laufwerk 0 Byte, es gibt darin also nichts zu öffnen. sie gehört nicht zu den Originalen, die dein Journal für dieses Segment aufbewahrt, und lässt sich deshalb nicht von hier in den Papierkorb verschieben. stelle eine Kopie aus der Sicherung wieder her, falls du eine hast.
+
+journal.window.health.integrity.finding.zero.byte.title = leere Datei
 
 journal.window.health.integrity.heading = Journalintegrität
 

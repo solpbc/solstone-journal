@@ -95,6 +95,7 @@ fn release(root: &Path, files: &[&str]) -> Item {
         files.iter().map(|&file| file.to_owned()).collect(),
         Action::OriginalsRelease,
         surface(),
+        &|| Ok(()),
     )
     .unwrap()
 }

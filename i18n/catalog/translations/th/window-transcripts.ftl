@@ -577,6 +577,10 @@ journal.window.health.integrity.finding.trash.original.confirm.title = ย้า
 
 journal.window.health.integrity.finding.trash.original.done = ย้ายไฟล์ต้นฉบับไปถังขยะแล้ว
 
+journal.window.health.integrity.finding.trash.original.not.damaged = ไม่มีการย้ายไฟล์ใด journal ของคุณตรวจสอบ { $file } อีกครั้งแล้ว แต่ยืนยันไม่ได้ว่าไฟล์เสียหาย
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = ไม่มีการย้ายไฟล์ใด journal ของคุณตรวจสอบ { $file } อีกครั้งแล้ว แต่ยืนยันไม่ได้ว่าไฟล์เสียหาย ไฟล์จึงไม่อยู่ในรายการนี้แล้ว
+
 journal.window.health.integrity.finding.undeclared.facet.action.add = เพิ่มในการตั้งค่า
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = ย้ายไปถังขยะ
@@ -589,9 +593,11 @@ journal.window.health.integrity.finding.undeclared.facet.confirm.title = ย้�
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = ย้าย "{ $facet }" ไปถังขยะแล้ว
 
-journal.window.health.integrity.finding.zero.byte.body = ไฟล์ต้นฉบับนี้มีขนาด 0 ไบต์บนดิสก์ จึงเปิดหรือเล่นไม่ได้ การย้ายไปถังขยะจะเก็บข้อความถอดเสียงหรือข้อความที่บันทึกไว้ให้คงเดิม
+journal.window.health.integrity.finding.zero.byte.body = ไฟล์ต้นฉบับนี้มีขนาด 0 ไบต์บนดิสก์ จึงไม่มีอะไรให้เปิด กู้คืนสำเนาจากข้อมูลสำรองถ้ามี หรือย้ายไฟล์นี้ไปถังขยะ ข้อความถอดเสียงหรือข้อความที่เก็บไว้จะยังอยู่ครบ
 
-journal.window.health.integrity.finding.zero.byte.title = ไฟล์สื่อต้นฉบับว่างเปล่า
+journal.window.health.integrity.finding.zero.byte.body.stays = ไฟล์นี้มีขนาด 0 ไบต์บนดิสก์ จึงไม่มีอะไรให้เปิด ไฟล์นี้ไม่ใช่ไฟล์ต้นฉบับที่ journal ของคุณเก็บไว้สำหรับช่วงนี้ จึงย้ายไปถังขยะจากที่นี่ไม่ได้ กู้คืนสำเนาจากข้อมูลสำรองถ้ามี
+
+journal.window.health.integrity.finding.zero.byte.title = ไฟล์ว่างเปล่า
 
 journal.window.health.integrity.heading = ความสมบูรณ์ของ journal
 

@@ -665,6 +665,10 @@ journal.window.health.integrity.finding.trash.original.confirm.title = déplacer
 
 journal.window.health.integrity.finding.trash.original.done = fichier d’origine déplacé dans la corbeille.
 
+journal.window.health.integrity.finding.trash.original.not.damaged = rien n’a été déplacé. ton journal a revérifié { $file } et n’a pas pu confirmer que ce fichier est endommagé.
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = rien n’a été déplacé. ton journal a revérifié { $file } et n’a pas pu confirmer que ce fichier est endommagé, il n’est donc plus dans cette liste.
+
 journal.window.health.integrity.finding.undeclared.facet.action.add = ajouter aux paramètres
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = déplacer dans la corbeille
@@ -677,9 +681,11 @@ journal.window.health.integrity.finding.undeclared.facet.confirm.title = déplac
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" a été déplacé dans la corbeille.
 
-journal.window.health.integrity.finding.zero.byte.body = ce fichier d’origine occupe 0 octet sur le disque et ne peut être ni ouvert ni lu. le déplacer dans la corbeille laisse toute transcription ou tout texte enregistré intact.
+journal.window.health.integrity.finding.zero.byte.body = ce fichier d’origine occupe 0 octet sur le disque, il n’y a donc rien à ouvrir. restaure une copie depuis une sauvegarde si tu en as une, ou déplace le fichier dans la corbeille. toute transcription ou tout texte enregistré reste intact.
 
-journal.window.health.integrity.finding.zero.byte.title = fichier média d’origine vide
+journal.window.health.integrity.finding.zero.byte.body.stays = ce fichier occupe 0 octet sur le disque, il n’y a donc rien à ouvrir. il ne fait pas partie des originaux que ton journal conserve pour ce segment, il ne peut donc pas être déplacé dans la corbeille depuis cette page. restaure une copie depuis une sauvegarde si tu en as une.
+
+journal.window.health.integrity.finding.zero.byte.title = fichier vide
 
 journal.window.health.integrity.heading = intégrité du journal
 

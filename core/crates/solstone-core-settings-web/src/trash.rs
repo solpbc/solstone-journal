@@ -411,8 +411,8 @@ fn common(item: &Item, kind: &str) -> serde_json::Map<String, Value> {
 }
 
 /// Originals released from a segment that stays, as the page shows them: the
-/// segment, what was released (`audio`, `screen`), and where the segment
-/// stands, since a recover needs it back as itself.
+/// segment, what was released (`audio`, `screen`, `document`), and where the
+/// segment stands, since a recover needs it back as itself.
 fn originals_view(
     journal_root: &Path,
     item: &Item,
@@ -427,7 +427,7 @@ fn originals_view(
     fields.insert("segment".to_owned(), json!(segment));
     fields.insert(
         "modalities".to_owned(),
-        json!(original_trash::modalities(item)),
+        json!(original_trash::modalities(&item.paths)),
     );
     fields.insert(
         "segment_state".to_owned(),
@@ -1298,8 +1298,8 @@ mod tests {
             .id
     }
 
-    /// The 9:00 segment's own recording, deleted on its own.
-    fn trash_original(root: &Path) -> String {
+    /// One original of the 9:00 segment, moved on its own.
+    fn trash_original(root: &Path, file: &str) -> String {
         solstone_core_trash::detach(
             root,
             &solstone_core_retention::original_trash::Originals,
@@ -1307,11 +1307,11 @@ mod tests {
                 day: "20260731".into(),
                 stream: "field".into(),
                 segment: "090000_300".into(),
-                files: vec!["audio.flac".into()],
+                files: vec![file.into()],
             },
             Action::RetentionTool,
             page_surface(None),
-            vec![format!("{SEGMENT}/audio.flac")],
+            vec![format!("{SEGMENT}/{file}")],
         )
         .unwrap()
         .id
@@ -1619,6 +1619,36 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn the_history_says_what_sort_of_original_moved() {
+        let root = journal();
+        let root = root.path();
+        fs::write(root.join(SEGMENT).join("original.pdf"), "").unwrap();
+        for file in ["audio.flac", "original.pdf"] {
+            trash_original(root, file);
+        }
+        let saved = serde_json::to_value(solstone_core_removals::history(root, 10).unwrap());
+        assert!(!saved.unwrap().to_string().contains("modalities"));
+
+        let (status, history) =
+            call(root, Method::GET, "/app/settings/api/storage/removals", "").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(history["total"], 2);
+        let sorts: Vec<_> = history["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| (&entry["unit"]["files"][0], &entry["unit"]["modalities"]))
+            .collect();
+        assert_eq!(
+            sorts,
+            [
+                (&json!("original.pdf"), &json!(["document"])),
+                (&json!("audio.flac"), &json!(["audio"])),
+            ]
+        );
+    }
+
+    #[tokio::test]
     async fn a_selection_recovered_together_is_one_operation_in_the_history() {
         let root = journal();
         let other = "chronicle/20260731/field/091000_300";
@@ -1715,7 +1745,7 @@ mod tests {
         };
         let told =
             |goes: bool, stays: bool| (StatusCode::OK, json!({"goes": goes, "stays": stays}));
-        let original = trash_original(root);
+        let original = trash_original(root, "audio.flac");
         let stretch = trash_stretch(root);
         assert_eq!(ask(&[&stretch]).await, told(false, true));
         assert_eq!(ask(&[&stretch, &original]).await, told(false, false));
@@ -1777,7 +1807,7 @@ mod tests {
                 .unwrap();
                 fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
                 let goes = released.then(|| release_original(root));
-                let stays = damaged.then(|| trash_original(root));
+                let stays = damaged.then(|| trash_original(root, "audio.flac"));
                 let id = if whole {
                     trash_stretch(root)
                 } else {
@@ -1967,9 +1997,9 @@ mod tests {
         let root = dir.path();
         let audio = root.join(SEGMENT).join("audio.flac");
         fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
-        let first = trash_original(root);
+        let first = trash_original(root, "audio.flac");
         fs::write(&audio, b"again").unwrap();
-        let second = trash_original(root);
+        let second = trash_original(root, "audio.flac");
         let answer = post(root, "recover", json!({"ids": [first, second]})).await;
         assert_eq!(answer["done"], json!([first]), "{answer}");
         assert_eq!(answer["failed"][0]["id"], json!(second), "{answer}");
@@ -2112,7 +2142,7 @@ mod tests {
         let root = dir.path();
         let released = format!("{SEGMENT}/audio.flac");
         fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
-        let originals = trash_original(root);
+        let originals = trash_original(root, "audio.flac");
         let segment = trash_one(root);
         let facet = trash_work(root, "news");
         let answer = post(root, "recover", json!({"ids": [originals, facet, segment]})).await;
@@ -2289,7 +2319,7 @@ mod tests {
         fs::create_dir_all(root.join(SEGMENT)).unwrap();
         fs::write(root.join(SEGMENT).join("audio.flac"), b"again").unwrap();
         fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
-        let original = trash_original(root);
+        let original = trash_original(root, "audio.flac");
         // The one there now can't be set aside for it.
         let aside = root.join(".trash").join(&older).join("displaced");
         fs::create_dir(&aside).unwrap();
@@ -2335,7 +2365,7 @@ mod tests {
             .unwrap()
             .id;
         fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
-        let original = trash_original(root);
+        let original = trash_original(root, "audio.flac");
         let stopped = [
             (&person, "entities".to_owned()),
             (&original, SEGMENT.to_owned()),

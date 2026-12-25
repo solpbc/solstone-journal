@@ -627,6 +627,10 @@ journal.window.health.integrity.finding.trash.original.confirm.title = అసల
 
 journal.window.health.integrity.finding.trash.original.done = అసలు ఫైల్ ట్రాష్‌కు తరలించబడింది.
 
+journal.window.health.integrity.finding.trash.original.not.damaged = ఏదీ తరలించబడలేదు. మీ జర్నల్ { $file } ఫైల్‌ను మళ్ళీ తనిఖీ చేసింది, కానీ అది దెబ్బతిన్నదని నిర్ధారించలేకపోయింది.
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = ఏదీ తరలించబడలేదు. మీ జర్నల్ { $file } ఫైల్‌ను మళ్ళీ తనిఖీ చేసింది, కానీ అది దెబ్బతిన్నదని నిర్ధారించలేకపోయింది, కాబట్టి అది ఇప్పుడు ఈ జాబితాలో లేదు.
+
 journal.window.health.integrity.finding.undeclared.facet.action.add = సెట్టింగ్‌లకు చేర్చండి
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = ట్రాష్‌కు తరలించండి
@@ -639,9 +643,11 @@ journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $fac
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" ట్రాష్‌కు తరలించబడింది.
 
-journal.window.health.integrity.finding.zero.byte.body = ఈ అసలు ఫైల్ డిస్క్‌లో 0 బైట్‌లు ఉంది. దాన్ని తెరవలేరు, ప్లే చేయలేరు. దాన్ని ట్రాష్‌కు తరలిస్తే సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా వచనం చెక్కుచెదరదు.
+journal.window.health.integrity.finding.zero.byte.body = ఈ అసలు ఫైల్ డిస్క్‌లో 0 బైట్‌లు ఉంది, కాబట్టి అందులో తెరవడానికి ఏమీ లేదు. బ్యాకప్ ఉంటే దాని నుండి కాపీని రీస్టోర్ చేయండి, లేదా ఫైల్‌ను ట్రాష్‌కు తరలించండి. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా వచనం చెక్కుచెదరదు.
 
-journal.window.health.integrity.finding.zero.byte.title = అసలు మీడియా ఫైల్ ఖాళీగా ఉంది
+journal.window.health.integrity.finding.zero.byte.body.stays = ఈ ఫైల్ డిస్క్‌లో 0 బైట్‌లు ఉంది, కాబట్టి అందులో తెరవడానికి ఏమీ లేదు. ఇది ఈ సెగ్మెంట్ కోసం మీ జర్నల్ ఉంచే అసలు ఫైల్‌లలో ఒకటి కాదు, కాబట్టి దీన్ని ఇక్కడి నుండి ట్రాష్‌కు తరలించలేరు. బ్యాకప్ ఉంటే దాని నుండి కాపీని రీస్టోర్ చేయండి.
+
+journal.window.health.integrity.finding.zero.byte.title = ఖాళీ ఫైల్
 
 journal.window.health.integrity.heading = జర్నల్ సమగ్రత
 

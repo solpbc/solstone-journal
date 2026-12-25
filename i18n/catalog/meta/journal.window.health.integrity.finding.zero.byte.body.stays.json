@@ -1,0 +1,16 @@
+{
+  "description": "Status view. integrity finding zero byte body stays.",
+  "context": "Journal window. Status view. integrity finding zero byte body stays.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e06525126e7e05f0972868dc1cdfeb8d29b15ae7f5eaf8d0ee7586639b540b07",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

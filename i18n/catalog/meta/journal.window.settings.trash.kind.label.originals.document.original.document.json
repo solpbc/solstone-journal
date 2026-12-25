@@ -1,0 +1,16 @@
+{
+  "description": "trash kind label originals document in the journal's settings view.",
+  "context": "Journal window, settings view. trash kind label originals document. A file like a PDF that the owner imported, moved to the trash on its own.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "36ae5c3efc54c99cad2c6b679d240ce6e86d6a93a56f05332d8c3726e72b2ae6",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

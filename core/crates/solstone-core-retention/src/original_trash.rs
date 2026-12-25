@@ -89,27 +89,31 @@ pub fn segment_state(journal: &Path, item: &Item) -> SegmentState {
     }
 }
 
-/// What was released, by the transcripts page's words: `audio`, `screen`.
+/// What an original is, from its path or name: `audio` or `screen`, by the
+/// transcripts page's words, or `document` for one that isn't a recording.
+/// Nothing for a recording that is neither, such as what a headset saved.
 #[must_use]
-pub fn modalities(item: &Item) -> Vec<&'static str> {
-    let mut found = Vec::new();
-    for path in &item.paths {
-        let kind = path
-            .rsplit('.')
-            .next()
-            .and_then(solstone_core_processing_record::media_kind)
-            .map(|kind| match kind {
-                solstone_core_processing_record::MediaKind::Audio => "audio",
-                _ => "screen",
-            });
-        if let Some(kind) = kind
-            && !found.contains(&kind)
-        {
-            found.push(kind);
+pub fn modality(path: &str) -> Option<&'static str> {
+    use solstone_core_processing_record::{MediaKind, media_kind};
+    let name = path.rsplit('/').next()?;
+    match name.rsplit('.').next().and_then(media_kind) {
+        Some(MediaKind::Audio) => Some("audio"),
+        Some(MediaKind::Video | MediaKind::Image) => Some("screen"),
+        None => {
+            let name = crate::ContentName::new(name)?;
+            let recorded =
+                crate::MediaClassifier::is_owner_media(&crate::content::JournalMedia, &name);
+            (!recorded).then_some("document")
         }
     }
-    found.sort_unstable();
-    found
+}
+
+/// What was released, by [`modality`].
+#[must_use]
+pub fn modalities(files: &[String]) -> Vec<&'static str> {
+    let found: std::collections::BTreeSet<_> =
+        files.iter().filter_map(|file| modality(file)).collect();
+    found.into_iter().collect()
 }
 
 /// Whether an originals item, waiting or on its way in, holds the original
@@ -153,8 +157,13 @@ pub fn segments_with_originals_in_trash(journal: &Path) -> std::collections::BTr
     segments
 }
 
-/// Move one or more original media files of a live segment into recoverable trash
+/// Move one or more original files of a live segment into recoverable trash
 /// without removing the segment or its transcripts.
+///
+/// `allowed` says whether these files may go. It is asked once the segment is
+/// held, so what it reads of the segment stays true until the move, and before
+/// the trash is locked or an item made. Its refusal comes back as
+/// [`solstone_core_trash::TrashError::Held`] and leaves everything in place.
 ///
 /// Uses `Unit::Originals { day, stream, segment, files }` through [`Originals`]'s
 /// existing hold and references contract so `original_deleted` is recorded on detach
@@ -165,6 +174,7 @@ pub fn trash_originals(
     files: Vec<String>,
     action: Action,
     surface: Surface,
+    allowed: &dyn Fn() -> Result<(), String>,
 ) -> Result<Item, solstone_core_trash::TrashError> {
     if files.is_empty() {
         return Err(solstone_core_trash::TrashError::Missing(
@@ -179,11 +189,6 @@ pub fn trash_originals(
                 "original".to_owned(),
             ));
         };
-        if !crate::MediaClassifier::is_owner_media(&crate::content::JournalMedia, &name) {
-            return Err(solstone_core_trash::TrashError::Missing(
-                "original".to_owned(),
-            ));
-        }
         paths.push(crate::layout::content_rel(
             &target.day,
             &target.stream,
@@ -198,11 +203,42 @@ pub fn trash_originals(
         segment: target.dir.clone(),
         files: validated,
     };
-    solstone_core_trash::detach(journal, &Originals, unit, action, surface, paths)
+    solstone_core_trash::detach(journal, &Allowed(allowed), unit, action, surface, paths)
 }
 
 /// The trash's kind for original files.
 pub struct Originals;
+
+/// [`Originals`] for a move to the trash that is asked about under its hold.
+/// Only the move goes through this. A recover, an erase and the rest of a move
+/// that a stop left part way go through [`Originals`].
+struct Allowed<'a>(&'a dyn Fn() -> Result<(), String>);
+
+impl Kind for Allowed<'_> {
+    fn handles(&self, unit: &Unit) -> bool {
+        Originals.handles(unit)
+    }
+
+    fn hold<'h>(&'h self, journal: &Path, item: &Item) -> Result<Box<dyn Hold + 'h>, String> {
+        let hold = Originals.hold(journal, item)?;
+        (self.0)()?;
+        Ok(hold)
+    }
+
+    fn present(&self, journal: &Path, path: &str) -> bool {
+        Originals.present(journal, path)
+    }
+
+    fn references(
+        &self,
+        journal: &Path,
+        item: &Item,
+        change: Change,
+        files: &[String],
+    ) -> Result<(), String> {
+        Originals.references(journal, item, change, files)
+    }
+}
 
 /// The originals of one segment a release is about to take.
 #[derive(Clone, Debug)]

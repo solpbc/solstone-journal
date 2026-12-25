@@ -554,6 +554,10 @@ for (const lang of ['de', 'en']) {
     assert.deepStrictEqual(lines(both, 'trash-returned'), [C.originalsLive], 'a live segment: what recovering does');
     assert.strictEqual((await rowOf(orig('o2', { modalities: ['audio'] }))).all('removal-what')[0].textContent, L.originals_audio);
     assert.strictEqual((await rowOf(orig('o3', { modalities: ['screen'] }))).all('removal-what')[0].textContent, L.originals_screen);
+    const paper = await rowOf(orig('o8', { modalities: ['document'] }));
+    assert.strictEqual(paper.all('removal-what')[0].textContent, 'original document');
+    assert.deepStrictEqual(lines(paper, 'trash-returned'), [], 'retention never marks a document');
+    assert.deepStrictEqual(lines(await rowOf(orig('o9', { modalities: ['audio', 'document'] })), 'trash-returned'), [C.originalsLive]);
     assert.strictEqual((await rowOf(orig('o4', { modalities: undefined }))).all('removal-what')[0].textContent, L.originals, 'not given: both');
     assert.deepStrictEqual(lines(await rowOf(orig('o5', { segment_state: 'trashed' })), 'trash-returned'), [C.originalsSegmentTrashed]);
     assert.deepStrictEqual(lines(await rowOf(orig('o6', { segment_state: 'gone' })), 'trash-returned'), [C.originalsSegmentGone]);
@@ -919,6 +923,16 @@ for (const lang of ['de', 'en']) {
     assert.strictEqual(old.quals[0], '120000_300.m4a', 'an older row keeps its file name');
     const oldGroup = rows.removalGroupWhat({ units: [{ unit: { kind: 'original', day: '20261105' } }, { unit: { kind: 'original', day: '20261105' } }] });
     assert.ok(oldGroup.all('removal-what')[0].textContent.endsWith('originals'), 'an older group keeps its count and plural');
+
+    // A document isn't media, alone or with others. Beside a recording, neither is named.
+    const pdf = { ...unit, files: ['original.pdf'], modalities: ['document'] };
+    const paper = historyLine(pdf);
+    assert.deepStrictEqual(paper, { what: ['original document'], quals: one.quals });
+    const whatOf = (...units) => rows.removalGroupWhat({ units: units.map((each) => ({ unit: each })) }).all('removal-what').map((n) => n.textContent);
+    assert.deepStrictEqual(whatOf(pdf, { ...pdf, segment: '080000_300' }), ['original documents from 2 segments']);
+    assert.deepStrictEqual(whatOf(pdf, { ...pdf, files: ['report.docx'] }), ['original documents from 1 segment']);
+    assert.deepStrictEqual(whatOf(pdf, { ...unit, modalities: ['audio'] }), ['2 things']);
+    assert.deepStrictEqual(historyLine({ ...unit, modalities: ['audio'] }).what, ['original media']);
   }
 
   // A merge's files have a label of their own and no name to keep.

@@ -1,0 +1,21 @@
+{
+  "description": "Status view. integrity finding trash original not damaged.",
+  "context": "Journal window. Status view. integrity finding trash original not damaged.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "file",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "285a72bde86234adfcb492d5bf327c9326ff34ef2d67a464c0f8e99b0fc05463",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

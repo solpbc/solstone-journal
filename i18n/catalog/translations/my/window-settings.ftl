@@ -2630,6 +2630,10 @@ journal.window.settings.removal.history.group.originals.count = { $quantity ->
        *[other] အပိုင်း { $count } ခုမှ မူရင်းမီဒီယာ
     }
 
+journal.window.settings.removal.history.group.originals.document.count = { $quantity ->
+       *[other] အပိုင်း { $count } ခုမှ မူရင်း စာရွက်စာတမ်းများ
+    }
+
 journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
        *[other] သီးခြားထားသည့် ဝင်လာသော ဖိုင် { $count } ခု
     }
@@ -2677,6 +2681,8 @@ journal.window.settings.removal.kind.memory.memory.an.agent.saved = အေးဂ
 journal.window.settings.removal.kind.original.original.media = မူရင်း မီဒီယာ
 
 journal.window.settings.removal.kind.originals.original.media = မူရင်း မီဒီယာ
+
+journal.window.settings.removal.kind.originals.document.original.document = မူရင်း စာရွက်စာတမ်း
 
 journal.window.settings.removal.kind.quarantined.ingest = သီးခြားထားသည့် ဝင်လာသော ဖိုင်
 
@@ -3305,6 +3311,8 @@ journal.window.settings.trash.kind.label.import.import = ထည့်သွင�
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = အေးဂျင့်တစ်ခု သိမ်းခဲ့သည့် အမှတ်တရ
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = မူရင်း အသံ
+
+journal.window.settings.trash.kind.label.originals.document.original.document = မူရင်း စာရွက်စာတမ်း
 
 journal.window.settings.trash.kind.label.originals.original.media = မူရင်း မီဒီယာ
 

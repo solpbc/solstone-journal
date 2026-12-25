@@ -3055,6 +3055,11 @@ function createIntegrityEnvironment() {
     Set,
   });
   loadHealthCatalog(context);
+  // The page's own clock, beside this page's plain days and dates, and its own help.
+  const { day, timestamp } = context.window.JournalFormat;
+  vm.runInContext(dateFormatSource, context);
+  context.window.JournalFormat = { day, timestamp, segmentTimeOfDay: context.window.JournalFormat.segmentTimeOfDay };
+  vm.runInContext(fs.readFileSync(path.resolve(crateDir, '../solstone-core-backup-web/assets/backup-status.js'), 'utf8'), context);
   vm.runInContext(
     sourceBlock(source, '// ========== JOURNAL INTEGRITY ==========', '// ========== END JOURNAL INTEGRITY =========='),
     context,
@@ -5249,10 +5254,14 @@ const damagedFinding = (extra) => ({ tier: 1, day: '20261120', stream: 'desktop'
 const missingFinding = (extra) => damagedFinding({ kind: 'missing_original', path: 'chronicle/20261120/desktop/090000_60/audio.flac', file: 'audio.flac', ...extra });
 const oldFacet = { tier: 2, kind: 'undeclared_facet', facet: 'garden', path: 'facets/garden' };
 const failedUpload = { tier: 2, kind: 'quarantined_ingest', day: '20261120', segment: '090000_60', stamp: 'one', file: 'one.bin', size_bytes: 40, path: 'observer/failed/one.bin' };
-const emptyOriginal = (extra) => damagedFinding({ kind: 'zero_byte_original', path: 'chronicle/20261120/desktop/090000_60/audio.flac', file: 'audio.flac', ...extra });
+const emptyOriginal = (extra) => damagedFinding({ kind: 'zero_byte_original', path: 'chronicle/20261120/desktop/090000_60/audio.flac', file: 'audio.flac', modality: 'audio', ...extra });
+const emptyDocument = (extra) => emptyOriginal({ path: 'chronicle/20261120/desktop/090000_60/original.pdf', file: 'original.pdf', modality: 'document', ...extra });
+// An empty one its segment doesn't list as its own.
+const strayDocument = (extra) => emptyDocument({ path: 'chronicle/20261120/desktop/090000_60/stray.pdf', file: 'stray.pdf', can_trash: false, ...extra });
 // What the trash says of each.
 const trashRow = (kind, extra) => ({ id: 'new', kind, bytes: 40, ...extra });
 const audioInTrash = (extra) => trashRow('originals', { day: '20261120', stream: 'desktop', segment: '090000_60', modalities: ['audio'], bytes: 0, ...extra });
+const documentInTrash = (extra) => audioInTrash({ modalities: ['document'], ...extra });
 const doneWith = (id, args) => context => messageOf(context, id, args);
 
 const INTEGRITY_CHANGES = {
@@ -5275,7 +5284,12 @@ const INTEGRITY_CHANGES = {
   }),
   'moving a damaged original to trash': () => integrityChange({
     before: { findings: [emptyOriginal()] }, listed: { trash: [audioInTrash()] },
-    after: {}, action: 'trash-original', refusal: [409, 'original_not_damaged'],
+    after: {}, action: 'trash-original', refusal: [409, 'original_unreadable'],
+    message: doneWith('journal.window.health.integrity.finding.trash.original.done'),
+  }),
+  'moving a damaged document to trash': () => integrityChange({
+    before: { findings: [emptyDocument()] }, listed: { trash: [documentInTrash()] },
+    after: {}, action: 'trash-original', refusal: [409, 'original_unreadable'],
     message: doneWith('journal.window.health.integrity.finding.trash.original.done'),
   }),
   'moving a failed upload to trash': () => integrityChange({
@@ -6164,13 +6178,20 @@ const refusedAs = (change, status, reason) => {
   change.journal.refusal = [status, { status: 'error', reason_code: reason, error: 'english only' }];
 };
 const integrityFailed = context => messageOf(context, 'journal.window.health.integrity.action.failed');
+const startOf = (context, segment, seconds) => context.window.JournalI18n.dateInSentence(
+  context.window.JournalFormat.segmentTimeOfDay(segment, { seconds }));
+const originalNamed = (context, file) => `${file} (day-20261120 · ${startOf(context, '090000_60')})`;
+const notDamaged = (file, id = '.unlisted') => context => messageOf(context,
+  `journal.window.health.integrity.finding.trash.original.not.damaged${id}`, [['file', originalNamed(context, file)]]);
 
 test('a finding something else removed is never called done by this action', async () => {
   const cases = [
     // Listed in another window, then moved to the trash here, and the other way round.
     [oldFacet, 'facet-discard', { listed: { facets: [{ name: 'garden' }] } }, [409, 'conflict'], unconfirmedText],
     [oldFacet, 'facet-add', { listed: { trash: [trashRow('facet', { name: 'garden' })] } }, [404, 'not_found'], integrityFailed],
-    [emptyOriginal(), 'trash-original', {}, [409, 'original_not_damaged'], integrityFailed],
+    [emptyOriginal(), 'trash-original', {}, [409, 'original_not_damaged'], notDamaged('audio.flac')],
+    [emptyDocument(), 'trash-original', {}, [409, 'original_not_damaged'], notDamaged('original.pdf')],
+    [emptyDocument(), 'trash-original', {}, [409, 'original_unreadable'], integrityFailed],
     [failedUpload, 'trash-quarantined-ingest', {}, [404, 'not_found'], unconfirmedText],
     [missingFinding(), 'record-missing', {}, [404, 'not_found'], integrityFailed],
   ];
@@ -6184,6 +6205,43 @@ test('a finding something else removed is never called done by this action', asy
     assert.strictEqual(change.journal.writes.length, 1);
   }
   assert.deepStrictEqual(wrong, []);
+});
+
+test('after a refusal takes its card away, focus is on what the page says of it, in a plain tone', async () => {
+  const change = findingChange(emptyDocument(), 'trash-original');
+  refusedAs(change, 409, 'original_not_damaged');
+  change.control().focus();
+  await change.press();
+  const line = change.doc.getElementById('integrityActionStatus');
+  assert.strictEqual(line.textContent, notDamaged('original.pdf')(change.context));
+  assert.strictEqual(line.dataset.tone, 'info');
+  assert.ok(change.doc.activeElement === line);
+});
+
+test('after a move takes its card away, focus is on the line that says so', async () => {
+  const change = findingChange(emptyDocument(), 'trash-original', { listed: { trash: [documentInTrash()] } });
+  change.control().focus();
+  await change.press();
+  const line = change.doc.getElementById('integrityActionStatus');
+  assert.strictEqual(line.textContent, messageOf(change.context, 'journal.window.health.integrity.finding.trash.original.done'));
+  assert.ok(change.doc.activeElement === line);
+});
+
+test('a refusal says its file is off the list only when it is', async () => {
+  // The read after it is lost, so the card is still there.
+  const kept = findingChange(emptyDocument(), 'trash-original');
+  refusedAs(kept, 409, 'original_not_damaged');
+  kept.journal.instead = () => [500, {}];
+  kept.control().focus();
+  await kept.press();
+  assert.strictEqual(kept.said(), notDamaged('original.pdf', '')(kept.context));
+  assert.ok(kept.doc.activeElement === kept.control());
+  // An older check let it have a button. Now its card says why it has none.
+  const stays = findingChange(strayDocument({ can_trash: undefined }), 'trash-original', { after: { findings: [strayDocument()] } });
+  refusedAs(stays, 409, 'original_not_damaged');
+  await stays.press();
+  assert.strictEqual(stays.said(), '');
+  assert.strictEqual(stays.doc.querySelector('[data-integrity-action="trash-original"]'), null);
 });
 
 test('a facet that was listed is not said to be in the trash when a lost add is followed by a trash', async () => {
@@ -6813,11 +6871,95 @@ test('an answer to an earlier read never replaces a later one', async () => {
 
 // ========== What proves a change ==========
 
+test('a damaged original has the same name on its card, in the question and in the result', async () => {
+  const at = (segment, extra) => emptyDocument({ segment, path: `chronicle/20261120/import.document/${segment}/original.pdf`, ...extra });
+  const env = createIntegrityEnvironment();
+  const cards = (findings) => {
+    env.context.r = { state: 'needs_attention', checked_at_ms: 1000 + findings.length, findings, older_missing_originals: [] };
+    vm.runInContext('renderIntegrityCard(r, null);', env.context);
+    return env.findings.querySelectorAll('.integrity-finding-context').map(el => el.textContent);
+  };
+  const card = (segment, seconds, file = 'original.pdf') => `day-20261120 · ${startOf(env.context, segment, seconds)} · ${file}`;
+  assert.deepStrictEqual(cards([at('090000_0'), at('090500_0')]), [card('090000_0'), card('090500_0')]);
+  // Two that start a second apart, and one of another name in the same minute.
+  const close = [at('090000_0'), at('090001_0', { kind: 'checksum_mismatch', size_bytes: 40 }), at('090002_0', { file: 'original.docx' })];
+  const named = cards(close);
+  assert.deepStrictEqual(named, [card('090000_0', true), card('090001_0', true), card('090002_0', false, 'original.docx')]);
+  assert.strictEqual(new Set(named).size, 3);
+  // A day of recordings that all came out empty is still quick to draw.
+  const format = env.context.window.JournalFormat;
+  const { segmentTimeOfDay } = format;
+  let written = 0;
+  format.segmentTimeOfDay = (...args) => { written += 1; return segmentTimeOfDay(...args); };
+  const day = Array.from({ length: 288 }, (_, i) => at(`${String(Math.floor(i / 12)).padStart(2, '0')}${String((i % 12) * 5).padStart(2, '0')}00_300`));
+  assert.strictEqual(new Set(cards(day)).size, day.length);
+  assert.strictEqual(written, day.length);
+  format.segmentTimeOfDay = segmentTimeOfDay;
+
+  const change = integrityChange({ before: { findings: close }, after: { findings: [close[0], close[2]] }, action: 'trash-original', refusal: null });
+  answerQuestions(change);
+  refusedAs(change, 409, 'original_not_damaged');
+  const second = change.doc.querySelectorAll('[data-integrity-action="trash-original"]')[1];
+  second.dispatchEvent(domEvent('click', true));
+  await settled();
+  const file = [['file', `original.pdf (day-20261120 · ${startOf(change.context, '090001_0', true)})`]];
+  const said = id => messageOf(change.context, `journal.window.health.integrity.finding.trash.original.${id}`, file);
+  assert.ok(change.asked[0].includes(said('confirm.body')), change.asked[0]);
+  assert.strictEqual(change.said(), said('not.damaged.unlisted'));
+  // The one that is left doesn't take the name of the one that went.
+  assert.deepStrictEqual(change.doc.querySelectorAll('.integrity-finding-context').map(el => el.textContent),
+    [card('090000_0', true), card('090002_0', false, 'original.docx')]);
+});
+
+test('a damaged original has a button to move it unless its card says it stays', () => {
+  const text = (env, id) => messageOf(env.context, `journal.window.health.integrity.${id}`);
+  for (const backupConfigured of [false, true]) {
+    const env = createIntegrityEnvironment();
+    env.context.state.backupConfigured = backupConfigured;
+    const draw = (finding) => {
+      env.context.r = { state: 'needs_attention', checked_at_ms: 1778760000000, days_checked: 1, days_total: 1, days_unreadable: 0, incomplete: false, findings: [finding], older_missing_originals: [] };
+      vm.runInContext('renderIntegrityCard(r, null);', env.context);
+      const card = env.findings.querySelector('[data-finding-kind]');
+      const links = card.querySelectorAll('a').map(link => link.getAttribute('href') || link.href);
+      return { card, links, button: card.querySelector('[data-integrity-action="trash-original"]') };
+    };
+    const reports = [];
+    env.context.window.convey = { reportError: report => reports.push(report) };
+    const kept = draw(emptyDocument());
+    assert.ok(kept.button);
+    assert.strictEqual(kept.card.querySelector('.backup-way-out-help'), null);
+    assert.ok(kept.card.textContent.includes(text(env, 'finding.zero.byte.title')));
+    assert.ok(kept.card.textContent.includes(text(env, 'finding.zero.byte.body')));
+    assert.ok(!kept.links.includes('https://support.solstone.app/'));
+    assert.ok(draw(emptyDocument({ kind: 'checksum_mismatch', size_bytes: 40 })).button);
+
+    const stray = draw(strayDocument());
+    assert.strictEqual(stray.button, null);
+    assert.ok(stray.card.textContent.includes(text(env, 'finding.zero.byte.body.stays')));
+    assert.ok(!stray.card.textContent.includes(text(env, 'finding.zero.byte.body')));
+    assert.strictEqual(stray.links.includes('/app/health/#backup'), backupConfigured);
+    assert.strictEqual(stray.card.querySelectorAll('.integrity-link-sep').length, stray.links.length);
+    // Help opens a report of this finding, which names no file.
+    stray.card.querySelector('.backup-way-out-help').dispatchEvent(domEvent('click', true));
+    assert.strictEqual(reports.length, 1);
+    assert.strictEqual(reports[0].app, 'health');
+    assert.strictEqual(reports[0].heading, text(env, 'finding.zero.byte.title'));
+    assert.strictEqual(reports[0].apiError.reasonCode, 'zero_byte_original');
+    assert.ok(!JSON.stringify(reports).includes('stray.pdf'));
+    // Without reports, it's a link to the support page.
+    env.context.window.CONVEY_SETTINGS = { reportingEnabled: false };
+    env.context.state.backupConfigured = !backupConfigured;
+    assert.strictEqual(draw(strayDocument()).links.at(-1), 'https://support.solstone.app/');
+  }
+});
+
 test('only a new trash row with all that the finding knows is proof that its file was moved', async () => {
   const upload = (extra) => trashRow('quarantined_ingest', { day: '20261120', segment: '090000_60', file: 'one.bin', ...extra });
   const garden = (extra) => trashRow('facet', { name: 'garden', ...extra });
   const twin = emptyOriginal({ path: 'chronicle/20261120/desktop/090000_60/mic.flac', file: 'mic.flac' });
-  const screen = emptyOriginal({ path: 'chronicle/20261120/desktop/090000_60/screen.webm', file: 'screen.webm' });
+  const screen = emptyOriginal({ path: 'chronicle/20261120/desktop/090000_60/screen.webm', file: 'screen.webm', modality: 'screen' });
+  const otherDocument = emptyDocument({ path: 'chronicle/20261120/desktop/090000_60/notes.docx', file: 'notes.docx' });
+  const changed = (extra) => emptyDocument({ kind: 'checksum_mismatch', size_bytes: 812345, ...extra });
   const missing = missingFinding({ file: 'one.bin', path: 'chronicle/20261120/desktop/090000_60/one.bin' });
   const cases = [
     // action, findings, new trash rows, what is listed afterwards, proven
@@ -6832,7 +6974,17 @@ test('only a new trash row with all that the finding knows is proof that its fil
     ['trash-original', [emptyOriginal(), screen], [audioInTrash()], { findings: [screen] }, true],
     ['trash-original', [emptyOriginal()], [audioInTrash()], { findings: [emptyOriginal()] }, false],
     ['trash-original', [emptyOriginal()], [audioInTrash()], { findings: [emptyOriginal()], checked_at_ms: 1000 }, true],
+    // A finding saved before sizes were kept can't tell its row from another's.
     ['trash-original', [emptyOriginal({ kind: 'checksum_mismatch' })], [audioInTrash({ bytes: 812345 })], {}, false],
+    ['trash-original', [emptyDocument()], [documentInTrash()], {}, true],
+    ['trash-original', [emptyDocument()], [audioInTrash({ modalities: ['screen'] })], {}, false],
+    ['trash-original', [emptyDocument()], [documentInTrash({ bytes: 40 })], {}, false],
+    ['trash-original', [emptyDocument(), otherDocument], [documentInTrash()], { findings: [otherDocument] }, false],
+    ['trash-original', [emptyDocument(), emptyOriginal()], [documentInTrash()], { findings: [emptyOriginal()] }, true],
+    ['trash-original', [changed()], [documentInTrash({ bytes: 812345 })], {}, true],
+    ['trash-original', [changed()], [documentInTrash({ bytes: 812346 })], {}, false],
+    ['trash-original', [changed(), otherDocument], [documentInTrash({ bytes: 812345 })], { findings: [otherDocument] }, true],
+    ['trash-original', [changed(), otherDocument], [documentInTrash()], { findings: [otherDocument] }, false],
     ['trash-quarantined-ingest', [failedUpload], [upload()], {}, true],
     ['trash-quarantined-ingest', [failedUpload], [upload({ file: 'two.bin' })], {}, false],
     ['trash-quarantined-ingest', [failedUpload], [upload({ bytes: 41 })], {}, false],

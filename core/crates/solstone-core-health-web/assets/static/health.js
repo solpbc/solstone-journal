@@ -2476,6 +2476,7 @@
       el.className = 'integrity-action-status';
       el.dataset.integrityResult = '';
       el.setAttribute('role', 'status');
+      el.tabIndex = -1;
       host.appendChild(el);
     }
     el.textContent = message;
@@ -2494,14 +2495,15 @@
   }
 
   // A result shows where the button was pressed. When the fix took that row
-  // off the page, it shows at the top of the section instead.
+  // off the page, it shows at the top of the section instead. Returns its line.
   function showIntegrityResult(host, message, isError = false) {
     const row = !host || host.isConnected ? host
       : Array.from(document.querySelectorAll('[data-integrity-host]')).find(other => other.finding && other.finding === host.finding);
     if (isError && row?.finding) integrityUndone.set(row.finding, message);
     else integrityUndone.delete(host?.finding);
-    if (row) integrityHostStatus(row, message, isError);
-    else setIntegrityStatus(message, isError);
+    if (row) return integrityHostStatus(row, message, isError);
+    setIntegrityStatus(message, isError);
+    return document.getElementById('integrityActionStatus');
   }
 
   async function askIntegrityConfirm({ title, body, action, cancelLabel, opener }) {
@@ -2544,13 +2546,14 @@
   }
 
   // The trash row this finding's file would get, with all the finding knows of
-  // it. A row names a segment and audio or screen, or an upload, and no path.
+  // it. A row names a segment and what kind of original it was, or an upload, and
+  // no path.
   function trashRow(finding) {
     const { kind, day, stream, segment, file } = finding;
     if (kind === 'undeclared_facet') return { kind: 'facet', name: finding.facet };
     if (kind === 'quarantined_ingest') return { kind, day, segment, file, bytes: finding.size_bytes };
-    return { kind: 'originals', day, stream, segment, modalities: /\.(flac|opus|ogg|m4a|mp3|wav)$/i.test(file) ? 'audio' : 'screen',
-      bytes: kind === 'zero_byte_original' ? 0 : undefined };
+    return { kind: 'originals', day, stream, segment, modalities: finding.modality,
+      bytes: kind === 'zero_byte_original' ? 0 : finding.size_bytes };
   }
 
   // Proof that this finding's file went to the trash: its row is there and
@@ -2569,12 +2572,13 @@
 
   // `change` is how writes.js settles this action. `shown` is asked about the
   // state and the lists named in `proof`; without it only the reply confirms
-  // the action. `already` is the refusal that means it was done before.
+  // the action. `already` is the refusal that means it was done before, and
+  // `refusal` has what to say of others that aren't a failure, by reason code.
   let integrityPresses = 0;
   async function postIntegrityJson(url, body, triggerBtn, busyLabel, doneMessage, change, onDone) {
     const press = integrityPresses += 1;
     const {
-      failed = 'journal.window.health.integrity.action.failed', shown = () => false, already, ...settling
+      failed = 'journal.window.health.integrity.action.failed', shown = () => false, already, refusal = {}, ...settling
     } = change;
     const host = triggerBtn.closest('[data-integrity-host]');
     const idleLabel = triggerBtn.textContent;
@@ -2582,11 +2586,10 @@
     setIntegrityStatus('');
     if (host) integrityHostStatus(host);
 
-    const tell = (outcome) => {
+    const tell = (outcome, held = document.activeElement === triggerBtn) => {
       if (outcome.state === 'dropped') return;
       const told = outcome.value?.integrity;
       const done = outcome.state === 'saved' && (!('value' in outcome) || Boolean(told && typeof told === 'object'));
-      const held = document.activeElement === triggerBtn;
       if (told && typeof told === 'object') {
         keepReceipt(told);
         if (state.integrity === told) state.journalDisk = told.journal_disk || state.journalDisk;
@@ -2594,23 +2597,28 @@
       if (done) onDone?.record(doneMessage, state.integrity);
       drawIntegrity();
       updateStatusSummary();
+      const line = say(outcome, done, held);
+      // When the button went with its card, what happened takes focus: that
+      // reads it out and brings it into view.
       const section = document.getElementById('integrity');
       window.SolFocus.refocus(document, held, [
-        section?.querySelector(`#integrityActions [data-integrity-action="${triggerBtn.dataset.integrityAction}"]`), section,
+        section?.querySelector(`#integrityActions [data-integrity-action="${triggerBtn.dataset.integrityAction}"]`), line, section,
       ]);
-      if (done) {
-        if (onDone) {
-          integrityUndone.delete(host?.finding);
-          onDone.show(held);
-        }
-        // The line at the top is the last press's.
-        else if (doneMessage || press === integrityPresses) showIntegrityResult(host, doneMessage);
-        return;
+    };
+    const say = (outcome, done, held) => {
+      if (done && onDone) {
+        integrityUndone.delete(host?.finding);
+        onDone.show(held);
+        return null;
       }
+      // The line at the top is the last press's.
+      if (done) return doneMessage || press === integrityPresses ? showIntegrityResult(host, doneMessage) : null;
       if (outcome.error) logHealthError(outcome.error, `integrity action ${url}`);
+      const explain = outcome.state === 'refused' && refusal[outcome.error.reasonCode];
+      if (explain) return showIntegrityResult(host, explain());
       const said = window.SolWrites.unsettledText(outcome.state === 'saved' ? 'unconfirmed' : outcome.state)
         || (outcome.state === 'denied' && outcome.error.explained && outcome.error.serverMessage);
-      showIntegrityResult(host, said || window.JournalI18n.render(failed), true);
+      return showIntegrityResult(host, said || window.JournalI18n.render(failed), true);
     };
 
     const { proof = [] } = settling;
@@ -2632,8 +2640,10 @@
       await readState().catch(() => {});
     }
     triggerBtn.textContent = idleLabel;
+    // Drawing the card again can take the button away, and focus with it.
+    const held = document.activeElement === triggerBtn;
     holdIntegrity(false);
-    tell(outcome);
+    tell(outcome, held);
     return outcome;
   }
 
@@ -2709,7 +2719,22 @@
     card.appendChild(details);
   }
 
-  function renderIntegrityFindingRow(finding) {
+  // When a damaged original is from: its day and start time, as its card, the
+  // question before a move and the result all say it. Imported documents share
+  // a name and can start a second apart, so seconds show where another listed
+  // one would read the same. They stay until the owner leaves: without them, a
+  // card that is left would take the name of the one that went.
+  const toTheSecond = new Set();
+  const isDamagedOriginal = ({ kind, segment }) => ['zero_byte_original', 'checksum_mismatch'].includes(kind) && Boolean(segment);
+  function originalWhen(finding, findings) {
+    const minute = ({ day, segment, file }) => `${day} ${String(segment).slice(0, 4)} ${file}`;
+    const own = minute(finding);
+    if (findings.some(item => item.path !== finding.path && isDamagedOriginal(item) && minute(item) === own)) toTheSecond.add(own);
+    const start = window.JournalFormat.segmentTimeOfDay(finding.segment, { omitMissing: true, seconds: toTheSecond.has(own) });
+    return [formatIntegrityDay(finding.day), window.JournalI18n.dateInSentence(start || '')].filter(Boolean).join(' · ');
+  }
+
+  function renderIntegrityFindingRow(finding, findings) {
     const row = document.createElement('article');
     row.className = 'integrity-finding';
     row.dataset.integrityHost = '';
@@ -2733,7 +2758,8 @@
     const dayLabel = formatIntegrityDay(finding.day);
     const segHref = integritySegmentHref(finding.day, finding.stream, finding.segment);
     const contextParts = [];
-    if (dayLabel) contextParts.push(dayLabel);
+    const when = isDamagedOriginal(finding) ? originalWhen(finding, findings) : dayLabel;
+    if (when) contextParts.push(when);
     if (finding.file) contextParts.push(finding.file);
     else if (Array.isArray(finding.files) && finding.files.length > 0) contextParts.push(finding.files.join(', '));
     else if (finding.kind === 'undeclared_facet' && (finding.path || finding.facet)) {
@@ -2861,6 +2887,8 @@
       case 'checksum_mismatch': {
         const isZeroByte = finding.kind === 'zero_byte_original';
         const hasSegmentTarget = Boolean(finding.day && finding.segment && finding.file);
+        const canTrash = hasSegmentTarget && finding.can_trash !== false;
+        const file = when ? `${finding.file} (${when})` : String(finding.file);
         titleEl.textContent = window.JournalI18n.render(
           isZeroByte
             ? 'journal.window.health.integrity.finding.zero.byte.title'
@@ -2868,41 +2896,42 @@
         );
         bodyEl.textContent = window.JournalI18n.render(
           isZeroByte
-            ? 'journal.window.health.integrity.finding.zero.byte.body'
+            ? canTrash
+              ? 'journal.window.health.integrity.finding.zero.byte.body'
+              : 'journal.window.health.integrity.finding.zero.byte.body.stays'
             : hasSegmentTarget
               ? 'journal.window.health.integrity.finding.checksum.mismatch.body.segment'
               : 'journal.window.health.integrity.finding.checksum.mismatch.body.import',
         );
+        const appendWay = (way) => {
+          if (actionsEl.children.length) {
+            const sep = document.createElement('span');
+            sep.className = 'integrity-link-sep';
+            sep.setAttribute('aria-hidden', 'true');
+            sep.textContent = '·';
+            actionsEl.appendChild(sep);
+          }
+          actionsEl.appendChild(way);
+        };
         if (state.backupConfigured) {
-          actionsEl.appendChild(makeIntegrityLink(
-            '/app/health/#backup',
-            window.JournalI18n.render('journal.window.health.integrity.link.open.backup'),
-          ));
+          appendWay(makeIntegrityLink('/app/health/#backup', window.JournalI18n.render('journal.window.health.integrity.link.open.backup')));
         }
         if (hasSegmentTarget) {
           if (segHref && dayLabel) {
-            if (state.backupConfigured) {
-              const sep = document.createElement('span');
-              sep.className = 'integrity-link-sep';
-              sep.setAttribute('aria-hidden', 'true');
-              sep.textContent = '·';
-              actionsEl.appendChild(sep);
-            }
-            actionsEl.appendChild(makeIntegrityLink(
-              segHref,
-              window.JournalI18n.render('journal.window.health.integrity.link.open.day', [['day', dayLabel]]),
-            ));
+            appendWay(makeIntegrityLink(segHref, window.JournalI18n.render('journal.window.health.integrity.link.open.day', [['day', dayLabel]])));
           }
-          actionsEl.appendChild(makeIntegrityButton(
+          if (!canTrash) {
+            const help = window.BackupStatus.helpAction({ app: 'health', code: finding.kind, message: bodyEl.textContent }, titleEl.textContent);
+            help.classList.add('integrity-link');
+            appendWay(help);
+          } else actionsEl.appendChild(makeIntegrityButton(
             window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.action'),
             'danger',
             'trash-original',
             async (btn) => {
               const ok = await askIntegrityConfirm({
                 title: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.title'),
-                body: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.body', [
-                  ['file', String(finding.file)],
-                ]),
+                body: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.body', [['file', file]]),
                 action: window.JournalI18n.render('journal.window.health.integrity.finding.trash.original.confirm.action'),
                 opener: btn,
               });
@@ -2921,7 +2950,17 @@
                 {
                   subject: `finding:${finding.path}`,
                   kind: 'trash-original',
-                  refused: ['invalid_request', 'invalid_path', 'original_not_damaged'],
+                  refused: ['invalid_request', 'invalid_path', 'original_not_damaged', 'original_unreadable'],
+                  refusal: {
+                    original_not_damaged: () => {
+                      const now = (state.integrity?.findings || []).find(item => item.path === finding.path);
+                      // Its card has no button any more, and says why.
+                      if (now?.can_trash === false) return '';
+                      return window.JournalI18n.render(now
+                        ? 'journal.window.health.integrity.finding.trash.original.not.damaged'
+                        : 'journal.window.health.integrity.finding.trash.original.not.damaged.unlisted', [['file', file]]);
+                    },
+                  },
                   proof: ['trash'],
                   compare: true,
                   shown: movedToTrash(finding),
@@ -4027,7 +4066,7 @@
       }
       const undeclared = [...facets.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, finding]) => finding);
       for (const finding of urgentFindings) {
-        findingsHost.appendChild(renderIntegrityFindingRow(finding));
+        findingsHost.appendChild(renderIntegrityFindingRow(finding, norm.findings));
       }
       const MAINTENANCE_VISIBLE = 3;
       const shownMaintenance = maintenanceFindings.slice(0, MAINTENANCE_VISIBLE);
@@ -4039,7 +4078,7 @@
         findingsHost.appendChild(maintHead);
       }
       for (const finding of shownMaintenance) {
-        findingsHost.appendChild(renderIntegrityFindingRow(finding));
+        findingsHost.appendChild(renderIntegrityFindingRow(finding, norm.findings));
       }
       if (hiddenMaintenance.length > 0) {
         const more = document.createElement('details');
@@ -4053,7 +4092,7 @@
         const list = document.createElement('div');
         list.className = 'integrity-maintenance-more-list';
         for (const finding of hiddenMaintenance) {
-          list.appendChild(renderIntegrityFindingRow(finding));
+          list.appendChild(renderIntegrityFindingRow(finding, norm.findings));
         }
         more.append(summary, list);
         findingsHost.appendChild(more);

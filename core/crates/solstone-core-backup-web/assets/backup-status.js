@@ -283,7 +283,7 @@
     if (reports) {
       action.type = 'button';
       action.addEventListener('click', () => window.convey.reportError({
-        app: 'backup', heading, apiError: { reasonCode: help.code, message: help.message },
+        app: help.app || 'backup', heading, apiError: { reasonCode: help.code, message: help.message },
       }));
     } else {
       action.href = SUPPORT_URL;

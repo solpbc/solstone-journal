@@ -1068,6 +1068,10 @@ journal.window.health.integrity.finding.trash.original.confirm.title = pindahkan
 
 journal.window.health.integrity.finding.trash.original.done = file asli dipindahkan ke tong sampah.
 
+journal.window.health.integrity.finding.trash.original.not.damaged = tidak ada yang dipindahkan. jurnal Anda memeriksa { $file } lagi dan tidak dapat memastikan bahwa file itu rusak.
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = tidak ada yang dipindahkan. jurnal Anda memeriksa { $file } lagi dan tidak dapat memastikan bahwa file itu rusak, jadi file itu tidak lagi ada di daftar ini.
+
 journal.window.health.integrity.finding.undeclared.facet.action.add = tambahkan ke pengaturan
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = pindahkan ke tong sampah
@@ -1080,9 +1084,11 @@ journal.window.health.integrity.finding.undeclared.facet.confirm.title = pindahk
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" dipindahkan ke tong sampah.
 
-journal.window.health.integrity.finding.zero.byte.body = file asli ini berukuran 0 byte di disk dan tidak dapat dibuka atau diputar. memindahkannya ke tong sampah mempertahankan transkrip atau teks yang tersimpan.
+journal.window.health.integrity.finding.zero.byte.body = file asli ini berukuran 0 byte di disk, jadi tidak ada isi yang bisa dibuka. pulihkan salinan dari cadangan jika Anda punya, atau pindahkan file ini ke tong sampah. transkrip atau teks yang tersimpan tetap utuh.
 
-journal.window.health.integrity.finding.zero.byte.title = file media asli kosong
+journal.window.health.integrity.finding.zero.byte.body.stays = file ini berukuran 0 byte di disk, jadi tidak ada isi yang bisa dibuka. file ini bukan salah satu file asli yang disimpan jurnal Anda untuk segmen ini, jadi tidak bisa dipindahkan ke tong sampah dari sini. pulihkan salinan dari cadangan jika Anda punya.
+
+journal.window.health.integrity.finding.zero.byte.title = file kosong
 
 journal.window.health.integrity.heading = integritas jurnal
 

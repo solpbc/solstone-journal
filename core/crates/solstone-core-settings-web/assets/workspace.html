@@ -15599,6 +15599,7 @@ const REMOVAL_KIND_LABEL = {
   segment: 'journal.window.settings.removal.kind.segment.segment',
   original: 'journal.window.settings.removal.kind.original.original.media',
   originals: 'journal.window.settings.removal.kind.originals.original.media',
+  originals_document: 'journal.window.settings.removal.kind.originals.document.original.document',
   memory: 'journal.window.settings.removal.kind.memory.memory.an.agent.saved',
   workout: 'journal.window.settings.removal.kind.workout.workout',
   import: 'journal.window.settings.removal.kind.import.import',
@@ -15618,6 +15619,7 @@ const REMOVAL_KIND_COUNT = {
   segment: 'journal.window.settings.removal.history.group.segment.count',
   original: 'journal.window.settings.removal.history.group.original.count',
   originals: 'journal.window.settings.removal.history.group.originals.count',
+  originals_document: 'journal.window.settings.removal.history.group.originals.document.count',
   memory: 'journal.window.settings.removal.history.group.memory.count',
   workout: 'journal.window.settings.removal.history.group.workout.count',
   import: 'journal.window.settings.removal.history.group.import.count',
@@ -15656,6 +15658,12 @@ function removalImportedLabel(day) {
 function removalImportedDay(id) {
   const day = /^(\d{8})_\d{6}/.exec(id || '');
   return day ? removalImportedLabel(day[1]) : null;
+}
+
+// What originals released from a segment are, when they're all of one sort.
+function soleModality(modalities) {
+  const released = new Set(Array.isArray(modalities) ? modalities : []);
+  return released.size === 1 ? [...released][0] : null;
 }
 // ========== END SOURCE NAMES ==========
 const REMOVAL_BACKUP = { own: window.JournalI18n.render('journal.window.settings.removal.backup.own.your.own.storage'), operated: window.JournalI18n.render('journal.window.settings.removal.backup.operated.storage.sol.pbc.operates') };
@@ -15752,16 +15760,20 @@ function removalSurfaceKey(entry) {
 }
 
 // What a unit is on this page: the ZIP uploaded for a journal merge is stored
-// as an import's, but the import itself is still in the journal.
+// as an import's, but the import itself is still in the journal. An original
+// document isn't media.
 function removalKind(unit) {
-  return unit.kind === 'import' && unit.source === 'journal_archive_zip' ? 'merged_zip' : unit.kind;
+  if (unit.kind === 'import' && unit.source === 'journal_archive_zip') return 'merged_zip';
+  if (unit.kind === 'originals' && soleModality(unit.modalities) === 'document') return 'originals_document';
+  return unit.kind;
 }
 
 function removalQualifiers(unit) {
   switch (removalKind(unit)) {
     case 'segment': return [unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
     case 'original': return [unit.file, unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
-    case 'originals': return [unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
+    case 'originals':
+    case 'originals_document': return [unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
     case 'memory': return [unit.day && removalDay(unit.day), removalSegmentTime(unit.segment)].filter(Boolean);
     // Never the import's file name: this history outlives it.
     case 'import': return [removalSourceName(unit.source), removalImportedDay(unit.id)].filter(Boolean);
@@ -15860,7 +15872,10 @@ function removalGroupWhat(group) {
     return stretch;
   }
   const kinds = new Set(group.units.map(entry => removalKind(entry.unit)));
-  const count = group.units.length;
+  // Two documents can come from one segment, and theirs counts segments.
+  const count = kinds.size === 1 && kinds.has('originals_document')
+    ? new Set(group.units.map(({ unit }) => `${unit.day}/${unit.stream}/${unit.segment}`)).size
+    : group.units.length;
   const line = removalEl('span', 'removal-line');
   line.style.display = 'inline-flex';
   const days = new Set(group.units.map(entry => entry.unit.day).filter(Boolean));
@@ -16155,6 +16170,7 @@ const TRASH_KIND_LABEL = {
   facet_file: window.JournalI18n.render('journal.window.settings.trash.kind.label.facet.file.files.a.facet.merge.left.out'), facet_file_unfinished: window.JournalI18n.render('journal.window.settings.trash.kind.label.facet.file.unfinished.files.from.a.facet.merge.that'),
   // Originals released from a segment, by what was released.
   originals: window.JournalI18n.render('journal.window.settings.trash.kind.label.originals.original.media'), originals_audio: window.JournalI18n.render('journal.window.settings.trash.kind.label.originals.audio.original.audio'), originals_screen: window.JournalI18n.render('journal.window.settings.trash.kind.label.originals.screen.original.screen.media'),
+  originals_document: window.JournalI18n.render('journal.window.settings.trash.kind.label.originals.document.original.document'),
   quarantined_ingest: window.JournalI18n.render('journal.window.settings.trash.kind.label.quarantined.ingest'),
   merged_zip: window.JournalI18n.render('journal.window.settings.trash.kind.label.merged.zip'),
   stretch: window.JournalI18n.render('journal.window.settings.trash.kind.label.stretch.stretch.of.time'),
@@ -16319,12 +16335,10 @@ function trashRowBody(item, stoppedState) {
   return body;
 }
 
-// What was released from the segment: its audio, its screen media, or both.
+// What was released from the segment: its audio, its screen media, a document,
+// or more than one of these.
 function trashOriginalsLabel(modalities) {
-  const released = new Set(Array.isArray(modalities) ? modalities : []);
-  if (released.size === 1 && released.has('audio')) return TRASH_KIND_LABEL.originals_audio;
-  if (released.size === 1 && released.has('screen')) return TRASH_KIND_LABEL.originals_screen;
-  return TRASH_KIND_LABEL.originals;
+  return TRASH_KIND_LABEL[`originals_${soleModality(modalities)}`] || TRASH_KIND_LABEL.originals;
 }
 
 // What recovering a row does, said before anyone presses it.
@@ -16350,7 +16364,8 @@ function trashRowLines(item) {
     case 'originals':
       // Every live row says what recovering does, so it doesn't read as back for good.
       switch (item.segment_state) {
-        case 'live': return [TRASH_COPY.originalsLive];
+        // Retention never marks a document, so what the line says of it isn't true of one.
+        case 'live': return soleModality(item.modalities) === 'document' ? [] : [TRASH_COPY.originalsLive];
         case 'trashed': return [TRASH_COPY.originalsSegmentTrashed];
         case 'gone': return [TRASH_COPY.originalsSegmentGone];
         default: return [];

@@ -120,7 +120,7 @@ fn a_released_original_waits_in_the_trash_and_plays_again_when_recovered() {
             files: vec!["a.flac".into(), "b.webm".into()],
         }
     );
-    assert_eq!(modalities(item), vec!["audio", "screen"]);
+    assert_eq!(modalities(&item.paths), vec!["audio", "screen"]);
     assert_eq!(segment_state(&bed.0, item), SegmentState::Live);
     assert!(in_trash(
         &bed.0,
@@ -501,4 +501,82 @@ fn a_recover_waits_for_its_recording_and_refuses_once_it_is_gone() {
             .unwrap()
             .is_none()
     );
+}
+
+fn trash_one(bed: &Bed, allowed: &dyn Fn() -> Result<(), String>) -> Result<Item, String> {
+    trash_originals(
+        &bed.0,
+        &Target {
+            day: DAY.into(),
+            stream: STREAM.into(),
+            dir: DIR.into(),
+        },
+        vec!["original.pdf".into()],
+        Action::OriginalsRelease,
+        web(),
+        allowed,
+    )
+    .map_err(|error| error.to_string())
+}
+
+#[test]
+fn a_move_is_asked_about_under_its_hold_and_before_it_leaves_a_trace() {
+    let bed = Bed::new();
+    let file = bed.segment().join("original.pdf");
+    fs::write(&file, b"%PDF").unwrap();
+    let look = || {
+        let target = Target {
+            day: DAY.into(),
+            stream: STREAM.into(),
+            dir: DIR.into(),
+        };
+        assert!(SegmentHold::acquire(&bed.0, &target).is_err(), "it is held");
+        assert!(solstone_core_trash::list(&bed.0).unwrap().is_empty());
+        assert!(solstone_core_trash::moving(&bed.0).unwrap().is_empty());
+        assert_eq!(fs::read(&file).unwrap(), b"%PDF");
+    };
+    let refused = trash_one(&bed, &|| {
+        look();
+        Err("no".into())
+    });
+    assert!(refused.is_err());
+    look_untouched(&bed);
+
+    let item = trash_one(&bed, &|| {
+        look();
+        Ok(())
+    })
+    .unwrap();
+    assert!(!file.exists());
+    assert_eq!(modalities(&item.paths), ["document"]);
+    assert_eq!(recorded_original_deletions(&bed.segment()).len(), 1);
+    solstone_core_trash::attach(&bed.0, &[&Originals], &item.id, Action::Recover, web()).unwrap();
+    assert_eq!(fs::read(&file).unwrap(), b"%PDF");
+    assert!(recorded_original_deletions(&bed.segment()).is_empty());
+}
+
+fn look_untouched(bed: &Bed) {
+    assert!(solstone_core_trash::list(&bed.0).unwrap().is_empty());
+    assert!(solstone_core_trash::moving(&bed.0).unwrap().is_empty());
+    assert!(recorded_original_deletions(&bed.segment()).is_empty());
+    assert_eq!(
+        fs::read(bed.segment().join("original.pdf")).unwrap(),
+        b"%PDF"
+    );
+}
+
+#[test]
+fn an_original_is_a_recording_or_a_document() {
+    for (name, expected) in [
+        ("chronicle/20260805/070000_17/audio.FLAC", Some("audio")),
+        ("screen.webm", Some("screen")),
+        ("original.jpg", Some("screen")),
+        ("original.pdf", Some("document")),
+        ("original.docx", Some("document")),
+        // Sound and pictures from a headset, under names of their own.
+        ("glow-0.gwav", None),
+        ("glow-1.gframe", None),
+    ] {
+        assert_eq!(modality(name), expected, "{name}");
+    }
 }

@@ -3357,6 +3357,11 @@ journal.window.settings.removal.history.group.originals.count = { $quantity ->
        *[other] { $count } సెగ్మెంట్‌ల నుండి అసలు మీడియా
     }
 
+journal.window.settings.removal.history.group.originals.document.count = { $quantity ->
+        [one] { $count } సెగ్మెంట్ నుండి అసలు డాక్యుమెంట్‌లు
+       *[other] { $count } సెగ్మెంట్‌ల నుండి అసలు డాక్యుమెంట్‌లు
+    }
+
 journal.window.settings.removal.history.group.quarantined.ingest.count =
     { $quantity ->
         [one] పక్కన పెట్టిన { $count } వచ్చిన ఫైల్
@@ -3410,6 +3415,8 @@ journal.window.settings.removal.kind.memory.memory.an.agent.saved = ఏజెం
 journal.window.settings.removal.kind.original.original.media = అసలు మీడియా
 
 journal.window.settings.removal.kind.originals.original.media = అసలు మీడియా
+
+journal.window.settings.removal.kind.originals.document.original.document = అసలు డాక్యుమెంట్
 
 journal.window.settings.removal.kind.quarantined.ingest = పక్కన పెట్టిన వచ్చిన ఫైల్
 
@@ -4102,6 +4109,8 @@ journal.window.settings.trash.kind.label.import.import = దిగుమతి
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = ఏజెంట్ సేవ్ చేసిన జ్ఞాపకం
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = అసలు ఆడియో
+
+journal.window.settings.trash.kind.label.originals.document.original.document = అసలు డాక్యుమెంట్
 
 journal.window.settings.trash.kind.label.originals.original.media = అసలు మీడియా
 

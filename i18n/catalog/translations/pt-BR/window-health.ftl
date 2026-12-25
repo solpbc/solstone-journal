@@ -1118,6 +1118,10 @@ journal.window.health.integrity.finding.trash.original.confirm.title = mover o a
 
 journal.window.health.integrity.finding.trash.original.done = arquivo original movido para a lixeira.
 
+journal.window.health.integrity.finding.trash.original.not.damaged = nada foi movido. seu diário verificou { $file } de novo e não conseguiu confirmar que o arquivo está danificado.
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = nada foi movido. seu diário verificou { $file } de novo e não conseguiu confirmar que o arquivo está danificado, então ele não está mais nesta lista.
+
 journal.window.health.integrity.finding.undeclared.facet.action.add = adicionar às configurações
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = mover para a lixeira
@@ -1130,9 +1134,11 @@ journal.window.health.integrity.finding.undeclared.facet.confirm.title = mover "
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" foi movida para a lixeira.
 
-journal.window.health.integrity.finding.zero.byte.body = este arquivo original tem 0 bytes no disco e não pode ser aberto nem reproduzido. movê-lo para a lixeira mantém intactos a transcrição ou o texto salvo.
+journal.window.health.integrity.finding.zero.byte.body = este arquivo original tem 0 bytes no disco, então não há nada nele para abrir. restaure uma cópia a partir do backup, se você tiver uma, ou mova o arquivo para a lixeira. a transcrição ou o texto salvo continua intacto.
 
-journal.window.health.integrity.finding.zero.byte.title = arquivo de mídia original vazio
+journal.window.health.integrity.finding.zero.byte.body.stays = este arquivo tem 0 bytes no disco, então não há nada nele para abrir. ele não é um dos originais que seu diário guarda para este segmento, então não pode ser movido para a lixeira daqui. restaure uma cópia a partir do backup, se você tiver uma.
+
+journal.window.health.integrity.finding.zero.byte.title = arquivo vazio
 
 journal.window.health.integrity.heading = integridade do diário
 

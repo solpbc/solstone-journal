@@ -1140,6 +1140,12 @@ journal.window.settings.removal.history.group.originals.count = { $quantity ->
    *[other] contenido multimedia original de { $count } segmentos
 }
 
+journal.window.settings.removal.history.group.originals.document.count = { $quantity ->
+        [one] documentos originales de { $count } segmento
+        [many] documentos originales de { $count } segmentos
+       *[other] documentos originales de { $count } segmentos
+    }
+
 journal.window.settings.removal.history.group.segment.count = { $quantity ->
     [one] { $count } segmento
     [many] { $count } segmentos
@@ -3600,6 +3606,8 @@ journal.window.settings.removal.kind.original.original.media = contenido multime
 
 journal.window.settings.removal.kind.originals.original.media = contenido multimedia original
 
+journal.window.settings.removal.kind.originals.document.original.document = documento original
+
 journal.window.settings.removal.kind.segment.segment = segmento
 
 journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = lo que tu diario guarda sobre las voces
@@ -3967,6 +3975,8 @@ journal.window.settings.trash.kind.label.import.import = importación
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = recuerdo que guardó un agente
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = audio original
+
+journal.window.settings.trash.kind.label.originals.document.original.document = documento original
 
 journal.window.settings.trash.kind.label.originals.original.media = contenido multimedia original
 

@@ -641,6 +641,7 @@ mod tests {
             solstone_core_removals::Surface::Web {
                 page: solstone_core_removals::Page::Health,
             },
+            &|| Ok(()),
         )
         .unwrap();
 

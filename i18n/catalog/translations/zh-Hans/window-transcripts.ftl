@@ -577,6 +577,10 @@ journal.window.health.integrity.finding.trash.original.confirm.title = 把原始
 
 journal.window.health.integrity.finding.trash.original.done = 已把原始文件移到回收站。
 
+journal.window.health.integrity.finding.trash.original.not.damaged = 没有移动任何内容。你的 journal 再次检查了 { $file }，未能确认它已损坏。
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = 没有移动任何内容。你的 journal 再次检查了 { $file }，未能确认它已损坏，因此它已不在这个列表中。
+
 journal.window.health.integrity.finding.undeclared.facet.action.add = 添加到设置
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = 移到回收站
@@ -589,9 +593,11 @@ journal.window.health.integrity.finding.undeclared.facet.confirm.title = 把“{
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = 已把“{ $facet }”移到回收站。
 
-journal.window.health.integrity.finding.zero.byte.body = 这份原始文件在磁盘上为 0 字节，无法打开或播放。把它移到回收站后，已保存的转写或文字仍保持完好。
+journal.window.health.integrity.finding.zero.byte.body = 这份原始文件在磁盘上为 0 字节，里面没有可以打开的内容。如果有备份，可以从中恢复副本；也可以把文件移到回收站。已保存的转写或文字保持完好。
 
-journal.window.health.integrity.finding.zero.byte.title = 空的原始媒体文件
+journal.window.health.integrity.finding.zero.byte.body.stays = 这个文件在磁盘上为 0 字节，里面没有可以打开的内容。它不属于你的 journal 为这个段保留的原始文件，因此无法从这里移到回收站。如果有备份，可以从中恢复副本。
+
+journal.window.health.integrity.finding.zero.byte.title = 空文件
 
 journal.window.health.integrity.heading = journal 完整性
 

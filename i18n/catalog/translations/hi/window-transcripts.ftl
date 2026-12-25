@@ -639,6 +639,10 @@ journal.window.health.integrity.finding.trash.original.confirm.title = क्य
 
 journal.window.health.integrity.finding.trash.original.done = मूल फ़ाइल ट्रैश में भेज दी गई।
 
+journal.window.health.integrity.finding.trash.original.not.damaged = कुछ भी ट्रैश में नहीं भेजा गया। आपके जर्नल ने { $file } को फिर जाँचा, लेकिन यह पक्का नहीं कर सका कि फ़ाइल खराब है।
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = कुछ भी ट्रैश में नहीं भेजा गया। आपके जर्नल ने { $file } को फिर जाँचा, लेकिन यह पक्का नहीं कर सका कि फ़ाइल खराब है, इसलिए यह अब इस सूची में नहीं है।
+
 journal.window.health.integrity.finding.undeclared.facet.action.add = सेटिंग्स में जोड़ें
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = ट्रैश में भेजें
@@ -651,9 +655,11 @@ journal.window.health.integrity.finding.undeclared.facet.confirm.title = क्�
 
 journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" को ट्रैश में भेज दिया गया।
 
-journal.window.health.integrity.finding.zero.byte.body = डिस्क पर यह मूल फ़ाइल 0 बाइट की है। इसे खोलना या चलाना संभव नहीं है। इसे ट्रैश में भेजने पर सहेजी गई बातचीत का टेक्स्ट या अन्य टेक्स्ट जस का तस रहेगा।
+journal.window.health.integrity.finding.zero.byte.body = डिस्क पर यह मूल फ़ाइल 0 बाइट की है, इसलिए इसमें खोलने के लिए कुछ नहीं है। बैकअप हो तो उससे एक कॉपी रीस्टोर करें, या इसे ट्रैश में भेजें। सहेजी गई बातचीत का टेक्स्ट या अन्य टेक्स्ट जस का तस रहेगा।
 
-journal.window.health.integrity.finding.zero.byte.title = मूल मीडिया फ़ाइल खाली है
+journal.window.health.integrity.finding.zero.byte.body.stays = डिस्क पर यह फ़ाइल 0 बाइट की है, इसलिए इसमें खोलने के लिए कुछ नहीं है। यह उन मूल फ़ाइलों में से नहीं है जिन्हें आपका जर्नल इस खंड के लिए रखता है, इसलिए इसे यहाँ से ट्रैश में नहीं भेजा जा सकता। बैकअप हो तो उससे एक कॉपी रीस्टोर करें।
+
+journal.window.health.integrity.finding.zero.byte.title = खाली फ़ाइल
 
 journal.window.health.integrity.heading = जर्नल की अखंडता
 

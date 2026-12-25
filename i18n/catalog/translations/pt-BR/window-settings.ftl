@@ -2862,6 +2862,12 @@ journal.window.settings.removal.history.group.originals.count = { $quantity ->
        *[other] mídia original de { $count } segmentos
     }
 
+journal.window.settings.removal.history.group.originals.document.count = { $quantity ->
+        [one] documentos originais de { $count } segmento
+        [many] documentos originais de { $count } de segmentos
+       *[other] documentos originais de { $count } segmentos
+    }
+
 journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
         [one] { $count } arquivo de entrada separado
         [many] { $count } de arquivos de entrada separados
@@ -2919,6 +2925,8 @@ journal.window.settings.removal.kind.memory.memory.an.agent.saved = lembrança q
 journal.window.settings.removal.kind.original.original.media = mídia original
 
 journal.window.settings.removal.kind.originals.original.media = mídia original
+
+journal.window.settings.removal.kind.originals.document.original.document = documento original
 
 journal.window.settings.removal.kind.quarantined.ingest = arquivo de entrada separado
 
@@ -3977,6 +3985,8 @@ journal.window.settings.trash.kind.label.import.import = importação
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = lembrança que um agente salvou
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = áudio original
+
+journal.window.settings.trash.kind.label.originals.document.original.document = documento original
 
 journal.window.settings.trash.kind.label.originals.original.media = mídia original
 

@@ -4947,9 +4947,11 @@ journal.window.health.integrity.older.missing.one.confirm.body = esto registra e
 
 journal.window.health.integrity.older.missing.bulk.done = se registraron los originales anteriores que faltaban.
 
-journal.window.health.integrity.finding.zero.byte.title = archivo multimedia original vacío
+journal.window.health.integrity.finding.zero.byte.title = archivo vacío
 
-journal.window.health.integrity.finding.zero.byte.body = este archivo original tiene 0 bytes en el disco y no se puede abrir ni reproducir. al moverlo a la papelera, la transcripción o el texto que se haya guardado queda intacto.
+journal.window.health.integrity.finding.zero.byte.body = este archivo original tiene 0 bytes en el disco, así que no contiene nada que abrir. restaura una copia de seguridad si la tienes o mueve el archivo a la papelera. la transcripción o el texto que se haya guardado queda intacto.
+
+journal.window.health.integrity.finding.zero.byte.body.stays = este archivo tiene 0 bytes en el disco, así que no contiene nada que abrir. no es uno de los originales que tu diario conserva para este segmento, así que no se puede mover a la papelera desde aquí. restaura una copia de seguridad si la tienes.
 
 journal.window.health.integrity.finding.checksum.mismatch.title = el archivo original cambió en el disco
 
@@ -4966,6 +4968,10 @@ journal.window.health.integrity.finding.trash.original.confirm.body = esto mueve
 journal.window.health.integrity.finding.trash.original.confirm.action = mover a la papelera
 
 journal.window.health.integrity.finding.trash.original.done = se movió el archivo original a la papelera.
+
+journal.window.health.integrity.finding.trash.original.not.damaged = no se movió nada. tu diario volvió a revisar { $file } y no pudo confirmar que esté dañado.
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = no se movió nada. tu diario volvió a revisar { $file } y no pudo confirmar que esté dañado, así que ya no está en esta lista.
 
 journal.window.health.integrity.finding.quarantined.ingest.title = archivo recibido apartado
 

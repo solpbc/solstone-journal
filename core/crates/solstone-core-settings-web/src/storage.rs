@@ -76,16 +76,34 @@ pub async fn get(locale: &'static str, journal_root: PathBuf) -> Response {
 /// How many entries of the deletion record the history view reads.
 const REMOVAL_HISTORY_LIMIT: usize = 200;
 
+/// The history as the page shows it: its entries as they are kept, and for
+/// originals what was released, as the trash says it.
+fn history_view(history: &solstone_core_removals::History) -> Value {
+    let mut view = json!(history);
+    for (entry, shown) in history
+        .entries
+        .iter()
+        .zip(view["entries"].as_array_mut().into_iter().flatten())
+    {
+        if let solstone_core_removals::Unit::Originals { files, .. } = &entry.unit {
+            shown["unit"]["modalities"] =
+                json!(solstone_core_retention::original_trash::modalities(files));
+        }
+    }
+    view
+}
+
 /// The newest entries of the journal's deletion record, newest first, and how
 /// many it holds. Read only: nothing here changes the record.
 pub async fn removals(locale: &'static str, journal_root: PathBuf) -> Response {
     match tokio::task::spawn_blocking(move || {
         solstone_core_removals::history(&journal_root, REMOVAL_HISTORY_LIMIT)
+            .map(|history| history_view(&history))
             .map_err(|error| error.to_string())
     })
     .await
     {
-        Ok(Ok(history)) => json_response(json!(history)),
+        Ok(Ok(history)) => json_response(history),
         Ok(Err(detail)) => read_failed(
             "removal_history_unreadable",
             text(locale, "journal.window.settings.storage.history.read"),

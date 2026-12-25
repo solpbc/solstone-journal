@@ -2676,6 +2676,10 @@ journal.window.settings.removal.history.group.originals.count = { $quantity ->
 
 }
 
+journal.window.settings.removal.history.group.originals.document.count = { $quantity ->
+       *[other] 来自 { $count } 段的原始文档
+    }
+
 journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
    *[other] { $count } 个先搁置的传入文件
 
@@ -2728,6 +2732,8 @@ journal.window.settings.removal.kind.memory.memory.an.agent.saved = 智能体保
 journal.window.settings.removal.kind.original.original.media = 原始媒体
 
 journal.window.settings.removal.kind.originals.original.media = 原始媒体
+
+journal.window.settings.removal.kind.originals.document.original.document = 原始文档
 
 journal.window.settings.removal.kind.quarantined.ingest = 先搁置的传入文件
 
@@ -3402,6 +3408,8 @@ journal.window.settings.trash.kind.label.import.import = 导入
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = 智能体保存的记忆
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = 原始音频
+
+journal.window.settings.trash.kind.label.originals.document.original.document = 原始文档
 
 journal.window.settings.trash.kind.label.originals.original.media = 原始媒体
 

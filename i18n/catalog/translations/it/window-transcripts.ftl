@@ -4827,9 +4827,11 @@ journal.window.health.integrity.older.missing.one.confirm.body = annota questo o
 
 journal.window.health.integrity.older.missing.bulk.done = originali meno recenti segnati come mancanti.
 
-journal.window.health.integrity.finding.zero.byte.title = file multimediale originale vuoto
+journal.window.health.integrity.finding.zero.byte.title = file vuoto
 
-journal.window.health.integrity.finding.zero.byte.body = questo file originale occupa 0 byte sul disco e non si può aprire né riprodurre. spostarlo nel cestino lascia intatti la trascrizione o il testo salvato.
+journal.window.health.integrity.finding.zero.byte.body = questo file originale occupa 0 byte sul disco, quindi non contiene nulla da aprire. ripristina una copia dal backup se ce l'hai, oppure sposta il file nel cestino. la trascrizione o il testo salvato resta intatto.
+
+journal.window.health.integrity.finding.zero.byte.body.stays = questo file occupa 0 byte sul disco, quindi non contiene nulla da aprire. non è uno degli originali che il tuo diario conserva per questo segmento, quindi non può essere spostato nel cestino da qui. ripristina una copia dal backup se ce l'hai.
 
 journal.window.health.integrity.finding.checksum.mismatch.title = file originale cambiato sul disco
 
@@ -4846,6 +4848,10 @@ journal.window.health.integrity.finding.trash.original.confirm.body = sposta { $
 journal.window.health.integrity.finding.trash.original.confirm.action = sposta nel cestino
 
 journal.window.health.integrity.finding.trash.original.done = file originale spostato nel cestino.
+
+journal.window.health.integrity.finding.trash.original.not.damaged = non è stato spostato nulla. il tuo diario ha ricontrollato { $file } e non ha potuto confermare che sia danneggiato.
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = non è stato spostato nulla. il tuo diario ha ricontrollato { $file } e non ha potuto confermare che sia danneggiato, quindi non è più in questo elenco.
 
 journal.window.health.integrity.finding.quarantined.ingest.title = file in arrivo messo da parte
 

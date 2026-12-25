@@ -1,0 +1,21 @@
+{
+  "description": "Status view. integrity finding trash original not damaged unlisted.",
+  "context": "Journal window. Status view. integrity finding trash original not damaged unlisted. Shown after the owner asked to move a file and the journal, checking it first, could not confirm that it is damaged. Nothing moved, and its card left the list. It does not say that the file is fine. { $file } is the file name with its day and time in brackets.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "file",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7c1e578bac67b3c98cfaaf4a93dae927409a7c15ac2df2a4a05ef6048f14252f",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

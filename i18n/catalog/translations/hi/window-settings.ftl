@@ -2743,6 +2743,11 @@ journal.window.settings.removal.history.group.originals.count =
        *[other] { $count } खंडों से मूल मीडिया
     }
 
+journal.window.settings.removal.history.group.originals.document.count = { $quantity ->
+        [one] { $count } खंड से मूल दस्तावेज़
+       *[other] { $count } खंडों से मूल दस्तावेज़
+    }
+
 journal.window.settings.removal.history.group.quarantined.ingest.count =
     { $quantity ->
         [one] अलग रखी गई { $count } आने वाली फ़ाइल
@@ -2800,6 +2805,8 @@ journal.window.settings.removal.kind.memory.memory.an.agent.saved = एजें
 journal.window.settings.removal.kind.original.original.media = मूल मीडिया
 
 journal.window.settings.removal.kind.originals.original.media = मूल मीडिया
+
+journal.window.settings.removal.kind.originals.document.original.document = मूल दस्तावेज़
 
 journal.window.settings.removal.kind.quarantined.ingest = अलग रखी गई आने वाली फ़ाइल
 
@@ -3536,6 +3543,8 @@ journal.window.settings.trash.kind.label.import.import = इंपोर्ट
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = एजेंट की सहेजी हुई याद
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = मूल ऑडियो
+
+journal.window.settings.trash.kind.label.originals.document.original.document = मूल दस्तावेज़
 
 journal.window.settings.trash.kind.label.originals.original.media = मूल मीडिया
 

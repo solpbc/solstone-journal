@@ -1253,6 +1253,7 @@ fn an_original_leaves_an_upload_it_shared_and_the_other_stays_whole() {
             vec!["audio.m4a".into()],
             Action::OriginalsRelease,
             web(),
+            &|| Ok(()),
         )
         .unwrap();
         erase(&fixture.journal, &item.id, true);
@@ -1311,6 +1312,7 @@ fn an_unread_original_in_the_trash_stays_in_the_backups_when_its_recording_goes(
             vec!["audio.m4a".into()],
             Action::OriginalsRelease,
             web(),
+            &|| Ok(()),
         )
         .unwrap()
         .id;

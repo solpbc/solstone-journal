@@ -985,6 +985,7 @@ impl Case {
             vec!["audio.m4a".into()],
             Action::OriginalsRelease,
             Surface::Cli,
+            &|| Ok(()),
         )
         .unwrap()
         .id;

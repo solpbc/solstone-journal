@@ -2750,6 +2750,10 @@ journal.window.settings.removal.history.group.originals.count = { $quantity ->
     *[other] media asli dari { $count } segmen
 }
 
+journal.window.settings.removal.history.group.originals.document.count = { $quantity ->
+       *[other] dokumen asli dari { $count } segmen
+    }
+
 journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
     *[other] { $count } file masuk yang disisihkan
 }
@@ -2799,6 +2803,8 @@ journal.window.settings.removal.kind.merged.zip = ZIP dari penggabungan jurnal
 journal.window.settings.removal.kind.original.original.media = media asli
 
 journal.window.settings.removal.kind.originals.original.media = media asli
+
+journal.window.settings.removal.kind.originals.document.original.document = dokumen asli
 
 journal.window.settings.removal.kind.quarantined.ingest = file masuk yang disisihkan
 
@@ -3723,6 +3729,8 @@ journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = kenangan
 journal.window.settings.trash.kind.label.merged.zip = ZIP dari penggabungan jurnal
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = audio asli
+
+journal.window.settings.trash.kind.label.originals.document.original.document = dokumen asli
 
 journal.window.settings.trash.kind.label.originals.original.media = media asli
 

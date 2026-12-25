@@ -1,0 +1,30 @@
+{
+  "description": "removal history group originals document count in the journal's settings view.",
+  "context": "Journal window, settings view. removal history group originals document count. A file like a PDF that the owner imported, in the history of what was moved to the trash, recovered or erased.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "1fc8aba887a59f2f5753e76244aa015c3cf4e0feb35032109d0ac655b7d2a811",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

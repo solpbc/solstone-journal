@@ -6364,6 +6364,11 @@ journal.window.settings.removal.history.group.originals.count = { $quantity ->
        *[other] original media from { $count } segments
     }
 
+journal.window.settings.removal.history.group.originals.document.count = { $quantity ->
+        [one] original documents from { $count } segment
+       *[other] original documents from { $count } segments
+    }
+
 journal.window.settings.removal.history.group.segment.count = { $quantity ->
         [one] { $count } segment
        *[other] { $count } segments
@@ -18693,6 +18698,8 @@ journal.window.settings.removal.kind.original.original.media = original media
 
 journal.window.settings.removal.kind.originals.original.media = original media
 
+journal.window.settings.removal.kind.originals.document.original.document = original document
+
 journal.window.settings.removal.kind.segment.segment = segment
 
 journal.window.settings.removal.kind.speakers.what.your.journal.keeps.about.voices = what your journal keeps about voices
@@ -19075,6 +19082,8 @@ journal.window.settings.trash.kind.label.import.import = import
 journal.window.settings.trash.kind.label.memory.memory.an.agent.saved = memory an agent saved
 
 journal.window.settings.trash.kind.label.originals.audio.original.audio = original audio
+
+journal.window.settings.trash.kind.label.originals.document.original.document = original document
 
 journal.window.settings.trash.kind.label.originals.original.media = original media
 
@@ -25655,9 +25664,11 @@ journal.window.health.integrity.older.missing.one.confirm.body = this records th
 
 journal.window.health.integrity.older.missing.bulk.done = recorded older missing originals.
 
-journal.window.health.integrity.finding.zero.byte.title = empty original media file
+journal.window.health.integrity.finding.zero.byte.title = empty file
 
-journal.window.health.integrity.finding.zero.byte.body = this original file is 0 bytes on disk and can't be opened or played. moving it to the trash keeps any saved transcript or text intact.
+journal.window.health.integrity.finding.zero.byte.body = this original file is 0 bytes on disk, so there's nothing in it to open. restore a copy from backup if you have one, or move it to the trash. any saved transcript or text stays intact.
+
+journal.window.health.integrity.finding.zero.byte.body.stays = this file is 0 bytes on disk, so there's nothing in it to open. it isn't one of the originals your journal keeps for this segment, so it can't be moved to the trash from here. restore a copy from backup if you have one.
 
 journal.window.health.integrity.finding.checksum.mismatch.title = original file changed on disk
 
@@ -25674,6 +25685,10 @@ journal.window.health.integrity.finding.trash.original.confirm.body = this moves
 journal.window.health.integrity.finding.trash.original.confirm.action = move to the trash
 
 journal.window.health.integrity.finding.trash.original.done = moved original file to the trash.
+
+journal.window.health.integrity.finding.trash.original.not.damaged = nothing moved. your journal checked { $file } again and couldn't confirm that it's damaged.
+
+journal.window.health.integrity.finding.trash.original.not.damaged.unlisted = nothing moved. your journal checked { $file } again and couldn't confirm that it's damaged, so it's off this list.
 
 journal.window.health.integrity.finding.quarantined.ingest.title = incoming file set aside
 
