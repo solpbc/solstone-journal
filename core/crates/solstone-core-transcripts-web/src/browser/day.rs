@@ -343,7 +343,8 @@ pub(crate) fn attach_browser_conversations(
         if !segment.conversation_items.is_empty()
             || segment.stream.starts_with("import.")
             || is_library_photos_stream(journal_root, &segment.stream)
-            || solstone_core_format::obsidian::is_obsidian_stream_name(&segment.stream)
+            || crate::segment_media::holds_obsidian_notes(journal_root, &segment.stream)
+                .unwrap_or(false)
         {
             continue;
         }

@@ -748,7 +748,8 @@ fn execute_retarget_blocking(
     speech: &SpeechWebDeps,
 ) -> Result<Value, Response> {
     let direct = stream == solstone_core_journal_io::DEFAULT_STREAM;
-    let md_only = crate::segment_media::markdown_only(segment_dir, stream);
+    let md_only =
+        crate::segment_media::markdown_only(journal_root, segment_dir, stream).unwrap_or(false);
     let physical_audio = discover_eligible_audio_files(segment_dir, stream, md_only);
     let stems = stem_counts(&physical_audio);
 

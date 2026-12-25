@@ -111,7 +111,7 @@ impl DoorLifecycle {
         self.target_use
             .revalidate()
             .map_err(|error| error.to_string())?;
-        if journal != self.parts.journal_root {
+        if journal != self.options.journal_root {
             return Err("paired door is bound to a different journal".into());
         }
         Ok(())
@@ -130,7 +130,7 @@ impl DoorLifecycle {
                 any(target_os = "linux", target_os = "macos", windows)
             ))]
             self.loopback_carriers.request_stop();
-            self.parts.relay_admissions.clear_door_port();
+            self.options.relay_admissions.clear_door_port();
             self.retire_listener().await;
             self.loopback_carriers.stop_and_join().await;
             self.check_recovery_root(journal)
@@ -199,7 +199,7 @@ impl DoorLifecycle {
         check()?;
         self.loopback_carriers.resume()?;
         self.recovery_paused.store(false, Ordering::Release);
-        let mut options = self.parts.to_options();
+        let mut options = self.options.clone();
         options.port = port;
         let started =
             super::start_with_carriers(options, Arc::clone(&self.loopback_carriers)).await;

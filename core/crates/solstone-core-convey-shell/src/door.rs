@@ -202,6 +202,9 @@ impl PairingAdmission {
     }
 }
 
+/// The lifecycle keeps these and starts every listener from a clone, so the
+/// counters, authorization watcher and relay admissions stay shared.
+#[derive(Clone)]
 pub(super) struct DoorStartOptions {
     pub journal_root: std::path::PathBuf,
     pub port: u16,
@@ -268,7 +271,7 @@ type Retirement = Pin<Box<dyn Future<Output = ()> + Send>>;
 /// the process.
 pub(super) struct DoorLifecycle {
     retiring: AsyncMutex<Option<Retirement>>,
-    parts: DoorStartParts,
+    options: DoorStartOptions,
     running: Mutex<Option<DoorStart>>,
     stopped: AtomicBool,
     recovery_paused: AtomicBool,
@@ -277,51 +280,6 @@ pub(super) struct DoorLifecycle {
     target_use: solstone_core_journal_io::whole_journal_restore::TargetUseOwner,
     rebinding: AsyncMutex<()>,
     local_network_change: AsyncMutex<()>,
-}
-
-struct DoorStartParts {
-    journal_root: PathBuf,
-    port: u16,
-    network_ipv4: Option<Ipv4Addr>,
-    handshake_timeout: Duration,
-    stream_stall_timeout: Duration,
-    router: Router,
-    carrier_loop_iterations: Arc<AtomicU64>,
-    handshake_authorization_read_ticks: Arc<AtomicU64>,
-    authorization_sender: watch::Sender<DeviceDoorAuthorization>,
-    relay_admissions: Arc<RelayAdmissionRegistry>,
-}
-
-impl DoorStartParts {
-    fn from_options(options: DoorStartOptions) -> Self {
-        Self {
-            journal_root: options.journal_root,
-            port: options.port,
-            network_ipv4: options.network_ipv4,
-            handshake_timeout: options.handshake_timeout,
-            stream_stall_timeout: options.stream_stall_timeout,
-            router: options.router,
-            carrier_loop_iterations: options.carrier_loop_iterations,
-            handshake_authorization_read_ticks: options.handshake_authorization_read_ticks,
-            authorization_sender: options.authorization_sender,
-            relay_admissions: options.relay_admissions,
-        }
-    }
-
-    fn to_options(&self) -> DoorStartOptions {
-        DoorStartOptions {
-            journal_root: self.journal_root.clone(),
-            port: self.port,
-            network_ipv4: self.network_ipv4,
-            handshake_timeout: self.handshake_timeout,
-            stream_stall_timeout: self.stream_stall_timeout,
-            router: self.router.clone(),
-            carrier_loop_iterations: self.carrier_loop_iterations.clone(),
-            handshake_authorization_read_ticks: self.handshake_authorization_read_ticks.clone(),
-            authorization_sender: self.authorization_sender.clone(),
-            relay_admissions: self.relay_admissions.clone(),
-        }
-    }
 }
 
 impl DoorLifecycle {
@@ -360,7 +318,7 @@ impl DoorLifecycle {
             options.router = options.router.layer(Extension(door.clone()));
             Self {
                 retiring: Default::default(),
-                parts: DoorStartParts::from_options(options),
+                options,
                 running: Mutex::new(None),
                 stopped: AtomicBool::new(false),
                 recovery_paused: AtomicBool::new(false),
@@ -407,7 +365,7 @@ impl DoorLifecycle {
     }
 
     pub(crate) fn journal_root(&self) -> &std::path::Path {
-        &self.parts.journal_root
+        &self.options.journal_root
     }
 
     /// `Some(true)` when bound past loopback, `Some(false)` on loopback alone.
@@ -452,12 +410,12 @@ impl DoorLifecycle {
             return false;
         };
         self.retire_listener().await;
-        self.parts.relay_admissions.clear_door_port();
+        self.options.relay_admissions.clear_door_port();
         if !self.finish_rebind_drain().await {
             return false;
         }
         let started =
-            start_with_carriers(self.parts.to_options(), Arc::clone(&self.loopback_carriers)).await;
+            start_with_carriers(self.options.clone(), Arc::clone(&self.loopback_carriers)).await;
         let ok = self.install_started(started).await;
         match self.clone_outcome() {
             Some(DoorOutcome::Bound(address)) => {
@@ -497,7 +455,7 @@ impl DoorLifecycle {
             return false;
         }
         let started =
-            start_with_carriers(self.parts.to_options(), Arc::clone(&self.loopback_carriers)).await;
+            start_with_carriers(self.options.clone(), Arc::clone(&self.loopback_carriers)).await;
         self.install_started(started).await
     }
 
@@ -519,7 +477,7 @@ impl DoorLifecycle {
             if self.stopped.load(Ordering::Acquire) || self.recovery_paused.load(Ordering::Acquire)
             {
                 self.loopback_carriers.request_stop();
-                self.parts.relay_admissions.clear_door_port();
+                self.options.relay_admissions.clear_door_port();
                 (false, Some(started))
             } else if running
                 .as_ref()
@@ -531,9 +489,9 @@ impl DoorLifecycle {
                 if ok || running.is_none() {
                     if let DoorOutcome::Bound(address) = &started.outcome {
                         self.selected_port.store(address.port(), Ordering::Release);
-                        self.parts.relay_admissions.set_door_port(address.port());
+                        self.options.relay_admissions.set_door_port(address.port());
                     } else {
-                        self.parts.relay_admissions.clear_door_port();
+                        self.options.relay_admissions.clear_door_port();
                     }
                     (ok, running.replace(started))
                 } else {
@@ -571,11 +529,11 @@ impl DoorLifecycle {
             },
             Some(DoorOutcome::BindFailed { port, .. }) => DirectDoorOutcome::BindFailed { port },
             Some(DoorOutcome::Withheld(_)) | None => DirectDoorOutcome::Withheld {
-                port: self.parts.port,
+                port: self.options.port,
             },
         };
-        let generation = peek_direct_door_generation(&self.parts.journal_root)?;
-        publish_direct_door(&self.parts.journal_root, generation, outcome)
+        let generation = peek_direct_door_generation(&self.options.journal_root)?;
+        publish_direct_door(&self.options.journal_root, generation, outcome)
     }
 
     pub(super) fn clone_outcome(&self) -> Option<DoorOutcome> {
@@ -645,7 +603,7 @@ impl DoorLifecycle {
         if let Some(current) = running.as_ref() {
             current.abort();
         }
-        self.parts.relay_admissions.clear_door_port();
+        self.options.relay_admissions.clear_door_port();
     }
 }
 
