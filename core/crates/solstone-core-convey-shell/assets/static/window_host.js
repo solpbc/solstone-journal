@@ -60,7 +60,7 @@
     if (!links.length) return;
     const link = links[asked - 1];
     asked = null;
-    if (link && !document.body.classList.contains('has-managed-dialog') && !openedOverPage()) link.click();
+    if (link && !openedOverPage()) link.click();
   }
   function menuDrawn() {
     if (!words) return;
@@ -81,8 +81,9 @@
   // page while the key is handled, so a press that changed nothing was of no use.
   // The browser closes its own dialogs afterwards, and a field keeps the key.
   let watching = null;
+  let changed = false;
   function openedOverPage() {
-    if (document.fullscreenElement) return true;
+    if (document.fullscreenElement || document.body.classList.contains('has-managed-dialog')) return true;
     return ['dialog[open]', ':popover-open'].some(open => {
       try { return document.querySelector(open) !== null; } catch (_) { return false; }
     });
@@ -93,27 +94,28 @@
     watching = null;
     if (event.key !== 'Escape' || event.repeat || event.isComposing || openedOverPage()
         || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
-    watching = new MutationObserver(() => {});
+    // The browser hands changes over between two listeners, so most come here.
+    // Only what the last one changed is still to be taken in `unused`.
+    changed = false;
+    watching = new MutationObserver(() => { changed = true; });
     watching.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
     // Added during the press, so it comes after every other listener.
     window.addEventListener('keydown', unused);
   }
   function unused(event) {
     window.removeEventListener('keydown', unused);
-    const changes = watching?.takeRecords() ?? [];
+    if (watching?.takeRecords().length) changed = true;
     watching?.disconnect();
     watching = null;
-    if (event.key === 'Escape' && !event.defaultPrevented && !changes.length) send(words.escape);
+    if (event.key === 'Escape' && !event.defaultPrevented && !changed) send(words.escape);
   }
 
   if (words && window.top === window && window.solstoneJournalHost) {
     window.addEventListener(words.event, event => {
       const said = event.detail;
       if (said?.version !== words.messageVersion) return;
-      if ('strip' in said) {
-        window.solWindowRoom(said);
-        paintStrip();
-      }
+      // The room itself is set in shell.html, which hears this first.
+      if ('strip' in said) paintStrip();
       if (Number.isInteger(said.open) && said.open >= 1 && said.open <= words.menuMax) {
         asked = said.open;
         openAsked();

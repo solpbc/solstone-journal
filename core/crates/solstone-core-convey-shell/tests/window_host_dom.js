@@ -16,6 +16,9 @@ const contract = JSON.parse(fs.readFileSync(
   path.join(__dirname, '../../../../contracts/journal-web-host/window-host-contract.json'), 'utf8'
 ));
 const source = fs.readFileSync(path.join(crateDir, 'assets/static/window_host.js'), 'utf8');
+const head = [...fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8')
+  .matchAll(/<script>([\s\S]*?)<\/script>/g)].map(found => found[1]).filter(text => text.includes('window.solWindowRoom ='));
+assert.strictEqual(head.length, 1, 'the page sets the room in one script of its own');
 
 function target(extra) {
   const listeners = [];
@@ -31,8 +34,8 @@ function target(extra) {
   });
 }
 
-function page({ types = [contract.menu, contract.escape], names = [], host = true } = {}) {
-  const p = { sent: [], pressed: [], rooms: [], covered: false, dialog: false, nativeDialog: false, changes: [], links: [] };
+function page({ types = [contract.menu, contract.escape], names = [], host = true, room, early } = {}) {
+  const p = { sent: [], pressed: [], room: {}, covered: false, dialog: false, nativeDialog: false, links: [] };
   p.draw = list => {
     p.links = list.map(name => ({
       dataset: { appName: name },
@@ -42,7 +45,11 @@ function page({ types = [contract.menu, contract.escape], names = [], host = tru
   };
   p.draw(names);
   const document = {
-    documentElement: { hasAttribute: name => name === 'data-dashboard-covered' && p.covered },
+    documentElement: {
+      hasAttribute: name => name === 'data-dashboard-covered' && p.covered,
+      toggleAttribute: (name, on) => { p.room[name] = on; },
+      style: { setProperty: (name, value) => { p.room[name] = value; } }
+    },
     body: { classList: { contains: name => name === 'has-managed-dialog' && p.dialog } },
     fullscreenElement: null,
     getElementById: () => null,
@@ -54,32 +61,46 @@ function page({ types = [contract.menu, contract.escape], names = [], host = tru
   };
   const window = target({
     solstoneWindowContract: contract,
-    solDashboardHost: { onScreen: true },
-    solWindowRoom: room => p.rooms.push(room)
+    solDashboardHost: { onScreen: true }
   });
   window.top = window;
   if (host) {
     window.solstoneJournalHost = {
-      version: contract.version, types, send: message => { p.sent.push(message); return Promise.resolve({}); }
+      version: contract.version, types, send: message => { p.sent.push(message); return Promise.resolve({}); },
+      [contract.property]: room
     };
   }
+  // As a browser does it: a change reaches the callback between two listeners,
+  // and is gone from takeRecords() by the time the next one runs.
+  const watching = new Set();
   class MutationObserver {
-    observe() {}
-    disconnect() {}
-    takeRecords() { return p.changes; }
+    constructor(callback) { this.callback = callback; this.records = []; }
+    observe() { watching.add(this); }
+    disconnect() { watching.delete(this); this.records = []; }
+    takeRecords() { return this.records.splice(0); }
   }
-  vm.runInNewContext(source, { window, document, MutationObserver, HTMLCanvasElement: class {}, Promise, Object, Array, Number, JSON, Math });
+  const change = () => { for (const each of watching) each.records.push({}); };
+  const deliver = () => {
+    for (const each of watching) if (each.records.length) each.callback(each.takeRecords(), each);
+  };
   p.window = window;
   p.says = detail => window.heard(contract.event, { detail: { version: contract.messageVersion, ...detail } });
+  const context = vm.createContext({
+    window, document, MutationObserver, HTMLCanvasElement: class {}, Promise, Object, Array, Number, JSON, Math
+  });
+  vm.runInContext(head[0], context);
+  if (early) p.says(early);
+  vm.runInContext(source, context);
   // One press of a key: down through the window, what the page does, back up.
   p.press = (options = {}) => {
     const event = {
       key: 'Escape', defaultPrevented: false, isComposing: false, repeat: false,
       target: { closest: () => (options.field ? {} : null) }, ...options.event
     };
-    p.changes = [];
     window.heard('keydown', event, true);
     options.page?.(event);
+    if (options.changes) change();
+    if (options.changes !== 'last') deliver();
     if (!options.stopped) window.heard('keydown', event);
   };
   p.of = type => p.sent.filter(message => message.type === type);
@@ -151,27 +172,39 @@ const cases = {
     }
   },
   'room is taken from the app, and only in words this page knows'() {
-    const p = page({ names: MANY });
-    p.says({ strip: 32, start: 0, end: 32 });
+    const sizes = p => ['strip', 'start', 'end'].map(side => p.room[`--window-${side}`]);
+    const version = contract.messageVersion;
+    const p = page({ names: MANY, room: { version, strip: 32, start: 34, end: 0 } });
+    assert.deepStrictEqual(sizes(p), ['32px', '34px', '0px']);
+    assert.strictEqual(p.room['data-window-top'], true);
     p.says({ open: 1 });
     p.window.heard(contract.event, { detail: { version: 99, strip: 50, open: 2 } });
     p.window.heard(contract.event, {});
-    assert.strictEqual(p.rooms.length, 1);
+    assert.deepStrictEqual(sizes(p), ['32px', '34px', '0px']);
     assert.deepStrictEqual(p.pressed, ['home']);
+    p.says({ strip: 0, start: 0, end: 0 });
+    assert.strictEqual(p.room['data-window-top'], false);
+    // Before a PIN only the page's head is there to hear it.
+    const locked = page({ room: { version, strip: 32, start: 0, end: 32 }, early: { strip: 40, start: 0, end: 40 } });
+    assert.deepStrictEqual(sizes(locked), ['40px', '0px', '40px']);
   },
   'Escape is told only when the page had no use for it'() {
     const p = page();
     const told = () => p.of(contract.escape).length;
-    p.press({ page: () => { p.changes = [{}]; } });
+    p.press({ changes: true });
+    p.press({ changes: 'last' });
     p.press({ page: event => { event.defaultPrevented = true; } });
     p.press({ stopped: true });
     p.press({ field: true });
     p.press({ event: { isComposing: true } });
     p.press({ event: { repeat: true } });
     p.press({ event: { key: 'Enter' } });
-    p.nativeDialog = true;
-    p.press();
-    p.nativeDialog = false;
+    // A dialog that is open keeps the key, also one too busy to close.
+    for (const kind of ['nativeDialog', 'dialog']) {
+      p[kind] = true;
+      p.press();
+      p[kind] = false;
+    }
     assert.strictEqual(told(), 0);
     p.press();
     assert.strictEqual(told(), 1);
@@ -187,7 +220,7 @@ const cases = {
     plain.window.solWindowHost.menuDrawn();
     plain.says({ open: 1, strip: 32 });
     plain.press();
-    assert.deepStrictEqual([plain.sent, plain.pressed, plain.rooms], [[], [], []]);
+    assert.deepStrictEqual([plain.sent, plain.pressed, plain.room], [[], [], {}]);
   }
 };
 

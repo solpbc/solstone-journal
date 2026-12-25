@@ -325,9 +325,10 @@
     // A desktop app draws its own window buttons over this page. It says how
     // tall its empty strip is and how far down the buttons reach at each side,
     // and the page keeps clear of them (app.css, window_host.js). It is read
-    // here so that nothing moves after the first paint, before a PIN too.
+    // and followed here so that nothing moves after the first paint, and so that
+    // a change is heard before a PIN, when window_host.js isn't loaded yet.
     window.solWindowRoom = function (state) {
-      if (!state || state.version !== 1) return;
+      if (!state || state.version !== 1 || !('strip' in state)) return;
       var root = document.documentElement;
       var room = ['strip', 'start', 'end'].map(function (side) {
         var size = Number(state[side]);
@@ -340,6 +341,7 @@
     };
     if (window.top === window && window.solstoneJournalHost) {
       window.solWindowRoom(window.solstoneJournalHost.window);
+      window.addEventListener('solstone-journal-window', function (event) { window.solWindowRoom(event.detail); });
     }
   </script>
   <style>

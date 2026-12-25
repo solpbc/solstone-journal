@@ -940,6 +940,8 @@ input:checked + .slider:before {
   top: 0;
   width: 100%;
   height: 100%;
+  box-sizing: border-box;
+  padding-top: var(--window-top, 0px);
   overflow-y: auto;
   overscroll-behavior: contain;
   background: color-mix(in srgb, var(--surface-dark) 50%, transparent);
