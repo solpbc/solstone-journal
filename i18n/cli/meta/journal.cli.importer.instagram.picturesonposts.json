@@ -1,6 +1,6 @@
 {
   "description": "Instagram export import and review.",
-  "context": "Shown when reviewing an Instagram export or alongside an imported entry.",
+  "context": "Shown when reviewing an Instagram export that has pictures in its chats. journal.cli.importer.facebook.picturechoicechats (\"pictures in this export\") labels the choice. picturesonposts and picturesinchats are two of its answers. The small copies are of the pictures, not of the posts, stories or chats.",
   "bundles": [
     "journal-cli"
   ],

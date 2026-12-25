@@ -1,12 +1,12 @@
 {
   "description": "Review of a single WhatsApp export.",
-  "context": "Shown before importing one chat. A value can be a count, a chat title or a time zone.",
+  "context": "Shown before importing one chat. An earlier import may have brought the same chat in as plain text, which kept no send times. The question labels a choice; the answers are \"no, a separate chat\" and \"yes, the same chat as\" each earlier import. After a yes, the matching messages are not brought in again.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "d9b7acfd815a9fe94fb8fa268c7a3df327a7852b7b559012d14b53d9a9a90eb5",
+  "source_revision": "101665314506eaf70cfec75a9b84dc6f06a7730478abe6b5ef20482ba29ef0a2",
   "max_length": 140,
   "risk": "routine",
   "auto_merge": true,

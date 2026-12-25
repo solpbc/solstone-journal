@@ -27172,7 +27172,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666163742e73696e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666f6f7465722e6564697473 = edições em uma publicação ou artigo que já está no seu diário atualizam o item aqui. itens excluídos ou desfeitos no Bluesky ou no servidor da sua conta continuam no seu diário depois de importados.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666f6f7465722e7472617368 = para excluir um post, um artigo ou uma ação do seu diário, abra o item no dia dele na visualização lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e666f6f7465722e7472617368 = para excluir uma publicação, um artigo ou uma ação do seu diário, abra o item no dia dele na visualização lembranças e mova para a lixeira. itens excluídos não voltam numa sincronização futura.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e6b696e642e61727469636c65 = artigos do Standard.site
 
@@ -27273,9 +27273,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = conectada e em dia. esta conta tem 0 item correspondente até agora.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
-    [one] não foi possível obter { $count } anexo de mídia do servidor da conta. o post dele continua no seu diário.
-    [many] não foi possível obter { $count } de anexos de mídia do servidor da conta. os posts deles continuam no seu diário.
-   *[other] não foi possível obter { $count } anexos de mídia do servidor da conta. os posts deles continuam no seu diário.
+    [one] não foi possível obter { $count } anexo de mídia do servidor da conta. a publicação correspondente continua no seu diário.
+    [many] não foi possível obter { $count } de anexos de mídia do servidor da conta. as publicações correspondentes continuam no seu diário.
+   *[other] não foi possível obter { $count } anexos de mídia do servidor da conta. as publicações correspondentes continuam no seu diário.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e70656e64696e672e636f756e74 = { $i18nCategory ->

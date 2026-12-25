@@ -1,12 +1,12 @@
 {
   "description": "Review of a single WhatsApp export.",
-  "context": "Shown before importing one chat. A value can be a count, a chat title or a time zone.",
+  "context": "Shown before importing one chat, when some of its dates only make sense with the day first and others only with the month first. \"order\" is the order of day and month inside a date, not the sequence of the messages. The owner chooses under journal.cli.importer.whatsapp.dates.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "3d08591fc37379e0c579c57a72afad7d3ba1fb4a11832182dd2c1464a49f5c08",
+  "source_revision": "e27fe8569109c0c3780be32b3bf38d1e0aa8bdb83c52976f024e128a0f577ae9",
   "max_length": 140,
   "risk": "routine",
   "auto_merge": true,

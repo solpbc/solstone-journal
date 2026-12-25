@@ -6538,9 +6538,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64 = ¿ya tra
 
 m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = elige un chat exportado desde WhatsApp como archivo de texto o un ZIP con un solo chat.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = ¿es el mismo chat que trajiste como texto? los mensajes que coincidan conservarán la hora en que los trajiste.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = ¿es el mismo chat que trajiste como texto? si es así, los mensajes que coincidan se quedarán donde están, sin su hora original de envío.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = no todas las fechas siguen el mismo orden. elige un orden. las fechas que no coincidan con ese orden quedarán fuera.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = algunas fechas empiezan por el día y otras por el mes. elige un orden para todas. los mensajes con fechas que no coincidan con ese orden quedarán fuera.
 
 m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = avisos del chat que quedaron fuera: { $value }
 

@@ -6538,9 +6538,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64 = as-tu d�
 
 m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = choisis une discussion exportée de WhatsApp en fichier texte ou un ZIP contenant une seule discussion.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = est-ce la même discussion que tu as importée en texte ? les messages identiques garderont l’heure à laquelle tu les as importés.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = est-ce la même discussion que tu as importée en texte ? si oui, les messages identiques resteront là où ils sont, sans leur heure d’envoi d’origine.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = les dates ne suivent pas toutes le même ordre. choisis-en un : celles qui n’y correspondent pas seront laissées de côté.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = certaines dates commencent par le jour, d’autres par le mois. choisis un seul ordre pour toutes. les messages dont la date n’y correspond pas seront laissés de côté.
 
 m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = avis de discussion laissés de côté : { $value }
 

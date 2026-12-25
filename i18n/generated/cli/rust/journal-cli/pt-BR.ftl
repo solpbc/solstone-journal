@@ -6538,9 +6538,9 @@ m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64 = você j�
 
 m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = escolha uma conversa exportada do WhatsApp em arquivo de texto ou um ZIP com uma conversa.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = esta é a mesma conversa que você importou como texto? as mensagens correspondentes vão ficar no horário em que você as importou.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = esta é a mesma conversa que você importou como texto? se for, as mensagens correspondentes vão ficar onde estão, sem o horário original de envio.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = nem todas as datas seguem a mesma ordem. escolha uma ordem para usar. as datas que não se encaixarem nela serão deixadas de fora.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = algumas datas começam pelo dia e outras, pelo mês. escolha uma ordem para todas. as mensagens com datas que não se encaixarem nela serão deixadas de fora.
 
 m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = avisos da conversa deixados de fora: { $value }
 
