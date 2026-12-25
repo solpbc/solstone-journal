@@ -544,7 +544,7 @@ function createHarness(options = {}) {
   const navigator = { userAgent: options.userAgent || 'Mozilla/5.0 (X11; Linux x86_64)', ...options.navigator };
   const windowListeners = new Set();
   const fire = (name, listeners = windowListeners) => { for (const entry of [...listeners]) if (entry[0] === name) entry[1]({ type: name }); };
-  const window = { createViewReady: () => () => {},
+  const window = {
     crypto: require('crypto').webcrypto,
     document,
     console,
@@ -664,7 +664,11 @@ function createHarness(options = {}) {
   const source = fs.readFileSync(path.join(crateDir, 'assets', 'backup.js'), 'utf8');
   vm.runInContext(fs.readFileSync(path.join(crateDir, 'assets', 'backup-status.js'), 'utf8'), context, { filename: 'backup-status.js' });
   vm.runInContext(source, context, { filename: 'backup.js' });
+  const told = [];
+  window.SolViews.mount('backup', { location: { pathname: '/app/backup/', search: '', hash: '' }, reportReady: (state) => told.push(state) });
   return {
+    told,
+    fire,
     ...elements,
     document,
     calls,
@@ -700,8 +704,8 @@ function createHarness(options = {}) {
     noticed,
     subscriptions() { return eventListeners.size + connectionListeners.size; },
     detach() {
+      window.SolViews.dispose();
       elements.root.parentElement = null;
-      document.dispatchEvent(event('workspace:mounted'));
     },
     clearCalls() { calls.splice(0); },
     async runTimer(delay) {
@@ -2791,6 +2795,61 @@ asyncCase('saving a key downloads its bytes without using the clipboard or confi
   assert.strictEqual(h.calls.length, 0, 'saving does not confirm recovery possession');
   await h.runTimer(1000);
   await assert.rejects(fetch(download.url));
+  h.detach();
+});
+
+asyncCase('leaving takes the shown key and what was typed with it, and a late answer brings none of it back', async () => {
+  const h = await keyHarness();
+  const blocks = () => h.root.querySelectorAll('[data-recovery-block]').length;
+  const fields = ['secret_access_key', 'account_key', 'teardown_confirm', 'recovery_key']
+    .map((name) => h.root.querySelector(`[name="${name}"]`)).filter(Boolean);
+  assert.ok(fields.length);
+  fields.forEach((field) => { field.value = 'typed here'; });
+  assert.ok(blocks());
+  h.detach();
+  assert.deepStrictEqual([blocks(), fields.map((field) => field.value).join('')], [0, '']);
+
+  // The key is on its way when the owner leaves.
+  let answer;
+  const late = createHarness({ respond(call) {
+    if (call.url === '/app/backup/keys/generate') return new Promise((resolve) => { answer = resolve; });
+    return undefined;
+  } });
+  await ready(late);
+  const panel = () => late.root.querySelectorAll('[data-backup-panel]').find((item) => !item.hidden)?.getAttribute('data-backup-panel');
+  click(late.generateKey);
+  await settle();
+  const before = panel();
+  late.detach();
+  answer(response({ recovery_key_display: 'test key words' }));
+  await settle(32);
+  assert.deepStrictEqual([late.root.querySelectorAll('[data-recovery-block]').length, panel()], [0, before]);
+});
+
+asyncCase('a page the browser may bring back whole has no key on it', async () => {
+  const h = await keyHarness();
+  h.fire('pagehide');
+  assert.strictEqual(h.root.querySelectorAll('[data-recovery-block]').length, 0);
+  assert.strictEqual(h.root.querySelector('[data-backup-panel="display"]').hidden, true);
+  h.detach();
+});
+
+asyncCase('the view says when it has drawn, and again once a failed first read has been made up for', async () => {
+  const drawn = createHarness({ realtime: true });
+  await ready(drawn);
+  assert.deepStrictEqual(drawn.told, ['content']);
+  drawn.detach();
+  let down = true;
+  const h = createHarness({ realtime: true, respond(call) {
+    return down && call.url === '/app/backup/status' ? response({ error: 'down' }, 500) : undefined;
+  } });
+  await ready(h);
+  assert.deepStrictEqual(h.told, ['error']);
+  down = false;
+  h.connection(false);
+  h.connection(true);
+  await settle(32);
+  assert.deepStrictEqual(h.told, ['error', 'content']);
   h.detach();
 });
 

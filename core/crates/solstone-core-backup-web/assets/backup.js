@@ -1,8 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+// Backup on the view contract (static/views.js). The script only registers the
+// view, which always opens at its status: it keeps no place, so a shown key, a
+// typed credential and an open confirmation end with it. What the owner started
+// goes on without it. Its changes are the page's own, and tell of their end
+// wherever the owner is by then.
 (function () {
-  const reportBackupReady = window.createViewReady('backup');
+  window.SolViews.register('backup', { mount: mountBackup, rereadsOnReconnect: true });
+
+  function mountBackup(ctx) {
   const page = window.SolWrites.page();
 
   const BACKUP_COPY = {
@@ -2486,6 +2493,7 @@
       if (window.logError) window.logError(error, { context: 'backup offload initial status failed' });
       if (workspaceCurrent()) offloadMissed(error);
     });
+    ctx.ready('content');
   }
 
   function refreshChangedStatus() {
@@ -2513,11 +2521,10 @@
     stopPolling();
     stopDoubtPoll?.();
     dropShownKey();
-    document.removeEventListener?.('workspace:mounted', workspaceMounted);
-  }
-
-  function workspaceMounted() {
-    if (!workspaceCurrent()) disposeRealtime();
+    // A change that is still out keeps this markup, but not what was typed in it.
+    for (const input of root.querySelectorAll('input,textarea')) input.value = '';
+    destinationSaved = null;
+    existingBackup = null;
   }
 
   function wireRealtime() {
@@ -2565,9 +2572,9 @@
       return returnOwed || (statusRead && statusRead !== readAtRest) ? undefined : refreshChangedStatus();
     }));
     realtimeCleanup.push(page.onReturn(checkShownKey));
-    window.addEventListener('sol-dashboard-pin-needed', coverKey);
-    realtimeCleanup.push(() => window.removeEventListener('sol-dashboard-pin-needed', coverKey));
-    document.addEventListener('workspace:mounted', workspaceMounted);
+    ctx.on(window, 'sol-dashboard-pin-needed', coverKey);
+    // The browser can bring this page back whole.
+    ctx.on(window, 'pagehide', () => { if (keyStatus) showPanel(initialPanel()); });
   }
 
   function applyOffloadPayload(payload) {
@@ -3717,17 +3724,14 @@
       if (workspaceCurrent()) {
         // The summary says so, with what to do about it.
         root.querySelector('[data-backup-loading]').hidden = true;
-        reportBackupReady('error');
+        ctx.ready('error');
       }
       return;
     }
     revealInitialStatus();
-    reportBackupReady('content');
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bind);
-  } else {
-    bind();
+  bind();
+  return { dispose: disposeRealtime };
   }
 })();
