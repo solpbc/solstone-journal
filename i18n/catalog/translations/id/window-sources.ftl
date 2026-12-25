@@ -2511,8 +2511,6 @@ journal.window.sources.photos.attention.restricted = akses foto di { $device } d
 
 journal.window.sources.photos.attention.restricted.nodevice = akses foto di salah satu perangkat Anda dinonaktifkan oleh pembatasan perangkat, sehingga tidak ada foto baru yang masuk dari perangkat itu. foto yang sudah ada di jurnal Anda tetap tersimpan.
 
-journal.window.sources.photos.boundary.stays = foto yang sudah ada di jurnal Anda tetap tersimpan jika Anda menghapusnya dari Foto.
-
 journal.window.sources.photos.bringing.heading = memasukkan foto yang Anda pilih
 
 journal.window.sources.photos.bringing.honesty = foto sampai ke jurnal Anda selama aplikasi solstone terbuka, jadi kumpulan besar masuk saat Anda membuka aplikasi.

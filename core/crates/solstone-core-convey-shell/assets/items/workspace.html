@@ -285,6 +285,10 @@
     margin-bottom: 14px;
     border-bottom: 1px solid var(--hairline);
   }
+  /* Without this a long unbroken name pushes the title past the card. */
+  .items-reader-heading {
+    min-width: 0;
+  }
   .items-reader-title {
     margin: 0 0 6px;
     font-size: 1.25rem;
@@ -299,6 +303,7 @@
     gap: 6px 10px;
     font-size: 0.84rem;
     color: var(--ink-soft);
+    overflow-wrap: anywhere;
   }
   .items-reader-actions {
     display: flex;
@@ -512,6 +517,17 @@
     max-height: 520px;
     object-fit: contain;
     display: block;
+  }
+  .items-caption-text {
+    max-width: 68ch;
+    margin: 0 0 14px;
+    font-size: 0.96rem;
+    line-height: 1.62;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .items-prose + .items-caption-label {
+    margin-top: 16px;
   }
   .items-caption-label {
     font-size: 0.78rem;

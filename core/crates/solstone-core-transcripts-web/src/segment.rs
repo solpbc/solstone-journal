@@ -42,7 +42,8 @@ use solstone_core_transcripts::POSSIBLE_SPEAKER_CHANGE_WITHIN_SENTENCE;
 
 use crate::day::valid_day;
 use crate::segment_media::{
-    SegmentMedia, discover, is_imported_image_original, markdown_files, markdown_only,
+    SegmentMedia, discover, imported_photo_stream, is_imported_image_original, markdown_files,
+    markdown_only,
 };
 use crate::segment_speakers::{embedding_ids, load, statement_ordinals};
 use crate::{AppState, legacy_error_response};
@@ -271,7 +272,7 @@ fn prepare_segment_localized_with(
                 .map(|s| s.to_string())
         })
         .collect();
-    let mut media = discover(&dir, markdown_only, &unclaimed_image_names);
+    let mut media = discover(root, stream, &dir, markdown_only, &unclaimed_image_names);
     let mut files = fs::read_dir(&dir)
         .map_err(|error| {
             legacy_error_response(
@@ -1183,10 +1184,7 @@ fn imported_image_entry(
     context: &SegmentContext<'_>,
     files: &[std::path::PathBuf],
 ) -> bool {
-    let is_photo_stream = context.stream == "import.image"
-        || context.stream == "photos"
-        || solstone_core_segment::is_photos_stream(context.root, context.stream);
-    if !is_photo_stream {
+    if !imported_photo_stream(context.root, context.stream) {
         return false;
     }
     let Some(raw) = files.iter().find(|path| {
@@ -5568,6 +5566,10 @@ mod tests {
             jiff::Timestamp::now(),
         )
         .unwrap();
+        // One picture, counted once: not also a screen still to be read.
+        assert!(value["data_state"].get("screen").is_none());
+        assert_eq!(value["media_sizes"]["screen"], 0);
+        assert!(value["media_sizes"]["image"].as_u64().unwrap() > 0);
         let chunks = value["chunks"].as_array().unwrap();
         assert_eq!(chunks.len(), 1);
         assert_eq!(chunks[0]["photo"]["source_kind"], "photos");

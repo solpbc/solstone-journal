@@ -2497,8 +2497,6 @@ journal.window.sources.photos.attention.restricted = o acesso às fotos em { $de
 
 journal.window.sources.photos.attention.restricted.nodevice = o acesso às fotos em um dos seus dispositivos está desativado por uma restrição do dispositivo, por isso nenhuma foto nova chega dele. as fotos que já estão no seu diário continuam lá.
 
-journal.window.sources.photos.boundary.stays = uma foto que já está no seu diário continua lá se você a excluir do app Fotos.
-
 journal.window.sources.photos.bringing.heading = importando as fotos que você escolheu
 
 journal.window.sources.photos.bringing.honesty = as fotos chegam ao seu diário enquanto o app solstone está aberto, por isso conjuntos grandes vão chegando conforme você abre o app.

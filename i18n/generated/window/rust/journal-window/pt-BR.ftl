@@ -17432,7 +17432,11 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = abri
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e70686f746f2e646179 = abrir este dia
 
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e70686f746f2e74657874 = text in the photo
+
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = texto nesta captura de tela
+
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e736d616c6c2e636f7079 = small copy
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = este item é grande, então só a primeira parte é mostrada aqui. abra-o na visualização lembranças para ver o resto.
 
@@ -27278,6 +27282,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = conectada e em dia. esta conta tem 0 item correspondente até agora.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6661696c696e672e636f756e74 = { $i18nCategory ->
+    [one] couldn't bring in { $count } picture or video. your journal keeps trying.
+   *[other] couldn't bring in { $count } pictures or videos. your journal keeps trying.
+}
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
     [one] não foi possível obter { $count } anexo de mídia do servidor da conta. a publicação correspondente continua no seu diário.
     [many] não foi possível obter { $count } de anexos de mídia do servidor da conta. as publicações correspondentes continuam no seu diário.
@@ -27470,7 +27479,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c61626
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572 = dispositivo
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = cada dispositivo mostra só as fontes que compartilhou.
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = each device shows only the sources it has shared. change what a device shares in the solstone app on it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6d6163 = altere o que é compartilhado no app solstone no seu mac.
 
@@ -29002,6 +29011,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = uma foto que já está no seu diário continua lá se você a excluir desta pasta.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from this folder, only the small copy is left.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = os outros arquivos desta pasta continuam entrando no seu diário como antes.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = isto para de importar fotos desta pasta para o seu diário e apaga os detalhes analisados das fotos e as configurações dela.
@@ -29370,7 +29381,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = o acesso às fotos em um dos seus dispositivos está desativado por uma restrição do dispositivo, por isso nenhuma foto nova chega dele. as fotos que já estão no seu diário continuam lá.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = uma foto que já está no seu diário continua lá se você a excluir do app Fotos.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from Photos, only the small copy is left.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = importando as fotos que você escolheu
 
@@ -29735,12 +29746,18 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7265636569766564 = cópias que seu diário recebeu das datas escolhidas
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] esta foto sai do seu diário agora e espera na lixeira até ser apagada. você pode recuperar a foto até lá. isto move a foto, a análise dela e a localização, se houver. as atividades feitas a partir dela deixam de incluí-la agora, e os textos gerados do dia e da semana dela saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar a foto. nada é alterado na sua biblioteca de fotos. uma foto excluída não volta numa sincronização futura.
-    [many] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
-   *[other] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
+    [one] it leaves your journal now and waits in the trash, then it's erased. you can recover it until then. nothing changes in your photo library.
+   *[other] they leave your journal now and wait in the trash, then they're erased. you can recover them until then. nothing changes in your photo library.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e636f6e6669726d = mover para a lixeira
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = what else changes
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f72652e626f6479 = { $i18nCategory ->
+    [one] this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. a deleted photo doesn't come back on a later sync.
+   *[other] this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. deleted photos don't come back on a later sync.
+}
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e7469746c65 = { $i18nCategory ->
     [one] mover { $count } foto para a lixeira?

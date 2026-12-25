@@ -11,8 +11,14 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::segment_items::{self, AttachmentInput};
 use solstone_core_journal_io::{AtomicWriteOptions, JsonWriteOptions, LockOptions};
-use solstone_core_oauth::{atproto_client::xrpc_url, ssrf::HttpRequest};
-use std::path::Path;
+use solstone_core_oauth::{
+    atproto_client::xrpc_url,
+    ssrf::{DEFAULT_REQUEST_TIMEOUT, HttpRequest},
+};
+use std::{
+    path::Path,
+    time::{Duration, Instant},
+};
 
 fn blobs(r: &Record) -> Vec<(&'static str, &Value, &Value)> {
     let v = &r.value;
@@ -84,6 +90,11 @@ pub fn descriptors(db: &Connection, segment: &Path, record: &Record) -> Vec<Valu
             } else {
                 "pending"
             }
+        } else if store::attachment_is_failing(db, &id) {
+            "missing"
+        } else if state == "failed" {
+            // It came back wrong, and is asked for again.
+            "pending"
         } else {
             &state
         };
@@ -255,6 +266,17 @@ fn forget(root: &Path, segment: &Path, id: &str) -> Result<()> {
     Ok(())
 }
 
+/// An account host answers a request for a file with the file, or with the
+/// address of the storage that holds it.
+const STORAGE_HOPS: usize = 3;
+/// One check brings in what it can in this time. The rest wait for the next.
+const FETCH_TIME: Duration = Duration::from_secs(10 * 60);
+
+/// Fifteen seconds to be answered, and then a second for each megabyte.
+fn time_for(bytes: usize) -> Duration {
+    DEFAULT_REQUEST_TIMEOUT + Duration::from_secs((bytes / 1_000_000) as u64)
+}
+
 pub(super) fn fetch(
     root: &Path,
     db: &mut Connection,
@@ -262,14 +284,18 @@ pub(super) fn fetch(
     generation: i64,
 ) -> Result<()> {
     let did = &repo.identity.did;
+    // Whatever has failed for a day is asked for once a day, not every hour.
+    // An earlier version kept the last try but not when the failing began (0).
+    let daily = jiff::Timestamp::now().as_second() - 23 * 60 * 60;
     let mut stmt = db.prepare(
         "SELECT media.id, item, media.cid, mime, bytes, day, segment
          FROM media JOIN items ON items.id=media.item
-         WHERE did=? AND held=0 AND state IN ('pending','missing')
-         ORDER BY last_try,media.id LIMIT 64",
+         WHERE did=?1 AND held=0 AND state IN ('pending','missing','failed')
+           AND (failing_since=0 OR last_try-failing_since<86400 OR last_try<=?2)
+         ORDER BY last_try,media.id",
     )?;
     let rows = stmt
-        .query_map([did], |r| {
+        .query_map(params![did, daily], |r| {
             Ok((
                 r.get::<_, String>(0)?,
                 r.get::<_, String>(1)?,
@@ -282,7 +308,11 @@ pub(super) fn fetch(
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     drop(stmt);
+    let started = Instant::now();
     for (id, item, cid, mime, size, day, segment) in rows {
+        if !crate::work_continues() || started.elapsed() >= FETCH_TIME {
+            break;
+        }
         store::fence(db, did, generation)?;
         let stream = format!("{PREFIX}{item}");
         let dir = solstone_core_segment::SegmentDir::resolve(root, &day, &segment, &stream)
@@ -297,13 +327,15 @@ pub(super) fn fetch(
             "com.atproto.sync.getBlob",
             &[("did", did), ("cid", &cid)],
         );
-        let req = HttpRequest::get(url).with_max_body_bytes(size.max(16384));
-        let response = repo.http.send(&req);
+        let req = HttpRequest::get(url)
+            .with_timeout(time_for(size))
+            .with_max_body_bytes(size.max(16384));
+        let response = repo.http.send_following_redirects(&req, STORAGE_HOPS);
         let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         store::fence(&tx, did, generation)?;
         let timestamp = jiff::Timestamp::now().as_second();
         tx.execute(
-            "UPDATE media SET last_try=? WHERE id=?",
+            "UPDATE media SET last_try=?1,failing_since=CASE failing_since WHEN 0 THEN ?1 ELSE failing_since END WHERE id=?2",
             params![timestamp, id],
         )?;
         let Ok(response) = response else {
@@ -393,7 +425,10 @@ pub(super) fn fetch(
             .map_err(|_| Error::Storage)?;
         }
         super::landing::publish(root, &item, &day, &segment, &stream, &[output])?;
-        tx.execute("UPDATE media SET state='received' WHERE id=?", [id])?;
+        tx.execute(
+            "UPDATE media SET state='received',failing_since=0 WHERE id=?",
+            [id],
+        )?;
         tx.commit()?;
     }
     Ok(())

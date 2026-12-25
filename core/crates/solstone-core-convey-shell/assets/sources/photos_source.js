@@ -40,7 +40,7 @@
     const ms = frame.parseIsoMs(item && item.captured_at);
     if (ms !== null) {
       try {
-        const dOpts = { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false };
+        const dOpts = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
         if (timeZone) dOpts.timeZone = timeZone;
         const local = global.JournalI18n.formatDate(ms, dOpts);
         if (local) return local;
@@ -49,8 +49,9 @@
         const day = (parts.find((p) => p.type === 'day') || {}).value || '';
         const hr = (parts.find((p) => p.type === 'hour') || {}).value || '';
         const min = (parts.find((p) => p.type === 'minute') || {}).value || '';
+        const half = (parts.find((p) => p.type === 'dayPeriod') || {}).value || '';
         if (mon && day && hr && min) {
-          return (mon + ' ' + day).toLowerCase() + ' \u00b7 ' + hr + ':' + min;
+          return (mon + ' ' + day).toLowerCase() + ' \u00b7 ' + [hr + ':' + min, half].filter(Boolean).join('\u00a0');
         }
       } catch (_) {
         // fall through
@@ -586,6 +587,15 @@
       state.photosItems = state.photosItems.filter((item) => !gone.includes(photoKey(item)));
     }
 
+    function whatElseChanges(count) {
+      const fold = frame.el(doc, 'details', 'ss-fold');
+      fold.appendChild(frame.text(doc, 'summary', null, t('journal.window.sources.photos.trash.modal.more')));
+      const inner = frame.el(doc, 'div', 'ss-fold-body');
+      inner.appendChild(frame.text(doc, 'p', null, t('journal.window.sources.photos.trash.modal.more.body', [['quantity', count]])));
+      fold.appendChild(inner);
+      return fold;
+    }
+
     function askTrashSelected() {
       if (state.busy) return;
       // The list on screen can start over without one that is still picked.
@@ -601,7 +611,10 @@
           ['quantity', count],
           ['count', frame.formatCount(count)],
         ]),
-        body: t('journal.window.sources.photos.trash.modal.body', [['quantity', count]]),
+        bodyNodes: [
+          frame.text(doc, 'p', null, t('journal.window.sources.photos.trash.modal.body', [['quantity', count]])),
+          whatElseChanges(count),
+        ],
         cancelLabel: t('journal.window.sources.selective.action.cancel'),
         confirmLabel: t('journal.window.sources.photos.trash.modal.confirm'),
         danger: true,
@@ -1548,7 +1561,7 @@
       }
 
       const notes = frame.el(doc, 'div', 'ss-boundary-notes');
-      notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.photos.boundary.stays')));
+      notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.photos.boundary.small.copy')));
       body.appendChild(notes);
 
       const canWiden = snap.choice && snap.choice.can_widen && frame.hasUncoveredWidenRange(snap.ranges);

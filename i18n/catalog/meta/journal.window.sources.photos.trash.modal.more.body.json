@@ -1,0 +1,26 @@
+{
+  "description": "What else moving the chosen photos to trash changes. Inside the closed section of the dialog.",
+  "context": "Journal window, /app/sources/photos trash modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "b7d0a5e07597b1681d8f19160998075a9d133a86a5e03061a975c3c13f47845d",
+  "max_length": 700,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

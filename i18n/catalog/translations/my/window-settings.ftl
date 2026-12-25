@@ -5187,8 +5187,6 @@ journal.window.sources.photos.attention.restricted = { $device } တွင် �
 
 journal.window.sources.photos.attention.restricted.nodevice = သင့်စက်များအနက် တစ်လုံးတွင် စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-journal.window.sources.photos.boundary.stays = ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံတစ်ပုံကို Photos မှ ဖျက်လျှင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
-
 journal.window.sources.photos.bringing.heading = ရွေးထားသည့် ဓာတ်ပုံများ ထည့်သွင်းနေသည်
 
 journal.window.sources.photos.bringing.honesty = solstone အက်ပ် ဖွင့်ထားစဉ် ဓာတ်ပုံများ ဂျာနယ်ထဲ ရောက်သည်။ ပုံအများကြီးရှိသည့် အစုများက အက်ပ်ဖွင့်သည့်အခါတိုင်း တဖြည်းဖြည်း ရောက်မည်။

@@ -17432,7 +17432,11 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = ouvr
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e70686f746f2e646179 = ouvrir cette journée
 
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e70686f746f2e74657874 = text in the photo
+
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = texte dans cette capture d’écran
+
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e736d616c6c2e636f7079 = small copy
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = cet élément est volumineux ; seul le début s’affiche ici. ouvre-le dans la vue souvenirs pour voir la suite.
 
@@ -27278,6 +27282,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = connecté et à jour. ce compte a 0 élément correspondant pour l’instant.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6661696c696e672e636f756e74 = { $i18nCategory ->
+    [one] couldn't bring in { $count } picture or video. your journal keeps trying.
+   *[other] couldn't bring in { $count } pictures or videos. your journal keeps trying.
+}
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
     [one] { $count } fichier multimédia n’a pas pu être récupéré auprès de l’hôte du compte. sa publication reste dans ton journal.
     [many] { $count } de fichiers multimédias n’ont pas pu être récupérés auprès de l’hôte du compte. leurs publications restent dans ton journal.
@@ -27470,7 +27479,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c61626
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572 = appareil
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = chaque appareil n’affiche que les sources qu’il a partagées.
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = each device shows only the sources it has shared. change what a device shares in the solstone app on it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6d6163 = modifie ce qui est partagé dans l’app solstone sur ton mac.
 
@@ -29002,6 +29011,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = une photo déjà dans ton journal y reste si tu la supprimes de ce dossier.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from this folder, only the small copy is left.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = les autres fichiers de ce dossier continuent d’arriver dans ton journal comme avant.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = cette action arrête la réception des photos de ce dossier dans ton journal et efface les détails de son analyse photo et ses paramètres.
@@ -29370,7 +29381,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = l’accès aux photos sur l’un de tes appareils est désactivé par une restriction de l’appareil, aucune nouvelle photo n’en arrive donc. les photos déjà dans ton journal y restent.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = une photo déjà dans ton journal y reste si tu la supprimes de Photos.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from Photos, only the small copy is left.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = réception des photos choisies
 
@@ -29735,12 +29746,18 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7265636569766564 = copies reçues par ton journal pour les dates choisies
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] cette photo quitte ton journal dès maintenant et reste dans la corbeille jusqu’à son effacement. tu peux la récupérer jusque-là. la photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de cette photo cessent dès maintenant de l’inclure, et les résumés de son jour et de sa semaine quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner la photo. rien ne change dans ta photothèque. une photo supprimée ne revient pas lors d’une synchronisation ultérieure.
-    [many] ces photos quittent ton journal dès maintenant et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. chaque photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les résumés de leurs jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner ces photos. rien ne change dans ta photothèque. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
-   *[other] ces photos quittent ton journal dès maintenant et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. chaque photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les résumés de leurs jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner ces photos. rien ne change dans ta photothèque. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
+    [one] it leaves your journal now and waits in the trash, then it's erased. you can recover it until then. nothing changes in your photo library.
+   *[other] they leave your journal now and wait in the trash, then they're erased. you can recover them until then. nothing changes in your photo library.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e636f6e6669726d = mettre à la corbeille
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = what else changes
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f72652e626f6479 = { $i18nCategory ->
+    [one] this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. a deleted photo doesn't come back on a later sync.
+   *[other] this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. deleted photos don't come back on a later sync.
+}
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e7469746c65 = { $i18nCategory ->
     [one] mettre { $count } photo à la corbeille ?

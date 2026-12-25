@@ -1,0 +1,16 @@
+{
+  "description": "Quiet note under a photo folder's facts, shown when the owner did not choose to keep originals.",
+  "context": "Journal window, /app/sources/folders, a photo folder's page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d99f476b6bad1c489a2965a61090b8b9631c7c0b3b01474d288c8984672734b0",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

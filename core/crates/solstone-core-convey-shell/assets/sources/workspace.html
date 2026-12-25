@@ -354,8 +354,23 @@
   .sources-devices-unused {
     margin-top: 10px;
   }
-  .sources-devices-unused > .sources-device-grid {
-    margin-top: 8px;
+  .sources-device-names {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+  }
+  .sources-device-name {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+  }
+  .sources-device-name:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
   .sources-card {
     background: var(--cream-bright);
@@ -460,14 +475,6 @@
     font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-  .sources-device-scope {
-    margin: auto 0 0;
-    padding-top: 8px;
-    border-top: 1px solid var(--hairline);
-    font-size: 0.82rem;
-    color: var(--ink-faint);
-    line-height: 1.4;
   }
   .sources-error, .sources-empty, .sources-loading { margin: 0; }
   .sources-loading { color: var(--ink-soft); font-size: 0.9rem; }

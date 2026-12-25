@@ -432,7 +432,20 @@ impl std::error::Error for SsrfFetchError {}
 /// Synchronous HTTP client abstraction used by discovery, registration, exchange,
 /// refresh, revocation, device code, and PAR.
 pub trait OAuthHttpClient: Send + Sync {
+    /// Send one request. A redirect is an error: the credential exchanges that
+    /// use this must never be sent on to another address.
     fn send(&self, request: &HttpRequest) -> Result<HttpResponse, SsrfFetchError>;
+
+    /// Send a public `GET` whose answer may be a redirect, following at most
+    /// `max_hops`. An account host can answer a request for a file with the
+    /// address of its storage. A client that doesn't override this follows none.
+    fn send_following_redirects(
+        &self,
+        request: &HttpRequest,
+        _max_hops: usize,
+    ) -> Result<HttpResponse, SsrfFetchError> {
+        self.send(request)
+    }
 }
 
 /// Pluggable DNS resolve + direct-SocketAddr TLS stream provider for unit testing.
@@ -518,24 +531,21 @@ impl SsrfHttpsClient {
     pub fn new() -> Self {
         Self
     }
-
-    /// Execute an SSRF-safe HTTPS `GET` request, following up to `max_hops`
-    /// `301`/`302`/`303`/`307`/`308` redirects while stripping `Authorization`
-    /// and `Cookie` headers and re-validating HTTPS + DNS/IP rules on every hop.
-    pub fn send_following_redirects(
-        &self,
-        request: &HttpRequest,
-        max_hops: usize,
-    ) -> Result<HttpResponse, SsrfFetchError> {
-        let mut io = StdRustlsHttpsIo::new()?;
-        send_with_io_following_redirects(request, &mut io, max_hops)
-    }
 }
 
 impl OAuthHttpClient for SsrfHttpsClient {
     fn send(&self, request: &HttpRequest) -> Result<HttpResponse, SsrfFetchError> {
         let mut io = StdRustlsHttpsIo::new()?;
         send_with_io(request, &mut io)
+    }
+
+    fn send_following_redirects(
+        &self,
+        request: &HttpRequest,
+        max_hops: usize,
+    ) -> Result<HttpResponse, SsrfFetchError> {
+        let mut io = StdRustlsHttpsIo::new()?;
+        send_with_io_following_redirects(request, &mut io, max_hops)
     }
 }
 

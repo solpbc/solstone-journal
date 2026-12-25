@@ -1,5 +1,5 @@
 {
-  "description": "Confirmation dialog body explaining what moving chosen photos to trash does.",
+  "description": "What moving the chosen photos to trash does, in short. The dialog's title above it says how many photos.",
   "context": "Journal window, /app/sources/photos trash modal.",
   "bundles": [
     "journal-window"
@@ -12,7 +12,7 @@
     }
   ],
   "format_intent": "cardinal",
-  "source_revision": "5a6ee4a89bf4c979b5cd16a8c217a5e895e9e45b74bccdfe956750cf5f9dbcce",
+  "source_revision": "ef4ff580931bc00cec2bf7eda5c3f53252935f3cb19ad39649af1dddd35a6822",
   "max_length": 700,
   "risk": "routine",
   "auto_merge": true,

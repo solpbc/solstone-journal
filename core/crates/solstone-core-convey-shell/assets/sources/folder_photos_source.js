@@ -1984,7 +1984,11 @@
       body.appendChild(renderFactsSection(snap));
 
       const boundary = frame.el(doc, 'div', 'ss-boundary-notes');
-      boundary.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.folders.photos.steady.boundary')));
+      // Originals kept before the owner turned that off are still here.
+      const holdsOriginals = snap.keep_originals || Number(counts.selected_originals || 0) > 0;
+      boundary.appendChild(frame.text(doc, 'span', null, t(holdsOriginals
+        ? 'journal.window.sources.folders.photos.steady.boundary'
+        : 'journal.window.sources.folders.photos.steady.boundary.small.copy')));
       if (Number(counts.in_journal || 0) > 0) {
         boundary.appendChild(frame.link(
           doc,

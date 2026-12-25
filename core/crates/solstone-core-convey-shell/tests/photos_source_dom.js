@@ -411,6 +411,8 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     h.root.querySelector('[data-action="picker-trash"]').click();
     const modal = h.root.querySelector('[data-modal="trash-chosen-photos"]');
     assert.ok(modal !== null, 'trash confirm modal opened');
+    const more = modal.querySelector('details');
+    assert.ok(more && !more.open, 'the rest of what changes waits in a closed fold');
     modal.querySelector('[data-modal-confirm="true"]').click();
     await settle();
 

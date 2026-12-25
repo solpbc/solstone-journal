@@ -15388,7 +15388,11 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = 在�
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e70686f746f2e646179 = 打开这一天
 
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e70686f746f2e74657874 = text in the photo
+
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = 这张截图里的文字
+
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e736d616c6c2e636f7079 = small copy
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = 这项内容较大，这里只显示开头部分。在记忆视图中打开它即可查看其余内容。
 
@@ -24520,6 +24524,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = 已连接且已是最新。此账户目前有 0 项符合条件的内容。
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6661696c696e672e636f756e74 = { $i18nCategory ->
+    [one] couldn't bring in { $count } picture or video. your journal keeps trying.
+   *[other] couldn't bring in { $count } pictures or videos. your journal keeps trying.
+}
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
    *[other] 有 { $count } 个媒体附件无法从托管账户的服务器获取。对应帖子仍留在你的 journal 里。
 }
@@ -24706,7 +24715,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c61626
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572 = 设备
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = 每台设备只显示它所分享的来源。
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = each device shows only the sources it has shared. change what a device shares in the solstone app on it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6d6163 = 在你 mac 上的 solstone 应用中更改分享内容。
 
@@ -26154,6 +26163,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = 即使你从此文件夹中删除了某张照片，已在你的 journal 里的这张照片仍会保留。
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from this folder, only the small copy is left.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = 此文件夹中的其他文件仍会像之前一样进入你的 journal。
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = 这会停止从此文件夹向你的 journal 导入照片，并清除已扫描的照片详细信息和设置。
@@ -26504,7 +26515,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = 你的某台设备上的照片权限因设备限制而关闭，因此不会有新照片从该设备进来。已经在你的 journal 里的照片会保留。
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = 如果你在“照片”中删除了某张照片，已在你的 journal 中的该照片仍会保留。
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from Photos, only the small copy is left.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = 正在导入你选择的照片
 
@@ -26825,10 +26836,18 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7265636569766564 = 你的 journal 为所选日期已收到的照片副本
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e626f6479 = { $i18nCategory ->
-   *[other] 这些照片会立即移出 journal 并留在回收站，之后才会抹掉。抹掉前你可以恢复它们。移动的内容包括照片、分析结果，以及有数据时的位置。由这些照片生成的活动会立即移除其中的照片，相关日期和周次的文稿也会从搜索结果中移除。随后，journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。你照管的实体会保留，journal 为这些实体写下的内容仍可能提到这些照片。你的照片图库不会改变。删除的照片不会在后续同步中再次导入。
+    [one] it leaves your journal now and waits in the trash, then it's erased. you can recover it until then. nothing changes in your photo library.
+   *[other] they leave your journal now and wait in the trash, then they're erased. you can recover them until then. nothing changes in your photo library.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e636f6e6669726d = 移到回收站
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = what else changes
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f72652e626f6479 = { $i18nCategory ->
+    [one] this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. a deleted photo doesn't come back on a later sync.
+   *[other] this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. deleted photos don't come back on a later sync.
+}
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e7469746c65 = { $i18nCategory ->
    *[other] 将 { $count } 张照片移到回收站？

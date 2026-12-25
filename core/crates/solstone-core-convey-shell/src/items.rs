@@ -568,6 +568,12 @@ struct ItemDetail {
     media_url: Option<String>,
     caption_markdown: Option<String>,
     caption_source: Option<&'static str>,
+    /// The words the journal read in a photo.
+    photo_text: Option<String>,
+    /// What the journal wrote about a screenshot, whose caption is the words on it.
+    description: Option<String>,
+    /// The picture here is the reduced copy a photo library or folder sent.
+    small_copy: bool,
     truncated: bool,
     merged_fallback: bool,
 }
@@ -1740,6 +1746,11 @@ fn scan_days_keys_with_cache(
     (day_scans, any_degraded)
 }
 
+/// The order a list is in. Rows of the same moment go by id.
+fn newest_first(a: &ItemRow, b: &ItemRow) -> std::cmp::Ordering {
+    b.sort_key.cmp(&a.sort_key).then_with(|| a.id.cmp(&b.id))
+}
+
 /// The text a search looks through for one row, in lower case. The parts are
 /// kept apart so that no match runs from one into the next.
 fn search_words(row: &ItemRow) -> String {
@@ -2219,12 +2230,12 @@ fn build_list_response_until(
     }
     let total_all: usize = counts.values().sum();
 
+    // An address that names no kind opens on the newest thing there is.
     let active_kind = requested_kind.unwrap_or_else(|| {
-        KINDS
+        matched_scope
             .iter()
-            .copied()
-            .find(|k| counts.get(k).copied().unwrap_or(0) > 0)
-            .unwrap_or("documents")
+            .max_by(|a, b| newest_first(&b.row, &a.row))
+            .map_or("documents", |item| item.row.kind)
     });
     let active_sub = normalize_sub(active_kind, requested_sub);
 
@@ -2244,13 +2255,7 @@ fn build_list_response_until(
         }
     }
 
-    // Newest first, deterministic tie-breaking by id.
-    kind_items.sort_by(|a, b| {
-        b.row
-            .sort_key
-            .cmp(&a.row.sort_key)
-            .then_with(|| a.row.id.cmp(&b.row.id))
-    });
+    kind_items.sort_by(|a, b| newest_first(&a.row, &b.row));
     let total_matching = kind_items.len();
     let page: Vec<ScannedRow> = kind_items.into_iter().skip(offset).take(limit).collect();
     let has_more = offset.saturating_add(page.len()) < total_matching;
@@ -2924,6 +2929,37 @@ fn is_synthetic_photo_heading(heading: &str) -> bool {
     )
 }
 
+/// The label a photo's caption file puts over the words read in the photo.
+fn is_photo_text_label(line: &str) -> bool {
+    line.trim()
+        .strip_prefix('>')
+        .is_some_and(|rest| rest.trim_start().starts_with("[visible text"))
+}
+
+/// What the journal wrote about a photo, and the words it read in it.
+fn split_photo_caption(raw: &str) -> (String, Option<String>) {
+    let lines: Vec<&str> = raw.lines().collect();
+    let Some(label) = lines.iter().position(|line| is_photo_text_label(line)) else {
+        return (clean_photo_caption_markdown(raw), None);
+    };
+    let words = lines[label + 1..]
+        .iter()
+        .map(|line| {
+            let line = line.trim();
+            line.strip_prefix('>').map_or(line, str::trim_start)
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let written = lines[..label].join("\n");
+    let written = if written.trim().is_empty() {
+        String::new()
+    } else {
+        clean_photo_caption_markdown(&written)
+    };
+    let words = words.trim();
+    (written, (!words.is_empty()).then(|| words.to_owned()))
+}
+
 /// Strip the synthetic header preamble (`# library_photo`, `**Type:** Image`,
 /// `**Format:** ...`, `**Dimensions:** ...`, `**Date:** ...`, `---`) and the
 /// `[image description...]` banner from an auto-generated photo caption so the
@@ -3475,9 +3511,39 @@ fn is_phrase(line: &str, locale: &str) -> bool {
         >= FEWEST_LETTERS
 }
 
-/// The first line under the status bar that is a phrase. `None` when the screen
-/// has none, and it is then called by its kind and time.
-fn screenshot_title_from_caption(markdown: &str, locale: &str) -> Option<String> {
+/// What the journal wrote about a screenshot, from the frame file beside it.
+/// `None` until the journal has looked at it.
+fn screenshot_description(seg_dir: &Path, image: &str) -> Option<String> {
+    let frames = seg_dir.join(Path::new(image).with_extension("jsonl"));
+    let (raw, _) = read_bounded_string(&frames, 1024 * 1024).ok()?;
+    raw.lines()
+        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+        .find_map(|frame| {
+            let text = frame["analysis"]["visual_description"].as_str()?.trim();
+            (!text.is_empty()).then(|| text.to_owned())
+        })
+}
+
+/// A screenshot goes by what the journal wrote about it. One it hasn't looked
+/// at yet has no title, and is called by its kind and time.
+fn screenshot_title(description: Option<&str>) -> String {
+    description
+        .map(|text| truncate_word_boundary(text, 68, 24))
+        .unwrap_or_default()
+}
+
+/// The words a list row carries for a screenshot: the start of what is on the
+/// screen, with its first phrase, so that a search finds it by either.
+fn screenshot_snippet(markdown: &str, locale: &str) -> String {
+    let start = extract_snippet(&screen_text_below_status_bar(markdown, locale));
+    match first_phrase_on_screen(markdown, locale) {
+        Some(phrase) if !start.contains(&phrase) => format!("{phrase} {start}"),
+        _ => start,
+    }
+}
+
+/// The first line under the status bar that is a phrase.
+fn first_phrase_on_screen(markdown: &str, locale: &str) -> Option<String> {
     screen_text_below_status_bar(markdown, locale)
         .lines()
         .filter_map(screen_words)
@@ -3524,6 +3590,8 @@ fn extract_snippet(markdown: &str) -> String {
             || trimmed.starts_with("**Format:**")
             || trimmed.starts_with("**Pages:**")
             || trimmed == "---"
+            || trimmed.starts_with("> [image description")
+            || is_photo_text_label(trimmed)
             || is_screen_ocr_notice_line(trimmed, "en-US")
         {
             continue;
@@ -3921,6 +3989,18 @@ fn read_import_kind_hint(seg_dir: &Path) -> Option<String> {
         .or_else(|| val.get("content_kind"))
         .and_then(Value::as_str)
         .map(|s| s.trim().to_lowercase())
+}
+
+/// Whether the original of a photo is kept beside its reduced copy. A folder
+/// that can't be read is taken to hold one, so nothing false is said of it.
+fn holds_kept_original(seg_dir: &Path) -> bool {
+    fs::read_dir(seg_dir).map_or(true, |entries| {
+        entries.flatten().any(|entry| {
+            entry.file_name().to_str().is_some_and(
+                solstone_core_segment::photo_observation::is_retained_original_filename,
+            )
+        })
+    })
 }
 
 fn list_segment_images(seg_dir: &Path) -> Vec<String> {
@@ -5060,8 +5140,12 @@ fn extract_device_screenshot_items(
         let Some(caption) = caption_raw else {
             return Vec::new();
         };
-        let cleaned_caption = screen_text_below_status_bar(&caption, locale);
-        let title = screenshot_title_from_caption(&caption, locale).unwrap_or_default();
+        let title = match detail {
+            RowDetail::Full => screenshot_title(
+                screenshot_description(seg_dir, "screenshot_screen.png").as_deref(),
+            ),
+            RowDetail::Keys => String::new(),
+        };
         let id = ItemId {
             day: day.to_owned(),
             stream: stream.to_owned(),
@@ -5087,23 +5171,26 @@ fn extract_device_screenshot_items(
             format_label: None,
             pages: None,
             size_bytes: None,
-            snippet: extract_snippet(&cleaned_caption),
+            snippet: screenshot_snippet(&caption, locale),
             media_url: None,
             audio_url: None,
             day_href: day_href_for(day, stream, seg_key, Some("screen")),
         }];
     }
 
-    let cleaned_caption = caption_raw
+    let snippet = caption_raw
         .as_deref()
-        .map(|raw| screen_text_below_status_bar(raw, locale));
+        .map(|raw| screenshot_snippet(raw, locale))
+        .unwrap_or_default();
     images
         .into_iter()
         .map(|img_name| {
-            let title = caption_raw
-                .as_deref()
-                .and_then(|raw| screenshot_title_from_caption(raw, locale))
-                .unwrap_or_default();
+            let title = match detail {
+                RowDetail::Full => {
+                    screenshot_title(screenshot_description(seg_dir, &img_name).as_deref())
+                }
+                RowDetail::Keys => String::new(),
+            };
             let id = ItemId {
                 day: day.to_owned(),
                 stream: stream.to_owned(),
@@ -5129,10 +5216,7 @@ fn extract_device_screenshot_items(
                 format_label: img_name.rsplit('.').next().map(str::to_uppercase),
                 pages: None,
                 size_bytes: list_file_size(seg_dir, &img_name, detail),
-                snippet: cleaned_caption
-                    .as_deref()
-                    .map(extract_snippet)
-                    .unwrap_or_default(),
+                snippet: snippet.clone(),
                 media_url: Some(serve_file_url(day, stream, seg_key, &img_name)),
                 audio_url: None,
                 day_href: day_href_for(day, stream, seg_key, Some("screen")),
@@ -5221,7 +5305,12 @@ fn extract_live_generic_items(
             id,
             kind: "screenshots",
             sub: "devices",
-            title: img_name.clone(),
+            title: match detail {
+                RowDetail::Full => {
+                    screenshot_title(screenshot_description(seg_dir, &img_name).as_deref())
+                }
+                RowDetail::Keys => String::new(),
+            },
             filename: Some(img_name.clone()),
             source_kind: "device",
             source_id: None,
@@ -5317,6 +5406,9 @@ fn read_item_detail(
     let mut turns = Vec::new();
     let mut caption_markdown = None;
     let mut caption_source = None;
+    let mut photo_text = None;
+    let mut description = None;
+    let mut small_copy = false;
     let mut truncated = false;
     let mut merged_fallback = false;
 
@@ -5331,7 +5423,9 @@ fn read_item_detail(
                 if let Ok((raw, trunc)) =
                     read_bounded_string(&seg_dir.join(md_name), MAX_DETAIL_BYTES)
                 {
-                    caption_markdown = Some(raw);
+                    let (written, words) = split_photo_caption(&raw);
+                    caption_markdown = (!written.is_empty()).then_some(written);
+                    photo_text = words;
                     caption_source = Some("ai_description");
                     truncated = trunc;
                 }
@@ -5413,7 +5507,13 @@ fn read_item_detail(
                 markdown = Some(raw);
             }
         }
-        ItemSlot::Image(_) => {
+        ItemSlot::Image(image) => {
+            small_copy = row.kind == "photos"
+                && ctx.is_photos_stream(&item_id.stream)
+                && !holds_kept_original(&seg_dir);
+            if row.kind == "screenshots" {
+                description = screenshot_description(&seg_dir, image);
+            }
             let candidate_caption = if row.kind == "screenshots" {
                 let p = seg_dir.join("screenshot_transcript.md");
                 if is_regular_file(&p) {
@@ -5431,13 +5531,15 @@ fn read_item_detail(
                 && !raw.trim().is_empty()
             {
                 let cleaned = if source_tag == "ai_description" {
-                    clean_photo_caption_markdown(&raw)
+                    let (written, words) = split_photo_caption(&raw);
+                    photo_text = words;
+                    written
                 } else if source_tag == "screen_text" {
                     clean_screen_text_for_detail(&raw, locale)
                 } else {
                     raw
                 };
-                caption_markdown = Some(cleaned);
+                caption_markdown = (!cleaned.is_empty()).then_some(cleaned);
                 caption_source = Some(source_tag);
                 truncated = trunc;
             }
@@ -5482,6 +5584,9 @@ fn read_item_detail(
         media_url: row.media_url,
         caption_markdown,
         caption_source,
+        photo_text,
+        description,
+        small_copy,
         truncated,
         merged_fallback,
     })
@@ -7579,10 +7684,166 @@ mod tests {
     }
 
     #[test]
+    fn the_words_in_a_photo_are_told_apart_from_its_description() {
+        let raw = "# library_photo\n\n**Type:** Image\n\n---\n\n> [image description \u{2014} model-derived]\n>\n> A trail sign by a creek.\n\n> [visible text \u{2014} model-derived]\n>\n> CEDAR CREEK\n> 2 miles\n";
+        assert_eq!(
+            split_photo_caption(raw),
+            (
+                "A trail sign by a creek.".to_owned(),
+                Some("CEDAR CREEK\n2 miles".to_owned())
+            )
+        );
+        let snippet = extract_snippet(raw);
+        assert!(snippet.contains("CEDAR CREEK"), "{snippet}");
+        assert!(!snippet.contains("model-derived"), "{snippet}");
+
+        // With no description, the words stand alone.
+        let words_only = "> [visible text \u{2014} model-derived]\n> EXIT 12\n";
+        assert_eq!(
+            split_photo_caption(words_only),
+            (String::new(), Some("EXIT 12".to_owned()))
+        );
+        // One with no words has none.
+        let (written, words) = split_photo_caption("# Porch\n\nWarm light.\n");
+        assert!(written.contains("Warm light."));
+        assert_eq!(words, None);
+    }
+
+    #[tokio::test]
+    async fn an_opened_photo_says_when_it_is_the_small_copy() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let now: jiff::Timestamp = "2026-12-07T12:00:00Z".parse().unwrap();
+        for (key, original) in [("150000_0", false), ("160000_0", true)] {
+            let seg = root.join("chronicle/20261206/photos").join(key);
+            fs::create_dir_all(&seg).unwrap();
+            fs::write(seg.join("original.jpg"), b"\xff\xd8\xff\xe0preview").unwrap();
+            fs::write(
+                seg.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+                br#"{"status":"kept"}"#,
+            )
+            .unwrap();
+            if original {
+                fs::write(seg.join("retained_original.png"), b"\x89PNG\r\n\x1a\nfull").unwrap();
+            }
+        }
+        // A picture the owner brought in is the picture itself.
+        let brought_in = root.join("chronicle/20261206/import.image/170000_0");
+        fs::create_dir_all(&brought_in).unwrap();
+        fs::write(brought_in.join("original.jpg"), b"\xff\xd8\xff\xe0whole").unwrap();
+
+        let (_, list) = get_json(root, "/app/items/api/list?kind=photos", None, Some(now)).await;
+        let mut said = BTreeMap::new();
+        for item in list["items"].as_array().unwrap() {
+            let id = percent_encode_query_value(item["id"].as_str().unwrap());
+            let (st, detail) = get_json(
+                root,
+                &format!("/app/items/api/item?id={id}"),
+                None,
+                Some(now),
+            )
+            .await;
+            assert_eq!(st, StatusCode::OK, "{detail}");
+            said.insert(
+                item["segment"].as_str().unwrap().to_owned(),
+                detail["small_copy"].as_bool().unwrap(),
+            );
+        }
+        assert_eq!(
+            said,
+            BTreeMap::from([
+                ("150000_0".to_owned(), true),
+                ("160000_0".to_owned(), false),
+                ("170000_0".to_owned(), false),
+            ])
+        );
+    }
+
+    #[test]
+    fn a_screenshot_goes_by_its_description_and_is_found_by_its_words() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let seg = root.join("chronicle/20261215/screenshots/120400_300");
+        fs::create_dir_all(seg.join("talents")).unwrap();
+        fs::write(seg.join("screenshot_screen.png"), b"\x89PNG\r\n\x1a\n").unwrap();
+        fs::write(
+            seg.join("screenshot_screen.jsonl"),
+            concat!(
+                "{\"raw\":\"screenshot_screen.png\"}\n",
+                "{\"frame_id\":1,\"analysis\":{\"visual_description\":\"A map with a walking route along the river.\"}}\n",
+            ),
+        )
+        .unwrap();
+        // The first phrase is further down than a list row's text reaches.
+        fs::write(
+            seg.join("talents/screen_text.md"),
+            format!(
+                "## 0:00 \u{2014} maps\n{}- Juniper Street\n",
+                "- 14 min\n".repeat(40)
+            ),
+        )
+        .unwrap();
+        let list = |search: Option<&str>| {
+            build_list_response(
+                root,
+                "20261215",
+                &ScopeQuery::All,
+                Some("screenshots"),
+                None,
+                search,
+                50,
+                0,
+                "en",
+            )
+        };
+        assert_eq!(
+            list(None)["items"][0]["title"],
+            "A map with a walking route along the river."
+        );
+        for words in ["walking route", "juniper"] {
+            assert_eq!(list(Some(words))["total_matching"], 1, "{words}");
+        }
+    }
+
+    #[test]
+    fn an_address_with_no_kind_opens_on_the_newest_thing() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let doc = root.join("chronicle/20261214/import.document/120000_300");
+        fs::create_dir_all(&doc).unwrap();
+        fs::write(
+            doc.join(DOCUMENT_TRANSCRIPT_FILE),
+            "# Lease\n\n**Type:** Document\n**Source:** lease.pdf\n\n---\n\nTerms.\n",
+        )
+        .unwrap();
+        let opens_on = |search: Option<&str>| {
+            build_list_response(
+                root,
+                "20261215",
+                &ScopeQuery::All,
+                None,
+                None,
+                search,
+                50,
+                0,
+                "en",
+            )["kind"]
+                .clone()
+        };
+        assert_eq!(opens_on(None), "documents");
+        let photo = root.join("chronicle/20261215/import.image/083000_0");
+        fs::create_dir_all(&photo).unwrap();
+        fs::write(photo.join("original.jpg"), b"\xff\xd8\xff\xe0whole").unwrap();
+        assert_eq!(opens_on(None), "photos");
+        // A search opens where its newest match is.
+        assert_eq!(opens_on(Some("lease")), "documents");
+    }
+
+    #[test]
     fn screenshot_titles_start_below_the_status_bar() {
         let title = |lines: &[&str], locale: &str| {
             let text: String = lines.iter().map(|line| format!("- {line}\n")).collect();
-            screenshot_title_from_caption(&format!("## 0:00 — other\n{text}"), locale)
+            first_phrase_on_screen(&format!("## 0:00 — other\n{text}"), locale)
         };
         for bar in [
             &["6:14 Sun Dec 20 Mapleapp"][..],
@@ -7631,13 +7892,13 @@ mod tests {
         ] {
             let caption = format!("## 0:00 — other\n- {line}\n- Second line\n");
             assert_eq!(
-                screenshot_title_from_caption(&caption, "en-US").as_deref(),
+                first_phrase_on_screen(&caption, "en-US").as_deref(),
                 Some(line)
             );
             // One status bar is all there is: the line under it is the screen's.
             let caption = format!("## 0:00 — other\n- 9:41\n- {line}\n");
             assert_eq!(
-                screenshot_title_from_caption(&caption, "en-US").as_deref(),
+                first_phrase_on_screen(&caption, "en-US").as_deref(),
                 Some(line)
             );
         }
@@ -7647,7 +7908,7 @@ mod tests {
     fn screenshot_titles_pass_over_short_bits_for_a_phrase() {
         let title = |lines: &[&str]| {
             let text: String = lines.iter().map(|line| format!("- {line}\n")).collect();
-            screenshot_title_from_caption(&format!("## 0:00 — other\n{text}"), "en-US")
+            first_phrase_on_screen(&format!("## 0:00 — other\n{text}"), "en-US")
         };
         let bits = [
             "Done",
@@ -7681,7 +7942,7 @@ mod tests {
     fn a_name_above_a_time_is_the_screens_own() {
         let caption = "## 0:00 — other\n- Rosalind Okafor\n- 6:37 AM\n- See you there\n";
         assert_eq!(
-            screenshot_title_from_caption(caption, "en-US").as_deref(),
+            first_phrase_on_screen(caption, "en-US").as_deref(),
             Some("Rosalind Okafor")
         );
     }
@@ -7820,7 +8081,7 @@ mod tests {
     fn caption_titles_unescape_markdown_and_skip_unavailable_markers() {
         let escaped = "## 00:00 — browser\n\n11\\:37 Thu\\, Dec 17 \\- it\\'s ready\n";
         assert_eq!(
-            screenshot_title_from_caption(escaped, "en-US").as_deref(),
+            first_phrase_on_screen(escaped, "en-US").as_deref(),
             Some("11:37 Thu, Dec 17 - it's ready")
         );
 
@@ -8645,7 +8906,8 @@ mod tests {
             .iter()
             .find(|item| item["segment"] == "120400_300")
             .unwrap();
-        assert_eq!(with_text["title"], "Quarterly budget review notes");
+        // Nothing has described either one, so neither has a title of its own.
+        assert_eq!(with_text["title"], "");
         assert!(
             !with_text["snippet"]
                 .as_str()
@@ -8667,7 +8929,7 @@ mod tests {
         // With no words to name it by, the page says what it is and when.
         assert_eq!(notice_only["title"], "");
 
-        // The filter reads the title the list shows.
+        // The filter still finds one by the words on it.
         let found = build_list_response(
             root,
             today,

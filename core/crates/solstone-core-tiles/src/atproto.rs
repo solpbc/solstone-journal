@@ -13,9 +13,7 @@ use serde_json::Value;
 use solstone_core_oauth::atproto_client::{
     AtprotoClientError, HandleDns, is_atproto_did, normalize_handle, resolve_identity, xrpc_url,
 };
-use solstone_core_oauth::ssrf::{
-    HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError, SsrfHttpsClient,
-};
+use solstone_core_oauth::ssrf::{HttpRequest, OAuthHttpClient, SsrfFetchError, SsrfHttpsClient};
 
 use crate::dasl::{
     CidCodec, DaslCid, atproto_json_to_ipld, drisl_cid, encode_drisl, parse_cid_with_codec, raw_cid,
@@ -126,43 +124,6 @@ fn is_valid_rkey(rkey: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'~' | b'-'))
 }
 
-/// Outbound HTTP abstraction used by ATProto tile fetches so unit tests can
-/// inject deterministic mocks covering redirect chains and SSRF refusals.
-pub trait TileHttpClient: OAuthHttpClient {
-    fn send_following_redirects(
-        &self,
-        request: &HttpRequest,
-        max_hops: usize,
-    ) -> Result<HttpResponse, SsrfFetchError>;
-}
-
-/// Production SSRF-safe client backed by [`SsrfHttpsClient`].
-#[derive(Debug, Default, Clone)]
-pub struct SsrfTileHttpClient(SsrfHttpsClient);
-
-impl SsrfTileHttpClient {
-    #[must_use]
-    pub fn new() -> Self {
-        Self(SsrfHttpsClient::new())
-    }
-}
-
-impl OAuthHttpClient for SsrfTileHttpClient {
-    fn send(&self, request: &HttpRequest) -> Result<HttpResponse, SsrfFetchError> {
-        self.0.send(request)
-    }
-}
-
-impl TileHttpClient for SsrfTileHttpClient {
-    fn send_following_redirects(
-        &self,
-        request: &HttpRequest,
-        max_hops: usize,
-    ) -> Result<HttpResponse, SsrfFetchError> {
-        self.0.send_following_redirects(request, max_hops)
-    }
-}
-
 /// Production DNS TXT resolver backed by `solstone-core-dns`.
 #[derive(Debug, Default, Clone)]
 pub struct SystemHandleDns;
@@ -216,14 +177,14 @@ fn map_atproto_error(err: AtprotoClientError) -> TileError {
 /// Fetch and verify a public `ing.dasl.masl` tile record using default PLC and
 /// production SSRF-safe HTTPS + DNS clients. Runs with NO locks held.
 pub fn fetch_public_tile(uri: &str) -> Result<FetchedAtprotoTile, TileError> {
-    let http = SsrfTileHttpClient::new();
+    let http = SsrfHttpsClient::new();
     let dns = SystemHandleDns;
     fetch_public_tile_with(&http, &dns, uri, DEFAULT_PLC_DIRECTORY, MAX_TOTAL_BYTES)
 }
 
 /// Fetch and verify a public `ing.dasl.masl` tile record using injected HTTP/DNS.
 pub fn fetch_public_tile_with(
-    http: &dyn TileHttpClient,
+    http: &dyn OAuthHttpClient,
     dns: &dyn HandleDns,
     raw_uri: &str,
     plc_directory: &str,
@@ -386,6 +347,7 @@ pub fn fetch_public_tile_with(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use solstone_core_oauth::ssrf::HttpResponse;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct StaticDns(BTreeMap<String, Vec<String>>);
@@ -432,9 +394,7 @@ mod tests {
                     body: Vec::new(),
                 }))
         }
-    }
 
-    impl TileHttpClient for MockHttp {
         fn send_following_redirects(
             &self,
             request: &HttpRequest,

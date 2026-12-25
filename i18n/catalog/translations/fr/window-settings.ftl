@@ -5739,8 +5739,6 @@ journal.window.sources.photos.attention.restricted = l’accès aux photos sur {
 
 journal.window.sources.photos.attention.restricted.nodevice = l’accès aux photos sur l’un de tes appareils est désactivé par une restriction de l’appareil, aucune nouvelle photo n’en arrive donc. les photos déjà dans ton journal y restent.
 
-journal.window.sources.photos.boundary.stays = une photo déjà dans ton journal y reste si tu la supprimes de Photos.
-
 journal.window.sources.photos.bringing.heading = réception des photos choisies
 
 journal.window.sources.photos.bringing.honesty = les photos arrivent dans ton journal quand l’app solstone est ouverte. s’il y en a beaucoup, elles arrivent donc au fur et à mesure que tu ouvres l’app.

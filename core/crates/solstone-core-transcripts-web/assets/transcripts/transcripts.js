@@ -11693,7 +11693,7 @@
           ? [deleteDialogElement('p', 'tr-delete-social-stays', TRASH_COPY.socialStays)]
           : []),
       );
-      const totalBytes = (ownData?.media_sizes?.audio || 0) + (ownData?.media_sizes?.screen || 0);
+      const totalBytes = mediaBytes(ownData?.media_sizes);
       if (!erasing && !isLocRow && totalBytes > 0) {
         deleteSegmentModalBody.append(deleteDialogElement('p', 'tr-delete-segment-size trash-dlg-size', copy.size({ size: formatSize(totalBytes) })));
       }
@@ -12786,7 +12786,11 @@
     // the page knows only the open segment's.
     function knownSegmentBytes(seg) {
       if (!isOpenSegment(seg) || !segmentData?.media_sizes) return null;
-      return (segmentData.media_sizes.audio || 0) + (segmentData.media_sizes.screen || 0);
+      return mediaBytes(segmentData.media_sizes);
+    }
+
+    function mediaBytes(sizes) {
+      return Object.values(sizes || {}).reduce((sum, size) => sum + (Number(size) || 0), 0);
     }
 
     // The set's own dialog: the day, up to five segments by time and stream, and

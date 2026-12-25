@@ -77,7 +77,7 @@ pub fn identity_key(uri: &str) -> String {
 
 const DIRECTORY: &str = "imports/bluesky-source";
 pub(crate) fn open(root: &Path) -> Result<Connection> {
-    let db = source_database::open(
+    let mut db = source_database::open(
         &root.join(DIRECTORY).join("state.sqlite3"),
         "SELECT COUNT(*) = 13 FROM sqlite_master
          WHERE (type='table' AND name IN ('accounts','publications','pages','items','media','suppressed','unreadable','pending_setup'))
@@ -118,9 +118,48 @@ pub(crate) fn open(root: &Path) -> Result<Connection> {
               );",
     )
     .map_err(|_| Error::Storage)?;
+    if !counts_failures(&db)? {
+        let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        if !counts_failures(&tx)? {
+            tx.execute(
+                "ALTER TABLE media ADD COLUMN failing_since INTEGER NOT NULL DEFAULT 0",
+                [],
+            )?;
+        }
+        tx.commit()?;
+    }
     // PRAGMA foreign_keys is ignored inside a transaction; keep it outside.
     db.execute_batch("PRAGMA foreign_keys=ON;")?;
     Ok(db)
+}
+
+/// Whether this database records when an attachment began to fail. One made
+/// before that is read as it is, and gains the column when it is next written.
+fn counts_failures(db: &Connection) -> Result<bool> {
+    Ok(db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM pragma_table_info('media') WHERE name='failing_since')",
+        [],
+        |r| r.get(0),
+    )?)
+}
+
+/// Attachments the host hasn't said are gone. One that came back wrong is asked
+/// for again, like one that didn't come at all.
+const WAITED_FOR: &str = "media.state IN ('pending','failed')";
+
+/// An attachment that failed twice, a day or more apart, and never came in
+/// between is no longer called on its way.
+const FAILING: &str = "(media.state IN ('pending','failed') AND media.failing_since>0 AND media.last_try-media.failing_since>=86400)";
+
+pub(super) fn attachment_is_failing(db: &Connection, id: &str) -> bool {
+    counts_failures(db).unwrap_or(false)
+        && db
+            .query_row(
+                &format!("SELECT {FAILING} FROM media WHERE id=?"),
+                [id],
+                |r| r.get(0),
+            )
+            .unwrap_or(false)
 }
 
 fn has_table(db: &Connection, name: &str) -> Result<bool> {
@@ -486,6 +525,7 @@ pub fn status(root: &Path) -> Result<Value> {
     };
     let mut statement=db.prepare("SELECT did,handle,connected,phase,selection,last_success,error,unsupported,retry_at,pds,last_checked,paused,erased,active_kind FROM accounts ORDER BY did")?;
     let mut rows = statement.query([])?;
+    let failing = if counts_failures(&db)? { FAILING } else { "0" };
     let mut result = Vec::new();
     while let Some(row) = rows.next()? {
         let did: String = row.get(0)?;
@@ -508,8 +548,12 @@ pub fn status(root: &Path) -> Result<Value> {
             })?;
         let count: i64 = counts.values().filter_map(Value::as_i64).sum();
         counts.insert("unreadable".into(), json!(unreadable));
-        for (field, condition) in [("media_pending", "pending"), ("media_missing", "missing")] {
-            let n: i64 = db.query_row("SELECT COUNT(*) FROM media JOIN items ON items.id=media.item WHERE items.did=? AND items.held=0 AND media.state=?", params![did, condition], |r| r.get(0))?;
+        for (field, condition) in [
+            ("media_pending", format!("{WAITED_FOR} AND NOT {failing}")),
+            ("media_failing", failing.to_owned()),
+            ("media_missing", "media.state='missing'".to_owned()),
+        ] {
+            let n: i64 = db.query_row(&format!("SELECT COUNT(*) FROM media JOIN items ON items.id=media.item WHERE items.did=? AND items.held=0 AND {condition}"), [&did], |r| r.get(0))?;
             counts.insert(field.into(), json!(n));
         }
         counts.insert("removed_by_owner".into(), json!(row.get::<_, i64>(12)?));

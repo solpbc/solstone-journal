@@ -14,6 +14,8 @@ struct Pds {
     head: Mutex<String>,
     throttle_older: std::sync::atomic::AtomicBool,
     blob_available: std::sync::atomic::AtomicBool,
+    blob_unreachable: std::sync::atomic::AtomicBool,
+    blob_timeouts: Mutex<Vec<std::time::Duration>>,
     disconnect_on_page: Mutex<Option<std::path::PathBuf>>,
 }
 
@@ -29,6 +31,8 @@ impl Pds {
             head: Mutex::new("first".into()),
             throttle_older: Default::default(),
             blob_available: Default::default(),
+            blob_unreachable: Default::default(),
+            blob_timeouts: Default::default(),
             disconnect_on_page: Default::default(),
         }
     }
@@ -60,19 +64,9 @@ impl OAuthHttpClient for Pds {
                 .iter()
                 .all(|(k, _)| !k.eq_ignore_ascii_case("authorization"))
         );
+        // The host keeps files somewhere else, and answers with where.
         if request.url.contains("getBlob") {
-            let blob = [CAPTIONS, PHOTO, VIDEO, SECOND_PHOTO]
-                .into_iter()
-                .find(|bytes| request.url.ends_with(&blob_cid(bytes)));
-            let ok = blob.is_some()
-                && self
-                    .blob_available
-                    .load(std::sync::atomic::Ordering::Relaxed);
-            return Ok(HttpResponse {
-                status: if ok { 200 } else { 404 },
-                headers: vec![],
-                body: if ok { blob.unwrap().to_vec() } else { vec![] },
-            });
+            return Err(SsrfFetchError::Redirect);
         }
         if request.url.contains("cursor=older")
             && self
@@ -118,6 +112,28 @@ impl OAuthHttpClient for Pds {
             status: 200,
             headers: Vec::new(),
             body: serde_json::to_vec(&body).unwrap(),
+        })
+    }
+
+    fn send_following_redirects(
+        &self,
+        request: &HttpRequest,
+        max_hops: usize,
+    ) -> std::result::Result<HttpResponse, SsrfFetchError> {
+        use std::sync::atomic::Ordering;
+        assert!(request.url.contains("getBlob") && max_hops > 0);
+        self.blob_timeouts.lock().unwrap().push(request.timeout);
+        if self.blob_unreachable.load(Ordering::Relaxed) {
+            return Err(SsrfFetchError::Connect);
+        }
+        let blob = [CAPTIONS, PHOTO, VIDEO, SECOND_PHOTO]
+            .into_iter()
+            .find(|bytes| request.url.ends_with(&blob_cid(bytes)))
+            .filter(|_| self.blob_available.load(Ordering::Relaxed));
+        Ok(HttpResponse {
+            status: if blob.is_some() { 200 } else { 404 },
+            headers: vec![],
+            body: blob.unwrap_or_default().to_vec(),
         })
     }
 }
@@ -502,6 +518,113 @@ fn selected_history_media_throttling_and_current_replay() {
         })
     }));
     assert_eq!(count(), 8);
+}
+
+#[test]
+fn an_attachment_that_fails_for_a_day_is_not_called_arriving_and_still_comes_in() {
+    use std::sync::atomic::Ordering;
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let pds = Pds::new("did:plc:unreachable");
+    let mut post = pds.post("one", "first", "Low sun", "2026-12-08T18:10:00Z");
+    post["value"]["embed"] = json!({"$type":"app.bsky.embed.images","images":[
+        {"alt":"Low sun","image":blob(PHOTO, "image/png")}]});
+    *pds.pages.lock().unwrap() = vec![post.clone()];
+    let selection = Selection {
+        kinds: [Kind::Post].into_iter().collect(),
+        since: None,
+        future_only: false,
+    };
+    store::confirm(root, &pds.identity, selection).unwrap();
+    let counts = || {
+        let counts = store::status(root).unwrap()["accounts"][0]["counts"].clone();
+        ["media_pending", "media_failing", "media_missing"]
+            .map(|field| counts[field].as_i64().unwrap())
+    };
+    let tries = || pds.blob_timeouts.lock().unwrap().len();
+    assert_eq!(counts(), [0, 0, 0]);
+    pds.blob_unreachable.store(true, Ordering::Relaxed);
+    pds.run(root).unwrap();
+    // The database as an earlier version left it, with a file tried just now.
+    store::open(root)
+        .unwrap()
+        .execute("ALTER TABLE media DROP COLUMN failing_since", [])
+        .unwrap();
+    assert_eq!(counts(), [1, 0, 0]);
+    let before = tries();
+    pds.run(root).unwrap();
+    assert_eq!(tries(), before + 1, "the next check asks for it");
+    assert_eq!(counts(), [1, 0, 0]);
+
+    let shown = || {
+        let id = identity_key(post["uri"].as_str().unwrap());
+        let (day, key) = item_coord(root, &id);
+        reader::segment(root, &day, &format!("{}{id}", landing::PREFIX), &key).unwrap()
+            ["attachments"][0]["state"]
+            .clone()
+    };
+    assert_eq!(shown(), "pending");
+
+    let a_day_passes = || {
+        store::open(root)
+            .unwrap()
+            .execute(
+                "UPDATE media SET failing_since=failing_since-90000,last_try=last_try-90000",
+                [],
+            )
+            .unwrap();
+    };
+    a_day_passes();
+    assert_eq!(counts(), [1, 0, 0], "it takes a second failure to say so");
+    pds.run(root).unwrap();
+    assert_eq!(counts(), [0, 1, 0]);
+    assert_eq!(shown(), "missing");
+
+    // From then on it is asked for once a day.
+    let before = tries();
+    pds.run(root).unwrap();
+    assert_eq!(tries(), before);
+    a_day_passes();
+    pds.blob_unreachable.store(false, Ordering::Relaxed);
+    pds.blob_available.store(true, Ordering::Relaxed);
+    pds.run(root).unwrap();
+    assert_eq!(tries(), before + 1);
+    assert_eq!(counts(), [0, 0, 0]);
+    assert_eq!(shown(), "pending", "it is here, and waits to be read");
+}
+
+#[test]
+fn one_check_asks_for_every_attachment_and_gives_a_large_one_longer() {
+    use std::sync::atomic::Ordering;
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path();
+    let pds = Pds::new("did:plc:manypictures");
+    let mut rows = Vec::new();
+    for n in 0..70 {
+        let mut post = pds.post(
+            &format!("p{n}"),
+            &format!("v{n}"),
+            "Low sun",
+            &format!("2026-12-08T18:{:02}:{:02}Z", n / 60, n % 60),
+        );
+        post["value"]["embed"] = json!({"$type":"app.bsky.embed.images","images":[
+            {"alt":"Low sun","image":blob(PHOTO, "image/png")}]});
+        rows.push(post);
+    }
+    rows[0]["value"]["embed"]["images"][0]["image"]["size"] = json!(90_000_000);
+    *pds.pages.lock().unwrap() = rows;
+    let selection = Selection {
+        kinds: [Kind::Post].into_iter().collect(),
+        since: None,
+        future_only: false,
+    };
+    store::confirm(root, &pds.identity, selection).unwrap();
+    pds.blob_unreachable.store(true, Ordering::Relaxed);
+    pds.run(root).unwrap();
+    let mut timeouts = pds.blob_timeouts.lock().unwrap().clone();
+    timeouts.sort();
+    assert_eq!(timeouts.len(), 70);
+    assert!(timeouts[69] >= timeouts[0] + std::time::Duration::from_secs(60));
 }
 
 #[test]

@@ -16336,7 +16336,11 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = "य
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e70686f746f2e646179 = यह दिन खोलें
 
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e70686f746f2e74657874 = text in the photo
+
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = इस स्क्रीनशॉट का टेक्स्ट
+
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e736d616c6c2e636f7079 = small copy
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = यह आइटम बड़ा है, इसलिए यहाँ सिर्फ़ शुरुआती हिस्सा दिख रहा है। बाकी देखने के लिए इसे यादें व्यू में खोलें।
 
@@ -25807,6 +25811,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = कनेक्ट है और पूरी तरह अपडेट है। इस खाते में अब तक 0 मेल खाने वाले आइटम हैं।
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6661696c696e672e636f756e74 = { $i18nCategory ->
+    [one] couldn't bring in { $count } picture or video. your journal keeps trying.
+   *[other] couldn't bring in { $count } pictures or videos. your journal keeps trying.
+}
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
     [one] खाता होस्ट से { $count } मीडिया अटैचमेंट नहीं लाया जा सका। उसकी पोस्ट आपके जर्नल में रहती है।
    *[other] खाता होस्ट से { $count } मीडिया अटैचमेंट नहीं लाए जा सके। उनकी पोस्ट आपके जर्नल में रहती हैं।
@@ -25996,7 +26005,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c61626
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572 = डिवाइस
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = हर डिवाइस पर सिर्फ़ वही डेटा स्रोत दिखते हैं जो उसने साझा किए हैं।
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = each device shows only the sources it has shared. change what a device shares in the solstone app on it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6d6163 = अपने Mac पर solstone ऐप में बदलें कि क्या साझा किया जाए।
 
@@ -27486,6 +27495,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = आपके जर्नल में पहले से मौजूद फ़ोटो इस फ़ोल्डर से मिटाने पर भी बनी रहती है।
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from this folder, only the small copy is left.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = इस फ़ोल्डर की दूसरी फ़ाइलें पहले की तरह आपके जर्नल में आती रहती हैं।
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = इससे इस फ़ोल्डर से आपके जर्नल में फ़ोटो आना रुक जाएगा और इसके स्कैन किए गए फ़ोटो विवरण और सेटिंग्स हट जाएँगी।
@@ -27845,7 +27856,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = डिवाइस की पाबंदी के कारण आपके किसी डिवाइस पर फ़ोटो की पहुँच बंद है, इसलिए वहाँ से नई फ़ोटो नहीं आतीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = फ़ोटो ऐप में कोई फ़ोटो मिटाने पर वह जर्नल में बनी रहती है, अगर वह पहले से वहाँ है।
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from Photos, only the small copy is left.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = आपकी चुनी फ़ोटो आ रही हैं
 
@@ -28188,11 +28199,18 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7265636569766564 = चुनी गई तारीखों के लिए आपके जर्नल को मिली प्रतियाँ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] यह फ़ोटो अभी जर्नल से ट्रैश में चली जाती है और वहाँ पूरी तरह मिटने तक रहती है। तब तक इसे वापस पा सकते हैं। फ़ोटो के साथ उसका विश्लेषण और, अगर दर्ज है, उसका स्थान भी जाता है। इससे बनी गतिविधियों से यह अभी हटती है। इसके दिन और हफ़्ते के लेख खोज से हटते हैं। आपका जर्नल आपके चुने विश्लेषण से बची सामग्री के आधार पर उन्हें फिर लिखता है। जिन पहचानी गई इकाइयों को आप सँभालते हैं, वे बनी रहती हैं। उनके बारे में जर्नल के लिखे में इस फ़ोटो का ज़िक्र अब भी हो सकता है। आपकी फ़ोटो लाइब्रेरी में कुछ नहीं बदलता। मिटाई गई फ़ोटो बाद के सिंक में नहीं लौटती।
-   *[other] ये फ़ोटो अभी जर्नल से ट्रैश में चली जाती हैं और वहाँ पूरी तरह मिटने तक रहती हैं। तब तक इन्हें वापस पा सकते हैं। हर फ़ोटो के साथ उसका विश्लेषण और, अगर दर्ज है, उसका स्थान भी जाता है। इनसे बनी गतिविधियों से ये अभी हटती हैं। इनके दिनों और हफ़्तों के लेख खोज से हटते हैं। आपका जर्नल आपके चुने विश्लेषण से बची सामग्री के आधार पर उन्हें फिर लिखता है। जिन पहचानी गई इकाइयों को आप सँभालते हैं, वे बनी रहती हैं। उनके बारे में जर्नल के लिखे में इन फ़ोटो का ज़िक्र अब भी हो सकता है। आपकी फ़ोटो लाइब्रेरी में कुछ नहीं बदलता। मिटाई गई फ़ोटो बाद के सिंक में नहीं लौटतीं।
+    [one] it leaves your journal now and waits in the trash, then it's erased. you can recover it until then. nothing changes in your photo library.
+   *[other] they leave your journal now and wait in the trash, then they're erased. you can recover them until then. nothing changes in your photo library.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e636f6e6669726d = ट्रैश में भेजें
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = what else changes
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f72652e626f6479 = { $i18nCategory ->
+    [one] this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. a deleted photo doesn't come back on a later sync.
+   *[other] this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. deleted photos don't come back on a later sync.
+}
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e7469746c65 = { $i18nCategory ->
     [one] क्या 1 फ़ोटो ट्रैश में भेजें?

@@ -5321,8 +5321,6 @@ journal.window.sources.photos.attention.restricted = { $device } 上的照片权
 
 journal.window.sources.photos.attention.restricted.nodevice = 你的某台设备上的照片权限因设备限制而关闭，因此不会有新照片从该设备进来。已经在你的 journal 里的照片会保留。
 
-journal.window.sources.photos.boundary.stays = 如果你在“照片”中删除了某张照片，已在你的 journal 中的该照片仍会保留。
-
 journal.window.sources.photos.bringing.heading = 正在导入你选择的照片
 
 journal.window.sources.photos.bringing.honesty = 照片会在 solstone 应用打开时送到你的 journal，因此大批照片会随着你打开应用陆续到达。

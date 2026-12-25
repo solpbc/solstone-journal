@@ -28114,7 +28114,7 @@ journal.window.sources.photos.fact.last.scan = last library scan
 
 journal.window.sources.photos.fact.trashed = moved to trash by you
 
-journal.window.sources.photos.boundary.stays = a photo already in your journal stays if you delete it from Photos.
+journal.window.sources.photos.boundary.small.copy = your journal keeps a small copy of each photo. if you delete the original from Photos, only the small copy is left.
 
 journal.window.sources.photos.widen.heading = widen how far back
 
@@ -28169,8 +28169,15 @@ journal.window.sources.photos.trash.modal.title = { $quantity ->
     }
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-        [one] this photo leaves your journal now and waits in the trash, then it's erased. you can recover it until then. this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. nothing changes in your photo library. a deleted photo doesn't come back on a later sync.
-       *[other] these photos leave your journal now and wait in the trash, then they're erased. you can recover them until then. this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. nothing changes in your photo library. deleted photos don't come back on a later sync.
+        [one] it leaves your journal now and waits in the trash, then it's erased. you can recover it until then. nothing changes in your photo library.
+       *[other] they leave your journal now and wait in the trash, then they're erased. you can recover them until then. nothing changes in your photo library.
+    }
+
+journal.window.sources.photos.trash.modal.more = what else changes
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        [one] this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. a deleted photo doesn't come back on a later sync.
+       *[other] this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. deleted photos don't come back on a later sync.
     }
 
 journal.window.sources.photos.trash.modal.confirm = move to trash
@@ -29764,6 +29771,8 @@ journal.window.items.reader.choose = choose an item to read it here.
 journal.window.items.reader.ai.description = generated description
 
 journal.window.items.reader.screen.text = text in this screenshot
+journal.window.items.reader.photo.text = text in the photo
+journal.window.items.reader.small.copy = small copy
 
 journal.window.items.reader.no.description = no description saved for this image yet.
 
@@ -30015,7 +30024,7 @@ journal.window.import.daylio.review.omit = { $count ->
 
 journal.window.sources.devices.heading = devices
 
-journal.window.sources.devices.lede = each device shows only the sources it has shared.
+journal.window.sources.devices.lede = each device shows only the sources it has shared. change what a device shares in the solstone app on it.
 
 journal.window.sources.devices.kind.label = { $kind ->
         [mac] mac
@@ -31104,6 +31113,8 @@ journal.window.sources.folders.photos.action.turn.off = turn off folder photos
 journal.window.sources.folders.photos.action.view.journal = view photos in your journal
 
 journal.window.sources.folders.photos.steady.boundary = a photo already in your journal stays if you delete it from this folder.
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = your journal keeps a small copy of each photo. if you delete the original from this folder, only the small copy is left.
 
 journal.window.sources.folders.photos.prefs.heading = photo settings
 
@@ -32220,6 +32231,11 @@ journal.window.sources.bluesky.state.partial = some history hasn't finished arri
 journal.window.sources.bluesky.state.media.pending.count = { $quantity ->
         [one] { $count } media attachment is still arriving or processing.
        *[other] { $count } media attachments are still arriving or processing.
+    }
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        [one] couldn't bring in { $count } picture or video. your journal keeps trying.
+       *[other] couldn't bring in { $count } pictures or videos. your journal keeps trying.
     }
 
 journal.window.sources.bluesky.state.media.missing.count = { $quantity ->

@@ -443,7 +443,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
         handle: 'alice.bsky.social',
         phase: 'syncing',
         progress: { active: true, fetched: 40, target: null, collection: 'app.bsky.feed.post' },
-        counts: { post: 40, article: 0, repost: 0, like: 0, unreadable: 1, media_pending: 2, media_missing: 1, removed_by_owner: 3 },
+        counts: { post: 40, article: 0, repost: 0, like: 0, unreadable: 1, media_pending: 2, media_failing: 4, media_missing: 1, removed_by_owner: 3 },
       }),
       mkAccount({
         did: 'did:web:bob.example',
@@ -452,6 +452,7 @@ module.exports = async function blueskySourceCases(manifestDir) {
         paused: true,
         state: 'paused',
         phase: 'paused',
+        counts: { post: 1, article: 0, repost: 0, like: 0, unreadable: 0, media_pending: 5, media_failing: 6, media_missing: 0, removed_by_owner: 0 },
       }),
     ];
 
@@ -488,6 +489,13 @@ module.exports = async function blueskySourceCases(manifestDir) {
       'the link sits inside its sentence on the syncing card',
     );
     assert.ok(cards[0].textContent.includes(env.t('journal.window.sources.bluesky.fact.removed')));
+    // One that keeps failing is said to, apart from those on their way.
+    const says = (card, kind, n) => card.textContent.includes(
+      env.t(`journal.window.sources.bluesky.state.media.${kind}.count`, [['quantity', n], ['count', String(n)]]),
+    );
+    assert.ok(says(cards[0], 'pending', 2) && says(cards[0], 'failing', 4));
+    // A paused account tries nothing, so neither is said of it.
+    assert.ok(!says(cards[1], 'pending', 5) && !says(cards[1], 'failing', 6));
     // DID fallback when handle is empty (never @null)
     assert.ok(cards[1].querySelector('h2').textContent === 'did:web:bob.example');
 

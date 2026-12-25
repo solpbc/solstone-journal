@@ -16336,7 +16336,11 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = in E
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e70686f746f2e646179 = diesen Tag öffnen
 
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e70686f746f2e74657874 = text in the photo
+
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = Text in diesem Bildschirmfoto
+
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e736d616c6c2e636f7079 = small copy
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = dieses Element ist groß, daher wird hier nur der erste Teil gezeigt. öffne es in der Ansicht Erinnerungen, um den Rest zu sehen.
 
@@ -25807,6 +25811,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = verbunden und auf dem neuesten Stand. dieses Konto hat bisher 0 passende Einträge.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6661696c696e672e636f756e74 = { $i18nCategory ->
+    [one] couldn't bring in { $count } picture or video. your journal keeps trying.
+   *[other] couldn't bring in { $count } pictures or videos. your journal keeps trying.
+}
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
     [one] { $count } Medienanhang konnte nicht vom Host des Kontos abgerufen werden. der Beitrag bleibt in deinem Journal.
    *[other] { $count } Medienanhänge konnten nicht vom Host des Kontos abgerufen werden. die Beiträge bleiben in deinem Journal.
@@ -25996,7 +26005,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c61626
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572 = Gerät
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = jedes Gerät zeigt nur die Quellen, die es geteilt hat.
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = each device shows only the sources it has shared. change what a device shares in the solstone app on it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6d6163 = ändere in der solstone-App auf deinem Mac, was geteilt wird.
 
@@ -27486,6 +27495,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = ein Foto, das schon in deinem Journal ist, bleibt erhalten, wenn du es aus diesem Ordner löschst.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from this folder, only the small copy is left.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = andere Dateien in diesem Ordner kommen weiterhin wie bisher in dein Journal.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = dadurch werden keine Fotos aus diesem Ordner mehr in dein Journal übernommen und die geprüften Fotodetails sowie Einstellungen dieses Ordners werden gelöscht.
@@ -27845,7 +27856,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = der Fotozugriff auf einem deiner Geräte ist durch eine Geräteeinschränkung ausgeschaltet, daher kommen von dort keine neuen Fotos herein. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = ein Foto in deinem Journal bleibt erhalten, wenn du es in der Fotos-App löschst.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from Photos, only the small copy is left.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = deine ausgewählten Fotos werden übernommen
 
@@ -28188,11 +28199,18 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7265636569766564 = Kopien, die dein Journal für die gewählten Daten erhalten hat
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] dieses Foto wird jetzt aus deinem Journal in den Papierkorb verschoben und später endgültig gelöscht. bis dahin kannst du es wiederherstellen. mit dem Foto werden auch seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, enthalten es ab jetzt nicht mehr. die Zusammenfassungen seines Tages und seiner Woche verschwinden aus der Suche. dein Journal schreibt diese Zusammenfassungen mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, um die du dich kümmerst, bleiben erhalten. was dein Journal über sie geschrieben hat, kann das Foto weiterhin erwähnen. in deiner Fotomediathek ändert sich nichts. ein gelöschtes Foto kommt bei einem späteren Abgleich nicht zurück.
-   *[other] diese Fotos werden jetzt aus deinem Journal in den Papierkorb verschoben und später endgültig gelöscht. bis dahin kannst du sie wiederherstellen. mit jedem Foto werden auch seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, enthalten diese Fotos ab jetzt nicht mehr. die Zusammenfassungen ihrer Tage und Wochen verschwinden aus der Suche. dein Journal schreibt diese Zusammenfassungen mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, um die du dich kümmerst, bleiben erhalten. was dein Journal über sie geschrieben hat, kann diese Fotos weiterhin erwähnen. in deiner Fotomediathek ändert sich nichts. gelöschte Fotos kommen bei einem späteren Abgleich nicht zurück.
+    [one] it leaves your journal now and waits in the trash, then it's erased. you can recover it until then. nothing changes in your photo library.
+   *[other] they leave your journal now and wait in the trash, then they're erased. you can recover them until then. nothing changes in your photo library.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e636f6e6669726d = in den Papierkorb verschieben
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = what else changes
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f72652e626f6479 = { $i18nCategory ->
+    [one] this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. a deleted photo doesn't come back on a later sync.
+   *[other] this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. deleted photos don't come back on a later sync.
+}
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e7469746c65 = { $i18nCategory ->
     [one] 1 Foto in den Papierkorb verschieben?

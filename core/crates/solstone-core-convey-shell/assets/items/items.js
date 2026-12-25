@@ -319,19 +319,23 @@
 
     const d = detailState.data;
     const head = el(doc, 'header', 'items-reader-head');
-    const titleWrap = el(doc, 'div', '');
+    const titleWrap = el(doc, 'div', 'items-reader-heading');
     titleWrap.appendChild(el(doc, 'h2', 'items-reader-title', itemTitle(d)));
     const meta = el(doc, 'div', 'items-reader-meta');
     const sourceLabel = resolveSourceLabel(d, opts.importMap);
     const parts = [sourceLabel, formatDay(d.day), formatTime(d.time)].filter(Boolean);
-    if (d.filename && !sameLabel(d.filename, d.title) && !sameLabel(d.filename, sourceLabel)) parts.push(d.filename);
-    if (d.format_label) parts.push(d.format_label);
+    // A small copy has a name of the journal's own, which says nothing.
+    if (!d.small_copy) {
+      if (d.filename && !sameLabel(d.filename, d.title) && !sameLabel(d.filename, sourceLabel)) parts.push(d.filename);
+      if (d.format_label) parts.push(d.format_label);
+    }
     if (typeof d.pages === 'number' && d.pages > 0) {
       parts.push(t('journal.window.items.count.pages', [
         ['quantity', global.JournalI18n.cardinalQuantity(d.pages)],
         ['count', String(d.pages)],
       ]));
     }
+    if (d.small_copy) parts.push(t('journal.window.items.reader.small.copy'));
     const sizeText = formatSize(d.size_bytes);
     if (sizeText) parts.push(sizeText);
     const imported = importOf(d, opts.importMap);
@@ -376,6 +380,11 @@
         mediaWrap.appendChild(img);
         container.appendChild(mediaWrap);
       }
+      const described = (label, text) => {
+        container.appendChild(el(doc, 'p', 'items-caption-label', t(label)));
+        container.appendChild(el(doc, 'p', 'items-caption-text', text));
+      };
+      if (d.description) described('journal.window.items.reader.ai.description', d.description);
       if (d.caption_markdown) {
         const prose = el(doc, 'div', 'items-prose');
         renderMarkdownInto(doc, prose, d.caption_markdown);
@@ -397,8 +406,14 @@
           }
           container.appendChild(prose);
         }
-      } else {
+      } else if (!d.description && !d.photo_text) {
         container.appendChild(el(doc, 'p', 'items-lede', t('journal.window.items.reader.no.description')));
+      }
+      if (d.photo_text) {
+        container.appendChild(el(doc, 'p', 'items-caption-label', t('journal.window.items.reader.photo.text')));
+        const words = el(doc, 'div', 'items-prose');
+        renderMarkdownInto(doc, words, d.photo_text);
+        container.appendChild(words);
       }
       return;
     }
@@ -817,7 +832,12 @@
         tile.appendChild(media);
         const cap = el(doc, 'div', 'items-tile-caption');
         cap.appendChild(el(doc, 'span', 'items-tile-title', itemTitle(item)));
-        cap.appendChild(el(doc, 'span', 'items-tile-meta', [mixed ? resolveSourceLabel(item, importMap) : '', formatDay(item.day)].filter(Boolean).join(' \u00b7 ')));
+        cap.appendChild(el(doc, 'span', 'items-tile-meta', [
+          mixed ? resolveSourceLabel(item, importMap) : '',
+          formatDay(item.day),
+          // One with no title of its own already has its time for one.
+          item.title ? formatTime(item.time) : '',
+        ].filter(Boolean).join(' \u00b7 ')));
         tile.appendChild(cap);
         tile.addEventListener('click', () => opts.selectItem(item.id));
         grid.appendChild(tile);

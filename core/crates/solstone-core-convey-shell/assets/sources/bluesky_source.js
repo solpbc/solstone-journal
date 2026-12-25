@@ -1499,8 +1499,12 @@
 
       // Secondary partial-degradation counts (media pending / missing / unreadable)
       const extras = [];
-      if (Number(counts.media_pending || 0) > 0) {
+      // Nothing is on its way, or tried again, while the account is paused.
+      if (!acct.paused && Number(counts.media_pending || 0) > 0) {
         extras.push(t('journal.window.sources.bluesky.state.media.pending.count', counted(counts.media_pending)));
+      }
+      if (!acct.paused && Number(counts.media_failing || 0) > 0) {
+        extras.push(t('journal.window.sources.bluesky.state.media.failing.count', counted(counts.media_failing)));
       }
       if (Number(counts.media_missing || 0) > 0) {
         extras.push(t('journal.window.sources.bluesky.state.media.missing.count', counted(counts.media_missing)));

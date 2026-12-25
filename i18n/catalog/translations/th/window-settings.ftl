@@ -5161,8 +5161,6 @@ journal.window.sources.photos.attention.restricted = การเข้าถึ
 
 journal.window.sources.photos.attention.restricted.nodevice = การเข้าถึงรูปภาพบนอุปกรณ์เครื่องหนึ่งของคุณปิดอยู่เนื่องจากข้อจำกัดของอุปกรณ์ จึงไม่มีรูปภาพใหม่เข้ามาจากอุปกรณ์นั้น รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
-journal.window.sources.photos.boundary.stays = รูปภาพที่อยู่ใน journal ของคุณแล้วจะยังอยู่หากคุณลบจากแอปรูปภาพ
-
 journal.window.sources.photos.bringing.heading = กำลังนำเข้ารูปภาพที่คุณเลือก
 
 journal.window.sources.photos.bringing.honesty = รูปภาพจะเข้ามาใน journal ของคุณขณะเปิดแอป solstone รูปภาพชุดใหญ่จึงทยอยเข้ามาเมื่อคุณเปิดแอป

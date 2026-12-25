@@ -33,6 +33,8 @@ pub(crate) fn has_independent_recording(dir: &Path) -> bool {
 }
 
 pub(crate) fn discover(
+    root: &Path,
+    stream: &str,
     dir: &Path,
     markdown_only: bool,
     unclaimed_images: &BTreeSet<String>,
@@ -55,6 +57,9 @@ pub(crate) fn discover(
         .and_then(Path::file_name)
         .is_some_and(|name| name == solstone_core_segment::PHOTOS_SOURCE)
         && solstone_core_segment::photo_observation::library_photo_is_private(dir);
+    // A photo's own picture is shown as the photo it is. Counted as a screen, it
+    // would leave one waiting for a reading that never comes.
+    let is_photo = imported_photo_stream(root, stream);
     let is_email = dir
         .parent()
         .and_then(Path::file_name)
@@ -79,6 +84,14 @@ pub(crate) fn discover(
             && path.file_name().and_then(|n| n.to_str()).is_some_and(
                 solstone_core_format::content::segment_items::is_raw_attachment_name_ci,
             )
+        {
+            continue;
+        }
+        if is_photo
+            && path
+                .file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(is_imported_image_original)
         {
             continue;
         }
@@ -202,6 +215,14 @@ impl SegmentMedia {
                 path.metadata().map(|metadata| metadata.len()).unwrap_or(0);
         }
     }
+}
+
+/// Whether each segment of a stream is one picture, brought in or sent by a
+/// photo library.
+pub(crate) fn imported_photo_stream(root: &Path, stream: &str) -> bool {
+    stream == "import.image"
+        || stream == solstone_core_segment::PHOTOS_SOURCE
+        || solstone_core_segment::is_photos_stream(root, stream)
 }
 
 pub(crate) fn is_imported_image_original(name: &str) -> bool {
@@ -384,7 +405,7 @@ mod tests {
         fs::write(seg.join(&lower), b"jpeg").unwrap();
         fs::write(seg.join(&upper), b"jpeg").unwrap();
         let unclaimed = BTreeSet::from([lower, upper]);
-        let media = discover(&seg, false, &unclaimed);
+        let media = discover(tmp.path(), "import.email", &seg, false, &unclaimed);
         assert!(media.image_files.is_empty());
         assert!(!media.has_raw_present.get("image").copied().unwrap_or(false));
         assert_eq!(media.media_sizes.get("image").copied().unwrap_or(0), 0);

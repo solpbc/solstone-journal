@@ -13,6 +13,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the search view, a result now shows the part of the entry your words are in. before, a long one showed only its beginning, so your words could be missing. when your journal wrote exactly the same thing twice about one entry, it's now shown once.
 - on the map view, a photo taken during a visit is now counted in that visit, on the day, the week and the place's own page. the other photos you took at one spot in a day share one row. before, each photo was listed as a visit of its own.
 - on the map view, each visit on a place's page now says when you arrived and how long you stayed, such as "2 hr 5 min", instead of when you left.
+- the items view now opens on the kind of item that's newest, such as photos or transcripts. before, it opened on documents whenever you had any.
+- on the sources view, tap photos, screenshots or audio under a device to open that list on the items view, with what came from your other devices too. devices that haven't added anything are now a list of names.
+- on the items view, a screenshot from one of your devices is now named by its description, and the whole description shows when you open it. until your journal has described it, it goes by its time. before, it was named by the first words on the screen. you can still search for those words.
+- on the sources view, under photos, the question before you move photos to trash is shorter, and the rest is under "what else changes".
+- on the sources view, under photos, times now read like the rest of the dashboard, such as "7:24 PM". on the items view, photos and screenshots with a title now show their time too.
 
 ### Fixed
 
@@ -86,6 +91,11 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today view, when nothing from today is written up yet, one line now says so. before, it could say so twice, and could say you needed audio when you didn't.
 - on the today view, the times, icons and words in a list of activities now line up.
 - on the notifications view, the link in a weekly notification now says where it goes: "open the week page". before, it said "open in today".
+- some pictures and videos from your Bluesky posts never came in. now they do, and the ones still waiting come in over the next checks. if one hasn't come in for a day, the sources view now says so under Bluesky, and your journal keeps trying.
+- on the memories view, a photo from your photo library now opens on the photo. before, it opened on a "screen" tab with an "analyze now" button, as if the photo still had to be read.
+- on the sources view, photos and photo folders now say that your journal keeps a small copy of each photo, so if you delete the original, only the small copy is left. a folder where you chose to keep originals doesn't say so. on the items view, a photo kept only as a small copy now says so beside its size.
+- on the items view, words read in a photo now have their own heading, "text in the photo". before, they ran on from the description behind a "visible text" label.
+- on the items view, a long file name no longer runs past the edge.
 
 ## [2.0.121] - 2026-12-25
 

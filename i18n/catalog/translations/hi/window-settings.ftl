@@ -5517,8 +5517,6 @@ journal.window.sources.photos.attention.restricted = डिवाइस ({ $devi
 
 journal.window.sources.photos.attention.restricted.nodevice = डिवाइस की पाबंदी के कारण आपके किसी डिवाइस पर फ़ोटो की पहुँच बंद है, इसलिए वहाँ से नई फ़ोटो नहीं आतीं। आपके जर्नल में पहले से मौजूद फ़ोटो बनी रहती हैं।
 
-journal.window.sources.photos.boundary.stays = फ़ोटो ऐप में कोई फ़ोटो मिटाने पर वह जर्नल में बनी रहती है, अगर वह पहले से वहाँ है।
-
 journal.window.sources.photos.bringing.heading = आपकी चुनी फ़ोटो आ रही हैं
 
 journal.window.sources.photos.bringing.honesty = solstone ऐप खुला रहने पर फ़ोटो आपके जर्नल तक पहुँचती हैं। ज़्यादा फ़ोटो ऐप खोलने पर धीरे-धीरे आती हैं।

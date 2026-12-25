@@ -1,0 +1,30 @@
+{
+  "description": "How many pictures or videos the journal has been trying to bring in for a day or more. It tries again every hour.",
+  "context": "Journal window, sources, Bluesky: a notice on an account's card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "75a89b50688ffb7b86a2c0359f232074573de21ce398a3c389460c663ea19e5e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -577,6 +577,19 @@ module.exports = async function folderPhotosSourceCases(manifestDir) {
     const fold = h.root.querySelector('[data-folder-review-card] details');
     assert.ok(fold !== null);
 
+    // This folder holds originals from before, so it isn't said to keep only small copies.
+    const note = () => h.root.querySelector('.ss-boundary-notes').textContent;
+    const smallCopies = globalThis.JournalI18n.render('journal.window.sources.folders.photos.steady.boundary.small.copy');
+    assert.ok(!note().includes(smallCopies));
+    const none = Object.assign({}, steadySnap, { counts: Object.assign({}, steadySnap.counts, { selected_originals: 0 }) });
+    const without = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: none },
+      'GET /app/sources/api/folders/f-trips/photos/review': { status: 200, body: { candidates: [] } },
+    }, { search: '?device_cid=sha256%3Adev1' });
+    await settle();
+    assert.ok(without.root.querySelector('.ss-boundary-notes').textContent.includes(smallCopies));
+    without.dispose();
+
     // Tier 1 keep_originals saves immediately and displays .ss-toggle-saved.
     const steadyOrig = h.root.querySelector('[data-keep-originals="steady"]');
     steadyOrig.checked = true;

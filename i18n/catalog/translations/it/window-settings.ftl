@@ -6117,8 +6117,6 @@ journal.window.sources.photos.fact.last.scan = ultima scansione della libreria
 
 journal.window.sources.photos.fact.trashed = spostate nel cestino da te
 
-journal.window.sources.photos.boundary.stays = se elimini dall’app Foto una foto già nel diario, la copia nel diario resta.
-
 journal.window.sources.photos.widen.heading = estendi l’intervallo a date precedenti
 
 journal.window.sources.photos.widen.intro = risali più indietro nella libreria. le foto già nel diario non vengono importate di nuovo.

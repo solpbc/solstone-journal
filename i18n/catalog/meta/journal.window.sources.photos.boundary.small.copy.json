@@ -1,0 +1,16 @@
+{
+  "description": "Quiet note under the photo facts: the journal holds a reduced copy, never the original. Photos is the name of the photo app.",
+  "context": "Journal window, /app/sources/photos steady state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4350df3b05f955b02c63c2c2369ef80a2966988c41d4428060f168d2e84b7791",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

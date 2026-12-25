@@ -3000,6 +3000,39 @@ html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-cover
   font-size: 0.84rem;
   line-height: 1.35;
 }
+/* Lines that open a list and lines that don't keep the same height. */
+.sources-device .sol-device-card-sources {
+  gap: 0;
+}
+.sources-device .sol-device-source-row {
+  min-height: 44px;
+  align-items: center;
+}
+/* The whole line opens the list, so the whole line is the target. */
+.sol-device-source-link {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.sol-device-source-link .sol-device-source-label {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.sol-device-source-link:hover .sol-device-source-label {
+  text-decoration-thickness: 2px;
+}
+.sol-device-source-link:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
 .sol-device-source-label {
   color: var(--ink);
   font-weight: 500;

@@ -17432,7 +17432,11 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = apri
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e70686f746f2e646179 = apri questo giorno
 
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e70686f746f2e74657874 = text in the photo
+
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = testo in questo screenshot
+
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e736d616c6c2e636f7079 = small copy
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = questo elemento è grande, quindi qui viene mostrata solo la prima parte. aprilo nella vista ricordi per vedere il resto.
 
@@ -27278,6 +27282,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = collegato e aggiornato. finora questo account ha 0 elementi corrispondenti.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6661696c696e672e636f756e74 = { $i18nCategory ->
+    [one] couldn't bring in { $count } picture or video. your journal keeps trying.
+   *[other] couldn't bring in { $count } pictures or videos. your journal keeps trying.
+}
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
     [one] non è stato possibile recuperare { $count } allegato multimediale dall'host dell'account. il relativo post resta nel tuo diario.
     [many] non è stato possibile recuperare { $count } di allegati multimediali dall'host dell'account. i relativi post restano nel tuo diario.
@@ -27470,7 +27479,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c61626
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572 = dispositivo
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = ogni dispositivo mostra solo le fonti che ha condiviso.
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = each device shows only the sources it has shared. change what a device shares in the solstone app on it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6d6163 = cambia ciò che è condiviso nell'app di solstone sul tuo mac.
 
@@ -29002,6 +29011,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = una foto già nel tuo diario resta se la elimini da questa cartella.
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from this folder, only the small copy is left.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = gli altri file di questa cartella continuano ad arrivare nel tuo diario come prima.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = questo interrompe l'arrivo di foto da questa cartella nel tuo diario e cancella i dettagli delle foto scansionati e le impostazioni.
@@ -29370,7 +29381,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = l'accesso alle foto su uno dei tuoi dispositivi è disattivato da una restrizione del dispositivo, quindi non arrivano nuove foto da lì. le foto già nel tuo diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = se elimini dall’app Foto una foto già nel diario, la copia nel diario resta.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from Photos, only the small copy is left.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = importazione delle foto che hai scelto
 
@@ -29735,12 +29746,18 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7265636569766564 = copie ricevute dal tuo diario per le date scelte
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] questa foto esce subito dal diario. puoi recuperarla dal cestino finché non viene cancellata. nel cestino finiscono la foto, la sua analisi e l’eventuale posizione. la foto viene rimossa subito dalle attività che ne derivano. i resoconti del giorno e della settimana spariscono dalla ricerca. il diario li riscrive con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano e ciò che il diario ha scritto su di loro può ancora citare la foto. la libreria foto resta com’è. una foto eliminata non torna con le sincronizzazioni successive.
-    [many] queste foto escono subito dal diario. puoi recuperarle dal cestino finché non vengono cancellate. nel cestino finiscono ogni foto, la sua analisi e l’eventuale posizione. le foto vengono rimosse subito dalle attività che ne derivano. i resoconti dei giorni e delle settimane spariscono dalla ricerca. il diario li riscrive con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano e ciò che il diario ha scritto su di loro può ancora citare le foto. la libreria foto resta com’è. le foto eliminate non tornano con le sincronizzazioni successive.
-   *[other] queste foto escono subito dal diario. puoi recuperarle dal cestino finché non vengono cancellate. nel cestino finiscono ogni foto, la sua analisi e l’eventuale posizione. le foto vengono rimosse subito dalle attività che ne derivano. i resoconti dei giorni e delle settimane spariscono dalla ricerca. il diario li riscrive con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano e ciò che il diario ha scritto su di loro può ancora citare le foto. la libreria foto resta com’è. le foto eliminate non tornano con le sincronizzazioni successive.
+    [one] it leaves your journal now and waits in the trash, then it's erased. you can recover it until then. nothing changes in your photo library.
+   *[other] they leave your journal now and wait in the trash, then they're erased. you can recover them until then. nothing changes in your photo library.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e636f6e6669726d = sposta nel cestino
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = what else changes
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f72652e626f6479 = { $i18nCategory ->
+    [one] this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. a deleted photo doesn't come back on a later sync.
+   *[other] this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. deleted photos don't come back on a later sync.
+}
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e7469746c65 = { $i18nCategory ->
     [one] spostare 1 foto nel cestino?

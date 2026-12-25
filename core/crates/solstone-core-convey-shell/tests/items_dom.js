@@ -1019,6 +1019,67 @@ test('a photo says where it is from only beside photos from elsewhere', () => {
   assert.ok(mixed[0].includes('Photos') && mixed[1].includes('Cedar Creek'), mixed.join());
 });
 
+test('an opened picture keeps what was written about it apart from the words in it', () => {
+  const read = (extra) => {
+    const item = Object.assign({}, PHOTOS.items[0], { filename: 'original.jpg', format_label: 'JPEG', size_bytes: 74752 }, extra);
+    return draw({
+      state: items.stateFromSearch(`?kind=${item.kind}`),
+      listStatus: 'ready',
+      payload: PHOTOS,
+      items: [item],
+      selectedId: item.id,
+      detail: { status: 'ready', id: item.id, data: item },
+    }).root;
+  };
+  const labels = (root) => root.querySelectorAll('.items-caption-label').map((node) => node.textContent);
+
+  const photo = read({ caption_markdown: 'A trail sign.', caption_source: 'ai_description', photo_text: 'CEDAR CREEK' });
+  assert.strictEqual(labels(photo).length, 2);
+  assert.strictEqual(new Set(labels(photo)).size, 2);
+  assert.strictEqual(photo.querySelectorAll('.items-prose').length, 2);
+
+  // Words alone are not "no description saved".
+  const lede = (root) => root.querySelector('.items-inspector').querySelector('.items-lede');
+  assert.strictEqual(lede(read({ photo_text: 'CEDAR CREEK' })), null);
+  assert.ok(lede(read({})));
+
+  const shot = read({ kind: 'screenshots', description: 'A map of a walk.', caption_markdown: '- one', caption_source: 'screen_text' });
+  assert.strictEqual(shot.querySelector('.items-caption-text').textContent, 'A map of a walk.');
+  assert.ok(shot.querySelector('.items-screen-text'));
+});
+
+test('a small copy is called one, without the name and type of a file nobody chose', () => {
+  const meta = (extra) => {
+    const item = Object.assign({}, PHOTOS.items[0], { filename: 'original.jpg', format_label: 'JPEG', size_bytes: 74752 }, extra);
+    return draw({
+      state: items.stateFromSearch('?kind=photos'),
+      listStatus: 'ready',
+      payload: PHOTOS,
+      items: [item],
+      selectedId: item.id,
+      detail: { status: 'ready', id: item.id, data: item },
+    }).root.querySelector('.items-reader-meta').textContent;
+  };
+  const small = globalThis.JournalI18n.render('journal.window.items.reader.small.copy');
+  assert.ok(meta({ small_copy: true }).includes(small));
+  assert.ok(!meta({ small_copy: true }).includes('original.jpg'));
+  assert.ok(!meta({ small_copy: false }).includes(small));
+  assert.ok(meta({ small_copy: false }).includes('original.jpg'));
+});
+
+test('a tile says the time once', () => {
+  const tile = (title) => draw({
+    state: items.stateFromSearch('?kind=photos'),
+    listStatus: 'ready',
+    payload: PHOTOS,
+    items: [Object.assign({}, PHOTOS.items[0], { title })],
+    selectedId: null,
+    detail: { status: 'idle', id: null, data: null },
+  }).root.querySelector('.items-tile-caption').textContent;
+  assert.strictEqual(tile('ridge').split('2:04').length, 2, tile('ridge'));
+  assert.strictEqual(tile('').split('2:04').length, 2, tile(''));
+});
+
 test('the text in a screenshot waits in a fold, which stays as the owner left it', async () => {
   const shot = Object.assign({}, PHOTOS.items[0], {
     id: 'shot', kind: 'screenshots', caption_markdown: '- one\n- two', caption_source: 'screen_text',

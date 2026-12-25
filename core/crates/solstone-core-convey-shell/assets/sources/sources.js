@@ -1195,12 +1195,18 @@
           { 'data-focus-key': 'sources-devices-unused' },
         );
         fold.appendChild(summary);
-        const unusedGrid = el(doc, 'div', 'sol-device-grid sources-cards sources-device-grid');
-        unusedGrid.setAttribute('role', 'list');
+        // There is nothing to say of these but their names.
+        const names = el(doc, 'ul', 'sources-device-names');
         withoutActivity.forEach(({ client }) => {
-          unusedGrid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client), allClients));
+          const name = labelFor(client);
+          const row = el(doc, 'li');
+          row.setAttribute('data-device', name);
+          row.appendChild(dc && typeof dc.deviceHref === 'function'
+            ? link(doc, 'sources-device-name', name, dc.deviceHref(client.cid || client.cid_short))
+            : text(doc, 'span', 'sources-device-name', name));
+          names.appendChild(row);
         });
-        fold.appendChild(unusedGrid);
+        fold.appendChild(names);
         band.appendChild(fold);
       }
     } else {

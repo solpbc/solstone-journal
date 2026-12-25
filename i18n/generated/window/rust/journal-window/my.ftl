@@ -15388,7 +15388,11 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = အ�
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e70686f746f2e646179 = ဤနေ့ကို ဖွင့်
 
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e70686f746f2e74657874 = text in the photo
+
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = ဤမျက်နှာပြင်ပုံထဲရှိ စာသား
+
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e736d616c6c2e636f7079 = small copy
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = ဤအရာသည် ကြီးမားသဖြင့် အစပိုင်းကိုသာ ဤနေရာတွင် ပြထားသည်။ ကျန်အပိုင်းကို ကြည့်ရန် အမှတ်တရများ မြင်ကွင်းတွင် ဖွင့်ပါ။
 
@@ -24520,6 +24524,11 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = ချိတ်ဆက်ထားပြီး နောက်ဆုံးအခြေအနေအထိ ဖြစ်သည်။ ဤအကောင့်တွင် ယခုအထိ ကိုက်ညီသည့်အရာ 0 ခုသာ ရှိသည်။
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6661696c696e672e636f756e74 = { $i18nCategory ->
+    [one] couldn't bring in { $count } picture or video. your journal keeps trying.
+   *[other] couldn't bring in { $count } pictures or videos. your journal keeps trying.
+}
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
    *[other] အကောင့် လက်ခံစက်မှ မီဒီယာ ပူးတွဲဖိုင် { $count } ဖိုင်ကို ရယူ၍မရခဲ့ပါ။ ယင်းတို့၏ ပို့စ်များသည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။
 }
@@ -24706,7 +24715,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c61626
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572 = စက်
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = စက်တစ်လုံးစီသည် ၎င်းမျှဝေထားသည့် ရင်းမြစ်များကိုသာ ပြသည်။
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = each device shows only the sources it has shared. change what a device shares in the solstone app on it.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6d6163 = mac ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
 
@@ -26154,6 +26163,8 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံတစ်ပုံကို ဤဖိုင်တွဲမှ ဖျက်လျှင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
 
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from this folder, only the small copy is left.
+
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = ဤဖိုင်တွဲရှိ အခြားဖိုင်များသည် ယခင်အတိုင်း သင့်ဂျာနယ်ထဲ ဆက်ဝင်မည်။
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65 = ဤလုပ်ဆောင်မှုက ဤဖိုင်တွဲမှ ဓာတ်ပုံများကို သင့်ဂျာနယ်ထဲ ထည့်သွင်းခြင်းကို ရပ်ပြီး စကင်ဖတ်ခဲ့သည့် ဓာတ်ပုံ အသေးစိတ်နှင့် ဆက်တင်များကို ရှင်းလင်းမည်။
@@ -26504,7 +26515,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = သင့်စက်များအနက် တစ်လုံးတွင် စက်ကန့်သတ်ချက်ကြောင့် ဓာတ်ပုံ ဝင်ရောက်အသုံးပြုခွင့် ပိတ်ထားသဖြင့် ၎င်းမှ ဓာတ်ပုံအသစ် မဝင်ပါ။ သင့်ဂျာနယ်တွင် ရှိပြီးသား ဓာတ်ပုံများ ဆက်ရှိမည်။
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e7374617973 = ဂျာနယ်ထဲ ရှိပြီးသား ဓာတ်ပုံတစ်ပုံကို Photos မှ ဖျက်လျှင် ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from Photos, only the small copy is left.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = ရွေးထားသည့် ဓာတ်ပုံများ ထည့်သွင်းနေသည်
 
@@ -26825,10 +26836,18 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7265636569766564 = ရွေးထားသည့် ရက်များအတွက် ဂျာနယ်က လက်ခံရရှိထားသည့် မိတ္တူများ
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e626f6479 = { $i18nCategory ->
-   *[other] ဤဓာတ်ပုံများကို ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲတွင် ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။ ပုံတစ်ပုံစီ၊ ၎င်း၏ သုံးသပ်ချက်နှင့် တည်နေရာရှိလျှင် ၎င်းကိုပါ ရွှေ့မည်။ ပုံများမှ ဖြစ်လာသည့် လုပ်ဆောင်ချက်များတွင် ယခု ထိုပုံများ မပါဝင်တော့ပါ။ သက်ဆိုင်ရာ နေ့နှင့် အပတ်အကြောင်း ရေးထားသည့်စာများလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ဂျာနယ်က ကျန်ရှိသည်များမှ ရွေးထားသည့် စဉ်းစားမှုကို သုံးပြီး ထိုစာများကို ပြန်ရေးမည်။ ထိန်းသိမ်းနေသည့် မှတ်သားထားသည့် အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားသည့်စာတွင် ထိုပုံများအကြောင်း ပါနေနိုင်သည်။ ဓာတ်ပုံစုထဲတွင် မည်သည့်အရာမျှ မပြောင်းပါ။ ဖျက်ထားသည့် ပုံများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+    [one] it leaves your journal now and waits in the trash, then it's erased. you can recover it until then. nothing changes in your photo library.
+   *[other] they leave your journal now and wait in the trash, then they're erased. you can recover them until then. nothing changes in your photo library.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e636f6e6669726d = အမှိုက်ပုံးသို့ ရွှေ့
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = what else changes
+
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f72652e626f6479 = { $i18nCategory ->
+    [one] this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. a deleted photo doesn't come back on a later sync.
+   *[other] this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. deleted photos don't come back on a later sync.
+}
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e7469746c65 = { $i18nCategory ->
    *[other] ဓာတ်ပုံ { $count } ပုံကို အမှိုက်ပုံးသို့ ရွှေ့မည်လား။

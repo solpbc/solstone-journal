@@ -6036,8 +6036,6 @@ journal.window.sources.photos.attention.restricted = పరికర పరి�
 
 journal.window.sources.photos.attention.restricted.nodevice = పరికర పరిమితి వల్ల మీ పరికరాలలో ఒకదానిలో ఫోటో యాక్సెస్ ఆఫ్‌లో ఉంది, దాంతో అక్కడి నుండి కొత్త ఫోటోలు రావు. ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫోటోలు అలాగే ఉంటాయి.
 
-journal.window.sources.photos.boundary.stays = మీరు Photos నుంచి ఒక ఫోటోను తొలగించినా, ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఆ ఫోటో అలాగే ఉంటుంది.
-
 journal.window.sources.photos.bringing.heading = మీరు ఎంచుకున్న ఫోటోలను తీసుకొస్తోంది
 
 journal.window.sources.photos.bringing.honesty = solstone యాప్ తెరిచి ఉన్నప్పుడు ఫోటోలు మీ జర్నల్‌కు చేరతాయి. ఎక్కువ ఫోటోలు ఉంటే, మీరు యాప్ తెరిచినప్పుడల్లా కొన్ని చొప్పున వస్తాయి.

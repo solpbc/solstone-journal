@@ -1,0 +1,16 @@
+{
+  "description": "Label of a closed section in the dialog that asks before moving photos to trash. Opening it shows the rest of what changes.",
+  "context": "Journal window, /app/sources/photos trash modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "22e9c5f88c1a7920c47d1dc195d5734e27bc7f0137405c65a69967e5e91b8365",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Says that the picture shown is a reduced copy. Its file size follows after a separator.",
+  "context": "Journal window, items view. The line of facts under an opened photo's title.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fb70a8d1395524a0b3ad976e1568484c7257936e12629771d3c8b53ec40392bf",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

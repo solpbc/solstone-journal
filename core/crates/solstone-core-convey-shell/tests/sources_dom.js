@@ -321,10 +321,12 @@ test('a device\'s own capture fills only that device\'s card rows', () => {
   // The device time equals its newest cell, so the heading does not repeat it.
   assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time'), null);
   assert.strictEqual(count(root, 'nothing added yet'), 0);
-  // Each card carries an honest scope note with zero fake toggle inputs.
-  assert.notStrictEqual(deviceBox(root, 'studio').querySelector('.sources-device-scope'), null);
-  assert.notStrictEqual(deviceBox(root, 'phone').querySelector('.sources-device-scope'), null);
+  // Where to change what a device shares is said once, over the cards, and none has a switch.
+  assert.strictEqual(count(root, globalThis.JournalI18n.render('journal.window.sources.devices.lede')), 1);
   assert.strictEqual(root.querySelectorAll('input').length, 0);
+  // A line opens the list of what it brought in, where there is one.
+  const opens = (label) => deviceBox(root, label).querySelectorAll('.sol-device-source-link').map((node) => node.getAttribute('href'));
+  assert.deepStrictEqual(opens('studio'), ['/app/items?kind=transcripts&sub=audio']);
 });
 
 test('each kind sent lately is listed with its own time, and only the latest upload can be refused', () => {
@@ -1752,7 +1754,7 @@ test('malformed ?add query with CSS selector characters never throws', async () 
   assert.strictEqual(root.querySelector('[data-highlighted="true"]'), null);
 });
 
-test('device kind badge, scope note, and photos ready row route through catalog keys', () => {
+test('device kind badge and photos ready row route through catalog keys', () => {
   const realI18n = globalThis.JournalI18n;
   const calls = [];
   globalThis.JournalI18n = {
@@ -1763,13 +1765,6 @@ test('device kind badge, scope note, and photos ready row route through catalog 
       if (key === 'journal.window.sources.devices.kind.label') {
         const pair = (args || []).find(([k]) => k === 'kind');
         return 'KIND:' + (pair ? pair[1] : '');
-      }
-      if (key === 'journal.window.sources.devices.scope.by.kind') {
-        const pair = (args || []).find(([k]) => k === 'kind');
-        return 'SCOPE:' + (pair ? pair[1] : '');
-      }
-      if (key === 'journal.window.sources.devices.scope.generic') {
-        return 'SCOPE:GENERIC';
       }
       if (key === 'journal.window.sources.photos.row.ready.device') {
         const pair = (args || []).find(([k]) => k === 'device_kind');
@@ -1786,15 +1781,12 @@ test('device kind badge, scope note, and photos ready row route through catalog 
     const root = render({ clients: ok([phone, iphone, unknown]), photos: photosEntry });
 
     assert.strictEqual(deviceBox(root, 'pixel').querySelector('.sources-kind').textContent, 'KIND:phone');
-    assert.strictEqual(deviceBox(root, 'pixel').querySelector('.sources-device-scope').textContent, 'SCOPE:phone');
     assert.strictEqual(deviceBox(root, 'pocket').querySelector('.sources-kind').textContent, 'KIND:iphone');
-    assert.strictEqual(deviceBox(root, 'pocket').querySelector('.sources-device-scope').textContent, 'SCOPE:iphone');
 
-    // Negative twin: unknown device kind omits .sources-kind and uses scope.generic.
+    // Negative twin: unknown device kind omits .sources-kind.
     assert.strictEqual(deviceBox(root, 'mystery').querySelector('.sources-kind'), null);
-    assert.strictEqual(deviceBox(root, 'mystery').querySelector('.sources-device-scope').textContent, 'SCOPE:GENERIC');
     assert.strictEqual(
-      calls.some(([k, a]) => (k === 'journal.window.sources.devices.kind.label' || k === 'journal.window.sources.devices.scope.by.kind') && a.some(([, v]) => v === null || v === '')),
+      calls.some(([k, a]) => k === 'journal.window.sources.devices.kind.label' && a.some(([, v]) => v === null || v === '')),
       false
     );
 
@@ -2202,7 +2194,8 @@ test('devices sort newest-first including source-only activity, fold unused devi
 
   const unusedFold = root.querySelector('.sources-devices-unused');
   assert.ok(unusedFold && unusedFold.tagName === 'DETAILS', 'unused devices tuck into a collapsible details fold');
-  const unusedNames = unusedFold.querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
+  const unusedNames = unusedFold.querySelectorAll('[data-device]').map((n) => n.getAttribute('data-device'));
+  assert.ok(unusedFold.querySelector('.sources-device-name').getAttribute('href').startsWith('/app/network/devices/'), 'a name opens its device');
   assert.deepStrictEqual(unusedNames, ['Phone (c-unus)'], 'duplicate paired device names are disambiguated with cid6');
 
   const addBand = root.querySelector('#add');
@@ -2315,7 +2308,7 @@ test('source signal honesty: Oura attention, non-photo folder repair, degraded d
   assert.strictEqual(okDev.querySelector('.sources-device-attn'), null);
   const activeGridNames = root.querySelector('.sources-device-grid').querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
   assert.ok(activeGridNames.includes('new failing tablet'), 'failing never-ingested device stays promoted out of unused fold');
-  const unusedFoldNames = root.querySelector('.sources-devices-unused').querySelectorAll('.sources-device').map((n) => n.getAttribute('data-device'));
+  const unusedFoldNames = root.querySelector('.sources-devices-unused').querySelectorAll('[data-device]').map((n) => n.getAttribute('data-device'));
   assert.deepStrictEqual(unusedFoldNames, ['idle ipad']);
 
   // Photos restricted reads d.access_state === 'restricted' and names the device.

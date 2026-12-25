@@ -6045,8 +6045,6 @@ journal.window.sources.photos.attention.restricted = der Fotozugriff auf { $devi
 
 journal.window.sources.photos.attention.restricted.nodevice = der Fotozugriff auf einem deiner Geräte ist durch eine Geräteeinschränkung ausgeschaltet, daher kommen von dort keine neuen Fotos herein. Fotos, die schon in deinem Journal sind, bleiben erhalten.
 
-journal.window.sources.photos.boundary.stays = ein Foto in deinem Journal bleibt erhalten, wenn du es in der Fotos-App löschst.
-
 journal.window.sources.photos.bringing.heading = deine ausgewählten Fotos werden übernommen
 
 journal.window.sources.photos.bringing.honesty = Fotos gelangen in dein Journal, während die solstone-App geöffnet ist. größere Mengen kommen also nach und nach an, wenn du die App öffnest.

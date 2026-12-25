@@ -465,6 +465,14 @@
     return node;
   }
 
+  // Where the things a source brings in are listed, newest first. The others
+  // have no list of their own.
+  const SOURCE_LISTS = {
+    audio: '/app/items?kind=transcripts&sub=audio',
+    screenshots: '/app/items?kind=screenshots',
+    photos: '/app/items?kind=photos',
+  };
+
   function renderCard(doc, client, opts) {
     const o = opts || {};
     const mode = o.mode || 'network';
@@ -477,7 +485,6 @@
     const href = deviceHref(client && (client.cid || client.cid_short));
     const hasSec = hasSecurityAdvisory(client);
     const isAttn = deviceNeedsAttention(client);
-    const kind = kindWord(client);
     const kindText = kindLabel(client);
     const badges = Array.isArray(o.sourceBadges) ? o.sourceBadges : sourceBadges(client);
 
@@ -572,21 +579,22 @@
       badges.forEach((b) => {
         const li = makeEl(doc, 'li', b.needsAttention ? 'sol-device-source-row is-attention' : 'sol-device-source-row');
         li.setAttribute('data-source', b.label);
-        li.appendChild(makeEl(doc, 'span', 'sol-device-source-label sources-row-label', b.label));
+        const listHref = mode === 'sources' && b.lastMs !== null ? SOURCE_LISTS[b.key] : undefined;
+        const line = listHref ? makeEl(doc, 'a', 'sol-device-source-link') : li;
+        if (listHref) {
+          line.setAttribute('href', listHref);
+          li.appendChild(line);
+        }
+        line.appendChild(makeEl(doc, 'span', 'sol-device-source-label sources-row-label', b.label));
         if (b.lastMs !== null) {
-          li.appendChild(makeEl(doc, 'span', 'sol-device-source-time sources-cell', formatRelativeAgo(b.lastMs, nowMs, { timeZone })));
+          line.appendChild(makeEl(doc, 'span', 'sol-device-source-time sources-cell', formatRelativeAgo(b.lastMs, nowMs, { timeZone })));
         }
         ul.appendChild(li);
       });
       card.appendChild(ul);
     }
 
-    if (mode === 'sources') {
-      const scopeNote = kind
-        ? t('journal.window.sources.devices.scope.by.kind', [['kind', kind]])
-        : t('journal.window.sources.devices.scope.generic');
-      card.appendChild(makeEl(doc, 'p', 'sol-device-card-foot sources-device-scope', scopeNote));
-    } else {
+    if (mode !== 'sources') {
       const foot = networkFootText(client, nowMs, timeZone);
       if (foot) card.appendChild(makeEl(doc, 'p', 'sol-device-card-foot client-paired', foot));
     }

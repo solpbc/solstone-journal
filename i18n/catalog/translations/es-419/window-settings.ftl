@@ -6118,8 +6118,6 @@ journal.window.sources.photos.fact.last.scan = última revisión de la fototeca
 
 journal.window.sources.photos.fact.trashed = fotos que moviste a la papelera
 
-journal.window.sources.photos.boundary.stays = si eliminas de Fotos una foto que ya está en tu diario, la foto se queda en el diario.
-
 journal.window.sources.photos.widen.heading = ampliar el período hacia atrás
 
 journal.window.sources.photos.widen.intro = retrocede más en el tiempo en tu fototeca. las fotos que ya están en tu diario no se vuelven a agregar.
