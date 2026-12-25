@@ -9059,10 +9059,11 @@ pub(crate) fn digest(value: &str) -> String {
 ///
 /// ✅ So the digest covers what was served — titles, dates, snippets, text,
 /// names, coverage — with every sealed token (`reference`, `message_reference`,
-/// `next_cursor`, `span_reference`, `next_reference`, `continuation`, and
-/// journal `link`) and classification label (`content_kind`, `content_kinds`)
-/// excluded, and object keys sorted so a later field reordering does not
-/// silently invalidate every record already written. ⚠ It is therefore a
+/// `next_cursor`, `shared_next_cursor`, `span_reference`, `next_reference`,
+/// `continuation`, and journal `link`) and classification label
+/// (`content_kind`, `content_kinds`) excluded, and object keys sorted so a
+/// later field reordering does not silently invalidate every record already
+/// written. ⚠ It is therefore a
 /// digest of the **content**, not a fingerprint of the exact bytes on the wire;
 /// the targets beside it say which records that content came from.
 pub(crate) fn content_digest(value: &Value) -> String {
@@ -9074,6 +9075,8 @@ pub(crate) fn canonical_content(value: &Value) -> Value {
         Value::Object(fields) => {
             let mut keys = fields
                 .iter()
+                // A null one isn't sealed, and recorded digests hold it.
+                .filter(|(key, value)| *key != "shared_next_cursor" || !value.is_string())
                 .map(|(key, _)| key.as_str())
                 .filter(|key| {
                     !matches!(
@@ -9146,6 +9149,19 @@ mod literal_tests {
             serde_json::json!({"snippet":snippet(source), "reference":"third", "link":"three"});
         assert_ne!(content_digest(&before), content_digest(&after));
         assert_eq!(content_digest(&after), content_digest(&replay));
+    }
+
+    #[test]
+    fn audit_digest_ignores_a_sealed_shared_cursor_but_keeps_a_null_one() {
+        let served = serde_json::json!({"shared_experiences": [{"title": "hike"}]});
+        let with = |cursor: serde_json::Value| {
+            let mut value = served.clone();
+            value["shared_next_cursor"] = cursor;
+            content_digest(&value)
+        };
+        assert_eq!(with("first".into()), with("second".into()));
+        assert_ne!(with(serde_json::Value::Null), with("first".into()));
+        assert_ne!(with(serde_json::Value::Null), content_digest(&served));
     }
 
     #[test]
