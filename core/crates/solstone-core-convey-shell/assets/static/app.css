@@ -191,6 +191,14 @@ body.has-managed-dialog .workspace {
   overflow-wrap: anywhere;
 }
 
+/* Burmese stacks marks above and below its letters, so a heading that wraps
+   needs more room between its lines than the sizes above and in each view give
+   it. Set by the page's language, and strong enough to win over a view's own
+   heading rule. */
+:root:lang(my) :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.65;
+}
+
 /* The panel a view sits on, so its title is never on the sky behind the page. */
 .page-frame {
   width: calc(100% - 32px);
@@ -993,6 +1001,15 @@ body.has-managed-dialog .workspace {
     font-size: var(--text-min);
     line-height: 1.35;
   }
+  /* A Burmese name's marks reach past that box and were cut off. The margins
+     take the extra room back, so the name keeps its width and the dock the
+     height it reserves. */
+  #app-dock .app-chrome-label:lang(my) {
+    max-width: calc(100% + 4px);
+    margin: -0.15em -2px;
+    padding-inline: 2px;
+    line-height: 1.65;
+  }
 
   .workspace {
     margin-left: 0;
@@ -1294,6 +1311,7 @@ a.notification-card:active {
   margin-bottom: 4px;
   line-height: 1.3;
 }
+.notification-title:lang(my) { line-height: 1.65; }
 
 .notification-message {
   font-size: 13px;

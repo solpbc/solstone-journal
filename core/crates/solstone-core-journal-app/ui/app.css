@@ -540,6 +540,8 @@ details.detail p { margin-top: var(--space-2); user-select: text; overflow-wrap:
   margin: 0 0 16px;
   outline: none;
 }
+/* Burmese stacks marks above and below its letters, so wrapped lines need more room. */
+#firstrun[data-phase] .setup-lead h1:lang(my) { line-height: 1.65; }
 #firstrun[data-phase] .setup-lead p {
   font-size: 16px;
   color: var(--ink-soft);

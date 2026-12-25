@@ -65,6 +65,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the speakers view, undoing a name could say it had restored only part of a voice when all of it was back. that's fixed.
 - on the status view, you couldn't move a damaged PDF or office document to the trash. now you can, and you can recover it from there until its erase date. an empty CSV, TSV or HTML file is no longer listed as damaged just for being empty, because an export can be empty.
 - on the status view, if you'd replaced a damaged original with a good copy, "move original file to the trash" could still move the good copy until your journal's next check. now your journal checks the file again when you press the button, and moves it only if it's damaged.
+- in Burmese, a heading that takes more than one line now has clear space between its lines. before, the marks under one line could run into the marks above the next.
+- on a phone, in Burmese, the marks above and below the letters in the bar at the bottom are no longer cut off.
 
 ## [2.0.121] - 2026-12-25
 
