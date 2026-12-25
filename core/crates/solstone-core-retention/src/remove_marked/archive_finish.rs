@@ -169,7 +169,13 @@ impl OwnedReviewedArchiveRemoval {
                     .map_err(ClosedReview::Approval),
             };
             match released {
-                Ok(read) => Ok((read, release_report(checked, execution, Vec::new()))),
+                Ok(read) => Ok((
+                    read,
+                    ReviewedArchiveReport {
+                        completed: CompletedRemoval::new(checked, execution),
+                        reads: Vec::new(),
+                    },
+                )),
                 Err(approval) => Err(Box::new(Self {
                     checked,
                     execution,
@@ -275,9 +281,10 @@ impl ReviewedRemovalFileReport {
     }
 }
 
-/// Resource-free facts of the actual completed selected removal.
+/// What a completed removal did, however it was approved. It retains no file or
+/// activity handles.
 #[must_use]
-pub struct ReviewedArchiveReport {
+pub struct CompletedRemoval {
     outcome: Outcome,
     already_gone: Vec<String>,
     refusal: Option<ReviewedRemovalRefusal>,
@@ -289,9 +296,27 @@ pub struct ReviewedArchiveReport {
             crate::mark_mutation::BoundMutationRefusal,
         >,
     >,
-    reads: Vec<ReviewedArchiveReadReport>,
 }
-impl ReviewedArchiveReport {
+impl CompletedRemoval {
+    /// Call only once every outcome is known and nothing is left owned.
+    #[cfg(any(unix, windows))]
+    pub(super) fn new(
+        checked: crate::review_context::CheckedReviewContext,
+        execution: ReviewedExecution,
+    ) -> Self {
+        Self {
+            outcome: execution.outcome,
+            already_gone: execution.already_gone,
+            refusal: execution.refusal,
+            selected: checked.marks().to_vec(),
+            attempts: execution
+                .attempts
+                .into_iter()
+                .map(ReviewedRemovalFileReport::from_actual)
+                .collect(),
+            mutation: execution.mutation,
+        }
+    }
     pub fn outcome(&self) -> &Outcome {
         &self.outcome
     }
@@ -318,6 +343,19 @@ impl ReviewedArchiveReport {
         >,
     > {
         self.mutation.as_ref()
+    }
+}
+
+/// A removal that needed a backup check, with what that check read. A run that
+/// was refused and touched nothing ends in one too, with no reads.
+#[must_use]
+pub struct ReviewedArchiveReport {
+    completed: CompletedRemoval,
+    reads: Vec<ReviewedArchiveReadReport>,
+}
+impl ReviewedArchiveReport {
+    pub fn completed(&self) -> &CompletedRemoval {
+        &self.completed
     }
     pub fn archive_reads(&self) -> &[ReviewedArchiveReadReport] {
         &self.reads
@@ -423,29 +461,6 @@ fn observe_finish_census<T>(
             }
             Err(error) => return Err(error),
         }
-    }
-}
-
-#[cfg(any(unix, windows))]
-fn release_report(
-    checked: crate::review_context::CheckedReviewContext,
-    execution: ReviewedExecution,
-    reads: Vec<ReviewedArchiveReadReport>,
-) -> ReviewedArchiveReport {
-    let selected = checked.marks().to_vec();
-    let attempts = execution
-        .attempts
-        .into_iter()
-        .map(ReviewedRemovalFileReport::from_actual)
-        .collect();
-    ReviewedArchiveReport {
-        outcome: execution.outcome,
-        already_gone: execution.already_gone,
-        refusal: execution.refusal,
-        selected,
-        attempts,
-        mutation: execution.mutation,
-        reads,
     }
 }
 
@@ -703,7 +718,10 @@ impl OwnedReviewedArchiveRun {
                 }));
             }
         };
-        let report = release_report(checked, execution, reads);
+        let report = ReviewedArchiveReport {
+            completed: CompletedRemoval::new(checked, execution),
+            reads,
+        };
         OwnedReviewedArchiveFinish::Settled(Box::new(OwnedSettledReviewedArchiveRemoval {
             read,
             report,

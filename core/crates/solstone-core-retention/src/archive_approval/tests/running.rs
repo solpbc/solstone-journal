@@ -924,7 +924,7 @@ fn a_file_whose_record_goes_mid_removal_stays_and_keeps_its_mark() {
         panic!("a known end is held")
     };
     assert!(matches!(
-        settled.report().refusal(),
+        settled.report().completed().refusal(),
         Some(ReviewedRemovalRefusal::Changed)
     ));
     assert_eq!(settled.report().archive_reads().len(), 2);
@@ -1009,7 +1009,7 @@ fn keeps_every_original_when_processing_is(changed: &str) {
         .release_refused()
         .unwrap_or_else(|_| panic!("a refusal that touched nothing is kept"));
     assert!(matches!(
-        report.refusal(),
+        report.completed().refusal(),
         Some(ReviewedRemovalRefusal::Changed)
     ));
 }
