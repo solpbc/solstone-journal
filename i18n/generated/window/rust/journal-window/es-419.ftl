@@ -9510,6 +9510,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e64657461696
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e68656c706572 = los campos que edites se quedan como los escribiste mientras sus actividades sigan en esta experiencia.
 
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e736176652e6368616e676564 = this experience changed while you were editing, so your changes weren't saved. what you wrote is still here. copy anything you want to keep, then cancel and edit again.
+
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e736176652e6572726f72 = no se pudieron guardar tus cambios. no cambió nada.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656d7074792e616c6c2e626f6479 = tu diario agrupa los episodios destacados cuando termina el día. también puedes agrupar tus actividades en una experiencia.

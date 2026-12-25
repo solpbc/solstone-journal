@@ -58,6 +58,10 @@ pub enum ExperienceStoreError {
     DestinationMuted {
         facet: String,
     },
+    /// The experience isn't at the revision the change was made over.
+    Changed {
+        id: String,
+    },
     Path(PathError),
     Lock(LockError),
     Read(ReadError),
@@ -96,6 +100,7 @@ impl std::fmt::Display for ExperienceStoreError {
             Self::DestinationMuted { facet } => {
                 write!(f, "destination facet is muted: {facet}")
             }
+            Self::Changed { id } => write!(f, "experience has changed: {id}"),
             Self::Path(error) => error.fmt(f),
             Self::Lock(error) => error.fmt(f),
             Self::Read(error) => error.fmt(f),
@@ -162,6 +167,9 @@ pub struct ExperienceDirectPatch {
     /// Explicit hold names to release (`"title"`, `"summary"`, `"activities"`, or `"moment:<id>"`).
     pub release_holds: Vec<String>,
     pub note: Option<String>,
+    /// The `revision` the owner's words were written over, 0 for one without a
+    /// number. With any other number there, nothing is written.
+    pub expected_revision: Option<u64>,
 }
 
 /// Structural owner edit adding and/or removing constituent activities.
@@ -1532,6 +1540,14 @@ pub fn update_experience_direct(
                     id: exp_id.to_owned(),
                 });
             };
+            if patch
+                .expected_revision
+                .is_some_and(|expected| expected != existing.revision)
+            {
+                return Err(ExperienceStoreError::Changed {
+                    id: exp_id.to_owned(),
+                });
+            }
             let mut fields = Vec::new();
             let mut before = Map::new();
             let mut set = Map::new();
@@ -2929,6 +2945,7 @@ mod tests {
                 moments: None,
                 release_holds: Vec::new(),
                 note: None,
+                expected_revision: None,
             },
             "owner:update",
             "2026-03-04T23:10:00Z",
@@ -3031,6 +3048,7 @@ mod tests {
                 moments: None,
                 release_holds: Vec::new(),
                 note: None,
+                expected_revision: None,
             },
             "owner:update",
             "2026-03-04T23:10:00Z",
@@ -3087,6 +3105,7 @@ mod tests {
                 moments: None,
                 release_holds: Vec::new(),
                 note: None,
+                expected_revision: None,
             },
             "owner:update",
             "2026-03-04T23:10:00Z",
@@ -3175,6 +3194,7 @@ mod tests {
                 moments: None,
                 release_holds: Vec::new(),
                 note: None,
+                expected_revision: None,
             },
             "owner:update",
             "2026-03-04T23:10:00Z",
@@ -3226,6 +3246,7 @@ mod tests {
                 moments: None,
                 release_holds: Vec::new(),
                 note: None,
+                expected_revision: None,
             },
             "owner:update",
             "2026-03-04T23:10:00Z",

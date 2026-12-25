@@ -1288,6 +1288,9 @@ button[data-exp-open-photo] {
   font-size: 0.84rem;
 }
 
+/* In the bar, so that it is in sight with save however long the form is. */
+.exp-form-actions .exp-error { flex: 1 0 100%; }
+
 /* Responsive: tablet & mobile stack */
 @media (max-width: 960px) {
   .exp-body {
@@ -1507,7 +1510,8 @@ button[data-exp-open-photo] {
   }
 
   // The journal answers with these before it changes an experience.
-  const REFUSED = [400, 'activity_not_found', 'invalid_day', 'activity_owner_only'];
+  const CHANGED = 'experience_changed';
+  const REFUSED = [400, 'activity_not_found', 'invalid_day', 'activity_owner_only', CHANGED];
 
   // How many changes have been made. What a read brings may be from before one
   // that was answered while it was out, so that read is made again.
@@ -1531,20 +1535,21 @@ button[data-exp-open-photo] {
 
   // Sends a change once, and says what became of it: `saved(experience, asked)`,
   // with the experience as it is now, or null when nothing could tell, or
-  // `failed(text, outcome)`. Either is called again if the answer comes after the
-  // page said it couldn't tell. `failed` gives false when what the change was made
-  // on is no longer open, and the text is then shown as a notice.
-  async function change(url, body, { exp = null, shown, saved, failed, error: refusal, ...options }) {
+  // `failed(text, outcome, error)`. Either is called again if the answer comes after
+  // the page said it couldn't tell. `failed` gives false when what the change was made
+  // on is no longer open, and the text is then shown as a notice. What `first` answers
+  // with, if there is one, is sent along with `body`.
+  async function change(url, body, { exp = null, first, shown, saved, failed, error: refusal, ...options }) {
     const mine = ctx;
     const read = () => mine.read(detailUrl(exp.anchor_day, exp.primary_facet, exp.id), { fresh: true });
     let seen = null;
-    const tell = async ({ state: outcome, value }) => {
+    const tell = async ({ state: outcome, value, error }) => {
       if (outcome === 'dropped') return;
       if (outcome !== 'saved') {
         const text = window.SolWrites.unsettledText(outcome) || refusal;
         // It may have been made: the next return looks.
         if (outcome === 'unconfirmed') state.behind = true;
-        if (!failed(text, outcome)) notice(text, exp);
+        if (!failed(text, outcome, error)) notice(text, exp);
         return;
       }
       changes += 1;
@@ -1556,14 +1561,15 @@ button[data-exp-open-photo] {
       subject: url,
       intent: JSON.stringify(body),
       refused: REFUSED,
-      send: () => mine.write(url, {
+      send: (known) => mine.write(url, {
         method: 'POST',
         noAuthRedirect: true,
         headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+        body: JSON.stringify({ ...body, ...known }),
       }),
       late: tell,
       ...options,
+      ...(first ? { first: (end) => first(end, read) } : {}),
       ...(exp ? {
         check: async () => (await read())?.experience || null,
         shown: (found) => {
@@ -2246,12 +2252,49 @@ button[data-exp-open-photo] {
     };
   }
 
+  // An experience's words as a save sends them, so that two versions compare.
+  function savedWords(exp) {
+    return {
+      title: String(exp.title || '').trim(),
+      summary: String(exp.summary || '').trim(),
+      moments: (Array.isArray(exp.moments) ? exp.moments : []).map((m, idx) => ({
+        id: m.id || `m${idx + 1}`,
+        started_at: m.started_at || '',
+        ended_at: m.ended_at || '',
+        summary: String(m.summary || '').trim(),
+        activity_refs: Array.isArray(m.activity_refs) ? m.activity_refs : [],
+        segment_refs: Array.isArray(m.segment_refs) ? m.segment_refs : [],
+        media_refs: Array.isArray(m.media_refs) ? m.media_refs : [],
+      })),
+    };
+  }
+
   // `exp` is the experience the form was opened on. It is drawn from, compared
   // with and saved to that one, whatever else the page has open by then.
   function startEditDraft(exp) {
-    state.editDraft = { exp, ...editable(exp), saving: false, error: null };
+    const d = { exp, ...editable(exp), over: {}, saving: false, error: null, changed: false };
+    Object.keys(savedWords(exp)).forEach((part) => goesOver(d, part));
+    state.editDraft = d;
     state.confirmReleaseHoldToken = null;
     state.holdReceipt = null;
+    return d;
+  }
+
+  // What a field may be saved over: the version it was filled from, and then each
+  // one this form has sent that may have been saved. A field that still holds what
+  // the experience does was filled from that. Any other version there is one the
+  // owner hasn't seen in the form, and may have lost words to a delete since.
+  function goesOver(d, part) {
+    d.over[part] = [JSON.stringify(savedWords(d.exp)[part])];
+    if (part === 'title') d.titleWritten = Boolean(d.exp.composed_at);
+  }
+
+  // Whether a save of `patch` would go over such a version.
+  function movedOn(d, patch, now) {
+    const words = savedWords(now);
+    if (Object.keys(patch).some((part) => !d.over[part].includes(JSON.stringify(words[part])))) return true;
+    // A delete leaves the journal's own title until the experience is written again.
+    return 'title' in patch && d.titleWritten && !now.composed_at && !now.owner_holds?.title;
   }
 
   // What the form changes of its experience.
@@ -2281,16 +2324,7 @@ button[data-exp-open-photo] {
     const patch = {};
     if (title.trim() !== String(exp.title || '').trim()) patch.title = title.trim();
     if (summary.trim() !== String(exp.summary || '').trim()) patch.summary = summary.trim();
-    const prevMoments = (Array.isArray(exp.moments) ? exp.moments : []).map((m, idx) => ({
-      id: m.id || `m${idx + 1}`,
-      started_at: m.started_at || '',
-      ended_at: m.ended_at || '',
-      summary: String(m.summary || '').trim(),
-      activity_refs: Array.isArray(m.activity_refs) ? m.activity_refs : [],
-      segment_refs: Array.isArray(m.segment_refs) ? m.segment_refs : [],
-      media_refs: Array.isArray(m.media_refs) ? m.media_refs : [],
-    }));
-    if (JSON.stringify(momentsPayload) !== JSON.stringify(prevMoments)) {
+    if (JSON.stringify(momentsPayload) !== JSON.stringify(savedWords(exp).moments)) {
       patch.moments = momentsPayload;
     }
     return patch;
@@ -2304,6 +2338,38 @@ button[data-exp-open-photo] {
       if (!(part in typed)) d[part] = value;
     });
     d.exp = now;
+    followed(d);
+  }
+
+  function followed(d) {
+    const typed = editPatch(d);
+    Object.keys(d.over).forEach((part) => {
+      if (!(part in typed)) goesOver(d, part);
+    });
+  }
+
+  // Opens the form, and reads what it was opened on once more: the page may have
+  // stood a while. Once anything was sent from the form, that says what is there.
+  async function openEdit(exp) {
+    const d = startEditDraft(exp);
+    d.opening = true;
+    state.mode = 'edit';
+    renderDetail();
+    const now = await readDetail(exp);
+    if (!now || !d.opening || state.editDraft !== d || now.revision === exp.revision) return;
+    goOnFrom(d, now);
+    renderDetail();
+  }
+
+  // The experience has changed under the form: what was typed stays there, and
+  // the rest is brought up to date.
+  async function catchUp(d) {
+    const now = await readDetail(d.exp);
+    if (!now) state.behind = true;
+    else if (state.editDraft === d && !d.saving) {
+      goOnFrom(d, now);
+      renderDetail();
+    }
   }
 
   function holdReleaseKind(token) {
@@ -2404,6 +2470,7 @@ button[data-exp-open-photo] {
     }
 
     html += `<div class="exp-form-actions">`
+      + (d.changed ? `<p class="exp-error" role="alert" data-exp-edit-changed>${esc(t('edit.save.changed'))}</p>` : '')
       + `<button type="button" class="exp-btn" data-exp-edit-cancel${d.saving ? ' disabled' : ''}>${esc(t('action.cancel'))}</button>`
       + `<button type="submit" class="exp-btn exp-btn--primary"${d.saving ? ' disabled' : ''}>${esc(t('action.save.changes'))}</button>`
       + `</div></form>`;
@@ -2783,9 +2850,10 @@ button[data-exp-open-photo] {
     if (!now || !live() || now.revision === exp.revision) return now;
     mergeExperience(now);
     renderStream();
-    if (state.mode === 'read' && state.detail && expKey(state.detail) === expKey(now)) {
-      state.detail = now;
-      redrawDetail();
+    if (state.detail && expKey(state.detail) === expKey(now)) {
+      // What the activities form shows is told apart by its place in this.
+      if (state.mode !== 'activities') state.detail = now;
+      if (state.mode === 'read') redrawDetail();
     }
     return now;
   }
@@ -3053,9 +3121,13 @@ button[data-exp-open-photo] {
       return;
     }
     d.saving = true;
+    d.opening = false;
     d.error = null;
     renderDetail();
 
+    const parts = Object.keys(patch);
+    let base = exp;
+    let sent = false;
     const words = (moments) => JSON.stringify((moments || []).map((m) => [
       m.id, m.started_at || '', m.ended_at || '', String(m.summary || '').trim(), m.media_refs || [],
     ]));
@@ -3063,13 +3135,40 @@ button[data-exp-open-photo] {
       exp,
       kind: 'edit',
       error: t('edit.save.error'),
-      shown: (now) => now.revision !== exp.revision
+      // Nothing goes over words the owner hasn't seen in the form. The number says
+      // which version that was read from, and the journal takes no save over another.
+      first: async (end, read) => {
+        let now;
+        try {
+          now = (await read())?.experience;
+          if (!now) throw new Error('no experience');
+        } catch (error) {
+          // It is gone, which is what the journal would say to the save.
+          if (window.writeOutcome(error, { refused: REFUSED }) !== 'refused') throw error;
+          end({ state: 'refused', error });
+          return null;
+        }
+        if (movedOn(d, patch, now)) {
+          end({ state: 'refused', error: { reasonCode: CHANGED } });
+          return null;
+        }
+        base = now;
+        parts.forEach((part) => {
+          const at = d.over[part].indexOf(JSON.stringify(savedWords(now)[part]));
+          d.over[part] = [...d.over[part].slice(at), JSON.stringify(patch[part])];
+        });
+        sent = true;
+        return { expected_revision: now.revision || 0 };
+      },
+      shown: (now) => now.revision !== base.revision
         && (!('title' in patch) || now.title === patch.title)
         && (!('summary' in patch) || String(now.summary || '').trim() === patch.summary)
         && (!patch.moments || words(now.moments) === words(patch.moments)),
       saved: (now) => {
         d.saving = false;
         d.error = null;
+        d.changed = false;
+        parts.forEach((part) => { d.over[part] = [JSON.stringify(patch[part])]; });
         // What was typed since the press is still to be saved.
         const typedSince = JSON.stringify(editPatch({ ...d, exp })) !== JSON.stringify(patch);
         if (typedSince && now) goOnFrom(d, now);
@@ -3080,7 +3179,21 @@ button[data-exp-open-photo] {
         takeAnswer(exp, now);
         if (open()) renderDetail();
       },
-      failed: formFailed(d, open),
+      failed: (text, outcome, error) => {
+        // It wasn't saved, so nothing goes over it.
+        if (sent && outcome !== 'unconfirmed') {
+          sent = false;
+          parts.forEach((part) => {
+            const at = d.over[part].lastIndexOf(JSON.stringify(patch[part]));
+            if (at > 0) d.over[part].splice(at, 1);
+          });
+        }
+        const changed = outcome === 'refused' && error?.reasonCode === CHANGED;
+        d.changed ||= changed;
+        const told = formFailed(d, open)(changed ? null : text);
+        if (changed) catchUp(d);
+        return told;
+      },
     });
   }
 
@@ -3094,6 +3207,7 @@ button[data-exp-open-photo] {
     const heldIn = (one) => (moment === null ? one : (one.moments || []).find((m) => m.id === moment));
     const before = heldIn(d)?.[part];
     d.saving = true;
+    d.opening = false;
     d.error = null;
     renderDetail();
     change(recordUrl(exp, 'update'), { clear_holds: [token] }, {
@@ -3109,6 +3223,7 @@ button[data-exp-open-photo] {
           const held = heldIn(d);
           const fresh = heldIn(now);
           if (held && fresh && held[part] === before) held[part] = fresh[part] || '';
+          followed(d);
         }
         if (open()) {
           if (state.confirmReleaseHoldToken === token) state.confirmReleaseHoldToken = null;
@@ -3464,9 +3579,7 @@ button[data-exp-open-photo] {
 
       // Detail reading actions
       if (target.closest('[data-exp-edit]') && state.detail) {
-        startEditDraft(state.detail);
-        state.mode = 'edit';
-        renderDetail();
+        openEdit(state.detail);
         return;
       }
       if (target.closest('[data-exp-hide]') && state.detail) {

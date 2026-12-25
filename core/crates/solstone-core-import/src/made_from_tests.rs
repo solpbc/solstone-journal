@@ -4624,3 +4624,78 @@ fn a_stretch_an_earlier_release_kept_comes_back_with_what_it_can() {
     assert_eq!(back.summary, seeded.summary);
     assert!(asked_to_compose(rp, &seeded.id));
 }
+
+fn experiences_on_disk(rp: &Path) -> Vec<u8> {
+    fs::read(rp.join(format!("facets/work/experiences/{DAY}.jsonl"))).unwrap()
+}
+
+/// What the owner had open is saved over the version it was read from only: what
+/// a delete, a rewrite or another editor did since stays.
+#[test]
+fn old_words_are_not_saved_over_a_newer_version() {
+    for case in ["deleted", "written again", "edited elsewhere"] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over_two(rp);
+        let old = |expected_revision| solstone_core_facets::ExperienceDirectPatch {
+            expected_revision,
+            ..moments_with(rp, &seeded.id, |moments| {
+                moments[0].summary = "My own words.".to_owned();
+            })
+        };
+        let (first, unchecked) = (old(Some(seeded.revision)), old(None));
+        match case {
+            "deleted" => {
+                delete(rp, D, &MadeFromIt::new());
+            }
+            "written again" => {
+                let both = [("alpha", A), ("bravo", D)];
+                compose(rp, &seeded.id, &both, &after_the_delete());
+            }
+            _ => reworded(rp, &seeded.id, "m1", "Theirs.", &after_the_delete()),
+        }
+        let before = experiences_on_disk(rp);
+        let save = |patch| {
+            solstone_core_facets::update_experience_direct(
+                rp,
+                "work",
+                DAY,
+                &seeded.id,
+                patch,
+                "owner:web",
+                &after_the_delete(),
+            )
+        };
+        let refused = save(first);
+        assert!(
+            matches!(
+                refused,
+                Err(solstone_core_facets::ExperienceStoreError::Changed { .. })
+            ),
+            "{case}: {refused:?}"
+        );
+        assert_eq!(experiences_on_disk(rp), before, "{case}");
+
+        // Without a number it is written as it was before there was one.
+        let written = save(unchecked).unwrap();
+        assert_eq!(words_of(&written, "m1"), ["My own words."], "{case}");
+        assert_eq!(words_of(&written, "m2"), ["heron-moment"], "{case}");
+    }
+}
+
+#[test]
+fn words_are_saved_over_the_version_they_were_read_from() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo"], |row| row.revision = 0);
+    for over in 0..2 {
+        let patch = solstone_core_facets::ExperienceDirectPatch {
+            title: Some(format!("Mine {over}")),
+            expected_revision: Some(over),
+            ..Default::default()
+        };
+        let saved = edited_at(rp, &seeded.id, patch, &after_the_delete());
+        assert_eq!(saved.title, format!("Mine {over}"));
+        assert_eq!(saved.revision, over + 1);
+    }
+}

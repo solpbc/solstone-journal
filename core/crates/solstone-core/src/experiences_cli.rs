@@ -1027,6 +1027,7 @@ pub fn execute(
                 moments,
                 release_holds,
                 note,
+                expected_revision: None,
             };
             let now = now_utc();
             let updated =

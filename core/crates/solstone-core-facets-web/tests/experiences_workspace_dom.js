@@ -554,7 +554,7 @@ for (const [name, change] of Object.entries(CHANGES)) {
       await submit(env, '[data-exp-edit-form]');
       assert.strictEqual(env.posts.length, 2);
       assert.strictEqual(env.posts[1].url, recordUrl('chores', 'update'));
-      assert.deepStrictEqual(env.posts[1].body, { title: 'typed for chores' });
+      assert.deepStrictEqual(env.posts[1].body, { title: 'typed for chores', expected_revision: 0 });
     }
   });
 
@@ -594,6 +594,344 @@ for (const [name, change] of Object.entries(CHANGES)) {
   });
 }
 
+// A form that stood open while its experience changed: a recording was deleted,
+// the journal wrote it again, or it was edited somewhere else.
+const UPDATE = recordUrl('standup', 'update');
+const NOT_SAVED = "couldn't save your changes. nothing changed.";
+const STAYED = "this experience changed while you were editing, so your changes weren't saved. what you wrote is still here. copy anything you want to keep, then cancel and edit again.";
+const TALK = { ...MOMENT, id: 'm2', started_at: '2026-10-29T10:20:00', ended_at: '2026-10-29T10:30:00', summary: 'the talk', segment_refs: ['20261029/room/102000_600'] };
+const FULL = { revision: 3, title: 'standup and a talk', summary: 'We met, then the talk.', moments: [MOMENT, TALK] };
+// What a delete of the talk's recording leaves until the journal has written it again.
+const CUT = { composed_at: null, summary: '', moments: [MOMENT] };
+
+// The page with the form open, and the journal's side of it: `now` is what it has,
+// `put` changes that, and a save is taken only over the version that it names.
+async function editing(start = {}) {
+  const env = await createPage({ list: listOf([experience('standup', { ...FULL, ...start }), experience('chores')]) });
+  const journal = {
+    get now() { return env.list.experiences[0]; },
+    put(next) { env.list = listOf([{ ...journal.now, ...next, revision: journal.now.revision + 1 }, experience('chores')]); },
+    save() {
+      const { expected_revision: over, clear_holds: given, ...words } = env.posts.at(-1).body;
+      if (over !== undefined && over !== journal.now.revision) return answered(409, NOT_SAVED, 'experience_changed');
+      const holds = { ...journal.now.owner_holds, ...Object.fromEntries(Object.keys(words).map((part) => [part, true])) };
+      (given || []).forEach((hold) => { holds[hold] = false; });
+      journal.put({ ...words, owner_holds: holds });
+      return { experience: journal.now, asked: Boolean(given) };
+    },
+  };
+  env.answers[UPDATE] = journal.save;
+  await env.click('[data-exp-card-id="standup"]');
+  await edit(env);
+  const type = (part, words) => env.typeInto({ title: '#exp-edit-title', summary: '#exp-edit-summary', talk: '#exp-m-text-1', hello: '#exp-m-text-0' }[part], words);
+  return { env, journal, type, save: () => submit(env, '[data-exp-edit-form]') };
+}
+const letGo = async (env, token) => {
+  await env.click(`[data-exp-release-hold="${token}"]`);
+  await env.click('[data-exp-release-confirm]');
+};
+const stayed = (env) => Boolean(env.q('[data-exp-edit-changed]'));
+const saves = (env) => env.posts.filter(({ body }) => !body.clear_holds);
+
+test('words a delete took are not saved again, and what was typed stays in the form', async () => {
+  for (const again of ['answered', 'lost']) {
+    const { env, journal, type, save } = await editing({ owner_holds: { title: true } });
+    await type('talk', 'my own talk');
+    journal.put(CUT);
+    if (again === 'lost') {
+      let reads = 0;
+      env.answers[DETAIL] = () => {
+        reads += 1;
+        if (reads > 1) throw new TypeError('offline');
+        return { experience: journal.now };
+      };
+    }
+    await save();
+    if (again === 'lost') await env.clock.advance(20000);
+    assert.strictEqual(env.posts.length, 0);
+    assert.strictEqual(plain(env.q('[data-exp-edit-changed]').textContent), STAYED);
+    assert.ok(!unsure(env) && !said(env).includes(NOT_SAVED));
+    assert.strictEqual(env.q('#exp-m-text-1').value, 'my own talk');
+    delete env.answers[DETAIL];
+    await type('hello', 'and more');
+    await letGo(env, 'title');
+    assert.ok(stayed(env), 'it is said until the form is closed');
+    await save();
+    assert.strictEqual(saves(env).length, 0, 'the same words are refused again');
+    assert.strictEqual(env.q('#exp-m-text-1').value, 'my own talk');
+    await env.click('[data-exp-edit-cancel]');
+    assert.ok(!said(env).includes('the talk') && !said(env).includes('my own talk'));
+    await edit(env);
+    assert.ok(!stayed(env));
+    assert.ok(!env.q('#exp-m-text-1'));
+    await type('hello', 'hello again');
+    await save();
+    assert.strictEqual(journal.now.moments[0].summary, 'hello again');
+    assert.strictEqual(journal.now.moments.length, 1);
+  }
+});
+
+test('a form closed at once after a refusal shows what is there now', async () => {
+  const { env, journal, type, save } = await editing();
+  await type('talk', 'my own talk');
+  journal.put(CUT);
+  let reads = 0;
+  env.answers[DETAIL] = () => {
+    reads += 1;
+    if (reads > 1) throw new TypeError('offline');
+    return { experience: journal.now };
+  };
+  await save();
+  await env.clock.advance(20000);
+  delete env.answers[DETAIL];
+  await env.click('[data-exp-edit-cancel]');
+  assert.ok(!said(env).includes('the talk'));
+});
+
+test('letting go of one hold and then another does not make old words current', async () => {
+  const { env, journal, type, save } = await editing({ owner_holds: { title: true, summary: true } });
+  await type('talk', 'my own talk');
+  journal.put({ moments: [MOMENT] });
+  await letGo(env, 'title');
+  await letGo(env, 'summary');
+  await save();
+  assert.ok(stayed(env));
+  assert.strictEqual(saves(env).length, 0);
+  assert.strictEqual(journal.now.moments.length, 1);
+});
+
+test('a newer title from somewhere else is not written over', async () => {
+  const { env, journal, type, save } = await editing();
+  await type('title', 'standup and a walk');
+  journal.put({ title: 'a better title', owner_holds: { title: true } });
+  await save();
+  assert.ok(stayed(env));
+  assert.strictEqual(env.posts.length, 0);
+  assert.strictEqual(env.q('#exp-edit-title').value, 'standup and a walk');
+  assert.strictEqual(journal.now.title, 'a better title');
+});
+
+test('a change to something else does not stop a save', async () => {
+  const { env, journal, type, save } = await editing();
+  await type('title', 'mine');
+  journal.put({ summary: 'written again', moments: [TALK] });
+  await save();
+  assert.deepStrictEqual(env.posts[0].body, { title: 'mine', expected_revision: 4 });
+  assert.strictEqual(journal.now.summary, 'written again');
+  titleIs('mine')(env);
+});
+
+test('a title the journal wrote before a delete is not saved with a word changed', async () => {
+  for (const held of [false, true]) {
+    const { env, journal, type, save } = await editing({ owner_holds: { title: held } });
+    await type('title', 'my standup and a talk');
+    journal.put(CUT);
+    await save();
+    assert.strictEqual(stayed(env), !held);
+    assert.strictEqual(journal.now.title, held ? 'my standup and a talk' : FULL.title);
+  }
+  // Letting go of it says nothing of a delete.
+  const { env, journal, type, save } = await editing({ owner_holds: { title: true } });
+  await letGo(env, 'title');
+  await type('title', 'my standup and a talk');
+  await save();
+  assert.ok(!stayed(env));
+  assert.strictEqual(journal.now.title, 'my standup and a talk');
+});
+
+test('links a delete took from a moment are not put back with its words', async () => {
+  const { env, journal, type, save } = await editing({ owner_holds: { moment_ids: ['m2'] } });
+  await type('talk', 'my own talk');
+  journal.put({ composed_at: null, moments: [MOMENT, { ...TALK, segment_refs: [] }] });
+  await save();
+  assert.ok(stayed(env));
+  assert.strictEqual(env.posts.length, 0);
+});
+
+test('a save goes on from one whose answer was lost, and from letting go of a hold', async () => {
+  const lose = ({ env, journal }) => () => { journal.save(); env.offline = true; throw new TypeError('offline'); };
+  for (const first of ['save', 'hold']) {
+    const form = await editing({ owner_holds: { summary: true } });
+    const { env, journal, type, save } = form;
+    env.answers[UPDATE] = lose(form);
+    if (first === 'save') {
+      await type('talk', 'my own talk');
+      await save();
+    } else await letGo(env, 'summary');
+    await env.giveUp();
+    assert.ok(unsure(env), first);
+    env.offline = false;
+    env.answers[UPDATE] = journal.save;
+    await type('talk', 'my own talk, and more');
+    await save();
+    assert.ok(!stayed(env), first);
+    assert.strictEqual(journal.now.moments[1].summary, 'my own talk, and more');
+    assert.strictEqual(env.posts.length, 2);
+    assert.strictEqual(env.questions.length, 0);
+  }
+
+  // Its recording was deleted in between.
+  const form = await editing();
+  const { env, journal, type, save } = form;
+  env.win.SolQuestion.ask = async () => true;
+  env.answers[UPDATE] = lose(form);
+  await type('talk', 'my own talk');
+  await save();
+  await env.giveUp();
+  env.offline = false;
+  env.answers[UPDATE] = journal.save;
+  journal.put(CUT);
+  await type('talk', 'my own talk, and more');
+  await save();
+  assert.ok(stayed(env));
+  assert.strictEqual(env.posts.length, 1);
+  assert.strictEqual(journal.now.moments.length, 1);
+});
+
+test('a save waits for the one before it, and goes on from that', async () => {
+  const { env, journal, type, save } = await editing();
+  const reply = env.hold(UPDATE);
+  await type('title', 'first');
+  await save();
+  await env.giveUp();
+  await type('title', 'second');
+  await save();
+  assert.strictEqual(env.posts.length, 1);
+  const answer = journal.save();
+  env.answers[UPDATE] = journal.save;
+  await reply(answer);
+  assert.strictEqual(env.posts.length, 2);
+  assert.strictEqual(journal.now.title, 'second');
+  assert.ok(!stayed(env));
+});
+
+test('once a save is confirmed, what it replaced is not saved over again', async () => {
+  const { env, journal, type, save } = await editing();
+  const reply = env.hold(UPDATE);
+  await type('title', 'first');
+  await save();
+  await type('title', 'second');
+  const answer = journal.save();
+  env.answers[UPDATE] = journal.save;
+  await reply(answer);
+  assert.strictEqual(env.q('#exp-edit-title').value, 'second');
+  journal.put({ title: FULL.title });
+  await save();
+  assert.ok(stayed(env));
+  assert.strictEqual(journal.now.title, FULL.title);
+});
+
+test('what the journal writes again is only refused where it was typed over', async () => {
+  for (const part of ['title', 'summary']) {
+    const { env, journal, type, save } = await editing({ owner_holds: { title: true, summary: true } });
+    await letGo(env, 'summary');
+    await type(part, 'typed meanwhile');
+    journal.put({ summary: 'written again', composed_at: 'later' });
+    await save();
+    assert.strictEqual(stayed(env), part === 'summary');
+    assert.strictEqual(journal.now[part], part === 'summary' ? 'written again' : 'typed meanwhile');
+  }
+
+  const env = await createPage();
+  const reply = env.hold(CREATE);
+  await CHANGES['a new experience'].press(env);
+  await env.typeInto('[data-create-summary]', 'and more');
+  const walk = experience('walk', { title: 'typed', composed_at: null });
+  env.list = listOf([walk]);
+  await reply({ experience: walk });
+  env.list = listOf([{ ...walk, revision: 1, composed_at: 'later', summary: 'written meanwhile' }]);
+  await submit(env, '[data-exp-edit-form]');
+  assert.ok(stayed(env));
+  assert.deepStrictEqual(env.posts.map(({ url }) => url), [CREATE]);
+});
+
+test('a change between the look and the save is refused by the journal, and said the same way', async () => {
+  const { env, journal, type, save } = await editing();
+  await type('talk', 'my own talk');
+  env.answers[UPDATE] = () => { journal.put(CUT); return journal.save(); };
+  await save();
+  assert.strictEqual(env.posts.length, 1);
+  assert.strictEqual(plain(env.q('[data-exp-edit-changed]').textContent), STAYED);
+  assert.ok(!unsure(env) && !said(env).includes(NOT_SAVED));
+  assert.strictEqual(env.q('#exp-m-text-1').value, 'my own talk');
+  env.answers[UPDATE] = journal.save;
+  const look = env.hold(DETAIL);
+  await save();
+  assert.ok(stayed(env), 'also while it is tried again');
+  await look({ experience: journal.now });
+  assert.ok(stayed(env));
+  assert.strictEqual(env.posts.length, 1);
+  assert.strictEqual(env.questions.length, 0, 'nothing is in doubt');
+  await env.click('[data-exp-edit-cancel]');
+  assert.ok(!said(env).includes('the talk'));
+});
+
+test('a refusal after the form was closed only says that nothing was saved', async () => {
+  const { env, journal, type, save } = await editing();
+  await type('talk', 'my own talk');
+  const reply = env.hold(DETAIL);
+  await save();
+  await env.click('[data-exp-back]');
+  journal.put(CUT);
+  await reply({ experience: journal.now });
+  assert.deepStrictEqual(env.notices.map((notice) => plain(notice.title)), [NOT_SAVED]);
+  assert.strictEqual(env.posts.length, 0);
+});
+
+test('a form opened on an old page takes what is there now where nothing was typed', async () => {
+  const { env, journal } = await editing();
+  await env.click('[data-exp-edit-cancel]');
+  journal.put({ title: 'a better title', moments: [MOMENT] });
+  const reply = env.hold(DETAIL);
+  await edit(env);
+  await env.typeInto('#exp-edit-summary', 'mine');
+  await reply({ experience: journal.now });
+  assert.strictEqual(env.q('#exp-edit-title').value, 'a better title');
+  assert.ok(!env.q('#exp-m-text-1'));
+  assert.strictEqual(env.q('#exp-edit-summary').value, 'mine');
+  assert.ok(env.doc.activeElement === env.q('#exp-edit-summary'), 'it keeps the focus');
+  delete env.answers[DETAIL];
+  await submit(env, '[data-exp-edit-form]');
+  assert.deepStrictEqual(env.posts[0].body, { summary: 'mine', expected_revision: 4 });
+
+  // An answer to that look which comes after a save was pressed changes nothing.
+  const late = await editing();
+  await late.env.click('[data-exp-edit-cancel]');
+  const old = late.env.hold(DETAIL);
+  await edit(late.env);
+  delete late.env.answers[DETAIL];
+  const wait = late.env.hold(UPDATE);
+  await late.type('title', 'mine');
+  await late.save();
+  await old({ experience: { ...late.journal.now, revision: 9, summary: 'from the look' } });
+  assert.strictEqual(late.env.q('#exp-edit-summary').value, FULL.summary);
+  await wait(late.journal.save());
+  titleIs('mine')(late.env);
+});
+
+test('an experience that is gone refuses the save as before', async () => {
+  const { env, type, save } = await editing();
+  await type('title', 'mine');
+  env.answers[DETAIL] = () => answered(404, 'that is gone', 'activity_not_found');
+  await save();
+  assert.strictEqual(env.posts.length, 0);
+  assert.strictEqual(plain(env.q('.exp-error').textContent), NOT_SAVED);
+  assert.ok(!stayed(env));
+  assert.strictEqual(env.q('#exp-edit-title').value, 'mine');
+});
+
+test('a save still being looked into when the view is left is not sent, and that is said', async () => {
+  const { env, type, save } = await editing();
+  await type('title', 'mine');
+  const reply = env.hold(DETAIL);
+  await save();
+  env.win.SolViews.dispose();
+  await env.settle();
+  await reply({ experience: experience('standup', FULL) });
+  assert.strictEqual(env.posts.length, 0);
+  assert.deepStrictEqual(env.notices.map((notice) => notice.title), [env.win.SolWrites.unsettledText('not_sent')]);
+});
+
 test('words typed for one experience are never saved to another', async () => {
   const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
   const reply = env.hold(recordUrl('standup', 'update'));
@@ -611,8 +949,8 @@ test('words typed for one experience are never saved to another', async () => {
   await reply({ experience: now });
   await submit(env, '[data-exp-edit-form]');
   assert.deepStrictEqual(env.posts.map(({ url, body }) => ({ url, body })), [
-    { url: recordUrl('standup', 'update'), body: { title: 'typed for standup' } },
-    { url: recordUrl('chores', 'update'), body: { summary: 'typed for chores' } },
+    { url: recordUrl('standup', 'update'), body: { title: 'typed for standup', expected_revision: 0 } },
+    { url: recordUrl('chores', 'update'), body: { summary: 'typed for chores', expected_revision: 0 } },
   ]);
   assert.ok(env.q('[data-exp-card-id="standup"]').textContent.includes('typed for standup'));
 });
@@ -629,7 +967,7 @@ test('what is typed after a save was pressed stays, and is still to be saved', a
   assert.strictEqual(env.q('#exp-edit-summary').value, 'and more');
   assert.ok(env.doc.activeElement === env.q('#exp-edit-summary'), 'it keeps the focus');
   await submit(env, '[data-exp-edit-form]');
-  assert.deepStrictEqual(env.posts[1].body, { summary: 'and more' });
+  assert.deepStrictEqual(env.posts[1].body, { summary: 'and more', expected_revision: 0 });
 });
 
 test('what is typed after create was pressed goes on as an edit of what was made', async () => {
@@ -646,7 +984,7 @@ test('what is typed after create was pressed goes on as an edit of what was made
   assert.ok(env.doc.activeElement === env.q('#exp-edit-summary'), 'it keeps the focus');
   await submit(env, '[data-exp-edit-form]');
   assert.deepStrictEqual(env.posts.map(({ url }) => url), [CREATE, recordUrl('walk', 'update')]);
-  assert.deepStrictEqual(env.posts[1].body, { summary: 'and more' });
+  assert.deepStrictEqual(env.posts[1].body, { summary: 'and more', expected_revision: 0 });
 });
 
 test('while an experience is being made its day, facet and activities stay as they were sent', async () => {
@@ -674,8 +1012,7 @@ test('an experience saved by the owner while it is written up is still followed'
   await env.click('[data-exp-edit]');
   await env.typeInto('#exp-edit-summary', 'mine');
   const own = experience('one', { composed_at: '', updated_at: 'by the owner', summary: 'mine' });
-  env.answers[recordUrl('one', 'update')] = { experience: own };
-  env.list = listOf([own]);
+  env.answers[recordUrl('one', 'update')] = () => { env.list = listOf([own]); return { experience: own }; };
   await submit(env, '[data-exp-edit-form]');
   await env.poll();
   assert.strictEqual(env.polls.size, 1, 'that was the owner\'s save');

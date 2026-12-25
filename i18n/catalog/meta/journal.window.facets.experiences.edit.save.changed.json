@@ -1,0 +1,16 @@
+{
+  "description": "Inline error above the save button when the experience was changed elsewhere after the edit form opened, so nothing was saved. The form keeps what the owner typed. \"cancel\" and \"edit\" are the buttons on this page.",
+  "context": "Journal window. Inline error above the save button when the experience was changed elsewhere after the edit form opened, so nothing was saved. The form keeps what the owner typed. \"cancel\" and \"edit\" are the buttons on this page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "517334c663142b8883802b53c03a2c3a56eef8fb0664b4fbf33ce615804aa723",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

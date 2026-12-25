@@ -9055,6 +9055,8 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e64657461696
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e68656c706572 = fields you edit stay as you wrote them as long as their activities stay in this experience.
 
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e736176652e6368616e676564 = this experience changed while you were editing, so your changes weren't saved. what you wrote is still here. copy anything you want to keep, then cancel and edit again.
+
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e736176652e6572726f72 = couldn't save your changes. nothing changed.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656d7074792e616c6c2e626f6479 = your journal groups notable episodes after a day wraps up, or you can group any of your activities into an experience yourself.

@@ -26069,6 +26069,8 @@ journal.window.facets.experiences.detail.placeholder = pick an experience to rea
 
 journal.window.facets.experiences.edit.helper = fields you edit stay as you wrote them as long as their activities stay in this experience.
 
+journal.window.facets.experiences.edit.save.changed = this experience changed while you were editing, so your changes weren't saved. what you wrote is still here. copy anything you want to keep, then cancel and edit again.
+
 journal.window.facets.experiences.edit.save.error = couldn't save your changes. nothing changed.
 
 journal.window.facets.experiences.empty.all.body = your journal groups notable episodes after a day wraps up, or you can group any of your activities into an experience yourself.

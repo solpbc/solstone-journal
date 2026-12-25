@@ -739,6 +739,7 @@ mod tests {
                 moments: None,
                 release_holds: Vec::new(),
                 note: None,
+                expected_revision: None,
             },
             "owner:update",
             "2026-07-04T23:50:00Z",

@@ -50,6 +50,12 @@ fn map_store_error(error: ExperienceStoreError) -> Response {
         ExperienceStoreError::EmptyActivities => invalid(http::Detail::Raw(
             "an experience requires at least one constituent activity".to_owned(),
         )),
+        ExperienceStoreError::Changed { id } => http::error(
+            "experience_changed",
+            "journal.window.facets.experiences.edit.save.error",
+            http::Detail::Raw(id),
+            StatusCode::CONFLICT,
+        ),
         ExperienceStoreError::DestinationMuted { facet } => {
             invalid(http::Detail::Raw(format!("facet `{facet}` is muted")))
         }
@@ -695,6 +701,7 @@ pub(super) async fn create(
                     moments: None,
                     release_holds: Vec::new(),
                     note: initial_note,
+                    expected_revision: None,
                 };
                 if let Ok(patched) = update_experience_direct(
                     &root,
@@ -746,6 +753,10 @@ struct UpdateExperienceRequest {
     clear_holds: Vec<String>,
     #[serde(default)]
     note: Option<String>,
+    /// The `revision` of the experience the words were written over, 0 when it
+    /// had none. With another one there now, nothing is saved.
+    #[serde(default)]
+    expected_revision: Option<u64>,
 }
 
 /// `POST /app/activities/api/day/{anchor_day}/experience/{exp_id}/update?facet={slug}`
@@ -781,6 +792,7 @@ pub(super) async fn update(
         moments: payload.moments,
         release_holds: combined_release_holds,
         note: payload.note,
+        expected_revision: payload.expected_revision,
     };
     let actor = actor_from_headers(&headers);
     let now_iso = utc_z(clock.now().timestamp(), Precision::Secs);
@@ -1599,6 +1611,34 @@ mod tests {
             format!("/app/activities/api/day/20260304/experience/{id}/update?facet=personal");
         call(&app, "POST", &update, json!({"summary": "A story."})).await;
         assert_eq!(pending(&app, &id).await, no);
+    }
+
+    #[tokio::test]
+    async fn a_save_over_another_version_is_refused_and_changes_nothing() {
+        let dir = TempDir::new().unwrap();
+        let (app, created) = grouped(&dir, json!({"title": "Walk"})).await;
+        let id = created["id"].as_str().unwrap();
+        let url = format!("/app/activities/api/day/20260304/experience/{id}/update?facet=personal");
+        // As the page has it: one that was never changed gives no number.
+        let read = created["revision"].as_u64().unwrap_or(0);
+        let mine = json!({"title": "Mine", "expected_revision": read});
+        let (status, saved) = call(&app, "POST", &url, mine).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(saved["experience"]["revision"], read + 1);
+
+        let file = dir
+            .path()
+            .join("facets/personal/experiences/20260304.jsonl");
+        let before = std::fs::read(&file).unwrap();
+        let old = json!({"title": "Old", "expected_revision": read});
+        let (status, refused) = call(&app, "POST", &url, old).await;
+        assert_eq!(status, StatusCode::CONFLICT);
+        assert_eq!(refused["reason_code"], "experience_changed");
+        assert_eq!(std::fs::read(&file).unwrap(), before);
+
+        let (status, saved) = call(&app, "POST", &url, json!({"title": "Any"})).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(saved["experience"]["title"], "Any");
     }
 
     #[tokio::test]
