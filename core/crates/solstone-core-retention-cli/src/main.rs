@@ -50,9 +50,10 @@ use jiff::civil::Date;
 use solstone_core_indexer_store::RetentionIndex;
 use solstone_core_retention::content::{ClosedHandlerSet, JournalMedia};
 use solstone_core_retention::door::{
-    compact_log, notify_index, recover, release_raw, remove_logs, remove_planned_oplogs,
+    EvidenceTally, compact_log, notify_index, recover, release_raw, remove_logs,
+    remove_planned_oplogs,
 };
-use solstone_core_retention::eligibility::{RawRelease, resolve};
+use solstone_core_retention::eligibility::{ProvenRaw, RawRelease, resolve};
 use solstone_core_retention::logs::{
     CLASSES, COMPACTABLE, Compaction, EntryKind, Kept, LogPlan, LogPolicy, day_key,
     plan as plan_logs, plan_compactions,
@@ -317,10 +318,10 @@ fn link_originals(
 /// hold: nothing would keep it. Each is a row the receipt reports as not
 /// removed, with the hold's reason, so the run's exit says so too.
 fn without_busy(
-    proven: Vec<solstone_core_retention::eligibility::ProvenRaw>,
+    proven: Vec<ProvenRaw>,
     busy: &[(Target, String)],
 ) -> (
-    Vec<solstone_core_retention::eligibility::ProvenRaw>,
+    Vec<ProvenRaw>,
     Vec<solstone_core_retention::receipt::TargetOutcome>,
 ) {
     use solstone_core_retention::receipt::{NotRemoved, TargetOutcome};
@@ -361,6 +362,51 @@ fn keep_originals(
 ) -> serde_json::Value {
     let kept = original_trash::keep_after(journal, linked);
     original_trash::cli_answer(journal, &kept, now)
+}
+
+/// What [`release_to_trash`] did with the originals it was given.
+struct ReleasedToTrash {
+    /// The originals handed to the door, without those of a busy segment.
+    proven: Vec<ProvenRaw>,
+    /// The door's receipt, with a refusal for each original of a busy segment.
+    outcome: Outcome,
+    tally: EvidenceTally,
+    /// What the trash keeps of them, and what the sweep still owes.
+    trash: serde_json::Value,
+}
+
+/// Release originals already proven, for the owner, and keep them in the trash.
+///
+/// ⛔ The order is the guarantee: a second name first, then the release, then
+/// settling by where the bytes are. A busy segment keeps every original it has
+/// and the other segments go ahead. An error means nothing was released.
+///
+/// Not for a list the owner approved mark by mark: that stops at the first
+/// busy one.
+fn release_to_trash(
+    args: &Args,
+    journal: &Path,
+    proven: Vec<ProvenRaw>,
+    at: Timestamp,
+) -> Result<ReleasedToTrash, String> {
+    let linking = link_originals(
+        args,
+        journal,
+        &original_trash::of_proven(&proven),
+        RawReleaseClass::Owner,
+        false,
+        at,
+    )?;
+    let (proven, busy) = without_busy(proven, &linking.busy);
+    let (mut outcome, tally) = release_raw(journal, &proven, RawReleaseClass::Owner, at);
+    outcome.targets.extend(busy);
+    let trash = keep_originals(journal, linking.linked, at);
+    Ok(ReleasedToTrash {
+        proven,
+        outcome,
+        tally,
+        trash,
+    })
 }
 
 /// Move named segments to the trash. ⛔ Never erases: a delete from the command
@@ -634,21 +680,15 @@ fn run_release_raw(args: &Args) -> ExitCode {
         }
     }
 
-    let linking = match link_originals(
-        args,
-        &journal,
-        &original_trash::of_proven(&proven),
-        RawReleaseClass::Owner,
-        false,
-        at,
-    ) {
-        Ok(linking) => linking,
+    let ReleasedToTrash {
+        proven,
+        outcome,
+        tally,
+        trash,
+    } = match release_to_trash(args, &journal, proven, at) {
+        Ok(released) => released,
         Err(error) => return fail(&error),
     };
-    let (proven, busy) = without_busy(proven, &linking.busy);
-    let (mut outcome, tally) = release_raw(&journal, &proven, RawReleaseClass::Owner, at);
-    outcome.targets.extend(busy);
-    let trash = keep_originals(&journal, linking.linked, at);
     // Raw-file release has no `.removing_` rename, so door::release_raw cannot
     // currently produce a staged row. Keep this defensive registration path for a
     // future door change, and preserve the completed outcome if its register write fails.
@@ -1047,21 +1087,15 @@ fn run_sweep(args: &Args) -> ExitCode {
         .iter()
         .flat_map(|candidate| candidate.proven.iter().cloned())
         .collect();
-    let linking = match link_originals(
-        args,
-        &journal,
-        &original_trash::of_proven(&proven),
-        RawReleaseClass::Owner,
-        false,
-        now,
-    ) {
-        Ok(linking) => linking,
+    let ReleasedToTrash {
+        outcome,
+        tally,
+        trash,
+        ..
+    } = match release_to_trash(args, &journal, proven, now) {
+        Ok(released) => released,
         Err(error) => return fail(&error),
     };
-    let (proven, busy) = without_busy(proven, &linking.busy);
-    let (mut outcome, tally) = release_raw(&journal, &proven, RawReleaseClass::Owner, now);
-    outcome.targets.extend(busy);
-    let trash = keep_originals(&journal, linking.linked, now);
     finish(
         &journal,
         outcome,
