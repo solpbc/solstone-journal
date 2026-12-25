@@ -3,12 +3,12 @@
 
 //! Vulkan device discovery for the local provider.
 //!
-//! This module owns the Unix sibling probe and the process-lifetime snapshot.
+//! This module owns the Unix sibling probe and the snapshot shared by a process.
 //! Production callers observe Vulkan topology through `solstone-core-system`.
 
 use std::ffi::OsString;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::{Mutex, MutexGuard};
 use std::thread;
@@ -62,7 +62,28 @@ const HELPER: &str = "solstone-core-vulkan-probe";
 pub const CPU_PLACEMENT_COPY: &str =
     "a model runs on your GPU; transcription runs on your CPU on this machine";
 
-static DETECT_CACHE: Mutex<Option<(Vec<VulkanDevice>, bool)>> = Mutex::new(None);
+type ProbeSnapshot = (Vec<VulkanDevice>, bool);
+
+/// Whether this account may open a GPU's render node.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RenderNode {
+    Absent,
+    Closed,
+    #[cfg(any(test, target_os = "linux"))]
+    Open,
+}
+
+struct RememberedProbe {
+    render_node: RenderNode,
+    snapshot: ProbeSnapshot,
+    failures: u8,
+}
+
+/// A probe that fails says nothing about the GPU, so a few more looks follow it. They
+/// stop there, because a driver that crashes the probe would crash it at every look.
+const PROBE_TRIES: u8 = 5;
+
+static DETECT_CACHE: Mutex<Option<RememberedProbe>> = Mutex::new(None);
 
 #[cfg(test)]
 static TEST_HELPER_BASE_DIR: Mutex<Option<PathBuf>> = Mutex::new(None);
@@ -161,7 +182,7 @@ pub fn enumerate_gpus(config: &VulkanProbeConfig) -> (Vec<VulkanDevice>, bool) {
     }
 }
 
-/// Return the memoized device list and child-probe status from one snapshot clone.
+/// Return the remembered device list and child-probe status from one snapshot clone.
 pub fn vulkan_probe_snapshot() -> (Vec<VulkanDevice>, bool) {
     cached_probe()
 }
@@ -176,15 +197,65 @@ pub fn gpu_probe_ok() -> bool {
     vulkan_probe_snapshot().1
 }
 
-fn cached_probe() -> (Vec<VulkanDevice>, bool) {
-    let mut cache = lock_cache();
-    if cache.is_none() {
-        *cache = Some(enumerate_gpus(&VulkanProbeConfig::default()));
-    }
-    cache.as_ref().expect("cache initialized").clone()
+fn cached_probe() -> ProbeSnapshot {
+    remembered_probe(render_node(Path::new("/dev/dri")), || {
+        enumerate_gpus(&VulkanProbeConfig::default())
+    })
 }
 
-fn lock_cache() -> MutexGuard<'static, Option<(Vec<VulkanDevice>, bool)>> {
+/// Many Linux systems let only the account at the screen open a GPU, so a journal that
+/// is already running gains it when its owner logs in and loses it when they log out. A
+/// probe holds only until that changes.
+fn remembered_probe(
+    render_node: RenderNode,
+    probe: impl FnOnce() -> ProbeSnapshot,
+) -> ProbeSnapshot {
+    let mut cache = lock_cache();
+    let mut failures = 0;
+    if let Some(last) = cache.as_ref()
+        && last.render_node == render_node
+    {
+        if last.snapshot.1 || last.failures >= PROBE_TRIES {
+            return last.snapshot.clone();
+        }
+        failures = last.failures;
+    }
+    let snapshot = probe();
+    *cache = Some(RememberedProbe {
+        render_node,
+        snapshot: snapshot.clone(),
+        failures: failures + u8::from(!snapshot.1),
+    });
+    snapshot
+}
+
+/// Whether this computer has a GPU that this account can't open now.
+pub fn gpu_is_closed() -> bool {
+    render_node(Path::new("/dev/dri")) == RenderNode::Closed
+}
+
+/// Asks about permission without opening the node: opening one wakes a sleeping GPU.
+#[cfg(target_os = "linux")]
+fn render_node(directory: &Path) -> RenderNode {
+    use nix::unistd::{AccessFlags, access};
+    let mut found = RenderNode::Absent;
+    for entry in fs::read_dir(directory).into_iter().flatten().flatten() {
+        if entry.file_name().to_string_lossy().starts_with("renderD") {
+            if access(&entry.path(), AccessFlags::R_OK | AccessFlags::W_OK).is_ok() {
+                return RenderNode::Open;
+            }
+            found = RenderNode::Closed;
+        }
+    }
+    found
+}
+
+#[cfg(not(target_os = "linux"))]
+fn render_node(_: &Path) -> RenderNode {
+    RenderNode::Absent
+}
+
+fn lock_cache() -> MutexGuard<'static, Option<RememberedProbe>> {
     DETECT_CACHE
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -461,6 +532,51 @@ mod tests {
     #[test]
     fn test_only_cache_reset_is_available_to_unit_tests() {
         let _guard = reset_detect_cache(None);
+    }
+
+    #[test]
+    fn a_gpu_that_opens_at_login_is_found_without_a_restart() {
+        use RenderNode::{Closed, Open};
+        let _guard = reset_detect_cache(None);
+        let gpu = (vec![device(0, "GPU", Some(VK_TYPE_DISCRETE), 8_192)], true);
+        let none = (Vec::new(), true);
+        assert_eq!(remembered_probe(Closed, || none.clone()), none);
+        assert_eq!(remembered_probe(Closed, || panic!("nothing changed")), none);
+        assert_eq!(remembered_probe(Open, || gpu.clone()), gpu);
+        assert_eq!(remembered_probe(Open, || panic!("nothing changed")), gpu);
+        assert_eq!(remembered_probe(Closed, || none.clone()), none);
+    }
+
+    #[test]
+    fn a_failed_probe_is_tried_again_and_not_forever() {
+        use RenderNode::{Closed, Open};
+        let _guard = reset_detect_cache(None);
+        let gpu = (vec![device(0, "GPU", Some(VK_TYPE_DISCRETE), 8_192)], true);
+        let failed = (Vec::new(), false);
+        assert_eq!(remembered_probe(Open, || failed.clone()), failed);
+        assert_eq!(remembered_probe(Open, || gpu.clone()), gpu);
+        for _ in 0..PROBE_TRIES {
+            assert_eq!(remembered_probe(Closed, || failed.clone()), failed);
+        }
+        assert_eq!(remembered_probe(Closed, || panic!("enough tries")), failed);
+        assert_eq!(remembered_probe(Open, || gpu.clone()), gpu);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_render_node_opens_only_with_permission() {
+        use std::os::unix::fs::PermissionsExt;
+        if nix::unistd::geteuid().is_root() {
+            return;
+        }
+        let directory = tempfile::tempdir().expect("temporary device directory");
+        assert_eq!(render_node(directory.path()), RenderNode::Absent);
+        let node = directory.path().join("renderD128");
+        fs::write(&node, b"").expect("render node");
+        fs::set_permissions(&node, fs::Permissions::from_mode(0o000)).expect("close node");
+        assert_eq!(render_node(directory.path()), RenderNode::Closed);
+        fs::set_permissions(&node, fs::Permissions::from_mode(0o600)).expect("open node");
+        assert_eq!(render_node(directory.path()), RenderNode::Open);
     }
 
     #[test]

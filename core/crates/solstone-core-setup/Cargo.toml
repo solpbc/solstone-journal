@@ -33,6 +33,9 @@ solstone-core-time.workspace = true
 [target.'cfg(unix)'.dependencies]
 nix.workspace = true
 
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { workspace = true, features = ["process"] }
+
 [dev-dependencies]
 tempfile = "3.24.0"
 

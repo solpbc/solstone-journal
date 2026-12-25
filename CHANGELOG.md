@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on linux, a new journal now keeps running after you log out, and starts when the computer does. before, it stopped when you logged out, and after a restart it stayed off until you logged in. a journal you already have doesn't change: `solstone journal service status` says if yours stops when you log out, and how to keep it running.
 - on the suggestions view, a suggestion you answer now stays where it is until you open the view again, and says what you chose. before, the next one moved up under your finger, so a second tap could answer it by mistake.
 - on the search view, a result from an entry on the memories view now opens that entry, with "open in memories", and says what time it's from when your journal knows it. before, many said only the day and had no link.
 - on the search view, a result now shows the part of the entry your words are in. before, a long one showed only its beginning, so your words could be missing. when your journal wrote exactly the same thing twice about one entry, it's now shown once.
@@ -28,6 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - if your journal has a briefing it wrote long ago, it could write that briefing again and replace it when it had something else to finish for the same day. now a past briefing stays as it is, unless you change something from that day or ask for it again.
 - if your journal updated its list of possible duplicates while it was reviewing the people and projects in a day, it put the review off until the next day. then it waited for you to choose "try again" on the status view. now it does the review the next day by itself. if one is already waiting, your journal does it after you update.
 - in the solstone app, the words around a glow could still include a place you'd hidden on the map view, or a person you'd hidden or blocked. now your journal leaves them out the next time the app gets its words.
+- on linux, if your journal starts before you log in at the computer itself, it now finds your amd or intel GPU once you do. until then, on some systems such as Ubuntu, a local model waits and transcription runs on your CPU. before, both stayed that way until your journal restarted.
 - on the experiences view, a photo your journal couldn't describe no longer shows the reason as its description, and words read off a photo no longer start with a "visible text" label.
 - on the entities view, a note you add from a person's page is now always saved to that person, and so is one you add for them in the terminal. before, if someone else in the same facet had the same name, it could be saved to them instead. if two people in one of your facets share a name, check that their notes are where you meant them to be.
 - on the entities view, you can now add someone to a facet from their page when someone else in your journal has the same name. before, your journal could refuse, or add the other person instead.

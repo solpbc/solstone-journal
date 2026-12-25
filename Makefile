@@ -798,6 +798,7 @@ check-systemd-test:
 	@test -n "$$SOLSTONE_DIST_DIR" || { echo "check-systemd-test requires SOLSTONE_DIST_DIR (produced linux-x86_64 artifacts)" >&2; exit 2; }
 	@test -n "$$LOCAL_THINKING_RECEIPT_DIR" || { echo "check-systemd-test requires LOCAL_THINKING_RECEIPT_DIR (new receipt directory)" >&2; exit 2; }
 	SOLSTONE_DIST_DIR="$$SOLSTONE_DIST_DIR" $(MAKE) -C tests/systemd-test install
+	SOLSTONE_DIST_DIR="$$SOLSTONE_DIST_DIR" $(MAKE) -C tests/systemd-test after-logout
 	SOLSTONE_DIST_DIR="$$SOLSTONE_DIST_DIR" LOCAL_THINKING_RECEIPT_DIR="$$LOCAL_THINKING_RECEIPT_DIR" $(MAKE) -C tests/systemd-test local-thinking-install
 	SOLSTONE_DIST_DIR="$$SOLSTONE_DIST_DIR" $(MAKE) -C tests/systemd-test legacy-upgrade
 	SOLSTONE_DIST_DIR="$$SOLSTONE_DIST_DIR" $(MAKE) -C tests/systemd-test legacy-upgrade-v1022

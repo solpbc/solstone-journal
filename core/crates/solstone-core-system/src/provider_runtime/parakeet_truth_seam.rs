@@ -89,6 +89,8 @@ pub struct ParakeetTruthConfig {
 pub struct ParakeetTruthSeam {
     shared: Arc<ParakeetRuntimeShared>,
     config: ParakeetTruthConfig,
+    #[cfg(target_os = "linux")]
+    gpu_access: Option<Arc<super::gpu_access::GpuAccess>>,
     follow: Option<Arc<ParakeetFollow>>,
     #[cfg(not(windows))]
     helper_bin_dir: Option<PathBuf>,
@@ -111,6 +113,22 @@ struct ParakeetLaunchMetadata {
 
 impl ParakeetTruthSeam {
     pub fn new(shared: Arc<ParakeetRuntimeShared>, journal_path: impl Into<PathBuf>) -> Self {
+        #[cfg(target_os = "linux")]
+        {
+            let known = crate::vulkan_observe::observe_vulkan_devices();
+            let mut seam = Self::new_with(
+                shared,
+                journal_path,
+                std::env::consts::OS,
+                std::env::consts::ARCH,
+                || known.clone(),
+            );
+            seam.gpu_access = Some(Arc::new(super::gpu_access::GpuAccess::of_this_computer(
+                known,
+            )));
+            seam
+        }
+        #[cfg(not(target_os = "linux"))]
         Self::new_with(
             shared,
             journal_path,
@@ -152,6 +170,8 @@ impl ParakeetTruthSeam {
         Self {
             shared,
             config,
+            #[cfg(target_os = "linux")]
+            gpu_access: None,
             follow: None,
             #[cfg(not(windows))]
             helper_bin_dir: None,
@@ -178,9 +198,14 @@ pub fn windows_parakeet_placement() -> (&'static str, &'static str) {
 }
 
 impl TruthObservationSeam for ParakeetTruthSeam {
-    fn dispatch_truth(&mut self, _: &ProviderRuntimeState, fence: &ProviderFence) {
+    #[cfg_attr(not(target_os = "linux"), expect(unused_mut, unused_variables))]
+    fn dispatch_truth(&mut self, state: &ProviderRuntimeState, fence: &ProviderFence) {
         let shared = Arc::clone(&self.shared);
-        let config = self.config.clone();
+        let mut config = self.config.clone();
+        #[cfg(target_os = "linux")]
+        let gpu_access = self.gpu_access.clone();
+        #[cfg(target_os = "linux")]
+        let running = super::model::is_running(state.latest_phase);
         let follow = self.follow.clone();
         #[cfg(not(windows))]
         let helper_bin_dir = self.helper_bin_dir.clone();
@@ -188,6 +213,10 @@ impl TruthObservationSeam for ParakeetTruthSeam {
         let helper_bin_dir: Option<PathBuf> = None;
         let fence = fence.clone();
         thread::spawn(move || {
+            #[cfg(target_os = "linux")]
+            if let Some(access) = gpu_access {
+                config.vulkan_devices = access.look(running).vulkan.devices;
+            }
             let outcome = observe_parakeet_truth_in(
                 &shared,
                 &config,
@@ -2345,6 +2374,59 @@ mod composition_tests {
             launch.env_updates.get("GGML_VK_VISIBLE_DEVICES"),
             Some(&"1".to_string())
         );
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn transcription_moves_to_the_gpu_when_it_opens_and_stays_when_it_closes() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        std::fs::write(
+            journal.join("config/journal.json"),
+            br#"{"transcribe": {"backend": "parakeet", "parakeet-cpp": {"device": "auto"}}, "providers": {"active": {"provider": "google"}}}"#,
+        )
+        .unwrap();
+        write_parakeet_model_and_binaries(journal, true, true);
+        let gpu = crate::provider_runtime::gpu_access::TestGpu::closed();
+        let shared = Arc::new(ParakeetRuntimeShared::default());
+        let mut seam = ParakeetTruthSeam::with_config(
+            shared.clone(),
+            ParakeetTruthConfig {
+                journal_path: journal.to_path_buf(),
+                platform: "linux".into(),
+                machine: "x86_64".into(),
+                vulkan_devices: Vec::new(),
+                nvidia_probe: None,
+            },
+        )
+        .with_helper_bin_dir(test_bundled_bin_dir(journal));
+        seam.gpu_access = gpu.access();
+        let mut attempt = 0;
+        let mut backend = |phase| {
+            attempt += 1;
+            let fence = ProviderFence {
+                incarnation: "test".to_owned(),
+                generation: 0,
+                fingerprint: None,
+                attempt,
+            };
+            let mut state = ProviderRuntimeState::new(ProviderName::Parakeet);
+            state.latest_phase = phase;
+            seam.dispatch_truth(&state, &fence);
+            let seen = shared.results().wait_for_truth(&fence);
+            shared
+                .launch_request_for(&seen.desired_fingerprint)
+                .expect("launch recorded")
+                .binary_backend
+        };
+
+        assert_eq!(backend(RuntimePhase::Stopped), "cpu");
+        gpu.open();
+        assert_eq!(backend(RuntimePhase::Ready), "vulkan");
+        gpu.close();
+        assert_eq!(backend(RuntimePhase::Ready), "vulkan");
+        assert_eq!(backend(RuntimePhase::Stopped), "cpu");
     }
 
     #[test]

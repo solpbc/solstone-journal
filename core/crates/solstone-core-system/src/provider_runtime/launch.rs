@@ -495,6 +495,8 @@ pub struct LocalTruthConfig {
 pub struct LocalTruthSeam {
     shared: Arc<LocalRuntimeShared>,
     config: LocalTruthConfig,
+    #[cfg(target_os = "linux")]
+    gpu_access: Option<Arc<super::gpu_access::GpuAccess>>,
     follow: Option<Arc<LocalFollow>>,
     maintenance: Option<super::mlx_recycle::MlxRecycle>,
     standby_handle: super::local_standby::LocalStandbyHandle,
@@ -503,7 +505,8 @@ pub struct LocalTruthSeam {
 
 impl LocalTruthSeam {
     pub fn new(shared: Arc<LocalRuntimeShared>, journal_path: impl Into<PathBuf>) -> Self {
-        Self::with_config(
+        #[cfg_attr(not(target_os = "linux"), expect(unused_mut))]
+        let mut seam = Self::with_config(
             shared,
             LocalTruthConfig {
                 journal_path: journal_path.into(),
@@ -530,13 +533,22 @@ impl LocalTruthSeam {
                 },
                 windows_package: None,
             },
-        )
+        );
+        #[cfg(target_os = "linux")]
+        {
+            seam.gpu_access = Some(Arc::new(super::gpu_access::GpuAccess::of_this_computer(
+                seam.config.vulkan.clone(),
+            )));
+        }
+        seam
     }
 
     pub fn with_config(shared: Arc<LocalRuntimeShared>, config: LocalTruthConfig) -> Self {
         Self {
             shared,
             config,
+            #[cfg(target_os = "linux")]
+            gpu_access: None,
             follow: None,
             maintenance: None,
             standby_handle: super::local_standby::LocalStandbyHandle::default(),
@@ -635,20 +647,50 @@ impl LocalTruthSeam {
 }
 
 impl TruthObservationSeam for LocalTruthSeam {
-    fn dispatch_truth(&mut self, _: &ProviderRuntimeState, fence: &ProviderFence) {
+    #[cfg_attr(not(target_os = "linux"), expect(unused_mut, unused_variables))]
+    fn dispatch_truth(&mut self, state: &ProviderRuntimeState, fence: &ProviderFence) {
         let shared = Arc::clone(&self.shared);
-        let config = self.config.clone();
+        let mut config = self.config.clone();
+        #[cfg(target_os = "linux")]
+        let gpu_access = self.gpu_access.clone();
+        #[cfg(target_os = "linux")]
+        let running = super::model::is_running(state.latest_phase);
         let follow = self.follow.clone();
         let standby = self.standby.as_ref().map(|_| self.standby_handle.clone());
         let fence = fence.clone();
         let worker = thread::spawn(move || {
-            let outcome = observe_truth_with_mlx_and_standby(
+            #[cfg(target_os = "linux")]
+            let gpu_closed = gpu_access.is_some_and(|access| {
+                let sight = access.look(running);
+                config.vulkan = sight.vulkan;
+                // CUDA doesn't go through the render node.
+                sight.closed
+                    && !config
+                        .nvidia_probe
+                        .get_or_insert_with(probe_nvidia_gpu)
+                        .detected
+            });
+            // An install that starts now would record that this computer has no GPU.
+            #[cfg(target_os = "linux")]
+            let follow = follow.filter(|_| !gpu_closed);
+            let mut outcome = observe_truth_with_mlx_and_standby(
                 &shared,
                 &config,
                 follow.as_deref(),
                 standby.as_ref(),
                 || mlx_candidate::inspect_present_default(&config.journal_path),
             );
+            // The computer can run the model, once its owner logs in.
+            #[cfg(target_os = "linux")]
+            if gpu_closed
+                && outcome
+                    .reason_code
+                    .as_ref()
+                    .is_some_and(|reason| reason.as_str() == "gpu-unavailable")
+            {
+                outcome.reason_code =
+                    Some(super::model::ReasonCode::known("host-admission-blocked"));
+            }
             shared.results().record_truth(&fence, outcome);
         });
         self.shared.retain_worker(worker);
@@ -3355,6 +3397,112 @@ mod tests {
         );
         assert_eq!(plan.visible_devices_env_value.as_deref(), Some("1"));
         assert!(plan.argv.iter().any(|arg| arg.contains("Vulkan0")));
+    }
+
+    #[cfg(all(target_os = "linux", feature = "full-tests"))]
+    fn seam_with_test_gpu(
+        journal: &Path,
+        gpu: &crate::provider_runtime::gpu_access::TestGpu,
+    ) -> (LocalTruthSeam, Arc<LocalRuntimeShared>) {
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        std::fs::write(
+            journal.join("config/journal.json"),
+            json!({"providers": {"active": {"provider": "local"}}}).to_string(),
+        )
+        .unwrap();
+        let shared = Arc::new(LocalRuntimeShared::default());
+        let mut seam = LocalTruthSeam::with_config(
+            shared.clone(),
+            LocalTruthConfig {
+                journal_path: journal.to_path_buf(),
+                platform: LocalHost::Linux,
+                arch: "x86_64",
+                nvidia_probe: Some(NvidiaProbe::absent()),
+                vulkan: crate::vulkan_observe::VulkanObservation {
+                    devices: Vec::new(),
+                    succeeded: true,
+                },
+                windows_package: None,
+            },
+        );
+        seam.gpu_access = gpu.access();
+        (seam, shared)
+    }
+
+    #[cfg(all(target_os = "linux", feature = "full-tests"))]
+    fn observed_at(
+        seam: &mut LocalTruthSeam,
+        shared: &LocalRuntimeShared,
+        attempt: u32,
+        phase: RuntimePhase,
+    ) -> (RuntimePhase, Option<String>, Option<String>) {
+        let fence = ProviderFence {
+            incarnation: "test".into(),
+            generation: 0,
+            fingerprint: None,
+            attempt,
+        };
+        let mut state = ProviderRuntimeState::new(ProviderName::Local);
+        state.latest_phase = phase;
+        seam.dispatch_truth(&state, &fence);
+        let seen = shared.results().wait_for_truth(&fence);
+        let reason = seen.reason_code.map(|code| code.as_str().to_owned());
+        (seen.phase, reason, seen.desired_fingerprint)
+    }
+
+    #[test]
+    #[cfg(all(target_os = "linux", feature = "full-tests"))]
+    fn a_local_model_starts_when_the_gpu_opens_and_keeps_running_when_it_closes() {
+        let root = tempfile::tempdir().unwrap();
+        write_linux_runtime_tree_in_module(root.path());
+        let gpu = crate::provider_runtime::gpu_access::TestGpu::closed();
+        let (mut seam, shared) = seam_with_test_gpu(root.path(), &gpu);
+        let mut attempt = 0;
+        let mut observe = |phase| {
+            attempt += 1;
+            observed_at(&mut seam, &shared, attempt, phase)
+        };
+        let waiting = (
+            RuntimePhase::HostBlocked,
+            Some("host-admission-blocked".to_owned()),
+            None,
+        );
+
+        assert_eq!(observe(RuntimePhase::Stopped), waiting);
+        gpu.open();
+        let launched = observe(RuntimePhase::HostBlocked);
+        assert_eq!(launched.0, RuntimePhase::Starting);
+        assert!(launched.2.is_some());
+        gpu.close();
+        assert_eq!(observe(RuntimePhase::Ready), launched);
+        assert_eq!(observe(RuntimePhase::Stopped), waiting);
+        gpu.open();
+        assert_eq!(observe(RuntimePhase::HostBlocked), launched);
+        gpu.fail();
+        assert_eq!(observe(RuntimePhase::Stopped), launched);
+    }
+
+    #[test]
+    #[cfg(all(target_os = "linux", feature = "full-tests"))]
+    fn an_update_to_the_local_model_waits_for_the_gpu_to_open() {
+        let root = tempfile::tempdir().unwrap();
+        write_linux_runtime_tree_in_module(root.path());
+        std::fs::remove_dir_all(pins::cache_root(root.path()).join("bin")).unwrap();
+        let gpu = crate::provider_runtime::gpu_access::TestGpu::closed();
+        let (seam, shared) = seam_with_test_gpu(root.path(), &gpu);
+        let installs = Arc::new(std::sync::Mutex::new(0));
+        let started = installs.clone();
+        let mut seam = seam.with_installer(Arc::new(move |_| {
+            *started.lock().unwrap() += 1;
+            Ok(())
+        }));
+
+        let seen = observed_at(&mut seam, &shared, 1, RuntimePhase::Stopped);
+        assert_eq!(seen.0, RuntimePhase::ArtifactNotReady);
+        assert_eq!(*installs.lock().unwrap(), 0);
+        gpu.open();
+        observed_at(&mut seam, &shared, 2, RuntimePhase::ArtifactNotReady);
+        assert_eq!(*installs.lock().unwrap(), 1);
     }
 
     #[test]

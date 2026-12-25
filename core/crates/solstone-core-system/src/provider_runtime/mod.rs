@@ -7,6 +7,8 @@ mod admission;
 mod embedded;
 mod events;
 mod gate;
+#[cfg(target_os = "linux")]
+mod gpu_access;
 mod launch;
 mod local_follow;
 mod local_install_blocker;

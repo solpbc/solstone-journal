@@ -3,7 +3,8 @@
 
 //! System-owned Vulkan observation entry point.
 //!
-//! Unix takes one memoized snapshot from `solstone-core-local`.
+//! Unix takes the snapshot `solstone-core-local` remembers, which follows this
+//! account's access to the GPU.
 //! Windows verifies the signed package payload and invokes the bounded helper.
 
 use std::collections::BTreeMap;

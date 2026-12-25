@@ -3,9 +3,10 @@
 
 IMAGE ?= solstone-systemd-test:latest
 FEDORA_IMAGE ?= solstone-systemd-test:fedora
+AFTER_LOGOUT_IMAGE ?= solstone-systemd-test:after-logout
 CONTAINER_ENGINE ?= docker
 
-.PHONY: build build-fedora smoke install full local-thinking-install legacy-upgrade legacy-upgrade-v1022 release-crossover-v1022-deb release-crossover-v1022-rpm shell clean rebuild
+.PHONY: build build-fedora build-after-logout smoke install after-logout after-logout-existing full local-thinking-install legacy-upgrade legacy-upgrade-v1022 release-crossover-v1022-deb release-crossover-v1022-rpm shell clean rebuild
 
 build:
 	$(CONTAINER_ENGINE) build -t $(IMAGE) .
@@ -13,12 +14,24 @@ build:
 build-fedora:
 	docker build -f Dockerfile.fedora -t $(FEDORA_IMAGE) .
 
+build-after-logout:
+	$(CONTAINER_ENGINE) build -f Dockerfile.after-logout -t $(AFTER_LOGOUT_IMAGE) .
+
 smoke: build
 	IMAGE=$(IMAGE) ./run-test.sh smoke
 
 install: build
 	IMAGE=$(IMAGE) ./run-test.sh install
 
+# Lingering starts off: a new journal outlives the login that installed it, and an
+# account the system won't let choose is told what to run.
+after-logout: build-after-logout
+	IMAGE=$(AFTER_LOGOUT_IMAGE) CONTAINER_ENGINE=$(CONTAINER_ENGINE) ./run-after-logout.sh new
+	IMAGE=$(AFTER_LOGOUT_IMAGE) CONTAINER_ENGINE=$(CONTAINER_ENGINE) ./run-after-logout.sh refused
+
+# An update from PREVIOUS_DIST_DIR's journal, 2.0.121 or earlier, leaves the setting alone.
+after-logout-existing: build-after-logout
+	IMAGE=$(AFTER_LOGOUT_IMAGE) CONTAINER_ENGINE=$(CONTAINER_ENGINE) ./run-after-logout.sh existing
 
 # Full path: also runs the model + Claude-skill installers. Slow.
 full: build
@@ -55,5 +68,6 @@ clean:
 	-docker rm -f solstone-systemd-v1022 2>/dev/null
 	-$(CONTAINER_ENGINE) rmi $(IMAGE) 2>/dev/null
 	-docker rmi $(FEDORA_IMAGE) 2>/dev/null
+	-$(CONTAINER_ENGINE) rmi $(AFTER_LOGOUT_IMAGE) 2>/dev/null
 
 rebuild: clean build

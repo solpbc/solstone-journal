@@ -126,6 +126,15 @@ pub const PROVIDER_TRUTH_PRESERVED_PHASES: [RuntimePhase; 5] = [
     RuntimePhase::Stopping,
     RuntimePhase::CleanupFailed,
 ];
+/// Whether a provider in this phase has a live server.
+#[cfg(target_os = "linux")]
+pub(super) const fn is_running(phase: RuntimePhase) -> bool {
+    matches!(
+        phase,
+        RuntimePhase::Ready | RuntimePhase::ReadyProofUnavailable
+    )
+}
+
 /// A RAM-floor observation blocks a new admission, not an already-live provider.
 pub const ADMISSION_ONLY_REASON_CODES: [&str; 1] = ["ram-insufficient"];
 

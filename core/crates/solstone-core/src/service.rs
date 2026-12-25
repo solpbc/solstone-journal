@@ -1455,6 +1455,10 @@ fn status(command: OwnerCommand, platform: Platform, home: &Path) -> Result<Exit
                             )]
                         )
                     );
+                    #[cfg(target_os = "linux")]
+                    if let Some(line) = after_logout_line(home) {
+                        println!("{line}");
+                    }
                     println!();
                     return Ok(crate::health::run(false, false));
                 }
@@ -2754,7 +2758,11 @@ fn require_published(
 }
 
 fn systemctl(args: &[&str]) -> Command {
-    let mut command = Command::new("/usr/bin/systemctl");
+    manager_command("/usr/bin/systemctl", args)
+}
+
+fn manager_command(program: &str, args: &[&str]) -> Command {
+    let mut command = Command::new(program);
     command
         .args(args)
         .env("LANG", "C")
@@ -2763,14 +2771,23 @@ fn systemctl(args: &[&str]) -> Command {
     command
 }
 
+/// What to tell an owner whose journal stops when they log out.
+#[cfg(target_os = "linux")]
+fn after_logout_line(home: &Path) -> Option<String> {
+    use solstone_core_setup::after_logout::{
+        LOGINCTL, stops_after_logout, stops_after_logout_line,
+    };
+    stops_after_logout(home, &mut |args| {
+        run_fixed(manager_command(LOGINCTL, args), MUTATION_TIMEOUT)
+            .ok()
+            .filter(|result| result.code == 0)
+            .and_then(|result| String::from_utf8(result.stdout).ok())
+    })
+    .then(stops_after_logout_line)
+}
+
 fn launchctl(args: &[&str]) -> Command {
-    let mut command = Command::new("/bin/launchctl");
-    command
-        .args(args)
-        .env("LANG", "C")
-        .env("LC_ALL", "C")
-        .env("PATH", "/usr/bin:/bin:/usr/sbin:/sbin");
-    command
+    manager_command("/bin/launchctl", args)
 }
 
 #[cfg(all(test, feature = "full-tests"))]

@@ -1,0 +1,21 @@
+{
+  "description": "Tells the owner of a new Linux journal that setup turned on systemd lingering, what that does and how to undo it.",
+  "context": "Printed by setup on Linux while it sets up a new journal's service. Lingering is systemd's own name for the setting. $command is a shell command to copy as written.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7bc53d35e0695439fb24b828735be38563c78b3eb70e2b9244211c87fdb5fd87",
+  "max_length": 420,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

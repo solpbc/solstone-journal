@@ -12837,6 +12837,10 @@ journal.cli.setup.narrate.artifacts.header = artifacts:
 
 journal.cli.setup.narrate.artifacts.none = { $indent }none
 
+journal.cli.setup.after.logout.stops = your journal stops when you log out of this computer, and after a restart it stays off until you log in. to keep it running: { $command }
+
+journal.cli.setup.after.logout.keeps.running = your journal keeps running after you log out, and starts when this computer does. for that, setup turned on lingering for your account, so your other background services keep running too, including the solstone app. to turn lingering off: { $command }
+
 journal.cli.setup.narrate.close.skip.service.unix = once your journal is running, open it with: solstone journal open
 
 journal.cli.setup.narrate.close.skip.service.url = once your journal is running, open it at { $url }

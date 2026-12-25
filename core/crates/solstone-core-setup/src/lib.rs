@@ -10,6 +10,8 @@ use std::io::{self, IsTerminal, Write};
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};
 
+#[cfg(target_os = "linux")]
+pub mod after_logout;
 pub mod args;
 pub mod clean_uninstall;
 pub mod events;

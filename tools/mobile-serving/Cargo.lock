@@ -7800,6 +7800,7 @@ version = "2.0.121"
 dependencies = [
  "jiff 1.0.0",
  "nix 0.30.1",
+ "rustix",
  "serde",
  "serde_json",
  "solstone-core-check",

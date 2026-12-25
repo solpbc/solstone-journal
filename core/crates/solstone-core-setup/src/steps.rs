@@ -1112,7 +1112,11 @@ pub fn run_setup(context: &mut SetupContext<'_>, steps: &[StepSpec]) -> RunOutco
             };
         }
     }
+    let after_logout = after_logout_line(context);
     if let Some(first) = aggregate.first() {
+        if let Some(line) = &after_logout {
+            narrate(context, line);
+        }
         let models_only = aggregate.len() == 1 && first.name == StepName::InstallModels;
         let exit_code = if models_only {
             narrate_error(context, &model_recovery_message(context));
@@ -1160,7 +1164,7 @@ pub fn run_setup(context: &mut SetupContext<'_>, steps: &[StepSpec]) -> RunOutco
             ),
         ]),
     );
-    narrate_success(context, &manifest);
+    narrate_success(context, &manifest, after_logout.as_deref());
     RunOutcome {
         exit_code: 0,
         models_only_failure: false,
@@ -1356,7 +1360,26 @@ fn filter_existing_artifacts(paths: &[String]) -> Vec<String> {
         .collect()
 }
 
-fn narrate_success(context: &SetupContext<'_>, manifest: &SetupManifest) {
+/// What to tell an owner whose journal service stops when they log out.
+fn after_logout_line(context: &mut SetupContext<'_>) -> Option<String> {
+    #[cfg(target_os = "linux")]
+    if !context.jsonl()
+        && !context.args.skip_service
+        && !context.args.unattended_update
+        && crate::after_logout::setup_stops_after_logout(&context.home_dir, context.runner)
+    {
+        return Some(crate::after_logout::stops_after_logout_line());
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = context;
+    None
+}
+
+fn narrate_success(
+    context: &SetupContext<'_>,
+    manifest: &SetupManifest,
+    after_logout: Option<&str>,
+) {
     if context.jsonl() {
         return;
     }
@@ -1441,6 +1464,10 @@ fn narrate_success(context: &SetupContext<'_>, manifest: &SetupManifest) {
         for path in existing_paths {
             println!("  {path}");
         }
+    }
+    if let Some(line) = after_logout {
+        println!();
+        println!("{line}");
     }
     // Last, because it is what an owner does next: the rest of setup, pairing a phone included,
     // happens in the browser, and nothing here said where.
@@ -2589,6 +2616,8 @@ fn step_service_with_guard(
     // Save all guards before releasing those locks and waiting for the child.
     #[cfg(windows)]
     drop(context.installation_admission.take());
+    #[cfg(target_os = "linux")]
+    let first_install = !paths.iter().any(|unit| unit.exists());
     let mut args = vec!["journal".into(), "service".into(), "install".into()];
     if context.args.port_supplied() {
         args.push("--port".into());
@@ -2626,6 +2655,15 @@ fn step_service_with_guard(
             output,
             context.args.step_timeout_seconds,
         ));
+    }
+    // Before the service starts, so that a first start that fails is still a new journal
+    // when setup runs again. Told at once: the account's setting has changed.
+    #[cfg(target_os = "linux")]
+    if first_install
+        && let Some(line) =
+            crate::after_logout::keep_new_journal_running(&context.home_dir, context.runner)
+    {
+        narrate(context, &line);
     }
     // The Type=notify supervisor verifies the installed binding before it
     // announces readiness. Release setup's exclusive identity lease after the
@@ -3539,7 +3577,11 @@ mod tests {
         fn run(&mut self, request: &CommandRequest) -> Result<CommandOutput, String> {
             self.requests.push(request.clone());
             self.maybe_rewrite_unit(request);
-            self.outputs.pop_front().unwrap_or_else(|| {
+            // The outputs a test lines up are for the steps' own commands.
+            let queued = (!request.program.ends_with("loginctl"))
+                .then(|| self.outputs.pop_front())
+                .flatten();
+            queued.unwrap_or_else(|| {
                 Ok(CommandOutput {
                     exit_code: 0,
                     stdout: "{}".into(),
@@ -3548,6 +3590,20 @@ mod tests {
                 })
             })
         }
+    }
+    fn service_installs(runner: &FakeRunner) -> usize {
+        runner
+            .requests
+            .iter()
+            .filter(|request| request.args.get(2).is_some_and(|arg| arg == "install"))
+            .count()
+    }
+    fn doctor_runs(runner: &FakeRunner) -> usize {
+        runner
+            .requests
+            .iter()
+            .filter(|request| request.args.get(1).is_some_and(|arg| arg == "doctor"))
+            .count()
     }
     struct Prompt(bool);
     #[test]
@@ -4040,7 +4096,7 @@ mod tests {
                 setup.is_macos = keep;
                 setup.already_keeps_journal_probe = keeps_journal;
                 let outcome = run_setup(&mut setup, &service_spec);
-                (outcome, runner.requests.len(), ops.restarts)
+                (outcome, service_installs(&runner), ops.restarts)
             };
         let (outcome, requests, _) = run("service-solstone", &[], vec![], vec![], true);
         assert_eq!(outcome.exit_code, 0);
@@ -4145,12 +4201,96 @@ mod tests {
 
         assert_eq!(result.status, StepStatus::Ok);
         assert!(setup.installation_admission.is_none());
-        assert_eq!(runner.requests.len(), 1);
+        assert_eq!(service_installs(&runner), 1);
         assert_eq!(
             runner.requests[0].program,
             solstone_executable(&root.join("bin"))
         );
     }
+    /// Answers `loginctl`, and lets every other command succeed.
+    #[cfg(target_os = "linux")]
+    struct Logind {
+        lingering: bool,
+        allowed: bool,
+    }
+    #[cfg(target_os = "linux")]
+    impl CommandRunner for Logind {
+        fn run(&mut self, request: &CommandRequest) -> Result<CommandOutput, String> {
+            let mut answer = CommandOutput {
+                exit_code: 0,
+                stdout: String::new(),
+                stderr: String::new(),
+                timed_out: false,
+            };
+            if request.program == Path::new(crate::after_logout::LOGINCTL) {
+                if request.args.iter().any(|arg| arg == "enable-linger") {
+                    self.lingering = self.allowed;
+                    answer.exit_code = i32::from(!self.allowed);
+                } else {
+                    let state = if self.lingering { "yes" } else { "no" };
+                    answer.stdout = format!("Linger={state}\n");
+                }
+            }
+            Ok(answer)
+        }
+    }
+
+    /// Whether installing the service leaves lingering on, when it starts off. `allowed` is
+    /// whether the system lets the account choose.
+    #[cfg(target_os = "linux")]
+    fn lingering_after_service_install(name: &str, already_installed: bool, allowed: bool) -> bool {
+        let (args, resolved, root, home) = fixture(name, &[]);
+        if already_installed {
+            write_unit(&home, "[Service]\nExecStart=/usr/bin/true\n");
+        }
+        let mut runner = Logind {
+            lingering: false,
+            allowed,
+        };
+        let mut prompt = Prompt(false);
+        let mut ops = SequenceServiceOps {
+            installed: VecDeque::new(),
+            healthy: VecDeque::new(),
+            restarts: 0,
+            up: 0,
+        };
+        let mut setup = context(
+            &args,
+            &resolved,
+            &root,
+            &home,
+            &mut runner,
+            &mut prompt,
+            None,
+        );
+        setup.service_ops = &mut ops;
+        let result = step_service(&mut setup).expect("service step");
+        assert_eq!(result.status, StepStatus::Ok);
+        drop(setup);
+        runner.lingering
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn only_a_new_journal_is_kept_running_after_logout() {
+        assert!(lingering_after_service_install("linger-new", false, true));
+        assert!(!lingering_after_service_install(
+            "linger-existing",
+            true,
+            true
+        ));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_system_that_refuses_lingering_does_not_fail_setup() {
+        assert!(!lingering_after_service_install(
+            "linger-refused",
+            false,
+            false
+        ));
+    }
+
     #[test]
     fn an_automatic_update_leaves_the_journal_service_as_it_is() {
         let (mut args, resolved, root, home) = fixture("unattended-update-service", &[]);
@@ -4390,7 +4530,7 @@ mod tests {
         let result = step_service_with_guard(&mut setup, Some(guard)).expect("reinstall");
         assert_eq!(result.status, StepStatus::Ok);
         assert!(setup.installation_admission.is_none());
-        assert_eq!(runner.requests.len(), 1);
+        assert_eq!(service_installs(&runner), 1);
         assert_eq!(
             runner.requests[0].args,
             vec![
@@ -4504,7 +4644,7 @@ mod tests {
         assert_eq!(result_on.status, StepStatus::Ok);
         drop(setup_on);
         assert_eq!(service_ops_on.up_count, 1);
-        assert_eq!(runner_on.requests.len(), 1);
+        assert_eq!(service_installs(&runner_on), 1);
         assert_eq!(
             runner_on.requests[0].args,
             vec![
@@ -4563,7 +4703,7 @@ mod tests {
         assert_ne!(result_off.status, StepStatus::Skipped);
         drop(setup_off);
         assert_eq!(service_ops_off.up_count, 1);
-        assert_eq!(runner_off.requests.len(), 1);
+        assert_eq!(service_installs(&runner_off), 1);
         assert_eq!(
             runner_off.requests[0].args,
             vec![
@@ -4660,7 +4800,7 @@ mod tests {
         assert_eq!(result_omitted.status, StepStatus::Ok);
         drop(setup_omitted);
         assert_eq!(service_ops_omitted.up_count, 1);
-        assert_eq!(runner_omitted.requests.len(), 1);
+        assert_eq!(service_installs(&runner_omitted), 1);
         assert_eq!(
             runner_omitted.requests[0].args,
             vec![
@@ -5752,7 +5892,7 @@ mod tests {
             &specs,
         );
         assert_eq!(outcome.exit_code, 0);
-        assert_eq!(runner.requests.len(), 1);
+        assert_eq!(doctor_runs(&runner), 1);
     }
 
     #[test]
@@ -5785,7 +5925,7 @@ mod tests {
             &specs,
         );
         assert_eq!(outcome.exit_code, 0);
-        assert!(runner.requests.is_empty());
+        assert_eq!(doctor_runs(&runner), 0);
     }
 
     #[test]

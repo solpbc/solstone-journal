@@ -52,7 +52,7 @@ tempfile = "3.24.0"
 solstone-core-installed-payload.workspace = true
 
 [target.'cfg(unix)'.dependencies]
-nix = { workspace = true, features = ["time", "signal", "process"] }
+nix = { workspace = true, features = ["time", "signal", "process", "user"] }
 
 [target.'cfg(windows)'.dependencies]
 solstone-core-distribution.workspace = true

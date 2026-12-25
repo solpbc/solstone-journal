@@ -4,7 +4,6 @@
 //! Pure readiness verdict shared by the native `solstone-core check` adapter and tests.
 
 use solstone_core_cli_copy::{ENGLISH, display_for};
-use std::fs;
 use std::path::Path;
 use std::process::Command;
 
@@ -334,7 +333,7 @@ fn host_platform() -> PlatformInput {
 }
 #[cfg(target_os = "linux")]
 fn meminfo() -> Option<(u64, u64)> {
-    let text = fs::read_to_string("/proc/meminfo").ok()?;
+    let text = std::fs::read_to_string("/proc/meminfo").ok()?;
     let mut total = None;
     let mut available = None;
     for line in text.lines() {
@@ -437,27 +436,6 @@ fn free_disk(locale: &str, _path: &Path) -> Result<u64, String> {
         "journal.cli.journal.archive.space.platform",
         [],
     ))
-}
-fn render_nodes_present_but_inaccessible(root: &Path) -> bool {
-    let Ok(entries) = fs::read_dir(root) else {
-        return false;
-    };
-    let nodes = entries
-        .filter_map(Result::ok)
-        .map(|entry| entry.path())
-        .filter(|path| {
-            path.file_name()
-                .is_some_and(|name| name.to_string_lossy().starts_with("renderD"))
-        })
-        .collect::<Vec<_>>();
-    !nodes.is_empty()
-        && nodes.iter().all(|path| {
-            fs::OpenOptions::new()
-                .read(true)
-                .write(true)
-                .open(path)
-                .is_err()
-        })
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -604,9 +582,7 @@ where
             probe_ok: vulkan_obs.succeeded,
             devices: vulkan_obs.devices,
         },
-        render_nodes_present_but_inaccessible: render_nodes_present_but_inaccessible(Path::new(
-            "/dev/dri",
-        )),
+        render_nodes_present_but_inaccessible: solstone_core_local::gpu_is_closed(),
         gpu_evaluation_error: selection.gpu_evaluation_error,
         version: version.into(),
         ced: {

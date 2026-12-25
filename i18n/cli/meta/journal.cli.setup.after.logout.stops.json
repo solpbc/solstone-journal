@@ -1,0 +1,21 @@
+{
+  "description": "Tells the owner of a Linux journal that it stops at logout, and gives the command that keeps it running.",
+  "context": "Printed at the end of setup and in service status on Linux when systemd lingering is off for the account. $command is a shell command to copy as written.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c0588e39f8b300a4c0f3d5fec47146c529a5470977cd96545255bd78c334b408",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

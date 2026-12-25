@@ -95173,6 +95173,46 @@
       }
     },
     {
+      "id": "journal.cli.setup.after.logout.keeps.running",
+      "resource": "m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67",
+      "namespace": "journal.cli.setup.after.logout.keeps",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.setup.after.logout.stops",
+      "resource": "m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073",
+      "namespace": "journal.cli.setup.after.logout",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "command",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.setup.clean.changed.during.service",
       "resource": "m6a6f75726e616c2e636c692e73657475702e636c65616e2e6368616e6765642e647572696e672e73657276696365",
       "namespace": "journal.cli.setup.clean.changed.during",

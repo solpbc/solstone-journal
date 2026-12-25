@@ -56,8 +56,8 @@ pub use plan::{LaunchPlan, PlanInput, PlanOutcome, Platform, VulkanDevice, plan}
 pub use vulkan::{
     CPU_PLACEMENT_COPY, GPU_DEVICE_LOCAL_MIN_BYTES, GpuDeviceLocalVerdict, VulkanProbeConfig,
     VulkanProbeProgram, classify, cpu_placement_suffix, detect_gpus, discrete_hardware_gpu_count,
-    enumerate_gpus, gpu_device_local_verdict, gpu_probe_ok, is_discrete, is_hardware_device,
-    select_device, vulkan_probe_snapshot,
+    enumerate_gpus, gpu_device_local_verdict, gpu_is_closed, gpu_probe_ok, is_discrete,
+    is_hardware_device, select_device, vulkan_probe_snapshot,
 };
 
 #[cfg(test)]

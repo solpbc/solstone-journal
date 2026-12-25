@@ -16,6 +16,7 @@ make build               # build the image
 make smoke               # ~30s: verifies systemd --user works end-to-end
 SOLSTONE_DIST_DIR=/var/tmp/<outdir>/linux-x86_64 make install # ~3-5min: install candidate .deb, then solstone journal setup
 SOLSTONE_DIST_DIR=/var/tmp/<outdir>/linux-x86_64 LOCAL_THINKING_RECEIPT_DIR=/var/tmp/local-thinking-receipt make local-thinking-install
+SOLSTONE_DIST_DIR=/var/tmp/<outdir>/linux-x86_64 make after-logout # ~5min: the journal outlives the login that installed it
 make legacy-upgrade      # ~3-5min: install over a seeded legacy non-symlink wrapper
 make release-crossover-v1022-deb # public v1.0.22 to candidate .deb crossover
 make release-crossover-v1022-rpm # public v1.0.22 to candidate .rpm crossover
@@ -31,6 +32,15 @@ may still return nonzero for the model degradation this cell creates on
 purpose. `--skip-models` / `--skip-skills` are passed by default because Parakeet
 / Claude-skill installation is orthogonal to the systemd question; use `make
 full` to drop those flags.
+
+`after-logout` uses its own image, where logind, polkit and sshd run and lingering
+starts off. It installs the candidate over a real SSH login, logs out, waits past
+systemd's stop delay, checks the journal answers, then restarts the container and
+checks again with nobody logged in. A second run turns polkit off, so the system
+refuses: setup has to succeed and print a command that works. The other images turn
+lingering on, so they can't show this. `after-logout-existing` installs
+`PREVIOUS_DIST_DIR`'s package first (2.0.121 or earlier) and checks that an update
+tells the owner and leaves the account's setting alone.
 
 `local-thinking-install` installs the candidate package and starts the real
 `systemd --user` service in two independent GPU capability cells. The default
@@ -170,7 +180,9 @@ write-permission errors.
 |---------------|---------------------------------------------------------------------------|
 | `Dockerfile`  | Debian 12 (bookworm) base, full systemd, dbus-user-session, Vulkan loader and Mesa drivers, pre-lingered non-root user, uv pre-installed. |
 | `Dockerfile.fedora` | Fedora base for the native `.rpm` crossover. |
+| `Dockerfile.after-logout` | Debian 12 with logind, polkit and sshd running, and lingering off. |
 | `run-test.sh` | `smoke` / `install` / `local-thinking-install` / `legacy-upgrade` / `shell` modes. Drives the boot-wait, runs the package install, asserts readiness. |
+| `run-after-logout.sh` | `new` / `refused` / `existing` modes. Installs over SSH, logs out, restarts, and asserts the journal answers. |
 | `run-release-crossover-v1022.sh` | Runs the public-v1 package crossover in a disposable Debian or Fedora container. |
 | `Makefile`    | Build, install, crossover, debugging, and cleanup targets. |
 | `README.md`   | This file.                                                                |
