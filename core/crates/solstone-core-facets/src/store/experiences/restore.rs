@@ -67,7 +67,7 @@ fn without_losses(
         if !back.owner_holds.title {
             back.title.clear();
         }
-        if !owner_wrote_last(&back.edits, "locations") {
+        if !owner_set_places(&back) {
             back.locations.clear();
         }
         back.entity_refs.clear();
@@ -209,6 +209,18 @@ pub(super) fn owner_wrote_last(edits: &[Value], field: &str) -> bool {
         .rev()
         .find(|edit| names_field(edit, field))
         .is_some_and(|edit| !is_compose(edit))
+}
+
+/// Whether the places are the owner's: their last edit of them set exactly what
+/// is there now, a deliberate clear included. A compose logged after it doesn't
+/// change that, because the places it wrote would be there instead.
+pub(super) fn owner_set_places(row: &ExperienceRecord) -> bool {
+    row.edits
+        .iter()
+        .rev()
+        .find(|edit| names_field(edit, "locations") && !is_compose(edit))
+        .and_then(|edit| edit.get(EDIT_SET)?.get("locations"))
+        .is_some_and(|set| *set == json!(row.locations))
 }
 
 /// `(primary_facet, anchor_day, experience_id)` identifier tuple.

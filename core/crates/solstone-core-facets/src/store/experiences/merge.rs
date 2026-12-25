@@ -19,7 +19,7 @@ use solstone_core_format::content::experiences::{
 };
 
 use super::moments::{moment_taken_out, says_the_same};
-use super::restore::{drop_before, is_compose, names_field, owner_wrote_last, title_composed_at};
+use super::restore::{drop_before, is_compose, names_field, owner_set_places, title_composed_at};
 use super::{
     EDIT_BEFORE, EDIT_SET, ExperienceLosses, compute_activities_span, owned_key, touched_key,
 };
@@ -212,7 +212,7 @@ impl Merge<'_> {
         out.owner_edit_revisions.summary = summary.owner_edit_revisions.summary;
         let places = self.row_for(
             "locations",
-            |row| row.locations.is_empty() && !owner_wrote_last(&row.edits, "locations"),
+            |row| row.locations.is_empty() && !owner_set_places(row),
             composed,
         );
         out.locations.clone_from(&places.locations);

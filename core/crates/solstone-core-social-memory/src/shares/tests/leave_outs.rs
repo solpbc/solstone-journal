@@ -1639,3 +1639,26 @@ fn a_heading_written_while_a_share_was_being_sent_does_not_go() {
         assert!(clinic.title.is_empty() || clinic.title == clinic.description);
     }
 }
+
+fn place_names(record: &Value) -> Vec<&str> {
+    let places = record["locations"].as_array().into_iter().flatten();
+    places.filter_map(|place| place["name"].as_str()).collect()
+}
+
+#[test]
+fn a_share_sends_the_owners_places_after_a_rewrite() {
+    let shared = Shared::written();
+    shared.save(Mask::default(), Some(shared.row().revision));
+    shared.sent();
+    let garden = ExperienceDirectPatch {
+        locations: Some(vec!["Garden".into()]),
+        ..Default::default()
+    };
+    shared.edit(garden, "2026-11-20T15:00:00Z");
+    assert_eq!(place_names(&shared.sync().unwrap()), ["Garden"]);
+    let words = overview("Errands again", "More errands.", &["Pharmacy"]);
+    shared.compose(words, vec![], "2026-11-20T15:01:00Z");
+    let sent = shared.sync().expect("the rewrite goes");
+    assert_eq!(sent["title"], "Errands again");
+    assert_eq!(place_names(&sent), ["Garden"]);
+}

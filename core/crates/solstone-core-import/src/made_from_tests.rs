@@ -4625,6 +4625,143 @@ fn a_stretch_an_earlier_release_kept_comes_back_with_what_it_can() {
     assert!(asked_to_compose(rp, &seeded.id));
 }
 
+fn places(names: &[&str]) -> solstone_core_facets::ExperienceDirectPatch {
+    solstone_core_facets::ExperienceDirectPatch {
+        locations: Some(names.iter().map(|name| (*name).to_owned()).collect()),
+        ..Default::default()
+    }
+}
+
+/// Write it again from `from`, with a place of the composer's own.
+fn compose_elsewhere(rp: &Path, id: &str, from: &[(&str, &str)]) {
+    let loaded = experience(rp, id).unwrap();
+    let mut words = composed_from(from);
+    words.locations = vec!["Composer's place".to_owned()];
+    // Later than anything `after_the_delete` stamped.
+    let now = solstone_core_time::utc_z(
+        jiff::Timestamp::now() + jiff::SignedDuration::from_secs(60),
+        solstone_core_time::Precision::Secs,
+    );
+    solstone_core_facets::apply_composed_experience(rp, &loaded, words, &now)
+        .unwrap()
+        .expect("nothing changed it meanwhile");
+}
+
+#[test]
+fn the_owners_places_outlast_a_rewrite_and_others_do_not() {
+    let both = [("alpha", A), ("bravo", D)];
+    for mine in [&["My own place"][..], &[]] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over_two(rp);
+        edited_at(rp, &seeded.id, places(mine), "2026-11-10T12:30:00Z");
+        for _ in 0..2 {
+            compose_elsewhere(rp, &seeded.id, &both);
+            let row = experience(rp, &seeded.id).unwrap();
+            assert_eq!(row.locations, mine);
+            let wrote = row.edits.last().unwrap()["fields"].to_string();
+            assert!(!wrote.contains("locations"), "{wrote}");
+            assert!(wrote.contains("moments"), "{wrote}");
+        }
+    }
+
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    compose_elsewhere(rp, &seeded.id, &both);
+    let row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(row.locations, ["Composer's place"]);
+
+    // As an earlier release left it: the owner's edit, then a rewrite over it.
+    let root = separate_activities();
+    let rp = root.path();
+    let over = |row: &mut solstone_core_facets::ExperienceRecord| {
+        let edit = json!({"actor": "owner:web", "fields": ["locations"],
+            "timestamp": "2026-11-10T11:40:00Z", "before": {"locations": []},
+            "set": {"locations": ["My own place"]}});
+        row.edits.insert(row.edits.len() - 1, edit);
+    };
+    let seeded = seed_over(rp, &["alpha", "bravo"], over);
+    compose_elsewhere(rp, &seeded.id, &both);
+    let row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(row.locations, ["Composer's place"]);
+}
+
+#[test]
+fn the_owners_places_stay_through_a_delete_a_rewrite_and_a_recover() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_two(rp);
+    edited_at(
+        rp,
+        &seeded.id,
+        places(&["My own place"]),
+        "2026-11-10T12:30:00Z",
+    );
+    let still_there = |step: &str| {
+        let row = experience(rp, &seeded.id).unwrap();
+        assert_eq!(row.locations, ["My own place"], "{step}");
+    };
+    let gone = delete(rp, D, &MadeFromIt::new());
+    still_there("deleted");
+    compose_elsewhere(rp, &seeded.id, &[("alpha", A)]);
+    still_there("written again");
+    recover(rp, &gone);
+    still_there("recovered");
+    compose_elsewhere(rp, &seeded.id, &[("alpha", A), ("bravo", D)]);
+    still_there("written again with it back");
+}
+
+/// The recordings go one by one, the last after the owner set the places, and come
+/// back one by one with a rewrite between. That rewrite was from a copy without
+/// the owner's edit, so its places are logged after theirs.
+#[test]
+fn places_set_between_two_deletes_stay_however_they_are_recovered() {
+    for (mine, oldest_too) in [
+        (&["My own place"][..], true),
+        (&["My own place"], false),
+        (&[], true),
+        (&[], false),
+    ] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |_| {});
+        let still_there = |step: &str| {
+            let row = experience(rp, &seeded.id).unwrap();
+            assert_eq!(row.locations, mine, "{step}, the oldest too: {oldest_too}");
+        };
+        let made = MadeFromIt::new();
+        let first = delete(rp, A, &made);
+        let second = delete(rp, C, &made);
+        edited_at(rp, &seeded.id, places(mine), &after_the_delete());
+        let third = delete(rp, D, &made);
+        assert!(experience(rp, &seeded.id).is_none());
+
+        recover(rp, &second);
+        compose_elsewhere(rp, &seeded.id, &[("charlie", C)]);
+        let row = experience(rp, &seeded.id).unwrap();
+        assert_eq!(row.locations, ["Composer's place"]);
+        recover(rp, &third);
+        still_there("their own is back");
+        let mut back = vec![("bravo", D), ("charlie", C)];
+        if oldest_too {
+            recover(rp, &first);
+            still_there("an older copy is back");
+            back.insert(0, ("alpha", A));
+        }
+        compose_elsewhere(rp, &seeded.id, &back);
+        still_there("written again");
+
+        if oldest_too {
+            delete(rp, A, &made);
+        }
+        let one = delete(rp, C, &made);
+        delete(rp, D, &made);
+        recover(rp, &one);
+        still_there("only one is back");
+    }
+}
+
 fn experiences_on_disk(rp: &Path) -> Vec<u8> {
     fs::read(rp.join(format!("facets/work/experiences/{DAY}.jsonl"))).unwrap()
 }

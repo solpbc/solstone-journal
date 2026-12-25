@@ -1461,8 +1461,11 @@ pub fn apply_composed_experience(
             existing.summary = composed.summary.trim().to_owned();
             fields.push("summary");
         }
-        fields.extend(["locations", "entity_refs", "moments"]);
-        existing.locations = composed.locations;
+        if !restore::owner_set_places(existing) {
+            existing.locations = composed.locations;
+            fields.push("locations");
+        }
+        fields.extend(["entity_refs", "moments"]);
         existing.entity_refs = composed.entity_refs;
 
         // Preserve owner-held moments whose backing activities remain live (or custom moments

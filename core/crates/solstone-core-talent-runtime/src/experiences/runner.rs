@@ -1145,6 +1145,69 @@ mod tests {
         assert!(saved.locations.is_empty());
     }
 
+    #[test]
+    fn places_the_owner_set_or_cleared_stay_whatever_the_answer_says() {
+        let stored = |root: &Path, exp_id: &str| {
+            solstone_core_facets::get_experience(root, "work", DAY, exp_id)
+                .unwrap()
+                .unwrap()
+        };
+        // The answer names a place the activities support, so it would be saved.
+        let answers = [
+            (
+                "a place",
+                answer_with("locations", json!(["Quarterly plan"])),
+            ),
+            ("no place", answer()),
+        ];
+        for (case, answer) in answers {
+            for theirs in [
+                vec!["Harbor office".to_owned(), "Pier 4".to_owned()],
+                vec![],
+            ] {
+                let (dir, exp_id) = journal_with_written_experience();
+                let root = dir.path();
+                solstone_core_facets::update_experience_direct(
+                    root,
+                    "work",
+                    DAY,
+                    &exp_id,
+                    solstone_core_facets::ExperienceDirectPatch {
+                        title: None,
+                        summary: None,
+                        locations: Some(theirs.clone()),
+                        moments: None,
+                        release_holds: Vec::new(),
+                        note: None,
+                        expected_revision: None,
+                    },
+                    "owner:update",
+                    "2026-07-05T09:00:00Z",
+                )
+                .unwrap();
+                assert_eq!(stored(root, &exp_id).locations, theirs, "{case}");
+                let before = work_bytes(root);
+
+                let (refused, _) = compose_from(root, &exp_id, &[answer_without("locations")]);
+                assert!(refused.is_err(), "{case}: {theirs:?}");
+                assert_eq!(work_bytes(root), before, "{case}: {theirs:?}");
+
+                let (saved, _) = compose_from(root, &exp_id, std::slice::from_ref(&answer));
+                assert_eq!(saved.unwrap().experience.title, "Quarterly planning");
+                assert_eq!(stored(root, &exp_id).locations, theirs, "{case}");
+
+                detect(root, r#"{"experiences": []}"#).unwrap();
+                assert_eq!(stored(root, &exp_id).locations, theirs, "{case}");
+            }
+        }
+
+        // One whose places the owner never touched takes the answer's.
+        let (dir, exp_id) = journal_with_written_experience();
+        let place = answer_with("locations", json!(["Quarterly plan"]));
+        let (saved, _) = compose_from(dir.path(), &exp_id, &[place]);
+        assert_eq!(saved.unwrap().experience.locations, vec!["Quarterly plan"]);
+    }
+
     /// Asks for a correction: it speaks as the owner.
     fn needs_correction(mut answer: Value) -> Value {
         answer["title"] = json!("Quarterly calls");
