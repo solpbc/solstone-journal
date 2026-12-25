@@ -8,6 +8,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [2.0.120] - 2026-12-24
 
+2.0.120 isn't available on windows. on windows, your journal stays on 2.0.119 and gets these changes, including the windows ones below, in a later version.
+
 ### Added
 
 - your journal now comes in Brazilian Portuguese. on a device set to Portuguese, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Portuguese. your journal is in Portuguese too when you open it from either of those, or from the solstone app on android. under settings, you can choose português (Brasil) for your journal, and Português as your spoken language.
