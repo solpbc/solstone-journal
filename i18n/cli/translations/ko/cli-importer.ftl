@@ -17,9 +17,9 @@ journal.cli.doctor.backlog.band = { $recording_count ->
 journal.cli.doctor.backlog.caught = 밀린 항목 없음
 
 journal.cli.doctor.backlog.caught.capped = { $day_count ->
-   *[other] 밀린 항목 없음. { $days }일은 { $unit_count ->
+   *[other] 밀린 항목 없음. { $unit_count ->
        *[other] 한도에 도달한 일일 작업이
-    } 있는 채로 완료됨
+    } 있는 채로 완료된 날 { $days }일
 }
 
 journal.cli.doctor.backlog.change.recorded = { $name } 작업이 { $location }에 변경 사항을 남겼습니다. 그 날짜를 다시 처리하기 전에 남은 변경 사항을 해결하세요
@@ -29,9 +29,9 @@ journal.cli.doctor.backlog.change.started = { $name } 작업이 { $location }에
 journal.cli.doctor.backlog.checked = 최근 작업 확인됨
 
 journal.cli.doctor.backlog.checked.capped = { $day_count ->
-   *[other] 최근 작업 확인됨. { $days }일은 { $unit_count ->
+   *[other] 최근 작업 확인됨. { $unit_count ->
        *[other] 한도에 도달한 일일 작업이
-    } 있는 채로 완료됨
+    } 있는 채로 완료된 날 { $days }일
 }
 
 journal.cli.doctor.backlog.deferred = { $name } 작업이 { $location }에서 중지되었습니다. 현지 날짜가 바뀐 뒤의 실행에서 다시 시도할 수 있습니다
@@ -51,35 +51,35 @@ journal.cli.doctor.backlog.exhausted.reason = { $name } 작업이 자동 재시�
 journal.cli.doctor.backlog.hold.retry = { $day }: { $reason } (재시도할 작업: { $unit })
 
 journal.cli.doctor.backlog.inventory.partial.current = { $quantity ->
-   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest } ~ { $newest }), { $as_of } 기준. { $bands }. 점검이 끝나지 않음. 따로 둠: { $holds }
+   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest }~{ $newest }), { $as_of } 기준. { $bands }. 점검이 끝나지 않음. 따로 둠: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.partial.current.clear = { $quantity ->
-   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest } ~ { $newest }), { $as_of } 기준. { $bands }. 점검이 끝나지 않음
+   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest }~{ $newest }), { $as_of } 기준. { $bands }. 점검이 끝나지 않음
 }
 
 journal.cli.doctor.backlog.inventory.partial.last = { $quantity ->
-   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest } ~ { $newest }), { $as_of } 기준. { $bands }. 점검이 끝나지 않음. 마지막으로 알려진 진행 상황. 따로 둠: { $holds }
+   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest }~{ $newest }), { $as_of } 기준. { $bands }. 점검이 끝나지 않음. 마지막으로 알려진 진행 상황. 따로 둠: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.partial.last.clear = { $quantity ->
-   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest } ~ { $newest }), { $as_of } 기준. { $bands }. 점검이 끝나지 않음. 마지막으로 알려진 진행 상황
+   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest }~{ $newest }), { $as_of } 기준. { $bands }. 점검이 끝나지 않음. 마지막으로 알려진 진행 상황
 }
 
 journal.cli.doctor.backlog.inventory.whole.current = { $quantity ->
-   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest } ~ { $newest }), { $as_of } 기준. { $bands }. 저널 전체 점검. 따로 둠: { $holds }
+   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest }~{ $newest }), { $as_of } 기준. { $bands }. 저널 전체 점검. 따로 둠: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.whole.current.clear = { $quantity ->
-   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest } ~ { $newest }), { $as_of } 기준. { $bands }. 저널 전체 점검
+   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest }~{ $newest }), { $as_of } 기준. { $bands }. 저널 전체 점검
 }
 
 journal.cli.doctor.backlog.inventory.whole.last = { $quantity ->
-   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest } ~ { $newest }), { $as_of } 기준. { $bands }. 저널 전체 점검. 마지막으로 알려진 진행 상황. 따로 둠: { $holds }
+   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest }~{ $newest }), { $as_of } 기준. { $bands }. 저널 전체 점검. 마지막으로 알려진 진행 상황. 따로 둠: { $holds }
 }
 
 journal.cli.doctor.backlog.inventory.whole.last.clear = { $quantity ->
-   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest } ~ { $newest }), { $as_of } 기준. { $bands }. 저널 전체 점검. 마지막으로 알려진 진행 상황
+   *[other] 총 { $total }일 중 { $inspected }일 점검함({ $oldest }~{ $newest }), { $as_of } 기준. { $bands }. 저널 전체 점검. 마지막으로 알려진 진행 상황
 }
 
 journal.cli.doctor.backlog.pending = 대기 중: { $days }
@@ -109,9 +109,9 @@ journal.cli.doctor.backlog.review.started = { $name } 작업이 { $location }에
 journal.cli.doctor.backlog.stuck = 멈춤: { $days }
 
 journal.cli.doctor.backlog.unfinished = { $activity_count ->
-   *[other] 처리가 끝난 { $day_count ->
+   *[other] 처리가 끝난 날 { $day_count ->
        *[other] { $days }일
-    }에서 활동 { $activities }개의 처리를 마치지 못했습니다
+    }에서 활동 { $activities }개 처리를 마치지 못했습니다
 }
 
 journal.cli.doctor.backlog.unknown = 알 수 없음: { $days }
@@ -285,9 +285,9 @@ journal.cli.doctor.clients.ledger.unavailable = 승인된 클라이언트 원장
 
 journal.cli.doctor.config.dir.readable.config.unwritable = 서비스 구성 디렉터리에 쓸 수 없습니다: { $path }
 
-journal.cli.doctor.config.dir.readable.config.will.create = 홈에 쓸 수 있습니다. 설치할 때 { $path } 경로를 만듭니다
+journal.cli.doctor.config.dir.readable.config.will.create = 홈 디렉터리에 쓸 수 있습니다. 설치할 때 { $path } 경로를 만듭니다
 
-journal.cli.doctor.config.dir.readable.config.writable = 홈과 서비스 구성 디렉터리에 쓸 수 있습니다({ $path })
+journal.cli.doctor.config.dir.readable.config.writable = 홈 디렉터리와 서비스 구성 디렉터리에 쓸 수 있습니다({ $path })
 
 journal.cli.doctor.config.dir.readable.home.missing = 홈 디렉터리가 존재하지 않습니다: { $path }
 
@@ -299,7 +299,7 @@ journal.cli.doctor.config.dir.readable.owner.windows = Windows 홈 디렉터리�
 
 journal.cli.doctor.config.restore = { $config_file } 파일을 복구하거나 백업에서 복원하세요
 
-journal.cli.doctor.context.failed = 진단에서 맥락을 확인하지 못했습니다: { $error }
+journal.cli.doctor.context.failed = 진단 실행 환경을 확인하지 못했습니다: { $error }
 
 journal.cli.doctor.default.stt.ready.backend = 구성된 백엔드는 { $backend } 백엔드입니다. parakeet 준비 상태는 해당하지 않습니다
 
@@ -367,7 +367,7 @@ journal.cli.doctor.durability.action.recovered = 조치가 필요하지 않습�
 
 journal.cli.doctor.durability.action.refused = 이 문제가 해결될 때까지 저널이 시작되지 않습니다. 컴퓨터를 다시 시작하면 해결되는지, 도움이 필요한지는 위의 각 줄에 나와 있습니다
 
-journal.cli.doctor.durability.action.restored = 복원이 녹음·녹화 파일과 짝을 맞추지 못한 파일을 되돌려 놓거나 제거하려면 도움을 받으세요
+journal.cli.doctor.durability.action.restored = 복원 과정에서 녹음·녹화 파일과 짝을 맞추지 못한 파일을 되돌려 놓거나 제거하려면 도움을 받으세요
 
 journal.cli.doctor.durability.action.unreadable = '확인하지 못함' 아래의 경로를 확인하세요. 복구된 레코드가 있으면 원본 옆에 그대로 있으며 여기에 표시됩니다
 
@@ -400,11 +400,11 @@ journal.cli.doctor.durability.clean.outstanding = { $quantity ->
 }
 
 journal.cli.doctor.durability.closed = { $quantity ->
-   *[other] 세대 { $generation } 실행은 세대 { $successor } 실행이 시작되면서 종료 처리되었습니다({ $time }). 실행을 허용한 프로그램 { $total }개, 이미 종료된 { $exited }개, 저널이 중지한 { $retired }개, 진입하지 못한 { $never }개
+   *[other] 세대 { $generation } 실행은 세대 { $successor } 실행이 시작되면서 종료 처리되었습니다({ $time }). 진입 심사 { $total }건(이미 종료됨 { $exited }건, 저널이 중지함 { $retired }건, 통과하지 못함 { $never }건)
 }
 
 journal.cli.doctor.durability.closed.restarted = { $quantity ->
-   *[other] 세대 { $generation } 실행은 세대 { $successor } 실행이 시작되면서 종료 처리되었습니다({ $time }). 실행을 허용한 프로그램 { $total }개, 이미 종료된 { $exited }개, 저널이 중지한 { $retired }개, 진입하지 못한 { $never }개. 그 사이에 컴퓨터가 다시 시작되었습니다
+   *[other] 세대 { $generation } 실행은 세대 { $successor } 실행이 시작되면서 종료 처리되었습니다({ $time }). 진입 심사 { $total }건(이미 종료됨 { $exited }건, 저널이 중지함 { $retired }건, 통과하지 못함 { $never }건). 그 사이에 컴퓨터가 다시 시작되었습니다
 }
 
 journal.cli.doctor.durability.heading.aside = 따로 둔 내부 파일({ $count }개):
@@ -413,7 +413,7 @@ journal.cli.doctor.durability.heading.closed = 이후의 시작에서 종료 처
 
 journal.cli.doctor.durability.heading.refused = 거부된 시작({ $count }회):
 
-journal.cli.doctor.durability.heading.restored = 복원이 녹음·녹화 파일과 짝을 맞추지 못한 파일({ $count }개):
+journal.cli.doctor.durability.heading.restored = 복원 과정에서 녹음·녹화 파일과 짝을 맞추지 못한 파일({ $count }개):
 
 journal.cli.doctor.durability.heading.unreadable = 확인하지 못함({ $count }개):
 
@@ -438,7 +438,7 @@ journal.cli.doctor.execution.error = 검사 실행 실패: { $kind }
 journal.cli.doctor.execution.error.detail = 검사 실행 실패: { $kind }: { $error }
 
 journal.cli.doctor.facet.fix = { $unrouted_quantity ->
-   *[other] 이 구간들은 활동 목록에 없습니다. `{ $doctor_command }` 명령으로 패싯 선언을, `{ $logs_command }` 명령으로 최근 sense 실행을 확인하세요
+   *[other] 해당 구간은 활동 목록에 없습니다. `{ $doctor_command }` 명령으로 패싯 선언을, `{ $logs_command }` 명령으로 최근 sense 실행을 확인하세요
 }
 
 journal.cli.doctor.facet.no.active = 가장 최근 날짜에 활동이 있는 구간이 없습니다
@@ -529,13 +529,13 @@ journal.cli.doctor.journal.caught.up.outside.backlog = 최근 밀린 작업 범�
 
 journal.cli.doctor.journal.caught.up.repair = { $doctor_command } 명령을 다시 실행하세요. 문제가 계속되면 내 저널의 로그를 확인하세요
 
-journal.cli.doctor.journal.caught.up.unit.identity = { $day } 날짜의 일일 작업 파일 { $file_name } 파일을 읽지 못했습니다: 레코드 신원이 경로와 일치하지 않음
+journal.cli.doctor.journal.caught.up.unit.identity = { $day } 날짜의 일일 작업 파일({ $file_name })을 읽지 못했습니다: 레코드 신원이 경로와 일치하지 않음
 
 journal.cli.doctor.journal.caught.up.unit.invalid = 완전히 확인하지 못했습니다. { $day } 날짜의 일일 작업 파일 { $file_name } 형식이 잘못되었습니다: { $source }
 
-journal.cli.doctor.journal.caught.up.unit.unreadable = 완전히 확인하지 못했습니다. { $day } 날짜의 일일 작업 파일 { $file_name } 파일을 읽을 수 없습니다: { $source }
+journal.cli.doctor.journal.caught.up.unit.unreadable = 완전히 확인하지 못했습니다. { $day } 날짜의 일일 작업 파일({ $file_name })을 읽을 수 없습니다: { $source }
 
-journal.cli.doctor.journal.caught.up.unit.version = { $day } 날짜의 일일 작업 파일 { $file_name } 파일을 읽지 못했습니다: 지원하지 않는 레코드 버전 { $version }
+journal.cli.doctor.journal.caught.up.unit.version = { $day } 날짜의 일일 작업 파일({ $file_name })을 읽지 못했습니다: 지원하지 않는 레코드 버전 { $version }
 
 journal.cli.doctor.journal.caught.up.units.entry.unavailable = 완전히 확인하지 못했습니다. { $day } 날짜의 일일 작업 항목을 읽지 못했습니다: { $error }
 
@@ -627,7 +627,7 @@ journal.cli.doctor.package.target = { $newline }Cargo 대상 디렉터리 { $tar
 
 journal.cli.doctor.package.unavailable = 실행 파일 디렉터리 { $directory }에서 패키지에 포함된 처리 모듈 루트를 찾지 못했습니다
 
-journal.cli.doctor.parakeet.coreml.configured = parakeet 확인 실패: 설치된 캐시 { $installed } 버전이 구성된 { $configured } 버전과 일치하지 않습니다
+journal.cli.doctor.parakeet.coreml.configured = parakeet 확인 실패: 설치된 캐시 경로({ $installed })가 구성된 경로({ $configured })와 일치하지 않습니다
 
 journal.cli.doctor.parakeet.coreml.digest = parakeet 확인 실패: { $file } 파일의 자산 다이제스트 불일치: 예상 { $expected }, 실제 { $found }
 
@@ -973,9 +973,9 @@ journal.cli.doctor.unretryable.transcribe.input.open = { $path } 파일을 열 �
 
 journal.cli.doctor.unretryable.transcribe.input.read = { $path } 파일을 읽을 수 없습니다: { $error }
 
-journal.cli.doctor.unretryable.transcribe.input.row.encoding = { $path } 파일의 첫 번째 행이 올바른 utf-8 형식이 아닙니다: { $error }
+journal.cli.doctor.unretryable.transcribe.input.row.encoding = { $path } 파일의 첫 번째 행이 올바른 UTF-8 형식이 아닙니다: { $error }
 
-journal.cli.doctor.unretryable.transcribe.input.row.json = { $path } 파일의 첫 번째 행이 올바른 json 형식이 아닙니다: { $error }
+journal.cli.doctor.unretryable.transcribe.input.row.json = { $path } 파일의 첫 번째 행이 올바른 JSON 형식이 아닙니다: { $error }
 
 journal.cli.doctor.unretryable.transcribe.input.row.large = { $path } 파일의 첫 번째 행이 바이트 제한을 초과합니다
 
@@ -1127,7 +1127,7 @@ journal.cli.importer.audio.archive.span.line = 기간: { $span }
 
 journal.cli.importer.audio.archive.span.none = 없음
 
-journal.cli.importer.audio.archive.span.range = { $first } ~ { $last }
+journal.cli.importer.audio.archive.span.range = { $first }~{ $last }
 
 journal.cli.importer.audio.archive.status.failed = 오디오 보관 폴더 상태 확인 실패: { $error }
 
@@ -1139,7 +1139,7 @@ journal.cli.importer.audio.complete = 일반 오디오 가져오기 완료: { $o
 
 journal.cli.importer.audio.dropped.notice = 이 녹음 파일의 일부를 가져오지 못했습니다. 녹음 파일에서의 위치: { $ranges }. 다른 부분은 내 저널에 있으며, 파일을 다시 가져오면 그 부분이 한 번 더 추가됩니다.
 
-journal.cli.importer.audio.dropped.range = { $start } ~ { $end }
+journal.cli.importer.audio.dropped.range = { $start }~{ $end }
 
 journal.cli.importer.audio.failed = 오디오 가져오기 실패: { $error }
 
@@ -1227,7 +1227,7 @@ journal.cli.importer.body.apple.already.ran = 이 가져오기는 이미 실행�
 
 journal.cli.importer.body.apple.card.only = --import-id 플래그는 카드에서 Apple Health 내보내기 파일을 저장할 때만 사용하므로 아무것도 가져오지 않았습니다.
 
-journal.cli.importer.body.apple.preview.intro = Apple Health 내보내기 파일로 보입니다. 저장하면 { $head } 및 { $tail } 항목을 읽습니다.
+journal.cli.importer.body.apple.preview.intro = Apple Health 내보내기 파일로 보입니다. 저장하면 다음 내용을 읽습니다: { $head }, { $tail }.
 
 journal.cli.importer.body.apple.preview.moves = { $quantity ->
    *[other] 예라고 답하면 이미 다른 패싯에 있는 항목을 최대 { $count }개 옮길 수 있습니다.
@@ -1306,7 +1306,7 @@ journal.cli.importer.connect.oura.scopes = 요청한 권한: { $scopes }
 journal.cli.importer.connect.unknown.backend = 알 수 없는 연결 백엔드: { $backend }
 
 journal.cli.importer.count.attendee = { $quantity ->
-   *[other] 서로 다른 참석자 { $count }명
+   *[other] 고유 참석자 { $count }명
 }
 
 journal.cli.importer.count.calendar.event = { $quantity ->
@@ -1405,7 +1405,7 @@ journal.cli.importer.embedded.body.refusal = Apple Health 내보내기 파일과
 
 journal.cli.importer.error.apple.inspect = Apple Health 내보내기 파일을 검사하지 못했습니다. 올바른 내보내기 파일로 다시 시도하세요
 
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }" 패싯은 일시 중지되지 않은 내 패싯이 아니므로 아무것도 가져오지 않았습니다. 일시 중지되지 않은 내 패싯: { $enabled }
+journal.cli.importer.error.facet.not.unmuted = "{ $facet }" 패싯은 일시 중지되지 않은 내 패싯 목록에 없으므로 아무것도 가져오지 않았습니다. 일시 중지되지 않은 내 패싯: { $enabled }
 
 journal.cli.importer.error.facet.scope = --facet 플래그는 오디오 파일, 일반 텍스트 파일 또는 신체 데이터 가져오기에만 적용되므로 아무것도 가져오지 않았습니다. 이 항목은 플래그 없이 가져오세요
 
@@ -1747,7 +1747,7 @@ journal.cli.importer.keep.description = Google 테이크아웃 ZIP에서 Google 
 
 journal.cli.importer.keep.keep.attachments = 첨부 파일의 사본 보관
 
-journal.cli.importer.keep.labels = 이 내보내기 파일의 레이블: { $value }
+journal.cli.importer.keep.labels = 이 내보내기 파일의 라벨: { $value }
 
 journal.cli.importer.keep.match = 저널이 { $value } 메모를 어떻게 추가하게 하시겠습니까?
 
