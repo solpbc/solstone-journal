@@ -1707,14 +1707,17 @@ a.notification-card:active {
   top: 0;
   z-index: 1;
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 16px 16px 12px 20px;
+  /* At a large type size the close button goes above the name, not beside it. */
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
+  gap: 4px 12px;
+  padding-block: 16px 12px;
+  padding-inline: 20px 16px;
   border-bottom: 1px solid var(--hairline);
   background: var(--paper);
 }
 .sol-glance-words {
-  flex: 1;
+  flex: 1 1 9rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1722,7 +1725,7 @@ a.notification-card:active {
 .sol-glance-source {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.45;
 }
 .sol-glance-title {
@@ -1735,13 +1738,14 @@ a.notification-card:active {
   flex: none;
   min-width: 44px;
   min-height: 44px;
+  margin-inline-start: auto;
   padding: 8px 14px;
   border: 1px solid var(--hairline-2);
   border-radius: var(--radius-sm);
   background: var(--paper);
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -1887,7 +1891,7 @@ a.notification-card:active {
   margin-inline-start: -6px;
   padding-inline: 0 6px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
 }
