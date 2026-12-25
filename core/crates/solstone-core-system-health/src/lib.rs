@@ -86,7 +86,7 @@ pub use freshness::{
     UNFINISHED_TEMPLATE_ONE_ID, UnfinishedActivitiesAggregate, aggregate_unfinished_activities,
     aggregate_unfinished_from_days, backlog_unavailable, backlog_unavailable_in,
     evaluate_backlog_status, evaluate_backlog_status_in, format_summary_age, parse_summary_time,
-    select_unfinished_template, summary_freshness,
+    select_unfinished_template, stale_verdict, summary_freshness,
 };
 pub use grep_compile::{GrepCompileError, GrepPattern, compile_grep_pattern, decimal_digit_value};
 pub use index_health::{

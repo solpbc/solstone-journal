@@ -97,7 +97,9 @@ pub fn format_summary_age(delta: SignedDuration) -> String {
     render_count(ENGLISH, id, count)
 }
 
-fn stale_verdict(generated_at: Option<&str>, now: Timestamp, locale: &str) -> String {
+/// How long ago the summary was written, in hours up to two days and then in days.
+#[must_use]
+pub fn stale_verdict(generated_at: Option<&str>, now: Timestamp, locale: &str) -> String {
     let Some(generated) = generated_at.and_then(parse_summary_time) else {
         return text(
             locale,

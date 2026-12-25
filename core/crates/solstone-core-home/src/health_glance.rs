@@ -589,12 +589,8 @@ fn backlog_issues(source: &BacklogSource, now: Timestamp, locale: &str) -> Vec<V
     match solstone_core_system_health::summary_freshness(source.generated_at.as_deref(), now) {
         solstone_core_system_health::SummaryFreshness::Fresh => {}
         solstone_core_system_health::SummaryFreshness::Stale => {
-            let generated = solstone_core_system_health::parse_summary_time(
-                source.generated_at.as_deref().unwrap(),
-            )
-            .unwrap();
             issues.push(json!({
-                "text": render_count(locale, "journal.window.system.health.backlog.verdict.stale.hour", (now - generated).as_secs().max(0) / 3600),
+                "text": solstone_core_system_health::stale_verdict(source.generated_at.as_deref(), now, locale),
                 "severity": "amber",
                 "href": "/app/health"
             }));
@@ -846,6 +842,31 @@ mod tests {
             text("en-US", "journal.window.home.health.backlog.day.needs.help")
         );
         assert_eq!(issues[0]["href"], "/app/health");
+    }
+
+    #[test]
+    fn an_old_backlog_summary_is_said_in_days() {
+        let n = now();
+        let said = |hours: i64| {
+            let generated = solstone_core_time::utc_rfc3339(n - SignedDuration::from_hours(hours));
+            let issues = backlog_issues(
+                &BacklogSource {
+                    backlog: Some(serde_json::Map::new()),
+                    validity: BacklogValidity::Valid,
+                    generated_at: Some(generated),
+                    saved_lane: None,
+                },
+                n,
+                "en-US",
+            );
+            issues[0]["text"].as_str().unwrap().to_owned()
+        };
+        assert!(said(47).contains("47 hours ago"), "{}", said(47));
+        assert!(
+            said(24 * 359).contains("359 days ago"),
+            "{}",
+            said(24 * 359)
+        );
     }
 
     #[test]
