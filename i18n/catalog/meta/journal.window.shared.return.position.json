@@ -1,0 +1,25 @@
+{
+  "description": "How far the owner had got through a list, beside the button that takes them back to it.",
+  "context": "Journal window. Follows return to suggestions, for example, in quieter text. position is the item they were on and total is how many there are.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "position",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

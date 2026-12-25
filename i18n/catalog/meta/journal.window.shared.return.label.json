@@ -1,0 +1,21 @@
+{
+  "description": "A button above a view the owner opened by a link. It takes them back to the view they were working in.",
+  "context": "Journal window. view is the name of that view as the navigation shows it, such as suggestions, memories or today. How far they had got can follow it, such as 4 of 7.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "view",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0000000000000000000000000000000000000000000000000000000000000000",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -13464,6 +13464,10 @@ journal.window.shared.move.failed.view = couldn't open the { $view } view
 
 journal.window.shared.move.failed.place = couldn't open { $place }
 
+journal.window.shared.return.label = return to { $view }
+
+journal.window.shared.return.position = { $position } of { $total }
+
 journal.window.shared.move.reload.question = your journal was updated, so opening this reloads the page. anything here that isn't saved will be lost. open it anyway?
 
 journal.window.shared.move.reload.action = open it
