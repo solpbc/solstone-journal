@@ -5772,45 +5772,45 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e73756d6d617279 = జర్�
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e7573616765 = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6172636869766564 = archived Instagram post
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6172636869766564 = ఆర్కైవ్ చేసిన Instagram పోస్ట్
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6368617473 = Instagram chats left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6368617473 = మినహాయించిన Instagram చాట్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e636f6d6d656e74 = Instagram comment
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e636f6d6d656e74 = Instagram వ్యాఖ్య
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6c656674 = other files in this export left unopened: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6c656674 = ఈ ఎగుమతిలో తెరవకుండా వదిలిన ఇతర ఫైల్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6d656469616f6e6c79 = choose the ZIP with your Instagram activity in JSON format.
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6d656469616f6e6c79 = మీ Instagram కార్యకలాపాలు JSON ఆకృతిలో ఉన్న ZIP ఫైల్‌ను ఎంచుకోండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e65776368617473 = Instagram chats with messages to add: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e65776368617473 = చేర్చాల్సిన సందేశాలు ఉన్న Instagram చాట్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e6f7468696e67 = no Instagram posts, stories, reels, comments or chats found. choose a ZIP with your Instagram activity in JSON format.
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e6f7468696e67 = Instagram పోస్ట్‌లు, స్టోరీలు, రీల్‌లు, వ్యాఖ్యలు, చాట్‌లు కనబడలేదు. JSON ఆకృతిలో Instagram కార్యకలాపాలున్న ZIP ఎంచుకోండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6f6d6974746564 = parts of messages left out, such as reactions or stickers: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6f6d6974746564 = సందేశాలలో మినహాయించిన భాగాలు (ప్రతిస్పందనలు లేదా స్టిక్కర్‌లు వంటివి): { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726563686f696365 = pictures on your posts and stories
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726563686f696365 = మీ పోస్ట్‌లు, స్టోరీలలోని చిత్రాలు
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726573696e6368617473 = bring in small copies from posts, stories and chats you bring in
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726573696e6368617473 = పోస్ట్‌లు, స్టోరీలు, మీరు తీసుకువచ్చే చాట్‌లలోని చిత్రాల చిన్న కాపీలను తీసుకురండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e70696374757265736f6e706f737473 = bring in small copies from posts and stories
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e70696374757265736f6e706f737473 = పోస్ట్‌లు, స్టోరీలలోని చిత్రాల చిన్న కాపీలను తీసుకురండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e706f7374 = Instagram post
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e706f7374 = Instagram పోస్ట్
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616368 = how far back to bring in Instagram chats
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616368 = Instagram చాట్‌లను ఎంత వెనుకటి నుండి తీసుకురావాలి
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616374696f6e = Instagram like
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616374696f6e = Instagram లైక్
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265656c = Instagram reel
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265656c = Instagram రీల్
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7365766572616c = this ZIP has more than one Instagram export. choose one export at a time.
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7365766572616c = ఈ ZIP ఫైల్‌లో ఒకటి కంటే ఎక్కువ Instagram ఎగుమతులు ఉన్నాయి. ఒకేసారి ఒక ఎగుమతిని ఎంచుకోండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c = include likes
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c = లైక్‌లను చేర్చండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c666f756e64 = likes left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c666f756e64 = మినహాయించిన లైక్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e73746f7279 = Instagram story
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e73746f7279 = Instagram స్టోరీ
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e766964656f73 = videos and audio left out of posts, stories and reels: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e766964656f73 = పోస్ట్‌లు, స్టోరీలు, రీల్‌ల నుండి మినహాయించిన వీడియోలు, ఆడియో: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e6164646564 = చేర్చిన నోట్‌లు, ఎంట్రీలు: { $value }
 
@@ -6273,113 +6273,113 @@ m6a6f75726e616c2e636c692e696d706f727465722e73796e632e636f6d706c657465 = { $backe
 
 m6a6f75726e616c2e636c692e696d706f727465722e73796e632e756e6b6e6f776e2e6261636b656e64 = తెలియని సింక్ backend: { $backend }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e616374696f6e73 = notices from Telegram, such as someone joining a group, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e616374696f6e73 = మినహాయించిన Telegram నోటీసులు (గ్రూప్‌లో ఎవరైనా చేరడం వంటివి): { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6564697473 = when the same message has different wording, your journal keeps both versions.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6564697473 = ఒకే సందేశంలో వేరే పదాలు ఉన్నప్పుడు, మీ జర్నల్ రెండు వెర్షన్‌లను ఉంచుకుంటుంది.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6578747261 = other details your journal didn't recognize: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6578747261 = మీ జర్నల్ గుర్తించలేని ఇతర వివరాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e666f726d6174 = in Telegram Desktop, export your chats as JSON. choose result.json, or zip the export folder and choose the ZIP to include pictures.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e666f726d6174 = Telegram Desktopలో మీ చాట్‌లను JSON ఆకృతిలో ఎగుమతి చేయండి. result.json ఎంచుకోండి, లేదా చిత్రాలను చేర్చాలంటే ఎగుమతి ఫోల్డర్‌ను ZIP చేసి ఆ ZIP ఫైల్‌ను ఎంచుకోండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c696d697473 = Telegram leaves out secret chats. some groups and channels may show only your messages.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c696d697473 = Telegram రహస్య చాట్‌లను మినహాయిస్తుంది. కొన్ని గ్రూప్‌లు, ఛానెల్‌లలో మీ సందేశాలు మాత్రమే కనిపించవచ్చు.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f63616c = messages with no time zone, dated using your journal's time zone: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f63616c = టైమ్‌జోన్ లేని సందేశాలు (మీ జర్నల్ టైమ్‌జోన్‌తో తేదీ వేసినవి): { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365 = to include pictures, zip the folder that holds result.json and choose the ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365 = చిత్రాలను చేర్చడానికి, result.json ఉన్న ఫోల్డర్‌ను ZIP చేసి ఆ ZIP ఫైల్‌ను ఎంచుకోండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961 = videos, voice messages, stickers and other files left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961 = మినహాయించిన వీడియోలు, వాయిస్ సందేశాలు, స్టిక్కర్‌లు, ఇతర ఫైల్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = this file has no sender you can choose as yourself. try exporting your chats with your account information.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = మీరే అని ఎంచుకోగలిగే పంపిన వారు ఈ ఫైల్‌లో లేరు. మీ ఖాతా సమాచారంతో మీ చాట్‌లను ఎగుమతి చేసి ప్రయత్నించండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564 = pictures left out by choice: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564 = ఎంపిక మేరకు మినహాయించిన చిత్రాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6e6573696465 = groups and channels where the file shows only your messages: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6e6573696465 = ఫైల్‌లో మీ సందేశాలు మాత్రమే కనిపించే గ్రూప్‌లు, ఛానెల్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f74686572 = other sections and files left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f74686572 = మినహాయించిన ఇతర విభాగాలు, ఫైల్‌లు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f757473696465 = messages outside the dates you're bringing in: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f757473696465 = మీరు తీసుకువస్తున్న తేదీల పరిధికి బయట ఉన్న సందేశాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7069637475726573 = bring in small copies of pictures in these chats
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7069637475726573 = ఈ చాట్‌లలోని చిత్రాల చిన్న కాపీలను తీసుకురండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616368 = how far back to bring in Telegram chats
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616368 = Telegram చాట్‌లను ఎంత వెనుకటి నుండి తీసుకురావాలి
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616374696f6e73 = messages whose reactions won't appear in the text: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616374696f6e73 = వచనంలో ప్రతిస్పందనలు కనిపించని సందేశాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e72656164 = chats or messages your journal couldn't read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e72656164 = మీ జర్నల్ చదవలేకపోయిన చాట్‌లు లేదా సందేశాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e7772697474656e = chats left out because there's no message from you in this file or an earlier import: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e7772697474656e = ఈ ఫైల్‌లో లేదా మునుపటి దిగుమతిలో మీ సందేశం లేనందున మినహాయించిన చాట్‌లు: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e6661696c6564 = వచనం దిగుమతి విఫలమైంది: { $error }
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e756e636f6e6669726d6564 = వచన దిగుమతి మీ జర్నల్‌లో సేవ్ అయింది. ఎంట్రీలు సెర్చ్‌లో కనిపిస్తాయో నిర్ధారించలేకపోయింది; కమాండ్‌ను మళ్ళీ రన్ చేయండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = comments and links to add ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = చేర్చాల్సిన వ్యాఖ్యలు, లింక్‌లు ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = TikTok chats left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = మినహాయించిన TikTok చాట్‌లు ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = your comment
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = మీ వ్యాఖ్య
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = bring in links to your favorites ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = మీ ఇష్టమైన వాటి లింక్‌లను తీసుకురండి ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = fields your journal left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = మీ జర్నల్ మినహాయించిన ఫీల్డ్‌లు ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = other files left out, including any pictures and videos ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = ఏవైనా చిత్రాలు, వీడియోలతో సహా మినహాయించిన ఇతర ఫైల్‌లు ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = choose the JSON file from TikTok or the ZIP that holds it. if you have text files, ask TikTok for your data again and choose JSON.
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = TikTok JSON ఫైల్‌ను లేదా అది ఉన్న ZIP ఫైల్‌ను ఎంచుకోండి. టెక్స్ట్ ఫైల్‌లు ఉంటే, TikTokను మీ డేటా మళ్ళీ అడిగి JSON ఎంచుకోండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = video you liked
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = మీరు లైక్ చేసిన వీడియో
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = bring in links to videos you liked ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = మీరు లైక్ చేసిన వీడియోల లింక్‌లను తీసుకురండి ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = TikTok chats with messages to add ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = చేర్చాల్సిన సందేశాలు ఉన్న TikTok చాట్‌లు ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = entries after today, left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = ఈ రోజు తర్వాత ఉన్నందున మినహాయించిన ఎంట్రీలు ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = video you posted
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = మీరు పోస్ట్ చేసిన వీడియో
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = how far back to bring in TikTok chats
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = TikTok చాట్‌లను ఎంత వెనుకటి నుండి తీసుకురావాలి
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = favorite
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = ఇష్టమైనది
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = sections your journal left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = మీ జర్నల్ మినహాయించిన విభాగాలు ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = this ZIP holds more than one TikTok export. choose one JSON file at a time.
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = ఈ ZIP ఫైల్‌లో ఒకటి కంటే ఎక్కువ TikTok ఎగుమతులు ఉన్నాయి. ఒకేసారి ఒక JSON ఫైల్‌ను ఎంచుకోండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = entries your journal couldn't read ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = మీ జర్నల్ చదవలేకపోయిన ఎంట్రీలు ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = bring in your watch history ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = మీ వీక్షణ చరిత్రను తీసుకురండి ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = video you watched
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = మీరు చూసిన వీడియో
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7a6f6e65 = some times have no time zone. your journal treats those times as UTC, so some entries may fall on a different day.
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7a6f6e65 = కొన్ని సమయాలకు టైమ్‌జోన్ లేదు. మీ జర్నల్ వాటిని UTCగా పరిగణిస్తుంది, కాబట్టి కొన్ని ఎంట్రీలు వేరే రోజున పడవచ్చు.
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696d657374616d702e636f6e6669726d = గుర్తించిన టైమ్‌స్టాంప్ { $timestamp }; --timestamp { $timestamp } లేదా --auto తో మళ్ళీ రన్ చేయండి
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6461746573 = how are dates written in this chat?
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6461746573 = ఈ చాట్‌లో తేదీలు ఎలా రాసి ఉన్నాయి?
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64 = have you brought this chat into your journal before? { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64 = ఈ చాట్‌ను మీరు ఇంతకుముందు మీ జర్నల్‌లోకి తీసుకువచ్చారా? { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = choose one chat exported from WhatsApp as a text file or a ZIP with one chat.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = WhatsApp నుండి టెక్స్ట్ ఫైల్‌గా ఎగుమతి చేసిన ఒక చాట్‌ను లేదా ఒకే చాట్ ఉన్న ZIP ఫైల్‌ను ఎంచుకోండి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = is this the same chat you brought in as text? matching messages will stay at the time you brought them in.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = మీరు టెక్స్ట్‌గా తీసుకువచ్చిన చాటే ఇదా? సరిపోలే సందేశాలు మీరు వాటిని తీసుకువచ్చిన సమయంలోనే ఉంటాయి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = the dates don't all follow the same order. choose one order to use. dates that don't fit it will be left out.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = అన్ని తేదీలు ఒకే క్రమంలో లేవు. వాడటానికి ఒక క్రమాన్ని ఎంచుకోండి. దానికి సరిపోని తేదీలు మినహాయించబడతాయి.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = chat notices left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = మినహాయించిన చాట్ నోటీసులు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6f6d6974746564 = messages with media missing from the export: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6f6d6974746564 = ఎగుమతిలో మీడియా లేని సందేశాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7061727469616c = only messages in this file can come in. earlier messages may be missing.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7061727469616c = ఈ ఫైల్‌లో ఉన్న సందేశాలు మాత్రమే రాగలవు. అంతకుముందు సందేశాలు లేకపోవచ్చు.
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e70686f746f73 = pictures included with this chat: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e70686f746f73 = ఈ చాట్‌తో చేర్చిన చిత్రాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e736b6970706564 = messages outside the dates you chose or after today: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e736b6970706564 = మీరు ఎంచుకున్న తేదీల బయట లేదా ఈ రోజు తర్వాత ఉన్న సందేశాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e756e74696d6564 = messages already in your journal without their original send times: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e756e74696d6564 = అసలు పంపిన సమయాలు లేకుండా మీ జర్నల్‌లో ఇప్పటికే ఉన్న సందేశాలు: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e77686f = which name is yours in this chat?
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e77686f = ఈ చాట్‌లో మీ పేరు ఏది?
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7a6f6e65 = this file has no time zone. your journal will use { $value }.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7a6f6e65 = ఈ ఫైల్‌లో టైమ్‌జోన్ లేదు. మీ జర్నల్ { $value } టైమ్‌జోన్‌ను వాడుతుంది.
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e617263686976652e62696e617279 = { $binary_name } ఆర్కైవ్‌లో లేదు
 

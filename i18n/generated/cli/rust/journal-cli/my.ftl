@@ -5624,45 +5624,45 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e73756d6d617279 = မီဒ�
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e7573616765 = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6172636869766564 = archived Instagram post
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6172636869766564 = သိမ်းဆည်းထားသည့် Instagram ပို့စ်
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6368617473 = Instagram chats left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6368617473 = ချန်လှပ်ထားသည့် Instagram ချတ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e636f6d6d656e74 = Instagram comment
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e636f6d6d656e74 = Instagram မှတ်ချက်
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6c656674 = other files in this export left unopened: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6c656674 = ဤထုတ်ယူဖိုင်ထဲတွင် မဖွင့်ဘဲ ချန်လှပ်ထားသည့် အခြားဖိုင်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6d656469616f6e6c79 = choose the ZIP with your Instagram activity in JSON format.
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6d656469616f6e6c79 = JSON ပုံစံ Instagram လုပ်ဆောင်ချက်များ ပါဝင်သည့် ZIP ဖိုင်ကို ရွေးပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e65776368617473 = Instagram chats with messages to add: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e65776368617473 = ထည့်ရန် မက်ဆေ့ချ်များ ရှိသည့် Instagram ချတ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e6f7468696e67 = no Instagram posts, stories, reels, comments or chats found. choose a ZIP with your Instagram activity in JSON format.
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e6f7468696e67 = Instagram ပို့စ်၊ စတိုရီ၊ ရီးလ်၊ မှတ်ချက် သို့မဟုတ် ချတ် မတွေ့ပါ။ JSON ပုံစံ Instagram လုပ်ဆောင်ချက်များ ပါသည့် ZIP ရွေးပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6f6d6974746564 = parts of messages left out, such as reactions or stickers: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6f6d6974746564 = တုံ့ပြန်မှု သို့မဟုတ် စတစ်ကာကဲ့သို့ ချန်လှပ်ထားသည့် မက်ဆေ့ချ် အစိတ်အပိုင်းများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726563686f696365 = pictures on your posts and stories
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726563686f696365 = သင့်ပို့စ်များနှင့် စတိုရီများရှိ ပုံများ
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726573696e6368617473 = bring in small copies from posts, stories and chats you bring in
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726573696e6368617473 = ပို့စ်များ၊ စတိုရီများနှင့် သင်ထည့်သွင်းသည့် ချတ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e70696374757265736f6e706f737473 = bring in small copies from posts and stories
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e70696374757265736f6e706f737473 = ပို့စ်များနှင့် စတိုရီများရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e706f7374 = Instagram post
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e706f7374 = Instagram ပို့စ်
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616368 = how far back to bring in Instagram chats
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616368 = Instagram ချတ်များကို မည်သည့်အချိန်အထိ နောက်ပြန် ထည့်သွင်းမည်
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616374696f6e = Instagram like
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616374696f6e = Instagram နှစ်သက်မှု
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265656c = Instagram reel
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265656c = Instagram ရီးလ်
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7365766572616c = this ZIP has more than one Instagram export. choose one export at a time.
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7365766572616c = ဤ ZIP ထဲတွင် Instagram ထုတ်ယူဖိုင် တစ်ခုထက်ပို၍ ပါသည်။ တစ်ကြိမ်လျှင် ထုတ်ယူဖိုင်တစ်ခုသာ ရွေးပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c = include likes
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c = နှစ်သက်မှုများကို ထည့်သွင်း
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c666f756e64 = likes left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c666f756e64 = ချန်လှပ်ထားသည့် နှစ်သက်မှုများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e73746f7279 = Instagram story
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e73746f7279 = Instagram စတိုရီ
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e766964656f73 = videos and audio left out of posts, stories and reels: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e766964656f73 = ပို့စ်၊ စတိုရီနှင့် ရီးလ်များမှ ချန်လှပ်ထားသည့် ဗီဒီယိုနှင့် အသံများ: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e6164646564 = ထည့်သွင်းပြီးသည့် မှတ်စုများနှင့် မှတ်တမ်းများ: { $value }
 
@@ -6122,113 +6122,113 @@ m6a6f75726e616c2e636c692e696d706f727465722e73796e632e636f6d706c657465 = { $backe
 
 m6a6f75726e616c2e636c692e696d706f727465722e73796e632e756e6b6e6f776e2e6261636b656e64 = ထပ်တူညှိမည့် ဘက်အန်းဒ်ကို မသိပါ: { $backend }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e616374696f6e73 = notices from Telegram, such as someone joining a group, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e616374696f6e73 = အုပ်စုသို့ တစ်ဦးဦး ဝင်ရောက်ခြင်းကဲ့သို့ ချန်လှပ်ထားသည့် Telegram အသိပေးချက်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6564697473 = when the same message has different wording, your journal keeps both versions.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6564697473 = မက်ဆေ့ချ်တစ်ခုတည်းတွင် စာသား မတူညီပါက သင့်ဂျာနယ်က ဗားရှင်းနှစ်ခုလုံးကို သိမ်းထားမည်။
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6578747261 = other details your journal didn't recognize: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6578747261 = သင့်ဂျာနယ် ခွဲခြားမသိနိုင်သည့် အခြားအသေးစိတ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e666f726d6174 = in Telegram Desktop, export your chats as JSON. choose result.json, or zip the export folder and choose the ZIP to include pictures.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e666f726d6174 = Telegram Desktop တွင် ချတ်များကို JSON အဖြစ် ထုတ်ယူပါ။ result.json ကို ရွေးပါ သို့မဟုတ် ပုံများပါဝင်ရန် ထုတ်ယူဖိုင်တွဲကို ZIP လုပ်ပြီး ထို ZIP ကို ရွေးပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c696d697473 = Telegram leaves out secret chats. some groups and channels may show only your messages.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c696d697473 = Telegram သည် လျှို့ဝှက်ချတ်များကို ချန်လှပ်ထားသည်။ အချို့အုပ်စုနှင့် ချန်နယ်များတွင် သင့်မက်ဆေ့ချ်များသာ ပေါ်နိုင်သည်။
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f63616c = messages with no time zone, dated using your journal's time zone: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f63616c = စံတော်ချိန်ဇုန် မပါသဖြင့် သင့်ဂျာနယ်၏ စံတော်ချိန်ဇုန်ဖြင့် ရက်စွဲသတ်မှတ်ထားသည့် မက်ဆေ့ချ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365 = to include pictures, zip the folder that holds result.json and choose the ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365 = ပုံများ ပါဝင်စေရန် result.json ပါသည့် ဖိုင်တွဲကို ZIP လုပ်ပြီး ထို ZIP ကို ရွေးပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961 = videos, voice messages, stickers and other files left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961 = ချန်လှပ်ထားသည့် ဗီဒီယို၊ အသံမက်ဆေ့ချ်၊ စတစ်ကာနှင့် အခြားဖိုင်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = this file has no sender you can choose as yourself. try exporting your chats with your account information.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = ဤဖိုင်တွင် သင့်ကိုယ်ပိုင်အဖြစ် ရွေးချယ်နိုင်သည့် ပို့သူ မပါဝင်ပါ။ အကောင့်အချက်အလက်များ ပါဝင်အောင် ချတ်များကို ပြန်ထုတ်ယူကြည့်ပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564 = pictures left out by choice: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564 = ရွေးချယ်မှုအရ ချန်လှပ်ထားသည့် ပုံများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6e6573696465 = groups and channels where the file shows only your messages: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6e6573696465 = ဖိုင်ထဲတွင် သင့်မက်ဆေ့ချ်များသာ ပြထားသည့် အုပ်စုနှင့် ချန်နယ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f74686572 = other sections and files left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f74686572 = ချန်လှပ်ထားသည့် အခြားအပိုင်းများနှင့် ဖိုင်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f757473696465 = messages outside the dates you're bringing in: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f757473696465 = ထည့်သွင်းနေသည့် ရက်စွဲအပိုင်းအခြား ပြင်ပရှိ မက်ဆေ့ချ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7069637475726573 = bring in small copies of pictures in these chats
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7069637475726573 = ဤချတ်များရှိ ပုံများ၏ မိတ္တူငယ်များ ထည့်သွင်းပါ
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616368 = how far back to bring in Telegram chats
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616368 = Telegram ချတ်များကို မည်သည့်အချိန်အထိ နောက်ပြန် ထည့်သွင်းမည်
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616374696f6e73 = messages whose reactions won't appear in the text: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616374696f6e73 = တုံ့ပြန်မှုများ စာသားထဲတွင် ပါဝင်မည်မဟုတ်သည့် မက်ဆေ့ချ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e72656164 = chats or messages your journal couldn't read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e72656164 = သင့်ဂျာနယ် ဖတ်၍မရသည့် ချတ် သို့မဟုတ် မက်ဆေ့ချ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e7772697474656e = chats left out because there's no message from you in this file or an earlier import: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e7772697474656e = ဤဖိုင် သို့မဟုတ် ယခင်ထည့်သွင်းမှုတွင် သင့်ထံမှ မက်ဆေ့ချ် မပါဝင်သဖြင့် ချန်လှပ်ထားသည့် ချတ်များ: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e6661696c6564 = စာသားကို ထည့်သွင်း၍မရပါ: { $error }
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e756e636f6e6669726d6564 = စာသားကို ဂျာနယ်ထဲ သိမ်းထားသော်လည်း ထည့်သွင်းချက်များကို ရှာဖွေနိုင်ပြီလား အတည်မပြုနိုင်ပါ။ ထပ်ခေါ်သုံးပါ
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = comments and links to add ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = ထည့်ရန် မှတ်ချက်များနှင့် လင့်ခ်များ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = TikTok chats left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = ချန်လှပ်ထားသည့် TikTok ချတ်များ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = your comment
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = သင့်မှတ်ချက်
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = bring in links to your favorites ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = သင့်အကြိုက်ဆုံးများ၏ လင့်ခ်များ ထည့်သွင်းပါ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = fields your journal left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = သင့်ဂျာနယ်က ချန်လှပ်ထားသည့် အကွက်များ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = other files left out, including any pictures and videos ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = ပုံများနှင့် ဗီဒီယိုများ အပါအဝင် ချန်လှပ်ထားသည့် အခြားဖိုင်များ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = choose the JSON file from TikTok or the ZIP that holds it. if you have text files, ask TikTok for your data again and choose JSON.
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = TikTok မှ JSON ဖိုင် သို့မဟုတ် ၎င်းပါသည့် ZIP ကို ရွေးပါ။ စာသားဖိုင် ရှိပါက TikTok ထံ ဒေတာ ပြန်တောင်းပြီး JSON ရွေးပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = video you liked
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = နှစ်သက်ခဲ့သည့် ဗီဒီယို
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = bring in links to videos you liked ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = နှစ်သက်ခဲ့သည့် ဗီဒီယိုများ၏ လင့်ခ်များ ထည့်သွင်းပါ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = TikTok chats with messages to add ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = ထည့်ရန် မက်ဆေ့ချ်များ ရှိသည့် TikTok ချတ်များ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = entries after today, left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = ယနေ့နောက်ပိုင်း ထည့်သွင်းချက်များ၊ ချန်လှပ်ထားသည် ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = video you posted
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = တင်ခဲ့သည့် ဗီဒီယို
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = how far back to bring in TikTok chats
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = TikTok ချတ်များကို မည်သည့်အချိန်အထိ နောက်ပြန် ထည့်သွင်းမည်
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = favorite
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = အကြိုက်ဆုံး
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = sections your journal left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = သင့်ဂျာနယ်က ချန်လှပ်ထားသည့် အပိုင်းများ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = this ZIP holds more than one TikTok export. choose one JSON file at a time.
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = ဤ ZIP ထဲတွင် TikTok ထုတ်ယူဖိုင် တစ်ခုထက်ပို၍ ပါသည်။ တစ်ကြိမ်လျှင် JSON ဖိုင်တစ်ခုသာ ရွေးပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = entries your journal couldn't read ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = သင့်ဂျာနယ် ဖတ်၍မရသည့် ထည့်သွင်းချက်များ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = bring in your watch history ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = ကြည့်ရှုမှုမှတ်တမ်း ထည့်သွင်းပါ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = video you watched
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = ကြည့်ရှုခဲ့သည့် ဗီဒီယို
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7a6f6e65 = some times have no time zone. your journal treats those times as UTC, so some entries may fall on a different day.
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7a6f6e65 = အချိန်အချို့တွင် စံတော်ချိန်ဇုန် မပါပါ။ သင့်ဂျာနယ်က ထိုအချိန်များကို UTC အဖြစ် သတ်မှတ်သဖြင့် ထည့်သွင်းချက်အချို့ အခြားနေ့သို့ ကျရောက်နိုင်သည်။
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696d657374616d702e636f6e6669726d = တွေ့ရှိသည့် အချိန်မှတ် { $timestamp }။ --timestamp { $timestamp } သို့မဟုတ် --auto ဖြင့် ထပ်ခေါ်သုံးပါ
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6461746573 = how are dates written in this chat?
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6461746573 = ဤချတ်တွင် ရက်စွဲများကို မည်သို့ ရေးထားသနည်း။
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64 = have you brought this chat into your journal before? { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64 = ဤချတ်ကို သင့်ဂျာနယ်ထဲသို့ ယခင်က ထည့်သွင်းဖူးပါသလား။ { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = choose one chat exported from WhatsApp as a text file or a ZIP with one chat.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = WhatsApp မှ စာသားဖိုင်အဖြစ် ထုတ်ယူထားသည့် ချတ်တစ်ခု သို့မဟုတ် ချတ်တစ်ခုပါ ZIP ဖိုင်ကို ရွေးပါ။
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = is this the same chat you brought in as text? matching messages will stay at the time you brought them in.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = ဤချတ်သည် စာသားအဖြစ် ထည့်သွင်းခဲ့သည့် ချတ်နှင့် အတူတူပင် ဖြစ်ပါသလား။ ကိုက်ညီသည့် မက်ဆေ့ချ်များသည် ထည့်သွင်းခဲ့ချိန်အတိုင်း ဆက်ရှိမည်။
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = the dates don't all follow the same order. choose one order to use. dates that don't fit it will be left out.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = ရက်စွဲများသည် အစီအစဉ် မတူညီပါ။ သုံးမည့် အစီအစဉ်တစ်ခု ရွေးပါ။ မကိုက်ညီသည့် ရက်စွဲများကို ချန်လှပ်ထားမည်။
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = chat notices left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = ချန်လှပ်ထားသည့် ချတ်အသိပေးချက်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6f6d6974746564 = messages with media missing from the export: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6f6d6974746564 = ထုတ်ယူဖိုင်တွင် မီဒီယာ ပျောက်နေသည့် မက်ဆေ့ချ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7061727469616c = only messages in this file can come in. earlier messages may be missing.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7061727469616c = ဤဖိုင်ထဲရှိ မက်ဆေ့ချ်များကိုသာ ထည့်သွင်းနိုင်သည်။ အစောပိုင်း မက်ဆေ့ချ်များ မပါဘဲ ကျန်နေနိုင်သည်။
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e70686f746f73 = pictures included with this chat: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e70686f746f73 = ဤချတ်နှင့်အတူ ပါဝင်သည့် ပုံများ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e736b6970706564 = messages outside the dates you chose or after today: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e736b6970706564 = ရွေးထားသည့် ရက်စွဲပြင်ပ သို့မဟုတ် ယနေ့နောက်ပိုင်း မက်ဆေ့ချ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e756e74696d6564 = messages already in your journal without their original send times: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e756e74696d6564 = မူရင်းပို့ချိန် မပါဘဲ သင့်ဂျာနယ်ထဲတွင် ရှိပြီးသား မက်ဆေ့ချ်များ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e77686f = which name is yours in this chat?
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e77686f = ဤချတ်တွင် မည်သည့်အမည်သည် သင့်အမည် ဖြစ်သနည်း။
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7a6f6e65 = this file has no time zone. your journal will use { $value }.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7a6f6e65 = ဤဖိုင်တွင် စံတော်ချိန်ဇုန် မပါပါ။ သင့်ဂျာနယ်က { $value } ကို သုံးမည်။
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e617263686976652e62696e617279 = စုစည်းဖိုင်တွင် { $binary_name } မရှိပါ။
 

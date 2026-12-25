@@ -5624,45 +5624,45 @@ m6a6f75726e616c2e636c692e696d706f727465722e68656c702e73756d6d617279 = นำเ�
 
 m6a6f75726e616c2e636c692e696d706f727465722e68656c702e7573616765 = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6172636869766564 = archived Instagram post
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6172636869766564 = โพสต์บน Instagram ที่เก็บถาวร
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6368617473 = Instagram chats left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6368617473 = แชต Instagram ที่เว้นไว้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e636f6d6d656e74 = Instagram comment
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e636f6d6d656e74 = ความคิดเห็นบน Instagram
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6c656674 = other files in this export left unopened: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6c656674 = ไฟล์อื่นในไฟล์ส่งออกนี้ที่ไม่ได้เปิด: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6d656469616f6e6c79 = choose the ZIP with your Instagram activity in JSON format.
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6d656469616f6e6c79 = เลือก ZIP ที่มีกิจกรรม Instagram ของคุณในรูปแบบ JSON
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e65776368617473 = Instagram chats with messages to add: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e65776368617473 = แชต Instagram ที่มีข้อความให้เพิ่ม: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e6f7468696e67 = no Instagram posts, stories, reels, comments or chats found. choose a ZIP with your Instagram activity in JSON format.
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6e6f7468696e67 = ไม่พบโพสต์ สตอรี่ คลิป Reels ความคิดเห็น หรือแชตของ Instagram เลือก ZIP ที่มีกิจกรรม Instagram ของคุณในรูปแบบ JSON
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6f6d6974746564 = parts of messages left out, such as reactions or stickers: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e6f6d6974746564 = ส่วนของข้อความที่เว้นไว้ เช่น การแสดงความรู้สึกหรือสติกเกอร์: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726563686f696365 = pictures on your posts and stories
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726563686f696365 = รูปภาพในโพสต์และสตอรี่ของคุณ
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726573696e6368617473 = bring in small copies from posts, stories and chats you bring in
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7069637475726573696e6368617473 = นำเข้าสำเนาขนาดเล็กจากโพสต์ สตอรี่ และแชตที่คุณนำเข้า
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e70696374757265736f6e706f737473 = bring in small copies from posts and stories
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e70696374757265736f6e706f737473 = นำเข้าสำเนาขนาดเล็กจากโพสต์และสตอรี่
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e706f7374 = Instagram post
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e706f7374 = โพสต์บน Instagram
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616368 = how far back to bring in Instagram chats
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616368 = นำเข้าแชต Instagram ย้อนหลังไปถึงเมื่อใด
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616374696f6e = Instagram like
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265616374696f6e = การกดถูกใจบน Instagram
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265656c = Instagram reel
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7265656c = คลิป Reels บน Instagram
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7365766572616c = this ZIP has more than one Instagram export. choose one export at a time.
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e7365766572616c = ZIP นี้มีไฟล์ส่งออกของ Instagram มากกว่าหนึ่งชุด เลือกทีละชุด
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c = include likes
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c = รวมการกดถูกใจ
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c666f756e64 = likes left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e736d616c6c666f756e64 = การกดถูกใจที่เว้นไว้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e73746f7279 = Instagram story
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e73746f7279 = สตอรี่บน Instagram
 
-m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e766964656f73 = videos and audio left out of posts, stories and reels: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e696e7374616772616d2e766964656f73 = วิดีโอและเสียงที่เว้นไว้จากโพสต์ สตอรี่ และคลิป Reels: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e6b6565702e6164646564 = โน้ตและรายการที่เพิ่มแล้ว: { $value }
 
@@ -6122,113 +6122,113 @@ m6a6f75726e616c2e636c692e696d706f727465722e73796e632e636f6d706c657465 = ซิ�
 
 m6a6f75726e616c2e636c692e696d706f727465722e73796e632e756e6b6e6f776e2e6261636b656e64 = ไม่รู้จักแบ็กเอนด์ที่ขอซิงก์: { $backend }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e616374696f6e73 = notices from Telegram, such as someone joining a group, left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e616374696f6e73 = การแจ้งเตือนจาก Telegram ที่เว้นไว้ เช่น มีคนเข้าร่วมกลุ่ม: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6564697473 = when the same message has different wording, your journal keeps both versions.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6564697473 = เมื่อข้อความเดียวกันมีถ้อยคำต่างกัน journal ของคุณจะเก็บไว้ทั้งสองเวอร์ชัน
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6578747261 = other details your journal didn't recognize: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6578747261 = รายละเอียดอื่นที่ journal ของคุณไม่รู้จัก: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e666f726d6174 = in Telegram Desktop, export your chats as JSON. choose result.json, or zip the export folder and choose the ZIP to include pictures.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e666f726d6174 = ใน Telegram Desktop ให้ส่งออกแชตเป็น JSON เลือก result.json หรือบีบอัดโฟลเดอร์ไฟล์ส่งออกเป็น ZIP แล้วเลือก ZIP นั้นหากต้องการรวมรูปภาพ
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c696d697473 = Telegram leaves out secret chats. some groups and channels may show only your messages.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c696d697473 = Telegram จะเว้นแชตลับไว้ บางกลุ่มและแชนเนลอาจแสดงเฉพาะข้อความของคุณ
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f63616c = messages with no time zone, dated using your journal's time zone: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f63616c = ข้อความที่ไม่มีเขตเวลา ซึ่งใช้วันที่ตามเขตเวลาของ journal: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365 = to include pictures, zip the folder that holds result.json and choose the ZIP.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6c6f6f7365 = หากต้องการรวมรูปภาพ ให้บีบอัดโฟลเดอร์ที่มี result.json เป็น ZIP แล้วเลือก ZIP นั้น
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961 = videos, voice messages, stickers and other files left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d65646961 = วิดีโอ ข้อความเสียง สติกเกอร์ และไฟล์อื่นที่เว้นไว้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = this file has no sender you can choose as yourself. try exporting your chats with your account information.
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6d697373696e676f776e6572 = ไฟล์นี้ไม่มีผู้ส่งให้เลือกเป็นตัวคุณเอง ลองส่งออกแชตพร้อมข้อมูลบัญชีของคุณ
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564 = pictures left out by choice: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6d6974746564 = รูปภาพที่เว้นไว้ตามที่คุณเลือก: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6e6573696465 = groups and channels where the file shows only your messages: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f6e6573696465 = กลุ่มและแชนเนลที่ไฟล์แสดงเฉพาะข้อความของคุณ: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f74686572 = other sections and files left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f74686572 = ส่วนและไฟล์อื่นที่เว้นไว้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f757473696465 = messages outside the dates you're bringing in: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e6f757473696465 = ข้อความที่อยู่นอกช่วงวันที่คุณนำเข้า: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7069637475726573 = bring in small copies of pictures in these chats
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7069637475726573 = นำเข้าสำเนาขนาดเล็กของรูปภาพในแชตเหล่านี้
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616368 = how far back to bring in Telegram chats
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616368 = นำเข้าแชต Telegram ย้อนหลังไปถึงเมื่อใด
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616374696f6e73 = messages whose reactions won't appear in the text: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e7265616374696f6e73 = ข้อความที่การแสดงความรู้สึกจะไม่ปรากฏในเนื้อหา: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e72656164 = chats or messages your journal couldn't read: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e72656164 = แชตหรือข้อความที่ journal ของคุณอ่านไม่ได้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e7772697474656e = chats left out because there's no message from you in this file or an earlier import: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e74656c656772616d2e756e7772697474656e = แชตที่เว้นไว้เพราะไม่มีข้อความจากคุณในไฟล์นี้หรือจากการนำเข้าก่อนหน้า: { $value }
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e6661696c6564 = นำเข้าข้อความไม่สำเร็จ: { $error }
 
 m6a6f75726e616c2e636c692e696d706f727465722e746578742e756e636f6e6669726d6564 = บันทึกข้อความที่นำเข้าใน journal ของคุณแล้ว แต่ยืนยันไม่ได้ว่าค้นหารายการเหล่านี้ได้แล้ว ให้รันอีกครั้ง
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = comments and links to add ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6163746976697479 = ความคิดเห็นและลิงก์ที่จะเพิ่ม ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = TikTok chats left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6368617473 = แชต TikTok ที่เว้นไว้ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = your comment
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e636f6d6d656e74 = ความคิดเห็นของคุณ
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = bring in links to your favorites ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6661766f7269746573 = นำเข้าลิงก์ไปยังรายการโปรดของคุณ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = fields your journal left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6669656c6473 = ฟิลด์ที่ journal ของคุณเว้นไว้ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = other files left out, including any pictures and videos ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e66696c6573 = ไฟล์อื่นที่เว้นไว้ รวมถึงรูปภาพและวิดีโอ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = choose the JSON file from TikTok or the ZIP that holds it. if you have text files, ask TikTok for your data again and choose JSON.
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6a736f6e = เลือกไฟล์ JSON จาก TikTok หรือ ZIP ที่มีไฟล์นั้น หากคุณมีไฟล์ข้อความ ให้ขอข้อมูลจาก TikTok อีกครั้งแล้วเลือก JSON
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = video you liked
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6564 = วิดีโอที่คุณถูกใจ
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = bring in links to videos you liked ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6c696b6573 = นำเข้าลิงก์ไปยังวิดีโอที่คุณถูกใจ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = TikTok chats with messages to add ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6e65776368617473 = แชต TikTok ที่มีข้อความให้เพิ่ม ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = entries after today, left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e6f757473696465 = รายการหลังวันนี้ที่เว้นไว้ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = video you posted
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e706f7374 = วิดีโอที่คุณโพสต์
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = how far back to bring in TikTok chats
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7265616368 = นำเข้าแชต TikTok ย้อนหลังไปถึงเมื่อใด
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = favorite
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7361766564 = รายการโปรด
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = sections your journal left out ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e73656374696f6e73 = ส่วนที่ journal ของคุณเว้นไว้ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = this ZIP holds more than one TikTok export. choose one JSON file at a time.
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7365766572616c = ZIP นี้มีไฟล์ส่งออกของ TikTok มากกว่าหนึ่งชุด เลือกไฟล์ JSON ทีละไฟล์
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = entries your journal couldn't read ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e756e7265616461626c65 = รายการที่ journal ของคุณอ่านไม่ได้ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = bring in your watch history ({ $value })
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7761746368 = นำเข้าประวัติการดูของคุณ ({ $value })
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = video you watched
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e77617463686564 = วิดีโอที่คุณดู
 
-m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7a6f6e65 = some times have no time zone. your journal treats those times as UTC, so some entries may fall on a different day.
+m6a6f75726e616c2e636c692e696d706f727465722e74696b746f6b2e7a6f6e65 = เวลาบางรายการไม่มีเขตเวลา journal จะถือว่าเวลาเหล่านั้นเป็น UTC จึงอาจทำให้บางรายการตกไปอยู่อีกวันหนึ่ง
 
 m6a6f75726e616c2e636c692e696d706f727465722e74696d657374616d702e636f6e6669726d = ตรวจพบวันเวลา { $timestamp } รันอีกครั้งพร้อม --timestamp { $timestamp } หรือ --auto
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6461746573 = how are dates written in this chat?
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6461746573 = แชตนี้เขียนวันที่แบบใด
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64 = have you brought this chat into your journal before? { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e68656c64 = คุณเคยนำแชตนี้เข้า journal มาก่อนไหม? { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = choose one chat exported from WhatsApp as a text file or a ZIP with one chat.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e696e76616c6964 = เลือกแชตที่ส่งออกจาก WhatsApp เป็นไฟล์ข้อความหนึ่งแชต หรือ ZIP ที่มีแชตเดียว
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = is this the same chat you brought in as text? matching messages will stay at the time you brought them in.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6c6567616379 = นี่คือแชตเดียวกับที่คุณนำเข้าเป็นข้อความไหม? ข้อความที่ตรงกันจะคงเวลาที่นำเข้าไว้
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = the dates don't all follow the same order. choose one order to use. dates that don't fit it will be left out.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6d69786564 = ลำดับวันที่ไม่ตรงกันทั้งหมด เลือกหนึ่งลำดับที่จะใช้ ระบบจะเว้นวันที่ที่ไม่ตรงตามลำดับนี้ไว้
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = chat notices left out: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6e6f7469636573 = การแจ้งเตือนในแชตที่เว้นไว้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6f6d6974746564 = messages with media missing from the export: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e6f6d6974746564 = ข้อความที่สื่อหายไปจากไฟล์ส่งออก: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7061727469616c = only messages in this file can come in. earlier messages may be missing.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7061727469616c = นำเข้าได้เฉพาะข้อความในไฟล์นี้เท่านั้น ข้อความก่อนหน้านี้อาจหายไป
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e70686f746f73 = pictures included with this chat: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e70686f746f73 = รูปภาพที่รวมไว้กับแชตนี้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e736b6970706564 = messages outside the dates you chose or after today: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e736b6970706564 = ข้อความที่อยู่นอกช่วงวันที่คุณเลือกหรือหลังวันนี้: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e756e74696d6564 = messages already in your journal without their original send times: { $value }
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e756e74696d6564 = ข้อความที่อยู่ใน journal ของคุณแล้วโดยไม่มีเวลาที่ส่งเดิม: { $value }
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e77686f = which name is yours in this chat?
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e77686f = ชื่อใดเป็นของคุณในแชตนี้
 
-m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7a6f6e65 = this file has no time zone. your journal will use { $value }.
+m6a6f75726e616c2e636c692e696d706f727465722e77686174736170702e7a6f6e65 = ไฟล์นี้ไม่มีเขตเวลา journal ของคุณจะใช้ { $value }
 
 m6a6f75726e616c2e636c692e696e7374616c6c2e617263686976652e62696e617279 = ไม่พบ { $binary_name } ในไฟล์เก็บถาวร
 

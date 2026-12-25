@@ -6144,7 +6144,7 @@ journal.window.support.report.automatic.disclosure = जर्नल अपन�
 
 journal.window.support.report.open = रिपोर्ट तैयार करें
 
-journal.window.support.report.review.disclosure = यहाँ रिपोर्ट तैयार करें। जर्नल सहायता वेबसाइट खोले, उससे पहले आप सब कुछ देख सकेंगे।
+journal.window.support.report.review.disclosure = यहाँ रिपोर्ट तैयार करें। जर्नल सहायता वेबसाइट खोले, उससे पहले आप सब कुछ की समीक्षा करेंगे।
 
 journal.window.support.requests.link = अनुरोधों की स्थिति देखें
 

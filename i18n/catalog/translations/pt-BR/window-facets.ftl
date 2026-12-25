@@ -3705,5 +3705,5 @@ journal.window.shared.app.timeout.stalled = a resposta começou e depois nada ma
 journal.window.shared.app.timeout.waiting = nenhuma resposta chegou em { $seconds } segundos.
 journal.window.shared.app.window.explanation.checking.the.trash.for.originals = verificando se há originais na lixeira…
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = não foi possível verificar se há originais na lixeira, então você ainda não pode apagar isto.
-journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = a remoção dos seus backups também inclui cópias dos originais danificados de antes de irem para a lixeira. essas cópias podem incluir a última cópia boa.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = a remoção nos seus backups também inclui cópias dos originais danificados de antes de irem para a lixeira. essas cópias podem incluir a última cópia boa.
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = os originais danificados permanecem na lixeira até a data em que serão apagados. depois que o segmento deles for apagado, você não poderá recuperá-los.
