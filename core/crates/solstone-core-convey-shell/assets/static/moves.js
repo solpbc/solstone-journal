@@ -61,13 +61,16 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'move-notice-action';
+      // A glance has a close of its own (glance.js), and one is enough.
+      if (act === clearNotice) button.setAttribute('data-notice-close', '');
       button.textContent = label;
       button.addEventListener('click', act);
       node.appendChild(button);
     }
-    // The page is inert under a glance, and so is a notice on it. In the glance it
-    // can be pressed, and it goes with it.
-    (window.SolGlance?.current()?.layer || document.body).appendChild(node);
+    // The page is inert under a glance, and so is a notice on it.
+    const glance = window.SolGlance?.current();
+    if (glance) glance.showNotice(node);
+    else document.body.appendChild(node);
     // Text put into a live region already on the page is what is announced.
     line.textContent = text;
     notice = { kind, node, back };

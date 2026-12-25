@@ -1541,12 +1541,12 @@ async function main() {
     const p = glancePage();
     const { asked } = p.glance({ title: undefined, source: undefined });
     assert.strictEqual(p.part('title').textContent, 'person', 'its kind names it until then');
-    assert.ok(p.part('kind').hidden && p.part('source').hidden && p.part('foot').hidden);
+    assert.ok(p.part('kind').hidden && p.part('source').hidden && p.part('full').hidden);
     asked[0].resolve({ node: p.node('x'), title: 'standup', source: 'laptop', full: { label: 'open it', href: '/app/memories/20260309' } });
     await settle();
     assert.strictEqual(p.part('title').textContent, 'standup');
     assert.strictEqual(p.part('kind').textContent, 'person');
-    assert.ok(!p.part('kind').hidden && !p.part('source').hidden && !p.part('foot').hidden);
+    assert.ok(!p.part('kind').hidden && !p.part('source').hidden && !p.part('full').hidden);
     assert.strictEqual(p.part('full').getAttribute('href'), '/app/memories/20260309');
   });
 
@@ -1678,11 +1678,13 @@ async function main() {
     await settle();
     p.tick(2000);
     const notice = p.el('move-notice');
-    assert.ok(p.layer().contains(notice), 'how it is going can be pressed');
+    assert.ok(p.part('foot').contains(notice), 'how it is going is said by the link that started it');
     ends(new Error('no'));
     assert.strictEqual(await failing, 'failed');
     assert.strictEqual(await ended(handle), null, 'one that failed leaves the glance');
-    assert.ok(p.layer().contains(p.el('move-notice')));
+    assert.ok(p.part('foot').contains(p.el('move-notice')));
+    const closes = p.layer().querySelectorAll('[data-notice-close]');
+    assert.strictEqual(closes.length, 1, 'the notice\'s own close is marked, for the stylesheet to leave out here');
 
     const again = go((held) => {
       move = held;

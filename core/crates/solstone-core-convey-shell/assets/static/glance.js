@@ -56,13 +56,6 @@
     }) || null;
   }
 
-  // What a move says over the page is inert under a glance (moves.js), so it is
-  // brought along and given back.
-  function carryNotice(to) {
-    const notice = document.getElementById('move-notice');
-    if (notice) to.appendChild(notice);
-  }
-
   // - `signal`: the view's own. The glance ends with the view.
   // - `opener`: the control to go back to, or what finds it, for a list that is
   //   drawn again. The control in focus if none is given.
@@ -105,7 +98,10 @@
     said.setAttribute('role', 'status');
     const foot = element('div', 'sol-glance-foot');
     const full = element('a', 'sol-glance-full');
-    foot.append(full);
+    // What a move has to say (moves.js) has its place here, by the link that
+    // started it, so it covers nothing.
+    const told = element('div', 'sol-glance-told');
+    foot.append(told, full);
     card.append(top, said, body, foot);
     overlay.append(card);
 
@@ -121,7 +117,7 @@
       kind.hidden = !kind.textContent;
       source.textContent = head.source || '';
       source.hidden = !head.source;
-      foot.hidden = !head.full;
+      full.hidden = !head.full;
       if (head.full) {
         full.textContent = head.full.label;
         full.setAttribute('href', head.full.href);
@@ -183,7 +179,8 @@
       global.removeEventListener('pagehide', leave);
       overlay.querySelectorAll('audio, video').forEach((player) => player.pause());
       // One about a full open that failed goes with the glance it was asked from.
-      if (overlay.querySelector('#move-notice') && !overlay.querySelector('[data-kind="failed"]')) carryNotice(document.body);
+      const notice = told.children[0];
+      if (notice && notice.getAttribute('data-kind') !== 'failed') document.body.appendChild(notice);
       overlay.remove();
       overlay.replaceChildren();
       if (shown === handle) {
@@ -249,10 +246,16 @@
       if (outside && pressedOutside) close();
     }
 
+    function showNotice(notice) {
+      told.replaceChildren(notice);
+      notice.scrollIntoView?.({ block: 'nearest' });
+    }
+
     const handle = {
       from,
       get opener() { return found(from); },
       layer: overlay,
+      showNotice,
       close,
       leave,
       lock,
@@ -281,7 +284,8 @@
     shown = handle;
     drawHead();
     document.body.appendChild(overlay);
-    carryNotice(overlay);
+    const notice = document.getElementById('move-notice');
+    if (notice) showNotice(notice);
     before?.leave();
     global.ConveyModalLayer.reconcile();
     dismiss.focus({ preventScroll: true });

@@ -1763,9 +1763,36 @@ a.notification-card:active {
   position: sticky;
   bottom: 0;
   z-index: 1;
+  display: none;
   padding: 8px 20px;
   border-top: 1px solid var(--hairline);
   background: var(--paper);
+}
+.sol-glance-foot:has(.sol-glance-full:not([hidden]), .move-notice) {
+  display: block;
+}
+/* The notice of a move, in line above the link that started it. */
+.sol-glance-foot .move-notice {
+  position: static;
+  z-index: auto;
+  width: auto;
+  max-width: none;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 4px 0 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+.sol-glance-foot .move-notice-text {
+  font-size: 0.875rem;
+}
+.sol-glance-foot .move-notice-action {
+  font-size: 0.875rem;
+}
+.sol-glance-foot [data-notice-close] {
+  display: none;
 }
 .sol-glance-full {
   display: inline-flex;
@@ -1804,8 +1831,8 @@ a.notification-card:active {
   .sol-glance-body {
     flex: 1 0 auto;
   }
-  .sol-glance-card > :last-child:not([hidden]),
-  .sol-glance-card:has(> .sol-glance-foot[hidden]) > .sol-glance-body {
+  .sol-glance-foot,
+  .sol-glance-card:not(:has(.sol-glance-full:not([hidden]), .move-notice)) > .sol-glance-body {
     padding-bottom: calc(12px + var(--app-dock-safe-bottom));
   }
 }
