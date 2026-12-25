@@ -377,7 +377,8 @@ window.SolGlance.open({
 - For links that open one, mark each `data-look="<look>"` and call
   `SolGlance.listen(root, { signal })` once. A plain press calls that look with
   `{ link, href, opener, signal }`, and `opener` finds the link again in a list that was
-  drawn anew. A press for a new tab stays the browser's. A look adds itself as
+  drawn anew, by its row, its `data-place-part` and its address. A press for a new tab
+  stays the browser's. A look adds itself as
   `SolGlance.looks.<look>` when its script loads, which is after the first view of a page
   load. Until then the link is a plain link.
 - **A view's own listener for presses outside a menu or a sheet ignores `.sol-glance`.**

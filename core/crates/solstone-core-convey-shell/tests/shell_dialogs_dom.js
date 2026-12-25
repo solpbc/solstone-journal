@@ -464,6 +464,8 @@ function makePage(options = {}) {
     files.push('store.js', 'moves.js', 'glance.js', 'return.js', 'date_format.js', 'memory_preview.js');
   }
   if (options.console) files.push('diagnostic-console.js');
+  // The router is there before the layer, and hears a back first.
+  if (options.glance?.routerHears) win.addEventListener('popstate', options.glance.routerHears);
   for (const file of files) {
     vm.runInContext(fs.readFileSync(path.join(staticDir, file), 'utf8'), context, { filename: file });
   }
@@ -866,6 +868,23 @@ async function main() {
     assert.ok(!p.errorOpen(), 'the box is closed');
     focusIs(p, 'main-content', 'after the back');
   });
+
+  for (const box of ['error box', 'report']) {
+    await test(`a back closes the ${box} before the view hears of it, so the view's own focus stays`, async () => {
+      const p = makePage();
+      const row = p.el('unpair');
+      p.win.addEventListener('popstate', () => row.focus());
+      p.el('make-report').focus();
+      if (box === 'report') await p.openReport();
+      else p.win.showError('x');
+      p.frame();
+      assert.ok(p.el('main-content').inert, 'the view can\'t take focus under it');
+      p.back();
+      assert.ok(!p.errorOpen() && !p.doc.querySelector('.report-error-modal'), 'it is closed');
+      p.frame();
+      focusIs(p, 'unpair', 'where the view put it');
+    });
+  }
 
   // ---- a view's own dialog is as it was
 
@@ -1597,8 +1616,10 @@ async function main() {
     await test(`Back closes the ${over} over a glance, and the next one the glance`, async () => {
       let back = null;
       let holds = 0;
-      const p = glancePage({ solRouter: { tookBack: () => true, holdBack: (fn) => { holds += 1; back = fn; return () => { back = null; }; } } });
-      p.win.addEventListener('popstate', () => { const fn = back; back = null; fn?.(); });
+      const p = glancePage({
+        solRouter: { tookBack: () => true, holdBack: (fn) => { holds += 1; back = fn; return () => { back = null; }; } },
+        routerHears: () => { const fn = back; back = null; fn?.(); }
+      });
       const { handle } = p.glance();
       const answer = over === 'question' ? p.win.SolQuestion.ask({ message: 'leave?', action: 'leave' }) : null;
       if (over === 'error box') p.win.showError('no');
@@ -1841,6 +1862,65 @@ async function main() {
     ends.abort();
     assert.ok(!press(links()[0]).defaultPrevented, 'over with the view');
     assert.strictEqual(asked.length, 0);
+  });
+
+  await test('a redrawn link is found by its place and its address, and never another of several', () => {
+    const p = glancePage();
+    const root = p.el('main-content');
+    // Rows of links to people, as [address, name of its part, part on a wrapper].
+    const draw = (rows) => root.replaceChildren(...rows.map((links, i) => {
+      const row = p.doc.createElement('div');
+      row.setAttribute('data-place', `row-${i}`);
+      links.forEach(([href, part, wrapped]) => {
+        const a = p.doc.createElement('a');
+        a.setAttribute('data-look', 'person');
+        a.setAttribute('href', href);
+        const marked = wrapped ? p.doc.createElement('span') : a;
+        if (part) marked.setAttribute('data-place-part', part);
+        if (wrapped) marked.append(a);
+        row.append(marked);
+      });
+      return row;
+    }));
+    let opener;
+    p.win.SolGlance.looks.person = (options) => { opener = options.opener; };
+    p.win.SolGlance.listen(root, { signal: new AbortController().signal });
+    const after = (before, at, now) => {
+      draw(before);
+      const links = () => root.querySelectorAll('a[data-look]');
+      p.doc.dispatch(links()[at], { type: 'click', bubbles: true, button: 0 });
+      draw(now);
+      return links().indexOf(opener());
+    };
+    const two = [[['/p#a'], ['/p#b']]];
+    assert.strictEqual(after(two, 1, two), 1, 'the second of two with no part');
+    assert.strictEqual(after(two, 1, [[['/p#a'], ['/p#c']]]), -1, 'gone, and nobody in its place');
+    const wrapped = [[['/p#a', 'one', true], ['/p#b', 'two', true]]];
+    assert.strictEqual(after(wrapped, 1, wrapped), 1, 'a part on what holds the link');
+    assert.strictEqual(after(wrapped, 1, [[['/p#a', 'one', true], ['/p#b?v=2', 'two', true]]]), 1, 'the one in its part, at a new address');
+    assert.strictEqual(after([[['/p#a']], [['/p#a']]], 1, [[['/p#a']], [['/p#a']]]), 1, 'the same person in another row');
+  });
+
+  await test('a notice comes into view with its words in it, and answering one from the page leaves focus in the glance', async () => {
+    const seen = [];
+    Element.prototype.scrollIntoView = function scrolled() { seen.push(this.textContent); };
+    try {
+      const p = glancePage();
+      p.win.solMoves.run({ to: { view: 'today' } }, () => new Promise(() => {}));
+      p.tick(5000);
+      p.glance();
+      const cancel = p.el('move-notice').querySelector('button');
+      cancel.focus();
+      cancel.click();
+      assert.ok(!p.el('move-notice'));
+      assert.ok(p.doc.activeElement === p.part('close'), 'the page under it can\'t take focus');
+      seen.length = 0;
+      p.win.solMoves.run({ to: { view: 'today' } }, () => new Promise(() => {}));
+      p.tick(5000);
+      assert.deepStrictEqual(seen, [p.el('move-notice').textContent]);
+    } finally {
+      delete Element.prototype.scrollIntoView;
+    }
   });
 
   await test('the way back is one button, kept as it changes, and calls the latest answer', () => {

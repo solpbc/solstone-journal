@@ -29,7 +29,6 @@
       document.removeEventListener('keydown', keydownHandler, true);
       keydownHandler = null;
     }
-    window.removeEventListener('popstate', onBack);
     const closing = currentModal;
     currentModal?.remove();
     currentModal = null;
@@ -40,12 +39,9 @@
     if (removeModal()) settleFocus(restore);
   }
 
-  // A back with the review open closes it, as a view's dialog closes on one. It
-  // listens only while it is open, so the router hears the back first and a glance
-  // under the review stays.
-  function onBack() {
-    closeModal(false);
-  }
+  // A back with the review open closes it, as a view's dialog closes on one
+  // (modal_layer.js says when).
+  window.addEventListener('sol-dashboard-back', () => closeModal(false));
 
   function currentAppAndRoute(context) {
     const path = window.solPathContext?.() || {};
@@ -210,7 +206,6 @@
     document.addEventListener('keydown', keydownHandler, true);
     document.body.appendChild(modal);
     currentModal = modal;
-    window.addEventListener('popstate', onBack);
     if (hasRecent) recent.focus();
     else send.focus();
   }

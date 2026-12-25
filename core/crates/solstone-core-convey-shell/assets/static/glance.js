@@ -47,8 +47,8 @@
   const onTop = (layer) => layer.hasAttribute('data-convey-active-dialog');
 
   // Back closes the glance and nothing else. What is open over it, a question or
-  // the error box, takes the step first, so the next one is asked for again. Those
-  // listen for a back only while they are open, so the router hears it before them.
+  // the error box, takes the step first, so the next one is asked for again. The
+  // router hears a back before those do (modal_layer.js).
   function holdBack() {
     releaseBack = global.solRouter?.holdBack?.(() => {
       releaseBack = null;
@@ -250,7 +250,6 @@
 
     function showNotice(notice) {
       told.replaceChildren(notice);
-      notice.scrollIntoView?.({ block: 'nearest' });
     }
 
     const handle = {
@@ -287,7 +286,10 @@
     drawHead();
     document.body.appendChild(overlay);
     const notice = document.getElementById('move-notice');
-    if (notice) showNotice(notice);
+    if (notice) {
+      showNotice(notice);
+      notice.scrollIntoView?.({ block: 'nearest' });
+    }
     before?.leave();
     global.ConveyModalLayer.reconcile();
     dismiss.focus({ preventScroll: true });
@@ -300,19 +302,20 @@
     return handle;
   }
 
-  // The link again, once its list was drawn anew under the glance: the same part of
-  // the same row, or outside a row the one to the same address.
+  // The link again, once its list was drawn anew under the glance: in the same part
+  // of the same row (places.js), the one to the same address, or the only one there.
+  // Never another of several, which would be someone else.
   function finds(link, root) {
-    const spot = (node) => {
-      const row = node.closest('[data-place]');
-      return row ? [row.getAttribute('data-place'), node.getAttribute('data-place-part')] : [null, node.getAttribute('href')];
+    const nameOf = (node, name) => node.closest(`[${name}]`)?.getAttribute(name) ?? null;
+    const spot = (node) => [node.getAttribute('data-look'), nameOf(node, 'data-place'), nameOf(node, 'data-place-part')];
+    const href = link.getAttribute('href');
+    const at = spot(link);
+    const named = at[1] !== null || at[2] !== null;
+    return () => {
+      if (link.isConnected) return link;
+      const there = Array.from(root.querySelectorAll('a[data-look]')).filter((other) => spot(other).every((name, i) => name === at[i]));
+      return there.find((other) => other.getAttribute('href') === href) || (named && there.length === 1 ? there[0] : undefined);
     };
-    const look = link.getAttribute('data-look');
-    const [row, name] = spot(link);
-    return () => (link.isConnected ? link : Array.from(root.querySelectorAll('a[data-look]')).find((other) => {
-      const [otherRow, otherName] = spot(other);
-      return other.getAttribute('data-look') === look && otherRow === row && otherName === name;
-    }));
   }
 
   // What opens a marked link, by the name in its `data-look`. A preview adds itself

@@ -43,7 +43,11 @@
     notice = null;
     const focused = node.contains(document.activeElement);
     node.remove();
-    if (focused && back?.isConnected) back.focus({ preventScroll: true });
+    if (!focused) return;
+    // The page under a glance can't take it.
+    const glance = window.SolGlance?.current();
+    const next = glance && !glance.layer.contains(back) ? glance.layer.querySelector('[data-glance-close]') : back;
+    if (next?.isConnected) next.focus({ preventScroll: true });
   }
 
   function showNotice(kind, text, actions, from = null) {
@@ -73,6 +77,7 @@
     else document.body.appendChild(node);
     // Text put into a live region already on the page is what is announced.
     line.textContent = text;
+    if (glance) node.scrollIntoView?.({ block: 'nearest' });
     notice = { kind, node, back, from };
   }
 

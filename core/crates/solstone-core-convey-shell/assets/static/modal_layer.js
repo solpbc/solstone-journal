@@ -400,6 +400,12 @@
     reconcile();
   }
 
+  // A back closes the error box and the report, and this is where they hear of it:
+  // after the router, so a glance under a box can tell it isn't on top (router.js
+  // loads before this file), and before any view, so a view that goes back to a row
+  // of its own finds the page free to take focus.
+  global.addEventListener('popstate', () => { global.dispatchEvent(new CustomEvent('sol-dashboard-back')); });
+
   global.ConveyModalLayer = { init, reconcile };
   global.whenShellReady(init);
 })(window);

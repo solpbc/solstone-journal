@@ -189,7 +189,7 @@ class FakeNode extends FakeEventTarget {
     // page around it.
     const unlisted = (value) => ({ value, writable: true, enumerable: false });
     Object.defineProperties(this, {
-      ownerDocument: unlisted(document), parent: unlisted(null), classList: unlisted(new ClassList(this))
+      ownerDocument: unlisted(document), parent: unlisted(null), classList: unlisted(new ClassList(this)), style: unlisted({})
     });
     this.tagName = tagName ? tagName.toUpperCase() : '#fragment';
     this.attributeMap = new Map();
@@ -207,9 +207,16 @@ class FakeNode extends FakeEventTarget {
   get href() { return this.hasAttribute('href') ? new URL(this.getAttribute('href'), this.ownerDocument.location.href).href : ''; }
   get src() { return this.hasAttribute('src') ? new URL(this.getAttribute('src'), ORIGIN).href : ''; }
   get target() { return this.getAttribute('target') || ''; }
+  get className() { return this.getAttribute('class') || ''; }
+  set className(value) { this.setAttribute('class', value); }
+  append(...nodes) { nodes.forEach((node) => this.appendChild(node)); }
   get textContent() { return this.text + this.children.map((child) => child.textContent).join(''); }
   set textContent(value) { this.children = []; this.text = String(value); }
   get parentElement() { return this.parent && this.parent.tagName !== '#fragment' ? this.parent : null; }
+  get nextElementSibling() {
+    const beside = this.parent?.children || [];
+    return beside[beside.indexOf(this) + 1] || null;
+  }
   get isConnected() {
     let node = this;
     while (node.parent) node = node.parent;
@@ -276,7 +283,10 @@ class FakeNode extends FakeEventTarget {
     }
     return null;
   }
-  focus() { this.ownerDocument.activeElement = this; }
+  focus() {
+    for (let node = this; node; node = node.parent) if (node.inert) return;
+    this.ownerDocument.activeElement = this;
+  }
   // Drawn, as far as this page can tell: connected, and neither it nor an
   // ancestor is hidden or styled out of the layout.
   checkVisibility() {
@@ -289,8 +299,10 @@ class FakeNode extends FakeEventTarget {
   }
   // A click bubbles from the element to the document.
   click() {
-    const event = { type: 'click', target: this, button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
-    for (let node = this; node; node = node.parent) FakeEventTarget.prototype.dispatchEvent.call(node, event);
+    let stopped = false;
+    const event = { type: 'click', target: this, button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { stopped = true; } };
+    for (let node = this; node && !stopped; node = node.parent) FakeEventTarget.prototype.dispatchEvent.call(node, event);
+    if (stopped) return event;
     this.ownerDocument.dispatchEvent(event);
     this.ownerDocument.defaultView.dispatchEvent(event);
     return event;
@@ -1055,7 +1067,25 @@ function messageOf(locale, part) {
   return { id, text: texts[id] };
 }
 
-function makePage({ pathname = '/app/home/', transitions = false, hosted = false, partsIn = null } = {}) {
+// The shell's scripts, in the order the page runs them.
+const SHELL_ORDER = Array.from(fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8')
+  .matchAll(/<script src="\/static\/([\w-]+\.js)"/g), (match) => match[1]);
+
+// What the dialogs of the shell need of a page, for a case that has the real ones.
+function readyForDialogs(window, document) {
+  window.whenShellReady = (fn) => fn();
+  window.MutationObserver = class { observe() {} disconnect() {} };
+  window.requestAnimationFrame = (fn) => window.setTimeout(fn, 16);
+  window.getComputedStyle = () => ({ overflowY: 'visible', position: 'static' });
+  Object.assign(window.SurfaceState, { loading: () => '<p>loading</p>', empty: () => '<p>empty</p>' });
+  const box = document.createElement('div');
+  box.innerHTML = '<div id="errorModal" role="dialog" aria-modal="true"><p id="errorMessage"></p><button class="close">close</button></div>';
+  const [errorModal] = box.children;
+  errorModal.style.display = 'none';
+  document.body.appendChild(errorModal);
+}
+
+function makePage({ pathname = '/app/home/', transitions = false, hosted = false, partsIn = null, dialogs = [] } = {}) {
   const clock = makeClock();
   const server = makeServer();
   const record = { goneScripts: new Set(), locks: 0, drops: 0, assigned: [], replaced: [], hrefs: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
@@ -1265,7 +1295,13 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
   if (hosted) window.solDashboardHost = { onScreen: true, sending: () => 0, describeView(fn) { describe = fn; } };
   journalContext(window);
   vm.runInContext(headScript(), window, { filename: 'shell.html' });
-  for (const name of ['journal_clock.js', 'date_format.js', 'continuity.js', 'api.js', 'store.js', 'moves.js', 'views.js', 'places.js', 'mount-workspace.js', 'router.js']) {
+  const scripts = ['journal_clock.js', 'date_format.js', 'continuity.js', 'api.js', 'store.js', 'moves.js', 'views.js', 'places.js', 'mount-workspace.js', 'router.js'];
+  if (dialogs.length) {
+    readyForDialogs(window, document);
+    scripts.push(...dialogs);
+    scripts.sort((a, b) => SHELL_ORDER.indexOf(a) - SHELL_ORDER.indexOf(b));
+  }
+  for (const name of scripts) {
     vm.runInContext(staticSource(name), window, { filename: name });
   }
   const view = (name) => window.SolViews.current()?.name === name;
@@ -6163,8 +6199,8 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
       }
     });</script>`;
 
-async function keeperPage(name = 'support', query = '') {
-  const page = makePage({ pathname: `/app/${name}/${query}` });
+async function keeperPage(name = 'support', query = '', options = {}) {
+  const page = makePage({ pathname: `/app/${name}/${query}`, ...options });
   page.answerAll({ fragments: Object.fromEntries(KEEPERS.map((name) => [`/app/${name}/workspace`, keeperMarkup(name)])) });
   page.window.__kept = Object.fromEntries(KEEPERS.map((name) => [name, {
     needs: [], places: [], addresses: [], saves: 0, disposes: 0, save: {}, blocks: null, wait: undefined, fails: false
@@ -6517,11 +6553,11 @@ asyncCase('layers: a glance closes only when the view it opened is here, and a b
   const { sources, support } = page.kept;
   let left = 0;
   const opener = page.focusOn('support-b');
-  page.window.SolGlance = { current: () => ({ opener }), leave() { left += 1; } };
   const glance = page.document.createElement('div');
   glance.setAttribute('class', 'sol-glance');
   glance.innerHTML = '<a href="/app/sources/?full=7">open sources</a>';
   page.document.body.appendChild(glance);
+  page.window.SolGlance = { current: () => ({ opener, layer: glance, showNotice: (notice) => glance.appendChild(notice) }), leave() { left += 1; } };
   page.window.scrollY = 700;
   const closeWith = page.window.solRouter.holdBack(() => { left += 10; });
   page.server.answers.set('/app/sources/workspace', (call) => call.respond(500));
@@ -6581,6 +6617,55 @@ asyncCase('layers: a back closes a glance with what it was opening, and one with
   await page.back();
   assert.ok(page.view('support'));
   assert.ok(support.places.length > 1);
+});
+
+asyncCase('layers: the real glance and error box, in the shell\'s order: one back closes one of them, and a view hears only its own', async () => {
+  const page = await keeperPage('support', '', { dialogs: ['error-handler.js', 'modal_layer.js', 'glance.js'] });
+  const { window, document } = page;
+  const { sources, support } = page.kept;
+  const box = document.getElementById('errorModal');
+  const boxOpen = () => box.style.display === 'block';
+  // A step of the view's own, which puts focus on the row it came from.
+  let pops = 0;
+  // Added from inside the page, whose `window` this file's isn't.
+  vm.runInContext('(ctx, fn) => ctx.on(window, "popstate", fn)', window)(support.ctx, () => { pops += 1; document.getElementById('support-b').focus(); });
+  support.ctx.history.push('/app/support/?open=1');
+  const here = '/app/support/?open=1';
+  const at = page.history.index();
+  const opener = document.getElementById('support-a');
+  const glance = () => window.SolGlance.open({
+    signal: support.ctx.signal, opener, kind: 'person', title: 'one', load: async () => null, full: { label: 'open it', href: '/app/sources/?full=7' }
+  });
+  const state = () => [boxOpen(), Boolean(window.SolGlance.current()), pops, page.history.index(), page.address()];
+
+  glance();
+  await page.clock.advance(50);
+  window.showError('no');
+  assert.deepStrictEqual(state(), [true, true, 0, at + 1, here]);
+  await page.back();
+  assert.deepStrictEqual(state(), [false, true, 0, at + 1, here], 'the box, and the glance under it stays');
+  await page.back();
+  assert.deepStrictEqual(state(), [false, false, 0, at, here], 'then the glance');
+  assert.strictEqual(document.activeElement, opener);
+
+  // The full open is out, and a back gives it up with the glance.
+  sources.wait = new Promise(() => {});
+  const handle = glance();
+  await page.press('/app/sources/?full=7');
+  assert.strictEqual(window.solMoves.current().from, handle);
+  await page.back();
+  await page.clock.advance(1500);
+  assert.deepStrictEqual([...state(), window.solMoves.current(), page.view('support')], [false, false, 0, at, here, null, true]);
+  assert.strictEqual(document.activeElement, opener);
+  sources.wait = undefined;
+
+  // With no glance the back is the view's, and the box is out of its way by then.
+  window.showError('no');
+  assert.ok(page.main().inert);
+  await page.back();
+  assert.deepStrictEqual(state(), [false, false, 1, at - 1, '/app/support/']);
+  assert.strictEqual(document.activeElement.id, 'support-b');
+  assert.deepStrictEqual(window.__scriptErrors, []);
 });
 
 asyncCase('layers: a page load leaves the glance to go with the page', async () => {
