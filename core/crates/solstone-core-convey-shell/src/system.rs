@@ -19,6 +19,9 @@ const CAPABILITIES: &[&str] = &[
     // The dashboard can be kept, prepared out of sight and woken by its host
     // (`contracts/journal-web-host/continuity.json`).
     "dashboard_continuity",
+    // It says what a phone's own Back would undo, and undoes it when asked
+    // (`contracts/journal-web-host/back.json`).
+    "dashboard_back",
     "dashboard_window",
     "agent_sessions_v1",
     // A coding session's last reply, sent alone with no prompt.

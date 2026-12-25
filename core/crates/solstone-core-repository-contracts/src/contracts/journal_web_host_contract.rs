@@ -108,8 +108,9 @@ window.solstoneJournalWebHost = {{\n\
     let tile = tile_contract();
     let continuity = continuity_contract();
     let window = window_contract();
+    let back = back_contract();
     let js_text = format!(
-        "{js_text}\nwindow.solstoneImportContract = Object.freeze({import});\nwindow.solstoneAuthContract = Object.freeze({auth});\nwindow.solstoneExportContract = Object.freeze({export});\nwindow.solstoneTileContract = Object.freeze({tile});\nwindow.solstoneContinuityContract = Object.freeze({continuity});\nwindow.solstoneWindowContract = Object.freeze({window});\n"
+        "{js_text}\nwindow.solstoneImportContract = Object.freeze({import});\nwindow.solstoneAuthContract = Object.freeze({auth});\nwindow.solstoneExportContract = Object.freeze({export});\nwindow.solstoneTileContract = Object.freeze({tile});\nwindow.solstoneContinuityContract = Object.freeze({continuity});\nwindow.solstoneWindowContract = Object.freeze({window});\nwindow.solstoneBackContract = Object.freeze({back});\n"
     );
     (host_bytes, js_text.into_bytes())
 }
@@ -120,6 +121,7 @@ const EXPORT_CONTRACT: &str = "contracts/journal-web-host/export-host-contract.j
 const TILE_CONTRACT: &str = "contracts/journal-web-host/tile-host-contract.json";
 const CONTINUITY_CONTRACT: &str = "contracts/journal-web-host/continuity-host-contract.json";
 const WINDOW_CONTRACT: &str = "contracts/journal-web-host/window-host-contract.json";
+const BACK_CONTRACT: &str = "contracts/journal-web-host/back-host-contract.json";
 
 fn import_contract() -> Value {
     let mut contract: Value = serde_json::from_str(include_str!(
@@ -401,6 +403,52 @@ fn window_bytes() -> Vec<u8> {
     bytes
 }
 
+/// What a phone or tablet app's own Back would undo in the page, and the call
+/// that undoes it. An app that knows none of it keeps its Back as it was.
+fn back_contract() -> Value {
+    let mut contract: Value = serde_json::from_str(include_str!(
+        "../../../../../contracts/journal-web-host/back.json"
+    ))
+    .expect("parse back definition");
+    assert_eq!(
+        contract.get("version").and_then(Value::as_i64),
+        Some(2),
+        "back contract must target version 2"
+    );
+    assert_eq!(
+        contract.get("capability").and_then(Value::as_str),
+        Some("solstoneJournalHost"),
+        "back contract must ride on solstoneJournalHost"
+    );
+    assert_eq!(
+        contract.get("topFrameOnly").and_then(Value::as_bool),
+        Some(true),
+        "back bridge must require topFrameOnly"
+    );
+    for key in ["read", "state", "statusCapability", "undo", "unsupported"] {
+        assert!(
+            contract
+                .get(key)
+                .and_then(Value::as_str)
+                .is_some_and(|value| !value.is_empty()),
+            "back contract missing string token for {key}"
+        );
+    }
+    assert_eq!(
+        contract.get("states"),
+        Some(&serde_json::json!(["none", "link", "move", "layer"])),
+        "back states are a closed list"
+    );
+    contract.sort_all_objects();
+    contract
+}
+
+fn back_bytes() -> Vec<u8> {
+    let mut bytes = serde_json::to_vec_pretty(&back_contract()).expect("serialize back definition");
+    bytes.push(b'\n');
+    bytes
+}
+
 #[test]
 fn generated_journal_web_host_artifacts_match_committed() {
     let root = repository_root();
@@ -432,6 +480,11 @@ fn generated_journal_web_host_artifacts_match_committed() {
         fs::read(root.join(WINDOW_CONTRACT)).unwrap(),
         window_bytes(),
         "committed {WINDOW_CONTRACT} differs from generated"
+    );
+    assert_eq!(
+        fs::read(root.join(BACK_CONTRACT)).unwrap(),
+        back_bytes(),
+        "committed {BACK_CONTRACT} differs from generated"
     );
     let (expected_host_json, expected_client_js) = generate_artifacts(SOURCE_JSON_STR);
 
@@ -515,6 +568,7 @@ fn regenerate_journal_web_host_contract() {
     fs::write(root.join(TILE_CONTRACT), tile_bytes()).unwrap();
     fs::write(root.join(CONTINUITY_CONTRACT), continuity_bytes()).unwrap();
     fs::write(root.join(WINDOW_CONTRACT), window_bytes()).unwrap();
+    fs::write(root.join(BACK_CONTRACT), back_bytes()).unwrap();
     let (host_json, client_js) = generate_artifacts(SOURCE_JSON_STR);
 
     let host_path = root.join(HOST_CONTRACT_REL_PATH);

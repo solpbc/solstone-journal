@@ -883,6 +883,21 @@ says nothing, `onScreen` is always true and none of the states below occurs.
   phone's private link passes on only the headers on its own list, so one of the
   journal's own never gets there.
 
+**A phone or tablet app takes its own Back** (`static/back_host.js`, contract in
+`contracts/journal-web-host/back.json`). It has to know before the gesture starts
+what the page would undo, so the page sends `back.state` once it is ready and on
+each change: `layer` (something open over the view), `move` (a view still on its
+way), `link` (the owner opened this page from another one) or `none`, and then the
+app does what it does with its own Back. The app can read it at any time with
+`solstoneJournalBackState()`, and `solstoneJournalBack()` undoes that one thing and
+answers true or false at once. The menu, days, tabs and filters are no links.
+What a link opened is `link` at any width; a panel the owner opened in the view is
+`layer` only where it lies over the view, as in a narrow window. While a return it
+began is still on its way, another call answers true and does nothing more. Behind the lock
+it is `none`, and after a whole page load it starts at `none`. When the page is seen again, or comes back from
+the browser's cache, it says its state once more, since the app may have missed it.
+A message the app refuses isn't sent again on its own.
+
 **A desktop app can draw its own window buttons over the page**
 (`static/window_host.js`, contract in `contracts/journal-web-host/window.json`).
 The window then has no title bar. The app says how tall its empty strip is and how

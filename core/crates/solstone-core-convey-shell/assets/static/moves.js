@@ -511,9 +511,11 @@
     const over = () => {
       if (out !== held) return;
       out = null;
+      window.solBackHost?.changed();
       seatStanding();
     };
     out = held;
+    window.solBackHost?.changed();
     settle();
     seatStanding();
 
@@ -555,6 +557,7 @@
       commit() {
         if (ended || committed) return false;
         committed = true;
+        window.solBackHost?.changed();
         quiet();
         write?.();
         return true;

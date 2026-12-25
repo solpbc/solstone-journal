@@ -204,10 +204,15 @@ class FakeNode extends FakeEventTarget {
     this.disabled = false;
   }
   get attributes() { return Array.from(this.attributeMap, ([name, value]) => ({ name, value })); }
-  setAttribute(name, value) { this.attributeMap.set(name, String(value)); }
+  setAttribute(name, value) {
+    this.attributeMap.set(name, String(value));
+    this.ownerDocument.mutated?.({ type: 'attributes', target: this, attributeName: name });
+  }
   getAttribute(name) { return this.attributeMap.has(name) ? this.attributeMap.get(name) : null; }
   hasAttribute(name) { return this.attributeMap.has(name); }
-  removeAttribute(name) { this.attributeMap.delete(name); }
+  removeAttribute(name) {
+    if (this.attributeMap.delete(name)) this.ownerDocument.mutated?.({ type: 'attributes', target: this, attributeName: name });
+  }
   get id() { return this.getAttribute('id') || ''; }
   set id(value) { this.setAttribute('id', value); }
   get href() { return this.hasAttribute('href') ? new URL(this.getAttribute('href'), this.ownerDocument.location.href).href : ''; }
@@ -236,6 +241,7 @@ class FakeNode extends FakeEventTarget {
     child.remove();
     child.parent = this;
     this.children.push(child);
+    this.ownerDocument.mutated?.({ type: 'childList', target: this, addedNodes: [child], removedNodes: [] });
     if (this.isConnected) this.ownerDocument.inserted?.(child);
     return child;
   }
@@ -247,8 +253,10 @@ class FakeNode extends FakeEventTarget {
   remove() {
     if (!this.parent) return;
     const active = this.ownerDocument.activeElement;
-    this.parent.children = this.parent.children.filter((child) => child !== this);
+    const target = this.parent;
+    target.children = target.children.filter((child) => child !== this);
     this.parent = null;
+    this.ownerDocument.mutated?.({ type: 'childList', target, addedNodes: [], removedNodes: [this] });
     // As in a browser, focus on a node taken out falls to the body.
     if (active && this.walk().includes(active)) this.ownerDocument.activeElement = this.ownerDocument.body;
   }
@@ -7168,6 +7176,317 @@ asyncCase('a phone\'s Back: it undoes what is open or a link, and never replays 
   assert.deepStrictEqual([router.backState(), router.back()], ['none', false], 'nothing answers from behind the lock');
   page.window.solDashboardLock = null;
   assert.strictEqual(router.backState(), 'link');
+});
+
+// A page in an app that takes its own Back.
+function backHost(page, types, answer = () => Promise.reject(new Error('gone'))) {
+  const words = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../../contracts/journal-web-host/back.json'), 'utf8'));
+  const told = [];
+  page.window.top = page.window;
+  page.window.solstoneBackContract = words;
+  page.window.requestAnimationFrame ||= (fn) => page.window.setTimeout(fn, 16);
+  // As a browser does: only what was asked for, and only in the page.
+  const watching = new Set();
+  page.window.MutationObserver = class {
+    constructor(fn) { this.fn = fn; }
+    observe(_, asked) { this.asked = asked; watching.add(this); }
+    disconnect() { watching.delete(this); }
+  };
+  page.document.mutated = (record) => watching.forEach(({ asked, fn }) => {
+    const wanted = record.type === 'childList' ? asked.childList
+      : asked.attributes && (!asked.attributeFilter || asked.attributeFilter.includes(record.attributeName));
+    if (wanted && asked.subtree && record.target.isConnected) fn([{ addedNodes: [], removedNodes: [], ...record }]);
+  });
+  page.window.solstoneJournalHost = {
+    version: words.version, types: types || [words.state], send: (message) => { told.push({ ...message }); return answer(message); }
+  };
+  vm.runInContext(staticSource('back_host.js'), page.window, { filename: 'back_host.js' });
+  return { words, told, states: () => told.map((message) => message.state) };
+}
+
+asyncCase('a phone\'s Back: the app hears what it would undo when that changes, once for each step', async () => {
+  const page = await keeperPage();
+  const { words, told, states } = backHost(page);
+  await page.clock.advance(1);
+  assert.deepStrictEqual(told, [{ type: 'back.state', id: 'back:1', version: 1, state: 'none' }]);
+  await page.menu('home');
+  await page.menu('sources');
+  assert.deepStrictEqual(states(), ['none'], 'the menu changes nothing');
+  await page.press('/app/agents/?about=3');
+  assert.deepStrictEqual(states().slice(1).filter((state) => state !== 'move'), ['link']);
+  assert.strictEqual(states().at(-1), page.window[words.read]());
+  let closed = 0;
+  const close = page.window.solRouter.holdBack(() => { closed += 1; });
+  await page.clock.advance(1);
+  assert.strictEqual(states().at(-1), 'layer');
+  assert.strictEqual(page.window[words.undo](), true);
+  await page.clock.advance(50);
+  assert.deepStrictEqual([closed, states().at(-1), page.window[words.read]()], [1, 'link', 'link']);
+  close();
+  // The lock covers the page: an attribute, and no move.
+  page.window.solDashboardLock = { covered: true };
+  page.document.documentElement.setAttribute('data-dashboard-covered', '');
+  await page.clock.advance(1);
+  assert.deepStrictEqual([states().at(-1), page.window[words.undo]()], ['none', false]);
+  page.window.solDashboardLock = null;
+  page.window.dispatchEvent({ type: 'sol-dashboard-unlocked' });
+  await page.clock.advance(1);
+  assert.strictEqual(states().at(-1), 'link');
+  assert.strictEqual(page.window[words.undo](), true);
+  await page.clock.advance(50);
+  assert.ok(page.view('sources'));
+  assert.deepStrictEqual([states().at(-1), page.window[words.undo]()], ['none', false]);
+  assert.ok(told.every((message, index) => index === 0 || message.state !== told[index - 1].state), 'never the same twice in a row');
+});
+
+asyncCase('a phone\'s Back: a view still on its way is a move, and something open over it wins', async () => {
+  const page = await keeperPage();
+  const { words, states } = backHost(page);
+  await page.clock.advance(1);
+  let respond;
+  page.server.answers.set('/app/sources/workspace', (call) => { respond = call; });
+  await page.press('/app/sources/?item=7');
+  await page.clock.advance(1);
+  assert.deepStrictEqual([page.view('support'), states().at(-1), page.window[words.read]()], [true, 'move', 'move']);
+  const close = page.window.solRouter.holdBack(() => {});
+  await page.clock.advance(1);
+  assert.strictEqual(states().at(-1), 'layer');
+  close();
+  await page.clock.advance(50);
+  assert.strictEqual(states().at(-1), 'move');
+  assert.strictEqual(page.window[words.undo](), true);
+  await page.clock.advance(50);
+  assert.ok(respond);
+  assert.deepStrictEqual([page.view('support'), states().at(-1), page.window[words.undo]()], [true, 'none', false]);
+});
+
+asyncCase('a phone\'s Back: a move that fails is over for the app too', async () => {
+  const page = await keeperPage();
+  const { states } = backHost(page);
+  await page.clock.advance(1);
+  page.server.answers.set('/app/sources/workspace', (call) => page.window.setTimeout(() => call.respond(500), 20));
+  await page.press('/app/sources/?item=7');
+  await page.clock.advance(200);
+  assert.deepStrictEqual([page.view('support'), states()], [true, ['none', 'move', 'none']]);
+});
+
+asyncCase('a phone\'s Back: a dialog is told as it opens and closes, also when it is taken out of the page', async () => {
+  const page = await keeperPage('support', '', { dialogs: ['modal_layer.js'] });
+  const { window, document } = page;
+  const { states } = backHost(page);
+  await page.clock.advance(1);
+  const settle = async () => { window.ConveyModalLayer.reconcile(); await page.clock.advance(40); };
+  const own = () => {
+    const around = document.createElement('div');
+    around.innerHTML = '<div role="dialog" aria-modal="true"></div>';
+    document.body.appendChild(around);
+    return around;
+  };
+  const native = () => {
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('open', '');
+    document.body.appendChild(dialog);
+    return dialog;
+  };
+  for (const [name, open, close] of [
+    ['its frame is taken out', own, (node) => node.remove()],
+    ['it is taken out itself', own, (node) => node.children[0].remove()],
+    ['a native one is closed', native, (node) => node.removeAttribute('open')],
+    ['a native one is taken out', native, (node) => node.remove()]
+  ]) {
+    const before = states().length;
+    const node = open();
+    await settle();
+    assert.deepStrictEqual(states().slice(before), ['layer'], `${name}: open`);
+    close(node);
+    // Before the layer has looked again.
+    await page.clock.advance(40);
+    assert.deepStrictEqual(states().slice(before), ['layer', 'none'], name);
+    await settle();
+    node.remove();
+    await page.clock.advance(40);
+    assert.strictEqual(states().length, before + 2, `${name}: once`);
+  }
+  document.body.appendChild(document.createElement('p')).remove();
+  await page.clock.advance(40);
+  assert.strictEqual(states().at(-1), 'none');
+});
+
+asyncCase('a phone\'s Back: a dialog drawn again, or uncovered by Back, was open all the while', async () => {
+  const page = await keeperPage('support', '', { dialogs: ['modal_layer.js'] });
+  const { window, document } = page;
+  const { words, states } = backHost(page);
+  await page.clock.advance(1);
+  const ONE = '<div role="dialog" aria-modal="true"></div>';
+  const opened = () => {
+    const around = document.createElement('div');
+    around.innerHTML = ONE;
+    document.body.appendChild(around);
+    return around;
+  };
+  // As the layer does: a frame after the page changed.
+  const looks = async () => { window.requestAnimationFrame(() => window.ConveyModalLayer.reconcile()); await page.clock.advance(100); };
+  const under = opened();
+  await looks();
+  assert.deepStrictEqual(states(), ['none', 'layer']);
+  under.innerHTML = ONE;
+  await looks();
+  assert.deepStrictEqual(states(), ['none', 'layer'], 'drawn again');
+  const over = opened();
+  over.children[0].addEventListener('keydown', (event) => { if (event.key === 'Escape') over.remove(); });
+  await looks();
+  document.activeElement = document.body;
+  assert.strictEqual(window[words.undo](), true);
+  await looks();
+  assert.deepStrictEqual([over.isConnected, under.isConnected, states()], [false, true, ['none', 'layer']], 'the one under it');
+  under.remove();
+  await looks();
+  assert.deepStrictEqual(states(), ['none', 'layer', 'none']);
+});
+
+asyncCase('a phone\'s Back: the browser\'s own back out of something without a dialog is told', async () => {
+  const page = await keeperPage();
+  const { states } = backHost(page);
+  await page.clock.advance(1);
+  page.window.solRouter.holdBack(() => {});
+  await page.clock.advance(1);
+  assert.strictEqual(states().at(-1), 'layer');
+  page.history.back();
+  await page.clock.advance(50);
+  assert.strictEqual(states().at(-1), 'none');
+});
+
+const outOfSight = (page, hidden) => {
+  page.document.hidden = hidden;
+  page.document.visibilityState = hidden ? 'hidden' : 'visible';
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+};
+
+asyncCase('a phone\'s Back: a page that comes back from the cache says its state once, whichever event is first', async () => {
+  for (const first of ['pageshow', 'visibilitychange', 'pageshow alone']) {
+    const page = await keeperPage();
+    const heard = [];
+    const { states } = backHost(page, undefined, (message) => { heard.push([message.state, page.document.hidden]); return Promise.resolve(); });
+    await page.press('/app/agents/?about=3');
+    await page.clock.advance(50);
+    const before = states().length;
+    assert.strictEqual(states().at(-1), 'link');
+    page.window.dispatchEvent({ type: 'pagehide', persisted: true });
+    if (first !== 'pageshow alone') outOfSight(page, true);
+    await page.clock.advance(50);
+    assert.strictEqual(states().length, before, 'going away says nothing');
+    if (first !== 'visibilitychange') page.window.dispatchEvent({ type: 'pageshow', persisted: true });
+    await page.clock.advance(50);
+    if (first !== 'pageshow alone') outOfSight(page, false);
+    await page.clock.advance(50);
+    if (first === 'visibilitychange') page.window.dispatchEvent({ type: 'pageshow', persisted: true });
+    await page.clock.advance(20000);
+    assert.deepStrictEqual(heard.slice(before), [['link', false]], first);
+  }
+});
+
+asyncCase('a phone\'s Back: a page opened out of sight, or hidden by the app\'s own word, says its state once it is seen', async () => {
+  for (const own of [false, true]) {
+    const page = await keeperPage();
+    const show = (hidden) => {
+      if (!own) return outOfSight(page, hidden);
+      page.window.solDashboardHost = { onScreen: !hidden };
+      return page.window.dispatchEvent({ type: 'sol-host-state' });
+    };
+    show(true);
+    const { states } = backHost(page);
+    await page.clock.advance(50);
+    assert.deepStrictEqual(states(), ['none']);
+    show(false);
+    await page.clock.advance(50);
+    assert.deepStrictEqual(states(), ['none', 'none'], 'opened out of sight');
+    show(false);
+    await page.clock.advance(50);
+    show(true);
+    await page.clock.advance(50);
+    assert.strictEqual(states().length, 2);
+    show(false);
+    await page.clock.advance(20000);
+    assert.deepStrictEqual(states(), ['none', 'none', 'none'], 'hidden and seen again');
+  }
+});
+
+asyncCase('a phone\'s Back: what the app refused while hidden arrives once when it is seen, as it is by then', async () => {
+  const page = await keeperPage();
+  const taken = [];
+  const { told, states } = backHost(page, undefined, (message) => {
+    if (page.document.hidden) return Promise.reject(new Error('hidden'));
+    taken.push(message.state);
+    return Promise.resolve();
+  });
+  await page.press('/app/agents/?about=3');
+  await page.clock.advance(50);
+  assert.strictEqual(taken.at(-1), 'link');
+  taken.length = 0;
+  outOfSight(page, true);
+  const close = page.window.solRouter.holdBack(() => {});
+  await page.clock.advance(1);
+  assert.strictEqual(states().at(-1), 'layer');
+  const refused = told.length;
+  await page.clock.advance(20000);
+  assert.deepStrictEqual([told.length, taken], [refused, []], 'a refusal sends nothing');
+  outOfSight(page, false);
+  await page.clock.advance(20000);
+  assert.deepStrictEqual([taken, told.length], [['layer'], refused + 1]);
+  // Closed out of sight: the older state isn't said again.
+  outOfSight(page, true);
+  close();
+  await page.clock.advance(50);
+  taken.length = 0;
+  outOfSight(page, false);
+  await page.clock.advance(20000);
+  assert.deepStrictEqual(taken, ['link']);
+});
+
+asyncCase('a phone\'s Back: a refusal that comes late changes nothing about the newer state', async () => {
+  const page = await keeperPage();
+  const refuse = [];
+  const { told, states } = backHost(page, undefined, (message) => (message.state === 'link'
+    ? new Promise((_, reject) => refuse.push(() => reject(new Error('late')))) : Promise.resolve()));
+  await page.press('/app/agents/?about=3');
+  await page.clock.advance(50);
+  page.window.solRouter.holdBack(() => {});
+  await page.clock.advance(50);
+  assert.deepStrictEqual([states().at(-1), refuse.length], ['layer', 1]);
+  const before = told.length;
+  refuse[0]();
+  await page.clock.advance(20000);
+  assert.deepStrictEqual([told.length, states().at(-1)], [before, 'layer']);
+});
+
+asyncCase('a phone\'s Back: from a link to something open to a move and back to the link', async () => {
+  const page = await keeperPage();
+  const { words, states } = backHost(page, undefined, () => Promise.resolve());
+  await page.clock.advance(1);
+  await page.press('/app/agents/?about=3');
+  await page.clock.advance(50);
+  const before = states().length;
+  assert.strictEqual(states().at(-1), 'link');
+  const close = page.window.solRouter.holdBack(() => {});
+  await page.clock.advance(1);
+  page.server.answers.set('/app/sources/workspace', () => {});
+  await page.press('/app/sources/?item=7');
+  await page.clock.advance(1);
+  close();
+  await page.clock.advance(50);
+  assert.strictEqual(states().at(-1), 'move');
+  assert.strictEqual(page.window[words.undo](), true);
+  await page.clock.advance(50);
+  assert.deepStrictEqual(states().slice(before), ['layer', 'move', 'link']);
+  assert.deepStrictEqual([...new Set(states())].sort(), [...words.states].sort(), 'the contract lists what the page says');
+  assert.ok(page.view('agents'));
+});
+
+asyncCase('a phone\'s Back: an app that doesn\'t list the message can still ask and read', async () => {
+  const page = await keeperPage();
+  const { words, told } = backHost(page, ['import.pick']);
+  await page.press('/app/agents/?about=3');
+  assert.deepStrictEqual([told.length, page.window[words.read](), page.window[words.undo]()], [0, 'link', true]);
 });
 
 asyncCase('places: one that fails to draw is kept, and try again draws it', async () => {

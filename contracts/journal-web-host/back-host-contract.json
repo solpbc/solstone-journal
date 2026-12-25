@@ -1,0 +1,17 @@
+{
+  "capability": "solstoneJournalHost",
+  "messageVersion": 1,
+  "read": "solstoneJournalBackState",
+  "state": "back.state",
+  "states": [
+    "none",
+    "link",
+    "move",
+    "layer"
+  ],
+  "statusCapability": "dashboard_back",
+  "topFrameOnly": true,
+  "undo": "solstoneJournalBack",
+  "unsupported": "unsupported",
+  "version": 2
+}

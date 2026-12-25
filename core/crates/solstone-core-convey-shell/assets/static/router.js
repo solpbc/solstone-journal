@@ -131,10 +131,12 @@
     const mine = { onBack };
     if (!active || heldPop()) return () => {};
     layer = mine;
+    window.solBackHost?.changed();
     if (!closing && !onSpare()) window.history.pushState(spareState(window.history.state?.solRoute?.owner || 'router'), '', window.location.href);
     return () => {
       if (layer !== mine) return;
       layer = null;
+      window.solBackHost?.changed();
       // Not at once: what closed it can write the view's next entry in the same turn.
       window.setTimeout(() => {
         // A move that ended with it may be on its way back already.
@@ -492,15 +494,16 @@
     }
   }
 
-  // What a phone's own Back would undo: what is open over the view or on its way
-  // ('layer'), a link ('link'), or nothing, and then the app shows its home. The
-  // reconnect box can't be put away.
+  // What a phone's own Back would undo: what is open over the view ('layer'), a
+  // move that is still on its way ('move'), a link ('link'), or nothing, and then
+  // the app shows its home. The reconnect box can't be put away.
   function backState() {
     if (!active || window.solDashboardLock?.covered) return 'none';
     const held = window.solMoves.current();
     const dialog = dialogOnTop();
     if (dialog?.id === 'reconnect-modal') return 'none';
-    if (dialog || layer || (held?.asked && !held.committed)) return 'layer';
+    if (dialog || layer) return 'layer';
+    if (held?.asked && !held.committed) return 'move';
     return window.solPlaces.linkFrom(position) === null ? 'none' : 'link';
   }
 
@@ -514,7 +517,7 @@
     if (dialog) putAway(dialog);
     else if (undoing || restoring) return true;
     else if (layer) undo(-1);
-    else if (state === 'layer') window.solMoves.current().end('cancelled');
+    else if (state === 'move') window.solMoves.current().end('cancelled');
     else undo(window.solPlaces.linkFrom(position) - position);
     return true;
   }
@@ -721,6 +724,7 @@
     if (layer) {
       const { onBack } = layer;
       layer = null;
+      window.solBackHost?.changed();
       closing = true;
       try { onBack(); } finally { closing = false; }
       if (layer) {
@@ -1764,6 +1768,7 @@
     document.addEventListener('input', onChange);
     if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
     if (typeof fragmentText === 'string') fragments.set(name, { text: fragmentText });
+    window.solBackHost?.changed();
     document.addEventListener('pointerdown', onPointerDown, { passive: true });
     document.addEventListener('pointerover', onPointerOver, { passive: true });
     window.addEventListener('pointerdown', onPress, { capture: true, passive: true });

@@ -325,6 +325,7 @@
   // head has an element marked `data-view-return`, whether or not there is a way
   // back, and its view calls `ctx.showReturn` each time it has drawn it.
   function showReturn() {
+    window.solBackHost?.changed();
     const detour = origin ? {
       view: origin.view,
       label: origin.label,
