@@ -1295,6 +1295,8 @@ async function createEnvironment(
     },
     clearInterval: (id) => intervals.delete(id),
     requestAnimationFrame: (callback) => setTimeout(callback, 0),
+    // No desktop app around this page, so nothing is kept free at its top.
+    getComputedStyle: () => ({ scrollPaddingTop: '0px' }),
     crypto,
     Headers,
     Date,
