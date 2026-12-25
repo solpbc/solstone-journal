@@ -783,6 +783,214 @@ mod tests {
             assert!(fs::read_dir(root.path().join("chronicle")).is_ok());
         }
 
+        /// An original of `segment` in the trash: released by retention, or
+        /// moved there on its own as damaged.
+        fn original(root: &Path, (stream, key): (&str, &str), released: bool) -> String {
+            use solstone_core_removals::{Action, Page, Surface, Unit};
+            let file = format!("{released}.flac");
+            let path = format!("chronicle/{DAY}/{stream}/{key}/{file}");
+            write(root, &path, b"raw");
+            let unit = Unit::Originals {
+                day: DAY.into(),
+                stream: stream.into(),
+                segment: key.into(),
+                files: vec![file],
+            };
+            let kind = solstone_core_retention::original_trash::Originals;
+            let action = Action::OriginalsRelease;
+            let surface = Surface::Web { page: Page::Health };
+            if !released {
+                return solstone_core_trash::detach(root, &kind, unit, action, surface, vec![path])
+                    .unwrap()
+                    .id;
+            }
+            let linked = solstone_core_trash::detach_linked(
+                root,
+                &kind,
+                unit,
+                action,
+                surface,
+                vec![path.clone()],
+                &[],
+                None,
+            )
+            .unwrap();
+            fs::remove_file(root.join(path)).unwrap();
+            let settled = solstone_core_trash::finish_linked(root, &kind, linked).unwrap();
+            settled.unwrap().id
+        }
+
+        /// The dialog is told of the originals of exactly what its erase takes,
+        /// chosen by hand or by a stretch of time.
+        #[tokio::test]
+        async fn the_dialog_is_told_which_originals_its_erase_takes() {
+            let root = journal(&[FIRST, LAST]);
+            let root = root.path();
+            let segments = |keys: &[(&str, &str)]| {
+                let rows = keys
+                    .iter()
+                    .map(|(stream, key)| json!({"day": DAY, "stream": stream, "key": key}))
+                    .collect::<Vec<_>>();
+                (
+                    "/app/transcripts/api/segments/originals",
+                    json!({ "segments": rows }).to_string(),
+                )
+            };
+            let stretch = |from: &str, to: &str| {
+                (
+                    "/app/transcripts/api/stretch/originals",
+                    json!({"from": format!("2026-07-31T{from}"), "to": format!("2026-07-31T{to}")})
+                        .to_string(),
+                )
+            };
+            let ask = async |(path, body): (&str, String)| {
+                let (status, said) = call(root, Method::POST, path, &body).await;
+                assert_eq!(status, StatusCode::OK, "{said}");
+                (said["goes"] == json!(true), said["stays"] == json!(true))
+            };
+            assert_eq!(ask(segments(&[FIRST, LAST])).await, (false, false));
+            original(root, FIRST, true);
+            let damaged = original(root, LAST, false);
+            assert_eq!(ask(segments(&[FIRST])).await, (true, false));
+            assert_eq!(ask(segments(&[LAST])).await, (false, true));
+            assert_eq!(ask(segments(&[FIRST, LAST, LAST])).await, (true, true));
+            assert_eq!(ask(stretch("09:00", "09:04")).await, (true, false));
+            assert_eq!(ask(stretch("09:06", "09:08")).await, (false, true));
+            assert_eq!(ask(stretch("09:00", "09:10")).await, (true, true));
+            // Trashed already, the first goes with the import its last segment takes.
+            call(root, Method::DELETE, &url(FIRST), "").await;
+            assert_eq!(
+                ask(segments(&[FIRST])).await,
+                (false, false),
+                "already deleted"
+            );
+            assert_eq!(ask(segments(&[LAST])).await, (true, true));
+            assert_eq!(ask(stretch("09:00", "09:10")).await, (true, true));
+
+            // Nothing is guessed while a record of theirs can't be read, and
+            // the owner can see why.
+            fs::write(root.join(format!(".trash/{damaged}/item.json")), b"{").unwrap();
+            for (path, body) in [segments(&[LAST]), stretch("09:00", "09:10")] {
+                let (status, said) = call(root, Method::POST, path, &body).await;
+                assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{said}");
+                assert_eq!(said["reason_code"], "originals_unchecked");
+                assert!(
+                    said["detail"].as_str().unwrap().contains(&damaged),
+                    "{said}"
+                );
+            }
+            let (status, _) = call(root, Method::POST, segments(&[]).0, &segments(&[]).1).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST);
+        }
+
+        /// What the erase then does with each original is what the dialog was
+        /// told, however it was chosen, and only what goes leaves the backups.
+        #[tokio::test]
+        async fn an_erase_does_what_the_dialog_was_told() {
+            let rows = |segments: &[(&str, &str)]| {
+                let rows: Vec<Value> = segments
+                    .iter()
+                    .map(|(stream, key)| json!({"day": DAY, "stream": stream, "key": key}))
+                    .collect();
+                json!({ "segments": rows })
+            };
+            let api = |path: &str| format!("/app/transcripts/api/{path}");
+            let hour = json!({"from": "2026-07-31T09:00", "to": "2026-07-31T09:04"});
+            // What is deleted before, what the dialog asks, and what it sends.
+            let chosen = [
+                (
+                    "one",
+                    None,
+                    ("segments", rows(&[FIRST])),
+                    (Method::DELETE, url(FIRST), json!({})),
+                ),
+                (
+                    "several",
+                    None,
+                    ("segments", rows(&[FIRST, LAST])),
+                    (Method::POST, api("segments/delete"), rows(&[FIRST, LAST])),
+                ),
+                (
+                    "a stretch",
+                    None,
+                    ("stretch", hour.clone()),
+                    (Method::POST, api("stretch/delete"), hour),
+                ),
+                (
+                    "the last of an import",
+                    Some(FIRST),
+                    ("segments", rows(&[LAST])),
+                    (Method::DELETE, url(LAST), json!({})),
+                ),
+            ];
+            for (name, before, (kind, asked), (method, path, sent)) in chosen {
+                for (released, damaged) in
+                    [(false, false), (true, false), (false, true), (true, true)]
+                {
+                    for backups in [false, true] {
+                        let case = format!("{name}: {released} {damaged} {backups}");
+                        let dir = journal(&[FIRST, LAST]);
+                        let root = dir.path();
+                        write(
+                            root,
+                            "config/journal.json",
+                            json!({"setup": {"completed_at": 1_700_000_000_000_u64}, "backup": {"enabled": true}})
+                                .to_string(),
+                        );
+                        let mut originals = Vec::new();
+                        for home in [FIRST, LAST] {
+                            for (release, wanted) in [(true, released), (false, damaged)] {
+                                if wanted {
+                                    originals.push((home, release, original(root, home, release)));
+                                }
+                            }
+                        }
+                        if let Some(before) = before {
+                            let (status, answer) =
+                                call(root, Method::DELETE, &url(before), "").await;
+                            assert_eq!(status, StatusCode::OK, "{case}: {answer}");
+                        }
+                        let (status, told) = call(
+                            root,
+                            Method::POST,
+                            &api(&format!("{kind}/originals")),
+                            &asked.to_string(),
+                        )
+                        .await;
+                        assert_eq!(status, StatusCode::OK, "{case}: {told}");
+                        assert_eq!(told, json!({"goes": released, "stays": damaged}), "{case}");
+                        let mut sent = sent.clone();
+                        sent["erase"] = json!(true);
+                        sent["backups"] = json!(backups);
+                        let (status, answer) =
+                            call(root, method.clone(), &path, &sent.to_string()).await;
+                        assert_eq!(status, StatusCode::OK, "{case}: {answer}");
+                        let erased = match answer["done"].as_array() {
+                            Some(done) => {
+                                done.len() == 2 && done.iter().all(|one| one["erased"] == true)
+                            }
+                            None => answer["erased"] == true && answer["moved"] != 0,
+                        };
+                        assert!(erased, "{case}: {answer}");
+
+                        let live = |(stream, key): (&str, &str)| {
+                            root.join(format!("chronicle/{DAY}/{stream}/{key}/audio.jsonl"))
+                                .exists()
+                        };
+                        let (entries, _) = solstone_core_trash::backup_erase::pending(root);
+                        for (home, release, id) in originals {
+                            // Another recording's originals aren't this erase's.
+                            let goes = release && !live(home);
+                            let waits = solstone_core_trash::item(root, &id).unwrap().is_some();
+                            assert_eq!(waits, !goes, "{case}: {home:?} {release}");
+                            let leaves = entries.iter().any(|entry| entry.id == id);
+                            assert_eq!(leaves, goes && backups, "{case}: {home:?} {release}");
+                        }
+                    }
+                }
+            }
+        }
+
         #[tokio::test]
         async fn delete_preview_names_the_chat_file_and_leaves_its_contents_in_place() {
             let root = TempDir::new().unwrap();

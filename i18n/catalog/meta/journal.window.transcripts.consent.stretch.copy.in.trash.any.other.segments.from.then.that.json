@@ -1,0 +1,16 @@
+{
+  "description": "Consent stretch copy in_trash in the journal's transcripts view.",
+  "context": "Journal window, memories view. An item in the list under \"these stay in your journal:\", in the dialog that deletes or erases a stretch of time. \"from then\" is that stretch. \"other\" means besides the segments the stretch takes. An \"erase date\" is when the trash erases something for good.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7435388dcd5d3e2466c96a066c8811caa142ae034ef905efbca4ecc0e693faf6",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

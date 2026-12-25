@@ -1943,8 +1943,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = itens que você importou
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = tudo o que é daquele período e já está na lixeira, que mantém a própria data
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = para mover essas coisas, exclua este período de novo quando elas estiverem prontas.
 
 journal.window.transcripts.consent.stretch.copy.location.location = localização
@@ -2017,8 +2015,6 @@ journal.window.transcripts.consent.trash.copy.location.location = localização
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = os arquivos que a importação guardou permanecem no seu diário, porque outros segmentos ainda vêm deles. para removê-los, exclua a importação.
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = a mídia original deles que está na lixeira é apagada junto.
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = 1 outro segmento dessas importações que está na lixeira também é apagado.
 
 journal.window.transcripts.consent.trash.copy.messages.message = mensagem
@@ -2046,8 +2042,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = é o último segmento da importação dele, por isso o arquivo que ela guardou e a linha dela no seu histórico de importações são apagados junto.
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = é o último segmento da importação dele, por isso o arquivo que ela guardou e a linha dela no seu histórico de importações vão para a lixeira junto.
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = a mídia original dele que está na lixeira é apagada junto.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = o arquivo que 1 importação guardou permanece no seu diário, porque outros segmentos ainda vêm dele. para removê-lo, exclua a importação na tela de importações.
 

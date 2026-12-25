@@ -3238,8 +3238,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = మీరు దిగుమతి చేసినవి
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = ఆ కాలానికి చెందినవి ఇప్పటికే ట్రాష్‌లో ఉంటే, వాటి తేదీ అలాగే ఉంటుంది
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = వాటిని తరలించాలంటే, అవి సిద్ధమైన తర్వాత ఈ కాలాన్ని మళ్ళీ తొలగించండి.
 
 journal.window.transcripts.consent.stretch.copy.location.location = లొకేషన్
@@ -3312,8 +3310,6 @@ journal.window.transcripts.consent.trash.copy.location.location = లొకే�
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = దాని దిగుమతి ఉంచిన ఫైళ్లు మీ జర్నల్‌లో ఉంటాయి, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా వాటి నుండి వస్తాయి. వాటిని తీసివేయడానికి, దిగుమతిని తొలగించండి.
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = ట్రాష్‌లో ఉన్న వాటి అసలు మీడియా వాటితో కలిసి తుడిచివేయబడుతుంది.
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = ఆ దిగుమతుల నుండి ట్రాష్‌లో ఉన్న మరో 1 సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
 
 journal.window.transcripts.consent.trash.copy.messages.message = సందేశం
@@ -3341,8 +3337,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి తుడిచివేయబడతాయి.
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = అది తన దిగుమతి నుండి చివరి సెగ్మెంట్, అందుకే అది ఉంచిన ఫైల్ మరియు మీ దిగుమతి చరిత్రలో దాని వరుస దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = ట్రాష్‌లో ఉన్న దాని అసలు మీడియా దానితో కలిసి తుడిచివేయబడుతుంది.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 దిగుమతి ఉంచిన ఫైల్ మీ జర్నల్‌లోనే ఉంటుంది, ఎందుకంటే ఇతర సెగ్మెంట్‌లు ఇంకా దాని నుండి వస్తాయి. దాన్ని తీసివేయడానికి, దిగుమతుల వ్యూలో దిగుమతిని తొలగించండి.
 

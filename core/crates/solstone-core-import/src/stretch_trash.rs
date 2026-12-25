@@ -34,7 +34,9 @@ use serde::Serialize;
 use solstone_core_format::calendar::segment_on_day;
 use solstone_core_journal_io::paths::is_not_there;
 use solstone_core_removals::{Action, Surface, Unit};
-use solstone_core_trash::{Chosen, SetResult, Stretch, TrashError};
+use solstone_core_trash::{
+    Chosen, OriginalsWithin, SetResult, Stretch, TrashError, originals_within,
+};
 
 use crate::import_trash;
 use crate::metadata::{AttemptHolder, attempt_holder};
@@ -128,9 +130,12 @@ pub struct Plan {
     pub left_out: Vec<LeftOut>,
     /// What it does to each import that alone made any of it.
     pub imports: Vec<ImportPreview>,
-    /// Something from then is already in the trash, as its own thing: it
-    /// stays there, on its own date.
+    /// Another segment from then is already in the trash, as its own thing:
+    /// moving the stretch leaves it there, on its own date.
     pub in_trash: bool,
+    /// One would still be there after an erase, which takes the segments that
+    /// need an import it erases.
+    pub in_trash_after_erase: bool,
 }
 
 impl Plan {
@@ -208,7 +213,8 @@ fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Result<Plan, Refus
     let mut running: BTreeMap<String, bool> = BTreeMap::new();
     let mut segments = Vec::new();
     let mut left_out = Vec::new();
-    let mut in_trash = false;
+    // The items holding segments from then that are already in the trash.
+    let mut waiting = Vec::new();
     // A segment that began the day before can run past midnight into it.
     let mut day = from.date().yesterday().unwrap_or(from.date());
     while day <= to.date() {
@@ -229,9 +235,7 @@ fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Result<Plan, Refus
                 return Err(Refused::Unreadable);
             }
             if !live(&place)? {
-                in_trash = in_trash
-                    || solstone_core_trash::holders(journal, &rel, "")
-                        .is_ok_and(|holders| !holders.is_empty());
+                waiting.extend(solstone_core_trash::holders(journal, &rel, "").unwrap_or_default());
                 continue;
             }
             let import = sole_lister(&listing, &rel);
@@ -299,6 +303,15 @@ fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Result<Plan, Refus
             import.takes = false;
         }
     }
+    let goes = |need: &String| {
+        imports
+            .iter()
+            .any(|import| import.takes && need.strip_prefix("imports/") == Some(import.id.as_str()))
+    };
+    let in_trash_after_erase = waiting.iter().any(|id| {
+        !solstone_core_trash::item(journal, id)
+            .is_ok_and(|item| item.is_some_and(|item| item.needs.iter().any(goes)))
+    });
     Ok(Plan {
         from: wall(shown_from),
         to: wall(shown_to),
@@ -308,7 +321,8 @@ fn plan_once(journal: &Path, from: DateTime, to: DateTime) -> Result<Plan, Refus
         segments,
         left_out,
         imports,
-        in_trash,
+        in_trash: !waiting.is_empty(),
+        in_trash_after_erase,
     })
 }
 
@@ -515,6 +529,57 @@ pub struct RefusedSegment {
     pub reason: String,
 }
 
+/// The things deleting what `plan` takes moves, each with the segments it
+/// answers for (indexes into [`Plan::segments`]).
+fn choices(journal: &Path, plan: &Plan) -> Vec<segment_trash::Choice> {
+    let chosen: Vec<Chosen> = plan
+        .segments
+        .iter()
+        .map(|found| Chosen {
+            unit: Unit::Segment {
+                day: found.day.clone(),
+                stream: found.stream.clone(),
+                segment: found.key.clone(),
+            },
+            paths: vec![found.rel()],
+            label: None,
+        })
+        .collect();
+    let kept_whole = needed_by_stretches(journal);
+    // An import another stretch needs goes as its segments here, never whole.
+    segment_trash::choose(journal, chosen.clone())
+        .into_iter()
+        .flat_map(|choice| match &choice.import {
+            Some(id) if kept_whole.contains(id) => choice
+                .covers
+                .iter()
+                .filter_map(|&index| {
+                    chosen.get(index).map(|one| segment_trash::Choice {
+                        chosen: one.clone(),
+                        covers: vec![index],
+                        import: None,
+                    })
+                })
+                .collect::<Vec<_>>(),
+            _ => vec![choice],
+        })
+        .collect()
+}
+
+/// What erasing the stretch now does with originals of its recordings that wait
+/// in the trash (`solstone-core-trash`, [`originals_within`]). Reads only.
+pub fn originals(
+    journal: &Path,
+    from: DateTime,
+    to: DateTime,
+) -> Result<OriginalsWithin, TrashError> {
+    originals_within(journal, &[], || {
+        let plan = plan(journal, from, to)
+            .map_err(|why| TrashError::Io(format!("the stretch couldn't be read: {why:?}")))?;
+        Ok(segment_trash::homes(choices(journal, &plan)))
+    })
+}
+
 /// Move the stretch `plan` describes to the trash as one thing, as the owner's
 /// act from `surface`; erase it now when `erase`. The plan is read again here,
 /// so what moves is what the journal holds at the moment the owner confirms.
@@ -545,38 +610,7 @@ pub fn trash_with(
     if plan.segments.is_empty() {
         return Err(TrashError::Missing("stretch of time".into()));
     }
-    let chosen: Vec<Chosen> = plan
-        .segments
-        .iter()
-        .map(|found| Chosen {
-            unit: Unit::Segment {
-                day: found.day.clone(),
-                stream: found.stream.clone(),
-                segment: found.key.clone(),
-            },
-            paths: vec![found.rel()],
-            label: None,
-        })
-        .collect();
-    let kept_whole = needed_by_stretches(journal);
-    // An import another stretch needs goes as its segments here, never whole.
-    let choices: Vec<segment_trash::Choice> = segment_trash::choose(journal, chosen.clone())
-        .into_iter()
-        .flat_map(|choice| match &choice.import {
-            Some(id) if kept_whole.contains(id) => choice
-                .covers
-                .iter()
-                .filter_map(|&index| {
-                    chosen.get(index).map(|one| segment_trash::Choice {
-                        chosen: one.clone(),
-                        covers: vec![index],
-                        import: None,
-                    })
-                })
-                .collect::<Vec<_>>(),
-            _ => vec![choice],
-        })
-        .collect();
+    let choices = choices(journal, &plan);
     let covers: Vec<Vec<usize>> = choices.iter().map(|choice| choice.covers.clone()).collect();
     let imports_taken: Vec<String> = choices
         .iter()

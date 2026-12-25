@@ -13323,11 +13323,17 @@ journal.window.shared.app.window.explanation.also.remove.them.from.your.backups 
 
 journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = backup is paused, so this happens once you resume it.
 
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = checking the trash for originals…
+
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = couldn't check the trash for originals, so you can't erase this yet.
+
 journal.window.shared.app.window.explanation.couldn.t.load.this.section = couldn't load this section
 
 journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = couldn't reach your journal. some background updates are paused.
 
 journal.window.shared.app.window.explanation.reload.to.try.again = reload to try again.
+
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = removal from your backups also includes copies of the damaged originals from before they went to the trash. those copies may include the last good one.
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = removing it from your backups next.
 
@@ -13336,6 +13342,8 @@ journal.window.shared.app.window.explanation.removing.it.from.your.backups.once 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.next = removing them from your backups next.
 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = removing them from your backups once you resume backup.
+
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = the damaged originals stay in the trash until their erase date. once their segment is erased, you can't recover them.
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = then restoring your journal from a backup can't bring it back. your backups stay, with everything else in them.
 
@@ -19568,7 +19576,7 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = things you imported
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = anything from then that's already in the trash, which keeps its own date
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = any other segments from then that stay in the trash until their erase dates
 
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = to move those, delete this stretch again once they're done.
 
@@ -19634,8 +19642,6 @@ journal.window.transcripts.consent.trash.copy.location.location = location
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = the files its import kept stay in your journal, because other segments still come from them. to remove them, delete the import.
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = their original media in the trash is erased with them.
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = 1 other segment from those imports in the trash is erased too.
 
 journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = if it's the last segment from its import, the import and any file it kept go to the trash with it.
@@ -19659,8 +19665,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = it's the last segment from its import, so the file it kept and its row in your import history are erased with it.
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = it's the last segment from its import, so the file it kept and its row in your import history go to the trash with it.
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = its original media in the trash is erased with it.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = the file 1 import kept stays in your journal, because other segments still come from it. to remove it, delete the import on the imports view.
 

@@ -3534,8 +3534,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = les éléments que tu as importés
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = tout élément de cette période déjà dans la corbeille, qui garde sa propre date
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = supprime de nouveau cette période une fois qu’ils sont terminés, pour les déplacer.
 
 journal.window.transcripts.consent.stretch.copy.location.location = localisation
@@ -3608,8 +3606,6 @@ journal.window.transcripts.consent.trash.copy.location.location = localisation
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = les fichiers gardés par l’importation restent dans ton journal, car d’autres segments en proviennent encore. supprime l’importation pour les retirer.
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = leurs médias d’origine dans la corbeille sont effacés avec eux.
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = 1 autre segment de ces importations, déjà dans la corbeille, est aussi effacé.
 
 journal.window.transcripts.consent.trash.copy.messages.message = message
@@ -3637,8 +3633,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = c’est le dernier segment de son importation. le fichier gardé et l’entrée dans l’historique des importations sont donc effacés avec lui.
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = c’est le dernier segment de son importation. le fichier gardé et l’entrée dans l’historique des importations vont donc dans la corbeille avec lui.
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = son média d’origine dans la corbeille est effacé avec lui.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = le fichier gardé par 1 importation reste dans ton journal, car d’autres segments en proviennent encore. pour le retirer, supprime l’importation dans la vue d’importation.
 

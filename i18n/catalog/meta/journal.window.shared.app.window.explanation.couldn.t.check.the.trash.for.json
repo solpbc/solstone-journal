@@ -1,0 +1,16 @@
+{
+  "description": "Error heading in an erase confirmation, above a try again button. The erase button is off until the check works; cancel and move to trash still work.",
+  "context": "Journal window, shared by the memories and settings views' erase confirmations.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "279c9fafd40a0b6af3d5f01bba4604183ad4961f84b4a4fad26e694cc0fee338",
+  "max_length": 150,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

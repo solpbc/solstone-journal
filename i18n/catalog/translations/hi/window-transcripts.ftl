@@ -3317,8 +3317,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = आपके इंपोर्ट किए आइटम
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = उस समय का डेटा जो पहले से ट्रैश में है, जहाँ उसकी अपनी तारीख बनी रहती है
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = उन्हें ट्रैश में भेजने के लिए उनका काम पूरा होने पर यह समयावधि फिर मिटाएँ।
 
 journal.window.transcripts.consent.stretch.copy.location.location = जगह
@@ -3391,8 +3389,6 @@ journal.window.transcripts.consent.trash.copy.location.location = जगह
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = इसके इंपोर्ट में रखी फ़ाइलें आपके जर्नल में रहेंगी क्योंकि उनसे और खंड जुड़े हैं। उन्हें हटाने के लिए इंपोर्ट मिटाएँ।
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = ट्रैश में पड़ा इनका मूल मीडिया भी इनके साथ पूरी तरह मिट जाएगा।
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = उन इंपोर्ट का ट्रैश में पड़ा 1 और खंड भी पूरी तरह मिट जाएगा।
 
 journal.window.transcripts.consent.trash.copy.messages.message = संदेश
@@ -3420,8 +3416,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = यह अपने इंपोर्ट का आखिरी खंड है, इसलिए उसकी रखी हुई फ़ाइल और आपके इंपोर्ट इतिहास में उसकी प्रविष्टि भी इसके साथ पूरी तरह मिट जाएँगी।
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = यह अपने इंपोर्ट का आखिरी खंड है, इसलिए उसकी रखी हुई फ़ाइल और आपके इंपोर्ट इतिहास में उसकी प्रविष्टि भी इसके साथ ट्रैश में जाएँगी।
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = ट्रैश में पड़ा इसका मूल मीडिया इसके साथ पूरी तरह मिट जाएगा।
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 इंपोर्ट में रखी गई फ़ाइल आपके जर्नल में रहेगी, क्योंकि उससे और खंड जुड़े हैं। उसे हटाने के लिए इंपोर्ट व्यू पर वह इंपोर्ट मिटाएँ।
 

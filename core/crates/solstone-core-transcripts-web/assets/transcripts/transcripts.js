@@ -164,11 +164,6 @@
           erase: window.JournalI18n.render('journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments'),
         },
       },
-      // Erasing a segment erases its original media waiting in the trash too.
-      originalsGo: {
-        one: window.JournalI18n.render('journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash'),
-        many: window.JournalI18n.render('journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash'),
-      },
       erase: {
         title: window.JournalI18n.render('journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now'),
         reach: window.JournalI18n.render('journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and'),
@@ -11393,12 +11388,9 @@
 
     function glowDialogNodes(segs, step) {
       const glowSegs = (segs || []).filter(isGlowSegment);
-      if (glowSegs.length === 0) return { blocked: false, nodes: [] };
+      if (glowSegs.length === 0) return [];
       if (dialogGlowDetails.status === 'loading') {
-        return {
-          blocked: true,
-          nodes: [deleteDialogElement('p', 'tr-delete-glow-status', STRETCH_COPY.checking)],
-        };
+        return [deleteDialogElement('p', 'tr-delete-glow-status', STRETCH_COPY.checking)];
       }
       if (dialogGlowDetails.status === 'failed') {
         const box = deleteDialogElement('div', 'tr-delete-glow-failed');
@@ -11411,7 +11403,7 @@
           renderDeleteStep(deleteSegmentModalBody.dataset.step || 'move');
         });
         box.append(retryBtn);
-        return { blocked: true, nodes: [box] };
+        return [box];
       }
       let taughtVoice = false;
       let taughtFace = false;
@@ -11421,18 +11413,37 @@
         if (detail?.taught_face === true) taughtFace = true;
       });
       const noteKey = (taughtVoice && taughtFace) ? 'both' : taughtVoice ? 'voice' : taughtFace ? 'face' : null;
-      if (!noteKey) return { blocked: false, nodes: [] };
+      if (!noteKey) return [];
       const table = step === 'erase' ? GLOW_TRASH_COPY.learningErase : GLOW_TRASH_COPY.learningMove;
-      return {
-        blocked: false,
-        nodes: [deleteDialogElement('p', 'tr-delete-glow-learning', table[noteKey])],
-      };
+      return [deleteDialogElement('p', 'tr-delete-glow-learning', table[noteKey])];
     }
 
-    function syncDeleteGlowButtons(blocked) {
-      deleteSegmentModalConfirm.disabled = blocked;
-      deleteSegmentModalErase.disabled = blocked;
-      deleteSegmentModalEraseConfirm.disabled = blocked;
+    // What waits in the trash of the originals of what the dialog would erase,
+    // asked as it opens.
+    let eraseOriginals = null;
+
+    function askEraseOriginals(path, body) {
+      eraseOriginals?.drop();
+      eraseOriginals = null;
+      if (!path) return;
+      eraseOriginals = window.EraseOriginals.ask(`/app/transcripts/api/${path}/originals`, body, deleteDialogCount(), syncDeleteButtons);
+      // What the last button is described by.
+      eraseOriginals.node.id = 'trDeleteSegmentModalOriginals';
+    }
+
+    // Whether the dialog knows what it would delete.
+    function deleteReady() {
+      if (stretchDialog) return stretchDialog.state === 'ready' && Boolean(stretchDialog.plan) && !stretchDialog.plan.empty;
+      return Boolean(deleteDialogSegs) && !isGlowDialogBlocked(deleteDialogSegs);
+    }
+
+    // The one place that says which acts the dialog offers.
+    function syncDeleteButtons() {
+      const ready = deleteReady();
+      deleteSegmentModalConfirm.disabled = !ready;
+      deleteSegmentModalErase.disabled = !ready;
+      deleteSegmentModalEraseConfirm.disabled = !ready || !eraseOriginals?.ready;
+      if (deleteSegmentModalBody.dataset.step === 'erase') window.BackupErase?.warnIn(deleteSegmentModalBody, eraseOriginals);
     }
 
     deleteSegmentModalErase.textContent = TRASH_COPY.buttons.eraseNow;
@@ -11660,19 +11671,16 @@
       const parts = isLocRow ? ['location'] : segmentParts([seg], holdsLoc);
       const list = deleteDialogElement('ul', 'tr-delete-segment-list');
       parts.forEach(part => list.append(deleteDialogElement('li', null, TRASH_COPY.parts[part] || part)));
-      const glowInfo = glowDialogNodes([seg], step);
 
       deleteSegmentModalBody.replaceChildren();
       deleteSegmentModalBody.append(
         meta,
         deleteDialogElement('p', 'tr-delete-reach', copy.reach),
         ...importLines([seg], step),
-        ...(erasing && originalsInTrash.has(`${day}/${seg.stream}/${seg.key}`)
-          ? [deleteDialogElement('p', 'tr-delete-originals', TRASH_COPY.originalsGo.one)]
-          : []),
+        ...(erasing && eraseOriginals ? [eraseOriginals.node] : []),
         deleteDialogElement('p', 'tr-delete-lead', copy.lead),
         list,
-        ...glowInfo.nodes,
+        ...glowDialogNodes([seg], step),
         deleteDialogElement('p', 'tr-delete-stays', copy.stays),
         deleteDialogElement('p', 'tr-delete-found', copy.found),
         ...(isPhotosLibraryStream(seg.stream)
@@ -11685,7 +11693,6 @@
           ? [deleteDialogElement('p', 'tr-delete-social-stays', TRASH_COPY.socialStays)]
           : []),
       );
-      syncDeleteGlowButtons(glowInfo.blocked);
       const totalBytes = (ownData?.media_sizes?.audio || 0) + (ownData?.media_sizes?.screen || 0);
       if (!erasing && !isLocRow && totalBytes > 0) {
         deleteSegmentModalBody.append(deleteDialogElement('p', 'tr-delete-segment-size trash-dlg-size', copy.size({ size: formatSize(totalBytes) })));
@@ -11712,6 +11719,7 @@
         if (step === 'erase') window.BackupErase.attach(deleteSegmentModalBody, deleteDialogCount());
         else window.BackupErase.detach(deleteSegmentModalBody);
       }
+      syncDeleteButtons();
       // Drawing it again took focus from what the owner was on: back to it, or
       // to the button beside it when it's gone.
       if (!inBody || deleteSegmentModalBody.contains(document.activeElement)) return;
@@ -11736,27 +11744,10 @@
       return !at || at === document.body || deleteSegmentModal.contains(at) || pickPanel.contains(at);
     }
 
-    // Segments whose original media waits in the trash, read when the dialog
-    // opens, so an erase can say it goes too.
-    let originalsInTrash = new Set();
-
-    function readOriginalsInTrash() {
-      originalsInTrash = new Set();
-      fetch('/app/settings/api/trash', { headers: { accept: 'application/json' } })
-        .then(response => (response.ok ? response.json() : null))
-        .then((answer) => {
-          originalsInTrash = new Set((answer?.items || [])
-            .filter(item => item.kind === 'originals')
-            .map(item => `${item.day}/${item.stream}/${item.segment}`));
-        })
-        .catch(() => {});
-    }
-
     function showDeleteSegmentModal(segs = selectedSegment ? [selectedSegment] : null) {
       if (!segs || !segs.length) return;
-      readOriginalsInTrash();
-
       deleteDialogSegs = segs;
+      askEraseOriginals('segments', { segments: segs.map((seg) => ({ day, stream: seg.stream, key: seg.key })) });
       readDialogImports(segs);
       readDialogGlowDetails(segs);
       renderDeleteStep('move');
@@ -11773,7 +11764,10 @@
     function showEraseSegmentStep() {
       if ((!deleteDialogSegs && !stretchDialog) || deleteSegmentModal.style.display === 'none') return;
       if (isGlowDialogBlocked(deleteDialogSegs)) return;
+      if (eraseOriginals?.failed) eraseOriginals.again();
       renderDeleteStep('erase');
+      // Read from its top, however far down the step before was.
+      deleteSegmentModalBody.parentElement.scrollTop = 0;
       deleteSegmentModalBack.focus();
     }
 
@@ -11788,6 +11782,7 @@
 
       deleteSegmentModal.style.display = 'none';
       window.BackupErase?.detach(deleteSegmentModalBody);
+      askEraseOriginals(null);
       deleteSegmentModalBody.replaceChildren();
       deleteDialogSegs = null;
       dialogGlowDetails = { status: 'idle', map: new Map() };
@@ -11806,6 +11801,7 @@
     }
 
     async function confirmDeleteSegment(erase = false) {
+      if (erase && !eraseOriginals?.ready) return;
       if (stretchDialog) {
         // Only what the dialog shows now is ever sent: the bounds its answer
         // was read for, and only while the fields still say them.
@@ -11889,7 +11885,7 @@
         processing: window.JournalI18n.render('journal.window.transcripts.consent.stretch.copy.processing.anything.your.journal.is.still.working'),
         import_running: window.JournalI18n.render('journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.import.that.s'),
         whole_day: window.JournalI18n.render('journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a'),
-        in_trash: window.JournalI18n.render('journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already'),
+        in_trash: window.JournalI18n.render('journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that'),
         memories: window.JournalI18n.render('journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that'),
       },
       inFlight: window.JournalI18n.render('journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch'),
@@ -11993,7 +11989,6 @@
     }
 
     function showStretchDialog(over = range) {
-      readOriginalsInTrash();
       stretchDialog = {
         from: minutesWall(day, over.start),
         to: browser && over.end === 1440 ? minutesWall(dayAfter(day), 0) : minutesWall(day, over.end),
@@ -12022,6 +12017,7 @@
       const error = stretchFieldError(dialog.from, dialog.to);
       dialog.error = error;
       dialog.plan = null;
+      askEraseOriginals(null);
       if (error || !stretchWall(dialog.from) || !stretchWall(dialog.to)) {
         dialog.state = error ? 'invalid' : 'checking';
         renderDeleteStep('move');
@@ -12048,6 +12044,7 @@
             dialog.plan = answer;
             dialog.planFor = bounds;
             dialog.state = 'ready';
+            if (!answer.empty) askEraseOriginals('stretch', bounds);
           }
           renderDeleteStep(deleteSegmentModalBody.dataset.step || 'move');
         })
@@ -12081,7 +12078,7 @@
       const copy = STRETCH_COPY;
       const whys = new Set((plan?.left_out || []).map((left) => left.why));
       const items = STRETCH_WHY_ORDER.filter((why) => whys.has(why)).map((why) => copy.stays[why]);
-      if (plan?.in_trash) items.push(copy.stays.in_trash);
+      if (step === 'erase' ? plan?.in_trash_after_erase : plan?.in_trash) items.push(copy.stays.in_trash);
       // A stretch of body data alone remakes nothing: it keeps today's line.
       items.push(copy.stays.memories, stretchRemakes(plan) ? copy[step].made : copy[step].madeBody);
       const list = deleteDialogElement('ul', 'tr-delete-segment-list');
@@ -12105,10 +12102,6 @@
       deleteSegmentModalBody.dataset.step = step;
       deleteSegmentModalMoveFoot.hidden = erasing;
       deleteSegmentModalEraseFoot.hidden = !erasing;
-      const actionable = Boolean(plan && !plan.empty);
-      deleteSegmentModalConfirm.disabled = !actionable;
-      deleteSegmentModalErase.disabled = !actionable;
-      deleteSegmentModalEraseConfirm.disabled = !actionable;
 
       const nodes = [];
       if (!erasing) {
@@ -12141,9 +12134,7 @@
           dialog.plan = null;
           dialog.planFor = null;
           dialog.state = 'checking';
-          deleteSegmentModalConfirm.disabled = true;
-          deleteSegmentModalErase.disabled = true;
-          deleteSegmentModalEraseConfirm.disabled = true;
+          syncDeleteButtons();
           while (fields.nextSibling) fields.nextSibling.remove();
           deleteSegmentModalBody.append(deleteDialogElement('p', 'tr-stretch-checking', STRETCH_COPY.checking));
           clearTimeout(dialog.timer);
@@ -12177,6 +12168,7 @@
         );
         const kinds = stretchKindsText(plan.kinds || []);
         if (kinds) nodes.push(deleteDialogElement('p', 'tr-delete-lead', kinds));
+        if (erasing && eraseOriginals) nodes.push(eraseOriginals.node);
         dialogImports = Array.isArray(plan.imports) ? plan.imports : [];
         nodes.push(...importLines([{}, {}], step));
         if (stretchRemakes(plan)) {
@@ -12823,19 +12815,16 @@
       const parts = segmentParts(segs, holdsLoc);
       const list = deleteDialogElement('ul', 'tr-delete-segment-list');
       parts.forEach((part) => list.append(deleteDialogElement('li', null, TRASH_COPY.parts[part] || part)));
-      const glowInfo = glowDialogNodes(segs, step);
 
       deleteSegmentModalBody.replaceChildren(
         meta,
         shown,
         deleteDialogElement('p', 'tr-delete-reach', erasing ? copy.eraseReach : copy.moveReach),
         ...importLines(segs, step),
-        ...(erasing && segs.some(seg => originalsInTrash.has(`${day}/${seg.stream}/${seg.key}`))
-          ? [deleteDialogElement('p', 'tr-delete-originals', TRASH_COPY.originalsGo.many)]
-          : []),
+        ...(erasing && eraseOriginals ? [eraseOriginals.node] : []),
         deleteDialogElement('p', 'tr-delete-lead', erasing ? copy.eraseLead : copy.moveLead),
         list,
-        ...glowInfo.nodes,
+        ...glowDialogNodes(segs, step),
         deleteDialogElement('p', 'tr-delete-stays', erasing ? copy.eraseStays : copy.moveStays),
         deleteDialogElement('p', 'tr-delete-found', erasing ? copy.eraseFound : copy.moveFound),
         ...(segs.some((seg) => isPhotosLibraryStream(seg.stream))
@@ -12848,7 +12837,6 @@
           ? [deleteDialogElement('p', 'tr-delete-social-stays', TRASH_COPY.socialStays)]
           : []),
       );
-      syncDeleteGlowButtons(glowInfo.blocked);
       const sizes = segs.map(knownSegmentBytes);
       const total = sizes.every((bytes) => bytes !== null) ? sizes.reduce((sum, bytes) => sum + bytes, 0) : 0;
       if (!erasing && total > 0) {

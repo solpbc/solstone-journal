@@ -2889,8 +2889,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = cose che hai importato
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = i contenuti di quel periodo già nel cestino, che conservano la loro data
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = per spostarli, elimina di nuovo questo intervallo quando saranno pronti.
 
 journal.window.transcripts.consent.stretch.copy.location.location = posizione
@@ -2963,8 +2961,6 @@ journal.window.transcripts.consent.trash.copy.location.location = posizione
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = i file che la sua importazione ha conservato restano nel tuo diario, perché altri segmenti provengono ancora da essi. per rimuoverli, elimina l'importazione.
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = i loro contenuti originali nel cestino vengono cancellati con loro.
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = 1 altro segmento di quelle importazioni nel cestino viene cancellato anch'esso.
 
 journal.window.transcripts.consent.trash.copy.messages.messages = messaggi
@@ -2990,8 +2986,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = è l'ultimo segmento dell'importazione. si cancellano con lui il file conservato e la relativa voce nella tua cronologia delle importazioni.
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = è l'ultimo segmento dell'importazione. vanno con lui nel cestino il file conservato e la relativa voce nella tua cronologia delle importazioni.
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = i suoi contenuti originali nel cestino vengono cancellati con questo.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = il file conservato da 1 importazione resta nel tuo diario, perché ne provengono altri segmenti. per rimuoverlo, elimina l'importazione nella vista delle importazioni.
 

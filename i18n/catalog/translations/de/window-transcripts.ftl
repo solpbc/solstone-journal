@@ -3240,8 +3240,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = Dinge, die du importiert hast
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = alles von damals, das schon im Papierkorb ist, der sein eigenes Datum behält
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = um diese Daten zu verschieben, lösche die Zeitspanne erneut, sobald sie bereit sind.
 
 journal.window.transcripts.consent.stretch.copy.location.location = Ort
@@ -3314,8 +3312,6 @@ journal.window.transcripts.consent.trash.copy.location.location = Ort
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = die Dateien, die sein Import behalten hat, bleiben in deinem Journal, weil noch andere Segmente aus ihnen kommen. um sie zu entfernen, lösche den Import.
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = ihre Originalmedien im Papierkorb werden mit ihnen endgültig gelöscht.
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = 1 anderes Segment aus diesen Importen im Papierkorb wird auch endgültig gelöscht.
 
 journal.window.transcripts.consent.trash.copy.messages.message = Nachricht
@@ -3343,8 +3339,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = es ist das letzte Segment seines Imports, also werden die behaltene Datei und seine Zeile in deinem Importverlauf mit ihm endgültig gelöscht.
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = es ist das letzte Segment seines Imports, also gehen die behaltene Datei und seine Zeile in deinem Importverlauf mit ihm in den Papierkorb.
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = seine Originalmedien im Papierkorb werden mit ihm endgültig gelöscht.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = die Datei, die 1 Import behalten hat, bleibt in deinem Journal, weil noch andere Segmente daraus kommen. um sie zu entfernen, lösche den Import in der Ansicht Import.
 

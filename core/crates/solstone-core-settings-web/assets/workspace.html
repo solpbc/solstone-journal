@@ -5153,6 +5153,9 @@ function closeSettingsDialogs() {
     }
   });
   trashConfirmed = null;
+  // One still being put together has lost its question, so it never opens.
+  trashConfirmTurn += 1;
+  dropTrashOriginals();
   if (facetDialog) {
     closeFacetDeleteDialog(false);
     closed = true;
@@ -16092,9 +16095,6 @@ const TRASH_COPY = {
   waitingOwnOneMany: ({ w: segments }) => window.JournalI18n.render('journal.window.settings.trash.confirm.waiting.segments.one.import', [['quantity', window.JournalI18n.cardinalQuantity(segments)], ['segments', String(segments)]]),
   waitingOwnManyOne: () => window.JournalI18n.render('journal.window.settings.consent.trash.copy.waitingownmanyone.the.segment.from.them.that.waits'),
   waitingOwnManyMany: ({ w: segments }) => window.JournalI18n.render('journal.window.settings.trash.confirm.waiting.segments.multiple.imports', [['quantity', window.JournalI18n.cardinalQuantity(segments)], ['segments', String(segments)]]),
-  // Erasing a segment erases its original media waiting in the trash too.
-  originalsGoOne: window.JournalI18n.render('journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash'),
-  originalsGoMany: window.JournalI18n.render('journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash'),
   // A stretch of time: what it holds, and why it waits.
   stretchKinds: {
     audio: window.JournalI18n.render('journal.window.settings.consent.trash.copy.audio.audio'), screen: window.JournalI18n.render('journal.window.settings.consent.trash.copy.screen.screen'), location: window.JournalI18n.render('journal.window.settings.consent.trash.copy.location.location'), body: window.JournalI18n.render('journal.window.settings.consent.trash.copy.body.body.data'),
@@ -16813,15 +16813,7 @@ function trashConfirmCopy(act, items) {
   } else {
     title = trashKindMessage('confirm.erase', items, n);
     paragraphs.push(one ? TRASH_COPY.bodyOne : TRASH_COPY.bodyMany);
-    // A segment erased now takes its original media waiting in the trash; a
-    // selection holding that item already lists it.
     const chosen = new Set(items.map(item => item.id));
-    const segmentKey = item => `${item.day}/${item.stream}/${item.segment}`;
-    const waiting = new Set(trashItems
-      .filter(item => item.kind === 'originals' && !chosen.has(item.id))
-      .map(segmentKey));
-    const taking = items.filter(item => item.kind === 'segment' && waiting.has(segmentKey(item))).length;
-    if (taking > 0) paragraphs.push(taking === 1 ? TRASH_COPY.originalsGoOne : TRASH_COPY.originalsGoMany);
     // An import erased now takes its segments waiting in the trash on their
     // own; a selection holding those already lists them.
     // A stretch's imports taken whole are picked with it.
@@ -17019,23 +17011,47 @@ async function askTrashReplace(items, opener) {
   await openTrashConfirm('replace', items, at || document.getElementById('trashHeading'));
 }
 
+// What the open confirm asked about originals waiting in the trash, if it did.
+let trashOriginals = null;
+
+function dropTrashOriginals() {
+  trashOriginals?.drop();
+  trashOriginals = null;
+}
+
+// Recordings erased now can take originals waiting in the trash on their own, or
+// leave them there: the journal says which.
+const TRASH_HOLDS_RECORDINGS = new Set(['segment', 'import', 'stretch']);
+
 async function openTrashConfirm(act, items, trigger) {
   const turn = trashConfirmTurn += 1;
   const copy = trashConfirmCopy(act, items);
+  const modal = document.getElementById('trashConfirmModal');
+  const confirm = document.getElementById('trashConfirmErase');
+  let choice = null;
+  dropTrashOriginals();
+  const paint = () => {
+    confirm.disabled = Boolean(trashOriginals && !trashOriginals.ready);
+    window.BackupErase?.warn(choice, trashOriginals);
+    refreshModalFocusables(modal);
+  };
+  if (act === 'erase' && items.some(item => TRASH_HOLDS_RECORDINGS.has(item.kind))) {
+    trashOriginals = window.EraseOriginals.ask(`${TRASH_URL}/originals`, { ids: items.map(item => item.id) }, items.length, paint);
+  }
   document.getElementById('trashConfirmHeading').textContent = copy.title;
-  document.getElementById('trashConfirmBody').replaceChildren(...copy.paragraphs.map(text => removalEl('p', '', text)));
+  const [first, ...rest] = copy.paragraphs.map(text => removalEl('p', '', text));
+  document.getElementById('trashConfirmBody').replaceChildren(first, ...(trashOriginals ? [trashOriginals.node] : []), ...rest);
   // The choice sits where the thing becomes unrecoverable: erase now and empty.
-  const choice = act !== 'replace' && window.BackupErase ? await window.BackupErase.row(items.length) : null;
+  choice = act !== 'replace' && window.BackupErase ? await window.BackupErase.row(items.length) : null;
   if (ctx.disposed || turn !== trashConfirmTurn) return;
   document.getElementById('trashConfirmChoice').replaceChildren(...(choice ? [choice] : []));
-  const confirm = document.getElementById('trashConfirmErase');
   confirm.textContent = copy.confirm;
   confirm.className = act === 'replace' ? 'trash-danger-outline' : 'cleanup-confirm-btn';
   const cancel = document.getElementById('trashConfirmCancel');
   if (cancel) cancel.textContent = copy.cancel || TRASH_COPY.cancel;
   const replacing = items.filter(trashReplacesAny).map(item => item.id);
   trashConfirmed = (opener) => runTrashAct(act === 'replace' ? 'recover' : act, items, choice, opener, replacing);
-  const modal = document.getElementById('trashConfirmModal');
+  paint();
   modal.style.display = 'block';
   modal._openAccessible(trigger);
 }
@@ -17044,6 +17060,7 @@ async function openTrashConfirm(act, items, trigger) {
 // so it lands now rather than at the modal layer's next frame.
 function closeTrashConfirm() {
   trashConfirmed = null;
+  dropTrashOriginals();
   const modal = document.getElementById('trashConfirmModal');
   modal._closeAccessible();
   window.ConveyModalLayer?.reconcile?.({ restore: false });
@@ -17097,6 +17114,10 @@ function setupTrash() {
   });
   byId('trashConfirmModal').addEventListener('click', (event) => {
     if (event.target === byId('trashConfirmModal')) closeTrashConfirm();
+  });
+  // Escape closes it as every dialog here does, without closeTrashConfirm.
+  byId('trashConfirmModal').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') dropTrashOriginals();
   });
   byId('trashEraseAfterDays').addEventListener('change', (event) => saveTrashDays(event.currentTarget));
   const B = TRASH_COPY.backups;

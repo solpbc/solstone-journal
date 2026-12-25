@@ -1041,6 +1041,29 @@ pub async fn erase(locale: &'static str, journal_root: PathBuf, body: Bytes) -> 
     .await
 }
 
+/// What erasing the selected items now does with originals of theirs that wait
+/// in the trash on their own, for its confirmation. One that has left the trash
+/// since isn't erased, and says nothing. Reads only.
+pub async fn originals(locale: &'static str, journal_root: PathBuf, body: Bytes) -> Response {
+    let Some(ids) = parse(&body).and_then(|selection| selection.ids) else {
+        return unreadable_selection(locale);
+    };
+    match tokio::task::spawn_blocking(move || {
+        let mut erasing = Vec::new();
+        for id in &ids {
+            let items = items_of(&journal_root, id)?;
+            erasing.extend(items.into_iter().map(|item| item.id));
+        }
+        solstone_core_trash::originals_within(&journal_root, &erasing, || Ok(Vec::new()))
+    })
+    .await
+    {
+        Ok(Ok(originals)) => json_response(json!(originals)),
+        Ok(Err(error)) => unreadable(locale, error.cause()),
+        Err(error) => unreadable(locale, error.to_string()),
+    }
+}
+
 /// Erase one row: a stretch whole, as one act, or one item.
 fn erase_one(
     root: &Path,
@@ -1672,6 +1695,110 @@ mod tests {
         .await;
         assert_eq!(body["done"], json!([second]));
         assert!(solstone_core_trash::list(root.path()).unwrap().is_empty());
+    }
+
+    /// What waits on its own of a row's recordings, told for the rows an erase
+    /// would take: one, a whole stretch by its id, or one that has gone.
+    #[tokio::test]
+    async fn the_confirm_is_told_what_happens_to_a_rows_originals() {
+        let root = journal();
+        let root = root.path();
+        let ask = async |ids: &[&str]| {
+            let body = json!({ "ids": ids }).to_string();
+            call(
+                root,
+                Method::POST,
+                "/app/settings/api/trash/originals",
+                &body,
+            )
+            .await
+        };
+        let told =
+            |goes: bool, stays: bool| (StatusCode::OK, json!({"goes": goes, "stays": stays}));
+        let original = trash_original(root);
+        let stretch = trash_stretch(root);
+        assert_eq!(ask(&[&stretch]).await, told(false, true));
+        assert_eq!(ask(&[&stretch, &original]).await, told(false, false));
+        assert_eq!(ask(&["20260731-gone"]).await, told(false, false));
+
+        fs::write(root.join(format!(".trash/{original}/item.json")), b"{").unwrap();
+        let (status, said) = ask(&[&stretch]).await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{said}");
+        assert!(
+            said["detail"].as_str().unwrap().contains(&original),
+            "{said}"
+        );
+        // Nor for one that can't be read itself.
+        assert_eq!(ask(&[&original]).await.0, StatusCode::INTERNAL_SERVER_ERROR);
+        let (status, _) = call(root, Method::POST, "/app/settings/api/trash/originals", "").await;
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+
+    /// A file retention released from the 9:00 segment, settled in the trash.
+    fn release_original(root: &Path) -> String {
+        let path = format!("{SEGMENT}/released.flac");
+        fs::write(root.join(&path), b"raw").unwrap();
+        let kind = solstone_core_retention::original_trash::Originals;
+        let linked = solstone_core_trash::detach_linked(
+            root,
+            &kind,
+            Unit::Originals {
+                day: "20260731".into(),
+                stream: "field".into(),
+                segment: "090000_300".into(),
+                files: vec!["released.flac".into()],
+            },
+            Action::OriginalsRelease,
+            page_surface(None),
+            vec![path.clone()],
+            &[],
+            None,
+        )
+        .unwrap();
+        fs::remove_file(root.join(path)).unwrap();
+        let settled = solstone_core_trash::finish_linked(root, &kind, linked).unwrap();
+        settled.unwrap().id
+    }
+
+    /// What the erase then does with each original is what its confirm was
+    /// told, for a segment and for a whole stretch, and only what goes leaves
+    /// the backups.
+    #[tokio::test]
+    async fn an_erase_does_what_its_confirm_was_told() {
+        for (released, damaged) in [(false, false), (true, false), (false, true), (true, true)] {
+            for (whole, backups) in [(false, false), (false, true), (true, false), (true, true)] {
+                let dir = journal();
+                let root = dir.path();
+                fs::create_dir_all(root.join("config")).unwrap();
+                fs::write(
+                    root.join("config/journal.json"),
+                    json!({"backup": {"enabled": true}}).to_string(),
+                )
+                .unwrap();
+                fs::write(root.join(SEGMENT).join("audio.jsonl"), b"{}\n").unwrap();
+                let goes = released.then(|| release_original(root));
+                let stays = damaged.then(|| trash_original(root));
+                let id = if whole {
+                    trash_stretch(root)
+                } else {
+                    trash_one(root)
+                };
+                let told = post(root, "originals", json!({"ids": [id]})).await;
+                assert_eq!(told, json!({"goes": released, "stays": damaged}));
+                let answer = post(root, "erase", json!({"ids": [id], "backups": backups})).await;
+                assert_eq!(answer["failed"], json!([]), "{answer}");
+                let left = solstone_core_trash::list(root).unwrap();
+                assert_eq!(left.len(), usize::from(damaged), "{answer}");
+                assert_eq!(solstone_core_trash::unfinished(root).unwrap(), 0);
+                let waits = |id: &String| solstone_core_trash::item(root, id).unwrap().is_some();
+                let leaves_backups = |id: &String| {
+                    let (entries, _) = solstone_core_trash::backup_erase::pending(root);
+                    entries.iter().any(|entry| entry.id == *id)
+                };
+                assert!(goes.is_none_or(|id| !waits(&id) && leaves_backups(&id) == backups));
+                assert!(stays.is_none_or(|id| waits(&id) && !leaves_backups(&id)));
+            }
+        }
     }
 
     #[tokio::test]

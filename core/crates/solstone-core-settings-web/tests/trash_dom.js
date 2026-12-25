@@ -27,12 +27,16 @@ class El {
   addEventListener(name, fn) { this.listeners[name] = fn; }
   fire(name, event = {}) { return this.listeners[name]({ currentTarget: this, target: this, ...event }); }
   focus() { document.activeElement = this; }
+  scrollIntoView() {}
   setAttribute(name, value) { (this.attributes ||= {})[name] = String(value); }
   getAttribute(name) { return this.attributes && name in this.attributes ? this.attributes[name] : null; }
   removeAttribute(name) { if (this.attributes) delete this.attributes[name]; }
   hasAttribute(name) { return Boolean(this.attributes && name in this.attributes); }
   get tagName() { return this.tag.toUpperCase(); }
   contains(node) { return node === this || this.children.some((child) => child.contains && child.contains(node)); }
+  // What the shell draws where a check fails: its one button.
+  set innerHTML(drawn) { const again = new El('button'); again.className = drawn; this.children = [again]; this._text = ''; }
+  querySelector(cls) { return this.all(cls.slice(cls.lastIndexOf('.') + 1))[0] || null; }
   all(cls) { const out = []; for (const child of this.children) { if (child.className === cls) out.push(child); if (child.all) out.push(...child.all(cls)); } return out; }
 }
 const ids = ['section-trash', 'trashBar', 'trashBarIdle', 'trashBarSome', 'trashCount', 'trashSelectAll', 'trashSelectAllLabel', 'trashEmptyBtn', 'trashRecoverBtn', 'trashEraseBtn', 'trashResult', 'trashList', 'trashEraseAfterDays', 'trashHeading', 'trashConfirmHeading', 'trashConfirmBody', 'trashConfirmCancel', 'trashConfirmErase', 'trashConfirmModal', 'trashConfirmChoice', 'trashBackupsField', 'trashBackupsLine', 'trashBackupsWayOut', 'trashLeft', 'trashBackupsSetting', 'trashBackupsNote', 'trashBackupsSettingLabel', 'trashBackupsMoreSummary', 'trashBackupsMoreList'];
@@ -59,6 +63,11 @@ const document = {
 
 let answers = {};
 const calls = [];
+// What a confirm asks about originals waiting in the trash, kept apart from the
+// acts. None wait unless a test says so.
+const originalsAsked = [];
+let originalsSignal = null;
+let originalsAnswer = () => ({ goes: false, stays: false });
 const statuses = [];
 const saves = [];
 const window = {
@@ -79,14 +88,23 @@ const window = {
   },
   SolWrites: { unsettledText: (state) => (state === 'unconfirmed' ? 'UNSETTLED' : '') },
   readOutcome: (error) => (error.status ? 'failed' : 'transient'),
+  SurfaceState: { error: () => 'surface-state-retry' },
   apiJson: async (url, options) => {
+    if (url === '/app/settings/api/trash/originals') {
+      originalsAsked.push(JSON.parse(options.body));
+      originalsSignal = options.signal;
+      return originalsAnswer();
+    }
     calls.push({ url, options });
     const answer = answers[url];
     if (answer instanceof Error) throw answer;
     return typeof answer === 'function' ? answer() : answer;
   },
 };
+let focusables = 0;
 const sandbox = {
+  AbortController,
+  refreshModalFocusables: () => { focusables += 1; },
   window, document, Intl, Date, Set, Number, JSON, Object, Array, console,
   removalEl: (tag, cls, text) => { const el = new El(tag); el.className = cls || ''; if (text != null) el.textContent = text; return el; },
   removalDay: (key) => key,
@@ -111,6 +129,14 @@ const sandbox = {
 sandbox.settingsPage = document;
 vm.createContext(sandbox);
 loadWindowCatalog(sandbox);
+// The shell's own check of what waits in the trash, and its backups choice.
+const shell = fs.readFileSync(path.join(crateDir, '..', 'solstone-core-convey-shell', 'assets', 'static', 'app.js'), 'utf8');
+const shellPiece = (opening, closing) => {
+  const at = shell.indexOf(opening);
+  assert.ok(at >= 0, opening);
+  return shell.slice(at, shell.indexOf(closing, at) + closing.length);
+};
+vm.runInContext(`{ ${shellPiece('function reportingEnabled(', '\n}\n')} ${shellPiece('window.EraseOriginals = {', '\n};\n')} }`, sandbox);
 // The landings go through settings' one landing, as the page has it.
 const land = html.slice(html.indexOf('function settingsLand('), html.indexOf('function settingsHeld('));
 assert.ok(land.includes('SolFocus.refocus'), 'the settings landing is sliced');
@@ -568,6 +594,130 @@ for (const lang of ['de', 'en']) {
     assert.deepStrictEqual(K('erase', [orig('a'), orig('b')]).paragraphs, [C.bodyMany, C.originalsStaysMany]);
     assert.deepStrictEqual(K('erase', [orig('a'), seg('b')]).paragraphs, [C.bodyMany, C.madeMany, C.originalsStaysMany], 'after the line the other kinds take');
     assert.deepStrictEqual(K('erase', [orig('a'), ent('b')]).paragraphs, [C.bodyMany, C.mentionsMany, C.originalsStaysMany]);
+  }
+
+  // Erasing a recording says what happens to its originals waiting in the trash,
+  // once the journal has said, and nothing is erased before that.
+  cases += 1;
+  {
+    const O = window.EraseOriginals.COPY;
+    const close = () => byId.trashConfirmCancel.fire('click');
+    const body = () => byId.trashConfirmBody.children
+      .flatMap((part) => (part.className === 'erase-originals' ? part.children : [part])).map((part) => part.textContent);
+    const erase = byId.trashConfirmErase;
+    const held = [];
+    originalsAnswer = () => new Promise((resolve, reject) => { held.push({ resolve, reject }); });
+    const answer = async (at, reply) => { if (reply instanceof Error) held[at].reject(reply); else held[at].resolve(reply); await flush(); await flush(); };
+    const open = async (items) => {
+      answers['/app/settings/api/trash'] = { erase_after_days: 7, items };
+      await api.loadTrash();
+      byId.trashSelectAll.fire('change');
+      held.length = originalsAsked.length = calls.length = 0;
+      byId.trashEraseBtn.fire('click');
+      await flush();
+    };
+    const entity = { id: 'e', kind: 'entity', name: 'e', erase_at: LATER, bytes: 1, replaces: false };
+    for (const [items, one, rest] of [[[seg('a')], true, [C.madeOne]], [[seg('a'), imp('i')], false, [C.madeMany]]]) {
+      for (const [goes, stays] of [[false, false], [true, false], [false, true], [true, true]]) {
+        await open(items);
+        const first = one ? C.bodyOne : C.bodyMany;
+        assert.deepStrictEqual(body(), [first, O.checking, ...rest]);
+        assert.ok(erase.disabled && !byId.trashConfirmCancel.disabled, 'erase now waits, and cancel does not');
+        const seen = focusables;
+        await answer(0, { goes, stays });
+        assert.deepStrictEqual(body(), [first, ...(goes ? [one ? O.goesOne : O.goesMany] : []), ...(stays ? [O.stays] : []), ...rest]);
+        assert.ok(!erase.disabled && focusables > seen, 'the button can be reached again');
+        answers['/app/settings/api/trash/erase'] = { done: items.map((item) => item.id), failed: [] };
+        erase.fire('click');
+        await flush();
+        const sent = JSON.parse(calls.find((call) => call.url === '/app/settings/api/trash/erase').options.body);
+        assert.deepStrictEqual(originalsAsked, [{ ids: sent.ids }], 'asked once, of what is sent');
+        await flush();
+      }
+    }
+
+    // No answer: still off, with another try and a way out.
+    await open([seg('a')]);
+    for (const [turn, reply] of [new Error('down'), {}].entries()) {
+      await answer(turn, reply);
+      const again = byId.trashConfirmBody.children[1].children[0];
+      assert.strictEqual(again.className, 'surface-state-retry');
+      assert.ok(erase.disabled && !byId.trashConfirmCancel.disabled);
+      again.fire('click');
+      await flush();
+      assert.deepStrictEqual(body(), [C.bodyOne, O.checking, C.madeOne]);
+    }
+    await answer(2, { goes: false, stays: true });
+    assert.deepStrictEqual(body(), [C.bodyOne, O.stays, C.madeOne]);
+    assert.ok(!erase.disabled);
+    close();
+
+    // An answer is only for the confirm that asked, whichever comes first.
+    await open([seg('a')]);
+    const [earlier] = held;
+    assert.ok(!originalsSignal.aborted);
+    close();
+    assert.ok(originalsSignal.aborted, 'closing it gives up the question');
+    await open([seg('a'), seg('b')]);
+    earlier.resolve({ goes: true, stays: true });
+    await flush(); await flush();
+    assert.deepStrictEqual(body(), [C.bodyMany, O.checking, C.madeMany]);
+    assert.ok(erase.disabled);
+    await answer(0, { goes: false, stays: false });
+    assert.ok(!erase.disabled);
+    close();
+
+    // Nothing else asks, even after one that is still waiting.
+    for (const items of [[mem('m')], [entity], [{ ...seg('o'), kind: 'originals', files: ['audio.flac'] }]]) {
+      await open([seg('a')]);
+      close();
+      await open(items);
+      assert.deepStrictEqual(originalsAsked, [], items[0].kind);
+      assert.ok(!erase.disabled, items[0].kind);
+      close();
+    }
+    for (const opener of [byId.trashEmptyBtn, byId.trashRecoverBtn]) {
+      await open([seg('a', { replaces: true, trashed_at: '2026-11-03T10:00:00Z' })]);
+      close();
+      originalsAsked.length = 0;
+      opener.fire('click');
+      await flush();
+      assert.strictEqual(modal.open, true);
+      assert.deepStrictEqual(originalsAsked, []);
+      assert.ok(!erase.disabled);
+      close();
+    }
+
+    // Ticked, the backups choice says it covers a damaged original's copies.
+    vm.runInContext(shellPiece('window.BackupErase = {', '\n};\n'), sandbox);
+    for (const setting of [true, false]) {
+      answers['/app/settings/api/trash/backups'] = { set_up: true, available: true, paused: false, setting };
+      window.BackupErase.forget();
+      for (const early of [true, false]) {
+        await open([seg('a')]);
+        if (early) await answer(0, { goes: true, stays: true });
+        await flush(); await flush();
+        const [row] = byId.trashConfirmChoice.children;
+        const { box, warning } = row._backupErase;
+        box.checked = !setting;
+        box.fire('change');
+        if (!early) await answer(0, { goes: true, stays: true });
+        assert.strictEqual(byId.trashConfirmChoice.children[0], row);
+        assert.strictEqual(warning.textContent, setting ? '' : O.backups);
+        box.checked = setting;
+        box.fire('change');
+        assert.strictEqual(warning.textContent, setting ? O.backups : '');
+        close();
+      }
+      await open([seg('a')]);
+      await answer(0, { goes: true, stays: false });
+      await flush();
+      assert.strictEqual(byId.trashConfirmChoice.children[0]._backupErase.warning.textContent, '');
+      close();
+    }
+    delete window.BackupErase;
+    delete answers['/app/settings/api/trash/backups'];
+    originalsAnswer = () => ({ goes: false, stays: false });
   }
 
   // A segment its import's file still holds: the row says where that import is,

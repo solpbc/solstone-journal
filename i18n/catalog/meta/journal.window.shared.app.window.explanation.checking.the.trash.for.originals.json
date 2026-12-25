@@ -1,0 +1,16 @@
+{
+  "description": "Status line in an erase confirmation, while the journal checks whether originals (recordings, photos or documents) from what is being erased are already in the trash. The erase button is off meanwhile.",
+  "context": "Journal window, shared by the memories and settings views' erase confirmations.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9ec3411bc4bd7c87c52f6d1d0497189699b719a4d964c4f0db73c77515760915",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

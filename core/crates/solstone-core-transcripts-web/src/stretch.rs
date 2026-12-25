@@ -125,11 +125,28 @@ pub(crate) async fn preview_stretch(
             "left_out": plan.left_out,
             "imports": plan.imports,
             "in_trash": plan.in_trash,
+            "in_trash_after_erase": plan.in_trash_after_erase,
         }))
         .into_response(),
         Ok(Err(why)) => refused(locale, why),
         Err(_) => stopped(locale),
     }
+}
+
+/// What erasing a stretch now does with originals of its recordings that wait
+/// in the trash, for its confirmation. Reads only.
+pub(crate) async fn stretch_originals(
+    selected_locale: Option<Extension<ResponseLocale>>,
+    State(state): State<Arc<AppState>>,
+    body: Bytes,
+) -> Response {
+    let locale = response_locale(selected_locale);
+    let (from, to, _, _) = match read_body(locale, &body) {
+        Ok(read) => read,
+        Err(response) => return response,
+    };
+    let root = state.journal_root.clone();
+    crate::delete::originals_answer(locale, move || stretch_trash::originals(&root, from, to)).await
 }
 
 /// Move a stretch of time to the trash as one thing, or erase it now.

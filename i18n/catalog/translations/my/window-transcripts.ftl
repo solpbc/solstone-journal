@@ -2945,8 +2945,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = ထည့်သွင်းခဲ့သည့် အရာများ
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = ထိုအချိန်က အမှိုက်ပုံးထဲ ရောက်နေပြီးသား အရာများသည် ၎င်းတို့၏ မူလရက်စွဲအတိုင်း ရှိနေသည်
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = ထိုအရာများကို ရွှေ့ရန် ဝင်လာပြီးသည့်အခါ ဤအချိန်ပိုင်းကို ထပ်ဖျက်ပါ။
 
 journal.window.transcripts.consent.stretch.copy.location.location = တည်နေရာ
@@ -3019,8 +3017,6 @@ journal.window.transcripts.consent.trash.copy.location.location = တည်န�
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = အခြားအပိုင်းများလည်း ထိုဖိုင်များမှ ရရှိထားသဖြင့် ထည့်သွင်းမှုမှ သိမ်းထားသည့် ဖိုင်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဖယ်ရှားရန် ထည့်သွင်းမှုကို ဖျက်ပါ။
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = အမှိုက်ပုံးထဲရှိ ၎င်းတို့၏ မူရင်းမီဒီယာများကိုလည်း အတူ အပြီးဖျက်မည်။
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = ထိုထည့်သွင်းမှုများမှ အမှိုက်ပုံးထဲရှိ အခြားအပိုင်း 1 ပိုင်းကိုလည်း အပြီးဖျက်မည်။
 
 journal.window.transcripts.consent.trash.copy.messages.message = မက်ဆေ့ချ်
@@ -3048,8 +3044,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = ထည့်သွင်းမှု၏ နောက်ဆုံးအပိုင်းဖြစ်သောကြောင့် သိမ်းထားသည့် ဖိုင်နှင့် ထည့်သွင်းမှု မှတ်တမ်းရှိ သက်ဆိုင်ရာ အတန်းကိုပါ အပြီးဖျက်မည်။
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = ထည့်သွင်းမှု၏ နောက်ဆုံးအပိုင်းဖြစ်သောကြောင့် သိမ်းထားသည့် ဖိုင်နှင့် ထည့်သွင်းမှု မှတ်တမ်းရှိ သက်ဆိုင်ရာ အတန်းကိုပါ အမှိုက်ပုံးသို့ ရွှေ့မည်။
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = အမှိုက်ပုံးထဲရှိ ၎င်း၏ မူရင်းမီဒီယာကိုလည်း အတူ အပြီးဖျက်မည်။
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = အခြားအပိုင်းများလည်း ထိုဖိုင်မှ ဆင်းသက်လာသဖြင့် ထည့်သွင်းမှု 1 ခုမှ သိမ်းထားသည့် ဖိုင်သည် သင့်ဂျာနယ်ထဲတွင် ဆက်ရှိနေမည်။ ဖယ်ရှားရန် ထည့်သွင်းမှု စာမျက်နှာတွင် ထိုထည့်သွင်းမှုကို ဖျက်ပါ။
 

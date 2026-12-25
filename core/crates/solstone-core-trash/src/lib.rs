@@ -109,6 +109,15 @@ mod linked;
     reason = "test code"
 )]
 mod needs_tests;
+#[cfg(test)]
+#[allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::disallowed_methods,
+    reason = "test code"
+)]
+mod originals_tests;
 pub use erasure_epoch::{ErasureEpoch, read_erasure_epoch};
 pub use linked::{Linked, detach_linked, finish_linked};
 
@@ -414,6 +423,15 @@ pub enum TrashError {
 }
 
 impl TrashError {
+    /// What went wrong, without the words about changing the trash: for
+    /// reading it.
+    pub fn cause(&self) -> String {
+        match self {
+            Self::Io(error) => error.clone(),
+            error => error.to_string(),
+        }
+    }
+
     pub fn message_for(&self, locale: &str) -> String {
         use TrashError as E;
         match self {
@@ -902,6 +920,13 @@ fn holds_needed(held: &str, needed: &str) -> bool {
     needed == held || needed.starts_with(&format!("{held}/"))
 }
 
+/// Whether `item` needs something at or below one of `held`.
+fn needs_any(item: &Item, held: &[String]) -> bool {
+    item.needs
+        .iter()
+        .any(|needed| held.iter().any(|held| holds_needed(held, needed)))
+}
+
 /// The erase date for `item`, never before any item still in the trash that
 /// needs what it holds: an import's record is erased with the last of its
 /// segments to be erased. Read under the trash's lock.
@@ -912,11 +937,7 @@ fn not_before_needing(journal: &Path, item: &Item) -> Result<String, TrashError>
         if other.id == item.id || other.state == State::Erasing {
             continue;
         }
-        let needs_it = other
-            .needs
-            .iter()
-            .any(|needed| item.paths.iter().any(|held| holds_needed(held, needed)));
-        if needs_it
+        if needs_any(&other, &item.paths)
             && let Some(theirs) = other.erase_at()
             && latest.is_none_or(|mine| theirs > mine)
         {
@@ -947,14 +968,100 @@ pub fn needing(journal: &Path, item: &Item) -> Result<Vec<Item>, TrashError> {
     Ok(all_items(journal)?
         .into_iter()
         .filter(|other| {
-            other.id != item.id
-                && other.state == State::Trashed
-                && other
-                    .needs
-                    .iter()
-                    .any(|needed| item.paths.iter().any(|held| holds_needed(held, needed)))
+            other.id != item.id && other.state == State::Trashed && needs_any(other, &item.paths)
         })
         .collect())
+}
+
+/// Whether every file of `item` lived inside one of `homes`.
+fn inside(item: &Item, homes: &[String]) -> bool {
+    !item.paths.is_empty()
+        && item.paths.iter().all(|path| {
+            homes
+                .iter()
+                .any(|home| path.starts_with(&format!("{home}/")))
+        })
+}
+
+/// Whether an erase of `homes` takes `item` with it: the originals released
+/// from a recording go with it, and anything else in the trash keeps its own
+/// date.
+fn goes_within(item: &Item, homes: &[String]) -> bool {
+    item.linked && inside(item, homes)
+}
+
+/// Whether original files that came from something being erased wait in the
+/// trash, by what the erase does with them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize)]
+pub struct OriginalsWithin {
+    /// Some are erased with it.
+    pub goes: bool,
+    /// Some stay until their own date, and can't be recovered once what they
+    /// came from is erased.
+    pub stays: bool,
+}
+
+/// What erasing `homes` now, and the items `erasing` names, does with the
+/// originals waiting in the trash, by the test the erase itself uses. An item
+/// it names is erased as itself, and isn't one of them. `homes` is asked only
+/// when something in the trash could count.
+///
+/// An error when that can't be told: a record that can't be read holds files
+/// of theirs, or an original of theirs is still moving. Reads only.
+pub fn originals_within(
+    journal: &Path,
+    erasing: &[String],
+    homes: impl FnOnce() -> Result<Vec<String>, TrashError>,
+) -> Result<OriginalsWithin, TrashError> {
+    let mut unread = Vec::new();
+    let items = items_read(journal, |id, error| {
+        unread.push((id.to_owned(), error));
+        Ok(())
+    })?;
+    let mut found = OriginalsWithin::default();
+    let waiting: Vec<&Item> = items
+        .iter()
+        .filter(|item| {
+            matches!(item.unit, Unit::Originals { .. })
+                && item.state != State::Erasing
+                && !erasing.contains(&item.id)
+        })
+        .collect();
+    if waiting.is_empty() && unread.is_empty() {
+        return Ok(found);
+    }
+    let mut homes = homes()?;
+    homes.extend(
+        items
+            .iter()
+            .filter(|item| erasing.contains(&item.id))
+            .flat_map(|item| item.paths.iter().cloned()),
+    );
+    // What needs something erased goes too, with the originals released from it.
+    let needing: Vec<String> = items
+        .iter()
+        .filter(|item| item.state == State::Trashed && needs_any(item, &homes))
+        .flat_map(|item| item.paths.iter().cloned())
+        .collect();
+    homes.extend(needing);
+    for (id, error) in unread {
+        for home in &homes {
+            if path_lexists(&trash_root(journal).join(files_rel(&id, home)))? {
+                return Err(error);
+            }
+        }
+    }
+    for item in waiting.into_iter().filter(|item| inside(item, &homes)) {
+        if item.state != State::Trashed {
+            return Err(TrashError::InFlight);
+        }
+        if goes_within(item, &homes) {
+            found.goes = true;
+        } else {
+            found.stays = true;
+        }
+    }
+    Ok(found)
 }
 
 /// A linked item whose every file lived inside the item just erased goes with
@@ -967,14 +1074,10 @@ fn erase_linked_within(journal: &Path, kinds: &[&dyn Kind], erased: &Item) {
     };
     let pending = erased.pending.clone();
     for other in items {
-        let inside = !other.paths.is_empty()
-            && other.paths.iter().all(|path| {
-                erased
-                    .paths
-                    .iter()
-                    .any(|home| path.starts_with(&format!("{home}/")))
-            });
-        if !other.linked || other.state != State::Trashed || other.id == erased.id || !inside {
+        if other.id == erased.id
+            || other.state != State::Trashed
+            || !goes_within(&other, &erased.paths)
+        {
             continue;
         }
         let backups = pending.as_ref().is_some_and(|pending| pending.backups);
@@ -2963,7 +3066,7 @@ fn read_item(journal: &Path, id: &str) -> Result<Option<Item>, TrashError> {
 }
 
 fn all_items(journal: &Path) -> Result<Vec<Item>, TrashError> {
-    items_read(journal, |error| {
+    items_read(journal, |_, error| {
         log::warn!("trash: {error}");
         Ok(())
     })
@@ -2971,14 +3074,14 @@ fn all_items(journal: &Path) -> Result<Vec<Item>, TrashError> {
 
 /// Every item, for a reader whose answer must not miss one.
 fn every_item(journal: &Path) -> Result<Vec<Item>, TrashError> {
-    items_read(journal, Err)
+    items_read(journal, |_, error| Err(error))
 }
 
 /// How many items have a record that can't be read. Nothing lists them, brings
 /// them back or erases them.
 pub fn unread_items(journal: &Path) -> Result<usize, TrashError> {
     let mut unread = 0;
-    items_read(journal, |_| {
+    items_read(journal, |_, _| {
         unread += 1;
         Ok(())
     })?;
@@ -2988,7 +3091,7 @@ pub fn unread_items(journal: &Path) -> Result<usize, TrashError> {
 /// Every item whose record can be read, and `unread` for each one that can't.
 fn items_read(
     journal: &Path,
-    mut unread: impl FnMut(TrashError) -> Result<(), TrashError>,
+    mut unread: impl FnMut(&str, TrashError) -> Result<(), TrashError>,
 ) -> Result<Vec<Item>, TrashError> {
     let dir = trash_root(journal);
     let listing = match std::fs::read_dir(&dir) {
@@ -3010,7 +3113,7 @@ fn items_read(
             // A folder with no record is a detach that stopped before its
             // record was published: nothing has moved into it.
             Ok(None) => {}
-            Err(error) => unread(error)?,
+            Err(error) => unread(&name, error)?,
         }
     }
     Ok(items)

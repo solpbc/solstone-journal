@@ -2939,8 +2939,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = 你导入的内容
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = 那段时间已经移到回收站的内容，仍按原定日期抹掉
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = 等这些内容处理完成后，再删除同一段时间，就能将它们移到回收站。
 
 journal.window.transcripts.consent.stretch.copy.location.location = 位置
@@ -3013,8 +3011,6 @@ journal.window.transcripts.consent.trash.copy.location.location = 位置
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = 对应导入保留的文件仍留在你的 journal 里，因为还有其他段来自这些文件。要移除它们，删除该导入。
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = 它们在回收站里的原始媒体会和它们一起被抹掉。
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = 那些导入在回收站里的另外一段也会一并被抹掉。
 
 journal.window.transcripts.consent.trash.copy.messages.message = 消息
@@ -3042,8 +3038,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = 这是该次导入的最后一段，因此该次导入保留的文件和这次导入的历史记录也会一并被抹掉。
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = 这是该次导入的最后一段，因此该次导入保留的文件和这次导入的历史记录也会一并移到回收站。
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = 它在回收站里的原始媒体会和它一起被抹掉。
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 1 次导入保留的文件仍留在你的 journal 里，因为还有其他段来自它。要移除它，在导入视图删除该导入。
 

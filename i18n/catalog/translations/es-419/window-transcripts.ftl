@@ -3492,8 +3492,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = cosas que importaste
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = lo de ese periodo que ya está en la papelera y conserva su fecha
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = para mover esos datos, vuelve a eliminar este tramo cuando estén listos.
 
 journal.window.transcripts.consent.stretch.copy.location.location = ubicación
@@ -3558,8 +3556,6 @@ journal.window.transcripts.consent.trash.copy.location.location = ubicación
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = los archivos que su importación conservó siguen en tu diario, porque otros segmentos todavía vienen de ellos. para quitarlos, elimina la importación.
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = su contenido multimedia original en la papelera se borra con ellos.
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = también se borra 1 segmento más de esas importaciones que está en la papelera.
 
 journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = si es el último segmento de su importación, la importación y cualquier archivo que conservó van a la papelera con él.
@@ -3583,8 +3579,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = es el último segmento de su importación, así que el archivo que conservó y su registro en tu historial de importación se borran con él.
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = es el último segmento de su importación, así que el archivo que conservó y su registro en tu historial de importación van a la papelera con él.
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = su contenido multimedia original en la papelera se borra con eso.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = el archivo que conservó 1 importación sigue en tu diario, porque otros segmentos todavía vienen de él. para quitarlo, elimina la importación en la vista de importaciones.
 

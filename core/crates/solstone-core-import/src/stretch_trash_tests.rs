@@ -451,6 +451,54 @@ fn a_running_import_is_left_out() {
     );
 }
 
+/// Erasing an import erases the segments waiting in the trash that need it, so
+/// what the plan says an erase leaves there is what it leaves.
+#[test]
+fn a_stretch_says_what_an_erase_leaves_in_the_trash() {
+    let own = seg("laptop", "152500_600");
+    let imported = seg("import.audio", "152500_300");
+    // What was deleted before, whether as a stretch of its own, and what an
+    // erase of the rest leaves of it.
+    for (before, as_stretch, left) in [
+        (vec![], false, vec![]),
+        (vec![&imported], false, vec![]),
+        (vec![&own], false, vec![&own]),
+        (vec![&own, &imported], false, vec![&own]),
+        // Another stretch needs the import, so this one leaves it.
+        (vec![&imported], true, vec![&imported]),
+    ] {
+        let temp = afternoon();
+        let root = temp.path();
+        if !before.contains(&&own) {
+            fs::remove_dir_all(root.join(&own)).unwrap();
+        }
+        let (from, to) = (at("2026-08-01T15:25"), at("2026-08-01T16:05"));
+        let waits = |rel: &String| {
+            !solstone_core_trash::holders(root, rel, "")
+                .unwrap()
+                .is_empty()
+        };
+        if as_stretch {
+            trash_with(root, from, at("2026-08-01T15:30"), web(), false, false)
+                .unwrap()
+                .unwrap();
+        } else {
+            for rel in &before {
+                trash_earlier(root, rel);
+            }
+        }
+        assert!(before.iter().all(|rel| waits(rel)));
+        let plan = plan(root, from, to).unwrap();
+        assert_eq!(plan.in_trash, !before.is_empty(), "{before:?}");
+        assert_eq!(plan.in_trash_after_erase, !left.is_empty(), "{before:?}");
+        trash_with(root, from, to, web(), true, false)
+            .unwrap()
+            .unwrap();
+        let after: Vec<&String> = before.into_iter().filter(|rel| waits(rel)).collect();
+        assert_eq!(after, left);
+    }
+}
+
 /// A folder that can't be opened could hold something from then: the stretch
 /// is refused, never shown as empty or without it.
 #[cfg(unix)]

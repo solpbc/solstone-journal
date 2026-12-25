@@ -2399,10 +2399,35 @@ window.BackupErase = {
     hint.className = 'backup-erase-choice-hint';
     hint.id = `${id}Hint`;
     hint.textContent = (many ? C.hintMany : C.hintOne) + (state.paused === true ? ` ${C.paused}` : '');
-    words.append(name, hint);
+    // Said as the box is ticked: see warn().
+    const warning = document.createElement('small');
+    warning.className = 'backup-erase-choice-hint backup-erase-choice-warning';
+    warning.setAttribute('role', 'status');
+    words.append(name, hint, warning);
     label.append(box, words);
-    label._backupErase = { box, paused: state.paused === true, many };
+    label._backupErase = { box, warning, paused: state.paused === true, many, changed: false, leads: false, originals: null };
+    box.addEventListener('change', () => {
+      label._backupErase.changed = true;
+      this.warn(label, label._backupErase.originals);
+    });
     return label;
+  },
+
+  /**
+   * What a row from row() adds, while it is ticked, about `originals`, the
+   * confirm's EraseOriginals question or null.
+   */
+  warn(row, originals) {
+    const held = row && row._backupErase;
+    if (!held) return;
+    held.originals = originals;
+    const text = (held.box.checked && originals?.warns) || '';
+    const appears = text && !held.warning.textContent;
+    held.warning.textContent = text;
+    // Ticked by the setting, the row can be out of sight below what the owner
+    // is reading, so the question says it too until they change the box.
+    if (held.leads) originals?.lead(held.box.checked && !held.changed);
+    if (appears && held.changed) held.warning.scrollIntoView({ block: 'nearest' });
   },
 
   /** Whether a row from row() is ticked; false for no row. */
@@ -2439,6 +2464,8 @@ window.BackupErase = {
     const row = await this.row(count);
     if (!row || container._backupEraseTurn !== turn || !container.isConnected) return;
     container._backupEraseRow = row;
+    if (row._backupErase) row._backupErase.leads = true;
+    this.warn(row, container._backupEraseOriginals);
     container.append(row);
   },
 
@@ -2448,6 +2475,15 @@ window.BackupErase = {
     container._backupEraseTurn = (container._backupEraseTurn || 0) + 1;
     if (container._backupEraseRow) container._backupEraseRow.remove();
     container._backupEraseRow = null;
+    container._backupEraseOriginals?.lead(false);
+    container._backupEraseOriginals = null;
+  },
+
+  /** warn(), for the row `container` holds or is about to. */
+  warnIn(container, originals) {
+    if (!container) return;
+    container._backupEraseOriginals = originals;
+    this.warn(container._backupEraseRow, originals);
   },
 
   /** Whether the row `container` holds is ticked. */
@@ -2463,6 +2499,120 @@ window.BackupErase = {
   /** Forget the cached state, after a change to backup or the setting. */
   forget() {
     this._state = null;
+  },
+};
+
+// Original files already in the trash, for a confirm erasing what they came
+// from: some are erased with it and some stay. The journal says which, asked
+// for exactly what the confirm would erase, and the erase waits for its answer.
+window.EraseOriginals = {
+  COPY: {
+    checking: window.JournalI18n.render('journal.window.shared.app.window.explanation.checking.the.trash.for.originals'),
+    failed: window.JournalI18n.render('journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for'),
+    goesOne: window.JournalI18n.render('journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash'),
+    goesMany: window.JournalI18n.render('journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.in.the.trash'),
+    stays: window.JournalI18n.render('journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash'),
+    backups: window.JournalI18n.render('journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes'),
+    help: window.JournalI18n.render('journal.window.health.link.label.get.help'),
+  },
+
+  /**
+   * Ask `url` about `body`, for a confirm erasing `count` things. Returns the
+   * question: `node`, its place in the confirm, which it keeps up to date;
+   * `ready`, whether the erase can go; `failed`; `warns`, what the backups
+   * choice adds; lead(), whether `node` says that too; again(), to ask once
+   * more; and drop(), when the confirm closes or asks another. `changed` is
+   * called as any of these change.
+   */
+  ask(url, body, count, changed = () => {}) {
+    const C = this.COPY;
+    const node = document.createElement('div');
+    node.className = 'erase-originals';
+    node.setAttribute('role', 'status');
+    node.tabIndex = -1;
+    // The request out now. One that is no longer the latest says nothing.
+    let request = null;
+    let ahead = null;
+    const line = (text) => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      return p;
+    };
+    // What it says next can take the button the owner was on.
+    const show = (...nodes) => {
+      const held = node.contains(document.activeElement);
+      node.replaceChildren(...nodes);
+      ahead = null;
+      if (held) node.focus();
+    };
+    const question = {
+      node,
+      ready: false,
+      failed: false,
+      warns: '',
+      async again() {
+        request?.abort();
+        const asked = request = new AbortController();
+        Object.assign(question, { ready: false, failed: false, warns: '' });
+        show(line(C.checking));
+        changed();
+        try {
+          const answer = await window.apiJson(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: asked.signal,
+            // It changes nothing, so it can be given up on as a read is.
+            bounds: window.READ_BOUNDS?.read,
+          });
+          if (typeof answer?.goes !== 'boolean' || typeof answer?.stays !== 'boolean') throw new Error('no answer about the originals');
+          if (asked !== request) return;
+          question.ready = true;
+          question.warns = answer.stays ? C.backups : '';
+          show(
+            ...(answer.goes ? [line(count === 1 ? C.goesOne : C.goesMany)] : []),
+            ...(answer.stays ? [line(C.stays)] : []),
+          );
+        } catch (error) {
+          if (asked !== request) return;
+          question.failed = true;
+          show();
+          node.innerHTML = window.SurfaceState.error({
+            heading: C.failed,
+            headingLevel: 'h4',
+            retry: true,
+            detail: error?.serverMessage !== undefined ? error : { rawDetail: error?.message, timestamp: Date.now() },
+            // With reports off, help is still one press away.
+            secondary: reportingEnabled() ? null : { label: C.help, href: 'https://support.solstone.app/' },
+          });
+          // `node` already says what changes in it.
+          node.querySelector('[role="alert"]')?.removeAttribute('role');
+          node.querySelector('.surface-state-retry').addEventListener('click', () => question.again());
+          const help = node.querySelector('a.surface-state-secondary');
+          if (help) {
+            help.target = '_blank';
+            help.rel = 'noopener noreferrer';
+            help.setAttribute('data-solstone-outside', '');
+          }
+        }
+        changed();
+      },
+      lead(on) {
+        const says = Boolean(on && question.warns);
+        if (says === Boolean(ahead)) return;
+        ahead?.remove();
+        ahead = says ? line(question.warns) : null;
+        if (!ahead) return;
+        node.append(ahead);
+        ahead.scrollIntoView({ block: 'nearest' });
+      },
+      drop() {
+        request?.abort();
+        request = null;
+      },
+    };
+    question.again();
+    return question;
   },
 };
 

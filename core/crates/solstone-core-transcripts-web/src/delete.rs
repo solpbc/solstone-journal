@@ -29,7 +29,7 @@ use solstone_core_removals::{Action, Page, Surface, Unit};
 use solstone_core_retention::Target;
 use solstone_core_retention::recording_trash::Recordings;
 use solstone_core_retention::tombstone::TOMBSTONE_NAME;
-use solstone_core_trash::TrashError;
+use solstone_core_trash::{OriginalsWithin, TrashError};
 
 use crate::day::valid_day;
 use crate::{AppState, legacy_error_response};
@@ -193,6 +193,63 @@ struct SetSegment {
     key: String,
 }
 
+impl SetSegment {
+    /// Its journal-relative path.
+    fn rel(&self) -> String {
+        solstone_core_retention::layout::segment_rel(&self.day, &self.stream, &self.key)
+    }
+}
+
+/// Whether `segments` name a set one request may ask for.
+fn is_set(segments: &[SetSegment]) -> bool {
+    !segments.is_empty()
+        && segments.len() <= SET_LIMIT
+        && segments.iter().all(|segment| {
+            valid_day(&segment.day) && valid_stream(&segment.stream) && is_segment_key(&segment.key)
+        })
+}
+
+/// The segments a set delete from `page` takes, each once, and those that
+/// aren't there to take.
+fn there(root: &Path, page: Page, segments: Vec<SetSegment>) -> (Vec<SetSegment>, Vec<SetSegment>) {
+    let mut seen = Vec::new();
+    for segment in segments {
+        if !seen.contains(&segment) {
+            seen.push(segment);
+        }
+    }
+    seen.into_iter().partition(|segment| {
+        let dir = crate::segment_media::physical_segment_dir(
+            root,
+            &segment.day,
+            &segment.stream,
+            &segment.key,
+        );
+        page_of(&segment.stream) == page && dir.is_dir() && !is_tombstone_only(&dir)
+    })
+}
+
+/// A segment as the thing a delete from `page` moves.
+fn chosen(page: Page, segment: &SetSegment) -> solstone_core_trash::Chosen {
+    let unit = if page == Page::Agents {
+        Unit::Memory {
+            day: segment.day.clone(),
+            segment: segment.key.clone(),
+        }
+    } else {
+        Unit::Segment {
+            day: segment.day.clone(),
+            stream: segment.stream.clone(),
+            segment: segment.key.clone(),
+        }
+    };
+    solstone_core_trash::Chosen {
+        unit,
+        paths: vec![segment.rel()],
+        label: None,
+    }
+}
+
 /// Move a set of segments to the trash under one confirmation, each as its
 /// own thing. One refused never stops the rest; a stop part-way through
 /// finishes when the journal starts again.
@@ -217,14 +274,7 @@ pub(crate) async fn delete_segments(
             StatusCode::BAD_REQUEST,
         );
     };
-    if request.segments.is_empty()
-        || request.segments.len() > SET_LIMIT
-        || request.segments.iter().any(|segment| {
-            !valid_day(&segment.day)
-                || !valid_stream(&segment.stream)
-                || !is_segment_key(&segment.key)
-        })
-    {
+    if !is_set(&request.segments) {
         return invalid_segment(
             locale,
             text(
@@ -240,8 +290,6 @@ pub(crate) async fn delete_segments(
         .map(str::to_owned);
     let root = state.journal_root.clone();
     let outcome = tokio::task::spawn_blocking(move || {
-        let mut seen = Vec::new();
-        let mut failed = Vec::new();
         // One set is one page's: memories from the agents page, recordings
         // from the transcripts page.
         let page = request
@@ -254,48 +302,12 @@ pub(crate) async fn delete_segments(
         } else {
             Action::SegmentDelete
         };
-        let mut chosen = Vec::new();
-        let mut order = Vec::new();
-        for segment in request.segments {
-            if seen.contains(&segment) {
-                continue;
-            }
-            seen.push(segment.clone());
-            let dir = crate::segment_media::physical_segment_dir(
-                &root,
-                &segment.day,
-                &segment.stream,
-                &segment.key,
-            );
-            if page_of(&segment.stream) != page || !dir.is_dir() || is_tombstone_only(&dir) {
-                failed.push(
-                    json!({"segment": segment, "key": "other", "reason": set_missing(locale)}),
-                );
-                continue;
-            }
-            let unit = if page == Page::Agents {
-                Unit::Memory {
-                    day: segment.day.clone(),
-                    segment: segment.key.clone(),
-                }
-            } else {
-                Unit::Segment {
-                    day: segment.day.clone(),
-                    stream: segment.stream.clone(),
-                    segment: segment.key.clone(),
-                }
-            };
-            chosen.push(solstone_core_trash::Chosen {
-                unit,
-                paths: vec![solstone_core_retention::layout::segment_rel(
-                    &segment.day,
-                    &segment.stream,
-                    &segment.key,
-                )],
-                label: None,
-            });
-            order.push(segment);
-        }
+        let (order, missing) = there(&root, page, request.segments);
+        let mut failed: Vec<serde_json::Value> = missing
+            .into_iter()
+            .map(|segment| json!({"segment": segment, "key": "other", "reason": set_missing(locale)}))
+            .collect();
+        let chosen: Vec<_> = order.iter().map(|segment| chosen(page, segment)).collect();
         let mut done = Vec::new();
         if !chosen.is_empty() {
             // An import whose every remaining segment is in the set goes whole,
@@ -387,14 +399,7 @@ pub(crate) async fn preview_imports(
             StatusCode::BAD_REQUEST,
         );
     };
-    if request.segments.is_empty()
-        || request.segments.len() > SET_LIMIT
-        || request.segments.iter().any(|segment| {
-            !valid_day(&segment.day)
-                || !valid_stream(&segment.stream)
-                || !is_segment_key(&segment.key)
-        })
-    {
+    if !is_set(&request.segments) {
         return invalid_segment(
             locale,
             text(
@@ -406,17 +411,7 @@ pub(crate) async fn preview_imports(
     }
     let root = state.journal_root.clone();
     let outcome = tokio::task::spawn_blocking(move || {
-        let paths: Vec<String> = request
-            .segments
-            .iter()
-            .map(|segment| {
-                solstone_core_retention::layout::segment_rel(
-                    &segment.day,
-                    &segment.stream,
-                    &segment.key,
-                )
-            })
-            .collect();
+        let paths: Vec<String> = request.segments.iter().map(SetSegment::rel).collect();
         let imports=solstone_core_import::segment_trash::preview(&root, &paths);
         let mut response=json!({"imports":imports});
         let mut items=Vec::new();
@@ -452,6 +447,64 @@ pub(crate) async fn preview_imports(
             StatusCode::INTERNAL_SERVER_ERROR,
         ),
     }
+}
+
+/// What erasing these segments now does with originals of theirs that wait in
+/// the trash, for the delete dialog. Reads only.
+pub(crate) async fn segments_originals(
+    selected_locale: Option<Extension<ResponseLocale>>,
+    State(state): State<Arc<AppState>>,
+    body: Bytes,
+) -> Response {
+    let locale = response_locale(selected_locale);
+    let segments = match serde_json::from_slice::<PreviewBody>(&body) {
+        Ok(request) if is_set(&request.segments) => request.segments,
+        _ => {
+            return invalid_segment(
+                locale,
+                text(
+                    locale,
+                    "journal.window.transcripts.response.detail.invalid.segment.in.the.set",
+                ),
+                StatusCode::BAD_REQUEST,
+            );
+        }
+    };
+    let root = state.journal_root.clone();
+    originals_answer(locale, move || {
+        let page = segments
+            .first()
+            .map_or(Page::Transcripts, |segment| page_of(&segment.stream));
+        let (order, _) = there(&root, page, segments);
+        let chosen = order.iter().map(|segment| chosen(page, segment)).collect();
+        solstone_core_import::segment_trash::originals(&root, chosen)
+    })
+    .await
+}
+
+/// Answer what an erase does with originals waiting in the trash, or why that
+/// can't be told: the dialog keeps the erase off until it can.
+pub(crate) async fn originals_answer(
+    locale: &str,
+    read: impl FnOnce() -> Result<OriginalsWithin, TrashError> + Send + 'static,
+) -> Response {
+    let detail = match tokio::task::spawn_blocking(read).await {
+        Ok(Ok(originals)) => return Json(originals).into_response(),
+        Ok(Err(error)) => error.cause(),
+        Err(_) => text(
+            locale,
+            "journal.window.transcripts.response.detail.the.preview.task.stopped",
+        ),
+    };
+    legacy_error_response(
+        "originals_unchecked",
+        text(
+            locale,
+            "journal.window.transcripts.response.error.your.journal.couldn.t.read.what",
+        ),
+        detail,
+        StatusCode::INTERNAL_SERVER_ERROR,
+    )
 }
 
 /// Why one segment of a set didn't move, in words the owner can read.

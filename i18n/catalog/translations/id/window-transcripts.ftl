@@ -1858,8 +1858,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = item yang Anda impor
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = apa pun dari waktu itu yang sudah ada di tong sampah, yang tetap mengikuti tanggalnya sendiri
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = untuk memindahkan itu, hapus periode waktu ini lagi setelah semuanya selesai.
 
 journal.window.transcripts.consent.stretch.copy.location.location = lokasi
@@ -1932,8 +1930,6 @@ journal.window.transcripts.consent.trash.copy.location.location = lokasi
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = file yang disimpan impornya tetap berada di jurnal Anda, karena segmen lain masih berasal darinya. untuk menghapusnya, hapus impor tersebut.
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = media asli item-item tersebut di tong sampah ikut dihapus permanen.
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = 1 segmen lain dari impor tersebut di tong sampah ikut dihapus permanen.
 
 journal.window.transcripts.consent.trash.copy.messages.message = pesan
@@ -1961,8 +1957,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = ini segmen terakhir dari impornya, jadi file yang disimpannya dan barisnya di riwayat impor Anda ikut dihapus permanen.
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = ini segmen terakhir dari impornya, jadi file yang disimpannya dan barisnya di riwayat impor Anda ikut dipindahkan ke tong sampah.
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = media aslinya di tong sampah ikut dihapus permanen.
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = file yang disimpan 1 impor tetap berada di jurnal Anda, karena segmen lain masih berasal darinya. untuk menghapusnya, hapus impor di tampilan impor.
 

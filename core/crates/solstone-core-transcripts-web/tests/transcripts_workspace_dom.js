@@ -932,7 +932,7 @@ async function createEnvironment(
       serverMessageFrom: (error) => error?.serverMessage || '',
       loading: () => '<div class="surface-state surface-state--loading"></div>',
       empty: (opts = {}) => `<div class="surface-state surface-state--empty"><h2 class="surface-state-heading">${opts.heading || ''}</h2><p class="surface-state-desc">${opts.desc || ''}</p>${opts.action ? `<div class="surface-state-action">${opts.action}</div>` : ''}</div>`,
-      error: ({ retry } = {}) => `<div class="surface-state surface-state--error">${retry ? '<button class="surface-state-retry"></button>' : ''}</div>`,
+      error: ({ retry } = {}) => `<div class="surface-state surface-state--error" role="alert">${retry ? '<button class="surface-state-retry"></button>' : ''}</div>`,
     },
     JournalFormat: options.journalFormat || {
       stream: (s) => String(s ?? ''),
@@ -979,6 +979,7 @@ async function createEnvironment(
   const pendingLocationGets = [];
 
   const posts = [];
+  const originalsAsked = [];
   const requested = [];
   const mockFetch = (url, fetchOpts = {}) => {
     const urlStr = String(url);
@@ -992,8 +993,12 @@ async function createEnvironment(
         actor: headers && typeof headers.get === 'function' ? headers.get('x-solstone-actor') : null,
         body: fetchOpts.body ? JSON.parse(fetchOpts.body) : null,
       };
-      posts.push(record);
-      const reply = options.postResponse ? options.postResponse(record) : { status: 200, body: { ok: true, asked: true } };
+      // What the delete dialog asks about originals in the trash is kept apart:
+      // it changes nothing. None are there unless a test says so.
+      const asks = urlStr.endsWith('/originals');
+      (asks ? originalsAsked : posts).push(record);
+      const reply = asks ? (options.originals || noOriginals)(record)
+        : options.postResponse ? options.postResponse(record) : { status: 200, body: { ok: true, asked: true } };
       return Promise.resolve(reply).then((resolved) => {
         if (resolved === 'unanswered') throw new TypeError('Failed to fetch');
         return { ok: resolved.status < 400, status: resolved.status, json: async () => resolved.body };
@@ -1342,6 +1347,7 @@ async function createEnvironment(
   windowObj.JournalFormat.segmentTimeOfDay ??= plainClock;
   windowObj.JournalFormat.clockSpan ??= seededJournalFormat({}).clockSpan;
   vm.runInContext(apiSource, context);
+  vm.runInContext(`{ ${shellFunction('reportingEnabled')} ${shellObject('EraseOriginals')} }`, context);
   vm.runInContext(drawerSource, context);
   windowObj.DateNav = { controlLabel: day => day };
   vm.runInContext(viewRuntimeSource, context);
@@ -1375,6 +1381,7 @@ async function createEnvironment(
     segmentGetRequests,
     pendingLocationGets,
     posts,
+    originalsAsked,
     deletes,
     solQuestions,
     view: mounted,
@@ -1412,6 +1419,17 @@ function getActiveTab(doc) {
 function isDeleteBtnVisible(doc) {
   return doc.querySelector('#trDeleteBtn').classList.contains('visible');
 }
+
+// The shell's own objects, for the page to use as they are.
+const appSource = fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/app.js'), 'utf8');
+function shellPiece(opening, closing) {
+  const start = appSource.indexOf(opening);
+  assert.ok(start >= 0, opening);
+  return appSource.slice(start, appSource.indexOf(closing, start) + closing.length);
+}
+const shellObject = (name) => shellPiece(`window.${name} = {`, '\n};\n');
+const shellFunction = (name) => shellPiece(`function ${name}(`, '\n}\n');
+const noOriginals = () => ({ status: 200, body: { goes: false, stays: false } });
 
 const tests = [];
 const mountedViews = [];
@@ -2911,6 +2929,7 @@ test('delete one location row from 3 rows: recover restores its order, a refusal
   deleteReply = () => ({ status: 200, body: { success: true, deleted: '090000_60', erased: true } });
   h.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   h.doc.getElementById('trDeleteSegmentModalErase').dispatchEvent({ type: 'click' });
+  await settle();
   h.doc.getElementById('trDeleteSegmentModalEraseConfirm').dispatchEvent({ type: 'click' });
   await new Promise((r) => setTimeout(r, 10));
   assert.deepStrictEqual(h.deletes.at(-1).body, { erase: true, backups: false });
@@ -3398,12 +3417,6 @@ test('delete dialog: a neutral first step with three buttons, and erase now swap
 
 // The shell's own backups choice, run in the page under test. `state` answers for
 // the journal, or throws when it can't be asked.
-const appSource = fs.readFileSync(path.join(crateDir, '../solstone-core-convey-shell/assets/static/app.js'), 'utf8');
-function shellObject(name) {
-  const start = appSource.indexOf(`window.${name} = {`);
-  assert.ok(start >= 0, name);
-  return appSource.slice(start, appSource.indexOf('\n};\n', start) + 4);
-}
 const BACKUPS = '/app/settings/api/trash/backups';
 function withBackups(env, state) {
   const { apiJson } = env.window;
@@ -3417,9 +3430,10 @@ const backupsOn = (setting, paused = false) => () => ({ set_up: true, available:
 const DELETE_DIALOGS = {
   one: {
     count: 1,
-    async make({ posts, erased = true } = {}) {
+    async make({ posts, originals, erased = true } = {}) {
       const env = await createEnvironment(undefined, 'analyzed', false, null, {
         ...(posts && { postResponse: posts }),
+        originals,
         deleteResponse: () => ({ status: 200, body: { success: true, deleted: '114500_300', erased } }),
       });
       getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
@@ -3431,8 +3445,9 @@ const DELETE_DIALOGS = {
   },
   several: {
     count: 3,
-    async make({ posts } = {}) {
+    async make({ posts, originals } = {}) {
       return createEnvironment(undefined, 'analyzed', false, null, {
+        originals,
         postResponse: (record) => (record.url.endsWith('/segments/delete')
           ? { status: 200, body: { done: record.body.segments.map((segment) => ({ segment, trash: { id: segment.key }, erased: true })), failed: [] } }
           : posts ? posts(record) : { status: 200, body: { imports: [] } }),
@@ -3451,8 +3466,9 @@ const DELETE_DIALOGS = {
   },
   stretch: {
     count: 1,
-    async make({ posts } = {}) {
+    async make({ posts, originals } = {}) {
       return memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15')] }, '?view=list&from=540', {
+        originals,
         postResponse: (record) => {
           if (record.url.endsWith('/stretch/delete')) {
             return { status: 200, body: { success: true, erased: true, stretch: { id: 't0', from: record.body.from, to: record.body.to }, moved: 1, refused: [] } };
@@ -3587,6 +3603,245 @@ test('words arriving late leave the backups choice, and the focus on it, as they
   }
 });
 
+// Each dialog with an answer about originals that the test gives: `asked` holds
+// every question, in order, and what answers it.
+async function heldOriginals(dialog, options = {}) {
+  const asked = [];
+  const env = await dialog.make({ ...options, originals: (record) => new Promise((resolve) => {
+    asked.push({ ...record, answer: async (goes, stays) => { resolve({ status: 200, body: { goes, stays } }); await settle(); },
+      fail: async (reply = { status: 500, body: { error: 'synthetic', reason_code: 'originals_unchecked', detail: 'synthetic cause' } }) => { resolve(reply); await settle(); } });
+  }) });
+  const $ = (name) => env.doc.getElementById(`trDeleteSegmentModal${name}`);
+  const says = () => $('Body').querySelector('.erase-originals')?.children.map((line) => line.textContent);
+  return { env, asked, $, says, C: env.window.EraseOriginals.COPY, ...dialogOf(env) };
+}
+
+test('erase now waits to be told which originals in the trash go and which stay', async () => {
+  for (const [name, dialog] of Object.entries(DELETE_DIALOGS)) {
+    for (const [goes, stays] of [[false, false], [true, false], [false, true], [true, true]]) {
+      const { env, asked, $, says, C, press } = await heldOriginals(dialog);
+      await dialog.open(env);
+      assert.ok(!$('Confirm').disabled && !$('Erase').disabled, `${name}: the trash can always be chosen`);
+      assert.strictEqual(says(), undefined);
+      await press('Erase');
+      assert.deepStrictEqual(says(), [C.checking], name);
+      assert.ok($('EraseConfirm').disabled && !$('Back').disabled && !$('Cancel').disabled, name);
+      await env.window.confirmDeleteSegment(true);
+      assert.strictEqual(dialog.sent(env).length, 0, `${name}: nothing is erased before the answer`);
+      await asked[0].answer(goes, stays);
+      assert.deepStrictEqual(says(), [...(goes ? [dialog.count === 1 ? C.goesOne : C.goesMany] : []), ...(stays ? [C.stays] : [])], name);
+      assert.ok(!$('EraseConfirm').disabled, name);
+      await press('EraseConfirm');
+      assert.strictEqual(asked.length, 1, `${name}: asked once`);
+      const [request] = dialog.sent(env);
+      if (name === 'one') {
+        const [{ day, stream, key }] = asked[0].body.segments;
+        assert.ok(asked[0].url.endsWith('/segments/originals') && request.url.endsWith(`/${day}/${stream}/${key}`));
+      } else if (name === 'several') {
+        assert.ok(asked[0].url.endsWith('/segments/originals'));
+        assert.deepStrictEqual(asked[0].body.segments, request.body.segments, 'asked of what is sent');
+      } else {
+        assert.ok(asked[0].url.endsWith('/stretch/originals'));
+        assert.deepStrictEqual(asked[0].body, { from: request.body.from, to: request.body.to }, 'asked of what is sent');
+      }
+    }
+  }
+});
+
+test('an erase nothing can vouch for stays off, and can be asked again or left', async () => {
+  for (const [name, dialog] of Object.entries(DELETE_DIALOGS)) {
+    const { env, asked, $, says, C, press } = await heldOriginals(dialog);
+    const failed = () => $('Body').querySelector('.erase-originals .surface-state--error');
+    await dialog.open(env);
+    await press('Erase');
+    for (const reply of [undefined, 'unanswered', { status: 200, body: {} }]) {
+      await asked.at(-1).fail(reply);
+      assert.ok(failed() && $('EraseConfirm').disabled && !$('Back').disabled && !$('Cancel').disabled, `${name}: ${JSON.stringify(reply)}`);
+      await env.window.confirmDeleteSegment(true);
+      assert.strictEqual(dialog.sent(env).length, 0, name);
+      const again = failed().querySelector('.surface-state-retry');
+      again.focus();
+      const before = asked.length;
+      click(again);
+      await settle();
+      assert.strictEqual(asked.length, before + 1, `${name}: asked again`);
+      assert.deepStrictEqual(says(), [C.checking]);
+      assert.ok($('Body').contains(env.doc.activeElement), `${name}: focus stays in the dialog`);
+    }
+    // Coming back to the step asks again; the trash never waits for it.
+    await asked.at(-1).fail();
+    await press('Back');
+    assert.ok(!$('Confirm').disabled, name);
+    const before = asked.length;
+    await press('Erase');
+    assert.strictEqual(asked.length, before + 1, name);
+    await asked.at(-1).answer(false, true);
+    assert.deepStrictEqual(says(), [C.stays]);
+    assert.ok(!$('EraseConfirm').disabled, name);
+    await press('EraseConfirm');
+    assert.strictEqual(dialog.sent(env).length, 1, name);
+  }
+});
+
+test('an answer about originals is only for the dialog that asked', async () => {
+  for (const [name, dialog] of Object.entries(DELETE_DIALOGS)) {
+    const { env, asked, $, says, C, press } = await heldOriginals(dialog);
+    for (const leave of ['Cancel', 'Close']) {
+      asked.length = 0;
+      await dialog.open(env);
+      await press('Erase');
+      await press(leave);
+      await dialog.open(env);
+      await press('Erase');
+      const [first, second] = asked;
+      await first.answer(true, true);
+      assert.deepStrictEqual(says(), [C.checking], `${name}: an earlier dialog's answer`);
+      assert.ok($('EraseConfirm').disabled, name);
+      await second.answer(false, false);
+      assert.deepStrictEqual(says(), []);
+      assert.ok(!$('EraseConfirm').disabled, name);
+      await press('Cancel');
+    }
+  }
+  // New bounds are a new question, whichever answer comes first.
+  const { env, asked, $, says, C, press } = await heldOriginals(DELETE_DIALOGS.stretch);
+  await DELETE_DIALOGS.stretch.open(env);
+  await press('Erase');
+  await asked[0].answer(true, false);
+  await press('Back');
+  const to = env.doc.getElementById('trStretchTo');
+  to.value = '2020-01-15T09:45';
+  to.dispatchEvent({ type: 'input' });
+  for (let i = 0; i < 100 && $('Erase').disabled; i++) await settle();
+  await press('Erase');
+  assert.deepStrictEqual(says(), [C.checking]);
+  assert.strictEqual(asked[1].body.to, '2020-01-15T09:45');
+  assert.ok($('EraseConfirm').disabled);
+});
+
+test('a question about originals that is dropped, or asked again, gives up the one before', async () => {
+  const env = await DELETE_DIALOGS.one.make();
+  const out = [];
+  const { apiJson } = env.window;
+  env.window.apiJson = (url, options) => (String(url).endsWith('/originals')
+    ? new Promise((resolve, reject) => { out.push({ resolve, reject, signal: options.signal }); }) : apiJson(url, options));
+  let changes = 0;
+  const question = env.window.EraseOriginals.ask('/synthetic/originals', {}, 1, () => { changes += 1; });
+  question.again();
+  assert.deepStrictEqual(out.map(({ signal }) => signal.aborted), [true, false]);
+  out[0].resolve({ goes: true, stays: true });
+  await settle();
+  assert.ok(!question.ready && !question.warns, 'the one before says nothing');
+  question.drop();
+  assert.ok(out[1].signal.aborted);
+  const before = changes;
+  out[1].reject(new Error('synthetic'));
+  await settle();
+  assert.ok(changes === before && !question.failed, 'nor does one that was dropped');
+  // Closing the dialog drops its own.
+  await DELETE_DIALOGS.one.open(env);
+  assert.ok(!out.at(-1).signal.aborted);
+  await dialogOf(env).press('Cancel');
+  assert.ok(out.at(-1).signal.aborted);
+});
+
+test('a ticked backups choice says it covers copies of a damaged original, and is left as it was by the answer', async () => {
+  for (const [name, dialog] of Object.entries(DELETE_DIALOGS)) {
+    for (const setting of [true, false]) {
+      for (const stays of [true, false]) {
+        const { env, asked, C, box, press, body } = await heldOriginals(dialog);
+        withBackups(env, backupsOn(setting));
+        const warning = () => body.querySelector('.backup-erase-choice-warning').textContent;
+        const tick = (on) => { box().checked = on; box().dispatchEvent({ type: 'change' }); };
+        await dialog.open(env);
+        await press('Erase');
+        const shown = box();
+        tick(!setting);
+        shown.focus();
+        assert.strictEqual(warning(), '', `${name}: not known yet`);
+        let brought = 0;
+        body.querySelector('.backup-erase-choice-warning').scrollIntoView = () => { brought += 1; };
+        await asked[0].answer(true, stays);
+        assert.strictEqual(brought, !setting && stays ? 1 : 0, `${name}: ticked before the answer, it is brought into view with it`);
+        assert.ok(box() === shown && shown.checked === !setting && env.doc.activeElement === shown, `${name}: the choice and the focus stay`);
+        for (const on of [true, false, true]) {
+          tick(on);
+          assert.strictEqual(warning(), on && stays ? C.backups : '', `${name}: ticked ${on}, stays ${stays}`);
+        }
+        assert.strictEqual(brought, stays ? 2 : 0, `${name}: brought into view as it is said`);
+        // The answer first, then the choice.
+        await press('Back');
+        await press('Erase');
+        assert.strictEqual(warning(), setting && stays ? C.backups : '', `${name}: drawn again`);
+        await press('EraseConfirm');
+        assert.strictEqual(dialog.sent(env)[0].body.backups, setting);
+      }
+    }
+  }
+});
+
+test('a backups choice ticked by its setting is said with the originals too, until the owner changes it', async () => {
+  const brought = [];
+  const scrollIntoView = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function () { brought.push(this.closest('.backup-erase-choice') ? 'the choice' : 'the originals'); };
+  try {
+    await presetBackupsChoice(brought);
+  } finally {
+    Element.prototype.scrollIntoView = scrollIntoView;
+  }
+});
+
+async function presetBackupsChoice(brought) {
+  for (const [name, dialog] of Object.entries(DELETE_DIALOGS)) {
+    for (const first of ['answer', 'choice']) {
+      const { env, asked, $, says, C, box, press, body } = await heldOriginals(dialog);
+      let known;
+      const waits = new Promise((resolve) => { known = resolve; });
+      withBackups(env, async () => { await waits; return backupsOn(true)(); });
+      const scroller = body.parentElement;
+      const since = () => brought.splice(0);
+      await dialog.open(env);
+      scroller.scrollTop = 40;
+      since();
+      await press('Erase');
+      assert.strictEqual(scroller.scrollTop, 0, `${name}: the step opens at its top`);
+      const steps = { answer: () => asked[0].answer(false, true), choice: async () => { known(); await settle(); } };
+      await steps[first]();
+      await steps[first === 'answer' ? 'choice' : 'answer']();
+      const warning = body.querySelector('.backup-erase-choice-warning');
+      assert.deepStrictEqual(since(), ['the originals'], `${name}: brought into view where it is read first`);
+      assert.deepStrictEqual([says(), warning.textContent], [[C.stays, C.backups], C.backups], `${name}: ${first} first`);
+      assert.strictEqual(body.querySelector('.erase-originals').id, 'trDeleteSegmentModalOriginals');
+      const tick = (on) => { box().checked = on; box().dispatchEvent({ type: 'change' }); };
+      tick(false);
+      assert.deepStrictEqual([says(), warning.textContent], [[C.stays], ''], name);
+      tick(true);
+      assert.deepStrictEqual([says(), warning.textContent, since()], [[C.stays], C.backups, ['the choice']], `${name}: now it is said where they are`);
+      await press('Back');
+      await press('Erase');
+      assert.deepStrictEqual(says(), [C.stays, C.backups], `${name}: a new step starts as the setting says`);
+      await press('Back');
+      withBackups(env, async () => { throw new Error('unread'); });
+      await press('Erase');
+      assert.deepStrictEqual([says(), box()], [[C.stays], null], `${name}: without the choice, nothing is said for it`);
+      withBackups(env, backupsOn(true));
+      await press('Cancel');
+      // Nothing to add when nothing stays, or when it can't be told.
+      await dialog.open(env);
+      await press('Erase');
+      await asked.at(-1).answer(true, false);
+      assert.deepStrictEqual(says(), [dialog.count === 1 ? C.goesOne : C.goesMany], name);
+      await press('Cancel');
+      await dialog.open(env);
+      await press('Erase');
+      await asked.at(-1).fail();
+      assert.ok(!$('Body').textContent.includes(C.backups), name);
+      assert.ok(!body.querySelector('.erase-originals [role="alert"]'), `${name}: a failure is said once`);
+      await press('Cancel');
+    }
+  }
+}
+
 async function deleteFromDialog(options, { erase = false } = {}) {
   const env = await createEnvironment(undefined, 'analyzed', false, null, options);
   getZoomPills(env.doc)[0].dispatchEvent({ type: 'click' });
@@ -3594,6 +3849,7 @@ async function deleteFromDialog(options, { erase = false } = {}) {
   env.doc.querySelector('#trDeleteBtn').dispatchEvent({ type: 'click' });
   if (erase) {
     env.doc.getElementById('trDeleteSegmentModalErase').dispatchEvent({ type: 'click' });
+    await settle();
     env.doc.getElementById('trDeleteSegmentModalEraseConfirm').dispatchEvent({ type: 'click' });
   } else {
     env.doc.getElementById('trDeleteSegmentModalConfirm').dispatchEvent({ type: 'click' });
@@ -4672,6 +4928,7 @@ test('select mode: a set that all moves leaves select mode; one chosen uses the 
   $('trPickAll').dispatchEvent({ type: 'change' });
   $('trPickDelete').dispatchEvent({ type: 'click' });
   $('trDeleteSegmentModalErase').dispatchEvent({ type: 'click' });
+  await settle();
   $('trDeleteSegmentModalEraseConfirm').dispatchEvent({ type: 'click' });
   await settle();
   assert.strictEqual(env.posts.at(-1).body.erase, true);
@@ -9499,9 +9756,12 @@ function heldReplies(only = () => true) {
 
 const click = (el) => el.dispatchEvent({ type: 'click', bubbles: true });
 const pillOf = (env, stream, key) => getZoomPills(env.doc).find((pill) => pill.dataset.stream === stream && pill.dataset.key === key);
-const pressDialog = (env, erase = false) => {
+const pressDialog = async (env, erase = false) => {
   const $ = (id) => env.doc.getElementById(id);
-  if (erase) click($('trDeleteSegmentModalErase'));
+  if (erase) {
+    click($('trDeleteSegmentModalErase'));
+    await settle();
+  }
   click($(erase ? 'trDeleteSegmentModalEraseConfirm' : 'trDeleteSegmentModalConfirm'));
 };
 // A lock covers the view and leaves it mounted; the unlock is told first.
@@ -9812,7 +10072,7 @@ async function deletePage(options = {}) {
   env.held = held;
   env.ask = async (kind, erase = false) => {
     await kind.ask(env);
-    pressDialog(env, erase);
+    await pressDialog(env, erase);
     await settle();
   };
   return env;
@@ -9906,7 +10166,7 @@ test('what is picked or opened while a delete waits stays when it is answered', 
   click(env.doc.querySelectorAll('.tr-location-row')[0]);
   await env.releasePendingSegmentGets();
   click(env.doc.getElementById('trDeleteBtn'));
-  pressDialog(env);
+  await pressDialog(env);
   await settle();
   click(getZoomPills(env.doc)[0]);
   await env.releasePendingSegmentGets();
@@ -9921,7 +10181,7 @@ test('two sets, and two stretches, that wait at once each get their own answer, 
   await env.ask(DELETES[2]);
   pickRowsAt(env, [0, 1, 2, 3]);
   click(env.doc.getElementById('trPickDelete'));
-  pressDialog(env);
+  await pressDialog(env);
   await settle();
   assert.strictEqual(env.held.length, 2);
   const told = env.notifications.length;
@@ -9951,7 +10211,7 @@ test('two sets, and two stretches, that wait at once each get their own answer, 
     await twice.ask(kind);
     if (kind === DELETES[0]) click(twice.doc.getElementById('trDeleteBtn'));
     else click(twice.doc.getElementById('trPickDelete'));
-    pressDialog(twice);
+    await pressDialog(twice);
     await settle();
     assert.strictEqual(twice.held.length, 1, kind.name);
     await twice.held[0].answer(kind === DELETES[2] ? madeSet(twice.held[0].record) : madeOne());
@@ -10407,7 +10667,7 @@ test('Memories deletes the open entry, and Back does not lead to it', async () =
     assert.ok(isDeleteBtnVisible(env.doc));
     click(env.doc.getElementById('trDeleteBtn'));
     live.segments = [other];
-    pressDialog(env);
+    await pressDialog(env);
     await settle();
     assert.deepStrictEqual(env.deletes.map((d) => d.url), [`/app/transcripts/api/segment/20200115/${seg.stream}/${seg.key}`]);
     assert.strictEqual(memoryRows(env).length, 1, seg.key);
@@ -10425,7 +10685,7 @@ test('an entry Memories could not delete stays listed and open', async () => {
     click(memoryRows(env)[0]);
     await env.releasePendingSegmentGets('analyzed');
     click(env.doc.getElementById('trDeleteBtn'));
-    pressDialog(env);
+    await pressDialog(env);
     await settle();
     assert.strictEqual(memoryRows(env).length, 1);
     assert.ok(env.window.location.hash.includes('091000_300'));
@@ -10461,7 +10721,7 @@ test('choosing in Memories takes what is listed and nothing else', async () => {
   const parts = env.doc.querySelector('.tr-delete-segment-list').textContent;
   assert.ok(parts.includes(TRASH_COPY.parts.location), parts);
   assert.ok(!parts.includes(TRASH_COPY.parts.screen), parts);
-  pressDialog(env);
+  await pressDialog(env);
   await settle();
   assert.ok(env.doc.activeElement === env.doc.querySelector('.tr-b-time'), 'nothing is left to select, so focus goes to the time');
   const sent = env.posts.filter((post) => post.url.endsWith('/segments/delete'));
@@ -10474,7 +10734,7 @@ test('one chosen entry is one delete, and what could not be deleted stays chosen
   one.press('.tr-b-select');
   click(memoryRows(one)[0]);
   one.press('.tr-b-remove');
-  pressDialog(one);
+  await pressDialog(one);
   await settle();
   assert.strictEqual(one.deletes.length, 1);
   assert.ok(!one.posts.some((post) => post.url.endsWith('/segments/delete')));
@@ -10489,7 +10749,7 @@ test('one chosen entry is one delete, and what could not be deleted stays chosen
   click(memoryRows(env)[2]);
   env.press('.tr-b-remove');
   live.segments.shift();
-  pressDialog(env);
+  await pressDialog(env);
   await settle();
   assert.strictEqual(chosenRows(env).length, 1);
   assert.strictEqual(chosenRows(env)[0].querySelector('.tr-b-note').textContent, TRASH_COPY.notes.busy);
@@ -10544,7 +10804,7 @@ test('Back with the delete dialog open closes it and deletes nothing', async () 
   env.history.back();
   await env.flushHashchanges();
   assert.strictEqual(dialog.style.display, 'none');
-  pressDialog(env);
+  await pressDialog(env);
   await settle();
   assert.strictEqual(env.deletes.length, 0);
   assert.ok(!env.posts.some((post) => post.url.endsWith('/segments/delete')));
@@ -10577,7 +10837,7 @@ test('a stretch leaves the open entry open unless it took it, and takes its addr
     for (let i = 0; i < 100 && (confirm.disabled || !env.posts.length); i++) await settle();
     live.segments = left;
     confirm.focus();
-    pressDialog(env);
+    await pressDialog(env);
     await settle();
     await settle();
     assert.ok(env.posts.some((post) => post.url.endsWith('/stretch/delete')));
@@ -10599,11 +10859,32 @@ test('a stretch an import held some of says so, and when to delete it again', as
     click(env.doc.querySelector('.tr-b-dialog .tr-b-stretch'));
     const confirm = env.doc.getElementById('trDeleteSegmentModalConfirm');
     for (let i = 0; i < 100 && (confirm.disabled || !env.posts.length); i++) await settle();
-    pressDialog(env);
+    await pressDialog(env);
     await settle();
     await settle();
     const words = moved ? env.window.JournalI18n.render('journal.window.transcripts.stretch.copy.waits.rest') : TRASH_COPY.notes.sourceImporting;
     assert.strictEqual(env.notifications.at(-1).message, words);
+  }
+});
+
+test('a stretch says a segment stays in the trash only on the steps that leave one there', async () => {
+  const label = (key) => `journal.window.transcripts.consent.${key}`;
+  const taken = { id: '20200115_090000', label: 'talk.m4a', kept: 1, originals: 1, takes: true, waiting: 1 };
+  for (const [after, imports] of [[false, [taken]], [true, [taken]], [true, []]]) {
+    const env = await memoriesOf(pickDay(), '?view=list&from=540', {
+      postResponse: (record) => ({ status: 200, body: record.url.endsWith('/originals') ? { goes: false, stays: false }
+        : { ...record.body, empty: false, kinds: ['audio'], left_out: [], imports, in_trash: true, in_trash_after_erase: after } }),
+    });
+    const { body, press } = dialogOf(env);
+    const says = (key) => body.textContent.includes(env.window.JournalI18n.render(label(key)));
+    const kept = () => says('stretch.copy.in.trash.any.other.segments.from.then.that');
+    const goes = () => says('trash.copy.oneone.other.segment.from.that.import.in');
+    await DELETE_DIALOGS.stretch.open(env);
+    assert.deepStrictEqual([kept(), goes()], [true, false], 'moving the stretch leaves it');
+    await press('Erase');
+    assert.deepStrictEqual([kept(), goes()], [after, imports.length > 0], 'erasing an import erases what needs it');
+    await press('Back');
+    assert.ok(kept());
   }
 });
 
@@ -10664,7 +10945,7 @@ test('a read that began before a delete does not list the entry again, and a rec
   slow = null;
   click(env.doc.getElementById('trDeleteBtn'));
   live.segments = [other];
-  pressDialog(env);
+  await pressDialog(env);
   await settle();
   assert.strictEqual(memoryRows(env).length, 1);
   early();

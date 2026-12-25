@@ -253,6 +253,7 @@ pub(crate) fn routes_with_services(
     let trash_list_root = journal_root.clone();
     let trash_recover_root = journal_root.clone();
     let trash_erase_root = journal_root.clone();
+    let trash_originals_root = journal_root.clone();
     let trash_empty_root = journal_root.clone();
     let trash_backups_root = journal_root.clone();
     let storage_put_root = journal_root.clone();
@@ -804,6 +805,12 @@ pub(crate) fn routes_with_services(
             "/app/settings/api/trash/erase",
             post(move |locale: Option<Extension<ResponseLocale>>, body| {
                 trash::erase(response_locale(locale), trash_erase_root.clone(), body)
+            }),
+        )
+        .route(
+            "/app/settings/api/trash/originals",
+            post(move |locale: Option<Extension<ResponseLocale>>, body| {
+                trash::originals(response_locale(locale), trash_originals_root.clone(), body)
             }),
         )
         .route(

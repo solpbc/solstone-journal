@@ -2939,8 +2939,6 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = สิ่งที่คุณนำเข้า
 
-journal.window.transcripts.consent.stretch.copy.in.trash.anything.from.then.that.s.already = สิ่งที่มาจากช่วงนั้นที่อยู่ในถังขยะแล้ว ซึ่งจะยังใช้วันที่เดิมของแต่ละรายการ
-
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = หากต้องการย้ายรายการเหล่านั้น ให้ลบช่วงเวลานี้อีกครั้งเมื่อทำเสร็จ
 
 journal.window.transcripts.consent.stretch.copy.location.location = ตำแหน่ง
@@ -3013,8 +3011,6 @@ journal.window.transcripts.consent.trash.copy.location.location = ตำแห�
 
 journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = ไฟล์ที่เก็บจากการนำเข้าจะยังอยู่ใน journal ของคุณ เพราะยังมีช่วงอื่นมาจากไฟล์เหล่านั้น หากต้องการนำไฟล์ออก ให้ลบรายการนำเข้า
 
-journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.trash = สื่อต้นฉบับของรายการเหล่านี้ที่อยู่ในถังขยะจะถูกลบถาวรไปด้วย
-
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = อีก 1 ช่วงจากรายการนำเข้าเหล่านั้นที่อยู่ในถังขยะจะถูกลบถาวรด้วย
 
 journal.window.transcripts.consent.trash.copy.messages.message = ข้อความ
@@ -3042,8 +3038,6 @@ journal.window.transcripts.consent.trash.copy.none.it.s.the.last.segment.from.va
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = นี่เป็นช่วงสุดท้ายจากการนำเข้านั้น ไฟล์ที่เก็บไว้และแถวในประวัติการนำเข้าของคุณจึงถูกลบถาวรไปด้วย
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = นี่เป็นช่วงสุดท้ายจากการนำเข้านั้น ไฟล์ที่เก็บไว้และแถวในประวัติการนำเข้าของคุณจึงย้ายไปถังขยะด้วย
-
-journal.window.transcripts.consent.trash.copy.one.its.original.media.in.the.trash = สื่อต้นฉบับของช่วงนี้ที่อยู่ในถังขยะจะถูกลบถาวรไปด้วย
 
 journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = ไฟล์ที่เก็บจากการนำเข้า 1 รายการยังอยู่ใน journal ของคุณ เพราะยังมีช่วงอื่นมาจากไฟล์นี้ หากต้องการนำออก ให้ลบรายการนำเข้าในหน้านำเข้า
 

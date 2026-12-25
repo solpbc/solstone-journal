@@ -2017,6 +2017,11 @@
   margin-bottom: 0;
 }
 
+/* More of the dialog follows what the trash holds. */
+#trDeleteSegmentModal .erase-originals p:last-child {
+  margin-bottom: 12px;
+}
+
 #trDeleteSegmentModal .tr-delete-segment-meta {
   font-size: 14px;
 }
@@ -5274,7 +5279,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
     <div class="modal-footer trash-dlg-foot" id="trDeleteSegmentModalEraseFoot" hidden>
       <span class="trash-dlg-right">
         <button type="button" id="trDeleteSegmentModalBack" class="btn-secondary"></button>
-        <button type="button" id="trDeleteSegmentModalEraseConfirm" class="btn-danger"></button>
+        <button type="button" id="trDeleteSegmentModalEraseConfirm" class="btn-danger" aria-describedby="trDeleteSegmentModalOriginals"></button>
       </span>
     </div>
   </div>

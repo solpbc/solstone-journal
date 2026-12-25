@@ -721,8 +721,11 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     attach() {}, detach() {},
     chosen: () => false, chosenIn: () => false,
     receipt: () => '', receiptIn: () => '',
+    warn() {},
     forget() { this.forgets += 1; },
   };
+  // No originals wait in the trash. trash_dom.js runs the shell's own.
+  window.EraseOriginals = { ask: () => ({ node: window.document.createElement('div'), ready: true, warns: '', drop() {} }) };
   window.convey = { copyToClipboard: async () => {} };
   window.logError = (error, context) => { errors.push({ error, context }); };
   window.ConveyModalLayer = { reconciles: 0, reconcile() { this.reconciles += 1; } };
@@ -1805,6 +1808,42 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(p.byId('trashConfirmBody').textContent, text, 'and stays as asked');
     await press(p.byId('trashConfirmErase'));
     assert.deepStrictEqual(sent(), [['recover', 't2']]);
+  });
+
+  await test('however an erase is left, its question about originals is given up', async () => {
+    const ways = {
+      cancel: (p) => p.press(p.byId('trashConfirmCancel')),
+      escape: (p) => p.key(p.byId('trashConfirmModal'), 'Escape'),
+      outside: (p) => p.press(p.byId('trashConfirmModal')),
+      'another page': (p) => p.leave(),
+    };
+    for (const [way, leave] of Object.entries(ways)) {
+      const { p, press, asked } = await changingTrash([trashItem('t1')]);
+      const said = [];
+      const { ask } = p.window.EraseOriginals;
+      p.window.EraseOriginals.ask = () => { said.push('asked'); return { ...ask(), drop: () => said.push('dropped') }; };
+      p.doc.dispatch(p.byId('trashSelectAll'), { type: 'change' });
+      await press(p.byId('trashEraseBtn'));
+      assert.deepStrictEqual([asked(), ...said], [true, 'asked'], way);
+      leave(p);
+      await settle();
+      assert.deepStrictEqual([asked(), ...said], [false, 'asked', 'dropped'], way);
+    }
+  });
+
+  await test('a trash confirm still being put together stays closed after a change of address', async () => {
+    const { p, press, asked } = await changingTrash([trashItem('t1')]);
+    const { row } = p.window.BackupErase;
+    let ready;
+    p.window.BackupErase.row = async (count) => { await new Promise((resolve) => { ready = resolve; }); return row(count); };
+    p.doc.dispatch(p.byId('trashSelectAll'), { type: 'change' });
+    await press(p.byId('trashEraseBtn'));
+    p.window.location.set(`${ORIGIN}/app/settings/#storage`);
+    p.window.fire({ type: 'hashchange' });
+    await settle();
+    ready();
+    await settle();
+    assert.ok(!asked());
   });
 
   await test('emptying sends the rows the owner confirmed, not one trashed since', async () => {

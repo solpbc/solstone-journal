@@ -29,7 +29,7 @@ use solstone_core_removals::{Action, Surface, Unit};
 use solstone_core_retention::made_from::MadeFrom;
 use solstone_core_retention::notify::IndexNotify;
 use solstone_core_retention::recording_trash::Recordings;
-use solstone_core_trash::{Change, Chosen, Hold, Item, Kind, TrashError};
+use solstone_core_trash::{Change, Chosen, Hold, Item, Kind, OriginalsWithin, TrashError};
 
 use crate::import_trash::{self, ImportThings};
 use crate::metadata::{AttemptHolder, attempt_holder};
@@ -236,6 +236,20 @@ pub fn choose(journal: &Path, segments: Vec<Chosen>) -> Vec<Choice> {
         });
     }
     choices
+}
+
+/// The journal paths `choices` take.
+pub fn homes(choices: Vec<Choice>) -> Vec<String> {
+    choices
+        .into_iter()
+        .flat_map(|choice| choice.chosen.paths)
+        .collect()
+}
+
+/// What erasing `segments` now does with originals of theirs that wait in the
+/// trash (`solstone-core-trash`, `originals_within`). Reads only.
+pub fn originals(journal: &Path, segments: Vec<Chosen>) -> Result<OriginalsWithin, TrashError> {
+    solstone_core_trash::originals_within(journal, &[], || Ok(homes(choose(journal, segments))))
 }
 
 /// Move one segment to the trash as the owner's `action` from `surface`: the

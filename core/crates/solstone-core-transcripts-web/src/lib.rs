@@ -279,8 +279,16 @@ fn router_with_dependencies_and_speech(
             axum::routing::post(delete::preview_imports),
         )
         .route(
+            "/app/transcripts/api/segments/originals",
+            axum::routing::post(delete::segments_originals),
+        )
+        .route(
             "/app/transcripts/api/stretch/preview",
             axum::routing::post(stretch::preview_stretch),
+        )
+        .route(
+            "/app/transcripts/api/stretch/originals",
+            axum::routing::post(stretch::stretch_originals),
         )
         .route(
             "/app/transcripts/api/stretch/delete",
