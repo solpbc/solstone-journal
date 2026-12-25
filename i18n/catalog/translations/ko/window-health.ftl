@@ -120,7 +120,7 @@ journal.window.export.breakdown.summary = 포함 항목 및 제외 항목
 
 journal.window.export.breakdown.unknown = 알 수 없음
 
-journal.window.export.breakdown.unprocessed.note = { $files } · 처리 중이거나 실패했거나 내 저널 검사로 유지됨
+journal.window.export.breakdown.unprocessed.note = { $files } · 처리 중이거나 실패했거나 내 저널의 검사에 따라 보관됨
 
 journal.window.export.breakdown.unprocessed.title = 처리되지 않았거나 실패했거나 보류 중인 미디어
 
@@ -132,7 +132,7 @@ journal.window.export.browser.started.title = 다운로드 시작됨
 
 journal.window.export.busy.other = 다른 기기가 현재 내 저널의 사본을 준비하거나 다운로드하고 있습니다. 끝나면 다시 시도하세요.
 
-journal.window.export.cancelled.body = 임시 사본이 제거되었고 { $drive } 드라이브 공간이 확보되었습니다.
+journal.window.export.cancelled.body = 미완료 사본이 삭제되었고 { $drive } 공간이 확보되었습니다.
 
 journal.window.export.cancelled.title = 준비 취소됨
 
@@ -148,7 +148,7 @@ journal.window.export.days.formatted = { $quantity ->
 
 journal.window.export.disambig.backup = 백업: 예약에 따라 정기적으로 만드는 암호화된 사본입니다. 백업 페이지에서 설정하거나 복원하세요.
 
-journal.window.export.disambig.export = 내보내기: 설정과 자격 증명을 포함해 이 저널을 한 번에 담는 이동 가능한 ZIP입니다.
+journal.window.export.disambig.export = 내보내기: 설정과 자격 증명을 포함해 이 저널을 담아 일회성으로 만드는 이동 가능한 ZIP입니다.
 
 journal.window.export.disambig.merge = 합치기: 이 저널의 설정과 연결을 바꾸지 않고 다른 저널의 날짜, 개체, 패싯, 가져오기 항목을 이 저널에 합칩니다. 가져오기 화면에서 시작하세요.
 
@@ -174,7 +174,7 @@ journal.window.export.err.checksum.title = 저장된 파일이 내 저널과 일
 
 journal.window.export.err.copy.unconfirmed.action = 현재 사본 확인
 
-journal.window.export.err.copy.unconfirmed.body = 이 사본이 여전히 같은 준비된 사본인지 확인하지 못해 미완료 저장을 지웠고 해당 위치의 기존 파일은 그대로 두었습니다. 다시 저장하기 전에 현재 사본을 확인하세요.
+journal.window.export.err.copy.unconfirmed.body = 준비된 사본이 여전히 같은 사본인지 확인하지 못해 미완료 저장을 지웠고 해당 위치의 기존 파일은 그대로 두었습니다. 다시 저장하기 전에 현재 사본을 확인하세요.
 
 journal.window.export.err.copy.unconfirmed.title = 이 준비된 사본을 확인하지 못했습니다
 
@@ -182,7 +182,7 @@ journal.window.export.err.dest.write.body = 드라이브 연결이 끊겼거나 
 
 journal.window.export.err.dest.write.title = 선택한 드라이브에 쓰기를 마치지 못했습니다
 
-journal.window.export.err.download.body = 준비된 ZIP이 없거나 읽을 수 없습니다. 새 사본을 준비하고, 계속 발생하면 도움말을 확인하세요.
+journal.window.export.err.download.body = 준비된 ZIP이 없거나 읽을 수 없습니다. 새 사본을 준비하고, 계속 발생하면 도움을 받으세요.
 
 journal.window.export.err.download.title = 이 사본을 다운로드하지 못했습니다
 
@@ -196,7 +196,7 @@ journal.window.export.err.expired.body = 이 사본은 24시간 동안 사용되
 
 journal.window.export.err.expired.title = 준비된 사본 만료됨
 
-journal.window.export.err.generic.body = 준비가 중단되어 임시 ZIP을 보관하지 않았습니다. 다시 시도하고, 계속 중단되면 도움말을 확인하세요.
+journal.window.export.err.generic.body = 준비가 중단되어 미완료 ZIP은 보관하지 않았습니다. 다시 시도하고, 계속 중단되면 도움을 받으세요.
 
 journal.window.export.err.generic.title = 이 사본을 준비하지 못했습니다
 
@@ -204,13 +204,13 @@ journal.window.export.err.no.space.action = 처리된 미디어 제외 선택
 
 journal.window.export.err.no.space.macos = 미완료 사본이 삭제되었고 공간이 확보되었습니다. 처리된 미디어 제외 사본을 시도하거나, mac의 저널 앱 관리자 터미널에서 외장 드라이브로 직접 내보내세요.
 
-journal.window.export.err.no.space.macos.light = 미완료 사본이 삭제되었고 공간이 확보되었습니다. { $drive } 드라이브 공간을 확보하거나 mac의 저널 앱 관리자 터미널에서 외장 드라이브로 직접 내보내세요.
+journal.window.export.err.no.space.macos.light = 미완료 사본이 삭제되었고 공간이 확보되었습니다. { $drive } 공간을 확보하거나 mac의 저널 앱 관리자 터미널에서 외장 드라이브로 직접 내보내세요.
 
 journal.window.export.err.no.space.other = 미완료 사본이 삭제되었고 공간이 확보되었습니다. 처리된 미디어 제외 사본을 시도하거나, 내 저널이 있는 컴퓨터의 터미널에서 외장 드라이브로 직접 내보내세요.
 
-journal.window.export.err.no.space.other.light = 미완료 사본이 삭제되었고 공간이 확보되었습니다. { $drive } 드라이브 공간을 확보하거나 내 저널이 있는 컴퓨터의 터미널에서 외장 드라이브로 직접 내보내세요.
+journal.window.export.err.no.space.other.light = 미완료 사본이 삭제되었고 공간이 확보되었습니다. { $drive } 공간을 확보하거나 내 저널이 있는 컴퓨터의 터미널에서 외장 드라이브로 직접 내보내세요.
 
-journal.window.export.err.no.space.title = { $drive } 드라이브 공간 부족
+journal.window.export.err.no.space.title = { $drive } 공간 부족
 
 journal.window.export.err.revoked.body = 내 저널이 이 기기를 더 이상 허용하지 않아 전송이 중지되었고 준비된 사본이 삭제되었습니다. 이 기기를 다시 페어링한 뒤 새 사본을 준비하세요.
 
@@ -218,9 +218,9 @@ journal.window.export.err.revoked.title = 이 기기가 내 저널에 연결할 
 
 journal.window.export.err.source.changed.action = 다시 준비
 
-journal.window.export.err.source.changed.body = 묶기가 끝나기 전에 내 저널의 내용이 변경되어 임시 ZIP을 보관하지 않았습니다. 다시 준비해 보세요.
+journal.window.export.err.source.changed.body = ZIP으로 묶는 작업이 끝나기 전에 내 저널의 내용이 변경되어 미완료 ZIP은 보관하지 않았습니다. 다시 준비해 보세요.
 
-journal.window.export.err.source.changed.title = 묶는 동안 내 저널이 변경되었습니다
+journal.window.export.err.source.changed.title = ZIP으로 묶는 동안 내 저널이 변경되었습니다
 
 journal.window.export.files.count = { $count ->
     *[other] 파일 { $count }개
@@ -244,13 +244,13 @@ journal.window.export.mode.light.label = 처리된 미디어 제외
 
 journal.window.export.mode.light.restore = 백업에도 해당 파일이 없으면 제외된 오디오·동영상은 재생하거나 다시 처리할 수 없습니다.
 
-journal.window.export.mode.light.summary = 모든 전사문, 요약, 개체, 패싯, 사진, 보관된 가져오기 원본, 비미디어 가져오기 항목, 처리되지 않았거나 실패한 녹음·녹화 파일, 설정 및 자격 증명을 유지합니다.
+journal.window.export.mode.light.summary = 모든 전사문, 요약, 개체, 패싯, 사진, 보관된 가져오기 원본, 미디어가 아닌 가져오기 항목, 처리되지 않았거나 실패한 녹음·녹화 파일, 설정 및 자격 증명을 유지합니다.
 
 journal.window.export.mode.needs.space = 공간 부족
 
 journal.window.export.mode.savings = 처리된 오디오·동영상 { $size } 제외
 
-journal.window.export.move.step1 = 이 사본을 저장하거나 다운로드하고 완료되었는지 확인하세요(최신 solstone 앱은 사본 저장을 사용할 때 자동으로 검증하며, 그렇지 않으면 SHA-256 체크섬을 확인하세요).
+journal.window.export.move.step1 = 이 사본을 저장하거나 다운로드하고 완료되었는지 확인하세요(최신 solstone 앱은 사본 저장을 사용할 때 검증하며, 그렇지 않으면 SHA-256 체크섬을 확인하세요).
 
 journal.window.export.move.step2 = 새 저널을 시작하기 전에 이전 저널을 중지하세요. 두 저널을 동시에 실행하지 마세요.
 
@@ -258,11 +258,11 @@ journal.window.export.move.step3 = 새 컴퓨터에서 ZIP 압축을 풀고 저�
 
 journal.window.export.move.step4 = 새 저널이 정상적으로 실행되면 임시 ZIP을 삭제하고 이전 사본 사용을 종료하세요.
 
-journal.window.export.move.summary = 내 저널을 새 컴퓨터로 옮기시겠습니까?
+journal.window.export.move.summary = 내 저널을 새 컴퓨터로 옮기려면
 
-journal.window.export.offload.degraded.body = 일부 이전 녹음·녹화 파일은 백업에만 있고 이 ZIP에는 없을 수 있습니다. 이 저널 사용을 종료하기 전에 백업을 보관하고 도움말을 확인하세요.
+journal.window.export.offload.degraded.body = 일부 이전 녹음·녹화 파일은 백업에만 있고 이 ZIP에는 없을 수 있습니다. 이 저널 사용을 종료하기 전에 백업을 보관하고 도움을 받으세요.
 
-journal.window.export.offload.degraded.title = 미디어 공간 비우기로 옮긴 전체 기록을 읽지 못했습니다
+journal.window.export.offload.degraded.title = 미디어 공간 비우기로 옮긴 항목의 전체 기록을 읽지 못했습니다
 
 journal.window.export.offload.healthy.body = 공간을 비운 녹음·녹화 파일 { $size } 분량은 이 저널에 없으며 이 ZIP에 포함되지 않습니다. 백업 설정과 공간 비우기 기록은 포함되므로 백업과 복구 키가 있으면 복원한 저널에서 해당 날짜를 다시 가져올 수 있습니다.
 
@@ -294,9 +294,9 @@ journal.window.export.preparing.full = 전체 사본 준비 중
 
 journal.window.export.preparing.light = 처리된 미디어 제외 사본 준비 중
 
-journal.window.export.preparing.progress = { $total } 중 { $done } 묶음 · { $files_total } 중 { $files_done }
+journal.window.export.preparing.progress = ZIP으로 묶는 중: { $total } 중 { $done } · { $files_total } 중 { $files_done }
 
-journal.window.export.preparing.scanning = 묶기 전에 내 저널 확인 중…
+journal.window.export.preparing.scanning = ZIP으로 묶기 전에 내 저널 확인 중…
 
 journal.window.export.preparing.verifying = 준비된 사본 확인 중…
 
@@ -322,9 +322,9 @@ journal.window.export.ready.discard.active = 현재 다운로드가 진행 중�
 
 journal.window.export.ready.discard.keep = 유지
 
-journal.window.export.ready.discard.prompt = 이 준비된 사본을 버리고 { $drive } 드라이브에서 { $size } 공간을 확보하시겠습니까?
+journal.window.export.ready.discard.prompt = 이 준비된 사본을 버리고 { $drive }에서 { $size } 공간을 확보하시겠습니까?
 
-journal.window.export.ready.discarded.body = { $drive } 드라이브에서 { $size } 공간이 확보되었습니다.
+journal.window.export.ready.discarded.body = { $drive }에서 { $size } 공간이 확보되었습니다.
 
 journal.window.export.ready.discarded.title = 준비된 사본을 버렸습니다
 
@@ -342,11 +342,11 @@ journal.window.export.sized.counting.again = { $measured_at } 계산됨 · { $da
 
 journal.window.export.sized.on.date = { $measured_at } 계산됨 · { $days } · { $files }
 
-journal.window.export.space.both.macos = { $drive } 드라이브의 남은 공간은 { $free }입니다. 더 작은 사본도 준비하려면 약 { $light } 공간이 필요합니다. { $drive } 드라이브의 공간을 확보하거나 mac의 저널 앱 관리자 터미널에서 외장 드라이브로 직접 내보내세요.
+journal.window.export.space.both.macos = { $drive }의 남은 공간은 { $free }입니다. 더 작은 사본을 준비하는 데도 약 { $light } 공간이 필요합니다. { $drive }의 공간을 확보하거나 mac의 저널 앱 관리자 터미널에서 외장 드라이브로 직접 내보내세요.
 
-journal.window.export.space.both.other = { $drive } 드라이브의 남은 공간은 { $free }입니다. 더 작은 사본도 준비하려면 약 { $light } 공간이 필요합니다. { $drive } 드라이브의 공간을 확보하거나 내 저널이 있는 컴퓨터의 터미널에서 외장 드라이브로 직접 내보내세요.
+journal.window.export.space.both.other = { $drive }의 남은 공간은 { $free }입니다. 더 작은 사본을 준비하는 데도 약 { $light } 공간이 필요합니다. { $drive }의 공간을 확보하거나 내 저널이 있는 컴퓨터의 터미널에서 외장 드라이브로 직접 내보내세요.
 
-journal.window.export.space.both.title = { $drive } 드라이브에 남은 공간이 부족합니다
+journal.window.export.space.both.title = { $drive }에 남은 공간이 부족합니다
 
 journal.window.export.space.choose.another = 다른 위치 선택
 
@@ -368,15 +368,15 @@ journal.window.export.space.device.mobile.body.light = 이 사본 크기: { $nee
 
 journal.window.export.space.device.mobile.title = 이 기기에 남은 공간이 부족합니다
 
-journal.window.export.space.ok = { $drive } 드라이브: 남은 공간 { $free } · 이 사본을 준비하는 데 약 { $needed } 필요
+journal.window.export.space.ok = { $drive }: 남은 공간 { $free } · 이 사본을 준비하는 데 약 { $needed } 필요
 
 journal.window.export.space.switch.light = 처리된 미디어 제외로 전환
 
-journal.window.export.space.tight.macos = { $drive } 드라이브에서 전체 사본을 준비하려면 약 { $needed } 공간이 필요하며 남은 공간은 { $free }입니다. 여기에서 처리된 미디어 제외 사본({ $light })을 준비하거나 mac의 저널 앱 관리자 터미널에서 외장 드라이브로 직접 전체 사본을 쓸 수 있습니다.
+journal.window.export.space.tight.macos = { $drive }에서 전체 사본을 준비하려면 약 { $needed } 공간이 필요하며 남은 공간은 { $free }입니다. 여기에서 처리된 미디어 제외 사본({ $light })을 준비하거나 mac의 저널 앱 관리자 터미널에서 외장 드라이브로 직접 전체 사본을 쓸 수 있습니다.
 
-journal.window.export.space.tight.other = { $drive } 드라이브에서 전체 사본을 준비하려면 약 { $needed } 공간이 필요하며 남은 공간은 { $free }입니다. 여기에서 처리된 미디어 제외 사본({ $light })을 준비하거나 내 저널이 있는 컴퓨터의 터미널에서 외장 드라이브로 직접 전체 사본을 쓸 수 있습니다.
+journal.window.export.space.tight.other = { $drive }에서 전체 사본을 준비하려면 약 { $needed } 공간이 필요하며 남은 공간은 { $free }입니다. 여기에서 처리된 미디어 제외 사본({ $light })을 준비하거나 내 저널이 있는 컴퓨터의 터미널에서 외장 드라이브로 직접 전체 사본을 쓸 수 있습니다.
 
-journal.window.export.space.tight.title = { $drive } 드라이브에 전체 사본용 남은 공간이 부족합니다
+journal.window.export.space.tight.title = { $drive }에 전체 사본용 남은 공간이 부족합니다
 
 journal.window.export.subtitle = 다른 컴퓨터로 옮기거나 보관할 수 있도록 내 저널을 이동 가능한 ZIP으로 준비합니다.
 
@@ -386,19 +386,19 @@ journal.window.export.transfer.awake = 저장하는 동안 이 컴퓨터가 잠�
 
 journal.window.export.transfer.cancel = 저장 취소
 
-journal.window.export.transfer.cleanup.body = 저장된 사본이 검증되었습니다. 준비된 사본을 제거하면 디스크 공간이 확보되고 자격 증명의 추가 사본이 삭제됩니다.
+journal.window.export.transfer.cleanup.body = 저장된 사본이 검증되었습니다. 준비된 사본을 삭제하면 디스크 공간이 확보되고 자격 증명의 추가 사본이 삭제됩니다.
 
 journal.window.export.transfer.cleanup.discard = 준비된 사본 버리기
 
 journal.window.export.transfer.cleanup.keep = 24시간 동안 유지
 
-journal.window.export.transfer.cleanup.title = 지금 { $drive } 드라이브의 { $size } 공간을 확보하시겠습니까?
+journal.window.export.transfer.cleanup.title = 지금 { $drive }의 { $size } 공간을 확보하시겠습니까?
 
 journal.window.export.transfer.destination = 저장 위치: { $dest }
 
-journal.window.export.transfer.handed.body = 파일 앱에서 저장이 끝났는지 확인한 뒤, 공간을 확보하도록 여기서 준비된 사본을 버리세요.
+journal.window.export.transfer.handed.body = 파일 앱에서 저장이 끝났는지 확인한 뒤, 준비된 사본은 여기에서 버려 공간을 확보하세요.
 
-journal.window.export.transfer.handed.provider.body = 해당 위치에서 저장이 끝났는지 확인한 뒤, 공간을 확보하도록 여기서 준비된 사본을 버리세요.
+journal.window.export.transfer.handed.provider.body = 해당 위치에서 저장이 끝났는지 확인한 뒤, 준비된 사본은 여기에서 버려 공간을 확보하세요.
 
 journal.window.export.transfer.handed.provider.title = 선택한 위치에 사본 전달됨
 
@@ -480,9 +480,9 @@ journal.window.health.accessible.name.tasks.loading = 작업: 불러오는 중
 
 journal.window.health.accessible.name.thinking.loading = 생각: 불러오는 중
 
-journal.window.health.action.a.required.field.is.missing = 필수 필드가 비어 있습니다.
+journal.window.health.action.a.required.field.is.missing = 필수 입력란이 비어 있습니다.
 
-journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = 추후 업데이트에서 단계:{ $slot1 }{ $stage }{ $slot2 }가져오기 재시도를 사용할 수 있습니다
+journal.window.health.action.import.retry.from.stage.stage.will.be.available.in = 가져오기를{ $slot1 }{ $stage } 단계부터{ $slot2 }재시도하는 기능은 추후 업데이트에서 사용할 수 있습니다
 
 journal.window.health.action.import.retry.will.be.available.in.a.future.update = 가져오기 재시도는 추후 업데이트에서 사용할 수 있습니다
 
@@ -510,7 +510,7 @@ journal.window.health.action.that.day.couldn.t.be.used = 그 날짜를 사용하
 
 journal.window.health.action.that.work.has.changed.since.this.list.was.checked = 이 목록을 확인한 뒤 해당 작업이 변경되었습니다. 상태를 새로 고치는 중입니다.
 
-journal.window.health.action.that.work.is.no.longer.set.aside = 해당 작업은 더 이상 따로 두어져 있지 않습니다
+journal.window.health.action.that.work.is.no.longer.set.aside = 해당 작업은 더 이상 따로 둔 작업이 아닙니다
 
 journal.window.health.action.the.background.service.could.not.be.reached.the.safety = 백그라운드 서비스에 연결하지 못했습니다. 안전을 위한 보류가 아직 유지되고 있습니다.
 
@@ -694,9 +694,9 @@ journal.window.health.disclosure.label.inspection.details = 점검 세부 정보
 
 journal.window.health.disclosure.label.review.items.on.hold = 따로 둔 항목 검토
 
-journal.window.health.errors.advice.import = 가져오기에 실패했습니다. 원본 파일을 확인하고 다시 시도하세요. 또는 { $log_link_start }파일 가져오기 도구 로그 보기{ $log_link_end }.
+journal.window.health.errors.advice.import = 가져오기에 실패했습니다. 원본 파일을 확인하고 다시 시도하거나 { $log_link_start }파일 가져오기 도구 로그{ $log_link_end }를 확인하세요.
 
-journal.window.health.errors.advice.import.stage = { $stage } 단계에서 가져오기에 실패했습니다. 원본 파일을 확인하고 다시 시도하세요. 또는 { $log_link_start }파일 가져오기 도구 로그 보기{ $log_link_end }.
+journal.window.health.errors.advice.import.stage = { $stage } 단계에서 가져오기에 실패했습니다. 원본 파일을 확인하고 다시 시도하거나 { $log_link_start }파일 가져오기 도구 로그{ $log_link_end }를 확인하세요.
 
 journal.window.health.errors.advice.service = 서비스 오류가 감지되었습니다. 자세한 내용은 { $log_link_start }시스템 관리자 로그 보기{ $log_link_end }에서 확인하세요.
 
@@ -780,9 +780,9 @@ journal.window.health.glance.integrity.incomplete = 최근 저널 무결성 검�
 
 journal.window.health.glance.integrity.unavailable = 최근 저널 무결성 검사를 읽지 못했습니다.
 
-journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = 내 저널의 컴퓨터가 아직 보고하지 않고 있습니다.
+journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = 내 저널이 있는 컴퓨터가 아직 보고하지 않고 있습니다.
 
-journal.window.health.glance.observe.unknown.can.t.identify.your.journal.s = 아직 내 저널의 컴퓨터를 확인할 수 없습니다.
+journal.window.health.glance.observe.unknown.can.t.identify.your.journal.s = 아직 내 저널이 있는 컴퓨터를 확인할 수 없습니다.
 
 journal.window.health.glance.service.attention = 서비스 1개 확인 필요: { $services }.
 
@@ -870,7 +870,7 @@ journal.window.health.integrity.facets.activities = { $quantity ->
     *[other] 활동 { $count }개
 }
 
-journal.window.health.integrity.facets.body = 패싯을 추가하면 화면에 다시 나타납니다. 휴지통으로 옮기면 안에 저장된 모든 내용도 함께 옮겨지며, 영구 삭제일 전까지 휴지통에서 복구할 수 있습니다.
+journal.window.health.integrity.facets.body = 패싯을 추가하면 화면에 다시 나타납니다. 휴지통으로 옮기면 안에 저장된 모든 내용도 함께 옮겨지며, 영구 삭제일 전까지 휴지통에서 복원할 수 있습니다.
 
 journal.window.health.integrity.facets.files = { $quantity ->
     *[other] 파일 { $count }개
@@ -881,10 +881,10 @@ journal.window.health.integrity.facets.fold = { $quantity ->
 }
 
 journal.window.health.integrity.facets.leftover.body = { $quantity ->
-    *[other] 내 저널이 활동을 어떤 패싯에도 정리하지 못했을 때 만들었습니다. 그대로 두어도 됩니다. 휴지통으로 옮기면 안에 든 모든 내용도 함께 옮겨지며, 영구 삭제일 전까지 휴지통에서 복구할 수 있습니다.
+    *[other] 내 저널이 활동을 어떤 패싯에도 정리하지 못했을 때 만들었습니다. 그대로 두어도 됩니다. 휴지통으로 옮기면 안에 든 모든 내용도 함께 옮겨지며, 영구 삭제일 전까지 휴지통에서 복원할 수 있습니다.
 }
 
-journal.window.health.integrity.facets.leftover.confirm.body = "{ $facet }" 폴더와 안에 든 모든 내용을 휴지통으로 옮깁니다. 일일 전사문과 원본 파일은 그대로 남으며, 영구 삭제일 전까지 폴더를 복구할 수 있습니다.
+journal.window.health.integrity.facets.leftover.confirm.body = "{ $facet }" 폴더와 안에 든 모든 내용을 휴지통으로 옮깁니다. 일일 전사문과 원본 파일은 그대로 남으며, 영구 삭제일 전까지 폴더를 복원할 수 있습니다.
 
 journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
     *[other] 활동 { $count }개 모두
@@ -924,7 +924,7 @@ journal.window.health.integrity.facets.leftover.move.hidden = { $day } · 숨겨
 
 journal.window.health.integrity.facets.leftover.move.like = "{ $facet }" 패싯으로 활동 옮기기
 
-journal.window.health.integrity.facets.leftover.move.load.failed = 이 폴더의 활동 목록을 불러오지 못했습니다. 다시 시도하고, 계속 발생하면 도움말을 확인하세요.
+journal.window.health.integrity.facets.leftover.move.load.failed = 이 폴더의 활동 목록을 불러오지 못했습니다. 다시 시도하고, 계속 발생하면 도움을 받으세요.
 
 journal.window.health.integrity.facets.leftover.move.none.chosen = 먼저 활동을 하나 이상 선택하세요.
 
@@ -934,10 +934,10 @@ journal.window.health.integrity.facets.leftover.move.open = 활동을 패싯으�
 
 journal.window.health.integrity.facets.leftover.move.submit = 활동 옮기기
 
-journal.window.health.integrity.facets.leftover.move.unfinished = 옮기기를 끝내지 못했으며 일부 활동이 두 곳에 모두 있을 수 있습니다. 남은 항목을 "{ $facet }" 패싯으로 다시 옮기세요. 계속 발생하면 도움말을 확인하세요.
+journal.window.health.integrity.facets.leftover.move.unfinished = 옮기기를 끝내지 못했으며 일부 활동이 두 곳에 모두 있을 수 있습니다. 남은 항목을 "{ $facet }" 패싯으로 다시 옮기세요. 계속 발생하면 도움을 받으세요.
 
 journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
-    *[other] 이 폴더에서 날짜 { $count }일에 손상된 항목이 있어 활동을 옮길 수 없습니다.
+    *[other] 이 폴더에는 손상된 항목이 있는 날이 { $count }일 있어 그날의 활동을 옮길 수 없습니다.
 }
 
 journal.window.health.integrity.facets.leftover.name = 폴더 "{ $folder }"
@@ -962,7 +962,7 @@ journal.window.health.integrity.finding.checksum.mismatch.body.segment = 이 원
 
 journal.window.health.integrity.finding.checksum.mismatch.title = 디스크의 원본 파일이 변경됨
 
-journal.window.health.integrity.finding.damaged.core.body.config = 기본 저널 설정 파일을 정상적으로 읽지 못했습니다. 백업이 있으면 백업에서 복원하세요.
+journal.window.health.integrity.finding.damaged.core.body.config = 내 저널의 주 설정 파일을 정상적으로 읽지 못했습니다. 백업이 있으면 백업에서 복원하세요.
 
 journal.window.health.integrity.finding.damaged.core.body.entities.retired = 합쳐지거나 삭제된 개체 기록을 정상적으로 읽지 못했습니다. 백업이 있으면 백업에서 복원하세요.
 
@@ -1034,7 +1034,7 @@ journal.window.health.integrity.finding.missing.original.title = 삭제 기록 �
 
 journal.window.health.integrity.finding.quarantined.ingest.body = 자동으로 배치하지 못해 내 저널이 이 수신 파일을 따로 두었습니다. 사본을 다운로드해 살펴보거나 휴지통으로 옮기세요.
 
-journal.window.health.integrity.finding.quarantined.ingest.confirm.body = { $file } 항목을 휴지통으로 옮깁니다. 영구 삭제일 전까지 휴지통에서 복구할 수 있습니다.
+journal.window.health.integrity.finding.quarantined.ingest.confirm.body = { $file } 항목을 휴지통으로 옮깁니다. 영구 삭제일 전까지 휴지통에서 복원할 수 있습니다.
 
 journal.window.health.integrity.finding.quarantined.ingest.confirm.title = 따로 둔 파일을 휴지통으로 옮기시겠습니까?
 
@@ -1084,7 +1084,7 @@ journal.window.health.integrity.finding.trash.original.action = 원본 파일을
 
 journal.window.health.integrity.finding.trash.original.confirm.action = 휴지통으로 옮기기
 
-journal.window.health.integrity.finding.trash.original.confirm.body = { $file } 항목을 휴지통으로 옮깁니다. 영구 삭제일 전까지 휴지통에서 복구할 수 있습니다. 저장된 전사문이나 텍스트는 그대로 남습니다.
+journal.window.health.integrity.finding.trash.original.confirm.body = { $file } 항목을 휴지통으로 옮깁니다. 영구 삭제일 전까지 휴지통에서 복원할 수 있습니다. 저장된 전사문이나 텍스트는 그대로 남습니다.
 
 journal.window.health.integrity.finding.trash.original.confirm.title = 원본 파일을 휴지통으로 옮기시겠습니까?
 
@@ -1100,7 +1100,7 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = 휴지�
 
 journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" 패싯을 설정에 추가했습니다.
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = "{ $facet }" 패싯과 안에 저장된 모든 내용을 휴지통으로 옮깁니다. 일일 전사문과 원본 파일은 그대로 남으며, 영구 삭제일 전까지 휴지통에서 복구할 수 있습니다.
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = "{ $facet }" 패싯과 안에 저장된 모든 내용을 휴지통으로 옮깁니다. 일일 전사문과 원본 파일은 그대로 남으며, 영구 삭제일 전까지 휴지통에서 복원할 수 있습니다.
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" 패싯을 휴지통으로 옮기시겠습니까?
 
@@ -1198,7 +1198,7 @@ journal.window.health.integrity.older.missing.bulk.confirm.title = { $quantity -
     *[other] 이전 원본 { $count }개를 모두 없는 것으로 기록하시겠습니까?
 }
 
-journal.window.health.integrity.older.missing.bulk.done = 없는 이전 원본을 기록했습니다.
+journal.window.health.integrity.older.missing.bulk.done = 이전 원본을 없는 것으로 기록했습니다.
 
 journal.window.health.integrity.older.missing.one.confirm.body = 이 이전 원본을 없는 것으로 기록해 이 목록에 더 이상 나타나지 않게 합니다. 저장된 전사문이나 텍스트는 그대로 남으며, 저장 공간에서는 계속 삭제 기록 없이 없는 파일로 집계됩니다.
 
@@ -1248,7 +1248,7 @@ journal.window.health.label.view.queued.work = 대기 중인 작업 보기
 
 journal.window.health.label.view.set.aside = 따로 둔 항목 보기
 
-journal.window.health.link.label.get.help = 도움말 보기 →
+journal.window.health.link.label.get.help = 도움 받기 →
 
 journal.window.health.link.label.manage.backup = 백업 관리 →
 
@@ -1258,7 +1258,7 @@ journal.window.health.local.program.requests = { $quantity ->
     *[other] { $program } · 요청 { $count }건 · { $last_seen }
 }
 
-journal.window.health.logs.a.required.field.is.missing = 필수 필드가 비어 있습니다.
+journal.window.health.logs.a.required.field.is.missing = 필수 입력란이 비어 있습니다.
 
 journal.window.health.logs.errors.count = { $quantity ->
     *[other] 오류 { $count }건
@@ -1302,9 +1302,9 @@ journal.window.health.logs.that.file.isn.t.available = 그 파일을 사용할 �
 
 journal.window.health.logs.that.path.couldn.t.be.used = 그 경로를 사용하지 못했습니다.
 
-journal.window.health.observe.local.reporting = 내 저널의 컴퓨터가 아직 보고하지 않고 있습니다. { $stream } 항목을 표시 중입니다.
+journal.window.health.observe.local.reporting = 내 저널이 있는 컴퓨터가 아직 보고하지 않고 있습니다. { $stream } 항목을 표시 중입니다.
 
-journal.window.health.observe.unknown.reporting = 아직 내 저널의 컴퓨터를 확인할 수 없습니다. { $stream } 항목을 표시 중입니다.
+journal.window.health.observe.unknown.reporting = 아직 내 저널이 있는 컴퓨터를 확인할 수 없습니다. { $stream } 항목을 표시 중입니다.
 
 journal.window.health.ocr.packs.explanation.failed = 다시 시도하려면 프로필 설정을 여세요.
 
@@ -1322,7 +1322,7 @@ journal.window.health.ocr.packs.explanation.offline.zero.saved = 내 저널이 �
 
 journal.window.health.ocr.packs.explanation.unknown = 지금은 { $language } 로컬 상태를 읽지 못했습니다.
 
-journal.window.health.ocr.packs.explanation.waiting.metered = 데이터 통신 연결에서는 자동 다운로드가 일시 중지됩니다. 데이터 제한이 없는 네트워크에 연결하고 프로필 설정에서 다운로드를 시작하거나, 거기서 그래도 다운로드를 선택하세요.
+journal.window.health.ocr.packs.explanation.waiting.metered = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용하면 자동 다운로드가 일시 중지됩니다. 그 컴퓨터를 데이터 제한이 없는 네트워크에 연결하고 프로필 설정에서 다운로드를 시작하거나, 거기서 그래도 다운로드를 선택하세요.
 
 journal.window.health.ocr.packs.open.settings = 프로필 설정 열기
 
@@ -1360,7 +1360,7 @@ journal.window.health.report.failed = 시스템 상태 보고서 실패
 
 journal.window.health.report.invalid = 잘못된 요청 값
 
-journal.window.health.report.missing = 필수 필드 없음
+journal.window.health.report.missing = 필수 입력란이 비어 있음
 
 journal.window.health.report.unavailable = 시스템 상태 보고서를 사용할 수 없음
 
@@ -1384,11 +1384,11 @@ journal.window.health.schedule.names.maintenance.health.mark.raw.original.media.
 
 journal.window.health.schedule.names.maintenance.health.prune.logs.log.cleanup = 로그 정리
 
-journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = 오디오 삭제 밀린 작업 처리
+journal.window.health.schedule.names.maintenance.retention.owner.voice.audio.deletion.catch.up = 밀린 오디오 삭제 처리
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = 화자 이름표 밀린 작업 처리
+journal.window.health.schedule.names.maintenance.speakers.backfill.labels.speaker.naming.catch.up = 밀린 화자 이름 지정 처리
 
-journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = 목소리 목록 밀린 작업 처리
+journal.window.health.schedule.names.maintenance.speakers.backfill.pool.voice.list.catch.up = 밀린 목소리 목록 처리
 
 journal.window.health.schedule.names.maintenance.speakers.candidate.pair.speaker.suggestions = 화자 제안
 
@@ -1494,7 +1494,7 @@ journal.window.health.speech.packs.explanation.low.disk = 내 저널이 있는 �
 
 journal.window.health.speech.packs.explanation.manual = 이 저널은 음성 인식 팩 자동 다운로드가 꺼져 있습니다. 전사 설정에서 { $language } 팩을 설치하세요.
 
-journal.window.health.speech.packs.explanation.metered = 데이터 통신 연결에서는 자동 다운로드가 일시 중지됩니다. 내 저널이 있는 컴퓨터가 데이터 제한이 없는 네트워크에 연결되면 { $language } 언어로 설정된 대기 중이거나 새 녹음 파일용 음성 인식 파일을 다운로드하며, 전사 설정에서 다운로드를 시작할 수도 있습니다.
+journal.window.health.speech.packs.explanation.metered = 데이터 통신 연결에서는 자동 다운로드가 일시 중지됩니다. 내 저널이 있는 컴퓨터가 데이터 제한이 없는 네트워크에 연결되면 { $language } 언어로 설정된 대기 중인 녹음 파일이나 새 녹음 파일에 쓸 { $language } 음성 인식 파일을 다운로드하며, 전사 설정에서 다운로드를 시작할 수도 있습니다.
 
 journal.window.health.speech.packs.explanation.offline = 내 저널이 있는 컴퓨터가 updates.solstone.app에 연결하지 못했습니다. 현재까지 { $saved } 저장됨. 자동으로 다시 시도합니다.
 
@@ -1514,7 +1514,7 @@ journal.window.health.speech.packs.explanation.update.metered = 설치된 { $lan
 
 journal.window.health.speech.packs.open.settings = 전사 설정 열기
 
-journal.window.health.speech.packs.open.thinking = 생각 열기
+journal.window.health.speech.packs.open.thinking = 생각 페이지 열기
 
 journal.window.health.speech.packs.open.transcripts = 기억에서 보기
 
@@ -1538,7 +1538,7 @@ journal.window.health.speech.packs.state.offline = { $language } 다운로드 �
 
 journal.window.health.speech.packs.state.suppressed = 이 저널에서 { $language } 음성 인식 파일이 꺼져 있음
 
-journal.window.health.speech.packs.state.target.unsupported = 내 저널이 있는 컴퓨터에서 기기 내 { $language } 전사를 실행할 수 없습니다
+journal.window.health.speech.packs.state.target.unsupported = 내 저널이 있는 컴퓨터에서 로컬 { $language } 전사를 실행할 수 없습니다
 
 journal.window.health.speech.packs.state.unknown = { $language } 음성 인식 파일을 확인하지 못했습니다
 
@@ -1556,9 +1556,9 @@ journal.window.health.speech.packs.waiting = { $count ->
     *[other] 대기 중인 녹음 파일 { $count }개
 }
 
-journal.window.health.speech.setup.copy.explanation.automatic.setup.is.waiting.to.try = 자동 설정이 다시 시도하기를 기다리고 있습니다.
+journal.window.health.speech.setup.copy.explanation.automatic.setup.is.waiting.to.try = 자동 설정이 다음 재시도를 기다리고 있습니다.
 
-journal.window.health.speech.setup.copy.explanation.local.speech.recognition.isn.t.ready = 기기 내 음성 인식이 준비되지 않았습니다.
+journal.window.health.speech.setup.copy.explanation.local.speech.recognition.isn.t.ready = 로컬 음성 인식이 준비되지 않았습니다.
 
 journal.window.health.speech.setup.copy.explanation.setup.hasn.t.started.yet = 설정이 아직 시작되지 않았습니다.
 
@@ -1796,7 +1796,7 @@ journal.window.health.visible.text.idle = 활동 없음
 
 journal.window.health.visible.text.journal.source = 저널 소스
 
-journal.window.health.visible.text.local.speech.recognition = 기기 내 음성 인식
+journal.window.health.visible.text.local.speech.recognition = 로컬 음성 인식
 
 journal.window.health.visible.text.log.file = 로그 파일
 
