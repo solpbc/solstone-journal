@@ -844,18 +844,22 @@ mod tests {
         let journal = Counted::new();
         let doors = doors(journal.app.clone(), journal.dir.path());
         ask_at(&doors[0]).await;
-        assert_eq!(journal.counts(), 1);
-        let name = "00112233445566778899aabbccddeeff";
-        // Some apps don't name their changes.
-        for name in [Some(name), None] {
-            for changed in &doors {
+        // Some apps don't name their changes. Only one door asks after each, or
+        // the count it gets would hide that the other's is from before.
+        for named in [true, false] {
+            for (changed, asked) in [(0, 0), (0, 1), (1, 0), (1, 1)] {
                 let before = journal.counts();
-                let answer = post(changed, "/change", name).await;
+                // Each change has a name of its own.
+                let name = named.then(|| format!("{before:032x}"));
+                let answer = post(&doors[changed], "/change", name.as_deref()).await;
                 assert_eq!(answer, StatusCode::OK);
-                for asked in doors.iter().chain(&doors) {
-                    ask_at(asked).await;
-                }
-                assert_eq!(journal.counts(), before + 1, "{name:?} {:?}", changed.1);
+                ask_at(&doors[asked]).await;
+                ask_at(&doors[asked]).await;
+                let counted = journal.counts() - before;
+                assert_eq!(
+                    counted, 1,
+                    "named: {named}, changed at {changed}, asked at {asked}"
+                );
             }
         }
     }
