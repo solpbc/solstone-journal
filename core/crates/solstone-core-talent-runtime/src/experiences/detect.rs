@@ -40,16 +40,6 @@ pub fn stage1a_candidate_path(journal: &Path, day: &str, facet: &str) -> Result<
     .map_err(|e| e.to_string())
 }
 
-/// Directory holding Stage 1A per-facet candidate JSON files for `day`.
-pub fn stage1a_candidates_dir(journal: &Path, day: &str) -> Result<PathBuf, String> {
-    let _artifact = ArtifactId::ExperienceCandidates;
-    contained_path(
-        journal,
-        &format!("chronicle/{day}/health/experience-candidates"),
-    )
-    .map_err(|e| e.to_string())
-}
-
 /// One Stage 1A candidate Experience persisted for Stage 1B arbitration.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DetectedCandidate {
@@ -94,8 +84,8 @@ pub struct Stage1BPreState {
     pub day: String,
     pub candidates_packet: String,
     pub candidates: Vec<DetectedCandidate>,
-    /// Facets whose Stage 1A ran for `day`; their automatic Experiences are
-    /// replaced by this run's result.
+    /// Facets with a valid Stage 1A result for `day`; their automatic Experiences
+    /// are replaced by this run's result.
     #[serde(default)]
     pub examined_facets: Vec<String>,
 }
@@ -1873,51 +1863,67 @@ pub fn commit_stage1a(
     }))
 }
 
-/// Facets among `active_facets` whose Stage 1A candidate file for `day` exists.
-pub fn examined_stage1a_facets(
-    journal: &Path,
-    day: &str,
-    active_facets: &BTreeMap<String, super::prefilter::ActiveFacetInfo>,
-) -> Vec<String> {
-    active_facets
-        .keys()
-        .filter(|facet| {
-            stage1a_candidate_path(journal, day, facet).is_ok_and(|path| path.is_file())
-        })
-        .cloned()
-        .collect()
+/// What a day's Stage 1A candidate files hold, from one read of each.
+pub struct Stage1AResults {
+    /// Every candidate in a valid file, in day order.
+    pub candidates: Vec<DetectedCandidate>,
+    /// Facets with a valid result for the day, one that found nothing included.
+    /// Only their automatic Experiences may be replaced.
+    pub examined: Vec<String>,
 }
 
-/// Read all persisted Stage 1A candidate files for `day` across active facets.
-pub fn load_stage1a_candidates(
+/// Read the Stage 1A candidate file of each of `facets` for `day`.
+///
+/// A facet with no file wasn't examined. Neither was one whose file can't be read or
+/// decoded, or names another day or facet; that one is logged. This never fails: a
+/// publication calls it after recording that it started.
+pub fn read_stage1a_results<'a>(
     journal: &Path,
     day: &str,
-    active_facets: &BTreeMap<String, super::prefilter::ActiveFacetInfo>,
-) -> Result<Vec<DetectedCandidate>, String> {
-    let dir = stage1a_candidates_dir(journal, day)?;
-    if !dir.is_dir() {
-        return Ok(Vec::new());
-    }
-    let mut all = Vec::new();
-    for facet in active_facets.keys() {
-        let path = stage1a_candidate_path(journal, day, facet)?;
-        let Ok(raw) = fs::read_to_string(&path) else {
-            continue;
-        };
-        let Ok(file) = serde_json::from_str::<Stage1ACandidateFile>(&raw) else {
-            continue;
-        };
-        if file.day == day && file.facet == *facet {
-            all.extend(file.candidates);
+    facets: impl IntoIterator<Item = &'a String>,
+) -> Stage1AResults {
+    let mut results = Stage1AResults {
+        candidates: Vec::new(),
+        examined: Vec::new(),
+    };
+    for facet in facets {
+        match read_stage1a_file(journal, day, facet) {
+            Ok(Some(candidates)) => {
+                results.candidates.extend(candidates);
+                results.examined.push(facet.clone());
+            }
+            Ok(None) => {}
+            Err(error) => {
+                log::warn!("experience candidates for {facet} on {day} can't be used: {error}");
+            }
         }
     }
-    all.sort_by(|a, b| {
+    results.candidates.sort_by(|a, b| {
         a.started_at
             .cmp(&b.started_at)
             .then_with(|| a.primary_facet.cmp(&b.primary_facet))
             .then_with(|| a.title_hint.cmp(&b.title_hint))
     });
-    Ok(all)
+    results
+}
+
+/// One facet's candidates for `day`, or `None` when it has no file.
+fn read_stage1a_file(
+    journal: &Path,
+    day: &str,
+    facet: &str,
+) -> Result<Option<Vec<DetectedCandidate>>, String> {
+    let path = stage1a_candidate_path(journal, day, facet)?;
+    let raw = match fs::read_to_string(&path) {
+        Ok(raw) => raw,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error.to_string()),
+    };
+    let file: Stage1ACandidateFile = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    if file.day != day || file.facet != facet {
+        return Err("it names another day or facet".to_owned());
+    }
+    Ok(Some(file.candidates))
 }
 
 pub fn build_stage1b(
@@ -1940,11 +1946,10 @@ pub fn build_stage1b(
     let pool = load_day_multi_facet_pool(&context.journal, &day, None).map_err(|e| {
         RuntimeOutcome::StageFailed(stage_error("build", "experiences_detect", prepared, e))
     })?;
-    let mut candidates =
-        load_stage1a_candidates(&context.journal, &day, &pool.facets).map_err(|e| {
-            RuntimeOutcome::StageFailed(stage_error("build", "experiences_detect", prepared, e))
-        })?;
-    let examined_facets = examined_stage1a_facets(&context.journal, &day, &pool.facets);
+    let Stage1AResults {
+        mut candidates,
+        examined: examined_facets,
+    } = read_stage1a_results(&context.journal, &day, pool.facets.keys());
     if candidates.is_empty() {
         if examined_facets.is_empty() {
             return Err(RuntimeOutcome::Skipped {
@@ -2099,9 +2104,27 @@ pub struct AppliedDetection {
     pub withheld: usize,
 }
 
+/// Publish a Stage 1B result, one saved by an earlier run included.
+///
+/// `examined_facets` is what that result names. An older version also listed facets
+/// whose candidate file was damaged, so each one's file is read again here, and only a
+/// facet with a valid one has its untouched automatic Experiences replaced.
+pub fn apply_detected_experiences(
+    journal: &Path,
+    day: &str,
+    examined_facets: &[String],
+    inputs: &[DetectedExperienceCommit],
+    now_iso: &str,
+) -> Result<AppliedDetection, String> {
+    let examined = read_stage1a_results(journal, day, examined_facets).examined;
+    replace_detected_experiences(journal, day, &examined, inputs, now_iso)
+}
+
 /// Commit accepted detected Experiences to `facets/<facet>/experiences/<anchor_day>.jsonl`
 /// and enqueue `experience_compose` via `OwnerAsk`.
-pub fn apply_detected_experiences(
+///
+/// The caller vouches for `examined_facets`: each gave a valid answer for `day`.
+pub(super) fn replace_detected_experiences(
     journal: &Path,
     day: &str,
     examined_facets: &[String],
@@ -2852,6 +2875,23 @@ mod tests {
         (dir, blob, hidden, work)
     }
 
+    fn desk_work() -> DetectedCandidate {
+        DetectedCandidate {
+            cand_id: "C1".to_owned(),
+            primary_facet: "personal".to_owned(),
+            anchor_day: EMPTY_DAY.to_owned(),
+            topic_anchor: "desk work".to_owned(),
+            title_hint: "Desk work".to_owned(),
+            category: "solo_milestone".to_owned(),
+            extends_experience_id: None,
+            started_at: "2026-03-04T08:00:00".to_owned(),
+            ended_at: "2026-03-04T09:00:00".to_owned(),
+            activities: vec![empty_day_ref("a1")],
+            handles: vec!["PE01".to_owned()],
+            items: Vec::new(),
+        }
+    }
+
     fn write_stage1a_file(journal: &Path, facet: &str, candidates: Vec<DetectedCandidate>) {
         let path = stage1a_candidate_path(journal, EMPTY_DAY, facet).unwrap();
         fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -3015,21 +3055,7 @@ mod tests {
         publish(empty.path(), plan);
 
         let (rejected, ..) = empty_day_journal();
-        let candidate = DetectedCandidate {
-            cand_id: "C1".to_owned(),
-            primary_facet: "personal".to_owned(),
-            anchor_day: EMPTY_DAY.to_owned(),
-            topic_anchor: "desk work".to_owned(),
-            title_hint: "Desk work".to_owned(),
-            category: "solo_milestone".to_owned(),
-            extends_experience_id: None,
-            started_at: "2026-03-04T08:00:00".to_owned(),
-            ended_at: "2026-03-04T09:00:00".to_owned(),
-            activities: vec![empty_day_ref("a1")],
-            handles: vec!["PE01".to_owned()],
-            items: Vec::new(),
-        };
-        write_stage1a_file(rejected.path(), "personal", vec![candidate]);
+        write_stage1a_file(rejected.path(), "personal", vec![desk_work()]);
         let state = build_on(rejected.path()).unwrap();
         assert_eq!(unavailable_before_generate_stage1b(&state), None);
         let PrePostState::ExperiencesDetect(st) = &state else {
@@ -3046,6 +3072,195 @@ mod tests {
                 row_ids(empty.path(), facet),
                 row_ids(rejected.path(), facet)
             );
+        }
+    }
+
+    /// Each way `work`'s candidate file can be there and hold no result for the day.
+    fn damaged_files() -> Vec<(&'static str, Vec<u8>)> {
+        let file = |day: &str, facet: &str| {
+            serde_json::to_vec(&serialize_stage1a_file(day, facet, Vec::new())).unwrap()
+        };
+        let mut cut_short = file(EMPTY_DAY, "work");
+        cut_short.truncate(cut_short.len() / 2);
+        vec![
+            ("not JSON", b"candidates".to_vec()),
+            ("cut short", cut_short),
+            ("another day", file("20260305", "work")),
+            ("another facet", file(EMPTY_DAY, "personal")),
+        ]
+    }
+
+    fn damage_work_file(journal: &Path, bytes: &[u8]) {
+        let path = stage1a_candidate_path(journal, EMPTY_DAY, "work").unwrap();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, bytes).unwrap();
+    }
+
+    fn work_bytes(journal: &Path) -> Vec<u8> {
+        fs::read(journal.join(format!("facets/work/experiences/{EMPTY_DAY}.jsonl"))).unwrap()
+    }
+
+    #[test]
+    fn a_damaged_candidate_file_replaces_nothing_and_a_valid_empty_one_still_does() {
+        let mut wrong = Vec::new();
+        let mut check = |case: &str, damage: &dyn Fn(&Path)| {
+            let (dir, blob, hidden, _) = empty_day_journal();
+            write_stage1a_file(dir.path(), "personal", Vec::new());
+            damage(dir.path());
+            let before = work_bytes(dir.path());
+            let state = build_on(dir.path()).unwrap();
+            let PrePostState::ExperiencesDetect(st) = &state else {
+                panic!("Stage 1B state")
+            };
+            if st.examined_facets != ["personal"] {
+                wrong.push(format!("{case}: examined {:?}", st.examined_facets));
+            }
+            let plan =
+                unavailable_commit_stage1b("no_candidates", &stage1b_talent(), &state).unwrap();
+            publish(dir.path(), plan);
+            if work_bytes(dir.path()) != before {
+                wrong.push(format!("{case}: work's experiences changed"));
+            }
+            if row_ids(dir.path(), "personal") != BTreeSet::from([hidden]) {
+                wrong.push(format!("{case}: personal still holds {blob}"));
+            }
+        };
+        for (case, bytes) in damaged_files() {
+            check(case, &|journal| damage_work_file(journal, &bytes));
+        }
+        check("a folder", &|journal| {
+            fs::create_dir_all(stage1a_candidate_path(journal, EMPTY_DAY, "work").unwrap()).unwrap()
+        });
+        assert!(wrong.is_empty(), "{wrong:#?}");
+    }
+
+    #[test]
+    fn a_damaged_candidate_file_alone_leaves_the_day_as_it_was() {
+        let mut wrong = Vec::new();
+        for (case, bytes) in damaged_files() {
+            let (dir, ..) = empty_day_journal();
+            damage_work_file(dir.path(), &bytes);
+            let before = experience_bytes(dir.path());
+            let skipped = matches!(
+                build_on(dir.path()),
+                Err(RuntimeOutcome::Skipped { ref reason, .. }) if reason == "no_candidates"
+            );
+            if !skipped || experience_bytes(dir.path()) != before {
+                wrong.push(case);
+            }
+        }
+        assert!(wrong.is_empty(), "{wrong:?}");
+    }
+
+    #[test]
+    fn a_damaged_candidate_file_does_not_hold_back_what_another_facet_found() {
+        let (dir, blob, hidden, _) = empty_day_journal();
+        write_stage1a_file(dir.path(), "personal", vec![desk_work()]);
+        damage_work_file(dir.path(), b"candidates");
+        let before = work_bytes(dir.path());
+        let state = build_on(dir.path()).unwrap();
+        let keep_all = ParsedOutput::Json(json!({"verdicts": []}));
+        publish(
+            dir.path(),
+            commit_stage1b(keep_all, &stage1b_talent(), &state).unwrap(),
+        );
+
+        let rows = solstone_core_facets::load_experiences(dir.path(), "personal", EMPTY_DAY, true)
+            .unwrap();
+        assert!(rows.iter().all(|row| row.id != blob), "{rows:?}");
+        let found: Vec<_> = rows.iter().filter(|row| row.id != hidden).collect();
+        assert_eq!(found.len(), 1, "{rows:?}");
+        assert_eq!(found[0].activities, vec![empty_day_ref("a1")]);
+        assert_eq!(work_bytes(dir.path()), before);
+    }
+
+    /// An earlier version saved `work` as examined over a damaged file. Its unit picks up
+    /// that saved work without looking again, because the file's bytes haven't changed.
+    fn resume_saved(
+        bytes: &[u8],
+        save: fn(&mut solstone_core_journal_io::DailyUnitRecord),
+    ) -> Result<(), String> {
+        use solstone_core_journal_io::{
+            DailyUnitIdentity, DailyUnitRecord, DailyUnitStatus, load_daily_unit_record,
+            save_daily_unit_record,
+        };
+        let (dir, _, hidden, _) = empty_day_journal();
+        write_stage1a_file(dir.path(), "personal", Vec::new());
+        damage_work_file(dir.path(), bytes);
+        let before = work_bytes(dir.path());
+        let context = ExecutionContext {
+            journal: dir.path().to_path_buf(),
+        };
+        let prepared = PreparedTalent::new(
+            "experiences_detect".into(),
+            json!({
+                "day": EMPTY_DAY, "type": "generate", "max_output_tokens": 1024,
+                "prompt": "detect", "model": "test-model", "provider": "test",
+                "hook": {"pre": "experiences_detect", "post": "experiences_detect"},
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        let mut packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+        packet["state"]["ExperiencesDetect"]["examined_facets"] = json!(["personal", "work"]);
+        let identity = DailyUnitIdentity::new(EMPTY_DAY, "experiences_detect", None);
+        let mut record = DailyUnitRecord::new(identity.clone(), "E", "C");
+        record.lock_token = Some("attempt".into());
+        record.packet_digest = Some(crate::daily_prepare::packet_digest(&packet));
+        record.frozen_packet = Some(packet);
+        save(&mut record);
+        save_daily_unit_record(dir.path(), &record).unwrap();
+
+        let outcome = crate::daily_execution::execute_with_paths(
+            json!({"name": "experiences_detect", "day": EMPTY_DAY, "lock_token": "attempt"})
+                .as_object()
+                .unwrap()
+                .clone(),
+            &context,
+            &|_: &solstone_core_generate::GenerateRequest| panic!("no model call is owed"),
+            &mut Vec::new(),
+            None,
+            &solstone_core_generate::Cancellation::never(),
+        );
+        let saved = load_daily_unit_record(dir.path(), &identity)
+            .unwrap()
+            .unwrap();
+        if saved.status != DailyUnitStatus::CommittedNoOutput {
+            return Err(format!("ended {:?}: {outcome:?}", saved.status));
+        }
+        if work_bytes(dir.path()) != before {
+            return Err("work's experiences changed".to_owned());
+        }
+        if row_ids(dir.path(), "personal") != BTreeSet::from([hidden]) {
+            return Err("personal wasn't replaced".to_owned());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn a_saved_input_that_lists_a_damaged_facet_replaces_only_the_valid_one() {
+        for (case, bytes) in damaged_files() {
+            assert_eq!(resume_saved(&bytes, |_| {}), Ok(()), "{case}");
+        }
+    }
+
+    #[test]
+    fn a_saved_plan_that_lists_a_damaged_facet_replaces_only_the_valid_one() {
+        for (case, bytes) in damaged_files() {
+            let resumed = resume_saved(&bytes, |record| {
+                record.generated_result = Some(json!({"response": ""}));
+                record.action_plan = Some(json!({
+                    "no_output": true,
+                    "actions": [{
+                        "owner": "experiences_commit",
+                        "day": EMPTY_DAY,
+                        "examined_facets": ["personal", "work"],
+                        "experiences": [],
+                    }],
+                }));
+            });
+            assert_eq!(resumed, Ok(()), "{case}");
         }
     }
 

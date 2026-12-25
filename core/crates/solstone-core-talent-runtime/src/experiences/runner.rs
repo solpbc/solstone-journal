@@ -22,8 +22,8 @@ use super::compose::{
 };
 use super::detect::{
     DetectedCandidate, Stage1AAudit, Stage1ACandidateFile, Stage1BAudit,
-    apply_detected_experiences, candidates_to_upsert_inputs, postprocess_stage1a_facet,
-    postprocess_stage1b_verdicts, render_stage1a_facet_digest, render_stage1b_arbitration_packet,
+    candidates_to_upsert_inputs, postprocess_stage1a_facet, postprocess_stage1b_verdicts,
+    render_stage1a_facet_digest, render_stage1b_arbitration_packet, replace_detected_experiences,
     stage1a_candidate_path,
 };
 use super::prefilter::load_day_multi_facet_pool;
@@ -285,7 +285,7 @@ pub fn run_detect_day(
                 jiff::Timestamp::now(),
                 solstone_core_time::Precision::Secs,
             );
-            apply_detected_experiences(journal, day, &examined_facets, &[], &now_iso)?;
+            replace_detected_experiences(journal, day, &examined_facets, &[], &now_iso)?;
         }
         return Ok(DetectDayResult {
             day: day.to_owned(),
@@ -328,7 +328,7 @@ pub fn run_detect_day(
         solstone_core_time::utc_z(jiff::Timestamp::now(), solstone_core_time::Precision::Secs);
     let upsert_inputs = candidates_to_upsert_inputs(&accepted);
     let applied =
-        apply_detected_experiences(journal, day, &examined_facets, &upsert_inputs, &now_iso)?;
+        replace_detected_experiences(journal, day, &examined_facets, &upsert_inputs, &now_iso)?;
     let to_refs = |rows: Vec<(String, String, String, String)>| -> Vec<CommittedExperienceRef> {
         rows.into_iter()
             .map(
@@ -646,6 +646,17 @@ mod tests {
     }
 
     #[test]
+    fn an_empty_answer_counts_even_when_its_candidate_file_cannot_be_saved() {
+        let (dir, whole_day) = journal_with_whole_day();
+        assert_eq!(ids(dir.path()), vec![whole_day]);
+        let in_the_way = stage1a_candidate_path(dir.path(), DAY, "work").unwrap();
+        fs::create_dir_all(in_the_way.join("folder")).unwrap();
+        detect(dir.path(), r#"{"experiences": []}"#).unwrap();
+        assert!(in_the_way.is_dir());
+        assert!(ids(dir.path()).is_empty());
+    }
+
+    #[test]
     fn a_malformed_answer_is_an_error_and_changes_nothing() {
         let (dir, whole_day) = journal_with_whole_day();
         assert!(detect(dir.path(), "{}").is_err());
@@ -758,7 +769,7 @@ mod tests {
             solstone_core_facets::create_facet(dir.path(), "work", "Work", "", "", "", None)
                 .unwrap();
             let applied =
-                apply_detected_experiences(dir.path(), DAY, &[], &order, "2026-07-04T23:00:00Z")
+                replace_detected_experiences(dir.path(), DAY, &[], &order, "2026-07-04T23:00:00Z")
                     .unwrap();
             assert_eq!(applied.written.len(), 1, "{applied:?}");
             assert!(applied.current.is_empty(), "{applied:?}");
@@ -769,7 +780,7 @@ mod tests {
         // A row reported in place and then absorbed by a later candidate is not reported.
         let dir = tempfile::tempdir().unwrap();
         solstone_core_facets::create_facet(dir.path(), "work", "Work", "", "", "", None).unwrap();
-        let first = apply_detected_experiences(
+        let first = replace_detected_experiences(
             dir.path(),
             DAY,
             &[],
@@ -780,7 +791,7 @@ mod tests {
         assert_eq!(first.written.len(), 2);
         // The two-activity row outranks the one-activity row and absorbs it.
         let pair = first.written[1].clone();
-        let applied = apply_detected_experiences(
+        let applied = replace_detected_experiences(
             dir.path(),
             DAY,
             &[],
