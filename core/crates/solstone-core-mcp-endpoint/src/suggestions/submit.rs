@@ -822,41 +822,14 @@ fn execute_admitted(
                 ));
             }
 
-            // 8. Caps
-            let pending_count = records
-                .iter()
-                .filter(|r| {
-                    r.authority_id == principal.connection
-                        && super::owner::effective_status(journal_root, r) == "pending"
-                })
-                .count();
-            if pending_count >= PENDING_AGENT_CAP {
-                return Ok(Prepared::new(
-                    json!({
-                        "schema": SUGGESTION_RESULT_SCHEMA,
-                        "status": "rate_limited",
-                        "next": "wait_for_review",
-                        "operation_id": request.operation_id,
-                        "message": "pending suggestions cap reached",
-                    }),
-                    1,
-                    Vec::new(),
-                ));
-            }
-
-            let daily_count = suggestions_today(journal_root, &records, principal.connection, now);
-            if daily_count >= DAILY_AGENT_CAP {
-                return Ok(Prepared::new(
-                    json!({
-                        "schema": SUGGESTION_RESULT_SCHEMA,
-                        "status": "rate_limited",
-                        "next": "retry_tomorrow",
-                        "operation_id": request.operation_id,
-                        "message": "daily suggestions cap reached",
-                    }),
-                    1,
-                    Vec::new(),
-                ));
+            if let Some(result) = cap_result(
+                journal_root,
+                &records,
+                principal.connection,
+                &request.operation_id,
+                now,
+            ) {
+                return Ok(result);
             }
 
             // Dedup scan
@@ -1197,41 +1170,14 @@ fn execute_admitted(
                 ));
             }
 
-            // Caps
-            let pending_count = records
-                .iter()
-                .filter(|r| {
-                    r.authority_id == principal.connection
-                        && super::owner::effective_status(journal_root, r) == "pending"
-                })
-                .count();
-            if pending_count >= PENDING_AGENT_CAP {
-                return Ok(Prepared::new(
-                    json!({
-                        "schema": SUGGESTION_RESULT_SCHEMA,
-                        "status": "rate_limited",
-                        "next": "wait_for_review",
-                        "operation_id": request.operation_id,
-                        "message": "pending suggestions cap reached",
-                    }),
-                    1,
-                    Vec::new(),
-                ));
-            }
-
-            let daily_count = suggestions_today(journal_root, &records, principal.connection, now);
-            if daily_count >= DAILY_AGENT_CAP {
-                return Ok(Prepared::new(
-                    json!({
-                        "schema": SUGGESTION_RESULT_SCHEMA,
-                        "status": "rate_limited",
-                        "next": "retry_tomorrow",
-                        "operation_id": request.operation_id,
-                        "message": "daily suggestions cap reached",
-                    }),
-                    1,
-                    Vec::new(),
-                ));
+            if let Some(result) = cap_result(
+                journal_root,
+                &records,
+                principal.connection,
+                &request.operation_id,
+                now,
+            ) {
+                return Ok(result);
             }
 
             // Dedup
