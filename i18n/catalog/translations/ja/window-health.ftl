@@ -236,7 +236,7 @@ journal.window.export.mode.full.label = 完全なコピー
 
 journal.window.export.mode.full.restore = このコピーを復元すると、現在の状態のジャーナルが戻ります。このジャーナルにある録音の再生と再処理も含まれます。
 
-journal.window.export.mode.full.summary = このジャーナルにあるものすべて: 日ごとのデータ、要約、エンティティ、分野、文字起こし、元の音声と動画、写真、インポート、設定、認証情報。
+journal.window.export.mode.full.summary = このジャーナルに現在あるものすべて: 日ごとのデータ、要約、エンティティ、分野、文字起こし、元の音声と動画、写真、インポート、設定、認証情報。
 
 journal.window.export.mode.group.label = コピーの形式
 
@@ -870,7 +870,7 @@ journal.window.health.integrity.facets.activities = { $quantity ->
    *[other] アクティビティ{ $count }件
 }
 
-journal.window.health.integrity.facets.body = 分野を追加すると表示に戻ります。ゴミ箱へ移動すると保存されていた中身も一緒に移動しますが、消去日までは復旧できます。
+journal.window.health.integrity.facets.body = 分野を追加すると表示に戻ります。ゴミ箱へ移動すると保存されていた中身も一緒に移動しますが、消去日まではゴミ箱から復旧できます。
 
 journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count }個のファイル
