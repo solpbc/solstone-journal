@@ -95,8 +95,8 @@ pub struct PreparedTalent {
     pub config: Map<String, Value>,
     transaction: Option<transactions::Input>,
     preview_language: Option<PreviewLanguage>,
-    briefing_gaps: Vec<morning_briefing::Gap>,
-    briefing_language: Option<String>,
+    /// Set once a morning briefing's day is written into its request.
+    briefing: Option<morning_briefing::BriefingInput>,
     diagnostic_locale: Option<String>,
     /// Bound to the exact loaded text, before sparse notes or request fitting.
     pub(crate) passage_layout: Option<([u8; 32], solstone_core_transcripts::TranscriptLayout)>,
@@ -132,12 +132,6 @@ struct PreviewLanguage {
 }
 
 impl PreparedTalent {
-    fn briefing_language(&self) -> &str {
-        self.briefing_language
-            .as_deref()
-            .unwrap_or(solstone_core_window_catalog::ENGLISH)
-    }
-
     fn diagnostic_locale(&self) -> &str {
         self.diagnostic_locale
             .as_deref()
@@ -163,8 +157,7 @@ impl PreparedTalent {
             config,
             transaction: None,
             preview_language: None,
-            briefing_gaps: Vec::new(),
-            briefing_language: None,
+            briefing: None,
             diagnostic_locale: None,
             passage_layout: None,
             topic_input_kinds: None,
@@ -2462,6 +2455,9 @@ fn native_generate_request(prepared: &PreparedTalent) -> Result<GenerateRequest,
     })
 }
 
+/// The fields of a talent's config that hold its request's text.
+const TEXT_FIELDS: [&str; 3] = ["user_instruction", "transcript", "prompt"];
+
 pub fn apply_template_vars(config: &mut Map<String, Value>, values: &Map<String, Value>) {
     let mut vars = BTreeMap::new();
     for (key, value) in values {
@@ -2469,7 +2465,7 @@ pub fn apply_template_vars(config: &mut Map<String, Value>, values: &Map<String,
         vars.insert(key.clone(), value.clone());
         vars.insert(python_capitalize(key), python_capitalize(&value));
     }
-    for field in ["user_instruction", "transcript", "prompt"] {
+    for field in TEXT_FIELDS {
         if let Some(Value::String(value)) = config.get_mut(field) {
             *value = solstone_core_talent_cli::safe_substitute(value, &vars);
         }
