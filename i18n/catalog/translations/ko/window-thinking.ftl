@@ -239,7 +239,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [body] 사이드 레일에 신체 고정
     [curation] 사이드 레일에 제안 고정
     [entities] 사이드 레일에 개체 고정
-    [health] 사이드 레일에 시스템 상태 고정
+    [health] 사이드 레일에 상태 고정
     [home] 사이드 레일에 오늘 고정
     [import] 사이드 레일에 가져오기 고정
     [map] 사이드 레일에 지도 고정
@@ -264,7 +264,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [body] 사이드 레일에서 신체 고정 해제
     [curation] 사이드 레일에서 제안 고정 해제
     [entities] 사이드 레일에서 개체 고정 해제
-    [health] 사이드 레일에서 시스템 상태 고정 해제
+    [health] 사이드 레일에서 상태 고정 해제
     [home] 사이드 레일에서 오늘 고정 해제
     [import] 사이드 레일에서 가져오기 고정 해제
     [map] 사이드 레일에서 지도 고정 해제
@@ -326,7 +326,7 @@ journal.window.more.window.explanation.set.it.up.and.keep.it = 설정하고 계�
 
 journal.window.more.window.explanation.what.your.journal.keeps = 내 저널이 보관하는 것
 
-journal.window.more.window.explanation.your.days.as.your.journal.holds = 내 저널이 담고 있는 나의 하루하루
+journal.window.more.window.explanation.your.days.as.your.journal.holds = 내 저널이 담고 있는 하루하루
 
 journal.window.speakers.accessible.name.apply.assignment = 지정 적용
 
@@ -485,7 +485,7 @@ journal.window.speakers.copy.check.name.error = 이 이름을 확인하지 못�
 
 journal.window.speakers.copy.correct.scope = 이 줄을 수정했습니다.
 
-journal.window.speakers.copy.discovery.error = 지금은 이름 없는 목소리를 찾지 못했습니다.
+journal.window.speakers.copy.discovery.error = 지금은 이름 없는 목소리를 찾아보지 못했습니다.
 
 journal.window.speakers.copy.exit.not.now = 지금 안 함
 
@@ -1515,7 +1515,7 @@ journal.window.stats.day.state.unknown = 상태를 사용할 수 없음
 
 journal.window.stats.empty.processing.link = { $heading_start }아직 통계가 없습니다. { $heading_end }{ $health_start }시스템 상태{ $health_end } 페이지에서 처리 상태를 확인하세요.
 
-journal.window.stats.empty.processing.status.link = { $heading_start }아직 통계가 없습니다. { $heading_end }{ $health_start }시스템 상태{ $health_end } 페이지에서 처리 상태를 확인하세요.
+journal.window.stats.empty.processing.status.link = { $heading_start }아직 통계가 없습니다. { $heading_end }{ $health_start }상태{ $health_end }에서 처리 상황을 확인하세요.
 
 journal.window.stats.facets.accessible = 지난 30일의 패싯 분포를 보여 주는 패싯 막대 차트
 
