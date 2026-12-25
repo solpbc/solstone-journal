@@ -148,6 +148,34 @@ check('compiled split catalog assets match monolithic api.js across all packaged
   monolithicScript.runInContext(oracleHome);
   const oracleBundle = oracleHome.SolstoneI18nBundles['journal-window'];
 
+  // Enter and Escape that accept or drop a word from an input method never reach
+  // a page. Safari has already ended the word, so only the key code tells there.
+  {
+    const listeners = [];
+    const sandbox = {
+      document: { documentElement: { lang: 'en' } },
+      addEventListener: (type, listener, capture) => listeners.push({ type, listener, capture }),
+    };
+    sandbox.window = sandbox;
+    const context = vm.createContext(sandbox);
+    enScript.runInContext(context);
+    runtimeScript.runInContext(context);
+    copyScript.runInContext(context);
+    const guard = listeners.filter(({ type, capture }) => type === 'keydown' && capture === true);
+    assert.strictEqual(guard.length, 1, 'one capture-phase keydown guard');
+    const stopped = event => {
+      let count = 0;
+      guard[0].listener({ isComposing: false, keyCode: 0, ...event, stopImmediatePropagation: () => { count += 1; } });
+      return count === 1;
+    };
+    for (const key of ['Enter', 'Escape']) {
+      assert(stopped({ key, isComposing: true }), `${key} while composing`);
+      assert(stopped({ key, keyCode: 229 }), `${key} that Safari sends after the word`);
+      assert(!stopped({ key, keyCode: key === 'Enter' ? 13 : 27 }), `${key} on its own`);
+    }
+    assert(!stopped({ key: 'a', isComposing: true, keyCode: 229 }), 'a typed letter');
+  }
+
   for (const locale of packagedLocales) {
     const localeSource = fs.readFileSync(path.join(catalogDir, `${locale}.js`), 'utf8');
     assert(asciiOnly.test(localeSource), `compiled ${locale}.js must be ASCII`);

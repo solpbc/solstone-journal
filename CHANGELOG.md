@@ -121,6 +121,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the terminal, `solstone journal segment move` no longer moves a recording with originals you offloaded to your backup, because the move cut the recording off from them. the command tells you how to bring them back first. if you already moved one, get help at support.solstone.app, and leave your backup as it is until then: don't turn it off or change its destination.
 - in the terminal, `solstone journal segment move` no longer moves a glow to a new place, because a glow you moved stopped showing as one. if you moved one, move it back to where it was.
 - when your journal finished recognizing the text in a screenshot, search could lose the folder activity from the same few minutes. now it finds both. if this already happened to you, this update doesn't repair it.
+- on a mac, if you type with an input method, such as pinyin for Chinese, pressing enter while a word is still being typed no longer saves or sends the field too. before, a name or a rule you were changing on the settings view could be saved half-typed. pressing escape to drop a word no longer closes the field either.
 
 ## [2.0.121] - 2026-12-25
 

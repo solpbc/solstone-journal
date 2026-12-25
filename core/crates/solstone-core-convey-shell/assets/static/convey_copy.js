@@ -53,6 +53,16 @@
     return renderMessage(sourceLocale, id, args);
   }
 
+  // Enter and Escape that belong to an input method, as when typing Chinese,
+  // accept or drop the word being typed. No field may save, submit or close on
+  // them, so no page sees them. Safari ends the word before it sends the key,
+  // so there only the key code still tells.
+  globalThis.window?.addEventListener?.('keydown', event => {
+    if ((event.key === 'Enter' || event.key === 'Escape') && (event.isComposing || event.keyCode === 229)) {
+      event.stopImmediatePropagation();
+    }
+  }, true);
+
   // One list for a sentence, such as "phone, laptop". The message owns the
   // comma and the space.
   function list(items) {
