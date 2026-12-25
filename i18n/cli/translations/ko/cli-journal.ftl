@@ -975,7 +975,7 @@ journal.cli.journal.archive.import.hidden.details = { $detail }. { $warning }
 journal.cli.journal.archive.import.hidden.target = 이 저널은 신체 데이터를 숨긴 날이 언제인지 읽을 수 없으므로 이 압축 파일을 가져올 수 없습니다
 
 journal.cli.journal.archive.import.hidden.warning = { $days ->
-   *[other] 압축 파일에서 신체 데이터 { $days }일분이 숨겨져 있어 이 저널에서도 숨겼습니다. 신체 페이지에서 숨김을 해제할 수 있습니다.
+   *[other] 압축 파일에서 신체 데이터 { $days }일분이 숨겨져 있어 이 저널에서도 숨겼습니다. 신체 화면에서 숨김을 해제할 수 있습니다.
 }
 
 journal.cli.journal.archive.import.invalid = 잘못된 압축 파일 { $path }: { $detail }
@@ -1766,11 +1766,11 @@ journal.cli.journal.helper.mode.other = { $code }: { $path }. { $package } 패�
 
 journal.cli.journal.host.path.utf8 = 네이티브 저널 경로 확인 실패: 확인된 저널 경로가 올바른 UTF-8 형식이 아닙니다
 
-journal.cli.journal.host.status.absent = 저널: { $path }{ $line_break }출처: { $source }{ $line_break }존재: 아니요{ $line_break }일수: { $days }
+journal.cli.journal.host.status.absent = 저널: { $path }{ $line_break }소스: { $source }{ $line_break }존재: 아니요{ $line_break }일수: { $days }
 
 journal.cli.journal.host.status.directory = 네이티브 저널 상태 확인 실패: 저널 루트가 디렉터리가 아닙니다: { $path }
 
-journal.cli.journal.host.status.exists = 저널: { $path }{ $line_break }출처: { $source }{ $line_break }존재: 예{ $line_break }일수: { $days }
+journal.cli.journal.host.status.exists = 저널: { $path }{ $line_break }소스: { $source }{ $line_break }존재: 예{ $line_break }일수: { $days }
 
 journal.cli.journal.host.status.inspect = 네이티브 저널 상태 확인 실패: { $path } 경로를 확인하지 못했습니다: { $error }
 
@@ -1915,7 +1915,7 @@ journal.cli.journal.indexer.chunker.activity = 지원하지 않는 데스크톱 
 journal.cli.journal.indexer.chunker.calendar = 캘린더 메모를 건너뛰었습니다: { $reason }
 
 journal.cli.journal.indexer.chunker.lines = { $collapsed ->
-   *[other] 색인 중 공백을 줄인 너무 긴 Markdown 줄: { $collapsed }개
+   *[other] 색인 중 너무 긴 Markdown { $collapsed }줄의 공백을 줄였습니다
 }
 
 journal.cli.journal.indexer.classification.absent = 분류: 데이터베이스 없음
@@ -1927,7 +1927,7 @@ journal.cli.journal.indexer.classification.incomplete = 분류: 커서 '{ $curso
 journal.cli.journal.indexer.classification.mismatch = 분류: 커서 '{ $cursor }' 위치에서 적용 범위 불일치 (처리 { $processed }개, 남음 { $remaining }개, 누락 { $missing }개, 미분류 { $unclassified }개)
 
 journal.cli.journal.indexer.classification.missing = { $missing ->
-   *[other] 조각 분류의 적용 범위 불일치: 누락된 행 { $missing }개
+   *[other] 조각 분류의 적용 범위 불일치: { $missing }행 누락
 }
 
 journal.cli.journal.indexer.classification.progress = 분류: 커서 '{ $cursor }' 위치에서 진행 중 (처리 { $processed }개, 남음 { $remaining }개, 누락 { $missing }개, 미분류 { $unclassified }개)
@@ -2178,9 +2178,9 @@ journal.cli.journal.indexer.rel.trash = { $rel } 값은 휴지통을 가리키�
 
 journal.cli.journal.indexer.scan.calendar.invites = 캘린더 초대를 아직 연결하지 못했습니다: { $error }
 
-journal.cli.journal.indexer.scan.connections = 이번 다시 스캔에서 추가된 새 연결이 없습니다. 아직 대기 중인 연결을 지금 최신 상태로 만들려면 { $rebuild_command } 명령을 실행하세요.
+journal.cli.journal.indexer.scan.connections = 이번 다시 스캔에서 추가된 새 연관성이 없습니다. 아직 대기 중인 연관성을 지금 최신 상태로 만들려면 { $rebuild_command } 명령을 실행하세요.
 
-journal.cli.journal.indexer.scan.connections.failed = 연결을 개체 변경 사항과 대조하지 못했습니다: { $error }
+journal.cli.journal.indexer.scan.connections.failed = 연관성을 개체 변경 사항과 대조하지 못했습니다: { $error }
 
 journal.cli.journal.indexer.scan.deferred = 전체 검색 작업이 이미 이 변경 사항을 처리하고 있어 이번 확인은 그 작업에 맡겼습니다. 자세한 내용은 { $status_command } 명령을 실행하세요.
 
@@ -2199,7 +2199,7 @@ journal.cli.journal.indexer.scan.invalid.segment = { $rel } 파일의 연결선 
 journal.cli.journal.indexer.scan.mtime = { $rel } 파일의 수정 시각을 읽지 못했습니다: { $error }
 
 journal.cli.journal.indexer.scan.retained = { $count ->
-   *[other] 간단한 스캔이 { $day } 날짜의 오래된 행 { $count }개를 유지했습니다. 그 날짜의 파일을 찾지 못했습니다. 이 행을 색인에서 제외하려면 { $full_flag } 플래그로 다시 실행하세요
+   *[other] 간단한 스캔이 { $day } 날짜의 오래된 { $count }행을 유지했습니다. 그 날짜의 파일을 찾지 못했습니다. 이 행을 색인에서 제외하려면 { $full_flag } 플래그로 다시 실행하세요
 }
 
 journal.cli.journal.indexer.scan.summary = { $indexed ->
@@ -2854,7 +2854,7 @@ journal.cli.transcribe.error.process.command = 빈 명령은 실행할 수 없�
 
 journal.cli.transcribe.error.process.confirm = 실행 후 pid { $pid } 확인 실패: { $error }
 
-journal.cli.transcribe.error.process.explicit = 이 권한 주체는 소유자 없음으로 명시되어 있지 않습니다
+journal.cli.transcribe.error.process.explicit = 이 권한 주체는 소유 주체 없음으로 명시되어 있지 않습니다
 
 journal.cli.transcribe.error.process.identity = 실행된 pid { $pid } 프로세스의 시작 시점 신원을 얻지 못했습니다
 
@@ -3086,11 +3086,11 @@ journal.cli.transcribe.error.writer.prior.npz.snapshot.is.missing = 이전 npz �
 
 journal.cli.transcribe.error.writer.prior.restore.refused = 이전 상태 복원이 거부되었습니다
 
-journal.cli.transcribe.error.writer.private.stage.is.missing = 비공개 준비 디렉터리가 없습니다
+journal.cli.transcribe.error.writer.private.stage.is.missing = 내부 준비 디렉터리가 없습니다
 
-journal.cli.transcribe.error.writer.private.transcript.copy.did.not.match.the.staged.file = 비공개 전사문 사본이 준비 파일과 일치하지 않았습니다
+journal.cli.transcribe.error.writer.private.transcript.copy.did.not.match.the.staged.file = 내부 전사문 사본이 준비 파일과 일치하지 않았습니다
 
-journal.cli.transcribe.error.writer.private.transcript.jsonl.is.missing = 비공개 전사문 jsonl 파일이 없습니다
+journal.cli.transcribe.error.writer.private.transcript.jsonl.is.missing = 내부 전사문 jsonl 파일이 없습니다
 
 journal.cli.transcribe.error.writer.rounded.header.number.is.not.json.representable = 반올림한 헤더 숫자를 { $code_json } 형식으로 나타낼 수 없습니다
 
@@ -3116,9 +3116,9 @@ journal.cli.transcribe.error.writer.stage.path.already.exists = 준비 경로가
 
 journal.cli.transcribe.error.writer.stage.path.is.a.symlink = 준비 경로가 심볼릭 링크입니다
 
-journal.cli.transcribe.error.writer.stage.path.is.not.a.private.directory = 준비 경로가 비공개 디렉터리가 아닙니다
+journal.cli.transcribe.error.writer.stage.path.is.not.a.private.directory = 준비 경로가 내부 디렉터리가 아닙니다
 
-journal.cli.transcribe.error.writer.stale.npz.unlink.refused = 오래된 npz 파일의 연결 해제가 거부되었습니다
+journal.cli.transcribe.error.writer.stale.npz.unlink.refused = 오래된 npz 파일 삭제가 거부되었습니다
 
 journal.cli.transcribe.error.writer.statement = 발언 { $index }: { $detail }
 
