@@ -64,7 +64,7 @@ pub(crate) enum CacheClass {
 /// phone's private link passes on only the headers it knows. A `304` carries no
 /// type, and the type of the kept copy stands
 /// (`contracts/journal-web-host/continuity.json`).
-const DOCUMENT_TYPE: &str = "text/html; charset=utf-8; solstone-continuity=1";
+const DOCUMENT_TYPE: &str = "text/html; charset=utf-8; solstone-continuity=1; solstone-window=1";
 
 /// The one policy table.
 pub(crate) fn cache_control(class: CacheClass) -> &'static str {

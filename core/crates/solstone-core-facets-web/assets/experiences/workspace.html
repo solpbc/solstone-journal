@@ -538,7 +538,7 @@
 /* Sticky detail pane */
 .exp-detail-pane {
   position: sticky;
-  top: 0;
+  top: var(--window-top, 0px);
   max-height: calc(100vh - var(--exp-detail-top, 0px));
   overflow-y: auto;
   border-left: 1px solid var(--hairline);

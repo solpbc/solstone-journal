@@ -91,8 +91,8 @@
   .tiles-starter-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--hairline-2); font-size: 14px; color: var(--ink); flex-wrap: wrap; }
   .tiles-starter-row span { flex: 1 1 240px; }
 
-  .tiles-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--surface-dark) 50%, transparent); z-index: var(--z-modals, 200); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
-  .tiles-modal-card { width: min(500px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; background: var(--cream-bright); border: 1px solid var(--hairline-2); border-radius: var(--radius); padding: 20px 22px 22px; color: var(--ink); box-shadow: 0 18px 44px color-mix(in srgb, var(--surface-dark) 26%, transparent); }
+  .tiles-backdrop { position: fixed; inset: 0; background: color-mix(in srgb, var(--surface-dark) 50%, transparent); z-index: var(--z-modals, 200); display: flex; align-items: center; justify-content: center; padding: calc(var(--window-top, 0px) + 16px) 16px 16px; overflow-y: auto; }
+  .tiles-modal-card { width: min(500px, 100%); max-height: calc(100vh - var(--window-top, 0px) - 32px); overflow-y: auto; background: var(--cream-bright); border: 1px solid var(--hairline-2); border-radius: var(--radius); padding: 20px 22px 22px; color: var(--ink); box-shadow: 0 18px 44px color-mix(in srgb, var(--surface-dark) 26%, transparent); }
   .tiles-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
   .tiles-modal-head h2 { font-size: 19px; line-height: 1.28; }
   .tiles-modal-close { flex: 0 0 auto; width: 44px; height: 44px; margin: -8px -8px 0 0; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--ink-soft); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }

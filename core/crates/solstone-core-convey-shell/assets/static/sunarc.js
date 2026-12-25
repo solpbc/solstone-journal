@@ -863,6 +863,7 @@ root.createNightLayer=function(container,{read,fullMotion=false}={}){
       paintGlow(glowEl, f.halo, tokens);
       if (!nightLayer) nightLayer = createNightLayer(root, {read: nightSample});
       nightLayer.update();
+      root.dispatchEvent(new Event('sunarc-painted'));
     }
 
     function onResize() {

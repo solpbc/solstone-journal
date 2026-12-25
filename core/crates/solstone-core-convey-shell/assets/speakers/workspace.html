@@ -956,7 +956,7 @@ summary.spk-discovery-title {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: calc(var(--window-top, 0px) + 24px) 24px 24px;
   background: color-mix(in srgb, var(--surface-dark) 45%, transparent);
 }
 
@@ -966,7 +966,7 @@ summary.spk-discovery-title {
 
 .spk-who-dialog {
   width: min(100%, 560px);
-  max-height: min(760px, calc(100vh - 48px));
+  max-height: min(760px, calc(100vh - var(--window-top, 0px) - 48px));
   overflow: auto;
   border-radius: 8px;
   background: var(--paper);

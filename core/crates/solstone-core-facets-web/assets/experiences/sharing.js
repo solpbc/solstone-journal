@@ -2659,10 +2659,10 @@
 .exp-share-review .exp-share-inc--out .exp-share-inc-main > span:first-child { text-decoration: none; }
 .exp-share-srow-body { margin: 0; font-size: 0.82rem; line-height: 1.42; color: var(--ink-soft); }
 .exp-share-srow-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
-.exp-share-overlay { position: fixed; inset: 0; z-index: var(--z-active-dialog, 10000); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
+.exp-share-overlay { position: fixed; inset: 0; z-index: var(--z-active-dialog, 10000); display: flex; align-items: center; justify-content: center; padding: calc(var(--window-top, 0px) + 24px) 24px 24px; box-sizing: border-box; }
 .exp-share-overlay[hidden] { display: none; }
 .exp-share-scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--surface-dark) 50%, transparent); }
-.exp-share-sheet { position: relative; width: min(1080px, 100%); max-height: calc(100dvh - 48px); z-index: 1; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 48px color-mix(in srgb, var(--surface-dark) 25%, transparent); }
+.exp-share-sheet { position: relative; width: min(1080px, 100%); max-height: calc(100dvh - var(--window-top, 0px) - 48px); z-index: 1; background: var(--paper); color: var(--ink); border-radius: 12px; border: 1px solid var(--hairline); display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 18px 48px color-mix(in srgb, var(--surface-dark) 25%, transparent); }
 .exp-share-sheet--compact { width: min(560px, 100%); }
 .exp-share-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem 0.75rem 1.25rem; border-bottom: 1px solid var(--hairline); }
 .exp-share-sheet-head h2 { margin: 0; font-size: 1.1rem; }
@@ -2773,8 +2773,8 @@
   .exp-share-cols { grid-template-columns: 1fr; }
   .exp-share-cols--choose .exp-share-preview, .exp-share-cols--preview .exp-share-controls { display: none; }
   .exp-share-preview { position: static; }
-  .exp-share-overlay { padding: 12px; }
-  .exp-share-sheet { width: 100%; max-height: calc(100dvh - 24px); border-radius: 12px; }
+  .exp-share-overlay { padding: calc(var(--window-top, 0px) + 12px) 12px 12px; }
+  .exp-share-sheet { width: 100%; max-height: calc(100dvh - var(--window-top, 0px) - 24px); border-radius: 12px; }
   .exp-share-split { grid-template-columns: 1fr; }
   .exp-share-list { padding-right: 0; border-right: 0; }
   .exp-share-detail { padding-left: 0; }

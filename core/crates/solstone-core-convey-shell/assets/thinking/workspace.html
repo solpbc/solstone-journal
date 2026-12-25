@@ -1216,7 +1216,7 @@
       border-radius: 9px;
       padding: 0;
       width: min(calc(100% - 32px), 760px);
-      max-height: calc(100dvh - 32px);
+      max-height: calc(100dvh - var(--window-top, 0px) - 32px);
       color: var(--ink);
     }
 
@@ -1242,7 +1242,7 @@
 
     .thinking-workspace .thinking-runs-modal-content {
       background: var(--paper);
-      max-height: calc(100vh - 40px);
+      max-height: calc(100vh - var(--window-top, 0px) - 40px);
       max-width: 760px;
       overflow: auto;
       width: 100%;

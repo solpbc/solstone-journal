@@ -858,15 +858,15 @@ solstone-linux setup &lt; pairing-link.txt
   --pairing-gap: clamp(1rem, 5vh, 3rem);
   max-width: 560px;
   margin: var(--pairing-gap) auto;
-  max-height: calc(100vh - 2 * var(--pairing-gap));
-  max-height: calc(100dvh - 2 * var(--pairing-gap));
+  max-height: calc(100vh - var(--window-top, 0px) - 2 * var(--pairing-gap));
+  max-height: calc(100dvh - var(--window-top, 0px) - 2 * var(--pairing-gap));
   overscroll-behavior: contain;
 }
 /* On a phone the dock sits over the bottom of the window. */
 @media (max-width: 700px) {
   #link-pairing-dialog .link-pairing-content {
-    max-height: calc(100vh - 2 * var(--pairing-gap) - var(--app-dock-height, 0px));
-    max-height: calc(100dvh - 2 * var(--pairing-gap) - var(--app-dock-height, 0px));
+    max-height: calc(100vh - var(--window-top, 0px) - 2 * var(--pairing-gap) - var(--app-dock-height, 0px));
+    max-height: calc(100dvh - var(--window-top, 0px) - 2 * var(--pairing-gap) - var(--app-dock-height, 0px));
   }
 }
 /* The actions stay on screen and the rest scrolls under them. */

@@ -59,6 +59,7 @@
 /* Reserve scrollbar space to prevent layout shift on navigation */
 html {
   scrollbar-gutter: stable;
+  scroll-padding-top: var(--window-top);
 }
 
 /* Keep HTML hidden authoritative over author display rules. */
@@ -85,6 +86,11 @@ html {
   --status-instrument-size: 44px;
   --chrome-gap: 12px;
   --status-pane-width: 280px;
+  /* A desktop app's empty strip over the top of the page, and how far down its
+     window buttons reach at each side. All 0 anywhere else (shell.html). */
+  --window-top: 0px;
+  --window-start: 0px;
+  --window-end: 0px;
 
   /* Z-index hierarchy (increasing order) */
   --z-bars: 100;          /* Rail and dock */
@@ -156,13 +162,38 @@ input[type="checkbox"], input[type="radio"], input[type="range"] {
 #sunarc .sunarc-twilight,
 #sunarc .sunarc-glow { border-radius: 50%; }
 
+/* The sky once more, over the page as it scrolls under a desktop app's window
+   buttons. The side menu and every dialog are above it. */
+#window-top {
+  display: none;
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--window-top);
+  z-index: calc(var(--z-bars) - 1);
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--sunarc-ground-light-day);
+}
+html[data-window-top] #window-top {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  #window-top {
+    background-color: var(--sunarc-ground-dark-day);
+  }
+}
+#window-top :is(.sunarc-twilight, .sunarc-glow, .sunarc-sun) {
+  position: absolute;
+}
+#window-top :is(.sunarc-twilight, .sunarc-glow) { border-radius: 50%; }
+
 #main-content {
   position: relative;
   z-index: 1; /* stacking only — do not change padding/margin/colors */
 }
 
 .workspace {
-  padding-top: 8px;
+  padding-top: max(8px, var(--window-top));
   margin-left: var(--app-rail-width);
 }
 
@@ -314,7 +345,7 @@ body.has-managed-dialog .workspace {
 /* Diagnostic console opens inside the wide-layout content rectangle. */
 #diagnostic-console {
   position: fixed;
-  top: var(--status-instrument-inset);
+  top: calc(var(--window-top) + var(--status-instrument-inset));
   left: calc(var(--app-rail-width) + var(--chrome-gap));
   width: min(520px, calc(100vw - 24px));
   background: var(--paper);
@@ -332,7 +363,7 @@ body.has-managed-dialog .workspace {
 }
 
 #diagnostic-console.visible {
-  max-height: calc(100vh - var(--status-instrument-inset) - 16px);
+  max-height: calc(100vh - var(--window-top) - var(--status-instrument-inset) - 16px);
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
@@ -341,7 +372,7 @@ body.has-managed-dialog .workspace {
 
 .diagnostic-console-content {
   padding: 16px;
-  max-height: calc(100vh - var(--status-instrument-inset) - 48px);
+  max-height: calc(100vh - var(--window-top) - var(--status-instrument-inset) - 48px);
   overflow-y: auto;
 }
 
@@ -817,6 +848,23 @@ body.has-managed-dialog .workspace {
   scrollbar-width: thin;
   scrollbar-color: var(--hairline-2) transparent;
   gap: 6px;
+}
+
+/* Under a desktop app's window buttons the menu's own ground runs to the top
+   edge, and its rows start below them and scroll away beneath. */
+html[data-window-top] #app-rail {
+  --app-rail-top: max(var(--window-top), calc(var(--window-start) + 6px));
+  padding-top: 0;
+  scroll-padding-top: var(--app-rail-top);
+}
+html[data-window-top] #app-rail::before {
+  content: '';
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex: 0 0 var(--app-rail-top);
+  margin-inline: -6px;
+  background: var(--paper);
 }
 
 #app-rail .app-rail-link {
@@ -1397,7 +1445,7 @@ a.notification-card:active {
 /* Responsive */
 @media (max-width: 768px) {
   .notification-center {
-    top: 8px;
+    top: calc(var(--window-top) + 8px);
     right: 12px;
     left: 12px;
     width: auto;
@@ -1417,7 +1465,7 @@ a.notification-card:active {
   top: 0;
   width: 100%;
   height: 100%;
-  padding: 0 1rem;
+  padding: var(--window-top) 1rem 0;
   box-sizing: border-box;
   background: color-mix(in srgb, var(--surface-dark) 50%, transparent);
 }
@@ -1435,14 +1483,14 @@ a.notification-card:active {
 
 @media (max-width: 700px) {
   .modal {
-    padding: 0.75rem 1rem calc(var(--app-dock-height, 64px) + var(--app-dock-safe-bottom, 0px) + 0.75rem);
+    padding: calc(var(--window-top) + 0.75rem) 1rem calc(var(--app-dock-height, 64px) + var(--app-dock-safe-bottom, 0px) + 0.75rem);
   }
 
   .modal-content {
     margin: 0.5rem auto;
     width: 100%;
     box-sizing: border-box;
-    max-height: calc(100dvh - var(--app-dock-height, 64px) - var(--app-dock-safe-bottom, 0px) - 2rem);
+    max-height: calc(100dvh - var(--window-top) - var(--app-dock-height, 64px) - var(--app-dock-safe-bottom, 0px) - 2rem);
     padding-bottom: 1.25rem;
   }
 }
@@ -1456,7 +1504,7 @@ a.notification-card:active {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: calc(var(--window-top) + 1rem) 1rem 1rem;
   box-sizing: border-box;
 }
 .convey-question[hidden],
@@ -1471,7 +1519,7 @@ a.notification-card:active {
   max-width: 500px;
   width: 100%;
   box-sizing: border-box;
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100dvh - var(--window-top) - 2rem);
   color: var(--ink);
 }
 .convey-question h2 {
@@ -1506,11 +1554,16 @@ a.notification-card:active {
 .convey-question [data-question-accept] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .convey-question :is(button, input):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
+/* The browser centers its own dialogs in the window, so in what is left of it. */
+html[data-window-top] dialog[open]:not(#dashboard-lock-screen) {
+  top: var(--window-top);
+}
+
 /* Reconnect modal — covers the inert shell while auto-reconnecting */
 .reconnect-modal {
   position: fixed;
   inset: 0;
-  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  padding: max(calc(var(--window-top) + 1rem), env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
   box-sizing: border-box;
   background: color-mix(in srgb, var(--surface-dark) 52%, transparent);
   z-index: var(--z-active-dialog);
@@ -1530,7 +1583,7 @@ a.notification-card:active {
 }
 .reconnect-modal-card {
   width: min(368px, 100%);
-  max-height: calc(100dvh - 2rem);
+  max-height: calc(100dvh - var(--window-top) - 2rem);
   overflow-y: auto;
   box-sizing: border-box;
   padding: 28px 26px 24px;
@@ -1746,7 +1799,7 @@ a.notification-card:active {
 
 @media (max-width: 640px) {
   .reconnect-modal {
-    padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+    padding: max(calc(var(--window-top) + 14px), env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
   }
   .reconnect-modal-card {
     padding: 24px 20px 20px;
@@ -2331,7 +2384,7 @@ a.ev-meta:hover,
 }
 
 .skip-link:focus {
-  top: 0;
+  top: var(--window-top);
 }
 
 /* Names the journal's clock beside a heading or a time, only while this
@@ -2791,7 +2844,7 @@ p.backup-erase-unchecked { margin: .75rem 0 0; text-align: left; }
   width:100%; height:100%; max-width:none; max-height:none; border:0; margin:0;
   position: fixed; inset: 0; z-index: 2147483647; overflow: auto;
   align-items: safe center; justify-items: center;
-  box-sizing: border-box; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  box-sizing: border-box; padding: max(calc(var(--window-top) + 1rem), env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
   background: var(--paper, Canvas); color: var(--ink, CanvasText);
 }
 .dashboard-lock-card { width: min(100%, 22rem); text-align: center; }
@@ -2808,7 +2861,7 @@ html:is([data-dashboard-pin], [data-dashboard-device]) .dashboard-lock-action {
   display:block; min-height:44px; color:var(--ink); border:0; background:none; font:inherit; cursor:pointer;
 }
 html:is([data-dashboard-pin], [data-dashboard-device]):not([data-dashboard-covered]) .presentation-mode #dashboard-lock-now {
-  display:block; position:fixed; inset-block-start:max(.5rem, env(safe-area-inset-top)); inset-inline-end:max(.5rem, env(safe-area-inset-right));
+  display:block; position:fixed; inset-block-start:max(calc(var(--window-top) + .5rem), env(safe-area-inset-top)); inset-inline-end:max(.5rem, env(safe-area-inset-right));
   min-height:44px; min-width:44px; padding-inline:.7rem; z-index:100;
 }
 #dashboard-lock-photo { border:0; padding:.75rem; background:var(--paper, Canvas); color:var(--ink, CanvasText); max-width:95vw; }

@@ -351,7 +351,7 @@ pub(crate) mod tests {
                 request(root.path(), "GET", "/app/import/", None).await;
             assert_eq!(status, StatusCode::OK, "{phase}");
             assert_eq!(
-                content_type, "text/html; charset=utf-8; solstone-continuity=1",
+                content_type, "text/html; charset=utf-8; solstone-continuity=1; solstone-window=1",
                 "{phase}"
             );
             assert_eq!(body.as_slice(), shell, "{phase}");

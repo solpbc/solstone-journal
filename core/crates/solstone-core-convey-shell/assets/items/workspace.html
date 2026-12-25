@@ -185,12 +185,12 @@
   }
   .items-list-col {
     position: sticky;
-    top: 16px;
+    top: calc(var(--window-top, 0px) + 16px);
     display: flex;
     flex-direction: column;
     gap: 8px;
     min-width: 0;
-    max-height: calc(100vh - 32px);
+    max-height: calc(100vh - var(--window-top, 0px) - 32px);
     min-height: 240px;
     overflow-y: auto;
     padding-right: 2px;

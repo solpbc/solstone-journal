@@ -6603,7 +6603,8 @@
       const fallbackTop = rect.top - popover.offsetHeight - 6;
       const top = preferredTop + popover.offsetHeight + margin <= window.innerHeight
         ? preferredTop
-        : Math.max(margin, fallbackTop);
+        // Not under a desktop app's window buttons.
+        : Math.max(margin + (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0), fallbackTop);
       popover.style.left = `${left}px`;
       popover.style.top = `${top}px`;
     }

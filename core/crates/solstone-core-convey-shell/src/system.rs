@@ -19,6 +19,7 @@ const CAPABILITIES: &[&str] = &[
     // The dashboard can be kept, prepared out of sight and woken by its host
     // (`contracts/journal-web-host/continuity.json`).
     "dashboard_continuity",
+    "dashboard_window",
     "agent_sessions_v1",
     // A coding session's last reply, sent alone with no prompt.
     "agent_sessions_v2",

@@ -1,0 +1,15 @@
+{
+  "capability": "solstoneJournalHost",
+  "escape": "window.escape",
+  "event": "solstone-journal-window",
+  "menu": "window.menu",
+  "menuMax": 9,
+  "messageVersion": 1,
+  "property": "window",
+  "shellParameter": "solstone-window",
+  "shellParameterValue": "1",
+  "statusCapability": "dashboard_window",
+  "topFrameOnly": true,
+  "unsupported": "unsupported",
+  "version": 2
+}

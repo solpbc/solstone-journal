@@ -22,9 +22,9 @@
   width: 196px;
   flex-shrink: 0;
   position: sticky;
-  top: 0.75em;
+  top: calc(var(--window-top, 0px) + 0.75em);
   align-self: flex-start;
-  max-height: calc(100vh - 1.5em);
+  max-height: calc(100vh - var(--window-top, 0px) - 1.5em);
   overflow-y: auto;
   padding: 0.4rem 0.55rem 0.4rem 0.45rem;
 }
@@ -2965,7 +2965,7 @@ button:focus:not(:focus-visible) {
 /* Trash: what waits before it's erased. One strip above the rows swaps in place. */
 .trash-panel { margin-top: .5em; }
 .trash-panel .log-entries { max-height: none; overflow: visible; padding: 0; }
-.trash-bar { position: sticky; top: 0; z-index: 1; min-height: 2.5em; padding: .5em 1em .5em .85em; border-bottom: 1px solid var(--hairline); background: var(--cream); border-radius: 8px 8px 0 0; }
+.trash-bar { position: sticky; top: var(--window-top, 0px); z-index: 1; min-height: 2.5em; padding: .5em 1em .5em .85em; border-bottom: 1px solid var(--hairline); background: var(--cream); border-radius: 8px 8px 0 0; }
 .trash-bar[hidden], .trash-bar-group[hidden], .trash-result[hidden] { display: none; }
 .trash-bar:focus, .trash-result:focus { outline: none; }
 .trash-bar-group { display: flex; align-items: center; flex-wrap: wrap; gap: .5em .75em; }
@@ -3362,8 +3362,8 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
 .facet-delete { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--hairline); }
 .facet-delete[hidden], .facet-delete [hidden] { display: none; }
 .facet-delete-note { margin: 0; color: var(--ink-soft); font-size: .9em; }
-#facetDeleteModal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; margin: 0; background: color-mix(in srgb, var(--surface-dark) 55%, transparent); z-index: 1100; }
-#facetDeleteModal .modal-content { width: min(520px, 100%); max-height: calc(100vh - 48px); margin: 0; padding: 0; background: var(--paper); border-radius: 16px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22); overflow: hidden; display: flex; flex-direction: column; }
+#facetDeleteModal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: calc(var(--window-top, 0px) + 24px) 24px 24px; margin: 0; background: color-mix(in srgb, var(--surface-dark) 55%, transparent); z-index: 1100; }
+#facetDeleteModal .modal-content { width: min(520px, 100%); max-height: calc(100vh - var(--window-top, 0px) - 48px); margin: 0; padding: 0; background: var(--paper); border-radius: 16px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22); overflow: hidden; display: flex; flex-direction: column; }
 /* Title and buttons stay put; only the body scrolls on a short screen. */
 #facetDeleteModal .modal-header, #facetDeleteModal .modal-footer { flex: none; }
 #facetDeleteModal .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 1px solid var(--hairline); }

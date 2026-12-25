@@ -112,7 +112,7 @@
 .tr-day-zones[hidden] { display: none; }
 
 .tr-card {
-  min-height: calc(100vh - 48px);
+  min-height: calc(100vh - var(--window-top, 0px) - 48px);
   background: var(--paper);
   border: 1px solid var(--hairline);
   border-radius: 12px;
@@ -132,11 +132,11 @@
 /* Left timeline */
 .tr-timeline {
   position: sticky;
-  top: 16px;
+  top: calc(var(--window-top, 0px) + 16px);
   align-self: start;
   border-right: 1px solid var(--hairline-2);
   user-select: none;
-  height: calc(100vh - 32px);
+  height: calc(100vh - var(--window-top, 0px) - 32px);
   overflow: hidden;
   touch-action: pan-y;
   cursor: crosshair;
@@ -1333,11 +1333,11 @@
 /* Middle zoom timeline (segment selector) */
 .tr-zoom {
   position: sticky;
-  top: 16px;
+  top: calc(var(--window-top, 0px) + 16px);
   align-self: start;
   border-right: 1px solid var(--hairline);
   user-select: none;
-  height: calc(100vh - 32px);
+  height: calc(100vh - var(--window-top, 0px) - 32px);
   overflow: hidden;
   padding: 12px 0;
   box-sizing: border-box;
@@ -1677,6 +1677,7 @@
 .tr-screenshot-modal {
   position: fixed;
   inset: 0;
+  padding-top: var(--window-top, 0px);
   background: color-mix(in srgb, var(--surface-dark) 85%, transparent);
   display: flex;
   z-index: 1000;
@@ -1891,7 +1892,7 @@
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: calc(var(--window-top, 0px) + 24px) 24px 24px;
   background: color-mix(in srgb, var(--surface-dark) 55%, transparent);
   z-index: 1100;
 }
@@ -2139,7 +2140,7 @@
 .tr-pick-btn[hidden], .tr-pick-panel[hidden] { display: none; }
 .tr-picking > .tr-moment-bar, .tr-picking > .tr-tabs, .tr-picking > .tr-warning-notice, .tr-picking > .tr-panel, .tr-picking .tr-head-actions { display: none !important; }
 .tr-pick-panel .log-entries { max-height: none; overflow: visible; padding: 0; }
-.tr-pick-panel .trash-bar { position: sticky; top: 0; z-index: 1; min-height: 2.5em; padding: .5em 1em .5em .85em; border-bottom: 1px solid var(--hairline); background: var(--cream); border-radius: 8px 8px 0 0; }
+.tr-pick-panel .trash-bar { position: sticky; top: var(--window-top, 0px); z-index: 1; min-height: 2.5em; padding: .5em 1em .5em .85em; border-bottom: 1px solid var(--hairline); background: var(--cream); border-radius: 8px 8px 0 0; }
 .tr-pick-panel .trash-bar:focus { outline: none; }
 .tr-pick-panel .trash-bar-group { display: flex; align-items: center; flex-wrap: wrap; gap: .5em .75em; }
 .tr-pick-panel .trash-bar-group[hidden] { display: none; }
@@ -3146,7 +3147,7 @@
   position: fixed;
   z-index: 2000;
   width: min(320px, calc(100vw - 24px));
-  max-height: min(420px, calc(100vh - 24px));
+  max-height: min(420px, calc(100vh - var(--window-top, 0px) - 24px));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -4636,7 +4637,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 .tr-wrap.tr-browsing {
   --tr-reserve: 20px;
   box-sizing: border-box;
-  height: calc(100dvh - var(--tr-reserve));
+  height: calc(100dvh - var(--window-top, 0px) - var(--tr-reserve));
   min-height: 530px;
   display: flex;
   flex-direction: column;
@@ -4803,7 +4804,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 }
 #trBrowse .tr-b-time { font-weight: 600; font-size: 1.04rem; }
 .tr-browsing :is(#trBrowse,.tr-b-aside,#trBrowseNav,.tr-b-dialog) button.tr-b-arrow { font-size: 1.5rem; }
-#trBrowseNav:not([hidden]) { position: sticky; top: 0; z-index: 2; background: var(--paper); flex-wrap: nowrap; gap: 0; }
+#trBrowseNav:not([hidden]) { position: sticky; top: var(--window-top, 0px); z-index: 2; background: var(--paper); flex-wrap: nowrap; gap: 0; }
 #trBrowseNav .tr-b-back { color: var(--orange-ink); display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding-inline: 4px; font-size: .9rem; font-weight: 600; }
 #trBrowseNav .tr-b-steps { display: flex; align-items: center; background: var(--panel); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--hairline); }
 #trBrowseNav .tr-b-steps button { border-radius: 50%; padding: 0; }

@@ -2142,7 +2142,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 
 /* Journal-wide browse: folders, dense rows, tidy-up groups */
 .journal-browse { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25em; align-items: start; }
-.journal-folders { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0.5em; }
+.journal-folders { display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(var(--window-top, 0px) + 0.5em); }
 .journal-folder { display: flex; justify-content: space-between; gap: 0.5em; align-items: baseline; width: 100%; padding: 0.4em 0.6em; border: 0; border-radius: var(--radius-sm, 6px); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .journal-folder:hover { background: var(--cream); }
 .journal-folder[aria-current="true"] { background: var(--orange-wash); font-weight: 600; }
@@ -2181,7 +2181,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-tidy-lede { margin: 0 0 0.75em; color: var(--ink-soft); }
 .journal-tidy-sticky {
   position: sticky;
-  top: 0;
+  top: var(--window-top, 0px);
   z-index: 5;
   background: var(--paper);
   padding: 0.4em 0 0.6em;
@@ -2347,7 +2347,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
    trash's own three-button dialog. */
 .ent-select-btn { margin-left: auto; }
 .ent-select-btn[hidden] { display: none; }
-.trash-bar { position: sticky; top: 0; z-index: 1; min-height: 2.5em; padding: .5em 1em .5em .85em; border: 1px solid var(--hairline); border-bottom: 0; background: var(--cream); border-radius: 8px 8px 0 0; }
+.trash-bar { position: sticky; top: var(--window-top, 0px); z-index: 1; min-height: 2.5em; padding: .5em 1em .5em .85em; border: 1px solid var(--hairline); border-bottom: 0; background: var(--cream); border-radius: 8px 8px 0 0; }
 .trash-bar[hidden], .trash-bar-group[hidden] { display: none; }
 .trash-bar:focus { outline: none; }
 .trash-bar-group { display: flex; align-items: center; flex-wrap: wrap; gap: .5em .75em; }
@@ -2736,8 +2736,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   }
 }
 
-#entityDeleteModal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; margin: 0; width: auto; height: auto; background: color-mix(in srgb, var(--surface-dark) 55%, transparent); z-index: 1100; }
-#entityDeleteModal .modal-content { width: min(600px, 100%); max-width: none; max-height: calc(100vh - 48px); margin: 0; padding: 0; background: var(--paper); border-radius: 16px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22); overflow: hidden; display: flex; flex-direction: column; }
+#entityDeleteModal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: calc(var(--window-top, 0px) + 24px) 24px 24px; margin: 0; width: auto; height: auto; background: color-mix(in srgb, var(--surface-dark) 55%, transparent); z-index: 1100; }
+#entityDeleteModal .modal-content { width: min(600px, 100%); max-width: none; max-height: calc(100vh - var(--window-top, 0px) - 48px); margin: 0; padding: 0; background: var(--paper); border-radius: 16px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22); overflow: hidden; display: flex; flex-direction: column; }
 /* Title and buttons stay put; only the body scrolls on a short screen. */
 #entityDeleteModal .modal-header, #entityDeleteModal .modal-footer { flex: none; }
 #entityDeleteModal .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 16px; border-bottom: 1px solid var(--hairline); }

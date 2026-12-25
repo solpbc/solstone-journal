@@ -265,7 +265,7 @@ pub fn served_from_source(source: &[u8]) -> Vec<u8> {
 pub fn served_type<'a>(path: &str, status: u16, recorded: &'a str) -> &'a str {
     let document = path == "/" || (path.starts_with("/app/") && !path.ends_with("/workspace"));
     if status == 200 && document && recorded == "text/html; charset=utf-8" {
-        "text/html; charset=utf-8; solstone-continuity=1"
+        "text/html; charset=utf-8; solstone-continuity=1; solstone-window=1"
     } else {
         recorded
     }

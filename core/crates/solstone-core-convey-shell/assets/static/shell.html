@@ -321,6 +321,27 @@
       }
     })();
   </script>
+  <script>
+    // A desktop app draws its own window buttons over this page. It says how
+    // tall its empty strip is and how far down the buttons reach at each side,
+    // and the page keeps clear of them (app.css, window_host.js). It is read
+    // here so that nothing moves after the first paint, before a PIN too.
+    window.solWindowRoom = function (state) {
+      if (!state || state.version !== 1) return;
+      var root = document.documentElement;
+      var room = ['strip', 'start', 'end'].map(function (side) {
+        var size = Number(state[side]);
+        return size > 0 && size <= 200 ? size : 0;
+      });
+      ['--window-top', '--window-start', '--window-end'].forEach(function (name, i) {
+        root.style.setProperty(name, room[i] + 'px');
+      });
+      root.toggleAttribute('data-window-top', room[0] > 0);
+    };
+    if (window.top === window && window.solstoneJournalHost) {
+      window.solWindowRoom(window.solstoneJournalHost.window);
+    }
+  </script>
   <style>
     html[data-dashboard-covered] body > :not(#dashboard-lock-screen) { display:none !important }
     html[data-dashboard-covered] body::after { display:none !important }
@@ -360,6 +381,7 @@
   <script src="/static/diagnostic-console.js" defer data-shell-part="rest"></script>
   <script src="/static/websocket.js" defer data-shell-part="boot"></script>
   <script src="/static/continuity.js" defer data-shell-part="boot"></script>
+  <script src="/static/window_host.js" defer data-shell-part="boot"></script>
   <script src="/static/writes.js" defer data-shell-part="boot"></script>
   <script src="/static/api.js" defer data-shell-part="boot"></script>
   <script src="/static/store.js" defer data-shell-part="boot"></script>
@@ -405,6 +427,7 @@
   })();
 </script>
 <div id="sunarc" class="sunarc" aria-hidden="true"></div>
+<div id="window-top" aria-hidden="true"></div>
 <a href="#main-content" class="skip-link">{{journal.window.shell.skip.to.workspace}}</a>
 
 <dialog id="dashboard-lock-screen" aria-labelledby="dashboard-lock-heading">

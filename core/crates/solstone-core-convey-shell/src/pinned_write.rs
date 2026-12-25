@@ -617,7 +617,7 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         assert_eq!(
             headers.get(header::CONTENT_TYPE).unwrap(),
-            "text/html; charset=utf-8; solstone-continuity=1"
+            "text/html; charset=utf-8; solstone-continuity=1; solstone-window=1"
         );
         assert_eq!(body, crate::assets::served_bytes("/static/shell.html"));
 

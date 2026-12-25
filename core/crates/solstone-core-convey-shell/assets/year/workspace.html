@@ -31,7 +31,7 @@
   .year-threads { container-type: inline-size; }
   .year-th { --year-label: clamp(112px, 34cqi, 360px); }
   .year-th-head, .year-th-row { display: grid; grid-template-columns: var(--year-label) repeat(var(--year-cols, 53), minmax(0, 1fr)); gap: 1px; align-items: center; }
-  .year-th-head { position: sticky; top: 0; z-index: 2; padding: 4px 0; font-size: 12px; color: var(--ink-faint); background: var(--cream-bright); border-bottom: 1px solid var(--hairline); }
+  .year-th-head { position: sticky; top: var(--window-top, 0px); z-index: 2; padding: 4px 0; font-size: 12px; color: var(--ink-faint); background: var(--cream-bright); border-bottom: 1px solid var(--hairline); }
   .year-th-head span { grid-column: calc(var(--year-w) + 2) / span 4; grid-row: 1; white-space: nowrap; }
   .year-th-head span:nth-of-type(even) { visibility: hidden; }
   .year-th-section { font-size: 0.95rem; margin: 18px 0 2px; }

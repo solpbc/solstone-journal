@@ -1229,6 +1229,9 @@
       if (typing && !debounceTimer && !ctx.disposed && (result === 'cancelled' || result === 'failed')) filterNow();
     }
 
+    // Where the page starts to show, under a desktop app's window buttons.
+    const topEdge = () => parseFloat(global.getComputedStyle?.(document.documentElement).scrollPaddingTop) || 0;
+
     // An opened photo is drawn above the grid, which can be far up the page.
     function showReader() {
       const target = root.querySelector('.items-inspector, .items-reader');
@@ -1236,7 +1239,7 @@
       if (global.innerWidth > 820) {
         if (!isGallery() || typeof target.getBoundingClientRect !== 'function') return;
         const { top } = target.getBoundingClientRect();
-        if (top >= 0 && top < global.innerHeight / 2) return;
+        if (top >= topEdge() && top < global.innerHeight / 2) return;
       }
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -1257,7 +1260,7 @@
       if (!node) return;
       if (typeof node.getBoundingClientRect === 'function' && typeof node.scrollIntoView === 'function') {
         const { top, bottom } = node.getBoundingClientRect();
-        if (top < 0 || bottom > global.innerHeight) node.scrollIntoView({ block: 'center' });
+        if (top < topEdge() || bottom > global.innerHeight) node.scrollIntoView({ block: 'center' });
       }
       if (typeof node.focus === 'function') node.focus({ preventScroll: true });
     }

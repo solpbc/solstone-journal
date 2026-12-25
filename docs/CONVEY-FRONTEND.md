@@ -577,12 +577,36 @@ says nothing, `onScreen` is always true and none of the states below occurs.
   change isn't sent again. Only an app that can't restore access gets one reload.
   A `401` or `403` from the journal itself is never treated like this.
 - Every form of the dashboard's document has the type
-  `text/html; charset=utf-8; solstone-continuity=1`. An app prepares a page only
+  `text/html; charset=utf-8; solstone-continuity=1; solstone-window=1`. An app prepares a page only
   if its document says so, and cancels one that doesn't before it runs. A `304`
   has no type, and the kept copy's own stands.
 - **What an answer has to tell a page goes in `Content-Type` or the body.** A
   phone's private link passes on only the headers on its own list, so one of the
   journal's own never gets there.
+
+**A desktop app can draw its own window buttons over the page**
+(`static/window_host.js`, contract in `contracts/journal-web-host/window.json`).
+The window then has no title bar. The app says how tall its empty strip is and how
+far down its buttons reach at each side, and nothing in the page can be pressed
+under that strip. Everywhere else, all three numbers are 0 and none of this shows.
+- `--window-top` is the strip's height. `--window-start` and `--window-end` are
+  where the buttons end at the left and at the right. The shell's first script sets
+  them, before the first paint and before a PIN.
+- **Anything a view pins to the top of the window, or lets fill it, takes the strip
+  into account:** `top: calc(var(--window-top, 0px) + 16px)`, and
+  `100vh - var(--window-top, 0px)` for a height. That goes for sticky headers, side
+  columns, overlays (their padding, not their backdrop) and a popover that a script
+  places. `html` has the same `scroll-padding-top`, so an anchor or
+  `scrollIntoView` already stops below it.
+- The sky behind the page is drawn once more over the strip (`#window-top`), so
+  nothing shows behind the buttons as the page scrolls. It is under the side menu
+  and every dialog.
+- The app can ask for a view by its number in the side menu. The page keeps the last
+  one asked for until the menu is drawn, the page is unlocked and on screen, and
+  ignores it under a dialog.
+- The page tells the app when Escape was of no use to it, so the app can leave full
+  screen. A handler that uses Escape needs to do nothing for this: the page counts it
+  as used when it was prevented or stopped, or when anything on the page changed.
 
 **`/sse/events` wire contract.** Changes to it are additive only: the phone
 runtime in `tools/mobile-serving` and `tools/journal_device_sim` read it too.

@@ -345,7 +345,7 @@
   .map-figure-card {
     grid-area: 1 / 2;
     position: sticky;
-    top: var(--space-4);
+    top: calc(var(--window-top, 0px) + var(--space-4));
   }
   .map-day-list {
     grid-area: 1 / 1;
@@ -739,7 +739,7 @@
 .map-month-side { display: grid; gap: var(--space-4); min-width: 0; }
 @media (min-width: 960px) {
   .map-month-layout { grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr); }
-  .map-month-panel-sticky { position: sticky; top: var(--space-4); }
+  .map-month-panel-sticky { position: sticky; top: calc(var(--window-top, 0px) + var(--space-4)); }
 }
 .map-month-panel { background: var(--paper); border: 1px solid var(--hairline); border-radius: var(--radius); }
 .map-month-pad { padding: var(--space-4); }

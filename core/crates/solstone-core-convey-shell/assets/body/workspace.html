@@ -788,7 +788,7 @@ a.body-day-cell:focus-visible {
 /* The workout's delete is stage 2's dialog: the same rules as the transcripts page's. */
 .body-trash-dialog {
   width: min(520px, calc(100vw - 48px));
-  max-height: calc(100vh - 48px);
+  max-height: calc(100vh - var(--window-top, 0px) - 48px);
   padding: 0;
   border: 0;
   border-radius: 16px;

@@ -314,6 +314,7 @@
       '<div class="app-rail-divider" aria-hidden="true"></div>',
       railGroupMarkup('runs', 'journal.window.shell.rail.group.runs', runsItems)
     ].join('');
+    window.solWindowHost?.menuDrawn();
   }
 
   function renderAppDock(shell, currentAppName) {

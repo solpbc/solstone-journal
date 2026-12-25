@@ -1263,7 +1263,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: calc(var(--window-top, 0px) + 16px) 16px 16px;
     z-index: 60;
   }
   .ss-modal {
@@ -1273,7 +1273,7 @@
     padding: 20px 22px;
     max-width: 440px;
     width: 100%;
-    max-height: calc(100dvh - 32px);
+    max-height: calc(100dvh - var(--window-top, 0px) - 32px);
     overflow-y: auto;
     box-sizing: border-box;
     color: var(--ink);
