@@ -12,6 +12,8 @@
 //!   removed recording (a stream's chain, backup teardown, memory reads, import
 //!   pages). Recovery sets the tombstone aside, and a recording that arrives
 //!   again replaces it.
+//! - **Its place in its stream**, when it comes back where the stream ends and
+//!   something newer had taken that place.
 //! - **The search index**, told about every file that left or came back.
 //! - **The day's stream marker**, which queues the day's follow-up processing
 //!   (location rebuilds from what remains).
@@ -21,6 +23,7 @@
 use std::path::Path;
 
 use solstone_core_removals::{Action, Surface, Unit};
+use solstone_core_segment::ReturnedTail;
 use solstone_core_trash::{Change, Hold, Item, Kind, TrashError};
 
 use crate::door::SegmentHold;
@@ -51,6 +54,35 @@ impl<'a> Recordings<'a> {
         let path = crate::layout::segment_rel(&target.day, &target.stream, &target.dir);
         solstone_core_trash::detach(journal, self, unit, action, surface, vec![path])
     }
+}
+
+/// Give the recording that a recover of `item` has just put back at `target` its
+/// place in its stream, when it replaced the last one there. Until then nothing
+/// can be added to that stream. For a whole recording folder the item holds,
+/// never for the folder of a single file. A try that finds the item already
+/// being cleaned up leaves it: an earlier one got past this.
+pub fn put_back_in_stream(journal: &Path, item: &Item, target: &Target) -> Result<(), String> {
+    let path = crate::layout::segment_rel(&target.day, &target.stream, &target.dir);
+    let Some(aside) = solstone_core_trash::set_aside_file(journal, &item.id, &path)
+        .map_err(|error| error.to_string())?
+    else {
+        return Ok(());
+    };
+    let placed = solstone_core_segment::place_returned_tail(
+        journal,
+        &target.day,
+        &target.stream,
+        &target.dir,
+        &item.id,
+        &aside,
+    )
+    .map_err(|error| format!("{path} has no place in its stream: {error}"))?;
+    if let ReturnedTail::Left(reason) = placed {
+        log::warn!(
+            "{path} is back where its stream ends, and its marker doesn't fit there: {reason}"
+        );
+    }
+    Ok(())
 }
 
 /// The recording an item holds, from where it was.
@@ -261,6 +293,8 @@ impl Kind for Recordings<'_> {
                 &item.id,
             )
             .map_err(|error| format!("no tombstone was left: {error}"))?;
+        } else {
+            put_back_in_stream(journal, item, &target)?;
         }
         match change {
             Change::Detached => {

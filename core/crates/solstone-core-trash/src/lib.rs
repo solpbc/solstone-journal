@@ -1576,6 +1576,20 @@ pub fn held_file(journal: &Path, id: &str, path: &str) -> Result<PathBuf, TrashE
     trash_entry(journal, &files_rel(id, path))
 }
 
+/// Where item `id` keeps what its recover set aside at journal-relative `path`,
+/// for a kind to read. Nothing is there when nothing was in the way. `None` once
+/// the item is being cleaned up: its files folder goes first, and what a stop
+/// leaves of the rest no longer says what was there.
+pub fn set_aside_file(journal: &Path, id: &str, path: &str) -> Result<Option<PathBuf>, TrashError> {
+    if !valid_id(id) {
+        return Err(TrashError::NotInTrash);
+    }
+    if !path_lexists(&trash_root(journal).join(id).join(FILES_DIR))? {
+        return Ok(None);
+    }
+    trash_entry(journal, &displaced_rel(id, path)).map(Some)
+}
+
 /// Set aside a live journal path into item `id`, whose removal takes it. For a
 /// kind whose recover replaces what is there, inside its own
 /// [`Kind::references`], and then the recover records it erased. Or for one
@@ -2758,7 +2772,7 @@ fn finish_erase(journal: &Path, kinds: &[&dyn Kind], item: &Item) -> Result<(), 
 /// and anything attach set aside.
 fn remove_item_dir(journal: &Path, item: &Item) -> Result<(), TrashError> {
     // The item record goes last, so a stop before it leaves a step that a
-    // sweep finishes.
+    // sweep finishes. The files go first: `set_aside_file` tells by them.
     let dir = trash_root(journal).join(&item.id);
     for part in [FILES_DIR, DISPLACED_DIR] {
         #[expect(

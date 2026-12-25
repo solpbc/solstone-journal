@@ -460,6 +460,77 @@ fn recover(root: &Path, item: &solstone_core_trash::Item) {
     .unwrap();
 }
 
+/// The note was deleted, its file was imported again after another, and then the deleted one came
+/// back over it, at the end of the stream.
+#[test]
+fn evernote_imports_go_on_after_the_last_note_was_replaced_by_a_recovered_one() {
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path();
+    write_utc_zone(root);
+    let path = root.join("Inbox.enex");
+    let import = |title: &str, day: &str, at: &str| {
+        let created = format!("{day}T120000Z");
+        fs::write(
+            &path,
+            note(title, &created, &created, "<div>text</div>", ""),
+        )
+        .unwrap();
+        let (run, id) = run_bound(dispatch(&path, at, false, false), root);
+        assert_eq!(run.exit_code, 0, "{}", run.stderr);
+        assert_eq!(
+            solstone_core_import::project_import_result(root, &id.unwrap()).status,
+            solstone_core_import::ProjectionStatus::Success,
+            "{title}"
+        );
+        root.join(format!("chronicle/{day}/import.evernote/120000_300"))
+    };
+    let place = import("River", "20200101", "20200105_120000");
+    import("Lake", "20200102", "20200105_130000");
+    let item = trash_note(root, "20200101", "import.evernote");
+    import("River", "20200101", "20200105_140000");
+    let marker = fs::read(place.join("stream.json")).unwrap();
+    let record = root.join("streams/import.evernote.json");
+    let before = fs::read(&record).unwrap();
+
+    recover(root, &item);
+    assert_eq!(fs::read(place.join("stream.json")).unwrap(), marker);
+    assert_eq!(fs::read(&record).unwrap(), before);
+    for (title, day, at) in [
+        ("Sea", "20200103", "20200105_150000"),
+        ("Pond", "20200104", "20200105_160000"),
+    ] {
+        assert!(import(title, day, at).join("note_transcript.md").is_file());
+    }
+}
+
+/// The same with a device's own stream, which is checked more closely.
+#[test]
+fn a_devices_stream_goes_on_after_its_last_recording_was_replaced_by_a_recovered_one() {
+    use solstone_core_segment::{StreamHints, advance_bound_stream, bind_named_stream};
+    let cid = format!("sha256:{}", "a".repeat(64));
+    let temporary = tempfile::tempdir().unwrap();
+    let root = temporary.path();
+    let day = "20200101";
+    let add = |segment: &str| {
+        let hints = StreamHints::default();
+        let bound = bind_named_stream(root, day, segment, "phone", &cid, "", &hints).unwrap();
+        solstone_core_segment::reclaim_for_arrival(bound.segment.path()).unwrap();
+        fs::create_dir_all(bound.segment.path()).unwrap();
+        fs::write(bound.segment.path().join("audio.flac"), segment).unwrap();
+        advance_bound_stream("phone", day, segment, &bound.segment, hints, &cid, "")
+            .map(|advance| (advance.prev_segment, advance.seq))
+            .map_err(|error| format!("{error:?}"))
+    };
+    for (segment, seq) in [("120000_300", 1), ("130000_300", 2)] {
+        assert_eq!(add(segment).unwrap().1, seq);
+    }
+    let item = trash_note(root, day, "phone");
+    assert_eq!(add("120000_300").unwrap().1, 3);
+    recover(root, &item);
+    assert_eq!(add("140000_300"), Ok((Some("120000_300".to_owned()), 4)));
+    assert_eq!(add("150000_300"), Ok((Some("140000_300".to_owned()), 5)));
+}
+
 #[test]
 fn erased_evernote_import_takes_kept_text_and_same_file_returns() {
     let root = tempfile::tempdir().unwrap();

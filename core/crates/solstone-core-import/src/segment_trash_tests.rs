@@ -447,15 +447,9 @@ fn a_segment_no_import_made_is_unchanged() {
     recover(root.path(), &item.id).unwrap();
 }
 
-#[test]
-fn a_recover_a_stop_left_part_way_is_finished_even_with_its_import_in_the_trash() {
-    let root = journal(&[FIRST, LAST]);
-    let (first, _) = delete(root.path(), FIRST);
-    delete(root.path(), LAST);
-    // A recover of the first stopped after it was marked, before anything moved.
-    let mut stopped = solstone_core_trash::item(root.path(), &first.id)
-        .unwrap()
-        .unwrap();
+/// Leave `item` as a recover that stopped does.
+fn mark_recovering(root: &Path, item: &Item) {
+    let mut stopped = item.clone();
     stopped.state = solstone_core_trash::State::Attaching;
     stopped.pending = Some(solstone_core_trash::Pending {
         action: Action::Recover,
@@ -465,12 +459,102 @@ fn a_recover_a_stop_left_part_way_is_finished_even_with_its_import_in_the_trash(
         backups: false,
         rest: Vec::new(),
     });
-    let record = root
-        .path()
-        .join(solstone_core_trash::TRASH_DIR)
-        .join(&first.id)
-        .join("item.json");
-    fs::write(&record, serde_json::to_vec(&stopped).unwrap()).unwrap();
+    write(
+        root,
+        &format!("{}/{}/item.json", solstone_core_trash::TRASH_DIR, item.id),
+        &serde_json::to_vec(&stopped).unwrap(),
+    );
+}
+
+/// Make `folder` the last of its stream, with a marker older than the stream's record says, as
+/// after a merge. Returns the marker.
+fn end_a_stream_out_of_step(root: &Path, folder: &str) -> Vec<u8> {
+    let parts: Vec<&str> = folder.split('/').collect();
+    let place = |seq: u64| json!({"prev_day": parts[1], "prev_segment": "080000_300", "seq": seq});
+    let mut marker = place(2);
+    marker["stream"] = parts[2].into();
+    let marker = marker.to_string().into_bytes();
+    write(root, &format!("{folder}/stream.json"), &marker);
+    let record = json!({"name": parts[2], "type": "import", "host": null, "platform": null,
+        "created_at": 1, "last_day": parts[1], "last_segment": parts[3], "seq": 4,
+        "last_marker": place(4)});
+    let record = record.to_string();
+    write(
+        root,
+        &format!("streams/{}.json", parts[2]),
+        record.as_bytes(),
+    );
+    marker
+}
+
+/// What a recover set aside is the only sign of whether it replaced the stream's last. The item's
+/// cleanup can stop with that partly gone, and the next try must not read it as something else.
+#[test]
+fn a_recover_whose_cleanup_stopped_takes_nothing_from_what_is_left() {
+    let lone = "chronicle/20260801/phone/120000_300";
+    for cleaning in [true, false] {
+        let journal = journal(&[FIRST]);
+        let root = journal.path();
+        write(root, &format!("{lone}/audio.flac"), b"sound");
+        let marker = end_a_stream_out_of_step(root, lone);
+        let read = || fs::read(root.join(lone).join("stream.json")).unwrap();
+        let (item, _) = delete(root, lone);
+        recover(root, &item.id).unwrap();
+        // Only its own deletion marker was there.
+        assert_eq!(read(), marker);
+
+        mark_recovering(root, &item);
+        let dir = root.join(solstone_core_trash::TRASH_DIR).join(&item.id);
+        fs::create_dir_all(dir.join("displaced").join(lone)).unwrap();
+        if !cleaning {
+            fs::create_dir_all(dir.join("files")).unwrap();
+        }
+        let swept = crate::trash_kinds::sweep(root, jiff::Timestamp::now());
+        assert_eq!(swept.failed, Vec::<String>::new());
+        assert!(!dir.exists());
+        // Before the cleanup, a folder set aside with no marker is one that had none.
+        assert_eq!(read() == marker, cleaning);
+    }
+}
+
+/// An import can have one file of its own in an hour it shares. Only that file comes back, so the
+/// hour's place in its stream isn't the recover's to change.
+#[test]
+fn a_file_that_comes_back_leaves_the_marker_of_its_hour() {
+    let journal = journal(&[FIRST]);
+    let root = journal.path();
+    let hour = "chronicle/20260801/import.ics/110000_300";
+    let own = format!("{hour}/calendar_{OTHER}.jsonl");
+    write(root, &own, b"newer\n");
+    let marker = end_a_stream_out_of_step(root, hour);
+    let trash = format!("{}/item", solstone_core_trash::TRASH_DIR);
+    write(
+        root,
+        &format!("{trash}/item.json"),
+        json!({"schema": 1, "id": "item", "state": "trashed",
+            "unit": Unit::Import { source: "ics".into(), id: OTHER.into() },
+            "action": "import_delete", "surface": "web", "page": "import",
+            "trashed_at": jiff::Timestamp::now().to_string(),
+            "erase_at": "2126-11-09T00:00:00.000Z", "paths": [own], "bytes": 1})
+        .to_string()
+        .as_bytes(),
+    );
+    write(root, &format!("{trash}/files/{own}"), b"{}\n");
+    recover(root, "item").unwrap();
+    assert_eq!(fs::read(root.join(&own)).unwrap(), b"{}\n");
+    assert_eq!(
+        fs::read(root.join(hour).join("stream.json")).unwrap(),
+        marker
+    );
+}
+
+#[test]
+fn a_recover_a_stop_left_part_way_is_finished_even_with_its_import_in_the_trash() {
+    let root = journal(&[FIRST, LAST]);
+    let (first, _) = delete(root.path(), FIRST);
+    delete(root.path(), LAST);
+    // A recover of the first stopped after it was marked, before anything moved.
+    mark_recovering(root.path(), &first);
     let swept = crate::trash_kinds::sweep(root.path(), jiff::Timestamp::now());
     assert_eq!(swept.failed, Vec::<String>::new());
     assert!(

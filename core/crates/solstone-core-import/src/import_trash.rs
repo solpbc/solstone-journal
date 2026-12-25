@@ -36,6 +36,7 @@ use solstone_core_retention::door::{SegmentHold, place_tombstone};
 use solstone_core_retention::layout::{parse_segment_rel, segment_rel};
 use solstone_core_retention::notify::IndexNotify;
 use solstone_core_retention::receipt::{RemovedPath, Target};
+use solstone_core_retention::recording_trash::put_back_in_stream;
 use solstone_core_trash::{Change, Hold, Item, Kind, TrashError};
 
 use crate::metadata::{AttemptHolder, attempt_holder};
@@ -1358,6 +1359,10 @@ impl Kind for Imports<'_> {
                     .and_then(|()| self.index.paths_returned(&changed))
             }
             Change::Attached => {
+                // Before a note below is added to a stream that ends in one of these.
+                for (day, stream, dir) in item.paths.iter().filter_map(|p| parse_segment_rel(p)) {
+                    put_back_in_stream(journal, item, &Target { day, stream, dir })?;
+                }
                 for path in &item.paths {
                     if parse_segment_rel(path).is_none()
                         && let Some((parent, _)) = path.rsplit_once('/')

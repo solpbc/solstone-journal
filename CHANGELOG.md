@@ -166,6 +166,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you recovered several things from the trash at once and two of them had the same place in your journal, like two facets with the same name, the second replaced the first, and the first was gone for good. now the first comes back and the other stays in the trash. you can still recover that one on its own.
 - if something new had taken the place of a thing in the trash since you opened the list, recovering that thing replaced it without asking. now your journal asks first.
 - if something moved to the trash while your journal was asking you to confirm "empty trash", it was erased too, even though it wasn't on your list. now only what was on the list is erased.
+- if you deleted something that came in from an app or device, something new came in for the same few minutes, and you then recovered the deleted one, your journal could refuse anything more from that app or device. now new things keep coming in. if this already happened to you, this update doesn't repair it.
 
 ## [2.0.120] - 2026-12-24
 

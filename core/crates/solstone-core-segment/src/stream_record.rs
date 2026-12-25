@@ -38,6 +38,9 @@ use crate::{
     Kind, SegmentDir, SegmentError, is_safe_stream_component, owner_deleted, project_stream_name,
 };
 
+mod returned;
+pub use returned::{ReturnedTail, place_returned_tail};
+
 pub(crate) const REGISTRY_LOCK_NAME: &str = ".registry";
 
 /// Audit-only record of the pairing-derived inputs consumed at first-binding

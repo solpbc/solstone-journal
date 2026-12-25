@@ -23,6 +23,8 @@ const TARGETS: &[&str] = &[
     "list_stream_records_tolerant",
     "list_stream_records",
     "list_stream_records_fresh",
+    "place_returned_tail",
+    "put_back_in_stream",
 ];
 
 struct TargetIdentVisitor<'a> {
@@ -315,6 +317,21 @@ fn expected_consumers() -> BTreeSet<(String, String)> {
             "solstone-core-import-host/src/body_segments.rs",
             "reconcile_stream",
         ),
+        // A recover gives a folder it put back the marker of the one it set
+        // aside there; the name is the folder's own
+        (
+            "solstone-core-segment/src/stream_record/returned.rs",
+            "place_returned_tail",
+        ),
+        (
+            "solstone-core-retention/src/recording_trash.rs",
+            "put_back_in_stream",
+        ),
+        (
+            "solstone-core-retention/src/recording_trash.rs",
+            "references",
+        ),
+        ("solstone-core-import/src/import_trash.rs", "references"),
         // operator CLI move seam; name comes from the relocation request
         ("solstone-core-segment-cli/src/move.rs", "relocate"),
         // shared forward-pointer resolution; name is the marker/argv stream token

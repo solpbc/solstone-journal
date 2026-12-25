@@ -1439,6 +1439,114 @@ fn a_recorded_daylio_write_waits_when_a_trash_record_cannot_be_read() {
     the_recorded_write_waits(|item| fs::write(item.join("item.json"), "{").unwrap());
 }
 
+/// Where Daylio's stream ends: its record, as saved, and the marker the record says is there.
+fn stream_end(root: &Path) -> (Vec<u8>, serde_json::Value) {
+    let record = fs::read(root.join("streams/import.daylio.json")).unwrap();
+    let told: serde_json::Value = serde_json::from_slice(&record).unwrap();
+    let mut marker = told["last_marker"].clone();
+    marker["stream"] = "import.daylio".into();
+    let last = [&told["last_day"], &told["last_segment"]].map(|part| part.as_str().unwrap());
+    assert_eq!(last, ["20260407", "091500_300"]);
+    (record, marker)
+}
+
+/// The recovered note is at the end of the stream, as the one it replaced was, and imports go on.
+fn daylio_goes_on_after_its_last_note_came_back(root: &Path, end: &(Vec<u8>, serde_json::Value)) {
+    assert_eq!(moving(root), 0);
+    assert_eq!(&stream_end(root), end);
+    let marker = fs::read(root.join(SHARED_NOTE).join("stream.json")).unwrap();
+    let marker: serde_json::Value = serde_json::from_slice(&marker).unwrap();
+    assert_eq!(marker, end.1);
+    for day in ["09", "10"] {
+        let later = NEXT_DAY.replace("04-08", &format!("04-{day}"));
+        let next = import_csv(root, &later, &format!("202604{day}_100000"));
+        assert_eq!(next.0, 0, "{}", next.1);
+        assert!(note_text(root, &format!("202604{day}")).contains("Next Occ"));
+    }
+}
+
+const NEWER_NOTE: &str = "\
+full_date,date,weekday,time,mood,activities,note_title,note
+2026-04-07,April 7,Tuesday,09:15,rad,coding,Second Occ,Second body
+";
+
+/// The newer import was deleted as well, so only its deletion marker is replaced.
+#[test]
+fn daylio_goes_on_after_a_note_came_back_over_a_deleted_newer_one() {
+    for erased in [false, true] {
+        let journal = test_journal();
+        let root = journal.path();
+        assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+        assert_eq!(import_csv(root, NEXT_DAY, "20260408_100000").0, 0);
+        let first = delete_import(root, "20260407_100000").unwrap();
+        assert_eq!(import_csv(root, NEWER_NOTE, "20260407_110000").0, 0);
+        let end = stream_end(root);
+        let second = delete_import(root, "20260407_110000").unwrap();
+        if erased {
+            erase(root, &second);
+        }
+        trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+        daylio_goes_on_after_its_last_note_came_back(root, &end);
+    }
+}
+
+/// A stop before the note has its place back, and one after.
+#[test]
+fn a_stopped_recovery_gives_the_last_daylio_note_its_place_when_it_is_finished() {
+    for placed in [false, true] {
+        let journal = test_journal();
+        let root = journal.path();
+        assert_eq!(import_csv(root, FIRST_DAY, "20260407_100000").0, 0);
+        assert_eq!(import_csv(root, NEXT_DAY, "20260408_100000").0, 0);
+        let first = delete_import(root, "20260407_100000").unwrap();
+        assert_eq!(import_csv(root, NEWER_NOTE, "20260407_110000").0, 0);
+        let end = stream_end(root);
+        if placed {
+            // A folder where the day's marker goes, so the day can't be marked.
+            let marker = root.join("chronicle/20260407/health/stream.updated");
+            let aside = root.join("marker");
+            fs::rename(&marker, &aside).unwrap();
+            fs::create_dir(&marker).unwrap();
+            trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap_err();
+            fs::remove_dir(&marker).unwrap();
+            fs::rename(&aside, &marker).unwrap();
+        } else {
+            stopping(root, true, |kinds| recover(root, kinds, &first)).unwrap_err();
+        }
+        assert_eq!(moving(root), 1);
+        let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
+        assert_eq!(swept.failed, Vec::<String>::new());
+        daylio_goes_on_after_its_last_note_came_back(root, &end);
+    }
+}
+
+/// One of its notes replaces the last in the stream. The other one's folder was emptied by the
+/// erase of an import that shared it, so it is added to the stream again.
+#[test]
+fn a_daylio_import_with_a_note_at_the_end_and_an_emptied_one_comes_back_whole() {
+    let journal = test_journal();
+    let root = journal.path();
+    let first =
+        format!("{FIRST_DAY}2026-04-07,April 7,Tuesday,12:00,good,work,Noon Occ,First noon\n");
+    assert_eq!(import_csv(root, &first, "20260407_100000").0, 0);
+    let (header, noon) = SAME_NOTE_AND_NOON.split_once('\n').unwrap();
+    let noon = noon.lines().last().unwrap().replace("12:00", "12:03");
+    let second = format!("{header}\n{noon}\n");
+    assert_eq!(import_csv(root, &second, "20260407_110000").0, 0);
+    let [first, second] =
+        ["20260407_100000", "20260407_110000"].map(|id| delete_import(root, id).unwrap());
+    erase(root, &second);
+    assert_eq!(import_csv(root, NEWER_NOTE, "20260407_120000").0, 0);
+    stream_end(root);
+
+    trash_kinds::with_kinds(root, |kinds| recover(root, kinds, &first)).unwrap();
+    assert_eq!(moving(root), 0);
+    let noon = ["First noon", "Noon body"];
+    assert_eq!(words_in(root, "120000_300", noon), [true, false]);
+    let next = import_csv(root, NEXT_DAY, "20260408_100000");
+    assert_eq!(next.0, 0, "{}", next.1);
+}
+
 /// Every file of Daylio's entries, by name.
 fn entries(root: &Path) -> BTreeMap<String, String> {
     fs::read_dir(root.join("config/daylio-imports/entries"))
@@ -1474,10 +1582,7 @@ fn left_in_trash(root: &Path) -> Vec<String> {
 /// note then has [`FIRST_DAY`]'s body and the newer one. `first` is the import the note was deleted
 /// from.
 fn a_recorded_write_and_a_recovery_of_the_same_note(first: &str, words: [bool; 2]) {
-    let newer = "\
-full_date,date,weekday,time,mood,activities,note_title,note
-2026-04-07,April 7,Tuesday,09:15,rad,coding,Second Occ,Second body
-";
+    let newer = NEWER_NOTE;
     let bodies = ["First body", "Second body"];
     let ends = [false, true].map(|stops| {
         let journal = test_journal();
@@ -1499,10 +1604,14 @@ full_date,date,weekday,time,mood,activities,note_title,note
             let again = import_csv(root, newer, "20260407_110000");
             assert_eq!(again.0, 0, "{}", again.1);
             assert_eq!(words_in(root, "091500_300", bodies), [false, true]);
+        } else {
+            assert_eq!(import_csv(root, newer, "20260407_110000").0, 0);
+        }
+        let end = stream_end(root);
+        if stops {
             let swept = trash_kinds::sweep(root, jiff::Timestamp::now());
             assert_eq!(swept.failed, Vec::<String>::new());
         } else {
-            assert_eq!(import_csv(root, newer, "20260407_110000").0, 0);
             back().unwrap();
         }
         assert_eq!(moving(root), 0);
@@ -1516,7 +1625,9 @@ full_date,date,weekday,time,mood,activities,note_title,note
                 .iter()
                 .all(|(name, text)| after.get(name) == Some(text))
         );
-        (note_text(root, "20260407"), after, left_in_trash(root))
+        let left = (note_text(root, "20260407"), after, left_in_trash(root));
+        daylio_goes_on_after_its_last_note_came_back(root, &end);
+        left
     });
     assert_eq!(ends[0], ends[1]);
     assert_eq!(ends[1].2, Vec::<String>::new());
