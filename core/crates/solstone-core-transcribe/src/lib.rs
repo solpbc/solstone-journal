@@ -25,6 +25,7 @@ macro_rules! reinstall_repair {
 }
 
 // Config extraction is implemented before the stage machine that consumes it.
+mod acoustic_windows;
 pub(crate) mod additional_recognizer;
 #[allow(dead_code)]
 mod args;

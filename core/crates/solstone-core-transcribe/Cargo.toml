@@ -109,9 +109,11 @@ solstone-core-distribution.workspace = true
 solstone-core-installation-identity.workspace = true
 solstone-core-journal.workspace = true
 
+[target.'cfg(any(target_os = "linux", windows))'.dependencies]
+solstone-core-parakeet-wire.workspace = true
+
 [target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
 solstone-core-local-endpoint.workspace = true
-solstone-core-parakeet-wire.workspace = true
 solstone-core-speech-packs = { workspace = true }
 solstone-core-speech-wire = { workspace = true }
 tokio = { workspace = true, features = ["net", "rt", "time"] }

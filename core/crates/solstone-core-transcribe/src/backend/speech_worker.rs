@@ -15,7 +15,6 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use solstone_core_journal_config::speech_language::{ReleaseCatalog, SpeechTimingPrecision};
-use solstone_core_parakeet_wire::chunk::AcousticWindows;
 use solstone_core_speech_packs as sp;
 use solstone_core_speech_wire as wire;
 use solstone_core_system::speech_routing::{
@@ -25,13 +24,14 @@ use solstone_core_system::speech_routing::{
 };
 
 use crate::TranscribeError;
+use crate::acoustic_windows::AcousticWindows;
 use crate::additional_recognizer::{
     AdditionalProvenance, AdditionalRecognizeError, AdditionalSessionRequest,
     AdditionalSpeechRecognizer, AdditionalSpeechSession,
 };
 use crate::speech::{
     ModelInfo, Precision, Recognition, SeamSpacing, SpeechSpan, needs_seam_space,
-    recognize_windows_with_spacing,
+    recognize_planned_windows_with_spacing,
 };
 
 /// Default window overlap (1.5 s at 16 kHz) for word/token-timed adapters.
@@ -555,7 +555,8 @@ impl LiveAdditionalSpeechSession<'_> {
                 detail: "speech_worker_protocol_violation".to_owned(),
             }));
         };
-        let multi_window = policy.plan(pcm_16k_mono.len()).len() > 1;
+        let windows = policy.plan(pcm_16k_mono.len());
+        let multi_window = windows.len() > 1;
         let seam_spacing = seam_spacing_for_adapter(self.adapter);
         let allow_window_only_downgrade = self.adapter.allows_window_only_downgrade();
         let expected_precision = self.expected_precision;
@@ -571,8 +572,12 @@ impl LiveAdditionalSpeechSession<'_> {
         })?;
         let faulted = &mut self.faulted_or_cancelled;
 
-        let recognition =
-            recognize_windows_with_spacing(pcm_16k_mono, policy, seam_spacing, |window_pcm| {
+        let recognition = recognize_planned_windows_with_spacing(
+            pcm_16k_mono,
+            &windows,
+            wire::SAMPLE_RATE,
+            seam_spacing,
+            |_, _, window_pcm| {
                 if checkpoint().is_err() {
                     *faulted = true;
                     return Err(PassError::Fatal(AdditionalRecognizeError::Cancelled));
@@ -641,7 +646,8 @@ impl LiveAdditionalSpeechSession<'_> {
                     spans,
                     text: payload.text,
                 })
-            })?;
+            },
+        )?;
 
         Ok((recognition, pass_precision))
     }

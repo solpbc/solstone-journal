@@ -12,13 +12,16 @@ use std::time::Duration;
 use serde_json::Value;
 #[cfg(any(target_os = "linux", windows))]
 use solstone_core_parakeet_wire::{
-    FrameError, HealthStatus, NormalizedTranscript, NormalizedWord,
-    chunk::AcousticWindows,
+    FrameError, HealthStatus, NormalizedTranscript, NormalizedWord, SAMPLE_RATE,
     transport::{ClientError, ParakeetClient, connect_journal},
 };
 
 use crate::TranscribeError;
+#[cfg(any(target_os = "linux", windows))]
+use crate::acoustic_windows::AcousticWindows;
 use crate::speech::{ModelInfo, Recognition, SpeechSpan};
+#[cfg(any(target_os = "linux", windows))]
+use crate::speech::{SeamSpacing, recognize_planned_windows_with_spacing};
 
 const PLACEMENT_FILE: &str = "parakeet-cpp.placement";
 const MODEL_FILENAME: &str = "tdt-0.6b-v3-q8_0.gguf";
@@ -126,10 +129,17 @@ pub(crate) fn transcribe_pcm_transport_with_connection(
     samples: &[f32],
     timeout: Duration,
 ) -> Result<Recognition, TranscribeError> {
-    crate::speech::recognize_windows(samples, AcousticWindows::PARAKEET, |window| {
-        let transcript = send_chunk_with_reconnect(journal_path, slot, window, timeout)?;
-        convert_normalized_transcript(transcript)
-    })
+    let windows = AcousticWindows::PARAKEET.plan(samples.len());
+    recognize_planned_windows_with_spacing(
+        samples,
+        &windows,
+        SAMPLE_RATE,
+        SeamSpacing::None,
+        |_, _, window| {
+            let transcript = send_chunk_with_reconnect(journal_path, slot, window, timeout)?;
+            convert_normalized_transcript(transcript)
+        },
+    )
 }
 
 #[cfg(not(any(target_os = "linux", windows)))]

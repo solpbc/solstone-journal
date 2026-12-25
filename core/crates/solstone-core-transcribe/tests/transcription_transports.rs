@@ -1129,7 +1129,7 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
 
     let j = journal.path().to_path_buf();
     let (ready_tx, ready_rx) = mpsc::sync_channel::<()>(1);
-    let recorded_ids = Arc::new(Mutex::new(Vec::<(usize, u64)>::new()));
+    let recorded_ids = Arc::new(Mutex::new(Vec::<(usize, u64, u32)>::new()));
     let ids_out = Arc::clone(&recorded_ids);
     let (busy_tx, busy_rx) = mpsc::sync_channel(1);
     let (resume_tx, resume_rx) = mpsc::sync_channel(1);
@@ -1165,6 +1165,8 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
             };
 
             let ok_reply = |req: &TranscribePcmRequest, body: &[u8]| {
+                // The long recording's second call is heard well past the seam.
+                let at = if req.request_id == 3 { 10.0 } else { 0.0 };
                 let transcript = NormalizedTranscript {
                     text: "hello world".to_owned(),
                     frame_sec: 0.08,
@@ -1172,14 +1174,14 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
                     words: vec![
                         NormalizedWord {
                             word: "hello".to_owned(),
-                            start: 0.0,
-                            end: 0.25,
+                            start: at,
+                            end: at + 0.25,
                             conf: Some(0.9),
                         },
                         NormalizedWord {
                             word: "world".to_owned(),
-                            start: 0.3,
-                            end: 0.6,
+                            start: at + 0.3,
+                            end: at + 0.6,
                             conf: None,
                         },
                     ],
@@ -1214,7 +1216,7 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
                 .unwrap();
             }
 
-            // Conn 1: serves 2 requests on SAME reused connection (request_id 1, 2), then EOF on 3rd.
+            // Conn 1: serves 3 requests on SAME reused connection (request_id 1, 2, 3), then EOF on 4th.
             {
                 let (mut s, _) = lease.listener().accept().await.unwrap();
                 let h = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
@@ -1228,12 +1230,15 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
                 )
                 .await
                 .unwrap();
-                for _ in 0..2 {
+                for _ in 0..3 {
                     let f = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
                         .await
                         .unwrap();
                     let hdr: TranscribePcmRequest = f.decode_header().unwrap();
-                    ids_out.lock().unwrap().push((1, hdr.request_id));
+                    ids_out
+                        .lock()
+                        .unwrap()
+                        .push((1, hdr.request_id, hdr.samples_len));
                     if hdr.request_id == 1 {
                         busy_tx.send(()).unwrap();
                         resume_rx.recv_timeout(IO_TIMEOUT).unwrap();
@@ -1242,11 +1247,11 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
                         .await
                         .unwrap();
                 }
-                // Drop right after reading 3rd header/frame -> clean EOF triggers single reconnect!
+                // Drop right after reading 4th header/frame -> clean EOF triggers single reconnect!
                 let _ = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES).await;
             }
 
-            // Conn 2: serves reconnected 3rd call (request_id 1), then sleeps on 4th (triggers timeout poison-drop).
+            // Conn 2: serves reconnected call 3 (request_id 1), then sleeps on call 4 (triggers timeout poison-drop).
             {
                 let (mut s, _) = lease.listener().accept().await.unwrap();
                 let _ = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
@@ -1263,7 +1268,10 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
                     .await
                     .unwrap();
                 let hdr: TranscribePcmRequest = f.decode_header().unwrap();
-                ids_out.lock().unwrap().push((2, hdr.request_id));
+                ids_out
+                    .lock()
+                    .unwrap()
+                    .push((2, hdr.request_id, hdr.samples_len));
                 write_frame(&mut s, &ok_reply(&hdr, &f.body), DEFAULT_MAX_OUTPUT_BYTES)
                     .await
                     .unwrap();
@@ -1290,7 +1298,10 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
                     .await
                     .unwrap();
                 let hdr: TranscribePcmRequest = f.decode_header().unwrap();
-                ids_out.lock().unwrap().push((3, hdr.request_id));
+                ids_out
+                    .lock()
+                    .unwrap()
+                    .push((3, hdr.request_id, hdr.samples_len));
                 let err_frame = Frame::encode_json(
                     MessageKind::ErrorResponse,
                     &ErrorResponse::new(Some(hdr.request_id), ErrorCode::InferenceError, "boom"),
@@ -1340,10 +1351,17 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
         _ => panic!("expected Ok on call 1"),
     }
     repair.join().unwrap();
-    assert!(matches!(
-        session.transcribe_pcm(journal.path(), &pcm, IO_TIMEOUT),
-        ParakeetTranscribe::Ok { .. }
-    ));
+    // Call 2 is past the single-call limit: two requests, each holding only its
+    // own slice, and the second one's words land after the first's.
+    let long = vec![0.25_f32; 295 * SAMPLE_RATE as usize];
+    match session.transcribe_pcm(journal.path(), &long, Duration::from_secs(60)) {
+        ParakeetTranscribe::Ok { words, text } => {
+            assert_eq!(text, "hello world hello world");
+            let starts: Vec<_> = words.iter().map(|word| word.start).collect();
+            assert_eq!(starts, [0.0, 0.3, 248.0, 248.3]);
+        }
+        _ => panic!("expected Ok on call 2"),
+    }
     // Call 3 hits EOF on reused Conn 1 -> transparently reconnects once onto Conn 2.
     assert!(matches!(
         session.transcribe_pcm(journal.path(), &pcm, IO_TIMEOUT),
@@ -1363,6 +1381,12 @@ fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() 
     server.join().unwrap();
     assert_eq!(
         *recorded_ids.lock().unwrap(),
-        vec![(1, 1), (1, 2), (2, 1), (3, 1)]
+        vec![
+            (1, 1, 320),
+            (1, 2, 3_840_000),
+            (1, 3, 912_000),
+            (2, 1, 320),
+            (3, 1, 320)
+        ]
     );
 }

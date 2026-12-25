@@ -1126,8 +1126,9 @@ mod desktop {
             );
         }
 
-        // (e) Fallback-cut (keep_left > 0 && skip_right == 0) AND overlap == 0 2-window intervals
-        for overlap in [24_000usize, 0usize] {
+        // (e) Fallback-cut (keep_left > 0 && skip_right == 0) AND overlap == 0 2-window intervals.
+        // An overlap as long as the helper's 240_000-sample limit decodes back to back.
+        for (overlap, second_call) in [(24_000usize, 104_000), (0, 80_000), (240_000, 80_000)] {
             let fx = build_fixture("fallback-2win");
             let recognizer = SpeechAdapterRecognizer::with_component_pin(
                 fx.data_root.clone(),
@@ -1153,6 +1154,14 @@ mod desktop {
             assert_eq!(
                 rec.text, "నష్టం హోమాలు",
                 "overlap={overlap} must not glue words across seam"
+            );
+            drop(session);
+            let log = read_events(&fx.events_log);
+            let decodes: Vec<_> = log.lines().filter(|l| l.starts_with("DECODE:")).collect();
+            assert_eq!(
+                decodes,
+                ["DECODE:0:240000", &format!("DECODE:1:{second_call}")],
+                "overlap={overlap}"
             );
         }
 

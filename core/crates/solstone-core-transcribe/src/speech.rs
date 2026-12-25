@@ -7,6 +7,8 @@ use solstone_core_observe_audio::AudioReduction;
 use unicode_normalization::{UnicodeNormalization, is_nfc};
 use unicode_segmentation::UnicodeSegmentation;
 
+use crate::acoustic_windows::BoundedWindow;
+
 pub(crate) use solstone_core_speaker_id::writer::Precision;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -252,129 +254,6 @@ pub(crate) fn needs_seam_space(spacing: SeamSpacing, left: &str, right: &str) ->
                 || (ascii_clause_or_closing && (r.is_alphabetic() || is_unspaced_script(r)))
         }
     }
-}
-
-/// One bounded PCM window slice with its nominal disjoint committed range on
-/// the caller's retained-interval timeline.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct BoundedWindow {
-    pub(crate) slice_start: usize,
-    pub(crate) slice_end: usize,
-    pub(crate) committed_start: usize,
-    pub(crate) committed_end: usize,
-    pub(crate) is_last: bool,
-}
-
-impl BoundedWindow {
-    /// Whether this window owns a span whose start falls at `start_sample`
-    /// under fallback midpoint splitting.
-    pub(crate) fn owns(&self, start_sample: usize) -> bool {
-        start_sample >= self.committed_start
-            && (start_sample < self.committed_end
-                || (self.is_last && start_sample == self.committed_end))
-    }
-}
-
-/// Plan bounded windows of at most `max_window` samples with `overlap` samples
-/// between adjacent windows and midpoint committed boundaries.
-///
-/// Returns `None` if `max_window == 0` or `overlap >= max_window`.
-pub(crate) fn plan_bounded_windows(
-    total_samples: usize,
-    max_window: usize,
-    overlap: usize,
-) -> Option<Vec<BoundedWindow>> {
-    if max_window == 0 || overlap >= max_window {
-        return None;
-    }
-    if total_samples == 0 {
-        return Some(Vec::new());
-    }
-    if total_samples <= max_window {
-        return Some(vec![BoundedWindow {
-            slice_start: 0,
-            slice_end: total_samples,
-            committed_start: 0,
-            committed_end: total_samples,
-            is_last: true,
-        }]);
-    }
-    let step = max_window - overlap;
-    let mut slices = Vec::new();
-    let mut start = 0;
-    while start < total_samples {
-        let end = total_samples.min(start.saturating_add(max_window));
-        slices.push((start, end));
-        if end == total_samples {
-            break;
-        }
-        start += step;
-    }
-
-    let count = slices.len();
-    let mut windows = Vec::with_capacity(count);
-    for (idx, &(slice_start, slice_end)) in slices.iter().enumerate() {
-        let committed_start = if idx == 0 {
-            0
-        } else {
-            let prev_end = slices[idx - 1].1;
-            slice_start + (prev_end - slice_start) / 2
-        };
-        let committed_end = if idx + 1 == count {
-            total_samples
-        } else {
-            let next_start = slices[idx + 1].0;
-            next_start + (slice_end - next_start) / 2
-        };
-        windows.push(BoundedWindow {
-            slice_start,
-            slice_end,
-            committed_start,
-            committed_end,
-            is_last: idx + 1 == count,
-        });
-    }
-    Some(windows)
-}
-
-/// Decode one retained interval. A failed window discards the entire interval.
-#[cfg(any(test, target_os = "linux", windows))]
-pub(crate) fn recognize_windows<E>(
-    pcm: &[f32],
-    policy: solstone_core_parakeet_wire::chunk::AcousticWindows,
-    decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
-) -> Result<Recognition, E> {
-    recognize_windows_with_spacing(pcm, policy, SeamSpacing::None, decode)
-}
-
-/// Decode one retained interval across bounded acoustic windows, applying
-/// [`SeamSpacing`] at non-overlapping and fallback-cut seams where window token 0
-/// omits leading whitespace.
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
-pub(crate) fn recognize_windows_with_spacing<E>(
-    pcm: &[f32],
-    policy: solstone_core_parakeet_wire::chunk::AcousticWindows,
-    seam_spacing: SeamSpacing,
-    mut decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
-) -> Result<Recognition, E> {
-    let windows: Vec<BoundedWindow> = policy
-        .plan(pcm.len())
-        .into_iter()
-        .map(|chunk| BoundedWindow {
-            slice_start: chunk.slice_start,
-            slice_end: chunk.slice_end,
-            committed_start: chunk.committed_start,
-            committed_end: chunk.committed_end,
-            is_last: chunk.is_last,
-        })
-        .collect();
-    recognize_planned_windows_with_spacing(
-        pcm,
-        &windows,
-        solstone_core_parakeet_wire::SAMPLE_RATE,
-        seam_spacing,
-        |_idx, _window, slice| decode(slice),
-    )
 }
 
 /// Decode one retained interval across pre-planned [`BoundedWindow`] slices
@@ -1036,6 +915,33 @@ impl StatementBoundary {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::acoustic_windows::AcousticWindows;
+    use solstone_core_observe_audio::SAMPLE_RATE;
+
+    /// Plan and decode one interval the way a backend does.
+    fn recognize_windows_with_spacing<E>(
+        pcm: &[f32],
+        limits: AcousticWindows,
+        seam_spacing: SeamSpacing,
+        mut decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
+    ) -> Result<Recognition, E> {
+        recognize_planned_windows_with_spacing(
+            pcm,
+            &limits.plan(pcm.len()),
+            SAMPLE_RATE,
+            seam_spacing,
+            |_, _, window| decode(window),
+        )
+    }
+
+    fn recognize_windows<E>(
+        pcm: &[f32],
+        limits: AcousticWindows,
+        decode: impl FnMut(&[f32]) -> Result<Recognition, E>,
+    ) -> Result<Recognition, E> {
+        recognize_windows_with_spacing(pcm, limits, SeamSpacing::None, decode)
+    }
+
     fn fragment(text: &str, start: f64) -> SpeechSpan {
         SpeechSpan {
             text: text.to_owned(),
@@ -1067,10 +973,8 @@ mod tests {
         }
     }
 
-    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
     #[test]
     fn continuous_audio_respects_each_call_limit_and_discards_a_failed_prefix() {
-        use solstone_core_parakeet_wire::{SAMPLE_RATE, chunk::AcousticWindows};
         let cap = 15 * SAMPLE_RATE as usize;
         let audio = vec![0.1; 300 * SAMPLE_RATE as usize];
         let policy = AcousticWindows::bounded(cap, SAMPLE_RATE as usize).unwrap();
@@ -1101,25 +1005,50 @@ mod tests {
                 (format!(" {second}"), second as f64)
             );
         }
-        let mut calls = 0;
-        let error = recognize_windows(&audio, policy, |_| {
-            calls += 1;
-            if calls == 2 {
-                return Err("second call failed");
-            }
-            Ok(Recognition {
-                spans: vec![fragment("partial", 0.1)],
-                text: "partial".into(),
+        for failing in [2, plan.len()] {
+            let mut calls = 0;
+            let error = recognize_windows(&audio, policy, |_| {
+                calls += 1;
+                if calls == failing {
+                    return Err("call failed");
+                }
+                Ok(Recognition {
+                    spans: vec![fragment("partial", 0.1)],
+                    text: "partial".into(),
+                })
             })
-        })
-        .unwrap_err();
-        assert_eq!((calls, error), (2, "second call failed"));
+            .unwrap_err();
+            assert_eq!((calls, error), (failing, "call failed"));
+        }
     }
 
-    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
+    #[test]
+    fn a_word_starting_at_the_very_end_is_kept_there() {
+        let limits = AcousticWindows::bounded(64_000, 24_000).unwrap();
+        let audio = vec![0.0; 96_001];
+        let end = audio.len() as f64 / f64::from(SAMPLE_RATE);
+        let origin = limits.plan(audio.len())[1].slice_start as f64 / f64::from(SAMPLE_RATE);
+        let mut calls = 0;
+        let result = recognize_windows(&audio, limits, |_| {
+            calls += 1;
+            Ok::<_, ()>(Recognition {
+                text: String::new(),
+                spans: vec![if calls == 1 {
+                    onset("early", 0.5)
+                } else {
+                    onset(" tail", end - origin)
+                }],
+            })
+        })
+        .unwrap();
+        assert_eq!(calls, 2);
+        assert_eq!(result.text, "early tail");
+        assert_eq!(result.spans[1].start, end);
+        assert_eq!(result.spans[1].end, end);
+    }
+
     #[test]
     fn overlap_reconciliation_prevents_duplication_drops_and_split_graphemes() {
-        use solstone_core_parakeet_wire::{SAMPLE_RATE, chunk::AcousticWindows};
         let sr = SAMPLE_RATE as usize;
 
         // 1. Multi-token forward onset shift (+0.62 s across 14.25 s cut) emits phrase once.
@@ -1277,10 +1206,8 @@ mod tests {
         assert_monotonic_and_in_bounds(&res.spans, 16.0);
     }
 
-    #[cfg(any(target_os = "linux", windows, target_os = "macos"))]
     #[test]
     fn overlap_reconciliation_edge_cases_bpe_spaces_zero_overlap_and_guards() {
-        use solstone_core_parakeet_wire::{SAMPLE_RATE, chunk::AcousticWindows};
         let sr = SAMPLE_RATE as usize;
         let policy_12s = AcousticWindows::bounded(12 * sr, (1.5 * sr as f64) as usize).unwrap();
         let audio_16s = vec![0.1; 16 * sr];
@@ -1660,8 +1587,7 @@ mod tests {
 
         // Non-overlapping 2-window seam (zero overlap): English "Wild" | "Card" keeps space,
         // Thai "เหตุ" | "ผล" stays unspaced, Han "中文" | "测试" stays unspaced.
-        let policy_zero =
-            solstone_core_parakeet_wire::chunk::AcousticWindows::bounded(16_000, 0).unwrap();
+        let policy_zero = AcousticWindows::bounded(16_000, 0).unwrap();
         let pcm_2s = vec![0.0_f32; 32_000];
 
         let mut call = 0usize;
@@ -1736,8 +1662,7 @@ mod tests {
         // Overlapping 2-window seam (1.5 s overlap) with English phrase crossing cut +
         // BPE subword continuation ("f"+"er"+"n"): overlap alignment preserves "Wild Card"
         // AND keeps BPE subword "fern" unsplit.
-        let policy_ov =
-            solstone_core_parakeet_wire::chunk::AcousticWindows::bounded(64_000, 24_000).unwrap(); // 4s win, 1.5s ov -> win0 [0..4s], win1 [2.5..6.5s], cut at 3.25s
+        let policy_ov = AcousticWindows::bounded(64_000, 24_000).unwrap(); // 4s win, 1.5s ov -> win0 [0..4s], win1 [2.5..6.5s], cut at 3.25s
         let pcm_6s = vec![0.0_f32; 96_000];
         let mut call_ov = 0usize;
         let rec_ov = recognize_windows_with_spacing(
@@ -2021,35 +1946,6 @@ mod tests {
         }
     }
 
-    #[cfg(any(target_os = "linux", windows))]
-    #[test]
-    fn parakeet_preserves_290s_direct_window_ceiling() {
-        let sr = solstone_core_parakeet_wire::SAMPLE_RATE as usize;
-        let audio_260s = vec![0.0_f32; 260 * sr];
-        let mut calls = 0usize;
-        let rec = recognize_windows(
-            &audio_260s,
-            solstone_core_parakeet_wire::chunk::AcousticWindows::PARAKEET,
-            |slice| {
-                calls += 1;
-                assert_eq!(slice.len(), audio_260s.len());
-                Ok::<_, ()>(Recognition {
-                    text: "direct".to_owned(),
-                    spans: vec![SpeechSpan {
-                        text: "direct".to_owned(),
-                        start: 1.0,
-                        end: 1.5,
-                        probability: Some(0.95),
-                        precision: Precision::Word,
-                    }],
-                })
-            },
-        )
-        .unwrap();
-        assert_eq!(calls, 1);
-        assert_eq!(rec.text, "direct");
-    }
-
     #[test]
     fn fallback_cut_at_skip_right_gt_zero_preserves_mid_word_bpe_continuation() {
         // 4 s windows with 1.5 s overlap: win0 [0..4s], win1 [2.5..6.0s], cut at 3.25 s.
@@ -2057,7 +1953,9 @@ mod tests {
         // has a pre-cut token at 2.7 s (< 3.25 s) followed by a mid-word continuation
         // fragment "er" at 3.4 s (skip_right == 1 > 0); reconciliation must NOT insert
         // a synthetic space before "er".
-        let plan = plan_bounded_windows(96_000, 64_000, 24_000).unwrap();
+        let plan = AcousticWindows::bounded(64_000, 24_000)
+            .unwrap()
+            .plan(96_000);
         assert_eq!(plan.len(), 2);
         let pcm = vec![0.0_f32; 96_000];
         let rec = recognize_planned_windows_with_spacing(
@@ -2087,7 +1985,7 @@ mod tests {
     }
 
     #[test]
-    fn hosted_seam_spacing_normalization_and_bounded_window_guards() {
+    fn hosted_seam_spacing_normalization_and_burmese_joins() {
         for tag in [
             "th", "TH", "th-TH", "my", "MY", "my-MM", "zh", "zh-Hans", "zh-hans", "ZH-CN", "zh_CN",
             "id", "id-ID",
@@ -2124,7 +2022,9 @@ mod tests {
 
         // Burmese 10 s bounded windows (160_000 / 24_000) preserve starter-bounded multi-mark
         // NFC, TokenOnset start == end semantics, and unspaced Myanmar seam joins across cuts.
-        let my_plan = plan_bounded_windows(240_000, 160_000, 24_000).unwrap();
+        let my_plan = AcousticWindows::bounded(160_000, 24_000)
+            .unwrap()
+            .plan(240_000);
         assert_eq!(my_plan.len(), 2);
         assert_eq!(my_plan[0].slice_end, 160_000);
         assert_eq!(my_plan[1].slice_start, 136_000);
@@ -2174,12 +2074,6 @@ mod tests {
                 "TokenOnset must preserve start == end"
             );
         }
-
-        // Invalid window bounds fail closed with None rather than panicking or looping.
-        assert_eq!(plan_bounded_windows(16_000, 0, 0), None);
-        assert_eq!(plan_bounded_windows(16_000, 16_000, 16_000), None);
-        assert_eq!(plan_bounded_windows(16_000, 16_000, 24_000), None);
-        assert_eq!(plan_bounded_windows(0, 16_000, 4_000), Some(Vec::new()));
     }
 
     #[test]
@@ -2241,7 +2135,9 @@ mod tests {
         // 3. Over-budget overlap seam (single oversized span on each side > MAX_OVERLAP_GRAPHEMES)
         //    falls back cleanly to midpoint ownership instead of allocating an unbounded DP matrix.
         //    4 s windows, 1.5 s overlap -> win0 [0..4s], win1 [2.5..6s], cut @ 3.25 s.
-        let plan = plan_bounded_windows(96_000, 64_000, 24_000).unwrap();
+        let plan = AcousticWindows::bounded(64_000, 24_000)
+            .unwrap()
+            .plan(96_000);
         let pcm = vec![0.0_f32; 96_000];
         let oversized_a = "x".repeat(MAX_OVERLAP_GRAPHEMES + 200);
         let oversized_b = "y".repeat(MAX_OVERLAP_GRAPHEMES + 200);
@@ -2271,7 +2167,9 @@ mod tests {
         assert!(rec.spans[0].start <= rec.spans[1].start);
 
         // 4. Streaming window fold aborts immediately on window 1 error without decoding window 2.
-        let plan3 = plan_bounded_windows(160_000, 64_000, 24_000).unwrap();
+        let plan3 = AcousticWindows::bounded(64_000, 24_000)
+            .unwrap()
+            .plan(160_000);
         assert_eq!(plan3.len(), 4);
         let pcm3 = vec![0.0_f32; 160_000];
         let mut decoded_windows = Vec::new();

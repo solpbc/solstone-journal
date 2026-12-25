@@ -13,10 +13,11 @@ use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
 
 use crate::TranscribeError;
+use crate::acoustic_windows::{AcousticWindows, BoundedWindow};
 use crate::backend::confidential::{ConfidentialIoPhase, refuse_confidential_egress};
 use crate::speech::{
-    BoundedWindow, ModelInfo, Precision, Recognition, SpeechSpan, normalize_recognition_nfc,
-    plan_bounded_windows, recognize_planned_windows_with_spacing, seam_spacing_for_hosted_language,
+    ModelInfo, Precision, Recognition, SpeechSpan, normalize_recognition_nfc,
+    recognize_planned_windows_with_spacing, seam_spacing_for_hosted_language,
 };
 use getrandom::fill as fill_random;
 use serde_json::{Map, Value};
@@ -1055,12 +1056,13 @@ fn plan_hosted_v2_windows(
     } else {
         raw_overlap
     };
-    plan_bounded_windows(total_samples, max_window, effective_overlap).ok_or_else(|| {
+    let limits = AcousticWindows::bounded(max_window, effective_overlap).ok_or_else(|| {
         deferred(
             "hosted_v2_contract_failed",
             "speech v2 capability window bounds are invalid",
         )
-    })
+    })?;
+    Ok(limits.plan(total_samples))
 }
 
 /// Decode an arbitrarily long retained interval across bounded windows using
@@ -2587,7 +2589,7 @@ mod tests {
 
         // Multi-window token-0 seam guard prevents word gluing without inserting spaces
         // between Han characters or after CJK punctuation (using the shared reconciler).
-        let plan_non_overlapping = plan_bounded_windows(640_000, 480_000, 0).unwrap();
+        let plan_non_overlapping = AcousticWindows::bounded(480_000, 0).unwrap().plan(640_000);
         let pcm_40s = vec![0.0_f32; 640_000];
         for (left, right, expected) in [
             ("East", "Bay", "East Bay"),
@@ -5960,20 +5962,16 @@ mod tests {
                 prev_start = span.start;
             }
 
-            // Desktop parity check: compare directly against recognize_windows_with_spacing.
-            #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+            // The same fragments joined without the hosted transport give the same result.
             {
-                let policy = solstone_core_parakeet_wire::chunk::AcousticWindows::bounded(
-                    max_win as usize,
-                    24_000,
-                )
-                .unwrap();
+                let limits = AcousticWindows::bounded(max_win as usize, 24_000).unwrap();
                 let mut widx = 0usize;
-                let local_rec = crate::speech::recognize_windows_with_spacing(
+                let local_rec = recognize_planned_windows_with_spacing(
                     &pcm,
-                    policy,
+                    &limits.plan(pcm.len()),
+                    CANONICAL_V2_SAMPLE_RATE,
                     seam_spacing_for_hosted_language(lang),
-                    |_| {
+                    |_, _, _| {
                         let frags = if widx == 0 { f0 } else { f1 };
                         widx += 1;
                         let spans: Vec<SpeechSpan> = frags
