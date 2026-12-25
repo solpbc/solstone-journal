@@ -5358,7 +5358,7 @@ journal.window.backup.restored.untold = { $files_quantity ->
    *[other] lors de la restauration de ton journal, { $files } fichiers ne sont pas revenus, et ton journal ne peut pas dire s’ils ont été retirés volontairement. demande de l’aide pour les chercher et conserve le stockage de ta sauvegarde jusqu’à ce que tu les aies cherchés : ils s’y trouvent peut-être encore.
 }
 
-journal.window.backup.restored.untold.unknown = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour en chercher et conserve le stockage de ta sauvegarde jusqu’à ce que ce soit fait : ils s’y trouvent peut-être encore.
+journal.window.backup.restored.untold.unknown = lors de la restauration de ton journal, il n’a pas pu vérifier si des fichiers manquent. demande de l’aide pour en chercher et conserve le stockage de ta sauvegarde jusqu’à ce que quelqu’un ait pu t’aider à chercher : ils s’y trouvent peut-être encore.
 
 journal.window.export.err.busy.body = une autre copie est déjà en cours de préparation ou de téléchargement. réessaie une fois qu’elle est terminée.
 

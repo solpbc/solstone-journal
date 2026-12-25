@@ -3553,12 +3553,12 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e61736964652e73746
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e68696465 = ocultar isto
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c64 = { $i18nCategory ->
-    [one] quando seu diário foi restaurado, { $files } arquivo não voltou, e seu diário não consegue dizer se foi removido de propósito. procure ajuda para encontrá-lo, e mantenha o armazenamento do seu backup até fazer isso: ele ainda pode estar lá.
-    [many] quando seu diário foi restaurado, { $files } de arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
-   *[other] quando seu diário foi restaurado, { $files } arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
+    [one] quando seu diário foi restaurado, { $files } arquivo não voltou, e seu diário não consegue dizer se foi removido de propósito. procure ajuda para encontrá-lo, e mantenha o armazenamento do seu backup até que alguém tenha ajudado você a procurá-lo: ele ainda pode estar lá.
+    [many] quando seu diário foi restaurado, { $files } de arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até que alguém tenha ajudado você a procurá-los: eles ainda podem estar lá.
+   *[other] quando seu diário foi restaurado, { $files } arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até que alguém tenha ajudado você a procurá-los: eles ainda podem estar lá.
 }
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = quando seu diário foi restaurado, não foi possível verificar se falta algum arquivo. procure ajuda para procurar os que faltarem, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
+m6a6f75726e616c2e77696e646f772e6261636b75702e726573746f7265642e756e746f6c642e756e6b6e6f776e = quando seu diário foi restaurado, não foi possível verificar se falta algum arquivo. procure ajuda para procurar os que faltarem, e mantenha o armazenamento do seu backup até que alguém tenha ajudado você nessa busca: eles ainda podem estar lá.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e61637469766974792e6163746976652e6c6162656c_v7365747570 = configuração do backup: em andamento
 

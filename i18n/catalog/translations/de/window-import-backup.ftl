@@ -5103,11 +5103,11 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = ausblenden
 
 journal.window.backup.restored.untold = { $files_quantity ->
-    [one] beim Wiederherstellen deines Journals kam { $files } Datei nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurde. hol dir Hilfe, um nach ihr zu suchen, und behalte bis dahin den Speicher deiner Sicherung: die Datei liegt möglicherweise noch dort.
-   *[other] beim Wiederherstellen deines Journals kamen { $files } Dateien nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurden. hol dir Hilfe, um nach ihnen zu suchen, und behalte bis dahin den Speicher deiner Sicherung: sie liegen möglicherweise noch dort.
+    [one] beim Wiederherstellen deines Journals kam { $files } Datei nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurde. hol dir Hilfe, um nach ihr zu suchen, und behalte den Speicher deiner Sicherung, bis dir jemand bei der Suche geholfen hat: die Datei liegt möglicherweise noch dort.
+   *[other] beim Wiederherstellen deines Journals kamen { $files } Dateien nicht zurück, und dein Journal kann nicht erkennen, ob sie absichtlich entfernt wurden. hol dir Hilfe, um nach ihnen zu suchen, und behalte den Speicher deiner Sicherung, bis dir jemand bei der Suche geholfen hat: sie liegen möglicherweise noch dort.
 }
 
-journal.window.backup.restored.untold.unknown = beim Wiederherstellen deines Journals konnte es nicht prüfen, ob Dateien fehlen. hol dir Hilfe, um nach fehlenden Dateien zu suchen, und behalte bis dahin den Speicher deiner Sicherung: sie liegen möglicherweise noch dort.
+journal.window.backup.restored.untold.unknown = beim Wiederherstellen deines Journals konnte es nicht prüfen, ob Dateien fehlen. hol dir Hilfe, um nach fehlenden Dateien zu suchen, und behalte den Speicher deiner Sicherung, bis dir jemand bei der Suche geholfen hat: sie liegen möglicherweise noch dort.
 
 journal.window.export.err.busy.body = eine andere Kopie wird bereits vorbereitet oder heruntergeladen. versuch es noch einmal, sobald sie fertig ist.
 

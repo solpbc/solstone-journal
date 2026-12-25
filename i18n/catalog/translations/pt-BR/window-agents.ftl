@@ -3718,9 +3718,9 @@ journal.window.backup.restored.aside.stored = { $files_quantity ->
 journal.window.backup.restored.hide = ocultar isto
 
 journal.window.backup.restored.untold = { $files_quantity ->
-        [one] quando seu diário foi restaurado, { $files } arquivo não voltou, e seu diário não consegue dizer se foi removido de propósito. procure ajuda para encontrá-lo, e mantenha o armazenamento do seu backup até fazer isso: ele ainda pode estar lá.
-        [many] quando seu diário foi restaurado, { $files } de arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
-       *[other] quando seu diário foi restaurado, { $files } arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
+        [one] quando seu diário foi restaurado, { $files } arquivo não voltou, e seu diário não consegue dizer se foi removido de propósito. procure ajuda para encontrá-lo, e mantenha o armazenamento do seu backup até que alguém tenha ajudado você a procurá-lo: ele ainda pode estar lá.
+        [many] quando seu diário foi restaurado, { $files } de arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até que alguém tenha ajudado você a procurá-los: eles ainda podem estar lá.
+       *[other] quando seu diário foi restaurado, { $files } arquivos não voltaram, e seu diário não consegue dizer se foram removidos de propósito. procure ajuda para encontrá-los, e mantenha o armazenamento do seu backup até que alguém tenha ajudado você a procurá-los: eles ainda podem estar lá.
     }
 
-journal.window.backup.restored.untold.unknown = quando seu diário foi restaurado, não foi possível verificar se falta algum arquivo. procure ajuda para procurar os que faltarem, e mantenha o armazenamento do seu backup até fazer isso: eles ainda podem estar lá.
+journal.window.backup.restored.untold.unknown = quando seu diário foi restaurado, não foi possível verificar se falta algum arquivo. procure ajuda para procurar os que faltarem, e mantenha o armazenamento do seu backup até que alguém tenha ajudado você nessa busca: eles ainda podem estar lá.
