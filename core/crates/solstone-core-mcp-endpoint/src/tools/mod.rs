@@ -97,6 +97,7 @@ pub(crate) enum ToolError {
     AuditUnavailable,
     ReferenceNotFound,
     UseGetTranscript,
+    UseFetch,
     SourceArguments,
     ActivityDayArguments,
     ActivityProjectionTooLarge,
@@ -118,6 +119,7 @@ impl ToolError {
             Self::AuditUnavailable => "audit_unavailable",
             Self::ReferenceNotFound => "not_found",
             Self::UseGetTranscript
+            | Self::UseFetch
             | Self::SourceArguments
             | Self::ActivityProjectionTooLarge
             | Self::ActivityDayArguments
@@ -146,6 +148,9 @@ impl ToolError {
             }
             Self::UseGetTranscript => {
                 "this reference is a segment or span from list_transcripts; pass it to get_transcript instead of fetch"
+            }
+            Self::UseFetch => {
+                "this reference is a journal entry, not a transcript segment; pass it to fetch. if the entry lists segments, pass one of their references to get_transcript"
             }
             Self::SourceArguments => {
                 "a body source needs a day and can't be combined with facet or speaker, and entry_kind needs a body source"

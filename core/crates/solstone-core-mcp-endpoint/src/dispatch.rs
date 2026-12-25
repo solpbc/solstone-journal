@@ -245,6 +245,7 @@ pub fn run_mcp_probe(
         DispatchError::InvalidInput
         | DispatchError::Tool(
             ToolError::UseGetTranscript
+            | ToolError::UseFetch
             | ToolError::ActivityDayArguments
             | ToolError::ActivityProjectionTooLarge
             | ToolError::TranscriptTimeArguments
@@ -706,6 +707,7 @@ fn owner_error_reason(error: DispatchError) -> Reason {
         DispatchError::Tool(
             ToolError::InvalidInput
             | ToolError::UseGetTranscript
+            | ToolError::UseFetch
             | ToolError::SourceArguments
             | ToolError::ActivityDayArguments
             | ToolError::ActivityProjectionTooLarge
@@ -8330,8 +8332,18 @@ fn get_transcript_with_links(
             principal.connection,
             snapshot.generation,
         )
-        .map_err(|_| DispatchError::Tool(ToolError::ReferenceNotFound))?
-    {
+        .map_err(|_| {
+            // `fetch` reads this one: a search row's own reference, say.
+            let for_fetch = codec().resolve_entry_or_activity(
+                &request.reference,
+                principal.connection,
+                snapshot.generation,
+            );
+            DispatchError::Tool(match for_fetch {
+                Ok(_) => ToolError::UseFetch,
+                Err(_) => ToolError::ReferenceNotFound,
+            })
+        })? {
         ReferenceTarget::Segment(reference) => reference,
         ReferenceTarget::SourceSpan(_)
             if request.offset_ms.is_some()

@@ -15,6 +15,7 @@ use solstone_core_possible_names::{Sidecar, SidecarEntry, SidecarSource, source_
 use crate::dispatch::{McpProbeError, run_mcp_probe};
 use crate::permissions::{
     ConnectionReadSnapshot, PermissionDecision, PermissionStore, ReadPermission, ReadScope,
+    evaluate_connection_read,
 };
 
 const CONNECTION: &str = "bearer:speech-search-test";
@@ -946,6 +947,115 @@ fn add_stream(journal: &Path, name: &str) {
         .to_string(),
     )
     .unwrap();
+}
+
+#[test]
+fn get_transcript_names_fetch_when_given_a_search_rows_own_reference() {
+    use crate::dispatch::{DispatchError, DispatchPrincipal, dispatch_authenticated_tool_call};
+    use crate::tools::ToolError;
+
+    let journal = fixture("solstone-mcp-speech-use-fetch-");
+    let root = journal.path();
+    let talk = segment_dir(root, "20250220", "talk", "163500_720");
+    fs::write(
+        talk.join("audio.jsonl"),
+        concat!(
+            "{\"raw\":\"audio.flac\"}\n",
+            "{\"start\":\"16:37:14\",\"speaker\":1,\"text\":\"lantern oil for the tiring house\"}\n",
+        ),
+    )
+    .unwrap();
+    let note = segment_dir(root, "20250220", "import.text", "180000_0");
+    fs::write(
+        note.join("note_transcript.md"),
+        "# Errands\n\nlantern wicks\n",
+    )
+    .unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    grant(root, &["transcripts", "notes"], ReadScope::WholeJournal);
+
+    let row = |kind: &str| {
+        let found = probe(root, "search", json!({"query": "lantern", "kind": [kind]})).unwrap();
+        assert_eq!(found["results"].as_array().unwrap().len(), 1, "{found}");
+        found["results"][0].clone()
+    };
+    let speech = row("transcripts");
+    let entry = &speech["reference"];
+    let segment = &speech["segments"][0]["reference"];
+
+    let refusal = |connection: &str, reference: &Value| match dispatch_authenticated_tool_call(
+        root,
+        DispatchPrincipal {
+            connection,
+            agent_identity: connection,
+        },
+        crate::jsonrpc::ToolName::GetTranscript,
+        Some(&json!({"reference": reference})),
+        jiff::Timestamp::now(),
+    ) {
+        Err(DispatchError::Tool(error)) => error,
+        other => panic!("expected a refusal, got {:?}", other.map(|read| read.value)),
+    };
+    assert_eq!(refusal(CONNECTION, entry), ToolError::UseFetch);
+    assert_eq!(
+        refusal(CONNECTION, &row("notes")["reference"]),
+        ToolError::UseFetch
+    );
+    assert_eq!(
+        probe(root, "get_transcript", json!({"reference": entry})),
+        Err(McpProbeError::InvalidInput)
+    );
+
+    // A token this connection holds that `fetch` doesn't read is never sent there.
+    let page = probe(root, "search", json!({"query": "lantern", "limit": 1})).unwrap();
+    assert!(page["next_cursor"].is_string(), "{page}");
+    assert_eq!(
+        refusal(CONNECTION, &page["next_cursor"]),
+        ToolError::ReferenceNotFound
+    );
+
+    // Another connection's entry reads as one that isn't there, at the same
+    // permission generation, so only the connection tells them apart.
+    let other = "bearer:speech-search-other";
+    PermissionStore::open(root)
+        .set_permission(
+            other,
+            ReadPermission {
+                categories: vec!["transcripts".to_owned(), "notes".to_owned()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let generation = |connection: &str| match evaluate_connection_read(root, connection) {
+        PermissionDecision::Snapshot(snapshot) => snapshot.generation,
+        PermissionDecision::Denied { reason } => panic!("denied: {reason}"),
+    };
+    assert_eq!(generation(other), generation(CONNECTION));
+    assert_eq!(refusal(other, entry), ToolError::ReferenceNotFound);
+
+    // In a batch, only the entry is refused, and its error names the way on.
+    let batch = probe(
+        root,
+        "get_transcript",
+        json!({"references": [entry, segment, "missing"]}),
+    )
+    .unwrap();
+    let error = &batch["items"][0]["error"];
+    assert_eq!(error["code"], "invalid_tool_input", "{batch}");
+    assert_eq!(error["message"], ToolError::UseFetch.agent_message());
+    assert!(
+        batch["items"][1]["result"]["entries"]
+            .to_string()
+            .contains("lantern oil"),
+        "{batch}"
+    );
+    assert_eq!(batch["items"][2]["error"]["code"], "not_found");
+
+    // Both ways on lead somewhere.
+    let fetched = probe(root, "fetch", json!({"reference": entry})).unwrap();
+    assert!(fetched["text"].as_str().unwrap().contains("lantern oil"));
+    let onward = &fetched["segments"][0]["reference"];
+    assert_eq!(onward, segment);
 }
 
 #[test]
