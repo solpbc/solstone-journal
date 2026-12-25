@@ -3033,7 +3033,9 @@ function formatBytes(bytes) {
     unit += 1;
   }
   if (unit === 0) return t('size.bytes', { quantity: value });
-  const formatted = value.toFixed(value < 10 ? 1 : 0);
+  const digits = value < 10 ? 1 : 0;
+  const formatted = new Intl.NumberFormat(locale, { numberingSystem: 'latn', useGrouping: false,
+    minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
   return t(units[unit], { value: formatted });
 }
 
