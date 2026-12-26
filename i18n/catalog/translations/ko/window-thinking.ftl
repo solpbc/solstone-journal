@@ -44,6 +44,8 @@ journal.setup.step.warning = 단계 경고
 
 journal.setup.welcome.body = { $platform_name } 앱은 앱에 공유한 것을 받으며, 그 모두가 내 저널에 들어갑니다.
 
+journal.setup.welcome.speech.waits = { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로, 모든 녹음 파일은 내 저널에서 대기합니다. 이 기능이 내 저널에서 준비되면 녹음 파일은 자동으로 전사됩니다.
+
 journal.setup.welcome.title = { $platform_name }에 오신 것을 환영합니다.
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = 이 ChatGPT 계정은 생각에 사용할 수 없습니다. 생각 페이지에서 다른 제공업체를 선택하세요
@@ -210,6 +212,8 @@ journal.window.more.agents.count = { $quantity ->
 
 journal.window.more.coverage.since = { $date }부터{ $slot1 }있음
 
+journal.window.more.dock.pins = 하단 막대에는 가장 먼저 고정한 화면 2개가 표시됩니다.
+
 journal.window.more.entities.count = { $quantity ->
    *[other] { $count }개 보관 중
 }
@@ -313,6 +317,10 @@ journal.window.more.tiles.state.updates = { $quantity ->
 }
 
 journal.window.more.tooltip.always.in.the.side.rail = 사이드 레일에 항상 표시
+
+journal.window.more.unfinished.heading = 중단한 곳부터 이어서 하기
+
+journal.window.more.unfinished.position = { $of }개 중 { $at }번째
 
 journal.window.more.visible.text.couldn.t.save.that.try.again = 저장하지 못했습니다. 다시 시도하세요.
 
@@ -489,6 +497,8 @@ journal.window.speakers.copy.discovery.error = 지금은 이름 없는 목소리
 
 journal.window.speakers.copy.exit.not.person = 사람이 아님
 
+journal.window.speakers.copy.exit.off.list = 이 목소리를 목록에서 빼기
+
 journal.window.speakers.copy.filter.by.prefix = 필터 기준:
 
 journal.window.speakers.copy.filter.no.segments.today = 오늘 이 화자로 지정된 구간이 없습니다
@@ -512,6 +522,10 @@ journal.window.speakers.copy.keep.separate.confirm = 예, 새로운 사람입니
 journal.window.speakers.copy.load.error = 이 목소리를 불러오지 못했습니다. 다시 시도하세요.
 
 journal.window.speakers.copy.near.match.band = 이미 내 저널에 있는 사람입니까?
+
+journal.window.speakers.copy.not.person.off.list.done = 사람이 아닌 것으로 처리했습니다. 이 목소리를 목록에서 뺐으며, 훨씬 더 많이 나오면 목록에 다시 나타납니다.
+
+journal.window.speakers.copy.off.list.done = 이 목소리를 목록에서 뺐습니다. 훨씬 더 많이 나오면 목록에 다시 나타납니다.
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = 내 저널에 마지막으로 나온 때
 
@@ -771,6 +785,8 @@ journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
    *[other] 내 저널 전체의 이름 없는 목소리({ $count }개)
 }
 
+journal.window.speakers.day.up = 화자 페이지로 돌아가기
+
 journal.window.speakers.disclosure.label.why.not.yet = 아직 안 되는 이유
 
 journal.window.speakers.discovery.invalid.embeddings = 일부 목소리 샘플은 사용할 수 없어서 건너뛰었습니다.
@@ -912,6 +928,8 @@ journal.window.speakers.known.count.sample.other = 샘플{ $slot1 }{ $count }개
 journal.window.speakers.known.count.segment.one = 구간{ $slot1 }{ $count }개
 
 journal.window.speakers.known.count.segment.other = 구간{ $slot1 }{ $count }개
+
+journal.window.speakers.known.fix.lines = 발언자 수정
 
 journal.window.speakers.known.inactive = 목소리 일치에 사용되지 않음
 

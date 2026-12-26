@@ -1432,6 +1432,8 @@ journal.window.settings.journal.language.help = 내 저널은 정리 글과 요�
 
 journal.window.settings.journal.language.saved = 저장했습니다. 다음에 내 저널이 작성하는 내용은 이 언어로 작성됩니다.
 
+journal.window.settings.journal.language.speech.waits = { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로, 전사에 다른 음성 언어가 설정되어 있지 않으면 새 녹음 파일은 내 저널에서 대기합니다.
+
 journal.window.settings.link.label.confidential.setup = 기밀 컴퓨팅 설정
 
 journal.window.settings.link.label.facets = 패싯
@@ -3324,6 +3326,8 @@ journal.window.settings.spoken.readiness.manual = 이 저널에서는 음성 인
 
 journal.window.settings.spoken.readiness.metered = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중이어서 자동 다운로드가 일시 중지되었습니다. 데이터 제한이 없는 네트워크에서 { $language } 언어로 설정된 대기 중이거나 새로 들어오는 녹음 파일용 { $language } 음성 인식 파일을 다운로드합니다. 아래 음성 인식 팩에서 직접 다운로드를 시작할 수도 있습니다.
 
+journal.window.settings.spoken.readiness.not.offered.yet = { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로, 새 녹음 파일은 어떤 언어로 말한 것이든 내 저널에서 대기합니다. 이 기능이 내 저널에서 준비되면 녹음 파일은 자동으로 전사됩니다. 주로 다른 언어로 말한다면 새 녹음 파일에 쓸 언어를 위에서 선택하세요.
+
 journal.window.settings.spoken.readiness.offline = { $language } 다운로드가 일시 중지되었습니다. 내 저널이 있는 컴퓨터가 updates.solstone.app에 연결하지 못했습니다({ $saved } 저장됨). 자동으로 다시 시도합니다.
 
 journal.window.settings.spoken.readiness.offline.zero.saved = { $language } 다운로드가 일시 중지되었습니다. 내 저널이 있는 컴퓨터가 updates.solstone.app에 연결하지 못했습니다. 자동으로 다시 시도합니다.
@@ -3511,6 +3515,8 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - 로컬 처리
 
 journal.window.settings.transcribe.language.name.hi = 힌디어
+
+journal.window.settings.transcribe.language.name.id = 인도네시아어
 
 journal.window.settings.transcribe.language.name.my = 버마어
 

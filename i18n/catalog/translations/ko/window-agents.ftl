@@ -3459,6 +3459,8 @@ journal.window.items.screenshot.untitled = 스크린샷
 
 journal.window.items.show.more = 더 보기({ $remaining }개 남음)
 
+journal.window.items.show.newer = 더 최근 항목 보기({ $remaining }개 남음)
+
 journal.window.items.source.email = 이메일
 
 journal.window.items.source.import = 가져오기

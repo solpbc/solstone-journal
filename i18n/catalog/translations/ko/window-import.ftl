@@ -1840,6 +1840,8 @@ journal.window.import.label.source.oura = { $slot1 }
 
 journal.window.import.label.source.plaud = { $slot1 }
 
+journal.window.import.leave.file.question = 선택한 파일은 가져오지 않은 상태입니다. 지금 나가면 파일을 다시 선택해야 합니다. 그래도 나가시겠습니까?
+
 journal.window.import.link.label.back.to.imports = ← 가져오기로 돌아가기
 
 journal.window.import.link.label.back.to.sources = ← 소스로 돌아가기

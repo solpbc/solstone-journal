@@ -74,6 +74,10 @@ journal.window.calendar.note.when.time.zoned = 일시: { $date }, { $time } ({ $
 
 journal.window.calendar.note.where = 장소: { $location }
 
+journal.window.day.speech.waits = { $count ->
+   *[other] 항목 { $count }개에 { $language } 전사를 기다리는 녹음 파일이 있습니다. 녹음 파일에서 말한 내용은 전사되면 이날에 추가됩니다.
+}
+
 journal.window.export.action.prepare.full = 전체 사본 준비
 
 journal.window.export.action.prepare.light = 처리된 미디어 제외 사본 준비
@@ -597,6 +601,8 @@ journal.window.health.button.label.next = 다음
 journal.window.health.button.label.previous = 이전
 
 journal.window.health.button.label.try.again = 다시 시도
+
+journal.window.health.capture.audio.quiet = 조용함
 
 journal.window.health.capture.audio.sounds = { $quantity ->
     *[other] 소리 { $count }개 감지됨
@@ -1495,6 +1501,8 @@ journal.window.health.speech.packs.explanation.low.disk = 내 저널이 있는 �
 journal.window.health.speech.packs.explanation.manual = 이 저널은 음성 인식 팩 자동 다운로드가 꺼져 있습니다. 전사 설정에서 { $language } 팩을 설치하세요.
 
 journal.window.health.speech.packs.explanation.metered = 데이터 통신 연결에서는 자동 다운로드가 일시 중지됩니다. 내 저널이 있는 컴퓨터가 데이터 제한이 없는 네트워크에 연결되면 { $language } 언어로 설정된 대기 중인 녹음 파일이나 새 녹음 파일에 쓸 { $language } 음성 인식 파일을 다운로드하며, 전사 설정에서 다운로드를 시작할 수도 있습니다.
+
+journal.window.health.speech.packs.explanation.not.offered.yet = 녹음 파일은 보관되며 대기합니다. 내 저널에서 { $language } 전사가 준비되면 자동으로 전사됩니다.
 
 journal.window.health.speech.packs.explanation.offline = 내 저널이 있는 컴퓨터가 updates.solstone.app에 연결하지 못했습니다. 현재까지 { $saved } 저장됨. 자동으로 다시 시도합니다.
 
@@ -2612,6 +2620,8 @@ journal.window.home.languages.unsupported.body = { $language } 언어를 소중�
 journal.window.home.languages.unsupported.heading = solstone, 이제 { $language }도 지원합니다
 
 journal.window.home.languages.unsupported.tell = 잘 작동하는 점과 그렇지 않은 점 모두 듣고 싶습니다. 언제든 지원 화면의 "보고서 만들기"로 알려 주세요.
+
+journal.window.home.languages.waits.body = { $language } 언어를 소중하게 생각하며 완전한 지원을 위해 작업하고 있습니다. 여기의 버튼과 메뉴는 내 저널의 언어 설정에 따라 바뀌지 않습니다. 저널 앱에서 이 화면을 열거나 linux에서 "solstone journal open" 명령을 실행해 열면 컴퓨터의 언어를 따릅니다. { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로 새 녹음 파일은 내 저널에서 대기합니다. 이 기능이 내 저널에서 준비되면 녹음 파일은 자동으로 전사됩니다.
 
 journal.window.home.link.label.all.connections = 모든 연관성 →
 

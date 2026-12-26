@@ -1567,6 +1567,10 @@ journal.window.search.response.segment.several.streams = { $segment } 값과 일
 
 journal.window.search.response.stream.misplaced = { $slot1 } 값에는 { $slot2 } 값이 필요하며, { $slot3 } 값과 함께 사용할 수 없습니다
 
+journal.window.search.status.changed = "{ $query }"에 대한 검색 결과입니다. 이후에 검색 조건을 변경했으므로 다시 검색하세요.
+
+journal.window.search.status.changed.no.words = 검색한 뒤에 검색 조건을 변경했으므로 다시 검색하세요.
+
 journal.window.search.status.details = 세부 정보
 
 journal.window.search.status.empty.query = 내 저널을 검색할 단어나 구문을 입력하세요.
@@ -1681,7 +1685,11 @@ journal.window.transcripts.analysis.state.pending = 대기 중
 
 journal.window.transcripts.analysis.state.purged = 원본을 사용할 수 없음
 
+journal.window.transcripts.analysis.state.waiting.language = 전사 대기 중
+
 journal.window.transcripts.analyzing.label.label.analyzing = 분석 중…
+
+journal.window.transcripts.attachment.sender = 보낸 사람: { $sender }
 
 journal.window.transcripts.audio.warning.capture = 이 구간의 오디오가 불완전할 수 있습니다.{ $slot1 }{ $stage }:{ $slot2 }{ $domain }{ $slot3 }({ $code })
 
@@ -3165,6 +3173,10 @@ journal.window.transcripts.speech.wait.missing.original.purged.heading = 원본 
 journal.window.transcripts.speech.wait.missing.original.trash = 이 녹음의 원본 오디오가 휴지통에 있습니다. 전사하려면 먼저 휴지통에서 복원하세요.
 
 journal.window.transcripts.speech.wait.missing.original.trash.heading = 원본 오디오가 휴지통에 있습니다
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = 이 녹음은 내 저널에 남아 있습니다. 대기하는 동안에는 전사를 위해 외부로 전송되지 않습니다. 내 저널에서 { $language } 전사가 준비되면 자동으로 전사됩니다. 이 녹음에서 다른 언어로 말했다면 아래에서 그 언어를 선택하세요.
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language } 전사 대기 중
 
 journal.window.transcripts.speech.wait.offline.body = { $language } 다운로드가 일시 중지되었습니다. 내 저널이 있는 컴퓨터가 updates.solstone.app에 연결하지 못했습니다({ $saved } 저장됨). 자동으로 다시 시도합니다.
 

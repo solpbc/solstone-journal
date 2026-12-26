@@ -753,6 +753,10 @@ journal.window.facets.activities.history.undo.receipt.body = 수정을 되돌렸
 
 journal.window.facets.activities.history.undo.subline = 겹치는 활동도 함께 되돌립니다.
 
+journal.window.facets.activities.journal.now = 현재 저널에 있는 내용: { $text }
+
+journal.window.facets.activities.left.words = 입력한 내용
+
 journal.window.facets.activities.line.correction.help = 답은 선택한 줄에만 적용되며, 그 목소리에는 적용되지 않습니다. 저널에 목소리를 알려 주거나 저널이 아는 목소리를 정리하려면 { $speakers_start }화자{ $speakers_end } 페이지로 이동하세요.
 
 journal.window.facets.activities.line.drawer.count =
@@ -766,6 +770,16 @@ journal.window.facets.activities.line.question.selected =
     { $quantity ->
        *[other] 선택한 { $count }줄은 누가 말했습니까?
     }
+
+journal.window.facets.activities.linked.day = 이날의 활동 보기
+
+journal.window.facets.activities.linked.missing = 이날의 활동 중에서 이 활동을 찾지 못했습니다. 활동이 변경되었을 수 있습니다.
+
+journal.window.facets.activities.linked.reason.facet = 이 활동은 지금 보고 있는 패싯이 아니라 { $facet } 패싯에 있습니다
+
+journal.window.facets.activities.linked.reason.muted = 이 활동은 일시 중지한 { $facet } 패싯에 있습니다
+
+journal.window.facets.activities.look.empty = 이 활동에 대해 더 적힌 내용이 없습니다.
 
 journal.window.facets.activities.media.action.move = 옮기기…
 
@@ -1211,7 +1225,13 @@ journal.window.facets.curation.facet.create.scope = 내 저널의 일부가 지�
 
 journal.window.facets.curation.facet.dismissed.receipt = "{ $facet_name }" 제안을 닫았습니다. 다시 제안하지 않습니다.
 
+journal.window.facets.curation.gone = 답변이 끝났거나 더 이상 제안되지 않는 항목입니다.
+
+journal.window.facets.curation.gone.typed = 여기에 입력했던 내용: { $text }
+
 journal.window.facets.curation.list.items = { $preceding_items } 및 { $last_item }
+
+journal.window.facets.curation.look.person = { $person_name }에 대해
 
 journal.window.facets.curation.pair.combined.receipt = 하나의 목소리로 합쳤습니다.
 
@@ -2381,6 +2401,8 @@ journal.window.facets.experiences.sheet.act.stays = 내 저널에 남는 내용
 
 journal.window.facets.experiences.sheet.action.retry = 다시 시도
 
+journal.window.facets.experiences.sheet.changed.meanwhile = 사람을 연결하는 동안 이 경험이 바뀌었습니다. 새로 추가되었거나 문구가 바뀐 항목은 선택되지 않은 상태로 시작합니다. 제목과 요약은 항상 전달되므로 다시 읽어 보세요.
+
 journal.window.facets.experiences.sheet.custody = 내 저널에서 내 Atmosphere 계정으로 전달되어, 내가 들어오게 한 사람들을 위한 스페이스에 들어갑니다. sol pbc에는 결코 보이지 않습니다.
 
 journal.window.facets.experiences.sheet.custody.hosts = 스페이스는 종단 간 암호화되지 않습니다. 내 Atmosphere 계정의 호스트를 운영하는 쪽과 내가 공유하는 사람들의 호스트는, 내 게시물을 읽을 수 있는 것처럼 거기에 저장된 내용을 읽을 수 있습니다.
@@ -2691,6 +2713,8 @@ journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = 방금 내 저널이 백업을 확인하지 못해서, 이번에는 백업을 그대로 둡니다. 이 항목들을 백업에서도 제거하려면 기다렸다가 나중에 영구 삭제하세요.
 
 journal.window.shared.change.not.saved = 처리되지 않았습니다. 내 저널이 연결된 뒤에 같은 작업을 한 번 더 하세요.
+
+journal.window.shared.change.page.over = 처리되지 않았으며, 이 페이지에서는 더 이상 저장할 수 없습니다. 남겨 둘 내용은 복사한 다음 페이지를 다시 여세요.
 
 journal.window.shared.console.link.message.count =
     { $quantity ->
@@ -3039,7 +3063,15 @@ journal.window.shared.import.item.source.pdf = PDF
 
 journal.window.shared.import.item.text.unavailable = 텍스트 없음
 
+journal.window.shared.leave.action = 나가기
+
+journal.window.shared.leave.page.question = 이 화면을 열면 페이지를 새로 고치므로 완료하지 않은 내용이 사라집니다. 그래도 여시겠습니까?
+
+journal.window.shared.leave.question = 지금 나가면 완료하지 않은 내용이 사라집니다. 그래도 나가시겠습니까?
+
 journal.window.shared.list.next = { $items }, { $next }
+
+journal.window.shared.look.person.empty = 내 저널에 { $person_name }에 대한 세부 정보가 없거나, 그 이름이 합쳐졌거나 삭제되었습니다.
 
 journal.window.shared.mount.workspace.button.label.try.again = 다시 시도
 
@@ -3066,6 +3098,10 @@ journal.window.shared.report.error.journal.version = 저널{ $slot1 }{ $version 
 journal.window.shared.report.error.status.text.your.versions = 내 버전 정보
 
 journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = 지원 웹사이트에서 양식을 보낼 때까지는 아무것도 이 저널 밖으로 나가지 않습니다.
+
+journal.window.shared.return.label = { $view } 화면으로 돌아가기
+
+journal.window.shared.return.position = { $total }개 중 { $position }번째
 
 journal.window.shared.shell.boot.accessible.name.about = 정보
 
@@ -3332,6 +3368,10 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = 내 저널을 자동으로 업데이트하시겠습니까?
 
 journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = 이 기기에서 추가하는 내용이 내 저널에 들어오지 않고 있습니다.
+
+journal.window.shared.typed.discard = 입력한 내용 버리기
+
+journal.window.shared.typed.unsaved = 여기에 입력했지만 저장되지 않은 내용입니다: { $text }
 
 journal.window.shared.websocket.label.a.device.hasn.t.added.recently = 최근에 추가하지 않은 기기 있음
 
