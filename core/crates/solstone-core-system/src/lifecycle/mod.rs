@@ -138,8 +138,8 @@ pub use parent_loss_outstanding::{
 #[cfg(any(target_os = "android", target_os = "ios", windows))]
 pub use readiness::wait_ready;
 pub use readiness::{
-    ReadinessMarker, RecordedResident, START_TIME_TOLERANCE_SECONDS, readiness_is_valid,
-    recorded_live_resident, recorded_supervisor_verdict,
+    ReadinessMarker, RecordedResident, START_TIME_TOLERANCE_SECONDS, doctor_own_heartbeat,
+    readiness_is_valid, recorded_live_resident, recorded_supervisor_verdict,
 };
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use readiness::{wait_ready, wait_ready_with};

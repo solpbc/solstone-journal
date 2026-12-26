@@ -116,6 +116,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - once you've said who a name is, new activities now link it to whoever you merged that person into. before, the name could be linked to no one. if you've hidden that person, new activities no longer link the name to someone else who has it.
 - when you merge one facet into another with `solstone journal facet merge`, names found on the same day are now all kept when only their accents differ, like Muñoz and Munoz. before, one of them could be dropped. names dropped by past merges don't come back.
 - after you merge one facet into another, the experiences that came with it now show their activities again, and you can share them. before, their activities showed without titles or times, and deleting any recording from that day could delete the whole experience. experiences still there from earlier merges are repaired too.
+- on linux, `solstone journal doctor` no longer reports your running journal as another writer when the computer's clock jumps.
 
 ## [2.0.122] - 2026-12-26
 

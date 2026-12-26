@@ -7,7 +7,7 @@ use crate::{
 };
 use solstone_core_cli_copy as copy;
 use solstone_core_system::lifecycle::{
-    SyncCheckResult, SyncPeerIdentity, SyncRescan, recorded_live_resident, rescan_sync_read_only,
+    SyncCheckResult, SyncPeerIdentity, SyncRescan, doctor_own_heartbeat, rescan_sync_read_only,
     sync_peer_diagnostic,
 };
 use solstone_core_system::process::SystemProcessInstanceSource;
@@ -74,9 +74,10 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
 /// identically instead of one of them silently dropping it.
 ///
 /// The journal's own running resident is not another writer. Its heartbeat is
-/// left out only when this journal's boot record names a process that is
-/// verifiably alive now and exactly one heartbeat carries that process's host,
-/// pid and lifetime; anything less leaves every heartbeat in view.
+/// left out only when `doctor_own_heartbeat` proves the resident is live now
+/// (on Linux via the active parent-loss generation's boot ID, PID, start ticks
+/// and recorded v2 heartbeat filename; elsewhere via the boot record's host,
+/// pid and lifetime); anything less leaves every heartbeat in view.
 fn clean_detail(context: &CheckContext, result: Option<&SyncCheckResult>) -> String {
     let clean = || {
         copy::display(
@@ -87,8 +88,7 @@ fn clean_detail(context: &CheckContext, result: Option<&SyncCheckResult>) -> Str
     let Some(result) = result else {
         return clean();
     };
-    let own = recorded_live_resident(&context.journal_path)
-        .and_then(|resident| resident.own_heartbeat(&result.peer_observations));
+    let own = doctor_own_heartbeat(&context.journal_path, &result.peer_observations);
     result
         .peer_observations
         .iter()
@@ -292,5 +292,148 @@ mod tests {
                 .contains("writer 01234567... run fedcba9876543210fedcba9876543210")
         );
         assert!(!result.detail.contains("machine"));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn clean_detail_preserves_rfind_then_filter_order_after_excluding_own_under_clock_drift() {
+        use solstone_core_system::lifecycle::{
+            ActiveGeneration, BootstrapReservation, PARENT_LOSS_LEDGER_SCHEMA_V1,
+            ParentLossGenerationRecord, ParentLossPhase, v2_heartbeat_filename,
+        };
+        use solstone_core_system::process::{
+            InspectResult, ProcessInstance, ProcessInstanceSource, SystemProcessInstanceSource,
+        };
+
+        let pid = std::process::id();
+        let InspectResult::Present { instance: live, .. } =
+            SystemProcessInstanceSource.inspect(pid)
+        else {
+            panic!("current Linux process must be inspectable");
+        };
+        let mut live_json = serde_json::to_value(live).unwrap();
+        let btime = live_json["birth"]["btime"].as_u64().unwrap();
+        live_json["birth"]["btime"] = serde_json::json!(btime.saturating_sub(86_400));
+        let drifted_recorded: ProcessInstance = serde_json::from_value(live_json).unwrap();
+
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path().join("journal");
+        let own_writer = WriterId::parse("ffffffffffffffffffffffffffffffff").unwrap();
+        let own_run = RunId::parse("eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee").unwrap();
+        let own_name = v2_heartbeat_filename(&own_writer, &own_run);
+
+        let root = journal.join("health/parent-loss");
+        let gen_dir = root.join("generations/1");
+        std::fs::create_dir_all(&gen_dir).unwrap();
+        let active = ActiveGeneration {
+            schema: PARENT_LOSS_LEDGER_SCHEMA_V1,
+            generation: 1,
+            coordinator: None,
+            supervisor: drifted_recorded,
+            enabled: Vec::new(),
+            phase: ParentLossPhase::Admitting,
+            reservation: BootstrapReservation::InitialAdmissionPersisted,
+        };
+        let record = ParentLossGenerationRecord {
+            schema: PARENT_LOSS_LEDGER_SCHEMA_V1,
+            generation: 1,
+            coordinator: None,
+            supervisor: drifted_recorded,
+            sealed_ledger_digest: None,
+            terminal: None,
+            supervisor_heartbeat: Some(own_name.clone()),
+            closure: None,
+        };
+        std::fs::write(
+            root.join("active-generation.json"),
+            serde_json::to_vec(&active).unwrap(),
+        )
+        .unwrap();
+        std::fs::write(
+            gen_dir.join("record.json"),
+            serde_json::to_vec(&record).unwrap(),
+        )
+        .unwrap();
+
+        let foreign_writer = WriterId::parse("0123456789abcdef0123456789abcdef").unwrap();
+        let foreign_run = RunId::parse("fedcba9876543210fedcba9876543210").unwrap();
+        let foreign_peer = SyncPeerObservation {
+            source_filename: OsString::from(v2_heartbeat_filename(&foreign_writer, &foreign_run)),
+            classification: HeartbeatClassification::SchemaV2(HeartbeatV2::new(
+                foreign_writer,
+                foreign_run,
+                "foreign-host".to_owned(),
+                999,
+                "1000.0".to_owned(),
+                "test".to_owned(),
+                15,
+                "/foreign".to_owned(),
+            )),
+            heartbeat: None,
+            is_live: false,
+        };
+        let trailing_unidentified = SyncPeerObservation {
+            source_filename: OsString::from("solstone-v2-8888.check"),
+            classification: HeartbeatClassification::BoundedMalformed,
+            heartbeat: None,
+            is_live: false,
+        };
+        let own_peer = SyncPeerObservation {
+            source_filename: OsString::from(own_name),
+            classification: HeartbeatClassification::SchemaV2(HeartbeatV2::new(
+                own_writer,
+                own_run,
+                "host".to_owned(),
+                pid,
+                "1000.0".to_owned(),
+                "test".to_owned(),
+                15,
+                journal.display().to_string(),
+            )),
+            heartbeat: None,
+            is_live: false,
+        };
+
+        let mut ctx = context();
+        ctx.journal_path = journal;
+
+        // [foreign_identified, trailing_unidentified, own]:
+        // - broken exclusion fails by reporting `own`
+        // - broken filter-before-rfind fails by reporting `foreign-host`
+        // - correct code skips `own`, lands on `trailing_unidentified`, filters it -> clean
+        let ordered = render_sync_rescan(
+            &ctx,
+            check(),
+            SyncRescanDiagnosis::Clean(Some(SyncCheckResult {
+                snapshot: SyncSnapshot::default(),
+                peer_observations: vec![
+                    foreign_peer.clone(),
+                    trailing_unidentified,
+                    own_peer.clone(),
+                ],
+                live_peer_observations: Vec::new(),
+            })),
+        )
+        .unwrap();
+        assert_eq!(ordered.status, Status::Ok);
+        assert_eq!(ordered.detail, "this computer only (host)");
+
+        // [foreign_identified, own]: own excluded -> foreign writer still named.
+        let two_writers = render_sync_rescan(
+            &ctx,
+            check(),
+            SyncRescanDiagnosis::Clean(Some(SyncCheckResult {
+                snapshot: SyncSnapshot::default(),
+                peer_observations: vec![foreign_peer, own_peer],
+                live_peer_observations: Vec::new(),
+            })),
+        )
+        .unwrap();
+        assert_eq!(two_writers.status, Status::Ok);
+        assert!(
+            two_writers.detail.contains("foreign-host"),
+            "{}",
+            two_writers.detail
+        );
     }
 }

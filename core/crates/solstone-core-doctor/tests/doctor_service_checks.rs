@@ -1032,3 +1032,169 @@ fn ac_journal_sync_still_names_a_genuinely_foreign_live_writer_when_our_supervis
     );
 }
 
+#[cfg(target_os = "linux")]
+#[test]
+fn linux_journal_sync_run_excludes_own_resident_across_clock_drift_and_names_foreign_writer() {
+    use solstone_core_system::lifecycle::{
+        ActiveGeneration, BootstrapReservation, PARENT_LOSS_LEDGER_SCHEMA_V1,
+        ParentLossGenerationRecord, ParentLossPhase, recorded_live_resident,
+    };
+    use solstone_core_system::process::{
+        InspectResult, ProcessInstance, ProcessInstanceSource, SystemProcessInstanceSource,
+    };
+
+    let (mut context, _root) = context();
+    context.service_status_timeout = COMPLETE_STATUS_TIMEOUT;
+    context.now = jiff::Timestamp::now();
+    context.hostname = solstone_core_system::lifecycle::local_hostname();
+    fs::create_dir_all(&context.journal_path).expect("create disposable journal");
+
+    // Own writer id ("ffff...") sorts AFTER foreign ("0123..."), so both
+    // own-only and two-writer cases require genuinely excluding our own heartbeat.
+    let own_writer =
+        WriterId::parse("ffffffffffffffffffffffffffffffff").expect("parse own writer id");
+    let lifecycle = solstone_core_system::lifecycle::boot(&context.journal_path, own_writer)
+        .expect("boot real supervisor lifecycle");
+    let own_filename = lifecycle.heartbeat_filename().to_owned();
+
+    let pid = std::process::id();
+    let InspectResult::Present { instance: live, .. } = SystemProcessInstanceSource.inspect(pid)
+    else {
+        panic!("current Linux process must be inspectable");
+    };
+    let mut live_json = serde_json::to_value(live).unwrap();
+    let btime = live_json["birth"]["btime"].as_u64().unwrap();
+    live_json["birth"]["btime"] = serde_json::json!(btime.saturating_sub(86_400));
+    let drifted_recorded: ProcessInstance = serde_json::from_value(live_json).unwrap();
+
+    // Positive control before clock drift: legacy recorded_live_resident succeeds.
+    assert!(
+        recorded_live_resident(&context.journal_path).is_some(),
+        "positive control: unshifted start_time must resolve through recorded_live_resident"
+    );
+
+    // Shift supervisor.start_time by -1 day and stage the active Linux parent-loss
+    // generation carrying the drifted btime, real boot_id + start_ticks, and own heartbeat.
+    let start_time_path = context.journal_path.join("health/supervisor.start_time");
+    let orig_start: f64 = fs::read_to_string(&start_time_path)
+        .unwrap()
+        .trim()
+        .parse()
+        .unwrap();
+    fs::write(&start_time_path, format!("{:.6}\n", orig_start - 86_400.0)).unwrap();
+    assert!(
+        recorded_live_resident(&context.journal_path).is_none(),
+        "baseline falsification: shifted start_time must break legacy recorded_live_resident"
+    );
+
+    let pl_root = context.journal_path.join("health/parent-loss");
+    let gen_dir = pl_root.join("generations/1");
+    fs::create_dir_all(&gen_dir).unwrap();
+    let active = ActiveGeneration {
+        schema: PARENT_LOSS_LEDGER_SCHEMA_V1,
+        generation: 1,
+        coordinator: None,
+        supervisor: drifted_recorded,
+        enabled: Vec::new(),
+        phase: ParentLossPhase::Admitting,
+        reservation: BootstrapReservation::InitialAdmissionPersisted,
+    };
+    let record = ParentLossGenerationRecord {
+        schema: PARENT_LOSS_LEDGER_SCHEMA_V1,
+        generation: 1,
+        coordinator: None,
+        supervisor: drifted_recorded,
+        sealed_ledger_digest: None,
+        terminal: None,
+        supervisor_heartbeat: Some(own_filename),
+        closure: None,
+    };
+    fs::write(
+        pl_root.join("active-generation.json"),
+        serde_json::to_vec(&active).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        gen_dir.join("record.json"),
+        serde_json::to_vec(&record).unwrap(),
+    )
+    .unwrap();
+
+    let run_with_live_socket = |ctx: CheckContext| {
+        let listener = bind_listener(&ctx.callosum_socket_path);
+        let socket_path = ctx.callosum_socket_path.clone();
+        let result_rx = spawn_result(move || {
+            journal_sync::run(&ctx, journal_sync_check()).expect("journal_sync check")
+        });
+        let mut stream = accept_stream(listener);
+        let mut frame = serde_json::json!({
+            "tract": "supervisor",
+            "event": "status",
+            "crashed": [],
+        })
+        .to_string()
+        .into_bytes();
+        frame.push(b'\n');
+        write_exact(&mut stream, &frame);
+        let row = recv_result(result_rx, CHECK_RESULT_BOUND);
+        drop(stream);
+        fs::remove_file(&socket_path).expect("remove callosum fixture socket");
+        row
+    };
+
+    // 1. Own heartbeat only under clock drift -> local only on both the
+    //    HeartbeatNeedsAttention + reachable-socket path and the Clean path
+    //    (stale mtime without a Callosum socket).
+    let own_only = run_with_live_socket(context.clone());
+    assert_eq!(own_only.status, Status::Ok, "{}", own_only.detail);
+    assert_eq!(
+        own_only.detail,
+        format!("this computer only ({})", context.hostname),
+        "own heartbeat under Linux clock drift must not be reported as another writer"
+    );
+
+    let mut clean_ctx = context.clone();
+    clean_ctx.now += jiff::SignedDuration::from_secs(
+        solstone_core_system::lifecycle::FRESH_WINDOW_SECONDS.ceil() as i64 + 60,
+    );
+    let own_clean =
+        journal_sync::run(&clean_ctx, journal_sync_check()).expect("journal_sync clean check");
+    assert_eq!(own_clean.status, Status::Ok, "{}", own_clean.detail);
+    assert_eq!(
+        own_clean.detail,
+        format!("this computer only ({})", clean_ctx.hostname),
+        "own heartbeat under Linux clock drift on the Clean path must not be reported as another writer"
+    );
+
+    // 2. Add a foreign writer sorting BEFORE our own ("0123..." < "ffff...").
+    let foreign_writer =
+        WriterId::parse("0123456789abcdef0123456789abcdef").expect("parse foreign writer id");
+    let foreign_run = RunId::generate().expect("generate foreign run id");
+    let foreign_heartbeat = HeartbeatV2::new(
+        foreign_writer.clone(),
+        foreign_run,
+        "foreign-host".to_owned(),
+        99_999,
+        context.now.as_second().to_string(),
+        "test".to_owned(),
+        15,
+        "/foreign-journal".to_owned(),
+    );
+    fs::write(
+        context
+            .journal_path
+            .join("health/sync")
+            .join(v2_heartbeat_filename(&foreign_writer, &foreign_run)),
+        serde_json::to_vec(&foreign_heartbeat).unwrap(),
+    )
+    .unwrap();
+
+    let two_writers = run_with_live_socket(context);
+    drop(lifecycle);
+    assert_eq!(two_writers.status, Status::Ok, "{}", two_writers.detail);
+    assert!(
+        two_writers.detail.contains("foreign-host"),
+        "foreign writer sorting before own must still be named; detail: {}",
+        two_writers.detail
+    );
+}
