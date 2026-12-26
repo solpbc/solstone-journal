@@ -1,0 +1,16 @@
+{
+  "description": "Audio status on the health page.",
+  "context": "The device reports no sounds above threshold or has no audio reading. Keep the label neutral about recording or measured silence.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "14491edce00ba54374bc562dbcc389b929fa1762c30c5d22b91784a0e1a63d1a",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

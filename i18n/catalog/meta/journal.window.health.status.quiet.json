@@ -1,6 +1,6 @@
 {
   "description": "Health status text in the journal's health view.",
-  "context": "Journal window, health view. Health status text.",
+  "context": "A device has not added anything lately or no device is reporting live activity. Describes device activity, not sound.",
   "bundles": [
     "journal-window"
   ],

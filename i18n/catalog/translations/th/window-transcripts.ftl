@@ -4908,3 +4908,5 @@ journal.window.transcripts.trash.copy.waits.move = ยังไม่ได้�
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = ช่วงอื่น ๆ จากช่วงเวลานั้นที่ยังอยู่ในถังขยะจนถึงวันลบถาวร
 
 journal.window.transcripts.attachment.sender = จาก { $sender }
+
+journal.window.health.capture.audio.quiet = เงียบอยู่

@@ -33934,3 +33934,5 @@ journal.window.entities.faces.self.done.dismissed = no profile pic saved for you
 journal.window.entities.faces.self.facet.hint = choose your profile pic
 
 journal.window.transcripts.attachment.sender = from { $sender }
+
+journal.window.health.capture.audio.quiet = quiet

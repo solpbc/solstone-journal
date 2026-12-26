@@ -5388,3 +5388,5 @@ journal.window.transcripts.trash.copy.waits.move = das wurde nicht verschoben, w
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = alle anderen Segmente aus dieser Zeitspanne, die bis zu ihrem jeweiligen Löschdatum im Papierkorb bleiben
 
 journal.window.transcripts.attachment.sender = von { $sender }
+
+journal.window.health.capture.audio.quiet = ruhig

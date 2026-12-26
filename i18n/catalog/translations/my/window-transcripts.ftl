@@ -4918,3 +4918,5 @@ journal.window.transcripts.trash.copy.waits.move = အခြားထည့်�
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = အပြီးဖျက်မည့်ရက်အထိ အမှိုက်ပုံးထဲတွင် ရှိနေမည့် ထိုအချိန်ပိုင်းမှ အခြားအပိုင်းများ
 
 journal.window.transcripts.attachment.sender = { $sender } မှ
+
+journal.window.health.capture.audio.quiet = ငြိမ်နေသည်

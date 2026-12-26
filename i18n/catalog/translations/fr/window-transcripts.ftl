@@ -5863,3 +5863,5 @@ journal.window.transcripts.trash.copy.waits.move = cet élément n’a pas été
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = tous les autres segments de cette période qui restent dans la corbeille jusqu’à leurs dates d’effacement
 
 journal.window.transcripts.attachment.sender = de { $sender }
+
+journal.window.health.capture.audio.quiet = calme

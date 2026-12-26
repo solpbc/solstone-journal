@@ -5386,3 +5386,5 @@ journal.window.transcripts.trash.copy.waits.move = దిగుమతి లే�
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = ఆ కాలంలోని ఇతర సెగ్మెంట్‌లలో, వాటి తుడిచివేత తేదీల వరకు ట్రాష్‌లో ఉండేవి
 
 journal.window.transcripts.attachment.sender = { $sender } నుండి
+
+journal.window.health.capture.audio.quiet = నిశ్శబ్దం

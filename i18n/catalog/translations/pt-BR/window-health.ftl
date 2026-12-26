@@ -4799,3 +4799,5 @@ journal.window.view.thinking.keywords = pensamento, modelo, ia, ai, processament
 journal.window.view.tiles.keywords = tiles, web tiles, visualizações, apps, dasl
 
 journal.window.view.year.keywords = ano, anos, calendário, lugares, pessoas, nomes, semanas
+
+journal.window.health.capture.audio.quiet = sem atividade

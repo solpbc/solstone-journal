@@ -5501,3 +5501,5 @@ journal.window.transcripts.trash.copy.waits.move = कोई इंपोर्�
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = उस समय के बाकी खंड जो पूरी तरह मिटने की तारीख तक ट्रैश में रहते हैं
 
 journal.window.transcripts.attachment.sender = { $sender } से
+
+journal.window.health.capture.audio.quiet = शांत

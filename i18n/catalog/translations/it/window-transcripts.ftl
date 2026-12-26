@@ -5938,3 +5938,5 @@ journal.window.transcripts.trash.copy.waits.move = questo non è stato spostato 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = eventuali altri segmenti di quel periodo che restano nel cestino fino alle loro date di cancellazione
 
 journal.window.transcripts.attachment.sender = da { $sender }
+
+journal.window.health.capture.audio.quiet = silenzioso

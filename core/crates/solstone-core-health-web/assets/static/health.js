@@ -6676,14 +6676,14 @@
       {
         statusEl: elements.audioStatus,
         detailEl: elements.audioDetail,
-        idleText: window.JournalI18n.render('journal.window.health.status.quiet'),
+        idleText: window.JournalI18n.render('journal.window.health.capture.audio.quiet'),
         extract: () => {
           if (!primary?.audio) return null;
           const hits = primary.audio.threshold_hits || 0;
           const id = primary.audio.will_save ? 'journal.window.health.capture.audio.sounds.saving'
             : 'journal.window.health.capture.audio.sounds';
           return {
-            status: hits === 0 ? window.JournalI18n.render('journal.window.health.status.quiet')
+            status: hits === 0 ? window.JournalI18n.render('journal.window.health.capture.audio.quiet')
               : window.JournalI18n.render(id, [['count', String(hits)], ['quantity', window.JournalI18n.cardinalQuantity(hits)]]),
           };
         },

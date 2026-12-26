@@ -1032,6 +1032,25 @@ test('unknown device knowledge cannot mute a diagnosed fault or fabricate a fail
   assert.strictEqual(env.verdict().key, 'HEALTH_GLANCE_CATCHING_UP');
 });
 
+test('quiet audio and a quiet device can have different labels', async () => {
+  const env = createDeviceEnvironment();
+  const catalog = env.context.window.JournalI18n;
+  env.context.window.JournalI18n = { ...catalog, render(id, ...args) {
+    if (id === 'journal.window.health.capture.audio.quiet') return 'audio label';
+    if (id === 'journal.window.health.status.quiet') return 'device label';
+    return catalog.render(id, ...args);
+  } };
+  await env.load([{ ...device('local'), capture_state: 'stale' }]);
+  assert.strictEqual(vm.runInContext('observeQuietState().badge', env.context), 'device label');
+  for (const audio of [undefined, { threshold_hits: 0 }, { threshold_hits: 7 }]) {
+    env.state.clients.set('local', { lastSeen: env.clock.now, mode: 'screencast', audio });
+    env.observe();
+    assert.strictEqual(env.elements.observeContent.classList.contains('hidden'), false);
+    if (audio?.threshold_hits) assert.ok(env.elements.audioStatus.textContent.includes('7'));
+    else assert.strictEqual(env.elements.audioStatus.textContent, 'audio label');
+  }
+});
+
 test('phone host does not expect a local desktop source while showing another device', async () => {
   const env = createDeviceEnvironment();
   await env.load([device('phone')]);

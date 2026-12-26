@@ -3870,3 +3870,5 @@ journal.window.view.year.keywords = tahun, kalender, tempat, orang, nama, minggu
 journal.window.view.year.label = tahun
 
 journal.window.view.year.source = dihitung dari yang disimpan jurnal Anda
+
+journal.window.health.capture.audio.quiet = sepi
