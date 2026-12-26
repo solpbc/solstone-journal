@@ -1213,7 +1213,7 @@ pub fn page_model_in(
 ) -> Result<Value, WeekJudgment> {
     let mut trusted = match judge(journal, day) {
         WeekJudgment::Page(t) => t,
-        WeekJudgment::Absent if has_factual_week_data(journal, day) => {
+        WeekJudgment::Absent => {
             return factual_page_model_in(journal, day, today, locale);
         }
         other => return Err(other),
@@ -1459,7 +1459,7 @@ pub fn page_model_in(
         (Value::Null, Value::Null)
     };
 
-    let week_days = collect_week_days(journal, start_date, locale);
+    let week_days = walk_week_activities(journal, start_date, locale, false).week_days;
 
     Ok(json!({
         "title": title,
@@ -1479,121 +1479,193 @@ pub fn page_model_in(
     }))
 }
 
-fn collect_week_days(journal: &Path, start_date: Date, locale: &str) -> Vec<Value> {
-    if !journal.is_dir() {
-        return Vec::new();
-    }
-    let enabled_facets = solstone_core_facets::observe_declared_facet_inventory(journal)
-        .map(|inv| inv.enabled)
-        .unwrap_or_default();
-    if enabled_facets.is_empty() {
-        return Vec::new();
-    }
-    let facet_meta: std::collections::BTreeMap<String, (String, String)> = enabled_facets
-        .iter()
-        .map(|slug| {
-            let decl = solstone_core_facets::observe_facet_declaration(journal, slug)
-                .ok()
-                .flatten();
-            let title = decl
-                .as_ref()
-                .map(|d| d.title.trim())
-                .filter(|t| !t.is_empty())
-                .unwrap_or(slug)
-                .to_owned();
-            let color = decl.map(|d| d.color).unwrap_or_default();
-            (slug.clone(), (title, color))
-        })
-        .collect();
-    let hidden_body = solstone_core_format::content::body_hidden_days::read_hidden_days(journal);
-    let mut days_out = Vec::new();
+fn week_dates(start_date: Date) -> impl Iterator<Item = Date> {
+    (0..7_i64).filter_map(move |offset| start_date.checked_add(jiff::Span::new().days(offset)).ok())
+}
 
-    for offset in 0..7_i64 {
-        let Ok(date) = start_date.checked_add(jiff::Span::new().days(offset)) else {
-            continue;
-        };
-        let d = solstone_core_time::day_key(date);
-        let body_hidden = hidden_body.hides(&d) != Some(false);
+struct WeekInputs<'a> {
+    journal: &'a Path,
+    enabled_facets: Vec<String>,
+    hidden_body: solstone_core_format::content::body_hidden_days::HiddenDays,
+}
 
-        let mut day_experiences = Vec::new();
-        for facet in &enabled_facets {
-            if let Ok(exps) = solstone_core_facets::load_experiences(journal, facet, &d, false) {
-                let (facet_title, facet_color) = facet_meta
-                    .get(facet)
-                    .cloned()
-                    .unwrap_or_else(|| (facet.clone(), String::new()));
-                for exp in exps {
-                    if exp.hidden {
-                        continue;
-                    }
-                    let href = format!(
-                        "/app/experiences/{}#{}/{}",
-                        exp.anchor_day, exp.primary_facet, exp.id
-                    );
-                    day_experiences.push((
-                        exp.started_at.clone(),
-                        exp.id.clone(),
-                        json!({
-                            "id": exp.id,
-                            "primary_facet": exp.primary_facet,
-                            "facet_title": facet_title,
-                            "facet_color": facet_color,
-                            "anchor_day": exp.anchor_day,
-                            "title": exp.title,
-                            "summary": exp.summary,
-                            "started_at": exp.started_at,
-                            "ended_at": exp.ended_at,
-                            "activity_count": exp.activities.len(),
-                            "moment_count": exp.moments.len(),
-                            "href": href,
-                        }),
-                    ));
-                }
-            }
+impl<'a> WeekInputs<'a> {
+    fn load(journal: &'a Path) -> Option<Self> {
+        if !journal.is_dir() {
+            return None;
         }
-        day_experiences.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
-        let experiences: Vec<Value> = day_experiences.into_iter().map(|(_, _, v)| v).collect();
+        let enabled_facets = solstone_core_facets::observe_declared_facet_inventory(journal)
+            .map(|inv| inv.enabled)
+            .unwrap_or_default();
+        if enabled_facets.is_empty() {
+            return None;
+        }
+        Some(Self {
+            journal,
+            enabled_facets,
+            hidden_body: solstone_core_format::content::body_hidden_days::read_hidden_days(journal),
+        })
+    }
 
+    fn days(&self, start_date: Date) -> impl Iterator<Item = (Date, String, bool)> + '_ {
+        week_dates(start_date).map(|date| {
+            let day = solstone_core_time::day_key(date);
+            let body_hidden = self.hidden_body.hides(&day) != Some(false);
+            (date, day, body_hidden)
+        })
+    }
+
+    fn experiences(
+        &self,
+        facet: &str,
+        day: &str,
+    ) -> impl Iterator<Item = solstone_core_facets::ExperienceRecord> {
+        solstone_core_facets::load_experiences(self.journal, facet, day, false)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|exp| !exp.hidden)
+    }
+
+    fn activities<'b>(
+        &'b self,
+        facet: &str,
+        day: &'b str,
+        body_hidden: bool,
+    ) -> impl Iterator<Item = serde_json::Map<String, Value>> + 'b {
+        solstone_core_facets::load_activity_records_readable(self.journal, facet, day, false)
+            .unwrap_or_default()
+            .into_iter()
+            .filter(move |row| {
+                !(body_hidden && solstone_core_format::content::is_strava_reading(row))
+                    && factual_activity_has_live_source(self.journal, day, row)
+            })
+    }
+}
+
+fn has_probe_text(title: &str, desc: &str) -> bool {
+    !desc.trim().is_empty() || !title.trim().is_empty()
+}
+
+fn facet_display_meta<'a>(
+    cache: &'a mut std::collections::BTreeMap<String, (String, String)>,
+    journal: &Path,
+    facet: &str,
+) -> &'a (String, String) {
+    cache.entry(facet.to_owned()).or_insert_with(|| {
+        let decl = solstone_core_facets::observe_facet_declaration(journal, facet)
+            .ok()
+            .flatten();
+        let title = decl
+            .as_ref()
+            .map(|d| d.title.trim())
+            .filter(|t| !t.is_empty())
+            .unwrap_or(facet)
+            .to_owned();
+        (title, decl.map(|d| d.color).unwrap_or_default())
+    })
+}
+
+#[derive(Default)]
+struct FactualWeekWalk {
+    admitted: bool,
+    rows: Vec<Value>,
+    shown: BTreeSet<Date>,
+    week_days: Vec<Value>,
+}
+
+fn walk_week_activities(
+    journal: &Path,
+    start_date: Date,
+    locale: &str,
+    include_highlights: bool,
+) -> FactualWeekWalk {
+    let Some(inputs) = WeekInputs::load(journal) else {
+        return FactualWeekWalk::default();
+    };
+    let peek_label =
+        include_highlights.then(|| text(locale, "journal.window.home.week.peek.moment"));
+    let mut facet_meta = std::collections::BTreeMap::new();
+    let mut walk = FactualWeekWalk::default();
+
+    for (date, d, body_hidden) in inputs.days(start_date) {
+        let mut day_experiences = Vec::new();
         let mut day_activities = Vec::new();
         let mut seen_ids = BTreeSet::new();
-        for facet in &enabled_facets {
-            let Ok(facet_rows) =
-                solstone_core_facets::load_activity_records_readable(journal, facet, &d, false)
-            else {
-                continue;
-            };
-            let (facet_title, facet_color) = facet_meta
-                .get(facet)
-                .cloned()
-                .unwrap_or_else(|| (facet.clone(), String::new()));
-            for row in facet_rows {
-                if body_hidden && solstone_core_format::content::is_strava_reading(&row) {
-                    continue;
-                }
-                if !factual_activity_has_live_source(journal, &d, &row) {
-                    continue;
-                }
+        let mut seen_stretches = BTreeSet::new();
+        let mut best_highlight: Option<(usize, String, String, String)> = None;
+
+        for facet in &inputs.enabled_facets {
+            for exp in inputs.experiences(facet, &d) {
+                walk.admitted = true;
+                let (facet_title, facet_color) =
+                    facet_display_meta(&mut facet_meta, journal, facet);
+                day_experiences.push((
+                    exp.started_at.clone(),
+                    exp.id.clone(),
+                    json!({
+                        "id": exp.id,
+                        "primary_facet": exp.primary_facet,
+                        "facet_title": facet_title,
+                        "facet_color": facet_color,
+                        "anchor_day": exp.anchor_day,
+                        "title": exp.title,
+                        "summary": exp.summary,
+                        "started_at": exp.started_at,
+                        "ended_at": exp.ended_at,
+                        "activity_count": exp.activities.len(),
+                        "moment_count": exp.moments.len(),
+                        "href": format!("/app/experiences/{}#{}/{}", exp.anchor_day, exp.primary_facet, exp.id),
+                    }),
+                ));
+            }
+
+            for row in inputs.activities(facet, &d, body_hidden) {
                 let id = record_string(&row, "id");
-                if id.is_empty() || !seen_ids.insert((facet.clone(), id.clone())) {
-                    continue;
-                }
-                let title = {
-                    let t = record_string(&row, "title");
-                    let desc = record_string(&row, "description");
-                    if !t.trim().is_empty() {
-                        t
-                    } else if !desc.trim().is_empty() {
-                        desc
+                let title = record_string(&row, "title");
+                let desc = record_string(&row, "description");
+                let segs = row.get("segments").and_then(Value::as_array);
+                if include_highlights {
+                    walk.admitted |= has_probe_text(&title, &desc);
+                    let first_seg = segs
+                        .and_then(|arr| arr.first())
+                        .and_then(Value::as_str)
+                        .unwrap_or_default();
+                    let dedup_key = if first_seg.is_empty() {
+                        format!("{facet}:{id}")
                     } else {
-                        record_string(&row, "activity")
+                        format!("{}:{first_seg}", record_string(&row, "stream"))
+                    };
+                    if seen_stretches.insert(dedup_key) {
+                        let seg_len = segs.map_or(0, Vec::len);
+                        if best_highlight
+                            .as_ref()
+                            .is_none_or(|(best_len, best_id, _, _)| {
+                                seg_len > *best_len || (seg_len == *best_len && id < *best_id)
+                            })
+                        {
+                            let summary = if !desc.trim().is_empty() {
+                                desc.clone()
+                            } else {
+                                title.clone()
+                            };
+                            best_highlight = Some((seg_len, id.clone(), facet.clone(), summary));
+                        }
                     }
-                };
-                if title.trim().is_empty() {
+                }
+                if id.is_empty() || !seen_ids.insert((facet.as_str(), id.clone())) {
                     continue;
                 }
-                let start_seg = row
-                    .get("segments")
-                    .and_then(Value::as_array)
+                let display_title = if !title.trim().is_empty() {
+                    title
+                } else if !desc.trim().is_empty() {
+                    desc
+                } else {
+                    record_string(&row, "activity")
+                };
+                if display_title.trim().is_empty() {
+                    continue;
+                }
+                let start_seg = segs
                     .and_then(|arr| arr.iter().filter_map(Value::as_str).min())
                     .unwrap_or_default()
                     .to_owned();
@@ -1604,6 +1676,8 @@ fn collect_week_days(journal: &Path, start_date: Date, locale: &str) -> Vec<Valu
                 } else {
                     String::new()
                 };
+                let (facet_title, facet_color) =
+                    facet_display_meta(&mut facet_meta, journal, facet);
                 day_activities.push((
                     start_seg,
                     id.clone(),
@@ -1612,28 +1686,47 @@ fn collect_week_days(journal: &Path, start_date: Date, locale: &str) -> Vec<Valu
                         "facet": facet,
                         "facet_title": facet_title,
                         "facet_color": facet_color,
-                        "title": title,
+                        "title": display_title,
                         "time": time_hm,
                         "href": activity_href(facet, &d, &id, false),
                     }),
                 ));
             }
         }
-        day_activities.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
-        let activities: Vec<Value> = day_activities.into_iter().map(|(_, _, v)| v).collect();
 
-        if experiences.is_empty() && activities.is_empty() {
-            continue;
+        if let (Some((_, id, facet, summary_text)), Some(peek_label)) = (
+            best_highlight.filter(|(_, _, _, text)| !text.trim().is_empty()),
+            peek_label.as_deref(),
+        ) {
+            walk.shown.insert(date);
+            let peek_href = activity_href(&facet, &d, &id, false);
+            walk.rows.push(json!({
+                "key": Value::Null,
+                "text": summary_text,
+                "day_label": short_day_label(date, locale),
+                "source_href": peek_href,
+                "peek_href": peek_href,
+                "peek_label": peek_label,
+                "peek_caption": Value::Null,
+                "menu_href": activity_href(&facet, &d, &id, true),
+                "left_out": false,
+            }));
         }
-        days_out.push(json!({
-            "day": d,
-            "day_label": short_day_label(date, locale),
-            "activities_href": format!("/app/activities/{d}"),
-            "experiences": experiences,
-            "activities": activities,
-        }));
+
+        day_experiences.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        day_activities.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        if !day_experiences.is_empty() || !day_activities.is_empty() {
+            walk.week_days.push(json!({
+                "day": d,
+                "day_label": short_day_label(date, locale),
+                "activities_href": format!("/app/activities/{d}"),
+                "experiences": day_experiences.into_iter().map(|(_, _, v)| v).collect::<Vec<_>>(),
+                "activities": day_activities.into_iter().map(|(_, _, v)| v).collect::<Vec<_>>(),
+            }));
+        }
     }
-    days_out
+
+    walk
 }
 
 /// Whether the Sunday-to-Saturday week starting at `sunday` (`YYYYMMDD`) holds
@@ -1643,35 +1736,17 @@ pub fn has_factual_week_data(journal: &Path, sunday: &str) -> bool {
     let Some(start_date) = week_day(sunday) else {
         return false;
     };
-    if !journal.is_dir() {
+    let Some(inputs) = WeekInputs::load(journal) else {
         return false;
-    }
-    let enabled_facets = solstone_core_facets::observe_declared_facet_inventory(journal)
-        .map(|inv| inv.enabled)
-        .unwrap_or_default();
-    if enabled_facets.is_empty() {
-        return false;
-    }
-    let hidden_body = solstone_core_format::content::body_hidden_days::read_hidden_days(journal);
-    for offset in 0..7_i64 {
-        let Ok(date) = start_date.checked_add(jiff::Span::new().days(offset)) else {
-            continue;
-        };
-        let d = solstone_core_time::day_key(date);
-        let body_hidden = hidden_body.hides(&d) != Some(false);
-        for facet in &enabled_facets {
-            if solstone_core_facets::load_experiences(journal, facet, &d, false)
-                .is_ok_and(|exps| !exps.is_empty())
-            {
-                return true;
-            }
-            if let Ok(rows) =
-                solstone_core_facets::load_activity_records_readable(journal, facet, &d, false)
-                && rows.iter().any(|row| {
-                    !(body_hidden && solstone_core_format::content::is_strava_reading(row))
-                        && factual_activity_has_live_source(journal, &d, row)
-                        && (!record_string(row, "description").trim().is_empty()
-                            || !record_string(row, "title").trim().is_empty())
+    };
+    for (_, d, body_hidden) in inputs.days(start_date) {
+        for facet in &inputs.enabled_facets {
+            if inputs.experiences(facet, &d).next().is_some()
+                || inputs.activities(facet, &d, body_hidden).any(|row| {
+                    has_probe_text(
+                        &record_string(&row, "title"),
+                        &record_string(&row, "description"),
+                    )
                 })
             {
                 return true;
@@ -1737,113 +1812,21 @@ fn factual_page_model_in(
     locale: &str,
 ) -> Result<Value, WeekJudgment> {
     let start_date = week_day(day).ok_or(WeekJudgment::CouldntCheck)?;
-    let title = format_week_title(start_date, i32::from(today.year()), locale);
-    let enabled_facets = solstone_core_facets::observe_declared_facet_inventory(journal)
-        .map(|inv| inv.enabled)
-        .unwrap_or_default();
-    let hidden_body = solstone_core_format::content::body_hidden_days::read_hidden_days(journal);
-    let peek_label = text(locale, "journal.window.home.week.peek.moment");
-
-    let mut rows = Vec::new();
-    let mut shown = BTreeSet::new();
-
-    for offset in 0..7_i64 {
-        let Ok(date) = start_date.checked_add(jiff::Span::new().days(offset)) else {
-            continue;
-        };
-        let d = solstone_core_time::day_key(date);
-        let body_hidden = hidden_body.hides(&d) != Some(false);
-        let mut day_candidates: Vec<(String, serde_json::Map<String, Value>)> = Vec::new();
-        let mut seen_stretches = BTreeSet::new();
-
-        for facet in &enabled_facets {
-            let Ok(facet_rows) =
-                solstone_core_facets::load_activity_records_readable(journal, facet, &d, false)
-            else {
-                continue;
-            };
-            for row in facet_rows {
-                if body_hidden && solstone_core_format::content::is_strava_reading(&row) {
-                    continue;
-                }
-                if !factual_activity_has_live_source(journal, &d, &row) {
-                    continue;
-                }
-                let stream_key = record_string(&row, "stream");
-                let first_seg = row
-                    .get("segments")
-                    .and_then(Value::as_array)
-                    .and_then(|arr| arr.first())
-                    .and_then(Value::as_str)
-                    .unwrap_or_default()
-                    .to_owned();
-                let dedup_key = if first_seg.is_empty() {
-                    format!("{facet}:{}", record_string(&row, "id"))
-                } else {
-                    format!("{stream_key}:{first_seg}")
-                };
-                if seen_stretches.insert(dedup_key) {
-                    day_candidates.push((facet.clone(), row));
-                }
-            }
-        }
-
-        if day_candidates.is_empty() {
-            continue;
-        }
-        // Pick the richest/longest representative activity per populated day (up to 2 per day if <= 7 total).
-        day_candidates.sort_by(|a, b| {
-            let seg_len = |r: &serde_json::Map<String, Value>| {
-                r.get("segments")
-                    .and_then(Value::as_array)
-                    .map_or(0, Vec::len)
-            };
-            seg_len(&b.1)
-                .cmp(&seg_len(&a.1))
-                .then_with(|| record_string(&a.1, "id").cmp(&record_string(&b.1, "id")))
-        });
-        let (facet, chosen) = &day_candidates[0];
-        let id = record_string(chosen, "id");
-        let summary_text = {
-            let desc = record_string(chosen, "description");
-            let ttl = record_string(chosen, "title");
-            if !desc.trim().is_empty() { desc } else { ttl }
-        };
-        if summary_text.trim().is_empty() {
-            continue;
-        }
-        shown.insert(date);
-        let day_label = short_day_label(date, locale);
-        let peek_href = activity_href(facet, &d, &id, false);
-        let menu_href = activity_href(facet, &d, &id, true);
-        rows.push(json!({
-            "key": Value::Null,
-            "text": summary_text,
-            "day_label": day_label,
-            "source_href": peek_href,
-            "peek_href": peek_href,
-            "peek_label": peek_label,
-            "peek_caption": Value::Null,
-            "menu_href": menu_href,
-            "left_out": false,
-        }));
-    }
-
-    let week_days = collect_week_days(journal, start_date, locale);
-    if rows.is_empty() && week_days.is_empty() {
+    let walk = walk_week_activities(journal, start_date, locale, true);
+    if !walk.admitted || (walk.rows.is_empty() && walk.week_days.is_empty()) {
         return Err(WeekJudgment::Absent);
     }
 
-    let intro = format_week_intro_in(shown.len(), 0, locale)
+    let title = format_week_title(start_date, i32::from(today.year()), locale);
+    let intro = format_week_intro_in(walk.shown.len(), 0, locale)
         .map(Value::String)
         .unwrap_or(Value::Null);
     // A week still under way has days that haven't come yet, not missing ones.
-    let missing_day_names = (0..7_i64)
-        .filter_map(|offset| start_date.checked_add(jiff::Span::new().days(offset)).ok())
-        .filter(|date| *date < today && !shown.contains(date))
+    let missing_day_names = week_dates(start_date)
+        .filter(|date| *date < today && !walk.shown.contains(date))
         .map(|date| weekday_name(date, locale))
         .collect::<Vec<_>>();
-    let missing_line = if shown.is_empty() || missing_day_names.is_empty() {
+    let missing_line = if walk.shown.is_empty() || missing_day_names.is_empty() {
         Value::Null
     } else {
         Value::String(strings(
@@ -1859,8 +1842,8 @@ fn factual_page_model_in(
         "intro": intro,
         "cells": [],
         "missing_line": missing_line,
-        "rows": rows,
-        "week_days": week_days,
+        "rows": walk.rows,
+        "week_days": walk.week_days,
         "said": Value::Null,
         "left_out_notice": Value::Null,
         "prev_label": Value::Null,
@@ -3688,5 +3671,569 @@ mod tests {
             ),
             "an outside weekly directory is not a page"
         );
+    }
+
+    fn exp_line(
+        id: &str,
+        facet: &str,
+        day: &str,
+        started_at: &str,
+        title: &str,
+        hidden: bool,
+    ) -> String {
+        json!({
+            "id": id,
+            "primary_facet": facet,
+            "anchor_day": day,
+            "started_at": started_at,
+            "ended_at": started_at,
+            "title": title,
+            "summary": format!("Summary for {title}."),
+            "hidden": hidden,
+        })
+        .to_string()
+    }
+
+    #[test]
+    fn factual_week_probe_and_page_admission_matrix() {
+        let today = jiff::civil::date(2026, 3, 20);
+        let sun = "20260308";
+
+        let empty = TempDir::new().unwrap();
+        assert!(!has_factual_week_data(empty.path(), sun));
+        assert_eq!(
+            page_model_in(empty.path(), sun, today, &|_| false, ENGLISH),
+            Err(WeekJudgment::Absent)
+        );
+        let non_dir = empty.path().join("not_a_dir");
+        fs::write(&non_dir, "plain").unwrap();
+        assert!(!has_factual_week_data(&non_dir, sun));
+
+        // Malformed facet declarations leave enabled facets empty.
+        let bad_decl = TempDir::new().unwrap();
+        write(bad_decl.path(), "facets/work/facet.json", "{not json");
+        write(
+            bad_decl.path(),
+            "facets/work/activities/20260309.jsonl",
+            r#"{"id":"a1","title":"Unreachable"}"#,
+        );
+        assert!(!has_factual_week_data(bad_decl.path(), sun));
+        assert_eq!(
+            page_model_in(bad_decl.path(), sun, today, &|_| false, ENGLISH),
+            Err(WeekJudgment::Absent)
+        );
+
+        // Inventory error defaults enabled facets to empty.
+        #[cfg(unix)]
+        {
+            let outside = TempDir::new().unwrap();
+            write(outside.path(), "work/facet.json", r#"{"title":"Work"}"#);
+            write(
+                outside.path(),
+                "work/activities/20260309.jsonl",
+                r#"{"id":"a1","title":"Escaped"}"#,
+            );
+            let bad_inv = TempDir::new().unwrap();
+            std::os::unix::fs::symlink(outside.path(), bad_inv.path().join("facets")).unwrap();
+            assert!(
+                solstone_core_facets::observe_declared_facet_inventory(bad_inv.path()).is_err()
+            );
+            assert!(!has_factual_week_data(bad_inv.path(), sun));
+            assert_eq!(
+                page_model_in(bad_inv.path(), sun, today, &|_| false, ENGLISH),
+                Err(WeekJudgment::Absent)
+            );
+        }
+
+        // Experience-only qualifies; hidden-experience-only does not.
+        for (hidden, expect_ok) in [(false, true), (true, false)] {
+            let root = TempDir::new().unwrap();
+            write(
+                root.path(),
+                "facets/work/facet.json",
+                r##"{"title":"Studio","color":"#336699"}"##,
+            );
+            write(
+                root.path(),
+                "facets/work/experiences/20260309.jsonl",
+                &exp_line(
+                    "e1",
+                    "work",
+                    "20260309",
+                    "2026-03-09T10:00:00",
+                    "Walk",
+                    hidden,
+                ),
+            );
+            assert_eq!(has_factual_week_data(root.path(), sun), expect_ok);
+            let res = page_model_in(root.path(), sun, today, &|_| false, ENGLISH);
+            if expect_ok {
+                let model = res.unwrap();
+                assert!(model["rows"].as_array().unwrap().is_empty());
+                assert!(model["missing_line"].is_null());
+                assert_eq!(
+                    model["week_days"][0]["experiences"][0]["facet_title"],
+                    "Studio"
+                );
+                assert_eq!(
+                    model["week_days"][0]["experiences"][0]["facet_color"],
+                    "#336699"
+                );
+            } else {
+                assert_eq!(res, Err(WeekJudgment::Absent));
+            }
+        }
+
+        // Normalized activity-only, ID-only, and no-ID rows vs blank-normalized rows.
+        for (raw, expected_row, expected_day_id) in [
+            (
+                r#"{"id":"a1","activity":"morning_walk"}"#,
+                Some("Morning Walk"),
+                Some("a1"),
+            ),
+            (r#"{"id":"solo_id"}"#, Some("Solo Id"), Some("solo_id")),
+            (
+                r#"{"title":"Morning sketch"}"#,
+                Some("Morning sketch"),
+                None,
+            ),
+            (r#"{}"#, Some("untitled activity"), None),
+            (r#"{"id":"a1","activity":"___"}"#, None, None),
+            (r#"{"id":"___"}"#, None, None),
+        ] {
+            let root = TempDir::new().unwrap();
+            write(root.path(), "facets/work/facet.json", r#"{"title":"Work"}"#);
+            write(root.path(), "facets/work/activities/20260309.jsonl", raw);
+            assert_eq!(
+                has_factual_week_data(root.path(), sun),
+                expected_row.is_some(),
+                "{raw}"
+            );
+            let res = page_model_in(root.path(), sun, today, &|_| false, ENGLISH);
+            if let Some(expected_text) = expected_row {
+                let model = res.unwrap();
+                assert_eq!(model["rows"][0]["text"], expected_text, "{raw}");
+                let days = model["week_days"].as_array().unwrap();
+                if let Some(id) = expected_day_id {
+                    assert_eq!(days[0]["activities"][0]["id"], id, "{raw}");
+                    assert_eq!(days[0]["activities"][0]["title"], expected_text, "{raw}");
+                } else {
+                    assert!(days.is_empty(), "{raw}");
+                }
+            } else {
+                assert_eq!(res, Err(WeekJudgment::Absent), "{raw}");
+            }
+        }
+
+        // Stored weeks skip probe admission: activity "___" falls back in week_days, id "___" drops.
+        let stored = TempDir::new().unwrap();
+        write(
+            stored.path(),
+            "reflections/weekly/20260308.json",
+            &valid_week_json(sun),
+        );
+        write(
+            stored.path(),
+            "facets/work/facet.json",
+            r#"{"title":"Work"}"#,
+        );
+        write(
+            stored.path(),
+            "facets/work/activities/20260309.jsonl",
+            "{\"id\":\"a1\",\"activity\":\"___\"}\n{\"id\":\"___\"}\n",
+        );
+        let acts =
+            page_model_in(stored.path(), sun, today, &|_| false, ENGLISH).unwrap()["week_days"][0]
+                ["activities"]
+                .clone();
+        assert_eq!(acts.as_array().unwrap().len(), 1);
+        assert_eq!(acts[0]["id"], "a1");
+        assert_eq!(acts[0]["title"], "___");
+    }
+
+    #[test]
+    fn factual_week_highlight_dedup_ranking_ties_and_blank_winner() {
+        let today = jiff::civil::date(2026, 3, 20);
+        let sun = "20260308";
+        let root = TempDir::new().unwrap();
+        write(
+            root.path(),
+            "facets/alpha/facet.json",
+            r#"{"title":"Alpha"}"#,
+        );
+        write(root.path(), "facets/beta/facet.json", r#"{"title":"Beta"}"#);
+
+        // Sun: same-facet & cross-facet later longer duplicates keep first per (stream, first_seg);
+        // unsorted segments use first() for highlight dedup and min() for week_days time/order;
+        // description wins in rows while title wins in week_days; reversed IDs lock id tie-break.
+        write(
+            root.path(),
+            "facets/alpha/activities/20260308.jsonl",
+            &[
+                r#"{"id":"a_first","stream":"mic","title":"Short title","description":"Short desc","segments":["140000_0","090000_0"]}"#,
+                r#"{"id":"z_dup","stream":"mic","title":"Same dup","description":"Same dup desc","segments":["140000_0","140500_0","141000_0"]}"#,
+            ]
+            .join("\n"),
+        );
+        write(
+            root.path(),
+            "facets/beta/activities/20260308.jsonl",
+            r#"{"id":"a_dup","stream":"mic","title":"Cross dup","description":"Cross dup desc","segments":["140000_0","140500_0","141000_0","141500_0"]}"#,
+        );
+        // Mon: segmentless vs empty-first-segment same ID across facets stay distinct (beta wins
+        // only when dedup_key includes facet); only-empty segments `["","",""]` stay excluded
+        // despite longer segment count.
+        write(
+            root.path(),
+            "facets/alpha/activities/20260309.jsonl",
+            &[
+                r#"{"id":"tie_id","title":"Alpha tie"}"#,
+                r#"{"id":"empty_only","title":"Only empty seg","segments":["","",""]}"#,
+            ]
+            .join("\n"),
+        );
+        write(
+            root.path(),
+            "facets/beta/activities/20260309.jsonl",
+            r#"{"id":"tie_id","title":"Beta tie","segments":["","090000_0"]}"#,
+        );
+        // Tue: equal segment count breaks by ID asc. Wed: full tie keeps earlier facet.
+        write(
+            root.path(),
+            "facets/alpha/activities/20260310.jsonl",
+            r#"{"id":"z_id","stream":"s1","title":"Alpha Z","segments":["080000_0"]}"#,
+        );
+        write(
+            root.path(),
+            "facets/beta/activities/20260310.jsonl",
+            r#"{"id":"a_id","stream":"s2","title":"Beta A","segments":["090000_0"]}"#,
+        );
+        write(
+            root.path(),
+            "facets/alpha/activities/20260311.jsonl",
+            r#"{"id":"same","title":"Alpha first"}"#,
+        );
+        write(
+            root.path(),
+            "facets/beta/activities/20260311.jsonl",
+            r#"{"id":"same","title":"Beta second"}"#,
+        );
+        // Thu: blank longest ("___") beats shorter titled row and suppresses highlight.
+        write(
+            root.path(),
+            "facets/alpha/activities/20260312.jsonl",
+            "{\"id\":\"thu_short\",\"stream\":\"s1\",\"title\":\"Short Thu\",\"segments\":[\"080000_0\"]}\n{\"id\":\"thu_blank\",\"stream\":\"s2\",\"activity\":\"___\",\"segments\":[\"100000_0\",\"100500_0\"]}\n",
+        );
+        // Fri: blank row holds first (stream, first_seg) slot ahead of later titled duplicate.
+        write(
+            root.path(),
+            "facets/alpha/activities/20260313.jsonl",
+            "{\"id\":\"fri_blank\",\"stream\":\"mic\",\"activity\":\"___\",\"segments\":[\"110000_0\"]}\n{\"id\":\"fri_dup\",\"stream\":\"mic\",\"title\":\"Later dup\",\"segments\":[\"110000_0\",\"110500_0\"]}\n",
+        );
+
+        let model = page_model_in(root.path(), sun, today, &|_| false, ENGLISH).unwrap();
+        let row_texts: Vec<&str> = model["rows"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["text"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            row_texts,
+            vec!["Short desc", "Beta tie", "Beta A", "Alpha first"]
+        );
+        assert_eq!(model["intro"], format_week_intro_in(4, 0, ENGLISH).unwrap());
+        assert_eq!(
+            model["missing_line"],
+            strings(
+                ENGLISH,
+                "journal.window.home.week.days.no.memory",
+                [(
+                    "days",
+                    &format_days_conjunction(&["thursday", "friday", "saturday"], ENGLISH),
+                )],
+            )
+        );
+
+        let sun_acts = model["week_days"][0]["activities"].as_array().unwrap();
+        assert_eq!(sun_acts.len(), 3);
+        assert_eq!(
+            (
+                &sun_acts[0]["id"],
+                &sun_acts[0]["title"],
+                &sun_acts[0]["time"]
+            ),
+            (&json!("a_first"), &json!("Short title"), &json!("09:00"))
+        );
+        assert_eq!(
+            (
+                &sun_acts[1]["id"],
+                &sun_acts[1]["facet"],
+                &sun_acts[1]["time"]
+            ),
+            (&json!("a_dup"), &json!("beta"), &json!("14:00"))
+        );
+        assert_eq!(
+            (
+                &sun_acts[2]["id"],
+                &sun_acts[2]["facet"],
+                &sun_acts[2]["time"]
+            ),
+            (&json!("z_dup"), &json!("alpha"), &json!("14:00"))
+        );
+        let mon_acts = model["week_days"][1]["activities"].as_array().unwrap();
+        assert_eq!(mon_acts.len(), 2);
+        assert_eq!(
+            (&mon_acts[0]["id"], &mon_acts[0]["facet"]),
+            (&json!("tie_id"), &json!("alpha"))
+        );
+        assert_eq!(
+            (&mon_acts[1]["id"], &mon_acts[1]["facet"]),
+            (&json!("tie_id"), &json!("beta"))
+        );
+        assert_eq!(model["week_days"][4]["activities"][1]["title"], "___");
+        assert_eq!(
+            model["week_days"][5]["activities"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+
+        // No-ID blank longest beating no-ID titled row passes probe but yields Absent.
+        let no_id_blank = TempDir::new().unwrap();
+        write(
+            no_id_blank.path(),
+            "facets/work/facet.json",
+            r#"{"title":"Work"}"#,
+        );
+        write(
+            no_id_blank.path(),
+            "facets/work/activities/20260309.jsonl",
+            "{\"stream\":\"s1\",\"title\":\"Short\",\"segments\":[\"090000_0\"]}\n{\"stream\":\"s2\",\"activity\":\"___\",\"segments\":[\"100000_0\",\"100500_0\"]}\n",
+        );
+        assert!(has_factual_week_data(no_id_blank.path(), sun));
+        assert_eq!(
+            page_model_in(no_id_blank.path(), sun, today, &|_| false, ENGLISH),
+            Err(WeekJudgment::Absent)
+        );
+    }
+
+    #[test]
+    fn factual_week_day_list_hiding_damage_isolation_and_stored_week() {
+        let today = jiff::civil::date(2026, 3, 20);
+        let sun = "20260308";
+
+        // Two facets (titled + blank-title slug fallback), (facet, id) dedup, earliest-seg ordering,
+        // Strava hidden/open + non-Strava on hidden day, damaged JSONL salvage, same-(day, facet)
+        // unreadable experience/activity isolation, vanished vs tombstoned vs traversal segments.
+        let root = TempDir::new().unwrap();
+        write(
+            root.path(),
+            "facets/alpha/facet.json",
+            r##"{"title":"Studio","color":"#112233"}"##,
+        );
+        write(root.path(), "facets/beta/facet.json", r#"{"title":"   "}"#);
+        write(
+            root.path(),
+            "facets/alpha/activities/20260308.jsonl",
+            r#"{"id":"strava_open","stream":"import.strava","title":"Open run"}"#,
+        );
+        write(
+            root.path(),
+            "facets/alpha/activities/20260309.jsonl",
+            &[
+                "{damaged",
+                r#"{"id":"strava_hid","stream":"import.strava","title":"Hidden run"}"#,
+                r#"{"id":"dup","stream":"mic","title":"First","segments":["100000_0"]}"#,
+                r#"{"id":"dup","stream":"mic","title":"Second","segments":["080000_0"]}"#,
+                r#"{"id":"non_digit","title":"Bad time","segments":["abcd00_0"]}"#,
+                r#"{"id":"no_seg","title":"Segmentless"}"#,
+                r#"{"id":"tomb","stream":"mic","title":"Deleted","segments":["120000_0"]}"#,
+                r#"{"id":"trav","stream":"../escape","title":"Bad stream","segments":["130000_0"]}"#,
+            ]
+            .join("\n"),
+        );
+        write(
+            root.path(),
+            "facets/beta/activities/20260309.jsonl",
+            r#"{"id":"dup","stream":"mic","title":"Beta dup","segments":["100000_0"]}"#,
+        );
+        write(
+            root.path(),
+            "chronicle/20260309/mic/120000_0/tombstone.json",
+            r#"{"deleted_at":1700000000000,"manifest":["audio.jsonl"]}"#,
+        );
+        // Same-(day, facet) isolation: unreadable experiences dir on 20260309 keeps activities;
+        // unreadable activities dir on 20260310 keeps visible experiences (ordered across facets).
+        fs::create_dir_all(root.path().join("facets/alpha/experiences/20260309.jsonl")).unwrap();
+        fs::create_dir_all(root.path().join("facets/alpha/activities/20260310.jsonl")).unwrap();
+        write(
+            root.path(),
+            "facets/alpha/experiences/20260310.jsonl",
+            &exp_line(
+                "e_late",
+                "alpha",
+                "20260310",
+                "2026-03-10T15:00:00",
+                "Late",
+                false,
+            ),
+        );
+        write(
+            root.path(),
+            "facets/beta/experiences/20260310.jsonl",
+            &exp_line(
+                "e_early",
+                "beta",
+                "20260310",
+                "2026-03-10T09:00:00",
+                "Early",
+                false,
+            ),
+        );
+        write(
+            root.path(),
+            "solstone/apps/body/hidden-days.json",
+            r#"{"days":["20260309"]}"#,
+        );
+
+        let model = page_model_in(root.path(), sun, today, &|_| false, ENGLISH).unwrap();
+        assert_eq!(model["rows"][0]["text"], "Open run");
+        assert_eq!(model["rows"][1]["text"], "First");
+        let mon_acts = model["week_days"][1]["activities"].as_array().unwrap();
+        let mon_ids: Vec<(&str, &str, &str)> = mon_acts
+            .iter()
+            .map(|a| {
+                (
+                    a["facet"].as_str().unwrap(),
+                    a["id"].as_str().unwrap(),
+                    a["time"].as_str().unwrap(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            mon_ids,
+            vec![
+                ("alpha", "no_seg", ""),
+                ("alpha", "dup", "10:00"),
+                ("beta", "dup", "10:00"),
+                ("alpha", "non_digit", ""),
+            ]
+        );
+        assert_eq!(mon_acts[1]["facet_title"], "Studio");
+        assert_eq!(mon_acts[1]["facet_color"], "#112233");
+        assert_eq!(mon_acts[2]["facet_title"], "beta");
+        assert_eq!(mon_acts[2]["facet_color"], "");
+        let tue_exps = model["week_days"][2]["experiences"].as_array().unwrap();
+        assert_eq!(
+            (&tue_exps[0]["id"], &tue_exps[1]["id"]),
+            (&json!("e_early"), &json!("e_late"))
+        );
+
+        // Partly (unknown day) and Unreadable hidden-days stores omit Strava.
+        for store in [r#"{"days":["20260312"],"more":1}"#, "not json"] {
+            let s = TempDir::new().unwrap();
+            write(s.path(), "facets/work/facet.json", r#"{"title":"Work"}"#);
+            write(
+                s.path(),
+                "facets/work/activities/20260308.jsonl",
+                r#"{"id":"s1","stream":"import.strava","title":"Run"}"#,
+            );
+            write(s.path(), "solstone/apps/body/hidden-days.json", store);
+            assert!(!has_factual_week_data(s.path(), sun), "{store}");
+            assert_eq!(
+                page_model_in(s.path(), sun, today, &|_| false, ENGLISH),
+                Err(WeekJudgment::Absent)
+            );
+        }
+
+        // Stored week preserves navigation, live quote proof, and leave-outs alongside week_days.
+        let stored = TempDir::new().unwrap();
+        write(
+            stored.path(),
+            "entities/owner/entity.json",
+            r#"{"id":"owner","type":"Person","name":"Ari","is_principal":true}"#,
+        );
+        write(
+            stored.path(),
+            "facets/work/facet.json",
+            r##"{"title":"Work","color":"#224466"}"##,
+        );
+        write(
+            stored.path(),
+            "chronicle/20260309/mic/090000_300/audio.jsonl",
+            r#"{"start":"00:00:01","sentence_id":1,"speaker":1,"text":"I'll send the notes"}"#,
+        );
+        write(
+            stored.path(),
+            "chronicle/20260309/mic/090000_300/talents/speaker_labels.json",
+            r#"{"labels":[{"sentence_id":1,"speaker":"owner","method":"user_confirmed"}]}"#,
+        );
+        write(
+            stored.path(),
+            "facets/work/activities/20260309.jsonl",
+            r#"{"id":"meeting_1","stream":"mic","title":"Design sync","segments":["090000_300"]}"#,
+        );
+        write(
+            stored.path(),
+            "facets/work/experiences/20260309.jsonl",
+            &exp_line(
+                "exp_1",
+                "work",
+                "20260309",
+                "2026-03-09T09:00:00",
+                "Sync",
+                false,
+            ),
+        );
+        write(
+            stored.path(),
+            "reflections/weekly/20260301.json",
+            &valid_week_json("20260301"),
+        );
+        write(
+            stored.path(),
+            "reflections/weekly/20260315.json",
+            &valid_week_json("20260315"),
+        );
+        let said = format!(
+            "[{}]",
+            activity_said(
+                "s-1",
+                "said-k",
+                "20260309",
+                "I'll send the notes",
+                "sol://facets/work/activities/20260309#meeting_1"
+            )
+        );
+        write(
+            stored.path(),
+            "reflections/weekly/20260308.json",
+            &week_with_said(&said),
+        );
+        let mut hidden = BTreeSet::new();
+        hidden.insert("memory-key".to_string());
+        write(
+            stored.path(),
+            "health/week-left-out.json",
+            &String::from_utf8(left_out_bytes(&hidden)).unwrap(),
+        );
+
+        let m = page_model(stored.path(), sun, 2026, &|_| false).unwrap();
+        assert_eq!(
+            (&m["prev_href"], &m["next_href"]),
+            (
+                &json!("/app/home/week/20260301"),
+                &json!("/app/home/week/20260315")
+            )
+        );
+        assert_eq!(m["rows"][0]["left_out"], true);
+        assert_eq!(
+            m["said"]["days"][0]["rows"][0]["quote"],
+            "I'll send the notes"
+        );
+        assert_eq!(m["week_days"][0]["experiences"][0]["id"], "exp_1");
+        assert_eq!(m["week_days"][0]["activities"][0]["id"], "meeting_1");
     }
 }
