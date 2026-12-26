@@ -1114,7 +1114,9 @@ html[data-window-top] #app-rail::before {
     bottom: 0;
     left: 0;
     height: auto;
-    min-height: calc(var(--app-dock-height) + var(--app-dock-safe-bottom));
+    /* A number of its own. `--app-dock-height` is measured from this bar (fitDock), and
+       a bar held up by its own measure could only ever grow. */
+    min-height: calc(64px + var(--app-dock-safe-bottom));
     padding: 8px 8px calc(8px + var(--app-dock-safe-bottom));
     background: var(--paper);
     border-top: 1px solid var(--hairline);

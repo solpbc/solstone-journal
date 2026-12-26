@@ -862,6 +862,13 @@ function layBar(harness, wide, zoom = 1) {
 
 const BAR = { pinned: ['memories', 'entities', 'map'], mobile: true };
 
+testCase('the least height of the bar is a number of its own, so it can shrink again', () => {
+  const css = fs.readFileSync(path.join(crateDir, 'assets/static/app.css'), 'utf8');
+  const rule = css.match(/\n  #app-dock \{[^}]*\}/)[0].replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(/min-height: calc\(64px \+ var\(--app-dock-safe-bottom\)\);/.test(rule), rule);
+  assert.ok(!rule.includes('--app-dock-height'), 'fitDock measures that from the bar itself');
+});
+
 testCase('the bar shows whole names: with larger type more and the lock stay, and the others go from the back', () => {
   const harness = createHarness(BAR);
   harness.window.solShellData = harness.shell;
