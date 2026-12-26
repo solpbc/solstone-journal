@@ -742,6 +742,7 @@
   // that comes up behind the PIN screen: whoever is there now didn't ask for it.
   // It is not kept to send later either. The PIN has its own words for this, and
   // a sender that `resumes` finds its own place again.
+  let toldOver = false;
   function stoppedChange(url, method, resumes) {
     if (method === 'GET' || method === 'HEAD') return null;
     const lock = window.solDashboardLock;
@@ -751,7 +752,9 @@
     if (!stoppable(url)) return null;
     // The PIN has its own words for this, and a page that is leaving shows none.
     const over = !!lock?.doubtful && !lock.left && !lock.pinNeeded;
-    if (lost || over) window.solMoves.changeStopped({ over });
+    // A sender that goes on by itself would say it at every try.
+    if ((lost || over) && !(resumes && toldOver)) window.solMoves.changeStopped({ over });
+    if (over) toldOver = true;
     return notSent(url, over);
   }
 
@@ -826,13 +829,17 @@
   // Null when a change may go at once, or what to wait for. While the page isn't sure
   // whose journal answers, that journal has to say its name first. It needs no open
   // stream for that, and no second try: what the owner pressed for goes now or not at all.
-  // Changes leave in the order they were made (the order they are saved in is
-  // `SolWrites`' to keep), and each asks only when its turn comes: what was said while it
-  // stood behind another can be of a journal that is gone. Until then the page holds
-  // something unfinished.
-  // Throws, or rejects, for a change that doesn't go.
-  let waiting = 0;
+  // One question does for every change made before it was asked, so its answer is never
+  // older than the change. They all go as soon as the page is sure, in the order they
+  // were made (the order they are saved in is `SolWrites`' to keep), with nothing but
+  // microtasks between what was said and what is sent. Until then the page holds
+  // something unfinished. Throws, or rejects, for a change that doesn't go.
+  let line = [];
+  let waiting = 0; // in line, or let go and not sent yet
   let ahead = Promise.resolve();
+  let asking = false;
+  const sure = () => window.solDashboardLock.proven !== false || window.solDashboardLock.nameless;
+
   function changeWaits(url, method, resumes, signals) {
     const lock = window.solDashboardLock;
     const look = () => {
@@ -841,31 +848,67 @@
       const stopped = stoppedChange(url, method, resumes);
       if (stopped) throw stopped;
     };
-    const sure = () => lock.proven !== false || lock.nameless;
     look();
     if (!lock?.sameForChange || !stoppable(url) || (!waiting && sure())) return null;
-    waiting += 1;
-    const cancelled = () => signals.some((signal) => signal.aborted);
-    const letGo = window.solPlaces?.holdPage?.(() => !cancelled());
-    const goes = ahead.then(async () => {
-      for (let asked = 0; ; asked += 1) {
-        look();
-        if (sure()) return;
-        const answer = await lock.sameForChange();
-        look();
-        if (answer === 'same') return;
-        if (answer !== 'late' || asked === RETRY_DELAYS_MS.length) break;
+    const change = {
+      look,
+      asked: 0,
+      refuse() {
+        // A sender that `resumes` goes on by itself, so nothing was lost yet.
+        if (!lock.left && !resumes) window.solMoves.changeStopped();
+        return notSent(url);
       }
-      // A sender that `resumes` goes on by itself, so nothing was lost yet.
-      if (!lock.left && !resumes) window.solMoves.changeStopped();
-      throw notSent(url);
-    });
-    ahead = goes.then(() => {}, () => {}).then(() => { waiting -= 1; letGo?.(); });
+    };
+    change.done = new Promise((go, stop) => Object.assign(change, { go, stop }));
+    waiting += 1;
+    const letGo = window.solPlaces?.holdPage?.(() => true);
+    change.done.then(() => {}, () => {}).then(() => { waiting -= 1; letGo?.(); });
     // One given up ends at once, whatever its question does.
-    return signals.length ? Promise.race([goes, new Promise((_, reject) => {
-      signals.forEach((signal) => signal.addEventListener('abort', () => reject(reasonOf(signal)), { once: true }));
-    })]) : goes;
+    signals.forEach((signal) => signal.addEventListener('abort', () => {
+      line = line.filter((other) => other !== change);
+      change.stop(reasonOf(signal));
+    }, { once: true }));
+    line.push(change);
+    askForLine();
+    return change.done;
   }
+
+  function release(changes, same) {
+    for (const change of changes) {
+      ahead = ahead.then(() => {
+        try {
+          change.look();
+          if (!same) throw change.refuse();
+          change.go();
+        } catch (error) {
+          change.stop(error);
+        }
+        return change.done.then(() => {}, () => {});
+      }).then(() => {});
+    }
+  }
+
+  function releaseWhenSure() {
+    if (line.length && sure()) release(line.splice(0), true);
+  }
+
+  async function askForLine() {
+    releaseWhenSure();
+    if (asking) return;
+    asking = true;
+    while (line.length) {
+      const asked = [...line];
+      const answer = await window.solDashboardLock.sameForChange().catch(() => 'no');
+      const over = asked.filter((change) => line.includes(change)
+        && (answer !== 'late' || (change.asked += 1) > RETRY_DELAYS_MS.length));
+      line = line.filter((change) => !over.includes(change));
+      release(over, answer === 'same');
+      releaseWhenSure();
+    }
+    asking = false;
+  }
+  // A question can hang while the journal says its name another way.
+  window.addEventListener('sol-dashboard-journal-named', releaseWhenSure);
 
   // Waits until a read may go: the page is on its screen, and the gate lets it. That
   // is looked at again after each wait.

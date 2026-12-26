@@ -151,8 +151,14 @@
     if (hostState && (hostState.visibility === 'retired' || next.session !== hostState.session
         || next.sequence <= hostState.sequence)) return;
     hostState = next;
-    if (onScreen()) resume();
-    else suspend();
+    if (onScreen()) {
+      resume();
+    } else {
+      // The page is about to end its stream itself. What a view saves as it goes is
+      // sent before that, while the page is still sure whose journal answers.
+      if (!suspended) window.dispatchEvent(new Event('sol-page-resting'));
+      suspend();
+    }
     window.dispatchEvent(new Event('sol-host-state'));
     answerHost();
   }
@@ -568,6 +574,7 @@
     // What is on the page can be another's than the one that has said its name, so a
     // new page takes over once the owner has nothing unfinished in this one.
     else if (unproved) window.solRouter?.startOver ? window.solRouter.startOver() : startOver(location.pathname.match(/^\/app\/[^/]+\//)?.[0] || '/');
+    else window.dispatchEvent(new Event('sol-dashboard-journal-named'));
   }
   // Behind a new stream there can be another journal. The page asks as the stream
   // opens, and when that gets no usable answer it goes on asking, less and less often,

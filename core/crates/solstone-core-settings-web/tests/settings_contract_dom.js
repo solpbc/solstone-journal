@@ -6066,13 +6066,13 @@ module.exports = async function settingsContractCases(crateDir) {
   });
 
   await test('the page going, or hidden, while a save is out sends the newest text at once with keepalive, and again in its turn if the page stays', async () => {
-    for (const going of ['pagehide', 'hidden']) {
+    for (const going of ['pagehide', 'hidden', 'sol-page-resting']) {
       for (const typing of [true, false]) {
         const p = await keptPage('/app/settings/#profile');
         await nameOut(p);
         if (!typing) await waited(p);
-        if (going === 'hidden') { p.doc.visibilityState = 'hidden'; p.doc.fire({ type: 'visibilitychange' }); } else p.window.fire({ type: 'pagehide', persisted: true });
-        assert.deepStrictEqual(sentNames(p), ['first', 'first and more']);
+        if (going === 'hidden') { p.doc.visibilityState = 'hidden'; p.doc.fire({ type: 'visibilitychange' }); } else p.window.fire({ type: going, persisted: true });
+        assert.deepStrictEqual(sentNames(p), ['first', 'first and more'], going);
         assert.strictEqual(p.journal.sent[1].keepalive, true);
         p.window.fire({ type: 'pagehide', persisted: true });
         assert.strictEqual(p.journal.sent.length, 2, 'once');

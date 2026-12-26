@@ -1083,7 +1083,8 @@ test('changes: words typed in a page that can\'t tell whose it is go to no journ
     assert.strictEqual(typed(page), unnamed ? 4 : 0, who);
     if (unnamed) continue;
     assert.deepStrictEqual(tried.map((change) => page.window.writeOutcome(change.error)), Array(4).fill('not_sent'), who);
-    same(told, Array(4).fill(true), `${who}: the owner is told of each, once, and that this page is over`);
+    // Not of the one that goes on by itself: it would say so at every try.
+    same(told, Array(3).fill(true), `${who}: the owner is told of each, once, and that this page is over`);
     // What goes on by itself, from before and from now, is told to stop too.
     const later = page.window.solContinuity.thisJournal();
     assert.deepStrictEqual([await running(), await later()], ['unproved', 'unproved'], who);
@@ -1193,7 +1194,7 @@ test('changes: a part of an upload that can\'t go yet says nothing to the owner,
   assert.deepStrictEqual([typed(page), told], [1, 0]);
 });
 
-test('changes: a name said before a new stream sends nothing, for the first press or for one that stood behind it', async () => {
+test('changes: a name said before a new stream sends nothing, nor does one asked before the press', async () => {
   for (const by of ['apiJson', 'fetch']) {
     for (const [what, who, bodies] of [
       ['the first', 'two', []], ['the first', 'one', ['1', '2']],
@@ -1206,23 +1207,21 @@ test('changes: a name said before a new stream sends nothing, for the first pres
       const say = (call, name) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: name }));
       const sent = () => page.calls.filter((call) => call.method === 'POST').map((call) => call.url.split('?')[1]);
       page.policyAnswers = false;
-      // A second stream is open, and no name was said on it yet.
+      // A second stream is open, and no name was said on it yet. Or none is.
+      page.sources[0].readyState = 0;
       page.sources[0].onerror({});
-      await reopen(page);
+      await flush();
+      if (what === 'the first') await reopen(page);
       const before = new Set(names());
       for (const body of ['1', '2']) settledState(page.window[by](`${TYPED}?${body}`, { method: 'POST', body }));
       await flush();
       const [asked] = names().filter((call) => !before.has(call));
       assert.ok(asked, why);
       if (what === 'the second') {
-        // No stream vouches for more than this one answer.
-        page.sources.at(-1).onerror({});
-        await flush();
+        // The question went out with the first press, so it answers for that one only.
         say(asked, 'one');
         await flush();
-        names().filter((call) => !before.has(call)).slice(0, 1).forEach((call) => say(call, 'one'));
-        await flush();
-        assert.deepStrictEqual(sent(), ['1'], `${why}: only the one whose turn it was`);
+        assert.deepStrictEqual(sent(), ['1'], `${why}: the second asks for itself`);
       }
       const old = names();
       if (what === 'the first') page.sources.at(-1).onerror({});
@@ -1272,6 +1271,83 @@ test('changes: what a page saves as it is hidden goes in the same turn, but wait
       assert.strictEqual(out(), sent, `${why}: and never later`);
     }
   }
+});
+
+test('changes: what a page saves as its app takes it away goes before the page ends its own stream', async () => {
+  for (const by of ['apiJson', 'fetch']) {
+    for (const visibility of ['hidden', 'retired']) {
+      const why = `${visibility}, ${by}`;
+      const page = await pageOf('one', { start: state(1, 'visible') });
+      let told = 0;
+      page.window.solMoves = { changeStopped() { told += 1; } };
+      page.policyAnswers = false;
+      const out = () => page.of('/app/settings/api/config', 'PUT').length;
+      let going = 0;
+      page.window.addEventListener('sol-page-resting', () => {
+        going += 1;
+        settledState(page.window[by]('/app/settings/api/config', { method: 'PUT', body: '{"a":1}', keepalive: true }));
+        assert.strictEqual(out(), 1, `${why}: in the same turn`);
+      });
+      page.says(state(2, visibility));
+      assert.deepStrictEqual([going, out(), page.sources[0].readyState], [1, 1, 2], why);
+      if (visibility === 'hidden') page.says(state(3, 'hidden', 'unavailable'));
+      await page.clock.advance(20_000);
+      assert.deepStrictEqual([going, out(), told], [1, 1, 0], `${why}: once`);
+    }
+  }
+});
+
+test('changes: a question that hangs holds none back once the journal has said its name another way', async () => {
+  for (const [who, sent] of [['one', ['1', '2', '3']], ['two', []]]) {
+    const page = await pageOf('one');
+    page.window.solMoves = { changeStopped() {} };
+    const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+    const press = (body) => settledState(page.window.apiJson(`${TYPED}?${body}`, { method: 'POST', body }));
+    const out = () => page.calls.filter((call) => call.method === 'POST').map((call) => call.url.split('?')[1]);
+    page.policyAnswers = false;
+    page.sources[0].readyState = 0;
+    page.sources[0].onerror({});
+    await flush();
+    const before = new Set(names());
+    press('1');
+    await flush();
+    const hangs = names().filter((call) => !before.has(call));
+    assert.strictEqual(hangs.length, 1, who);
+    press('2');
+    await page.clock.advance(1000);
+    await reopen(page);
+    names().filter((call) => !hangs.includes(call)).forEach((call) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: who })));
+    await flush();
+    assert.ok(!hangs[0].settled, `${who}: its own question is still out`);
+    assert.deepStrictEqual(out(), sent.slice(0, 2), who);
+    press('3');
+    assert.deepStrictEqual(out(), sent, `${who}: and the next goes in the same turn`);
+    await page.clock.advance(60_000);
+    assert.deepStrictEqual(out(), sent, who);
+  }
+});
+
+test('changes: many that nobody answers for end together, not one after another', async () => {
+  const page = await pageOf('one');
+  let told = 0;
+  page.window.solMoves = { changeStopped() { told += 1; } };
+  page.policyAnswers = false;
+  page.sources[0].readyState = 0;
+  page.sources[0].onerror({});
+  await flush();
+  const presses = [];
+  for (let n = 0; n < 10; n += 1) {
+    presses.push(sendTyped(page));
+    await page.clock.advance(250);
+  }
+  // Each has the rest of a question that was out already, and one of its own.
+  await page.clock.advance(14_000);
+  assert.deepStrictEqual(presses.map((press) => press.done && page.window.writeOutcome(press.error)), Array(10).fill('not_sent'));
+  assert.strictEqual(told, 10);
+  page.policyAnswers = true;
+  await reopen(page);
+  await page.clock.advance(60_000);
+  assert.strictEqual(typed(page), 0, 'and none goes later');
 });
 
 test('changes: the PIN needed while one waits for the name stops it, and the PIN itself never waits', async () => {

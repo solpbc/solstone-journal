@@ -5243,11 +5243,14 @@ let facetDetailTabLoaded = new Set();
 const saveTimeouts = new Map();
 // The page itself going sends them too. keepalive lets the write outlive the
 // page. A phone can end a page it has hidden without a pagehide, so hiding
-// sends them as well. Nothing is aborted here: a page the browser keeps and
+// sends them as well, and so does its app's word that it takes the page away,
+// which comes first. Nothing is aborted here: a page the browser keeps and
 // shows again still has its reads.
-ctx.on(window, 'pagehide', () => {
-  sendPendingSaves({ keepalive: true });
-});
+for (const going of ['pagehide', 'sol-page-resting']) {
+  ctx.on(window, going, () => {
+    sendPendingSaves({ keepalive: true });
+  });
+}
 ctx.on(window.document, 'visibilitychange', () => {
   if (document.visibilityState === 'hidden') sendPendingSaves({ keepalive: true });
 });
