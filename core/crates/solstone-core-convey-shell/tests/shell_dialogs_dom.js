@@ -111,7 +111,11 @@ class Element extends Target {
       toggle(c, on) { const want = on === undefined ? !this.contains(c) : !!on; if (want) this.add(c); else this.remove(c); return want; },
     };
     const doc2 = doc;
-    this.style = new Proxy({}, {
+    this.style = new Proxy({
+      setProperty(key, value) { self.style[key] = value; },
+      removeProperty(key) { delete this[key]; },
+      getPropertyValue(key) { return this[key] || ''; },
+    }, {
       set(target, key, value) { target[key] = String(value); doc2.mutated(self, 'attributes', 'style'); return true; },
     });
   }
@@ -130,6 +134,8 @@ class Element extends Target {
     return siblings[siblings.indexOf(this) + 1] || null;
   }
   get id() { return this.getAttribute('id') || ''; }
+  // Each button in a row of its own, as at the largest type.
+  get offsetHeight() { return 48 * Math.max(1, this.querySelectorAll('button').length); }
   set id(v) { this.setAttribute('id', v); }
   get className() { return this.getAttribute('class') || ''; }
   set className(v) { this.setAttribute('class', v); }
@@ -1888,6 +1894,35 @@ async function main() {
     buttons[1].focus();
     buttons[1].click();
     assert.ok(!p.el('move-notice') && p.doc.activeElement === link && again === 0);
+  });
+
+  await test('an open that fails while its cancel has focus leaves focus on close, and the notice says how tall it is', async () => {
+    const p = glancePage();
+    const { sheet, link } = sheetOver(p);
+    const height = () => p.doc.documentElement.style.getPropertyValue('--move-notice-height');
+    let fail;
+    let again = 0;
+    const run = p.win.solMoves.run({ to: { view: 'memories' }, again() { again += 1; } }, () => new Promise((_, reject) => { fail = reject; }));
+    await settle();
+    p.tick(2000);
+    const cancel = p.el('move-notice').querySelector('button');
+    assert.strictEqual(height(), '48px', 'the sheet can keep clear of it');
+    cancel.focus();
+    fail(new Error('no'));
+    await run;
+    const buttons = p.el('move-notice').querySelectorAll('button');
+    assert.ok(buttons.length === 2 && p.doc.activeElement === buttons[1], 'on close, which means what cancel did');
+    assert.strictEqual(height(), '96px', 'and of a taller one');
+    buttons[1].click();
+    assert.ok(!p.el('move-notice') && p.doc.activeElement === link && again === 0);
+    assert.ok(sheet.contains(link) && !height(), 'nothing is kept clear once it has gone');
+  });
+
+  await test('a notice that comes while focus is elsewhere leaves it there', async () => {
+    const p = glancePage();
+    const { link } = sheetOver(p);
+    await p.win.solMoves.run({ to: { view: 'memories' }, again() {} }, async () => { throw new Error('no'); });
+    assert.ok(p.el('move-notice') && p.doc.activeElement === link);
   });
 
   await test('a notice goes into a dialog that opens over it, with focus, and out again as it closes', async () => {

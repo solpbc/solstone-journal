@@ -38,11 +38,21 @@
 
   // ---- what is shown over the view
 
+  // How tall the notice is, for a sheet to keep that much clear of what it scrolls. It
+  // grows with the owner's type and with a second button.
+  const NOTICE_HEIGHT = '--move-notice-height';
+  const measure = () => {
+    if (notice) document.documentElement.style.setProperty(NOTICE_HEIGHT, `${notice.node.offsetHeight}px`);
+  };
+  const sized = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(measure) : null;
+
   function clearNotice() {
     if (!notice) return;
     // A button that is taken away leaves focus on nothing.
     const { node, back } = notice;
     notice = null;
+    sized?.unobserve(node);
+    document.documentElement.style.removeProperty(NOTICE_HEIGHT);
     const focused = node.contains(document.activeElement);
     node.remove();
     if (!focused) return;
@@ -100,6 +110,8 @@
     line.textContent = text;
     intoView(node);
     notice = { kind, node, back, from };
+    measure();
+    sized?.observe(node);
   }
 
   // ---- one move
@@ -301,11 +313,15 @@
       if (ended) return committed ? 'committed' : ended;
       window.logError?.(error, { context: 'move' });
       if (committed) return 'committed';
+      const onCancel = out === held && !!notice?.node.contains(document.activeElement);
       held.end('failed');
       showNotice('failed', failed(to), [
         ...(again ? [[words('journal.window.shared.mount.workspace.button.label.try.again'), () => { clearNotice(); again(); }]] : []),
         [words('journal.window.chrome.console.action.close'), clearNotice]
       ], held.from);
+      // It can fail as its cancel is about to be pressed. Focus goes to close, which means
+      // the same, not to the one that tries again. A glance has a close of its own.
+      if (onCancel && !window.SolGlance?.current()) notice.node.querySelector('[data-notice-close]').focus({ preventScroll: true });
       return 'failed';
     } finally {
       stopLink();

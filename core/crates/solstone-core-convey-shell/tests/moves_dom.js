@@ -22,6 +22,11 @@ function loadMoves(context) {
     checkLink: async () => true,
     heartbeatLate: () => false
   }, window.appEvents);
+  // The height of its notice is kept on the page's root, which a small page may not have.
+  const root = (context.document ?? window.document).documentElement ??= {};
+  root.style ??= {};
+  root.style.setProperty ??= () => {};
+  root.style.removeProperty ??= () => {};
   window.solContinuity ??= { onReturn: () => () => {}, resting: () => false };
   window.__solEarlyRoute ??= () => ({ reads: {} });
   window.installEarly ??= () => {};

@@ -161,6 +161,12 @@ class FakeEventTarget {
   }
 }
 
+// The properties are the object's own, as the code reads them, and the calls are not.
+class Style {
+  setProperty(name, value) { this[name] = value; }
+  removeProperty(name) { delete this[name]; }
+}
+
 class ClassList {
   constructor(element) { this.element = element; }
   get values() { return new Set((this.element.getAttribute('class') || '').split(/\s+/).filter(Boolean)); }
@@ -189,7 +195,7 @@ class FakeNode extends FakeEventTarget {
     // page around it.
     const unlisted = (value) => ({ value, writable: true, enumerable: false });
     Object.defineProperties(this, {
-      ownerDocument: unlisted(document), parent: unlisted(null), classList: unlisted(new ClassList(this)), style: unlisted({})
+      ownerDocument: unlisted(document), parent: unlisted(null), classList: unlisted(new ClassList(this)), style: unlisted(new Style())
     });
     this.tagName = tagName ? tagName.toUpperCase() : '#fragment';
     this.attributeMap = new Map();
@@ -1364,6 +1370,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
   class FakeResizeObserver {
     constructor(fn) { this.fn = fn; }
     observe() { resizers.add(this); }
+    unobserve() { resizers.delete(this); }
     disconnect() { resizers.delete(this); }
   }
   const sessionStorage = {
