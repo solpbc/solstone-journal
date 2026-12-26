@@ -913,10 +913,83 @@ fn set_aside_ambiguity_item(row: Value) -> Value {
     amb
 }
 
+struct SpeakerVisibilityState {
+    merges: solstone_core_entity::ConfirmedMerges,
+    dismissed: std::collections::BTreeSet<(String, String)>,
+    watermarks: std::collections::BTreeMap<(String, String), i64>,
+}
+
+fn load_speaker_visibility(root: &Path, rows: &[Value]) -> Result<SpeakerVisibilityState, String> {
+    let merges = solstone_core_entity::ConfirmedMerges::load(root)?;
+    let assertions = keep_separate::fold_assertions(root).map_err(|error| error.to_string())?;
+    let mut dismissed = std::collections::BTreeSet::new();
+    for row in rows {
+        if row.get("status").and_then(Value::as_str) != Some("dismissed") {
+            continue;
+        }
+        let (Some(source), Some(target)) = (
+            row.get("source_id")
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty()),
+            row.get("target_id")
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty()),
+        ) else {
+            continue;
+        };
+        if let Some(pair) = merges.canonical_pair(source, target)? {
+            dismissed.insert(pair);
+        }
+    }
+    let mut watermarks: std::collections::BTreeMap<(String, String), i64> =
+        std::collections::BTreeMap::new();
+    for assertion in assertions.values() {
+        let Some(pair) = merges.canonical_pair(&assertion.entity_id_a, &assertion.entity_id_b)?
+        else {
+            continue;
+        };
+        if let Some(max_count) = assertion
+            .sources
+            .iter()
+            .map(|source| source.detection_count)
+            .max()
+        {
+            watermarks
+                .entry(pair)
+                .and_modify(|current| *current = (*current).max(max_count))
+                .or_insert(max_count);
+        }
+    }
+    Ok(SpeakerVisibilityState {
+        merges,
+        dismissed,
+        watermarks,
+    })
+}
+
 fn visible_speakers(root: &Path, rows: Vec<Value>) -> impl Iterator<Item = Value> + '_ {
-    let assertions =
-        std::cell::LazyCell::new(move || keep_separate::fold_assertions(root).unwrap_or_default());
+    let has_candidates = rows.iter().any(|row| {
+        let status = row.get("status").and_then(Value::as_str);
+        status == Some("open")
+            || (status == Some("suppressed")
+                && row.get("suppressed_by_keep_separate") == Some(&Value::Bool(true)))
+    });
+    let state = if !has_candidates {
+        None
+    } else {
+        load_speaker_visibility(root, &rows)
+            .map_err(|error| {
+                log::warn!(
+                    "curation: speaker candidate visibility check failed ({error}); hiding speaker candidates"
+                );
+                error
+            })
+            .ok()
+    };
     rows.into_iter().filter(move |row| {
+        let Some(state) = state.as_ref() else {
+            return false;
+        };
         let status = row.get("status").and_then(Value::as_str);
         if status != Some("open")
             && !(status == Some("suppressed")
@@ -926,15 +999,17 @@ fn visible_speakers(root: &Path, rows: Vec<Value>) -> impl Iterator<Item = Value
         }
         let source = row["source_id"].as_str().unwrap_or_default();
         let target = row["target_id"].as_str().unwrap_or_default();
+        let Ok(Some(canonical)) = state.merges.canonical_pair(source, target) else {
+            return false;
+        };
+        if state.dismissed.contains(&canonical) {
+            return false;
+        }
         let count = solstone_core_entity::json_i64(row["evidence"].get("detection_count")).max(1);
-        assertions
-            .get(&keep_separate::pair_key(source, target))
-            .is_none_or(|assertion| {
-                assertion
-                    .sources
-                    .iter()
-                    .all(|source| count > source.detection_count)
-            })
+        state
+            .watermarks
+            .get(&canonical)
+            .is_none_or(|&max_count| count > max_count)
     })
 }
 
@@ -3747,5 +3822,136 @@ mod tests {
         groups.sort_unstable();
         assert_eq!(groups, ["mom-s", "mom-s", "会议a", "会议a", "授课a"]);
         assert_eq!(to_review_count(root), 3);
+    }
+
+    #[test]
+    fn visible_speakers_carries_dismissals_watermarks_and_fails_closed() {
+        let temp = tempfile::tempdir().expect("temp journal");
+        let root = temp.path();
+        for (id, name) in [
+            ("alex_chen", "Alex Chen"),
+            ("alex_chen_lee", "Alex Chen Lee"),
+            ("alex", "Alex"),
+        ] {
+            solstone_core_entity::save_entity_identity(
+                root,
+                id,
+                &json!({"id":id,"name":name,"type":"Person"}),
+                None,
+            )
+            .expect("identity");
+        }
+        let encoder = EncoderIdentity {
+            id: "unresolved".into(),
+            sha256: "0".repeat(64),
+            width: 256,
+        };
+        // 1. Carried keep-separate watermark hides detection_count <= 1 and reveals detection_count == 2.
+        keep_separate::record_keep_separate_assertion(root, "alex_chen", "alex", "review", None, 1)
+            .expect("keep separate");
+        commit_entity_merge(
+            root,
+            "alex_chen",
+            "alex_chen_lee",
+            EntityMergeOptions {
+                keep_source_as_aka: true,
+            },
+            &encoder,
+        )
+        .expect("merge");
+        let surv = solstone_core_speaker_resolve::name_variant_scan::NameVariantCandidate {
+            source_id: "alex".into(),
+            source_label: "Alex".into(),
+            target_id: "alex_chen_lee".into(),
+            target_label: "Alex Chen Lee".into(),
+            similarity: 0.97,
+            readiness: "ready".into(),
+        };
+        speaker_store::record_name_variant_candidate(root, &surv).expect("det 1");
+        let state1 = load_state(
+            root,
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            &StateQuery::default(),
+        )
+        .expect("state 1");
+        assert_eq!(state1["speaker_items"], json!([]));
+        assert_eq!(to_review_count(root), 0);
+
+        // Detection 2 exceeds watermark (2 > 1) -> visible again.
+        speaker_store::record_name_variant_candidate(root, &surv).expect("det 2");
+        let state2 = load_state(
+            root,
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            &StateQuery::default(),
+        )
+        .expect("state 2");
+        assert_eq!(state2["speaker_items"].as_array().map(Vec::len), Some(1));
+        assert_eq!(to_review_count(root), 1);
+
+        // 2. Carried speaker dismissal hides pre-existing open survivor row in both load_state and badge count.
+        let mut rows = speaker_store::load_candidates(root).expect("rows");
+        rows.push(json!({
+            "source_id": "alex",
+            "source_label": "Alex",
+            "target_id": "alex_chen",
+            "target_label": "Alex Chen",
+            "status": "dismissed",
+            "similarity": 0.97,
+            "readiness": "ready",
+            "evidence": {"detection_count": 1},
+        }));
+        solstone_core_journal_io::write_jsonl(
+            root.join("speakers/review-candidates.jsonl"),
+            rows,
+            solstone_core_journal_io::AtomicWriteOptions::default(),
+        )
+        .expect("write candidates");
+        let state3 = load_state(
+            root,
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            &StateQuery::default(),
+        )
+        .expect("state 3");
+        assert_eq!(state3["speaker_items"], json!([]));
+        assert_eq!(to_review_count(root), 0);
+
+        // 3. Malformed retired.json or keep-separate.jsonl fails closed to 0 speaker items.
+        let open_only = vec![json!({
+            "source_id": "alex",
+            "source_label": "Alex",
+            "target_id": "alex_chen_lee",
+            "target_label": "Alex Chen Lee",
+            "status": "open",
+            "similarity": 0.97,
+            "readiness": "ready",
+            "evidence": {"detection_count": 5},
+        })];
+        solstone_core_journal_io::write_jsonl(
+            root.join("speakers/review-candidates.jsonl"),
+            open_only,
+            solstone_core_journal_io::AtomicWriteOptions::default(),
+        )
+        .expect("write open only");
+        assert_eq!(to_review_count(root), 1);
+        let retired_backup = fs::read(root.join("entities/retired.json")).expect("backup");
+        fs::write(root.join("entities/retired.json"), "{broken").expect("corrupt retired");
+        let state_bad_retired = load_state(
+            root,
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            &StateQuery::default(),
+        )
+        .expect("state bad retired");
+        assert_eq!(state_bad_retired["speaker_items"], json!([]));
+        assert_eq!(to_review_count(root), 0);
+        fs::write(root.join("entities/retired.json"), retired_backup).expect("restore retired");
+        fs::write(root.join("speakers/keep-separate.jsonl"), "{broken\n").expect("corrupt ks");
+        let state_bad_ks = load_state(
+            root,
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            &StateQuery::default(),
+        )
+        .expect("state bad ks");
+        assert_eq!(state_bad_ks["speaker_items"], json!([]));
+        assert_eq!(to_review_count(root), 0);
     }
 }

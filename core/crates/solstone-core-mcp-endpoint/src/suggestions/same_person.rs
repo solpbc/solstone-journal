@@ -1,19 +1,22 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde_json::{Value, json};
 use solstone_core_entity::{
-    EncoderIdentity, EntityMergeOpenClass, EntityMergeOptions, EntityOperationContext,
-    EntityOperationKind, commit_entity_merge_attributed, count_observations,
-    entity_merge_open_class, entity_merge_recovery_pending, find_active_recorded_merge,
-    load_merge_candidates_strict, read_entity_identity, read_identity_map, read_merge_log,
-    try_load_entity_voiceprints_file,
+    ConfirmedMerges, EncoderIdentity, EntityMergeOpenClass, EntityMergeOptions,
+    EntityOperationContext, EntityOperationKind, commit_entity_merge_attributed,
+    count_observations, entity_merge_open_class, entity_merge_recovery_pending,
+    find_active_recorded_merge, load_merge_candidates_strict, read_entity_identity,
+    read_identity_map, read_merge_log, try_load_entity_voiceprints_file,
 };
 use solstone_core_facets::facet_links::LinkDirs;
 use solstone_core_journal_link::Place;
-use solstone_core_speaker_resolve::pair_answers::{PairState, pair_state, same_pair};
+use solstone_core_speaker_resolve::pair_answers::{
+    PairState, pair_state_with_merges, same_pair, suggestion_dismissed_with_merges,
+};
 
 use super::store::{SuggestionReceipt, SuggestionRecord};
 
@@ -26,13 +29,17 @@ pub(super) fn pair_key(first: &str, second: &str) -> String {
 
 fn pair(record: &SuggestionRecord) -> Option<[&str; 2]> {
     Some([
-        record.target["entity_id"].as_str()?,
-        record.target["other_entity_id"].as_str()?,
+        record.target["entity_id"]
+            .as_str()
+            .filter(|value| !value.is_empty())?,
+        record.target["other_entity_id"]
+            .as_str()
+            .filter(|value| !value.is_empty())?,
     ])
 }
 
-pub(super) fn record_is_pair(record: &SuggestionRecord, first: &str, second: &str) -> bool {
-    pair(record).is_some_and(|[left, right]| same_pair(first, second, left, right))
+pub(super) fn strict_pair(record: &SuggestionRecord) -> Result<[&str; 2], String> {
+    pair(record).ok_or_else(|| "a dismissed suggestion without both people".to_owned())
 }
 
 pub(super) fn record_has_address(record: &SuggestionRecord, id: &str, facet: &str) -> bool {
@@ -130,46 +137,140 @@ pub(super) fn change_parts(root: &Path, record: &SuggestionRecord, status: &str)
     })
 }
 
-pub(super) fn is_stale(root: &Path, record: &SuggestionRecord) -> bool {
-    let Some([first, second]) = pair(record) else {
-        return true;
-    };
-    if entity_merge_recovery_pending(root) {
-        return true;
-    }
-    let names_match = [first, second].into_iter().enumerate().all(|(index, id)| {
-        person_name(root, id).is_some_and(|name| record.baseline["people"][index]["name"] == name)
-    });
-    !names_match || !matches!(pair_state(root, first, second), Ok(PairState::Free))
+struct LoadedStaleness {
+    merges: ConfirmedMerges,
+    dismissed_pairs: BTreeSet<(String, String)>,
+    dismissed_error: Option<String>,
 }
 
-/// Why a waiting card can no longer be accepted, so the owner's card can say
-/// where the pair is answered. `journal_candidate` is only an open entity pair,
-/// the one kind the possible duplicates list shows; a set-aside or speaker
-/// candidate is `journal_question`. `busy` is a merge still being recovered or
-/// an unreadable answer, which is not a change to either person.
-pub(super) fn stale_reason(root: &Path, record: &SuggestionRecord) -> &'static str {
+/// Preloaded merge lineage and dismissed `same_person` pairs for a batch of
+/// already-loaded records, avoiding a `records/*.json` directory scan per card.
+pub(crate) struct StalenessContext {
+    state: Option<Result<LoadedStaleness, String>>,
+}
+
+impl StalenessContext {
+    pub(crate) fn from_records(root: &Path, records: &[SuggestionRecord]) -> Self {
+        let has_pending_same_person = records
+            .iter()
+            .any(|record| record.kind == "same_person" && record.status == "pending");
+        if !has_pending_same_person {
+            return Self { state: None };
+        }
+        let loaded = ConfirmedMerges::load(root).map(|merges| {
+            let mut dismissed_pairs = BTreeSet::new();
+            let mut dismissed_error: Option<String> = None;
+            for record in records {
+                if record.kind != "same_person" || record.status != "dismissed" {
+                    continue;
+                }
+                let [left, right] = match strict_pair(record) {
+                    Ok(pair) => pair,
+                    Err(error) => {
+                        dismissed_error.get_or_insert(error);
+                        continue;
+                    }
+                };
+                match merges.canonical_pair(left, right) {
+                    Ok(Some(pair)) => {
+                        dismissed_pairs.insert(pair);
+                    }
+                    Ok(None) => {}
+                    Err(error) => {
+                        dismissed_error.get_or_insert(error);
+                    }
+                }
+            }
+            LoadedStaleness {
+                merges,
+                dismissed_pairs,
+                dismissed_error,
+            }
+        });
+        Self {
+            state: Some(loaded),
+        }
+    }
+}
+
+/// Why a waiting card can no longer be accepted, or `None` when still live.
+///
+/// `owner_answered` covers journal refusals and dismissed agent `same_person`
+/// suggestions across confirmed merges (beating `journal_candidate` /
+/// `journal_question`). `journal_candidate` is only an open entity pair; a
+/// set-aside or speaker candidate is `journal_question`. `busy` is a merge
+/// still being recovered or an unreadable/uncertain answer.
+pub(super) fn staleness(
+    root: &Path,
+    record: &SuggestionRecord,
+    context: Option<&StalenessContext>,
+) -> Option<&'static str> {
     let Some([first, second]) = pair(record) else {
-        return "changed";
+        return Some("changed");
     };
     if entity_merge_recovery_pending(root) {
-        return "busy";
+        return Some("busy");
     }
     let names_match = [first, second].into_iter().enumerate().all(|(index, id)| {
         person_name(root, id).is_some_and(|name| record.baseline["people"][index]["name"] == name)
     });
     if !names_match {
-        return "changed";
+        return Some("changed");
     }
-    match pair_state(root, first, second) {
-        Ok(PairState::OwnerAnswered) => "owner_answered",
-        Ok(PairState::JournalCandidate) if open_entity_pair(root, first, second) => {
-            "journal_candidate"
+    let (ps, agent_dismissed) = match context.and_then(|ctx| ctx.state.as_ref()) {
+        Some(Ok(loaded)) => {
+            let ps = pair_state_with_merges(root, first, second, &loaded.merges);
+            let dismissed = match loaded.merges.canonical_pair(first, second) {
+                Ok(Some(pair)) if loaded.dismissed_pairs.contains(&pair) => Ok(true),
+                Ok(_) if loaded.dismissed_error.is_some() => Err(loaded
+                    .dismissed_error
+                    .clone()
+                    .expect("dismissed error checked")),
+                Ok(_) => Ok(false),
+                Err(error) => Err(error),
+            };
+            (ps, dismissed)
         }
-        Ok(PairState::JournalCandidate) => "journal_question",
-        Ok(PairState::Free) => "changed",
-        Err(_) => "busy",
+        Some(Err(_)) => return Some("busy"),
+        None => {
+            let Ok(merges) = ConfirmedMerges::load(root) else {
+                return Some("busy");
+            };
+            let ps = pair_state_with_merges(root, first, second, &merges);
+            let dismissed = suggestion_dismissed_with_merges(root, first, second, &merges);
+            (ps, dismissed)
+        }
+    };
+    if matches!(ps, Ok(PairState::OwnerAnswered)) || matches!(agent_dismissed, Ok(true)) {
+        return Some("owner_answered");
     }
+    if ps.is_err() || agent_dismissed.is_err() {
+        return Some("busy");
+    }
+    match ps {
+        Ok(PairState::JournalCandidate) if open_entity_pair(root, first, second) => {
+            Some("journal_candidate")
+        }
+        Ok(PairState::JournalCandidate) => Some("journal_question"),
+        Ok(PairState::Free) => None,
+        Ok(PairState::OwnerAnswered) | Err(_) => unreachable!("handled above"),
+    }
+}
+
+pub(super) fn is_stale_with(
+    root: &Path,
+    record: &SuggestionRecord,
+    context: Option<&StalenessContext>,
+) -> bool {
+    staleness(root, record, context).is_some()
+}
+
+pub(super) fn stale_reason_with(
+    root: &Path,
+    record: &SuggestionRecord,
+    context: Option<&StalenessContext>,
+) -> &'static str {
+    staleness(root, record, context).unwrap_or("changed")
 }
 
 fn open_entity_pair(root: &Path, first: &str, second: &str) -> bool {

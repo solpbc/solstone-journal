@@ -1895,3 +1895,270 @@ async fn bootstrap_routes_refuse_without_a_saved_owner_voice() {
     }
     assert_eq!(content_snapshot(&journal.0), before);
 }
+
+fn orthogonal_voiceprint(journal: &Journal, id: &str, dim: usize) {
+    let mut embedding = vec![0.0; 256];
+    embedding[dim] = 1.0;
+    save_voiceprints_batch(
+        &journal.0,
+        id,
+        &[VoiceprintItem {
+            embedding,
+            metadata: json!({
+                "day":"20260808",
+                "segment_key":id,
+                "source":"audio",
+                "sentence_id":1,
+            }),
+        }],
+        &resolve_names_encoder(),
+    )
+    .expect("voiceprint");
+}
+
+fn setup_merged_keep_separate_voice_journal(source: &str) -> Journal {
+    use solstone_core_entity::{
+        EntityMergeOptions, commit_entity_merge, dismiss_merge_candidate, record_merge_candidate,
+    };
+    use solstone_core_speaker_resolve::{
+        keep_separate::record_keep_separate_assertion,
+        name_variant_scan::NameVariantCandidate,
+        speaker_review_candidates::{dismiss_candidate, record_name_variant_candidate},
+    };
+
+    let journal = Journal::new();
+    journal.named_entity("alex_chen", "Alex Chen", false);
+    journal.named_entity("alex_chen_lee", "Alex Chen Lee", false);
+    journal.named_entity("alex", "Alex", false);
+    journal.named_entity("sam_patel", "Sam Patel", false);
+    journal.named_entity("sam", "Sam", false);
+
+    // Mutually unique orthogonal voiceprints: dim 1 for Alex pair, dim 2 for positive control Sam pair.
+    orthogonal_voiceprint(&journal, "alex_chen_lee", 1);
+    orthogonal_voiceprint(&journal, "alex", 1);
+    orthogonal_voiceprint(&journal, "sam_patel", 2);
+    orthogonal_voiceprint(&journal, "sam", 2);
+
+    match source {
+        "entity" => {
+            record_merge_candidate(
+                &journal.0,
+                "work",
+                "20260808",
+                "Alex Chen",
+                "alex_chen",
+                "Alex",
+                "alex",
+                "synthetic",
+                None,
+                None,
+                None,
+            )
+            .expect("entity candidate");
+            dismiss_merge_candidate(&journal.0, "work", "alex_chen", "alex").expect("dismiss");
+        }
+        "speaker" => {
+            record_name_variant_candidate(
+                &journal.0,
+                &NameVariantCandidate {
+                    source_id: "alex".into(),
+                    source_label: "Alex".into(),
+                    target_id: "alex_chen".into(),
+                    target_label: "Alex Chen".into(),
+                    similarity: 0.99,
+                    readiness: "ready".into(),
+                },
+            )
+            .expect("speaker candidate");
+            dismiss_candidate(&journal.0, "alex", "alex_chen").expect("dismiss speaker");
+        }
+        "keep_separate" => {
+            record_keep_separate_assertion(&journal.0, "alex_chen", "alex", "review", None, 2)
+                .expect("keep separate");
+        }
+        "agent" => {
+            let id = format!("sc_{}", "1".repeat(32));
+            let record = serde_json::from_value(json!({
+                "id": id, "schema": solstone_core_mcp_endpoint::suggestions::SUGGESTION_SCHEMA,
+                "status": "dismissed", "kind": "same_person", "basis": "owner_said", "reason": "synthetic",
+                "value": {"keep_id": "alex_chen"}, "operation_id": "op-1", "request_sha256": "0",
+                "similarity_key": "same_person:[\"alex\",\"alex_chen\"]", "authority_id": "test",
+                "source": "test", "label": "test", "created_at": "2026-08-08T00:00:00Z",
+                "updated_at": "2026-08-08T00:00:00Z",
+                "target": {"entity_id": "alex_chen", "facet": "work", "other_entity_id": "alex", "other_facet": "work"},
+                "baseline": {"people": [{"name": "Alex Chen"}, {"name": "Alex"}]}, "tool_result": {},
+            }))
+            .expect("suggestion record");
+            solstone_core_mcp_endpoint::suggestions::store::write_new_record(&journal.0, &record)
+                .expect("write suggestion");
+        }
+        _ => panic!("unknown refusal source {source}"),
+    }
+
+    commit_entity_merge(
+        &journal.0,
+        "alex_chen",
+        "alex_chen_lee",
+        EntityMergeOptions {
+            keep_source_as_aka: true,
+        },
+        &resolve_names_encoder(),
+    )
+    .expect("commit merge");
+    journal
+}
+
+#[tokio::test]
+async fn resolve_names_carries_keep_separate_through_confirmed_merge_with_positive_control() {
+    for source in ["entity", "speaker", "keep_separate", "agent"] {
+        let journal = setup_merged_keep_separate_voice_journal(source);
+        for commit in [false, true] {
+            let (status, value) = call(
+                router(journal.0.clone()),
+                RESOLVE_NAMES,
+                json!({"commit": commit}),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{source} commit={commit}: {value}");
+            assert_eq!(value["errors"], json!([]), "{source}: {value}");
+            assert_eq!(
+                value["kept_separate"],
+                json!([{"canonical":"Alex Chen Lee","alias":"Alex","similarity":1.0}]),
+                "{source} commit={commit}: {value}"
+            );
+            assert_eq!(
+                value["auto_merged"].as_array().map(Vec::len),
+                Some(1),
+                "{source} commit={commit}: {value}"
+            );
+            assert_eq!(value["auto_merged"][0]["canonical"], "Sam Patel");
+            assert_eq!(value["auto_merged"][0]["alias"], "Sam");
+            if !commit {
+                assert!(journal.0.join("entities/alex").exists(), "{source}");
+                assert!(journal.0.join("entities/sam").exists(), "{source}");
+            }
+        }
+        assert!(journal.0.join("entities/alex").exists(), "{source}");
+        assert!(
+            journal.0.join("entities/alex_chen_lee").exists(),
+            "{source}"
+        );
+        assert!(!journal.0.join("entities/sam").exists(), "{source}");
+        assert!(journal.0.join("entities/sam_patel").exists(), "{source}");
+    }
+
+    // Damaged retired record and pending recovery fail closed without merging.
+    for fault in ["corrupt_retired", "pending_recovery"] {
+        let journal = setup_merged_keep_separate_voice_journal("entity");
+        match fault {
+            "corrupt_retired" => {
+                fs::write(journal.0.join("entities/retired.json"), "{broken").unwrap();
+            }
+            "pending_recovery" => {
+                fs::create_dir_all(journal.0.join("health/entity-merge-recovery")).unwrap();
+            }
+            _ => unreachable!(),
+        }
+        let (status, value) = call(
+            router(journal.0.clone()),
+            RESOLVE_NAMES,
+            json!({"commit": true}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{fault}: {value}");
+        assert_eq!(value["auto_merged"], json!([]), "{fault}: {value}");
+        assert_eq!(value["errors"].as_array().map(Vec::len), Some(2), "{fault}");
+        assert!(journal.0.join("entities/alex").exists(), "{fault}");
+        assert!(journal.0.join("entities/sam").exists(), "{fault}");
+    }
+}
+
+#[test]
+fn resolve_names_cli_requires_yes_for_commit() {
+    use solstone_core_sol_client::aggregate::handler_for;
+    use solstone_core_sol_client::command::{CommandContext, Stdin};
+    use solstone_core_sol_client::seam::ScriptedHttpTransport;
+
+    let (_, handler) = handler_for(&["speakers", "resolve-names"]).expect("resolve-names handler");
+    let transport = ScriptedHttpTransport::default();
+    let args = vec!["--commit".to_owned()];
+    let env = BTreeMap::new();
+    let output = handler(CommandContext {
+        args: &args,
+        env: &env,
+        stdin: Stdin::Text(""),
+        transport: &transport,
+        clock: None,
+        files: None,
+        build_identity: None,
+        client_item_ids: None,
+        notification_sink: None,
+        link_pairing: None,
+        link_serve: None,
+        link_status_probe: None,
+    });
+    assert_ne!(output.exit, 0);
+    assert!(!output.stderr.is_empty());
+}
+
+#[cfg(feature = "full-tests")]
+#[tokio::test]
+async fn resolve_names_cli_commit_yes_carries_keep_separate_through_confirmed_merge() {
+    use solstone_core_sol_client::aggregate::handler_for;
+    use solstone_core_sol_client::command::{CommandContext, Stdin};
+    use solstone_core_sol_client::transport::UreqHttpTransport;
+
+    let journal = setup_merged_keep_separate_voice_journal("entity");
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind loopback");
+    let port = listener.local_addr().expect("local addr").port();
+    let app = router(journal.0.clone());
+    let server = tokio::spawn(async move {
+        let _ = axum::serve(listener, app).await;
+    });
+
+    let output = tokio::task::spawn_blocking(move || {
+        let (_, handler) =
+            handler_for(&["speakers", "resolve-names"]).expect("resolve-names handler");
+        let transport = UreqHttpTransport::new(i64::from(port));
+        let args = vec![
+            "--commit".to_owned(),
+            "--yes".to_owned(),
+            "--json".to_owned(),
+        ];
+        let env = BTreeMap::new();
+        handler(CommandContext {
+            args: &args,
+            env: &env,
+            stdin: Stdin::Text(""),
+            transport: &transport,
+            clock: None,
+            files: None,
+            build_identity: None,
+            client_item_ids: None,
+            notification_sink: None,
+            link_pairing: None,
+            link_serve: None,
+            link_status_probe: None,
+        })
+    })
+    .await
+    .expect("blocking CLI call");
+    server.abort();
+
+    assert_eq!(output.exit, 0, "stderr: {}", output.stderr);
+    let stats: Value = serde_json::from_str(&output.stdout).expect("json stdout");
+    assert_eq!(stats["errors"], json!([]));
+    assert_eq!(
+        stats["kept_separate"],
+        json!([{"canonical":"Alex Chen Lee","alias":"Alex","similarity":1.0}])
+    );
+    assert_eq!(stats["auto_merged"].as_array().map(Vec::len), Some(1));
+    assert_eq!(stats["auto_merged"][0]["canonical"], "Sam Patel");
+    assert_eq!(stats["auto_merged"][0]["alias"], "Sam");
+    assert!(journal.0.join("entities/alex").exists());
+    assert!(journal.0.join("entities/alex_chen_lee").exists());
+    assert!(!journal.0.join("entities/sam").exists());
+    assert!(journal.0.join("entities/sam_patel").exists());
+}

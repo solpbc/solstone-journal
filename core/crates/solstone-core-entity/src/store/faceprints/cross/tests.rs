@@ -507,6 +507,92 @@ pub(crate) mod disk {
             b"keep this owner data"
         );
     }
+
+    #[test]
+    fn reconcile_carries_same_facet_dismissals_only_and_defers_on_pending_recovery() {
+        let encoder = crate::faceprints::Encoder {
+            id: "synthetic".into(),
+            sha256: "0".repeat(64),
+            width: crate::faceprints::WIDTH,
+        };
+        let voice_encoder = crate::EncoderIdentity {
+            id: "unresolved".into(),
+            sha256: "0".repeat(64),
+            width: 256,
+        };
+        // Same-facet dismissal ("work") carries through real commit_entity_merge and suppresses ("alex_chen_lee", "alex") in "work".
+        for (dismiss_facet, expect_open) in [("work", 0usize), ("home", 1usize)] {
+            let t = tempfile::tempdir().unwrap();
+            let root = t.path();
+            std::fs::create_dir_all(root.join("config")).unwrap();
+            std::fs::write(
+                root.join("config/journal.json"),
+                br#"{"faces":{"enabled":true}}"#,
+            )
+            .unwrap();
+            for (id, name) in [
+                ("alex_chen", "Alex Chen"),
+                ("alex_chen_lee", "Alex Chen Lee"),
+                ("alex", "Alex"),
+            ] {
+                crate::save_entity_identity(
+                    root,
+                    id,
+                    &json!({"id":id,"name":name,"type":"Person"}),
+                    None,
+                )
+                .unwrap();
+            }
+            crate::record_merge_candidate(
+                root,
+                dismiss_facet,
+                "20261101",
+                "Alex Chen",
+                "alex_chen",
+                "Alex",
+                "alex",
+                "synthetic",
+                None,
+                None,
+                None,
+            )
+            .unwrap();
+            crate::dismiss_merge_candidate(root, dismiss_facet, "alex_chen", "alex").unwrap();
+            crate::commit_entity_merge(
+                root,
+                "alex_chen",
+                "alex_chen_lee",
+                crate::EntityMergeOptions {
+                    keep_source_as_aka: true,
+                },
+                &voice_encoder,
+            )
+            .unwrap();
+            let rows: Vec<_> = (0..5).map(|i| observation(i, "work", "20261101")).collect();
+            crate::faceprints::reconcile(
+                root,
+                &serde_json::to_string(&["work", "20261101", "meeting"]).unwrap(),
+                &encoder,
+                &BTreeMap::from([
+                    ("alex_chen_lee".into(), rows.clone()),
+                    ("alex".into(), rows),
+                ]),
+            )
+            .unwrap();
+            reconcile_classified(root).unwrap();
+            let open = crate::load_merge_candidates(root, Some("work"), Some("open")).unwrap();
+            assert_eq!(open.len(), expect_open, "dismiss_facet={dismiss_facet}");
+
+            // Pending health/entity-merge-recovery defers reconciliation.
+            if dismiss_facet == "work" {
+                std::fs::create_dir_all(root.join("health/entity-merge-recovery")).unwrap();
+                assert!(matches!(
+                    reconcile_classified(root),
+                    Err(ReconcileError::Deferred(_))
+                ));
+            }
+        }
+    }
 }
 
 fn observation(index: usize, facet: &str, day: &str) -> Face {

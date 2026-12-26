@@ -89,14 +89,35 @@ pub fn read_retired_entities(journal_root: &Path) -> RetiredEntities {
     }
 }
 
-pub fn parse_retired_entities(text: &str) -> RetiredEntities {
+fn parse_retired_ids(text: &str) -> Result<Map<String, Value>, String> {
     let root = match serde_json::from_str::<Value>(text) {
         Ok(Value::Object(root)) => root,
-        Ok(_) => return RetiredEntities::Malformed("not a JSON object".to_owned()),
-        Err(error) => return RetiredEntities::Malformed(error.to_string()),
+        Ok(_) => return Err("not a JSON object".to_owned()),
+        Err(error) => return Err(error.to_string()),
     };
-    let Some(Value::Object(ids)) = root.get("ids") else {
-        return RetiredEntities::Malformed("missing ids object".to_owned());
+    match root.get("ids") {
+        Some(Value::Object(ids)) => Ok(ids.clone()),
+        _ => Err("missing ids object".to_owned()),
+    }
+}
+
+fn read_retired_ids(journal_root: &Path) -> Result<Option<Map<String, Value>>, String> {
+    let path = contained_path(journal_root, RETIRED_ENTITIES_FILE)
+        .map_err(|error| damaged_record_detail(&error.to_string()))?;
+    let text = match solstone_core_journal_io::read_optional_text(&path) {
+        Ok(Some(text)) => text,
+        Ok(None) => return Ok(None),
+        Err(error) => return Err(damaged_record_detail(&error.to_string())),
+    };
+    parse_retired_ids(&text)
+        .map(Some)
+        .map_err(|detail| damaged_record_detail(&detail))
+}
+
+pub fn parse_retired_entities(text: &str) -> RetiredEntities {
+    let ids = match parse_retired_ids(text) {
+        Ok(ids) => ids,
+        Err(detail) => return RetiredEntities::Malformed(detail),
     };
     let text_field = |entry: &Map<String, Value>, key: &str| {
         entry
@@ -167,35 +188,14 @@ fn logged_merge_target(journal_root: &Path, source_id: &str) -> Option<String> {
 
 /// Every source id in the merge audit log with its most recent target.
 fn logged_merge_targets(journal_root: &Path) -> BTreeMap<String, String> {
-    let mut targets = BTreeMap::new();
-    let Some(text) = contained_path(journal_root, "logs/entity-merges.jsonl")
-        .ok()
-        .and_then(|path| {
-            solstone_core_journal_io::read_optional_text(path)
-                .ok()
-                .flatten()
-        })
-    else {
-        return targets;
+    let Ok((rows, _)) = read_merge_log(journal_root) else {
+        return BTreeMap::new();
     };
-    for record in text
-        .lines()
-        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
-    {
-        let text_field = |key: &str| {
-            record
-                .get(key)
-                .and_then(Value::as_str)
-                .filter(|value| !value.is_empty())
-        };
+    let mut targets = BTreeMap::new();
+    for row in rows {
         // A line with an empty target still records the merge, so its source
         // stays reserved; it just leads nowhere.
-        if let (Some(source), Some(target)) = (
-            text_field("source_id"),
-            record.get("target_id").and_then(Value::as_str),
-        ) {
-            targets.insert(source.to_owned(), target.to_owned());
-        }
+        targets.insert(row.source_id, row.target_id);
     }
     targets
 }
@@ -421,21 +421,8 @@ pub fn damaged_record_detail(detail: &str) -> String {
 /// Deleted entity ids by id, each with the directory it occupied. A damaged
 /// record is an error: nothing may be created while it can't be checked.
 pub(super) fn deleted_entities(journal_root: &Path) -> Result<BTreeMap<String, String>, String> {
-    let Some(path) = retired_path(journal_root) else {
+    let Some(ids) = read_retired_ids(journal_root)? else {
         return Ok(BTreeMap::new());
-    };
-    let text = match solstone_core_journal_io::read_optional_text(&path) {
-        Ok(Some(text)) => text,
-        Ok(None) => return Ok(BTreeMap::new()),
-        Err(error) => return Err(damaged_record_detail(&error.to_string())),
-    };
-    let root = match serde_json::from_str::<Value>(&text) {
-        Ok(Value::Object(root)) => root,
-        Ok(_) => return Err(damaged_record_detail("not a JSON object")),
-        Err(error) => return Err(damaged_record_detail(&error.to_string())),
-    };
-    let Some(Value::Object(ids)) = root.get("ids") else {
-        return Err(damaged_record_detail("missing ids object"));
     };
     Ok(ids
         .iter()
@@ -719,21 +706,8 @@ pub(crate) fn standing_merge(
     journal_root: &Path,
     source_id: &str,
 ) -> Result<Option<StandingMerge>, String> {
-    let Some(path) = retired_path(journal_root) else {
+    let Some(ids) = read_retired_ids(journal_root)? else {
         return Ok(None);
-    };
-    let text = match solstone_core_journal_io::read_optional_text(&path) {
-        Ok(Some(text)) => text,
-        Ok(None) => return Ok(None),
-        Err(error) => return Err(damaged_record_detail(&error.to_string())),
-    };
-    let root = match serde_json::from_str::<Value>(&text) {
-        Ok(Value::Object(root)) => root,
-        Ok(_) => return Err(damaged_record_detail("not a JSON object")),
-        Err(error) => return Err(damaged_record_detail(&error.to_string())),
-    };
-    let Some(Value::Object(ids)) = root.get("ids") else {
-        return Err(damaged_record_detail("missing ids object"));
     };
     let Some(entry) = ids.get(source_id).and_then(Value::as_object) else {
         return Ok(None);
@@ -777,24 +751,413 @@ pub(crate) fn standing_merge(
     }))
 }
 
+enum EntityDirOwner {
+    Absent,
+    OtherEntity,
+    SameOrUncertain(String),
+}
+
+fn inspect_entity_dir_owner(
+    journal_root: &Path,
+    identity_id: &str,
+) -> Result<EntityDirOwner, String> {
+    if !is_valid_dir_component(identity_id) {
+        return Err(format!("invalid entity id '{identity_id}'"));
+    }
+    let folder = contained_path(journal_root, &format!("entities/{identity_id}"))
+        .map_err(|error| error.to_string())?;
+    if !path_lexists(&folder).map_err(|error| error.to_string())? {
+        return Ok(EntityDirOwner::Absent);
+    }
+    let path = super::paths::identity_path(journal_root, identity_id)
+        .map_err(|error| error.to_string())?;
+    let text = match solstone_core_journal_io::read_optional_text(&path) {
+        Ok(Some(text)) => text,
+        Ok(None) => {
+            return Ok(EntityDirOwner::SameOrUncertain(format!(
+                "entity directory '{identity_id}' exists without a readable identity"
+            )));
+        }
+        Err(error) => {
+            return Ok(EntityDirOwner::SameOrUncertain(format!(
+                "entity '{identity_id}' identity could not be read: {error}"
+            )));
+        }
+    };
+    let value = match serde_json::from_str::<Value>(&text) {
+        Ok(value) => value,
+        Err(error) => {
+            return Ok(EntityDirOwner::SameOrUncertain(format!(
+                "entity '{identity_id}' identity is malformed: {error}"
+            )));
+        }
+    };
+    let Some(found_id) = value
+        .as_object()
+        .and_then(|object| object.get("id"))
+        .and_then(Value::as_str)
+        .filter(|value| !value.is_empty())
+    else {
+        return Ok(EntityDirOwner::SameOrUncertain(format!(
+            "entity directory '{identity_id}' exists without an explicit id"
+        )));
+    };
+    if found_id == identity_id {
+        return Ok(EntityDirOwner::SameOrUncertain(format!(
+            "entity directory '{identity_id}' still holds '{identity_id}' while not live"
+        )));
+    }
+    Ok(EntityDirOwner::OtherEntity)
+}
+
 /// Whether `entities/<id>` is absent, or holds an entity whose identity
 /// names a different id. A folder whose identity is missing or can't be read
 /// could be this entity, so it doesn't count as another.
 fn holds_another_entity(journal_root: &Path, identity_id: &str) -> Result<bool, String> {
-    let folder = contained_path(journal_root, &format!("entities/{identity_id}"))
-        .map_err(|error| error.to_string())?;
-    if !path_lexists(&folder).map_err(|error| error.to_string())? {
-        return Ok(true);
+    Ok(!matches!(
+        inspect_entity_dir_owner(journal_root, identity_id)?,
+        EntityDirOwner::SameOrUncertain(_)
+    ))
+}
+
+/// Confirmed entity merge lineage loaded once for refusal matching.
+///
+/// Anchored strictly in confirmed merge identities from `entities/retired.json`
+/// and un-undone legacy rows in `logs/entity-merges.jsonl`. Fails closed on
+/// pending merge recovery, damaged records or logs, corrupt/lingering source or
+/// legacy-target directories, malformed `merge_undo` history, and merge cycles.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ConfirmedMerges {
+    edges: BTreeMap<String, String>,
+}
+
+impl ConfirmedMerges {
+    /// Load confirmed merge edges once for a refusal check or candidate pass.
+    pub fn load(journal_root: &Path) -> Result<Self, String> {
+        if super::merge_rollback::entity_merge_recovery_pending(journal_root) {
+            return Err("entity merge recovery is pending".to_owned());
+        }
+        let (recorded_merges, retired_keys, deleted_dirs) =
+            read_retired_for_confirmed_merges(journal_root)?;
+        let mut logged_merges = read_merge_log_strict(journal_root)?;
+        logged_merges.retain(|source_id, _| {
+            !retired_keys.contains(source_id) && !deleted_dirs.contains(source_id)
+        });
+        if recorded_merges.is_empty() && logged_merges.is_empty() {
+            return Ok(Self::default());
+        }
+        let map = super::map::read_identity_map(journal_root).map_err(|error| error.to_string())?;
+        let mut edges = BTreeMap::new();
+        for (id, (dir, successor)) in recorded_merges {
+            if map.resolved.contains_key(&id) {
+                continue;
+            }
+            let dir_path = contained_path(journal_root, &format!("entities/{dir}"))
+                .map_err(|error| error.to_string())?;
+            if path_lexists(&dir_path).map_err(|error| error.to_string())? {
+                return Err(format!(
+                    "merged entity directory '{dir}' still exists while '{id}' is not live"
+                ));
+            }
+            if dir != id {
+                strict_folder_absent_or_other_entity(journal_root, &id)?;
+            }
+            edges.insert(id, successor);
+        }
+        let mut history_cache: BTreeMap<String, Vec<super::history::HistoryEvent>> =
+            BTreeMap::new();
+        for (source_id, (target_id, merge_id)) in logged_merges {
+            if map.resolved.contains_key(&source_id) {
+                continue;
+            }
+            strict_folder_absent_or_other_entity(journal_root, &source_id)?;
+            if let Some(target_dir) = map.resolved.get(&target_id) {
+                if !history_cache.contains_key(target_dir) {
+                    let events = super::history::read_visible_history(journal_root, target_dir)
+                        .map_err(|error| error.to_string())?;
+                    history_cache.insert(target_dir.clone(), events);
+                }
+                let events = history_cache
+                    .get(target_dir)
+                    .expect("target history cached above");
+                if legacy_merge_was_undone(events, &source_id, &target_id, merge_id.as_deref())? {
+                    continue;
+                }
+            } else {
+                strict_folder_absent_or_other_entity(journal_root, &target_id)?;
+            }
+            edges.insert(source_id, target_id);
+        }
+        Ok(Self { edges })
     }
-    let path = super::paths::identity_path(journal_root, identity_id)
-        .map_err(|error| error.to_string())?;
-    let Ok(Some(text)) = solstone_core_journal_io::read_optional_text(&path) else {
-        return Ok(false);
+
+    /// Follow confirmed merges from `id` to its current canonical entity id.
+    /// Returns an error if the chain enters a cycle.
+    pub fn canonical_id<'a>(&'a self, id: &'a str) -> Result<&'a str, String> {
+        let mut current = id;
+        let mut visited = BTreeSet::new();
+        while let Some(next) = self.edges.get(current) {
+            if !visited.insert(current) {
+                return Err(format!(
+                    "entity merge history contains a cycle involving '{current}'"
+                ));
+            }
+            current = next.as_str();
+        }
+        Ok(current)
+    }
+
+    /// Ordered canonical pair for `(first, second)`, or `None` when both resolve
+    /// to the same entity id.
+    pub fn canonical_pair(
+        &self,
+        first: &str,
+        second: &str,
+    ) -> Result<Option<(String, String)>, String> {
+        let left = self.canonical_id(first)?;
+        let right = self.canonical_id(second)?;
+        if left == right {
+            return Ok(None);
+        }
+        Ok(Some(if left <= right {
+            (left.to_owned(), right.to_owned())
+        } else {
+            (right.to_owned(), left.to_owned())
+        }))
+    }
+
+    /// Whether `(first, second)` and `(left, right)` represent the same distinct
+    /// pair of entities after following confirmed merges.
+    pub fn pairs_match(
+        &self,
+        first: &str,
+        second: &str,
+        left: &str,
+        right: &str,
+    ) -> Result<bool, String> {
+        let Some(wanted) = self.canonical_pair(first, second)? else {
+            return Ok(false);
+        };
+        let Some(candidate) = self.canonical_pair(left, right)? else {
+            return Ok(false);
+        };
+        Ok(wanted == candidate)
+    }
+
+    /// Build a set of canonical pairs for batch refusal matching.
+    pub fn canonical_pair_set<'a>(
+        &self,
+        pairs: impl IntoIterator<Item = (&'a str, &'a str)>,
+    ) -> Result<BTreeSet<(String, String)>, String> {
+        let mut set = BTreeSet::new();
+        for (first, second) in pairs {
+            if let Some(pair) = self.canonical_pair(first, second)? {
+                set.insert(pair);
+            }
+        }
+        Ok(set)
+    }
+}
+
+fn is_valid_dir_component(value: &str) -> bool {
+    !matches!(value, "" | "." | "..") && !value.contains(['/', '\\', '\0'])
+}
+
+type ConfirmedRetiredTables = (
+    BTreeMap<String, (String, String)>,
+    BTreeSet<String>,
+    BTreeSet<String>,
+);
+
+fn read_retired_for_confirmed_merges(
+    journal_root: &Path,
+) -> Result<ConfirmedRetiredTables, String> {
+    let Some(ids) = read_retired_ids(journal_root)? else {
+        return Ok((BTreeMap::new(), BTreeSet::new(), BTreeSet::new()));
     };
-    Ok(serde_json::from_str::<Value>(&text)
-        .ok()
-        .and_then(|value| value.get("id").and_then(Value::as_str).map(str::to_owned))
-        .is_some_and(|id| !id.is_empty() && id != identity_id))
+    let mut recorded_merges = BTreeMap::new();
+    let mut retired_keys = BTreeSet::new();
+    let mut deleted_dirs = BTreeSet::new();
+    for (id, entry) in ids {
+        if id.is_empty() {
+            return Err(damaged_record_detail("empty entity id"));
+        }
+        let Some(entry) = entry.as_object() else {
+            return Err(damaged_record_detail("retired entry is not an object"));
+        };
+        let Some(state) = entry
+            .get("state")
+            .and_then(Value::as_str)
+            .filter(|value| !value.is_empty())
+        else {
+            return Err(damaged_record_detail("retired entry missing state"));
+        };
+        retired_keys.insert(id.clone());
+        match state {
+            "merged" => {
+                if entry.contains_key("seeded") {
+                    continue;
+                }
+                let Some(dir) = entry
+                    .get("dir")
+                    .and_then(Value::as_str)
+                    .filter(|value| is_valid_dir_component(value))
+                else {
+                    return Err(damaged_record_detail("merged entry missing valid dir"));
+                };
+                let Some(successor) = entry
+                    .get("successor")
+                    .and_then(Value::as_str)
+                    .filter(|value| !value.is_empty())
+                else {
+                    return Err(damaged_record_detail("merged entry missing successor"));
+                };
+                recorded_merges.insert(id, (dir.to_owned(), successor.to_owned()));
+            }
+            "deleted" => {
+                let dir = match entry.get("dir") {
+                    Some(value) => value
+                        .as_str()
+                        .filter(|value| is_valid_dir_component(value))
+                        .ok_or_else(|| damaged_record_detail("deleted entry has invalid dir"))?
+                        .to_owned(),
+                    None => {
+                        if !is_valid_dir_component(&id) {
+                            return Err(damaged_record_detail("deleted entry has invalid id"));
+                        }
+                        id
+                    }
+                };
+                deleted_dirs.insert(dir);
+            }
+            _ => {}
+        }
+    }
+    Ok((recorded_merges, retired_keys, deleted_dirs))
+}
+
+fn read_merge_log_strict(
+    journal_root: &Path,
+) -> Result<BTreeMap<String, (String, Option<String>)>, String> {
+    let (parsed, malformed) = read_merge_log_parsed(journal_root)?;
+    if let Some((line_number, _)) = malformed.first() {
+        return Err(format!(
+            "logs/entity-merges.jsonl:{line_number}: malformed merge log entry"
+        ));
+    }
+    let mut latest = BTreeMap::new();
+    for entry in parsed {
+        if entry.row.target_id.is_empty() {
+            return Err(format!(
+                "logs/entity-merges.jsonl:{}: empty target_id",
+                entry.line_number
+            ));
+        }
+        if entry.invalid_merge_id {
+            return Err(format!(
+                "logs/entity-merges.jsonl:{}: invalid merge_id",
+                entry.line_number
+            ));
+        }
+        latest.insert(
+            entry.row.source_id,
+            (entry.row.target_id, entry.row.merge_id),
+        );
+    }
+    Ok(latest)
+}
+
+fn strict_folder_absent_or_other_entity(
+    journal_root: &Path,
+    entity_id: &str,
+) -> Result<(), String> {
+    match inspect_entity_dir_owner(journal_root, entity_id)? {
+        EntityDirOwner::Absent | EntityDirOwner::OtherEntity => Ok(()),
+        EntityDirOwner::SameOrUncertain(reason) => Err(reason),
+    }
+}
+
+fn strict_history_seq(event: &super::history::HistoryEvent) -> Result<i128, String> {
+    match event.value().get("seq") {
+        Some(Value::Number(number)) => number
+            .as_i64()
+            .map(i128::from)
+            .or_else(|| number.as_u64().map(i128::from))
+            .ok_or_else(|| "history event seq must be an integer".to_owned()),
+        _ => Err("history event seq must be an integer".to_owned()),
+    }
+}
+
+fn legacy_merge_was_undone(
+    events: &[super::history::HistoryEvent],
+    source_id: &str,
+    target_id: &str,
+    merge_id: Option<&str>,
+) -> Result<bool, String> {
+    if let Some(merge_id) = merge_id {
+        let mut malformed: Option<String> = None;
+        for event in events {
+            let value = event.value();
+            if value.get("kind").and_then(Value::as_str) != Some("merge_undo") {
+                continue;
+            }
+            let Some(undo_of) = value
+                .get("operation")
+                .and_then(Value::as_object)
+                .and_then(|operation| operation.get("undo_of"))
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty())
+            else {
+                malformed.get_or_insert_with(|| {
+                    "merge_undo history event is missing a valid operation.undo_of".to_owned()
+                });
+                continue;
+            };
+            if undo_of == merge_id {
+                return Ok(true);
+            }
+        }
+        if let Some(error) = malformed {
+            return Err(error);
+        }
+        return Ok(false);
+    }
+
+    let mut latest_match: Option<(i128, bool)> = None;
+    for event in events {
+        let value = event.value();
+        let Some(kind) = value.get("kind").and_then(Value::as_str) else {
+            continue;
+        };
+        if kind != "merge" && kind != "merge_undo" {
+            continue;
+        }
+        let seq = strict_history_seq(event)?;
+        let Some(operation) = value.get("operation").and_then(Value::as_object) else {
+            return Err(format!("{kind} history event is missing operation object"));
+        };
+        let (Some(op_source), Some(op_target)) = (
+            operation
+                .get("source_id")
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty()),
+            operation
+                .get("target_id")
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty()),
+        ) else {
+            return Err(format!(
+                "{kind} history event is missing operation source_id/target_id"
+            ));
+        };
+        if op_source == source_id && op_target == target_id {
+            let is_undo = kind == "merge_undo";
+            if latest_match.is_none_or(|(prev_seq, _)| seq >= prev_seq) {
+                latest_match = Some((seq, is_undo));
+            }
+        }
+    }
+    Ok(matches!(latest_match, Some((_, true))))
 }
 
 /// One line of the merge audit log, `logs/entity-merges.jsonl`.
@@ -810,11 +1173,15 @@ pub struct MergeLogRow {
     pub ts_ms: Option<i64>,
 }
 
-/// Every line of the merge audit log, and the lines that couldn't be read as
-/// one (a caller must treat an id they mention as possibly merged). An absent
-/// log has no lines; a log that exists but can't be read is an error, never
-/// an empty log.
-pub fn read_merge_log(journal_root: &Path) -> Result<(Vec<MergeLogRow>, Vec<String>), String> {
+struct ParsedMergeLogRow {
+    line_number: usize,
+    row: MergeLogRow,
+    invalid_merge_id: bool,
+}
+
+type ParsedMergeLog = (Vec<ParsedMergeLogRow>, Vec<(usize, String)>);
+
+fn read_merge_log_parsed(journal_root: &Path) -> Result<ParsedMergeLog, String> {
     let path = contained_path(journal_root, "logs/entity-merges.jsonl")
         .map_err(|error| error.to_string())?;
     let Some(text) =
@@ -824,9 +1191,13 @@ pub fn read_merge_log(journal_root: &Path) -> Result<(Vec<MergeLogRow>, Vec<Stri
     };
     let mut rows = Vec::new();
     let mut malformed = Vec::new();
-    for line in text.lines().filter(|line| !line.trim().is_empty()) {
-        let Ok(record) = serde_json::from_str::<Value>(line) else {
-            malformed.push(line.to_owned());
+    for (index, line) in text.lines().enumerate() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        let line_number = index + 1;
+        let Ok(Value::Object(record)) = serde_json::from_str::<Value>(line) else {
+            malformed.push((line_number, line.to_owned()));
             continue;
         };
         match (
@@ -836,25 +1207,56 @@ pub fn read_merge_log(journal_root: &Path) -> Result<(Vec<MergeLogRow>, Vec<Stri
                 .filter(|id| !id.is_empty()),
             record.get("target_id").and_then(Value::as_str),
         ) {
-            (Some(source), Some(target)) => rows.push(MergeLogRow {
-                source_id: source.to_owned(),
-                source_name: record["source_display_name"].as_str().map(str::to_owned),
-                target_id: target.to_owned(),
-                merge_id: record["merge_id"].as_str().map(str::to_owned),
-                suggestion_id: record["suggestion_id"].as_str().map(str::to_owned),
-                source_facet_ids: record["source_facet_ids"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_str)
-                    .map(str::to_owned)
-                    .collect(),
-                ts_ms: record.get("ts").and_then(Value::as_i64),
-            }),
-            _ => malformed.push(line.to_owned()),
+            (Some(source), Some(target)) => {
+                let (merge_id, invalid_merge_id) = match record.get("merge_id") {
+                    None | Some(Value::Null) => (None, false),
+                    Some(Value::String(value)) if !value.is_empty() => (Some(value.clone()), false),
+                    Some(Value::String(value)) => (Some(value.clone()), true),
+                    Some(_) => (None, true),
+                };
+                rows.push(ParsedMergeLogRow {
+                    line_number,
+                    row: MergeLogRow {
+                        source_id: source.to_owned(),
+                        source_name: record
+                            .get("source_display_name")
+                            .and_then(Value::as_str)
+                            .map(str::to_owned),
+                        target_id: target.to_owned(),
+                        merge_id,
+                        suggestion_id: record
+                            .get("suggestion_id")
+                            .and_then(Value::as_str)
+                            .map(str::to_owned),
+                        source_facet_ids: record
+                            .get("source_facet_ids")
+                            .and_then(Value::as_array)
+                            .into_iter()
+                            .flatten()
+                            .filter_map(Value::as_str)
+                            .map(str::to_owned)
+                            .collect(),
+                        ts_ms: record.get("ts").and_then(Value::as_i64),
+                    },
+                    invalid_merge_id,
+                });
+            }
+            _ => malformed.push((line_number, line.to_owned())),
         }
     }
     Ok((rows, malformed))
+}
+
+/// Every line of the merge audit log, and the lines that couldn't be read as
+/// one (a caller must treat an id they mention as possibly merged). An absent
+/// log has no lines; a log that exists but can't be read is an error, never
+/// an empty log.
+pub fn read_merge_log(journal_root: &Path) -> Result<(Vec<MergeLogRow>, Vec<String>), String> {
+    let (parsed, malformed) = read_merge_log_parsed(journal_root)?;
+    Ok((
+        parsed.into_iter().map(|entry| entry.row).collect(),
+        malformed.into_iter().map(|(_, line)| line).collect(),
+    ))
 }
 
 /// Whether the record exists but can't be used; the detail is owner-readable.
@@ -1317,5 +1719,364 @@ mod tests {
         assert!(!restored.contains("trashed_p"));
         assert!(!restored.contains("trashed_p_dir"));
         fs::remove_dir_all(root).unwrap();
+    }
+
+    fn write_history_event(root: &Path, entity_dir: &str, filename: &str, body: &str) {
+        let events = root
+            .join("entities")
+            .join(entity_dir)
+            .join("history/events");
+        fs::create_dir_all(&events).unwrap();
+        fs::write(events.join(filename), body).unwrap();
+    }
+
+    #[test]
+    fn confirmed_merges_handles_directions_chains_blocked_deleted_restored_and_namesakes() {
+        let root = journal();
+        person(&root, "alex_chen_lee", "Alex Chen Lee");
+        person(&root, "alex_smith", "Alex Smith");
+        person(&root, "alex_chen_2", "Alex Chen"); // Unrelated namesake
+        live(
+            &root,
+            "blocked_surv",
+            r#"{"id":"blocked_surv","name":"Blocked Survivor","type":"Person","blocked":true}"#,
+        );
+        live(
+            &root,
+            "blocked_live_src",
+            r#"{"id":"blocked_live_src","name":"Blocked Live","type":"Person","blocked":true}"#,
+        );
+        record(
+            &root,
+            r#"{"ids":{
+                "alex_c":{"state":"merged","dir":"alex_c","successor":"alex_chen"},
+                "alex_chen":{"state":"merged","dir":"alex_chen","successor":"alex_chen_lee"},
+                "alex":{"state":"merged","dir":"alex","successor":"alex_smith"},
+                "prior_blocked":{"state":"merged","dir":"prior_blocked","successor":"blocked_surv"},
+                "blocked_live_src":{"state":"merged","dir":"blocked_live_src","successor":"alex_chen_lee"},
+                "del_src":{"state":"deleted","dir":"del_src"},
+                "restored_del":{"state":"deleted","dir":"restored_del"},
+                "merged_into_del":{"state":"merged","dir":"merged_into_del","successor":"del_surv"},
+                "del_surv":{"state":"deleted","dir":"del_surv"}
+            }}"#,
+        );
+        // Deleted record overrides older log line for del_src.
+        log(&root, &[("del_src", "alex_chen_lee")]);
+        // restored_del came back from Trash as live.
+        person(&root, "restored_del", "Restored Deleted");
+
+        let merges = super::ConfirmedMerges::load(&root).unwrap();
+        // Either side, reversed pair, both sides merged, multi-hop.
+        assert!(
+            merges
+                .pairs_match("alex_chen_lee", "alex_smith", "alex_c", "alex")
+                .unwrap()
+        );
+        assert!(
+            merges
+                .pairs_match("alex_smith", "alex_chen_lee", "alex", "alex_chen")
+                .unwrap()
+        );
+        assert_eq!(
+            merges.canonical_pair("alex_c", "alex_chen_lee").unwrap(),
+            None
+        );
+        // Blocked survivor still receives carried refusal; blocked live source is NOT merged away.
+        assert!(
+            merges
+                .pairs_match("blocked_surv", "alex_smith", "prior_blocked", "alex")
+                .unwrap()
+        );
+        assert_eq!(
+            merges.canonical_id("blocked_live_src").unwrap(),
+            "blocked_live_src"
+        );
+        assert!(
+            !merges
+                .pairs_match("alex_chen_lee", "alex_smith", "blocked_live_src", "alex")
+                .unwrap()
+        );
+        // Deleted source and deleted+restored source keep their own ids.
+        assert_eq!(merges.canonical_id("del_src").unwrap(), "del_src");
+        assert!(
+            !merges
+                .pairs_match("alex_chen_lee", "alex_smith", "del_src", "alex")
+                .unwrap()
+        );
+        assert_eq!(merges.canonical_id("restored_del").unwrap(), "restored_del");
+        // Survivor deleted then restored from Trash still inherits prior merged source.
+        assert!(
+            merges
+                .pairs_match("del_surv", "alex_smith", "merged_into_del", "alex")
+                .unwrap()
+        );
+        person(&root, "del_surv", "Restored Survivor");
+        let after_restore = super::ConfirmedMerges::load(&root).unwrap();
+        assert!(
+            after_restore
+                .pairs_match("del_surv", "alex_smith", "merged_into_del", "alex")
+                .unwrap()
+        );
+        // Unrelated namesake does NOT inherit refusal.
+        assert!(
+            !merges
+                .pairs_match("alex_chen_2", "alex_smith", "alex_chen", "alex")
+                .unwrap()
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn confirmed_merges_fails_closed_on_cycles_and_damaged_history() {
+        // Cycles: touching cycle fails closed; unrelated dead cycle does not break valid pair;
+        // live-first loop (live_a -> b in log, then b -> live_a) is NOT a cycle.
+        {
+            let root = journal();
+            person(&root, "alex_chen_lee", "Alex Chen Lee");
+            person(&root, "alex", "Alex");
+            person(&root, "live_a", "Live A");
+            log(
+                &root,
+                &[
+                    ("alex_chen", "alex_chen_lee"),
+                    ("cyc_a", "cyc_b"),
+                    ("cyc_b", "cyc_a"),
+                    ("self_loop", "self_loop"),
+                    ("live_a", "old_b"),
+                    ("old_b", "live_a"),
+                ],
+            );
+            let merges = super::ConfirmedMerges::load(&root).unwrap();
+            assert!(
+                merges
+                    .pairs_match("alex_chen_lee", "alex", "alex_chen", "alex")
+                    .unwrap()
+            );
+            assert!(merges.canonical_id("cyc_a").is_err());
+            assert!(merges.canonical_id("self_loop").is_err());
+            assert!(
+                merges
+                    .pairs_match("cyc_a", "alex", "alex_chen_lee", "alex")
+                    .is_err()
+            );
+            assert_eq!(merges.canonical_id("old_b").unwrap(), "live_a");
+            assert_eq!(merges.canonical_id("live_a").unwrap(), "live_a");
+            fs::remove_dir_all(root).unwrap();
+        }
+
+        // Pending health/entity-merge-recovery fails closed.
+        {
+            let root = journal();
+            fs::create_dir_all(root.join("health/entity-merge-recovery")).unwrap();
+            assert!(super::ConfirmedMerges::load(&root).is_err());
+            fs::remove_dir_all(root).unwrap();
+        }
+
+        // Damaged retired.json cases.
+        for bad_retired in [
+            "{not json",
+            "[]",
+            r#"{"other":1}"#,
+            r#"{"ids":{"":{"state":"deleted","dir":"x"}}}"#,
+            r#"{"ids":{"a":"not-object"}}"#,
+            r#"{"ids":{"a":{"dir":"a"}}}"#,
+            r#"{"ids":{"a":{"state":"merged","dir":"a"}}}"#,
+            r#"{"ids":{"a":{"state":"merged","successor":"b"}}}"#,
+            r#"{"ids":{"a":{"state":"merged","dir":"../a","successor":"b"}}}"#,
+            r#"{"ids":{"a":{"state":"deleted","dir":"../a"}}}"#,
+            r#"{"ids":{"../a":{"state":"deleted"}}}"#,
+            r#"{"ids":{"a":{"state":"deleted","dir":""}}}"#,
+        ] {
+            let root = journal();
+            record(&root, bad_retired);
+            assert!(
+                super::ConfirmedMerges::load(&root).is_err(),
+                "expected error for retired.json={bad_retired}"
+            );
+            fs::remove_dir_all(root).unwrap();
+        }
+
+        // Damaged logs/entity-merges.jsonl cases.
+        for bad_log in [
+            "{broken\n",
+            "\"not-object\"\n",
+            "{\"source_id\":\"\",\"target_id\":\"b\"}\n",
+            "{\"source_id\":\"a\",\"target_id\":\"\"}\n",
+            "{\"source_id\":\"a\",\"target_id\":\"b\",\"merge_id\":\"\"}\n",
+            "{\"source_id\":\"a\",\"target_id\":\"b\",\"merge_id\":42}\n",
+        ] {
+            let root = journal();
+            fs::create_dir_all(root.join("logs")).unwrap();
+            fs::write(root.join("logs/entity-merges.jsonl"), bad_log).unwrap();
+            assert!(
+                super::ConfirmedMerges::load(&root).is_err(),
+                "expected error for log={bad_log}"
+            );
+            // Damaged legacy merge log must NOT disable normal unrelated identity actions.
+            crate::save_entity_identity(
+                &root,
+                "unrelated",
+                &serde_json::json!({"id":"unrelated","name":"Unrelated Person","type":"Person"}),
+                None,
+            )
+            .unwrap();
+            assert!(
+                crate::read_identity_map(&root)
+                    .unwrap()
+                    .resolved
+                    .contains_key("unrelated")
+            );
+            fs::remove_dir_all(root).unwrap();
+        }
+
+        // Lingering merged dir while source not live; corrupt source entity.json; corrupt legacy target.
+        {
+            let root = journal();
+            person(&root, "target", "Target");
+            record(
+                &root,
+                r#"{"ids":{"src":{"state":"merged","dir":"src_dir","successor":"target"}}}"#,
+            );
+            live(&root, "src_dir", "{broken");
+            assert!(super::ConfirmedMerges::load(&root).is_err());
+            fs::remove_dir_all(root).unwrap();
+        }
+        {
+            let root = journal();
+            person(&root, "target", "Target");
+            log(&root, &[("src", "target")]);
+            live(&root, "src", "{broken");
+            assert!(super::ConfirmedMerges::load(&root).is_err());
+            fs::remove_dir_all(root).unwrap();
+        }
+        {
+            let root = journal();
+            log(&root, &[("src", "corrupt_target")]);
+            live(&root, "corrupt_target", "{broken");
+            assert!(super::ConfirmedMerges::load(&root).is_err());
+            fs::remove_dir_all(root).unwrap();
+        }
+    }
+
+    #[test]
+    fn confirmed_merges_handles_legacy_undo_states_seeded_and_query_cost() {
+        use super::super::test_counters::test_instrumentation as counters;
+
+        // Fast path: no merges -> zero entities/ dir listings and zero history reads.
+        {
+            let root = journal();
+            person(&root, "alex", "Alex");
+            counters::reset_test_counters();
+            let merges = super::ConfirmedMerges::load(&root).unwrap();
+            assert_eq!(merges.canonical_id("alex").unwrap(), "alex");
+            assert_eq!(counters::entities_dir_listing_count(), 0);
+            assert_eq!(counters::total_visible_history_read_count(), 0);
+            fs::remove_dir_all(root).unwrap();
+        }
+
+        // Legacy undo states A/B/C/D + seeded + single-pass query cost.
+        {
+            let root = journal();
+            person(&root, "target", "Target");
+            person(&root, "state_a", "State A"); // State A: undone & restored live
+            fs::create_dir_all(root.join("logs")).unwrap();
+            fs::write(
+                root.join("logs/entity-merges.jsonl"),
+                concat!(
+                    "{\"source_id\":\"state_a\",\"target_id\":\"target\",\"merge_id\":\"em_a\"}\n",
+                    "{\"source_id\":\"state_b\",\"target_id\":\"target\",\"merge_id\":\"em_b\"}\n",
+                    "{\"source_id\":\"state_c\",\"target_id\":\"target\",\"merge_id\":\"em_c\"}\n",
+                    "{\"source_id\":\"state_d\",\"target_id\":\"target\",\"merge_id\":\"em_d1\"}\n",
+                    "{\"source_id\":\"state_d\",\"target_id\":\"target\",\"merge_id\":\"em_d2\"}\n",
+                    "{\"source_id\":\"no_mid_undone\",\"target_id\":\"target\"}\n",
+                    "{\"source_id\":\"seeded_src\",\"target_id\":\"target\",\"merge_id\":\"em_seed\"}\n",
+                    "{\"source_id\":\"confirmed_legacy\",\"target_id\":\"target\",\"merge_id\":\"em_ok\"}\n",
+                ),
+            )
+            .unwrap();
+            record(
+                &root,
+                r#"{"ids":{
+                    "state_c":{"state":"deleted","dir":"state_c"},
+                    "seeded_src":{"state":"merged","dir":"seeded_src","successor":"target","merge_id":"em_seed","seeded":true}
+                }}"#,
+            );
+            write_history_event(
+                &root,
+                "target",
+                "00000000000000000001-vh_a.json",
+                r#"{"seq":1,"kind":"merge_undo","operation":{"source_id":"state_b","target_id":"target","undo_of":"em_b"}}"#,
+            );
+            write_history_event(
+                &root,
+                "target",
+                "00000000000000000002-vh_b.json",
+                r#"{"seq":2,"kind":"merge_undo","operation":{"source_id":"state_d","target_id":"target","undo_of":"em_d1"}}"#,
+            );
+            write_history_event(
+                &root,
+                "target",
+                "00000000000000000003-vh_c.json",
+                r#"{"seq":3,"kind":"merge","operation":{"source_id":"no_mid_undone","target_id":"target"}}"#,
+            );
+            write_history_event(
+                &root,
+                "target",
+                "00000000000000000004-vh_d.json",
+                r#"{"seq":4,"kind":"merge_undo","operation":{"source_id":"no_mid_undone","target_id":"target","undo_of":"em_legacy"}}"#,
+            );
+
+            counters::reset_test_counters();
+            let merges = super::ConfirmedMerges::load(&root).unwrap();
+            assert_eq!(counters::entities_dir_listing_count(), 1);
+            assert_eq!(counters::visible_history_read_count("target"), 1);
+
+            // A/B/C/no_mid_undone/seeded do NOT resolve to target.
+            assert_eq!(merges.canonical_id("state_a").unwrap(), "state_a");
+            assert_eq!(merges.canonical_id("state_b").unwrap(), "state_b");
+            assert_eq!(merges.canonical_id("state_c").unwrap(), "state_c");
+            assert_eq!(
+                merges.canonical_id("no_mid_undone").unwrap(),
+                "no_mid_undone"
+            );
+            assert_eq!(merges.canonical_id("seeded_src").unwrap(), "seeded_src");
+            // D (re-merged after undo) and confirmed_legacy DO resolve to target.
+            assert_eq!(merges.canonical_id("state_d").unwrap(), "target");
+            assert_eq!(merges.canonical_id("confirmed_legacy").unwrap(), "target");
+            fs::remove_dir_all(root).unwrap();
+        }
+
+        // Malformed merge_undo (missing/empty undo_of) and boolean seq fail closed.
+        {
+            let root = journal();
+            person(&root, "target", "Target");
+            fs::create_dir_all(root.join("logs")).unwrap();
+            fs::write(
+                root.join("logs/entity-merges.jsonl"),
+                "{\"source_id\":\"src\",\"target_id\":\"target\",\"merge_id\":\"em_1\"}\n",
+            )
+            .unwrap();
+            write_history_event(
+                &root,
+                "target",
+                "00000000000000000001-vh_bad.json",
+                r#"{"seq":1,"kind":"merge_undo","operation":{"source_id":"src","target_id":"target","undo_of":""}}"#,
+            );
+            assert!(super::ConfirmedMerges::load(&root).is_err());
+            fs::remove_dir_all(root).unwrap();
+        }
+        {
+            let root = journal();
+            person(&root, "target", "Target");
+            log(&root, &[("src", "target")]);
+            write_history_event(
+                &root,
+                "target",
+                "00000000000000000001-vh_bool.json",
+                r#"{"seq":true,"kind":"merge_undo","operation":{"source_id":"src","target_id":"target"}}"#,
+            );
+            assert!(super::ConfirmedMerges::load(&root).is_err());
+            fs::remove_dir_all(root).unwrap();
+        }
     }
 }

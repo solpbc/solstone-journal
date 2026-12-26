@@ -55,12 +55,20 @@ pub async fn list_suggestions(
         Ok(lock) => lock,
         Err(error) => return refusal("storage_error", error, StatusCode::INTERNAL_SERVER_ERROR),
     };
-    let records = match list_records(&journal) {
+    let mut records = match list_records(&journal) {
         Ok(recs) => recs,
         Err(err) => {
             return refusal("storage_error", err, StatusCode::INTERNAL_SERVER_ERROR);
         }
     };
+
+    for rec in &mut records {
+        if let Err(error) = reconcile_pending_effect(&journal, rec) {
+            return refusal("storage_error", error, StatusCode::INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    let staleness = same_person::StalenessContext::from_records(&journal, &records);
 
     let status_filter: Option<BTreeSet<String>> = params.status.as_deref().and_then(|s| {
         let set: BTreeSet<String> = s
@@ -77,17 +85,14 @@ pub async fn list_suggestions(
     let mut cards = Vec::new();
     let mut total_matching = Vec::new();
 
-    for mut rec in records {
-        if let Err(error) = reconcile_pending_effect(&journal, &mut rec) {
-            return refusal("storage_error", error, StatusCode::INTERNAL_SERVER_ERROR);
-        }
+    for (index, rec) in records.iter().enumerate() {
         if let Some(agent) = &params.agent
             && &rec.source != agent
         {
             continue;
         }
 
-        let proj_status = effective_status(&journal, &rec);
+        let proj_status = effective_status_with(&journal, rec, Some(&staleness));
 
         if let Some(filter) = &status_filter
             && !filter.contains(proj_status)
@@ -103,7 +108,7 @@ pub async fn list_suggestions(
             }
         }
 
-        total_matching.push(rec);
+        total_matching.push(index);
     }
 
     let limit = params.limit.unwrap_or(50).clamp(1, 100);
@@ -114,19 +119,23 @@ pub async fn list_suggestions(
         &total_matching[..]
     };
 
-    for rec in page {
-        cards.push(project_card(&journal, rec));
+    for &index in page {
+        cards.push(project_card_with(
+            &journal,
+            &records[index],
+            Some(&staleness),
+        ));
     }
 
     let next_cursor = if has_more {
-        let last = total_matching[limit - 1].clone();
+        let last = &records[total_matching[limit - 1]];
         Value::String(encode_cursor(&last.created_at, &last.id))
     } else {
         Value::Null
     };
 
-    // Enumerate agents
-    let agents = list_agents_summary(&journal);
+    // Enumerate agents using the records and staleness context already in hand.
+    let agents = list_agents_summary_with(&journal, &records, Some(&staleness));
 
     Json(json!({
         "items": cards,
@@ -467,9 +476,13 @@ pub async fn accept_suggestion(
             record.value.clone()
         };
 
-        if is_record_stale(&journal, &record) {
-            let mut card = project_card(&journal, &record);
-            card["status"] = Value::String("stale".to_string());
+        let stale = if record.kind == "same_person" {
+            same_person::staleness(&journal, &record, None)
+        } else {
+            is_record_stale(&journal, &record).then_some("changed")
+        };
+        if let Some(reason) = stale {
+            let card = project_card_with_status(&journal, &record, "stale", Some(reason));
             return (
                 StatusCode::CONFLICT,
                 Json(json!({
@@ -1302,8 +1315,37 @@ pub async fn set_connection_suggestions(
 }
 
 pub fn project_card(journal_root: &Path, record: &SuggestionRecord) -> Value {
-    let status = effective_status(journal_root, record);
+    project_card_with(journal_root, record, None)
+}
 
+fn project_card_with(
+    journal_root: &Path,
+    record: &SuggestionRecord,
+    context: Option<&same_person::StalenessContext>,
+) -> Value {
+    let (status, precomputed_reason) = if record.status == "pending"
+        && (record.receipt.is_some() || find_existing_effect(journal_root, record).is_some())
+    {
+        ("accepted", None)
+    } else if record.status == "pending" && record.kind == "same_person" {
+        match same_person::staleness(journal_root, record, context) {
+            Some(reason) => ("stale", Some(reason)),
+            None => ("pending", None),
+        }
+    } else if record.status == "pending" && is_record_stale_with(journal_root, record, context) {
+        ("stale", None)
+    } else {
+        (record.status.as_str(), None)
+    };
+    project_card_with_status(journal_root, record, status, precomputed_reason)
+}
+
+fn project_card_with_status(
+    journal_root: &Path,
+    record: &SuggestionRecord,
+    status: &str,
+    precomputed_stale_reason: Option<&'static str>,
+) -> Value {
     let can_undo = compute_can_undo(journal_root, record);
     let editable = matches!(status, "pending" | "stale")
         && matches!(record.kind.as_str(), "what_happened" | "name");
@@ -1381,7 +1423,9 @@ pub fn project_card(journal_root: &Path, record: &SuggestionRecord) -> Value {
     });
 
     if record.kind == "same_person" && status == "stale" {
-        card["stale_reason"] = json!(same_person::stale_reason(journal_root, record));
+        let reason = precomputed_stale_reason
+            .unwrap_or_else(|| same_person::stale_reason_with(journal_root, record, None));
+        card["stale_reason"] = json!(reason);
     }
     if let Some(asked) = record.asked {
         card["asked"] = Value::Bool(asked);
@@ -1536,11 +1580,19 @@ fn compute_can_undo(journal_root: &Path, record: &SuggestionRecord) -> bool {
 }
 
 pub(crate) fn effective_status<'a>(journal_root: &Path, record: &'a SuggestionRecord) -> &'a str {
+    effective_status_with(journal_root, record, None)
+}
+
+pub(crate) fn effective_status_with<'a>(
+    journal_root: &Path,
+    record: &'a SuggestionRecord,
+    context: Option<&same_person::StalenessContext>,
+) -> &'a str {
     if record.status == "pending"
         && (record.receipt.is_some() || find_existing_effect(journal_root, record).is_some())
     {
         "accepted"
-    } else if record.status == "pending" && is_record_stale(journal_root, record) {
+    } else if record.status == "pending" && is_record_stale_with(journal_root, record, context) {
         "stale"
     } else {
         &record.status
@@ -1548,8 +1600,16 @@ pub(crate) fn effective_status<'a>(journal_root: &Path, record: &'a SuggestionRe
 }
 
 pub fn is_record_stale(journal_root: &Path, record: &SuggestionRecord) -> bool {
+    is_record_stale_with(journal_root, record, None)
+}
+
+fn is_record_stale_with(
+    journal_root: &Path,
+    record: &SuggestionRecord,
+    context: Option<&same_person::StalenessContext>,
+) -> bool {
     match record.kind.as_str() {
-        "same_person" => same_person::is_stale(journal_root, record),
+        "same_person" => same_person::is_stale_with(journal_root, record, context),
         "recording" | "what_happened" => {
             let facet = record
                 .target
@@ -1883,9 +1943,12 @@ fn find_activities_spanning_segment(
         .collect()
 }
 
-fn list_agents_summary(journal_root: &Path) -> Vec<Value> {
+fn list_agents_summary_with(
+    journal_root: &Path,
+    records: &[SuggestionRecord],
+    context: Option<&same_person::StalenessContext>,
+) -> Vec<Value> {
     let settings = read_settings(journal_root).unwrap_or_default();
-    let records = list_records(journal_root).unwrap_or_default();
     let active = active_agent_labels(journal_root);
     let mut labels = active.clone();
     let mut pending_by_source: BTreeMap<String, usize> = BTreeMap::new();
@@ -1897,7 +1960,7 @@ fn list_agents_summary(journal_root: &Path) -> Vec<Value> {
                 .cloned()
                 .unwrap_or_else(|| rec.label.clone())
         });
-        if effective_status(journal_root, &rec) == "pending" {
+        if effective_status_with(journal_root, rec, context) == "pending" {
             *pending_by_source.entry(rec.source.clone()).or_insert(0) += 1;
         }
     }

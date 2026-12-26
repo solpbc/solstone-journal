@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use jiff::Timestamp;
 use serde_json::Value;
-use solstone_core_entity::{EntityTrustLockError, hold_entity_trust_lock};
+use solstone_core_entity::{ConfirmedMerges, EntityTrustLockError, hold_entity_trust_lock};
 use solstone_core_journal_io::durability::{ArtifactId, read_jsonl_durable};
 use solstone_core_journal_io::{
     AtomicWriteError, AtomicWriteOptions, LockError, LockOptions, ReadError, hold_lock,
@@ -36,6 +36,8 @@ pub enum SpeakerReviewCandidateError {
     InvalidRow(&'static str),
     #[error("speaker keep-separate read failed: {0}")]
     KeepSeparate(#[from] crate::keep_separate::KeepSeparateError),
+    #[error("speaker review merge history failed: {0}")]
+    MergeHistory(String),
     #[error("{0}")]
     Cancelled(String),
 }
@@ -86,11 +88,51 @@ pub fn record_name_variant_candidate_checked(
     let path = review_candidates_path(journal_root);
     create_parent(&path)?;
     let _lock = hold_lock(&path, LockOptions::default())?;
+    let merges =
+        ConfirmedMerges::load(journal_root).map_err(SpeakerReviewCandidateError::MergeHistory)?;
+    let _ = merges
+        .canonical_pair(&candidate.source_id, &candidate.target_id)
+        .map_err(SpeakerReviewCandidateError::MergeHistory)?;
     let mut rows = load_candidates(journal_root)?;
     if rows.iter().any(|row| !row.is_object()) {
         return Err(SpeakerReviewCandidateError::InvalidRow(
             "expected JSON objects",
         ));
+    }
+    let literal_terminal = find_candidate(&mut rows, &candidate.source_id, &candidate.target_id)
+        .is_some_and(|existing| {
+            matches!(
+                existing.get("status").and_then(Value::as_str),
+                Some("accepted" | "dismissed")
+            )
+        });
+    if !literal_terminal {
+        let mut cycle_error: Option<String> = None;
+        for row in &rows {
+            if row.get("status").and_then(Value::as_str) != Some("dismissed") {
+                continue;
+            }
+            let (Some(source), Some(target)) = (
+                row.get("source_id")
+                    .and_then(Value::as_str)
+                    .filter(|value| !value.is_empty()),
+                row.get("target_id")
+                    .and_then(Value::as_str)
+                    .filter(|value| !value.is_empty()),
+            ) else {
+                continue;
+            };
+            match merges.pairs_match(&candidate.source_id, &candidate.target_id, source, target) {
+                Ok(true) => return Ok((row.clone(), false, false)),
+                Ok(false) => {}
+                Err(error) => {
+                    cycle_error.get_or_insert(error);
+                }
+            }
+        }
+        if let Some(error) = cycle_error {
+            return Err(SpeakerReviewCandidateError::MergeHistory(error));
+        }
     }
     let existing = find_candidate(&mut rows, &candidate.source_id, &candidate.target_id);
     let created = existing.is_none();
@@ -108,17 +150,33 @@ pub fn record_name_variant_candidate_checked(
         .ok_or(SpeakerReviewCandidateError::InvalidRow(
             "detection count overflow",
         ))?;
-    let suppressed_now = crate::keep_separate::find_assertion(
-        journal_root,
-        &candidate.source_id,
-        &candidate.target_id,
-    )?
-    .is_some_and(|assertion| {
-        assertion
-            .sources
-            .iter()
-            .any(|source| count <= source.detection_count)
-    });
+    let mut suppressed_now = false;
+    let mut assertion_cycle_error: Option<String> = None;
+    for assertion in crate::keep_separate::fold_assertions(journal_root)?.into_values() {
+        match merges.pairs_match(
+            &candidate.source_id,
+            &candidate.target_id,
+            &assertion.entity_id_a,
+            &assertion.entity_id_b,
+        ) {
+            Ok(true) => {
+                if assertion
+                    .sources
+                    .iter()
+                    .any(|source| count <= source.detection_count)
+                {
+                    suppressed_now = true;
+                }
+            }
+            Ok(false) => {}
+            Err(error) => {
+                assertion_cycle_error.get_or_insert(error);
+            }
+        }
+    }
+    if !suppressed_now && let Some(error) = assertion_cycle_error {
+        return Err(SpeakerReviewCandidateError::MergeHistory(error));
+    }
     let now = now_iso();
     evidence.extend(serde_json::json!({
         "basis": "speaker-name-variant",
@@ -567,5 +625,165 @@ mod tests {
         assert!(remaining.iter().any(|row| {
             row["source_id"] == "erin" && row["target_id"] == "frank" && row["status"] == "open"
         }));
+    }
+
+    #[test]
+    fn confirmed_merge_carries_dismissed_and_keep_separate_watermark_while_phase_stays_literal() {
+        use solstone_core_entity::{
+            EncoderIdentity, EntityMergeOptions, commit_entity_merge, save_entity_identity,
+        };
+        let encoder = EncoderIdentity {
+            id: "unresolved".into(),
+            sha256: "0".repeat(64),
+            width: 256,
+        };
+        let survivor_detection = crate::name_variant_scan::NameVariantCandidate {
+            source_id: "alex".into(),
+            source_label: "Alex".into(),
+            target_id: "alex_chen_lee".into(),
+            target_label: "Alex Chen Lee".into(),
+            similarity: 0.97,
+            readiness: "ready".into(),
+        };
+
+        let seed_trio = |root: &Path| {
+            for (id, name) in [
+                ("alex_chen", "Alex Chen"),
+                ("alex_chen_lee", "Alex Chen Lee"),
+                ("alex", "Alex"),
+            ] {
+                save_entity_identity(
+                    root,
+                    id,
+                    &json!({"id":id,"name":name,"type":"Person"}),
+                    None,
+                )
+                .unwrap();
+            }
+        };
+        let merge_alex = |root: &Path| {
+            commit_entity_merge(
+                root,
+                "alex_chen",
+                "alex_chen_lee",
+                EntityMergeOptions {
+                    keep_source_as_aka: true,
+                },
+                &encoder,
+            )
+            .unwrap();
+        };
+
+        // 1. Carried dismissal blocks new row AND leaves pre-existing open row untouched on disk.
+        let journal = tempfile::tempdir().unwrap();
+        seed_trio(journal.path());
+        record_name_variant_candidate(
+            journal.path(),
+            &crate::name_variant_scan::NameVariantCandidate {
+                source_id: "alex".into(),
+                source_label: "Alex".into(),
+                target_id: "alex_chen".into(),
+                target_label: "Alex Chen".into(),
+                similarity: 0.97,
+                readiness: "ready".into(),
+            },
+        )
+        .unwrap();
+        dismiss_candidate(journal.path(), "alex", "alex_chen").unwrap();
+        // Pre-existing open survivor row.
+        let (open_before, created, _) =
+            record_name_variant_candidate(journal.path(), &survivor_detection).unwrap();
+        assert!(created && open_before["status"] == "open");
+        merge_alex(journal.path());
+        let file_before = fs::read(review_candidates_path(journal.path())).unwrap();
+        let (returned, created, suppressed) =
+            record_name_variant_candidate(journal.path(), &survivor_detection).unwrap();
+        assert!(!created && !suppressed && returned["status"] == "dismissed");
+        assert_eq!(
+            fs::read(review_candidates_path(journal.path())).unwrap(),
+            file_before,
+            "pre-existing open row must not be reopened or refreshed"
+        );
+        // Remove the pre-existing open row and verify no new open row is created either.
+        assert_eq!(
+            remove_open_candidates_for_entity(journal.path(), "alex_chen_lee").unwrap(),
+            1
+        );
+        let file_after_prune = fs::read(review_candidates_path(journal.path())).unwrap();
+        let (returned2, created2, suppressed2) =
+            record_name_variant_candidate(journal.path(), &survivor_detection).unwrap();
+        assert!(!created2 && !suppressed2 && returned2["status"] == "dismissed");
+        assert_eq!(
+            fs::read(review_candidates_path(journal.path())).unwrap(),
+            file_after_prune
+        );
+
+        // 2. Carried keep-separate watermark suppresses detection 1 and re-opens on detection 2.
+        let ks_journal = tempfile::tempdir().unwrap();
+        seed_trio(ks_journal.path());
+        crate::keep_separate::record_keep_separate_assertion(
+            ks_journal.path(),
+            "alex_chen",
+            "alex",
+            "review",
+            Some("op_other"),
+            1,
+        )
+        .unwrap();
+        merge_alex(ks_journal.path());
+        let (first, created, suppressed) =
+            record_name_variant_candidate(ks_journal.path(), &survivor_detection).unwrap();
+        assert!(created && suppressed && first["status"] == "suppressed");
+        let (second, created, suppressed) =
+            record_name_variant_candidate(ks_journal.path(), &survivor_detection).unwrap();
+        assert!(!created && !suppressed && second["status"] == "open");
+        // phase_keep_separate and undo remove_operation_sources stay strictly literal.
+        let phase = crate::identify_forward_phases::phase_keep_separate(
+            ks_journal.path(),
+            "op_new",
+            &[crate::identify_forward_phases::KeepSeparatePhaseEntry {
+                pair_key: crate::keep_separate::pair_key("alex_chen_lee", "alex"),
+                entity_id_a: "alex".into(),
+                entity_id_b: "alex_chen_lee".into(),
+                source_kind: "review".into(),
+                detection_count_used: 3,
+            }],
+        )
+        .unwrap();
+        assert_eq!(phase.fields["recorded_count"], 1);
+        let removed = crate::keep_separate::remove_operation_sources(
+            ks_journal.path(),
+            "op_new",
+            &[crate::keep_separate::pair_key("alex_chen_lee", "alex")],
+        )
+        .unwrap();
+        assert_eq!(removed, 1);
+        // op_other's assertion on (alex_chen, alex) must remain completely intact!
+        assert!(
+            crate::keep_separate::find_assertion(ks_journal.path(), "alex_chen", "alex")
+                .unwrap()
+                .is_some()
+        );
+
+        // 3. Cycle on stored dismissal fails closed with MergeHistory.
+        fs::create_dir_all(ks_journal.path().join("logs")).unwrap();
+        fs::write(
+            ks_journal.path().join("logs/entity-merges.jsonl"),
+            "{\"source_id\":\"cyc_a\",\"target_id\":\"cyc_b\"}\n{\"source_id\":\"cyc_b\",\"target_id\":\"cyc_a\"}\n",
+        )
+        .unwrap();
+        crate::keep_separate::record_keep_separate_assertion(
+            ks_journal.path(),
+            "cyc_a",
+            "alex",
+            "review",
+            None,
+            1,
+        )
+        .unwrap();
+        assert!(matches!(
+            record_name_variant_candidate(ks_journal.path(), &survivor_detection),
+            Err(SpeakerReviewCandidateError::MergeHistory(_))
+        ));
     }
 }

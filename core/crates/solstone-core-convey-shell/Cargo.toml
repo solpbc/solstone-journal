@@ -388,6 +388,7 @@ rcgen.workspace = true
 rustls.workspace = true
 sha2.workspace = true
 solstone-core-local = { workspace = true, features = ["test-hooks"] }
+solstone-core-sol-client.workspace = true
 spl-transport.workspace = true
 solstone-core-system = { workspace = true, features = ["test-hooks"] }
 solstone-core-entity = { workspace = true, features = ["test-hooks"] }

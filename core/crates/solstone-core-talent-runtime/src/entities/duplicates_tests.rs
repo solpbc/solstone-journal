@@ -452,3 +452,155 @@ fn person_forms_with_incomplete_links_keep_existing_email_suggestions() {
     assert_eq!(record_duplicate_candidates(root, DAY).unwrap().recorded, 1);
     assert_eq!(rows(root)[0]["evidence"]["basis"], SAME_EMAIL);
 }
+
+#[test]
+fn duplicate_discovery_carries_refusals_across_merges_with_bounded_history_reads() {
+    use solstone_core_entity::test_instrumentation as counters;
+    use solstone_core_entity::{
+        EncoderIdentity, EntityMergeOptions, commit_entity_merge, dismiss_merge_candidate,
+        record_merge_candidate,
+    };
+    use solstone_core_speaker_resolve::{
+        keep_separate::record_keep_separate_assertion,
+        name_variant_scan::NameVariantCandidate,
+        speaker_review_candidates::{dismiss_candidate, record_name_variant_candidate},
+    };
+    let encoder = EncoderIdentity {
+        id: "unresolved".into(),
+        sha256: "0".repeat(64),
+        width: 256,
+    };
+
+    for source in ["entity", "speaker", "keep_separate"] {
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+        save(root, "alex_chen", "Alex Chen", &["work"], json!({}));
+        save(
+            root,
+            "alex_chen_lee",
+            "Alex Chen Lee",
+            &["work"],
+            json!({"emails":["alex@example.com"]}),
+        );
+        save(
+            root,
+            "alex",
+            "Alex",
+            &["home"],
+            json!({"emails":["alex@example.com"]}),
+        );
+        // Unrelated positive-control pair that must still be suggested.
+        save(
+            root,
+            "sam_patel",
+            "Sam Patel",
+            &["work"],
+            json!({"emails":["sam@example.com"]}),
+        );
+        save(
+            root,
+            "sam",
+            "Sam",
+            &["home"],
+            json!({"emails":["sam@example.com"]}),
+        );
+        match source {
+            "entity" => {
+                record_merge_candidate(
+                    root,
+                    "work",
+                    DAY,
+                    "Alex Chen",
+                    "alex_chen",
+                    "Alex",
+                    "alex",
+                    "synthetic",
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap();
+                dismiss_merge_candidate(root, "work", "alex_chen", "alex").unwrap();
+            }
+            "speaker" => {
+                record_name_variant_candidate(
+                    root,
+                    &NameVariantCandidate {
+                        source_id: "alex".into(),
+                        source_label: "Alex".into(),
+                        target_id: "alex_chen".into(),
+                        target_label: "Alex Chen".into(),
+                        similarity: 0.98,
+                        readiness: "ready".into(),
+                    },
+                )
+                .unwrap();
+                dismiss_candidate(root, "alex", "alex_chen").unwrap();
+            }
+            "keep_separate" => {
+                record_keep_separate_assertion(root, "alex_chen", "alex", "review", None, 2)
+                    .unwrap();
+            }
+            _ => unreachable!(),
+        }
+        commit_entity_merge(
+            root,
+            "alex_chen",
+            "alex_chen_lee",
+            EntityMergeOptions {
+                keep_source_as_aka: true,
+            },
+            &encoder,
+        )
+        .unwrap();
+
+        let result = record_duplicate_candidates(root, DAY).unwrap();
+        assert_eq!(result.found, 2, "{source}");
+        assert_eq!(result.recorded, 1, "{source}");
+        let open = solstone_core_entity::load_merge_candidates(root, None, Some("open")).unwrap();
+        assert_eq!(open.len(), 1, "{source}");
+        assert_eq!(open[0]["source_slug"], "sam");
+        assert_eq!(open[0]["target_slug"], "sam_patel");
+    }
+
+    // Bounded history reads across many discovered pairs with a legacy logged merge.
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    save(
+        root,
+        "target",
+        "Target Person",
+        &["work"],
+        json!({"emails":["shared0@example.com"]}),
+    );
+    fs::create_dir_all(root.join("logs")).unwrap();
+    fs::write(
+        root.join("logs/entity-merges.jsonl"),
+        "{\"source_id\":\"legacy_src\",\"target_id\":\"target\",\"merge_id\":\"em_1\"}\n",
+    )
+    .unwrap();
+    for i in 0..8 {
+        let email = format!("pair{i}@example.com");
+        save(
+            root,
+            &format!("left_{i}"),
+            &format!("Left {i}"),
+            &["work"],
+            json!({"emails":[email]}),
+        );
+        save(
+            root,
+            &format!("right_{i}"),
+            &format!("Right {i}"),
+            &["home"],
+            json!({"emails":[email]}),
+        );
+    }
+    counters::reset_test_counters();
+    let result = record_duplicate_candidates(root, DAY).unwrap();
+    assert_eq!(result.recorded, 8);
+    // Once in duplicates::ConfirmedMerges::load and once in record_discovered_merge_candidates;
+    // never proportional to the 8 pairs.
+    assert!((1..=2).contains(&counters::visible_history_read_count("target")));
+    assert!((1..=6).contains(&counters::entities_dir_listing_count()));
+}

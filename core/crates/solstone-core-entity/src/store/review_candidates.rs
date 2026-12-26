@@ -286,6 +286,8 @@ pub fn prepare_merge_proposals(
     if rows.iter().any(|row| !row.is_object()) {
         return Err("malformed merge candidate object".into());
     }
+    let merges = super::retired::ConfirmedMerges::load(root)?;
+    let dismissed = dismissed_canonical_pairs(&rows, &merges)?;
     let now = candidate_now_iso();
     for proposal in proposals {
         for key in [
@@ -300,6 +302,14 @@ pub fn prepare_merge_proposals(
             if proposal.get(key).and_then(Value::as_str).is_none() {
                 return Err(format!("merge proposal missing {key}"));
             }
+        }
+        let source_slug = proposal["source_slug"].as_str().unwrap_or_default();
+        let target_slug = proposal["target_slug"].as_str().unwrap_or_default();
+        let Some(canonical) = merges.canonical_pair(source_slug, target_slug)? else {
+            continue;
+        };
+        if dismissed.contains(&canonical) {
+            continue;
         }
         let key = candidate_key_for_row(proposal);
         if let Some(existing) = rows
@@ -693,23 +703,53 @@ pub fn record_discovered_merge_candidates(
             })
             .collect::<HashSet<_>>()
     };
-    let existing = known(
-        &load_merge_candidates_strict(journal_root).map_err(EntityReviewCandidateError::Store)?,
-    );
-    if discovered
-        .iter()
-        .all(|found| existing.contains(&pair(&found.source_slug, &found.target_slug)))
-    {
+    let merges = super::retired::ConfirmedMerges::load(journal_root)
+        .map_err(EntityReviewCandidateError::RecordedMerge)?;
+    let current_rows =
+        load_merge_candidates_strict(journal_root).map_err(EntityReviewCandidateError::Store)?;
+    let existing = known(&current_rows);
+    let dismissed = dismissed_canonical_pairs(&current_rows, &merges)
+        .map_err(EntityReviewCandidateError::RecordedMerge)?;
+    let mut any_new = false;
+    for found in discovered {
+        if found.source_slug == found.target_slug
+            || existing.contains(&pair(&found.source_slug, &found.target_slug))
+        {
+            continue;
+        }
+        let Some(canonical) = merges
+            .canonical_pair(&found.source_slug, &found.target_slug)
+            .map_err(EntityReviewCandidateError::RecordedMerge)?
+        else {
+            continue;
+        };
+        if !dismissed.contains(&canonical) {
+            any_new = true;
+            break;
+        }
+    }
+    if !any_new {
         return Ok(0);
     }
     let census = super::census::scan_identity_census(journal_root)
         .map_err(EntityReviewCandidateError::Store)?;
     mutate_candidates(journal_root, |rows| {
         let mut seen = known(rows);
+        let dismissed = dismissed_canonical_pairs(rows, &merges)
+            .map_err(EntityReviewCandidateError::RecordedMerge)?;
         let now = candidate_now_iso();
         let mut added = 0;
         for found in discovered {
-            if found.source_slug == found.target_slug
+            if found.source_slug == found.target_slug {
+                continue;
+            }
+            let Some(canonical) = merges
+                .canonical_pair(&found.source_slug, &found.target_slug)
+                .map_err(EntityReviewCandidateError::RecordedMerge)?
+            else {
+                continue;
+            };
+            if dismissed.contains(&canonical)
                 || !seen.insert(pair(&found.source_slug, &found.target_slug))
             {
                 continue;
@@ -861,6 +901,32 @@ fn read_candidate_rows(
 
 fn candidate_key(facet: &str, source_slug: &str, target_slug: &str) -> String {
     format!("{facet}|{source_slug}|{target_slug}")
+}
+
+fn dismissed_canonical_pairs(
+    rows: &[Value],
+    merges: &super::retired::ConfirmedMerges,
+) -> Result<HashSet<(String, String)>, String> {
+    let mut dismissed = HashSet::new();
+    for row in rows {
+        if row.get("status").and_then(Value::as_str) != Some("dismissed") {
+            continue;
+        }
+        let (Some(source), Some(target)) = (
+            row.get("source_slug")
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty()),
+            row.get("target_slug")
+                .and_then(Value::as_str)
+                .filter(|value| !value.is_empty()),
+        ) else {
+            continue;
+        };
+        if let Some(pair) = merges.canonical_pair(source, target)? {
+            dismissed.insert(pair);
+        }
+    }
+    Ok(dismissed)
 }
 
 fn candidate_key_for_row(row: &Value) -> String {

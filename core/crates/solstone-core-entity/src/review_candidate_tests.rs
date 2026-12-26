@@ -423,3 +423,154 @@ fn cmp_composite_then_key_orders_strength_then_key() {
     );
     assert_eq!(cmp_composite_then_key(5.0, "a", 5.0, "a"), Ordering::Equal);
 }
+
+#[test]
+fn discovered_and_prepared_candidates_carry_dismissals_without_carrying_open_or_resolved() {
+    use crate::store::test_counters::test_instrumentation as counters;
+    use crate::{
+        DiscoveredMergeCandidate, EncoderIdentity, EntityMergeOptions, commit_entity_merge,
+        prepare_merge_proposals, record_discovered_merge_candidates,
+        remove_open_merge_candidates_for, save_entity_identity,
+    };
+
+    let temporary = TempDir::new();
+    let root = temporary.path();
+    for (id, name) in [
+        ("alex_chen", "Alex Chen"),
+        ("alex_chen_lee", "Alex Chen Lee"),
+        ("alex", "Alex"),
+        ("sam_patel", "Sam Patel"),
+        ("sam_patel_jr", "Sam Patel Jr"),
+        ("sam", "Sam"),
+    ] {
+        save_entity_identity(
+            root,
+            id,
+            &json!({"id":id,"name":name,"type":"Person"}),
+            None,
+        )
+        .unwrap();
+    }
+    // Dismiss (alex_chen, alex); leave (sam_patel, sam) open (will be marked resolved on merge).
+    record_candidate(&temporary, "alex_chen", "alex", None);
+    dismiss_merge_candidate(root, "work", "alex_chen", "alex").unwrap();
+    record_candidate(&temporary, "sam_patel", "sam", None);
+    // Pre-existing open survivor row on (alex_chen_lee, alex) should NOT be refreshed by prepare_merge_proposals.
+    record_candidate(&temporary, "alex_chen_lee", "alex", None);
+    let before_open = load_merge_candidates(root, Some("work"), Some("open"))
+        .unwrap()
+        .into_iter()
+        .find(|row| row["source_slug"] == "alex_chen_lee" && row["target_slug"] == "alex")
+        .unwrap();
+
+    let encoder = EncoderIdentity {
+        id: "unresolved".into(),
+        sha256: "0".repeat(64),
+        width: 256,
+    };
+    commit_entity_merge(
+        root,
+        "alex_chen",
+        "alex_chen_lee",
+        EntityMergeOptions {
+            keep_source_as_aka: true,
+        },
+        &encoder,
+    )
+    .unwrap();
+    let sam_report = commit_entity_merge(
+        root,
+        "sam_patel",
+        "sam_patel_jr",
+        EntityMergeOptions {
+            keep_source_as_aka: true,
+        },
+        &encoder,
+    )
+    .unwrap();
+    // Mark (sam_patel, sam) resolved via a merge-candidate accept on sam_patel -> sam_patel_jr.
+    record_candidate(&temporary, "sam_patel", "sam_patel_jr", None);
+    accept_merge_candidate(
+        root,
+        "work",
+        "sam_patel",
+        "sam_patel_jr",
+        &sam_report.merge_id,
+    )
+    .unwrap();
+
+    // prepare_merge_proposals skips refreshing pre-existing open (alex_chen_lee, alex) and skips adding reversed/new row.
+    let prepared = prepare_merge_proposals(
+        root,
+        &[
+            json!({"facet":"work","day":"20260909","source":"Alex Chen Lee","source_slug":"alex_chen_lee","target":"Alex","target_slug":"alex","summary":"should not refresh"}),
+            json!({"facet":"home","day":"20260909","source":"Alex","source_slug":"alex","target":"Alex Chen Lee","target_slug":"alex_chen_lee","summary":"should not add"}),
+            json!({"facet":"work","day":"20260909","source":"Sam","source_slug":"sam","target":"Sam Patel Jr","target_slug":"sam_patel_jr","summary":"resolved is not dismissal"}),
+        ],
+    )
+    .unwrap();
+    let after_rows: Vec<serde_json::Value> = prepared
+        .after
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    let refreshed = after_rows
+        .iter()
+        .find(|row| row["source_slug"] == "alex_chen_lee" && row["target_slug"] == "alex")
+        .unwrap();
+    assert_eq!(refreshed["last_surfaced"], before_open["last_surfaced"]);
+    assert!(!after_rows.iter().any(|row| row["facet"] == "home"));
+    assert!(after_rows.iter().any(|row| {
+        row["source_slug"] == "sam"
+            && row["target_slug"] == "sam_patel_jr"
+            && row["status"] == "open"
+    }));
+
+    // Tombstone removal of open survivor row keeps dismissed (alex_chen, alex) intact.
+    assert_eq!(
+        remove_open_merge_candidates_for(root, "alex_chen_lee").unwrap(),
+        1
+    );
+
+    // record_discovered_merge_candidates skips carried dismissal cleanly with early return (no census scan).
+    let file_before = fs::read(root.join("entities/review-candidates.jsonl")).unwrap();
+    counters::reset_test_counters();
+    let added = record_discovered_merge_candidates(
+        root,
+        "20260909",
+        &[DiscoveredMergeCandidate {
+            facet: "home".into(),
+            source: "Alex".into(),
+            source_slug: "alex".into(),
+            target: "Alex Chen Lee".into(),
+            target_slug: "alex_chen_lee".into(),
+            basis: "name-variant".into(),
+            summary: String::new(),
+        }],
+    )
+    .unwrap();
+    assert_eq!(added, 0);
+    assert_eq!(
+        fs::read(root.join("entities/review-candidates.jsonl")).unwrap(),
+        file_before
+    );
+    // ConfirmedMerges::load does 1 entities/ listing; scan_identity_census would have done a 2nd.
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+
+    // Resolved (sam_patel, sam) does NOT suppress discovering (sam, sam_patel_jr).
+    let sam_added = record_discovered_merge_candidates(
+        root,
+        "20260909",
+        &[DiscoveredMergeCandidate {
+            facet: "work".into(),
+            source: "Sam".into(),
+            source_slug: "sam".into(),
+            target: "Sam Patel Jr".into(),
+            target_slug: "sam_patel_jr".into(),
+            basis: "name-variant".into(),
+            summary: String::new(),
+        }],
+    )
+    .unwrap();
+    assert_eq!(sam_added, 1);
+}

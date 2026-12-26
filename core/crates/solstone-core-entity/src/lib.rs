@@ -31,7 +31,7 @@ pub use store::hidden_names;
 pub use store::linkedin;
 pub use store::{
     AmbiguityChoiceEntity, AmbiguityChoiceRequest, AmbiguityGroupResolveRequest,
-    AmbiguityObservation, CanonicalKeyField, CensusEntity, ChosenEntity,
+    AmbiguityObservation, CanonicalKeyField, CensusEntity, ChosenEntity, ConfirmedMerges,
     ENTITY_REVIEW_POLICY_VERSION, EncoderIdentity, EntityAmbiguityRemovalReport,
     EntityAmbiguityRescopeError, EntityAmbiguityRescopeReport, EntityEdgeAlias,
     EntityIdentityGroupMap, EntityIdentityMap, EntityIdentityRepairError,

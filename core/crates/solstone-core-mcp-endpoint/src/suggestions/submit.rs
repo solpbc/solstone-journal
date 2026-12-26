@@ -9,7 +9,7 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_entity_matching::normalize_resolution_query;
 use solstone_core_journal_link::Place;
-use solstone_core_speaker_resolve::pair_answers::{PairState, pair_state};
+use solstone_core_speaker_resolve::pair_answers::{PairState, pair_state_with_merges};
 use unicode_general_category::{GeneralCategory, get_general_category};
 use unicode_normalization::UnicodeNormalization;
 
@@ -1596,21 +1596,40 @@ fn execute_admitted(
                     Vec::new(),
                 ))
             };
-            let pair_state = pair_state(journal_root, &first, &second)
+            let merges = solstone_core_entity::ConfirmedMerges::load(journal_root)
+                .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
+            let pair_state = pair_state_with_merges(journal_root, &first, &second, &merges)
                 .map_err(|_| DispatchError::Tool(ToolError::FileUnreadable))?;
             let similarity_key = merge::pair_key(&live_first, &live_second);
-            if pair_state == PairState::OwnerAnswered
-                || records.iter().any(|record| {
-                    record.kind == "same_person"
-                        && record.status == "dismissed"
-                        && (record.similarity_key == similarity_key
-                            || merge::record_is_pair(record, &first, &second))
-                })
-            {
+            let mut dismissed_agent = false;
+            let mut dismissed_err = false;
+            for record in &records {
+                if record.kind != "same_person" || record.status != "dismissed" {
+                    continue;
+                }
+                let Ok([left, right]) = merge::strict_pair(record) else {
+                    dismissed_err = true;
+                    continue;
+                };
+                match merges.pairs_match(&first, &second, left, right) {
+                    Ok(true) => {
+                        dismissed_agent = true;
+                        break;
+                    }
+                    Ok(false) => {}
+                    Err(_) => {
+                        dismissed_err = true;
+                    }
+                }
+            }
+            if pair_state == PairState::OwnerAnswered || dismissed_agent {
                 return answer(
                     "owner_answered",
                     "the owner has already answered this question",
                 );
+            }
+            if dismissed_err {
+                return Err(DispatchError::Tool(ToolError::FileUnreadable));
             }
             if live_first == live_second {
                 return answer(
@@ -1742,11 +1761,13 @@ fn cap_result(
     operation_id: &str,
     now: Timestamp,
 ) -> Option<Prepared> {
+    let staleness = super::same_person::StalenessContext::from_records(journal_root, records);
     let pending_count = records
         .iter()
         .filter(|r| {
             r.authority_id == connection
-                && super::owner::effective_status(journal_root, r) == "pending"
+                && super::owner::effective_status_with(journal_root, r, Some(&staleness))
+                    == "pending"
         })
         .count();
     if pending_count >= PENDING_AGENT_CAP {

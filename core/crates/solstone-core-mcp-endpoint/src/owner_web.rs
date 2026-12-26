@@ -362,9 +362,12 @@ fn state_value_with_iface_and_basis(
         crate::suggestions::store::read_settings(root).map_err(|error| error.to_string())?;
     let records =
         crate::suggestions::store::list_records(root).map_err(|error| error.to_string())?;
+    let staleness = crate::suggestions::same_person::StalenessContext::from_records(root, &records);
     let mut pending_by_authority: BTreeMap<String, usize> = BTreeMap::new();
     for rec in &records {
-        if crate::suggestions::owner::effective_status(root, rec) == "pending" {
+        if crate::suggestions::owner::effective_status_with(root, rec, Some(&staleness))
+            == "pending"
+        {
             *pending_by_authority
                 .entry(rec.authority_id.clone())
                 .or_insert(0) += 1;

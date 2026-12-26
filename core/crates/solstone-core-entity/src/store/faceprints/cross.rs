@@ -419,10 +419,45 @@ pub fn reconcile_classified(journal: &Path) -> std::result::Result<Rules, Reconc
             "face evidence changed; cross-person reconciliation deferred".into(),
         ));
     }
+    if crate::entity_merge_recovery_pending(journal) {
+        return Err(ReconcileError::Deferred(
+            "entity merge recovery is pending; cross-person reconciliation deferred".into(),
+        ));
+    }
+    let merges = crate::ConfirmedMerges::load(journal).map_err(ReconcileError::Failed)?;
     // Replaying unchanged evidence must not rewrite review timestamps or undo a
     // dismissal. Only a genuinely new face proposal is recorded.
-    let existing = crate::load_merge_candidates(journal, None, None)
+    let existing = crate::load_merge_candidates_strict(journal)
         .map_err(|e| ReconcileError::Failed(e.to_string()))?;
+    let mut dismissed_by_facet: BTreeMap<String, std::collections::BTreeSet<(String, String)>> =
+        BTreeMap::new();
+    for row in &existing {
+        if row.get("status").and_then(serde_json::Value::as_str) != Some("dismissed") {
+            continue;
+        }
+        let (Some(facet), Some(source), Some(target)) = (
+            row.get("facet")
+                .and_then(serde_json::Value::as_str)
+                .filter(|value| !value.is_empty()),
+            row.get("source_slug")
+                .and_then(serde_json::Value::as_str)
+                .filter(|value| !value.is_empty()),
+            row.get("target_slug")
+                .and_then(serde_json::Value::as_str)
+                .filter(|value| !value.is_empty()),
+        ) else {
+            continue;
+        };
+        if let Some(pair) = merges
+            .canonical_pair(source, target)
+            .map_err(ReconcileError::Failed)?
+        {
+            dismissed_by_facet
+                .entry(facet.to_owned())
+                .or_default()
+                .insert(pair);
+        }
+    }
     let withdrawn = existing.iter().any(|r| is_stale_proposal(r, &proposals));
     if withdrawn {
         super::super::review_candidates::mutate_candidates(journal, |rows| {
@@ -437,6 +472,18 @@ pub fn reconcile_classified(journal: &Path) -> std::result::Result<Rules, Reconc
                 && ((r["source_slug"] == *a && r["target_slug"] == *b)
                     || (r["source_slug"] == *b && r["target_slug"] == *a))
         }) {
+            continue;
+        }
+        let Some(canonical) = merges
+            .canonical_pair(a, b)
+            .map_err(ReconcileError::Failed)?
+        else {
+            continue;
+        };
+        if dismissed_by_facet
+            .get(&facet)
+            .is_some_and(|pairs| pairs.contains(&canonical))
+        {
             continue;
         }
         let name = |id: &str| {

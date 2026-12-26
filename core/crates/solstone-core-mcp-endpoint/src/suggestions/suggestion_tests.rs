@@ -3201,3 +3201,463 @@ async fn an_accepted_line_suggestion_takes_back_what_the_line_taught() {
         assert_eq!(label["labels"][0]["speaker"], Value::Null, "{step}");
     }
 }
+
+#[tokio::test(flavor = "current_thread")]
+async fn same_person_carries_refusals_through_confirmed_merge_and_stales_pending_cards() {
+    use solstone_core_entity::{
+        EncoderIdentity, EntityMergeOptions, commit_entity_merge, dismiss_merge_candidate,
+        record_merge_candidate,
+    };
+    use solstone_core_speaker_resolve::{
+        keep_separate::record_keep_separate_assertion,
+        name_variant_scan::NameVariantCandidate,
+        speaker_review_candidates::{dismiss_candidate, record_name_variant_candidate},
+    };
+    set_test_suggestions_ready(true);
+    super::TEST_SAME_PERSON_READY.set(true);
+    let encoder = EncoderIdentity {
+        id: "unresolved".into(),
+        sha256: "0".repeat(64),
+        width: 256,
+    };
+    let seed_trio = |root: &std::path::Path| {
+        setup_entity(root, "work", "alex_chen", "Alex Chen", &[]);
+        setup_entity(root, "work", "alex_chen_lee", "Alex Chen Lee", &[]);
+        setup_entity(root, "work", "alex", "Alex", &[]);
+    };
+    let merge = |root: &std::path::Path, from: &str, to: &str| {
+        commit_entity_merge(
+            root,
+            from,
+            to,
+            EntityMergeOptions {
+                keep_source_as_aka: true,
+            },
+            &encoder,
+        )
+        .unwrap();
+    };
+    let suggest_name = |root: &Path, conn: &str, target: &str, text: &str, op: &str| {
+        dispatch_authenticated_tool_call(
+            root,
+            DispatchPrincipal {
+                connection: conn,
+                agent_identity: conn,
+            },
+            ToolName::SuggestCorrection,
+            Some(&json!({
+                "kind":"name",
+                "target":{"reference":target},
+                "value":{"text":text,"mode":"also_known_as"},
+                "basis":"owner_said",
+                "reason":"synthetic",
+                "operation_id":op,
+            })),
+            Timestamp::now(),
+        )
+        .unwrap()
+        .value
+    };
+    let suggest_same_person_as = |root: &Path, conn: &str, first: &str, second: &str, op: &str| {
+        dispatch_authenticated_tool_call(
+            root,
+            DispatchPrincipal {
+                connection: conn,
+                agent_identity: conn,
+            },
+            ToolName::SuggestCorrection,
+            Some(&json!({
+                "kind":"same_person",
+                "target":{"reference":first,"other_reference":second},
+                "value":{},
+                "basis":"owner_said",
+                "reason":"Use the person's name from the journal.",
+                "operation_id":op,
+            })),
+            Timestamp::now(),
+        )
+        .unwrap()
+        .value
+    };
+
+    // 1. Fresh submission with survivor IDs returns owner_answered for each of the 4 refusal sources.
+    for source in ["entity", "speaker", "keep_separate", "agent"] {
+        let journal = init_test_journal();
+        let root = journal.path();
+        seed_trio(root);
+        setup_entity(root, "private", "hidden_other", "Hidden Other", &[]);
+
+        match source {
+            "entity" => {
+                record_merge_candidate(
+                    root,
+                    "work",
+                    "20260808",
+                    "Alex Chen",
+                    "alex_chen",
+                    "Alex",
+                    "alex",
+                    "synthetic",
+                    None,
+                    None,
+                    None,
+                )
+                .unwrap();
+                dismiss_merge_candidate(root, "work", "alex_chen", "alex").unwrap();
+            }
+            "speaker" => {
+                record_name_variant_candidate(
+                    root,
+                    &NameVariantCandidate {
+                        source_id: "alex".into(),
+                        source_label: "Alex".into(),
+                        target_id: "alex_chen".into(),
+                        target_label: "Alex Chen".into(),
+                        similarity: 0.98,
+                        readiness: "ready".into(),
+                    },
+                )
+                .unwrap();
+                dismiss_candidate(root, "alex", "alex_chen").unwrap();
+            }
+            "keep_separate" => {
+                record_keep_separate_assertion(root, "alex_chen", "alex", "review", None, 2)
+                    .unwrap();
+            }
+            "agent" => {
+                let queued = suggest_same_person(root, "alex_chen@work", "alex@work", "agent-1");
+                let id = queued["suggestion_id"].as_str().unwrap();
+                let (st, _) = owner_call(
+                    root,
+                    "POST",
+                    &format!("/app/agents/api/suggestions/{id}/dismiss"),
+                    None,
+                    true,
+                )
+                .await;
+                assert_eq!(st, StatusCode::OK);
+            }
+            _ => unreachable!(),
+        }
+
+        merge(root, "alex_chen", "alex_chen_lee");
+
+        let fresh = suggest_same_person(root, "alex_chen_lee@work", "alex@work", "fresh-survivor");
+        assert_eq!(fresh["status"], "owner_answered", "{source}: {fresh}");
+        let reversed =
+            suggest_same_person(root, "alex@work", "alex_chen_lee@work", "fresh-reversed");
+        assert_eq!(reversed["status"], "owner_answered", "{source}: {reversed}");
+        // Exact retry control for dismissed agent suggestion replays idempotently.
+        if source == "agent" {
+            let replay = suggest_same_person(root, "alex_chen@work", "alex@work", "agent-1");
+            assert_eq!(replay["status"], "already_exists", "{replay}");
+            assert_eq!(replay["existing_status"], "dismissed", "{replay}");
+        }
+        // Grant filters stay intact.
+        assert_eq!(
+            suggest_same_person(root, "alex_chen_lee@work", "hidden_other@work", "unreached")["status"],
+            "refused"
+        );
+    }
+
+    // 2. Pending agent control (not dismissed): fresh submission queues, pre-existing survivor card stays acceptable.
+    {
+        let journal = init_test_journal();
+        let root = journal.path();
+        seed_trio(root);
+        let _old_pending = suggest_same_person(root, "alex_chen@work", "alex@work", "pend-old");
+        let surv = suggest_same_person(root, "alex_chen_lee@work", "alex@work", "pend-surv");
+        assert_eq!(surv["status"], "pending");
+        let surv_id = surv["suggestion_id"].as_str().unwrap();
+        merge(root, "alex_chen", "alex_chen_lee");
+        let (_, pending) = owner_call(
+            root,
+            "GET",
+            "/app/agents/api/suggestions?status=pending",
+            None,
+            true,
+        )
+        .await;
+        assert_eq!(pending["items"].as_array().unwrap().len(), 1);
+        let (st, _) = owner_call(
+            root,
+            "POST",
+            &format!("/app/agents/api/suggestions/{surv_id}/accept"),
+            Some(json!({"value":{"keep_id":"alex_chen_lee"}})),
+            true,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+    }
+
+    // 3. Dismissed pair manually merged into each other returns already_true.
+    {
+        let journal = init_test_journal();
+        let root = journal.path();
+        setup_entity(root, "work", "alex_chen", "Alex Chen", &[]);
+        setup_entity(root, "work", "alex", "Alex", &[]);
+        let q = suggest_same_person(root, "alex_chen@work", "alex@work", "manual-pair");
+        let id = q["suggestion_id"].as_str().unwrap();
+        let (st, _) = owner_call(
+            root,
+            "POST",
+            &format!("/app/agents/api/suggestions/{id}/dismiss"),
+            None,
+            true,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        merge(root, "alex_chen", "alex");
+        assert_eq!(
+            suggest_same_person(root, "alex_chen@work", "alex@work", "manual-after")["status"],
+            "already_true"
+        );
+    }
+
+    // 4. Pre-existing pending survivor card becomes stale (owner_answered, beating journal_candidate),
+    //    excluded from owner_web and cap_result pending counts, and rejected with 409 on accept.
+    {
+        let journal = init_test_journal();
+        let root = journal.path();
+        seed_trio(root);
+        let token_store = crate::tokens::TokenStore::open(root);
+        let _created = token_store.create("Test Agent").unwrap();
+        let bearer_id = token_store
+            .list()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.label == "Test Agent")
+            .unwrap()
+            .id;
+        let bearer_conn = format!("bearer:{bearer_id}");
+        PermissionStore::open(root)
+            .set_permission(&bearer_conn, ReadPermission::default_whole_journal())
+            .unwrap();
+        let old =
+            suggest_same_person_as(root, &bearer_conn, "alex_chen@work", "alex@work", "pre-old");
+        let surv = suggest_same_person_as(
+            root,
+            &bearer_conn,
+            "alex_chen_lee@work",
+            "alex@work",
+            "pre-surv",
+        );
+        let old_id = old["suggestion_id"].as_str().unwrap();
+        let surv_id = surv["suggestion_id"].as_str().unwrap();
+        let (st, _) = owner_call(
+            root,
+            "POST",
+            &format!("/app/agents/api/suggestions/{old_id}/dismiss"),
+            None,
+            true,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        // Pre-merge control: owner_web sees the live pending survivor card on this real connection.
+        let (pre_state_st, pre_state_body) =
+            owner_call(root, "GET", "/app/agents/api/state", None, true).await;
+        assert_eq!(pre_state_st, StatusCode::OK, "{pre_state_body}");
+        let pre_conn = pre_state_body["connections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|conn| conn["key"] == bearer_conn)
+            .expect("registered bearer connection must appear in /app/agents/api/state");
+        assert_eq!(pre_conn["pending_suggestions"], 1, "{pre_conn}");
+
+        merge(root, "alex_chen", "alex_chen_lee");
+        // Add an open entity candidate on the survivor pair to prove owner_answered beats journal_candidate.
+        record_merge_candidate(
+            root,
+            "work",
+            "20260809",
+            "Alex Chen Lee",
+            "alex_chen_lee",
+            "Alex",
+            "alex",
+            "synthetic",
+            None,
+            Some(2),
+            Some(2),
+        )
+        .unwrap();
+
+        let (_, pending) = owner_call(
+            root,
+            "GET",
+            "/app/agents/api/suggestions?status=pending",
+            None,
+            true,
+        )
+        .await;
+        assert_eq!(pending["items"], json!([]));
+        let (_, stale) = owner_call(
+            root,
+            "GET",
+            "/app/agents/api/suggestions?status=stale",
+            None,
+            true,
+        )
+        .await;
+        assert_eq!(stale["items"].as_array().unwrap().len(), 1);
+        assert_eq!(stale["items"][0]["id"], surv_id);
+        assert_eq!(stale["items"][0]["stale_reason"], "owner_answered");
+
+        // owner_web /app/agents/api/state pending count excludes the owner_answered stale card.
+        let (state_st, state_body) =
+            owner_call(root, "GET", "/app/agents/api/state", None, true).await;
+        assert_eq!(state_st, StatusCode::OK, "{state_body}");
+        let post_conn = state_body["connections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|conn| conn["key"] == bearer_conn)
+            .expect("registered bearer connection must appear in /app/agents/api/state");
+        assert_eq!(post_conn["pending_suggestions"], 0, "{post_conn}");
+
+        // Accept rejects with 409 already_changed + owner_answered and leaves both people live.
+        let (accept_st, accept_body) = owner_call(
+            root,
+            "POST",
+            &format!("/app/agents/api/suggestions/{surv_id}/accept"),
+            Some(json!({"value":{"keep_id":"alex_chen_lee"}})),
+            true,
+        )
+        .await;
+        assert_eq!(accept_st, StatusCode::CONFLICT, "{accept_body}");
+        assert_eq!(accept_body["code"], "already_changed");
+        assert_eq!(accept_body["suggestion"]["stale_reason"], "owner_answered");
+        assert!(root.join("entities/alex").exists());
+
+        // Seed PENDING_AGENT_CAP - 1 genuinely pending name suggestions for `bearer_conn`
+        // so total pending-on-disk records equal PENDING_AGENT_CAP alongside stale surv_id.
+        for i in 0..(super::PENDING_AGENT_CAP - 1) {
+            let pid = format!("filler_{i}");
+            setup_entity(root, "work", &pid, &format!("Filler {i}"), &[]);
+            let r = suggest_name(
+                root,
+                &bearer_conn,
+                &format!("{pid}@work"),
+                &format!("F {i}"),
+                &format!("filler-op-{i}"),
+            );
+            assert_eq!(r["status"], "pending", "filler {i}: {r}");
+        }
+        setup_entity(root, "work", "sam_patel", "Sam Patel", &[]);
+        setup_entity(root, "work", "sam", "Sam", &[]);
+        // With 19 live pending + 1 owner_answered stale card (20 on disk == PENDING_AGENT_CAP),
+        // cap_result excludes the owner_answered stale card, so the 20th live suggestion queues.
+        let cap_owner_answered = suggest_name(
+            root,
+            &bearer_conn,
+            "sam@work",
+            "Sam P",
+            "cap-owner-answered",
+        );
+        assert_eq!(
+            cap_owner_answered["status"], "pending",
+            "{cap_owner_answered}"
+        );
+        // Boundary proof: now 20 live pending exist, so the next submission hits rate_limited.
+        let cap_hit = suggest_name(root, &bearer_conn, "sam_patel@work", "Sammy", "cap-hit");
+        assert_eq!(cap_hit["status"], "rate_limited", "{cap_hit}");
+        // Dismiss the 20th live filler so 19 live pending remain for the busy cap_result test below.
+        let cap20_id = cap_owner_answered["suggestion_id"].as_str().unwrap();
+        let (st, _) = owner_call(
+            root,
+            "POST",
+            &format!("/app/agents/api/suggestions/{cap20_id}/dismiss"),
+            None,
+            true,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+
+        // 5. Damaged dismissed same_person record (empty target.other_entity_id) fails closed
+        //    to stale_reason=busy in StalenessContext (list, owner_web, cap_result) and accept.
+        let mut damaged = super::store::read_record(root, old_id).unwrap().unwrap();
+        damaged.target["other_entity_id"] = json!("");
+        super::store::save_record(root, &damaged).unwrap();
+        let (_, busy_pending) = owner_call(
+            root,
+            "GET",
+            "/app/agents/api/suggestions?status=pending",
+            None,
+            true,
+        )
+        .await;
+        assert!(
+            !busy_pending["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|item| item["id"] == surv_id)
+        );
+        let (_, busy_stale) = owner_call(
+            root,
+            "GET",
+            "/app/agents/api/suggestions?status=stale",
+            None,
+            true,
+        )
+        .await;
+        assert_eq!(busy_stale["items"][0]["stale_reason"], "busy");
+        // owner_web /app/agents/api/state counts only the 19 live fillers, excluding the busy card.
+        let (busy_state_st, busy_state_body) =
+            owner_call(root, "GET", "/app/agents/api/state", None, true).await;
+        assert_eq!(busy_state_st, StatusCode::OK, "{busy_state_body}");
+        let busy_conn = busy_state_body["connections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|conn| conn["key"] == bearer_conn)
+            .expect("registered bearer connection must appear in /app/agents/api/state");
+        assert_eq!(
+            busy_conn["pending_suggestions"],
+            super::PENDING_AGENT_CAP - 1,
+            "{busy_conn}"
+        );
+        let (busy_accept_st, busy_accept_body) = owner_call(
+            root,
+            "POST",
+            &format!("/app/agents/api/suggestions/{surv_id}/accept"),
+            Some(json!({"value":{"keep_id":"alex_chen_lee"}})),
+            true,
+        )
+        .await;
+        assert_eq!(busy_accept_st, StatusCode::CONFLICT);
+        assert_eq!(busy_accept_body["suggestion"]["stale_reason"], "busy");
+        // With 19 live pending + 1 busy stale card (20 on disk == PENDING_AGENT_CAP),
+        // cap_result excludes the busy card and admits the 20th live suggestion.
+        let unrelated_cap =
+            suggest_name(root, &bearer_conn, "sam_patel@work", "Sammy", "cap-check");
+        assert_eq!(unrelated_cap["status"], "pending", "{unrelated_cap}");
+
+        // 6. Precedence parity: when a journal refusal answers the survivor pair alongside
+        //    an unrelated damaged dismissed agent record, BOTH GET (StalenessContext) and
+        //    POST accept return matching stale_reason="owner_answered" (step 5 beats step 6).
+        record_keep_separate_assertion(root, "alex_chen", "alex", "review", None, 1).unwrap();
+        let (_, parity_stale) = owner_call(
+            root,
+            "GET",
+            "/app/agents/api/suggestions?status=stale",
+            None,
+            true,
+        )
+        .await;
+        assert_eq!(parity_stale["items"][0]["stale_reason"], "owner_answered");
+        let (parity_accept_st, parity_accept_body) = owner_call(
+            root,
+            "POST",
+            &format!("/app/agents/api/suggestions/{surv_id}/accept"),
+            Some(json!({"value":{"keep_id":"alex_chen_lee"}})),
+            true,
+        )
+        .await;
+        assert_eq!(parity_accept_st, StatusCode::CONFLICT);
+        assert_eq!(
+            parity_accept_body["suggestion"]["stale_reason"],
+            "owner_answered"
+        );
+    }
+}

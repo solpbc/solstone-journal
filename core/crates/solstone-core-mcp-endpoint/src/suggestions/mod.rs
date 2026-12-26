@@ -2,7 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 pub mod owner;
-mod same_person;
+pub(crate) mod same_person;
 pub mod store;
 pub mod submit;
 

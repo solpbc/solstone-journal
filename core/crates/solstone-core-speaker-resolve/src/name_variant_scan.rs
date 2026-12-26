@@ -7,14 +7,14 @@ use std::path::Path;
 
 use serde::Serialize;
 use solstone_core_entity::{
-    EncoderIdentity, EntityMergeOptions, EntityStoreError, commit_entity_merge,
+    ConfirmedMerges, EncoderIdentity, EntityMergeOptions, EntityStoreError, commit_entity_merge,
     hold_entity_trust_lock, is_admissible_person, load_all_journal_entities, normalize_embedding,
     read_identity_map, try_load_entity_voiceprints_in_dir,
 };
 use solstone_core_entity_matching::is_name_variant_match;
 
 use crate::bootstrap::{NAME_MERGE_THRESHOLD, dot};
-use crate::pair_answers::{PairState, pair_state, suggestion_dismissed};
+use crate::pair_answers::{PairState, pair_state_with_merges, suggestion_dismissed_with_merges};
 
 const EMBEDDING_WIDTH: usize = 256;
 
@@ -234,6 +234,8 @@ pub fn resolve_name_variant_candidates(
         ambiguous: scan.ambiguous,
         ..ResolveNameVariantsStats::default()
     };
+    let dry_run_merges =
+        (!commit && !scan.candidates.is_empty()).then(|| ConfirmedMerges::load(journal_root));
     for candidate in scan.candidates {
         // Held from the check to the merge, so an answer can't land in between.
         // A dismissed suggestion is written under its own lock and still can.
@@ -248,7 +250,17 @@ pub fn resolve_name_variant_candidates(
         } else {
             None
         };
-        match owner_kept_separate(journal_root, &candidate) {
+        let kept_separate = if commit {
+            ConfirmedMerges::load(journal_root).and_then(|merges| {
+                owner_kept_separate_with_merges(journal_root, &candidate, &merges)
+            })
+        } else {
+            match dry_run_merges.as_ref().expect("dry-run merges loaded") {
+                Ok(merges) => owner_kept_separate_with_merges(journal_root, &candidate, merges),
+                Err(error) => Err(error.clone()),
+            }
+        };
+        match kept_separate {
             Ok(false) => {}
             Ok(true) => {
                 stats.kept_separate.push(NameVariantKeptSeparate {
@@ -304,14 +316,15 @@ pub fn resolve_name_variant_candidates(
     stats
 }
 
-fn owner_kept_separate(
+fn owner_kept_separate_with_merges(
     journal_root: &Path,
     candidate: &NameVariantCandidate,
+    merges: &ConfirmedMerges,
 ) -> Result<bool, String> {
     let (source, target) = (&candidate.source_id, &candidate.target_id);
     Ok(
-        pair_state(journal_root, source, target)? == PairState::OwnerAnswered
-            || suggestion_dismissed(journal_root, source, target)?,
+        pair_state_with_merges(journal_root, source, target, merges)? == PairState::OwnerAnswered
+            || suggestion_dismissed_with_merges(journal_root, source, target, merges)?,
     )
 }
 

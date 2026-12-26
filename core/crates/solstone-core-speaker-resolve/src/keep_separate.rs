@@ -24,6 +24,8 @@ pub struct KeepSeparateSource {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KeepSeparateAssertion {
     pub pair_key: String,
+    pub entity_id_a: String,
+    pub entity_id_b: String,
     pub sources: Vec<KeepSeparateSource>,
 }
 
@@ -159,6 +161,7 @@ pub fn fold_assertions(
     let rows = load_rows(&path)?;
     let mut sources =
         BTreeMap::<String, BTreeMap<(String, Option<String>), KeepSeparateSource>>::new();
+    let mut pair_entities = BTreeMap::<String, (String, String)>::new();
     for row in rows {
         let object = row.as_object().expect("validated object");
         let key = object["pair_key"]
@@ -174,11 +177,22 @@ pub fn fold_assertions(
             .and_then(Value::as_str)
             .map(str::to_owned);
         let source_key = (source_kind.clone(), operation_id.clone());
-        let by_pair = sources.entry(key).or_default();
+        let by_pair = sources.entry(key.clone()).or_default();
         if object["event_kind"].as_str() == Some("source_removed") {
             by_pair.remove(&source_key);
             continue;
         }
+        let entity_id_a = object["entity_id_a"]
+            .as_str()
+            .expect("validated entity_id_a")
+            .to_owned();
+        let entity_id_b = object["entity_id_b"]
+            .as_str()
+            .expect("validated entity_id_b")
+            .to_owned();
+        pair_entities
+            .entry(key)
+            .or_insert((entity_id_a, entity_id_b));
         let detection_count = object["detection_count"].as_i64().expect("validated count");
         if by_pair
             .get(&source_key)
@@ -198,8 +212,16 @@ pub fn fold_assertions(
     Ok(sources
         .into_iter()
         .filter_map(|(pair_key, sources)| {
-            (!sources.is_empty()).then(|| KeepSeparateAssertion {
+            if sources.is_empty() {
+                return None;
+            }
+            let (entity_id_a, entity_id_b) = pair_entities
+                .remove(&pair_key)
+                .expect("active assertion must have validated entity ids");
+            Some(KeepSeparateAssertion {
                 pair_key,
+                entity_id_a,
+                entity_id_b,
                 sources: sources.into_values().collect(),
             })
         })
