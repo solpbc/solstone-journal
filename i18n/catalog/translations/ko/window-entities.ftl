@@ -1518,7 +1518,7 @@ journal.window.entities.observation.grid.count =
 
 journal.window.entities.observation.latest.day = 가장 최근 날짜: { $day }
 
-journal.window.entities.observation.none.with.entity = 아직 { $entity_name }에 대한 내용이 없습니다.
+journal.window.entities.observation.none.with.entity = 아직 여기에 { $entity_name }에 대한 메모가 없습니다.
 
 journal.window.entities.observation.none.with.entity.shared = 아직 여기에 { $entity_name }에 대한 메모가 없습니다. 위의 연관성은 함께한 일정에서 나온 것입니다.
 

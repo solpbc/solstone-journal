@@ -938,7 +938,7 @@ journal.window.settings.facet.mute = 일시 중지
 
 journal.window.settings.facet.mute.name = { $title }{ $slot1 }일시 중지
 
-journal.window.settings.facet.mute.scope.note = 과거 내용과 메모는 그대로 두고, 새 순간을 이 패싯에 배치하지 않으며, 기본 화면과 단서에서 숨깁니다.
+journal.window.settings.facet.mute.scope.note = 이 패싯을 일시 중지하면 새 순간이 더 이상 이곳에 배치되지 않고, 패싯이 기본 화면과 단서에서 사라집니다. 과거의 순간과 메모는 그대로 남습니다.
 
 journal.window.settings.facet.mute.toast = "{ $facet }" 패싯을 일시 중지했습니다. 과거 내용과 메모는 그대로 남고 새 순간은 이곳에 배치되지 않습니다.
 

@@ -3245,6 +3245,10 @@ journal.cli.think.sense.reprocess.kept.before.voice.only = { $quantity ->
    *[other] "다른 사람 목소리 제외" 설정을 켜기 전에 만든 전사문 { $count }개를 유지했습니다. 다시 처리하려면 이 설정을 끄세요
 }
 
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+   *[other] 이번 실행에서 다시 만들지 않을 출력 파일 { $count }개를 유지했습니다
+}
+
 journal.cli.think.sense.reprocess.kept.voice.only = { $quantity ->
    *[other] "다른 사람 목소리 제외" 설정을 켠 상태로 만든 출력 파일 { $count }개를 유지했습니다. 이 파일은 다시 처리하지 않습니다
 }

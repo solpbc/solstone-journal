@@ -280,6 +280,8 @@ journal.cli.grab.error.screen.not.found = { $day }/{ $stream }/{ $segment }에�
 
 journal.cli.grab.error.segment.not.found = { $day }/{ $stream }에서 구간을 찾지 못했습니다: { $segment }
 
+journal.cli.grab.error.segment.two.folders = { $day }에 { $segment } 구간의 폴더가 두 개 있고, 두 폴더에 모두 화면이 있습니다. grab 명령으로는 어느 쪽이 필요한지 알 수 없으므로, 폴더 하나를 직접 여세요:
+
 journal.cli.grab.error.stream.not.found = { $day }에서 스트림을 찾지 못했습니다: { $stream }
 
 journal.cli.grab.error.timestamp.finite = 타임스탬프는 유한한 값이어야 합니다

@@ -1780,6 +1780,8 @@ journal.window.facets.experiences.detail.placeholder = 순간과 바탕이 된 �
 
 journal.window.facets.experiences.edit.helper = 편집한 입력란은 해당 활동이 이 경험에 남아 있는 한 적은 그대로 유지됩니다.
 
+journal.window.facets.experiences.edit.save.changed = 편집하는 동안 이 경험이 바뀌어 변경 사항이 저장되지 않았습니다. 적은 내용은 여기에 그대로 있습니다. 남겨 둘 내용은 복사한 다음, 취소하고 다시 편집하세요.
+
 journal.window.facets.experiences.edit.save.error = 변경 사항을 저장하지 못했습니다. 변경된 내용은 없습니다.
 
 journal.window.facets.experiences.empty.all.body = 내 저널은 하루가 마무리된 뒤 눈에 띄는 에피소드를 묶습니다. 활동을 골라 직접 경험으로 묶을 수도 있습니다.
@@ -2281,6 +2283,15 @@ journal.window.facets.experiences.review.activities =
        *[other] 활동 { $count }개
     }
 
+journal.window.facets.experiences.review.headings =
+    { $quantity ->
+       *[other] 활동 제목 { $count }개
+    }
+
+journal.window.facets.experiences.review.summary = 새 요약
+
+journal.window.facets.experiences.review.title = 새 제목
+
 journal.window.facets.experiences.scope.activities =
     { $quantity ->
        *[other] 시간이 표시된 활동 제목 { $count }개
@@ -2330,6 +2341,8 @@ journal.window.facets.experiences.shared.state.ok = 최신 상태
 journal.window.facets.experiences.shared.state.review = 검토 대기 중
 
 journal.window.facets.experiences.shared.state.review.body = 내 저널이 이 경험에 추가한 항목: { $parts }. 검토할 때까지 이 중 아무것도 { $name }에게 전달되지 않습니다.
+
+journal.window.facets.experiences.shared.state.review.sent = 내 저널의 이전 버전이 이 중 일부를 이미 { $name }에게 보냈을 수 있습니다.
 
 journal.window.facets.experiences.shared.state.signin = 다시 로그인
 
@@ -2425,7 +2438,11 @@ journal.window.facets.experiences.sheet.preview.record = 레코드 자체 보기
 
 journal.window.facets.experiences.sheet.review.heading = 공유한 뒤 새로 추가됨
 
+journal.window.facets.experiences.sheet.review.headings = 저장하면 활동의 제목이 { $name }에게 전달됩니다. 먼저 바꾸려면 활동에서 제목을 편집하세요. 전달하지 않으려면 그 활동을 제외하세요.
+
 journal.window.facets.experiences.sheet.review.help = 내 저널이 추가한 항목입니다. { $name }에게 전달할 항목을 선택하세요. 선택하지 않은 항목은 전달되지 않습니다.
+
+journal.window.facets.experiences.sheet.review.words = 저장하면 이 문구가 { $name }에게 전달됩니다. 먼저 바꾸려면 경험을 편집하세요.
 
 journal.window.facets.experiences.sheet.scope = { $name }에게 전달될 내용: 제목, 요약, 일어난 시각, 그리고 { $parts }.
 
@@ -2769,15 +2786,35 @@ journal.window.shared.date.format.months.since.oct = 10월
 
 journal.window.shared.date.format.months.since.sep = 9월
 
+journal.window.shared.date.format.source.agent = 내 에이전트
+
 journal.window.shared.date.format.source.browser = 내 브라우저
 
+journal.window.shared.date.format.source.computer = 내 컴퓨터
+
+journal.window.shared.date.format.source.device = 내 기기
+
+journal.window.shared.date.format.source.ipad = 내 ipad
+
+journal.window.shared.date.format.source.iphone = 내 iphone
+
+journal.window.shared.date.format.source.mac = 내 mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = Obsidian 메모
+
 journal.window.shared.date.format.source.phone = 내 휴대전화
+
+journal.window.shared.date.format.source.tablet = 내 태블릿
 
 journal.window.shared.date.format.source.terminal = 내 터미널
 
 journal.window.shared.date.format.source.unknown = 알 수 없는 소스
 
 journal.window.shared.date.format.source.watch = 내 워치
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
 
 journal.window.shared.date.format.time.unavailable = 시간 정보 없음
 

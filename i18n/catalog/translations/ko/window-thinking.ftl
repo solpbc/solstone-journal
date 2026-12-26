@@ -1391,7 +1391,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = 제공업�
 
 journal.window.stats.accessible.name.selected.token.day = 토큰을 볼 날짜 선택
 
-journal.window.stats.activities.accessible = 지난 30일의 활동 개수를 보여 주는 활동 막대 차트
+journal.window.stats.activities.accessible = 활동이 있는 날 중 최근 30일의 종류별 활동 개수
 
 journal.window.stats.activities.empty = 아직 활동 데이터가 없습니다
 
@@ -1517,7 +1517,7 @@ journal.window.stats.empty.processing.link = { $heading_start }아직 통계가 
 
 journal.window.stats.empty.processing.status.link = { $heading_start }아직 통계가 없습니다. { $heading_end }{ $health_start }상태{ $health_end }에서 처리 상황을 확인하세요.
 
-journal.window.stats.facets.accessible = 지난 30일의 패싯 분포를 보여 주는 패싯 막대 차트
+journal.window.stats.facets.accessible = 활동이 있는 날 중 최근 30일의 패싯별 활동 개수
 
 journal.window.stats.facets.empty = 아직 패싯 데이터가 없습니다
 
@@ -1595,7 +1595,7 @@ journal.window.stats.section.heading.activities = 활동
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = 활동 히트맵(내 저널이 시작된 뒤부터)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = 내 저널의 하루별 오디오 및 화면 시간
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = 하루별 오디오 및 화면 시간, 겹칠 때는 둘 다 계산
 
 journal.window.stats.section.heading.facets = 패싯
 
@@ -1685,7 +1685,7 @@ journal.window.stats.visible.text.since.your.journal.began = 내 저널이 시�
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = 차트는 일일 요약을 보여 줍니다. 선택한 날짜의 합계에는 최신 항목이 포함되므로, 잠시 차트와 다를 수 있습니다.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = 지난 30일을 두 가지로 나눈 차트입니다. 아래에 먼저 패싯별, 그다음 활동별로 표시됩니다.
+journal.window.stats.visible.text.the.last.days.split.two.ways = 활동이 있는 날 중 최근 30일의 활동 개수, 먼저 패싯별로, 그다음 종류별로
 
 journal.window.thinking.accessible.name.provider = 제공업체
 
