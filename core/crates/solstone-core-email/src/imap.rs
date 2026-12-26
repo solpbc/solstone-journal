@@ -249,10 +249,19 @@ pub fn checked_command(line: &str) -> Result<&'static str> {
             )));
         }
     };
+    // Look for the word on its own: a quoted Message-ID or an email id can
+    // have "save" in it. Return options are never quoted.
     if canonical == "UID SEARCH"
-        && upper
-            .split(|c: char| !c.is_ascii_alphanumeric())
-            .any(|tok| tok == "SAVE")
+        && (upper.starts_with("UID SEARCH RETURN (") && upper.contains('"')
+            || upper
+                .replace("\\\\", "")
+                .replace("\\\"", "")
+                .split('"')
+                .step_by(2)
+                .flat_map(|part| {
+                    part.split(|c: char| !c.is_ascii_alphanumeric() && !matches!(c, '-' | '_'))
+                })
+                .any(|tok| tok == "SAVE"))
     {
         return Err(EmailError::ReadOnlyGuard(
             "refused mutating UID SEARCH SAVE".into(),
@@ -1296,6 +1305,11 @@ impl<S: Read + Write> ImapClient<S> {
     #[must_use]
     fn has_cap(&self, name: &str) -> bool {
         self.caps.contains(&name.to_ascii_uppercase())
+    }
+
+    /// Each message has an `EMAILID` that SEARCH can find.
+    fn has_email_ids(&self) -> bool {
+        self.has_cap("OBJECTID") || self.has_cap("OBJECTID+")
     }
 
     fn is_gmail_ext(&self) -> bool {
@@ -2401,11 +2415,12 @@ impl<S: Read + Write> ImapClient<S> {
         Ok(Some(parse_search_uids(&resp.untagged)))
     }
 
+    /// The UIDs found, and whether the search was by Message-ID.
     fn uid_search_general_item(
         &mut self,
         item: &TrackedMessage,
         gaps: &BTreeSet<(String, u32, u32)>,
-    ) -> Result<Option<Vec<u32>>> {
+    ) -> Result<Option<(Vec<u32>, bool)>> {
         let checked = |frames: &[ResponseFrame], examined: Option<&MailboxInfo>| {
             let uids = checked_search_uids(frames)?;
             if !gaps.is_empty() {
@@ -2419,7 +2434,7 @@ impl<S: Read + Write> ImapClient<S> {
             }
             Some(uids)
         };
-        if self.has_cap("OBJECTID")
+        if self.has_email_ids()
             && let Some(oid) = item.email_id.as_deref()
             && !oid.is_empty()
             && oid
@@ -2428,7 +2443,8 @@ impl<S: Read + Write> ImapClient<S> {
         {
             let resp = self.run_command(&format!("UID SEARCH EMAILID {oid}"))?;
             if resp.ok {
-                return Ok(checked(&resp.untagged, self.examined.as_ref()));
+                let uids = checked(&resp.untagged, self.examined.as_ref());
+                return Ok(uids.map(|uids| (uids, false)));
             }
         }
         let Some(mid) = item
@@ -2447,7 +2463,46 @@ impl<S: Read + Write> ImapClient<S> {
         if !resp.ok {
             return Ok(None);
         }
-        Ok(checked(&resp.untagged, self.examined.as_ref()))
+        let uids = checked(&resp.untagged, self.examined.as_ref());
+        Ok(uids.map(|uids| (uids, true)))
+    }
+
+    /// Whether a Message-ID search that finds nothing in the open folder means
+    /// the message isn't there. Some servers leave headers out of their search
+    /// index (Stalwart by default) and answer every such search with nothing, so
+    /// the search first has to find the newest message that has a Message-ID.
+    fn message_id_miss_counts(&mut self, open: &MailboxInfo) -> Result<bool> {
+        let recent = match open.uid_next {
+            0 => "*".to_owned(),
+            next => format!("{}:*", next.saturating_sub(50).max(1)),
+        };
+        let resp = self.run_command(&format!(
+            "UID FETCH {recent} (UID BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])"
+        ))?;
+        let ids: BTreeMap<u32, String> = resp
+            .untagged
+            .iter()
+            .filter_map(parse_fetch_items)
+            .filter_map(|(hint, items)| {
+                let mut h = Header::default();
+                headers::fill_from_raw_headers(&mut h, find_body_header_bytes(&items)?);
+                let mid = h.message_id.unwrap_or_default();
+                let mid = mid.trim().trim_matches(['<', '>']).to_owned();
+                Some((fetch_uid(hint, &items)?, mid))
+            })
+            .collect();
+        // Anyone can choose a Message-ID. Skip one no header line could hold.
+        let Some((uid, mid)) = ids.iter().rev().find(|(_, mid)| {
+            (1..=998).contains(&mid.len()) && mid.bytes().all(|b| (0x20..=0x7e).contains(&b))
+        }) else {
+            // If nothing in the whole folder has one, the message isn't there.
+            return Ok(resp.ok
+                && u32::try_from(ids.len()) == Ok(open.exists)
+                && ids.values().all(String::is_empty));
+        };
+        let resp =
+            self.run_command(&format!("UID SEARCH HEADER MESSAGE-ID {}", imap_quote(mid)))?;
+        Ok(resp.ok && checked_search_uids(&resp.untagged).is_some_and(|uids| uids.contains(uid)))
     }
 
     fn verify_live_messages_gmail(
@@ -2685,7 +2740,7 @@ impl<S: Read + Write> ImapClient<S> {
         gaps: &BTreeSet<(String, u32, u32)>,
     ) -> Result<Option<RemoteMessageStatus>> {
         use RemoteMessageStatus::{InProviderTrash, Live, Unknown};
-        let Some(uids) = self.uid_search_general_item(item, gaps)? else {
+        let Some((uids, _)) = self.uid_search_general_item(item, gaps)? else {
             return Ok(Some(Unknown));
         };
         if uids.is_empty() {
@@ -2788,6 +2843,10 @@ impl<S: Read + Write> ImapClient<S> {
                         (item.email_id.as_deref(), row.email_id.as_deref())
                         && exp != got
                     {
+                        // A UID keeps its message, but a server can give the
+                        // message a new id (Stalwart does when threads merge).
+                        // Searching for the old one would find nothing.
+                        incomplete = true;
                         continue;
                     }
                     if row
@@ -2823,13 +2882,13 @@ impl<S: Read + Write> ImapClient<S> {
         // Step 2: search across all live folders, then Trash, then Spam/Junk.
         let mut remaining: Vec<&TrackedMessage> = Vec::new();
         for item in unresolved {
-            let has_id = (self.has_cap("OBJECTID") && item.email_id.is_some())
+            let has_id = (self.has_email_ids() && item.email_id.is_some())
                 || item
                     .message_id
                     .as_deref()
                     .is_some_and(|s| !s.trim().is_empty());
             if !has_id {
-                // Without OBJECTID or Message-ID we cannot prove the message
+                // Without an email id or Message-ID we cannot prove the message
                 // wasn't copied/moved to another folder before `\Deleted` was set.
                 statuses.insert(item.key.clone(), RemoteMessageStatus::Unknown);
             } else {
@@ -2931,15 +2990,33 @@ impl<S: Read + Write> ImapClient<S> {
                         all_scopes_clean = false;
                     }
                     let mut next_remaining = Vec::new();
+                    let mut missed_by_message_id = Vec::new();
                     for item in remaining.drain(..) {
                         match self.uid_search_general_item(item, gaps)? {
-                            Some(uids) if !uids.is_empty() => {
+                            Some((uids, _)) if !uids.is_empty() => {
                                 statuses.insert(item.key.clone(), RemoteMessageStatus::Live);
                             }
-                            Some(_) => next_remaining.push(item),
+                            Some((_, true)) => missed_by_message_id.push(item),
+                            Some((_, false)) => next_remaining.push(item),
                             None => {
                                 statuses.insert(item.key.clone(), RemoteMessageStatus::Unknown);
                             }
+                        }
+                    }
+                    // The header scan never reads these folders, so nothing else
+                    // would notice a message this search failed to find.
+                    if missed_by_message_id.is_empty()
+                        || info.exists == 0
+                        || self.message_id_miss_counts(&info)?
+                    {
+                        next_remaining.extend(missed_by_message_id);
+                    } else {
+                        log::warn!(
+                            "email sync: keeping {} message(s) this server's search can't show are gone",
+                            missed_by_message_id.len()
+                        );
+                        for item in missed_by_message_id {
+                            statuses.insert(item.key.clone(), RemoteMessageStatus::Unknown);
                         }
                     }
                     remaining = next_remaining;
@@ -4583,7 +4660,11 @@ mod tests {
             "s1 RENAME INBOX Other",
             "s1 UID SEARCH ALL",
             "s1 UID SEARCH RETURN (SAVE) ALL",
+            "s1 UID SEARCH RETURN (\"SAVE\") ALL",
+            "s1 UID SEARCH RETURN (ALL \"SAVE\") ALL",
             "s1 UID SEARCH SAVE ALL",
+            "s1 UID SEARCH HEADER MESSAGE-ID \"x\" SAVE",
+            "s1 UID SEARCH HEADER MESSAGE-ID \"x\\\\\" SAVE",
             "s1 FETCH 1:5 (FLAGS)",
             "s1 FETCH 1:5 (BODY[1])",
             "s1 UID FETCH 1 BODY[]",
@@ -4627,7 +4708,12 @@ mod tests {
             "UID SEARCH"
         );
         assert_eq!(
-            checked_command("s2 UID SEARCH EMAILID M-12345").unwrap(),
+            checked_command("s2 UID SEARCH EMAILID M-save_1").unwrap(),
+            "UID SEARCH"
+        );
+        assert_eq!(
+            checked_command("s2 UID SEARCH HEADER MESSAGE-ID \"1.save\\\"2@save.example.org\"")
+                .unwrap(),
             "UID SEARCH"
         );
         assert_eq!(
@@ -5027,14 +5113,14 @@ mod attachment_tests {
     fn general_imap_needs_complete_answers_before_deletion() {
         use super::RemoteMessageStatus::{InProviderTrash, Live, PermanentlyDeleted, Unknown};
         for (search, fetch, trash, status, count) in [
-            ("* SEARCH", None, "* SEARCH", PermanentlyDeleted, 5),
-            ("* SEARCH", None, "* SEARCH 4", InProviderTrash, 6),
+            ("* SEARCH", None, "* SEARCH", PermanentlyDeleted, 7),
+            ("* SEARCH", None, "* SEARCH 4", InProviderTrash, 8),
             (
                 "* SEARCH 7",
                 Some("* 3 FETCH (UID 7 FLAGS (\\Deleted))"),
                 "* SEARCH",
                 InProviderTrash,
-                6,
+                8,
             ),
             (
                 "* SEARCH 7",
@@ -5102,6 +5188,9 @@ mod attachment_tests {
                     add(&exact(4));
                 }
             }
+            // Junk holds a message, so the search has to find it.
+            add(&exact(9));
+            add("* SEARCH 9");
             let mut client = general_replay(&replies);
             let boxes = client.list_mailboxes().unwrap();
             client.trash_folders = vec!["Trash".into()];

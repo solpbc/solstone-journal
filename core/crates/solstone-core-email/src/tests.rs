@@ -3925,8 +3925,8 @@ fn objectid_plus_liveness_reads_the_compound_email_id() {
         email_id: Some("Ma1".to_owned()),
         message_id: Some("one@ex.test".to_owned()),
     };
-    // Another message now answering at that UID is not this one. With no
-    // Message-ID to search by, it cannot be proven live or gone.
+    // A different id at the same UID proves neither that the message is
+    // there nor that it is gone.
     let other = crate::imap::TrackedMessage {
         key: "oid:Mz9".to_owned(),
         email_id: Some("Mz9".to_owned()),
@@ -4785,6 +4785,16 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
                     .next()
                     .unwrap_or("");
                 let uids = parse_mock_uid_spec(spec);
+                if let Some((uid, mid)) = match selected.as_str() {
+                    "Junk" => Some((30, "spam")),
+                    "Bin" => Some((4, "bin")),
+                    "Notes" => Some((3, "notes")),
+                    _ => None,
+                } && spec.ends_with('*')
+                {
+                    let raw = format!("Message-ID: <{mid}@example.org>\r\n\r\n");
+                    send(&mut reader, format!("* 1 FETCH (UID {uid} BODY[HEADER.FIELDS (MESSAGE-ID)] {{{}}}\r\n{raw})\r\n", raw.len()).as_bytes());
+                }
                 if selected == "Sent" && uid_matches(18, &uids) {
                     send(&mut reader, b"* 18 UIDFETCH (RFC822.SIZE 42)\r\n");
                 }
@@ -5002,6 +5012,197 @@ fn general_imap_verify_live_messages_classifies_moves_trash_junk_deleted_and_pur
     );
     client.logout().unwrap();
     handle.join().unwrap();
+}
+
+/// Stalwart by default leaves headers out of its search index, so a search by
+/// Message-ID finds nothing, even for a message in the open folder.
+#[test]
+fn general_imap_search_that_misses_mail_is_not_proof_of_deletion() {
+    use crate::imap::{
+        ImapClient,
+        RemoteMessageStatus::{InProviderTrash, Live, PermanentlyDeleted, Unknown},
+        TrackedMessage,
+    };
+    use crate::model::Location;
+
+    // (folder, UID, name, flags). The server holds no "purged".
+    const MAIL: [(&str, u32, &str, &str); 5] = [
+        ("Sent", 1, "kept", "\\Seen"),
+        ("Sent", 2, "flagged", "\\Deleted"),
+        ("Sent", 3, "rethreaded", "\\Seen"),
+        ("Trash", 21, "trashed", "\\Seen"),
+        ("Junk", 31, "junk-save", "\\Seen"),
+    ];
+    const NAMES: [&str; 6] = [
+        "kept",
+        "flagged",
+        "rethreaded",
+        "trashed",
+        "junk-save",
+        "purged",
+    ];
+
+    let run = |email_ids: bool, header_search: bool, junk_exists: usize, junk_has_id: bool| {
+        let caps = if email_ids {
+            "IMAP4rev1 SPECIAL-USE OBJECTID+"
+        } else {
+            "IMAP4rev1 SPECIAL-USE"
+        };
+        let (client_stream, server_stream) = duplex_streams();
+        let handle = thread::spawn(move || {
+            let mut reader = BufReader::new(server_stream);
+            let mut searches = BTreeSet::new();
+            let mut open = String::new();
+            let _ = reader
+                .get_mut()
+                .write_all(format!("* OK [CAPABILITY {caps}] ready\r\n").as_bytes());
+            let mut line = String::new();
+            while reader.read_line(&mut line).is_ok_and(|n| n > 0) {
+                let (tag, rest) = line.trim_end().split_once(' ').unwrap();
+                let here: Vec<_> = MAIL
+                    .iter()
+                    .filter(|m| m.0 == open && (m.0 != "Junk" || junk_exists > 0))
+                    .collect();
+                let mut reply = String::new();
+                if rest == "CAPABILITY" {
+                    reply = format!("* CAPABILITY {caps}\r\n");
+                } else if rest.starts_with("LIST ") {
+                    for name in ["Sent", "Trash", "Junk"] {
+                        reply += &format!("* LIST (\\{name}) \"/\" \"{name}\"\r\n");
+                    }
+                } else if let Some(name) = rest.strip_prefix("EXAMINE ") {
+                    open = name.trim_matches('"').to_owned();
+                    let exists = match open.as_str() {
+                        "Junk" => junk_exists,
+                        _ => MAIL.iter().filter(|m| m.0 == open).count(),
+                    };
+                    reply = format!(
+                        "* {exists} EXISTS\r\n* OK [UIDVALIDITY 7] ok\r\n* OK [UIDNEXT 40] ok\r\n"
+                    );
+                } else if let Some(args) = rest.strip_prefix("UID FETCH ") {
+                    let spec = args.split(' ').next().unwrap();
+                    let uids = parse_mock_uid_spec(spec);
+                    for (_, uid, name, flags) in here {
+                        if !spec.ends_with('*') && !uid_matches(*uid, &uids) {
+                            continue;
+                        }
+                        reply += &format!("* 1 FETCH (UID {uid} FLAGS ({flags})");
+                        if args.contains("OBJECTID") {
+                            reply += &format!(" OBJECTID (THREADID T1 EMAILID M{name})");
+                        }
+                        if args.contains("HEADER.FIELDS") {
+                            let raw = if open == "Junk" && !junk_has_id {
+                                "\r\n".to_owned()
+                            } else {
+                                format!("Message-ID: <{name}@example.org>\r\n\r\n")
+                            };
+                            reply += &format!(
+                                " BODY[HEADER.FIELDS (MESSAGE-ID)] {{{}}}\r\n{raw}",
+                                raw.len()
+                            );
+                        }
+                        reply += ")\r\n";
+                    }
+                } else if let Some(args) = rest.strip_prefix("UID SEARCH ") {
+                    searches.insert(args.split(' ').next().unwrap().to_owned());
+                    reply = "* SEARCH".to_owned();
+                    for (_, uid, name, _) in here {
+                        if args == format!("EMAILID M{name}")
+                            || (header_search
+                                && args == format!("HEADER MESSAGE-ID \"{name}@example.org\""))
+                        {
+                            reply += &format!(" {uid}");
+                        }
+                    }
+                    reply += "\r\n";
+                }
+                reply += &format!("{tag} OK [READ-ONLY] done\r\n");
+                let _ = reader.get_mut().write_all(reply.as_bytes());
+                if rest == "LOGOUT" {
+                    break;
+                }
+                line.clear();
+            }
+            searches
+        });
+        let mut client = ImapClient::from_stream_with_config(
+            client_stream,
+            test_imap_cfg("maya@example.org", "secret"),
+        )
+        .unwrap();
+        let mbs = client.list_mailboxes().unwrap();
+        assert_eq!(mbs.len(), 1, "{mbs:?}");
+        let tracked: Vec<TrackedMessage> = NAMES
+            .iter()
+            .zip(1..)
+            .map(|(name, uid)| TrackedMessage {
+                key: (*name).into(),
+                locations: vec![Location {
+                    mailbox: "Sent".into(),
+                    uid_validity: 7,
+                    uid,
+                }],
+                gm_msgid: None,
+                email_id: email_ids.then(|| match *name {
+                    "rethreaded" => "Mbefore".to_owned(),
+                    name => format!("M{name}"),
+                }),
+                message_id: Some(format!("{name}@example.org")),
+            })
+            .collect();
+        let statuses = client.verify_live_messages(&mbs, &tracked, false).unwrap();
+        client.logout().unwrap();
+        (NAMES.map(|n| statuses[n]), handle.join().unwrap())
+    };
+
+    // Ids answer for every message, except one whose id changed in place.
+    let (statuses, searches) = run(true, false, 1, true);
+    assert_eq!(
+        statuses,
+        [
+            Live,
+            InProviderTrash,
+            Unknown,
+            InProviderTrash,
+            Live,
+            PermanentlyDeleted
+        ]
+    );
+    assert_eq!(searches, BTreeSet::from(["EMAILID".to_owned()]));
+    // Without ids, a Message-ID search that works answers for them all.
+    assert_eq!(
+        run(false, true, 1, true).0,
+        [
+            Live,
+            InProviderTrash,
+            Live,
+            InProviderTrash,
+            Live,
+            PermanentlyDeleted
+        ]
+    );
+    // One that misses the mail in Junk can't say what else is there, and
+    // neither can a look at one message of many.
+    for (junk_exists, junk_has_id) in [(1, true), (60, false)] {
+        assert_eq!(
+            run(false, false, junk_exists, junk_has_id).0,
+            [Live, Unknown, Live, Unknown, Unknown, Unknown]
+        );
+    }
+    // Junk that is empty, or holds nothing with a Message-ID, hides nothing.
+    for (junk_exists, junk_has_id) in [(0, true), (1, false)] {
+        assert_eq!(
+            run(false, false, junk_exists, junk_has_id).0,
+            [
+                Live,
+                InProviderTrash,
+                Live,
+                PermanentlyDeleted,
+                PermanentlyDeleted,
+                PermanentlyDeleted
+            ]
+        );
+    }
 }
 
 #[test]
