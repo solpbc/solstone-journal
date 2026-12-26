@@ -6769,8 +6769,8 @@ async function sendSave(save, how) {
     body: JSON.stringify(body),
     noAuthRedirect: true,
     ...(keepalive && { keepalive }),
-    // The page was going and the value went already. This one only makes sure it
-    // lands last, so the shell doesn't tell the owner when it can't go.
+    // The page was going and the value went already. This one makes sure it lands
+    // last. When it can't go, what the journal holds is read, and settings tells.
     ...(save.direct && { resumes: true }),
   });
   const done = result => {
@@ -6801,11 +6801,20 @@ async function sendSave(save, how) {
   // goes, and once more in its turn if the page stays after all.
   if (how?.keepalive && unsentSaves.get(field) === save) {
     sent();
-    save.direct = send(true).then(value => ({ state: 'saved', value }), () => null);
+    save.direct = send(true).then(() => true, () => false);
   }
   if (!answer) return;
-  const result = await answer;
-  done((window.SolWrites.unsettledText(result.state) && await save.direct) || result);
+  let result = await answer;
+  // An older value can have landed after the one sent on the way out. So whether that
+  // one is saved is for the journal to say, not for its answer.
+  if (window.SolWrites.unsettledText(result.state) && await save.direct) {
+    const kept = await on.read(save.readUrl, { fresh: true }).catch(() => null);
+    if (kept && save.holds(kept) === true) {
+      save.read = kept;
+      result = { state: 'saved' };
+    }
+  }
+  done(result);
 }
 
 // The owner has left what was being saved: a bad ending is told in a notice.

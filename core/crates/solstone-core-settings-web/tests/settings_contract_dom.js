@@ -6091,6 +6091,63 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
+  await test('sent on the way out, an older value lands over it and the last send fails: only what the journal holds is told as saved', async () => {
+    const LAST = {
+      // The page can't tell whose journal answers, so the last one never goes.
+      stopped: (p) => Object.assign(p.window.solDashboardLock, { proven: false, sameForChange: async () => 'no' }),
+      lost: (p) => { p.journal.mode = 'none'; },
+    };
+    for (const [how, last] of Object.entries(LAST)) {
+      for (const order of ['the older lands last', 'the newest lands last']) {
+        for (const reads of [true, false]) {
+          for (const left of [false, true]) {
+            const why = [how, order, reads ? 'read' : 'no read', left ? 'left' : 'stays'].join(', ');
+            const p = await keptPage('/app/settings/#profile');
+            await nameOut(p);
+            p.window.fire({ type: 'pagehide', persisted: true });
+            assert.deepStrictEqual(sentNames(p), ['first', 'first and more'], why);
+            if (left) p.leave();
+            const [first, direct] = p.journal.late;
+            last(p);
+            if (!reads) {
+              p.holds.unshift((call) => {
+                if (call.method !== 'GET' || call.url !== '/app/settings/api/config') return false;
+                Promise.resolve().then(() => call.answer({ error: 'no' }, 404));
+                return true;
+              });
+            }
+            // The first save's answer comes last, in both orders.
+            if (order === 'the older lands last') { direct(); await settle(); first(); } else { first(); direct(); }
+            await settle();
+            await waited(p);
+            const kept = order === 'the older lands last' ? 'first' : 'first and more';
+            assert.strictEqual(p.journal.kept.config.identity.name, kept, why);
+            const saved = reads && kept === 'first and more';
+            assert.strictEqual(p.journal.sent.length, how === 'lost' ? 3 : 2, why);
+            const state = how === 'lost' ? 'unconfirmed' : 'not_sent';
+            if (left) {
+              assert.deepStrictEqual(p.notices.map((notice) => notice.title), saved ? [] : [p.unsettled(state)], why);
+              continue;
+            }
+            assert.strictEqual(p.said().includes(p.unsettled(state)), !saved, `${why}: ${saved ? 'nothing is told' : 'it is told'}`);
+            assert.strictEqual(p.byId('field-name').value, 'first and more', `${why}: what was typed stays`);
+            if (!saved) {
+              // The same words go again from the field.
+              if (!reads) p.holds.shift();
+              Object.assign(p.window.solDashboardLock, { proven: true });
+              p.journal.mode = null;
+              p.byId('field-name').focus();
+              leaveField(p, p.byId('field-name'));
+              await waited(p);
+              assert.strictEqual(p.journal.kept.config.identity.name, 'first and more', `${why}: and go again`);
+            }
+            p.leave();
+          }
+        }
+      }
+    }
+  });
+
   await test('a save that ends badly after leaving is told in a notice, with the way back', async () => {
     const p = await keptPage('/app/settings/#profile');
     p.journal.mode = 'none';
