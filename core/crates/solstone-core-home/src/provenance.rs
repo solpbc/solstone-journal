@@ -688,6 +688,10 @@ fn import_label(locale: &str, source: &str) -> String {
         "ics" => text(locale, "journal.window.shared.date.format.import.ics"),
         "document" => text(locale, "journal.window.shared.date.format.import.document"),
         "image" => text(locale, "journal.window.shared.date.format.import.image"),
+        "text" => text(
+            locale,
+            "journal.window.import.import.source.names.text.text",
+        ),
         "audio" => text(locale, "journal.window.shared.date.format.import.audio"),
         "journal_archive" => text(
             locale,
@@ -3658,6 +3662,7 @@ mod tests {
                 row("glow", bound(Some(DeviceWord::Phone), WhatWord::Glow), None),
                 row("import.evernote", import("evernote"), None),
                 row("import.document", import("document"), None),
+                row("import.text", import("text"), None),
                 row("agent-memory-56ef", ProvenancePart::Agent, None),
                 row("gone", ProvenancePart::Unknown, None),
             ],
@@ -3669,6 +3674,7 @@ mod tests {
             ("glow", "your phone · glow"),
             ("import.evernote", "Evernote · imported"),
             ("import.document", "documents · imported"),
+            ("import.text", "text · imported"),
             ("agent-memory-56ef", "your agent · 56ef"),
             ("gone", "source unknown"),
             ("photos", "photos"),
@@ -3693,6 +3699,10 @@ mod tests {
         assert!(german["glow"].ends_with(" · glow"));
         assert!(german["import.evernote"].starts_with("Evernote · "));
         assert_ne!(german["import.evernote"], english["import.evernote"]);
+        assert_eq!(
+            german["import.text"].split(" · ").next(),
+            Some(word("journal.window.import.import.source.names.text.text").as_str())
+        );
         assert!(german["agent-memory-56ef"].ends_with(" · 56ef"));
         // The page compares this one with its own word for an unknown source.
         assert_eq!(german["gone"], source("unknown"));
