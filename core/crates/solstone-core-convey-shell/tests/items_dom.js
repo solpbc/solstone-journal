@@ -1095,6 +1095,25 @@ test('going from one open photo to another is no extra step back', async () => {
   assert.deepStrictEqual(seen.focused, ['meadow']);
 });
 
+test('closing an item gives up what a link in it was opening, and lets a back of the owner go on', async () => {
+  try {
+    for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
+      const { root, tile } = await photosPage('?kind=photos');
+      tile('summit').click();
+      await ticks();
+      const ended = [];
+      globalThis.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+      root.querySelector('.items-inspector').querySelector('.items-btn').click();
+      await ticks();
+      assert.deepStrictEqual(ended, given, mode);
+      assert.ok(!root.querySelector('.items-inspector'), mode);
+      assert.ok(!globalThis.location.search.includes('item='), mode);
+    }
+  } finally {
+    delete globalThis.solMoves;
+  }
+});
+
 test('closing an item the page was opened on leaves nothing to go back over', async () => {
   const { root, ctx, seen } = await photosPage('?kind=photos&item=creek');
   root.querySelector('.items-inspector').querySelector('.items-btn').click();
