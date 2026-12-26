@@ -1366,6 +1366,27 @@ test('sent: nothing goes from a journal without a name to one that has a name, h
   }
 });
 
+test('journal: what sends more on its own asks again when the answer is from before a new stream', async () => {
+  for (const [who, said] of [['one', 'same'], ['two', 'other']]) {
+    const page = await pageOf('one');
+    const whose = page.window.solContinuity.thisJournal();
+    page.policyAnswers = false;
+    const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+    page.sources[0].readyState = 0;
+    page.sources[0].onerror({});
+    await flush();
+    const answer = settledState(whose());
+    await flush();
+    const old = names();
+    await reopen(page);
+    old.forEach((call) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: 'one' })));
+    await flush();
+    assert.strictEqual(answer.done, false, `${who}: that one was said before`);
+    for (let n = 0; n < 4; n += 1) { names().forEach((call) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: who }))); await flush(); }
+    assert.deepStrictEqual([answer.done, answer.value], [true, said]);
+  }
+});
+
 test('changes: a question that hangs holds none back in a journal without a name either', async () => {
   const page = await pageOf('unmarked');
   let told = 0;

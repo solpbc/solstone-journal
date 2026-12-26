@@ -156,7 +156,8 @@
           if (byName && now !== name) return 'other';
           if (name && now !== name) return 'unproved';
           const after = open();
-          if (before !== after) {
+          // Also when that stream has gone again.
+          if (before !== after || answer.late) {
             if (before) first = false;
             continue;
           }
