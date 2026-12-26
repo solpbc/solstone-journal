@@ -136,6 +136,8 @@ class Element extends Target {
   get id() { return this.getAttribute('id') || ''; }
   // Each button in a row of its own, as at the largest type.
   get offsetHeight() { return 48 * Math.max(1, this.querySelectorAll('button').length); }
+  // Nothing is laid out here, so nothing is seen anywhere, unless a case says where it is.
+  getClientRects() { return []; }
   set id(v) { this.setAttribute('id', v); }
   get className() { return this.getAttribute('class') || ''; }
   set className(v) { this.setAttribute('class', v); }
@@ -335,6 +337,7 @@ function makePage(options = {}) {
     }
   };
   doc.createElement = (tag) => new Element(doc, tag);
+  doc.elementFromPoint = () => null;
   doc.documentElement = new Element(doc, 'html');
   doc.body = new Element(doc, 'body');
   doc.documentElement.append(doc.body);
@@ -2415,6 +2418,54 @@ async function main() {
       assert.deepStrictEqual(seen, [p.el('move-notice').textContent]);
     } finally {
       delete Element.prototype.scrollIntoView;
+    }
+  });
+
+  await test('in a sheet, a notice doesn\'t cover the link that has focus, and moves nothing else', async () => {
+    // How far the link is above the foot, and how far it has to be scrolled as the notice
+    // gets its place, 13 px high, and then its words and its button, 57 px.
+    for (const [what, room, moved, where, lines = [200]] of [
+      ['just clear of the foot', 0, [13, 44], 'link'],
+      ['half behind it before', -10, [23, 44], 'link'],
+      ['wrapped, with a short last line that alone would be covered', 40, [17], 'link', [200, 30]],
+      ['a little above it', 6, [7, 44], 'link'],
+      ['with room for the notice', 57, [], 'link'],
+      ['scrolled away, behind the foot', -30, [], 'link'],
+      ['touched, which gives it no focus', 0, [], 'sheet'],
+      ['the same link on the page', 0, [], 'page'],
+      // A dialog of any other kind scrolls to the notice at its end.
+      ['with room, in a dialog', 57, ['notice'], 'dialog']
+    ]) {
+      const p = glancePage();
+      const { sheet, link } = sheetOver(p);
+      if (where !== 'dialog') sheet.setAttribute('data-notice-end', '');
+      if (where === 'sheet') sheet.focus();
+      if (where === 'page') {
+        p.el('main-content').append(link);
+        sheet.remove();
+        p.win.ConveyModalLayer.reconcile();
+        link.focus();
+      }
+      const over = () => p.doc.querySelector('.move-notice');
+      const foot = () => 600 - (over() ? (over().querySelector('button') ? 57 : 13) : 0);
+      const scrolled = [];
+      const bottom = () => 600 - room - scrolled.reduce((sum, by) => sum + by, 0);
+      link.getClientRects = () => lines.map((right, at) => {
+        const top = bottom() - 20 * (lines.length - at);
+        return { left: 0, right, top, bottom: top + 20 };
+      });
+      link.scrollIntoView = ({ block }) => { assert.strictEqual(block, 'nearest'); scrolled.push(bottom() - foot()); };
+      Element.prototype.scrollIntoView = function other() { scrolled.push(this === over() ? 'notice' : this.tagName); };
+      p.doc.elementFromPoint = (x, y) => (y < foot() && link.getClientRects().some((line) => x < line.right && y >= line.top && y < line.bottom) ? link : p.doc.body);
+      try {
+        p.win.solMoves.run({ to: { view: 'memories' } }, () => new Promise(() => {}));
+        await settle();
+        p.tick(5000);
+      } finally {
+        delete Element.prototype.scrollIntoView;
+      }
+      assert.strictEqual(foot(), 543, `control: ${what}: the notice has its room`);
+      assert.deepStrictEqual(scrolled, moved, what);
     }
   });
 

@@ -194,7 +194,30 @@
     return true;
   }
 
-  const intoView = (node) => { if (node.parentNode !== document.body) node.scrollIntoView?.({ block: 'nearest' }); };
+  // A sheet keeps it at its own end, in sight. Where that is an edge it sticks to, going to
+  // it would scroll the sheet on each time.
+  const intoView = (node) => {
+    if (node.parentNode !== document.body && !node.parentNode?.matches?.('[data-notice-end]')) node.scrollIntoView?.({ block: 'nearest' });
+  };
+
+  // In a sheet the notice takes room from the part that scrolls, and a link at its lower end
+  // that has focus would come to lie behind the foot. It is scrolled clear of that and no
+  // further, and only if less of it is seen than before: one the owner has scrolled away from
+  // stays where it is.
+  function linesSeen(link) {
+    // Line by line: where a link is wrapped, the last one can be short.
+    return [...link.getClientRects()].flatMap(({ left, right, top, bottom }) => [top + 1, (top + bottom) / 2, bottom - 1]
+      .filter((y) => link.contains(document.elementFromPoint((left + right) / 2, y)))).length;
+  }
+  function keepLink(change) {
+    const at = document.activeElement;
+    const kept = !window.SolGlance?.current() && at?.matches?.('a[href], button')
+      && !notice.node.contains(at) && dialogOver()?.contains(at);
+    const seen = kept ? linesSeen(at) : 0;
+    change();
+    measure();
+    if (seen && linesSeen(at) < seen) at.scrollIntoView({ block: 'nearest' });
+  }
 
   // A dialog is over the notice too, which makes it inert with the page.
   function covered(node) {
@@ -211,15 +234,16 @@
     mine.buttons.forEach((button) => { if (button.parentNode) button.remove(); });
     Object.assign(mine, { layer: mine.node.parentNode, due: true, said: false });
     mine.timer = window.setTimeout(() => {
-      mine.line.textContent = mine.text;
-      mine.buttons.forEach((button) => mine.node.appendChild(button));
+      keepLink(() => {
+        mine.line.textContent = mine.text;
+        mine.buttons.forEach((button) => mine.node.appendChild(button));
+      });
       if (document.activeElement === mine.node) {
         mine.node.querySelector('[data-notice-close]').focus({ preventScroll: true });
         mine.node.removeAttribute('tabindex');
       }
       Object.assign(mine, { due: false, said: !covered(mine.node) });
       if (mine.said && mine.kind === 'progress' && out) out.posted = true;
-      measure();
       intoView(mine.node);
       if (mine.said && mine.node !== standing?.node) mine.timer = window.setTimeout(() => mine.line.setAttribute('role', 'none'), SAID_MS);
     }, WORDS_MS);
@@ -310,7 +334,6 @@
     const slow = kind === 'progress';
     const { node, line } = (slow && !out?.posted && theStanding()) || made();
     node.id = 'move-notice';
-    node.className = 'move-notice';
     node.setAttribute('data-kind', kind);
     if (!slow) line.setAttribute('role', 'alert');
     const buttons = actions.map(([label, act]) => {
@@ -324,7 +347,11 @@
       return button;
     });
     notice = { kind, node, line, text, buttons, back, held, opener: asked.opener, from: asked.from, panel: asked.panel };
-    seat(node);
+    // At rest it takes no room, and with its class it does.
+    keepLink(() => {
+      node.className = 'move-notice';
+      seat(node);
+    });
     say();
     measure();
     sized?.observe(node);
