@@ -701,7 +701,7 @@
 </section>
 
 <aside id="diagnostic-console" class="diagnostic-console" inert tabindex="-1" aria-hidden="true" aria-labelledby="diagnostic-console-title">
-  <div class="diagnostic-console-content">
+  <div class="diagnostic-console-content notice-room">
     <header class="diagnostic-console-header">
       <h3 id="diagnostic-console-title">{{journal.window.chrome.console.heading}}</h3>
       <div class="diagnostic-console-actions">
@@ -722,7 +722,6 @@
   </div>
 </aside>
 
-<div class="notification-center" id="notification-center" role="log" aria-live="polite" aria-label="{{journal.window.shell.notifications.label}}"></div>
 <div id="view-announcer" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <div id="view-return" class="view-return"></div>
@@ -760,6 +759,9 @@
     <span class="surface-state-still" data-role="still-working">{{journal.window.chrome.still.working}}</span>
   </div>
 </main>
+<div class="notice-end"></div>
+<!-- After the view, as they stand at its foot: the Tab key gets to them from its end. -->
+<div class="notification-center" id="notification-center" role="log" aria-live="polite" aria-label="{{journal.window.shell.notifications.label}}"></div>
 <script>
   // The shell paints before any app script runs, so the first frame used to be
   // a bare spinner. This names what is loading from that first frame, without

@@ -116,7 +116,13 @@ class Element extends Target {
       removeProperty(key) { delete this[key]; },
       getPropertyValue(key) { return this[key] || ''; },
     }, {
-      set(target, key, value) { target[key] = String(value); doc2.mutated(self, 'attributes', 'style'); return true; },
+      set(target, key, value) {
+        // The short form takes back all it stands for.
+        if (key === 'animation') ['animationPlayState', 'animationDuration'].forEach((long) => { delete target[long]; });
+        target[key] = String(value);
+        doc2.mutated(self, 'attributes', 'style');
+        return true;
+      },
     });
   }
   get dataset() {
@@ -135,7 +141,7 @@ class Element extends Target {
   }
   get id() { return this.getAttribute('id') || ''; }
   // Each button in a row of its own, as at the largest type.
-  get offsetHeight() { return 48 * Math.max(1, this.querySelectorAll('button').length); }
+  get offsetHeight() { return (this.classList.contains('notification-card') && this.ownerDocument?.tallOf?.(this)) || 48 * Math.max(1, this.querySelectorAll('button').length); }
   // Nothing is laid out here, so nothing is seen anywhere, unless a case says where it is.
   getClientRects() { return []; }
   set id(v) { this.setAttribute('id', v); }
@@ -177,6 +183,7 @@ class Element extends Target {
   matches(selector) {
     if (selector === ':hover') return Boolean(this.ownerDocument.hovered && this.contains(this.ownerDocument.hovered));
     if (selector === ':focus-within') return this.contains(this.ownerDocument.activeElement);
+    if (selector === ':focus-visible') return this === this.ownerDocument.activeElement && !this.ownerDocument.pressed;
     return matches(this, selector);
   }
   closest(selector) {
@@ -214,6 +221,13 @@ class Element extends Target {
     home.adopt(node);
     home.childNodes.splice(home.childNodes.indexOf(this) + 1, 0, node);
     home.ownerDocument.mutated(home, 'childList');
+  }
+  insertBefore(node, before) {
+    if (!before) return this.appendChild(node);
+    this.adopt(node);
+    this.childNodes.splice(this.childNodes.indexOf(before), 0, node);
+    this.ownerDocument.mutated(this, 'childList');
+    return node;
   }
   removeChild(node) {
     const i = this.childNodes.indexOf(node);
@@ -254,8 +268,10 @@ class Element extends Target {
     const was = doc.focused;
     doc.focused = this;
     if (was && was !== doc.body && was.isConnected) doc.dispatch(was, { type: 'focusout', bubbles: true, relatedTarget: this });
-    doc.dispatch(this, { type: 'focusin', bubbles: true });
+    doc.dispatch(this, { type: 'focusin', bubbles: true, relatedTarget: was && was !== doc.body ? was : null });
   }
+  // No layout, so everything is nowhere until a case says where.
+  getBoundingClientRect() { return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }; }
   // A pointer press, as in Chromium: it focuses the nearest focusable
   // ancestor, or else the page, then clicks.
   click() {
@@ -323,11 +339,8 @@ function makePage(options = {}) {
   // subtree; child lists, or attributes through its filter.
   doc.mutated = (node, kind, name) => observers.forEach((o) => {
     if (!o.on || !node) return;
-    const { target, options: opts } = o;
-    if (node !== target && !(opts.subtree && target.contains(node))) return;
-    if (kind === 'childList' ? !opts.childList
-      : !(opts.attributes && (!opts.attributeFilter || opts.attributeFilter.includes(name)))) return;
-    o.pending = true;
+    if (o.asked.some(([target, opts]) => (node === target || (opts.subtree && target.contains(node)))
+      && (kind === 'childList' ? opts.childList : opts.attributes && (!opts.attributeFilter || opts.attributeFilter.includes(name))))) o.pending = true;
   });
   const deliver = () => {
     for (let i = 0; i < 10; i += 1) {
@@ -453,13 +466,14 @@ function makePage(options = {}) {
     Element,
     AbortController,
     MutationObserver: class {
-      constructor(callback) { this.callback = () => callback([]); this.on = false; observers.push(this); }
-      observe(target, options) { this.on = true; this.target = target; this.options = options || {}; }
-      disconnect() { this.on = false; }
+      constructor(callback) { this.callback = () => callback([]); this.on = false; this.asked = []; observers.push(this); }
+      observe(target, options) { this.on = true; this.asked.push([target, options || {}]); }
+      disconnect() { this.on = false; this.asked = []; }
     },
     requestAnimationFrame: win.requestAnimationFrame,
     getComputedStyle: win.getComputedStyle,
     CustomEvent: win.CustomEvent,
+    Event: class { constructor(type) { this.type = type; } },
     URLSearchParams,
     URL,
     TextEncoder,
@@ -1375,28 +1389,104 @@ async function main() {
     assert.ok(p.notices().count() === 0, 'nothing came back');
   });
 
-  await test('a key update or update() leaves a running countdown as it was', async () => {
-    const p = makePage({ notices: true });
-    const id = receipt(p, { key: 'k' });
-    p.tick(5000);
-    receipt(p, { key: 'k', message: 'again' });
-    p.notices().update(id, { title: 'deleted, again' });
-    p.tick(5100);
-    assert.ok(!up(p, id), 'gone at its first deadline');
+  await test('what a notice says next has all of its time, and its own', async () => {
+    for (const [what, again] of [
+      ['another receipt', (p, id, did) => receipt(p, { key: 'k', title: 'restored', autoDismiss: 8000, buttons: [{ label: 'undo', onClick: () => did.push('second') }] })],
+      ['update()', (p, id, did) => p.notices().update(id, { title: 'restored', buttons: [{ label: 'undo', onClick: () => did.push('second') }] })],
+    ]) {
+      const p = makePage({ notices: true });
+      const did = [];
+      const id = receipt(p, { key: 'k', title: 'removed', autoDismiss: 8000, buttons: [{ label: 'undo', onClick: () => did.push('first') }] });
+      p.tick(7000);
+      again(p, id, did);
+      assert.ok(!barPaused(p, id), `${what}: its time runs`);
+      p.tick(7900);
+      assert.ok(up(p, id) && p.card(id).querySelector('.notification-title').textContent === 'restored', `${what}: not gone with the first`);
+      p.card(id).querySelector('.notification-action').onclick({ preventDefault() {}, stopPropagation() {} });
+      assert.deepStrictEqual(did, ['second'], what);
+      const next = receipt(p, { key: 'k', title: 'removed', autoDismiss: 8000 });
+      p.tick(7000);
+      again(p, next, did);
+      p.tick(8100);
+      assert.ok(!up(p, next), `${what}: and gone after its own time`);
+    }
   });
 
-  await test('a key update that newly sets autoDismiss starts no countdown, with or without a dialog', async () => {
+  await test('one that is said again without a time stays, and one that gets a time goes', async () => {
     const p = makePage({ notices: true });
-    const id = p.notices().show({ app: 'entities', title: 'deleting', key: 'k2' });
-    p.notices().show({ app: 'entities', title: 'deleted', key: 'k2', autoDismiss: 3000 });
-    p.tick(LIFE);
-    assert.ok(up(p, id), 'no countdown');
+    const id = receipt(p, { key: 'k' });
+    p.tick(LIFE - 1000);
+    p.notices().show({ app: 'entities', title: "couldn't delete", key: 'k' });
+    p.tick(LIFE * 2);
+    assert.ok(up(p, id) && !p.card(id).querySelector('.notification-countdown'), 'a failure stays, with no time shown');
+    receipt(p, { key: 'k' });
+    assert.ok(p.card(id).querySelector('.notification-countdown') && !barPaused(p, id), 'its time shows, and runs');
+    p.tick(5000);
+    p.hover(p.card(id));
+    p.tick(LIFE * 2);
+    assert.ok(up(p, id), 'the pointer stops it, as on any other');
+    p.hover(null);
+    p.tick(LIFE - 100);
+    assert.ok(up(p, id), 'then all of it again');
+    p.tick(200);
+    assert.ok(!up(p, id), 'then gone');
+  });
+
+  await test('the time of what comes during a press runs once the pointer is off it', async () => {
+    for (const how of ['pointer', 'finger']) for (const key of ['the same', 'another']) for (const first of [LIFE, 0]) for (const ends of ['on x', 'beside it']) {
+      const name = `${how}, ${key}, ${first ? 'timed' : 'one that stays'}, ${ends}`;
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      if (how === 'finger') p.win.matchMedia = (query) => ({ matches: query === '(hover: none)' });
+      p.doc.pressed = true;
+      const old = receipt(p, { title: 'first', key: 'k', autoDismiss: first });
+      p.tick(500);
+      const on = p.card(old).querySelector('.notification-close');
+      const by = (type, at = on) => p.doc.dispatch(at, { type, pointerType: how === 'finger' ? 'touch' : 'mouse', button: 0, bubbles: true });
+      if (how === 'pointer') p.hover(p.card(old));
+      by('pointerdown');
+      const id = receipt(p, { title: 'second', key: key === 'another' ? 'l' : 'k' });
+      p.tick(1500);
+      if (ends === 'on x') {
+        by('pointerup');
+        on.click();
+      } else {
+        if (how === 'pointer') p.hover(null);
+        // Held on, away from it: the card still says the old, so the new has no time yet.
+        if (key === 'the same') p.tick(5000);
+        by('pointerup', p.doc.body);
+      }
+      // A finger that has gone can leave the browser saying it is still there.
+      if (how === 'finger') p.doc.hovered = on;
+      p.tick(1000);
+      const card = p.card(id);
+      assert.ok(card && card.querySelector('.notification-title').textContent === 'second', `${name}: the new one is there`);
+      if (how === 'pointer' && ends === 'on x') {
+        // It has come under the pointer, which stops it until it leaves.
+        p.hover(card);
+        p.tick(LIFE * 2);
+        assert.ok(up(p, id), `${name}: the pointer is on it`);
+        p.hover(null);
+      }
+      p.tick(LIFE - 3000);
+      assert.ok(up(p, id), `${name}: it has its time`);
+      p.tick(3100);
+      assert.ok(!up(p, id), `${name}: and goes by itself`);
+    }
+  });
+
+  await test('one that is closed while they are out of sight isn\'t seen going', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const [a, b] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.tick(500);
     openView(p);
     p.frame();
-    p.hideDialog('view-dialog');
-    p.frame();
-    p.tick(LIFE);
-    assert.ok(up(p, id), 'still none after a dialog');
+    p.notices().dismiss(b);
+    assert.strictEqual(page.center.querySelectorAll('.notification-card--dismissing').length, 0);
+    assert.ok(p.notices()._card(a));
   });
 
   await test('a waiting receipt whose autoDismiss a key update cleared does not start on close', async () => {
@@ -3631,6 +3721,2152 @@ async function main() {
       await settle();
       assert.strictEqual(failed.p.part('title').textContent, 'Stand-up');
     }
+  });
+
+  // ---- where a notice stands
+
+  // This DOM has no layout, so the case says where things are: a dock, and what else is
+  // pinned, each from its top to the bottom of the window, how tall each notice is, and how
+  // far the page goes on.
+  function layout(p, { high = 860, tall = 130 } = {}) {
+    const { win, doc } = p;
+    const pins = [];
+    // `tall`: what a notice takes by itself. `talls`: by its title, where they differ. `asked`:
+    // how often the page was asked what is at a point.
+    const page = { high, tall, talls: {}, pins, across: [12, 424], long: 2000, asked: 0 };
+    doc.tallOf = (card) => parseFloat(card.style.height) || page.talls[card.querySelector('.notification-title')?.textContent] || page.tall;
+    const root = doc.documentElement;
+    const values = {};
+    root.style = { setProperty: (name, value) => { values[name] = value; } };
+    page.px = (name) => parseInt(values[name] || '0', 10);
+    win.innerWidth = 436;
+    Object.defineProperty(win, 'innerHeight', { get: () => page.high, configurable: true });
+    // Where an element is on the page. It moves as the page scrolls, unless it is pinned.
+    page.put = (el, top, height = 44, left = 20, right = left + 60) => {
+      el.getBoundingClientRect = () => ({ top: top - page.scroller.scrollTop, bottom: top + height - page.scroller.scrollTop, height, left, right });
+      el.moved = 0;
+      el.scrollIntoView = ({ block }) => {
+        assert.strictEqual(block, 'nearest');
+        el.moved += 1;
+        const at = el.getBoundingClientRect();
+        const { scrollHeight, clientHeight } = page.scroller;
+        const by = Math.max(0, at.bottom - (page.high - page.px('--notice-clear')));
+        page.scroller.scrollTop = Math.min(scrollHeight - clientHeight, page.scroller.scrollTop + by);
+      };
+      return el;
+    };
+    let scrolled = 0;
+    page.scroller = {
+      get scrollTop() { return scrolled; },
+      set scrollTop(to) { scrolled = Math.max(0, Math.min(to, this.scrollHeight - this.clientHeight)); },
+      get scrollHeight() { return Math.max(page.high, page.long + page.px('--notice-room')); },
+      get clientHeight() { return page.high; },
+    };
+    Object.defineProperty(doc, 'scrollingElement', { get: () => page.scroller, configurable: true });
+    page.pin = (top, style = { position: 'fixed' }, inside = null) => {
+      const el = doc.createElement('div');
+      (inside || doc.body).appendChild(el);
+      pins.push({ el, top, style });
+      el.getBoundingClientRect = () => {
+        const one = pins.find((each) => each.el === el) || { top: 0, bottom: 0 };
+        const bottom = one.bottom ?? page.high;
+        return { top: one.top, bottom, height: bottom - one.top, left: one.left ?? 0, right: one.right ?? win.innerWidth };
+      };
+      return el;
+    };
+    const center = p.el('notification-center');
+    const styleOf = win.getComputedStyle;
+    win.getComputedStyle = (el) => ({
+      getPropertyValue: (name) => (el === root && name === '--app-dock-safe-bottom' ? `${page.own || 0}px` : ''),
+      ...styleOf(el),
+      bottom: el === center ? `${page.px('--notice-foot') + 8}px` : 'auto',
+      overflowY: 'visible',
+      ...(pins.find((one) => one.el === el) || {}).style,
+    });
+    // `changing`: a view transition runs, and the browser finds the page itself everywhere.
+    doc.elementsFromPoint = (x, y) => {
+      page.asked += 1;
+      if (y < 0) return [];
+      if (page.changing) return [root];
+      const under = y < page.ends ? p.el('main-content') : root;
+      const at = pins.filter((one) => y >= one.top && y < (one.bottom ?? page.high) && x >= (one.left ?? 0) && x < (one.right ?? Infinity)).sort((one, other) => (one.el.contains(other.el) ? 1 : -1));
+      return [...at.map((one) => one.el), under];
+    };
+    // Below the end of a short view there is only the page itself, in a window with no dock.
+    page.ends = Infinity;
+    doc.body.getBoundingClientRect = () => ({ top: -page.scroller.scrollTop, left: 0, width: win.innerWidth });
+    const cardsIn = (leaving) => Array.from(center.querySelectorAll('.notification-card')).filter((card) => card.classList.contains('notification-card--dismissing') === leaving);
+    const height = (cards) => cards.reduce((sum, card) => sum + card.offsetHeight + 8, 0);
+    // The ones that stay take what app.js lets them. One that is leaving has its place beside them.
+    center.getBoundingClientRect = () => {
+      const bottom = page.high - Math.max(page.px('--notice-foot'), page.own || 0) - 8;
+      const stay = Math.min(height(cardsIn(false)) - 8, page.px('--notice-most') || Infinity);
+      const all = Math.max(0, stay + (stay > 0 ? 8 : 0) + height(cardsIn(true)) - 8);
+      return { top: bottom - all, bottom, height: all, left: page.across[0], right: page.across[1] };
+    };
+    // Where app.js measures them: as wide as they are, and as high as the window.
+    const made = doc.createElement;
+    doc.createElement = (tag) => {
+      const el = made(tag);
+      el.getBoundingClientRect = () => (el.classList.contains('notification-center--sizes')
+        ? { top: 0, bottom: page.flat ? 0 : page.high, height: page.flat ? 0 : page.high, left: page.across[0], right: page.across[1] }
+        : Element.prototype.getBoundingClientRect.call(el));
+      return el;
+    };
+    page.center = center;
+    page.root = root;
+    page.away = () => center.classList.contains('notification-center--away');
+    // One that nothing moves: what it stands in doesn't scroll, or is at its end.
+    page.stick = (el, top, height = 44) => {
+      page.put(el, top, height);
+      el.getBoundingClientRect = () => ({ top, bottom: top + height, height, left: 20, right: 80 });
+      el.scrollIntoView = () => { el.moved += 1; };
+      return el;
+    };
+    page.button = (...at) => page.put(p.el('main-content').appendChild(doc.createElement('button')), ...at);
+    // A key that leaves the focus on `to`, or a press that does.
+    page.key = (to) => {
+      doc.pressed = false;
+      doc.dispatch(doc.activeElement || doc.body, { type: 'keydown', key: 'Tab', bubbles: true });
+      to?.focus();
+      p.frame();
+    };
+    page.press = (to) => { doc.pressed = true; to.focus(); p.tick(500); };
+    return page;
+  }
+
+  await test('a notice stands over the dock and what is pinned above it, and follows as that changes', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const id = receipt(p, { autoDismiss: 0 });
+    assert.strictEqual(page.px('--notice-foot'), 66, 'over the dock');
+    assert.strictEqual(page.px('--notice-room'), 66 + 8 + 130 + 8, "the page's end is clear of the dock and the notice");
+    const bar = page.pin(740, { position: 'sticky', bottom: '66px' });
+    page.pins.at(-1).bottom = 794;
+    p.tick(500);
+    assert.strictEqual(page.px('--notice-foot'), 120, 'over a save bar that came with an edit');
+    page.pins.splice(page.pins.findIndex((one) => one.el === bar), 1);
+    page.pin(740, { position: 'sticky' });
+    page.pins.at(-1).bottom = 794;
+    p.tick(500);
+    assert.strictEqual(page.px('--notice-foot'), 66, 'a heading that sticks to the top and passes there moves nothing');
+    p.notices().dismiss(id);
+    assert.strictEqual(page.px('--notice-room'), 0, 'the room goes with the notice');
+  });
+
+  await test('beside the rail a notice stands at the foot, not on top of the entries in the rail', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    p.win.innerWidth = 768;
+    page.across = [124, 756];
+    const rail = page.pin(0);
+    rail.id = 'app-rail';
+    page.pins.at(-1).right = 112;
+    for (let top = 0; top < page.high; top += 60) {
+      page.pin(top, {}, rail);
+      Object.assign(page.pins.at(-1), { bottom: top + 60, right: 112 });
+    }
+    const id = receipt(p, { autoDismiss: 0 });
+    assert.ok(p.card(id) && !page.away());
+    assert.strictEqual(page.px('--notice-foot'), 0);
+  });
+
+  await test('on a view that ends far above the foot of a wide window a notice shows, and comes to rest', async () => {
+    for (const [high, ends] of [[860, 720], [860, 640], [860, 90], [1300, 900], [1300, 300]]) for (const dialog of [false, true]) {
+      const name = `${ends} of ${high}${dialog ? ', after a dialog' : ''}`;
+      const p = makePage({ notices: true });
+      const page = layout(p, { high });
+      p.win.innerWidth = 1280;
+      page.across = [876, 1256];
+      page.long = ends;
+      if (!dialog) page.ends = ends;
+      const id = receipt(p);
+      if (dialog) {
+        openView(p);
+        p.frame();
+        page.ends = ends;
+        p.tick(2000);
+        p.hideDialog('view-dialog');
+        p.frame();
+      }
+      p.tick(600);
+      assert.ok(p.card(id) && !page.away() && page.px('--notice-foot') === 0, `${name}: there, at the foot`);
+      const asked = page.asked;
+      p.tick(4000);
+      assert.ok(page.asked - asked < 800, `${name}: ${page.asked - asked} points in 4 s`);
+      p.tick(LIFE);
+      assert.ok(!up(p, id), `${name}: its time runs`);
+    }
+  });
+
+  await test('what changed under a view transition is seen right after it, with nothing pinned', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    p.win.innerWidth = 1280;
+    page.across = [876, 1256];
+    receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    openView(p);
+    p.frame();
+    p.tick(500);
+    // Opening something in full takes its dialog away while the view changes.
+    page.changing = true;
+    p.hideDialog('view-dialog');
+    p.frame();
+    p.tick(1000);
+    page.changing = false;
+    p.tick(450);
+    assert.ok(!page.away() && !page.center.classList.contains('notification-center--waits'), 'they are back');
+    page.changing = true;
+    const field = page.stick(p.el('main-content').appendChild(p.doc.createElement('textarea')), 760, 60);
+    field.getBoundingClientRect = () => ({ top: 760, bottom: 820, height: 60, left: 900, right: 1200 });
+    page.key(field);
+    p.tick(1000);
+    page.changing = false;
+    p.tick(450);
+    assert.ok(page.away(), 'never over a field that got the focus meanwhile');
+  });
+
+  await test('a lock in the last moments of a notice keeps it, with all of its time', async () => {
+    // Its time ends between two looks, which come every 400 ms, and none is left after the lock.
+    const time = LIFE - 100;
+    for (const left of [250, 20]) {
+      const p = makePage({ notices: true });
+      layout(p).pin(794);
+      const id = receipt(p, { autoDismiss: time });
+      p.tick(time - left);
+      assert.ok(up(p, id), 'it is there until its time ends');
+      const { documentElement } = p.doc;
+      documentElement.setAttribute('data-dashboard-covered', '');
+      p.tick(5000);
+      assert.ok(up(p, id), `${left} ms before its end: nobody saw it go`);
+      documentElement.removeAttribute('data-dashboard-covered');
+      p.tick(time - 100);
+      assert.ok(up(p, id), 'unlocked, it has all of its time');
+      p.tick(1000);
+      assert.ok(!up(p, id));
+    }
+  });
+
+  // The lock's screen: nothing under it has a height, and the browser goes to the page's top.
+  const cover = (p, page) => {
+    const { getBoundingClientRect } = page.center;
+    const was = page.scroller.scrollTop;
+    page.root.setAttribute('data-dashboard-covered', '');
+    page.flat = true;
+    page.center.getBoundingClientRect = () => ({ top: 0, bottom: 0, height: 0, left: 0, right: 0 });
+    page.scroller.scrollTop = 0;
+    return () => {
+      page.root.removeAttribute('data-dashboard-covered');
+      page.flat = false;
+      page.center.getBoundingClientRect = getBoundingClientRect;
+      page.scroller.scrollTop = was;
+    };
+  };
+
+  await test("behind the lock's screen the page keeps its room and a notice its time", async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    page.long = 2000;
+    const id = receipt(p);
+    p.tick(1000);
+    page.scroller.scrollTop = 1e6;
+    const [was, room] = [page.scroller.scrollTop, page.px('--notice-room')];
+    assert.ok(room > 0 && was === 2000 + room - page.high);
+    const uncover = cover(p, page);
+    p.tick(LIFE * 2);
+    assert.ok(up(p, id) && page.px('--notice-room') === room, 'nothing changes behind it');
+    uncover();
+    assert.strictEqual(page.scroller.scrollTop, was, 'the owner is where they were');
+    p.tick(500);
+    assert.ok(p.card(id) && !page.away(), 'and the notice is there');
+    p.tick(LIFE + 500);
+    assert.ok(!up(p, id), 'with its time');
+  });
+
+  await test("behind the lock's screen the owner's place is kept with the notice gone, too", async () => {
+    for (const gone of ['before the lock', 'behind it']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      page.long = 2000;
+      const panel = page.pin(100);
+      Object.assign(page.pins.at(-1), { bottom: 780 });
+      panel.className = 'notice-room';
+      Object.assign(panel, { scrollTop: 0, scrollHeight: 900, clientHeight: 400, checkVisibility: () => !page.flat });
+      const rooms = () => [page.px('--notice-room'), parseFloat(panel.style.getPropertyValue('--notice-over')) || 0];
+      const id = receipt(p, { autoDismiss: 0 });
+      p.tick(1000);
+      const had = rooms();
+      assert.ok(had[0] > 0 && had[1] > 0);
+      page.scroller.scrollTop = 1e6;
+      const was = page.scroller.scrollTop;
+      panel.scrollHeight += had[1];
+      const end = panel.scrollTop = panel.scrollHeight - panel.clientHeight;
+      if (gone === 'before the lock') p.notices().dismiss(id);
+      p.tick(1000);
+      const uncover = cover(p, page);
+      panel.scrollTop = 0;
+      if (gone === 'behind it') p.notices().dismiss(id);
+      p.tick(5000);
+      assert.deepStrictEqual(rooms(), had, `gone ${gone}: nothing changes behind it`);
+      uncover();
+      panel.scrollTop = end;
+      p.tick(1000);
+      assert.deepStrictEqual([page.scroller.scrollTop, ...rooms()], [was, ...had], `gone ${gone}: the owner is where they were`);
+      page.scroller.scrollTop = 0;
+      panel.scrollTop = 0;
+      p.tick(1000);
+      assert.deepStrictEqual([...rooms(), p.notices()._footWatch], [0, 0, null], `gone ${gone}: and the room goes once they scroll back`);
+    }
+  });
+
+  await test('with no notice left, no element of a view is held', async () => {
+    for (const how of ['its time', 'dismiss', 'dismissAll']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      page.key(page.button(300));
+      const id = receipt(p, how === 'its time' ? {} : { autoDismiss: 0 });
+      p.tick(1000);
+      assert.ok(p.notices()._field, 'it looks at what the owner is in');
+      if (how === 'its time') p.tick(LIFE + 500);
+      else p.notices()[how](id);
+      assert.deepStrictEqual([up(p, id), p.notices()._field], [false, null], how);
+    }
+  });
+
+  await test('one that comes back after a dialog comes as soon as the others', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const [a, , c] = ['a', 'b', 'c'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.tick(1000);
+    openView(p);
+    p.frame();
+    p.notices().dismiss(c);
+    p.tick(1000);
+    p.hideDialog('view-dialog');
+    p.frame();
+    p.tick(600);
+    assert.ok(p.card(a) && !page.away());
+    page.key(page.stick(p.el('main-content').appendChild(p.doc.createElement('button')), 100));
+    p.notices()._stack.map((n) => n.id).forEach((id) => {
+      const x = p.card(id).querySelector('.notification-close');
+      p.doc.dispatch(x, { type: 'pointerdown', bubbles: true, pointerType: 'mouse' });
+      p.doc.dispatch(x, { type: 'pointerup', bubbles: true, pointerType: 'mouse' });
+      x.click();
+      p.tick(1000);
+    });
+    assert.ok(!p.notices()._stack.length && p.notices()._field === null, 'and with none left, no element of a view is held');
+  });
+
+  await test('in a sheet too tall to stand over, a notice stays above the part that holds its save', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    const sheet = page.pin(200);
+    page.pin(790, {}, sheet);
+    receipt(p, { autoDismiss: 0 });
+    assert.strictEqual(page.px('--notice-foot'), 70);
+  });
+
+  await test('a notice waits under a dialog, out of sight, and the focus can come back into it', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const id = receipt(p);
+    const recover = p.card(id).querySelector('.notification-action');
+    recover.focus();
+    const kept = () => [page.px('--notice-foot'), page.px('--notice-room')];
+    const before = kept();
+    assert.ok(before[1] > 130);
+    openView(p);
+    p.frame();
+    const bar = page.pin(500);
+    p.tick(500);
+    assert.deepStrictEqual(kept(), before, "the page stays where it is, whatever the dialog has at its own foot");
+    bar.remove();
+    page.pins.pop();
+    const later = receipt(p, { title: 'another' });
+    assert.ok(page.center.classList.contains('notification-center--waits') && !page.center.hasAttribute('hidden'));
+    assert.ok(!p.card(later), 'one that comes meanwhile is drawn, and read out, once it can be seen');
+    p.tick(LIFE * 2);
+    p.hideDialog('view-dialog');
+    p.frame();
+    p.tick(500);
+    assert.ok(!page.center.classList.contains('notification-center--waits'));
+    assert.strictEqual(p.card(id).querySelector('.notification-action'), recover, 'it was not drawn anew');
+    assert.ok(p.card(later) && up(p, id) && up(p, later), 'both are there, with their time ahead of them');
+    openView(p);
+    p.frame();
+    for (const each of [id, later]) p.win.AppServices.notifications.dismiss(each);
+    p.tick(1000);
+    assert.strictEqual(page.px('--notice-room'), 0, 'and none is kept for one that is gone');
+  });
+
+  await test('while a keyboard leaves no room, a notice waits, and its time does not run', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { high: 320 });
+    const dock = page.pin(254);
+    const field = p.doc.createElement('textarea');
+    p.el('main-content').appendChild(field);
+    page.put(field, 40);
+    field.focus();
+    const at = page.pins.find((one) => one.el === dock);
+    page.high = 150; at.top = 84;
+    const id = receipt(p);
+    assert.ok(page.away() && !p.card(id), 'it is not there');
+    p.tick(LIFE * 2);
+    page.high = 320; at.top = 254;
+    p.tick(1000);
+    assert.ok(!page.away() && p.card(id), 'the keyboard closed');
+    p.tick(LIFE + 500);
+    assert.ok(!up(p, id), 'then it has its time');
+  });
+
+  await test('a small screen shows one notice at a time, a phone two, and the next follows', async () => {
+    for (const [high, many] of [[568, 1], [860, 2]]) {
+      const p = makePage({ notices: true });
+      const page = layout(p, { high });
+      page.pin(high - 66);
+      const ids = ['one', 'two', 'three'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+      const drawn = () => ids.filter((id) => p.card(id) && !p.card(id).classList.contains('notification-card--dismissing'));
+      p.tick(500);
+      assert.deepStrictEqual(drawn(), ids.slice(-many), `${high}`);
+      p.notices().dismiss(ids[2]);
+      p.tick(500);
+      assert.deepStrictEqual(drawn(), ids.slice(0, 2).slice(-many), `${high}, after one is closed`);
+    }
+  });
+
+  await test('a notice that newer ones hide keeps its time until it is back', async () => {
+    const p = makePage({ notices: true });
+    layout(p).pin(794);
+    const first = receipt(p, { title: 'first' });
+    p.tick(LIFE - 1000);
+    const others = ['second', 'third'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.tick(LIFE * 2);
+    assert.ok(up(p, first) && !p.card(first), 'hidden, and still there');
+    p.notices().dismiss(others[1]);
+    p.tick(500);
+    assert.ok(p.card(first));
+    p.tick(LIFE - 1000);
+    assert.ok(up(p, first), 'its time started again');
+    p.tick(1000);
+    assert.deepStrictEqual([up(p, first), up(p, others[0])], [false, true], 'and then it runs out');
+  });
+
+  await test('a notice the owner is in stays, never more than two, and has its time afterwards', async () => {
+    for (const [how, enter, leave] of [
+      ['focus', (p, id) => p.card(id).querySelector('.notification-action').focus(), (p) => p.el('main-content').querySelector('button').focus()],
+      ['pointer', (p, id) => p.hover(p.card(id)), (p) => p.hover(null)],
+    ]) for (const high of [860, 568]) {
+      const p = makePage({ notices: true });
+      layout(p, { high }).pin(high - 66);
+      p.el('main-content').appendChild(p.doc.createElement('button'));
+      const first = receipt(p, { title: 'first' });
+      enter(p, first);
+      const card = p.card(first);
+      const others = ['second', 'third'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+      const drawn = () => [first, ...others].filter((id) => p.card(id) && !p.card(id).classList.contains('notification-card--dismissing'));
+      p.tick(LIFE * 2);
+      assert.ok(p.card(first) === card, `${how}, ${high}: the same one stays`);
+      // Under the pointer nothing changes any more once there are two.
+      const beside = high === 568 ? [] : [others[how === 'focus' ? 1 : 0]];
+      assert.deepStrictEqual(drawn(), [first, ...beside], `${how}, ${high}: with one more where there is room`);
+      leave(p);
+      p.tick(1000);
+      assert.ok(up(p, first), `${how}, ${high}: still there`);
+      assert.deepStrictEqual(drawn(), high === 860 ? others : others.slice(1), `${how}, ${high}: then it makes room`);
+      others.slice().reverse().slice(0, high === 860 ? 1 : 2).forEach((id) => p.notices().dismiss(id));
+      p.tick(500);
+      assert.ok(p.card(first), `${how}, ${high}: back`);
+      p.tick(LIFE + 500);
+      assert.ok(!up(p, first), `${how}, ${high}: and its time runs out`);
+    }
+  });
+
+  // The notices that are drawn, from the top of the stack to the foot.
+  const stack = (p) => Array.from(p.doc.querySelectorAll('.notification-card'))
+    .filter((card) => !card.classList.contains('notification-card--dismissing')).map((card) => Number(card.getAttribute('data-id')));
+
+  await test('a notice with the focus and one under the pointer both stay, and newer ones wait their turn', async () => {
+    const p = makePage({ notices: true });
+    layout(p).pin(794);
+    p.el('main-content').appendChild(p.doc.createElement('button'));
+    const [a, b] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    const cards = [p.card(a), p.card(b)];
+    cards[0].querySelector('.notification-action').focus();
+    p.hover(cards[1]);
+    const [c, d] = ['c', 'd'].map((title) => receipt(p, { title }));
+    p.tick(LIFE * 3);
+    assert.deepStrictEqual(stack(p), [a, b], 'never three');
+    assert.deepStrictEqual([p.card(a), p.card(b)], cards, 'and neither was drawn anew');
+    assert.ok(up(p, c) && up(p, d), 'one that waits keeps its time');
+    p.hover(null);
+    p.tick(500);
+    assert.deepStrictEqual(stack(p), [a, d], 'the pointer has gone: the newest beside the one with the focus');
+    p.el('main-content').querySelector('button').focus();
+    p.tick(500);
+    assert.deepStrictEqual(stack(p), [c, d], 'then the newest two, in the order they came');
+    p.notices().dismiss(d);
+    p.tick(500);
+    assert.deepStrictEqual(stack(p), [b, c], 'and the one before comes back above');
+  });
+
+  await test('where only one fits, the one the owner is in stays alone', async () => {
+    for (const high of [568, 390]) for (const how of ['focus', 'pointer']) {
+      const p = makePage({ notices: true });
+      layout(p, { high }).pin(high - 66);
+      p.el('main-content').appendChild(p.doc.createElement('button'));
+      const a = receipt(p, { title: 'a', autoDismiss: 0 });
+      if (how === 'focus') p.card(a).querySelector('.notification-action').focus();
+      else p.hover(p.card(a));
+      const b = receipt(p, { title: 'b', autoDismiss: 0 });
+      p.tick(1000);
+      assert.deepStrictEqual(stack(p), [a], `${high}, ${how}`);
+      p.hover(null);
+      p.el('main-content').querySelector('button').focus();
+      p.tick(500);
+      assert.deepStrictEqual(stack(p), [b], `${high}, ${how}, afterwards`);
+    }
+  });
+
+  await test('in a window that gets low, the notice with the focus stays before the one under the pointer', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const [a, b] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.card(a).querySelector('.notification-action').focus();
+    p.hover(p.card(b));
+    page.pins[0].top = 334;
+    page.high = 400;
+    p.tick(1000);
+    assert.deepStrictEqual(stack(p), [a]);
+  });
+
+  await test('nothing moves a notice from under the pointer: a newer one comes above it, and none below it goes', async () => {
+    const p = makePage({ notices: true });
+    layout(p).pin(794);
+    const a = receipt(p, { title: 'a', autoDismiss: 0 });
+    p.hover(p.card(a));
+    const b = receipt(p, { title: 'b' });
+    p.tick(500);
+    assert.deepStrictEqual(stack(p), [b, a], 'above, so that this one stays where it is');
+    p.hover(p.card(b));
+    p.hover(p.card(a));
+    p.tick(LIFE * 3);
+    assert.deepStrictEqual(stack(p), [b, a], 'the other has its time again for as long');
+    p.hover(null);
+    p.tick(LIFE + 500);
+    assert.deepStrictEqual(stack(p), [a], 'and then goes');
+
+    // The upper one of two, with neither replaced.
+    const c = receipt(p, { title: 'c', autoDismiss: 0 });
+    p.tick(500);
+    assert.deepStrictEqual(stack(p), [a, c]);
+    p.hover(p.card(a));
+    const d = receipt(p, { title: 'd', autoDismiss: 0 });
+    p.tick(1000);
+    assert.deepStrictEqual(stack(p), [a, c]);
+    p.hover(null);
+    p.tick(500);
+    assert.deepStrictEqual(stack(p), [c, d]);
+  });
+
+  await test('the button that closes a notice says which one, and closes only that one, on a card that links somewhere too', async () => {
+    const opened = [];
+    const p = makePage({ notices: true });
+    p.win.solRouter = { navigate: (to) => { opened.push(to); return true; } };
+    layout(p).pin(794);
+    const plain = p.notices().show({ app: 'import', title: 'one file is in', dismissible: true, autoDismiss: 0 });
+    const linked = p.notices().show({ app: 'import', title: 'one file is not', action: '/app/import/', dismissible: true, autoDismiss: 0 });
+    const close = (id) => p.card(id).querySelector('.notification-close');
+    const named = (el) => el.getAttribute('aria-labelledby').split(' ')
+      .map((id) => { const one = p.doc.getElementById(id); return one === el ? one.getAttribute('aria-label') : one.textContent; });
+    const word = p.win.JournalI18n.render('journal.window.chrome.console.action.close');
+    assert.ok(word && word !== '×');
+    assert.deepStrictEqual(named(close(plain)), [word, 'one file is in']);
+    assert.deepStrictEqual(named(close(linked)), [word, 'one file is not']);
+    p.notices().update(linked, { title: 'two files are not' });
+    assert.deepStrictEqual(named(close(linked)), [word, 'two files are not'], 'it follows the title');
+    assert.strictEqual(p.card(linked).tagName, 'A');
+    const press = p.doc.dispatch(close(linked), { type: 'click', bubbles: true });
+    p.tick(500);
+    assert.deepStrictEqual([up(p, linked), up(p, plain)], [false, true]);
+    assert.deepStrictEqual(opened, [], 'and what the card links to stays shut');
+    assert.ok(press.defaultPrevented, 'the browser doesn\'t follow the link either');
+  });
+
+  await test('a key that moves the focus under a notice brings the control clear of it, and nothing else does', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const [above, under, beside] = [page.button(100), page.button(620), page.button(620, 44, 5000)];
+    page.key(under);
+    assert.strictEqual(under.moved, 0, 'no notice, nothing to do');
+    page.key(above);
+    const id = receipt(p, { autoDismiss: 0 });
+    page.press(under);
+    assert.strictEqual(under.moved, 0, 'a press has it where the owner pressed');
+    page.key(above);
+    page.key(beside);
+    assert.deepStrictEqual([above.moved, beside.moved], [0, 0], 'neither is under it');
+    page.key(under);
+    assert.deepStrictEqual([under.moved, under.getBoundingClientRect().bottom <= page.center.getBoundingClientRect().top], [1, true]);
+    page.scroller.scrollTop = 0;
+    p.tick(1000);
+    assert.deepStrictEqual([under.moved, page.away()], [1, false], 'the owner can scroll it back there');
+    page.key();
+    assert.strictEqual(under.moved, 1, 'a key that leaves the focus there');
+    p.notices().dismiss(id);
+    p.tick(500);
+    page.key(above);
+    page.key(under);
+    assert.strictEqual(under.moved, 1, 'and with no notice again, nothing');
+  });
+
+  await test('a notice that comes over what the keyboard is in scrolls that clear of it, or waits', async () => {
+    for (const long of [2000, 760]) for (const what of ['button', 'textarea']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      page.long = long;
+      // A page that fits the window goes on as well, for as much as the notice covers.
+      const el = page.put(p.el('main-content').appendChild(p.doc.createElement(what)), 700);
+      page.key(el);
+      const id = receipt(p, { autoDismiss: 0 });
+      const clear = () => el.getBoundingClientRect().bottom <= page.center.getBoundingClientRect().top;
+      assert.ok(p.card(id) && !page.away() && clear(), `${long}, ${what}`);
+      receipt(p, { title: 'another', autoDismiss: 0 });
+      assert.ok(clear() && el.moved === 2, `${long}, ${what}: and when there are two`);
+    }
+    // In a panel that scrolls by itself, or doesn't.
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const el = page.stick(page.button(700), 700);
+    page.key(el);
+    const id = receipt(p);
+    assert.ok(page.away() && !p.card(id) && el.moved === 1);
+    p.tick(LIFE * 2);
+    assert.strictEqual(el.moved, 1, 'tried once');
+    assert.strictEqual(page.px('--notice-room'), 0);
+    page.key(page.button(100));
+    p.tick(1000);
+    assert.ok(!page.away() && p.card(id) && up(p, id), 'it comes once the owner has gone on, with its time');
+    // The view itself has the focus after a link, and is under every notice.
+    const main = page.put(p.el('main-content'), 0, 2000, 0, 436);
+    main.setAttribute('tabindex', '-1');
+    page.key(main);
+    p.tick(1000);
+    assert.deepStrictEqual([main.moved, page.away()], [0, false]);
+  });
+
+  await test('the room for a notice goes only once that moves nothing', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const end = () => page.scroller.scrollHeight - page.scroller.clientHeight;
+    let id = receipt(p, { autoDismiss: 0 });
+    const room = page.px('--notice-room');
+    p.notices().dismiss(id);
+    assert.strictEqual(page.px('--notice-room'), 0, 'at the top it goes with the notice');
+    id = receipt(p, { autoDismiss: 0 });
+    page.scroller.scrollTop = end();
+    p.notices().dismiss(id);
+    p.tick(2000);
+    assert.strictEqual(page.px('--notice-room'), room, 'the owner is at its end');
+    page.scroller.scrollTop = end() - room;
+    p.tick(500);
+    assert.strictEqual(page.px('--notice-room'), 0, 'scrolled back');
+    page.scroller.scrollTop = 0;
+    id = receipt(p, { autoDismiss: 0 });
+    page.scroller.scrollTop = end();
+    p.notices().dismiss(id);
+    page.scroller.scrollTop = 0;
+    p.tick(500);
+    assert.strictEqual(page.px('--notice-room'), 0, 'another view starts at its top');
+    assert.strictEqual(p.notices()._footWatch, null, 'and nothing looks any more');
+    // A page that fits the window, with or without the room.
+    page.long = 400;
+    id = receipt(p, { autoDismiss: 0 });
+    assert.strictEqual(page.px('--notice-room'), room);
+    p.notices().dismiss(id);
+    assert.strictEqual(page.px('--notice-room'), 0, 'a short page');
+  });
+
+  await test('a panel that scrolls by itself gets as much room as the notices cover of it', async () => {
+    const LONG = { scrollTop: 0, scrollHeight: 900, clientHeight: 400 };
+    for (const [what, top, wide, across, covered] of [
+      ['a tall one', 100, 436, undefined, true],
+      ['a low one, which they stand above', 700, 436, undefined, false],
+      ['one beside them', 100, 700, [876, 1256], false],
+    ]) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      if (across) Object.assign(page, { across }) && Object.assign(p.win, { innerWidth: 1280 });
+      const panel = page.pin(top);
+      Object.assign(page.pins.at(-1), { bottom: 780, right: wide });
+      panel.className = 'notice-room';
+      Object.assign(panel, LONG);
+      const over = () => parseFloat(panel.style.getPropertyValue('--notice-over')) || 0;
+      const id = receipt(p, { autoDismiss: 0 });
+      p.tick(500);
+      const box = page.center.getBoundingClientRect();
+      assert.ok(p.card(id) && !page.away() && (box.top < 780 && box.bottom > top && box.left < wide) === covered, `${what}: where they stand`);
+      assert.strictEqual(over(), covered ? 780 - box.top + 8 : 0, what);
+      if (!covered) continue;
+      const room = over();
+      panel.scrollHeight += room;
+      panel.scrollTop = panel.scrollHeight - panel.clientHeight;
+      p.notices().dismiss(id);
+      p.tick(2000);
+      assert.deepStrictEqual([over(), page.px('--notice-room')], [room, 0], 'the owner is at its end, and the page goes on without them');
+      panel.scrollTop -= room;
+      p.tick(500);
+      assert.deepStrictEqual([over(), p.notices()._footWatch], [0, null], 'scrolled back, and nothing looks any more');
+    }
+  });
+
+  await test('a panel that grows under a notice gets its room at the next look', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const panel = page.pin(20);
+    const box = page.pins.at(-1);
+    Object.assign(box, { bottom: 506, right: 436 });
+    panel.className = 'notice-room';
+    Object.assign(panel, { scrollTop: 0, scrollHeight: 900, clientHeight: 400 });
+    receipt(p, { autoDismiss: 0 });
+    p.tick(1300);
+    const over = () => parseFloat(panel.style.getPropertyValue('--notice-over')) || 0;
+    assert.strictEqual(over(), 0);
+    box.bottom = 780;
+    p.tick(400);
+    assert.strictEqual(over(), 780 - page.center.getBoundingClientRect().top + 8);
+  });
+
+  await test('while the pointer or a finger is on a notice, nothing that comes or goes moves it', async () => {
+    for (const how of ['pointer', 'finger']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      if (how === 'finger') p.win.matchMedia = (query) => ({ matches: query === '(hover: none)' });
+      const [a, b] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+      const on = (el) => { if (how === 'pointer') p.hover(el); else p.doc.dispatch(el, { type: 'pointerdown', pointerType: 'touch', bubbles: true }); };
+      const off = () => { if (how === 'pointer') p.hover(null); else p.doc.dispatch(p.doc.body, { type: 'pointerup', pointerType: 'touch', bubbles: true }); };
+      p.tick(500);
+      const foot = page.px('--notice-foot');
+      on(p.card(a));
+      const bar = page.pin(740);
+      page.pins.at(-1).bottom = 794;
+      p.tick(1000);
+      assert.strictEqual(page.px('--notice-foot'), foot, `${how}: something is pinned beside it`);
+      const below = p.card(b);
+      p.notices().dismiss(b);
+      const c = receipt(p, { title: 'c', autoDismiss: 0 });
+      p.tick(2000);
+      assert.ok(below.isConnected && below.style.pointerEvents === 'none', `${how}: the one below has gone, and its place is kept`);
+      assert.deepStrictEqual(stack(p), [c, a], `${how}: a newer one comes above`);
+      off();
+      p.tick(1000);
+      assert.ok(!below.isConnected && page.px('--notice-foot') > foot, `${how}: then it all moves up`);
+      bar.remove();
+    }
+  });
+
+  await test('a pointer that came after a finger counts again', async () => {
+    const p = makePage({ notices: true });
+    layout(p).pin(794);
+    const [a, b] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    const by = (type, pointerType) => p.doc.dispatch(p.card(a), { type, pointerType, bubbles: true });
+    p.doc.hovered = p.card(a);
+    by('pointerdown', 'touch');
+    by('pointerup', 'touch');
+    p.tick(500);
+    const c = receipt(p, { title: 'c', autoDismiss: 0 });
+    p.tick(500);
+    assert.deepStrictEqual(stack(p), [b, c], 'the finger has gone');
+    p.notices().dismiss(c);
+    p.tick(500);
+    p.doc.hovered = p.card(a);
+    by('pointermove', 'mouse');
+    receipt(p, { title: 'd', autoDismiss: 0 });
+    p.tick(500);
+    assert.deepStrictEqual(stack(p), [a, b], 'the pointer is there');
+  });
+
+  await test('a notice closed with a key passes the focus on, to the next one or back to where the owner was', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const from = page.button(100);
+    const [a, b] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    const close = (id) => p.card(id).querySelector('.notification-close');
+    page.key(from);
+    page.key(close(b));
+    p.doc.dispatch(close(b), { type: 'click', bubbles: true });
+    assert.ok(p.doc.activeElement === close(a), 'the next one');
+    p.doc.dispatch(close(a), { type: 'click', bubbles: true });
+    assert.ok(p.doc.activeElement === from, 'back');
+    // A press leaves it alone, or a phone would open its keyboard again.
+    const c = receipt(p, { title: 'c', autoDismiss: 0 });
+    page.press(close(c));
+    p.doc.dispatch(close(c), { type: 'click', bubbles: true });
+    assert.ok(p.doc.activeElement !== from);
+    // Where the owner was has gone meanwhile.
+    const d = receipt(p, { title: 'd', autoDismiss: 0 });
+    p.el('main-content').setAttribute('tabindex', '-1');
+    page.key(from);
+    page.key(close(d));
+    from.remove();
+    p.doc.dispatch(close(d), { type: 'click', bubbles: true });
+    assert.ok(p.doc.activeElement === p.el('main-content'));
+  });
+
+  await test('one that had to wait is drawn after the others can be seen again, not in the same moment', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { high: 320 });
+    page.pin(254);
+    const field = page.put(p.el('main-content').appendChild(p.doc.createElement('textarea')), 20);
+    field.focus();
+    const at = page.pins[0];
+    page.high = 150; at.top = 84;
+    const id = receipt(p, { autoDismiss: 0 });
+    page.high = 320; at.top = 254;
+    const later = receipt(p, { title: 'later', autoDismiss: 0 });
+    assert.ok(!page.away() && !p.card(id) && !p.card(later), 'the region is back, and empty');
+    p.tick(500);
+    assert.ok(p.card(later));
+  });
+
+  await test('a notice the focus will come back to stays under a dialog, whatever comes', async () => {
+    const p = makePage({ notices: true });
+    layout(p, { high: 568 }).pin(502);
+    const a = receipt(p, { title: 'a', autoDismiss: 0 });
+    const button = p.card(a).querySelector('.notification-action');
+    button.focus();
+    openView(p);
+    p.frame();
+    receipt(p, { title: 'b', autoDismiss: 0 });
+    p.tick(1000);
+    assert.ok(p.card(a) && button.isConnected && !p.card(a).classList.contains('notification-card--dismissing'));
+  });
+
+  await test('a finger leaves no pointer behind, so a newer notice takes its place', async () => {
+    const p = makePage({ notices: true });
+    layout(p).pin(794);
+    p.win.matchMedia = (query) => ({ matches: query === '(hover: none)' });
+    const [a, b] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.doc.hovered = p.card(a);
+    const c = receipt(p, { title: 'c', autoDismiss: 0 });
+    p.tick(500);
+    assert.deepStrictEqual(stack(p), [b, c]);
+  });
+
+  await test('a notice stands over what is pinned clear of a device\'s own bar', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(760, { position: 'fixed' });
+    page.pins[0].bottom = 806;
+    receipt(p);
+    p.tick(500);
+    assert.strictEqual(page.px('--notice-foot'), 100);
+  });
+
+  await test('a keyboard that only shrinks or moves what can be seen makes a notice wait, and only while typing', async () => {
+    for (const [seen, waits] of [[{ offsetTop: 0, height: 400 }, true], [{ offsetTop: 340, height: 400 }, true], [{ offsetTop: 0, height: 740 }, false]]) {
+      for (const typing of [true, false]) {
+        const p = makePage({ notices: true });
+        const page = layout(p, { high: 740, tall: 270 });
+        page.pin(674);
+        p.win.visualViewport = seen;
+        const field = p.doc.createElement('textarea');
+        p.el('main-content').appendChild(field);
+        page.put(field, 40);
+        if (typing) field.focus();
+        const id = receipt(p, { autoDismiss: 0 });
+        p.tick(1000);
+        assert.strictEqual(page.away(), waits && typing, `${JSON.stringify(seen)}, ${typing ? '' : 'not '}typing`);
+        assert.ok(up(p, id));
+      }
+    }
+  });
+
+  await test('in a window that gets low, the older notice makes room, and comes back', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const ids = ['one', 'two'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    const drawn = () => ids.filter((id) => p.card(id) && !p.card(id).classList.contains('notification-card--dismissing'));
+    p.tick(500);
+    assert.deepStrictEqual(drawn(), ids);
+    page.pins[0].top = 334;
+    page.high = 400;
+    p.tick(1000);
+    assert.deepStrictEqual(drawn(), ids.slice(-1));
+    page.pins[0].top = 794;
+    page.high = 860;
+    p.tick(1000);
+    assert.deepStrictEqual(drawn(), ids);
+  });
+
+  await test('a save bar that rises with the page\'s end is never under a notice', async () => {
+    // Its lower edge, above the dock: where it starts, halfway into the room, and at the end of it.
+    for (const [up, foot] of [[0, 120], [40, 160], [62, 182], [90, 210], [130, 250], [136, 256], [170, 66]]) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      page.pin(740 - up, { position: 'sticky', bottom: '66px' });
+      page.pins[1].bottom = 794 - up;
+      receipt(p, { autoDismiss: 0 });
+      p.tick(500);
+      assert.strictEqual(page.px('--notice-foot'), foot, `${up} px up`);
+    }
+  });
+
+  await test('a control above a save bar is brought clear of the notice and the bar in one step, and one who types isn\'t moved that far', async () => {
+    for (const tag of ['button', 'textarea']) {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    // It sticks above the dock, and rises with the page's own end.
+    page.pin(740, { position: 'sticky', bottom: '66px' });
+    const risen = () => Math.max(0, page.scroller.scrollTop - (page.long - page.high));
+    Object.defineProperty(page.pins[1], 'top', { get: () => 740 - risen() });
+    Object.defineProperty(page.pins[1], 'bottom', { get: () => 794 - risen() });
+    page.scroller.scrollTop = page.long - page.high;
+    const el = page.put(p.el('main-content').appendChild(p.doc.createElement(tag)), page.long - 220, 90);
+    page.key(el);
+    const id = receipt(p, { autoDismiss: 0 });
+    const there = page.scroller.scrollTop;
+    if (tag === 'textarea') {
+      p.tick(3000);
+      assert.strictEqual(`${page.scroller.scrollTop} ${page.away()}`, `${page.long - page.high} true`);
+      continue;
+    }
+    assert.ok(there > page.long - page.high, 'the page moved');
+    const [bar, box, at] = [page.pins[1], page.center.getBoundingClientRect(), el.getBoundingClientRect()];
+    assert.ok(at.bottom <= box.top && (bar.bottom <= box.top || bar.top >= box.bottom), `the field to ${at.bottom}, the bar ${bar.top}-${bar.bottom}, the notice ${box.top}-${box.bottom}`);
+    p.tick(3000);
+    assert.strictEqual(page.scroller.scrollTop, there, 'and it stays there');
+    assert.ok(up(p, id) && !page.away());
+    }
+  });
+
+  await test('only the page\'s end can free the last control of a pane, and nobody who types is taken there', async () => {
+    for (const tag of ['button', 'textarea']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      // The pane fills the window, with a save bar, and rises whole with the page's end.
+      const from = page.long - page.high;
+      const risen = () => Math.max(0, page.scroller.scrollTop - from);
+      page.pin(0, { position: 'sticky', bottom: '0px' });
+      Object.defineProperty(page.pins[0], 'top', { get: () => 784 - risen() });
+      Object.defineProperty(page.pins[0], 'bottom', { get: () => 860 - risen() });
+      page.scroller.scrollTop = from;
+      const el = page.put(p.el('main-content').appendChild(p.doc.createElement(tag)), page.long - 184, 90);
+      el.scrollIntoView = () => {};
+      page.key(el);
+      const id = receipt(p, { autoDismiss: 0 });
+      p.tick(3000);
+      if (tag === 'button') {
+        assert.ok(up(p, id) && !page.away() && page.scroller.scrollTop > from);
+        assert.ok(el.getBoundingClientRect().bottom <= page.center.getBoundingClientRect().top);
+      } else {
+        assert.deepStrictEqual([page.scroller.scrollTop, page.away()], [from, true], 'it waits, and the page is where it was');
+        page.key(page.button(from + 40));
+        p.tick(1000);
+        assert.ok(up(p, id) && !page.away(), 'and comes afterwards');
+      }
+    }
+  });
+
+  await test('a save bar that comes into sight as the page moves is counted at once', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    const from = 100;
+    page.scroller.scrollTop = from;
+    // Below the window until the page has moved, as in a pane that begins further down.
+    page.pin(0, { position: 'sticky', bottom: '0px' });
+    Object.defineProperty(page.pins[0], 'top', { get: () => Math.max(784, 884 - (page.scroller.scrollTop - from)) });
+    Object.defineProperty(page.pins[0], 'bottom', { get: () => page.pins[0].top + 76 });
+    const el = page.put(p.el('main-content').appendChild(p.doc.createElement('textarea')), from + 740, 108);
+    page.key(el);
+    const id = receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    assert.ok(up(p, id) && !page.away());
+    const [box, at] = [page.center.getBoundingClientRect(), el.getBoundingClientRect()];
+    assert.ok(box.bottom <= page.pins[0].top && at.bottom <= box.top, `the field to ${at.bottom}, the notice ${box.top}-${box.bottom}, the bar from ${page.pins[0].top}`);
+    assert.ok(box.top - at.bottom <= 8 + 1, 'and no further than it has to');
+  });
+
+  await test('the room counts a device\'s own bar', async () => {
+    for (const [own, pinned] of [[34, 0], [34, 66], [0, 0]]) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.own = own;
+      if (pinned) page.pin(page.high - pinned);
+      receipt(p, { autoDismiss: 0 });
+      p.tick(500);
+      const foot = Math.max(own, pinned);
+      assert.deepStrictEqual([page.px('--notice-room'), page.px('--notice-clear')], [foot + 130 + 16, foot + 130 + 16], `${own}, ${pinned}`);
+      // One who types just above them isn't covered: they stand above that bar.
+      const field = page.stick(p.el('main-content').appendChild(p.doc.createElement('textarea')), page.high - foot - 138 - 50, 60);
+      page.key(field);
+      p.tick(1000);
+      assert.ok(page.away(), `${own}, ${pinned}: 10 px of it would be under them`);
+    }
+  });
+
+  await test('a bar that stands halfway up two notices is stood above, not behind them', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    page.pin(640);
+    page.pins[1].bottom = 694;
+    receipt(p, { autoDismiss: 0 });
+    receipt(p, { title: 'another', autoDismiss: 0 });
+    p.tick(500);
+    assert.ok(page.center.getBoundingClientRect().bottom <= 640, `the notices end at ${page.center.getBoundingClientRect().bottom}`);
+  });
+
+  await test('wherever a bar stands, the notices come to rest, and the page with them', async () => {
+    let seen = 0;
+    // One page for each, and the bar goes up it as the page scrolls.
+    for (const [high, each, count] of [[320, 134, 1], [568, 155, 2], [568, 300, 1], [720, 155, 2], [860, 155, 2], [1000, 300, 2]]) {
+      const p = makePage({ notices: true });
+      const page = layout(p, { high });
+      page.tall = each;
+      page.pin(high - 66);
+      page.pin(high - 142, { position: 'sticky', bottom: '66px' });
+      for (let n = 0; n < count; n += 1) receipt(p, { title: `${n}`, autoDismiss: 0 });
+      const state = () => JSON.stringify([page.px('--notice-foot'), page.px('--notice-room'), stack(p), page.away()]);
+      for (let up = 0; up <= 330; up += 30) {
+        Object.assign(page.pins[1], { top: high - 142 - up, bottom: high - 66 - up });
+        p.tick(1600);
+        const all = new Set();
+        for (let n = 0; n < 4; n += 1) { all.add(state()); p.tick(400); }
+        const what = `${count} of ${each} px in ${high} px, the bar ${up} px up`;
+        assert.strictEqual(all.size, 1, `${what}: ${[...all].join(' and ')}`);
+        const [bar, box] = [page.pins[1], page.center.getBoundingClientRect()];
+        assert.ok(page.away() || bar.top >= box.bottom || bar.bottom <= box.top, `${what}: it is covered`);
+        seen += 1;
+      }
+    }
+    assert.strictEqual(seen, 72);
+  });
+
+  await test('the page goes on for the notices, and for what stays below them, not for a bar that rises with it', async () => {
+    for (const style of [{ position: 'sticky', bottom: '66px' }, { position: 'fixed' }]) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      page.pin(740, style);
+      page.pins[1].bottom = 794;
+      receipt(p, { autoDismiss: 0 });
+      p.tick(1000);
+      assert.deepStrictEqual([page.px('--notice-foot'), page.px('--notice-room')], [120, (style.position === 'fixed' ? 120 : 66) + 130 + 16], style.position);
+      assert.strictEqual(page.px('--notice-clear'), 120 + 130 + 16, `${style.position}: what is scrolled into view stops above the bar and them`);
+    }
+  });
+
+  await test('a control the owner comes back to is brought clear again', async () => {
+    for (const between of ['nothing', 'a press', 'a notice']) for (const what of ['textarea', 'button']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      const el = page.put(p.el('main-content').appendChild(p.doc.createElement(what)), 700);
+      page.key(el);
+      const id = receipt(p, { autoDismiss: 0 });
+      p.tick(1000);
+      if (between === 'a press') page.press(page.button(100));
+      else if (between === 'a notice') page.key(p.card(id).querySelector('.notification-close'));
+      else { p.doc.body.focus(); p.tick(500); }
+      page.scroller.scrollTop = 0;
+      p.tick(1000);
+      page.key(el);
+      p.tick(1000);
+      assert.ok(!page.away() && el.getBoundingClientRect().bottom <= page.center.getBoundingClientRect().top, `${what}, ${between} between`);
+    }
+  });
+
+  await test('after two notices, one alone moves nothing it doesn\'t reach', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.tall = 155;
+    page.pin(794);
+    const ids = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.tick(1000);
+    assert.strictEqual(ids.length, 2);
+    p.notices().dismissAll();
+    p.tick(1000);
+    const el = page.button(520);
+    page.key(el);
+    receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    assert.deepStrictEqual([el.moved, page.scroller.scrollTop], [0, 0]);
+  });
+
+  await test('once there are fewer of them, they no longer stand clear of a bar they don\'t reach', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { high: 1000 });
+    page.tall = 130;
+    page.pin(934);
+    page.pin(680, { position: 'sticky', bottom: '66px' });
+    page.pins[1].bottom = 734;
+    const [a] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.tick(1000);
+    assert.strictEqual(page.px('--notice-foot'), 320, 'two of them reach it');
+    p.notices().dismiss(a);
+    p.tick(1500);
+    assert.strictEqual(page.px('--notice-foot'), 66, 'one doesn\'t');
+  });
+
+  await test('the page goes on for a save bar in a pinned sheet too, as that never rises', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    const sheet = page.pin(100);
+    page.pin(794, { position: 'sticky', bottom: '0px' }, sheet);
+    receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    assert.deepStrictEqual([page.px('--notice-foot'), page.px('--notice-room')], [66, 66 + 130 + 16]);
+  });
+
+  await test('a field in a pane with a save bar is brought clear by the pane alone', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(740, { position: 'sticky', bottom: '0px' });
+    const pane = p.el('main-content').appendChild(p.doc.createElement('div'));
+    pane.scrollTop = 0;
+    const el = page.stick(page.button(0), 560, 108);
+    pane.appendChild(el);
+    el.getBoundingClientRect = () => ({ top: 560 - pane.scrollTop, bottom: 668 - pane.scrollTop, height: 108, left: 20, right: 80 });
+    el.scrollIntoView = () => { pane.scrollTop += Math.max(0, el.getBoundingClientRect().bottom - (page.high - page.px('--notice-clear'))); };
+    page.key(el);
+    const id = receipt(p, { autoDismiss: 0 });
+    p.tick(2000);
+    assert.ok(up(p, id) && !page.away());
+    assert.strictEqual(page.scroller.scrollTop, 0, 'the page stays');
+    assert.ok(el.getBoundingClientRect().bottom <= page.center.getBoundingClientRect().top);
+    p.notices().dismiss(id);
+    p.tick(1000);
+    assert.strictEqual(page.px('--notice-clear'), 0);
+  });
+
+  await test('the page is taken to its end for a control only when that is near and the control stays in view', async () => {
+    // A bar rises with the page's end, and the control with it, but only from that end on: it is in a pane that sticks.
+    for (const [far, tall, shows] of [[60, 44, true], [600, 44, false], [60, 560, false]]) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      page.pin(740, { position: 'sticky', bottom: '66px' });
+      const from = page.long - page.high;
+      const risen = () => Math.max(0, page.scroller.scrollTop - from);
+      Object.defineProperty(page.pins[1], 'top', { get: () => 740 - risen() });
+      Object.defineProperty(page.pins[1], 'bottom', { get: () => 794 - risen() });
+      page.scroller.scrollTop = from - far;
+      const el = page.stick(page.button(0), 730 - tall, tall);
+      el.getBoundingClientRect = () => ({ top: 730 - tall - risen(), bottom: 730 - risen(), height: tall, left: 20, right: 80 });
+      page.key(el);
+      const id = receipt(p, { autoDismiss: 0 });
+      p.tick(2000);
+      assert.deepStrictEqual([up(p, id) && !page.away(), page.scroller.scrollTop === from - far], [shows, !shows], `${far} px from the end, ${tall} px tall`);
+      const [box, at] = [page.center.getBoundingClientRect(), el.getBoundingClientRect()];
+      if (shows) assert.ok(at.bottom <= box.top && at.top >= 0, `the control ${at.top}-${at.bottom}, the notice from ${box.top}`);
+    }
+  });
+
+  await test('a control taller than the window has its words to itself, a list doesn\'t hold the notices back', async () => {
+    for (const [what, shows] of [['a link', false], ['a list of links', true], ['a list that scrolls', true]]) {
+      const p = makePage({ notices: true });
+      const page = layout(p, { high: 568 });
+      page.pin(502);
+      const el = page.put(p.el('main-content').appendChild(p.doc.createElement(what === 'a link' ? 'a' : 'div')), 40, 700);
+      if (what === 'a link') el.setAttribute('href', '/app/map/');
+      else el.setAttribute('tabindex', '0');
+      if (what === 'a list of links') el.appendChild(p.doc.createElement('button'));
+      if (what === 'a list that scrolls') {
+        Object.assign(el, { scrollHeight: 2000, clientHeight: 700 });
+        const styleOf = p.win.getComputedStyle;
+        p.win.getComputedStyle = (one) => ({ ...styleOf(one), ...(one === el ? { overflowY: 'auto' } : {}) });
+      }
+      page.key(el);
+      const id = receipt(p, { autoDismiss: 0 });
+      p.tick(1500);
+      assert.strictEqual(Boolean(p.card(id)) && !page.away(), shows, what);
+      assert.strictEqual(page.scroller.scrollTop, 0, what);
+    }
+  });
+
+  await test('no key reaches one that is leaving, however long its place is kept', async () => {
+    for (const how of ['a key', 'the code']) for (const action of [undefined, '/app/import/']) {
+      const p = makePage({ notices: true });
+      const opened = [];
+      p.win.solRouter = { navigate: (to) => { opened.push(to); return true; } };
+      const page = layout(p);
+      page.pin(794);
+      const [upper, lower] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: LIFE, action }));
+      p.tick(500);
+      p.hover(p.card(upper));
+      const card = p.card(lower);
+      const inside = Array.from(card.querySelectorAll('button'));
+      const close = card.querySelector('.notification-close');
+      if (how === 'a key') { page.key(close); close.click(); } else p.notices().dismiss(lower);
+      const reach = () => inside.filter((el) => { p.doc.body.focus(); el.focus(); return p.doc.activeElement === el; }).length + Number(card.hasAttribute('href') || card.hasAttribute('tabindex'));
+      assert.ok(card.isConnected && inside.length, `${how}: it is still there`);
+      assert.strictEqual(card.contains(p.doc.activeElement), false, `${how}: the focus has gone on`);
+      assert.strictEqual(reach(), 0, `${how}: at once`);
+      p.doc.dispatch(card, { type: 'click', bubbles: true });
+      p.tick(3000);
+      assert.ok(card.isConnected, `${how}: its place is kept`);
+      p.notices().update(lower, { title: 'changed' });
+      assert.strictEqual(reach(), 0, `${how}: and later`);
+      assert.deepStrictEqual(opened, []);
+    }
+  });
+
+  await test('a finger\'s click finds the notice it went down on, however late it comes', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const [first, second] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.tick(500);
+    const by = (type) => p.doc.dispatch(p.card(first).querySelector('.notification-close'), { type, pointerType: 'touch', bubbles: true });
+    const state = () => JSON.stringify([stack(p), page.px('--notice-foot')]);
+    by('pointerdown');
+    const was = state();
+    receipt(p, { title: 'c', autoDismiss: 0 });
+    page.pins[0].top = 740;
+    p.tick(1700);
+    by('pointerup');
+    p.tick(300);
+    assert.strictEqual(state(), was, 'nothing moves before the click has come');
+    p.card(first).querySelector('.notification-close').click();
+    p.tick(1500);
+    assert.ok(!up(p, first) && up(p, second), 'the one under the finger is closed');
+    assert.notStrictEqual(state(), was, 'and then they all move');
+    // A finger that is down again holds them again.
+    const next = p.card(second).querySelector('.notification-close');
+    p.doc.dispatch(next, { type: 'pointerdown', pointerType: 'touch', bubbles: true });
+    p.doc.dispatch(next, { type: 'pointerup', pointerType: 'touch', bubbles: true });
+    p.tick(200);
+    p.doc.dispatch(next, { type: 'pointerdown', pointerType: 'touch', bubbles: true });
+    const held = state();
+    page.pins[0].top = 794;
+    p.tick(1500);
+    assert.strictEqual(state(), held);
+  });
+
+  await test('one that leaves stays under the pointer for a moment, whatever ends sooner in it', async () => {
+    const p = makePage({ notices: true });
+    layout(p).pin(794);
+    const id = receipt(p, { autoDismiss: 0 });
+    p.tick(500);
+    const card = p.card(id);
+    const close = card.querySelector('.notification-close');
+    close.click();
+    [close, card].forEach((el) => p.doc.dispatch(el, { type: 'transitionend', bubbles: true }));
+    p.tick(200);
+    assert.ok(card.isConnected && card.style.pointerEvents !== 'none', 'the second press of a double click lands on it');
+    p.tick(100);
+    assert.ok(!card.isConnected);
+  });
+
+  await test('one that is wanted back while it leaves goes first, then comes back whole', async () => {
+    const p = makePage({ notices: true });
+    layout(p).pin(794);
+    const first = receipt(p, { title: 'a', autoDismiss: 0, action: '/app/import/' });
+    receipt(p, { title: 'b', autoDismiss: 0 });
+    p.tick(500);
+    const newest = receipt(p, { title: 'c', autoDismiss: 0 });
+    const card = p.card(first);
+    assert.ok(card.classList.contains('notification-card--dismissing') && !card.hasAttribute('href'));
+    p.notices().dismiss(newest);
+    assert.ok(p.card(first) === card && !card.hasAttribute('href') && !card.onclick, 'nothing opens it as it goes');
+    p.tick(1500);
+    const again = p.card(first);
+    assert.ok(again && again !== card && !again.classList.contains('notification-card--dismissing'));
+    assert.strictEqual(again.getAttribute('href') || again.href, '/app/import/');
+    assert.ok(again.querySelector('.notification-close').parentNode && !Array.from(again.children).some((part) => part.inert));
+  });
+
+  await test('one that leaves gives up its place at once unless the pointer is on one above it', async () => {
+    for (const on of ['the older', 'the newer', 'neither']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      const [a, b] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+      p.tick(500);
+      const [stays, goes] = on === 'the newer' ? [b, a] : [a, b];
+      const card = p.card(goes);
+      if (on !== 'neither') p.hover(p.card(stays));
+      p.notices().dismiss(goes);
+      assert.ok(card.style.height && page.px('--notice-leaving') > 0, `${on}: the other keeps its height`);
+      p.tick(300);
+      const kept = on === 'the older';
+      assert.strictEqual(card.isConnected, kept, `the pointer on ${on}`);
+      assert.strictEqual(page.px('--notice-leaving') > 0, kept, `the pointer on ${on}`);
+      p.hover(null);
+      p.tick(800);
+      assert.deepStrictEqual([card.isConnected, page.px('--notice-leaving')], [false, 0]);
+    }
+  });
+
+  await test('where nothing brings the control clear, the page is where it was, and the notice waits', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    // The panel it is in scrolls to its end, and that isn't enough. The page is a long way
+    // from its own end, or near it.
+    for (const [long, start] of [[2000, 0], [2000, 1100], [2000, 700]]) {
+      const panel = p.el('main-content').appendChild(p.doc.createElement('div'));
+      panel.scrollTop = 30;
+      page.long = long;
+      page.scroller.scrollTop = start;
+      const el = page.stick(panel.appendChild(p.doc.createElement('button')), 700);
+      el.scrollIntoView = () => { page.scroller.scrollTop += 5; panel.scrollTop += 40; };
+      page.key(el);
+      const id = receipt(p, { autoDismiss: 0 });
+      p.tick(2000);
+      assert.ok(page.away(), `from ${start}`);
+      assert.deepStrictEqual([page.scroller.scrollTop, panel.scrollTop], [start, 30], `from ${start}`);
+      p.notices().dismiss(id);
+      p.tick(500);
+    }
+  });
+
+  await test('notices that something pinned pushes over the control in use wait, and move nothing', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const el = page.button(600);
+    page.key(el);
+    receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    assert.strictEqual(el.moved, 0);
+    page.pin(730);
+    page.pins[1].bottom = 786;
+    p.tick(500);
+    assert.strictEqual(`${el.moved} ${page.away()}`, '0 true');
+    page.pins.pop();
+    p.tick(500);
+    assert.strictEqual(`${el.moved} ${page.away()}`, '0 false', 'they are back once it is gone');
+  });
+
+  // A field above a save bar near the page's end, in a pane or not, and what an owner does there.
+  const above = (p, page, { tag = 'textarea', top = 220 } = {}) => {
+    page.pin(794);
+    page.pin(740, { position: 'sticky', bottom: '66px' });
+    const risen = () => Math.max(0, page.scroller.scrollTop - (page.long - page.high));
+    Object.defineProperty(page.pins[1], 'top', { get: () => page.high - 120 - risen() });
+    Object.defineProperty(page.pins[1], 'bottom', { get: () => page.high - 66 - risen() });
+    Object.defineProperty(page.pins[0], 'top', { get: () => page.high - 66 });
+    return page.put(p.el('main-content').appendChild(p.doc.createElement(tag)), page.long - top, 90);
+  };
+
+  await test('whatever an owner scrolls, the page stays where they put it, and a field in use is never covered', async () => {
+    for (const high of [480, 667]) for (const many of [1, 2]) for (const step of [100]) {
+      const p = makePage({ notices: true });
+      const page = layout(p, { high });
+      page.tall = 155;
+      const el = above(p, page);
+      page.scroller.scrollTop = page.long - high;
+      page.key(el);
+      for (let n = 0; n < many; n += 1) receipt(p, { title: `n${n}`, autoDismiss: 0 });
+      p.tick(1000);
+      const end = page.scroller.scrollHeight - page.scroller.clientHeight;
+      const from = page.scroller.scrollTop;
+      const ways = [];
+      for (let y = from; y < end; y += step) ways.push(y);
+      for (let y = end; y > end - 600; y -= step) ways.push(y);
+      for (const y of ways) {
+        page.scroller.scrollTop = Math.min(y, page.scroller.scrollHeight - page.scroller.clientHeight);
+        const put = page.scroller.scrollTop;
+        p.tick(900);
+        const what = `${many} in ${high}, scrolled to ${put}`;
+        assert.strictEqual(page.scroller.scrollTop, put, `${what}: it was moved`);
+        const [box, at] = [page.center.getBoundingClientRect(), el.getBoundingClientRect()];
+        assert.ok(page.away() || at.bottom <= box.top || at.top >= box.bottom, `${what}: covered`);
+      }
+    }
+  });
+
+  await test('a notice that ends up waiting leaves the page where it was, whatever its height turns out to be', async () => {
+    let waited = 0;
+    let came = 0;
+    for (const high of [480, 640, 860]) for (const each of [155, 230]) for (const many of [2]) for (let top = 100; top < 420; top += 80) {
+      const p = makePage({ notices: true });
+      const page = layout(p, { high });
+      page.tall = each;
+      const el = above(p, page, { top });
+      page.scroller.scrollTop = page.long - high;
+      page.key(el);
+      for (let n = 0; n < many; n += 1) {
+        const put = page.scroller.scrollTop;
+        receipt(p, { title: `n${n}`, autoDismiss: 0 });
+        const what = `${n + 1} of ${each} px in ${high}, the field ${top} px up`;
+        const first = page.scroller.scrollTop;
+        // One that makes way for it has faded by then.
+        p.tick(300);
+        assert.strictEqual(page.scroller.scrollTop, first, `${what}: moved after it came`);
+        if (page.away()) {
+          waited += 1;
+          assert.strictEqual(page.scroller.scrollTop, put, `${what}: the page is elsewhere`);
+        } else {
+          came += 1;
+          const [box, at] = [page.center.getBoundingClientRect(), el.getBoundingClientRect()];
+          assert.ok(at.bottom <= box.top || at.top >= box.bottom, `${what}: covered`);
+        }
+        const then = page.scroller.scrollTop;
+        p.tick(900);
+        assert.strictEqual(page.scroller.scrollTop, then, `${what}: moved later`);
+      }
+    }
+    assert.ok(waited > 5 && came > 5, `both happen: ${waited}, ${came}`);
+  });
+
+  await test('where only one fits beside the field in use the newest is there, and nothing comes and goes', async () => {
+    let one = 0;
+    for (const high of [640, 720, 860]) for (let top = 140; top < 460; top += 80) {
+      const p = makePage({ notices: true });
+      const page = layout(p, { high });
+      page.tall = 155;
+      const el = above(p, page, { top });
+      page.scroller.scrollTop = page.long - high;
+      page.key(el);
+      const ids = [];
+      for (const title of ['a', 'b']) {
+        ids.push(receipt(p, { title, autoDismiss: 0 }));
+        p.tick(1000);
+      }
+      const now = () => `${page.away()} ${Array.from(page.center.querySelectorAll('.notification-card')).map((card) => card.getAttribute('data-id'))} ${page.scroller.scrollTop}`;
+      const was = now();
+      for (let n = 0; n < 40; n += 1) {
+        p.tick(100);
+        assert.strictEqual(now(), was, `the field ${top} px up in ${high}, after ${n * 100} ms`);
+      }
+      if (page.away() || p.card(ids[0])) continue;
+      one += 1;
+      assert.ok(p.card(ids[1]), 'the newest');
+      page.key(page.button(0));
+      page.scroller.scrollTop = 0;
+      p.tick(1000);
+      assert.strictEqual(Boolean(p.card(ids[0])), high >= 720, 'the other one is back once the focus is elsewhere and two fit');
+    }
+    assert.ok(one > 1, `it happens: ${one}`);
+  });
+
+  await test('beside a save bar halfway up the newest is there if it fits, and nothing comes and goes', async () => {
+    let one = 0;
+    for (const high of [720, 860]) for (const many of [2, 3]) for (let up = 0; up < 420; up += 60) {
+      const p = makePage({ notices: true });
+      const page = layout(p, { high });
+      page.tall = 155;
+      above(p, page);
+      page.pins[0].top = high - 66;
+      page.scroller.scrollTop = page.long - high;
+      const ids = [];
+      for (let n = 0; n < many; n += 1) ids.push(receipt(p, { title: `n${n}`, autoDismiss: 0 }));
+      page.scroller.scrollTop = page.long - high + up;
+      p.tick(1500);
+      const now = () => `${page.away()} ${Array.from(page.center.querySelectorAll('.notification-card')).map((card) => card.getAttribute('data-id'))} ${page.px('--notice-foot')}`;
+      const was = now();
+      const what = `${many} in ${high}, the bar ${page.scroller.scrollTop - page.long + high} px up`;
+      for (let n = 0; n < 30; n += 1) {
+        p.tick(100);
+        assert.strictEqual(now(), was, `${what}, after ${n * 100} ms`);
+      }
+      const bar = page.pins[1];
+      const fits = Math.max(high - 66 - bar.bottom, bar.top) >= 155 + 16;
+      assert.ok(!fits || (p.card(ids.at(-1)) && !page.away()), `${what}: the newest isn't there`);
+      if (!p.card(ids.at(-2))) one += 1;
+    }
+    assert.ok(one > 1, `it happens: ${one}`);
+  });
+
+  await test('two small notices never cover the field in use, whatever the page passes through on the way', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { high: 720 });
+    page.tall = 60;
+    const el = above(p, page, { top: 280 });
+    page.scroller.scrollTop = page.long - 720;
+    page.key(el);
+    for (let n = 0; n < 2; n += 1) receipt(p, { title: `n${n}`, autoDismiss: 0 });
+    // The one that makes way has faded by then.
+    for (const ms of [300, 900]) {
+      p.tick(ms);
+      const [box, at] = [page.center.getBoundingClientRect(), el.getBoundingClientRect()];
+      assert.ok(page.away() || at.bottom <= box.top, `${at.bottom} under ${box.top}`);
+    }
+  });
+
+  await test('of three that come at once the last is as high as itself, not as those that make way for it', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { high: 440 });
+    page.tall = 155;
+    above(p, page);
+    page.scroller.scrollTop = page.long - 440;
+    const ids = [0, 1, 2].map((n) => receipt(p, { title: `n${n}`, autoDismiss: 0 }));
+    page.scroller.scrollTop = page.long - 440 + 220;
+    p.tick(1500);
+    assert.ok(up(p, ids.at(-1)) && !page.away());
+    assert.strictEqual(page.px('--notice-foot'), 66, 'below the bar, which it does not reach');
+  });
+
+  await test('one that stays by itself stands at the foot again, under a bar that only two of them reach', async () => {
+    for (const first of ['the field', 'the notices']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.tall = 155;
+      above(p, page);
+      page.scroller.scrollTop = page.long - 860;
+      const el = page.stick(p.el('main-content').appendChild(p.doc.createElement('textarea')), 420, 60);
+      if (first === 'the field') page.key(el);
+      const ids = [0, 1].map((n) => receipt(p, { title: `n${n}`, autoDismiss: 0 }));
+      page.scroller.scrollTop = page.long - 860 + 172;
+      if (first === 'the notices') {
+        p.tick(1000);
+        assert.ok(ids.every((id) => p.card(id)) && page.px('--notice-foot') === 292, 'both are there, above the bar');
+        page.key(el);
+      }
+      p.tick(1500);
+      for (let n = 0; n < 20; n += 1) {
+        assert.ok(up(p, ids[1]) && p.card(ids[1]) && !p.card(ids[0]) && !page.away(), `${first} first, after ${n * 100} ms`);
+        assert.strictEqual(page.px('--notice-foot'), 66, `${first} first, after ${n * 100} ms`);
+        p.tick(100);
+      }
+    }
+  });
+
+  await test('a key in a field that takes it under a notice hides that, until the field is clear', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const el = page.put(p.el('main-content').appendChild(p.doc.createElement('textarea')), 300, 90);
+    page.key(el);
+    const id = receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    assert.ok(up(p, id) && !page.away());
+    // The browser takes the page along with the caret, or the field gets longer. Only a
+    // frame passes, and nothing else on the page changes in it.
+    p.notices()._dialogWatch.disconnect();
+    page.put(el, 640, 90);
+    page.key(el);
+    assert.strictEqual(`${el.moved} ${page.away()}`, '0 true', 'in the next frame, and nothing is moved');
+    page.put(el, 300, 90);
+    p.tick(500);
+    assert.ok(!page.away(), 'back once it is clear');
+  });
+
+  await test('a pane that grows as the page scrolls hears of the scroll at once', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    // As long as the page's scroll adds to the pane, nothing the page does brings it clear.
+    let grown = 0;
+    p.win.addEventListener('scroll', () => { grown = page.scroller.scrollTop; });
+    const el = page.put(p.el('main-content').appendChild(p.doc.createElement('textarea')), 640, 90);
+    el.getBoundingClientRect = () => { const top = 640 - page.scroller.scrollTop + grown; return { top, bottom: top + 90, height: 90, left: 20, right: 80 }; };
+    page.key(el);
+    receipt(p, { autoDismiss: 0 });
+    assert.strictEqual(`${page.scroller.scrollTop} ${grown} ${page.away()}`, '0 0 true', 'known in the same step, and all is where it was');
+  });
+
+  await test('a pane is scrolled for a field in it when the page can\'t, but never past its own top', async () => {
+    for (const [paneTop, waits] of [[100, false], [560, true]]) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.long = page.high;
+      page.pin(794);
+      const pane = p.el('main-content').appendChild(p.doc.createElement('div'));
+      Object.assign(pane, { scrollTop: 0, scrollHeight: 1400, clientHeight: 700 });
+      pane.getBoundingClientRect = () => ({ top: paneTop, bottom: 860, height: 860 - paneTop, left: 0, right: 436 });
+      const styleOf = p.win.getComputedStyle;
+      p.win.getComputedStyle = (el) => ({ ...styleOf(el), ...(el === pane ? { overflowY: 'auto' } : {}), getPropertyValue: styleOf(el).getPropertyValue });
+      const el = pane.appendChild(p.doc.createElement('textarea'));
+      el.getBoundingClientRect = () => { const top = 640 - pane.scrollTop - page.scroller.scrollTop; return { top, bottom: top + 90, height: 90, left: 20, right: 80 }; };
+      // A browser that counts the room a moment late finds it in view.
+      el.scrollIntoView = () => {};
+      page.scroller.scrollTop = 0;
+      Object.defineProperty(page.scroller, 'scrollTop', { get: () => 0, set: () => {} });
+      page.key(el);
+      receipt(p, { autoDismiss: 0 });
+      assert.strictEqual(`${page.away()} ${pane.scrollTop > 0}`, `${waits} ${!waits}`, `from ${paneTop}`);
+      if (!waits) assert.ok(el.getBoundingClientRect().bottom <= page.center.getBoundingClientRect().top);
+    }
+  });
+
+  await test('a small notice comes after tall ones have gone, beside a field that leaves it room', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { high: 568, tall: 420 });
+    page.pin(502);
+    const el = page.put(p.el('main-content').appendChild(p.doc.createElement('textarea')), 20, 90);
+    page.key(el);
+    const tall = receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    p.notices().dismiss(tall);
+    p.tick(1000);
+    page.tall = 130;
+    const id = receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    assert.ok(up(p, id) && !page.away());
+  });
+
+  await test('a notice squeezed to nothing waits', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { high: 320 });
+    page.pin(254);
+    const id = receipt(p, { autoDismiss: 0 });
+    assert.ok(up(p, id) && !page.away());
+    page.pin(90, { position: 'sticky', bottom: '0px' });
+    page.pins[1].bottom = 200;
+    page.pins.push({ ...page.pins[1], el: page.pins[1].el, top: 90, bottom: 254 });
+    p.tick(500);
+    assert.ok(page.away());
+  });
+
+  await test('in a tall pinned panel only what is at the foot is stood over', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    const panel = page.pin(100);
+    page.pin(600, {}, panel);
+    page.pins[1].bottom = 660;
+    page.pin(790, {}, panel);
+    receipt(p, { autoDismiss: 0 });
+    p.tick(500);
+    assert.strictEqual(page.px('--notice-foot'), 70);
+  });
+
+  await test('a panel that is closed keeps no room', async () => {
+    for (const by of ['visibilityProperty', 'opacityProperty']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      const panel = page.pin(100);
+      page.pins.at(-1).bottom = 780;
+      panel.className = 'notice-room';
+      Object.assign(panel, { scrollTop: 400, scrollHeight: 900, clientHeight: 500, checkVisibility: (asked = {}) => panel.open || !asked[by] });
+      const over = () => parseFloat(panel.style.getPropertyValue('--notice-over')) > 0;
+      // As the notice comes, and as it goes.
+      for (const [came, went] of [[true, true], [false, false], [true, false]]) {
+        panel.open = came;
+        const id = receipt(p, { autoDismiss: 0 });
+        assert.ok(over(), 'they stand over it');
+        panel.open = went;
+        p.notices().dismiss(id);
+        p.tick(1000);
+        assert.strictEqual(over(), went);
+        if (went) assert.ok(p.notices()._footWatch);
+        panel.open = true;
+        p.tick(5000);
+        assert.strictEqual(over(), went, 'opened again, it is as it was closed');
+      }
+      assert.strictEqual(p.notices()._footWatch, null);
+    }
+  });
+
+  await test('a panel that slides in from the side under a notice gets its room at the next look', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const panel = page.pin(100);
+    page.pins.pop();
+    panel.className = 'notice-room';
+    Object.assign(panel, { scrollTop: 0, scrollHeight: 900, clientHeight: 500 });
+    let by = 500;
+    panel.getBoundingClientRect = () => ({ top: 100, bottom: 780, height: 680, width: 400, left: 20 + by, right: 420 + by });
+    const over = () => parseFloat(panel.style.getPropertyValue('--notice-over')) || 0;
+    receipt(p, { autoDismiss: 0 });
+    // Its close button has the focus from the start, and the look for that finds it still outside.
+    page.key(page.button(120));
+    p.tick(1000);
+    assert.strictEqual(over(), 0, 'closed, it is beside the window');
+    by = 0;
+    p.tick(400);
+    assert.ok(over() > 0, 'open, its last line can be scrolled clear of them');
+    by = 500;
+    p.tick(400);
+    assert.strictEqual(over(), 0, 'and closed again it has none');
+  });
+
+  await test('after a dialog or a phone\'s keyboard, the control in use is brought clear of the notice that waited', async () => {
+    for (const how of ['dialog', 'keyboard']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      const el = how === 'dialog' ? page.button(740) : page.put(p.el('main-content').appendChild(p.doc.createElement('textarea')), 740);
+      p.win.visualViewport = { offsetTop: 0, height: 860 };
+      page.key(el);
+      let close = () => { p.win.visualViewport = { offsetTop: 0, height: 860 }; };
+      if (how === 'dialog') {
+        openView(p);
+        close = () => { p.hideDialog('view-dialog'); el.focus(); };
+      } else p.win.visualViewport = { offsetTop: 0, height: 400 };
+      p.frame();
+      const id = receipt(p, { autoDismiss: 0 });
+      p.tick(1000);
+      assert.ok(!p.card(id) || page.away() || page.center.classList.contains('notification-center--waits'), `${how}: it waits`);
+      close();
+      p.frame();
+      p.tick(1500);
+      assert.ok(up(p, id) && !page.away(), `${how}: it shows`);
+      assert.ok(el.moved > 0 && el.getBoundingClientRect().bottom <= page.center.getBoundingClientRect().top, `${how}: and the control is clear of it`);
+    }
+  });
+
+  await test('a notice that is leaving moves nothing for the control above it', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    // Just above two notices: 794 - 8 - 268.
+    const el = page.button(466);
+    page.key(el);
+    ['a', 'b', 'c'].forEach((title) => { receipt(p, { title, autoDismiss: 0 }); });
+    p.tick(1000);
+    assert.strictEqual(el.moved, 0);
+  });
+
+  await test('what the owner scrolled under a notice stays there when another one goes', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { tall: 270 });
+    page.pin(794);
+    const el = page.button(480);
+    page.key(el);
+    const [a] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.tick(1000);
+    assert.ok(el.moved > 0, 'they grew over it');
+    const { moved } = el;
+    page.scroller.scrollTop = 0;
+    page.put(el, 700);
+    el.moved = moved;
+    p.tick(1000);
+    p.notices().dismiss(a);
+    page.tall = 130;
+    p.tick(1500);
+    assert.strictEqual(el.moved, moved);
+    assert.ok(!page.away());
+  });
+
+  await test('what the owner put under a notice stays there when a newer one comes, or one goes in the same moment', async () => {
+    for (const then of ['comes', 'comes at once', 'goes']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      const el = page.button(400);
+      page.key(el);
+      const ids = (then === 'goes' ? ['a', 'b'] : ['a']).map((title) => receipt(p, { title, autoDismiss: 0 }));
+      p.tick(1000);
+      page.put(el, 700);
+      if (then === 'goes') p.notices().dismiss(ids[0]);
+      else {
+        if (then === 'comes') p.tick(500);
+        receipt(p, { title: 'b', autoDismiss: 0 });
+      }
+      p.tick(1500);
+      assert.strictEqual(el.moved, 0, `one ${then}`);
+      assert.ok(!page.away(), `one ${then}: they show`);
+    }
+  });
+
+  await test('a control that a view moved under the notices behind a dialog is brought clear after it', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const el = page.button(400);
+    page.key(el);
+    receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    openView(p);
+    p.frame();
+    page.put(el, 700);
+    p.hideDialog('view-dialog');
+    el.focus();
+    p.frame();
+    p.tick(1500);
+    assert.ok(el.moved > 0 && !page.away());
+  });
+
+  await test('from a control nothing can free, the next one at the page\'s end is brought clear', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const stuck = page.stick(page.button(700), 700);
+    page.key(stuck);
+    const id = receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    assert.ok(page.away(), 'it waits');
+    page.scroller.scrollTop = page.long - page.high;
+    const last = page.button(page.long - 110);
+    page.key(last);
+    p.tick(1500);
+    assert.ok(last.moved > 0 && !page.away() && up(p, id));
+  });
+
+  await test('one that says something new is the newest again, with its count, its action and all of its time', async () => {
+    for (const high of [860, 568]) for (const work of ['same', 'other']) for (const finger of [false, true]) {
+      const p = makePage({ notices: true });
+      const page = layout(p, { high });
+      page.pin(high - 66);
+      const what = `${high}, ${work} work, ${finger ? 'a finger scrolls' : 'nothing touches'}`;
+      const did = [];
+      const say = (title, extra = {}) => receipt(p, { title, autoDismiss: 0, buttons: [{ label: title, onClick: () => did.push(title) }], ...extra });
+      const a = say('a', { key: 'k', work_key: 'one', autoDismiss: LIFE });
+      p.tick(1000);
+      const [b, c] = [say('b'), say('c')];
+      p.tick(LIFE * 2);
+      const shown = () => Array.from(page.center.querySelectorAll('.notification-card')).map((card) => Number(card.getAttribute('data-id')));
+      const two = high === 860;
+      assert.deepStrictEqual(shown(), two ? [b, c] : [c], what);
+      const by = (type, extra = {}) => p.doc.dispatch(p.card(c), { type, pointerType: 'touch', bubbles: true, ...extra });
+      if (finger) { by('pointerdown'); by('pointercancel'); }
+      assert.strictEqual(say('a again', { key: 'k', work_key: work === 'same' ? 'one' : 'two', autoDismiss: LIFE }), a, what);
+      p.tick(2000);
+      if (finger) {
+        assert.deepStrictEqual(shown(), two ? [b, c] : [c], `${what}: none moves under the finger`);
+        by('touchend', { touches: [] });
+        p.tick(1000);
+      }
+      assert.deepStrictEqual(shown(), two ? [c, a] : [a], `${what}: the last to speak is at the foot`);
+      assert.strictEqual(p.card(a).querySelector('.notification-title').textContent, 'a again', what);
+      assert.strictEqual(p.card(a).querySelector('.notification-badge')?.textContent || '', work === 'same' ? '' : p.notices()._countBadge(2), `${what}: its count`);
+      p.tick(LIFE - 3000);
+      assert.ok(p.card(a), `${what}: it has all of its time`);
+      p.card(a).querySelector('.notification-action').click();
+      assert.deepStrictEqual(did, ['a again'], `${what}: its action`);
+      p.tick(1000);
+      assert.deepStrictEqual(shown(), two ? [b, c] : [c], `${what}: then the others`);
+    }
+  });
+
+  await test('what a press does is what the notice said as it began', async () => {
+    for (const pointerType of ['mouse', 'touch', 'space bar']) {
+      const p = makePage({ notices: true });
+      layout(p).pin(794);
+      const did = [];
+      const say = (label, extra) => receipt(p, { key: 'k', autoDismiss: 0, buttons: [{ label, onClick: () => did.push(label) }], ...extra });
+      const id = say('recover');
+      p.tick(500);
+      const press = p.card(id).querySelector('.notification-action');
+      const at = (el, type) => {
+        if (pointerType !== 'space bar') p.doc.dispatch(el, { type, pointerType, button: 0, bubbles: true });
+        else { if (type === 'pointerdown') el.focus(); p.doc.dispatch(p.doc.activeElement, { type: type === 'pointerdown' ? 'keydown' : 'keyup', key: ' ', bubbles: true }); }
+      };
+      const by = (type) => at(press, type);
+      by('pointerdown');
+      say('delete', { title: 'another' });
+      p.tick(1000);
+      assert.strictEqual(press.textContent, 'recover', pointerType);
+      by('pointerup');
+      if (press.isConnected) press.click();
+      assert.deepStrictEqual(did, ['recover'], pointerType);
+      // One that wasn't pressed to its end says it afterwards.
+      const next = say('recover');
+      p.tick(500);
+      const other = p.card(next).querySelector('.notification-action');
+      at(other, 'pointerdown');
+      say('delete');
+      at(p.doc.body, 'pointerup');
+      p.tick(1000);
+      assert.strictEqual(p.card(next).querySelector('.notification-action').textContent, 'delete', pointerType);
+    }
+  });
+
+  await test('a button that is there again keeps the focus, and does what was said last', async () => {
+    const p = makePage({ notices: true });
+    layout(p).pin(794);
+    const did = [];
+    const say = (what) => receipt(p, { key: 'k', autoDismiss: 0, title: what, buttons: [{ label: 'retry', onClick: () => did.push(what) }] });
+    const id = say('first');
+    p.tick(500);
+    const press = p.card(id).querySelector('.notification-action');
+    press.focus();
+    say('second');
+    p.tick(500);
+    assert.strictEqual(p.doc.activeElement, press);
+    press.click();
+    assert.deepStrictEqual(did, ['second']);
+  });
+
+  await test('a press whose end the page never hears of doesn\'t hold a notice for ever', async () => {
+    for (const how of ['another button', 'let go outside']) {
+      const p = makePage({ notices: true });
+      layout(p).pin(794);
+      const id = receipt(p);
+      p.tick(500);
+      p.doc.dispatch(p.card(id), { type: 'pointerdown', pointerType: 'mouse', button: how === 'another button' ? 2 : 0, bubbles: true });
+      p.tick(1000);
+      if (how !== 'another button') p.doc.dispatch(p.doc.body, { type: 'pointermove', pointerType: 'mouse', buttons: 0, bubbles: true });
+      p.tick(LIFE * 2);
+      assert.ok(!up(p, id), how);
+    }
+  });
+
+  await test('each notice is judged by its own height, beside a field that leaves room for one of them', async () => {
+    // A tall one is there or waits, and small ones come: they show, and the tall one doesn't.
+    for (const first of ['before', 'after']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.talls = { tall: 300, small: 100 };
+      page.pin(794);
+      const field = page.stick(p.el('main-content').appendChild(p.doc.createElement('textarea')), 560, 60);
+      if (first === 'before') { receipt(p, { title: 'tall', autoDismiss: 0 }); p.tick(500); page.key(field); } else { page.key(field); receipt(p, { title: 'tall', autoDismiss: 0 }); }
+      p.tick(1000);
+      assert.ok(page.away(), `${first}: the tall one waits`);
+      const small = receipt(p, { title: 'small', autoDismiss: 0 });
+      assert.ok(!page.away() && !page.center.querySelector('.notification-card--dismissing'), `${first}: the tall one isn't seen as it goes`);
+      p.tick(1000);
+      assert.ok(!page.away() && p.card(small), `${first}: the small one shows`);
+      assert.strictEqual(page.center.querySelectorAll('.notification-card').length, 1, `${first}: by itself`);
+      assert.ok(page.center.getBoundingClientRect().top >= 620, `${first}: clear of the field`);
+      // A tall one that comes then doesn't take the small one's place.
+      receipt(p, { title: 'tall', autoDismiss: 0 });
+      p.tick(1000);
+      assert.ok(!page.away() && p.card(small), `${first}: and stays`);
+    }
+  });
+
+  await test('while a view changes nothing pinned is seen, and all stays where it was', async () => {
+    for (const scrolled of [0, 300]) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      page.long = 2000;
+      page.scroller.scrollTop = scrolled;
+      const a = receipt(p, { title: 'a', autoDismiss: 0 });
+      p.tick(500);
+      page.changing = true;
+      const b = receipt(p, { title: 'b', autoDismiss: 0 });
+      p.tick(100);
+      assert.ok(p.card(a) && !p.card(b) && page.px('--notice-foot') === 66, 'never on the dock');
+      page.changing = false;
+      p.tick(400);
+      assert.ok(p.card(b) && page.px('--notice-foot') === 66, 'then it comes');
+      page.changing = true;
+      p.notices().dismiss(b);
+      assert.ok(p.notices()._card(a) && !p.notices()._card(b), 'one of two that is closed goes at any time');
+      page.changing = false;
+      p.tick(500);
+    }
+    // The first one of all has no place to go by either.
+    const q = makePage({ notices: true });
+    const other = layout(q);
+    other.pin(794);
+    other.changing = true;
+    const c = receipt(q, { autoDismiss: 0 });
+    assert.ok(!q.card(c));
+    other.changing = false;
+    q.tick(500);
+    assert.ok(q.card(c) && other.px('--notice-foot') === 66);
+    other.changing = true;
+    q.notices().dismiss(c);
+    q.tick(300);
+    assert.ok(!q.card(c), 'one that is closed goes at any time');
+  });
+
+  await test('as long as nothing changes, a look asks the page little', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    for (const title of ['a', 'b']) receipt(p, { title, autoDismiss: 0 });
+    p.tick(2000);
+    page.asked = 0;
+    p.tick(4000);
+    assert.ok(page.asked < 900, `asked ${page.asked} times in 4 s`);
+    const field = page.stick(p.el('main-content').appendChild(p.doc.createElement('textarea')), 300, 60);
+    page.key(field);
+    p.tick(1000);
+    page.asked = 0;
+    for (let n = 0; n < 40; n += 1) {
+      p.doc.dispatch(field, { type: 'keydown', key: 'x', bubbles: true });
+      p.frame();
+      p.tick(100);
+    }
+    assert.ok(page.asked < 900, `asked ${page.asked} times in 4 s of typing`);
+    // And it still finds what comes in between its points before long.
+    page.pin(700, { position: 'fixed' });
+    Object.assign(page.pins.at(-1), { bottom: 712, left: 100, right: 160 });
+    p.tick(4000);
+    assert.ok(page.center.getBoundingClientRect().bottom <= 700);
+  });
+
+  await test('a notice is measured where nobody meets it', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const seen = [];
+    const append = Element.prototype.appendChild;
+    Element.prototype.appendChild = function appendChild(el) {
+      const out = append.call(this, el);
+      if (this.classList.contains('notification-center--sizes')) seen.push([this.inert, this.getAttribute('aria-hidden'), page.center.contains(this), el.querySelectorAll('[id]').length]);
+      return out;
+    };
+    try { receipt(p, { autoDismiss: 0 }); } finally { Element.prototype.appendChild = append; }
+    assert.deepStrictEqual(seen, [[true, 'true', false, 0]]);
+    assert.strictEqual(p.doc.querySelector('.notification-center--sizes').children.length, 0, 'and it is gone at once');
+  });
+
+  await test('in a very low window a notice shows as long as nobody types', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { high: 180 });
+    page.pin(114);
+    page.tall = 96;
+    const id = receipt(p);
+    p.tick(500);
+    assert.ok(p.card(id) && !page.away());
+    p.tick(LIFE);
+    assert.ok(!up(p, id));
+  });
+
+  await test('what is pressed on a notice does what it said then, and what it says since comes after it', async () => {
+    for (const [what, find] of [['x', '.notification-close'], ['a button', '.notification-action'], ['the link', '.notification-title']]) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      const went = [];
+      p.win.solRouter = { navigate: (to) => { went.push(to); return true; } };
+      const did = [];
+      const say = (title, to, work) => receipt(p, {
+        title, message: `about ${title}`, action: to, key: 'k', work_key: work, autoDismiss: LIFE,
+        buttons: [{ label: 'recover', onClick: (n) => did.push([title, n.title, n.message, n.action, n.count]) }],
+      });
+      const id = say('first', '/app/activities/20260520#a/1', 'one');
+      p.tick(500);
+      const card = p.card(id);
+      const on = card.querySelector(find);
+      const by = (type) => p.doc.dispatch(on, { type, pointerType: 'mouse', button: 0, bubbles: true });
+      by('pointerdown');
+      say('second', '/app/activities/20260521#b/2', 'two');
+      p.tick(1500);
+      assert.strictEqual(card.getAttribute('href') || card.href, '/app/activities/20260520#a/1', `${what}: the address under the pointer`);
+      by('pointerup');
+      on.click();
+      const title = () => card.querySelector('.notification-title')?.textContent;
+      if (what === 'the link') {
+        assert.deepStrictEqual(went, ['/app/activities/20260520#a/1'], what);
+        p.tick(1000);
+        assert.ok(up(p, id) && p.card(id) === card && title() === 'second', `${what}: then it says the new`);
+      } else {
+        assert.deepStrictEqual([went, did], [[], what === 'x' ? [] : [['first', 'first', 'about first', '/app/activities/20260520#a/1', 1]]], what);
+        assert.ok(up(p, id), `${what}: the new failure is still there`);
+        assert.ok(card.classList.contains('notification-card--dismissing') && title() === 'first', `${what}: the old one leaves as it was`);
+        p.tick(120);
+        assert.ok(title() === 'first', `${what}: to the end`);
+        p.tick(880);
+        assert.ok(p.card(id) && p.card(id) !== card, `${what}: and the new one comes`);
+        assert.strictEqual(p.card(id).querySelector('.notification-title').textContent, 'second');
+        assert.strictEqual(p.card(id).querySelector('.notification-badge').textContent, p.notices()._countBadge(2));
+        p.tick(LIFE - 1500);
+        assert.ok(up(p, id), `${what}: with all of its time`);
+        p.card(id).querySelector('.notification-action').click();
+        assert.deepStrictEqual(did.at(-1), ['second', 'second', 'about second', '/app/activities/20260521#b/2', 2]);
+        p.tick(1000);
+        assert.ok(!up(p, id), `${what}: closed once it was seen`);
+      }
+    }
+  });
+
+  await test('what comes under one edge of them only is stood above at the next look', async () => {
+    for (const edge of ['left', 'right']) {
+      const p = makePage({ notices: true });
+      const page = layout(p);
+      page.pin(794);
+      receipt(p, { autoDismiss: 0 });
+      p.tick(2000);
+      const [from, to] = page.across;
+      page.pin(720);
+      Object.assign(page.pins.at(-1), { bottom: 780 }, edge === 'left' ? { left: 0, right: from + 26 } : { left: to - 26, right: 2000 });
+      p.tick(500);
+      assert.strictEqual(page.px('--notice-foot'), page.high - 720, edge);
+    }
+  });
+
+  await test('a notice that says more is as tall as that at once', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.talls = { short: 100, long: 300 };
+    page.pin(794);
+    const field = page.stick(p.el('main-content').appendChild(p.doc.createElement('textarea')), 560, 60);
+    page.key(field);
+    const id = receipt(p, { title: 'short', key: 'k', autoDismiss: 0 });
+    p.tick(500);
+    assert.ok(p.card(id) && !page.away());
+    receipt(p, { title: 'long', key: 'k', autoDismiss: 0 });
+    assert.ok(page.away(), 'never over the field');
+    // It takes seven tenths of the height at most.
+    page.talls.long = 900;
+    page.key(page.button(0));
+    p.tick(1000);
+    assert.deepStrictEqual([page.away(), page.center.getBoundingClientRect().height], [false, Math.floor(794 * 0.7)]);
+    // In a wider window, or another font, it is lower again.
+    page.talls.long = 120;
+    p.win.innerWidth = 900;
+    page.key(field);
+    p.tick(1000);
+    assert.ok(!page.away() && page.px('--notice-room') === 66 + 8 + 120 + 8);
+  });
+
+  await test('one that makes way for what somebody types in is gone at once', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const field = page.stick(p.el('main-content').appendChild(p.doc.createElement('textarea')), 400, 60);
+    page.key(field);
+    const [a, b] = ['a', 'b'].map((title) => receipt(p, { title, autoDismiss: 0 }));
+    p.tick(1000);
+    assert.ok(p.card(a) && p.card(b));
+    // It grows as they type, under the upper one.
+    page.stick(field, 400, 150);
+    p.doc.dispatch(field, { type: 'keydown', key: 'Enter', bubbles: true });
+    p.frame();
+    assert.deepStrictEqual([stack(p), page.center.querySelectorAll('.notification-card').length, page.away()], [[b], 1, false]);
+  });
+
+  await test('a small one that comes while a tall one waits moves the page for it', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.talls = { tall: 900, small: 100 };
+    page.pin(794);
+    // Too tall to stand above the tall one, not above the small one.
+    const field = page.put(p.el('main-content').appendChild(p.doc.createElement('textarea')), 500, 300);
+    page.key(field);
+    receipt(p, { title: 'tall', autoDismiss: 0 });
+    p.tick(1000);
+    assert.ok(page.away() && page.scroller.scrollTop === 0, 'the tall one waits');
+    const small = receipt(p, { title: 'small', autoDismiss: 0 });
+    p.tick(500);
+    assert.ok(p.card(small) && !page.away() && field.getBoundingClientRect().bottom <= page.center.getBoundingClientRect().top);
+  });
+
+  await test('the notice that has the focus isn\'t taken for a control under the notices', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p);
+    page.pin(794);
+    const id = receipt(p, { autoDismiss: 0 });
+    p.tick(500);
+    const press = p.card(id).querySelector('.notification-action');
+    press.getBoundingClientRect = () => ({ top: 730, bottom: 774, height: 44, left: 300, right: 360 });
+    page.key(press);
+    p.tick(1000);
+    assert.ok(!page.away() && p.doc.activeElement === press);
+  });
+
+  await test('where a window is too low for a button and a notice, the notice waits', async () => {
+    const p = makePage({ notices: true });
+    const page = layout(p, { high: 200, tall: 112 });
+    page.pin(134);
+    const el = page.button(100);
+    page.key(el);
+    const id = receipt(p, { autoDismiss: 0 });
+    p.tick(1000);
+    assert.ok(page.away());
+    page.key(page.put(p.el('main-content').appendChild(p.doc.createElement('button')), -40, 20));
+    p.tick(1000);
+    assert.ok(!page.away() && p.card(id));
   });
 
   if (failed.length) {

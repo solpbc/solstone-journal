@@ -483,7 +483,7 @@
 
 /* What the keyboard reaches scrolls clear of the row of actions. */
 .act-panel:has(.act-panel-actions) {
-  scroll-padding-block: 1rem 6rem;
+  scroll-padding-block: 1rem max(6rem, var(--notice-clear, 0px));
 }
 
 .act-panel:focus-visible {

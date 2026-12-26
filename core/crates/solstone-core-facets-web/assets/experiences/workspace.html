@@ -557,7 +557,7 @@
 .exp-detail-pane:has(.exp-form-actions) {
   padding-bottom: 0;
   /* What the keyboard reaches scrolls clear of the bar, not to behind it. */
-  scroll-padding-block: 1rem 6rem;
+  scroll-padding-block: 1rem max(6rem, var(--notice-clear, 0px));
 }
 
 .exp-detail-placeholder {
@@ -1335,7 +1335,7 @@ button[data-exp-open-photo] {
 
   /* The page is what scrolls here. */
   html:has(.exp-form-actions) {
-    scroll-padding-block: 1.5rem 6rem;
+    scroll-padding-block: 1.5rem max(6rem, var(--notice-clear, 0px));
   }
 
   .exp-form-actions {
@@ -1372,7 +1372,7 @@ button[data-exp-open-photo] {
 @media (max-width: 700px) {
   /* With large type the bar is two rows high. */
   html:has(.exp-form-actions) {
-    scroll-padding-bottom: calc(7.5rem + var(--app-dock-height) + var(--app-dock-safe-bottom));
+    scroll-padding-bottom: max(calc(7.5rem + var(--app-dock-height) + var(--app-dock-safe-bottom)), var(--notice-clear, 0px));
   }
 
   .exp-form-actions {

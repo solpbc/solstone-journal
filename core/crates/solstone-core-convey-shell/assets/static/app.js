@@ -1349,8 +1349,12 @@ window.AppServices = {
     _nextId: 1,
     _container: null,
     _dismissTimers: {},
-    // Notices whose countdown is waiting for the last dialog to close.
-    _dialogHeld: new Set(),
+    // The ones that are to be seen, and how much of the window's foot was looked at for them.
+    _showing: [],
+    _span: 0,
+    // Notices whose countdown is waiting until they can be pressed: for the last dialog
+    // to close, or for the newer ones that hide them.
+    _held: new Set(),
     _dialogWatch: null,
     _defaultIconName: 'mailbox',
     _iconSvgByName: Object.freeze({
@@ -1449,6 +1453,7 @@ window.AppServices = {
           existing.badge = options.badge || this._countBadge(existing.count);
           existing.autoDismiss = autoDismiss;
           existing.buttons = buttons;
+          this._say(existing);
           this._render();
           return existing.id;
         }
@@ -1478,7 +1483,7 @@ window.AppServices = {
         notif.badge = options.badge || this._countBadge(notif.count);
       }
 
-      this._stack.push(notif);
+      this._say(notif);
       this._addToHistory(notif);
       this._render();
 
@@ -1492,11 +1497,6 @@ window.AppServices = {
           body: display.message,
           tag: `${notif.app}-${notif.id}`
         });
-      }
-
-      // Auto-dismiss timer
-      if (notif.autoDismiss) {
-        this._startDismissTimer(notif);
       }
 
       return notif.id;
@@ -1597,8 +1597,10 @@ window.AppServices = {
     // dialog the notices are inert, so every countdown waits for the last
     // dialog to close. The modal layer marks <body> while one is open; that
     // mark is the one record of it, so it is what this reads and watches.
+    // While the lock's screen covers the dashboard nothing can be measured either, and the
+    // page keeps its room, so the owner comes back to where they were.
     _dialogOpen() {
-      return Boolean(document.body && document.body.classList.contains('has-managed-dialog'));
+      return Boolean(document.body && document.body.classList.contains('has-managed-dialog')) || isDashboardCovered(document, window);
     },
 
     _watchDialogs() {
@@ -1608,59 +1610,517 @@ window.AppServices = {
       this._dialogWatch = new MutationObserver(() => {
         if (this._dialogOpen()) this._holdAll();
         else this._releaseHeld();
+        // A key can change them too. Only a dialog that opens or closes moves the notices.
+        if (this._dialogOpen() !== (this._waits === 'dialog')) this._look();
       });
       this._dialogWatch.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      this._dialogWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-dashboard-covered'] });
     },
 
-    _holdForDialog(id) {
+    // The notices stand at the foot of the page, over whatever is pinned there: the
+    // dock, a move notice, a save bar. What that is differs by view, so it is measured
+    // and not listed. At the top they would cover controls no scrolling can free.
+    _measures() {
+      return typeof document.elementsFromPoint === 'function';
+    },
+
+    // One that comes, or says something new, is the newest.
+    _say(n) {
+      if (!this._stack.includes(n)) this._stack.push(n);
+      this._said = (this._said || 0) + 1;
+      Object.assign(n, { at: this._said, news: true });
+      // What it says now has all of its time, from when it can be seen.
+      this._hold(n.id);
+      this._came = true;
+    },
+
+    // What each one takes, on a copy out of sight that is gone again at once. So where they
+    // go is decided with their own heights, and nothing is drawn that has no place. The
+    // frame is as wide as the notices, and as high as the window.
+    _sizes() {
+      if (!this._frame) {
+        this._frame = document.createElement('div');
+        this._frame.className = 'notification-center notification-center--sizes';
+        this._frame.inert = true;
+        this._frame.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(this._frame);
+      }
+      this._order().slice(0, 2).forEach((n) => {
+        const copy = this._createCard(this._windowCopy(n));
+        copy.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+        this._frame.appendChild(copy);
+        n.tall = copy.offsetHeight;
+        this._releaseCard(copy);
+      });
+    },
+
+    // While a view transition runs, the browser finds only the page itself at every point. It
+    // does below the end of a short view too, so this asks where the view is.
+    _changing() {
+      const { top, left, width } = document.body.getBoundingClientRect();
+      return document.elementsFromPoint(left + width / 2, Math.max(0, top) + 1)[0] === document.documentElement;
+    },
+
+    // What is pinned to the foot of the window at a point: its top edge, and whether it
+    // stays there as the page scrolls. Null if nothing is.
+    _pinnedAt(x, y, high, near) {
+      const el = document.elementsFromPoint(x, y).find((one) => !this._container.contains(one));
+      if (!el) return null;
+      const stays = (one) => Boolean(one) && (window.getComputedStyle(one).position === 'fixed' || stays(one.parentElement));
+      // In a pinned sheet that is too tall to stand over, it is the part of it that doesn't
+      // scroll, if it is `near`.
+      let part = el;
+      let scrolls = false;
+      for (let at = el; at && at !== document.body && at !== document.documentElement; at = at.parentElement) {
+        const { position, bottom, overflowY } = window.getComputedStyle(at);
+        // A heading that sticks to the top passes here too, and isn't pinned here.
+        if (position === 'fixed' || (position === 'sticky' && bottom !== 'auto')) {
+          const box = at.getBoundingClientRect();
+          if (box.height < high * 0.4) return { top: box.top, stays: stays(at) };
+          const inner = part.getBoundingClientRect();
+          if (near && part !== at && !scrolls && inner.height < high * 0.4) return { top: inner.top, stays: stays(at) };
+        }
+        if (overflowY === 'auto' || overflowY === 'scroll') scrolls = true;
+        part = at;
+      }
+      return null;
+    },
+
+    // The top edge of all that is pinned where notices `reach` high would stand, and of what
+    // stays there as the page scrolls. Null while a view is changing.
+    _foot(reach, { left, right, bottom: high }) {
+      let line = high;
+      let still = high;
+      for (let i = 0; i < 6; i += 1) {
+        // Pinned things can stand a little apart from each other, and clear of a
+        // device's own bar at the bottom. A save bar rises with the page's end, so it is
+        // looked for as high up as the notices would reach.
+        const ups = [2, 14, 26, 38, 50, 62];
+        for (let up = 86; up < reach + 8; up += 24) ups.push(up);
+        // Their own top edge, 8 px from the foot, or a bar that only just reaches it is missed.
+        ups.push(reach + 8);
+        const found = ups.flatMap((up) => Array.from({ length: 9 }, (_, n) => (
+          this._pinnedAt(left + (right - left) * (0.02 + 0.12 * n), line - up, high, up <= 62))));
+        const pinned = found.filter(Boolean);
+        still = Math.min(still, ...pinned.filter((one) => one.stays).map((one) => one.top));
+        const next = Math.min(line, ...pinned.map((one) => one.top));
+        if (next > line - 1) break;
+        line = next;
+      }
+      return { line, still };
+    },
+
+    // Where these would stand now, over what is pinned. Null while that can't be seen.
+    _stand(set) {
+      // What comes or goes down there moves no notice from under the pointer.
+      const held = this._pointed() ? this._at : null;
+      if (!held && this._changing()) return null;
+      const frame = this._frame.getBoundingClientRect();
+      const { left, right, top, bottom: high } = frame;
+      const root = window.getComputedStyle(document.documentElement);
+      const rem = parseFloat(root.fontSize) || 16;
+      // They take seven tenths of the height there is at most, and a longer text scrolls.
+      const most = (line) => Math.min(line - top - 8, Math.max(7 * rem, (line - top) * 0.7));
+      const tall = set.reduce((sum, n) => sum + n.tall + 8, -8);
+      const reach = Math.min(tall, most(high));
+      const { line, still } = held ? { line: high - held.foot, still: high - held.still } : this._foot(reach, frame);
+      this._span = Math.max(this._span, high - line + reach + 8);
+      // A device's own bar is at the foot too.
+      const own = parseFloat(root.getPropertyValue('--app-dock-safe-bottom')) || 0;
+      const bottom = high - Math.max(high - line, own) - 8;
+      const height = Math.min(tall, most(line));
+      return {
+        left, right, bottom, height, top: bottom - height, line, free: line - top, most: most(line),
+        foot: high - line,
+        still: high - still,
+        // At the page's end all of it is above that much. What rises with it takes none.
+        room: Math.max(high - still, own) + reach + 16,
+        // Anywhere else, such as in a pane with a save bar, they stand above that too.
+        clear: Math.max(high - line, own) + reach + 16,
+      };
+    },
+
+    // Which notices show, and where: the newest two, or one in a low window. They wait while
+    // a dialog is open, as its buttons are down there, and while they would stand over what
+    // the keyboard is in. The page moves for them only when one comes, or when the focus
+    // does. A look now and then can only take them away: moving the page then would take it
+    // from the owner.
+    _place() {
+      const drawn = this._stack.filter((n) => this._card(n.id));
+      if (!this._stack.length || !this._measures()) {
+        this._was = null;
+        this._at = null;
+        this._giveRoom(null);
+        this._show(this._order().slice(0, 2), null);
+        return;
+      }
+      // There they are inert, and one of them can get the focus back when it closes, so they
+      // are only out of sight. The page keeps the room it had.
+      if (this._dialogOpen()) {
+        this._show(drawn, 'dialog');
+        return;
+      }
+      this._sizes();
+      this._span = 0;
+      const field = document.activeElement;
+      const typing = Boolean(field && (field.isContentEditable || field.tagName === 'TEXTAREA'
+        || (field.tagName === 'INPUT' && !/^(button|checkbox|color|file|image|radio|range|reset|submit)$/.test(field.type))));
+      const used = Boolean(field && field !== document.body && !this._container.contains(field) && (typing || field.matches(':focus-visible')));
+      const view = window.visualViewport;
+      const use = { field, typing, used, from: view ? view.offsetTop : 0 };
+      // After a dialog or a keyboard, the control is looked at afresh.
+      if (this._waits === 'dialog' || this._waits === 'keyboard') this._was = null;
+      const [first, second] = this._order();
+      const sets = [[first]];
+      if (second) {
+        sets.unshift([first, second]);
+        // Where the newest has no place, the other may have one.
+        sets.push([second]);
+      }
+      let why = null;
+      let at = null;
+      let set = null;
+      let makesWay = false;
+      for (set of sets) {
+        at = this._stand(set);
+        // What is pinned can't be seen while a view changes, so all stays as it was.
+        if (!at) {
+          this._show(this._showing.filter((n) => this._stack.includes(n)), this._waits);
+          return;
+        }
+        if (set.length > 1 && at.free < 560) continue;
+        if (typing && view && use.from + view.height < at.line - 1) why = 'keyboard';
+        else if (at.line - use.from < 96 || (typing && at.top - use.from < 112)) why = 'low';
+        else {
+          const fits = this._fits(set, at, use);
+          why = fits ? null : 'control';
+          at = fits || at;
+        }
+        if (!why) break;
+        makesWay = true;
+      }
+      this._came = false;
+      this._was = used ? { el: field, top: field.getBoundingClientRect().top, under: why === 'control' || this._isUnder(field, at) } : null;
+      if (!why) {
+        this._at = at;
+        const { style } = document.documentElement;
+        style.setProperty('--notice-foot', `${Math.max(0, Math.round(at.foot))}px`);
+        style.setProperty('--notice-most', `${Math.floor(at.most)}px`);
+      }
+      this._giveRoom(why ? null : at);
+      this._show(why ? drawn : set, why, makesWay);
+    },
+
+    // Whether they can stand there: not over what the keyboard is in, a field or a control
+    // it has reached. Where they are then, or null. If one has just come, or the focus is new
+    // there, the page is moved. What the owner scrolled under them stays there.
+    _fits(set, at, use) {
+      const { field, typing, from } = use;
+      if (!use.used || !this._isUnder(field, at)) return at;
+      const { top, height } = field.getBoundingClientRect();
+      // The view itself, or a list with things to press in it or that scrolls. No place is
+      // clear of that. Anything else is a control too tall for the window, with its words
+      // under them, and they wait.
+      if (height > at.top - from) {
+        const list = field.querySelector('a[href], button, input, select, textarea, [tabindex]')
+          || (field.scrollHeight > field.clientHeight && /auto|scroll/.test(window.getComputedStyle(field).overflowY));
+        return typing || height <= 112 || !list ? null : at;
+      }
+      const was = this._was?.el === field ? this._was : null;
+      const moved = Boolean(was) && Math.abs(top - was.top) >= 1;
+      if (!was || (this._came && !moved && (!was.under || this._waits))) return this._bringClear(set, at, use);
+      // Not what they type in, though, nor what something else at the foot has pushed them over.
+      return typing || this._waits || !(was.under || moved) ? null : at;
+    },
+
+    // Scrolls the page until the control is clear of them. Where nothing does that, all is
+    // where it was.
+    _bringClear(set, at, { field, typing, from }) {
+      // Room first, or the last things on the page couldn't be scrolled clear.
+      this._giveRoom(at);
+      const page = document.scrollingElement;
+      const around = [];
+      for (let el = field.parentElement; el; el = el.parentElement) if (el !== page) around.push(el);
+      const panes = around.filter((el) => /auto|scroll/.test(window.getComputedStyle(el).overflowY));
+      const places = [...around, page].filter(Boolean).map((el) => [el, el.scrollTop]);
+      let heard = page?.scrollTop;
+      let over = true;
+      const see = () => {
+        // A pane can size itself by the page's scroll. It hears of it now, not a frame
+        // later, when it would take the control back under them.
+        if (page && page.scrollTop !== heard) {
+          heard = page.scrollTop;
+          window.dispatchEvent(new Event('scroll'));
+        }
+        at = this._stand(set) || at;
+        const { top } = field.getBoundingClientRect();
+        over = this._isUnder(field, at) || top < from || panes.some((el) => top < el.getBoundingClientRect().top);
+      };
+      const back = () => {
+        places.forEach(([el, top]) => { if (el.scrollTop !== top) el.scrollTop = top; });
+        see();
+      };
+      field.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      see();
+      // A browser can count the room above them a moment late, or take a pane to its end
+      // where the page would do. The page again, as a save bar can have come with it. One
+      // that rises as the page does gets no nearer: that would take somebody who is
+      // typing a long way.
+      if (over) back();
+      let last = Infinity;
+      for (const el of [page, ...panes.slice().reverse(), page]) {
+        if (!over || !el) continue;
+        const by = Math.ceil(field.getBoundingClientRect().bottom - at.top + 8);
+        if (typing && el === page && by >= last) break;
+        if (el === page) last = by;
+        el.scrollTop += by;
+        see();
+      }
+      if (!over) return at;
+      back();
+      return null;
+    },
+
+    // These, or why none: a dialog, a phone's keyboard, too little height, or the control in
+    // use. The ones that are drawn stay on the page then, out of sight.
+    _show(set, why, makesWay = false) {
+      const away = Boolean(this._waits);
+      this._showing = set;
+      this._container.querySelectorAll('.notification-card').forEach((card) => {
+        const id = Number(card.getAttribute('data-id'));
+        if (card.classList.contains('notification-card--dismissing') || set.some((n) => n.id === id)) return;
+        // One that nobody sees, or that makes way for the control in use, goes at once.
+        if (away || (makesWay && this._stack.some((n) => n.id === id))) this._releaseCard(card);
+        else this._leave(card);
+      });
+      this._waits = why;
+      if (Boolean(why) !== away) {
+        // A card is read out when it comes into a region that is there already. So one that
+        // had to wait is drawn a moment after the others can be seen again.
+        clearTimeout(this._settles);
+        this._settles = why ? null : setTimeout(() => { this._settles = null; }, 100);
+        if (why) this._holdAll();
+      }
+      this._container.classList.toggle('notification-center--waits', why === 'dialog');
+      this._container.classList.toggle('notification-center--away', Boolean(why) && why !== 'dialog');
+    },
+
+    // How much of the window's foot the page's end and the keyboard's focus stay clear of,
+    // and how much of a panel that scrolls by itself they cover. Where the owner has scrolled
+    // into that, taking it away would move everything under the pointer. There it stays until
+    // they have scrolled back, or left.
+    _giveRoom(at) {
+      const { style } = document.documentElement || {};
+      // Behind the lock's screen nothing has a place. The owner comes back to where they were.
+      if (!style?.setProperty || isDashboardCovered(document, window)) return;
+      // What is scrolled into view stops above them. That moves nothing by itself.
+      style.setProperty('--notice-clear', `${Math.ceil(at?.clear || 0)}px`);
+      const moves = (el, less) => el && el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop < less;
+      this._panels = 0;
+      document.querySelectorAll('.notice-room').forEach((el) => {
+        const had = parseFloat(el.style.getPropertyValue('--notice-over')) || 0;
+        const over = at && this._isUnder(el, at) ? Math.ceil(el.getBoundingClientRect().bottom - at.top + 8) : 0;
+        // A panel that is closed can still be scrolled to its end. It is hidden, or can't be seen.
+        const stays = moves(el, had - over) && (el.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) ?? true);
+        if (!stays && over !== had) el.style.setProperty('--notice-over', `${over}px`);
+        this._panels += stays ? had : over;
+      });
+      const room = Math.ceil(at?.room || 0);
+      const had = this._room || 0;
+      if (room === had || moves(document.scrollingElement, had - room)) return;
+      this._room = room;
+      style.setProperty('--notice-room', `${room}px`);
+    },
+
+    // The height of the ones on their way out. It comes on top of what the others may take
+    // (app.css), or those would get lower for as long as it lasts.
+    _leaving() {
+      const px = Array.from(this._container.querySelectorAll('.notification-card--dismissing')).reduce((sum, card) => sum + card.offsetHeight + 8, 0);
+      document.documentElement?.style?.setProperty?.('--notice-leaving', `${px}px`);
+      return px;
+    },
+
+    _isUnder(el, box) {
+      const at = el.getBoundingClientRect();
+      return at.bottom > box.top && at.top < box.bottom && at.right > box.left && at.left < box.right;
+    },
+
+    _card(id) {
+      return Array.from(this._container?.querySelectorAll(`.notification-card[data-id="${id}"]`) || [])
+        .find((card) => !card.classList.contains('notification-card--dismissing')) || null;
+    },
+
+    // The pointer is on it, or a finger is down on it. A finger that has gone leaves no
+    // pointer behind, though the browser can say it is still there.
+    _pointedAt(card) {
+      if (!card) return false;
+      const finger = this._finger ?? Boolean(window.matchMedia?.('(hover: none)')?.matches);
+      return this._pressed === card || (!finger && card.matches(':hover'));
+    },
+
+    _pointed() {
+      return this._stack.some((n) => this._pointedAt(this._card(n.id)));
+    },
+
+    // The one the owner is in comes first, then one under the pointer. While the pointer is on
+    // one, the other stays too: what a press reaches there has to be what the owner saw.
+    _claim(n) {
+      const card = this._card(n.id);
+      if (!card) return 0;
+      if (card.matches(':focus-within')) return 3;
+      if (this._pointedAt(card)) return 2;
+      return this._pointed() ? 1 : 0;
+    },
+
+    _order() {
+      return this._stack.map((n) => [this._claim(n), n])
+        .sort(([a, one], [b, other]) => b - a || other.at - one.at).map(([, n]) => n);
+    },
+
+    // Where a new card goes: in the order they came, the newest at the foot. While the
+    // pointer is on one it goes above them all, because they stand at the foot and one
+    // that comes below pushes the others up.
+    _before(n) {
+      const cards = Array.from(this._container.querySelectorAll('.notification-card'));
+      if (this._pointed()) return cards[0];
+      return cards.find((card) => card._at > n.at) || null;
+    },
+
+    // All that decides where they stand, at a few points only. As long as it reads the same,
+    // there is nothing to do.
+    _glance() {
+      const { left, right, top, bottom: high } = this._frame.getBoundingClientRect();
+      const pinned = [];
+      for (let up = 2; up <= this._span; up += 40) {
+        // Their edges too: a move notice can reach under one of them, and no further.
+        for (const part of [0.02, 0.5, 0.98]) pinned.push(this._pinnedAt(left + (right - left) * part, high - up, high, up <= 62)?.top);
+      }
+      const field = document.activeElement;
+      const at = field?.getBoundingClientRect();
+      const view = window.visualViewport;
+      const page = document.scrollingElement;
+      const panels = Array.from(document.querySelectorAll('.notice-room'), (el) => { const box = el.getBoundingClientRect(); return [box.top, box.bottom, box.left, box.right]; });
+      return [pinned, panels, left, right, top, high, at?.top, at?.bottom, field?.matches?.(':focus-visible'), view?.offsetTop, view?.height,
+        page?.scrollTop, page?.scrollHeight, this._container.getBoundingClientRect().height, this._pointed(), this._waits, this._changing()].join();
+    },
+
+    _look() {
+      if (!this._container) return;
+      const settled = this._seen && this._stack.length > 0 && !this._dialogOpen() && this._waits !== 'dialog' && !this._showing.some((n) => n.news || !this._card(n.id));
+      if (settled && this._field === document.activeElement && this._glance() === this._seen && (this._same += 1) % 10) return;
+      this._place();
+      this._draw();
+      this._same = 0;
+      this._field = this._stack.length ? document.activeElement : null;
+      this._seen = this._stack.length > 0 && this._frame && !this._came ? this._glance() : null;
+    },
+
+    // What is pinned changes with no word of it here: a view opens, an edit begins.
+    // So it is looked at again for as long as a notice or its room is there, and only then.
+    _watchFoot() {
+      if (this._stack.length) this._watchDialogs();
+      else this._field = null;
+      const on = this._measures() && (this._stack.length > 0 || Boolean(this._room || this._panels));
+      if (on === Boolean(this._footWatch)) return;
+      if (!on) {
+        clearInterval(this._footWatch);
+        this._from = null;
+      }
+      this._footWatch = on ? setInterval(() => this._look(), 400) : null;
+      const up = (event) => {
+        // The browser takes the pointer of a finger that scrolls. Its touch goes on.
+        if (event.type === 'pointercancel' && event.pointerType === 'touch') return;
+        if (event.touches?.length) return;
+        // After the click that follows. A finger's comes later, and lands on what is there by then.
+        clearTimeout(this._lifts);
+        if (this._pressed) this._lifts = setTimeout(() => { this._pressed = null; this._look(); }, event.pointerType === 'touch' || event.touches ? 400 : 0);
+      };
+      this._heard ||= Object.entries({
+        keydown: (event) => {
+          const was = document.activeElement;
+          // The space bar presses until it is let go.
+          if (event.key === ' ') this._pressed = was?.closest?.('.notification-card') || null;
+          // A key in a field can scroll it, or make it longer.
+          requestAnimationFrame(() => {
+            const el = document.activeElement;
+            if (el !== was || (el && this._container && this._isUnder(el, this._container.getBoundingClientRect()))) this._look();
+          });
+        },
+        pointermove: (event) => {
+          this._finger = event.pointerType === 'touch';
+          // A mouse let go where the page didn't hear of it: outside the window, over a menu.
+          if (event.buttons === 0) this._pressed = null;
+        },
+        pointerdown: (event) => {
+          this._finger = event.pointerType === 'touch';
+          clearTimeout(this._lifts);
+          this._pressed = event.button > 0 ? null : event.target.closest?.('.notification-card') || null;
+        },
+        keyup: up,
+        pointerup: up,
+        pointercancel: up,
+        touchend: up,
+        touchcancel: up,
+      });
+      this._heard.forEach(([type, fn]) => (on ? document.addEventListener(type, fn, true) : document.removeEventListener(type, fn, true)));
+    },
+
+    // A button that is taken away leaves the focus on nothing. After a key it goes to the
+    // next notice, or back to where the owner came from.
+    _passFocus(card) {
+      if (!card.contains(document.activeElement) || !document.activeElement.matches(':focus-visible')) return;
+      const next = this._order().map((n) => this._card(n.id)).find(Boolean)?.querySelector('.notification-close')
+        || (this._from?.isConnected ? this._from : document.getElementById('main-content'));
+      next?.focus({ preventScroll: true });
+    },
+
+    _hold(id) {
       this._pauseDismissTimer(id);
-      this._dialogHeld.add(id);
+      this._held.add(id);
     },
 
     _holdAll() {
-      Object.keys(this._dismissTimers).forEach(id => this._holdForDialog(Number(id)));
+      Object.keys(this._dismissTimers).forEach(id => this._hold(Number(id)));
     },
 
-    // The last dialog has closed: each waiting notice starts again as a hover
-    // or focus ending starts it, unless the pointer or focus is in it now.
+    // The last dialog has closed, or a card has been drawn: each waiting notice starts again
+    // as a hover or focus ending starts it. While the pointer or focus is in it, it waits on.
     _releaseHeld() {
-      const held = Array.from(this._dialogHeld);
-      this._dialogHeld.clear();
-      held.forEach(id => {
+      Array.from(this._held).forEach(id => {
         const notif = this._stack.find(n => n.id === id);
-        if (!notif || !notif.autoDismiss) return;
-        const card = this._container && this._container.querySelector(`.notification-card[data-id="${id}"]`);
-        if (card && (card.matches(':hover') || card.matches(':focus-within'))) return;
-        this._startDismissTimer(notif);
+        const card = this._card(id);
+        if (!notif?.autoDismiss) this._held.delete(id);
+        else if (!this._pointedAt(card) && !card?.matches(':focus-within')) this._startDismissTimer(notif);
       });
     },
 
     _startDismissTimer(notif) {
       this._watchDialogs();
-      if (this._dialogOpen()) {
-        this._holdForDialog(notif.id);
+      const card = this._card(notif.id);
+      if (this._dialogOpen() || this._waits || !this._showing.includes(notif) || !card || notif.news) {
+        this._hold(notif.id);
         return;
       }
+      this._held.delete(notif.id);
       // Clear any existing timer for this notification
       if (this._dismissTimers[notif.id]) {
         clearTimeout(this._dismissTimers[notif.id]);
       }
       this._dismissTimers[notif.id] = setTimeout(() => {
         delete this._dismissTimers[notif.id];
-        this.dismiss(notif.id);
+        // Going would move the one under the pointer, so it has its time again.
+        if (this._pointed()) this._startDismissTimer(notif);
+        else this.dismiss(notif.id);
       }, notif.autoDismiss);
 
       // Reset the progress bar animation
-      const card = this._container && this._container.querySelector(`.notification-card[data-id="${notif.id}"]`);
-      if (card) {
-        const bar = card.querySelector('.notification-countdown');
-        if (bar) {
-          bar.style.animation = 'none';
-          // Force reflow to restart animation
-          bar.offsetHeight;
-          bar.style.animation = '';
-          bar.style.animationDuration = notif.autoDismiss + 'ms';
-        }
+      const bar = card.querySelector('.notification-countdown');
+      if (bar) {
+        bar.style.animation = 'none';
+        // Force reflow to restart animation
+        bar.offsetHeight;
+        bar.style.animation = '';
+        bar.style.animationDuration = notif.autoDismiss + 'ms';
       }
     },
 
@@ -1669,13 +2129,8 @@ window.AppServices = {
         clearTimeout(this._dismissTimers[id]);
         delete this._dismissTimers[id];
       }
-      const card = this._container && this._container.querySelector(`.notification-card[data-id="${id}"]`);
-      if (card) {
-        const bar = card.querySelector('.notification-countdown');
-        if (bar) {
-          bar.style.animationPlayState = 'paused';
-        }
-      }
+      const bar = this._card(id)?.querySelector('.notification-countdown');
+      if (bar) bar.style.animationPlayState = 'paused';
     },
 
     _clearDismissTimer(id) {
@@ -1712,13 +2167,15 @@ window.AppServices = {
       return Object.hasOwn(messages, code) ? messages[code] : null;
     },
 
+    // A copy, so that what a card does stays what it says when the notice changes.
     _windowCopy(notice) {
+      const { _workKeys, ...copy } = notice;
       const message = this._describeCopyId(notice);
       return message ? {
-        ...notice,
+        ...copy,
         title: window.JournalI18n.render('journal.window.describe.notification.blocked.title'),
         message: window.JournalI18n.render(message),
-      } : notice;
+      } : copy;
     },
 
     _countBadge(count) {
@@ -1747,6 +2204,7 @@ window.AppServices = {
       Object.assign(notif, options);
       notif.action = window.AppServices.sameOriginPath(notif.action);
       if (!Number.isFinite(notif.autoDismiss) || notif.autoDismiss <= 0) notif.autoDismiss = null;
+      this._say(notif);
       this._render();
     },
 
@@ -1798,6 +2256,8 @@ window.AppServices = {
       card._released = true;
       const handlers = card._handlers;
       card._handlers = null;
+      card._buttons = null;
+      card._notice = null;
       if (handlers) handlers.forEach(([type, fn, options]) => card.removeEventListener(type, fn, options));
       card.onclick = null;
       // The close control's handler is an attribute, so clearing the property
@@ -1817,53 +2277,85 @@ window.AppServices = {
       if (!this._container) {
         this._container = document.getElementById('notification-center');
         if (!this._container) return;
+        this._container.addEventListener('focusin', (event) => {
+          if (event.relatedTarget && !this._container.contains(event.relatedTarget)) this._from = event.relatedTarget;
+        });
       }
+      this._seen = null;
+      this._place();
+      this._draw();
+    },
 
-      // Limit to 5 most recent
-      const visible = this._stack.slice(-5);
-      const visibleIds = visible.map(n => n.id);
+    // Closed on the page: what it said goes. If the notice has said something new since that
+    // press began, nobody has seen that yet, and it comes after it.
+    _close(card, said) {
+      const n = this._stack.find((one) => one.id === said.id);
+      if (!n || n.at === said.at) {
+        this.dismiss(said.id);
+        return;
+      }
+      if (this._card(n.id) === card) this._leave(card);
+      this._render();
+    },
 
-      // Get existing card IDs
-      const existingCards = Array.from(this._container.querySelectorAll('.notification-card'));
-      const existingIds = existingCards.map(card => parseInt(card.getAttribute('data-id')));
-
-      // Remove cards that are no longer in visible stack
-      existingCards.forEach(card => {
-        const id = parseInt(card.getAttribute('data-id'));
-        if (!visibleIds.includes(id) && !card.classList.contains('notification-card--dismissing')) {
-          card.classList.add('notification-card--dismissing');
-          let timer = 0;
-          const onEnd = () => {
-            clearTimeout(timer);
-            this._releaseCard(card);
-          };
-          timer = setTimeout(onEnd, 250);
-          this._listen(card, 'transitionend', onEnd, { once: true });
+    // One that leaves goes where it stands. A key reaches nothing in it, but it still takes a
+    // press: the second one of a double click would go to the page under it.
+    _leave(card) {
+      card.style.height = `${card.offsetHeight}px`;
+      card.classList.add('notification-card--dismissing');
+      this._passFocus(card);
+      Array.from(card.children).forEach((part) => { part.inert = true; });
+      ['href', 'tabindex'].forEach((name) => card.removeAttribute(name));
+      card.onclick = null;
+      this._leaving();
+      let timer = 0;
+      const leave = () => {
+        clearTimeout(timer);
+        // They stand at the foot, so its place carries only the ones above it.
+        const cards = Array.from(this._container.querySelectorAll('.notification-card'));
+        const above = cards.slice(0, Math.max(0, cards.indexOf(card)));
+        if (!this._stack.some((n) => above.includes(this._card(n.id)) && this._pointedAt(this._card(n.id)))) {
+          this._releaseCard(card);
+          this._leaving();
+          return;
         }
-      });
+        // Its place closes up once that moves none from under the pointer.
+        card.style.pointerEvents = 'none';
+        timer = setTimeout(leave, 400);
+      };
+      // By the clock alone: the end of a button's own change of colour comes sooner, and
+      // with less motion the fade is over at once.
+      timer = setTimeout(leave, 250);
+    },
 
-      // Add or update cards
-      visible.forEach(n => {
-        let card = this._container.querySelector(`.notification-card[data-id="${n.id}"]`);
-
-        if (!card) {
-          // New card - create and animate
-          card = this._createCard(this._windowCopy(n));
-          this._container.appendChild(card);
-        } else {
-          // Existing card - update content (no animation)
+    // Draws the ones that show and aren't there yet, and what the others say now.
+    _draw() {
+      this._showing.forEach((n) => {
+        const card = this._container.querySelector(`.notification-card[data-id="${n.id}"]`);
+        if (!card && !this._settles) {
+          const made = this._createCard(this._windowCopy(n));
+          made._at = n.at;
+          this._container.insertBefore(made, this._before(n));
+          n.news = false;
+        } else if (card && n.news && card === this._card(n.id) && card !== this._pressed) {
+          // Not under a press: that does what the notice said as the press began.
           this._updateCard(card, this._windowCopy(n));
+          n.news = false;
         }
       });
 
       // Start timestamp updater if not already running
-      if (visible.length > 0 && !this._updateInterval) {
+      if (this._showing.length > 0 && !this._updateInterval) {
         this._updateInterval = setInterval(() => this._updateTimestamps(), 60000);
-      } else if (visible.length === 0 && this._updateInterval) {
+      } else if (this._showing.length === 0 && this._updateInterval) {
         clearInterval(this._updateInterval);
         this._updateInterval = null;
       }
-
+      this._watchFoot();
+      this._stack.forEach((n) => {
+        if (n.autoDismiss && !this._showing.includes(n)) this._hold(n.id);
+      });
+      if (!this._waits && !this._dialogOpen()) this._releaseHeld();
     },
 
     /**
@@ -1891,7 +2383,12 @@ window.AppServices = {
 
 	    _syncButtons(card, n) {
 	      const footer = card.querySelector('.notification-footer');
-	      if (!footer) return;
+	      // Drawn again only when they change: one of them can have the focus.
+	      if (!footer || card._buttons === n.buttons) return;
+	      const says = (list) => (list || []).map((button) => button.label).join('\n');
+	      const same = card._buttons && says(card._buttons) === says(n.buttons);
+	      card._buttons = n.buttons;
+	      if (same) return;
 
 	      let actionsEl = footer.querySelector('.notification-actions');
 	      if (!n.buttons || n.buttons.length === 0) {
@@ -1919,14 +2416,13 @@ window.AppServices = {
 	        buttonEl.onclick = (event) => {
 	          event.preventDefault();
 	          event.stopPropagation();
-	          const button = n.buttons[Number(buttonEl.dataset.btn)];
+	          const said = card._notice;
+	          const button = said?.buttons?.[Number(buttonEl.dataset.btn)];
 	          if (!button) return;
 	          if (button.onClick) {
-	            button.onClick(n);
+	            button.onClick(said);
 	          }
-	          if (button.dismiss !== false) {
-	            this.dismiss(n.id);
-	          }
+	          if (button.dismiss !== false) this._close(card, said);
 	        };
 	      });
 	    },
@@ -1941,13 +2437,10 @@ window.AppServices = {
       card.className = n.whole ? 'notification-card notification-card--whole' : 'notification-card';
       card.setAttribute('data-id', n.id);
       card.setAttribute('data-app', n.app);
+      card._notice = n;
 
       if (n.action) {
         card.href = n.action;
-      }
-
-      if (n.autoDismiss) {
-        card.setAttribute('tabindex', '0');
       }
 
       const relativeTime = this._getRelativeTime(n.lastSeen || n.timestamp);
@@ -1955,41 +2448,57 @@ window.AppServices = {
         <div class="notification-header">
           <span class="notification-app-icon icon-slot" aria-hidden="true">${this._resolveIcon(n.icon)}</span>
           <span class="notification-app-name">${window.AppServices.escapeHtml(n.app)}</span>
-          ${n.dismissible ? `<button class="notification-close" onclick="event.preventDefault(); event.stopPropagation(); window.AppServices.notifications.dismiss(${n.id});">×</button>` : ''}
+          ${n.dismissible ? `<button type="button" class="notification-close" id="notification-close-${n.id}" aria-label="${window.AppServices.escapeHtml(window.JournalI18n.render('journal.window.chrome.console.action.close'))}" aria-labelledby="notification-close-${n.id} notification-title-${n.id}">×</button>` : ''}
         </div>
         <div class="notification-body">
-          <div class="notification-title">${window.AppServices.escapeHtml(n.title)}</div>
+          <div class="notification-title" id="notification-title-${n.id}">${window.AppServices.escapeHtml(n.title)}</div>
           ${n.message ? `<div class="notification-message">${window.AppServices.escapeHtml(n.message)}</div>` : ''}
           ${n.badge ? `<span class="notification-badge">${window.AppServices.escapeHtml(n.badge)}</span>` : ''}
 	        </div>
 	        <div class="notification-footer">
 	          <span class="notification-time">${window.AppServices.escapeHtml(relativeTime)}</span>
 	        </div>
-	        ${n.autoDismiss ? `<div class="notification-countdown" style="animation-duration: ${n.autoDismiss}ms"></div>` : ''}
 	      `;
 	      this._syncButtons(card, n);
+	      this._syncTime(card, n);
 
 	      // Attach click handler
 	      this._attachClickHandler(card, n);
+	      this._listen(card, 'click', (event) => {
+	        if (!event.target.closest('.notification-close')) return;
+	        // A card that links somewhere stays where it is.
+	        event.preventDefault();
+	        event.stopPropagation();
+	        this._close(card, card._notice);
+	      });
 
-      if (n.autoDismiss) {
-        const self = this;
-        this._listen(card, 'mouseenter', () => self._pauseDismissTimer(n.id));
-        this._listen(card, 'focusin', () => self._pauseDismissTimer(n.id));
-        this._listen(card, 'mouseleave', () => {
-          if (card.matches(':focus-within')) return;
-          const notif = self._stack.find(s => s.id === n.id);
-          if (notif) self._startDismissTimer(notif);
-        });
-        this._listen(card, 'focusout', (e) => {
-          if (!card.contains(e.relatedTarget) && !card.matches(':hover')) {
-            const notif = self._stack.find(s => s.id === n.id);
-            if (notif) self._startDismissTimer(notif);
-          }
-        });
-      }
+      // A later message under the same key can have a time where the first had none.
+      const goOn = () => {
+        const notif = this._stack.find((one) => one.id === n.id);
+        if (notif?.autoDismiss) this._startDismissTimer(notif);
+      };
+      this._listen(card, 'mouseenter', () => this._pauseDismissTimer(n.id));
+      this._listen(card, 'focusin', () => this._pauseDismissTimer(n.id));
+      this._listen(card, 'mouseleave', () => { if (!card.matches(':focus-within')) goOn(); });
+      this._listen(card, 'focusout', (e) => { if (!card.contains(e.relatedTarget) && !card.matches(':hover')) goOn(); });
 
       return card;
+    },
+
+    // One that goes by itself shows its time, and can be reached by Tab, which stops it.
+    _syncTime(card, n) {
+      const bar = card.querySelector('.notification-countdown');
+      if (!n.autoDismiss) {
+        bar?.remove();
+        return;
+      }
+      card.setAttribute('tabindex', '0');
+      if (bar) return;
+      const made = document.createElement('div');
+      made.className = 'notification-countdown';
+      made.style.animationDuration = `${n.autoDismiss}ms`;
+      if (this._held.has(n.id)) made.style.animationPlayState = 'paused';
+      card.appendChild(made);
     },
 
     /**
@@ -1997,6 +2506,7 @@ window.AppServices = {
      * @private
      */
     _updateCard(card, n) {
+      card._notice = n;
       const iconEl = card.querySelector('.notification-app-icon');
       if (iconEl) {
         iconEl.innerHTML = this._resolveIcon(n.icon);
@@ -2046,6 +2556,7 @@ window.AppServices = {
 	        timeEl.textContent = this._getRelativeTime(n.lastSeen || n.timestamp);
 	      }
 	      this._syncButtons(card, n);
+	      this._syncTime(card, n);
 
       // Update action.
 	      if (n.action) {

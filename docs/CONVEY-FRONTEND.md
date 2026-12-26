@@ -64,7 +64,24 @@ serving path.
   are still compressed per response.
 - **`AppServices`** (`static/app.js`) is the shared client runtime: service
   and task registration, notifications, `renderMarkdown` (marked + DOMPurify),
-  `escapeHtml`. **`apiJson`/`ApiError`** (`static/api.js`) is the only HTTP
+  `escapeHtml`. Notifications stand at the foot of the page,
+  above whatever is pinned there. That is measured, so a view that pins a bar of its
+  own to the bottom has nothing to register. Until they are closed the page goes on
+  after the view by `--notice-room`, so a view that fills the window keeps its height. A
+  view that sets its own `scroll-padding-bottom` includes `--notice-clear`, which also
+  counts a save bar they stand above. A panel that scrolls by itself takes the class
+  `notice-room`, is told in `--notice-over` how much of it they cover, and ends with that much
+  padding, its rows at the start so that none moves with it, or, if it is as tall as its
+  content, with room that adds no height (`.diagnostic-console-content`). The newest two
+  show, or one in a low window, and one that says something new under the same `key` is the
+  newest again. They wait while a managed dialog is open, and while they would stand over what the keyboard is in;
+  where only one fits beside it, one shows. The page moves for them only as one comes, or as
+  the focus moves to a control. The window gets a `scroll` event at once then, so a view
+  that sizes a panel by the page's position has done it before that panel is scrolled.
+  While the pointer or a finger is on one, none of them moves, and what a press does is what
+  the card said as it began: an update comes after it. What a notice says next has all of
+  its `autoDismiss`, from when it can be seen. Below 96 px of free height none shows.
+  **`apiJson`/`ApiError`** (`static/api.js`) is the only HTTP
   client. **`appEvents`** (`static/websocket.js`) is the only event transport.
 
 ## Shell boot sequence

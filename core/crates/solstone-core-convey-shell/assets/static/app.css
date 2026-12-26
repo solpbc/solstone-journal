@@ -492,8 +492,19 @@ body.has-managed-dialog .workspace {
 
 .diagnostic-console-content {
   padding: 16px;
+  scroll-padding-bottom: var(--notice-over, 0px);
+  scrollbar-gutter: stable;
   max-height: calc(100vh - var(--window-top) - var(--status-instrument-inset) - 48px);
   overflow-y: auto;
+}
+
+/* Its last entries scroll clear of the notices too. It is as tall as what is in it and
+   stands on its foot on a phone, so the room for that must not make it any taller. */
+.diagnostic-console-content::after {
+  content: "";
+  display: block;
+  height: var(--notice-over, 0px);
+  margin-bottom: calc(-1 * var(--notice-over, 0px));
 }
 
 .diagnostic-console-header {
@@ -1115,9 +1126,6 @@ html[data-window-top] #app-rail::before {
     display: none;
   }
 
-  /* What the keyboard reaches scrolls clear of the dock, not to behind it. */
-  html { scroll-padding-bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + 8px); }
-
   #app-dock {
     position: fixed;
     right: 0;
@@ -1358,15 +1366,60 @@ html[data-window-top] #app-rail::before {
 
 /* Notification Center */
 .notification-center {
+  /* At the foot, over whatever is pinned there (app.js measures it), so that the
+     page's first controls stay free. The page is longer by as much while it shows. */
   position: fixed;
-  top: calc(var(--status-instrument-inset) + var(--status-instrument-size) + var(--chrome-gap));
   right: var(--status-instrument-inset);
+  bottom: calc(max(var(--notice-foot, 0px), var(--app-dock-safe-bottom)) + 8px);
   width: min(380px, calc(100vw - 24px));
+  /* app.js reads where it is right after moving it. With less motion everything else
+     here has a transition too short to see, and is read where it was. */
+  transition: none;
+  /* What app.js lets them take. A longer text scrolls in its notice. */
+  max-height: calc(var(--notice-most, 70dvh) + var(--notice-leaving, 0px));
   z-index: var(--z-notifications);
   pointer-events: none;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+/* Where app.js measures each one before it is drawn. Empty again at once. */
+.notification-center--sizes {
+  top: var(--window-top);
+  bottom: 0;
+  max-height: none;
+  visibility: hidden;
+  view-transition-name: none;
+}
+.notification-center--sizes .notification-card {
+  flex: none;
+}
+.notification-center--waits {
+  opacity: 0;
+}
+.notification-center--away {
+  visibility: hidden;
+}
+/* While notices show, the page goes on for as much as they cover, so all of it can be
+   scrolled clear of them. It comes after the view, wherever that ends, and takes no
+   height from it: one that fills the window stays as it is, and nothing in it moves. */
+html {
+  scroll-padding-bottom: max(8px, var(--notice-clear, 0px));
+}
+.notice-end {
+  --notice-end: var(--notice-room, 0px);
+  flex: none;
+  height: var(--notice-end);
+  margin-bottom: calc(-1 * var(--notice-end));
+  transition: none;
+}
+@media (max-width: 700px) {
+  html {
+    scroll-padding-bottom: max(calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + 8px), var(--notice-clear, 0px));
+  }
+  .notice-end {
+    --notice-end: max(0px, calc(var(--notice-room, 0px) - var(--app-dock-height) - var(--app-dock-safe-bottom) - 8px));
+  }
 }
 
 /* A move that is slow or failed, and a change that wasn't saved (moves.js).
@@ -1445,11 +1498,14 @@ html[data-window-top] #app-rail::before {
   padding: 12px;
   position: relative;
   overflow: hidden;
-  pointer-events: all;
+  /* Not `all`: an icon's shapes would take a press even while a notice is hidden. */
+  pointer-events: auto;
   animation: slideIn 0.3s ease;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   cursor: default;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 /* Reset anchor tag styles when used as notification card */
@@ -1469,9 +1525,12 @@ a.notification-card:active {
 }
 
 .notification-card--dismissing {
+  box-sizing: border-box;
+  flex: none;
   opacity: 0;
-  transform: translateX(100%);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  /* It goes where it stands: sliding off, it would leave the page under the pointer
+     for the second press of a double click. */
+  transition: opacity 0.2s ease;
 }
 
 @keyframes slideIn {
@@ -1562,6 +1621,9 @@ a.notification-card:active {
 /* Notification Body */
 .notification-body {
   position: relative;
+  min-height: 1.5rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
 }
 
 .notification-title {
@@ -1651,7 +1713,6 @@ a.notification-card:active {
 /* Responsive */
 @media (max-width: 768px) {
   .notification-center {
-    top: calc(var(--window-top) + 8px);
     right: 12px;
     left: 12px;
     width: auto;
@@ -1659,6 +1720,72 @@ a.notification-card:active {
 
   .notification-card {
     width: 100%;
+  }
+}
+/* Beside the rail, not over it. */
+@media (min-width: 701px) and (max-width: 768px) {
+  .notification-center {
+    left: calc(var(--app-rail-width) + 12px);
+  }
+}
+/* On a phone held sideways it lies flat: the words, and what can be pressed beside them.
+   Many are wider than the rail's first step, so the height decides. */
+@media (min-width: 769px) and (max-height: 26em) {
+  .notification-center {
+    width: min(560px, calc(100vw - var(--app-rail-width) - 24px));
+  }
+}
+@media (max-height: 26em) {
+  .notification-card {
+    display: grid;
+    grid-template: 'words press close' minmax(0, 1fr) / minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 12px;
+    padding-block: 8px;
+  }
+  .notification-body {
+    grid-area: words;
+    align-self: stretch;
+    display: grid;
+    align-content: safe center;
+  }
+  /* The words scroll where they don't fit. A line that is cut off couldn't be read at all. */
+  .notification-message {
+    display: block;
+    overflow: visible;
+  }
+  .notification-header {
+    grid-area: close;
+    margin: 0;
+  }
+  .notification-footer {
+    grid-area: press;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .notification-app-icon,
+  .notification-app-name,
+  .notification-time {
+    display: none;
+  }
+  .notification-close {
+    margin-block: 0;
+  }
+}
+/* No room beside the words there: what can be pressed goes under them. */
+@media (max-height: 26em) and (max-width: 34em) {
+  .notification-card {
+    grid-template: 'words close' minmax(1.5rem, 1fr) 'press press' auto / minmax(0, 1fr) auto;
+  }
+  .notification-actions {
+    flex: 1;
+    margin: 8px 0 0;
+  }
+  .notification-action {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 8px;
   }
 }
 
@@ -1778,6 +1905,10 @@ a.notification-card:active {
 .sol-glance-holds-page {
   overflow: hidden;
   scrollbar-gutter: stable;
+}
+/* Or the body would scroll by itself, and the room for a notice would leave the page. */
+.sol-glance-holds-page body {
+  overflow-x: clip;
 }
 .sol-glance-card {
   position: relative;
@@ -2931,7 +3062,8 @@ a.ev-meta:hover,
 body.presentation-mode::after {
   content: attr(data-presentation-banner);
   position: fixed;
-  bottom: 12px;
+  /* Above the notices, or it would stand over their buttons. */
+  bottom: calc(12px + var(--notice-clear, 0px));
   right: 12px;
   z-index: 9998;
   padding: 6px 12px;
@@ -3275,8 +3407,10 @@ a.ev-meta {
   }
 }
 
-/* The error box holds a sentence an owner reads whole, often a long one. */
+/* The error box holds a sentence an owner reads whole, often a long one. Its
+   lines end before the close button in the corner (44px, 4px from the edge). */
 #errorMessage {
+  padding-right: calc(var(--touch-min) + 4px - 1em);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

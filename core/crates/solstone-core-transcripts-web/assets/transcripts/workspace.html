@@ -1055,8 +1055,11 @@
 
 .tr-body-panel-body {
   overflow: auto;
-  padding: 18px;
+  padding: 18px 18px max(18px, var(--notice-over, 0px));
+  scroll-padding-bottom: var(--notice-over, 0px);
   display: grid;
+  /* Rows that share the height left over would move with the room for a notice. */
+  align-content: start;
   gap: 16px;
 }
 
@@ -5310,7 +5313,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
     </div>
     <button type="button" id="trBodyPanelClose" class="tr-body-panel-close">{{journal.window.transcripts.button.label.close}}</button>
   </div>
-  <div id="trBodyPanelBody" class="tr-body-panel-body"></div>
+  <div id="trBodyPanelBody" class="tr-body-panel-body notice-room"></div>
 </aside>
 
 <div id="trDeleteSegmentModal" class="modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="trDeleteSegmentModalTitle">
