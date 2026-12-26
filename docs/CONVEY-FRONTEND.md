@@ -688,19 +688,21 @@ seen marks, which wait by themselves until the notice is on screen.
 `static/api.js`). While the page is sure whose journal answers, as under reads above, a
 change goes in the same turn, also one saved as the page is left. Otherwise it waits
 until that journal has said its name. Changes leave in the order they were made, and
-each asks once, when its turn comes. On the same name it goes. Else it ends as `not_sent`,
-is never sent later, and the shell tells the owner. For a sender that `resumes` it says
-nothing, because that one goes on by itself. An answer from before a new stream doesn't
-count and is asked again. While a change waits, the page holds something unfinished, so
-the browser asks before it closes.
+each asks once, when its turn comes. The journal may still save them in another order,
+so use `SolWrites.settle` where that matters. On the same name a change goes. Else it
+ends as `not_sent`, is never sent later, and the shell tells the owner. For a sender
+that `resumes` it says nothing, because that one goes on by itself. An answer from
+before a new stream doesn't count and is asked again. While a change waits, the page
+holds something unfinished, so the browser asks before it closes.
 
 When the page can't tell whose content it has and the journal that answers has a name,
 no change goes, whatever its options: the page stays only for what is unfinished in it.
 
-Two limits remain. A page that ends while a change waits takes the change with it: a
-phone can end a hidden page without a word, and what was typed just before a close isn't
-waiting yet, so nothing asks about it. And two journals that never had a name can't be
-told apart.
+Two limits remain. A page that ends while a change waits takes the change with it. Each
+question has 8 seconds, and a change can stand behind another or have to ask again, so
+that wait has no fixed end. A phone can end a hidden page without a word, and what was
+typed just before a close isn't waiting yet, so nothing asks about it. And two journals
+that never had a name can't be told apart.
 
 **The page rests, and returns once** (`static/continuity.js`). It rests while it
 is hidden, or the phone or desktop app that shows it has it off screen, while its

@@ -825,9 +825,10 @@
   // Null when a change may go at once, or what to wait for. While the page isn't sure
   // whose journal answers, that journal has to say its name first. It needs no open
   // stream for that, and no second try: what the owner pressed for goes now or not at all.
-  // Changes leave in the order they were made, so older words never land on newer ones,
-  // and each asks only when its turn comes: what was said while it stood behind another
-  // can be of a journal that is gone. Until then the page holds something unfinished.
+  // Changes leave in the order they were made (the order they are saved in is
+  // `SolWrites`' to keep), and each asks only when its turn comes: what was said while it
+  // stood behind another can be of a journal that is gone. Until then the page holds
+  // something unfinished.
   // Throws, or rejects, for a change that doesn't go.
   let waiting = 0;
   let ahead = Promise.resolve();
