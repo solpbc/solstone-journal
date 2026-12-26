@@ -8138,6 +8138,27 @@ historyCase('menu: a view that failed to open is opened again with its unfinishe
   assert.deepStrictEqual([page.view('support'), page.kept.support.text(), page.asked.length], [true, 'words', 0], page.where());
 });
 
+historyCase('places: a second unfinished work let go by opening the same address again is gone from the way back', async () => {
+  const page = await reopened({ first: true });
+  const { support } = page.kept;
+  await page.back();
+  await page.clock.advance(1500);
+  await page.back();
+  await page.clock.advance(1500);
+  if (page.asked.length && !page.asked.at(-1).done) await page.answer(true);
+  assert.deepStrictEqual([page.item(), support.text()], ['/app/support/', 'second'], page.where());
+  const asked = page.asked.length;
+  ownLink(page, '/app/support/');
+  await page.clock.advance(300);
+  assert.strictEqual(page.asked.length, asked + 1, page.where());
+  await page.answer(true);
+  await page.clock.advance(1500);
+  page.history.go(2);
+  await page.clock.advance(1500);
+  assert.strictEqual(page.asked.length, asked + 1, page.where());
+  await returned(page);
+});
+
 // A plain link in the page itself, not the menu's.
 function ownLink(page, href, { stays = false } = {}) {
   const link = page.document.createElement('a');

@@ -218,6 +218,8 @@
         else letGo(from.place);
       }
     });
+    // Opened afresh where it is: what it was opened with was asked about, and let go.
+    if (!left && sameView && place !== on?.place && unfinishedIn(on?.place)) letGo(on.place);
     if (mode === 'pop') {
       if (intent === 'return' && trail.has(entry)) trail.get(entry).via = intent;
       stand(entry, at, place);
