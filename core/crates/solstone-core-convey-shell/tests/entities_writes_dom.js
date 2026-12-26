@@ -1229,7 +1229,7 @@ module.exports = async function entitiesWritesCases(manifestDir) {
 
   // The saved state is read from the folder, and that can be someone else's by then.
   for (const [name, theirs] of Object.entries({
-    'attaching an entity to a facet': { facets: [facetOf('home')] },
+    'attaching an entity to a facet': { facets: [{ name: 'home', title: 'Home', color: '#2f6fdd', observation_count: 0, description: '', detached: false }] },
     'detaching an entity from a facet': { facets: [] },
     'renaming an entity': { name: 'New Name' },
   })) {
@@ -1875,6 +1875,8 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       await settle();
       p.j.late.shift()();
       p.j.next = null;
+      // Its form still has the words, and leaving with them would ask first.
+      p.byId('journal-notes-composer').querySelector('.btn-secondary')?.click();
       const reopen = async () => {
         for (const id of ['p3', 'p1']) {
           p.window.solRouter.viewEntry('push', `/app/entities/#${id}`);

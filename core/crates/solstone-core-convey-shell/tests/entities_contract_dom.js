@@ -147,6 +147,13 @@ class Element extends Target {
   get style() { if (!this._style) this._style = makeStyle(this); return this._style; }
   get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
   get firstElementChild() { return this.children[0] || null; }
+  get parentElement() { return this.parentNode?.nodeType === 1 ? this.parentNode : null; }
+  beside(step) {
+    const all = this.parentNode?.children || [];
+    return all[all.indexOf(this) + step] || null;
+  }
+  get nextElementSibling() { return this.beside(1); }
+  get previousElementSibling() { return this.beside(-1); }
   get options() { return this.querySelectorAll('option'); }
   add(option) { this.append(option); }
   get id() { return this.getAttribute('id') || ''; }
@@ -655,7 +662,9 @@ function makePage(env, address = '/app/entities/', { answers, storage, place, lo
   // Coming back: the shell gives the view what it saved as it was left (places.js).
   if (place) {
     load('places.js');
-    window.solPlaces = { ...(context.window.solPlaces || context.solPlaces), arriving: () => place };
+    // Each visit has it to itself.
+    const given = JSON.parse(JSON.stringify(place));
+    window.solPlaces = { ...(context.window.solPlaces || context.solPlaces), arriving: () => given };
   }
 
   const page = {
@@ -3004,8 +3013,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
     }, field: inside('journal-detail-moments', 'textarea'), save: inside('journal-detail-moments', '.facet-rel-inline-actions .btn-primary'), cancel: inside('journal-detail-moments', '.facet-rel-inline-actions .btn-secondary'), change: (now) => { now.note = 'likes coffee'; }, later: 'likes coffee', saved: (now) => { now.note = WRITING; }, shown: 'likes tea' },
     'a new note': { at: '#p3', open: async (p) => p.byId('journal-add-note-btn').click(), field: inside('journal-notes-composer', 'textarea'), save: inside('journal-notes-composer', '.btn-primary'), cancel: inside('journal-notes-composer', '.btn-secondary'),
       change: (now) => { now.facets = ['home']; now.copies = ['home:11']; }, saved: (now) => { now.extra = [{ id: 12, facet: 'work', facet_title: 'work', content: WRITING, source_day: '20261101' }]; } },
-    'a facet\'s context': { at: '#p3', open: async (p) => p.q('[data-facet-action="context"]').click(), field: inside('journal-detail-facets', '.facet-rel-inline-edit textarea'), save: inside('journal-detail-facets', '.facet-rel-inline-edit .btn-primary'), cancel: inside('journal-detail-facets', '.facet-rel-inline-edit .btn-secondary'), change: (now) => { now.context = 'someone else wrote this'; }, later: 'someone else wrote this', saved: (now) => { now.context = WRITING; }, shown: 'lead' },
-    'adding to a facet': { at: '#p3', open: async (p) => p.q('[data-facet-action="add-toggle"]').click(), field: inside('journal-detail-facets', '.facet-add-composer input'), save: inside('journal-detail-facets', '[data-facet-action="add-submit"]'), cancel: (p) => p.q('.facet-add-composer .btn-secondary'), saved: (now) => { now.facets = ['work', 'home', 'club']; now.added = WRITING; } },
+    'a facet\'s context': { at: '?tab=facets#p3', open: async (p) => p.q('[data-facet-action="context"]').click(), field: inside('journal-detail-facets', '.facet-rel-inline-edit textarea'), save: inside('journal-detail-facets', '.facet-rel-inline-edit .btn-primary'), cancel: inside('journal-detail-facets', '.facet-rel-inline-edit .btn-secondary'), change: (now) => { now.context = 'someone else wrote this'; }, later: 'someone else wrote this', saved: (now) => { now.context = WRITING; }, shown: 'lead' },
+    'adding to a facet': { at: '?tab=facets#p3', open: async (p) => p.q('[data-facet-action="add-toggle"]').click(), field: inside('journal-detail-facets', '.facet-add-composer input'), save: inside('journal-detail-facets', '[data-facet-action="add-submit"]'), cancel: (p) => p.q('.facet-add-composer .btn-secondary'), saved: (now) => { now.facets = ['work', 'home', 'club']; now.added = WRITING; } },
     'the name': { at: '?tab=manage#p3', open: async () => {}, field: (p) => p.byId('journal-detail-edit-name'), save: (p) => p.byId('journal-detail-save-btn'), change: (now) => { now.name = 'Annika'; }, later: 'Annika', saved: (now) => { now.name = WRITING; }, form: 'journal-detail-edit-form' },
     'other names': { at: '?tab=manage#p3', open: async () => {}, field: (p) => p.byId('journal-detail-edit-akas'), save: (p) => p.byId('journal-detail-save-btn'), change: (now) => { now.aka = ['B']; }, later: 'B', saved: (now) => { now.aka = [WRITING]; }, form: 'journal-detail-edit-form' },
     'a description': { at: '?facet=work#p3', open: async (p) => p.q('.entity-desc-display').click(), field: inside('detail-description-container', 'textarea'), save: inside('detail-description-container', '.btn-primary'), cancel: inside('detail-description-container', '.btn-secondary'), change: (now) => { now.context = 'someone else wrote this'; }, later: 'someone else wrote this', saved: (now) => { now.context = WRITING; } },
@@ -3144,6 +3153,9 @@ module.exports = async function entitiesContractCases(manifestDir) {
       assert.ok(wordsShown(back).length === 1 && wordsShown(back)[0].includes(WRITING), why);
       assert.ok(back.q('.entity-kept-words button').checkVisibility(), why);
       assert.deepStrictEqual(back.writes(), [], why);
+      if (why === 'gone') continue;
+      await readAgain(back);
+      assert.deepStrictEqual([wordsShown(back).length, unfinished(back)], [1, true], `${why}, read again`);
     }
   });
 
@@ -3186,9 +3198,10 @@ module.exports = async function entitiesContractCases(manifestDir) {
       const journalOf = written();
       Object.assign(journalOf.now, { entity_id: null });
       if (name === 'a description') {
-        // One without an id is in no facet, so its page there has nothing to describe.
+        // One without an id is in no facet, so its page there offers to attach it.
         const p = await boot(env, `/app/entities/${editor.at}`, journalOf.options);
-        assert.ok(!p.q('.entity-desc-display')?.checkVisibility() && p.byId('attach-description').checkVisibility());
+        assert.ok(p.byId('entity-detail-view').classList.contains('needs-attachment') && p.byId('attach-description').checkVisibility());
+        assert.strictEqual(editor.field(p), null);
         return;
       }
       for (const [how, again] of [
@@ -3227,7 +3240,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
       const { p, now, options } = await begin(EDITORS.attaching);
       Object.assign(now, { attached: true, context });
       await readAgain(p);
-      for (const page of [p, await comeBack(p, options)]) {
+      for (const again of [false, true]) {
+        const page = again ? await comeBack(p, options) : p;
         assert.ok(!page.byId('attach-description').checkVisibility());
         assert.deepStrictEqual([description.field(page)?.value, wordsShown(page).length, unfinished(page)], opens ? [WRITING, 0, true] : [undefined, 1, true], context);
         assert.deepStrictEqual(page.writes(), []);
@@ -3341,7 +3355,8 @@ module.exports = async function entitiesContractCases(manifestDir) {
     left.p.leave();
     left.now.blocked = true;
     const back = await boot(env, `/app/entities/${editor.at}`, { ...left.options, place });
-    for (const p of [typed.p, back, await comeBack(back, left.options)]) {
+    const again = { ...left.options, place: back.saved() };
+    for (const p of [typed.p, back, await boot(env, `/app/entities/${editor.at}`, again)]) {
       assert.deepStrictEqual([wordsShown(p).length, editor.field(p).value, unfinished(p)], [1, 'Ana', true]);
       p.q('.entity-kept-words button').click();
       assert.deepStrictEqual([wordsShown(p), unfinished(p), p.writes()], [[], false, []]);
@@ -3390,6 +3405,14 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.deepStrictEqual([wordsShown(back), editor.field(back)?.value, unfinished(back)], [[], `${WRITING} AND MORE`, true]);
   });
 
+  // The shell asks once the browser is still.
+  const turn = async (p) => {
+    for (const _ of [0, 1]) {
+      p.clock.advance(1);
+      await settle();
+    }
+  };
+
   // The page goes elsewhere once the journal has answered, and the owner writes meanwhile.
   await test('what is typed while a merge, a hide or a detach is out comes along when it lands', async () => {
     const CHANGES = {
@@ -3420,6 +3443,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
       const call = p.calls.find(sent);
       assert.ok(call, `${change} is out`);
       await editor.open(p);
+      editor.field(p).focus();
       editor.field(p).value = WRITING;
       lands?.(now);
       p.holds.length = 0;
@@ -3427,7 +3451,9 @@ module.exports = async function entitiesContractCases(manifestDir) {
       await settle();
       assert.deepStrictEqual([p.location.hash, p.location.search], [at, ''], change);
       assert.ok(wordsShown(p).length === 1 && wordsShown(p)[0].includes(WRITING), `${change}: the words are shown`);
-      assert.deepStrictEqual([unfinished(p), editor.field(p)?.value === WRITING], [true, false], change);
+      // The facet's page keeps its field, out of sight, until it is opened again.
+      const field = editor.field(p);
+      assert.deepStrictEqual([unfinished(p), Boolean(field?.checkVisibility() && field.value === WRITING)], [true, false], change);
       focusIsSomewhere(p, change);
     }
   });
@@ -3443,15 +3469,15 @@ module.exports = async function entitiesContractCases(manifestDir) {
       const { p } = await begin(editor, journalOf);
       const from = p.location.href;
       go(p);
-      await settle();
+      await turn(p);
       assert.ok(p.q('.convey-question'), `${step} asks`);
       answerQuestion(p, null);
-      await settle();
+      await turn(p);
       assert.deepStrictEqual([p.location.href, editor.field(p)?.value], [from, WRITING], `${step}: no stays`);
       go(p);
-      await settle();
+      await turn(p);
       answerQuestion(p);
-      await settle();
+      await turn(p);
       assert.notStrictEqual(p.location.href, from, `${step}: yes goes`);
       assert.strictEqual(unfinished(p), false, step);
     }
@@ -3494,29 +3520,29 @@ module.exports = async function entitiesContractCases(manifestDir) {
         }
       }
       go(p);
-      await settle();
+      await turn(p);
       assert.ok(p.q('.convey-question'), `${step} asks`);
       answerQuestion(p, null);
-      await settle();
+      await turn(p);
       assert.deepStrictEqual([p.location.hash, editor.field(p)?.value], ['#p3', WRITING], `${step}: no stays`);
       go(p);
-      await settle();
+      await turn(p);
       answerQuestion(p);
-      await settle();
+      await turn(p);
       assert.notStrictEqual(p.location.hash, '#p3', `${step}: yes goes`);
       assert.strictEqual(unfinished(p), false, step);
     }
     // Nothing typed, or only what is on its way: no question.
     const plain = await boot(env, '/app/entities/#p3', written().options);
     steps.list(plain);
-    await settle();
+    await turn(plain);
     assert.ok(!plain.q('.convey-question') && !plain.location.hash);
     const journalOf = written();
     journalOf.now.holds = () => true;
     const saving = await begin(editor, journalOf);
     await press(saving.p, editor);
     steps.list(saving.p);
-    await settle();
+    await turn(saving.p);
     assert.ok(!saving.p.q('.convey-question') && !saving.p.location.hash, 'a save on its way');
   });
 
@@ -3530,13 +3556,13 @@ module.exports = async function entitiesContractCases(manifestDir) {
       const type = (text) => { editor.field(p).value = text; p.doc.dispatch(editor.field(p), { type: 'input' }); };
       if (first) type(first);
       const waiting = [];
-      const say = async () => { waiting.splice(0).forEach((resolve) => resolve('same')); await settle(); };
+      const say = async () => { waiting.splice(0).forEach((resolve) => resolve('same')); await turn(p); };
       p.window.solDashboardLock = { sameJournal: () => new Promise((resolve) => { waiting.push(resolve); }) };
       p.window.history.back();
-      await settle();
+      await turn(p);
       if (first) {
         answerQuestion(p);
-        await settle();
+        await turn(p);
       }
       assert.deepStrictEqual([Boolean(p.q('.convey-question')), waiting.length, Boolean(editor.field(p))], [false, 1, true], 'the page stays up until the journal has said');
       const last = `${first} and more`;
@@ -3544,7 +3570,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
       await say();
       assert.ok(p.q('.convey-question'), 'asked about what came since');
       answerQuestion(p, yes ? undefined : null);
-      await settle();
+      await turn(p);
       await say();
       assert.ok(!p.q('.convey-question'), 'and only once');
       if (yes) assert.deepStrictEqual([p.location.hash, p.visible('journal-entities-view'), unfinished(p)], ['', true, false]);

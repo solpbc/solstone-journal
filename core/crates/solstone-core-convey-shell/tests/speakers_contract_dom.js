@@ -1878,7 +1878,7 @@ module.exports = async function speakersContractCases(manifestDir) {
     assert.strictEqual(looked.length, 1);
     assert.strictEqual(card().querySelector('.spk-play-btn.is-playing'), null, 'its own sound has stopped');
     const others = card().querySelectorAll('a').filter((a) => a.getAttribute('href').startsWith(`/app/speakers/${DAY}#`));
-    assert.strictEqual(others.length, 2, 'the day and its lines');
+    assert.deepStrictEqual(others.map((a) => a.dataset.placePart), ['lines'], 'its day, at its lines');
     assert.notStrictEqual(look.textContent, card().querySelector('[data-place-part="lines"]').textContent);
   });
   return cases;

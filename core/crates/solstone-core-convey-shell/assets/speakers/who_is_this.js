@@ -342,6 +342,9 @@
       this.lines = linesOf(this.cluster.samples);
       this.trigger = options.trigger || null;
       this.voices = this.voicesFrom(this.trigger);
+      // Its own place in the list. With no line there it is a number, which can be
+      // another voice's by the time the sheet closes.
+      this.place = this.lines.length ? this.voices[0] : undefined;
       this.mainState = this.emptyMainState();
       this.presence = null;
       this.notice = '';
@@ -378,14 +381,14 @@
     // The voice that is open, by its lines, the name typed for it, and whether an
     // answer about it is out. An answered one has nothing to come back to.
     kept() {
-      const answered = ['receipt', 'dismissed'].some((state) => this.dialog.classList.contains(`spk-who-${state}-state`));
-      if (!this.opened || answered || !this.lines.length) return null;
+      if (!this.opened || this.answered() || !this.lines.length) return null;
       return { lines: this.lines, typed: this.mainState.query.trim(), sent: changing.has(this.voice().key) };
     }
 
     close(options) {
       const restoreFocus = !options || options.restoreFocus !== false;
       const wasOpen = this.opened;
+      const answered = this.answered();
       if (wasOpen) this.names.set(this.voice().key, this.kept()?.typed || '');
       this.releaseBack?.();
       this.releaseBack = null;
@@ -410,7 +413,7 @@
         if (restoreFocus) {
           // The page can take the focus as soon as the sheet has let go of it.
           global.ConveyModalLayer?.reconcile?.({ restore: false });
-          (this.trigger.isConnected !== false ? this.trigger : this.nextTrigger())?.focus();
+          (this.trigger.isConnected !== false ? this.trigger : this.nextTrigger(answered))?.focus();
         }
       }
       this.trigger = null;
@@ -431,12 +434,18 @@
       return Array.from(this.doc.querySelectorAll('[data-cluster-id]'));
     }
 
-    // The button that opened the sheet went with its list or its voice: the same
-    // voice's again, or else the next voice's, or the view when none is left.
-    nextTrigger() {
+    // The button that opened the sheet went with its list: the same voice's again. Once
+    // that voice has been answered, the next one's. With it gone unanswered, or none
+    // left, the view: another voice isn't the one the owner had open.
+    nextTrigger(answered) {
       const cards = new Map(this.cards().map((card) => [card.getAttribute('data-place'), card]));
-      const place = this.voices.find((voice) => cards.has(voice));
+      const place = (answered ? this.voices : [this.place]).find((voice) => cards.has(voice));
       return cards.get(place)?.querySelector('.spk-who-trigger') || this.doc.getElementById('main-content');
+    }
+
+    // A voice that was named or dismissed here.
+    answered() {
+      return Boolean(this.presence) && ['receipt', 'dismissed'].some((state) => this.dialog.classList.contains(`spk-who-${state}-state`));
     }
 
     // Whether the sheet is still open for the voice it shows now: an answer can

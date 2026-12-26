@@ -113,6 +113,8 @@ function selectorMatches(element, selector) {
   const simple = selector.replace(/\[[^\]]+\]/g, '');
   const tag = simple.match(/^[a-zA-Z][\w-]*/);
   const classes = [...simple.matchAll(/\.([\w-]+)/g)];
+  const id = simple.match(/#([\w-]+)/);
+  if (id && element.getAttribute('id') !== id[1]) return false;
   if (tag && element.tagName !== tag[0].toUpperCase()) return false;
   if (classes.some((match) => !element.className.split(/\s+/).includes(match[1]))) return false;
   return attributes.every((match) => element.hasAttribute(match[1])
@@ -460,6 +462,7 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
     get activeElement() { return keyboard.on || body; },
     createElement: (tag) => new Element(tag),
     querySelector: (selector) => (selector === '[data-curation-root]' ? root : null),
+    querySelectorAll: (selector) => body.querySelectorAll(selector),
     getElementById: (id) => (id === 'main-content' ? root : null),
   };
   const context = vm.createContext({

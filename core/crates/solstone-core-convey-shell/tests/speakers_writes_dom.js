@@ -48,7 +48,7 @@ const cluster = (id, who = id) => ({
     day: DAY, stream_layout: 'named', stream: who, segment_key, source: 'audio', sentence_id: i + 1, text: `voice ${who}`, audio_url: `/line/${who}/${i}.flac`,
   })),
 });
-const whose = (one) => one.samples[0].stream;
+const whose = (one) => one.samples[0]?.stream;
 // What the journal calls a voice's lines, `more` being those its samples don't show.
 const linesDigest = (voice) => JSON.stringify([voice.samples.map((s) => [s.stream, s.segment_key, s.sentence_id]), voice.more || 0]);
 // What a look itself answers: the lines nearest the voice, also of one recording.
@@ -2012,6 +2012,33 @@ module.exports = async function speakersWritesCases(manifestDir) {
       p.q('.spk-who-close').click();
       await settle();
       assert.ok(p.doc.activeElement === card(p, 'c2').querySelector('.spk-who-trigger'));
+    });
+  }
+  for (const address of ['/app/speakers/', `/app/speakers/${DAY}`]) {
+    await test(`${address}: a sheet closed once the numbers were given anew: the keyboard is on the same voice, or on the view when that has gone`, async () => {
+      // The last: listed without lines, as when all its recordings are in the trash,
+      // and with them once the sheet reads it. The number is another such voice's then.
+      const mute = (who) => ({ ...cluster('c1', who), samples: [] });
+      const renewed = [cluster('c1', 'yara'), cluster('c2', 'c1')];
+      for (const [now, on, listed] of [[renewed, 'c2'], [[cluster('c1', 'yara')], null], [[mute('yara'), renewed[1]], null, mute('c1')]]) {
+        const j = voiceJournal(env);
+        if (listed) j.clusters[0] = listed;
+        const p = await open(address, j);
+        if (listed) j.clusters[0] = cluster('c1');
+        card(p, 'c1').querySelector('.spk-who-trigger').click();
+        await settle();
+        await typeName(p, 'Gra');
+        await locked(p, () => { p.j.clusters = now; });
+        assert.strictEqual(p.q('.spk-who-search-input').value, 'Gra');
+        p.q('.spk-who-close').click();
+        await settle();
+        const at = p.doc.activeElement;
+        assert.ok(at === (on ? card(p, on).querySelector('.spk-who-trigger') : p.byId('main-content')), `${on}: ${at.className}`);
+        at.click();
+        await settle();
+        assert.strictEqual(p.q('.spk-who-person-action')?.textContent, on ? 'Near c1' : undefined);
+        assert.deepStrictEqual([p.writes(), p.j.commits], [[], []]);
+      }
     });
   }
   await test('closing the sheet of the last voice in the list gives the keyboard to the view', async () => {

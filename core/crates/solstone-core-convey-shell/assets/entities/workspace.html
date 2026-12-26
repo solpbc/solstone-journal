@@ -6379,11 +6379,13 @@ function putWordsBack(key, now, open, tidy = tidyText) {
 }
 
 // What found no editor is shown on the entity's page until the owner discards it.
-// Until its notes have been read (`all`), what is written on one can still find its own.
+// Until its notes have been read (`all`), what is written on one can still find its own,
+// unless it is shown already.
 function drawKeptWords(all) {
   const slot = document.getElementById(currentFacet ? 'detail-words' : 'journal-detail-words');
+  const shown = new Set([...slot.children].map((box) => box.dataset.place));
   const kept = keptFor(lastDetailId);
-  const settled = ({ key }) => all || !/^(new-)?note /.test(key);
+  const settled = ({ key }) => all || shown.has(key) || !/^(new-)?note /.test(key);
   // A field that was only cleared leaves nothing of the owner's to show, so it
   // isn't kept from here on either.
   if (kept?.words) kept.words = kept.words.filter((words) => words.now || !settled(words));
@@ -6524,7 +6526,8 @@ async function reloadCurrentJournalEntity({ again = false } = {}) {
 
 // The same for a facet's page of an entity. With `anew` its editors are drawn from
 // what the journal has, as after a change to them that was saved.
-async function reloadFacetEntity({ anew = false } = {}) {
+// `lists` are read again too, unless the caller does that.
+async function reloadFacetEntity({ anew = false, lists = true } = {}) {
   const { id } = currentDetailEntity;
   const facet = currentFacet;
   const { token } = detailObservationState;
@@ -6556,8 +6559,10 @@ async function reloadFacetEntity({ anew = false } = {}) {
   const drawn = holdFocus(false, keepingField(() => renderDetailView(data.entity, data.observations, data, { again: true, anew: other })), () => (
     (other && document.getElementById('detail-description-container').querySelector('textarea')) || document.getElementById('detail-name')
   ));
-  scopeMetadataDirty = true;
-  loadEntities({ behind: true });
+  if (lists) {
+    scopeMetadataDirty = true;
+    loadEntities({ behind: true });
+  }
   await drawn;
 }
 
@@ -10072,8 +10077,9 @@ async function commitJournalEntityMerge(source, target, button, bothHaveProfileP
       pendingJournalMergeDone = report?.merge_id ? report : null;
       if (ownEntry('push', entityAddress(target.id))) {
         carryWords(target.id);
-        handleHashChange();
+        const done = handleHashChange();
         window.scrollTo(0, 0);
+        holdFocus(true, done, restoredFocusTarget);
       }
       await refreshEntitiesAfterMutation({ behind: true });
     },
@@ -12037,8 +12043,12 @@ function detachEntity(entity) {
       hideInlineError('detach-action-error');
       // Go back to list view and refresh, or to the entity's own page with what is
       // written here
-      if (carryWords(entity.id) && ownEntry('push', entityPathForFacet(null))) restoreEntityScopeFromLocation();
-      else navigateToList({ skipFetch: true });
+      if (carryWords(entity.id) && ownEntry('push', entityPathForFacet(null))) {
+        restoreEntityScopeFromLocation();
+        holdFocus(true, refreshEntitiesAfterMutation(), restoredFocusTarget);
+        return;
+      }
+      navigateToList({ skipFetch: true });
       refreshEntitiesAfterMutation();
     },
     // Success-only feedback. This toast must NEVER fire on the failure path below.
@@ -12074,7 +12084,7 @@ function reattachEntity(entity, button) {
       hideInlineError('detach-action-error');
       button.disabled = false;
       // Reload to get fresh observations, under a description being written
-      if (document.getElementById('detail-description-container').querySelector('textarea')) reloadFacetEntity();
+      if (document.getElementById('detail-description-container').querySelector('textarea')) reloadFacetEntity({ lists: false });
       else showDetailView(entity.id);
       refreshEntitiesAfterMutation({ behind: true });
     },
@@ -12107,7 +12117,7 @@ function attachEntityToFacet(entity, field) {
       }
       // The field stays until the page has been read, and what is in it then goes on
       // in the description's own editor.
-      const shown = currentDetailEntity ? reloadFacetEntity({ anew: true }) : showDetailView(entity.id);
+      const shown = currentDetailEntity ? reloadFacetEntity({ anew: true, lists: false }) : showDetailView(entity.id);
       refreshEntitiesAfterMutation({ behind: true });
       await shown;
     },
