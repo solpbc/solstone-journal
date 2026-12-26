@@ -246,7 +246,7 @@ journal.window.entities.copy.detected.hidden.stop.show = smetti di mostrare i na
 
 journal.window.entities.copy.detected.hide.action = nascondi { $slot1 } in { $slot2 }
 
-journal.window.entities.copy.detected.hide.done = { $slot1 } è nascosto in { $slot2 }.
+journal.window.entities.copy.detected.hide.done = il nome { $slot1 } è nascosto in { $slot2 }.
 
 journal.window.entities.copy.detected.hide.done.detail = il nome resta nascosto, anche se ricompare più volte.
 
@@ -845,28 +845,28 @@ journal.window.entities.hide.done.count = { $hidden_quantity ->
     }
 
 journal.window.entities.hide.partial = { $remaining_quantity ->
-        [one] nascoste { $hidden_quantity ->
-            [one] { $hidden }
-            [many] { $hidden }
-           *[other] { $hidden }
+        [one] { $hidden_quantity ->
+            [one] nascosta { $hidden }
+            [many] nascoste { $hidden }
+           *[other] nascoste { $hidden }
         } di { $total_quantity ->
             [one] { $total }
             [many] { $total }
            *[other] { $total }
         }. l'altra non è stata nascosta.
-        [many] nascoste { $hidden_quantity ->
-            [one] { $hidden }
-            [many] { $hidden }
-           *[other] { $hidden }
+        [many] { $hidden_quantity ->
+            [one] nascosta { $hidden }
+            [many] nascoste { $hidden }
+           *[other] nascoste { $hidden }
         } di { $total_quantity ->
             [one] { $total }
             [many] { $total }
            *[other] { $total }
         }. le altre non sono state nascoste.
-       *[other] nascoste { $hidden_quantity ->
-            [one] { $hidden }
-            [many] { $hidden }
-           *[other] { $hidden }
+       *[other] { $hidden_quantity ->
+            [one] nascosta { $hidden }
+            [many] nascoste { $hidden }
+           *[other] nascoste { $hidden }
         } di { $total_quantity ->
             [one] { $total }
             [many] { $total }
@@ -5257,7 +5257,7 @@ journal.window.entities.detail.tab.manage = gestisci
 
 journal.window.entities.detail.hero.clue.badge = indizio di faccetta
 
-journal.window.entities.detail.hero.hidden.title = { $entity_name } è nascosto
+journal.window.entities.detail.hero.hidden.title = l'entità { $entity_name } è nascosta
 
 journal.window.entities.detail.hero.hidden.body = le note salvate e i rilevamenti del nome nelle faccette restano fuori dalla ricerca e gli agenti connessi non possono accedervi. mostrare di nuovo l'entità li riporta indietro.
 
@@ -5271,7 +5271,7 @@ journal.window.entities.detail.hero.duplicate.review = rivedi unione
 
 journal.window.entities.detail.loading.named = caricamento di { $entity_name }…
 
-journal.window.entities.detail.moments.hidden.notice = le note sono nascoste finché { $entity_name } rimane nascosto. mostralo sopra per recuperarle.
+journal.window.entities.detail.moments.hidden.notice = le note sono nascoste finché l'entità { $entity_name } rimane nascosta. mostrala di nuovo sopra per recuperarle.
 
 journal.window.entities.connections.direct.heading = prova diretta ({ $count })
 

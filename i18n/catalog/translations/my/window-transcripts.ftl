@@ -2950,7 +2950,7 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = ယင်းမှ လုပ်ထားသည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားသည့်အရာများကို အပြီးမဖျက်ပါ။ ယင်းအကြောင်း ဆက်ပါနိုင်သည်
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ယင်းမှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ပြန်ရေးမည်။ တွေ့ထားသည့် မှတ်သားသည့်အရာများမှလည်း ယင်းကို ဖယ်ပြီး ယင်းမှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = ယင်းမှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ဂျာနယ်က သင်ရွေးထားသည့် စဉ်းစားမှုဖြင့် ကျန်သည်များမှ ထိုစာများကို ပြန်ရေးမည်။ တွေ့ထားသည့် မှတ်သားသည့်အရာများမှလည်း ယင်းကို ဖယ်ပြီး ယင်းမှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = ထိုအချိန်နှင့် ပတ်သက်ပြီး အေးဂျင့်များ သိမ်းထားသည့် အမှတ်တရများ
 
@@ -2996,7 +2996,7 @@ journal.window.transcripts.consent.trash.copy.erasenow.erase.now = ယခု အ
 
 journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = ဂျာနယ်မှ ယခု ဖယ်ရှားမည်။ ပြန်လည်ရယူ၍ မရပါ။
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = ယင်းတို့မှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းတို့ကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ယင်းတို့ကို ပြန်ရေးမည်။
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = ယင်းတို့မှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းတို့ကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ဂျာနယ်က သင်ရွေးထားသည့် စဉ်းစားမှုဖြင့် ကျန်သည်များမှ ထိုစာများကို ပြန်ရေးမည်။
 
 journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = တွေ့ထားသည့် မှတ်သားသည့်အရာများမှ ယင်းကို ဖယ်ပြီး ယင်းမှ အသံနမူနာများ သိထားသည့်အသံများမှ ထွက်မည်။ ပြုစုနေသည့် မှတ်သားသည့်အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားစာတွင် ယင်းအကြောင်း ဆက်ပါနိုင်သည်။
 
@@ -3026,7 +3026,7 @@ journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s
 
 journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = ယခု ဂျာနယ်ထဲမှ ဖယ်ပြီး အမှိုက်ပုံးထဲ ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ ထိုအချိန်မတိုင်မီ တစ်ခုစီကို ပြန်လည်ရယူနိုင်သည်။
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ယင်းတို့မှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းတို့ကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ယင်းတို့ကို ပြန်ရေးမည်။
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = ယင်းတို့မှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းတို့ကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ဂျာနယ်က သင်ရွေးထားသည့် စဉ်းစားမှုဖြင့် ကျန်သည်များမှ ထိုစာများကို ပြန်ရေးမည်။
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = အမှိုက်ပုံးသို့ ရွှေ့
 
@@ -3066,7 +3066,7 @@ journal.window.transcripts.consent.trash.copy.screen.screen.frames = မျက�
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = မျက်နှာပြင်ပုံ
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = ယင်းမှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ယင်းတို့ကို ပြန်ရေးမည်။
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = ယင်းမှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ဂျာနယ်က သင်ရွေးထားသည့် စဉ်းစားမှုဖြင့် ကျန်သည်များမှ ထိုစာများကို ပြန်ရေးမည်။
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = အပိုင်းကို ဖျက်မည်လား။
 

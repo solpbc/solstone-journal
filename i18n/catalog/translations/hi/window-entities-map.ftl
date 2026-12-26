@@ -219,7 +219,7 @@ journal.window.entities.copy.detected.hidden.stop.show = छिपे नाम 
 
 journal.window.entities.copy.detected.hide.action = { $slot2 } में { $slot1 } छिपाएँ
 
-journal.window.entities.copy.detected.hide.done = { $slot1 } अब { $slot2 } में छिपा है।
+journal.window.entities.copy.detected.hide.done = { $slot1 } को अब { $slot2 } में छिपाया गया है।
 
 journal.window.entities.copy.detected.hide.done.detail = यह नाम कितनी भी बार फिर सामने आए, छिपा रहता है।
 
@@ -4840,7 +4840,7 @@ journal.window.entities.detail.tab.manage = प्रबंधित करे�
 
 journal.window.entities.detail.hero.clue.badge = पहलू का संकेत
 
-journal.window.entities.detail.hero.hidden.title = { $entity_name } छिपा हुआ है
+journal.window.entities.detail.hero.hidden.title = { $entity_name } को छिपाया गया है
 
 journal.window.entities.detail.hero.hidden.body = पहलुओं में इस नाम के मिलने के रिकॉर्ड और सहेजे गए नोट खोज से बाहर रहते हैं, और जुड़े एजेंट उन तक नहीं पहुँच सकते। फिर दिखाने पर ये वापस आ जाते हैं।
 
@@ -4854,7 +4854,7 @@ journal.window.entities.detail.hero.duplicate.review = मर्ज की स�
 
 journal.window.entities.detail.loading.named = { $entity_name } लोड हो रहा है…
 
-journal.window.entities.detail.moments.hidden.notice = जब तक { $entity_name } छिपा हुआ है, नोट्स छिपे रहेंगे। उन्हें वापस लाने के लिए ऊपर से फिर दिखाएँ।
+journal.window.entities.detail.moments.hidden.notice = जब तक { $entity_name } को छिपाकर रखा गया है, नोट्स छिपे रहेंगे। उन्हें वापस लाने के लिए ऊपर से फिर दिखाएँ।
 
 journal.window.entities.connections.direct.heading = सीधा साक्ष्य ({ $count })
 

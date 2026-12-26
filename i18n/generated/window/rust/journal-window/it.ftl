@@ -5721,7 +5721,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e616374696f6e = nascondi { "{name}" } in { "{facet}" }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e646f6e65 = { "{name}" } è nascosto in { "{facet}" }.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e646f6e65 = il nome { "{name}" } è nascosto in { "{facet}" }.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e646f6e652e64657461696c = il nome resta nascosto, anche se ricompare più volte.
 
@@ -6283,7 +6283,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e6475706
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e68696464656e2e626f6479 = le note salvate e i rilevamenti del nome nelle faccette restano fuori dalla ricerca e gli agenti connessi non possono accedervi. mostrare di nuovo l'entità li riporta indietro.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e68696464656e2e7469746c65 = { $entity_name } è nascosto
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e68696464656e2e7469746c65 = l'entità { $entity_name } è nascosta
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e69642e626f6479 = qui non ci sono ancora note. nascondi il nome, oppure
 
@@ -6301,7 +6301,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6c6173742e73706f6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6c6f6164696e672e6e616d6564 = caricamento di { $entity_name }…
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6d6f6d656e74732e68696464656e2e6e6f74696365 = le note sono nascoste finché { $entity_name } rimane nascosto. mostralo sopra per recuperarle.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6d6f6d656e74732e68696464656e2e6e6f74696365 = le note sono nascoste finché l'entità { $entity_name } rimane nascosta. mostrala di nuovo sopra per recuperarle.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e7461622e6d616e616765 = gestisci
 
@@ -6588,28 +6588,28 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e646f6e652e636f756e74 
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e7061727469616c = { $i18nCategory ->
-    [one] nascoste { $i18nCategory-hidden_quantity ->
-        [one] { $hidden }
-        [many] { $hidden }
-       *[other] { $hidden }
+    [one] { $i18nCategory-hidden_quantity ->
+        [one] nascosta { $hidden }
+        [many] nascoste { $hidden }
+       *[other] nascoste { $hidden }
     } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }. l'altra non è stata nascosta.
-    [many] nascoste { $i18nCategory-hidden_quantity ->
-        [one] { $hidden }
-        [many] { $hidden }
-       *[other] { $hidden }
+    [many] { $i18nCategory-hidden_quantity ->
+        [one] nascosta { $hidden }
+        [many] nascoste { $hidden }
+       *[other] nascoste { $hidden }
     } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }. le altre non sono state nascoste.
-   *[other] nascoste { $i18nCategory-hidden_quantity ->
-        [one] { $hidden }
-        [many] { $hidden }
-       *[other] { $hidden }
+   *[other] { $i18nCategory-hidden_quantity ->
+        [one] nascosta { $hidden }
+        [many] nascoste { $hidden }
+       *[other] nascoste { $hidden }
     } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }

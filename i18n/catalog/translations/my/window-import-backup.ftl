@@ -1747,7 +1747,7 @@ journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.broug
 
 journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = ယခုထည့်သွင်းမှုမှ အချက်အလက်အချို့ကို အပြီးမဖျက်ဘဲ ဆက်သိမ်းထားနိုင်သည်။ ဂျာနယ်ထဲသို့ ယခင် ထည့်သွင်းမှုတစ်ခုက ထည့်ထားခဲ့၍ ထိုထည့်သွင်းမှုနှင့်အတူ ရှိမည်။
 
-journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = ဆက်စပ်လုပ်ဆောင်ချက်များမှ ထည့်သွင်းမှုကို ဖယ်မည်။ ၎င်း၏ ရက်နှင့် ပတ်အလိုက် ရေးထားသည့်စာများကို ရှာဖွေမှုတွင် မပြတော့ပါ။ ဂျာနယ်က ကျန်သည့်အချက်အလက်ကို ရွေးထားသည့် စဉ်းစားမှုဖြင့် ပြန်ရေးမည်။
+journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = ယင်းမှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းကို ယခု ဖယ်မည်။ ထိုရက်များနှင့် အပတ်များ ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ဂျာနယ်က သင်ရွေးထားသည့် စဉ်းစားမှုဖြင့် ကျန်သည်များမှ ထိုစာများကို ပြန်ရေးမည်။
 
 journal.window.import.consent.import.removal.staysbody.activities.summaries.and.entities.made.from = ဤထည့်သွင်းမှုမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများကို ဂျာနယ်၏ အခြားနေရာများမှ အပြီးမဖျက်ပါ။ ၎င်းကို ဖော်ပြထားနိုင်သေးသည်။
 
@@ -1757,7 +1757,7 @@ journal.window.import.consent.import.removal.staysbodymany.activities.summaries.
 
 journal.window.import.consent.import.removal.staysbodymany.activities.summaries.and.entities.made.from.variant2 = ဤထည့်သွင်းမှုများမှ ဆင်းသက်သည့် လုပ်ဆောင်ချက်၊ အနှစ်ချုပ်နှင့် မှတ်သားထားသည့် အရာများ ဂျာနယ်ထဲရှိ မူလနေရာတွင် ဆက်ရှိမည်။ ၎င်းတို့ကို ဖော်ပြထားနိုင်သေးသည်။
 
-journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ယင်းတို့မှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းတို့ကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ကျန်သည်များမှ ရွေးထားသည့် စဉ်းစားမှုဖြင့် ဂျာနယ်က ယင်းတို့ကို ပြန်ရေးမည်။
+journal.window.import.consent.import.removal.staysmany.activities.made.from.them.drop.them = ယင်းတို့မှ လုပ်သည့် လုပ်ဆောင်ချက်များမှ ယင်းတို့ကို ယခု ဖယ်မည်။ ထိုရက်နှင့် အပတ် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ထွက်မည်။ ပြီးနောက် ဂျာနယ်က သင်ရွေးထားသည့် စဉ်းစားမှုဖြင့် ကျန်သည်များမှ ထိုစာများကို ပြန်ရေးမည်။
 
 journal.window.import.consent.import.removal.title.delete.this.import = ဤထည့်သွင်းမှုကို ဖျက်မည်လား။
 

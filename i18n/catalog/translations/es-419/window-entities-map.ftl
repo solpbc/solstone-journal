@@ -2339,7 +2339,7 @@ journal.window.entities.copy.detected.hidden.stop.show = dejar de mostrar lo ocu
 
 journal.window.entities.copy.detected.hide.action = ocultar { $slot1 } en { $slot2 }
 
-journal.window.entities.copy.detected.hide.done = { $slot1 } está oculto en { $slot2 }.
+journal.window.entities.copy.detected.hide.done = el nombre { $slot1 } está oculto en { $slot2 }.
 
 journal.window.entities.copy.detected.hide.done.detail = el nombre sigue oculto, por más que vuelva a aparecer.
 
@@ -5368,7 +5368,7 @@ journal.window.entities.detail.tab.manage = administrar
 
 journal.window.entities.detail.hero.clue.badge = pista de faceta
 
-journal.window.entities.detail.hero.hidden.title = { $entity_name } está oculto
+journal.window.entities.detail.hero.hidden.title = la entidad { $entity_name } está oculta
 
 journal.window.entities.detail.hero.hidden.body = las notas guardadas y las detecciones del nombre en facetas quedan fuera de la búsqueda, y los agentes conectados no pueden acceder a ellas. volver a mostrar la entidad las devuelve.
 
@@ -5382,7 +5382,7 @@ journal.window.entities.detail.hero.duplicate.review = revisar fusión
 
 journal.window.entities.detail.loading.named = cargando { $entity_name }…
 
-journal.window.entities.detail.moments.hidden.notice = las notas permanecen ocultas mientras { $entity_name } esté oculto. muéstralo arriba para recuperarlas.
+journal.window.entities.detail.moments.hidden.notice = las notas permanecen ocultas mientras la entidad { $entity_name } esté oculta. vuelve a mostrarla arriba para recuperarlas.
 
 journal.window.entities.connections.direct.heading = evidencia directa ({ $count })
 

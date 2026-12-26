@@ -5234,7 +5234,7 @@ journal.window.entities.detail.tab.manage = gérer
 
 journal.window.entities.detail.hero.clue.badge = indice de facette
 
-journal.window.entities.detail.hero.hidden.title = { $entity_name } est masqué
+journal.window.entities.detail.hero.hidden.title = l’entité { $entity_name } est masquée
 
 journal.window.entities.detail.hero.hidden.body = les notes enregistrées, et les détections de ce nom dans les facettes, restent hors de la recherche, et les agents connectés n’y ont pas accès. afficher l’entité à nouveau les remet en place.
 
@@ -5248,7 +5248,7 @@ journal.window.entities.detail.hero.duplicate.review = examiner la fusion
 
 journal.window.entities.detail.loading.named = chargement de { $entity_name }…
 
-journal.window.entities.detail.moments.hidden.notice = les notes restent masquées tant que { $entity_name } est masqué. réaffiche-le ci-dessus pour les faire revenir.
+journal.window.entities.detail.moments.hidden.notice = les notes restent masquées tant que l’entité { $entity_name } est masquée. réaffiche-la ci-dessus pour les faire revenir.
 
 journal.window.entities.connections.direct.heading = preuves directes ({ $count })
 
