@@ -2106,7 +2106,7 @@ journal.cli.host.service.unrecognized.systemd.active.substate.pair = 認識で�
 
 journal.cli.host.service.unsafe.service.directory = 安全でないサービスディレクトリ: { $path }
 
-journal.cli.host.service.usage = 使い方: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $spaces_2 }(デフォルト: 5015、{ $term }のみ){ $line_break }{ $spaces_7 }{ $syntax_7 }{ $spaces_2 }(再起動。{ $flag }は未インストール時に何もしません){ $line_break }{ $spaces_7 }{ $syntax_9 }{ $spaces_29 }(起動と状態表示。サービスがインストール済みであること){ $line_break }{ $spaces_7 }{ $syntax_11 }{ $spaces_27 }(停止){ $line_break }
+journal.cli.host.service.usage = 使い方: { $syntax }{ $line_break }{ $spaces_7 } { $syntax_4 }{ $spaces_2 }(デフォルト: 5015、{ $term }のみ){ $line_break }{ $spaces_7 } { $syntax_7 }{ $spaces_2 }(再起動。{ $flag }は未インストール時に何もしません){ $line_break }{ $spaces_7 } { $syntax_9 }{ $spaces_29 }(起動と状態表示。サービスがインストール済みであること){ $line_break }{ $spaces_7 } { $syntax_11 }{ $spaces_27 }(停止){ $line_break }
 
 journal.cli.host.service.windows.only = このサービスコマンドはWindowsでのみ利用できます
 
