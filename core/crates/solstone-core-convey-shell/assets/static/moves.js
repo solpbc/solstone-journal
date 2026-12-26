@@ -16,6 +16,11 @@
   const PROGRESS_MS = 2000;
   // How long after a press something it set off still counts as its doing.
   const PRESS_MS = 1000;
+  // What a screen reader announces are words that come into a live region it already
+  // knows, so a notice is on the page this long before its words are.
+  const WORDS_MS = 150;
+  // After this they have been announced.
+  const SAID_MS = 3000;
   // How often a move's read may lose its stream before the move has failed.
   const MAX_BROKEN = 3;
   const CONTROLS = 'a[href], button, input, select, textarea, label, summary, [role="button"], [role="switch"], [role="tab"], [role="option"]';
@@ -50,6 +55,7 @@
     if (!notice) return;
     // A button that is taken away leaves focus on nothing.
     const { node, back } = notice;
+    window.clearTimeout(notice.timer);
     notice = null;
     sized?.unobserve(node);
     document.documentElement.style.removeProperty(NOTICE_HEIGHT);
@@ -84,6 +90,37 @@
 
   const intoView = (node) => { if (node.parentNode !== document.body) node.scrollIntoView?.({ block: 'nearest' }); };
 
+  // A dialog is over the notice too, which makes it inert with the page.
+  function covered(node) {
+    const top = document.querySelector('[data-convey-active-dialog]');
+    return !!top && !top.contains(node);
+  }
+
+  // Puts the words into the notice, for a screen reader to announce once. One that is
+  // covered only shows them, and they come again when it no longer is.
+  function say() {
+    const mine = notice;
+    window.clearTimeout(mine.timer);
+    mine.line.textContent = '';
+    Object.assign(mine, { layer: mine.node.parentNode, due: true, said: false });
+    mine.timer = window.setTimeout(() => {
+      mine.line.textContent = mine.text;
+      Object.assign(mine, { due: false, said: !covered(mine.node) });
+      measure();
+      intoView(mine.node);
+      // Moved to another layer after that, a live region would be announced again.
+      if (mine.said) mine.timer = window.setTimeout(() => mine.line.setAttribute('role', 'none'), SAID_MS);
+    }, WORDS_MS);
+  }
+
+  // A dialog opened, closed or was drawn again (modal_layer.js), and a glance can have
+  // taken the notice along (glance.js).
+  function seatNotice() {
+    if (!notice) return;
+    if (seat(notice.node)) intoView(notice.node);
+    if (notice.due ? notice.layer !== notice.node.parentNode : !notice.said && !covered(notice.node)) say();
+  }
+
   function showNotice(kind, text, actions, from = null) {
     const back = notice ? notice.back : document.activeElement;
     clearNotice();
@@ -106,10 +143,8 @@
       node.appendChild(button);
     }
     seat(node);
-    // Text put into a live region already on the page is what is announced.
-    line.textContent = text;
-    intoView(node);
-    notice = { kind, node, back, from };
+    notice = { kind, node, line, text, back, from };
+    say();
     measure();
     sized?.observe(node);
   }
@@ -405,8 +440,7 @@
       out.end('cancelled');
       return true;
     },
-    // A dialog opened, closed or was drawn again (modal_layer.js).
-    seatNotice() { if (notice && seat(notice.node)) intoView(notice.node); },
+    seatNotice,
     forgetFailed,
     changeStopped
   };

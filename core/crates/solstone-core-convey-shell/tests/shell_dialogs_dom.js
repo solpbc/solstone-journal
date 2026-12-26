@@ -2070,6 +2070,138 @@ async function main() {
     }
   });
 
+  // What a screen reader says of notices as the clock runs: words that come into a live
+  // region it could reach a look before. One that came with its words in it, or was moved
+  // with them, is one it may miss or say twice, and is told apart.
+  function listener(p) {
+    const said = [];
+    let known = new Map();
+    const look = () => {
+      const now = new Map();
+      p.doc.querySelectorAll('#move-notice [role="status"], #move-notice [role="alert"]').forEach((region) => {
+        if (region.inInert()) return;
+        const text = region.textContent;
+        const was = known.get(region);
+        const there = was && was.at === region.closest('#move-notice').parentNode;
+        now.set(region, { at: region.closest('#move-notice').parentNode, text });
+        if (!there && text) said.push(`with it: ${text}`);
+        else if (there && text && text !== was.text) said.push(text);
+      });
+      known = now;
+    };
+    return (ms) => {
+      said.length = 0;
+      look();
+      for (let gone = 0; gone < ms; gone += 10) { p.tick(10); look(); }
+      return [...said];
+    };
+  }
+  const OPENING = 'opening the today view…';
+  const NOT_OPENED = 'couldn\'t open the today view';
+
+  for (const where of ['page', 'glance', 'question']) {
+    await test(`a slow open and a failed one are each announced once: ${where}`, async () => {
+      const p = glancePage();
+      if (where === 'glance') p.glance();
+      if (where === 'question') { p.win.SolQuestion.ask({ message: 'sure?', action: 'yes' }); p.frame(); }
+      const hear = listener(p);
+      const ends = [];
+      const go = () => p.win.solMoves.run({ to: { view: 'today' }, again: go }, ({ signal }) => new Promise((_, reject) => {
+        ends.push(reject);
+        signal.addEventListener('abort', () => reject(signal.reason));
+      }));
+      const press = (label) => p.el('move-notice').querySelectorAll('button').find((button) => button.textContent === label).click();
+      const over = p.doc.querySelector('[data-convey-active-dialog]') || p.doc.body;
+      go();
+      await settle();
+      const role = () => p.el('move-notice').querySelector('.move-notice-text').getAttribute('role');
+      assert.deepStrictEqual([hear(3000), role()], [[OPENING], 'status']);
+      assert.deepStrictEqual([hear(5000), role()], [[], 'none']);
+      assert.ok(over.contains(p.el('move-notice')), 'in the layer that is open');
+      ends.at(-1)(new Error('no'));
+      await settle();
+      assert.strictEqual(role(), 'alert');
+      assert.deepStrictEqual(hear(8000), [NOT_OPENED]);
+      press('try again');
+      await settle();
+      assert.deepStrictEqual([p.el('move-notice'), hear(8000)], [null, [OPENING]], 'a second try says it again');
+      press('cancel');
+      await settle();
+      assert.deepStrictEqual([p.el('move-notice'), hear(8000)], [null, []], 'cancel leaves nothing to say');
+      go();
+      await settle();
+      ends.at(-1)(new Error('no'));
+      await settle();
+      assert.deepStrictEqual(hear(8000), [NOT_OPENED], 'one that fails at once');
+      press('close');
+      assert.deepStrictEqual([p.el('move-notice'), hear(8000)], [null, []]);
+    });
+  }
+
+  await test('a notice that goes before its words is never announced', async () => {
+    for (const how of ['cancel', 'the view came', 'a newer open', 'failed', 'the PIN']) {
+      const p = glancePage();
+      const hear = listener(p);
+      let move;
+      let fail;
+      const go = () => p.win.solMoves.run({ to: { view: 'today' } }, (held) => { move = held; return new Promise((_, reject) => { fail = reject; }); });
+      go();
+      await settle();
+      assert.deepStrictEqual(hear(2100), [], how);
+      assert.ok(p.el('move-notice'), `control: ${how}, the notice is there and has no words yet`);
+      if (how === 'cancel') p.el('move-notice').querySelector('button').click();
+      if (how === 'the view came') move.commit();
+      if (how === 'a newer open') { go(); await settle(); }
+      if (how === 'failed') { fail(new Error('no')); await settle(); }
+      if (how === 'the PIN') p.win.dispatchEvent({ type: 'sol-dashboard-pin-needed' });
+      assert.deepStrictEqual(hear(1900), how === 'failed' ? [NOT_OPENED] : [], how);
+    }
+  });
+
+  await test('a notice that moves with a glance is announced once, and never from the page under it', async () => {
+    const failed = async (p) => { await p.win.solMoves.run({ to: { view: 'today' } }, async () => { throw new Error('no'); }); };
+    {
+      const p = glancePage();
+      const hear = listener(p);
+      await failed(p);
+      assert.deepStrictEqual(hear(100), []);
+      const { handle } = p.glance();
+      assert.deepStrictEqual(hear(100), [], 'its wait starts again where it is now');
+      handle.close();
+      assert.deepStrictEqual(hear(100), []);
+      assert.deepStrictEqual(hear(8000), [NOT_OPENED]);
+    }
+    {
+      const p = glancePage();
+      const hear = listener(p);
+      await failed(p);
+      assert.deepStrictEqual(hear(4000), [NOT_OPENED]);
+      const { handle } = p.glance();
+      assert.deepStrictEqual(hear(4000), [], 'opening one');
+      handle.close();
+      assert.deepStrictEqual(hear(4000), [], 'closing it');
+      assert.ok(p.el('move-notice').textContent.includes(NOT_OPENED), 'control: it still stands');
+    }
+  });
+
+  await test('a notice covered by the reconnect layer shows its words, and is announced once that has gone', async () => {
+    const p = glancePage();
+    const stream = liveStream(p);
+    stream.sources[0].open();
+    stream.sources[0].send('continuity', { state: 'connected' });
+    const hear = listener(p);
+    await loseStream(p, stream);
+    p.win.solMoves.changeStopped();
+    p.tick(0);
+    p.frame();
+    assert.ok(p.el('move-notice').inInert(), 'control: it is under the layer');
+    assert.deepStrictEqual(hear(1000), []);
+    const words = p.el('move-notice').querySelector('.move-notice-text').textContent;
+    assert.ok(words, 'shown meanwhile');
+    await returnStream(p, stream);
+    assert.deepStrictEqual(hear(8000), [words]);
+  });
+
   await test('the way back is one button, kept as it changes, and calls the latest answer', () => {
     const p = glancePage();
     const slot = p.doc.createElement('div');

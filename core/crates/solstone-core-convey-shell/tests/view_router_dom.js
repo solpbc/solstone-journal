@@ -3698,7 +3698,7 @@ asyncCase('accessibility: a first view still loading at ten seconds is announced
   page.server.answers.set('/app/transcripts/api/day/20260102', () => {});
   await page.clock.advance(1900);
   assert.strictEqual(page.notice(), null);
-  await page.clock.advance(200);
+  await page.clock.advance(300);
   assert.strictEqual(page.notice().querySelector('p').getAttribute('role'), 'status');
   assert.strictEqual(page.notice().querySelector('p').textContent, 'opening the memories view…');
   await page.clock.advance(15000);
@@ -3819,7 +3819,6 @@ asyncCase('move: a read without an answer asks about the link first, and holds o
     assert.strictEqual(page.window.solMoves.current(), null);
     assert.ok(page.linkChecks > 0);
     assert.strictEqual(page.notice().getAttribute('data-kind'), 'failed');
-    assert.strictEqual(page.notice().querySelector('p').getAttribute('role'), 'alert');
     assert.strictEqual(page.notice().querySelector('p').textContent, 'couldn\'t open the memories view');
     page.window.solRouter.navigate('/app/more/');
     assert.strictEqual(page.notice(), null, 'the next press takes it away');
@@ -4710,6 +4709,7 @@ asyncCase('move: a view\'s own move writes its entry when it draws, and one that
   page.server.answers.set('/app/body/api/year', (call) => call.respond(500, '{}', { 'content-type': 'application/json' }));
   assert.strictEqual(await go('2026'), 'failed');
   assert.strictEqual(page.location.search, '');
+  await page.clock.advance(200);
   assert.strictEqual(page.notice().querySelector('p').textContent, 'couldn\'t open 2026');
   page.server.answers.set('/app/body/api/year', page.server.json({ n: 7 }));
   page.pressNotice('try again');

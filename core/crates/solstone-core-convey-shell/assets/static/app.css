@@ -1384,6 +1384,10 @@ html[data-window-top] #app-rail::before {
   color: var(--ink);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
+/* On the page for a screen reader, a moment before it has its words. */
+.move-notice:has(.move-notice-text:empty) {
+  opacity: 0;
+}
 /* The phone dock sits under it. This follows the rule above, or that one wins. */
 @media (max-width: 700px) {
   .move-notice {
