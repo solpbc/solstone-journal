@@ -69,7 +69,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the items view, if the list can't be loaded when you open the view, the words you filtered by now stay on the page, so you can change or clear them. "show details" says what went wrong, when that's known. before, only "try again" was left.
 - on the memories view on a phone, the button with the entry count now shows "all sources" in full. before, it could be cut short.
 - on the items view on a phone, the hint for the filter field now stands above it, where all of it shows. before, it was cut short in some languages.
-- when you close an item, an entry, an activity or an experience, a link you'd just chosen there no longer opens its page afterwards. before, if the page was slow, it still opened after you'd closed what you were looking at.
+- when you close an item, an entry, an activity or an experience, or open another item or entry in its place, a link you'd just chosen in the one you left no longer opens its page afterwards. before, if the page was slow, it still opened after you'd moved on.
 - on linux, when `solstone journal check` finds a GPU your account can't open, it now tells you to restart the computer after adding yourself to the render group. before, it said to log out and back in, which could leave a running journal without access to the GPU.
 - a press in the side rail or bottom bar while the dashboard is still loading now opens the view you picked. before, the press could be lost.
 - on an iphone, editing an activity or an experience no longer zooms the page in. before, part of the form and the save button could end up off the screen.

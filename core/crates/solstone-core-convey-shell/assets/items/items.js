@@ -296,6 +296,7 @@
 
   function renderReaderBody(doc, container, detailState, opts) {
     container.textContent = '';
+    container.setAttribute('data-asked-from', 'item');
     function makeCloseBtn() {
       if (!opts.onClose) return null;
       const closeBtn = el(doc, 'button', opts.closeClass || 'items-btn', t('journal.window.items.reader.close'));
@@ -1168,9 +1169,15 @@
       return false;
     }
 
+    // What is said of a link that failed goes with the item it was pressed in.
+    function forgetLink() {
+      if (global.solMoves) global.solMoves.forgetFailed('item');
+    }
+
     // After a back another journal may answer at this address by now, so the page
     // hears that it is still this one before the item is asked for.
     async function fetchDetail(id, { nameFirst = false } = {}) {
+      if (detail.id !== id) forgetLink();
       if (!id) {
         itemSerial += 1;
         detail = { status: 'idle', id: null, data: null };
@@ -1484,6 +1491,7 @@
       const from = opened || { id: selectedId, y: null };
       opened = null;
       itemSerial += 1;
+      forgetLink();
       detail = { status: 'idle', id: null, data: null };
       selectedId = unopened();
       if (!paintDetailOnly()) paint();
@@ -1550,6 +1558,8 @@
         filterNow();
       },
       selectItem(id) {
+        // The item a link was pressed in goes, and what the link was opening goes with it.
+        if (global.solMoves) global.solMoves.giveUp();
         const { scrollY } = global;
         const swaps = Boolean(state.item && selectedId);
         if (swaps && opened) opened.id = id;

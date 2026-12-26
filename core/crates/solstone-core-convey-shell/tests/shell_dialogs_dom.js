@@ -470,6 +470,11 @@ function makePage(options = {}) {
     console: win.console,
   });
   context.globalThis = context;
+  // Its time of day goes by the same clock, so a press is as old as the case says.
+  if (options.notices) {
+    const start = Date.now();
+    vm.runInContext('Date', context).now = () => start + clock.now;
+  }
   // The notices are in the boot file, the layer in the rest that loads after.
   const files = options.notices ? ['convey_icons.js', 'app.js'] : [];
   files.push('modal_layer.js', 'question.js', 'error-handler.js', 'report-error.js');
@@ -2736,6 +2741,150 @@ async function main() {
       }
       await b.answer('cancel');
       assert.ok(p.doc.activeElement === links[which] && !p.el('move-notice'), `${why}: and back to it, not to the look beside it`);
+    }
+  });
+
+  await test('what is said of a link that failed goes with the part of a view it was pressed in, and only then', async () => {
+    const kind = (p) => p.el('move-notice')?.dataset.kind || null;
+    const open = () => {
+      const p = glancePage();
+      const b = beside(p);
+      b.panel.setAttribute('data-asked-from', 'item');
+      // A screen reader presses without focus.
+      const pressCard = () => p.doc.dispatch(b.card, { type: 'click', bubbles: true, detail: 1 });
+      const failed = async (link) => { await b.press(link); await b.fail(); p.tick(300); };
+      return { p, b, pressCard, failed };
+    };
+    for (const redrawn of [false, true]) {
+      const { p, b, pressCard, failed } = open();
+      await failed(b.links[1]);
+      if (redrawn) b.draw();
+      assert.strictEqual(p.win.solMoves.giveUp(), false, 'nothing is out');
+      p.win.solMoves.forgetFailed('entry');
+      assert.strictEqual(kind(p), 'failed', 'it is not what goes');
+      p.el('move-notice').querySelectorAll('button')[0].focus();
+      p.tick(2000);
+      pressCard();
+      p.win.solMoves.forgetFailed('item');
+      assert.ok(!p.el('move-notice') && p.doc.activeElement === b.card, `focus was on try again${redrawn ? ', the link drawn anew' : ''}`);
+    }
+    {
+      const { p, b, failed } = open();
+      await failed(b.links[1]);
+      b.links[0].focus();
+      p.win.solMoves.forgetFailed('item');
+      assert.ok(!p.el('move-notice') && p.doc.activeElement === b.links[0], 'focus was elsewhere and stays');
+      await failed(b.views);
+      p.win.solMoves.forgetFailed('item');
+      assert.strictEqual(kind(p), 'failed', 'one from the menu can still be tried again');
+      await p.win.solMoves.run({ mode: 'pop', to: { view: 'today' } }, async () => { throw new Error('no'); });
+      p.tick(300);
+      p.win.solMoves.forgetFailed('item');
+      assert.strictEqual(kind(p), 'failed', 'and so can a Back');
+      p.win.solMoves.changeStopped();
+      p.tick(300);
+      p.win.solMoves.forgetFailed('item');
+      assert.strictEqual(kind(p), 'unsaved', 'a change that was not saved is still said');
+    }
+    // Tried again, it is still from where it was first, wherever focus has gone since.
+    for (const keys of [true, false]) {
+      const again = async (p, b, beside) => {
+        p.tick(2000);
+        beside.focus();
+        await b.answer('try again', keys);
+        assert.strictEqual(kind(p), null, 'it is on its way again');
+        await b.fail();
+        p.tick(2000);
+        assert.strictEqual(kind(p), 'failed');
+      };
+      const why = keys ? 'by key' : 'by pointer';
+      const one = open();
+      await one.failed(one.b.links[1]);
+      await again(one.p, one.b, one.b.card);
+      one.p.win.solMoves.forgetFailed('item');
+      assert.strictEqual(kind(one.p), null, `${why}: the item's own goes with it, tried again from beside it`);
+      const other = open();
+      await other.failed(other.b.views);
+      await again(other.p, other.b, other.b.links[0]);
+      other.p.win.solMoves.forgetFailed('item');
+      assert.strictEqual(kind(other.p), 'failed', `${why}: the menu's stays, tried again from in the item`);
+      const under = open();
+      await under.failed(under.b.links[1]);
+      const { handle } = under.p.glance();
+      under.p.tick(2000);
+      await under.b.answer('try again', keys);
+      await under.b.fail();
+      under.p.tick(2000);
+      handle.close();
+      await settle();
+      assert.strictEqual(kind(under.p), 'failed', `${why}: the page's stays as the glance over it closes`);
+      under.p.win.solMoves.forgetFailed('item');
+      assert.strictEqual(kind(under.p), null, `${why}: and goes with the item`);
+      for (const [mine, end] of [[true, null], [false, 'failed']]) {
+        const { p, b } = open();
+        const click = (node) => { node.focus(); p.doc.dispatch(node, { type: 'click', bubbles: true, detail: keys ? 0 : 1 }); };
+        let tried = null;
+        const run = () => p.win.solMoves.run({ to: { view: 'today' }, again: () => { tried = asks(); } }, async () => { throw new Error('no'); });
+        const asks = async () => {
+          const answer = p.win.SolQuestion.ask({ message: 'leave?', action: 'leave' });
+          p.tick(5000);
+          click(p.doc.querySelector('[data-question-accept]'));
+          assert.strictEqual(await answer, true, 'control: the answer is yes');
+          p.frame();
+          await run();
+        };
+        click(mine ? b.links[1] : b.views);
+        await run();
+        p.tick(2000);
+        (mine ? b.card : b.links[0]).focus();
+        await b.answer('try again', keys);
+        await tried;
+        p.tick(2000);
+        assert.strictEqual(kind(p), 'failed');
+        p.win.solMoves.forgetFailed('item');
+        assert.strictEqual(kind(p), end, `${why}: ${mine ? "the item's own goes" : "the menu's stays"}, tried again with a question on the way`);
+      }
+      // What came of the press before it is no business of a Back, or of a later question.
+      for (const pressed of ['try again', 'close']) for (const then of ['a Back', 'a question']) {
+        const { p, b } = open();
+        const click = (node) => { node.focus(); p.doc.dispatch(node, { type: 'click', bubbles: true, detail: keys ? 0 : 1 }); };
+        const run = (more) => p.win.solMoves.run({ to: { view: 'today' }, ...more }, async () => { throw new Error('no'); });
+        click(b.links[1]);
+        await run({ again() {} });
+        p.tick(2000);
+        await b.answer(pressed, keys);
+        if (then === 'a question') {
+          p.tick(2000);
+          const answer = p.win.SolQuestion.ask({ message: 'leave?', action: 'leave' });
+          click(p.doc.querySelector('[data-question-accept]'));
+          assert.strictEqual(await answer, true, 'control: the answer is yes');
+          p.frame();
+        }
+        await run(then === 'a Back' ? { mode: 'pop' } : {});
+        p.tick(2000);
+        p.win.solMoves.forgetFailed('item');
+        assert.strictEqual(kind(p), 'failed', `${why}: ${then} after ${pressed} is not the item's`);
+      }
+      const inside = open();
+      const over = inside.p.glance().handle;
+      await inside.failed(inside.b.links[1]);
+      inside.p.tick(2000);
+      await inside.b.answer('try again', keys);
+      await inside.b.fail();
+      inside.p.tick(2000);
+      assert.strictEqual(kind(inside.p), 'failed');
+      over.close();
+      await settle();
+      assert.strictEqual(kind(inside.p), null, `${why}: one asked from a glance goes with it, also tried again`);
+    }
+    {
+      const { p, b, pressCard } = open();
+      await b.press(b.links[1]);
+      p.tick(4000);
+      p.el('move-notice').querySelectorAll('button')[0].focus();
+      pressCard();
+      assert.strictEqual(p.win.solMoves.giveUp(), true);
+      assert.ok(!p.el('move-notice') && p.doc.activeElement === b.card, 'focus was on cancel');
     }
   });
 

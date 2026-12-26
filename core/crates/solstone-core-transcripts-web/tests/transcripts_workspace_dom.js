@@ -11218,11 +11218,26 @@ test('closing an entry in Memories gives up what a link in it was opening', asyn
   await env.releasePendingSegmentGets('analyzed');
   assert.ok(env.window.location.hash.includes('091000_300'));
   let given = 0;
-  env.window.solMoves = { current: () => null, giveUp: () => { given += 1; } };
+  env.window.solMoves = { current: () => null, giveUp: () => { given += 1; }, forgetFailed() {} };
   click(env.doc.querySelector('#trBrowseNav .tr-b-back'));
   await settle();
   assert.strictEqual(given, 1);
   assert.ok(!env.window.location.hash);
+});
+
+test('opening the next entry in Memories gives up what a link in the last one was opening', async () => {
+  const env = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15'), recordingAt('094000_300', '09:40', '09:45')] }, '?view=list&from=540');
+  click(memoryRows(env)[0]);
+  await env.releasePendingSegmentGets('analyzed');
+  const seen = [];
+  const forgot = [];
+  env.window.solMoves = { current: () => null, giveUp: () => seen.push(env.window.location.hash), forgetFailed: (from) => forgot.push(from) };
+  click(env.doc.querySelectorAll('#trBrowseNav .tr-b-arrow').at(-1));
+  await settle();
+  assert.strictEqual(seen.length, 1);
+  assert.ok(seen[0].includes('091000_300'));
+  assert.ok(env.window.location.hash.includes('094000_300'));
+  assert.deepStrictEqual(forgot, ['entry']);
 });
 
 test('an entry Memories could not delete stays listed and open', async () => {

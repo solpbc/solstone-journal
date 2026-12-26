@@ -107,6 +107,7 @@
     const nearby = byId('trBrowseNearby');
     const reader = byId('trContent');
     reader.dataset.placeScroll = 'reader';
+    reader.dataset.askedFrom = 'entry';
     const overview = box('aside');
     // It can scroll, and Firefox makes that a stop of its own for Tab. The hours are the stops.
     overview.tabIndex = -1;
@@ -274,7 +275,14 @@
           for (const seg of members) groups.set(identity(seg), members);
         }
       }
+      const was = current?.id;
       current = data.selected && rows.find(r => r.id === identity(data.selected));
+      if (was && was !== current?.id) forgetLink();
+    }
+
+    // What is said of a link that failed goes with the entry it was pressed in.
+    function forgetLink() {
+      window.solMoves?.forgetFailed('entry');
     }
 
     // Two sources that would read the same in the chooser are told apart by
@@ -370,6 +378,8 @@
     }
     function open(r, keepMinute = false, thumbnail = false) {
       if (r.event) return host.openBody(r.event);
+      // The entry a link was pressed in goes, and what the link was opening goes with it.
+      window.solMoves?.giveUp();
       // A photo opens on its photos, from the strip and the list alike.
       const photo = r.seg.types?.includes('image') && (thumbnail || ['image', 'screenshots'].includes(r.kind));
       const cue = photo ? null : cueFor(r);
@@ -393,6 +403,7 @@
       // Closing an entry gives up what a link in it was opening. A back the owner took
       // goes on.
       if (reading) window.solMoves?.giveUp();
+      forgetLink();
       const id = current?.id;
       reading = false;
       host.clear();

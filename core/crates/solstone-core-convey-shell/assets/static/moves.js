@@ -42,6 +42,9 @@
   let pressedAt = -Infinity;
   let pressed = null;
   let pointed = false;
+  // What a move that is tried again was asked from, as `{ from }`, from the press on "try
+  // again" until it runs. A glance isn't kept: it is the one that is open, or it is gone.
+  let retried = null;
   let stoppedAt = -Infinity;
 
   // ---- what is shown over the view
@@ -270,6 +273,16 @@
   // still be on something else.
   const justPressed = () => (Date.now() - pressedAt < PRESS_MS && pressed?.deref()) || null;
 
+  // What the owner asks for a move from, if that can go while the page stays: a glance, or
+  // the part that shows what they opened. A part goes by its name, as it is drawn anew.
+  // One tried again is still from where it was first, wherever focus has gone since.
+  function askedFrom(mode, opener) {
+    const again = retried;
+    retried = null;
+    if (again && mode !== 'pop' && Date.now() - pressedAt < PRESS_MS) return again.from;
+    return window.SolGlance?.current() || opener?.closest?.('[data-asked-from]')?.getAttribute('data-asked-from') || null;
+  }
+
   // A question is about what was pressed before it, and so is the answer to it.
   const questions = new WeakMap();
 
@@ -493,8 +506,7 @@
       asked,
       signal,
       before,
-      // The glance the owner asked for it from, if there was one.
-      from: (asked && window.SolGlance?.current()) || null,
+      from: asked ? askedFrom(mode, opener) : null,
       opener,
       panel: lastPanel(opener),
       place: null,
@@ -578,7 +590,11 @@
       const onCancel = out === held && !!notice?.node.contains(document.activeElement);
       held.end('failed');
       showNotice('failed', failed(to), [
-        ...(again ? [[words('journal.window.shared.mount.workspace.button.label.try.again'), () => { clearNotice(); again(); }]] : []),
+        ...(again ? [[words('journal.window.shared.mount.workspace.button.label.try.again'), () => {
+          clearNotice();
+          retried = typeof held.from === 'string' || !held.from ? { from: held.from } : null;
+          again();
+        }]] : []),
         [words('journal.window.chrome.console.action.close'), clearNotice]
       ], held);
       // It can fail as its cancel is about to be pressed. Focus goes to close, which means
@@ -610,8 +626,11 @@
     const answers = !!notice?.node.contains(control);
     if (answers) notice.answered = true;
     const question = control.closest('.convey-question');
+    // A question is about the press it came from, and so is what is tried again after it.
+    const about = question ? questions.get(question) : null;
+    retried = (!answers && about?.retried) || null;
     // Held loosely, or it would keep a view that is gone.
-    const from = answers ? backOf(notice) : question ? questions.get(question)?.deref() : control;
+    const from = answers ? backOf(notice) : question ? about?.control.deref() : control;
     remember(from);
     pressed = from ? new WeakRef(from) : null;
   }
@@ -666,9 +685,19 @@
     clearNotice();
   });
 
-  // What is said of a move that failed goes with the glance it was asked from.
-  function forgetFailed(glance) {
-    if (notice?.kind === 'failed' && notice.from === glance) clearNotice();
+  // Focus in a notice that goes with what it came from goes on with what the owner
+  // pressed instead, which a screen reader or a touch presses without focus.
+  function goOnFrom() {
+    if (notice) notice.back = justPressed() || notice.back;
+  }
+
+  // What is said of a move that failed goes with what it was asked from (`from`), or "try
+  // again" would open it from something else. Any other stays: one from the menu, a Back,
+  // or the page's own under a glance.
+  function forgetFailed(from) {
+    if (notice?.kind !== 'failed' || notice.from !== from) return;
+    goOnFrom();
+    clearNotice();
   }
 
   window.solMoves = {
@@ -683,18 +712,19 @@
       const control = justPressed();
       if (control && !document.activeElement?.matches?.(FIELDS)) focusOn(control, pointed);
     },
-    // What the owner was opening goes with the layer they closed. A press only: not what
-    // the page began by itself, one that has already arrived, or a Back. True when it
-    // ended one.
+    // What the owner was opening goes with the layer they closed, or with what they opened
+    // in its place. A press only: not what the page began by itself, one that has already
+    // arrived, or a Back. True when it ended one. One that has failed is `forgetFailed`'s.
     giveUp() {
       if (!out?.asked || out.committed || out.mode === 'pop') return false;
+      goOnFrom();
       out.end('cancelled');
       return true;
     },
     // Told by a question as it opens (question.js).
     asking(question) {
       const control = justPressed();
-      if (control) questions.set(question, new WeakRef(control));
+      if (control) questions.set(question, { control: new WeakRef(control), retried });
     },
     seatNotice,
     forgetFailed,
