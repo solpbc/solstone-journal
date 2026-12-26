@@ -881,6 +881,26 @@ fn observe_existing(
     )
 }
 
+const OBSERVE_DIFFERENT_TARGET_MESSAGE: &str =
+    "journal.cli.host.install.provider.observe.existing.with.different.target";
+const OBSERVE_TARGET_ABSENT_MESSAGE: &str =
+    "journal.cli.host.install.provider.observe.existing.with.target.absent";
+
+fn different_target_stderr_message(
+    status: &status::InstallStatus,
+    watched_target_sha: &str,
+) -> &'static str {
+    if status
+        .target_fingerprint_sha256
+        .as_deref()
+        .is_some_and(|fp| !fp.trim().is_empty() && fp != watched_target_sha)
+    {
+        OBSERVE_DIFFERENT_TARGET_MESSAGE
+    } else {
+        OBSERVE_TARGET_ABSENT_MESSAGE
+    }
+}
+
 #[allow(clippy::too_many_arguments)] // Provider parameterization plus the injected poll/timeout test seam.
 fn observe_existing_with<P>(
     journal: &Path,
@@ -928,13 +948,22 @@ where
                 stderr,
             }
         }
-        // The install being watched was replaced, so its own result is
-        // unknown even when the replacement reads as installed.
-        Ok(status::ObserveAttempt::DifferentTarget(status)) => InstallProviderOutcome {
-            exit_code: 1,
-            stdout: vec![render_status(&status)],
-            stderr,
-        },
+        // The install being followed was replaced or its target is no longer
+        // in status, so its own result is unknown even when stdout shows
+        // installed.
+        Ok(status::ObserveAttempt::DifferentTarget(status)) => {
+            let message_id = different_target_stderr_message(&status, target_sha);
+            stderr.push(solstone_core_cli_copy::display_for(
+                crate::host_locale(),
+                message_id,
+                [("provider", &provider)],
+            ));
+            InstallProviderOutcome {
+                exit_code: 1,
+                stdout: vec![render_status(&status)],
+                stderr,
+            }
+        }
         Ok(status::ObserveAttempt::TimedOut) => {
             stderr.push(solstone_core_cli_copy::display_for(crate::host_locale(), "journal.cli.host.install.provider.observe.existing.with.timed.out.observing.provider.install", [("provider", &provider)]));
             InstallProviderOutcome {
@@ -1405,6 +1434,13 @@ mod tests {
 
     #[test]
     fn a_replaced_install_never_reads_as_the_watched_one_succeeding() {
+        // Use literal catalog IDs independent of the production constants so
+        // swapping or miswiring the production keys fails these checks.
+        const DIFFERENT_TARGET_ID: &str =
+            "journal.cli.host.install.provider.observe.existing.with.different.target";
+        const TARGET_ABSENT_ID: &str =
+            "journal.cli.host.install.provider.observe.existing.with.target.absent";
+
         fn begin(journal: &Path, provider: &str, target: &str) -> status::InstallStatus {
             status::begin_or_replace(
                 journal,
@@ -1421,94 +1457,384 @@ mod tests {
             let next = status::transition(current, state, None, None).unwrap();
             status::write_status(journal, next).unwrap();
         }
-        type Change = fn(&Path, &str);
-        let cases: [(&str, Change, u8, Option<&str>); 7] = [
+        #[derive(Clone, Copy)]
+        enum ExpectedStderr {
+            DifferentTarget,
+            TargetAbsent,
+            TerminalProgress,
+            UnreadableStatus,
+        }
+        type Change = fn(&Path, &str, &mut Option<lease::InstallLease>);
+        let cases: [(&str, Change, u8, Option<&str>, ExpectedStderr); 9] = [
             (
                 "another target downloading",
-                |journal, provider| drop(begin(journal, provider, "other")),
+                |journal, provider, _| drop(begin(journal, provider, "other")),
                 1,
                 Some("downloading"),
+                ExpectedStderr::DifferentTarget,
             ),
             (
                 "another target installed",
-                |journal, provider| end(journal, begin(journal, provider, "other"), "installed"),
+                |journal, provider, _| end(journal, begin(journal, provider, "other"), "installed"),
                 1,
                 Some("installed"),
+                ExpectedStderr::DifferentTarget,
             ),
             (
                 "another target failed",
-                |journal, provider| end(journal, begin(journal, provider, "other"), "failed"),
+                |journal, provider, _| end(journal, begin(journal, provider, "other"), "failed"),
                 1,
                 Some("failed"),
+                ExpectedStderr::DifferentTarget,
             ),
             (
                 "record removed",
-                |journal, provider| {
+                |journal, provider, _| {
                     fs::remove_file(status::status_path(journal, provider)).unwrap();
                 },
                 1,
                 Some("idle"),
+                ExpectedStderr::TargetAbsent,
+            ),
+            (
+                "present terminal refusal with no target",
+                |journal, provider, held_lease| {
+                    drop(held_lease.take());
+                    let written = status::record_terminal_refusal(
+                        journal,
+                        provider,
+                        "installer_missing",
+                        "synthetic refusal",
+                    )
+                    .unwrap();
+                    assert_eq!(written.install_state, "failed");
+                    assert_eq!(written.target_fingerprint_sha256, None);
+                    assert_eq!(written.error_code.as_deref(), Some("installer_missing"));
+                    assert_eq!(written.install_error.as_deref(), Some("synthetic refusal"));
+                },
+                1,
+                Some("failed"),
+                ExpectedStderr::TargetAbsent,
+            ),
+            (
+                "blank target fingerprint",
+                |journal, provider, _| {
+                    let written = begin(journal, provider, "   ");
+                    assert_eq!(written.target_fingerprint_sha256.as_deref(), Some("   "));
+                },
+                1,
+                Some("downloading"),
+                ExpectedStderr::TargetAbsent,
             ),
             (
                 "record unreadable",
-                |journal, provider| {
+                |journal, provider, _| {
                     fs::write(status::status_path(journal, provider), b"{").unwrap();
                 },
                 1,
                 None,
+                ExpectedStderr::UnreadableStatus,
             ),
             (
                 "same target installed by a new attempt",
-                |journal, provider| end(journal, begin(journal, provider, "watched"), "installed"),
+                |journal, provider, _| {
+                    end(journal, begin(journal, provider, "watched"), "installed");
+                },
                 0,
                 Some("installed"),
+                ExpectedStderr::TerminalProgress,
             ),
             (
                 "same target failed",
-                |journal, provider| {
+                |journal, provider, _| {
                     let current = status::read_status(journal, provider).unwrap();
                     end(journal, current, "failed");
                 },
                 1,
                 Some("failed"),
+                ExpectedStderr::TerminalProgress,
             ),
         ];
+
+        // Verify distinct non-empty catalog rendering for both providers in
+        // both host locale and compiled non-English ("de") fallback.
+        for locale in [crate::host_locale(), "de"] {
+            let local_replaced = solstone_core_cli_copy::display_for(
+                locale,
+                DIFFERENT_TARGET_ID,
+                [("provider", &"local")],
+            );
+            let parakeet_replaced = solstone_core_cli_copy::display_for(
+                locale,
+                DIFFERENT_TARGET_ID,
+                [("provider", &"parakeet")],
+            );
+            let local_absent = solstone_core_cli_copy::display_for(
+                locale,
+                TARGET_ABSENT_ID,
+                [("provider", &"local")],
+            );
+            let parakeet_absent = solstone_core_cli_copy::display_for(
+                locale,
+                TARGET_ABSENT_ID,
+                [("provider", &"parakeet")],
+            );
+            assert!(!local_replaced.is_empty(), "{locale}");
+            assert!(!parakeet_replaced.is_empty(), "{locale}");
+            assert!(!local_absent.is_empty(), "{locale}");
+            assert!(!parakeet_absent.is_empty(), "{locale}");
+            assert_ne!(local_replaced, local_absent, "{locale}");
+            assert_ne!(parakeet_replaced, parakeet_absent, "{locale}");
+            assert_ne!(local_replaced, parakeet_replaced, "{locale}");
+            assert_ne!(local_absent, parakeet_absent, "{locale}");
+        }
+
         for provider in status::PROVIDERS {
-            for (name, change, exit_code, shown) in cases {
+            let replaced_line = solstone_core_cli_copy::display_for(
+                crate::host_locale(),
+                DIFFERENT_TARGET_ID,
+                [("provider", &provider)],
+            );
+            let absent_line = solstone_core_cli_copy::display_for(
+                crate::host_locale(),
+                TARGET_ABSENT_ID,
+                [("provider", &provider)],
+            );
+            for (name, change, exit_code, expected_state, expected_stderr) in cases {
                 let root = tempfile::tempdir().unwrap();
                 let journal = root.path();
-                let _lease = lease::acquire(journal, provider).unwrap().unwrap();
-                begin(journal, provider, "watched");
+                let mut held_lease = Some(lease::acquire(journal, provider).unwrap().unwrap());
+                let initial_status = begin(journal, provider, "watched");
+                let initial_line = format!("synthetic prior stderr for {provider}");
+                let first_progress = progress_line(provider, &initial_status);
                 let record = || fs::read(status::status_path(journal, provider)).ok();
                 let mut left = None;
+                let mut expected_status = None;
                 let outcome = observe_existing_with(
                     journal,
                     provider,
                     "watched",
-                    Vec::new(),
+                    vec![initial_line.clone()],
                     Duration::ZERO,
-                    OBSERVE_TIMEOUT,
+                    Duration::from_secs(5),
                     OBSERVE_PROGRESS_INTERVAL,
-                    |_, _| {
+                    |state, stderr| {
+                        stderr.push(progress_line(provider, state));
                         if left.is_none() {
-                            change(journal, provider);
+                            change(journal, provider, &mut held_lease);
                             left = Some(record());
+                            expected_status = status::read_status(journal, provider).ok();
                         }
                     },
                 );
                 assert_eq!(outcome.exit_code, exit_code, "{provider}: {name}");
-                assert_eq!(
-                    outcome
-                        .stdout
-                        .first()
-                        .map(
-                            |line| serde_json::from_str::<Value>(line).unwrap()["install_state"]
-                                .clone()
-                        ),
-                    shown.map(Value::from),
-                    "{provider}: {name}"
-                );
                 assert_eq!(left, Some(record()), "{provider}: {name}");
+                if let Some(expected_state) = expected_state {
+                    let expected = expected_status
+                        .as_ref()
+                        .expect("expected readable status for stdout comparison");
+                    assert_eq!(expected.install_state, expected_state, "{provider}: {name}");
+                    if name == "record removed" {
+                        assert_eq!(
+                            expected,
+                            &status::idle_status(provider),
+                            "{provider}: {name}"
+                        );
+                        assert_eq!(
+                            outcome.stdout,
+                            vec![render_status(&status::idle_status(provider))],
+                            "{provider}: {name}"
+                        );
+                    } else {
+                        assert_eq!(
+                            outcome.stdout,
+                            vec![render_status(expected)],
+                            "{provider}: {name}"
+                        );
+                    }
+                    let shown_json: Value = serde_json::from_str(&outcome.stdout[0]).unwrap();
+                    assert_eq!(
+                        shown_json["install_state"], expected_state,
+                        "{provider}: {name}"
+                    );
+                } else {
+                    assert!(outcome.stdout.is_empty(), "{provider}: {name}");
+                }
+                match expected_stderr {
+                    ExpectedStderr::DifferentTarget => {
+                        assert_eq!(
+                            outcome.stderr,
+                            vec![initial_line, first_progress, replaced_line.clone()],
+                            "{provider}: {name}"
+                        );
+                    }
+                    ExpectedStderr::TargetAbsent => {
+                        if name == "present terminal refusal with no target" {
+                            assert!(
+                                left.as_ref().unwrap().is_some(),
+                                "{provider}: refusal file must stay present on disk"
+                            );
+                        }
+                        assert_eq!(
+                            outcome.stderr,
+                            vec![initial_line, first_progress, absent_line.clone()],
+                            "{provider}: {name}"
+                        );
+                    }
+                    ExpectedStderr::TerminalProgress => {
+                        let expected = expected_status.as_ref().unwrap();
+                        assert_eq!(
+                            outcome.stderr,
+                            vec![
+                                initial_line,
+                                first_progress,
+                                progress_line(provider, expected),
+                            ],
+                            "{provider}: {name}"
+                        );
+                        assert!(
+                            !outcome.stderr.contains(&replaced_line),
+                            "{provider}: {name}"
+                        );
+                        assert!(!outcome.stderr.contains(&absent_line), "{provider}: {name}");
+                    }
+                    ExpectedStderr::UnreadableStatus => {
+                        assert_eq!(outcome.stderr.len(), 3, "{provider}: {name}");
+                        assert_eq!(outcome.stderr[0], initial_line, "{provider}: {name}");
+                        assert_eq!(outcome.stderr[1], first_progress, "{provider}: {name}");
+                        assert_ne!(outcome.stderr[2], replaced_line, "{provider}: {name}");
+                        assert_ne!(outcome.stderr[2], absent_line, "{provider}: {name}");
+                        let unreadable_error = status::read_status(journal, provider).unwrap_err();
+                        let expected_err_line = solstone_core_cli_copy::display_for(
+                            crate::host_locale(),
+                            "journal.cli.host.install.provider.unavailable.status.error.could.not.read.persisted.provider",
+                            [
+                                ("provider", &provider),
+                                (
+                                    "error",
+                                    &unreadable_error.into_detail().render(crate::host_locale()),
+                                ),
+                            ],
+                        );
+                        assert_eq!(outcome.stderr[2], expected_err_line, "{provider}: {name}");
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn observe_existing_preserves_timeout_and_early_mismatch_for_both_providers() {
+        const DIFFERENT_TARGET_ID: &str =
+            "journal.cli.host.install.provider.observe.existing.with.different.target";
+        const TARGET_ABSENT_ID: &str =
+            "journal.cli.host.install.provider.observe.existing.with.target.absent";
+        const TIMED_OUT_ID: &str = "journal.cli.host.install.provider.observe.existing.with.timed.out.observing.provider.install";
+        const ALREADY_RUNNING_ID: &str = "journal.cli.host.install.provider.observe.existing.with.provider.install.already.running.for";
+
+        for provider in status::PROVIDERS {
+            let replaced_line = solstone_core_cli_copy::display_for(
+                crate::host_locale(),
+                DIFFERENT_TARGET_ID,
+                [("provider", &provider)],
+            );
+            let absent_line = solstone_core_cli_copy::display_for(
+                crate::host_locale(),
+                TARGET_ABSENT_ID,
+                [("provider", &provider)],
+            );
+            let timed_out_line = solstone_core_cli_copy::display_for(
+                crate::host_locale(),
+                TIMED_OUT_ID,
+                [("provider", &provider)],
+            );
+            let already_running_line = solstone_core_cli_copy::display_for(
+                crate::host_locale(),
+                ALREADY_RUNNING_ID,
+                [("provider", &provider)],
+            );
+
+            // Timeout preserves empty stdout and existing timeout stderr line.
+            let timeout_root = tempfile::tempdir().unwrap();
+            let _lease = lease::acquire(timeout_root.path(), provider)
+                .unwrap()
+                .unwrap();
+            let mut in_flight = status::idle_status(provider);
+            in_flight.target_fingerprint_sha256 = Some("watched".to_owned());
+            let in_flight = status::transition(in_flight, "resolving", None, None).unwrap();
+            status::write_status(timeout_root.path(), in_flight.clone()).unwrap();
+            let initial_line = format!("synthetic prior stderr for {provider}");
+            let timed_out = observe_existing_with(
+                timeout_root.path(),
+                provider,
+                "watched",
+                vec![initial_line.clone()],
+                Duration::ZERO,
+                Duration::ZERO,
+                OBSERVE_PROGRESS_INTERVAL,
+                |state, stderr| stderr.push(progress_line(provider, state)),
+            );
+            assert_eq!(timed_out.exit_code, 1, "{provider}: timeout");
+            assert!(timed_out.stdout.is_empty(), "{provider}: timeout");
+            assert_eq!(
+                timed_out.stderr,
+                vec![
+                    initial_line.clone(),
+                    progress_line(provider, &in_flight),
+                    timed_out_line,
+                ],
+                "{provider}: timeout"
+            );
+            assert!(!timed_out.stderr.contains(&replaced_line));
+            assert!(!timed_out.stderr.contains(&absent_line));
+
+            // Early mismatch before observe_attempt starts (wrong target in flight,
+            // and terminal status for the watched target).
+            for (label, state_name, fp) in [
+                ("in-flight different target", "downloading", Some("other")),
+                (
+                    "already installed watched target",
+                    "installed",
+                    Some("watched"),
+                ),
+                ("missing record idle", "idle", None),
+            ] {
+                let mismatch_root = tempfile::tempdir().unwrap();
+                if let Some(target) = fp {
+                    let begun = status::begin_or_replace(
+                        mismatch_root.path(),
+                        provider,
+                        "{}".into(),
+                        target.into(),
+                        None,
+                        "downloading",
+                        None,
+                    )
+                    .unwrap();
+                    if state_name != "downloading" {
+                        let done = status::transition(begun, state_name, None, None).unwrap();
+                        status::write_status(mismatch_root.path(), done).unwrap();
+                    }
+                }
+                let outcome = observe_existing_with(
+                    mismatch_root.path(),
+                    provider,
+                    "watched",
+                    vec![initial_line.clone()],
+                    Duration::ZERO,
+                    OBSERVE_TIMEOUT,
+                    OBSERVE_PROGRESS_INTERVAL,
+                    |_, _| panic!("early mismatch must return before observe_attempt"),
+                );
+                assert_eq!(outcome.exit_code, 1, "{provider}: {label}");
+                assert!(outcome.stdout.is_empty(), "{provider}: {label}");
+                assert_eq!(
+                    outcome.stderr,
+                    vec![initial_line.clone(), already_running_line.clone()],
+                    "{provider}: {label}"
+                );
+                assert!(!outcome.stderr.contains(&replaced_line));
+                assert!(!outcome.stderr.contains(&absent_line));
             }
         }
     }

@@ -129,6 +129,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on linux, `solstone journal doctor` no longer reports your running journal as another writer when the computer's clock jumps.
 - `solstone journal facet doctor --retire` no longer retires a facet into another one while the facet you're retiring is still in the trash, or when the trash can't be read. before, doing that stopped you from recovering the facet from the trash.
 - `solstone journal facet doctor --fix` now repairs a damaged record of past facet names all at once, leaving its last good copy untouched and stopping without changing the record if that copy can't be read. before, a repair that stopped partway could overwrite the last good copy with a partial list.
+- in the terminal, when `solstone journal install-provider` was waiting for an install already running and another install for different files replaced it, or the install status no longer identified it, the command printed the current status and exited with an error. it now explains why and says the first install's result is unknown.
 
 ## [2.0.122] - 2026-12-26
 

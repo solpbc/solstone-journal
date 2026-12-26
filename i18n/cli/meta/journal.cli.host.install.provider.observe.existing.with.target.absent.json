@@ -1,0 +1,21 @@
+{
+  "description": "Stderr notice when an in-progress provider install can no longer be followed because the current status has no target.",
+  "context": "Printed on stderr by 'solstone journal install-provider' right before exiting with code 1 when the provider's current install status no longer carries a target, so the install this command was waiting for can no longer be matched or followed. $provider is the literal provider identifier ('local' or 'parakeet') and must stay untranslated. This fires both when the status file was removed (status is idle with no target) and when a present failed refusal with no target was written; do not claim another install replaced it and do not claim the status file was deleted or is missing. Avoid surveillance verbs.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d756f4c4b194fb6a453f94b8750caa944ce8e918b07bf29afe215c1a87f8cafd",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

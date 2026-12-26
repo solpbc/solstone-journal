@@ -1,0 +1,21 @@
+{
+  "description": "Stderr notice when an in-progress provider install is replaced by another for a different target.",
+  "context": "Printed on stderr by 'solstone journal install-provider' right before exiting with code 1 when another install of the same provider for a different target replaced the install this command was waiting for. $provider is the literal provider identifier ('local' or 'parakeet') and must stay untranslated. 'another' means another install of the same provider. 'status output' refers to the JSON status emitted on stdout (which may show installed, failed, or still in progress for the replacement). Do not imply the replacement finished or succeeded, and avoid surveillance verbs.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "provider",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "25e66de52a8925e226108c16f02eb25ceda0f3cd579e30bb79f8ec79f6061795",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -10401,7 +10401,11 @@ journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $lin
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = local fingerprint dispatch omitted target_fingerprint_sha256
 
+journal.cli.host.install.provider.observe.existing.with.different.target = the { $provider } install was replaced by another for a different target. the original install's result is unknown, and the status output is for the replacement.
+
 journal.cli.host.install.provider.observe.existing.with.provider.install.already.running.for = { $provider } install already running for a different target
+
+journal.cli.host.install.provider.observe.existing.with.target.absent = the { $provider } install can no longer be followed because the current status has no target. that install's result is unknown.
 
 journal.cli.host.install.provider.observe.existing.with.timed.out.observing.provider.install = timed out observing { $provider } install
 

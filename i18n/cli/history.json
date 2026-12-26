@@ -36352,9 +36352,49 @@
       "selector": null
     },
     {
+      "id": "journal.cli.host.install.provider.observe.existing.with.different.target",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e646966666572656e742e746172676574",
+      "namespace": "journal.cli.host.install.provider.observe.existing.with.different",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "provider",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.host.install.provider.observe.existing.with.provider.install.already.running.for",
       "resource": "m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e70726f76696465722e696e7374616c6c2e616c72656164792e72756e6e696e672e666f72",
       "namespace": "journal.cli.host.install.provider.observe.existing.with.provider.install.already.running",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "provider",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.host.install.provider.observe.existing.with.target.absent",
+      "resource": "m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e6f6273657276652e6578697374696e672e776974682e7461726765742e616273656e74",
+      "namespace": "journal.cli.host.install.provider.observe.existing.with.target",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
