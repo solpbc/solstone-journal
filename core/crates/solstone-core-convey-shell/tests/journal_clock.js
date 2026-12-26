@@ -386,6 +386,11 @@ if (!isReverse) {
     assert.equal(Format.clockSpan('오후 2:05', '오후 2:05'), '오후 2:05');
     assert.equal(Format.clockSpan('', '오후 2:05'), '오후 2:05');
     assert.equal(Format.clockSpan('오후 2:05', '오후 3:20 UTC+9'), '오후 2:05–오후 3:20 UTC+9');
+    assert.equal(Format.clockSpan('오후 2:05', '15:20'), '오후 2:05–15:20');
+    assert.equal(Format.clockSpan('PM 2:05', 'PM 3:20'), '오후 2:05~3:20');
+    ctx.window.JournalI18n = { ...original, locale: 'ja', formatLocale: 'ja' };
+    assert.equal(Format.clockSpan(clock('140500'), clock('152000')), '14:05–15:20');
+    assert.equal(Format.clockSpan('오후 2:05', '오후 3:20'), '오후 2:05–오후 3:20');
     ctx.window.JournalI18n = original;
   }
 

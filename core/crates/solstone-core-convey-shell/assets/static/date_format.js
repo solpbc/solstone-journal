@@ -454,10 +454,16 @@
     const last = String(end ?? '');
     if (!first || !last || first === last) return first || last;
     if (window.JournalI18n?.locale === 'ko') {
-      const korean = /^(오전|오후)\s+(\d{1,2}:\d{2}(?::\d{2})?)$/;
+      // Some Intl versions use AM/PM even in the Korean prefix position.
+      const korean = /^(오전|오후|AM|PM)\s+(\d{1,2}:\d{2}(?::\d{2})?)$/;
       const from = korean.exec(first);
       const to = korean.exec(last);
-      if (from && to) return `${first}~${from[1] === to[1] ? to[2] : last}`;
+      if (from && to) {
+        const marker = value => value === 'AM' ? '오전' : value === 'PM' ? '오후' : value;
+        const left = marker(from[1]);
+        const right = marker(to[1]);
+        return left + ' ' + from[2] + '~' + (left === right ? '' : right + ' ') + to[2];
+      }
     }
     const halfDay = /^(\d{1,2}:\d{2}(?::\d{2})?)\s([AP]M)$/i;
     const from = halfDay.exec(first);
