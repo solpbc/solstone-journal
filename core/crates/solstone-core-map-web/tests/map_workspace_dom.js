@@ -1165,6 +1165,18 @@ test('a time read on another clock carries its offset, once per range', async ()
   assert.ok(!markup.includes('UTC\u22125'), 'the journal clock is never named');
 });
 
+test('the week distinguishes a photo one day ahead from the same clock time in the journal', async () => {
+  const journalClock = { zone: () => 'Pacific/Pago_Pago', today: () => '20261001',
+    parts: () => ({ year: 2026, month: '10', day: '01', hour: '01', minute: '30' }) };
+  const taken = { utc: '2026-10-01T12:30:45Z', day: '20261002', clock: '01:30' };
+  const photo = { kind: 'visit', device: 0, arrival: taken, departure: taken, photos: [taken], segments: [] };
+  const week = { start: '20260927', days: [{ day: '20261001', devices: ['photo'], items: [photo] }] };
+  const { elements } = await run({ pathname: '/app/map/week/20261001', journalClock,
+    responses: { '/app/map/api/week/20261001': week } });
+  const text = elements['map-view-root'].querySelector('li').textContent;
+  assert.ok(text.includes('UTC+13'), text);
+});
+
 test('names are escaped, never markup', async () => {
   const { elements } = await run({ pathname: '/app/map/20261002', responses: { '/app/map/api/day/20261002': day } });
   elements['map-view-root'].querySelector('.map-fold-line').click();

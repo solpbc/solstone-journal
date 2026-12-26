@@ -1138,12 +1138,14 @@ button.map-month-row:hover { background: var(--cream); }
     if (!time || !time.utc || !time.clock || !clock || typeof clock.zone !== 'function' || !clock.zone()) return "";
     const instant = new Date(time.utc);
     const match = /^(\d{2}):(\d{2})$/.exec(String(time.clock));
-    if (!match || Number.isNaN(instant.getTime())) return "";
+    if (!match || !DAY_RE.test(time.day) || Number.isNaN(instant.getTime())) return "";
     const journal = clock.parts(instant);
-    if (`${journal.hour}:${journal.minute}` === time.clock) return "";
-    let offset = (Number(match[1]) * 60 + Number(match[2])) - (instant.getUTCHours() * 60 + instant.getUTCMinutes());
-    offset = ((offset % 1440) + 1440) % 1440;
-    if (offset > 720) offset -= 1440;
+    const sameDay = !journal.year || `${journal.year}${journal.month}${journal.day}` === time.day;
+    if (sameDay && `${journal.hour}:${journal.minute}` === time.clock) return "";
+    // UTC+13 and UTC−11 have the same clock face on different dates.
+    const local = Date.UTC(Number(time.day.slice(0, 4)), Number(time.day.slice(4, 6)) - 1,
+      Number(time.day.slice(6, 8)), Number(match[1]), Number(match[2]));
+    const offset = local / 60000 - Math.floor(instant.getTime() / 60000);
     const size = Math.abs(offset);
     const minutes = size % 60 ? `:${String(size % 60).padStart(2, "0")}` : "";
     return `UTC${offset < 0 ? "\u2212" : "+"}${Math.floor(size / 60)}${minutes}`;
