@@ -3952,13 +3952,15 @@ fn finalize_host_snapshot(
                 Some(dir) => {
                     let status = probe.inspect_component_status(desc, Some(cache_root));
                     match status {
-                        SpeechComponentStatus::Verified(_) => {
-                            match probe.verify_runtime_for_family(desc, dir) {
-                                Ok(verified) => {
+                        SpeechComponentStatus::Verified(ref verified) => {
+                            match NativeSpeechRuntimeProbe::verify_generation_for_verified_component(
+                                verified, dir,
+                            ) {
+                                Ok(()) => {
                                     apply_component_transfer_and_disk(
                                         &mut snap.transfer,
                                         desc,
-                                        &SpeechComponentStatus::Verified(Box::new(verified)),
+                                        &status,
                                         true,
                                     );
                                 }
@@ -4682,6 +4684,445 @@ mod tests {
                 "case {idx}: corrupt journal.json must never be overwritten"
             );
         }
+    }
+
+    struct UnitMissingPlanInstaller;
+    impl crate::speech_routing::native_runtime::HostSpeechComponentInstaller
+        for UnitMissingPlanInstaller
+    {
+        fn inspect_missing(
+            &self,
+            pin: &crate::speech_routing::native_runtime::SpeechComponentPin,
+            _data_root: &Path,
+        ) -> crate::speech_routing::native_runtime::ComponentMissingPlan {
+            crate::speech_routing::native_runtime::ComponentMissingPlan {
+                resumable_bytes: 0,
+                disk_required_bytes: pin.estimated_disk_required_bytes(0),
+            }
+        }
+        fn ensure_installed(&self, _request: ComponentInstallRequest) -> ComponentInstallOutcome {
+            ComponentInstallOutcome::Failed("unexpected_unit_install")
+        }
+    }
+
+    fn seed_unit_sealed_pack(
+        paths: &sp::SpeechPackPaths,
+        scopes: &[&sp::JournalScope],
+    ) -> (sp::SpeechPackCatalog, PathBuf) {
+        let members = [
+            ("weights.bin", "weights", b"synthetic-weights".as_slice()),
+            ("te.onnx", "model_graph", b"synthetic-te".as_slice()),
+            ("hi.onnx", "model_graph", b"synthetic-hi".as_slice()),
+            ("tokens.txt", "tokenizer", b"0 <blk>\n".as_slice()),
+            ("NOTICE.txt", "notice", b"notice\n".as_slice()),
+        ];
+        let mut toml = String::from(
+            "schema = 1\nunit = \"speech-pack-indic-600m-ext2\"\nfamily_id = \"indic-600m-ext2\"\nrevision = \"r1\"\nupstream_repo = \"example/indic\"\nupstream_revision = \"rev-unit\"\nadapter = \"sherpa-nemo-ctc-v1\"\nhelper_protocol = \"speech-worker-v1\"\nsample_rate_hz = 16000\nmax_window_samples = 240000\nexpected_vocab_size = 5633\nexpected_subsampling_factor = 8\n\n[[profiles]]\nprofile_id = \"indic-600m-ext2-r1-te\"\nlanguage_tag = \"te\"\ngraph_member = \"te.onnx\"\n\n[[profiles]]\nprofile_id = \"indic-600m-ext2-r1-hi\"\nlanguage_tag = \"hi\"\ngraph_member = \"hi.onnx\"\n",
+        );
+        for (name, role, bytes) in members {
+            toml.push_str(&format!(
+                "\n[[members]]\nfilename = \"{name}\"\nrole = \"{role}\"\norigin_key = \"assets/speech-pack-indic-600m-ext2/r1/{name}\"\nsize_bytes = {}\nsha256 = \"{}\"\n",
+                bytes.len(),
+                wire::sha256_hex(bytes)
+            ));
+        }
+        let desc = sp::FamilyDescriptor::from_toml_str(&toml).expect("valid descriptor");
+        let pack_catalog = sp::SpeechPackCatalog::from_families(vec![desc.clone()]).expect("cat");
+        let gen_inv = desc.to_artifact_generation().expect("artifact generation");
+        let gen_dir = gen_inv.directory(&paths.generations_root());
+        fs::create_dir_all(&gen_dir).expect("create gen dir");
+        for (name, _, bytes) in members {
+            fs::write(gen_dir.join(name), bytes).expect("write member");
+        }
+        fs::write(
+            gen_dir.join(".generation.json"),
+            serde_json::to_vec(&gen_inv).expect("gen json"),
+        )
+        .expect("write .generation.json");
+
+        fs::create_dir_all(&paths.state_root).expect("create state_root");
+        let pub_ref = sp::PublishedGenerationRef::from_descriptor(&desc, 1).expect("pub ref");
+        let mut st = sp::RegistryState::default();
+        for scope in scopes {
+            let j = st.journal_mut(scope);
+            for (tag, profile) in [
+                ("te", sp::INDIC_600M_EXT2_R1_TE_PROFILE_ID),
+                ("hi", sp::INDIC_600M_EXT2_R1_HI_PROFILE_ID),
+            ] {
+                j.claims.insert(
+                    tag.to_owned(),
+                    sp::LanguageClaim {
+                        family_id: desc.family_id.clone(),
+                        profile_id: profile.to_owned(),
+                        desired: true,
+                        pending_target_digest: None,
+                        operation_epoch: 1,
+                        pending_allow_metered_once: false,
+                        claim_epoch: 1,
+                        activated_generation_digest: Some(pub_ref.descriptor_digest.clone()),
+                        pending_rollback_activation: None,
+                    },
+                );
+            }
+            j.families.insert(
+                desc.family_id.clone(),
+                sp::JournalFamilyRecord {
+                    active: Some(pub_ref.clone()),
+                    published_epoch: 1,
+                    notified_epoch: 1,
+                    ..Default::default()
+                },
+            );
+        }
+        fs::write(
+            paths.state_file(),
+            serde_json::to_vec_pretty(&st).expect("state json"),
+        )
+        .expect("write state");
+        (pack_catalog, gen_dir)
+    }
+
+    #[test]
+    fn single_helper_verification_per_language_across_reads_failures_aliases_and_replacement() {
+        let Some(target) = crate::speech_routing::host_speech_component_target() else {
+            return;
+        };
+        let tmp = TempDir::new().expect("tempdir");
+        let data_root = tmp.path().join("data");
+        let cache_root = tmp.path().join("cache");
+        let state_root = data_root.join("speech-packs");
+        let journal_a = tmp.path().join("journal-a");
+        let journal_b = tmp.path().join("journal-b");
+        let cfg_te_str = r#"{"transcribe":{"language":"te"}}"#;
+        setup_journal(&journal_a, Some(cfg_te_str));
+        setup_journal(&journal_b, Some(cfg_te_str));
+
+        let paths = sp::SpeechPackPaths::new(cache_root, state_root.clone());
+        let scope_a = sp::JournalScope::from_journal_path("inst-u", &journal_a).expect("scope a");
+        let scope_b = sp::JournalScope::from_journal_path("inst-u", &journal_b).expect("scope b");
+        let (pack_catalog, gen_dir) = seed_unit_sealed_pack(&paths, &[&scope_a, &scope_b]);
+
+        let (pin, comp_dir) = crate::speech_routing::native_runtime::tests::write_test_component(
+            &data_root,
+            target,
+            vec![wire::AdapterKind::SherpaNemoCtcV1],
+            Some(8_192),
+        );
+        let probe = Arc::new(NativeSpeechRuntimeProbe::with_pin(
+            data_root.clone(),
+            pin.clone(),
+        ));
+        let make_svc = |journal: &Path,
+                        scope: sp::JournalScope,
+                        rt_probe: Arc<NativeSpeechRuntimeProbe>,
+                        pack_paths: sp::SpeechPackPaths| {
+            let mut cfg = sp::HostSpeechPackConfig::new(pack_paths, scope, pack_catalog.clone());
+            cfg.headroom_bytes = 0;
+            LiveHostSpeechPackService::with_config_and_runtime_probe(
+                journal.to_path_buf(),
+                test_pilot_catalog(),
+                HostedSpeechCapabilities::production_default(),
+                Arc::new(SpeechWakeCoordinator::new()),
+                Arc::new(RecordingWakeSink::new(false)),
+                cfg,
+                Some(rt_probe),
+                false,
+            )
+        };
+        let svc_a = make_svc(
+            &journal_a,
+            scope_a.clone(),
+            Arc::clone(&probe),
+            paths.clone(),
+        );
+        let svc_b = make_svc(&journal_b, scope_b, Arc::clone(&probe), paths.clone());
+
+        let te = te_demand();
+        let caps = HostedSpeechCapabilities::production_default();
+        let te_catalog = test_pilot_catalog();
+        let dual_catalog = te_catalog.clone().with_language_release_state(
+            "hi",
+            solstone_core_journal_config::speech_language::ReleaseOfferState::LocalPilot,
+        );
+        let cfg_te: Map<String, Value> = serde_json::from_str(cfg_te_str).unwrap();
+
+        // 1. Single helper verify per language across probe, Settings (1 for te, 2 for te+hi),
+        //    Health/Home, Thinking, and second journal.
+        let b = probe.installed_verification_count();
+        let snap = svc_a.probe(&te);
+        assert_eq!(snap.state, HostPackReadinessState::Ready);
+        assert_eq!(snap.transfer.runtime_bytes, Some(0));
+        assert!(snap.transfer.total_bytes_complete);
+        assert_eq!(probe.installed_verification_count() - b, 1);
+
+        let b = probe.installed_verification_count();
+        let proj = crate::speech_routing::read_settings_speech_projections(
+            &journal_a,
+            Some(&cfg_te),
+            &te_catalog,
+            svc_a.as_ref(),
+            &caps,
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+        );
+        assert_eq!(proj.speech_language.unwrap()["readiness"]["state"], "ready");
+        assert_eq!(proj.speech_packs.unwrap()["packs"][0]["state"], "ready");
+        assert_eq!(probe.installed_verification_count() - b, 1);
+
+        let b = probe.installed_verification_count();
+        let _ = crate::speech_routing::read_settings_speech_projections(
+            &journal_a,
+            Some(&cfg_te),
+            &dual_catalog,
+            svc_a.as_ref(),
+            &caps,
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+        );
+        assert_eq!(probe.installed_verification_count() - b, 2);
+
+        let b = probe.installed_verification_count();
+        assert_eq!(
+            crate::speech_routing::read_speech_packs_projection(
+                &journal_a,
+                Some(&cfg_te),
+                &te_catalog,
+                svc_a.as_ref(),
+                &caps,
+                std::env::consts::OS,
+                std::env::consts::ARCH,
+            )["items"][0]["state"],
+            "ready"
+        );
+        assert_eq!(probe.installed_verification_count() - b, 1);
+
+        let b = probe.installed_verification_count();
+        let th = crate::speech_routing::read_thinking_speech_fallback(
+            &cfg_te,
+            &te_catalog,
+            svc_a.as_ref(),
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+        );
+        assert!(th.local_speech_available && th.local_speech_usable_now);
+        assert_eq!(probe.installed_verification_count() - b, 1);
+
+        let b = probe.installed_verification_count();
+        assert_eq!(svc_b.probe(&te).state, HostPackReadinessState::Ready);
+        assert_eq!(probe.installed_verification_count() - b, 1);
+
+        // 2. Preserve upgrade-over-predecessor (+1) and Step-1 active progress (+0).
+        let mut upg = snap.clone();
+        upg.predecessor_usable = true;
+        upg.rollback_available = true;
+        upg.update_status = PackUpdateStatus::Failed;
+        upg.upgrade_error_code = Some("network_timeout".to_owned());
+        let b = probe.installed_verification_count();
+        let upg_out = finalize_host_snapshot(
+            svc_a.manager(),
+            svc_a.scope(),
+            None,
+            Some(probe.as_ref()),
+            None,
+            &te,
+            &JournalSpeechPackPolicy::default(),
+            upg,
+        );
+        assert_eq!(probe.installed_verification_count() - b, 1);
+        assert!(upg_out.predecessor_usable && upg_out.rollback_available);
+        assert_eq!(upg_out.update_status, PackUpdateStatus::Failed);
+
+        let jobs = ComponentJobCoordinator::default();
+        jobs.insert_active(
+            te.family_id.clone(),
+            te.language_tag.clone(),
+            ActiveComponentJob {
+                operation_id: "op-unit-1".to_owned(),
+                operation_epoch: 1,
+                claim_epoch: 1,
+                explicit_install: true,
+                repair_corrupt: false,
+                cancel: Arc::new(AtomicBool::new(false)),
+                progress: Arc::new(Mutex::new(ComponentInstallProgress {
+                    phase: ComponentInstallPhase::Downloading,
+                    bytes_downloaded: 2_048,
+                    archive_bytes: Some(8_192),
+                    resumed_bytes: 1_024,
+                })),
+            },
+        );
+        let b = probe.installed_verification_count();
+        let prog_out = finalize_host_snapshot(
+            svc_a.manager(),
+            svc_a.scope(),
+            None,
+            Some(probe.as_ref()),
+            Some(&jobs),
+            &te,
+            &JournalSpeechPackPolicy::default(),
+            snap.clone(),
+        );
+        assert_eq!(probe.installed_verification_count() - b, 0);
+        assert_eq!(prog_out.state, HostPackReadinessState::Downloading);
+        assert_eq!(prog_out.transfer.bytes_received, Some(2_048));
+
+        // 3. Bad/missing generation dir, directory alias/overlap, and cache_root overlap.
+        let with_gen = |path: PathBuf| {
+            let mut s = snap.clone();
+            s.usable_generation.as_mut().unwrap().host_bundle_path = Some(path);
+            finalize_host_snapshot(
+                svc_a.manager(),
+                svc_a.scope(),
+                None,
+                Some(probe.as_ref()),
+                None,
+                &te,
+                &JournalSpeechPackPolicy::default(),
+                s,
+            )
+        };
+        let file_gen = tmp.path().join("file-not-dir");
+        fs::write(&file_gen, b"x").expect("write file_gen");
+        for (path, exp_state, exp_code) in [
+            (
+                tmp.path().join("missing-gen"),
+                HostPackReadinessState::FailedIntegrity,
+                "generation_dir_missing",
+            ),
+            (
+                file_gen,
+                HostPackReadinessState::FailedIntegrity,
+                "generation_dir_invalid",
+            ),
+            (
+                comp_dir.clone(),
+                HostPackReadinessState::FailedRuntime,
+                "speech_runtime_roots_overlap",
+            ),
+            (
+                comp_dir.join("notices"),
+                HostPackReadinessState::FailedRuntime,
+                "speech_runtime_roots_overlap",
+            ),
+            (
+                data_root.clone(),
+                HostPackReadinessState::FailedRuntime,
+                "speech_runtime_roots_overlap",
+            ),
+        ] {
+            let b = probe.installed_verification_count();
+            let out = with_gen(path);
+            assert_eq!(probe.installed_verification_count() - b, 1);
+            assert_eq!(out.state, exp_state);
+            assert_eq!(out.reason_code.as_deref(), Some(exp_code));
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            let sym_leaf = tmp.path().join("sym-gen-leaf");
+            symlink(&gen_dir, &sym_leaf).expect("symlink leaf");
+            assert_eq!(
+                with_gen(sym_leaf).reason_code.as_deref(),
+                Some("generation_dir_invalid")
+            );
+            let alias_parent = tmp.path().join("alias-comp-parent");
+            symlink(comp_dir.parent().expect("comp parent"), &alias_parent)
+                .expect("symlink parent");
+            let b = probe.installed_verification_count();
+            let alias_out = with_gen(alias_parent.join(comp_dir.file_name().expect("comp name")));
+            assert_eq!(probe.installed_verification_count() - b, 1);
+            assert_eq!(alias_out.state, HostPackReadinessState::FailedRuntime);
+            assert_eq!(
+                alias_out.reason_code.as_deref(),
+                Some("speech_runtime_roots_overlap")
+            );
+        }
+        let svc_overlap = make_svc(
+            &journal_a,
+            scope_a.clone(),
+            Arc::clone(&probe),
+            sp::SpeechPackPaths::new(comp_dir.clone(), state_root),
+        );
+        let ov = finalize_host_snapshot(
+            svc_overlap.manager(),
+            svc_overlap.scope(),
+            None,
+            Some(probe.as_ref()),
+            None,
+            &te,
+            &JournalSpeechPackPolicy::default(),
+            snap.clone(),
+        );
+        assert_eq!(ov.state, HostPackReadinessState::FailedRuntime);
+        assert_eq!(
+            ov.reason_code.as_deref(),
+            Some("speech_runtime_roots_overlap")
+        );
+
+        // 4. Fresh use-lease, then tamper/restore/remove on disk -> immediate next read reflects change.
+        let b = probe.installed_verification_count();
+        drop(svc_a.acquire_generation_lease(&te).expect("fresh lease"));
+        assert_eq!(probe.installed_verification_count() - b, 1);
+
+        let worker_name = if cfg!(windows) {
+            "solstone-speech-worker.exe"
+        } else {
+            "solstone-speech-worker"
+        };
+        let worker_path = comp_dir.join(worker_name);
+        let orig = fs::read(&worker_path).expect("read worker");
+        let mut bad = orig.clone();
+        bad[0] ^= 0xff;
+        fs::write(&worker_path, &bad).expect("tamper worker");
+        let b = probe.installed_verification_count();
+        assert_eq!(
+            svc_a.probe(&te).state,
+            HostPackReadinessState::FailedRuntime
+        );
+        assert_eq!(probe.installed_verification_count() - b, 1);
+        assert_eq!(
+            svc_a
+                .acquire_generation_lease(&te)
+                .expect_err("tampered lease")
+                .state,
+            HostPackReadinessState::FailedRuntime
+        );
+        fs::write(&worker_path, &orig).expect("restore worker");
+        assert_eq!(svc_a.probe(&te).state, HostPackReadinessState::Ready);
+
+        fs::remove_dir_all(&comp_dir).expect("remove comp dir");
+        assert_eq!(
+            svc_a.probe(&te).reason_code.as_deref(),
+            Some("speech_runtime_missing")
+        );
+        let probe_inst = Arc::new(
+            NativeSpeechRuntimeProbe::with_pin(data_root, pin)
+                .with_installer(Arc::new(UnitMissingPlanInstaller)),
+        );
+        let svc_inst = make_svc(&journal_a, scope_a, Arc::clone(&probe_inst), paths);
+        assert_eq!(
+            svc_inst.probe(&te).state,
+            HostPackReadinessState::NotInstalledAuto
+        );
+        let mut bad_gen = snap;
+        bad_gen.usable_generation.as_mut().unwrap().host_bundle_path =
+            Some(tmp.path().join("missing-under-eligible"));
+        let elig_bad = finalize_host_snapshot(
+            svc_inst.manager(),
+            svc_inst.scope(),
+            None,
+            Some(probe_inst.as_ref()),
+            None,
+            &te,
+            &JournalSpeechPackPolicy::default(),
+            bad_gen,
+        );
+        assert_eq!(elig_bad.state, HostPackReadinessState::FailedIntegrity);
+        assert_eq!(
+            elig_bad.reason_code.as_deref(),
+            Some("generation_dir_missing")
+        );
+        let _ = gen_dir;
     }
 
     #[cfg(all(test, feature = "full-tests"))]

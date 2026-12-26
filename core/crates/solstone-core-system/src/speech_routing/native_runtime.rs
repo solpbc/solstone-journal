@@ -16,6 +16,8 @@ use std::io::{self, Read};
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
+#[cfg(test)]
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use solstone_core_assets::{RuntimeFetchHandle, RuntimeFetchQuery, mint_runtime_fetch};
 use solstone_core_speech_component as comp;
@@ -896,6 +898,8 @@ pub struct NativeSpeechRuntimeProbe {
     data_root: Option<PathBuf>,
     pins: SpeechComponentPins,
     installer: Option<Arc<dyn HostSpeechComponentInstaller>>,
+    #[cfg(test)]
+    installed_verifications: Arc<AtomicUsize>,
 }
 
 impl fmt::Debug for NativeSpeechRuntimeProbe {
@@ -918,6 +922,8 @@ impl NativeSpeechRuntimeProbe {
             data_root,
             pins: SpeechComponentPins::production(),
             installer: Some(Arc::new(SpeechComponentInstallerAdapter::new())),
+            #[cfg(test)]
+            installed_verifications: Arc::new(AtomicUsize::new(0)),
         }
     }
 
@@ -928,6 +934,8 @@ impl NativeSpeechRuntimeProbe {
             data_root,
             pins: SpeechComponentPins::default(),
             installer: None,
+            #[cfg(test)]
+            installed_verifications: Arc::new(AtomicUsize::new(0)),
         }
     }
 
@@ -938,6 +946,8 @@ impl NativeSpeechRuntimeProbe {
             data_root: Some(data_root),
             pins: SpeechComponentPins::fixed(pin),
             installer: None,
+            #[cfg(test)]
+            installed_verifications: Arc::new(AtomicUsize::new(0)),
         }
     }
 
@@ -966,6 +976,11 @@ impl NativeSpeechRuntimeProbe {
     #[must_use]
     pub fn installer(&self) -> Option<&Arc<dyn HostSpeechComponentInstaller>> {
         self.installer.as_ref()
+    }
+
+    #[cfg(test)]
+    pub(super) fn installed_verification_count(&self) -> usize {
+        self.installed_verifications.load(Ordering::Acquire)
     }
 
     /// Read-only four-state inspection (`0` writes, `0` directory creation, `0` network I/O).
@@ -1040,24 +1055,28 @@ impl NativeSpeechRuntimeProbe {
                 code: "speech_runtime_component_invalid",
                 repairable: true,
             },
-            Ok(_) => match pin.verify_installed_at(data_root) {
-                Ok(verified) => {
-                    if let Some(cache) = cache_root
-                        && cache.exists()
-                        && wire::verify_disjoint_roots(&verified.root, cache).is_err()
-                    {
-                        return SpeechComponentStatus::IntegrityFailed {
-                            code: "speech_runtime_roots_overlap",
-                            repairable: false,
-                        };
+            Ok(_) => {
+                #[cfg(test)]
+                self.installed_verifications.fetch_add(1, Ordering::AcqRel);
+                match pin.verify_installed_at(data_root) {
+                    Ok(verified) => {
+                        if let Some(cache) = cache_root
+                            && cache.exists()
+                            && wire::verify_disjoint_roots(&verified.root, cache).is_err()
+                        {
+                            return SpeechComponentStatus::IntegrityFailed {
+                                code: "speech_runtime_roots_overlap",
+                                repairable: false,
+                            };
+                        }
+                        SpeechComponentStatus::Verified(Box::new(verified))
                     }
-                    SpeechComponentStatus::Verified(Box::new(verified))
+                    Err(code) => SpeechComponentStatus::IntegrityFailed {
+                        code,
+                        repairable: is_repairable_component_integrity_code(code),
+                    },
                 }
-                Err(code) => SpeechComponentStatus::IntegrityFailed {
-                    code,
-                    repairable: is_repairable_component_integrity_code(code),
-                },
-            },
+            }
         }
     }
 
@@ -1091,6 +1110,19 @@ impl NativeSpeechRuntimeProbe {
         Ok(())
     }
 
+    /// Verify `generation_dir` exists as a plain non-symlink directory strictly disjoint from
+    /// an already-verified executable component root (`verified.root`).
+    pub(super) fn verify_generation_for_verified_component(
+        verified: &wire::VerifiedComponent,
+        generation_dir: &Path,
+    ) -> Result<(), SpeechRuntimeVerifyError> {
+        Self::verify_generation_dir_only(generation_dir)?;
+        wire::verify_disjoint_roots(&verified.root, generation_dir).map_err(|_| {
+            SpeechRuntimeVerifyError::RuntimeInvalid("speech_runtime_roots_overlap")
+        })?;
+        Ok(())
+    }
+
     /// Verify the installed component FIRST, then verify `generation_dir` exists as a plain
     /// non-symlink directory disjoint from the executable component root.
     pub fn verify_runtime_for_family(
@@ -1101,10 +1133,7 @@ impl NativeSpeechRuntimeProbe {
         let verified = self
             .verify_component_for_descriptor(descriptor, None)
             .map_err(SpeechRuntimeVerifyError::RuntimeInvalid)?;
-        Self::verify_generation_dir_only(generation_dir)?;
-        wire::verify_disjoint_roots(&verified.root, generation_dir).map_err(|_| {
-            SpeechRuntimeVerifyError::RuntimeInvalid("speech_runtime_roots_overlap")
-        })?;
+        Self::verify_generation_for_verified_component(&verified, generation_dir)?;
         Ok(verified)
     }
 
@@ -1313,7 +1342,7 @@ pub(super) mod tests {
         model
     }
 
-    fn write_test_component(
+    pub(in crate::speech_routing) fn write_test_component(
         data_root: &Path,
         target: &str,
         adapters: Vec<wire::AdapterKind>,
@@ -2386,6 +2415,83 @@ sha256 = "{}"
         assert_eq!(
             v2_probe.verify_staged(&desc_bd, &staged_bd),
             Err("staged_onnx_graph_rejected".to_owned())
+        );
+    }
+
+    #[test]
+    fn verify_generation_helper_reuses_verified_component_and_preserves_standalone_checks() {
+        let Some(target) = host_speech_component_target() else {
+            return;
+        };
+        let tmp = TempDir::new().expect("tempdir");
+        let data_root = tmp.path().join("data");
+        let cache_root = tmp.path().join("cache");
+        let staged_dir = tmp.path().join("staged");
+        let weights = vec![9u8; 512];
+        let onnx = build_minimal_onnx("", "weights.bin", 0, 256, 5633, 8);
+        let desc = build_staged_pack(&staged_dir, &onnx, &weights);
+
+        let (pin, comp_dir) = write_test_component(
+            &data_root,
+            target,
+            vec![wire::AdapterKind::SherpaNemoCtcV1],
+            Some(4_096),
+        );
+        let probe = NativeSpeechRuntimeProbe::with_pin(data_root, pin);
+
+        let before = probe.installed_verification_count();
+        let SpeechComponentStatus::Verified(verified) =
+            probe.inspect_component_status(&desc, Some(&cache_root))
+        else {
+            panic!("expected Verified");
+        };
+        assert_eq!(probe.installed_verification_count() - before, 1);
+
+        // Reusing Verified performs 0 extra helper hashes while preserving generation & disjoint checks.
+        let missing_gen = tmp.path().join("missing-gen");
+        NativeSpeechRuntimeProbe::verify_generation_for_verified_component(&verified, &staged_dir)
+            .expect("valid disjoint generation dir");
+        assert_eq!(
+            NativeSpeechRuntimeProbe::verify_generation_for_verified_component(
+                &verified,
+                &missing_gen,
+            ),
+            Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(
+                "generation_dir_missing"
+            ))
+        );
+        assert_eq!(
+            NativeSpeechRuntimeProbe::verify_generation_for_verified_component(
+                &verified, &comp_dir,
+            ),
+            Err(SpeechRuntimeVerifyError::RuntimeInvalid(
+                "speech_runtime_roots_overlap"
+            ))
+        );
+        assert_eq!(probe.installed_verification_count() - before, 1);
+
+        // Standalone verify_runtime_for_family still verifies helper independently (+1 each).
+        assert!(probe.verify_runtime_for_family(&desc, &staged_dir).is_ok());
+        assert_eq!(
+            probe.verify_runtime_for_family(&desc, &missing_gen),
+            Err(SpeechRuntimeVerifyError::GenerationMissingOrInvalid(
+                "generation_dir_missing"
+            ))
+        );
+        assert_eq!(
+            probe.verify_runtime_for_family(&desc, &comp_dir),
+            Err(SpeechRuntimeVerifyError::RuntimeInvalid(
+                "speech_runtime_roots_overlap"
+            ))
+        );
+        assert_eq!(probe.installed_verification_count() - before, 4);
+
+        fs::remove_dir_all(&comp_dir).expect("remove comp dir");
+        assert_eq!(
+            probe.verify_runtime_for_family(&desc, &staged_dir),
+            Err(SpeechRuntimeVerifyError::RuntimeInvalid(
+                "speech_runtime_missing"
+            ))
         );
     }
 }

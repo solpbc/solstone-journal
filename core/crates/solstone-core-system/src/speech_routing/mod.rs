@@ -1055,6 +1055,7 @@ pub fn read_settings_speech_projections(
         active_lane
     };
 
+    let mut selected_raw_probe: Option<(PackDemand, HostPackSnapshot)> = None;
     let (
         effective_tag,
         effective_autonym,
@@ -1111,7 +1112,9 @@ pub fn read_settings_speech_projections(
                     reason_code: None,
                 }
             } else if let Some(demand) = pack_demand_for_language(catalog, tag) {
-                apply_portable_policy_to_snapshot(tag, &policy, readiness.probe(&demand))
+                let raw = readiness.probe(&demand);
+                selected_raw_probe = Some((demand, raw.clone()));
+                apply_portable_policy_to_snapshot(tag, &policy, raw)
             } else {
                 apply_portable_policy_to_snapshot(
                     tag,
@@ -1211,9 +1214,13 @@ pub fn read_settings_speech_projections(
         let waiting = waiting_counts.get(tag).copied().unwrap_or(0);
         let suppressed = policy.is_suppressed(tag);
         let raw_snap = if offered || waiting > 0 || suppressed {
-            pack_demand_for_language(catalog, tag)
-                .map(|d| readiness.probe(&d))
-                .unwrap_or_else(|| HostPackSnapshot::dark_unsupported(avail.model_bytes))
+            match pack_demand_for_language(catalog, tag) {
+                Some(d) => match &selected_raw_probe {
+                    Some((probed_demand, probed_raw)) if probed_demand == &d => probed_raw.clone(),
+                    _ => readiness.probe(&d),
+                },
+                None => HostPackSnapshot::dark_unsupported(avail.model_bytes),
+            }
         } else {
             continue;
         };
@@ -1627,6 +1634,8 @@ mod tests {
 
     struct TestReadiness {
         snapshot: Mutex<HostPackSnapshot>,
+        per_language: Mutex<BTreeMap<String, HostPackSnapshot>>,
+        probe_calls: Mutex<Vec<PackDemand>>,
         ensure_calls: Mutex<Vec<(PackDemand, String)>>,
         active_claimants: Mutex<BTreeMap<PackDemand, BTreeSet<String>>>,
         lease_drops: Arc<Mutex<usize>>,
@@ -1669,6 +1678,8 @@ mod tests {
         fn new(snapshot: HostPackSnapshot) -> Self {
             Self {
                 snapshot: Mutex::new(snapshot),
+                per_language: Mutex::new(BTreeMap::new()),
+                probe_calls: Mutex::new(Vec::new()),
                 ensure_calls: Mutex::new(Vec::new()),
                 active_claimants: Mutex::new(BTreeMap::new()),
                 lease_drops: Arc::new(Mutex::new(0)),
@@ -1676,6 +1687,15 @@ mod tests {
         }
         fn set_snapshot(&self, snapshot: HostPackSnapshot) {
             *self.snapshot.lock().unwrap() = snapshot;
+        }
+        fn set_language_snapshot(&self, tag: &str, snapshot: HostPackSnapshot) {
+            self.per_language
+                .lock()
+                .unwrap()
+                .insert(tag.to_owned(), snapshot);
+        }
+        fn take_probe_calls(&self) -> Vec<PackDemand> {
+            std::mem::take(&mut *self.probe_calls.lock().unwrap())
         }
         fn active_count(&self, demand: &PackDemand) -> usize {
             self.active_claimants
@@ -1694,7 +1714,11 @@ mod tests {
     }
 
     impl HostSpeechReadiness for TestReadiness {
-        fn probe(&self, _demand: &PackDemand) -> HostPackSnapshot {
+        fn probe(&self, demand: &PackDemand) -> HostPackSnapshot {
+            self.probe_calls.lock().unwrap().push(demand.clone());
+            if let Some(snap) = self.per_language.lock().unwrap().get(&demand.language_tag) {
+                return snap.clone();
+            }
             self.snapshot.lock().unwrap().clone()
         }
         fn ensure_demand(&self, demand: &PackDemand, claimant_id: &str) -> HostPackSnapshot {
@@ -3904,5 +3928,121 @@ mod tests {
         assert_eq!(te_other_j["shared_with_other_languages"], false);
         assert_eq!(te_other_j["shared_with_other_journals"], true);
         assert_eq!(te_other_j["reclaimable_bytes"], 0);
+    }
+
+    #[test]
+    fn settings_projections_probe_selected_demand_once_and_keep_tags_policy_and_freshness_separate()
+    {
+        let tmp = tempfile::tempdir().unwrap();
+        let caps = HostedSpeechCapabilities::production_default();
+        let mut te_ready = HostPackSnapshot::ready(
+            InstalledPackGeneration {
+                generation_id: "gen-te-r1".to_owned(),
+                family_id: INDIC_600M_EXT2_FAMILY_ID.to_owned(),
+                profile_id: INDIC_600M_EXT2_TE_PROFILE_ID.to_owned(),
+                host_bundle_path: Some(PathBuf::from("/fake/gen-te-r1")),
+                revision: Some("r1".to_owned()),
+                verified_members: Vec::new(),
+            },
+            PackTransferEstimate::complete(
+                INDIC_600M_EXT2_MODEL_BYTES,
+                0,
+                0,
+                0,
+                None,
+                Some(INDIC_600M_EXT2_MODEL_BYTES),
+            ),
+        );
+        te_ready.metered_connection = MeteredConnectionState::Metered;
+        te_ready.metered_detection_supported = true;
+        let mut hi_missing = HostPackSnapshot::dark_unsupported(Some(INDIC_600M_EXT2_MODEL_BYTES));
+        hi_missing.state = HostPackReadinessState::NotInstalledAuto;
+
+        let readiness = TestReadiness::new(te_ready);
+        readiness.set_language_snapshot("hi", hi_missing);
+        let te_catalog = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
+        let dual_catalog = te_catalog
+            .clone()
+            .with_language_release_state("hi", ReleaseOfferState::LocalPilot);
+
+        // 1. Selected `te` alone -> probed once across speech_language + speech_packs.
+        let cfg_te: Map<String, Value> =
+            serde_json::from_value(json!({"transcribe": {"language": "te"}})).unwrap();
+        let p1 = read_settings_speech_projections(
+            tmp.path(),
+            Some(&cfg_te),
+            &te_catalog,
+            &readiness,
+            &caps,
+            "linux",
+            "x86_64",
+        );
+        let c1 = readiness.take_probe_calls();
+        assert_eq!(c1.len(), 1);
+        assert_eq!(c1[0].language_tag, "te");
+        assert_eq!(p1.speech_language.unwrap()["readiness"]["state"], "ready");
+        assert_eq!(p1.speech_packs.unwrap()["packs"][0]["state"], "ready");
+
+        // 2. Dual `te` (suppressed, raw Metered) + `hi` (same family, NotInstalledAuto):
+        //    probed once per language; raw metering survives suppression; distinct pack states kept.
+        let cfg_sup: Map<String, Value> = serde_json::from_value(json!({
+            "transcribe": {
+                "language": "te",
+                "speech_packs": {"auto_download": true, "suppressed_languages": ["te"]}
+            }
+        }))
+        .unwrap();
+        let p2 = read_settings_speech_projections(
+            tmp.path(),
+            Some(&cfg_sup),
+            &dual_catalog,
+            &readiness,
+            &caps,
+            "linux",
+            "x86_64",
+        );
+        let c2 = readiness.take_probe_calls();
+        assert_eq!(c2.len(), 2);
+        assert_eq!(c2.iter().filter(|d| d.language_tag == "te").count(), 1);
+        assert_eq!(c2.iter().filter(|d| d.language_tag == "hi").count(), 1);
+        assert_eq!(
+            p2.speech_language.unwrap()["readiness"]["state"],
+            "suppressed"
+        );
+        let sp2 = p2.speech_packs.unwrap();
+        assert_eq!(sp2["metered_connection"], "metered");
+        assert_eq!(sp2["metered_detection_supported"], true);
+        let packs2 = sp2["packs"].as_array().unwrap();
+        assert_eq!(
+            packs2.iter().find(|p| p["tag"] == "te").unwrap()["state"],
+            "suppressed"
+        );
+        assert_eq!(
+            packs2.iter().find(|p| p["tag"] == "hi").unwrap()["state"],
+            "not_installed_auto"
+        );
+
+        // 3. Consecutive read probes freshly and immediately sees updated readiness.
+        let mut te_failed = HostPackSnapshot::dark_unsupported(Some(INDIC_600M_EXT2_MODEL_BYTES));
+        te_failed.state = HostPackReadinessState::FailedRuntime;
+        readiness.set_snapshot(te_failed);
+        let p3 = read_settings_speech_projections(
+            tmp.path(),
+            Some(&cfg_te),
+            &te_catalog,
+            &readiness,
+            &caps,
+            "linux",
+            "x86_64",
+        );
+        assert_eq!(readiness.take_probe_calls().len(), 1);
+        assert_eq!(
+            p3.speech_language.unwrap()["readiness"]["state"],
+            "failed_runtime"
+        );
+        assert_eq!(
+            p3.speech_packs.unwrap()["packs"][0]["state"],
+            "failed_runtime"
+        );
     }
 }
