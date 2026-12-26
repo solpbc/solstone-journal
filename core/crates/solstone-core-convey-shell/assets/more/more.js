@@ -222,6 +222,38 @@ const MORE_STATE_FIELDS = [
     );
   }
 
+  // Today and the pins that have no room in the bar at the bottom, first and whole. The
+  // filter below leaves them alone.
+  function drawFirst(root, shell) {
+    const box = root.querySelector('#more-first');
+    if (!box) return;
+    const names = window.solShellChrome?.dockAside?.() || [];
+    const at = box.contains(document.activeElement) ? document.activeElement.getAttribute('data-app-name') : null;
+    box.innerHTML = names.map((name) => (shell.apps || []).find((app) => app.name === name)).filter(Boolean).map((app, index) => (
+      `<a class="more-resume" data-place="bar:${escapeHtml(app.name)}" data-place-part="open" data-app-name="${escapeHtml(app.name)}" data-menu-view="${escapeHtml(app.name)}" href="/app/${encodeURIComponent(app.name)}/"${index ? '' : ' data-arrival-focus="first"'}>` +
+      `<span class="more-card-icon app-chrome-icon" aria-hidden="true">${app.icon_svg || ''}</span>` +
+      `<span class="more-card-label">${escapeHtml(app.label)}</span>` +
+      `${window.solShellChrome.badgeMarkup(app.name)}</a>`
+    )).join('');
+    box.hidden = !names.length;
+    // It says the bar shows them.
+    root.querySelector('.more-dock-pins').hidden = names.length > 0;
+    if (at) (box.querySelector(`[data-app-name="${at}"]`) || root).focus({ preventScroll: true });
+  }
+
+  // The bar changed under an open page: a pin, the phone turned, larger type. What the
+  // owner has in front of them stays where it is.
+  function redrawFirst(root, shell, ctx) {
+    const below = root.querySelector('#more-filter');
+    if (!below) return;
+    const page = document.documentElement;
+    const top = below.getBoundingClientRect().top;
+    page.style.overflowAnchor = 'none';
+    drawFirst(root, shell);
+    if (top < 0) window.scrollBy(0, below.getBoundingClientRect().top - top);
+    ctx.setTimeout(() => page.style.removeProperty('overflow-anchor'), 100);
+  }
+
   function pinLabel(app, pinned) {
     return pinned
       ? window.JournalI18n.render('journal.window.more.pin.status.action.unpin', [['view', String(app.name || '')], ['view_name', String(app.label)]])
@@ -242,6 +274,7 @@ const MORE_STATE_FIELDS = [
     }).join('');
     root.innerHTML =
       `<h1 class="page-title">${window.JournalI18n.renderHtml('journal.window.more.page.heading.more')}</h1>` +
+      '<div id="more-first" class="more-resumes more-first" hidden></div>' +
       `<p class="more-lede">${window.JournalI18n.renderHtml('journal.window.more.visible.text.every.view.your.journal.has.what')}</p>` +
       unfinishedMarkup(shell) +
       `<p class="more-dock-pins">${window.JournalI18n.renderHtml('journal.window.more.dock.pins')}</p>` +
@@ -518,6 +551,8 @@ const MORE_STATE_FIELDS = [
     if (ctx.disposed) return;
 
     paint(root, shell, PIN_ICON);
+    drawFirst(root, shell);
+    ctx.on(window, 'sol-dock-fit', () => { if (here(ctx, root)) redrawFirst(root, shell, ctx); });
     rememberApps(root, shell);
     const input = root.querySelector('#more-filter');
     if (input) {
@@ -525,6 +560,14 @@ const MORE_STATE_FIELDS = [
       applyFilter(root);
       ctx.on(input, 'input', () => applyFilter(root));
     }
+    // Pressed in the bar once more, as the way to what isn't in it: from the top again.
+    ctx.on(window, 'sol-more-again', () => {
+      if (!here(ctx, root)) return;
+      if (input) input.value = '';
+      applyFilter(root);
+      window.scrollTo(0, 0);
+      root.querySelector('[data-arrival-focus="first"]')?.focus({ preventScroll: true });
+    });
     installPins(root, shell, ctx);
     ctx.ready('content');
     ctx.onReturn(() => loadStates(root, ctx, timeout, false));

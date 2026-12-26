@@ -6377,8 +6377,9 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
 
 async function keeperPage(name = 'support', query = '', options = {}) {
   const page = makePage({ pathname: `/app/${name}/${query}`, ...options });
-  page.answerAll({ fragments: Object.fromEntries(KEEPERS.map((name) => [`/app/${name}/workspace`, keeperMarkup(name)])) });
-  page.window.__kept = Object.fromEntries(KEEPERS.map((name) => [name, {
+  const keepers = [...KEEPERS, ...(options.keepers || [])];
+  page.answerAll({ fragments: Object.fromEntries(keepers.map((name) => [`/app/${name}/workspace`, keeperMarkup(name)])) });
+  page.window.__kept = Object.fromEntries(keepers.map((name) => [name, {
     needs: [], places: [], addresses: [], saves: 0, disposes: 0, save: {}, blocks: null, wait: undefined, fails: false
   }]));
   page.kept = page.window.__kept;
@@ -6589,6 +6590,67 @@ asyncCase('places: pressing the menu for the view on the page leaves it as it is
   await page.menu('support');
   assert.deepStrictEqual([page.kept.support.places.length, page.window.scrollY, page.history.length], [1, 300, entries]);
   assert.strictEqual(page.window.solPlaces.forMenu('home'), null);
+});
+
+asyncCase('places: more pressed in the bar starts over only while the bar has no room for something', async () => {
+  const page = await keeperPage('support', '', { keepers: ['more'] });
+  const { more } = page.kept;
+  let missing = [];
+  let again = 0;
+  page.window.solShellChrome = Object.assign(page.window.solShellChrome || {}, { dockAside: () => missing });
+  page.window.addEventListener('sol-more-again', () => { again += 1; });
+  const bar = async () => {
+    assert.ok(page.document.getElementById('app-dock').querySelector('a[data-app-name="more"]').click().defaultPrevented);
+    await page.clock.advance(50);
+  };
+  more.save = { state: { filter: 'map' } };
+  await page.menu('more');
+  page.window.scrollY = 700;
+  // Nothing missing: open already, it is left alone. From elsewhere, it is as it was.
+  await bar();
+  assert.deepStrictEqual([page.window.scrollY, more.places.length, again], [700, 1, 0]);
+  await page.menu('support');
+  await bar();
+  assert.deepStrictEqual([last(more.places), page.window.scrollY, again], [{ filter: 'map' }, 700, 0]);
+  // Something missing: it starts over in place, and the history doesn't grow. The rail never does it.
+  missing = ['home', 'entities'];
+  const entries = page.history.length;
+  await bar();
+  await bar();
+  assert.deepStrictEqual([again, more.places.length, page.history.length], [2, 2, entries]);
+  page.window.scrollY = 700;
+  await page.menu('more');
+  assert.deepStrictEqual([again, page.window.scrollY], [2, 700], 'the rail leaves it as it is');
+  await page.menu('support');
+  await page.menu('more');
+  assert.deepStrictEqual([last(more.places), page.window.scrollY], [{ filter: 'map' }, 700], 'and opens it as it was');
+  await page.menu('support');
+  await bar();
+  assert.deepStrictEqual([last(more.places), page.window.scrollY], [null, 0], 'the bar opens it at its top');
+  await page.back();
+  assert.ok(page.view('support'), 'one step back');
+  // What a back finds is as ever.
+  await page.menu('more');
+  page.window.scrollY = 500;
+  await page.menu('support');
+  await page.back();
+  assert.deepStrictEqual([last(more.places), page.window.scrollY], [{ filter: 'map' }, 500], 'back finds it as it was left');
+});
+
+asyncCase('a move puts the focus on what a view says comes first, and back puts it where it was', async () => {
+  const page = await keeperPage('support', '', { keepers: ['more'] });
+  page.kept.more.draws = () => {
+    const first = page.document.createElement('a');
+    first.setAttribute('id', 'today');
+    first.setAttribute('data-arrival-focus', 'first');
+    page.main().appendChild(first);
+  };
+  await page.menu('more');
+  assert.strictEqual(page.document.activeElement.id, 'today');
+  page.focusOn('more-b');
+  await page.menu('support');
+  await page.back();
+  assert.strictEqual(page.document.activeElement.id, 'more-b');
 });
 
 asyncCase('places: what the owner changes on the way comes back as they left it last, by back and by the return', async () => {

@@ -1130,6 +1130,7 @@ html[data-window-top] #app-rail::before {
   .app-dock-link {
     flex: 1 1 auto;
     width: auto;
+    height: auto;
     min-height: 50px;
     padding: 7px 2px 3px;
     display: flex;
@@ -1157,7 +1158,8 @@ html[data-window-top] #app-rail::before {
     left: calc(50% + 6px);
     right: auto;
     min-width: 18px;
-    height: 18px;
+    height: auto;
+    min-height: 18px;
     padding: 0 5px;
   }
 
@@ -1184,6 +1186,66 @@ html[data-window-top] #app-rail::before {
     padding-inline: 2px;
     line-height: 1.65;
   }
+
+  /* When a name would be cut (shell_boot.js, fitDock): whole names alone, as many as
+     fit, then more and the lock. The rest are at the top of More. */
+  #app-dock.is-short .app-dock-link {
+    flex: 1 0 auto;
+    min-height: 48px;
+    padding: 0 14px;
+  }
+
+  #app-dock.is-short .app-dock-link[hidden],
+  #app-dock.is-short .app-dock-link:not(.dashboard-lock-action) .app-chrome-icon {
+    display: none;
+  }
+
+  #app-dock.is-short .app-chrome-label {
+    white-space: nowrap;
+  }
+
+  /* The lock is an icon there, and keeps its size however long the names are. */
+  #app-dock.is-short .dashboard-lock-action {
+    flex: 0 0 52px;
+    padding: 0;
+  }
+
+  #app-dock.is-short .dashboard-lock-action .app-chrome-label {
+    display: none;
+  }
+
+  #app-dock.is-short .dashboard-lock-action .app-chrome-icon,
+  #app-dock.is-short .dashboard-lock-action svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* More alone is still too wide: it gives way, the lock doesn't. */
+  #app-dock.is-tight [data-app-name="more"] {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  /* A count is a dot there, over the link's own padding, so one that comes or goes moves
+     nothing. Its number is read out, and More shows it. */
+  #app-dock.is-short .app-chrome-badge {
+    top: 4px;
+    right: 2px;
+    left: auto;
+    width: 12px;
+    min-width: 12px;
+    height: 12px;
+    min-height: 12px;
+    padding: 0;
+    border: 0;
+  }
+
+  #app-dock.is-short .app-chrome-badge > [aria-hidden] { display: none; }
+  #app-dock.is-short .app-chrome-badge--danger { background: var(--danger); }
+  #app-dock.is-short .app-chrome-badge--warn { background: var(--warn); }
+  #app-dock.is-short .app-chrome-badge--neutral { background: var(--ink-soft); }
+  #app-dock.is-short .app-chrome-badge--review { background: var(--orange-ink); }
 
   .workspace,
   .view-return {

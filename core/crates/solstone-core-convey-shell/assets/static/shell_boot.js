@@ -167,8 +167,11 @@
   function badgeMarkup(appName) {
     const spec = badgesByView.get(appName);
     if (!spec) return '';
+    return badgeHtml(appName, spec, badgeSrText(appName, spec));
+  }
+
+  function badgeHtml(appName, spec, sr) {
     const visible = spec.count > 0 ? (spec.count > 99 ? '99+' : String(spec.count)) : spec.marker;
-    const sr = badgeSrText(appName, spec);
     return (
       `<span class="app-chrome-badge app-chrome-badge--${escapeHtml(spec.tone)}" data-chrome-badge="${escapeHtml(appName)}">` +
       `<span aria-hidden="true">${escapeHtml(visible)}</span>` +
@@ -183,7 +186,7 @@
     if (normalized) badgesByView.set(view, normalized);
     else badgesByView.delete(view);
 
-    for (const containerId of ['app-rail', 'app-dock']) {
+    for (const containerId of ['app-rail', 'app-dock', 'more-first']) {
       const nav = document.getElementById(containerId);
       if (!nav) continue;
       const links = nav.querySelectorAll ? nav.querySelectorAll('[data-app-name]') : [];
@@ -202,6 +205,7 @@
         else link.appendChild(nextNode);
       }
     }
+    markAside();
   }
 
   function getBadge(view) {
@@ -333,6 +337,115 @@
       moreLink(shell, currentAppName, top, 'app-dock-link'),
       dashboardLockAction('app-dock-link')
     ].join('');
+    watchDock(dock);
+    fitDock();
+  }
+
+  // The bar at the bottom shows every name in it whole. Where one would be cut, by large
+  // type, a long word or a narrow page, more and the lock keep their room and the others
+  // follow from the front, by name alone, as many as fit. The rest are at the top of More.
+  // What fits never depends on a count, so one that comes or goes moves nothing.
+  const DOCK_LINK_MAX = 56;
+  let dockWatch = null;
+  let dockPressed = false;
+  let dockFrame = 0;
+
+  const dockLinks = (dock) => Array.from(dock.children);
+  const labelOf = (link) => link.querySelector('.app-chrome-label');
+
+  // Today and the pins that have no room in the bar as it is drawn now.
+  function dockAside() {
+    const dock = document.getElementById('app-dock');
+    return dock ? dockLinks(dock).filter((link) => link.hidden).map((link) => link.getAttribute('data-app-name')) : [];
+  }
+
+  function fitDock() {
+    dockFrame = 0;
+    const dock = document.getElementById('app-dock');
+    // Not under a finger: what it went down on is still there when it comes up.
+    if (!dock || dockPressed) return;
+    const root = document.documentElement;
+    const links = dockLinks(dock);
+    const before = dockAside().join();
+    const focused = links.find((link) => link === document.activeElement);
+    dock.classList.remove('is-short', 'is-tight');
+    links.forEach((link) => { link.hidden = false; });
+    if (dock.offsetHeight) {
+      const whole = links.every((link) => {
+        const label = labelOf(link);
+        return label.scrollWidth <= label.clientWidth && link.offsetHeight <= DOCK_LINK_MAX;
+      });
+      if (!whole) {
+        dock.classList.add('is-short');
+        const over = () => dock.scrollWidth > dock.clientWidth;
+        const places = links.filter((link) => !['more', null].includes(link.getAttribute('data-app-name')));
+        while (over() && places.length) {
+          places.pop().hidden = true;
+        }
+        if (over()) dock.classList.add('is-tight');
+      }
+      // What it reserves is what it takes, without the phone's own strip under it.
+      const strip = parseFloat(window.getComputedStyle(dock).paddingBottom) - 8 || 0;
+      root.style.setProperty('--app-dock-height', `${Math.round(dock.offsetHeight - strip)}px`);
+    } else {
+      root.style.removeProperty('--app-dock-height');
+    }
+    markAside();
+    if (focused?.hidden) dock.querySelector('[data-app-name="more"]')?.focus({ preventScroll: true });
+    if (dockAside().join() !== before) window.dispatchEvent(new window.CustomEvent('sol-dock-fit'));
+  }
+
+  // More stands for what isn't in the bar: it is current for them, and carries the most
+  // pressing of their counts, each read out with its name.
+  function markAside() {
+    const dock = document.getElementById('app-dock');
+    const more = dock?.querySelector?.('[data-app-name="more"]');
+    if (!more) return;
+    const aside = dockAside();
+    more.querySelector('[data-chrome-badge="aside"]')?.remove();
+    if (more.hasAttribute('data-stands-in')) {
+      more.removeAttribute('data-stands-in');
+      more.classList.remove('is-current');
+    }
+    if (!aside.length) return;
+    if (aside.some((name) => dock.querySelector(`[data-app-name="${name}"]`)?.classList.contains('is-current'))) {
+      more.setAttribute('data-stands-in', '');
+      more.classList.add('is-current');
+    }
+    const counted = aside.filter((name) => badgesByView.has(name));
+    if (!counted.length || more.querySelector('[data-chrome-badge]')) return;
+    const order = ['danger', 'warn', 'review', 'neutral'];
+    const spec = counted.map((name) => badgesByView.get(name))
+      .sort((one, other) => order.indexOf(one.tone) - order.indexOf(other.tone))[0];
+    const said = counted.map((name) => `${findApp(window.solShellData, name)?.label || ''} ${badgeSrText(name, badgesByView.get(name))}`.trim());
+    const wrapper = document.createElement('span');
+    wrapper.innerHTML = badgeHtml('aside', spec, said.join(', '));
+    more.appendChild(wrapper.firstElementChild);
+  }
+
+  function fitDockSoon() {
+    if (dockFrame) return;
+    dockFrame = window.requestAnimationFrame(fitDock);
+  }
+
+  // The page turned, its type grew, a font arrived. The names are watched as well: a
+  // phone's own text size reaches them without a word to the page.
+  function watchDock(dock) {
+    if (typeof window.ResizeObserver !== 'function') return;
+    if (!dockWatch) {
+      dockWatch = new window.ResizeObserver(fitDockSoon);
+      dock.addEventListener('pointerdown', () => { dockPressed = true; });
+      const up = () => {
+        if (!dockPressed) return;
+        // After the click that follows.
+        window.setTimeout(() => { dockPressed = false; fitDockSoon(); }, 0);
+      };
+      window.addEventListener('pointerup', up, true);
+      window.addEventListener('pointercancel', up, true);
+    }
+    dockWatch.disconnect();
+    dockWatch.observe(dock);
+    dockLinks(dock).forEach((link) => dockWatch.observe(labelOf(link)));
   }
 
   function renderStatusInstrument() {
@@ -575,6 +688,8 @@
       markCurrent,
       setBadge,
       getBadge,
+      badgeMarkup,
+      dockAside,
       setHomeBadgeDelta,
       getHomeBadgeDelta,
       shouldShowPinOffer,

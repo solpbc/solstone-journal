@@ -418,6 +418,11 @@
     }
   }
 
+  // More, pressed in the bar at the bottom while Today or a pin has no room there. It is the
+  // way to those, so it opens at its top, where they are, also when it is open already.
+  const standsIn = (name, url) => name === 'more' && !!url.link?.closest('#app-dock')
+    && !!window.solShellChrome?.dockAside?.().length;
+
   // The menu. A view that keeps its place is opened there, and pressing the one
   // on the page leaves it as it is, also one that only has a hash for the part it
   // shows. False when the browser, or a link like any
@@ -425,11 +430,13 @@
   function openView(name, url = new URL(`/app/${encodeURIComponent(name)}/`, window.location.href)) {
     const current = window.SolViews?.current();
     if (!active || !isPilot(name)) return false;
+    const afresh = standsIn(name, url);
     if (current?.name === name && (current.ctx.kept || dropsHash(url)) && current.state !== 'error') {
       window.solMoves.current()?.end('cancelled');
+      if (afresh) window.dispatchEvent(new window.CustomEvent('sol-more-again'));
       return true;
     }
-    const place = window.solPlaces?.forMenu(name) || null;
+    const place = (!afresh && window.solPlaces?.forMenu(name)) || null;
     const target = place ? new URL(place.href, window.location.href) : url;
     // A page that failed to open can have its work on another item of the same address.
     if (!decide(target) && !drawsWithoutHash(target) && !(place && target.pathname === here().pathname)) return false;
@@ -902,6 +909,13 @@
     focusQuietly(into);
   }
 
+  // A view opened afresh can say what comes first in it: more, while something has no
+  // room in the bar.
+  function focusFirst() {
+    const first = document.getElementById('main-content')?.querySelector('[data-arrival-focus="first"]');
+    if (first && shown(first)) focusQuietly(first);
+  }
+
   function announce(text) {
     const region = document.getElementById('view-announcer');
     if (!region) return;
@@ -977,8 +991,11 @@
   function settleAfterMove(mode, label) {
     const view = window.SolViews?.current();
     window.SolViews?.whenReady(view, TRANSITION_WAIT_MS).then(() => {
-      if (label && window.SolViews.current() === view) focusView();
-      if (!label || !window.solPlaces?.restore()) restoreScroll(mode);
+      const on = label && window.SolViews.current() === view;
+      if (on) focusView();
+      const put = label && window.solPlaces?.restore();
+      if (!put) restoreScroll(mode);
+      if (on && !put && mode !== 'pop') focusFirst();
       if (label) announce(label);
     });
   }

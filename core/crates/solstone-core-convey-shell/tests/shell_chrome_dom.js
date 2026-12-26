@@ -87,6 +87,8 @@ function parseHtml(html, root) {
     if (!parts) continue;
     const child = root.ownerDocument.createElement(parts[1]);
     parseAttributes(parts[2], child);
+    const words = /^[^<]+/.exec(html.slice(tagPattern.lastIndex));
+    if (words) child._textContent = words[0];
     stack[stack.length - 1].appendChild(child);
     if (!selfClosing && !['BR', 'IMG', 'INPUT', 'META', 'LINK'].includes(child.tagName)) {
       stack.push(child);
@@ -171,7 +173,10 @@ class Element {
     this.children = [];
     this.parentElement = null;
     this.listeners = {};
-    this.style = {};
+    this.style = {
+      setProperty(name, value) { this[name] = value; },
+      removeProperty(name) { delete this[name]; },
+    };
     this.dataset = {};
     this.classList = new ClassList(this);
     this.value = '';
@@ -822,6 +827,114 @@ testCase('with a PIN on, lock is an item of the menu like the others', () => {
   }
 });
 
+// The bar at the bottom as an engine lays it out: `wide` across, a letter 7 px wide at
+// the usual size, every text `zoom` times as large.
+function layBar(harness, wide, zoom = 1) {
+  const { document, window } = harness;
+  const bar = document.querySelector('#app-dock');
+  const page = { wide, zoom, watched: [], paint: null };
+  const text = (label) => 7 * page.zoom * label.textContent.length;
+  const short = () => bar.classList.contains('is-short');
+  const shown = () => bar.children.filter((link) => !link.hidden);
+  const isLock = (link) => link.hasAttribute('data-sol-lock-now');
+  const lay = (node, sizes) => Object.entries(sizes).forEach(([name, get]) => Object.defineProperty(node, name, { get, configurable: true }));
+  lay(bar, {
+    offsetHeight: () => 67,
+    clientWidth: () => page.wide,
+    scrollWidth: () => Math.max(page.wide, shown().reduce((sum, link) => sum + (isLock(link) ? 52 : text(link.querySelector('.app-chrome-label')) + 28) + 4, 12)),
+  });
+  // The bar is drawn anew, with new nodes, on every move.
+  const nodes = () => bar.children.forEach((link) => {
+    const label = link.querySelector('.app-chrome-label');
+    lay(link, { offsetHeight: () => (short() ? 48 : Math.max(50, 34 + 16 * page.zoom)) });
+    lay(label, { scrollWidth: () => text(label), clientWidth: () => (short() ? text(label) : page.wide / bar.children.length - 8) });
+  });
+  window.ResizeObserver = class {
+    constructor(fn) { page.fit = fn; }
+    observe(node) { page.watched.push(node); nodes(); }
+    disconnect() { page.watched.length = 0; }
+  };
+  page.to = (next) => { Object.assign(page, next); page.fit(); };
+  page.shows = () => shown().map((link) => link.getAttribute('data-app-name') || 'lock');
+  page.bar = bar;
+  return page;
+}
+
+const BAR = { pinned: ['memories', 'entities', 'map'], mobile: true };
+
+testCase('the bar shows whole names: with larger type more and the lock stay, and the others go from the back', () => {
+  const harness = createHarness(BAR);
+  harness.window.solShellData = harness.shell;
+  harness.window.solDashboardLock = { enabled: true };
+  const page = layBar(harness, 390);
+  const heard = [];
+  harness.window.addEventListener('sol-dock-fit', () => heard.push([...harness.chrome.dockAside()]));
+  renderChrome(harness, 'home');
+  const every = ['home', 'memories', 'entities', 'more', 'lock'];
+  assert.deepStrictEqual([page.shows(), page.bar.classList.contains('is-short')], [every, false], 'the usual bar where it fits');
+  assert.strictEqual(harness.document.documentElement.style['--app-dock-height'], '67px', 'it says how much room it takes');
+  page.to({ zoom: 1.5 });
+  assert.deepStrictEqual([page.shows(), page.bar.classList.contains('is-short')], [['home', 'memories', 'more', 'lock'], true]);
+  page.to({ zoom: 3, wide: 320 });
+  assert.deepStrictEqual([page.shows(), heard.at(-1)], [['more', 'lock'], ['home', 'memories', 'entities']]);
+  assert.ok(page.bar.querySelector('[data-app-name="more"]').classList.contains('is-current'), 'more stands for today, which is open');
+  page.to({ zoom: 1, wide: 390 });
+  assert.ok(!page.bar.querySelector('[data-app-name="more"]').classList.contains('is-current'), 'today speaks for itself again');
+  page.bar.querySelector('[data-app-name="entities"]').focus();
+  page.to({ zoom: 3, wide: 320 });
+  assert.strictEqual(harness.document.activeElement.getAttribute('data-app-name'), 'more', 'the focus goes with what left');
+  // Turned, with a pin gone, and back at the usual size.
+  page.to({ wide: 700 });
+  assert.deepStrictEqual(page.shows(), ['home', 'memories', 'more', 'lock']);
+  harness.chrome.updatePinnedViews(harness.shell, ['map']);
+  assert.deepStrictEqual(page.shows(), ['home', 'map', 'more', 'lock'], 'a bar drawn anew is measured anew');
+  page.to({ zoom: 1 });
+  assert.deepStrictEqual([page.shows(), [...harness.chrome.dockAside()]], [['home', 'map', 'more', 'lock'], []]);
+  assert.ok(!page.bar.querySelector('[data-app-name="more"]').classList.contains('is-current'), 'today is in the bar again');
+  // More alone too wide: it gives way, the lock doesn't.
+  page.to({ zoom: 9, wide: 320 });
+  assert.ok(page.bar.classList.contains('is-tight') && page.shows().join() === 'more,lock');
+});
+
+testCase('a count moves nothing in the bar, and more says the counts of what is not in it', () => {
+  const harness = createHarness(BAR);
+  harness.window.solShellData = harness.shell;
+  const page = layBar(harness, 390, 1.5);
+  renderChrome(harness, 'map');
+  const more = () => page.bar.querySelector('[data-app-name="more"]').querySelector('[data-chrome-badge]');
+  const before = page.shows();
+  assert.deepStrictEqual(before, ['home', 'memories', 'more']);
+  harness.chrome.setBadge('home', { count: 120, tone: 'danger' });
+  assert.strictEqual(more(), null, 'today shows its own');
+  page.to({ zoom: 4, wide: 320 });
+  assert.deepStrictEqual(page.shows(), ['more']);
+  assert.ok(more().classList.contains('app-chrome-badge--danger'));
+  assert.strictEqual(more().querySelector('.visually-hidden').textContent.trim(), 'today (120 needing attention)');
+  harness.chrome.setBadge('entities', { count: 3, tone: 'review' });
+  assert.strictEqual(more().querySelector('.visually-hidden').textContent.trim(), 'today (120 needing attention), entities (3 to review)');
+  harness.chrome.setBadge('home', null);
+  assert.ok(more().classList.contains('app-chrome-badge--review'));
+  harness.chrome.setBadge('entities', null);
+  assert.strictEqual(more(), null);
+  assert.deepStrictEqual(page.shows(), ['more']);
+});
+
+testCase('the bar changes nothing under a finger', () => {
+  const timers = [];
+  const harness = createHarness({ ...BAR, setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout() {} });
+  const page = layBar(harness, 390);
+  renderChrome(harness, 'home');
+  const before = page.shows();
+  page.bar.dispatchEvent(event('pointerdown'));
+  page.to({ zoom: 3 });
+  assert.deepStrictEqual(page.shows(), before);
+  timers.length = 0;
+  harness.window.dispatchEvent(event('pointerup'));
+  assert.deepStrictEqual(page.shows(), before, 'the click comes after it');
+  timers.forEach((run) => run());
+  assert.deepStrictEqual(page.shows(), ['home', 'more']);
+});
+
 testCase('version survives chrome navigation and opens about', () => {
   const harness = createHarness();
   for (const app of ['home', 'network', 'health', 'settings']) {
@@ -999,6 +1112,43 @@ asyncCase('more page groups every served view except more', async () => {
   const curation = root.querySelector('[data-pin-view="curation"]');
   assert.strictEqual(curation.getAttribute('aria-label'), 'pin suggestions to the side rail');
   assert.strictEqual(curation.getAttribute('title'), 'pin suggestions to the side rail');
+});
+
+asyncCase('what has no room in the bar comes first in more, whatever is typed in its filter', async () => {
+  const harness = createHarness(BAR);
+  harness.window.solShellData = harness.shell;
+  harness.window.solDashboardLock = { enabled: true };
+  const page = layBar(harness, 390);
+  renderChrome(harness, 'more');
+  const root = await paintMore(harness);
+  const box = root.querySelector('#more-first');
+  const first = () => box.children.map((link) => link.getAttribute('data-app-name'));
+  assert.ok(box.hidden && !root.querySelector('.more-dock-pins').hidden, 'nothing missing');
+  const input = root.querySelector('#more-filter');
+  // Scrolled past it: the page moves by what comes in above, so the view stays put.
+  const scrolled = [];
+  harness.window.scrollBy = (_x, y) => scrolled.push(y);
+  input.getBoundingClientRect = () => ({ top: -500 + 60 * box.children.length });
+  input.value = 'backup';
+  input.dispatchEvent(event('input'));
+  harness.chrome.setBadge('home', { count: 2, tone: 'danger' });
+  page.to({ zoom: 3, wide: 320 });
+  assert.deepStrictEqual([first(), box.hidden, input.value], [['home', 'memories', 'entities'], false, 'backup']);
+  assert.ok(root.querySelector('.more-dock-pins').hidden, 'the bar no longer shows the two pinned first');
+  assert.deepStrictEqual(scrolled, [180]);
+  assert.strictEqual(box.children[0].getAttribute('data-arrival-focus'), 'first');
+  assert.ok(box.children[0].querySelector('.visually-hidden').textContent.includes('(2 needing attention)'));
+  harness.chrome.setBadge('home', { count: 3, tone: 'danger' });
+  assert.ok(box.children[0].querySelector('.visually-hidden').textContent.includes('(3 needing attention)'), 'its count follows');
+  // The bar's more once again: the filter goes, and the first of them has the focus.
+  const at = [];
+  harness.window.scrollTo = (_x, y) => at.push(y);
+  harness.window.dispatchEvent(new harness.window.CustomEvent('sol-more-again'));
+  assert.deepStrictEqual([input.value, at], ['', [0]]);
+  assert.ok(harness.document.activeElement === box.children[0]);
+  assert.ok(root.querySelectorAll('.more-card:not([hidden])').length > 5, 'every view is there again');
+  page.to({ zoom: 1, wide: 390 });
+  assert.ok(box.hidden && first().length === 0 && !root.querySelector('.more-dock-pins').hidden);
 });
 
 asyncCase('more page filter finds a word typed without its accents, joined letters or curly apostrophe', async () => {
