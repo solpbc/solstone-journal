@@ -8,7 +8,8 @@ use axum::Router;
 use axum::body::{Body, Bytes, HttpBody};
 use axum::extract::Extension;
 use axum::http::header::{
-    CACHE_CONTROL, CONTENT_ENCODING, CONTENT_SECURITY_POLICY, CONTENT_TYPE, ETAG, X_FRAME_OPTIONS,
+    CACHE_CONTROL, CONTENT_ENCODING, CONTENT_SECURITY_POLICY, CONTENT_TYPE, ETAG, REFERRER_POLICY,
+    X_FRAME_OPTIONS,
 };
 use axum::http::{Extensions, HeaderMap, HeaderValue, StatusCode, Version};
 use axum::response::Response;
@@ -279,6 +280,13 @@ async fn refuse_framing(mut response: Response) -> Response {
         .entry(CONTENT_SECURITY_POLICY)
         .or_insert(HeaderValue::from_static(CONVEY_CONTENT_SECURITY_POLICY));
     headers.insert(X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    // A page's address holds what was searched for or opened, and another journal can
+    // answer at the same place. So a request says only which host its page came from.
+    // `no-referrer` would say less, but a browser then sends `Origin: null` with a
+    // write, and the guards refuse that.
+    headers
+        .entry(REFERRER_POLICY)
+        .or_insert(HeaderValue::from_static("strict-origin"));
     // Nothing is cached unless the router classed it: a gate's refusal, a
     // redirect or any answer from outside the dashboard router is never kept.
     headers
@@ -383,6 +391,22 @@ mod tests {
             assert!(CONVEY_CONTENT_SECURITY_POLICY.contains("default-src 'self'"));
             assert!(CONVEY_CONTENT_SECURITY_POLICY.contains("form-action 'self'"));
             assert!(response.contains("x-frame-options: deny\r\n"));
+        }
+    }
+
+    // Falsified by dropping the header (the next request names the whole address) or by
+    // `no-referrer` (a write then has no origin of its own).
+    #[tokio::test]
+    async fn a_page_names_only_its_origin_to_the_next_request_on_both_carriers() {
+        for make_builder in [tcp_builder, mux_builder] {
+            let response = response_after_one_read(
+                AccessBasis::Localhost,
+                make_builder,
+                "GET /missing HTTP/1.1\r\nHost: localhost\r\n\r\n",
+            )
+            .await
+            .to_ascii_lowercase();
+            assert!(response.contains("referrer-policy: strict-origin\r\n"));
         }
     }
 
