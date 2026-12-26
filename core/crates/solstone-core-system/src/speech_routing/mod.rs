@@ -71,7 +71,7 @@ pub use native_runtime::{
     COMPONENT_DISK_HEADROOM_BYTES, ComponentInstallOutcome, ComponentInstallPhase,
     ComponentInstallProgress, ComponentInstallRequest, ComponentMissingPlan, ComponentUseGuard,
     HostSpeechComponentInstaller, NativeSpeechRuntimeProbe, SpeechComponentInstallerAdapter,
-    SpeechComponentPin, SpeechComponentStatus, SpeechRuntimeVerifyError,
+    SpeechComponentPin, SpeechComponentPins, SpeechComponentStatus, SpeechRuntimeVerifyError,
     host_speech_component_target, is_repairable_component_integrity_code, map_adapter_kind,
     map_helper_protocol, speech_component_data_root,
 };

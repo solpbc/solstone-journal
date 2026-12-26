@@ -87,6 +87,10 @@ pub const PERKUTUT_0_6B_EXT2_FAMILY_ID: &str = "perkutut-0.6b-ext2";
 pub const PERKUTUT_0_6B_EXT2_ID_PROFILE_ID: &str = "perkutut-0.6b-ext2-r1-id";
 /// Model and tokenizer bytes, excluding the notice.
 pub const PERKUTUT_0_6B_EXT2_MODEL_BYTES: u64 = 954_248_964;
+pub const KO_NANO_EXT_FAMILY_ID: &str = "ko-nano-ext";
+pub const KO_NANO_EXT_KO_PROFILE_ID: &str = "ko-nano-ext-r1-ko";
+/// Model and tokenizer bytes, excluding the notice.
+pub const KO_NANO_EXT_MODEL_BYTES: u64 = 1_009_607_415;
 
 /// Number of European baseline languages served by Parakeet v3.
 pub const BASELINE_EUROPEAN_LANGUAGE_COUNT: usize = 25;
@@ -324,10 +328,10 @@ pub struct LanguageOffer {
 
 /// Compiled availability catalog driving all spoken-language routing and projections.
 ///
-/// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active and admits six
+/// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active and admits seven
 /// additional languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`, `"id"`) strictly as per-journal
 /// opt-in [`ReleaseOfferState::LocalPilot`] ([`PilotAdmission::NotEnrolled`] by default) on the
-/// five qualified desktop targets. Korean (`"ko"`) and Japanese (`"ja"`) are known but not offered
+/// five qualified desktop targets. Japanese (`"ja"`) is known but not offered
 /// to any journal.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReleaseCatalog {
@@ -630,6 +634,14 @@ pub const BURMESE_LOCAL_PILOT_QUALIFIED_TARGETS: &[&str] = &[
 /// Qualified desktop targets admitted for the scoped local Indonesian (`id`) pilot.
 /// Mobile and other non-qualified hosts remain excluded.
 pub const INDONESIAN_LOCAL_PILOT_QUALIFIED_TARGETS: &[&str] = &[
+    "linux-x86_64",
+    "linux-aarch64",
+    "macos-arm64",
+    "windows-x86_64",
+    "windows-aarch64",
+];
+
+pub const KOREAN_LOCAL_PILOT_QUALIFIED_TARGETS: &[&str] = &[
     "linux-x86_64",
     "linux-aarch64",
     "macos-arm64",
@@ -1172,11 +1184,10 @@ pub fn speech_language_autonym(canonical_tag: &str) -> Option<&'static str> {
 }
 
 impl Default for ReleaseCatalog {
-    /// Compiled production release catalog: baseline European active, six additional
+    /// Compiled production release catalog: baseline European active, seven additional
     /// languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`, `"id"`) admitted strictly as per-journal
     /// opt-in [`ReleaseOfferState::LocalPilot`] (`NotEnrolled` by default, empty
-    /// `pilot_enrolled_tags`) on the five qualified desktop targets. Korean (`"ko"`)
-    /// and Japanese (`"ja"`) are [`ReleaseOfferState::Dark`].
+    /// `pilot_enrolled_tags`) on the five qualified desktop targets. Japanese (`"ja"`) is [`ReleaseOfferState::Dark`].
     fn default() -> Self {
         let mut catalog = Self::with_telugu_local_pilot_for_targets(
             PilotAdmission::NotEnrolled,
@@ -1188,6 +1199,7 @@ impl Default for ReleaseCatalog {
             ("th", THAI_LOCAL_PILOT_QUALIFIED_TARGETS),
             ("my", BURMESE_LOCAL_PILOT_QUALIFIED_TARGETS),
             ("id", INDONESIAN_LOCAL_PILOT_QUALIFIED_TARGETS),
+            ("ko", KOREAN_LOCAL_PILOT_QUALIFIED_TARGETS),
         ] {
             if let Some(offer) = catalog.offers.iter_mut().find(|offer| offer.tag == tag) {
                 offer.release_state = ReleaseOfferState::LocalPilot;
@@ -1284,15 +1296,14 @@ impl ReleaseCatalog {
                 supports_desktop_local: true,
                 qualified_local_targets: None,
             },
-            // No speech pack yet: these name the language so its recordings can wait for one.
             LanguageOffer {
                 tag: "ko",
                 autonym: "한국어",
                 release_state: ReleaseOfferState::Dark,
-                family_id: None,
-                profile_id: "",
-                model_bytes: None,
-                timing_precision: SpeechTimingPrecision::Segment,
+                family_id: Some(KO_NANO_EXT_FAMILY_ID),
+                profile_id: KO_NANO_EXT_KO_PROFILE_ID,
+                model_bytes: Some(KO_NANO_EXT_MODEL_BYTES),
+                timing_precision: SpeechTimingPrecision::WordBounds,
                 supports_desktop_local: true,
                 qualified_local_targets: None,
             },
@@ -1370,7 +1381,9 @@ impl ReleaseCatalog {
         {
             offer.family_id = Some(family_id);
             offer.profile_id = profile_id;
-            offer.timing_precision = SpeechTimingPrecision::TokenStarts;
+            if offer.timing_precision == SpeechTimingPrecision::Segment {
+                offer.timing_precision = SpeechTimingPrecision::TokenStarts;
+            }
         }
         self
     }
@@ -1797,8 +1810,8 @@ mod tests {
         value.as_object().expect("object").clone()
     }
 
-    /// The additional languages the default catalog holds as pilots. Korean and Japanese have no pilot yet.
-    const PILOT_TAGS: [&str; 6] = ["zh-Hans", "hi", "th", "te", "my", "id"];
+    /// The additional languages the default catalog holds as pilots.
+    const PILOT_TAGS: [&str; 7] = ["zh-Hans", "hi", "th", "te", "my", "id", "ko"];
 
     #[test]
     fn canonicalize_handles_aliases_case_whitespace_and_all_25_baseline_tags() {
@@ -1992,8 +2005,8 @@ mod tests {
         assert_eq!(te_dark.route_tier, RouteTier::UnsupportedRelease);
         assert!(!te_dark.is_selectable());
 
-        // Production default keeps unenrolled journals dark while admitting all six local pilots
-        // (zh-Hans, hi, th, te, my, id) strictly per-journal across all five qualified desktop targets
+        // Production default keeps unenrolled journals dark while admitting all seven local pilots
+        // (zh-Hans, hi, th, te, my, id, ko) strictly per-journal across all five qualified desktop targets
         // and denying mobile / non-qualified hosts and hosted Confidential Processing.
         let prod_default = ReleaseCatalog::default();
         assert!(!prod_default.has_any_additional_offer());
@@ -2081,9 +2094,9 @@ mod tests {
             dual_enrolled.family_shared_offered_tags(INDIC_600M_EXT2_FAMILY_ID, Some("hi")),
             vec!["te"]
         );
-        // Enrolling all six pilots clears still_working_on_tags on qualified desktop targets
+        // Enrolling all seven pilots clears still_working_on_tags on qualified desktop targets
         // while keeping confidential_enabled_tags empty.
-        let all_six = prod_default
+        let all_pilots = prod_default
             .clone()
             .with_pilot_enrolled_tags(ADDITIONAL_LANGUAGE_TAGS);
         for (os, arch) in [
@@ -2093,14 +2106,14 @@ mod tests {
             ("windows", "x86_64"),
             ("windows", "aarch64"),
         ] {
-            let summary = all_six.availability_summary(os, arch, |_| false);
+            let summary = all_pilots.availability_summary(os, arch, |_| false);
             assert!(
                 summary.still_working_on_tags.is_empty(),
-                "{os}/{arch} all-six must clear still_working_on_tags"
+                "{os}/{arch} all pilots must clear still_working_on_tags"
             );
             assert_eq!(
                 summary.local_pilot_tags,
-                vec!["zh-Hans", "hi", "th", "te", "my", "id"],
+                vec!["zh-Hans", "hi", "th", "te", "my", "id", "ko"],
                 "{os}/{arch}"
             );
             assert!(summary.confidential_enabled_tags.is_empty(), "{os}/{arch}");
@@ -2223,12 +2236,12 @@ mod tests {
             ("ko", ["ko", "ko-KR", "ko-Kore-KR", "ko-Hang"]),
             ("ja", ["ja", "ja-JP", "ja-Jpan-JP", "ja-Jpan"]),
         ] {
-            let registered = ReleaseCatalog::default().with_language_pack(tag, "family", "profile");
+            let registered = ReleaseCatalog::dark().with_language_pack(tag, "family", "profile");
             let pilot = registered
                 .clone()
                 .with_language_release_state(tag, ReleaseOfferState::LocalPilot);
             for (name, catalog, waits) in [
-                ("no pack", ReleaseCatalog::default(), true),
+                ("default", ReleaseCatalog::default(), true),
                 ("pack switched off", registered.clone(), true),
                 ("pilot not joined", pilot.clone(), true),
                 (
@@ -2275,7 +2288,11 @@ mod tests {
             }
         }
         let pilot = ReleaseCatalog::default();
-        for tag in PILOT_TAGS.into_iter().chain(["en-US", "de", "zh-Hant"]) {
+        for tag in PILOT_TAGS
+            .into_iter()
+            .filter(|&tag| tag != "ko")
+            .chain(["en-US", "de", "zh-Hant"])
+        {
             assert!(!pilot.waits_until_offered(tag), "{tag}");
         }
         let follow_id = resolve_speech_language(SpeechSelectionInput {

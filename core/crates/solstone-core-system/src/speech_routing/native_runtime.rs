@@ -109,6 +109,7 @@ pub fn map_adapter_kind(adapter: sp::AdapterKind) -> wire::AdapterKind {
         sp::AdapterKind::SherpaZipformerTransducerV1 => {
             wire::AdapterKind::SherpaZipformerTransducerV1
         }
+        sp::AdapterKind::SherpaCohereV1 => wire::AdapterKind::SherpaCohereV1,
         sp::AdapterKind::SherpaOmnilingualCtcV1 => wire::AdapterKind::SherpaOmnilingualCtcV1,
     }
 }
@@ -121,7 +122,10 @@ pub fn map_graph_member_role(role: sp::MemberRole) -> Option<wire::ModelRole> {
         sp::MemberRole::EncoderGraph => Some(wire::ModelRole::EncoderGraph),
         sp::MemberRole::DecoderGraph => Some(wire::ModelRole::DecoderGraph),
         sp::MemberRole::JoinerGraph => Some(wire::ModelRole::JoinerGraph),
-        sp::MemberRole::Weights | sp::MemberRole::Tokenizer | sp::MemberRole::Notice => None,
+        sp::MemberRole::Alignment
+        | sp::MemberRole::Weights
+        | sp::MemberRole::Tokenizer
+        | sp::MemberRole::Notice => None,
     }
 }
 
@@ -308,6 +312,61 @@ fn qualified_component_manifest_bytes(target: &str) -> Option<&'static [u8]> {
     }
 }
 
+fn cohere_manifest(target: &str) -> Option<&'static [u8]> {
+    match target {
+        "linux-x86_64" => Some(include_bytes!(
+            "../../../../distribution/speech-worker/v3/linux-x86_64/component-manifest.json"
+        )),
+        "linux-aarch64" => Some(include_bytes!(
+            "../../../../distribution/speech-worker/v3/linux-aarch64/component-manifest.json"
+        )),
+        "macos-arm64" => Some(include_bytes!(
+            "../../../../distribution/speech-worker/v3/macos-arm64/component-manifest.json"
+        )),
+        "windows-x86_64" => Some(include_bytes!(
+            "../../../../distribution/speech-worker/v3/windows-x86_64/component-manifest.json"
+        )),
+        "windows-aarch64" => Some(include_bytes!(
+            "../../../../distribution/speech-worker/v3/windows-aarch64/component-manifest.json"
+        )),
+        _ => None,
+    }
+}
+
+/// Select the same sealed generation for inspection, installation and decoding.
+#[derive(Clone, Default)]
+pub struct SpeechComponentPins {
+    standard: Option<SpeechComponentPin>,
+    cohere: Option<SpeechComponentPin>,
+}
+
+impl SpeechComponentPins {
+    #[must_use]
+    pub fn production() -> Self {
+        Self {
+            standard: SpeechComponentPin::production_default(),
+            cohere: SpeechComponentPin::production_cohere(),
+        }
+    }
+
+    #[must_use]
+    pub fn fixed(pin: SpeechComponentPin) -> Self {
+        Self {
+            standard: Some(pin.clone()),
+            cohere: Some(pin),
+        }
+    }
+
+    #[must_use]
+    pub fn for_family(&self, family_id: &str) -> Option<&SpeechComponentPin> {
+        if family_id == sp::KO_NANO_EXT_FAMILY_ID {
+            self.cohere.as_ref()
+        } else {
+            self.standard.as_ref()
+        }
+    }
+}
+
 impl SpeechComponentPin {
     /// Compiled production pin for the current host target.
     ///
@@ -318,9 +377,21 @@ impl SpeechComponentPin {
     #[must_use]
     pub fn production_default() -> Option<Self> {
         let target = host_speech_component_target()?;
-        let manifest_bytes = qualified_component_manifest_bytes(target)?;
+        Self::production_pin(
+            target,
+            qualified_component_manifest_bytes(target)?,
+            "speech-worker",
+        )
+    }
+
+    fn production_cohere() -> Option<Self> {
+        let target = host_speech_component_target()?;
+        Self::production_pin(target, cohere_manifest(target)?, "speech-worker-ko")
+    }
+
+    fn production_pin(target: &str, manifest_bytes: &[u8], unit: &str) -> Option<Self> {
         let handle = mint_runtime_fetch(&RuntimeFetchQuery {
-            unit: Some("speech-worker"),
+            unit: Some(unit),
             artifact_key: Some(target),
             ..RuntimeFetchQuery::default()
         })
@@ -335,11 +406,19 @@ impl SpeechComponentPin {
     #[cfg(feature = "runtime-fetch-test")]
     #[must_use]
     pub fn production_for_target(target: &str) -> Option<Self> {
-        let manifest_bytes = qualified_component_manifest_bytes(target)?;
+        Self::test_pin(
+            target,
+            qualified_component_manifest_bytes(target)?,
+            "speech-worker",
+        )
+    }
+
+    #[cfg(feature = "runtime-fetch-test")]
+    fn test_pin(target: &str, manifest_bytes: &[u8], unit: &str) -> Option<Self> {
         let handle = solstone_core_assets::mint_runtime_fetch_for_target(
             target,
             &RuntimeFetchQuery {
-                unit: Some("speech-worker"),
+                unit: Some(unit),
                 artifact_key: Some(target),
                 ..RuntimeFetchQuery::default()
             },
@@ -815,7 +894,7 @@ impl SpeechRuntimeVerifyError {
 #[derive(Clone)]
 pub struct NativeSpeechRuntimeProbe {
     data_root: Option<PathBuf>,
-    pin: Option<SpeechComponentPin>,
+    pins: SpeechComponentPins,
     installer: Option<Arc<dyn HostSpeechComponentInstaller>>,
 }
 
@@ -823,7 +902,7 @@ impl fmt::Debug for NativeSpeechRuntimeProbe {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("NativeSpeechRuntimeProbe")
             .field("has_data_root", &self.data_root.is_some())
-            .field("has_pin", &self.pin.is_some())
+            .field("has_pin", &self.pins.standard.is_some())
             .field("has_installer", &self.installer.is_some())
             .finish()
     }
@@ -837,7 +916,7 @@ impl NativeSpeechRuntimeProbe {
     pub fn production(data_root: Option<PathBuf>) -> Self {
         Self {
             data_root,
-            pin: SpeechComponentPin::production_default(),
+            pins: SpeechComponentPins::production(),
             installer: Some(Arc::new(SpeechComponentInstallerAdapter::new())),
         }
     }
@@ -847,7 +926,7 @@ impl NativeSpeechRuntimeProbe {
     pub fn unpinned(data_root: Option<PathBuf>) -> Self {
         Self {
             data_root,
-            pin: None,
+            pins: SpeechComponentPins::default(),
             installer: None,
         }
     }
@@ -857,7 +936,7 @@ impl NativeSpeechRuntimeProbe {
     pub fn with_pin(data_root: PathBuf, pin: SpeechComponentPin) -> Self {
         Self {
             data_root: Some(data_root),
-            pin: Some(pin),
+            pins: SpeechComponentPins::fixed(pin),
             installer: None,
         }
     }
@@ -871,7 +950,12 @@ impl NativeSpeechRuntimeProbe {
 
     #[must_use]
     pub fn pin(&self) -> Option<&SpeechComponentPin> {
-        self.pin.as_ref()
+        self.pins.standard.as_ref()
+    }
+
+    #[must_use]
+    pub fn pin_for_family(&self, family_id: &str) -> Option<&SpeechComponentPin> {
+        self.pins.for_family(family_id)
     }
 
     #[must_use]
@@ -891,7 +975,10 @@ impl NativeSpeechRuntimeProbe {
         descriptor: &sp::FamilyDescriptor,
         cache_root: Option<&Path>,
     ) -> SpeechComponentStatus {
-        let (Some(pin), Some(data_root)) = (self.pin.as_ref(), self.data_root.as_deref()) else {
+        let (Some(pin), Some(data_root)) = (
+            self.pins.for_family(&descriptor.family_id),
+            self.data_root.as_deref(),
+        ) else {
             return SpeechComponentStatus::Unpinned("speech_runtime_not_pinned");
         };
         if host_speech_component_target() != Some(pin.manifest().target.as_str()) {
@@ -1028,7 +1115,10 @@ impl NativeSpeechRuntimeProbe {
         descriptor: &sp::FamilyDescriptor,
         cache_root: Option<&Path>,
     ) -> Result<(wire::VerifiedComponent, Option<ComponentUseGuard>), &'static str> {
-        let (Some(pin), Some(data_root)) = (self.pin.as_ref(), self.data_root.as_deref()) else {
+        let (Some(pin), Some(data_root)) = (
+            self.pins.for_family(&descriptor.family_id),
+            self.data_root.as_deref(),
+        ) else {
             return Err("speech_runtime_not_pinned");
         };
         let guard = match &self.installer {
@@ -1498,6 +1588,22 @@ sha256 = "{}"
                     .fetch_handle()
                     .expect("qualified production pin must carry minted fetch handle");
                 assert_eq!(handle.unit(), "speech-worker");
+                let catalog =
+                    solstone_core_journal_config::speech_language::ReleaseCatalog::default();
+                let ko = catalog.offer_for("ko").unwrap().family_id.unwrap();
+                assert_eq!(ko, sp::KO_NANO_EXT_FAMILY_ID);
+                for family in sp::SpeechPackCatalog::compiled().unwrap().families() {
+                    let selected = probe.pin_for_family(&family.family_id).unwrap();
+                    if family.family_id == ko {
+                        assert_eq!(selected.fetch_handle().unwrap().unit(), "speech-worker-ko");
+                        assert_eq!(
+                            selected.manifest().component_id,
+                            format!("speech-worker-v3-{host}")
+                        );
+                    } else {
+                        assert_eq!(selected.manifest_sha256(), pin.manifest_sha256());
+                    }
+                }
                 assert!(handle.origin_key().starts_with("assets/speech-worker/"));
                 assert!(
                     handle
@@ -1552,7 +1658,49 @@ sha256 = "{}"
                     handle.origin_key()
                 );
             }
+            for (target, manifest, archive) in [
+                (
+                    "linux-x86_64",
+                    "5f1393136ccd04234c6871857880e2318e5d8d7b28db3da0dbe2cb28e23f94e5",
+                    "6629a3550250896aee236a5bbd535ce4277af5ec3d64bd858964cb4d9a33c8c5",
+                ),
+                (
+                    "linux-aarch64",
+                    "4b34f43cef30a281e9fba2130e19be8f291a5febf812c2dca4d472978b000479",
+                    "59306b1484443103722673ed7e28ff9bf7729a38530348c2d2a26bbccdbf7746",
+                ),
+                (
+                    "macos-arm64",
+                    "b610f1abdb9bf47a16d5d34668dd5318a04f88064c07ad76ed9699efe24d8278",
+                    "66cc3415b0273fb1e9dd84ea22f2094a7eeb6fe839328ee85c40c4a53427524b",
+                ),
+                (
+                    "windows-x86_64",
+                    "a2f2b191b9f352a096f10c930b56e0cc9fef3687b6a402c062bffeb8844a1955",
+                    "1cb7521b2459f38d04703c1b08d5a72f235569d8372f24fa78fee710c505ce80",
+                ),
+                (
+                    "windows-aarch64",
+                    "3f407ab7e6b94f11dc0f847dead52ac7dc302756a11513722054c8dfee497c39",
+                    "b4abfdd70e322d96f4f505781a7c3e2d2912cf5d4f0794a791e9e9bb0c28cba3",
+                ),
+            ] {
+                let pin = SpeechComponentPin::test_pin(
+                    target,
+                    cohere_manifest(target).unwrap(),
+                    "speech-worker-ko",
+                )
+                .unwrap();
+                assert_eq!(pin.manifest_sha256(), manifest);
+                assert!(
+                    pin.manifest()
+                        .adapters
+                        .contains(&wire::AdapterKind::SherpaCohereV1)
+                );
+                assert_eq!(pin.fetch_handle().unwrap().sha256(), archive);
+            }
             for denied in ["android-aarch64", "ios-aarch64"] {
+                assert!(cohere_manifest(denied).is_none());
                 assert!(
                     SpeechComponentPin::production_for_target(denied).is_none(),
                     "unqualified target {denied} must remain unpinned"

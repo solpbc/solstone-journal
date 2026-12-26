@@ -386,6 +386,7 @@ fn speech_pack_dir_for_unit(unit: &str) -> Option<&'static str> {
         "speech-pathumma-0.6b-ext2" => Some("core/distribution/speech-packs/pathumma-0.6b-ext2-r1"),
         "speech-nara-sar-ext2" => Some("core/distribution/speech-packs/nara-sar-ext2-r1"),
         "speech-perkutut-0.6b-ext2" => Some("core/distribution/speech-packs/perkutut-0.6b-ext2-r1"),
+        "speech-ko-nano-ext" => Some("core/distribution/speech-packs/ko-nano-ext-r1"),
         _ => None,
     }
 }
@@ -469,9 +470,27 @@ fn speech_pack_source(
 /// are built by sol pbc from `core/speech-worker-helper/` with pinned upstream
 /// ONNX Runtime and sherpa-onnx inputs recorded in `core/speech-worker-helper/recipe-v2.toml`
 /// and bound to the five committed `v2` component manifests.
-fn speech_worker_source(checkout: &Path) -> Result<String, EvidenceError> {
-    let recipe_rel = "core/speech-worker-helper/recipe-v2.toml";
-    let notice_rel = "core/speech-worker-helper/NOTICE";
+fn speech_worker_source(checkout: &Path, id: &str) -> Result<String, EvidenceError> {
+    // Bind the standalone helper's lockfile to the source of the sealed binary.
+    // The journal workspace lock changes independently on each release.
+    let (version, recipe_rel, commit, lock_sha, prefix) = match id {
+        "speech-worker" => (
+            "v2",
+            "core/speech-worker-helper/recipe-v2.toml",
+            "f6cf2012abf992b2835d6529afe7d19d7e71cbe9",
+            "c4007b9d53b53fdfdf055fc25f8ab25c9d97f9a5ee7ac54a78a9636c3a2b1b76",
+            "v",
+        ),
+        "speech-worker-ko" => (
+            "v3",
+            "core/speech-worker-helper/recipe-v3.toml",
+            "84d3e5509728c9c0f22321fe1f420bb1ea6f7988",
+            "62e2dd3167307f791d61000b5f3f9e5de469607061f636fdcb1fd5f12aa7c66d",
+            "",
+        ),
+        _ => return Err(EvidenceError::new(format!("unknown worker {id}"))),
+    };
+    let mut notice_sha = None;
     let lock_rel = "core/speech-worker-helper/Cargo.lock";
     let recipe_bytes = std::fs::read(checkout.join(recipe_rel))
         .map_err(|e| EvidenceError::new(format!("read {recipe_rel}: {e}")))?;
@@ -499,37 +518,37 @@ fn speech_worker_source(checkout: &Path) -> Result<String, EvidenceError> {
         "windows-aarch64",
     ] {
         let manifest_rel =
-            format!("core/distribution/speech-worker/v2/{target}/component-manifest.json");
+            format!("core/distribution/speech-worker/{version}/{target}/component-manifest.json");
         let manifest_bytes = std::fs::read(checkout.join(&manifest_rel))
             .map_err(|e| EvidenceError::new(format!("read {manifest_rel}: {e}")))?;
         let manifest_json: serde_json::Value = serde_json::from_slice(&manifest_bytes)
             .map_err(|e| EvidenceError::new(format!("parse {manifest_rel}: {e}")))?;
-        let pinned_recipe_sha = manifest_json
-            .get("files")
-            .and_then(serde_json::Value::as_array)
-            .and_then(|files| {
-                files.iter().find(|entry| {
-                    entry.get("path").and_then(serde_json::Value::as_str) == Some("recipe.toml")
-                })
-            })
-            .and_then(|entry| entry.get("sha256").and_then(serde_json::Value::as_str))
-            .ok_or_else(|| {
-                EvidenceError::new(format!("missing recipe.toml pin in {manifest_rel}"))
-            })?;
+        let member_sha = |name: &str| {
+            manifest_json["files"]
+                .as_array()?
+                .iter()
+                .find(|entry| entry["path"] == name)?["sha256"]
+                .as_str()
+        };
+        let notice = member_sha("THIRD_PARTY_NOTICES.txt")
+            .ok_or_else(|| EvidenceError::new(format!("missing notices in {manifest_rel}")))?;
+        if notice_sha.get_or_insert_with(|| notice.to_owned()) != notice {
+            return Err(EvidenceError::new(format!(
+                "inconsistent notices in {manifest_rel}"
+            )));
+        }
+        let pinned_recipe_sha = member_sha("recipe.toml").ok_or_else(|| {
+            EvidenceError::new(format!("missing recipe.toml pin in {manifest_rel}"))
+        })?;
         if pinned_recipe_sha != recipe_sha {
             return Err(EvidenceError::new(format!(
                 "{recipe_rel} sha256 {recipe_sha} disagrees with {manifest_rel} recipe.toml pin {pinned_recipe_sha}"
             )));
         }
     }
-    let notice_bytes = std::fs::read(checkout.join(notice_rel))
-        .map_err(|e| EvidenceError::new(format!("read {notice_rel}: {e}")))?;
-    let lock_bytes = std::fs::read(checkout.join(lock_rel))
-        .map_err(|e| EvidenceError::new(format!("read {lock_rel}: {e}")))?;
+    let notice_sha = notice_sha.ok_or_else(|| EvidenceError::new("missing worker notices"))?;
     Ok(format!(
-        "https://github.com/k2-fsa/sherpa-onnx@v{sherpa_ver}+{recipe_rel}@sha256:{recipe_sha}+{lock_rel}@sha256:{}+{notice_rel}@sha256:{}",
-        crate::digest::sha256_hex(&lock_bytes),
-        crate::digest::sha256_hex(&notice_bytes),
+        "https://github.com/k2-fsa/sherpa-onnx@{prefix}{sherpa_ver}+{recipe_rel}@sha256:{recipe_sha}+https://github.com/solpbc/solstone-journal@{commit}+{lock_rel}@sha256:{lock_sha}+THIRD_PARTY_NOTICES.txt@sha256:{notice_sha}",
     ))
 }
 
@@ -655,8 +674,8 @@ fn catalog_source(
         if speech_pack_dir_for_unit(id).is_some() {
             return speech_pack_source(checkout, id, artifact.version);
         }
-        if id == "speech-worker" {
-            return speech_worker_source(checkout);
+        if matches!(id, "speech-worker" | "speech-worker-ko") {
+            return speech_worker_source(checkout, id);
         }
         if is_ocr_pack_unit(id) {
             return ocr_pack_source(checkout, id, artifact.version);
@@ -5479,6 +5498,11 @@ mod tests {
                 "core/distribution/speech-packs/perkutut-0.6b-ext2-r1",
                 "3aafd941d516258d2246228a6f5889415598b6f1",
             ),
+            (
+                "speech-ko-nano-ext",
+                "core/distribution/speech-packs/ko-nano-ext-r1",
+                "d99838e261282b5198596c33d7a106ca66230ff0",
+            ),
         ] {
             let art = solstone_core_assets::catalog()
                 .iter()
@@ -5641,7 +5665,9 @@ mod tests {
             "speech-pathumma-0.6b-ext2",
             "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2",
+            "speech-ko-nano-ext",
             "speech-worker",
+            "speech-worker-ko",
         ];
         for target in [
             "linux-x86_64",
@@ -5661,18 +5687,20 @@ mod tests {
                     "{target}/{id} leaked owner origin host: {}",
                     row.source
                 );
-                if id == "speech-worker" {
+                if matches!(id, "speech-worker" | "speech-worker-ko") {
+                    let version = if id == "speech-worker" { "v2" } else { "v3" };
                     assert!(
-                        row.source
-                            .contains("core/speech-worker-helper/recipe-v2.toml@sha256:"),
-                        "{target}/speech-worker source missing recipe-v2.toml: {}",
+                        row.source.contains(&format!(
+                            "core/speech-worker-helper/recipe-{version}.toml@sha256:"
+                        )),
+                        "{target}/speech-worker source missing recipe-{version}.toml: {}",
                         row.source
                     );
                     assert_eq!(row.inputs.len(), 1, "{target}/speech-worker inputs");
                     assert!(
                         row.inputs[0]
                             .name
-                            .starts_with(&format!("speech-worker-v2-{target}")),
+                            .starts_with(&format!("speech-worker-{version}-{target}")),
                         "{target}/speech-worker wrong archive: {}",
                         row.inputs[0].name
                     );

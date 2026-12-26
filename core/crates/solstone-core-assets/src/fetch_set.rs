@@ -79,7 +79,9 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
         | "speech-pathumma-0.6b-ext2"
         | "speech-nara-sar-ext2"
         | "speech-perkutut-0.6b-ext2"
+        | "speech-ko-nano-ext"
         | "speech-worker"
+        | "speech-worker-ko"
         | "ocr-ppocrv5-devanagari"
         | "ocr-ppocrv5-te"
         | "ocr-ppocrv5-th"
@@ -103,7 +105,9 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
             "speech-pathumma-0.6b-ext2" => "speech-pathumma-0.6b-ext2",
             "speech-nara-sar-ext2" => "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2" => "speech-perkutut-0.6b-ext2",
+            "speech-ko-nano-ext" => "speech-ko-nano-ext",
             "speech-worker" => "speech-worker",
+            "speech-worker-ko" => "speech-worker-ko",
             "ocr-ppocrv5-devanagari" => "ocr-ppocrv5-devanagari",
             "ocr-ppocrv5-te" => "ocr-ppocrv5-te",
             "ocr-ppocrv5-th" => "ocr-ppocrv5-th",
@@ -234,6 +238,7 @@ const SPEECH_PACK_UNITS: &[&str] = &[
     "speech-pathumma-0.6b-ext2",
     "speech-nara-sar-ext2",
     "speech-perkutut-0.6b-ext2",
+    "speech-ko-nano-ext",
 ];
 
 const OCR_PACK_UNITS: &[&str] = &[
@@ -269,13 +274,15 @@ fn push_desktop_speech_candidates(rows: &mut Vec<RuntimeFetch>, target: &str) {
             size_bytes: a.size_bytes,
         });
     }
-    let a = find_runtime_catalog_row("speech-worker", target);
-    rows.push(RuntimeFetch {
-        unit: a.unit,
-        origin_key: a.origin_key,
-        sha256: a.sha256,
-        size_bytes: a.size_bytes,
-    });
+    for unit in ["speech-worker", "speech-worker-ko"] {
+        let a = find_runtime_catalog_row(unit, target);
+        rows.push(RuntimeFetch {
+            unit: a.unit,
+            origin_key: a.origin_key,
+            sha256: a.sha256,
+            size_bytes: a.size_bytes,
+        });
+    }
 }
 
 fn find_runtime_catalog_row(unit: &str, artifact_key: &str) -> &'static Artifact {
@@ -745,12 +752,19 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
+        "assets/speech-ko-nano-ext/r1/alignment.json",
+        "assets/speech-ko-nano-ext/r1/decoder.onnx",
+        "assets/speech-ko-nano-ext/r1/encoder.onnx",
+        "assets/speech-ko-nano-ext/r1/model.weights",
+        "assets/speech-ko-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker-ko/6629a3550250896aee236a5bbd535ce4277af5ec3d64bd858964cb4d9a33c8c5/speech-worker-v3-linux-x86_64.tar.zst",
         "assets/speech-worker/38eccc29c5b0c91f6b276e113b3ec8d2c0499d0ebba9519be9f65363fa641b76/speech-worker-v2-linux-x86_64.tar.zst",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -797,12 +811,19 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
+        "assets/speech-ko-nano-ext/r1/alignment.json",
+        "assets/speech-ko-nano-ext/r1/decoder.onnx",
+        "assets/speech-ko-nano-ext/r1/encoder.onnx",
+        "assets/speech-ko-nano-ext/r1/model.weights",
+        "assets/speech-ko-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker-ko/59306b1484443103722673ed7e28ff9bf7729a38530348c2d2a26bbccdbf7746/speech-worker-v3-linux-aarch64.tar.zst",
         "assets/speech-worker/703aa090df98f69d7e0877f6e24d29189053ce68d6bb09f94fe5801608aa8ddf/speech-worker-v2-linux-aarch64.tar.zst",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -869,12 +890,19 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
+        "assets/speech-ko-nano-ext/r1/alignment.json",
+        "assets/speech-ko-nano-ext/r1/decoder.onnx",
+        "assets/speech-ko-nano-ext/r1/encoder.onnx",
+        "assets/speech-ko-nano-ext/r1/model.weights",
+        "assets/speech-ko-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker-ko/66cc3415b0273fb1e9dd84ea22f2094a7eeb6fe839328ee85c40c4a53427524b/speech-worker-v3-macos-arm64.tar.zst",
         "assets/speech-worker/adc6e4612e37c6614c14a02b0312c81f012bb8c56a7948a07a9e648dfb31f709/speech-worker-v2-macos-arm64.tar.zst",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -920,12 +948,19 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
+        "assets/speech-ko-nano-ext/r1/alignment.json",
+        "assets/speech-ko-nano-ext/r1/decoder.onnx",
+        "assets/speech-ko-nano-ext/r1/encoder.onnx",
+        "assets/speech-ko-nano-ext/r1/model.weights",
+        "assets/speech-ko-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker-ko/1cb7521b2459f38d04703c1b08d5a72f235569d8372f24fa78fee710c505ce80/speech-worker-v3-windows-x86_64.zip",
         "assets/speech-worker/a06ec1684aa80d13626628ff85af259808830f3ca6ad1542a818018e2ffb69d4/speech-worker-v2-windows-x86_64.zip",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -971,12 +1006,19 @@ mod tests {
         "assets/speech-pathumma-0.6b-ext2/r1/encoder.int8.weights",
         "assets/speech-pathumma-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-pathumma-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-ko-nano-ext/r1/NOTICE.txt",
+        "assets/speech-ko-nano-ext/r1/alignment.json",
+        "assets/speech-ko-nano-ext/r1/decoder.onnx",
+        "assets/speech-ko-nano-ext/r1/encoder.onnx",
+        "assets/speech-ko-nano-ext/r1/model.weights",
+        "assets/speech-ko-nano-ext/r1/tokens.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/NOTICE.txt",
         "assets/speech-perkutut-0.6b-ext2/r1/decoder.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.int8.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/encoder.weights",
         "assets/speech-perkutut-0.6b-ext2/r1/joiner.onnx",
         "assets/speech-perkutut-0.6b-ext2/r1/tokens.txt",
+        "assets/speech-worker-ko/b4abfdd70e322d96f4f505781a7c3e2d2912cf5d4f0794a791e9e9bb0c28cba3/speech-worker-v3-windows-aarch64.zip",
         "assets/speech-worker/b2c284293fb4c4f29b81f97d37d0bb72924927889cf579549392d3147cf46580/speech-worker-v2-windows-aarch64.zip",
         "assets/speech-x-asr-zh-en-ext2/r1/NOTICE.txt",
         "assets/speech-x-asr-zh-en-ext2/r1/decoder.onnx",
@@ -1112,7 +1154,9 @@ mod tests {
             "speech-pathumma-0.6b-ext2",
             "speech-nara-sar-ext2",
             "speech-perkutut-0.6b-ext2",
+            "speech-ko-nano-ext",
             "speech-worker",
+            "speech-worker-ko",
         ];
         let ocr_pack_units = [
             "ocr-ppocrv5-devanagari",
@@ -1177,6 +1221,7 @@ mod tests {
             ("speech-pathumma-0.6b-ext2", 6usize),
             ("speech-nara-sar-ext2", 4usize),
             ("speech-perkutut-0.6b-ext2", 6usize),
+            ("speech-ko-nano-ext", 6usize),
         ];
         for qualified in [
             "linux-x86_64",
@@ -1193,19 +1238,21 @@ mod tests {
                     "{qualified} must admit all {expected_count} {unit} members"
                 );
             }
-            let workers: Vec<_> = set.iter().filter(|f| f.unit() == "speech-worker").collect();
-            assert_eq!(
-                workers.len(),
-                1,
-                "{qualified} must admit exactly its own speech-worker archive"
-            );
-            assert!(
-                workers[0]
-                    .origin_key()
-                    .contains(&format!("speech-worker-v2-{qualified}")),
-                "{qualified} admitted wrong speech-worker key {}",
-                workers[0].origin_key()
-            );
+            for (unit, version) in [("speech-worker", "v2"), ("speech-worker-ko", "v3")] {
+                let workers: Vec<_> = set.iter().filter(|f| f.unit() == unit).collect();
+                assert_eq!(
+                    workers.len(),
+                    1,
+                    "{qualified} must admit exactly its own speech-worker archive"
+                );
+                assert!(
+                    workers[0]
+                        .origin_key()
+                        .contains(&format!("speech-worker-{version}-{qualified}")),
+                    "{qualified} admitted wrong speech-worker key {}",
+                    workers[0].origin_key()
+                );
+            }
         }
         for denied in ["android-aarch64", "ios-aarch64"] {
             let set = runtime_fetch_set(denied).expect("denied fetch set");
@@ -1216,7 +1263,8 @@ mod tests {
                 );
             }
             assert!(
-                !set.iter().any(|f| f.unit() == "speech-worker"),
+                !set.iter()
+                    .any(|f| matches!(f.unit(), "speech-worker" | "speech-worker-ko")),
                 "{denied} must deny speech-worker"
             );
         }

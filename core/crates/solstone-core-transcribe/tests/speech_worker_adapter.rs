@@ -244,6 +244,43 @@ mod desktop {
 
                     let dur_s = f64::from(req.samples_len) / f64::from(SAMPLE_RATE);
                     let resp_payload = match scenario {
+                        "ko-words" if call == 0 => payload(
+                            NativePrecision::WordInterval,
+                            vec![
+                                frag("오늘", 1., 1.4),
+                                frag(" 저녁", 28.8, 29.2),
+                                frag(" 같이", 29.3, 29.6),
+                            ],
+                        ),
+                        "ko-words" if call == 1 => payload(
+                            NativePrecision::WordInterval,
+                            vec![
+                                frag("저녁", 0.3, 0.6),
+                                frag(" 같이", 0.65, 1.1),
+                                frag(" 먹자", 2., 2.4),
+                            ],
+                        ),
+                        "ko-words" if call == 2 => payload(
+                            NativePrecision::WordInterval,
+                            vec![frag("오늘", 1., 1.4), frag(" 서울", 29., 29.5)],
+                        ),
+                        "ko-words" if call == 3 => {
+                            payload(NativePrecision::WordInterval, vec![frag("서울.", 0.5, 1.)])
+                        }
+                        "ko-words" if call == 4 || call == 6 => payload(
+                            NativePrecision::WordInterval,
+                            vec![
+                                frag("오늘", 1., 1.4),
+                                frag(" 네", if call == 4 { 29.2 } else { 29.3 }, 29.6),
+                            ],
+                        ),
+                        "ko-words" if call == 5 || call == 7 => payload(
+                            NativePrecision::WordInterval,
+                            vec![frag("네.", if call == 5 { 0.8 } else { 0.7 }, 1.1)],
+                        ),
+                        "ko-words" => {
+                            payload(NativePrecision::TokenOnset, vec![frag("저녁", 0.3, 0.3)])
+                        }
                         "happy-slow-exit" => match call {
                             // Interval 0 (20 s -> 2 overlapping windows: [0..15], [13.5..20])
                             0 => payload(
@@ -556,7 +593,30 @@ mod desktop {
         fs::write(gen_dir.join("tokens.txt"), tokens_bytes).unwrap();
         fs::write(gen_dir.join("NOTICE.txt"), b"IndicConformer test notice\n").unwrap();
 
-        let family = make_family("r1", graph_bytes, weights_bytes, tokens_bytes);
+        let mut family = make_family("r1", graph_bytes, weights_bytes, tokens_bytes);
+        if scenario == "ko-words" {
+            family.adapter = PackAdapterKind::SherpaCohereV1;
+            family.profiles[0].language_tag = "ko".into();
+            family.profiles[0].profile_id = "cohere-ko".into();
+            family.profiles[0].decoder_member = Some("decoder.onnx".into());
+            family.members[0].role = MemberRole::EncoderGraph;
+            family.max_window_samples = 480000;
+            for (filename, role) in [
+                ("decoder.onnx", MemberRole::DecoderGraph),
+                ("alignment.json", MemberRole::Alignment),
+            ] {
+                assert!(SpeechPackCatalog::from_families(vec![family.clone()]).is_err());
+                let bytes = filename.as_bytes();
+                fs::write(gen_dir.join(filename), bytes).unwrap();
+                family.members.push(PackMember {
+                    filename: filename.into(),
+                    role,
+                    origin_key: format!("assets/{}/r1/{filename}", family.unit),
+                    size_bytes: bytes.len() as u64,
+                    sha256: sha256_hex(bytes),
+                });
+            }
+        }
         let catalog = SpeechPackCatalog::from_families(vec![family.clone()]).unwrap();
 
         let self_exe = env::current_exe().unwrap();
@@ -571,7 +631,11 @@ mod desktop {
             target: host_speech_component_target().unwrap().to_owned(),
             helper_protocol: HelperProtocol::SpeechWorkerV1,
             protocol_version: PROTOCOL_VERSION,
-            adapters: vec![AdapterKind::SherpaNemoCtcV1],
+            adapters: vec![if scenario == "ko-words" {
+                AdapterKind::SherpaCohereV1
+            } else {
+                AdapterKind::SherpaNemoCtcV1
+            }],
             worker_version: "0.1.0".to_owned(),
             sherpa_onnx_version: "2.0.3".to_owned(),
             onnxruntime_version: "1.31.0".to_owned(),
@@ -731,7 +795,7 @@ mod desktop {
             InstalledPackGeneration {
                 generation_id: family.descriptor_digest(),
                 family_id: family.family_id.clone(),
-                profile_id: "indic-600m-ext2-r1-te".to_owned(),
+                profile_id: family.profiles[0].profile_id.clone(),
                 host_bundle_path: gen_dir,
                 revision,
                 verified_members,
@@ -1710,9 +1774,59 @@ mod desktop {
         let _ = hex_sha('0');
     }
 
+    fn korean_words_across_overlap() {
+        let fx = build_fixture("ko-words");
+        let recognizer = SpeechAdapterRecognizer::with_component_pin(
+            fx.data_root.clone(),
+            fx.pin.clone(),
+            fx.catalog.clone(),
+            ReleaseCatalog::default().with_language_pack("ko", "indic-600m-ext2", "cohere-ko"),
+        );
+        let lease = make_lease(
+            &fx.family,
+            Some(fx.gen_dir.clone()),
+            Some("r1".to_owned()),
+            true,
+            noop_guard(),
+        );
+        let mut session = recognizer.open_session("ko", "cohere-ko", &lease).unwrap();
+        let pcm = vec![0.0_f32; 33 * SAMPLE_RATE as usize];
+        let rec = session.recognize_window(&pcm, &|| false).unwrap();
+        assert_eq!(rec.text, "오늘 저녁 같이 먹자");
+        assert_eq!(rec.spans.len(), 4);
+        assert!(
+            rec.spans
+                .windows(2)
+                .all(|pair| pair[0].end <= pair[1].start)
+        );
+        assert!((rec.spans[3].start - 30.5).abs() < 0.001);
+        assert_eq!(session.provenance().timing_precision, "word_bounds");
+        let rec = session.recognize_window(&pcm, &|| false).unwrap();
+        assert_eq!(rec.text.trim(), "오늘 서울.");
+        assert_eq!(rec.spans.len(), 2);
+        assert_eq!(rec.spans[1].text, " 서울.");
+        assert_eq!((rec.spans[1].start, rec.spans[1].end), (29., 29.5));
+        for _ in 0..2 {
+            let rec = session.recognize_window(&pcm, &|| false).unwrap();
+            assert_eq!(rec.text.trim(), "오늘 네.");
+            assert_eq!(rec.spans.len(), 2);
+            assert_eq!(rec.spans[1].text, " 네.");
+            assert!(rec.spans[1].start < rec.spans[1].end);
+        }
+        let error = session.recognize_window(&pcm, &|| false).unwrap_err();
+        assert!(matches!(
+            error,
+            SpeechAdapterErrorDto::DecodeFailed {
+                reason: "speech_worker_precision_mismatch",
+                ..
+            }
+        ));
+    }
+
     type TestFn = (&'static str, fn());
 
     const TESTS: &[TestFn] = &[
+        ("korean_words_across_overlap", korean_words_across_overlap),
         (
             "t01_production_dark_fails_closed_with_zero_side_effects",
             t01_production_dark_fails_closed_with_zero_side_effects,

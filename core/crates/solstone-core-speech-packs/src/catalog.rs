@@ -76,6 +76,12 @@ pub const PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES: &[u8] =
     include_bytes!("../../../distribution/speech-packs/perkutut-0.6b-ext2-r1/NOTICE.txt");
 pub const PERKUTUT_0_6B_EXT2_FAMILY_ID: &str = "perkutut-0.6b-ext2";
 pub const PERKUTUT_0_6B_EXT2_R1_ID_PROFILE_ID: &str = "perkutut-0.6b-ext2-r1-id";
+pub const KO_NANO_EXT_R1_RECIPE_TOML: &str =
+    include_str!("../../../distribution/speech-packs/ko-nano-ext-r1/recipe.toml");
+pub const KO_NANO_EXT_R1_NOTICE_BYTES: &[u8] =
+    include_bytes!("../../../distribution/speech-packs/ko-nano-ext-r1/NOTICE.txt");
+pub const KO_NANO_EXT_FAMILY_ID: &str = "ko-nano-ext";
+pub const KO_NANO_EXT_R1_KO_PROFILE_ID: &str = "ko-nano-ext-r1-ko";
 
 /// Closed recognizer adapter enum admitted by compiled code.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
@@ -88,6 +94,8 @@ pub enum AdapterKind {
     SherpaZipformerTransducerV1,
     #[serde(rename = "sherpa-omnilingual-ctc-v1")]
     SherpaOmnilingualCtcV1,
+    #[serde(rename = "sherpa-cohere-v1")]
+    SherpaCohereV1,
 }
 
 impl AdapterKind {
@@ -104,7 +112,8 @@ impl AdapterKind {
     pub const fn max_window_samples_upper_bound(self) -> u32 {
         match self {
             Self::SherpaOmnilingualCtcV1 => 160_000,
-            Self::SherpaNemoCtcV1
+            Self::SherpaCohereV1
+            | Self::SherpaNemoCtcV1
             | Self::SherpaNemoTransducerV1
             | Self::SherpaZipformerTransducerV1 => 480_000,
         }
@@ -131,6 +140,7 @@ pub enum MemberRole {
     DecoderGraph,
     JoinerGraph,
     Tokenizer,
+    Alignment,
     Notice,
 }
 
@@ -286,6 +296,7 @@ impl FamilyDescriptor {
         let mut joiner_graphs = BTreeSet::new();
         let mut has_notice = false;
         let mut tokenizer_count = 0usize;
+        let mut alignment_count = 0usize;
         let mut weights_count = 0usize;
 
         let expected_key_prefix = format!("assets/{}/{}/", self.unit, self.revision);
@@ -335,6 +346,7 @@ impl FamilyDescriptor {
                         has_notice = true;
                     }
                 }
+                MemberRole::Alignment => alignment_count += 1,
                 MemberRole::Tokenizer => tokenizer_count += 1,
                 MemberRole::ModelGraph => {
                     ctc_graphs.insert(member.filename.as_str());
@@ -368,7 +380,24 @@ impl FamilyDescriptor {
             )));
         }
 
+        if alignment_count != usize::from(self.adapter == AdapterKind::SherpaCohereV1) {
+            return Err(CatalogError::Invalid(
+                "invalid alignment vocabulary count".to_owned(),
+            ));
+        }
         match self.adapter {
+            AdapterKind::SherpaCohereV1 => {
+                if !ctc_graphs.is_empty()
+                    || encoder_graphs.len() != 1
+                    || decoder_graphs.len() != 1
+                    || !joiner_graphs.is_empty()
+                    || weights_count != 1
+                {
+                    return Err(CatalogError::Invalid(
+                        "invalid Cohere graph or weights count".to_owned(),
+                    ));
+                }
+            }
             AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaOmnilingualCtcV1 => {
                 if !encoder_graphs.is_empty()
                     || !decoder_graphs.is_empty()
@@ -409,6 +438,18 @@ impl FamilyDescriptor {
                 )));
             }
             match self.adapter {
+                AdapterKind::SherpaCohereV1 => {
+                    if profile.language_tag != "ko"
+                        || !encoder_graphs.contains(profile.graph_member.as_str())
+                        || !profile
+                            .decoder_member
+                            .as_deref()
+                            .is_some_and(|dec| decoder_graphs.contains(dec))
+                        || profile.joiner_member.is_some()
+                    {
+                        return Err(CatalogError::Invalid("invalid Cohere profile".to_owned()));
+                    }
+                }
                 AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaOmnilingualCtcV1 => {
                     if !ctc_graphs.contains(profile.graph_member.as_str()) {
                         return Err(CatalogError::Invalid(format!(
@@ -596,7 +637,10 @@ impl SpeechPackCatalog {
         let perkutut = FamilyDescriptor::from_toml_str(PERKUTUT_0_6B_EXT2_R1_RECIPE_TOML)?;
         verify_notice(&perkutut, PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES)?;
 
-        Self::from_families(vec![indic, pathumma, x_asr_zh, nara, perkutut])
+        let korean = FamilyDescriptor::from_toml_str(KO_NANO_EXT_R1_RECIPE_TOML)?;
+        verify_notice(&korean, KO_NANO_EXT_R1_NOTICE_BYTES)?;
+
+        Self::from_families(vec![indic, pathumma, x_asr_zh, nara, perkutut, korean])
     }
 
     /// Embedded compile-time `NOTICE.txt` bytes for a compiled speech pack family,
@@ -609,6 +653,7 @@ impl SpeechPackCatalog {
             X_ASR_ZH_EN_EXT2_FAMILY_ID => Some(X_ASR_ZH_EN_EXT2_R1_NOTICE_BYTES),
             NARA_SAR_EXT2_FAMILY_ID => Some(NARA_SAR_EXT2_R1_NOTICE_BYTES),
             PERKUTUT_0_6B_EXT2_FAMILY_ID => Some(PERKUTUT_0_6B_EXT2_R1_NOTICE_BYTES),
+            KO_NANO_EXT_FAMILY_ID => Some(KO_NANO_EXT_R1_NOTICE_BYTES),
             _ => None,
         }
     }

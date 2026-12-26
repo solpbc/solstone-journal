@@ -19,8 +19,9 @@ use solstone_core_speech_packs as sp;
 use solstone_core_speech_wire as wire;
 use solstone_core_system::speech_routing::{
     ComponentUseGuard, GenerationLease, HostSpeechComponentInstaller,
-    SpeechComponentInstallerAdapter, SpeechComponentPin, host_speech_component_target,
-    map_adapter_kind, map_helper_protocol, speech_component_data_root,
+    SpeechComponentInstallerAdapter, SpeechComponentPin, SpeechComponentPins,
+    host_speech_component_target, map_adapter_kind, map_helper_protocol,
+    speech_component_data_root,
 };
 
 use crate::TranscribeError;
@@ -124,7 +125,7 @@ fn map_decode_error(err: &wire::SpeechWorkerError) -> AdditionalRecognizeError {
 #[derive(Clone)]
 pub struct LiveAdditionalSpeechRecognizer {
     data_root: Option<PathBuf>,
-    pin: Option<SpeechComponentPin>,
+    pins: SpeechComponentPins,
     installer: Option<Arc<dyn HostSpeechComponentInstaller>>,
     pack_catalog: sp::SpeechPackCatalog,
     release_catalog: ReleaseCatalog,
@@ -144,7 +145,7 @@ impl LiveAdditionalSpeechRecognizer {
             .and_then(|paths| speech_component_data_root(&paths));
         Ok(Self {
             data_root,
-            pin: SpeechComponentPin::production_default(),
+            pins: SpeechComponentPins::production(),
             installer: Some(Arc::new(SpeechComponentInstallerAdapter::new())),
             pack_catalog,
             release_catalog: ReleaseCatalog::default(),
@@ -168,7 +169,7 @@ impl LiveAdditionalSpeechRecognizer {
     ) -> Self {
         Self {
             data_root: Some(data_root),
-            pin: Some(pin),
+            pins: SpeechComponentPins::fixed(pin),
             installer: Some(Arc::new(SpeechComponentInstallerAdapter::new())),
             pack_catalog,
             release_catalog,
@@ -234,6 +235,7 @@ fn resolve_open_members(
             }
             (
                 sp::AdapterKind::SherpaNemoTransducerV1
+                | sp::AdapterKind::SherpaCohereV1
                 | sp::AdapterKind::SherpaZipformerTransducerV1,
                 sp::MemberRole::EncoderGraph,
             ) if member.filename == profile.graph_member => {
@@ -246,6 +248,7 @@ fn resolve_open_members(
             }
             (
                 sp::AdapterKind::SherpaNemoTransducerV1
+                | sp::AdapterKind::SherpaCohereV1
                 | sp::AdapterKind::SherpaZipformerTransducerV1,
                 sp::MemberRole::DecoderGraph,
             ) if profile.decoder_member.as_deref() == Some(member.filename.as_str()) => {
@@ -263,6 +266,14 @@ fn resolve_open_members(
             ) if profile.joiner_member.as_deref() == Some(member.filename.as_str()) => {
                 required_roles.push((
                     wire::ModelRole::JoinerGraph,
+                    member.filename.as_str(),
+                    member.size_bytes,
+                    member.sha256.as_str(),
+                ));
+            }
+            (sp::AdapterKind::SherpaCohereV1, sp::MemberRole::Alignment) => {
+                required_roles.push((
+                    wire::ModelRole::Alignment,
                     member.filename.as_str(),
                     member.size_bytes,
                     member.sha256.as_str(),
@@ -289,6 +300,12 @@ fn resolve_open_members(
     }
     let has_role = |role: wire::ModelRole| required_roles.iter().any(|(r, ..)| *r == role);
     let graphs_complete = match family.adapter {
+        sp::AdapterKind::SherpaCohereV1 => {
+            has_role(wire::ModelRole::EncoderGraph)
+                && has_role(wire::ModelRole::DecoderGraph)
+                && has_role(wire::ModelRole::ExternalWeights)
+                && has_role(wire::ModelRole::Alignment)
+        }
         sp::AdapterKind::SherpaNemoCtcV1 | sp::AdapterKind::SherpaOmnilingualCtcV1 => {
             has_role(wire::ModelRole::Graph)
         }
@@ -357,7 +374,10 @@ impl AdditionalSpeechRecognizer for LiveAdditionalSpeechRecognizer {
         &self,
         request: AdditionalSessionRequest<'a>,
     ) -> Result<Box<dyn AdditionalSpeechSession + 'a>, AdditionalRecognizeError> {
-        let (Some(pin), Some(data_root)) = (self.pin.as_ref(), self.data_root.as_deref()) else {
+        let (Some(pin), Some(data_root)) = (
+            self.pins.for_family(&request.lease.generation.family_id),
+            self.data_root.as_deref(),
+        ) else {
             return Err(prereq_err("speech_pack_failed_runtime"));
         };
         if host_speech_component_target() != Some(pin.manifest().target.as_str()) {
@@ -574,7 +594,7 @@ impl LiveAdditionalSpeechSession<'_> {
         })?;
         let faulted = &mut self.faulted_or_cancelled;
 
-        let recognition = recognize_planned_windows_with_spacing(
+        let mut recognition = recognize_planned_windows_with_spacing(
             pcm_16k_mono,
             &windows,
             wire::SAMPLE_RATE,
@@ -651,6 +671,21 @@ impl LiveAdditionalSpeechSession<'_> {
             },
         )?;
 
+        // Adjacent windows can disagree on a boundary even when each is ordered.
+        if pass_precision == Some(wire::NativePrecision::WordInterval) {
+            let mut previous_end = 0.0;
+            for span in &mut recognition.spans {
+                span.start = span.start.max(previous_end);
+                if span.start >= span.end {
+                    *faulted = true;
+                    return Err(PassError::Fatal(AdditionalRecognizeError::DecodeFailed {
+                        reason: "speech_worker_invalid_word_interval",
+                        detail: "speech_worker_invalid_word_interval".to_owned(),
+                    }));
+                }
+                previous_end = span.end;
+            }
+        }
         Ok((recognition, pass_precision))
     }
 }

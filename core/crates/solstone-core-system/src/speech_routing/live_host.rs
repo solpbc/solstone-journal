@@ -175,7 +175,7 @@ fn intent_matches_active_pin(
 ) -> bool {
     match (
         ent.manifest_sha256.as_deref(),
-        runtime_probe.and_then(NativeSpeechRuntimeProbe::pin),
+        runtime_probe.and_then(|probe| probe.pin_for_family(&ent.family_id)),
     ) {
         (Some(intent_sha), Some(pin)) => intent_sha == pin.manifest_sha256(),
         _ => true,
@@ -1178,7 +1178,7 @@ impl LiveHostSpeechPackService {
         model_disk_required_bytes: u64,
     ) -> Result<HostPackSnapshot, SpeechPackControlError> {
         let (Some(pin), Some(data_root), Some(installer)) = (
-            probe.pin().cloned(),
+            probe.pin_for_family(&demand.family_id).cloned(),
             probe.data_root().map(Path::to_path_buf),
             probe.installer().cloned(),
         ) else {
@@ -1694,7 +1694,7 @@ impl LiveHostSpeechPackService {
                         return Err(SpeechPackControlError::Unavailable(code.to_owned()));
                     }
                     let pin = probe
-                        .pin()
+                        .pin_for_family(&demand.family_id)
                         .ok_or_else(|| SpeechPackControlError::Unavailable(code.to_owned()))?;
                     let data_root = probe
                         .data_root()

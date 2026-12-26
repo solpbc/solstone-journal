@@ -679,16 +679,34 @@ fn reconcile_overlap_pair(
             .copied()
             .filter(|&(li, _)| lg[li].cluster.chars().any(char::is_alphanumeric))
             .collect();
+        // The word-timed, space-delimited decoder has no partial BPE units.
+        let whole_words = seam_spacing == SeamSpacing::AlwaysSpace
+            && acc
+                .last()
+                .and_then(|unit| unit.spans.last())
+                .is_some_and(|span| span.precision == Precision::Word)
+            && next_units
+                .first()
+                .and_then(|unit| unit.spans.first())
+                .is_some_and(|span| span.precision == Precision::Word);
         let reliable = if lexical_matches.len() >= 2 {
             true
         } else if lexical_matches.len() == 1 {
             let (li, rj) = lexical_matches[0];
             let g1 = &lg[li];
             let g2 = &rg[rj];
+            let word_end = |g: &GraphemeEntry, unit: &AtomicUnit| {
+                g.is_unit_end
+                    || (whole_words
+                        && unit
+                            .key
+                            .strip_prefix(&g.cluster)
+                            .is_some_and(|rest| !rest.chars().any(char::is_alphanumeric)))
+            };
             g1.is_unit_start
-                && g1.is_unit_end
+                && word_end(g1, &acc[g1.unit_idx])
                 && g2.is_unit_start
-                && g2.is_unit_end
+                && word_end(g2, &next_units[g2.unit_idx])
                 && (g1.start_s - g2.start_s).abs() <= SINGLE_ANCHOR_MAX_DT
                 && ((g1.start_s + g2.start_s) * 0.5 - cut_s).abs() <= SINGLE_ANCHOR_MAX_CUT_DIST
         } else {
@@ -711,7 +729,21 @@ fn reconcile_overlap_pair(
                     let drops_leading_space = u_left > 0
                         && acc[u_left].text.starts_with(char::is_whitespace)
                         && !next_units[u_right].text.starts_with(char::is_whitespace);
-                    if !drops_leading_space {
+                    if whole_words {
+                        // An overlapping word may gain sentence punctuation in either
+                        // window. Keep the complete form and its original interval.
+                        let left = &acc[u_left].key;
+                        let right = &next_units[u_right].key;
+                        let dist = ((g1.start_s + g2.start_s) * 0.5 - cut_s).abs();
+                        if left
+                            .strip_prefix(right)
+                            .is_some_and(|s| !s.is_empty() && !s.chars().any(char::is_alphanumeric))
+                        {
+                            candidates.push((dist, 0, u_left + 1, u_right + 1));
+                        } else {
+                            candidates.push((dist, 1, u_left, u_right));
+                        }
+                    } else if !drops_leading_space {
                         let dist = ((g1.start_s + g2.start_s) * 0.5 - cut_s).abs();
                         candidates.push((dist, 1, u_left, u_right));
                     }
@@ -723,6 +755,13 @@ fn reconcile_overlap_pair(
             {
                 let keep_left = keep_left.max(min_left_idx);
                 acc.truncate(keep_left);
+                if whole_words {
+                    prepend_space_if_needed(
+                        seam_spacing,
+                        acc.last(),
+                        &mut next_units[skip_right..],
+                    );
+                }
                 acc.extend(next_units.into_iter().skip(skip_right));
                 return keep_left;
             }
@@ -732,6 +771,7 @@ fn reconcile_overlap_pair(
             // trim the matched grapheme prefix from that right unit at a grapheme boundary.
             if let (Some(&(first_li, first_rj)), Some(&(last_li, last_rj))) =
                 (matches.first(), matches.last())
+                && !whole_words
                 && lg[last_li].is_unit_end
                 && rg[first_rj].is_unit_start
             {
