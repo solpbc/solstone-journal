@@ -597,7 +597,7 @@ pub enum ContainedChildFile {
     Fallback,
 }
 
-fn is_plain_contained_dir_meta(meta: &fs::Metadata) -> bool {
+pub(crate) fn is_plain_contained_dir_meta(meta: &fs::Metadata) -> bool {
     #[cfg(windows)]
     {
         use std::os::windows::fs::MetadataExt;

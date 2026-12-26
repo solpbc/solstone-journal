@@ -1725,3 +1725,36 @@ fn stale_retention_log_is_deleted_instead_of_compacted() {
     );
     teardown(&bed);
 }
+
+#[cfg(unix)]
+#[test]
+fn cleanup_refuses_a_redirect_after_planning_and_retries() {
+    let bed = Bed::new("cache-redirect");
+    let target = bed.dir(".cache/cogitate-history/session-old");
+    let neighbor = bed.dir("neighbor");
+    bed.file("neighbor/keep", b"original");
+    filetime_set(
+        &target,
+        std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_577_836_800),
+    );
+    let plan = bed.plan(7, "2026-08-05");
+    let targets = plan.by_class("cogitate_history_cache");
+    assert_eq!(targets.len(), 1);
+    let planned = std::slice::from_ref(targets[0]);
+    fs::remove_dir(&target).unwrap();
+    std::os::unix::fs::symlink(&neighbor, &target).unwrap();
+    let refused = remove_logs(&bed.root, planned);
+    assert_eq!(refused.targets[0].not_removed.len(), 1);
+    assert!(refused.targets[0].removed.is_empty());
+    assert_eq!(fs::read(neighbor.join("keep")).unwrap(), b"original");
+    fs::remove_file(&target).unwrap();
+    fs::create_dir(&target).unwrap();
+    assert!(
+        remove_logs(&bed.root, planned).targets[0]
+            .not_removed
+            .is_empty()
+    );
+    assert!(!target.exists());
+    assert_eq!(fs::read(neighbor.join("keep")).unwrap(), b"original");
+    teardown(&bed);
+}

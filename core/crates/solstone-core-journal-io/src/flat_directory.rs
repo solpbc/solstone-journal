@@ -307,6 +307,16 @@ impl FlatDirectory {
 
     /// Descend from this retained directory without reopening its diagnostic path.
     pub fn descend_normal(&self, relative: &Path) -> Result<Self, FlatDirectoryError> {
+        if !relative.as_os_str().is_empty() {
+            for raw in relative.as_os_str().as_bytes().split(|byte| *byte == b'/') {
+                validate_normal_name(OsStr::from_bytes(raw))?;
+            }
+        }
+        self.descend_listed(relative)
+    }
+
+    // Paths built only from native directory entries or validated components.
+    fn descend_listed(&self, relative: &Path) -> Result<Self, FlatDirectoryError> {
         self.revalidate()?;
         let mut current = Self {
             directory: nix::unistd::dup(self).map_err(|error| {
@@ -320,7 +330,6 @@ impl FlatDirectory {
         }
         for raw in relative.as_os_str().as_bytes().split(|byte| *byte == b'/') {
             let name = OsStr::from_bytes(raw);
-            validate_normal_name(name)?;
             let diagnostic_path = current.diagnostic_entry(name);
             let (directory, identity) =
                 open_verified_child_directory(&current, name, &diagnostic_path)?.ok_or_else(
@@ -350,8 +359,14 @@ impl FlatDirectory {
         &self,
         entry: &FlatDirectoryEntry,
     ) -> Result<(), FlatDirectoryError> {
+        validate_normal_name(&entry.name)?;
+        self.remove_listed(entry)
+    }
+
+    fn remove_listed(&self, entry: &FlatDirectoryEntry) -> Result<(), FlatDirectoryError> {
         use nix::unistd::{UnlinkatFlags, unlinkat};
-        let Some(current) = self.observe(&entry.name)? else {
+        self.revalidate()?;
+        let Some(current) = stat_entry(self, &entry.name)? else {
             return Ok(());
         };
         if current.kind != entry.kind
@@ -387,7 +402,60 @@ impl FlatDirectory {
         let Some(entry) = self.observe(name)? else {
             return Ok(());
         };
-        let tree = self.descend_normal(Path::new(name))?;
+        self.remove_listed_tree(entry, identity)
+    }
+
+    pub(crate) fn remove_relative_tree(
+        root: &Path,
+        relative: &Path,
+    ) -> Result<(), FlatDirectoryError> {
+        let directory = match nix::fcntl::open(root, DIRECTORY_FLAGS, Mode::empty()) {
+            Ok(fd) => fd,
+            Err(Errno::ENOENT) => return Ok(()),
+            Err(error) => return Err(errno_error("open removal root", root.to_owned(), error)),
+        };
+        let stat = fstat(&directory)
+            .map_err(|error| errno_error("stat removal root", root.to_owned(), error))?;
+        let identity = identity_from_stat(&stat, root)?;
+        let mut parent = Self {
+            directory,
+            identity,
+            diagnostic_path: root.to_owned(),
+        };
+        let mut names = relative.components().peekable();
+        while let Some(std::path::Component::Normal(name)) = names.next() {
+            if names.peek().is_none() {
+                let Some(entry) = stat_entry(&parent, name)? else {
+                    return Ok(());
+                };
+                let identity = ObjectIdentity::from_device_inode(entry.device, entry.inode);
+                return parent.remove_listed_tree(entry, identity);
+            }
+            let diagnostic_path = parent.diagnostic_entry(name);
+            let Some((directory, identity)) =
+                open_verified_child_directory(&parent, name, &diagnostic_path)?
+            else {
+                return Ok(());
+            };
+            parent = Self {
+                directory,
+                identity,
+                diagnostic_path,
+            };
+        }
+        Err(FlatDirectoryError::InvalidRelativePath {
+            path: relative.to_owned(),
+            reason: "cannot remove the journal root",
+        })
+    }
+
+    fn remove_listed_tree(
+        &self,
+        entry: FlatDirectoryEntry,
+        identity: ObjectIdentity,
+    ) -> Result<(), FlatDirectoryError> {
+        let name = &entry.name;
+        let tree = self.descend_listed(Path::new(name))?;
         if tree.identity() != identity || !tree.matches_entry(&entry) {
             return Err(FlatDirectoryError::IdentityChanged {
                 path: self.diagnostic_entry(name),
@@ -395,7 +463,7 @@ impl FlatDirectory {
         }
         let mut work = vec![(PathBuf::new(), entry.clone(), false)];
         while let Some((relative, expected, finish)) = work.pop() {
-            let directory = tree.descend_normal(&relative)?;
+            let directory = tree.descend_listed(&relative)?;
             if !directory.matches_entry(&expected) {
                 return Err(FlatDirectoryError::IdentityChanged {
                     path: directory.diagnostic_path.clone(),
@@ -404,24 +472,29 @@ impl FlatDirectory {
             if finish {
                 drop(directory);
                 if relative.as_os_str().is_empty() {
-                    self.remove_observed_entry(&entry)?;
+                    self.remove_listed(&entry)?;
                 } else {
-                    let parent = tree.descend_normal(relative.parent().unwrap_or(Path::new("")))?;
-                    parent.remove_observed_entry(&expected)?;
+                    let parent = tree.descend_listed(relative.parent().unwrap_or(Path::new("")))?;
+                    parent.remove_listed(&expected)?;
                 }
                 continue;
             }
-            let entries = list_flat_directory(&directory, usize::MAX)?.ok_or_else(|| {
-                FlatDirectoryError::EnumerationChanged {
-                    path: directory.diagnostic_path.clone(),
-                }
+            let entries = list_entries(
+                &directory,
+                usize::MAX,
+                |_| true,
+                UnmatchedEntryPolicy::Skip,
+                Some(expected.device),
+            )?
+            .ok_or_else(|| FlatDirectoryError::EnumerationChanged {
+                path: directory.diagnostic_path.clone(),
             })?;
             work.push((relative.clone(), expected, true));
             for child in entries {
                 if child.kind == JournalEntryKind::Directory {
                     work.push((relative.join(&child.name), child, false));
                 } else {
-                    directory.remove_observed_entry(&child)?;
+                    directory.remove_listed(&child)?;
                 }
             }
         }
@@ -660,6 +733,16 @@ pub fn list_flat_directory_checked(
     strict: impl Fn(&OsStr) -> bool,
     unmatched: UnmatchedEntryPolicy,
 ) -> Result<Option<Vec<FlatDirectoryEntry>>, FlatDirectoryError> {
+    list_entries(directory, maximum, strict, unmatched, None)
+}
+
+fn list_entries(
+    directory: &FlatDirectory,
+    maximum: usize,
+    strict: impl Fn(&OsStr) -> bool,
+    unmatched: UnmatchedEntryPolicy,
+    removal_device: Option<u64>,
+) -> Result<Option<Vec<FlatDirectoryEntry>>, FlatDirectoryError> {
     directory.revalidate()?;
     let mut opened = nix::dir::Dir::openat(directory, ".", DIRECTORY_FLAGS, Mode::empty())
         .map_err(|error| {
@@ -699,6 +782,13 @@ pub fn list_flat_directory_checked(
         flat_directory_test_hook(FlatDirectoryTestPrimitive::BeforeEntryStat, Some(&name));
         match stat_entry(directory, &name)? {
             Some(entry) => {
+                if let Some(device) = removal_device
+                    && (listed.ino() == 0 || listed.ino() != entry.inode || device != entry.device)
+                {
+                    return Err(FlatDirectoryError::IdentityChanged {
+                        path: directory.diagnostic_entry(&name),
+                    });
+                }
                 if refuse_nonregular_replacement(unmatched, listed.file_type(), entry.kind) {
                     return Err(FlatDirectoryError::EnumerationChanged {
                         path: directory.diagnostic_entry(&name),

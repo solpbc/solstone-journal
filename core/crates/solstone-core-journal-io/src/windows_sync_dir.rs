@@ -106,6 +106,11 @@ fn run_with_windows_flat_directory_entry_hook<T>(
 }
 
 #[cfg(test)]
+pub(crate) fn before_removal_open(name: &OsStr) {
+    windows_flat_directory_test_hook(WindowsFlatDirectoryTestPrimitive::BeforeEntryStat, name);
+}
+
+#[cfg(test)]
 fn windows_flat_directory_test_hook(
     primitive: WindowsFlatDirectoryTestPrimitive,
     entry_name: &OsStr,
@@ -766,6 +771,16 @@ pub fn remove_windows_observed_file_bounded(
         return Err(changed());
     }
     directory.revalidate().map_err(preflight)?;
+    delete_open_entry(&file).map_err(|source| ClaimRemovalError::Io {
+        operation: "delete observed file",
+        path,
+        source,
+    })?;
+    drop(file);
+    Ok(ClaimRemovalOutcome::RemovedUnflushed)
+}
+
+pub(crate) fn delete_open_entry(file: &File) -> io::Result<()> {
     let posix = FILE_DISPOSITION_INFO_EX {
         Flags: FILE_DISPOSITION_FLAG_DELETE | FILE_DISPOSITION_FLAG_POSIX_SEMANTICS,
     };
@@ -796,14 +811,9 @@ pub fn remove_windows_observed_file_bounded(
         set = retried;
     }
     if set == 0 {
-        return Err(ClaimRemovalError::Io {
-            operation: "delete observed file",
-            path,
-            source: io::Error::last_os_error(),
-        });
+        return Err(io::Error::last_os_error());
     }
-    drop(file); // The delete lands when this last handle closes.
-    Ok(ClaimRemovalOutcome::RemovedUnflushed)
+    Ok(())
 }
 
 /// Read one direct regular file while proving stable metadata and enforcing a byte limit.
@@ -1676,6 +1686,25 @@ mod filtered_listing_tests {
             .unwrap()
             .unwrap();
         (temp, root, directory)
+    }
+
+    #[test]
+    #[expect(clippy::disallowed_methods, reason = "test of the removal primitive")]
+    fn cleanup_refuses_a_replacement_after_listing() {
+        let temp = tempfile::tempdir().unwrap();
+        let tree = temp.path().join("tree");
+        let entry = tree.join("child");
+        let replacement = temp.path().join("neighbor");
+        std::fs::create_dir(&tree).unwrap();
+        std::fs::write(&entry, b"old").unwrap();
+        let (result, fired) = run_with_windows_flat_directory_entry_hook(
+            WindowsFlatDirectoryTestPrimitive::BeforeEntryStat,
+            "child",
+            move || replace_with_distinct_file_id(&entry, &replacement, b"keep"),
+            || crate::remove_dir_all(temp.path(), "tree"),
+        );
+        assert!(fired && result.is_err());
+        assert_eq!(std::fs::read(tree.join("child")).unwrap(), b"keep");
     }
 
     fn replace_with_distinct_file_id(target: &Path, staged: &Path, contents: &[u8]) {

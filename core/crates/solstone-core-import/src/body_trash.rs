@@ -710,9 +710,13 @@ pub fn remove_run_folder(journal: &Path, id: &str, source: &str) -> Result<(), S
         return Ok(());
     };
     // Its own run's, or one whose state can't say whose it is: scratch either way.
-    let state = journal.join(rel).join("state.json");
-    if !journal.join(rel).exists()
-        || (read_json(&state).is_some() && run_state_of(journal, id, source).is_none())
+    let folder = solstone_core_journal_io::removal::checked_tree_path(journal, rel)
+        .map_err(|error| format!("{rel}: {error}"))?;
+    if !folder
+        .try_exists()
+        .map_err(|error| format!("{rel}: {error}"))?
+        || (read_json(&folder.join("state.json")).is_some()
+            && run_state_of(journal, id, source).is_none())
     {
         return Ok(());
     }
@@ -736,4 +740,31 @@ pub fn workouts_held(journal: &Path, item_id: &str, paths: &[String]) -> BTreeSe
         .filter_map(|file| read_json(&file))
         .filter_map(|tile| text_of(&tile, "activity_id"))
         .collect()
+}
+
+#[cfg(all(test, unix))]
+#[test]
+fn cleanup_keeps_a_dangling_run_pending_and_spares_other_runs() {
+    use std::fs;
+
+    let temp = tempfile::tempdir().unwrap();
+    let journal = temp.path();
+    let folder = journal.join(run_dir_rel(APPLE_HEALTH).unwrap());
+    let remove = || remove_run_folder(journal, "20260101_000000", APPLE_HEALTH);
+    remove().unwrap();
+    fs::create_dir(journal.join("imports")).unwrap();
+    std::os::unix::fs::symlink(journal.join("absent"), &folder).unwrap();
+    remove().unwrap_err();
+    assert!(folder.is_symlink());
+    fs::remove_file(&folder).unwrap();
+    fs::create_dir(&folder).unwrap();
+    let state = folder.join("state.json");
+    let other = br#"{"import_id":"20260101_010000"}"#;
+    fs::write(&state, other).unwrap();
+    remove().unwrap();
+    assert_eq!(fs::read(&state).unwrap(), other);
+    fs::write(&state, br#"{"import_id":"20260101_000000"}"#).unwrap();
+    remove().unwrap();
+    assert!(!folder.exists());
+    remove().unwrap();
 }

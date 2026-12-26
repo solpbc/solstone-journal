@@ -2372,6 +2372,9 @@ fn run_segments_text(
     request: &RunRequest<'_>,
     identity: &dyn Fn() -> Result<(String, String), String>,
 ) -> Result<RunOutcome, Result<OuraStop, String>> {
+    // The source lock and any early stop record also live under imports.
+    solstone_core_journal_io::removal::checked_tree_path(journal, "imports")
+        .map_err(|error| Err(error.to_string()))?;
     let admitted = Cell::new(false);
     let early_stop = Cell::new(None);
     let result = run_segments_bound(journal, source, request, identity, &admitted, &early_stop);
@@ -2431,6 +2434,14 @@ fn run_segments_bound(
             source_owner_name(source)
         ))
     })?;
+    // A resumed run can reuse scratch without first clearing it.
+    for part in ["pages", "scan", "placed"] {
+        solstone_core_journal_io::removal::checked_tree_path(
+            journal,
+            &format!("{}/{part}", source.run_dir_rel),
+        )
+        .map_err(|error| Err(error.to_string()))?;
+    }
     // Nothing of this source is written while a delete or recovery of one of its
     // imports is part way: what that moves must not meet this run's rows.
     if let Some(words) =
@@ -2874,7 +2885,8 @@ fn run_phases(
         let today = run.now().to_zoned_datetime(zone.clone()).date();
         state.fetch = Some(plan(input.range, &read_coverage(journal)?, today, zone)?);
         state.phase = Phase::Fetch;
-        let _ = remove_dir_all(journal, &format!("{run_dir_rel}/pages"));
+        remove_dir_all(journal, &format!("{run_dir_rel}/pages"))
+            .map_err(|error| error.to_string())?;
     }
     if state.phase == Phase::Fetch {
         save_state(journal, source, &state)?;
@@ -2907,8 +2919,10 @@ fn run_phases(
         run.point("fetched")?;
     }
     if state.phase == Phase::Scan {
-        let _ = remove_dir_all(journal, &format!("{run_dir_rel}/scan"));
-        let _ = remove_dir_all(journal, &format!("{run_dir_rel}/placed"));
+        remove_dir_all(journal, &format!("{run_dir_rel}/scan"))
+            .map_err(|error| error.to_string())?;
+        remove_dir_all(journal, &format!("{run_dir_rel}/placed"))
+            .map_err(|error| error.to_string())?;
         save_state(journal, source, &state)?;
         run.retry_failed(&mut state.failed)?;
         let progress = run.import_dir().join(PROGRESS_FILE);
@@ -2957,7 +2971,8 @@ fn run_phases(
         run.point("scanned")?;
     }
     if state.phase == Phase::Place {
-        let _ = remove_dir_all(journal, &format!("{run_dir_rel}/placed"));
+        remove_dir_all(journal, &format!("{run_dir_rel}/placed"))
+            .map_err(|error| error.to_string())?;
         state.place = place(
             journal,
             source,

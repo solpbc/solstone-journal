@@ -91,12 +91,13 @@ pub fn discard_abandoned_import_records(
         )]
         {
             use solstone_core_journal_io::{
-                DISCARDED_IMPORT_RECORD, PathError, contained_path, remove_contained_tree,
+                DISCARDED_IMPORT_RECORD, PathError, removal::checked_tree_path,
+                remove_contained_tree,
             };
             // The record goes first and in one step, so a stop can't leave an import
             // listed without its file. Under its new name it goes last, so what a stop
             // leaves can still be told apart and removed.
-            let dir = contained_path(journal_root, rel)?;
+            let dir = checked_tree_path(journal_root, rel)?;
             let failed = |path: &Path, source| PathError::Io {
                 path: path.to_owned(),
                 source,
@@ -137,6 +138,12 @@ fn remove_records_with(
             import_id: import_id.to_owned(),
         });
     }
+    solstone_core_journal_io::removal::checked_tree_path(journal_root, "imports").map_err(
+        |error| ImportError::RemovalFailed {
+            path: import_dir.clone(),
+            message: error.to_string(),
+        },
+    )?;
     match fs::symlink_metadata(&import_dir) {
         Ok(metadata) if metadata.file_type().is_symlink() => {
             return Err(ImportError::ImportDirectoryIsSymlink { path: import_dir });
@@ -247,5 +254,25 @@ mod tests {
         std::os::unix::fs::symlink(elsewhere.path(), journal.path().join("imports")).unwrap();
         discard_abandoned_import_records(journal.path(), "20260101_000000").unwrap_err();
         assert!(dir.join("import.json").exists());
+    }
+
+    #[test]
+    fn cleanup_refuses_an_imports_redirect_before_renaming_the_record() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        let id = "20260101_000000";
+        let dir = root.join("neighbor").join(id);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("import.json"), b"{}").unwrap();
+        std::os::unix::fs::symlink(root.join("neighbor"), root.join("imports")).unwrap();
+        discard_abandoned_import_records(root, id).unwrap_err();
+        assert_eq!(fs::read(dir.join("import.json")).unwrap(), b"{}");
+        let imports = root.join("imports");
+        fs::remove_file(&imports).unwrap();
+        std::os::unix::fs::symlink(root.join("missing"), &imports).unwrap();
+        discard_abandoned_import_records(root, id).unwrap_err();
+        fs::remove_file(&imports).unwrap();
+        fs::create_dir(&imports).unwrap();
+        assert!(!discard_abandoned_import_records(root, id).unwrap());
     }
 }

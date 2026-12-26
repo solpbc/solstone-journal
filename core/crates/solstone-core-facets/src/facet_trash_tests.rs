@@ -558,3 +558,34 @@ fn a_leftover_with_no_manifest_comes_back_where_it_was_and_touches_nothing() {
     );
     assert_eq!(fs::read(root.join("facets/home/a.txt")).unwrap(), b"home a");
 }
+
+#[cfg(unix)]
+#[test]
+fn cleanup_checks_all_staged_parents_before_restoring_the_first_file() {
+    let journal = journal();
+    let root = journal.path();
+    staged(root);
+    let search = Search::default();
+    let drops = FacetDrops::new(&search);
+    let item = drop_item(root, &drops);
+    let folder = format!("facets/{DROPPED}");
+    let held = solstone_core_trash::held_file(root, &item.id, &folder).unwrap();
+    let notes = held.join("files/notes");
+    fs::rename(&notes, root.join("saved")).unwrap();
+    write(root, "neighbor/b.txt", b"original");
+    std::os::unix::fs::symlink(root.join("neighbor"), &notes).unwrap();
+    assert!(recover(root, &drops, &item.id).is_err());
+    assert_eq!(state(root, &item.id), Some(State::Attaching));
+    assert_eq!(fs::read(root.join("facets/home/a.txt")).unwrap(), b"home a");
+    assert_eq!(fs::read(root.join("neighbor/b.txt")).unwrap(), b"original");
+    assert!(search.returned.borrow().is_empty());
+    let staged = root.join(folder).join("files/notes");
+    fs::remove_file(&staged).unwrap();
+    fs::rename(root.join("saved"), staged).unwrap();
+    assert_eq!(sweep(root, &drops).resumed, 1);
+    assert_eq!(
+        fs::read(root.join("facets/home/notes/b.txt")).unwrap(),
+        b"work b"
+    );
+    assert_eq!(fs::read(root.join("neighbor/b.txt")).unwrap(), b"original");
+}

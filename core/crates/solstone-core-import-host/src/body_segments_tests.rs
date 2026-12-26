@@ -3720,3 +3720,47 @@ mod a_later_run_carries_what_an_earlier_one_left {
         }
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn cleanup_stops_before_spilling_through_a_redirect_and_retries() {
+    let scratch = tempfile::tempdir().unwrap();
+    let source = days_export(scratch.path());
+    let journal = journal();
+    let root = journal.path();
+    let run = root.join(RUN_DIR_REL);
+    let neighbor = root.join("neighbor");
+    fs::create_dir(&neighbor).unwrap();
+    fs::write(neighbor.join("keep"), b"original").unwrap();
+    let request = request(&source, "20261104_120000");
+    let imports = root.join("imports");
+    std::os::unix::fs::symlink(&neighbor, &imports).unwrap();
+    assert!(run_apple_health_segments(root, &request).is_err());
+    assert_eq!(fs::read_dir(&neighbor).unwrap().count(), 1);
+    fs::remove_file(imports).unwrap();
+    fs::create_dir_all(&run).unwrap();
+    for part in ["pages", "scan", "placed"] {
+        let scratch = run.join(part);
+        std::os::unix::fs::symlink(&neighbor, &scratch).unwrap();
+        assert!(run_apple_health_segments(root, &request).is_err());
+        assert_eq!(fs::read_dir(&neighbor).unwrap().count(), 1);
+        assert_eq!(fs::read(neighbor.join("keep")).unwrap(), b"original");
+        fs::remove_file(scratch).unwrap();
+    }
+    // Substitute after the resume check. A failed clear must stop placement.
+    let placed = run.join("placed");
+    let swap = |point: &str| {
+        if point == "scanned" {
+            std::os::unix::fs::symlink(&neighbor, &placed).unwrap();
+        }
+        false
+    };
+    let mut request = request;
+    request.stop_at = Some(&swap);
+    assert!(run_apple_health_segments(root, &request).is_err());
+    assert_eq!(fs::read_dir(&neighbor).unwrap().count(), 1);
+    fs::remove_file(&placed).unwrap();
+    request.stop_at = None;
+    assert!(run_apple_health_segments(root, &request).unwrap().finished);
+    assert_eq!(fs::read(neighbor.join("keep")).unwrap(), b"original");
+}

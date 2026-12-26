@@ -334,3 +334,29 @@ fn a_recover_asks_its_hold_again_under_the_lock_and_a_refusal_leaves_it_waiting(
     assert_eq!(waiting.state, State::Trashed);
     assert!(waiting.pending.is_none());
 }
+
+#[cfg(unix)]
+#[test]
+fn cleanup_leaves_a_redirected_erase_pending_until_the_sweep_can_retry() {
+    let (_dir, root) = journal();
+    let item = trash_import(&root);
+    let held = root.join(TRASH_DIR).join(&item.id).join("files");
+    let saved = held.with_file_name("saved");
+    let neighbor = root.join("neighbor");
+    fs::create_dir(&neighbor).unwrap();
+    fs::write(neighbor.join("keep"), b"original").unwrap();
+    fs::rename(&held, &saved).unwrap();
+    std::os::unix::fs::symlink(&neighbor, &held).unwrap();
+    assert!(erase(&root, &[&Needing], &item.id, Action::Erase, web()).is_err());
+    assert_eq!(
+        read_item(&root, &item.id).unwrap().unwrap().state,
+        State::Erasing
+    );
+    assert_eq!(fs::read(neighbor.join("keep")).unwrap(), b"original");
+    fs::remove_file(&held).unwrap();
+    fs::rename(saved, held).unwrap();
+    let swept = sweep(&root, &[&Needing], Timestamp::now());
+    assert!(swept.failed.is_empty());
+    assert!(read_item(&root, &item.id).unwrap().is_none());
+    assert_eq!(fs::read(neighbor.join("keep")).unwrap(), b"original");
+}

@@ -3,11 +3,8 @@
 
 //! Contained operations on a single directory entry.
 //!
-//! [`remove_dir_all`](crate::removal::remove_dir_all) resolves the *target* it is
-//! about to delete, which is right for a recursive tree. `unlink(2)` and
-//! `rename(2)` are different: they mutate a **directory entry**, and they do not
-//! follow the final path component. So these resolve the **parent** and validate
-//! the leaf as a plain component.
+//! Recursive removal refuses a link on the route to the selected directory.
+//! These operations resolve the parent and act on the final entry itself.
 //!
 //! That is not a stylistic difference, and getting it wrong is measurable:
 //! resolving the leaf through [`contained_path`] returns

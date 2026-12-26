@@ -24,8 +24,8 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_import::{SourceHash, validate_timestamp};
 use solstone_core_journal_io::{
-    AtomicWriteOptions, atomic_replace, available_disk_bytes, contained_path,
-    create_directory_with_mode, is_uuid_v4, mint_uuid_v4,
+    AtomicWriteOptions, atomic_replace, available_disk_bytes, create_directory_with_mode,
+    is_uuid_v4, mint_uuid_v4, removal::checked_tree_path,
 };
 
 use solstone_core_import_sources::facebook::SOURCE as FACEBOOK;
@@ -366,7 +366,7 @@ fn contained_upload_dir(root: &Path, upload_id: &str) -> Option<PathBuf> {
         return None;
     }
     let relative = format!("imports/{UPLOADS_DIR}/{upload_id}");
-    contained_path(root, &relative).ok()
+    checked_tree_path(root, &relative).ok()
 }
 
 fn upload_lock_key(upload_id: &str) -> String {
@@ -511,9 +511,10 @@ fn query_available_disk_bytes(path: &Path) -> std::io::Result<u64> {
 }
 
 fn ensure_uploads_root(root: &Path) -> Result<PathBuf, String> {
+    let uploads = checked_tree_path(root, &format!("imports/{UPLOADS_DIR}"))
+        .map_err(|err| err.to_string())?;
     let imports = root.join("imports");
     create_directory_with_mode(&imports, 0o700).map_err(|err| err.to_string())?;
-    let uploads = imports.join(UPLOADS_DIR);
     create_directory_with_mode(&uploads, 0o700).map_err(|err| err.to_string())?;
     Ok(uploads)
 }
@@ -677,7 +678,9 @@ fn dir_older_than_grace(path: &Path, grace: Duration) -> bool {
 }
 
 fn sweep_expired_uploads_with_grace(root: &Path, incomplete_grace: Duration) {
-    let uploads = uploads_root(root);
+    let Ok(uploads) = checked_tree_path(root, &format!("imports/{UPLOADS_DIR}")) else {
+        return;
+    };
     let Ok(entries) = fs::read_dir(&uploads) else {
         return;
     };
@@ -2194,12 +2197,22 @@ pub(crate) async fn abort(
                     );
                 }
             };
-        let Some(dir) = contained_upload_dir(&root, &upload_id) else {
-            return upload_not_found();
+        let relative = format!("imports/{UPLOADS_DIR}/{upload_id}");
+        let dir = match checked_tree_path(&root, &relative)
+            .and_then(|dir| Ok(solstone_core_journal_io::path_lexists(&dir)?.then_some(dir)))
+        {
+            Ok(Some(dir)) => dir,
+            Ok(None) => return upload_not_found(),
+            Err(err) => {
+                return protocol_error(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "import_metadata_failed",
+                    "could not remove partial upload.",
+                    err.to_string(),
+                    None,
+                );
+            }
         };
-        if !dir.exists() {
-            return upload_not_found();
-        }
         let client_item_id = read_upload_meta(&dir).map(|meta| meta.client_item_id);
         if let Err(err) = remove_contained_tree(&root, &dir) {
             return protocol_error(
@@ -3196,5 +3209,53 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{bag_err}");
         assert_eq!(bag_err["reason_code"], "invalid_operation_for_state");
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn cleanup_by_upload_id_never_aborts_a_neighbor() {
+        let journal = setup_journal();
+        let root = journal.path();
+        sweep_startup_once(root);
+        let uploads = ensure_uploads_root(root).unwrap();
+        let id = mint_uuid_v4().unwrap();
+        let dir = uploads.join(&id);
+        let neighbor = root.join("neighbor");
+        fs::create_dir(&neighbor).unwrap();
+        fs::write(neighbor.join("keep"), b"original").unwrap();
+        std::os::unix::fs::symlink(&neighbor, &dir).unwrap();
+        let cancel = || {
+            Request::builder()
+                .method("DELETE")
+                .uri(format!("{UPLOAD_COLLECTION_PATH}/{id}"))
+                .body(Body::empty())
+                .unwrap()
+        };
+        let (status, body) = send_req(root, cancel()).await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
+        assert_eq!(body["reason_code"], "import_metadata_failed");
+        assert_eq!(fs::read(neighbor.join("keep")).unwrap(), b"original");
+        fs::remove_file(&dir).unwrap();
+        fs::create_dir(&dir).unwrap();
+        assert_eq!(send_req(root, cancel()).await.0, StatusCode::OK);
+        assert_eq!(send_req(root, cancel()).await.0, StatusCode::NOT_FOUND);
+        assert!(!dir.exists());
+        assert_eq!(fs::read(neighbor.join("keep")).unwrap(), b"original");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn cleanup_sweep_skips_a_redirected_uploads_folder() {
+        let journal = setup_journal();
+        let root = journal.path();
+        let uploads = uploads_root(root);
+        fs::create_dir_all(uploads.parent().unwrap()).unwrap();
+        let neighbor = root.join("neighbor");
+        fs::create_dir_all(neighbor.join("child")).unwrap();
+        fs::write(neighbor.join("keep"), b"original").unwrap();
+        std::os::unix::fs::symlink(&neighbor, &uploads).unwrap();
+        sweep_expired_uploads_with_grace(root, Duration::ZERO);
+        assert_eq!(fs::read(neighbor.join("keep")).unwrap(), b"original");
+        assert!(neighbor.join("child").exists());
     }
 }

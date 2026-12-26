@@ -507,8 +507,9 @@ impl<'a> FacetDrops<'a> {
         let Some(folder) = item.paths.first() else {
             return Ok(());
         };
-        let staging = journal.join(folder);
-        if !staging.is_dir() {
+        use solstone_core_journal_io::removal::checked_tree_path;
+        let staging = checked_tree_path(journal, folder).map_err(|e| e.to_string())?;
+        if !staging.try_exists().map_err(|e| e.to_string())? {
             // Already put back and removed.
             return Ok(());
         }
@@ -523,11 +524,19 @@ impl<'a> FacetDrops<'a> {
         };
         let dest =
             live_facet(journal, &manifest.dest_id)?.ok_or_else(|| MERGE_DEST_MISSING.to_owned())?;
-        let mut returned = Vec::new();
+        let files_rel = format!("{folder}/{DROPPED_FILES}");
+        let files = checked_tree_path(journal, &files_rel).map_err(|e| e.to_string())?;
         for rel in &manifest.files {
             if !plain_rel(rel) {
                 return Err(format!("the merge record names an unsafe path: {rel}"));
             }
+            if let Some((parent, _)) = rel.rsplit_once('/') {
+                checked_tree_path(journal, &format!("{files_rel}/{parent}"))
+                    .map_err(|e| e.to_string())?;
+            }
+        }
+        let mut returned = Vec::new();
+        for rel in &manifest.files {
             let staged = staging.join(DROPPED_FILES).join(rel);
             let target_rel = format!("facets/{dest}/{rel}");
             if solstone_core_journal_io::path_lexists(&staged).map_err(|e| e.to_string())? {
@@ -565,7 +574,6 @@ impl<'a> FacetDrops<'a> {
         })?;
         // Only the manifest and empty folders are left; a file still there is
         // never removed with them.
-        let files = staging.join(DROPPED_FILES);
         if any_file(&files) {
             return Err(format!("{folder} still holds files"));
         }
