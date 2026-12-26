@@ -105,7 +105,7 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
   const stored = new Map();
   const policy = pin
     ? { enabled: true, journal_id: 'one', revision: 'r1', timeout_seconds: timeout }
-    : { enabled: false, revision: 'off' };
+    : { enabled: false, journal_id: 'one', revision: 'off', timeout_seconds: timeout };
   if (journal) policy.journal_id = journal;
   const fetch = (input, init = {}) => new Promise((resolve, reject) => {
     const url = new URL(String(input), ORIGIN);
@@ -169,7 +169,7 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
     };
   }
   if (pin) document.documentElement.setAttribute('data-dashboard-covered', '');
-  if (grant) stored.set('solstone:dashboard-grant:one', JSON.stringify({ revision: 'r1', activity: 1_800_000_000_000 }));
+  if (grant) stored.set(`solstone:dashboard-grant:${journal || 'one'}`, JSON.stringify({ revision: 'r1', activity: 1_800_000_000_000 }));
   let booted = 0;
   if (pin) {
     window.solDeferredDashboardEntry = () => { booted += 1; };
@@ -332,7 +332,7 @@ test('lock: an answer from another journal lets go of every unanswered change, a
 const WORDS = '/app/search/api/search?q=words';
 // A page with its stream open, of a journal by this name.
 async function pageOf(name, options = {}) {
-  const page = makePage(options);
+  const page = makePage({ ...(name && { journal: name }), ...options });
   if (name) page.policy.journal_id = name;
   page.left = [];
   page.window.addEventListener('sol-dashboard-journal-left', () => page.left.push(page.assigned.length));
@@ -426,7 +426,7 @@ test('journal: an address or a page from before another journal isn\'t opened in
 // first view asks whether it may open.
 async function nextPage(options = {}, { fromBefore = true, heard = true, answered = false } = {}) {
   const tab = new Map();
-  await makePage({ journal: heard ? 'one-id' : undefined, tab }).clock.advance(0);
+  await makePage({ journal: heard ? 'one-id' : 'unmarked', tab }).clock.advance(0);
   const before = tab.get('solstone:stay');
   tab.set('a notice', 'jane');
   const again = [];
@@ -956,7 +956,1284 @@ test('sent at first: a page opened cold holds nothing, and one whose journal nev
   same(read.value, { n: 1 });
 });
 
-test('sent at first: a read, the PIN and the question whether the link works never wait for each other', async () => {
+// The PIN and whose lock it is for. A made-up PIN; only whether one went out is looked at.
+const pins = (page) => page.of('/api/dashboard-lock/verify', 'POST').length;
+const enterPin = async (page) => {
+  page.document.getElementById('dashboard-lock-pin').value = '1234';
+  page.document.getElementById('dashboard-lock-form').dispatchEvent({ type: 'submit', preventDefault() {} });
+  await flush();
+};
+const asksOut = (page) => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+const typedPin = (page) => page.document.getElementById('dashboard-lock-pin').value;
+const lockedPage = async (name = 'one', options = {}) => {
+  const page = await pageOf(name, { pin: true, grant: true, journal: name, ...options });
+  assert.strictEqual(page.window.solDashboardLock.journalName, name);
+  page.window.solDashboardLock.lock();
+  await flush();
+  assert.ok(page.covered());
+  page.policyAnswers = false;
+  return page;
+};
+const says = (page, policy = {}) => asksOut(page).forEach((call) => call.respond(200, JSON.stringify({ ...page.policy, ...policy })));
+
+// Another lock where the page's own was. What was open in the page stays covered, and it keeps the
+// lock it has, until the one that answers is shown to be the same journal's.
+const strange = {
+  'another PIN': { revision: 'another' },
+  'no PIN': { enabled: false, revision: 'off' },
+  'a mark and another PIN': { journal_id: 'two', revision: 'another' },
+  'a mark and no PIN': { journal_id: 'two', enabled: false, revision: 'off' }
+};
+const panel = (page) => {
+  const hidden = (id) => page.document.getElementById(`dashboard-lock-${id}`).hidden;
+  return { tryAgain: !hidden('offline'), startFresh: !hidden('today'), asks: !hidden('form') };
+};
+const HELD = { tryAgain: true, startFresh: true, asks: false };
+const beatOn = async (page, revision) => { page.sources.at(-1).dispatchEvent({ type: 'heartbeat', data: JSON.stringify({ dashboard_lock_revision: revision }) }); await flush(); };
+const askAgain = async (page) => { page.document.getElementById('dashboard-lock-retry').dispatchEvent({ type: 'click', preventDefault() {} }); await flush(); };
+
+test('the PIN: it goes once the journal has said that it is the one whose lock is on the screen, named or not', async () => {
+  for (const name of ['one', 'unmarked']) {
+    const page = await lockedPage(name);
+    await enterPin(page);
+    assert.deepStrictEqual([pins(page), asksOut(page).length], [0, 1], name);
+    says(page);
+    await flush();
+    assert.strictEqual(pins(page), 1, name);
+    page.of('/api/dashboard-lock/verify', 'POST')[0].respond(200, JSON.stringify(page.policy));
+    await flush();
+    assert.strictEqual(page.covered(), false, name);
+  }
+});
+
+test('the PIN: a page that starts locked, with no stream there yet, asks first as well', async () => {
+  for (const name of ['one', 'unmarked']) {
+    for (const other of [null, 'two', 'unmarked']) {
+      const why = `${name}${other ? `, ${other} answers` : ''}`;
+      const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN, journal: name });
+      await page.clock.advance(0);
+      assert.ok(page.covered(), why);
+      page.policyAnswers = false;
+      await enterPin(page);
+      assert.deepStrictEqual([pins(page), asksOut(page).length], [0, 1], `${why}: asked, not sent`);
+      says(page, other ? { journal_id: other, revision: 'another' } : {});
+      await flush();
+      assert.deepStrictEqual([pins(page), typedPin(page)], [other ? 0 : 1, ''], why);
+      if (other) continue;
+      page.of('/api/dashboard-lock/verify', 'POST')[0].respond(200, JSON.stringify(page.policy));
+      await flush();
+      assert.strictEqual(page.booted(), 1, why);
+    }
+  }
+});
+
+test('the PIN: another journal never gets it, on a link that broke or one that went dead without a word', async () => {
+  for (const broken of [true, false]) {
+    // A journal without a name is told by its lock.
+    for (const [name, other] of [['one', 'two'], ['one', 'unmarked'], ['unmarked', 'two'], ['unmarked', 'unmarked']]) {
+      const why = `${name} to ${other}, ${broken ? 'broken' : 'dead'}`;
+      const page = await lockedPage(name);
+      if (broken) page.sources[0].onerror({});
+      await enterPin(page);
+      for (let k = 0; k < 3; k += 1) { says(page, { journal_id: other, revision: 'another' }); await flush(); }
+      assert.deepStrictEqual([pins(page), typedPin(page), page.covered()], [0, '', true], why);
+      if (name === 'one' && other === 'two') assert.strictEqual(page.left.length, 1, `${why}: the page is left`);
+      else {
+        // It keeps its lock and asks for no PIN, however often it is tried again.
+        for (let again = 0; again < 2; again += 1) {
+          assert.deepStrictEqual(panel(page), HELD, why);
+          await askAgain(page);
+          for (let k = 0; k < 3; k += 1) { says(page, { journal_id: other, revision: 'another' }); await flush(); }
+        }
+        assert.deepStrictEqual([pins(page), page.left.length], [0, 0], why);
+        page.policyAnswers = true;
+        await askAgain(page);
+        await enterPin(page);
+        assert.strictEqual(pins(page), 1, `${why}: its own journal is back`);
+      }
+    }
+  }
+});
+
+test('the PIN: a question that hangs ends in a lock that can be tried again, and nothing goes later by itself', async () => {
+  const page = await lockedPage();
+  await enterPin(page);
+  await page.clock.advance(9000);
+  assert.deepStrictEqual([pins(page), typedPin(page), page.covered(), page.document.getElementById('dashboard-lock-offline').hidden], [0, '', true, false]);
+  says(page);
+  page.policyAnswers = true;
+  await page.clock.advance(60000);
+  assert.strictEqual(pins(page), 0, 'not by itself');
+  page.document.getElementById('dashboard-lock-retry').dispatchEvent({ type: 'click', preventDefault() {} });
+  await flush();
+  await enterPin(page);
+  assert.strictEqual(pins(page), 1, 'entered again');
+});
+
+test('the PIN: a tab hidden while it waits drops it, and coming back sends nothing', async () => {
+  const page = await lockedPage();
+  await enterPin(page);
+  page.document.hidden = true;
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+  says(page);
+  await flush();
+  assert.deepStrictEqual([pins(page), typedPin(page)], [0, '']);
+  page.document.hidden = false;
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+  page.policyAnswers = true;
+  says(page);
+  await page.clock.advance(60000);
+  assert.deepStrictEqual([pins(page), page.covered()], [0, true]);
+  await enterPin(page);
+  assert.strictEqual(pins(page), 1, 'entered again');
+});
+
+test('the PIN: another stream while it waits makes the answer too old, and it is asked once more', async () => {
+  const page = await lockedPage();
+  await enterPin(page);
+  const first = asksOut(page)[0];
+  page.sources[0].onerror({});
+  await page.clock.advance(3000);
+  page.sources.at(-1).open();
+  first.respond(200, JSON.stringify(page.policy));
+  await flush();
+  assert.strictEqual(pins(page), 0, 'that answer can be from before');
+  assert.ok(asksOut(page).length >= 1);
+  says(page);
+  await flush();
+  assert.strictEqual(pins(page), 1);
+});
+
+test('the PIN: a lock that has changed meanwhile is read again, and the PIN stays here', async () => {
+  for (const now of [{ revision: 'changed' }, { revision: 'changed', timeout_seconds: 60 }]) {
+    const why = JSON.stringify(now);
+    const page = await lockedPage('one');
+    await enterPin(page);
+    Object.assign(page.policy, now);
+    says(page);
+    await flush();
+    assert.strictEqual(asksOut(page).length, 1, `${why}: read again`);
+    says(page);
+    await flush();
+    assert.deepStrictEqual([pins(page), typedPin(page), page.covered()], [0, '', true], why);
+    await enterPin(page);
+    says(page);
+    await flush();
+    assert.strictEqual(pins(page), 1, `${why}: entered again, for the lock as it is now`);
+  }
+});
+
+test('the PIN: a journal that has got a name since is known by its lock', async () => {
+  const page = await lockedPage('unmarked');
+  await enterPin(page);
+  assert.strictEqual(page.window.solDashboardLock.journalName, 'unmarked');
+  page.policy.journal_id = 'named';
+  says(page);
+  await flush();
+  assert.deepStrictEqual([pins(page), page.window.solDashboardLock.journalName, page.left.length], [1, 'named', 0]);
+  page.of('/api/dashboard-lock/verify', 'POST').at(-1).respond(200, JSON.stringify(page.policy));
+  await flush();
+  assert.strictEqual(page.covered(), false, 'and it opens');
+});
+
+test('the PIN: a stream that breaks while it waits, with no other yet, makes the answer too old as well', async () => {
+  const page = await lockedPage();
+  await enterPin(page);
+  const first = asksOut(page)[0];
+  page.sources[0].onerror({});
+  first.respond(200, JSON.stringify(page.policy));
+  await flush();
+  assert.strictEqual(pins(page), 0, 'that answer can be from before');
+  says(page);
+  await flush();
+  assert.strictEqual(pins(page), 1);
+});
+
+test('the PIN: after a refusal it goes again only to the same journal, for the same press', async () => {
+  const refused = async (then) => {
+    let restore;
+    const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN, reply: (message) => (message.type === 'wake' || /wake/.test(JSON.stringify(message)) ? new Promise((resolve) => { restore = () => resolve({ restored: true }); }) : null) });
+    page.left = [];
+    page.window.addEventListener('sol-dashboard-journal-left', () => page.left.push(1));
+    await page.clock.advance(0);
+    await enterPin(page);
+    assert.strictEqual(pins(page), 1);
+    page.policyAnswers = false;
+    page.of('/api/dashboard-lock/verify', 'POST')[0].respond(403, '', REFUSED);
+    await flush();
+    assert.ok(restore, 'access is asked for');
+    assert.strictEqual(pins(page), 1, 'nothing goes while access is out');
+    await then(page, async () => { restore(); await flush(); });
+    await flush();
+    return page;
+  };
+  const same = await refused(async (page, back) => { await back(); assert.strictEqual(pins(page), 1, 'it asks first'); says(page); });
+  assert.strictEqual(pins(same), 2);
+  const other = await refused(async (page, back) => { await back(); says(page, { journal_id: 'two', revision: 'another' }); });
+  assert.deepStrictEqual([pins(other), typedPin(other), other.covered()], [1, '', true], 'another journal behind it');
+  const hidden = await refused(async (page, back) => {
+    page.document.hidden = true;
+    page.document.dispatchEvent({ type: 'visibilitychange' });
+    await back();
+    page.document.hidden = false;
+    page.document.dispatchEvent({ type: 'visibilitychange' });
+    says(page);
+  });
+  await hidden.clock.advance(60000);
+  assert.strictEqual(pins(hidden), 1, 'hidden meanwhile');
+});
+
+test('the PIN: whatever comes between the answer and the send stops it, however close, the second try as well', async () => {
+  const hide = (page) => { page.document.hidden = true; page.document.dispatchEvent({ type: 'visibilitychange' }); };
+  const show = (page) => { page.document.hidden = false; page.document.dispatchEvent({ type: 'visibilitychange' }); };
+  const breakLink = (page) => page.sources.at(-1).onerror({});
+  const secondTry = async (page) => {
+    page.of('/api/dashboard-lock/verify', 'POST')[0].respond(403, '', REFUSED);
+    await flush();
+  };
+  for (const [what, act] of [['the tab is hidden', hide], ['the tab is hidden and shown again', (page) => { hide(page); show(page); }], ['the stream breaks', breakLink]]) {
+    for (const second of [false, true]) {
+      const before = new Set();
+      for (let turns = 0; turns < 24; turns += 1) {
+        const why = `${what}, ${turns} turns after the answer${second ? ', second try' : ''}`;
+        const page = await lockedPage('one', { start: state(1, 'visible'), reply: restoring(true) });
+        await enterPin(page);
+        if (second) { says(page); await flush(); await secondTry(page); }
+        const had = pins(page);
+        assert.strictEqual(had, second ? 1 : 0, why);
+        let sent = null;
+        page.window.addEventListener('sol-dashboard-journal-heard', () => {
+          if (sent !== null) return;
+          sent = -1;
+          let left = turns;
+          const turn = () => { if (left > 0) { left -= 1; queueMicrotask(turn); } else { sent = pins(page) - had; act(page); } };
+          turn();
+        });
+        says(page);
+        await flush();
+        assert.ok(sent === 0 || sent === 1, `${why}: it happened`);
+        assert.strictEqual(pins(page) - had, sent, `${why}: nothing goes after it`);
+        before.add(sent);
+      }
+      assert.strictEqual(before.size, 2, `${what}: both sides of the send were met`);
+    }
+  }
+});
+
+test('the PIN: an answer to a press that is over leaves what is typed since alone', async () => {
+  const page = await lockedPage();
+  await enterPin(page);
+  const first = asksOut(page)[0];
+  page.document.hidden = true;
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+  page.document.hidden = false;
+  page.document.dispatchEvent({ type: 'visibilitychange' });
+  asksOut(page).filter((call) => call !== first).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+  await flush();
+  page.document.getElementById('dashboard-lock-pin').value = '56';
+  first.respond(200, JSON.stringify({ ...page.policy, revision: 'another' }));
+  await flush();
+  assert.deepStrictEqual([pins(page), typedPin(page), page.covered()], [0, '56', true]);
+});
+
+test('the PIN: one entered while the app has the page off screen is dropped, whenever the page is shown', async () => {
+  const shown = (page) => page.says(state(3, 'visible'));
+  const answer = async (page) => { says(page); await flush(); };
+  const enter = (page, why) => {
+    const entered = enterPin(page);
+    assert.deepStrictEqual([pins(page), typedPin(page), asksOut(page).length], [0, '', 0], `${why}: at once, before it is shown`);
+    return entered;
+  };
+  const orders = {
+    'answered, then shown': async (page, why) => { await enter(page, why); await answer(page); shown(page); },
+    'shown, then answered': async (page, why) => { await enter(page, why); shown(page); await flush(); await answer(page); },
+    'shown in the same turn': async (page, why) => { const sent = enter(page, why); shown(page); await sent; await answer(page); },
+    'typed, never entered': async (page) => { page.document.getElementById('dashboard-lock-pin').value = '12'; await flush(); shown(page); }
+  };
+  for (const [order, go] of Object.entries(orders)) {
+    for (const stream of [true, false]) {
+      const why = `${order}, ${stream ? 'a stream' : 'no stream'}`;
+      const page = await lockedPage('one', { start: state(1, 'visible'), stream });
+      page.says(state(2, 'preparing'));
+      await flush();
+      await answer(page);
+      await go(page, why);
+      for (let i = 0; i < 4; i += 1) { await answer(page); await page.clock.advance(500); }
+      page.policyAnswers = true;
+      await page.clock.advance(60000);
+      assert.deepStrictEqual([pins(page), typedPin(page), page.covered()], [0, '', true], why);
+      await enterPin(page);
+      assert.strictEqual(pins(page), 1, `${why}: entered again`);
+      page.of('/api/dashboard-lock/verify', 'POST')[0].respond(200, JSON.stringify(page.policy));
+      await flush();
+      assert.strictEqual(page.covered(), false, `${why}: and it opens`);
+    }
+  }
+});
+
+test('another lock: a page without a name takes none that it can\'t tell from another journal\'s, whatever asks', async () => {
+  const ways = {
+    'a submitted PIN': async (page) => { await enterPin(page); },
+    'a heartbeat': async (page) => { page.sources[0].onerror({}); await reopen(page); await beatOn(page, 'another'); },
+    'coming back to the tab': async (page) => {
+      for (const hidden of [true, false]) { page.document.hidden = hidden; page.document.dispatchEvent({ type: 'visibilitychange' }); }
+      await flush();
+    },
+    'back online': async (page) => { page.window.dispatchEvent({ type: 'online' }); await flush(); }
+  };
+  for (const [what, lock] of Object.entries(strange)) {
+    for (const [way, go] of Object.entries(ways)) {
+      for (const open of [false, true]) {
+        const why = `${what}, ${way}, ${open ? 'open' : 'locked'} before`;
+        if (open && way === 'a submitted PIN') continue;
+        const page = open ? await pageOf('unmarked', { pin: true, journal: 'unmarked' }) : await lockedPage('unmarked');
+        if (open) {
+          await enterPin(page);
+          page.of('/api/dashboard-lock/verify', 'POST').at(-1).respond(200, JSON.stringify(page.policy));
+          await flush();
+          assert.strictEqual(page.covered(), false, why);
+          page.policyAnswers = false;
+        }
+        // Its stream has said its number, and can go on looking open while others answer.
+        await beatOn(page, 'r1');
+        const had = pins(page);
+        await go(page);
+        for (let i = 0; i < 6; i += 1) { says(page, { ...lock }); await flush(); await page.clock.advance(1000); }
+        assert.deepStrictEqual([page.covered(), pins(page) - had, typedPin(page), panel(page)], [true, 0, '', HELD], why);
+        assert.deepStrictEqual([page.left.length, page.assigned], [0, []], `${why}: nothing is given up by itself`);
+        // Its own journal is back: what was open is there again, behind its own PIN.
+        await askAgain(page);
+        for (let i = 0; i < 3; i += 1) { says(page); await flush(); }
+        assert.deepStrictEqual(panel(page), { tryAgain: false, startFresh: false, asks: true }, `${why}: its own is back`);
+        // One that was open is still let in by it, without the PIN.
+        assert.strictEqual(page.covered(), !open, `${why}: its own is back`);
+        if (!open) {
+          page.policyAnswers = true;
+          await enterPin(page);
+          page.of('/api/dashboard-lock/verify', 'POST').at(-1).respond(200, JSON.stringify(page.policy));
+          await flush();
+        }
+        assert.deepStrictEqual([page.covered(), pins(page) - had, page.left.length], [false, open ? 0 : 1, 0], `${why}: and opens`);
+      }
+    }
+  }
+});
+
+test('another lock: a page that knows its journal\'s name takes none without one, a PIN turned off included', async () => {
+  for (const lock of [{ journal_id: 'unmarked', revision: 'another' }, { journal_id: 'unmarked', enabled: false, revision: 'off' }]) {
+    const why = JSON.stringify(lock);
+    const page = await lockedPage('one');
+    await askAgain(page);
+    says(page, lock);
+    await flush();
+    assert.deepStrictEqual([page.covered(), panel(page)], [true, HELD], why);
+    await askAgain(page);
+    says(page);
+    await flush();
+    assert.deepStrictEqual(panel(page), { tryAgain: false, startFresh: false, asks: true }, `${why}: its own is back`);
+  }
+});
+
+test('another lock: with nobody pressing, what was open is never shown, not for a moment', async () => {
+  for (const name of ['one', 'unmarked']) {
+    for (const lock of [{ journal_id: 'unmarked', enabled: false, revision: 'off' }, { journal_id: 'unmarked', revision: 'another' }]) {
+      const why = `${name}, ${JSON.stringify(lock)}`;
+      const page = await lockedPage(name);
+      let shown = 0;
+      page.window.addEventListener('sol-dashboard-unlocked', () => { shown += 1; });
+      page.sources[0].onerror({});
+      await reopen(page);
+      for (let i = 0; i < 20; i += 1) {
+        await beatOn(page, lock.revision);
+        says(page, lock);
+        await flush();
+        await page.clock.advance(5000);
+        assert.strictEqual(page.covered(), true, `${why}: beat ${i}`);
+      }
+      assert.deepStrictEqual([shown, page.left.length, panel(page)], [0, 0, HELD], why);
+    }
+  }
+});
+
+test('another lock: the same journal\'s new PIN, or none, is taken by its name or from the stream that said the old one', async () => {
+  for (const now of [{ revision: 'changed' }, { revision: 'changed', timeout_seconds: 60 }, { enabled: false, revision: 'off' }]) {
+    for (const name of ['one', 'unmarked']) {
+      for (const hidden of [false, true]) {
+        const why = `${name}, ${JSON.stringify(now)}${hidden ? ', said while the tab was hidden' : ''}`;
+        const page = await lockedPage(name);
+        const show = (yes) => { page.document.hidden = !yes; page.document.dispatchEvent({ type: 'visibilitychange' }); };
+        await beatOn(page, 'r1');
+        says(page);
+        await flush();
+        Object.assign(page.policy, now);
+        if (hidden) show(false);
+        await beatOn(page, now.revision);
+        if (hidden) show(true);
+        for (let i = 0; i < 3; i += 1) { says(page); await flush(); }
+        assert.strictEqual(page.covered(), now.enabled !== false, why);
+        assert.deepStrictEqual(panel(page), { tryAgain: false, startFresh: false, asks: now.enabled !== false }, why);
+        if (now.enabled === false) continue;
+        await enterPin(page);
+        says(page);
+        await flush();
+        assert.strictEqual(pins(page), 1, `${why}: the new one goes`);
+      }
+    }
+  }
+});
+
+test('another lock: a new number counts only from the stream that said the old one', async () => {
+  const page = await lockedPage('unmarked');
+  await beatOn(page, 'r1');
+  says(page);
+  await flush();
+  page.sources[0].onerror({});
+  await reopen(page);
+  await beatOn(page, 'another');
+  for (let i = 0; i < 3; i += 1) { says(page, { revision: 'another' }); await flush(); }
+  assert.deepStrictEqual([page.covered(), panel(page)], [true, HELD]);
+  // The stream there says the page's own number: that is its own journal again.
+  await beatOn(page, 'r1');
+  for (let i = 0; i < 3; i += 1) { says(page); await flush(); }
+  assert.deepStrictEqual(panel(page), { tryAgain: false, startFresh: false, asks: true });
+  await beatOn(page, 'changed');
+  for (let i = 0; i < 3; i += 1) { says(page, { revision: 'changed' }); await flush(); }
+  assert.deepStrictEqual(panel(page), { tryAgain: false, startFresh: false, asks: true }, 'and can change it');
+});
+
+test('another lock: a break before the answer, or an older answer that comes last, doesn\'t undo the rule', async () => {
+  for (const now of [{ revision: 'changed' }, { revision: 'changed', timeout_seconds: 60 }, { enabled: false, revision: 'off' }]) {
+    // Said on the stream that said the old one, but it breaks before the answer: nobody can tell any more.
+    const why = JSON.stringify(now);
+    const cut = await lockedPage('unmarked');
+    await beatOn(cut, 'r1');
+    says(cut);
+    await flush();
+    await beatOn(cut, now.revision);
+    cut.sources[0].onerror({});
+    for (let i = 0; i < 3; i += 1) { says(cut, now); await flush(); await cut.clock.advance(1000); }
+    await reopen(cut);
+    await beatOn(cut, now.revision);
+    for (let i = 0; i < 3; i += 1) { says(cut, now); await flush(); }
+    assert.deepStrictEqual([cut.covered(), panel(cut)], [true, HELD], `${why}, a break`);
+    // The page's question from before the change is answered after the one from behind it.
+    const late = await lockedPage('unmarked');
+    await beatOn(late, 'r1');
+    says(late);
+    await flush();
+    late.window.dispatchEvent({ type: 'online' });
+    await flush();
+    const older = asksOut(late);
+    assert.strictEqual(older.length, 1, why);
+    await beatOn(late, now.revision);
+    const newer = asksOut(late).filter((call) => !older.includes(call));
+    assert.ok(newer.length >= 1, `${why}: asked again`);
+    newer.forEach((call) => call.respond(200, JSON.stringify({ ...late.policy, ...now })));
+    await flush();
+    older.forEach((call) => call.respond(200, JSON.stringify(late.policy)));
+    await flush();
+    assert.deepStrictEqual([late.covered(), panel(late)], [now.enabled !== false, { tryAgain: false, startFresh: false, asks: now.enabled !== false }], `${why}, the older last`);
+  }
+});
+
+test('another lock: an answer that is turned down teaches the page nothing, so the next is turned down too', async () => {
+  for (const enabled of [true, false]) {
+    const page = await lockedPage('unmarked');
+    const lock = { journal_id: 'two', enabled, revision: enabled ? 'another' : 'off' };
+    // A question of the shell's own, one that is overtaken by another, and the page's.
+    page.window.solDashboardLock.whoAnswers();
+    page.window.dispatchEvent({ type: 'online' });
+    await flush();
+    await beatOn(page, lock.revision);
+    for (let i = 0; i < 5; i += 1) {
+      says(page, lock);
+      await flush();
+      assert.strictEqual(page.window.solDashboardLock.journalName, 'unmarked', `${enabled}: after answer ${i + 1}`);
+      await askAgain(page);
+      page.window.solDashboardLock.whoAnswers();
+      await flush();
+    }
+    says(page, lock);
+    await flush();
+    assert.deepStrictEqual([page.covered(), panel(page), page.left.length], [true, HELD, 0]);
+    // Nor its first page: its own journal is still taken for its own.
+    await askAgain(page);
+    for (let i = 0; i < 3; i += 1) { says(page); await flush(); }
+    assert.deepStrictEqual(panel(page), { tryAgain: false, startFresh: false, asks: true });
+  }
+});
+
+test('another lock: this tab\'s own change opens it only with a receipt for the lock that is here', async () => {
+  const openPage = async (name) => {
+    const page = await pageOf(name, { pin: true, grant: true, journal: name });
+    await beatOn(page, 'r1');
+    assert.strictEqual(page.covered(), false);
+    page.policyAnswers = false;
+    page.told = () => JSON.parse(page.window.localStorage.getItem('solstone:dashboard-policy') || 'null');
+    return page;
+  };
+  const receipt = (page, fields) => ({ ...page.policy, revision: 'mine', timeout_seconds: 60, ...fields });
+  const settle = async (page, fields) => { for (let i = 0; i < 4; i += 1) { says(page, fields); await flush(); } };
+  for (const name of ['one', 'unmarked']) {
+    for (const beat of ['before', 'after']) {
+      const why = `${name}, the heartbeat ${beat} the receipt`;
+      const page = await openPage(name);
+      const write = page.window.solDashboardLock.beginSettingsWrite();
+      if (beat === 'before') await beatOn(page, 'mine');
+      write.finish();
+      page.window.solDashboardLock.changed(receipt(page), write);
+      assert.strictEqual(page.covered(), false, `${why}: this tab stays open`);
+      assert.deepStrictEqual([page.told()?.action, page.told()?.revision], ['changed', 'mine'], why);
+      if (beat === 'after') await beatOn(page, 'mine');
+      await settle(page, { revision: 'mine', timeout_seconds: 60 });
+      assert.strictEqual(page.covered(), false, `${why}: and after it`);
+    }
+    // Late: the lock has changed again since, so this receipt opens nothing and tells nobody.
+    const late = await openPage(name);
+    const over = late.window.solDashboardLock.beginSettingsWrite();
+    over.finish();
+    await beatOn(late, 'newer');
+    await settle(late, { revision: 'newer' });
+    late.window.solDashboardLock.changed(receipt(late), over);
+    await settle(late, { revision: 'newer' });
+    assert.deepStrictEqual([late.covered(), late.told()], [true, null], `${name}, late`);
+    assert.deepStrictEqual(panel(late), { tryAgain: false, startFresh: false, asks: true }, `${name}, late: it asks for the newer PIN`);
+  }
+  // The first change was given up after its time, and a second is out under the lock that is here now.
+  // The first one's receipt comes only then, and doesn't count by the second one's number.
+  for (const name of ['one', 'unmarked']) {
+    const page = await openPage(name);
+    const lock = page.window.solDashboardLock;
+    const first = lock.beginSettingsWrite();
+    await page.clock.advance(8000);
+    assert.strictEqual(first.signal.aborted, true);
+    await beatOn(page, 'newer');
+    await settle(page, { revision: 'newer' });
+    page.policy.revision = 'newer';
+    page.policyAnswers = true;
+    await enterPin(page);
+    page.of('/api/dashboard-lock/verify', 'POST').at(-1).respond(200, JSON.stringify(page.policy));
+    await flush();
+    assert.strictEqual(page.covered(), false, name);
+    page.policyAnswers = false;
+    page.window.localStorage.removeItem('solstone:dashboard-policy');
+    const second = lock.beginSettingsWrite();
+    lock.changed(receipt(page, { revision: 'the first' }), first);
+    assert.strictEqual(page.told(), null, `${name}: nobody is told`);
+    second.finish();
+    await settle(page);
+    assert.strictEqual(page.covered(), false, `${name}: the lock that is here still is`);
+    lock.changed(receipt(page, { revision: 'the second' }), second);
+    assert.deepStrictEqual([page.covered(), page.told()?.revision], [false, 'the second'], name);
+  }
+  // Of another journal, or of one that doesn't say.
+  for (const other of ['two', 'unmarked']) {
+    const page = await openPage('one');
+    const write = page.window.solDashboardLock.beginSettingsWrite();
+    write.finish();
+    page.window.solDashboardLock.changed(receipt(page, { journal_id: other }), write);
+    await settle(page, { journal_id: other, revision: 'mine' });
+    assert.deepStrictEqual([page.covered(), page.told()], [true, null], other);
+  }
+  // And one with something missing is no receipt.
+  for (const fields of [{ journal_id: undefined }, { revision: undefined }, { enabled: undefined }]) {
+    const page = await openPage('unmarked');
+    const write = page.window.solDashboardLock.beginSettingsWrite();
+    write.finish();
+    assert.strictEqual(page.window.solDashboardLock.changed(receipt(page, fields), write), false, JSON.stringify(Object.keys(fields)));
+    await settle(page);
+    assert.deepStrictEqual([page.covered(), page.told()], [false, null], 'the lock as it was still stands');
+  }
+});
+
+test('another lock: a page without a PIN whose journal has a name takes no lock without one', async () => {
+  const page = await pageOf('one');
+  page.policyAnswers = false;
+  assert.strictEqual(page.covered(), false);
+  page.window.dispatchEvent({ type: 'online' });
+  await flush();
+  says(page, { journal_id: 'unmarked', enabled: true, revision: 'another', timeout_seconds: 300 });
+  await flush();
+  assert.deepStrictEqual([page.covered(), panel(page)], [true, HELD]);
+  await askAgain(page);
+  says(page);
+  await flush();
+  assert.strictEqual(page.covered(), false, 'its own is back');
+});
+
+test('another lock: an answer to the PIN itself opens the page only when it is its own journal\'s', async () => {
+  for (const name of ['unmarked', 'two']) {
+    const page = await lockedPage('one');
+    await enterPin(page);
+    says(page);
+    await flush();
+    page.of('/api/dashboard-lock/verify', 'POST').at(-1).respond(200, JSON.stringify({ ...page.policy, journal_id: name }));
+    await flush();
+    assert.deepStrictEqual([page.covered(), page.left.length], [true, name === 'two' ? 1 : 0], name);
+    if (name === 'two') continue;
+    assert.deepStrictEqual(panel(page), HELD);
+    await askAgain(page);
+    says(page);
+    await flush();
+    assert.deepStrictEqual([page.covered(), panel(page)], [true, { tryAgain: false, startFresh: false, asks: true }], 'and lets nobody in later');
+  }
+});
+
+test('another lock: a stream that only said there was no PIN says nothing of whose the next lock is', async () => {
+  const page = await pageOf('unmarked');
+  await beatOn(page, 'off');
+  page.policyAnswers = false;
+  const own = { enabled: true, revision: 'r1', timeout_seconds: 300 };
+  page.window.dispatchEvent({ type: 'online' });
+  await flush();
+  says(page, own);
+  await flush();
+  assert.deepStrictEqual([page.covered(), panel(page).asks], [true, true]);
+  await beatOn(page, 'another');
+  for (let i = 0; i < 3; i += 1) { says(page, { ...own, revision: 'another' }); await flush(); }
+  assert.deepStrictEqual([page.covered(), panel(page)], [true, HELD]);
+});
+
+test('another lock: an answer from before this stream teaches nothing, though the same is said on it', async () => {
+  const page = await lockedPage('unmarked');
+  page.window.dispatchEvent({ type: 'online' });
+  await flush();
+  const older = asksOut(page);
+  assert.strictEqual(older.length, 1);
+  page.sources[0].onerror({});
+  await reopen(page);
+  await beatOn(page, 'r1');
+  await beatOn(page, 'off');
+  older[0].respond(200, JSON.stringify({ ...page.policy, journal_id: 'two', enabled: false, revision: 'off' }));
+  await flush();
+  assert.deepStrictEqual([page.window.solDashboardLock.journalName, page.left.length, page.covered()], ['unmarked', 0, true]);
+});
+
+test('another lock: what is asked about the journal meanwhile is not taken for its own word', async () => {
+  for (const [name, lock] of [['unmarked', { revision: 'another' }], ['one', { journal_id: 'unmarked' }]]) {
+    const page = await pageOf(name, { pin: true, grant: true, journal: name });
+    page.policyAnswers = false;
+    const whose = page.window.solContinuity.thisJournal();
+    const said = settledState(whose());
+    for (let i = 0; i < 4; i += 1) { says(page, lock); await flush(); }
+    assert.deepStrictEqual([said.value, page.window.solDashboardLock.journalName], ['unread', name]);
+  }
+});
+
+test('another lock: an answer with something missing is none, whoever gave it', async () => {
+  const whole = { enabled: false, revision: 'off', timeout_seconds: 300, journal_id: 'one' };
+  const broken = [['no name', { journal_id: undefined }], ['null for a name', { journal_id: null }], ['an empty name', { journal_id: '' }], ['a number for a name', { journal_id: 7 }], ['no number', { revision: undefined }], ['nothing about a PIN', { enabled: undefined }]];
+  for (const name of ['one', 'unmarked']) {
+    for (const [what, fields] of broken) {
+      for (const way of ['read', 'press', 'overtaken']) {
+        const why = `${name}, ${what}, ${way}`;
+        const page = await lockedPage(name);
+        await beatOn(page, 'r1');
+        let shown = 0;
+        page.window.addEventListener('sol-dashboard-unlocked', () => { shown += 1; });
+        if (way === 'press') await enterPin(page);
+        else { page.window.dispatchEvent({ type: 'online' }); await flush(); }
+        const out = asksOut(page);
+        assert.ok(out.length, why);
+        if (way === 'overtaken') { await beatOn(page, 'changed'); page.window.solDashboardLock.whoAnswers(); }
+        // Its own stream says that there is no PIN now, and still an answer has to be whole.
+        await beatOn(page, 'off');
+        for (let k = 0; k < 4; k += 1) { asksOut(page).forEach((call) => call.respond(200, JSON.stringify({ ...whole, ...fields }))); await flush(); }
+        assert.deepStrictEqual([page.covered(), shown, pins(page), typedPin(page), page.left.length, page.window.solDashboardLock.journalName], [true, 0, 0, '', 0, name], why);
+        await beatOn(page, 'r1');
+        for (let k = 0; k < 3; k += 1) { await askAgain(page); says(page); await flush(); }
+        assert.deepStrictEqual(panel(page), { tryAgain: false, startFresh: false, asks: true }, `${why}: its own is back`);
+        page.policyAnswers = true;
+        await enterPin(page);
+        page.of('/api/dashboard-lock/verify', 'POST').at(-1).respond(200, JSON.stringify(page.policy));
+        await flush();
+        assert.strictEqual(page.covered(), false, `${why}: and opens`);
+      }
+    }
+  }
+});
+
+test('another lock: a page that is held sends no change to the one that answers, and sends again once its own does', async () => {
+  const posts = (page) => page.of('/api/thing', 'POST').length;
+  const change = async (page, options) => { const said = settledState(page.window.apiJson('/api/thing', { method: 'POST', body: '{}', ...options })); await flush(); return said; };
+  const locks = { ...strange, 'no mark, the same PIN': { journal_id: 'unmarked' }, 'no mark, another PIN': { journal_id: 'unmarked', revision: 'another' }, 'no mark and no PIN': { journal_id: 'unmarked', enabled: false, revision: 'off' } };
+  for (const name of ['unmarked', 'one']) {
+    for (const [what, lock] of Object.entries(locks)) {
+      // The first four are for a page without a name, whose own lock the fifth is.
+      if (name === 'one' ? !lock.journal_id || lock.journal_id === 'two' : what.startsWith('no mark, the same')) continue;
+      for (const way of ['the page asks', 'something else asks']) {
+        const why = `${name}, ${what}, ${way}`;
+        const page = await pageOf(name, { pin: true, grant: true });
+        let asksForPin = 0;
+        page.window.solMoves = { changeStopped() {} };
+        page.window.addEventListener('sol-dashboard-pin-needed', () => { asksForPin += 1; });
+        await beatOn(page, 'r1');
+        const still = page.window.solContinuity.visit();
+        page.policyAnswers = false;
+        await change(page);
+        assert.deepStrictEqual([page.covered(), posts(page)], [false, 1], `${why}: one goes before it`);
+        if (way === 'the page asks') page.window.dispatchEvent({ type: 'online' });
+        else page.window.solDashboardLock.whoAnswers();
+        await flush();
+        says(page, lock);
+        await flush();
+        // From the first such answer, while the page's own question is still out.
+        assert.strictEqual(asksOut(page).length, way === 'the page asks' ? 0 : 1, why);
+        assert.deepStrictEqual([page.covered(), panel(page), still()], [true, HELD, false], `${why}: work in several steps waits too`);
+        for (const options of [undefined, { resumes: true }]) {
+          const early = await change(page, options);
+          assert.deepStrictEqual([posts(page), early.done && page.window.writeOutcome(early.error)], [1, 'not_sent'], `${why}: at once, ${JSON.stringify(options)}`);
+        }
+        asksOut(page).forEach((call) => call.respond(503, ''));
+        await flush();
+        let said = await change(page);
+        assert.deepStrictEqual([posts(page), said.done && page.window.writeOutcome(said.error)], [1, 'not_sent'], `${why}: none goes while it is held`);
+        // Nor when the next question gets no usable answer.
+        await askAgain(page);
+        asksOut(page).forEach((call) => call.respond(503, ''));
+        await flush();
+        said = await change(page);
+        assert.deepStrictEqual([posts(page), page.window.writeOutcome(said.error), panel(page), asksForPin], [1, 'not_sent', HELD, 0], `${why}: after a failed answer`);
+        await askAgain(page);
+        says(page);
+        await flush();
+        assert.strictEqual(page.covered(), false, `${why}: its own is back`);
+        assert.strictEqual(still(), true, why);
+        await change(page);
+        assert.strictEqual(posts(page), 2, `${why}: and it goes again`);
+      }
+    }
+  }
+});
+
+test('another lock: what a page saves as it is hidden goes, unless it has just learned that the lock may not be its own', async () => {
+  for (const [lock, sent] of [[{}, 1], [{ journal_id: 'unmarked', revision: 'another' }, 0]]) {
+    for (const name of ['unmarked', 'one']) {
+      const page = await pageOf(name, { pin: true, grant: true });
+      page.window.solMoves = { changeStopped() {} };
+      await beatOn(page, 'r1');
+      page.policyAnswers = false;
+      page.window.solDashboardLock.whoAnswers();
+      await flush();
+      hide(page, true);
+      says(page, lock);
+      await flush();
+      const said = settledState(page.window.apiJson('/api/thing', { method: 'POST', body: '{}' }));
+      await flush();
+      assert.strictEqual(page.of('/api/thing', 'POST').length, sent, `${name}, ${JSON.stringify(lock)}`);
+      if (!sent) assert.strictEqual(page.window.writeOutcome(said.error), 'not_sent');
+      // Back on screen, and its own journal answers: nothing is lost.
+      hide(page, false);
+      await flush();
+      says(page);
+      await flush();
+      assert.strictEqual(page.covered(), false, `${name}: open again`);
+    }
+  }
+});
+
+test('another lock: an answer from before the lock changed holds the page only until it has asked itself', async () => {
+  const page = await pageOf('unmarked', { pin: true, grant: true });
+  const lock = page.window.solDashboardLock;
+  await beatOn(page, 'r1');
+  page.policyAnswers = false;
+  lock.whoAnswers();
+  await flush();
+  const [old] = asksOut(page);
+  const write = lock.beginSettingsWrite();
+  page.policy.revision = 'its own new one';
+  assert.strictEqual(lock.changed({ ...page.policy }, write), true);
+  write.finish();
+  await flush();
+  await beatOn(page, 'its own new one');
+  assert.strictEqual(page.covered(), false);
+  old.respond(200, JSON.stringify({ ...page.policy, revision: 'r1' }));
+  await flush();
+  assert.strictEqual(page.covered(), true, 'as far as the page knows it can be another journal\'s');
+  says(page);
+  await flush();
+  assert.deepStrictEqual([page.covered(), panel(page).startFresh], [false, false]);
+});
+
+test('another lock: a change that has waited stays here too when the page learns of the lock just before the send, however close', async () => {
+  // The other journal has no name, and the page is held. Or it has another one, and the page goes.
+  const cases = [['apiJson', {}], ['fetch', {}], ['apiJson', { resumes: true }], ['fetch', { resumes: true }]];
+  const others = [
+    [true, { journal_id: 'unmarked', revision: 'another' }, 'sol-dashboard-locked'],
+    [true, { journal_id: 'two', revision: 'another' }, 'sol-dashboard-journal-left'],
+    [false, { journal_id: 'two' }, 'sol-dashboard-journal-left']
+  ];
+  for (const [by, options, pin, then, marker] of cases.flatMap((one) => others.map((what) => [...one, ...what]))) {
+    const met = new Set();
+    // The other lock's answer comes this many turns after its own journal's, or before it.
+    for (let turns = -16; turns < 16; turns += 1) {
+      const why = `${by}, ${JSON.stringify(options)}, ${marker}, ${pin ? 'a PIN' : 'no PIN'}, ${turns} turns`;
+      const page = await pageOf('one', pin ? { pin: true, grant: true } : {});
+      page.window.solMoves = { changeStopped() {} };
+      await beatOn(page, page.policy.revision);
+      page.policyAnswers = false;
+      page.sources.at(-1).readyState = 0;
+      page.sources.at(-1).onerror({});
+      await flush();
+      const change = sendTyped(page, options, by);
+      await flush();
+      const own = asksOut(page);
+      assert.deepStrictEqual([typed(page), own.length > 0], [0, true], `${why}: it waits, and asks`);
+      page.window.solDashboardLock.whoAnswers();
+      await flush();
+      const other = asksOut(page).filter((call) => !own.includes(call));
+      assert.strictEqual(other.length, 1, why);
+      let sent = null;
+      page.window.addEventListener(marker, () => { sent ??= typed(page); });
+      const answers = [
+        () => own.forEach((call) => call.respond(200, JSON.stringify(page.policy))),
+        () => other[0].respond(200, JSON.stringify({ ...page.policy, ...then }))
+      ];
+      const [first, second] = turns < 0 ? answers.reverse() : answers;
+      let left = Math.abs(turns);
+      const turn = () => { if (left > 0) { left -= 1; queueMicrotask(turn); } else second(); };
+      first();
+      turn();
+      await flush();
+      assert.ok(sent === 0 || sent === 1, `${why}: it happened`);
+      assert.strictEqual(typed(page), sent, `${why}: nothing goes after it`);
+      if (!sent) assert.strictEqual(change.done && page.window.writeOutcome(change.error), 'not_sent', why);
+      met.add(sent);
+    }
+    assert.strictEqual(met.size, 2, `${by}, ${JSON.stringify(options)}, ${marker}, ${pin ? 'a PIN' : 'no PIN'}: both sides of the send were met`);
+  }
+});
+
+const other = { journal_id: 'unmarked', revision: 'another' };
+const saysTo = (page, call, policy = {}) => call.respond(200, JSON.stringify({ ...page.policy, ...policy }));
+
+test('another lock: a change the owner pressed that ends in it is told, once, and one that goes on by itself isn\'t', async () => {
+  for (const [options, told] of [[{}, 1], [{ resumes: true }, 0]]) {
+    for (const by of ['apiJson', 'fetch']) {
+      const page = await pageOf('one', { pin: true, grant: true });
+      await beatOn(page, 'r1');
+      const notices = [];
+      page.window.solMoves = { changeStopped: (what) => notices.push(what) };
+      page.policyAnswers = false;
+      page.sources.at(-1).readyState = 0;
+      page.sources.at(-1).onerror({});
+      await flush();
+      const change = sendTyped(page, options, by);
+      await flush();
+      says(page, other);
+      await flush();
+      const why = `${by}, ${JSON.stringify(options)}`;
+      assert.deepStrictEqual([typed(page), page.covered(), page.window.writeOutcome(change.error), notices.length], [0, true, 'not_sent', told], why);
+      // A page that the owner leaves for a fresh start says nothing more.
+      for (const id of ['today', 'leave-yes']) page.document.getElementById(`dashboard-lock-${id}`).dispatchEvent({ type: 'click', preventDefault() {} });
+      await flush();
+      const last = sendTyped(page, options, by);
+      await flush();
+      assert.deepStrictEqual([page.assigned, page.window.writeOutcome(last.error), notices.length], [['/'], 'not_sent', told], `${why}, left`);
+    }
+  }
+});
+
+test('another lock: a question asked before the last answer says nothing against it, and an older one opens nothing', async () => {
+  // The page's own question is out, a later one meets the other lock, and then the older is answered.
+  const page = await pageOf('one', { pin: true, grant: true });
+  await beatOn(page, 'r1');
+  page.policyAnswers = false;
+  page.window.dispatchEvent({ type: 'online' });
+  await flush();
+  const [older] = asksOut(page);
+  page.window.solDashboardLock.whoAnswers();
+  await flush();
+  saysTo(page, asksOut(page).at(-1), other);
+  await flush();
+  assert.strictEqual(page.covered(), true);
+  saysTo(page, older);
+  await flush();
+  assert.strictEqual(page.covered(), true, 'the older answer opens nothing');
+  assert.strictEqual(asksOut(page).length, 1, 'it has asked anew');
+  says(page);
+  await flush();
+  assert.strictEqual(page.covered(), false, 'and that one does');
+
+  // The older one of two meets the other lock. That may be over: the page stays open and asks.
+  page.window.solDashboardLock.whoAnswers();
+  page.window.solDashboardLock.whoAnswers();
+  await flush();
+  const two = asksOut(page);
+  assert.strictEqual(two.length, 2);
+  saysTo(page, two[1]);
+  await flush();
+  saysTo(page, two[0], other);
+  await flush();
+  assert.deepStrictEqual([page.covered(), page.window.solDashboardLock.held, asksOut(page).length], [false, true, 1]);
+  says(page);
+  await flush();
+  assert.strictEqual(page.window.solDashboardLock.held, false);
+
+  // The other way round: a question from before the PIN changed is answered while the new PIN is on its way.
+  const late = await pageOf('unmarked', { pin: true, grant: true });
+  await beatOn(late, 'r1');
+  late.policyAnswers = false;
+  late.window.solDashboardLock.whoAnswers();
+  late.window.solDashboardLock.whoAnswers();
+  await flush();
+  const [old, another] = asksOut(late);
+  late.policy.revision = 'its new one';
+  await beatOn(late, 'its new one');
+  asksOut(late).filter((call) => ![old, another].includes(call)).forEach((call) => saysTo(late, call));
+  await flush();
+  assert.deepStrictEqual(panel(late), { tryAgain: false, startFresh: false, asks: true }, 'it asks for the new PIN');
+  saysTo(late, another, { revision: 'r1' });
+  await flush();
+  assert.deepStrictEqual(panel(late), { tryAgain: false, startFresh: false, asks: true }, 'and goes on asking for it');
+  asksOut(late).filter((call) => call !== old).forEach((call) => saysTo(late, call));
+  await flush();
+  await enterPin(late);
+  asksOut(late).filter((call) => call !== old).forEach((call) => saysTo(late, call));
+  await flush();
+  assert.strictEqual(pins(late), 1);
+  assert.strictEqual(late.window.solDashboardLock.held, false);
+  saysTo(late, old, { revision: 'r1' });
+  await flush();
+  assert.strictEqual(late.window.solDashboardLock.held, true, 'it can be another journal\'s now, so nothing goes till that is told');
+  saysTo(late, late.of('/api/dashboard-lock/verify', 'POST')[0]);
+  await flush();
+  assert.strictEqual(late.covered(), false, 'the PIN opens it');
+});
+
+test('another lock: while this tab saves its own change it stays as it is, and sends no other until that is settled', async () => {
+  for (const ends of ['the receipt', 'no receipt']) {
+    const page = await pageOf('unmarked', { pin: true, grant: true });
+    await beatOn(page, 'r1');
+    page.window.solMoves = { changeStopped() {} };
+    page.policyAnswers = false;
+    const lock = page.window.solDashboardLock;
+    const write = lock.beginSettingsWrite('r1');
+    lock.whoAnswers();
+    await flush();
+    // Its own new number, before the receipt and before the stream says it: it could be anyone's.
+    says(page, { revision: 'mine' });
+    await flush();
+    assert.deepStrictEqual([page.covered(), asksOut(page).length], [false, 0], ends);
+    const change = sendTyped(page);
+    await flush();
+    assert.deepStrictEqual([typed(page), page.window.writeOutcome(change.error)], [0, 'not_sent'], ends);
+    page.policy.revision = 'mine';
+    write.finish();
+    if (ends === 'the receipt') {
+      assert.strictEqual(lock.changed({ ...page.policy }, write), true);
+      await flush();
+      assert.strictEqual(page.covered(), false, ends);
+      sendTyped(page);
+      await flush();
+      assert.strictEqual(typed(page), 1, `${ends}: and what is changed then goes`);
+    } else {
+      await flush();
+      says(page);
+      await flush();
+      assert.deepStrictEqual([page.covered(), panel(page)], [true, HELD], ends);
+    }
+  }
+});
+
+test('another lock: a page that only sends nothing for now asks again when its question was dropped', async () => {
+  for (const pin of [true, false]) {
+    const why = pin ? 'a PIN' : 'no PIN';
+    const page = await pageOf('one', pin ? { pin: true, grant: true } : {});
+    page.window.solMoves = { changeStopped() {} };
+    await beatOn(page, page.policy.revision);
+    page.policyAnswers = false;
+    const lock = page.window.solDashboardLock;
+    lock.whoAnswers();
+    lock.whoAnswers();
+    await flush();
+    const [older, newer] = asksOut(page);
+    saysTo(page, newer);
+    await flush();
+    saysTo(page, older, { journal_id: 'unmarked', enabled: true, revision: 'another' });
+    await flush();
+    // Settings begins a save, which drops the question that is out, and the save is refused.
+    const write = lock.beginSettingsWrite();
+    says(page);
+    await flush();
+    write.finish();
+    await flush();
+    assert.deepStrictEqual([page.covered(), lock.held], [false, true], why);
+    const refused = sendTyped(page);
+    await flush();
+    assert.deepStrictEqual([typed(page), page.window.writeOutcome(refused.error)], [0, 'not_sent'], `${why}: meanwhile none goes`);
+    await beatOn(page, page.policy.revision);
+    says(page);
+    await flush();
+    assert.deepStrictEqual([page.covered(), lock.held], [false, false], `${why}: the next heartbeat has it ask`);
+    for (let n = 0; n < 4; n += 1) { await page.clock.advance(5000); await beatOn(page, page.policy.revision); }
+    assert.strictEqual(typed(page), 0, `${why}: the refused one doesn't go by itself later`);
+    sendTyped(page);
+    await flush();
+    assert.strictEqual(typed(page), 1, `${why}: and a new press goes, once`);
+  }
+});
+
+test('another lock: the page\'s own question from before the last answer covers nothing either', async () => {
+  const page = await pageOf('one', { pin: true, grant: true });
+  await beatOn(page, 'r1');
+  page.policyAnswers = false;
+  const lock = page.window.solDashboardLock;
+  page.window.dispatchEvent({ type: 'online' });
+  await flush();
+  const [own] = asksOut(page);
+  const waits = settledState(lock.refresh());
+  lock.whoAnswers();
+  await flush();
+  saysTo(page, asksOut(page).at(-1));
+  await flush();
+  saysTo(page, own, other);
+  await flush();
+  assert.deepStrictEqual([page.covered(), lock.held, asksOut(page).length], [false, true, 1], 'it asks anew');
+  assert.strictEqual(waits.done, false, 'whoever waited for the first waits for this one');
+  says(page, other);
+  await flush();
+  assert.deepStrictEqual([page.covered(), panel(page), waits.done], [true, HELD, true], 'and that answer counts');
+});
+
+test('another lock: a page that only sends nothing for now is held once its own question ends without an answer', async () => {
+  for (const pin of [true, false]) {
+    for (const ends of ['503', 'nothing', 'no connection']) {
+      const why = `${pin ? 'a PIN' : 'no PIN'}, ${ends}`;
+      const page = await pageOf('one', pin ? { pin: true, grant: true } : {});
+      page.window.solMoves = { changeStopped() {} };
+      await beatOn(page, page.policy.revision);
+      page.policyAnswers = false;
+      const lock = page.window.solDashboardLock;
+      lock.whoAnswers();
+      lock.whoAnswers();
+      await flush();
+      const [older, newer] = asksOut(page);
+      saysTo(page, newer);
+      await flush();
+      saysTo(page, older, { journal_id: 'unmarked', enabled: true, revision: 'another' });
+      await flush();
+      assert.deepStrictEqual([page.covered(), lock.held], [false, true], why);
+      if (ends === '503') asksOut(page).forEach((call) => call.respond(503, ''));
+      else if (ends === 'nothing') await page.clock.advance(15_000);
+      else asksOut(page).forEach((call) => call.fail());
+      await flush();
+      assert.deepStrictEqual([page.covered(), panel(page)], [true, HELD], `${why}: the owner sees why`);
+      await askAgain(page);
+      says(page);
+      await flush();
+      assert.deepStrictEqual([page.covered(), lock.held], [false, false], `${why}: and is back`);
+    }
+  }
+});
+
+const FOUND = '/api/found?q=words';
+const reads = (page) => page.of(FOUND).length;
+const search = (page, by) => settledState(by === 'fetch' ? page.window.fetch(FOUND) : page.window.apiJson(FOUND));
+
+test('another lock: a held page sends no read, first or again, when its own question ends without an answer', async () => {
+  for (const by of ['apiJson', 'fetch']) {
+    for (const again of [false, true]) {
+      for (const ends of ['503', 'nothing', 'its own name, but only to the read']) {
+        const why = `${by}, ${again ? 'sent again' : 'first'}, ${ends}`;
+        const page = await pageOf('one', { pin: true, grant: true, start: state(1, 'visible'), reply: restoring(true) });
+        await beatOn(page, 'r1');
+        page.policyAnswers = false;
+        let read = again ? search(page, by) : null;
+        await flush();
+        assert.strictEqual(reads(page), again ? 1 : 0, why);
+        page.window.solDashboardLock.whoAnswers();
+        await flush();
+        saysTo(page, asksOut(page).at(-1), other);
+        await flush();
+        assert.strictEqual(page.window.solDashboardLock.held, true, why);
+        if (again) page.of(FOUND)[0].respond(403, '', REFUSED);
+        else read = search(page, by);
+        await flush();
+        const had = again ? 1 : 0;
+        assert.strictEqual(reads(page), had, `${why}: nothing went at once`);
+        const questions = () => page.of('/api/dashboard-lock').length;
+        const before = questions();
+        for (let n = 0; n < 12; n += 1) {
+          if (ends !== 'nothing') asksOut(page).forEach((call) => (n && ends !== '503' ? saysTo(page, call) : call.respond(503, '')));
+          await flush();
+          await page.clock.advance(3000);
+        }
+        assert.strictEqual(reads(page), had, `${why}: what was searched for stays here`);
+        assert.ok(read.done && read.error, `${why}: and it doesn't wait for ever`);
+        assert.ok(questions() - before < 8, `${why}: nor ask all the time, ${questions() - before}`);
+      }
+    }
+  }
+});
+
+test('another lock: a read that has waited stays here too when the page learns of the lock just before the send, however close', async () => {
+  // 'early': the read the page's head had made didn't do, so the ordinary one goes out after it.
+  // The other journal has no name, and the page is held. Or it has another one, and the page goes.
+  const others = [
+    [true, other, 'sol-dashboard-locked'],
+    [true, { journal_id: 'two', revision: 'another' }, 'sol-dashboard-journal-left'],
+    [false, { journal_id: 'two' }, 'sol-dashboard-journal-left']
+  ];
+  // Without a name or a PIN the page can't tell, and stays while something in it is unfinished.
+  // The last to answer counts there, so only the order with the other journal last is asked.
+  // The read after an early one doesn't go there at all.
+  const unsure = ['apiJson', 'fetch'].map((by) => [by, false, { journal_id: 'two' }, 'the router starts over']);
+  for (const [by, pin, then, marker] of [...['apiJson', 'fetch', 'early'].flatMap((by) => others.map((what) => [by, ...what])), ...unsure]) {
+    const met = new Set();
+    for (let turns = marker.startsWith('sol-') ? -20 : 0; turns < 20; turns += 1) {
+      const why = `${by}, ${marker}, ${pin ? 'a PIN' : 'no PIN'}, ${turns} turns`;
+      const page = await pageOf(marker.startsWith('sol-') ? 'one' : 'unmarked', pin ? { pin: true, grant: true } : {});
+      await beatOn(page, page.policy.revision);
+      page.policyAnswers = false;
+      let refuse = null;
+      let read = null;
+      if (by === 'early') {
+        const response = new Promise((resolve) => { refuse = () => resolve({ ok: false, status: 401, redirected: false, headers: new Headers(), body: null }); });
+        page.window.__solEarly = { view: 'x', claimed: false, stats: {}, reads: { [new URL(FOUND, page.window.location.href).href]: { response, startedAt: page.window.Date?.now?.() ?? 0, expect: 'json' } } };
+        read = search(page, 'apiJson');
+        await flush();
+      }
+      page.sources.at(-1).readyState = 0;
+      page.sources.at(-1).onerror({});
+      await flush();
+      if (refuse) refuse();
+      else read = search(page, by);
+      await flush();
+      const own = asksOut(page);
+      assert.deepStrictEqual([reads(page), own.length > 0], [0, true], `${why}: it waits, and asks`);
+      page.window.solDashboardLock.whoAnswers();
+      await flush();
+      const later = asksOut(page).filter((call) => !own.includes(call));
+      assert.strictEqual(later.length, 1, why);
+      let sent = null;
+      page.window.addEventListener(marker, () => { sent ??= reads(page); });
+      if (!marker.startsWith('sol-')) page.window.solRouter = { startOver() { sent ??= reads(page); } };
+      const answers = [() => own.forEach((call) => saysTo(page, call)), () => saysTo(page, later[0], then)];
+      const [first, second] = turns < 0 ? answers.reverse() : answers;
+      let left = Math.abs(turns);
+      const turn = () => { if (left > 0) { left -= 1; queueMicrotask(turn); } else second(); };
+      first();
+      turn();
+      await flush();
+      assert.ok(sent === 0 || sent === 1, `${why}: it happened`);
+      assert.strictEqual(reads(page), sent, `${why}: nothing goes after it`);
+      if (marker.endsWith('left') && !sent) {
+        // The early one's error is tried again once, after a pause.
+        await page.clock.advance(2000);
+        await flush();
+        assert.ok(read.done && read.error, `${why}: and it ends`);
+        assert.strictEqual(reads(page), 0, `${why}: with nothing sent`);
+      }
+      met.add(sent);
+    }
+    assert.strictEqual(met.size, 2, `${by}, ${marker}, ${pin ? 'a PIN' : 'no PIN'}: both sides of the send were met`);
+  }
+});
+
+test('another lock: what any journal may be asked still goes from a held page that comes back on screen', async () => {
+  for (const by of ['apiJson', 'fetch']) {
+    for (const path of ['/api/system/about', '/static/words.json']) {
+      const page = await pageOf('one', { pin: true, grant: true, start: state(1, 'visible') });
+      await beatOn(page, 'r1');
+      page.policyAnswers = false;
+      page.says(state(2, 'hidden'));
+      await flush();
+      const read = settledState(page.window[by](path));
+      page.window.solDashboardLock.whoAnswers();
+      await flush();
+      saysTo(page, asksOut(page).at(-1), other);
+      await flush();
+      assert.deepStrictEqual([page.window.solDashboardLock.held, page.of(path).length], [true, 0], `${by}, ${path}`);
+      page.says(state(3, 'visible'));
+      await flush();
+      assert.strictEqual(page.of(path).length, 1, `${by}, ${path}: it goes, once`);
+      page.of(path)[0].respond(200, '{}', JSON_TYPE);
+      await flush();
+      assert.ok(read.done && !read.error, `${by}, ${path}`);
+    }
+  }
+});
+
+test('another lock: a receipt for a number the page never had counts for nothing', async () => {
+  const page = await pageOf('unmarked', { pin: true, grant: true });
+  await beatOn(page, 'r1');
+  const lock = page.window.solDashboardLock;
+  // Settings had read the lock of another journal, and changed that one.
+  const write = lock.beginSettingsWrite('another');
+  write.finish();
+  assert.strictEqual(lock.changed({ ...page.policy, revision: 'their new one' }, write), false);
+  assert.strictEqual(JSON.parse(page.window.localStorage.getItem('solstone:dashboard-policy') || 'null'), null, 'nobody is told');
+});
+
+test('another lock: a page that is held reads nothing either, and reads again once its own journal answers', async () => {
+  for (const by of ['apiJson', 'fetch']) {
+    const page = await pageOf('one', { pin: true, grant: true });
+    await beatOn(page, 'r1');
+    page.policyAnswers = false;
+    page.window.solDashboardLock.whoAnswers();
+    await flush();
+    says(page, other);
+    await flush();
+    assert.strictEqual(page.covered(), true);
+    const read = settledState(by === 'fetch' ? page.window.fetch('/api/found?q=words') : page.window.apiJson('/api/found?q=words'));
+    await flush();
+    assert.strictEqual(page.of('/api/found?q=words').length, 0, `${by}: what was searched for stays here`);
+    for (let n = 0; n < 6 && !page.of('/api/found?q=words').length; n += 1) { says(page); await flush(); await page.clock.advance(1000); }
+    assert.deepStrictEqual([page.covered(), page.of('/api/found?q=words').length], [false, 1], `${by}: and then it goes`);
+    page.of('/api/found?q=words')[0].respond(200, '{}');
+    await flush();
+    assert.ok(read.done && !read.error, by);
+  }
+});
+
+test('another lock: starting fresh asks first, then gives everything up and loads the dashboard anew', async () => {
+  const page = await lockedPage('unmarked');
+  const press = async (id) => { page.document.getElementById(`dashboard-lock-${id}`).dispatchEvent({ type: 'click', preventDefault() {} }); await flush(); };
+  const asked = () => !page.document.getElementById('dashboard-lock-leave').hidden;
+  const headings = () => ['unavailable', 'why', 'unsure', 'other'].filter((id) => !page.document.getElementById(`dashboard-lock-${id}`).hidden);
+  await askAgain(page);
+  asksOut(page).forEach((call) => call.fail());
+  await flush();
+  assert.deepStrictEqual([panel(page), headings()], [{ tryAgain: true, startFresh: false, asks: false }, ['unavailable', 'why']], 'nobody answers');
+  await askAgain(page);
+  says(page, { revision: 'another' });
+  await flush();
+  assert.deepStrictEqual([panel(page), asked(), headings()], [HELD, false, ['unsure', 'other']]);
+  await press('today');
+  assert.deepStrictEqual([asked(), page.assigned], [true, []], 'nothing yet');
+  // The journal is asked again meanwhile, and the question stays.
+  await beatOn(page, 'another');
+  for (let i = 0; i < 2; i += 1) { says(page, { revision: 'another' }); await flush(); }
+  assert.deepStrictEqual([panel(page), asked()], [HELD, true]);
+  await press('leave-no');
+  assert.deepStrictEqual([asked(), page.assigned, page.left.length], [false, [], 0]);
+  assert.strictEqual(page.window.sessionStorage.getItem('a notice'), 'jane');
+  await press('today');
+  await press('leave-yes');
+  assert.deepStrictEqual([page.assigned, page.left.length, page.covered(), page.window.sessionStorage.getItem('a notice')], [['/'], 1, true, null]);
+  // The page before it is known as left, so Back to one of its entries opens no view of it.
+  assert.ok(page.window.sessionStorage.getItem('solstone:left').includes(page.window.solDashboardLock.stay));
+  // Its own journal answering now brings nothing back, and a PIN goes nowhere.
+  page.policyAnswers = true;
+  says(page);
+  await enterPin(page);
+  await page.clock.advance(60000);
+  assert.deepStrictEqual([page.covered(), pins(page)], [true, 0]);
+});
+
+test('another lock: a page that never got past its lock starts fresh without a question', async () => {
+  const page = await pageOf('unmarked', { pin: true, journal: 'unmarked' });
+  page.policyAnswers = false;
+  assert.deepStrictEqual([page.covered(), page.booted()], [true, 0]);
+  await enterPin(page);
+  for (let i = 0; i < 3; i += 1) { says(page, { revision: 'another' }); await flush(); }
+  assert.deepStrictEqual([pins(page), panel(page)], [0, HELD]);
+  page.document.getElementById('dashboard-lock-today').dispatchEvent({ type: 'click', preventDefault() {} });
+  assert.deepStrictEqual([page.assigned, page.booted()], [['/'], 0]);
+});
+
+test('sent at first: a read and the question whether the link works never wait for the PIN, and the PIN waits only for the name', async () => {
   // What is answered, in which order, after the stream has gone behind the lock.
   for (const order of [['pin', 'name', 'link'], ['link', 'pin', 'name'], ['name', 'pin', 'link'], ['pin', 'name'], ['pin', 'link'], ['pin']]) {
     const why = order.join(', ');
@@ -978,9 +2255,7 @@ test('sent at first: a read, the PIN and the question whether the link works nev
         page.document.getElementById('dashboard-lock-pin').value = '1234';
         page.document.getElementById('dashboard-lock-form').dispatchEvent({ type: 'submit', preventDefault() {} });
         await flush();
-        page.of('/api/dashboard-lock/verify', 'POST').forEach((call) => call.respond(200, JSON.stringify(page.policy)));
-        await flush();
-        assert.ok(!page.covered(), `${why}: the PIN opens it`);
+        assert.strictEqual(pins(page), 0, `${why}: nobody has said yet who answers`);
       }
       for (const [what, calls] of Object.entries(out)) {
         if (answered.has(what)) calls().filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
@@ -988,8 +2263,11 @@ test('sent at first: a read, the PIN and the question whether the link works nev
       if (answered.has('link') && !page.sources.at(-1).closed && page.sources.at(-1).readyState === 0) page.sources.at(-1).open();
       page.of(WORDS).forEach((call) => call.respond(200, '{"n":1}'));
       await flush();
+      page.of('/api/dashboard-lock/verify', 'POST').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+      await flush();
       await page.clock.advance(500);
     }
+    assert.deepStrictEqual([pins(page), page.covered()], answered.has('name') ? [1, false] : [0, true], `${why}: the PIN`);
     assert.ok(read.done, `${why}: it ended`);
     if (answered.has('name')) same(read.value, { n: 1 }, why);
     else assert.deepStrictEqual([page.of(WORDS).length, page.window.readOutcome(read.error)], [0, 'transient'], why);
@@ -2433,7 +3711,7 @@ test('proof: a read replaced by a lock proves nothing, and the next one does', a
   page.says(state(9, 'visible'));
   await flush();
   const own = page.of('/api/dashboard-lock').filter((call) => !call.settled);
-  page.window.solDashboardLock.changed({ enabled: false, revision: 'off' });
+  page.window.solDashboardLock.changed({ ...page.policy });
   own.forEach((call) => call.respond(200, JSON.stringify(page.policy)));
   await flush();
   assert.deepStrictEqual(opened(page), []);

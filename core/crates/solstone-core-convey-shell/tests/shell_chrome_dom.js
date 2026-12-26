@@ -4959,7 +4959,7 @@ asyncCase('the saving tab keeps its admission when the journal broadcasts the ne
   const write = gate.beginSettingsWrite();
   gate.heartbeat(h.policy.revision);
   assert.strictEqual(gate.covered, false, 'the heartbeat cannot clear the saving form');
-  gate.changed(h.policy);
+  gate.changed(h.policy, write);
   write.finish();
   await gate.refresh();
   assert.strictEqual(gate.enabled, true);

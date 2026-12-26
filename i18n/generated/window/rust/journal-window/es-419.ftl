@@ -5328,6 +5328,8 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f77 = bloquear
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f772e68696e74 = bloquear el panel ahora
 
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6f74686572 = the journal that answered may not be yours. anything you had open is hidden, not lost. try again. if you still see this, go to today to start fresh in the journal that answered.
+
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e70726f6d7074 = ingresa el PIN de tu diario
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e7265636f766572 = en el dispositivo donde vive tu diario, elige "borrar PIN del panel" en la app del diario. si tu diario vive en una computadora, puedes ejecutar este comando ahí.
@@ -5337,6 +5339,8 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e7265747279 = reinte
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e72657472792e64657461696c = revisa la conexión con tu diario y vuelve a intentarlo.
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e617661696c61626c65 = no se puede conectar con tu diario
+
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e73757265 = can't tell if this is your journal
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e77616974 = demasiados intentos incorrectos. espera antes de volver a intentarlo.
 

@@ -5042,6 +5042,8 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f77 = kunci
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f772e68696e74 = kunci dasbor sekarang
 
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6f74686572 = the journal that answered may not be yours. anything you had open is hidden, not lost. try again. if you still see this, go to today to start fresh in the journal that answered.
+
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e70726f6d7074 = masukkan PIN jurnal Anda
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e7265636f766572 = di perangkat tempat jurnal berada, pilih 'hapus PIN dasbor' di aplikasi jurnal. jika jurnal Anda berada di komputer, Anda dapat menjalankan perintah ini di sana.
@@ -5051,6 +5053,8 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e7265747279 = coba l
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e72657472792e64657461696c = periksa koneksi ke jurnal Anda lalu coba lagi.
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e617661696c61626c65 = tidak dapat terhubung ke jurnal Anda
+
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e73757265 = can't tell if this is your journal
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e77616974 = terlalu banyak percobaan yang salah. tunggu sebelum mencoba lagi.
 

@@ -15362,7 +15362,7 @@ async function saveDashboardPin(mode) {
   }
   if (mode !== 'set') data.current_pin = pinNode('Current').value;
   if (mode === 'timeout') data.timeout_seconds = Number(pinNode('Delay').value);
-  const write = window.solDashboardLock.beginSettingsWrite();
+  const write = window.solDashboardLock.beginSettingsWrite(data.revision);
   if (!write) return;
   pinSaving = true;
   pinNode('Submit').disabled = true;
@@ -15383,7 +15383,8 @@ async function saveDashboardPin(mode) {
     if (ctx.disposed) return;
     // Only the reply says that the PIN is the one typed here, and only while
     // nothing covered the page since. Otherwise the lock reads the policy, and asks.
-    if (result.value && locks === pinLocks) window.solDashboardLock.changed(result.value);
+    let declined = false;
+    if (result.value && locks === pinLocks) declined = window.solDashboardLock.changed(result.value, write) === false;
     else if (result.state === 'saved') window.solDashboardLock.refresh();
     const no = result.state === 'refused' ? result.error : null;
     const wait = Number(no?.payload?.retry_after || 0);
@@ -15410,6 +15411,8 @@ async function saveDashboardPin(mode) {
     for (const name of ['Submit', 'Cancel', 'Delay']) pinNode(name).disabled = false;
     if (result.state === 'dropped') return;
     if (result.state === 'saved') {
+      // The lock has changed again since, or the answer isn't this journal's: what is there now is read.
+      if (declined) { await loadDashboardPin(true); return; }
       const policy = result.value || read;
       showPinControls(policy);
       pinNode(policy.enabled ? 'Change' : 'Set').focus();

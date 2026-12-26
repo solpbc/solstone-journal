@@ -146,7 +146,7 @@
           const before = open();
           const [then, answer] = await Promise.all([atPress, lock.whoAnswers()]);
           name ??= then;
-          if (!answer) return 'unread';
+          if (!answer || answer.strange) return 'unread';
           if (answer.refused) return 'refused';
           if (lock.doubtful) return 'unproved';
           const now = answer.name;

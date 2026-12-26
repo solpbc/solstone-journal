@@ -761,7 +761,31 @@ that is hidden. The device's own lock has the same time, from when it was last k
 the app's word that it is locked counts at once. Once the page knows that the policy
 has changed, nothing goes until the new one is read. What a view saves as the page is being hidden still goes.
 Behind the PIN only `POST /api/dashboard-lock/verify` leaves the page, and what is
-sent with `resumes: true`. For a lost link the shell tells the owner
+sent with `resumes: true`. The PIN has a rule of its own (`lockAnswers` in
+`static/dashboard-lock.js`): each time it goes, also after a refused try, the journal that
+answers has said just before that its lock is the very one on the screen, by the lock's
+random revision, and the page looks once more in the same turn as it sends. Otherwise the
+PIN stays here, and the owner enters it again. A lock that has changed gets none either,
+in the same journal neither.
+What is open behind a PIN stays behind the lock it has (`strange` there). The page takes
+another one only when it is its own journal's: by the name, once the page knows it, or
+without one by a new revision that was said on the stream that had said the old one and
+is still open. A missing name, `unmarked` and `off` tell nothing. The rule comes before
+the page learns anything from an answer, and holds for every answer: the page's own
+question, one that was overtaken, the PIN's. An answer with no name, no revision or no
+word on the PIN is none at all. Until the rule is met the page stays covered, reads
+nothing and sends no change (`held`), from the first answer it can't place. When that
+one can still be its own journal's, because it was asked before the lock was last read or
+while this tab saves a change to the lock, the page stays as it is and only sends nothing
+until it has asked again. "try again" brings everything back once its own journal
+answers, and "go to today" gives it up and loads the dashboard anew. All of this is the
+page's say only until the turn in which it hands a request to the browser. One that is out
+isn't called back. The answer and the PIN are two requests, so a journal that takes over
+after the answer and before the PIN arrives gets the PIN from the page itself. Apart from
+that, the browser can repeat a request that was cut off without telling the page. Pictures,
+sound and downloads that a view names by address are loaded without `static/api.js`. Settings' own change is the one exception (`changed`): its
+receipt counts when it is for the lock the page has, or for the one that write was sent
+under, and Settings shows nothing as saved that `changed` turns down. For a lost link the shell tells the owner
 that it wasn't saved. `resumes: true` is only for a sender that finds its own place
 again: the pieces of an upload that has started, never its commit, and the notices'
 seen marks, which wait by themselves until the notice is on screen.

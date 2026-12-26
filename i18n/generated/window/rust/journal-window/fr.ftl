@@ -5328,6 +5328,8 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f77 = verrouille
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f772e68696e74 = verrouiller le tableau de bord maintenant
 
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6f74686572 = the journal that answered may not be yours. anything you had open is hidden, not lost. try again. if you still see this, go to today to start fresh in the journal that answered.
+
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e70726f6d7074 = saisis le code PIN de ton journal
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e7265636f766572 = sur l’appareil où se trouve ton journal, choisis "effacer le code PIN du tableau de bord" dans l’app journal. si ton journal se trouve sur un ordinateur, tu peux y exécuter cette commande.
@@ -5337,6 +5339,8 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e7265747279 = réess
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e72657472792e64657461696c = vérifie la connexion à ton journal et réessaie.
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e617661696c61626c65 = impossible d’accéder à ton journal
+
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e73757265 = can't tell if this is your journal
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e77616974 = trop d’essais incorrects. attends avant de réessayer.
 

@@ -55,6 +55,11 @@
   let policyWrite = null;
   let suspended = false;
   let offline = false;
+  // The lock that answers can't be told from another journal's (strange).
+  let otherLock = false;
+  // The questions about the lock so far, and the last one whose answer was this journal's.
+  let questions = 0;
+  let placed = 0;
   let bootFailed = false;
   let localGrant = null;
   let storageBlocked = false;
@@ -454,6 +459,10 @@
     const blocked = offline || bootFailed;
     form.hidden = !policy?.enabled || deviceEnabled || blocked;
     node('offline').hidden = !blocked;
+    node('unavailable').hidden = node('why').hidden = otherLock;
+    node('unsure').hidden = node('other').hidden = node('today').hidden = !otherLock;
+    // The journal is asked every few seconds, and the question stays through that.
+    if (!otherLock) node('leave').hidden = true;
     node('import').hidden = !location.pathname.startsWith('/app/import/') || !location.hash;
     // The whole mark or the address, never half a mark.
     const mark = policy?.mark;
@@ -612,7 +621,6 @@
     return true;
   }
   function answeredBy(name, on, own) {
-    if (!name) return;
     const stream = openNow();
     const current = on === stream;
     if (current && stream && (name !== 'unmarked' || !journal)) heardOn = stream;
@@ -725,29 +733,70 @@
     return mine.next;
   }
 
-  // Which journal answers now: `{ name }`, `{ refused: true }` when it answers but
-  // won't say, or null when nothing usable came. Always a read of its own, on
+  // The stream that has said this lock's own number (heartbeat), which is random, so that
+  // stream is this journal's. And the number a stream said last.
+  let confirmedOn = null;
+  let announced = null;
+
+  // An answer about the lock counts only when nothing is missing in it.
+  const whole = next => typeof next?.enabled === 'boolean' && !!next.revision && typeof next.revision === 'string'
+    && !!next.journal_id && typeof next.journal_id === 'string'
+    && (!next.enabled || [0, 60, 300, 900].includes(next.timeout_seconds));
+
+  // Whether an answer is of a lock that can't be told from another journal's. It is asked
+  // before anything is learned from the answer. What is open in a page with a PIN stays
+  // behind the lock it has. A name the page knows has to come back. Without one it goes by
+  // the lock's number, or a new one said on the stream that said the old one and hasn't
+  // broken since. "unmarked" and "off" say nothing of whose they are.
+  function strange(next, on) {
+    // Another name is another journal, and the page goes (answeredBy).
+    if (journal) return next.journal_id === 'unmarked' && (!!policy?.enabled || !!next.enabled);
+    if (!policy?.enabled || (next.enabled && next.revision === policy.revision)) return false;
+    return !(confirmedOn && confirmedOn === on && on === openNow() && next.revision === announced);
+  }
+
+  // Which journal answers now: `{ name, revision }`, `{ refused: true }` when it answers but
+  // won't say, `{ strange: true }` when it can't be told whose it is, or null when nothing
+  // usable came. Always a read of its own, on
   // screen or off it: one that is already out can have been answered before
   // whatever asks this began.
   async function whoAnswers() {
+    const mine = ++questions;
     try {
       const { status, data, proxy, on, opened, own } = await request('', undefined, { offScreen: true });
       if (proxy) return null;
       if (status === 401 || status === 403) window.accessEnded?.('/');
       if (status >= 400 && status < 500) return { refused: true };
-      if (status !== 200 || typeof data?.journal_id !== 'string' || !data.journal_id) return null;
+      if (status !== 200 || !whole(data)) return null;
+      if (strange(data, on)) {
+        // Nothing is sent from here on, until the page has taken a lock again. This can be
+        // its own journal's all the same: from before the lock was last read, or by a change
+        // this tab is saving. Then the page stays as it is meanwhile. Otherwise it is held,
+        // and what was asked before counts no more.
+        otherLock = true;
+        if (mine > placed && !(policyWrite && !covered())) {
+          supersede();
+          failed(false, true);
+        }
+        refresh();
+        return { strange: true };
+      }
+      placed = Math.max(placed, mine);
       answeredBy(data.journal_id, on, own);
-      return { name: data.journal_id, late: on !== openNow() || opened !== openings() };
+      const still = () => on === openNow() && opened === openings();
+      return { name: data.journal_id, revision: data.revision, still, late: !still() };
     } catch (_) {
       return null;
     }
   }
 
-  function accept(next, on, own) {
-    if (bootFailed || left) return;
-    if (typeof next?.enabled !== 'boolean' || typeof next.revision !== 'string'
-        || (next.enabled && (!next.journal_id || ![0, 60, 300, 900].includes(next.timeout_seconds)))) {
-      throw new Error('dashboard policy unavailable');
+  // True once the page has this lock. `sure`: the caller knows it is this journal's.
+  function accept(next, on, own, sure = false) {
+    if (bootFailed || left) return false;
+    if (!whole(next)) throw new Error('dashboard policy unavailable');
+    if (!sure && strange(next, on)) {
+      failed(false, true);
+      return false;
     }
     if (policy?.enabled && now() < lastClock) saveGrant(null);
     if (policy?.revision !== next.revision || policy?.journal_id !== next.journal_id) {
@@ -755,11 +804,11 @@
       node('forgot').open = false;
     }
     answeredBy(next.journal_id, on, own);
-    if (left) return;
+    if (left) return false;
     const toggled = policy?.enabled !== next.enabled;
     if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
     policy = next;
-    outdated = false;
+    outdated = otherLock = false;
     if (clearPinOnPolicy) {
       if (policy.enabled) saveGrant(null);
       clearPinOnPolicy = false;
@@ -769,6 +818,7 @@
     checked = lastClock = now();
     offline = false;
     render(); publishPolicy();
+    return true;
   }
   // Read only the owner's dashboard policy. No error path prints request bodies.
   // The app's word that the journal is away stands until the journal answers what
@@ -776,7 +826,12 @@
   // the message it last answered under.
   let answeredUnder;
   const away = () => hostState?.availability === 'unavailable' && answeredUnder !== hostState.sequence;
-  async function request(path, options, { again = false, offScreen = false } = {}) {
+  // `before`: asked each time this goes out, the second time after a refusal as well. It
+  // throws, or gives a last look that is taken in the same turn as the send: from there
+  // to the browser's own fetch nothing waits, in api.js neither.
+  async function request(path, options, { again = false, offScreen = false, before = null } = {}) {
+    const holds = before && await before();
+    if (holds && !holds()) throw new Error('the PIN stays here');
     const sent = ++requests;
     const on = openNow();
     const opened = openings();
@@ -799,7 +854,7 @@
         clearTimeout(deadline);
         // On the full page api.js has already asked a refused read once more.
         const reasked = again || (!options && window.recoverFromLoopbackRefusal);
-        if (!reasked && await restoreAccess(sent)) return request(path, options, { again: true, offScreen });
+        if (!reasked && await restoreAccess(sent)) return request(path, options, { again: true, offScreen, before });
         if (!options && !continuityHost()) reloadForAccess();
       }
       // A refusal is one whatever it is written in.
@@ -815,12 +870,18 @@
       throw error;
     } finally { clearTimeout(deadline); }
   }
-  function failed(invalid) {
+  // `other`: a lock answered, but not one this page can take (strange). It stays that way
+  // until the page takes one (accept), through answers that say nothing as well.
+  function failed(invalid, other = false) {
     if (bootFailed) return;
     offline = true;
+    otherLock ||= other;
     cover(); clearEntry(); render();
     if (invalid) { node('forgot').open = true; node('offline').hidden = true; }
   }
+  // A question about the lock that gets no answer closes a page with a PIN, and one that
+  // has met a lock it can't place.
+  const closes = () => policy?.enabled || covered() || otherLock;
   // `ask`: the owner does, or the stream has just opened.
   function refresh(ask = false) {
     if (bootFailed) return;
@@ -834,7 +895,7 @@
     if (away() && !ask) {
       // What was asked before the app said so tells nothing of now.
       if (pending && pendingFor !== hostState.sequence) { sequence++; pending = null; }
-      if (!offline && (policy?.enabled || covered())) failed(false);
+      if (!offline && closes()) failed(false);
       return;
     }
     const showing = hostState?.sequence;
@@ -844,29 +905,36 @@
     pendingFor = showing;
     pendingOn = stream;
     const ticket = ++sequence;
+    const mine = ++questions;
     const job = (async () => {
       try {
         const answer = await request('');
         // Whoever waits for this one waits for the read that took its place. It still
         // says whose page this is, when it was asked before anything came between.
         if (ticket !== sequence) {
-          if (!journal && answer.own && answer.status === 200) answeredBy(answer.data?.journal_id, answer.on, true);
+          if (!journal && answer.own && answer.status === 200 && whole(answer.data) && !strange(answer.data, answer.on)) answeredBy(answer.data.journal_id, answer.on, true);
           return pendingOn !== stream && pending ? await pending : undefined;
         }
         pending = null;
         if (answer.status !== 200) {
           const invalid = answer.data?.reason_code === 'dashboard_lock_invalid';
-          if (invalid || policy?.enabled || covered()) failed(invalid);
+          if (invalid || closes()) failed(invalid);
           return;
         }
-        accept(answer.data, answer.on, answer.own); assess();
+        // One from before the last answer (whoAnswers).
+        if (mine < placed && strange(answer.data, answer.on)) {
+          otherLock = true;
+          return refresh();
+        }
+        if (accept(answer.data, answer.on, answer.own)) placed = Math.max(placed, mine);
+        assess();
         if (whenProved && showing === hostState.sequence) {
           const proved = whenProved;
           whenProved = null;
           proved();
         }
       } catch (_) {
-        if (ticket === sequence && (policy?.enabled || covered())) failed(false);
+        if (ticket === sequence && closes()) failed(false);
       } finally {
         if (ticket === sequence) pending = null;
         hearAgain();
@@ -877,7 +945,8 @@
   }
   // Until first admission the regular dashboard event stream has never
   // started. Watch only the public policy, so a host reset/repair opens a
-  // visible lock screen without another PIN attempt or page reload.
+  // visible lock screen without another PIN attempt or page reload. Without a mark
+  // nothing says that it is this journal's reset: that page is held (strange).
   function scheduleColdCheck() {
     clearTimeout(coldTimer);
     if (!window.solDeferredDashboardEntry || document.hidden || suspended) return;
@@ -911,7 +980,7 @@
   // cover of a move.
   function lockOpen(time) {
     if (!policy) return !covered();
-    if (outdated) return false;
+    if (outdated || otherLock) return false;
     if (!deviceEnabled) return !policy.enabled || (!pinRequiredHere && valid(grant(), time));
     if (deviceActivity !== null) return time >= deviceActivity && time - deviceActivity < lifetime();
     return deviceLeft !== null && policy.timeout_seconds !== 0 && time >= deviceLeft && time - deviceLeft < lifetime();
@@ -921,8 +990,9 @@
     const time = now();
     if (lockOpen(time) || (suspended && time >= leftAt && time - leftAt < 1000)) return false;
     if (!covered()) assess();
-    // Whether the new policy asks for the PIN is for its answer to say.
-    else if (!movesAsking && !outdated) needPin();
+    // Whether the new policy asks for the PIN is for its answer to say, and a lock that
+    // may be another journal's asks for none of this page's.
+    else if (!movesAsking && !outdated && !otherLock) needPin();
     return covered();
   }
   function lock() {
@@ -944,7 +1014,8 @@
   // Let the saving tab apply its own receipt first. Other tabs react as usual.
   // Manual locks and hidden pages still cover immediately. A lost receipt
   // releases the hold and re-reads the journal, even if Settings was unmounted.
-  function beginSettingsWrite() {
+  // `under`: the number the change is sent under. The journal takes it only while its lock has that one.
+  function beginSettingsWrite(under = policy?.revision) {
     if (policyWrite || covered() || document.hidden) return null;
     ++sequence;
     pending = null;
@@ -958,11 +1029,18 @@
       policyWrite = null;
       if (write.recheck || controller.signal.aborted) refresh();
     }
-    return { signal: controller.signal, finish };
+    return { signal: controller.signal, finish, under };
   }
-  function changed(next) {
-    if (bootFailed) return;
-    supersede(); accept(next);
+  // The receipt of the change `sent`. True when the page has the lock it is for, or had the one before it.
+  function changed(next, sent) {
+    if (bootFailed) return false;
+    supersede();
+    // A receipt that comes after another change, or from elsewhere, opens nothing and is told to nobody.
+    const current = whole(next) && (!policy || [sent?.under, next.revision].includes(policy.revision));
+    if (!current || (journal && next.journal_id !== journal) || !accept(next, undefined, undefined, true)) {
+      refresh();
+      return false;
+    }
     if (policy.enabled && !deviceEnabled) {
       pinRequiredHere = false;
       // The setting-changing page alone remains admitted under the new revision.
@@ -971,6 +1049,7 @@
       saveGrant({ revision: policy.revision, activity: now(), privateId });
     }
     announce('changed'); assess();
+    return true;
   }
   function cooldown(seconds) {
     clearEntry(); setFormEnabled(false);
@@ -983,21 +1062,43 @@
     }
     cooldownTimer = setInterval(tick, 250); tick();
   }
+  // The PIN is for the lock on the screen, so the journal that answers has to show that
+  // very lock first, each time the PIN goes. A link can be dead for a while before the
+  // page knows. A changed lock gets none, in the same journal neither: it is asked for
+  // again. An answer from before another stream opened proves nothing, and is asked for
+  // once more. Hiding or leaving the page ends the press.
+  async function lockAnswers(ticket, shown) {
+    for (let asked = 0; asked < 2; asked += 1) {
+      const answer = await whoAnswers();
+      if (ticket !== sequence || !(answer?.name || answer?.strange)) break;
+      if (answer.revision !== shown.revision) {
+        clearEntry(); await refresh();
+        break;
+      }
+      if (!answer.late) return () => ticket === sequence && answer.still();
+    }
+    throw new Error('the PIN stays here');
+  }
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    // Nobody sees the page now, so nobody is entering this PIN for it.
+    if (suspended) { pin.value = ''; return; }
     if (!covered() || document.hidden || deviceEnabled || verifying || cooldownTimer !== null || !policy?.enabled || offline || bootFailed || !/^[0-9]+$/.test(pin.value)) return;
     const ticket = ++sequence;
     pending = null;
     verifying = true; setFormEnabled(false);
     const value = pin.value; pin.value = '';
+    const shown = policy;
     try {
-      const { status, data, on, own } = await request('/verify', { pin: value, revision: policy.revision });
+      const { status, data, on, own } = await request('/verify', { pin: value, revision: shown.revision },
+        { before: () => lockAnswers(ticket, shown) });
       if (ticket !== sequence || document.hidden || suspended) return;
       if (status === 429) { cooldown(data.retry_after); return; }
       if (status === 401) { error.textContent = error.dataset.wrong; return; }
       if (status === 409) { clearEntry(); await refresh(); return; }
-      if (status !== 200 || data.revision !== policy.revision || data.journal_id !== policy.journal_id) { failed(data?.reason_code === 'dashboard_lock_invalid'); return; }
-      accept(data, on, own); clearEntry();
+      if (status !== 200 || data.revision !== policy.revision) { failed(data?.reason_code === 'dashboard_lock_invalid'); return; }
+      if (!accept(data, on, own)) return;
+      clearEntry();
       pinRequiredHere = false;
       storageBlocked = false;
       saveGrant({ revision: policy.revision, activity: now() });
@@ -1025,6 +1126,15 @@
     event.preventDefault();
     lock();
   });
+  // A fresh start gives up what is open here, so it asks first. Nothing of it is shown,
+  // and nothing goes with the new page.
+  // A page that never got past its lock has nothing open.
+  node('today').addEventListener('click', () => {
+    if (window.solDeferredDashboardEntry) { startOver('/'); return; }
+    node('leave').hidden = false; node('leave-no').focus();
+  });
+  node('leave-no').addEventListener('click', () => { node('leave').hidden = true; node('today').focus(); });
+  node('leave-yes').addEventListener('click', () => { startOver('/'); });
   node('retry').addEventListener('click', () => {
     if (bootFailed) window.solPageAnswers().then(answers => { if (answers) location.reload(); });
     else refresh(true);
@@ -1063,6 +1173,8 @@
     if (document.hidden || !onScreen()) return;
     const returning = suspended;
     suspended = false;
+    // Typed while nobody saw the page.
+    if (returning) pin.value = '';
     if (returning) sentPolicy = null;
     if (returning && !deviceEnabled && policy?.enabled) {
       cover();
@@ -1161,6 +1273,8 @@
     deviceUnlockVersion: 1,
     // Nothing here may be seen, or done, until the PIN is entered.
     get pinNeeded() { return judgeLock(); },
+    // A lock answered that may be another journal's, and none of this page's has since.
+    get held() { return otherLock; },
     get deviceSupported() { return deviceSupported; },
     get deviceEnabled() { return deviceEnabled; },
     openDeviceSettings() {
@@ -1183,6 +1297,9 @@
     get enabled() { return !!policy?.enabled || deviceEnabled; },
     get covered() { return covered(); },
     heartbeat(revision) {
+      const stream = openNow();
+      if (stream && policy?.enabled && revision === policy.revision) confirmedOn = stream;
+      announced = revision;
       if (document.hidden || suspended || verifying) return;
       answeredUnder = hostState?.sequence;
       if (policyWrite && !covered() && revision !== policy?.revision) {
@@ -1200,6 +1317,8 @@
         refresh(); return;
       }
       checked = now(); publishPolicy(); assess();
+      // The question that would end it can have been dropped.
+      if (otherLock) refresh();
     }
   };
   if (continuityHost()) {

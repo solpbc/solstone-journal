@@ -623,9 +623,17 @@
       <p>{{journal.window.dashboard.lock.memories}}</p>
     </details>
     <div id="dashboard-lock-offline" hidden>
-      <h2>{{journal.window.dashboard.lock.unavailable}}</h2>
-      <p>{{journal.window.dashboard.lock.retry.detail}}</p>
+      <h2 id="dashboard-lock-unavailable">{{journal.window.dashboard.lock.unavailable}}</h2>
+      <h2 id="dashboard-lock-unsure" hidden>{{journal.window.dashboard.lock.unsure}}</h2>
+      <p id="dashboard-lock-why">{{journal.window.dashboard.lock.retry.detail}}</p>
+      <p id="dashboard-lock-other" hidden>{{journal.window.dashboard.lock.other}}</p>
       <button type="button" id="dashboard-lock-retry">{{journal.window.dashboard.lock.retry}}</button>
+      <button type="button" id="dashboard-lock-today" hidden>{{journal.window.notifications.today}}</button>
+      <div id="dashboard-lock-leave" role="group" aria-labelledby="dashboard-lock-leave-question" hidden>
+        <p id="dashboard-lock-leave-question">{{journal.window.shared.leave.question}}</p>
+        <button type="button" id="dashboard-lock-leave-yes">{{journal.window.shared.leave.action}}</button>
+        <button type="button" id="dashboard-lock-leave-no">{{journal.window.chrome.report.action.cancel}}</button>
+      </div>
     </div>
   </div>
 </dialog>

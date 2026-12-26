@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN screen. Shown under the heading \"can't tell if this is your journal\" when a journal answers but the page can't tell whether it is the owner's.",
+  "context": "Dashboard PIN screen in the journal window. It follows the heading journal.window.dashboard.lock.unsure. Two buttons come after it: journal.window.dashboard.lock.retry and journal.window.notifications.today. Use the same words as those buttons for \"try again\" and \"go to today\". It can be the owner's own journal that answered, or another one at the same address. Going to today loads the dashboard anew from the one that answered.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d7242e8101ba50f52f3db8ce77508b33d3d7aa1987fdbd1f4955e8d0ad2160b2",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

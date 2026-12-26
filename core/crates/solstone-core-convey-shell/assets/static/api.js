@@ -564,7 +564,8 @@
   // The ordinary request, for a read whose early one didn't do.
   function resend(gate, ask) {
     const how = { resent: true };
-    return () => (!gate || gate.sure(how) ? ask() : gate.ask(how).then(ask));
+    const go = () => (gate.stopped() ? gate.ask(how).then(go) : ask());
+    return () => (!gate || gate.sure(how) ? ask() : gate.ask(how).then(go));
   }
 
   // Resolves as the request would. `ask` makes the ordinary request. A gateway
@@ -741,19 +742,21 @@
   // only fail, or arrive long after the owner stopped expecting it. Nor is one
   // that comes up behind the PIN screen: whoever is there now didn't ask for it.
   // It is not kept to send later either. The PIN has its own words for this, and
-  // a sender that `resumes` finds its own place again.
+  // a sender that `resumes` finds its own place again, but not while the lock that
+  // answers may be another journal's.
   let toldOver = false;
   function stoppedChange(url, method, resumes) {
     if (method === 'GET' || method === 'HEAD') return null;
     const lock = window.solDashboardLock;
-    if (resumes && !lock?.left && !lock?.doubtful) return null;
+    if (resumes && !lock?.left && !lock?.doubtful && !lock?.held) return null;
     const lost = window.appEvents?.linkLost();
-    if (!lost && !lock?.pinNeeded && !lock?.doubtful) return null;
+    if (!lost && !lock?.pinNeeded && !lock?.doubtful && !lock?.held) return null;
     if (!stoppable(url)) return null;
     // The PIN has its own words for this, and a page that is leaving shows none.
     const over = !!lock?.doubtful && !lock.left && !lock.pinNeeded;
-    // A sender that goes on by itself would say it at every try.
-    if ((lost || over) && !(resumes && toldOver)) window.solMoves.changeStopped({ over });
+    // A sender that goes on by itself would say it at every try. The words for a lock that
+    // may be another journal's are about what is open, not about what was just sent.
+    if (((lost || over) && !(resumes && toldOver)) || (lock?.held && !lock.left && !resumes)) window.solMoves.changeStopped({ over });
     if (over) toldOver = true;
     return notSent(url, over);
   }
@@ -798,17 +801,28 @@
     const mine = !!lock?.sameForReads && isOwnUrl(url)
       && !NEVER_HELD.test(new URL(url, window.location.href).pathname);
     const fresh = ({ resent = false, late = false }) => !resent && !late;
+    const stopped = () => mine && !!(lock.held || lock.left || lock.doubtful);
     return {
+      // What answers now may be another journal's (`held`, `doubtful`), or is one, and the
+      // page is on its way out.
+      // Looked at again in the turn a read is sent, since the page can learn it after
+      // `ask()` was answered.
+      stopped,
       sure(how) {
-        if (!mine || (lock.nameless && fresh(how))) return true;
+        if (!mine) return true;
+        if (stopped()) return false;
+        if (lock.nameless && fresh(how)) return true;
         return lock.proven !== false && (on ? on === open() : fresh(how));
       },
       async ask(how) {
         for (let asked = 0; ; asked += 1) {
           const stream = open();
-          const answer = events?.linkLost?.() ? 'unread' : await lock.sameForReads();
-          const stopped = signals.find((signal) => signal.aborted);
-          if (stopped) throw reasonOf(stopped);
+          let answer = 'other';
+          if (!lock.left) answer = events?.linkLost?.() ? 'unread' : await lock.sameForReads();
+          // It can be the word of a stream from before the hold, or of an older question.
+          if (lock.held) answer = 'unread';
+          const aborted = signals.find((signal) => signal.aborted);
+          if (aborted) throw reasonOf(aborted);
           if (answer === 'same' || (['nameless', 'unnamed'].includes(answer) && fresh(how))) {
             on = stream;
             return;
@@ -832,7 +846,9 @@
   // older than the change. They all go as soon as the page is sure, in the order they
   // were made (the order they are saved in is `SolWrites`' to keep), with nothing but
   // microtasks between what was said and what is sent. Until then the page holds
-  // something unfinished. Throws, or rejects, for a change that doesn't go.
+  // something unfinished. Throws, or rejects, for a change that doesn't go. What it
+  // resolves to is one last look, to be taken in the same turn as the send: the page can
+  // learn of another lock in between.
   let line = [];
   let waiting = 0; // in line, or let go and not sent yet
   let ahead = Promise.resolve();
@@ -878,7 +894,7 @@
         try {
           change.look();
           if (!same) throw change.refuse();
-          change.go();
+          change.go(change.look);
         } catch (error) {
           change.stop(error);
         }
@@ -940,9 +956,9 @@
       if (method !== 'GET') {
         if (waitsToBeShown(method)) await shownAgain(signals);
         const waits = changeWaits(url, method, options.resumes, signals);
-        if (waits) await waits;
+        if (waits) (await waits)();
       } else if (waitsToBeShown(method) || !gate.sure({ resent: out, late: parked })) {
-        await untilSent(() => waitsToBeShown(method), signals, gate, out, parked);
+        do await untilSent(() => waitsToBeShown(method), signals, gate, out, parked); while (gate.stopped());
       }
       out = true;
       const sent = window.solDashboardHost?.sending();
@@ -1084,7 +1100,7 @@
       const send = () => {
         try {
           const waits = changeWaits(url, method, init?.resumes, caller ? [caller] : []);
-          return waits ? waits.then(out) : out();
+          return waits ? waits.then((look) => { look(); return out(); }) : out();
         } catch (stopped) {
           return Promise.reject(stopped);
         }
@@ -1106,7 +1122,7 @@
     const waits = () => !init?.offScreen && waitsToBeShown(method);
     const ask = (parked, reasked, resent = false) => {
       const late = parked;
-      if (waits() || !gate.sure({ resent, late })) return untilSent(waits, signals, gate, resent, late).then(() => send(parked, reasked));
+      if (waits() || !gate.sure({ resent, late })) return untilSent(waits, signals, gate, resent, late).then(() => (gate.stopped() ? ask(parked, reasked, resent) : send(parked, reasked)));
       return send(parked, reasked);
     };
     const send = (parked, reasked) => {

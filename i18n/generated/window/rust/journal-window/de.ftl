@@ -5183,6 +5183,8 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f77 = sperren
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f772e68696e74 = Dashboard jetzt sperren
 
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6f74686572 = the journal that answered may not be yours. anything you had open is hidden, not lost. try again. if you still see this, go to today to start fresh in the journal that answered.
+
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e70726f6d7074 = Journal-PIN eingeben
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e7265636f766572 = wähle auf dem Gerät, auf dem dein Journal liegt, in der Journal-App "Dashboard-PIN löschen". wenn dein Journal auf einem Computer liegt, kannst du diesen Befehl dort ausführen.
@@ -5192,6 +5194,8 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e7265747279 = erneut
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e72657472792e64657461696c = prüfe die Verbindung zu deinem Journal und versuch es noch einmal.
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e617661696c61626c65 = dein Journal ist nicht erreichbar
+
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e73757265 = can't tell if this is your journal
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e77616974 = zu viele falsche Versuche. warte vor dem nächsten Versuch.
 

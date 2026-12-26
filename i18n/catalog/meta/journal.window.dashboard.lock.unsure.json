@@ -1,0 +1,16 @@
+{
+  "description": "Dashboard PIN screen. Heading when a journal answers but the page can't tell whether it is the owner's.",
+  "context": "Dashboard PIN screen in the journal window. The text journal.window.dashboard.lock.other follows it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ad65e530ed338649c41e889541fe6224aa906b36f20b4d51a20e2038ad8bd29",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

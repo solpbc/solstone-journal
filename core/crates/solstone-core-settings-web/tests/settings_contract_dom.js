@@ -1646,6 +1646,33 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(page.byId('pinNew').value, '');
   });
 
+  await test("the PIN: the lock is told which change a receipt is of, and one it turns down isn't shown as what is there now", async () => {
+    for (const taken of [true, false]) {
+      const policy = { enabled: false, revision: 'off', timeout_seconds: 300 };
+      const page = await boot(env, '/app/settings/#lock', { answers: journal({
+        '/api/dashboard-lock': policy,
+        '/api/dashboard-lock/set#POST': { enabled: true, revision: 'mine', timeout_seconds: 300 },
+      }) });
+      const write = { signal: new AbortController().signal, finish() {} };
+      const told = [];
+      page.window.solDashboardLock = {
+        beginSettingsWrite: (under) => { told.push(under); return write; },
+        changed: (receipt, sent) => { told.push(receipt.revision, sent === write); return taken; },
+        refresh() {},
+      };
+      page.press(page.byId('pinSet'));
+      page.byId('pinNew').value = '0';
+      page.byId('pinConfirm').value = '0';
+      // The lock on the page can have another number than the one this section read.
+      page.doc.dispatch(page.byId('pinEdit'), { type: 'submit' });
+      await settle();
+      assert.strictEqual(page.writes().length, 1);
+      assert.deepStrictEqual(told, ['off', 'mine', true], `${taken}`);
+      assert.deepStrictEqual([page.byId('pinEdit').hidden, page.byId('pinSet').hidden, page.byId('pinChange').hidden], [true, taken, !taken], `${taken}: what the section shows`);
+      assert.strictEqual(page.byId('pinNew').value, '');
+    }
+  });
+
   await test('each section is an arrival by its hash, the bare path takes the slashed address, and ?facet= shows the index', async () => {
     const sections = ['notices', 'about', 'guide', 'profile', 'transcription', 'vision', 'storage', 'trash', 'facets', 'lock', 'localaccess'];
     for (const section of sections) {

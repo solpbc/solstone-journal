@@ -29589,6 +29589,8 @@ journal.window.dashboard.lock.now = lock
 
 journal.window.dashboard.lock.now.hint = lock the dashboard now
 
+journal.window.dashboard.lock.other = the journal that answered may not be yours. anything you had open is hidden, not lost. try again. if you still see this, go to today to start fresh in the journal that answered.
+
 journal.window.dashboard.lock.prompt = enter your journal PIN
 
 journal.window.dashboard.lock.recover = on the device where your journal lives, choose 'clear dashboard PIN' in the journal app. if your journal lives on a computer, you can run this command there.
@@ -29598,6 +29600,8 @@ journal.window.dashboard.lock.retry = try again
 journal.window.dashboard.lock.retry.detail = check the connection to your journal and try again.
 
 journal.window.dashboard.lock.unavailable = can't reach your journal
+
+journal.window.dashboard.lock.unsure = can't tell if this is your journal
 
 journal.window.dashboard.lock.wait = too many wrong tries. wait before trying again.
 
