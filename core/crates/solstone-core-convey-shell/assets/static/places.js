@@ -212,7 +212,7 @@
       const from = showing(record.origin);
       if (!from || from.place.view !== left.view) return;
       if (from.place.entry === left.entry) from.place = left;
-      else if (from.place === on?.place && unfinishedIn(from.place)) {
+      else if (from.place === on?.place && from.place !== place && unfinishedIn(from.place)) {
         // The view's own work goes on: the way back leads to it, wherever it is by now.
         if (left.own && left.unfinished) from.place = left;
         else letGo(from.place);

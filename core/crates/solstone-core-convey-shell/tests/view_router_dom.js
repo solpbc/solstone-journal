@@ -8131,6 +8131,13 @@ for (const fails of [false, true]) {
   });
 }
 
+historyCase('menu: a view that failed to open is opened again with its unfinished work, not loaded afresh', async () => {
+  const page = await firstReopened({ fails: true });
+  await page.menu('support');
+  await page.clock.advance(1500);
+  assert.deepStrictEqual([page.view('support'), page.kept.support.text(), page.asked.length], [true, 'words', 0], page.where());
+});
+
 // A plain link in the page itself, not the menu's.
 function ownLink(page, href, { stays = false } = {}) {
   const link = page.document.createElement('a');

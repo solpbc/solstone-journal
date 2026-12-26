@@ -431,7 +431,8 @@
     }
     const place = window.solPlaces?.forMenu(name) || null;
     const target = place ? new URL(place.href, window.location.href) : url;
-    if (!decide(target) && !drawsWithoutHash(target)) return false;
+    // A page that failed to open can have its work on another item of the same address.
+    if (!decide(target) && !drawsWithoutHash(target) && !(place && target.pathname === here().pathname)) return false;
     go(target, target.pathname === here().pathname ? 'replace' : 'push', { intent: 'menu', place });
     return true;
   }
