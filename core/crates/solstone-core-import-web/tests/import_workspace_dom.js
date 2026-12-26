@@ -83,6 +83,17 @@ var importChange = globalThis.importChange || (async (subject, url, init, { refu
   return { state: 'unconfirmed', error };
 });
 var importMove = globalThis.importMove || (href => { window.location.href = href; });
+// What the owner left behind is import_contract_dom.js's to check.
+var shownPart = null;
+var gridTop = null;
+var givenUp = null;
+var showGridAgain = () => {};
+var fillDraft = () => {};
+var draftHere = () => null;
+var goesWith = () => null;
+var DRAFT_FIELDS = [];
+var draftIsIn = () => {};
+var workLetGo = false;
 var importDraft = globalThis.importDraft || {
   get quickClientItemId() { return window._quickClientItemId ?? null; },
   set quickClientItemId(value) { window._quickClientItemId = value; },
@@ -515,6 +526,7 @@ function makeHarness(ids) {
     "const startBtn = document.getElementById('startBtn');",
     'let currentFile = null;',
     'let currentGuidedSaved = null;',
+    'var currentGuidedFile = null;',
     'let importEvents = {};',
     'const isTerminalDuplicate = () => false;',
     'const trackPendingImport = id => pending.push(id);',
@@ -1697,6 +1709,7 @@ function runTerminalImportEventsNotOverwrittenByStart() {
     querySelector: () => null,
   };
   context.currentGuidedSaved = { path: '/tmp/test.png', timestamp: '1700000001' };
+  context.currentGuidedFile = null;
   context.isTerminalDuplicate = () => false;
   context.trackPendingImport = () => {};
   context.clearPendingImport = () => {};

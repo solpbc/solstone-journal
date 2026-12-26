@@ -1972,8 +1972,8 @@
         <p class="import-dropzone-sub">{{journal.window.import.drop.subtitle}}</p>
       </div>
       <div class="import-dropzone-actions">
-        <button type="button" id="importDropChooseBtn" class="import-primary-btn" data-drop-choose>{{journal.window.import.drop.choose}}</button>
-        <button type="button" id="importDropPasteBtn" class="import-secondary-btn" data-import-quick="true">{{journal.window.import.drop.paste}}</button>
+        <button type="button" id="importDropChooseBtn" class="import-primary-btn" data-drop-choose data-place-part="drop">{{journal.window.import.drop.choose}}</button>
+        <button type="button" id="importDropPasteBtn" class="import-secondary-btn" data-import-quick="true" data-place="source:quick">{{journal.window.import.drop.paste}}</button>
         <input id="universalFileInput" type="file" multiple style="display:none" />
       </div>
     </div>
@@ -1986,7 +1986,7 @@
       <label class="import-catalog-search-label" id="importCatalogSearchLabel" for="importCatalogSearch">{{journal.window.import.catalog.search.placeholder}}</label>
       <div class="import-catalog-search-wrap">
         <span class="import-catalog-search-icon" aria-hidden="true" id="importCatalogSearchIcon"></span>
-        <input id="importCatalogSearch" class="import-catalog-search" type="search" placeholder="{{journal.window.import.catalog.search.placeholder}}" aria-labelledby="importCatalogSearchLabel" autocomplete="off" />
+        <input id="importCatalogSearch" data-place-part="search" class="import-catalog-search" type="search" placeholder="{{journal.window.import.catalog.search.placeholder}}" aria-labelledby="importCatalogSearchLabel" autocomplete="off" />
         <button type="button" id="importCatalogSearchClear" class="import-catalog-search-clear" data-import-clear-search aria-label="{{journal.window.import.catalog.search.clear}}" hidden>&times;</button>
       </div>
     </div>
@@ -1995,7 +1995,7 @@
   <div class="import-source-frame"><div id="importGrid" class="import-source-grid"></div></div>
 
   <div id="importGuide" class="import-guided-flow" style="display:none">
-    <a href="#" class="import-back-link" data-import-show-grid>{{journal.window.import.link.label.back.to.imports}}</a>
+    <a href="#" class="import-back-link" data-import-show-grid data-place-part="back">{{journal.window.import.link.label.back.to.imports}}</a>
     <div id="guideSteps"></div>
   </div>
 
@@ -2084,6 +2084,9 @@
   // What waits for review across the whole history, and how many there are. The
   // page opens without it, so it isn't among the view's needs.
   const IMPORTS_WAITING_URL = `/app/import/api/list?needs_review=1&per_page=${IMPORT_PAGE_SIZE}`;
+  // A list left further down opens at its end instead, and loads more from there.
+  const KEPT_PAGES = 5;
+  const keptPages = place => Number(place?.pages) || 1;
   const importListUrl = (page, source) => `/app/import/api/list?page=${page}&per_page=${IMPORT_PAGE_SIZE}&source=${encodeURIComponent(source)}`;
 
   // What an address of this view can't be drawn without, asked for as the
@@ -2094,7 +2097,8 @@
       await read(importDetailUrl(id), { usable: /^[0-9]{8}_[0-9]{6}$/.test(id) ? [404] : [] });
       return;
     }
-    const reads = [read(IMPORT_SOURCES_URL), read(importListUrl(1, ''))];
+    const reads = [read(IMPORT_SOURCES_URL)];
+    for (let page = 1; page <= keptPages(route.place); page += 1) reads.push(read(importListUrl(page, route.place?.source || '')));
     const running = /^#progress\/([^/]+)/.exec(route.hash || '');
     if (running) reads.push(read(importDetailUrl(running[1]), { usable: [404] }));
     const { reviewId } = window.TakeoutPhotosReview.parseReviewHash(route.hash);
@@ -2279,7 +2283,19 @@
     // A refused or failed card stays until the owner dismisses it.
     if (options.settled) notice.autoDismiss = IMPORT_RECEIPT_LIFE;
     if (options.whole) notice.whole = true;
-    window.AppServices.notifications.show(notice);
+    return window.AppServices.notifications.show(notice);
+  }
+
+  // A page that can't tell whose journal answers starts over by itself, which would take
+  // this notice with it. It waits until the owner has closed it. A name can come late, so
+  // that is asked each time. Out here, so that it keeps no mount.
+  function importHoldsFor(notice) {
+    const { notifications } = window.AppServices;
+    const release = window.solPlaces?.holdPage(() => {
+      if (notifications.isOpen(notice)) return window.solDashboardLock.doubtful;
+      release();
+      return false;
+    });
   }
 
   function importNoticeTrash(copy) {
@@ -2599,6 +2615,7 @@ function importHistoryHeading() {
 }
 const never = () => window.SolStore.never();
 let pendingFileUploads = 0;
+let dropsGoing = 0;
 // A write the owner started finishes, uncut, and its answer is handled only
 // while import is up: once it has gone, nothing after the write runs, as a
 // page load left it at the base. Once gone, no write starts (a chain's next
@@ -2934,12 +2951,15 @@ const MAX_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024;
 // The Apple Health preview in flight, so the card can cancel it.
 let applePreviewAbort = null;
 // What the quick, guided, and drop flows have saved so far, for this mount only.
+// Where the owner left the list, when that is what they came back to.
+const kept = importSegment ? null : ctx.place;
 const importDraft = { quickClientItemId: null, quickSaved: null, guidedClientItemId: null, dropClientItemId: null };
 let cachedCategories = [];
-let activeCatalogFacet = 'all';
-let catalogSearchQuery = '';
+let activeCatalogFacet = kept?.facet || 'all';
+let catalogSearchQuery = kept?.search || '';
 let dropResults = [];
-let handledInitialQuery = false;
+// `?source=` and `?action=` were for the first visit.
+let handledInitialQuery = Boolean(kept);
 let dropzoneWired = false;
 const GENERIC_CATCHALL_SLUGS = new Set(['document', 'image', 'recording', 'quick']);
 const SYNC_VS_IMPORT_PAIRS = {
@@ -2962,11 +2982,11 @@ let importSourceOptions = [];
 let historyRequestGeneration = 0;
 let loadingMoreGeneration = null;
 let historyLoading = false;
-let currentSourceFilter = '';
+let currentSourceFilter = kept?.source || '';
 // G3-310: 417 imports at 25 a page took sixteen clicks to reach the oldest, and
 // paging was the only way through. 100 is the route's own ceiling; the real fix
 // is a date jump the list route can serve, which needs a server-side filter.
-let currentPage = 1;
+let currentPage = keptPages(kept);
 let totalImports = 0;
 const escapeHtml = (value) => window.AppServices.escapeHtml(value);
 let importEventsCleanup = null;
@@ -3018,6 +3038,97 @@ function watchImportRow(imp) {
   else if (imp.status !== 'pending') clearPendingImport(imp.timestamp);
 }
 
+// ========== WHERE THE OWNER LEFT IT ==========
+// The part on the page, and how far down the list was as a guide opened over it.
+let shownPart = null;
+let gridTop = kept?.gridTop ?? null;
+
+// What is typed in one guide, by field. It ends once its import is in the journal.
+const DRAFT_FIELDS = ['pasteText', 'quickSettingInput', 'guidedSettingInput', 'guidedArchiveZone', 'guidedArchiveManifest', 'guidedPathInput'];
+let draft = kept?.draft || null;
+
+function noteDraft() {
+  const values = {};
+  for (const id of DRAFT_FIELDS) {
+    const value = document.getElementById(id)?.value;
+    if (value) values[id] = value;
+  }
+  if (Object.keys(values).length) draft = { source: currentGuideSource, values };
+  else if (draftHere()) draft = null;
+}
+
+// What is typed in the guide that is open. A change makes a new one, so what an import
+// was sent with can be told from what came after it.
+const draftHere = () => (draft?.source === currentGuideSource ? draft : null);
+
+// What the words in the open guide go with: a file, or the number of a typed or picked folder.
+const goesWith = () => (currentGuideSource === 'quick' ? currentFile : currentGuidedFile || importDraft.guidedClientItemId);
+
+// The journal has what was `sent` in these fields. One that says something else by now
+// stays, and so does what is on screen beside another file or folder than it was `sentWith`:
+// it is that one's too. Pasted text goes with neither.
+function draftIsIn(sent, fields, sentWith) {
+  if (!sent || draft?.source !== sent.source) return;
+  const beside = draftHere() && goesWith() && goesWith() !== sentWith;
+  const left = Object.entries(draft.values).filter(([id, value]) => (
+    !fields.includes(id) || value !== sent.values[id] || (beside && id !== 'pasteText')
+  ));
+  draft = left.length ? { source: draft.source, values: Object.fromEntries(left) } : null;
+}
+
+function fillDraft(source) {
+  if (draft?.source !== source) return;
+  for (const [id, value] of Object.entries(draft.values)) {
+    const field = document.getElementById(id);
+    if (!field) continue;
+    field.value = value;
+    if (id.endsWith('SettingInput')) field.dataset.settingEdited = 'true';
+  }
+}
+
+// A file is work no page can keep: it is there while this one is, until it is in
+// the journal or the owner has given it up.
+let givenUp = null;
+function fileChosen() {
+  const [file, saved] = currentGuideSource === 'quick' ? [currentFile, importDraft.quickSaved] : [currentGuidedFile, currentGuidedSaved];
+  return Boolean(currentGuideSource && file && file !== givenUp && !saved);
+}
+
+function importGoing() {
+  return pendingFileUploads > 0 || dropsGoing > 0 || guidedFolderBusy
+    || (importInFlight.guided && !currentGuidedSaved)
+    || window.SolFocus.isBusy(document.getElementById('validateBtn'));
+}
+
+const fileQuestion = () => ({
+  message: window.JournalI18n.render('journal.window.import.leave.file.question'),
+  action: window.JournalI18n.render('journal.window.shared.leave.action'),
+});
+
+// The work let go of last ends by itself, unasked. What the owner starts after it is
+// asked about again.
+let workLetGo = false;
+const blocks = () => (importGoing() && !workLetGo) || (fileChosen() && fileQuestion());
+// An import's own page is kept by its address alone.
+ctx.keep(importSegment ? { blocks } : {
+  save: () => ({
+    state: {
+      search: catalogSearchQuery, facet: activeCatalogFacet, source: currentSourceFilter,
+      pages: Math.min(currentPage, KEPT_PAGES), gridTop, draft,
+    },
+    unfinished: Boolean(draft),
+  }),
+  blocks,
+});
+
+// Puts the list back as it was when a guide opened over it. With nothing to go by,
+// the card of that guide is brought into view.
+function showGridAgain(source) {
+  if (gridTop !== null) window.scrollTo(0, gridTop);
+  else Array.from(document.querySelectorAll('#importGrid [data-import-source]'))
+    .find(card => card.getAttribute('data-import-source') === source)?.scrollIntoView?.({ block: 'center' });
+}
+
 async function navigateTo(view, options = {}) {
   const { updateHash = true } = options;
   // Focus this navigation takes away from import's markup goes to the part it
@@ -3040,6 +3151,10 @@ async function navigateTo(view, options = {}) {
   // Where the owner was when this navigation started. The hash is written after
   // the awaits below, and in that window the owner can navigate somewhere else.
   const hashAtEntry = window.location.hash;
+  const from = shownPart;
+  shownPart = isGridView ? 'grid' : cleanView;
+  // A browser's back or forward has already moved the page.
+  if (from === 'grid' && !isGridView && updateHash) gridTop = window.scrollY || 0;
 
   if (grid) {
     grid.style.display = isGridView ? '' : 'none';
@@ -3067,6 +3182,7 @@ async function navigateTo(view, options = {}) {
   if (!isGridView && typeof window.scrollTo === 'function') {
     window.scrollTo(0, 0);
   }
+  if (isGridView && from && from !== 'grid') showGridAgain(leftSource);
 
   if (isTakeoutPhotosView) {
     currentGuideSource = null;
@@ -3176,7 +3292,13 @@ function showGrid() {
   navigateTo('grid', { leftSource });
 }
 
-ctx.on(window, 'hashchange', () => handleHashChange({ traversal: true }));
+ctx.on(window, 'hashchange', () => {
+  if (!fileChosen()) return handleHashChange({ traversal: true });
+  // No stays, with the address of the guide. A yes comes through here once more.
+  return ctx.confirmLoss({ ...fileQuestion(), back: true }).then(yes => {
+    if (yes && !ctx.disposed) return handleHashChange({ traversal: true });
+  });
+});
 
 // The address's view of the list. A back or forward between import's own
 // entries (a `traversal`) closes a dialog open over the entry it leaves, and
@@ -3271,7 +3393,7 @@ function renderCatalogFacets() {
   ];
   drawMarkup(host, orderedCategories.map(cat => {
     const pressed = activeCatalogFacet === cat.slug ? 'true' : 'false';
-    return `<button type="button" class="import-facet-pill" data-import-facet="${escapeHtml(cat.slug)}" aria-pressed="${pressed}">${escapeHtml(cat.label)}</button>`;
+    return `<button type="button" class="import-facet-pill" data-import-facet="${escapeHtml(cat.slug)}" data-place-part="facet:${escapeHtml(cat.slug)}" aria-pressed="${pressed}">${escapeHtml(cat.label)}</button>`;
   }).join(''));
   if (host.dataset && !host.dataset.edgeBound) {
     host.dataset.edgeBound = '1';
@@ -3340,7 +3462,7 @@ function renderSourceGridCards() {
     drawMarkup(grid, `
       <div class="import-catalog-empty">
         <p>${escapeHtml(msg)}</p>
-        <button type="button" class="import-secondary-btn" data-import-clear-search>${window.JournalI18n.renderHtml('journal.window.import.catalog.reset')}</button>
+        <button type="button" class="import-secondary-btn" data-import-clear-search data-place-part="reset">${window.JournalI18n.renderHtml('journal.window.import.catalog.reset')}</button>
       </div>
     `);
     return;
@@ -3350,7 +3472,7 @@ function renderSourceGridCards() {
   // listener reads it, the same way the repeat button does.
   drawMarkup(grid, visible.map(source => {
     const button = `
-      <button type="button" class="import-source-card" data-import-source="${escapeHtml(source.name)}">
+      <button type="button" class="import-source-card" data-import-source="${escapeHtml(source.name)}" data-place="source:${escapeHtml(source.name)}">
         <div class="import-source-card-top">
           <div class="import-source-card-icon" aria-hidden="true">${source.icon_svg || ''}</div>
           ${sourceScopeHtml(source)}
@@ -3602,7 +3724,18 @@ async function handleHostDropPick(dropToken) {
   }
 }
 
+// A drop goes on until its last file has an answer.
 async function handleUniversalDropFiles(fileList) {
+  workLetGo = false;
+  dropsGoing += 1;
+  try {
+    await sendDroppedFiles(fileList);
+  } finally {
+    dropsGoing -= 1;
+  }
+}
+
+async function sendDroppedFiles(fileList) {
   const files = Array.from(fileList || []).filter(Boolean);
   if (!files.length) return;
   const still = window.solContinuity.visit();
@@ -3772,6 +3905,7 @@ function setupUniversalDropzone() {
     });
   }
   if (searchInput) {
+    searchInput.value = catalogSearchQuery;
     ctx.on(searchInput, 'input', event => {
       catalogSearchQuery = event.target?.value || '';
       renderCatalogFacets();
@@ -3795,6 +3929,7 @@ async function loadSourceGrid() {
     const payload = await ctx.read(IMPORT_SOURCES_URL);
     cachedSources = payload.items || [];
     cachedCategories = Array.isArray(payload.categories) ? payload.categories : [];
+    if (!cachedCategories.some(category => category.slug === activeCatalogFacet)) activeCatalogFacet = 'all';
     if (typeof resumableUploadConfig !== 'undefined' && payload.resumable && typeof payload.resumable.threshold_bytes === 'number') {
       resumableUploadConfig = {
         thresholdBytes: payload.resumable.threshold_bytes,
@@ -4234,7 +4369,7 @@ function buildHistoryHeader(total, totalEntriesWritten) {
       <div class="import-history-summary">${escapeHtml(summaryText)}</div>
       <div class="import-history-filters">
         <label for="importSourceFilter">${window.JournalI18n.renderHtml('journal.window.import.field.label.source')}</label>
-        <select id="importSourceFilter">
+        <select id="importSourceFilter" data-place-part="filter">
           ${sourceOptions}
         </select>
         <button type="button" class="import-secondary-btn import-select-btn" id="importSelectBtn"${on ? ' hidden' : ''}>${escapeHtml(C.select)}</button>
@@ -4287,12 +4422,12 @@ function renderWaitingStrip(rows) {
     const sourceName = importSourceName(imp.source_type || imp.source_hint, imp.source_display) || imp.source_display || imp.source_type || '';
     const fileLabel = imp.original_filename || imp.file || id;
     return `
-      <li class="import-waiting-item" data-waiting-id="${escapeHtml(id)}">
+      <li class="import-waiting-item" data-waiting-id="${escapeHtml(id)}" data-place="waiting:${escapeHtml(id)}">
         <div class="import-waiting-meta">
           <span class="import-waiting-source">${escapeHtml(sourceName)}</span>
           <span class="import-waiting-file">${escapeHtml(fileLabel)}</span>
         </div>
-        <a class="import-waiting-link" href="/app/import/${encodeURIComponent(id)}">${window.JournalI18n.renderHtml('journal.window.import.waiting.review')}</a>
+        <a class="import-waiting-link" data-place-part="review" href="/app/import/${encodeURIComponent(id)}">${window.JournalI18n.renderHtml('journal.window.import.waiting.review')}</a>
       </li>
     `;
   }).join('');
@@ -4451,7 +4586,7 @@ function renderImportRow(imp, picking = false) {
   const rowClasses = [];
   if (picked) rowClasses.push('import-row--picked');
   if (needsReview) rowClasses.push('import-row--review');
-  let html = `<tr${rowClasses.length ? ` class="${rowClasses.join(' ')}"` : ''} data-import-id="${escapeHtml(imp.timestamp)}" data-source-type="${escapeHtml(imp.source_type || '')}" data-deletable="${imp.deletable === true}"`;
+  let html = `<tr${rowClasses.length ? ` class="${rowClasses.join(' ')}"` : ''} data-import-id="${escapeHtml(imp.timestamp)}" data-place="import:${escapeHtml(imp.timestamp)}" data-source-type="${escapeHtml(imp.source_type || '')}" data-deletable="${imp.deletable === true}"`;
   if (!hasFilename) html += ' data-no-file="1"';
   if (!imp.target_day) html += ' data-no-day="1"';
   if (sourceEmpty) html += ' data-no-source="1"';
@@ -4472,7 +4607,7 @@ function renderImportRow(imp, picking = false) {
   );
   html += `<td class="nowrap import-day-cell" data-label="${escapeHtml(dayCellLabel)}">`;
   if (imp.target_day) {
-    html += `<a href="/app/memories/${encodeURIComponent(imp.target_day)}" class="timestamp-link">${escapeHtml(targetDayDisplay)}</a>`;
+    html += `<a href="/app/memories/${encodeURIComponent(imp.target_day)}" class="timestamp-link" data-place-part="day">${escapeHtml(targetDayDisplay)}</a>`;
   } else {
     html += '—';
   }
@@ -4483,7 +4618,7 @@ function renderImportRow(imp, picking = false) {
   html += `<td class="import-file-cell">${escapeHtml(fileDisplay)}${hasFilename ? noteHtml : ''}</td>`;
   html += `<td class="source-cell"><div class="import-source-label">${sourceCell}</div>${origin ? '<div>' + escapeHtml(origin) + '</div>' : ''}${noteInSource ? noteHtml : ''}</td>`;
   if (needsReview) {
-    statusDetail += `<div><a class="import-review-link" href="/app/import/${encodedId}">${window.JournalI18n.renderHtml('journal.window.import.ox.history.review.link')}</a></div>`;
+    statusDetail += `<div><a class="import-review-link" data-place-part="review" href="/app/import/${encodedId}">${window.JournalI18n.renderHtml('journal.window.import.ox.history.review.link')}</a></div>`;
   }
   const statusBadge = statusClass ? `<span class="import-status ${statusClass}">${statusText}</span>` : '';
   html += `<td class="status-cell">${statusBadge}${statusDetail}${noteInStatus ? noteHtml : ''}</td>`;
@@ -5476,7 +5611,7 @@ async function loadImports(after = null) {
     if (currentPage < data.pages) {
       html += `
         <div id="importLoadMore" style="text-align: center; margin: 1.5rem 0;">
-          <button class="import-primary-btn" data-import-load-more>
+          <button class="import-primary-btn" data-import-load-more data-place-part="more">
             ${historyLoadMoreLabel(importsCache.length, data.total)}
           </button>
         </div>
@@ -5581,7 +5716,7 @@ async function loadMoreImports() {
     if (loadMoreContainer) {
       if (data.page < data.pages) {
         drawMarkup(loadMoreContainer, `
-          <button class="import-primary-btn" data-import-load-more>
+          <button class="import-primary-btn" data-import-load-more data-place-part="more">
             ${historyLoadMoreLabel(importsCache.length, data.total)}
           </button>`);
       } else {
@@ -5960,7 +6095,7 @@ async function loadGuidedFlow(sourceName) {
         ${source.name === 'journal_archive' ? `
           <h4>${window.JournalI18n.renderHtml('journal.window.import.visible.text.preview.then.merge.your.archive')}</h4>
           <div class="import-action-row">
-            <button id="guidedStartBtn" class="import-primary-btn" type="button">${window.JournalI18n.renderHtml('journal.window.import.button.label.preview.import')}</button>
+            <button id="guidedStartBtn" data-place-part="start" class="import-primary-btn" type="button">${window.JournalI18n.renderHtml('journal.window.import.button.label.preview.import')}</button>
             <a class="import-secondary-btn" href="/app/export/">${window.JournalI18n.renderHtml('journal.window.import.link.label.open.export')}</a>
           </div>
           <p class="import-field-hint">${window.JournalI18n.renderHtml('journal.window.import.visible.text.to.take.a.copy.out.of.this.journal')}</p>
@@ -5969,28 +6104,28 @@ async function loadGuidedFlow(sourceName) {
           <h4>${window.JournalI18n.renderHtml('journal.window.import.visible.text.preview.your.recordings')}</h4>
           <div class="confirm-field">
             <label for="guidedArchiveZone">${window.JournalI18n.renderHtml('journal.window.import.field.label.time.zone.in.recording.filenames')}</label>
-            <select id="guidedArchiveZone" class="import-path-input"><option value="">${window.JournalI18n.renderHtml('journal.window.import.option.label.choose.a.time.zone')}</option>${(source.time_zones || []).map(zone => `<option value="${escapeHtml(zone)}">${escapeHtml(zone)}</option>`).join('')}</select>
+            <select id="guidedArchiveZone" data-place-part="guidedArchiveZone" class="import-path-input"><option value="">${window.JournalI18n.renderHtml('journal.window.import.option.label.choose.a.time.zone')}</option>${(source.time_zones || []).map(zone => `<option value="${escapeHtml(zone)}">${escapeHtml(zone)}</option>`).join('')}</select>
           </div>
           <div class="confirm-field">
             <label for="guidedArchiveManifest">${window.JournalI18n.renderHtml('journal.window.import.field.label.manifest.filename')} <span class="import-field-optional">${window.JournalI18n.renderHtml('journal.window.import.visible.text.optional')}</span></label>
-            <input id="guidedArchiveManifest" class="import-path-input" placeholder="manifest.json" autocomplete="off" autocapitalize="none" />
+            <input id="guidedArchiveManifest" data-place-part="guidedArchiveManifest" class="import-path-input" placeholder="manifest.json" autocomplete="off" autocapitalize="none" />
             <p class="import-field-hint">${window.JournalI18n.renderHtml('journal.window.import.visible.text.leave.this.empty.to.use.recording')}</p>
           </div>
           <div id="guidedOriginals"></div>
-          <div class="import-action-row"><button id="guidedStartBtn" class="import-primary-btn" type="button">${window.JournalI18n.renderHtml('journal.window.import.button.label.preview.import')}</button></div>
+          <div class="import-action-row"><button id="guidedStartBtn" data-place-part="start" class="import-primary-btn" type="button">${window.JournalI18n.renderHtml('journal.window.import.button.label.preview.import')}</button></div>
         ` : `
           <h4>${window.JournalI18n.renderHtml('journal.window.import.visible.text.configure.and.start')}</h4>
           <div class="import-inline-fields">
             <div class="confirm-field">
               <label for="guidedSettingInput">${window.JournalI18n.renderHtml('journal.window.import.field.label.context')} <span class="import-field-optional">${window.JournalI18n.renderHtml('journal.window.import.visible.text.optional')}</span></label>
-              <input id="guidedSettingInput" placeholder="${window.JournalI18n.renderHtml('journal.window.import.field.placeholder.e.g.weekly.planning')}" />
+              <input id="guidedSettingInput" data-place-part="guidedSettingInput" placeholder="${window.JournalI18n.renderHtml('journal.window.import.field.placeholder.e.g.weekly.planning')}" />
               <div class="import-field-hint">${window.JournalI18n.renderHtml('journal.window.import.visible.text.a.short.note.about.what.this')}</div>
             </div>
           </div>
           ${['strava', 'apple_health'].includes(source.name) ? '<div id="guidedFacet" class="import-facet"></div>' : ''}
           <div id="guidedOriginals"></div>
           <div class="import-action-row">
-            <button id="guidedStartBtn" class="import-primary-btn" type="button">${window.JournalI18n.renderHtml('journal.window.import.button.label.preview.import')}</button>
+            <button id="guidedStartBtn" data-place-part="start" class="import-primary-btn" type="button">${window.JournalI18n.renderHtml('journal.window.import.button.label.preview.import')}</button>
           </div>
         `}
         ${source.input_type === 'path_input' ? '' : '<div id="importUploadStatus" class="import-field-hint" role="status"></div>'}
@@ -5998,8 +6133,11 @@ async function loadGuidedFlow(sourceName) {
     </ol></form>
   `;
 
+  fillDraft(source.name);
   stravaFacet = null;
   if (['strava', 'apple_health'].includes(source.name)) {
+    // A file can be chosen while this is read. The start waits for it.
+    setupGuidedUploadArea();
     await loadStravaFacet(source.name);
     if (currentGuideSource !== source.name) return;
   }
@@ -6011,7 +6149,7 @@ async function loadGuidedFlow(sourceName) {
     if (currentGuideSource !== source.name || document.getElementById('guidedFolderBtn') !== folderButton) return;
   }
   if (source.input_type !== 'path_input') {
-    setupGuidedUploadArea();
+    if (!['strava', 'apple_health'].includes(source.name)) setupGuidedUploadArea();
   } else {
     const guidedPathInput = document.getElementById('guidedPathInput');
     if (guidedPathInput) {
@@ -6211,16 +6349,16 @@ function renderQuickImportFlow() {
           </div>
         </div>
         <div class="import-step">
-          <textarea id="pasteText" class="import-paste-text" placeholder="${window.JournalI18n.renderHtml('journal.window.import.field.placeholder.paste.text.here')}"></textarea>
+          <textarea id="pasteText" data-place-part="pasteText" class="import-paste-text" placeholder="${window.JournalI18n.renderHtml('journal.window.import.field.placeholder.paste.text.here')}"></textarea>
           <div class="import-inline-fields">
             <div class="confirm-field">
               <label for="quickSettingInput">${window.JournalI18n.renderHtml('journal.window.import.field.label.context')} <span class="import-field-optional">${window.JournalI18n.renderHtml('journal.window.import.visible.text.optional')}</span></label>
-              <input id="quickSettingInput" placeholder="${window.JournalI18n.renderHtml('journal.window.import.field.placeholder.e.g.paste.from.notes.app')}" />
+              <input id="quickSettingInput" data-place-part="quickSettingInput" placeholder="${window.JournalI18n.renderHtml('journal.window.import.field.placeholder.e.g.paste.from.notes.app')}" />
               <div class="import-field-hint">${window.JournalI18n.renderHtml('journal.window.import.visible.text.a.short.note.about.what.this')}</div>
             </div>
           </div>
           <div class="import-action-row">
-            <button type="submit" id="validateBtn" class="import-primary-btn">${window.JournalI18n.renderHtml('journal.window.import.button.label.preview.import')}</button>
+            <button type="submit" id="validateBtn" data-place-part="start" class="import-primary-btn">${window.JournalI18n.renderHtml('journal.window.import.button.label.preview.import')}</button>
           </div>
           <div id="importUploadStatus" class="import-field-hint" role="status"></div>
         </div>
@@ -6229,6 +6367,7 @@ function renderQuickImportFlow() {
   `;
 
   setupQuickImportForm();
+  fillDraft('quick');
 }
 
 function handoffText(key, args = []) {
@@ -7284,6 +7423,9 @@ function setupQuickImportForm() {
     const still = window.solContinuity.visit();
     const whose = window.solContinuity.thisJournal();
     const revision = previewRevisions.quick;
+    const [chosen, sent] = [currentFile, draftHere()];
+    givenUp = null;
+    workLetGo = false;
     const hasFile = currentFile != null;
     const hasText = pasteText.value.trim().length > 0;
 
@@ -7293,6 +7435,9 @@ function setupQuickImportForm() {
       }
       return;
     }
+
+    // A file goes without the words pasted beside it.
+    const isIn = () => draftIsIn(sent, hasFile ? ['quickSettingInput'] : ['pasteText', 'quickSettingInput'], chosen);
 
     window.SolFocus.setBusy(validateBtn, true);
     validateBtn.innerHTML = `${window.JournalI18n.renderHtml('journal.window.import.visible.text.validating')}<span class="spinner"></span>`;
@@ -7325,10 +7470,11 @@ function setupQuickImportForm() {
         if (settingValue) {
           fd.append('setting', settingValue);
         }
-        ({response, data} = await saveBrowserForm(fd, 'quick', still, whose));
+        ({response, data} = await saveBrowserForm(fd, 'quick', still, whose, isIn));
       }
       window.SolFocus.setBusy(validateBtn, false);
       validateBtn.textContent = window.JournalI18n.render('journal.window.import.visible.text.validate');
+      if (response.ok) isIn();
 
       if (ctx.disposed || revision !== previewRevisions.quick) return;
       if (!response.ok) {
@@ -7350,6 +7496,7 @@ function setupQuickImportForm() {
     } catch (_err) {
       window.SolFocus.setBusy(validateBtn, false);
       validateBtn.textContent = window.JournalI18n.render('journal.window.import.visible.text.validate');
+      if (_err?.cancelled && !_err.superseded) givenUp = chosen;
       await loadImports(_err);
       if (_err?.cancelled || ctx.disposed || revision !== previewRevisions.quick) return;
       if (window.showError) {
@@ -7608,15 +7755,19 @@ function clearDrop() {
   if (status) status.textContent = '';
 }
 
-// Everything the owner gave this page to send, and its names.
+// Everything the owner gave this page to send, and its names. The view goes
+// next, with nothing of it kept and no question about it.
 function forgetFiles() {
+  workLetGo = true;
+  draft = null;
   clearDrop();
   ['quick', 'guided'].forEach(invalidateImportPreview);
   currentFile = null;
   currentGuidedFile = null;
-  ['fileLabel', 'guidedFileLabel'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).textContent = ''; });
-  // A picker that keeps its file says nothing when the same one is chosen again.
-  ['pasteText', 'guidedPathInput', 'fileInput', 'guidedFileInput', 'quickSettingInput', 'guidedSettingInput'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = ''; });
+  ['fileLabel', 'guidedFileLabel', 'guidedFolderStatus'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).textContent = ''; });
+  // The notebook's name came with its file. A picker that keeps its file says nothing
+  // when the same one is chosen again.
+  [...DRAFT_FIELDS, 'evernoteNotebook', 'fileInput', 'guidedFileInput'].forEach(id => { if (document.getElementById(id)) document.getElementById(id).value = ''; });
   transferStripItems.clear();
   renderTransferStrip();
 }
@@ -7627,8 +7778,11 @@ function forgetFiles() {
 function letGoOfWork(state) {
   if (ctx.disposed || window.solDashboardLock?.left) return;
   forgetFiles();
-  importNotice({ title: window.SolWrites.unsettledText(state) });
-  window.solRouter.navigate(window.location.href);
+  const told = importNotice({ title: window.SolWrites.unsettledText(state) });
+  importHoldsFor(told);
+  // A page that can't tell whose journal answers can't open a view again, this one
+  // neither. It starts over by itself, and the notice is all the owner hears of the file.
+  if (!window.solDashboardLock.doubtful) window.solRouter.navigate(window.location.href);
 }
 
 function strangeJournal() {
@@ -7786,7 +7940,8 @@ async function savedUpload(clientItemId) {
   };
 }
 
-async function saveBrowserForm(form, kind, still, whose) {
+// `onSaved` hears that the journal has it, also when the owner has moved on by then.
+async function saveBrowserForm(form, kind, still, whose, onSaved) {
   const file = form.get('file');
   const clientItemIdKey = kind + 'ClientItemId';
   const revision = previewRevisions[kind];
@@ -7824,6 +7979,10 @@ async function saveBrowserForm(form, kind, still, whose) {
     }
     return uploadBrowserFileResumable(file, { clientItemIdKey, sourceHint, setting, submission, still, whose });
   };
+  const known = reply => {
+    if (reply.response.ok) onSaved?.();
+    return reply;
+  };
   try {
     if (prior?.length) {
       const sha = await getDigest();
@@ -7838,7 +7997,7 @@ async function saveBrowserForm(form, kind, still, whose) {
           setting = savedSetting;
           if (settingField) settingField.value = setting;
         }
-        return await resume(id, entry.fingerprintKey);
+        return known(await resume(id, entry.fingerprintKey));
       }
     }
     const { response, data } = await savedReply(form.get('client_item_id'),
@@ -7850,9 +8009,9 @@ async function saveBrowserForm(form, kind, still, whose) {
       }
       const sha = await getDigest();
       const id = form.get('client_item_id');
-      return await resume(id, prefix + sha + ':' + id + ':' + setting);
+      return known(await resume(id, prefix + sha + ':' + id + ':' + setting));
     }
-    return { response, data };
+    return known({ response, data });
   } finally {
     checkSelection();
   }
@@ -8125,6 +8284,10 @@ async function uploadBrowserFileResumable(file, options) {
           options.proved?.(afresh);
           answer = await whose();
           if (answer === 'unproved') answer = 'unread';
+        } else if (window.solDashboardLock.doubtful) {
+          // A name came after the page had connected again. Nothing of this page is
+          // read or sent there any more (api.js), so waiting would never end.
+          throw strangeJournal();
         }
       }
       if (ctlRecord.cancelled) throw { cancelled: true };
@@ -8361,6 +8524,10 @@ async function uploadGuidedSourceFile(source, still, whose) {
   const guidedSettingInput = document.getElementById('guidedSettingInput');
   const settingValue = guidedSettingInput ? guidedSettingInput.value.trim() : '';
   const sourceHint = source && source.name !== 'recording' ? source.name : '';
+  // The context goes with the file, and again in the step after it. That step doesn't
+  // come once the owner has moved on.
+  const [file, sent] = [currentGuidedFile, draftHere()];
+  const isIn = () => { if (revision !== previewRevisions.guided) draftIsIn(sent, ['guidedSettingInput'], file); };
 
   let response;
   let data;
@@ -8389,12 +8556,13 @@ async function uploadGuidedSourceFile(source, still, whose) {
       fd.append('setting', settingValue);
     }
 
-    ({response, data} = await saveBrowserForm(fd, 'guided', still, whose));
+    ({response, data} = await saveBrowserForm(fd, 'guided', still, whose, isIn));
   }
   if (!response.ok) {
     throw new Error(importErrorMessage(data, window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import')));
   }
 
+  isIn();
   if (revision !== previewRevisions.guided) return null;
   currentGuidedSaved = data;
 
@@ -8446,6 +8614,7 @@ async function chooseGuidedFolder(source) {
   const status = document.getElementById('guidedFolderStatus');
   const reference = crypto.randomUUID();
   const live = () => currentGuideSource === source.name && document.getElementById('guidedFolderBtn') === choose;
+  workLetGo = false;
   guidedFolderBusy = true;
   folderControls(true);
   try {
@@ -8561,13 +8730,17 @@ async function saveGuidedPath(source, still, whose) {
     payload.source_hint = source.name;
   }
 
+  const [sent, sentWith] = [draftHere(), goesWith()];
   const { response, data } = await savedReply(payload.client_item_id,
     '/app/import/api/save-path', importJson('POST', payload), { still, whose });
   if (!response.ok) {
     throw new Error(importErrorMessage(data, window.JournalI18n.render('journal.window.import.import.view.path.not.found')));
   }
 
-  if (revision !== previewRevisions.guided) return null;
+  if (revision !== previewRevisions.guided) {
+    draftIsIn(sent, ['guidedPathInput', 'guidedSettingInput'], sentWith);
+    return null;
+  }
   currentGuidedSaved = data;
   if (isTerminalDuplicate(data)) {
     showDedupNotice(data.duplicate, Boolean(data.in_progress));
@@ -8661,7 +8834,7 @@ function showApplePreviewCancel(controller) {
   row.appendChild(cancel);
 }
 
-async function prepareImportPreview(kind, payload, setting, button, sourceName = '') {
+async function prepareImportPreview(kind, payload, setting, button, sourceName = '', onAccepted = null) {
   const key = JSON.stringify({ ...payload, setting });
   const previous = importPreviews[kind];
   if (previous?.key === key && previous.ready) return previous.token;
@@ -8687,6 +8860,7 @@ async function prepareImportPreview(kind, payload, setting, button, sourceName =
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(importErrorMessage(data, window.JournalI18n.render('journal.window.import.window.explanation.could.not.preview.this.import')));
+  onAccepted?.();
   if (revision !== previewRevisions[kind]) return null;
   const size = data.size;
   if (size?.plan_digest && /^[0-9]{8}_[0-9]{6}$/.test(data.import_id || payload.import_id)) {
@@ -8773,6 +8947,7 @@ ctx.on(window.document, 'input', event => {
   if (['guidedPathInput', 'guidedFileInput'].includes(id)) currentGuidedSaved = null;
   if (['guidedSettingInput', 'guidedPathInput', 'guidedFileInput', 'guidedArchiveZone', 'guidedArchiveManifest'].includes(id)) invalidateImportPreview('guided');
   if (['timestampInput', 'settingInput', 'fileInput', 'pasteText', 'quickSettingInput'].includes(id)) invalidateImportPreview('quick');
+  if (DRAFT_FIELDS.includes(id)) noteDraft();
 });
 
 // A phone's late blur as a select's menu closes goes back to the select: the
@@ -8845,6 +9020,9 @@ async function startGuidedImport(source, options) {
   importInFlight.guided = true;
   const still = window.solContinuity.visit();
   const whose = window.solContinuity.thisJournal();
+  const chosen = currentGuidedFile;
+  givenUp = null;
+  workLetGo = false;
   const revision = previewRevisions.guided;
   const view = window.location?.hash;
   // On to another file or guide, or back at the sources.
@@ -8872,6 +9050,7 @@ async function startGuidedImport(source, options) {
     const path = saved.path;
     const ts = saved.source_timestamp || saved.timestamp;
     const setting = guidedSettingInput ? guidedSettingInput.value.trim() : '';
+    const [sent, sentWith] = [draftHere(), goesWith()];
     const metaBody = { path, setting, import_id: saved.timestamp };
     if (['strava', 'apple_health'].includes(source.name)) {
       const bodyFacet = stravaFacetChoice();
@@ -8883,8 +9062,10 @@ async function startGuidedImport(source, options) {
     }
 
     const meta = await saveImportMeta(saved, metaBody);
+    if (meta.state === 'saved') draftIsIn(sent, ['guidedPathInput', 'guidedSettingInput'], sentWith);
     if (revision !== previewRevisions.guided) return;
     const { go, running } = await afterImportMeta(saved, meta, still);
+    if (running) draftIsIn(sent, DRAFT_FIELDS, sentWith);
     if (running && !hasMovedOn()) await navigateTo(`progress/${running.timestamp}`);
     if (!go) return;
 
@@ -8895,7 +9076,9 @@ async function startGuidedImport(source, options) {
       if (!payload.source_zone && !manifest) throw new Error(window.JournalI18n.render('journal.window.import.import.view.choose.the.time.zone.in.the'));
       if (manifest) payload.archive_manifest = manifest;
     }
-    const previewToken = await prepareImportPreview('guided', payload, setting, startButton, source.name);
+    // A recording's time zone and list go with the preview, which can turn them down.
+    const previewToken = await prepareImportPreview('guided', payload, setting, startButton, source.name,
+      () => draftIsIn(sent, ['guidedArchiveZone', 'guidedArchiveManifest'], sentWith));
     preparedPreview = !previewToken && revision === previewRevisions.guided && Boolean(importPreviews.guided?.ready);
     if (!previewToken || revision !== previewRevisions.guided) return;
     if (source.name === 'journal_archive' && !archiveMergeConfirmed) {
@@ -8918,6 +9101,7 @@ async function startGuidedImport(source, options) {
     }
   } catch (err) {
     if (!err?.previewStands) invalidateImportPreview('guided');
+    if (err?.cancelled && !err.superseded) givenUp = chosen;
     await loadImports(err);
     if (err && err.cancelled === true) return;
     if (window.showError && err instanceof Error) {
@@ -9487,7 +9671,8 @@ ctx.on(importMain, 'click', event => {
   const showGridLink = event.target.closest('[data-import-show-grid]');
   if (showGridLink) {
     event.preventDefault();
-    showGrid();
+    if (!fileChosen()) showGrid();
+    else ctx.confirmLoss(fileQuestion()).then(yes => { if (yes && !ctx.disposed) showGrid(); });
     return;
   }
   const scrollGridLink = event.target.closest('[data-import-scroll-grid]');
@@ -9801,6 +9986,10 @@ const importDetailPathSegment = importDetailTimestamp ? encodeURIComponent(impor
 if (!importDetailTimestamp) {
   return;
 }
+// A recording in it opens over the page (`data-look`), and is a plain link until then.
+const contentList = document.getElementById('contentItems');
+if (contentList) window.SolGlance?.listen(contentList, { signal: ctx.signal });
+
 // Tab switching
 const tabs = document.querySelectorAll('.tab');
 const contents = document.querySelectorAll('.tab-content');
@@ -9942,7 +10131,7 @@ function renderContentItems(items) {
       if (day && key) {
         const segmentTime = window.JournalFormat.segmentTime(key);
         html += `
-          <a class="import-content-item import-content-item-link" href="/app/memories/${encodeURIComponent(day)}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(key)}">
+          <a class="import-content-item import-content-item-link" data-look="moment" data-place="content:${escapeContentHtml(String(item.id))}" href="/app/memories/${encodeURIComponent(day)}?stream=${encodeURIComponent(stream)}#${encodeURIComponent(key)}">
             <div class="import-content-item-header">
               <span class="import-content-item-type">${escapeContentHtml(typeLabel)}</span>
               <span class="import-content-item-title">${escapeContentHtml(item.title)}</span>
@@ -9954,7 +10143,7 @@ function renderContentItems(items) {
       }
     }
     html += `
-      <div class="import-content-item" data-item-id="${item.id}" data-content-toggle tabindex="0" role="button">
+      <div class="import-content-item" data-item-id="${item.id}" data-place="content:${escapeContentHtml(String(item.id))}" data-content-toggle tabindex="0" role="button">
         <div class="import-content-item-header">
           <span class="import-content-item-type">${escapeContentHtml(typeLabel)}</span>
           <span class="import-content-item-title">${escapeContentHtml(item.title)}</span>
@@ -10135,8 +10324,11 @@ async function addedItem(file, importId) {
 async function addZipToWaitingImport(file, importId, onProgress) {
   const still = window.solContinuity.visit();
   const whose = window.solContinuity.thisJournal();
+  workLetGo = false;
   const failed = window.JournalI18n.render('journal.window.import.window.explanation.failed.to.save.import');
-  const { data } = await addedItem(file, importId).then(item => uploadBrowserFileResumable(file, {
+  // Work from the press on: the whole file can be read before any of it goes.
+  pendingFileUploads += 1;
+  const { data } = await addedItem(file, importId).finally(() => { pendingFileUploads -= 1; }).then(item => uploadBrowserFileResumable(file, {
     addsTo: importId,
     item,
     still,
@@ -10163,6 +10355,8 @@ function loadImportDetail(keepSavedStart = false) {
       const made = err?.status === 404 && typeof addedIds !== 'undefined'
         && (await Promise.all(Array.from(addedIds, savedUpload))).find(Boolean);
       if (!made) throw err;
+      // It is in, also while the answer to its last step is still out.
+      workLetGo = true;
       leaveDetailFor(`/app/import/${encodeURIComponent(made.timestamp)}`);
       return never();
     })
@@ -10363,7 +10557,7 @@ function disposeImport() {
   window.ConveyModalLayer?.reconcile?.({ restore: false });
   // Another journal is on the way to this page, and this one's news isn't for it.
   if (pendingFileUploads > 0 && !window.solDashboardLock?.left) {
-    importNotice({}, { title: window.JournalI18n.render('journal.window.import.owner.title.upload.interrupted'), message: window.JournalI18n.render('journal.window.import.owner.message.check.your.import.history.before.trying') });
+    importNotice({ title: window.JournalI18n.render('journal.window.import.owner.title.upload.interrupted'), message: window.JournalI18n.render('journal.window.import.owner.message.check.your.import.history.before.trying') });
   }
 }
 

@@ -1090,6 +1090,12 @@
     return card;
   }
 
+  function markDevice(node, client) {
+    const id = client.cid || client.cid_short;
+    if (id) node.setAttribute('data-place', 'device:' + id);
+    return node;
+  }
+
   function paintDevices(doc, root, clientsEntry, opts) {
     const band = el(doc, 'section', 'sources-devices-band');
     band.setAttribute('aria-labelledby', 'sources-devices-title');
@@ -1172,7 +1178,7 @@
       const grid = el(doc, 'div', 'sol-device-grid sources-cards sources-device-grid');
       grid.setAttribute('role', 'list');
       withActivity.forEach(({ client }) => {
-        grid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client), allClients));
+        grid.appendChild(markDevice(paintDeviceCard(doc, client, opts, labelFor(client), allClients), client));
       });
       band.appendChild(grid);
       if (withoutActivity.length > 0) {
@@ -1199,7 +1205,7 @@
         const names = el(doc, 'ul', 'sources-device-names');
         withoutActivity.forEach(({ client }) => {
           const name = labelFor(client);
-          const row = el(doc, 'li');
+          const row = markDevice(el(doc, 'li'), client);
           row.setAttribute('data-device', name);
           row.appendChild(dc && typeof dc.deviceHref === 'function'
             ? link(doc, 'sources-device-name', name, dc.deviceHref(client.cid || client.cid_short))
@@ -1213,7 +1219,7 @@
       const grid = el(doc, 'div', 'sol-device-grid sources-cards sources-device-grid');
       grid.setAttribute('role', 'list');
       clients.forEach((client) => {
-        grid.appendChild(paintDeviceCard(doc, client, opts, labelFor(client), allClients));
+        grid.appendChild(markDevice(paintDeviceCard(doc, client, opts, labelFor(client), allClients), client));
       });
       band.appendChild(grid);
     }
@@ -2226,6 +2232,7 @@
         return;
       }
       kept.push(row);
+      if (slug) row.setAttribute('data-place', 'on:' + slug);
       if (shownSyncSlugs && slug) shownSyncSlugs.add(slug);
     });
 
@@ -2449,6 +2456,7 @@
       const item = el(doc, 'li', state === 'needs_attention' ? 'sources-folder-row is-attention' : 'sources-folder-row');
       if (folderId) item.setAttribute('data-folder-id', folderId);
       if (deviceCid) item.setAttribute('data-device-cid', deviceCid);
+      if (folderId) item.setAttribute('data-place', 'folder:' + deviceCid + ':' + folderId);
 
       const top = el(doc, 'div', 'sources-folder-top');
       const idGroup = el(doc, 'div', 'sources-folder-id');
@@ -2651,6 +2659,7 @@
       const dropLink = el(doc, 'a', 'sources-discovery-drop');
       dropLink.setAttribute('href', IMPORT_DROP);
       dropLink.setAttribute('data-discovery-drop', 'true');
+      dropLink.setAttribute('data-place', 'drop');
       const copy = el(doc, 'div', 'sources-discovery-drop-copy');
       copy.appendChild(text(doc, 'span', 'sources-discovery-drop-title', dropTitle));
       copy.appendChild(text(doc, 'span', 'sources-discovery-drop-desc', dropDesc));
@@ -2693,6 +2702,7 @@
         card.setAttribute('href', String(sync.href || (SOURCES_HREF + encodeURIComponent(sync.slug))));
         card.setAttribute('data-discovery-slug', String(sync.slug));
         card.setAttribute('data-discovery-kind', 'sync');
+        card.setAttribute('data-place', 'sync:' + slugLower);
         if (highlight && slugLower === highlight) card.setAttribute('data-highlighted', 'true');
 
         const top = el(doc, 'div', 'sources-discovery-card-top');
@@ -2744,6 +2754,7 @@
         card.setAttribute('href', String(imp.href || (IMPORT + '#guide/' + encodeURIComponent(imp.slug))));
         card.setAttribute('data-discovery-slug', String(imp.slug));
         card.setAttribute('data-discovery-kind', 'importer');
+        card.setAttribute('data-place', 'importer:' + slugLower);
         if (highlight && slugLower === highlight) card.setAttribute('data-highlighted', 'true');
 
         const top = el(doc, 'div', 'sources-discovery-card-top');
@@ -2773,6 +2784,7 @@
         const toggleBtn = text(doc, 'button', 'sources-discovery-more', toggleLabel);
         toggleBtn.setAttribute('type', 'button');
         toggleBtn.setAttribute('data-discovery-toggle-all', 'true');
+        toggleBtn.setAttribute('data-place-part', 'show-all');
         toggleBtn.addEventListener('click', () => {
           opts.discoveryShowAll = !opts.discoveryShowAll;
           renderDiscoveryBody(doc, bodyHost, catalog, opts);
@@ -2809,6 +2821,7 @@
         const card = el(doc, 'article', 'sources-discovery-card sources-discovery-device');
         card.setAttribute('data-discovery-slug', String(src.slug));
         card.setAttribute('data-discovery-kind', 'device_source');
+        card.setAttribute('data-place', 'device_source:' + slugLower);
         if (highlight && slugLower === highlight) card.setAttribute('data-highlighted', 'true');
 
         const top = el(doc, 'div', 'sources-discovery-card-top');
@@ -2847,6 +2860,7 @@
       const reset = text(doc, 'button', 'sources-discovery-reset', t('journal.window.sources.discovery.reset'));
       reset.setAttribute('type', 'button');
       reset.setAttribute('data-discovery-clear-search', 'true');
+      reset.setAttribute('data-place-part', 'reset');
       reset.addEventListener('click', () => {
         opts.discoveryQuery = '';
         const input = doc.getElementById('sources-discovery-search');
@@ -2911,6 +2925,7 @@
     const search = el(doc, 'input', 'sources-discovery-search');
     search.setAttribute('type', 'search');
     search.setAttribute('id', 'sources-discovery-search');
+    search.setAttribute('data-place-part', 'search');
     search.setAttribute('placeholder', t('journal.window.sources.discovery.search.placeholder'));
     search.setAttribute('aria-label', t('journal.window.sources.discovery.search.aria'));
     search.setAttribute('autocomplete', 'off');
@@ -3026,7 +3041,26 @@
     const name = CONTROLS.find((value) => classes.indexOf(value) !== -1);
     if (name) return selection ? Object.assign({ cls: name }, selection) : name;
     const waitingCls = classes.find((c) => c.startsWith('sources-waiting-action-'));
-    return waitingCls || 'root';
+    if (waitingCls) return waitingCls;
+    // A row or a part of one, which is also how the shell knows it.
+    const marked = (name) => active.closest?.('[' + name + ']')?.getAttribute(name) ?? null;
+    const place = marked('data-place');
+    const part = marked('data-place-part');
+    return place === null && part === null ? 'root' : { place: place, part: part, href: active.getAttribute('href') };
+  }
+
+  // The control in its row, as it is drawn now. The row itself when only that is left.
+  function findMarked(root, held) {
+    const first = (within, name, value) => (value === null ? null
+      : Array.from(within.querySelectorAll('[' + name + ']')).find((node) => node.getAttribute(name) === value) || null);
+    const row = first(root, 'data-place', held.place);
+    if (held.place !== null && !row) return null;
+    const part = first(row || root, 'data-place-part', held.part);
+    if (part || !row || row.getAttribute('href') !== null) return part || row;
+    const again = first(row, 'href', held.href);
+    if (again) return again;
+    if (row.getAttribute('tabindex') === null) row.setAttribute('tabindex', '-1');
+    return row;
   }
 
   function refocus(doc, root, held) {
@@ -3040,6 +3074,8 @@
           break;
         }
       }
+    } else if (typeof held === 'object' && 'place' in held) {
+      again = findMarked(root, held);
     } else if (typeof held === 'object' && held.cls) {
       again = root.querySelector('.' + held.cls);
     } else if (held !== 'root') {
@@ -3312,6 +3348,8 @@
     if (matched && sharedFrame && typeof sharedFrame.getDetail === 'function') {
       const detail = sharedFrame.getDetail(matched.slug);
       if (detail) {
+        // Its address is all that is kept: what is typed there can be a key or a code.
+        ctx.keep({});
         return detail.mount(ctx, root, sharedFrame, matched);
       }
     }
@@ -3320,7 +3358,14 @@
     state.ended = () => ctx.disposed;
     state.ready = ctx.ready;
     state.location = global.location;
-    state.addHighlight = parseAddSlug(global.location && global.location.search);
+    // An owner who comes back is taken to where they were, not to what the address
+    // asked for when they first came.
+    const place = ctx.place;
+    state.deepLinkApplied = Boolean(place);
+    state.addHighlight = place ? '' : parseAddSlug(global.location && global.location.search);
+    state.discoveryQuery = place && typeof place.search === 'string' ? place.search : '';
+    state.discoveryShowAll = Boolean(place && place.showAll);
+    ctx.keep({ save: () => ({ state: { search: state.discoveryQuery, showAll: state.discoveryShowAll } }) });
     state.schedule = (fn) => {
       if (typeof ctx.setTimeout === 'function') {
         ctx.setTimeout(fn, 0);

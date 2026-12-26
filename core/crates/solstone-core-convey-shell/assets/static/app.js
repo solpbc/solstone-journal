@@ -1563,6 +1563,14 @@ window.AppServices = {
     },
 
     /**
+     * Whether a notification is still there for the owner
+     * @param {number} id - Notification ID
+     */
+    isOpen(id) {
+      return this._stack.some(n => n.id === id);
+    },
+
+    /**
      * Dismiss all notifications for an app
      * @param {string} appName - App name
      */

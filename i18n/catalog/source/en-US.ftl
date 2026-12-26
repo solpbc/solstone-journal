@@ -20964,6 +20964,8 @@ journal.window.import.label.source.oura = { $slot1 }
 
 journal.window.import.label.source.plaud = { $slot1 }
 
+journal.window.import.leave.file.question = the file you chose hasn't been imported. if you leave now, you'll need to choose it again. leave anyway?
+
 journal.window.import.link.label.back.to.imports = ← back to imports
 
 journal.window.import.link.label.back.to.sources = ← back to sources

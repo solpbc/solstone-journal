@@ -690,7 +690,7 @@ function journalAnswers(overrides) {
 
 const HOME_MARKUP = '<section id="home"><h1>home</h1><p id="home-text">home as it was</p><a id="to-import" href="/app/import/">import</a></section>';
 
-function makePage(env, address = '/app/import/', { answers, folders = false, localStore = new Map(), atMount = 'one' } = {}) {
+function makePage(env, address = '/app/import/', { answers, folders = false, localStore = new Map(), atMount = 'one', places = false } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -744,6 +744,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     },
     back() { traverse(index - 1); },
     forward() { traverse(index + 1); },
+    go(by) { Promise.resolve().then(() => traverse(index + by)); },
   };
   window.scrollY = 0;
   window.scrollTo = (_x, y) => { window.scrollY = y; };
@@ -769,12 +770,13 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   window.AppServices = {
     escapeHtml,
     renderMarkdown: (text) => `<p>${escapeHtml(text)}</p>`,
-    notifications: { show: (notice) => { notices.push(notice); return notices.length; } },
+    notifications: { show: (notice) => { notices.push(notice); return notices.length; }, isOpen: (id) => !!notices[id - 1] && !notices[id - 1].closed },
   };
   window.JournalFormat = {
     eraseArgs: (key) => [['when', 'date'], ['erase_day', `day ${key}`]],
     day: (key) => `day ${key}`, dayFull: (key) => `day ${key}`, timestamp: (ms) => `at ${ms}`,
     segmentTimeOfDay: (key) => `time ${key}`,
+    segmentTime: (key) => `time ${key}`,
   };
   window.JournalClock = { today: () => '20261116', dayKey: () => '20261201', placeNote() {} };
   window.ConveyIcons = { svg: (name) => `<i>${name}</i>` };
@@ -792,10 +794,10 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   window.ConveyModalLayer = { reconciles: 0, reconcile() { this.reconciles += 1; } };
   // The owner's answer to a question the page asks.
   window.SolQuestion = { asked: 0, yes: null, async ask() { this.asked += 1; return this.yes; } };
-  const link = { lost: false, listeners: new Set(), stream: {} };
+  const link = { lost: false, broke: false, listeners: new Set(), stream: {} };
   // Whose journal answers at this address: its name, 'unmarked' for one that has
   // none, 'refused', or null when nothing does. `known` is what the page last read.
-  const whose = { answers: 'one', known: atMount, journal: atMount };
+  const whose = { answers: 'one', known: atMount, journal: atMount, heardOn: atMount ? link.stream : null };
   // As dashboard-lock.js tells it.
   window.solDashboardLock = {
     covered: false, pinNeeded: false, left: false, beforeNavigation: async () => 'open',
@@ -807,6 +809,9 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       await flush();
       if (!name) return null;
       if (name === 'refused') return { refused: true };
+      if (name !== 'unmarked' || !whose.journal) whose.heardOn = link.stream;
+      // A name that comes only after a break can be another journal's, and that stays so.
+      if (!whose.journal && link.broke) whose.unproved = true;
       whose.known = name;
       if (name === 'unmarked') return { name };
       const another = whose.journal && whose.journal !== name;
@@ -814,9 +819,30 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       if (another) page.leftBy('another journal');
       return { name };
     },
+    // Asked before anything kept is opened again.
+    async sameJournal() {
+      const answer = await this.whoAnswers();
+      if (this.left) return 'other';
+      if (this.unproved) return 'unproved';
+      return !answer?.name || (whose.journal && answer.name === 'unmarked') ? 'unread' : 'same';
+    },
+    // Asked before a read goes, when the stream doesn't say it already.
+    sameForReads() { return this.sameJournal(); },
+    get unproved() { return whose.unproved || (!whose.journal && link.broke); },
+    get proven() { return !this.left && !this.unproved && (!link.broke || link.stream === whose.heardOn); },
+    get nameless() { return this.unproved && whose.known === 'unmarked'; },
+    get doubtful() { return !!whose.unproved && whose.known !== 'unmarked'; },
+    startOver(url) { this.left = true; whose.startedOver = url; },
+    // Asked before a change goes, while the page isn't sure.
+    async sameForChange() {
+      const had = whose.journal;
+      const answer = await this.whoAnswers();
+      return !this.left && !!answer?.name && (answer.name === 'unmarked' ? !had : !this.unproved) ? 'same' : 'no';
+    },
   };
   window.appEvents = {
     openStream: () => link.stream,
+    unbroken: () => !link.broke,
     buildChanged: () => false,
     linkLost: () => link.lost,
     onLink: (fn) => { link.listeners.add(fn); return () => link.listeners.delete(fn); },
@@ -905,7 +931,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     link(lost) { link.lost = lost; [...link.listeners].forEach((fn) => fn(lost)); },
     whose,
     // The event stream was lost, and another one is open.
-    cut(next = {}) { link.stream = next; },
+    cut(next = {}) { link.stream = next; link.broke = true; },
     // Not connected yet.
     noStream() { link.stream = null; },
     // The shell ends the page: its journal is gone from here, or the access to it.
@@ -1035,6 +1061,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       continue;
     }
     vm.runInContext(fs.readFileSync(path.join(shell, name), 'utf8'), context);
+    if (name === 'views.js' && places) vm.runInContext(fs.readFileSync(path.join(shell, 'places.js'), 'utf8'), context);
     if (name === 'api.js') {
       const { apiJson } = window;
       window.apiJson = (url, opts) => apiJson(url, { ...opts, viaApi: true });
@@ -3961,7 +3988,7 @@ module.exports = async function importContractCases(crateDir) {
 
   // A journal that keeps what it is sent, by item and by upload, and stages the
   // same content once. The files a case drops differ in nothing but content.
-  async function dropping(chunk, atMount) {
+  async function dropping(chunk, atMount, options = {}) {
     const { randomBytes, createHash } = require('crypto');
     const j = keeping();
     const got = { uploads: [], staged: [], sent: 0, mode: 'ok' };
@@ -4009,7 +4036,7 @@ module.exports = async function importContractCases(crateDir) {
     }
     const localStore = new Map();
     // What a lost reply was about can't be seen yet when it is looked for.
-    const p = await boot(env, '/app/import/', { localStore, atMount, answers: (url, opts) => {
+    const p = await boot(env, '/app/import/', { ...options, localStore, atMount, answers: (url, opts) => {
       if (got.mode === 'another' && url.includes('/api/uploads/')) return new Answered(404, { error: 'x', reason_code: 'upload_not_found' });
       if (got.mode === 'closed' && url.includes('/api/uploads/')) return new Answered(409, { error: 'x', reason_code: 'local_access_closed' });
       return got.mode === 'reply-lost' && url.includes('client_item_id=') ? listAnswer([]) : j.answer(url, opts);
@@ -4629,6 +4656,29 @@ module.exports = async function importContractCases(crateDir) {
     }
   });
 
+  await test('a file that is looked for and gets no answer is looked for again only in the journal it went to', async () => {
+    const wait = async (p) => { for (let i = 0; i < 6; i += 1) { await settle(); p.clock.advance(4000); } await settle(); };
+    for (const [then, reconnects] of [['same', true], ['other', true], ['unproved', true], ['refused', true], ['unread', true], ['same', false]]) {
+      const { p, j } = await formPage();
+      p.holds.push(isSaved, isLookUp);
+      await validateQuick(p, true);
+      const out = p.held().find(isSaved);
+      j.answer(out.url, { method: 'POST', body: out.body });
+      out.fail();
+      await settle();
+      const look = p.held().find(isLookUp);
+      assert.deepStrictEqual([look?.to, p.calls.filter(isLookUp).length], ['one', 1], 'asked for in the journal it went to');
+      p.holds.length = 0;
+      if (reconnects) p.cut();
+      p.whose.answers = ANSWERS[then];
+      look.fail();
+      await wait(p);
+      const again = p.calls.filter(isLookUp).slice(1).map((call) => call.to);
+      if (then === 'same') assert.deepStrictEqual([again.length > 0, new Set(again).size, p.byId('savedPath').value !== ''], [true, 1, true], `${then}, ${reconnects}`);
+      else assert.deepStrictEqual(again, [], then);
+    }
+  });
+
   await test('a save pressed again after nobody could confirm it asks whose journal answers before it is looked for', async () => {
     for (const then of Object.keys(ANSWERS)) {
       const { p } = await formPage();
@@ -4755,6 +4805,55 @@ module.exports = async function importContractCases(crateDir) {
       if (stands) assert.ok(rows.includes('first.md') && !rows.includes(unsettled(p, state)) && !p.notices.length, `${name}: ${rows}`);
       else assert.deepStrictEqual([shownNames(p), p.notices.map(({ title }) => title)], [[], [unsettled(p, state)]], name);
     }
+  });
+
+  await test('a journal that has a name only after the page connected again gets nothing more of a file, and the owner is told until they close it', async () => {
+    const isPart = (call) => call.method === 'PUT' && call.url.includes('/app/import/api/uploads/');
+    for (const [what, isIt, size, state] of [['a save', isSaved, 64, 'unconfirmed'], ['a start', isCreate, BIG, null], ['a part', isPart, BIG, 'not_sent'], ['a commit', isCommit, BIG, 'unconfirmed']]) for (const now of ['one', 'two']) {
+      const { p, got, file, drop, pass } = await dropping(96 * 1024, undefined, { places: true });
+      const keepsThePage = () => p.window.solPlaces.risk({ whole: true })?.key === 'page';
+      const questions = p.window.SolQuestion.asked;
+      nameless(p);
+      p.holds.push(isIt);
+      await drop(file(size, 'first.md'));
+      await pass();
+      const [out, asked] = [p.held().find(isIt), p.calls.length];
+      assert.ok(out, `${what} is on its way`);
+      p.holds.length = 0;
+      p.cut();
+      p.whose.answers = now;
+      out.fail();
+      await pass();
+      await pass();
+      const after = p.calls.slice(asked).filter((call) => call.method !== 'GET' || isLookUp(call) || isStatus(call));
+      assert.deepStrictEqual([after.map(({ url }) => url), got.staged.length, p.notices.map(({ title }) => title)], [[], 0, state ? [unsettled(p, state)] : []], `${what}, ${now}`);
+      // One that didn't begin is in the list as not sent, and is asked about at a return.
+      if (!state) continue;
+      // The page starts over by itself once nothing holds it, and the notice would go with it.
+      assert.deepStrictEqual([p.window.SolQuestion.asked - questions, p.whose.startedOver, shownNames(p), p.qa('.import-transfer-row').length], [0, undefined, [], 0], `${what}, ${now}: nothing asked, and no name stays`);
+      assert.ok(keepsThePage(), `${what}, ${now}: until the owner has closed the notice`);
+      p.notices.forEach((notice) => { notice.closed = true; });
+      assert.strictEqual(p.window.solPlaces.risk({ whole: true }), null, `${what}, ${now}, closed`);
+    }
+  });
+
+  await test('an upload to a journal that never had a name goes on when its number got no answer at first', async () => {
+    const { p, got, file, drop, pass, holds } = await dropping(96 * 1024);
+    nameless(p);
+    const one = file(BIG, 'first.md');
+    p.holds.push(isPiece);
+    await drop(one);
+    await pass();
+    p.holds.splice(0, 1, isStatus);
+    p.cut();
+    p.held().find(isPiece).fail();
+    await pass();
+    assert.deepStrictEqual([got.staged.length, p.notices.length], [0, 0]);
+    p.holds.length = 0;
+    p.held().filter(isStatus).forEach((call) => call.fail());
+    await pass();
+    holds(one);
+    assert.strictEqual(p.notices.length, 0);
   });
 
   await test('a journal with no name is asked for an item only by its number, and one with a name that answers in its place is asked nothing', async () => {
@@ -6697,6 +6796,771 @@ module.exports = async function importContractCases(crateDir) {
     await add.pass();
     assert.strictEqual(add.error(), unsettled(add.p, 'not_sent'));
     assert.deepStrictEqual([...add.localStore.keys()].filter((key) => key.includes('resumableUpload')), []);
+  });
+
+  // ---- where the owner left it
+
+  // The page with the shell's own places.js, and the ways an owner moves about it.
+  async function leftIn(answers, address) {
+    const p = makePage(env, address, { places: true, answers: journal(answers) });
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await settle();
+    // A question waits for the browser to be done with its own step.
+    p.still = async () => { for (let i = 0; i < 4; i += 1) { await settle(); p.clock.advance(0); } await settle(); };
+    p.menu = async (view) => { p.window.solRouter.openView(view); await p.still(); };
+    p.back = async () => { p.window.history.back(); await p.still(); };
+    p.type = (id, value) => { p.byId(id).value = value; p.doc.dispatch(p.byId(id), { type: 'input' }); };
+    // A press gives a button the focus, as most browsers do.
+    const pressed = async (button) => { button.focus(); p.press(button); await p.still(); };
+    p.guide = (source) => pressed(p.q(`[data-place="source:${source}"]`));
+    p.toList = () => pressed(p.q('[data-import-show-grid]'));
+    p.choose = (id, name = 'chats.zip') => { p.byId(id).files = [{ name, size: 10 }]; p.doc.dispatch(p.byId(id), { type: 'change' }); };
+    p.hooks = () => p.window.SolViews.current().ctx.kept;
+    p.state = () => JSON.parse(JSON.stringify(p.hooks().save())).state;
+    p.asked = () => p.window.SolQuestion.asked;
+    p.on = () => (p.byId('home') ? 'home' : p.byId('importGrid').style.display === 'none' ? p.window.location.hash : 'the list');
+    // Everywhere but the page's own memory.
+    p.elsewhere = () => JSON.stringify([entries(p), [...p.storage], p.calls.map((call) => call.url), p.errors.map(({ error }) => error.message)]);
+    return p;
+  }
+  const entries = (p) => p.entries.map(({ url, state }) => [url, state]);
+
+  // Eight pages of history, a row on each.
+  const PAGES = (last = 8) => ({ 'GET /app/import/api/list': (u) => {
+    const page = Number(u.searchParams.get('page')) || 1;
+    const rows = page <= last ? [importRow(`2026100${page}_080000`, 'success')] : [];
+    return { ...listAnswer(rows), history_total: last, total: last, page, pages: last };
+  } });
+  const rowsShown = (p) => p.qa('tr[data-import-id]').map((row) => row.getAttribute('data-place'));
+  const cardsShown = (p) => p.qa('.import-source-card').map((card) => card.getAttribute('data-place'));
+  const historyReads = (p) => [...new Set(p.reads('/app/import/api/list').filter((call) => !call.url.includes('needs_review')).map((call) => call.url))].sort();
+
+  async function openPages(p, upTo) {
+    p.byId('importSourceFilter').onchange({ target: { value: 'chatgpt' } });
+    await settle();
+    for (let page = 2; page <= upTo; page += 1) {
+      p.press(p.q('[data-import-load-more]'));
+      await settle();
+    }
+    assert.strictEqual(rowsShown(p).length, upTo);
+  }
+
+  await test('import opens where it was left: its search, its category, its filter and the pages that were open', async () => {
+    const p = await leftIn(PAGES());
+    p.press(p.q('[data-import-facet="ai_chats"]'));
+    p.type('importCatalogSearch', 'diary');
+    await openPages(p, 3);
+    p.window.scrollY = 700;
+    await p.menu('home');
+    assert.deepStrictEqual([p.on(), p.asked()], ['home', 0]);
+    p.calls.length = 0;
+    await p.menu('import');
+    assert.deepStrictEqual([p.on(), p.byId('importCatalogSearch').value, cardsShown(p)], ['the list', 'diary', ['source:day_one']]);
+    assert.deepStrictEqual(rowsShown(p), ['import:20261001_080000', 'import:20261002_080000', 'import:20261003_080000']);
+    assert.deepStrictEqual(historyReads(p), [1, 2, 3].map((page) => `/app/import/api/list?page=${page}&per_page=100&source=chatgpt`), 'the list is never read unfiltered first');
+    assert.strictEqual(p.window.scrollY, 700);
+    assert.deepStrictEqual(p.state(), { search: 'diary', facet: 'ai_chats', source: 'chatgpt', pages: 3, gridTop: null, draft: null });
+    p.type('importCatalogSearch', '');
+    assert.deepStrictEqual(cardsShown(p), ['source:chatgpt'], 'and without the search, the category');
+    assert.ok(!p.elsewhere().includes('diary'), 'what was searched for is nowhere else');
+  });
+
+  await test('import opens as far down as five pages go, and with what is left when the history is shorter', async () => {
+    const answers = PAGES();
+    const p = await leftIn({ 'GET /app/import/api/list': (u) => answers['GET /app/import/api/list'](u) });
+    await openPages(p, 7);
+    await p.menu('home');
+    await p.menu('import');
+    assert.strictEqual(rowsShown(p).length, 5);
+    assert.ok(p.q('[data-import-load-more]'), 'the rest is one press away');
+    await p.menu('home');
+    Object.assign(answers, PAGES(1));
+    await p.menu('import');
+    assert.deepStrictEqual([rowsShown(p), p.state().pages, p.errors.length], [['import:20261001_080000'], 1, 0]);
+  });
+
+  await test('from a guide back to the list, by its link or by the browser, the page and the focus are where they were', async () => {
+    const p = await leftIn();
+    for (const way of [p.toList, p.back]) {
+      p.window.scrollY = 420;
+      await p.guide('chatgpt');
+      assert.deepStrictEqual([p.on(), p.window.scrollY], ['#guide/chatgpt', 0]);
+      await way();
+      assert.deepStrictEqual([p.on(), p.window.scrollY, p.doc.activeElement.getAttribute('data-place')], ['the list', 420, 'source:chatgpt']);
+    }
+    // Also with another view in between.
+    await p.guide('chatgpt');
+    await p.menu('home');
+    await p.menu('import');
+    assert.strictEqual(p.on(), '#guide/chatgpt');
+    await p.toList();
+    assert.deepStrictEqual([p.on(), p.window.scrollY, p.asked()], ['the list', 420, 0]);
+  });
+
+  await test('a guide opened from elsewhere goes to its own card in the list', async () => {
+    const p = await leftIn({}, '/app/import/#guide/day_one');
+    let shown = null;
+    p.q('[data-place="source:day_one"]').scrollIntoView = function () { shown = this.getAttribute('data-place'); };
+    await p.toList();
+    assert.deepStrictEqual([p.on(), shown], ['the list', 'source:day_one']);
+  });
+
+  await test('what is typed for one source comes back there and nowhere else, sends nothing, and ends with its import', async () => {
+    const p = await leftIn();
+    await p.guide('quick');
+    p.type('pasteText', 'a thought');
+    p.type('quickSettingInput', 'over lunch');
+    assert.strictEqual(p.hooks().save().unfinished, true);
+    await p.menu('home');
+    await p.menu('import');
+    assert.deepStrictEqual([p.on(), p.byId('pasteText').value, p.byId('quickSettingInput').value], ['#guide/quick', 'a thought', 'over lunch']);
+    assert.deepStrictEqual([p.asked(), p.writes().length], [0, 0]);
+    await p.toList();
+    await p.guide('chatgpt');
+    assert.strictEqual(p.byId('guidedSettingInput').value, '', 'another source starts empty');
+    p.type('guidedSettingInput', 'old chats');
+    await p.toList();
+    await p.guide('day_one');
+    assert.strictEqual(p.byId('guidedSettingInput').value, '', 'also one that asks for the same');
+    await p.toList();
+    await p.guide('chatgpt');
+    assert.strictEqual(p.byId('guidedSettingInput').value, 'old chats');
+    await p.toList();
+    await p.guide('quick');
+    p.type('pasteText', 'a thought');
+    p.type('quickSettingInput', 'over lunch');
+    await p.toList();
+    await p.guide('quick');
+    assert.strictEqual(p.byId('pasteText').value, 'a thought');
+    assert.ok(!/a thought|over lunch/.test(p.elsewhere()), 'what was typed is nowhere else');
+    p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+    await p.still();
+    assert.strictEqual(p.writes().filter(isSave).length, 1);
+    assert.deepStrictEqual([p.state().draft, p.hooks().save().unfinished], [null, false]);
+    assert.ok(!/preview-1|imports\/x|client_item/.test(JSON.stringify(p.hooks().save())), 'nothing that was sent is kept');
+  });
+
+  await test('the words in a guide end when the owner clears them or when its import goes on', async () => {
+    const p = await leftIn();
+    await p.guide('chatgpt');
+    p.type('guidedSettingInput', 'old chats');
+    assert.deepStrictEqual(p.state().draft, { source: 'chatgpt', values: { guidedSettingInput: 'old chats' } });
+    p.type('guidedSettingInput', '');
+    assert.strictEqual(p.state().draft, null);
+    p.type('guidedSettingInput', 'old chats');
+    p.choose('guidedFileInput');
+    p.press(p.byId('guidedStartBtn'));
+    await p.still();
+    assert.strictEqual(p.state().draft, null);
+  });
+
+  // [how the owner leaves, where that takes them]
+  const WAYS_OUT = {
+    'the menu': [(p) => p.menu('home'), 'home'],
+    'a link': [async (p) => { p.window.solRouter.navigate('/app/home/'); await p.still(); }, 'home'],
+    'back to imports': [(p) => p.toList(), 'the list'],
+    "the browser's back": [(p) => p.back(), 'the list'],
+  };
+  for (const [way, [leave, to]] of Object.entries(WAYS_OUT)) {
+    for (const [source, field, label] of [['chatgpt', 'guidedFileInput', 'guidedFileLabel'], ['quick', 'fileInput', 'fileLabel']]) {
+      await test(`a file chosen for ${source} is asked about once before ${way} drops it`, async () => {
+        const p = await leftIn();
+        await p.guide(source);
+        p.choose(field);
+        const start = p.q('#guideSteps [data-place-part="start"]');
+        start.focus();
+        const { length } = p.entries;
+        p.window.SolQuestion.yes = false;
+        await leave(p);
+        assert.deepStrictEqual([p.asked(), p.on(), p.byId(label).textContent], [1, `#guide/${source}`, 'chats.zip'], 'no keeps it');
+        // The focus stays on what was pressed, and otherwise where it was.
+        const at = way === 'back to imports' ? p.q('[data-import-show-grid]') : start;
+        assert.deepStrictEqual([p.doc.activeElement === at, p.entries.length], [true, length]);
+        p.window.SolQuestion.yes = true;
+        await leave(p);
+        assert.deepStrictEqual([p.asked(), p.on()], [2, to], 'yes goes on');
+        assert.strictEqual(p.writes().length, 0);
+        // What was let go isn't asked about again.
+        if (to === 'home') await p.menu('import');
+        if (p.on() !== 'the list') await p.toList();
+        await p.guide(source);
+        assert.deepStrictEqual([p.byId(label).textContent, !!p.hooks().blocks(), p.asked()], ['', false, 2]);
+      });
+    }
+  }
+
+  await test('a file that was dropped holds the page before anything of it is sent', async () => {
+    let ready = false;
+    const p = await leftIn({ 'GET /app/import/api/sources': () => (ready ? sourcesAnswer() : new Answered(503, { error: 'x' })) });
+    const input = p.byId('universalFileInput');
+    input.files = [{ name: 'notes.md', size: 10 }];
+    p.doc.dispatch(input, { type: 'change' });
+    await settle();
+    assert.deepStrictEqual([p.hooks().blocks(), p.writes().length], [true, 0]);
+    ready = true;
+    p.clock.advance(60_000);
+    await p.still();
+    assert.deepStrictEqual([!!p.hooks().blocks(), p.writes().filter(isSave).length], [false, 1]);
+  });
+
+  await test('a file that is in the journal is not asked about', async () => {
+    const p = await leftIn();
+    await p.guide('chatgpt');
+    p.choose('guidedFileInput');
+    p.holds.push(isSave);
+    p.press(p.byId('guidedStartBtn'));
+    await settle();
+    assert.strictEqual(p.hooks().blocks(), true, 'on its way');
+    p.holds.length = 0;
+    p.held().find(isSave).release();
+    await p.still();
+    assert.deepStrictEqual([!!p.hooks().blocks(), p.byId('guidedFileLabel').textContent], [false, 'chats.zip']);
+    await p.toList();
+    assert.deepStrictEqual([p.on(), p.asked()], ['the list', 0]);
+  });
+
+  await test('a file the owner gave up is not asked about', async () => {
+    const { p } = await sendInChunks({ chunkReply: () => null, by: 'guided', until: isPiece });
+    const { blocks } = p.view.ctx.kept;
+    assert.strictEqual(blocks(), true, 'on its way');
+    p.press(p.q('[data-transfer-cancel]'));
+    p.press(p.q('[data-transfer-confirm-discard]'));
+    await settle();
+    p.clock.advance(1000);
+    await settle();
+    assert.strictEqual(!!blocks(), false);
+  });
+
+  await test('files dropped together are asked about until the last one has its answer', async () => {
+    const p = await leftIn();
+    p.holds.push(isSave);
+    p.byId('universalFileInput').files = ['one.txt', 'two.txt'].map((name) => ({ name, size: 10 }));
+    p.doc.dispatch(p.byId('universalFileInput'), { type: 'change' });
+    await settle();
+    for (const left of [2, 1]) {
+      assert.deepStrictEqual([p.hooks().blocks(), p.held().filter(isSave).length], [true, 1], `${left} to go`);
+      p.held().find(isSave).release();
+      await settle();
+    }
+    assert.strictEqual(!!p.hooks().blocks(), false);
+  });
+
+  await test('leaving while a file goes out says what became of it, in words', async () => {
+    const p = await leftIn();
+    p.holds.push(isSave);
+    p.choose('universalFileInput', 'notes.md');
+    await p.still();
+    p.window.SolQuestion.yes = true;
+    await p.menu('home');
+    assert.deepStrictEqual([p.on(), p.asked()], ['home', 1]);
+    assert.strictEqual(p.notices.length, 1);
+    assert.ok(p.notices[0].title && p.notices[0].message);
+  });
+
+  await test('an address that asks for something acts on the first visit and not on the way back', async () => {
+    const p = await leftIn({}, '/app/import/?action=drop');
+    p.clock.advance(0);
+    assert.strictEqual(p.doc.scrolledTo, 'importDropzone');
+    await p.menu('home');
+    p.doc.scrolledTo = null;
+    await p.menu('import');
+    assert.deepStrictEqual([p.on(), p.doc.scrolledTo ?? null], ['the list', null]);
+
+    const q = await leftIn({}, '/app/import/?source=chatgpt');
+    assert.strictEqual(q.on(), '#guide/chatgpt');
+    await q.toList();
+    await q.menu('home');
+    await q.menu('import');
+    assert.strictEqual(q.on(), 'the list');
+  });
+
+  await test('once the journal is left, nothing typed or searched for comes back', async () => {
+    const p = await leftIn();
+    p.type('importCatalogSearch', 'diary');
+    await p.guide('quick');
+    p.type('pasteText', 'a thought');
+    await p.menu('home');
+    p.window.fire({ type: 'sol-dashboard-journal-left' });
+    await p.menu('import');
+    assert.deepStrictEqual([p.on(), p.byId('importCatalogSearch').value], ['the list', '']);
+    await p.guide('quick');
+    assert.strictEqual(p.byId('pasteText').value, '');
+  });
+
+  await test('work let go of because nothing shows whose journal this is leaves with no question, and no words of it come back', async () => {
+    const start = async (guide, press) => {
+      const p = await leftIn();
+      Object.assign(p.whose, { answers: 'one', known: 'one', journal: 'one' });
+      if (guide) {
+        await p.guide(guide);
+        p.type('pasteText', 'a thought');
+        assert.strictEqual(p.hooks().save().unfinished, true);
+      }
+      const view = p.window.SolViews.current().ctx;
+      p.whose.answers = 'unmarked';
+      press(p);
+      await p.still();
+      assert.notStrictEqual(p.window.SolViews.current().ctx, view, 'it opened again');
+      assert.deepStrictEqual([p.asked(), p.writes().filter(isSave).length, p.notices.map(({ title }) => title)], [0, 0, [unsettled(p, 'not_sent')]]);
+      return p;
+    };
+    const p = await start('quick', (page) => page.doc.dispatch(page.byId('importForm'), { type: 'submit' }));
+    assert.deepStrictEqual([p.on(), p.byId('pasteText').value, p.state().draft], ['#guide/quick', '', null]);
+    await start(null, (page) => page.choose('universalFileInput', 'notes.md'));
+  });
+
+  await test('the words for an import whose settings were not saved stay', async () => {
+    const p = await leftIn({ 'POST /app/import/api/meta': () => new Answered(500, { error: 'x', reason_code: 'internal_error' }) });
+    await p.guide('chatgpt');
+    p.type('guidedSettingInput', 'old chats');
+    p.choose('guidedFileInput');
+    p.press(p.byId('guidedStartBtn'));
+    await p.still();
+    assert.strictEqual(p.writes().filter(isSave).length, 1);
+    await p.menu('home');
+    await p.menu('import');
+    assert.deepStrictEqual([p.on(), p.byId('guidedSettingInput').value], ['#guide/chatgpt', 'old chats']);
+  });
+
+  await test('pasted words end with their save, also once their owner is back at the list, and later ones do not', async () => {
+    // The owner can also be back in the same guide, where the box shows them again.
+    for (const later of [null, 'a second thought', 'the same guide', 'a file']) {
+      const p = await leftIn();
+      p.holds.push(isSave);
+      await p.guide('quick');
+      p.type('pasteText', 'a thought');
+      p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+      await settle();
+      await p.toList();
+      const typed = later === 'a second thought';
+      if (later) await p.guide('quick');
+      if (later === 'a file') p.choose('fileInput');
+      if (typed) {
+        p.type('pasteText', later);
+        await p.toList();
+      }
+      assert.strictEqual(p.hooks().save().unfinished, true, 'until the journal has them');
+      p.holds.length = 0;
+      p.held().find(isSave).release();
+      await p.still();
+      assert.strictEqual(p.hooks().save().unfinished, typed, String(later));
+      if (later && !typed) {
+        // What the journal has doesn't become a draft again with the next file.
+        p.choose('fileInput');
+        p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+        await p.still();
+        assert.deepStrictEqual([p.writes().filter(isSave).length, p.state().draft], [2, null], later);
+        continue;
+      }
+      await p.guide('quick');
+      assert.strictEqual(p.byId('pasteText').value, typed ? later : '');
+    }
+  });
+
+  await test('the words in a guide end with their import, also once their owner is back at the list, and stay beside a newer file', async () => {
+    const isMeta = (call) => call.url.endsWith('/meta');
+    const large = { threshold_bytes: 5, chunk_bytes: 64, max_file_bytes: 1024 };
+    const vault = { ...sourcesAnswer().items[0], name: 'vault', display_name: 'vault', input_type: 'path_input', has_guide: false };
+    const sources = () => ({ items: [...sourcesAnswer().items, archive, vault] });
+    const isIn = { status: 'staged', path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED };
+    for (const [source, type, held, stays, resumable] of [
+      ['chatgpt', { guidedSettingInput: 'old chats' }, isSave, false],
+      ['chatgpt', { guidedSettingInput: 'old chats' }, isMeta, false],
+      ['chatgpt', { guidedSettingInput: 'old chats' }, isCreate, false, large],
+      // What the first step doesn't take is still the owner's to send.
+      ['audio_archive', { guidedArchiveManifest: 'june.json' }, isSave, true],
+      ['vault', { guidedPathInput: '/home/me/notes', guidedSettingInput: 'notes' }, (call) => call.url.endsWith('/save-path'), false],
+    ]) for (const way of ['the list', 'the same guide', 'another file']) {
+      if (way === 'another file' && type.guidedPathInput) continue;
+      const p = await leftIn({
+        'GET /app/import/api/sources': () => ({ ...sources(), resumable }),
+        'POST /app/import/api/uploads': { status: 'already_staged', replay: true, save_response: isIn },
+        'POST /app/import/api/save-path': isIn,
+      });
+      const name = `${source}, ${way}, ${held}, ${!!resumable}`;
+      p.window.SolQuestion.yes = true;
+      p.holds.push(held);
+      await p.guide(source);
+      Object.entries(type).forEach(([id, value]) => p.type(id, value));
+      const choose = (file) => {
+        p.byId('guidedFileInput').files = [{ name: file, size: 10, lastModified: 1, slice: () => ({ size: 10, arrayBuffer: async () => new ArrayBuffer(10) }) }];
+        p.doc.dispatch(p.byId('guidedFileInput'), { type: 'change' });
+      };
+      if (!type.guidedPathInput) choose('chats.zip');
+      p.press(p.byId('guidedStartBtn'));
+      await p.still();
+      assert.strictEqual(p.held().filter(held).length, 1, name);
+      if (way === 'another file') choose('other.zip');
+      else await p.toList();
+      if (way === 'the same guide') await p.guide(source);
+      assert.strictEqual(p.hooks().save().unfinished, true, `${name}: until the journal has them`);
+      p.holds.length = 0;
+      p.held().find(held).release();
+      await p.still();
+      assert.strictEqual(p.hooks().save().unfinished, stays || way === 'another file', name);
+      if (way !== 'the list') continue;
+      await p.guide(source);
+      Object.entries(type).forEach(([id, value]) => assert.strictEqual(p.byId(id).value, stays ? value : '', name));
+    }
+  });
+
+  await test("what is typed for recordings ends once their preview has taken it, and stays when it doesn't", async () => {
+    const isMeta = (call) => call.url.endsWith('/meta');
+    const isPreview = (call) => call.url.endsWith('/preview');
+    for (const [held, taken, left] of [[isMeta, true, true], [isPreview, true, false], [isPreview, false, true]]) for (const away of [false, true]) {
+      if (held === isMeta && !away) continue;
+      const p = await leftIn({
+        'GET /app/import/api/sources': () => ({ items: [...sourcesAnswer().items, archive] }),
+        'POST /app/import/api/preview': () => (taken ? { preview_token: 'preview-1', size: {} } : new Answered(400, { error: 'x', reason_code: 'invalid_manifest' })),
+      });
+      const name = `${held === isMeta ? 'settings' : 'preview'} out, ${taken ? 'taken' : 'refused'}, ${away ? 'back at the list' : 'in the guide'}`;
+      p.window.SolQuestion.yes = true;
+      await p.guide('audio_archive');
+      p.type('guidedArchiveZone', 'America/Denver');
+      p.type('guidedArchiveManifest', 'june.json');
+      p.choose('guidedFileInput', 'june.zip');
+      p.holds.push(held);
+      p.press(p.byId('guidedStartBtn'));
+      await p.still();
+      const out = p.held().find(held);
+      assert.ok(out, name);
+      if (away) await p.toList();
+      p.holds.length = 0;
+      out.release();
+      await p.still();
+      assert.deepStrictEqual(p.state().draft?.values, left ? { guidedArchiveZone: 'America/Denver', guidedArchiveManifest: 'june.json' } : undefined, name);
+    }
+  });
+
+  await test('words beside another folder stay when the first one is in, and end when it is the same', async () => {
+    const isMeta = (call) => call.url.endsWith('/meta');
+    const isPreview = (call) => call.url.endsWith('/preview');
+    const words = { guidedArchiveZone: 'America/Denver', guidedArchiveManifest: 'june.json' };
+    for (const [held, typed, other] of [[isMeta, true, true], [isPreview, true, true], [isPreview, true, false], [isPreview, false, true], [isPreview, false, false]]) {
+      const p = await leftIn({
+        'GET /app/import/api/sources': () => ({ items: [...sourcesAnswer().items, { ...archive, input_type: 'path_input' }] }),
+        'POST /app/import/api/preview': () => ({ preview_token: 'preview-1', size: {} }),
+      });
+      const name = `${held === isMeta ? 'settings' : 'preview'} out, a ${typed ? 'typed' : 'picked'} folder${other ? ', then another' : ''}`;
+      // The guide offers the app's own chooser where there is one, and a field for the path elsewhere.
+      if (!typed) p.window.JournalOwnerFolders = { cancel() {}, choose: async (_source, reference, begin) => {
+        begin();
+        return { state: 'saved', ok: true, folder_name: 'june', import_id: '20261001_080000', value: { path: '/kept/june', timestamp: '20261001_080000', client_item_id: reference } };
+      } };
+      const folder = async (path) => { if (typed) p.type('guidedPathInput', path); else { p.press(p.byId('guidedFolderBtn')); await p.still(); } };
+      await p.guide('audio_archive');
+      for (const [id, value] of Object.entries(words)) p.type(id, value);
+      await folder('/recordings/june');
+      p.holds.push(held);
+      p.press(p.byId('guidedStartBtn'));
+      await p.still();
+      const out = p.held().find(held);
+      assert.ok(out, name);
+      if (other) await folder('/recordings/july');
+      p.holds.length = 0;
+      out.release();
+      await p.still();
+      const left = other ? { ...words, ...(typed && { guidedPathInput: '/recordings/july' }) } : undefined;
+      assert.deepStrictEqual(p.state().draft?.values, left, name);
+    }
+  });
+
+  await test('what the journal has ends field by field, in whatever order the answers come', async () => {
+    const send = async (p) => { p.doc.dispatch(p.byId('importForm'), { type: 'submit' }); await p.still(); };
+    const again = async (p) => { await p.toList(); await p.guide('quick'); };
+    // [what goes out first, what is done while it is out, what is left once every answer is in]
+    for (const [first, then, left] of [
+      // A context typed after the text went out is still the owner's.
+      [(p) => p.type('pasteText', 'a thought'), async (p) => { p.type('quickSettingInput', 'over lunch'); }, { quickSettingInput: 'over lunch' }],
+      [(p) => { p.type('quickSettingInput', 'over lunch'); p.choose('fileInput', 'one.md'); }, async (p) => { await again(p); p.choose('fileInput', 'two.md'); await send(p); }],
+      [(p) => { p.type('pasteText', 'a thought'); p.type('quickSettingInput', 'over lunch'); }, async (p) => { await again(p); p.choose('fileInput', 'two.md'); await send(p); }],
+    ]) for (const order of [[0, 1], [1, 0]]) {
+      const p = await leftIn();
+      p.window.SolQuestion.yes = true;
+      p.holds.push(isSave);
+      await p.guide('quick');
+      first(p);
+      await send(p);
+      await then(p);
+      const out = p.held().filter(isSave);
+      p.holds.length = 0;
+      for (const one of order.filter((at) => at < out.length)) { out[one].release(); await p.still(); }
+      assert.deepStrictEqual([p.held().filter(isSave).length, p.state().draft?.values], [0, left], `${first}, ${order}`);
+    }
+  });
+
+  await test('words stay when their import is refused after the owner has moved on', async () => {
+    const p = await leftIn({ 'POST /app/import/api/save': () => new Answered(415, { error: 'x', reason_code: 'unsupported_file' }) });
+    p.window.SolQuestion.yes = true;
+    await p.guide('chatgpt');
+    p.type('guidedSettingInput', 'old chats');
+    p.choose('guidedFileInput');
+    p.holds.push(isSave);
+    p.press(p.byId('guidedStartBtn'));
+    await p.still();
+    await p.toList();
+    p.holds.length = 0;
+    p.held().find(isSave).release();
+    await p.still();
+    assert.deepStrictEqual(p.state().draft?.values, { guidedSettingInput: 'old chats' });
+  });
+
+  await test('the words of an import that turns out to be running end too', async () => {
+    const p = await leftIn({
+      'POST /app/import/api/meta': () => new Answered(400, { error: 'x', reason_code: 'import_started' }),
+      [`GET /app/import/api/${SAVED}`]: () => ({ status: 'running', timestamp: SAVED, import_json: { import_id: SAVED, file_path: '/journal/imports/x', source_timestamp: SAVED } }),
+    });
+    await p.guide('chatgpt');
+    p.type('guidedSettingInput', 'old chats');
+    p.choose('guidedFileInput');
+    p.press(p.byId('guidedStartBtn'));
+    await p.still();
+    assert.deepStrictEqual([p.window.location.hash, p.state().draft], [`#progress/${SAVED}`, null]);
+  });
+
+  await test('words pasted beside a file stay: only the file went', async () => {
+    const p = await leftIn();
+    await p.guide('quick');
+    p.type('pasteText', 'a thought');
+    p.type('quickSettingInput', 'over lunch');
+    p.choose('fileInput');
+    p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+    await p.still();
+    assert.deepStrictEqual(p.writes().filter(isSave).map((call) => [!!call.body.get('file'), call.body.get('text'), call.body.get('setting')]), [[true, null, 'over lunch']]);
+    assert.deepStrictEqual(p.state().draft, { source: 'quick', values: { pasteText: 'a thought' } });
+  });
+
+  await test('what is typed beside a large file ends once the journal has the file', async () => {
+    const p = await leftIn({
+      'GET /app/import/api/sources': { ...sourcesAnswer(), resumable: { threshold_bytes: 5, chunk_bytes: 64, max_file_bytes: 1024 } },
+      'POST /app/import/api/uploads': { status: 'already_staged', replay: true, save_response: { status: 'staged', path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED } },
+    });
+    await p.guide('quick');
+    p.type('quickSettingInput', 'over lunch');
+    p.byId('fileInput').files = [{ name: 'big.zip', size: 10, lastModified: 1, slice: () => ({ size: 10, arrayBuffer: async () => new ArrayBuffer(10) }) }];
+    p.doc.dispatch(p.byId('fileInput'), { type: 'change' });
+    p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+    await p.still();
+    assert.deepStrictEqual([p.writes().filter(isCreate).length, p.state().draft], [1, null]);
+  });
+
+  await test('a file is asked about again when it is another one than was given up, or is sent once more', async () => {
+    for (const [by, field] of [['guided', 'guidedFileInput'], ['quick', 'fileInput']]) for (const next of ['another', 'the same']) {
+      const { p, press } = await sendInChunks({ chunkReply: () => null, by, until: isPiece });
+      const { blocks } = p.view.ctx.kept;
+      p.holds.push(isList);
+      p.press(p.q('[data-transfer-cancel]'));
+      p.press(p.q('[data-transfer-confirm-discard]'));
+      await settle();
+      p.clock.advance(1000);
+      await settle();
+      if (next === 'another') {
+        p.byId(field).files = [{ name: 'other.zip', size: 10 }];
+        p.doc.dispatch(p.byId(field), { type: 'change' });
+      }
+      p.holds.length = 0;
+      p.held().filter(isList).forEach((call) => call.release());
+      await settle();
+      if (next === 'the same') {
+        assert.strictEqual(!!blocks(), false, `${by}: given up`);
+        p.holds.push(isCreate);
+        await press();
+        p.holds.length = 0;
+        p.held().find(isCreate).answer({ error: 'x', reason_code: 'unsupported_file' }, 415);
+        await settle();
+      }
+      assert.ok(blocks()?.message, `${by}, ${next}`);
+    }
+  });
+
+  await test('while the view opens again after work was let go of, a new file is asked about', async () => {
+    for (const [source, field, send] of [
+      ['quick', 'fileInput', (p) => p.doc.dispatch(p.byId('importForm'), { type: 'submit' })],
+      ['chatgpt', 'guidedFileInput', (p) => p.press(p.byId('guidedStartBtn'))],
+    ]) {
+      const p = await leftIn();
+      Object.assign(p.whose, { answers: 'one', known: 'one', journal: 'one' });
+      await p.guide(source);
+      const words = source === 'quick' ? 'pasteText' : 'guidedSettingInput';
+      p.type(words, 'a thought');
+      if (source !== 'quick') p.choose(field);
+      const { ctx } = p.window.SolViews.current();
+      p.whose.answers = 'unmarked';
+      p.holds.push(isList);
+      send(p);
+      await p.still();
+      assert.deepStrictEqual([p.window.SolViews.current().ctx === ctx, p.byId(words).value, !!p.hooks().blocks()], [true, '', false], source);
+      // The first of them is the view's own, which goes on once it has it.
+      p.held().filter(isList)[0].release();
+      await settle();
+      assert.ok(p.window.SolViews.current().ctx === ctx, source);
+      p.choose(field);
+      assert.ok(p.hooks().blocks()?.message, source);
+      p.whose.answers = 'one';
+      p.holds.push(isSave);
+      send(p);
+      await settle();
+      assert.deepStrictEqual([p.hooks().blocks(), p.held().filter(isSave).length], [true, 1], `${source}: and so is what is started now`);
+    }
+  });
+
+  await test("a notebook's name goes with its file", async () => {
+    const p = await leftIn({ ...notebookOf, 'GET /app/import/api/sources': () => ({ items: [...sourcesAnswer().items, { ...sourcesAnswer().items[0], name: 'evernote', display_name: 'Evernote' }] }) });
+    nameless(p);
+    await p.guide('evernote');
+    p.choose('guidedFileInput', 'notes.enex');
+    p.press(p.byId('guidedStartBtn'));
+    await p.still();
+    assert.strictEqual(p.byId('evernoteNotebook').value, 'plans');
+    p.choose('guidedFileInput', 'more.enex');
+    p.cut();
+    p.whose.answers = 'two';
+    p.press(p.byId('guidedStartBtn'));
+    await p.still();
+    assert.deepStrictEqual([p.notices.map(({ title }) => title), p.byId('evernoteNotebook')?.value || ''], [[unsettled(p, 'not_sent')], '']);
+  });
+
+  await test("a page that can't tell whose journal answers keeps nothing typed for a file, and waits until its notice is closed", async () => {
+    const p = await leftIn({ 'GET /app/import/api/sources': () => ({ items: [...sourcesAnswer().items, archive] }) });
+    nameless(p);
+    const typed = () => ['guidedArchiveManifest', 'guidedArchiveZone'].map((id) => p.byId(id).value);
+    const listening = () => (p.window.listeners.get('beforeunload') || []).length;
+    const before = listening();
+    await p.guide('audio_archive');
+    p.type('guidedArchiveManifest', 'june.json');
+    pickFrom(p, p.byId('guidedArchiveZone'), 'America/Denver');
+    p.type('guidedArchiveZone', 'America/Denver');
+    p.choose('guidedFileInput', 'june.zip');
+    const { ctx } = p.window.SolViews.current();
+    p.cut();
+    p.whose.answers = 'two';
+    p.press(p.byId('guidedStartBtn'));
+    await p.still();
+    assert.deepStrictEqual([p.window.SolViews.current().ctx === ctx, typed(), p.byId('guidedFileLabel').textContent, p.state().draft], [true, ['', ''], '', null]);
+    assert.deepStrictEqual([p.writes().filter(isSave).length, p.notices.map(({ title }) => title)], [0, [unsettled(p, 'not_sent')]]);
+    p.type('guidedArchiveZone', 'UTC');
+    assert.deepStrictEqual(p.state().draft.values, { guidedArchiveZone: 'UTC' });
+    p.type('guidedArchiveZone', '');
+    assert.deepStrictEqual([p.window.solPlaces.risk({ whole: true })?.key, listening()], ['page', before + 1]);
+    p.notices.forEach((notice) => { notice.closed = true; });
+    assert.deepStrictEqual([p.window.solPlaces.risk({ whole: true }), listening()], [null, before]);
+  });
+
+  await test('the notice about work let go of stays when the journal gets its name only after it', async () => {
+    const { p, file, drop, pass } = await dropping(96 * 1024, undefined, { places: true });
+    nameless(p);
+    p.holds.push(isCreate);
+    await drop(file(BIG, 'first.md'));
+    await pass();
+    p.holds.length = 0;
+    p.cut();
+    p.held().find(isCreate).answer({ error: 'x' }, 403);
+    await pass();
+    const held = () => p.window.solPlaces.risk({ whole: true })?.key || null;
+    assert.deepStrictEqual([p.notices.map(({ title }) => title), held()], [[unsettled(p, 'not_sent')], null], 'a page that opens by the owner is not held');
+    p.whose.answers = 'two';
+    await p.window.solDashboardLock.whoAnswers();
+    assert.deepStrictEqual([p.window.solDashboardLock.doubtful, held()], [true, 'page'], 'nothing takes the notice away by itself');
+    p.notices.forEach((notice) => { notice.closed = true; });
+    assert.strictEqual(held(), null);
+  });
+
+  await test("a ZIP on its way to an import is asked about on that import's own page", async () => {
+    const add = await adding();
+    const { kept } = add.p.view.ctx;
+    assert.deepStrictEqual([Object.keys(kept), !!kept.blocks()], [['blocks'], false]);
+    add.p.holds.push(isPiece);
+    await add.pick(zipBytes());
+    assert.strictEqual(kept.blocks(), true);
+  });
+
+  await test('a ZIP is work from the press on, also while it is compared with the one before', async () => {
+    const add = await adding();
+    const { kept } = add.p.view.ctx;
+    const bytes = zipBytes();
+    // Its last step got no answer, so the same file picked again is compared first.
+    add.got.mode = 'gateway';
+    await add.pick(bytes);
+    await add.pass();
+    assert.deepStrictEqual([kept.blocks(), add.got.commits > 0, add.at()], [false, true, isShown(SAVED)]);
+    add.got.mode = 'ok';
+    let read;
+    const gate = new Promise((resolve) => { read = resolve; });
+    const picker = add.p.q('[data-add-zip-file]');
+    const [again] = picker.files;
+    const { slice } = again;
+    let reads = 0;
+    again.slice = (...at) => { const part = slice(...at); return { size: part.size, arrayBuffer: async () => { reads += 1; await gate; return part.arrayBuffer(); } }; };
+    picker.files = [again];
+    add.p.doc.dispatch(picker, { type: 'change' });
+    await settle();
+    assert.deepStrictEqual([reads > 0, kept.blocks()], [true, true]);
+    read();
+    await add.pass();
+    assert.deepStrictEqual([kept.blocks(), add.at()], [false, isShown(NEXT)]);
+  });
+
+  await test('a page that finds its added ZIP in the journal goes on to it without a question', async () => {
+    const add = await adding();
+    add.p.holds.push(isCommit);
+    await add.pick(zipBytes());
+    await add.pass();
+    const out = add.p.held().find(isCommit);
+    const { kept } = add.p.view.ctx;
+    const asked = [];
+    const { navigate } = add.p.window.solRouter;
+    add.p.window.solRouter.navigate = (...to) => { asked.push(!!kept.blocks()); return navigate(...to); };
+    add.got.commit(new URL(out.url, ORIGIN).pathname);
+    assert.strictEqual(kept.blocks(), true);
+    await add.p.lock();
+    await add.p.unlock();
+    await add.pass();
+    assert.deepStrictEqual([asked[0], add.at()], [false, isShown(NEXT)]);
+  });
+
+  await test('a file can be chosen while its source is still being asked about', async () => {
+    const sources = sourcesAnswer();
+    sources.items.push({ ...sources.items[0], name: 'strava', display_name: 'Strava' });
+    const p = await leftIn({ 'GET /app/import/api/sources': sources });
+    const isFacet = (call) => call.url.startsWith('/app/import/api/body-facet');
+    p.holds.push(isFacet);
+    await p.guide('strava');
+    p.choose('guidedFileInput', 'rides.zip');
+    assert.strictEqual(p.byId('guidedFileLabel').textContent, 'rides.zip');
+    assert.ok(p.hooks().blocks().message);
+    p.held().find(isFacet).release();
+    await p.still();
+    assert.strictEqual(p.byId('guidedFileLabel').textContent, 'rides.zip', 'and it stays chosen');
+    p.press(p.byId('guidedStartBtn'));
+    await p.still();
+    assert.strictEqual(p.writes().filter(isSave).length, 1);
+  });
+
+  await test("a recording in an import's contents is one the shell can open in place, until the page goes", async () => {
+    const p = makePage(env, `/app/import/${DONE}`, { answers: journal({
+      [`GET /app/import/api/${DONE}/content`]: { ...contentAnswer(), items: [
+        { id: 'r1', type: 'audio', title: 'a walk', date: '20261101', segments: [{ day: '20261101', key: '093000_300', stream: 'import.audio' }] },
+        { id: 'n1', type: 'note', title: 'a list', date: '20261101', segments: [] },
+      ] },
+    }) });
+    const heard = [];
+    p.window.SolGlance = { listen: (root, { signal }) => heard.push([root.id, signal]) };
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    p.press(p.q('.tab[data-target="content"]'));
+    await settle();
+    const link = p.q('#contentItems a[data-look="moment"]');
+    assert.strictEqual(link.getAttribute('href'), '/app/memories/20261101?stream=import.audio#093000_300');
+    assert.deepStrictEqual(heard.map(([id, signal]) => [id, signal.aborted]), [['contentItems', false]]);
+    assert.strictEqual(p.view.ctx.kept.save, undefined, 'this page is kept by its address');
+    // The way back from a memory looks for the row it was opened from.
+    assert.deepStrictEqual(p.qa('#contentItems [data-place]').map((row) => row.getAttribute('data-place')), ['content:r1', 'content:n1']);
+    assert.strictEqual(link.getAttribute('data-place'), 'content:r1');
+    p.leave();
+    assert.strictEqual(heard[0][1].aborted, true);
   });
 
   return cases;

@@ -164,6 +164,10 @@ class Element extends Target {
     return out;
   }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  closest(selector) {
+    for (let at = this; at; at = at.parentNode) if (at.nodeType === 1 && simpleMatch(at, selector)) return at;
+    return null;
+  }
   focusable() {
     return ['A', 'BUTTON', 'INPUT'].includes(this.tagName) || this.hasAttribute('tabindex');
   }
@@ -938,6 +942,91 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
     assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
+  const CARDS = {
+    version: 1, waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 }, categories: [], devices: [], devices_unavailable: false,
+    syncs: [{ slug: 'granola', name: 'Granola', status: 'available', status_label: 'not connected', href: '/app/sources/granola' }],
+    importers: [
+      { slug: 'day_one', name: 'Day One', popular: true, href: '/app/import/#guide/day_one' },
+      { slug: 'evernote', name: 'Evernote', popular: false, href: '/app/import/#guide/evernote' },
+    ],
+    device_sources: [{ slug: 'screenshots', name: 'Screenshots' }],
+  };
+  // The list, as an owner opens it at `address` with what was kept of it.
+  async function listAt(kept, { search = '', hash = '' } = {}) {
+    const p = makePage(env, { withShell: true });
+    p.window.solPlaces = { arriving: () => kept, drew() {} };
+    Object.assign(p.window.location, { search, hash, href: ORIGIN + '/app/sources/' + search + hash });
+    p.place();
+    p.loadScript();
+    await p.mount();
+    p.last().answer(200, { clients: [Object.assign(device('laptop', 5), { cid: 'c-1' })] });
+    p.readsOf(CATALOG)[0].answer(200, CARDS);
+    await settle();
+    p.cards = () => p.root().querySelectorAll('[data-discovery-slug]').map((card) => card.getAttribute('data-discovery-slug'));
+    p.rest = async () => {
+      p.answerSyncs();
+      await settle();
+      p.runTimers();
+      await settle();
+      assert.deepStrictEqual(p.errors.map(({ error }) => String(error)), []);
+    };
+    p.typed = () => p.doc.getElementById('sources-discovery-search').value;
+    return p;
+  }
+
+  await test('sources opens with the search and the list it was left with, and does not follow the address it was first opened at', async () => {
+    const p = await listAt({ search: 'ever', showAll: true }, { search: '?add=day_one', hash: '#add' });
+    assert.deepStrictEqual([p.typed(), p.cards()], ['ever', ['evernote']], 'as soon as the cards are drawn');
+    await p.rest();
+    assert.deepStrictEqual([p.typed(), p.cards()], ['ever', ['evernote']]);
+    assert.strictEqual(p.root().querySelectorAll('[data-highlighted]').length, 0);
+    assert.strictEqual([p.root(), ...p.root().querySelectorAll('[id], [data-place]')].some((node) => node.scrolledIntoView), false);
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(p.view.ctx.kept.save())), { state: { search: 'ever', showAll: true } });
+    p.doc.getElementById('sources-discovery-search').value = '';
+    p.doc.getElementById('sources-discovery-search').fire({ type: 'input' });
+    assert.ok(p.cards().includes('evernote') && p.cards().includes('day_one'), 'all of them, as it was left');
+    assert.strictEqual(p.view.ctx.kept.save().state.search, '');
+  });
+
+  await test('sources opened by an address goes to the card it names', async () => {
+    const p = await listAt(null, { search: '?add=evernote' });
+    await p.rest();
+    const card = p.root().querySelector('[data-place="importer:evernote"]');
+    assert.ok(card.scrolledIntoView && card.hasAttribute('data-highlighted') && p.doc.activeElement === card);
+  });
+
+  await test('the focus stays where it is in sources each time an answer draws the list again', async () => {
+    const find = (p, place, part) => (place ? p.root().querySelector(`[data-place="${place}"]`) : p.root()).querySelector(part) || null;
+    for (const [what, at, kept] of [
+      ['a card', (p) => p.root().querySelector('[data-place="importer:day_one"]')],
+      ['a card that is no link', (p) => p.root().querySelector('[data-place="device_source:screenshots"]')],
+      ['a device', (p) => p.root().querySelector('[data-place="device:c-1"]')],
+      ['show all', (p) => find(p, null, '[data-place-part="show-all"]')],
+      ['the search', (p) => find(p, null, '[data-place-part="search"]')],
+      ['start over', (p) => find(p, null, '[data-place-part="reset"]'), { search: 'no such thing', showAll: false }],
+    ]) {
+      const p = await listAt(kept || null);
+      const before = at(p);
+      assert.ok(before, what);
+      if (!before.focusable()) before.setAttribute('tabindex', '-1');
+      before.focus();
+      await p.rest();
+      assert.notStrictEqual(at(p), before, `${what} is drawn again`);
+      assert.strictEqual(p.doc.activeElement, at(p), what);
+    }
+  });
+
+  await test('what is typed on a page of one source is not kept with its address', async () => {
+    const p = makePage(env, { withShell: true });
+    p.window.location.href = ORIGIN + '/app/sources/garmin';
+    p.window.location.pathname = '/app/sources/garmin';
+    p.place();
+    p.loadGarminScript();
+    p.loadScript();
+    await p.mount();
+    assert.deepStrictEqual(Object.keys(p.view.ctx.kept), []);
   });
 
   await test('/app/sources/garmin mounts through the shared selective-sync frame and disposes cleanly', async () => {

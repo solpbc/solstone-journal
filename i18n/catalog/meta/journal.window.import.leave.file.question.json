@@ -1,0 +1,16 @@
+{
+  "description": "Asked when the owner leaves the import form after choosing a file that hasn't gone to the journal yet.",
+  "context": "Journal window. Title of a small dialog. Its buttons go ahead (journal.window.shared.leave.action) and cancel. They can be going to another view, or back to the list of sources. Nothing happens to the file on the owner's device.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c79e035603992c80724988f791b586ad138f560fb594b1e09c32578647d6d029",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
