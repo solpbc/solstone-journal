@@ -14,7 +14,7 @@ use serde_json::{Map, Value, json};
 use solstone_core_journal_config::{get_journal_config_path, read_journal_config};
 use solstone_core_journal_config_write::{
     BoundConfigOutcome, BoundConfigRefusal, ConfigMutationError, JournalConfigMutation,
-    mutate_journal_config, mutate_journal_config_at_root_checked,
+    mutate_journal_config, mutate_journal_config_at_root_checked, object_at,
 };
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_sol_link::ca::LocalCa;
@@ -819,16 +819,6 @@ fn require_journal_config(journal_root: &Path) -> Result<(), EnableSplError> {
         .is_file()
         .then_some(())
         .ok_or(EnableSplError::JournalNotInitialized)
-}
-
-fn object_at<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
-    if !parent.get(key).is_some_and(Value::is_object) {
-        parent.insert(key.to_owned(), Value::Object(Map::new()));
-    }
-    parent
-        .get_mut(key)
-        .and_then(Value::as_object_mut)
-        .expect("object inserted")
 }
 
 #[cfg(test)]

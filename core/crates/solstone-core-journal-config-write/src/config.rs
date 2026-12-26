@@ -17,6 +17,17 @@ use solstone_core_journal_io::{
     write_json_checked,
 };
 
+/// Edit a settings section in place. A missing or nonobject value becomes an empty object.
+pub fn object_at<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
+    if !parent.get(key).is_some_and(Value::is_object) {
+        parent.insert(key.to_owned(), Value::Object(Map::new()));
+    }
+    parent
+        .get_mut(key)
+        .and_then(Value::as_object_mut)
+        .expect("object inserted")
+}
+
 /// A caller's requested mutation and return value.
 #[derive(Debug, Clone, PartialEq)]
 pub struct JournalConfigMutation<T> {
@@ -279,6 +290,44 @@ mod tests {
 
     use super::*;
     use crate::test_support::TempDir;
+
+    #[test]
+    fn object_at_creates_empty_sections_for_missing_and_nonobject_values() {
+        let mut config = Map::new();
+        assert!(object_at(&mut config, "pairing").is_empty());
+        for value in [
+            Value::Null,
+            json!(false),
+            json!(7),
+            json!("old"),
+            json!([1]),
+        ] {
+            config.insert("link".into(), value);
+            assert!(object_at(&mut config, "link").is_empty());
+        }
+        assert_eq!(json!(config), json!({"pairing": {}, "link": {}}));
+    }
+
+    #[test]
+    fn object_at_preserves_neighbors_across_nested_edits() {
+        let mut config = json!({
+            "pairing": {"direct_port": 9000},
+            "providers": {"active": {"chat": "local"}, "local": false},
+            "link": {"intent_generation": 3}
+        });
+        let providers = object_at(config.as_object_mut().unwrap(), "providers");
+        object_at(providers, "active").insert("vision".into(), json!("local"));
+        object_at(providers, "local").insert("enabled".into(), json!(true));
+        let expected = json!({
+            "pairing": {"direct_port": 9000},
+            "providers": {"active": {"chat": "local", "vision": "local"}, "local": {"enabled": true}},
+            "link": {"intent_generation": 3}
+        });
+        assert_eq!(
+            serde_json::to_vec_pretty(&config).unwrap(),
+            serde_json::to_vec_pretty(&expected).unwrap()
+        );
+    }
 
     #[test]
     fn missing_config_materializes_canonical_defaults() {

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 use solstone_core_facets::append_action_log;
-use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
+use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config, object_at};
 use solstone_core_talent_config::{TalentFilter, context_key, load_talent_configs};
 
 use crate::MutationError;
@@ -110,16 +110,6 @@ pub fn update_overrides(journal: &Path, updates: &Map<String, Value>) -> Result<
         .map_err(|error| MutationError::ActionLog(error.to_string()))?;
     }
     Ok(())
-}
-
-fn object_at<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
-    if !parent.get(key).is_some_and(Value::is_object) {
-        parent.insert(key.to_owned(), Value::Object(Map::new()));
-    }
-    parent
-        .get_mut(key)
-        .and_then(Value::as_object_mut)
-        .expect("object inserted")
 }
 
 #[cfg(test)]

@@ -12,6 +12,7 @@ use solstone_core_journal_io::{JournalRoot, LockOptions};
 use crate::{
     BoundConfigRefusal, BoundConfigTransaction, ConfigMutationError, JournalConfigMutation,
     JournalConfigTransaction, mutate_journal_config, mutate_journal_config_at_root_checked,
+    object_at,
 };
 
 /// Write `pairing.direct_port` when it differs from `port`.
@@ -41,16 +42,6 @@ fn set_port(config: &mut Map<String, Value>, port: u16) -> JournalConfigMutation
     let changed = pairing.get("direct_port") != Some(&next);
     pairing.insert("direct_port".to_owned(), next);
     JournalConfigMutation { changed, value: () }
-}
-
-fn object_at<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
-    if !parent.get(key).is_some_and(Value::is_object) {
-        parent.insert(key.to_owned(), Value::Object(Map::new()));
-    }
-    parent
-        .get_mut(key)
-        .and_then(Value::as_object_mut)
-        .expect("object inserted")
 }
 
 #[cfg(test)]

@@ -22,7 +22,7 @@ use jiff::Timestamp;
 use serde_json::{Map, Value, json};
 use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_journal_config::read_direct_door_port;
-use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
+use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config, object_at};
 use solstone_core_sol_link::ledger::{
     AuthorizedClientsRead, ClientActivity, ClientEntry, DeviceActivityRead, SourceRecord,
     read_authorized_clients, read_device_activity,
@@ -1474,15 +1474,6 @@ fn looks_hostname(value: &str) -> bool {
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'.' || byte == b'-')
         && value.bytes().any(|byte| byte.is_ascii_alphabetic())
-}
-fn object_at<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
-    if !parent.get(key).is_some_and(Value::is_object) {
-        parent.insert(key.to_owned(), Value::Object(Map::new()));
-    }
-    parent
-        .get_mut(key)
-        .and_then(Value::as_object_mut)
-        .expect("object inserted")
 }
 
 // ── forget a never-delivered device ──────────────────────────────────────────

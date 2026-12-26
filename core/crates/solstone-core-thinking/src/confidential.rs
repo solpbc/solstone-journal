@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 use solstone_core_brain::derive_active_brain_lane;
 use solstone_core_journal_config_write::{
     BoundConfigOutcome, BoundConfigRefusal, JournalConfigMutation, mutate_journal_config,
-    mutate_journal_config_at_root_checked,
+    mutate_journal_config_at_root_checked, object_at,
 };
 use solstone_core_journal_io::JournalRoot;
 
@@ -901,16 +901,6 @@ fn normalize_endpoint_url(value: &str) -> Option<String> {
             .trim_end_matches('/')
             .to_owned()
     })
-}
-
-fn object_at<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
-    if !parent.get(key).is_some_and(Value::is_object) {
-        parent.insert(key.to_owned(), Value::Object(Map::new()));
-    }
-    parent
-        .get_mut(key)
-        .and_then(Value::as_object_mut)
-        .expect("object inserted")
 }
 
 fn fingerprint(credential: &str) -> String {

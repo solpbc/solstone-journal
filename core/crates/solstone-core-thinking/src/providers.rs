@@ -27,7 +27,7 @@ use solstone_core_generate_wire::overrides::{
 };
 use solstone_core_journal_config_write::{
     BoundConfigOutcome, JournalConfigMutation, mutate_journal_config,
-    mutate_journal_config_at_root_interlocked,
+    mutate_journal_config_at_root_interlocked, object_at,
 };
 use solstone_core_journal_io::{JournalRoot, ObjectIdentity};
 use solstone_core_local::endpoint::{
@@ -1809,16 +1809,6 @@ fn persist_allows(
         return may_replace_bound_rejection(result);
     }
     true
-}
-
-fn object_at<'a>(parent: &'a mut Map<String, Value>, key: &str) -> &'a mut Map<String, Value> {
-    if !parent.get(key).is_some_and(Value::is_object) {
-        parent.insert(key.to_owned(), Value::Object(Map::new()));
-    }
-    parent
-        .get_mut(key)
-        .and_then(Value::as_object_mut)
-        .expect("object inserted")
 }
 
 fn is_confidential_active(config: &Map<String, Value>) -> bool {
