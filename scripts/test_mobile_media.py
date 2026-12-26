@@ -122,5 +122,24 @@ class MediaPackagingTests(unittest.TestCase):
         catalog.write_text(row + row)
         with self.assertRaises(ValueError): media.verify_sound_tag_model(self.repo, self.models)
 
+    def test_word_search_notices_require_exact_copied_bytes(self):
+        notices_dir = self.models / 'notices'
+        notices_dir.mkdir(parents=True, exist_ok=True)
+        for relative, name in media.WORD_SEARCH_NOTICES:
+            source = self.repo / relative
+            source.parent.mkdir(parents=True, exist_ok=True)
+            payload = ('notice ' + name).encode()
+            source.write_bytes(payload)
+            (notices_dir / name).write_bytes(payload)
+        verified = media.verify_word_search_notices(self.repo, self.models)
+        self.assertEqual([row['name'] for row in verified], [name for _, name in media.WORD_SEARCH_NOTICES])
+        cjdict = notices_dir / 'icu-cjdict-LICENSE.txt'
+        original = cjdict.read_bytes()
+        cjdict.write_bytes(b'corrupted license')
+        with self.assertRaises(ValueError): media.verify_word_search_notices(self.repo, self.models)
+        cjdict.write_bytes(original)
+        (notices_dir / 'word-search-NOTICE.txt').unlink()
+        with self.assertRaises(ValueError): media.verify_word_search_notices(self.repo, self.models)
+
 
 if __name__ == '__main__': unittest.main()

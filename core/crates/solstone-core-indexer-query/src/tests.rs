@@ -420,11 +420,11 @@ const LEDGER: &[LedgerEntry] = &[
     entry!(
         "hangul",
         Accepted,
-        "\"회의\"",
+        "\"회의\"*",
         "회의",
         None,
         None,
-        "D1 preserves a Hangul token instead of deleting it"
+        "D1 preserves a Hangul token and adds prefix matching so Korean words match particle-bearing forms"
     ),
     entry!(
         "arabic",
@@ -1131,6 +1131,88 @@ fn or_and_interior_quotes_remain_valid_fts() {
     let quote_expression = expression(&quote_compiled.outcome);
     assert!(quote_expression.contains("\"\""));
     let _ = match_count(&connection, quote_expression);
+}
+
+#[test]
+fn korean_queries_strip_particles_respect_batchim_and_preserve_quoted_and_explicit_prefix() {
+    for (query, expected) in [
+        ("회의", "\"회의\"*"),
+        ("회의에서", "\"회의\"*"),
+        ("회의에서?", "\"회의\"*"),
+        ("민수가", "\"민수\"*"),
+        ("서울로", "\"서울\"*"),
+        ("병원으로", "\"병원\"*"),
+        ("\"회의에서\"", "\"회의에서\""),
+        ("회의*", "\"회의\"*"),
+        // Non-vacuous batchim guards (noun ends in a particle syllable, batchim blocks strip).
+        ("박지은", "\"박지은\"*"),
+        ("하와이", "\"하와이\"*"),
+        ("피부과", "\"피부과\"*"),
+        ("전문가", "\"전문가\"*"),
+        ("테헤란로", "\"테헤란로\"*"),
+        // ClosedNotRieul must not fall through to OpenOrRieul (`로`) and produce `"서울으"*`.
+        ("서울으로", "\"서울으로\"*"),
+        ("서울으로는", "\"서울으로는\"*"),
+        ("서울으로도", "\"서울으로도\"*"),
+        ("서울으로부터", "\"서울으로부터\"*"),
+        // 2-syllable nouns stay unstripped (never strip to 1 syllable).
+        ("사과", "\"사과\"*"),
+        ("도로", "\"도로\"*"),
+        ("차이", "\"차이\"*"),
+        ("나이", "\"나이\"*"),
+        // Genuine outer particles over nouns ending in an inner particle syllable still strip.
+        ("피부과의", "\"피부과\"*"),
+        ("피부과는", "\"피부과\"*"),
+        ("하와이나", "\"하와이\"*"),
+        ("테헤란로는", "\"테헤란로\"*"),
+        ("테헤란로도", "\"테헤란로\"*"),
+    ] {
+        let compiled = compile_query(query, reference_date());
+        assert_eq!(expression(&compiled.outcome), expected, "query={query}");
+    }
+
+    // 1-syllable batchim-aware OR expansion.
+    let cha = expression(&compile_query("차", reference_date()).outcome).to_owned();
+    assert!(cha.contains("\"차\""), "{cha}");
+    assert!(cha.contains("\"차를\""), "{cha}");
+    assert!(!cha.contains("\"차이\""), "{cha}");
+    assert!(!cha.contains("\"차은\""), "{cha}");
+
+    let mul = expression(&compile_query("물", reference_date()).outcome).to_owned();
+    assert!(mul.contains("\"물을\""), "{mul}");
+    assert!(mul.contains("\"물로\""), "{mul}");
+    assert!(!mul.contains("\"물으로\""), "{mul}");
+
+    let chaek = expression(&compile_query("책", reference_date()).outcome).to_owned();
+    assert!(chaek.contains("\"책을\""), "{chaek}");
+    assert!(!chaek.contains("\"책를\""), "{chaek}");
+
+    // End-to-end FTS5 precision for 1-syllable Korean queries.
+    let connection = test_db();
+    for doc in [
+        "도서관에서 책을 빌렸다.",
+        "책상을 새로 샀다.",
+        "비가 와서 산책을 못 했다.",
+        "비행기를 예약했다.",
+        "차를 정비소에 맡겼다.",
+        "차이가 크지 않다.",
+        "차이 크지 않다.",
+        "물을 마시고 물로 씻었다.",
+    ] {
+        connection
+            .execute("INSERT INTO chunks(content) VALUES (?)", [doc])
+            .unwrap();
+    }
+    assert_eq!(match_count(&connection, &chaek), 1);
+    assert_eq!(
+        match_count(
+            &connection,
+            expression(&compile_query("비", reference_date()).outcome)
+        ),
+        1
+    );
+    assert_eq!(match_count(&connection, &cha), 1);
+    assert_eq!(match_count(&connection, &mul), 1);
 }
 
 fn test_db() -> Connection {

@@ -16,6 +16,13 @@ SOUND_TAG_NOTICES = (
     ('core/distribution/licenses/ced/ATTRIBUTION.md', 'CED-ATTRIBUTION.md'),
 )
 
+WORD_SEARCH_NOTICES = (
+    ('core/crates/solstone-core-indexer-store/src/word_search/data/LICENSE', 'icu-word-segmentation-LICENSE.txt'),
+    ('core/crates/solstone-core-indexer-store/src/word_search/data/JIEBA-DICTIONARY-LICENSE', 'jieba-dictionary-LICENSE.txt'),
+    ('core/crates/solstone-core-indexer-store/src/word_search/data/ICU-CJDICT-LICENSE', 'icu-cjdict-LICENSE.txt'),
+    ('core/crates/solstone-core-indexer-store/src/word_search/data/NOTICE', 'word-search-NOTICE.txt'),
+)
+
 
 def _constant(source, name, kind):
     if kind == 'text':
@@ -76,6 +83,17 @@ def verify_sound_tag_resources(repo, directory):
             raise ValueError('packaged CED notice differs: ' + name)
         result['notices'].append({'name': name, 'sha256': hashlib.sha256(expected).hexdigest(), 'bytes': len(expected)})
     return result
+
+
+def verify_word_search_notices(repo, directory):
+    notices = []
+    for source, name in WORD_SEARCH_NOTICES:
+        expected = (Path(repo) / source).read_bytes()
+        destination = Path(directory) / 'notices' / name
+        if destination.is_symlink() or not destination.is_file() or destination.read_bytes() != expected:
+            raise ValueError('packaged word-search notice differs: ' + name)
+        notices.append({'name': name, 'sha256': hashlib.sha256(expected).hexdigest(), 'bytes': len(expected)})
+    return notices
 
 
 def media_package(repo, detector_model, ocr_directory):

@@ -7586,3 +7586,224 @@ fn saved_hides_apply_before_indexing_and_before_ranking_and_counts() {
     assert_eq!(totals("uncommonneedle").total, 1);
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn japanese_and_korean_search_recall_passages_ladder_and_v1_upgrade() {
+    const DAY: &str = "20250618";
+    let root = temp_root("ja-ko-search");
+    let ja_turn =
+        "会議室の予約を田中さんに頼んだ。プロジェクトの進捗を確認するミーティングを設定しました。";
+    write_rel(
+        &root,
+        &format!("chronicle/{DAY}/import.claude/120000_300/conversation_transcript.jsonl"),
+        &format!(
+            "{{\"source\":\"claude\"}}\n{{\"start\":\"12:00:00\",\"text\":\"{ja_turn}\",\"speaker\":\"You\"}}\n"
+        ),
+    );
+    for (seg, text) in [
+        ("130000_300", "東京都の補助金について調べた。"),
+        ("131000_300", "自転車で駅まで走った。"),
+        ("132000_300", "東京駅で山田太郎さんと待ち合わせ。"),
+        ("133000_300", "田中さんに電話した。"),
+        ("134000_300", "今天的会议讨论了预算。"),
+        ("140000_300", "서울로 출장을 간다."),
+        ("141000_300", "병원에서 검사 결과를 들었다."),
+        ("142000_300", "민수가 전화했다."),
+        ("143000_300", "도서관에서 책을 빌렸다."),
+        ("144000_300", "책상을 새로 샀다."),
+        ("145000_300", "차를 정비소에 맡겼다."),
+        ("146000_300", "차이가 크지 않다."),
+    ] {
+        write_rel(
+            &root,
+            &format!("chronicle/{DAY}/notes/{seg}/note_transcript.md"),
+            text,
+        );
+    }
+    scan_journal(&root, false).expect("index synthetic ja/ko journal");
+    let mut owner = open_owner_index(&root, OwnerBoundary).unwrap();
+
+    // Japanese recall & negative controls + Chinese preservation.
+    for (query, expected_count) in [
+        ("会議室", 1),
+        ("ミーティング", 1),
+        ("プロジェクト", 1),
+        ("東京", 2),
+        ("山田太郎", 1),
+        ("京都", 0),
+        ("車", 0),
+        ("田中 NOT 会議室", 1),
+        ("预算", 1),
+    ] {
+        let hits = owner
+            .search(
+                &SearchRequest {
+                    query: query.into(),
+                    relax: true,
+                    ..SearchRequest::default()
+                },
+                reference_date(),
+            )
+            .unwrap()
+            .results;
+        assert_eq!(hits.len(), expected_count, "ja query={query}: {hits:?}");
+    }
+
+    // Japanese transcript passage spans for both kana-bearing and kanji-only queries.
+    for (query, needle) in [("ミーティング", "ミーティング"), ("会議室", "会議室")]
+    {
+        let resolved = owner
+            .resolve_counts(
+                &SearchRequest {
+                    query: query.into(),
+                    ..SearchRequest::default()
+                },
+                reference_date(),
+            )
+            .unwrap();
+        assert_eq!(resolved.counts.total, 1, "passage query={query}");
+        let days = owner
+            .fetch_day_hits_with_passages(&resolved.plan, &[DAY.to_owned()], 5)
+            .unwrap();
+        let hit = &days[0].1[0];
+        let start = hit.text.find(needle).unwrap();
+        assert_eq!(
+            hit.match_spans,
+            vec![start..start + needle.len()],
+            "{query}"
+        );
+    }
+
+    // Korean multi-word AND (rung 1, relax: false), particle-stripped, and 1-syllable controls.
+    for (query, expected_count) in [
+        ("서울 출장", 1),
+        ("병원 검사", 1),
+        ("민수 전화", 1),
+        ("서울에서", 1),
+        ("민수에게", 1),
+        ("책", 1),
+        ("차", 1),
+    ] {
+        let response = owner
+            .search(
+                &SearchRequest {
+                    query: query.into(),
+                    relax: false,
+                    ..SearchRequest::default()
+                },
+                reference_date(),
+            )
+            .unwrap();
+        assert!(
+            !response.relaxed,
+            "ko query={query} must match on rung 1 without relaxation"
+        );
+        assert_eq!(
+            response.results.len(),
+            expected_count,
+            "ko query={query}: {:?}",
+            response.results
+        );
+    }
+
+    // Rung-3 ladder skips pure-Hangul atoms (including punctuated forms):
+    // a pure-Hangul 2-term query gets only rung-2 OR (no rung-3 plan), and a
+    // mixed Hangul+English query adds a prefix only to the English term.
+    let compilation = compile_query("회의에서? 없는단어", reference_date());
+    let req = SearchRequest {
+        query: "회의에서? 없는단어".into(),
+        relax: true,
+        ..SearchRequest::default()
+    };
+    let relaxed = crate::ladder::relaxed_candidate_plans(
+        &compilation,
+        &req,
+        reference_date(),
+        crate::execute::PlanOptions::default(),
+    );
+    assert_eq!(
+        relaxed.len(),
+        1,
+        "pure-Hangul query must produce only rung-2 OR and no rung-3 prefix plan: {:?}",
+        relaxed.iter().map(|plan| &plan.params).collect::<Vec<_>>()
+    );
+
+    let mixed_compilation = compile_query("회의에서? project", reference_date());
+    let mixed_req = SearchRequest {
+        query: "회의에서? project".into(),
+        relax: true,
+        ..SearchRequest::default()
+    };
+    let mixed_relaxed = crate::ladder::relaxed_candidate_plans(
+        &mixed_compilation,
+        &mixed_req,
+        reference_date(),
+        crate::execute::PlanOptions::default(),
+    );
+    assert_eq!(
+        mixed_relaxed.len(),
+        2,
+        "mixed Hangul+English query should produce rung-2 OR and rung-3 prefix: {:?}",
+        mixed_relaxed
+            .iter()
+            .map(|plan| &plan.params)
+            .collect::<Vec<_>>()
+    );
+    let rung3_params = &mixed_relaxed[1].params;
+    assert!(
+        rung3_params.iter().any(|p| p.contains("\"project\"*")),
+        "rung 3 should prefix the English atom: {rung3_params:?}"
+    );
+    assert!(
+        rung3_params.iter().all(|p| !p.contains("\"회의에서?\"*")),
+        "rung 3 must not prefix Hangul atoms: {rung3_params:?}"
+    );
+
+    // Downgrade state to revision=1 read-only: Japanese search degrades visibly
+    // while Korean and English stay undegraded.
+    drop(owner);
+    let conn = Connection::open(db_path(&root)).unwrap();
+    conn.execute("UPDATE word_search_state SET revision=1 WHERE id=1", [])
+        .unwrap();
+    drop(conn);
+
+    let mut ro_owner = open_owner_index(&root, OwnerBoundary).unwrap();
+    let ja_v1 = ro_owner
+        .search(
+            &SearchRequest {
+                query: "ミーティング".into(),
+                ..SearchRequest::default()
+            },
+            reference_date(),
+        )
+        .unwrap();
+    assert!(matches!(ja_v1.degraded, Some(IndexDegraded::Unknown)));
+    let ko_v1 = ro_owner
+        .search(
+            &SearchRequest {
+                query: "서울 출장".into(),
+                ..SearchRequest::default()
+            },
+            reference_date(),
+        )
+        .unwrap();
+    assert!(ko_v1.degraded.is_none());
+    assert_eq!(ko_v1.results.len(), 1);
+    drop(ro_owner);
+
+    scan_journal(&root, false).expect("upgrade revision 1 to current");
+    let mut upgraded = open_owner_index(&root, OwnerBoundary).unwrap();
+    let ja_v2 = upgraded
+        .search(
+            &SearchRequest {
+                query: "ミーティング".into(),
+                ..SearchRequest::default()
+            },
+            reference_date(),
+        )
+        .unwrap();
+    assert!(ja_v2.degraded.is_none());
+    assert_eq!(ja_v2.results.len(), 1);
+    drop(upgraded);
+    fs::remove_dir_all(root).unwrap();
+}

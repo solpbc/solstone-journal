@@ -57,7 +57,10 @@ pub(super) fn compile_expression(text: &str) -> Option<String> {
             Some((plain, grouped)) => {
                 output.push_str(&format!("(\"{plain}\" OR \"{grouped}\")"));
             }
-            None => output.push_str(&quote_atom(atom)),
+            None => match korean_atom_expression(atom) {
+                Some(expr) => output.push_str(&expr),
+                None => output.push_str(&quote_atom(atom)),
+            },
         }
         previous_was_term = true;
         has_term = true;
@@ -272,4 +275,196 @@ fn quote_atom(atom: &Atom) -> String {
         (atom.text.as_str(), "")
     };
     format!("\"{}\"{suffix}", body.replace('"', "\"\""))
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum BatchimRule {
+    Any,
+    AnyBatchim,
+    ClosedNotRieul,
+    OpenOrRieul,
+    OpenOnly,
+}
+
+impl BatchimRule {
+    fn matches(self, last_syllable: char) -> bool {
+        let Some(jong) = hangul_jongseong(last_syllable) else {
+            return false;
+        };
+        match self {
+            Self::Any => true,
+            Self::AnyBatchim => jong != 0,
+            Self::ClosedNotRieul => jong != 0 && jong != 8,
+            Self::OpenOrRieul => jong == 0 || jong == 8,
+            Self::OpenOnly => jong == 0,
+        }
+    }
+}
+
+fn is_hangul_syllable(ch: char) -> bool {
+    matches!(ch, '\u{AC00}'..='\u{D7A3}')
+}
+
+fn hangul_jongseong(ch: char) -> Option<u32> {
+    is_hangul_syllable(ch).then(|| (u32::from(ch) - 0xAC00) % 28)
+}
+
+// Ordered longest-first by character count; zero duplicates.
+const KOREAN_PARTICLES: &[(&str, BatchimRule)] = &[
+    // 4 syllables
+    ("으로부터", BatchimRule::ClosedNotRieul),
+    // 3 syllables
+    ("에서는", BatchimRule::Any),
+    ("에서도", BatchimRule::Any),
+    ("에게서", BatchimRule::Any),
+    ("한테서", BatchimRule::Any),
+    ("까지는", BatchimRule::Any),
+    ("님께서", BatchimRule::Any),
+    ("입니다", BatchimRule::Any),
+    ("들에게", BatchimRule::Any),
+    ("으로는", BatchimRule::ClosedNotRieul),
+    ("으로도", BatchimRule::ClosedNotRieul),
+    ("이에요", BatchimRule::AnyBatchim),
+    ("이었다", BatchimRule::AnyBatchim),
+    ("이라도", BatchimRule::AnyBatchim),
+    ("이라고", BatchimRule::AnyBatchim),
+    ("로부터", BatchimRule::OpenOrRieul),
+    // 2 syllables
+    ("들이", BatchimRule::Any),
+    ("들을", BatchimRule::Any),
+    ("들은", BatchimRule::Any),
+    ("들의", BatchimRule::Any),
+    ("님이", BatchimRule::Any),
+    ("님은", BatchimRule::Any),
+    ("님께", BatchimRule::Any),
+    ("님의", BatchimRule::Any),
+    ("님을", BatchimRule::Any),
+    ("님과", BatchimRule::Any),
+    ("씨가", BatchimRule::Any),
+    ("씨는", BatchimRule::Any),
+    ("씨의", BatchimRule::Any),
+    ("씨를", BatchimRule::Any),
+    ("씨와", BatchimRule::Any),
+    ("에서", BatchimRule::Any),
+    ("에게", BatchimRule::Any),
+    ("한테", BatchimRule::Any),
+    ("께서", BatchimRule::Any),
+    ("부터", BatchimRule::Any),
+    ("까지", BatchimRule::Any),
+    ("에는", BatchimRule::Any),
+    ("에도", BatchimRule::Any),
+    ("하고", BatchimRule::Any),
+    ("처럼", BatchimRule::Any),
+    ("보다", BatchimRule::Any),
+    ("마다", BatchimRule::Any),
+    ("조차", BatchimRule::Any),
+    ("마저", BatchimRule::Any),
+    ("밖에", BatchimRule::Any),
+    ("이다", BatchimRule::Any),
+    ("으로", BatchimRule::ClosedNotRieul),
+    ("과의", BatchimRule::AnyBatchim),
+    ("과는", BatchimRule::AnyBatchim),
+    ("이나", BatchimRule::AnyBatchim),
+    ("이랑", BatchimRule::AnyBatchim),
+    ("이란", BatchimRule::AnyBatchim),
+    ("이든", BatchimRule::AnyBatchim),
+    ("이며", BatchimRule::AnyBatchim),
+    ("이고", BatchimRule::AnyBatchim),
+    ("로는", BatchimRule::OpenOrRieul),
+    ("로도", BatchimRule::OpenOrRieul),
+    ("와의", BatchimRule::OpenOnly),
+    ("와는", BatchimRule::OpenOnly),
+    ("라도", BatchimRule::OpenOnly),
+    ("라고", BatchimRule::OpenOnly),
+    ("예요", BatchimRule::OpenOnly),
+    ("였다", BatchimRule::OpenOnly),
+    // 1 syllable
+    ("의", BatchimRule::Any),
+    ("에", BatchimRule::Any),
+    ("도", BatchimRule::Any),
+    ("만", BatchimRule::Any),
+    ("께", BatchimRule::Any),
+    ("님", BatchimRule::Any),
+    ("씨", BatchimRule::Any),
+    ("은", BatchimRule::AnyBatchim),
+    ("이", BatchimRule::AnyBatchim),
+    ("을", BatchimRule::AnyBatchim),
+    ("과", BatchimRule::AnyBatchim),
+    ("로", BatchimRule::OpenOrRieul),
+    ("는", BatchimRule::OpenOnly),
+    ("가", BatchimRule::OpenOnly),
+    ("를", BatchimRule::OpenOnly),
+    ("와", BatchimRule::OpenOnly),
+    ("나", BatchimRule::OpenOnly),
+    ("랑", BatchimRule::OpenOnly),
+    ("란", BatchimRule::OpenOnly),
+];
+
+/// Return the trimmed pure-Hangul syllable core of an atom, if the entire
+/// alphanumeric content consists of precomposed Hangul syllables.
+pub(crate) fn korean_atom_core(text: &str) -> Option<&str> {
+    let core = text.trim_matches(|c: char| !c.is_alphanumeric());
+    (!core.is_empty() && core.chars().all(is_hangul_syllable)).then_some(core)
+}
+
+fn strip_korean_particle(core: &str) -> &str {
+    for &(particle, rule) in KOREAN_PARTICLES {
+        let Some(stem) = core.strip_suffix(particle) else {
+            continue;
+        };
+        if stem.chars().count() < 2 {
+            continue;
+        }
+        let Some(last) = stem.chars().last() else {
+            continue;
+        };
+        if rule.matches(last) {
+            return stem;
+        }
+        // Never split `으-` off a rejected `ClosedNotRieul` particle into a
+        // dangling `'으'` via `OpenOrRieul` (`로`). Other failed rules still
+        // fall through so genuine outer particles strip (e.g. `피부과의` -> `피부과`).
+        if rule == BatchimRule::ClosedNotRieul {
+            return core;
+        }
+    }
+    core
+}
+
+fn korean_atom_expression(atom: &Atom) -> Option<String> {
+    if atom.quoted || atom.text.ends_with('*') {
+        return None;
+    }
+    let core = korean_atom_core(&atom.text)?;
+    let stem = strip_korean_particle(core);
+    let stem_chars = stem.chars().count();
+    if stem_chars >= 2 {
+        return Some(format!("\"{stem}\"*"));
+    }
+    let syllable = stem.chars().next()?;
+    let mut forms = Vec::new();
+    forms.push(format!("\"{stem}\""));
+    for &(particle, rule) in KOREAN_PARTICLES {
+        if rule.matches(syllable) {
+            forms.push(format!("\"{stem}{particle}\""));
+        }
+    }
+    Some(format!("({})", forms.join(" OR ")))
+}
+
+/// Highlight stem for an unquoted, non-prefix pure-Hangul search term.
+pub fn korean_highlight_stem(term: &str) -> Option<&str> {
+    let core = korean_atom_core(term)?;
+    Some(strip_korean_particle(core))
+}
+
+/// Whether `suffix` is a valid Korean particle for `stem` (used to highlight
+/// 1-syllable Korean terms without matching unrelated longer words).
+pub fn korean_particle_matches(stem: &str, suffix: &str) -> bool {
+    let Some(last) = stem.chars().last() else {
+        return false;
+    };
+    KOREAN_PARTICLES
+        .iter()
+        .any(|&(particle, rule)| particle == suffix && rule.matches(last))
 }

@@ -36,7 +36,7 @@ repo = adapter.parents[1]
 shutil.copyfile(repo / 'contracts/journal-web-host/v1.json', adapter / 'Resources/JournalWebHost.json')
 shutil.copyfile(repo / 'core/distribution/licenses/fireredvad/LICENSE', notices / 'FireRedVAD-LICENSE.txt')
 shutil.copyfile(repo / 'core/distribution/model-notices.md', notices / 'NOTICE.md')
-for source, name in package_mobile_media.SOUND_TAG_NOTICES:
+for source, name in (*package_mobile_media.SOUND_TAG_NOTICES, *package_mobile_media.WORD_SEARCH_NOTICES):
     shutil.copyfile(repo / source, notices / name)
 if directory := os.environ.get('AUDIO_MODELS_DIR'):
     ced = package_mobile_media.verify_sound_tag_model(repo, directory)

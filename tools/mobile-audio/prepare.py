@@ -14,7 +14,7 @@ import tempfile
 import urllib.request
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'scripts'))
-from package_mobile_media import sound_tag_pin, verify_sound_tag_model, SOUND_TAG_NOTICES
+from package_mobile_media import sound_tag_pin, verify_sound_tag_model, SOUND_TAG_NOTICES, WORD_SEARCH_NOTICES
 
 
 def digest(path):
@@ -295,7 +295,8 @@ def main():
     notices.mkdir(exist_ok=True)
     for source, name in ((repo / 'core/distribution/licenses/fireredvad/LICENSE', 'FireRedVAD-LICENSE.txt'),
                          (repo / 'core/distribution/model-notices.md', 'NOTICE.md'),
-                         *((repo / source, name) for source, name in SOUND_TAG_NOTICES)):
+                         *((repo / source, name) for source, name in SOUND_TAG_NOTICES),
+                         *((repo / source, name) for source, name in WORD_SEARCH_NOTICES)):
         stage_copy(source, notices / name)
     result = {'schema': 'mobile-audio-inputs/v1', 'native': records,
               'verified_native_sources': {name: current_pins[name] for name in

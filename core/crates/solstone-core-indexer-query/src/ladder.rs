@@ -67,6 +67,7 @@ pub(super) fn relaxed_candidate_plans(
             word.chars().count() >= MIN_PREFIX_CHARS
                 && !word.ends_with('*')
                 && !solstone_core_indexer_store::word_search::uses_word_search(word)
+                && crate::atomize::korean_atom_core(word).is_none()
         })
         .map(|word| format!("{word}*"))
         .collect();

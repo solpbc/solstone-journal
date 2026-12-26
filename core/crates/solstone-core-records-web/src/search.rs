@@ -1929,8 +1929,13 @@ fn match_spans(text: &str, query: &str) -> Vec<(usize, usize)> {
     let lower = text.to_ascii_lowercase();
     let mut matches = Vec::new();
     for term in highlight_terms(query) {
-        if term.len() >= 2 {
-            matches.extend(term_spans(&lower, &term.to_ascii_lowercase()));
+        if term.text.len() >= 2 {
+            matches.extend(term_spans(
+                &lower,
+                &term.text.to_ascii_lowercase(),
+                term.quoted,
+                term.explicit_prefix,
+            ));
         }
     }
     matches.sort_unstable();
@@ -1977,24 +1982,57 @@ fn excerpt_around(text: &str, spans: &[(usize, usize)]) -> String {
     }
 }
 
+#[derive(Debug, PartialEq, Eq)]
+struct HighlightTerm {
+    text: String,
+    quoted: bool,
+    explicit_prefix: bool,
+}
+
 /// Where one searched word or phrase shows in the text, as whole words.
 ///
 /// Search matches words, so a short word found inside a longer one is not why
 /// the entry is here. Its last resort does match the start of a word, so when
 /// no whole word shows, a term long enough for that marks the words it starts.
-/// Text that search splits into words itself, such as Chinese or Thai, keeps
-/// every occurrence.
-fn term_spans(text: &str, term: &str) -> Vec<(usize, usize)> {
+/// Text that search splits into words itself, such as Chinese, Japanese, or Thai,
+/// keeps every occurrence; unquoted Korean terms match particle-bearing forms.
+fn term_spans(text: &str, term: &str, quoted: bool, explicit_prefix: bool) -> Vec<(usize, usize)> {
     const MIN_START_CHARS: usize = 4;
+    let joins = |inner: Option<char>, outer: Option<char>| {
+        inner.is_some_and(char::is_alphanumeric) && outer.is_some_and(char::is_alphanumeric)
+    };
+    if !quoted
+        && !explicit_prefix
+        && let Some(stem) = solstone_core_indexer_query::korean_highlight_stem(term)
+    {
+        let starts: Vec<(usize, usize)> = text
+            .match_indices(stem)
+            .map(|(start, _)| (start, start + stem.len()))
+            .filter(|&(start, _)| !joins(stem.chars().next(), text[..start].chars().next_back()))
+            .collect();
+        if stem.chars().count() >= 2 {
+            return starts;
+        }
+        return starts
+            .into_iter()
+            .filter(|&(_, end)| {
+                let tail = &text[end..];
+                let token_end = tail
+                    .char_indices()
+                    .find(|&(_, ch)| !ch.is_alphanumeric())
+                    .map_or(tail.len(), |(offset, _)| offset);
+                let suffix = &tail[..token_end];
+                suffix.is_empty()
+                    || solstone_core_indexer_query::korean_particle_matches(stem, suffix)
+            })
+            .collect();
+    }
     let spans = text
         .match_indices(term)
         .map(|(start, _)| (start, start + term.len()));
     if solstone_core_indexer_query::uses_word_search(term) {
         return spans.collect();
     }
-    let joins = |inner: Option<char>, outer: Option<char>| {
-        inner.is_some_and(char::is_alphanumeric) && outer.is_some_and(char::is_alphanumeric)
-    };
     let starts: Vec<(usize, usize)> = spans
         .filter(|&(start, _)| !joins(term.chars().next(), text[..start].chars().next_back()))
         .collect();
@@ -2003,7 +2041,7 @@ fn term_spans(text: &str, term: &str) -> Vec<(usize, usize)> {
         .copied()
         .filter(|&(_, end)| !joins(term.chars().next_back(), text[end..].chars().next()))
         .collect();
-    if whole.is_empty() && term.chars().count() >= MIN_START_CHARS {
+    if !quoted && whole.is_empty() && (explicit_prefix || term.chars().count() >= MIN_START_CHARS) {
         starts
     } else {
         whole
@@ -2020,7 +2058,7 @@ fn term_spans(text: &str, term: &str) -> Vec<(usize, usize)> {
 /// (e.g. "burn" inside "vpe:burn") and reads as a phrase search that silently fell back
 /// to separate words. A quoted span here stays one highlight unit — the excerpt only
 /// bolds it where the literal phrase actually appears, matching what was searched.
-fn highlight_terms(query: &str) -> Vec<String> {
+fn highlight_terms(query: &str) -> Vec<HighlightTerm> {
     let mut terms = Vec::new();
     let mut cursor = 0;
     while cursor < query.len() {
@@ -2040,7 +2078,11 @@ fn highlight_terms(query: &str) -> Vec<String> {
                 .map_or(query.len(), |offset| start + offset);
             let phrase = query[start..end].trim();
             if !phrase.is_empty() {
-                terms.push(phrase.to_owned());
+                terms.push(HighlightTerm {
+                    text: phrase.to_owned(),
+                    quoted: true,
+                    explicit_prefix: false,
+                });
             }
             cursor = if end == query.len() { end } else { end + 1 };
             continue;
@@ -2048,10 +2090,15 @@ fn highlight_terms(query: &str) -> Vec<String> {
         let end = query[cursor..]
             .find(char::is_whitespace)
             .map_or(query.len(), |offset| cursor + offset);
-        let word =
-            query[cursor..end].trim_matches(|character| character == '"' || character == '*');
+        let raw = &query[cursor..end];
+        let explicit_prefix = raw.ends_with('*');
+        let word = raw.trim_matches(|character| character == '"' || character == '*');
         if !word.is_empty() && !matches!(word.to_ascii_uppercase().as_str(), "AND" | "OR" | "NOT") {
-            terms.push(word.to_owned());
+            terms.push(HighlightTerm {
+                text: word.to_owned(),
+                quoted: false,
+                explicit_prefix,
+            });
         }
         cursor = end;
     }
@@ -2535,7 +2582,11 @@ mod highlight_phrase_tests {
     fn highlight_terms_keeps_a_quoted_phrase_as_one_unit() {
         assert_eq!(
             highlight_terms("\"release burn\""),
-            vec!["release burn".to_string()]
+            vec![HighlightTerm {
+                text: "release burn".to_string(),
+                quoted: true,
+                explicit_prefix: false,
+            }]
         );
     }
 
@@ -2543,7 +2594,18 @@ mod highlight_phrase_tests {
     fn highlight_terms_splits_unquoted_words_independently() {
         assert_eq!(
             highlight_terms("release burn"),
-            vec!["release".to_string(), "burn".to_string()]
+            vec![
+                HighlightTerm {
+                    text: "release".to_string(),
+                    quoted: false,
+                    explicit_prefix: false,
+                },
+                HighlightTerm {
+                    text: "burn".to_string(),
+                    quoted: false,
+                    explicit_prefix: false,
+                },
+            ]
         );
     }
 
@@ -2551,7 +2613,18 @@ mod highlight_phrase_tests {
     fn highlight_terms_mixes_a_phrase_with_a_bare_word() {
         assert_eq!(
             highlight_terms("\"release burn\" garden"),
-            vec!["release burn".to_string(), "garden".to_string()]
+            vec![
+                HighlightTerm {
+                    text: "release burn".to_string(),
+                    quoted: true,
+                    explicit_prefix: false,
+                },
+                HighlightTerm {
+                    text: "garden".to_string(),
+                    quoted: false,
+                    explicit_prefix: false,
+                },
+            ]
         );
     }
 
@@ -2559,7 +2632,77 @@ mod highlight_phrase_tests {
     fn highlight_terms_drops_bare_boolean_operators_and_star_wildcards() {
         assert_eq!(
             highlight_terms("release AND burn*"),
-            vec!["release".to_string(), "burn".to_string()]
+            vec![
+                HighlightTerm {
+                    text: "release".to_string(),
+                    quoted: false,
+                    explicit_prefix: false,
+                },
+                HighlightTerm {
+                    text: "burn".to_string(),
+                    quoted: false,
+                    explicit_prefix: true,
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn highlight_marks_japanese_kana_and_korean_particles_without_false_prefix_matches() {
+        let ja = highlight(
+            "プロジェクトの進捗を確認するミーティングを設定しました。",
+            "ミーティング",
+        );
+        assert!(ja.contains("<strong>ミーティング</strong>"), "{ja}");
+
+        // Quoted unspaced CJK queries keep highlighting exact matches touching adjacent characters.
+        let ja_quoted_kana = highlight(
+            "プロジェクトの進捗を確認するミーティングを設定しました。",
+            "\"ミーティング\"",
+        );
+        assert!(
+            ja_quoted_kana.contains("<strong>ミーティング</strong>"),
+            "{ja_quoted_kana}"
+        );
+        let ja_quoted_kanji = highlight("会議室の予約を田中さんに頼んだ。", "\"会議室\"");
+        assert!(
+            ja_quoted_kanji.contains("<strong>会議室</strong>"),
+            "{ja_quoted_kanji}"
+        );
+        let zh_quoted = highlight("今天的会议讨论了预算。", "\"预算\"");
+        assert!(zh_quoted.contains("<strong>预算</strong>"), "{zh_quoted}");
+
+        let ko_stem = highlight("회의를 마쳤다", "회의");
+        assert!(ko_stem.contains("<strong>회의</strong>를"), "{ko_stem}");
+
+        let ko_punct = highlight("회의가 길어졌다", "회의에서?");
+        assert!(ko_punct.contains("<strong>회의</strong>가"), "{ko_punct}");
+
+        for hit_text in ["차를.", "(차를) 맡겼다"] {
+            let highlighted = highlight(hit_text, "차");
+            assert!(
+                highlighted.contains("<strong>차</strong>를"),
+                "{hit_text} -> {highlighted}"
+            );
+        }
+        let ko_false_one = highlight("차이가 크지 않다", "차");
+        assert!(!ko_false_one.contains("<strong>"), "{ko_false_one}");
+
+        // Quoted 4-char Korean term stays exact and does not prefix-highlight longer forms.
+        let ko_quoted = highlight("회의에서는 길어졌다", "\"회의에서\"");
+        assert!(!ko_quoted.contains("<strong>"), "{ko_quoted}");
+
+        // Explicit prefix keeps its written stem without particle stripping, and still
+        // highlights short explicit prefixes (< MIN_START_CHARS) when the written stem matches.
+        let ko_explicit_prefix = highlight("회의가 길어졌다", "회의에서*");
+        assert!(
+            !ko_explicit_prefix.contains("<strong>"),
+            "{ko_explicit_prefix}"
+        );
+        let ko_short_explicit_prefix = highlight("회의를 마쳤다", "회의*");
+        assert!(
+            ko_short_explicit_prefix.contains("<strong>회의</strong>를"),
+            "{ko_short_explicit_prefix}"
         );
     }
 

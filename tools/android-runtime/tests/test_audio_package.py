@@ -10,7 +10,7 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from audio_package import audio_package, verify_audio_archive
-from package_mobile_media import SOUND_TAG_NOTICES
+from package_mobile_media import SOUND_TAG_NOTICES, WORD_SEARCH_NOTICES
 
 
 class PackageUpgrade(unittest.TestCase):
@@ -47,7 +47,7 @@ class PackageUpgrade(unittest.TestCase):
             license.write_bytes(b'unchanged license')
             notice = root / 'core/distribution/model-notices.md'
             notice.write_bytes(b'old aggregate notice')
-            for relative, _ in SOUND_TAG_NOTICES:
+            for relative, _ in (*SOUND_TAG_NOTICES, *WORD_SEARCH_NOTICES):
                 target = root / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(relative.encode())
@@ -61,6 +61,17 @@ class PackageUpgrade(unittest.TestCase):
             self.assertEqual(before['notices'][0], after['notices'][0])
             paths = dict((target, source) for source, target in members)
             self.assertEqual(paths['assets/audio-models/notices/' + new_notice['name']].read_bytes(), b'new aggregate notice')
+            expected_word_search = {}
+            for relative, notice_name in WORD_SEARCH_NOTICES:
+                payload = relative.encode()
+                digest = hashlib.sha256(payload).hexdigest()
+                notice_path = Path(notice_name)
+                hashed_name = f'{notice_path.stem}-{digest}{notice_path.suffix}'
+                pin = next((p for p in after['notices'] if p['name'] == hashed_name), None)
+                self.assertIsNotNone(pin, f'missing {hashed_name} notice in manifest')
+                member_path = 'assets/audio-models/notices/' + hashed_name
+                self.assertEqual(paths[member_path].read_bytes(), payload)
+                expected_word_search[member_path] = payload
             original_ced = ced.read_bytes()
             ced_name = 'assets/audio-models/' + ced.name
             for mode in ['valid', 'changed', 'duplicate']:
@@ -77,6 +88,8 @@ class PackageUpgrade(unittest.TestCase):
                 with zipfile.ZipFile(archive) as packaged:
                     if mode == 'valid':
                         verify_audio_archive(packaged, after)
+                        for member_path, payload in expected_word_search.items():
+                            self.assertEqual(packaged.read(member_path), payload)
                     else:
                         with self.assertRaises(ValueError): verify_audio_archive(packaged, after)
             model.write_bytes(b'conflicting model bytes')

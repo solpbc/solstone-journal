@@ -8,7 +8,7 @@ import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / 'scripts'))
-from package_mobile_media import sound_tag_pin, SOUND_TAG_NOTICES
+from package_mobile_media import sound_tag_pin, SOUND_TAG_NOTICES, WORD_SEARCH_NOTICES
 
 
 def audio_package(repo, model, catalog, sound_tag_model=None):
@@ -30,7 +30,7 @@ def audio_package(repo, model, catalog, sound_tag_model=None):
             raise ValueError('one consuming runtime pin required: ' + constant)
         sources.append((repo / 'core/models/assets' / name, name, hashes[0], None, 'models'))
     for source, name in [('core/distribution/licenses/fireredvad/LICENSE', 'FireRedVAD-LICENSE.txt'),
-                         ('core/distribution/model-notices.md', 'NOTICE.md'), *SOUND_TAG_NOTICES]:
+                         ('core/distribution/model-notices.md', 'NOTICE.md'), *SOUND_TAG_NOTICES, *WORD_SEARCH_NOTICES]:
         sources.append((repo / source, name, None, None, 'notices'))
     manifest = {'models': [], 'notices': []}
     members = []

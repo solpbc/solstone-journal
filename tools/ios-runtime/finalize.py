@@ -364,6 +364,8 @@ def main() -> int:
     validate_host_identity(app, args.bundle_identifier)
     sound_tag = None
     audio_source = ROOT / "tools/ios-runtime/Resources/AudioModels"
+    package_mobile_media.verify_word_search_notices(ROOT, audio_source)
+    package_mobile_media.verify_word_search_notices(ROOT, app / "AudioModels")
     if owner or any(audio_source.glob("*.gguf")):
         sound_tag = package_mobile_media.verify_sound_tag_resources(ROOT, audio_source)
         package_mobile_media.verify_sound_tag_resources(ROOT, app / "AudioModels")
@@ -553,6 +555,7 @@ def main() -> int:
             "signed_image_sha256": signed_qwen_sha256, "image": QWEN_APP_IMAGE,
             "manifest": QWEN_MANIFEST,
         }, indent=2) + "\n")
+    package_mobile_media.verify_word_search_notices(ROOT, app / "AudioModels")
     if sound_tag:
         package_mobile_media.verify_sound_tag_resources(ROOT, app / "AudioModels")
         (args.build_root / "sound-tag-model-package-receipt.json").write_text(json.dumps({

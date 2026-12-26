@@ -17,7 +17,7 @@ use crate::{StoreError, db::admit_scan_journal};
 mod baked;
 
 /// Revision of the separate word projection, independent of the base index.
-pub const REVISION: i64 = 1;
+pub const REVISION: i64 = 2;
 
 /// The base shadow-table triggers disappear when an older binary rebuilds FTS.
 pub const TRACKING_TRIGGERS: &str = "SELECT count(*)=4 FROM sqlite_schema WHERE type='trigger'
@@ -30,8 +30,21 @@ const WORD_PREFIX: char = '\u{e000}';
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Script {
     Han,
+    Kana,
     Thai,
     Myanmar,
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum HanMode {
+    Jieba,
+    Icu,
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum RunKind {
+    Jieba,
+    Icu,
 }
 
 // The same ranges gate both the Rust projection and the older-writer queue.
@@ -42,6 +55,11 @@ const SCRIPT_RANGES: &[(Script, char, char)] = &[
     (Script::Myanmar, '\u{aa60}', '\u{aa7f}'),
     (Script::Myanmar, '\u{116d0}', '\u{116ff}'),
     (Script::Han, '\u{3005}', '\u{3007}'),
+    (Script::Kana, '\u{3041}', '\u{309f}'),
+    (Script::Kana, '\u{30a1}', '\u{30fa}'),
+    (Script::Kana, '\u{30fc}', '\u{30ff}'),
+    (Script::Kana, '\u{31f0}', '\u{31ff}'),
+    (Script::Kana, '\u{ff66}', '\u{ff9f}'),
     (Script::Han, '\u{3400}', '\u{4dbf}'),
     (Script::Han, '\u{4e00}', '\u{9fff}'),
     (Script::Han, '\u{f900}', '\u{faff}'),
@@ -55,6 +73,23 @@ fn script(character: char) -> Option<Script> {
         .iter()
         .find(|&&(_, start, end)| (start..=end).contains(&character))
         .map(|&(script, _, _)| script)
+}
+
+fn has_script(text: &str, target: Script) -> bool {
+    !text.is_ascii()
+        && text
+            .chars()
+            .any(|character| script(character) == Some(target))
+}
+
+fn run_kind(character: char, han_mode: HanMode) -> Option<RunKind> {
+    match script(character)? {
+        Script::Han => Some(match han_mode {
+            HanMode::Jieba => RunKind::Jieba,
+            HanMode::Icu => RunKind::Icu,
+        }),
+        Script::Kana | Script::Thai | Script::Myanmar => Some(RunKind::Icu),
+    }
 }
 
 /// Whether text can use the additional postings. The ordinary path remains cheap.
@@ -115,7 +150,7 @@ impl Projection {
     }
 }
 
-fn project(text: &str) -> Projection {
+fn project_with_mode(text: &str, han_mode: HanMode) -> Projection {
     static JIEBA: LazyLock<jieba_rs::Jieba> = LazyLock::new(|| {
         // Jieba 0.10.4's default dictionary, with a pure-Rust decoder.
         let compressed = &include_bytes!("word_search/data/jieba-dict.txt.gz")[..];
@@ -123,9 +158,9 @@ fn project(text: &str) -> Projection {
         jieba_rs::Jieba::with_dict(&mut std::io::BufReader::new(decoder))
             .expect("valid bundled Jieba dictionary")
     });
-    static SEA_SEGMENTER: LazyLock<WordSegmenter> = LazyLock::new(|| {
-        WordSegmenter::try_new_lstm_unstable(&baked::Provider, WordBreakOptions::default())
-            .expect("compiled Southeast Asian word segmenter data")
+    static AUTO_SEGMENTER: LazyLock<WordSegmenter> = LazyLock::new(|| {
+        WordSegmenter::try_new_auto_unstable(&baked::Provider, WordBreakOptions::default())
+            .expect("compiled Southeast Asian and CJ word segmenter data")
     });
     let mut result = Projection {
         text: String::with_capacity(text.len()),
@@ -134,23 +169,23 @@ fn project(text: &str) -> Projection {
     let mut cursor = 0;
     while cursor < text.len() {
         let rest = &text[cursor..];
-        let current = rest.chars().next().and_then(script);
+        let current = rest.chars().next().and_then(|ch| run_kind(ch, han_mode));
         let end = rest
             .char_indices()
-            .find(|&(_, ch)| script(ch) != current)
+            .find(|&(_, ch)| run_kind(ch, han_mode) != current)
             .map_or(text.len(), |(offset, _)| cursor + offset);
         let run = &text[cursor..end];
         match current {
             None => result.push_literal(run),
-            Some(Script::Han) => {
+            Some(RunKind::Jieba) => {
                 let mut start = cursor;
                 for token in JIEBA.cut(run, true) {
                     result.push_word(token.word, start);
                     start += token.word.len();
                 }
             }
-            Some(Script::Thai | Script::Myanmar) => {
-                let mut boundaries = SEA_SEGMENTER.as_borrowed().segment_str(run);
+            Some(RunKind::Icu) => {
+                let mut boundaries = AUTO_SEGMENTER.as_borrowed().segment_str(run);
                 let mut start = boundaries.next().unwrap_or_default();
                 while let Some(end) = boundaries.next() {
                     let word = &run[start..end];
@@ -168,9 +203,112 @@ fn project(text: &str) -> Projection {
     result
 }
 
+fn project(text: &str) -> Projection {
+    let han_mode = if has_script(text, Script::Kana) {
+        HanMode::Icu
+    } else {
+        HanMode::Jieba
+    };
+    project_with_mode(text, han_mode)
+}
+
 /// Transform compiled FTS operands and keep syntax and other scripts intact.
+///
+/// Kana-bearing quoted phrases project with ICU4X (`cjdict`). Kanji-only
+/// quoted phrases project with both Jieba (for Chinese chunks) and ICU4X
+/// (for Japanese chunks containing kana), emitting a parenthesized `OR`
+/// whenever the two segmentations differ so `NOT`/`AND`/`OR` precedence holds.
 pub fn project_expression(expression: &str) -> String {
-    project(expression).text
+    let bytes = expression.as_bytes();
+    let mut output = String::with_capacity(expression.len());
+    let mut cursor = 0;
+    let push_reserved_literal = |dst: &mut String, text: &str| {
+        if text.contains(WORD_PREFIX) {
+            dst.push_str(&text.replace(WORD_PREFIX, "   "));
+        } else {
+            dst.push_str(text);
+        }
+    };
+    let mut plain_start = 0;
+
+    while cursor < bytes.len() {
+        if bytes[cursor] != b'"' {
+            cursor += 1;
+            continue;
+        }
+        if plain_start < cursor {
+            let outside = &expression[plain_start..cursor];
+            if uses_word_search(outside) {
+                output.push_str(&project(outside).text);
+            } else {
+                push_reserved_literal(&mut output, outside);
+            }
+        }
+        let body_start = cursor + 1;
+        let mut scan = body_start;
+        let mut closed = false;
+        while scan < bytes.len() {
+            if bytes[scan] == b'"' {
+                if scan + 1 < bytes.len() && bytes[scan + 1] == b'"' {
+                    scan += 2;
+                    continue;
+                }
+                closed = true;
+                break;
+            }
+            scan += 1;
+        }
+        if !closed {
+            // Unclosed quote: fall back to projecting the remainder literally.
+            let rest = &expression[cursor..];
+            if uses_word_search(rest) {
+                output.push_str(&project(rest).text);
+            } else {
+                push_reserved_literal(&mut output, rest);
+            }
+            return output;
+        }
+        let body = &expression[body_start..scan];
+        let mut next = scan + 1;
+        let star = if next < bytes.len() && bytes[next] == b'*' {
+            next += 1;
+            "*"
+        } else {
+            ""
+        };
+        if has_script(body, Script::Kana) {
+            let projected = project_with_mode(body, HanMode::Icu).text;
+            let _ = write!(output, "\"{projected}\"{star}");
+        } else if has_script(body, Script::Han) {
+            let jieba = project_with_mode(body, HanMode::Jieba).text;
+            let icu = project_with_mode(body, HanMode::Icu).text;
+            if jieba == icu {
+                let _ = write!(output, "\"{jieba}\"{star}");
+            } else {
+                let _ = write!(output, "(\"{jieba}\"{star} OR \"{icu}\"{star})");
+            }
+        } else if uses_word_search(body) {
+            let projected = project_with_mode(body, HanMode::Jieba).text;
+            let _ = write!(output, "\"{projected}\"{star}");
+        } else {
+            output.push('"');
+            push_reserved_literal(&mut output, body);
+            output.push('"');
+            output.push_str(star);
+        }
+        cursor = next;
+        plain_start = next;
+    }
+
+    if plain_start < bytes.len() {
+        let tail = &expression[plain_start..];
+        if uses_word_search(tail) {
+            output.push_str(&project(tail).text);
+        } else {
+            push_reserved_literal(&mut output, tail);
+        }
+    }
+    output
 }
 
 /// Map highlighted offsets in the projected text back to the stored text.
@@ -541,4 +679,228 @@ fn daily_word_scan_repairs_a_calendar_row_rewritten_by_an_older_writer() {
             uses_word_search(content).then(|| project(content).text)
         );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn japanese_kana_uses_icu_while_chinese_stays_on_jieba_and_not_precedence_holds() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    conn.execute_batch(
+        "CREATE VIRTUAL TABLE chunks USING fts5(content,path UNINDEXED,agent UNINDEXED);
+         CREATE TABLE chunk_sources(rowid INTEGER PRIMARY KEY, path TEXT, stream TEXT);
+         INSERT INTO chunks(rowid,content,path,agent) VALUES
+            (1,'会議室の予約を田中さんに頼んだ。','ja1.md','note'),
+            (2,'田中さんに電話した。','ja2.md','note'),
+            (3,'プロジェクトの進捗を確認するミーティングを設定しました。','ja3.md','note'),
+            (4,'東京都の補助金について調べた。','ja4.md','note'),
+            (5,'東京駅で山田太郎さんと待ち合わせ。','ja5.md','note'),
+            (6,'自転車で駅まで走った。','ja6.md','note'),
+            (7,'引っ越しの荷物を運んだ。','ja7.md','note'),
+            (8,'契約書にサインした。','ja8.md','note'),
+            (9,'今天的会议讨论了预算。','zh1.md','note'),
+            (10,'明天去东京开会。','zh2.md','note'),
+            (11,'我们需要确认项目进度。','zh3.md','note');
+         INSERT INTO chunk_sources SELECT rowid,path,'notes' FROM chunks;",
+    )
+    .unwrap();
+    ensure_schema(&conn, false).unwrap();
+    advance(&mut conn, &|| Ok(()), true);
+    assert!(complete(&conn).unwrap());
+
+    let query_expr = |expr: &str| -> Vec<i64> {
+        let projected = project_expression(expr);
+        conn.prepare("SELECT rowid FROM word_chunks WHERE word_chunks MATCH ? ORDER BY rowid")
+            .unwrap()
+            .query_map([projected], |row| row.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap()
+    };
+
+    for (q, expected) in [
+        ("\"会議\"", vec![1]),
+        ("\"会議室\"", vec![1]),
+        ("\"田中\"", vec![1, 2]),
+        ("\"田中さん\"", vec![1, 2]),
+        ("\"プロジェクト\"", vec![3]),
+        ("\"ミーティング\"", vec![3]),
+        ("\"東京\"", vec![4, 5]),
+        ("\"山田太郎\"", vec![5]),
+        ("\"山田\"", vec![5]),
+        ("\"引っ越し\"", vec![7]),
+        ("\"契約\"", vec![8]),
+        ("\"契約書\"", vec![8]),
+        ("\"田中\" AND \"会議室\"", vec![1]),
+        ("\"京都\"", vec![]),
+        ("\"車\"", vec![]),
+        ("\"会议\"", vec![9]),
+        ("\"预算\"", vec![9]),
+        ("\"东京\"", vec![10]),
+        ("\"开会\"", vec![10]),
+        ("\"项目\"", vec![11]),
+        ("\"进度\"", vec![11]),
+    ] {
+        assert_eq!(query_expr(q), expected, "query={q}");
+    }
+
+    // RHS-diverged NOT must parenthesize the diverged OR branch.
+    assert_eq!(query_expr("\"田中\" NOT \"会議室\""), vec![2]);
+
+    // Mixed Korean+Japanese, diverged prefix atoms, escaped quotes, and WORD_PREFIX reservation.
+    for (expr, required_fragments) in [
+        ("\"서울\"* AND \"東京\"", vec!["\"서울\"* AND "]),
+        (
+            "(\"책\" OR \"책은\") AND \"東京\"",
+            vec!["(\"책\" OR \"책은\") AND "],
+        ),
+        ("\"a\"\"b東京\"", vec!["\"a\"\"b"]),
+        ("\"会議室\"*", vec!["\"* OR \"", "\"*)"]),
+    ] {
+        let projected = project_expression(expr);
+        for fragment in required_fragments {
+            assert!(
+                projected.contains(fragment),
+                "projected {expr} missing {fragment}: {projected}"
+            );
+        }
+        let res = conn.prepare("SELECT rowid FROM word_chunks WHERE word_chunks MATCH ?");
+        assert!(res.is_ok(), "invalid FTS5 SQL for {expr}: {projected}");
+        let rows: rusqlite::Result<Vec<i64>> = res
+            .unwrap()
+            .query_map([&projected], |row| row.get(0))
+            .unwrap()
+            .collect();
+        assert!(rows.is_ok(), "FTS5 match failed for {expr}: {projected}");
+    }
+    let reserved = project_expression(&format!("\"foo{WORD_PREFIX}bar\" AND \"東京\""));
+    assert!(
+        reserved.starts_with("\"foo   bar\" AND "),
+        "WORD_PREFIX must be reserved in literal atoms: {reserved}"
+    );
+}
+
+#[cfg(test)]
+#[test]
+fn revision_one_index_reports_unavailable_read_only_and_upgrades_additively() {
+    use crate::generation::read_stamp;
+    let root = crate::test_support::reserve_temp_path("word-search-rev1-upgrade");
+    let conn = crate::db::open_index(&root).unwrap();
+    let original_generation = read_stamp(&conn).unwrap();
+    assert_eq!(original_generation.generation, Some(1));
+    assert_eq!(original_generation.user_version, 1);
+
+    // Seed a genuine revision=1 index: v1 triggers without Kana, stale Jieba
+    // posting for a Japanese row, and a kana-only row absent from word_chunks.
+    clear_schema(&conn).unwrap();
+    let v1_pattern = "*[\u{0e00}-\u{0e7f}\u{1000}-\u{109f}\u{a9e0}-\u{a9ff}\u{aa60}-\u{aa7f}\u{116d0}-\u{116ff}\u{3005}-\u{3007}\u{3400}-\u{4dbf}\u{4e00}-\u{9fff}\u{f900}-\u{faff}\u{20000}-\u{2ee5f}\u{2f800}-\u{2fa1f}\u{30000}-\u{3347f}]*";
+    conn.execute_batch(&format!(
+        "CREATE VIRTUAL TABLE word_chunks USING fts5(content);
+         CREATE TABLE word_search_pending(rowid INTEGER PRIMARY KEY);
+         CREATE TABLE word_search_state(id INTEGER PRIMARY KEY, revision INTEGER NOT NULL, cursor INTEGER);
+         CREATE TRIGGER word_source_insert AFTER INSERT ON chunk_sources BEGIN
+           DELETE FROM word_chunks WHERE rowid=new.rowid;
+           INSERT OR IGNORE INTO word_search_pending
+             SELECT new.rowid FROM chunks WHERE rowid=new.rowid
+               AND (content GLOB '{v1_pattern}' OR instr(content,char(0))>0);
+         END;
+         CREATE TRIGGER word_source_delete AFTER DELETE ON chunk_sources BEGIN
+           DELETE FROM word_chunks WHERE rowid=old.rowid;
+           DELETE FROM word_search_pending WHERE rowid=old.rowid;
+         END;
+         CREATE TRIGGER word_content_insert AFTER INSERT ON chunks_content
+         WHEN new.c0 GLOB '{v1_pattern}' OR instr(new.c0,char(0))>0 BEGIN
+           INSERT OR IGNORE INTO word_search_pending VALUES (new.id);
+         END;
+         CREATE TRIGGER word_content_delete AFTER DELETE ON chunks_content
+         WHEN EXISTS (SELECT 1 FROM word_chunks_docsize WHERE id=old.id) BEGIN
+           INSERT OR IGNORE INTO word_search_pending VALUES (old.id);
+         END;
+         INSERT INTO word_search_state VALUES (1, 1, NULL);"
+    ))
+    .unwrap();
+    let stale_jieba = project_with_mode("東京都の補助金について調べた。", HanMode::Jieba).text;
+    let zh_jieba = project_with_mode("今天的会议讨论了预算。", HanMode::Jieba).text;
+    conn.execute(
+        "INSERT INTO chunks(rowid,content,path,stream) VALUES
+            (1,'東京都の補助金について調べた。','ja.md','notes'),
+            (2,'ミーティングを設定しました','kana.md','notes'),
+            (3,'今天的会议讨论了预算。','zh.md','notes')",
+        [],
+    )
+    .unwrap();
+    conn.execute_batch(
+        "INSERT INTO chunk_sources(rowid,path,stream) SELECT rowid,path,stream FROM chunks;",
+    )
+    .unwrap();
+    conn.execute("DELETE FROM word_search_pending", []).unwrap();
+    conn.execute(
+        "INSERT INTO word_chunks(rowid,content) VALUES (1,?)",
+        [&stale_jieba],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO word_chunks(rowid,content) VALUES (3,?)",
+        [&zh_jieba],
+    )
+    .unwrap();
+    drop(conn);
+
+    // Read-only reader sees revision=1 as unavailable.
+    let ro = crate::db::open_index_reader(&root).unwrap();
+    assert!(!available(&ro).unwrap());
+    assert!(!complete(&ro).unwrap());
+    drop(ro);
+
+    // Next scan upgrades additively to current REVISION without bumping generation.
+    crate::scan::scan_journal(&root, false).unwrap();
+    let conn = crate::db::open_index_reader(&root).unwrap();
+    assert!(available(&conn).unwrap());
+    assert!(complete(&conn).unwrap());
+    let rev: i64 = conn
+        .query_row(
+            "SELECT revision FROM word_search_state WHERE id=1",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(rev, REVISION);
+    assert_eq!(read_stamp(&conn).unwrap(), original_generation);
+    let find = |q: &str| -> Vec<i64> {
+        conn.prepare("SELECT rowid FROM word_chunks WHERE word_chunks MATCH ? ORDER BY rowid")
+            .unwrap()
+            .query_map([project_expression(&format!("\"{q}\""))], |r| r.get(0))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap()
+    };
+    assert_eq!(find("東京"), vec![1]);
+    assert!(find("京都").is_empty());
+    assert_eq!(find("ミーティング"), vec![2]);
+    assert_eq!(find("预算"), vec![3]);
+    drop(conn);
+
+    // Confirm the upgraded triggers themselves admit fresh Kana-only writes
+    // (simulating an older writer inserting directly into chunks/chunk_sources).
+    let rw = Connection::open(root.join(crate::db::INDEX_DIR).join(crate::db::DB_NAME)).unwrap();
+    rw.execute(
+        "INSERT INTO chunks(rowid,content,path,stream) VALUES (99,'スプリントのふりかえり','ja_trigger.md','notes')",
+        [],
+    )
+    .unwrap();
+    rw.execute(
+        "INSERT INTO chunk_sources(rowid,path,stream) VALUES (99,'ja_trigger.md','notes')",
+        [],
+    )
+    .unwrap();
+    assert!(!complete(&rw).unwrap());
+    let pending: Vec<i64> = rw
+        .prepare("SELECT rowid FROM word_search_pending ORDER BY rowid")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<rusqlite::Result<_>>()
+        .unwrap();
+    assert_eq!(pending, vec![99]);
+    drop(rw);
+    std::fs::remove_dir_all(root).unwrap();
 }

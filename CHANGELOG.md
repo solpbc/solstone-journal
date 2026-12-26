@@ -14,6 +14,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- search now finds Japanese words written without spaces and Korean words with attached particles, whether you search for a bare word or one with a particle.
 - if your journal can't read part of a day's activities, deleting something from that day can now clear the summary and some moments of any experience from that day, shared or not. your journal can't tell whether they came from what you deleted, so some that didn't can go too. what you wrote yourself stays.
 - on the experiences view, what waits for your review in a share is no longer called new, since some of it was there before. after you delete something a shared experience was made from, the title, places and people that could have come from it are listed apart, with the reason.
 - moving between the suggestions view and most other views no longer loads the whole page again. the same goes for "show every agent" when you're looking at one agent's suggestions. if the full list can't be read, the one you had stays.

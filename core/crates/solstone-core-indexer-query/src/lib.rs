@@ -22,6 +22,7 @@ mod visual_stills;
 #[cfg(test)]
 mod test_support;
 
+pub use atomize::{korean_highlight_stem, korean_particle_matches};
 pub use compile::{CompileOutcome, QueryCompilation, compile_query};
 pub use edges::{
     DirectedCounts, EdgeAliases, EdgeEvidenceRequest, EdgeEvidenceResponse, EdgeFilters,
