@@ -452,6 +452,18 @@ Always send `stream`: two devices can have an entry of the same time. The glance
 that entry, shows the lines around what the link names, and links to exactly `href`. An
 entry that is gone says so and offers its day.
 
+**A person**, and anything else with a page in Entities, has one too
+(`static/person_preview.js`):
+
+```js
+<a data-look="person" data-look-name="…" aria-haspopup="dialog" href="/app/entities/#…">
+window.SolPersonPreview.open({ href, name, opener: button, signal: ctx.signal });
+```
+
+`name` is on it while it loads. It shows what the journal has written down about them:
+descriptions, other names, facets, how many notes and the last mention. A name that was
+merged or deleted has no page to go to, and it says that.
+
 **The return button** (`static/return.js`) is drawn by the shell above a view that was
 opened by a link from a task. A view never draws its own.
 

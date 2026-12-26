@@ -489,7 +489,7 @@ function journal(copy) {
 
 // ---- one page with entities in it
 
-function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
+function makePage(env, address = '/app/entities/', { answers, storage, place, looks } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -646,6 +646,16 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
   // The window is the context's global object in a browser; here the
   // contract's own names are copied across.
   ['SolStore', 'SolViews', 'solRouter'].forEach((name) => { window[name] = context.window[name] || context[name]; });
+  if (looks) {
+    load('glance.js');
+    window.SolGlance = context.window.SolGlance || context.SolGlance;
+    Object.assign(window.SolGlance.looks, looks);
+  }
+  // Coming back: the shell gives the view what it saved as it was left (places.js).
+  if (place) {
+    load('places.js');
+    window.solPlaces = { ...(context.window.solPlaces || context.solPlaces), arriving: () => place };
+  }
 
   const page = {
     env, window, doc, main, clock, calls, marks, notices, errors, entries, location, loads, store, context,
@@ -691,6 +701,8 @@ function makePage(env, address = '/app/entities/', { answers, storage } = {}) {
     startRouter() {
       window.solRouter.start('entities');
     },
+    // What the view gives the shell to keep, as the plain data the shell keeps it as.
+    saved: () => JSON.parse(JSON.stringify(window.SolViews.current().ctx.kept.save().state)),
     // Another view takes the page, as the router's move and place() do.
     leave(next = '/app/home/') {
       window.history.pushState({ solRoute: { id: 'r' + entries.length, owner: 'router' } }, '', next);
@@ -1151,6 +1163,24 @@ module.exports = async function entitiesContractCases(manifestDir) {
     assert.strictEqual(p.location.search, '');
     assert.strictEqual(listRows(p)[0].getAttribute('data-entity-id'), 'p0', 'the first page again');
     assert.strictEqual(p.loads.length, 0);
+  });
+
+  await test('a step through the history reads nothing until the journal has said it is still this one', async () => {
+    const p = await boot(env);
+    listRows(p)[3].click();
+    await settle();
+    p.window.history.back();
+    await settle();
+    const before = p.calls.length;
+    let say = null;
+    p.window.solDashboardLock = { sameJournal: () => new Promise((resolve) => { say = resolve; }) };
+    p.window.history.forward();
+    await settle();
+    assert.ok(typeof say === 'function', 'it is asked');
+    assert.deepStrictEqual([p.calls.length, p.visible('journal-entities-view')], [before, true]);
+    say('same');
+    await settle();
+    assert.ok(p.visible('journal-entity-detail-view') && p.calls.length > before, 'then the entity is read and drawn');
   });
 
   await test('a facet is one entry, back restores the whole journal, and the inline links work after an in-page mount', async () => {
@@ -2752,6 +2782,802 @@ module.exports = async function entitiesContractCases(manifestDir) {
     await settle();
     const afterReads = active.reads('/app/entities/api/journal/summary').length;
     assert.strictEqual(afterReads - beforeReads, 1, 'hiding an entity reloads the summary once');
+  });
+
+  // ---- coming back to where the owner was
+
+  // Leaves for another view and comes back in a new entry at the same address, as the
+  // return button and the menu do: nothing in this page's memory is there.
+  const comeBack = async (p, options) => {
+    const place = p.saved();
+    p.leave();
+    return boot(env, p.entries[p.index() - 1].url, { ...options, place });
+  };
+  const noteRows = (p) => p.byId('journal-detail-moments').querySelectorAll('[data-place]').filter((row) => row.dataset.place.startsWith('note '));
+
+  await test('notes are there again, as many pages of them, in the facet the owner had picked', async () => {
+    const serve = journal(copy);
+    const facetCounts = [{ facet: 'home', title: 'Home', color: '#3a7a42', count: 120 }, { facet: 'work', title: 'Work', color: '#2f6fdd', count: 10 }];
+    let fails = false;
+    const options = { answers: (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        const body = detail('p3');
+        body.entity.facets = facetCounts.map(({ facet, title, color, count }) => ({ name: facet, title, color, observation_count: count, detached: false }));
+        return body;
+      }
+      if (u.pathname !== '/app/entities/api/journal/entity/p3/observations') return serve(url, opts);
+      if (fails) return new Error('no answer');
+      const facet = u.searchParams.get('facet') || 'work';
+      const offset = Number(u.searchParams.get('offset'));
+      const limit = Number(u.searchParams.get('limit'));
+      const total = facet === 'home' ? 120 : 10;
+      const items = Array.from({ length: Math.max(0, Math.min(limit, total - offset)) }, (_, i) => ({ id: offset + i + 1, facet, facet_title: facet, content: `${facet} note ${offset + i + 1}`, source_day: '20261101', edited: false }));
+      return { total, all_count: 130, facet_counts: facetCounts, offset, limit, has_more: offset + items.length < total, items };
+    } };
+    const p = await boot(env, '/app/entities/#p3', options);
+    p.byId('journal-notes-filters').querySelectorAll('button').find((button) => button.textContent.includes('Home')).click();
+    await settle();
+    p.byId('journal-detail-moments').querySelectorAll('button').at(-1).click();
+    await settle();
+    assert.strictEqual(noteRows(p).length, 100, 'two pages are open');
+
+    const back = await comeBack(p, options);
+    assert.strictEqual(noteRows(back).length, 100);
+    assert.ok(noteRows(back).every((row) => row.dataset.place.startsWith('note home ')), 'the facet the owner had picked');
+    assert.strictEqual(new Set(noteRows(back).map((row) => row.dataset.place)).size, 100, 'each has a name of its own');
+
+    // A read that fails gives nothing up: leaving again and coming back still has it.
+    fails = true;
+    const failed = await comeBack(back, options);
+    assert.strictEqual(noteRows(failed).length, 0);
+    fails = false;
+    const later = await comeBack(failed, options);
+    assert.strictEqual(noteRows(later).length, 100, 'after a visit whose read failed');
+
+    // Another entity, and this one opened again, start on their own.
+    later.window.location.set('/app/entities/#p4');
+    later.window.fire({ type: 'hashchange' });
+    await settle();
+    later.window.location.set('/app/entities/#p3');
+    later.window.fire({ type: 'hashchange' });
+    await settle();
+    assert.strictEqual(noteRows(later).length, 10, 'opened again, it is on every facet, from the first page');
+  });
+
+  await test('the evidence the owner had open under a connection is open again, as far as it was read', async () => {
+    const serve = journal(copy);
+    const evidence = (from, count) => Array.from({ length: count }, (_, i) => ({ day: '20261101', kind: 'spoke-with', source: 'speaker', anchor: `20261101/talk/08${String(from + i).padStart(2, '0')}00_60` }));
+    const options = { answers: (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/network') {
+        return { resolved: 'p3', reference_day: '20261101', neighbors: [
+          { entity_id: 'n1', name: 'Direct Peer', evidence_class: 'semantic', total: 30, last_day: '20261101', kinds: { 'spoke-with': { count: 30 } } },
+          { entity_id: 'n2', name: 'Event Peer', evidence_class: 'attendance', total: 2, last_day: '20261030', kinds: { 'attended-with': { count: 2 } } },
+        ] };
+      }
+      if (u.pathname !== '/app/entities/api/history') return serve(url, opts);
+      const total = u.searchParams.get('peer') === 'n1' ? 30 : 4;
+      const offset = Number(u.searchParams.get('offset') || 0);
+      return { total, peer_id: u.searchParams.get('peer') || 'me', evidence: evidence(offset, Math.max(0, Math.min(Number(u.searchParams.get('limit')), total - offset))) };
+    } };
+    const p = await boot(env, '/app/entities/?tab=connections#p3', options);
+    const pane = (page, peer) => page.byId('journal-detail-connections').querySelectorAll('.entity-conn-evidence').find((one) => one.dataset.peer === peer);
+    const opens = (page, peer) => pane(page, peer).parentElement.querySelector('[data-place-part="evidence"]');
+    const lines = (page, peer) => pane(page, peer).querySelectorAll('.entity-conn-evidence-row').length;
+    opens(p, 'n1').click();
+    opens(p, '').click();
+    await settle();
+    pane(p, 'n1').querySelector('.entity-conn-evidence-more').click();
+    await settle();
+    assert.deepStrictEqual([lines(p, 'n1'), lines(p, '')], [16, 4]);
+
+    const back = await comeBack(p, options);
+    assert.deepStrictEqual([lines(back, 'n1'), lines(back, '')], [16, 4]);
+    assert.deepStrictEqual(['n1', '', 'n2'].map((peer) => [!pane(back, peer).hidden, opens(back, peer).getAttribute('aria-expanded')]), [[true, 'true'], [true, 'true'], [false, 'false']]);
+    assert.strictEqual(pane(back, 'n1').closest('.entity-conn-neighbor, [data-place]').dataset.place, 'with n1');
+
+    // Closed by the owner, it stays closed.
+    opens(back, 'n1').click();
+    const again = await comeBack(back, options);
+    assert.ok(pane(again, 'n1').hidden && !pane(again, '').hidden);
+  });
+
+  await test('a person\'s voice samples are drawn as far as the owner had read them', async () => {
+    const serve = journal(copy);
+    const samples = Array.from({ length: 45 }, (_, i) => ({ key: `s${i}`, day: '20261110', stream: 'mic', stream_layout: 'named', segment_key: '080000_300', source: 'audio', sentence_id: i }));
+    const options = { answers: (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (!u.pathname.endsWith('/p3/voice-samples')) return serve(url, opts);
+      const from = Number(u.searchParams.get('cursor')) || 0;
+      return { total: 45, cursor: from + 20 < 45 ? from + 20 : null, items: samples.slice(from, from + 20) };
+    } };
+    const p = await boot(env, '/app/entities/?tab=voice#p3', options);
+    const rows = (page) => page.byId('journal-detail-voice-samples').querySelectorAll('.voice-sample-row');
+    p.byId('journal-detail-voice-samples').querySelectorAll('button').at(-1).click();
+    await settle();
+    assert.strictEqual(rows(p).length, 40);
+    const back = await comeBack(p, options);
+    assert.deepStrictEqual([rows(back).length, rows(back)[25].dataset.place], [40, 'voice s25']);
+  });
+
+  await test('what the owner picked to delete or tidy up is still picked, and nothing is asked or sent', async () => {
+    const p = await boot(env);
+    p.byId('journal-select-btn').click();
+    await settle();
+    const boxes = (page) => page.doc.querySelectorAll('input[data-entity-pick]');
+    assert.ok(boxes(p).length > 3, 'selecting is on');
+    for (const i of [1, 3]) {
+      boxes(p)[i].checked = true;
+      p.doc.dispatch(boxes(p)[i], { type: 'change' });
+    }
+    const back = await comeBack(p);
+    assert.deepStrictEqual(boxes(back).map((box) => box.checked).slice(0, 5), [false, true, false, true, false]);
+
+    const serve = journal(copy);
+    const members = Array.from({ length: 52 }, (_, i) => ({ pair: ['slug', 'target' + i], folders: ['p3', 'p' + (4 + i)], names: ['Same', 'Same'], facets: [], bases: [] }));
+    const ids = Array.from({ length: 52 }, (_, i) => `id${i}`);
+    const options = { answers: (url, opts) => {
+      const reply = serve(url, opts);
+      if (String(url).includes('/tidy-up')) {
+        const offset = Number(new URL(url, ORIGIN).searchParams.get('offset'));
+        reply.duplicates = { count: 52, members, items: members.slice(offset, offset + 50) };
+        reply.id_shaped = { count: 52, actionable: true, members: ids, items: ids.slice(offset, offset + 50).map((id) => ({ id, name: id })) };
+      }
+      return reply;
+    } };
+    for (const [folder, panel] of [['duplicates', 'journal-dups-panel'], ['ids', 'journal-ids-panel']]) {
+      const at = await boot(env, `/app/entities/?folder=${folder}`, options);
+      const ticks = (page) => page.byId(panel).querySelectorAll('.journal-row input');
+      at.byId(panel).querySelectorAll('.journal-tidy-pager button')[1].click();
+      await settle();
+      assert.strictEqual(ticks(at).length, 2, `${folder}: the second page`);
+      ticks(at)[1].checked = true;
+      at.doc.dispatch(ticks(at)[1], { type: 'change' });
+      const then = await comeBack(at, options);
+      assert.deepStrictEqual(ticks(then).map((box) => box.checked), [false, true], folder);
+      assert.deepStrictEqual(then.writes(), [], folder);
+    }
+    assert.deepStrictEqual(back.writes(), []);
+  });
+
+  await test('the way up from a person the owner came back to shows the list where they left it', async () => {
+    const p = await boot(env);
+    p.window.scrollTo(0, 640);
+    listRows(p)[3].click();
+    await settle();
+    p.window.scrollTo(0, 0);
+    const back = await comeBack(p);
+    assert.strictEqual(back.location.hash, p.entries[1].url.split('/entities/')[1], 'at the person');
+    back.q('#journal-entity-detail-view [data-entities-action="list"]').click();
+    await settle();
+    assert.strictEqual(back.window.scrollY, 640);
+  });
+
+  // ---- what the owner was writing
+
+  // One person in "work" with a note in two facets, and in no other facet. `now` is the
+  // journal's own text, which a save changes and a case can change behind the owner's back.
+  const written = () => {
+    const serve = journal(copy);
+    const now = { name: 'Ana', type: 'Person', aka: ['A'], context: 'lead', note: 'likes tea', extra: [], copies: ['work:10', 'home:11'], facets: ['work', 'home'], entity_id: 'p3', attached: true, added: '', out: [], blocked: false, gone: false, idLike: false, onlyIn: null, holds: () => false };
+    const answers = (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      const method = String(opts?.method || 'GET').toUpperCase();
+      if (method !== 'GET') return now.holds() ? undefined : { success: true };
+      const link = (name) => ({ name, title: name, color: '#2f6fdd', description: { work: now.context, club: now.added }[name] || '', observation_count: 1, detached: now.out.includes(name) });
+      const record = { name: now.name, type: now.type, aka: now.aka, entity_id: now.entity_id, blocked: now.blocked };
+      const missing = () => new Response(JSON.stringify({ error: 'gone', reason_code: 'entity_not_found' }), { status: 404 });
+      if (u.pathname === '/app/settings/api/facets') return { facets: ['work', 'home', 'club'].map((name) => ({ name, title: name, color: '#2f6fdd' })) };
+      if (u.pathname === '/app/entities/api/journal/entity/p3') {
+        if (now.gone) return missing();
+        const body = detail('p3');
+        Object.assign(body.entity, record, { active_facet_count: 3, facets: now.facets.map(link) });
+        if (now.idLike) body.looks_like_id = true;
+        return body;
+      }
+      if (u.pathname === '/app/entities/api/journal/entity/p3/observations') {
+        const [facet, id] = now.copies[0].split(':');
+        const row = { id: Number(id), facet, facet_title: facet, content: now.note, source_day: '20261101' };
+        row.copies = now.copies.map((one) => ({ ...row, facet: one.split(':')[0], facet_title: one.split(':')[0], id: Number(one.split(':')[1]) }));
+        // `onlyIn`: what was added last is only on the page of that facet.
+        const items = now.onlyIn && u.searchParams.get('facet') !== now.onlyIn ? [row] : [row, ...now.extra];
+        return { total: items.length, offset: 0, limit: 50, has_more: false, items };
+      }
+      if (u.pathname === '/app/entities/api/work/entity/p3') {
+        if (now.gone) return missing();
+        // In the facet it has just its id. One that isn't has its folder and its id.
+        if (now.attached && now.entity_id === 'p3') return { entity: { ...record, entity_id: undefined, id: 'p3', detached: false, description: now.context }, observations: [] };
+        return { entity: { ...record, id: 'p3', needs_attachment: true }, observations: [] };
+      }
+      return serve(url, opts);
+    };
+    return { now, options: { answers, storage: new Map() } };
+  };
+  const inside = (id, selector) => (p) => p.byId(id).querySelector(selector);
+  const WRITING = 'WORDS OF MY OWN';
+  const EDITORS = {
+    'a note': { at: '#p3', open: async (p) => {
+      p.q('.note-menu-btn').click();
+      p.q('[data-note-action="edit"]').click();
+    }, field: inside('journal-detail-moments', 'textarea'), save: inside('journal-detail-moments', '.facet-rel-inline-actions .btn-primary'), cancel: inside('journal-detail-moments', '.facet-rel-inline-actions .btn-secondary'), change: (now) => { now.note = 'likes coffee'; }, later: 'likes coffee', saved: (now) => { now.note = WRITING; }, shown: 'likes tea' },
+    'a new note': { at: '#p3', open: async (p) => p.byId('journal-add-note-btn').click(), field: inside('journal-notes-composer', 'textarea'), save: inside('journal-notes-composer', '.btn-primary'), cancel: inside('journal-notes-composer', '.btn-secondary'),
+      change: (now) => { now.facets = ['home']; now.copies = ['home:11']; }, saved: (now) => { now.extra = [{ id: 12, facet: 'work', facet_title: 'work', content: WRITING, source_day: '20261101' }]; } },
+    'a facet\'s context': { at: '#p3', open: async (p) => p.q('[data-facet-action="context"]').click(), field: inside('journal-detail-facets', '.facet-rel-inline-edit textarea'), save: inside('journal-detail-facets', '.facet-rel-inline-edit .btn-primary'), cancel: inside('journal-detail-facets', '.facet-rel-inline-edit .btn-secondary'), change: (now) => { now.context = 'someone else wrote this'; }, later: 'someone else wrote this', saved: (now) => { now.context = WRITING; }, shown: 'lead' },
+    'adding to a facet': { at: '#p3', open: async (p) => p.q('[data-facet-action="add-toggle"]').click(), field: inside('journal-detail-facets', '.facet-add-composer input'), save: inside('journal-detail-facets', '[data-facet-action="add-submit"]'), cancel: (p) => p.q('.facet-add-composer .btn-secondary'), saved: (now) => { now.facets = ['work', 'home', 'club']; now.added = WRITING; } },
+    'the name': { at: '?tab=manage#p3', open: async () => {}, field: (p) => p.byId('journal-detail-edit-name'), save: (p) => p.byId('journal-detail-save-btn'), change: (now) => { now.name = 'Annika'; }, later: 'Annika', saved: (now) => { now.name = WRITING; }, form: 'journal-detail-edit-form' },
+    'other names': { at: '?tab=manage#p3', open: async () => {}, field: (p) => p.byId('journal-detail-edit-akas'), save: (p) => p.byId('journal-detail-save-btn'), change: (now) => { now.aka = ['B']; }, later: 'B', saved: (now) => { now.aka = [WRITING]; }, form: 'journal-detail-edit-form' },
+    'a description': { at: '?facet=work#p3', open: async (p) => p.q('.entity-desc-display').click(), field: inside('detail-description-container', 'textarea'), save: inside('detail-description-container', '.btn-primary'), cancel: inside('detail-description-container', '.btn-secondary'), change: (now) => { now.context = 'someone else wrote this'; }, later: 'someone else wrote this', saved: (now) => { now.context = WRITING; } },
+    'attaching': { at: '?facet=work#p3', first: (now) => { now.attached = false; }, open: async () => {}, field: (p) => p.byId('attach-description'), save: (p) => p.byId('attach-entity-btn'), saved: (now) => { now.attached = true; now.context = WRITING; } },
+  };
+  const begin = async (editor, journalOf = written(), text = WRITING) => {
+    editor.first?.(journalOf.now);
+    const p = await boot(env, `/app/entities/${editor.at}`, journalOf.options);
+    await editor.open(p);
+    const field = editor.field(p);
+    field.value = text;
+    p.doc.dispatch(field, { type: 'input' });
+    return { p, ...journalOf };
+  };
+  const press = async (p, editor) => {
+    if (editor.form) p.doc.dispatch(p.byId(editor.form), { type: 'submit' });
+    else editor.save(p).click();
+    await settle();
+  };
+  // The page is back after a rest, and reads its entity again in place.
+  const readAgain = async (p) => {
+    p.lock();
+    p.unlock();
+    await settle();
+  };
+  const wordsShown = (p) => p.doc.querySelectorAll('.entity-kept-words').map((box) => box.textContent);
+  const unfinished = (p) => p.window.SolViews.current().ctx.kept.save().unfinished;
+
+  for (const [name, editor] of Object.entries(EDITORS)) {
+    await test(`words typed in ${name} are in it again, unsaved, and saving sends what it would have`, async () => {
+      const stayed = await begin(editor);
+      await press(stayed.p, editor);
+      const sent = stayed.p.writes().map(({ url, method, body }) => ({ url, method, body }));
+      assert.ok(sent.length && JSON.stringify(sent).includes(WRITING), 'the fixture\'s save sends the words');
+
+      const { p, options } = await begin(editor);
+      assert.strictEqual(unfinished(p), true);
+      const placed = editor.field(p).dataset.place;
+      const back = await comeBack(p, options);
+      assert.strictEqual(editor.field(back)?.value, WRITING);
+      assert.ok(placed && editor.field(back).dataset.place === placed, 'the shell finds the field again');
+      assert.deepStrictEqual([wordsShown(back), back.writes()], [[], []]);
+      if (editor.shown) assert.ok(back.byId('main-content').textContent.includes(editor.shown), 'the page has the journal\'s own text');
+      assert.ok(back.doc.activeElement !== editor.field(back), 'the shell gives the keyboard back, not the editor');
+      const twice = await comeBack(back, options);
+      assert.strictEqual(editor.field(twice)?.value, WRITING, 'and after another trip');
+      await press(twice, editor);
+      assert.deepStrictEqual(twice.writes().map(({ url, method, body }) => ({ url, method, body })), sent);
+
+      for (const page of [p, back, twice]) {
+        page.window.fire({ type: 'pagehide' });
+        assert.ok(!JSON.stringify([[...page.store], page.entries]).includes(WRITING), 'no words in storage or an address');
+      }
+    });
+
+    if (editor.change) {
+      await test(`words typed in ${name}, changed in the journal since, are shown and can only be discarded`, async () => {
+        const { p, now, options } = await begin(editor);
+        const place = p.saved();
+        const placed = editor.field(p).dataset.place;
+        p.leave();
+        editor.change(now);
+        const back = await boot(env, `/app/entities/${editor.at}`, { ...options, place });
+        assert.strictEqual(wordsShown(back).length, 1);
+        assert.ok(back.q(`[data-place="${placed}"]`) === back.q('.entity-kept-words'), 'the shell brings the owner to it');
+        assert.ok(wordsShown(back)[0].includes(WRITING) && editor.field(back)?.value !== WRITING);
+        assert.strictEqual(unfinished(back), true);
+        const again = await comeBack(back, options);
+        assert.strictEqual(wordsShown(again).length, 1, 'until they are discarded');
+        again.q('.entity-kept-words button').click();
+        focusIsSomewhere(again, name);
+        assert.deepStrictEqual([wordsShown(again), unfinished(again), again.writes()], [[], false, []]);
+        assert.deepStrictEqual(wordsShown(await comeBack(again, options)), []);
+      });
+    }
+
+    // Clearing a note, a new note or a field that was empty leaves nothing to keep.
+    if (editor.later) {
+      await test(`clearing ${name} is there again, and a change in the journal since leaves nothing unsaved`, async () => {
+        const { p, options } = await begin(editor, written(), '');
+        assert.strictEqual(unfinished(p), true);
+        const back = await comeBack(p, options);
+        assert.deepStrictEqual([editor.field(back)?.value, wordsShown(back), unfinished(back)], ['', [], true]);
+
+        const other = await begin(editor, written(), '');
+        const place = other.p.saved();
+        other.p.leave();
+        editor.change(other.now);
+        const changed = await boot(env, `/app/entities/${editor.at}`, { ...other.options, place });
+        assert.deepStrictEqual([wordsShown(changed), unfinished(changed), changed.writes()], [[], false, []]);
+        const drawn = editor.form ? editor.field(changed).value : changed.byId('main-content').textContent;
+        assert.ok(editor.form ? drawn === editor.later : drawn.includes(editor.later), 'what the journal has is what shows');
+      });
+    }
+
+    await test(`words sent from ${name} as the owner left are not unsaved once the journal has them`, async () => {
+      const journalOf = written();
+      journalOf.now.holds = () => true;
+      const { p, now, options } = await begin(editor, journalOf);
+      await press(p, editor);
+      const place = p.saved();
+      p.leave();
+      editor.saved(now);
+      now.holds = () => false;
+      const back = await boot(env, `/app/entities/${editor.at}`, { ...options, place });
+      assert.deepStrictEqual([wordsShown(back), unfinished(back)], [[], false]);
+      if (!editor.form) assert.ok(!editor.field(back)?.isConnected || editor.field(back).value !== WRITING, 'no editor is open on them');
+    });
+
+    if (editor.cancel) {
+      await test(`${name}: cancelled, or typed back to what it was, nothing is kept`, async () => {
+        const { p } = await begin(editor);
+        editor.cancel(p).click();
+        assert.strictEqual(unfinished(p), false, 'cancelled');
+        const typed = await begin(editor);
+        const again = await boot(env, `/app/entities/${editor.at}`, typed.options);
+        await editor.open(again);
+        editor.field(typed.p).value = editor.field(again).value;
+        assert.strictEqual(unfinished(typed.p), false, 'typed back');
+      });
+    }
+  }
+
+  await test('a note in more facets than it was opened in, a hidden person, a folder with someone else and one that has gone show the words', async () => {
+    for (const [why, change] of [
+      ['another copy', (now) => { now.copies = ['club:9', 'work:10', 'home:11']; now.facets = ['work', 'home', 'club']; }],
+      ['hidden', (now) => { now.blocked = true; }],
+      ['someone else', (now) => { now.entity_id = 'other'; }],
+      ['gone', (now) => { now.gone = true; }],
+    ]) {
+      const { p, now, options } = await begin(EDITORS['a note']);
+      const place = p.saved();
+      p.leave();
+      change(now);
+      const back = await boot(env, '/app/entities/#p3', { ...options, place });
+      assert.ok(wordsShown(back).length === 1 && wordsShown(back)[0].includes(WRITING), why);
+      assert.ok(back.q('.entity-kept-words button').checkVisibility(), why);
+      assert.deepStrictEqual(back.writes(), [], why);
+    }
+  });
+
+  for (const [name, editor] of Object.entries(EDITORS)) {
+    await test(`words typed in ${name} never open in an editor on someone else's page, however often the owner is back, and do on their own`, async () => {
+      const { p, now, options } = await begin(editor);
+      const place = p.saved();
+      p.leave();
+      now.entity_id = 'other';
+      let back = await boot(env, `/app/entities/${editor.at}`, { ...options, place });
+      for (const trip of ['first', 'second', 'third']) {
+        assert.deepStrictEqual([wordsShown(back).length, unfinished(back)], [1, true], trip);
+        assert.ok(wordsShown(back)[0].includes(WRITING), trip);
+        assert.notStrictEqual(editor.field(back)?.value, WRITING, trip);
+        back = await comeBack(back, options);
+      }
+      now.entity_id = 'p3';
+      const theirs = await comeBack(back, options);
+      assert.deepStrictEqual([wordsShown(theirs), editor.field(theirs)?.value], [[], WRITING]);
+      assert.deepStrictEqual([back.writes(), theirs.writes()], [[], []]);
+    });
+
+    await test(`${name}: with someone else in the folder when the page is read again, the words are shown and in no editor`, async () => {
+      for (const own of ['other', null]) {
+        const { p, now } = await begin(editor);
+        Object.assign(now, { entity_id: own, name: 'Bo' });
+        await readAgain(p);
+        assert.strictEqual(p.byId(editor.at.includes('facet=') ? 'detail-name' : 'journal-detail-name').textContent, 'Bo');
+        assert.deepStrictEqual([wordsShown(p).length, unfinished(p)], [1, true], String(own));
+        assert.notStrictEqual(editor.field(p)?.value, WRITING);
+        assert.deepStrictEqual(p.writes(), []);
+        // Whatever can be pressed there is about the one who is there.
+        if (editor.save(p)?.checkVisibility()) await press(p, editor);
+        assert.ok(!JSON.stringify(p.writes()).includes(WRITING), String(own));
+        assert.strictEqual(wordsShown(p).length, 1, String(own));
+      }
+    });
+
+    await test(`${name}: on a record that has no id of its own, what is typed goes in no editor once the page is read again`, async () => {
+      const journalOf = written();
+      Object.assign(journalOf.now, { entity_id: null });
+      if (name === 'a description') {
+        // One without an id is in no facet, so its page there has nothing to describe.
+        const p = await boot(env, `/app/entities/${editor.at}`, journalOf.options);
+        assert.ok(!p.q('.entity-desc-display')?.checkVisibility() && p.byId('attach-description').checkVisibility());
+        return;
+      }
+      for (const [how, again] of [
+        ['in place', async (p) => { await readAgain(p); return p; }],
+        ['after a trip', (p) => comeBack(p, journalOf.options)],
+      ]) {
+        let { p } = await begin(editor, journalOf);
+        for (const _ of [0, 1, 2]) {
+          p = await again(p);
+          assert.deepStrictEqual([wordsShown(p).length, unfinished(p)], [1, true], how);
+          assert.ok(wordsShown(p)[0].includes(WRITING), how);
+          assert.notStrictEqual(editor.field(p)?.value, WRITING, how);
+          assert.deepStrictEqual(p.writes(), [], how);
+        }
+      }
+    });
+
+    await test(`${name}: with the same person there when the page is read again, the words stay in their field and are sent for that person`, async () => {
+      const { p } = await begin(editor);
+      const field = editor.field(p);
+      await readAgain(p);
+      assert.ok(editor.field(p) === field && field.checkVisibility(), 'the same field');
+      assert.deepStrictEqual([field.value, wordsShown(p), unfinished(p)], [WRITING, [], true]);
+      await press(p, editor);
+      const stayed = await begin(editor);
+      await press(stayed.p, editor);
+      const sent = (page) => page.writes().map(({ url, method, body }) => ({ url, method, body }));
+      assert.ok(JSON.stringify(sent(p)).includes(WRITING));
+      assert.deepStrictEqual(sent(p), sent(stayed.p));
+    });
+  }
+
+  const description = EDITORS['a description'];
+  await test('attached elsewhere while the owner was writing to attach it: the words go on in the description, or are shown beside one it has by now', async () => {
+    for (const [context, opens] of [['', true], ['someone else wrote this', false]]) {
+      const { p, now, options } = await begin(EDITORS.attaching);
+      Object.assign(now, { attached: true, context });
+      await readAgain(p);
+      for (const page of [p, await comeBack(p, options)]) {
+        assert.ok(!page.byId('attach-description').checkVisibility());
+        assert.deepStrictEqual([description.field(page)?.value, wordsShown(page).length, unfinished(page)], opens ? [WRITING, 0, true] : [undefined, 1, true], context);
+        assert.deepStrictEqual(page.writes(), []);
+      }
+    }
+  });
+
+  await test('taken out of the facet elsewhere while its description was being written: the words are shown, and are in the description again once it is back', async () => {
+    const { p, now } = await begin(description);
+    now.attached = false;
+    await readAgain(p);
+    assert.deepStrictEqual([description.field(p)?.value, p.byId('attach-description').value, wordsShown(p).length, unfinished(p)], [undefined, '', 1, true]);
+    now.attached = true;
+    await readAgain(p);
+    assert.deepStrictEqual([description.field(p)?.value, wordsShown(p), unfinished(p)], [WRITING, [], true]);
+  });
+
+  await test('words about a facet that has no editor any more when the page is read again are shown, and go back to one that has', async () => {
+    const context = EDITORS['a facet\'s context'];
+    const adding = EDITORS['adding to a facet'];
+    for (const [why, editor, change, undo] of [
+      ['out of the facet', context, (now) => { now.facets = ['home']; now.copies = ['home:11']; }, (now) => { now.facets = ['work', 'home']; }],
+      ['kept out of the facet it was for', adding, (now) => { now.facets = ['work', 'home', 'club']; now.out = ['club']; }, (now) => { now.facets = ['work', 'home']; }],
+      ['a context, and hidden', context, (now) => { now.blocked = true; }, (now) => { now.blocked = false; }],
+      ['an add, and hidden', adding, (now) => { now.blocked = true; }, (now) => { now.blocked = false; }],
+    ]) {
+      const { p, now } = await begin(editor);
+      change(now);
+      await readAgain(p);
+      assert.deepStrictEqual([wordsShown(p).length, unfinished(p)], [1, true], why);
+      assert.ok(wordsShown(p)[0].includes(WRITING) && !editor.field(p)?.checkVisibility(), why);
+      undo(now);
+      await readAgain(p);
+      assert.deepStrictEqual([wordsShown(p), editor.field(p)?.value, unfinished(p)], [[], WRITING, true], why);
+      assert.deepStrictEqual(p.writes(), [], why);
+    }
+  });
+
+  // The owner goes on writing after they have pressed it.
+  const MORE = `${WRITING}, AND MORE`;
+  const facetPage = (url) => new URL(url, ORIGIN).pathname === '/app/entities/api/work/entity/p3';
+  const attachOut = async () => {
+    const journalOf = written();
+    const { answers } = journalOf.options;
+    const state = { unread: false };
+    journalOf.options.answers = (url, opts) => (state.unread && facetPage(url) ? new Response(JSON.stringify({ error: 'no' }), { status: 500 }) : answers(url, opts));
+    const begun = await begin(EDITORS.attaching, journalOf);
+    begun.p.holds.push((call) => call.method === 'POST');
+    await press(begun.p, EDITORS.attaching);
+    const out = begun.p.calls.find((call) => call.method === 'POST');
+    begun.p.holds.length = 0;
+    Object.assign(begun.now, { attached: true, context: WRITING });
+    return { ...begun, state, lands: async () => { out.answer({ success: true }); await settle(); } };
+  };
+
+  await test('what is typed after attaching was pressed is in its field until the page can be read, also over a trip away, and then in the description', async () => {
+    const field = (p) => p.byId('attach-description');
+    const failed = await attachOut();
+    failed.state.unread = true;
+    field(failed.p).value = MORE;
+    await failed.lands();
+    assert.ok(field(failed.p).checkVisibility());
+    assert.deepStrictEqual([field(failed.p).value, wordsShown(failed.p), unfinished(failed.p)], [MORE, [], true]);
+    failed.state.unread = false;
+    failed.p.q('#detail-error-slot .surface-state-retry').click();
+    await settle();
+    assert.deepStrictEqual([description.field(failed.p)?.value, field(failed.p).checkVisibility(), wordsShown(failed.p), unfinished(failed.p)], [MORE, false, [], true]);
+
+    for (const unread of [true, false]) {
+      const away = await attachOut();
+      if (unread) away.state.unread = true;
+      else away.p.holds.push((call) => call.method === 'GET' && facetPage(call.url));
+      await away.lands();
+      field(away.p).value = MORE;
+      const place = away.p.saved();
+      away.p.leave();
+      away.state.unread = false;
+      const back = await boot(env, '/app/entities/?facet=work#p3', { ...away.options, place });
+      assert.deepStrictEqual([description.field(back)?.value, wordsShown(back), unfinished(back)], [MORE, [], true], String(unread));
+      description.save(back).click();
+      await settle();
+      assert.deepStrictEqual(back.writes().map(({ body }) => body.description), [MORE]);
+    }
+
+    const same = await attachOut();
+    await same.lands();
+    assert.deepStrictEqual([description.field(same.p)?.value, wordsShown(same.p), unfinished(same.p)], [undefined, [], false], 'nothing more was typed');
+  });
+
+  await test('someone else in the folder right after the attach: only what was typed since is shown, and is in no field of theirs', async () => {
+    for (const [typed, left] of [[MORE, 1], [WRITING, 0]]) {
+      const { p, now, lands } = await attachOut();
+      p.byId('attach-description').value = typed;
+      Object.assign(now, { entity_id: 'other', name: 'Bo' });
+      await lands();
+      assert.strictEqual(p.byId('detail-name').textContent, 'Bo');
+      assert.deepStrictEqual([wordsShown(p).length, unfinished(p), p.byId('attach-description').value, description.field(p)?.value], [left, Boolean(left), '', undefined]);
+      assert.strictEqual(p.byId('attach-entity-btn').disabled, false);
+    }
+  });
+
+  await test('a name being written for someone who is hidden by now is shown, not left in a form that takes nothing', async () => {
+    const editor = EDITORS['the name'];
+    const typed = await begin(editor);
+    typed.now.blocked = true;
+    typed.p.lock();
+    typed.p.unlock();
+    await settle();
+    const left = await begin(editor);
+    const place = left.p.saved();
+    left.p.leave();
+    left.now.blocked = true;
+    const back = await boot(env, `/app/entities/${editor.at}`, { ...left.options, place });
+    for (const p of [typed.p, back, await comeBack(back, left.options)]) {
+      assert.deepStrictEqual([wordsShown(p).length, editor.field(p).value, unfinished(p)], [1, 'Ana', true]);
+      p.q('.entity-kept-words button').click();
+      assert.deepStrictEqual([wordsShown(p), unfinished(p), p.writes()], [[], false, []]);
+    }
+  });
+
+  await test('a new note that was saved as the owner left is looked for in its own facet, and is not offered again', async () => {
+    const editor = EDITORS['a new note'];
+    const journalOf = written();
+    journalOf.now.holds = () => true;
+    const { p, now, options } = await begin(editor, journalOf);
+    await press(p, editor);
+    const place = p.saved();
+    p.leave();
+    editor.saved(now);
+    now.onlyIn = 'work';
+    now.holds = () => false;
+    const back = await boot(env, '/app/entities/#p3', { ...options, place });
+    assert.deepStrictEqual([wordsShown(back), editor.field(back)?.value, unfinished(back)], [[], undefined, false]);
+
+    // Until that can be read the words are shown, with nothing to add them by.
+    const inFacet = (url) => { const u = new URL(url, ORIGIN); return u.pathname.endsWith('/p3/observations') && u.searchParams.get('facet') === 'work'; };
+    const answers = (url, opts) => (now.unread && inFacet(url) ? new Response(JSON.stringify({ error: 'no' }), { status: 500 }) : options.answers(url, opts));
+    now.unread = true;
+    const unsure = await boot(env, '/app/entities/#p3', { ...options, answers, place });
+    assert.deepStrictEqual([wordsShown(unsure).length, editor.field(unsure)?.value, unfinished(unsure)], [1, undefined, true]);
+    now.unread = false;
+    const sure = await comeBack(unsure, { ...options, answers });
+    assert.deepStrictEqual([wordsShown(sure), editor.field(sure)?.value, unfinished(sure)], [[], undefined, false]);
+  });
+
+  await test('what was typed after a save went out is there again, on what that save made', async () => {
+    const editor = EDITORS['a note'];
+    const journalOf = written();
+    journalOf.now.holds = () => true;
+    const { p, now, options } = await begin(editor, journalOf);
+    await press(p, editor);
+    editor.field(p).value = `${WRITING} AND MORE`;
+    p.doc.dispatch(editor.field(p), { type: 'input' });
+    assert.strictEqual(unfinished(p), true);
+    const place = p.saved();
+    p.leave();
+    editor.saved(now);
+    now.holds = () => false;
+    const back = await boot(env, '/app/entities/#p3', { ...options, place });
+    assert.deepStrictEqual([wordsShown(back), editor.field(back)?.value, unfinished(back)], [[], `${WRITING} AND MORE`, true]);
+  });
+
+  // The page goes elsewhere once the journal has answered, and the owner writes meanwhile.
+  await test('what is typed while a merge, a hide or a detach is out comes along when it lands', async () => {
+    const CHANGES = {
+      merge: { editor: 'a note', at: '#p1', start: async (p) => {
+        p.type('journal-detail-merge-target', 'Person 1');
+        p.clock.advance(400);
+        await settle();
+        p.byId('journal-detail-merge-results').querySelectorAll('button').find((b) => /Person 1/.test(b.textContent)).click();
+        p.byId('journal-detail-merge-btn').click();
+        await settle();
+        p.byId('journal-detail-merge-preview').querySelector('button').click();
+        answerQuestion(p);
+      }, sent: (call) => call.body?.commit === true, answer: { merge_id: 'm1' } },
+      hide: { editor: 'a note', at: '#p3', start: async (p) => p.byId('journal-detail-block-btn').click(), sent: (call) => call.url.includes('/block'), answer: { facets_detached: 0 }, lands: (now) => { now.blocked = true; } },
+      detach: { editor: 'a description', at: '#p3', start: async (p) => {
+        p.byId('detail-detach-btn').click();
+        p.byId('confirmDetachBtn').click();
+      }, sent: (call) => call.method === 'DELETE' || /detach/.test(call.url), answer: { success: true }, lands: (now) => { now.facets = ['home']; now.copies = ['home:11']; } },
+    };
+    for (const [change, { editor: which, at, start, sent, answer, lands }] of Object.entries(CHANGES)) {
+      const editor = EDITORS[which];
+      const { now, options } = written();
+      const answers = (url, opts) => (String(url).endsWith('/merge') && !JSON.parse(opts.body).commit ? { aliases_added: 0, emails_added: 0 } : options.answers(url, opts));
+      const p = await boot(env, `/app/entities/${editor.at}`, { ...options, answers });
+      p.holds.push(sent);
+      await start(p);
+      await settle();
+      const call = p.calls.find(sent);
+      assert.ok(call, `${change} is out`);
+      await editor.open(p);
+      editor.field(p).value = WRITING;
+      lands?.(now);
+      p.holds.length = 0;
+      call.answer(answer);
+      await settle();
+      assert.deepStrictEqual([p.location.hash, p.location.search], [at, ''], change);
+      assert.ok(wordsShown(p).length === 1 && wordsShown(p)[0].includes(WRITING), `${change}: the words are shown`);
+      assert.deepStrictEqual([unfinished(p), editor.field(p)?.value === WRITING], [true, false], change);
+      focusIsSomewhere(p, change);
+    }
+  });
+
+  await test('the other ways off a page being written on ask first too', async () => {
+    const steps = {
+      'the group of names that look like ids': [EDITORS['the name'], (p) => p.q('.entity-hero-banner .journal-tidy-link').click()],
+      'the page for every facet': [EDITORS['a description'], (p) => p.q('[data-entities-action="all-facets"]').click()],
+    };
+    for (const [step, [editor, go]] of Object.entries(steps)) {
+      const journalOf = written();
+      journalOf.now.idLike = true;
+      const { p } = await begin(editor, journalOf);
+      const from = p.location.href;
+      go(p);
+      await settle();
+      assert.ok(p.q('.convey-question'), `${step} asks`);
+      answerQuestion(p, null);
+      await settle();
+      assert.deepStrictEqual([p.location.href, editor.field(p)?.value], [from, WRITING], `${step}: no stays`);
+      go(p);
+      await settle();
+      answerQuestion(p);
+      await settle();
+      assert.notStrictEqual(p.location.href, from, `${step}: yes goes`);
+      assert.strictEqual(unfinished(p), false, step);
+    }
+  });
+
+  await test('a first read that fails keeps the words, and trying again opens the editor', async () => {
+    const { p, now, options } = await begin(EDITORS['a note']);
+    const place = p.saved();
+    p.leave();
+    now.gone = true;
+    const back = await boot(env, '/app/entities/#p3', { ...options, place });
+    now.gone = false;
+    back.byId('journal-detail-error-slot').querySelector('.surface-state-retry').click();
+    await settle();
+    assert.deepStrictEqual([wordsShown(back), EDITORS['a note'].field(back)?.value], [[], WRITING]);
+  });
+
+  await test('a step inside entities that would lose what is typed asks first', async () => {
+    const editor = EDITORS['a note'];
+    const steps = {
+      list: (p) => p.q('#journal-entity-detail-view [data-entities-action="list"]').click(),
+      'a link to someone': (p) => {
+        const link = p.doc.createElement('a');
+        link.href = '/app/entities/#p4';
+        p.main.append(link);
+        link.click();
+      },
+      back: (p) => p.window.history.back(),
+    };
+    for (const [step, go] of Object.entries(steps)) {
+      const { p } = await begin(editor);
+      // An entry of the view's own to go back to.
+      if (step === 'back') {
+        p.entries.unshift({ url: `${ORIGIN}/app/entities/`, state: { solRoute: { id: 'e-before', owner: 'router' } } });
+        p.window.history.go(1);
+        await settle();
+        if (!editor.field(p)) {
+          await editor.open(p);
+          editor.field(p).value = WRITING;
+        }
+      }
+      go(p);
+      await settle();
+      assert.ok(p.q('.convey-question'), `${step} asks`);
+      answerQuestion(p, null);
+      await settle();
+      assert.deepStrictEqual([p.location.hash, editor.field(p)?.value], ['#p3', WRITING], `${step}: no stays`);
+      go(p);
+      await settle();
+      answerQuestion(p);
+      await settle();
+      assert.notStrictEqual(p.location.hash, '#p3', `${step}: yes goes`);
+      assert.strictEqual(unfinished(p), false, step);
+    }
+    // Nothing typed, or only what is on its way: no question.
+    const plain = await boot(env, '/app/entities/#p3', written().options);
+    steps.list(plain);
+    await settle();
+    assert.ok(!plain.q('.convey-question') && !plain.location.hash);
+    const journalOf = written();
+    journalOf.now.holds = () => true;
+    const saving = await begin(editor, journalOf);
+    await press(saving.p, editor);
+    steps.list(saving.p);
+    await settle();
+    assert.ok(!saving.p.q('.convey-question') && !saving.p.location.hash, 'a save on its way');
+  });
+
+  await test('what is typed while a back waits for the journal is asked about before the page turns', async () => {
+    const editor = EDITORS['a note'];
+    for (const first of ['', WRITING]) for (const yes of [false, true]) {
+      const p = await boot(env, '/app/entities/', written().options);
+      listRows(p)[3].click();
+      await settle();
+      await editor.open(p);
+      const type = (text) => { editor.field(p).value = text; p.doc.dispatch(editor.field(p), { type: 'input' }); };
+      if (first) type(first);
+      const waiting = [];
+      const say = async () => { waiting.splice(0).forEach((resolve) => resolve('same')); await settle(); };
+      p.window.solDashboardLock = { sameJournal: () => new Promise((resolve) => { waiting.push(resolve); }) };
+      p.window.history.back();
+      await settle();
+      if (first) {
+        answerQuestion(p);
+        await settle();
+      }
+      assert.deepStrictEqual([Boolean(p.q('.convey-question')), waiting.length, Boolean(editor.field(p))], [false, 1, true], 'the page stays up until the journal has said');
+      const last = `${first} and more`;
+      type(last);
+      await say();
+      assert.ok(p.q('.convey-question'), 'asked about what came since');
+      answerQuestion(p, yes ? undefined : null);
+      await settle();
+      await say();
+      assert.ok(!p.q('.convey-question'), 'and only once');
+      if (yes) assert.deepStrictEqual([p.location.hash, p.visible('journal-entities-view'), unfinished(p)], ['', true, false]);
+      else assert.deepStrictEqual([p.location.hash, editor.field(p)?.value, unfinished(p)], ['#p3', last, true]);
+      assert.strictEqual(p.writes().length, 0);
+    }
+  });
+
+  await test('a link to one recording opens as a look, and one to a day is a link', async () => {
+    const serve = journal(copy);
+    const looked = [];
+    const options = { looks: { moment: ({ href }) => looked.push(href) }, answers: (url, opts) => {
+      const u = new URL(url, ORIGIN);
+      if (u.pathname === '/app/entities/api/network') return { resolved: 'p3', neighbors: [], reference_day: '20261101' };
+      if (u.pathname === '/app/entities/api/history') {
+        return { total: 2, peer_id: 'me', evidence: [
+          { day: '20261101', kind: 'spoke-with', source: 'speaker', anchor: '20261101/talk/082000_720' },
+          { day: '20261030', kind: 'attended-with', source: 'participation', anchor: 'call_073000_240' },
+        ] };
+      }
+      return serve(url, opts);
+    } };
+    const p = await boot(env, '/app/entities/?tab=connections#p3', options);
+    p.byId('journal-detail-connections').querySelector('.entity-conn-with-you-toggle').click();
+    await settle();
+    const [recording, day] = p.byId('journal-detail-connections').querySelectorAll('a.entity-conn-evidence-date');
+    const places = [recording, day].map((link) => link.closest('[data-place]').dataset.place);
+    assert.ok(new Set(places).size === 2 && places.every((place) => p.doc.querySelectorAll('[data-place]').filter((row) => row.dataset.place === place).length === 1), 'each has a place of its own to be found by');
+    assert.deepStrictEqual([recording, day].map((link) => link.getAttribute('aria-haspopup')), ['dialog', null]);
+    recording.click({ ctrlKey: true });
+    assert.deepStrictEqual(looked, [], 'a press for a new tab is the browser\'s');
+    recording.click();
+    assert.deepStrictEqual(looked, ['/app/memories/20261101?stream=talk#082000_720']);
+    assert.ok(p.byId('journal-detail-connections').isConnected && p.location.hash === '#p3', 'the page stays');
   });
 
   return cases;

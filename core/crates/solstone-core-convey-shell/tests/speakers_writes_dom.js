@@ -1902,6 +1902,105 @@ module.exports = async function speakersWritesCases(manifestDir) {
       });
     }
   }
+  await test('the sheet opens at its top with the keyboard on the sheet, and its way out is never in the part that scrolls', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    assert.ok(p.q('.spk-who-person-action'), 'there are names to pick');
+    assert.ok(p.doc.activeElement === sheet(p), `the sheet has the keyboard: ${p.doc.activeElement?.className}`);
+    assert.strictEqual(p.q('.spk-who-scroll').scrollTop || 0, 0);
+    const states = { choices: () => {}, picked: pickPerson };
+    for (const [state, ready] of Object.entries(states)) {
+      await ready(p);
+      assert.ok(p.q('.spk-who-scroll').contains(p.q('.spk-who-body')) && !p.q('.spk-who-scroll').contains(p.q('.spk-who-close')), state);
+    }
+  });
+  await test('going back from a picked person shows the choices where they were scrolled to', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    p.q('.spk-who-scroll').scrollTop = 120;
+    const picked = p.q('.spk-who-person-action').textContent;
+    p.q('.spk-who-person-action').focus();
+    await pickPerson(p);
+    p.q('.spk-who-scroll').scrollTop = 30;
+    p.q('.spk-who-preview-return').click();
+    await settle();
+    assert.strictEqual(p.q('.spk-who-scroll').scrollTop, 120);
+    assert.ok(p.doc.activeElement.className.includes('spk-who-person-action') && p.doc.activeElement.textContent === picked, 'the keyboard is on the name that was picked');
+  });
+  const PRESENCE = `${API}/discovery/cluster/c1/presence`;
+  // What the sheet is told of a voice, changed by the case from now on.
+  const tell = (p, change) => {
+    const facts = p.j.answers(PRESENCE);
+    p.j.get[PRESENCE] = () => ({ ...facts, ...change(facts) });
+  };
+  // One person suggested, mentioned and found, beside another of the same name.
+  const NAMESAKES = ['grace-2', 'grace', 'grace-2', 'grace-2', 'grace'];
+  for (const [at, id] of NAMESAKES.entries()) {
+    await test(`going back from a preview puts the keyboard on the row it was opened from, and pressing it names the same person: row ${at + 1}`, async () => {
+      const p = await open('/app/speakers/');
+      const [first, second, mentioned, ...found] = NAMESAKES.map((entity_id) => ({ entity_id, name: 'Grace Ito' }));
+      tell(p, () => ({ candidates: { co_presence: [first, second], mention: [mentioned] } }));
+      p.j.get[`${API}/people/search`] = () => ({ people: found });
+      await openVoice(p, 'c1');
+      await typeName(p, 'Gra');
+      const rows = () => p.qa('.spk-who-person-action');
+      assert.deepStrictEqual(rows().map((row) => row.textContent), NAMESAKES.map(() => 'Grace Ito'));
+      rows()[at].focus();
+      for (let trip = 0; trip < 2; trip += 1) {
+        p.doc.activeElement.click();
+        await settle();
+        p.q('.spk-who-preview-return').click();
+        await settle();
+        assert.strictEqual(rows().indexOf(p.doc.activeElement), at);
+      }
+      p.doc.activeElement.click();
+      await settle();
+      p.q('.spk-who-confirm').click();
+      await settle();
+      assert.deepStrictEqual(named(p), [`c1 is ${id}`]);
+    });
+  }
+  await test('newer facts leave the keyboard on the line it was on, not on another play button', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    const plays = () => p.qa('.spk-who-sample-play');
+    assert.strictEqual(plays().length, 3);
+    for (const at of [2, 1, 0]) {
+      const drawn = plays()[at];
+      drawn.focus();
+      await locked(p, () => tell(p, ({ facts }) => ({ facts: { ...facts, conversation_count: 20 + at } })));
+      assert.ok(plays()[at] !== drawn, 'the newer facts are drawn');
+      assert.strictEqual(plays().indexOf(p.doc.activeElement), at);
+    }
+    // The line the keyboard is on moves up the list, and is followed.
+    plays()[2].focus();
+    await locked(p, () => tell(p, ({ facts }) => ({ facts: { ...facts, samples: [facts.samples[2], facts.samples[0], facts.samples[1]] } })));
+    assert.strictEqual(plays().indexOf(p.doc.activeElement), 0);
+  });
+  await test('Tab brings the control it reaches whole into the sheet, and a press moves nothing', async () => {
+    const p = await open('/app/speakers/');
+    await openVoice(p, 'c1');
+    const plays = p.qa('.spk-who-sample-play');
+    const shown = [];
+    plays.forEach((play, at) => { play.scrollIntoView = ({ block }) => shown.push([at, block]); });
+    for (const [from, to, shiftKey] of [[0, 1, false], [1, 0, true]]) {
+      p.doc.dispatch(plays[from], { type: 'keydown', key: 'Tab', shiftKey });
+      plays[to].focus();
+      p.clock.advance(0);
+    }
+    assert.deepStrictEqual(shown, [[1, 'nearest'], [0, 'nearest']]);
+    plays[2].focus();
+    p.clock.advance(0);
+    assert.strictEqual(shown.length, 2);
+  });
+  await test('someone the newer facts suggest instead of only mentioning keeps the keyboard', async () => {
+    const p = await open('/app/speakers/');
+    tell(p, () => ({ candidates: { co_presence: [{ entity_id: 'cy', name: 'Cy' }], mention: [{ entity_id: 'grace', name: 'Grace Ito' }] } }));
+    await openVoice(p, 'c1');
+    p.qa('.spk-who-person-action')[1].focus();
+    await locked(p, () => tell(p, () => ({ candidates: { co_presence: [{ entity_id: 'grace', name: 'Grace Ito' }, { entity_id: 'cy', name: 'Cy' }] } })));
+    assert.strictEqual(p.qa('.spk-who-person-action').indexOf(p.doc.activeElement), 0);
+  });
   for (const address of ['/app/speakers/', `/app/speakers/${DAY}`]) {
     await test(`${address}: closing the sheet of a voice that left the list gives the keyboard to the next voice`, async () => {
       const p = await open(address);

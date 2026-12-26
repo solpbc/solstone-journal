@@ -235,6 +235,25 @@ async fn hide_and_unhide_change_the_entity_the_page_showed_and_no_other() {
 }
 
 #[tokio::test]
+async fn a_new_name_is_for_the_entity_the_page_showed_and_no_other() {
+    for (folder, id) in OPENED {
+        let journal = journal();
+        let root = journal.path();
+        let page = shown(root, folder).await;
+        let others = bystanders(root, &[folder]);
+        let body = json!({"name": "New Name"});
+        let (status, answer) = send(root, "PUT", &at(&page, ""), body).await;
+        assert_eq!(status, 200, "{folder}: {answer}");
+        let after = record(root, folder);
+        assert_eq!(
+            (&after["name"], &after["id"]),
+            (&json!("New Name"), &json!(id))
+        );
+        assert_eq!(bystanders(root, &[folder]), others, "{folder}");
+    }
+}
+
+#[tokio::test]
 async fn trash_takes_the_entity_the_page_showed_and_recover_puts_it_back() {
     for (folder, id) in OPENED {
         let journal = journal();
@@ -684,6 +703,7 @@ fn every_request() -> Vec<(&'static str, &'static str, Value)> {
         ("GET", "/delete", json!(null)),
         ("DELETE", "", json!({})),
         ("DELETE", "", json!({"erase": true})),
+        ("PUT", "", json!({"name": "New Name"})),
         ("POST", "/restore", json!({"version_id": "v"})),
         ("GET", "/faces", json!(null)),
         ("GET", "/photo", json!(null)),
@@ -720,7 +740,7 @@ async fn an_entity_that_changed_since_the_page_read_it_is_refused_and_nothing_is
             let (status, answer) = send(root, method, &at(&page, rest), body).await;
             let about = format!("{method} {rest} for {id} in {folder}: {answer}");
             assert_eq!(status, 409, "{about}");
-            if rest.is_empty() || rest == "/delete" {
+            if method == "DELETE" || rest == "/delete" {
                 assert_eq!(answer["reason"], "changed", "{about}");
                 assert_eq!(answer["error"], CHANGED, "{about}");
             } else if rest.starts_with("/faces") || rest == "/photo" {

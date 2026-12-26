@@ -1620,8 +1620,6 @@ journal.window.speakers.accessible.name.apply.correction = applica la correzione
 
 journal.window.speakers.accessible.name.assign.speaker = assegna il parlante
 
-journal.window.speakers.accessible.name.close = chiudi
-
 journal.window.speakers.accessible.name.correct.attribution = correggi l'attribuzione
 
 journal.window.speakers.accessible.name.dismiss = ignora

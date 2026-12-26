@@ -1806,8 +1806,6 @@ journal.window.speakers.accessible.name.apply.correction = ใช้การแ
 
 journal.window.speakers.accessible.name.assign.speaker = ระบุผู้พูด
 
-journal.window.speakers.accessible.name.close = ปิด
-
 journal.window.speakers.accessible.name.correct.attribution = แก้ไขการระบุผู้พูด
 
 journal.window.speakers.accessible.name.dismiss = ปิด

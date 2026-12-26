@@ -2047,8 +2047,6 @@ journal.window.speakers.accessible.name.apply.correction = सुधार ल�
 
 journal.window.speakers.accessible.name.assign.speaker = वक्ता तय करें
 
-journal.window.speakers.accessible.name.close = बंद करें
-
 journal.window.speakers.accessible.name.correct.attribution = वक्ता की पहचान सुधारें
 
 journal.window.speakers.accessible.name.dismiss = बंद करें

@@ -1,0 +1,21 @@
+{
+  "description": "What the owner had typed on a suggestion that is gone, so that it isn't lost.",
+  "context": "Suggestions view. Shown on the same card, under \"this was answered, or it's no longer suggested\". It was not saved.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "text",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9a028799a6b0cf21e703eb229f6bde783f59ef3856d93cfea0d6a696a7bef02b",
+  "max_length": 760,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

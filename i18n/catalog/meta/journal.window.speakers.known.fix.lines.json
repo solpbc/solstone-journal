@@ -1,0 +1,16 @@
+{
+  "description": "Link label to the page where the owner corrects who said each line of the recording a saved voice sample came from.",
+  "context": "Journal window, speakers view. Link inside the inline sample drawer, beside \"open recording\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0002ded1fe656873fc61642df982cd1e75e65a2c8c2b2b8e34a9acfccbde7f7f",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

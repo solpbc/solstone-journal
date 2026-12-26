@@ -2015,8 +2015,6 @@ journal.window.speakers.accessible.name.apply.correction = Korrektur anwenden
 
 journal.window.speakers.accessible.name.assign.speaker = Sprecher zuweisen
 
-journal.window.speakers.accessible.name.close = schließen
-
 journal.window.speakers.accessible.name.correct.attribution = Zuordnung korrigieren
 
 journal.window.speakers.accessible.name.dismiss = schließen

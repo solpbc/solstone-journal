@@ -1,0 +1,16 @@
+{
+  "description": "Said in the place of a suggestion the owner comes back to when it is no longer listed. It may be one of the journal's own or one an agent made.",
+  "context": "Suggestions view. Shown on the card where the suggestion was, under what it asked.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c8186e534fd259d37db49c10b433ed3fecddbf2c4d47785c69dcda758769fe54",
+  "max_length": 170,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

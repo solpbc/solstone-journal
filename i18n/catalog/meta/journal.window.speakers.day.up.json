@@ -1,0 +1,16 @@
+{
+  "description": "Link label back from one day of recordings to the speakers page.",
+  "context": "Journal window, speakers view. Link at the top of a day, after an arrow that points back.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d735bd0dcc6877372b0cd93ac42dcf7c95bce4fe4be656be4dd22980138b78e2",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

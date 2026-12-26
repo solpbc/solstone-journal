@@ -2518,6 +2518,12 @@ journal.window.facets.curation.suggestions.name.alias = { $former_name }, also k
 
 journal.window.facets.curation.suggestions.name.change = { $former_name } → { $new_name }
 
+journal.window.facets.curation.gone = this was answered, or it's no longer suggested.
+
+journal.window.facets.curation.gone.typed = what you'd typed here: { $text }
+
+journal.window.facets.curation.look.person = about { $person_name }
+
 journal.window.facets.curation.suggestions.open.person.name = open { $person_name }
 
 journal.window.facets.curation.suggestions.person.facet.membership = in { $facet_list }
@@ -6957,6 +6963,8 @@ journal.window.shared.import.item.source.claude = Claude
 journal.window.shared.import.item.source.email = email
 
 journal.window.shared.import.item.source.gemini = Gemini
+
+journal.window.shared.look.person.empty = your journal has no details about { $person_name }, or that name was merged or deleted.
 
 journal.window.shared.report.error.journal.version = journal{ $slot1 }{ $version }
 
@@ -13482,6 +13490,10 @@ journal.window.shared.leave.page.question = opening this reloads the page, and w
 
 journal.window.shared.leave.action = leave
 
+journal.window.shared.typed.unsaved = you typed this here, and it isn't saved: { $text }
+
+journal.window.shared.typed.discard = discard what you typed
+
 journal.window.shared.change.not.saved = that didn't go through. do it again once your journal is connected.
 
 journal.window.shared.question.visible.text.cancel = cancel
@@ -13774,8 +13786,6 @@ journal.window.sources.source.or.date.unit.label.screenshots = screenshots
 journal.window.sources.source.or.date.unit.label.terminal = terminal
 
 journal.window.sources.source.or.date.unit.label.watch = watch
-
-journal.window.speakers.accessible.name.close = close
 
 journal.window.speakers.accessible.name.apply.assignment = apply assignment
 
@@ -32035,6 +32045,10 @@ journal.window.speakers.known.not.them.remove = not { $name }, remove
 journal.window.speakers.known.not.them.remove.unnamed = not this person, remove
 
 journal.window.speakers.known.open.recording = open recording
+
+journal.window.speakers.known.fix.lines = fix who said what
+
+journal.window.speakers.day.up = back to speakers
 
 journal.window.speakers.known.samples.loading = loading voice samples…
 

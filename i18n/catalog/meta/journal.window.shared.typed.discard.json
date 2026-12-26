@@ -1,0 +1,16 @@
+{
+  "description": "Button that throws away words the owner had typed and not saved.",
+  "context": "Journal window. Under journal.window.shared.typed.unsaved. This is the only copy, and there is no undo.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5a395d63a9c3ac34d6586f53a1fa1f05d02a1b4c7860cf3dd2a385f66974487c",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

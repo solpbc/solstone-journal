@@ -1680,8 +1680,6 @@ journal.window.speakers.accessible.name.apply.correction = aplicar la correcció
 
 journal.window.speakers.accessible.name.assign.speaker = asignar hablante
 
-journal.window.speakers.accessible.name.close = cerrar
-
 journal.window.speakers.accessible.name.correct.attribution = corregir la atribución
 
 journal.window.speakers.accessible.name.dismiss = descartar

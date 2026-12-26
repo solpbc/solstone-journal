@@ -560,6 +560,7 @@
 
 .spk-discovery-notice {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -568,7 +569,10 @@
 
 .spk-discovery-notice-text {
   display: grid;
+  flex: 1 1 14rem;
+  min-width: 0;
   gap: 4px;
+  overflow-wrap: anywhere;
 }
 
 .spk-discovery-notice-actions {
@@ -1014,38 +1018,42 @@ summary.spk-discovery-title {
 .spk-who-dialog {
   width: min(100%, 560px);
   max-height: min(760px, calc(100vh - var(--window-top, 0px) - 48px));
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: 8px;
   background: var(--paper);
   border: 1px solid var(--hairline-2);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
-  padding: 22px;
-  scroll-padding-top: 64px;
 }
 
-/* The way out stays in view however far the sheet is scrolled. */
-.spk-who-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  margin: -22px -22px 0;
-  padding: 10px 10px 4px 22px;
-  background: var(--paper);
+.spk-who-dialog:focus {
+  outline: none;
 }
 
-.spk-who-close {
+/* The way out has a row of its own over the part that scrolls. So it is in view at
+   any text size, and nothing the keyboard reaches is ever behind it. */
+.spk-who-dialog .spk-who-close {
   position: static;
   flex: none;
+  align-self: flex-end;
   min-width: 44px;
   min-height: 44px;
+  margin: 4px 6px 0;
+}
+
+.spk-who-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: break-word;
+  padding: 0 22px 22px;
+  scroll-padding-block: 8px;
 }
 
 .spk-who-title {
-  margin: 12px 0 6px;
+  margin: 0 0 10px;
   font-size: 20px;
   line-height: 1.25;
   color: var(--ink);
@@ -1457,6 +1465,7 @@ summary.spk-discovery-title {
 </header>
 
 <div id="speakersDayView" hidden>
+  <a class="sol-parent" href="/app/speakers/" data-place-part="all speakers">{{journal.window.speakers.day.up}}</a>
   <div id="spkPinOfferDay" hidden></div>
   <div id="spkOwnerBanner" class="spk-owner-banner" tabindex="-1"></div>
   <div id="spkDiscoveryBanner" class="spk-discovery-banner" aria-live="polite"></div>
@@ -1471,7 +1480,7 @@ summary.spk-discovery-title {
         <li class="spk-empty">{{journal.window.speakers.visible.text.loading}}</li>
       </ul>
       <div class="spk-load-more" id="spkLoadMore" style="display: none;">
-        <button class="spk-load-more-btn" id="spkLoadMoreBtn">{{journal.window.speakers.button.label.load.more.segments}}</button>
+        <button class="spk-load-more-btn" id="spkLoadMoreBtn" data-place-part="more recordings">{{journal.window.speakers.button.label.load.more.segments}}</button>
       </div>
     </nav>
 
@@ -2093,8 +2102,8 @@ summary.spk-discovery-title {
     <div class="spk-overview-header">
       <h2 class="spk-overview-title" data-copy="SPK_OVERVIEW_KNOWN_VOICES_HEADER"></h2>
       <div class="spk-overview-controls">
-        <input id="spkKnownFilter" class="spk-overview-filter" type="search" autocomplete="off" placeholder="{{journal.window.speakers.field.placeholder.find.a.voice.by.name}}" aria-label="{{journal.window.speakers.accessible.name.find.a.voice.by.name}}">
-        <select id="spkKnownSort" class="spk-overview-select" aria-label="{{journal.window.speakers.accessible.name.sort.voices}}"></select>
+        <input id="spkKnownFilter" data-place-part="find" class="spk-overview-filter" type="search" autocomplete="off" placeholder="{{journal.window.speakers.field.placeholder.find.a.voice.by.name}}" aria-label="{{journal.window.speakers.accessible.name.find.a.voice.by.name}}">
+        <select id="spkKnownSort" data-place-part="sort" class="spk-overview-select" aria-label="{{journal.window.speakers.accessible.name.sort.voices}}"></select>
       </div>
     </div>
     <p class="spk-overview-muted" data-copy="SPK_OVERVIEW_KNOWN_VOICES_QUALITY_HINT"></p>
@@ -2104,7 +2113,7 @@ summary.spk-discovery-title {
   <section class="spk-overview-section" data-section="new-voices" id="spkNewVoicesSection">
     <div class="spk-overview-header">
       <h2 class="spk-overview-title" data-copy="SPK_OVERVIEW_NEW_VOICES_HEADER"></h2>
-      <button id="spkDiscoveryScan" class="spk-overview-btn" type="button">{{journal.window.speakers.button.label.look.for.new.voices}}</button>
+      <button id="spkDiscoveryScan" data-place-part="scan" class="spk-overview-btn" type="button">{{journal.window.speakers.button.label.look.for.new.voices}}</button>
     </div>
     <div id="spkStatementHandoffNotice" class="spk-overview-muted" hidden></div>
     <div id="spkOverviewDiscoveryNotice" class="spk-overview-discovery-notice" hidden></div>
@@ -2112,7 +2121,7 @@ summary.spk-discovery-title {
   </section>
 
   <section class="spk-overview-section" data-section="today">
-    <a id="spkTodayReview" class="spk-overview-link" href=""></a>
+    <a id="spkTodayReview" data-place-part="today" class="spk-overview-link" href=""></a>
   </section>
 </div>
 </div>
@@ -2163,6 +2172,52 @@ function speakersContext(route) {
       sentenceId: searchParams.get('voice_sentence_id') || '',
     },
   };
+}
+
+// Where a voice without a name stands, for as long as it has none. A new look can
+// give it another number, so it goes by the first of its lines.
+function voicePlace(cluster) {
+  return `new ${window.SpeakersWhoIsThis.linesOf(cluster.samples)[0] || cluster.cluster_id}`;
+}
+
+// Opens the sheet the owner left open, for the same voice and with the name typed in
+// it, and answers with the ones whose voice is no longer in the list.
+function reopenSheets(kept, clusters, root, open) {
+  let opened = false;
+  return kept.filter((one) => opened || !(opened = reopenSheet(one, clusters, root, open)));
+}
+
+function reopenSheet({ lines, typed }, clusters, root, open) {
+  const cluster = clusters.find((one) => window.SpeakersWhoIsThis.isVoice({ lines }, one));
+  const card = cluster && Array.from(root.querySelectorAll('[data-cluster-id]')).find((one) => one.dataset.clusterId === String(cluster.cluster_id));
+  if (!card) return false;
+  const fold = card.closest('details');
+  if (fold) fold.open = true;
+  open(cluster, card.querySelector('.spk-who-trigger'), { typed });
+  return true;
+}
+
+const VOICE_LIST_CHANGED = window.JournalI18n.render('journal.window.speakers.who.voice.changed');
+
+// What becomes of a sheet whose voice went meanwhile. A name typed in it stays on the
+// page until the owner discards it. One that was sent has its own ending, told with
+// the change.
+function whatWasTyped(gone) {
+  return gone.filter(({ typed, sent }) => typed && !sent);
+}
+
+function typedNamesHtml(names) {
+  return names.map(({ lines, typed }, index) => `
+    <div class="spk-status spk-status-info spk-discovery-notice" role="status" data-place="typed ${window.AppServices.escapeHtml(lines[0])}">
+      <div class="spk-discovery-notice-text">
+        <div>${window.AppServices.escapeHtml(VOICE_LIST_CHANGED)}</div>
+        <div>${window.JournalI18n.renderHtml('journal.window.shared.typed.unsaved', [['text', typed]])}</div>
+      </div>
+      <div class="spk-discovery-notice-actions">
+        <button type="button" class="spk-overview-btn" data-place-part="discard" data-discard-name="${index}">${window.JournalI18n.renderHtml('journal.window.shared.typed.discard')}</button>
+      </div>
+    </div>
+  `).join('');
 }
 
 // The address whose state the view on the page has.
@@ -2284,15 +2339,15 @@ function askDoubts(showing) {
 }
 
 // Finds the control that takes a control's place once its part is drawn again.
-const PLACE_MARKS = ['data-cluster-id', 'data-spk-entity-id', 'data-id', 'data-segment-identity'];
 function samePlace(node) {
   if (!node || node === document.body) return () => null;
   if (node.id) return () => document.getElementById(node.id);
-  const mark = PLACE_MARKS.find((name) => node.closest(`[${name}]`));
-  const value = mark && node.closest(`[${mark}]`).getAttribute(mark);
+  const place = node.closest('[data-place]')?.dataset.place;
+  const part = node.dataset.placePart;
   const alike = () => {
-    const root = mark ? Array.from(document.querySelectorAll(`[${mark}]`)).find((one) => one.getAttribute(mark) === value) : document;
-    return Array.from(root?.querySelectorAll(node.tagName) || []).filter((one) => one.className === node.className);
+    const root = place === undefined ? document : Array.from(document.querySelectorAll('[data-place]')).find((one) => one.dataset.place === place);
+    return Array.from(root?.querySelectorAll(node.tagName) || [])
+      .filter((one) => (part ? one.dataset.placePart === part : one.className === node.className));
   };
   const index = alike().indexOf(node);
   return () => alike()[index] || null;
@@ -2415,6 +2470,7 @@ function openRun(ctx, arrival) {
     get disposed() { return over(); },
     get route() { return ctx.route; },
     history: ctx.history,
+    sameJournal: ctx.sameJournal,
     // The address is still this view's. A run still mounted after a move
     // away writes nothing to another view's address.
     here() { return !over() && SPEAKERS_PATH.test(window.location.pathname); },
@@ -2696,6 +2752,8 @@ function runDay(ctx, page) {
   let dayDiscoveryRequestSeq = 0;
   let dayDiscoveryClusters = [];
   let dayDiscoveryNotice = null;
+  // Names typed for voices that went while the owner was away.
+  let typedNames = [];
   let dayDiscoveryStatus = '';
   // Whether a cache read has actually landed. A failed read has no answer to
   // give, and the quiet sentences are answers. Fresh-eyes 3 #1.
@@ -2810,15 +2868,19 @@ function runDay(ctx, page) {
   // Back and forward between the day's own entries, and a hash typed or
   // linked on the same page. A pop that also fires hashchange acts once.
   let actedOn = window.location.href;
-  function onOwnAddress(event) {
+  async function onOwnAddress(event) {
     if (!ctx.here() || window.location.pathname !== ownPath) return;
     const popped = event && event.type === 'popstate';
     if (window.location.href === actedOn) {
       if (popped) ctx.restoreOwnScroll();
       return;
     }
-    actedOn = window.location.href;
+    const address = window.location.href;
+    actedOn = address;
     closeWhoIsThisForMove();
+    // What a back opens comes out of the page's history, so nothing is read for
+    // it until the journal has said it is still this page's.
+    if (popped && (!(await ctx.sameJournal()) || window.location.href !== address)) return;
     const hash = ownHash();
     if (hash === OWNER_TEACH_HASH) {
       navigateToOwnerHelp();
@@ -3022,11 +3084,12 @@ function runDay(ctx, page) {
     return whoIsThisSheet;
   }
 
-  function openWhoIsThis(cluster, trigger) {
+  function openWhoIsThis(cluster, trigger, { typed } = {}) {
     ensureWhoIsThisSheet().open({
       cluster,
       clusterId: cluster.cluster_id,
       trigger,
+      typed,
     });
   }
 
@@ -4241,6 +4304,11 @@ function runDay(ctx, page) {
     dayDiscoveryRead = true;
     dayDiscoveryNotice = null;
     renderDayDiscoveryBanner();
+    const gone = reopenSheets(page.take('sheets') || [], dayDiscoveryClusters, discoveryBanner, openWhoIsThis).filter(({ sent }) => !sent);
+    if (!gone.length) return;
+    typedNames = whatWasTyped(gone);
+    if (!typedNames.length) dayDiscoveryNotice = { type: 'info', messages: [VOICE_LIST_CHANGED], retry: false };
+    renderDayDiscoveryBanner();
   }
 
   function discoveryClusters(data) {
@@ -4278,11 +4346,11 @@ function runDay(ctx, page) {
     `;
   }
 
-  let dayDiscoveryOpen = false;
+  let dayDiscoveryOpen = Boolean(page.due.voices?.open);
   // The cache lists the voices heard on the most days first, so the first few
   // are the ones worth naming.
   const DAY_DISCOVERY_STEP = 8;
-  let dayDiscoveryShown = DAY_DISCOVERY_STEP;
+  let dayDiscoveryShown = Math.max(DAY_DISCOVERY_STEP, page.take('voices')?.shown || 0);
   let dayDiscoveryPlayback = null;
 
   function stopDayDiscoveryPlayback() {
@@ -4333,7 +4401,7 @@ function runDay(ctx, page) {
   // when nothing is waiting left a never-scanned journal with no pointer at
   // the only control that starts a scan (S-9, fresh-eyes 2 #8).
   function dayDiscoveryOverviewLinkHtml() {
-    return `<p class="spk-discovery-overview"><a class="spk-discovery-overview-link" href="/app/speakers/#spkNewVoicesSection">${escapeHtml(DAY_DISCOVERY_OVERVIEW_LINK)}</a></p>`;
+    return `<p class="spk-discovery-overview"><a class="spk-discovery-overview-link" data-place-part="look for voices" href="/app/speakers/#spkNewVoicesSection">${escapeHtml(DAY_DISCOVERY_OVERVIEW_LINK)}</a></p>`;
   }
 
   // Both quiet sentences are claims about the cache, so neither may be made
@@ -4361,6 +4429,7 @@ function runDay(ctx, page) {
     discoveryBanner.innerHTML = `
       <div class="spk-discovery-panel">
         ${renderDayDiscoveryNotice(dayDiscoveryNotice)}
+        ${typedNamesHtml(typedNames)}
         ${clusters.length ? `
           <details class="spk-day-discovery" ${dayDiscoveryOpen ? 'open' : ''}>
           <summary class="spk-discovery-title">${window.JournalI18n.renderHtml('journal.window.speakers.day.discovery.unnamed.count', [...speakerCountArgs('count', clusters.length)])}</summary>
@@ -4370,7 +4439,7 @@ function runDay(ctx, page) {
           ${dayDiscoveryOverviewLinkHtml()}
           <div class="spk-discovery-clusters">
             ${shown.map(cluster => `
-              <div class="spk-discovery-cluster" data-cluster-id="${escapeHtml(cluster.cluster_id)}">
+              <div class="spk-discovery-cluster" data-cluster-id="${escapeHtml(cluster.cluster_id)}" data-place="${escapeHtml(voicePlace(cluster))}">
                 <div class="spk-discovery-cluster-title">
                   ${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.unknown.speaker')} <span style="font-weight: 400">&middot; ${window.JournalI18n.renderHtml('journal.window.speakers.discovery.sample.count', [...speakerCountArgs('count', cluster.size)])} &middot; ${window.JournalI18n.renderHtml('journal.window.speakers.discovery.segment.count', [...speakerCountArgs('count', cluster.segment_count)])}</span>
                 </div>
@@ -4382,13 +4451,13 @@ function runDay(ctx, page) {
                     </div>
                   </div>
                 `).join('')}
-                <button type="button" class="spk-overview-btn spk-who-trigger" aria-haspopup="dialog" aria-expanded="false">
+                <button type="button" class="spk-overview-btn spk-who-trigger" data-place-part="who" aria-haspopup="dialog" aria-expanded="false">
                   ${escapeHtml(SPK_COPY.SPK_ACTION_WHO_IS_THIS || '')}
                 </button>
               </div>
             `).join('')}
           </div>
-          ${rest > 0 ? `<button type="button" class="spk-overview-btn spk-discovery-more" data-day-discovery-more>${window.JournalI18n.renderHtml('journal.window.speakers.day.discovery.more', [...speakerCountArgs('count', Math.min(rest, DAY_DISCOVERY_STEP))])}</button>` : ''}
+          ${rest > 0 ? `<button type="button" class="spk-overview-btn spk-discovery-more" data-place-part="more voices" data-day-discovery-more>${window.JournalI18n.renderHtml('journal.window.speakers.day.discovery.more', [...speakerCountArgs('count', Math.min(rest, DAY_DISCOVERY_STEP))])}</button>` : ''}
           </details>
         ` : dayDiscoveryQuietHtml()}
       </div>
@@ -4410,6 +4479,13 @@ function runDay(ctx, page) {
       dayDiscoveryShown += DAY_DISCOVERY_STEP;
       renderDayDiscoveryBanner();
       discoveryBanner.querySelectorAll('.spk-who-trigger')[first]?.focus({ preventScroll: true });
+    });
+    discoveryBanner.querySelectorAll('[data-discard-name]').forEach((button) => {
+      button.addEventListener('click', () => {
+        typedNames.splice(Number(button.dataset.discardName), 1);
+        renderDayDiscoveryBanner();
+        focusQuietly(discoveryBanner.querySelector('[data-discard-name]') || discoveryBanner.querySelector('summary') || document.getElementById('main-content'));
+      });
     });
     document.getElementById('spkDayDiscoveryRetry')?.addEventListener('click', () => {
       checkDiscovery({ throwOnError: false });
@@ -4471,7 +4547,7 @@ function runDay(ctx, page) {
     const requestSeq = segmentsRequestSeq + 1;
     segmentsRequestSeq = requestSeq;
     updateSpeakerFilterIndicator();
-    const fetchLimit = Math.max(segments.length, SEGMENT_PAGE);
+    const fetchLimit = Math.max(segments.length, SEGMENT_PAGE, page.due.shown || 0);
     return apiJson(segmentsApiUrl(fetchLimit, 0))
       .then(data => {
         if (requestSeq !== segmentsRequestSeq) return false;
@@ -4481,9 +4557,10 @@ function runDay(ctx, page) {
           updateSpeakerFilterIndicator();
         }
         const nextSegments = validatedSegments(data.segments);
+        page.take('shown');
         segments = nextSegments;
         segmentTotal = data.total || 0;
-        segmentsComplete = segments.length >= segmentTotal;
+        segmentsRead();
         renderSegmentList();
         updateLoadMore();
         const dayOfferHost = document.getElementById('spkPinOfferDay');
@@ -4518,6 +4595,7 @@ function runDay(ctx, page) {
 	          if (!found && segments.length < segmentTotal) {
 	            loadUntilFound(hashKey, requestSeq);
 	          } else if (!found && segmentsComplete) {
+	            page.take('recording');
 	            setSegmentsStatus(window.JournalI18n.render('journal.window.speakers.window.explanation.that.speaker.review.couldn.t.be'));
 	          }
 	        }
@@ -4554,7 +4632,7 @@ function runDay(ctx, page) {
         const newSegments = validatedSegments(data.segments);
         segments = segments.concat(newSegments);
         segmentTotal = data.total || 0;
-        segmentsComplete = segments.length >= segmentTotal;
+        segmentsRead();
         renderSegmentList();
         updateLoadMore();
         return true;
@@ -4579,7 +4657,7 @@ function runDay(ctx, page) {
         const newSegments = validatedSegments(data.segments);
         segments = segments.concat(newSegments);
         segmentTotal = data.total || 0;
-        segmentsComplete = segments.length >= segmentTotal;
+        segmentsRead();
         renderSegmentList();
         updateLoadMore();
         const found = selectSegmentByHash(key);
@@ -4587,6 +4665,7 @@ function runDay(ctx, page) {
           return loadUntilFound(key, activeSeq);
         }
         if (!found && segmentsComplete) {
+          page.take('recording');
           setSegmentsStatus(window.JournalI18n.render('journal.window.speakers.window.explanation.that.speaker.review.couldn.t.be'));
           return false;
         }
@@ -4669,6 +4748,7 @@ function runDay(ctx, page) {
     segmentList.innerHTML = sorted.map(seg => `
       <li class="spk-segment${sameSegment(selectedSegment, seg) ? ' active' : ''}"
           data-segment-identity="${segmentIdentity(seg)}"
+          data-place="recording ${segmentIdentity(seg)}"
           role="option"
           tabindex="${segmentIdentity(seg) === focusIdentity ? '0' : '-1'}"
           aria-selected="${sameSegment(selectedSegment, seg)}"
@@ -4728,17 +4808,57 @@ function runDay(ctx, page) {
     return !!seg;
   }
 
+  // The person picked on a line and not applied, by recording, source and line. It
+  // waits there while another recording is open, and until its lines are read.
+  const picked = new Map(page.take('picks') || []);
+  const lineKey = (id) => `${segmentIdentity(selectedSegment)}:${selectedSource}:${id}`;
+
+  // The day's list was read. A pick goes with a recording that is gone.
+  function segmentsRead() {
+    segmentsComplete = segments.length >= segmentTotal;
+    if (!segmentsComplete) return;
+    [...picked.keys()].filter((key) => !segments.some((seg) => key.startsWith(`${segmentIdentity(seg)}:`))).forEach((key) => picked.delete(key));
+  }
+
   function selectSegment(seg, line = null) {
     const switchingSegment = !sameSegment(selectedSegment, seg);
-    askedLine = line && seg.sources.includes(line.source) ? line : null;
+    const kept = page.take('recording');
+    left = kept?.id === segmentIdentity(seg) ? kept : null;
+    askedLine = !left && line && seg.sources.includes(line.source) ? line : null;
     selectedSegment = seg;
-    selectedSource = askedLine?.source || seg.sources[0] || null;
-    currentFilter = 'all';
+    selectedSource = askedLine?.source || seg.sources.find((source) => source === left?.source) || seg.sources[0] || null;
+    currentFilter = left?.filter || 'all';
     // Lines waiting for review, or the one asked for, are what the owner came for.
-    if (switchingSegment) detailExpanded = Boolean(askedLine) || seg.attribution_needs_review > 0;
+    if (switchingSegment) detailExpanded = left ? left.expanded : Boolean(askedLine) || seg.attribution_needs_review > 0;
     renderSegmentList();
     renderDetail(seg);
   }
+
+  // The open recording as the owner left it, until its lines are read. The player
+  // waits where it was.
+  let left = null;
+  function putLeftBack() {
+    if (!left) return;
+    const { source, at } = left;
+    left = null;
+    if (source !== selectedSource || !audioPlayer || !at) return;
+    audioPlayer.currentTime = at;
+    updateActiveSentence(at, { follow: false });
+  }
+
+  page.drawn = () => ({
+    shown: segments.length,
+    voices: { open: dayDiscoveryOpen, shown: dayDiscoveryShown },
+    sheets: [whoIsThisSheet?.kept(), ...typedNames].filter(Boolean),
+    picks: [...picked],
+    recording: left || (selectedSegment && {
+      id: segmentIdentity(selectedSegment),
+      source: selectedSource,
+      filter: currentFilter,
+      expanded: detailExpanded,
+      at: audioPlayer?.currentTime || 0,
+    }),
+  });
 
   // The line a link asked for is shown once: in view, marked, and with the
   // player at its start.
@@ -4810,7 +4930,7 @@ function runDay(ctx, page) {
       html += `
         <div class="spk-source-tabs">
           ${seg.sources.map(s => `
-            <button class="spk-source-tab${s === selectedSource ? ' active' : ''}" data-source="${s}">
+            <button class="spk-source-tab${s === selectedSource ? ' active' : ''}" data-source="${s}" data-place-part="source ${s}">
               ${formatSource(s)}
             </button>
           `).join('')}
@@ -4932,6 +5052,7 @@ function runDay(ctx, page) {
         reviewSummary = data.summary || null;
         playingSentenceId = null;
         renderReview(data);
+        putLeftBack();
         showAskedLine();
         return true;
       })
@@ -4998,31 +5119,31 @@ function runDay(ctx, page) {
 
   // What the owner picked on a line and hasn't applied, the search open on it,
   // and why its last change isn't saved, stay when the same recording's lines
-  // are drawn again.
+  // are drawn again. Nothing is picked where the line has that name by now.
   function keepLines(container) {
-    const recording = `${segmentIdentity(selectedSegment)}:${selectedSource}`;
     const kept = new Map();
     const focused = document.activeElement;
     container.querySelectorAll('.spk-sentence').forEach((row) => {
-      kept.set(row.dataset.id, { pick: pickOn(row), picker: row.querySelector('.spk-line-picker'), error: row.querySelector('.spk-status-error') });
+      kept.set(row.dataset.id, { picker: row.querySelector('.spk-line-picker'), error: row.querySelector('.spk-status-error') });
     });
     return () => container.querySelectorAll('.spk-sentence').forEach((row) => {
-      const { pick, picker, error } = kept.get(row.dataset.id) || {};
+      const { picker, error } = kept.get(row.dataset.id) || {};
       const who = row.querySelector('.spk-line-who');
-      if (who && pick && reviewEntities.some((person) => person.entity_id === pick.value)) setPick(row, pick);
+      if (pickOn(row)) setPick(row, pickOn(row));
       if (who && picker) {
         row.appendChild(picker);
         who.setAttribute('aria-expanded', 'true');
         if (picker.contains(focused)) ctx.focus(focused);
       }
       if (error) row.querySelector('.spk-status-container').replaceChildren(error);
-      if (linesOut.has(`${recording}:${row.dataset.id}`)) holdLine(row, true);
+      if (linesOut.has(lineKey(row.dataset.id))) holdLine(row, true);
     });
   }
 
   function renderReviewList() {
     const container = document.getElementById('spkSentences');
     if (!container) return;
+    dropSettledPicks();
     renderNamedPeople();
 
     const sentences = filteredSentences();
@@ -5044,9 +5165,9 @@ function runDay(ctx, page) {
         <span id="spkSentenceCount">${escapeHtml(countLabel)}</span>
       </h2>
       <div class="spk-filter-bar">
-        <button class="spk-filter-btn${currentFilter === 'all' ? ' active' : ''}" data-filter="all">${window.JournalI18n.renderHtml('journal.window.speakers.button.label.all')}</button>
-        <button class="spk-filter-btn${currentFilter === 'needs_review' ? ' active' : ''}" data-filter="needs_review">${window.JournalI18n.renderHtml('journal.window.speakers.button.label.needs.review')}</button>
-        <button class="spk-filter-btn${currentFilter === 'corrections' ? ' active' : ''}" data-filter="corrections">${window.JournalI18n.renderHtml('journal.window.speakers.button.label.corrections')}</button>
+        <button class="spk-filter-btn${currentFilter === 'all' ? ' active' : ''}" data-filter="all" data-place-part="filter all">${window.JournalI18n.renderHtml('journal.window.speakers.button.label.all')}</button>
+        <button class="spk-filter-btn${currentFilter === 'needs_review' ? ' active' : ''}" data-filter="needs_review" data-place-part="filter needs_review">${window.JournalI18n.renderHtml('journal.window.speakers.button.label.needs.review')}</button>
+        <button class="spk-filter-btn${currentFilter === 'corrections' ? ' active' : ''}" data-filter="corrections" data-place-part="filter corrections">${window.JournalI18n.renderHtml('journal.window.speakers.button.label.corrections')}</button>
       </div>
       ${(() => {
         const seg = selectedSegment;
@@ -5076,6 +5197,8 @@ function runDay(ctx, page) {
   function setPick(row, pick) {
     const who = row?.querySelector('.spk-line-who');
     if (!who) return;
+    if (pick) picked.set(lineKey(row.dataset.id), pick.value);
+    else picked.delete(lineKey(row.dataset.id));
     who.dataset.value = pick?.value || '';
     who.textContent = pick?.name || who.dataset.label;
     who.setAttribute('aria-label', pick
@@ -5085,8 +5208,19 @@ function runDay(ctx, page) {
   }
 
   function pickOn(row) {
-    const who = row?.querySelector('.spk-line-who');
-    return who?.dataset.value ? { value: who.dataset.value, name: who.textContent } : null;
+    const value = picked.get(lineKey(row?.dataset.id));
+    return value ? { value, name: reviewEntities.find((person) => person.entity_id === value)?.name } : null;
+  }
+
+  // The open recording's lines were read: a pick goes with its line or its person, or
+  // once the line has that name.
+  function dropSettledPicks() {
+    const at = lineKey('');
+    [...picked].filter(([key]) => key.startsWith(at)).forEach(([key, value]) => {
+      const sentence = currentSentences.find((one) => String(one.id) === key.slice(at.length));
+      const person = reviewEntities.some((one) => one.entity_id === value);
+      if (!sentence || !person || sentence.speaker_entity_id === value) picked.delete(key);
+    });
   }
 
   // Who can be picked for a line. With nothing typed, that is who this
@@ -5211,7 +5345,7 @@ function runDay(ctx, page) {
     const actionsHtml = renderActions(sentence);
 
     return `
-      <div class="spk-sentence" data-id="${sentence.id}" data-offset="${sentence.offset}">
+      <div class="spk-sentence" data-id="${sentence.id}" data-offset="${sentence.offset}" data-place="line ${selectedSource} ${sentence.id}">
         <div class="spk-sentence-time">${timeStr}</div>
         <div class="spk-sentence-content">
           <div class="spk-sentence-text">${escapeHtml(sentence.text)}</div>
@@ -5219,7 +5353,7 @@ function runDay(ctx, page) {
           <div class="spk-status-container" id="status-${sentence.id}" role="status" aria-live="polite"></div>
         </div>
         <div class="spk-sentence-actions">
-          <button class="spk-btn spk-btn-icon spk-play-btn" aria-label="${escapeHtml(SPK_COPY.SPK_PLAY_FROM_HERE_LABEL || '')}" title="${escapeHtml(SPK_COPY.SPK_PLAY_FROM_HERE_LABEL || '')}">▶</button>
+          <button class="spk-btn spk-btn-icon spk-play-btn" data-place-part="play" aria-label="${escapeHtml(SPK_COPY.SPK_PLAY_FROM_HERE_LABEL || '')}" title="${escapeHtml(SPK_COPY.SPK_PLAY_FROM_HERE_LABEL || '')}">▶</button>
           ${actionsHtml}
         </div>
       </div>
@@ -5275,8 +5409,8 @@ function runDay(ctx, page) {
     const name = window.JournalI18n.renderHtml(known ? 'journal.window.speakers.accessible.name.correct.attribution' : 'journal.window.speakers.accessible.name.assign.speaker');
     const apply = window.JournalI18n.renderHtml(known ? 'journal.window.speakers.accessible.name.apply.correction' : 'journal.window.speakers.accessible.name.apply.assignment');
     const who = `
-      <button type="button" class="spk-btn spk-btn-secondary spk-line-who" data-label="${label}" data-name="${name}" aria-label="${name}" aria-expanded="false">${label}</button>
-      <button class="spk-btn spk-btn-primary spk-apply-btn" data-sentence-id="${sentence.id}" data-action="${known ? 'correct' : 'assign'}" style="display:none" aria-label="${apply}">&#10003;</button>
+      <button type="button" class="spk-btn spk-btn-secondary spk-line-who" data-place-part="who" data-label="${label}" data-name="${name}" aria-label="${name}" aria-expanded="false">${label}</button>
+      <button class="spk-btn spk-btn-primary spk-apply-btn" data-place-part="apply" data-sentence-id="${sentence.id}" data-action="${known ? 'correct' : 'assign'}" style="display:none" aria-label="${apply}">&#10003;</button>
     `;
     if (!sentence.candidate) return who;
     return `
@@ -5567,7 +5701,7 @@ function runDay(ctx, page) {
     }
   }
 
-  function updateActiveSentence(currentTime) {
+  function updateActiveSentence(currentTime, { follow = true } = {}) {
     let activeSentence = null;
     for (let i = 0; i < currentSentences.length; i++) {
       const sentence = currentSentences[i];
@@ -5597,7 +5731,7 @@ function runDay(ctx, page) {
         if (!audioPlayer.paused) {
           newRow.querySelector('.spk-play-btn').innerHTML = '⏸';
         }
-        newRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (follow) newRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
   }
@@ -5702,6 +5836,8 @@ function runOverview(ctx, page) {
   let knownRequestSeq = 0;
   let overviewDiscoveryRequestSeq = 0;
   let overviewDiscoveryNotice = null;
+  // Names typed for voices that went while the owner was away.
+  let typedNames = [];
   let overviewHandoffSheetOpen = false;
   const overviewYourVoiceSection = document.getElementById('spkOverviewYourVoiceSection');
 
@@ -6436,6 +6572,7 @@ function runOverview(ctx, page) {
   // it. Twelve is what fits before the fold stops meaning anything; the rest
   // are one tap away, and the desktop grid is unaffected.
   const KNOWN_PHONE_CAP = 12;
+  let knownAll = Boolean(page.take('all'));
 
   // On-demand known-voice sample preview state (0 upfront fetches on page load).
   const knownListenState = {
@@ -6578,14 +6715,23 @@ function runOverview(ctx, page) {
     return `/app/speakers/${encodeURIComponent(day)}#${encodeURIComponent(JSON.stringify([day, layout, stream, segment, ...line]))}`;
   }
 
+  // The same line in Memories, at the second it was said.
+  function knownSampleMomentHref({ day, stream, segment_key: segment, offset_s: offset }) {
+    const [, h, m, s] = /^(\d{2})(\d{2})(\d{2})_\d+$/.exec(segment || '') || [];
+    if (!/^\d{8}$/.test(day || '') || !stream || h === undefined) return null;
+    const at = Number(h) * 3600 + Number(m) * 60 + Number(s) + Math.floor(Number(offset) || 0);
+    const clock = [at / 3600, (at / 60) % 60, at % 60].map((part) => String(Math.floor(part)).padStart(2, '0')).join('');
+    return `/app/memories/${day}?stream=${encodeURIComponent(stream)}#${segment}${at < 86400 ? `/audio/${clock}` : ''}`;
+  }
+
   function knownSamplesUrl(entityId) {
     return `/app/entities/api/journal/entity/${encodeURIComponent(entityId)}/voice-samples?hydrate=1&limit=10`;
   }
 
-  async function loadKnownSamplesFor(entityId) {
+  async function loadKnownSamplesFor(entityId, key) {
     ctx.began('samples');
     const seq = ++knownListenState.requestSeq;
-    const entry = { loading: true, error: null, items: [], total: 0, index: 0, confirmKey: null, removing: false, status: null };
+    const entry = { key, loading: true, error: null, items: [], total: 0, index: 0, confirmKey: null, removing: false, status: null };
     knownListenState.cache.set(entityId, entry);
     if (lastKnownData) renderKnown(lastKnownData);
     try {
@@ -6597,7 +6743,7 @@ function runOverview(ctx, page) {
       entry.loading = false;
       entry.items = Array.isArray(data?.items) ? data.items : [];
       entry.total = Number(data?.total || entry.items.length || 0);
-      entry.index = 0;
+      entry.index = Math.max(0, entry.items.findIndex((item) => item.key === key));
       if (lastKnownData) renderKnown(lastKnownData);
     } catch (err) {
       if (ctx.disposed || seq !== knownListenState.requestSeq) {
@@ -6719,6 +6865,7 @@ function runOverview(ctx, page) {
     const idx = Math.min(entry.index, entry.items.length - 1);
     const sample = entry.items[idx];
     const hasAudio = sample.removed !== true && Boolean(sample.audio_url);
+    const momentHref = sample.removed === true ? null : knownSampleMomentHref(sample);
     const confirming = entry.confirmKey === sample.key;
     const totalSaved = Number(entry.total || entry.items.length);
     const isLast = totalSaved <= 1;
@@ -6734,15 +6881,15 @@ function runOverview(ctx, page) {
         ]);
     const navBtns = entry.items.length > 1
       ? `<div class="spk-sample-nav-btns">
-           <button type="button" class="spk-sample-step-btn" data-spk-step="${escapeHtml(speaker.entity_id)}" data-dir="-1">‹ ${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.sample.prev'))}</button>
-           <button type="button" class="spk-sample-step-btn" data-spk-step="${escapeHtml(speaker.entity_id)}" data-dir="1">${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.sample.next'))} ›</button>
+           <button type="button" class="spk-sample-step-btn" data-place-part="previous" data-spk-step="${escapeHtml(speaker.entity_id)}" data-dir="-1">‹ ${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.sample.prev'))}</button>
+           <button type="button" class="spk-sample-step-btn" data-place-part="next" data-spk-step="${escapeHtml(speaker.entity_id)}" data-dir="1">${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.sample.next'))} ›</button>
          </div>`
       : '';
     const quoteHtml = sample.removed === true
       ? `<p class="spk-sample-meta">${escapeHtml(window.JournalI18n.render('journal.window.entities.voice.recording.removed'))}</p>`
       : (sample.text ? `<p class="spk-sample-quote">"${escapeHtml(sample.text)}"</p>` : '');
     const playBtnHtml = hasAudio
-      ? `<button type="button" class="spk-play-btn" data-spk-play="${escapeHtml(speaker.entity_id)}" aria-label="${escapeHtml(window.JournalI18n.render('journal.window.entities.voice.play'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg></button>`
+      ? `<button type="button" class="spk-play-btn" data-place-part="play" data-spk-play="${escapeHtml(speaker.entity_id)}" aria-label="${escapeHtml(window.JournalI18n.render('journal.window.entities.voice.play'))}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg></button>`
       : '';
     const notThemLabel = rawName
       ? window.JournalI18n.render('journal.window.speakers.known.not.them.remove', [['name', rawName]])
@@ -6768,7 +6915,7 @@ function runOverview(ctx, page) {
       : '';
 
     return `
-      <div class="spk-inline-drawer" role="region" aria-label="${escapeHtml(displayName)}">
+      <div class="spk-inline-drawer" role="region" aria-label="${escapeHtml(displayName)}" data-place="sample ${escapeHtml(speaker.entity_id)}">
         ${entry.status ? `<p class="spk-card-line" role="status">${escapeHtml(entry.status)}</p>` : ''}
         <div class="spk-sample-nav">
           <span>${escapeHtml(counterText)}</span>
@@ -6784,8 +6931,9 @@ function runOverview(ctx, page) {
             </div>
           </div>
           <div class="spk-sample-actions">
-            <a class="spk-samples-link" href="${knownSampleRecordingHref(sample)}">${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.open.recording'))}</a>
-            ${!confirming ? `<button type="button" class="spk-sample-step-btn" data-spk-ask-remove="${escapeHtml(speaker.entity_id)}">${escapeHtml(notThemLabel)}</button>` : ''}
+            ${momentHref ? `<a class="spk-samples-link" data-look="moment" data-place-part="recording" aria-haspopup="dialog" href="${escapeHtml(momentHref)}">${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.open.recording'))}</a>` : ''}
+            <a class="spk-samples-link" data-place-part="lines" href="${knownSampleRecordingHref(sample)}">${escapeHtml(window.JournalI18n.render('journal.window.speakers.known.fix.lines'))}</a>
+            ${!confirming ? `<button type="button" class="spk-sample-step-btn" data-place-part="remove" data-spk-ask-remove="${escapeHtml(speaker.entity_id)}">${escapeHtml(notThemLabel)}</button>` : ''}
           </div>
         </div>
         ${hasAudio ? `<div class="spk-sample-progress" data-spk-progress role="status" hidden><span>${escapeHtml(window.JournalI18n.render('journal.window.entities.voice.playing'))}</span><div class="spk-sample-bar"><div class="spk-sample-bar-fill" data-spk-bar-fill></div></div>${durLabel}</div>` : ''}
@@ -6803,7 +6951,38 @@ function runOverview(ctx, page) {
     `;
   }
 
+  // The voice whose player was open, at the sample it was on.
+  function reopenSample() {
+    const { id, key } = page.take('sample') || {};
+    if (!lastKnownData.speakers?.some((speaker) => speaker.entity_id === id)) return;
+    knownListenState.expandedId = id;
+    loadKnownSamplesFor(id, key);
+  }
+
+  page.drawn = () => {
+    const open = knownListenState.expandedId;
+    const entry = knownListenState.cache.get(open);
+    return {
+      find: knownFilter.value,
+      sort: sortSelect.value,
+      all: knownAll,
+      sample: open && { id: open, key: entry?.items[entry.index]?.key || entry?.key },
+      unnamedOpen: Boolean(knownContainer.querySelector('details')?.open),
+      newOpen: Boolean(discoveryContainer.querySelector('details')?.open),
+      sheets: [whoIsThisSheet?.kept(), ...typedNames].filter(Boolean),
+    };
+  };
+
   function renderKnown(data) {
+    const focused = knownContainer.contains(document.activeElement) && samePlace(document.activeElement);
+    drawKnown(data);
+    // What was pressed can be gone with its question: then its safe answer, or the voice.
+    if (focused && !knownContainer.contains(document.activeElement)) {
+      focusQuietly(focused() || knownContainer.querySelector('[data-spk-cancel-remove]') || knownContainer.querySelector('[data-spk-listen][aria-expanded="true"]'));
+    }
+  }
+
+  function drawKnown(data) {
     lastKnownData = data;
     const speakers = data.speakers || [];
     if (speakers.length === 0) {
@@ -6838,15 +7017,15 @@ function runOverview(ctx, page) {
         ? window.JournalI18n.render('journal.window.speakers.known.close.player')
         : `▶ ${window.JournalI18n.render('journal.window.speakers.known.listen')}`;
       return `
-        <div class="spk-known-card${expanded ? ' spk-known-card--expanded' : ''}" data-spk-entity-id="${escapeHtml(speaker.entity_id)}"><a href="${href}">
+        <div class="spk-known-card${expanded ? ' spk-known-card--expanded' : ''}" data-spk-entity-id="${escapeHtml(speaker.entity_id)}" data-place="voice ${escapeHtml(speaker.entity_id)}"><a data-place-part="day" href="${href}">
           <h3 class="spk-card-title">${escapeHtml(speaker.name || window.JournalI18n.render('journal.window.speakers.status.text.no.name.yet'))}</h3>
           <p class="spk-card-line">${window.JournalI18n.renderHtml(count === 1 ? 'journal.window.speakers.known.count.sample.one' : 'journal.window.speakers.known.count.sample.other', [['count', count.toLocaleString(locale)]])} · ${window.JournalI18n.renderHtml(segCount === 1 ? 'journal.window.speakers.known.count.segment.one' : 'journal.window.speakers.known.count.segment.other', [['count', segCount.toLocaleString(locale)]])}</p>
           <p class="spk-card-line">${escapeHtml(COPY.SPK_OVERVIEW_CARD_LAST_HEARD_PREFIX)}: ${relativeTime(speaker.last_seen_ts)}</p>
           ${speaker.usable === true ? cohesion(speaker.intra_cosine_p25)
             : `<span class="spk-overview-muted">${window.JournalI18n.renderHtml('journal.window.speakers.known.inactive')}</span>`}
         </a><div class="spk-known-footer">
-          ${count > 0 ? `<button type="button" class="spk-known-listen-btn${expanded ? ' is-open' : ''}" data-spk-listen="${escapeHtml(speaker.entity_id)}" aria-expanded="${expanded ? 'true' : 'false'}">${escapeHtml(listenLabel)}</button>` : ''}
-          <a class="spk-samples-link" href="/app/entities?tab=voice#${encodeURIComponent(speaker.entity_id)}">${escapeHtml(allSamplesLabel)}</a>
+          ${count > 0 ? `<button type="button" class="spk-known-listen-btn${expanded ? ' is-open' : ''}" data-place-part="listen" data-spk-listen="${escapeHtml(speaker.entity_id)}" aria-expanded="${expanded ? 'true' : 'false'}">${escapeHtml(listenLabel)}</button>` : ''}
+          <a class="spk-samples-link" data-place-part="samples" href="/app/entities?tab=voice#${encodeURIComponent(speaker.entity_id)}">${escapeHtml(allSamplesLabel)}</a>
         </div>${expanded ? renderKnownInlineDrawer(speaker) : ''}</div>
       `;
     };
@@ -6857,7 +7036,7 @@ function runOverview(ctx, page) {
     const matches = (speaker) => !query || window.JournalI18n.filterText(speaker.name || '').includes(query);
     const named = speakers.filter((speaker) => !isPlaceholderSpeakerName(speaker.name)).filter(matches);
     const unnamed = speakers.filter((speaker) => isPlaceholderSpeakerName(speaker.name)).filter(matches);
-    const wasOpen = knownContainer.querySelector('details')?.open || false;
+    const wasOpen = knownContainer.querySelector('details')?.open ?? Boolean(page.take('unnamedOpen'));
     let emptyNotice = '';
     if (named.length === 0) {
       // A filter that matches nothing is a different state from a journal that
@@ -6871,13 +7050,14 @@ function runOverview(ctx, page) {
     const unnamedBlock = unnamed.length
       ? `<details ${wasOpen ? 'open' : ''}><summary>${window.JournalI18n.renderHtml('journal.window.speakers.known.placeholder.count', [...speakerCountArgs('count', unnamed.length)])}</summary>${unnamed.map(renderCard).join('')}</details>`
       : '';
-    const capped = !query && named.length > KNOWN_PHONE_CAP;
+    const capped = !knownAll && !query && named.length > KNOWN_PHONE_CAP;
     const showAll = capped
       ? `<button type="button" id="spkKnownShowAll" class="spk-known-more">${window.JournalI18n.renderHtml('journal.window.speakers.known.show.all.count', [...speakerCountArgs('count', named.length)])}</button>`
       : '';
     knownContainer.innerHTML = `${emptyNotice}<div class="spk-known-grid"${capped ? ' data-capped' : ''}>${named.map(renderCard).join('')}${unnamedBlock}</div>${showAll}`;
     resumeKnownPlayback();
     document.getElementById('spkKnownShowAll')?.addEventListener('click', (event) => {
+      knownAll = true;
       knownContainer.querySelector('.spk-known-grid')?.removeAttribute('data-capped');
       event.currentTarget.remove();
     });
@@ -6976,6 +7156,7 @@ function runOverview(ctx, page) {
       .then((data) => {
         if (requestSeq !== knownRequestSeq) return false;
         if (!options?.again || JSON.stringify(data) !== JSON.stringify(lastKnownData)) renderKnown(data);
+        reopenSample();
         syncOverviewSpeakersPinOffer();
         reportSpeakersReady((data.speakers || []).length ? 'content' : 'empty');
         return true;
@@ -7010,6 +7191,8 @@ function runOverview(ctx, page) {
     sortSelect.innerHTML = knownSorts.map((sort, index) => (
       `<option value="${escapeHtml(sort)}">${escapeHtml(COPY.SPK_OVERVIEW_KNOWN_VOICES_SORTS[index])}</option>`
     )).join('');
+    sortSelect.value = page.take('sort') || sortSelect.value || knownSorts[0];
+    knownFilter.value = page.take('find') || knownFilter.value;
     sortSelect.addEventListener('change', () => {
       loadKnown();
       window.SolFocus.keepAfterPick(sortSelect, ctx);
@@ -7102,6 +7285,7 @@ function runOverview(ctx, page) {
       cluster,
       clusterId: cluster.cluster_id,
       trigger,
+      typed: options?.typed,
     });
   }
 
@@ -7180,27 +7364,15 @@ function runOverview(ctx, page) {
   }
 
   function renderOverviewDiscoveryNotice() {
-    if (!overviewDiscoveryNotice) {
-      overviewDiscoveryNoticeNode.hidden = true;
-      overviewDiscoveryNoticeNode.innerHTML = '';
-      return;
-    }
-    const statusClass = overviewDiscoveryNotice.type === 'error' ? 'spk-status-error' : 'spk-status-info';
-    const retry = overviewDiscoveryNotice.retry
-      ? `<button id="spkOverviewDiscoveryRetry" class="spk-discovery-retry" type="button">${escapeHtml(COPY.SPK_ACTION_RETRY || '')}</button>`
-      : '';
-    overviewDiscoveryNoticeNode.hidden = false;
-    overviewDiscoveryNoticeNode.innerHTML = `
-      <div class="spk-status ${statusClass} spk-discovery-notice" role="alert">
-        <div class="spk-discovery-notice-text">
-          ${(overviewDiscoveryNotice.messages || []).map((message) => `<div>${escapeHtml(message)}</div>`).join('')}
-        </div>
-        <div class="spk-discovery-notice-actions">
-          ${retry}
-          <button id="spkOverviewDiscoveryDismiss" class="spk-status-dismiss" type="button" aria-label="${window.JournalI18n.renderHtml('journal.window.speakers.accessible.name.dismiss')}">&times;</button>
-        </div>
-      </div>
-    `;
+    overviewDiscoveryNoticeNode.hidden = !overviewDiscoveryNotice && !typedNames.length;
+    overviewDiscoveryNoticeNode.innerHTML = `${overviewDiscoveryNotice ? overviewDiscoveryNoticeHtml() : ''}${typedNamesHtml(typedNames)}`;
+    overviewDiscoveryNoticeNode.querySelectorAll('[data-discard-name]').forEach((button) => {
+      button.addEventListener('click', () => {
+        typedNames.splice(Number(button.dataset.discardName), 1);
+        renderOverviewDiscoveryNotice();
+        focusQuietly(overviewDiscoveryNoticeNode.querySelector('[data-discard-name]') || discoveryScanBtn);
+      });
+    });
     document.getElementById('spkOverviewDiscoveryRetry')?.addEventListener('click', () => {
       if (overviewDiscoveryNotice?.retryAction === 'load') {
         overviewDiscoveryNotice = null;
@@ -7214,6 +7386,24 @@ function runOverview(ctx, page) {
       overviewDiscoveryNotice = null;
       renderOverviewDiscoveryNotice();
     });
+  }
+
+  function overviewDiscoveryNoticeHtml() {
+    const statusClass = overviewDiscoveryNotice.type === 'error' ? 'spk-status-error' : 'spk-status-info';
+    const retry = overviewDiscoveryNotice.retry
+      ? `<button id="spkOverviewDiscoveryRetry" class="spk-discovery-retry" type="button">${escapeHtml(COPY.SPK_ACTION_RETRY || '')}</button>`
+      : '';
+    return `
+      <div class="spk-status ${statusClass} spk-discovery-notice" role="alert">
+        <div class="spk-discovery-notice-text">
+          ${(overviewDiscoveryNotice.messages || []).map((message) => `<div>${escapeHtml(message)}</div>`).join('')}
+        </div>
+        <div class="spk-discovery-notice-actions">
+          ${retry}
+          <button id="spkOverviewDiscoveryDismiss" class="spk-status-dismiss" type="button" aria-label="${window.JournalI18n.renderHtml('journal.window.speakers.accessible.name.dismiss')}">&times;</button>
+        </div>
+      </div>
+    `;
   }
 
   // The voices named here, which the journal's list keeps until it next looks for
@@ -7239,15 +7429,15 @@ function runOverview(ctx, page) {
       return;
     }
     const renderCluster = (cluster) => `
-      <div class="spk-discovery-card" data-cluster-id="${escapeHtml(cluster.cluster_id)}">
+      <div class="spk-discovery-card" data-cluster-id="${escapeHtml(cluster.cluster_id)}" data-place="${escapeHtml(voicePlace(cluster))}">
         <h3 class="spk-card-title">${escapeHtml(window.JournalI18n.render('journal.window.speakers.status.text.not.yet.named'))}</h3>
         <p class="spk-card-line">${window.JournalI18n.renderHtml('journal.window.speakers.discovery.sample.count', [...speakerCountArgs('count', cluster.size || cluster.count || 0)])} &middot; ${window.JournalI18n.renderHtml('journal.window.speakers.discovery.segment.count', [...speakerCountArgs('count', cluster.segment_count)])}</p>
         <div class="spk-discovery-actions">
-          <button type="button" class="spk-overview-btn spk-who-trigger" aria-haspopup="dialog" aria-expanded="false">${escapeHtml(COPY.SPK_ACTION_WHO_IS_THIS || '')}</button>
+          <button type="button" class="spk-overview-btn spk-who-trigger" data-place-part="who" aria-haspopup="dialog" aria-expanded="false">${escapeHtml(COPY.SPK_ACTION_WHO_IS_THIS || '')}</button>
         </div>
       </div>
     `;
-    const wasOpen = discoveryContainer.querySelector('details')?.open || false;
+    const wasOpen = discoveryContainer.querySelector('details')?.open ?? Boolean(page.take('newOpen'));
     // G1-206: paired with the known-voices disclosure above, which holds the
     // voices that already carry a placeholder name.
     discoveryContainer.innerHTML = `<details ${wasOpen ? 'open' : ''}><summary>${window.JournalI18n.renderHtml('journal.window.speakers.discovery.unlabeled.count', [...speakerCountArgs('count', clusters.length)])}</summary>${clusters.map(renderCluster).join('')}</details>`;
@@ -7258,6 +7448,22 @@ function runOverview(ctx, page) {
         trigger.addEventListener('click', () => openOverviewWhoIsThis(cluster, trigger));
       }
     });
+  }
+
+  // The sheet a link opened is the one its address still names, for as long as it is
+  // open. Opened again it has the name typed in it, and with its voice gone the link
+  // has nothing left to open.
+  function reopenOverviewSheet() {
+    const kept = page.take('sheets') || [];
+    if (!kept.length) return;
+    const handoff = hasOverviewHandoff();
+    const gone = reopenSheets(kept, [...discoveryClustersById.values()], discoveryContainer,
+      (cluster, trigger, options) => openOverviewWhoIsThis(cluster, trigger, { ...options, handoff })).filter(({ sent }) => !sent);
+    if (handoff && !overviewHandoffSheetOpen) clearOverviewHandoff();
+    if (!gone.length) return;
+    typedNames = whatWasTyped(gone);
+    if (!typedNames.length) overviewDiscoveryNotice = { type: 'info', messages: [VOICE_LIST_CHANGED], retry: false };
+    renderOverviewDiscoveryNotice();
   }
 
   function loadDiscovery(options) {
@@ -7274,6 +7480,7 @@ function runOverview(ctx, page) {
         if (overviewDiscoveryNotice?.retryAction === 'load') overviewDiscoveryNotice = null;
         if (!options?.again || JSON.stringify(data) !== discoveryDrawn) renderDiscovery(data);
         else renderOverviewDiscoveryNotice();
+        reopenOverviewSheet();
         syncOverviewSpeakersPinOffer();
         return true;
       })
@@ -7569,7 +7776,7 @@ function runOverview(ctx, page) {
     loadKnown();
     discoveryScanBtn.textContent = DISCOVERY_SCAN_LABEL;
     discoveryScanBtn.addEventListener('click', runOwnerDiscoveryScan);
-    loadDiscovery().then(() => handleOverviewHandoff());
+    loadDiscovery().then(() => overviewHandoffSheetOpen || handleOverviewHandoff());
   }
 
   function renderOverviewStateError(err) {
@@ -7617,6 +7824,11 @@ function runOverview(ctx, page) {
   }
 
 
+  // A look plays its own recording, so a sample stops as one opens.
+  ctx.on(knownContainer, 'click', (event) => {
+    if (event.target.closest('a[data-look]')) stopKnownSamplePlayback();
+  }, true);
+
   // The lock pauses only what plays in the document, and a sample's Audio isn't.
   ctx.on(window, 'sol-dashboard-locked', () => {
     stopKnownSamplePlayback();
@@ -7636,10 +7848,24 @@ function runOverview(ctx, page) {
   startOverview();
 }
 
+// The place the owner left, for the overview or the same day.
+function placeOf({ place }, day = null) {
+  return place && place.day === (day || '') ? { ...place } : {};
+}
+
 function mountSpeakers(ctx) {
   const page = {
     context: speakersContext(ctx.route),
     state: null,
+    // What the owner left here and isn't drawn again yet, by name. Each part goes to
+    // what draws it, once. `drawn` answers with the same parts from the page.
+    due: placeOf(ctx, ctx.route.day),
+    take(name) {
+      const part = page.due[name];
+      delete page.due[name];
+      return part;
+    },
+    drawn: () => ({}),
     // The state read, once per arrival. A day step keeps it, unless the
     // address it moves to filters by another speaker.
     loadState() {
@@ -7672,6 +7898,13 @@ function mountSpeakers(ctx) {
   ctx.on(window, 'scroll', () => {
     if (SPEAKERS_PATH.test(window.location.pathname)) rememberOwnScroll(window.scrollY || 0);
   }, { passive: true });
+  ctx.keep({
+    save() {
+      const state = { day: page.context.day || '', ...page.drawn(), ...page.due };
+      return { state, unfinished: Boolean(state.picks?.length || state.sheets?.some(({ typed }) => typed)) };
+    },
+  });
+  window.SolGlance?.listen(root, { signal: ctx.signal });
   page.loadState();
   start(true);
   if (!isDay) return {};
@@ -7682,6 +7915,8 @@ function mountSpeakers(ctx) {
       if (!params || !params.day) return;
       page.refocus = root.contains(document.activeElement);
       end();
+      page.due = {};
+      page.drawn = () => ({});
       page.context = speakersContext(ctx.route);
       if (stateUrl(page.context) !== stateHeld) page.loadState();
       root.innerHTML = shipped;
@@ -7699,7 +7934,7 @@ async function speakersNeeds(route, read) {
   const context = speakersContext(route);
   await Promise.all([
     !(context.isDay && stateUrl(context) === stateHeld) && read(stateUrl(context)),
-    context.isDay && read(segmentsUrl(context, SEGMENT_PAGE, 0)),
+    context.isDay && read(segmentsUrl(context, Math.max(SEGMENT_PAGE, placeOf(route, context.day).shown || 0), 0)),
   ]);
 }
 

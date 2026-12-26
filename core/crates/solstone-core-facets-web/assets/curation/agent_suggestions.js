@@ -8,6 +8,7 @@
 (() => {
 const API = '/app/agents/api/suggestions';
 const PAGE = 20;
+const LIST_MAX = 100;
 const PENDING_STATUS = 'pending';
 const EARLIER_STATUS = 'accepted,dismissed,undone,stale';
 
@@ -22,11 +23,14 @@ function listUrl(status, limit, before, agent) {
 }
 
 // The first lists an address asks for: what waits, and what was answered.
-window.agentSuggestionLists = (url) => [PENDING_STATUS, EARLIER_STATUS]
-  .map((status) => listUrl(status, PAGE, null, agentIn(url)));
+// With something typed on one of them, as many as there can be of both: new ones on
+// top must not push it off the page, and one that is out of date is said to be.
+window.agentSuggestionLists = (url, kept = null) => [[PENDING_STATUS, kept?.wanted || PAGE], [EARLIER_STATUS, PAGE]]
+  .map(([status, limit]) => listUrl(status, kept?.typed.length ? LIST_MAX : Math.min(limit, LIST_MAX), null, agentIn(url)));
 
-// One visit's own: `ctx` is the suggestions view's, and nothing is kept after it.
-window.startAgentSuggestions = (ctx) => {
+// One visit's own: `ctx` is the suggestions view's. `kept` is what `save()` gave
+// the last time, when the owner is back at the view.
+window.startAgentSuggestions = (ctx, kept) => {
   'use strict';
 
   const global = window;
@@ -76,6 +80,7 @@ window.startAgentSuggestions = (ctx) => {
     ok: window.JournalI18n.render('journal.window.facets.curation.suggestions.ok'),
     openActivity: window.JournalI18n.render('journal.window.facets.curation.suggestions.open.activity'),
     openLines: window.JournalI18n.render('journal.window.facets.curation.suggestions.open.lines'),
+    about: name => window.JournalI18n.render('journal.window.facets.curation.look.person', [['person_name', String(name ?? '')]]),
     openNamed: name => window.JournalI18n.render('journal.window.facets.curation.suggestions.open.person.name', [['person_name', String(name ?? '')]]),
     editAccountLabel: window.JournalI18n.render('journal.window.facets.curation.window.explanation.your.account.of.it'),
     editAccountHint: window.JournalI18n.render('journal.window.facets.curation.window.explanation.what.you.accept.is.kept.as'),
@@ -124,7 +129,6 @@ window.startAgentSuggestions = (ctx) => {
   const SEP = ' · ';
   // --- end owner-facing strings ---
 
-  const LIST_MAX = 100;
   const LOAD = {bounds: {firstByteMs: 60000, stallMs: 20000}, fresh: true};
 
   const escapeHtml = global.AppServices.escapeHtml;
@@ -201,7 +205,7 @@ window.startAgentSuggestions = (ctx) => {
   // picks which one the merged person stays, and the other name is kept as
   // another name for them. A merge has no undo, so none is offered.
   let facetTitles = {};
-  const keepChoice = new Map();
+  const keepChoice = new Map(kept?.keep);
 
   function setFacetTitles(titles) {
     facetTitles = titles && typeof titles === 'object' ? titles : {};
@@ -354,16 +358,24 @@ window.startAgentSuggestions = (ctx) => {
     return S.openActivity;
   }
 
-  function openUrl(card) {
-    if (card.kind === 'same_person') return pairOf(card).kept.open_url || card.open_url || '';
-    return card.open_url || '';
+  // Where a card's link goes, and what a plain press on it looks at. The
+  // journal's own link finds an activity's page, on a page load.
+  function openTo(card) {
+    const {entity_id: entity, day, stream, segment} = card.target || {};
+    const {id, name} = card.kind === 'same_person' ? pairOf(card).kept : {id: card.kind === 'name' ? entity : '', name: card.place?.name || card.change_parts?.from};
+    if (id) return {url: `/app/entities/#${encodeURIComponent(id)}`, look: name ? 'person' : '', id, name};
+    if (card.kind === 'who_said_it' && day && segment) {
+      return {url: `/app/memories/${encodeURIComponent(day)}${stream ? `?stream=${encodeURIComponent(stream)}` : ''}#${encodeURIComponent(segment)}`, look: 'moment'};
+    }
+    return {url: card.open_url || ''};
   }
+  const openUrl = (card) => openTo(card).url;
 
   function openHtml(card) {
-    const url = openUrl(card);
-    return url
-      ? `<a class="sg-open" href="${escapeHtml(url)}">${escapeHtml(openLabel(card))}</a>`
-      : '';
+    const {url, look, name} = openTo(card);
+    if (!url) return '';
+    const looks = look ? ` data-look="${look}" aria-haspopup="dialog"${look === 'person' ? ` data-look-name="${escapeHtml(name)}"` : ''}` : '';
+    return `<a class="sg-open" data-place-part="open"${looks} href="${escapeHtml(url)}">${escapeHtml(look === 'person' ? S.about(name) : openLabel(card))}</a>`;
   }
 
   function headHtml(card, extra = '') {
@@ -372,14 +384,19 @@ window.startAgentSuggestions = (ctx) => {
       ${placeText(card) ? `<p class="sg-place">${escapeHtml(placeText(card))}</p>` : ''}`;
   }
 
+  const placeOf = (id) => `agent ${id}`;
+
   function attrs(card) {
     return `data-agent-suggestion data-suggestion-id="${escapeHtml(card.id)}" data-kind="${escapeHtml(card.kind)}"`;
   }
 
+  // One in the list itself, which is what the owner's place is found by.
+  const rowAttrs = (card) => `${attrs(card)} data-place="${escapeHtml(placeOf(card.id))}" data-agent="${escapeHtml(card.agent?.source || '')}"`;
+
   function pendingCardHtml(card) {
     const then = thenText(card);
     const basis = S.basis[card.basis];
-    return `<article class="sg-card" ${attrs(card)}>
+    return `<article class="sg-card" ${rowAttrs(card)}>
       ${headHtml(card)}
       <dl class="sg-grid">
         ${nowRow(card)}
@@ -410,7 +427,7 @@ window.startAgentSuggestions = (ctx) => {
       ? `<a class="sg-open" href="${escapeHtml(DUPLICATES_URL)}">${escapeHtml(S.openDuplicates)}</a>`
       : openHtml(card);
     const chip = reason === 'changed' ? `<span class="sg-chip">${escapeHtml(S.staleChip)}</span>` : '';
-    return `<article class="sg-card sg-stale" ${attrs(card)} data-phase="stale">
+    return `<article class="sg-card sg-stale" ${rowAttrs(card)} data-phase="stale">
       ${headHtml(card, chip)}
       <p class="sg-stale-lead">${escapeHtml(S.staleSamePerson[reason](names[0] || '', names[1] || '', agentName(card.agent)))}</p>
       <div class="curation-actions">
@@ -422,7 +439,7 @@ window.startAgentSuggestions = (ctx) => {
 
   function staleCardHtml(card) {
     if (card.kind === 'same_person') return staleSamePersonHtml(card);
-    return `<article class="sg-card sg-stale" ${attrs(card)} data-phase="stale">
+    return `<article class="sg-card sg-stale" ${rowAttrs(card)} data-phase="stale">
       ${headHtml(card, `<span class="sg-chip">${escapeHtml(S.staleChip)}</span>`)}
       <p class="sg-stale-lead">${escapeHtml(S.stale(agentName(card.agent)))}</p>
       ${nowRow(card) ? `<dl class="sg-grid">${nowRow(card)}</dl>` : ''}
@@ -439,7 +456,7 @@ window.startAgentSuggestions = (ctx) => {
     const field = card.kind === 'name'
       ? `<label for="${id}">${escapeHtml(S.editNameLabel)}</label><input id="${id}" data-agent-edit-value value="${escapeHtml(parts.to || '')}" maxlength="200">`
       : `<label for="${id}">${escapeHtml(S.editAccountLabel)}</label><textarea id="${id}" data-agent-edit-value maxlength="600">${escapeHtml(parts.text || '')}</textarea><p class="sg-hint">${escapeHtml(S.editAccountHint)}</p>`;
-    return `<article class="sg-card sg-edit" ${attrs(card)}>
+    return `<article class="sg-card sg-edit" ${rowAttrs(card)}>
       ${headHtml(card)}
       <form data-agent-edit-form>
         ${field}
@@ -479,7 +496,7 @@ window.startAgentSuggestions = (ctx) => {
     const undo = phase === 'accepted' && card.can_undo
       ? `<button class="curation-button" type="button" data-action="agent-undo">${escapeHtml(S.undo)}</button>`
       : '';
-    return `<div class="sg-receipt${warn ? ' sg-stale' : ''}" ${attrs(card)} data-phase="${phase}" role="status">
+    return `<div class="sg-receipt${warn ? ' sg-stale' : ''}" ${rowAttrs(card)} data-phase="${phase}" role="status">
       <p>${escapeHtml(note || receiptText(card, phase))}</p>
       ${undo}
       ${phase === 'dismissed' ? '' : openHtml(card).replace('class="sg-open"', 'class="sg-open sg-open-inline"')}
@@ -509,7 +526,7 @@ window.startAgentSuggestions = (ctx) => {
       : (isStalePair && card.stale_reason === 'journal_candidate'
         ? `<a href="${escapeHtml(DUPLICATES_URL)}">${escapeHtml(S.open)}</a>`
         : (openUrl(card) ? `<a href="${escapeHtml(openUrl(card))}">${escapeHtml(S.open)}</a>` : ''));
-    return `<li data-earlier="${escapeHtml(card.id)}"><span class="what"><b>${escapeHtml(S.kind[card.kind] || '')}</b>${subject ? escapeHtml(SEP + subject) : ''}</span><span class="meta">${escapeHtml(meta)}</span>${actions}</li>`;
+    return `<li data-earlier="${escapeHtml(card.id)}" data-place="${escapeHtml(`earlier ${card.id}`)}"><span class="what"><b>${escapeHtml(S.kind[card.kind] || '')}</b>${subject ? escapeHtml(SEP + subject) : ''}</span><span class="meta">${escapeHtml(meta)}</span>${actions}</li>`;
 
   }
 
@@ -517,7 +534,7 @@ window.startAgentSuggestions = (ctx) => {
   // `wanted` is how many waiting ones the owner has open, and `agent` whose the
   // lists are: the address can be ahead of them.
   const unread = (url) => ({agent: agentIn(url), wanted: PAGE, pending: [], earlier: [], agents: [], failed: false, loaded: false, pendingNext: null, earlierNext: null, pendingTotal: null});
-  const state = unread(global.location.href);
+  const state = {...unread(global.location.href), wanted: kept?.wanted || PAGE};
   const ownPath = global.location.pathname;
   const byId = new Map();
 
@@ -529,11 +546,11 @@ window.startAgentSuggestions = (ctx) => {
   async function load() {
     const seq = ++loads;
     // As many as "show more" has brought.
-    const earlierLimit = Math.min(Math.max(PAGE, state.earlier.length), LIST_MAX);
+    const many = (shown) => (unsent().length ? LIST_MAX : Math.min(shown, LIST_MAX));
     try {
       const [pending, earlier] = await Promise.all([
-        ctx.read(query(PENDING_STATUS, Math.min(state.wanted, LIST_MAX)), LOAD),
-        ctx.read(query(EARLIER_STATUS, earlierLimit), LOAD)
+        ctx.read(query(PENDING_STATUS, many(state.wanted)), LOAD),
+        ctx.read(query(EARLIER_STATUS, many(Math.max(PAGE, state.earlier.length))), LOAD)
       ]);
       if (seq < loadedSeq) return;
       loadedSeq = seq;
@@ -558,7 +575,7 @@ window.startAgentSuggestions = (ctx) => {
   // Reads the lists an address asks about, and answers with what puts them in
   // place of the ones shown.
   async function readFor(url, read) {
-    const [pending, earlier] = await Promise.all(global.agentSuggestionLists(url).map((list) => read(list, LOAD)));
+    const [pending, earlier] = await Promise.all(global.agentSuggestionLists(url, {typed: unsent()}).map((list) => read(list, LOAD)));
     return () => {
       turnTo(url);
       take(pending, earlier);
@@ -566,12 +583,17 @@ window.startAgentSuggestions = (ctx) => {
   }
 
   function take(pending, earlier) {
-    state.pending = Array.isArray(pending?.items) ? pending.items : [];
-    state.earlier = Array.isArray(earlier?.items) ? earlier.items : [];
+    const items = (list) => (Array.isArray(list?.items) ? list.items : []);
+    state.earlier = items(earlier);
+    // The two are read side by side, so one that changed between them can be in both.
+    // It isn't offered as waiting then.
+    const passed = new Set(state.earlier.map((card) => String(card.id)));
+    state.pending = items(pending).filter((card) => !passed.has(String(card.id)));
     state.agents = Array.isArray(pending?.agents) ? pending.agents : [];
     state.pendingNext = pending?.next_cursor || null;
     state.earlierNext = earlier?.next_cursor || null;
     state.pendingTotal = totalWaiting();
+    if (state.pendingTotal != null) state.pendingTotal = Math.max(0, state.pendingTotal - (items(pending).length - state.pending.length));
     state.failed = false;
     know();
   }
@@ -693,10 +715,11 @@ window.startAgentSuggestions = (ctx) => {
 
   // The group renders whenever there is anything to say: something waiting,
   // something earlier, a failed load, or an owner who arrived for one agent.
-  function groupHtml(isOpen) {
+  // `held`: a card that is no longer in it has something to say there.
+  function groupHtml(isOpen, held = false) {
     if (!state.loaded) return '';
     const filtered = filteredAgent();
-    if (!state.failed && !state.pending.length && !state.earlier.length && !filtered) return '';
+    if (!held && !state.failed && !state.pending.length && !state.earlier.length && !filtered) return '';
     const cards = state.pending.map((card) => (card.status === 'stale' ? staleCardHtml(card) : pendingCardHtml(card))).join('');
     const filterLine = filtered
       ? `<p class="sg-filter">${escapeHtml((state.failed || state.pending.length ? S.onlyFrom : S.noneFrom)(agentText(filtered)))} <a href="${escapeHtml(showAllHref())}" data-agent-show-all>${escapeHtml(S.showAll)}</a></p>`
@@ -707,7 +730,7 @@ window.startAgentSuggestions = (ctx) => {
     const earlier = state.earlier.length
       ? `<details class="sg-earlier"><summary>${escapeHtml(S.earlier)} (${state.earlier.length})</summary><ul>${state.earlier.map(earlierRowHtml).join('')}</ul>${state.earlierNext ? moreHtml('earlier') : ''}</details>`
       : '';
-    return `<details class="curation-group" data-review-group="agents" ${isOpen ? 'open' : ''}><summary>${escapeHtml(S.group)} <span data-group-count></span></summary><div class="curation-group-items">${filterLine}${failed}${cards}${state.pendingNext ? moreHtml('pending') : ''}${earlier}</div></details>`;
+    return `<details class="curation-group" data-review-group="agents" ${isOpen ? 'open' : ''}><summary data-place="group agents">${escapeHtml(S.group)} <span data-group-count></span></summary><div class="curation-group-items">${filterLine}${failed}${cards}${state.pendingNext ? moreHtml('pending') : ''}${earlier}</div></details>`;
   }
 
   // --- actions ---------------------------------------------------------------
@@ -805,15 +828,23 @@ window.startAgentSuggestions = (ctx) => {
     return ['not_pending', 'not_accepted'].includes(result.error?.reasonCode);
   }
 
+  // The owner's words on a card that can't take them any more. "ok" puts a card
+  // away: with words on it that is for the button that says so.
+  function withWords(node, box) {
+    node.querySelector('[data-action="agent-stale-ok"]')?.remove();
+    node.appendChild(box);
+    return node;
+  }
+
   // It was answered some other way, or what it would change has changed: the
-  // card says so in its place.
-  function tellAsHeld(node, result, card, tools) {
+  // card says so in its place, with what the owner had `typed` on it.
+  function tellAsHeld(node, result, card, tools, typed = '') {
     const changed = result.error?.reasonCode === 'already_changed' && result.error.payload?.suggestion;
     const held = changed ? {...changed, status: 'stale'} : answeredElsewhere(result) && result.card;
     if (!held || held.status === card.status || held.status === 'pending') return false;
     remember(held);
-    if (held.status === 'stale') replace(node, staleCardHtml(held));
-    else tell(node, held, held.status);
+    const told = held.status === 'stale' ? replace(node, staleCardHtml(held)) : tell(node, held, held.status);
+    if (typed) withWords(told, tools.wordsBox(typed));
     if (!changed) tools.reload();
     return true;
   }
@@ -822,6 +853,9 @@ window.startAgentSuggestions = (ctx) => {
     const card = current(node);
     if (!card) return;
     const held = node.contains(document.activeElement) ? document.activeElement : null;
+    const field = node.querySelector('[data-agent-edit-value]');
+    const typed = field && field.value !== field.defaultValue ? field.value : '';
+    if (typed) sending.set(String(card.id), typedIn(drawn).find((one) => one.id === String(card.id)));
     // The card itself waits aside, with what was typed and picked in it.
     const waiting = updating(node);
     const place = () => (waiting.isConnected ? waiting : node);
@@ -832,9 +866,10 @@ window.startAgentSuggestions = (ctx) => {
       refused: ['invalid_body'],
       body: value === undefined ? {} : {value},
       draw(result) {
+        sending.delete(String(card.id));
         if (result.state === 'saved') {
           refill(tell(place(), remember(result.card), 'accepted'), tools.onChange);
-        } else if (!tellAsHeld(place(), result, card, tools)) {
+        } else if (!tellAsHeld(place(), result, card, tools, typed)) {
           if (waiting.isConnected) waiting.replaceWith(node);
           // Unless the owner has gone on to something else.
           if (held && [null, document.body].includes(document.activeElement)) held.focus({preventScroll: true});
@@ -884,8 +919,22 @@ window.startAgentSuggestions = (ctx) => {
   // After the group is drawn again: a card being edited, one with an answer on
   // its way and one that says what went wrong stay as they were. `cardAfter`
   // finds the card that comes after one that was between others.
-  function keep(was, now, cardAfter) {
-    if (!was) return;
+  // `at` is the card the owner was at, on a return.
+  function keep(was, now, tools, at = null) {
+    const left = {typed: unsent(), at: owed.at || at};
+    drawn = now;
+    if (was) keepCards(was, now, tools.cardAfter);
+    else if (kept?.earlier && now.querySelector('.sg-earlier')) now.querySelector('.sg-earlier').open = true;
+    // Without the list nobody can say which of them is still there.
+    owed = state.failed ? left : {typed: [], at: null};
+    if (!state.failed) putBack(now, left, tools);
+  }
+
+  // Whether a card can still be answered in the owner's own words. The kinds that
+  // can are the same for as long as they wait.
+  const takesWords = (card) => card?.status === 'pending';
+
+  function keepCards(was, now, cardAfter) {
     const earlier = now.querySelector('.sg-earlier');
     if (earlier && was.querySelector('.sg-earlier')?.open) earlier.open = true;
     const idOf = (card) => card.dataset.suggestionId;
@@ -907,7 +956,7 @@ window.startAgentSuggestions = (ctx) => {
       const same = cards[1].find((other) => idOf(other) === idOf(node));
       const error = node.querySelector('.curation-item-error');
       if (same) {
-        if (out(node) || said(node) || node.querySelector('[data-agent-edit-form]')
+        if (out(node) || said(node) || (node.querySelector('[data-agent-edit-form]') && takesWords(byId.get(idOf(node))))
           || (error && !error.hidden && !same.classList.contains('sg-stale'))) same.replaceWith(node);
         return;
       }
@@ -1002,6 +1051,117 @@ window.startAgentSuggestions = (ctx) => {
 
   const showsFor = (url) => agentIn(url) === state.agent;
 
-  return {load, readFor, turnTo, showsFor, groupHtml, keep, handle, pendingCount, setFacetTitles};
+  // ---- the owner's place
+
+  const idOf = (card) => card.dataset.suggestionId;
+  const mainCards = (group) => Array.from(group?.querySelectorAll('.sg-card') || []);
+
+  // What the owner has typed and not sent: in a card that is open for it, or shown
+  // on one that can't take it any more.
+  function typedIn(group) {
+    const rows = Array.from(group?.querySelectorAll('[data-place]') || []);
+    const ids = rows.map((row) => row.dataset.place.slice(placeOf('').length));
+    return rows.flatMap((row, index) => {
+      const field = row.querySelector('[data-agent-edit-value]');
+      const shown = row.querySelector('[data-kept-words]');
+      if (!field && !shown) return [];
+      return [{
+        id: ids[index], agent: row.dataset.agent || '', words: row.querySelector('.sg-place, p').textContent.trim(),
+        text: field ? field.value : shown.dataset.keptWords, sent: field?.dataset.sent, changed: !field || field.value !== field.defaultValue,
+        before: ids.slice(0, index), after: ids.slice(index + 1)
+      }];
+    });
+  }
+
+  // What a return brought, or a list that couldn't be read took off the page,
+  // until there is a list to put it in.
+  let owed = {typed: kept?.typed || [], at: null};
+  // The group as it was last drawn.
+  let drawn = null;
+  const unsent = () => [...owed.typed, ...typedIn(drawn)];
+  // What was typed and is on its way, by card, until its answer. It can still be
+  // refused after the owner has left, so their place has it too.
+  const sending = new Map();
+  // The journal took these words.
+  const taken = (one) => one.sent === one.text && byId.get(one.id)?.status === 'accepted';
+
+  function save(group) {
+    const out = Array.from(sending.values(), (one) => ({...one, sent: one.text}));
+    const typed = unsent();
+    const fold = group?.querySelector('.sg-earlier');
+    return {
+      wanted: state.wanted, keep: [...keepChoice], typed: [...typed, ...out],
+      earlier: fold ? fold.open : Boolean(kept?.earlier),
+      unfinished: typed.some((one) => one.changed)
+    };
+  }
+
+  // Whether the group has something to say though no suggestion is left in it. `at`
+  // is the card the owner was at, on a return.
+  const holds = (at) => Boolean(at) || unsent().some((one) => one.changed && !taken(one) && (!state.agent || one.agent === state.agent));
+
+  // Puts what isn't sent back in its card, or shows it: on the card, when that is
+  // here and out of date, or else in its place. Nothing is sent. The
+  // card the owner was at is there as well: as the journal says it was answered, or
+  // as gone.
+  function putBack(group, {typed, at}, {cardAfter, saidCard, wordsBox}) {
+    const box = group.querySelector('.curation-group-items');
+    const missing = new Map(at ? [[at.id.slice(placeOf('').length), at]] : []);
+    const drawnAs = (html) => {
+      const holder = document.createElement('div');
+      holder.innerHTML = html.trim();
+      return holder.firstElementChild;
+    };
+    typed.forEach((one) => {
+      const node = Array.from(group.querySelectorAll('[data-agent-suggestion]')).find((other) => idOf(other) === one.id && !other.closest('.sg-earlier'));
+      const card = byId.get(one.id);
+      if (taken(one) || node?.querySelector('[data-agent-edit-value], [data-kept-words]')) return;
+      if (node && takesWords(card)) {
+        const field = replace(node, editHtml(card)).querySelector('[data-agent-edit-value]');
+        field.value = one.text;
+        if (one.sent !== undefined) field.dataset.sent = one.sent;
+      } else if (node && one.changed) {
+        withWords(node, wordsBox(one.text));
+      } else if (one.changed && (!state.agent || one.agent === state.agent)) {
+        missing.set(one.id, {...one, ...missing.get(one.id), id: placeOf(one.id), typed: one.text});
+      }
+    });
+    missing.forEach((was, id) => {
+      const cards = mainCards(group);
+      const there = [...cards, ...group.querySelectorAll('[data-answered-card]')];
+      if (there.some((one) => one.dataset.place === was.id) || (!was.typed && state.pendingNext && !byId.has(id))) return;
+      const card = byId.get(id);
+      let row;
+      if (!was.typed && ['accepted', 'dismissed', 'undone'].includes(card?.status)) {
+        row = drawnAs(receiptHtml(card, card.status));
+      } else if (card?.status === 'stale') {
+        // The journal lists one that is out of date with the earlier ones. It isn't
+        // gone, so the card says what it is, with the owner's words on it.
+        row = drawnAs(staleCardHtml(card));
+        if (was.typed) withWords(row, wordsBox(was.typed));
+      } else {
+        row = saidCard(was);
+      }
+      const next = cardAfter(cards, idOf, was) || box.querySelector('[data-action="agent-more"][data-list="pending"]') || group.querySelector('.sg-earlier');
+      if (next) next.insertAdjacentElement('beforebegin', row);
+      else box.appendChild(row);
+    });
+  }
+
+  // A card as it is without the owner's words on it.
+  function drawAgain(node) {
+    const card = current(node);
+    return replace(node, card.status === 'stale' ? staleCardHtml(card) : receiptHtml(card, card.status));
+  }
+
+  // What the owner has typed that the list an address asks for leaves out, as one
+  // text, or ''.
+  function losesTo(url) {
+    const agent = agentIn(url);
+    const lost = agent ? unsent().filter((one) => one.changed && !taken(one) && one.agent !== agent) : [];
+    return lost.length ? JSON.stringify(lost.map((one) => [one.id, one.text])) : '';
+  }
+
+  return {load, readFor, turnTo, showsFor, groupHtml, keep, handle, pendingCount, setFacetTitles, save, holds, drawAgain, losesTo};
 };
 })();

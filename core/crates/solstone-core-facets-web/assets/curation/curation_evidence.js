@@ -57,7 +57,7 @@
     const href = `/app/memories/${encodeURIComponent(day)}${stream ? `?stream=${encodeURIComponent(stream)}` : ''}#${encodeURIComponent(segment)}`;
     return '<li class="drawer-evidence-row">' +
       (day && segment
-        ? `<a class="drawer-evidence-title" href="${escapeHtml(href)}">${name}</a>`
+        ? `<a class="drawer-evidence-title" data-look="moment" data-place-part="moment ${escapeHtml(`${day} ${segment} ${stream}`)}" aria-haspopup="dialog" href="${escapeHtml(href)}">${name}</a>`
         : `<span class="drawer-evidence-title">${name}</span>`) +
       (title && when ? `<span class="ev-meta">${escapeHtml(when)}</span>` : '') +
       sourceHtml(stream) +

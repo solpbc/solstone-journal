@@ -232,6 +232,23 @@
   opacity: 0.7;
 }
 
+.entity-kept-words {
+  margin-block: 0 1em;
+  padding: 1em;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+}
+
+.entity-kept-words p {
+  margin: 0 0 0.75em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.entity-kept-words .btn {
+  min-height: 44px;
+}
+
 .entity-detail-link-row {
   display: flex;
   align-items: baseline;
@@ -3419,8 +3436,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       <div class="journal-browse-main">
         <div id="journal-list-panel">
           <div class="journal-list-head">
-            <input type="text" id="journal-entity-card-search" class="entity-search-input" aria-label="{{journal.window.entities.accessible.name.search.entities}}">
-            <select id="journal-entity-sort" class="journal-sort-select" aria-label="{{journal.window.entities.accessible.name.sort.entities}}">
+            <input type="text" id="journal-entity-card-search" data-place-part="search" class="entity-search-input" aria-label="{{journal.window.entities.accessible.name.search.entities}}">
+            <select id="journal-entity-sort" data-place-part="sort" class="journal-sort-select" aria-label="{{journal.window.entities.accessible.name.sort.entities}}">
               <option value="" id="journal-entity-sort-default">{{journal.window.entities.list.sort.recent}}</option>
               <option value="name">{{journal.window.entities.list.sort.name}}</option>
             </select>
@@ -3485,6 +3502,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       </div>
     </div>
 
+    <div id="journal-detail-words" hidden></div>
     <div id="journal-detail-error-slot" hidden></div>
 
     <div id="journal-detail-ready-shell">
@@ -3513,23 +3531,23 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         <div id="journal-detail-hero-photo-slot"></div>
 
         <div class="entity-detail-tabs" id="journal-detail-tabs" role="tablist" aria-label="{{journal.window.entities.detail.tabs.label}}">
-          <button type="button" class="entity-detail-tab" id="journal-tab-moments" role="tab" data-entity-tab="moments" aria-selected="true" aria-controls="journal-panel-moments">
+          <button type="button" class="entity-detail-tab" id="journal-tab-moments" role="tab" data-entity-tab="moments" data-place-part="tab moments" aria-selected="true" aria-controls="journal-panel-moments">
             <span>{{journal.window.entities.copy.obs.heading}}</span>
             <span class="entity-detail-tab-count" id="journal-tab-count-moments"></span>
           </button>
-          <button type="button" class="entity-detail-tab" id="journal-tab-connections" role="tab" data-entity-tab="connections" aria-selected="false" aria-controls="journal-panel-connections">
+          <button type="button" class="entity-detail-tab" id="journal-tab-connections" role="tab" data-entity-tab="connections" data-place-part="tab connections" aria-selected="false" aria-controls="journal-panel-connections">
             <span>{{journal.window.entities.visible.text.connections}}</span>
             <span class="entity-detail-tab-count" id="journal-tab-count-connections"></span>
           </button>
-          <button type="button" class="entity-detail-tab" id="journal-tab-voice" role="tab" data-entity-tab="voice" aria-selected="false" aria-controls="journal-panel-voice" hidden>
+          <button type="button" class="entity-detail-tab" id="journal-tab-voice" role="tab" data-entity-tab="voice" data-place-part="tab voice" aria-selected="false" aria-controls="journal-panel-voice" hidden>
             <span>{{journal.window.entities.detail.tab.voice}}</span>
             <span class="entity-detail-tab-count" id="journal-tab-count-voice"></span>
           </button>
-          <button type="button" class="entity-detail-tab" id="journal-tab-facets" role="tab" data-entity-tab="facets" aria-selected="false" aria-controls="journal-panel-facets">
+          <button type="button" class="entity-detail-tab" id="journal-tab-facets" role="tab" data-entity-tab="facets" data-place-part="tab facets" aria-selected="false" aria-controls="journal-panel-facets">
             <span>{{journal.window.entities.visible.text.facets}}</span>
             <span class="entity-detail-tab-count" id="journal-tab-count-facets"></span>
           </button>
-          <button type="button" class="entity-detail-tab" id="journal-tab-manage" role="tab" data-entity-tab="manage" aria-selected="false" aria-controls="journal-panel-manage">
+          <button type="button" class="entity-detail-tab" id="journal-tab-manage" role="tab" data-entity-tab="manage" data-place-part="tab manage" aria-selected="false" aria-controls="journal-panel-manage">
             <span>{{journal.window.entities.detail.tab.manage}}</span>
             <span class="entity-detail-tab-dot" id="journal-tab-dot-manage" hidden></span>
           </button>
@@ -3742,6 +3760,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
         <a class="entity-detail-back" href="#" data-entities-action="list">{{journal.window.entities.link.label.back.to.entities}}</a>
         <a class="entity-detail-allfacets" href="#" data-entities-action="all-facets">{{journal.window.entities.link.label.edit}} <span id="detail-allfacets-name"></span> {{journal.window.entities.link.label.in.all.facets}}</a>
       </div>
+      <div id="detail-words" hidden></div>
       <div id="detail-error-slot" hidden></div>
       <div class="entity-detail-title">
         <h2 class="entity-detail-name" id="detail-name"></h2>
@@ -3937,6 +3956,13 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   function chosenEntity({ id, entity_id: own }) {
     return own === undefined ? { id } : { id: own || id, folder: id };
   }
+
+  // Whose record it is. A folder, which is what an address names, can hold someone
+  // else's later; a facet's own entities have just the id. Nothing tells whose a
+  // record is that lost its id, not even from the same one read again.
+  const ownId = ({ id, entity_id: own }) => (own === undefined ? id : own);
+  const isWhose = (own, entity) => own !== null && own !== undefined && own === ownId(entity);
+  const sameEntity = (one, other) => Boolean(one && other) && isWhose(ownId(one), other);
 
   function chosenEntityUrl(entity, path = '', params = {}) {
     const { id, folder } = chosenEntity(entity);
@@ -4210,7 +4236,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       already: [400],
       check: () => readEntitiesRecord(ctx, entity.id),
       // The folder can hold someone else by then.
-      shown: (read) => Boolean(read) && read.entity_id === entity.entity_id && (read.blocked === true) === hide,
+      shown: (read) => sameEntity(read, entity) && (read.blocked === true) === hide,
       late,
     });
   }
@@ -4237,7 +4263,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       subject: `link:${facet}:${entity.id}`,
       kind: attach ? 'attach' : 'detach',
       check: () => readEntitiesRecord(ctx, entity.id),
-      shown: (read) => linkedToFacet(read, facet) === attach,
+      // One that is gone is in no facet, and someone else in its folder says nothing.
+      shown: (read) => (read ? sameEntity(read, entity) && linkedToFacet(read, facet) === attach : !attach),
       late,
     });
     return attach ? change() : withFacetEntityId(entity, change);
@@ -4794,6 +4821,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   // Made at the press, for once that is saved: closes the editor, unless another
   // is open in its place by then, or the owner has changed what they sent.
   function closesSaved(slot, fields, button, close, box) {
+    sendsFrom(fields[0], button);
     const sent = fields.map((field) => field.value);
     return () => {
       if (!slot.contains(fields[0])) return;
@@ -4828,13 +4856,13 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 
   // One of entities' own entries, always on its own path. Nothing is written
   // once the address is another view's.
-  function ownEntry(kind, url) {
+  function ownEntry(kind, url, options) {
     if (ctx.disposed || !entitiesHere()) return false;
     moveReady = window.beginViewReady('entities', { update: true });
     readDraws = false;
     // The entry left keeps its scroll, scrolled or not, for coming back to it.
     if (kind === 'push') rememberEntitiesScroll(entitiesEntryId(), window.scrollY || 0);
-    if (kind === 'push') ctx.history.push(url);
+    if (kind === 'push') ctx.history.push(url, options);
     else ctx.history.replace(url);
     return true;
   }
@@ -5242,6 +5270,12 @@ function beginDetailObservationOpen() {
   hideObservationDayGrid();
   partsDrawn.clear();
   connectionsLimit = undefined;
+  writing.clear();
+  ['journal-detail-words', 'detail-words'].forEach((id) => {
+    const slot = document.getElementById(id);
+    slot.hidden = true;
+    slot.replaceChildren();
+  });
   return detailObservationOpenToken;
 }
 
@@ -5273,6 +5307,15 @@ function transcriptsHref(day, recording = null) {
   const segment = String(recording?.segment || '');
   if (!stream || stream.includes('/') || !RECORDING_KEY.test(segment)) return base;
   return `${base}?stream=${encodeURIComponent(stream)}#${segment}`;
+}
+
+// A link to one recording opens as a look over the page first. One to a whole day
+// is a link.
+function linkRecording(link, day, recording) {
+  link.href = transcriptsHref(day, recording);
+  if (!link.href.includes('?')) return;
+  link.dataset.look = 'moment';
+  link.setAttribute('aria-haspopup', 'dialog');
 }
 
 // What a LinkedIn import says about this person, apart from the journal's own
@@ -5381,7 +5424,9 @@ function renderLinkedinConnection(entity, box, connection, removed) {
   else if (title || company) line('listed.one', [['value', title || company], ['day', day(connection.exported)]]);
   const actions = document.createElement('p');
   const open = document.createElement('a');
-  open.href = transcriptsHref(connection.day, connection);
+  linkRecording(open, connection.day, connection);
+  actions.dataset.place = 'linkedin';
+  open.dataset.placePart = 'open';
   open.textContent = window.JournalI18n.render(LINKEDIN_COPY + 'open');
   actions.append(open, ' ', press('not.them', true));
   box.appendChild(actions);
@@ -5642,6 +5687,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
   item.className = canCurate ? 'observation-item observation-item--curatable' : 'observation-item';
   if (row.id != null) item.dataset.observationId = String(row.id);
   if (row.facet) item.dataset.observationFacet = String(row.facet);
+  if (row.id != null) item.dataset.place = `note ${row.facet || ''} ${row.id}`;
   if (isFolded) item.dataset.foldedCopies = String(copies.length);
 
   const content = document.createElement('div');
@@ -5657,6 +5703,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     menuBtn = document.createElement('button');
     menuBtn.type = 'button';
     menuBtn.className = 'note-menu-btn';
+    menuBtn.dataset.placePart = 'menu';
     menuBtn.setAttribute('aria-label', window.JournalI18n.render('journal.window.entities.curation.notes.menu.label'));
     menuBtn.setAttribute('aria-expanded', 'false');
     menuBtn.textContent = '⋮';
@@ -5684,6 +5731,7 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
       // A moment keeps the day it came up, not the recording: the day opens.
       const dayLink = document.createElement('a');
       dayLink.href = transcriptsHref(sourceDay);
+      dayLink.dataset.placePart = `day ${sourceDay}`;
       dayLink.title = ENT_COPY.ENT_OBS_SOURCE_LINK_TITLE || '';
       dayLink.textContent = formatDateShort(sourceDay);
       return dayLink;
@@ -5772,6 +5820,8 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
       if (typeof onMutated === 'function') await onMutated(info);
     };
     const subjects = copies.map((copy) => noteSubject(entity.id, copy));
+    // Every note a save would change: the same words with one more copy are another.
+    const noteKey = `note ${copies.map((copy) => `${copy.facet}:${copy.id}`).sort().join(' ')}`;
     tray.drawOut = () => [...tray.querySelectorAll('button'), ...editorSlot.querySelectorAll('.btn-primary')].forEach((button) => {
       button.disabled = noteOut(subjects, button === editBtn);
     });
@@ -5797,18 +5847,16 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
     editBtn.className = 'facet-rel-btn';
     editBtn.dataset.noteAction = 'edit';
     editBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.menu.edit');
-    editBtn.onclick = () => {
-      if (noteOut(subjects) && editorSlot.childNodes.length) {
-        editorSlot.querySelector('textarea, select')?.focus();
-        return;
-      }
+    const openEdit = (text) => {
       editorSlot.replaceChildren();
       const wrap = document.createElement('div');
       wrap.className = 'facet-rel-inline-edit';
       const textarea = document.createElement('textarea');
       textarea.rows = 3;
-      textarea.value = row.content || '';
-      let filled = textarea.value;
+      textarea.value = text;
+      textarea.dataset.placePart = 'words';
+      let filled = row.content || '';
+      writesIn(noteKey, { slot: editorSlot, field: textarea, was: () => filled });
       const helper = document.createElement('p');
       helper.className = 'note-edit-helper';
       helper.textContent = isFolded
@@ -5858,9 +5906,21 @@ function renderObservationItem(obs, { facet = false, curatable = false, entity =
       wrap.append(textarea, helper, errBox, actions);
       editorSlot.appendChild(wrap);
       if (noteOut(subjects)) tray.drawOut();
-      textarea.focus();
+      return textarea;
+    };
+    editBtn.onclick = () => {
+      if (noteOut(subjects) && editorSlot.childNodes.length) {
+        editorSlot.querySelector('textarea, select')?.focus();
+        return;
+      }
+      openEdit(row.content || '').focus();
     };
     tray.appendChild(editBtn);
+    putWordsBack(noteKey, row.content, (text) => {
+      openEdit(text);
+      tray.hidden = false;
+      menuBtn.setAttribute('aria-expanded', 'true');
+    });
 
     if (isFolded) {
       const keepBtn = document.createElement('button');
@@ -6195,6 +6255,172 @@ function makeJournalMomentsState(token = 0, filterFacet = 'all') {
   };
 }
 let journalMoments = makeJournalMomentsState();
+// Opens the form for a new note, while the entity can have one.
+let openNewNote = null;
+
+// ---- the owner's place (places.js)
+
+// What the owner had on the entity they left from, on a return to it. Each list
+// takes its part once it has been read, and all of it goes when another entity
+// is opened.
+let keptEntity = ctx.place?.entity || null;
+const keptFor = (entityId) => (keptEntity?.id === entityId ? keptEntity : null);
+
+// How much of each list was shown, what was open in it, and what was ticked: what
+// the address doesn't say. An open question, such as whether to delete, isn't here.
+function savePlace() {
+  nameFields();
+  const entity = currentDetailEntity;
+  const picked = (pick, folder) => (pick.on ? { folder, items: [...pick.items.values()].map(entityDeleteItem) } : null);
+  return {
+    state: {
+      listScroll,
+      picks: picked(entityPick, entityPick.folder),
+      facetPicks: picked(facetPick, facetPick.facet),
+      ids: tidyState.captured ? { ticked: idSelection(), page: tidyState.idsPage } : tidyBack.ids,
+      dups: { ticked: [...tidyState.dupSelected], page: tidyState.dupsPage },
+      entity: !entity ? keptEntity : {
+        id: entity.id,
+        words: [...wordsInFields(), ...(keptFor(entity.id)?.words || [])],
+        notes: keptFor(entity.id)?.notes || { facet: journalMoments.filterFacet, shown: journalMoments.items.length },
+        connections: keptFor(entity.id)?.connections || {
+          shown: connectionsLimit,
+          open: openEvidence(document.getElementById(currentFacet ? 'detail-connections' : 'journal-detail-connections')),
+        },
+        voices: entityVoiceRows.get(entitiesEntryId()),
+      },
+    },
+    unfinished: Boolean(wordsInFields().length || keptEntity?.words?.length),
+  };
+}
+
+// ---- what the owner is writing on the entity that is open
+
+// The fields that are open, by what they are for: `was` answers with what the
+// journal had when the field was opened, `key` says what it is for by now when the
+// owner can change that in the editor, and `tidy` is how its text is saved.
+const writing = new Map();
+const tidyText = (text) => String(text ?? '').trim();
+function writesIn(name, { slot, field, was = () => '', key = () => name, tidy = tidyText }) {
+  const open = writing.get(name);
+  writing.set(name, { sent: null, button: null, ...(open?.field === field ? open : {}), slot, field, was, key, tidy });
+  nameFields();
+}
+
+// A field and the box that shows its words when they can't go back in it have one
+// name, so the owner comes back to whichever is there.
+function nameFields() {
+  writing.forEach(({ field, key }) => { field.dataset.place = key(); });
+}
+
+function sendsFrom(field, button) {
+  writing.forEach((one) => {
+    if (one.field === field) Object.assign(one, { sent: one.tidy(field.value), button });
+  });
+}
+
+// Only what differs from the journal's own text. `of` is the record it was written
+// about, which another one can have the address of later, and `out` is with a save
+// of just that.
+function wordsInFields() {
+  if (!currentDetailEntity) return [];
+  return [...writing.values()]
+    .filter(({ slot, field }) => slot.contains(field) && !slot.hidden && slot.style.display !== 'none')
+    .map(({ field, was, key, tidy, sent, button }) => {
+      const now = tidy(field.value);
+      return { key: key(), of: ownId(currentDetailEntity), was: tidy(was()), now, sent, out: sent === now && Boolean(button?.disabled) };
+    })
+    .filter(({ was, now }) => now !== was);
+}
+
+// Another entity, the list or another facet takes the page: what is written here
+// and not on its way would be lost, so the owner is asked first.
+const losesWords = () => Boolean(wordsInFields().some(({ out }) => !out) || keptEntity?.words?.length);
+// Those words, as one text.
+const wordsAtRisk = () => JSON.stringify([...wordsInFields().filter(({ out }) => !out), ...(keptEntity?.words || [])]
+  .map(({ key, now }) => [key, now]));
+function letGoOfWords() {
+  writing.clear();
+  if (keptEntity) keptEntity.words = [];
+}
+// A change has an answer that takes the page elsewhere, or closes a form. What is
+// written by then goes along to the page of `id`: into its editor there, or a box.
+function carryWords(id, only = () => true) {
+  const words = [...wordsInFields().filter(({ key }) => only(key)), ...(keptEntity?.words || [])];
+  if (!words.length) return false;
+  writing.forEach(({ key }, name) => { if (only(key())) writing.delete(name); });
+  keptEntity = { ...keptFor(id), id, words };
+  return true;
+}
+function stepOff(step) {
+  if (!losesWords()) return step();
+  return ctx.confirmLoss().then((yes) => {
+    if (!yes) return;
+    letGoOfWords();
+    step();
+  });
+}
+
+// Once the journal's text for `key` is on the page. `open`, when there is an editor
+// for it, puts the words in that, and only when they were written about this very
+// record and the journal has what the owner started from: nothing is written over a
+// change they haven't seen. What the journal has by now was saved.
+function putWordsBack(key, now, open, tidy = tidyText) {
+  const kept = keptFor(currentDetailEntity?.id);
+  const one = kept?.words?.find((words) => words.key === key && isWhose(words.of, currentDetailEntity));
+  if (!one) return;
+  const has = tidy(now);
+  if (has !== one.now) {
+    if (!open || (has !== one.was && has !== one.sent)) return;
+    open(one.now);
+    nameFields();
+  }
+  kept.words = kept.words.filter((words) => words !== one);
+}
+
+// What found no editor is shown on the entity's page until the owner discards it.
+// Until its notes have been read (`all`), what is written on one can still find its own.
+function drawKeptWords(all) {
+  const slot = document.getElementById(currentFacet ? 'detail-words' : 'journal-detail-words');
+  const kept = keptFor(lastDetailId);
+  const settled = ({ key }) => all || !/^(new-)?note /.test(key);
+  // A field that was only cleared leaves nothing of the owner's to show, so it
+  // isn't kept from here on either.
+  if (kept?.words) kept.words = kept.words.filter((words) => words.now || !settled(words));
+  const left = (kept?.words || []).filter(settled);
+  if (left.map(({ key }) => key).join('\n') === [...slot.children].map((box) => box.dataset.place).join('\n')) return;
+  slot.replaceChildren(...left.map((one) => {
+    const box = document.createElement('div');
+    box.className = 'entity-kept-words';
+    box.dataset.place = one.key;
+    const text = document.createElement('p');
+    text.textContent = window.JournalI18n.render('journal.window.shared.typed.unsaved', [['text', one.now]]);
+    const discard = document.createElement('button');
+    discard.type = 'button';
+    discard.className = 'btn btn-secondary btn-sm';
+    discard.dataset.placePart = 'discard';
+    discard.textContent = window.JournalI18n.render('journal.window.shared.typed.discard');
+    discard.onclick = () => {
+      kept.words = kept.words.filter((words) => words !== one);
+      const next = box.nextElementSibling || box.previousElementSibling;
+      box.remove();
+      slot.hidden = !slot.children.length;
+      if (next) next.querySelector('button').focus();
+      else placeEntityFocus(restoredFocusTarget());
+    };
+    box.append(text, discard);
+    return box;
+  }));
+  slot.hidden = !left.length;
+}
+
+// The connections whose evidence is open, and how much of it. The owner's own
+// card has no id.
+function openEvidence(container) {
+  return Array.from(container.querySelectorAll('.entity-conn-evidence'))
+    .filter((pane) => !pane.hidden)
+    .map((pane) => ({ peer: pane.dataset.peer, rows: Number(pane.dataset.offset) || 0 }));
+}
 
 // What the owner can have open on an entity's page, by what it edits. Read
 // again, the page puts the same element back, with the text typed in it.
@@ -6271,6 +6497,12 @@ async function reloadCurrentJournalEntity({ again = false } = {}) {
   }
   if (!current()) return;
   const before = currentDetailEntity;
+  // Someone else has the folder now. Nothing that is open here is about them.
+  if (data.entity && !sameEntity(before, data.entity)) {
+    carryWords(id);
+    holdFocus(false, showJournalDetailView(id), restoredFocusTarget);
+    return;
+  }
   const faces = facesPanel.request;
   adoptJournalDetail(data);
   // What it showed can have taken the owner on, as hiding does.
@@ -6290,8 +6522,9 @@ async function reloadCurrentJournalEntity({ again = false } = {}) {
   await drawn;
 }
 
-// The same for a facet's page of an entity.
-async function reloadFacetEntity() {
+// The same for a facet's page of an entity. With `anew` its editors are drawn from
+// what the journal has, as after a change to them that was saved.
+async function reloadFacetEntity({ anew = false } = {}) {
   const { id } = currentDetailEntity;
   const facet = currentFacet;
   const { token } = detailObservationState;
@@ -6304,13 +6537,25 @@ async function reloadFacetEntity() {
     const outcome = window.readOutcome(error);
     if (!detailObservationTokenCurrent(token) || outcome === 'transient' || currentFacet !== facet || location.hash.slice(1) !== id) return;
     if (outcome === 'denied') renderFacetDetailFailed(id, error);
-    else sayDetailNotRead('detail-error-slot', error, () => reloadFacetEntity());
+    else sayDetailNotRead('detail-error-slot', error, () => reloadFacetEntity({ anew }));
     return;
   }
   if (!detailObservationTokenCurrent(token) || currentFacet !== facet || location.hash.slice(1) !== id) return;
   clearDetailNotRead('detail-error-slot');
+  const before = currentDetailEntity;
+  if (!sameEntity(before, data.entity)) {
+    carryWords(id);
+    await holdFocus(false, showFacetDetailView(id), restoredFocusTarget);
+    return;
+  }
+  // In the facet by now, or out of it, it has another editor, and what is being
+  // written goes along to that.
+  const other = anew || Boolean(before.needs_attachment) !== Boolean(data.entity.needs_attachment);
+  if (other) carryWords(id);
   currentDetailEntity = data.entity;
-  const drawn = holdFocus(false, keepingField(() => renderDetailView(data.entity, data.observations, data, { again: true })), () => document.getElementById('detail-name'));
+  const drawn = holdFocus(false, keepingField(() => renderDetailView(data.entity, data.observations, data, { again: true, anew: other })), () => (
+    (other && document.getElementById('detail-description-container').querySelector('textarea')) || document.getElementById('detail-name')
+  ));
   scopeMetadataDirty = true;
   loadEntities({ behind: true });
   await drawn;
@@ -6323,6 +6568,7 @@ function journalMomentKey(row) {
 function setupJournalNoteComposer(entity) {
   const addBtn = document.getElementById('journal-add-note-btn');
   const composer = document.getElementById('journal-notes-composer');
+  openNewNote = null;
   if (!addBtn || !composer) return;
   composer.hidden = true;
   composer.replaceChildren();
@@ -6334,12 +6580,7 @@ function setupJournalNoteComposer(entity) {
   }
   addBtn.hidden = false;
   addBtn.textContent = window.JournalI18n.render('journal.window.entities.curation.notes.add.trigger');
-  addBtn.onclick = () => {
-    if (!composer.hidden) {
-      composer.hidden = true;
-      composer.replaceChildren();
-      return;
-    }
+  openNewNote = (facet = '', text = '') => {
     composer.replaceChildren();
     const head = document.createElement('div');
     head.className = 'notes-composer-head';
@@ -6356,11 +6597,14 @@ function setupJournalNoteComposer(entity) {
       (journalMoments.filterFacet !== 'all' && liveFacets.some((f) => f.name === journalMoments.filterFacet) && journalMoments.filterFacet)
       || (entity.clue_facet && liveFacets.some((f) => f.name === entity.clue_facet) && entity.clue_facet)
       || liveFacets[0].name;
-    select.value = preferredFacet;
+    select.value = liveFacets.some((f) => f.name === facet) ? facet : preferredFacet;
     head.append(label, select);
 
     const textarea = document.createElement('textarea');
     textarea.rows = 3;
+    textarea.value = text;
+    textarea.dataset.placePart = 'new note';
+    writesIn('new-note', { slot: composer, field: textarea, key: () => `new-note ${select.value}` });
     textarea.placeholder = entityWindowText('journal.window.entities.curation.notes.add.placeholder', { entity_name: entity.name || '' });
 
     const errBox = document.createElement('div');
@@ -6416,8 +6660,38 @@ function setupJournalNoteComposer(entity) {
     actions.append(saveBtn, cancelBtn);
     composer.append(head, textarea, errBox, actions);
     composer.hidden = false;
-    textarea.focus();
+    return textarea;
   };
+  addBtn.onclick = () => {
+    if (composer.hidden) {
+      openNewNote().focus();
+      return;
+    }
+    composer.hidden = true;
+    composer.replaceChildren();
+  };
+}
+
+// The words of a new note, once the notes have been read. If they were being saved
+// as the owner left, all of that facet's notes say whether they are there: the page
+// can show another facet's, or not have come to it. Until those can be read the
+// words are shown, and nothing offers to add them again.
+async function putNewNoteBack(entity, token) {
+  const one = keptFor(entity.id)?.words?.find(({ key, of }) => key.startsWith('new-note ') && isWhose(of, entity));
+  const facet = one?.key.slice('new-note '.length);
+  if (!one || !openNewNote || !(entity.facets || []).some((f) => f?.name === facet && f.muted !== true && f.detached !== true)) return;
+  let saved = false;
+  if (one.sent) {
+    try {
+      const notes = await readEntitiesNotes(ctx, entity.id, facet);
+      saved = [...notes.values()].some((note) => !note.hidden && tidyText(note.content) === one.sent);
+    } catch (error) {
+      console.error('Error reading the notes of a facet:', error);
+      return;
+    }
+    if (!detailObservationTokenCurrent(token)) return;
+  }
+  putWordsBack(one.key, saved ? one.sent : '', (text) => openNewNote(facet, text));
 }
 
 function loadJournalMoments(entity, token, { more = false, facet = undefined, keepFilters = false, again = false } = {}) {
@@ -6439,6 +6713,7 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
     setupJournalNoteComposer(entity);
     if (section.hidden) {
       container.replaceChildren();
+      drawKeptWords(true);
       return Promise.resolve();
     }
     container.innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
@@ -6459,7 +6734,10 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
   state.loadingMore = Boolean(more);
   const offset = more ? state.items.length : 0;
   // All the pages already open, as far as one read goes.
-  const limit = again ? Math.min(200, Math.max(JOURNAL_MOMENTS_PAGE_SIZE, state.items.length)) : JOURNAL_MOMENTS_PAGE_SIZE;
+  const kept = more ? null : keptFor(entity.id);
+  const back = kept?.notes;
+  const drawn = again ? state.items.length : back?.shown || 0;
+  const limit = Math.min(200, Math.max(JOURNAL_MOMENTS_PAGE_SIZE, drawn));
   const activeFacet = state.filterFacet || 'all';
   const facetQuery = activeFacet !== 'all' ? `&facet=${encodeURIComponent(activeFacet)}` : '';
   const url = `/app/entities/api/journal/entity/${encodeURIComponent(entity.id)}/observations?offset=${offset}&limit=${limit}&include_hidden=true${facetQuery}`;
@@ -6487,6 +6765,7 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
     }
     if (!more) {
       state.items = [];
+      if (back) kept.notes = null;
     }
     const seen = new Set(state.items.map(journalMomentKey));
     let added = 0;
@@ -6507,6 +6786,8 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
       renderJournalDetailIndicators(entity, liveFacets, state.allCount);
     }
     keepingField(() => renderJournalMoments(entity, token));
+    if (more) return drawKeptWords(true);
+    return putNewNoteBack(entity, token).then(() => { if (detailObservationTokenCurrent(token)) drawKeptWords(true); });
   }, (error) => {
     if (!current()) return;
     state.loading = false;
@@ -6860,19 +7141,19 @@ function loadEntityNetwork(entityId, limit = ENTITY_CONN_NEIGHBOR_SHOWN) {
   return fetchEntityConnJson(`/app/entities/api/network?${query.toString()}`);
 }
 
-function loadWithYouHistory(entityId) {
+function loadWithYouHistory(entityId, rows = 0) {
   const query = new URLSearchParams({
     entity: entityId,
-    limit: String(ENTITY_CONN_PAGE_SIZE),
+    limit: String(Math.max(ENTITY_CONN_PAGE_SIZE, rows)),
   });
   return fetchEntityConnJson(`/app/entities/api/history?${query.toString()}`);
 }
 
-function loadConnectionHistory(entityId, peerId, offset) {
+function loadConnectionHistory(entityId, peerId, offset, rows = 0) {
   const query = new URLSearchParams({
     entity: entityId,
     peer: peerId,
-    limit: String(ENTITY_CONN_PAGE_SIZE),
+    limit: String(Math.max(ENTITY_CONN_PAGE_SIZE, rows)),
     offset: String(offset || 0),
   });
   return fetchEntityConnJson(`/app/entities/api/history?${query.toString()}`);
@@ -6893,6 +7174,9 @@ function readConnectionsAgain(entity, containerId) {
 async function renderConnectionsSection(entityId, containerId, isPrincipal, limit = ENTITY_CONN_NEIGHBOR_SHOWN, { keep = false } = {}) {
   const container = document.getElementById(containerId);
   if (!container || !entityId) return;
+  const kept = keptFor(entityId);
+  const back = kept?.connections;
+  limit = Math.max(limit, back?.shown || 0);
   connectionsLimit = limit;
   if (!keep) container.innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
 
@@ -6934,7 +7218,7 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal, limi
 
     if (!isPrincipal && withYouSlot) {
       try {
-        const history = withYou || await loadWithYouHistory(entityId);
+        const history = withYou || await loadWithYouHistory(entityId, back?.open.find(({ peer }) => !peer)?.rows);
         if (!isCurrentConnectionEntity(entityId)) return;
         drawnFrom(`${containerId} you`, history);
         hasWithYou = renderWithYouBlock(withYouSlot, entityId, history, referenceDay);
@@ -6953,6 +7237,19 @@ async function renderConnectionsSection(entityId, containerId, isPrincipal, limi
         hasWithYou = true;
         withYouFailed = true;
       }
+    }
+
+    if (back) {
+      kept.connections = null;
+      back.open.forEach(({ peer, rows }) => {
+        const pane = Array.from(container.querySelectorAll('.entity-conn-evidence')).find((one) => one.dataset.peer === peer);
+        const fold = pane?.closest('details');
+        if (fold) fold.open = true;
+        if (!pane?.hidden) return;
+        const button = pane.parentElement.querySelector('[data-place-part="evidence"]');
+        if (peer) toggleConnectionEvidence(entityId, peer, pane, referenceDay, button, rows);
+        else button.onclick();
+      });
     }
 
     const classTotals = connectionClassTotals(neighbors, network.evidence_class_totals);
@@ -7236,8 +7533,11 @@ function renderWithYouBlock(container, entityId, history, referenceDay) {
   toggle.textContent = ENT_COPY.ENT_CONN_WITH_YOU_TOGGLE || '';
   card.appendChild(toggle);
 
+  card.dataset.place = 'with you';
+  toggle.dataset.placePart = 'evidence';
   const pane = document.createElement('div');
   pane.className = 'entity-conn-evidence';
+  pane.dataset.peer = '';
   pane.hidden = true;
   card.appendChild(pane);
 
@@ -7287,8 +7587,11 @@ function renderConnectionNeighborRow(entityId, neighbor, referenceDay) {
   button.appendChild(meta);
   row.appendChild(button);
 
+  row.dataset.place = `with ${neighbor.entity_id}`;
+  button.dataset.placePart = 'evidence';
   const pane = document.createElement('div');
   pane.className = 'entity-conn-evidence';
+  pane.dataset.peer = neighbor.entity_id;
   pane.hidden = true;
   row.appendChild(pane);
 
@@ -7348,25 +7651,25 @@ function entityConnRowMeta(neighbor, referenceDay) {
   ]);
 }
 
-async function toggleConnectionEvidence(entityId, peerId, pane, referenceDay, button) {
+async function toggleConnectionEvidence(entityId, peerId, pane, referenceDay, button, rows = 0) {
   const open = pane.hidden;
   pane.hidden = !open;
   button.setAttribute('aria-expanded', open ? 'true' : 'false');
   if (!open || pane.dataset.loaded === 'true') return;
 
-  loadInitialConnectionEvidence(entityId, peerId, pane, referenceDay);
+  await loadInitialConnectionEvidence(entityId, peerId, pane, referenceDay, rows);
 }
 
-async function loadInitialConnectionEvidence(entityId, peerId, pane, referenceDay) {
+async function loadInitialConnectionEvidence(entityId, peerId, pane, referenceDay, rows = 0) {
   pane.innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
   try {
-    const history = await loadConnectionHistory(entityId, peerId, 0);
+    const history = await loadConnectionHistory(entityId, peerId, 0, rows);
     if (!isCurrentConnectionEntity(entityId)) return;
     renderEvidencePane(pane, entityId, peerId, history, referenceDay, true);
   } catch (error) {
     if (!isCurrentConnectionEntity(entityId)) return;
     console.error('Error loading connection evidence:', error);
-    renderEvidenceFetchFailed(pane, () => loadInitialConnectionEvidence(entityId, peerId, pane, referenceDay));
+    renderEvidenceFetchFailed(pane, () => loadInitialConnectionEvidence(entityId, peerId, pane, referenceDay, rows));
   }
 }
 
@@ -7411,12 +7714,14 @@ function appendEvidenceRows(list, rows, referenceDay) {
   rows.forEach(row => {
     const item = document.createElement('div');
     item.className = 'entity-conn-evidence-row';
+    item.dataset.place = `said ${list.closest('.entity-conn-evidence').dataset.peer} ${row.kind} ${row.anchor || row.day}`;
     const about = document.createElement('div');
     about.className = 'entity-conn-evidence-about';
     const recorded = /^\d{8}$/.test(row.day || '');
     const date = document.createElement(recorded ? 'a' : 'span');
     date.className = 'entity-conn-evidence-date';
-    if (recorded) date.href = transcriptsHref(row.day, evidenceRecording(row));
+    if (recorded) linkRecording(date, row.day, evidenceRecording(row));
+    date.dataset.placePart = `${row.kind} ${row.anchor || row.day}`;
     date.textContent = formatEntityConnDay(row.day, referenceDay);
     about.appendChild(date);
     const happened = entityConnKindWord(row.kind);
@@ -7477,6 +7782,7 @@ function renderEvidenceActions(pane, entityId, peerId, referenceDay, showViewLin
     const view = document.createElement('a');
     view.href = `#${peerId}`;
     view.className = 'entity-conn-view-link';
+    view.dataset.placePart = 'person';
     view.textContent = ENT_COPY.ENT_CONN_EVIDENCE_VIEW_ENTITY || '';
     view.onclick = (event) => {
       event.preventDefault();
@@ -7594,9 +7900,11 @@ function selectEntityScope(facet) {
   const nextFacet = facet && facetRoster.some((item) => item.name === facet) ? facet : null;
   closeScopeMenu();
   if (nextFacet === currentFacet) return;
-  if (!ownEntry('push', entityPathForFacet(nextFacet))) return;
-  restoreEntityScopeFromLocation();
-  holdFocus(true, loadEntities(), () => document.getElementById('entities-scope-trigger'));
+  stepOff(() => {
+    if (!ownEntry('push', entityPathForFacet(nextFacet))) return;
+    restoreEntityScopeFromLocation();
+    holdFocus(true, loadEntities(), () => document.getElementById('entities-scope-trigger'));
+  });
 }
 
 function renderScopeControl() {
@@ -7815,24 +8123,54 @@ function closeDialogsForMove() {
 }
 
 ctx.on(window, 'hashchange', () => {
-  if (!entitiesHere()) return;
+  // Told after its back, which asks first about what is being written.
+  if (!entitiesHere() || losesWords() || backAsked) return;
   closeDialogsForMove();
   handleHashChange();
 });
 ctx.on(window, 'popstate', () => {
-  if (!entitiesHere()) return;
+  if (entitiesHere()) goBack();
+});
+function goBack() {
+  if (losesWords() && !(backAsked && agreedWords === wordsAtRisk())) ctx.confirmLoss({ back: true }).then((yes) => yes && drawBack());
+  else drawBack();
+}
+
+// What a back opens comes out of the page's history, so nothing is read for it
+// until the journal has said it is still this page's. One answer does for every
+// step made meanwhile: the last one is drawn. The page stays up until then, so more
+// can be written on it than the owner has said may go (`agreedWords`).
+let backAsked = false;
+let agreedWords = '';
+async function drawBack() {
+  agreedWords = wordsAtRisk();
   closeDialogsForMove();
+  if (backAsked) return;
+  backAsked = true;
+  const same = await ctx.sameJournal();
+  backAsked = false;
+  if (!same || !entitiesHere()) return;
+  if (losesWords() && agreedWords !== wordsAtRisk()) {
+    goBack();
+    return;
+  }
+  letGoOfWords();
+  closeDialogsForMove();
+  drawEntry();
+}
+
+function drawEntry() {
   const id = entitiesEntryId();
   moveReady = window.beginViewReady('entities', { update: true });
   holdFocus(true, syncEntityRoute(), restoredFocusTarget).then(() => restoreEntityScroll(id));
-});
+}
 
 let lastDetailId = null;
 let lastDuplicateButton = null;
 // Where the list was when an entity was opened from it. An entity's page
 // opens at its top, as it does on its own address, so its focused name is in
 // view; its back link puts the list back where it was.
-let listScroll = 0;
+let listScroll = ctx.place?.listScroll || 0;
 
 // Another entity opens on its first tab: the tab in the address was this one's.
 function entityAddress(entityId, search = location.search) {
@@ -7843,8 +8181,12 @@ function entityAddress(entityId, search = location.search) {
 }
 
 function navigateToEntity(entityId) {
+  stepOff(() => goToEntity(entityId));
+}
+
+function goToEntity(entityId) {
   if (!location.hash) listScroll = window.scrollY || 0;
-  if (!ownEntry('push', entityAddress(entityId))) return;
+  if (!ownEntry('push', entityAddress(entityId), { link: true })) return;
   const done = handleHashChange();
   window.scrollTo(0, 0);
   holdFocus(true, done, restoredFocusTarget);
@@ -7874,6 +8216,7 @@ function hideAllViews() {
 
 function showListView({ skipFetch = false } = {}) {
   hideAllViews();
+  keptEntity = null;
   if (currentFacet) {
     if (hasEmptySelectedFacet()) {
       renderFacetEmptyView();
@@ -7895,6 +8238,7 @@ function showListView({ skipFetch = false } = {}) {
 function showDetailView(entityId) {
   hideAllViews();
   lastDetailId = entityId;
+  keptEntity = keptFor(entityId);
 
   if (currentFacet) {
     // Facet-specific detail view
@@ -7924,6 +8268,9 @@ function showFacetDetailView(entityId) {
   document.getElementById('detail-connections').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
   document.getElementById('detail-observations-heading').textContent = ENT_COPY.ENT_OBS_HEADING || '';
   document.getElementById('detail-observations').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
+  // What attaches or detaches is about the one shown before.
+  document.getElementById('detail-attach-section').style.display = 'none';
+  document.querySelector('.entity-detach-section').style.display = 'none';
   loadObservationDayGrid(currentFacet, entityId, openToken);
 
   // Fetch entity details
@@ -7946,6 +8293,7 @@ function showFacetDetailView(entityId) {
 
 function renderFacetDetailFailed(entityId, error) {
   console.error('Error loading entity details:', error);
+  drawKeptWords(true);
   resetObservationGridContext();
   document.getElementById('detail-name').textContent = '';
   document.getElementById('detail-allfacets-name').textContent = '';
@@ -8271,7 +8619,7 @@ function setJournalDetailLoadingState(isLoading, knownName = '') {
   if (shell) shell.hidden = isLoading;
 }
 
-function showJournalDetailView(entityId, { preserveFilterFacet = 'all' } = {}) {
+function showJournalDetailView(entityId, { preserveFilterFacet = keptFor(entityId)?.notes?.facet || 'all' } = {}) {
   wireJournalDetailTabsOnce();
   // X-03: this view had no request guard at all, so opening one entity and
   // then another raced two reads at the same form: the slower one won and the
@@ -8360,6 +8708,7 @@ function adoptJournalDetail(data) {
 function renderJournalDetailFailed(entityId, error) {
   console.error('Error loading journal entity details:', error);
   setJournalDetailLoadingState(false);
+  drawKeptWords(true);
   const shell = document.getElementById('journal-detail-ready-shell');
   if (shell) shell.hidden = true;
   document.getElementById('journal-detail-name').textContent = knownEntityName(entityId);
@@ -8394,6 +8743,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
   // from the keyboard either.
   const editForm = document.getElementById('journal-detail-edit-form');
   if (editForm) editForm.inert = isBlocked;
+  if (isBlocked && before) carryWords(entity.id, (key) => key.startsWith('edit '));
 
   // Header
   document.getElementById('journal-detail-name').textContent = entity.name;
@@ -8518,6 +8868,23 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
   facetsContainer.replaceChildren();
 
   const activeRoster = (typeof facetRoster !== 'undefined' ? facetRoster : []).filter((f) => f && !f.muted);
+  // Written about a facet that has no editor here by now, the words are shown
+  // instead of going with it.
+  const inEditor = new Set(isBlocked || isPrincipal ? [] : liveFacets.map((f) => f.name));
+  const canAdd = new Set(isBlocked ? [] : activeRoster.map((f) => f.name).filter((name) => !facets.some((f) => f.name === name)));
+  if (before) {
+    carryWords(entity.id, (key) => {
+      const [, kind, name] = /^(context|add) (.*)$/.exec(key) || [];
+      return Boolean(kind) && !inEditor.has(name) && !(kind === 'add' && canAdd.has(name));
+    });
+    [...journalEditors.keys()].forEach((key) => {
+      if (key.startsWith('facet:') && !inEditor.has(key.slice('facet:'.length))) journalEditors.delete(key);
+    });
+    if (adding && !canAdd.has(adding.facet)) {
+      addSlot.hidden = true;
+      addSlot.replaceChildren();
+    }
+  }
   const showCluePill = !isBlocked && (Number(entity.active_facet_count) || activeRoster.length) >= 2;
 
   if (facets.length === 0) {
@@ -8595,6 +8962,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
 
         const cluesLink = document.createElement('a');
         cluesLink.className = 'facet-rel-clues-link';
+        cluesLink.dataset.placePart = `clues ${facet.name}`;
         cluesLink.href = `/app/settings/facets/${encodeURIComponent(facet.name)}#clues`;
         cluesLink.textContent = window.JournalI18n.render('journal.window.entities.curation.facets.clues.link');
         cluesLink.onclick = (e) => e.stopPropagation();
@@ -8634,6 +9002,8 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
           const textarea = document.createElement('textarea');
           textarea.rows = 2;
           textarea.value = text;
+          textarea.dataset.placePart = 'words';
+          writesIn(`context ${facet.name}`, { slot: inlineSlot, field: textarea, was: () => facet.description });
           textarea.placeholder = entityWindowText('journal.window.entities.curation.facets.context.placeholder', {
             entity_name: entity.name || '',
           });
@@ -8687,6 +9057,7 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
         if (adding?.facet === facet.name && adding.text && adding.text !== (facet.description || '') && !inlineSlot.childNodes.length) {
           adding.goesOn = openContext(adding.text);
         }
+        ['context', 'add'].forEach((kind) => putWordsBack(`${kind} ${facet.name}`, facet.description, openContext));
         actionsBar.appendChild(contextBtn);
 
         const otherDestinations = activeRoster.filter((f) => f.name !== facet.name);
@@ -8848,11 +9219,13 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
       cancelBtn.className = 'btn btn-secondary btn-sm';
       cancelBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.cancel');
       cancelBtn.onclick = () => { composer.hidden = true; };
+      contextInput.dataset.placePart = 'add';
 
       submitBtn.onclick = async () => {
         const targetFacet = select.value;
         if (!targetFacet) return;
         submitBtn.disabled = true;
+        sendsFrom(contextInput, submitBtn);
         errBox.hidden = true;
         const description = contextInput.value.trim();
         await followChange((late) => changeEntityLink(ctx, entity, targetFacet, true, { description, late }), {
@@ -8870,7 +9243,15 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
       };
 
       composerRow.append(select, contextInput, submitBtn, cancelBtn);
-      if (!kept) composer.append(composerRow, errBox);
+      if (!kept) {
+        composer.append(composerRow, errBox);
+        writesIn('facet-add', { slot: composer, field: contextInput, key: () => `add ${select.value}` });
+        unattachedActiveFacets.forEach((f) => putWordsBack(`add ${f.name}`, '', (text) => {
+          select.value = f.name;
+          contextInput.value = text;
+          composer.hidden = false;
+        }));
+      }
       addBar.appendChild(composer);
 
       addToggleBtn.onclick = () => {
@@ -9018,10 +9399,10 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
         reviewLink.type = 'button';
         reviewLink.className = 'journal-tidy-link';
         reviewLink.textContent = window.JournalI18n.render('journal.window.entities.visible.text.review.the.group');
-        reviewLink.onclick = () => {
+        reviewLink.onclick = () => stepOff(() => {
           navigateToList();
           selectJournalFolder('ids');
-        };
+        });
         sub.appendChild(reviewLink);
         txt.append(title, sub);
         const actions = document.createElement('div');
@@ -9121,10 +9502,20 @@ function renderJournalDetailView(entity, { initialFilterFacet = 'all', before = 
 
   // Edit form — opened only now that there is a record behind it (G2-B01).
   setJournalEditReady();
-  fillJournalEdit(entity, before);
+  fillJournalEdit(entity, isBlocked ? null : before);
   if (!before) document.getElementById('journal-detail-edit-error').style.display = 'none';
+  const form = document.getElementById('journal-detail-edit-form');
+  Object.entries(journalEditFields).forEach(([name, { id, text, tidy }]) => {
+    const field = document.getElementById(id);
+    writesIn(`edit ${name}`, { slot: form, field, was: () => text(journalEditDrew), tidy });
+    putWordsBack(`edit ${name}`, text(entity), isBlocked ? null : (words) => {
+      if (name === 'type') setJournalEditType(words);
+      else field.value = words;
+    }, tidy);
+  });
 
   selectJournalDetailTab(tab);
+  drawKeptWords(false);
 }
 
 function entityWindowArgs(values) {
@@ -9680,6 +10071,7 @@ async function commitJournalEntityMerge(source, target, button, bothHaveProfileP
       const report = result.value || proof.made(result.read || read)?.operation;
       pendingJournalMergeDone = report?.merge_id ? report : null;
       if (ownEntry('push', entityAddress(target.id))) {
+        carryWords(target.id);
         handleHashChange();
         window.scrollTo(0, 0);
       }
@@ -9747,6 +10139,16 @@ editTypeSelect.addEventListener('change', () => {
 
 // What each field of the form was last filled from.
 const journalEditDrew = {};
+// Its fields, and their text for a record.
+const journalEditFields = {
+  name: { id: 'journal-detail-edit-name', text: (record) => record.name },
+  type: { id: 'journal-detail-edit-type', text: (record) => record.type },
+  aka: {
+    id: 'journal-detail-edit-akas',
+    text: (record) => (record.aka || []).join(', '),
+    tidy: (text) => String(text ?? '').split(',').map(tidyText).filter(Boolean).join(', '),
+  },
+};
 
 // Fills the form. When what it was filled from is read again, a field the owner
 // has changed keeps what they put in it, and what it was filled from.
@@ -9772,7 +10174,8 @@ function fillJournalEdit(entity, before) {
 document.getElementById('journal-detail-edit-form').addEventListener('submit', function(e) {
   e.preventDefault();
 
-  const entityId = currentDetailEntity?.id;
+  const edited = currentDetailEntity;
+  const entityId = edited?.id;
   if (!entityId) return;
 
   const name = document.getElementById('journal-detail-edit-name').value.trim();
@@ -9791,6 +10194,7 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
 
   saveBtn.disabled = true;
   saveBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.saving');
+  Object.values(journalEditFields).forEach(({ id }) => sendsFrom(document.getElementById(id), saveBtn));
 
   const identity = (record) => JSON.stringify([record.name, record.type, record.aka || []]);
   const filled = identity(journalEditDrew);
@@ -9800,16 +10204,16 @@ document.getElementById('journal-detail-edit-form').addEventListener('submit', f
     && document.getElementById('journal-detail-edit-type').value === type
     && document.getElementById('journal-detail-edit-akas').value === akasStr;
   followChange((late, drew = filled) => settleChange({
-    url: `/app/entities/api/journal/entity/${encodeURIComponent(entityId)}`,
+    url: chosenEntityUrl(edited),
     method: 'PUT',
     payload: { name, type, aka },
     over: { drew, same, there, now: (read) => (read ? identity(read) : undefined) },
     from: journalEntityUrl(entityId),
     subject: `identity:${entityId}`,
     repeatable: true,
-    refused: ['missing_request_body', 'invalid_entity_type', 'entity_blocked'],
+    refused: ['missing_request_body', 'invalid_entity_type', 'entity_blocked', 'entity_changed'],
     check: () => readEntitiesRecord(ctx, entityId),
-    shown: (read) => Boolean(read) && read.name === name && read.type === type && JSON.stringify(read.aka || []) === JSON.stringify(aka),
+    shown: (read) => sameEntity(read, edited) && read.name === name && read.type === type && JSON.stringify(read.aka || []) === JSON.stringify(aka),
     late,
   }), {
     item: name,
@@ -9854,6 +10258,11 @@ function blockJournalEntity() {
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.hide.entity'),
     done: () => {
       hideInlineError('block-action-error');
+      if (carryWords(entity.id)) {
+        holdFocus(true, showJournalDetailView(entity.id), restoredFocusTarget);
+        refreshEntitiesAfterMutation({ behind: true });
+        return;
+      }
       // Navigate back to list without kicking off a duplicate summary load;
       // refreshEntitiesAfterMutation() issues the single fresh list read.
       navigateToList({ skipFetch: true });
@@ -10053,9 +10462,14 @@ const ENTITY_REASONS = new Set(['principal', 'last_facet', 'record_damaged', 'bu
 // Select mode on the journal-wide list: whether it is on, the chosen entities
 // (kept across pages and searches inside a folder), and the note a refused
 // one carries.
-const entityPick = { on: false, folder: '', items: new Map(), notes: new Map() };
+const entityPick = { ...pickedBefore(ctx.place?.picks), notes: new Map() };
 // The open dialog: what it deletes, its step, and where focus goes back to.
 let entityDialog = null;
+
+// What was picked when the owner left, on a return.
+function pickedBefore(kept) {
+  return { on: Boolean(kept), folder: kept?.folder || '', items: new Map((kept?.items || []).map((item) => [item.id, item])) };
+}
 
 function entityDeleteEl(tag, className, text) {
   const node = document.createElement(tag);
@@ -10754,7 +11168,8 @@ async function deleteSetFromEntityList(items, erase, backups) {
 // the facet under one confirm. Each goes through the entity page's own
 // detach. Words shared with the journal-wide list's select mode come from
 // its copy.
-const facetPick = { on: false, facet: null, items: new Map(), notes: new Map() };
+const { folder: pickedFacet, ...facetPicked } = pickedBefore(ctx.place?.facetPicks);
+const facetPick = { ...facetPicked, facet: pickedFacet || null, notes: new Map() };
 
 // A facet change lets go of what was picked on another facet.
 function syncFacetPick() {
@@ -11207,7 +11622,7 @@ async function executeFacetMove(state, toFacet) {
       // Already in both, it could leave the first by a detach as well.
       before: (reader) => readEntitiesRecord(reader, id),
       check: () => readEntitiesRecord(ctx, id),
-      shown: (read, was) => !linkedToFacet(was, toFacet) && linkedToFacet(read, toFacet) && !linkedToFacet(read, fromFacet),
+      shown: (read, was) => sameEntity(read, item) && !linkedToFacet(was, toFacet) && linkedToFacet(read, toFacet) && !linkedToFacet(read, fromFacet),
       late,
     }));
     if (result.gone) {
@@ -11261,7 +11676,7 @@ async function executeFacetMove(state, toFacet) {
 }
 // ========== END FACET CLUES BRIDGE & BULK MOVE ==========
 
-function renderDetailView(entity, observations, detailData, { again = false } = {}) {
+function renderDetailView(entity, observations, detailData, { again = false, anew = !again } = {}) {
   const isDetached = entity.detached === true;
   const needsAttachment = entity.needs_attachment === true;
   const detailView = document.getElementById('entity-detail-view');
@@ -11328,7 +11743,7 @@ function renderDetailView(entity, observations, detailData, { again = false } = 
   renderFacetPhotoHint(entity);
 
   // Description
-  if (!again || !document.getElementById('detail-description-container').querySelector('textarea')) renderDescriptionSection(entity);
+  if (anew || !document.getElementById('detail-description-container').querySelector('textarea')) renderDescriptionSection(entity);
 
   readConnectionsAgain(entity, 'detail-connections');
   loadLinkedinConnection(entity, 'detail-linkedin', { again });
@@ -11358,7 +11773,7 @@ function renderDetailView(entity, observations, detailData, { again = false } = 
   const detachBtn = document.getElementById('detail-detach-btn');
 
   if (needsAttachment) {
-    const open = again && attachSection.style.display === 'block';
+    const open = !anew && attachSection.style.display === 'block';
     // Hide detach section, show attach section
     detachSection.style.display = 'none';
     attachSection.style.display = 'block';
@@ -11377,6 +11792,9 @@ function renderDetailView(entity, observations, detailData, { again = false } = 
       attachError.style.display = 'none';
     }
     attachDescInput.oninput = null;
+    attachDescInput.dataset.placePart = 'attach';
+    writesIn(`attach ${currentFacet}`, { slot: attachSection, field: attachDescInput });
+    putWordsBack(`attach ${currentFacet}`, '', (text) => { attachDescInput.value = text; });
 
     // Handle attach
     attachBtn.onclick = () => attachEntityToFacet(entity, attachDescInput);
@@ -11395,7 +11813,10 @@ function renderDetailView(entity, observations, detailData, { again = false } = 
       detachBtn.className = 'btn btn-secondary';
       detachBtn.onclick = () => showDetachConfirmModal(entity);
     }
+    // Attached by now, what the owner was writing to attach it goes on as its description.
+    ['describe', 'attach'].forEach((kind) => putWordsBack(`${kind} ${currentFacet}`, entity.description, (text) => startDescriptionEdit(entity, text)));
   }
+  drawKeptWords(true);
 }
 
 // An entity's other names under its own: two lines of them, and the rest a
@@ -11471,7 +11892,7 @@ function renderDescriptionSection(entity) {
   descSpan.className = entity.description ? 'entity-desc-display' : 'entity-desc-display empty';
   descSpan.textContent = entity.description || window.JournalI18n.render('journal.window.entities.visible.text.no.description.click.to.add');
   descSpan.style.cursor = 'pointer';
-  descSpan.onclick = () => startDescriptionEdit(entity);
+  descSpan.onclick = () => startDescriptionEdit(entity).focus();
 
   container.appendChild(descSpan);
 }
@@ -11487,6 +11908,8 @@ function startDescriptionEdit(entity, text = entity.description || '') {
   const textarea = document.createElement('textarea');
   textarea.className = 'entity-desc-input';
   textarea.value = text;
+  textarea.dataset.placePart = 'description';
+  writesIn(`describe ${currentFacet}`, { slot: container, field: textarea, was: () => filled });
   textarea.placeholder = window.JournalI18n.render('journal.window.entities.field.placeholder.enter.description');
 
   const btnContainer = document.createElement('div');
@@ -11511,8 +11934,6 @@ function startDescriptionEdit(entity, text = entity.description || '') {
   editContainer.appendChild(btnContainer);
   container.appendChild(editContainer);
 
-  textarea.focus();
-
   // Event handlers
   saveBtn.onclick = () => saveDescription(entity, textarea, saveBtn, filled);
   cancelBtn.onclick = () => renderDescriptionSection(currentDetailEntity);
@@ -11523,6 +11944,7 @@ function startDescriptionEdit(entity, text = entity.description || '') {
       renderDescriptionSection(currentDetailEntity);
     }
   };
+  return textarea;
 }
 
 function changeEntityDescription(entity, facet, description, over, late) {
@@ -11535,7 +11957,7 @@ function changeEntityDescription(entity, facet, description, over, late) {
     repeatable: true,
     refused: ['missing_request_body'],
     check: () => readEntitiesRecord(ctx, entity.id),
-    shown: (read) => (read?.facets || []).some((link) => link.name === facet && (link.description || '') === description),
+    shown: (read) => sameEntity(read, entity) && (read.facets || []).some((link) => link.name === facet && (link.description || '') === description),
     over: {
       ...over,
       now: (read) => {
@@ -11613,8 +12035,10 @@ function detachEntity(entity) {
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.couldn.t.detach.entity'),
     done: () => {
       hideInlineError('detach-action-error');
-      // Go back to list view and refresh
-      navigateToList({ skipFetch: true });
+      // Go back to list view and refresh, or to the entity's own page with what is
+      // written here
+      if (carryWords(entity.id) && ownEntry('push', entityPathForFacet(null))) restoreEntityScopeFromLocation();
+      else navigateToList({ skipFetch: true });
       refreshEntitiesAfterMutation();
     },
     // Success-only feedback. This toast must NEVER fire on the failure path below.
@@ -11668,22 +12092,24 @@ function attachEntityToFacet(entity, field) {
   const attachError = document.getElementById('attach-error');
 
   attachBtn.disabled = true;
+  sendsFrom(field, attachBtn);
   attachBtn.textContent = window.JournalI18n.render('journal.window.entities.visible.text.attaching');
   attachError.style.display = 'none';
 
   return followChange((late) => changeEntityLink(ctx, entity, facet, true, { description, late }), {
     item: entity.name,
     fallback: window.JournalI18n.render('journal.window.entities.window.state.text.failed.to.attach.variant2'),
-    done: async () => {
-      const typed = field.value.trim();
-      // Reload detail view - entity is now attached
-      const shown = showDetailView(entity.id);
+    done: async ({ value }) => {
+      // Only the journal's own answer says that these words went with it. What is
+      // typed since is a change to them.
+      if (value && sameEntity(currentDetailEntity, entity)) {
+        writesIn(`attach ${facet}`, { slot: document.getElementById('detail-attach-section'), field, was: () => description });
+      }
+      // The field stays until the page has been read, and what is in it then goes on
+      // in the description's own editor.
+      const shown = currentDetailEntity ? reloadFacetEntity({ anew: true }) : showDetailView(entity.id);
       refreshEntitiesAfterMutation({ behind: true });
       await shown;
-      // What the owner wrote and the entity doesn't have goes on in the
-      // description's own editor.
-      const here = location.hash.slice(1) === entity.id && currentFacet === facet && currentDetailEntity?.id === entity.id;
-      if (here && typed && typed !== currentDetailEntity.description) startDescriptionEdit(currentDetailEntity, typed);
     },
     failed: (text) => {
       attachError.textContent = text;
@@ -12391,6 +12817,7 @@ function createJournalEntityRow(entity) {
   row.setAttribute('role', 'button');
   row.setAttribute('tabindex', '0');
   row.dataset.entityId = entity.id;
+  row.dataset.place = `entity ${entity.id}`;
   if (entityPick.on) row.append(entityPickTick(entity));
   appendJournalRowCells(row, entity, {
     notes: entity.total_observation_count,
@@ -12534,6 +12961,7 @@ function createEntityCard(entity) {
   }
 
   card.dataset.entityId = entity.id;
+  card.dataset.place = `entity ${entity.id}`;
   card.onclick = (e) => {
     if (toggleFacetPick(entity, e)) return;
     navigateToEntity(entity.id);
@@ -12987,19 +13415,21 @@ const tidyClock = {
   sleep: (ms) => new Promise(resolve => setTimeout(resolve, ms)),
 };
 
+// What the owner had ticked in the tidy-up folders, until their first read.
+const tidyBack = { ids: ctx.place?.ids || null };
 const tidyState = {
   data: null,
   error: null,
   loading: false,
   pending: null,
-  idsPage: 0,
-  dupsPage: 0,
+  idsPage: ctx.place?.ids?.page || 0,
+  dupsPage: ctx.place?.dups?.page || 0,
   dupsRequest: 0,
   idsPageData: null,
   dupsPageData: null,
   captured: null,
   unticked: new Set(),
-  dupSelected: new Set(),
+  dupSelected: new Set(ctx.place?.dups?.ticked),
   dupBusy: false,
   dupStatus: null,
   dupConfirm: null,
@@ -13094,7 +13524,9 @@ function idMembers() {
 function captureIdSelection() {
   const members = idMembers();
   tidyState.captured = members ? members.slice() : null;
-  tidyState.unticked = new Set(tidyState.captured || []);
+  const ticked = new Set(tidyBack.ids?.ticked);
+  if (members) tidyBack.ids = null;
+  tidyState.unticked = new Set((tidyState.captured || []).filter((id) => !ticked.has(id)));
 }
 
 function idSelection() {
@@ -13280,6 +13712,7 @@ function renderIdsPanel() {
       const row = document.createElement('div');
       row.className = 'journal-row';
       row.dataset.entityId = item.id;
+      row.dataset.place = `entity ${item.id}`;
       const tick = document.createElement('label');
       tick.className = 'journal-row-tick';
       const box = document.createElement('input');
@@ -13907,6 +14340,7 @@ function renderDupsPanel() {
       const key = dupKey(item.pair);
       const row = document.createElement('div');
       row.className = 'journal-row journal-dup-row';
+      row.dataset.place = `pair ${key}`;
       const tick = document.createElement('label');
       tick.className = 'journal-row-tick';
       const box = document.createElement('input');
@@ -13927,6 +14361,7 @@ function renderDupsPanel() {
         button.type = 'button';
         button.className = 'journal-tidy-link';
         button.dataset.dupPerson = JSON.stringify([item.pair, index]);
+        button.dataset.placePart = `person ${index}`;
         const folder = item.folders?.[index];
         button.textContent = duplicateLabel(item, index);
         button.disabled = busy || !folder;
@@ -14206,10 +14641,10 @@ async function renderJournalDetailIdNote(entity) {
   link.type = 'button';
   link.className = 'journal-tidy-link';
   link.textContent = window.JournalI18n.render('journal.window.entities.visible.text.review.the.group');
-  link.onclick = () => {
+  link.onclick = () => stepOff(() => {
     navigateToList();
     selectJournalFolder('ids');
-  };
+  });
   note.append(link);
   host.append(note);
 }
@@ -14221,7 +14656,7 @@ document.querySelectorAll('[data-entities-action]').forEach((node) => {
   node.addEventListener('click', (event) => {
     const action = node.getAttribute('data-entities-action');
     if (action === 'list' || action === 'all-facets') event.preventDefault();
-    if (action === 'list') navigateToList();
+    if (action === 'list') stepOff(navigateToList);
     else if (action === 'all-facets') selectEntityScope(null);
     else if (action === 'detach-close') closeDetachConfirmModal();
     else if (action === 'detach-confirm') confirmDetach();
@@ -14242,8 +14677,10 @@ ctx.on(document, 'click', (event) => {
   if (url.origin !== window.location.origin || !entitiesAddress(url.pathname) || !entitiesHere()) return;
   if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash === window.location.hash) return;
   event.preventDefault();
-  if (!ownEntry('push', `${ENTITIES_PATH}${url.search}${url.hash}`)) return;
-  holdFocus(true, syncEntityRoute(), restoredFocusTarget);
+  stepOff(() => {
+    if (!ownEntry('push', `${ENTITIES_PATH}${url.search}${url.hash}`)) return;
+    holdFocus(true, syncEntityRoute(), restoredFocusTarget);
+  });
 });
 
 // The scroll of the entry on screen, for coming back to it.
@@ -14266,18 +14703,26 @@ if (window.location.pathname === '/app/entities') {
 }
 
 const arrivedAt = entitiesEntryId();
+if (arrivedAt && keptEntity?.voices) entityVoiceRows.set(arrivedAt, keptEntity.voices);
 initEntities().then(() => entitiesFirstDraw).then(() => {
-  if (arrivedAt && entityScrolls.has(arrivedAt)) restoreEntityScroll(arrivedAt);
+  // On a return the shell puts back the scroll, with the control the owner was on.
+  if (!ctx.place && arrivedAt && entityScrolls.has(arrivedAt)) restoreEntityScroll(arrivedAt);
   if (askedAgain) readAgain();
 });
 restoreTidyOp();
+ctx.keep({ save: savePlace });
+window.SolGlance?.listen(document.getElementById('main-content'), { signal: ctx.signal });
+// A look plays nothing over a sample that is playing.
+ctx.on(document, 'click', (event) => {
+  if (event.target?.closest?.('a[data-look]')) stopVoiceSamplePlayback();
+});
 
 // What a notice reaches while this view is showing.
 noticeHooks = {
   again: () => readAgain(),
   recover: (ids) => recoverEntities(ids, reloadEntityList),
   open: (entityId) => navigateToEntity(entityId),
-  find: (entityId) => { selectEntityScope(null); navigateToEntity(entityId); },
+  find: (entityId) => stepOff(() => { selectEntityScope(null); navigateToEntity(entityId); }),
   facet: () => currentFacet,
   unhide: (name) => unhideDetectedName(name, null),
   retryHide: (name) => retryHide({ name }),
@@ -14409,7 +14854,8 @@ function facesProvenance(face, self = false) {
   if (day) {
     const link = document.createElement('a');
     link.className = 'entity-face-day';
-    link.href = transcriptsHref(face.day, faceRecording(face));
+    linkRecording(link, face.day, faceRecording(face));
+    link.dataset.placePart = ['face', face.day, face.key?.stream, face.key?.segment_key].filter(Boolean).join(' ');
     link.textContent = facesCopy(isPhoto ? 'ENT_FACES_FROM_PHOTO_DAY' : 'ENT_FACES_FROM_DAY', {day});
     parts.push(link);
   }
@@ -14872,6 +15318,7 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
     for (const sample of data.items) {
       const row = document.createElement('div');
       row.className = 'voice-sample-row';
+      row.dataset.place = `voice ${sample.key}`;
       const hasAudio = sample.removed !== true && Boolean(sample.audio_url);
       let playBtn = null;
       let progressEl = null;
@@ -14882,6 +15329,7 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
         playBtn.type = 'button';
         playBtn.className = 'voice-play-btn';
         playBtn.dataset.voiceAction = 'play';
+        playBtn.dataset.placePart = 'play';
         playBtn.setAttribute('aria-label', window.JournalI18n.render('journal.window.entities.voice.play'));
         playBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7,4 20,12 7,20"/></svg>';
       }
@@ -14926,6 +15374,7 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
       }
       const open = document.createElement('a');
       open.className = 'voice-sample-open-link';
+      open.dataset.placePart = 'open';
       const layout = sample.stream_layout || (stream === '_default' ? 'direct' : 'named');
       // The line itself, where the sample says which one it is.
       const line = sample.source && Number.isInteger(sample.sentence_id) ? [sample.source, sample.sentence_id] : [];

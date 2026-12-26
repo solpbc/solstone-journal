@@ -1,0 +1,21 @@
+{
+  "description": "Shows the owner words they typed on this page before going to another view, which were never saved.",
+  "context": "Journal window. A box at the top of a person's, project's or voice's page, with a \"discard what you typed\" button under it. Shown when the words can't go back in the field they were typed in, because what it was for has changed or gone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "text",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7a84091e8e22c814a9951a7fe9efe8c1005e2f53166e6df90657ea453596f866",
+  "max_length": 760,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

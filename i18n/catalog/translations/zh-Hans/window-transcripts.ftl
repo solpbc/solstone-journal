@@ -1806,8 +1806,6 @@ journal.window.speakers.accessible.name.apply.correction = 应用更正
 
 journal.window.speakers.accessible.name.assign.speaker = 指定说话人
 
-journal.window.speakers.accessible.name.close = 关闭
-
 journal.window.speakers.accessible.name.correct.attribution = 更正归属
 
 journal.window.speakers.accessible.name.dismiss = 关闭

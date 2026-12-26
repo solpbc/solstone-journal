@@ -2013,8 +2013,6 @@ journal.window.speakers.accessible.name.apply.correction = దిద్దుబ
 
 journal.window.speakers.accessible.name.assign.speaker = మాట్లాడిన వారిని కేటాయించండి
 
-journal.window.speakers.accessible.name.close = మూసివేయండి
-
 journal.window.speakers.accessible.name.correct.attribution = మాట్లాడింది ఎవరో సరిదిద్దండి
 
 journal.window.speakers.accessible.name.dismiss = వదిలివేయండి

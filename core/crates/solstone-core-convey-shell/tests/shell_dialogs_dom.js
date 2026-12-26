@@ -463,7 +463,7 @@ function makePage(options = {}) {
       SolWrites: { lock() {} },
       readOutcome: () => 'failed',
     }, options.glance);
-    files.push('store.js', 'moves.js', 'glance.js', 'return.js', 'date_format.js', 'memory_preview.js');
+    files.push('store.js', 'moves.js', 'glance.js', 'return.js', 'date_format.js', 'memory_preview.js', 'person_preview.js');
   }
   if (options.console) files.push('diagnostic-console.js');
   // The router is there before the layer, and hears a back first.
@@ -2099,6 +2099,59 @@ async function main() {
     p.key('Escape');
     await settle();
     assert.ok(p.doc.activeElement === link, 'the same link, in the list as it is now');
+  });
+
+  // ---- a person, in a glance (person_preview.js)
+
+  await test('a person is shown as the journal has them written down, and only read', async () => {
+    const p = glancePage();
+    const asked = [];
+    let answer;
+    p.win.location = { href: 'http://journal.test/app/curation/' };
+    p.win.SolStore = Object.assign({}, p.win.SolStore, { scope: () => ({ read: async (url) => {
+      asked.push(url);
+      if (answer instanceof Error) throw answer;
+      return { entity: answer };
+    } }) });
+    const root = p.doc.createElement('div');
+    root.innerHTML = '<a data-look="person" data-look-name="Jordan Vance" href="/app/entities/#jordan%20vance">about</a>';
+    p.el('main-content').append(root);
+    p.win.SolGlance.listen(root, { signal: new AbortController().signal });
+    const show = async (entity) => {
+      answer = entity;
+      p.doc.dispatch(root.querySelector('a'), { type: 'click', bubbles: true, button: 0 });
+      const named = p.part('title').textContent;
+      await settle();
+      const seen = { named, title: p.part('title').textContent, kind: p.part('kind').textContent, full: !p.part('full').hidden && p.part('full').getAttribute('href'), lines: p.layer().querySelectorAll('.sol-person li').map((line) => line.textContent), body: p.part('body') };
+      return seen;
+    };
+    const close = () => p.key('Escape');
+
+    const facets = [{ name: 'work', title: 'Work', description: 'leads the <b>design</b> team' }, { name: 'home', title: 'Home' }];
+    const whole = await show({ id: 'jordan vance', name: 'Jordan V.', type: 'Person', aka: ['JV', 'Jo'], total_observation_count: 3, last_active_day: '20260310', facets });
+    assert.deepStrictEqual(asked, ['/app/entities/api/journal/entity/jordan%20vance']);
+    assert.deepStrictEqual([whole.named, whole.title, whole.kind.toLowerCase(), whole.full], ['Jordan Vance', 'Jordan V.', 'person', '/app/entities/#jordan%20vance']);
+    assert.strictEqual(whole.lines.length, 5);
+    assert.strictEqual(whole.lines[0], 'leads the <b>design</b> team', 'as words, never as markup');
+    close();
+
+    const bare = await show({ id: 'jordan vance', name: 'Jordan Vance', type: 'Person' });
+    assert.deepStrictEqual([bare.lines, Boolean(bare.full)], [[], true]);
+    assert.ok(bare.body.textContent.includes('Jordan Vance'), 'it says there is nothing written down');
+    close();
+
+    root.querySelector('a').removeAttribute('data-look-name');
+    assert.strictEqual((await show(answer)).named, 'about', 'with no name given, the words of the link');
+    root.querySelector('a').setAttribute('data-look-name', 'Jordan Vance');
+    close();
+
+    const gone = await show(Object.assign(new Error('gone'), { status: 404 }));
+    assert.strictEqual(gone.full, false, 'a name that was merged or deleted has no page to go to');
+    assert.ok(gone.body.textContent.includes('Jordan Vance'));
+    close();
+
+    const failed = await show(Object.assign(new Error('busy'), { status: 503 }));
+    assert.ok(failed.body.querySelector('.surface-state-retry') && failed.full);
   });
 
   await test('an entry that is gone offers its day, and a read that fails can be tried again', async () => {

@@ -4496,6 +4496,7 @@ async fn update_journal_entity_route(
     Extension(b): Extension<AccessBasis>,
     State(root): State<Arc<RouterState>>,
     RoutePath(entity_id): RoutePath<String>,
+    Query(shown): Query<Shown>,
     request: Request,
 ) -> Response {
     if let Some(r) = admitted(&b) {
@@ -4519,15 +4520,32 @@ async fn update_journal_entity_route(
             );
         }
     };
-    let existing = match solstone_core_serving::seam::run_blocking({
+    // The page gives the entity's id with the folder it showed. A path alone
+    // names the folder.
+    let (entity_dir, existing) = match solstone_core_serving::seam::run_blocking({
         let root = Arc::clone(&root);
         let entity_id = entity_id.clone();
-        move || solstone_core_entity::read_entity_identity(&root, &entity_id)
+        move || {
+            let entity_dir = match shown.folder {
+                Some(_) => {
+                    solstone_core_entity::resolve_entity_dir(&root, shown.chosen(&entity_id))?
+                }
+                None => entity_id,
+            };
+            let identity = solstone_core_entity::read_entity_identity(&root, &entity_dir)?;
+            Ok::<_, solstone_core_entity::EntityLifecycleError>(
+                identity.map(|identity| (entity_dir, identity.value().clone())),
+            )
+        }
     })
     .await
     {
-        Ok(Ok(Some(existing))) => existing.value().clone(),
-        Ok(Ok(None)) => {
+        Ok(Ok(Some(found))) => found,
+        Ok(Err(solstone_core_entity::EntityLifecycleError::EntityChanged { .. })) => {
+            return entity_changed();
+        }
+        Ok(Ok(None))
+        | Ok(Err(solstone_core_entity::EntityLifecycleError::EntityNotFound { .. })) => {
             return refusal(
                 ReasonCode::EntityNotFound,
                 RefusalDetail::Formatted(
@@ -4631,8 +4649,13 @@ async fn update_journal_entity_route(
             ),
         );
     match solstone_core_serving::seam::run_blocking(move || {
-        solstone_core_entity::save_entity_identity_in_folder(&root, &entity_id, &existing, &updated)
-            .map(|_| updated)
+        solstone_core_entity::save_entity_identity_in_folder(
+            &root,
+            &entity_dir,
+            &existing,
+            &updated,
+        )
+        .map(|_| updated)
     })
     .await
     {

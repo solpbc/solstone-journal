@@ -275,11 +275,11 @@ function entityJournal(env) {
   // folder it is about, or its refusal, which each part of it words its own way.
   const placed = (method, pathname, searchParams) => {
     const [, id, rest = ''] = new RegExp(`^${ONE}/([^/]+)(/.+)?$`).exec(pathname) || [];
-    if (!id || rest === '/observations' || (!rest && method !== 'DELETE')) return { pathname };
+    if (!id || rest === '/observations' || (!rest && method === 'GET')) return { pathname };
     const folder = chosen(decodeURIComponent(id), searchParams.get('folder'));
     if (!(folder instanceof Response)) return { pathname: `${ONE}/${encodeURIComponent(folder)}${rest}` };
     if (folder.status === 404) return { refused: rest === '/block' || rest === '/unblock' ? refusal(400, 'entity_operation_failed') : gone };
-    if (!rest) return { refused: () => json(409, { success: false, reason: 'changed', error: CHANGED }) };
+    if (!rest && method === 'DELETE') return { refused: () => json(409, { success: false, reason: 'changed', error: CHANGED }) };
     if (rest.startsWith('/faces') || rest === '/photo') return { refused: () => json(409, { error: CHANGED, reason_code: 'face_action_changed' }) };
     return { refused: () => folder };
   };
@@ -1190,13 +1190,11 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   };
   const other = (j) => structuredClone([j.entities.get('p9'), j.notes.filter((one) => one.entity === 'p9'), j.history.get('p9'), j.faces.get('p9')]);
   const onTheirPage = Object.entries(CHANGES).filter(([, change]) => /\/entities\/(\?tab=\w+)?#p1$/.test(change.at));
-  // A rename goes by the entity's folder.
-  const byId = onTheirPage.filter(([name]) => name !== 'renaming an entity');
   // A facet's routes take the id alone, and are only sent one that is theirs.
-  const inFacets = byId.filter(([, change]) => /^(describe|detach|move|note|edit|hide|unhide) /.test(change.commit));
-  const checked = byId.filter((one) => !inFacets.includes(one));
+  const inFacets = onTheirPage.filter(([, change]) => /^(describe|detach|move|note|edit|hide|unhide) /.test(change.commit));
+  const checked = onTheirPage.filter((one) => !inFacets.includes(one));
 
-  assert.deepStrictEqual([byId.length, checked.length], [16, 8]);
+  assert.deepStrictEqual([onTheirPage.length, checked.length], [17, 9]);
   for (const [name, change] of onTheirPage) {
     await test(`${name}, where the folder's name is another's id: that one is left alone`, async () => {
       const p = await open(change.at, crossed(change.prepare));
@@ -1229,12 +1227,29 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     });
   }
 
+  // The saved state is read from the folder, and that can be someone else's by then.
+  for (const [name, theirs] of Object.entries({
+    'attaching an entity to a facet': { facets: [facetOf('home')] },
+    'detaching an entity from a facet': { facets: [] },
+    'renaming an entity': { name: 'New Name' },
+  })) {
+    await test(`${name}, unanswered, with someone else in the folder who is as it would be: not taken for done`, async () => {
+      const change = CHANGES[name];
+      const p = await open(change.at, change.prepare);
+      p.j.next = { commit: false, reply: noAnswer };
+      p.j.entities.set('p1', { ...p.j.entities.get('p1'), entity_id: 'q9', ...theirs });
+      await change.press(p);
+      for (let i = 0; i < 4 && !change.failed(p); i += 1) await pass(p, 1000);
+      assert.deepStrictEqual([change.failed(p), p.j.commits], [unconfirmed(p), []]);
+    });
+  }
+
   // Another folder holds the same id and has it, so this one has none.
   const lost = (prepare = () => {}) => (j) => {
     crossed(prepare)(j);
     j.entities.get('p1').entity_id = null;
   };
-  for (const [name, change] of byId.filter(([, one]) => !/^(voice|linkedin) /.test(one.commit))) {
+  for (const [name, change] of onTheirPage.filter(([, one]) => !/^(voice|linkedin) /.test(one.commit))) {
     await test(`${name}, for one that lost its id to another folder: the journal's words, and nothing changes`, async () => {
       const p = await open(change.at, (j) => {
         lost(change.prepare)(j);

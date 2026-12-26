@@ -29,7 +29,7 @@ const curationEvidenceSource = fs.readFileSync(
 );
 
 const agentSuggestionsSource = fs.readFileSync(path.join(manifestDir, 'assets/curation/agent_suggestions.js'), 'utf8');
-const shellSources = ['api.js', 'store.js', 'continuity.js', 'views.js', 'writes.js', 'router.js'].map((name) => new vm.Script(
+const shellSources = ['api.js', 'store.js', 'continuity.js', 'views.js', 'places.js', 'writes.js', 'router.js', 'glance.js'].map((name) => new vm.Script(
   fs.readFileSync(path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static', name), 'utf8'),
   { filename: name }
 ));
@@ -166,6 +166,7 @@ class Element {
   // Typed text and picks are the element's own, and no markup of it has them.
   get value() { return this.typed ?? (this.tagName === 'TEXTAREA' ? this.ownText : this.getAttribute('value') || ''); }
   set value(value) { this.typed = String(value); }
+  get defaultValue() { return this.tagName === 'TEXTAREA' ? this.ownText : this.getAttribute('value') || ''; }
   get checked() { return this.picked ?? this.hasAttribute('checked'); }
   set checked(value) { this.picked = Boolean(value); }
   setSelectionRange(start, end) { this.selectionStart = start; this.selectionEnd = end; }
@@ -353,7 +354,8 @@ function journalOf(payload, cards) {
         const wanted = query.get('status').split(',');
         const items = kept.cards.filter((one) => wanted.includes(one.status)
           && [null, one.agent.source].includes(query.get('agent')));
-        return { items: clone(items), agents: [], next_cursor: null };
+        const limit = Number(query.get('limit'));
+        return { items: clone(items.slice(0, limit)), agents: [], next_cursor: items.length > limit ? 'more' : null };
       }
       assert.strictEqual(pathname, '/app/curation/api/state');
       const limit = Number(query.get('limit'));
@@ -458,6 +460,7 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
     get activeElement() { return keyboard.on || body; },
     createElement: (tag) => new Element(tag),
     querySelector: (selector) => (selector === '[data-curation-root]' ? root : null),
+    getElementById: (id) => (id === 'main-content' ? root : null),
   };
   const context = vm.createContext({
     document,
@@ -495,7 +498,7 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
     },
     SolQuestion: { async ask() { question.asked += 1; return question.yes; } },
     appEvents: { linkLost: () => false, onLink: () => () => {}, onConnectionState: (fn) => { connections.push(fn); return () => {}; }, verify: async () => true, listen: () => () => {} },
-    logError() {},
+    logError(error) { if (process.env.LOUD) console.error(error); },
   });
   context.window = context;
   context.top = context;
@@ -583,6 +586,16 @@ async function renderWorkspace(payload, { cards = null, holds = null, search = '
     root.listeners = {};
     await context.SolViews.mount('curation');
     await settle();
+  };
+  // The shell keeps what the view gives as it is left, as plain data, and gives it
+  // to the view when the owner is back at it (places.js).
+  root.save = () => context.SolViews.current().ctx.kept.save();
+  root.away = async (meanwhile = () => {}) => {
+    const { state } = clone(root.save());
+    await root.leave();
+    meanwhile(journal.kept);
+    context.solPlaces = { ...context.solPlaces, arriving: () => clone(state) };
+    await root.arrive();
   };
   root.goBack = async () => { context.history.go(-1); await settle(); };
   return root;
@@ -1107,6 +1120,20 @@ asyncTest('a row that stands for several suggestions answers each in turn, stops
   }
 });
 
+asyncTest('the view opens without waiting for what the agents suggested, which is on its way too', async () => {
+  const root = await renderWorkspace(stateWithEveryGroup(), { cards: [] });
+  for (const agents of [() => new Promise(() => {}), () => Promise.reject(new Error('it failed'))]) {
+    const asked = [];
+    let opens = false;
+    root.page.SolViews.needs('curation', { pathname: '/app/curation/', search: '' }, (url) => {
+      asked.push(url);
+      return url.startsWith('/app/curation/api/state') ? Promise.resolve({}) : agents();
+    }).then(() => { opens = true; });
+    await settle();
+    assert.deepStrictEqual([opens, asked.length], [true, 3]);
+  }
+});
+
 asyncTest('a dismissal whose suggestion has since left the list can still be undone', async () => {
   for (const mode of [null, 'commit-no-answer']) {
     const root = await openFor(CHOICES['a dismissal undone']);
@@ -1158,6 +1185,9 @@ const ACCOUNT = {
   id: 's1', kind: 'what_happened', status: 'pending', agent: { source: 'abcd1234', label: 'helper' }, basis: 'owner_said',
   reason: 'it said so', created_at: '2026-05-10T10:00:00Z', editable: true, now: 'as it was', impact: {},
   change_parts: { text: "the agent's words" }, place: { kind: 'activity', title: 'Lunch', day: '20260510' },
+};
+const A_NAME = {
+  ...ACCOUNT, kind: 'name', change_parts: { from: 'Ana', to: 'Anna', mode: 'replace' }, place: { kind: 'entity', entity_id: 'ana', title: 'Ana' },
 };
 const SAME_PERSON = {
   ...ACCOUNT, id: 's2', kind: 'same_person', editable: false, value: { keep_id: 'p1' },
@@ -1680,6 +1710,630 @@ asyncTest('a facet made as the owner leaves is not said to be unsaved for a seco
   root.journal.late.forEach((answer) => answer());
   await settle();
   assert.deepStrictEqual(root.told, []);
+});
+
+// ---- back at the view, and a look without leaving it
+
+const placed = (root, id) => root.querySelectorAll('[data-place]').find((row) => row.dataset.place === id) || null;
+const rowsOf = (root, key) => groupOf(root, key).querySelector('.curation-group-items').children.map((row) => row.dataset.place).filter(Boolean);
+const GONE = 'journal.window.facets.curation.gone';
+const saysGone = (root, row) => row?.matches('[data-answered-card]') && row.textContent.includes(root.page.JournalI18n.render(GONE));
+const facetsNamed = (names) => names.map((name, i) => ({
+  ...populatedState.facet_items[0], key: name, name, evidence: { count: 90 - i, samples: [{ day: '20260309', segment: '133000_300', title: 'Board meeting', stream: 'desk' }] },
+}));
+const SEVEN = ['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf'];
+// Only these are still waiting, in this order.
+const reordered = (kept, names) => {
+  const items = facetsNamed(names);
+  kept.facets.forEach((row) => {
+    const item = items.find((one) => one.key === row.item.key);
+    Object.assign(row, item ? { item } : { status: 'dismissed' });
+  });
+};
+const onCard = async (root, id) => { await root.click(placed(root, id).querySelector('.curation-body')); };
+
+asyncTest('back at the view: its groups, folds, ticks and what was brought are as they were, and nothing is sent', async () => {
+  const state = stateWithEveryGroup();
+  const [group] = state.ambiguity_groups;
+  group.members.push({ ...group.members[0], ambiguity_id: 'amb-3', normalized_query: 'jordy', query: 'Jordy' });
+  const [pair] = populatedState.speaker_candidate_pair_items;
+  const root = await renderWorkspace({
+    ...state, facet_items: facetsNamed(SEVEN), speaker_candidate_pair_items: Array.from({ length: 45 }, (_, i) => ({ ...pair, key: `pair-${i}` })), totals: { ...state.totals, pair: 45 },
+  });
+  for (const key of ['facet', 'ambiguity']) { groupOf(root, key).open = true; groupOf(root, key).listeners.toggle.forEach((fn) => fn()); }
+  placed(root, 'facet delta').querySelector('details').open = true;
+  const box = itemOf(root, 'ambiguity_group').querySelectorAll('input')[1];
+  box.checked = true;
+  change(root, box);
+  await press(root, act(groupOf(root, 'pair'), 'curation-load-more'));
+  const was = root.outerHTML;
+  assert.strictEqual(root.save().unfinished, true);
+  assert.deepStrictEqual(clone(root.save()), clone(root.save()));
+  assert.strictEqual(root.outerHTML, was, 'asking what to keep changes nothing');
+  await root.away();
+  assert.deepStrictEqual(['agents', 'facet', 'ambiguity', 'pair'].map((key) => Boolean(groupOf(root, key)?.open)), [false, true, true, false]);
+  assert.deepStrictEqual(SEVEN.map((name) => Boolean(placed(root, `facet ${name}`).querySelector('details').open)), SEVEN.map((name) => name === 'delta'));
+  assert.deepStrictEqual(itemOf(root, 'ambiguity_group').querySelectorAll('input').map((one) => one.checked), [false, true]);
+  assert.strictEqual(act(itemOf(root, 'ambiguity_group'), 'ambiguity-group-resolve').disabled, false);
+  assert.strictEqual(root.querySelectorAll('[data-kind="speaker_candidate_pair"]').length, 40);
+  assert.strictEqual(root.journal.sent.length, 0);
+});
+
+asyncTest('a visit that never got to draw the page keeps the ticks, the folds and the card from before it', async () => {
+  const state = stateWithEveryGroup();
+  const [group] = state.ambiguity_groups;
+  group.members.push({ ...group.members[0], ambiguity_id: 'amb-3', normalized_query: 'jordy', query: 'Jordy' });
+  let down = false;
+  const root = await renderWorkspace({ ...state, facet_items: facetsNamed(SEVEN) }, {
+    holds: (url) => (down && url.startsWith('/app/curation/api/state') ? jsonReply(500, { error: 'no' }) : null),
+  });
+  placed(root, 'facet delta').querySelector('details').open = true;
+  const box = itemOf(root, 'ambiguity_group').querySelectorAll('input')[1];
+  box.checked = true;
+  change(root, box);
+  await onCard(root, 'facet delta');
+  const kept = ({ state: { open, folds, ticked, at }, unfinished }) => clone({ open, folds, ticked, at, unfinished });
+  const before = kept(root.save());
+  assert.ok(before.unfinished && before.at.id === 'facet delta');
+  down = true;
+  for (const trip of ['first', 'second']) {
+    await root.away();
+    assert.strictEqual(itemOf(root, 'ambiguity_group'), null, trip);
+    assert.deepStrictEqual(kept(root.save()), before, trip);
+  }
+  down = false;
+  await root.away((journal) => { reordered(journal, ['golf', 'alpha', 'bravo', 'charlie', 'echo', 'foxtrot']); });
+  assert.deepStrictEqual(itemOf(root, 'ambiguity_group').querySelectorAll('input').map((one) => one.checked), [false, true]);
+  assert.ok(saysGone(root, placed(root, 'facet delta')), 'and the card is still looked for');
+  assert.strictEqual(root.journal.sent.length, 0);
+});
+
+asyncTest('the card the owner was at says where it stands, unless the page says no count', async () => {
+  const root = await renderWorkspace({ ...populatedState, facet_items: facetsNamed(SEVEN) });
+  assert.strictEqual(root.save().position, null, 'no card yet');
+  await onCard(root, 'facet delta');
+  assert.deepStrictEqual(clone(root.save().position), { at: 4, of: 7 });
+  const many = await renderWorkspace({ ...populatedState, facet_items: facetsNamed(Array.from({ length: 30 }, (_, i) => `f${i}`)) });
+  await onCard(many, 'facet f3');
+  assert.strictEqual(many.save().position, null);
+});
+
+asyncTest('a card that was answered elsewhere says it is gone, in its place, and sends nothing', async () => {
+  const root = await renderWorkspace({ ...populatedState, facet_items: facetsNamed(SEVEN) });
+  await onCard(root, 'facet delta');
+  await root.away((kept) => { reordered(kept, ['golf', 'alpha', 'bravo', 'charlie', 'echo', 'foxtrot']); });
+  assert.deepStrictEqual(rowsOf(root, 'facet'), ['facet golf', 'facet alpha', 'facet bravo', 'facet charlie', 'facet delta', 'facet echo', 'facet foxtrot']);
+  const row = placed(root, 'facet delta');
+  assert.ok(saysGone(root, row));
+  assert.strictEqual(row.querySelectorAll('button, input').length, 0, 'it can not be answered again');
+  assert.strictEqual(root.journal.sent.length, 0);
+  // It stays through a redraw, and is not said again on the next visit.
+  await root.comeBack();
+  assert.ok(saysGone(root, placed(root, 'facet delta')));
+  await onCard(root, 'facet echo');
+  await root.away();
+  assert.strictEqual(placed(root, 'facet delta'), null);
+});
+
+asyncTest('the only card of a group, gone meanwhile, is still said to be', async () => {
+  const root = await renderWorkspace(stateWithEveryGroup());
+  await onCard(root, 'names jordan-vance');
+  await root.away((kept) => { kept.state.ambiguity_groups = []; kept.state.totals.ambiguity = 0; });
+  assert.deepStrictEqual(rowsOf(root, 'ambiguity'), ['names jordan-vance']);
+  assert.ok(saysGone(root, placed(root, 'names jordan-vance')));
+});
+
+asyncTest('a card that moved past what was shown is brought, and one that may only be further on is not called gone', async () => {
+  const [pair] = populatedState.speaker_candidate_pair_items;
+  const pairs = (count, from = 0) => Array.from({ length: count }, (_, i) => ({ ...pair, key: `pair-${i + from}` }));
+  const opened = async () => {
+    const root = await renderWorkspace({ ...populatedState, speaker_candidate_pair_items: pairs(30), totals: { pair: 30 } });
+    await onCard(root, 'pair pair-3');
+    return root;
+  };
+  const shown = (root) => root.querySelectorAll('[data-kind="speaker_candidate_pair"]').length;
+  const moved = await opened();
+  await moved.away((kept) => { kept.state.speaker_candidate_pair_items = [...pairs(40, 100), ...pairs(30)]; kept.state.totals = { pair: 70 }; });
+  assert.ok(placed(moved, 'pair pair-3').matches('[data-curation-item]'));
+  assert.strictEqual(shown(moved), 44);
+  const gone = await opened();
+  await gone.away((kept) => { kept.state.speaker_candidate_pair_items = pairs(60, 100); kept.state.totals = { pair: 60 }; });
+  assert.ok(saysGone(gone, placed(gone, 'pair pair-3')));
+  assert.strictEqual(shown(gone), 20);
+  const unknown = await opened();
+  await unknown.away((kept) => { kept.state.speaker_candidate_pair_items = [...pairs(300, 100), ...pairs(30)]; kept.state.totals = { pair: 330 }; });
+  assert.strictEqual(placed(unknown, 'pair pair-3'), null);
+  assert.strictEqual(shown(unknown), 20);
+});
+
+asyncTest('a facet the owner dismissed says so once when they are back, with nothing to undo there', async () => {
+  const root = await renderWorkspace({ ...populatedState, facet_items: facetsNamed(SEVEN) });
+  await press(root, act(placed(root, 'facet delta'), 'facet-dismiss'));
+  const said = placed(root, 'facet delta').querySelector('p').textContent;
+  await root.click(placed(root, 'facet delta').querySelector('p'));
+  await root.away();
+  const row = placed(root, 'facet delta');
+  assert.deepStrictEqual([row.textContent.trim(), row.querySelectorAll('button').length], [said, 0]);
+  assert.deepStrictEqual(rowsOf(root, 'facet').indexOf('facet delta'), 3);
+});
+
+asyncTest('a card the owner answered before leaving says what they chose', async () => {
+  const root = await renderWorkspace(stateWithEveryGroup());
+  const row = itemOf(root, 'speaker_name_variant');
+  const id = row.dataset.place;
+  await press(root, act(row, 'speaker-dismiss'));
+  const said = placed(root, id).textContent;
+  await onCard(root, id);
+  await root.away();
+  assert.strictEqual(placed(root, id).textContent, said);
+  assert.ok(!saysGone(root, placed(root, id)));
+  assert.strictEqual(root.journal.sent.length, 1);
+});
+
+const typeOn = async (root, id, text) => {
+  await press(root, act(cardOf(root, id), 'agent-edit'));
+  const field = cardOf(root, id).querySelector('[data-agent-edit-value]');
+  field.value = text;
+  await root.click(field);
+};
+const fieldOf = (root, id) => cardOf(root, id)?.querySelector('[data-agent-edit-value]') || null;
+
+asyncTest("what is typed on an agent's card is there again, or shown when the card is gone, and is never sent", async () => {
+  const root = await ofAgents();
+  assert.strictEqual(root.save().unfinished, false);
+  await typeOn(root, 's1', 'my own words');
+  assert.strictEqual(root.save().unfinished, true);
+  await root.away();
+  assert.strictEqual(fieldOf(root, 's1').value, 'my own words');
+  assert.strictEqual(root.save().unfinished, true);
+  await root.away((kept) => { kept.cards = kept.cards.filter((card) => card.id !== 's1'); });
+  assert.ok(saysGone(root, placed(root, 'agent s1')));
+  assert.ok(placed(root, 'agent s1').textContent.includes('my own words'));
+  assert.deepStrictEqual(rowsOf(root, 'agents'), ['agent s1', 'agent s3']);
+  assert.strictEqual(root.journal.sent.length, 0);
+});
+
+asyncTest("the only agent's card, gone meanwhile, still shows what was typed on it, also after a redraw", async () => {
+  for (const typed of ['my own words', '']) {
+    const root = await ofAgents();
+    if (typed) await typeOn(root, 's1', typed);
+    else await root.click(cardOf(root, 's1'));
+    await root.away((kept) => { kept.cards = []; });
+    for (const _ of [0, 1]) {
+      assert.deepStrictEqual(rowsOf(root, 'agents'), ['agent s1']);
+      assert.ok(saysGone(root, placed(root, 'agent s1')));
+      assert.ok(placed(root, 'agent s1').textContent.includes(typed));
+      await root.comeBack();
+    }
+    assert.strictEqual(root.journal.sent.length, 0);
+  }
+  const root = await ofAgents();
+  await root.away((kept) => { kept.cards = []; });
+  assert.ok(!root.querySelector('[data-review-group="agents"]'), 'with nothing to say there is no group');
+});
+
+// Words that can't be sent from where they were typed.
+const keptWords = (root, id) => placed(root, `agent ${id}`)?.querySelector('[data-kept-words]')?.dataset.keptWords || null;
+// What the view gives the shell to keep of it.
+const typedOf = (root) => clone(root.save()).state.agents.typed.map((one) => one.text);
+const gone = (id) => (kept) => { kept.cards = kept.cards.filter((card) => card.id !== id); };
+const noted = (id, how) => (kept) => { Object.assign(kept.cards.find((card) => card.id === id), how); };
+const onDiscard = (root) => root.page.document.activeElement?.dataset?.action === 'words-discard';
+// The two ways the list is read again: on a return, and on the page as it stands.
+const READ_AGAIN = {
+  'after a trip': (root, meanwhile) => root.away(meanwhile),
+  'in place': async (root, meanwhile) => { meanwhile(root.journal.kept); await root.comeBack(); },
+};
+
+for (const [how, again] of Object.entries(READ_AGAIN)) {
+  asyncTest(`words typed on a card that has gone stay the owner's through every trip, until they are put away: ${how}`, async () => {
+    const root = await ofAgents();
+    await typeOn(root, 's1', 'my own words');
+    fieldOf(root, 's1').focus();
+    await again(root, gone('s1'));
+    for (const _ of [0, 1, 2]) {
+      assert.ok(!onDiscard(root), 'the next key typed drops nothing');
+      assert.deepStrictEqual([keptWords(root, 's1'), fieldOf(root, 's1'), root.save().unfinished], ['my own words', null, true]);
+      assert.deepStrictEqual(rowsOf(root, 'agents'), ['agent s1', 'agent s3'], 'where the card was');
+      await again(root, () => {});
+    }
+    await press(root, placed(root, 'agent s1').querySelector('[data-action="words-discard"]'));
+    assert.deepStrictEqual([placed(root, 'agent s1'), root.save().unfinished], [null, false]);
+    assert.ok(root.page.document.activeElement !== root.page.document.body);
+    await root.away();
+    assert.ok(!placed(root, 'agent s1'));
+    assert.strictEqual(root.journal.sent.length, 0);
+  });
+
+  for (const card of [ACCOUNT, A_NAME]) asyncTest(`words typed on a card that is out of date are shown on it, with no way to send them: ${card.kind}, ${how}`, async () => {
+    const root = await ofAgents({ cards: [card, OF_ANOTHER] });
+    await typeOn(root, 's1', 'my own words');
+    fieldOf(root, 's1').focus();
+    await again(root, noted('s1', { status: 'stale' }));
+    for (const _ of [0, 1]) {
+      const card = placed(root, 'agent s1');
+      assert.deepStrictEqual([keptWords(root, 's1'), root.save().unfinished], ['my own words', true]);
+      assert.ok(!card.querySelector('form') && !card.matches('[data-answered-card]'));
+      assert.deepStrictEqual(['agent-accept', 'agent-edit', 'agent-dismiss'].filter((name) => act(card, name)), []);
+      assert.strictEqual(card.querySelectorAll('[data-kept-words]').length, 1);
+      assert.ok(!act(card, 'agent-stale-ok'), 'nothing puts the words away by another name');
+      assert.ok(!onDiscard(root), 'the next key typed drops nothing');
+      // After a trip the shell puts the keyboard back (places.js).
+      if (how === 'in place') assert.ok(card.contains(root.page.document.activeElement), 'the keyboard is on the card');
+      await again(root, () => {});
+    }
+    await again(root, noted('s1', { status: 'pending' }));
+    assert.deepStrictEqual([fieldOf(root, 's1')?.value, keptWords(root, 's1')], ['my own words', null], 'typed again once it can be');
+    assert.strictEqual(root.journal.sent.length, 0);
+  });
+
+  asyncTest(`a new suggestion on top never takes the card being typed on off the page: ${how}`, async () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({ ...ACCOUNT, id: `m${i}` }));
+    const root = await renderWorkspace(populatedState, { cards: many });
+    await typeOn(root, 'm19', 'my own words');
+    await again(root, (kept) => { kept.cards.unshift({ ...ACCOUNT, id: 'new' }); });
+    assert.strictEqual(fieldOf(root, 'm19')?.value, 'my own words');
+  });
+
+  asyncTest(`words typed wait for a list that can't be read, also through a trip: ${how}`, async () => {
+    let down = false;
+    const root = await ofAgents({ holds: (url) => (down && url.startsWith('/app/agents/api/suggestions') ? jsonReply(500, { error: 'no' }) : null) });
+    await typeOn(root, 's1', 'my own words');
+    down = true;
+    await again(root, () => {});
+    assert.ok(act(root, 'agent-reload'));
+    assert.strictEqual(root.save().unfinished, true);
+    await again(root, () => {});
+    down = false;
+    await press(root, act(root, 'agent-reload'));
+    assert.strictEqual(fieldOf(root, 's1')?.value, 'my own words');
+  });
+}
+
+for (const card of [ACCOUNT, A_NAME]) asyncTest(`discarding words on a card that is out of date leaves the card, and they stay gone: ${card.kind}`, async () => {
+  const root = await ofAgents({ cards: [card, OF_ANOTHER] });
+  await typeOn(root, 's1', 'my own words');
+  await root.away(noted('s1', { status: 'stale' }));
+  await press(root, act(placed(root, 'agent s1'), 'words-discard'));
+  assert.ok(placed(root, 'agent s1').contains(root.page.document.activeElement), 'the keyboard is on the card');
+  for (const _ of [0, 1]) {
+    const card = placed(root, 'agent s1');
+    assert.deepStrictEqual([keptWords(root, 's1'), root.save().unfinished], [null, false]);
+    assert.ok(act(card, 'agent-stale-ok') && !card.textContent.includes('my own words'));
+    await root.away();
+  }
+  assert.strictEqual(root.journal.sent.length, 0);
+});
+
+const WAYS_TO_SEND = ['agent-accept', 'agent-edit', 'agent-dismiss'];
+const ways = (card) => WAYS_TO_SEND.filter((name) => act(card, name)).concat(card.querySelector('form') ? ['form'] : []);
+const EARLIER = (url) => url.startsWith('/app/agents/api/suggestions') && url.includes('dismissed');
+// The two lists as they come when the journal changes a card between them: the first
+// still has it waiting, the second has what it became.
+const inBoth = (id, status) => (kept) => { kept.cards.push({ ...kept.cards.find((card) => card.id === id), status }); };
+
+for (const [how, again] of Object.entries(READ_AGAIN)) {
+  for (const status of ['stale', 'accepted']) for (const card of [ACCOUNT, A_NAME]) {
+    asyncTest(`a card that is in both lists can't be answered, and what was typed on it is shown: ${status}, ${card.kind}, ${how}`, async () => {
+      const root = await ofAgents({ cards: [card, OF_ANOTHER] });
+      await typeOn(root, 's1', 'my own words');
+      await again(root, inBoth('s1', status));
+      for (const _ of [0, 1]) {
+        const now = placed(root, 'agent s1');
+        assert.deepStrictEqual([keptWords(root, 's1'), ways(now), root.save().unfinished], ['my own words', [], true]);
+        assert.deepStrictEqual(rowsOf(root, 'agents').filter((id) => id === 'agent s1').length, 1);
+        await again(root, () => {});
+      }
+      // The next pair of lists agrees.
+      await again(root, (kept) => { kept.cards = kept.cards.filter((one) => one.id !== 's1' || one.status === status); });
+      assert.deepStrictEqual([keptWords(root, 's1'), ways(placed(root, 'agent s1'))], ['my own words', []]);
+      assert.strictEqual(root.journal.sent.length, 0);
+    });
+  }
+
+  asyncTest(`what was typed waits for the earlier list too, held or refused, through another trip: ${how}`, async () => {
+    for (const status of ['stale', 'accepted']) {
+      let earlier = null;
+      const root = await ofAgents({ holds: (url) => (earlier && EARLIER(url) ? earlier() : null) });
+      await typeOn(root, 's1', 'my own words');
+      earlier = () => new Promise(() => {});
+      await again(root, noted('s1', { status }));
+      assert.deepStrictEqual(typedOf(root), ['my own words'], 'held');
+      await root.away();
+      assert.deepStrictEqual(typedOf(root), ['my own words'], 'held, and left again');
+      earlier = () => jsonReply(500, { error: 'no' });
+      await root.away();
+      assert.ok(act(root, 'agent-reload'), 'refused, and it says so');
+      assert.strictEqual(root.save().unfinished, true);
+      await root.away();
+      assert.ok(act(root, 'agent-reload'));
+      earlier = null;
+      await press(root, act(root, 'agent-reload'));
+      assert.deepStrictEqual([keptWords(root, 's1'), ways(placed(root, 'agent s1')), root.journal.sent.length], ['my own words', [], 0]);
+    }
+  });
+
+  asyncTest(`a card that is out of date is found among many earlier ones, and past what is read it is said to be answered or gone: ${how}`, async () => {
+    for (const [many, own] of [[30, true], [120, false]]) {
+      const root = await ofAgents();
+      await typeOn(root, 's1', 'my own words');
+      await again(root, (kept) => {
+        kept.cards.unshift(...Array.from({ length: many }, (_, index) => ({ ...ACCOUNT, id: `n${index}`, status: 'dismissed' })));
+        noted('s1', { status: 'stale' })(kept);
+      });
+      const card = placed(root, 'agent s1');
+      assert.deepStrictEqual([card.matches('.sg-stale'), saysGone(root, card)], [own, !own], `${many} earlier ones`);
+      assert.deepStrictEqual([keptWords(root, 's1'), ways(card), root.journal.sent.length], ['my own words', [], 0]);
+    }
+  });
+}
+
+asyncTest("what was typed and sent stays on the card when the journal can't take it any more", async () => {
+  const REFUSED = {
+    stale: (card) => [409, { error: 'no', reason_code: 'already_changed', suggestion: card }],
+    dismissed: () => [409, { error: 'no', reason_code: 'not_pending' }],
+  };
+  for (const [status, refusal] of Object.entries(REFUSED)) {
+    const root = await ofAgents();
+    await typeOn(root, 's1', 'my own words');
+    noted('s1', { status })(root.journal.kept);
+    root.journal.mode = ['refuse', null];
+    root.journal.refusal = refusal(root.journal.kept.cards[0]);
+    root.listeners.submit.forEach((listener) => listener({ type: 'submit', target: root.querySelector('[data-agent-edit-form]'), preventDefault() {} }));
+    await settle();
+    for (const step of [() => root.comeBack(), () => root.away(), async () => {}]) {
+      const card = placed(root, 'agent s1');
+      assert.deepStrictEqual([keptWords(root, 's1'), ways(card), root.save().unfinished], ['my own words', [], true], status);
+      assert.deepStrictEqual(rowsOf(root, 'agents').filter((id) => id === 'agent s1').length, 1, status);
+      await step();
+    }
+    await press(root, act(placed(root, 'agent s1'), 'words-discard'));
+    assert.deepStrictEqual([keptWords(root, 's1'), root.save().unfinished], [null, false], status);
+    await root.away();
+    assert.ok(!root.textContent.includes('my own words'), status);
+    assert.strictEqual(root.journal.sent.length, 1, 'only what the owner pressed');
+  }
+});
+
+for (const [status, after] of Object.entries({
+  accepted: { typed: null, shown: null, unfinished: false },
+  pending: { typed: 'my own words', shown: null, unfinished: true },
+  stale: { typed: null, shown: 'my own words', unfinished: true },
+  dismissed: { typed: null, shown: 'my own words', unfinished: true },
+})) asyncTest(`words still on their way as the owner leaves are there again, unless the journal took them: ${status}`, async () => {
+  const root = await ofAgents();
+  await typeOn(root, 's1', 'my own words');
+  root.journal.mode = 'held';
+  root.listeners.submit.forEach((listener) => listener({ type: 'submit', target: root.querySelector('[data-agent-edit-form]'), preventDefault() {} }));
+  await settle();
+  assert.deepStrictEqual([root.save().unfinished, typedOf(root)], [false, ['my own words']], 'kept, with nothing to ask');
+  for (const meanwhile of [noted('s1', { status }), () => {}]) {
+    await root.away(meanwhile);
+    assert.deepStrictEqual({ typed: fieldOf(root, 's1')?.value ?? null, shown: keptWords(root, 's1'), unfinished: root.save().unfinished }, after);
+  }
+  if (status === 'pending') {
+    await root.away(noted('s1', { status: 'accepted' }));
+    assert.deepStrictEqual([fieldOf(root, 's1'), keptWords(root, 's1'), root.save().unfinished], [null, null, false], 'taken after all');
+  }
+  assert.strictEqual(root.journal.sent.length, 1, 'sent once, by the owner');
+});
+
+asyncTest('the open list of earlier ones is open again, also after a visit that never drew it', async () => {
+  let down = false;
+  const root = await ofAgents({ cards: [ACCOUNT, { ...ACCOUNT, id: 'e1', status: 'accepted' }], holds: (url) => (down && !url.startsWith('/app/curation/api/summary') ? jsonReply(500, { error: 'no' }) : null) });
+  assert.strictEqual(root.save().state.agents.earlier, false);
+  root.querySelector('.sg-earlier').open = true;
+  down = true;
+  await root.away();
+  assert.strictEqual(root.querySelector('.sg-earlier'), null);
+  down = false;
+  await root.away();
+  assert.strictEqual(root.querySelector('.sg-earlier').open, true);
+});
+
+asyncTest('a card said to be gone stays where the card was, however often the list is read again', async () => {
+  const root = await ofAgents({ cards: [ACCOUNT, OF_ANOTHER, { ...ACCOUNT, id: 'e1', status: 'accepted' }] });
+  await root.click(cardOf(root, 's1'));
+  await root.away(gone('s1'));
+  for (const _ of [0, 1, 2]) {
+    assert.ok(saysGone(root, placed(root, 'agent s1')));
+    assert.deepStrictEqual(rowsOf(root, 'agents'), ['agent s1', 'agent s3']);
+    await root.comeBack();
+  }
+});
+
+asyncTest('each earlier suggestion has a place of its own, for its link to be found by', async () => {
+  const past = Array.from({ length: 3 }, (_, i) => ({ ...ACCOUNT, id: `e${i}`, status: 'accepted' }));
+  const root = await renderWorkspace(populatedState, { cards: [ACCOUNT, ...past] });
+  const places = root.querySelectorAll('[data-earlier]').map((row) => row.dataset.place);
+  assert.deepStrictEqual([places.length, new Set([...places, 'agent s1']).size, places.includes(undefined)], [3, 4, false]);
+  const [row] = root.querySelectorAll('[data-earlier]');
+  await root.click(row);
+  root.querySelector('.sg-earlier').open = true;
+  await root.away();
+  assert.strictEqual(root.querySelector('.sg-earlier').open, true);
+  assert.deepStrictEqual(rowsOf(root, 'agents'), ['agent s1'], 'and none of them is said to be gone');
+});
+
+asyncTest("a card that can't be looked for further down doesn't hold up the page", async () => {
+  const [pair] = populatedState.speaker_candidate_pair_items;
+  const pairs = (count, from = 0) => Array.from({ length: count }, (_, i) => ({ ...pair, key: `pair-${i + from}` }));
+  const root = await renderWorkspace({ ...populatedState, speaker_candidate_pair_items: pairs(30), totals: { pair: 30 } });
+  await onCard(root, 'pair pair-3');
+  let reads = 0;
+  await root.away((kept) => {
+    kept.state.speaker_candidate_pair_items = pairs(60, 100);
+    kept.state.totals = { pair: 60 };
+    root.journal.holds = (url) => (url.startsWith('/app/curation/api/state') && ++reads > 1 ? Promise.reject(new TypeError('Failed to fetch')) : null);
+  });
+  assert.ok(reads > 1, 'it was looked for');
+  assert.strictEqual(root.querySelectorAll('[data-kind="speaker_candidate_pair"]').length, 20);
+  assert.strictEqual(placed(root, 'pair pair-3'), null, 'nor is it said to be gone');
+});
+
+asyncTest('a card being typed on keeps the keyboard as the list turns to everyone', async () => {
+  const root = await ofAgents({ search: FROM_ONE });
+  await typeOn(root, 's1', 'my own words');
+  const waiting = [];
+  root.journal.holds = (url) => (url.startsWith('/app/agents/') ? new Promise((resolve) => { waiting.push(() => resolve(jsonReply(200, root.journal.read(url)))); }) : null);
+  await showAll(root);
+  const field = fieldOf(root, 's1');
+  field.focus();
+  waiting.forEach((go) => go());
+  await settle();
+  assert.deepStrictEqual(shownAgents(root).cards.length, 2);
+  assert.ok(root.page.document.activeElement === fieldOf(root, 's1') && fieldOf(root, 's1').value === 'my own words');
+});
+
+asyncTest('discarding words from an answer that came too late leaves what the card became', async () => {
+  const root = await ofAgents();
+  await typeOn(root, 's1', 'my own words');
+  noted('s1', { status: 'dismissed' })(root.journal.kept);
+  root.journal.mode = ['refuse', null];
+  root.journal.refusal = [409, { error: 'no', reason_code: 'not_pending' }];
+  root.listeners.submit.forEach((listener) => listener({ type: 'submit', target: root.querySelector('[data-agent-edit-form]'), preventDefault() {} }));
+  await settle();
+  await press(root, act(placed(root, 'agent s1'), 'words-discard'));
+  assert.deepStrictEqual([placed(root, 'agent s1').dataset.phase, keptWords(root, 's1')], ['dismissed', null]);
+});
+
+// The list of agent A is on its way, and the owner types on a card of agent B, which it leaves out.
+const waitsForOne = async ({ typed = '', yes }) => {
+  const root = await ofAgents({ search: FROM_ONE });
+  await showAll(root);
+  const asked = [];
+  const answers = [...yes];
+  root.page.solRouter = { ...root.page.solRouter, confirmLoss: async () => { asked.push(fieldOf(root, 's3')?.value); return answers.shift(); } };
+  if (typed) await typeOn(root, 's3', typed);
+  else await press(root, act(cardOf(root, 's3'), 'agent-edit'));
+  const waiting = [];
+  root.journal.holds = (url) => (url.includes('agent=abcd1234') ? new Promise((resolve) => {
+    waiting.push((status = 200) => resolve(status === 200 ? jsonReply(200, root.journal.read(url)) : jsonReply(status, { error: 'no' })));
+  }) : null);
+  const answer = async (status) => { waiting.splice(0).forEach((go) => go(status)); await settle(); };
+  const type = async (text) => { fieldOf(root, 's3').value = text; await root.click(fieldOf(root, 's3')); };
+  return { root, asked, answer, type };
+};
+
+asyncTest("what is typed on another agent's card while one agent's list is read is asked about before the list turns", async () => {
+  for (const yes of [false, true]) {
+    const { root, asked, answer, type } = await waitsForOne({ yes: [yes] });
+    await root.goBack();
+    assert.deepStrictEqual([asked, shownAgents(root).cards], [[], EVERYONE.cards], 'nothing typed yet');
+    await type('my own words');
+    await answer();
+    assert.deepStrictEqual(asked, ['my own words']);
+    if (yes) assert.deepStrictEqual(shownAgents(root), ONE);
+    else assert.deepStrictEqual([shownAgents(root), fieldOf(root, 's3').value, root.save().unfinished], [EVERYONE, 'my own words', true]);
+    assert.strictEqual(root.journal.sent.length, 0);
+  }
+});
+
+asyncTest('a yes to losing what was typed is not a yes to what is typed after it', async () => {
+  for (const [last, then] of [[false, EVERYONE], [true, ONE]]) {
+    const { root, asked, answer, type } = await waitsForOne({ typed: 'my own', yes: [true, last] });
+    await root.goBack();
+    assert.deepStrictEqual(asked, ['my own']);
+    await type('my own words');
+    await answer();
+    assert.deepStrictEqual([asked, shownAgents(root)], [['my own', 'my own words'], then]);
+    if (!last) assert.strictEqual(fieldOf(root, 's3').value, 'my own words');
+  }
+  const same = await waitsForOne({ typed: 'my own words', yes: [true] });
+  await same.root.goBack();
+  await same.answer();
+  assert.deepStrictEqual([same.asked, shownAgents(same.root)], [['my own words'], ONE], 'the same words are asked about once');
+});
+
+asyncTest('a list that failed and is asked for again also asks about what was typed since', async () => {
+  const { root, asked, answer, type } = await waitsForOne({ typed: 'my own', yes: [true, false, true] });
+  await root.goBack();
+  await answer(500);
+  assert.deepStrictEqual([asked, shownAgents(root)], [['my own'], EVERYONE], 'it failed, and everything is as it was');
+  await type('my own words');
+  root.page.document.body.querySelector('.move-notice-action').listeners.click.forEach((listener) => listener({ type: 'click' }));
+  await settle();
+  await answer();
+  assert.deepStrictEqual([asked, shownAgents(root), fieldOf(root, 's3').value], [['my own', 'my own words'], EVERYONE, 'my own words']);
+});
+
+asyncTest('a card opened for typing and left as it was says nothing once it has gone', async () => {
+  const root = await ofAgents();
+  await press(root, act(cardOf(root, 's1'), 'agent-edit'));
+  assert.strictEqual(root.save().unfinished, false);
+  root.journal.kept.cards = root.journal.kept.cards.filter((card) => card.id !== 's1');
+  await root.comeBack();
+  assert.ok(!placed(root, 'agent s1'));
+});
+
+asyncTest("words on a card that has gone are asked about before another agent's list, and are there for everyone's", async () => {
+  const root = await ofAgents();
+  let asked = 0;
+  root.page.solRouter = { ...root.page.solRouter, confirmLoss: async () => { asked += 1; return false; } };
+  await typeOn(root, 's1', 'my own words');
+  await root.away(gone('s1'));
+  await root.menu('/app/curation/?agent=efgh5678');
+  assert.deepStrictEqual([asked, keptWords(root, 's1')], [1, 'my own words']);
+});
+
+asyncTest("an agent's card answered elsewhere says what was answered", async () => {
+  const root = await ofAgents();
+  await root.click(cardOf(root, 's1'));
+  await root.away((kept) => { kept.cards.find((card) => card.id === 's1').status = 'dismissed'; });
+  const row = placed(root, 'agent s1');
+  assert.deepStrictEqual([row.matches('.sg-receipt'), row.dataset.phase], [true, 'dismissed']);
+  assert.deepStrictEqual(rowsOf(root, 'agents'), ['agent s1', 'agent s3']);
+});
+
+asyncTest("another agent's list asks before it takes a card being typed on, and not otherwise", async () => {
+  const root = await ofAgents();
+  const asked = [];
+  let yes = false;
+  root.page.solRouter = { ...root.page.solRouter, confirmLoss: async (options) => { asked.push(options.back); return yes; } };
+  await typeOn(root, 's3', 'my own words');
+  await root.menu(`/app/curation/${FROM_ONE}`);
+  assert.deepStrictEqual([asked, fieldOf(root, 's3')?.value, root.page.location.search], [[false], 'my own words', '']);
+  yes = true;
+  await root.menu(`/app/curation/${FROM_ONE}`);
+  assert.deepStrictEqual(shownAgents(root), ONE);
+  await typeOn(root, 's1', 'my own words');
+  asked.length = 0;
+  await showAll(root);
+  assert.deepStrictEqual([asked, fieldOf(root, 's1')?.value], [[], 'my own words']);
+});
+
+// The looks themselves are the shell's. What each is given is this view's.
+const looked = (root) => {
+  const seen = [];
+  Object.assign(root.page.SolGlance.looks, { moment: (options) => seen.push(options), person: (options) => seen.push(options) });
+  return seen;
+};
+
+asyncTest('evidence opens as a look at that moment, and as its page with a key held', async () => {
+  const root = await renderWorkspace({ ...populatedState, facet_items: facetsNamed(SEVEN) });
+  const link = () => placed(root, 'facet delta').querySelector('a[data-look="moment"]');
+  const seen = looked(root);
+  await root.click(link(), { ctrlKey: true });
+  assert.strictEqual(seen.length, 0);
+  const first = link();
+  await root.click(first);
+  assert.strictEqual(seen[0].href, '/app/memories/20260309?stream=desk#133000_300');
+  assert.ok(seen[0].opener() === first);
+  // The list is drawn again underneath, in another order.
+  reordered(root.journal.kept, ['delta', 'alpha']);
+  await root.comeBack();
+  assert.ok(seen[0].opener().isConnected && seen[0].opener() === link());
+  assert.strictEqual(root.loaded.length, 0);
+  assert.strictEqual(root.journal.sent.length, 0);
+});
+
+asyncTest('a name a suggestion asks about opens as a look at that person', async () => {
+  const root = await renderWorkspace(stateWithEveryGroup());
+  const seen = looked(root);
+  await root.click(itemOf(root, 'ambiguity_group').querySelector('a[data-look="person"]'));
+  const [{ link, href }] = seen;
+  assert.deepStrictEqual([link.dataset.lookName, href], ['Jordan Vance', '/app/entities/#jordan-vance']);
+  assert.strictEqual(root.journal.sent.length, 0);
 });
 
 // ---- the dashboard's lock, and the one read each return makes

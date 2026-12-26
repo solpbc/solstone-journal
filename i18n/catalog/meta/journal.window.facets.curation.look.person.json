@@ -1,0 +1,21 @@
+{
+  "description": "Link that opens a short look at a person or thing, over the suggestions.",
+  "context": "Suggestions view, on a card that asks whether two names are the same. It opens a panel with what the journal has about that name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b407284ed7a7adde2c0bb2ed66cc15507c5d6659f33bb40479d8efab45e514aa",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

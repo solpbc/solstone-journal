@@ -1813,8 +1813,6 @@ journal.window.speakers.accessible.name.apply.correction = ပြင်ဆင်
 
 journal.window.speakers.accessible.name.assign.speaker = ပြောသူ သတ်မှတ်
 
-journal.window.speakers.accessible.name.close = ပိတ်
-
 journal.window.speakers.accessible.name.correct.attribution = ပြောသူ သတ်မှတ်ချက် ပြင်
 
 journal.window.speakers.accessible.name.dismiss = ပိတ်

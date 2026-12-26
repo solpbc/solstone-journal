@@ -1855,6 +1855,15 @@ a.notification-card:active {
 }
 
 /* An entry in Memories, in a glance (memory_preview.js). */
+.sol-person {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
 .sol-memory-lines {
   margin: 0;
   padding: 0;

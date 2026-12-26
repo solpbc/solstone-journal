@@ -510,7 +510,7 @@ function journal(copy) {
   };
 }
 
-function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
+function makePage(env, address = `/app/speakers/${DAY}`, { answers, place, looks } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -682,8 +682,18 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
   const load = (file) => vm.runInContext(fs.readFileSync(path.join(shell, file), 'utf8'), context, { filename: file });
   ['api.js', 'store.js', 'continuity.js'].forEach(load);
   loadMoves(context);
-  ['views.js', 'writes.js', 'router.js'].forEach(load);
+  ['views.js', 'writes.js', 'router.js', 'focus.js'].forEach(load);
   ['SolStore', 'SolViews', 'solRouter'].forEach((name) => { window[name] = context.window[name] || context[name]; });
+  if (looks) {
+    load('glance.js');
+    window.SolGlance = context.window.SolGlance || context.SolGlance;
+    Object.assign(window.SolGlance.looks, looks);
+  }
+  // Coming back: the shell gives the view what it saved as it was left (places.js).
+  if (place) {
+    load('places.js');
+    window.solPlaces = { ...(context.window.solPlaces || context.solPlaces), arriving: () => place };
+  }
 
   const page = {
     env, window, doc, main, clock, calls, marks, errors, entries, location, loads, context,
@@ -711,6 +721,7 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
     index: () => index,
     windowKeys: () => Object.keys(window).sort(),
     q: (s) => doc.querySelector(s),
+    qa: (s) => doc.querySelectorAll(s),
     byId: (id) => doc.getElementById(id),
     reads: (prefix) => calls.filter((c) => c.method === 'GET' && c.url.startsWith(prefix)),
     writes: () => calls.filter((c) => c.method !== 'GET'),
@@ -736,6 +747,7 @@ function makePage(env, address = `/app/speakers/${DAY}`, { answers } = {}) {
       main.replaceChildren();
       parseInto(doc, main, '<section id="home"><h1>home</h1></section>');
     },
+    kept: () => JSON.parse(JSON.stringify(window.SolViews.current().ctx.kept.save())),
     audio: () => doc.querySelectorAll('audio'),
     playing: () => doc.querySelectorAll('audio').filter((a) => !a.paused),
   };
@@ -1002,6 +1014,18 @@ module.exports = async function speakersContractCases(manifestDir) {
     p.window.history.forward();
     await settle();
     assert.strictEqual(p.location.href, second);
+    let say = null;
+    p.window.solDashboardLock = { sameJournal: () => new Promise((resolve) => { say = resolve; }) };
+    const before = p.calls.length;
+    p.window.history.back();
+    await settle();
+    assert.ok(typeof say === 'function' && p.calls.length === before, 'a back reads nothing until the journal has said it is still this one');
+    say('same');
+    await settle();
+    assert.strictEqual(segmentItems(p)[1].getAttribute('aria-selected'), 'true');
+    delete p.window.solDashboardLock;
+    p.window.history.forward();
+    await settle();
     assert.strictEqual(segmentItems(p)[2].getAttribute('aria-selected'), 'true', 'forward selects its segment');
     assert.strictEqual(p.window.scrollY, 120);
     focusIsSomewhere(p, 'after back and forward');
@@ -1064,6 +1088,8 @@ module.exports = async function speakersContractCases(manifestDir) {
     assert.strictEqual(p.window.listenerCount(), p.window.listenerCount(), '');
   });
   // A journal with one unnamed voice waiting, and one person to name it.
+  // Where a line was said, which is what a voice without a name goes by.
+  const said = (sentence_id) => ({ day: DAY, stream_layout: 'named', stream: 'mic', segment_key: '080000_300', source: 'audio', sentence_id });
   function withVoice(extra = {}) {
     const base = journal(env.copy);
     return (url, opts) => {
@@ -1071,7 +1097,7 @@ module.exports = async function speakersContractCases(manifestDir) {
       const method = String(opts?.method || 'GET').toUpperCase();
       if (extra[p] && extra[p][method]) return extra[p][method](url, opts);
       if (p === '/app/speakers/api/discovery/cache') {
-        return { status: 'complete', clusters: [{ cluster_id: 'c1', size: 3, segment_count: 2, samples: [{ text: 'hello there', audio_url: '/app/speakers/api/discovery/sample/c1/0.flac' }] }] };
+        return { status: 'complete', clusters: [{ cluster_id: 'c1', size: 3, segment_count: 2, samples: [{ ...said(1), text: 'hello there', audio_url: '/app/speakers/api/discovery/sample/c1/0.flac' }] }] };
       }
       if (p === '/app/speakers/api/discovery/cluster/c1/presence') {
         return { evidence_complete: true, cluster_id: 'c1', samples: [{ day: DAY, stream: 'mic', audio_url: '/app/speakers/api/discovery/sample/c1/0.flac' }], candidates: [] };
@@ -1175,6 +1201,8 @@ module.exports = async function speakersContractCases(manifestDir) {
     await settle();
     assert.strictEqual(p.q('.spk-who-backdrop'), null, 'the sheet is gone from the page');
     assert.strictEqual(sheet.isConnected, false);
+    // The router lets go of Back at the end of the turn.
+    p.clock.advance(0);
     assert.strictEqual(p.clock.live(), 0, 'its timer is gone');
     assert.strictEqual(p.doc.inertDialog, null, 'the page is not left inert');
     p.clock.advance(1000);
@@ -1210,6 +1238,22 @@ module.exports = async function speakersContractCases(manifestDir) {
     assert.strictEqual(p.q('.spk-who-backdrop'), null, 'no sheet comes back');
     assert.notStrictEqual(p.doc.activeElement && p.doc.activeElement.closest && p.doc.activeElement.closest('.spk-who-dialog'), true);
     assert.strictEqual(p.errors.length, 0, JSON.stringify(p.errors.map((e) => String(e.error && e.error.stack))));
+  });
+
+  await test('closing the who-is-this sheet puts focus on its opener at once, also when the press never focused it', async () => {
+    for (const [how, close] of [
+      ['its button', (p) => p.q('.spk-who-close').click()],
+      ['Escape', (p) => p.doc.dispatch(p.q('.spk-who-dialog'), { type: 'keydown', key: 'Escape' })],
+    ]) {
+      const p = await boot(env, `/app/speakers/${DAY}`, { answers: withVoice() });
+      await openSheet(p);
+      const opener = p.q('.spk-who-trigger');
+      assert.ok(p.doc.inertDialog && p.doc.activeElement !== opener, 'the page is out of reach');
+      close(p);
+      assert.strictEqual(sheetOpen(p), false, how);
+      assert.strictEqual(p.doc.inertDialog, null, how);
+      assert.ok(p.doc.activeElement === opener, how);
+    }
   });
 
   await test('a back with the who-is-this sheet open closes it, lets the page stop being inert, and places focus', async () => {
@@ -1500,6 +1544,337 @@ module.exports = async function speakersContractCases(manifestDir) {
     p.leave();
     await settle();
     assert.strictEqual(p.clock.live(), 0, 'no timer is left');
+  });
+
+  // ---- the place the owner left
+
+  const voices = (n) => Array.from({ length: n }, (_, i) => ({ entity_id: `v${i}`, name: `Voice ${i}`, embedding_count: 2, intra_cosine_p25: 0.9, usable: true }));
+  const heard = (i) => ({ key: `k${i}`, text: `said ${i}`, day: DAY, stream: 'mic', stream_layout: 'named', segment_key: '090000_300', source: 'audio', sentence_id: i, offset_s: 62.5, end_s: 65, audio_url: `/a/${i}` });
+  const PLACE = {
+    '/app/speakers/api/speakers/known': { GET: () => ({ speakers: voices(14) }) },
+    '/app/entities/api/journal/entity/v13/voice-samples': { GET: () => ({ items: [heard(1), heard(2), heard(3)], total: 3 }) },
+  };
+  const comeBack = async (p, options) => {
+    const place = p.kept().state;
+    p.leave();
+    return arrive(p.entries[p.index() - 1].url, { ...options, place });
+  };
+  const typeIn = async (p, field, text) => {
+    field.value = text;
+    p.doc.dispatch(field, { type: 'input' });
+    p.clock.advance(400);
+    await settle();
+  };
+  const searchIn = (p) => p.q('.spk-who-search-input');
+  async function leaveOverview() {
+    const options = { answers: withVoice(PLACE) };
+    const p = await arrive('/app/speakers/', options);
+    p.byId('spkKnownShowAll').click();
+    p.byId('spkKnownSort').value = p.byId('spkKnownSort').querySelectorAll('option')[1].value;
+    p.doc.dispatch(p.byId('spkKnownSort'), { type: 'change' });
+    p.q('[data-spk-listen="v13"]').click();
+    await settle();
+    p.q('[data-spk-step="v13"][data-dir="1"]').click();
+    await settle();
+    await openSheet(p);
+    await typeIn(p, searchIn(p), 'gra');
+    return { p, options };
+  }
+  const overviewIsBack = (p) => {
+    assert.strictEqual(p.byId('spkKnownSort').value, p.byId('spkKnownSort').querySelectorAll('option')[1].value);
+    assert.ok(!p.byId('spkKnownShowAll'), 'every voice is listed');
+    assert.strictEqual(p.q('[data-spk-listen="v13"]').getAttribute('aria-expanded'), 'true');
+    assert.ok(p.q('[data-place="voice v13"]').textContent.includes('said 2'), 'at the sample it was on');
+  };
+
+  await test('the overview is as it was left: every voice shown, its order, the sample, and the sheet with the name typed', async () => {
+    const { p, options } = await leaveOverview();
+    assert.strictEqual(p.kept().unfinished, true, 'the name typed isn\'t saved');
+    const q = await comeBack(p, options);
+    overviewIsBack(q);
+    assert.ok(sheetOpen(q));
+    assert.strictEqual(searchIn(q).value, 'gra');
+    assert.ok(q.q('.spk-who-dialog').textContent.includes('Grace Ito'), 'who the name finds is listed again');
+    assert.strictEqual(q.playing().length, 0);
+    assert.strictEqual(q.writes().length, 0, 'nothing is sent');
+  });
+
+  await test('an overview left again before it could be read loses nothing', async () => {
+    const { p, options } = await leaveOverview();
+    const down = { answers: (url, opts) => (/known|discovery/.test(url) ? new Response('{}', { status: 503 }) : options.answers(url, opts)) };
+    const q = await comeBack(p, down);
+    const again = await comeBack(q, options);
+    overviewIsBack(again);
+    assert.ok(sheetOpen(again) && searchIn(again).value === 'gra');
+  });
+
+  await test('what the owner changed since is what is kept, and not what was left before', async () => {
+    const { p, options } = await leaveOverview();
+    const q = await comeBack(p, options);
+    q.window.history.back();
+    await settle();
+    q.q('[data-spk-listen="v13"]').click();
+    await typeIn(q, q.byId('spkKnownFilter'), 'Voice 3');
+    const { state } = q.kept();
+    assert.ok(!state.sheets.length && !state.sample, JSON.stringify(state));
+    const again = await comeBack(q, options);
+    assert.strictEqual(again.byId('spkKnownFilter').value, 'Voice 3');
+    assert.ok(!sheetOpen(again));
+    assert.strictEqual(again.doc.querySelectorAll('.spk-known-card').length, 1);
+  });
+
+  for (const [where, address, options, notice] of [
+    ['the overview', '/app/speakers/', withVoice(PLACE), 'spkOverviewDiscoveryNotice'],
+    ['a day', `/app/speakers/${DAY}`, withVoice(), 'spkDiscoveryBanner'],
+  ]) {
+    await test(`${where}: a voice answered while the owner was away opens no sheet, and that is said once`, async () => {
+      const p = await arrive(address, { answers: options });
+      await openSheet(p);
+      const other = { status: 'complete', clusters: [{ cluster_id: 'c1', size: 3, segment_count: 2, samples: [{ ...said(9), text: 'someone else', audio_url: '/app/speakers/api/discovery/sample/c1/9.flac' }] }] };
+      const now = { answers: (url, opts) => (new URL(url, ORIGIN).pathname === '/app/speakers/api/discovery/cache' ? other : options(url, opts)) };
+      const q = await comeBack(p, now);
+      assert.ok(!sheetOpen(q), 'another voice with the same number is not opened');
+      assert.ok(q.byId(notice).textContent.includes(q.window.JournalI18n.render('journal.window.speakers.who.voice.changed')));
+      assert.ok(!q.kept().state.sheets.length && !q.kept().unfinished);
+      assert.strictEqual(q.writes().length, 0);
+      assert.ok(!sheetOpen(await comeBack(q, now)));
+
+      // A name that was typed for that voice is shown, until the owner discards it.
+      const typed = await arrive(address, { answers: options });
+      await openSheet(typed);
+      await typeIn(typed, searchIn(typed), 'Gra');
+      assert.strictEqual(typed.kept().unfinished, true);
+      let back = await comeBack(typed, now);
+      for (const trip of ['first', 'second']) {
+        assert.ok(!sheetOpen(back) && back.byId(notice).textContent.includes('Gra'), trip);
+        assert.strictEqual(back.kept().unfinished, true, trip);
+        back = await comeBack(back, now);
+      }
+      back.q('[data-discard-name]').focus();
+      back.q('[data-discard-name]').click();
+      assert.ok(!back.byId(notice).textContent.includes('Gra') && !back.kept().unfinished);
+      assert.ok(back.doc.activeElement && back.doc.activeElement !== back.doc.body, 'the keyboard is somewhere');
+      assert.strictEqual(back.writes().length, 0);
+
+      // Listed again, the voice has its sheet back, with the name.
+      const again = await comeBack(await comeBack(typed, now), { answers: options });
+      assert.ok(sheetOpen(again) && searchIn(again).value === 'Gra');
+    });
+
+    await test(`${where}: closing the sheet, a back too, keeps the name typed for that voice and not for another`, async () => {
+      const voice = (id, line) => ({ cluster_id: id, size: 3, segment_count: 2, samples: [{ ...said(line), text: `line ${line}`, audio_url: '/a' }] });
+      const p = await arrive(address, { answers: (url, opts) => (new URL(url, ORIGIN).pathname === '/app/speakers/api/discovery/cache'
+        ? { status: 'complete', clusters: [voice('c1', 1), voice('c2', 2)] } : options(url, opts)) });
+      const open = async (id) => { p.q(`[data-cluster-id="${id}"] .spk-who-trigger`).click(); await settle(); p.window.ConveyModalLayer.reconcile(); };
+      await open('c1');
+      await typeIn(p, searchIn(p), 'Gra');
+      p.window.history.back();
+      await settle();
+      assert.ok(!sheetOpen(p));
+      await open('c1');
+      assert.strictEqual(searchIn(p).value, 'Gra');
+      p.q('.spk-who-close').click();
+      await settle();
+      await open('c2');
+      assert.strictEqual(searchIn(p)?.value || '', '');
+    });
+
+    await test(`${where}: a list read again with other numbers gives the keyboard back to the same voice`, async () => {
+      const voice = (id, line) => ({ cluster_id: id, size: 3, segment_count: 2, samples: [{ ...said(line), text: `line ${line}`, audio_url: '/a' }] });
+      let clusters = [voice('c1', 1), voice('c2', 2)];
+      const p = await arrive(address, { answers: (url, opts) => (new URL(url, ORIGIN).pathname === '/app/speakers/api/discovery/cache'
+        ? { status: 'complete', clusters } : options(url, opts)) });
+      p.q('[data-cluster-id="c1"] .spk-who-trigger').click();
+      await settle();
+      p.window.ConveyModalLayer.reconcile();
+      clusters = [voice('c1', 5), voice('c2', 1)];
+      p.lock();
+      p.unlock();
+      await settle();
+      p.q('.spk-who-close').click();
+      await settle();
+      assert.ok(p.q('[data-cluster-id="c2"]').contains(p.doc.activeElement), 'that voice is c2 by now');
+    });
+  }
+
+  await test('a name typed in a sheet that a link opened is there again, and is shown when that voice has gone', async () => {
+    const options = { answers: withVoice() };
+    const p = await arrive('/app/speakers/?voice_cluster_id=c1', options);
+    assert.ok(sheetOpen(p));
+    await typeIn(p, searchIn(p), 'Gra');
+    const q = await comeBack(p, options);
+    assert.ok(sheetOpen(q) && searchIn(q).value === 'Gra');
+    const gone = await comeBack(q, { answers: withVoice({ '/app/speakers/api/discovery/cache': { GET: () => ({ status: 'complete', clusters: [{ cluster_id: 'c1', size: 3, segment_count: 2, samples: [{ ...said(9), text: 'someone else', audio_url: '/a' }] }] }) } }) });
+    assert.ok(!sheetOpen(gone), 'another voice has that number now');
+    assert.ok(gone.byId('spkOverviewDiscoveryNotice').textContent.includes('Gra'));
+    assert.strictEqual(gone.location.search, '');
+    assert.strictEqual(gone.kept().unfinished, true);
+  });
+
+  await test('a name that was sent as the owner left isn\'t called unsaved once its voice has gone', async () => {
+    const options = { answers: withVoice() };
+    const p = await arrive('/app/speakers/', options);
+    await openSheet(p);
+    await typeIn(p, searchIn(p), 'Gra');
+    const { state } = p.kept();
+    assert.strictEqual(state.sheets[0].sent, false);
+    state.sheets[0].sent = true;
+    p.leave();
+    const q = await arrive('/app/speakers/', { place: state, answers: withVoice({ '/app/speakers/api/discovery/cache': { GET: () => ({ status: 'complete', clusters: [] }) } }) });
+    assert.ok(!q.byId('spkOverviewDiscoveryNotice').textContent.includes('Gra') && !q.kept().unfinished);
+  });
+
+  await test('the open player keeps the keyboard as it is drawn again, and has a place of its own', async () => {
+    const p = await arrive('/app/speakers/', { answers: withVoice(PLACE) });
+    p.q('[data-spk-listen="v13"]').focus();
+    p.q('[data-spk-listen="v13"]').click();
+    await settle();
+    assert.strictEqual(p.doc.activeElement.dataset.spkListen, 'v13');
+    assert.strictEqual(p.q('[data-spk-step="v13"][data-dir="1"]').closest('[data-place]').dataset.place, 'sample v13');
+    for (const [press, then] of [
+      ['[data-spk-step="v13"][data-dir="1"]', '[data-spk-step="v13"][data-dir="1"]'],
+      ['[data-spk-ask-remove="v13"]', '[data-spk-cancel-remove="v13"]'],
+      ['[data-spk-cancel-remove="v13"]', '[data-spk-ask-remove="v13"]'],
+    ]) {
+      p.q(press).focus();
+      p.q(press).click();
+      assert.ok(p.doc.activeElement === p.q(then), press);
+    }
+  });
+
+  const lineOf = (p, id) => p.q(`.spk-sentence[data-id="${id}"]`);
+  const nameOn = (p, id) => lineOf(p, id).querySelector('.spk-line-who').dataset.value || '';
+  async function pickOn(p, id, value) {
+    lineOf(p, id).querySelector('.spk-line-who').click();
+    await settle();
+    lineOf(p, id).querySelector(`.spk-line-option[data-entity-id="${value}"]`).click();
+    await settle();
+  }
+  async function leaveDay(answers = journal(env.copy)) {
+    const p = await arrive(`/app/speakers/${DAY}`, { answers });
+    segmentItems(p)[1].click();
+    await settle();
+    await pickOn(p, 1, 'owner');
+    p.byId('spkAudio').currentTime = 2.5;
+    return p;
+  }
+
+  await test('a day is as it was left: the recording, where its sound was, and the person picked and not applied', async () => {
+    const p = await leaveDay();
+    assert.strictEqual(p.kept().unfinished, true);
+    const q = await comeBack(p, {});
+    assert.ok(segmentItems(q)[1].classList.contains('active'));
+    assert.strictEqual(nameOn(q, 1), 'owner');
+    assert.notStrictEqual(lineOf(q, 1).querySelector('.spk-apply-btn').style.display, 'none', 'it can be applied');
+    assert.strictEqual(q.byId('spkAudio').currentTime, 2.5);
+    assert.strictEqual(q.playing().length, 0, 'nothing plays by itself');
+    assert.strictEqual(q.writes().length, 0, 'nothing is applied');
+    assert.strictEqual(q.kept().unfinished, true);
+  });
+
+  await test('a pick waits on its line while another recording is open or another filter hides it', async () => {
+    const p = await leaveDay();
+    segmentItems(p)[0].click();
+    await settle();
+    assert.strictEqual(nameOn(p, 1), '', 'it isn\'t put on another recording');
+    assert.strictEqual(p.kept().unfinished, true);
+    const q = await comeBack(p, {});
+    segmentItems(q)[1].click();
+    await settle();
+    assert.strictEqual(nameOn(q, 1), 'owner');
+    q.q('.spk-filter-btn[data-filter="corrections"]').click();
+    assert.strictEqual(q.kept().unfinished, true);
+    q.q('.spk-filter-btn[data-filter="all"]').click();
+    assert.strictEqual(nameOn(q, 1), 'owner');
+    assert.strictEqual(q.writes().length, 0, 'nothing is applied');
+  });
+
+  await test('a line that has the picked name by now has nothing left to apply', async () => {
+    const p = await leaveDay();
+    const base = journal(env.copy);
+    const q = await comeBack(p, { answers: (url, opts) => {
+      const body = base(url, opts);
+      if (String(url).includes('/api/review/')) Object.assign(body.sentences[0], { speaker_entity_id: 'owner', speaker: 'owner', speaker_name: 'Me' });
+      return body;
+    } });
+    assert.strictEqual(nameOn(q, 1), '');
+    assert.strictEqual(q.kept().unfinished, false);
+  });
+
+  await test('a pick is kept until its lines are read, and dropped with a recording that is gone', async () => {
+    const p = await leaveDay();
+    const base = journal(env.copy);
+    const down = await comeBack(p, { answers: (url, opts) => (String(url).includes('/api/review/') ? new Response('{}', { status: 503 }) : base(url, opts)) });
+    assert.strictEqual(down.kept().unfinished, true);
+    const place = down.kept().state;
+    const back = await comeBack(down, {});
+    assert.strictEqual(nameOn(back, 1), 'owner');
+    const gone = await arrive(back.entries[0].url, { place, answers: (url, opts) => {
+      const body = base(url, opts);
+      if (String(url).includes('/api/segments/')) { body.segments.splice(1, 1); body.total = 2; }
+      return body;
+    } });
+    assert.strictEqual(gone.kept().unfinished, false);
+    segmentItems(gone)[1].click();
+    await settle();
+    assert.strictEqual(nameOn(gone, 1), '', 'nor is it put on another recording');
+  });
+
+  await test('a day\'s place is that day\'s only', async () => {
+    const p = await leaveDay();
+    const place = p.kept().state;
+    const q = await arrive('/app/speakers/20261109', { place });
+    assert.ok(!q.q('.spk-segment.active'));
+    assert.strictEqual(q.kept().state.day, '20261109');
+    assert.strictEqual(q.kept().unfinished, false);
+    const r = await arrive('/app/speakers/', { place, answers: withVoice(PLACE) });
+    assert.ok(!sheetOpen(r) && r.byId('spkKnownShowAll'));
+  });
+
+  await test('a day has a way up to every speaker, also before the owner\'s own voice is known', async () => {
+    for (const status of ['confirmed', 'identity_needed']) {
+      const p = await arrive(`/app/speakers/${DAY}`, { answers: withVoice({ '/app/speakers/api/owner/status': { GET: () => ({ status }) } }) });
+      const up = p.byId('speakersDayView').querySelector('a.sol-parent');
+      assert.strictEqual(new URL(up.getAttribute('href'), ORIGIN).pathname, '/app/speakers/');
+    }
+  });
+
+  await test('back with the sheet open closes only the sheet, wherever it was opened', async () => {
+    for (const address of ['/app/speakers/', `/app/speakers/${DAY}`]) {
+      const p = await arrive(address, { answers: withVoice() });
+      const ctx = p.view.ctx;
+      const at = p.location.href;
+      await openSheet(p);
+      p.window.history.back();
+      await settle();
+      assert.ok(!sheetOpen(p) && !ctx.disposed && p.window.SolViews.current(), address);
+      assert.strictEqual(p.location.href, at);
+      await openSheet(p);
+      p.doc.dispatch(p.q('.spk-who-dialog'), { type: 'keydown', key: 'Escape' });
+      p.clock.advance(0);
+      await settle();
+      assert.ok(!sheetOpen(p) && p.location.href === at, `${address}: and closing it another way leaves no extra step`);
+    }
+  });
+
+  await test('a sample has a look at its recording at the line that was said, and a way to its day\'s lines', async () => {
+    const looked = [];
+    const p = await arrive('/app/speakers/', { looks: { moment: ({ href }) => looked.push(href) }, answers: withVoice(PLACE) });
+    p.q('[data-spk-listen="v13"]').click();
+    await settle();
+    const card = () => p.q('[data-place="voice v13"]');
+    const look = card().querySelector('a[data-look="moment"]');
+    const at = new URL(look.getAttribute('href'), ORIGIN);
+    assert.deepStrictEqual([at.pathname, at.searchParams.get('stream'), at.hash], [`/app/memories/${DAY}`, 'mic', '#090000_300/audio/090102']);
+    p.q('[data-spk-play]').click();
+    await settle();
+    look.click();
+    await settle();
+    assert.strictEqual(looked.length, 1);
+    assert.strictEqual(card().querySelector('.spk-play-btn.is-playing'), null, 'its own sound has stopped');
+    const others = card().querySelectorAll('a').filter((a) => a.getAttribute('href').startsWith(`/app/speakers/${DAY}#`));
+    assert.strictEqual(others.length, 2, 'the day and its lines');
+    assert.notStrictEqual(look.textContent, card().querySelector('[data-place-part="lines"]').textContent);
   });
   return cases;
 };

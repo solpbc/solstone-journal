@@ -1,0 +1,21 @@
+{
+  "description": "Said in the look at a person or thing when there is nothing to show. A name merged into another, or deleted, has no entry of its own any more.",
+  "context": "Any view, in the panel a link such as \"about { $person_name }\" opens over it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "person_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2fb04b22195be9c22c47c0bc8d6575fa916082e536e63dd742dc23c9f2522006",
+  "max_length": 230,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

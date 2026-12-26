@@ -94,6 +94,17 @@
     return node;
   }
 
+  // Which control a button is, for the ones a sheet has several of: two of them
+  // can read the same, and one person can be in two of its lists.
+  function markControl(node, list, id) {
+    node.spkControl = { list, id };
+    return node;
+  }
+
+  function controlOf(node) {
+    return node.spkControl || { list: 'sheet', id: node.className };
+  }
+
   function positiveCount(value) {
     const count = Math.trunc(Number(value));
     return Number.isFinite(count) && count > 0 ? count : 0;
@@ -278,6 +289,8 @@
       this.playback = null;
       this.requestSignature = '';
       this.requestId = '';
+      // The name typed for a voice whose sheet was closed, by voice.
+      this.names = new Map();
       this.mainState = this.emptyMainState();
       this.end = new Promise((resolve) => { this.ending = resolve; });
       this.buildShell();
@@ -290,6 +303,7 @@
         searchComplete: false,
         searchError: false,
         scrollTop: 0,
+        control: null,
       };
     }
 
@@ -341,14 +355,40 @@
         this.trigger.setAttribute('aria-expanded', 'true');
       }
       this.backdrop.hidden = false;
+      // Closing the sheet isn't an answer, so the name typed for a voice is there again.
+      this.mainState.query = String(options.typed || this.names.get(this.voice().key) || '');
+      this.holdBack();
       this.renderLoading();
       this.loading = this.loadPresence();
       return this.loading;
     }
 
+    // Back closes the sheet and leaves the view as it is. What is open over it
+    // takes the step first.
+    holdBack() {
+      this.releaseBack?.();
+      this.releaseBack = global.solRouter?.holdBack?.(() => {
+        this.releaseBack = null;
+        const over = this.doc.querySelector('[data-convey-active-dialog]');
+        if (!over || over === this.dialog) this.close();
+        else this.holdBack();
+      }) || null;
+    }
+
+    // The voice that is open, by its lines, the name typed for it, and whether an
+    // answer about it is out. An answered one has nothing to come back to.
+    kept() {
+      const answered = ['receipt', 'dismissed'].some((state) => this.dialog.classList.contains(`spk-who-${state}-state`));
+      if (!this.opened || answered || !this.lines.length) return null;
+      return { lines: this.lines, typed: this.mainState.query.trim(), sent: changing.has(this.voice().key) };
+    }
+
     close(options) {
       const restoreFocus = !options || options.restoreFocus !== false;
       const wasOpen = this.opened;
+      if (wasOpen) this.names.set(this.voice().key, this.kept()?.typed || '');
+      this.releaseBack?.();
+      this.releaseBack = null;
       this.opened = false;
       if (openSheet === this) openSheet = null;
       this.visit += 1;
@@ -367,12 +407,10 @@
       clear(this.dialog);
       if (this.trigger) {
         this.trigger.setAttribute('aria-expanded', 'false');
-        if (restoreFocus && this.trigger.isConnected !== false) {
-          this.trigger.focus();
-        } else if (restoreFocus) {
+        if (restoreFocus) {
           // The page can take the focus as soon as the sheet has let go of it.
           global.ConveyModalLayer?.reconcile?.({ restore: false });
-          this.nextTrigger()?.focus();
+          (this.trigger.isConnected !== false ? this.trigger : this.nextTrigger())?.focus();
         }
       }
       this.trigger = null;
@@ -380,11 +418,13 @@
     }
 
     // The voices in the list as the sheet opens: the one it is about, those after
-    // it, then those before it, nearest first.
+    // it, then those before it, nearest first. By their places: a number can be
+    // another voice's once the list is read again.
     voicesFrom(trigger) {
-      const ids = this.cards().map((card) => card.getAttribute('data-cluster-id'));
-      const at = this.cards().findIndex((card) => card.contains(trigger));
-      return at < 0 ? [] : [...ids.slice(at), ...ids.slice(0, at).reverse()];
+      const cards = this.cards();
+      const places = cards.map((card) => card.getAttribute('data-place'));
+      const at = cards.findIndex((card) => card.contains(trigger));
+      return at < 0 ? [] : [...places.slice(at), ...places.slice(0, at).reverse()];
     }
 
     cards() {
@@ -394,9 +434,9 @@
     // The button that opened the sheet went with its list or its voice: the same
     // voice's again, or else the next voice's, or the view when none is left.
     nextTrigger() {
-      const cards = new Map(this.cards().map((card) => [card.getAttribute('data-cluster-id'), card]));
-      const id = this.voices.find((voice) => cards.has(voice));
-      return (id !== undefined && cards.get(id).querySelector('.spk-who-trigger')) || this.doc.getElementById('main-content');
+      const cards = new Map(this.cards().map((card) => [card.getAttribute('data-place'), card]));
+      const place = this.voices.find((voice) => cards.has(voice));
+      return cards.get(place)?.querySelector('.spk-who-trigger') || this.doc.getElementById('main-content');
     }
 
     // Whether the sheet is still open for the voice it shows now: an answer can
@@ -447,17 +487,18 @@
       if (now && !sameVoice(this, now.samples)) this.tellChanged();
     }
 
-    // The title, and the way out that is there in every state.
+    // The way out, there in every state, and the part under it that scrolls, with
+    // the title at its top.
     renderTitle() {
-      const title = textEl(this.doc, 'h2', 'spk-who-title', copyText(this.copy, COPY.SHEET_TITLE));
-      title.setAttribute('id', 'spkWhoTitle');
       // Leaves the voice as it was: nothing is saved, and it stays in the list.
       const close = buttonEl(this.doc, 'close spk-who-close', '\u00d7', () => this.close());
       close.setAttribute('aria-label', copyText(this.copy, COPY.CLOSE));
-      const head = el(this.doc, 'div', 'spk-who-head');
-      append(head, title);
-      append(head, close);
-      append(this.dialog, head);
+      append(this.dialog, close);
+      this.scroller = el(this.doc, 'div', 'spk-who-scroll');
+      append(this.dialog, this.scroller);
+      const title = textEl(this.doc, 'h2', 'spk-who-title', copyText(this.copy, COPY.SHEET_TITLE));
+      title.setAttribute('id', 'spkWhoTitle');
+      append(this.scroller, title);
     }
 
     renderLoading() {
@@ -519,7 +560,10 @@
             this.requestId = out.requestId;
             this.previewTarget = out.target;
             this.renderPreview();
-          } else this.renderMain();
+          } else {
+            this.renderMain();
+            this.runSearch(this.mainState.query);
+          }
         } else if (JSON.stringify(drawn) !== JSON.stringify(this.presence)) this.redrawMain();
         return this.presence;
       } catch (error) {
@@ -535,10 +579,8 @@
       if (!this.dialog.classList.contains('spk-who-main-state') || this.mainState.query
         || this.dialog.querySelector('.spk-who-status, .spk-who-notice')
         || this.playback) return;
-      const was = this.doc.activeElement;
-      this.captureMainScroll();
+      this.captureMain();
       this.renderMain();
-      Array.from(this.dialog.querySelectorAll('button, input')).find((node) => node.className === was?.className && node.textContent === was.textContent)?.focus();
     }
 
     renderFrame(stateClass) {
@@ -547,14 +589,13 @@
       this.dialog.className = `spk-who-dialog ${stateClass || ''}`.trim();
       this.renderTitle();
       this.body = el(this.doc, 'div', 'spk-who-body');
-      append(this.dialog, this.body);
+      append(this.scroller, this.body);
       return this.body;
     }
 
     focusInitial(kind) {
       const focusTargets = {
         candidates: '.spk-who-person-action',
-        search: '.spk-who-search-input',
         preview: '.spk-who-confirm',
         keep: '.spk-who-keep-confirm',
         receipt: '.spk-who-undo',
@@ -572,6 +613,9 @@
       }
     }
 
+    // The choices are where the owner left them, and so is the focus. With no
+    // control to go back to, the sheet itself has it, so it is read from its top.
+    // The first name can be further down than the sheet shows.
     renderMain() {
       const body = this.renderFrame('spk-who-main-state');
       if (this.notice) {
@@ -589,6 +633,7 @@
         append(body, textEl(this.doc, 'h3', 'spk-who-shelf-title', copyText(this.copy, COPY.SHELF_CANDIDATES)));
         const list = el(this.doc, 'div', 'spk-who-people');
         coPresence.forEach((candidate) => append(list, this.personRow(normalizePerson(candidate), {
+          list: 'near',
           evidence: this.evidenceLine(candidate),
         })));
         append(body, list);
@@ -597,6 +642,7 @@
         append(body, textEl(this.doc, 'h3', 'spk-who-shelf-title spk-who-shelf-muted', copyText(this.copy, COPY.SHELF_MENTIONS)));
         const list = el(this.doc, 'div', 'spk-who-mentions');
         mentions.forEach((candidate) => append(list, this.personRow(normalizePerson(candidate), {
+          list: 'mentioned',
           quiet: true,
         })));
         append(body, list);
@@ -606,15 +652,35 @@
       }
       this.renderSearch(body);
       this.renderExitActions(body);
-      if (this.body && this.mainState.scrollTop) {
-        this.body.scrollTop = this.mainState.scrollTop;
-      }
+      const { scrollTop, control } = this.mainState;
+      this.scroller.scrollTop = scrollTop;
       this.renderChanging();
-      if (!coPresence.length && !mentions.length) {
-        this.focusInitial('search');
-      } else {
-        this.focusInitial('candidates');
-      }
+      const back = control && this.sameControl(control);
+      (back || this.dialog).focus({ preventScroll: true });
+      // What is above it can be taller by now, or shorter.
+      if (back && control.top !== null) this.scroller.scrollTop += this.topOf(back) - control.top;
+    }
+
+    // The control itself, or the same person where newer facts list them now.
+    sameControl({ list, id }) {
+      const alike = Array.from(this.dialog.querySelectorAll('button, input'))
+        .filter((node) => !node.disabled && controlOf(node).id === id);
+      return alike.find((node) => controlOf(node).list === list) || alike[0];
+    }
+
+    topOf(node) {
+      return node.getBoundingClientRect().top - this.scroller.getBoundingClientRect().top;
+    }
+
+    // Whether any of it is in the part of the sheet that shows.
+    inView(node) {
+      const [it, pane] = [node, this.scroller].map((one) => one.getBoundingClientRect());
+      return this.scroller.contains(node) && it.bottom > pane.top && it.top < pane.bottom;
+    }
+
+    // Firefox leaves a control that already shows in part where it is.
+    showWhole(node) {
+      if (this.opened && this.scroller.contains(node)) node.scrollIntoView({ block: 'nearest' });
     }
 
     renderSamples(body, samples) {
@@ -650,6 +716,7 @@
       append(said, labelSpan);
       if (sample?.audio_url) {
         const play = buttonEl(this.doc, 'spk-who-sample-play', '', () => this.playSample(sample, play, row));
+        markControl(play, 'samples', linesOf([sample])[0]);
         drawPlay(play, false);
         append(row, play);
       }
@@ -722,7 +789,7 @@
           has_voice: Boolean(person.has_voice),
         });
       });
-      append(row, action);
+      append(row, markControl(action, options?.list, person.entity_id));
       if (options?.evidence) {
         append(row, textEl(this.doc, 'p', 'spk-card-line spk-who-evidence', options.evidence));
       }
@@ -812,6 +879,7 @@
       }
       if (!this.mainState.searchComplete) return;
       this.mainState.people.forEach((person) => append(this.searchResults, this.personRow(person, {
+        list: 'found',
         quiet: true,
       })));
       if (!this.mainState.people.length) {
@@ -838,12 +906,17 @@
       append(body, actions);
     }
 
-    captureMainScroll() {
-      if (this.body) this.mainState.scrollTop = positiveCount(this.body.scrollTop);
+    // How far down the choices are, and the control the owner is on.
+    captureMain() {
+      if (!this.dialog.classList.contains('spk-who-main-state')) return;
+      this.mainState.scrollTop = positiveCount(this.scroller.scrollTop);
+      const on = this.doc.activeElement;
+      this.mainState.control = on !== this.dialog && this.dialog.contains(on)
+        ? { ...controlOf(on), top: this.inView(on) ? this.topOf(on) : null } : null;
     }
 
     enterPreview(target) {
-      this.captureMainScroll();
+      this.captureMain();
       const normalized = {
         mode: target.mode,
         entity_id: target.entity_id || '',
@@ -943,7 +1016,7 @@
     }
 
     renderNearMatches(matches, options) {
-      this.captureMainScroll();
+      this.captureMain();
       const shown = Array.isArray(matches) ? matches.filter((match) => match.entity_id && match.name) : [];
       if (!shown.length && options.allowCreate) {
         this.enterPreview({
@@ -1285,6 +1358,7 @@
         return;
       }
       if (event.key !== 'Tab') return;
+      setTimeout(() => this.showWhole(this.doc.activeElement), 0);
       const focusable = this.focusableElements();
       if (!focusable.length) {
         event.preventDefault();
@@ -1310,6 +1384,7 @@
   const SpeakersWhoIsThis = {
     init,
     isVoice,
+    linesOf,
     summarizeUndoReport,
   };
   global.SpeakersWhoIsThis = SpeakersWhoIsThis;

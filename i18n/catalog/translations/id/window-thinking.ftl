@@ -334,8 +334,6 @@ journal.window.speakers.accessible.name.apply.correction = terapkan koreksi
 
 journal.window.speakers.accessible.name.assign.speaker = tetapkan pembicara
 
-journal.window.speakers.accessible.name.close = tutup
-
 journal.window.speakers.accessible.name.correct.attribution = koreksi atribusi
 
 journal.window.speakers.accessible.name.dismiss = tutup

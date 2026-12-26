@@ -59,6 +59,7 @@ class Element {
     this.parentElement = null;
     this.listeners = {};
     this.attributes = {};
+    this.dataset = {};
     this.classList = new ClassList();
     this.style = new Style();
     this.hidden = false;
@@ -1472,6 +1473,7 @@ async function main() {
         return () => target.removeEventListener(type, fn, options);
       },
       onReturn: () => {},
+      sameJournal: async () => true,
     },
     entitiesHere: () => /^\/app\/entities(\/|$)/.test(window.location.pathname),
     entitiesEntryId: () => null,
@@ -1574,6 +1576,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
   check(window.history.pushed.at(-1) === '/app/entities/' && window.location.search === '', 'scope selection pushes the journal-wide query state');
   setLocation(window, '/app/entities/?facet=work');
   window.emit('popstate');
+  await new Promise(setImmediate);
   check(entities.currentFacet() === 'work' && document.getElementById('entities-list-view').style.display === 'block', 'popstate restores the prior scoped list');
   check((window.__scopeLoads || 0) >= 2, 'scope selections and popstate rerender through the page loader');
 
@@ -1642,6 +1645,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
     renderConnectionsEmpty() {},
     renderConnectionsAmbiguous() {},
     drawnFrom: () => false,
+    keptFor: () => null,
     ENT_COPY: {
       ENT_CONN_CALENDAR_ONLY: 'ENT_CONN_CALENDAR_ONLY',
       ENT_CONN_EVENTS_ONLY: 'ENT_CONN_EVENTS_ONLY',
@@ -1799,6 +1803,7 @@ ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoa
       Set,
       Uint8Array,
       journalFolder: '',
+      ctx: { place: null },
       facetRoster: [{name: 'work', title: 'Work'}],
       groupedCount: (n) => String(n),
       renderJournalEntities: () => {},

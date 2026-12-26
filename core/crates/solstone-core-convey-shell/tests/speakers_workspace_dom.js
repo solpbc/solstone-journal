@@ -534,10 +534,13 @@ async function aListRefreshKeepsTheOpenRecordingsPanel(workspace) {
       refreshOpenDetail: (seg) => { refreshed.push(seg); },
       loadUntilFound() {},
       ctx: { began() {} },
+      // Nothing is due from a visit before this one.
+      page: { due: {}, take() {} },
+      picked: new Map(),
       window: { crypto: webcrypto },
     };
     journalContext(ctx);
-    for (const name of ['decodeSegmentLayout', 'segmentLayout', 'segmentIdentity', 'sameSegment', 'segmentForHash', 'loadSegments']) {
+    for (const name of ['decodeSegmentLayout', 'segmentLayout', 'segmentIdentity', 'sameSegment', 'segmentForHash', 'segmentsRead', 'loadSegments']) {
       vm.runInContext(functionSource(workspace, name), ctx);
     }
     const address = vm.runInContext('segmentIdentity', ctx)(open);
@@ -560,7 +563,7 @@ async function aListRefreshKeepsTheOpenRecordingsPanel(workspace) {
 function linesToReviewOpenAtOnce(workspace) {
   const ctx = {
     day: '20261201', selectedSegment: null, selectedSource: null, currentFilter: 'all', detailExpanded: false,
-    renderSegmentList() {}, renderDetail() {},
+    renderSegmentList() {}, renderDetail() {}, page: { take() {} }, left: null, askedLine: null,
   };
   journalContext(ctx);
   for (const name of ['decodeSegmentLayout', 'segmentLayout', 'segmentIdentity', 'sameSegment', 'selectSegment']) {
@@ -589,10 +592,11 @@ function unnamedVoicesShowAFewAtATime(workspace) {
         return { addEventListener: (_, run) => { buttons.more = run; } };
       },
     },
-    window: { crypto: webcrypto },
+    typedNames: [], typedNamesHtml: () => '',
+    window: { crypto: webcrypto, SpeakersWhoIsThis: { linesOf: () => [] } },
   };
   journalContext(ctx);
-  for (const name of ['speakerCountArgs', 'stopDayDiscoveryPlayback', 'renderDayDiscoveryBanner']) {
+  for (const name of ['speakerCountArgs', 'stopDayDiscoveryPlayback', 'voicePlace', 'renderDayDiscoveryBanner']) {
     vm.runInContext(functionSource(workspace, name), ctx);
   }
   vm.runInContext('renderDayDiscoveryBanner()', ctx);
