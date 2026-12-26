@@ -8540,7 +8540,6 @@ dependencies = [
  "serde_json",
  "sha2 0.10.9",
  "solstone-core-win-sid",
- "windows 0.61.3",
  "windows-sys 0.61.2",
 ]
 
