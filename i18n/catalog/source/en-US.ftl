@@ -29350,25 +29350,39 @@ journal.window.facets.experiences.review.headings = { $quantity ->
        *[other] { $count } activity headings
     }
 
-journal.window.facets.experiences.review.summary = a new summary
+journal.window.facets.experiences.review.summary = the summary
 
-journal.window.facets.experiences.review.title = a new title
+journal.window.facets.experiences.review.title = the title
 
 journal.window.facets.experiences.shared.action.review = review
 
 journal.window.facets.experiences.shared.state.review = waiting for your review
 
-journal.window.facets.experiences.shared.state.review.body = your journal added { $parts } to this experience. none of it goes to { $name } until you review it.
+journal.window.facets.experiences.shared.state.review.body = part of this experience is waiting: { $parts }. none of that part goes to { $name } until you review it.
+
+journal.window.facets.experiences.shared.state.review.body.more = part of this experience is waiting: { $parts }. nothing more from this part goes to { $name } until you review it.
+
+journal.window.facets.experiences.shared.state.review.deleted = some of this experience could have come from something that was deleted: { $parts }. your journal now leaves that out of what { $name } gets, until it writes the experience again without what was deleted, or you review this.
+
+journal.window.facets.experiences.shared.state.review.deleted.unsent = some of this experience could have come from something that was deleted: { $parts }. the copy { $name } has may still include that, until your journal can send again.
 
 journal.window.facets.experiences.shared.state.review.sent = an earlier version of your journal may already have sent some of this to { $name }.
 
-journal.window.facets.experiences.sheet.review.heading = new since you shared
+journal.window.facets.experiences.sheet.review.heading = waiting for your review
 
 journal.window.facets.experiences.sheet.review.headings = an activity's heading goes to { $name } when you save. to change it first, edit the activity's title. to keep it back, leave the activity out.
 
-journal.window.facets.experiences.sheet.review.help = your journal added these. check what should go to { $name }. anything you leave unchecked stays out.
+journal.window.facets.experiences.sheet.review.help = check what should go to { $name }. anything you leave unchecked stays out.
 
 journal.window.facets.experiences.sheet.review.words = these words go to { $name } when you save. to change them first, edit the experience.
+
+journal.window.facets.experiences.sheet.deleted.heading = could be from what was deleted
+
+journal.window.facets.experiences.sheet.deleted.why = something was deleted that this experience was made from.
+
+journal.window.facets.experiences.sheet.deleted.title = the title always goes to { $name } when you save. to keep this one back, edit the experience's title first, or close without saving.
+
+journal.window.facets.experiences.sheet.scope.deleted = the title could have come from something that was deleted.
 
 journal.window.facets.experiences.create.fold.summary = { $quantity ->
         [one] { $count } activity from { $source }, { $start } to { $end }

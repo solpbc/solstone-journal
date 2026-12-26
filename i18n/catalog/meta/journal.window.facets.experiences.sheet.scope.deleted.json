@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet, last sentence of the scope line above the share button, which has just said that the title goes. It only could have come from what was deleted (sheet.scope.deleted).",
+  "context": "Journal window. Share sheet, last sentence of the scope line above the share button, which has just said that the title goes. It only could have come from what was deleted (sheet.scope.deleted).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c4e9521155510e3aaceff2c2fe64a99987f96a944ade99e1f4e89bfc97f1f650",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

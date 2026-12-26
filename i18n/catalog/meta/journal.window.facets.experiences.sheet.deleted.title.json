@@ -1,0 +1,21 @@
+{
+  "description": "Share sheet, under the heading that says these could be from what was deleted: a note right below the title. A title always goes with a save, so the ways to keep this one back are the owner's own title, or no save (sheet.deleted.title).",
+  "context": "Journal window. Share sheet, under the heading that says these could be from what was deleted: a note right below the title. A title always goes with a save, so the ways to keep this one back are the owner's own title, or no save (sheet.deleted.title).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f491e31bb74faf03e95efbfed7457bf3952f7b3346b77c9df690af3e7b26e2d1",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

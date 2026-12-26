@@ -1,12 +1,12 @@
 {
-  "description": "Share sheet: heading of the group of things the journal added since the owner shared (sheet.review.heading).",
-  "context": "Journal window. Share sheet: heading of the group of things the journal added since the owner shared (sheet.review.heading).",
+  "description": "Share sheet: heading of the group of things that wait for the owner's review. They can be new or back again, so don't call them new (sheet.review.heading).",
+  "context": "Journal window. Share sheet: heading of the group of things that wait for the owner's review. They can be new or back again, so don't call them new (sheet.review.heading).",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "1570e5ebd6b85da2e3a4603ced8e08bdb96a1dd24135562a07b8e353aeb6e55c",
+  "source_revision": "fefe8601870a9f024b1f7a0c41ed823a1d0bc2d35eb4568dd6d765911be017fd",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

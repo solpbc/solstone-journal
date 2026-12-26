@@ -1,12 +1,12 @@
 {
-  "description": "A new title the journal wrote for a shared experience, inserted into a list such as \"2 moments and a new title\" (review.title).",
-  "context": "Journal window. A new title the journal wrote for a shared experience, inserted into a list such as \"2 moments and a new title\" (review.title).",
+  "description": "The title of a shared experience, when it waits for the owner to look at it, inserted into a list such as \"2 moments and the title\". It can be the same title as before, so don't call it new (review.title).",
+  "context": "Journal window. The title of a shared experience, when it waits for the owner to look at it, inserted into a list such as \"2 moments and the title\". It can be the same title as before, so don't call it new (review.title).",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "2e8da983a1d75994e070a2acce59061f4a504e63077fafad0d7359b665f3caf9",
+  "source_revision": "e821088b32ec2ea6c4f3d1d7591e8dc7798d22880dbe01496026f7f16996c853",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

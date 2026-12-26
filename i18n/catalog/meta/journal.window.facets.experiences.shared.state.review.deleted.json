@@ -1,0 +1,25 @@
+{
+  "description": "Shared-with row, below the text on what else waits, or alone: after something the experience was made from was deleted, such as a recording or an email. parts is a list of the title, places and people that were there before. They only could have come from it, so never say they did. They may have been sent before, so don't say they never were. Writing the experience again leaves out what was deleted, so don't let the review sound like the only cure (shared.state.review.deleted).",
+  "context": "Journal window. Shared-with row, below the text on what else waits, or alone: after something the experience was made from was deleted, such as a recording or an email. parts is a list of the title, places and people that were there before. They only could have come from it, so never say they did. They may have been sent before, so don't say they never were. Writing the experience again leaves out what was deleted, so don't let the review sound like the only cure (shared.state.review.deleted).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "parts",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "aafa127852036ab2d36603383c6efe6d4decb55b07e6341f3886bbcb9c0d0bb9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

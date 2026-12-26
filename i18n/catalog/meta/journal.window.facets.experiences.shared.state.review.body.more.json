@@ -1,0 +1,25 @@
+{
+  "description": "Shared-with row, in place of shared.state.review.body when an earlier version of the journal may already have sent some of it. A line that says so stands right below. Say that no more goes from the part that waits, not from the whole experience, and never that none did or that what went can be taken back (shared.state.review.body.more).",
+  "context": "Journal window. Shared-with row, in place of shared.state.review.body when an earlier version of the journal may already have sent some of it. A line that says so stands right below. Say that no more goes from the part that waits, not from the whole experience, and never that none did or that what went can be taken back (shared.state.review.body.more).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "parts",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d2467a6699ec006ebe276dc483b5a636bd972477829be7baac5c52d0ba9d81ea",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

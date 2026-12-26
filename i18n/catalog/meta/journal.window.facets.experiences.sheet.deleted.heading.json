@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet: heading of the group of a title, places and people that wait because something the experience was made from was deleted. They only could be from it, and they aren't new (sheet.deleted.heading).",
+  "context": "Journal window. Share sheet: heading of the group of a title, places and people that wait because something the experience was made from was deleted. They only could be from it, and they aren't new (sheet.deleted.heading).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eefbd56fe13881078900fd845b3e96d4dc588487c4aea037ff4d466aba56d73e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

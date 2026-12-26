@@ -1,0 +1,16 @@
+{
+  "description": "Share sheet, right under the heading that says these could be from what was deleted: that something the experience was made from was deleted. It can have been deleted in a mailbox too, so don't say who did it (sheet.deleted.why).",
+  "context": "Journal window. Share sheet, right under the heading that says these could be from what was deleted: that something the experience was made from was deleted. It can have been deleted in a mailbox too, so don't say who did it (sheet.deleted.why).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3a0b965ef1a12de7d0c7ea0dd6d5739227d364510b78050c929343fe87ffded6",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

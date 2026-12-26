@@ -1,6 +1,6 @@
 {
-  "description": "Share sheet: help under new since you shared (sheet.review.help).",
-  "context": "Journal window. Share sheet: help under new since you shared (sheet.review.help).",
+  "description": "Share sheet: help above the things to check, under waiting for your review or could be from what was deleted. They can be new, back again, or from before a delete, so don't say the journal added them (sheet.review.help).",
+  "context": "Journal window. Share sheet: help above the things to check, under waiting for your review or could be from what was deleted. They can be new, back again, or from before a delete, so don't say the journal added them (sheet.review.help).",
   "bundles": [
     "journal-window"
   ],
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "429c5701ec285089e9ab125360ddc04217d089017542f4cce79c38b9da31dd1a",
+  "source_revision": "7b7ad23854315a9c0b8103633c34833c0b3bc511454e319b8ca7c19d749982ee",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

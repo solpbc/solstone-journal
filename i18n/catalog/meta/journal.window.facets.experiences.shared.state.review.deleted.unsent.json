@@ -1,0 +1,25 @@
+{
+  "description": "Shared-with row, in place of shared.state.review.deleted while the journal can't send: the owner is signed out, or the last send failed. The copy the other person has is from before the delete. parts is a list of the title, places and people, which only could have come from what was deleted. It may include them, so don't say it does (shared.state.review.deleted.unsent).",
+  "context": "Journal window. Shared-with row, in place of shared.state.review.deleted while the journal can't send: the owner is signed out, or the last send failed. The copy the other person has is from before the delete. parts is a list of the title, places and people, which only could have come from what was deleted. It may include them, so don't say it does (shared.state.review.deleted.unsent).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "parts",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2bf6f7519b6994115c8afa5cde40b87d15dff5b1ff501eed782da8115ee65951",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

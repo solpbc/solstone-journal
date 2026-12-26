@@ -14,6 +14,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on the experiences view, what waits for your review in a share is no longer called new, since some of it was there before. after you delete something a shared experience was made from, the title, places and people that could have come from it are listed apart, with the reason.
 - moving between the suggestions view and most other views no longer loads the whole page again. the same goes for "show every agent" when you're looking at one agent's suggestions. if the full list can't be read, the one you had stays.
 - on the suggestions view, a recording listed under a suggestion, or a person a suggestion asks about, now opens on top of the list, as a quick look. before, a recording took you to another view.
 - on the suggestions view, when you leave and come back, the card you were on is where you left it. what you had open, ticked or typed is still there too, while the dashboard stays open. if a suggestion is no longer waiting, its card says so.

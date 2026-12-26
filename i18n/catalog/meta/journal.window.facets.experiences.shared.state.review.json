@@ -1,6 +1,6 @@
 {
-  "description": "Shared-with row: what the journal added to a shared experience waits for the owner (shared.state.review).",
-  "context": "Journal window. Shared-with row: what the journal added to a shared experience waits for the owner (shared.state.review).",
+  "description": "Shared-with row: something in a shared experience waits for the owner's review before it goes. It can be new, or back after it was hidden or couldn't be read, so don't say which (shared.state.review).",
+  "context": "Journal window. Shared-with row: something in a shared experience waits for the owner's review before it goes. It can be new, or back after it was hidden or couldn't be read, so don't say which (shared.state.review).",
   "bundles": [
     "journal-window"
   ],

@@ -390,26 +390,35 @@
     const state = ['up_to_date', 'updating', 'waiting', 'signin'].includes(share.state) ? share.state : 'waiting';
     const label = { up_to_date: 'shared.state.ok', updating: 'shared.state.updating', waiting: 'shared.state.waiting', signin: 'shared.state.signin' }[state];
     const name = linkName(share.link_id);
+    // Beside what waits, "up to date" would only say that the last send worked. And
+    // where some may have gone already, what the journal writes next waits as well.
+    const beside = share.pending && (state === 'up_to_date' || (state === 'updating' && share.pending.may_have_gone));
     let body = '';
-    if (state === 'updating') body = t('shared.state.updating.body', [['name', name]]);
+    if (state === 'updating' && !beside) body = t('shared.state.updating.body', [['name', name]]);
     else if (state === 'waiting') body = t('shared.state.waiting.body');
     else if (state === 'signin') body = t('shared.state.signin.body');
     else if (state === 'up_to_date' && share.omitted_photos > 0) body = t('receipt.photos.omitted', [['name', name], ['count', window.JournalI18n.cardinalQuantity(share.omitted_photos)]]);
     const tier = TIERS.includes(share.tier) ? share.tier : 'overview';
     const leftOut = Number(share.left_out) || 0;
     const meta = [t(`shared.tier.${tier}`)];
+    const { rest, deleted } = waitsIn(share.pending);
+    const [parts, could] = [rest, deleted].map(pendingParts);
+    const more = Boolean(share.pending && share.pending.may_have_gone);
+    // Until it can be sent again, the copy that is there is the one from before the delete.
+    const cut = `shared.state.review.deleted${state === 'waiting' || state === 'signin' ? '.unsent' : ''}`;
     if (leftOut) meta.push(t('shared.left.out', count(leftOut)));
     return `<li class="exp-share-srow exp-share-srow--${state}">`
       + avatar(name)
       + `<div class="exp-share-srow-main">`
       + `<button type="button" class="exp-link-btn exp-share-srow-name" data-share-goto-link="${app.esc(share.link_id)}">${app.esc(name)}</button>`
       + `<span class="exp-share-muted">${app.esc(meta.join(' · '))}</span>`
-      + `<span class="exp-share-srow-state">${icon(state)}<span>${te(label)}</span></span>`
+      + (beside ? '' : `<span class="exp-share-srow-state">${icon(state)}<span>${te(label)}</span></span>`)
       + (body ? `<p class="exp-share-srow-body">${app.esc(body)}</p>` : '')
       + (state === 'signin' ? `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-goto-signin>${te('people.account.signin')}</button></div>` : '')
       + (share.pending ? `<span class="exp-share-srow-state exp-share-srow-review" data-share-review-state>${icon('signin')}<span>${te('shared.state.review')}</span></span>`
-        + `<p class="exp-share-srow-body">${app.esc(t('shared.state.review.body', [['parts', list(pendingParts(share.pending))], ['name', name]]))}</p>`
-        + (share.pending.may_have_gone ? `<p class="exp-share-srow-body">${app.esc(t('shared.state.review.sent', [['name', name]]))}</p>` : '')
+        + (parts.length || !could.length ? `<p class="exp-share-srow-body">${app.esc(t(more ? 'shared.state.review.body.more' : 'shared.state.review.body', [['parts', list(parts)], ['name', name]]))}</p>` : '')
+        + (could.length ? `<p class="exp-share-srow-body" data-share-deleted>${app.esc(t(cut, [['parts', list(could)], ['name', name]]))}</p>` : '')
+        + (more ? `<p class="exp-share-srow-body exp-share-sent">${app.esc(t('shared.state.review.sent', [['name', name]]))}</p>` : '')
         + `<div><button type="button" class="exp-btn exp-btn--sm exp-btn--primary exp-share-target" data-share-review="${app.esc(share.link_id)}">${te('shared.action.review')}</button></div>` : '')
       + `</div>`
       + `<div class="exp-share-srow-actions">`
@@ -457,7 +466,15 @@
     return mask;
   }
 
-  // What the journal wrote since the owner last shared, in counts.
+  // What waits, in two: what the journal wrote or found since the owner last shared, and
+  // what was there before something the experience was made from was deleted. That can
+  // tell what it was, so it waits until the journal writes it again, or the owner looks.
+  function waitsIn(pending) {
+    const { after_delete: cut, title, people, places, ...others } = pending || {};
+    return cut ? { rest: others, deleted: { title, people, places } } : { rest: pending || {}, deleted: {} };
+  }
+
+  // Either of them, in counts.
   function pendingParts(pending) {
     const parts = [];
     const n = (xs) => (Array.isArray(xs) ? xs.length : 0);
@@ -961,40 +978,53 @@
     const groups = [];
     const waiting = pendingKeys(sheet);
     if (sheet.pending) {
-      const p = sheet.pending;
-      const rows = [];
-      (p.activities || []).filter((a) => a && a.ref).map((a) => previewedActivity(sheet, a)).forEach((a) => {
-        const key = refKey(a.ref, exp.primary_facet);
-        const time = app.formatTimeRange(a.started_at, a.ended_at);
-        rows.push(checkRow('activities', key, `<strong>${app.esc(a.title || '')}</strong>${time ? ` <span class="exp-share-muted">· ${app.esc(time)}</span>` : ''}`, '', !sheet.mask.activities.has(key)));
-      });
-      (p.moments || []).forEach((m) => {
-        if (!m || !m.id) return;
-        const time = app.formatTimeRange(m.started_at, m.started_at);
-        rows.push(checkRow('moments', m.id, `${time ? `<span class="exp-share-muted">${app.esc(time)}</span> ` : ''}${app.esc(m.summary || '')}`, '', !sheet.mask.moments.has(m.id)));
-      });
-      (p.media || []).forEach((m) => {
-        if (!m || !m.media_ref) return;
-        rows.push(photoRow(sheet, m.media_ref, m.alt));
-      });
-      (p.people || []).forEach((one) => {
-        if (!one || !one.entity_id) return;
-        rows.push(personRow(people.find((known) => known.entity_id === one.entity_id) || one));
-      });
-      (p.places || []).filter(Boolean).forEach((name) => rows.push(placeRow(name)));
+      const { rest, deleted } = waitsIn(sheet.pending);
       const whom = [['name', who || t('sheet.them')]];
-      const help = rows.length ? `<p class="exp-share-muted">${app.esc(t('sheet.review.help', whom))}</p>` : '';
-      // The words about the whole experience can't be left out, only changed.
-      const words = [['field.title', p.title], ['field.summary', p.summary]].filter(([, text]) => text);
-      words.forEach(([label, text]) => rows.push(`<div class="exp-share-review-words"><span class="exp-share-muted">${te(label)}</span><p>${app.esc(text)}</p></div>`));
-      if (words.length) rows.push(`<p class="exp-share-muted">${app.esc(t('sheet.review.words', whom))}</p>`);
-      const headings = sheet.tier === 'full' ? (p.headings || []).filter((a) => a && a.ref).map((a) => previewedActivity(sheet, a)).filter(headingOf) : [];
+      const note = (text) => `<p class="exp-share-muted">${app.esc(text)}</p>`;
+      const rowsOf = (p, goes) => {
+        const rows = [];
+        (p.activities || []).filter((a) => a && a.ref).map((a) => previewedActivity(sheet, a)).forEach((a) => {
+          const key = refKey(a.ref, exp.primary_facet);
+          const time = app.formatTimeRange(a.started_at, a.ended_at);
+          rows.push(checkRow('activities', key, `<strong>${app.esc(a.title || '')}</strong>${time ? ` <span class="exp-share-muted">· ${app.esc(time)}</span>` : ''}`, '', !sheet.mask.activities.has(key)));
+        });
+        (p.moments || []).forEach((m) => {
+          if (!m || !m.id) return;
+          const time = app.formatTimeRange(m.started_at, m.started_at);
+          rows.push(checkRow('moments', m.id, `${time ? `<span class="exp-share-muted">${app.esc(time)}</span> ` : ''}${app.esc(m.summary || '')}`, '', !sheet.mask.moments.has(m.id)));
+        });
+        (p.media || []).forEach((m) => {
+          if (!m || !m.media_ref) return;
+          rows.push(photoRow(sheet, m.media_ref, m.alt));
+        });
+        (p.people || []).forEach((one) => {
+          if (!one || !one.entity_id) return;
+          rows.push(personRow(people.find((known) => known.entity_id === one.entity_id) || one));
+        });
+        (p.places || []).filter(Boolean).forEach((name) => rows.push(placeRow(name)));
+        if (rows.length) rows.unshift(note(t('sheet.review.help', whom)));
+        // The words about the whole experience can't be left out, only changed.
+        const words = [['field.title', p.title], ['field.summary', p.summary]].filter(([, text]) => text);
+        words.forEach(([label, text]) => rows.push(`<div class="exp-share-review-words"><span class="exp-share-muted">${te(label)}</span><p>${app.esc(text)}</p></div>`));
+        if (words.length) rows.push(note(t(goes, whom)));
+        return rows;
+      };
+      const rows = rowsOf(rest, 'sheet.review.words');
+      const headings = sheet.tier === 'full' ? (rest.headings || []).filter((a) => a && a.ref).map((a) => previewedActivity(sheet, a)).filter(headingOf) : [];
       headings.forEach((a) => rows.push(`<div class="exp-share-review-words"><span class="exp-share-muted">${app.esc(app.formatTimeRange(a.started_at, a.ended_at))}</span><p>${app.esc(a.title)}</p></div>`));
-      if (headings.length) rows.push(`<p class="exp-share-muted">${app.esc(t('sheet.review.headings', whom))}</p>`);
-      if (rows.length) {
-        groups.push(`<div class="exp-share-group exp-share-review" data-share-review-group><span class="exp-share-inc-h">${te('sheet.review.heading')}</span>`
-          + `${help}${rows.join('')}</div>`);
-      }
+      if (headings.length) rows.push(note(t('sheet.review.headings', whom)));
+      const could = rowsOf(deleted, 'sheet.deleted.title');
+      if (could.length) could.unshift(note(t('sheet.deleted.why')));
+      // The share is read again as the sheet opens, so this can be news here. It holds
+      // too for a heading that this much of the experience doesn't show.
+      let sent = sheet.pending.may_have_gone ? `<p class="exp-share-muted exp-share-sent">${app.esc(t('shared.state.review.sent', whom))}</p>` : '';
+      const group = (of, heading, inside) => {
+        groups.push(`<div class="exp-share-group exp-share-review" data-share-review-group="${of}">${heading ? `<span class="exp-share-inc-h">${te(heading)}</span>` : ''}${sent}${inside.join('')}</div>`);
+        sent = '';
+      };
+      if (rows.length) group('new', 'sheet.review.heading', rows);
+      if (could.length) group('deleted', 'sheet.deleted.heading', could);
+      if (sent) group('sent', '', []);
     }
     const seen = people.filter((p) => !waiting.people.has(p.entity_id));
     if (seen.length) {
@@ -1082,6 +1112,8 @@
       : t('sheet.scope.only', [['name', who]])];
     const leftOut = leftOutCount(sheet.mask);
     if (leftOut) sentences.push(t('sheet.scope.left', count(leftOut)));
+    // The title goes with any save, and the list that says so can be out of sight.
+    if (waitsIn(sheet.pending).deleted.title) sentences.push(t('sheet.scope.deleted'));
     return `<p class="exp-share-scope">${app.esc(sentences.join(' '))}</p>`;
   }
 
@@ -2852,12 +2884,20 @@
 .exp-share-srow--signin .exp-share-srow-state { color: var(--danger); }
 .exp-share-review { padding: 0.65rem 0.75rem; border: 1px solid var(--orange); border-radius: 8px; background: var(--orange-wash); }
 .exp-share-review > .exp-share-muted { margin: 0 0 0.25rem; }
+.exp-share-srow-body.exp-share-sent, .exp-share-muted.exp-share-sent { color: var(--ink); }
 .exp-share-review .exp-share-inc--out { opacity: 1; }
 .exp-share-review .exp-share-inc--out .exp-share-inc-main > span:first-child { text-decoration: none; }
 .exp-share-review-words { padding: 0.25rem 0; }
 .exp-share-review-words p { margin: 0; }
 .exp-share-srow-body { margin: 0; font-size: 0.82rem; line-height: 1.42; color: var(--ink-soft); }
 .exp-share-srow-actions { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+/* Beside what it says, the buttons would leave a phone one word a line. */
+.exp-share-srows { container-type: inline-size; }
+@container (max-width: 24rem) {
+  .exp-share-srow { flex-wrap: wrap; }
+  .exp-share-srow-main { flex-basis: calc(100% - 4rem); }
+  .exp-share-srow-actions { flex-basis: 100%; justify-content: flex-end; }
+}
 .exp-share-overlay { position: fixed; inset: 0; z-index: var(--z-active-dialog, 10000); display: flex; align-items: center; justify-content: center; padding: calc(var(--window-top, 0px) + 24px) 24px 24px; box-sizing: border-box; }
 .exp-share-overlay[hidden] { display: none; }
 .exp-share-scrim { position: fixed; inset: 0; background: color-mix(in srgb, var(--surface-dark) 50%, transparent); }
