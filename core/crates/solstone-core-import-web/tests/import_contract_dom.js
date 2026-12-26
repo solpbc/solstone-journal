@@ -717,6 +717,8 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   window.crypto = { randomUUID: webcrypto.randomUUID.bind(webcrypto), getRandomValues: webcrypto.getRandomValues.bind(webcrypto) };
   doc.window = window;
   const entries = [{ url: current.href, state: { solRoute: { id: 'e0', owner: 'router' } } }];
+  // How the browser got to the entry it is on, as the shell says it (shell.html).
+  window.solEntry = { how: 'load' };
   let index = 0;
   // A traversal between two entries of one path that differ in the hash
   // fires popstate, then hashchange, as a browser does.
@@ -724,6 +726,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     const before = new URL(current.href);
     index = to;
     location.set(entries[index].url);
+    window.solEntry.how = 'traverse';
     window.fire({ type: 'popstate', state: entries[index].state });
     const after = new URL(current.href);
     if (before.pathname === after.pathname && before.hash !== after.hash) window.fire({ type: 'hashchange' });
