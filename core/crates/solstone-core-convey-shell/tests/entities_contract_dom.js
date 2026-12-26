@@ -3513,7 +3513,7 @@ module.exports = async function entitiesContractCases(manifestDir) {
       const { p } = await begin(editor);
       // An entry of the view's own to go back to.
       if (step === 'back') {
-        p.entries.unshift({ url: `${ORIGIN}/app/entities/`, state: { solRoute: { id: 'e-before', owner: 'router' } } });
+        p.entries.unshift({ url: `${ORIGIN}/app/entities/`, state: { solRoute: { id: 'e-before', owner: 'router', at: -1 } } });
         p.window.history.go(1);
         await settle();
         if (!editor.field(p)) {

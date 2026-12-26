@@ -384,25 +384,73 @@ function matches(node, selector) {
 
 // ---- the history: entries of this document, and one before it
 
-function makeHistory(window, location, record) {
-  const entries = [{ url: 'http://elsewhere.test/', state: null, other: true }];
-  let index = 0;
+// `from` is the history of a page that is loaded again, on the entry it stood on.
+// What engines do with an entry the browser makes itself, for a hash, measured in each.
+// `navigation`: it says what kind of change it was, before anything else is told.
+// `empties`: the hash that is there already, pressed again, leaves nothing on its entry.
+// `silent`: and no `popstate` comes for that.
+const ENGINES = {
+  chromium: { navigation: true },
+  firefox: { navigation: true, empties: true },
+  'silent firefox': { navigation: true, empties: true, silent: true },
+  older: {},
+  'older firefox': { empties: true },
+};
+let engineNow = process.env.ENGINE || 'chromium';
+
+function makeHistory(window, location, record, from = null) {
+  const engine = ENGINES[engineNow];
+  const entries = from ? structuredClone(from.entries) : [{ url: 'http://elsewhere.test/', state: null, other: true }];
+  let index = from ? from.index() : 0;
+  const changed = new Set();
+  // In a browser the kind of change is told before the call that made it returns.
+  const tell = (navigationType) => { if (engine.navigation) [...changed].forEach((fn) => fn({ type: 'currententrychange', navigationType })); };
+  const add = (entry) => {
+    entries.splice(index + 1);
+    entries.push(entry);
+    index += 1;
+    location.set(entry.url);
+    tell('push');
+  };
   const history = {
     scrollRestoration: 'auto',
     get length() { return entries.length; },
     get state() { return entries[index].state; },
     pushState(state, _title, url) {
-      entries.splice(index + 1);
-      entries.push({ url: new URL(url, location.href).href, state: structuredClone(state) });
-      index += 1;
-      location.set(entries[index].url);
+      add({ url: new URL(url, location.href).href, state: structuredClone(state) });
     },
     replaceState(state, _title, url) {
-      entries[index] = { url: url === undefined ? entries[index].url : new URL(url, location.href).href, state: structuredClone(state) };
+      Object.assign(entries[index], { url: url === undefined ? entries[index].url : new URL(url, location.href).href, state: structuredClone(state) });
       location.set(entries[index].url);
+      tell('replace');
+    },
+    // What the browser does by itself for a hash that is typed or linked to: a new
+    // entry with nothing on it, or the one it is on when that hash is there already.
+    hash(value) {
+      const url = new URL(value, location.href).href;
+      const same = url === entries[index].url;
+      if (same) {
+        if (engine.empties) entries[index].state = null;
+        tell('replace');
+      } else {
+        add({ url, state: null });
+      }
+      if (!same || !engine.silent) window.dispatchEvent({ type: 'popstate', state: null });
+    },
+    // An address the page puts in this one's place, with a hash: nothing is left on it.
+    swap(value) {
+      entries[index] = { url: new URL(value, location.href).href, state: null };
+      location.set(entries[index].url);
+      tell('replace');
+      window.dispatchEvent({ type: 'popstate', state: null });
     },
     // A move to an entry of another document is the browser's: this page goes.
     async go(delta) {
+      // No step at all is a reload, as in a browser.
+      if (!delta) {
+        location.reload();
+        return;
+      }
       const next = index + delta;
       if (next < 0 || next >= entries.length) return;
       index = next;
@@ -411,6 +459,7 @@ function makeHistory(window, location, record) {
         return;
       }
       location.set(entries[index].url);
+      tell('traverse');
       window.dispatchEvent({ type: 'popstate', state: entries[index].state });
     },
     back() { return history.go(-1); },
@@ -418,6 +467,11 @@ function makeHistory(window, location, record) {
     entries,
     index: () => index,
   };
+  if (engine.navigation) {
+    window.navigation = {
+      addEventListener(type, fn) { assert.strictEqual(type, 'currententrychange'); changed.add(fn); },
+    };
+  }
   return history;
 }
 
@@ -1034,6 +1088,16 @@ const VIEW_CODE = {
     });`,
 };
 
+// The two that see to the page's entries, before anything else runs.
+function historyScripts() {
+  const page = fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8');
+  return ['Back can open an address', "Every entry of the page's history"].map((start) => {
+    const at = page.indexOf(`<script>\n    // ${start}`);
+    assert.ok(at !== -1, `shell.html has the script "${start}"`);
+    return page.slice(at + '<script>'.length, page.indexOf('</script>', at));
+  });
+}
+
 function headScript() {
   const page = fs.readFileSync(path.join(crateDir, 'assets/static/shell.html'), 'utf8');
   return page.match(/<script>\s*\/\/ The journal's front door[\s\S]*?<\/script>/)[0]
@@ -1100,7 +1164,8 @@ function readyForDialogs(window, document) {
   document.body.appendChild(errorModal);
 }
 
-function makePage({ pathname = '/app/home/', transitions = false, hosted = false, partsIn = null, dialogs = [] } = {}) {
+// `early` is what the owner presses before the page's own files are there.
+function makePage({ pathname = '/app/home/', transitions = false, hosted = false, partsIn = null, dialogs = [], from = null, early = [], session = [] } = {}) {
   const clock = makeClock();
   const server = makeServer();
   const record = { goneScripts: new Set(), locks: 0, drops: 0, assigned: [], replaced: [], hrefs: [], reloads: [], left: [], announced: [], skipped: 0, transitions: 0 };
@@ -1203,8 +1268,9 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
     };
   }
 
-  const history = makeHistory(window, location, record);
-  history.pushState(null, '', pathname);
+  const history = makeHistory(window, location, record, from);
+  if (from) location.set(history.entries[history.index()].url);
+  else history.pushState(null, '', pathname);
   // The event client: listeners and connection handlers, counted.
   const eventListeners = new Map();
   const connectionHandlers = new Set();
@@ -1264,6 +1330,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
     setItem: (key, value) => { writes.push(key); storage.set(key, String(value)); },
     removeItem: (key) => storage.delete(key),
   };
+  session.forEach(([key, value]) => sessionStorage.setItem(key, value));
   Object.assign(window, {
     window, document, location, history, appEvents, FakeObserver, sessionStorage, ResizeObserver: FakeResizeObserver,
     localStorage: { getItem: () => null, setItem: (key) => writes.push('local:' + key), removeItem() {} },
@@ -1273,7 +1340,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
     scrollY: 0,
     scrollTo(_x, y) { window.scrollY = y; },
     matchMedia: () => ({ matches: false, addEventListener() {} }),
-    performance: { mark() {} },
+    performance: { mark() {}, getEntriesByType: () => [{ type: from ? 'reload' : 'navigate' }] },
     console: { log() {}, debug() {}, info() {}, warn() {}, error: (...args) => window.__consoleErrors.push(args.map(String).join(' ')) },
     AbortController, AbortSignal, DOMException, Headers, Response, ReadableStream, TextDecoder, TextEncoder, URL, URLSearchParams,
     Promise, JSON, Map, Set, WeakMap, Error, TypeError, Math, Number, String, Object, Array, Date, structuredClone,
@@ -1310,7 +1377,9 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
   let describe = null;
   if (hosted) window.solDashboardHost = { onScreen: true, sending: () => 0, describeView(fn) { describe = fn; } };
   journalContext(window);
+  for (const script of historyScripts()) vm.runInContext(script, window, { filename: 'shell.html' });
   vm.runInContext(headScript(), window, { filename: 'shell.html' });
+  early.forEach((hash) => history.hash(hash));
   const scripts = ['journal_clock.js', 'date_format.js', 'continuity.js', 'api.js', 'store.js', 'moves.js', 'views.js', 'places.js', 'mount-workspace.js', 'router.js'];
   if (dialogs.length) {
     readyForDialogs(window, document);
@@ -1463,8 +1532,9 @@ function footprint(page) {
 
 let cases = 0;
 const queue = [];
-function asyncCase(name, fn) {
+function asyncCase(name, fn, engine = engineNow) {
   queue.push(async () => {
+    engineNow = engine;
     try {
       await fn();
       cases += 1;
@@ -1473,6 +1543,11 @@ function asyncCase(name, fn) {
       throw error;
     }
   });
+}
+
+// A case about the browser's own entries, in every engine.
+function historyCase(name, fn) {
+  Object.keys(ENGINES).forEach((engine) => asyncCase(`${name} (${engine})`, () => fn(engine), engine));
 }
 
 // ---- the contract
@@ -3342,6 +3417,8 @@ asyncCase('store: moving between views writes nothing to web storage', async () 
   answerDays(page);
   page.server.answers.set('/app/transcripts/api/open-day', page.server.json({ day: '20260101' }));
   await page.boot('home');
+  const opened = [...page.writes];
+  assert.deepStrictEqual(opened, ['solstone:stay'], 'opening the page only names the tab\'s stay');
   for (let i = 0; i < 3; i += 1) {
     page.click('/app/memories/');
     await page.clock.advance(400);
@@ -3350,7 +3427,7 @@ asyncCase('store: moving between views writes nothing to web storage', async () 
     page.click('/app/home/');
     await page.clock.advance(400);
   }
-  assert.deepStrictEqual(page.writes, []);
+  assert.deepStrictEqual(page.writes, opened);
 });
 
 asyncCase('store: a view whose first read failed reads again on the stream\'s connect, once per connect', async () => {
@@ -4082,7 +4159,7 @@ asyncCase('move: a lock closes every open change, whatever ending the move does'
   assert.strictEqual(locked, 1);
 });
 
-asyncCase('move: a back off an entry the browser made for a hash is that step, and no other entry is written over', async () => {
+asyncCase('move: a back off an entry the browser made for a hash only gives up the move, as off any other, and no entry is written over', async () => {
   const page = makePage();
   page.answerAll();
   answerDays(page);
@@ -4092,8 +4169,7 @@ asyncCase('move: a back off an entry the browser made for a hash is that step, a
   page.window.solRouter.navigate('/app/home/');
   await page.clock.advance(1000);
   // A link to a hash on the page, and the view that gives the entry its name.
-  page.history.pushState(null, '', '/app/home/#part');
-  page.window.dispatchEvent({ type: 'popstate', state: null });
+  page.history.hash('#part');
   page.window.SolViews.current().ctx.history.replace('/app/home/#part');
   page.server.answers.set(DAY, null);
   page.window.solRouter.navigate('/app/memories/20260102');
@@ -4102,9 +4178,13 @@ asyncCase('move: a back off an entry the browser made for a hash is that step, a
   await page.history.back();
   await page.clock.advance(400);
   assert.strictEqual(page.window.solMoves.current(), null);
-  assert.strictEqual(page.location.hash || '', '');
-  assert.deepStrictEqual(page.history.entries.slice(1).map((entry) => new URL(entry.url).pathname + new URL(entry.url).hash),
-    ['/app/home/', '/app/memories/20260102', '/app/home/', '/app/home/#part']);
+  assert.strictEqual(page.location.hash, '#part');
+  const addresses = () => page.history.entries.slice(1).map((entry) => new URL(entry.url).pathname + new URL(entry.url).hash);
+  assert.deepStrictEqual(addresses(), ['/app/home/', '/app/memories/20260102', '/app/home/', '/app/home/#part']);
+  await page.history.back();
+  await page.clock.advance(400);
+  assert.deepStrictEqual([page.location.hash || '', page.history.index()], ['', 3], 'the next one is the step');
+  assert.deepStrictEqual(addresses(), ['/app/home/', '/app/memories/20260102', '/app/home/', '/app/home/#part']);
 });
 
 asyncCase('move: what the first page does with its own address while its move is out still steps back in order', async () => {
@@ -5789,8 +5869,7 @@ asyncCase('router: a view clearing its hash after a fragment navigation keeps th
   await page.clock.advance(400);
   assert.ok(page.view('more'));
   // A link to the same path with a hash is the browser's: a new entry with no state, then popstate.
-  page.history.pushState(null, '', '/app/more/#memories/x');
-  page.window.dispatchEvent({ type: 'popstate', state: null });
+  page.history.hash('#memories/x');
   // The view reads the hash and clears it from the address through its own replace.
   page.window.solRouter.viewEntry('replace', '/app/more/');
   const id = page.history.state?.solRoute?.id || null;
@@ -5901,8 +5980,7 @@ asyncCase('agents: its own #memories link is left to the browser and opens in pl
   const event = page.link('/app/agents/#memories/m2').click();
   assert.ok(!event.defaultPrevented, 'the router leaves a hash on agents\' own path to the browser');
   // The browser's fragment navigation.
-  page.history.pushState(null, '', '/app/agents/#memories/m2');
-  page.window.dispatchEvent({ type: 'popstate', state: null });
+  page.history.hash('#memories/m2');
   page.window.dispatchEvent({ type: 'hashchange' });
   await page.clock.advance(50);
   assert.deepStrictEqual(page.window.__views.agents.opened, ['m2'], 'the memory opens in place');
@@ -6071,7 +6149,7 @@ asyncCase('move: backs over a link to a part of the page, given up, end on the p
   answerDays(page);
   await page.boot('home');
   // What a browser does with a link to a part of the page: an entry without a state.
-  page.window.history.pushState(null, '', '/app/home/#part');
+  page.history.hash('#part');
   page.window.solRouter.viewEntry('replace', '/app/home/#part');
   page.window.solRouter.navigate('/app/more/');
   await page.clock.advance(400);
@@ -6259,6 +6337,9 @@ async function keeperPage(name = 'support', query = '', options = {}) {
     disconnect() { page.drawers.delete(this); }
   };
   page.drew = () => [...page.drawers].forEach((observer) => observer.fn([]));
+  // What happens before the first view is there: hashes pressed, and what the view itself writes.
+  (options.pressed || []).forEach((hash) => page.history.hash(hash));
+  if (options.write) page.kept[name].draws = () => page.kept[name].ctx.history[options.write](`/app/${name}/${options.write === 'push' ? '?w=1' : page.location.hash}`);
   page.focusOn = (id) => {
     const node = page.document.getElementById(id);
     node.focus();
@@ -6891,6 +6972,617 @@ asyncCase('leaving: a view can ask about a step of its own in its own words', as
   assert.deepStrictEqual([page.asked.at(-1).message, page.asked.at(-1).action], ['drop the chosen file?', 'drop it']);
   await page.answer(true);
   assert.strictEqual(await answer, true);
+});
+
+// An entry the browser makes itself: a hash typed after the address, or a link to one
+// that nothing took. The view gives it its name, as entities does, or doesn't.
+async function hashPage({ named = true, ...options } = {}) {
+  const page = await keeperPage('support', '', options);
+  const { ctx } = page.kept.support;
+  page.words = false;
+  page.shown = [''];
+  const draw = () => { page.shown.push(page.location.hash || ''); };
+  // From inside the page, so that a step the router takes itself isn't told, as on a real one.
+  vm.runInContext('(ctx, fn) => ctx.on(window, "popstate", fn)', page.window)(ctx, async () => {
+    if (page.words && !(await ctx.confirmLoss({ back: true }))) return;
+    page.words = false;
+    draw();
+  });
+  page.type = async (hash) => {
+    page.history.hash(hash);
+    await page.clock.advance(50);
+    if (named && !page.words) ctx.history.replace(`/app/support/${hash}`);
+  };
+  page.forward = async () => { page.history.forward(); await page.clock.advance(50); };
+  page.stands = () => [page.location.hash || '', page.history.index(), page.asked.length, page.words];
+  page.urls = () => page.history.entries.slice(1).map((entry) => new URL(entry.url).hash);
+  page.ids = () => page.history.entries.slice(1).map((entry) => entry.state?.solRoute?.id ?? null);
+  page.stays = () => page.history.entries.slice(1).map((entry) => entry.state?.solRoute?.stay ?? null);
+  page.counts = () => page.history.entries.slice(1).map((entry) => entry.state?.solRoute?.at ?? null);
+  return page;
+}
+
+for (const named of [true, false]) {
+  const how = named ? 'and the view names' : 'and nothing names';
+
+  historyCase(`leaving: no, then back and yes on the same edit, off an entry the browser made ${how}`, async () => {
+    const page = await hashPage({ named });
+    await page.type('#note');
+    const ids = page.ids();
+    page.words = true;
+    await page.back();
+    assert.deepStrictEqual(page.stands(), ['#note', 2, 1, true], 'the browser is on what the page shows while it asks');
+    await page.answer(false);
+    assert.deepStrictEqual(page.stands(), ['#note', 2, 1, true], 'no stays, with the words');
+    assert.deepStrictEqual(page.urls(), ['', '#note'], 'the list keeps its address');
+    await page.back();
+    assert.deepStrictEqual(page.stands(), ['#note', 2, 2, true], 'the next back asks again');
+    await page.answer(true);
+    assert.deepStrictEqual(page.stands(), ['', 1, 2, false], 'one yes leaves, to the list');
+    assert.deepStrictEqual([page.urls(), page.ids(), page.shown.at(-1)], [['', '#note'], ids, '']);
+    await page.forward();
+    assert.deepStrictEqual([page.stands(), page.shown.at(-1)], [['#note', 2, 2, false], '#note'], 'and forward is the detail');
+    await page.back();
+    assert.deepStrictEqual(page.stands(), ['', 1, 2, false]);
+    await page.back();
+    assert.deepStrictEqual(page.record.left, ['http://elsewhere.test/'], 'one more ordinary back goes on from the list');
+    assert.deepStrictEqual(page.record.reloads, []);
+  });
+
+  historyCase(`leaving: between two entries the browser made ${how}, both ways, and to a new one`, async (engine) => {
+    const page = await hashPage({ named });
+    await page.type('#note');
+    await page.type('#other');
+    const ids = page.ids();
+    page.words = true;
+    await page.back();
+    await page.answer(true);
+    assert.deepStrictEqual(page.stands(), ['#note', 2, 1, false]);
+    page.words = true;
+    await page.forward();
+    assert.deepStrictEqual(page.stands(), ['#note', 2, 2, true]);
+    await page.answer(false);
+    assert.deepStrictEqual([page.stands(), page.urls(), page.ids()], [['#note', 2, 2, true], ['', '#note', '#other'], ids]);
+    await page.forward();
+    await page.answer(true);
+    assert.deepStrictEqual([page.stands(), page.shown.at(-1)], [['#other', 3, 3, false], '#other']);
+    await page.back();
+    // The hash itself is what would drop the words.
+    page.words = true;
+    await page.type('#third');
+    assert.deepStrictEqual(page.stands(), ['#note', ENGINES[engine].navigation ? 2 : 4, 4, true]);
+    await page.answer(false);
+    if (ENGINES[engine].navigation) {
+      assert.deepStrictEqual([page.stands(), page.urls()], [['#note', 2, 4, true], ['', '#note', '#third']]);
+      await page.forward();
+      await page.answer(true);
+      assert.deepStrictEqual([page.stands(), page.urls()], [['#third', 3, 5, false], ['', '#note', '#third']]);
+    } else {
+      // As many entries as before: it could be an old one, so the page stands after it.
+      assert.deepStrictEqual([page.stands(), page.urls()], [['#note', 4, 4, true], ['', '#note', '#third', '#note']]);
+      await page.back();
+      await page.answer(true);
+      assert.deepStrictEqual(page.stands(), ['#third', 3, 5, false]);
+    }
+    assert.deepStrictEqual([page.record.left, page.record.reloads], [[], []]);
+  });
+}
+
+// A browser takes a step after the script that asked for it, in the order they came.
+function slowly(page) {
+  const { go } = page.history;
+  const steps = [];
+  let asked = 0;
+  page.history.go = (delta) => { steps.push(delta); asked += 1; };
+  page.land = async () => { if (steps.length) go(steps.shift()); await page.clock.advance(10); };
+  page.landAll = async () => { for (let n = 0; n < 40 && (steps.length || n < 8); n += 1) await page.land(); };
+  page.steps = () => asked;
+}
+const entriesOf = (page) => page.history.entries.slice(1).map((entry) => `${entry.state?.solRoute?.at ?? '-'} ${entry.url.replace(ORIGIN, '')}`);
+
+historyCase('leaving: a hash typed under a held long back takes the place of the page\'s own entry, which stands after it', async () => {
+  for (const how of ['given up', 'no', 'yes']) {
+    const page = await keeperPage('sources');
+    const { support, sources } = page.kept;
+    await page.press('/app/support/?ticket=9');
+    page.history.hash('#note');
+    await page.clock.advance(50);
+    let arrive;
+    sources.wait = new Promise((resolve) => { arrive = resolve; });
+    page.history.go(-2);
+    await page.clock.advance(50);
+    page.history.hash('#typed');
+    await page.clock.advance(50);
+    assert.deepStrictEqual([page.view('support'), entriesOf(page)], [true, ['0 /app/sources/', '1 /app/sources/#typed']], how);
+    if (how === 'given up') {
+      page.window.solMoves.current().end('cancelled');
+      // A link from there, and a phone's back returns to it.
+      await page.press('/app/agents/?about=3');
+      assert.strictEqual(page.window.solRouter.backState(), 'link');
+      assert.strictEqual(page.window.solRouter.back(), true);
+      await page.clock.advance(50);
+      page.history.entries.pop();
+    } else {
+      // Words typed while the other view was read.
+      support.blocks = { key: 'draft' };
+      arrive();
+      await page.clock.advance(50);
+      assert.strictEqual(page.asked.length, 1);
+      await page.answer(how === 'yes');
+    }
+    await page.clock.advance(50);
+    if (how !== 'yes') {
+      const were = ['0 /app/sources/', '1 /app/sources/#typed', '2 /app/support/?ticket=9#note'];
+      assert.deepStrictEqual([page.view('support'), page.history.index(), entriesOf(page)], [true, 3, were], how);
+      // Kept, asked about again, and then one step to what was typed.
+      support.blocks = { key: 'draft' };
+      sources.wait = undefined;
+      const asked = page.asked.length;
+      await page.back();
+      await page.answer(false);
+      assert.deepStrictEqual([page.view('support'), page.history.index(), entriesOf(page)], [true, 3, were], how);
+      await page.back();
+      await page.answer(true);
+      assert.strictEqual(page.asked.length, asked + 2);
+      support.blocks = null;
+    }
+    assert.deepStrictEqual([page.view('sources'), page.location.hash, page.history.index()], [true, '#typed', 2], how);
+    await page.back();
+    assert.deepStrictEqual([page.view('sources'), page.history.index(), page.record.left, page.record.reloads], [true, 1, [], []], how);
+    await page.back();
+    assert.deepStrictEqual([page.record.left, page.record.reloads], [['http://elsewhere.test/'], []], how);
+  }
+});
+
+historyCase('leaving: a hash pressed while the browser is on its way back to the page counts, and the page stands after it', async () => {
+  const page = await hashPage({ named: false });
+  await page.type('#one');
+  await page.type('#two');
+  page.words = true;
+  slowly(page);
+  page.history.go(-2);
+  await page.land();
+  assert.deepStrictEqual([page.history.index(), page.steps()], [1, 2], 'the way back is asked for');
+  // The browser drops a step that has nowhere to go.
+  page.history.hash('#pressed');
+  await page.landAll();
+  assert.deepStrictEqual([page.location.hash, page.words, entriesOf(page)],
+    ['#two', true, ['0 /app/support/', '1 /app/support/#pressed', '2 /app/support/#two']]);
+  await page.answer(false);
+  await page.landAll();
+  assert.deepStrictEqual([page.location.hash, page.words, page.history.index()], ['#two', true, 3]);
+  page.history.go(-1);
+  await page.landAll();
+  await page.answer(true);
+  await page.landAll();
+  assert.deepStrictEqual([page.location.hash, page.words, page.history.index(), page.shown.at(-1)], ['#pressed', false, 2, '#pressed']);
+  page.history.go(-1);
+  await page.landAll();
+  assert.deepStrictEqual([page.history.index(), page.record.left, page.record.reloads], [1, [], []]);
+});
+
+historyCase('leaving: steps pressed in one go are put right with one more, not one for each', async () => {
+  const page = await hashPage({ named: false });
+  for (const hash of ['#one', '#two', '#three', '#four']) await page.type(hash);
+  page.history.go(-1);
+  await page.clock.advance(50);
+  page.words = true;
+  slowly(page);
+  const before = page.steps();
+  page.history.go(-1);
+  page.history.go(-1);
+  await page.landAll();
+  assert.deepStrictEqual([page.location.hash, page.history.index(), page.words, page.asked.length], ['#three', 4, true, 1]);
+  assert.ok(page.steps() - before <= 4, `two steps of the owner's and two at most of ours, not ${page.steps() - before}`);
+  await page.answer(false);
+  await page.landAll();
+  assert.deepStrictEqual([page.location.hash, page.history.index(), page.words, page.record.left, page.record.reloads], ['#three', 4, true, [], []]);
+});
+
+historyCase('leaving: what a view writes while the browser is on its way back lands on the page\'s entry', async () => {
+  for (const kind of ['replace', 'push']) {
+    const page = await hashPage({ named: false });
+    await page.type('#one');
+    await page.type('#two');
+    page.words = true;
+    slowly(page);
+    page.history.go(-2);
+    await page.land();
+    page.kept.support.ctx.history[kind]('/app/support/?written=1');
+    await page.landAll();
+    await page.answer(false);
+    await page.landAll();
+    assert.deepStrictEqual(entriesOf(page), kind === 'replace'
+      ? ['0 /app/support/', '1 /app/support/#one', '2 /app/support/?written=1']
+      : ['0 /app/support/', '1 /app/support/#one', '2 /app/support/#two', '3 /app/support/?written=1'], kind);
+    assert.strictEqual(page.history.index(), kind === 'replace' ? 3 : 4);
+  }
+});
+
+historyCase('leaving: a way back the browser never takes ends with the page on an entry of its own', async () => {
+  const page = await hashPage({ named: false });
+  await page.type('#one');
+  await page.type('#two');
+  page.words = true;
+  const { go } = page.history;
+  let steps = 0;
+  page.history.go = () => { steps += 1; };
+  go(-2);
+  await page.clock.advance(1100);
+  page.history.go = go;
+  assert.deepStrictEqual([page.location.hash, page.words, steps, page.asked.length], ['#two', true, 1, 1]);
+  assert.deepStrictEqual(entriesOf(page), ['0 /app/support/', '1 /app/support/#two']);
+  await page.answer(true);
+  assert.deepStrictEqual([page.location.hash, page.history.index(), page.record.left, page.record.reloads], ['', 1, [], []]);
+});
+
+historyCase('leaving: the hash that is there, pressed again before the page has its files or as it is loaded again, keeps its number and its stay', async () => {
+  for (const reloaded of [false, true]) {
+    const before = await hashPage({ early: ['#main-content'] });
+    const stay = before.stays()[0];
+    assert.ok(stay);
+    const page = reloaded
+      ? await hashPage({ from: before.history, session: [['solstone:stay', stay]], early: ['#main-content'] })
+      : await hashPage({ early: ['#main-content', '#main-content'], session: [['solstone:stay', stay]] });
+    assert.deepStrictEqual([page.counts(), page.stays()], [[0, 1], [stay, stay]], String(reloaded));
+    page.words = true;
+    for (const yes of [false, false, true]) {
+      await page.back();
+      await page.answer(yes);
+      assert.deepStrictEqual([page.history.index(), page.record.left], [yes ? 1 : 2, []], String(reloaded));
+    }
+    assert.deepStrictEqual([page.asked.length, page.words], [3, false]);
+    assert.ok(page.ids()[0] && page.ids()[0] !== page.ids()[1], 'one from before the router was there has an id once it was gone to');
+  }
+});
+
+historyCase('leaving: a link that is still loading isn\'t given up by the hash that is there already', async (engine) => {
+  const page = await keeperPage('sources');
+  const { agents } = page.kept;
+  await page.press('/app/support/?ticket=9');
+  page.history.hash('#note');
+  await page.clock.advance(50);
+  agents.wait = new Promise(() => {});
+  await page.press('/app/agents/?about=3');
+  page.history.hash('#note');
+  await page.clock.advance(50);
+  assert.deepStrictEqual([!!page.window.solMoves.current(), page.history.index()], [true, 3], engine);
+});
+
+historyCase('leaving: a hash the page puts in place of the one there is the same step, and Back returns to it', async (engine) => {
+  const page = await hashPage({ named: false });
+  await page.type('#note');
+  page.history.swap('#instead');
+  await page.clock.advance(50);
+  // A browser that doesn't say what it did can't tell this from a new entry.
+  if (ENGINES[engine].navigation) assert.deepStrictEqual([page.urls(), page.counts(), new Set(page.stays()).size], [['', '#instead'], [0, 1], 1]);
+  page.words = true;
+  await page.back();
+  if (!ENGINES[engine].navigation) await page.clock.advance(1100);
+  await page.answer(false);
+  assert.deepStrictEqual([page.location.hash, page.urls(), page.words], ['#instead', ['', '#instead'], true]);
+});
+
+historyCase('leaving: a hash pressed while the view still reads what a back opens takes the place of the page\'s entry too', async () => {
+  const page = await keeperPage('support');
+  const { ctx } = page.kept.support;
+  const reads = [];
+  vm.runInContext('(ctx, fn) => ctx.on(window, "popstate", fn)', page.window)(ctx, () => {
+    if (!page.reading) return;
+    ctx.move(page.location.href, { mode: 'pop', label: 'support' }, () => new Promise((resolve) => reads.push(resolve)));
+  });
+  for (const hash of ['#one', '#two']) { page.history.hash(hash); await page.clock.advance(50); }
+  page.reading = true;
+  page.history.go(-1);
+  await page.clock.advance(50);
+  page.history.hash('#typed');
+  await page.clock.advance(50);
+  assert.strictEqual(reads.length, 2);
+  page.window.solMoves.current().end('cancelled');
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.history.index(), entriesOf(page).map((entry) => entry.split('/').at(-1))], [4, ['', '#one', '#typed', '#two']]);
+});
+
+historyCase('leaving: a back to an entry from before there were numbers gives up the link that is on its way', async () => {
+  const before = await keeperPage('support');
+  before.history.hash('#one');
+  await before.clock.advance(50);
+  before.history.entries.slice(1).forEach((entry, n) => { entry.state = { solRoute: { id: `old-${n}`, owner: 'view' } }; });
+  const page = await keeperPage('support', '', { from: before.history });
+  page.kept.agents.wait = new Promise(() => {});
+  await page.press('/app/agents/?about=3');
+  assert.ok(page.window.solMoves.current());
+  // Past the spare entry the link began with.
+  page.history.go(-2);
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.window.solMoves.current(), page.view('support'), page.location.hash], [null, true, '#one']);
+  assert.deepStrictEqual([page.history.index(), entriesOf(page).map((entry) => entry.split('/').at(-1))], [2, ['', '#one']]);
+});
+
+// A tab that was open when the page began to number them. `old`: as the page before
+// wrote them, an id and no number, and nothing on those the browser made. `mixed`:
+// some were numbered by a page since, each load from its own nought. `again`: and the
+// page was loaded once more on the one it had just numbered.
+for (const form of ['old', 'mixed', 'again']) {
+  historyCase(`leaving: entries from before they had numbers are found, one step at a time (${form})`, async () => {
+    for (const standsOn of [1, 2, 3, 4]) {
+      const before = await hashPage({ named: false });
+      for (const hash of ['#one', '#two', '#three']) await before.type(hash);
+      before.history.go(standsOn - before.history.index() || -99);
+      await before.clock.advance(50);
+      before.history.entries.slice(1).forEach((entry, n) => {
+        if (form === 'again' ? n === standsOn - 1 : n % 2) entry.state = null;
+        else if (form === 'old') entry.state = { solRoute: { id: `old-${n}`, owner: 'view' } };
+      });
+      const once = form === 'again' && await hashPage({ named: false, from: before.history });
+      const page = await hashPage({ named: false, from: (once || before).history });
+      let steps = 0;
+      const { go } = page.history;
+      page.history.go = (delta) => { steps += 1; return go(delta); };
+      const hashes = ['', '#one', '#two', '#three'];
+      for (let at = standsOn; at > 1; at -= 1) {
+        const where = `${standsOn}, ${at}`;
+        page.words = true;
+        steps = 0;
+        await page.back();
+        await page.clock.advance(1100);
+        await page.answer(false);
+        assert.deepStrictEqual([page.location.hash, page.words], [hashes[at - 1], true], `${where}: no stays`);
+        assert.ok(steps <= 4, `${where}: ${steps} steps`);
+        await page.back();
+        await page.clock.advance(1100);
+        await page.answer(true);
+        await page.clock.advance(1100);
+        assert.deepStrictEqual([page.record.left, page.record.reloads], [[], []], `${where}: still here`);
+        assert.deepStrictEqual([page.location.hash, page.words], [hashes[at - 2], false], `${where}: one yes, one step`);
+        assert.strictEqual(page.history.index(), at - 1, where);
+        assert.ok(page.ids()[at - 2] && page.ids()[at - 2] === page.window.solRouter.held().entryId, 'and it has an id from then on');
+      }
+    }
+  });
+}
+
+// Pressed while the page is still on its way: the link past the menu, and a hash
+// typed. Before the page's own files, and after them while the view reads.
+for (const when of ['before the page has its files', 'before the view is there']) {
+  historyCase(`leaving: hashes pressed ${when} are steps of their own, and none leaves the journal unasked`, async () => {
+    const pressed = ['#main-content', '#second'];
+    const early = when.includes('files');
+    const page = await hashPage(early ? { early: pressed } : { pressed });
+    assert.deepStrictEqual(page.counts(), [0, 1, 2]);
+    await page.type('#named');
+    const urls = ['', '#main-content', '#second', '#named'];
+    assert.deepStrictEqual([page.urls(), page.counts()], [urls, [0, 1, 2, 3]]);
+    // Every step back with unfinished words: no stays, one yes goes one step.
+    for (let at = 3; at > 0; at -= 1) {
+      page.words = true;
+      const asked = page.asked.length;
+      await page.back();
+      await page.answer(false);
+      assert.deepStrictEqual(page.stands(), [urls[at], at + 1, asked + 1, true], 'no stays, with the words');
+      await page.back();
+      await page.answer(true);
+      assert.deepStrictEqual([page.stands(), page.shown.at(-1)], [[urls[at - 1], at, asked + 2, false], urls[at - 1]], 'one yes is one step');
+      assert.deepStrictEqual([page.urls(), page.counts()], [urls, [0, 1, 2, 3]], 'every entry keeps its address');
+    }
+    for (let at = 1; at < 4; at += 1) {
+      await page.forward();
+      assert.deepStrictEqual([page.stands(), page.shown.at(-1)], [[urls[at], at + 1, 6, false], urls[at]]);
+    }
+    page.history.go(-3);
+    await page.clock.advance(50);
+    assert.deepStrictEqual([page.stands(), page.record.left], [['', 1, 6, false], []]);
+    await page.back();
+    assert.deepStrictEqual([page.record.left, page.record.reloads], [['http://elsewhere.test/'], []], 'and then the page before the journal');
+  });
+}
+
+historyCase('leaving: a page loaded again on an entry past the first knows its steps, also when the view writes first', async () => {
+  for (const [write, pressed] of [[null, []], ['replace', []], ['push', []], ['replace', ['#more']], ['push', ['#more']]]) {
+    const before = await hashPage();
+    await before.type('#note');
+    await before.type('#other');
+    const page = await hashPage({ from: before.history, write, pressed });
+    assert.deepStrictEqual(page.counts(), Array.from({ length: 3 + pressed.length + (write === 'push') }, (_, n) => n), `${write} ${pressed}`);
+    const at = page.history.index();
+    page.words = true;
+    await page.back();
+    await page.answer(false);
+    assert.deepStrictEqual([page.history.index(), page.words], [at, true], String(write));
+    await page.back();
+    await page.answer(true);
+    assert.deepStrictEqual([page.history.index(), page.asked.length, page.record.left, page.record.reloads], [at - 1, 2, [], []], String(write));
+  }
+});
+
+historyCase('leaving: the hash that is there already, pressed again, is no step and loads nothing', async (engine) => {
+  const page = await hashPage({ named: false });
+  await page.type('#note');
+  const were = [page.ids(), page.counts(), page.stays()];
+  page.words = true;
+  // A view that isn't told asks nothing, and the words are still there.
+  const told = !ENGINES[engine].silent;
+  for (const yes of [false, true]) {
+    await page.type('#note');
+    if (told) await page.answer(yes);
+    assert.deepStrictEqual([page.stands().slice(0, 2), page.ids(), page.counts(), page.stays()], [['#note', 2], ...were], String(yes));
+  }
+  assert.deepStrictEqual([page.words, page.asked.length, page.record.reloads], told ? [false, 2, []] : [true, 0, []], 'the yes was for the view');
+  page.words = true;
+  await page.back();
+  await page.answer(true);
+  assert.deepStrictEqual([page.stands(), page.record.left], [['', 1, told ? 3 : 1, false], []]);
+});
+
+historyCase('leaving: a hash the view took out of the address and the owner presses again is a new step', async () => {
+  const page = await hashPage({ named: false });
+  await page.type('#note');
+  page.kept.support.ctx.history.replace('/app/support/');
+  await page.type('#note');
+  assert.deepStrictEqual([page.urls(), page.counts()], [['', '', '#note'], [0, 1, 2]]);
+  assert.strictEqual(new Set(page.ids()).size, 3);
+  assert.ok(page.ids().every(Boolean), 'each has an id, so its scroll and its place are found again');
+  assert.strictEqual(page.ids().at(-1), page.window.solRouter.held().entryId);
+});
+
+historyCase('leaving: a second back pressed while the browser is still on its way to the page that stays changes nothing', async () => {
+  const page = await keeperPage('sources');
+  const { support } = page.kept;
+  await page.press('/app/agents/?about=3');
+  await page.press('/app/support/?ticket=9');
+  support.blocks = { key: 'draft' };
+  const { go } = page.history;
+  // A browser takes a step after the script that asked for it.
+  const steps = [];
+  page.history.go = (delta) => { steps.push(delta); };
+  go(-1);
+  await page.clock.advance(10);
+  go(-1);
+  while (steps.length) {
+    go(steps.shift());
+    await page.clock.advance(10);
+  }
+  page.history.go = go;
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.view('support'), page.address(), page.history.index(), page.asked.length], [true, '/app/support/?ticket=9', 3, 1]);
+  await page.answer(false);
+  assert.deepStrictEqual(page.history.entries.slice(1).map((entry) => entry.url.replace(ORIGIN, '')),
+    ['/app/sources/', '/app/agents/?about=3', '/app/support/?ticket=9']);
+});
+
+historyCase('leaving: a yes to a forward off an entry the browser made takes it, to an entry the view made', async () => {
+  const page = await hashPage({ named: false });
+  await page.type('#note');
+  page.kept.support.ctx.history.push('/app/support/?page=2');
+  await page.back();
+  page.words = true;
+  await page.forward();
+  await page.answer(false);
+  assert.deepStrictEqual(page.stands(), ['#note', 2, 1, true]);
+  await page.forward();
+  await page.answer(true);
+  assert.deepStrictEqual([page.address(), page.stands(), page.urls()], ['/app/support/?page=2', ['', 3, 2, false], ['', '#note', '']]);
+});
+
+historyCase('leaving: a long back to another view over entries the browser made, kept or given up, leaves each as it was', async () => {
+  for (const how of ['no', 'given up']) {
+    const page = await keeperPage('sources');
+    const { support, sources } = page.kept;
+    await page.press('/app/support/?ticket=9');
+    page.history.hash('#note');
+    await page.clock.advance(50);
+    const entries = () => page.history.entries.slice(1).map((entry) => `${entry.state.solRoute.at} ${entry.url.replace(ORIGIN, '')}`);
+    const were = ['0 /app/sources/', '1 /app/support/?ticket=9', '2 /app/support/?ticket=9#note'];
+    assert.deepStrictEqual(entries(), were);
+    if (how === 'no') support.blocks = { key: 'draft' };
+    else sources.wait = new Promise(() => {});
+    page.history.go(-2);
+    await page.clock.advance(50);
+    if (how === 'no') await page.answer(false);
+    else page.window.solMoves.current().end('cancelled');
+    await page.clock.advance(50);
+    assert.deepStrictEqual([page.view('support'), page.history.index(), entries()], [true, 3, were], how);
+    // What comes next is counted on from there.
+    page.history.hash('#next');
+    await page.clock.advance(50);
+    assert.deepStrictEqual(entries(), [...were, '3 /app/support/?ticket=9#next'], how);
+    support.blocks = null;
+    sources.wait = undefined;
+    page.history.go(-3);
+    await page.clock.advance(50);
+    assert.deepStrictEqual([page.view('sources'), page.history.index(), page.record.left, page.record.reloads], [true, 1, [], []], how);
+  }
+});
+
+historyCase('leaving: a phone\'s back off an entry the browser made undoes the link, and a hash gives up a move without a step', async () => {
+  const page = await keeperPage('sources');
+  const { agents } = page.kept;
+  await page.press('/app/support/?ticket=9');
+  page.history.hash('#main-content');
+  await page.clock.advance(50);
+  agents.wait = new Promise(() => {});
+  await page.press('/app/agents/?about=3');
+  assert.ok(page.window.solMoves.current(), 'the link is on its way');
+  page.history.hash('#second');
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.window.solMoves.current(), page.location.hash, page.history.index()], [null, '#second', 4]);
+  assert.strictEqual(page.window.solRouter.backState(), 'link');
+  assert.strictEqual(page.window.solRouter.back(), true);
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.view('sources'), page.history.index()], [true, 1]);
+  // The hash a link opened, pressed again, is still what the link opened.
+  page.window.solRouter.navigate('/app/support/#note');
+  await page.clock.advance(50);
+  assert.strictEqual(page.window.solRouter.backState(), 'link');
+  page.history.hash('#note');
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.window.solRouter.backState(), page.history.index()], ['link', 2]);
+});
+
+historyCase('layers: a hash pressed under a glance closes it, or goes back under one that stays, and each entry keeps its address', async () => {
+  for (const stays of [false, true]) {
+    const page = await keeperPage();
+    let closed = 0;
+    const onBack = () => { closed += 1; if (stays && closed === 1) page.window.solRouter.holdBack(onBack); };
+    page.window.solRouter.holdBack(onBack);
+    page.history.hash('#main-content');
+    await page.clock.advance(50);
+    const entries = () => page.history.entries.slice(1).map((entry) => `${entry.state.solRoute.at} ${new URL(entry.url).hash}`);
+    assert.deepStrictEqual([closed, entries()], [1, ['0 ', '1 ', '2 #main-content']]);
+    assert.deepStrictEqual([page.window.solRouter.backState(), page.history.index(), page.location.hash || ''],
+      stays ? ['layer', 2, ''] : ['none', 3, '#main-content'], String(stays));
+    await page.back();
+    await page.clock.advance(50);
+    assert.deepStrictEqual([closed, page.history.index(), page.location.hash || '', page.view('support')],
+      stays ? [2, 1, '', true] : [1, 2, '', true], String(stays));
+    assert.deepStrictEqual([entries(), page.record.left, page.record.reloads], [['0 ', '1 ', '2 #main-content'], [], []]);
+  }
+});
+
+historyCase('journal: every entry says which stay it is of, also one the browser made, and that check comes first', async () => {
+  const page = await hashPage({ early: ['#main-content'] });
+  const stay = page.window.sessionStorage.getItem('solstone:stay');
+  page.window.solDashboardLock = { covered: false, stay };
+  await page.type('#mounted');
+  page.history.hash('#unnamed');
+  await page.clock.advance(50);
+  page.window.history.pushState({ other: 1 }, '', '/app/support/?by=hand');
+  assert.strictEqual(page.window.history.state.other, 1, 'what else is on it stays');
+  assert.ok(stay);
+  // With all that was on the one before.
+  page.window.history.pushState(page.window.history.state, '', '/app/support/?by=copy');
+  assert.deepStrictEqual(page.stays(), [stay, stay, stay, stay, stay, stay]);
+  assert.deepStrictEqual(page.counts(), [0, 1, 2, 3, 4, 5]);
+  // A page opened there. Answers with what its first scripts did.
+  const opened = (state, { type = 'back_forward', left = `x ${stay}` } = {}) => {
+    const kept = new Map([...(left ? [['solstone:left', left]] : []), ['solstone:stay', 'theirs']]);
+    const did = [];
+    const entry = { state };
+    const window = {
+      history: { get state() { return entry.state; }, pushState() { did.push('push'); }, replaceState(next) { did.push('write'); entry.state = next; } },
+      location: { href: `${ORIGIN}/app/support/?q=1`, replace: (to) => did.push(to) },
+      stop: () => did.push('stop'), addEventListener: () => did.push('listen'),
+    };
+    const context = vm.createContext({
+      window, location: window.location, document: { documentElement: { style: { setProperty: (_n, value) => did.push(value) } } },
+      performance: { getEntriesByType: () => [{ type }] },
+      sessionStorage: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => { did.push(key); kept.set(key, value); } },
+    });
+    historyScripts().forEach((script) => vm.runInContext(script, context));
+    return [did.filter((what) => what !== 'listen'), kept.get('solstone:stay'), entry.state?.solRoute?.stay ?? null];
+  };
+  // Another journal answers there now, and Back opens one of them in a new page.
+  page.history.entries.slice(1).forEach((entry, n) => {
+    assert.deepStrictEqual(opened(entry.state), [['none', 'stop', '/'], 'theirs', stay], `entry ${n}`);
+  });
+  // One that doesn't say whose it was: from before entries did, or emptied.
+  for (const state of [null, { solRoute: { id: 'e', owner: 'view' } }, { other: 1 }]) {
+    assert.deepStrictEqual(opened(state), [['none', 'stop', '/'], 'theirs', null], 'come back to');
+    assert.deepStrictEqual(opened(state, { left: null }), [['write'], 'theirs', 'theirs'], 'no journal was left in this tab');
+    assert.deepStrictEqual(opened(state, { type: 'navigate' }), [['write'], 'theirs', 'theirs'], 'a new page of this journal');
+    assert.deepStrictEqual(opened(state, { type: 'reload' }), [['write'], 'theirs', 'theirs'], 'the page there, loaded again');
+  }
+  assert.deepStrictEqual(opened({ solRoute: { stay: 'theirs', at: 1, run: 'one' } }), [[], 'theirs', 'theirs'], 'this journal\'s own');
 });
 
 asyncCase('places: another journal, or the end of the owner\'s access, clears all of it, and none of it is written anywhere', async () => {

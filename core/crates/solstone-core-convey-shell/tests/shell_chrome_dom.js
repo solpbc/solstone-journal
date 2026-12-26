@@ -681,6 +681,7 @@ function createHarness(options = {}) {
     return named ? 'refused' : 'unknown';
   };
   window.readOutcome ??= () => 'failed';
+  window.history ??= { state: null };
   for (const name of ['store.js', 'moves.js', 'views.js', 'places.js', 'writes.js', 'router.js']) {
     vm.runInContext(read(name), context, { filename: name });
   }

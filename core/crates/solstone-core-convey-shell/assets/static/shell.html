@@ -17,10 +17,14 @@
     // Back can open an address from before another journal took this one's place
     // (dashboard-lock.js), with what was searched for or open there. Nothing here
     // reads it or asks this journal for it: the page opens at its start instead.
+    // An entry gets its stay as it is made, so one that comes back without can't say
+    // whose it was. Once a journal was left in this tab, that one isn't opened either.
     window.solLeftBehind = function (state) {
       try {
+        var left = (sessionStorage.getItem('solstone:left') || '').split(' ');
         var stay = state && state.solRoute && state.solRoute.stay;
-        return !!stay && (sessionStorage.getItem('solstone:left') || '').split(' ').indexOf(stay) !== -1;
+        if (stay) return left.indexOf(stay) !== -1;
+        return !!left[0] && performance.getEntriesByType('navigation')[0].type === 'back_forward';
       } catch (_) {
         return false;
       }
@@ -30,6 +34,96 @@
       window.stop();
       window.location.replace('/');
     }
+  </script>
+  <script>
+    // Every entry of the page's history has a number of its own (`solRoute.at`), so
+    // that a step back that is asked about, or given up, can be taken back exactly
+    // (router.js). The browser makes entries too, for a hash that is typed or linked
+    // to, and writes nothing on them. So each is numbered here as it is made, one more
+    // than the entry the browser was on, from before there is anything on the page to
+    // press. It gets the tab's stay too, or Back to it could open what was searched
+    // for in a journal that was left.
+    (function () {
+      // The one the page is about to leave stays as it was.
+      if (window.solLeftBehind(window.history.state)) return;
+      var stay = null;
+      try {
+        stay = sessionStorage.getItem('solstone:stay');
+        if (!stay) sessionStorage.setItem('solstone:stay', stay = Math.random().toString(36).slice(2));
+      } catch (_) {}
+      var history = window.history;
+      var push = history.pushState;
+      var replace = history.replaceState;
+      var browser = window.navigation || null;
+      var at = 0;
+      var href = null;
+      var kept = null;
+      var writing = false;
+      var length = 0;
+      // The numbers that go together have the same word (`solRoute.run`). A page opened
+      // on an entry without a number starts its own, so in a tab from before there were
+      // numbers its neighbours can have others, and between two runs nothing says how far
+      // a step went. Not the browser's own order either: WebKit can count one entry twice.
+      var run = null;
+      function newRun() { return Math.random().toString(36).slice(2); }
+      // How the browser came to the entry it is on: 'push', 'replace', 'traverse',
+      // 'same' when the hash that was there already was pressed again, or 'lost' when
+      // nothing says which way it went.
+      var entry = window.solEntry = { how: 'load' };
+      function look(how) {
+        if (writing) return;
+        var state = history.state;
+        var route = state && state.solRoute;
+        var numbered = !!route && typeof route.at === 'number';
+        var same = how === 'replace' && window.location.href === href;
+        // Firefox empties that entry, where others leave it as it was.
+        if (same && !state) {
+          state = kept;
+          route = kept && kept.solRoute;
+        }
+        if (how === 'load') {
+          at = numbered ? route.at : 0;
+          run = numbered ? route.run : newRun();
+        } else if (how === 'push') {
+          at += 1;
+        } else if (how === 'traverse' && numbered && route.run === run) {
+          at = route.at;
+        } else if (how === 'traverse') {
+          how = 'lost';
+          at = 0;
+          run = newRun();
+        }
+        length = history.length;
+        entry.how = same ? 'same' : how;
+        if (state !== history.state || !route || route.at !== at || route.run !== run) {
+          route = Object.assign(stay ? { stay: stay } : {}, route, { at: at, run: run });
+          writing = true;
+          try {
+            replace.call(history, Object.assign({}, state, { solRoute: route }), '');
+          } finally {
+            writing = false;
+          }
+        }
+        kept = history.state;
+        href = window.location.href;
+      }
+      look('load');
+      if (browser) {
+        browser.addEventListener('currententrychange', function (event) { look(event.navigationType || 'replace'); });
+      } else {
+        // A browser without that says nothing of the entries it makes itself, but that
+        // they come with no state and there are more or fewer entries then. When there
+        // are as many, it could be an old one gone back to.
+        history.pushState = function () { push.apply(history, arguments); look('push'); };
+        history.replaceState = function () { replace.apply(history, arguments); look('replace'); };
+        window.addEventListener('popstate', function (event) {
+          if (!event.state && window.location.href === href) look('replace');
+          else look(!event.state && history.length !== length ? 'push' : 'traverse');
+        });
+      }
+      // A page the browser kept can come back on another of its entries.
+      window.addEventListener('pageshow', function (event) { if (event.persisted) look('traverse'); });
+    })();
   </script>
   <script>
     // The page's own files have the build in their addresses. When the journal

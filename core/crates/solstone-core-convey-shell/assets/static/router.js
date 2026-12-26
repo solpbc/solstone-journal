@@ -44,13 +44,18 @@
   let entrySerial = 0;
   // The place of the entry on the page in this tab's history, and its address.
   // The browser changes the address on a back before anything is drawn, so
-  // these say what a back that is given up returns to.
+  // these say what a back that is given up returns to. The page's first script
+  // (shell.html) numbers every entry as it is made, one the browser made too, and
+  // says in `solEntry.how` what the browser did last.
   let position = 0;
   let drawnHref = null;
   // The entry before the view's own last back or forward.
   let previous = null;
   // Set while the browser walks to an entry the page is already showing.
   let restoring = null;
+  // Entries of this page, by id, that can't be gone back to: something the browser added
+  // took their place, or nothing says where they are.
+  const cutOff = new Set();
   // Something open over the view that a back closes first (`holdBack`), and
   // whether a back is asking it to.
   let layer = null;
@@ -100,7 +105,7 @@
 
   function stateWith(id, owner) {
     const base = window.history.state && typeof window.history.state === 'object' ? window.history.state : {};
-    const stay = window.solDashboardLock?.stay;
+    const stay = window.solDashboardLock?.stay ?? base.solRoute?.stay;
     return Object.assign({}, base, { solRoute: { id, owner, at: position, ...(stay ? { stay } : {}) } });
   }
 
@@ -150,6 +155,14 @@
     spareOut = false;
     entryId = newEntryId();
     window.history[spare ? 'replaceState' : 'pushState'](stateWith(entryId, owner), '', address);
+    // Counted from the entry the browser was on, which isn't always the page's.
+    position = window.history.state?.solRoute?.at ?? position;
+  }
+
+  // The page's address on an entry of its own again, after the one the browser is on.
+  function standAnew() {
+    addEntry('router', drawnHref);
+    window.solPlaces?.step({ mode: 'push', entry: entryId, at: position });
   }
 
   function drawn() {
@@ -157,6 +170,8 @@
   }
 
   const RESTORE_WAIT_MS = 1000;
+  // Long enough for a step that is on its way already to land.
+  const QUIET_MS = 60;
 
   // The view may have replaced its address while the browser was on another entry.
   function correctAddress() {
@@ -171,14 +186,30 @@
   // Walks the browser from the entry at `from` to the one at `to`. The page
   // already shows what is there.
   function walkTo(to, from) {
+    restoring?.done();
     let done;
+    let quiet = null;
     const walk = { to, over: new Promise((resolve) => { done = resolve; }) };
     walk.done = () => {
       if (restoring === walk) restoring = null;
       window.clearTimeout(timer);
+      window.clearTimeout(quiet);
       done();
     };
-    const timer = window.setTimeout(walk.done, RESTORE_WAIT_MS);
+    // The owner took steps of their own meanwhile. Each lands by itself, so the way
+    // from there is taken once, when no more come.
+    walk.elsewhere = () => {
+      window.clearTimeout(quiet);
+      quiet = window.setTimeout(() => {
+        const at = window.history.state?.solRoute?.at;
+        if (Number.isInteger(at) && at !== to) window.history.go(to - at);
+      }, QUIET_MS);
+    };
+    const timer = window.setTimeout(() => {
+      walk.done();
+      // The browser never got there, so the page's address stands where it is now.
+      if (to === position && window.history.state?.solRoute?.at !== position && !window.solDashboardLock?.left) standAnew();
+    }, RESTORE_WAIT_MS);
     restoring = walk;
     window.history.go(to - from);
   }
@@ -187,20 +218,17 @@
   function putBack(to) {
     // The page is being replaced, and a walk through its entries would get in the way.
     if (window.solDashboardLock?.left) return;
-    const at = window.history.state?.solRoute?.at;
     standAt(to);
+    if (cutOff.has(entryId)) {
+      standAnew();
+      return;
+    }
+    const at = window.history.state?.solRoute?.at;
     if (at === position) {
       correctAddress();
       return;
     }
-    if (at === undefined && window.location.href === drawnHref) return;
-    if (Number.isInteger(at)) {
-      walkTo(position, at);
-      return;
-    }
-    // An entry the browser made has no place to count from, so the address
-    // goes after it.
-    addEntry('router', drawnHref);
+    if (Number.isInteger(at)) walkTo(position, at);
   }
 
   // The address on the page. During a held back the browser's is another one.
@@ -226,20 +254,30 @@
     // The browser is on the entry of a back that is still held.
     if (heldPop()) return;
     let next = null;
-    try { next = new URL(url, window.location.href); } catch (_) {}
+    try { next = new URL(url, restoring ? drawnHref : window.location.href); } catch (_) {}
     // Another view's address is the router's to write. A view writing it
     // would add a second entry for a move the router already made, and the
     // first step back would stay on the page the owner just opened. The
     // first load has no mounted path yet, and an address that does not
     // parse still writes.
     if (next && mountedPath && viewOf(next.pathname) !== viewOf(mountedPath)) return;
+    // The browser is still on its way to the page's entry, and this one is another.
+    // The address is put right there (`correctAddress`).
+    if (restoring && next) {
+      if (kind === 'push') {
+        restoring.over.then(() => viewEntry(kind, next.href, { link }));
+        return;
+      }
+      drawnHref = next.href;
+      if (mountedPath) mountedPath = next.pathname;
+      return;
+    }
     if (kind === 'push') {
       rememberScroll();
       addEntry('view', url);
       window.solPlaces?.step({ mode: 'push', intent: link ? 'link' : 'view', entry: entryId, at: position });
     } else {
-      // An entry the browser made for a link to a hash on this path has no
-      // id. The replace gives it one, and it is the entry the page is on.
+      // The first entry gets its id here when the view writes before `start`.
       if (!entryId) entryId = newEntryId();
       const owner = window.history.state?.solRoute?.owner || 'view';
       window.history.replaceState(onSpare() ? spareState(owner) : stateWith(entryId, owner), '', url);
@@ -492,6 +530,9 @@
     await browserStill();
     const yes = await askLeave({ message, action }, false, signal);
     if (!stays || !yes) return yes;
+    // A link to the hash that is there already took no step, and going none would
+    // load the page again.
+    if (to === position) return true;
     stepAgreed = agreement();
     window.history.go(to - position);
     return false;
@@ -528,25 +569,45 @@
 
   function popped(event) {
     if (!active || window.solDashboardLock?.left) return;
+    let route = window.history.state?.solRoute;
+    const how = window.solEntry?.how;
+    // An entry the browser has only just made.
+    const made = how === 'push';
     tookLast = false;
+    // The hash that is there already, pressed again: nobody went anywhere.
+    if (how === 'same') {
+      if (restoring || heldPop()) take(event);
+      else previous = drawn();
+      return;
+    }
     // Only the step that `returnTo` took is a return, whatever this one becomes.
     const returned = returning && !restoring;
     if (returned) returning = false;
+    if (made || how === 'lost') {
+      // It took the place of every entry from there on, the page's own among them when
+      // the browser was on an earlier one. It counts as the newest press. When nothing
+      // says where the browser went, it counts from nought, and none before leads back.
+      [drawn(), previous].forEach((entry) => {
+        if (entry?.entryId && entry.position >= route.at) cutOff.add(entry.entryId);
+      });
+      restoring?.done();
+      if (!route.id) {
+        route = Object.assign({}, route, { id: newEntryId(), owner: 'view' });
+        window.history.replaceState(Object.assign({}, window.history.state, { solRoute: route }), '');
+      }
+      if (made) window.solPlaces?.step({ mode: 'push', entry: route.id, at: route.at });
+    }
     if (restoring) {
       take(event);
-      const at = window.history.state?.solRoute?.at;
-      // An entry of a link to a hash shares its neighbour's count, so the walk can
-      // end short.
-      if (Number.isInteger(at) && at !== restoring.to) {
-        window.history.go(restoring.to - at);
+      if (Number.isInteger(route?.at) && route.at !== restoring.to) {
+        restoring.elsewhere();
         return;
       }
       restoring.done();
-      if (at === position) correctAddress();
+      correctAddress();
       return;
     }
     const path = window.location.pathname;
-    const route = window.history.state?.solRoute;
     if (layer) {
       const { onBack } = layer;
       layer = null;
@@ -571,7 +632,7 @@
     // back by then, so it returns to the view that stayed. Off the spare entry it
     // is there already. The owner never saw a new day being read, so their back
     // goes back.
-    if (held?.asked && !held.committed && held.mode !== 'pop' && Number.isInteger(route?.at)
+    if (held?.asked && !held.committed && held.mode !== 'pop' && !made && Number.isInteger(route?.at)
         && (route.at !== position || spareOut)) {
       const stays = drawn();
       take(event);
@@ -590,12 +651,14 @@
       }
       previous = began || drawn();
       mountedPath = path;
-      entryId = route?.id || null;
-      if (Number.isInteger(route?.at)) position = route.at;
+      const here = !Number.isInteger(route?.at) || route.at === position;
+      entryId = route?.id || (here ? entryId : newEntryId());
+      if (!here) position = route.at;
       drawnHref = window.location.href;
-      // Forward to the spare entry of a move that was given up: from here on it is
-      // an entry like any other.
-      if (route?.spare) window.history.replaceState(stateWith(entryId, route.owner), '');
+      // One the browser made is the view's own from here on, like one the view adds. So
+      // is one from before this page numbered them, and the spare entry of a move that
+      // was given up, on a forward to it.
+      if (!route?.id || route.spare) window.history.replaceState(stateWith(entryId, route?.owner || 'view'), '');
       window.solPlaces?.step({ mode: 'pop', entry: entryId, at: position });
       return;
     }

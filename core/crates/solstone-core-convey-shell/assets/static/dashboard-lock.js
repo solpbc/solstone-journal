@@ -13,9 +13,9 @@
   const form = node('form');
   const error = node('error');
   const tab = Math.random().toString(36).slice(2);
-  // This tab's stay in this journal, a random word. Each entry the page makes in
-  // the browser's history carries it (router.js), across page loads, so an entry
-  // from a journal that was left can be told from this one's (shell.html).
+  // This tab's stay in this journal, a random word. Each entry of the page in the
+  // browser's history carries it, across page loads, so an entry from a journal
+  // that was left can be told from this one's (shell.html).
   const STAY = 'solstone:stay';
   const LEFT = 'solstone:left';
   const stay = (() => {

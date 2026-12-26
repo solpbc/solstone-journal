@@ -229,9 +229,19 @@ view's.
 A view may replace its own address
 with another address of the same view through `ctx.history.replace`, and the
 router follows. A link to a hash on the view's own path is the browser's, and
-its entry has no place in the page's history yet; the view's replace gives it
-one, so a back to it keeps its scroll. An address of another view is the
-router's, and `ctx.history` does not write it. The swap runs in a view
+its entry is then the view's like one it pushed itself. The page's first script
+numbers every entry as it is made (`solRoute.at` in the entry's state), one more
+than the entry the browser was on, also before the page's code is there. The
+browser's Navigation API tells it of each change, and it puts back what Firefox
+drops from an entry when its hash is pressed again. Numbers go together only within
+one `solRoute.run`: a page opened on an entry without a number starts a new one, and
+nothing says how far a step to another run went. Without that API (Firefox before 147,
+WebKit before 26.2) an entry that comes back empty is such a step too. When the way
+back isn't known, or something the browser added took the place of the page's entry,
+a page that stays gets its address on a new entry after the current one, and the
+entries before stay as they are.
+Keep the state when you write it: `ctx.history` does. An address of
+another view is the router's, and `ctx.history` does not write it. The swap runs in a view
 transition. Focus
 moves to the first heading in the view's own markup, or to `<main>` when the
 view draws its headings itself (a drawn heading can be drawn again, which would
@@ -698,7 +708,10 @@ and the owner who is there now didn't start this.
 or this one ends the owner's access (a 401 or 403 of its own), the page goes dark at
 once, sends no more changes, forgets what its tab had stored, and a new page is loaded. The browser keeps the addresses
 from before, but Back to one opens the start page: each entry carries the tab's stay
-in its journal (`solRoute.stay`), and the page's first script checks it. The window hears
+in its journal (`solRoute.stay`), one the browser made for a hash too, and the page's
+first script checks it before it writes anything. One that comes back without a stay
+can't say whose it was, so once a journal was left in the tab it isn't opened either.
+The window hears
 `sol-dashboard-journal-left` first: end any request, and let go of any file or leave
 question. A journal whose name can't be read is not another one.
 
