@@ -384,6 +384,16 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         raw_handler: Some("depict"),
         glow_only: true,
     },
+    DeclaredFix {
+        // A reading that mentioned a screen in the scene was refused as if it
+        // had called the photo a screen; only the second is refused now. First
+        // shipped after 2.0.122, the version of the tree it landed on.
+        id: "glow-screens-in-scene",
+        reason: "analysis_failed",
+        introduced: "2.0.122",
+        raw_handler: Some("depict"),
+        glow_only: true,
+    },
 ];
 
 fn glow_fix_target(journal: &Path, unit: &Unit, reason: &str) -> bool {
@@ -407,7 +417,7 @@ fn glow_fix_target(journal: &Path, unit: &Unit, reason: &str) -> bool {
             .segment_directory(journal)
             .ok()
             .and_then(|dir| glow::input(&dir.join(output).with_extension("gframe")))
-            .is_some_and(|item| item.kind == "front"),
+            .is_some_and(|item| matches!(item.kind.as_str(), "front" | "rear")),
         _ => false,
     }
 }
@@ -511,9 +521,9 @@ impl Record {
         })
     }
 
-    /// The discovery pass already has the published front-frame set. The
+    /// The discovery pass already has the published camera-frame set. The
     /// writer still verifies the live source before consuming a grant.
-    pub fn front_frame_permission(&self, input: &str) -> Option<Attempt> {
+    pub fn camera_frame_permission(&self, input: &str) -> Option<Attempt> {
         self.permission_with(input, DECLARED_FIXES, || {
             matches!(&self.unit,
             Unit::Raw { handler, output, .. } if handler == "depict" && output.ends_with(".gtext"))

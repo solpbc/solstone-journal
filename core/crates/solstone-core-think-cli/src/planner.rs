@@ -923,11 +923,11 @@ fn raw_retries(
             }
         }
     }
-    // Inspect front frames, recordings and joined speech outputs, never superseded callback attempts.
+    // Inspect camera frames, recordings and joined speech outputs, never superseded callback attempts.
     let glow_outputs = std::cell::OnceCell::new();
     for entry in std::fs::read_dir(&directory).map_err(|e| e.to_string())? {
         let path = entry.map_err(|e| e.to_string())?.path();
-        let front = match path.extension().and_then(|p| p.to_str()) {
+        let camera = match path.extension().and_then(|p| p.to_str()) {
             Some("jsonl") => false,
             Some("gtext") if solstone_core_segment::glow::ENABLED => {
                 let outputs = glow_outputs.get_or_init(|| {
@@ -937,17 +937,17 @@ fn raw_retries(
                         .flat_map(|g| g.analysis().media)
                         .filter_map(|item| {
                             let source = directory.join(item.file);
-                            let front = item.kind == "front";
-                            if front || item.recording || glow::runs::run_output(&source).is_some()
+                            let camera = matches!(item.kind.as_str(), "front" | "rear");
+                            if camera || item.recording || glow::runs::run_output(&source).is_some()
                             {
-                                Some((glow::output(&source), (source, front)))
+                                Some((glow::output(&source), (source, camera)))
                             } else {
                                 None
                             }
                         })
                         .collect::<BTreeMap<_, _>>()
                 });
-                let Some((source, front)) = outputs.get(&path) else {
+                let Some((source, camera)) = outputs.get(&path) else {
                     continue;
                 };
                 // The reading can outlive its original after retention.
@@ -956,13 +956,13 @@ fn raw_retries(
                     Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
                     Err(error) => Err(format!("{}: {error}", p.display())),
                 };
-                if !front && solstone_core_segment::glow::handler(source) != Some("transcribe") {
+                if !camera && solstone_core_segment::glow::handler(source) != Some("transcribe") {
                     continue;
                 }
                 if !regular(&path)? || !regular(source)? {
                     continue;
                 }
-                *front
+                *camera
             }
             _ => continue,
         };
@@ -983,8 +983,8 @@ fn raw_retries(
             work_retry::request_with_id_checked(journal, &evidence.unit, &intent.id, checkpoint)?;
         }
         let record = work_retry::read(journal, &id)?.ok_or("missing native hold")?;
-        let grant = if front {
-            record.front_frame_permission(&evidence.input)
+        let grant = if camera {
+            record.camera_frame_permission(&evidence.input)
         } else {
             record.permission(&evidence.input, work_retry::DECLARED_FIXES)
         };
@@ -5284,7 +5284,7 @@ mod tests {
 
     #[cfg(feature = "glow-dev")]
     #[test]
-    fn glow_retries_discover_exhausted_front_only_and_spend_each_fix_once() {
+    fn glow_retries_discover_exhausted_camera_frames_and_spend_each_fix_once() {
         use solstone_core_system::work_retry::{self, DECLARED_FIXES};
         for lens in ["front", "rear"] {
             let root = fixture("local");
@@ -5341,7 +5341,29 @@ mod tests {
                 .unwrap();
             let id = evidence.unit.id().unwrap();
             assert!(work_retry::read(journal, &id).unwrap().is_none());
-            assert_eq!(discover().len(), usize::from(lens == "front"));
+            assert_eq!(discover().len(), 1, "{lens}");
+            if lens == "front" {
+                // A journal that already spent the earlier front-camera fix gets
+                // one more attempt, from the newer fix alone.
+                let position = DECLARED_FIXES
+                    .iter()
+                    .position(|fix| fix.id == "glow-screens-in-scene")
+                    .unwrap();
+                let earlier = &DECLARED_FIXES[..position];
+                let held = || work_retry::read(journal, &id).unwrap().unwrap();
+                let (unit, input) = (&evidence.unit, &evidence.input);
+                let spent = held().permission(input, earlier).unwrap();
+                assert_eq!(spent.cause, "fix:glow-front-observations");
+                work_retry::consume(journal, unit, &spent, "analysis_failed", input, earlier)
+                    .unwrap();
+                work_retry::finish(journal, unit, &spent, Some("analysis_failed")).unwrap();
+                assert!(held().permission(input, earlier).is_none());
+                assert_eq!(discover().len(), 1);
+                assert_eq!(
+                    held().permission(input, DECLARED_FIXES).unwrap().cause,
+                    "fix:glow-screens-in-scene"
+                );
+            }
             let check = |unit: &Unit, input: &str, reason: &str, eligible: bool| {
                 let id = unit.id().unwrap();
                 work_retry::observe_held(journal, unit, reason, input).unwrap();
@@ -5360,12 +5382,7 @@ mod tests {
                     assert!(permission().is_none());
                 }
             };
-            check(
-                &evidence.unit,
-                &evidence.input,
-                "analysis_failed",
-                lens == "front",
-            );
+            check(&evidence.unit, &evidence.input, "analysis_failed", true);
             assert!(discover().is_empty());
             std::fs::remove_file(&frame).unwrap();
             assert!(discover().is_empty());

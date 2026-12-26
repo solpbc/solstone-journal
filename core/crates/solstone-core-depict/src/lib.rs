@@ -410,23 +410,67 @@ fn interpret_generate(
     }
 }
 
-fn camera_description(lens: &str, text: &str) -> Option<String> {
+/// True when a reading calls the photograph itself a screenshot, or opens by
+/// describing a screen without naming a device anywhere. A screen that is part of
+/// the scene, such as a monitor on a desk, is not a misreading.
+fn reads_photo_as_screen(text: &str) -> bool {
     let lower = text.to_lowercase();
-    if text.trim().is_empty()
-        || [
-            "screenshot",
-            "the screen",
-            "screen shows",
-            "user interface",
-            "desktop view",
-        ]
-        .iter()
-        .any(|s| lower.contains(s))
-    {
-        return None;
+    if lower.contains("screenshot") {
+        return true;
+    }
+    let words = |line: &str| {
+        line.split(|c: char| !c.is_alphanumeric())
+            .filter(|word| !word.is_empty())
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    if words(&lower).iter().any(|word| {
+        matches!(
+            word.strip_suffix('s').unwrap_or(word),
+            "laptop"
+                | "computer"
+                | "monitor"
+                | "phone"
+                | "smartphone"
+                | "tablet"
+                | "television"
+                | "tv"
+                | "projector"
+                | "watch"
+                | "smartwatch"
+        )
+    }) {
+        return false;
+    }
+    // A heading, a list number or a lead-in such as "Here is a description:" is
+    // not the opening.
+    let opening = lower
+        .split(['.', '!', '?', '\n'])
+        .map(|line| line.trim_matches(['*', '_', '#', ' ', '\t', '\r']))
+        .find(|line| line.contains(char::is_alphabetic) && !line.ends_with(':'))
+        .map(|line| format!(" {} ", words(line).join(" ")))
+        .unwrap_or_default();
+    [
+        " the screen shows ",
+        " the screen displays ",
+        " user interface",
+        " desktop view ",
+    ]
+    .iter()
+    .any(|phrase| opening.contains(phrase))
+}
+
+/// The error names the camera and the rule that refused, never the reading's words.
+fn camera_description(lens: &str, text: &str) -> Result<String, String> {
+    let refused = |rule| Err(format!("{lens} camera reading unavailable: {rule}"));
+    if text.trim().is_empty() {
+        return refused("empty");
+    }
+    if reads_photo_as_screen(text) {
+        return refused("read as a screen");
     }
     if lens != "front" {
-        return Some(text.trim().to_owned());
+        return Ok(text.trim().to_owned());
     }
     // Drop the whole observation, including its qualifiers. Removing a word
     // from a judgment can turn it into a different claim.
@@ -455,8 +499,10 @@ fn camera_description(lens: &str, text: &str) -> Option<String> {
             kept.push(sentence);
         }
     }
-    let description = kept.join(" ");
-    (!description.is_empty()).then_some(description)
+    if kept.is_empty() {
+        return refused("no neutral observation");
+    }
+    Ok(kept.join(" "))
 }
 
 fn front_observation_ok(sentence: &str) -> bool {
@@ -524,10 +570,7 @@ fn glow_fixed_scene_controls_decode() {
 fn glow_camera_reads_scenes_without_judgement() {
     let neutral =
         "A person looks at a book. A cup appears on the table. Someone seems to hold a key.";
-    assert_eq!(
-        camera_description("front", neutral).as_deref(),
-        Some(neutral)
-    );
+    assert_eq!(camera_description("front", neutral).as_deref(), Ok(neutral));
     for text in [
         "A person looks tired.",
         "The owner looks at ease.",
@@ -548,18 +591,59 @@ fn glow_camera_reads_scenes_without_judgement() {
         "A beautiful young person.",
         "",
     ] {
-        assert_eq!(camera_description("front", text), None);
+        assert!(camera_description("front", text).is_err(), "{text}");
         assert_eq!(
             camera_description("front", &format!("A cup is visible. {text}")).as_deref(),
-            Some("A cup is visible.")
+            Ok("A cup is visible.")
         );
     }
     for lens in ["front", "rear"] {
-        assert_eq!(camera_description(lens, "A screenshot of the river."), None);
+        // A reading that calls the photograph itself a screen is refused.
+        for text in [
+            "A screenshot of the river.",
+            "This image appears to be a screenshot of a map.",
+            "The image shows a list of messages. This is a screenshot of a chat app.",
+            "Setting: A digital workspace.\nVisible objects: A screenshot of a mail app.",
+            "The screen shows a list of messages. A button is below it.",
+            "In this image, the screen displays a list of messages.",
+            "Here is a description:\nThe screen shows a list of messages.",
+            "**Description:**\nThe screen shows a list of messages.",
+            "1. The screen shows a list of messages.",
+            "\n\nThe image shows a graphical user interface with three buttons.",
+            "The image appears to show a user interface.",
+            "Desktop view with two windows.",
+        ] {
+            assert_eq!(
+                camera_description(lens, text),
+                Err(format!(
+                    "{lens} camera reading unavailable: read as a screen"
+                )),
+                "{text}"
+            );
+        }
+        // A screen in the scene stays, however often the reading mentions it.
+        for text in [
+            "The photograph shows a laptop screen displaying a web page. The screen shows a beach.",
+            "The photograph shows a laptop screen captured at an angle, displaying a web page.",
+            "The photograph shows a desk with a monitor. On the screen, two windows are open.",
+            "A hand holds a phone with a list. The user interface has a button at the top.",
+            "A tablet on a stand shows the user interface of a music app.",
+            "A TV on a wooden stand is on, and the screen shows a football match.",
+            "A person sits at a computer while the screen displays lines of code.",
+            "The screen shows a list of messages on a phone held in a hand.",
+            "The photograph shows a screen displaying a map in a meeting room.",
+            "The photograph shows a screen and a keyboard on a wooden desk.",
+            "The screen of a laptop lights a wooden desk.",
+            "A wooden desktop viewed from above holds a keyboard and a mug.",
+            "A person sits in a dark room. The screen shows a film.",
+            "A screen door opens onto a porch.",
+        ] {
+            assert_eq!(camera_description(lens, text).as_deref(), Ok(text));
+        }
     }
     assert_eq!(
         camera_description("rear", "A bicycle beside the river.").as_deref(),
-        Some("A bicycle beside the river.")
+        Ok("A bicycle beside the river.")
     );
 }
 
@@ -844,7 +928,7 @@ fn run_depict(
         match (&camera, result) {
             (Some(item), Description::Generated(text)) => camera_description(&item.kind, &text)
                 .map(Description::Generated)
-                .ok_or_else(|| wire_error("camera reading unavailable".into(), false, None)),
+                .map_err(|refused| wire_error(refused, false, None)),
             (_, result) => Ok(result),
         }
     }) {
