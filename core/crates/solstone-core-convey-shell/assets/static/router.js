@@ -502,6 +502,9 @@
   // Asks, and on yes runs `again(agreed)`. A back has already moved the browser,
   // so it returns to the view that stayed first, and yes is that step again.
   async function askThen(to, risk, again, { agreed: earlier = null, intent = null } = {}) {
+    // An earlier step whose view is still being read is over, or that view would open
+    // under the question.
+    window.solMoves.current()?.end('cancelled');
     if (Number.isInteger(to) && !restoring) putBack(drawn());
     await browserStill();
     const whole = risk.key === 'whole' || risk.key === 'page';

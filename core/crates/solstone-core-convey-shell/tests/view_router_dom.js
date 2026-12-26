@@ -8034,6 +8034,32 @@ historyCase('leaving: an address with a query and a hash, asked for without the 
   assert.strictEqual(last(page.kept.support.places)?.text, 'hidden');
 });
 
+// A back whose view is still being read, and another back that asks: the first one is over.
+for (const yes of [true, false]) {
+  historyCase(`leaving: a second back asks while the first is still being read, and ${yes ? 'yes' : 'no'} is the answer to it`, async () => {
+    const page = await keeperPage('support', 'one');
+    await page.press('/app/sources/?item=7');
+    await page.clock.advance(300);
+    await page.press('/app/support/?ticket=9');
+    await page.clock.advance(300);
+    const { support, sources } = page.kept;
+    support.save = { state: { text: 'words' }, unfinished: true };
+    let arrive; sources.wait = new Promise((resolve) => { arrive = resolve; });
+    page.history.back();
+    await page.clock.advance(100);
+    page.history.back();
+    await page.clock.advance(100);
+    assert.deepStrictEqual([page.asked.length, page.asked.at(-1)?.done], [1, false]);
+    const shown = sources.places.length;
+    arrive();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.asked.at(-1).done, sources.places.length, page.address()], [false, shown, '/app/support/?ticket=9'], 'nothing turns under the question');
+    await page.answer(yes);
+    await page.clock.advance(1500);
+    assert.strictEqual(page.address(), yes ? '/app/support/one' : '/app/support/?ticket=9');
+    assert.strictEqual(page.asked.length, 1);
+  });
+}
 
 historyCase('places: the way back to a second unfinished work lets no third one go unasked', async () => {
   const page = await twoDrafts({ before: 'support' });
