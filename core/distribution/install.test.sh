@@ -2608,6 +2608,271 @@ else
 	fail "interrupted CLI candidate retry failed"
 fi
 
+# A hard stop (power loss, SIGKILL) gives the installer no chance to publish a
+# pending receipt or clean up. Each stub kills the installer at one point, so
+# what stays on disk is what a stop there leaves. Every case first checks that
+# state, then repeats the command.
+HS_AFTER_FLIP=$BASE/hs-after-flip-bin
+HS_BEFORE_MARKER=$BASE/hs-before-marker-bin
+mkdir -p "$HS_AFTER_FLIP" "$HS_BEFORE_MARKER" "$BASE/hs-tmp"
+printf '%s\n' '#!/bin/sh' "\"$(command -v ln)\" \"\$@\" || exit" \
+	'[ "${1:-}" != -sfn ] || kill -KILL "$PPID"' >"$HS_AFTER_FLIP/ln"
+printf '%s\n' '#!/bin/sh' 'case "$*" in' \
+	'*/.install-transaction-*) kill -KILL "$PPID"; exit 1 ;;' 'esac' \
+	"exec \"$(command -v rm)\" \"\$@\"" >"$HS_BEFORE_MARKER/rm"
+chmod 755 "$HS_AFTER_FLIP/ln" "$HS_BEFORE_MARKER/rm"
+
+hs_build() {
+	make_tree_tar "$BASE/hs-$1.tar.gz" "$BASE/hs-$1-stage" "# build $1
+printf 'run\n' >>\"\$HOME/setup-runs\"
+exit \"\${HS_SETUP_EXIT:-0}\""
+	sha_sidecar "$BASE/hs-$1.tar.gz" "$BASE/hs-$1.sha256"
+	make_release "$BASE/hs-$1.release" "$2" "$TARGET"
+}
+
+hs_tree() {
+	printf 'versions/%s-%s' "$(awk -F= '$1=="version"{print $2}' "$BASE/hs-$1.release")" \
+		"$(cut -c1-12 "$BASE/hs-$1.sha256")"
+}
+
+# hs_run BUILD [installer options]. HS_STOP names a stub directory, or nothing.
+hs_run() {
+	_hs_build=$1
+	shift
+	HS_STATUS=0
+	env HOME="$HS_HOME" TMPDIR="$BASE/hs-tmp" PATH="${HS_STOP:+$HS_STOP:}$PATH" \
+		HS_SETUP_EXIT="$HS_SETUP_EXIT" SOLSTONE_SETUP_ARGS_LOG="$HS_HOME/setup-args" \
+		"$INSTALL" --no-path --prefix "$HS_PREFIX" --archive "$BASE/hs-$_hs_build.tar.gz" \
+		--sha256 "$BASE/hs-$_hs_build.sha256" --release "$BASE/hs-$_hs_build.release" "$@" \
+		>"$HS_HOME/out" 2>&1 || HS_STATUS=$?
+}
+
+hs_field() {
+	awk -F= -v key="$1" '$1==key{print $2}' "$HS_PREFIX/install-receipt"
+}
+
+hs_state() {
+	_hs_markers=0
+	for _hs_marker in "$HS_PREFIX/current"/.install-transaction-*; do
+		[ ! -f "$_hs_marker" ] || _hs_markers=$((_hs_markers + 1))
+	done
+	_hs_setups=0
+	[ ! -f "$HS_HOME/setup-runs" ] || _hs_setups=$(wc -l <"$HS_HOME/setup-runs" | tr -d ' ')
+	printf '%s receipt=%s/%s/%s/%s markers=%s setups=%s' "$(readlink "$HS_PREFIX/current")" \
+		"$(hs_field journal_version)" "$(hs_field role)" "$(hs_field service_policy)" \
+		"$(hs_field setup_status)" "$_hs_markers" "$_hs_setups"
+}
+
+hs_expect() {
+	_hs_got=$(hs_state)
+	if [ "$_hs_got" = "$2" ]; then
+		pass "$1"
+	else
+		fail "$1: wanted [$2], got [$_hs_got]: $(tail -n 3 "$HS_HOME/out")"
+	fi
+}
+
+hs_done() {
+	if [ "$HS_STATUS" -eq 0 ]; then
+		hs_expect "$1" "$2"
+	else
+		fail "$1: exit $HS_STATUS: $(tail -n 3 "$HS_HOME/out")"
+	fi
+}
+
+hs_refused() {
+	if [ "$HS_STATUS" -ne 0 ] && grep -F "$1" "$HS_HOME/out" >/dev/null; then
+		hs_expect "$2" "$3"
+	else
+		fail "$2: wanted refusal $1, exit $HS_STATUS: $(tail -n 3 "$HS_HOME/out")"
+	fi
+}
+
+# hs_begin CASE [installer options]: a finished install of build a.
+hs_begin() {
+	HS_HOME=$BASE/hs-$1-home
+	HS_PREFIX=$BASE/hs-$1-prefix
+	shift
+	mkdir -p "$HS_HOME"
+	HS_STOP=
+	HS_SETUP_EXIT=0
+	hs_run a "$@"
+	[ "$HS_STATUS" -eq 0 ] || fail "hard-stop fixture install: $(cat "$HS_HOME/out")"
+}
+
+# hs_stop STUBS BUILD [installer options]
+hs_stop() {
+	HS_STOP=$1
+	shift
+	hs_run "$@"
+	HS_STOP=
+	[ "$HS_STATUS" -eq 137 ] || fail "hard stop did not kill the installer: exit $HS_STATUS"
+}
+
+hs_build a 1.0.22
+hs_build b 1.0.23
+hs_build rebuilt 1.0.22
+hs_build c 1.0.24
+
+for _hs_next in b rebuilt; do
+	_hs_version=$(awk -F= '$1=="version"{print $2}' "$BASE/hs-$_hs_next.release")
+	hs_begin "upgrade-$_hs_next"
+	hs_stop "$HS_AFTER_FLIP" "$_hs_next"
+	hs_expect "hard stop during an upgrade to $_hs_next leaves the old complete receipt" \
+		"$(hs_tree $_hs_next) receipt=1.0.22/journal/start/complete markers=1 setups=1"
+	hs_run "$_hs_next"
+	hs_done "the same command finishes a hard-stopped upgrade to $_hs_next" \
+		"$(hs_tree $_hs_next) receipt=$_hs_version/journal/start/complete markers=0 setups=2"
+	cp "$HS_PREFIX/install-receipt" "$HS_HOME/receipt.saved"
+	hs_run "$_hs_next"
+	if cmp -s "$HS_PREFIX/install-receipt" "$HS_HOME/receipt.saved"; then
+		hs_done "a finished upgrade to $_hs_next is not set up again" \
+			"$(hs_tree $_hs_next) receipt=$_hs_version/journal/start/complete markers=0 setups=2"
+	else
+		fail "a finished upgrade to $_hs_next rewrote its receipt"
+	fi
+done
+if [ "$("$BASE/hs-upgrade-b-prefix/current/bin/solstone" --version)" = 'solstone 1.0.23' ]; then
+	pass "the launcher runs the finished upgrade"
+else
+	fail "the launcher does not run the finished upgrade"
+fi
+
+hs_begin no-start --no-start
+hs_stop "$HS_AFTER_FLIP" b --no-start
+hs_expect "hard stop during a no-start upgrade leaves the old complete receipt" \
+	"$(hs_tree b) receipt=1.0.22/journal/no-start/complete markers=1 setups=1"
+rm -f "$HS_HOME/setup-args"
+hs_run b --no-start
+hs_done "the same command finishes a hard-stopped no-start upgrade" \
+	"$(hs_tree b) receipt=1.0.23/journal/no-start/complete markers=0 setups=2"
+if grep -Fx -- '--skip-service' "$HS_HOME/setup-args" >/dev/null 2>&1; then
+	pass "a finished no-start upgrade keeps --skip-service"
+else
+	fail "a finished no-start upgrade dropped --skip-service"
+fi
+
+hs_begin skipped-signature
+sed 's/^signature_verification=verified$/signature_verification=skipped/' \
+	"$HS_PREFIX/install-receipt" >"$HS_HOME/receipt.skipped"
+cp "$HS_HOME/receipt.skipped" "$HS_PREFIX/install-receipt"
+hs_stop "$HS_AFTER_FLIP" b
+hs_run b
+hs_done "a hard-stopped upgrade from an unverified install is finished, not only verified" \
+	"$(hs_tree b) receipt=1.0.23/journal/start/complete markers=0 setups=2"
+
+hs_begin cli --role cli
+hs_stop "$HS_AFTER_FLIP" b --role cli
+hs_expect "hard stop during a cli upgrade leaves the old receipt" \
+	"$(hs_tree b) receipt=1.0.22/cli/none/not-applicable markers=1 setups=0"
+hs_run b --role cli
+hs_done "the same command finishes a hard-stopped cli upgrade" \
+	"$(hs_tree b) receipt=1.0.23/cli/none/not-applicable markers=0 setups=0"
+
+hs_begin late
+hs_stop "$HS_BEFORE_MARKER" b
+hs_expect "hard stop after the receipt leaves only the marker" \
+	"$(hs_tree b) receipt=1.0.23/journal/start/complete markers=1 setups=2"
+hs_run b
+hs_done "the same command clears a leftover marker" \
+	"$(hs_tree b) receipt=1.0.23/journal/start/complete markers=0 setups=3"
+
+# Setup refusing a first attempt goes back to the old install. After a hard stop
+# there is no finished install to go back to, so the new build stays, pending.
+hs_begin refused
+hs_stop "$HS_AFTER_FLIP" b
+HS_SETUP_EXIT=2
+hs_run b
+hs_refused setup-failed "setup refusing after a hard stop leaves the new build pending" \
+	"$(hs_tree b) receipt=1.0.23/journal/start/pending markers=1 setups=2"
+HS_SETUP_EXIT=0
+hs_run b
+hs_done "the pending build finishes once setup accepts it" \
+	"$(hs_tree b) receipt=1.0.23/journal/start/complete markers=0 setups=3"
+
+hs_begin third
+hs_stop "$HS_AFTER_FLIP" b
+HS_SETUP_EXIT=2
+hs_run c
+hs_refused setup-failed "setup refusing a third build does not go back to an unfinished one" \
+	"$(hs_tree c) receipt=1.0.24/journal/start/pending markers=0 setups=2"
+HS_SETUP_EXIT=80
+hs_run c
+if [ "$HS_STATUS" -eq 80 ]; then
+	hs_expect "a second unfinished try keeps the start policy" \
+		"$(hs_tree c) receipt=1.0.24/journal/start/pending markers=0 setups=3"
+else
+	fail "a second unfinished try: wanted exit 80, got $HS_STATUS: $(tail -n 3 "$HS_HOME/out")"
+fi
+HS_SETUP_EXIT=0
+hs_run c
+hs_done "the third build finishes once setup accepts it" \
+	"$(hs_tree c) receipt=1.0.24/journal/start/complete markers=0 setups=4"
+
+# A rebuild shares its version with the receipt, so only its marker shows here
+# that it isn't a finished install either.
+hs_begin rebuilt-third
+hs_stop "$HS_AFTER_FLIP" rebuilt
+HS_SETUP_EXIT=2
+hs_run c
+hs_refused setup-failed "setup refusing a later build does not go back to an unfinished rebuild" \
+	"$(hs_tree c) receipt=1.0.24/journal/start/pending markers=0 setups=2"
+
+hs_begin no-start-refused --no-start
+hs_stop "$HS_AFTER_FLIP" b --no-start
+HS_SETUP_EXIT=2
+hs_run b --no-start
+hs_refused setup-failed "a pending no-start upgrade keeps its policy" \
+	"$(hs_tree b) receipt=1.0.23/journal/no-start/pending markers=1 setups=2"
+
+# A first install has no earlier receipt to be mistaken for its own. With none,
+# the lane has to be named.
+HS_HOME=$BASE/hs-first-home
+HS_PREFIX=$BASE/hs-first-prefix
+HS_SETUP_EXIT=0
+mkdir -p "$HS_HOME"
+hs_stop "$HS_AFTER_FLIP" a
+hs_run a --lane release
+hs_done "a hard-stopped first install finishes once its lane is named" \
+	"$(hs_tree a) receipt=1.0.22/journal/start/complete markers=0 setups=1"
+
+hs_begin conflict
+hs_stop "$HS_AFTER_FLIP" b
+_hs_stopped=$(hs_state)
+hs_run b --role cli
+hs_refused transaction-policy-conflict "a hard-stopped upgrade refuses another role" "$_hs_stopped"
+hs_run b --no-start
+hs_refused transaction-policy-conflict "a hard-stopped upgrade refuses another start policy" "$_hs_stopped"
+mkdir -p "$BASE/hs-outside"
+printf '%s\n' keep >"$BASE/hs-outside/file"
+for _hs_marker in "$HS_PREFIX/current"/.install-transaction-*; do
+	sed "s|^old_current=.*|old_current=$BASE/hs-outside|" "$_hs_marker" >"$HS_HOME/marker"
+	cp "$HS_HOME/marker" "$_hs_marker"
+done
+HS_SETUP_EXIT=2
+hs_run b
+if [ "$(cat "$BASE/hs-outside/file")" = keep ]; then
+	hs_refused setup-failed "a path written in a marker is never selected" \
+		"$(hs_tree b) receipt=1.0.23/journal/start/pending markers=1 setups=2"
+else
+	fail "a path written in a marker was changed"
+fi
+
+hs_begin duplicate
+hs_stop "$HS_AFTER_FLIP" b
+printf '%s\n' 'journal_version=1.0.23' >>"$HS_PREFIX/install-receipt"
+_hs_stopped=$(hs_state)
+hs_run b
+hs_refused receipt-invalid "a hard-stopped upgrade still refuses a duplicate receipt field" "$_hs_stopped"
+
+# A receipt that names no version says nothing about the selected tree.
+hs_begin versionless
+sed '/^journal_version=/d' "$HS_PREFIX/install-receipt" >"$HS_HOME/receipt.versionless"
+cp "$HS_HOME/receipt.versionless" "$HS_PREFIX/install-receipt"
+hs_run a
+hs_done "a finished install whose receipt names no version is not set up again" \
+	"$(hs_tree a) receipt=/journal/start/complete markers=0 setups=1"
+
 # Downgrade compatibility-unknown checks
 COMPAT_HOME=$BASE/compat-home
 COMPAT_PREFIX=$BASE/compat-prefix

@@ -88,6 +88,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - in the journal app on windows, if a restore from a backup set files aside or couldn't bring some back, the app could say "the journal's setup state could not be read", even though the restore had finished. now setup finishes, and "open your journal" takes you to the backup view first, which tells you about them.
 - `solstone journal setup --skip-models` could still set up the model for local thinking. now it leaves that alone, as `--skip-brain` does.
 - when you set up your journal in the browser, if you chose local thinking and pressed continue while your journal was still checking its computer, it could save another choice, such as "decide later", without saying so. now it waits for the check, then saves what you chose. if its computer can't run local thinking, you can choose something else.
+- on linux, if an update was cut off partway, for example because the power went out, running the install command again could say it was done when it wasn't. now running it again finishes the update.
 
 ## [2.0.122] - 2026-12-26
 

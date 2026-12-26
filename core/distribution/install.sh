@@ -4839,6 +4839,22 @@ verify_candidate_launchers() {
 	[ "$_s_out" = "solstone ${_ver}" ] || refuse candidate-invalid "bin/solstone version mismatch: expected 'solstone ${_ver}', got '${_s_out}'"
 }
 
+# `current` moves before setup runs and before the receipt is published. A hard
+# stop in between (power loss, SIGKILL) leaves the new tree selected under the
+# old tree's complete receipt. A receipt without a version proves nothing.
+receipt_names_another_tree() {
+	[ -n "${RECEIPT_VERSION:-}" ] && [ "$RECEIPT_VERSION" != "$INSTALLED_VERSION" ]
+}
+
+# Two builds of one version share a receipt version, so there only the marker
+# can tell. That it exists is all it says here: nothing written in it is used.
+has_transaction_marker() {
+	for _marker in "$1"/.install-transaction-*; do
+		[ ! -f "$_marker" ] || [ -L "$_marker" ] || return 0
+	done
+	return 1
+}
+
 check_existing_destination_marker() {
 	_dest=$1
 	DEST_IS_INTERRUPTED_CLI_RETRY=0
@@ -4867,6 +4883,7 @@ read_receipt() {
 	_size=$(wc -c <"$_receipt" | tr -d ' ')
 	[ "$_size" -le 4096 ] || refuse receipt-invalid "exceeds 4096 bytes"
 	RECEIPT_SCHEMA=
+	RECEIPT_VERSION=
 	RECEIPT_LANE=
 	RECEIPT_ORIGIN=
 	RECEIPT_BOOTSTRAP_REV=0
@@ -4909,6 +4926,7 @@ read_receipt() {
 			;;
 		journal_version)
 			[ "$_seen_version" -eq 0 ] || refuse receipt-invalid "duplicate journal_version"
+			RECEIPT_VERSION=$_value
 			_seen_version=1
 			;;
 		lane)
@@ -5609,8 +5627,15 @@ fi
 #
 # The only case handled specially is a true no-op: this exact digest is
 # already installed AND `current` already points at it, so nothing on disk
-# needs to change.
-if [ -e "$DEST" ] && [ -L "$CURRENT" ]; then
+# needs to change. A selected tree whose install was cut off is not that: it
+# goes through setup and gets its own receipt below.
+UNFINISHED=0
+if [ "$ROUTE" = tree ]; then
+	if receipt_names_another_tree || has_transaction_marker "$INSTALLED_DEST"; then
+		UNFINISHED=1
+	fi
+fi
+if [ "$UNFINISHED" -eq 0 ] && [ -e "$DEST" ] && [ -L "$CURRENT" ]; then
 	_now=$(readlink "$CURRENT")
 	_want=versions/${VERSION}-${DIGEST12}
 	if [ "$_now" = "$_want" ] && [ "$ROUTE" = tree ] && [ "$LANE" = "$INSTALLED_LANE" ]; then
@@ -5749,7 +5774,17 @@ fi
 
 verify_candidate_launchers "$DEST" "$VERSION"
 _init_journal_state=present
-stage_receipt "$PREFIX" "pending" "journal" "none" "$_init_journal_state"
+_final_service_policy=start
+[ "$NO_START" -eq 0 ] || _final_service_policy=no-start
+# An updater takes over only a journal with a start policy on its receipt. If
+# the receipt this replaces had one for an unfinished install, finishing it must
+# not come to need the owner, however many tries it takes.
+_pending_service_policy=none
+if [ "$UNFINISHED" -eq 1 ] || { [ "${RECEIPT_FOUND:-0}" -eq 1 ] \
+	&& [ "$INSTALLED_SETUP_STATUS" = pending ] && [ "$INSTALLED_SERVICE_POLICY" != none ]; }; then
+	_pending_service_policy=$_final_service_policy
+fi
+stage_receipt "$PREFIX" "pending" "journal" "$_pending_service_policy" "$_init_journal_state"
 SETUP_TRANSACTION_ACTIVE=1
 if ! flip_current "$PREFIX" "$DEST"; then
 	if ! restore_previous_current; then
@@ -5764,11 +5799,16 @@ else
 	_setup_status=$?
 	case $_setup_status in
 	1 | 2)
-		if ! restore_previous_current; then
-			refuse_after_rollback_failure "$(bootstrap_text setup-unrestored "$CURRENT")"
+		# Going back is only right when a finished install is there to go
+		# back to. Otherwise this build stays selected with its own pending
+		# receipt, and the same command can finish it.
+		if [ "$UNFINISHED" -eq 0 ]; then
+			if ! restore_previous_current; then
+				refuse_after_rollback_failure "$(bootstrap_text setup-unrestored "$CURRENT")"
+			fi
+			SETUP_TRANSACTION_ACTIVE=0
+			refuse setup-failed "$(bootstrap_text setup-refused)"
 		fi
-		SETUP_TRANSACTION_ACTIVE=0
-		refuse setup-failed "$(bootstrap_text setup-refused)"
 		;;
 	esac
 	publish_receipt "$PREFIX"
@@ -5779,8 +5819,6 @@ else
 	fi
 	refuse setup-failed "$(bootstrap_text setup-pending)"
 fi
-_final_service_policy=start
-[ "$NO_START" -eq 0 ] || _final_service_policy=no-start
 if ! mark_receipt_complete "$PREFIX" "$_final_service_policy"; then
 	publish_receipt "$PREFIX"
 	SETUP_TRANSACTION_ACTIVE=0
