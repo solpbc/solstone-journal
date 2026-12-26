@@ -2529,7 +2529,7 @@ journal.window.stats.visible.text.since.your.journal.began = आपके जर
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = चार्ट हर दिन का सार दिखाता है। चुने गए दिन के कुल में सबसे नई प्रविष्टियाँ शामिल हैं, इसलिए यह थोड़ी देर के लिए चार्ट से अलग हो सकता है।
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = गतिविधियों वाले पिछले 30 दिनों की गिनती, पहले पहलू फिर प्रकार के अनुसार
+journal.window.stats.visible.text.the.last.days.split.two.ways = गतिविधियों वाले पिछले 30 दिनों की गतिविधियों की गिनती, पहले पहलू के अनुसार, फिर प्रकार के अनुसार
 
 journal.window.talent.pulse.body.unavailable = आपकी हाल की गतिविधि का सार नहीं बन सका।
 

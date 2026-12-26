@@ -5323,7 +5323,7 @@ journal.window.import.import.delete.copy.originals.go.many = ట్రాష్�
 
 journal.window.import.import.delete.copy.originals.go.one = ట్రాష్‌లో ఉన్న దీని సెగ్మెంట్‌ల అసలు మీడియా కూడా దీనితో పాటే తుడిచివేయబడుతుంది.
 
-journal.window.import.import.delete.copy.originals.stay.many = వాటి సెగ్మెంట్‌లలోని పాడైన అసలు ప్రతులు వాటి తుడిచివేత తేదీ వరకు ట్రాష్‌లో ఉంటాయి. దిగుమతులు తుడిచివేయబడిన తర్వాత, మీరు వాటిని రీస్టోర్ చేయలేరు.
+journal.window.import.import.delete.copy.originals.stay.many = వాటి సెగ్మెంట్‌లలోని పాడైన అసలు ప్రతులు వాటి తుడిచివేత తేదీ వరకు ట్రాష్‌లో ఉంటాయి. దిగుమతులు తుడిచివేయబడిన తర్వాత, ఆ అసలు ప్రతులను మీరు రీస్టోర్ చేయలేరు.
 
 journal.window.import.import.delete.copy.originals.stay.one = దీని సెగ్మెంట్‌లలోని పాడైన అసలు ప్రతులు వాటి తుడిచివేత తేదీ వరకు ట్రాష్‌లో ఉంటాయి. ఆ దిగుమతి తుడిచివేయబడిన తర్వాత, మీరు వాటిని రీస్టోర్ చేయలేరు.
 

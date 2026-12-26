@@ -5155,7 +5155,7 @@ journal.window.import.import.delete.copy.originals.go.many = die Originalmedien 
 
 journal.window.import.import.delete.copy.originals.go.one = die Originalmedien seiner Segmente im Papierkorb werden mit ihm endgültig gelöscht.
 
-journal.window.import.import.delete.copy.originals.stay.many = die beschädigten Originale ihrer Segmente bleiben bis zu ihrem Löschdatum im Papierkorb. sobald die Importe endgültig gelöscht sind, kannst du sie nicht mehr wiederherstellen.
+journal.window.import.import.delete.copy.originals.stay.many = die beschädigten Originale ihrer Segmente bleiben bis zu ihrem Löschdatum im Papierkorb. sobald die Importe endgültig gelöscht sind, kannst du diese Originale nicht mehr wiederherstellen.
 
 journal.window.import.import.delete.copy.originals.stay.one = die beschädigten Originale seiner Segmente bleiben bis zu ihrem Löschdatum im Papierkorb. sobald der Import endgültig gelöscht ist, kannst du sie nicht mehr wiederherstellen.
 

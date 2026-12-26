@@ -1464,7 +1464,7 @@ m6a6f75726e616c2e636c692e6465706963742e646574656374696f6e2e756e617661696c61626c6
 
 m6a6f75726e616c2e636c692e6465706963742e68656c70 = usage: { "solstone journal depict [-h] [--redo] [-v] [-d] FILE" }
 
-m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = not an image: { $path }. nothing was changed. choose an image file instead.
+m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = ပုံဖိုင် မဟုတ်ပါ: { $path }။ မည်သည့်အရာမျှ မပြောင်းလဲပါ။ ယင်းအစား ပုံဖိုင်ကို ရွေးပါ။
 
 m6a6f75726e616c2e636c692e6465706963742e6d657461646174612e696e76616c6964 = စက်တွင်း depict: { "SEGMENT_META" } တွင် { "JSON" } မမှန်ပါ
 
@@ -1480,7 +1480,7 @@ m6a6f75726e616c2e636c692e64657363726962652e66616365732e736b6970706564 = မျ�
 
 m6a6f75726e616c2e636c692e64657363726962652e66696c652e656e636f64696e67 = ဗီဒီယိုလမ်းကြောင်းတွင် { "UTF-8" } ဖိုင်အမည် ပါရမည်
 
-m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = not a screen recording or an image: { $path }. nothing was changed. choose a video or an image file instead.
+m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = မျက်နှာပြင်မှတ်တမ်း သို့မဟုတ် ပုံ မဟုတ်ပါ: { $path }။ မည်သည့်အရာမျှ မပြောင်းလဲပါ။ ယင်းအစား ဗီဒီယို သို့မဟုတ် ပုံဖိုင်ကို ရွေးပါ။
 
 m6a6f75726e616c2e636c692e64657363726962652e6f75747075742e656e636f6465 = ရလဒ်ကို ကုဒ်သွင်း၍ မရပါ: { $error }
 
@@ -4248,9 +4248,9 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = usage: { "solsto
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = usage: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Unified observe file processor{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Process files from specific day ({ "YYYYMMDD" } format) instead of watching{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Max concurrent screen-describe jobs when using { "--day" } (default: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filter to specific segment ({ "HHMMSS_LEN" } format, requires { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filter to specific stream (requires { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Show what would be processed (or deleted with { "--reprocess" }) without making changes{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Enable debug logging{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }လက်ခံရရှိသော ဖိုင်များကို တစ်နေရာတည်းတွင် စီမံသည့် ပရိုဂရမ်{ "\u000a" }{ "\u000a" }ရွေးစရာများ{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }ဖိုင်အသစ်ကို စောင့်မနေဘဲ သတ်မှတ်ရက် ({ "YYYYMMDD" } ပုံစံ) မှ ဖိုင်များကို စီမံသည်{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }{ "--day" } သုံးချိန် တစ်ပြိုင်တည်း မျက်နှာပြင်ဖော်ပြမည့် အလုပ် အများဆုံး (မူလ 1){ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }မူရင်းဖိုင်များ ဤနေရာတွင် ရှိနေသေးသည့် ရှိပြီးသား မျက်နှာပြင် သို့မဟုတ် အသံ ရလဒ်များကို ဖျက်ပြီး ပြန်စီမံသည် ({ "--day" } လိုသည်){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }သတ်မှတ် အပိုင်းကိုသာ ရွေးသည် ({ "HHMMSS_LEN" } ပုံစံ၊ { "--day" } လိုသည်){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }သတ်မှတ် ဒေတာစီးကြောင်းကိုသာ ရွေးသည် ({ "--day" } လိုသည်){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }မပြောင်းဘဲ မည်သည့်အရာကို စီမံမည် (သို့မဟုတ် { "--reprocess" } ဖြင့် ဖျက်မည်) ကို ပြသည်{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }အသေးစိတ် ရလဒ်ကို ပြသည်{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }အမှားရှာဖွေရေး မှတ်တမ်းကို ဖွင့်သည်{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }With { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }{ "--reprocess" } { "{screen,audio}" } ဖြင့် စာသား သို့မဟုတ် ဖော်ပြချက် မရှိသေးသည်များကို အပြီးသတ်ပြီး ကျန်သည်များကို သိမ်းထားသည်
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = sense အစုလိုက် စီမံမှု မအောင်မြင်ပါ။ { $error }
 
@@ -9026,7 +9026,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f7665 = usage: { "solstone journal segment <command> [options] move [-h] --to-day TO_DAY" }{ "\u000a" }{ "                                                [--to-time TO_TIME]" }{ "\u000a" }{ "                                                [--dry-run] [-v]" }{ "\u000a" }{ "                                                path" }{ "\u000a" }{ "\u000a" }နေရာအလိုက် ပေးသွင်းတန်ဖိုးများ:{ "\u000a" }{ "  path               " }အပိုင်း ဖိုင်လမ်းကြောင်း: { "day/stream/segment" } (ဥပမာ{ "\u000a" }{ "                     20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  -h, --help         " }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ "\u000a" }{ "  --to-day TO_DAY    " }ရွှေ့မည့်ရက် ({ "YYYYMMDD" }){ "\u000a" }{ "  --to-time TO_TIME  " }မူလကြာချိန်အတိုင်း အချိန်အသစ် ({ "HHMMSS" }){ "\u000a" }{ "  --dry-run          " }ဘာမျှ မပြောင်းဘဲ အစီအစဉ်ကို ပြပါ{ "\u000a" }{ "  -v, --verbose      " }လုပ်ဆောင်နေမှု အသေးစိတ်ကို ပြပါ
 
-m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = a recording with originals offloaded to your backup can't be moved until they're back: first run `{ "solstone journal backup offload restore" }` with its day. a glow can't move to a new place, only back to where it first was.
+m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = မူရင်းဖိုင်များကို အရန်မိတ္တူသို့ ရွှေ့သိမ်းထားသည့် အသံနှင့် မျက်နှာပြင် ဖိုင်ကို မူရင်းဖိုင်များ ပြန်မရောက်မချင်း ရွှေ့မရပါ။ ဦးစွာ ထိုရက်ဖြင့် `{ "solstone journal backup offload restore" }` ကို လုပ်ဆောင်ပါ။ glow ကို နေရာအသစ်သို့ ရွှေ့မရဘဲ မူလနေရာသို့သာ ပြန်ရွှေ့နိုင်သည်။
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e746f70 = usage: { "solstone journal segment <command> [options]" }{ "\u000a" }{ "\u000a" }ဂျာနယ် အပိုင်းများကို စစ်ဆေးပြီး စီမံပါ{ "\u000a" }{ "\u000a" }နေရာအလိုက် ပေးသွင်းတန်ဖိုးများ:{ "\u000a" }{ "  {list,inspect,verify,move}" }{ "\u000a" }{ "    list                " }ရက်တစ်ရက်၏ အပိုင်းများကို စာရင်းပြပါ{ "\u000a" }{ "    inspect             " }အပိုင်း၏ ဆက်စပ်အချက်အလက်ကို ပြပါ{ "\u000a" }{ "    verify              " }အပိုင်း ပြည့်စုံမှန်ကန်မှုကို စစ်ပါ{ "\u000a" }{ "    move                " }အပိုင်းကို အခြားရက် သို့မဟုတ် အချိန်သို့ ရွှေ့ပါ{ "\u000a" }{ "\u000a" }ရွေးချယ်စရာများ:{ "\u000a" }{ "  -h, --help            " }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ "\u000a" }{ "  -v, --verbose         " }အသေးစိတ် ရလဒ်ပြပါ{ "\u000a" }{ "  -d, --debug           " }အမှားရှာရန် မှတ်တမ်းဖွင့်ပါ
 
@@ -9142,13 +9142,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e6e6f2e726
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e7772697465 = အဆင့် 4 ရွှေ့ပြီးနောက် ဒေတာအဆုံး ပြင်မှု မကိုက်ပါ: တစ်ကြိမ်တည်း အပြီးရေးခြင်း မအောင်မြင်ပါ
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = another recording arrived after this one while the move was starting, or the next one moved. nothing was changed. run the same command again.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = ရွှေ့မှု စတင်နေစဉ် ဤဖိုင်နောက်သို့ နောက်ထပ် အသံနှင့် မျက်နှာပြင် ဖိုင် ရောက်လာသည်၊ သို့မဟုတ် နောက်ဖိုင် ရွှေ့သွားသည်။ မည်သည့်အရာမျှ မပြောင်းလဲပါ။ တူညီသည့် ကွန်မန်းကို ထပ်လုပ်ဆောင်ပါ။
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = your backup still holds originals offloaded from a recording at { $path }, so nothing can move there. nothing was changed. choose another day or time. if you're moving a recording back here, get help with it first, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = { $path } ရှိ အသံနှင့် မျက်နှာပြင် ဖိုင်မှ ရွှေ့သိမ်းထားသည့် မူရင်းဖိုင်များကို အရန်မိတ္တူတွင် သိမ်းထားဆဲဖြစ်သဖြင့် ထိုနေရာသို့ မည်သည့်အရာမျှ ရွှေ့မရပါ။ မည်သည့်အရာမျှ မပြောင်းလဲပါ။ အခြားရက် သို့မဟုတ် အချိန်ကို ရွေးပါ။ အသံနှင့် မျက်နှာပြင် ဖိုင်ကို ဤနေရာသို့ ပြန်ရွှေ့မည်ဆိုပါက ဦးစွာ အကူအညီ ရယူပြီး ထိုအချိန်အထိ အရန်မိတ္တူကို မူလအတိုင်း ထားပါ။ ၎င်းကို မပိတ်ပါနှင့်။ သိမ်းရာနေရာကိုလည်း မပြောင်းပါနှင့်။
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = some originals of { $path } were offloaded to your backup, and moving this recording would cut it off from them. nothing was changed. to bring back the originals from that day, run `{ "solstone journal backup offload restore" } { $day }`, then move the recording.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = { $path } ၏ မူရင်းဖိုင်အချို့ကို အရန်မိတ္တူသို့ ရွှေ့သိမ်းထားသဖြင့် ဤအသံနှင့် မျက်နှာပြင် ဖိုင်ကို ရွှေ့ပါက ၎င်းတို့နှင့် အဆက်ပြတ်သွားမည်။ မည်သည့်အရာမျှ မပြောင်းလဲပါ။ ထိုရက်မှ မူရင်းဖိုင်များကို ပြန်ယူရန် `{ "solstone journal backup offload restore" } { $day }` ကို လုပ်ဆောင်ပြီးမှ အသံနှင့် မျက်နှာပြင် ဖိုင်ကို ရွှေ့ပါ။
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = part of the record of what's in your backup for { $day } is missing or can't be read, so your journal can't tell whether this recording is safe to move. nothing was changed. get help with this one, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = { $day } အတွက် အရန်မိတ္တူထဲတွင် ပါဝင်သည်များ၏ စာရင်းအချို့ ပျောက်နေသည် သို့မဟုတ် ဖတ်မရပါ။ ထို့ကြောင့် ဤအသံနှင့် မျက်နှာပြင် ဖိုင်ကို ရွှေ့ရန် စိတ်ချရမရ ဂျာနယ်က မပြောနိုင်ပါ။ မည်သည့်အရာမျှ မပြောင်းလဲပါ။ ဤကိစ္စအတွက် အကူအညီ ရယူပြီး ထိုအချိန်အထိ အရန်မိတ္တူကို မူလအတိုင်း ထားပါ။ ၎င်းကို မပိတ်ပါနှင့်။ သိမ်းရာနေရာကိုလည်း မပြောင်းပါနှင့်။
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6d61726b6572732e746f7563686564 = စနစ်ကျန်းမာရေး အမှတ်အသားများ မွမ်းမံပြီး: { $days }
 
@@ -9198,13 +9198,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e706174682e73796e746178 = အပို�
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = အပိုင်းကို ပိုင်ရှင် ဖျက်ခဲ့သည်
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = this is a glow, and a glow can't move to a new place, only back to where it first was. nothing was changed.
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = ဤအရာသည် glow ဖြစ်သည်။ glow ကို နေရာအသစ်သို့ ရွှေ့မရဘဲ မူလနေရာသို့သာ ပြန်ရွှေ့နိုင်သည်။ မည်သည့်အရာမျှ မပြောင်းလဲပါ။
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6c6f636174696f6e = အပိုင်းနေရာသည် ရွှေ့ရန် စီစဉ်ထားသည့် နေရာနှင့် မကိုက်ပါ
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6d61726b6572 = အမှတ်အသားကို ဖတ်၍မရပါ
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = the next recording no longer follows this one, so the next one was left as it was
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = နောက်ထပ် အသံနှင့် မျက်နှာပြင် ဖိုင်သည် ဤဖိုင်နောက်တွင် မရှိတော့သဖြင့် ၎င်းကို မူလအတိုင်း ထားခဲ့သည်
 
 m6a6f75726e616c2e636c692e7365676d656e742e7374617475732e70617373 = အောင်မြင်
 
@@ -9218,9 +9218,9 @@ m6a6f75726e616c2e636c692e7365676d656e742e7665726966792e726573756c74 = { $i18nCat
    *[other] စစ်ဆေးမှု { NUMBER($passed, useGrouping: 0) }/{ NUMBER($total, useGrouping: 0) } အောင်မြင်
 }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = your journal keeps running after you log out, and starts when this computer does. for that, setup turned on lingering for your account, so your other background services keep running too, including the solstone app. to turn lingering off: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = စနစ်မှ ထွက်ပြီးနောက်တွင်လည်း သင့်ဂျာနယ်သည် ဆက်လက်လည်ပတ်နေပြီး ဤကွန်ပျူတာ စတင်သည့်အခါ အလိုအလျောက် စတင်သည်။ ထို့အတွက် ကနဦး စီစဉ်သတ်မှတ်မှုက သင့်အကောင့်အတွက် lingering ကို ဖွင့်ထားသဖြင့် solstone အက်ပ် အပါအဝင် အခြားနောက်ကွယ်ဝန်ဆောင်မှုများလည်း ဆက်လက်လည်ပတ်မည်။ lingering ကို ပိတ်ရန်: { $command }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = your journal stops when you log out of this computer, and after a restart it stays off until you log in. to keep it running: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = ဤကွန်ပျူတာမှ ထွက်သည့်အခါ သင့်ဂျာနယ် ရပ်သွားပြီး ပြန်စတင်ပြီးနောက်တွင်လည်း ပြန်မဝင်မချင်း ပိတ်နေမည်။ ဆက်လက်လည်ပတ်စေရန်: { $command }
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e6368616e6765642e647572696e672e73657276696365 = ၎င်း၏ ဝန်ဆောင်မှုကို ဖယ်ရှားနေစဉ် ထည့်သွင်းထားမှု ပြောင်းသွားသည်
 
@@ -13409,8 +13409,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6f6e6c792e636f7079 = { $i18nCategory ->
-    [one] kept { $count } output file that this run wouldn't make again
-   *[other] kept { $count } output files that this run wouldn't make again
+   *[other] ဤလုပ်ဆောင်မှုဖြင့် ပြန်မထုတ်နိုင်မည့် ရလဒ်ဖိုင် { $count } ခုကို သိမ်းထားသည်
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e766f6963652e6f6e6c79 = { $i18nCategory ->

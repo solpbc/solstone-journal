@@ -956,7 +956,8 @@ journal.window.settings.clues.banner.kept.out.one = { $entity_name } aus { $face
 
 journal.window.settings.clues.banner.moved.many = { $count } Namen nach { $to_facet } verschoben und aus { $from_facet } ausgeschlossen.
 
-journal.window.settings.clues.banner.moved.one = { $entity_name } nach { $to_facet } verschoben und den Namen aus { $from_facet } ausgeschlossen.
+journal.window.settings.clues.banner.moved.one =
+    { $entity_name } nach { $to_facet } verschoben und der Name aus { $from_facet } ausgeschlossen.
 
 journal.window.settings.clues.banner.moved.up =
     { $quantity ->
@@ -8610,7 +8611,8 @@ journal.window.sources.photos.boundary.small.copy = dein Journal behält eine kl
 
 journal.window.sources.photos.trash.modal.more = was sich noch ändert
 
-journal.window.sources.photos.trash.modal.more.body = { $quantity ->
-        [one] damit werden das Foto, seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, lassen es ab jetzt weg, und die Zusammenfassungen seines Tages und seiner Woche verschwinden aus der Suche. dein Journal schreibt sie dann mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, die du pflegst, bleiben erhalten; was dein Journal über sie geschrieben hat, kann das Foto weiterhin erwähnen. ein gelöschtes Foto kommt bei einem späteren Abgleich nicht zurück.
-        *[other] damit werden jedes Foto, seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, lassen sie ab jetzt weg, und die Zusammenfassungen ihrer Tage und Wochen verschwinden aus der Suche. dein Journal schreibt sie dann mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, die du pflegst, bleiben erhalten; was dein Journal über sie geschrieben hat, kann die Fotos weiterhin erwähnen. gelöschte Fotos kommen bei einem späteren Abgleich nicht zurück.
-    }
+journal.window.sources.photos.trash.modal.more.body =
+    { $quantity ->
+            [one] damit werden das Foto, seine Analyse und, falls vorhanden, seine Ortsdaten verschoben. Aktivitäten, die daraus entstanden sind, lassen es ab jetzt weg, und die Zusammenfassungen seines Tages und seiner Woche verschwinden aus der Suche. dein Journal schreibt sie dann mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, die du pflegst, bleiben erhalten; was dein Journal über sie geschrieben hat, kann das Foto weiterhin erwähnen. ein gelöschtes Foto kommt bei einem späteren Abgleich nicht zurück.
+            *[other] damit werden jedes Foto, seine Analyse und, falls vorhanden, seine Ortsdaten verschoben. Aktivitäten, die daraus entstanden sind, lassen sie ab jetzt weg, und die Zusammenfassungen ihrer Tage und Wochen verschwinden aus der Suche. dein Journal schreibt sie dann mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, die du pflegst, bleiben erhalten; was dein Journal über sie geschrieben hat, kann die Fotos weiterhin erwähnen. gelöschte Fotos kommen bei einem späteren Abgleich nicht zurück.
+        }

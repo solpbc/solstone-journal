@@ -3058,7 +3058,7 @@ journal.cli.segment.help.move.limits = 如果有原始文件已移出本机并�
 
 journal.cli.segment.move.held.changed = 开始移动时，这段内容之后又新增了另一份录下的文件，或者下一份录下的文件已移动。未做更改。再次运行同一条命令。
 
-journal.cli.segment.move.held.destination = 你的备份仍保存着从 { $path } 处的录下文件移出本机的原始文件，因此不能把任何内容移到那里。未做更改。改选其他日期或时间。如果要把录下的文件移回这里，先寻求帮助，在此之前保持备份原状：不要关闭备份，也不要更改备份目标位置。
+journal.cli.segment.move.held.destination = 你的备份仍保存着从 { $path } 处的录下的文件移出本机的原始文件，因此不能把任何内容移到那里。未做更改。改选其他日期或时间。如果要把录下的文件移回这里，先寻求帮助，在此之前保持备份原状：不要关闭备份，也不要更改备份目标位置。
 
 journal.cli.segment.move.held.source = { $path } 的部分原始文件已移出本机并存入备份，移动这份录下的文件会断开它与这些原始文件的关联。未做更改。要取回那天的原始文件，运行 `{ $command } { $day }`，再移动这份录下的文件。
 

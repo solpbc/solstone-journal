@@ -5701,7 +5701,7 @@ journal.window.facets.experiences.shared.state.review.sent = una versione preced
 
 journal.window.facets.experiences.sheet.named.fix.photo = per escludere il nome dalla descrizione di una foto, lascia fuori quella foto.
 
-journal.window.facets.experiences.sheet.photo.text = ogni foto viene inviata con la descrizione accanto. se in seguito il tuo diario cambia una descrizione, la foto viene inviata senza finché non salvi di nuovo qui.
+journal.window.facets.experiences.sheet.photo.text = ogni foto viene inviata con la descrizione accanto. se in seguito il tuo diario cambia una descrizione, la foto viene inviata senza quella descrizione finché non salvi di nuovo qui.
 
 journal.window.facets.experiences.sheet.review.headings = il titolo di un'attività viene inviato a { $name } quando salvi. per cambiarlo prima, modifica il titolo dell'attività. per non inviarlo, lascia fuori l'attività.
 

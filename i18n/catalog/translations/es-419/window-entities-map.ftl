@@ -376,11 +376,12 @@ journal.window.entities.facet.detach.set.done = { $total_quantity ->
 
 journal.window.entities.facet.detach.set.none = no se pudo dejar ninguna fuera de { $facet_name }.
 
-journal.window.entities.facet.detach.set.part = { $total_quantity ->
-        [one] entidades que quedaron fuera de { $facet_name }: { $done } de { $total }.
-        [many] entidades que quedaron fuera de { $facet_name }: { $done } de { $total }.
-        *[other] entidades que quedaron fuera de { $facet_name }: { $done } de { $total }.
-    }
+journal.window.entities.facet.detach.set.part =
+    { $total_quantity ->
+            [one] entidad que quedó fuera de { $facet_name }: { $done } de { $total }.
+            [many] entidades que quedaron fuera de { $facet_name }: { $done } de { $total }.
+            *[other] entidades que quedaron fuera de { $facet_name }: { $done } de { $total }.
+        }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
         [one] { $remaining } no cambió y sigue seleccionada para que puedas volver a intentarlo.
@@ -2330,7 +2331,7 @@ journal.window.entities.copy.detected.hidden.heading = oculto en { $slot1 }
 
 journal.window.entities.copy.detected.hidden.last = se detectó por última vez { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = un nombre oculto sigue en tu diario y sigue oculto por más que vuelva a aparecer. las detecciones del nombre aquí quedan fuera de la búsqueda, los agentes conectados no pueden llegar a ellas y tu diario no agregará el nombre a esta faceta.
+journal.window.entities.copy.detected.hidden.lede = un nombre oculto sigue en tu diario y sigue oculto por más que vuelva a aparecer. las detecciones del nombre aquí quedan fuera de la búsqueda, los agentes conectados no pueden acceder a ellas y tu diario no agregará el nombre a esta faceta.
 
 journal.window.entities.copy.detected.hidden.show = mostrar lo oculto
 

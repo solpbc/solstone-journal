@@ -1464,7 +1464,7 @@ m6a6f75726e616c2e636c692e6465706963742e646574656374696f6e2e756e617661696c61626c6
 
 m6a6f75726e616c2e636c692e6465706963742e68656c70 = usage: { "solstone journal depict [-h] [--redo] [-v] [-d] FILE" }
 
-m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = not an image: { $path }. nothing was changed. choose an image file instead.
+m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = ไม่ใช่รูปภาพ: { $path } ไม่มีการเปลี่ยนแปลง เลือกไฟล์รูปภาพแทน
 
 m6a6f75726e616c2e636c692e6465706963742e6d657461646174612e696e76616c6964 = depict แบบเนทีฟ: { "SEGMENT_META" } ไม่ใช่ { "JSON" } ที่ถูกต้อง
 
@@ -1480,7 +1480,7 @@ m6a6f75726e616c2e636c692e64657363726962652e66616365732e736b6970706564 = ข้�
 
 m6a6f75726e616c2e636c692e64657363726962652e66696c652e656e636f64696e67 = พาธวิดีโอต้องมีชื่อไฟล์แบบ { "UTF-8" }
 
-m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = not a screen recording or an image: { $path }. nothing was changed. choose a video or an image file instead.
+m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = ไม่ใช่การบันทึกหน้าจอหรือรูปภาพ: { $path } ไม่มีการเปลี่ยนแปลง เลือกไฟล์วิดีโอหรือรูปภาพแทน
 
 m6a6f75726e616c2e636c692e64657363726962652e6f75747075742e656e636f6465 = เข้ารหัสผลลัพธ์ไม่สำเร็จ: { $error }
 
@@ -4248,9 +4248,9 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = usage: { "solsto
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = usage: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Unified observe file processor{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Process files from specific day ({ "YYYYMMDD" } format) instead of watching{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Max concurrent screen-describe jobs when using { "--day" } (default: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filter to specific segment ({ "HHMMSS_LEN" } format, requires { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filter to specific stream (requires { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Show what would be processed (or deleted with { "--reprocess" }) without making changes{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Enable debug logging{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }ตัวประมวลผลไฟล์ observe แบบรวม{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }ประมวลผลไฟล์ของวันที่ระบุ (รูปแบบ { "YYYYMMDD" }) แทนการรอไฟล์ใหม่{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }จำนวนงานสร้างคำอธิบายหน้าจอพร้อมกันสูงสุดเมื่อใช้ { "--day" } (ค่าเริ่มต้น: 1){ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }ลบผลลัพธ์หน้าจอหรือเสียงเดิมที่ยังมีไฟล์ต้นฉบับอยู่ แล้วประมวลผลใหม่ (ต้องใช้ { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }กรองเฉพาะช่วงที่ระบุ (รูปแบบ { "HHMMSS_LEN" } ต้องใช้ { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }กรองเฉพาะสตรีมข้อมูลที่ระบุ (ต้องใช้ { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }แสดงสิ่งที่จะประมวลผล (หรือจะลบเมื่อใช้ { "--reprocess" }) โดยไม่เปลี่ยนแปลงข้อมูล{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }เปิดการแสดงผลแบบละเอียด{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }เปิดบันทึกระบบสำหรับแก้จุดบกพร่อง{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }With { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }เมื่อใช้กับ { "--reprocess" } { "{screen,audio}" } จะทำงานส่วนที่ยังไม่มีข้อความถอดเสียงหรือคำอธิบายให้เสร็จ และเก็บส่วนที่เหลือไว้
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = sense ประมวลผลชุดงานไม่สำเร็จ: { $error }
 
@@ -9026,7 +9026,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f7665 = usage: { "solstone journal segment <command> [options] move [-h] --to-day TO_DAY" }{ "\u000a" }{ "                                                [--to-time TO_TIME]" }{ "\u000a" }{ "                                                [--dry-run] [-v]" }{ "\u000a" }{ "                                                path" }{ "\u000a" }{ "\u000a" }อาร์กิวเมนต์ตามตำแหน่ง:{ "\u000a" }{ "  path               " }พาธของช่วง: { "day/stream/segment" } (เช่น{ "\u000a" }{ "                     20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help         " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  --to-day TO_DAY    " }วันที่ปลายทาง ({ "YYYYMMDD" }){ "\u000a" }{ "  --to-time TO_TIME  " }เวลาใหม่ ({ "HHMMSS" }) โดยคงระยะเวลาเดิม{ "\u000a" }{ "  --dry-run          " }แสดงแผนโดยไม่เปลี่ยนแปลงข้อมูล{ "\u000a" }{ "  -v, --verbose      " }แสดงความคืบหน้าโดยละเอียด
 
-m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = a recording with originals offloaded to your backup can't be moved until they're back: first run `{ "solstone journal backup offload restore" }` with its day. a glow can't move to a new place, only back to where it first was.
+m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = ย้ายไฟล์ที่บันทึกไว้ซึ่งย้ายต้นฉบับไปเก็บในข้อมูลสำรองแล้วไม่ได้จนกว่าจะนำกลับมา ให้รัน `{ "solstone journal backup offload restore" }` พร้อมวันที่ของไฟล์ก่อน glow ย้ายไปตำแหน่งใหม่ไม่ได้ ย้ายกลับได้เฉพาะตำแหน่งเดิม
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e746f70 = usage: { "solstone journal segment <command> [options]" }{ "\u000a" }{ "\u000a" }ตรวจสอบและจัดการช่วงใน journal{ "\u000a" }{ "\u000a" }อาร์กิวเมนต์ตามตำแหน่ง:{ "\u000a" }{ "  {list,inspect,verify,move}" }{ "\u000a" }{ "    list                " }แสดงรายการช่วงของวันที่ระบุ{ "\u000a" }{ "    inspect             " }แสดงเมทาดาทาช่วง{ "\u000a" }{ "    verify              " }ตรวจสอบความสมบูรณ์ของช่วง{ "\u000a" }{ "    move                " }ย้ายช่วงไปยังวันหรือเวลาอื่น{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help            " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  -v, --verbose         " }แสดงผลแบบละเอียด{ "\u000a" }{ "  -d, --debug           " }เปิดบันทึกดีบัก
 
@@ -9142,13 +9142,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e6e6f2e726
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e7772697465 = ขั้นที่ 4 การซ่อมส่วนท้ายของสตรีมข้อมูลไม่สอดคล้องกันหลังย้าย: เผยแพร่แบบอะตอมมิกไม่สำเร็จ
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = another recording arrived after this one while the move was starting, or the next one moved. nothing was changed. run the same command again.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = มีไฟล์ที่บันทึกไว้อีกไฟล์เข้ามาต่อจากไฟล์นี้ขณะเริ่มย้าย หรือไฟล์ถัดไปย้ายไปแล้ว ไม่มีการเปลี่ยนแปลง รันคำสั่งเดิมอีกครั้ง
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = your backup still holds originals offloaded from a recording at { $path }, so nothing can move there. nothing was changed. choose another day or time. if you're moving a recording back here, get help with it first, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = ข้อมูลสำรองของคุณยังเก็บต้นฉบับที่ย้ายออกจากไฟล์ที่บันทึกไว้ที่ { $path } จึงย้ายอะไรไปที่นั่นไม่ได้ ไม่มีการเปลี่ยนแปลง เลือกวันหรือเวลาอื่น หากกำลังย้ายไฟล์ที่บันทึกไว้กลับมาที่นี่ ให้ขอความช่วยเหลือก่อน และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะถึงตอนนั้น อย่าปิดหรือเปลี่ยนปลายทาง
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = some originals of { $path } were offloaded to your backup, and moving this recording would cut it off from them. nothing was changed. to bring back the originals from that day, run `{ "solstone journal backup offload restore" } { $day }`, then move the recording.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = ต้นฉบับบางส่วนของ { $path } ย้ายออกจากเครื่องไปเก็บในข้อมูลสำรองแล้ว การย้ายไฟล์นี้จะทำให้ขาดการเชื่อมโยงกับต้นฉบับเหล่านั้น ไม่มีการเปลี่ยนแปลง หากต้องการนำต้นฉบับของวันนั้นกลับมา ให้รัน `{ "solstone journal backup offload restore" } { $day }` แล้วจึงย้ายไฟล์
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = part of the record of what's in your backup for { $day } is missing or can't be read, so your journal can't tell whether this recording is safe to move. nothing was changed. get help with this one, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = บันทึกข้อมูลสิ่งที่อยู่ในข้อมูลสำรองของวันที่ { $day } หายไปบางส่วนหรืออ่านไม่ได้ journal ของคุณจึงตรวจสอบไม่ได้ว่าย้ายไฟล์นี้ได้อย่างปลอดภัยหรือไม่ ไม่มีการเปลี่ยนแปลง ขอความช่วยเหลือสำหรับรายการนี้ และคงข้อมูลสำรองไว้ตามเดิมจนกว่าจะถึงตอนนั้น อย่าปิดหรือเปลี่ยนปลายทาง
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6d61726b6572732e746f7563686564 = อัปเดตเครื่องหมายสถานะระบบแล้ว: { $days }
 
@@ -9198,13 +9198,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e706174682e73796e746178 = พาธข�
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = เจ้าของลบช่วงนี้แล้ว
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = this is a glow, and a glow can't move to a new place, only back to where it first was. nothing was changed.
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = รายการนี้คือ glow และ glow ย้ายไปตำแหน่งใหม่ไม่ได้ ย้ายกลับได้เฉพาะตำแหน่งเดิมเท่านั้น ไม่มีการเปลี่ยนแปลง
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6c6f636174696f6e = ตำแหน่งของช่วงไม่ตรงกับแผนการย้าย
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6d61726b6572 = อ่านเครื่องหมายไม่ได้
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = the next recording no longer follows this one, so the next one was left as it was
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = ไฟล์ที่บันทึกไว้ถัดไปไม่ได้ต่อจากไฟล์นี้แล้ว จึงคงไฟล์ถัดไปไว้ตามเดิม
 
 m6a6f75726e616c2e636c692e7365676d656e742e7374617475732e70617373 = ผ่าน
 
@@ -9218,9 +9218,9 @@ m6a6f75726e616c2e636c692e7365676d656e742e7665726966792e726573756c74 = { $i18nCat
    *[other] ผ่านการตรวจ { NUMBER($passed, useGrouping: 0) }/{ NUMBER($total, useGrouping: 0) } รายการ
 }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = your journal keeps running after you log out, and starts when this computer does. for that, setup turned on lingering for your account, so your other background services keep running too, including the solstone app. to turn lingering off: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = journal ของคุณจะยังทำงานต่อหลังคุณลงชื่อออก และจะเริ่มทำงานเมื่อเปิดคอมพิวเตอร์เครื่องนี้ เพื่อการนั้น การตั้งค่าจึงเปิด lingering สำหรับบัญชีของคุณ บริการเบื้องหลังอื่น ๆ รวมทั้งแอป solstone จึงทำงานต่อด้วย หากต้องการปิด lingering ให้รัน { $command }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = your journal stops when you log out of this computer, and after a restart it stays off until you log in. to keep it running: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = journal ของคุณจะหยุดทำงานเมื่อคุณลงชื่อออกจากคอมพิวเตอร์เครื่องนี้ และหลังรีสตาร์ตจะยังไม่ทำงานจนกว่าคุณจะลงชื่อเข้าใช้ หากต้องการให้ทำงานต่อ ให้รัน { $command }
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e6368616e6765642e647572696e672e73657276696365 = การติดตั้งเปลี่ยนไประหว่างนำบริการออก
 
@@ -13409,8 +13409,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6f6e6c792e636f7079 = { $i18nCategory ->
-    [one] kept { $count } output file that this run wouldn't make again
-   *[other] kept { $count } output files that this run wouldn't make again
+   *[other] เก็บไฟล์ผลลัพธ์ { $count } ไฟล์ที่การรันนี้จะไม่สร้างขึ้นใหม่ไว้
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e766f6963652e6f6e6c79 = { $i18nCategory ->

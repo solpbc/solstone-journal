@@ -1475,7 +1475,7 @@ m6a6f75726e616c2e636c692e6465706963742e646574656374696f6e2e756e617661696c61626c6
 
 m6a6f75726e616c2e636c692e6465706963742e68656c70 = usage: { "solstone journal depict [-h] [--redo] [-v] [-d] FILE" }
 
-m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = not an image: { $path }. nothing was changed. choose an image file instead.
+m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = ఇది చిత్రం కాదు: { $path }. ఏదీ మారలేదు. బదులుగా చిత్రం ఫైల్‌ను ఎంచుకోండి.
 
 m6a6f75726e616c2e636c692e6465706963742e6d657461646174612e696e76616c6964 = స్థానిక depict: చెల్లని { "SEGMENT_META" } { "JSON" }
 
@@ -1491,7 +1491,7 @@ m6a6f75726e616c2e636c692e64657363726962652e66616365732e736b6970706564 = ము�
 
 m6a6f75726e616c2e636c692e64657363726962652e66696c652e656e636f64696e67 = వీడియో పాత్‌కు { "UTF-8" } ఫైల్ పేరు ఉండాలి
 
-m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = not a screen recording or an image: { $path }. nothing was changed. choose a video or an image file instead.
+m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = ఇది స్క్రీన్ రికార్డింగ్ లేదా చిత్రం కాదు: { $path }. ఏదీ మారలేదు. బదులుగా వీడియో లేదా చిత్రం ఫైల్‌ను ఎంచుకోండి.
 
 m6a6f75726e616c2e636c692e64657363726962652e6f75747075742e656e636f6465 = అవుట్‌పుట్ ఎన్‌కోడ్ చేయలేకపోయింది: { $error }
 
@@ -4367,9 +4367,9 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = usage: { "solsto
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = usage: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Unified observe file processor{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Process files from specific day ({ "YYYYMMDD" } format) instead of watching{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Max concurrent screen-describe jobs when using { "--day" } (default: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filter to specific segment ({ "HHMMSS_LEN" } format, requires { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filter to specific stream (requires { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Show what would be processed (or deleted with { "--reprocess" }) without making changes{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Enable debug logging{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }ఏకీకృత observe ఫైల్ ప్రాసెసర్{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }కొత్త ఫైల్‌ల కోసం వేచి ఉండకుండా, ఇచ్చిన తేదీకి చెందిన ఫైల్‌లను ప్రాసెస్ చేయండి ({ "YYYYMMDD" } ఆకృతి){ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }{ "--day" } వాడేటప్పుడు ఒకేసారి నడిచే screen-describe పనుల గరిష్టం (డిఫాల్ట్: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }అసలు ప్రతులు ఇంకా ఉన్న స్క్రీన్ లేదా ఆడియో అవుట్‌పుట్‌లను తొలగించి మళ్ళీ ప్రాసెస్ చేయండి ({ "--day" } కావాలి){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }ఒక సెగ్మెంట్‌కు ఫిల్టర్ చేయండి ({ "HHMMSS_LEN" } ఆకృతి, { "--day" } కావాలి){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }ఒక ప్రవాహానికి ఫిల్టర్ చేయండి ({ "--day" } కావాలి){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }మార్పులు చేయకుండా, ఏమి ప్రాసెస్ అవుతుందో చూపండి ({ "--reprocess" } ఫ్లాగ్‌తో ఏమి తొలగుతుందో){ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }డీబగ్ లాగ్ ఎనేబుల్ చేయండి{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }With { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }{ "--reprocess" } { "{screen,audio}" } వాడినప్పుడు, ఇంకా మాటలు లేదా వివరణలు లేనివాటిని పూర్తి చేసి, మిగిలినవి అలాగే ఉంచండి
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = sense బ్యాచ్ విఫలమైంది: { $error }
 
@@ -9272,7 +9272,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f7665 = usage: { "solstone journal segment <command> [options] move [-h] --to-day TO_DAY" }{ "\u000a" }{ "                                                [--to-time TO_TIME]" }{ "\u000a" }{ "                                                [--dry-run] [-v]" }{ "\u000a" }{ "                                                path" }{ "\u000a" }{ "\u000a" }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ "\u000a" }{ "  path               " }సెగ్మెంట్ పాత్: { "day/stream/segment" } (ఉదా.{ "\u000a" }{ "                     20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  -h, --help         " }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ "\u000a" }{ "  --to-day TO_DAY    " }గమ్యం రోజు ({ "YYYYMMDD" }){ "\u000a" }{ "  --to-time TO_TIME  " }కొత్త సమయం ({ "HHMMSS" }), అసలు వ్యవధిని ఉంచుతూ{ "\u000a" }{ "  --dry-run          " }మార్పులు చేయకుండా ప్లాన్ చూపండి{ "\u000a" }{ "  -v, --verbose      " }వివరమైన ప్రోగ్రెస్ చూపండి
 
-m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = a recording with originals offloaded to your backup can't be moved until they're back: first run `{ "solstone journal backup offload restore" }` with its day. a glow can't move to a new place, only back to where it first was.
+m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = మీ బ్యాకప్‌కు బయటికి తరలించిన అసలు ప్రతులు ఉన్న రికార్డింగ్‌ను, అవి తిరిగి వచ్చే వరకు తరలించలేరు: ముందు దాని రోజుతో `{ "solstone journal backup offload restore" }` రన్ చేయండి. గ్లో కొత్త ప్రదేశానికి తరలదు, మొదట ఉన్న చోటికి మాత్రమే తిరిగి వెళ్ళగలదు.
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e746f70 = usage: { "solstone journal segment <command> [options]" }{ "\u000a" }{ "\u000a" }జర్నల్ సెగ్మెంట్‌లను పరిశీలించి నిర్వహించండి{ "\u000a" }{ "\u000a" }పొజిషనల్ ఆర్గ్యుమెంట్‌లు:{ "\u000a" }{ "  {list,inspect,verify,move}" }{ "\u000a" }{ "    list                " }ఒక రోజు సెగ్మెంట్‌లను జాబితా చేయండి{ "\u000a" }{ "    inspect             " }సెగ్మెంట్ మెటాడేటా చూపండి{ "\u000a" }{ "    verify              " }సెగ్మెంట్ సమగ్రతను ధృవీకరించండి{ "\u000a" }{ "    move                " }సెగ్మెంట్‌ను వేరే రోజు/సమయానికి తరలించండి{ "\u000a" }{ "\u000a" }ఆప్షన్‌లు:{ "\u000a" }{ "  -h, --help            " }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ "\u000a" }{ "  -v, --verbose         " }వివరంగా అవుట్‌పుట్ ఎనేబుల్ చేయండి{ "\u000a" }{ "  -d, --debug           " }డీబగ్ లాగింగ్ ఎనేబుల్ చేయండి
 
@@ -9393,13 +9393,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e6e6f2e726
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e7772697465 = దశ 4 ప్రవాహం చివర బాగుచేయడం తరలింపు తర్వాత అసంగతం: అటామిక్ ప్రచురణ విఫలమైంది
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = another recording arrived after this one while the move was starting, or the next one moved. nothing was changed. run the same command again.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = తరలింపు మొదలవుతుండగా దీని తర్వాత మరో రికార్డింగ్ వచ్చింది, లేదా తర్వాతిది తరలింది. ఏదీ మారలేదు. అదే కమాండ్‌ను మళ్ళీ రన్ చేయండి.
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = your backup still holds originals offloaded from a recording at { $path }, so nothing can move there. nothing was changed. choose another day or time. if you're moving a recording back here, get help with it first, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = { $path } పాత్ వద్ద ఉన్న రికార్డింగ్ నుండి బయటికి తరలించిన అసలు ప్రతులు మీ బ్యాకప్‌లో ఇంకా ఉన్నాయి, కాబట్టి అక్కడికి ఏదీ తరలించలేరు. ఏదీ మారలేదు. వేరే రోజు లేదా సమయం ఎంచుకోండి. రికార్డింగ్‌ను తిరిగి ఇక్కడికి తరలిస్తుంటే, ముందు సహాయం తీసుకోండి. అప్పటి వరకు మీ బ్యాకప్‌ను అలాగే ఉంచండి: దాన్ని ఆఫ్ చేయవద్దు, దాని గమ్యాన్ని మార్చవద్దు.
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = some originals of { $path } were offloaded to your backup, and moving this recording would cut it off from them. nothing was changed. to bring back the originals from that day, run `{ "solstone journal backup offload restore" } { $day }`, then move the recording.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = { $path } పాత్‌లోని కొన్ని అసలు ప్రతులు మీ బ్యాకప్‌కు బయటికి తరలించబడ్డాయి; ఈ రికార్డింగ్‌ను తరలిస్తే వాటితో సంబంధం తెగిపోతుంది. ఏదీ మారలేదు. ఆ రోజు అసలు ప్రతులను తిరిగి తీసుకురావడానికి `{ "solstone journal backup offload restore" } { $day }` రన్ చేసి, ఆపై రికార్డింగ్‌ను తరలించండి.
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = part of the record of what's in your backup for { $day } is missing or can't be read, so your journal can't tell whether this recording is safe to move. nothing was changed. get help with this one, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = { $day } రోజు మీ బ్యాకప్‌లో ఉన్న వాటి నమోదులో కొంత భాగం లేదు లేదా చదవలేని స్థితిలో ఉంది, కాబట్టి ఈ రికార్డింగ్‌ను తరలించడం సురక్షితమో కాదో మీ జర్నల్ చెప్పలేకపోతోంది. ఏదీ మారలేదు. దీనికి సహాయం తీసుకోండి. అప్పటి వరకు మీ బ్యాకప్‌ను అలాగే ఉంచండి: దాన్ని ఆఫ్ చేయవద్దు, దాని గమ్యాన్ని మార్చవద్దు.
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6d61726b6572732e746f7563686564 = అప్‌డేట్ చేసిన స్థితి గుర్తులు: { $days }
 
@@ -9450,13 +9450,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e706174682e73796e746178 = సెగ్�
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = సెగ్మెంట్‌ను జర్నల్ యజమాని తొలగించారు
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = this is a glow, and a glow can't move to a new place, only back to where it first was. nothing was changed.
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = ఇది గ్లో. గ్లో కొత్త ప్రదేశానికి తరలదు, మొదట ఉన్న చోటికి మాత్రమే తిరిగి వెళ్ళగలదు. ఏదీ మారలేదు.
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6c6f636174696f6e = సెగ్మెంట్ స్థానం ప్లాన్ చేసిన తరలింపుతో సరిపోలేదు
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6d61726b6572 = గుర్తు చదవలేకపోయింది
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = the next recording no longer follows this one, so the next one was left as it was
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = తర్వాతి రికార్డింగ్ ఇక దీన్ని అనుసరించదు, కాబట్టి తర్వాతి దాన్ని అలాగే ఉంచారు
 
 m6a6f75726e616c2e636c692e7365676d656e742e7374617475732e70617373 = పాస్ అయింది
 
@@ -9472,9 +9472,9 @@ m6a6f75726e616c2e636c692e7365676d656e742e7665726966792e726573756c74 = { $i18nCat
    *[other] { NUMBER($passed, useGrouping: 0) }/{ NUMBER($total, useGrouping: 0) } తనిఖీలు పాస్ అయ్యాయి
 }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = your journal keeps running after you log out, and starts when this computer does. for that, setup turned on lingering for your account, so your other background services keep running too, including the solstone app. to turn lingering off: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = మీరు లాగ్ అవుట్ చేసిన తర్వాత కూడా మీ జర్నల్ నడుస్తూనే ఉంటుంది, ఈ కంప్యూటర్ స్టార్ట్ అయినప్పుడు అది కూడా స్టార్ట్ అవుతుంది. దాని కోసం, సెటప్ మీ ఖాతాకు lingering సెట్టింగ్‌ను ఆన్ చేసింది, కాబట్టి solstone యాప్‌తో సహా మీ ఇతర బ్యాక్‌గ్రౌండ్ సర్వీస్‌లు కూడా నడుస్తూనే ఉంటాయి. lingering సెట్టింగ్‌ను ఆఫ్ చేయడానికి: { $command }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = your journal stops when you log out of this computer, and after a restart it stays off until you log in. to keep it running: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = మీరు ఈ కంప్యూటర్ నుండి లాగ్ అవుట్ చేసినప్పుడు మీ జర్నల్ ఆగిపోతుంది, రీస్టార్ట్ తర్వాత మీరు లాగిన్ చేసే వరకు ఆఫ్‌లోనే ఉంటుంది. దాన్ని నడిపిస్తూ ఉంచడానికి: { $command }
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e6368616e6765642e647572696e672e73657276696365 = సర్వీస్‌ను తీసివేస్తుండగా ఇన్‌స్టాల్ మారింది
 
@@ -13868,8 +13868,8 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6f6e6c792e636f7079 = { $i18nCategory ->
-    [one] kept { $count } output file that this run wouldn't make again
-   *[other] kept { $count } output files that this run wouldn't make again
+    [one] ఈ రన్ మళ్ళీ రూపొందించని { $count } అవుట్‌పుట్ ఫైల్ ఉంచబడింది
+   *[other] ఈ రన్ మళ్ళీ రూపొందించని { $count } అవుట్‌పుట్ ఫైల్‌లు ఉంచబడ్డాయి
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e766f6963652e6f6e6c79 = { $i18nCategory ->

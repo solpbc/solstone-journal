@@ -1464,7 +1464,7 @@ m6a6f75726e616c2e636c692e6465706963742e646574656374696f6e2e756e617661696c61626c6
 
 m6a6f75726e616c2e636c692e6465706963742e68656c70 = usage: { "solstone journal depict [-h] [--redo] [-v] [-d] FILE" }
 
-m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = not an image: { $path }. nothing was changed. choose an image file instead.
+m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = 不是图像：{ $path }。未做更改。改选图像文件。
 
 m6a6f75726e616c2e636c692e6465706963742e6d657461646174612e696e76616c6964 = 原生 depict：{ "SEGMENT_META" } { "JSON" } 无效
 
@@ -1480,7 +1480,7 @@ m6a6f75726e616c2e636c692e64657363726962652e66616365732e736b6970706564 = 人脸�
 
 m6a6f75726e616c2e636c692e64657363726962652e66696c652e656e636f64696e67 = 视频路径必须有 { "UTF-8" } 文件名
 
-m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = not a screen recording or an image: { $path }. nothing was changed. choose a video or an image file instead.
+m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = 不是屏幕录制文件或图像：{ $path }。未做更改。改选视频或图像文件。
 
 m6a6f75726e616c2e636c692e64657363726962652e6f75747075742e656e636f6465 = 编码输出失败：{ $error }
 
@@ -4248,9 +4248,9 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = usage: { "solsto
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = usage: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Unified observe file processor{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Process files from specific day ({ "YYYYMMDD" } format) instead of watching{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Max concurrent screen-describe jobs when using { "--day" } (default: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filter to specific segment ({ "HHMMSS_LEN" } format, requires { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filter to specific stream (requires { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Show what would be processed (or deleted with { "--reprocess" }) without making changes{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Enable debug logging{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }统一的观测文件处理器{ "\u000a" }{ "\u000a" }选项：{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }显示此帮助信息并退出{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }处理特定日期的文件（{ "YYYYMMDD" } 格式），而不是持续查看{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }使用 { "--day" } 时屏幕描述任务的最大并发数（默认：1）。{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }删除原始文件仍在原处的现有屏幕或音频输出，并重新处理（需要 { "--day" }）{ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }筛选到特定段（{ "HHMMSS_LEN" } 格式，需要 { "--day" }）{ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }筛选到特定流（需要 { "--day" }）{ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }显示将会处理的内容（或使用 { "--reprocess" } 时将删除的内容），且不做更改{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }启用详细输出{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }启用调试日志{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }With { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }与 { "--reprocess" } { "{screen,audio}" } 配合使用，补全尚无文字或描述的内容并保留其余部分
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = sense 批处理失败：{ $error }
 
@@ -9026,7 +9026,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = usage: { "solstone
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f7665 = usage: { "solstone journal segment <command> [options] move [-h] --to-day TO_DAY" }{ "\u000a" }{ "                                                [--to-time TO_TIME]" }{ "\u000a" }{ "                                                [--dry-run] [-v]" }{ "\u000a" }{ "                                                path" }{ "\u000a" }{ "\u000a" }位置参数：{ "\u000a" }{ "  path               " }段路径：{ "day/stream/segment" } (例如{ "\u000a" }{ "                     20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }选项：{ "\u000a" }{ "  -h, --help         " }显示此帮助信息并退出{ "\u000a" }{ "  --to-day TO_DAY    " }目标日期（{ "YYYYMMDD" }）{ "\u000a" }{ "  --to-time TO_TIME  " }新时间（{ "HHMMSS" }），保留原来的时长{ "\u000a" }{ "  --dry-run          " }显示计划，不做更改{ "\u000a" }{ "  -v, --verbose      " }显示详细进度
 
-m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = a recording with originals offloaded to your backup can't be moved until they're back: first run `{ "solstone journal backup offload restore" }` with its day. a glow can't move to a new place, only back to where it first was.
+m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = 如果有原始文件已移出本机并存入备份，这份录下的文件在取回这些原始文件之前无法移动：先带该日期运行 `{ "solstone journal backup offload restore" }`。glow 不能移动到新位置，只能移回原来的位置。
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e746f70 = usage: { "solstone journal segment <command> [options]" }{ "\u000a" }{ "\u000a" }检查并管理 journal 段{ "\u000a" }{ "\u000a" }位置参数：{ "\u000a" }{ "  {list,inspect,verify,move}" }{ "\u000a" }{ "    list                " }列出一天的段{ "\u000a" }{ "    inspect             " }显示段的元数据{ "\u000a" }{ "    verify              " }校验段的完整性{ "\u000a" }{ "    move                " }把段移到另一天或时间{ "\u000a" }{ "\u000a" }选项：{ "\u000a" }{ "  -h, --help            " }显示此帮助信息并退出{ "\u000a" }{ "  -v, --verbose         " }启用详细输出{ "\u000a" }{ "  -d, --debug           " }启用调试日志
 
@@ -9142,13 +9142,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e6e6f2e726
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e7772697465 = 第 4 步在移动后流尾修复不一致：原子发布失败
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = another recording arrived after this one while the move was starting, or the next one moved. nothing was changed. run the same command again.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = 开始移动时，这段内容之后又新增了另一份录下的文件，或者下一份录下的文件已移动。未做更改。再次运行同一条命令。
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = your backup still holds originals offloaded from a recording at { $path }, so nothing can move there. nothing was changed. choose another day or time. if you're moving a recording back here, get help with it first, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = 你的备份仍保存着从 { $path } 处的录下的文件移出本机的原始文件，因此不能把任何内容移到那里。未做更改。改选其他日期或时间。如果要把录下的文件移回这里，先寻求帮助，在此之前保持备份原状：不要关闭备份，也不要更改备份目标位置。
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = some originals of { $path } were offloaded to your backup, and moving this recording would cut it off from them. nothing was changed. to bring back the originals from that day, run `{ "solstone journal backup offload restore" } { $day }`, then move the recording.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = { $path } 的部分原始文件已移出本机并存入备份，移动这份录下的文件会断开它与这些原始文件的关联。未做更改。要取回那天的原始文件，运行 `{ "solstone journal backup offload restore" } { $day }`，再移动这份录下的文件。
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = part of the record of what's in your backup for { $day } is missing or can't be read, so your journal can't tell whether this recording is safe to move. nothing was changed. get help with this one, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = { $day } 的备份内容记录有一部分缺失或无法读取，因此你的 journal 无法判断移动这份录下的文件是否安全。未做更改。就这项问题寻求帮助，在此之前保持备份原状：不要关闭备份，也不要更改备份目标位置。
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6d61726b6572732e746f7563686564 = 运行状况标记涉及的日期：{ $days }
 
@@ -9198,13 +9198,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e706174682e73796e746178 = 段路径必�
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = 这段已被拥有者删除
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = this is a glow, and a glow can't move to a new place, only back to where it first was. nothing was changed.
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = 这是一个 glow，glow 不能移动到新位置，只能移回原来的位置。未做更改。
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6c6f636174696f6e = 段的位置与计划的移动不符
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6d61726b6572 = 无法读取标记
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = the next recording no longer follows this one, so the next one was left as it was
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = 下一份录下的文件不再紧随这一份之后，因此未改动下一份文件
 
 m6a6f75726e616c2e636c692e7365676d656e742e7374617475732e70617373 = 通过
 
@@ -9218,9 +9218,9 @@ m6a6f75726e616c2e636c692e7365676d656e742e7665726966792e726573756c74 = { $i18nCat
    *[other] { NUMBER($passed, useGrouping: 0) }/{ NUMBER($total, useGrouping: 0) } 个检查通过
 }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = your journal keeps running after you log out, and starts when this computer does. for that, setup turned on lingering for your account, so your other background services keep running too, including the solstone app. to turn lingering off: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = 退出登录后，你的 journal 会继续运行，并且随这台电脑启动。为此，首次设置为你的账户开启了驻留（lingering），因此你的其他后台服务也会继续运行，包括 solstone 应用。要关闭驻留：{ $command }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = your journal stops when you log out of this computer, and after a restart it stays off until you log in. to keep it running: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = 退出这台电脑的登录后，你的 journal 会停止，重启后也会保持关闭，直到你再次登录。要保持运行：{ $command }
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e6368616e6765642e647572696e672e73657276696365 = 移除其服务时，安装发生了变化
 
@@ -13409,8 +13409,7 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6f6e6c792e636f7079 = { $i18nCategory ->
-    [one] kept { $count } output file that this run wouldn't make again
-   *[other] kept { $count } output files that this run wouldn't make again
+   *[other] 保留了 { $count } 个这次运行不会重新生成的输出文件
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e766f6963652e6f6e6c79 = { $i18nCategory ->

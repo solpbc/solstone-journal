@@ -204,7 +204,7 @@ journal.window.entities.copy.detected.hide.done.detail = ชื่อนี้�
 
 journal.window.entities.copy.detected.hide.failed = ซ่อน { $slot1 } ไม่ได้ ไม่มีการเปลี่ยนแปลง
 
-journal.window.entities.copy.detected.hide.no.search = การค้นหาและเอเจนต์ที่เชื่อมต่ออาจยังพบข้อมูลของชื่อนี้ใน facet นี้
+journal.window.entities.copy.detected.hide.no.search = การค้นหาและเอเจนต์ที่เชื่อมต่ออาจยังพบข้อมูลที่พบของชื่อนี้ใน facet นี้
 
 journal.window.entities.copy.detected.hide.try.again = ลองอีกครั้ง
 
@@ -720,9 +720,9 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = รายการนี้ยังไม่ได้ย้าย ลองอีกครั้ง
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = การดำเนินการนี้จะลบรายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet รวมถึงข้อมูลเสียงที่ journal ของคุณเก็บไว้ หากมี ของแต่ละรายการอย่างถาวร
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = การดำเนินการนี้จะลบถาวรรายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet ของแต่ละรายการ รวมถึงข้อมูลเสียงที่ journal ของคุณเก็บไว้ หากมี
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = การดำเนินการนี้จะย้ายรายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet รวมถึงข้อมูลเสียงที่ journal ของคุณเก็บไว้ หากมี ของแต่ละรายการ
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = การดำเนินการนี้จะย้ายรายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet ของแต่ละรายการ รวมถึงข้อมูลเสียงที่ journal ของคุณเก็บไว้ หากมี
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = รายการนี้คือคุณ จึงลบเอนทิตีของคุณเองไม่ได้
 
@@ -800,11 +800,12 @@ journal.window.entities.faces.unconfirmed.alt = ใบหน้าจากก�
 
 journal.window.entities.faces.unconfirmed.alt.photos = รูปโปรไฟล์จากการประชุมหรือรูปภาพที่อาจเป็น { $entity_name } ยังไม่ได้ยืนยัน
 
-journal.window.entities.facet.detach.confirm = เว้น { $entity_name } ไว้จาก { $facet_name }? ไม่มีอะไรออกจาก journal ของคุณ และเพิ่ม { $entity_name } กลับได้ทุกเมื่อ
+journal.window.entities.facet.detach.confirm = เว้น { $entity_name } ไว้จาก { $facet_name } หรือไม่? ไม่มีอะไรออกจาก journal ของคุณ และเพิ่ม { $entity_name } กลับได้ทุกเมื่อ
 
-journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-        *[other] เว้นเอนทิตี { $total } รายการไว้จาก { $facet_name }? ไม่มีอะไรออกจาก journal ของคุณ และเพิ่มชื่อกลับได้ทุกเมื่อ
-    }
+journal.window.entities.facet.detach.confirm.many =
+    { $total_quantity ->
+            *[other] เว้นเอนทิตี { $total } รายการไว้จาก { $facet_name } หรือไม่? ไม่มีอะไรออกจาก journal ของคุณ และเพิ่มกลับได้ทุกเมื่อ
+        }
 
 journal.window.entities.facet.detach.done = เว้นไว้จาก { $facet_name } แล้ว { $entity_name } ยังอยู่ใน journal ของคุณ
 
@@ -1218,7 +1219,7 @@ journal.window.entities.response.detail.entity.data.directory.not.found.in.sourc
 
 journal.window.entities.response.detail.entity.description.update.failed = อัปเดตคำอธิบายเอนทิตีไม่สำเร็จ
 
-journal.window.entities.response.detail.entity.detach.failed = เว้นเอนทิตีนี้ไว้ไม่สำเร็จ
+journal.window.entities.response.detail.entity.detach.failed = เว้นเอนทิตีนี้ไว้ไม่ได้
 
 journal.window.entities.response.detail.entity.hidden = ซ่อนเอนทิตีอยู่
 
@@ -1900,7 +1901,7 @@ journal.window.facets.activities.copy.untimed.heading = ไม่มีเวล
 
 journal.window.facets.activities.copy.updating = กำลังอัปเดต…
 
-journal.window.facets.activities.edit.scope.helper = สิ่งที่คุณเขียนที่นี่จะคงตามที่คุณเขียน การบันทึกจะอัปเดตสรุปของวันนั้น "เรื่องที่คุณเล่าไว้" จะนำไปใช้กับกิจกรรมที่ทับซ้อนกันใน facet อื่นด้วย และจะอัปเดตคำบรรยายกิจกรรมเหล่านั้นให้ตรงกัน
+journal.window.facets.activities.edit.scope.helper = สิ่งที่คุณเขียนที่นี่จะคงตามที่คุณเขียน การบันทึกจะอัปเดตสรุปของวันนั้น "เรื่องที่คุณเล่าไว้" จะนำไปใช้กับกิจกรรมที่ทับซ้อนกันใน facet อื่นด้วย และจะอัปเดตสรุปของกิจกรรมเหล่านั้นให้ตรงกัน
 
 journal.window.facets.activities.edit.scope.helper.body = สิ่งที่คุณเขียนที่นี่จะคงตามที่คุณเขียน
 

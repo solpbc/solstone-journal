@@ -1475,7 +1475,7 @@ m6a6f75726e616c2e636c692e6465706963742e646574656374696f6e2e756e617661696c61626c6
 
 m6a6f75726e616c2e636c692e6465706963742e68656c70 = Verwendung: { "solstone journal depict [-h] [--redo] [-v] [-d] FILE" }
 
-m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = not an image: { $path }. nothing was changed. choose an image file instead.
+m6a6f75726e616c2e636c692e6465706963742e696e7075742e6b696e64 = kein Bild: { $path }. nichts wurde geändert. wähle stattdessen eine Bilddatei.
 
 m6a6f75726e616c2e636c692e6465706963742e6d657461646174612e696e76616c6964 = natives depict: { "SEGMENT_META" } { "JSON" } ist ungültig
 
@@ -1491,7 +1491,7 @@ m6a6f75726e616c2e636c692e64657363726962652e66616365732e736b6970706564 = Gesichts
 
 m6a6f75726e616c2e636c692e64657363726962652e66696c652e656e636f64696e67 = der Videopfad muss einen { "UTF-8" }-Dateinamen haben
 
-m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = not a screen recording or an image: { $path }. nothing was changed. choose a video or an image file instead.
+m6a6f75726e616c2e636c692e64657363726962652e696e7075742e6b696e64 = keine Bildschirmaufnahme und kein Bild: { $path }. nichts wurde geändert. wähle stattdessen eine Video- oder Bilddatei.
 
 m6a6f75726e616c2e636c692e64657363726962652e6f75747075742e656e636f6465 = die Ausgabe konnte nicht kodiert werden: { $error }
 
@@ -4367,9 +4367,9 @@ m6a6f75726e616c2e636c692e686f73742e7363686564756c652e68656c70 = Verwendung: { "s
 
 m6a6f75726e616c2e636c692e686f73742e7363686564756c652e7573616765 = Verwendung: { "solstone journal schedule [-h] [-v] [-d]" }{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = usage: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Unified observe file processor{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Process files from specific day ({ "YYYYMMDD" } format) instead of watching{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Max concurrent screen-describe jobs when using { "--day" } (default: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Delete existing screen or audio outputs whose originals are still here, and reprocess (requires { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Filter to specific segment ({ "HHMMSS_LEN" } format, requires { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Filter to specific stream (requires { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Show what would be processed (or deleted with { "--reprocess" }) without making changes{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Enable verbose output{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Enable debug logging{ "\u000a" }
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c70 = Verwendung: { "solstone journal sense [-h] [--day DAY] [-j JOBS]" }{ "\u000a" }{ "                    " }{ "[--reprocess {screen,audio,image,all}] [--segment SEGMENT]" }{ "\u000a" }{ "                    " }{ "[--stream STREAM] [--dry-run] [-v] [-d]" }{ "\u000a" }{ "\u000a" }Einheitlicher Dateiprozessor für observe{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  " }{ "-h, --help" }{ "            " }diese Hilfenachricht anzeigen und beenden{ "\u000a" }{ "  " }{ "--day DAY" }{ "             " }Dateien eines bestimmten Tages verarbeiten ({ "YYYYMMDD" }-Format), statt laufend nach neuen Dateien zu suchen{ "\u000a" }{ "  " }{ "-j JOBS, --jobs JOBS" }{ "  " }Höchstzahl gleichzeitiger screen-describe-Aufträge bei { "--day" } (Standard: 1).{ "\u000a" }{ "  " }{ "--reprocess" } { "{screen,audio,image,all}" }{ "\u000a" }{ "                        " }Vorhandene Bildschirm- oder Audio-Ausgaben, deren Originale noch da sind, löschen und neu verarbeiten (erfordert { "--day" }){ "\u000a" }{ "  " }{ "--segment SEGMENT" }{ "     " }Auf ein bestimmtes Segment filtern ({ "HHMMSS_LEN" }-Format, erfordert { "--day" }){ "\u000a" }{ "  " }{ "--stream STREAM" }{ "       " }Auf einen bestimmten Datenstrom filtern (erfordert { "--day" }){ "\u000a" }{ "  " }{ "--dry-run" }{ "             " }Anzeigen, was verarbeitet (oder mit { "--reprocess" } gelöscht) würde, ohne etwas zu ändern{ "\u000a" }{ "  " }{ "-v, --verbose" }{ "         " }Ausführliche Ausgabe aktivieren{ "\u000a" }{ "  " }{ "-d, --debug" }{ "           " }Debug-Protokollierung aktivieren{ "\u000a" }
 
-m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }With { "--reprocess" } { "{screen,audio}" }, finish what has no words or descriptions yet and keep the rest
+m6a6f75726e616c2e636c692e686f73742e73656e73652e68656c702e756e66696e6973686564 = { "  " }{ "--unfinished" }{ "          " }Mit { "--reprocess" } { "{screen,audio}" } fertigstellen, was noch keinen Text oder keine Beschreibungen hat, und den Rest behalten
 
 m6a6f75726e616c2e636c692e686f73742e73656e73652e73656e73652e62617463682e6661696c6564 = sense-Stapelverarbeitung fehlgeschlagen: { $error }
 
@@ -9272,7 +9272,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6c697374 = Verwendung: { "sol
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f7665 = Verwendung: { "solstone journal segment <command> [options] move [-h] --to-day TO_DAY" }{ "\u000a" }{ "                                                [--to-time TO_TIME]" }{ "\u000a" }{ "                                                [--dry-run] [-v]" }{ "\u000a" }{ "                                                path" }{ "\u000a" }{ "\u000a" }Positionsargumente:{ "\u000a" }{ "  path               " }Segmentpfad: { "day/stream/segment" } (z. B.{ "\u000a" }{ "                     20260304/default/090000_300)" }{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  -h, --help         " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  --to-day TO_DAY    " }Zieltag ({ "YYYYMMDD" }){ "\u000a" }{ "  --to-time TO_TIME  " }Neue Uhrzeit ({ "HHMMSS" }), ursprüngliche Dauer beibehalten{ "\u000a" }{ "  --dry-run          " }Plan anzeigen, ohne Änderungen vorzunehmen{ "\u000a" }{ "  -v, --verbose      " }Ausführlichen Fortschritt anzeigen
 
-m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = a recording with originals offloaded to your backup can't be moved until they're back: first run `{ "solstone journal backup offload restore" }` with its day. a glow can't move to a new place, only back to where it first was.
+m6a6f75726e616c2e636c692e7365676d656e742e68656c702e6d6f76652e6c696d697473 = eine Aufnahme, deren Originale in deine Sicherung ausgelagert wurden, kann erst verschoben werden, wenn sie wieder da sind: führe zuerst `{ "solstone journal backup offload restore" }` mit ihrem Tag aus. ein Glow lässt sich nicht an eine neue Stelle verschieben, nur dahin zurück, wo er zuerst war.
 
 m6a6f75726e616c2e636c692e7365676d656e742e68656c702e746f70 = Verwendung: { "solstone journal segment <command> [options]" }{ "\u000a" }{ "\u000a" }Journal-Segmente ansehen und verwalten{ "\u000a" }{ "\u000a" }Positionsargumente:{ "\u000a" }{ "  {list,inspect,verify,move}" }{ "\u000a" }{ "    list                " }Segmente eines Tags auflisten{ "\u000a" }{ "    inspect             " }Segment-Metadaten anzeigen{ "\u000a" }{ "    verify              " }Segmentintegrität überprüfen{ "\u000a" }{ "    move                " }Segment auf einen anderen Tag oder eine andere Uhrzeit verschieben{ "\u000a" }{ "\u000a" }Optionen:{ "\u000a" }{ "  -h, --help            " }diese Hilfe anzeigen und beenden{ "\u000a" }{ "  -v, --verbose         " }ausführliche Ausgabe einschalten{ "\u000a" }{ "  -d, --debug           " }Debug-Protokollierung einschalten
 
@@ -9393,13 +9393,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e6e6f2e726
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6661696c2e7461696c2e7772697465 = Schritt 4: Reparatur des Datenstromendes nach dem Verschieben ist inkonsistent: atomare Veröffentlichung ist fehlgeschlagen
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = another recording arrived after this one while the move was starting, or the next one moved. nothing was changed. run the same command again.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = als das Verschieben begann, ist nach dieser eine weitere Aufnahme angekommen, oder die nächste wurde verschoben. nichts wurde geändert. führe denselben Befehl erneut aus.
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = your backup still holds originals offloaded from a recording at { $path }, so nothing can move there. nothing was changed. choose another day or time. if you're moving a recording back here, get help with it first, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = deine Sicherung hält noch Originale, die aus einer Aufnahme unter { $path } ausgelagert wurden; dorthin kann also nichts verschoben werden. nichts wurde geändert. wähle einen anderen Tag oder eine andere Zeit. falls du eine Aufnahme hierher zurückschiebst, hol dir zuerst Hilfe dazu und lass deine Sicherung bis dahin unverändert: schalte sie nicht aus und ändere nicht ihr Ziel.
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = some originals of { $path } were offloaded to your backup, and moving this recording would cut it off from them. nothing was changed. to bring back the originals from that day, run `{ "solstone journal backup offload restore" } { $day }`, then move the recording.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = einige Originale von { $path } wurden in deine Sicherung ausgelagert; das Verschieben dieser Aufnahme würde sie von ihnen abschneiden. nichts wurde geändert. um die Originale dieses Tages zurückzuholen, führe `{ "solstone journal backup offload restore" } { $day }` aus und verschiebe dann die Aufnahme.
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = part of the record of what's in your backup for { $day } is missing or can't be read, so your journal can't tell whether this recording is safe to move. nothing was changed. get help with this one, and leave your backup as it is until then: don't turn it off or change its destination.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = ein Teil des Datensatzes darüber, was für { $day } in deiner Sicherung liegt, fehlt oder ist nicht lesbar; dein Journal kann daher nicht feststellen, ob sich diese Aufnahme sicher verschieben lässt. nichts wurde geändert. hol dir dabei Hilfe und lass deine Sicherung bis dahin unverändert: schalte sie nicht aus und ändere nicht ihr Ziel.
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e6d61726b6572732e746f7563686564 = Zustandsmarkierungen aktualisiert: { $days }
 
@@ -9450,13 +9450,13 @@ m6a6f75726e616c2e636c692e7365676d656e742e706174682e73796e746178 = Segmentpfad mu
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e64656c65746564 = Segment wurde von der Person, der das Journal gehört, gelöscht
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = this is a glow, and a glow can't move to a new place, only back to where it first was. nothing was changed.
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e676c6f77 = das ist ein Glow, und ein Glow lässt sich nicht an eine neue Stelle verschieben, nur dahin zurück, wo er zuerst war. nichts wurde geändert.
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6c6f636174696f6e = der Ort des Segments stimmt nicht mit dem geplanten Verschieben überein
 
 m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e6d61726b6572 = Markierung konnte nicht gelesen werden
 
-m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = the next recording no longer follows this one, so the next one was left as it was
+m6a6f75726e616c2e636c692e7365676d656e742e72656c6f636174696f6e2e737563636573736f72 = die nächste Aufnahme folgt nicht mehr auf diese, deshalb blieb die nächste unverändert
 
 m6a6f75726e616c2e636c692e7365676d656e742e7374617475732e70617373 = BESTANDEN
 
@@ -9472,9 +9472,9 @@ m6a6f75726e616c2e636c692e7365676d656e742e7665726966792e726573756c74 = { $i18nCat
    *[other] { NUMBER($passed, useGrouping: 0) }/{ NUMBER($total, useGrouping: 0) } Prüfungen bestanden
 }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = your journal keeps running after you log out, and starts when this computer does. for that, setup turned on lingering for your account, so your other background services keep running too, including the solstone app. to turn lingering off: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = dein Journal läuft nach dem Abmelden weiter und startet, wenn dieser Computer startet. dafür hat die Einrichtung Lingering für dein Konto eingeschaltet, sodass auch deine anderen Hintergrunddienste weiterlaufen, einschließlich der solstone-App. um Lingering auszuschalten: { $command }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = your journal stops when you log out of this computer, and after a restart it stays off until you log in. to keep it running: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = dein Journal stoppt, wenn du dich von diesem Computer abmeldest, und bleibt nach einem Neustart aus, bis du dich anmeldest. damit es weiterläuft: { $command }
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e6368616e6765642e647572696e672e73657276696365 = die Installation hat sich geändert, während ihr Dienst entfernt wurde
 
@@ -13868,8 +13868,8 @@ m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e6f6e6c792e636f7079 = { $i18nCategory ->
-    [one] kept { $count } output file that this run wouldn't make again
-   *[other] kept { $count } output files that this run wouldn't make again
+    [one] { $count } Ausgabedatei behalten, die dieser Lauf nicht noch einmal erzeugen würde
+   *[other] { $count } Ausgabedateien behalten, die dieser Lauf nicht noch einmal erzeugen würde
 }
 
 m6a6f75726e616c2e636c692e7468696e6b2e73656e73652e726570726f636573732e6b6570742e766f6963652e6f6e6c79 = { $i18nCategory ->

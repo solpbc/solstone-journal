@@ -4338,4 +4338,4 @@ journal.window.import.import.delete.copy.originals.stay.many = os originais dani
 
 journal.window.import.import.delete.copy.originals.stay.one = os originais danificados dos segmentos dela continuam na lixeira até a data em que serão apagados. depois que a importação for apagada, não será possível recuperá-los.
 
-journal.window.import.import.delete.copy.shared.note = isto ficou porque o registro do seu diário da entrada de { $time } em { $day } está danificado. essa entrada, compartilhada com outra importação, talvez seja a única cópia que restou. exclua essa entrada na visualização lembranças e tente novamente.
+journal.window.import.import.delete.copy.shared.note = isto ficou porque o registro do seu diário da entrada de { $time } ({ $day }) está danificado. essa entrada, compartilhada com outra importação, talvez seja a única cópia que restou. exclua essa entrada na visualização lembranças e tente novamente.

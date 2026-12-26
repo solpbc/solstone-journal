@@ -5501,7 +5501,7 @@ journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = impo
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = ce qui est retiré de tes sauvegardes inclut aussi les copies des originaux endommagés datant d’avant leur mise à la corbeille. ces copies peuvent inclure la dernière copie intacte.
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = les originaux endommagés restent dans la corbeille jusqu’à leur date d’effacement. une fois leur segment effacé, tu ne peux plus les récupérer.
 
-journal.window.home.today.nothing.written.yet = aucune synthèse d’aujourd’hui pour l’instant. ton journal la complète au fil de la journée.
+journal.window.home.today.nothing.written.yet = aucune synthèse d’aujourd’hui pour l’instant. ton journal ajoute du contenu ici au fil de la journée.
 
 journal.window.home.today.summary.not.written.yet = le résumé d’aujourd’hui n’est pas encore rédigé.
 

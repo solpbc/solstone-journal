@@ -5432,13 +5432,13 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e61636365737369626c652e6e616d652
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e61636365737369626c652e6e616d652e736f72742e656e746974696573 = ordina le entità
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e627574746f6e2e64657461696c2e7265617474616368 = add back
+m6a6f75726e616c2e77696e646f772e656e7469746965732e627574746f6e2e64657461696c2e7265617474616368 = aggiungi di nuovo
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e627574746f6e2e6c6162656c2e6174746163682e746f2e6661636574 = associa alla faccetta
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e627574746f6e2e6c6162656c2e63616e63656c = annulla
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e627574746f6e2e6c6162656c2e646574616368 = keep out
+m6a6f75726e616c2e77696e646f772e656e7469746965732e627574746f6e2e6c6162656c2e646574616368 = tieni fuori
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e627574746f6e2e6c6162656c2e68696465 = nascondi
 
@@ -5489,8 +5489,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e726f772
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e726f772e646972656374 = { $i18nCategory ->
-    [one] 1 entry · { $day }
-   *[other] { $total } entries · { $day }
+    [one] 1 elemento · { $day }
+    [many] { $total } di elementi · { $day }
+   *[other] { $total } elementi · { $day }
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e73686f77696e672e636f756e74 = { $i18nCategory ->
@@ -5562,8 +5563,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e73756d6
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e796f752e63616c656e6461722e6c6174657374 = solo sul tuo calendario · più recente: { $day }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f6e6e656374696f6e732e796f752e656e7472696573 = { $i18nCategory ->
-    [one] 1 entry · latest { $day }
-   *[other] { $entries } entries · latest { $day }
+    [one] 1 elemento · più recente: { $day }
+    [many] { $entries } di elementi · più recente: { $day }
+   *[other] { $entries } elementi · più recente: { $day }
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e63617264732e656d707479 = ancora nessuna entità in questa faccetta. segna con una stella ciò che vuoi tenere qui sotto, o aggiungine una tu.
@@ -5576,9 +5578,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e656d707479 
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e6576656e74732e6f6e6c79 = solo eventi
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e65766964656e63652e63617074696f6e = the entries behind this: evidence, not a conclusion
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e65766964656e63652e63617074696f6e = gli elementi alla base di questa connessione: prove, senza conclusioni
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e65766964656e63652e6661696c6564 = couldn't load these entries. try again.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e65766964656e63652e6661696c6564 = non è stato possibile caricare questi elementi. riprova.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e65766964656e63652e6d6f7265 = visualizzati: { "{k}" } di { "{n}" }. mostra altro
 
@@ -5668,15 +5670,15 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e776974682e7
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e776974682e796f752e6661696c6564 = non è stato possibile controllare la tua cronologia con questa entità proprio ora.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e776974682e796f752e746f67676c65 = see the entries ›
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e636f6e6e2e776974682e796f752e746f67676c65 = vedi gli elementi ›
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e6465746163682e636f6e6669726d = separare { "{name}" } da { "{facet}" }? resta nel tuo diario e puoi associarla di nuovo quando vuoi.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e6465746163682e646f6e65 = separata da { "{facet}" }. { "{name}" } è ancora nel tuo diario.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e6465746163682e66696e642e616374696f6e = find in your journal →
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e6465746163682e66696e642e616374696f6e = trova nel tuo diario →
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e6465746163682e72656174746163682e616374696f6e = add back →
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e6465746163682e72656174746163682e616374696f6e = aggiungi di nuovo →
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e616c6c2e68696464656e = tutto ciò che è stato rilevato qui di recente è nascosto.
 
@@ -5692,7 +5694,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e68696464656e2e6c617374 = ultimo rilevamento { "{day}" }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e68696464656e2e6c656465 = a hidden name stays in your journal, and stays hidden however often it comes up again. detections of the name here are left out of search, connected agents can't reach them, and your journal won't add the name to this facet.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e68696464656e2e6c656465 = un nome nascosto resta nel tuo diario e rimane nascosto, anche se ricompare più volte. i rilevamenti del nome qui spariscono dalla ricerca e sono inaccessibili agli agenti connessi. il diario non aggiunge il nome a questa faccetta.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e68696464656e2e73686f77 = mostra i nascosti
 
@@ -5702,11 +5704,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e646f6e65 = { "{name}" } è nascosto in { "{facet}" }.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e646f6e652e64657461696c = the name stays hidden, however often it comes up again.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e646f6e652e64657461696c = il nome resta nascosto, anche se ricompare più volte.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e6661696c6564 = non è stato possibile nascondere { "{name}" }. niente è cambiato.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e6e6f2e736561726368 = search and connected agents may still find detections of this name in this facet.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e6e6f2e736561726368 = ricerca e agenti connessi potrebbero ancora trovare rilevamenti del nome in questa faccetta.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686964652e7472792e616761696e = riprova
 
@@ -5824,7 +5826,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e677269642e756e69742e6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e677269642e756e69742e6f74686572 = note
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e686964652e70616e652e68656c70 = moves this entity to hidden, where you can unhide it. saved notes, and detections of the name in facets, leave search, and connected agents can't reach them.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e686964652e70616e652e68656c70 = sposta questa entità tra le nascoste; puoi mostrarla di nuovo. note salvate e rilevamenti del nome nelle faccette escono dalla ricerca, inaccessibili agli agenti connessi.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e6f62732e646973636c6f73757265 = { "{n}" } momenti più recenti su { "{total}" }
 
@@ -5974,7 +5976,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6661636574732
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e627574746f6e = elimina
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e64657363 = moves { $entity_name } and any saved notes to trash, where you can recover them until they're erased. if the name comes up in future days, your journal can detect it again. to stop that, use hide instead.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e64657363 = sposta { $entity_name } e le eventuali note salvate nel cestino, da dove puoi recuperarle finché non vengono cancellate. se il nome ricompare nei prossimi giorni, il tuo diario può rilevarlo di nuovo. per evitarlo, usa invece nascondi.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e686964652e696e7374656164 = nascondi invece
 
@@ -5982,11 +5984,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c69666563796
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e68656164696e67 = nascondi o elimina
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e68696464656e2e62616e6e6572 = { $entity_name } is hidden. saved notes about { $entity_name }, and detections of the name in facets, stay out of search, clues, and connected agents until you unhide { $entity_name }.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e68696464656e2e62616e6e6572 = { $entity_name } non è visibile. le note salvate su { $entity_name } e i rilevamenti del nome nelle faccette restano fuori dalla ricerca, dagli indizi e dagli agenti connessi finché non mostri di nuovo { $entity_name }.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e686964652e627574746f6e = nascondi
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e686964652e64657363 = takes { $entity_name } out of all facets and clues. saved notes about { $entity_name }, and detections of the name in facets, leave search and connected agents, and your journal won't bring the name back or surface it in those facets. you can unhide { $entity_name } anytime, under hidden.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e686964652e64657363 = esclude { $entity_name } da tutte le faccette e dagli indizi. le note salvate su { $entity_name } e i rilevamenti del nome nelle faccette non sono più disponibili nella ricerca né agli agenti connessi, e il tuo diario non riproporrà il nome né lo mostrerà in quelle faccette. puoi mostrare di nuovo { $entity_name } in qualsiasi momento, tra le entità nascoste.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e686964652e7469746c65 = nascondi dal tuo diario
 
@@ -6052,20 +6054,21 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6e6f7465732e6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6e6f7465732e6d656e752e6d6f7665 = sposta in…
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6e6f7465732e6d6f76652e656666656374 = moves this note into { $to_facet }. if { $entity_name } isn't in { $to_facet } yet, the name is added there too.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6e6f7465732e6d6f76652e656666656374 = sposta questa nota in { $to_facet }. se { $entity_name } non è ancora in { $to_facet }, aggiunge anche il nome.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6e6f7465732e6d6f76652e68656164696e67 = sposta questa nota in
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e616c6c2e6974656d732e676f6e65 = { $i18nCategory ->
-    [one] no longer listed here.
-   *[other] they're no longer listed here.
+    [one] non è più in elenco qui.
+    [many] non sono più in elenco qui.
+   *[other] non sono più in elenco qui.
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e636f756c646e2e742e65726173652e74686174 = non è stato possibile cancellare quell'entità
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e636f756c646e2e742e7265636f7665722e74686174 = non è stato possibile recuperare quell'entità
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e64657461696c2e616374696f6e2e68656c70 = { $action_start }delete{ $action_end } { $description_start }moves this entity to the trash, where you can recover it until it's erased.{ $description_end }
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e64657461696c2e616374696f6e2e68656c70 = { $action_start }elimina{ $action_end } { $description_start }sposta questa entità nel cestino, dove puoi recuperarla finché non viene cancellata.{ $description_end }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365642e66726f6d2e796f75722e6a6f75726e616c = { $i18nCategory ->
     [one] cancellata { $total } entità dal tuo diario
@@ -6091,15 +6094,16 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365642e6f6
     }
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v746f646179 = erases today unless recovered.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v746f646179 = viene cancellata oggi, a meno che non venga recuperata.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v746f6d6f72726f77 = erases tomorrow unless recovered.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v746f6d6f72726f77 = viene cancellata domani, a meno che non venga recuperata.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v64617465 = erases { $erase_day } unless recovered.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6572617365732e7768656e_v64617465 = viene cancellata { $erase_day }, a meno che non venga recuperata.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e66616365742e6d616e792e6974732e706c6163652e616e642e6e6f7465732e696e = { $i18nCategory ->
-    [one] place and notes in { $facets } facet
-   *[other] place and notes in { $facets } facets
+    [one] posto e note in { $facets } faccetta
+    [many] posto e note in { $facets } di faccette
+   *[other] posto e note in { $facets } faccette
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e676f6e652e6d6f72652e6d616e792e6d6f72652e6172652e6e6f2e6c6f6e6765722e6c6973746564 = { $i18nCategory ->
@@ -6109,8 +6113,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e676f6e652e6d6f726
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6974656d732e66696e642e61667465722e6661696c65642e6572617365 = { $i18nCategory ->
-    [one] look below or in the trash.
-   *[other] look for them below or in the trash.
+    [one] cerca sotto o nel cestino.
+    [many] cercale sotto o nel cestino.
+   *[other] cercale sotto o nel cestino.
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6d616e792e64656c6574652e656e746974696573 = { $i18nCategory ->
@@ -6176,8 +6181,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e6f746865722e69746
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e7061727469616c2e6974656d732e6e6f742e657261736564 = { $i18nCategory ->
-    [one] the other wasn't erased. look below or in the trash.
-   *[other] the others weren't erased. look for them below or in the trash.
+    [one] l'altra non è stata cancellata. cerca sotto o nel cestino.
+    [many] le altre non sono state cancellate. cercale sotto o nel cestino.
+   *[other] le altre non sono state cancellate. cercale sotto o nel cestino.
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64656c6574652e7061727469616c2e6974656d732e6e6f742e7265636f7665726564 = { $i18nCategory ->
@@ -6256,11 +6262,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e6475706
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e6475706c69636174652e7469746c65 = possibile duplicato: { $other_name }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e68696464656e2e626f6479 = saved notes, and detections of the name in facets, stay out of search, and connected agents can't reach them. unhiding brings them back.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e68696464656e2e626f6479 = le note salvate e i rilevamenti del nome nelle faccette restano fuori dalla ricerca e gli agenti connessi non possono accedervi. mostrare di nuovo l'entità li riporta indietro.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e68696464656e2e7469746c65 = { $entity_name } è nascosto
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e69642e626f6479 = there are no notes here yet. hide the name, or
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e69642e626f6479 = qui non ci sono ancora note. nascondi il nome, oppure
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e69642e7469746c65 = questo nome sembra un ID
 
@@ -6314,17 +6320,17 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64657465637465642e756e686964652
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656469742e747970652e6c656176652e706572736f6e2e7761726e696e67 = cambiando il tipo da persona, disattivi per questa entità la corrispondenza automatica della voce e del volto per le foto del profilo. i campioni salvati restano nel diario se torni a persona.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e616761696e2e69662e796f75722e6a6f75726e616c2e66696e64732e69742e616761696e = if your journal finds this name again later, it's added as a new entity.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e616761696e2e69662e796f75722e6a6f75726e616c2e66696e64732e69742e616761696e = se il tuo diario ritrova questo nome più avanti, lo aggiunge come nuova entità.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e616761696e2e6d616e792e616e792e6f662e7468656d2e796f75722e6a6f75726e616c2e66696e6473 = qualunque di esse che il tuo diario trova di nuovo più tardi viene aggiunta come nuova entità.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6261636b2e6261636b = indietro
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e627573792e736f6d657468696e672e656c73652e69732e6368616e67696e672e69742e7269676874 = something else is changing this right now. try again in a minute.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e627573792e736f6d657468696e672e656c73652e69732e6368616e67696e672e69742e7269676874 = qualcos'altro sta cambiando questa entità proprio ora. riprova tra un minuto.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e627573792e736f6d657468696e672e656c73652e69732e6368616e67696e672e746869732e7269676874 = something else is changing this right now, so this one wasn't moved. try again in a minute.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e627573792e736f6d657468696e672e656c73652e69732e6368616e67696e672e746869732e7269676874 = qualcos'altro sta cambiando questa proprio ora, quindi non è stata spostata. riprova tra un minuto.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e627573792e736f6d657468696e672e656c73652e69732e6368616e67696e672e746869732e72696768742e76617269616e7432 = something else is changing this right now, so this one wasn't erased. try again in a minute.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e627573792e736f6d657468696e672e656c73652e69732e6368616e67696e672e746869732e72696768742e76617269616e7432 = qualcos'altro sta cambiando questa proprio ora, quindi non è stata cancellata. riprova tra un minuto.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e627574746f6e2e64656c657465 = elimina
 
@@ -6332,17 +6338,17 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e64656c6574652e64656c657465 = elimina
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e64657461696c732e6974732e64657461696c732e616e642e76657273696f6e2e686973746f7279 = details and version history
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e64657461696c732e6974732e64657461696c732e616e642e76657273696f6e2e686973746f7279 = dettagli e cronologia delle versioni
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e646f6e652e646f6e65 = fatto
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e65726173652e6e6f772e65726173652e6e6f77 = cancella ora
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e66616365742e6f6e652e6974732e706c6163652e616e642e6e6f7465732e696e2e6661636574 = place and notes in 1 facet
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e66616365742e6f6e652e6974732e706c6163652e616e642e6e6f7465732e696e2e6661636574 = posto e note in 1 faccetta
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e66616365742e756e6b6e6f776e2e6974732e706c6163652e616e642e6e6f7465732e696e2e65616368 = place and notes in each facet
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e66616365742e756e6b6e6f776e2e6974732e706c6163652e616e642e6e6f7465732e696e2e65616368 = posto e note in ogni faccetta
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e676f6e652e69742e732e6e6f2e6c6f6e6765722e696e2e796f7572 = this is no longer in your journal.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e676f6e652e69742e732e6e6f2e6c6f6e6765722e696e2e796f7572 = questa entità non è più nel tuo diario.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6c6173742e66616365742e796f75722e6a6f75726e616c2e6e656564732e61742e6c656173742e6f6e65 = al tuo diario serve almeno una faccetta non silenziata.
 
@@ -6358,15 +6364,15 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f746865722e746869732e7761736e2e742e6d6f7665642e7472792e616761696e = questa non è stata spostata. riprova.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f776e2e6d616e792e746869732e6572617365732e656163682e6f6e652e732e6f776e = this erases each one's own details, version history, place and notes in each facet, and what your journal keeps about their voices, if anything.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f776e2e6d616e792e746869732e6572617365732e656163682e6f6e652e732e6f776e = di ogni entità cancella dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f776e2e6d616e792e746869732e6d6f7665732e656163682e6f6e652e732e6f776e = this moves each one's own details, version history, place and notes in each facet, and what your journal keeps about their voices, if anything.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f776e2e6d616e792e746869732e6d6f7665732e656163682e6f6e652e732e6f776e = di ogni entità sposta dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e7072696e636970616c2e746869732e69732e796f752e736f2e69742e63616e = this is you, and your own entity can't be deleted.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e7072696e636970616c2e746869732e69732e796f752e736f2e69742e63616e = sei tu, e la tua entità non si può eliminare.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e72656163682e69742e6c65617665732e796f75722e6a6f75726e616c2e6e6f772e616e64 = this entity leaves your journal now and can't be recovered.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e72656163682e69742e6c65617665732e796f75722e6a6f75726e616c2e6e6f772e616e64 = questa entità esce ora dal tuo diario e non si può recuperare.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e72656163682e69742e6c65617665732e796f75722e6a6f75726e616c2e6e6f772e616e642e76617269616e7432 = this entity leaves your journal now and waits in the trash to be erased. until then, you can recover this entity.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e72656163682e69742e6c65617665732e796f75722e6a6f75726e616c2e6e6f772e616e642e76617269616e7432 = questa entità esce dal tuo diario ora e resta nel cestino in attesa di cancellazione. fino ad allora puoi recuperarla.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e72656163682e6d616e792e746865792e6c656176652e796f75722e6a6f75726e616c2e6e6f772e616e64 = escono ora dal tuo diario e non si possono recuperare.
 
@@ -6392,13 +6398,13 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e73746179732e6d616e792e7472616e736372697074732e73756d6d61726965732e616e642e616374697669746965732e656c736577686572652e696e2e76617269616e7432 = le trascrizioni, i riepiloghi e le attività altrove nel tuo diario restano dove sono e potrebbero ancora menzionarle.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e73746179732e7472616e736372697074732e73756d6d61726965732e616e642e616374697669746965732e656c736577686572652e696e = transcripts, summaries and activities elsewhere in your journal aren't erased and may still mention this name.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e73746179732e7472616e736372697074732e73756d6d61726965732e616e642e616374697669746965732e656c736577686572652e696e = le trascrizioni, i riepiloghi e le attività altrove nel diario non vengono cancellati e potrebbero ancora menzionare questo nome.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e73746179732e7472616e736372697074732e73756d6d61726965732e616e642e616374697669746965732e656c736577686572652e696e2e76617269616e7432 = transcripts, summaries and activities elsewhere in your journal stay where they are and may still mention this name.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e73746179732e7472616e736372697074732e73756d6d61726965732e616e642e616374697669746965732e656c736577686572652e696e2e76617269616e7432 = le trascrizioni, i riepiloghi e le attività altrove nel tuo diario restano dove sono e potrebbero ancora menzionare questo nome.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e766f6963652e756e6b6e6f776e2e776861742e796f75722e6a6f75726e616c2e6b656570732e61626f75742e697473 = saved voice, if any
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e766f6963652e756e6b6e6f776e2e776861742e796f75722e6a6f75726e616c2e6b656570732e61626f75742e697473 = voce salvata, se presente
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e766f6963652e776861742e796f75722e6a6f75726e616c2e6b656570732e61626f75742e697473 = saved voice
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e766f6963652e776861742e796f75722e6a6f75726e616c2e6b656570732e61626f75742e697473 = voce salvata
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e63686f73656e2e616c74 = foto del profilo di { $entity_name }
 
@@ -6472,30 +6478,34 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e756e636f6e6669726d6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365732e756e636f6e6669726d65642e616c742e70686f746f73 = foto del profilo da una riunione o da una foto che potrebbe mostrare { $entity_name }, senza conferma
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e636f6e6669726d = keep { $entity_name } out of { $facet_name }? nothing leaves your journal, and you can add { $entity_name } back anytime.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e636f6e6669726d = tenere { $entity_name } fuori da { $facet_name }? niente esce dal tuo diario e puoi aggiungere di nuovo { $entity_name } quando vuoi.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e636f6e6669726d2e6d616e79 = { $i18nCategory ->
-    [one] keep { $total } entity out of { $facet_name }? nothing leaves your journal, and you can add the name back anytime.
-   *[other] keep { $total } entities out of { $facet_name }? nothing leaves your journal, and you can add them back anytime.
+    [one] tenere { $total } entità fuori da { $facet_name }? niente esce dal tuo diario e puoi aggiungere di nuovo il nome quando vuoi.
+    [many] tenere { $total } di entità fuori da { $facet_name }? niente esce dal tuo diario e puoi aggiungerle di nuovo quando vuoi.
+   *[other] tenere { $total } entità fuori da { $facet_name }? niente esce dal tuo diario e puoi aggiungerle di nuovo quando vuoi.
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e646f6e65 = kept out of { $facet_name }. { $entity_name } is still in your journal.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e646f6e65 = tenuta fuori da { $facet_name }. { $entity_name } è ancora nel tuo diario.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e7365742e646f6e65 = { $i18nCategory ->
-    [one] kept { $total } entity out of { $facet_name }. nothing left your journal.
-   *[other] kept { $total } entities out of { $facet_name }. nothing left your journal.
+    [one] tenuta fuori { $total } entità da { $facet_name }. niente è uscito dal tuo diario.
+    [many] tenute fuori { $total } di entità da { $facet_name }. niente è uscito dal tuo diario.
+   *[other] tenute fuori { $total } entità da { $facet_name }. niente è uscito dal tuo diario.
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e7365742e6e6f6e65 = couldn't keep any of them out of { $facet_name }.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e7365742e6e6f6e65 = non è stato possibile tenere fuori nessuna di queste entità da { $facet_name }.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e7365742e70617274 = { $i18nCategory ->
-    [one] kept { $done } of { $total } entity out of { $facet_name }.
-   *[other] kept { $done } of { $total } entities out of { $facet_name }.
+    [one] tenuta fuori { $done } su { $total } entità da { $facet_name }.
+    [many] tenute fuori { $done } su { $total } entità da { $facet_name }.
+   *[other] tenute fuori { $done } su { $total } entità da { $facet_name }.
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e7365742e7374696c6c = { $i18nCategory ->
-    [one] { $remaining } didn't change and is still selected, so you can try again.
-   *[other] { $remaining } didn't change and are still selected, so you can try again.
+    [one] { $remaining } non è cambiata ed è ancora selezionata, così puoi riprovare.
+    [many] { $remaining } non sono cambiate e sono ancora selezionate, così puoi riprovare.
+   *[other] { $remaining } non sono cambiate e sono ancora selezionate, così puoi riprovare.
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e656d7074792e68656164696e67 = non c'è ancora niente in { $facet_name }.
@@ -6550,7 +6560,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e616c72656164792e61627
    *[other] { $existing } erano già nascoste o non c'erano più.
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e64657461696c2e616374696f6e2e68656c70 = { $action_start }hide{ $action_end } { $description_start }moves this entity to hidden, where you can unhide it. saved notes, and detections of the name in facets, leave search, and connected agents can't reach them.{ $description_end }
+m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e64657461696c2e616374696f6e2e68656c70 = { $action_start }nascondi{ $action_end } { $description_start }sposta questa entità tra le entità nascoste, dove puoi mostrarla di nuovo. le note salvate e i rilevamenti del nome nelle faccette spariscono dalla ricerca e sono inaccessibili agli agenti connessi.{ $description_end }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e646f6e652e636f756e74 = { $i18nCategory ->
     [one] nascosta 1 entità.
@@ -6645,25 +6655,39 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e756e646f2e646f6e65 = 
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e756e646f2e68656c70 = { $i18nCategory ->
-    [one] undo reverses this, facets included. you can also unhide this entity anytime, under hidden.
-   *[other] undo puts them back, facets included. they're also under hidden whenever you want them.
+    [one] annulla per invertire l'operazione, faccette incluse. puoi anche mostrare di nuovo questa entità quando vuoi, tra le entità nascoste.
+    [many] annulla per rimetterle al loro posto, faccette incluse. sono anche tra le entità nascoste quando vuoi.
+   *[other] annulla per rimetterle al loro posto, faccette incluse. sono anche tra le entità nascoste quando vuoi.
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e756e646f2e7061727469616c = { $i18nCategory ->
-    [one] put back { $i18nCategory-restored_quantity ->
+    [one] rimesse { $i18nCategory-restored_quantity ->
         [one] { $restored }
+        [many] { $restored }
        *[other] { $restored }
-    } of { $i18nCategory-total_quantity ->
+    } di { $i18nCategory-total_quantity ->
         [one] { $total }
+        [many] { $total }
        *[other] { $total }
-    }. 1 couldn't be put back and is still under hidden.
-   *[other] put back { $i18nCategory-restored_quantity ->
+    }. 1 non si è potuta rimettere ed è ancora tra le entità nascoste.
+    [many] rimesse { $i18nCategory-restored_quantity ->
         [one] { $restored }
+        [many] { $restored }
        *[other] { $restored }
-    } of { $i18nCategory-total_quantity ->
+    } di { $i18nCategory-total_quantity ->
         [one] { $total }
+        [many] { $total }
        *[other] { $total }
-    }. { $failed } couldn't be put back; they're still under hidden.
+    }. { $failed } non si sono potute rimettere; sono ancora tra le entità nascoste.
+   *[other] rimesse { $i18nCategory-restored_quantity ->
+        [one] { $restored }
+        [many] { $restored }
+       *[other] { $restored }
+    } di { $i18nCategory-total_quantity ->
+        [one] { $total }
+        [many] { $total }
+       *[other] { $total }
+    }. { $failed } non si sono potute rimettere; sono ancora tra le entità nascoste.
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e756e646f2e70726f6772657373 = { $i18nCategory ->
@@ -6685,8 +6709,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e756e646f2e70726f67726
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e756e646f2e7265636f7264732e6d697373696e672e6f6e652e656e74697479 = { $i18nCategory ->
-    [one] some facets may not have come back: a record in your journal can't be read ({ $paths }).
-   *[other] some facets may not have come back: { $records } records in your journal can't be read ({ $paths }).
+    [one] alcune faccette potrebbero non essere tornate: un registro nel tuo diario non si può leggere ({ $paths }).
+    [many] alcune faccette potrebbero non essere tornate: { $records } di registri nel tuo diario non si possono leggere ({ $paths }).
+   *[other] alcune faccette potrebbero non essere tornate: { $records } registri nel tuo diario non si possono leggere ({ $paths }).
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e756e646f2e7265636f7264732e6d697373696e672e7365766572616c2e656e746974696573 = { $i18nCategory ->
@@ -6949,19 +6974,19 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6d657267652e756e6d65726765642e7
    *[other] { $pairs } coppie in più escono dall'elenco senza essere unite: ognuna include un'entità assorbita in un'unione precedente dell'elenco.
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e6d61792e616c72656164792e62652e6261636b2e696e = this may already be back in your journal. reload to check.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e6d61792e616c72656164792e62652e6261636b2e696e = potrebbe essere già di nuovo nel tuo diario. ricarica per controllare.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e6d61792e616c72656164792e62652e6572617365642e72656c6f6164 = this may already be erased. reload to check.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e6d61792e616c72656164792e62652e6572617365642e72656c6f6164 = potrebbe essere già stata cancellata. ricarica per controllare.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e6d61792e616c72656164792e62652e696e2e746865 = this may already be in the trash. reload to check.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e6d61792e616c72656164792e62652e696e2e746865 = potrebbe essere già nel cestino. ricarica per controllare.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e732e6261636b2e696e2e796f75722e6a6f75726e616c = back in your journal.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e732e6261636b2e696e2e796f75722e6a6f75726e616c = è di nuovo nel tuo diario.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e732e696e2e7468652e74726173682e796f75 = this is in the trash. you can try again from there.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e732e696e2e7468652e74726173682e796f75 = è nel cestino. puoi riprovare da lì.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e732e7374696c6c2e696e2e7468652e7472617368 = still in the trash. you can try again from there.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e732e7374696c6c2e696e2e7468652e7472617368 = è ancora nel cestino. puoi riprovare da lì.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e732e7374696c6c2e696e2e796f75722e6a6f75726e616c = still in your journal.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e69742e732e7374696c6c2e696e2e796f75722e6a6f75726e616c = è ancora nel tuo diario.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6d6573736167652e746865792e6d61792e616c72656164792e62652e6261636b2e696e = potrebbero essere già di nuovo nel tuo diario. ricarica per controllare.
 
@@ -7025,7 +7050,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6772696
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6c61746573742e646179 = giorno più recente: { $day }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e74697479 = no notes on { $entity_name } here yet.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e74697479 = qui non ci sono ancora note su { $entity_name }.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6f62736572766174696f6e2e6e6f6e652e776974682e656e746974792e736861726564 = qui non ci sono ancora note su { $entity_name }. i collegamenti qui sopra derivano da eventi condivisi.
 
@@ -7075,7 +7100,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64656c6574652
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64656c6574652e7265667573616c2e62757379 = il tuo diario è occupato; riprova tra un momento
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64656c6574652e7265667573616c2e6661696c6564 = your journal couldn't move this to the trash
+m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64656c6574652e7265667573616c2e6661696c6564 = il tuo diario non ha potuto spostare questa entità nel cestino
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64656c6574652e7265667573616c2e676f6e65 = quell'entità non è nel tuo diario
 
@@ -7149,7 +7174,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e656e746974792e6465736372697074696f6e2e7570646174652e6661696c6564 = aggiornamento della descrizione dell'entità non riuscito
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e656e746974792e6465746163682e6661696c6564 = couldn't keep this entity out
+m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e656e746974792e6465746163682e6661696c6564 = non è stato possibile tenere fuori questa entità
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e656e746974792e68696464656e = entità nascosta
 
@@ -7327,7 +7352,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e656e746974792
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e656e746974792e747970652e696e76616c69642e7772697465 = Tipo di entità non valido '{ $entity_type }'
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e66616365742e656e746974792e6d697373696e67 = '{ $entity_name }' isn't in this facet. add the name here first, then add notes.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e66616365742e656e746974792e6d697373696e67 = '{ $entity_name }' non è in questa faccetta. aggiungi prima il nome qui, poi aggiungi le note.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e6964732e636f756e742e696e76616c6964 = numero di ID non valido: { $id_count }
 
@@ -7399,7 +7424,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e7365617263682e706c616365686f6c6
    *[other] cerca { $total } entità
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e73656374696f6e2e68656164696e672e646574616368 = keep out of this facet
+m6a6f75726e616c2e77696e646f772e656e7469746965732e73656374696f6e2e68656164696e672e646574616368 = tieni fuori da questa faccetta
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e73656374696f6e2e68656164696e672e6e6f2e656e7469746965732e796574 = ancora nessuna entità
 
@@ -7451,7 +7476,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e6164642e746f2e6
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e63616e6e6f742e686964652e796f757273656c66 = impossibile nasconderti
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e656e746974792e69732e68696464656e2e616e642e64657461636865642e66726f6d = hidden, and kept out of this facet
+m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e656e746974792e69732e68696464656e2e616e642e64657461636865642e66726f6d = nascosta e tenuta fuori da questa faccetta
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e746f6f6c7469702e656e746974792e74797065 = tipo: { $entity_type }
 
@@ -7631,9 +7656,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e636f7
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6465736372697074696f6e = descrizione
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e646574616368 = keep out
+m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e646574616368 = tieni fuori
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6465746163686564 = kept out
+m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6465746163686564 = tenuta fuori
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e64657465637465642e656e746974696573 = entità rilevate
 
@@ -7777,11 +7802,11 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e6578706c616e61746
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e6174746163682e656e74697479 = non è stato possibile associare l'entità
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e6465746163682e656e74697479 = couldn't keep this entity out
+m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e6465746163682e656e74697479 = non è stato possibile tenere fuori questa entità
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e686964652e656e74697479 = non è stato possibile nascondere l'entità
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e72652e6174746163682e656e74697479 = couldn't add this entity back
+m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e72652e6174746163682e656e74697479 = non è stato possibile aggiungere di nuovo questa entità
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e736176652e6465736372697074696f6e = non è stato possibile salvare la descrizione
 
@@ -8301,9 +8326,9 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e756
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e7570646174696e67 = aggiornamento in corso…
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c706572 = what you write here stays as you wrote it. saving updates this day's briefing. "your account of it" also carries over to overlapping activities in other facets, and their write-ups are updated to match.
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c706572 = ciò che scrivi qui resta come l'hai scritto. salvando si aggiorna il riepilogo del giorno. "il tuo racconto" si applica anche alle attività sovrapposte nelle altre faccette, e i loro resoconti si aggiornano di conseguenza.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479 = what you write here stays as you wrote it.
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479 = ciò che scrivi qui resta come l'hai scritto.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656d7074792e66616365742e646179 = nessuna attività in { $facet_name } quel giorno
 
@@ -8858,8 +8883,9 @@ m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d6269677569747
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e756e7469636b6564 = se ne spunti alcuni, gli altri restano qui per dopo.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e77616974696e67 = { $i18nCategory ->
-    [one] these names are the closest matches. 1 more comes next.
-   *[other] these names are the closest matches. { $waiting } more come next.
+    [one] questi nomi sono le corrispondenze più vicine. ne segue ancora 1.
+    [many] questi nomi sono le corrispondenze più vicine. ne seguono altri { $waiting }.
+   *[other] questi nomi sono le corrispondenze più vicine. ne seguono altri { $waiting }.
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e6375726174696f6e2e616d626967756974792e77686963682e6e616d6573 = quali di questi nomi sono { $candidate_name }?
@@ -9530,7 +9556,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e64657461696
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e68656c706572 = i campi che modifichi restano come li hai scritti finché le relative attività fanno parte di questa esperienza.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e736176652e6368616e676564 = this experience changed while you were editing, so your changes weren't saved. what you wrote is still here. copy anything you want to keep, then cancel and edit again.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e736176652e6368616e676564 = questa esperienza è cambiata mentre la stavi modificando, quindi le tue modifiche non sono state salvate. ciò che hai scritto è ancora qui. copia tutto ciò che vuoi conservare, poi annulla e modifica di nuovo.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e656469742e736176652e6572726f72 = non è stato possibile salvare le modifiche. non è cambiato nulla.
 
@@ -10069,13 +10095,14 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e72657669657
 }
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e68656164696e6773 = { $i18nCategory ->
-    [one] 1 activity heading
-   *[other] { $count } activity headings
+    [one] 1 titolo di attività
+    [many] { $count } di titoli di attività
+   *[other] { $count } titoli di attività
 }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e73756d6d617279 = a new summary
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e73756d6d617279 = un nuovo riepilogo
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e7469746c65 = a new title
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7265766965772e7469746c65 = un nuovo titolo
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73636f70652e61637469766974696573 = { $i18nCategory ->
     [one] 1 titolo di attività con i relativi orari
@@ -10133,7 +10160,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686172656
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e626f6479 = il diario ha aggiunto { $parts } a questa esperienza. nulla di tutto questo va a { $name } finché non lo rivedi.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e73656e74 = an earlier version of your journal may already have sent some of this to { $name }.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7265766965772e73656e74 = una versione precedente del tuo diario potrebbe aver già inviato parte di questi contenuti a { $name }.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e7368617265642e73746174652e7369676e696e = accedi di nuovo
 
@@ -10209,7 +10236,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e6e616d65642e6669782e6163746976697479 = per escludere il nome dalle attività, lascia fuori quell'attività.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e6e616d65642e6669782e70686f746f = to keep the name out of a photo's description, leave out that photo.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e6e616d65642e6669782e70686f746f = per escludere il nome dalla descrizione di una foto, lascia fuori quella foto.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e6e616d65642e6669782e776f726473 = per cambiare il testo, modifica l'esperienza.
 
@@ -10219,13 +10246,13 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e70686f746f2e68656c70 = le foto vengono inviate senza i dati sulla posizione o sulla fotocamera.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e70686f746f2e74657874 = each photo goes with the description beside it. if your journal changes a description later, the photo goes without it until you save here again.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e70686f746f2e74657874 = ogni foto viene inviata con la descrizione accanto. se in seguito il tuo diario cambia una descrizione, la foto viene inviata senza quella descrizione finché non salvi di nuovo qui.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e706c6163652e68656c70 = viene inviato il nome del luogo, senza un punto sulla mappa.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e70726576696577 = cosa vedrà { $name }
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e707265766965772e68656c70 = this is what goes to { $name }, plus details in the record below, like full names, exact times and your time zone. their app decides how it looks.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e707265766965772e68656c70 = questo è ciò che va a { $name }, più i dettagli nella voce qui sotto, come nomi completi, orari esatti e il tuo fuso orario. la sua app decide come mostrarlo.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e707265766965772e6e6f6e65 = cosa vedranno
 
@@ -10233,11 +10260,11 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e67 = novità da quando hai condiviso
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e6773 = an activity's heading goes to { $name } when you save. to change it first, edit the activity's title. to keep it back, leave the activity out.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656164696e6773 = il titolo di un'attività viene inviato a { $name } quando salvi. per cambiarlo prima, modifica il titolo dell'attività. per non inviarlo, lascia fuori l'attività.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e68656c70 = il diario ha aggiunto questi elementi. seleziona quelli da inviare a { $name }. quelli che lasci deselezionati restano fuori.
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e776f726473 = these words go to { $name } when you save. to change them first, edit the experience.
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e7265766965772e776f726473 = queste parole vengono inviate a { $name } quando salvi. per cambiarle prima, modifica l'esperienza.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e73686565742e73636f7065 = a { $name } vanno il titolo, il riepilogo e quando è successo, più { $parts }.
 
@@ -10367,7 +10394,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e77686572652
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e77686572652e6d6f6d656e74 = un momento
 
-m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e77686572652e70686f746f = a photo's description
+m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e77686572652e70686f746f = la descrizione di una foto
 
 m6a6f75726e616c2e77696e646f772e6661636574732e657870657269656e6365732e77686572652e73756d6d617279 = il riepilogo
 
@@ -13979,9 +14006,9 @@ m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e6661636574732e6d65617375726
    *[other] tempo in ogni faccetta · misurato per { $measured_count } attività su { $activity_count }
 }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e6e6f7468696e672e7772697474656e2e796574 = nothing written up from today yet. your journal adds to this as the day goes on.
+m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e6e6f7468696e672e7772697474656e2e796574 = ancora nessun resoconto per oggi. il tuo diario aggiunge contenuti man mano che la giornata prosegue.
 
-m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e73756d6d6172792e6e6f742e7772697474656e2e796574 = today's summary isn't written yet.
+m6a6f75726e616c2e77696e646f772e686f6d652e746f6461792e73756d6d6172792e6e6f742e7772697474656e2e796574 = il riepilogo di oggi non è ancora stato scritto.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e76697369626c652e746578742e6164642e796f75722e70686f6e65 = aggiungi il tuo telefono
 
@@ -15483,13 +15510,13 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f70656e74726173682e6f70656e2e7472617368 = apri il cestino
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e676f2e6d616e79 = their segments' original media in the trash is erased with them.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e676f2e6d616e79 = i contenuti multimediali originali dei loro segmenti nel cestino vengono cancellati con queste importazioni.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e676f2e6f6e65 = its segments' original media in the trash is erased with it.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e676f2e6f6e65 = i contenuti multimediali originali dei suoi segmenti nel cestino vengono cancellati con questa importazione.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e737461792e6d616e79 = the damaged originals from their segments stay in the trash until their erase date. once the imports are erased, you can't recover them.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e737461792e6d616e79 = gli originali danneggiati dei loro segmenti restano nel cestino fino alla data di cancellazione. una volta cancellate le importazioni, non puoi più recuperarli.
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e737461792e6f6e65 = the damaged originals from its segments stay in the trash until their erase date. once the import is erased, you can't recover them.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c732e737461792e6f6e65 = gli originali danneggiati dei suoi segmenti restano nel cestino fino alla data di cancellazione. una volta cancellata l'importazione, non puoi più recuperarli.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e6f726967696e616c756e6b6e6f776e2e616e792e6f726967696e616c2e66696c652e69742e6b657074 = ogni file originale che ha conservato
 
@@ -15505,7 +15532,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e73656c656374616c6c2e73656c6563742e616c6c = seleziona tutto
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7368617265642e6e6f7465 = this stayed because your journal's record of its { $time } entry on { $day } is damaged. that entry, shared with another import, may be the only copy left. delete that entry on the memories view, then try again.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7368617265642e6e6f7465 = questa importazione è rimasta perché il registro del tuo diario per la sua voce di { $day } alle { $time } è danneggiato. quella voce, condivisa con un'altra importazione, potrebbe essere l'unica copia rimasta. elimina quella voce nella vista ricordi, poi riprova.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7469746c652e636f756c646e2e742e65726173652e74686f7365 = non è stato possibile cancellare queste importazioni
 
@@ -17349,11 +17376,11 @@ m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e646179 = apri
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e6f70656e2e70686f746f2e646179 = apri questo giorno
 
-m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e70686f746f2e74657874 = text in the photo
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e70686f746f2e74657874 = testo nella foto
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e73637265656e2e74657874 = testo in questo screenshot
 
-m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e736d616c6c2e636f7079 = small copy
+m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e736d616c6c2e636f7079 = piccola copia
 
 m6a6f75726e616c2e77696e646f772e6974656d732e7265616465722e7472756e6361746564 = questo elemento è grande, quindi qui viene mostrata solo la prima parte. aprilo nella vista ricordi per vedere il resto.
 
@@ -19925,7 +19952,7 @@ m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e7765656b2e6661696c656
 
 m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e7765656b2e6c6f6164696e67 = caricamento di questa settimana dal tuo diario in corso...
 
-m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e7765656b2e6f70656e = open the week page
+m6a6f75726e616c2e77696e646f772e6e6f74696669636174696f6e732e7765656b2e6f70656e = apri la pagina della settimana
 
 m6a6f75726e616c2e77696e646f772e6f617574682e63616c6c6261636b2e6661696c757265 = l'accesso non è stato completato. torna al tuo diario e riprova
 
@@ -20785,7 +20812,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6b657
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e6d616e79 = { $count } nomi spostati in { $to_facet } ed esclusi da { $from_facet }.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e6f6e65 = moved { $entity_name } to { $to_facet } and kept the name out of { $from_facet }.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e6f6e65 = { $entity_name } ora è in { $to_facet } e il nome resta fuori da { $from_facet }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e62616e6e65722e6d6f7665642e7570 = { $i18nCategory ->
     [one] 1 nome è salito tra i primi { $cap }.
@@ -20843,11 +20870,12 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626
    *[other] restano nel diario, che non li aggiungerà di nuovo a { $facet_name } da solo. le loro { $notes } note di { $facet_name } non compaiono in { $facet_name } né tra i suoi indizi. restano salvate se li aggiungi di nuovo più avanti.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f6e65 = { $entity_name } stays in your journal, and your journal won't add the name back to { $facet_name } on its own. you can add the name back anytime from the entity's page.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f6e65 = { $entity_name } resta nel diario, che non aggiungerà di nuovo il nome a { $facet_name } da solo. puoi aggiungere di nuovo il nome quando vuoi dalla pagina dell'entità.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f746573 = { $i18nCategory ->
-    [one] { $entity_name } stays in your journal, and your journal won't add the name back to { $facet_name } on its own. 1 { $facet_name } note on this name won't appear in { $facet_name } or its clues, and stays saved if you add the name back later.
-   *[other] { $entity_name } stays in your journal, and your journal won't add the name back to { $facet_name } on its own. { $count } { $facet_name } notes on this name won't appear in { $facet_name } or its clues, and stay saved if you add the name back later.
+    [one] { $entity_name } resta nel diario, che non aggiungerà di nuovo il nome a { $facet_name } da solo. 1 nota di { $facet_name } su questo nome non compare in { $facet_name } né tra i suoi indizi, e resta salvata se aggiungi di nuovo il nome più avanti.
+    [many] { $entity_name } resta nel diario, che non aggiungerà di nuovo il nome a { $facet_name } da solo. { $count } di note di { $facet_name } su questo nome non compaiono in { $facet_name } né tra i suoi indizi, e restano salvate se aggiungi di nuovo il nome più avanti.
+   *[other] { $entity_name } resta nel diario, che non aggiungerà di nuovo il nome a { $facet_name } da solo. { $count } note di { $facet_name } su questo nome non compaiono in { $facet_name } né tra i suoi indizi, e restano salvate se aggiungi di nuovo il nome più avanti.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e68656164696e672e6d616e79 = vuoi escludere { $count } nomi da { $facet_name }?
@@ -20876,11 +20904,12 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e656666656
    *[other] sposta { $entities } nomi e le loro { $notes } note di { $from_facet } in { $to_facet }. da ora in poi li esclude da { $from_facet }.
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6f6e652e6e6f6e65 = moves { $entity_name } into { $to_facet } and keeps the name out of { $from_facet } going forward.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6f6e652e6e6f6e65 = sposta { $entity_name } in { $to_facet } e da ora in poi esclude il nome da { $from_facet }.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e6566666563742e6f6e652e6e6f746573 = { $i18nCategory ->
-    [one] moves { $entity_name }, with 1 { $from_facet } note, into { $to_facet }, and keeps the name out of { $from_facet } going forward.
-   *[other] moves { $entity_name }, with { $count } { $from_facet } notes, into { $to_facet }, and keeps the name out of { $from_facet } going forward.
+    [one] sposta { $entity_name }, con 1 nota di { $from_facet }, in { $to_facet }, e da ora in poi esclude il nome da { $from_facet }.
+    [many] sposta { $entity_name }, con { $count } di note di { $from_facet }, in { $to_facet }, e da ora in poi esclude il nome da { $from_facet }.
+   *[other] sposta { $entity_name }, con { $count } note di { $from_facet }, in { $to_facet }, e da ora in poi esclude il nome da { $from_facet }.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6d6f76652e68656164696e672e6d616e79 = sposta { $count } nomi in un'altra faccetta
@@ -20903,7 +20932,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68656
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68696e742e6d616e79 = se qualcuno di questi nomi non appartiene a { $other_facet }, puoi rivedere { $other_facet } subito dopo.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68696e742e6f6e65 = if the name doesn't belong in { $other_facet }, you can review { $other_facet } right after.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e68696e742e6f6e65 = se il nome non appartiene a { $other_facet }, puoi rivedere { $other_facet } subito dopo.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6c6561766573 = fuori dai primi { $cap } di { $facet_name }: { $names }
 
@@ -20911,11 +20940,11 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6d6f7
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6e6f6e65 = i primi { $cap } indizi di ogni faccetta restano uguali.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6d616a6f72697479 = { $other_facet } will hold { $other_notes } of this name's { $remaining_total } notes in remaining active facets
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6d616a6f72697479 = { $other_facet } conterrà { $other_notes } delle { $remaining_total } note di questo nome nelle faccette attive rimaste
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6f6e6c792e6661636574 = { $other_facet } will be this name's only remaining active facet
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6f6e6c792e6661636574 = { $other_facet } sarà l'unica faccetta attiva rimasta per questo nome
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6f6e6c792e6e6f7465 = { $other_facet } will hold this name's only note in remaining active facets
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6f6e6c792e6e6f7465 = { $other_facet } conterrà l'unica nota di questo nome nelle faccette attive rimaste
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e77616974696e67 = in attesa in { $other_facet } (dopo il n. { $cap }): { $names }
 
@@ -21403,7 +21432,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c6162656c732e656e746974792e6174746163682e61747461636865642e616e2e656e74697479 = associata un'entità
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c6162656c732e656e746974792e6465746163682e64657461636865642e616e2e656e74697479 = kept an entity out
+m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c6162656c732e656e746974792e6465746163682e64657461636865642e616e2e656e74697479 = tenuta fuori un'entità
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c6162656c732e656e746974792e7570646174652e757064617465642e616e2e656e74697479 = aggiornata un'entità
 
@@ -21475,7 +21504,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6d757465 = silenzia
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6d7574652e6e616d65 = silenzia{ " " }{ $title }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6d7574652e73636f70652e6e6f7465 = if you mute this facet, new moments stop going here and the facet disappears from default views and clues. your past moments and notes stay.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6d7574652e73636f70652e6e6f7465 = se silenzi questa faccetta, i nuovi momenti non finiscono più qui e la faccetta scompare dalle viste predefinite e dagli indizi. i momenti passati e le note restano.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e6d7574652e746f617374 = "{ $facet }" silenziata. cronologia e note restano e qui non verranno più collocati nuovi momenti.
 
@@ -26163,27 +26192,27 @@ m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e6d6f6e74687
 
 m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e6d6f6e7468732e73696e63652e736570 = set
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e6167656e74 = your agent
+m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e6167656e74 = il tuo agente
 
 m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e62726f77736572 = il tuo browser
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e636f6d7075746572 = your computer
+m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e636f6d7075746572 = il tuo computer
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e646576696365 = your device
+m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e646576696365 = il tuo dispositivo
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e69706164 = your ipad
+m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e69706164 = il tuo ipad
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e6970686f6e65 = your iphone
+m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e6970686f6e65 = il tuo iphone
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e6d6163 = your mac
+m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e6d6163 = il tuo mac
 
 m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e6e616d6564 = { $source } ({ $name })
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e6f6273696469616e2e6e6f746573 = Obsidian notes
+m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e6f6273696469616e2e6e6f746573 = note di Obsidian
 
 m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e70686f6e65 = il tuo telefono
 
-m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e7461626c6574 = your tablet
+m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e7461626c6574 = il tuo tablet
 
 m6a6f75726e616c2e77696e646f772e7368617265642e646174652e666f726d61742e736f757263652e7465726d696e616c = il tuo terminale
 
@@ -27248,8 +27277,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e61747
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e656d707479 = collegato e aggiornato. finora questo account ha 0 elementi corrispondenti.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6661696c696e672e636f756e74 = { $i18nCategory ->
-    [one] couldn't bring in { $count } picture or video. your journal keeps trying.
-   *[other] couldn't bring in { $count } pictures or videos. your journal keeps trying.
+    [one] non è stato possibile importare { $count } immagine o video. il tuo diario continua a riprovare.
+    [many] non è stato possibile importare { $count } di immagini o video. il tuo diario continua a riprovare.
+   *[other] non è stato possibile importare { $count } immagini o video. il tuo diario continua a riprovare.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e626c7565736b792e73746174652e6d656469612e6d697373696e672e636f756e74 = { $i18nCategory ->
@@ -27444,7 +27474,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c61626
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572 = dispositivo
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = each device shows only the sources it has shared. change what a device shares in the solstone app on it.
+m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6c656465 = ogni dispositivo mostra solo le fonti che ha condiviso. cambia cosa condivide dall'app di solstone su quel dispositivo.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6d6163 = cambia ciò che è condiviso nell'app di solstone sul tuo mac.
 
@@ -28976,7 +29006,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e736
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279 = una foto già nel tuo diario resta se la elimini da questa cartella.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from this folder, only the small copy is left.
+m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e646172792e736d616c6c2e636f7079 = il tuo diario conserva una piccola copia di ogni foto. se elimini l'originale da questa cartella, resta solo la piccola copia.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564 = gli altri file di questa cartella continuano ad arrivare nel tuo diario come prima.
 
@@ -29346,7 +29376,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = l'accesso alle foto su uno dei tuoi dispositivi è disattivato da una restrizione del dispositivo, quindi non arrivano nuove foto da lì. le foto già nel tuo diario restano.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = your journal keeps a small copy of each photo. if you delete the original from Photos, only the small copy is left.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = il tuo diario conserva una piccola copia di ogni foto. se elimini l'originale da Foto, resta solo la piccola copia.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = importazione delle foto che hai scelto
 
@@ -29711,17 +29741,19 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7472616e736665722e7265636569766564 = copie ricevute dal tuo diario per le date scelte
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e626f6479 = { $i18nCategory ->
-    [one] it leaves your journal now and waits in the trash, then it's erased. you can recover it until then. nothing changes in your photo library.
-   *[other] they leave your journal now and wait in the trash, then they're erased. you can recover them until then. nothing changes in your photo library.
+    [one] questa foto esce ora dal tuo diario e resta nel cestino finché non viene cancellata. fino ad allora puoi recuperarla. nella libreria foto non cambia nulla.
+    [many] queste foto escono ora dal tuo diario e restano nel cestino finché non vengono cancellate. fino ad allora puoi recuperarle. nella libreria foto non cambia nulla.
+   *[other] queste foto escono ora dal tuo diario e restano nel cestino finché non vengono cancellate. fino ad allora puoi recuperarle. nella libreria foto non cambia nulla.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e636f6e6669726d = sposta nel cestino
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = what else changes
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = cos'altro cambia
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f72652e626f6479 = { $i18nCategory ->
-    [one] this moves the photo, its analysis, and its location if it has one. activities made from it drop it now, and the write-ups of its day and week leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention it. a deleted photo doesn't come back on a later sync.
-   *[other] this moves each photo, its analysis, and its location if it has one. activities made from them drop them now, and the write-ups of their days and weeks leave search. your journal then writes those again from what's left, with the thinking you chose. the entities you're tending stay, and what your journal wrote about them may still mention them. deleted photos don't come back on a later sync.
+    [one] sposta la foto, la sua analisi e l'eventuale posizione. le attività create da questa foto la rimuovono subito, e i resoconti del giorno e della settimana escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionarla. una foto eliminata non torna con la sincronizzazione successiva.
+    [many] sposta ogni foto, la sua analisi e l'eventuale posizione. le attività create da queste foto le rimuovono subito, e i resoconti dei giorni e delle settimane escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionarle. le foto eliminate non tornano con la sincronizzazione successiva.
+   *[other] sposta ogni foto, la sua analisi e l'eventuale posizione. le attività create da queste foto le rimuovono subito, e i resoconti dei giorni e delle settimane escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionarle. le foto eliminate non tornano con la sincronizzazione successiva.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e7469746c65 = { $i18nCategory ->
@@ -30578,7 +30610,7 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e68656164696e672e636f756c646e2e7
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e68656164696e672e636f756c646e2e742e6c6f61642e737065616b657273 = non è stato possibile caricare i parlanti
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e68656164696e672e6e616d65642e68657265 = named here
+m6a6f75726e616c2e77696e646f772e737065616b6572732e68656164696e672e6e616d65642e68657265 = persone nominate qui
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e68656164696e672e6e6f2e617564696f2e736f7572636573 = nessuna fonte audio
 
@@ -30640,13 +30672,14 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6b6e6f776e2e73686f772e616c6c2e6
    *[other] mostra tutte le { $count } voci
 }
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6c696e652e7069636b6564 = { $name }, not saved yet
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6c696e652e7069636b6564 = { $name }, scelta non ancora salvata
 
-m6a6f75726e616c2e77696e646f772e737065616b6572732e6c696e652e7365617263682e68696e74 = type a name to find someone else
+m6a6f75726e616c2e77696e646f772e737065616b6572732e6c696e652e7365617263682e68696e74 = digita un nome per cercare un'altra persona
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6c696e652e7365617263682e6d6f7265 = { $i18nCategory ->
-    [one] 1 more match. keep typing to narrow it down.
-   *[other] { $count } more matches. keep typing to narrow it down.
+    [one] ancora 1 corrispondenza. continua a digitare per restringere i risultati.
+    [many] ancora { $count } di corrispondenze. continua a digitare per restringere i risultati.
+   *[other] ancora { $count } corrispondenze. continua a digitare per restringere i risultati.
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6d656469612e6572726f722e66696c652e6e6f742e666f756e64 = quel file non è disponibile.
@@ -30654,8 +30687,9 @@ m6a6f75726e616c2e77696e646f772e737065616b6572732e6d656469612e6572726f722e66696c6
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6d656469612e6572726f722e696e76616c69642e70617468 = non è stato possibile usare quel percorso.
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6e616d65642e6c696e652e636f756e74 = { $i18nCategory ->
-    [one] 1 line
-   *[other] { $count } lines
+    [one] 1 riga
+    [many] { $count } di righe
+   *[other] { $count } righe
 }
 
 m6a6f75726e616c2e77696e646f772e737065616b6572732e6e6f746963652e636f756c646e2e742e6c6f61642e766f6963652e73616d706c6573 = non è stato possibile caricare i campioni di voce.
@@ -31364,7 +31398,7 @@ m6a6f75726e616c2e77696e646f772e73746174732e61636365737369626c652e6e616d652e70726
 
 m6a6f75726e616c2e77696e646f772e73746174732e61636365737369626c652e6e616d652e73656c65637465642e746f6b656e2e646179 = giorno dei token selezionato
 
-m6a6f75726e616c2e77696e646f772e73746174732e616374697669746965732e61636365737369626c65 = activity counts by kind for the last 30 days with activities
+m6a6f75726e616c2e77696e646f772e73746174732e616374697669746965732e61636365737369626c65 = numero di attività per tipo negli ultimi 30 giorni con attività
 
 m6a6f75726e616c2e77696e646f772e73746174732e616374697669746965732e656d707479 = ancora nessun dato di attività
 
@@ -31502,7 +31536,7 @@ m6a6f75726e616c2e77696e646f772e73746174732e656d7074792e70726f63657373696e672e6c6
 
 m6a6f75726e616c2e77696e646f772e73746174732e656d7074792e70726f63657373696e672e7374617475732e6c696e6b = { $heading_start }ancora nessuna statistica. { $heading_end }controlla l'elaborazione nella { $health_start }pagina stato{ $health_end }.
 
-m6a6f75726e616c2e77696e646f772e73746174732e6661636574732e61636365737369626c65 = activity counts by facet for the last 30 days with activities
+m6a6f75726e616c2e77696e646f772e73746174732e6661636574732e61636365737369626c65 = numero di attività per faccetta negli ultimi 30 giorni con attività
 
 m6a6f75726e616c2e77696e646f772e73746174732e6661636574732e656d707479 = ancora nessun dato sulle faccette
 
@@ -31584,7 +31618,7 @@ m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e61637
 
 m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e61637469766974792e686561746d61702e73696e63652e796f75722e6a6f75726e616c2e626567616e = mappa di calore dell'attività (dall'inizio del tuo diario)
 
-m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e617564696f2e616e642e73637265656e2e686f7572732e696e2e796f7572 = audio and screen hours per day, counting both when they overlap
+m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e617564696f2e616e642e73637265656e2e686f7572732e696e2e796f7572 = ore di audio e di schermo al giorno, contate entrambe se si sovrappongono
 
 m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e666163657473 = faccette
 
@@ -31684,7 +31718,7 @@ m6a6f75726e616c2e77696e646f772e73746174732e76697369626c652e746578742e73696e63652
 
 m6a6f75726e616c2e77696e646f772e73746174732e76697369626c652e746578742e7468652e63686172742e73686f77732e7468652e6461696c792e73756d6d617279 = il grafico mostra il riepilogo giornaliero. i totali del giorno scelto includono i dati più recenti, quindi per un po' possono discostarsi dal grafico.
 
-m6a6f75726e616c2e77696e646f772e73746174732e76697369626c652e746578742e7468652e6c6173742e646179732e73706c69742e74776f2e77617973 = activity counts for the last 30 days with activities, first by facet, then by kind
+m6a6f75726e616c2e77696e646f772e73746174732e76697369626c652e746578742e7468652e6c6173742e646179732e73706c69742e74776f2e77617973 = numero di attività negli ultimi 30 giorni con attività, prima per faccetta, poi per tipo
 
 m6a6f75726e616c2e77696e646f772e7374617475732e7265706f72742e6661696c6564 = rapporto sullo stato non riuscito
 
@@ -36568,7 +36602,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e656d7074792e7
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e6661696c65642e66696e616c2e617564696f2e64657363 = il file audio è danneggiato. riprovare non servirà.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e6661696c65642e66696e616c2e617564696f2e70617274 = part of this recording's audio couldn't be turned into words. your journal won't try again.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e6661696c65642e66696e616c2e617564696f2e70617274 = non è stato possibile trasformare in parole una parte dell'audio di questa registrazione. il tuo diario non riproverà.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e6661696c65642e66696e616c2e6578686175737465642e64657363 = non è stato possibile elaborare il segmento dopo diversi tentativi.
 
@@ -36578,7 +36612,7 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e6661696c65642
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e6661696c65642e66696e616c2e73637265656e2e64657363 = il file del contenuto dello schermo è danneggiato. riprovare non servirà.
 
-m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e6661696c65642e66696e616c2e73637265656e2e70617274 = some of what was on screen in this recording couldn't be described. your journal won't try again.
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e73746174652e6661696c65642e66696e616c2e73637265656e2e70617274 = non è stato possibile descrivere una parte di ciò che appariva sullo schermo in questa registrazione. il tuo diario non riproverà.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7374617475732e746578742e686964652e6c6f636174696f6e2e7365676d656e7473 = nascondi i segmenti di posizione
 

@@ -211,7 +211,7 @@ journal.window.entities.copy.detected.hidden.heading = { $slot1 } లో దా�
 
 journal.window.entities.copy.detected.hidden.last = చివరిసారి గుర్తించినది { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = దాచిన పేరు మీ జర్నల్‌లో ఉంటుంది, మళ్ళీ ఎన్నిసార్లు కనిపించినా దాచే ఉంటుంది. ఇక్కడ ఆ పేరుతో గుర్తించినవి శోధనలో కనిపించవు, కనెక్ట్ అయిన ఏజెంట్‌లకు అందవు. మీ జర్నల్ ఆ పేరును ఈ ఫాసెట్‌కు చేర్చదు.
+journal.window.entities.copy.detected.hidden.lede = దాచిన పేరు మీ జర్నల్‌లో ఉంటుంది, మళ్ళీ ఎన్నిసార్లు కనిపించినా దాచబడి ఉంటుంది. ఇక్కడ ఆ పేరుతో గుర్తించినవి శోధనలో కనిపించవు, కనెక్ట్ అయిన ఏజెంట్‌లకు అందవు. మీ జర్నల్ ఆ పేరును ఈ ఫాసెట్‌కు చేర్చదు.
 
 journal.window.entities.copy.detected.hidden.show = దాచబడినవి చూపండి
 
@@ -816,9 +816,9 @@ journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అలాగే ఉంటాయి. వాటిలో ఈ ఎంటిటీల ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు తుడిచివేయబడవు. వాటిలో ఈ పేరు ప్రస్తావన ఇంకా ఉండవచ్చు.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = మీ జర్నల్‌లోని ఇతర ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు తుడిచివేయబడవు. వాటిలో ఈ పేరు ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అలాగే ఉంటాయి. వాటిలో ఈ పేరు ప్రస్తావన ఇంకా ఉండవచ్చు.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లోని ఇతర ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అలాగే ఉంటాయి. వాటిలో ఈ పేరు ప్రస్తావన ఇంకా ఉండవచ్చు.
 
 journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = సేవ్ చేసిన గొంతు, ఏదైనా ఉంటే
 
@@ -883,10 +883,11 @@ journal.window.entities.facet.detach.set.part = { $total_quantity ->
         *[other] { $facet_name } ఫాసెట్ నుండి మొత్తం { $total } ఎంటిటీలలో { $done } మినహాయించబడ్డాయి.
     }
 
-journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
-        [one] { $remaining } మారలేదు, ఇంకా ఎంచుకునే ఉంది. మళ్ళీ ప్రయత్నించవచ్చు.
-        *[other] { $remaining } మారలేదు, ఇంకా ఎంచుకునే ఉన్నాయి. మళ్ళీ ప్రయత్నించవచ్చు.
-    }
+journal.window.entities.facet.detach.set.still =
+    { $remaining_quantity ->
+            [one] { $remaining } మారలేదు, ఇంకా ఎంచుకోబడి ఉంది. మళ్ళీ ప్రయత్నించవచ్చు.
+            *[other] { $remaining } మారలేదు, ఇంకా ఎంచుకోబడి ఉన్నాయి. మళ్ళీ ప్రయత్నించవచ్చు.
+        }
 
 journal.window.entities.facet.empty.heading = { $facet_name } లో ఇంకా ఏమీ లేదు.
 

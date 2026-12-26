@@ -2211,7 +2211,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = ตาร�
 
 journal.window.stats.accessible.name.selected.token.day = วันที่เลือกดูโทเค็น
 
-journal.window.stats.activities.accessible = จำนวนกิจกรรมแยกตามชนิดสำหรับ 30 วันล่าสุดที่มีกิจกรรม
+journal.window.stats.activities.accessible = จำนวนกิจกรรมแยกตามชนิดสำหรับ 30 วันที่ผ่านมาที่มีกิจกรรม
 
 journal.window.stats.activities.empty = ยังไม่มีข้อมูลกิจกรรม
 
@@ -2327,7 +2327,7 @@ journal.window.stats.empty.processing.link = { $heading_start }ยังไม�
 
 journal.window.stats.empty.processing.status.link = { $heading_start }ยังไม่มีสถิติ { $heading_end }ตรวจสอบการประมวลผลใน { $health_start }สถานะ{ $health_end }
 
-journal.window.stats.facets.accessible = จำนวนกิจกรรมแยกตาม facet สำหรับ 30 วันล่าสุดที่มีกิจกรรม
+journal.window.stats.facets.accessible = จำนวนกิจกรรมแยกตาม facet สำหรับ 30 วันที่ผ่านมาที่มีกิจกรรม
 
 journal.window.stats.facets.empty = ยังไม่มีข้อมูล facet
 
@@ -2487,7 +2487,7 @@ journal.window.stats.visible.text.since.your.journal.began = ตั้งแต�
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = แผนภูมิแสดงสรุปรายวัน ยอดของวันที่เลือกรวมรายการล่าสุดด้วย จึงอาจต่างจากแผนภูมิชั่วคราว
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = จำนวนกิจกรรมสำหรับ 30 วันล่าสุดที่มีกิจกรรม โดยแยกตาม facet ก่อน แล้วจึงแยกตามชนิด
+journal.window.stats.visible.text.the.last.days.split.two.ways = จำนวนกิจกรรมสำหรับ 30 วันที่ผ่านมาที่มีกิจกรรม โดยแยกตาม facet ก่อน แล้วจึงแยกตามชนิด
 
 journal.window.talent.pulse.body.unavailable = สรุปกิจกรรมล่าสุดของคุณไม่ได้
 

@@ -468,7 +468,8 @@ journal.window.entities.curation.facets.subtitle = ဂျာနယ်ထဲတ�
 
 journal.window.entities.curation.lifecycle.delete.button = ဖျက်
 
-journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } နှင့် သိမ်းထားသည့် မှတ်စုများကို အမှိုက်ပုံးထဲ ရွှေ့မည်။ အပြီးမဖျက်မချင်း ထိုနေရာမှ ပြန်လည်ရယူနိုင်သည်။ နောက်ရက်များတွင် ထိုအမည် ပြန်ပေါ်လာလျှင် ဂျာနယ်က ပြန်တွေ့နိုင်သည်။ ထိုသို့ မဖြစ်စေရန် ဖျောက်ခြင်းကို အစား သုံးပါ။
+journal.window.entities.curation.lifecycle.delete.desc =
+    { $entity_name } နှင့် သိမ်းထားသည့် မှတ်စုများကို အမှိုက်ပုံးထဲ ရွှေ့မည်။ အပြီးမဖျက်မချင်း ထိုနေရာမှ ပြန်လည်ရယူနိုင်သည်။ နောက်ရက်များတွင် ထိုအမည် ပြန်ပေါ်လာလျှင် ဂျာနယ်က ပြန်တွေ့နိုင်သည်။ ထိုသို့ မဖြစ်စေရန် ယင်းအစား ဖျောက်ခြင်းကို သုံးပါ။
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = အစား ဖျောက်
 
@@ -3413,7 +3414,7 @@ journal.window.facets.experiences.sheet.place.help = မြေပုံပေါ
 
 journal.window.facets.experiences.sheet.preview = { $name } မြင်ရမည့်အရာ
 
-journal.window.facets.experiences.sheet.preview.help = ဤအရာများနှင့်အတူ အောက်ပါ မှတ်တမ်းထဲရှိ အမည်အပြည့်အစုံ၊ အချိန်အတိအကျနှင့် စံတော်ချိန်ဇုန်ကဲ့သို့ အသေးစိတ်အချက်အလက်များကို { $name } ထံ ပို့မည်။ မည်သို့ ပေါ်မည်ကို ထိုသူ၏ အက်ပ်က သတ်မှတ်သည်။
+journal.window.facets.experiences.sheet.preview.help = ဤအရာများနှင့်အတူ အောက်ပါ မှတ်တမ်းထဲရှိ အမည်အပြည့်အစုံ၊ အချိန်အတိအကျနှင့် သင့်စံတော်ချိန်ဇုန်ကဲ့သို့ အသေးစိတ်အချက်အလက်များကို { $name } ထံ ပို့မည်။ မည်သို့ ပေါ်မည်ကို ထိုသူ၏ အက်ပ်က သတ်မှတ်သည်။
 
 journal.window.facets.experiences.sheet.preview.none = လက်ခံသူတို့ မြင်ရမည့်အရာ
 
@@ -4516,7 +4517,7 @@ journal.window.entities.detail.hero.clue.badge = ကဏ္ဍ သဲလွန်
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } ကို ဖျောက်ထားသည်
 
-journal.window.entities.detail.hero.hidden.body = သိမ်းထားသည့် မှတ်စုများနှင့် ကဏ္ဍများရှိ အမည်တွေ့ရှိချက်များသည် ရှာဖွေမှုမှ ဖယ်ထားမည်ဖြစ်ပြီး ချိတ်ဆက်ထားသော အေးဂျင့်များ မဖတ်နိုင်ပါ။ ပြန်ပြပါက ပြန်ပေါ်လာမည်။
+journal.window.entities.detail.hero.hidden.body = သိမ်းထားသည့် မှတ်စုများနှင့် ကဏ္ဍများရှိ အမည်တွေ့ရှိချက်များသည် ရှာဖွေမှုမှ ဖယ်ထားမည်ဖြစ်ပြီး ချိတ်ဆက်ထားသော အေးဂျင့်များ ရယူမရပါ။ ပြန်ပြပါက ပြန်ပေါ်လာမည်။
 
 journal.window.entities.detail.hero.id.title = ဤအမည်သည် ID တစ်ခုနှင့် တူနေသည်
 

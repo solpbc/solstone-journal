@@ -211,7 +211,7 @@ journal.window.entities.copy.detected.hidden.heading = ausgeblendet in { $slot1 
 
 journal.window.entities.copy.detected.hidden.last = zuletzt erkannt { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = ein ausgeblendeter Name bleibt in deinem Journal und verborgen, so oft er wieder auftaucht. Erkennungen des Namens hier fehlen in der Suche; verbundene Agenten erreichen sie nicht. dein Journal fügt den Namen dieser Facette nicht hinzu.
+journal.window.entities.copy.detected.hidden.lede = ein ausgeblendeter Name bleibt in deinem Journal und verborgen, so oft er wieder auftaucht. Erkennungen des Namens hier fehlen in der Suche; verbundene Agenten können sie nicht erreichen. dein Journal fügt den Namen dieser Facette nicht hinzu.
 
 journal.window.entities.copy.detected.hidden.show = Ausgeblendete anzeigen
 
@@ -343,7 +343,7 @@ journal.window.entities.copy.grid.unit.one = Notiz
 
 journal.window.entities.copy.grid.unit.other = Notizen
 
-journal.window.entities.copy.hide.pane.help = verschiebt diese Entität zu Ausgeblendet (wieder einblendbar). gespeicherte Notizen und Erkennungen des Namens in Facetten sind für Suche und verbundene Agenten gesperrt.
+journal.window.entities.copy.hide.pane.help = verschiebt diese Entität zu Ausgeblendet (wieder einblendbar). gespeicherte Notizen und Erkennungen des Namens in Facetten fehlen in der Suche und sind für verbundene Agenten unzugänglich.
 
 journal.window.entities.copy.obs.disclosure = zeigt die { $slot1 } neuesten von { $slot2 } Momenten
 
@@ -501,11 +501,12 @@ journal.window.entities.curation.lifecycle.delete.title = in den Papierkorb vers
 
 journal.window.entities.curation.lifecycle.heading = ausblenden oder löschen
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } ist ausgeblendet. gespeicherte Notizen zu { $entity_name } und Erkennungen des Namens in Facetten bleiben aus Suche, Hinweisen und für verbundene Agenten ausgeschlossen, bis du { $entity_name } wieder einblendest.
+journal.window.entities.curation.lifecycle.hidden.banner =
+    { $entity_name } ist ausgeblendet. gespeicherte Notizen zu { $entity_name } und Erkennungen des Namens in Facetten bleiben der Suche, den Hinweisen und verbundenen Agenten fern, bis du { $entity_name } wieder einblendest.
 
 journal.window.entities.curation.lifecycle.hide.button = ausblenden
 
-journal.window.entities.curation.lifecycle.hide.desc = entfernt { $entity_name } aus allen Facetten und Hinweisen. gespeicherte Notizen zu { $entity_name } und Erkennungen des Namens in Facetten verschwinden aus der Suche und für verbundene Agenten. dein Journal bringt den Namen nicht zurück und zeigt ihn in diesen Facetten nicht mehr an. unter Ausgeblendet kannst du { $entity_name } jederzeit wieder einblenden.
+journal.window.entities.curation.lifecycle.hide.desc = entfernt { $entity_name } aus allen Facetten und Hinweisen. gespeicherte Notizen zu { $entity_name } und Erkennungen des Namens in Facetten verlassen die Suche und die verbundenen Agenten. dein Journal bringt den Namen nicht zurück und zeigt ihn in diesen Facetten nicht mehr an. unter Ausgeblendet kannst du { $entity_name } jederzeit wieder einblenden.
 
 journal.window.entities.curation.lifecycle.hide.title = im Journal ausblenden
 
@@ -790,7 +791,7 @@ journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = das
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = diese Entität verlässt jetzt dein Journal und ist nicht wiederherstellbar.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = diese Entität verlässt jetzt dein Journal, wartet auf das endgültige Löschen im Papierkorb und ist bis dahin wiederherstellbar.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = diese Entität verlässt jetzt dein Journal, wartet im Papierkorb auf das endgültige Löschen und ist bis dahin wiederherstellbar.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = sie verlassen dein Journal jetzt und können nicht wiederhergestellt werden.
 
@@ -816,7 +817,7 @@ journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = Transkripte, Zusammenfassungen und Aktivitäten anderswo in deinem Journal bleiben, wo sie sind, und können sie noch erwähnen.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = andere Transkripte, Zusammenfassungen und Aktivitäten im Journal bleiben erhalten und können diesen Namen noch erwähnen.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = Transkripte, Zusammenfassungen und Aktivitäten anderswo in deinem Journal werden nicht endgültig gelöscht und können diesen Namen noch erwähnen.
 
 journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = Transkripte, Zusammenfassungen und Aktivitäten anderswo in deinem Journal bleiben, wo sie sind, und können diesen Namen noch erwähnen.
 
@@ -5289,7 +5290,7 @@ journal.window.facets.experiences.shared.state.review.sent = eine frühere Versi
 
 journal.window.facets.experiences.sheet.named.fix.photo = damit der Name nicht in einer Fotobeschreibung erscheint, lass dieses Foto aus.
 
-journal.window.facets.experiences.sheet.photo.text = jedes Foto wird mit der Beschreibung daneben geteilt. ändert dein Journal eine Beschreibung später, geht das Foto ohne sie raus, bis du hier wieder speicherst.
+journal.window.facets.experiences.sheet.photo.text = jedes Foto wird mit der Beschreibung daneben geteilt. ändert dein Journal eine Beschreibung später, wird das Foto ohne sie geteilt, bis du hier wieder speicherst.
 
 journal.window.facets.experiences.sheet.review.headings = die Überschrift einer Aktivität geht an { $name }, wenn du speicherst. um sie vorher zu ändern, bearbeite den Titel der Aktivität. um sie zurückzuhalten, lass die Aktivität aus.
 

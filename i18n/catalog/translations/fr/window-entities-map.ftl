@@ -948,7 +948,7 @@ journal.window.entities.facet.detach.set.done = { $total_quantity ->
         *[other] { $total } entités exclues de { $facet_name }. rien n’a quitté ton journal.
     }
 
-journal.window.entities.facet.detach.set.none = impossible d’exclure aucune d’elles de { $facet_name }.
+journal.window.entities.facet.detach.set.none = aucune d’elles n’a pu être exclue de { $facet_name }.
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
         [one] { $done } entité exclue de { $facet_name } sur { $total }.
@@ -1108,11 +1108,12 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
        *[other] { $restored } entités rétablies.
     }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        [one] annuler défait cette action, facettes comprises. tu peux aussi afficher cette entité à nouveau à tout moment, dans les entités masquées.
-        [many] annule pour les rétablir, avec leurs facettes. tu peux aussi les retrouver à tout moment dans les entités masquées.
-        *[other] annule pour les rétablir, avec leurs facettes. tu peux aussi les retrouver à tout moment dans les entités masquées.
-    }
+journal.window.entities.hide.undo.help =
+    { $hidden_quantity ->
+            [one] annuler défait cette action, facettes comprises. tu peux aussi afficher cette entité à nouveau à tout moment, dans les entités masquées.
+            [many] annuler les rétablit, avec leurs facettes. tu peux aussi les retrouver à tout moment dans les entités masquées.
+            *[other] annuler les rétablit, avec leurs facettes. tu peux aussi les retrouver à tout moment dans les entités masquées.
+        }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
         [one] rétablissement de { $restored_quantity ->

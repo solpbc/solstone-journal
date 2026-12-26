@@ -211,7 +211,7 @@ journal.window.entities.copy.detected.hidden.heading = { $slot1 } में छ�
 
 journal.window.entities.copy.detected.hidden.last = आखिरी बार { $slot1 } को पता चला
 
-journal.window.entities.copy.detected.hidden.lede = छिपा नाम आपके जर्नल में रहता है और दोबारा सामने आने पर भी छिपा रहता है। यहाँ उस नाम के मिलने के रिकॉर्ड खोज में शामिल नहीं होते। जुड़े एजेंट उन तक नहीं पहुँच सकते। आपका जर्नल उस नाम को इस पहलू में नहीं जोड़ेगा।
+journal.window.entities.copy.detected.hidden.lede = छिपा नाम आपके जर्नल में रहता है और कितनी भी बार फिर सामने आए, छिपा रहता है। यहाँ उस नाम के मिलने के रिकॉर्ड खोज में शामिल नहीं होते। जुड़े एजेंट उन तक नहीं पहुँच सकते। आपका जर्नल उस नाम को इस पहलू में नहीं जोड़ेगा।
 
 journal.window.entities.copy.detected.hidden.show = छिपे नाम दिखाएँ
 

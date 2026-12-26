@@ -5404,9 +5404,9 @@ journal.window.import.import.delete.copy.waits.move = cet élément n’a pas é
 
 journal.window.import.removal.date.added = ajouté { $day }
 
-journal.window.import.import.delete.copy.originals.go.many = les médias d’origine de leurs segments présents dans la corbeille sont effacés avec elles.
+journal.window.import.import.delete.copy.originals.go.many = parmi les médias d’origine de leurs segments, ceux qui sont dans la corbeille sont effacés avec elles.
 
-journal.window.import.import.delete.copy.originals.go.one = les médias d’origine de ses segments présents dans la corbeille sont effacés avec elle.
+journal.window.import.import.delete.copy.originals.go.one = parmi les médias d’origine de ses segments, ceux qui sont dans la corbeille sont effacés avec elle.
 
 journal.window.import.import.delete.copy.originals.stay.many = les originaux endommagés de leurs segments restent dans la corbeille jusqu’à leur date d’effacement. une fois les importations effacées, tu ne peux plus récupérer ces originaux.
 
