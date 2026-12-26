@@ -116,6 +116,8 @@
   .tiles-dropzone { padding: 20px 16px; border-radius: 10px; border: 1.5px dashed var(--hairline-2); background: var(--paper); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
   .tiles-dropzone.is-over { border-color: var(--orange-ink); background: var(--orange-wash); }
   .tiles-dropzone-hint { font-size: 13px; color: var(--ink-faint-paper); margin: 0; overflow-wrap: anywhere; }
+  /* Nothing can be dragged here with a finger alone. */
+  @media (hover: none) and (pointer: coarse) { .tiles-dropzone-drop { display: none; } }
   .tiles-field-label { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
   .tiles-input { width: 100%; min-height: 46px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--hairline-2); background: var(--paper); color: var(--ink); font-family: var(--font-mono); font-size: 13px; }
   .tiles-field-help { margin: 6px 0 0; font-size: 13px; color: var(--ink-faint); line-height: 1.45; }

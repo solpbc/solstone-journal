@@ -767,6 +767,19 @@ async function main() {
     focusIs(p, 'make-report', 'closed');
   });
 
+  await test('a review started from support leaves out the view it was started from', async () => {
+    const p = makePage();
+    const rows = async (app) => {
+      const modal = await p.openReport({ app, route: `/app/${app}/`, heading: 'a problem' });
+      const review = modal.querySelector('.report-error-review').textContent;
+      const sent = new URLSearchParams(p.handOff(modal).hash.slice(1));
+      if (p.doc.querySelector('.report-error-modal')) p.key('Escape');
+      return [review.includes(`/app/${app}/`), sent.get('app'), sent.get('route')];
+    };
+    assert.deepStrictEqual(await rows('support'), [false, 'support', null]);
+    assert.deepStrictEqual(await rows('backup'), [true, 'backup', '/app/backup/']);
+  });
+
   await test('a review whose versions cannot be read still opens, with the error', async () => {
     const p = makePage();
     p.run('fetch = async () => ({ ok: false, status: 500 })');

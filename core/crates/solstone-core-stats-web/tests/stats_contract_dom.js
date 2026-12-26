@@ -1752,30 +1752,39 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok((await details({ backlog: undefined, older: 3 })).includes('7'), 'no verdict: the whole count');
   });
 
-  await test('the dates under the token bars name the bars in view, and follow the scroll', async () => {
+  await test('the dates under the token bars name the first and last of all its days', async () => {
     const answer = statsAnswer();
-    const days = ['20261110', '20261111', '20261112', '20261113', '20261114'];
+    const days = Array.from({ length: 30 }, (_, i) => String(20261101 + i));
     answer.stats.tokens.by_day = Object.fromEntries(days.map((day) => [day, { m: { total_tokens: 10 } }]));
     const p = await boot(env, '/app/stats/', { answers: journal({ 'GET /app/stats/api/stats': answer }) });
-    const rollup = p.byId('tokenRollup');
-    const labels = () => ['start', 'end'].map((edge) => p.q(`.token-rollup-axis-${edge}`).textContent);
-    // Three of the five bars fit.
-    let width = 144;
-    rollup.getBoundingClientRect = () => ({ left: 20, width });
-    [...rollup.children].forEach((bar, i) => {
-      bar.getBoundingClientRect = () => ({ left: 20 + i * 48 - rollup.scrollLeft, width: 44 });
-    });
-    const scrollTo = (x) => { rollup.scrollLeft = x; p.doc.dispatch(rollup, { type: 'scroll', bubbles: false }); };
-    scrollTo(96);
-    assert.deepStrictEqual(labels(), ['day 20261112', 'day 20261114']);
-    scrollTo(0);
-    assert.deepStrictEqual(labels(), ['day 20261110', 'day 20261112']);
-    scrollTo(30);
-    assert.deepStrictEqual(labels(), ['day 20261111', 'day 20261113'], 'a bar more than half out of view is not named');
-    width = 240;
-    rollup.scrollLeft = 0;
-    p.window.fire({ type: 'resize' });
-    assert.deepStrictEqual(labels(), ['day 20261110', 'day 20261114'], 'a wider card shows them all');
+    assert.strictEqual(p.qa('[data-tokens-day]').length, 30);
+    assert.deepStrictEqual(['start', 'end'].map((edge) => p.q(`.token-rollup-axis-${edge}`).textContent), ['day 20261101', 'day 20261130']);
+  });
+
+  await test('a day whose night is still to come is not listed as catching up', async () => {
+    const rows = async (journalStatus) => {
+      const answer = statsAnswer();
+      Object.assign(answer.stats.backlog, { pending_days: 2, stuck_days: 0, days: ['20261111', TODAY].map((day) => (
+        { day, state: 'pending', segments: 1, units: 0, why: [{ why: 'never_attempted' }] })) });
+      Object.assign(answer.stats.journal_status, journalStatus);
+      const p = await boot(env, '/app/stats/', { answers: journal({ 'GET /app/stats/api/stats': answer }) });
+      return p.q('.backlog-rows')?.children.length ?? 0;
+    };
+    assert.strictEqual(await rows({ pending_days: 2 }), 2);
+    assert.strictEqual(await rows({ pending_days: 1, days_awaiting_their_night: [TODAY] }), 1);
+  });
+
+  await test('audio waiting today is not called older than the last 30 days', async () => {
+    const older = async (journalStatus) => {
+      const answer = statsAnswer();
+      Object.assign(answer.stats.backlog, { pending_days: journalStatus ? 1 : 0, stuck_days: 0, degraded: false, days: [] });
+      Object.assign(answer.stats.journal_status, { pending_days: 0, ...journalStatus });
+      answer.stats.totals.pending_segments = 4;
+      const p = await boot(env, '/app/stats/', { answers: journal({ 'GET /app/stats/api/stats': answer }) });
+      return p.qa('.backlog-hero-secondary').length;
+    };
+    assert.strictEqual(await older(), 1);
+    assert.strictEqual(await older({ days_awaiting_their_night: [TODAY] }), 0);
   });
 
   return cases;

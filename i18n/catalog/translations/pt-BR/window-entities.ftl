@@ -1371,12 +1371,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
        *[other] { $restored } entidades restauradas.
     }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        [one] desfazer reverte isto, facetas incluídas. você também pode mostrar esta entidade de novo quando quiser em ocultos.
-        [many] desfazer restaura as entidades, facetas incluídas. elas também ficam em ocultos, para quando você quiser.
-        *[other] desfazer restaura as entidades, facetas incluídas. elas também ficam em ocultos, para quando você quiser.
-    }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
         [one] restauradas: { $restored_quantity ->
         [one] { $restored }

@@ -1003,11 +1003,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
    *[other] { $restored } Entitäten zurückgeholt.
 }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        [one] mit "rückgängig machen" nimmst du das zurück, einschließlich der Facetten. du kannst diese Entität auch jederzeit unter Ausgeblendet wieder einblenden.
-        *[other] mit "rückgängig machen" kommen sie zurück, einschließlich der Facetten. du findest sie auch jederzeit unter Ausgeblendet.
-    }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
         [one] { $restored_quantity ->
         [one] { $restored }

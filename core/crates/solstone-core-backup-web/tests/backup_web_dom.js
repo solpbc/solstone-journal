@@ -603,6 +603,7 @@ function createHarness(options = {}) {
     onLink(listener) { link.listeners.add(listener); return () => link.listeners.delete(listener); },
     verify: async () => !link.lost,
     listen: () => () => {},
+    latestStatus: () => link.status ?? null,
   };
   if (options.realtime) {
     Object.assign(window.appEvents, {
@@ -676,8 +677,12 @@ function createHarness(options = {}) {
     timers,
     window,
     location,
-    emit(message) { for (const listener of [...eventListeners]) listener(message); },
+    emit(message) {
+      if (message.event === 'status') link.status = message;
+      for (const listener of [...eventListeners]) listener(message);
+    },
     connection(connected) {
+      if (!connected) link.status = null;
       for (const listener of [...connectionListeners]) listener({ connected });
       harnessLink(!connected);
     },
@@ -1621,6 +1626,73 @@ asyncCase('a failed, incomplete, paused or running backup keeps its own state an
   assert.strictEqual(running.note, SCHEDULE);
   assert.notStrictEqual(running.summary, FINISHED);
   assert.notStrictEqual(running.summary, FINISHED_AND_NEXT);
+});
+
+asyncCase('a backup running now is said in place of when the next is due, until it ends', async () => {
+  const harness = createHarness({ realtime: true, statusQueue: [
+    finishedBackup(7200, { schedule: { enabled: true, every: 'hourly', next_due: nowSeconds() - 600 } })] });
+  const messageIn = trackMessages(harness);
+  await ready(harness);
+  const summary = () => messageIn(harness.root.querySelector('[data-backup-summary]')).id;
+  const during = (...tasks) => harness.emit({ event: 'status', tasks: tasks.map((name) => ({ name })) });
+  assert.strictEqual(summary(), FINISHED_AND_NEXT);
+  during('maintenance:backup:run');
+  assert.strictEqual(summary(), 'journal.window.backup.status.last.attempt.completed.running');
+  assert.ok(harness.root.querySelector('[data-backup-schedule-note]').hidden, 'said once');
+  during('maintenance:indexer:drain');
+  assert.strictEqual(summary(), FINISHED_AND_NEXT);
+  assert.strictEqual(harness.calls.length, 0, 'the live status is enough');
+});
+
+asyncCase('a backup still running after the link comes back is said again', async () => {
+  const harness = createHarness({ realtime: true, respond(call) {
+    if (call.url !== '/app/backup/status') return undefined;
+    return response(finishedBackup(7200, { schedule: { enabled: true, every: 'hourly', next_due: nowSeconds() - 600 } }));
+  } });
+  const messageIn = trackMessages(harness);
+  await ready(harness);
+  const summary = () => messageIn(harness.root.querySelector('[data-backup-summary]')).id;
+  const runs = () => harness.emit({ event: 'status', tasks: [{ name: 'maintenance:backup:run' }] });
+  runs();
+  assert.strictEqual(summary(), 'journal.window.backup.status.last.attempt.completed.running');
+  harness.connection(false);
+  harness.connection(true);
+  await settle(32);
+  assert.strictEqual(summary(), FINISHED_AND_NEXT, 'nothing has said so since');
+  runs();
+  assert.strictEqual(summary(), 'journal.window.backup.status.last.attempt.completed.running');
+});
+
+asyncCase('the last media count shows with its date while a new one runs, and no control reads it', async () => {
+  const MB = 1000000;
+  let answer;
+  const last = { counted_at: nowSeconds() - 86400, raw_bytes: 23 * MB, backup_only_bytes: 3 * MB };
+  const counted = async (media_last_counted) => {
+    const harness = createHarness({ respond(call) {
+      if (call.url === '/app/backup/status') return response({ ...status(), enabled: true, recovery_key_confirmed: true, media_last_counted });
+      if (call.url === '/app/backup/offload/status') return new Promise((resolve) => { answer = resolve; });
+    } });
+    await ready(harness);
+    return harness;
+  };
+  const harness = await counted(last);
+  const messageIn = trackMessages(harness);
+  const get = (name) => harness.root.querySelector('[data-offload-' + name + ']');
+  assert.strictEqual(get('raw-bytes').textContent, '23 MB');
+  assert.strictEqual(get('backup-only-bytes').textContent, '3 MB');
+  assert.ok(!get('summary').hidden && !get('loading').hidden);
+  assert.ok(get('proof').hidden && get('enable-form').hidden, 'nothing can be changed from a past count');
+  answer(response({ success: true, offload: { enabled: true }, days: [],
+    raw_media: { total_bytes: 40 * MB, known_bytes: 40 * MB, complete: true },
+    backup_only: { total_bytes: 5 * MB, complete: true, degraded: false }, device: { free_bytes: 31 * MB, total_bytes: 100 * MB } }));
+  await settle();
+  assert.strictEqual(get('raw-bytes').textContent, '40 MB');
+  assert.ok(get('loading').hidden);
+  assert.strictEqual(messageIn(get('loading')), undefined);
+
+  for (const unusable of [undefined, null, { ...last, raw_bytes: null }]) {
+    assert.ok((await counted(unusable)).root.querySelector('[data-offload-summary]').hidden, 'nothing to show yet');
+  }
 });
 
 asyncCase('a failed read takes the next time away and leaves the last good copy', async () => {

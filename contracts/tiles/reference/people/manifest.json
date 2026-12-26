@@ -1,7 +1,7 @@
 {
-  "name": "speakers in this month's transcripts",
+  "name": "speakers in this month's memories",
   "short_name": "speakers",
-  "description": "compare line counts and open a transcript.",
+  "description": "compare line counts and open a memory.",
   "theme_color": "#f6f2ea",
   "background_color": "#f6f2ea",
   "icons": [

@@ -1477,8 +1477,6 @@ journal.window.health.window.explanation.last.seen.from.future = zuletzt gesehen
 
 journal.window.health.window.explanation.network.error.loading.log.file = Netzwerkfehler beim Laden der Protokolldatei
 
-journal.window.health.window.explanation.no.finished.search.check.yet = noch keine abgeschlossene Suchprüfung
-
 journal.window.health.window.explanation.no.older.history.to.check = kein älterer Verlauf zum Prüfen
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = älterer Verlauf holt noch auf

@@ -1,0 +1,16 @@
+{
+  "description": "How large a tile file can be, under the button that chooses one.",
+  "context": "Journal window. How large a tile file can be, under the button that chooses one.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c103bd22bbfecd2c3bcdb7ecb0474bccd26dd45919fc23811b1e4ebdcd1647a7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

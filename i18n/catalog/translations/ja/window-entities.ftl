@@ -1197,10 +1197,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
    *[other] { $restored }件のエンティティを元に戻しました。
 }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-   *[other] 元に戻すと、分野も含めて元の状態に戻ります。非表示の一覧から、いつでも再表示できます。
-}
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
    *[other] { $restored_quantity ->
        *[other] { $total_quantity ->

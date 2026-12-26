@@ -1001,11 +1001,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
     *[other] { $restored } पहचानी गई इकाइयाँ वापस रखी गईं।
     }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        [one] बदलाव वापस लेने पर पहलुओं समेत यह बदलाव पलट जाएगा। छिपी सूची से इस इकाई को कभी भी फिर दिखा सकते हैं।
-        *[other] बदलाव वापस लेने पर इकाइयाँ अपने पहलुओं समेत लौट आएँगी। इन्हें जब चाहें, छिपी सूची में भी पा सकते हैं।
-    }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
     [one] { $total_quantity ->
         [one] { $total }

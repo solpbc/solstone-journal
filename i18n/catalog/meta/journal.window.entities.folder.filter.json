@@ -1,0 +1,21 @@
+{
+  "description": "Button on a narrow screen that opens the list of entity filters. folder is the filter in use, such as people or hidden.",
+  "context": "Journal window. Button on a narrow screen that opens the list of entity filters. folder is the filter in use, such as people or hidden.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "folder",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "32ead8e1d871e31086c5216510e971341444b32613430d40e26a531f49cec678",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

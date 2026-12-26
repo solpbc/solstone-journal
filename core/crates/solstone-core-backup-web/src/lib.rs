@@ -50,6 +50,7 @@ mod cleanup;
 mod config;
 mod handoff_poll;
 mod keys;
+mod last_counted;
 pub mod maintenance;
 mod measurement;
 mod offload_enable;
@@ -116,6 +117,8 @@ pub struct BackupWebDeps {
     pub verification_submitter: Option<VerificationSubmitter>,
     /// Current fixed-routine admission for this serving lifetime; no submission.
     pub offload_dispatch_probe: Option<OffloadDispatchProbe>,
+    /// Serving a journal that must not be written, so a finished count isn't kept.
+    pub read_only: bool,
     pub(crate) restore_prepare: SharedRestorePrepare,
     pub(crate) init_hosted_choice: init_restore::SharedHostedChoice,
     /// Whether setup's search removed another job's lock from the backup it
@@ -244,6 +247,7 @@ impl BackupWebDeps {
             handoff_poll_lease: Arc::new(AtomicBool::new(false)),
             verification_submitter: None,
             offload_dispatch_probe: None,
+            read_only: false,
             restore_prepare: restore_prepare::new_shared(),
             init_hosted_choice: Default::default(),
             init_lock_cleared: Default::default(),
@@ -302,7 +306,7 @@ pub fn routes_with_deps(deps: BackupWebDeps) -> Router {
         )
         .route(
             "/app/backup/offload/status",
-            get(move || get_offload(offload.clone()))
+            get(move || count_offload(offload.clone()))
                 .layer(solstone_core_convey_http::coalesce::layer()),
         )
         .route(
@@ -407,6 +411,12 @@ fn offload_value(deps: &BackupWebDeps) -> Result<Value, ()> {
         solstone_core_journal_io::whole_journal_restore::begin_target_use_bound(Arc::clone(&root))
             .map_err(|_| ())?;
     let mut value = status::offload(root.canonical_path(), &deps.cache, &deps.operations)?;
+    if !deps.read_only
+        && let Some(counted) =
+            last_counted::LastCounted::from_offload(&value, jiff::Timestamp::now().as_second())
+    {
+        counted.save(root.canonical_path());
+    }
     let support = offload_support::check(deps, &root);
     value["enable_supported"] = Value::Bool(support.is_ok());
     value["prepare_supported"] =
@@ -426,7 +436,7 @@ async fn get_status(deps: BackupWebDeps) -> axum::response::Response {
     .await
 }
 
-async fn get_offload(deps: BackupWebDeps) -> axum::response::Response {
+async fn count_offload(deps: BackupWebDeps) -> axum::response::Response {
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::BackupOffloadStatus,
         move || offload_response(&deps),

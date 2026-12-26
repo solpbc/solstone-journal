@@ -1673,6 +1673,42 @@ module.exports = async function entitiesContractCases(manifestDir) {
     ]);
   });
 
+  await test('on a narrow screen the folders open under one button that names the folder in use', async () => {
+    const p = makePage(env, '/app/entities/');
+    const listeners = [];
+    const narrow = { matches: true, addEventListener: (_type, fn) => listeners.push(fn), removeEventListener() {} };
+    p.window.matchMedia = () => narrow;
+    p.loadScript();
+    p.place();
+    await p.mount();
+    p.startRouter();
+    await settle();
+    const toggle = p.byId('journal-folder-toggle');
+    const filter = p.byId('journal-folder-filter');
+    const open = () => toggle.getAttribute('aria-expanded');
+    const choose = (folder) => p.byId('journal-folders').querySelectorAll('button').find((b) => b.getAttribute('data-folder') === folder).click();
+    assert.strictEqual(open(), 'false');
+    assert.ok(filter.previousElementSibling.classList.contains('journal-list-head'), 'after the search');
+    const everyone = toggle.textContent;
+    toggle.click();
+    assert.strictEqual(open(), 'true');
+    choose('person');
+    await settle();
+    assert.strictEqual(open(), 'false', 'choosing closes them');
+    assert.strictEqual(p.doc.activeElement, toggle, 'and leaves the button');
+    assert.notStrictEqual(toggle.textContent, everyone);
+    // The two tidy folders hide the list, and the button stays.
+    choose('ids');
+    await settle();
+    assert.ok(p.byId('journal-list-panel').hidden && !filter.closest('[hidden]'));
+    choose('');
+    await settle();
+    assert.ok(filter.previousElementSibling.classList.contains('journal-list-head'));
+    narrow.matches = false;
+    listeners.forEach((fn) => fn({ matches: false }));
+    assert.ok(filter.nextElementSibling.classList.contains('journal-browse-main'), 'beside the list on a wide one');
+  });
+
   await test('the list\'s sort is in the address: a change is one entry, and back and a reload restore it', async () => {
     const summaryReads = (page) => page.reads('/app/entities/api/journal/summary').map((c) => new URL(c.url, ORIGIN).searchParams.get('sort'));
     const p = await boot(env);

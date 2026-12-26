@@ -913,10 +913,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
     *[other] นำเอนทิตีกลับมาแล้ว { $restored } รายการ
 }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        *[other] เลิกทำเพื่อย้อนกลับการซ่อนนี้ พร้อม facet คุณยังเลิกซ่อนได้ทุกเมื่อจากรายการที่ซ่อน
-    }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
     *[other] นำกลับมาแล้ว { $restored_quantity ->
         *[other] { $restored }

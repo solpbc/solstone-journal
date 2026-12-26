@@ -1108,13 +1108,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
        *[other] { $restored } entités rétablies.
     }
 
-journal.window.entities.hide.undo.help =
-    { $hidden_quantity ->
-            [one] annuler défait cette action, facettes comprises. tu peux aussi afficher cette entité à nouveau à tout moment, dans les entités masquées.
-            [many] annuler les rétablit, avec leurs facettes. tu peux aussi les retrouver à tout moment dans les entités masquées.
-            *[other] annuler les rétablit, avec leurs facettes. tu peux aussi les retrouver à tout moment dans les entités masquées.
-        }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
         [one] rétablissement de { $restored_quantity ->
             [one] { $restored }

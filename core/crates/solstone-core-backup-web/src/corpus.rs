@@ -1431,6 +1431,7 @@ fn engine_deps(
         handoff_poll_lease: Arc::new(AtomicBool::new(false)),
         verification_submitter: None,
         offload_dispatch_probe: None,
+        read_only: false,
         restore_prepare: crate::restore_prepare::new_shared(),
         init_hosted_choice: Default::default(),
         init_lock_cleared: Default::default(),

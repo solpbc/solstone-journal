@@ -1,0 +1,21 @@
+{
+  "description": "Spoken name of the button dismissing a suggested tile. name is the tile's own name.",
+  "context": "Journal window. Spoken name of the button dismissing a suggested tile. name is the tile's own name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4ce133ef0a2786c8f9460ad693838943164028f4e2ffbbeb3ff54309d9b64eb7",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "When the media sizes shown were counted, while the journal counts them again. counted_at is a date with a time.",
+  "context": "Journal window. When the media sizes shown were counted, while the journal counts them again. counted_at is a date with a time.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "counted_at",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "241c1c7cb7b2312e4de089e7a078bfa3f75b05e332001bb384aa00a5346bac92",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

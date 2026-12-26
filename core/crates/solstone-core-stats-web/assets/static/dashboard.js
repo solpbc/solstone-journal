@@ -690,10 +690,18 @@
   function backlogCounts(stats) {
     const bl = stats.backlog;
     const totals = stats.totals || {};
+    // The verdict's own count: today isn't late while its night is still to come.
+    const judged = (stats.journal_status || {}).pending_days;
+    const pending = bl ? bl.pending_days : totals.backlog_pending_days;
     return {
-      pending: count(bl ? bl.pending_days : totals.backlog_pending_days),
+      pending: count(bl && bl.degraded !== true && awaitingDays(stats).length ? judged : pending),
       stuck: count(bl ? bl.stuck_days : totals.backlog_stuck_days)
     };
+  }
+
+  function awaitingDays(stats) {
+    const days = (stats.journal_status || {}).days_awaiting_their_night;
+    return Array.isArray(days) ? days : [];
   }
 
   function backlogDepth(day) {
@@ -849,7 +857,7 @@
   function backlogList(stats, counts, C) {
     const bl = stats.backlog;
     const days = bl && bl.degraded !== true && Array.isArray(bl.days)
-      ? bl.days.filter(day => catchingUpDay(day, bl))
+      ? bl.days.filter(day => catchingUpDay(day, bl) && !awaitingDays(stats).includes(day.day))
       : [];
     const waiting = waitingLine(stats, counts);
     if (!days.length && !waiting) return null;
@@ -926,9 +934,11 @@
     // under the verdict, instead of leaving the owner to reconcile the two
     // numbers on their own. "waiting to be transcribed" names the specific
     // population (pending_segments), so it reads as a different job from the
-    // items waiting to be read under "processing details" (G2-41).
+    // items waiting to be read under "processing details" (G2-41). It counts
+    // every day, so it can't call today's older while its night is still to come.
     const olderQueued = count((stats.totals || {}).pending_segments);
-    if (bl && bl.degraded !== true && counts.pending === 0 && counts.stuck === 0 && olderQueued > 0) {
+    if (bl && bl.degraded !== true && counts.pending === 0 && counts.stuck === 0 && olderQueued > 0
+      && awaitingDays(stats).length === 0) {
       heroChildren.push(el('p', {className: 'backlog-hero-line backlog-hero-secondary'}, [
         renderCount('journal.window.stats.backlog.older.audio.count', olderQueued)
       ]));
@@ -1062,6 +1072,8 @@
 
     // Combined audio + screen chart data
     const recent = days.slice(-30);
+    // Today is still being written, so a size measured earlier isn't its size.
+    const today = window.JournalClock?.today?.();
     const hoursData = recent.map(day => {
       const dayData = stats.days[day];
       const audioHours = (dayData.transcript_duration || 0) / 3600;
@@ -1070,7 +1082,7 @@
         day: day.slice(4, 6) + '/' + day.slice(6, 8),
         audio: audioHours,
         screen: screenHours,
-        bytes: dayData.day_bytes || 0
+        bytes: day === today ? 0 : dayData.day_bytes || 0
       };
     });
 

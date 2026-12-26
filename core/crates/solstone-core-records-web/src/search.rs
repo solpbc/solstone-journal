@@ -3735,13 +3735,14 @@ mod facet_reader_tests {
         assert_eq!(ready["pending_changes"], 0);
         assert!(ready["indexed"].as_u64().unwrap() >= 1);
 
-        // 4. New unindexed file on disk -> "behind" with pending_changes > 0
+        // 4. A file that has only just arrived is on its way -> still "ready",
+        // with pending_changes > 0. What nothing on disk dates is said at once (5).
         let day2 = root.join("chronicle/20261005/talents");
         std::fs::create_dir_all(&day2).unwrap();
         std::fs::write(day2.join("plan.md"), "# Plan\n\ndockyard follow up\n").unwrap();
-        let behind_pending = body_to_json(status_api(root.to_path_buf(), ENGLISH).await).await;
-        assert_eq!(behind_pending["state"], "behind");
-        assert!(behind_pending["pending_changes"].as_u64().unwrap() >= 1);
+        let arriving = body_to_json(status_api(root.to_path_buf(), ENGLISH).await).await;
+        assert_eq!(arriving["state"], "ready");
+        assert!(arriving["pending_changes"].as_u64().unwrap() >= 1);
 
         // 5. Index 3 days, remove 2 days and run a light scan so mass-disappearance guard
         // retains their rows -> "behind" with pending_changes == 0, retained > 0, guarded == true

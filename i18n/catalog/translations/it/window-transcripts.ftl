@@ -1128,8 +1128,6 @@ journal.window.health.window.explanation.last.seen.from.future = ultimo rilevame
 
 journal.window.health.window.explanation.network.error.loading.log.file = errore di rete nel caricamento del file di registro
 
-journal.window.health.window.explanation.no.finished.search.check.yet = ancora nessun controllo di ricerca terminato
-
 journal.window.health.window.explanation.no.older.history.to.check = nessuna cronologia più vecchia da controllare
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = il diario si sta ancora mettendo in pari con i dati meno recenti

@@ -88,14 +88,17 @@ pub fn not_yet_rule(
     if daily_catchup_finished {
         return None;
     }
-    let first_day = first_day.unwrap_or(local_now.date());
+    overnight_window_ahead(first_day.unwrap_or(local_now.date()), local_now)
+        .then_some(NotYet::FirstNight)
+}
+
+/// Whether the night that writes up `day` can still be running or to come.
+pub(crate) fn overnight_window_ahead(day: Date, local_now: DateTime) -> bool {
     let hour = i8::try_from(OVERNIGHT_WINDOW_END_HOUR).expect("valid window hour");
-    // A first day at the end of the calendar has its window past every time.
-    let ahead = first_day
-        .tomorrow()
+    // A day at the end of the calendar has its window past every time.
+    day.tomorrow()
         .ok()
-        .is_none_or(|next| local_now < next.at(hour, 0, 0, 0));
-    ahead.then_some(NotYet::FirstNight)
+        .is_none_or(|next| local_now < next.at(hour, 0, 0, 0))
 }
 
 /// Read the journal-level facts and apply the rule.
@@ -143,6 +146,7 @@ pub fn not_yet_evaluation_in(not_yet: NotYet, locale: &str) -> BacklogStatusEval
         freshness: SummaryFreshness::Unknown,
         pending_days: 0,
         oldest_pending_day: None,
+        days_awaiting_their_night: Vec::new(),
         unfinished_activities: UnfinishedActivitiesAggregate {
             activities: 0,
             day_count: 0,

@@ -1498,8 +1498,6 @@ journal.window.health.window.explanation.last.seen.from.future = आखिरी
 
 journal.window.health.window.explanation.network.error.loading.log.file = लॉग फ़ाइल लोड करते समय नेटवर्क में त्रुटि हुई
 
-journal.window.health.window.explanation.no.finished.search.check.yet = खोज की कोई जाँच अभी पूरी नहीं हुई
-
 journal.window.health.window.explanation.no.older.history.to.check = जाँच के लिए कोई पुराना इतिहास नहीं
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = पुराने इतिहास का काम अभी पूरा हो रहा है

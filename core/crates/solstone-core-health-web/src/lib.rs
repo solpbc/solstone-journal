@@ -277,17 +277,17 @@ async fn state(root: PathBuf, clock: Clock, locale: &'static str) -> Response {
         let (generated_at, backlog) = backlog::load(&root);
         // One rule with home and stats: before the nightly run's first chance,
         // a summary that doesn't exist yet is calm, not unclear.
-        let not_yet = solstone_core_system_health::summary_not_yet(
-            &root,
-            now.to_zoned_datetime(solstone_core_journal_config::owner_zone(&root))
-                .datetime(),
-        );
+        let owner_local = now
+            .to_zoned_datetime(solstone_core_journal_config::owner_zone(&root))
+            .datetime();
+        let not_yet = solstone_core_system_health::summary_not_yet(&root, owner_local);
         let eval = match not_yet {
             Some(not_yet) => solstone_core_system_health::not_yet_evaluation_in(not_yet, locale),
             None => solstone_core_system_health::evaluate_backlog_status_in(
                 backlog.as_ref(),
                 generated_at.as_deref(),
                 now,
+                owner_local,
                 locale,
             ),
         };

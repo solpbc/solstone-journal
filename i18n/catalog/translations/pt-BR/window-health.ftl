@@ -2189,8 +2189,6 @@ journal.window.health.window.explanation.last.seen.from.future = visto pela últ
 
 journal.window.health.window.explanation.network.error.loading.log.file = erro de rede ao carregar o arquivo de registro
 
-journal.window.health.window.explanation.no.finished.search.check.yet = nenhuma verificação da busca concluída ainda
-
 journal.window.health.window.explanation.no.older.history.to.check = nenhum histórico mais antigo para verificar
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = o histórico mais antigo ainda está sendo posto em dia

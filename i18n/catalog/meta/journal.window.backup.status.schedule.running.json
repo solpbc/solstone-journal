@@ -1,0 +1,16 @@
+{
+  "description": "Schedule line on the backup page, in place of when the next one is due, while a backup is running.",
+  "context": "Journal window. Schedule line on the backup page, in place of when the next one is due, while a backup is running.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e5d9e53b858d51b021f75bfc176fecdef4b33f3e5da45f620d9ae4e84d251793",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

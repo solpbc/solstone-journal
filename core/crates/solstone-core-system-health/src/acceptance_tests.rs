@@ -6,14 +6,15 @@ mod tests {
     use std::fs;
     use std::path::{Path, PathBuf};
 
-    use jiff::{SignedDuration, Timestamp};
+    use jiff::{SignedDuration, Timestamp, civil::date};
     use serde_json::{Map, json};
     use tempfile::TempDir;
 
     use crate::{
         BACKLOG_STATE_COMPLETE, FilesystemHealthLogSource, FilesystemSegmentSource, HealthError,
-        HealthLogSource, SummaryFreshness, aggregate_unfinished_activities, format_summary_age,
-        parse_summary_time, read_backlog_view, select_unfinished_template, summary_freshness,
+        HealthLogSource, SummaryFreshness, aggregate_unfinished_activities,
+        evaluate_backlog_status, format_summary_age, parse_summary_time, read_backlog_view,
+        select_unfinished_template, summary_freshness,
     };
 
     fn configure_daily_work(journal: &Path, enabled: Option<&str>) {
@@ -481,6 +482,46 @@ mod tests {
         assert_eq!(view.errors.len(), 1);
         assert_eq!(view.errors[0].stage, "completed_day_terminals");
         assert!(view.degraded);
+    }
+
+    #[test]
+    fn a_day_is_not_catching_up_before_its_night_is_over() {
+        let now = Timestamp::new(1_800_000_000, 0).unwrap();
+        let generated = solstone_core_time::utc_rfc3339(now);
+        let judge = |days: serde_json::Value, hour| {
+            let count = |state| {
+                let days = days.as_array().unwrap();
+                days.iter().filter(|day| day["state"] == state).count()
+            };
+            let backlog = json!({
+                "pending_days": count("pending"),
+                "stuck_days": count("stuck"),
+                "oldest_pending_day": days[0]["day"],
+                "days": days,
+            });
+            let status = evaluate_backlog_status(
+                backlog.as_object(),
+                Some(&generated),
+                now,
+                date(2026, 12, 26).at(hour, 0, 0, 0),
+            );
+            (status.pending_days, status.oldest_pending_day)
+        };
+        let pending =
+            |day: &str, unread| json!({"day": day, "state": "pending", "not_sensed": unread});
+        let yesterday_and_today = json!([pending("20261225", 0), pending("20261226", 0)]);
+        assert_eq!(judge(yesterday_and_today.clone(), 9), (0, None));
+        assert_eq!(
+            judge(yesterday_and_today, 10),
+            (1, Some("20261225".to_owned()))
+        );
+        let older = json!([pending("20261224", 0), pending("20261226", 0)]);
+        assert_eq!(judge(older, 9), (1, Some("20261224".to_owned())));
+        // Recordings left unread past their usual wait count on the day itself.
+        let unread = json!([pending("20261226", 2)]);
+        assert_eq!(judge(unread, 12), (1, Some("20261226".to_owned())));
+        let stuck = json!([{"day": "20261226", "state": "stuck", "not_sensed": 0}]);
+        assert_eq!(judge(stuck, 12), (0, Some("20261226".to_owned())));
     }
 
     #[test]

@@ -1265,11 +1265,6 @@ journal.window.entities.hide.undo.done =
        *[other] 개체 { $restored }개를 되돌려 놓았습니다.
     }
 
-journal.window.entities.hide.undo.help =
-    { $hidden_quantity ->
-       *[other] 실행 취소하면 패싯까지 포함해 되돌려 놓습니다. 숨긴 항목에서 언제든 숨김을 해제할 수도 있습니다.
-    }
-
 journal.window.entities.hide.undo.partial =
     { $failed_quantity ->
        *[other]

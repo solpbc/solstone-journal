@@ -257,7 +257,7 @@ async fn stats_data(
         let not_yet = solstone_core_system_health::summary_not_yet(&root, owner_local);
         let eval = match not_yet {
             Some(not_yet) => solstone_core_system_health::not_yet_evaluation_in(not_yet, locale),
-            None => solstone_core_system_health::evaluate_backlog_status_in(bl_obj, gen_at, utc_now, locale),
+            None => solstone_core_system_health::evaluate_backlog_status_in(bl_obj, gen_at, utc_now, owner_local, locale),
         };
         let uses_own_api_key = solstone_core_journal_config::read_journal_config(&root)
             .ok()
@@ -291,6 +291,11 @@ async fn stats_data(
                     },
                 }),
             );
+        }
+
+        if !eval.days_awaiting_their_night.is_empty() {
+            response["stats"]["journal_status"]["days_awaiting_their_night"] =
+                json!(eval.days_awaiting_their_night);
         }
 
         // A stuck day reads the same reason here as on /app/health: one mapping,

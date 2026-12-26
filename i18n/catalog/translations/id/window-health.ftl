@@ -1992,8 +1992,6 @@ journal.window.health.window.explanation.last.seen.from.future = terakhir terlih
 
 journal.window.health.window.explanation.network.error.loading.log.file = kesalahan jaringan saat memuat file log
 
-journal.window.health.window.explanation.no.finished.search.check.yet = belum ada pemeriksaan pencarian yang selesai
-
 journal.window.health.window.explanation.no.older.history.to.check = tidak ada riwayat lama untuk diperiksa
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = riwayat lama masih mengejar ketertinggalan

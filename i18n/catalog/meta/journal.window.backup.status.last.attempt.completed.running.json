@@ -1,0 +1,21 @@
+{
+  "description": "Backup status with the date of the latest completed attempt, while another backup is running.",
+  "context": "Journal window. Backup status with the date of the latest completed attempt, while another backup is running.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "completed_at",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8939a571fc75f58bafefd8ac1e4bc5e50dd933fc305ad487ee109c0a51f8341a",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

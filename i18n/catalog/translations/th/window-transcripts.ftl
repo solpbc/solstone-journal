@@ -1348,8 +1348,6 @@ journal.window.health.window.explanation.last.seen.from.future = เวลาท
 
 journal.window.health.window.explanation.network.error.loading.log.file = เกิดข้อผิดพลาดของเครือข่ายขณะโหลดไฟล์บันทึกระบบ
 
-journal.window.health.window.explanation.no.finished.search.check.yet = ยังตรวจสอบการค้นหาไม่เสร็จเลย
-
 journal.window.health.window.explanation.no.older.history.to.check = ไม่มีประวัติเก่าให้ตรวจสอบ
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = ระบบยังประมวลผลประวัติเก่าให้ทันอยู่

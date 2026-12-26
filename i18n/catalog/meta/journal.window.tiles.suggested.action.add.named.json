@@ -1,0 +1,21 @@
+{
+  "description": "Spoken name of the button approving a suggested tile. name is the tile's own name.",
+  "context": "Journal window. Spoken name of the button approving a suggested tile. name is the tile's own name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "896e842b3266cb11161c5871af911a6023215fb6f6e40b3a765d754d34cfe6d5",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

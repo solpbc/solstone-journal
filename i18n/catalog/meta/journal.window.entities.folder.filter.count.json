@@ -1,0 +1,25 @@
+{
+  "description": "Button on a narrow screen that opens the list of entity filters. folder is the filter in use, such as people or hidden; count is how many entities it holds.",
+  "context": "Journal window. Button on a narrow screen that opens the list of entity filters. folder is the filter in use, such as people or hidden; count is how many entities it holds.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "folder",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ec9c30d2d3325749b004b0dbf91b3de282746478b3958973f263f80087037533",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

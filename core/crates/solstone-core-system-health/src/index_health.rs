@@ -11,6 +11,7 @@ use solstone_core_window_catalog::{ENGLISH, text};
 
 use std::path::Path;
 use std::sync::{Arc, LazyLock};
+use std::time::{Duration, SystemTime};
 
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
@@ -189,7 +190,15 @@ fn status_is_keepable(status: &IndexStatus) -> bool {
             || status.indexed >= MIN_KEPT_MEASUREMENT_ENTRIES)
 }
 
-static MEASUREMENTS: LazyLock<KeptReadings<IndexStatus>> = LazyLock::new(KeptReadings::default);
+/// A measurement, and whether something it found had waited long enough to tell
+/// the owner about. That is settled when the journal is measured: a kept
+/// measurement can be minutes old, and what it found is often indexed since.
+struct Measured {
+    status: IndexStatus,
+    change_waited: bool,
+}
+
+static MEASUREMENTS: LazyLock<KeptReadings<Measured>> = LazyLock::new(KeptReadings::default);
 
 /// The index status for a surface that is read often. Measuring walks the whole
 /// journal, which is expensive at hundreds of thousands of files.
@@ -197,22 +206,99 @@ fn recent_status(
     journal: &Path,
     reader: Reader,
     inspect: impl FnOnce(&Path) -> Result<IndexStatus, StoreError> + Send + 'static,
-) -> Result<Arc<IndexStatus>, StoreError> {
+) -> Result<Arc<Measured>, StoreError> {
     MEASUREMENTS.recent(journal, reader, |journal| {
         let status = inspect(journal)?;
         Ok(Reading {
             keepable: status_is_keepable(&status),
-            value: status,
+            value: Measured {
+                change_waited: change_waited(journal, &status, SystemTime::now()),
+                status,
+            },
         })
     })
+}
+
+/// How long a change waits for search before a page says so. A journal that is
+/// taking things in always has one or two on the way.
+const WORTH_SAYING_AFTER: Duration = Duration::from_secs(600);
+
+/// Whether something the index has yet to take in happened that long ago. The
+/// next scan settles neither a row only a full rescan removes nor an unfinished
+/// classification, so those always count.
+fn change_waited(journal: &Path, status: &IndexStatus, now: SystemTime) -> bool {
+    let arrivals = status.stale.iter().chain(&status.missing);
+    !status.retained.is_empty()
+        || status.classification == ClassificationProgress::Incomplete
+        || arrivals
+            .filter_map(|rel| arrived_at(journal, rel))
+            .chain(
+                status
+                    .orphaned
+                    .iter()
+                    .filter_map(|rel| left_at(journal, rel)),
+            )
+            .any(|changed| {
+                now.duration_since(changed)
+                    .is_ok_and(|waited| waited >= WORTH_SAYING_AFTER)
+            })
+}
+
+/// When a file the index names was last written here. A copy can keep the date
+/// of its original, so one newer on this disk than its own date counts from then.
+fn arrived_at(journal: &Path, rel: &str) -> Option<SystemTime> {
+    let metadata = std::fs::metadata(journal.join("chronicle").join(rel))
+        .or_else(|_| std::fs::metadata(journal.join(rel)))
+        .ok()?;
+    let modified = metadata.modified().ok()?;
+    Some(
+        metadata
+            .created()
+            .map_or(modified, |created| created.max(modified)),
+    )
+}
+
+/// The latest a file the index still names can have gone away: when its folder,
+/// or the nearest one left, last changed.
+fn left_at(journal: &Path, rel: &str) -> Option<SystemTime> {
+    let chronicle = journal.join("chronicle");
+    let day = Path::new(rel).components().next()?;
+    let base = if chronicle.join(day).exists() {
+        chronicle
+    } else {
+        journal.to_path_buf()
+    };
+    base.join(rel)
+        .ancestors()
+        .skip(1)
+        .find_map(|folder| std::fs::metadata(folder).ok()?.modified().ok())
+}
+
+/// A change still on its way isn't news on a page: search reads as up to date
+/// until something has waited [`WORTH_SAYING_AFTER`]. The counts stay as measured.
+fn without_routine_changes(
+    mut health: IndexHealth,
+    change_waited: bool,
+    locale: &str,
+) -> IndexHealth {
+    let queue_waited = health
+        .oldest_queued_age_ms
+        .is_some_and(|age| Duration::from_millis(age) >= WORTH_SAYING_AFTER);
+    if health.state == IndexHealthState::Behind
+        && !(change_waited || queue_waited || health.check_overdue)
+    {
+        health.state = IndexHealthState::Ok;
+        health.text = text(locale, INDEX_TEXT_OK);
+    }
+    health
 }
 
 /// A fresh search verdict. Only a failed publication on a still-outstanding
 /// path can add an issue beyond the measured status and work list. Healthy
 /// journals need no publication history for this check.
 pub fn search_index_failing(journal: &Path, now: Timestamp) -> bool {
-    let status = inspect_index(journal).map(Arc::new);
-    search_problem(journal, now, ENGLISH, status).is_some()
+    let status = inspect_index(journal);
+    search_problem(journal, now, ENGLISH, status.as_ref()).is_some()
 }
 
 /// The last search problem to show on the dashboard, in its requested locale,
@@ -220,7 +306,8 @@ pub fn search_index_failing(journal: &Path, now: Timestamp) -> bool {
 /// kept measurement, so the two surfaces walk an expensive journal once
 /// between them, not once each.
 pub fn dashboard_search_problem(journal: &Path, now: Timestamp, locale: &str) -> Option<String> {
-    let status = recent_status(journal, Reader::Worker, inspect_index);
+    let measured = recent_status(journal, Reader::Worker, inspect_index);
+    let status = measured.as_ref().map(|measured| &measured.status);
     search_problem(journal, now, locale, status)
 }
 
@@ -228,7 +315,7 @@ fn search_problem(
     journal: &Path,
     now: Timestamp,
     locale: &str,
-    status: Result<Arc<IndexStatus>, StoreError>,
+    status: Result<&IndexStatus, &StoreError>,
 ) -> Option<String> {
     let status = match status {
         Ok(status) => status,
@@ -239,7 +326,7 @@ fn search_problem(
     };
     let health = with_work_list(
         journal,
-        index_health_from_outcomes(&status, &[], locale),
+        index_health_from_outcomes(status, &[], locale),
         locale,
     );
     if health.state == IndexHealthState::Failing {
@@ -249,7 +336,7 @@ fn search_problem(
         return None;
     }
     let observations = read_indexing_observations(journal, now);
-    let health = evaluate_index_health_of_in(journal, &status, &observations, locale);
+    let health = evaluate_index_health_of_in(journal, status, &observations, locale);
     (health.state == IndexHealthState::Failing).then_some(health.text)
 }
 
@@ -257,7 +344,8 @@ fn search_problem(
 /// whose measurement is cheap is measured every time. One that is expensive
 /// (hundreds of thousands of files) serves its last measurement while one
 /// background walk refreshes it, so a page load waits on a whole-journal walk
-/// at most once, on the first read. Doctor and the CLI measure fresh.
+/// at most once, on the first read. A change that is only on its way reads as up
+/// to date here. Doctor and the CLI measure fresh and report every change.
 pub fn evaluate_index_health_recent(
     journal: &Path,
     observations: &IndexingObservations,
@@ -271,7 +359,12 @@ pub fn evaluate_index_health_recent_in(
     locale: &str,
 ) -> IndexHealth {
     match recent_status(journal, Reader::Page, inspect_index) {
-        Ok(status) => evaluate_index_health_of_in(journal, &status, observations, locale),
+        Ok(measured) => {
+            let health = index_health_from(&measured.status, observations, locale);
+            let health = with_queued_work(journal, health, locale);
+            let health = without_routine_changes(health, measured.change_waited, locale);
+            with_repeated_rebuild(journal, health, locale)
+        }
         Err(error) => {
             log::warn!("search index status unavailable: {error}");
             with_work_list(journal, unmeasured(locale), locale)
@@ -469,7 +562,11 @@ fn index_health_from_outcomes(
     }
 }
 
-fn with_work_list(journal: &Path, mut health: IndexHealth, locale: &str) -> IndexHealth {
+fn with_work_list(journal: &Path, health: IndexHealth, locale: &str) -> IndexHealth {
+    with_repeated_rebuild(journal, with_queued_work(journal, health, locale), locale)
+}
+
+fn with_queued_work(journal: &Path, mut health: IndexHealth, locale: &str) -> IndexHealth {
     match solstone_core_indexer_store::todo::inspect(journal) {
         Ok(todo) => {
             // Queued connections refreshes are not search work: search can be
@@ -570,6 +667,10 @@ fn with_work_list(journal: &Path, mut health: IndexHealth, locale: &str) -> Inde
         health.state = IndexHealthState::Behind;
         health.text = text(locale, INDEX_TEXT_CHECK_OVERDUE);
     }
+    health
+}
+
+fn with_repeated_rebuild(journal: &Path, mut health: IndexHealth, locale: &str) -> IndexHealth {
     if solstone_core_indexer_store::recovery::rebuilt_more_than_once_this_week(journal) {
         health.text = format!(
             "{} {}",
@@ -850,6 +951,57 @@ mod tests {
         assert_eq!(
             with_work_list(journal.path(), unreadable, ENGLISH).failure,
             Some(IndexFailure::Unreadable)
+        );
+    }
+
+    /// A page is quiet about a change that has only just arrived, and says so once
+    /// it has waited, by its own date or in the queue. Diagnostics report both.
+    #[test]
+    fn a_page_reports_a_change_only_once_it_has_waited() {
+        let journal = tempfile::tempdir().unwrap();
+        let talents = journal.path().join("chronicle/20260101/talents");
+        std::fs::create_dir_all(&talents).unwrap();
+        std::fs::write(talents.join("flow.md"), "# Flow\n\none").unwrap();
+        solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+        std::fs::write(talents.join("plan.md"), "# Plan\n\ntwo").unwrap();
+
+        let page = || evaluate_index_health_recent(journal.path(), &observations(&[]));
+        assert_eq!((page().state, page().pending), (IndexHealthState::Ok, 1));
+        assert_eq!(page().text, text(ENGLISH, INDEX_TEXT_OK));
+        assert_eq!(
+            evaluate_index_health(journal.path(), Timestamp::now()).state,
+            IndexHealthState::Behind
+        );
+
+        // The rule is read at the time of the measurement, not of the page.
+        let status = inspect_index(journal.path()).unwrap();
+        let later = |by| change_waited(journal.path(), &status, SystemTime::now() + by);
+        assert!(!later(WORTH_SAYING_AFTER / 2));
+        assert!(later(WORTH_SAYING_AFTER * 2));
+
+        // What only a full rescan settles isn't hidden by a file that just came.
+        let mut kept = inspect_index(journal.path()).unwrap();
+        kept.retained = set(&["20250101/talents/gone.md"]);
+        assert!(change_waited(journal.path(), &kept, SystemTime::now()));
+
+        solstone_core_indexer_store::scan::scan_journal(journal.path(), false).unwrap();
+        std::fs::remove_file(talents.join("plan.md")).unwrap();
+        assert_eq!((page().state, page().orphaned), (IndexHealthState::Ok, 1));
+        let gone = inspect_index(journal.path()).unwrap();
+        let later = |by| change_waited(journal.path(), &gone, SystemTime::now() + by);
+        assert!(!later(WORTH_SAYING_AFTER / 2));
+        assert!(later(WORTH_SAYING_AFTER * 2));
+
+        solstone_core_indexer_store::scan::scan_journal(journal.path(), false).unwrap();
+        solstone_core_indexer_store::todo::enqueue_path(journal.path(), &talents.join("flow.md"))
+            .unwrap();
+        assert_eq!((page().state, page().queued), (IndexHealthState::Ok, 1));
+        let mut waited = evaluate_index_health(journal.path(), Timestamp::now());
+        assert_eq!(waited.state, IndexHealthState::Behind);
+        waited.oldest_queued_age_ms = Some(WORTH_SAYING_AFTER.as_millis() as u64);
+        assert_eq!(
+            without_routine_changes(waited, false, ENGLISH).state,
+            IndexHealthState::Behind
         );
     }
 
@@ -1320,9 +1472,9 @@ mod tests {
         .unwrap();
         assert!(started.elapsed() >= EXPENSIVE_READING);
         assert!(
-            measured.discovered >= 64,
+            measured.status.discovered >= 64,
             "fixture must exercise the real entry floor, got {}",
-            measured.discovered
+            measured.status.discovered
         );
         assert!(MEASUREMENTS.kept(large.path()).is_some());
 
@@ -1330,7 +1482,11 @@ mod tests {
         let shrunk = tempfile::tempdir().unwrap();
         let mut status = inspect_index(shrunk.path()).unwrap();
         status.discovered = 70;
-        MEASUREMENTS.keep(shrunk.path(), status, REUSE_FOR * 4);
+        let kept = Measured {
+            status,
+            change_waited: false,
+        };
+        MEASUREMENTS.keep(shrunk.path(), kept, REUSE_FOR * 4);
         let crossed_threshold = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let crossed_in_refresh = Arc::clone(&crossed_threshold);
         let served = recent_status(shrunk.path(), Reader::Page, move |journal| {
@@ -1345,7 +1501,7 @@ mod tests {
             Ok(status)
         })
         .unwrap();
-        assert_eq!(served.discovered, 70);
+        assert_eq!(served.status.discovered, 70);
         let waiting = Instant::now();
         while MEASUREMENTS.kept(shrunk.path()).is_some() {
             assert!(

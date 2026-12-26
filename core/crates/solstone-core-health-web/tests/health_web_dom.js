@@ -582,10 +582,12 @@ test('the last search check lists only what it changed', () => {
     vm.runInContext('renderBacklogState({}, searchIndex);', context);
     return searchLine.textContent;
   };
-  const quiet = draw({ last_finished_check_at_ms: Date.now() - 60000 });
+  // A check on time isn't news; one that's overdue is, with what it last did.
+  assert.strictEqual(draw({ last_finished_check_at_ms: Date.now() - 60000, check_indexed: 1 }), 'search status.');
+  const quiet = draw({ check_overdue: true, last_finished_check_at_ms: Date.now() - 60000 });
   assert.ok(quiet.includes(render('journal.window.health.search.checked.recent')), quiet);
   assert.ok(!quiet.includes(counted('checked.updated', 0)) && !quiet.includes(counted('checked.removed', 0)), quiet);
-  const busy = draw({ last_finished_check_at_ms: Date.now() - 2.5 * 3600000, check_indexed: 1, check_removed: 4 });
+  const busy = draw({ check_overdue: true, last_finished_check_at_ms: Date.now() - 2.5 * 3600000, check_indexed: 1, check_removed: 4 });
   for (const part of [counted('checked.elapsed', 2), counted('checked.updated', 1), counted('checked.removed', 4)]) {
     assert.ok(busy.includes(part), `${part} in ${busy}`);
   }
@@ -3899,11 +3901,11 @@ test('verdict link leads to the waiting work, chosen when clicked, and never scr
   assert.strictEqual(env.list.open, false);
   assert.strictEqual(env.section.scrolledIntoView, false);
 
-  // One pending day follows the same rule.
+  // One pending day is a link to that day, and held work still comes first.
   env.context.data = { verdict: '1 day is still catching up.', oldest_pending_day: '20261129', pending_days: 1 };
   vm.runInContext('renderBacklogVerdict(verdictLine, data, 0)', env.context);
   const single = env.verdictLine.querySelector('a');
-  assert.strictEqual(single.getAttribute('href'), '#processingHolds');
+  assert.strictEqual(single.getAttribute('href'), '/app/thinking/#runs/20261129');
   env.click(single);
   assert.strictEqual(env.list.open, true);
 });
@@ -4966,7 +4968,7 @@ test('held work summary counts queued holds apart from set-aside work and verdic
   env.render();
   assert.strictEqual(summaryEl.textContent, total('all', 3), 'the aggregate alone, without double counting');
 
-  // Single pending day with no hold for that day and no queued hold -> jumps to #workProgress.
+  // Single pending day with no hold for that day and no queued hold -> its own link, to that day.
   env.context.state.heldWorkSnapshot = null;
   env.context.state.work.inventory.holds = [
     { day: '20261110', reason: 'thinking_unavailable', count: 2 },
@@ -4976,8 +4978,10 @@ test('held work summary counts queued holds apart from set-aside work and verdic
   vm.runInContext('renderBacklogVerdict(verdictLine, data, 0)', env.context);
   env.progress.scrolledIntoView = false;
   env.list.open = false;
-  env.click(env.verdictLine.querySelector('a'));
-  assert.strictEqual(env.progress.scrolledIntoView, true, 'single non-held pending day scrolls to workProgress');
+  const toDay = env.verdictLine.querySelector('a');
+  env.click(toDay);
+  assert.strictEqual(toDay.getAttribute('href'), '/app/thinking/#runs/20261219');
+  assert.strictEqual(env.progress.scrolledIntoView, false, 'the link is left to open the day');
   assert.strictEqual(env.list.open, false);
 
   // Multi-day backlog where a different pending day (or backfill_consolidation_failed) is held -> opens #processingHolds.
@@ -6276,6 +6280,28 @@ test('a link lost for a moment keeps what live updates drew, and none of it read
   assert.strictEqual(page.glance(), 'HEALTH_GLANCE_CATCHING_UP');
 });
 
+test('a backup still running after the link comes back is said again', async () => {
+  const page = await openHealth({ [BACKUP_READ]: okBackup() });
+  let last = null;
+  page.context.window.appEvents.latestStatus = (tract) => (tract === 'supervisor' ? last : null);
+  const runs = async () => {
+    last = { event: 'status', services: [{ name: 'cortex' }], queues: {}, tasks: [{ name: 'maintenance:backup:run' }] };
+    page.say('supervisor', last);
+    await settled();
+  };
+  const summary = () => page.el('[data-backup-summary]').textContent;
+  const idle = summary();
+  await runs();
+  const running = summary();
+  assert.notStrictEqual(running, idle);
+  last = null;
+  await page.link(false);
+  await page.link(true);
+  assert.strictEqual(summary(), idle, 'nothing has said so since');
+  await runs();
+  assert.strictEqual(summary(), running);
+});
+
 test('what is not heard again soon after the link is back goes away', async () => {
   const page = await openHealth({ [BACKUP_READ]: okBackup() });
   sayRunning(page);
@@ -6457,6 +6483,8 @@ const integrityFailed = context => messageOf(context, 'journal.window.health.int
 const startOf = (context, segment, seconds) => context.window.JournalI18n.dateInSentence(
   context.window.JournalFormat.segmentTimeOfDay(segment, { seconds }));
 const originalNamed = (context, file) => `${file} (day-20261120 · ${startOf(context, '090000_60')})`;
+// What each card says it is about, wherever its lines may break.
+const contextLines = (within) => within.querySelectorAll('.integrity-finding-context').map(el => el.textContent.replaceAll('\u00a0', ' '));
 const notDamaged = (file, id = '.unlisted') => context => messageOf(context,
   `journal.window.health.integrity.finding.trash.original.not.damaged${id}`, [['file', originalNamed(context, file)]]);
 
@@ -7153,7 +7181,7 @@ test('a damaged original has the same name on its card, in the question and in t
   const cards = (findings) => {
     env.context.r = { state: 'needs_attention', checked_at_ms: 1000 + findings.length, findings, older_missing_originals: [] };
     vm.runInContext('renderIntegrityCard(r, null);', env.context);
-    return env.findings.querySelectorAll('.integrity-finding-context').map(el => el.textContent);
+    return contextLines(env.findings);
   };
   const card = (segment, seconds, file = 'original.pdf') => `day-20261120 · ${startOf(env.context, segment, seconds)} · ${file}`;
   assert.deepStrictEqual(cards([at('090000_0'), at('090500_0')]), [card('090000_0'), card('090500_0')]);
@@ -7183,7 +7211,7 @@ test('a damaged original has the same name on its card, in the question and in t
   assert.ok(change.asked[0].includes(said('confirm.body')), change.asked[0]);
   assert.strictEqual(change.said(), said('not.damaged.unlisted'));
   // The one that is left doesn't take the name of the one that went.
-  assert.deepStrictEqual(change.doc.querySelectorAll('.integrity-finding-context').map(el => el.textContent),
+  assert.deepStrictEqual(contextLines(change.doc),
     [card('090000_0', true), card('090002_0', false, 'original.docx')]);
 });
 

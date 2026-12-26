@@ -77,7 +77,7 @@ async fn enabling_submits_after_write_reservation_and_preserves_observations() {
     }));
     let before = config_at(dir.path());
     assert_eq!(
-        crate::get_offload(deps.clone()).await.status(),
+        crate::count_offload(deps.clone()).await.status(),
         StatusCode::OK
     );
     assert_eq!(

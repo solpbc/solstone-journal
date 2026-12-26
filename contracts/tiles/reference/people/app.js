@@ -7,7 +7,7 @@ start(['speakers', 'transcriptLines'], async (root, api, to) => {
   const from = to.slice(0, 8) + '01';
   const counts = await pages(api, 'speakers', { from, to });
   const people = counts.items.filter((p) => p.id !== 'owner').sort((a, b) => b.lines - a.lines);
-  header(root, range(from, to), 'transcript lines');
+  header(root, range(from, to), 'lines spoken');
   if (counts.partial) status(root, 'some counts may be incomplete');
   if (!people.length) {
     if (!counts.partial) status(root, 'no other speakers this month');
@@ -31,13 +31,13 @@ start(['speakers', 'transcriptLines'], async (root, api, to) => {
       button(
         detail,
         p.latest_open_handle && !counts.partial
-          ? 'open latest transcript in the app'
-          : 'open a transcript in the app',
+          ? 'open latest memory in the app'
+          : 'open a memory in the app',
         async () => {
           try {
             await api.openRecord(handle);
           } catch {
-            note.textContent = "couldn't open this transcript";
+            note.textContent = "couldn't open this memory";
           }
         },
         'action',

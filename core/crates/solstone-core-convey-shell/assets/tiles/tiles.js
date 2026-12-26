@@ -1083,6 +1083,7 @@
           variant: 'is-primary is-compact is-grow',
           label: t('journal.window.tiles.suggested.action.add'),
           key: 'journal.window.tiles.suggested.action.add',
+          ariaLabel: t('journal.window.tiles.suggested.action.add.named', [['name', pkg.name]]),
           dataAttr: { 'data-action': 'approve', [idAttr]: id },
           disabled: busy,
           onClick: () => chooseSuggestion(tile, isOffer, 'add', false),
@@ -1091,6 +1092,7 @@
           variant: 'is-compact',
           label: t('journal.window.tiles.suggested.action.add.pin'),
           key: 'journal.window.tiles.suggested.action.add.pin',
+          ariaLabel: t('journal.window.tiles.suggested.action.add.pin.named', [['name', pkg.name]]),
           dataAttr: { 'data-action': 'approve-pin', [idAttr]: id },
           disabled: busy,
           onClick: () => chooseSuggestion(tile, isOffer, 'add', true),
@@ -1099,6 +1101,7 @@
           variant: 'is-quiet is-compact',
           label: t('journal.window.tiles.suggested.action.dismiss'),
           key: 'journal.window.tiles.suggested.action.dismiss',
+          ariaLabel: t('journal.window.tiles.suggested.action.dismiss.named', [['name', pkg.name]]),
           dataAttr: { 'data-action': 'dismiss-suggested', [idAttr]: id },
           disabled: busy,
           onClick: () => chooseSuggestion(tile, isOffer, 'dismiss'),
@@ -1621,9 +1624,14 @@
               if (typeof fileInput.click === 'function') fileInput.click();
             },
           }));
+          if (!m.file) {
+            const dropEl = el(doc, 'p', 'tiles-dropzone-hint tiles-dropzone-drop', t('journal.window.tiles.add.file.drop'));
+            dropEl.setAttribute('data-i18n-key', 'journal.window.tiles.add.file.drop');
+            drop.appendChild(dropEl);
+          }
           const hintKey = m.file
             ? 'journal.window.tiles.add.file.selected'
-            : 'journal.window.tiles.add.file.drop';
+            : 'journal.window.tiles.add.file.limits';
           const hintText = m.file
             ? t(hintKey, [['filename', String(m.file.name || '')], ['size', formatBytes(m.file.size)]])
             : t(hintKey);

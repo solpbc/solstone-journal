@@ -13,6 +13,7 @@ use solstone_core_offload::status::build_checked_offload_status;
 
 use crate::{
     config,
+    last_counted::LastCounted,
     measurement::{self, SharedMeasurementCache},
     operation::{Operation, SharedOperationSlot, Standing},
 };
@@ -151,15 +152,19 @@ pub(crate) fn status_with_operation(
     let revocation_pending = pending_val
         .and_then(solstone_core_backup::PendingKeyRevocation::parse)
         .is_some();
-    Ok(with_cleanup_admission(json!({
+    let mut status = with_cleanup_admission(json!({
         "success": true, "enabled": backup.get("enabled").cloned().unwrap_or(Value::Null), "paused_at": solstone_core_backup::backup_paused_at(&backup).map_or(Value::Null, Value::from), "mode": backup.get("mode").cloned().unwrap_or(Value::Null),
         "destination": {"repository": destination.and_then(|d| d.get("repository")).cloned().unwrap_or(Value::Null), "backend": destination.and_then(|d| d.get("backend")).cloned().unwrap_or(Value::Null), "credentials_set": destination.and_then(|d| d.get("credentials")).is_some_and(|value| value.as_object().is_some_and(|value| !value.is_empty()))},
         "daily_key_set": backup.get("daily_key").is_some_and(|value| !value.is_null()), "recovery_key_set": backup.get("recovery_key").is_some_and(|value| !value.is_null()), "recovery_key_confirmed": backup.get("confirmed_recovery_key").and_then(Value::as_bool).unwrap_or(false),
         "recovery_key_revocation_pending": revocation_pending, "recovery_key_revocation_unresolved": revocation_unresolved,
         "retention": backup.get("retention").cloned().unwrap_or(Value::Null), "offload": backup.get("offload").cloned().unwrap_or(Value::Null), "schedule": schedule(root), "checks_scheduled": scheduled.checks,
         "answer": answer.summary, "next": next, "last_backup": attempt, "last_success_current_setup": success_matches_setup,
-        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": check_shown(&backup, in_use.storage.as_deref()), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "set_aside": set_aside(root), "hosted": hosted, "offer_hosted_reconnect": offer_hosted_reconnect, "operation": operation_value(root, operation)
-    })))
+        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": check_shown(&backup, in_use.storage.as_deref()), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "set_aside": set_aside(root), "hosted": hosted, "offer_hosted_reconnect": offer_hosted_reconnect, "operation": operation_value(root, operation),
+    }));
+    if let Some(last) = LastCounted::load(root, jiff::Timestamp::now().as_second()) {
+        status["media_last_counted"] = json!(last);
+    }
+    Ok(status)
 }
 
 /// Home's small read-only observation: what backup is doing now, then what is

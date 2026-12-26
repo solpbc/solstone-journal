@@ -1003,11 +1003,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
    *[other] { $restored } ఎంటిటీలు తిరిగి పెట్టబడ్డాయి.
 }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        [one] అన్‌డూ చేస్తే ఈ మార్పు రద్దవుతుంది, ఫాసెట్‌లతో సహా. దాచిన వాటి జాబితాలో ఈ ఎంటిటీని ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
-        *[other] అన్‌డూ చేస్తే ఎంటిటీలు మళ్ళీ కనిపిస్తాయి, ఫాసెట్‌లతో సహా. మీకు కావాల్సినప్పుడు అవి దాచిన వాటి జాబితాలో కూడా ఉంటాయి.
-    }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
         [one] { $total_quantity ->
         [one] { $total }

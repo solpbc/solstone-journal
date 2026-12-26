@@ -1348,8 +1348,6 @@ journal.window.health.window.explanation.last.seen.from.future = 上次上报时
 
 journal.window.health.window.explanation.network.error.loading.log.file = 加载日志文件时发生网络错误
 
-journal.window.health.window.explanation.no.finished.search.check.yet = 还没有完成过搜索检查
-
 journal.window.health.window.explanation.no.older.history.to.check = 没有更早的历史需要检查
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = 较早日期的内容还在补处理

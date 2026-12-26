@@ -142,6 +142,13 @@
     return window.JournalI18n.render('journal.window.backup.status.copy.setup', [['state', state]]);
   }
 
+  // Whether a scheduled or asked-for backup is running now. A run is recorded
+  // only when it ends, so this is from the live status the page already hears.
+  function running() {
+    const tasks = window.appEvents?.latestStatus?.('supervisor')?.tasks;
+    return Array.isArray(tasks) && tasks.some(task => task?.name === 'maintenance:backup:run');
+  }
+
   // When the next backup is due, or was due if none has finished since. Null when
   // the schedule gives no time, when its time is one the recorded attempt already
   // met, and while other backup work is running.
@@ -157,6 +164,7 @@
   function scheduleNote(snapshot) {
     if (!snapshot.enabled || Number.isInteger(snapshot.paused_at)) return '';
     if (select(snapshot).saysNext) return '';
+    if (running()) return window.JournalI18n.render('journal.window.backup.status.schedule.running');
     const next = nextBackup(snapshot);
     if (next) return window.JournalI18n.render('journal.window.backup.status.schedule.next.due', next);
     const enabled = snapshot.schedule?.enabled;
@@ -187,12 +195,13 @@
         : 'journal.window.backup.status.window.explanation.you.paused.backup.the.date.isn';
       args = paused ? [['paused_at', paused]] : undefined;
     } else if (snapshot.answer === 'working' && date(attempt?.time)) {
-      const next = nextBackup(snapshot);
+      const runs = running();
+      const next = runs ? null : nextBackup(snapshot);
       tone = 'neutral';
-      message = `journal.window.backup.status.last.attempt.completed.${next ? 'next.due' : 'date'}`;
+      message = `journal.window.backup.status.last.attempt.completed.${runs ? 'running' : next ? 'next.due' : 'date'}`;
       args = [['completed_at', date(attempt.time)], ...(next ?? [])];
       saysFinished = true;
-      saysNext = Boolean(next);
+      saysNext = runs || Boolean(next);
     } else if (!message) {
       [message, tone] = answers.never_ran;
     }
@@ -473,6 +482,7 @@
     lastSuccessfulCopy,
     copySetupNote,
     scheduleNote,
+    running,
     resultText,
     verificationSubsetLine,
     errorReasons: BACKUP_ERROR_REASONS,

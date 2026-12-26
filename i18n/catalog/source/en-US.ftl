@@ -1208,6 +1208,8 @@ journal.window.backup.status.last.attempt.completed.next.due = { $state ->
    *[ahead] your last backup finished { $completed_at }. the next one is due { $due_at }.
     }
 
+journal.window.backup.status.last.attempt.completed.running = your last backup finished { $completed_at }. one is running now.
+
 journal.window.backup.status.paused.label.date = paused by you, { $paused_at }
 
 journal.window.backup.status.paused.on.date = you paused backup on { $paused_at }.
@@ -1419,11 +1421,11 @@ journal.window.chrome.report.default.subject = dashboard error
 
 journal.window.chrome.report.error.code.label = error code
 
-journal.window.chrome.report.privacy.note = nothing leaves this journal until you send the form on the support website.
+journal.window.chrome.report.privacy.note = you'll describe the problem on the support website. nothing leaves this journal until you send the form there.
 
 journal.window.chrome.report.recent.label = recent error lines
 
-journal.window.chrome.report.route.label = route
+journal.window.chrome.report.route.label = page
 
 journal.window.chrome.report.title = review this report
 
@@ -1823,11 +1825,6 @@ journal.window.entities.hide.selection.progress = { $done_quantity ->
 journal.window.entities.hide.undo.done = { $restored_quantity ->
         [one] put back 1 entity.
        *[other] put back { $restored } entities.
-    }
-
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        [one] undo reverses this, facets included. you can also unhide this entity anytime, under hidden.
-       *[other] undo puts them back, facets included. they're also under hidden whenever you want them.
     }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
@@ -9879,6 +9876,10 @@ journal.window.entities.folder.companies = companies
 
 journal.window.entities.folder.duplicates = possible duplicates
 
+journal.window.entities.folder.filter = filter: { $folder }
+
+journal.window.entities.folder.filter.count = filter: { $folder } ({ $count })
+
 journal.window.entities.folder.hidden = hidden
 
 journal.window.entities.folder.other = other
@@ -11778,8 +11779,6 @@ journal.window.health.window.explanation.last.added.from.future = last added fro
 journal.window.health.window.explanation.last.seen.from.future = last seen from future
 
 journal.window.health.window.explanation.network.error.loading.log.file = network error loading log file
-
-journal.window.health.window.explanation.no.finished.search.check.yet = no finished search check yet
 
 journal.window.health.window.explanation.no.older.history.to.check = no older history to check
 
@@ -17698,7 +17697,7 @@ journal.window.stats.totals.days = total days
 
 journal.window.stats.totals.days.unit = days
 
-journal.window.stats.totals.disk = disk usage
+journal.window.stats.totals.disk = size of your days
 
 journal.window.stats.totals.disk.unit = on disk
 
@@ -26026,6 +26025,10 @@ journal.window.backup.status.schedule.next.due = { $state ->
    *[ahead] the next backup is due { $due_at }.
     }
 
+journal.window.backup.status.schedule.running = a backup is running now.
+
+journal.window.backup.offload.counting.again = counted { $counted_at }. counting again now.
+
 journal.window.backup.teardown.question.again = what your journal found doesn't match what you confirmed, so check this again. some of what's in your backup may exist nowhere else. this try deleted nothing.
 
 journal.window.backup.teardown.question.copies = { $files_quantity ->
@@ -28323,9 +28326,9 @@ journal.window.export.mode.full.restore = restoring this copy brings back your j
 
 journal.window.export.mode.light.label = without processed media
 
-journal.window.export.mode.light.summary = keeps every transcript, summary, entity, facet, photo, kept import original, non-media import, unprocessed or failed recording, and your settings and credentials.
+journal.window.export.mode.light.summary = leaves out audio and video your journal has already processed. everything else stays, including your settings and credentials.
 
-journal.window.export.mode.light.restore = you won't be able to play back or reprocess the omitted audio and video unless you also have them in your backup.
+journal.window.export.mode.light.restore = you can't play or reprocess what's left out unless it's also in your backup.
 
 journal.window.export.mode.savings = leaves out { $size } of processed audio and video
 
@@ -28333,7 +28336,7 @@ journal.window.export.mode.needs.space = needs more space
 
 journal.window.export.breakdown.summary = what's included and left out
 
-journal.window.export.breakdown.intro = this breakdown uses the same processing checks as media offload. nothing still processing, failed, or without a confirmed processing result (a transcript, description, or confirmed empty recording) is left out.
+journal.window.export.breakdown.intro = a recording can be left out only once your journal has a transcript or description of it, or has confirmed it's empty.
 
 journal.window.export.breakdown.col.category = category
 
@@ -28343,9 +28346,9 @@ journal.window.export.breakdown.col.status = in this copy
 
 journal.window.export.breakdown.counting = counting…
 
-journal.window.export.breakdown.processed.title = processed audio and video (including imported audio)
+journal.window.export.breakdown.processed.title = processed audio and video
 
-journal.window.export.breakdown.processed.note = { $files } · transcripts and descriptions always stay
+journal.window.export.breakdown.processed.note = { $files }, imported audio included · transcripts and descriptions stay
 
 journal.window.export.breakdown.offloaded.title = already in backup only
 
@@ -28353,13 +28356,13 @@ journal.window.export.breakdown.offloaded.note = not stored in this journal; off
 
 journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
 
-journal.window.export.breakdown.unprocessed.title = unprocessed, failed, or held media
+journal.window.export.breakdown.unprocessed.title = other audio and video
 
-journal.window.export.breakdown.unprocessed.note = { $files } · still processing, failed, or kept by your journal's checks
+journal.window.export.breakdown.unprocessed.note = { $files } · not processed yet, failed, or kept by your journal's checks
 
-journal.window.export.breakdown.rest.title = everything else: transcripts, summaries, photos, kept import originals, settings and credentials
+journal.window.export.breakdown.rest.title = everything else
 
-journal.window.export.breakdown.rest.note = { $files } · never left out
+journal.window.export.breakdown.rest.note = { $files } · transcripts, summaries, photos, import originals you kept, settings and credentials
 
 journal.window.export.breakdown.status.included = included
 
@@ -30641,9 +30644,15 @@ journal.window.tiles.suggested.meta = suggested by { $agent } · not added yet
 
 journal.window.tiles.suggested.action.add = add
 
+journal.window.tiles.suggested.action.add.named = add { $name }
+
 journal.window.tiles.suggested.action.add.pin = add and pin
 
+journal.window.tiles.suggested.action.add.pin.named = add and pin { $name }
+
 journal.window.tiles.suggested.action.dismiss = dismiss
+
+journal.window.tiles.suggested.action.dismiss.named = dismiss { $name }
 
 journal.window.tiles.suggested.receipt.added = added { $name }.
 
@@ -30716,7 +30725,9 @@ journal.window.tiles.add.tab.address = public address
 
 journal.window.tiles.add.file.button = choose .tile file
 
-journal.window.tiles.add.file.drop = or drop a .tile file here (up to 4 MB of contents, 6 MB upload).
+journal.window.tiles.add.file.drop = or drop a .tile file here.
+
+journal.window.tiles.add.file.limits = up to 4 MB of contents, 6 MB upload.
 
 journal.window.tiles.add.file.selected = selected: { $filename } ({ $size })
 
@@ -32918,7 +32929,7 @@ journal.window.notifications.door.unknown = recent notifications
 
 journal.window.notifications.page.title = notifications
 
-journal.window.notifications.page.lede = saved in your journal. reading one here closes its alert in browsers where you turned alerts on.
+journal.window.notifications.page.lede = saved in your journal. reading one here closes its alert in your browsers.
 
 journal.window.notifications.filter.all = all
 
@@ -32943,12 +32954,12 @@ journal.window.notifications.placeholder.title = select a notification
 journal.window.notifications.placeholder.body = you can also mark notifications as read without opening them.
 
 journal.window.notifications.mark.all = { $count ->
-    [one] mark the unread notification as read
+    [one] mark 1 as read
    *[other] mark all { $count } as read
 }
 
 journal.window.notifications.mark.shown = { $count ->
-    [one] mark the unread notification shown here as read
+    [one] mark the one shown here as read
    *[other] mark the { $count } shown here as read
 }
 

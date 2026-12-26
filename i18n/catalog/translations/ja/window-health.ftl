@@ -1998,8 +1998,6 @@ journal.window.health.window.explanation.last.seen.from.future = 最後の連絡
 
 journal.window.health.window.explanation.network.error.loading.log.file = ログファイルの読み込み中にネットワークエラーが発生しました
 
-journal.window.health.window.explanation.no.finished.search.check.yet = 完了した検索チェックはまだありません
-
 journal.window.health.window.explanation.no.older.history.to.check = 確認する古い履歴はありません
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = 古い履歴はまだ遅れを取り戻しています

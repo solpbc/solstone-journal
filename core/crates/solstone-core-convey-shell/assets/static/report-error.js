@@ -121,12 +121,13 @@
   function destination(fields, recent) {
     const fragment = new URLSearchParams();
     fragment.set('report', 'v1');
+    // The support website takes nothing without an app, and shows it in the form.
     fragment.set('app', fields.app);
     fragment.set('version', fields.version);
     fragment.set('os', fields.os);
     fragment.set('os_version', fields.osVersion);
     if (fields.about) fragment.set('about', fields.about);
-    fragment.set('route', fields.route);
+    if (!fields.fromSupport) fragment.set('route', fields.route);
     if (fields.errorCode) fragment.set('error_code', fields.errorCode);
     if (recent) fragment.set('recent', recent);
     return `${SUPPORT_URL}#${fragment.toString()}`;
@@ -141,6 +142,8 @@
       ...currentAppAndRoute(context),
       errorCode: String(context.apiError?.reasonCode || context.apiError?.status || ''),
     };
+    // Someone who came to support for help isn't reporting the support view.
+    fields.fromSupport = fields.app === 'support';
 
     const modal = document.createElement('div');
     modal.className = 'modal report-error-modal';
@@ -165,11 +168,13 @@
     const review = document.createElement('dl');
     review.className = 'report-error-review';
     const yours = row(window.JournalI18n.render('journal.window.shared.report.error.status.text.your.versions'), '');
-    review.append(
-      yours,
-      row(window.CONVEY_COPY.REPORT_APP_LABEL, fields.app),
-      row(window.CONVEY_COPY.REPORT_ROUTE_LABEL, fields.route)
-    );
+    review.append(yours);
+    if (!fields.fromSupport) {
+      review.append(
+        row(window.CONVEY_COPY.REPORT_APP_LABEL, fields.app),
+        row(window.CONVEY_COPY.REPORT_ROUTE_LABEL, fields.route)
+      );
+    }
     if (fields.errorCode) {
       review.append(row(window.CONVEY_COPY.REPORT_ERROR_CODE_LABEL, fields.errorCode));
     }

@@ -385,6 +385,7 @@
   line-height: 1.4;
 }
 
+.entity-fact { white-space: nowrap; }
 .entity-detail-indicators .voiceprint-icon svg {
   display: inline-block;
   vertical-align: -0.125em;
@@ -2153,7 +2154,9 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 
 /* Journal-wide browse: folders, dense rows, tidy-up groups */
 .journal-browse { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 1.25em; align-items: start; }
-.journal-folders { display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(var(--window-top, 0px) + 0.5em); }
+.journal-folder-filter { position: sticky; top: calc(var(--window-top, 0px) + 0.5em); }
+.journal-folders { display: flex; flex-direction: column; gap: 2px; }
+.journal-folder-toggle { display: none; }
 .journal-folder { display: flex; justify-content: space-between; gap: 0.5em; align-items: baseline; width: 100%; padding: 0.4em 0.6em; border: 0; border-radius: var(--radius-sm, 6px); background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .journal-folder:hover { background: var(--cream); }
 .journal-folder[aria-current="true"] { background: var(--orange-wash); font-weight: 600; }
@@ -2252,17 +2255,24 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
 .journal-dup-confirm ul { max-height: 16rem; overflow: auto; margin: 0.5em 0; padding-left: 1.25em; overflow-wrap: anywhere; }
 .journal-tidy-toast { position: fixed; left: 50%; bottom: 1.25em; transform: translateX(-50%); z-index: 50; display: flex; flex-wrap: wrap; gap: 0.5em 0.9em; align-items: center; max-width: min(40rem, calc(100vw - 2em)); padding: 0.75em 1em; border-radius: 10px; background: var(--surface-dark); color: var(--ink-on-dark); box-shadow: 0 6px 24px rgba(0,0,0,0.18); }
 .journal-tidy-toast[hidden] { display: none; }
-@media (max-width: 700px) { .journal-tidy-toast { bottom: calc(var(--app-dock-height) + var(--chrome-gap)); } }
-.journal-tidy-toast-text { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.journal-tidy-toast-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .journal-tidy-toast { left: 12px; right: 12px; transform: none; max-width: none; padding: 0.4em 0.4em 0.4em 1em; bottom: calc(var(--app-dock-height) + var(--chrome-gap)); }
+}
 .journal-tidy-toast-small { flex-basis: 100%; margin: 0; font-size: 0.8em; opacity: 0.85; overflow-wrap: anywhere; }
 .journal-tidy-toast button { min-height: 44px; min-width: 44px; padding: 0.45em 0.85em; display: inline-flex; align-items: center; justify-content: center; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .journal-tidy-toast .journal-tidy-toast-close { border: 0; padding: 0 0.5em; font-size: 1.2em; line-height: 1; }
 .journal-detail-id-note { margin: 0.5em 0 0; padding: 0.5em 0.75em; border-radius: 8px; background: var(--cream); color: var(--ink-soft); font-size: 0.9em; }
 @media (max-width: 768px) {
   .journal-browse { grid-template-columns: minmax(0, 1fr); gap: 0.75em; }
-  .journal-folders { position: static; flex-direction: row; flex-wrap: wrap; overflow-x: visible; gap: 0.45em; padding: 0 0 0.35em 0; -webkit-mask-image: none; mask-image: none; }
-  .journal-folder { flex: 0 0 auto; width: auto; min-height: 44px; align-items: center; gap: 0.4em; padding: 8px 14px; border: 1px solid var(--hairline-2); border-radius: 999px; white-space: nowrap; }
-  .journal-folder-heading { display: none; }
+  .journal-folder-filter { position: static; margin-bottom: 0.75em; }
+  .journal-folder-toggle { display: flex; justify-content: space-between; align-items: center; gap: 0.5em; width: 100%; min-height: 46px; padding: 8px 14px; border: 1px solid var(--hairline-2); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  .journal-folder-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .journal-folder-toggle-chevron { flex: none; color: var(--ink-soft); font-size: 1.2em; line-height: 1; transform: rotate(90deg); }
+  .journal-folder-toggle[aria-expanded="true"] .journal-folder-toggle-chevron { transform: rotate(90deg) scaleX(-1); }
+  .journal-folders { padding: 0.35em; margin-top: 0.35em; border: 1px solid var(--hairline-2); border-radius: 8px; background: var(--paper); }
+  .journal-folder-toggle[aria-expanded="false"] + .journal-folders { display: none; }
+  .journal-folder { min-height: 44px; align-items: center; }
   .journal-list-pager:not(.journal-list-pager--end) { margin-left: 0; }
 }
 @media (max-width: 900px), (pointer: coarse) {
@@ -3434,7 +3444,10 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
   <!-- Journal-wide entities view (all-facet mode) -->
   <div id="journal-entities-view" style="display: none;">
     <div class="journal-browse">
-      <nav class="journal-folders" id="journal-folders" aria-label="{{journal.window.entities.accessible.name.entity.folders}}"></nav>
+      <div class="journal-folder-filter" id="journal-folder-filter">
+        <button type="button" class="journal-folder-toggle" id="journal-folder-toggle" aria-expanded="false" aria-controls="journal-folders"></button>
+        <nav class="journal-folders" id="journal-folders" aria-label="{{journal.window.entities.accessible.name.entity.folders}}"></nav>
+      </div>
       <div class="journal-browse-main">
         <div id="journal-list-panel">
           <div class="journal-list-head">
@@ -5197,7 +5210,7 @@ function renderEntityCadence(entity, indicatorsId) {
       if (!parts.length) return;
       const span = document.createElement('span');
       span.setAttribute('data-entity-cadence', '');
-      span.innerHTML = (container.textContent.trim() ? ' · ' : '') + parts.join(' · ');
+      span.innerHTML = (container.textContent.trim() ? '&nbsp;· ' : '') + entityFacts(parts);
       container.appendChild(span);
     })
     .catch(() => {});
@@ -6912,6 +6925,11 @@ function loadJournalMoments(entity, token, { more = false, facet = undefined, ke
   });
 }
 
+/// A line of short facts, as HTML. It breaks between facts, never inside one.
+function entityFacts(parts) {
+  return parts.map(part => `<span class="entity-fact">${part}</span>`).join('&nbsp;· ');
+}
+
 function renderJournalDetailIndicators(entity, liveFacets, noteCountOverride = null) {
   const el = document.getElementById('journal-detail-indicators');
   if (!el) return;
@@ -6927,7 +6945,7 @@ function renderJournalDetailIndicators(entity, liveFacets, noteCountOverride = n
   if (liveFacets.length > 0) {
     indicators.push(window.JournalI18n.renderHtml('journal.window.entities.detail.facets.count', [...entityCountArgs('facets', liveFacets.length, String(liveFacets.length))]));
   }
-  el.innerHTML = indicators.join(' · ');
+  el.innerHTML = entityFacts(indicators);
   renderEntityCadence(entity, 'journal-detail-indicators');
 }
 
@@ -11912,7 +11930,7 @@ function renderDetailView(entity, observations, detailData, { again = false, ane
   if (entity.has_voiceprint) {
     indicators.push(`<span class="voiceprint-icon" aria-hidden="true">${window.ConveyIcons?.svg('mic-vocal') || ''}</span> ${window.JournalI18n.renderHtml('journal.window.entities.visible.text.has.voiceprint')}`);
   }
-  document.getElementById('detail-indicators').innerHTML = indicators.join(' · ');
+  document.getElementById('detail-indicators').innerHTML = entityFacts(indicators);
   renderEntityCadence(entity, 'detail-indicators');
   renderFacetPhotoHint(entity);
 
@@ -12894,8 +12912,11 @@ function selectJournalFolder(folder) {
   }
   if (!writeJournalListState()) return;
   // The folders are drawn again, so focus goes to the one chosen.
-  const chosen = () => Array.from(document.querySelectorAll('#journal-folders .journal-folder'))
-    .find((button) => button.dataset.folder === folder) || null;
+  // Where they open under one button, choosing closes them and leaves that button.
+  setJournalFoldersOpen(false);
+  const chosen = () => (journalFoldersFold.matches ? document.getElementById('journal-folder-toggle')
+    : Array.from(document.querySelectorAll('#journal-folders .journal-folder'))
+      .find((button) => button.dataset.folder === folder)) || null;
   if (folder === 'ids' || folder === 'duplicates') {
     ++journalSummaryRequest;
     renderJournalEntities();
@@ -12907,11 +12928,57 @@ function selectJournalFolder(folder) {
   holdFocus(true, loadJournalEntities({silent: true, queryChanged: true}), chosen);
 }
 
+// Narrow enough that the folders fold away under one button (see the styles).
+const journalFoldersFold = window.matchMedia?.('(max-width: 768px)') ?? {matches: false};
+if (journalFoldersFold.addEventListener) ctx.on(journalFoldersFold, 'change', () => placeJournalFolders());
+
+function setJournalFoldersOpen(open) {
+  document.getElementById('journal-folder-toggle')?.setAttribute('aria-expanded', String(open));
+}
+
+/// Folded, the filter comes after the list's search; otherwise it stands beside
+/// the list. It moves on the page, so the order it's read in is the one shown.
+function placeJournalFolders() {
+  const filter = document.getElementById('journal-folder-filter');
+  if (!filter) return;
+  const listed = journalFolder !== 'ids' && journalFolder !== 'duplicates';
+  const head = journalFoldersFold.matches && listed ? document.querySelector('#journal-list-panel .journal-list-head') : null;
+  if (head) {
+    if (head.nextElementSibling !== filter) head.after(filter);
+  } else {
+    const main = document.querySelector('.journal-browse-main');
+    if (main.previousElementSibling !== filter) main.before(filter);
+  }
+}
+
+function renderJournalFolderToggle(label, count) {
+  const toggle = document.getElementById('journal-folder-toggle');
+  if (!toggle) return;
+  const name = document.createElement('span');
+  name.textContent = window.JournalI18n.render(count === null
+    ? 'journal.window.entities.folder.filter' : 'journal.window.entities.folder.filter.count',
+  [['folder', label], ...(count === null ? [] : [['count', groupedCount(count)]])]);
+  const chevron = document.createElement('span');
+  chevron.className = 'journal-folder-toggle-chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  chevron.textContent = '\u203A';
+  toggle.replaceChildren(name, chevron);
+  toggle.onclick = () => setJournalFoldersOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  document.getElementById('journal-folder-filter').onkeydown = (event) => {
+    if (event.key !== 'Escape' || !journalFoldersFold.matches || toggle.getAttribute('aria-expanded') !== 'true') return;
+    event.preventDefault();
+    setJournalFoldersOpen(false);
+    toggle.focus();
+  };
+}
+
 function renderJournalFolders() {
   const nav = document.getElementById('journal-folders');
   if (!nav) return;
+  placeJournalFolders();
   nav.replaceChildren();
   const folderButton = (key, label, count) => {
+    if (journalFolder === key) renderJournalFolderToggle(label, count);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'journal-folder';
@@ -14207,9 +14274,6 @@ function tidyToastContent(op) {
       if (k > 0) text += ' ' + window.JournalI18n.render('journal.window.entities.hide.already.absent.count', [...entityCountArgs('existing', k)]);
       return {
         text,
-        small: window.JournalI18n.render('journal.window.entities.hide.undo.help', [
-          ['hidden_quantity', window.JournalI18n.cardinalQuantity(m)],
-        ]),
         actions: m > 0 ? ['undo'] : [],
       };
     }

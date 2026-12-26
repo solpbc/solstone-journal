@@ -547,7 +547,7 @@ solstone-linux setup &lt; pairing-link.txt
     .link-modeseg { grid-template-columns: 1fr; }
   }
 
-  .link-toast { position: fixed; bottom: 2em; left: 50%; transform: translateX(-50%); background: var(--surface-dark); color: var(--ink-on-dark); padding: 0.75em 1.5em; border-radius: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1100; }
+  .link-toast { position: fixed; bottom: 2em; left: 50%; transform: translateX(-50%); background: var(--surface-dark); color: var(--ink-on-dark); padding: 0.75em 1.5em; border-radius: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1100; width: max-content; max-width: calc(100vw - 2em); box-sizing: border-box; }
 
 .client-card.revoked .client-name {
   text-decoration: line-through;

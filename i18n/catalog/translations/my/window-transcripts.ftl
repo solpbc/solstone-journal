@@ -1349,8 +1349,6 @@ journal.window.health.window.explanation.last.seen.from.future = နောက်
 
 journal.window.health.window.explanation.network.error.loading.log.file = လုပ်ဆောင်မှုမှတ်တမ်းဖိုင် တင်ရာတွင် ကွန်ရက်အမှား ဖြစ်သည်
 
-journal.window.health.window.explanation.no.finished.search.check.yet = ရှာဖွေမှု စစ်ဆေးချက် မပြီးသေးပါ
-
 journal.window.health.window.explanation.no.older.history.to.check = စစ်ရန် ယခင်ရက် မှတ်တမ်း မရှိပါ
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = ယခင်ရက် မှတ်တမ်းများအတွက် ကျန်အလုပ်များ ဆက်လုပ်နေသည်

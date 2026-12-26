@@ -1477,8 +1477,6 @@ journal.window.health.window.explanation.last.seen.from.future = చివరి
 
 journal.window.health.window.explanation.network.error.loading.log.file = లాగ్ ఫైల్‌ను లోడ్ చేయడంలో నెట్‌వర్క్ లోపం
 
-journal.window.health.window.explanation.no.finished.search.check.yet = సెర్చ్ పరిశీలన ఇంకా పూర్తి కాలేదు
-
 journal.window.health.window.explanation.no.older.history.to.check = తనిఖీ చేయడానికి పాత చరిత్ర లేదు
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = పాత చరిత్ర ఇంకా తాజా అవుతోంది

@@ -3,12 +3,15 @@
 
 //! Summary freshness, age formatting, template constants, and verdict composition.
 
+use jiff::civil::{Date, DateTime};
 use jiff::tz::Offset;
 use jiff::{SignedDuration, Timestamp};
 use serde::{Serialize, Serializer};
 use serde_json::{Map, Value};
 use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, render, text};
 
+use crate::not_yet::overnight_window_ahead;
+use crate::vocabulary::{BACKLOG_STATE_PENDING, BACKLOG_STATE_STUCK};
 use crate::{cardinal_quantity, render_count};
 
 pub const BACKLOG_FRESHNESS_MAX_AGE_HOURS: i64 = 36;
@@ -228,6 +231,8 @@ pub struct BacklogStatusEvaluation {
     pub freshness: SummaryFreshness,
     pub pending_days: usize,
     pub oldest_pending_day: Option<String>,
+    /// Pending days left out of the count: the night that writes them up isn't over.
+    pub days_awaiting_their_night: Vec<String>,
     pub unfinished_activities: UnfinishedActivitiesAggregate,
 }
 
@@ -243,14 +248,49 @@ pub fn evaluate_backlog_status(
     backlog: Option<&Map<String, Value>>,
     generated_at: Option<&str>,
     now: Timestamp,
+    local_now: DateTime,
 ) -> BacklogStatusEvaluation {
-    evaluate_backlog_status_in(backlog, generated_at, now, ENGLISH)
+    evaluate_backlog_status_in(backlog, generated_at, now, local_now, ENGLISH)
+}
+
+/// A day waits for the night that writes it up, so it isn't catching up until
+/// that night is over. One with recordings left unread long past their usual
+/// wait counts whatever the hour, and so does a stuck day.
+fn days_awaiting_their_night(backlog: &Map<String, Value>, local_now: DateTime) -> Vec<&str> {
+    let days = backlog.get("days").and_then(Value::as_array);
+    days.into_iter()
+        .flatten()
+        .filter(|day| day["state"] == BACKLOG_STATE_PENDING)
+        .filter(|day| parse_count(day.get("not_sensed")) == 0)
+        .filter_map(|day| day["day"].as_str())
+        .filter(|day| {
+            Date::strptime("%Y%m%d", day).is_ok_and(|day| overnight_window_ahead(day, local_now))
+        })
+        .collect()
+}
+
+/// The oldest day that is stuck, or pending and past its night.
+fn oldest_waiting_day(backlog: &Map<String, Value>, awaiting: &[&str]) -> Option<String> {
+    if awaiting.is_empty() {
+        return backlog
+            .get("oldest_pending_day")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+    }
+    let days = backlog.get("days").and_then(Value::as_array)?;
+    days.iter()
+        .filter(|day| day["state"] == BACKLOG_STATE_PENDING || day["state"] == BACKLOG_STATE_STUCK)
+        .filter_map(|day| day["day"].as_str())
+        .filter(|day| !awaiting.contains(day))
+        .min()
+        .map(str::to_owned)
 }
 
 pub fn evaluate_backlog_status_in(
     backlog: Option<&Map<String, Value>>,
     generated_at: Option<&str>,
     now: Timestamp,
+    local_now: DateTime,
     locale: &str,
 ) -> BacklogStatusEvaluation {
     let Some(backlog) = backlog else {
@@ -259,6 +299,7 @@ pub fn evaluate_backlog_status_in(
             freshness: SummaryFreshness::Unknown,
             pending_days: 0,
             oldest_pending_day: None,
+            days_awaiting_their_night: Vec::new(),
             unfinished_activities: UnfinishedActivitiesAggregate {
                 activities: 0,
                 day_count: 0,
@@ -275,6 +316,7 @@ pub fn evaluate_backlog_status_in(
             freshness,
             pending_days: 0,
             oldest_pending_day: None,
+            days_awaiting_their_night: Vec::new(),
             unfinished_activities: UnfinishedActivitiesAggregate {
                 activities: 0,
                 day_count: 0,
@@ -288,6 +330,7 @@ pub fn evaluate_backlog_status_in(
             freshness,
             pending_days: 0,
             oldest_pending_day: None,
+            days_awaiting_their_night: Vec::new(),
             unfinished_activities: UnfinishedActivitiesAggregate {
                 activities: 0,
                 day_count: 0,
@@ -299,6 +342,7 @@ pub fn evaluate_backlog_status_in(
             freshness,
             pending_days: 0,
             oldest_pending_day: None,
+            days_awaiting_their_night: Vec::new(),
             unfinished_activities: UnfinishedActivitiesAggregate {
                 activities: 0,
                 day_count: 0,
@@ -307,12 +351,10 @@ pub fn evaluate_backlog_status_in(
         },
         SummaryFreshness::Fresh => {
             let unfinished = aggregate_unfinished_activities(backlog);
-            let pending = parse_count(backlog.get("pending_days"));
+            let awaiting = days_awaiting_their_night(backlog, local_now);
+            let pending = parse_count(backlog.get("pending_days")).saturating_sub(awaiting.len());
             let stuck = parse_count(backlog.get("stuck_days"));
-            let oldest_pending_day = backlog
-                .get("oldest_pending_day")
-                .and_then(Value::as_str)
-                .map(|s| s.to_owned());
+            let oldest_pending_day = oldest_waiting_day(backlog, &awaiting);
 
             let verdict = if pending == 0 && stuck == 0 {
                 if unfinished.activities > 0 {
@@ -350,6 +392,7 @@ pub fn evaluate_backlog_status_in(
                 freshness,
                 pending_days: pending,
                 oldest_pending_day,
+                days_awaiting_their_night: awaiting.into_iter().map(str::to_owned).collect(),
                 unfinished_activities: unfinished,
             }
         }

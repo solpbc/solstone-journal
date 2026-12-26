@@ -502,6 +502,11 @@ test('approve, approve-pin, dismiss suggested, pin toggle, update approve/dismis
   });
   await env.mount();
 
+  // The two adds and the dismiss say which tile, each in its own words.
+  const names = ['approve', 'approve-pin', 'dismiss-suggested'].map((action) =>
+    env.root.querySelector(`[data-action="${action}"]`).getAttribute('aria-label'));
+  assert(new Set(names).size === 3 && names.every((name) => name.includes(sampleSuggested().active.name)), names.join(' | '));
+
   env.root.querySelector('[data-action="dismiss-suggested"]').click();
   await flush(); await flush();
   assert.strictEqual(JSON.parse(calls.find((c) => c.url.endsWith('/dismiss')).body).manifest_cid, sampleSuggested().active.manifest_cid);

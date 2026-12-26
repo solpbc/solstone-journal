@@ -1,0 +1,21 @@
+{
+  "description": "Spoken name of the button approving a suggested tile and pinning it. name is the tile's own name.",
+  "context": "Journal window. Spoken name of the button approving a suggested tile and pinning it. name is the tile's own name.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6723a9710c14ac736d37c4bca99456b545ad7875ac2785c9112c0ae15b293717",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

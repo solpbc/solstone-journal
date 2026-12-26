@@ -72,7 +72,7 @@
   .export-code .export-btn { flex: 0 0 auto; }
   .export-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
   .export-hint { margin: 8px 0 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.45; }
-  .export-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--hairline-2); background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .export-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 16px; border-radius: var(--radius-sm); border: 1px solid var(--hairline-2); background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 14px; font-weight: 600; line-height: 1.25; cursor: pointer; text-decoration: none; max-width: 100%; box-sizing: border-box; }
   .export-btn:hover:not(:disabled) { border-color: var(--ink-faint); }
   .export-btn:disabled { opacity: 0.48; cursor: not-allowed; }
   .export-btn.is-primary { min-height: 46px; background: var(--orange); border-color: var(--orange); color: var(--ink-on-brand); }
@@ -96,6 +96,7 @@
     .export-table tr:last-child { border-bottom: 0; }
     .export-table td { display: block; border: 0; padding: 0; }
     .export-table td:first-child { flex: 1 0 100%; }
+    .export-actions .export-btn.is-primary { width: 100%; }
   }
 </style>
 <main id="export-root" class="page-frame export-page" tabindex="-1" data-arrival-focus="main"></main>

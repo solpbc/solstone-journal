@@ -1998,8 +1998,6 @@ journal.window.health.window.explanation.last.seen.from.future = 마지막 확�
 
 journal.window.health.window.explanation.network.error.loading.log.file = 로그 파일을 불러오는 중 네트워크 오류
 
-journal.window.health.window.explanation.no.finished.search.check.yet = 완료된 검색 확인 없음
-
 journal.window.health.window.explanation.no.older.history.to.check = 확인할 이전 내역 없음
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = 이전 내역은 아직 밀린 작업 처리 중

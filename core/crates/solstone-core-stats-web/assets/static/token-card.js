@@ -419,24 +419,20 @@
       button.dataset.placePart = `day:${day}`;
       button.setAttribute('aria-label', renderCount('journal.window.stats.tokens.rollup.count', totals[day], [['day', String(dayLabel(day))]]));
       button.setAttribute('aria-pressed', String(day === selected));
-      // The bar element itself stays full-height (a 44px+ hit target); only
+      // The bar element itself stays full-height, so a day is as easy to press
+      // as its share of the width allows; the arrows above reach every day. Only
       // the visible fill (--bar-fill, consumed by the CSS gradient) tracks
       // the day's share of the 30-day max (G2-10).
       button.style.setProperty('--bar-fill', `${Math.max(2, totals[day] / max * 100)}%`);
       button.addEventListener('click', () => select(day, { push: true, focus: true }));
       rollup.append(button);
     });
-    // Days sort oldest-first; when the 30 bars don't fit the card, start
-    // scrolled to the newest (rightmost) day rather than the oldest one, so
-    // the visible window is the one most likely to matter (G2-34). A no-op
-    // when everything already fits.
-    rollup.scrollLeft = rollup.scrollWidth;
-    bindScrollFade(rollup);
     if (rollupAxis) {
       rollupAxis.replaceChildren();
       if (days.length > 0) {
         const startEl = document.createElement('span');
         startEl.className = 'token-rollup-axis-start';
+        startEl.textContent = dayLabel(days[0]);
         const peakEl = document.createElement('span');
         peakEl.className = 'token-rollup-axis-peak';
         peakEl.textContent = window.JournalI18n.render('journal.window.stats.tokens.rollup.peak', [
@@ -445,39 +441,17 @@
         ]);
         const endEl = document.createElement('span');
         endEl.className = 'token-rollup-axis-end';
+        endEl.textContent = dayLabel(days[days.length - 1]);
         rollupAxis.append(startEl, peakEl, endEl);
         rollupAxis.hidden = false;
-        nameBarsInView();
       } else {
         rollupAxis.hidden = true;
       }
     }
   }
 
-  // The dates under the bars stay put while the bars scroll, so they name the
-  // first and last bar in view: one with at least half of it showing.
-  function nameBarsInView() {
-    const bars = Array.from(rollup.children);
-    const start = rollupAxis && rollupAxis.querySelector('.token-rollup-axis-start');
-    const end = rollupAxis && rollupAxis.querySelector('.token-rollup-axis-end');
-    if (!bars.length || !start || !end) return;
-    const frame = rollup.getBoundingClientRect();
-    const shown = bars.filter(bar => {
-      const box = bar.getBoundingClientRect();
-      const middle = box.left + box.width / 2 - frame.left;
-      return middle >= 0 && middle <= frame.width;
-    });
-    [[start, shown[0] || bars[0]], [end, shown[shown.length - 1] || bars[bars.length - 1]]].forEach(([label, bar]) => {
-      const text = dayLabel(bar.dataset.tokensDay);
-      if (label.textContent !== text) label.textContent = text;
-    });
-  }
-
-  // Edge fades for a horizontally scrollable element with more content
-  // off-screen (G2-34). Both edges are tracked: the rollup opens scrolled
-  // to the newest day, so the content it hides is off to the left, and a
-  // right-edge-only fade would show nothing in exactly that case. The CSS
-  // rules live in workspace.html; this only tracks scroll position.
+  // Edge fades for a horizontally scrollable table with more content
+  // off-screen (G2-34). Both edges are tracked. The CSS rules live in workspace.html; this only tracks scroll position.
   function updateScrollFade(el) {
     const overflowing = el.scrollWidth > el.clientWidth + 1;
     const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
@@ -530,12 +504,9 @@
     showSort(name);
   });
 
-  rollup.addEventListener('scroll', nameBarsInView, { passive: true });
-
   // One resize listener for every bound host, taken back with the view.
   ctx.on(window, 'resize', () => {
     fadeHosts.forEach(updateScrollFade);
-    nameBarsInView();
   });
 
   scopedDateNav = window.DateNav && window.DateNav.mountScoped({

@@ -493,6 +493,8 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
         "/app/sources/api/folders/f-ro/photos/status?device_cid=sha256%3A9999999999999999999999999999999999999999999999999999999999999999",
         "/app/sources/api/catalog",
         "/app/export/api/state",
+        "/app/backup/status",
+        "/app/backup/offload/status",
     ] {
         let resp = writable_app
             .clone()

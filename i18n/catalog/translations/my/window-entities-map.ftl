@@ -913,10 +913,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
     *[other] မှတ်သားထားသည့် အရာ { $restored } ခု ပြန်ထားပြီး။
     }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        *[other] ပြန်ရုပ်သိမ်းလျှင် ကဏ္ဍများအပါအဝင် မူလအတိုင်း ပြန်ထားမည်။ လိုချင်သည့်အချိန်တွင် ဖျောက်ထားသည့်စာရင်းမှလည်း ပြန်ပြနိုင်သည်။
-    }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
     *[other] { $total_quantity ->
         *[other] { $total }

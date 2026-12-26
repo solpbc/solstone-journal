@@ -1197,10 +1197,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
        *[other] { $restored } entitas dikembalikan.
     }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-       *[other] memilih urungkan akan mengembalikannya, termasuk fasetnya. Anda juga dapat menampilkannya lagi kapan saja, di bagian tersembunyi.
-    }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
        *[other] { $restored_quantity ->
        *[other] { $restored }

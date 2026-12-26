@@ -111,6 +111,7 @@ window.SolViews.register('health', {
     connected: false,
     crashed: new Map(),         // Crashed services (separate from running)
     tasks: [],
+    backupRunDrawn: false,
     health: null,
     searchIndex: null,
     queues: {},                 // From supervisor.status
@@ -496,6 +497,7 @@ window.SolViews.register('health', {
   }
 
   drawnBy('backup', (snapshot, error) => {
+    state.backupRunDrawn = window.BackupStatus.running?.() === true;
     state.backupView = window.BackupStatus.renderSummary(
       backupSection.querySelector('[data-backup-summary]'), snapshot, Number(error?.status) || 0);
     // The facts are dated records, so the last ones stay under a summary that
@@ -1764,9 +1766,11 @@ window.SolViews.register('health', {
     // the held-work list arrives over the status stream after this renders.
     const link = document.createElement('a');
     link.className = 'backlog-verdict-day';
-    link.href = '#processingHolds';
-    link.addEventListener('click', goToWaitingWork);
-    if (pending === 1 && stuckCount === 0) {
+    // A single day is named, so with nothing held the link opens that day's runs.
+    const namesDay = pending === 1 && stuckCount === 0;
+    link.href = namesDay ? `/app/thinking/#runs/${encodeURIComponent(day)}` : '#processingHolds';
+    link.addEventListener('click', (event) => goToWaitingWork(event, namesDay));
+    if (namesDay) {
       link.textContent = window.JournalI18n.render('journal.window.health.backlog.catching.up.day', [['day', String(label.replace(/^(Today|Yesterday|Tomorrow)$/, (word) => word.toLowerCase()))]]);
       drawLinkLine(line, link, link);
       return;
@@ -1780,8 +1784,7 @@ window.SolViews.register('health', {
     if (line.querySelector('a')?.href !== link.href || line.textContent !== text) line.replaceChildren(...parts);
   }
 
-  function goToWaitingWork(event) {
-    event?.preventDefault?.();
+  function goToWaitingWork(event, namesDay = false) {
     const held = document.getElementById('processingHolds');
     const setAside = setAsideHolds();
     const pendingDay = state.backlogPendingDay || '';
@@ -1791,9 +1794,12 @@ window.SolViews.register('health', {
         ? Boolean(pendingDay && setAside.some(hold => hold.day === pendingDay))
         : setAside.length > 0);
     if (held && !held.hidden && hasRelevantHold) {
+      event?.preventDefault?.();
       openHeldWork();
       return;
     }
+    if (namesDay) return;
+    event?.preventDefault?.();
     document.getElementById('workProgress')?.scrollIntoView?.({ block: 'start' });
   }
 
@@ -1855,18 +1861,18 @@ window.SolViews.register('health', {
         const index = searchIndex.index;
         if (index) {
           const details = [];
-          if (index.queued > 0) details.push(renderCount('journal.window.health.search.queued', index.queued));
+          // Changes on their way and a nightly check that ran are how a working
+          // journal looks: they're listed only when something is wrong.
+          if (index.queued > 0 && searchIndex.state !== 'ok') details.push(renderCount('journal.window.health.search.queued', index.queued));
           if (index.failed_deletions > 0) details.push(renderCount('journal.window.health.search.removals', index.failed_deletions));
-          if (Number.isFinite(index.last_finished_check_at_ms)) {
+          if (index.check_overdue === true && Number.isFinite(index.last_finished_check_at_ms)) {
             const hours = Math.max(0, Math.floor((Date.now() - index.last_finished_check_at_ms) / 3600000));
             details.push(hours < 1 ? window.JournalI18n.render('journal.window.health.search.checked.recent')
               : renderCount('journal.window.health.search.checked.elapsed', hours));
             if (index.check_indexed > 0) details.push(renderCount('journal.window.health.search.checked.updated', index.check_indexed));
             if (index.check_removed > 0) details.push(renderCount('journal.window.health.search.checked.removed', index.check_removed));
-          } else {
-            details.push(window.JournalI18n.render('journal.window.health.window.explanation.no.finished.search.check.yet'));
           }
-          searchLine.textContent = window.JournalI18n.render('journal.window.health.search.summary.details', [['status', searchIndex.text], ['details', details.join('; ')]]);
+          if (details.length) searchLine.textContent = window.JournalI18n.render('journal.window.health.search.summary.details', [['status', searchIndex.text], ['details', details.join('; ')]]);
         }
         searchLine.hidden = false;
       } else {
@@ -2780,6 +2786,13 @@ window.SolViews.register('health', {
     card.appendChild(details);
   }
 
+  // Short facts on one line. It breaks after a dot, never inside a date or a
+  // name; something long, such as a list of files, still breaks where it must.
+  function factLine(parts) {
+    return parts.filter(Boolean).flatMap(part => String(part).split(' · '))
+      .map(part => part.length > 28 ? part : part.replaceAll(' ', '\u00a0')).join('\u00a0· ');
+  }
+
   // When a damaged original is from: its day and start time, as its card, the
   // question before a move and the result all say it. Imported documents share
   // a name and can start a second apart, so seconds show where another listed
@@ -2829,7 +2842,7 @@ window.SolViews.register('health', {
     if (contextParts.length > 0) {
       const ctxEl = document.createElement('span');
       ctxEl.className = 'integrity-finding-context';
-      ctxEl.textContent = contextParts.join(' · ');
+      ctxEl.textContent = factLine(contextParts);
       head.appendChild(ctxEl);
     }
 
@@ -3752,7 +3765,7 @@ window.SolViews.register('health', {
       const files = Array.isArray(entry.files) && entry.files.length ? entry.files.join(', ') : '';
       const meta = document.createElement('span');
       meta.className = 'integrity-older-row-meta';
-      meta.textContent = [dayLabel, files || entry.segment].filter(Boolean).join(' · ');
+      meta.textContent = factLine([dayLabel, files || entry.segment]);
       li.appendChild(meta);
 
       const rowActions = document.createElement('span');
@@ -7863,6 +7876,10 @@ window.SolViews.register('health', {
 
       // Update tasks
       state.tasks = msg.tasks || [];
+      if ((window.BackupStatus?.running?.() === true) !== state.backupRunDrawn) {
+        readingOf('backup').drawn = undefined;
+        drawReadings();
+      }
 
       // Update health
       state.health = {

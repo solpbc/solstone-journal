@@ -52,6 +52,14 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the thinking view, leaving now asks first when you've typed a key, a model or a server's details, or changed the processing schedule, and haven't saved it. before, it was lost without a word.
 - "review this report" now keeps what you changed when you close it by pressing outside it, the escape key or the back button. it's there again when you open the report for the same problem, while the dashboard stays open. "cancel" still discards it. before, closing it any way lost it.
 - when a backup attempt fails, copies only part of your journal, or backup stops because another copy of your journal took over, the backup and status views now link to the "when backup isn't working" guide beside "get help →". in those same cases, `solstone journal backup run` and `solstone journal backup status` in the terminal include the same guide link. failed weekly spot-checks and other backup problems don't show the guide link.
+- the status and stats views no longer count a day as catching up before the night that writes it up is over, at 10 in the morning. a day with recordings your journal still hasn't read after 12 hours counts, and so does one that needs a hand. on status, when just one day is behind, its link now opens that day's runs on the thinking view.
+- search and status now say search is behind only when a change has waited 10 minutes or more. status no longer lists the daily search check unless it's overdue.
+- while a backup is running, the backup and status views now say so. the backup view also shows the media sizes from the last count, with when they were counted, while your journal counts again.
+- on a phone, the entities view now has one filter button under the search, instead of nine buttons above it.
+- on the stats view, the token chart now shows all its days at once at any width. "disk usage" is now "size of your days", because that's what it adds up, and today's size is left out of the audio and screen hours chart until the day is over.
+- when you start a report from the support view, the review no longer lists the view you were on. from anywhere else, the "route" line is now called "page".
+- the export view now says first what a copy without processed media leaves out.
+- on the tiles view, a screen reader now says which tile each button adds or dismisses.
 
 ### Fixed
 

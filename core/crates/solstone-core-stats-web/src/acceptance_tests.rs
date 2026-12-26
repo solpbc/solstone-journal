@@ -491,7 +491,12 @@ mod tests {
                 None => {
                     let gen_at = stats_val.get("generated_at").and_then(Value::as_str);
                     let bl_obj = stats_val.get("backlog").and_then(Value::as_object);
-                    solstone_core_system_health::evaluate_backlog_status(bl_obj, gen_at, now)
+                    solstone_core_system_health::evaluate_backlog_status(
+                        bl_obj,
+                        gen_at,
+                        now,
+                        owner_local,
+                    )
                 }
             };
 

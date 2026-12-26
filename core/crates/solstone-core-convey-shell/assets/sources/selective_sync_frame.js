@@ -352,8 +352,9 @@
         meta.appendChild(text(doc, 'span', 'sources-sync-status', opts.statusText));
       }
       if (opts.statusLink) {
-        if (opts.statusText) meta.appendChild(text(doc, 'span', 'sources-sync-sep', ' · '));
-        meta.appendChild(link(doc, 'ss-inline-link', opts.statusLink.label, opts.statusLink.href));
+        // The line breaks after the dot, not inside the link or before the dot.
+        if (opts.statusText) meta.appendChild(text(doc, 'span', 'sources-sync-sep', '\u00a0· '));
+        meta.appendChild(link(doc, 'ss-inline-link', String(opts.statusLink.label).replaceAll(' ', '\u00a0'), opts.statusLink.href));
       }
       row.appendChild(meta);
     }

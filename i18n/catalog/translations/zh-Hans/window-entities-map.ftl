@@ -912,10 +912,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
     *[other] 已放回 { $restored } 个实体。
 }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        *[other] 撤销会还原这项操作，包括各分面。你随时也能在“已隐藏”里取消隐藏或找回。
-    }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
     *[other] 已放回 { $restored_quantity ->
         *[other] { $restored }

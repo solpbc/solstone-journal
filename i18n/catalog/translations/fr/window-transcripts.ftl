@@ -1584,8 +1584,6 @@ journal.window.health.window.explanation.last.seen.from.future = dernier signal 
 
 journal.window.health.window.explanation.network.error.loading.log.file = erreur réseau au chargement du fichier de logs
 
-journal.window.health.window.explanation.no.finished.search.check.yet = aucune vérification terminée de la recherche pour l’instant
-
 journal.window.health.window.explanation.no.older.history.to.check = aucun historique ancien à vérifier
 
 journal.window.health.window.explanation.older.history.is.still.catching.up = rattrapage de l’historique plus ancien en cours

@@ -2994,8 +2994,9 @@ fn router_with_roots_and_options(
         relay_admissions,
         relay_access.clone(),
     ));
-    let backup_deps = backup_deps
+    let mut backup_deps = backup_deps
         .unwrap_or_else(|| solstone_core_backup_web::BackupWebDeps::new(journal_root.clone()));
+    backup_deps.read_only |= read_only;
     let target_use = backup_deps.target_use_owner();
     let setup_host = Arc::new(
         setup_host::ConveySetupHost::new(backup_deps.clone())

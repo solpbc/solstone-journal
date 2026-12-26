@@ -930,12 +930,6 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
        *[other] rimesse { $restored } entità.
     }
 
-journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        [one] annulla per invertire l'operazione, faccette incluse. puoi anche mostrare di nuovo questa entità quando vuoi, tra le entità nascoste.
-        [many] annulla per rimetterle al loro posto, faccette incluse. sono anche tra le entità nascoste quando vuoi.
-        *[other] annulla per rimetterle al loro posto, faccette incluse. sono anche tra le entità nascoste quando vuoi.
-    }
-
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
         [one] { $restored_quantity ->
         [one] rimessa { $restored }

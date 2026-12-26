@@ -439,6 +439,8 @@
   // A media run ended while the page was out of use.
   let offloadOwed = false;
   let initialStatusShown = false;
+  // Whether the status now on the page says a backup is running.
+  let backupRunDrawn = false;
   let initialLoadFailed = false;
   let disposed = false;
   const realtimeCleanup = [];
@@ -1734,6 +1736,11 @@
     }
   }
 
+  function offloadLastCounted() {
+    const last = state.media_last_counted;
+    return last && [last.counted_at, last.raw_bytes, last.backup_only_bytes].every(Number.isFinite) ? last : null;
+  }
+
   function renderOffload() {
     const section = root.querySelector('[data-offload-section]');
     if (!section) return;
@@ -1748,10 +1755,18 @@
     const enabled = ready && offload.enabled === true;
     const hasBackupOnlyMedia = hasBackupOnly(payload);
     const showControls = supported && ready && !unavailable && !loading;
-    const showUsage = ready && !unavailable && !loading;
+    // While the journal is counted again, the last count is shown with its date.
+    // It fills these two totals and nothing else: no control reads it.
+    const last = loading && ready && offloadLastCounted();
+    const showUsage = Boolean(last) || ready && !unavailable && !loading;
     const showProof = ready && !unavailable && !loading && (enabled || hasBackupOnlyMedia);
     const loadingElement = root.querySelector('[data-offload-loading]');
-    if (loadingElement) loadingElement.hidden = !loading;
+    if (loadingElement) {
+      loadingElement.hidden = !loading;
+      loadingElement.textContent = last
+        ? window.JournalI18n.render('journal.window.backup.offload.counting.again', [['counted_at', formatTime(last.counted_at)]])
+        : copy.phase_labels.loading;
+    }
     const unavailableElement = root.querySelector('[data-offload-unavailable]');
     if (unavailableElement) {
       unavailableElement.hidden = !unavailable;
@@ -1828,8 +1843,9 @@
 
     const rawMedia = payload.raw_media || {};
     const backupOnly = payload.backup_only || {};
-    setText('[data-offload-raw-bytes]', formatBytes(rawMedia.complete === true ? rawMedia.total_bytes : null));
-    setText('[data-offload-backup-only-bytes]', formatBytes(backupOnly.complete === true ? backupOnly.total_bytes : null));
+    setText('[data-offload-raw-bytes]', formatBytes(last ? last.raw_bytes : rawMedia.complete === true ? rawMedia.total_bytes : null));
+    setText('[data-offload-backup-only-bytes]', formatBytes(last ? last.backup_only_bytes : backupOnly.complete === true ? backupOnly.total_bytes : null));
+    for (const tile of root.querySelectorAll('[data-offload-device]')) tile.hidden = Boolean(last);
     for (const [name, population] of [['raw', rawMedia], ['backup-only', backupOnly]]) {
       const showKnown = population.complete === false && Number.isFinite(population.known_bytes);
       setElementHidden('[data-offload-' + name + '-known-row]', !showKnown);
@@ -2085,6 +2101,7 @@
   }
 
   function renderStatus() {
+    backupRunDrawn = window.BackupStatus.running();
     const summary = window.BackupStatus.renderSummary(root.querySelector('[data-backup-summary]'), backupStatusCurrent ? state : null, backupStatusCame);
     const schedule = root.querySelector('[data-backup-schedule-note]');
     if (schedule) {
@@ -2558,6 +2575,10 @@
     if (!window.appEvents) return;
     realtimeCleanup.push(window.appEvents.listen('supervisor', function (message) {
       if (!workspaceCurrent()) { disposeRealtime(); return; }
+      if (message.event === 'status') {
+        if (initialStatusShown && window.BackupStatus.running() !== backupRunDrawn) renderStatus();
+        return;
+      }
       if (message.event !== 'stopped') return;
       const routines = ['backup:run', 'backup:verify', 'backup:prune', 'backup:offload'];
       const relevant = message.service === 'backup' && routines.includes(message.routine)
