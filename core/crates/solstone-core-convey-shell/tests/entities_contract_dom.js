@@ -525,6 +525,8 @@ function makePage(env, address = '/app/entities/', { answers, storage, place, lo
   doc.window = window;
   const entries = [{ url: current.href, state: { solRoute: { id: 'e0', owner: 'router' } } }];
   let index = 0;
+  // How the browser got to the entry it is on, as the shell says it (shell.html).
+  window.solEntry = { how: 'load' };
   window.history = {
     get state() { return entries[index].state; },
     get length() { return entries.length; },
@@ -545,6 +547,7 @@ function makePage(env, address = '/app/entities/', { answers, storage, place, lo
       const before = new URL(current.href);
       index = next;
       location.set(entries[index].url);
+      window.solEntry.how = 'traverse';
       window.fire({ type: 'popstate', state: entries[index].state });
       if (before.hash !== current.hash) window.fire({ type: 'hashchange' });
     },
