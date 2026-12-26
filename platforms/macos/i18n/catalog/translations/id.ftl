@@ -336,13 +336,13 @@ journal.mac.settings.open.your.journal = buka jurnal Anda
 
 journal.mac.settings.restart = mulai ulang
 
-journal.mac.settings.run.state = status berjalan
+journal.mac.settings.run.state = status jurnal
 
-journal.mac.settings.run.state.link = status berjalan →
+journal.mac.settings.run.state.link = status jurnal →
 
 journal.mac.settings.start = mulai
 
-journal.mac.settings.startup = startup
+journal.mac.settings.startup = mulai otomatis
 
 journal.mac.settings.stop = hentikan
 
@@ -500,13 +500,13 @@ journal.mac.window.model.location = lokasi
 
 journal.mac.window.model.not.set = tidak diatur
 
-journal.mac.window.model.run.state = status berjalan
+journal.mac.window.model.run.state = status jurnal
 
 journal.mac.window.model.running = berjalan
 
 journal.mac.window.model.starting = memulai…
 
-journal.mac.window.model.startup = startup
+journal.mac.window.model.startup = mulai otomatis
 
 journal.mac.window.model.stopped = berhenti
 
