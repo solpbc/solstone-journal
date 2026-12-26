@@ -3639,3 +3639,783 @@ fn merging_two_people_of_one_name_keeps_the_name() {
     assert_eq!(row["participation"][0]["entity_id"], "alex_reed");
     fs::remove_dir_all(journal).unwrap();
 }
+
+fn temp_two_entities() -> (tempfile::TempDir, PathBuf) {
+    let temp = tempfile::tempdir().unwrap();
+    let journal = fs::canonicalize(temp.path()).unwrap();
+    two_entities(&journal);
+    (temp, journal)
+}
+
+fn write_rel(journal: &Path, rel: &str, body: &str) -> PathBuf {
+    let path = journal.join(rel);
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    fs::write(&path, body).unwrap();
+    path
+}
+
+fn read_json_line(path: &Path) -> Value {
+    serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()
+}
+
+fn todo_path_keys(journal: &Path) -> Vec<String> {
+    let todo_dir = journal.join("indexer/todo");
+    if !todo_dir.is_dir() {
+        return Vec::new();
+    }
+    let mut keys: Vec<String> = solstone_core_indexer_todo::entry_paths(&todo_dir)
+        .unwrap()
+        .into_iter()
+        .filter_map(|path| {
+            let entry: solstone_core_indexer_todo::Entry =
+                serde_json::from_str(&fs::read_to_string(path).ok()?).ok()?;
+            (entry.kind == "path").then_some(entry.key)
+        })
+        .collect();
+    keys.sort();
+    keys
+}
+
+fn has_lock_files(root: &Path) -> bool {
+    let Ok(entries) = fs::read_dir(root) else {
+        return false;
+    };
+    entries.map(Result::unwrap).any(|entry| {
+        let path = entry.path();
+        if path.is_dir() {
+            has_lock_files(&path)
+        } else {
+            path.extension().and_then(|s| s.to_str()) == Some("lock")
+        }
+    })
+}
+
+fn custom_encoder(id: &str, fill: char) -> EncoderIdentity {
+    EncoderIdentity {
+        id: id.to_owned(),
+        sha256: std::iter::repeat_n(fill, 64).collect(),
+        width: 256,
+    }
+}
+
+#[test]
+fn merge_mixed_activity_and_experience_files_counts_bystanders_and_preview_lock_absence() {
+    let temp = tempfile::tempdir().unwrap();
+    let journal = fs::canonicalize(temp.path()).unwrap();
+    person(&journal, "alex_reed", ALEX, &[]);
+    person(&journal, "river_swift", RIVER, &[]);
+    person(&journal, "alex_reed_2", ALEX, &[]);
+    write_voiceprints(&journal, "alex_reed", vec![row(2.0)], vec![metadata("vp1")]);
+
+    let bystander_act = activity(&[ALEX], &[(ALEX, "alex_reed_2")], &[]);
+    let row_multi = activity(&[ALEX], &[(ALEX, "alex_reed")], &[(ALEX, "alex_reed")]);
+    let row_part = json!({"id":"m2","participation":[{"name":ALEX,"role":"attendee","entity_id":"alex_reed"}]});
+    let exp_1 = json!({"id":"e1","entity_refs":["alex_reed","river_swift"]});
+    let exp_2 = json!({"id":"e2","entity_refs":["alex_reed","other"]});
+    let exp_bystander = json!({"id":"e3","entity_refs":["alex_reed_2"]});
+
+    let alpha_act = write_rel(
+        &journal,
+        "facets/alpha/activities/20260102.jsonl",
+        &format!("{row_multi}\n{row_part}\n{bystander_act}\n"),
+    );
+    let alpha_exp = write_rel(
+        &journal,
+        "facets/alpha/experiences/20260102.jsonl",
+        &format!("{exp_1}\n{exp_2}\n{exp_bystander}\n"),
+    );
+    write_rel(
+        &journal,
+        "facets/beta/activities/20260105.jsonl",
+        &format!("{row_part}\n"),
+    );
+    write_rel(
+        &journal,
+        "facets/gamma/experiences/20260106.jsonl",
+        &format!("{exp_2}\n"),
+    );
+
+    let unchanged = [
+        (
+            write_rel(
+                &journal,
+                "facets/alpha/activities/20260103.jsonl",
+                &format!("{bystander_act}\n"),
+            ),
+            format!("{bystander_act}\n"),
+        ),
+        (
+            write_rel(
+                &journal,
+                "facets/alpha/experiences/20260103.jsonl",
+                &format!("{exp_bystander}\n"),
+            ),
+            format!("{exp_bystander}\n"),
+        ),
+        (
+            write_rel(
+                &journal,
+                "facets/alpha/activities/notes.txt",
+                "alex_reed ignored\n",
+            ),
+            "alex_reed ignored\n".to_owned(),
+        ),
+        (
+            write_rel(
+                &journal,
+                "facets/alpha/experiences/readme.md",
+                "alex_reed ignored\n",
+            ),
+            "alex_reed ignored\n".to_owned(),
+        ),
+        (
+            write_rel(
+                &journal,
+                "facets/alpha/activities/nested/20260104.jsonl",
+                &format!("{row_part}\n"),
+            ),
+            format!("{row_part}\n"),
+        ),
+        (
+            write_rel(
+                &journal,
+                "facets/alpha/experiences/nested/20260104.jsonl",
+                &format!("{exp_1}\n"),
+            ),
+            format!("{exp_1}\n"),
+        ),
+    ];
+
+    let preview = preview_entity_merge(
+        &journal,
+        "alex_reed",
+        "river_swift",
+        EntityMergeOptions::default(),
+    )
+    .unwrap();
+    assert_eq!(preview.activity_records, 6);
+    assert!(!has_lock_files(&journal.join("facets")));
+    assert!(!has_lock_files(&journal.join("entities")));
+
+    let report = commit_entity_merge(
+        &journal,
+        "alex_reed",
+        "river_swift",
+        EntityMergeOptions::default(),
+    )
+    .unwrap();
+    let counts = &report.counts["activities"];
+    let scanned = counts["files_scanned"].as_u64().unwrap();
+    let files = counts["files_rewritten"].as_u64().unwrap();
+    let records = counts["records_rewritten"].as_u64().unwrap();
+    let fields = counts["fields_rewritten"].as_u64().unwrap();
+    // alpha_act: 5 + 2 = 7, alpha_exp: 1 + 1 = 2, beta_act: 2, gamma_exp: 1 => 12.
+    assert_eq!((scanned, files, records, fields), (6, 4, 6, 12));
+    assert_eq!(records, preview.activity_records as u64);
+    assert!(scanned > files && records > files && fields > records);
+    assert_eq!(
+        todo_path_keys(&journal),
+        vec![
+            "facets/alpha/activities/20260102.jsonl",
+            "facets/alpha/experiences/20260102.jsonl",
+            "facets/beta/activities/20260105.jsonl",
+            "facets/gamma/experiences/20260106.jsonl",
+        ]
+    );
+    for (path, before) in &unchanged {
+        assert_eq!(fs::read_to_string(path).unwrap(), *before);
+    }
+    let act_rows: Vec<Value> = fs::read_to_string(&alpha_act)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(act_rows[0]["active_entities"], json!([RIVER]));
+    assert_eq!(act_rows[2], bystander_act);
+    let exp_rows: Vec<Value> = fs::read_to_string(&alpha_exp)
+        .unwrap()
+        .lines()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    assert_eq!(exp_rows[0]["entity_refs"], json!(["river_swift"]));
+    assert_eq!(exp_rows[1]["entity_refs"], json!(["river_swift", "other"]));
+    assert_eq!(exp_rows[2], exp_bystander);
+}
+
+#[test]
+fn merge_malformed_activity_or_experience_refuses_preview_and_commit() {
+    for kind in ["activities", "experiences"] {
+        let (_temp, journal) = temp_two_entities();
+        let damaged = write_rel(
+            &journal,
+            &format!("facets/work/{kind}/20260102.jsonl"),
+            "{not json\n",
+        );
+        assert!(matches!(
+            preview_entity_merge(&journal, "source", "target", EntityMergeOptions::default()),
+            Err(EntityMergeError::Refused(_))
+        ));
+        assert!(
+            commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default())
+                .is_err()
+        );
+        assert_eq!(fs::read_to_string(&damaged).unwrap(), "{not json\n");
+        assert!(journal.join("entities/source/entity.json").is_file());
+    }
+}
+
+#[test]
+fn merge_activity_only_injection_and_write_failure_rollback_in_both_kinds() {
+    let act_body = "{\"id\":\"a1\",\"active_entities\":[\"source\"]}\n";
+    let exp_body = "{\"id\":\"e1\",\"entity_refs\":[\"source\"]}\n";
+
+    // Negative control: experiences-only journal must not invoke activity failure injection.
+    {
+        let (_temp, journal) = temp_two_entities();
+        let exp = write_rel(&journal, "facets/work/experiences/20260102.jsonl", exp_body);
+        let report = commit_entity_merge_with_injector(
+            &journal,
+            "source",
+            "target",
+            EntityMergeOptions::default(),
+            Some(&|phase, _| phase == "activities"),
+        )
+        .unwrap();
+        assert_eq!(report.counts["activities"]["files_rewritten"], 1);
+        assert_eq!(read_json_line(&exp)["entity_refs"], json!(["target"]));
+    }
+
+    // Ordinal proof: alpha/experiences precedes beta/activities.
+    // Firing at ("activities", 1) succeeds because experiences do not advance the ordinal.
+    {
+        let (_temp, journal) = temp_two_entities();
+        write_rel(
+            &journal,
+            "facets/alpha/experiences/20260102.jsonl",
+            exp_body,
+        );
+        write_rel(&journal, "facets/beta/activities/20260102.jsonl", act_body);
+        commit_entity_merge_with_injector(
+            &journal,
+            "source",
+            "target",
+            EntityMergeOptions::default(),
+            Some(&|phase, idx| phase == "activities" && idx == 1),
+        )
+        .unwrap();
+    }
+
+    // Firing at ("activities", 0) observes alpha/experiences already rewritten, rolls back both,
+    // leaves zero path todos, and retry succeeds.
+    {
+        let (_temp, journal) = temp_two_entities();
+        let alpha_exp = write_rel(
+            &journal,
+            "facets/alpha/experiences/20260102.jsonl",
+            exp_body,
+        );
+        let beta_act = write_rel(&journal, "facets/beta/activities/20260102.jsonl", act_body);
+        let exp_for_hook = alpha_exp.clone();
+        let err = commit_entity_merge_with_injector(
+            &journal,
+            "source",
+            "target",
+            EntityMergeOptions::default(),
+            Some(&move |phase, idx| {
+                if phase == "activities" && idx == 0 {
+                    assert_eq!(
+                        read_json_line(&exp_for_hook)["entity_refs"],
+                        json!(["target"])
+                    );
+                    return true;
+                }
+                false
+            }),
+        );
+        assert!(err.is_err());
+        assert_eq!(fs::read_to_string(&alpha_exp).unwrap(), exp_body);
+        assert_eq!(fs::read_to_string(&beta_act).unwrap(), act_body);
+        assert!(journal.join("entities/source/entity.json").is_file());
+        assert!(todo_path_keys(&journal).is_empty());
+
+        commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default()).unwrap();
+        assert_eq!(read_json_line(&alpha_exp)["entity_refs"], json!(["target"]));
+        assert_eq!(
+            read_json_line(&beta_act)["active_entities"],
+            json!(["target"])
+        );
+    }
+
+    // Write failures in activities and separately in experiences roll back all prior rewrites in
+    // both kinds, leave zero path todos, and retry cleanly.
+    for fail_suffix in [
+        "facets/beta/activities/20260102.jsonl",
+        "facets/beta/experiences/20260102.jsonl",
+    ] {
+        let (_temp, journal) = temp_two_entities();
+        let files = [
+            (
+                write_rel(&journal, "facets/alpha/activities/20260102.jsonl", act_body),
+                act_body,
+            ),
+            (
+                write_rel(
+                    &journal,
+                    "facets/alpha/experiences/20260102.jsonl",
+                    exp_body,
+                ),
+                exp_body,
+            ),
+            (
+                write_rel(&journal, "facets/beta/activities/20260102.jsonl", act_body),
+                act_body,
+            ),
+            (
+                write_rel(&journal, "facets/beta/experiences/20260102.jsonl", exp_body),
+                exp_body,
+            ),
+        ];
+        let target_fail = solstone_core_journal_io::contained_path(&journal, fail_suffix).unwrap();
+        let failed = super::store::merge::test_hooks::with_write_failure_hook(
+            move |path| path == target_fail,
+            || commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default()),
+        );
+        assert!(failed.is_err(), "{fail_suffix}");
+        for (path, before) in &files {
+            assert_eq!(fs::read_to_string(path).unwrap(), *before, "{fail_suffix}");
+        }
+        assert!(journal.join("entities/source/entity.json").is_file());
+        assert!(todo_path_keys(&journal).is_empty(), "{fail_suffix}");
+
+        commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default()).unwrap();
+        assert_eq!(todo_path_keys(&journal).len(), 4);
+    }
+
+    // Malformed later experience file after earlier rewrites rolls back both kinds, leaves zero
+    // path todos, and retry succeeds once repaired.
+    {
+        let (_temp, journal) = temp_two_entities();
+        let act = write_rel(&journal, "facets/alpha/activities/20260102.jsonl", act_body);
+        let exp_good = write_rel(
+            &journal,
+            "facets/alpha/experiences/20260102.jsonl",
+            exp_body,
+        );
+        let exp_bad = write_rel(
+            &journal,
+            "facets/alpha/experiences/20260103.jsonl",
+            "{corrupt\n",
+        );
+        assert!(
+            commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default())
+                .is_err()
+        );
+        assert_eq!(fs::read_to_string(&act).unwrap(), act_body);
+        assert_eq!(fs::read_to_string(&exp_good).unwrap(), exp_body);
+        assert!(journal.join("entities/source/entity.json").is_file());
+        assert!(todo_path_keys(&journal).is_empty());
+
+        fs::remove_file(&exp_bad).unwrap();
+        commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default()).unwrap();
+        assert_eq!(todo_path_keys(&journal).len(), 2);
+    }
+}
+
+#[test]
+fn merge_continues_after_postcommit_search_enqueue_failure_without_rollback() {
+    let act_body = "{\"id\":\"a1\",\"active_entities\":[\"source\"]}\n";
+    let exp_body = "{\"id\":\"e1\",\"entity_refs\":[\"source\"]}\n";
+
+    // Single obstructed path target: merge commits, obstructed file stays untouched, remaining
+    // rewritten path is still enqueued.
+    {
+        let (_temp, journal) = temp_two_entities();
+        write_rel(&journal, "facets/work/activities/20260102.jsonl", act_body);
+        write_rel(&journal, "facets/work/experiences/20260102.jsonl", exp_body);
+        let obstructed_name = solstone_core_indexer_todo::Entry {
+            key: "facets/work/activities/20260102.jsonl".to_owned(),
+            kind: "path".to_owned(),
+            enqueued_ms: 0,
+            attempts: 0,
+            not_before_ms: 0,
+        }
+        .filename();
+        let obstructed = write_rel(
+            &journal,
+            &format!("indexer/todo/{obstructed_name}"),
+            "{not json",
+        );
+
+        let report =
+            commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default())
+                .unwrap();
+        assert_eq!(report.counts["activities"]["files_rewritten"], 2);
+        assert!(!journal.join("entities/source").exists());
+        assert!(!journal.join("health/entity-merge-recovery").exists());
+        assert_eq!(fs::read_to_string(&obstructed).unwrap(), "{not json");
+        assert_eq!(
+            todo_path_keys(&journal),
+            vec!["facets/work/experiences/20260102.jsonl"]
+        );
+    }
+
+    // Wholesale indexer/todo obstruction staged after "history" (before commit_source) fails all
+    // post-commit enqueue_path calls while committing cleanly without rollback.
+    {
+        let (_temp, journal) = temp_two_entities();
+        let act = write_rel(&journal, "facets/work/activities/20260102.jsonl", act_body);
+        let exp = write_rel(&journal, "facets/work/experiences/20260102.jsonl", exp_body);
+        let todo_path = journal.join("indexer/todo");
+        let todo_for_hook = todo_path.clone();
+        let report = commit_entity_merge_with_injector(
+            &journal,
+            "source",
+            "target",
+            EntityMergeOptions::default(),
+            Some(&move |phase, idx| {
+                if phase == "audit" && idx == 0 {
+                    if todo_for_hook.is_dir() {
+                        fs::remove_dir_all(&todo_for_hook).unwrap();
+                    }
+                    fs::create_dir_all(todo_for_hook.parent().unwrap()).unwrap();
+                    fs::write(&todo_for_hook, b"blocked").unwrap();
+                }
+                false
+            }),
+        )
+        .unwrap();
+        assert_eq!(report.counts["activities"]["files_rewritten"], 2);
+        assert!(!journal.join("entities/source").exists());
+        assert!(!journal.join("health/entity-merge-recovery").exists());
+        assert!(todo_path.is_file());
+        assert_eq!(read_json_line(&act)["active_entities"], json!(["target"]));
+        assert_eq!(read_json_line(&exp)["entity_refs"], json!(["target"]));
+    }
+}
+
+#[test]
+fn voiceprint_merge_zero_energy_reserves_key_and_preserves_target_extra_and_normalization() {
+    // Zero-energy then duplicate non-zero: absent target and pre-existing legacy v0 target.
+    for has_target in [false, true] {
+        let (_temp, journal) = temp_two_entities();
+        let target_path = journal.join("entities/target/voiceprints.npz");
+        let before = has_target.then(|| {
+            write_voiceprints(
+                &journal,
+                "target",
+                vec![row(3.0)],
+                vec![metadata("existing")],
+            );
+            fs::read(&target_path).unwrap()
+        });
+        write_voiceprints(
+            &journal,
+            "source",
+            vec![row(0.0), row(2.0)],
+            vec![metadata("k"), metadata("k")],
+        );
+        let expected_total = usize::from(has_target);
+        let preview =
+            preview_entity_merge(&journal, "source", "target", EntityMergeOptions::default())
+                .unwrap();
+        assert_eq!(
+            (preview.voiceprints_added, preview.voiceprints_target_total),
+            (0, expected_total)
+        );
+        assert!(!has_lock_files(&journal.join("entities")));
+
+        let stats = merge_voiceprints(&journal, "source", "target").unwrap();
+        assert_eq!(
+            (stats.added, stats.skipped_duplicate, stats.target_total),
+            (0, 1, expected_total)
+        );
+        if let Some(before) = before {
+            assert_eq!(fs::read(&target_path).unwrap(), before);
+            assert!(
+                journal
+                    .join("entities/target/voiceprints.npz.lock")
+                    .exists()
+            );
+        } else {
+            assert!(!target_path.exists());
+        }
+    }
+
+    // Reverse order (non-zero then zero) plus target.envelope.extra and non-unit existing target.
+    let (_temp, journal) = temp_two_entities();
+    let mut extra = serde_json::Map::new();
+    extra.insert("origin_note".to_owned(), json!("keep-me"));
+    let envelope = super::store::voiceprints::VoiceprintEnvelope {
+        version: 1,
+        encoder: Some(test_encoder()),
+        extra,
+    };
+    let target_bytes = write_voiceprints_npz(
+        &row(3.0),
+        &[metadata("existing")],
+        &envelope,
+        &test_encoder(),
+    )
+    .unwrap();
+    fs::write(
+        journal.join("entities/target/voiceprints.npz"),
+        target_bytes,
+    )
+    .unwrap();
+    write_voiceprints(
+        &journal,
+        "source",
+        vec![row(2.0), row(0.0)],
+        vec![metadata("k"), metadata("k")],
+    );
+    let preview =
+        preview_entity_merge(&journal, "source", "target", EntityMergeOptions::default()).unwrap();
+    let stats = merge_voiceprints(&journal, "source", "target").unwrap();
+    assert_eq!(
+        (preview.voiceprints_added, preview.voiceprints_target_total),
+        (1, 2)
+    );
+    assert_eq!(
+        (stats.added, stats.skipped_duplicate, stats.target_total),
+        (1, 1, 2)
+    );
+    let archive = read_rows(&journal, "target");
+    assert_eq!(
+        archive.envelope.extra.get("origin_note"),
+        Some(&json!("keep-me"))
+    );
+    assert!(archive.embeddings[..256].iter().all(|v| *v == 3.0));
+    let expected_unit = 1.0_f32 / (256.0_f32).sqrt();
+    assert!(
+        archive.embeddings[256..512]
+            .iter()
+            .all(|v| (*v - expected_unit).abs() < 1e-6)
+    );
+}
+
+#[test]
+fn voiceprint_merge_encoder_precedence_and_mismatch_parity() {
+    let target_enc = custom_encoder("target-enc", '1');
+    let source_enc = custom_encoder("source-enc", '2');
+    let fallback_enc = custom_encoder("fallback-enc", '3');
+
+    // Mismatch refuses in both preview and commit without touching target.
+    {
+        let (_temp, journal) = temp_two_entities();
+        write_voiceprints_with_identity(
+            &journal,
+            "source",
+            vec![row(2.0)],
+            vec![metadata("s")],
+            &source_enc,
+            false,
+        );
+        write_voiceprints_with_identity(
+            &journal,
+            "target",
+            vec![row(3.0)],
+            vec![metadata("t")],
+            &target_enc,
+            false,
+        );
+        let target_path = journal.join("entities/target/voiceprints.npz");
+        let before = fs::read(&target_path).unwrap();
+        for err in [
+            preview_entity_merge(&journal, "source", "target", EntityMergeOptions::default())
+                .unwrap_err(),
+            merge_voiceprints_with_encoder(
+                &journal,
+                "source",
+                "target",
+                &fallback_enc,
+                LockOptions::default(),
+            )
+            .unwrap_err(),
+        ] {
+            assert!(matches!(
+                err,
+                EntityMergeError::VoiceprintEncoderMismatch { source_encoder_id, target_encoder_id, .. }
+                    if source_encoder_id == "source-enc" && target_encoder_id == "target-enc"
+            ));
+        }
+        assert_eq!(fs::read(&target_path).unwrap(), before);
+    }
+
+    // Precedence: target > source > fallback.
+    for (case, target_setup, source_setup, expected) in [
+        (
+            "target_over_legacy_source",
+            Some((&target_enc, false)),
+            (&fallback_enc, true),
+            &target_enc,
+        ),
+        (
+            "source_over_legacy_target",
+            Some((&fallback_enc, true)),
+            (&source_enc, false),
+            &source_enc,
+        ),
+        (
+            "source_when_target_missing",
+            None,
+            (&source_enc, false),
+            &source_enc,
+        ),
+        (
+            "fallback_when_both_legacy",
+            Some((&target_enc, true)),
+            (&source_enc, true),
+            &fallback_enc,
+        ),
+    ] {
+        let (_temp, journal) = temp_two_entities();
+        if let Some((enc, legacy)) = target_setup {
+            write_voiceprints_with_identity(
+                &journal,
+                "target",
+                vec![row(3.0)],
+                vec![metadata("t")],
+                enc,
+                legacy,
+            );
+        }
+        write_voiceprints_with_identity(
+            &journal,
+            "source",
+            vec![row(2.0)],
+            vec![metadata("s")],
+            source_setup.0,
+            source_setup.1,
+        );
+        merge_voiceprints_with_encoder(
+            &journal,
+            "source",
+            "target",
+            &fallback_enc,
+            LockOptions::default(),
+        )
+        .unwrap();
+        assert_eq!(
+            read_rows(&journal, "target").envelope.encoder.as_ref(),
+            Some(expected),
+            "{case}"
+        );
+    }
+}
+
+#[test]
+fn voiceprint_merge_refuses_damaged_unrecognized_and_future_archives_with_or_without_source() {
+    for damage in ["corrupt", "unrecognized", "future_version"] {
+        for placement in ["source_only", "target_with_source", "target_without_source"] {
+            let (_temp, journal) = temp_two_entities();
+            if placement != "target_without_source" {
+                write_voiceprints(&journal, "source", vec![row(2.0)], vec![metadata("s")]);
+            }
+            write_voiceprints(&journal, "target", vec![row(3.0)], vec![metadata("t")]);
+            let victim = if placement == "source_only" {
+                "source"
+            } else {
+                "target"
+            };
+            let victim_path = journal.join(format!("entities/{victim}/voiceprints.npz"));
+            let damaged = match damage {
+                "corrupt" => b"not a zip".to_vec(),
+                "unrecognized" => {
+                    rewrite_member(&fs::read(&victim_path).unwrap(), "future.npy", Some(b"x"))
+                }
+                "future_version" => rewrite_member(
+                    &fs::read(&victim_path).unwrap(),
+                    "envelope.npy",
+                    Some(&envelope_npy(&test_encoder(), 2)),
+                ),
+                _ => unreachable!(),
+            };
+            fs::write(&victim_path, &damaged).unwrap();
+            let target_path = journal.join("entities/target/voiceprints.npz");
+            let before = fs::read(&target_path).unwrap();
+            assert!(
+                matches!(
+                    preview_entity_merge(
+                        &journal,
+                        "source",
+                        "target",
+                        EntityMergeOptions::default()
+                    ),
+                    Err(EntityMergeError::Refused(_))
+                ),
+                "{damage}/{placement}: preview"
+            );
+            assert!(
+                matches!(
+                    merge_voiceprints(&journal, "source", "target"),
+                    Err(EntityMergeError::Refused(_))
+                ),
+                "{damage}/{placement}: commit"
+            );
+            assert_eq!(
+                fs::read(&target_path).unwrap(),
+                before,
+                "{damage}/{placement}"
+            );
+        }
+    }
+}
+
+#[test]
+fn voiceprint_merge_preview_commit_parity_for_missing_and_noop_archives() {
+    for (case, src_key, tgt_key, expected) in [
+        ("both_missing", None, None, (0, 0, 0)),
+        (
+            "missing_source_legacy_v0_target",
+            None,
+            Some("t"),
+            (0, 0, 1),
+        ),
+        ("missing_target_valid_source", Some("s"), None, (1, 0, 1)),
+        (
+            "all_duplicate_legacy_v0_target",
+            Some("shared"),
+            Some("shared"),
+            (0, 1, 1),
+        ),
+    ] {
+        let (_temp, journal) = temp_two_entities();
+        let target_path = journal.join("entities/target/voiceprints.npz");
+        if let Some(k) = src_key {
+            write_voiceprints(&journal, "source", vec![row(2.0)], vec![metadata(k)]);
+        }
+        let before = tgt_key.map(|k| {
+            write_voiceprints(&journal, "target", vec![row(3.0)], vec![metadata(k)]);
+            fs::read(&target_path).unwrap()
+        });
+        let preview =
+            preview_entity_merge(&journal, "source", "target", EntityMergeOptions::default())
+                .unwrap();
+        let stats = merge_voiceprints(&journal, "source", "target").unwrap();
+        assert_eq!(
+            (preview.voiceprints_added, preview.voiceprints_target_total),
+            (expected.0, expected.2),
+            "{case}"
+        );
+        assert_eq!(
+            (stats.added, stats.skipped_duplicate, stats.target_total),
+            expected,
+            "{case}"
+        );
+        match (before, expected.0) {
+            (Some(bytes), 0) => assert_eq!(fs::read(&target_path).unwrap(), bytes, "{case}"),
+            (None, 0) => assert!(!target_path.exists(), "{case}"),
+            (None, 1) => {
+                let unit = 1.0_f32 / (256.0_f32).sqrt();
+                assert!(
+                    read_rows(&journal, "target")
+                        .embeddings
+                        .iter()
+                        .all(|v| (*v - unit).abs() < 1e-6),
+                    "{case}"
+                );
+            }
+            _ => unreachable!(),
+        }
+    }
+}

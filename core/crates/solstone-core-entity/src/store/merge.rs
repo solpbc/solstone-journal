@@ -288,31 +288,7 @@ pub fn preview_entity_merge<'a>(
     let (source_id, target_id) = (source.id, target.id);
     check_facet_links(journal, source_id, target_id)?;
     let (source, target) = ensure_voiceprint_merge_compatible(journal, source_id, target_id)?;
-    let mut keys = target
-        .as_ref()
-        .map(|a| {
-            a.metadata
-                .iter()
-                .map(|m| sample_identity(m))
-                .collect::<Result<HashSet<_>, _>>()
-        })
-        .transpose()?
-        .unwrap_or_default();
-    let mut voiceprints_added = 0;
-    if let Some(source) = source {
-        for (embedding, metadata) in source
-            .embeddings
-            .chunks_exact(EMBEDDING_WIDTH)
-            .zip(&source.metadata)
-        {
-            if keys.insert(sample_identity(metadata)?)
-                && embedding.iter().map(|v| v * v).sum::<f32>() > 0.0
-            {
-                voiceprints_added += 1;
-            }
-        }
-    }
-    let voiceprints_target_total = target.map_or(0, |a| a.rows) + voiceprints_added;
+    let voiceprints = select_voiceprint_samples(source.as_ref(), target.as_ref(), |_, _, _| {})?;
     let (notes_on_source, speaker_labels, activity_records) =
         preview_related_counts(journal, source_id, target_id, &plan)?;
     Ok(EntityMergePreview {
@@ -321,8 +297,8 @@ pub fn preview_entity_merge<'a>(
         target_identity: plan.target_after,
         aliases_added: plan.aliases_added,
         emails_added: plan.emails_added,
-        voiceprints_added,
-        voiceprints_target_total,
+        voiceprints_added: voiceprints.added,
+        voiceprints_target_total: voiceprints.target_total,
         notes_on_source,
         speaker_labels,
         activity_records,
@@ -361,30 +337,14 @@ fn preview_related_counts(
                 .map_err(refused)?
                 .live_count();
         }
-        for file in list_dir_entries(&facet.path.join("activities")).map_err(refused)? {
-            if file.kind != DirEntryKind::File
-                || file.path.extension().and_then(|s| s.to_str()) != Some("jsonl")
-            {
-                continue;
-            }
+        walk_facet_record_files(&facet.path, |kind, path| {
             let rows: Vec<Value> =
-                read_jsonl(&file.path, Vec::new(), MalformedPolicy::Raise).map_err(refused)?;
+                read_jsonl(path, Vec::new(), MalformedPolicy::Raise).map_err(refused)?;
             for mut row in rows {
-                activities += usize::from(rewrite_activity(&mut row, &names, target).0);
+                activities += usize::from(kind.rewrite(&mut row, &names, target).0);
             }
-        }
-        for file in list_dir_entries(&facet.path.join("experiences")).map_err(refused)? {
-            if file.kind != DirEntryKind::File
-                || file.path.extension().and_then(|s| s.to_str()) != Some("jsonl")
-            {
-                continue;
-            }
-            let rows: Vec<Value> =
-                read_jsonl(&file.path, Vec::new(), MalformedPolicy::Raise).map_err(refused)?;
-            for mut row in rows {
-                activities += usize::from(rewrite_experience(&mut row, source, target).0);
-            }
-        }
+            Ok(())
+        })?;
     }
     for day in day_dirs(journal).map_err(refused)?.into_values() {
         for segment in iter_segments(journal, PathOrDay::Directory(&day)).map_err(refused)? {
@@ -1092,6 +1052,47 @@ fn rewrite_experience(row: &mut Value, source_id: &str, target_id: &str) -> (boo
     }
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FacetRecordKind {
+    Activities,
+    Experiences,
+}
+
+impl FacetRecordKind {
+    const ALL: [Self; 2] = [Self::Activities, Self::Experiences];
+
+    fn dir_name(self) -> &'static str {
+        match self {
+            Self::Activities => "activities",
+            Self::Experiences => "experiences",
+        }
+    }
+
+    fn rewrite(self, row: &mut Value, names: &ActivityNames, target_id: &str) -> (bool, usize) {
+        match self {
+            Self::Activities => rewrite_activity(row, names, target_id),
+            Self::Experiences => rewrite_experience(row, names.source_id, target_id),
+        }
+    }
+}
+
+fn walk_facet_record_files(
+    facet_dir: &Path,
+    mut visit: impl FnMut(FacetRecordKind, &Path) -> Result<(), EntityMergeError>,
+) -> Result<(), EntityMergeError> {
+    for kind in FacetRecordKind::ALL {
+        for file in list_dir_entries(&facet_dir.join(kind.dir_name())).map_err(refused)? {
+            if file.kind != DirEntryKind::File
+                || file.path.extension().and_then(|s| s.to_str()) != Some("jsonl")
+            {
+                continue;
+            }
+            visit(kind, &file.path)?;
+        }
+    }
+    Ok(())
+}
+
 pub(crate) fn merge_activities(
     journal: &Path,
     names: &ActivityNames,
@@ -1099,51 +1100,39 @@ pub(crate) fn merge_activities(
     mut rollback: Option<&mut MergeRollback>,
     injector: Option<&FailureInjector>,
 ) -> Result<ActivityMergeStats, EntityMergeError> {
-    let facets = contained_path(journal, "facets")
-        .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
+    let facets = contained_path(journal, "facets").map_err(refused)?;
     let mut stats = ActivityMergeStats::default();
     let mut artifact_index = 0;
-    for facet in
-        list_dir_entries(&facets).map_err(|error| EntityMergeError::Refused(error.to_string()))?
-    {
+    for facet in list_dir_entries(&facets).map_err(refused)? {
         if facet.kind != DirEntryKind::Directory {
             continue;
         }
-        let activities = facet.path.join("activities");
-        for file in list_dir_entries(&activities)
-            .map_err(|error| EntityMergeError::Refused(error.to_string()))?
-        {
-            if file.kind != DirEntryKind::File
-                || file.path.extension().and_then(|value| value.to_str()) != Some("jsonl")
-            {
-                continue;
-            }
+        walk_facet_record_files(&facet.path, |kind, path| {
             stats.files_scanned += 1;
             let mut preview_rows: Vec<Value> =
-                read_jsonl(&file.path, Vec::new(), MalformedPolicy::Raise)
-                    .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
-            let would_change = preview_rows
+                read_jsonl(path, Vec::new(), MalformedPolicy::Raise).map_err(refused)?;
+            if !preview_rows
                 .iter_mut()
-                .any(|row| rewrite_activity(row, names, target_id).0);
-            if !would_change {
-                continue;
+                .any(|row| kind.rewrite(row, names, target_id).0)
+            {
+                return Ok(());
             }
             let (newly_locked, _direct_lock) = match rollback.as_deref_mut() {
-                Some(rollback) => (rollback.lock_file(&file.path)?, None),
+                Some(rollback) => (rollback.lock_file(path)?, None),
                 None => (
                     false,
-                    hold_or_reuse_lock(&file.path, LockOptions::default())
-                        .map_err(|error| EntityMergeError::Refused(error.to_string()))?,
+                    hold_or_reuse_lock(path, LockOptions::default()).map_err(refused)?,
                 ),
             };
+            #[cfg(test)]
+            test_hooks::before_locked_reread(path);
             let mut rows: Vec<Value> =
-                read_jsonl(&file.path, Vec::new(), MalformedPolicy::Raise)
-                    .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
+                read_jsonl(path, Vec::new(), MalformedPolicy::Raise).map_err(refused)?;
             let mut file_changed = false;
             let mut file_records = 0;
             let mut file_fields = 0;
-            for row in rows.iter_mut() {
-                let (changed, fields) = rewrite_activity(row, names, target_id);
+            for row in &mut rows {
+                let (changed, fields) = kind.rewrite(row, names, target_id);
                 file_fields += fields;
                 if changed {
                     file_records += 1;
@@ -1152,75 +1141,24 @@ pub(crate) fn merge_activities(
             }
             if !file_changed {
                 if newly_locked && let Some(rollback) = rollback.as_deref_mut() {
-                    rollback.unlock_file(&file.path);
+                    rollback.unlock_file(path);
                 }
-                continue;
+                return Ok(());
             }
-            capture_rollback_file(&mut rollback, journal, &file.path)?;
-            write_jsonl(&file.path, rows, AtomicWriteOptions::default())
-                .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
+            capture_rollback_file(&mut rollback, journal, path)?;
+            #[cfg(test)]
+            test_hooks::before_write(path)?;
+            write_jsonl(path, rows, AtomicWriteOptions::default()).map_err(refused)?;
             stats.records_rewritten += file_records;
             stats.fields_rewritten += file_fields;
-            stats.rewritten_paths.push(file.path.clone());
-            inject_failure(injector, "activities", artifact_index)?;
-            artifact_index += 1;
+            stats.rewritten_paths.push(path.to_path_buf());
+            if kind == FacetRecordKind::Activities {
+                inject_failure(injector, "activities", artifact_index)?;
+                artifact_index += 1;
+            }
             stats.files_rewritten += 1;
-        }
-        let experiences = facet.path.join("experiences");
-        for file in list_dir_entries(&experiences)
-            .map_err(|error| EntityMergeError::Refused(error.to_string()))?
-        {
-            if file.kind != DirEntryKind::File
-                || file.path.extension().and_then(|value| value.to_str()) != Some("jsonl")
-            {
-                continue;
-            }
-            stats.files_scanned += 1;
-            let mut preview_rows: Vec<Value> =
-                read_jsonl(&file.path, Vec::new(), MalformedPolicy::Raise)
-                    .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
-            let would_change = preview_rows
-                .iter_mut()
-                .any(|row| rewrite_experience(row, names.source_id, target_id).0);
-            if !would_change {
-                continue;
-            }
-            let (newly_locked, _direct_lock) = match rollback.as_deref_mut() {
-                Some(rollback) => (rollback.lock_file(&file.path)?, None),
-                None => (
-                    false,
-                    hold_or_reuse_lock(&file.path, LockOptions::default())
-                        .map_err(|error| EntityMergeError::Refused(error.to_string()))?,
-                ),
-            };
-            let mut rows: Vec<Value> =
-                read_jsonl(&file.path, Vec::new(), MalformedPolicy::Raise)
-                    .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
-            let mut file_changed = false;
-            let mut file_records = 0;
-            let mut file_fields = 0;
-            for row in rows.iter_mut() {
-                let (changed, fields) = rewrite_experience(row, names.source_id, target_id);
-                file_fields += fields;
-                if changed {
-                    file_records += 1;
-                    file_changed = true;
-                }
-            }
-            if !file_changed {
-                if newly_locked && let Some(rollback) = rollback.as_deref_mut() {
-                    rollback.unlock_file(&file.path);
-                }
-                continue;
-            }
-            capture_rollback_file(&mut rollback, journal, &file.path)?;
-            write_jsonl(&file.path, rows, AtomicWriteOptions::default())
-                .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
-            stats.records_rewritten += file_records;
-            stats.fields_rewritten += file_fields;
-            stats.rewritten_paths.push(file.path.clone());
-            stats.files_rewritten += 1;
-        }
+            Ok(())
+        })?;
     }
     Ok(stats)
 }
@@ -1600,31 +1538,62 @@ pub(crate) fn merge_voiceprints(
     let source = load_voiceprints(&source_path)?;
     let target = load_voiceprints(&target_path)?;
     ensure_loaded_archives_merge_compatible(source_id, target_id, &source, &target)?;
+    let mut accepted_embeddings = Vec::new();
+    let mut accepted_metadata = Vec::new();
+    let stats = select_voiceprint_samples(
+        source.as_ref(),
+        target.as_ref(),
+        |embedding, norm, metadata| {
+            accepted_embeddings.extend(embedding.iter().map(|value| value / norm));
+            accepted_metadata.push(metadata.to_owned());
+        },
+    )?;
+    if stats.added > 0 {
+        let source = source.as_ref().expect("additions require a source archive");
+        let (mut embeddings, mut metadata, envelope) = match target {
+            Some(target) => (target.embeddings, target.metadata, target.envelope),
+            None => (Vec::new(), Vec::new(), VoiceprintEnvelope::default()),
+        };
+        let selected_encoder = envelope
+            .encoder
+            .as_ref()
+            .or(source.envelope.encoder.as_ref())
+            .unwrap_or(fallback_encoder);
+        embeddings.extend(accepted_embeddings);
+        metadata.extend(accepted_metadata);
+        let bytes = write_voiceprints_npz(&embeddings, &metadata, &envelope, selected_encoder)
+            .map_err(refused)?;
+        atomic_replace(&target_path, &bytes, AtomicWriteOptions::default()).map_err(refused)?;
+    }
+    Ok(stats)
+}
+
+/// Apply one sample-selection rule for both merge preview and locked commit:
+/// seed target keys first, reserve each new source key before rejecting
+/// zero-energy rows, keep whole-row fallback for unaddressed metadata, and
+/// invoke `on_accept` only for rows that will be appended.
+fn select_voiceprint_samples(
+    source: Option<&VoiceprintArchive>,
+    target: Option<&VoiceprintArchive>,
+    mut on_accept: impl FnMut(&[f32], f32, &str),
+) -> Result<VoiceprintMergeStats, EntityMergeError> {
+    let target_rows = target.map_or(0, |archive| archive.rows);
     let Some(source) = source else {
-        let target_total = target.map_or(0, |archive| archive.rows);
         return Ok(VoiceprintMergeStats {
-            target_total,
+            target_total: target_rows,
             ..VoiceprintMergeStats::default()
         });
     };
-    let mut target = target.unwrap_or(VoiceprintArchive {
-        embeddings: Vec::new(),
-        rows: 0,
-        metadata: Vec::new(),
-        envelope: VoiceprintEnvelope::default(),
-        unrecognized_members: Vec::new(),
-    });
-    let selected_encoder = target
-        .envelope
-        .encoder
-        .as_ref()
-        .or(source.envelope.encoder.as_ref())
-        .unwrap_or(fallback_encoder);
     let mut existing = target
-        .metadata
-        .iter()
-        .map(|metadata| sample_identity(metadata))
-        .collect::<Result<HashSet<_>, _>>()?;
+        .map(|archive| {
+            archive
+                .metadata
+                .iter()
+                .map(|metadata| sample_identity(metadata))
+                .collect::<Result<HashSet<_>, _>>()
+        })
+        .transpose()?
+        .unwrap_or_default();
     let mut stats = VoiceprintMergeStats::default();
     for (embedding, metadata) in source
         .embeddings
@@ -1641,26 +1610,11 @@ pub(crate) fn merge_voiceprints(
             .sum::<f32>()
             .sqrt();
         if norm > 0.0 {
-            target
-                .embeddings
-                .extend(embedding.iter().map(|value| value / norm));
-            target.metadata.push(metadata.clone());
+            on_accept(embedding, norm, metadata);
             stats.added += 1;
         }
     }
-    target.rows = target.metadata.len();
-    stats.target_total = target.rows;
-    if stats.added > 0 {
-        let bytes = write_voiceprints_npz(
-            &target.embeddings,
-            &target.metadata,
-            &target.envelope,
-            selected_encoder,
-        )
-        .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
-        atomic_replace(&target_path, &bytes, AtomicWriteOptions::default())
-            .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
-    }
+    stats.target_total = target_rows + stats.added;
     Ok(stats)
 }
 
@@ -1684,10 +1638,10 @@ fn ensure_loaded_archives_merge_compatible(
     target: &Option<VoiceprintArchive>,
 ) -> Result<(), EntityMergeError> {
     if let Some(archive) = source {
-        ensure_merge_archive_allowed(archive)?;
+        archive.ensure_editable().map_err(refused)?;
     }
     if let Some(archive) = target {
-        ensure_merge_archive_allowed(archive)?;
+        archive.ensure_editable().map_err(refused)?;
     }
     if let (Some(source_encoder), Some(target_encoder)) = (
         source
@@ -1708,30 +1662,12 @@ fn ensure_loaded_archives_merge_compatible(
     Ok(())
 }
 
-fn ensure_merge_archive_allowed(archive: &VoiceprintArchive) -> Result<(), EntityMergeError> {
-    if let Some(member) = archive.unrecognized_members.first() {
-        return Err(EntityMergeError::Refused(format!(
-            "voiceprint archive has unrecognized member {member}"
-        )));
-    }
-    if archive.envelope.version > 1 {
-        return Err(EntityMergeError::Refused(format!(
-            "voiceprint envelope version {} exceeds supported version 1",
-            archive.envelope.version
-        )));
-    }
-    Ok(())
-}
-
 fn load_voiceprints(path: &Path) -> Result<Option<VoiceprintArchive>, EntityMergeError> {
-    if !path_lexists(path).map_err(|error| EntityMergeError::Refused(error.to_string()))? {
+    if !path_lexists(path).map_err(refused)? {
         return Ok(None);
     }
-    let bytes = read_bytes(path, Vec::new())
-        .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
-    read_voiceprints_npz(&bytes)
-        .map(Some)
-        .map_err(|error| EntityMergeError::Refused(error.to_string()))
+    let bytes = read_bytes(path, Vec::new()).map_err(refused)?;
+    read_voiceprints_npz(&bytes).map(Some).map_err(refused)
 }
 
 /// What makes two saved samples the same one: their address or, for a row the store
@@ -2080,5 +2016,239 @@ fn other_entities(
             "Cannot merge '{source_id}': referenced in aka lists of entity ids: {}",
             ids.join(", ")
         )))
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod test_hooks {
+    use std::cell::RefCell;
+    use std::path::Path;
+
+    use super::EntityMergeError;
+
+    type LockedRereadHook = Box<dyn FnMut(&Path)>;
+    type WriteFailureHook = Box<dyn FnMut(&Path) -> bool>;
+
+    thread_local! {
+        static LOCKED_REREAD_HOOK: RefCell<Option<LockedRereadHook>> = RefCell::new(None);
+        static WRITE_FAILURE_HOOK: RefCell<Option<WriteFailureHook>> = RefCell::new(None);
+    }
+
+    pub(super) fn before_locked_reread(path: &Path) {
+        let hook = LOCKED_REREAD_HOOK.with(|slot| slot.borrow_mut().take());
+        if let Some(mut hook) = hook {
+            hook(path);
+            LOCKED_REREAD_HOOK.with(|slot| *slot.borrow_mut() = Some(hook));
+        }
+    }
+
+    pub(super) fn before_write(path: &Path) -> Result<(), EntityMergeError> {
+        let hook = WRITE_FAILURE_HOOK.with(|slot| slot.borrow_mut().take());
+        let Some(mut hook) = hook else {
+            return Ok(());
+        };
+        let fail = hook(path);
+        WRITE_FAILURE_HOOK.with(|slot| *slot.borrow_mut() = Some(hook));
+        if fail {
+            return Err(EntityMergeError::Refused(format!(
+                "forced facet record write failure: {}",
+                path.display()
+            )));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn with_locked_reread_hook<T>(
+        hook: impl FnMut(&Path) + 'static,
+        run: impl FnOnce() -> T,
+    ) -> T {
+        struct Reset;
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                LOCKED_REREAD_HOOK.with(|slot| *slot.borrow_mut() = None);
+            }
+        }
+        LOCKED_REREAD_HOOK.with(|slot| *slot.borrow_mut() = Some(Box::new(hook)));
+        let _reset = Reset;
+        run()
+    }
+
+    pub(crate) fn with_write_failure_hook<T>(
+        hook: impl FnMut(&Path) -> bool + 'static,
+        run: impl FnOnce() -> T,
+    ) -> T {
+        struct Reset;
+        impl Drop for Reset {
+            fn drop(&mut self) {
+                WRITE_FAILURE_HOOK.with(|slot| *slot.borrow_mut() = None);
+            }
+        }
+        WRITE_FAILURE_HOOK.with(|slot| *slot.borrow_mut() = Some(Box::new(hook)));
+        let _reset = Reset;
+        run()
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::disallowed_methods, clippy::disallowed_types)]
+mod tests {
+    use super::*;
+    use solstone_core_journal_io::{current_thread_holds_lock, lock_is_held};
+    use std::fs;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    fn seed_kind_file(journal: &Path, kind: &str, matching: bool) -> PathBuf {
+        let rel = format!("facets/work/{kind}/20260102.jsonl");
+        let path = journal.join(&rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let row = match (kind, matching) {
+            ("activities", true) => json!({"id":"a1","active_entities":["source"]}),
+            ("activities", false) => json!({"id":"a1","active_entities":["other"]}),
+            ("experiences", true) => json!({"id":"e1","entity_refs":["source"]}),
+            ("experiences", false) => json!({"id":"e1","entity_refs":["other"]}),
+            _ => unreachable!(),
+        };
+        fs::write(&path, format!("{row}\n")).unwrap();
+        contained_path(journal, &rel).unwrap()
+    }
+
+    fn recovery_snapshot_count(journal: &Path) -> u64 {
+        let state: Value = serde_json::from_slice(
+            &fs::read(journal.join("health/entity-merge-recovery/state.json")).unwrap(),
+        )
+        .unwrap();
+        state["snapshot_count"].as_u64().unwrap()
+    }
+
+    #[test]
+    fn merge_activities_unchanged_second_read_releases_only_newly_acquired_locks_in_both_kinds() {
+        let others = Others::default();
+        let source_names = vec!["source".to_owned()];
+        let names = ActivityNames {
+            source_id: "source",
+            source_names: &source_names,
+            target_id: "target",
+            target_name: "target",
+            others: &others,
+        };
+        for kind in ["activities", "experiences"] {
+            for vanish in [false, true] {
+                for mode in ["new_rollback_lock", "preexisting_rollback_lock", "direct"] {
+                    let temp = tempfile::tempdir().unwrap();
+                    let journal = fs::canonicalize(temp.path()).unwrap();
+                    let canonical = seed_kind_file(&journal, kind, true);
+                    let unchanged_bytes = match kind {
+                        "activities" => "{\"id\":\"a1\",\"active_entities\":[\"other\"]}\n",
+                        "experiences" => "{\"id\":\"e1\",\"entity_refs\":[\"other\"]}\n",
+                        _ => unreachable!(),
+                    };
+                    let mut rollback =
+                        (mode != "direct").then(|| MergeRollback::begin(&journal).unwrap());
+                    if mode == "preexisting_rollback_lock" {
+                        assert!(rollback.as_mut().unwrap().lock_file(&canonical).unwrap());
+                    }
+                    let saw_locked = Arc::new(AtomicBool::new(false));
+                    let saw_locked_hook = Arc::clone(&saw_locked);
+                    let stats = test_hooks::with_locked_reread_hook(
+                        move |path| {
+                            assert!(
+                                lock_is_held(path).unwrap(),
+                                "lock must be held during reread"
+                            );
+                            assert!(
+                                current_thread_holds_lock(path),
+                                "current thread must hold lock during reread"
+                            );
+                            saw_locked_hook.store(true, Ordering::SeqCst);
+                            if vanish {
+                                fs::remove_file(path).unwrap();
+                            } else {
+                                fs::write(path, unchanged_bytes).unwrap();
+                            }
+                        },
+                        || {
+                            merge_activities(&journal, &names, "target", rollback.as_mut(), None)
+                                .unwrap()
+                        },
+                    );
+                    assert!(
+                        saw_locked.load(Ordering::SeqCst),
+                        "{kind}/{vanish}/{mode}: hook did not run"
+                    );
+                    assert_eq!(stats.files_scanned, 1);
+                    assert_eq!(stats.files_rewritten, 0);
+                    assert_eq!(stats.records_rewritten, 0);
+                    assert_eq!(stats.fields_rewritten, 0);
+                    assert!(stats.rewritten_paths.is_empty());
+                    if vanish {
+                        assert!(
+                            !canonical.exists(),
+                            "{kind}/{mode}: vanished file recreated"
+                        );
+                    } else {
+                        assert_eq!(fs::read_to_string(&canonical).unwrap(), unchanged_bytes);
+                    }
+                    if let Some(ref mut rb) = rollback {
+                        assert_eq!(recovery_snapshot_count(&journal), 0);
+                        assert!(
+                            !journal
+                                .join("health/entity-merge-recovery/00000000.json")
+                                .exists()
+                        );
+                        if mode == "preexisting_rollback_lock" {
+                            assert!(lock_is_held(&canonical).unwrap());
+                            assert!(current_thread_holds_lock(&canonical));
+                            assert!(
+                                !rb.lock_file(&canonical).unwrap(),
+                                "{kind}/{vanish}: preexisting lock was released"
+                            );
+                        } else {
+                            assert!(!lock_is_held(&canonical).unwrap());
+                            assert!(!current_thread_holds_lock(&canonical));
+                        }
+                    } else {
+                        assert!(!lock_is_held(&canonical).unwrap());
+                        assert!(!current_thread_holds_lock(&canonical));
+                    }
+                    drop(rollback);
+                    assert!(!lock_is_held(&canonical).unwrap());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn merge_activities_malformed_second_read_refuses_in_both_kinds() {
+        let others = Others::default();
+        let source_names = vec!["source".to_owned()];
+        let names = ActivityNames {
+            source_id: "source",
+            source_names: &source_names,
+            target_id: "target",
+            target_name: "target",
+            others: &others,
+        };
+        for kind in ["activities", "experiences"] {
+            let temp = tempfile::tempdir().unwrap();
+            let journal = fs::canonicalize(temp.path()).unwrap();
+            let canonical = seed_kind_file(&journal, kind, true);
+            let mut rollback = MergeRollback::begin(&journal).unwrap();
+            let error = test_hooks::with_locked_reread_hook(
+                |path| {
+                    assert!(lock_is_held(path).unwrap());
+                    fs::write(path, "{broken\n").unwrap();
+                },
+                || merge_activities(&journal, &names, "target", Some(&mut rollback), None),
+            )
+            .unwrap_err();
+            assert!(
+                matches!(error, EntityMergeError::Refused(_)),
+                "{kind}: {error:?}"
+            );
+            assert_eq!(fs::read_to_string(&canonical).unwrap(), "{broken\n");
+            assert_eq!(recovery_snapshot_count(&journal), 0);
+            drop(rollback);
+        }
     }
 }
