@@ -2896,7 +2896,7 @@ fn step_brain(context: &mut SetupContext<'_>) -> Result<StepResult, StepExecutio
             reason,
         ));
     }
-    if context.args.skip_brain {
+    if context.resolved.is_on("skip_brain") {
         return Ok(skipped_result(
             StepName::Brain,
             Vec::new(),
@@ -4916,6 +4916,91 @@ mod tests {
         assert!(
             config["providers"].get("active").is_none() || config["providers"]["active"].is_null()
         );
+    }
+
+    #[test]
+    fn brain_runs_only_when_neither_skip_flag_was_given() {
+        let run = |name: &str, argv: &[&str], config: Option<Value>| {
+            let (args, resolved, root, home) = fixture(name, argv);
+            if let Some(config) = config {
+                let path = get_journal_config_path(&resolved.journal_path);
+                fs::create_dir_all(path.parent().unwrap()).unwrap();
+                fs::write(path, config.to_string()).unwrap();
+            }
+            let mut runner = FakeRunner::new(vec![Ok(CommandOutput {
+                exit_code: 0,
+                stdout: String::new(),
+                stderr: String::new(),
+                timed_out: false,
+            })]);
+            let mut prompt = Prompt(false);
+            let result = step_brain(&mut context(
+                &args,
+                &resolved,
+                &root,
+                &home,
+                &mut runner,
+                &mut prompt,
+                None,
+            ))
+            .unwrap();
+            (result.status, result.reason, runner.requests.len())
+        };
+        let created = json!({"setup": {"completed_at": 1_791_570_000.0}});
+        let skipped = |reason: SkipReason| (StepStatus::Skipped, Some(reason.as_str().into()), 0);
+
+        for (name, argv, config, expected) in [
+            (
+                "brain-models",
+                &["--skip-models"][..],
+                Some(created.clone()),
+                skipped(SkipReason::SkipModelsImpliesSkipBrain),
+            ),
+            (
+                "brain-brain",
+                &["--skip-brain"],
+                Some(created.clone()),
+                skipped(SkipReason::SkipBrain),
+            ),
+            (
+                "brain-both",
+                &["--skip-models", "--skip-brain"],
+                Some(created.clone()),
+                skipped(SkipReason::SkipBrain),
+            ),
+            (
+                "brain-neither",
+                &[],
+                Some(created.clone()),
+                (StepStatus::Ok, None, 1),
+            ),
+            (
+                "brain-models-service",
+                &["--skip-models", "--skip-service"],
+                Some(created),
+                skipped(SkipReason::SkipModelsImpliesSkipBrain),
+            ),
+            (
+                "brain-models-uncreated",
+                &["--skip-models"],
+                None,
+                skipped(SkipReason::SkipModelsImpliesSkipBrain),
+            ),
+            (
+                "brain-models-provider",
+                &["--skip-models"],
+                Some(json!({"providers": {"active": {"provider": "openai"}}})),
+                skipped(SkipReason::ProviderAlreadyConfigured),
+            ),
+            (
+                "brain-models-malformed",
+                &["--skip-models"],
+                Some(json!({"providers": "openai"})),
+                skipped(SkipReason::ProviderConfigUnexpectedShape),
+            ),
+        ] {
+            assert_eq!(run(name, argv, config), expected, "{name}");
+        }
     }
 
     fn check_report(

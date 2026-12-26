@@ -86,6 +86,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the settings view, "load older" on a facet's activity log now goes back one day at a time. before, it skipped every other day.
 - on the settings view, one damaged row in a facet's activity log no longer hides the rest of that day. if a day can't be read at all, the log now says so, shows the error and a way to get help, and still loads the days before it. before, it could say nothing had been logged.
 - in the journal app on windows, if a restore from a backup set files aside or couldn't bring some back, the app could say "the journal's setup state could not be read", even though the restore had finished. now setup finishes, and "open your journal" takes you to the backup view first, which tells you about them.
+- `solstone journal setup --skip-models` could still set up the model for local thinking. now it leaves that alone, as `--skip-brain` does.
 
 ## [2.0.122] - 2026-12-26
 

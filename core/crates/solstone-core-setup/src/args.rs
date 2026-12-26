@@ -418,14 +418,20 @@ impl ResolvedSetup {
     /// The run loop must use these resolved values, not [`SetupMode`].
     #[must_use]
     pub fn should_short_circuit(&self) -> bool {
-        ["explain", "dry_run"].into_iter().any(|key| {
-            self.args_resolved
-                .get(key)
-                .and_then(Value::as_object)
-                .and_then(|value| value.get("value"))
-                .and_then(Value::as_bool)
-                .unwrap_or(false)
-        })
+        ["explain", "dry_run"]
+            .into_iter()
+            .any(|key| self.is_on(key))
+    }
+
+    /// Whether a resolved switch is on, by its own flag or one that implies it.
+    #[must_use]
+    pub fn is_on(&self, key: &str) -> bool {
+        self.args_resolved
+            .get(key)
+            .and_then(Value::as_object)
+            .and_then(|value| value.get("value"))
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
     }
 }
 
