@@ -2878,7 +2878,7 @@ journal.cli.talent.daily.owner.identity.merged = 충돌: 준비 후 승격 식�
 
 journal.cli.talent.daily.owner.identity.moved = 충돌: 준비 후 승격 식별 정보가 이동했습니다
 
-journal.cli.talent.daily.owner.identity.unreadable = 충돌: 승격 { $name } 항목의 개체 ID는 { $slug }이며, 해당 개체의 식별 정보 { $directory } 경로를 읽을 수 없습니다
+journal.cli.talent.daily.owner.identity.unreadable = 충돌: 승격 { $name } 항목에서 만든 개체 ID { $slug } 항목의 식별 정보 { $directory } 경로를 읽을 수 없습니다
 
 journal.cli.talent.daily.owner.merge.proposals.changed = 충돌: 준비 후 합칠 후보가 변경되었습니다
 
@@ -3270,7 +3270,7 @@ journal.cli.talent.preview.recovery.choose.a.talent.that.reads.its.activity.sour
 
 journal.cli.talent.preview.recovery.choose.a.talent.whose.required.pre.step.is.available.in.the = 네이티브 런타임에서 필요한 준비 단계를 사용할 수 있는 처리 모듈을 선택하세요.
 
-journal.cli.talent.preview.recovery.choose.a.talent.whose.schedule.is.activity = 예약 유형이 { $schedule }인 처리 모듈을 선택하세요.
+journal.cli.talent.preview.recovery.choose.a.talent.whose.schedule.is.activity = 처리 모듈을 선택하세요. 필요한 예약 유형: { $schedule }
 
 journal.cli.talent.preview.recovery.choose.an.activity.id.stored.in.the.requested.day.and.facet = 요청한 날짜와 패싯에 저장된 활동 ID를 선택하세요.
 
