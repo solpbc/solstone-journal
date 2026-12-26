@@ -933,11 +933,11 @@ journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.f
 
 journal.window.entities.entity.delete.copy.back.back = kembali
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = ada proses lain yang sedang mengubahnya saat ini. coba lagi sebentar lagi.
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = ada proses lain yang sedang mengubah ini sekarang. coba lagi sebentar lagi.
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = ada proses lain yang sedang mengubah ini saat ini, sehingga yang ini tidak dipindahkan. coba lagi sebentar lagi.
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = ada proses lain yang sedang mengubah ini sekarang, sehingga yang ini tidak dipindahkan. coba lagi sebentar lagi.
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = ada proses lain yang sedang mengubah ini saat ini, sehingga yang ini tidak dihapus permanen. coba lagi sebentar lagi.
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = ada proses lain yang sedang mengubah ini sekarang, sehingga yang ini tidak dihapus permanen. coba lagi sebentar lagi.
 
 journal.window.entities.entity.delete.copy.button.delete = hapus
 
@@ -1411,7 +1411,7 @@ journal.window.entities.observation.grid.count = { $quantity ->
 
 journal.window.entities.observation.latest.day = hari terbaru: { $day }
 
-journal.window.entities.observation.none.with.entity = belum ada apa pun yang terkait dengan { $entity_name }.
+journal.window.entities.observation.none.with.entity = belum ada catatan tentang { $entity_name } di sini.
 
 journal.window.entities.observation.none.with.entity.shared = belum ada catatan tentang { $entity_name } di sini. keterkaitan di atas berasal dari acara bersama.
 
@@ -1459,7 +1459,7 @@ journal.window.entities.response.delete.refusal.bad.request = penghapusan itu ti
 
 journal.window.entities.response.delete.refusal.busy = jurnal Anda sedang sibuk; coba lagi sebentar lagi
 
-journal.window.entities.response.delete.refusal.failed = jurnal Anda tidak dapat memindahkan ini ke tong sampah
+journal.window.entities.response.delete.refusal.failed = jurnal Anda tidak dapat memindahkan entitas ini ke tong sampah
 
 journal.window.entities.response.delete.refusal.gone = entitas itu tidak ada di jurnal Anda
 

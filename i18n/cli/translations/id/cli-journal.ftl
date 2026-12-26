@@ -366,7 +366,7 @@ journal.cli.grab.missing.reason.owner = Anda menghapus video asli
 
 journal.cli.grab.missing.reason.policy = Anda menghapus video asli setelah ditandai oleh pengaturan retensi Anda
 
-journal.cli.grab.missing.reason.trash = video asli ada di tong sampah; Anda dapat memulihkannya di Pengaturan
+journal.cli.grab.missing.reason.trash = video asli ada di tong sampah; Anda dapat memulihkannya di pengaturan
 
 journal.cli.grab.missing.reason.unknown = video asli tidak lagi berada di jurnal Anda
 

@@ -1153,7 +1153,7 @@ journal.window.facets.curation.ambiguity.same.person = apakah "{ $ambiguous_name
 journal.window.facets.curation.ambiguity.unticked = jika Anda mencentang sebagian, sisanya tetap di sini untuk nanti.
 
 journal.window.facets.curation.ambiguity.waiting = { $waiting_quantity ->
-       *[other] nama-nama ini yang paling cocok. { $waiting } lagi menyusul.
+       *[other] nama-nama ini yang paling cocok. { $waiting } lainnya menyusul.
     }
 
 journal.window.facets.curation.ambiguity.which.names = mana saja dari nama-nama ini yang merupakan { $candidate_name }?
@@ -1744,7 +1744,7 @@ journal.window.facets.experiences.detail.placeholder = pilih pengalaman untuk me
 
 journal.window.facets.experiences.edit.helper = kolom yang Anda edit tetap sesuai tulisan Anda selama aktivitasnya tetap berada dalam pengalaman ini.
 
-journal.window.facets.experiences.edit.save.changed = pengalaman ini berubah saat Anda mengeditnya, jadi perubahan Anda tidak disimpan. yang Anda tulis masih ada di sini. salin apa pun yang ingin Anda pertahankan, lalu batalkan dan edit lagi.
+journal.window.facets.experiences.edit.save.changed = pengalaman ini berubah saat Anda mengeditnya, jadi perubahan Anda tidak disimpan. yang Anda tulis masih ada di sini. salin apa pun yang ingin Anda pertahankan, lalu pilih batal dan edit lagi.
 
 journal.window.facets.experiences.edit.save.error = tidak dapat menyimpan perubahan Anda. tidak ada yang berubah.
 
