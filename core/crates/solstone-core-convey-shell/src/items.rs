@@ -3561,17 +3561,22 @@ fn screenshot_title(description: Option<&str>) -> String {
 /// The words a list row carries for a screenshot: the start of what is on the
 /// screen, with its first phrase, so that a search finds it by either.
 fn screenshot_snippet(markdown: &str, locale: &str) -> String {
-    let start = extract_snippet(&screen_text_below_status_bar(markdown, locale));
-    match first_phrase_on_screen(markdown, locale) {
+    let below = screen_text_below_status_bar(markdown, locale);
+    let start = extract_snippet(&below);
+    match first_phrase_in_screen_text(&below, locale) {
         Some(phrase) if !start.contains(&phrase) => format!("{phrase} {start}"),
         _ => start,
     }
 }
 
 /// The first line under the status bar that is a phrase.
+#[cfg(test)]
 fn first_phrase_on_screen(markdown: &str, locale: &str) -> Option<String> {
-    screen_text_below_status_bar(markdown, locale)
-        .lines()
+    first_phrase_in_screen_text(&screen_text_below_status_bar(markdown, locale), locale)
+}
+
+fn first_phrase_in_screen_text(text: &str, locale: &str) -> Option<String> {
+    text.lines()
         .filter_map(screen_words)
         .find(|words| !is_unavailable_caption_line(words) && is_phrase(words, locale))
         .map(|words| truncate_word_boundary(&words, 68, 24))
@@ -5135,6 +5140,61 @@ fn extract_device_photo_items(
 }
 
 #[allow(clippy::too_many_arguments)]
+fn device_screenshot_row(
+    day: &str,
+    stream: &str,
+    seg_key: &str,
+    seg_dir: &Path,
+    time: &str,
+    source_label: &str,
+    facet: Option<FacetBadge>,
+    image: Option<&str>,
+    snippet: String,
+    detail: RowDetail,
+) -> ItemRow {
+    let title = match detail {
+        RowDetail::Full => screenshot_title(
+            screenshot_description(seg_dir, image.unwrap_or("screenshot_screen.png")).as_deref(),
+        ),
+        RowDetail::Keys => String::new(),
+    };
+    let slot = match image {
+        Some(img_name) => ItemSlot::Image(img_name.to_owned()),
+        None => ItemSlot::Doc(0),
+    };
+    let id = ItemId {
+        day: day.to_owned(),
+        stream: stream.to_owned(),
+        segment: seg_key.to_owned(),
+        slot,
+    }
+    .encode();
+    ItemRow {
+        id,
+        kind: "screenshots",
+        sub: "devices",
+        title,
+        filename: image.map(str::to_owned),
+        source_kind: "device",
+        source_id: None,
+        source_label: source_label.to_owned(),
+        day: day.to_owned(),
+        time: time.to_owned(),
+        sort_key: segment_sort_key(day, seg_key, None),
+        stream: stream.to_owned(),
+        segment: seg_key.to_owned(),
+        facet,
+        format_label: image.and_then(|img| img.rsplit('.').next().map(str::to_uppercase)),
+        pages: None,
+        size_bytes: image.and_then(|img| list_file_size(seg_dir, img, detail)),
+        snippet,
+        media_url: image.map(|img| serve_file_url(day, stream, seg_key, img)),
+        audio_url: None,
+        day_href: day_href_for(day, stream, seg_key, Some("screen")),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn extract_device_screenshot_items(
     root: &Path,
     facets: Option<&mut FacetBadgeCache>,
@@ -5146,7 +5206,7 @@ fn extract_device_screenshot_items(
     detail: RowDetail,
 ) -> Vec<ItemRow> {
     let images = list_segment_images(seg_dir);
-    // With images the caption only feeds titles and snippets; without, it is the row.
+    // With images the caption only feeds snippets; without, it decides the row.
     let caption_raw = if detail == RowDetail::Full || images.is_empty() {
         read_bounded_string(&seg_dir.join("screenshot_transcript.md"), 128 * 1024)
             .ok()
@@ -5157,96 +5217,51 @@ fn extract_device_screenshot_items(
     } else {
         None
     };
+    if images.is_empty() && caption_raw.is_none() {
+        return Vec::new();
+    }
     let facet = row_facet(facets, root, seg_dir, None, detail);
     let time = segment_time_hm(seg_key);
     let source_label =
         crate::window_catalog::text(locale, "journal.window.items.source.screenshots");
+    let snippet = match detail {
+        RowDetail::Full => caption_raw
+            .as_deref()
+            .map(|raw| screenshot_snippet(raw, locale))
+            .unwrap_or_default(),
+        RowDetail::Keys => String::new(),
+    };
 
     if images.is_empty() {
-        let Some(caption) = caption_raw else {
-            return Vec::new();
-        };
-        let title = match detail {
-            RowDetail::Full => screenshot_title(
-                screenshot_description(seg_dir, "screenshot_screen.png").as_deref(),
-            ),
-            RowDetail::Keys => String::new(),
-        };
-        let id = ItemId {
-            day: day.to_owned(),
-            stream: stream.to_owned(),
-            segment: seg_key.to_owned(),
-            slot: ItemSlot::Doc(0),
-        }
-        .encode();
-        return vec![ItemRow {
-            id,
-            kind: "screenshots",
-            sub: "devices",
-            title,
-            filename: None,
-            source_kind: "device",
-            source_id: None,
-            source_label,
-            day: day.to_owned(),
-            time,
-            sort_key: segment_sort_key(day, seg_key, None),
-            stream: stream.to_owned(),
-            segment: seg_key.to_owned(),
+        return vec![device_screenshot_row(
+            day,
+            stream,
+            seg_key,
+            seg_dir,
+            &time,
+            &source_label,
             facet,
-            format_label: None,
-            pages: None,
-            size_bytes: None,
-            snippet: screenshot_snippet(&caption, locale),
-            media_url: None,
-            audio_url: None,
-            day_href: day_href_for(day, stream, seg_key, Some("screen")),
-        }];
+            None,
+            snippet,
+            detail,
+        )];
     }
 
-    let snippet = caption_raw
-        .as_deref()
-        .map(|raw| screenshot_snippet(raw, locale))
-        .unwrap_or_default();
     images
         .into_iter()
         .map(|img_name| {
-            let title = match detail {
-                RowDetail::Full => {
-                    screenshot_title(screenshot_description(seg_dir, &img_name).as_deref())
-                }
-                RowDetail::Keys => String::new(),
-            };
-            let id = ItemId {
-                day: day.to_owned(),
-                stream: stream.to_owned(),
-                segment: seg_key.to_owned(),
-                slot: ItemSlot::Image(img_name.clone()),
-            }
-            .encode();
-            ItemRow {
-                id,
-                kind: "screenshots",
-                sub: "devices",
-                title,
-                filename: Some(img_name.clone()),
-                source_kind: "device",
-                source_id: None,
-                source_label: source_label.clone(),
-                day: day.to_owned(),
-                time: time.clone(),
-                sort_key: segment_sort_key(day, seg_key, None),
-                stream: stream.to_owned(),
-                segment: seg_key.to_owned(),
-                facet: facet.clone(),
-                format_label: img_name.rsplit('.').next().map(str::to_uppercase),
-                pages: None,
-                size_bytes: list_file_size(seg_dir, &img_name, detail),
-                snippet: snippet.clone(),
-                media_url: Some(serve_file_url(day, stream, seg_key, &img_name)),
-                audio_url: None,
-                day_href: day_href_for(day, stream, seg_key, Some("screen")),
-            }
+            device_screenshot_row(
+                day,
+                stream,
+                seg_key,
+                seg_dir,
+                &time,
+                &source_label,
+                facet.clone(),
+                Some(&img_name),
+                snippet.clone(),
+                detail,
+            )
         })
         .collect()
 }
@@ -5320,44 +5335,30 @@ fn extract_live_generic_items(
         if !is_screenshot_filename(&img_name) {
             continue;
         }
-        let id = ItemId {
-            day: day.to_owned(),
-            stream: stream.to_owned(),
-            segment: seg_key.to_owned(),
-            slot: ItemSlot::Image(img_name.clone()),
-        }
-        .encode();
-        out.push(ItemRow {
-            id,
-            kind: "screenshots",
-            sub: "devices",
-            title: match detail {
-                RowDetail::Full => {
-                    screenshot_title(screenshot_description(seg_dir, &img_name).as_deref())
-                }
-                RowDetail::Keys => String::new(),
-            },
-            filename: Some(img_name.clone()),
-            source_kind: "device",
-            source_id: None,
-            source_label: screen_label.clone(),
-            day: day.to_owned(),
-            time: time.clone(),
-            sort_key: segment_sort_key(day, seg_key, None),
-            stream: stream.to_owned(),
-            segment: seg_key.to_owned(),
-            facet: facet.clone(),
-            format_label: img_name.rsplit('.').next().map(str::to_uppercase),
-            pages: None,
-            size_bytes: list_file_size(seg_dir, &img_name, detail),
-            snippet: String::new(),
-            media_url: Some(serve_file_url(day, stream, seg_key, &img_name)),
-            audio_url: None,
-            day_href: day_href_for(day, stream, seg_key, Some("screen")),
-        });
+        out.push(device_screenshot_row(
+            day,
+            stream,
+            seg_key,
+            seg_dir,
+            &time,
+            &screen_label,
+            facet.clone(),
+            Some(&img_name),
+            String::new(),
+            detail,
+        ));
     }
 
     out
+}
+
+/// Bound a selected detail body to `max_bytes` on a UTF-8 character boundary.
+fn bound_detail_text(mut text: String, max_bytes: usize) -> (String, bool) {
+    if text.len() <= max_bytes {
+        return (text, false);
+    }
+    text.truncate(text.floor_char_boundary(max_bytes));
+    (text, true)
 }
 
 // ── Detail reader (`GET /app/items/api/item`) ───────────────────────────────
@@ -5454,12 +5455,27 @@ fn read_item_detail(
                     photo_text = words;
                     caption_source = Some("ai_description");
                     truncated = trunc;
+                } else if row.kind == "screenshots"
+                    && row.sub == "devices"
+                    && let Ok((raw, trunc)) = read_bounded_string(
+                        &seg_dir.join("talents/screen_text.md"),
+                        MAX_DETAIL_BYTES,
+                    )
+                    && !raw.trim().is_empty()
+                {
+                    let cleaned = clean_screen_text_for_detail(&raw, locale);
+                    if !cleaned.is_empty() {
+                        caption_markdown = Some(cleaned);
+                        caption_source = Some("screen_text");
+                        truncated = trunc;
+                    }
                 }
             } else {
-                let (raw, trunc) =
-                    read_bounded_string(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE), MAX_DETAIL_BYTES)
-                        .ok()?;
-                truncated = trunc;
+                let (raw, file_truncated) = read_bounded_string(
+                    &seg_dir.join(DOCUMENT_TRANSCRIPT_FILE),
+                    MAX_SCAN_FILE_BYTES,
+                )
+                .ok()?;
                 let chunks = split_document_markdown(&raw);
                 let doc = chunks.get(*idx)?;
                 if chunks.len() == 1
@@ -5476,14 +5492,17 @@ fn read_item_detail(
                 {
                     merged_fallback = true;
                 }
-                markdown = Some(doc.markdown.clone());
+                let (bounded, chunk_truncated) =
+                    bound_detail_text(doc.markdown.clone(), MAX_DETAIL_BYTES);
+                truncated = chunk_truncated || (file_truncated && *idx + 1 == chunks.len());
+                markdown = Some(bounded);
             }
         }
         ItemSlot::Note(idx) => {
             let note_path = seg_dir.join(NOTE_TRANSCRIPT_FILE);
             if is_regular_file(&note_path) {
-                let (raw, trunc) = read_bounded_string(&note_path, MAX_DETAIL_BYTES).ok()?;
-                truncated = trunc;
+                let (raw, file_truncated) =
+                    read_bounded_string(&note_path, MAX_SCAN_FILE_BYTES).ok()?;
                 let chunks = split_import_notes(&raw, &item_id.stream);
                 let note = chunks.get(*idx)?.clone();
                 if chunks.len() == 1
@@ -5500,10 +5519,13 @@ fn read_item_detail(
                 {
                     merged_fallback = true;
                 }
-                markdown = Some(match row.sub {
+                let note_markdown = match row.sub {
                     "folders" | "obsidian" => note.with_own_title().markdown,
                     _ => note.markdown,
-                });
+                };
+                let (bounded, chunk_truncated) = bound_detail_text(note_markdown, MAX_DETAIL_BYTES);
+                truncated = chunk_truncated || (file_truncated && *idx + 1 == chunks.len());
+                markdown = Some(bounded);
             } else if is_regular_file(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE)) {
                 let (raw, trunc) =
                     read_bounded_string(&seg_dir.join(DOCUMENT_TRANSCRIPT_FILE), MAX_DETAIL_BYTES)
@@ -9086,5 +9108,856 @@ mod tests {
         assert!(!label.is_empty());
         assert_ne!(label, generic);
         assert_eq!(label, "Google Keep");
+    }
+
+    #[tokio::test]
+    async fn device_screenshot_rows_and_generic_screenshots_preserve_parity_and_detail() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261215";
+        let now: jiff::Timestamp = "2026-12-15T18:00:00Z".parse().unwrap();
+
+        // Dedicated screenshot segment with multiple images, including a non-screenshot filename.
+        solstone_core_facets::create_facet(root, "work", "Work", "", "#2E6F9E", "", None).unwrap();
+        let dedicated = root.join("chronicle/20261215/screenshots/100000_300");
+        fs::create_dir_all(dedicated.join("talents")).unwrap();
+        fs::write(
+            dedicated.join("talents/facets.json"),
+            r#"[{"facet":"work"}]"#,
+        )
+        .unwrap();
+        fs::write(
+            dedicated.join("custom_name.png"),
+            b"\x89PNG\r\n\x1a\ncustom",
+        )
+        .unwrap();
+        fs::write(
+            dedicated.join("screenshot_02.png"),
+            b"\x89PNG\r\n\x1a\nshot2",
+        )
+        .unwrap();
+        fs::write(
+            dedicated.join("custom_name.jsonl"),
+            concat!(
+                "{\"raw\":\"custom_name.png\"}\n",
+                "{\"frame_id\":1,\"analysis\":{\"visual_description\":\"A train schedule board\"}}\n",
+            ),
+        )
+        .unwrap();
+        fs::write(
+            dedicated.join("talents/screen_text.md"),
+            "text recognized from your screens. it may contain recognition errors.\n\n## 0:00 — browser\n- 10:00 Tue Dec 15 Mapleapp\n- Platform nine departure\n",
+        )
+        .unwrap();
+
+        // Dedicated caption-only screenshot (no image files) with frame description + transcript.
+        let caption_only = root.join("chronicle/20261215/screenshots/101000_300");
+        fs::create_dir_all(&caption_only).unwrap();
+        fs::write(
+            caption_only.join("screenshot_screen.jsonl"),
+            concat!(
+                "{\"raw\":\"screenshot_screen.png\"}\n",
+                "{\"frame_id\":1,\"analysis\":{\"visual_description\":\"A handwritten grocery note\"}}\n",
+            ),
+        )
+        .unwrap();
+        fs::write(
+            caption_only.join("screenshot_transcript.md"),
+            "## 0:00 — notes\n- Sourdough loaf and olive oil\n",
+        )
+        .unwrap();
+
+        // Empty dedicated screenshot segment (no images, no caption files).
+        let empty = root.join("chronicle/20261215/screenshots/102000_300");
+        fs::create_dir_all(&empty).unwrap();
+
+        // Live generic segment beside audio: only screenshot filenames appear as screenshots.
+        let generic = root.join("chronicle/20261215/110000_300");
+        fs::create_dir_all(&generic).unwrap();
+        fs::write(
+            generic.join("audio.jsonl"),
+            "{\"title\":\"Design sync\"}\n{\"speaker\":\"You\",\"text\":\"Reviewing the deck.\"}\n",
+        )
+        .unwrap();
+        fs::write(generic.join("audio.m4a"), b"fake-audio").unwrap();
+        fs::write(
+            generic.join("screenshot_call.png"),
+            b"\x89PNG\r\n\x1a\ncall",
+        )
+        .unwrap();
+        fs::write(
+            generic.join("screenshot_call.jsonl"),
+            concat!(
+                "{\"raw\":\"screenshot_call.png\"}\n",
+                "{\"frame_id\":1,\"analysis\":{\"visual_description\":\"Shared slide deck\"}}\n",
+            ),
+        )
+        .unwrap();
+        fs::write(generic.join("camera_photo.jpg"), b"\xff\xd8\xff\xe0cam").unwrap();
+
+        // Keys vs Full list parity and count-only parity.
+        let keys_list = build_list_response_scanning(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("screenshots"),
+            None,
+            None,
+            50,
+            0,
+            "en",
+            RowDetail::Keys,
+        );
+        let full_list = build_list_response_scanning(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("screenshots"),
+            None,
+            None,
+            50,
+            0,
+            "en",
+            RowDetail::Full,
+        );
+        assert_eq!(keys_list, full_list);
+
+        let count_only =
+            build_list_response(root, today, &ScopeQuery::All, None, None, None, 0, 0, "en");
+        assert_eq!(count_only["counts"]["screenshots"], 4);
+        assert_eq!(count_only["counts"]["transcripts"], 1);
+        assert_eq!(count_only["total_all"], 5);
+
+        // Verify cheap Keys mode skips title, snippet, size, and facet reads even when a facet cache is passed.
+        let ctx = ScanContext::load(root, true, "en", today);
+        let mut keys_facets = FacetBadgeCache::default();
+        let mut full_facets = FacetBadgeCache::default();
+        for (stream, seg_key, seg_dir, expected_len) in [
+            ("screenshots", "100000_300", &dedicated, 2usize),
+            ("screenshots", "101000_300", &caption_only, 1usize),
+            ("screenshots", "102000_300", &empty, 0usize),
+            (DEFAULT_STREAM, "110000_300", &generic, 2usize),
+        ] {
+            let mut degraded = false;
+            let key_rows = extract_segment_items(
+                root,
+                &ctx,
+                Some(&mut keys_facets),
+                &mut degraded,
+                today,
+                stream,
+                seg_key,
+                seg_dir,
+                "en",
+                RowDetail::Keys,
+            );
+            let full_rows = extract_segment_items(
+                root,
+                &ctx,
+                Some(&mut full_facets),
+                &mut degraded,
+                today,
+                stream,
+                seg_key,
+                seg_dir,
+                "en",
+                RowDetail::Full,
+            );
+            assert_eq!(key_rows.len(), expected_len, "{stream}/{seg_key}");
+            assert_eq!(full_rows.len(), expected_len, "{stream}/{seg_key}");
+            for row in key_rows.iter().filter(|r| r.kind == "screenshots") {
+                assert!(row.title.is_empty(), "keys title should be empty: {row:?}");
+                assert!(
+                    row.snippet.is_empty(),
+                    "keys snippet should be empty: {row:?}"
+                );
+                assert!(
+                    row.size_bytes.is_none(),
+                    "keys size should be None: {row:?}"
+                );
+                assert!(row.facet.is_none(), "keys facet should be None: {row:?}");
+            }
+            if seg_key == "100000_300" {
+                assert!(
+                    full_rows
+                        .iter()
+                        .all(|r| r.facet.as_ref().is_some_and(|f| f.name == "work"))
+                );
+            }
+        }
+
+        let items = full_list["items"].as_array().unwrap();
+        assert_eq!(items.len(), 4);
+        let by_id = |id: &str| items.iter().find(|it| it["id"] == id).unwrap();
+
+        let ded_custom = by_id("20261215|screenshots|100000_300|img:custom_name.png");
+        assert_eq!(ded_custom["title"], "A train schedule board");
+        assert_eq!(ded_custom["filename"], "custom_name.png");
+        assert_eq!(ded_custom["format_label"], "PNG");
+        assert!(ded_custom["size_bytes"].as_u64().unwrap() > 0);
+        assert!(ded_custom["media_url"].as_str().is_some());
+        assert!(
+            ded_custom["snippet"]
+                .as_str()
+                .unwrap()
+                .contains("Platform nine departure")
+        );
+        assert!(
+            ded_custom["day_href"]
+                .as_str()
+                .unwrap()
+                .ends_with("/screen")
+        );
+
+        let ded_second = by_id("20261215|screenshots|100000_300|img:screenshot_02.png");
+        assert_eq!(ded_second["title"], "");
+        assert_eq!(ded_second["snippet"], ded_custom["snippet"]);
+
+        let cap_row = by_id("20261215|screenshots|101000_300|doc:0");
+        assert_eq!(cap_row["title"], "A handwritten grocery note");
+        assert!(cap_row["filename"].is_null());
+        assert!(cap_row["media_url"].is_null());
+        assert!(cap_row["size_bytes"].is_null());
+        assert!(
+            cap_row["snippet"]
+                .as_str()
+                .unwrap()
+                .contains("Sourdough loaf")
+        );
+        assert!(cap_row["day_href"].as_str().unwrap().ends_with("/screen"));
+
+        let gen_row = by_id("20261215|_default|110000_300|img:screenshot_call.png");
+        assert_eq!(gen_row["title"], "Shared slide deck");
+        assert_eq!(gen_row["snippet"], "");
+        assert_eq!(gen_row["filename"], "screenshot_call.png");
+        assert!(gen_row["media_url"].as_str().is_some());
+        assert!(gen_row["day_href"].as_str().unwrap().ends_with("/screen"));
+        assert!(
+            !items
+                .iter()
+                .any(|it| it["filename"].as_str() == Some("camera_photo.jpg")),
+            "generic segment must ignore non-screenshot images"
+        );
+
+        // Search finds rows by description and snippet words (both dedicated images share the segment snippet).
+        for (needle, expected) in [
+            ("platform nine", 2),
+            ("train schedule", 1),
+            ("sourdough", 1),
+            ("slide deck", 1),
+        ] {
+            let hit = build_list_response(
+                root,
+                today,
+                &ScopeQuery::All,
+                Some("screenshots"),
+                None,
+                Some(needle),
+                50,
+                0,
+                "en",
+            );
+            assert_eq!(hit["total_matching"], expected, "search for {needle}");
+        }
+
+        // HTTP detail succeeds for all four listed screenshots and returns 404 for empty segment.
+        for item in items {
+            let id = item["id"].as_str().unwrap();
+            let (st, detail) = get_json(
+                root,
+                &format!("/app/items/api/item?id={}", percent_encode_query_value(id)),
+                None,
+                Some(now),
+            )
+            .await;
+            assert_eq!(st, StatusCode::OK, "detail for {id}");
+            assert_eq!(detail["id"], id);
+        }
+        let (st, body) = get_json(
+            root,
+            &format!(
+                "/app/items/api/item?id={}",
+                percent_encode_query_value("20261215|screenshots|102000_300|doc:0")
+            ),
+            None,
+            Some(now),
+        )
+        .await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+        assert_eq!(body["reason_code"], "item_not_found");
+    }
+
+    #[tokio::test]
+    async fn caption_only_dedicated_screenshot_detail_falls_back_to_screen_text() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261215";
+        let now: jiff::Timestamp = "2026-12-15T18:00:00Z".parse().unwrap();
+
+        let open_item = |id: &str| {
+            let uri = format!("/app/items/api/item?id={}", percent_encode_query_value(id));
+            async move { get_json(root, &uri, None, Some(now)).await }
+        };
+
+        // 1. Missing primary `screenshot_transcript.md`, readable `talents/screen_text.md`,
+        //    plus `screenshot_screen.jsonl` (proves title comes from frame description while
+        //    detail.description stays None and only cleaning + source label are borrowed).
+        let missing_primary = root.join("chronicle/20261215/screenshots/100000_300");
+        fs::create_dir_all(missing_primary.join("talents")).unwrap();
+        fs::write(
+            missing_primary.join("screenshot_screen.jsonl"),
+            concat!(
+                "{\"raw\":\"screenshot_screen.png\"}\n",
+                "{\"frame_id\":1,\"analysis\":{\"visual_description\":\"Terminal build output\"}}\n",
+            ),
+        )
+        .unwrap();
+        fs::write(
+            missing_primary.join("talents/screen_text.md"),
+            "text recognized from your screens. it may contain recognition errors.\n\n## 0:00 — terminal\n- Build succeeded cleanly\n",
+        )
+        .unwrap();
+
+        let (st, detail) = open_item("20261215|screenshots|100000_300|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(detail["title"], "Terminal build output");
+        assert!(detail["description"].is_null());
+        assert_eq!(detail["caption_source"], "screen_text");
+        assert_eq!(detail["caption_markdown"], "- Build succeeded cleanly");
+        assert!(detail["photo_text"].is_null());
+        assert_eq!(detail["truncated"], false);
+
+        let missing_primary_list = build_list_response(
+            root,
+            today,
+            &ScopeQuery::All,
+            Some("screenshots"),
+            None,
+            Some("Build succeeded cleanly"),
+            50,
+            0,
+            "en",
+        );
+        assert_eq!(missing_primary_list["total_matching"], 1);
+        assert_eq!(
+            missing_primary_list["items"][0]["id"],
+            "20261215|screenshots|100000_300|doc:0"
+        );
+        assert_eq!(
+            missing_primary_list["items"][0]["title"],
+            "Terminal build output"
+        );
+        assert!(
+            missing_primary_list["items"][0]["snippet"]
+                .as_str()
+                .unwrap()
+                .contains("Build succeeded cleanly")
+        );
+
+        // 2. Existing regular `screenshot_transcript.md` fails to read; fallback succeeds.
+        let unreadable_seg = root.join("chronicle/20261215/screenshots/101000_300");
+        fs::create_dir_all(unreadable_seg.join("talents")).unwrap();
+        let primary = unreadable_seg.join("screenshot_transcript.md");
+        fs::write(&primary, "Primary text that cannot be read").unwrap();
+        fs::write(
+            unreadable_seg.join("talents/screen_text.md"),
+            "## 0:00 — browser\n- Fallback OCR words\n",
+        )
+        .unwrap();
+
+        {
+            #[cfg(unix)]
+            struct RestorePerms(PathBuf);
+            #[cfg(unix)]
+            impl Drop for RestorePerms {
+                fn drop(&mut self) {
+                    use std::os::unix::fs::PermissionsExt;
+                    let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(0o644));
+                }
+            }
+            #[cfg(unix)]
+            let _restore = {
+                use std::os::unix::fs::PermissionsExt;
+                fs::set_permissions(&primary, fs::Permissions::from_mode(0o000)).unwrap();
+                RestorePerms(primary.clone())
+            };
+            #[cfg(windows)]
+            let _lock = {
+                use std::os::windows::fs::OpenOptionsExt;
+                fs::OpenOptions::new()
+                    .read(true)
+                    .share_mode(0)
+                    .open(&primary)
+                    .unwrap()
+            };
+
+            assert!(is_regular_file(&primary));
+            assert!(File::open(&primary).is_err(), "primary must be unreadable");
+
+            // Verify both Keys and Full listing fall back while `primary` is unreadable.
+            let keys_unreadable = build_list_response_scanning(
+                root,
+                today,
+                &ScopeQuery::All,
+                Some("screenshots"),
+                None,
+                None,
+                50,
+                0,
+                "en",
+                RowDetail::Keys,
+            );
+            let full_unreadable = build_list_response_scanning(
+                root,
+                today,
+                &ScopeQuery::All,
+                Some("screenshots"),
+                None,
+                None,
+                50,
+                0,
+                "en",
+                RowDetail::Full,
+            );
+            assert_eq!(keys_unreadable, full_unreadable);
+            let unreadable_row = full_unreadable["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|it| it["id"] == "20261215|screenshots|101000_300|doc:0")
+                .expect("unreadable-primary Doc(0) must list via fallback");
+            assert!(
+                unreadable_row["snippet"]
+                    .as_str()
+                    .unwrap()
+                    .contains("Fallback OCR words")
+            );
+
+            let (st, detail) = open_item("20261215|screenshots|101000_300|doc:0").await;
+            assert_eq!(st, StatusCode::OK);
+            assert_eq!(detail["caption_source"], "screen_text");
+            assert_eq!(detail["caption_markdown"], "- Fallback OCR words");
+            assert_eq!(detail["truncated"], false);
+        }
+
+        // 3. Readable primary `screenshot_transcript.md` wins over `talents/screen_text.md`.
+        let both = root.join("chronicle/20261215/screenshots/102000_300");
+        fs::create_dir_all(both.join("talents")).unwrap();
+        fs::write(
+            both.join("screenshot_transcript.md"),
+            "# image\n\n> [image description]\n> Primary caption wins.\n",
+        )
+        .unwrap();
+        fs::write(
+            both.join("talents/screen_text.md"),
+            "## 0:00 — browser\n- Ignored fallback\n",
+        )
+        .unwrap();
+        let (st, detail) = open_item("20261215|screenshots|102000_300|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(detail["caption_source"], "ai_description");
+        assert_eq!(detail["caption_markdown"], "Primary caption wins.");
+
+        // 4. Oversized notice-only fallback cleans to empty -> caption & truncated stay absent/false.
+        let empty_big = root.join("chronicle/20261215/screenshots/103000_300");
+        fs::create_dir_all(empty_big.join("talents")).unwrap();
+        let notice_only = format!(
+            "> text recognized from your screens. it may contain recognition errors.\n{}",
+            "\n".repeat(MAX_DETAIL_BYTES + 128)
+        );
+        fs::write(empty_big.join("talents/screen_text.md"), notice_only).unwrap();
+        let (st, detail) = open_item("20261215|screenshots|103000_300|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert!(detail["caption_markdown"].is_null());
+        assert!(detail["caption_source"].is_null());
+        assert_eq!(detail["truncated"], false);
+
+        // 5. Oversized readable fallback sets caption_source and truncated = true.
+        let big_ocr = root.join("chronicle/20261215/screenshots/104000_300");
+        fs::create_dir_all(big_ocr.join("talents")).unwrap();
+        let long_ocr = format!("## 0:00 — browser\n{}", "x".repeat(MAX_DETAIL_BYTES + 256));
+        fs::write(big_ocr.join("talents/screen_text.md"), long_ocr).unwrap();
+        let (st, detail) = open_item("20261215|screenshots|104000_300|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(detail["caption_source"], "screen_text");
+        assert_eq!(detail["truncated"], true);
+        assert!(detail["caption_markdown"].as_str().unwrap().len() <= MAX_DETAIL_BYTES);
+
+        // 6. `import.image` Doc(0) screenshots stay unchanged (never read `talents/screen_text.md`).
+        let imp_missing = root.join("chronicle/20261215/import.image/110000_0");
+        fs::create_dir_all(imp_missing.join("talents")).unwrap();
+        fs::write(
+            imp_missing.join("import_kind.json"),
+            r#"{"kind":"screenshots"}"#,
+        )
+        .unwrap();
+        fs::write(
+            imp_missing.join("talents/screen_text.md"),
+            "## 0:00 — app\n- Must not leak into import.image\n",
+        )
+        .unwrap();
+        let (st, detail) = open_item("20261215|import.image|110000_0|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(detail["sub"], "imported");
+        assert!(detail["caption_markdown"].is_null());
+        assert!(detail["caption_source"].is_null());
+
+        let imp_present = root.join("chronicle/20261215/import.image/111000_0");
+        fs::create_dir_all(imp_present.join("talents")).unwrap();
+        fs::write(
+            imp_present.join("import_kind.json"),
+            r#"{"kind":"screenshots"}"#,
+        )
+        .unwrap();
+        fs::write(
+            imp_present.join("screenshot_transcript.md"),
+            "Imported screenshot caption.\n",
+        )
+        .unwrap();
+        let (st, detail) = open_item("20261215|import.image|111000_0|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(detail["caption_source"], "ai_description");
+        assert_eq!(detail["caption_markdown"], "Imported screenshot caption.");
+
+        // 7. Dedicated photos Doc(0) stays unchanged.
+        let photo_only_ocr = root.join("chronicle/20261215/photos/120000_0");
+        fs::create_dir_all(photo_only_ocr.join("talents")).unwrap();
+        fs::write(
+            photo_only_ocr.join("talents/screen_text.md"),
+            "## 0:00 — camera\n- Ignored for photos\n",
+        )
+        .unwrap();
+        let (st, _) = open_item("20261215|photos|120000_0|doc:0").await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+
+        let photo_with_cap = root.join("chronicle/20261215/photos/121000_0");
+        fs::create_dir_all(photo_with_cap.join("talents")).unwrap();
+        fs::write(
+            photo_with_cap.join("image_transcript.md"),
+            "# Trail\n\nPine trees.\n",
+        )
+        .unwrap();
+        fs::write(
+            photo_with_cap.join("talents/screen_text.md"),
+            "## 0:00 — camera\n- Ignored for photos\n",
+        )
+        .unwrap();
+        let (st, detail) = open_item("20261215|photos|121000_0|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(detail["caption_source"], "ai_description");
+        assert!(
+            detail["caption_markdown"]
+                .as_str()
+                .unwrap()
+                .contains("Pine trees.")
+        );
+
+        // List parity across all screenshot and photo segments (confirming photo 120000_0 is absent).
+        for kind in ["screenshots", "photos"] {
+            let keys_list = build_list_response_scanning(
+                root,
+                today,
+                &ScopeQuery::All,
+                Some(kind),
+                None,
+                None,
+                50,
+                0,
+                "en",
+                RowDetail::Keys,
+            );
+            let full_list = build_list_response_scanning(
+                root,
+                today,
+                &ScopeQuery::All,
+                Some(kind),
+                None,
+                None,
+                50,
+                0,
+                "en",
+                RowDetail::Full,
+            );
+            assert_eq!(keys_list, full_list, "parity for {kind}");
+            if kind == "photos" {
+                let ids: Vec<&str> = full_list["items"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|it| it["id"].as_str().unwrap())
+                    .collect();
+                assert_eq!(ids, vec!["20261215|photos|121000_0|doc:0"]);
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn documents_and_notes_detail_matches_4mib_list_split_with_2mib_utf8_bound() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let today = "20261215";
+        let now: jiff::Timestamp = "2026-12-15T18:00:00Z".parse().unwrap();
+
+        let open_item = |id: &str| {
+            let uri = format!("/app/items/api/item?id={}", percent_encode_query_value(id));
+            async move { get_json(root, &uri, None, Some(now)).await }
+        };
+
+        seed_folder_config(root, "f-big", "Big Folder", &["documents", "notes"], None);
+
+        // 1. Watched-folder 2-doc file (2-4 MiB) + 2-note file (2-4 MiB) with 2 folder events each.
+        let folder_seg = root.join("chronicle/20261215/folder_big/100000_300");
+        fs::create_dir_all(folder_seg.join("talents")).unwrap();
+        fs::write(
+            folder_seg.join("talents").join(FOLDER_ACTIVITY_FILE),
+            json!({
+                "v": 1,
+                "folder_id": "f-big",
+                "folder_name": "Big Folder",
+                "events": [
+                    {"key":"d1","event":"added","path":"first.pdf","at":"2026-12-15T10:00:00Z","at_ms":1,"offset_ms":0,"kind":"documents"},
+                    {"key":"d2","event":"added","path":"late.pdf","at":"2026-12-15T10:01:00Z","at_ms":2,"offset_ms":60000,"kind":"documents"},
+                    {"key":"n1","event":"added","path":"notes/raw0.md","at":"2026-12-15T10:02:00Z","at_ms":3,"offset_ms":120000,"kind":"notes"},
+                    {"key":"n2","event":"added","path":"notes/raw1.md","at":"2026-12-15T10:03:00Z","at_ms":4,"offset_ms":180000,"kind":"notes"}
+                ]
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        // Doc 0 body exceeds 2 MiB with a 4-byte UTF-8 char straddling MAX_DETAIL_BYTES.
+        let mut doc0_body = "a".repeat(MAX_DETAIL_BYTES - 2);
+        doc0_body.push('🦀');
+        doc0_body.push_str("tail-past-2mib");
+        let folder_docs = format!(
+            "# First Report\n\n**Type:** Document\n**Source:** first.pdf\n\n---\n\n{doc0_body}\n\n---\n\n# Late Report\n\n**Type:** Document\n**Source:** late.pdf\n\n---\n\nLate document body.\n"
+        );
+        fs::write(folder_seg.join(DOCUMENT_TRANSCRIPT_FILE), &folder_docs).unwrap();
+
+        // Note 0 raw chunk > MAX_DETAIL_BYTES only because of its `## raw0.md\nSource: ...` header;
+        // after `with_own_title()` strips the header, body fits within MAX_DETAIL_BYTES.
+        let note0_inner_prefix = "# First Note\n\n";
+        let note0_body = format!(
+            "{note0_inner_prefix}{}",
+            "n".repeat(MAX_DETAIL_BYTES - note0_inner_prefix.len())
+        );
+        let folder_notes = format!(
+            "## raw0.md\nSource: notes/raw0.md\n\n{note0_body}\n\n## raw1.md\nSource: notes/raw1.md\n\n# Late Note\n\nLate folder note body.\n"
+        );
+        assert!(folder_notes.find("\n\n## raw1.md").unwrap() > MAX_DETAIL_BYTES);
+        fs::write(folder_seg.join(NOTE_TRANSCRIPT_FILE), &folder_notes).unwrap();
+
+        let (st, doc0) = open_item("20261215|folder_big|100000_300|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(doc0["truncated"], true);
+        assert_eq!(doc0["merged_fallback"], false);
+        let doc0_md = doc0["markdown"].as_str().unwrap();
+        assert_eq!(doc0_md.len(), MAX_DETAIL_BYTES - 2);
+        assert!(doc0_md.ends_with("aa"));
+
+        let (st, doc1) = open_item("20261215|folder_big|100000_300|doc:1").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(doc1["markdown"], "Late document body.");
+        assert_eq!(doc1["truncated"], false);
+        assert_eq!(doc1["merged_fallback"], false);
+
+        let (st, note0) = open_item("20261215|folder_big|100000_300|note:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(note0["truncated"], false);
+        assert_eq!(note0["merged_fallback"], false);
+        let note0_md = note0["markdown"].as_str().unwrap();
+        assert!(note0_md.starts_with("# First Note\n\n"));
+        assert_eq!(note0_md.len(), MAX_DETAIL_BYTES);
+
+        let (st, note1) = open_item("20261215|folder_big|100000_300|note:1").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(note1["markdown"], "# Late Note\n\nLate folder note body.");
+        assert_eq!(note1["truncated"], false);
+        assert_eq!(note1["merged_fallback"], false);
+
+        // 2. Obsidian segment: oversized selected note (3-byte UTF-8 straddling 2 MiB) + late note.
+        let obs_seg = root.join("chronicle/20261215/vault_obsidian/101000_300");
+        fs::create_dir_all(&obs_seg).unwrap();
+        let obs_prefix = "# Oversized Vault Note\n\n";
+        let mut obs0_body = format!(
+            "{obs_prefix}{}",
+            "b".repeat(MAX_DETAIL_BYTES - obs_prefix.len() - 1)
+        );
+        obs0_body.push('日');
+        obs0_body.push_str("after-cjk");
+        let obs_notes = format!(
+            "## big.md\nSource: vault/big.md\n\n{obs0_body}\n\n## late.md\nSource: vault/late.md\n\n# Late Vault Note\n\nLate obsidian body.\n"
+        );
+        fs::write(obs_seg.join(NOTE_TRANSCRIPT_FILE), &obs_notes).unwrap();
+
+        let (st, obs0) = open_item("20261215|vault_obsidian|101000_300|note:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(obs0["truncated"], true);
+        let obs0_md = obs0["markdown"].as_str().unwrap();
+        assert!(obs0_md.starts_with(obs_prefix));
+        assert_eq!(obs0_md.len(), MAX_DETAIL_BYTES - 1);
+
+        let (st, obs1) = open_item("20261215|vault_obsidian|101000_300|note:1").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(obs1["markdown"], "# Late Vault Note\n\nLate obsidian body.");
+        assert_eq!(obs1["truncated"], false);
+
+        // 3. `import.day_one` late note: Entry 0 (> 2 MiB) contains an internal `## ` + `Source: `
+        //    so only the Day One parser keeps Entry 1 at Note(1).
+        let day_one = root.join("chronicle/20261215/import.day_one/102000_300");
+        fs::create_dir_all(&day_one).unwrap();
+        let id0 = "0".repeat(32);
+        let id1 = "1".repeat(32);
+        let digest0 = "a".repeat(64);
+        let digest1 = "b".repeat(64);
+        let day_one_md = format!(
+            "<!-- Day One {id0} -->\n## 2026-12-15\nSource: export.json\n\nMorning entry.\n\n## Embedded Heading\nSource: quoted.md\n\n{}\n<!-- /Day One {id0} {digest0} -->\n\n<!-- Day One {id1} -->\n## 2026-12-15\nSource: export.json\n\nLate Day One entry.\n<!-- /Day One {id1} {digest1} -->\n",
+            "d".repeat(MAX_DETAIL_BYTES + 256)
+        );
+        fs::write(day_one.join(NOTE_TRANSCRIPT_FILE), &day_one_md).unwrap();
+
+        let (st, do0) = open_item("20261215|import.day_one|102000_300|note:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(do0["truncated"], true);
+        assert!(do0["markdown"].as_str().unwrap().len() <= MAX_DETAIL_BYTES);
+
+        let (st, do1) = open_item("20261215|import.day_one|102000_300|note:1").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(do1["truncated"], false);
+        assert!(
+            do1["markdown"]
+                .as_str()
+                .unwrap()
+                .contains("Late Day One entry.")
+        );
+
+        // 4. Cut last chunk in > 4 MiB document and note files, plus unlisted chunks past 4 MiB.
+        let cut_doc_seg = root.join("chronicle/20261215/import.document/103000_300");
+        fs::create_dir_all(&cut_doc_seg).unwrap();
+        let doc_cut_body = format!(
+            "# Early Doc\n\n**Type:** Document\n**Source:** early.pdf\n\n---\n\nShort early doc.\n\n---\n\n# Middle Doc\n\n**Type:** Document\n**Source:** mid.pdf\n\n---\n\n{}\n\n---\n\n# Trailing Cut Doc\n\n**Type:** Document\n**Source:** cut.pdf\n\n---\n\n{}\n\n---\n\n# Beyond Scan Cap\n\n**Type:** Document\n**Source:** beyond.pdf\n\n---\n\nNever listed.\n",
+            "m".repeat(MAX_SCAN_FILE_BYTES - 16 * 1024),
+            "t".repeat(64 * 1024)
+        );
+        assert!(doc_cut_body.len() > MAX_SCAN_FILE_BYTES);
+        fs::write(cut_doc_seg.join(DOCUMENT_TRANSCRIPT_FILE), &doc_cut_body).unwrap();
+
+        let (st, early_doc) = open_item("20261215|import.document|103000_300|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(early_doc["markdown"], "Short early doc.");
+        assert_eq!(early_doc["truncated"], false);
+
+        let (st, cut_doc) = open_item("20261215|import.document|103000_300|doc:2").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(cut_doc["truncated"], true);
+        assert!(cut_doc["markdown"].as_str().unwrap().len() < MAX_DETAIL_BYTES);
+
+        let (st, beyond_doc) = open_item("20261215|import.document|103000_300|doc:3").await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+        assert_eq!(beyond_doc["reason_code"], "item_not_found");
+
+        let cut_note_seg = root.join("chronicle/20261215/import.obsidian/104000_300");
+        fs::create_dir_all(&cut_note_seg).unwrap();
+        let note_cut_body = format!(
+            "## early.md\nSource: early.md\n\n# Early Note\n\nShort early note.\n\n## mid.md\nSource: mid.md\n\n# Middle Note\n\n{}\n\n## cut.md\nSource: cut.md\n\n# Cut Last Note\n\n{}\n\n## beyond.md\nSource: beyond.md\n\n# Beyond Note\n\nNever listed.\n",
+            "k".repeat(MAX_SCAN_FILE_BYTES - 16 * 1024),
+            "z".repeat(64 * 1024)
+        );
+        assert!(note_cut_body.len() > MAX_SCAN_FILE_BYTES);
+        fs::write(cut_note_seg.join(NOTE_TRANSCRIPT_FILE), &note_cut_body).unwrap();
+
+        let (st, early_note) = open_item("20261215|import.obsidian|104000_300|note:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(early_note["truncated"], false);
+
+        let (st, cut_note) = open_item("20261215|import.obsidian|104000_300|note:2").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(cut_note["truncated"], true);
+        assert!(cut_note["markdown"].as_str().unwrap().len() < MAX_DETAIL_BYTES);
+
+        let (st, beyond_note) = open_item("20261215|import.obsidian|104000_300|note:3").await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+        assert_eq!(beyond_note["reason_code"], "item_not_found");
+
+        // 5. Preserved merged_fallback = true when a folder has >1 events and 1 chunk.
+        let merged_seg = root.join("chronicle/20261215/folder_big/105000_300");
+        fs::create_dir_all(merged_seg.join("talents")).unwrap();
+        fs::write(
+            merged_seg.join("talents").join(FOLDER_ACTIVITY_FILE),
+            json!({
+                "v": 1,
+                "folder_id": "f-big",
+                "folder_name": "Big Folder",
+                "events": [
+                    {"key":"md1","event":"added","path":"a.pdf","at":"2026-12-15T10:50:00Z","at_ms":1,"offset_ms":0,"kind":"documents"},
+                    {"key":"md2","event":"added","path":"b.pdf","at":"2026-12-15T10:51:00Z","at_ms":2,"offset_ms":60000,"kind":"documents"},
+                    {"key":"mn1","event":"added","path":"a.md","at":"2026-12-15T10:52:00Z","at_ms":3,"offset_ms":120000,"kind":"notes"},
+                    {"key":"mn2","event":"added","path":"b.md","at":"2026-12-15T10:53:00Z","at_ms":4,"offset_ms":180000,"kind":"notes"}
+                ]
+            })
+            .to_string(),
+        )
+        .unwrap();
+        fs::write(
+            merged_seg.join(DOCUMENT_TRANSCRIPT_FILE),
+            "Unstructured merged document text.\n",
+        )
+        .unwrap();
+        fs::write(
+            merged_seg.join(NOTE_TRANSCRIPT_FILE),
+            "Unstructured merged note text.\n",
+        )
+        .unwrap();
+        let (st, mdoc) = open_item("20261215|folder_big|105000_300|doc:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(mdoc["merged_fallback"], true);
+        let (st, mnote) = open_item("20261215|folder_big|105000_300|note:0").await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(mnote["merged_fallback"], true);
+
+        // 6. Missing files and nonexistent slots stay unavailable (HTTP 404).
+        let missing_seg = root.join("chronicle/20261215/import.document/106000_300");
+        fs::create_dir_all(&missing_seg).unwrap();
+        let (st, _) = open_item("20261215|import.document|106000_300|doc:0").await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+        let (st, _) = open_item("20261215|folder_big|100000_300|doc:99").await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+        let (st, _) = open_item("20261215|folder_big|100000_300|note:99").await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+
+        // 7. Count-only and Keys vs Full list parity across all late-chunk fixtures.
+        for kind in ["documents", "notes"] {
+            let keys_list = build_list_response_scanning(
+                root,
+                today,
+                &ScopeQuery::All,
+                Some(kind),
+                None,
+                None,
+                50,
+                0,
+                "en",
+                RowDetail::Keys,
+            );
+            let full_list = build_list_response_scanning(
+                root,
+                today,
+                &ScopeQuery::All,
+                Some(kind),
+                None,
+                None,
+                50,
+                0,
+                "en",
+                RowDetail::Full,
+            );
+            assert_eq!(keys_list, full_list, "parity for {kind}");
+        }
+        let count_only =
+            build_list_response(root, today, &ScopeQuery::All, None, None, None, 0, 0, "en");
+        // 2 folder docs + 3 listed docs in >4 MiB file + 1 merged folder doc = 6 documents.
+        assert_eq!(count_only["counts"]["documents"], 6);
+        // 2 folder notes + 2 obsidian notes + 2 day_one notes + 3 listed notes in >4 MiB file + 1 merged note = 10 notes.
+        assert_eq!(count_only["counts"]["notes"], 10);
     }
 }
