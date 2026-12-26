@@ -749,7 +749,6 @@ fn run_selected(
             ("agents_completed".to_owned(), Value::from(0)),
         ]),
     );
-    context.status.update(start.clone());
     let _ = helpers::emit(&context.journal, context.now_ms, "started", start.clone());
     log.log("started", context.now_ms, start);
 
@@ -906,10 +905,6 @@ fn run_selected(
             ),
         );
         merge(&mut total, group);
-        context.status.update(Map::from_iter([(
-            "agents_completed".to_owned(),
-            Value::from(total.success + total.failed),
-        )]));
     }
     // Source-derived, not measured: thinking.py:3456-3465 writes a terminal
     // activity completion record after every priority group has drained.

@@ -46,7 +46,6 @@ pub(crate) fn run(
         ("agents_total".to_owned(), Value::from(configs.len())),
         ("agents_completed".to_owned(), Value::from(0)),
     ]);
-    context.status.update(status.clone());
     let _ = helpers::emit(&context.journal, context.now_ms, "started", status);
     let mut state = CadenceState::load(context.locale(), &context.journal);
     let source = FilesystemHealthLogSource::new(&context.journal);
@@ -175,10 +174,6 @@ pub(crate) fn run(
     if dirty {
         state.save(&context.journal)?;
     }
-    context.status.update(Map::from_iter([(
-        "agents_completed".to_owned(),
-        Value::from(result.success + result.failed),
-    )]));
     let _ = helpers::emit(
         &context.journal,
         context.now_ms,

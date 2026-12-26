@@ -10,8 +10,6 @@ use solstone_core_cortex_client::{
     WaitForUsesReport,
 };
 
-use crate::helpers::ThinkStatus;
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DispatchFailure {
     Unavailable,
@@ -203,7 +201,6 @@ pub struct ThinkContext {
     pub(crate) apps_root: PathBuf,
     pub(crate) cortex: Arc<dyn CortexBoundary>,
     pub(crate) index: Arc<dyn IndexBoundary>,
-    pub(crate) status: ThinkStatus,
     pub(crate) retry: Option<(
         solstone_core_system::work_retry::Unit,
         solstone_core_system::work_retry::Attempt,
@@ -269,7 +266,6 @@ impl ThinkContext {
             apps_root,
             cortex,
             index,
-            status: ThinkStatus::default(),
             retry,
             cancel_checkpoint,
             generator: None,
@@ -379,7 +375,6 @@ impl ThinkContext {
                     )?,
             }),
             index: Arc::new(NativeIndexBoundary),
-            status: ThinkStatus::default(),
             retry: None,
             cancel_checkpoint: Arc::new(|| false),
             generator: None,

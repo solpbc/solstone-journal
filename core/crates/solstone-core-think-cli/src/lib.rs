@@ -1990,23 +1990,6 @@ mod tests {
     }
 
     #[test]
-    fn think_status_updates_match_the_reference_shape() {
-        // Source-derived, not measured: thinking.py:770-773 updates status,
-        // preserving deterministic in-process updates without a channel.
-        let status = helpers::ThinkStatus::default();
-        status.update(Map::from_iter([(
-            "mode".to_owned(),
-            Value::String("daily".to_owned()),
-        )]));
-        status.update(Map::from_iter([(
-            "agents_completed".to_owned(),
-            Value::from(2),
-        )]));
-        assert_eq!(status.snapshot()["mode"], "daily");
-        assert_eq!(status.snapshot()["agents_completed"], 2);
-    }
-
-    #[test]
     fn run_summary_records_the_operator_message_in_the_invocation_oplog() {
         let journal = tempdir().unwrap();
         let mut writer = run_log::RunLogWriter::open(journal.path(), "20260813", "daily");

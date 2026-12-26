@@ -118,7 +118,6 @@ pub(crate) fn run(
         ("agents_total".to_owned(), Value::from(configs.len())),
         ("agents_completed".to_owned(), Value::from(0)),
     ]);
-    context.status.update(status.clone());
     let _ = helpers::emit(&context.journal, context.now_ms, "started", status);
     let facets = solstone_core_facets::list_declared_facet_names(&context.journal)
         .map_err(|e| e.to_string())?;
@@ -262,10 +261,6 @@ pub(crate) fn run(
         log.log("group.complete", context.now_ms, completed_fields);
         merge(&mut total, group_result);
     }
-    context.status.update(Map::from_iter([(
-        "agents_completed".to_owned(),
-        Value::from(total.success + total.failed),
-    )]));
     let _ = helpers::emit(
         &context.journal,
         context.now_ms,

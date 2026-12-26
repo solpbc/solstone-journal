@@ -79,7 +79,6 @@ fn run_hooks(
             ("agents_completed".to_owned(), Value::from(0)),
         ]),
     );
-    context.status.update(start.clone());
     let _ = helpers::emit(&context.journal, context.now_ms, "started", start.clone());
     log.log("started", context.now_ms, start);
     let runtime = runtime()?;
@@ -124,10 +123,6 @@ fn run_hooks(
         }
     }
     merge(&mut result, drain(context, log, &runtime, pending, segment));
-    context.status.update(Map::from_iter([(
-        "agents_completed".to_owned(),
-        Value::from(result.success + result.failed),
-    )]));
     // Source-derived, not measured: thinking.py:3682-3703 records the
     // aggregate result after the fixed-deadline wait.
     let completed = fields(

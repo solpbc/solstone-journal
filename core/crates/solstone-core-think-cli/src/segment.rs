@@ -464,9 +464,6 @@ fn think(
         .unwrap_or_default();
     // Source-derived, not measured: thinking.py:1507-1534 starts the Sense
     // lifecycle before the no-input gate so its terminal result remains visible.
-    context
-        .status
-        .update(segment_status(context, segment, stream, 1, 0));
     let _ = helpers::emit(
         &context.journal,
         context.now_ms,
@@ -550,9 +547,6 @@ fn think(
             change["change_class"].as_str().unwrap_or("idle"),
             stream,
         );
-        context
-            .status
-            .update(segment_status(context, segment, stream, 1, 0));
         let _ = helpers::emit(
             &context.journal,
             context.now_ms,
@@ -659,14 +653,6 @@ fn think(
         // Source-derived, not measured: thinking.py:1648-1675 records the
         // per-talent dispatch lifecycle before draining the Sense use.
         log_dispatch(log, context, segment, stream, sense_use);
-        context.status.update(segment_status_with_current(
-            context,
-            segment,
-            stream,
-            1,
-            0,
-            vec!["sense".to_owned()],
-        ));
     }
     let mut sense_observed = Vec::new();
     let mut result = sense_use.map_or_else(ModeResult::default, |sense_use| {
@@ -721,13 +707,6 @@ fn think(
             result.success_names.extend(retry_result.success_names);
         }
     }
-    context.status.update(segment_status(
-        context,
-        segment,
-        stream,
-        1,
-        result.success + result.failed,
-    ));
     if result.failed != 0 {
         if let Some(before) = &transaction_revision
             && segment_dir.is_dir()
@@ -837,13 +816,6 @@ fn think(
             refresh,
         )?
     };
-    context.status.update(segment_status(
-        context,
-        segment,
-        stream,
-        1 + agents.len(),
-        total.success + total.failed,
-    ));
     let mut pending = Vec::new();
     for config in agents.drain(..) {
         // A talent that loads another talent's output waits for it to finish.
@@ -941,13 +913,6 @@ fn think(
                 log,
             );
         }
-        context.status.update(segment_status(
-            context,
-            segment,
-            stream,
-            1,
-            total.success + total.failed,
-        ));
     }
     // Source-derived, not measured: thinking.py:1994-2010 drains the final
     // partial selection batch; zero means one unlimited final batch.
@@ -6903,39 +6868,6 @@ fn segment_event(
     fields
 }
 
-fn segment_status(
-    context: &ThinkContext,
-    segment: &str,
-    stream: Option<&str>,
-    total: usize,
-    completed: usize,
-) -> Map<String, Value> {
-    segment_status_with_current(context, segment, stream, total, completed, Vec::new())
-}
-
-fn segment_status_with_current(
-    context: &ThinkContext,
-    segment: &str,
-    stream: Option<&str>,
-    total: usize,
-    completed: usize,
-    current_agents: Vec<String>,
-) -> Map<String, Value> {
-    segment_event(
-        context,
-        segment,
-        stream,
-        Map::from_iter([
-            ("agents_total".to_owned(), Value::from(total)),
-            ("agents_completed".to_owned(), Value::from(completed)),
-            (
-                "current_agents".to_owned(),
-                Value::Array(current_agents.into_iter().map(Value::String).collect()),
-            ),
-        ]),
-    )
-}
-
 fn log_request_lost(
     log: &mut RunLogWriter,
     context: &ThinkContext,
@@ -6996,13 +6928,6 @@ fn complete(
     stream: Option<&str>,
     result: ModeResult,
 ) {
-    context.status.update(segment_status(
-        context,
-        segment,
-        stream,
-        1,
-        result.success + result.failed,
-    ));
     let mut fields = segment_event(
         context,
         segment,
