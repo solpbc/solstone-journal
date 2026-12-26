@@ -2990,9 +2990,9 @@ journal.window.shared.import.item.text.unavailable = テキストはありませ
 
 journal.window.shared.leave.action = 離れる
 
-journal.window.shared.leave.page.question = これを開くとページが再読み込みされ、途中の内容は失われます。このまま開きますか？
+journal.window.shared.leave.page.question = これを開くとページが再読み込みされ、作業途中の内容は失われます。このまま開きますか？
 
-journal.window.shared.leave.question = 今ここを離れると、途中の内容は失われます。このまま離れますか？
+journal.window.shared.leave.question = 今ここを離れると、作業途中の内容は失われます。このまま離れますか？
 
 journal.window.shared.list.next = { $items }、{ $next }
 

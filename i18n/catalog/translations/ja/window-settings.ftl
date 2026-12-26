@@ -1432,7 +1432,7 @@ journal.window.settings.journal.language.help = ジャーナルはまとめの�
 
 journal.window.settings.journal.language.saved = 保存しました。次にジャーナルが書く内容はこの言語になります。
 
-journal.window.settings.journal.language.speech.waits = { $language }の音声をテキストにする機能はまだ準備ができていないため、文字起こしで別の話す言語を設定している場合を除き、新しい録音はジャーナルで待機します。
+journal.window.settings.journal.language.speech.waits = { $language }の音声をテキストにする機能はまだ準備ができていないため、文字起こしの「話す言語」に別の言語を設定している場合を除き、新しい録音はジャーナルで待機します。
 
 journal.window.settings.link.label.confidential.setup = コンフィデンシャル処理の設定
 

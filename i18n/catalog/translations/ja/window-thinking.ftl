@@ -524,7 +524,7 @@ journal.window.speakers.copy.load.error = この声を読み込めませんで�
 
 journal.window.speakers.copy.near.match.band = すでにジャーナルにいますか？
 
-journal.window.speakers.copy.not.person.off.list.done = わかりました。この声は人ではありません。リストから外しました。さらに何度も現れると、リストに戻ります。
+journal.window.speakers.copy.not.person.off.list.done = わかりました。人ではないものとして、この声はリストから外しました。さらに何度も現れると、リストに戻ります。
 
 journal.window.speakers.copy.off.list.done = この声はリストから外しました。さらに何度も現れると、リストに戻ります。
 
