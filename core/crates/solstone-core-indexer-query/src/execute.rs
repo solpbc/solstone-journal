@@ -1278,12 +1278,14 @@ fn append_connection_prefilter_for_query(
     }
     let mut params = categories;
     append_facet_scope(boundary, &mut clause, &mut params);
-    if boundary.facet_filter().is_some() {
-        // A stale assignment must not suppress relaxation or earn a body hint.
-        clause.push_str(" AND solstone_live_scope(chunks.path,chunks.stream)");
-    }
     clause.push(')');
     push_keyed(plan, &format!(" AND {clause}"), &params);
+    if boundary.facet_filter().is_some() {
+        // Check live assignments before admitting a row, including for
+        // relaxation and body hints. Sorting keys must not open every match's file.
+        plan.where_clause
+            .push_str(" AND solstone_live_scope(chunks.path,chunks.stream)");
+    }
     let grant = kind_mask(boundary.categories().iter().copied());
     let selection = kind_mask(boundary.categories().iter().copied().filter(|kind| {
         boundary.selects_kind(*kind)
@@ -5348,6 +5350,83 @@ mod first_page_tests {
         assert_eq!(hits[1000].metadata.idx, 400);
         plan.where_clause.push_str(" AND idx<50");
         assert!(reader.browse_window(&plan, &request).unwrap().is_none());
+    }
+
+    #[test]
+    fn facet_filter_checks_live_assignments_in_batches_and_refills_the_page() {
+        use std::fs;
+
+        let root = crate::test_support::reserve_temp_path("facet-batches");
+        let id = "10000000-0000-4000-8000-000000000001";
+        let facet = root.join("facets/work");
+        fs::create_dir_all(&facet).unwrap();
+        fs::write(facet.join("facet.json"), format!(r#"{{"id":"{id}"}}"#)).unwrap();
+
+        // A tie across the first score window forces the keyed relevance path.
+        let path = |minute: usize| {
+            format!(
+                "20250110/talk/{:02}{:02}00_60/talents",
+                minute / 60,
+                minute % 60
+            )
+        };
+        for minute in 0..300 {
+            let dir = root.join("chronicle").join(path(minute));
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("audio.md"), "supper at home").unwrap();
+            fs::write(dir.join("facets.json"), r#"[{"facet":"work"}]"#).unwrap();
+        }
+        solstone_core_indexer_store::scan::scan_journal(&root, true).unwrap();
+        let boundary = ConnectionBoundary::from_category_tokens(
+            ["transcripts"],
+            ConnectionScope::WholeJournal,
+        )
+        .unwrap()
+        .with_facet_filter(Some(id));
+        let mut reader = ConnectionIndexReader::new(&root, boundary, None, None);
+        let db = &reader.ensure_open().unwrap().unwrap().connection;
+        assert!(solstone_core_indexer_store::chunk_sources::chunk_keys_ready(db));
+        let checks = Arc::new(AtomicUsize::new(0));
+        let checked = Arc::clone(&checks);
+        // The leading indexed match no longer belongs to work.
+        let stale = format!("{}/audio.md", path(299));
+        db.create_scalar_function(
+            "solstone_live_scope",
+            2,
+            FunctionFlags::SQLITE_UTF8,
+            move |ctx| {
+                checked.fetch_add(1, Ordering::Relaxed);
+                Ok(ctx.get_raw(0).as_str()? != stale)
+            },
+        )
+        .unwrap();
+
+        for order in [Order::Relevance, Order::Recency] {
+            checks.store(0, Ordering::Relaxed);
+            let request = ConnectionSearchRequest {
+                query: "supper".into(),
+                limit: 2,
+                relax: true,
+                order,
+                ..Default::default()
+            };
+            let response = reader
+                .search_connection(
+                    &request,
+                    Date::constant(2025, 1, 10),
+                    Arc::new(|_, _| false),
+                )
+                .unwrap();
+            assert!(!response.relaxed);
+            assert_eq!(response.results.len(), 2);
+            for (hit, minute) in response.results.iter().zip([298, 297]) {
+                assert_eq!(hit.metadata.path, format!("{}/audio.md", path(minute)));
+            }
+            let count = checks.load(Ordering::Relaxed);
+            assert!((3..=6).contains(&count), "{order:?} checked {count} rows");
+        }
+        drop(reader);
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
