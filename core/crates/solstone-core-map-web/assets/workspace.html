@@ -2177,7 +2177,9 @@ button.map-month-row:hover { background: var(--cream); }
     // The map is the first thing on the day. Under a finger, one scrolls the
     // page past it and two move the map.
     const touch = Boolean(window.matchMedia?.("(pointer: coarse)")?.matches);
-    const map = L.map(element, { attributionControl: false, zoomControl: false, zoomSnap: 0.5, worldCopyJump: false, dragging: !touch });
+    // Without transitions Leaflet would wait for one it never gets, and ignore the next press until then.
+    const still = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+    const map = L.map(element, { attributionControl: false, zoomControl: false, zoomSnap: 0.5, worldCopyJump: false, dragging: !touch, zoomAnimation: !still });
     L.control.zoom({
       zoomInTitle: window.JournalI18n.render('journal.window.map.leaflet.zoom.in'),
       zoomOutTitle: window.JournalI18n.render('journal.window.map.leaflet.zoom.out'),

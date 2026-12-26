@@ -467,7 +467,8 @@ function leafletRecorder() {
     return object;
   };
   const L = {
-    map() {
+    map(element, options) {
+      calls.options = options;
       return {
         fitBounds(bounds, { paddingTopLeft: [left, top], paddingBottomRight: [right, bottom] }) {
           calls.fitBounds += 1;
@@ -578,7 +579,7 @@ function makeClock() {
   };
 }
 
-async function run({ pathname, place = null, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, clock = null, journalClock = null, journalFormat = null, lang, intl = Intl }) {
+async function run({ pathname, place = null, hash = '', arrival = 'push', responses, withLeaflet = false, withGrid = true, lessMotion = false, clock = null, journalClock = null, journalFormat = null, lang, intl = Intl }) {
   const timers = clock || { setTimeout, clearTimeout };
   const elements = {
     'map-shell': element('map-shell'),
@@ -596,6 +597,7 @@ async function run({ pathname, place = null, hash = '', arrival = 'push', respon
   const windowListeners = listenBag();
   const documentListeners = listenBag();
   const window = { createViewReady: () => () => {},
+    matchMedia: (query) => ({ matches: lessMotion && query.includes('reduced-motion: reduce') }),
     ...(journalClock ? { JournalClock: journalClock } : {}),
     AppServices: { escapeHtml, notifications: { show: (notice) => notices.push(notice) } },
     appEvents: { linkLost: () => false, onLink: () => () => {} },
@@ -1074,6 +1076,13 @@ test("photos from two libraries share one card, and a day's other devices keep t
   const count = (n) => page.JournalI18n.render('journal.window.map.device.from.photo', [['quantity', page.JournalI18n.cardinalQuantity(n)]]);
   assert.ok(heads[0].includes(count(5)) && heads[0].includes('5'), heads[0]);
   assert.ok(!heads[1].includes(count(5)) && !heads[1].includes(count(1)), heads[1]);
+});
+
+test('with reduced motion the map changes size at once, so a quick second press counts', async () => {
+  const zooms = async (lessMotion) => (await run({ pathname: '/app/map/20261002', withLeaflet: true, lessMotion, responses: {
+    '/app/map/api/day/20261002': stayDay,
+  } })).calls.options.zoomAnimation;
+  assert.deepStrictEqual([await zooms(true), await zooms(false)], [false, true]);
 });
 
 test('a stop that rests on many entries keeps their links behind one more line', async () => {

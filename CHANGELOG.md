@@ -270,6 +270,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the today view, the line about your journal's last update now counts in days once it's two days old. before, it could say "8,617 hours ago".
 - on the status view, when no integrity check has run yet, it no longer shows a date from 1970.
 - on the experiences view on a phone, the button that makes an experience from a day's activities now fits its card in every language. before, in German it ran off the screen.
+- if you've set your device to reduce motion, the list on the memories view now keeps your place when you make the window narrower. before, in some browsers, it could jump by several entries.
 
 ## [2.0.121] - 2026-12-25
 

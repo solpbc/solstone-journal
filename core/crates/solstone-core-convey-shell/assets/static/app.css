@@ -2511,7 +2511,9 @@ button.close {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    /* None, not a very short one: until a transition ends, nothing has its new size,
+       and what is about to be seen can't take the focus. */
+    transition: none !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
