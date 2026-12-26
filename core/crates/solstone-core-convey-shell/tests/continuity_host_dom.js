@@ -921,32 +921,75 @@ test('sent late: a read made while the page is off screen goes out only to the j
   }
 });
 
-test('sent late: a page the app prepared and hid again before it was ever shown asks too', async () => {
-  for (const plain of [false, true]) {
-    for (const who of ['one', 'two']) {
-      const why = `${plain ? 'fetch' : 'apiJson'}, then ${who}`;
+test('sent late: a page the app prepared asks on being shown, hidden before that or not, for what it reads from then on too', async () => {
+  for (const [plain, hid] of [[false, true], [true, true], [false, false], [true, false]]) {
+    for (const who of ['one', 'two', 'nobody']) {
+      const why = `${plain ? 'fetch' : 'apiJson'}, ${hid ? 'hidden first' : 'shown at once'}, then ${who}`;
       const page = await pageOf('one', { start: state(1, 'preparing'), stream: false });
       await page.window.solDashboardLock.refresh();
       const read = settledState(plain ? page.window.fetch(WORDS).then((response) => response.json()) : page.window.apiJson(WORDS));
       await flush();
       assert.deepStrictEqual([page.of(WORDS).length, page.sources.length], [1, 0], `${why}: a prepared page reads, and has no stream`);
-      page.says(state(2, 'hidden'));
-      const later = settledState(plain ? page.window.fetch(WORDS) : page.window.apiJson(WORDS));
+      const reads = [read];
+      const make = () => reads.push(settledState(plain ? page.window.fetch(WORDS) : page.window.apiJson(WORDS)));
+      if (hid) {
+        page.says(state(2, 'hidden'));
+        make();
+      }
       await page.clock.advance(5000);
       page.policy.journal_id = who;
       page.policyAnswers = false;
       page.says(state(3, 'visible'));
+      // Before its first stream opens, and in the same turn as it is shown.
+      const asked = policyReads(page);
+      for (let n = 0; n < 3; n += 1) make();
       await flush();
       await page.clock.advance(200);
+      assert.strictEqual(page.sources.at(-1).readyState, 0, why);
       assert.strictEqual(page.of(WORDS).length, 1, `${why}: not before it has said`);
-      page.policyAnswers = true;
-      page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
-      for (let n = 0; n < 20 && !(read.done && later.done); n += 1) {
-        page.of(WORDS).slice(1).forEach((call) => call.respond(200, '{"n":1}'));
+      assert.ok(policyReads(page) - asked <= 1, `${why}: one question does for all of them, beside the page's own`);
+      if (who !== 'nobody') {
+        page.policyAnswers = true;
+        page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+      }
+      for (let n = 0; n < 60 && !reads.every((one) => one.done); n += 1) {
+        if (who === 'nobody') page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.fail());
+        page.of(WORDS).slice(who === 'one' ? 0 : 1).forEach((call) => call.respond(200, '{"n":1}'));
         await flush();
         await page.clock.advance(500);
       }
-      assert.deepStrictEqual([page.of(WORDS).length, page.left.length], who === 'one' ? [3, 0] : [1, 1], why);
+      // The first goes again when the page was hidden under it.
+      const sent = { one: hid ? 6 : 4, two: 1, nobody: 1 }[who];
+      assert.deepStrictEqual([page.of(WORDS).length, page.left.length], [sent, who === 'two' ? 1 : 0], why);
+      if (who !== 'two') assert.ok(reads.slice(1).every((one) => one.done), `${why}: each ends`);
+    }
+  }
+});
+
+test('sent again: with no stream to vouch for the journal, a retry asks first', async () => {
+  // A plain fetch goes again only after a refusal, on the screen.
+  for (const [start, plain] of [['preparing', false], ['visible', false], ['visible', true]]) {
+    for (const who of ['one', 'two', 'nobody']) {
+      const why = `${start}, ${plain ? 'fetch' : 'apiJson'}, then ${who}`;
+      const page = await pageOf('one', { start: state(1, start), stream: false, reply: restoring(true) });
+      await page.window.solDashboardLock.refresh();
+      const read = settledState(plain ? page.window.fetch(WORDS).then((response) => response.json()) : page.window.apiJson(WORDS));
+      await flush();
+      assert.strictEqual(page.of(WORDS).length, 1, why);
+      page.policy.journal_id = who;
+      page.policyAnswers = false;
+      if (plain) page.of(WORDS)[0].respond(403, '', REFUSED); else page.of(WORDS)[0].respond(502, '');
+      await page.clock.advance(3000);
+      assert.strictEqual(page.of(WORDS).length, 1, `${why}: not before it has said`);
+      page.policyAnswers = who !== 'nobody';
+      for (let n = 0; n < 60 && !read.done && !page.left.length; n += 1) {
+        page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => (who === 'nobody' ? call.fail() : call.respond(200, JSON.stringify(page.policy))));
+        page.of(WORDS).slice(1).forEach((call) => call.respond(200, '{"n":2}'));
+        await flush();
+        await page.clock.advance(500);
+      }
+      assert.deepStrictEqual([page.of(WORDS).length, page.left.length], [who === 'one' ? 2 : 1, who === 'two' ? 1 : 0], why);
+      if (who !== 'two') assert.ok(read.done, `${why}: it ends`);
     }
   }
 });
@@ -1966,6 +2009,8 @@ test('refusals: together they ask the app once, and then every read is asked aga
 test('refusals: one sent before the last restore is asked again with no new question', async () => {
   const page = makePage({ start: state(1, 'visible'), reply: restoring(true) });
   await page.clock.advance(0);
+  page.sources[0].open();
+  await flush();
   const late = settledState(page.window.apiJson('/app/x/api/late'));
   const first = settledState(page.window.apiJson('/app/x/api/first'));
   await flush();

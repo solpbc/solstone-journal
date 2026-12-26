@@ -320,13 +320,14 @@ What opens at the place, and what doesn't:
   `ctx.sameJournal()`: true to go on, false when there is nothing more to do.
 - No read leaves the page while it isn't sure which journal answers (`gateFor` in
   `static/api.js`). It is sure from its start until a stream breaks, and again once the
-  journal has said its name on the stream that is open. Until then a read waits, a
-  view's own first ones too, and one question does for all that wait on one stream. A
-  read sent a second time, or late because the page was off screen, asks unless the
-  stream it was made on is still open. When nobody says the name after three tries, the
-  read ends as `transient`. Only the questions themselves (`/api/dashboard-lock`,
-  `/api/system/about`) and `/static/` files never wait. A browser that sends a cut
-  request again by itself is outside this.
+  journal has said its name on the stream that is open. A page that is shown or hidden
+  while no stream is open isn't sure either, so one the phone app prepared asks when it
+  is shown. Until then a read waits, a view's own first ones too, and one question does
+  for all that wait on one stream. A read sent a second time, or late because the page
+  was off screen, asks unless it was made on a stream that is still open. When nobody
+  says the name after three tries, the read ends as `transient`. Only the questions
+  themselves (`/api/dashboard-lock`, `/api/system/about`) and `/static/` files never
+  wait. A browser that sends a cut request again by itself is outside this.
 - A stream that fails before the journal has answered anything parts the page from no
   journal, so a restart during the first load costs nothing.
 - A journal that never had a name is known by the page's first event stream. Once that

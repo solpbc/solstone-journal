@@ -764,8 +764,8 @@
   // A read goes only to the journal this page is of. Its address can hold what the
   // owner searched for in it, and its answer is drawn as that journal's. The stream
   // that is open says which journal answers, once it has said its name on it. While
-  // that isn't so, a read asks who answers now before it goes, and one sent again asks
-  // unless the stream it was made on is still open. What asks that itself, or whether
+  // that isn't so, a read asks who answers now before it goes. One sent again asks
+  // unless it was made on a stream that is still open. What asks that itself, or whether
   // the link works, is never held, nor are the files that are the same in any journal.
   //
   // `sure()` answers whether it may go at once. `ask()` waits until it may, and rejects
@@ -786,7 +786,7 @@
     return {
       sure(how) {
         if (!mine || (lock.unproved && fresh(how))) return true;
-        return lock.proven !== false && (on ? on === open() : !how.late && events?.unbroken?.() !== false);
+        return lock.proven !== false && (on ? on === open() : fresh(how));
       },
       async ask(how) {
         for (let asked = 0; ; asked += 1) {

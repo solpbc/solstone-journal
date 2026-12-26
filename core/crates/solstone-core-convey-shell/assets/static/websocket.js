@@ -34,6 +34,9 @@
   // since. Before that there is none it could have been parted from.
   let reached = false;
   let streams = 0;
+  // It was shown or hidden since then with no stream open, so nothing would have said
+  // if another journal had taken over. A page the app prepared begins like that.
+  let unwatched = false;
   let statusIcon = null;
 
   // Connection metrics
@@ -1378,6 +1381,7 @@
 
   function seenOrHidden() {
     visits += 1;
+    if (reached && eventSource?.readyState !== 1) unwatched = true;
     endQuestions();
     stopAskingOffline();
     offerDialog();
@@ -1632,6 +1636,7 @@
     // answered: the first stream after that is open, on its way, or not tried yet. One
     // that failed before it opened is a break like any other.
     unbroken: () => !reached || streams === 0 || (streams === 1 && trying()),
+    unwatched: () => unwatched,
 
     // For api.js: which visit a read belongs to, and that part of its answer
     // arrived.

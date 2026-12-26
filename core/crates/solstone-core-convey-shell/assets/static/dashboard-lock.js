@@ -605,13 +605,16 @@
     return openNow() || (!heard && window.appEvents?.unbroken?.() !== false) ? 'same' : 'unread';
   }
 
-  // The same for reads (api.js), which can be many at once. While a stream is open, one
-  // question that went out on it does for all of them, the page's own included.
+  // The same for reads (api.js), which can be many at once. One question does for all
+  // of them on the stream it went out on, the page's own included. With none open, it
+  // does until the page is shown or hidden.
   let asking = null;
+  for (const [target, type] of [[document, 'visibilitychange'], [window, 'sol-host-state']]) {
+    target.addEventListener(type, () => { asking = null; });
+  }
   async function sameForReads() {
     const stream = openNow();
-    if (!stream) return sameJournal();
-    if (pending && pendingOn === stream) {
+    if (stream && pending && pendingOn === stream) {
       await pending;
       if (left) return 'other';
       if (unproved) return 'unproved';
@@ -1018,11 +1021,12 @@
     whoAnswers,
     sameJournal,
     sameForReads,
-    // Nothing has come between since the page began, or this journal has said its
+    // Nothing can have come between since the page began, or this journal has said its
     // name on the stream that is open now.
     get proven() {
       const stream = openNow();
-      return !left && !unproved && (window.appEvents?.unbroken?.() !== false || (!!stream && stream === heardOn));
+      const events = window.appEvents;
+      return !left && !unproved && ((events?.unbroken?.() !== false && !events?.unwatched?.()) || (!!stream && stream === heardOn));
     },
     // It never had a name, and the stream has broken since.
     get unproved() { return unproved; },
