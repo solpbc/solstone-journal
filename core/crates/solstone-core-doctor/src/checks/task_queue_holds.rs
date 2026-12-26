@@ -12,7 +12,7 @@ use solstone_core_system::{HoldPlatform, classify_task_queue_holds_in, current_b
 
 pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
     let in_flight_dir = context.journal_path.join("health/task-queue/in-flight");
-    if !in_flight_dir.exists() {
+    if matches!(in_flight_dir.try_exists(), Ok(false)) {
         return Ok(make_result(
             check,
             Status::Ok,

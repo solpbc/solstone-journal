@@ -1236,6 +1236,13 @@ struct QueueState {
     running: BTreeMap<Partition, RunningSlot>,
     held: BTreeMap<Partition, HeldEntry>,
     queue_hold: Option<QueueHoldStatus>,
+    /// Hold ids this queue gave its own workers, by lane, each with the scope
+    /// its record is in. A record with one of them is its worker's, or a
+    /// finished worker's, and never an earlier run's.
+    own_holds: BTreeMap<Partition, BTreeMap<String, String>>,
+    /// An earlier run's records for a lane that is in use. They hold the lane
+    /// once the work there gives up its place.
+    waiting_records: BTreeMap<Partition, Vec<PersistedRecordState>>,
     queues: BTreeMap<Partition, VecDeque<QueuedEntry>>,
     pending: Vec<Submission>,
     active: BTreeMap<String, ActiveEntry>,
@@ -1421,7 +1428,7 @@ impl Drop for WorkerLease {
 fn insert_loaded_record(
     held_entries: &mut BTreeMap<Partition, HeldEntry>,
     partition: &Partition,
-    options: &TaskQueueOptions,
+    cap: Duration,
     rec_state: PersistedRecordState,
 ) {
     if let Some(entry) = held_entries.get_mut(partition) {
@@ -1446,7 +1453,7 @@ fn insert_loaded_record(
             submission: Submission {
                 discovered: false,
                 partition: partition.clone(),
-                cap: options.cap_resolver.cap_for(partition),
+                cap,
                 command: rec_state.command.clone(),
                 reference: rec_state.references.first().cloned().unwrap_or_default(),
                 day: rec_state.day.clone(),
@@ -1485,6 +1492,87 @@ fn insert_loaded_record(
                 records: vec![rec_state],
             },
         );
+    }
+}
+
+/// Whether two records of one lane are the same file. One that can't be read
+/// has no id to tell.
+fn is_same_record(a: &PersistedRecordState, b: &PersistedRecordState) -> bool {
+    a.scope == b.scope && (a.hold_id == b.hold_id || a.record_unreadable || b.record_unreadable)
+}
+
+/// Take in what a recheck read from disk. A record this queue wrote is left to
+/// the worker, or the hold, that already speaks for it. `lanes_in_use` were in
+/// use before anything was read, and nothing starts while the queue is held.
+fn take_in_records(
+    state: &mut QueueState,
+    inner: &QueueInner,
+    lanes_in_use: &BTreeSet<Partition>,
+    records: Vec<(Partition, PersistedRecordState)>,
+) {
+    for (partition, record) in records {
+        let own = state.own_holds.get(&partition).is_some_and(|ids| {
+            if record.record_unreadable {
+                // With no id to go by, its path tells: only that lane's worker
+                // writes there.
+                lanes_in_use.contains(&partition) && ids.values().any(|s| *s == record.scope)
+            } else {
+                ids.contains_key(&record.hold_id)
+            }
+        });
+        let held = state.held.get(&partition).map(|entry| &entry.records);
+        let waiting = state.waiting_records.get(&partition);
+        let known = held
+            .into_iter()
+            .chain(waiting)
+            .flatten()
+            .any(|known| is_same_record(known, &record));
+        if own || known {
+            continue;
+        }
+        if state.running.contains_key(&partition) {
+            log::warn!(
+                "task partition {} has a record from an earlier run (hold {}, refs [{}]); it holds the partition once the task running there ends",
+                partition.as_str(),
+                record.hold_id,
+                record.references.join(", ")
+            );
+            state
+                .waiting_records
+                .entry(partition)
+                .or_default()
+                .push(record);
+        } else {
+            let cap = inner.options.cap_resolver.cap_for(&partition);
+            insert_loaded_record(&mut state.held, &partition, cap, record);
+        }
+    }
+}
+
+/// Give up a lane's place. Records that waited for that hold the lane now.
+fn release_lane(state: &mut QueueState, inner: &QueueInner, partition: &Partition) {
+    state.running.remove(partition);
+    for record in state.waiting_records.remove(partition).unwrap_or_default() {
+        let cap = inner.options.cap_resolver.cap_for(partition);
+        insert_loaded_record(&mut state.held, partition, cap, record);
+    }
+}
+
+/// A folder's entries, or nothing when there is no such folder. Any other
+/// failure to look is an error, never an absence.
+fn read_dir_if_there(path: &Path) -> Option<io::Result<std::fs::ReadDir>> {
+    match std::fs::read_dir(path) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+        listing => Some(listing),
+    }
+}
+
+/// Whether there is a folder at `path`, by the same rule.
+fn is_folder(path: &Path) -> io::Result<bool> {
+    match std::fs::metadata(path) {
+        Ok(metadata) => Ok(metadata.is_dir()),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
     }
 }
 
@@ -1551,8 +1639,8 @@ impl TaskQueue {
 
         if options.journal_root.is_absolute() {
             let in_flight_dir = crate::queue_hold_store::in_flight_directory(&options.journal_root);
-            if in_flight_dir.exists() {
-                match std::fs::read_dir(&in_flight_dir) {
+            if let Some(listing) = read_dir_if_there(&in_flight_dir) {
+                match listing {
                     Err(err) => {
                         queue_hold = Some(QueueHoldStatus {
                             reason: QueueHoldReason::RecordsUnreadable,
@@ -1572,15 +1660,26 @@ impl TaskQueue {
                                 }
                             };
                             let scope_path = scope_entry.path();
-                            if !scope_path.is_dir() {
-                                continue;
-                            }
                             let scope_name = scope_entry.file_name().to_string_lossy().to_string();
                             if crate::queue_hold_store::is_publication_candidate_name(
                                 std::ffi::OsStr::new(&scope_name),
                             ) || scope_name.starts_with('.')
                             {
                                 continue;
+                            }
+                            match is_folder(&scope_path) {
+                                Ok(true) => {}
+                                Ok(false) => continue,
+                                Err(err) => {
+                                    // The rest are still loaded.
+                                    queue_hold = Some(QueueHoldStatus {
+                                        reason: QueueHoldReason::RecordsUnreadable,
+                                        detail: format!(
+                                            "cannot inspect scope directory {scope_name}: {err}"
+                                        ),
+                                    });
+                                    continue;
+                                }
                             }
                             let parsed_scope =
                                 crate::queue_hold_store::parse_scope_dir_name(&scope_name);
@@ -1656,7 +1755,7 @@ impl TaskQueue {
                                             insert_loaded_record(
                                                 &mut held_entries,
                                                 &partition,
-                                                &options,
+                                                options.cap_resolver.cap_for(&partition),
                                                 rec_state,
                                             );
                                             continue;
@@ -1712,10 +1811,13 @@ impl TaskQueue {
                                                 insert_loaded_record(
                                                     &mut held_entries,
                                                     &partition,
-                                                    &options,
+                                                    options.cap_resolver.cap_for(&partition),
                                                     rec_state,
                                                 );
                                             }
+                                            // It left after the folder was listed.
+                                            Err(error)
+                                                if error.kind() == io::ErrorKind::NotFound => {}
                                             Err(_) => {
                                                 let rec_state = PersistedRecordState {
                                                     scope: scope_name.clone(),
@@ -1742,7 +1844,7 @@ impl TaskQueue {
                                                 insert_loaded_record(
                                                     &mut held_entries,
                                                     &partition,
-                                                    &options,
+                                                    options.cap_resolver.cap_for(&partition),
                                                     rec_state,
                                                 );
                                             }
@@ -1779,6 +1881,8 @@ impl TaskQueue {
                     running: BTreeMap::new(),
                     held: held_entries,
                     queue_hold,
+                    own_holds: BTreeMap::new(),
+                    waiting_records: BTreeMap::new(),
                     queues: BTreeMap::new(),
                     pending: Vec::new(),
                     active: BTreeMap::new(),
@@ -2285,15 +2389,26 @@ impl TaskQueue {
                         let in_flight_dir = crate::queue_hold_store::in_flight_directory(
                             &self.inner.options.journal_root,
                         );
-                        let mut list_ok = true;
+                        let lanes_in_use: BTreeSet<_> = {
+                            let state = self.inner.state.lock().unwrap_or_else(|p| p.into_inner());
+                            state.running.keys().cloned().collect()
+                        };
                         let mut new_records = Vec::new();
 
-                        if let Ok(scopes) = std::fs::read_dir(&in_flight_dir) {
-                            for scope_entry in scopes.flatten() {
+                        // No folder means no records, unless the whole journal is
+                        // out of reach.
+                        let listing = read_dir_if_there(&in_flight_dir).or_else(|| {
+                            let gone = !self.inner.options.journal_root.is_dir();
+                            gone.then(|| Err(io::ErrorKind::NotFound.into()))
+                        });
+                        let mut list_ok = !matches!(listing, Some(Err(_)));
+                        if let Some(Ok(scopes)) = listing {
+                            for scope_entry in scopes {
+                                let Ok(scope_entry) = scope_entry else {
+                                    list_ok = false;
+                                    break;
+                                };
                                 let scope_path = scope_entry.path();
-                                if !scope_path.is_dir() {
-                                    continue;
-                                }
                                 let scope_name =
                                     scope_entry.file_name().to_string_lossy().to_string();
                                 if crate::queue_hold_store::is_publication_candidate_name(
@@ -2301,6 +2416,14 @@ impl TaskQueue {
                                 ) || scope_name.starts_with('.')
                                 {
                                     continue;
+                                }
+                                match is_folder(&scope_path) {
+                                    Ok(true) => {}
+                                    Ok(false) => continue,
+                                    Err(_) => {
+                                        list_ok = false;
+                                        break;
+                                    }
                                 }
                                 let parsed_scope =
                                     crate::queue_hold_store::parse_scope_dir_name(&scope_name);
@@ -2314,7 +2437,11 @@ impl TaskQueue {
                                         break;
                                     }
                                     Ok(entries) => {
-                                        for entry in entries.flatten() {
+                                        for entry in entries {
+                                            let Ok(entry) = entry else {
+                                                list_ok = false;
+                                                break;
+                                            };
                                             let file_name =
                                                 entry.file_name().to_string_lossy().to_string();
                                             if crate::queue_hold_store::is_publication_candidate_name(
@@ -2420,6 +2547,13 @@ impl TaskQueue {
                                                             root_unknown,
                                                         }
                                                     }
+                                                    // It left after the folder was listed.
+                                                    Err(error)
+                                                        if error.kind()
+                                                            == io::ErrorKind::NotFound =>
+                                                    {
+                                                        continue;
+                                                    }
                                                     Err(_) => PersistedRecordState {
                                                         scope: scope_name.clone(),
                                                         hold_id: String::new(),
@@ -2449,8 +2583,6 @@ impl TaskQueue {
                                     }
                                 }
                             }
-                        } else {
-                            list_ok = false;
                         }
 
                         if list_ok {
@@ -2487,40 +2619,12 @@ impl TaskQueue {
                                 let dispatches = {
                                     let mut state =
                                         self.inner.state.lock().unwrap_or_else(|p| p.into_inner());
-                                    for (partition, rec_state) in new_records {
-                                        if !state.held.contains_key(&partition) {
-                                            insert_loaded_record(
-                                                &mut state.held,
-                                                &partition,
-                                                &TaskQueueOptions {
-                                                    #[cfg(windows)]
-                                                    read_file_grants: Vec::new(),
-                                                    journal_root: self
-                                                        .inner
-                                                        .options
-                                                        .journal_root
-                                                        .clone(),
-                                                    cap_resolver: self
-                                                        .inner
-                                                        .options
-                                                        .cap_resolver
-                                                        .clone(),
-                                                    process_state_probe: self
-                                                        .inner
-                                                        .options
-                                                        .process_state_probe
-                                                        .clone(),
-                                                    queue_sink: None,
-                                                    process_sink: None,
-                                                    ready: true,
-                                                    before_deadline_commit: None,
-                                                    child_environment: BTreeMap::new(),
-                                                    task_binary: None,
-                                                },
-                                                rec_state,
-                                            );
-                                        }
-                                    }
+                                    take_in_records(
+                                        &mut state,
+                                        &self.inner,
+                                        &lanes_in_use,
+                                        new_records,
+                                    );
                                     state.queue_hold = None;
                                     take_ready(&mut state, selection)
                                 };
@@ -4742,7 +4846,9 @@ fn start_dispatch_frame(inner: Arc<QueueInner>, mut dispatch: Dispatch) {
                     .expect("tree observer lock poisoned")
                     .clone();
                 let scope = worker_inner.get_or_compute_current_scope(&*observer);
-                let hold_id = crate::queue_hold_store::generate_hold_id().ok();
+                let hold_id = scope.as_deref().and_then(|scope| {
+                    new_hold_id(&worker_inner, &worker_dispatch.submission.partition, scope)
+                });
                 let root_identity = proc
                     .lock()
                     .unwrap_or_else(|p| p.into_inner())
@@ -4763,6 +4869,14 @@ fn start_dispatch_frame(inner: Arc<QueueInner>, mut dispatch: Dispatch) {
                     root_identity,
                 );
             } else {
+                // Whether it started anything is unknown, so its record speaks
+                // for itself from here.
+                worker_inner
+                    .state
+                    .lock()
+                    .expect("queue state lock poisoned")
+                    .own_holds
+                    .remove(&worker_dispatch.submission.partition);
                 record_completion(&worker_inner, &worker_dispatch, -1, "error".to_owned());
             }
         }
@@ -5003,7 +5117,23 @@ fn requeue_dispatch_at_head(inner: &Arc<QueueInner>, dispatch: Dispatch) {
         }
         return;
     }
-    state.running.remove(&dispatch.submission.partition);
+    release_lane(&mut state, inner, &dispatch.submission.partition);
+    put_back_at_head(&mut state, dispatch);
+    inner.reaped.notify_all();
+}
+
+/// Put a task back and hold the whole queue, in one step. The lane keeps its
+/// place until this worker ends, so nothing can start the task again before.
+fn put_back_and_hold_queue(inner: &QueueInner, dispatch: Dispatch, detail: &str) {
+    let mut state = inner.state.lock().expect("queue state lock poisoned");
+    put_back_at_head(&mut state, dispatch);
+    state.queue_hold = Some(QueueHoldStatus {
+        reason: QueueHoldReason::RecordsUnavailable,
+        detail: detail.to_owned(),
+    });
+}
+
+fn put_back_at_head(state: &mut QueueState, dispatch: Dispatch) {
     if let Some(task) = dispatch.preflight {
         // A policy change can return even a checked task before it starts.
         // Keep discovery's authority, so a later start rechecks both the
@@ -5046,7 +5176,20 @@ fn requeue_dispatch_at_head(inner: &Arc<QueueInner>, dispatch: Dispatch) {
                 priority: dispatch.submission.priority,
             });
     }
-    inner.reaped.notify_all();
+}
+
+/// A hold id for a worker of this queue, known as its own from here on.
+fn new_hold_id(inner: &QueueInner, partition: &Partition, scope: &str) -> Option<String> {
+    let hold_id = crate::queue_hold_store::generate_hold_id().ok()?;
+    inner
+        .state
+        .lock()
+        .expect("queue state lock poisoned")
+        .own_holds
+        .entry(partition.clone())
+        .or_default()
+        .insert(hold_id.clone(), scope.to_owned());
+    Some(hold_id)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -5334,21 +5477,11 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
             .expect("tree observer lock poisoned")
             .clone();
         let Some(scope) = inner.get_or_compute_current_scope(&*observer) else {
-            requeue_dispatch_at_head(&inner, dispatch);
-            let mut state = inner.state.lock().expect("queue state lock poisoned");
-            state.queue_hold = Some(QueueHoldStatus {
-                reason: QueueHoldReason::RecordsUnavailable,
-                detail: "supervisor identity unavailable".to_owned(),
-            });
+            put_back_and_hold_queue(&inner, dispatch, "supervisor identity unavailable");
             return;
         };
-        let Ok(hold_id) = crate::queue_hold_store::generate_hold_id() else {
-            requeue_dispatch_at_head(&inner, dispatch);
-            let mut state = inner.state.lock().expect("queue state lock poisoned");
-            state.queue_hold = Some(QueueHoldStatus {
-                reason: QueueHoldReason::RecordsUnavailable,
-                detail: "failed to generate hold id".to_owned(),
-            });
+        let Some(hold_id) = new_hold_id(&inner, &dispatch.submission.partition, &scope) else {
+            put_back_and_hold_queue(&inner, dispatch, "failed to generate hold id");
             return;
         };
 
@@ -5377,13 +5510,18 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
             &dispatch.submission.partition,
         );
         if crate::queue_hold_store::write_in_flight_record(&record_path, &record).is_err() {
-            requeue_dispatch_at_head(&inner, dispatch);
-            let mut state = inner.state.lock().expect("queue state lock poisoned");
-            state.queue_hold = Some(QueueHoldStatus {
-                reason: QueueHoldReason::RecordsUnavailable,
-                detail: "failed to write in-flight intent record".to_owned(),
-            });
+            put_back_and_hold_queue(&inner, dispatch, "failed to write in-flight intent record");
             return;
+        }
+        {
+            // The lane's older records are overwritten, and without a hold no
+            // recheck has one still in hand.
+            let mut state = inner.state.lock().expect("queue state lock poisoned");
+            if state.queue_hold.is_none()
+                && let Some(ids) = state.own_holds.get_mut(&dispatch.submission.partition)
+            {
+                ids.retain(|id, _| *id == hold_id);
+            }
         }
 
         (Some(scope), Some(hold_id))
@@ -5761,7 +5899,7 @@ fn retire_reservation(inner: &QueueInner, partition: &Partition, reference: &str
         {
             return Vec::new();
         }
-        state.running.remove(partition);
+        release_lane(&mut state, inner, partition);
         inner.reaped.notify_all();
         let dispatches = take_ready(&mut state, selection);
         let mut changed = BTreeSet::from([partition.clone()]);
@@ -5962,6 +6100,8 @@ mod tests {
     };
     use crate::queue_hold::ReasonCode;
     use crate::request::{BusTaskRequest, DailyCatchupProvenance, TaskArgv};
+
+    mod recheck;
 
     fn test_birth(token: u64) -> ProcessBirth {
         #[cfg(target_os = "linux")]
@@ -6588,9 +6728,14 @@ mod tests {
             self.terminate_exact(Duration::ZERO)
         }
 
+        /// Panics when a panic is the next thing left to do.
         fn cleanup(&mut self) {
             self.cleanups
                 .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            if let Some(Poll::Panic) = self.polls.front() {
+                self.polls.clear();
+                panic!("injected cleanup panic");
+            }
         }
 
         fn cleanup_until(&mut self, _deadline: Instant) -> bool {

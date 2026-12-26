@@ -18,6 +18,7 @@ use solstone_core_system::queue::{
     ProcessState, ProcessStateProbe, SubmitOutcome, SystemProcessStateProbe, TIMEOUT_EXIT_STATUS,
     TaskQueue, TaskQueueEvent, TaskQueueEventSink, TaskQueueOptions,
 };
+use solstone_core_system::queue_hold_store::{in_flight_directory, partition_record_path};
 use solstone_core_system::request::{BusTaskRequest, ExecutionRequest, TaskArgv, WireTaskRequest};
 
 struct Bed {
@@ -316,6 +317,75 @@ fn ac7_different_partitions_do_not_block_each_other() {
     wait_for_ready(&ready_b);
     wait_until(|| queue.active_process_handles().len() == 2);
     assert_eq!(queue.active_process_handles().len(), 2);
+}
+
+#[test]
+fn a_storage_error_in_one_lane_leaves_another_lanes_process_running() {
+    let bed = Bed::new("storage-error");
+    let sink = Arc::new(QueueCollector::default());
+    let queue = queue(
+        &bed,
+        Duration::from_secs(60),
+        true,
+        Some(Arc::clone(&sink)),
+        None,
+    );
+    let [first, second] = ["first-child", "second-child"].map(|name| {
+        let link = bed.root.join(name);
+        std::os::unix::fs::symlink(crate::fixture_binary::path(), &link).expect("fixture link");
+        link.to_string_lossy().into_owned()
+    });
+    let [ready, release] = ["ready", "release"].map(|name| bed.root.join(name));
+    queue.submit(request(
+        "first",
+        &[
+            first,
+            "ready-wait".into(),
+            ready.to_string_lossy().into_owned(),
+            release.to_string_lossy().into_owned(),
+        ],
+        None,
+        None,
+    ));
+    wait_for_ready(&ready);
+    wait_until(|| queue.active_process_handles().len() == 1);
+
+    // The second lane can't write its record, because a folder is in its place.
+    let in_flight = in_flight_directory(&bed.root);
+    let scopes: Vec<_> = fs::read_dir(&in_flight)
+        .expect("in-flight folder")
+        .map(|scope| scope.expect("scope").file_name())
+        .collect();
+    assert_eq!(scopes.len(), 1);
+    let scope = scopes[0].to_str().expect("utf8");
+    let blocked = partition_record_path(&bed.root, scope, &Partition::new("second-child"));
+    fs::create_dir(&blocked).expect("block the record");
+    queue.submit(request("second", &[second, "lines".into()], None, None));
+    let is_held = || {
+        let status = queue.collect_status_snapshot(Instant::now());
+        status.queue_hold.is_some()
+    };
+    wait_until(is_held);
+    fs::remove_dir(&blocked).expect("unblock the record");
+
+    // The supervisor's tick. What it asks to stop is waited on for longer.
+    wait_until(|| {
+        queue.enforce_deadlines(Instant::now());
+        !is_held()
+    });
+    wait_for_history(&queue, 1);
+    queue.enforce_deadlines(Instant::now());
+    assert_eq!(queue.active_process_handles().len(), 1);
+
+    fs::write(&release, "").expect("release");
+    wait_for_history(&queue, 2);
+    let history = queue.history();
+    assert!(
+        history.iter().all(|task| task.exit_status == "ok"),
+        "{history:?}"
+    );
+    wait_until(|| stopped_references(&sink).len() == 2);
+    assert_eq!(stopped_references(&sink), ["second", "first"]);
 }
 
 #[test]

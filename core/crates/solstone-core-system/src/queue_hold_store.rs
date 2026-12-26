@@ -337,15 +337,13 @@ pub fn classify_task_queue_holds_in(
         return Vec::new();
     }
     let in_flight = in_flight_directory(journal_root);
-    if !in_flight.exists() {
-        return Vec::new();
-    }
 
     let mut findings = Vec::new();
     let current_boot_hex = current_boot.map(|b| hex_encode(b.trim().as_bytes()));
 
     let entries = match fs::read_dir(&in_flight) {
         Ok(e) => e,
+        Err(err) if err.kind() == io::ErrorKind::NotFound => return findings,
         Err(err) => {
             findings.push(TaskQueueHoldFinding {
                 path: in_flight,
@@ -371,7 +369,25 @@ pub fn classify_task_queue_holds_in(
             continue;
         }
 
-        if !scope_path.is_dir() {
+        // The queue holds for a scope it can't inspect, so that is not a stray.
+        let inspected = fs::metadata(&scope_path);
+        if let Err(err) = &inspected
+            && err.kind() != io::ErrorKind::NotFound
+        {
+            findings.push(TaskQueueHoldFinding {
+                path: scope_path,
+                is_fail: true,
+                is_warn: false,
+                detail: solstone_core_cli_copy::display_for(
+                    locale,
+                    "journal.cli.doctor.holds.scope.unreadable",
+                    [("error", err)],
+                ),
+                action: None,
+            });
+            continue;
+        }
+        if !inspected.is_ok_and(|metadata| metadata.is_dir()) {
             let action = solstone_core_cli_copy::display_for(
                 locale,
                 "journal.cli.doctor.holds.remove",
@@ -957,5 +973,26 @@ mod tests {
         assert_eq!(findings.len(), 1);
         assert!(findings[0].is_warn);
         assert!(findings[0].action.is_some());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_scope_that_cannot_be_inspected_is_not_called_a_stray() {
+        let tmp = tempfile::tempdir().unwrap();
+        let journal = tmp.path();
+        let in_flight = in_flight_directory(journal);
+        fs::create_dir_all(&in_flight).unwrap();
+        // A link to itself can't be followed, whoever asks.
+        let scope = in_flight.join("linux-x-1-unknown");
+        std::os::unix::fs::symlink(&scope, &scope).unwrap();
+
+        let source = MockProcessSource {
+            verdict: InstanceVerdict::NotSameOrExited,
+        };
+        let findings =
+            classify_task_queue_holds(journal, &source, Some("boot"), HoldPlatform::Linux);
+        assert_eq!(findings.len(), 1);
+        assert!(findings[0].is_fail);
+        assert_eq!(findings[0].action, None);
     }
 }
