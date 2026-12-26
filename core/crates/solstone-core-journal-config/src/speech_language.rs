@@ -1702,7 +1702,8 @@ impl ReleaseCatalog {
     }
 
     /// Whether a follow-mode resolution (`origin == JournalFollow`) should keep legacy pre-release
-    /// baseline behavior because the additional language is still dark or unenrolled.
+    /// baseline behavior because the additional language is still dark or unenrolled, or because
+    /// the catalog doesn't list the language and offers no additional one.
     pub fn keeps_legacy_dark_follow_mode(&self, resolved: &ResolvedSpeechLanguage) -> bool {
         if resolved.origin() != SpeechLanguageOrigin::JournalFollow
             || self.waits_until_offered(resolved.tag_str())
@@ -1721,6 +1722,9 @@ impl ReleaseCatalog {
                 ) && !(offer.release_state == ReleaseOfferState::LocalPilot
                     && self.is_pilot_enrolled_for(offer.tag))
             }),
+            // A language this catalog doesn't list, such as Traditional Chinese. Recordings that
+            // still wait for another language say nothing about it.
+            ResolvedSpeechLanguage::Unsupported { .. } => !self.has_any_additional_offer(),
             _ => false,
         }
     }
@@ -2189,6 +2193,28 @@ mod tests {
 
         let enrolled = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
         assert!(!enrolled.keeps_legacy_dark_follow_mode(&follow_te));
+
+        // A language the catalog doesn't list is the same until an additional one is offered.
+        for (input, keeps) in [
+            (
+                SpeechSelectionInput {
+                    raw_configured_journal_language: Some("zh-Hant"),
+                    ..Default::default()
+                },
+                true,
+            ),
+            (
+                SpeechSelectionInput {
+                    explicit_transcribe_language: Some("zh-Hant"),
+                    ..Default::default()
+                },
+                false,
+            ),
+        ] {
+            let resolved = resolve_speech_language(input);
+            assert_eq!(dark.keeps_legacy_dark_follow_mode(&resolved), keeps);
+            assert!(!enrolled.keeps_legacy_dark_follow_mode(&resolved));
+        }
     }
 
     #[test]

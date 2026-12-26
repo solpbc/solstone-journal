@@ -7257,6 +7257,49 @@ mod tests {
         }
 
         #[test]
+        fn a_journal_switched_to_another_language_is_not_held_by_what_waited_before() {
+            use solstone_core_system::speech_routing::list_intents;
+
+            let tmp = tempfile::tempdir().unwrap();
+            let root = tmp.path();
+            let waiting = field_recording(root);
+            let catalog = ReleaseCatalog::default();
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let runtime = SpeechRuntime {
+                catalog: &catalog,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            let run = |wav: &Path, language: &str| {
+                install_vad(silent_vad());
+                let config = journal_language_config(Some(language), false);
+                run_stage(wav, root, Some("parakeet"), &config, None, &runtime)
+            };
+            run(&waiting, "ko").unwrap_err();
+            assert_eq!(list_intents(root).0.len(), 1);
+
+            for language in ["en-US", "te", "zh-Hans", "zh-Hant", "tlh"] {
+                let new = waiting
+                    .parent()
+                    .unwrap()
+                    .with_file_name(format!("13{:04}_60", language.len()))
+                    .join("mic_audio.wav");
+                fs::create_dir_all(new.parent().unwrap()).unwrap();
+                write_wav(&new, 1);
+                let outcome = run(&new, language);
+                assert_eq!(outcome.unwrap(), ProcessOutcome::Preserved, "{language}");
+                fs::remove_dir_all(new.parent().unwrap()).unwrap();
+            }
+            // The recording that was waiting still is.
+            assert_eq!(list_intents(root).0.len(), 1);
+            run(&waiting, "zh-Hant").unwrap_err();
+        }
+
+        #[test]
         fn a_waiting_korean_recording_is_woken_and_transcribed_once_korean_is_offered() {
             use solstone_core_system::speech_routing::{
                 SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink, list_intents,
