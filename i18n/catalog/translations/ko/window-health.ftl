@@ -2615,13 +2615,13 @@ journal.window.home.languages.pilot.local.heading = 내 저널이 있는 컴퓨�
 
 journal.window.home.languages.pilot.local.tell = 잘 작동하는 점과 그렇지 않은 점 모두 듣고 싶습니다. 언제든 지원 화면의 "보고서 만들기"로 알려 주세요.
 
-journal.window.home.languages.unsupported.body = { $language } 언어를 소중하게 생각하며 완전한 지원을 위해 작업하고 있습니다. 여기의 버튼과 메뉴는 내 저널의 언어 설정에 따라 바뀌지 않습니다. 저널 앱에서 이 화면을 열거나 linux에서 "solstone journal open" 명령을 실행해 열면 컴퓨터의 언어를 따릅니다. { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로 해당 전사문은 읽을 수 없습니다.
+journal.window.home.languages.unsupported.body = { $language } 지원을 소중하게 생각하며 완전한 지원을 위해 작업하고 있습니다. 여기의 버튼과 메뉴는 내 저널의 언어 설정에 따라 바뀌지 않습니다. 저널 앱에서 이 화면을 열거나 linux에서 "solstone journal open" 명령을 실행해 열면 컴퓨터의 언어를 따릅니다. { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로 해당 전사문은 읽을 수 없습니다.
 
 journal.window.home.languages.unsupported.heading = solstone, 이제 { $language }도 지원합니다
 
 journal.window.home.languages.unsupported.tell = 잘 작동하는 점과 그렇지 않은 점 모두 듣고 싶습니다. 언제든 지원 화면의 "보고서 만들기"로 알려 주세요.
 
-journal.window.home.languages.waits.body = { $language } 언어를 소중하게 생각하며 완전한 지원을 위해 작업하고 있습니다. 여기의 버튼과 메뉴는 내 저널의 언어 설정에 따라 바뀌지 않습니다. 저널 앱에서 이 화면을 열거나 linux에서 "solstone journal open" 명령을 실행해 열면 컴퓨터의 언어를 따릅니다. { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로 새 녹음 파일은 내 저널에서 대기합니다. 이 기능이 내 저널에서 준비되면 녹음 파일은 자동으로 전사됩니다.
+journal.window.home.languages.waits.body = { $language } 지원을 소중하게 생각하며 완전한 지원을 위해 작업하고 있습니다. 여기의 버튼과 메뉴는 내 저널의 언어 설정에 따라 바뀌지 않습니다. 저널 앱에서 이 화면을 열거나 linux에서 "solstone journal open" 명령을 실행해 열면 컴퓨터의 언어를 따릅니다. { $language } 음성을 텍스트로 변환하는 기능은 아직 준비되지 않았으므로 새 녹음 파일은 내 저널에서 대기합니다. 이 기능이 내 저널에서 준비되면 녹음 파일은 자동으로 전사됩니다.
 
 journal.window.home.link.label.all.connections = 모든 연관성 →
 

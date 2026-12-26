@@ -74,9 +74,9 @@ journal.cli.check.memory.unknown = 사용 가능한 메모리를 확인하지 �
 
 journal.cli.check.overall.blocked = 준비되지 않음 — 이 컴퓨터에서는 저널과 함께 제공되는 로컬 모델을 아직 실행할 수 없습니다.
 
-journal.cli.check.overall.ready = 준비됨 — 다음으로 저널을 설치하세요:  { $file } 파일 참조
+journal.cli.check.overall.ready = 준비됨 — 다음으로 저널을 설치하세요: { $file } 파일 참조
 
-journal.cli.check.overall.warning = 대체로 준비됨 (위 경고 참조) — 저널을 설치할 수 있습니다:  { $file } 파일 참조
+journal.cli.check.overall.warning = 대체로 준비됨 (위 경고 참조) — 저널을 설치할 수 있습니다: { $file } 파일 참조
 
 journal.cli.check.platform.apple = Apple Silicon macOS (arm64)
 

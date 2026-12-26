@@ -342,7 +342,7 @@ journal.mac.settings.run.state.link = 実行状態 →
 
 journal.mac.settings.start = 起動
 
-journal.mac.settings.startup = 起動
+journal.mac.settings.startup = 自動起動
 
 journal.mac.settings.stop = 停止
 
@@ -506,7 +506,7 @@ journal.mac.window.model.running = 実行中
 
 journal.mac.window.model.starting = 起動しています…
 
-journal.mac.window.model.startup = 起動
+journal.mac.window.model.startup = 自動起動
 
 journal.mac.window.model.stopped = 停止済み
 
