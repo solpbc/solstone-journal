@@ -311,11 +311,22 @@ pub(crate) fn is_combining_mark(c: char) -> bool {
     )
 }
 
+/// True for precomposed Korean Hangul syllables (`U+AC00..=U+D7A3`).
+///
+/// `comparable()` applies NFC before calling `line_metrics()`, so NFD Hangul Jamo
+/// composes into this range while compatibility Jamo (e.g. `ㅋㅋㅋ`) stays outside it.
+fn is_hangul_syllable(c: char) -> bool {
+    matches!(c, '\u{AC00}'..='\u{D7A3}')
+}
+
 /// Effective `(word_units, equivalent_length)` for a normalized `comparable` line.
 ///
 /// Computed in integer arithmetic over non-combining base characters plus single
 /// spaces between tokens, using floor division:
 /// - Spaced Latin/Cyrillic/Indic tokens: 1 word per token (`20/20`), `1.0x` base chars (`10/10`)
+/// - Korean Hangul eojeols (`U+AC00..=U+D7A3`): `1.4` words per Hangul-bearing eojeol
+///   (`28/20`), scaling at `0.3` words/syllable (`6/20`) for fused runs of 5+ syllables,
+///   and `2.0x` length (`20/10`) per syllable
 /// - CJK/Kana unspaced runs: 1 word per 2 chars (`10/20`), `2.0x` length (`20/10`)
 /// - Thai/Lao unspaced runs: 1 word per 4 base chars (`5/20`), `1.2x` length (`12/10`)
 /// - Myanmar/Khmer unspaced runs: 1 word per 2.5 base chars (`8/20`), `2.0x` length (`20/10`)
@@ -333,20 +344,32 @@ fn line_metrics(line: &str) -> (usize, usize) {
             continue;
         }
         tokens += 1;
-        let (mut spaced, mut cjk, mut thai, mut myanmar) = (0_usize, 0_usize, 0_usize, 0_usize);
+        let (mut spaced, mut hangul, mut cjk, mut thai, mut myanmar) =
+            (0_usize, 0_usize, 0_usize, 0_usize, 0_usize);
         for c in token.chars() {
             if is_combining_mark(c) {
                 continue;
             }
-            match script_class(c) {
-                ScriptClass::Spaced => spaced += 1,
-                ScriptClass::Cjk => cjk += 1,
-                ScriptClass::ThaiLao => thai += 1,
-                ScriptClass::MyanmarKhmer => myanmar += 1,
+            if is_hangul_syllable(c) {
+                hangul += 1;
+            } else {
+                match script_class(c) {
+                    ScriptClass::Spaced => spaced += 1,
+                    ScriptClass::Cjk => cjk += 1,
+                    ScriptClass::ThaiLao => thai += 1,
+                    ScriptClass::MyanmarKhmer => myanmar += 1,
+                }
             }
         }
-        words_twentieths += if spaced > 0 { 20 } else { 0 } + cjk * 10 + thai * 5 + myanmar * 8;
-        len_tenths += spaced * 10 + cjk * 20 + thai * 12 + myanmar * 20;
+        let spaced_or_hangul = if hangul > 0 {
+            (hangul * 6).max(28)
+        } else if spaced > 0 {
+            20
+        } else {
+            0
+        };
+        words_twentieths += spaced_or_hangul + cjk * 10 + thai * 5 + myanmar * 8;
+        len_tenths += spaced * 10 + hangul * 20 + cjk * 20 + thai * 12 + myanmar * 20;
     }
     len_tenths += tokens.saturating_sub(1) * 10;
     (words_twentieths / 20, len_tenths / 10)
@@ -387,11 +410,32 @@ fn comparable(text: &str) -> Option<String> {
 }
 
 /// `12 45`, `12 45 30`, `12 45 pm`, `12 45pm`, localized meridiem/time-unit
-/// clocks (`上午10 45 30`, `10 45 30 น`, `၁၀ ၄၅ ၃၀ နံနက်`), or a bare number
-/// (ASCII or Unicode decimal digits).
+/// clocks (`上午10 45 30`, `午前10 45 30`, `오전 10 45 30`, `10 45 30 น`,
+/// `၁၀ ၄၅ ၃၀ နံနက်`), or a bare number (ASCII or Unicode decimal digits).
 fn is_clock(line: &str) -> bool {
-    const PREFIX_MARKERS: &[&str] = &["上午", "下午", "နံနက်", "ညနေ", "पूर्वाह्न", "अपराह्न"];
-    const SUFFIX_MARKERS: &[&str] = &["am", "pm", "น", "နံနက်", "ညနေ", "पूर्वाह्न", "अपराह्न"];
+    const PREFIX_MARKERS: &[&str] = &[
+        "上午",
+        "下午",
+        "午前",
+        "午後",
+        "오전",
+        "오후",
+        "နံနက်",
+        "ညနေ",
+        "पूर्वाह्न",
+        "अपराह्न",
+    ];
+    const SUFFIX_MARKERS: &[&str] = &[
+        "am",
+        "pm",
+        "오전",
+        "오후",
+        "น",
+        "နံနက်",
+        "ညနေ",
+        "पूर्वाह्न",
+        "अपराह्न",
+    ];
     let digits = |part: &str, sizes: &[usize]| {
         let mut count = 0_usize;
         for c in part.chars() {
@@ -875,5 +919,128 @@ mod tests {
         let mut gate = TextGate::new(&mut pages);
         assert!(!gate.frame(0.0, &screen(10), Kept));
         assert!(gate.frame(10.0, &screen(200), BelowThreshold));
+    }
+
+    #[test]
+    fn korean_short_messages_promote_and_noise_and_chrome_do_not() {
+        use unicode_normalization::UnicodeNormalization;
+
+        let lines = |rows: &[&str]| Lines {
+            lines: rows.iter().filter_map(|line| comparable(line)).collect(),
+        };
+
+        let nfd_message: String = "회의실 바꿨어요".nfd().collect();
+        for message in [
+            "회의실 바꿨어요",
+            "초안 좀 봐주세요",
+            "지금 출발할게요",
+            nfd_message.as_str(),
+            "회의실바꿨어요",
+            "Slack에서 확인해줘",
+        ] {
+            assert!(
+                comparable(message).is_some(),
+                "short Korean message should be comparable: {message}"
+            );
+        }
+
+        for noise in [
+            "파일",
+            "편집",
+            "설정",
+            "받은편지함",
+            "파일 편집",
+            "파일 설정",
+            "새 메시지",
+            "v2 설정",
+            "항목 선택됨",
+            "업데이트 완료",
+            "ㅋㅋㅋㅋㅋㅋㅋ",
+        ] {
+            assert_eq!(comparable(noise), None, "should reject noise: {noise}");
+        }
+
+        let ko_anchor = lines(&[
+            "주간 디자인 리뷰 회의 메모 정리",
+            "기기에서 테스트할 빌드가 준비되었습니다",
+        ]);
+        let ko_three_rows = lines(&[
+            "주간 디자인 리뷰 회의 메모 정리",
+            "회의실 바꿨어요",
+            "초안 좀 봐주세요",
+            "지금 출발할게요",
+        ]);
+        assert!(ko_anchor.has_new_text(&ko_three_rows));
+
+        for one_line in [
+            "십분 정도 늦을 것 같아요 먼저 시작해 주세요",
+            "10분 정도 늦을 것 같아요 먼저 시작해 주세요",
+            "10분 정도 늦을 것 같아요 먼저 시작해주세요",
+        ] {
+            let current = lines(&["주간 디자인 리뷰 회의 메모 정리", one_line]);
+            assert!(
+                ko_anchor.has_new_text(&current),
+                "1-line Korean message should promote: {one_line}"
+            );
+        }
+
+        for chrome in [
+            ["방금 업데이트됨", "내 파일을 동기화하는 중"],
+            ["방금 업데이트되었습니다", "파일을 동기화하고 있습니다"],
+        ] {
+            let current = lines(&["주간 디자인 리뷰 회의 메모 정리", chrome[0], chrome[1]]);
+            assert!(
+                !ko_anchor.has_new_text(&current),
+                "2-line Korean chrome should not promote: {chrome:?}"
+            );
+        }
+        assert!(!ko_anchor.has_new_text(&ko_anchor));
+
+        let anchor_page = &[
+            "주간 디자인 리뷰 회의 메모 정리",
+            "기기에서 테스트할 빌드가 준비되었습니다",
+        ];
+        let scrolled_page = &[
+            "주간 디자인 리뷰 회의 메모 정리",
+            "회의실 바꿨어요",
+            "초안 좀 봐주세요",
+            "지금 출발할게요",
+        ];
+        let mut pages = Pages::new(&[scrolled_page, anchor_page]);
+        let mut gate = TextGate::new(&mut pages);
+        assert!(!gate.frame(0.0, &screen(10), Kept));
+        assert!(gate.frame(10.0, &screen(200), BelowThreshold));
+    }
+
+    #[test]
+    fn korean_and_japanese_clocks_are_rejected() {
+        use unicode_normalization::UnicodeNormalization;
+
+        let nfd_clock: String = "오전 10:45:30".nfd().collect();
+        for clock in [
+            "오후 10:45",
+            "오전10:45:30",
+            "오전 10:45:30",
+            "10:45:30 오후",
+            nfd_clock.as_str(),
+            "午前10:45:30",
+            "午後 10:45",
+        ] {
+            assert_eq!(comparable(clock), None, "should reject clock: {clock}");
+        }
+        for clock in [
+            "오전 10 45 30",
+            "오후 10 45",
+            "오전10 45",
+            "10 45 30 오후",
+            "午前10 45 30",
+            "午後 10 45",
+        ] {
+            assert!(is_clock(clock), "should recognize clock: {clock}");
+        }
+        assert!(!is_clock("오전 10 45 팀 회의 시작해요"));
+        assert!(!is_clock("午前10 45から会議を始めます"));
+        assert!(comparable("오전 10:45 팀 회의 시작해요").is_some());
+        assert!(comparable("午前10:45から会議を始めます").is_some());
     }
 }
