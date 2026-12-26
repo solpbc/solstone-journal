@@ -200,7 +200,7 @@ journal.windows.home.title = ジャーナルの概要
 
 journal.windows.journal.found = ジャーナルが見つかりました
 
-journal.windows.last.seen = 最後に確認した日時: { $relative }
+journal.windows.last.seen = 最後に確認: { $relative }
 
 journal.windows.last.seen.just.now = 最後に確認した日時: たった今
 
@@ -262,13 +262,13 @@ journal.windows.lock.off = ダッシュボードのPINはオフです。
 
 journal.windows.lock.title = ダッシュボードのPINを削除しますか？
 
-journal.windows.mark.empty.name = ジャーナル（まだセットアップされていません）
+journal.windows.mark.empty.name = ジャーナル、まだセットアップされていません
 
 journal.windows.mark.name = { $first }、{ $second } · { $words }
 
 journal.windows.mark.placeholder.words = 自分の·ジャーナル
 
-journal.windows.mark.unavailable.name = ジャーナルのしるし（現在利用できません）
+journal.windows.mark.unavailable.name = ジャーナルのしるし、現在は利用できません
 
 journal.windows.mark.unavailable.words = しるし·利用できません
 
@@ -420,7 +420,7 @@ journal.windows.setup.name.error.invalid = 名前はプレーンテキストで�
 
 journal.windows.setup.name.error.path = ファイルパスではなく名前を入力してください。
 
-journal.windows.setup.name.error.placeholder = 一般的なラベルではなく、普段使っている名前を入力してください。ジャーナルはほかの人と見分けるために使います。
+journal.windows.setup.name.error.placeholder = 一般的なラベルではなく、ふだん呼ばれている名前を入力してください。ジャーナルがほかの人と区別するために使います。
 
 journal.windows.setup.name.error.required = ジャーナルで使う名前を入力してください。
 
@@ -428,7 +428,7 @@ journal.windows.setup.name.help = ジャーナルはこの名前を要約と文�
 
 journal.windows.setup.name.label = 名前
 
-journal.windows.setup.name.placeholder = 名、または普段使っている呼び名
+journal.windows.setup.name.placeholder = 名、またはふだん呼ばれている名前
 
 journal.windows.setup.on.this.pc = このPC上
 

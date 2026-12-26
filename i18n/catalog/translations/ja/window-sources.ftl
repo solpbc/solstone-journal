@@ -16,7 +16,7 @@ journal.setup.downloads.speech = 音声認識
 
 journal.setup.downloads.thinking = ローカルでの思考
 
-journal.setup.drive.unsupported = ジャーナルが必要とする方法でこのドライブにファイルを保存できないため、このドライブではジャーナルを実行できません。macフォーマットのドライブを使ってください。
+journal.setup.drive.unsupported = このドライブはジャーナルが必要とする方法でファイルを保存できないため、このドライブではジャーナルを実行できません。ジャーナルにはmac用にフォーマットされたドライブを使用してください。
 
 journal.setup.name.error.invalid = 名前はプレーンテキストで入力してください。
 
@@ -26,7 +26,7 @@ journal.setup.name.error.placeholder = 一般的なラベルではなく、ふ�
 
 journal.setup.name.error.required = ジャーナルで使う名前を入力してください。
 
-journal.setup.name.help = この名前は、ジャーナルの要約と文字起こしに使われるほか、どれが自分の声かを見分けるためにも使われます。設定でいつでも変更できます。
+journal.setup.name.help = ジャーナルはこの名前を要約と文字起こしに使い、どの声が自分の声かを見分けるためにも使います。設定からいつでも変更できます。
 
 journal.setup.name.label = 名前
 
@@ -168,7 +168,7 @@ journal.window.shell.notifications.quiet.explanation = 通知として表示さ�
 
 journal.window.shell.notifications.recent = 最近の通知
 
-journal.window.shell.pin.error.invalid = 値が1個無効なため、その設定を保存できませんでした。
+journal.window.shell.pin.error.invalid = 1つの値が無効なため、その設定を保存できませんでした。
 
 journal.window.shell.pin.error.save = 設定を保存できませんでした。
 
@@ -384,7 +384,7 @@ journal.window.sources.bluesky.fact.since = { $date }以降
 
 journal.window.sources.bluesky.footer.edits = ジャーナルにすでにある投稿または記事が編集されると、ここでも更新されます。一度取り込まれた項目は、Blueskyまたはアカウントのサーバーで削除または取り消されてもジャーナルに残ります。
 
-journal.window.sources.bluesky.footer.trash = 投稿、記事、アクションをジャーナルから削除するには、記憶画面で該当する日からその項目を開き、ゴミ箱に移動してください。削除した項目は今後の同期では戻りません。
+journal.window.sources.bluesky.footer.trash = 投稿、記事、アクションをジャーナルから削除するには、記憶画面で該当する日からその項目を開き、ゴミ箱へ移動してください。削除した項目は今後の同期では戻りません。
 
 journal.window.sources.bluesky.kind.article = Standard.siteの記事
 
@@ -1249,7 +1249,7 @@ journal.window.sources.email.imap.row.attention.password = メールサーバー
 journal.window.sources.email.imap.row.attention.unreachable = 現在、メールサーバーに接続できません。新しい項目は届いていません。
 
 journal.window.sources.email.imap.runs.modal.body = { $quantity ->
-   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱に移動します。メールサーバー上は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復元できます。削除したメッセージは今後の同期では戻りません。
+   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱へ移動します。メールサーバー上は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復元できます。削除したメッセージは今後の同期では戻りません。
 }
 
 journal.window.sources.email.imap.steady.boundary.fold.body = 返信元のメールをジャーナルが削除しても、自分の返信は元のメッセージがない状態で残ります。削除したメールだけに属していた添付ファイルは一緒に削除されます。バージョン2.0.120より前に保存したメールについては、添付ファイルの取得と再試行はできません。
@@ -1264,7 +1264,7 @@ journal.window.sources.email.keyring.help = キーリングのロック解除方
 
 journal.window.sources.email.keyring.push.body = ジャーナルを開いて、対応が必要な内容を確認してください。
 
-journal.window.sources.email.keyring.push.title = 同期が一時停止しています
+journal.window.sources.email.keyring.push.title = 同期は一時停止中
 
 journal.window.sources.email.keyring.row = 同期を再開するには、{ $system }のキーリングのロックを解除してください。
 
@@ -1359,7 +1359,7 @@ journal.window.sources.email.microsoft.row.attention.general = 同期を再開�
 journal.window.sources.email.microsoft.row.attention.unreachable = 現在、Outlookに接続できません。新しい項目は届いていません。
 
 journal.window.sources.email.microsoft.runs.modal.body = { $quantity ->
-   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱に移動します。Outlook側は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復元できます。削除したメッセージは今後の同期では戻りません。
+   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱へ移動します。Outlook側は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復元できます。削除したメッセージは今後の同期では戻りません。
 }
 
 journal.window.sources.email.microsoft.sign.in = Microsoftでサインイン
@@ -1492,9 +1492,9 @@ journal.window.sources.email.row.follow.status = 状態ページで過去のメ�
 
 journal.window.sources.email.row.in.journal = ジャーナル内: { $count }件
 
-journal.window.sources.email.row.left.out.note = 含めていないメールの内容は保存されません。
+journal.window.sources.email.row.left.out.note = 除外したメールの内容は保存されません。
 
-journal.window.sources.email.row.left.out.summary = { $count }件は含めていません
+journal.window.sources.email.row.left.out.summary = { $count }件を除外
 
 journal.window.sources.email.row.manage = メールを管理
 
@@ -1513,19 +1513,19 @@ journal.window.sources.email.row.scanning = ヘッダーをスキャンしてい
 journal.window.sources.email.row.scanning.empty = ヘッダーをスキャンしています。本文はまだ読み取っていません。
 
 journal.window.sources.email.runs.modal.body = { $quantity ->
-   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱に移動します。Gmail側は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復元できます。削除したメッセージは今後の同期では戻りません。
+   *[other] { $date }の同期による{ $count }件のメールメッセージをジャーナルのゴミ箱へ移動します。Gmail側は何も変更されません。メッセージは消去されるまでゴミ箱に残り、それまでは復元できます。削除したメッセージは今後の同期では戻りません。
 }
 
 journal.window.sources.email.runs.modal.confirm = { $quantity ->
-   *[other] { $count }件のメッセージをゴミ箱に移動
+   *[other] { $count }件のメッセージをゴミ箱へ移動
 }
 
-journal.window.sources.email.runs.modal.title = この同期のメッセージをゴミ箱に移動しますか？
+journal.window.sources.email.runs.modal.title = この同期のメッセージをゴミ箱へ移動しますか？
 
-journal.window.sources.email.runs.move.to.trash = ゴミ箱に移動
+journal.window.sources.email.runs.move.to.trash = ゴミ箱へ移動
 
 journal.window.sources.email.runs.receipt.moved = { $quantity ->
-   *[other] { $count }件のメッセージをゴミ箱に移動しました。
+   *[other] { $count }件のメッセージをゴミ箱へ移動しました。
 }
 
 journal.window.sources.email.runs.receipt.open.trash = ゴミ箱を開く
@@ -1570,9 +1570,9 @@ journal.window.sources.email.steady.boundary.fold.summary = 返信と添付フ�
 
 journal.window.sources.email.steady.boundary1 = すでにジャーナルにあるメールをGmailで削除すると、メールボックスの同期に合わせてジャーナルのゴミ箱を使わずにジャーナルから削除されます。戻すには、Gmailに残っている間にGmailで復元してください。
 
-journal.window.sources.email.steady.boundary2 = ジャーナル内で削除したメッセージはジャーナルのゴミ箱に移動し、今後の同期では戻りません。
+journal.window.sources.email.steady.boundary2 = ジャーナル内で削除したメッセージはジャーナルのゴミ箱へ移動し、今後の同期では戻りません。
 
-journal.window.sources.email.steady.boundary3 = メールをゴミ箱に移動するには、記憶画面で開いて削除してください。
+journal.window.sources.email.steady.boundary3 = メールをゴミ箱へ移動するには、記憶画面で開いて削除してください。
 
 journal.window.sources.email.steady.check.started = Gmailに新しいメッセージがないか確認しています。
 
@@ -1612,7 +1612,7 @@ journal.window.sources.email.steady.fact.last.added = 最後にデータを追�
 
 journal.window.sources.email.steady.fact.last.checked = 最終確認
 
-journal.window.sources.email.steady.fact.left.out = 含めていません
+journal.window.sources.email.steady.fact.left.out = 除外
 
 journal.window.sources.email.steady.fact.outside = 選択範囲外
 
@@ -1864,7 +1864,7 @@ journal.window.sources.folders.photos.fact.range.since = { $start }～今日
 
 journal.window.sources.folders.photos.fact.range.today = 開始したときから
 
-journal.window.sources.folders.photos.fact.trashed = 自分でゴミ箱に移動
+journal.window.sources.folders.photos.fact.trashed = 自分でゴミ箱へ移動
 
 journal.window.sources.folders.photos.fact.trashed.value = { $quantity ->
    *[other] 写真{ $count }枚は自動で戻りません
@@ -1907,7 +1907,7 @@ journal.window.sources.folders.photos.kind.updating = 件数を更新してい�
 journal.window.sources.folders.photos.leftout.note = 含めなかったものについて、写真の内容は保存されません。確認用に別に取り分けた写真は、一覧に表示されているときに下から含められます。
 
 journal.window.sources.folders.photos.leftout.summary = { $quantity ->
-   *[other] { $count }件を含めていません
+   *[other] { $count }件を除外
 }
 
 journal.window.sources.folders.photos.off.body = ジャーナルにすでにある写真は残ります。このフォルダからの写真の取り込みを再開するには、{ $device }のsolstoneアプリでもう一度オンにしてください。
@@ -1958,7 +1958,7 @@ journal.window.sources.folders.photos.reason.busy.moments = 撮影が集中し�
 
 journal.window.sources.folders.photos.reason.near.duplicates = よく似た写真
 
-journal.window.sources.folders.photos.reason.noise = 雑音として除外
+journal.window.sources.folders.photos.reason.noise = 不要な写真として除外
 
 journal.window.sources.folders.photos.reason.rejected = 除外の印付き
 
@@ -2258,7 +2258,7 @@ journal.window.sources.ha.range = 空欄のままにすると、過去10日間�
 
 journal.window.sources.ha.recent = 最近の場面
 
-journal.window.sources.ha.remove = 接続を解除すると新しい確認が停止し、保存した場面は残ります。場面を外すには、その日を開いて、その場面をゴミ箱に移動してください。
+journal.window.sources.ha.remove = 接続を解除すると新しい確認が停止し、保存した場面は残ります。場面を外すには、その日を開いて、その場面をゴミ箱へ移動してください。
 
 journal.window.sources.ha.resume = 再開
 
@@ -2282,7 +2282,7 @@ journal.window.sources.ha.who = どの人が自分ですか？
 
 journal.window.sources.ha.working = Home Assistantを確認しています…
 
-journal.window.sources.lede.when.your.devices.last.added.something = デバイスが最後にジャーナルへ何かを追加した日時。
+journal.window.sources.lede.when.your.devices.last.added.something = デバイスが最後にジャーナルへ何かを追加した日時
 
 journal.window.sources.linkedin.activity.reaction = { $slot1 }で何かにリアクションしました。
 
@@ -2580,21 +2580,21 @@ journal.window.sources.photos.fact.range.since = { $start }～今日
 
 journal.window.sources.photos.fact.range.today = 開始したときから
 
-journal.window.sources.photos.fact.trashed = 自分でゴミ箱に移動
+journal.window.sources.photos.fact.trashed = 自分でゴミ箱へ移動
 
 journal.window.sources.photos.leftout.choose.summary = { $quantity ->
-   *[other] { $range }で{ $count }件を含めていません
+   *[other] { $range }で{ $count }件を除外
 }
 
 journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
-   *[other] ライブラリ全体で{ $count }件を含めていません
+   *[other] ライブラリ全体で{ $count }件を除外
 }
 
 journal.window.sources.photos.leftout.none.body.faces = 次は自動で含めません: 動画、スクリーンショット、よく似た写真、撮影が集中した場面の余分な写真、および自分で印を付けておらず場面の近くで会議からジャーナルが認識している人が写っていない、保存または共有した画像。
 
 journal.window.sources.photos.leftout.none.body.nofaces = 次は自動で含めません: 動画、スクリーンショット、よく似た写真、撮影が集中した場面の余分な写真、および自分で印を付けていない保存または共有した画像。
 
-journal.window.sources.photos.leftout.none.footer = 非表示の写真は決して読み取りません。含めなかったものについて、写真の内容は保存されません。
+journal.window.sources.photos.leftout.none.footer = 非表示の写真は決して読み取りません。除外したものについて、写真の内容は保存されません。
 
 journal.window.sources.photos.leftout.none.summary = 自動で含めないもの
 
@@ -2602,12 +2602,12 @@ journal.window.sources.photos.leftout.note.choose.faces = 保存または共有�
 
 journal.window.sources.photos.leftout.note.choose.nofaces = 保存または共有した画像: 自分で印を付けていないもの。スクリーンショット: スクリーンショットには専用のソースがあります。非表示の写真は決して読み取りません。含めなかったものについて、写真の内容は保存されません。
 
-journal.window.sources.photos.leftout.note.steady.faces = 保存または共有した画像: 自分で印を付けておらず、場面の近くで会議からジャーナルが認識している人が写っていないもの。スクリーンショット: スクリーンショットには専用のソースがあります。雑音として除外: 説明を作るときに除外したぼやけた写真、誤撮影、真っ白な写真。含めなかったものについて、写真の内容は保存されません。非表示の写真は決して読み取りません。
+journal.window.sources.photos.leftout.note.steady.faces = 保存または共有した画像: 自分で印を付けておらず、場面の近くで会議からジャーナルが認識している人が写っていないもの。スクリーンショット: スクリーンショットには専用のソースがあります。不要な写真として除外: 説明を作るときに除外したぼやけた写真、誤撮影、真っ白な写真。除外したものについて、写真の内容は保存されません。非表示の写真は決して読み取りません。
 
-journal.window.sources.photos.leftout.note.steady.nofaces = 保存または共有した画像: 自分で印を付けていないもの。スクリーンショット: スクリーンショットには専用のソースがあります。雑音として除外: 説明を作るときに除外したぼやけた写真、誤撮影、真っ白な写真。含めなかったものについて、写真の内容は保存されません。非表示の写真は決して読み取りません。
+journal.window.sources.photos.leftout.note.steady.nofaces = 保存または共有した画像: 自分で印を付けていないもの。スクリーンショット: スクリーンショットには専用のソースがあります。不要な写真として除外: 説明を作るときに除外したぼやけた写真、誤撮影、真っ白な写真。除外したものについて、写真の内容は保存されません。非表示の写真は決して読み取りません。
 
 journal.window.sources.photos.leftout.steady.summary = { $quantity ->
-   *[other] { $count }件を含めていません
+   *[other] { $count }件を除外
 }
 
 journal.window.sources.photos.off.note.none = 写真はオフで、スキャン済みのライブラリの詳細は削除されました。
@@ -2628,12 +2628,12 @@ journal.window.sources.photos.paused.heading = 写真の同期は一時停止中
 
 journal.window.sources.photos.paused.steady = 一時停止中は、ライブラリから写真は届きません。ジャーナルにすでにある写真は残ります。
 
-journal.window.sources.photos.picker.bar.clear = クリア
+journal.window.sources.photos.picker.bar.clear = 選択を解除
 
-journal.window.sources.photos.picker.bar.empty = ゴミ箱に移動する写真を選択してください。
+journal.window.sources.photos.picker.bar.empty = ゴミ箱へ移動する写真を選択してください。
 
 journal.window.sources.photos.picker.bar.move = { $quantity ->
-   *[other] 写真{ $count }枚をゴミ箱に移動
+   *[other] 写真{ $count }枚をゴミ箱へ移動
 }
 
 journal.window.sources.photos.picker.bar.selected = { $count }枚選択中
@@ -2642,7 +2642,7 @@ journal.window.sources.photos.picker.empty = この月には写真がありま�
 
 journal.window.sources.photos.picker.heading = ジャーナル内の写真
 
-journal.window.sources.photos.picker.intro = ジャーナルのゴミ箱に移動する写真を1枚以上選んでください。記憶画面でその日を開いて写真を削除することもできます。
+journal.window.sources.photos.picker.intro = ジャーナルのゴミ箱へ移動する写真を1枚以上選んでください。記憶画面でその日を開いて写真を削除することもできます。
 
 journal.window.sources.photos.picker.load.more = さらに読み込む
 
@@ -2664,7 +2664,7 @@ journal.window.sources.photos.reason.busy.moments = 撮影が集中した場面�
 
 journal.window.sources.photos.reason.near.duplicates = よく似た写真
 
-journal.window.sources.photos.reason.noise = 雑音として除外
+journal.window.sources.photos.reason.noise = 不要な写真として除外
 
 journal.window.sources.photos.reason.saved.shared = 保存または共有した画像
 
@@ -2694,9 +2694,9 @@ journal.window.sources.photos.row.in.journal = { $quantity ->
 
 journal.window.sources.photos.row.last.scan = 最終スキャン: { $when }
 
-journal.window.sources.photos.row.left.out.note = 含めなかったものについて、写真の内容は保存されません。
+journal.window.sources.photos.row.left.out.note = 除外したものについて、写真の内容は保存されません。
 
-journal.window.sources.photos.row.left.out.summary = { $count }件は含めていません
+journal.window.sources.photos.row.left.out.summary = { $count }件を除外
 
 journal.window.sources.photos.row.manage = 写真を管理
 
@@ -2778,7 +2778,7 @@ journal.window.sources.photos.trash.modal.body = { $quantity ->
    *[other] 選んだ写真は今ジャーナルからゴミ箱へ移動し、そこで待機した後に消去されます。それまでは復元できます。写真ライブラリ上は何も変更されません。
 }
 
-journal.window.sources.photos.trash.modal.confirm = ゴミ箱に移動
+journal.window.sources.photos.trash.modal.confirm = ゴミ箱へ移動
 
 journal.window.sources.photos.trash.modal.more = ほかに変わること
 
@@ -2787,11 +2787,11 @@ journal.window.sources.photos.trash.modal.more.body = { $quantity ->
 }
 
 journal.window.sources.photos.trash.modal.title = { $quantity ->
-   *[other] 写真{ $count }枚をゴミ箱に移動しますか？
+   *[other] 写真{ $count }枚をゴミ箱へ移動しますか？
 }
 
 journal.window.sources.photos.trash.receipt = { $quantity ->
-   *[other] 写真{ $count }枚をゴミ箱に移動しました。
+   *[other] 写真{ $count }枚をゴミ箱へ移動しました。
 }
 
 journal.window.sources.photos.trash.receipt.open = ゴミ箱を開く

@@ -38,7 +38,7 @@ journal.setup.restore.reason.integrity.failed = バックアップが整合性�
 
 journal.setup.restore.reason.integrity.unverified = ジャーナルはコピーされましたが、その後の確認でバックアップが破損していないことを確認できなかったため、まだ使える状態ではありません。再試行するか、代わりに新しいジャーナルを開始してください。
 
-journal.setup.restore.reason.space = この復元に十分な空き容量がないため、何も変更しませんでした。空き容量を増やしてから再試行してください。
+journal.setup.restore.reason.space = この復元に十分な空き容量がないため、何も変更しませんでした。空き容量を増やしてからもう一度お試しください。
 
 journal.setup.restore.reason.stopped = 復元が途中で停止したため、ジャーナルは使える状態ではありません。再試行するか、代わりに新しいジャーナルを開始してください。
 
@@ -374,7 +374,7 @@ journal.window.agents.button.label.set.up.solstone.me = solstone.meをセット�
 
 journal.window.agents.button.label.show.all = すべて表示
 
-journal.window.agents.button.label.show.older = それ以前を表示
+journal.window.agents.button.label.show.older = 古いものを表示
 
 journal.window.agents.button.label.trust.it.again = もう一度信頼
 
@@ -600,7 +600,7 @@ journal.window.agents.disclosure.label.certificate.fingerprint = 証明書のフ
 
 journal.window.agents.disclosure.label.forward.port.yourself.instead = 代わりに自分でポート443を転送する
 
-journal.window.agents.disclosure.label.how.this.is.protected = 保護のしくみ
+journal.window.agents.disclosure.label.how.this.is.protected = 保護の仕組み
 
 journal.window.agents.disclosure.label.let.an.agent.on.your.network = 同じネットワークのエージェントがこれらのアドレスを検証できるようにする
 
@@ -776,7 +776,7 @@ journal.window.agents.message.it.may.already.be.in.the = すでにゴミ箱に�
 
 journal.window.agents.message.it.s.back.in.your.journal = ジャーナルに戻りました。
 
-journal.window.agents.message.it.s.in.the.trash.you = ゴミ箱に入りました。そこから再試行できます。
+journal.window.agents.message.it.s.in.the.trash.you = ゴミ箱にあります。そこから再試行できます。
 
 journal.window.agents.message.it.s.still.in.the.trash = まだゴミ箱にあります。そこから再試行できます。
 
@@ -806,7 +806,7 @@ journal.window.agents.notice.connected.named.title = "{ $agent_name }"がジャ�
 
 journal.window.agents.notice.connected.unnamed.title = 新しいエージェントがジャーナルに接続できるようになりました
 
-journal.window.agents.offered.busy = solstone.meをオンにするリクエストはすでに進行中です。完了するか、終わるのを待ってから再試行してください。
+journal.window.agents.offered.busy = solstone.meをオンにするリクエストはすでに進行中です。完了するか、終わるのを待ってからもう一度お試しください。
 
 journal.window.agents.operation.busy = 処理はすでに実行中です
 
@@ -1064,7 +1064,7 @@ journal.window.agents.section.heading.what.it.has.asked.for = リクエストし
 
 journal.window.agents.section.heading.what.was.released = 渡した内容
 
-journal.window.agents.section.heading.your.agents = 接続中のエージェント
+journal.window.agents.section.heading.your.agents = 使っているエージェント
 
 journal.window.agents.service.account.changed = { $slot1 }ではこのアドレスがジャーナルの別のコピーに紐付いているため、ここではオフのままになっています。これはジャーナルを復元または再セットアップしたときに起きます。ここへ戻すと、もう一方のコピーではこのアドレスを使わなくなります。
 
@@ -1150,9 +1150,9 @@ journal.window.agents.status.text.an.earlier.agent = 以前のエージェント
 
 journal.window.agents.status.text.checking = 確認しています…
 
-journal.window.agents.status.text.couldn.t.finish.turning.on.solstone = solstone.meをオンにする処理を完了できませんでした。再試行してください。
+journal.window.agents.status.text.couldn.t.finish.turning.on.solstone = solstone.meをオンにする処理を完了できませんでした。もう一度お試しください。
 
-journal.window.agents.status.text.couldn.t.start.turning.on.solstone = solstone.meをオンにする処理を開始できませんでした。再試行してください。
+journal.window.agents.status.text.couldn.t.start.turning.on.solstone = solstone.meをオンにする処理を開始できませんでした。もう一度お試しください。
 
 journal.window.agents.status.text.enter.your.journal.s.address.first = 先にジャーナルのアドレスを入力してください
 
@@ -1242,7 +1242,7 @@ journal.window.agents.tiles.permission.label = タイルの読み取りと提案
 
 journal.window.agents.tiles.permission.summary = タイルの読み取りと提案
 
-journal.window.agents.tiles.permission.unreadable = 今、タイルの権限を読み取れませんでした。もう一度読み取れるまでタイルへのアクセスはオフのままです。
+journal.window.agents.tiles.permission.unreadable = 現在、タイルの権限を読み取れません。もう一度読み取れるまでタイルへのアクセスはオフのままです。
 
 journal.window.agents.tiles.toggle.label = タイルの提案を許可
 
@@ -1256,9 +1256,9 @@ journal.window.agents.title.delete.this.memory = この記憶を削除します�
 
 journal.window.agents.title.erase.this.memory.now = この記憶を今すぐ消去しますか？
 
-journal.window.agents.title.moved.to.the.trash = ゴミ箱に移動しました
+journal.window.agents.title.moved.to.the.trash = ゴミ箱へ移動しました
 
-journal.window.agents.title.your.journal.didn.t.answer = ジャーナルが応答しませんでした
+journal.window.agents.title.your.journal.didn.t.answer = ジャーナルから応答がありませんでした
 
 journal.window.agents.trash.copy.agent.read.anything.an.agent.already.read.stays = エージェントがすでに読んだものは、そのエージェント側に残ります。
 
@@ -1268,7 +1268,7 @@ journal.window.agents.trash.copy.cancel.cancel = キャンセル
 
 journal.window.agents.trash.copy.erase.now.erase.now = 今すぐ消去
 
-journal.window.agents.trash.copy.move.to.trash.move.to.trash = ゴミ箱に移動
+journal.window.agents.trash.copy.move.to.trash.move.to.trash = ゴミ箱へ移動
 
 journal.window.agents.trash.copy.open.trash.open.trash = ゴミ箱を開く
 
@@ -1656,7 +1656,7 @@ journal.window.agents.window.state.text.no.address.yet = まだアドレスは�
 
 journal.window.agents.window.state.text.not.checked.yet = まだ確認していません
 
-journal.window.agents.window.state.text.not.ready.yet = まだ準備できていません
+journal.window.agents.window.state.text.not.ready.yet = まだ準備ができていません
 
 journal.window.agents.window.state.text.nothing.matched = 一致するものはありませんでした
 
@@ -1822,23 +1822,23 @@ journal.window.backup.copy.destination.edit.partial.credentials = 両方を入�
 
 journal.window.backup.copy.destination.edit.refusals.access = ストレージがアクセスを拒否したため、何も保存されていません。バケット名と、この認証情報で読み取り、書き込み、削除ができることを確認してください。
 
-journal.window.backup.copy.destination.edit.refusals.auth.failed = 保存先が認証情報を拒否したため、何も保存されていません。確認してから再試行してください。
+journal.window.backup.copy.destination.edit.refusals.auth.failed = 保存先が認証情報を拒否したため、何も保存されていません。確認してからもう一度お試しください。
 
-journal.window.backup.copy.destination.edit.refusals.backup.key.refused = ストレージはこの認証情報を受け付けましたが、ジャーナル独自のキーではそこのバックアップを開けなかったため、何も保存されていません。この問題についてヘルプを見てください。
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = ストレージはこの認証情報を受け入れましたが、ジャーナル自身のキーではそこのバックアップを開けなかったため、何も保存されませんでした。この問題についてヘルプを見てください。
 
 journal.window.backup.copy.destination.edit.refusals.bucket.not.found = この認証情報ではその名前のバケットを開けないため、何も保存されていません。リポジトリのバケット名を確認してください。
 
 journal.window.backup.copy.destination.edit.refusals.destination.unchanged = それはすでに保存先として設定されています。
 
-journal.window.backup.copy.destination.edit.refusals.locked = そこのバックアップが処理中のため、何も保存されていません。しばらくしてから再試行してください。
+journal.window.backup.copy.destination.edit.refusals.locked = そこのバックアップが処理中のため、何も保存されていません。しばらくしてからもう一度お試しください。
 
 journal.window.backup.copy.destination.edit.refusals.repository.key.refused = そこに復旧キーで開けないバックアップがすでにあり、何も保存されていません。別の保存先を選んでください。
 
 journal.window.backup.copy.destination.edit.refusals.setup.cut.short = そこで前のセットアップが中断されて完了できないため、何も保存されていません。バケット内の空のフォルダを使ってください。
 
-journal.window.backup.copy.destination.edit.refusals.timeout = 保存先が時間内に応答しなかったため、何も保存されていません。リポジトリと認証情報を確認してから再試行してください。
+journal.window.backup.copy.destination.edit.refusals.timeout = 保存先が時間内に応答しなかったため、何も保存されていません。リポジトリと認証情報を確認してからもう一度お試しください。
 
-journal.window.backup.copy.destination.edit.refusals.unreachable = 保存先に接続できなかったため、何も保存されていません。リポジトリと認証情報を確認してから再試行してください。
+journal.window.backup.copy.destination.edit.refusals.unreachable = 保存先に接続できなかったため、何も保存されていません。リポジトリと認証情報を確認してからもう一度お試しください。
 
 journal.window.backup.copy.destination.edit.saved.credentials = 保存しました。新しい認証情報でバックアップを開けます。
 
@@ -1896,13 +1896,13 @@ journal.window.backup.copy.destination.object.lock.warning = バケットでComp
 
 journal.window.backup.copy.destination.reason.labels.access = ストレージがアクセスを拒否しました。バケット名と、この認証情報で読み取り、書き込み、削除ができることを確認してください。
 
-journal.window.backup.copy.destination.reason.labels.auth.failed = 保存先がキーまたは認証情報を拒否しました。保存先の詳細を確認してから再試行してください。
+journal.window.backup.copy.destination.reason.labels.auth.failed = 保存先がキーまたは認証情報を拒否しました。保存先の詳細を確認してからもう一度お試しください。
 
 journal.window.backup.copy.destination.reason.labels.bucket.not.found = この認証情報ではその名前のバケットを開けません。リポジトリにストレージキーの名前ではなくバケットの名前が使われていることを確認してください。バケットがまだない場合は、先にストレージプロバイダー側で作成してください。
 
-journal.window.backup.copy.destination.reason.labels.credentials.refused = 保存先が認証情報を拒否しました。確認してから再試行してください。
+journal.window.backup.copy.destination.reason.labels.credentials.refused = 保存先が認証情報を拒否しました。確認してからもう一度お試しください。
 
-journal.window.backup.copy.destination.reason.labels.locked = 保存先が処理中です。しばらくしてから再試行してください。
+journal.window.backup.copy.destination.reason.labels.locked = 保存先が処理中です。しばらくしてからもう一度お試しください。
 
 journal.window.backup.copy.destination.reason.labels.repo.exists = 保存先に接続でき、すでにセットアップ済みです。
 
@@ -1912,9 +1912,9 @@ journal.window.backup.copy.destination.reason.labels.repository.key.refused = �
 
 journal.window.backup.copy.destination.reason.labels.setup.cut.short = そこで前のセットアップが中断され、完了できません。バケット内の空のフォルダを使ってください。
 
-journal.window.backup.copy.destination.reason.labels.timeout = 保存先が時間内に応答しませんでした。しばらくしてから再試行してください。
+journal.window.backup.copy.destination.reason.labels.timeout = 保存先が時間内に応答しませんでした。しばらくしてからもう一度お試しください。
 
-journal.window.backup.copy.destination.reason.labels.unreachable = 保存先に接続できませんでした。バックアップの保存先を確認してから再試行してください。
+journal.window.backup.copy.destination.reason.labels.unreachable = 保存先に接続できませんでした。バックアップの保存先を確認してからもう一度お試しください。
 
 journal.window.backup.copy.destination.repository.hint = バケット用のresticリポジトリ（例: { $slot1 }）
 
@@ -1978,13 +1978,13 @@ journal.window.backup.copy.management.paused.title = バックアップは一時
 
 journal.window.backup.copy.management.retention.hint = ジャーナルは、各時間、日、週、月で最新のコピーをこれらの数まで残します。残りは整理で削除されることがあります。
 
-journal.window.backup.copy.management.retention.labels.daily = 日ごと
+journal.window.backup.copy.management.retention.labels.daily = 毎日
 
 journal.window.backup.copy.management.retention.labels.hourly = 時間ごと
 
-journal.window.backup.copy.management.retention.labels.monthly = 月ごと
+journal.window.backup.copy.management.retention.labels.monthly = 毎月
 
-journal.window.backup.copy.management.retention.labels.weekly = 週ごと
+journal.window.backup.copy.management.retention.labels.weekly = 毎週
 
 journal.window.backup.copy.management.rotate.confirm.action = キーを置き換える
 
@@ -1998,7 +1998,7 @@ journal.window.backup.copy.management.rotate.failed.changing = 新しい復旧�
 
 journal.window.backup.copy.management.rotate.failed.replaced = "復旧キーを表示"を選んで、表示されたキーを保存してください。今はこのキーでバックアップを開けます。
 
-journal.window.backup.copy.management.rotate.failed.unchanged = 復旧キーは置き換えられませんでした。保存したキーを残してください。
+journal.window.backup.copy.management.rotate.failed.unchanged = 復旧キーは置き換えられませんでした。保存済みのキーをそのまま保管してください。
 
 journal.window.backup.copy.management.rotate.key.caption = 古いキーはすぐ使えなくなります。ここで新しいキーを作るのに古いキーは要りません。既存のバックアップはそのまま残り、すべてをバックアップし直さなくても新しいキーで開けます。
 
@@ -2028,7 +2028,7 @@ journal.window.backup.copy.management.status.labels.last.verification = 最後�
 
 journal.window.backup.copy.management.status.labels.not.available = まだ利用できません
 
-journal.window.backup.copy.management.status.labels.not.yet = まだ
+journal.window.backup.copy.management.status.labels.not.yet = まだありません
 
 journal.window.backup.copy.management.status.labels.retention = 残すコピーの数
 
@@ -2172,7 +2172,7 @@ journal.window.backup.copy.offload.restore.reason.labels.restore.conflict = こ�
 
 journal.window.backup.copy.offload.restore.reason.labels.restore.held = メディアの復元を進められませんでした。
 
-journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = 今回一部のメディアをジャーナルに戻せず、代わりに何も置かれませんでした。あとで再試行してください。
+journal.window.backup.copy.offload.restore.reason.labels.restore.not.published = 今回一部のメディアをジャーナルに戻せず、代わりに何も置かれませんでした。あとでもう一度お試しください。
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.identity = 一部のファイルを録音や画面収録と照合できなかったため、それらのファイルは復元されませんでした。
 
@@ -2244,45 +2244,45 @@ journal.window.backup.copy.offload.verification.integrity.failed = バックア�
 
 journal.window.backup.copy.operation.reason.labels.auth.failed = その復旧キーではバックアップを開けませんでした。最初にキーを確認し、次に保存先の詳細を確認してください。
 
-journal.window.backup.copy.operation.reason.labels.backup.busy = 別のバックアップタスクがすでに実行中です。しばらくしてから再試行してください。
+journal.window.backup.copy.operation.reason.labels.backup.busy = 別のバックアップタスクがすでに実行中です。しばらくしてからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.backup.changed = 実行中にバックアップまたはジャーナルの内容が変わったため、今回の試行では何も削除しませんでした。再試行してください。
+journal.window.backup.copy.operation.reason.labels.backup.changed = 実行中にバックアップまたはジャーナルの内容が変わったため、今回の試行では何も削除しませんでした。もう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.backup.not.confirmed = バックアップをオンにする前に復旧キーを確認してください。
 
-journal.window.backup.copy.operation.reason.labels.backup.only.held = バックアップが一部メディアの唯一のコピーを保管しているため、バックアップは変更しませんでした。先にすべて復元してから再試行してください。
+journal.window.backup.copy.operation.reason.labels.backup.only.held = バックアップが一部メディアの唯一のコピーを保管しているため、バックアップは変更しませんでした。先にすべて復元してからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = ジャーナル内の録音や画面収録と照合できない古いメディアがあり、その唯一のコピーがバックアップにあります。そのため復元できず、バックアップは変更しませんでした。ジャーナルを移動またはコピーした場合は、見つからない日を戻してから再試行してください。
+journal.window.backup.copy.operation.reason.labels.backup.only.unplaced = ジャーナル内の録音や画面収録と照合できない古いメディアがあり、その唯一のコピーがバックアップにあります。そのため復元できず、バックアップは変更しませんでした。ジャーナルを移動またはコピーした場合は、見つからない日を戻してからもう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.backup.operation.failed = 完了できませんでした。再試行し、また起きる場合はヘルプを見てください。
 
-journal.window.backup.copy.operation.reason.labels.backup.paused = バックアップは一時停止中です。再開してから再試行してください。
+journal.window.backup.copy.operation.reason.labels.backup.paused = バックアップは一時停止中です。再開してからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.backup.running = バックアップタスクが実行中のため、何もオフにせず削除もしませんでした。完了を待ってから再試行してください。
+journal.window.backup.copy.operation.reason.labels.backup.running = バックアップタスクが実行中のため、何もオフにせず削除もしませんでした。完了を待ってからもう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.backup.setup.changed = 新しい復旧キーへの変更が終わる前にバックアップのセットアップが変わったため、もう一度キーを置き換えても完了できません。"復旧キーを表示"を選んで新しいキーを保存し、古いキーも残してから、ヘルプを見てください。
 
-journal.window.backup.copy.operation.reason.labels.backup.unavailable = バックアップサービスに接続できませんでした。開始してから再試行してください。
+journal.window.backup.copy.operation.reason.labels.backup.unavailable = バックアップサービスに接続できませんでした。開始してからもう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.backup.unread = メディアのバックアップ移動で何をバックアップに入れたかをジャーナル自身の控えから判別できず、バックアップの中身も調べられなかったため、今回の試行では何も削除しませんでした。再試行し、止まり続ける場合は接続とバックアップのストレージを確認してください。
 
 journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = ジャーナルは復元されましたが、その内容からは、からだのデータの履歴を再構築できませんでした。復元は確定していません。
 
-journal.window.backup.copy.operation.reason.labels.broker.error = 暗号化バックアップが使える設定を返しませんでした。しばらくしてから再試行してください。
+journal.window.backup.copy.operation.reason.labels.broker.error = 暗号化バックアップが使える設定を返しませんでした。しばらくしてからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.broker.unreachable = 暗号化バックアップに接続できませんでした。接続を確認してから再試行してください。
+journal.window.backup.copy.operation.reason.labels.broker.unreachable = 暗号化バックアップに接続できませんでした。接続を確認してからもう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.cleanup.pending = バックアップタスクが停止したか確認できませんでした。ほかのバックアップ操作は待機中です。
 
-journal.window.backup.copy.operation.reason.labels.destination.changed = 実行中にバックアップの設定が変わったため、停止しました。再試行してください。
+journal.window.backup.copy.operation.reason.labels.destination.changed = 実行中にバックアップの設定が変わったため、停止しました。もう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.destination.unsupported = バックアップの設定が不完全なため、ジャーナルから接続できず、バックアップは変更しませんでした。この問題についてヘルプを見てください。
 
-journal.window.backup.copy.operation.reason.labels.expired = 承認に時間がかかりすぎました。再試行してください。
+journal.window.backup.copy.operation.reason.labels.expired = 承認に時間がかかりすぎました。もう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.failed = 完了できませんでした。再試行し、また起きる場合はヘルプを見てください。
 
-journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = サービスポータルで暗号化バックアップをオンにしてから再試行してください。
+journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive = サービスポータルで暗号化バックアップをオンにしてからもう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.incomplete = バックアップ操作が完了しませんでした。再試行できます。
 
@@ -2294,41 +2294,41 @@ journal.window.backup.copy.operation.reason.labels.invalid.config.value = 0以�
 
 journal.window.backup.copy.operation.reason.labels.invalid.key = その復旧キーではバックアップを開けませんでした。保存したコピーからキーを入力し直してください。
 
-journal.window.backup.copy.operation.reason.labels.invalid.operation.for.state = 今のバックアップ設定の手順を終えてから、再試行してください。
+journal.window.backup.copy.operation.reason.labels.invalid.operation.for.state = 今のバックアップ設定の手順を終えてから、もう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.invalid.request.value = 保存先の詳細を確認してから再試行してください。
+journal.window.backup.copy.operation.reason.labels.invalid.request.value = 保存先の詳細を確認してからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.journal.busy = ジャーナルへの別の変更がまだ実行中です。しばらくしてから再試行してください。
+journal.window.backup.copy.operation.reason.labels.journal.busy = ジャーナルへの別の変更がまだ実行中です。少し待ってからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.locked = 保存先が処理中です。しばらくしてから再試行してください。
+journal.window.backup.copy.operation.reason.labels.locked = 保存先が処理中です。しばらくしてからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.malformed = 応答を読み取れませんでした。ジャーナルをアップデートしてから再試行してください。
+journal.window.backup.copy.operation.reason.labels.malformed = 応答を読み取れませんでした。ジャーナルをアップデートしてからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.missing.required.field = 必須の入力欄を入力してから、再試行してください。
+journal.window.backup.copy.operation.reason.labels.missing.required.field = 必須の入力欄を入力してから、もう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.network.error = サービスポータルに接続できませんでした。接続を確認してから再試行してください。
+journal.window.backup.copy.operation.reason.labels.network.error = サービスポータルに接続できませんでした。接続を確認してからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = メディアのバックアップ移動でバックアップへ移した内容の控えが見つからないか、読み取れないため、バックアップは変更しませんでした。ジャーナルを移動またはコピーした場合は、healthフォルダを戻してから再試行してください。
+journal.window.backup.copy.operation.reason.labels.offload.record.unavailable = メディアのバックアップ移動でバックアップへ移した内容の控えが見つからないか、読み取れないため、バックアップは変更しませんでした。ジャーナルを移動またはコピーした場合は、healthフォルダを戻してからもう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.pds.recovery.bound = ジャーナルのパーソナルデータサーバーが復旧キーに依存しているため、復旧キーを置き換えられません。
 
-journal.window.backup.copy.operation.reason.labels.portal.error = サービスポータルから使える応答がありませんでした。しばらくしてから再試行してください。
+journal.window.backup.copy.operation.reason.labels.portal.error = サービスポータルから使える応答がありませんでした。しばらくしてからもう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch = 復旧キーと一致しませんでした。保存したコピーからキーを入力し直してください。
 
-journal.window.backup.copy.operation.reason.labels.recovery.key.refused = ジャーナルが持つ復旧キーではこのバックアップを開けないため、ここでキーを置き換えることはできません。この問題についてヘルプを見てください。
+journal.window.backup.copy.operation.reason.labels.recovery.key.refused = ジャーナルに保存されている復旧キーではこのバックアップを開けないため、ここでキーを置き換えられません。この問題についてヘルプを見てください。
 
 journal.window.backup.copy.operation.reason.labels.repo.missing = その保存先にバックアップリポジトリが見つかりませんでした。
 
 journal.window.backup.copy.operation.reason.labels.repository.unsupported = リポジトリは選んだ保存先の種類に合わせて{ $slot1 }または{ $slot2 }で始める必要があります（例: { $slot3 }や{ $slot4 }）。
 
-journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = 承認に時間がかかりすぎました。再試行してください。
+journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = 承認に時間がかかりすぎました。もう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.restored.unconfirmed = ジャーナルは復元されましたが、バックアップ設定を確認できませんでした。暗号化バックアップがオンになっていることを確認してください。
 
-journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = バックアップ一覧を読み取れなかったか、そのバックアップはもう一覧にありません。再試行してください。
+journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = バックアップ一覧を読み取れなかったか、そのバックアップはもう一覧にありません。もう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = 複数のバックアップが一致したため、どれも復元されませんでした。再試行してください。
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = 複数のバックアップが一致したため、どれも復元されませんでした。もう一度お試しください。
 
 journal.window.backup.copy.operation.reason.labels.storage.unreached = バックアップをオフにして削除する処理が停止し、今回の試行では何も削除しませんでした。再試行し、止まり続ける場合は接続とバックアップのストレージを確認してください。
 
@@ -2336,11 +2336,11 @@ journal.window.backup.copy.operation.reason.labels.teardown.not.started = バッ
 
 journal.window.backup.copy.operation.reason.labels.teardown.partial = バックアップをオフにして削除する処理が途中で停止したため、一部またはすべてが削除された可能性があります。バックアップがまだオンの場合は、再試行して完了してください。また停止する場合はヘルプを見てください。
 
-journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ジャーナルに付属のバックアッププログラムが使えないため、バックアップは変更していません。ジャーナルが動いているコンピューターを再起動してから再試行してください。それでも解決しない場合は、ジャーナルを再インストールしてください。
+journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ジャーナルに付属のバックアッププログラムが使えないため、バックアップは変更していません。ジャーナルが動いているコンピューターを再起動してからもう一度お試しください。それでも解決しない場合は、ジャーナルを再インストールしてください。
 
 journal.window.backup.copy.operation.reason.labels.teardown.unknown = オフにする処理がどこまで進んだか判別できないため、バックアップの一部またはすべてが削除された可能性があります。ジャーナルを再起動してから、もう一度バックアップ画面を開いてください。バックアップがまだオンの場合は、再試行して完了してください。
 
-journal.window.backup.copy.operation.reason.labels.timeout = 保存先が時間内に応答しませんでした。しばらくしてから再試行してください。
+journal.window.backup.copy.operation.reason.labels.timeout = 保存先が時間内に応答しませんでした。しばらくしてからもう一度お試しください。
 
 journal.window.backup.copy.phase.labels.cleanup.pending = バックアップの確認が必要です
 
@@ -2470,13 +2470,13 @@ journal.window.backup.offload.restore.step.conflict = ジャーナル内のフ�
 
 journal.window.backup.offload.restore.step.keep = この問題についてヘルプを見てください。それまでは、バックアップをそのままにしておいてください。オフにしたり、保存先を変えたりしないでください。戻らなかったものの唯一のコピーがある可能性があります。
 
-journal.window.backup.offload.restore.step.online = バックアップからは何も削除していません。ジャーナルが動いているコンピューターがオンラインであることを確認してから、再試行してください。また起きる場合は、ヘルプを見てください。
+journal.window.backup.offload.restore.step.online = バックアップからは何も削除していません。ジャーナルが動いているコンピューターがオンラインであることを確認してから、もう一度お試しください。また起きる場合は、ヘルプを見てください。
 
-journal.window.backup.offload.restore.step.portal = サービスポータルでオンにしてから、再試行してください。暗号化バックアップが停止してから30日後に、sol pbcは保管しているバックアップを削除します。
+journal.window.backup.offload.restore.step.portal = サービスポータルでオンにしてから、もう一度お試しください。暗号化バックアップが停止してから30日後に、sol pbcは保管しているバックアップを削除します。
 
-journal.window.backup.offload.restore.step.restart = バックアップからは何も削除していません。ジャーナルを再起動してから、再試行してください。また起きる場合は、ヘルプを見てください。
+journal.window.backup.offload.restore.step.restart = バックアップからは何も削除していません。ジャーナルを再起動してから、もう一度お試しください。また起きる場合は、ヘルプを見てください。
 
-journal.window.backup.offload.restore.step.space = バックアップからは何も削除していません。ジャーナルが動いているコンピューターの空き容量を増やしてから、再試行してください。また起きる場合は、ヘルプを見てください。
+journal.window.backup.offload.restore.step.space = バックアップからは何も削除していません。ジャーナルが動いているコンピューターの空き容量を増やしてから、もう一度お試しください。また起きる場合は、ヘルプを見てください。
 
 journal.window.backup.offload.restore.unreadable.file = バックアップから読み取れませんでした
 
@@ -2486,13 +2486,13 @@ journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
 
 journal.window.backup.offload.restore.unreadable.heading = すべてを復元できませんでした
 
-journal.window.backup.offload.restore.unreadable.step = "この日を復元"を選んで再試行してください。それでもすべて戻らない場合は、ヘルプを見てください。すべて戻るまでは、バックアップをそのままにしておいてください。オフにしたり、保存先を変えたりしないでください。戻らなかったものの唯一のコピーがある可能性があります。
+journal.window.backup.offload.restore.unreadable.step = "この日を復元"を選んで、もう一度お試しください。それでもすべて戻らない場合は、ヘルプを見てください。すべて戻るまでは、バックアップをそのままにしておいてください。オフにしたり、保存先を変えたりしないでください。戻らなかったものの唯一のコピーがある可能性があります。
 
 journal.window.backup.offload.stopped.step.daily = バックアップ内のコピーが確認されるまで、元のファイルは外しません。毎日自動で再試行します。続く場合はヘルプを見てください。
 
 journal.window.backup.offload.stopped.step.once = バックアップ内のコピーが確認されるまで、元のファイルは外しません。また起きる場合はヘルプを見てください。
 
-journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = ジャーナルのバックグラウンドサービスが動いていないため、バックアップを開始できません。ジャーナルが動いているコンピューターを再起動してから再試行してください。続く場合はヘルプを見てください。
+journal.window.backup.response.backup.refusal.a.backup.can.t.start.because = ジャーナルのバックグラウンドサービスが動いていないため、バックアップを開始できません。ジャーナルが動いているコンピューターを再起動してからもう一度お試しください。続く場合はヘルプを見てください。
 
 journal.window.backup.response.backup.refusal.a.backup.couldn.t.be.set = そこにバックアップをセットアップできませんでした。何も保存されていません。
 
@@ -2560,7 +2560,7 @@ journal.window.backup.response.destination.result.message.backup.repository.is.r
 
 journal.window.backup.response.destination.result.message.could.not.reach.the.backup.destination = バックアップの保存先に接続できませんでした
 
-journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly = リポジトリがロックされています。しばらくしてから再試行してください
+journal.window.backup.response.destination.result.message.repository.is.locked.try.again.shortly = リポジトリがロックされています。しばらくしてからもう一度お試しください
 
 journal.window.backup.response.destination.result.message.repository.password.was.rejected = リポジトリのパスワードが拒否されました
 
@@ -2610,7 +2610,7 @@ journal.window.backup.response.tool.package.mismatch = ジャーナルのイン�
 
 journal.window.backup.response.tool.restart.update = アップデートを完了するには、ジャーナルを再起動してください。
 
-journal.window.backup.response.tool.screen.ocr.unavailable = このターゲットでは画面の文字認識を利用できません。
+journal.window.backup.response.tool.screen.ocr.unavailable = このターゲットでは画面の文字認識は利用できません。
 
 journal.window.backup.response.tool.unsafe.path = ジャーナルのインストールの一部が想定された状態ではありません。再インストールしてください。
 
@@ -2883,13 +2883,13 @@ journal.window.backup.status.schedule.next.due = { $state ->
 
 journal.window.backup.status.step.check.cannot.finish = チェックを完了できていません。バックアップが破損しているという意味ではありませんが、この問題についてヘルプを見てください。
 
-journal.window.backup.status.step.check.computer.online = ジャーナルが動いているコンピューターがオンラインか確認してください。オンラインであれば、ヘルプを見てください。
+journal.window.backup.status.step.check.computer.online = ジャーナルが動いているコンピューターがオンラインであることを確認してください。オンラインであれば、ヘルプを見てください。
 
 journal.window.backup.status.step.check.not.explained = 以前のバージョンのジャーナルはこのチェックが失敗した理由を保存していないため、バックアップが破損しているかどうかは分かりません。次の週次チェックに通ればこの警告は消えます。それでも残る場合は、ヘルプを見てください。
 
-journal.window.backup.status.step.check.storage = ストレージまたは認証情報が変わった場合は、バックアップで"保存先を変更"を選んでください。それ以外の場合は、ヘルプを見てください。
+journal.window.backup.status.step.check.storage = ストレージまたは認証情報が変わった場合は、バックアップ画面で"保存先を変更"を選んでください。それ以外の場合は、ヘルプを見てください。
 
-journal.window.backup.status.step.find.storage = バケットとフォルダがまだあるか確認してください。移動した場合は、バックアップで"保存先を変更"を選んでください。なくなっている場合は、新しくセットアップする前にヘルプを見てください。
+journal.window.backup.status.step.find.storage = バケットとフォルダがまだあることを確認してください。移動した場合は、バックアップ画面で"保存先を変更"を選んでください。なくなっている場合は、新しくセットアップする前にヘルプを見てください。
 
 journal.window.backup.status.step.get.help = この問題についてヘルプを見てください。
 
@@ -2899,21 +2899,21 @@ journal.window.backup.status.step.leave.damaged = チェックでバックアッ
 
 journal.window.backup.status.step.leave.replaced.storage = このチェックは以前使っていたストレージに対するものです。一部の古い元のファイルはそこにしかない可能性があるため、そのままにして、この問題についてヘルプを見てください。
 
-journal.window.backup.status.step.link.again = バックアップで"バックアップをセットアップ"を選び、もう一度リンクしてください。sol pbcが古いコピーをもう保管していない場合は、新しいコピーを作り始めます。リンクがまた拒否される場合は、ヘルプを見てください。
+journal.window.backup.status.step.link.again = バックアップ画面で"バックアップをセットアップ"を選び、もう一度リンクしてください。sol pbcが古いコピーをもう保管していない場合は、新しいコピーを作り始めます。リンクがまた拒否される場合は、ヘルプを見てください。
 
 journal.window.backup.status.step.moved.computer = ジャーナルを別のコンピューターに移動した場合は、ここでは何もする必要はありません。このコンピューターからバックアップしたい場合や、別のコピーに心当たりがない場合は、もう一度セットアップする前にヘルプを見てください。
 
-journal.window.backup.status.step.reload = このページを再読み込みして再試行してください。続く場合はヘルプを見てください。
+journal.window.backup.status.step.reload = このページを再読み込みしてもう一度お試しください。続く場合はヘルプを見てください。
 
 journal.window.backup.status.step.restart.computer = ジャーナルが動いているコンピューターを再起動してください。続く場合はヘルプを見てください。
 
 journal.window.backup.status.step.stay.online = バックアップが完了するまでジャーナルをオンラインのままにしてください。それでもタイムアウトする場合は、ヘルプを見てください。
 
-journal.window.backup.status.step.try.by.hand = バックアップで"今すぐバックアップ"を選んで再試行してください。また起きる場合は、ヘルプを見てください。
+journal.window.backup.status.step.try.by.hand = バックアップ画面で"今すぐバックアップ"を選んで、もう一度お試しください。また起きる場合は、ヘルプを見てください。
 
 journal.window.backup.status.step.turn.on.in.portal = そこでオンにすると、バックアップは自動で再開します。暗号化バックアップが停止してから30日後に、sol pbcは保管しているバックアップを削除します。
 
-journal.window.backup.status.step.turn.on.in.portal.then.try = そこでオンにしてから、バックアップで"今すぐバックアップ"を選んでください。暗号化バックアップが停止してから30日後に、sol pbcは保管しているバックアップを削除します。
+journal.window.backup.status.step.turn.on.in.portal.then.try = そこでオンにしてから、バックアップ画面で"今すぐバックアップ"を選んでください。暗号化バックアップが停止してから30日後に、sol pbcは保管しているバックアップを削除します。
 
 journal.window.backup.status.step.wait = ジャーナルが自動で再試行します。続く場合はヘルプを見てください。
 
@@ -2923,7 +2923,7 @@ journal.window.backup.status.window.explanation.another.copy.of.your.journal.too
 
 journal.window.backup.status.window.explanation.backup.is.on.the.latest.attempt = バックアップはオンです。直近の試行は不明です。
 
-journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = バックアップの状態は、今は利用できません。
+journal.window.backup.status.window.explanation.backup.status.is.unavailable.right.now = 現在、バックアップの状態を確認できません。
 
 journal.window.backup.status.window.explanation.encrypted.backup.can.t.reach.storage = ジャーナルが動いているコンピューターから暗号化バックアップがストレージに接続できません。
 
@@ -3355,7 +3355,7 @@ journal.window.items.count.pages = { $quantity ->
 
 journal.window.items.empty.action.import = インポートを開く
 
-journal.window.items.empty.action.sources = ソースを開く
+journal.window.items.empty.action.sources = ソース画面を開く
 
 journal.window.items.empty.filter = そのフィルターに一致するものはここにはありません。
 
@@ -3375,7 +3375,7 @@ journal.window.items.error.item = その項目を読み込めませんでした�
 
 journal.window.items.error.list = 項目を読み込めませんでした。
 
-journal.window.items.error.more = 追加の項目を読み込めませんでした。再試行してください。
+journal.window.items.error.more = 追加の項目を読み込めませんでした。もう一度お試しください。
 
 journal.window.items.filter.label = 項目を絞り込む
 
@@ -3403,7 +3403,7 @@ journal.window.items.loading = 項目を読み込んでいます…
 
 journal.window.items.loading.detail = 項目を読み込んでいます…
 
-journal.window.items.notice.degraded = 今いくつかの項目を読み取れなかったため、この一覧は不完全な可能性があります。
+journal.window.items.notice.degraded = 現在、一部の項目を読み取れないため、この一覧は不完全な可能性があります。
 
 journal.window.items.notice.scope.missing = そのフォルダまたはインポートはもう一覧にありません。
 
@@ -3415,7 +3415,7 @@ journal.window.items.reader.choose = ここで読む項目を選んでくださ�
 
 journal.window.items.reader.close = 閉じる
 
-journal.window.items.reader.imported = インポート: { $day }
+journal.window.items.reader.imported = インポート日: { $day }
 
 journal.window.items.reader.jump.to = 移動先
 
@@ -3423,7 +3423,7 @@ journal.window.items.reader.merged.fallback = この項目の複数の内容を�
 
 journal.window.items.reader.no.description = この画像にはまだ説明が保存されていません。
 
-journal.window.items.reader.open.day = 記憶で開く
+journal.window.items.reader.open.day = 記憶画面で開く
 
 journal.window.items.reader.open.photo.day = この日を開く
 

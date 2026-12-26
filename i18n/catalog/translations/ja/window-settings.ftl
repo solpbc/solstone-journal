@@ -146,7 +146,7 @@ journal.window.settings.button.label.add.custom.activity = + カスタムアク�
 
 journal.window.settings.button.label.add.variant2 = 追加
 
-journal.window.settings.button.label.appearance = 外観
+journal.window.settings.button.label.appearance = 外観モード
 
 journal.window.settings.button.label.apply = 適用
 
@@ -558,9 +558,9 @@ journal.window.settings.consent.facet.delete.copy.erasenow.erase.now = 今すぐ
 
 journal.window.settings.consent.facet.delete.copy.gone.it.s.no.longer.in.your = もうジャーナルにはありません。
 
-journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = ジャーナルには、一時停止中でない分野が少なくとも1個必要です。
+journal.window.settings.consent.facet.delete.copy.last.facet.your.journal.needs.at.least.one = ジャーナルには、一時停止中でない分野が1個以上必要です。
 
-journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = ジャーナルには、一時停止中でない分野が少なくとも1個必要です。この分野を削除するには、先に別の分野の一時停止を解除するか、追加してください。
+journal.window.settings.consent.facet.delete.copy.last.your.journal.needs.at.least.one = ジャーナルには、一時停止中でない分野が1個以上必要です。この分野を削除するには、先に別の分野の一時停止を解除するか、追加してください。
 
 journal.window.settings.consent.facet.delete.copy.lead.this.erases.everything.in.the.facet = この分野にある以下をすべて消去します:
 
@@ -582,9 +582,9 @@ journal.window.settings.consent.facet.delete.copy.message.it.may.already.be.in.t
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.back.in.your.journal = ジャーナルに戻りました。
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = ゴミ箱に入っています。そこからもう一度お試しください。
+journal.window.settings.consent.facet.delete.copy.message.it.s.in.the.trash.you = ゴミ箱にあります。そこから再試行できます。
 
-journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = まだゴミ箱に入っています。そこからもう一度お試しください。
+journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.the.trash = まだゴミ箱にあります。そこから再試行できます。
 
 journal.window.settings.consent.facet.delete.copy.message.it.s.still.in.your.journal = まだジャーナルにあります。
 
@@ -614,7 +614,7 @@ journal.window.settings.consent.facet.delete.copy.title.erase.this.facet.now = �
 
 journal.window.settings.consent.facet.delete.copy.title.moved.to.the.trash = ゴミ箱へ移動しました
 
-journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = ジャーナルが応答しませんでした
+journal.window.settings.consent.facet.delete.copy.title.your.journal.didn.t.answer = ジャーナルから応答がありませんでした
 
 journal.window.settings.consent.settings.feedback.close.local.access = ローカルアクセスを閉じる
 
@@ -630,7 +630,7 @@ journal.window.settings.consent.settings.feedback.yes.open.it = はい、開く
 
 journal.window.settings.consent.trash.copy.agentmany.anything.an.agent.already.read.stays = エージェントがすでに読んだ内容は、そのエージェント側に残ります。
 
-journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = エージェントがすでに読んだ内容は、そのエージェント側に残ります。
+journal.window.settings.consent.trash.copy.agentone.anything.an.agent.already.read.stays = エージェントがすでに読んだものは、そのエージェント側に残ります。
 
 journal.window.settings.consent.trash.copy.attaching.this.stopped.part.way.through.being = 復元の途中で止まりました。ジャーナルが元に戻す処理を引き続き試みます。
 
@@ -832,7 +832,7 @@ journal.window.settings.consent.trash.copy.waitoffline.your.journal.can.t.reach.
 
 journal.window.settings.consent.trash.copy.waitpaused.backup.is.paused.so.this.happens = バックアップは一時停止中です。再開すると実行されます。
 
-journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = 今、バックアップを使えません。バックアップを開いて確認してください。
+journal.window.settings.consent.trash.copy.waitrefused.backup.cant.be.used.now = 今、バックアップを使えません。バックアップ画面を開いて確認してください。
 
 journal.window.settings.consent.trash.copy.waitsboth.recover.the.segments.and.imports.it = 音声データを消去した元の区間とインポートを先に復元してください。ゴミ箱にあります。
 
@@ -982,7 +982,7 @@ journal.window.settings.facets.detail.title.must.start.with.a.letter = タイト
 
 journal.window.settings.facets.detail.unknown.lucide.icon = 不明な{ $slot1 }アイコン
 
-journal.window.settings.facets.response.delete.busy = その分野を今、ゴミ箱へ移動できませんでした。何も削除されていません。
+journal.window.settings.facets.response.delete.busy = 現在、その分野をゴミ箱へ移動できないため、何も削除されていません。
 
 journal.window.settings.field.label.aliases = 別名
 
@@ -1226,7 +1226,7 @@ journal.window.settings.garmin.response.unavailable = { $slot1 }に接続でき�
 
 journal.window.settings.garmin.run.deletefailed = その同期の実行をゴミ箱へ移動できませんでした。
 
-journal.window.settings.garmin.run.deleteheld = その同期の実行は今、ゴミ箱へ移動できませんでした。ほかの確認や削除が終わってからもう一度お試しください。
+journal.window.settings.garmin.run.deleteheld = 現在、その同期の実行をゴミ箱へ移動できません。ほかの確認や削除が終わってからもう一度お試しください。
 
 journal.window.settings.garmin.run.invalidrequest = その同期の実行をゴミ箱へ移動できませんでした。再読み込みしてもう一度お試しください。
 
@@ -1382,23 +1382,23 @@ journal.window.settings.http.activity.settings.unavailable.those.activity.settin
 
 journal.window.settings.http.config.busy.settings.configuration.is.busy = 設定の構成は処理中です
 
-journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = ほかの処理が設定を変更していたため、今は保存できませんでした。少し待ってからもう一度お試しください。
+journal.window.settings.http.config.busy.those.settings.couldn.t.be.saved = 現在、ほかの処理が設定を変更しているため保存できません。少し待ってからもう一度お試しください。
 
 journal.window.settings.http.detail.something.went.wrong.try.again.and = 問題が発生しました。もう一度お試しください。それでも続く場合は、状態を確認してください。
 
-journal.window.settings.http.detail.status = 問題が発生しました。もう一度お試しください。それでも続く場合は、ジャーナルの状態を確認してください。
+journal.window.settings.http.detail.status = 問題が発生しました。もう一度お試しください。繰り返し発生する場合は、ジャーナルの状態を確認してください。
 
 journal.window.settings.http.facet.not.found.facet.not.found = 分野が見つかりません
 
 journal.window.settings.http.facet.not.found.that.facet.isn.t.in.your = その分野はジャーナルにありません。
 
-journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = 値が1個無効なため、その設定を保存できませんでした。
+journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved = 1つの値が無効なため、その設定を保存できませんでした。
 
-journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = その値のうち1個を使えませんでした。
+journal.window.settings.http.invalid.request.value.one.of.those.values.couldn.t = その値の1つは使えませんでした。
 
 journal.window.settings.http.last.enabled.facet.unmute.or.add.another.facet.first = 先に別の分野の一時停止を解除するか追加してから、もう一度お試しください
 
-journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = ジャーナルには、一時停止中でない分野が少なくとも1個必要です。
+journal.window.settings.http.last.enabled.facet.your.journal.needs.at.least.one = ジャーナルには、一時停止中でない分野が1個以上必要です。
 
 journal.window.settings.http.missing.request.body.no.data.provided = データがありません
 
@@ -1424,9 +1424,9 @@ journal.window.settings.importance.labels.low.low.priority = 低
 
 journal.window.settings.importance.labels.normal.normal = 通常
 
-journal.window.settings.journal.language.burmese.help = ビルマ語を選ぶと、ジャーナルはまとめの文章と要約を英語で作成します。すでに書かれたものはそのまま残り、引用と文字起こしは翻訳されません。これらの画面の言語は変わりません。
+journal.window.settings.journal.language.burmese.help = ミャンマー語を選ぶと、ジャーナルはまとめの文章と要約を英語で作成します。すでに書かれたものはそのまま残り、引用と文字起こしは翻訳されません。これらの画面の言語は変わりません。
 
-journal.window.settings.journal.language.burmese.saved = 保存しました。ビルマ語が選択されています。新しいまとめの文章と要約は英語になります。
+journal.window.settings.journal.language.burmese.saved = 保存しました。ミャンマー語が選択されています。新しいまとめの文章と要約は英語になります。
 
 journal.window.settings.journal.language.help = ジャーナルはまとめの文章と要約にこの言語を使います。すでに書かれたものはそのまま残り、引用と文字起こしは翻訳されません。これらの画面の言語は変わりません。
 
@@ -1515,7 +1515,7 @@ journal.window.settings.logs.result.retention.compacted.count = { $quantity ->
 }
 
 journal.window.settings.logs.skipped.count = { $quantity ->
-   *[other] { $count }件スキップ
+   *[other] { $count }件をスキップ
 }
 
 journal.window.settings.maintenance.time.invalid = 時と分を選択してください。
@@ -1546,11 +1546,11 @@ journal.window.settings.ocr.packs.error.low.disk = ジャーナルのコンピ�
 
 journal.window.settings.ocr.packs.error.metered.hold = ジャーナルのコンピューターは従量制課金接続です。今すぐダウンロードするには"それでもダウンロード"を選択してください。
 
-journal.window.settings.ocr.packs.error.notices.unavailable = 今、出典とライセンスを読み込めませんでした。
+journal.window.settings.ocr.packs.error.notices.unavailable = 現在、出典とライセンスを読み込めません。
 
 journal.window.settings.ocr.packs.error.stale.operation = リクエストが届く前にそのダウンロードの状態が変わりました。最新の状態に更新しました。
 
-journal.window.settings.ocr.packs.error.unavailable = 今、ジャーナルのコンピューターの画面とPDFの文字認識の設定に接続できませんでした。少し待ってからもう一度お試しください。
+journal.window.settings.ocr.packs.error.unavailable = 現在、ジャーナルのコンピューターの画面とPDFの文字認識の設定に接続できません。少し待ってからもう一度お試しください。
 
 journal.window.settings.ocr.packs.meta.downloading = 完了するまでジャーナルはそのまま動作します。ジャーナルを表示しているほかのデバイスにはダウンロードされず、このページを開いたままにする必要もありません。
 
@@ -1632,7 +1632,7 @@ journal.window.settings.ocr.packs.state.ready = ジャーナルのコンピュ�
 
 journal.window.settings.ocr.packs.state.removed = このジャーナルでは{ $language }の画面とPDFの文字認識ファイルがオフになっています。
 
-journal.window.settings.ocr.packs.state.unknown = 今、ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルを確認できませんでした。
+journal.window.settings.ocr.packs.state.unknown = 現在、ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルを確認できません。
 
 journal.window.settings.ocr.packs.state.verifying = ジャーナルのコンピューターで{ $language }の画面とPDFの文字認識ファイルを確認しています…
 
@@ -1836,7 +1836,7 @@ journal.window.settings.plaud.response.not.connected = 録音を確認する前�
 
 journal.window.settings.plaud.response.signin.denied = { $provider }がサインインを承認しませんでした。もう一度お試しください。
 
-journal.window.settings.plaud.response.signin.unavailable = 今、{ $provider }のサインインを開始できませんでした。インターネット接続を確認してもう一度お試しください。
+journal.window.settings.plaud.response.signin.unavailable = 現在、{ $provider }のサインインを開始できません。インターネット接続を確認してもう一度お試しください。
 
 journal.window.settings.plaud.response.storage = { $provider }から受け取ったデータを保存できませんでした。ジャーナルがあるコンピューターの空き容量を確認してください。
 
@@ -2824,7 +2824,7 @@ journal.window.settings.removal.response.action.failure = 処理を完了でき�
 
 journal.window.settings.removal.response.busy = すでに復元または消去の処理中です
 
-journal.window.settings.removal.response.finishing = ゴミ箱に入っています。移動の完了処理を進めます
+journal.window.settings.removal.response.finishing = ゴミ箱に入っています。片付けはあとで完了します
 
 journal.window.settings.removal.response.gone = もうゴミ箱にはありません
 
@@ -2852,7 +2852,7 @@ journal.window.settings.removal.source.recording.meeting.audio = 会議の音声
 
 journal.window.settings.removal.source.text.text = テキスト
 
-journal.window.settings.request.failed.network = 今、ジャーナルに接続できませんでした。実行中であることを確認してもう一度お試しください。
+journal.window.settings.request.failed.network = 現在、ジャーナルに接続できません。実行中であることを確認してもう一度お試しください。
 
 journal.window.settings.retention.detail.days.must.be.a.positive.integer = daysは正の整数にしてください
 
@@ -2918,7 +2918,7 @@ journal.window.settings.retention.unknown.error = 不明なエラー
 
 journal.window.settings.save.failed = 保存できませんでした
 
-journal.window.settings.save.not.saved = 未保存
+journal.window.settings.save.not.saved = 保存されていません
 
 journal.window.settings.section.heading.about = 情報
 
@@ -2930,7 +2930,7 @@ journal.window.settings.section.heading.add.a.facet = 分野の追加
 
 journal.window.settings.section.heading.add.custom.activity = カスタムアクティビティの追加
 
-journal.window.settings.section.heading.appearance = 外観
+journal.window.settings.section.heading.appearance = 外観モード
 
 journal.window.settings.section.heading.build.the.list = 確認する元のファイルの一覧表示
 
@@ -3146,15 +3146,15 @@ journal.window.settings.speech.packs.error.low.disk = { $language }の音声認�
 
 journal.window.settings.speech.packs.error.metered.hold = ジャーナルのコンピューターは従量制課金接続です。今すぐダウンロードするには"それでもダウンロード"を選択してください。
 
-journal.window.settings.speech.packs.error.notices.unavailable = 今、出典とライセンスを読み込めませんでした。
+journal.window.settings.speech.packs.error.notices.unavailable = 現在、出典とライセンスを読み込めません。
 
 journal.window.settings.speech.packs.error.rollback.unavailable = { $language }には戻せる以前のバージョンがありません。
 
-journal.window.settings.speech.packs.error.save.failed = 今、その設定を保存できませんでした。少し待ってからもう一度お試しください。
+journal.window.settings.speech.packs.error.save.failed = 現在、その設定を保存できません。少し待ってからもう一度お試しください。
 
 journal.window.settings.speech.packs.error.stale.operation = リクエストが届く前にそのダウンロードの状態が変わりました。最新の状態に更新しました。
 
-journal.window.settings.speech.packs.error.unavailable = 今、ジャーナルのコンピューターの音声認識パック設定に接続できませんでした。少し待ってからもう一度お試しください。
+journal.window.settings.speech.packs.error.unavailable = 現在、ジャーナルのコンピューターの音声認識パック設定に接続できません。少し待ってからもう一度お試しください。
 
 journal.window.settings.speech.packs.heading = 音声認識パック
 
@@ -3310,7 +3310,7 @@ journal.window.settings.spoken.readiness.downloading.received.only = ジャー�
 
 journal.window.settings.spoken.readiness.failed = ジャーナルのコンピューターで{ $language }の音声認識ファイルを準備できませんでした。下の音声認識パックで再試行してください。
 
-journal.window.settings.spoken.readiness.hindi.script.note = { $language }の発話に含まれる英語は、発音どおりにデーヴァナーガリー文字で表示されます。
+journal.window.settings.spoken.readiness.hindi.script.note = { $language }の発話に含まれる英単語は、発音どおりのデーヴァナーガリー文字で表示されます。
 
 journal.window.settings.spoken.readiness.hosted.unavailable.can.local = コンフィデンシャル処理では{ $language }の文字起こしはできません。{ $language }に設定した録音はジャーナルで待機し、外へは送信されません。思考ページで音声の文字起こしをジャーナルのコンピューターに切り替えると、{ $language }のローカル試験版を試せます。
 
@@ -3348,9 +3348,9 @@ journal.window.settings.spoken.readiness.suppressed = { $language }の音声認�
 
 journal.window.settings.spoken.readiness.target.unsupported = ジャーナルのコンピューターでは{ $language }をローカルで文字起こしできません。保存済みの選択はそのまま残り、{ $language }に設定された録音は待機します。
 
-journal.window.settings.spoken.readiness.unknown = 現在、ジャーナルのコンピューターで{ $language }の音声認識ファイルが準備できているか確認できませんでした。
+journal.window.settings.spoken.readiness.unknown = 現在、ジャーナルのコンピューターで{ $language }の音声認識ファイルが準備できているか確認できません。
 
-journal.window.settings.spoken.readiness.unsupported.language = このリリースでは{ $language }の文字起こしを利用できません。保存済みの選択はそのまま残り、{ $language }に設定された録音は待機します。
+journal.window.settings.spoken.readiness.unsupported.language = このリリースでは{ $language }の文字起こしは利用できません。保存済みの選択はそのまま残り、{ $language }に設定された録音は待機します。
 
 journal.window.settings.spoken.readiness.unsupported.language.follow.dark = このリリースでは{ $language }の文字起こしを利用できないため、{ $language }の発話の文字起こしは読めません。
 
@@ -3372,7 +3372,7 @@ journal.window.settings.state.stt.explicit.local.low.template = 空きメモリ�
 
 journal.window.settings.state.stt.local.requirements.template = ローカル文字起こしには、デバイス上のモデル（文字起こし、話者ラベル、発話の重なり検出）のために約{ $slot1 } { $slot2 }の空きメモリが必要です。
 
-journal.window.settings.state.stt.local.unsupported = このプラットフォームではローカル文字起こしを利用できません。
+journal.window.settings.state.stt.local.unsupported = このプラットフォームではローカル文字起こしは利用できません。
 
 journal.window.settings.state.stt.no.local.stt.recovery = ローカルで文字起こしするには、ジャーナルのコンピューターのメモリを空けるか、対応プラットフォームを使用してください。コンフィデンシャル処理がオンの場合、文字起こしは代わりにサービス上で実行されます。
 
@@ -3386,7 +3386,7 @@ journal.window.settings.storage.mark.blocked.count = { $quantity ->
    *[other] ブロックされている区間が{ $count }個あります。
 }
 
-journal.window.settings.storage.mark.days = 読み取れないchronicleの日:{ $slot1 }{ $days }。
+journal.window.settings.storage.mark.days = 記録を読み取れない日:{ $slot1 }{ $days }。
 
 journal.window.settings.storage.mark.failure = エラー:{ $slot1 }{ $detail }
 
@@ -3512,7 +3512,7 @@ journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $
 
 journal.window.settings.transcribe.language.name.hi = ヒンディー語
 
-journal.window.settings.transcribe.language.name.my = ビルマ語
+journal.window.settings.transcribe.language.name.my = ミャンマー語
 
 journal.window.settings.transcribe.language.name.te = テルグ語
 
@@ -3520,7 +3520,7 @@ journal.window.settings.transcribe.language.name.th = タイ語
 
 journal.window.settings.transcribe.language.name.zh.hans = 中国語（簡体字）
 
-journal.window.settings.transcribe.languages.body = 文字起こしは英語とほかの24のヨーロッパ言語で動作します。中国語、ヒンディー語、タイ語、テルグ語、ビルマ語などの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
+journal.window.settings.transcribe.languages.body = 文字起こしは英語とほかの24のヨーロッパ言語で動作します。中国語、ヒンディー語、タイ語、テルグ語、ミャンマー語などの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
    *[other] 文字起こしはローカルとコンフィデンシャル処理の両方で、英語とほかの24のヨーロッパ言語に対応しています。{ $pilot_languages }は対応コンピューターでローカル試験版として利用できます（コンフィデンシャル処理では利用できません）。{ $working_on_languages }などの言語への完全対応も進めています。それまでは、対応していない言語の発話の文字起こしは読めません。
@@ -3558,7 +3558,7 @@ journal.window.settings.trash.aside.count = { $quantity ->
    *[other] ジャーナルの復旧時に録音と照合できず取り分けたファイルが{ $count }個あり、消去済みのもののコピーである可能性があります。
 }
 
-journal.window.settings.trash.aside.link = バックアップを開いて詳細を見る
+journal.window.settings.trash.aside.link = バックアップ画面を開いて詳細を見る
 
 journal.window.settings.trash.backup.delete.refused = ストレージに拒否されました。ジャーナルが使っているストレージキーにファイル削除の権限がない場合は、その権限を付与してください。
 
@@ -3686,7 +3686,7 @@ journal.window.settings.trash.copy.empty.the.trash.is.empty = ゴミ箱は空で
 
 journal.window.settings.trash.copy.loading.loading = 読み込んでいます…
 
-journal.window.settings.trash.copy.selectall.select.all = すべて選択
+journal.window.settings.trash.copy.selectall.select.all = すべてを選択
 
 journal.window.settings.trash.erase.after.autosave = 自動保存
 
@@ -3844,13 +3844,13 @@ journal.window.settings.trash.refusal.segments.count = { $quantity ->
    *[other] 声のデータを消去した対象の区間{ $segments }個がゴミ箱にあります。先にそちらを復元してから、こちらを復元してください。
 }
 
-journal.window.settings.trash.replace.item.body.dated = 現在ジャーナルにあるコピーを完全に消去し、{ $day }にゴミ箱へ入れたコピーを元の場所に戻します。それ以降に行った変更は失われます。
+journal.window.settings.trash.replace.item.body.dated = 現在ジャーナルにあるコピーは消去され、この先戻ることはありません。代わりに、{ $day }にゴミ箱へ入れたコピーを元の場所に戻します。それ以降に行った変更は失われます。
 
 journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
-   *[other] 復元すると、現在ジャーナルにある{ $count }件のコピーを完全に置き換えます。それ以降に行った変更は失われます。
+   *[other] 復元すると、現在ジャーナルにある{ $count }件のコピーは置き換えられ、この先戻ることはありません。それ以降に行った変更は失われます。
 }
 
-journal.window.settings.trash.replace.item.body.undated = 現在ジャーナルにあるコピーを完全に消去し、ゴミ箱にあるコピーを元の場所に戻します。それ以降に行った変更は失われます。
+journal.window.settings.trash.replace.item.body.undated = 現在ジャーナルにあるコピーは消去され、この先戻ることはありません。代わりに、ゴミ箱にあるコピーを元の場所に戻します。それ以降に行った変更は失われます。
 
 journal.window.settings.trash.replace.item.title.many = ジャーナル内のコピーを置き換えますか？
 
@@ -3950,7 +3950,7 @@ journal.window.settings.visible.text.choose.whether.to.keep.your.original = 元�
 
 journal.window.settings.visible.text.clean.up.operational.logs.older.than = 指定した日数より古い動作ログを整理します。元のメディアやジャーナルには影響しません。
 
-journal.window.settings.visible.text.cleans.up.operational.logs.this.does = ゴミ箱を使わずに、古い動作ログと履歴を完全に消去します。録音、文字起こし、アクティビティ、要約、外した項目の履歴はそのまま残ります。
+journal.window.settings.visible.text.cleans.up.operational.logs.this.does = ゴミ箱を使わずに、古い動作ログと履歴を消去します。消去したものがこの先戻ることはありません。録音、文字起こし、アクティビティ、要約、外した項目の履歴はそのまま残ります。
 
 journal.window.settings.visible.text.click.to.change.emoji = クリックして絵文字を変更
 
@@ -4246,7 +4246,7 @@ journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 音声�
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = この設定を読み取れませんでした。しばらくしてからもう一度お試しください。
 
-journal.window.settings.visible.text.to.erase.the.face.data.your = 顔データを完全に消去するには、先にこれをオフにしてから"顔データを消去"を選んでください。
+journal.window.settings.visible.text.to.erase.the.face.data.your = 顔データを消去して、この先戻らないようにするには、先にこれをオフにしてから"顔データを消去"を選んでください。
 
 journal.window.settings.visible.text.try.again = 再試行
 

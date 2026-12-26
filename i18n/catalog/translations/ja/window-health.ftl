@@ -78,7 +78,7 @@ journal.window.export.action.prepare.full = 完全なコピーを準備
 
 journal.window.export.action.prepare.light = 処理済みメディアを除いたコピーを準備
 
-journal.window.export.breakdown.always.excluded = 処理ログ、再構築できる検索の索引、キャッシュ、ロックファイル、一時ファイルは含めていません。
+journal.window.export.breakdown.always.excluded = 処理ログ、再構築できる検索の索引、キャッシュ、ロックファイル、一時ファイルは除外しています。
 
 journal.window.export.breakdown.col.category = カテゴリ
 
@@ -112,7 +112,7 @@ journal.window.export.breakdown.status.included = 含む
 
 journal.window.export.breakdown.status.none = なし
 
-journal.window.export.breakdown.status.omitted = 含めていません
+journal.window.export.breakdown.status.omitted = 除外
 
 journal.window.export.breakdown.status.unreadable = 控えを読み取れません
 
@@ -274,7 +274,7 @@ journal.window.export.offload.paused.body = バックアップへ移動した{ $
 
 journal.window.export.offload.paused.title = { $days }分の古い録音は一時停止中のバックアップにしかありません
 
-journal.window.export.offload.unconfirmed.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。バックアップから復元できるかを、ジャーナルでは確認できません。このジャーナルの利用を終了する前に、バックアップを開いて復元を試してください。
+journal.window.export.offload.unconfirmed.body = バックアップへ移動した{ $size }分の録音はこのジャーナルになく、このZIPにも入りません。バックアップから復元できるかを、ジャーナルでは確認できません。このジャーナルの利用を終了する前に、バックアップ画面を開いて復元を試してください。
 
 journal.window.export.offload.unconfirmed.title = { $days }分の古い録音を復元できるか確認できませんでした
 
@@ -282,7 +282,7 @@ journal.window.export.offload.unreachable.body = バックアップへ移動し�
 
 journal.window.export.offload.unreachable.title = { $days }分の古い録音は接続できないバックアップにしかありません
 
-journal.window.export.open.backup = バックアップを開く
+journal.window.export.open.backup = バックアップ画面を開く
 
 journal.window.export.preparing.background = ジャーナルはバックグラウンドで準備します。このウィンドウを閉じるかこのページを離れても、準備できたら戻れます。
 
@@ -428,7 +428,7 @@ journal.window.export.transfer.reveal.explorer = エクスプローラーで表�
 
 journal.window.export.transfer.reveal.files = "ファイル"で表示
 
-journal.window.export.transfer.reveal.finder = Finderで表示
+journal.window.export.transfer.reveal.finder = Finderに表示
 
 journal.window.export.transfer.rolling = 転送中、このコピーは準備済みのまま残ります。
 
@@ -452,7 +452,7 @@ journal.window.health.accessible.label.services.all.running = サービス: す�
 
 journal.window.health.accessible.label.services.need.attention = サービス: 要確認
 
-journal.window.health.accessible.label.services.status.unavailable = サービス: 状態は利用できません
+journal.window.health.accessible.label.services.status.unavailable = サービス: 状態を確認できません
 
 journal.window.health.accessible.label.services.warning = サービス: 警告
 
@@ -496,7 +496,7 @@ journal.window.health.action.no.model.is.chosen.yet.choose.one.in.thinking = ま
 
 journal.window.health.action.one.of.those.values.couldn.t.be.used = その値の1つは使えませんでした。
 
-journal.window.health.action.pause.backfill.save.failed = 今はその設定を保存できませんでした。
+journal.window.health.action.pause.backfill.save.failed = 現在、その設定を保存できません。
 
 journal.window.health.action.reprocess.failed.cause = 再処理に失敗しました:{ $slot1 }{ $cause }
 
@@ -548,7 +548,7 @@ journal.window.health.backlog.confirm.redo.scratch = この日を最初からや
 
 journal.window.health.backlog.day.badge = 止まっています
 
-journal.window.health.backlog.media.error = 今は待機中のメディアを確認できませんでした。
+journal.window.health.backlog.media.error = 現在、待機中のメディアを確認できません。
 
 journal.window.health.backlog.media.segments = { $quantity ->
    *[other] メディア処理待ちの区間が{ $count }個
@@ -576,7 +576,7 @@ journal.window.health.brain.brain.record.unavailable = 頭脳の項目は利用�
 
 journal.window.health.brain.check.again = もう一度確認
 
-journal.window.health.brain.thinking.status.unavailable = 思考の状態は利用できません
+journal.window.health.brain.thinking.status.unavailable = 思考の状態を確認できません
 
 journal.window.health.brain.unknown = 不明
 
@@ -634,13 +634,13 @@ journal.window.health.device.capture.offline.last.added = { $device }が最後�
 
 journal.window.health.device.delivery.last.known = 直近の状態: { $status }
 
-journal.window.health.device.delivery.unavailable = 配信状態を確認できませんでした。
+journal.window.health.device.delivery.unavailable = 受け渡しの状態を確認できませんでした。
 
-journal.window.health.device.delivery.unavailable.checked = 配信状態を確認できませんでした。最後に確認できた日時: { $checked_at }。
+journal.window.health.device.delivery.unavailable.checked = 受け渡しの状態を確認できませんでした。最後に確認できた日時: { $checked_at }。
 
-journal.window.health.device.delivery.unavailable.checked.rows = 配信状態を確認できませんでした。最後に確認できた日時: { $checked_at }。下の行はそのときの確認結果です。
+journal.window.health.device.delivery.unavailable.checked.rows = 受け渡しの状態を確認できませんでした。最後に確認できた日時: { $checked_at }。下の行はそのときの確認結果です。
 
-journal.window.health.device.delivery.unavailable.rows = 配信状態を確認できませんでした。下の行はそのときの確認結果です。
+journal.window.health.device.delivery.unavailable.rows = 受け渡しの状態を確認できませんでした。下の行はそのときの確認結果です。
 
 journal.window.health.device.processing.queued = { $queue_quantity ->
    *[other] 順番待ち: { $queued }件
@@ -760,13 +760,13 @@ journal.window.health.glance.glance.checking.checking.where.your.journal.stands 
 
 journal.window.health.glance.glance.client.one.of.your.devices.hasn.t = デバイスの1台から最近、ジャーナルに連絡がありません。
 
-journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = 一部のデバイスからの配信状態は、今はわかりません。
+journal.window.health.glance.glance.devices.delivery.from.some.of.your.devices = 一部のデバイスからの受け渡しの状態は、現在わかりません。
 
-journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = デバイスの配信状態は、今は利用できません。
+journal.window.health.glance.glance.devices.your.devices.delivery.status.is.unavailable = 現在、デバイスの受け渡しの状態を確認できません。
 
-journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = ジャーナルのサービスに接続できませんでした。ジャーナルが実行中か確認してください。
+journal.window.health.glance.glance.services.the.journal.s.services.couldn.t = ジャーナルのサービスに接続できませんでした。ジャーナルが実行中であることを確認してください。
 
-journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = 順番待ちの作業の状態は、今は利用できません。
+journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right = 現在、順番待ちの作業の状態を確認できません。
 
 journal.window.health.glance.glance.work.some.queued.work.is.on.hold = 順番待ちの一部の作業は、安全チェックのため保留中です。
 
@@ -834,7 +834,7 @@ journal.window.health.integrity.action.check.now = 今すぐ確認
 
 journal.window.health.integrity.action.checking = 確認しています…
 
-journal.window.health.integrity.action.failed = 今はその操作を完了できませんでした。もう一度お試しください。
+journal.window.health.integrity.action.failed = 現在、その操作を完了できません。もう一度お試しください。
 
 journal.window.health.integrity.action.finish.check = 確認を完了
 
@@ -858,9 +858,9 @@ journal.window.health.integrity.badge.ok = OK
 
 journal.window.health.integrity.badge.unavailable = 利用不可
 
-journal.window.health.integrity.check.failed = 今は整合性チェックを実行できませんでした。もう一度お試しください。
+journal.window.health.integrity.check.failed = 現在、整合性チェックを実行できません。もう一度お試しください。
 
-journal.window.health.integrity.coverage.body = 設定、使われていないエンティティと分野の項目、分野の定義、保存済みの文字起こしとログのファイル（1行ずつ）、検索の索引の状態、取り分けた受信ファイル、ディスクの空き容量、想定される元のファイルが存在して空でないかを確認します。ディスク上の保存済みチェックサムを確認するには"元のファイルを検証"を実行してください。
+journal.window.health.integrity.coverage.body = 設定、使われなくなったエンティティと分野の項目、分野の定義、保存済みの文字起こしとログのファイル（1行ずつ）、検索の索引の状態、取り分けた受信ファイル、ディスクの空き容量、想定される元のファイルが存在して空でないかを確認します。ディスク上の保存済みチェックサムを確認するには"元のファイルを検証"を実行してください。
 
 journal.window.health.integrity.coverage.trigger = この確認の対象
 
@@ -870,7 +870,7 @@ journal.window.health.integrity.facets.activities = { $quantity ->
    *[other] アクティビティ{ $count }件
 }
 
-journal.window.health.integrity.facets.body = 分野を追加すると表示に戻ります。ゴミ箱へ移動すると保存されていた中身も一緒に移動しますが、消去日まではゴミ箱から復旧できます。
+journal.window.health.integrity.facets.body = 分野を追加すると表示に戻ります。ゴミ箱へ移動すると保存されていた中身も一緒に移動しますが、消去日まではゴミ箱から復元できます。
 
 journal.window.health.integrity.facets.files = { $quantity ->
    *[other] { $count }個のファイル
@@ -881,10 +881,10 @@ journal.window.health.integrity.facets.fold = { $quantity ->
 }
 
 journal.window.health.integrity.facets.leftover.body = { $quantity ->
-   *[other] いずれかの分野にアクティビティを分類できなかったときに、ジャーナルがこのフォルダを作りました。そのまま残すこともできます。ゴミ箱へ移動すると中身も一緒に移動しますが、消去日までは復旧できます。
+   *[other] いずれかの分野にアクティビティを分類できなかったときに、ジャーナルがこのフォルダを作りました。そのまま残すこともできます。ゴミ箱へ移動すると中身も一緒に移動しますが、消去日までは復元できます。
 }
 
-journal.window.health.integrity.facets.leftover.confirm.body = フォルダ"{ $facet }"とその中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではフォルダを復旧できます。
+journal.window.health.integrity.facets.leftover.confirm.body = フォルダ"{ $facet }"とその中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではフォルダを復元できます。
 
 journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
    *[other] { $count }件のアクティビティすべて
@@ -1034,7 +1034,7 @@ journal.window.health.integrity.finding.missing.original.title = 削除の控え
 
 journal.window.health.integrity.finding.quarantined.ingest.body = 自動で配置できなかったため、ジャーナルがこの受信ファイルを別に取り分けました。コピーをダウンロードして調べるか、ゴミ箱へ移動してください。
 
-journal.window.health.integrity.finding.quarantined.ingest.confirm.body = { $file }をゴミ箱へ移動します。消去日までは復旧できます。
+journal.window.health.integrity.finding.quarantined.ingest.confirm.body = { $file }をゴミ箱へ移動します。消去日までは復元できます。
 
 journal.window.health.integrity.finding.quarantined.ingest.confirm.title = 取り分けたファイルをゴミ箱へ移動しますか？
 
@@ -1084,7 +1084,7 @@ journal.window.health.integrity.finding.trash.original.action = 元のファイ�
 
 journal.window.health.integrity.finding.trash.original.confirm.action = ゴミ箱へ移動
 
-journal.window.health.integrity.finding.trash.original.confirm.body = { $file }をゴミ箱へ移動します。消去日までは復旧できます。保存済みの文字起こしとテキストはそのまま残ります。
+journal.window.health.integrity.finding.trash.original.confirm.body = { $file }をゴミ箱へ移動します。消去日までは復元できます。保存済みの文字起こしとテキストはそのまま残ります。
 
 journal.window.health.integrity.finding.trash.original.confirm.title = 元のファイルをゴミ箱へ移動しますか？
 
@@ -1100,7 +1100,7 @@ journal.window.health.integrity.finding.undeclared.facet.action.trash = ゴミ�
 
 journal.window.health.integrity.finding.undeclared.facet.added = 分野"{ $facet }"を設定に追加しました。
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = 分野"{ $facet }"と保存されている中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではゴミ箱から復旧できます。
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = 分野"{ $facet }"と保存されている中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではゴミ箱から復元できます。
 
 journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }"をゴミ箱へ移動しますか？
 
@@ -1236,7 +1236,7 @@ journal.window.health.integrity.scope.unavailable = 保存された確認の項�
 
 journal.window.health.integrity.scope.unreadable.guidance = ジャーナルがある場所のフォルダ権限を確認してから、もう一度確認を実行してください。
 
-journal.window.health.integrity.verify.failed = 今は元のファイルを検証できませんでした。もう一度お試しください。
+journal.window.health.integrity.verify.failed = 現在、元のファイルを検証できません。もう一度お試しください。
 
 journal.window.health.label.review.folder.privacy = フォルダのプライバシーを確認
 
@@ -1320,29 +1320,29 @@ journal.window.health.ocr.packs.explanation.offline.manual.zero.saved = ジャ�
 
 journal.window.health.ocr.packs.explanation.offline.zero.saved = ジャーナルのコンピューターからupdates.solstone.appに接続できませんでした。自動で再試行します。
 
-journal.window.health.ocr.packs.explanation.unknown = 今は{ $language }のローカル状態を読み取れませんでした。
+journal.window.health.ocr.packs.explanation.unknown = 現在、{ $language }のローカル状態を読み取れません。
 
 journal.window.health.ocr.packs.explanation.waiting.metered = ジャーナルのコンピューターが従量制課金接続を使用している間、自動ダウンロードは一時停止します。定額制のネットワークに接続してプロフィール設定からダウンロードを開始するか、そこで"それでもダウンロード"を選んでください。
 
 journal.window.health.ocr.packs.open.settings = プロフィール設定を開く
 
-journal.window.health.ocr.packs.row.title = { $language }の画面とPDFのテキストファイル
+journal.window.health.ocr.packs.row.title = { $language }の画面とPDFの文字認識ファイル
 
-journal.window.health.ocr.packs.state.downloading = { $language }の画面とPDFのテキストファイルをダウンロード中
+journal.window.health.ocr.packs.state.downloading = { $language }の画面とPDFの文字認識ファイルをダウンロード中
 
-journal.window.health.ocr.packs.state.downloading.received.only = { $language }の画面とPDFのテキストファイルをダウンロード中（{ $received }ダウンロード済み）
+journal.window.health.ocr.packs.state.downloading.received.only = { $language }の画面とPDFの文字認識ファイルをダウンロード中（{ $received }ダウンロード済み）
 
-journal.window.health.ocr.packs.state.failed = { $language }の画面とPDFのテキストファイルのダウンロードを完了できませんでした
+journal.window.health.ocr.packs.state.failed = { $language }の画面とPDFの文字認識ファイルのダウンロードを完了できませんでした
 
-journal.window.health.ocr.packs.state.low.disk = { $language }の画面とPDFのテキストファイル用の空き容量が足りません
+journal.window.health.ocr.packs.state.low.disk = { $language }の画面とPDFの文字認識ファイル用の空き容量が足りません
 
 journal.window.health.ocr.packs.state.offline = { $language }のテキストダウンロードの再試行待ち
 
 journal.window.health.ocr.packs.state.offline.manual = { $language }のテキストファイル取得でupdates.solstone.appに接続できませんでした
 
-journal.window.health.ocr.packs.state.unknown = { $language }の画面とPDFのテキストファイルを確認できませんでした
+journal.window.health.ocr.packs.state.unknown = { $language }の画面とPDFの文字認識ファイルを確認できませんでした
 
-journal.window.health.ocr.packs.state.verifying = { $language }の画面とPDFのテキストファイルを確認中
+journal.window.health.ocr.packs.state.verifying = { $language }の画面とPDFの文字認識ファイルを確認中
 
 journal.window.health.ocr.packs.state.waiting.metered = 従量制ネットワークのため{ $language }のテキストダウンロードを一時停止中
 
@@ -1486,7 +1486,7 @@ journal.window.health.service.names.think.background.analysis = バックグラ�
 
 journal.window.health.speech.packs.explanation.failed = 文字起こし設定を開いて再試行してください。
 
-journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 待機中の音声はジャーナルに残り、外へ送信されません。{ $language }のローカル試験を使うには、思考ページで音声の文字起こし先をジャーナルのコンピューターに切り替えてください。
+journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = 待機中の音声はジャーナルに残り、外へ送信されません。{ $language }のローカル試験版を使うには、思考ページで音声の文字起こし先をジャーナルのコンピューターに切り替えてください。
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = 待機中の音声はジャーナルに残り、外へ送信されません。
 
@@ -1502,9 +1502,9 @@ journal.window.health.speech.packs.explanation.offline.zero.saved = ジャーナ
 
 journal.window.health.speech.packs.explanation.suppressed = { $language }はこのジャーナルで外されたかキャンセルされました。文字起こし設定でインストールするか、記憶画面で待機中の録音の言語を変更してください。
 
-journal.window.health.speech.packs.explanation.unknown = 今は{ $language }のローカル状態を読み取れませんでした。
+journal.window.health.speech.packs.explanation.unknown = 現在、{ $language }のローカル状態を読み取れません。
 
-journal.window.health.speech.packs.explanation.unknown.generic = 今はローカルの音声認識ファイルの状態を読み取れませんでした。
+journal.window.health.speech.packs.explanation.unknown.generic = 現在、ローカルの音声認識ファイルの状態を読み取れません。
 
 journal.window.health.speech.packs.explanation.unsupported.language = このリリースでは{ $language }の文字起こしは利用できません。待機中の録音はジャーナルに残ります。
 
@@ -1516,7 +1516,7 @@ journal.window.health.speech.packs.open.settings = 文字起こし設定を開�
 
 journal.window.health.speech.packs.open.thinking = 思考ページを開く
 
-journal.window.health.speech.packs.open.transcripts = 記憶で表示
+journal.window.health.speech.packs.open.transcripts = 記憶画面で表示
 
 journal.window.health.speech.packs.row.title = { $language }の音声認識ファイル
 
@@ -1578,7 +1578,7 @@ journal.window.health.speech.setup.copy.state.setup.needs.attention = セット�
 
 journal.window.health.speech.setup.copy.state.setup.paused = セットアップ一時停止中
 
-journal.window.health.speech.setup.copy.state.status.unavailable = 状態を利用できません
+journal.window.health.speech.setup.copy.state.status.unavailable = 状態を確認できません
 
 journal.window.health.speech.setup.copy.state.waiting.for.setup = セットアップ待ち
 
@@ -1610,7 +1610,7 @@ journal.window.health.status.day = 日
 
 journal.window.health.status.default = デフォルト
 
-journal.window.health.status.delivery.unknown = 配信状態不明
+journal.window.health.status.delivery.unknown = 受け渡しの状態は不明
 
 journal.window.health.status.didn.t.finish = 完了しませんでした
 
@@ -1624,7 +1624,7 @@ journal.window.health.status.finishing.activities = アクティビティを完�
 
 journal.window.health.status.finishing.older.days = それより前の日を完了中
 
-journal.window.health.status.idle = 操作なし
+journal.window.health.status.idle = 待機中
 
 journal.window.health.status.import = インポート
 
@@ -1634,7 +1634,7 @@ journal.window.health.status.just.now = たった今
 
 journal.window.health.status.loading = 読み込み中
 
-journal.window.health.status.loading.variant2 = 読み込み中…
+journal.window.health.status.loading.variant2 = 読み込んでいます…
 
 journal.window.health.status.mode = モード
 
@@ -1652,7 +1652,7 @@ journal.window.health.status.organizing.segments = 区間を整理中…
 
 journal.window.health.status.power.saving = 省電力
 
-journal.window.health.status.processing = 処理中…
+journal.window.health.status.processing = 処理しています…
 
 journal.window.health.status.queued.processing = 順番待ちの処理
 
@@ -1696,7 +1696,7 @@ journal.window.health.status.warning.services.retrying = 警告、サービス�
 
 journal.window.health.status.weekly.reflection = 週の振り返り
 
-journal.window.health.status.working = 処理中…
+journal.window.health.status.working = 処理しています…
 
 journal.window.health.storage.privacy.accept = このドライブに残す
 
@@ -1792,7 +1792,7 @@ journal.window.health.visible.text.health = システムの状態
 
 journal.window.health.visible.text.hide = ▼ 非表示
 
-journal.window.health.visible.text.idle = 操作なし
+journal.window.health.visible.text.idle = 待機中
 
 journal.window.health.visible.text.journal.source = ジャーナルのソース
 
@@ -1818,11 +1818,11 @@ journal.window.health.visible.text.on.the.computer.running.your.journal = ジャ
 
 journal.window.health.visible.text.processing.details = 処理の詳細
 
-journal.window.health.visible.text.processing.status.unavailable = 処理の状態は利用できません。
+journal.window.health.visible.text.processing.status.unavailable = 処理の状態を確認できません。
 
 journal.window.health.visible.text.programs.that.reach.your.journal.without = ジャーナル起動後にブラウザなしでジャーナルへ接続したプログラムです。この一覧はジャーナルのコンピューター上に残ります。
 
-journal.window.health.visible.text.queued.work.status.is.unavailable = 順番待ちの作業の状態は利用できません。
+journal.window.health.visible.text.queued.work.status.is.unavailable = 順番待ちの作業の状態を確認できません。
 
 journal.window.health.visible.text.queues = 順番待ち
 
@@ -1834,7 +1834,7 @@ journal.window.health.visible.text.retry.failed = 再試行に失敗しました
 
 journal.window.health.visible.text.retry.sent = 再試行を送信しました
 
-journal.window.health.visible.text.retrying = 再試行中…
+journal.window.health.visible.text.retrying = 再試行しています…
 
 journal.window.health.visible.text.run.id = 実行ID
 
@@ -1850,7 +1850,7 @@ journal.window.health.visible.text.screen = 画面
 
 journal.window.health.visible.text.service.logs = サービスのログ
 
-journal.window.health.visible.text.service.status.unavailable = サービスの状態は利用できません
+journal.window.health.visible.text.service.status.unavailable = サービスの状態を確認できません
 
 journal.window.health.visible.text.services = サービス
 
@@ -2134,7 +2134,7 @@ journal.window.health.work.hold.files.aside = { $quantity ->
     }
 }
 
-journal.window.health.work.hold.open.transcripts = 記憶で開く
+journal.window.health.work.hold.open.transcripts = 記憶画面で開く
 
 journal.window.health.work.hold.page = { $pages }ページ中{ $page }ページ目
 
@@ -2198,7 +2198,7 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
    *[other] { $scope }: 前回の確認時点で保留中のタスクが{ $count }件ありました。
 }
 
-journal.window.health.work.hold.unavailable = 順番待ちの作業の状態は利用できません。直近の確認時点の状態: { $checked_at }。
+journal.window.health.work.hold.unavailable = 順番待ちの作業の状態を確認できません。直近の確認時点の状態: { $checked_at }。
 
 journal.window.health.work.hold.unreadable.files = { $quantity ->
    *[other] { $day }: ファイル{ $count }個を読み取れず、再試行しても解決しません。
@@ -2587,7 +2587,7 @@ journal.window.home.integrity.unavailable = 前回の整合性チェックを読
 
 journal.window.home.languages.pilot.hosted.unavailable.action = 思考ページを開く
 
-journal.window.home.languages.pilot.hosted.unavailable.body = ジャーナルのコンピューターで{ $language }のローカル試験を利用できます。{ $language }に設定された音声はジャーナル内で待機し、外へ送信されません。ローカル試験を試すには、思考ページで音声の文字起こし先をジャーナルのコンピューターに切り替えてください。
+journal.window.home.languages.pilot.hosted.unavailable.body = ジャーナルのコンピューターで{ $language }のローカル試験版を利用できます。{ $language }に設定された音声はジャーナル内で待機し、外へ送信されません。ローカル試験版を試すには、思考ページで音声の文字起こし先をジャーナルのコンピューターに切り替えてください。
 
 journal.window.home.languages.pilot.hosted.unavailable.heading = { $language }の音声はコンフィデンシャル処理では使えません
 
@@ -2595,13 +2595,13 @@ journal.window.home.languages.pilot.hosted.unavailable.tell = うまく動く点
 
 journal.window.home.languages.pilot.local.action = 文字起こし設定を開く
 
-journal.window.home.languages.pilot.local.body.model.only = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験として試せるようになりました。まだインストールされておらず自動ダウンロードが許可されている場合、{ $language }に設定された待機中または新しい録音のために、音声認識モデルのファイル約{ $model_size }とローカル音声認識ヘルパーがダウンロードされます。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
+journal.window.home.languages.pilot.local.body.model.only = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験版として試せるようになりました。まだインストールされておらず自動ダウンロードが許可されている場合、{ $language }に設定された待機中または新しい録音のために、音声認識モデルのファイル約{ $model_size }とローカル音声認識ヘルパーがダウンロードされます。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
 
-journal.window.home.languages.pilot.local.body.no.estimate = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験として試せるようになりました。音声認識ファイルをダウンロードする必要があるかどうかは、文字起こし設定で確認してください。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
+journal.window.home.languages.pilot.local.body.no.estimate = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験版として試せるようになりました。音声認識ファイルをダウンロードする必要があるかどうかは、文字起こし設定で確認してください。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
 
-journal.window.home.languages.pilot.local.body.total = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験として試せるようになりました。まだインストールされておらず自動ダウンロードが許可されている場合、{ $language }に設定された待機中または新しい録音のために、音声認識ファイル約{ $total_size }がダウンロードされます。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
+journal.window.home.languages.pilot.local.body.total = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験版として試せるようになりました。まだインストールされておらず自動ダウンロードが許可されている場合、{ $language }に設定された待機中または新しい録音のために、音声認識ファイル約{ $total_size }がダウンロードされます。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
 
-journal.window.home.languages.pilot.local.body.zero.extra = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験として試せるようになりました。{ $language }はすでにそこにある音声認識ファイルを使うため、追加のダウンロードはありません。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
+journal.window.home.languages.pilot.local.body.zero.extra = ジャーナルのコンピューターで、{ $language }の音声文字起こしをローカル試験版として試せるようになりました。{ $language }はすでにそこにある音声認識ファイルを使うため、追加のダウンロードはありません。コンフィデンシャル処理では{ $language }の文字起こしに対応していません。
 
 journal.window.home.languages.pilot.local.heading = ジャーナルのコンピューターで{ $language }の音声を試せます
 
@@ -2719,7 +2719,7 @@ journal.window.home.night.processing.did.not.finish = 夜間の処理の一部�
 
 journal.window.home.night.review.did.not.finish = 夜間の見直しが完了しませんでした。
 
-journal.window.home.night.status.unavailable = 昨日の処理状態は利用できません。
+journal.window.home.night.status.unavailable = 昨日の分の処理状態を確認できません。
 
 journal.window.home.night.work.did.not.finish = 夜間の作業の一部が完了しませんでした。
 
@@ -2749,7 +2749,7 @@ journal.window.home.originals.confirm.bulk.trash.third = ゴミ箱で待機し�
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.first = 元のファイル{ $original_count }個をゴミ箱へ移動します。
 
-journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = それまでは復旧できます。
+journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = それまでは復元できます。
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
    *[other] { $retention_days }日後にゴミ箱から消去され、その分の空き容量が戻ります。
@@ -2812,7 +2812,7 @@ journal.window.home.originals.confirm.trash.until.erase.named.stream.first = { $
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth = { $quantity ->
-   *[other] それまでは復旧できます。
+   *[other] それまでは復元できます。
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $quantity ->
@@ -2881,7 +2881,7 @@ journal.window.home.originals.copy.done.recovered.none = 完了すべき残り�
 
 journal.window.home.originals.copy.done.unknown = 結果を確認できる前に削除が止まりました。何が削除され、何が削除されていないかは不明です。
 
-journal.window.home.originals.copy.failed.badge = 未完了
+journal.window.home.originals.copy.failed.badge = 完了しませんでした
 
 journal.window.home.originals.copy.failed.body = 始めた削除が途中で止まりました。完了させると、まだ削除されていない元のファイルは戻り、残りは削除されたままになります。
 
@@ -3075,7 +3075,7 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
    *[other] それ以外のものは一緒に削除されません。
 }
 
-journal.window.home.originals.row.open.transcripts = 記憶で開く
+journal.window.home.originals.row.open.transcripts = 記憶画面で開く
 
 journal.window.home.originals.row.says.described = 説明: { $words }
 
@@ -3173,7 +3173,7 @@ journal.window.home.status.headline.ready.empty = ジャーナルの準備がで
 
 journal.window.home.status.headline.uncertain = 今は確認できない項目があります
 
-journal.window.home.status.import.action = 確認して確定
+journal.window.home.status.import.action = 確認して開始
 
 journal.window.home.status.import.more.count = { $quantity ->
    *[other] ほか{ $count }件
@@ -3191,17 +3191,17 @@ journal.window.home.status.service.restarting = { $service }が停止と再起�
 
 journal.window.home.status.service.stopped = { $service }が停止し、自動で再起動しませんでした。
 
-journal.window.home.status.transcripts.today = 記憶で今日を見る
+journal.window.home.status.transcripts.today = 記憶画面で今日を見る
 
-journal.window.home.text.backup.status.is.unavailable = バックアップの状態は利用できません。
+journal.window.home.text.backup.status.is.unavailable = バックアップの状態を確認できません。
 
 journal.window.home.text.no.time.measured = 時間の測定なし
 
 journal.window.home.text.originals.the.list.couldn.t.be = 元のファイル · リストを読み込めませんでした。
 
-journal.window.home.text.queued.work.status.is.unavailable = 順番待ちの作業の状態は利用できません。
+journal.window.home.text.queued.work.status.is.unavailable = 順番待ちの作業の状態を確認できません。
 
-journal.window.home.text.service.status.is.unavailable = サービスの状態は利用できません。
+journal.window.home.text.service.status.is.unavailable = サービスの状態を確認できません。
 
 journal.window.home.text.the.backup.key.couldn.t.open = バックアップキーでバックアップ先を開けませんでした。システムの状態画面でバックアップを確認してください。
 
@@ -3527,7 +3527,7 @@ journal.window.home.week.unreadable.with.year = { $slot1 }{ $slot2 }{ $slot3 }{ 
 
 journal.window.home.welcome.first.week.framing = ジャーナルに残すものの多くは、約1週間たち、傾向を示せるだけの日がたまったころに役立ち始めます。今の時点で動いているものは次のとおりです:
 
-journal.window.home.window.explanation.backup.status.is.unavailable.right.now = バックアップの状態は、今は利用できません。
+journal.window.home.window.explanation.backup.status.is.unavailable.right.now = 現在、バックアップの状態を確認できません。
 
 journal.window.home.window.explanation.choose.where.the.thinking.happens = 思考を行う場所を選択
 
@@ -3545,11 +3545,11 @@ journal.window.home.window.explanation.finish.setting.up.local.thinking = ロー
 
 journal.window.home.window.explanation.finish.setting.up.your.own.model = 自分のモデルのセットアップを終える
 
-journal.window.home.window.explanation.queued.work.status.is.unavailable.right = 順番待ちの作業の状態は、今は利用できません。
+journal.window.home.window.explanation.queued.work.status.is.unavailable.right = 現在、順番待ちの作業の状態を確認できません。
 
 journal.window.home.window.explanation.reload.to.try.again = 再読み込みして、もう一度お試しください。
 
-journal.window.home.window.explanation.service.status.is.unavailable.right.now = サービスの状態は、今は利用できません。
+journal.window.home.window.explanation.service.status.is.unavailable.right.now = 現在、サービスの状態を確認できません。
 
 journal.window.home.window.explanation.this.is.where.your.day.comes = 1日の出来事のまとめや、関わった人、関連するものがここに集まります。solstoneアプリに共有したものがジャーナルに入るにつれて、セクションが表示されます。
 
@@ -3627,7 +3627,7 @@ journal.window.view.agents.label = エージェント
 
 journal.window.view.agents.source = 接続したエージェント
 
-journal.window.view.atmosphere.description = ジャーナルをAtmosphereの個人データサーバーにするか、既存のアカウントを接続
+journal.window.view.atmosphere.description = ジャーナルをAtmosphereのパーソナルデータサーバーにするか、既存のアカウントを接続
 
 journal.window.view.atmosphere.keywords = Bluesky, PDS, AT Protocol, ハンドル, solstone.me, Spaces, Atmosphere
 

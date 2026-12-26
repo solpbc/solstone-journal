@@ -967,9 +967,9 @@ journal.window.entities.entity.delete.copy.move.to.trash.move.to.trash = ゴミ�
 
 journal.window.entities.entity.delete.copy.open.trash.open.trash = ゴミ箱を開く
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = これは消去されませんでした。もう一度お試しください。
+journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 消去されませんでした。もう一度お試しください。
 
-journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = これは移動されませんでした。もう一度お試しください。
+journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = 移動されませんでした。もう一度お試しください。
 
 journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = それぞれの詳細、バージョン履歴、各分野での位置付けとメモ、および声についてジャーナルが保管しているもの（あれば）を消去します。
 
@@ -1139,7 +1139,7 @@ journal.window.entities.folder.duplicates = 重複の可能性
 
 journal.window.entities.folder.hidden = 非表示
 
-journal.window.entities.folder.other = ほか
+journal.window.entities.folder.other = その他
 
 journal.window.entities.folder.people = 人
 
@@ -1381,7 +1381,7 @@ journal.window.entities.message.they.may.already.be.back.in = すでにジャー
 
 journal.window.entities.message.they.may.already.be.erased.reload = すでに消去されている可能性があります。再読み込みして確認してください。
 
-journal.window.entities.message.they.may.already.be.in.the = すでにゴミ箱にある可能性があります。再読み込みして確認してください。
+journal.window.entities.message.they.may.already.be.in.the = すでにゴミ箱に入っている可能性があります。再読み込みして確認してください。
 
 journal.window.entities.message.they.re.back.in.your.journal = ジャーナルに戻りました。
 
@@ -1823,7 +1823,7 @@ journal.window.entities.title.erase.this.entity.now = 今すぐこのエンテ�
 
 journal.window.entities.title.moved.to.the.trash = ゴミ箱へ移動しました
 
-journal.window.entities.title.your.journal.didn.t.answer = ジャーナルが応答しませんでした
+journal.window.entities.title.your.journal.didn.t.answer = ジャーナルから応答がありませんでした
 
 journal.window.entities.tooltip.add.to.facet = 分野に追加
 
@@ -2167,13 +2167,13 @@ journal.window.network.check.pairing.cta = ペアリングを確認
 
 journal.window.network.client.last.added.at = 最後にデータを追加: { $timestamp }
 
-journal.window.network.computer.linux.note = linuxでは、リンクを{ $filename }として保存し、次を実行することもできます:
+journal.window.network.computer.linux.note = linuxでは、リンクを{ $filename }として保存し、次のコマンドを実行する方法もあります:
 
 journal.window.network.computer.step.one = 下のペアリングリンクをそのコンピューターに送り、そこで開きます
 
 journal.window.network.computer.step.two = "solstoneアプリで開く"を選ぶか、solstoneアプリのリンク入力欄にリンクを貼り付けます
 
-journal.window.network.connection.line.labels.connected.connected.now = 今は接続済み
+journal.window.network.connection.line.labels.connected.connected.now = 現在接続中
 
 journal.window.network.connection.line.labels.disconnected.not.connected.right.now = 今は接続されていません
 
@@ -2193,19 +2193,19 @@ journal.window.network.delivery.group.labels.adding.adding.to.your.journal.now =
 
 journal.window.network.delivery.group.labels.failing.not.adding.right.now = 今は追加していません
 
-journal.window.network.delivery.group.labels.never.nothing.added.yet = まだ追加されていません
+journal.window.network.delivery.group.labels.never.nothing.added.yet = まだ何も追加されていません
 
 journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = しばらく動きがありません
 
 journal.window.network.delivery.group.labels.recent.added.recently = 最近データを追加
 
-journal.window.network.delivery.group.labels.unknown.delivery.unavailable = 配信状況は利用できません
+journal.window.network.delivery.group.labels.unknown.delivery.unavailable = 受け渡しの状況を確認できません
 
-journal.window.network.delivery.never = まだ追加されていません
+journal.window.network.delivery.never = まだ何も追加されていません
 
 journal.window.network.delivery.pair.image = ペアリング用QRコード
 
-journal.window.network.delivery.unknown = 配信状況は利用できません
+journal.window.network.delivery.unknown = 受け渡しの状況を確認できません
 
 journal.window.network.details.disclosure = 技術的な詳細
 
@@ -2272,7 +2272,7 @@ journal.window.network.device.sources.empty = このデバイスからまだ何�
 
 journal.window.network.device.sources.heading = このデバイスのソース
 
-journal.window.network.device.sources.open = ソースを開く
+journal.window.network.device.sources.open = ソース画面を開く
 
 journal.window.network.device.sources.recent = 音声、画面、位置情報は最近のアップロードのみ表示されます。
 
@@ -2288,7 +2288,7 @@ journal.window.network.error.authorization.ledger.unreadable.authorized.client.l
 
 journal.window.network.error.client.description.unreadable.client.description.store.could.not = クライアント説明の保存先を読み取れませんでした
 
-journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this = このデバイスの配信の控えを読み取れなかったため、今は登録を解除できません。
+journal.window.network.error.device.activity.unavailable.the.delivery.record.for.this = このデバイスの受け渡しの控えを読み取れなかったため、今は登録を解除できません。
 
 journal.window.network.error.device.has.delivered.this.device.has.added.material = このデバイスはジャーナルにデータを追加済みのため、ここからは登録を解除できません。代わりにデバイスの詳細画面からペアリングを解除してください。
 
@@ -2400,7 +2400,7 @@ journal.window.network.free.turning.on.status = プライベートネットワ�
 
 journal.window.network.free.turnon.cta = プライベートネットワークをオンにする
 
-journal.window.network.heading.can.t.reach.pairing.service = 今はジャーナルに接続できません
+journal.window.network.heading.can.t.reach.pairing.service = 現在ジャーナルに接続できません
 
 journal.window.network.heading.couldn.t.load.network = ネットワークを読み込めませんでした
 
@@ -2424,7 +2424,7 @@ journal.window.network.local.network.agents.note = "同じネットワークの�
 
 journal.window.network.local.network.agents.on = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。エージェント画面でオフにすると、閉じられます。
 
-journal.window.network.local.network.close.confirm = ネットワーク上のデバイスに対してジャーナルを閉じますか？ 今ネットワーク経由で接続しているデバイスはどれも切断されます。
+journal.window.network.local.network.close.confirm = ネットワーク上のデバイスに対してジャーナルを閉じますか？ 今ネットワーク経由で接続しているデバイスはすべて切断されます。
 
 journal.window.network.local.network.close.cta = ネットワーク上のデバイスに対して閉じる
 
@@ -2436,11 +2436,11 @@ journal.window.network.local.network.firewall.blocked.note = windowsにjournal�
 
 journal.window.network.local.network.firewall.note = windowsが確認を表示せず、それでもデバイスからジャーナルに接続できない場合は、以前windowsで選んだ設定がjournalをブロックしている可能性があります。管理者は{ $windowsSecurity }の{ $windowsPath }で許可できます。
 
-journal.window.network.local.network.not.reachable = 今はデバイスからジャーナルに接続できません。
+journal.window.network.local.network.not.reachable = 今、デバイスからジャーナルに接続できません。
 
 journal.window.network.local.network.open = ネットワーク上のデバイスに開いています
 
-journal.window.network.local.network.open.cta = ネットワーク上のデバイスに対して開く
+journal.window.network.local.network.open.cta = ネットワーク上のデバイスに開く
 
 journal.window.network.local.network.open.note = 同じネットワーク上のデバイスは、ジャーナルと直接ペアリングできます。
 
@@ -2698,11 +2698,11 @@ journal.window.network.success.remove.label = このデバイスのペアリン�
 
 journal.window.network.success.removed = ペアリングを解除しました。もう一度ペアリングするまで、このデバイスはジャーナルに接続できません。
 
-journal.window.network.success.verify.note = そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。ペアリングした覚えはありませんか？
+journal.window.network.success.verify.note = そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。ペアリングした覚えがありませんか？
 
-journal.window.network.success.verify.note.anywhere = そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。このデバイスはどこからでもジャーナルに接続できます。ペアリングした覚えはありませんか？
+journal.window.network.success.verify.note.anywhere = そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。そのデバイスはどこからでもジャーナルに接続できます。ペアリングした覚えがありませんか？
 
-journal.window.network.success.verify.note.this.computer = solstoneアプリが尋ねた場合は、同じしるしが表示されていることを確認してから、そちらで答えてください。ペアリングした覚えはありませんか？
+journal.window.network.success.verify.note.this.computer = solstoneアプリが尋ねた場合は、同じしるしが表示されていることを確認してから、そちらで答えてください。ペアリングした覚えがありませんか？
 
 journal.window.network.text.loading.network = ネットワークを読み込んでいます…
 
@@ -2726,7 +2726,7 @@ journal.window.network.unpair.unnamed.device = 'このデバイス'のペアリ�
 
 journal.window.network.visible.text.connection = 接続
 
-journal.window.network.visible.text.delivery.detail = 配信の詳細
+journal.window.network.visible.text.delivery.detail = 受け渡しの詳細
 
 journal.window.network.visible.text.device.details.haven.t.been.shared = デバイスの詳細はまだ共有されていません。
 

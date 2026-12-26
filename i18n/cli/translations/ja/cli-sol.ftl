@@ -194,11 +194,11 @@ journal.cli.backup.offload.restore.reason.repo.missing = 保存先にバック�
 
 journal.cli.backup.offload.restore.reason.restic.unavailable = バックアッププログラムの{ $restic_program }は利用できません
 
-journal.cli.backup.offload.restore.reason.restore.conflict = 少なくとも1つのファイルについて、戻す先に別のファイルがすでにあったため、そのファイルを残し、バックアップコピーは復元されませんでした
+journal.cli.backup.offload.restore.reason.restore.conflict = 1つ以上のファイルについて、戻す先に別のファイルがすでにあったため、そのファイルを残し、バックアップコピーは復元されませんでした
 
 journal.cli.backup.offload.restore.reason.restore.held = 復元を進められませんでした
 
-journal.cli.backup.offload.restore.reason.restore.not.published = 今回は少なくとも1つのファイルをジャーナルに戻せませんでしたが、ほかのファイルで置き換えることはしていません。あとでもう一度お試しください
+journal.cli.backup.offload.restore.reason.restore.not.published = 今回は1つ以上のファイルをジャーナルに戻せませんでしたが、ほかのファイルで置き換えることはしていません。あとでもう一度お試しください
 
 journal.cli.backup.offload.restore.reason.segment.identity = 一部のファイルをジャーナル内のどの録音にも対応付けられなかったため、復元されませんでした
 
@@ -614,7 +614,7 @@ journal.cli.backup.skipped.turning.off = バックアップをオフにして削
 
 journal.cli.backup.step.check.storage = ストレージや認証情報が変更された場合は、ジャーナルで"保存先を変更"を選んでください。それ以外の場合は、サポートにお問い合わせください。
 
-journal.cli.backup.step.find.storage = バケットとフォルダがまだそこにあるか確認してください。移動した場合は、ジャーナルで"保存先を変更"を選んでください。なくなっている場合は、新しくセットアップする前にサポートにお問い合わせください。
+journal.cli.backup.step.find.storage = バケットとフォルダがまだそこにあることを確認してください。移動した場合は、ジャーナルで"保存先を変更"を選んでください。なくなっている場合は、新しくセットアップする前にサポートにお問い合わせください。
 
 journal.cli.backup.step.if.this.stays = この状態が続く場合は、サポートにお問い合わせください。
 
@@ -706,7 +706,7 @@ journal.cli.brain.hold.root.changed = 受け入れ済みのジャーナルのル
 
 journal.cli.brain.hold.superseded = 認証情報の検証が置き換えられました
 
-journal.cli.brain.hold.unavailable = 認証情報の保留状態は利用できません
+journal.cli.brain.hold.unavailable = 認証情報の保留状態を確認できません
 
 journal.cli.brain.ready.byo = 思考の準備完了: 自分のモデル
 
@@ -1530,9 +1530,9 @@ journal.cli.sol.entities.attach.entity.already.attached = エンティティ'{ $
 
 journal.cli.sol.entities.attach.entity.attached = エンティティ'{ $entity }'を関連付けました。
 
-journal.cli.sol.entities.busy = そのエンティティは処理中のため、今は更新できませんでした。少し待ってからもう一度お試しください。
+journal.cli.sol.entities.busy = 現在、そのエンティティは処理中のため更新できません。少し待ってからもう一度お試しください。
 
-journal.cli.sol.entities.delete.approval = 削除すると、エンティティと分野への関連付けはゴミ箱に移動します。{ $option_erase }を指定すると、消去され、この先戻ることはありません。所有者が承認したら、{ $option_yes }を付けてもう一度実行してください。
+journal.cli.sol.entities.delete.approval = 削除すると、エンティティと分野への関連付けはゴミ箱へ移動します。{ $option_erase }を指定すると、消去され、この先戻ることはありません。所有者が承認したら、{ $option_yes }を付けてもう一度実行してください。
 
 journal.cli.sol.entities.delete.entity.erased = '{ $entity_id }'を消去しました。
 
@@ -1808,7 +1808,7 @@ journal.cli.sol.health.backlog.media.days = { $media_quantity ->
 
 journal.cli.sol.health.backlog.media.days.incomplete = { $media_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }メディア処理待ちの区間が少なくとも{ $media }個 ({ $days }日分、ステータス不完全)
+       *[other] { $space_2 }メディア処理待ちの区間が{ $media }個以上 ({ $days }日分、ステータス不完全)
     }
 }
 
@@ -1820,7 +1820,7 @@ journal.cli.sol.health.backlog.thinking.days = { $thinking_quantity ->
 
 journal.cli.sol.health.backlog.thinking.days.incomplete = { $thinking_quantity ->
    *[other] { $days_quantity ->
-       *[other] { $space_2 }思考待ちの区間が少なくとも{ $thinking }個 ({ $days }日分、ステータス不完全)
+       *[other] { $space_2 }思考待ちの区間が{ $thinking }個以上 ({ $days }日分、ステータス不完全)
     }
 }
 
@@ -1835,12 +1835,12 @@ journal.cli.sol.health.backlog.thinking.media.days = { $thinking_quantity ->
 journal.cli.sol.health.backlog.thinking.media.days.incomplete = { $thinking_quantity ->
    *[other] { $media_quantity ->
        *[other] { $days_quantity ->
-           *[other] { $space_2 }思考待ちの区間が少なくとも{ $thinking }個、メディア処理待ちの区間が少なくとも{ $media }個 ({ $days }日分、ステータス不完全)
+           *[other] { $space_2 }思考待ちの区間が{ $thinking }個以上、メディア処理待ちの区間が{ $media }個以上 ({ $days }日分、ステータス不完全)
         }
     }
 }
 
-journal.cli.sol.health.backlog.unavailable = { $space_2 }区間の解析ステータスは利用できません
+journal.cli.sol.health.backlog.unavailable = { $space_2 }区間の解析ステータスを確認できません
 
 journal.cli.sol.health.consumer = データを使うコンポーネントからのシグナル
 
@@ -2431,7 +2431,7 @@ journal.cli.sol.link.join.required.code = 次の引数が必要です: { $code }
 
 journal.cli.sol.link.join.response.large = ペアリング応答の{ $local_endpoints }が大きすぎます。{ $line_break }
 
-journal.cli.sol.link.join.scope = { $join }と{ $confirm }が使うのは古い方式の接続だけです。ジャーナルから古いアプリ用のペアリングリンクを取得して使ってください。
+journal.cli.sol.link.join.scope = { $join }と{ $confirm }が使うのは古い方式の接続だけです。ジャーナルから古いバージョンのアプリ用のペアリングリンクを取得して使ってください。
 
 journal.cli.sol.link.join.target.host = ペアリングリンクの宛先にホストがありません。
 
@@ -2465,13 +2465,13 @@ journal.cli.sol.link.mark.confirm.unavailable = このコンピューターで�
 
 journal.cli.sol.link.mark.confirm.wrong = ペアリングされませんでした。{ $line_break }指定されたしるしの語がジャーナルのしるしと一致しないため、このコンピューターはペアリングされませんでした。語を確認し、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
 
-journal.cli.sol.link.mark.join.cancel = ペアリングをキャンセルしました。このコンピューターが保存していたものが、このリンク経由でそのジャーナルに送られたことはありません。準備ができたら、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
+journal.cli.sol.link.mark.join.cancel = ペアリングをキャンセルしました。このコンピューターが保存していたものは、このリンク経由でそのジャーナルに送られていません。準備ができたら、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
 
-journal.cli.sol.link.mark.join.mismatch = ペアリングされませんでした。{ $line_break }このしるしがジャーナルに表示されているものと一致しないと回答されたため、このコンピューターはペアリングされませんでした。また、このコンピューターが保存していたものが、このリンク経由でそのジャーナルに送られたことはありません。誤ったリンクを貼り付けたか、問題がある可能性があります。ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行するか、{ $support_solstone_app }までメールでお知らせください。お手伝いします。{ $line_break }
+journal.cli.sol.link.mark.join.mismatch = ペアリングされませんでした。{ $line_break }このしるしがジャーナルに表示されているものと一致しないと回答されたため、このコンピューターはペアリングされませんでした。また、このコンピューターが保存していたものは、このリンク経由でそのジャーナルに送られていません。誤ったリンクを貼り付けたか、問題がある可能性があります。ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行するか、{ $support_solstone_app }までメールでお知らせください。お手伝いします。{ $line_break }
 
-journal.cli.sol.link.mark.join.unverifiable = 検証できませんでした。{ $line_break }このコンピューターではジャーナルのしるしを算出できなかったため、指定された語を照合できません。このコンピューターはペアリングされませんでした。また、このコンピューターが保存していたものが、このリンク経由でそのジャーナルに送られたことはありません。自分で判断するには、ジャーナルから新しいペアリングリンクを取得し、ターミナルで{ $solstone_link_join }を実行してください。{ $line_break }
+journal.cli.sol.link.mark.join.unverifiable = 検証できませんでした。{ $line_break }このコンピューターではジャーナルのしるしを算出できなかったため、指定された語を照合できません。このコンピューターはペアリングされませんでした。また、このコンピューターが保存していたものは、このリンク経由でそのジャーナルに送られていません。自分で判断するには、ジャーナルから新しいペアリングリンクを取得し、ターミナルで{ $solstone_link_join }を実行してください。{ $line_break }
 
-journal.cli.sol.link.mark.join.wrong = ペアリングされませんでした。{ $line_break }指定されたしるしの語がジャーナルのしるしと一致しないため、このコンピューターはペアリングされませんでした。また、このコンピューターが保存していたものが、このリンク経由でそのジャーナルに送られたことはありません。語を確認し、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
+journal.cli.sol.link.mark.join.wrong = ペアリングされませんでした。{ $line_break }指定されたしるしの語がジャーナルのしるしと一致しないため、このコンピューターはペアリングされませんでした。また、このコンピューターが保存していたものは、このリンク経由でそのジャーナルに送られていません。語を確認し、ジャーナルから新しいペアリングリンクを取得して{ $solstone_link_join }をもう一度実行してください。{ $line_break }
 
 journal.cli.sol.link.mark.prompt.identified = あと1ステップ: ジャーナルのしるしを確認してください。{ $line_break }{ $line_break }{ $space_2 }ジャーナルのしるし: { $spoken }{ $line_break }{ $line_break }ジャーナルのネットワーク画面にも同じしるしが表示されます。完全に一致していなければなりません。{ $line_break }ジャーナルと一致していますか？ { $yes }または{ $no }と入力してください:{ $line_break }
 
@@ -2483,7 +2483,7 @@ journal.cli.sol.link.mark.usage = { $mark_bramble_quokka }のように、ジャ�
 
 journal.cli.sol.link.open.error = { $solstone_link_open }: エラー: { $error }{ $line_break }
 
-journal.cli.sol.link.open.failed = { $solstone_link_serve }からブラウザのリンクを取得できませんでした。再試行してください。{ $line_break }
+journal.cli.sol.link.open.failed = { $solstone_link_serve }からブラウザのリンクを取得できませんでした。もう一度お試しください。{ $line_break }
 
 journal.cli.sol.link.open.help = usage: { $solstone_link_open_usage }{ $line_break }{ $line_break }提供されているジャーナルをブラウザで開きます。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $path_arg }{ $space_13 }開くページ (デフォルト: { $slash }){ $line_break }{ $line_break }オプション:{ $line_break }{ $h_help }{ $space_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $label_label }{ $space_2 }リンクバンドルのラベル (デフォルトは唯一のペアリング済みリンク){ $line_break }
 
@@ -2491,13 +2491,13 @@ journal.cli.sol.link.open.manual = このリンクを30秒以内にブラウザ�
 
 journal.cli.sol.link.open.manual.open = このリンクをブラウザで開いてください:{ $line_break }{ $url }{ $line_break }
 
-journal.cli.sol.link.open.old.serve = このリンクは古いバージョンで提供されています。{ $solstone_link_serve }を再起動してから再試行してください。{ $line_break }
+journal.cli.sol.link.open.old.serve = このリンクは古いバージョンで提供されています。{ $solstone_link_serve }を再起動してからもう一度お試しください。{ $line_break }
 
 journal.cli.sol.link.open.opened = ジャーナルをブラウザで開きました。{ $line_break }
 
 journal.cli.sol.link.open.path.invalid = { $path }は{ $slash }で始まる必要があります
 
-journal.cli.sol.link.open.stopped = このリンクは提供されていません。{ $solstone_link_serve }で開始してから再試行してください。{ $line_break }
+journal.cli.sol.link.open.stopped = このリンクは提供されていません。{ $solstone_link_serve }で開始してからもう一度お試しください。{ $line_break }
 
 journal.cli.sol.link.open.unverified = お使いのアカウントがこのリンクを提供しているか確認できなかったため、ブラウザのリンクはリクエストされませんでした。{ $line_break }
 
@@ -2639,7 +2639,7 @@ journal.cli.sol.link.transport.framing = 提供中に{ $spl }ストリームの�
 
 journal.cli.sol.link.transport.http = リンク経由のジャーナルの応答を解析できませんでした。両方のピアを更新するか、再試行してください。
 
-journal.cli.sol.link.transport.io = 提供中にリンクの通信I/Oに失敗しました。ジャーナルが{ $lan_vpn }またはリレーで接続できるか確認して、再試行してください。
+journal.cli.sol.link.transport.io = 提供中にリンクの通信I/Oに失敗しました。ジャーナルが{ $lan_vpn }またはリレーで接続できることを確認して、再試行してください。
 
 journal.cli.sol.link.transport.json = リレーまたはブリッジの{ $json }を解析できませんでした。リレーの{ $url }を確認して再試行してください。
 
@@ -3656,7 +3656,7 @@ journal.cli.top.think.segments = 区間 { $completed }/{ $total }
 
 journal.cli.top.thinking.checking = (確認中)
 
-journal.cli.top.thinking.unavailable = (状態は利用できません)
+journal.cli.top.thinking.unavailable = (状態を確認できません)
 
 journal.cli.top.title = solstoneアクティビティマネージャー
 

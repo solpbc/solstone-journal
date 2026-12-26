@@ -30,7 +30,7 @@ journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish = セッ
 
 journal.setup.refusal.lane.must.be.one.of.byo.confidential.local = オプションは次のいずれかである必要があります: { $byo_value }、confidential、local
 
-journal.setup.refusal.local.thinking.is.not.available.on.your.journal.s.computer = ジャーナルのあるコンピューターではローカル思考を利用できません
+journal.setup.refusal.local.thinking.is.not.available.on.your.journal.s.computer = ジャーナルのあるコンピューターではローカル思考は利用できません
 
 journal.setup.refusal.malformed.json.request = JSONリクエストの形式が正しくありません
 
@@ -386,7 +386,7 @@ journal.window.body.error.day.invalid = その日は使えませんでした。
 
 journal.window.body.error.hidden.body = 本文はJSONオブジェクトである必要があります
 
-journal.window.body.error.hidden.days.empty = daysには少なくとも1日を指定してください
+journal.window.body.error.hidden.days.empty = daysには1日以上を指定してください
 
 journal.window.body.error.hidden.days.list = daysは日付のリストである必要があります
 
@@ -600,7 +600,7 @@ journal.window.body.strava.heart.average = 心拍数 平均{ $slot1 }{$value}{ $
 
 journal.window.body.strava.heart.maximum = 心拍数 最大{ $slot1 }{$value}{ $slot2 }bpm
 
-journal.window.body.strava.manual = 手入力
+journal.window.body.strava.manual = 手動入力
 
 journal.window.body.strava.moving.hours = 移動時間{ $hours }時間
 
@@ -618,7 +618,7 @@ journal.window.body.strava.workout = ワークアウト
 
 journal.window.body.title.couldn.t.erase.that.workout = そのワークアウトを消去できませんでした
 
-journal.window.body.title.couldn.t.move.that.to.the = ゴミ箱に移動できませんでした
+journal.window.body.title.couldn.t.move.that.to.the = ゴミ箱へ移動できませんでした
 
 journal.window.body.title.couldn.t.recover.that.workout = そのワークアウトを復元できませんでした
 
@@ -626,7 +626,7 @@ journal.window.body.title.delete.this.workout = このワークアウトを削�
 
 journal.window.body.title.erase.this.workout.now = このワークアウトを今すぐ消去しますか？
 
-journal.window.body.title.moved.to.the.trash = ゴミ箱に移動しました
+journal.window.body.title.moved.to.the.trash = ゴミ箱へ移動しました
 
 journal.window.body.title.workout.erased.from.your.journal = ワークアウトをジャーナルから消去しました
 
@@ -656,7 +656,7 @@ journal.window.body.workout.copy.cancel.cancel = キャンセル
 
 journal.window.body.workout.copy.erase.now.erase.now = 今すぐ消去
 
-journal.window.body.workout.copy.move.to.trash.move.to.trash = ゴミ箱に移動
+journal.window.body.workout.copy.move.to.trash.move.to.trash = ゴミ箱へ移動
 
 journal.window.body.workout.copy.open.trash.open.trash = ゴミ箱を開く
 
@@ -770,7 +770,7 @@ journal.window.import.body.label.partly.saved = 一部保存済み
 
 journal.window.import.body.label.saved = 保存済み
 
-journal.window.import.body.label.stopped = 停止
+journal.window.import.body.label.stopped = 停止済み
 
 journal.window.import.body.phase.words.place.sorting.what.it.read = 読み取った内容を整理中
 
@@ -880,11 +880,11 @@ journal.window.import.consent.import.removal.lead.this.erases.the.import.s.own =
 
 journal.window.import.consent.import.removal.lead.this.moves.the.import.s.own = これにより、このインポートの次のものが移動されます:
 
-journal.window.import.consent.import.removal.movetotrash.move.to.trash = ゴミ箱に移動
+journal.window.import.consent.import.removal.movetotrash.move.to.trash = ゴミ箱へ移動
 
 journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.own = これにより、各インポートの区間、残していた元のファイル、インポート履歴の行が消去されます。
 
-journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = これにより、各インポートの区間、残していた元のファイル、インポート履歴の行がゴミ箱に移動されます。
+journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = これにより、各インポートの区間、残していた元のファイル、インポート履歴の行がゴミ箱へ移動されます。
 
 journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = 今すぐジャーナルからなくなり、復元できません。
 
@@ -948,7 +948,7 @@ journal.window.import.consent.removal.never.started.one = このインポート�
 
 journal.window.import.consent.removal.never.started.own.erase = 各インポートが残していた元のファイルと、インポート履歴の行が消去されます。
 
-journal.window.import.consent.removal.never.started.own.move = 各インポートが残していた元のファイルと、インポート履歴の行がゴミ箱に移動されます。
+journal.window.import.consent.removal.never.started.own.move = 各インポートが残していた元のファイルと、インポート履歴の行がゴミ箱へ移動されます。
 
 journal.window.import.consent.removal.storage.total = 合計サイズ: { $storage }
 
@@ -1195,7 +1195,7 @@ journal.window.import.detail.failed.lead.timeout = このインポートは完�
 journal.window.import.detail.heading.timestamp = インポート: { $date } · { $clock_time }
 
 journal.window.import.detail.merge.body.days.hidden = { $quantity ->
-   *[other] エクスポートファイル内で{ $count }日分のからだのデータが非表示だったため、このジャーナルでも非表示になっています。
+   *[other] アーカイブでからだのデータ{ $count }日分が非表示になっていたため、このジャーナルでも非表示になっています。
 }
 
 journal.window.import.detail.merge.clock.hours = { $quantity ->
@@ -1682,7 +1682,7 @@ journal.window.import.import.delete.copy.back.back = 戻る
 
 journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = 取り込んだからだのデータ
 
-journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = 現在、移動または消去の処理中です。1分ほど経ってから再読み込みして確認してください。
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = すでに移動または消去の処理中です。1分後に再読み込みして確認してください。
 
 journal.window.import.import.delete.copy.cancel.cancel = キャンセル
 
@@ -1690,13 +1690,13 @@ journal.window.import.import.delete.copy.delete.delete = 削除
 
 journal.window.import.import.delete.copy.done.done = 完了
 
-journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = まだインポート中のため消去されませんでした。完了してから、もう一度お試しください。
+journal.window.import.import.delete.copy.eraseimporting.this.wasn.t.erased.because.it = まだインポート中のため消去されませんでした。完了したら、もう一度お試しください。
 
 journal.window.import.import.delete.copy.eraseother.this.wasn.t.erased.try.again = 消去されませんでした。もう一度お試しください。
 
 journal.window.import.import.delete.copy.hideday.a.day.you.hide.on.the = からだのデータ画面で非表示にした日は、再インポートまたは再同期をしても非表示のままです。
 
-journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = まだインポート中のため移動されませんでした。完了してから、もう一度お試しください。
+journal.window.import.import.delete.copy.importing.this.wasn.t.moved.because.it = まだインポート中のため移動されませんでした。完了したら、もう一度お試しください。
 
 journal.window.import.import.delete.copy.message.it.may.already.be.back.in = すでにジャーナルに戻っている可能性があります。再読み込みして確認してください。
 
@@ -1752,19 +1752,19 @@ journal.window.import.import.delete.copy.shared.note = このインポートの{
 
 journal.window.import.import.delete.copy.title.couldn.t.erase.those = 消去できませんでした
 
-journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = ゴミ箱に移動できませんでした
+journal.window.import.import.delete.copy.title.couldn.t.move.that.to.the = ゴミ箱へ移動できませんでした
 
-journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = ゴミ箱に移動できませんでした
+journal.window.import.import.delete.copy.title.couldn.t.move.those.to.the = ゴミ箱へ移動できませんでした
 
 journal.window.import.import.delete.copy.title.couldn.t.recover.those = 復元できませんでした
 
-journal.window.import.import.delete.copy.title.moved.to.the.trash = ゴミ箱に移動しました
+journal.window.import.import.delete.copy.title.moved.to.the.trash = ゴミ箱へ移動しました
 
 journal.window.import.import.delete.copy.title.your.journal.didn.t.answer = ジャーナルから応答がありませんでした
 
-journal.window.import.import.delete.copy.waits.erase = 別のインポートまたは削除がまだ実行中のため消去されませんでした。完了してから、もう一度お試しください。
+journal.window.import.import.delete.copy.waits.erase = インポートまたは別の削除がまだ実行中のため消去されませんでした。完了したら、もう一度お試しください。
 
-journal.window.import.import.delete.copy.waits.move = 別のインポートまたは削除がまだ実行中のため移動されませんでした。完了してから、もう一度お試しください。
+journal.window.import.import.delete.copy.waits.move = インポートまたは別の削除がまだ実行中のため移動されませんでした。完了したら、もう一度お試しください。
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = 取り込んだワークアウト
 
@@ -1792,9 +1792,9 @@ journal.window.import.import.view.could.not.read.the.archive.size = コレクシ
 
 journal.window.import.import.view.could.not.read.the.import.size = インポートのサイズを読み取れませんでした
 
-journal.window.import.import.view.import.failed = インポート失敗
+journal.window.import.import.view.import.failed = インポートできませんでした
 
-journal.window.import.import.view.import.status.unavailable = インポートの状態は利用できません
+journal.window.import.import.view.import.status.unavailable = インポートの状態を確認できません
 
 journal.window.import.import.view.import.unconfirmed = インポート未確認
 
@@ -1970,7 +1970,7 @@ journal.window.import.ox.tray.review.heading = 確認待ち
 
 journal.window.import.ox.tray.sending.device = お使いの{ $device }から送信中…
 
-journal.window.import.ox.tray.sending.generic = ジャーナルへ送信中…
+journal.window.import.ox.tray.sending.generic = ジャーナルに送信しています…
 
 journal.window.import.ox.tray.view.import = インポートを表示
 
@@ -2209,7 +2209,7 @@ journal.window.import.removal.receipt.marked = { $quantity ->
 }
 
 journal.window.import.removal.receipt.moved.imports = { $quantity ->
-   *[other] { $import_count }件のインポートをゴミ箱に移動しました
+   *[other] { $import_count }件のインポートをゴミ箱へ移動しました
 }
 
 journal.window.import.removal.receipt.none.erased.note = { $quantity ->
@@ -2244,7 +2244,7 @@ journal.window.import.removal.receipt.partial.erase = { $quantity ->
 
 journal.window.import.removal.receipt.partial.move = { $quantity ->
    *[other] { $completed_quantity ->
-       *[other] { $import_count }件中{ $completed_count }件をゴミ箱に移動しました
+       *[other] { $import_count }件中{ $completed_count }件をゴミ箱へ移動しました
     }
 }
 
@@ -2312,7 +2312,7 @@ journal.window.import.response.error.one.of.those.values.couldn.t = その値の
 
 journal.window.import.response.error.something.changed.so.choose.the.source = 内容が変わったため、ソースをもう一度選んでください。
 
-journal.window.import.response.error.that.action.isn.t.available.in = その操作は現在の状態では利用できません。
+journal.window.import.response.error.that.action.isn.t.available.in = その操作は、現在の状態では利用できません。
 
 journal.window.import.response.error.that.archive.couldn.t.be.previewed = そのコレクションをプレビューできませんでした。
 
@@ -2360,7 +2360,7 @@ journal.window.import.response.error.your.journal.can.t.open.heic = ジャーナ
 
 journal.window.import.response.error.your.journal.couldn.t.finish.that = 削除を完了できませんでした。再読み込みして確認してください。
 
-journal.window.import.response.error.your.journal.couldn.t.move.that = ゴミ箱に移動できなかったため、何も削除されませんでした。
+journal.window.import.response.error.your.journal.couldn.t.move.that = ゴミ箱へ移動できなかったため、何も削除されませんでした。
 
 journal.window.import.response.error.your.journal.s.background.service.isn = ジャーナルのバックグラウンドサービスが実行されていません。開始してから、もう一度お試しください。
 
@@ -2436,7 +2436,7 @@ journal.window.import.response.preview.embedded.body = { $slot1 }のエクスポ
 
 journal.window.import.response.preview.force.day = { $slot1 }{ $slot2 }{ $slot4 }お知らせ: このファイルの日付は{ $fileday }で、以前のインポートでは{ $previous }が使われました。今回の{ $slot3 }インポートでは{ $planned }を使います。既存の区間は移動されません。{ $slot5 }
 
-journal.window.import.response.removal.set.failed = ゴミ箱に移動できませんでした。
+journal.window.import.response.removal.set.failed = ゴミ箱へ移動できませんでした。
 
 journal.window.import.response.removal.set.held = { $reason }。
 
@@ -2626,7 +2626,7 @@ journal.window.import.stage.names.importing.reading.the.import = インポート
 
 journal.window.import.stage.names.imports.copying.prior.imports = 以前のインポートをコピーしています…
 
-journal.window.import.stage.names.indexing.building.search.index = 検索インデックスを作成しています…
+journal.window.import.stage.names.indexing.building.search.index = 検索の索引を構築しています…
 
 journal.window.import.stage.names.initialization.preparing = 準備しています…
 
@@ -2650,11 +2650,11 @@ journal.window.import.status.conflict.already.started = このインポートは
 
 journal.window.import.status.conflict.changed = このインポートは変更されています。ページを更新してから、もう一度お試しください。
 
-journal.window.import.status.error.failed = インポート失敗
+journal.window.import.status.error.failed = インポートできませんでした
 
 journal.window.import.status.error.never.completed = インポートが完了しませんでした
 
-journal.window.import.status.error.unavailable = インポートの状態は利用できません
+journal.window.import.status.error.unavailable = インポートの状態を確認できません
 
 journal.window.import.status.error.unconfirmed = このインポートが完了したことを確認できませんでした。
 
@@ -2690,9 +2690,9 @@ journal.window.import.status.stage.timeout = タイムアウト
 
 journal.window.import.status.stage.unknown = 処理中
 
-journal.window.import.status.status.unavailable = 状態は利用できません
+journal.window.import.status.status.unavailable = 状態を確認できません
 
-journal.window.import.status.stopped = 停止
+journal.window.import.status.stopped = 停止済み
 
 journal.window.import.status.text.any.supported.file = 対応しているすべてのファイル
 
@@ -2732,7 +2732,7 @@ journal.window.import.strings.body.failed.not.brought.in = 取り込めません
 
 journal.window.import.strings.body.partly.saved.partly.saved = 一部保存済み
 
-journal.window.import.strings.body.stopped.stopped = 停止
+journal.window.import.strings.body.stopped.stopped = 停止済み
 
 journal.window.import.strings.check.status.check.status = 状態を確認
 
@@ -2854,7 +2854,7 @@ journal.window.import.strings.starting.starting = 開始しています…
 
 journal.window.import.strings.status.failed.couldn.t.load.the.import.s = インポートの状態を読み込めませんでした。もう一度確認してください。
 
-journal.window.import.strings.status.unavailable.import.status.unavailable = インポートの状態は利用できません
+journal.window.import.strings.status.unavailable.import.status.unavailable = インポートの状態を確認できません
 
 journal.window.import.strings.summary.errors.summary.errors = 要約のエラー
 
@@ -3019,14 +3019,14 @@ journal.window.import.takeoutphotos.stale.heading = この確認リンクはも�
 journal.window.import.takeoutphotos.stalenotice = この確認内容が変更されたため、最新の件数を下に表示しています。
 
 journal.window.import.takeoutphotos.summary.plain = { $quantity ->
-   *[other] ジャーナルが記憶に残る写真{ $display }枚を選びました。
+   *[other] ジャーナルが思い出に残る写真{ $display }枚を選びました。
 }
 
 journal.window.import.takeoutphotos.summary.single = { $quantity ->
-   *[other] ジャーナルが記憶に残る写真{ $display }枚を選びました（{ $date }）。
+   *[other] ジャーナルが思い出に残る写真{ $display }枚を選びました（{ $date }）。
 }
 
-journal.window.import.takeoutphotos.summary.span = ジャーナルが記憶に残る写真{ $display }枚を選びました（{ $earliest }～{ $latest }）。
+journal.window.import.takeoutphotos.summary.span = ジャーナルが思い出に残る写真{ $display }枚を選びました（{ $earliest }～{ $latest }）。
 
 journal.window.import.takeoutphotos.tgznote = TGZアーカイブは、確認後にお使いのコンピューターで2回目のローカル読み取りが必要です。
 
@@ -3228,7 +3228,7 @@ journal.window.import.visible.text.start.import = インポートを開始
 
 journal.window.import.visible.text.starting = 開始中
 
-journal.window.import.visible.text.status.unavailable = 状態は利用できません
+journal.window.import.visible.text.status.unavailable = 状態を確認できません
 
 journal.window.import.visible.text.still.working = まだ処理しています…
 
@@ -3334,7 +3334,7 @@ journal.window.loading.status = 状態を読み込んでいます…
 
 journal.window.loading.support = サポートを読み込んでいます…
 
-journal.window.loading.thinking = 思考の設定を読み込んでいます…
+journal.window.loading.thinking = 思考設定を読み込んでいます…
 
 journal.window.loading.threads = よく出てくる名前と場所を読み込んでいます…
 
@@ -3470,7 +3470,7 @@ journal.window.notifications.open = 開く
 
 journal.window.notifications.open.agents = エージェントを開く
 
-journal.window.notifications.open.backup = バックアップを開く
+journal.window.notifications.open.backup = バックアップ画面を開く
 
 journal.window.notifications.open.device = このデバイスを確認
 

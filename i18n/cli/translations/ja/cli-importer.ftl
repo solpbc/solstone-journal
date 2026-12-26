@@ -193,7 +193,7 @@ journal.cli.doctor.backup.history.success.undated = 最後に成功したコピ�
 
 journal.cli.doctor.backup.history.unknown = 最後に成功したコピーは不明
 
-journal.cli.doctor.backup.invalid.history = バックアップはオン; 保存されているステータスは利用できません; { $history }
+journal.cli.doctor.backup.invalid.history = バックアップはオン; 保存されているステータスを確認できません; { $history }
 
 journal.cli.doctor.backup.paused.history = バックアップは所有者が一時停止中 ({ $date }から); { $history }
 
@@ -201,11 +201,11 @@ journal.cli.doctor.backup.see.status = エラーを確認するには`{ $command
 
 journal.cli.doctor.backup.snapshot.unknown = 不明
 
-journal.cli.doctor.backup.status.invalid.pause = バックアップのステータスは利用できません: 一時停止の設定が無効です
+journal.cli.doctor.backup.status.invalid.pause = バックアップのステータスを確認できません: 一時停止の設定が無効です
 
-journal.cli.doctor.backup.status.invalid.settings = バックアップのステータスは利用できません: バックアップの設定が無効です
+journal.cli.doctor.backup.status.invalid.settings = バックアップのステータスを確認できません: バックアップの設定が無効です
 
-journal.cli.doctor.backup.status.invalid.switch = バックアップのステータスは利用できません: オン/オフの設定が無効です
+journal.cli.doctor.backup.status.invalid.switch = バックアップのステータスを確認できません: オン/オフの設定が無効です
 
 journal.cli.doctor.backup.status.no.attempt = バックアップはオン; 試行の履歴はありません
 
@@ -213,9 +213,9 @@ journal.cli.doctor.backup.status.off = バックアップはオフ
 
 journal.cli.doctor.backup.status.taken.over = バックアップはオフ; ジャーナルの別のコピーが暗号化バックアップを引き継ぎました
 
-journal.cli.doctor.backup.status.unavailable.journal = バックアップのステータスは利用できません: ジャーナルを読み取れません
+journal.cli.doctor.backup.status.unavailable.journal = バックアップのステータスを確認できません: ジャーナルを読み取れません
 
-journal.cli.doctor.backup.status.unavailable.settings = バックアップのステータスは利用できません: 設定を読み取れません
+journal.cli.doctor.backup.status.unavailable.settings = バックアップのステータスを確認できません: 設定を読み取れません
 
 journal.cli.doctor.backup.status.unconfigured = バックアップは未設定
 
@@ -225,7 +225,7 @@ journal.cli.doctor.brain.no.component = なし
 
 journal.cli.doctor.brain.report = { $headline }; { $state_key }={ $state }; { $reason_key }={ $reason }; { $component_key }={ $component }; { $age_key }={ $age }
 
-journal.cli.doctor.brain.unknown = 不明: 頭脳の状態は利用できません
+journal.cli.doctor.brain.unknown = 不明: 頭脳の状態を確認できません
 
 journal.cli.doctor.brain.unknown.reason = 不明: { $reason }
 
@@ -237,7 +237,7 @@ journal.cli.doctor.capture.health.inspect = 各デバイスを調べるには{ $
 
 journal.cli.doctor.capture.health.no.senders = { $rollup }; { $brand }アプリはまだジャーナルに何も追加していません
 
-journal.cli.doctor.capture.health.quiet = { $rollup }; 拒否されたアップロードはありません; 最終配信日時はデバイスページで確認してください
+journal.cli.doctor.capture.health.quiet = { $rollup }; 拒否されたアップロードはありません; 最後の受け渡し日時はデバイスページで確認してください
 
 journal.cli.doctor.capture.health.registry.unavailable = { $rollup }; デバイス一覧は利用できません
 
@@ -269,7 +269,7 @@ journal.cli.doctor.client.delivery.stall.list.unavailable = デバイス一覧�
 
 journal.cli.doctor.client.delivery.stall.no.senders = { $brand }アプリはまだジャーナルに何も追加していません
 
-journal.cli.doctor.client.delivery.stall.quiet = 拒否されたアップロードはありません; 最終配信日時はデバイスページで確認してください
+journal.cli.doctor.client.delivery.stall.quiet = 拒否されたアップロードはありません; 最後の受け渡し日時はデバイスページで確認してください
 
 journal.cli.doctor.client.ingest.health.healthy = 取り込み処理に失敗しているデバイスはありません
 
@@ -701,7 +701,7 @@ journal.cli.doctor.progress.hash = { $seconds }秒 { $member }を検証中: { $t
 
 journal.cli.doctor.search.log.finished = 最後に完了した検索チェックを読み取れませんでした: { $error }
 
-journal.cli.doctor.search.log.unavailable = 検索の索引のステータスは利用できません: { $error }
+journal.cli.doctor.search.log.unavailable = 検索の索引のステータスを確認できません: { $error }
 
 journal.cli.doctor.search.log.work = 検索の処理リストを読み取れませんでした: { $error }
 
@@ -943,7 +943,7 @@ journal.cli.doctor.task.pace.healthy = タスクは順調に進んでいます
 
 journal.cli.doctor.task.pace.retry.wait = 思考に何度か失敗しました。再試行まで数分待っています。
 
-journal.cli.doctor.task.pace.status.unavailable = スーパーバイザーのステータスは利用できません
+journal.cli.doctor.task.pace.status.unavailable = スーパーバイザーのステータスを確認できません
 
 journal.cli.doctor.task.queue.holds.absent = 実行中または保留中のタスクパーティションレコードはありません
 
@@ -1167,7 +1167,7 @@ journal.cli.importer.blog.current.mood = 記載されていた気分: { $value }
 
 journal.cli.importer.blog.current.music = 音楽: { $value }
 
-journal.cli.importer.blog.description = 以前のブログの投稿とコメントをジャーナルに取り込みます
+journal.cli.importer.blog.description = 以前のブログから投稿とコメントをジャーナルに取り込みます
 
 journal.cli.importer.blog.dreamwidth = Dreamwidth
 
@@ -1261,7 +1261,7 @@ journal.cli.importer.body.facet.ask.existing = ワークアウト、睡眠、そ
 
 journal.cli.importer.body.facet.ask.make.body = ワークアウト、睡眠、そのほかのからだのデータ用に"からだのデータ"分野を作成しますか？
 
-journal.cli.importer.body.facet.ask.unmute = からだのデータの分野は一時停止中です。ワークアウト、睡眠、そのほかのからだのデータのために再びオンにしますか？
+journal.cli.importer.body.facet.ask.unmute = からだのデータの分野は一時停止中です。ワークアウト、睡眠、そのほかのからだのデータのためにオンに戻しますか？
 
 journal.cli.importer.body.facet.moves.body = { $quantity ->
    *[other] はいと答えると、すでにアクティビティ画面に表示されている項目が最大{ $count }件、{ $from }から移動することがあります。
@@ -1271,9 +1271,9 @@ journal.cli.importer.body.facet.moves.strava = { $quantity ->
    *[other] はいと答えると、すでに分類されているワークアウト{ $count }件が{ $from }から移動します。
 }
 
-journal.cli.importer.body.facet.no.means.body = いいえと答えると、新しいワークアウトや睡眠はアクティビティ画面に表示されず、一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
+journal.cli.importer.body.facet.no.means.body = いいえと答えると、新しいワークアウトと睡眠はアクティビティ画面に一覧表示されず、一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
 
-journal.cli.importer.body.facet.no.means.strava = いいえと答えると、新しいワークアウトはアクティビティ画面に表示されず、そこから人やモノが抽出されず、一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
+journal.cli.importer.body.facet.no.means.strava = いいえと答えると、新しいワークアウトはアクティビティ画面に一覧表示されず、そこから人やものは追加されません。一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
 
 journal.cli.importer.body.facet.prompt.yn = { $question } [y/n]
 
@@ -1290,10 +1290,10 @@ journal.cli.importer.body.oura.window.conflict = --window-daysか日付のどち
 journal.cli.importer.body.oura.window.zero = --window-daysには1日以上が必要です。何も読み取られませんでした。
 
 journal.cli.importer.body.zones.hours = { $quantity ->
-   *[other] { $source }の{ $count }時間分のデータが誤った時刻で表示される可能性があります: このジャーナルが{ $source }用に保持しているタイムゾーンとは別のタイムゾーンで保存されていました。
+   *[other] { $source }の{ $count }時間分は、正しい時刻に表示されない可能性があります。このジャーナルが{ $source }用に保持しているものとは異なるタイムゾーンで保存されていました。
 }
 
-journal.cli.importer.body.zones.under.hour = { $source }の1時間未満のデータが誤った時刻で表示される可能性があります: このジャーナルが{ $source }用に保持しているタイムゾーンとは別のタイムゾーンで保存されていました。
+journal.cli.importer.body.zones.under.hour = { $source }の1時間未満の分は、正しい時刻に表示されない可能性があります。このジャーナルが{ $source }用に保持しているものとは異なるタイムゾーンで保存されていました。
 
 journal.cli.importer.connect.available = 接続可能なサービス: oura, plaud
 
@@ -1803,7 +1803,7 @@ journal.cli.importer.linkedin.comment = LinkedInのコメント
 
 journal.cli.importer.linkedin.companyfollow = LinkedInの企業フォロー
 
-journal.cli.importer.linkedin.connectedwith = LinkedInで{ $value }とつながっています
+journal.cli.importer.linkedin.connectedwith = LinkedInで{ $value }とつながりました
 
 journal.cli.importer.linkedin.connections = 新しいLinkedInのつながり: { $value }
 
@@ -1833,7 +1833,7 @@ journal.cli.importer.linkedin.jobsfound = 応募または保存した求人 (除
 
 journal.cli.importer.linkedin.left = このエクスポート内の開かなかったそのほかのファイル: { $value }
 
-journal.cli.importer.linkedin.listedthen = LinkedInの掲載内容 ({ $day }時点): { $value }
+journal.cli.importer.linkedin.listedthen = { $day }時点のLinkedInの情報: { $value }
 
 journal.cli.importer.linkedin.matched = つながりと氏名が同じジャーナル内の人: { $value }。この結果はジャーナル内の人の変更に応じて変わります。
 
@@ -2055,7 +2055,7 @@ journal.cli.importer.plaud.failure.download = ダウンロードに失敗しま�
 
 journal.cli.importer.plaud.failure.manifest = インポートの照合に失敗しました
 
-journal.cli.importer.plaud.failure.pipeline = インポートに失敗しました
+journal.cli.importer.plaud.failure.pipeline = インポートできませんでした
 
 journal.cli.importer.plaud.failure.temporary.url = ダウンロードURLの取得に失敗しました
 
@@ -2669,7 +2669,7 @@ journal.cli.speakers.backfill.error.not.found = 未処理分処理の操作が�
 
 journal.cli.speakers.backfill.error.scan = 未処理分処理のスキャンに失敗しました: { $error }
 
-journal.cli.speakers.owner.voice.error.identity.invalid = 構成された所有者のアイデンティティは受け入れられていません
+journal.cli.speakers.owner.voice.error.identity.invalid = 設定された所有者のアイデンティティは受け入れられていません
 
 journal.cli.speakers.owner.voice.error.no.candidate = 利用できる候補がありません
 
@@ -2701,7 +2701,7 @@ journal.cli.speakers.pool.refusal.pool.write.failed.kept = 声の一覧の遅れ
 
 journal.cli.speakers.pool.refusal.progress.invalid = 声の一覧の遅れを取り戻す処理を拒否しました: 進行状況ファイルが無効です; ジャーナルからawareness/speaker_candidates_backfill.jsonを削除すると、安全に最初からやり直せます
 
-journal.cli.speakers.pool.refusal.progress.unreadable = 声の一覧の遅れを取り戻す処理を拒否しました: 進行状況ファイルを読み取れませんでした; ジャーナルのawarenessフォルダが読み取れるか確認してください
+journal.cli.speakers.pool.refusal.progress.unreadable = 声の一覧の遅れを取り戻す処理を拒否しました: 進行状況ファイルを読み取れませんでした; ジャーナルのawarenessフォルダが読み取れることを確認してください
 
 journal.cli.speakers.pool.refusal.progress.write.failed = 声の一覧の遅れを取り戻す処理を拒否しました: 進行状況ファイルを書き込めませんでした
 
@@ -2723,7 +2723,7 @@ journal.cli.think.activity.muted.blocked = 対象の分野は一時停止中で�
 
 journal.cli.think.activity.muted.retry = 対象の分野は一時停止中です。未完了のアクティビティ処理を再開するには、一時停止を解除してください。
 
-journal.cli.think.activity.owner.field.held = アクティビティの出力は所有者が保持しています
+journal.cli.think.activity.owner.field.held = アクティビティの出力は所有元が保持しています
 
 journal.cli.think.activity.pending = アクティビティの再試行待ち
 

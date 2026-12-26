@@ -438,13 +438,13 @@ journal.cli.install.coreml.catalog.mismatch = parakeet { $coreml }のカタロ�
 
 journal.cli.install.coreml.platform = parakeet { $coreml }は{ $host }のみ対応しています ({ $os_name }/{ $arch }は非対応)
 
-journal.cli.install.coreml.publication.lock = 公開ロックの取得に失敗しました: { $error }
+journal.cli.install.coreml.publication.lock = 反映ロックの取得に失敗しました: { $error }
 
 journal.cli.install.coreml.publish.restore = { $error }。復元に失敗しました: { $restore }
 
 journal.cli.install.coreml.sentinel.not.ready = parakeet { $coreml }のセンチネルの準備ができていません: { $path }。次のコマンドでインストールしてください: { $install_command }
 
-journal.cli.install.coreml.sentinel.removed = 既存のセンチネルが公開前に削除されました
+journal.cli.install.coreml.sentinel.removed = 既存のセンチネルが反映前に削除されました
 
 journal.cli.install.cuda.integrity = cudaランタイムの整合性エラー
 
@@ -1022,9 +1022,9 @@ journal.cli.journal.archive.import.segment.symlink = 区間内のシンボリッ
 
 journal.cli.journal.archive.import.space = { $path }の空き容量が不足しています: 利用可能{ $available }、必要{ $required }
 
-journal.cli.journal.archive.import.stage = { $path }で準備用ファイルの書き込みに失敗しました: { $detail }
+journal.cli.journal.archive.import.stage = { $path }で一時保存用ファイルの書き込みに失敗しました: { $detail }
 
-journal.cli.journal.archive.import.stage.changed = アーカイブの準備用親ディレクトリが変更されました
+journal.cli.journal.archive.import.stage.changed = アーカイブの一時保存用の親ディレクトリが変更されました
 
 journal.cli.journal.archive.import.stopped = インポートが停止しました
 
@@ -1087,11 +1087,11 @@ journal.cli.journal.archive.negative.size = 通常のファイルのサイズが
 journal.cli.journal.archive.offload.degraded = 警告: メディアのバックアップへの移動に関する記録全体を読み取れませんでした。古い録音の一部はバックアップにのみあり、この{ $token_zip }に含まれていない可能性があります。バックアップを残し、このジャーナルの使用をやめる前に、サポートにお問い合わせください。
 
 journal.cli.journal.archive.offload.note = { $days ->
-   *[other] 注: { $days }日分 ({ $size })の古い録音はバックアップへ移動済みのため、この{ $token_zip }には含まれません。確認または復元するには、ジャーナルでバックアップを開いてください。
+   *[other] 注: { $days }日分 ({ $size })の古い録音はバックアップへ移動済みのため、この{ $token_zip }には含まれません。確認または復元するには、ジャーナルでバックアップ画面を開いてください。
 }
 
 journal.cli.journal.archive.omitted.media = { $files ->
-   *[other] 処理済みの音声と動画{ $size } ({ $files }個のファイル)を含めませんでした
+   *[other] 処理済みの音声と動画{ $size } ({ $files }個のファイル)を除外しました
 }
 
 journal.cli.journal.archive.out.required = { $out_flag }には{ $token_path }が必要です
@@ -1374,7 +1374,7 @@ journal.cli.journal.facet.doctor.history.failed = 操作ログのスキャンに
 
 journal.cli.journal.facet.doctor.history.merged = { $name }は{ $destination }に統合されました
 
-journal.cli.journal.facet.doctor.history.recorded = 操作ログから、使われていない分野の名前を残しました:
+journal.cli.journal.facet.doctor.history.recorded = 操作ログから、使われなくなった分野の名前を残しました:
 
 journal.cli.journal.facet.doctor.history.renamed = { $name }は{ $destination }に名前変更されました
 
@@ -1382,7 +1382,7 @@ journal.cli.journal.facet.doctor.history.reused = これらの分野は以前に
 
 journal.cli.journal.facet.doctor.history.unknown = 操作ログに次の名前がありますが、どこへ移動したかは残っていません: { $names }。資料がまだその名前を使っている場合は、{ $retire_arguments }または{ $deleted_flag }で残してください。
 
-journal.cli.journal.facet.doctor.history.unrecorded = 操作ログ上では使われていないものの、残っていない分野の名前 (残すには{ $fix_flag }付きで実行):
+journal.cli.journal.facet.doctor.history.unrecorded = 操作ログ上では使われなくなったものの、残っていない分野の名前 (残すには{ $fix_flag }付きで実行):
 
 journal.cli.journal.facet.doctor.leftovers.failed = 統合後に残ったフォルダを読み取れませんでした: { $error }
 
@@ -1448,7 +1448,7 @@ journal.cli.journal.facet.doctor.orphans.count = { $count ->
 
 journal.cli.journal.facet.doctor.orphans.heading = 未登録の分野:
 
-journal.cli.journal.facet.doctor.orphans.held = 操作ログ上これらの分野名は使われていないため、フォルダは登録されていません。残すには{ $fix_flag }付きで実行してください: { $folders }
+journal.cli.journal.facet.doctor.orphans.held = 操作ログ上これらの分野名は使われなくなっているため、フォルダは登録されていません。残すには{ $fix_flag }付きで実行してください: { $folders }
 
 journal.cli.journal.facet.doctor.orphans.none = 未登録の分野は見つかりませんでした。
 
@@ -1462,13 +1462,13 @@ journal.cli.journal.facet.doctor.references.command = 再び到達できるよ�
 
 journal.cli.journal.facet.doctor.references.failed = 参照スキャンに失敗しました: { $error }
 
-journal.cli.journal.facet.doctor.references.missing = 次の分野は存在せず、使われていない名前としても残っていませんが、区間から参照されています。選択した分野に制限されたエージェントはこの資料を見られませんが、それ以外は見られます:
+journal.cli.journal.facet.doctor.references.missing = 次の分野は存在せず、使われなくなった名前としても残っていませんが、区間から参照されています。選択した分野に制限されたエージェントはこの資料を見られませんが、それ以外は見られます:
 
 journal.cli.journal.facet.doctor.registered.none = 登録された未登録の分野はありません。
 
 journal.cli.journal.facet.doctor.registration.failed = { $slug }を登録しましたが、その項目を書き込めませんでした: { $error }
 
-journal.cli.journal.facet.doctor.repair.failed = 使われていない分野名を修復できませんでした: { $error }
+journal.cli.journal.facet.doctor.repair.failed = 使われなくなった分野名を修復できませんでした: { $error }
 
 journal.cli.journal.facet.doctor.repaired.count = { $repaired ->
    *[other] 未登録の分野を{ $repaired }個修復しました。検索の索引を更新中です。
@@ -1588,7 +1588,7 @@ journal.cli.journal.facet.merge.destination.absent = "{ $destination }"は分野
 
 journal.cli.journal.facet.merge.destination.id = "{ $destination }"にはまだ固定IDがありません。先に"{ $backfill_command }"を実行してください
 
-journal.cli.journal.facet.merge.destination.retired = "{ $destination }"は使われていない分野名として残っています。詳細は"{ $doctor_command }"を実行してください
+journal.cli.journal.facet.merge.destination.retired = "{ $destination }"は使われなくなった分野名として残っています。詳細は"{ $doctor_command }"を実行してください
 
 journal.cli.journal.facet.merge.detections.failed = 検出結果は順番待ちに入りませんでした
 
@@ -1624,9 +1624,9 @@ journal.cli.journal.facet.merge.source.absent = "{ $source }"は分野ではあ�
 
 journal.cli.journal.facet.merge.source.declared = "{ $source }"は宣言済みの分野であり、未登録のフォルダではありません
 
-journal.cli.journal.facet.merge.source.only = "{ $source }"は一時停止中でない唯一の分野であり、ジャーナルには少なくとも1個必要です。先に"{ $destination }"の一時停止を解除してください
+journal.cli.journal.facet.merge.source.only = "{ $source }"は一時停止中でない唯一の分野であり、ジャーナルには1個以上必要です。先に"{ $destination }"の一時停止を解除してください
 
-journal.cli.journal.facet.merge.source.retired = "{ $source }"は使われていない分野名です
+journal.cli.journal.facet.merge.source.retired = "{ $source }"は使われなくなった分野名です
 
 journal.cli.journal.facet.merge.trash.failed = 統合は完了しましたが、置き換えたファイルをゴミ箱へ移動できませんでした: { $error }。ファイルは残っており、"{ $repair_command }"でゴミ箱へ移動します
 
@@ -1666,7 +1666,7 @@ journal.cli.journal.facet.record.malformed.observation = { $source }の{ $line }
 
 journal.cli.journal.facet.record.marker.invalid = 分野のエンティティ関連付け修復完了マーカーが空か、形式が正しくありません: { $path }
 
-journal.cli.journal.facet.record.minimum = 分野"{ $facet }"はオンになっている唯一の分野です。ジャーナルには少なくとも1個必要です
+journal.cli.journal.facet.record.minimum = 分野"{ $facet }"はオンになっている唯一の分野です。ジャーナルには1個以上必要です
 
 journal.cli.journal.facet.record.missing.names = { $names_field }オブジェクトがありません
 
@@ -1688,7 +1688,7 @@ journal.cli.journal.facet.record.reason.relation = 空ではない文字列のco
 
 journal.cli.journal.facet.record.reason.retired = 無効な{ $retired_field }フィールドです
 
-journal.cli.journal.facet.record.retired.conflict = 分野名"{ $name }"は別の結果で使われていない名前としてすでに残っています
+journal.cli.journal.facet.record.retired.conflict = 分野名"{ $name }"は別の結果で使われなくなった名前としてすでに残っています
 
 journal.cli.journal.facet.record.retired.damaged = { $retired_path }を読み取れませんでした ({ $detail })。"{ $repair_command }"を実行してください
 
@@ -1714,15 +1714,15 @@ journal.cli.journal.facet.transaction.rollback = トランザクションに失�
 
 journal.cli.journal.facet.transaction.rollback.failed = トランザクションに失敗し ({ $primary })、ロールバックにも失敗しました ({ $rollback_error })
 
-journal.cli.journal.facet.trash.absent = それはもうゴミ箱にありません
+journal.cli.journal.facet.trash.absent = もうゴミ箱にはありません
 
-journal.cli.journal.facet.trash.busy = それはすでに復元中または消去中です
+journal.cli.journal.facet.trash.busy = すでに復元または消去の処理中です
 
 journal.cli.journal.facet.trash.io = ゴミ箱を変更できませんでした: { $error }
 
 journal.cli.journal.facet.trash.missing = ジャーナルに該当する{ $item }はありません
 
-journal.cli.journal.facet.trash.unfinished = ゴミ箱に入っています。片付けは後で完了します
+journal.cli.journal.facet.trash.unfinished = ゴミ箱に入っています。片付けはあとで完了します
 
 journal.cli.journal.facet.trash.unknown = このビルドでは復元できません
 
@@ -2284,7 +2284,7 @@ journal.cli.journal.init.name.error.invalid = 名前はプレーンテキスト�
 
 journal.cli.journal.init.name.error.path = ファイルパスではなく名前を入力してください。
 
-journal.cli.journal.init.name.error.placeholder = 一般的なラベルではなく、普段の呼び名を入力してください。ジャーナルでほかの人と区別するために使います。
+journal.cli.journal.init.name.error.placeholder = 一般的なラベルではなく、ふだん呼ばれている名前を入力してください。ジャーナルがほかの人と区別するために使います。
 
 journal.cli.journal.init.name.error.required = ジャーナルで使う名前を入力してください。
 
@@ -2396,7 +2396,7 @@ journal.cli.journal.notify.help = usage: { $syntax }{ $line_break }{ $syntax_con
 
 journal.cli.journal.notify.sent = 通知を送信しました
 
-journal.cli.journal.notify.utf8 = ネイティブのジャーナル通知に失敗しました: 所有者の引数が有効なUTF-8ではありません
+journal.cli.journal.notify.utf8 = ネイティブのジャーナル通知に失敗しました: 所有元の引数が有効なUTF-8ではありません
 
 journal.cli.journal.process.admission = ジャーナルのプロセスの受け入れ判定に失敗しました: { $detail }
 
@@ -2468,7 +2468,7 @@ journal.cli.journal.root.inspect = ネイティブのジャーナルのプロジ
 
 journal.cli.journal.root.package = ネイティブのジャーナルのプロジェクトルート解決に失敗しました: { $path }からGitのチェックアウトまたはインストール済みの{ $product }パッケージを見つけられませんでした
 
-journal.cli.oauth.callback.failure = サインインが完了しませんでした。ジャーナルに戻ってもう一度お試しください
+journal.cli.oauth.callback.failure = サインインが完了しませんでした。ジャーナルに戻って、もう一度お試しください
 
 journal.cli.oauth.callback.success = サインインしました。このタブを閉じてジャーナルに戻れます
 
@@ -2476,7 +2476,7 @@ journal.cli.oauth.oura.callback.allowed = Ouraで許可しました。このタ�
 
 journal.cli.oauth.oura.callback.declined = Ouraは接続されませんでした。このタブを閉じられます。
 
-journal.cli.oauth.oura.callback.rejected = Ouraの承認が拒否されました。
+journal.cli.oauth.oura.callback.rejected = Ouraの認可が拒否されました。
 
 journal.cli.path.create = ジャーナルのディレクトリを作成できませんでした ({ $source }): { $path }: { $error }
 
@@ -2580,9 +2580,9 @@ journal.cli.stats.help = usage: { $syntax }{ $line_break }{ $line_break }{ $bran
 
 journal.cli.stats.overrides = 統計の検証に失敗しました: { $path }から処理モジュールの個別設定を読み取れませんでした
 
-journal.cli.stats.publication.durable = 公開済みですが、永続化できたか不明です: { $source }
+journal.cli.stats.publication.durable = 反映済みですが、永続化できたか不明です: { $source }
 
-journal.cli.stats.publication.observed = 公開済みですが、反映を確認できたか不明です: { $source }
+journal.cli.stats.publication.observed = 反映済みですが、結果を確認できたか不明です: { $source }
 
 journal.cli.stats.roots = journal-statsに失敗しました: { $error }
 
@@ -2626,7 +2626,7 @@ journal.cli.transcribe.batch.failed = 文字起こし処理: { $failed }件失�
 
 journal.cli.transcribe.claim.input.cancelled = 処理入力の検証がキャンセルされました
 
-journal.cli.transcribe.claim.input.changed.commit = 公開前に処理入力が変更されました
+journal.cli.transcribe.claim.input.changed.commit = 反映前に処理入力が変更されました
 
 journal.cli.transcribe.claim.input.changed.open = 開いている途中で処理入力が変更されました
 
@@ -2736,7 +2736,7 @@ journal.cli.transcribe.error.backend.memory = 利用可能な{ $code_stt }エン
 
 journal.cli.transcribe.error.backend.platform = { $code_stt }エンジンはこのホストのプラットフォームでは利用できません: { $backend }
 
-journal.cli.transcribe.error.cancelled = 公開前に組み込みの文字起こし処理がキャンセルされました
+journal.cli.transcribe.error.cancelled = 反映前に組み込みの文字起こし処理がキャンセルされました
 
 journal.cli.transcribe.error.claim = { $path }の文字起こし処理の所有権を取得できませんでした: { $detail }
 
@@ -2822,7 +2822,7 @@ journal.cli.transcribe.error.coreml.parakeet.helper.timed.out = { $code_parakeet
 
 journal.cli.transcribe.error.coreml.parakeet.helper.timed.out.after.seconds.s = { $code_parakeet }ヘルパーが{ $seconds }秒後にタイムアウトしました
 
-journal.cli.transcribe.error.coreml.publication.busy = { $code_parakeet } { $code_coreml }の公開ロックは使用中です
+journal.cli.transcribe.error.coreml.publication.busy = { $code_parakeet } { $code_coreml }の反映ロックは使用中です
 
 journal.cli.transcribe.error.coreml.token.timing.must.be.an.object = トークン時刻はオブジェクトである必要があります
 
@@ -3020,7 +3020,7 @@ journal.cli.transcribe.error.writer.byte.count.does.not.match.shape = { $code_by
 
 journal.cli.transcribe.error.writer.byte.count.is.too.large = { $code_byte_count }が大きすぎます
 
-journal.cli.transcribe.error.writer.cancelled = 受け入れ判定前に文字起こしの公開がキャンセルされました
+journal.cli.transcribe.error.writer.cancelled = 受け入れ判定前に文字起こしの反映がキャンセルされました
 
 journal.cli.transcribe.error.writer.destination = 保存先はすでに存在します: { $path }
 

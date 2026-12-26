@@ -238,7 +238,7 @@ journal.mac.location.same.mark.template = どちらもしるしが同じなの�
 
 journal.mac.location.shared.hosted.template = { $path }のジャーナルは、{ $company }が運営するこの暗号化バックアップを共有しており、利用できるジャーナルは1つだけです。このジャーナルのバックアップが停止した場合は、バックアップ画面で再びオンにしてください。
 
-journal.mac.location.show.in.finder = Finderで表示
+journal.mac.location.show.in.finder = Finderに表示
 
 journal.mac.location.start.new.journal = 新しいジャーナルを開始
 
@@ -358,7 +358,7 @@ journal.mac.settings.view.journal.updates = ジャーナルのアップデート
 
 journal.mac.settings.your.journal.at.a.glance = ジャーナルの概要
 
-journal.mac.settings.your.journal.mark.not.read.yet = ジャーナル（しるしはまだ読み取っていません）
+journal.mac.settings.your.journal.mark.not.read.yet = ジャーナル、しるしはまだ読み取っていません
 
 journal.mac.setup.adopt.failed = このジャーナルを開けませんでした
 
@@ -426,7 +426,7 @@ journal.mac.setup.name.label = 名前
 
 journal.mac.setup.name.location.title = このmacにジャーナルを作成
 
-journal.mac.setup.name.placeholder = 名、または普段使っている呼び名
+journal.mac.setup.name.placeholder = 名、またはふだん呼ばれている名前
 
 journal.mac.setup.on.this.mac = このmac上
 

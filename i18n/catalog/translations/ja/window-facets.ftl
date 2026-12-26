@@ -582,7 +582,7 @@ journal.window.facets.activities.copy.empty.facet.show.all = すべての分野�
 
 journal.window.facets.activities.copy.empty.today.heading = 今日はまだありません
 
-journal.window.facets.activities.copy.evidence.open = 記憶で開く ›
+journal.window.facets.activities.copy.evidence.open = 記憶画面で開く ›
 
 journal.window.facets.activities.copy.evidence.open.narrow = 開く ›
 
@@ -620,7 +620,7 @@ journal.window.facets.activities.copy.load.error = アクティビティを読�
 
 journal.window.facets.activities.copy.loading = アクティビティを読み込んでいます…
 
-journal.window.facets.activities.copy.now = 現在
+journal.window.facets.activities.copy.now = 今
 
 journal.window.facets.activities.copy.people.loading = ジャーナル内の人を読み込んでいます…
 
@@ -742,7 +742,7 @@ journal.window.facets.activities.history.undo.receipt.body = 編集を取り消�
 
 journal.window.facets.activities.history.undo.subline = 重なっているアクティビティも元に戻します。
 
-journal.window.facets.activities.line.correction.help = この回答はチェックを入れた行に適用され、声には適用されません。ジャーナルに声を教えたり、登録済みの声を整理したりするには、{ $speakers_start }話者ページ{ $speakers_end }へ進んでください。
+journal.window.facets.activities.line.correction.help = この回答はチェックを入れた行に適用され、声には適用されません。ジャーナルに声を教えたり、知っている声を整理したりするには、{ $speakers_start }話者ページ{ $speakers_end }へ進んでください。
 
 journal.window.facets.activities.line.drawer.count = { $quantity ->
    *[other] { $count }行
@@ -854,9 +854,9 @@ journal.window.facets.activities.media.show.fewer = 表示を減らす
 
 journal.window.facets.activities.media.time.unknown = 日付なし
 
-journal.window.facets.activities.media.viewer.label.photo = 写真ビューア
+journal.window.facets.activities.media.viewer.label.photo = 写真ビューアー
 
-journal.window.facets.activities.media.viewer.label.screenshot = スクリーンショットビューア
+journal.window.facets.activities.media.viewer.label.screenshot = スクリーンショットビューアー
 
 journal.window.facets.activities.months.short.apr = 4月
 
@@ -898,7 +898,7 @@ journal.window.facets.activities.response.detail.previous.answer.unreadable = �
 
 journal.window.facets.activities.response.detail.segment.outside.activity = { $segment_path }はこのアクティビティの区間ではありません
 
-journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = アクティビティが処理中のため、今は更新できませんでした。少し待ってからもう一度お試しください。
+journal.window.facets.activities.response.error.detail.activities.couldn.t.be.updated.right = 現在、アクティビティは処理中のため更新できません。少し待ってからもう一度お試しください。
 
 journal.window.facets.activities.response.error.detail.day.must.not.be.after.today = 日付は今日より後にできません
 
@@ -934,7 +934,7 @@ journal.window.facets.activities.response.error.detail.speaker.is.kind.owner.kin
 
 journal.window.facets.activities.response.error.detail.title.must.not.be.empty = タイトルを空にすることはできません
 
-journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = アクティビティが処理中のため、今は更新できませんでした。少し待ってからもう一度お試しください。
+journal.window.facets.activities.response.error.message.activities.couldn.t.be.updated.right = 現在、アクティビティは処理中のため更新できません。少し待ってからもう一度お試しください。
 
 journal.window.facets.activities.response.error.message.only.you.can.remove.a.correction = 修正を取り消せるのは自分だけです。
 
@@ -1058,7 +1058,7 @@ journal.window.facets.activities.window.explanation.tell.your.journal.in.your.ow
 
 journal.window.facets.activities.window.explanation.that.changed.since.it.was.shown = 表示後に内容が変わりました。現在の状態はこちらです。
 
-journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = その人は選べません。別の人か、知らない人を選んでください。
+journal.window.facets.activities.window.explanation.that.person.can.t.be.chosen = その人は選べません。ほかの人か、知らない人を選んでください。
 
 journal.window.facets.activities.window.explanation.the.journal.adds.activities.as.it = ジャーナルは、共有された内容を処理しながらアクティビティを追加します。
 
@@ -1202,7 +1202,7 @@ journal.window.facets.curation.pair.confirm.cancel = 別々のままにする
 
 journal.window.facets.curation.pair.confirm.title = これら2つの声をまとめますか？
 
-journal.window.facets.curation.pair.listen = 聴く
+journal.window.facets.curation.pair.listen = 聞く
 
 journal.window.facets.curation.pair.more = ほかの録音と詳細
 
@@ -1446,13 +1446,13 @@ journal.window.facets.curation.suggestions.basis.agent.owner.said = { $agent_nam
 
 journal.window.facets.curation.suggestions.cancel = キャンセル
 
-journal.window.facets.curation.suggestions.dismiss = 閉じる
+journal.window.facets.curation.suggestions.dismiss = 無視
 
 journal.window.facets.curation.suggestions.earlier.accepted = 承認済み
 
 journal.window.facets.curation.suggestions.earlier.agent = 以前のエージェント
 
-journal.window.facets.curation.suggestions.earlier.dismissed = 閉じました
+journal.window.facets.curation.suggestions.earlier.dismissed = 無視しました
 
 journal.window.facets.curation.suggestions.earlier.in.duplicates = 重複候補内にあります
 
@@ -1536,7 +1536,7 @@ journal.window.facets.curation.suggestions.receipt.accepted.rename = { $agent_na
 
 journal.window.facets.curation.suggestions.receipt.accepted.simple = { $agent_name }の提案を承認しました。
 
-journal.window.facets.curation.suggestions.receipt.dismissed.agent = 閉じました。{ $agent_name }がこれを再び提案した場合、すでに断ったことが{ $agent_name }に伝えられます。
+journal.window.facets.curation.suggestions.receipt.dismissed.agent = 無視しました。{ $agent_name }がこれを再び提案した場合、すでに断ったことが{ $agent_name }に伝えられます。
 
 journal.window.facets.curation.suggestions.receipt.undone.alias = 元に戻しました。{ $new_name }はもう{ $former_name }の別名ではありません。
 
@@ -1670,7 +1670,7 @@ journal.window.facets.experiences.action.open.in.activities = アクティビテ
 
 journal.window.facets.experiences.action.open.photo = 写真を開く
 
-journal.window.facets.experiences.action.open.transcripts = 記憶で開く
+journal.window.facets.experiences.action.open.transcripts = 記憶画面で開く
 
 journal.window.facets.experiences.action.remove = 外す
 
@@ -1926,7 +1926,7 @@ journal.window.facets.experiences.field.time.end = 終了時刻
 
 journal.window.facets.experiences.field.title = タイトル
 
-journal.window.facets.experiences.field.what.happened = あったこと
+journal.window.facets.experiences.field.what.happened = 起きたこと
 
 journal.window.facets.experiences.group.add = Atmosphereのハンドルで人を追加
 
@@ -2265,7 +2265,7 @@ journal.window.facets.experiences.shared.action.unshare = 共有を解除
 journal.window.facets.experiences.shared.heading = 共有先
 
 journal.window.facets.experiences.shared.left.out = { $quantity ->
-   *[other] { $count }件を含めていません
+   *[other] { $count }件を除外
 }
 
 journal.window.facets.experiences.shared.state.ok = 最新の状態です
@@ -2274,7 +2274,7 @@ journal.window.facets.experiences.shared.state.review = 確認待ち
 
 journal.window.facets.experiences.shared.state.review.body = ジャーナルがこの体験に{ $parts }を追加しました。確認するまで、その内容は{ $name }に送られません。
 
-journal.window.facets.experiences.shared.state.signin = サインインし直す
+journal.window.facets.experiences.shared.state.signin = もう一度サインイン
 
 journal.window.facets.experiences.shared.state.signin.body = 共有を完了するには、このリンクに使ったAtmosphereアカウントにサインインしてください。
 
@@ -2371,7 +2371,7 @@ journal.window.facets.experiences.sheet.review.help = ジャーナルがこれ�
 journal.window.facets.experiences.sheet.scope = { $name }に送られるもの: タイトル、要約、日時、さらに{ $parts }。
 
 journal.window.facets.experiences.sheet.scope.left = { $quantity ->
-   *[other] { $count }件を含めていません。
+   *[other] { $count }件を除外しました。
 }
 
 journal.window.facets.experiences.sheet.scope.only = { $name }に送られるもの: タイトル、要約、日時。
@@ -2522,7 +2522,7 @@ journal.window.link.wrong.journal.heading = このリンクはここでは開け
 
 journal.window.notes.transcript.edited = 編集済み
 
-journal.window.notes.transcript.removed = もう保管庫 (Vault) にはありません
+journal.window.notes.transcript.removed = もう保管庫（Vault）にはありません
 
 journal.window.notes.transcript.removed.folder = もうフォルダにはありません
 
@@ -2580,7 +2580,7 @@ journal.window.shared.app.window.explanation.also.remove.it.from.your.backups = 
 
 journal.window.shared.app.window.explanation.also.remove.them.from.your.backups = バックアップからも削除
 
-journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = バックアップが一時停止中のため、再開すると実行されます。
+journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = バックアップは一時停止中です。再開すると実行されます。
 
 journal.window.shared.app.window.explanation.checking.the.trash.for.originals = ゴミ箱内の元のファイルを確認しています…
 
@@ -2892,9 +2892,9 @@ journal.window.shared.import.item.kind.transcript = 文字起こし
 
 journal.window.shared.import.item.label = { $kind } · { $source }
 
-journal.window.shared.import.item.source.apple.journal = ジャーナル (Apple)
+journal.window.shared.import.item.source.apple.journal = ジャーナル（Apple）
 
-journal.window.shared.import.item.source.apple.notes = メモ (Apple)
+journal.window.shared.import.item.source.apple.notes = メモ（Apple）
 
 journal.window.shared.import.item.source.chatgpt = ChatGPT
 
@@ -2952,7 +2952,7 @@ journal.window.shared.question.visible.text.name = 名前
 
 journal.window.shared.report.error.journal.version = ジャーナル{ $slot1 }{ $version }
 
-journal.window.shared.report.error.status.text.your.versions = 使用中のバージョン
+journal.window.shared.report.error.status.text.your.versions = 使っているバージョン
 
 journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = サポートウェブサイトでフォームを送信するまで、このジャーナルから外に出るものはありません。
 
@@ -3148,7 +3148,7 @@ journal.window.shared.status.pane.visible.text.a.security.update.is.installed.re
 
 journal.window.shared.status.pane.visible.text.couldn.t.check.for.security.updates = セキュリティアップデートを確認できませんでした。
 
-journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = 現在デバイスの状態は利用できません。
+journal.window.shared.status.pane.visible.text.device.status.is.unavailable.right.now = 現在、デバイスの状態を確認できません。
 
 journal.window.shared.status.pane.visible.text.devices.are.adding.to.your.journal = デバイスがジャーナルにデータを追加しています
 

@@ -122,7 +122,7 @@ journal.window.mcp.owner.diagnostic.oauth.binding.mismatch = { $literal_oauth }�
 
 journal.window.mcp.owner.diagnostic.oauth.client.not.found = { $literal_oauth }クライアントが見つかりませんでした
 
-journal.window.mcp.owner.diagnostic.oauth.code.expired = { $literal_oauth }承認コードの有効期限が切れています
+journal.window.mcp.owner.diagnostic.oauth.code.expired = { $literal_oauth }認可コードの有効期限が切れています
 
 journal.window.mcp.owner.diagnostic.oauth.directory = { $literal_mcp } { $literal_oauth }ディレクトリを準備できませんでした
 
@@ -154,11 +154,11 @@ journal.window.mcp.owner.diagnostic.oauth.refresh.reused = { $literal_oauth }リ
 
 journal.window.mcp.owner.diagnostic.oauth.state.too.large = { $literal_oauth }保存先がサイズの上限を超えています
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.exhausted = { $literal_oauth }承認トランザクションが上限に達しました
+journal.window.mcp.owner.diagnostic.oauth.transaction.exhausted = { $literal_oauth }認可トランザクションが上限に達しました
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.expired = { $literal_oauth }承認トランザクションの有効期限が切れています
+journal.window.mcp.owner.diagnostic.oauth.transaction.expired = { $literal_oauth }認可トランザクションの有効期限が切れています
 
-journal.window.mcp.owner.diagnostic.oauth.transaction.not.found = { $literal_oauth }承認トランザクションが見つかりませんでした
+journal.window.mcp.owner.diagnostic.oauth.transaction.not.found = { $literal_oauth }認可トランザクションが見つかりませんでした
 
 journal.window.mcp.owner.diagnostic.oauth.unsupported.schema = { $literal_mcp } { $literal_oauth }保存先のスキーマは対応していません
 
@@ -296,7 +296,7 @@ journal.window.more.text.not.set.up.yet = まだセットアップされてい�
 
 journal.window.more.text.nothing.to.review = 確認するものはありません
 
-journal.window.more.text.nothing.yet = まだ何もありません
+journal.window.more.text.nothing.yet = まだありません
 
 journal.window.more.tiles.state.counts = { $quantity ->
        *[other] タイル{ $count }個
@@ -412,7 +412,7 @@ journal.window.speakers.attribution.attribution.response.that.sentence.couldn.t.
 
 journal.window.speakers.attribution.attribution.response.that.speaker.command.can.t.run = 自分の声のセットアップが終わるまで、その話者コマンドは実行できません。
 
-journal.window.speakers.attribution.attribution.response.that.speaker.command.couldn.t.run = 設定された所有者の識別情報に確認が必要なため、その話者コマンドを実行できませんでした。
+journal.window.speakers.attribution.attribution.response.that.speaker.command.couldn.t.run = 設定された所有者のアイデンティティに確認が必要なため、その話者コマンドを実行できませんでした。
 
 journal.window.speakers.attribution.attribution.response.that.speaker.command.didn.t.finish = その話者コマンドは完了しませんでした。
 
@@ -428,9 +428,9 @@ journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.
 
 journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.saved.variant2 = 自分の声の参照データに確認が必要なため、その声は保存できませんでした。
 
-journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = その声は処理中のため、今すぐは更新できませんでした。しばらくしてからもう一度お試しください。
+journal.window.speakers.attribution.attribution.response.that.voice.couldn.t.be.updated = 現在、その声は処理中のため更新できません。少し待ってからもう一度お試しください。
 
-journal.window.speakers.attribution.attribution.response.those.speaker.attributions.couldn.t.be = その話者の割り当ては処理中のため、今すぐは更新できませんでした。しばらくしてからもう一度お試しください。
+journal.window.speakers.attribution.attribution.response.those.speaker.attributions.couldn.t.be = 現在、その話者の割り当ては処理中のため更新できません。少し待ってからもう一度お試しください。
 
 journal.window.speakers.button.label.all = すべて
 
@@ -446,7 +446,7 @@ journal.window.speakers.button.label.needs.review = 要確認
 
 journal.window.speakers.button.label.show.sentences.and.details = 文と詳細を表示
 
-journal.window.speakers.cli.owner.candidate.guidance = これが自分の声であれば、この候補を確認してください。
+journal.window.speakers.cli.owner.candidate.guidance = これが自分の声であれば、この候補を確定してください。
 
 journal.window.speakers.cli.suggest.candidate.pair = 話者の候補ペア: 類似度{ $similarity } (発話区間{ $source_intervals }件対{ $target_intervals }件)
 
@@ -486,7 +486,7 @@ journal.window.speakers.copy.check.name.error = この名前を確認できま�
 
 journal.window.speakers.copy.correct.scope = この行は修正済みです。
 
-journal.window.speakers.copy.discovery.error = 今は名前のない声を探せませんでした。
+journal.window.speakers.copy.discovery.error = 現在、名前のない声を探せません。
 
 journal.window.speakers.copy.exit.not.now = 今はしない
 
@@ -786,7 +786,7 @@ journal.window.speakers.discovery.labels.busy = 別の更新が実行中のた�
 
 journal.window.speakers.discovery.not.ran = 名前のない声はまだ探していません。始めるには上の"名前のない声を探す"を使ってください。
 
-journal.window.speakers.discovery.owner.identity.invalid = 設定された所有者の識別情報に確認が必要なため、名前のない声の検索を開始できませんでした。
+journal.window.speakers.discovery.owner.identity.invalid = 設定された所有者のアイデンティティに確認が必要なため、名前のない声の検索を開始できませんでした。
 
 journal.window.speakers.discovery.owner.voice.unavailable = 名前のない声の検索を始める前に、自分の声をセットアップする必要があります。
 
@@ -816,7 +816,7 @@ journal.window.speakers.discovery.voice.principal = 自分の声はここでは�
 
 journal.window.speakers.discovery.voiceprint.busy = 別の更新が実行中のため、その声を更新できませんでした。
 
-journal.window.speakers.error.attribution.owner.identity.invalid = 設定された所有者の識別情報に確認が必要なため、その話者の割り当てを変更できませんでした。
+journal.window.speakers.error.attribution.owner.identity.invalid = 設定された所有者のアイデンティティに確認が必要なため、その話者の割り当てを変更できませんでした。
 
 journal.window.speakers.error.change.conflict = その話者の変更は今実行できません。
 
@@ -828,7 +828,7 @@ journal.window.speakers.error.change.recoverable = その話者の変更は完�
 
 journal.window.speakers.error.change.repair.required = その話者の変更は途中で止まっており、まだ完了できません。
 
-journal.window.speakers.error.configured.owner.identity.is.not.admitted = 設定された所有者の識別情報は受け入れ済みではありません
+journal.window.speakers.error.configured.owner.identity.is.not.admitted = 設定された所有者のアイデンティティは受け入れられていません
 
 journal.window.speakers.error.embedding.too.similar.to.owner.voice.cannot.save = 埋め込みベクトルが自分の声と似すぎているため保存できません
 
@@ -850,13 +850,13 @@ journal.window.speakers.error.no.transcript.found = 文字起こしが見つか�
 
 journal.window.speakers.error.one.of.those.values.couldn.t.be.used = その値の1つは使えませんでした。
 
-journal.window.speakers.error.owner.confirm.identity.invalid = 設定された所有者の識別情報に確認が必要なため、自分の声を確認できませんでした。
+journal.window.speakers.error.owner.confirm.identity.invalid = 設定された所有者のアイデンティティに確認が必要なため、自分の声を確定できませんでした。
 
-journal.window.speakers.error.owner.confirm.review.required = ブラウザの話者ページでこの候補を確認してください。
+journal.window.speakers.error.owner.confirm.review.required = ブラウザの話者ページでこの候補を確定してください。
 
-journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = 設定された所有者の識別情報に確認が必要なため、声の品質を読み込めませんでした。
+journal.window.speakers.error.speaker.quality.couldn.t.be.loaded.because.your.configured.owner.identity = 設定された所有者のアイデンティティに確認が必要なため、声の品質を読み込めませんでした。
 
-journal.window.speakers.error.status.owner.identity.invalid = 設定された所有者の識別情報に確認が必要なため、話者の状態を読み込めませんでした。
+journal.window.speakers.error.status.owner.identity.invalid = 設定された所有者のアイデンティティに確認が必要なため、話者の状態を読み込めませんでした。
 
 journal.window.speakers.error.task.conflict = その話者タスクはすでに別のオプションで実行中です。
 
@@ -878,9 +878,9 @@ journal.window.speakers.error.voice.sentence.id.must.be.an.integer = voice_sente
 
 journal.window.speakers.error.wipe.busy = ジャーナルは今、録音を処理中です。しばらくしてからもう一度お試しください。
 
-journal.window.speakers.error.wipe.held = 今は声を消去できなかったため、何も消去されていません。
+journal.window.speakers.error.wipe.held = 現在、声を消去できないため、何も消去されていません。
 
-journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = 設定された所有者の識別情報に確認が必要なため、自分の声を読み込めませんでした。
+journal.window.speakers.error.your.owner.voice.couldn.t.be.loaded.because.your.configured.owner.identity = 設定された所有者のアイデンティティに確認が必要なため、自分の声を読み込めませんでした。
 
 journal.window.speakers.field.placeholder.find.a.voice.by.name = 名前で声を検索
 
@@ -994,7 +994,7 @@ journal.window.speakers.owner.line.labels.error.no.lines = 行が指定されて
 
 journal.window.speakers.owner.line.labels.error.not.a.person = { $id }は人ではありません
 
-journal.window.speakers.owner.line.labels.error.owner.not.admitted = ジャーナルの所有者の識別情報が確定していません
+journal.window.speakers.owner.line.labels.error.owner.not.admitted = ジャーナルの所有者のアイデンティティが確定していません
 
 journal.window.speakers.owner.line.labels.error.person.hidden = 人{ $id }は非表示です
 
@@ -1074,7 +1074,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.awareness.state.is.
 
 journal.window.speakers.owner.write.owner.voice.error.detail.candidate.version.mismatch.or.stale.generation = 候補のバージョンが一致しないか、世代が古くなっています
 
-journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = 設定された所有者の識別情報は受け入れ済みではありません
+journal.window.speakers.owner.write.owner.voice.error.detail.configured.owner.identity.is.not.admitted = 設定された所有者のアイデンティティは受け入れられていません
 
 journal.window.speakers.owner.write.owner.voice.error.detail.invalid.day.format = 日付の形式が無効です
 
@@ -1082,7 +1082,7 @@ journal.window.speakers.owner.write.owner.voice.error.detail.invalid.segment.key
 
 journal.window.speakers.owner.write.owner.voice.error.detail.missing.required.fields = 必須の入力欄が未入力です
 
-journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = 利用可能な候補がありません
+journal.window.speakers.owner.write.owner.voice.error.detail.no.candidate.available = 利用できる候補がありません
 
 journal.window.speakers.owner.write.owner.voice.error.detail.no.data.provided = データがありません
 
@@ -1116,7 +1116,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = その話者の提案は古くなっています。
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = 設定された所有者の識別情報に確認が必要なため、その話者コマンドを実行できませんでした。
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = 設定された所有者のアイデンティティに確認が必要なため、その話者コマンドを実行できませんでした。
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.didn.t.finish = その話者コマンドは完了しませんでした。
 
@@ -1130,7 +1130,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.has
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.sample.is.not.part = その話者サンプルは現在の候補に含まれていません。
 
-journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = その声は処理中のため、今すぐは更新できませんでした。しばらくしてからもう一度お試しください。
+journal.window.speakers.owner.write.owner.voice.response.that.voice.couldn.t.be.updated = 現在、その声は処理中のため更新できません。少し待ってからもう一度お試しください。
 
 journal.window.speakers.owner.write.owner.voice.response.there.s.no.saved.voice.to = 元に戻せる保存済みの声はありません。
 
@@ -1324,7 +1324,7 @@ journal.window.speakers.window.explanation.couldn.t.load.known.voices = 知っ�
 
 journal.window.speakers.window.explanation.couldn.t.load.more.segments = さらに区間を読み込めませんでした
 
-journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = 今は名前のない声を読み込めませんでした。
+journal.window.speakers.window.explanation.couldn.t.load.new.voices.right = 現在、名前のない声を読み込めません。
 
 journal.window.speakers.window.explanation.couldn.t.refresh.review.showing.last = 確認画面を更新できませんでした。最後に確認できた状態を表示しています。
 
@@ -1510,9 +1510,9 @@ journal.window.stats.chart.inspection.empty = { $day }: 0
 
 journal.window.stats.chart.inspection.label = 日
 
-journal.window.stats.chart.other = ほか
+journal.window.stats.chart.other = その他
 
-journal.window.stats.day.state.unknown = 状態は利用できません
+journal.window.stats.day.state.unknown = 状態を確認できません
 
 journal.window.stats.empty.processing.link = { $heading_start }統計はまだありません。{ $heading_end }{ $health_start }システムの状態{ $health_end }で処理状況を確認してください。
 
@@ -1790,7 +1790,7 @@ journal.window.thinking.chatgpt.signout.confirm.cancel = サインインした�
 
 journal.window.thinking.chatgpt.signout.confirm.title = ChatGPTからサインアウトしますか？
 
-journal.window.thinking.chatgpt.store.unavailable = 今はジャーナルのChatGPTサインイン登録を開けません。このページを再読み込みしてもう一度お試しください。繰り返し発生する場合は、ジャーナルのコンピューターのキーストア（linuxのキーリングなど）が実行中でロック解除されているか確認してください。
+journal.window.thinking.chatgpt.store.unavailable = 今はジャーナルのChatGPTサインイン登録を開けません。このページを再読み込みしてもう一度お試しください。繰り返し発生する場合は、ジャーナルのコンピューターのキーストア（linuxのキーリングなど）が実行中でロック解除されていることを確認してください。
 
 journal.window.thinking.chatgpt.training = ChatGPTの個人向けプランでは、ジャーナルが送信した内容をOpenAIがAIの学習に使う可能性があります。{ $controls_start }ChatGPTのデータコントロール{ $controls_end }で"すべての人のためにモデルを改善する"をオフにできますが、このアプリのような外部アプリにも適用されるかどうかについてOpenAIは明言していません。
 
@@ -2544,7 +2544,7 @@ journal.window.thinking.lane.label.your.own.model = 自分のモデル
 
 journal.window.thinking.lane.languages.confidential = コンフィデンシャル処理は同じモデルを使っており、各言語での得意分野も同じです。
 
-journal.window.thinking.lane.languages.local = ローカルモデルがいちばん得意なのは英語、スペイン語、フランス語、イタリア語、中国語です。ほかの言語では間違いが増え、タイ語とビルマ語では誤ることが多くなります。自分のモデルにはそれぞれ得意な言語があります。
+journal.window.thinking.lane.languages.local = ローカルモデルがいちばん得意なのは英語、スペイン語、フランス語、イタリア語、中国語です。ほかの言語では間違いが増え、タイ語とミャンマー語では誤ることが多くなります。自分のモデルにはそれぞれ得意な言語があります。
 
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 }自身がMicrosoft Azure上のコンフィデンシャルGPUでモデルを実行します。ハードウェアの境界により、クラウドホストは処理内容から除外されます。第三者のAIプロバイダーは経路に入りません。
 
@@ -2598,7 +2598,7 @@ journal.window.thinking.local.standby.deferred.pill = 使っていない時間�
 
 journal.window.thinking.local.standby.deferred.reason = メモリを空けておくため、ローカルモデルはメモリから解放されています。使っていない時間帯が始まると自動で読み込みます。
 
-journal.window.thinking.local.standby.deferred.verdict = 使っていない時間帯を待機中
+journal.window.thinking.local.standby.deferred.verdict = 使っていない時間帯を待っています
 
 journal.window.thinking.local.standby.idle.pill = 待機中
 
@@ -2680,21 +2680,21 @@ journal.window.thinking.pace.unfinished.share = 実行したもののうち{ $sh
 
 journal.window.thinking.pressure.dismiss = 閉じる
 
-journal.window.thinking.pressure.local.body = 最近のローカル思考の実行がいくつか完了しませんでした。使っていない時間帯に処理を移すか、このコンピューターの外のオプションに切り替えるか、使っていないコンピューターでジャーナルを実行できます。
+journal.window.thinking.pressure.local.body = 最近のローカル思考の実行がいくつか完了しませんでした。使っていない時間帯に処理を移すか、ジャーナルのコンピューターの外のオプションに切り替えるか、使っていないコンピューターでジャーナルを実行できます。
 
-journal.window.thinking.pressure.local.body.gpu = ローカルモデルを起動するためのGPUの空きメモリが足りませんでした。使っていない時間帯に処理を移すか、このコンピューターの外のオプションに切り替えるか、使っていないコンピューターでジャーナルを実行できます。
+journal.window.thinking.pressure.local.body.gpu = ローカルモデルを起動するためのGPUの空きメモリが足りませんでした。使っていない時間帯に処理を移すか、ジャーナルのコンピューターの外のオプションに切り替えるか、使っていないコンピューターでジャーナルを実行できます。
 
 journal.window.thinking.pressure.local.heading = ジャーナルのコンピューターでローカル思考の負荷が高くなっています
 
 journal.window.thinking.pressure.local.primary = 使っていない時間帯を設定
 
-journal.window.thinking.pressure.local.secondary = このコンピューターの外のオプションを見る
+journal.window.thinking.pressure.local.secondary = ジャーナルのコンピューターの外のオプションを見る
 
 journal.window.thinking.pressure.local.tertiary = 使っていないコンピューターを使う
 
-journal.window.thinking.pressure.stt.body.fallback = 空きメモリを待っている間、ローカル音声文字起こしを一時停止しています。録音は無事です。メモリが空くと遅れを取り戻します。コンフィデンシャル処理を開いてこのコンピューターの外で文字起こしすることもできます。
+journal.window.thinking.pressure.stt.body.fallback = 空きメモリを待っている間、ローカル音声文字起こしを一時停止しています。録音は無事です。メモリが空くと遅れを取り戻します。コンフィデンシャル処理を開いてジャーナルのコンピューターの外で文字起こしすることもできます。
 
-journal.window.thinking.pressure.stt.body.measured = 空きメモリが{ $floor } GBを下回ったため（空き{ $available } GB）、ローカル音声文字起こしを一時停止しています。録音は無事です。メモリが空くと遅れを取り戻します。コンフィデンシャル処理を開いてこのコンピューターの外で文字起こしすることもできます。
+journal.window.thinking.pressure.stt.body.measured = 空きメモリが{ $floor } GBを下回ったため（空き{ $available } GB）、ローカル音声文字起こしを一時停止しています。録音は無事です。メモリが空くと遅れを取り戻します。コンフィデンシャル処理を開いてジャーナルのコンピューターの外で文字起こしすることもできます。
 
 journal.window.thinking.pressure.stt.heading = 音声文字起こしはメモリが空くのを待っています
 
@@ -2934,7 +2934,7 @@ journal.window.thinking.spare.heading = 使っていないコンピューター�
 
 journal.window.thinking.spare.intro = ふだん使いのコンピューターを軽く保ったままネットワーク経由で接続し、ジャーナルは自宅の古いデスクトップや常時稼働のコンピューター上で動かせます。ジャーナルは非公開で、自分だけのものです。
 
-journal.window.thinking.spare.step1.action = バックアップを開く
+journal.window.thinking.spare.step1.action = バックアップ画面を開く
 
 journal.window.thinking.spare.step1.body = 履歴がきれいに移るよう、暗号化バックアップをオンにして復旧キーを保存してください。
 
@@ -3064,7 +3064,7 @@ journal.window.thinking.thinking.brain.headline.thinking.isn.t.set.up.yet = 思�
 
 journal.window.thinking.thinking.brain.headline.thinking.needs.attention = 思考の確認が必要です
 
-journal.window.thinking.thinking.brain.headline.thinking.status.unavailable = 思考の状態は利用できません
+journal.window.thinking.thinking.brain.headline.thinking.status.unavailable = 思考の状態を確認できません
 
 journal.window.thinking.thinking.brain.reason.a.check.is.already.running = 確認はすでに実行中です
 
@@ -3086,7 +3086,7 @@ journal.window.thinking.thinking.brain.reason.it.needs.supported.hardware = 対�
 
 journal.window.thinking.thinking.brain.reason.no.key.added.yet = キーはまだ追加されていません
 
-journal.window.thinking.thinking.brain.reason.not.checked.yet = 未確認
+journal.window.thinking.thinking.brain.reason.not.checked.yet = まだ確認していません
 
 journal.window.thinking.thinking.brain.reason.nothing.chosen.yet = まだ何も選ばれていません
 
@@ -3184,11 +3184,11 @@ journal.window.thinking.thinking.response.error.or.detail.runtime.retry.requires
 
 journal.window.thinking.thinking.response.error.or.detail.that.request.had.no.data.in = そのリクエストにはデータがありませんでした。
 
-journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved = 値の1つが無効だったため、その設定を保存できませんでした。
+journal.window.thinking.thinking.response.error.or.detail.that.setting.couldn.t.be.saved = 1つの値が無効なため、その設定を保存できませんでした。
 
 journal.window.thinking.thinking.response.error.or.detail.that.url.needs.to.start.with = そのURLはhttp://またはhttps://で始まり、ホスト名を含む必要があります。
 
-journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = 設定は処理中のため、今すぐは保存できませんでした。しばらくしてからもう一度お試しください。
+journal.window.thinking.thinking.response.error.or.detail.those.settings.couldn.t.be.saved = 現在、ほかの処理が設定を変更しているため保存できません。少し待ってからもう一度お試しください。
 
 journal.window.thinking.thinking.response.error.or.detail.value.must.be.a.string = valueは文字列にしてください
 

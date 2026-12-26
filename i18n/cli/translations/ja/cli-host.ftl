@@ -46,13 +46,13 @@ journal.cli.check.label.ced = ced
 
 journal.cli.check.label.disk = ディスク
 
-journal.cli.check.label.gpu = gpu
+journal.cli.check.label.gpu = GPU
 
 journal.cli.check.label.memory = メモリ
 
 journal.cli.check.label.platform = プラットフォーム
 
-journal.cli.check.label.ram = ram
+journal.cli.check.label.ram = RAM
 
 journal.cli.check.label.rfdetr = rfdetr
 
@@ -326,7 +326,7 @@ journal.cli.describe.pipeline.metadata.object = { $segment_meta }はオブジェ
 
 journal.cli.describe.pipeline.ocr.coverage = 画面の{ $ocr }のカバー範囲が不完全です。非公開のフレーム診断に抜けが残ります
 
-journal.cli.describe.pipeline.ocr.publication = 画面の{ $ocr }の公開に失敗しました: { $kind }
+journal.cli.describe.pipeline.ocr.publication = 画面の{ $ocr }の反映に失敗しました: { $kind }
 
 journal.cli.describe.pipeline.ocr.retire = 画面の{ $ocr }の古い集計データを整理できませんでした: { $kind }
 
@@ -336,17 +336,17 @@ journal.cli.describe.pipeline.progress = describeのフレーム範囲で処理�
 
 journal.cli.describe.pipeline.publish.anchor.is.not.a.mount.manager.volume.guid.path = アンカーが{ $manager }ボリュームの{ $guid }パスではありません
 
-journal.cli.describe.pipeline.publish.changed = 準備済みの公開内容が変更されました
+journal.cli.describe.pipeline.publish.changed = 準備済みの反映内容が変更されました
 
-journal.cli.describe.pipeline.publish.component = 公開先の末端が通常の要素ではありません
+journal.cli.describe.pipeline.publish.component = 反映先の末端が通常の要素ではありません
 
 journal.cli.describe.pipeline.publish.current.directory.is.not.valid.utf = 現在のディレクトリが有効な{ $encoding }ではありません
 
-journal.cli.describe.pipeline.publish.destination = 公開先が通常のファイルではありません
+journal.cli.describe.pipeline.publish.destination = 反映先が通常のファイルではありません
 
 journal.cli.describe.pipeline.publish.destination.already.identifies.the.source.file = 公開先がすでに元ファイルと同じファイルを指しています
 
-journal.cli.describe.pipeline.publish.destination.changed.during.publication = 公開中に公開先が変更されました
+journal.cli.describe.pipeline.publish.destination.changed.during.publication = 反映中に反映先が変更されました
 
 journal.cli.describe.pipeline.publish.destination.has.no.normal.name = 公開先に通常の名前がありません
 
@@ -354,29 +354,29 @@ journal.cli.describe.pipeline.publish.destination.is.a.reparse.point = 公開先
 
 journal.cli.describe.pipeline.publish.destination.is.not.a.regular.file = 公開先が通常のファイルではありません
 
-journal.cli.describe.pipeline.publish.identity = 準備済みの公開アイデンティティが変更されました
+journal.cli.describe.pipeline.publish.identity = 準備済みの反映内容のアイデンティティが変更されました
 
 journal.cli.describe.pipeline.publish.identity.value.out.of.range = アイデンティティの値が範囲外です
 
-journal.cli.describe.pipeline.publish.install.publication.exhausted = インストール公開の試行回数が上限に達しました
+journal.cli.describe.pipeline.publish.install.publication.exhausted = インストールの反映の試行回数が上限に達しました
 
-journal.cli.describe.pipeline.publish.leaf = 公開先の末端がありません
+journal.cli.describe.pipeline.publish.leaf = 反映先の末端がありません
 
 journal.cli.describe.pipeline.publish.mode.exceeds.o = モードが{ $octal }を超えています
 
 journal.cli.describe.pipeline.publish.move.spelling.contains.an.interior.nul = 移動の表記に途中の{ $nul }が含まれています
 
-journal.cli.describe.pipeline.publish.parent = 公開先の親ディレクトリがありません
+journal.cli.describe.pipeline.publish.parent = 反映先の親ディレクトリがありません
 
 journal.cli.describe.pipeline.publish.path = { $path }: { $detail }
 
-journal.cli.describe.pipeline.publish.publication.path.is.not.valid.utf = 公開パスが有効な{ $encoding }ではありません
+journal.cli.describe.pipeline.publish.publication.path.is.not.valid.utf = 反映先のパスが有効な{ $encoding }ではありません
 
-journal.cli.describe.pipeline.publish.published.destination.identity.does.not.match.the.live.source = 公開済みの公開先のアイデンティティが元のファイルと一致しません
+journal.cli.describe.pipeline.publish.published.destination.identity.does.not.match.the.live.source = 反映済みのファイルのアイデンティティが元のファイルと一致しません
 
-journal.cli.describe.pipeline.publish.published.destination.is.not.a.regular.file = 公開済みの公開先が通常のファイルではありません
+journal.cli.describe.pipeline.publish.published.destination.is.not.a.regular.file = 反映済みの反映先が通常のファイルではありません
 
-journal.cli.describe.pipeline.publish.published.destination.name.is.absent = 公開済みの公開先の名前がありません
+journal.cli.describe.pipeline.publish.published.destination.name.is.absent = 反映済みの反映先の名前がありません
 
 journal.cli.describe.pipeline.publish.source.and.destination.are.on.different.volumes = 公開元と公開先が異なるボリュームにあります
 
@@ -384,15 +384,15 @@ journal.cli.describe.pipeline.publish.source.and.destination.name.the.same.file 
 
 journal.cli.describe.pipeline.publish.source.has.no.normal.name = 公開元に通常の名前がありません
 
-journal.cli.describe.pipeline.publish.source.identity.changed.before.publication = 公開前に公開元のアイデンティティが変更されました
+journal.cli.describe.pipeline.publish.source.identity.changed.before.publication = 反映前に反映元のアイデンティティが変更されました
 
 journal.cli.describe.pipeline.publish.source.identity.is.negative = 公開元のアイデンティティが負の値です
 
-journal.cli.describe.pipeline.publish.source.name.changed.before.publication = 公開前に公開元の名前が変更されました
+journal.cli.describe.pipeline.publish.source.name.changed.before.publication = 反映前に反映元の名前が変更されました
 
-journal.cli.describe.pipeline.publish.source.name.is.absent.before.publication = 公開前に公開元の名前がありません
+journal.cli.describe.pipeline.publish.source.name.is.absent.before.publication = 反映前に反映元の名前がありません
 
-journal.cli.describe.pipeline.publish.sync = describeの公開の親ディレクトリの同期に失敗しました: { $error }
+journal.cli.describe.pipeline.publish.sync = describeの反映先の親ディレクトリの同期に失敗しました: { $error }
 
 journal.cli.describe.pipeline.publish.uncertain = { $path }: { $operation }: { $detail }
 
@@ -426,7 +426,7 @@ journal.cli.describe.pipeline.retry.input.regular = 再試行の入力が通常�
 
 journal.cli.describe.pipeline.retry.io.allocate = 準備用ファイルを割り当てられませんでした
 
-journal.cli.describe.pipeline.retry.io.dest.namespace = 公開前に公開先の名前空間が変更されました
+journal.cli.describe.pipeline.retry.io.dest.namespace = 反映前に反映先の名前空間が変更されました
 
 journal.cli.describe.pipeline.retry.io.file.kind = 項目が通常のファイルではありません
 
@@ -434,19 +434,19 @@ journal.cli.describe.pipeline.retry.io.file.reparse = 項目は再解析ポイ�
 
 journal.cli.describe.pipeline.retry.io.fsync = { $path }の親ディレクトリのfsyncに一部問題があります: { $error }
 
-journal.cli.describe.pipeline.retry.io.parent.identity = 公開前に、紐付けられた親ディレクトリのアイデンティティが変更されました
+journal.cli.describe.pipeline.retry.io.parent.identity = 反映前に、紐付けられた親ディレクトリのアイデンティティが変更されました
 
 journal.cli.describe.pipeline.retry.io.parent.kind = 親が実体のあるディレクトリではありません
 
-journal.cli.describe.pipeline.retry.io.parent.rename = 公開前に親パス名が変更されました
+journal.cli.describe.pipeline.retry.io.parent.rename = 反映前に親パス名が変更されました
 
 journal.cli.describe.pipeline.retry.io.parent.reparse = 親ディレクトリが再解析ポイントです
 
 journal.cli.describe.pipeline.retry.io.prepare = 準備中に準備用ファイルのアイデンティティが変更されました
 
-journal.cli.describe.pipeline.retry.io.stage.identity = 公開前に準備用ファイルのアイデンティティが変更されました
+journal.cli.describe.pipeline.retry.io.stage.identity = 反映前に準備用ファイルのアイデンティティが変更されました
 
-journal.cli.describe.pipeline.retry.io.stage.namespace = 公開前に準備用ファイルの名前空間が変更されました
+journal.cli.describe.pipeline.retry.io.stage.namespace = 反映前に準備用ファイルの名前空間が変更されました
 
 journal.cli.describe.pipeline.retry.io.tmp = 一意な一時ファイルを割り当てられませんでした
 
@@ -542,7 +542,7 @@ journal.cli.describe.pipeline.row.frame = describeの行に{ $frame_key }があ�
 
 journal.cli.describe.pipeline.source.bytes = { $ocr }の元データのバイト列が変更されました
 
-journal.cli.describe.pipeline.source.changed = 公開前に{ $ocr }の元データが変更されました
+journal.cli.describe.pipeline.source.changed = 反映前に{ $ocr }の元データが変更されました
 
 journal.cli.describe.pipeline.source.identity = { $ocr }の元データのアイデンティティが変更されました
 
@@ -576,67 +576,67 @@ journal.cli.describe.pipeline.windows.name.too.long = 名前が{ $length_limit }
 
 journal.cli.describe.pipeline.windows.name.trailing.dot.or.space = 名前がドットまたはスペースで終わっています
 
-journal.cli.describe.pipeline.windows.path.already.exists = 新規作成のみの実行中に公開パスの上位要素"{ $component }"が出現しました
+journal.cli.describe.pipeline.windows.path.already.exists = 新規作成のみの実行中に反映先のパスの上位要素"{ $component }"が出現しました
 
 journal.cli.describe.pipeline.windows.path.classify.install.source = インストール元を分類できませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.component = 公開パスの要素は移植可能ではありません: { $detail }
+journal.cli.describe.pipeline.windows.path.component = 反映先のパスの要素は移植可能ではありません: { $detail }
 
-journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = 公開パスの上位要素を作成できませんでした: { $detail }
+journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = 反映先のパスの上位要素を作成できませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.dot.component = 公開パスに"."または".."が含まれています
+journal.cli.describe.pipeline.windows.path.dot.component = 反映先のパスに"."または".."が含まれています
 
-journal.cli.describe.pipeline.windows.path.drive.relative = 公開パスがドライブ相対パスです
+journal.cli.describe.pipeline.windows.path.drive.relative = 反映先のパスがドライブ相対パスです
 
-journal.cli.describe.pipeline.windows.path.empty = 公開パスが空です
+journal.cli.describe.pipeline.windows.path.empty = 反映先のパスが空です
 
-journal.cli.describe.pipeline.windows.path.identity.changed = 保持された階層{ $level }で公開パスのアイデンティティが変更されました
+journal.cli.describe.pipeline.windows.path.identity.changed = 保持された階層{ $level }で反映先のパスのアイデンティティが変更されました
 
-journal.cli.describe.pipeline.windows.path.identity.mismatch = 作成から開き直すまでの間に、公開パスの上位要素"{ $component }"のアイデンティティが変更されました
+journal.cli.describe.pipeline.windows.path.identity.mismatch = 作成から開き直すまでの間に、反映先のパスの上位要素"{ $component }"のアイデンティティが変更されました
 
-journal.cli.describe.pipeline.windows.path.interior.nul = 公開パスに途中の{ $nul }が含まれています
+journal.cli.describe.pipeline.windows.path.interior.nul = 反映先のパスに途中の{ $nul }が含まれています
 
-journal.cli.describe.pipeline.windows.path.missing = 公開パスの要素"{ $component }"が存在しません
+journal.cli.describe.pipeline.windows.path.missing = 反映先のパスの要素"{ $component }"が存在しません
 
-journal.cli.describe.pipeline.windows.path.move.spelling.diverged = 公開パスの移動先の表記が末端の親ディレクトリを指さなくなりました
+journal.cli.describe.pipeline.windows.path.move.spelling.diverged = 反映先のパスの移動先の表記が末端の親ディレクトリを指さなくなりました
 
-journal.cli.describe.pipeline.windows.path.not.directory = 公開パスの上位要素"{ $component }"がディレクトリではありません
+journal.cli.describe.pipeline.windows.path.not.directory = 反映先のパスの上位要素"{ $component }"がディレクトリではありません
 
-journal.cli.describe.pipeline.windows.path.not.regular.file = 公開パスの末端"{ $component }"が通常のファイルではありません
+journal.cli.describe.pipeline.windows.path.not.regular.file = 反映先のパスの末端"{ $component }"が通常のファイルではありません
 
 journal.cli.describe.pipeline.windows.path.open.install.source = インストール元を開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = 公開パスの上位要素を開けませんでした: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.ancestor = 反映先のパスの上位要素を開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = 公開パスのアンカーを開けませんでした: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.anchor = 反映先のパスのアンカーを開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = 公開パスの移動先の表記を開けませんでした: { $detail }
+journal.cli.describe.pipeline.windows.path.open.publication.path.move.spelling = 反映先のパスの移動先の表記を開けませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.path.too.long = 公開パスが拡張長の上限を超えています
+journal.cli.describe.pipeline.windows.path.path.too.long = 反映先のパスが拡張長の上限を超えています
 
 journal.cli.describe.pipeline.windows.path.query.install.path.attributes = インストールパスの属性を問い合わせられませんでした: { $detail }
 
 journal.cli.describe.pipeline.windows.path.query.install.source.identity = インストール元のアイデンティティを問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = 公開パスの属性を問い合わせられませんでした: { $detail }
+journal.cli.describe.pipeline.windows.path.query.publication.path.attributes = 反映先のパスの属性を問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.query.publication.path.identity = 公開パスのアイデンティティを問い合わせられませんでした: { $detail }
+journal.cli.describe.pipeline.windows.path.query.publication.path.identity = 反映先のパスのアイデンティティを問い合わせられませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = 公開パスの上位要素を開き直せませんでした: { $detail }
+journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = 反映先のパスの上位要素を開き直せませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reparse.point = 公開パスの上位要素"{ $component }"は再解析ポイントです
+journal.cli.describe.pipeline.windows.path.reparse.point = 反映先のパスの上位要素"{ $component }"は再解析ポイントです
 
-journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = 公開パスの現在のディレクトリを解決できませんでした: { $detail }
+journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = 反映先のパスの現在のディレクトリを解決できませんでした: { $detail }
 
 journal.cli.describe.pipeline.windows.path.revalidate.install.source.after.classification = 分類後にインストール元を再検証できませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.root.only = 公開パスがドライブルートのみで、公開先がありません
+journal.cli.describe.pipeline.windows.path.root.only = 反映先のパスがドライブルートのみで、反映先がありません
 
-journal.cli.describe.pipeline.windows.path.rooted.without.drive = 公開パスがドライブ指定のないルートパスです
+journal.cli.describe.pipeline.windows.path.rooted.without.drive = 反映先のパスがドライブ指定のないルートパスです
 
-journal.cli.describe.pipeline.windows.path.unc.or.device.prefix = 公開パスに{ $unc }またはデバイスプレフィックスが含まれています
+journal.cli.describe.pipeline.windows.path.unc.or.device.prefix = 反映先のパスに{ $unc }またはデバイスプレフィックスが含まれています
 
-journal.cli.describe.pipeline.windows.path.unstable = 公開パスに{ $manager }ボリュームの{ $guid }がありません: { $detail }
+journal.cli.describe.pipeline.windows.path.unstable = 反映先のパスに{ $manager }ボリュームの{ $guid }がありません: { $detail }
 
 journal.cli.describe.pipeline.withdraw = 画面の{ $ocr }の取り下げを準備できませんでした: { $detail }
 
@@ -1100,10 +1100,10 @@ journal.cli.host.health.tasks = タスク:{ $line_break }
 
 journal.cli.host.health.tasks.empty = タスク: なし{ $line_break }
 
-journal.cli.host.health.timeout = スーパーバイザーのステータスを待機中にタイムアウトしました (10秒){ $line_break }
+journal.cli.host.health.timeout = スーパーバイザーのステータスを待っている間にタイムアウトしました (10秒){ $line_break }
 
 journal.cli.host.health.timeout.malformed.frames = { $quantity ->
-   *[other] スーパーバイザーのステータスを待機中にタイムアウトしました (10秒、形式が正しくないフレーム{ $count }件を破棄){ $line_break }
+   *[other] スーパーバイザーのステータスを待っている間にタイムアウトしました (10秒、形式が正しくないフレーム{ $count }件を破棄){ $line_break }
 }
 
 journal.cli.host.health.usage = usage: { $syntax }{ $line_break }
@@ -1136,7 +1136,7 @@ journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downlo
 
 journal.cli.host.install.models.install.with.live.progress.parakeet.setup.downloading.required.files = parakeetセットアップ: 必要なファイルをダウンロードしています: { $percent }% ({ $received } / { $total } MB)
 
-journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = parakeetの音声モデルを準備しています: { $model_name }
+journal.cli.host.install.models.install.with.live.progress.preparing.parakeet.speech.model.model = parakeetの音声認識モデルを準備しています: { $model_name }
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.model = { $literal_1 }チェックに失敗しました: { $path }にモデルがありません
 
@@ -1144,7 +1144,7 @@ journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name = 
 
 journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path = { $literal_1 }チェックに失敗しました: { $path }の{ $name }は実行できません
 
-journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 }チェックに失敗しました: 音声モデルのインストール記録がないか、読み取れないか、{ $path }のファイルと一致しません。修復するには`{ $install_command }`を実行してください。
+journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.record = { $literal_1 }チェックに失敗しました: 音声認識モデルのインストール記録がないか、読み取れないか、{ $path }のファイルと一致しません。修復するには`{ $install_command }`を実行してください。
 
 journal.cli.host.install.models.parakeet.ready.parakeet.model.path.missing = parakeetのモデルパスがありません
 
@@ -1198,11 +1198,11 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.and = �
 
 journal.cli.host.install.provider.global.local.thinking.downloads.model.apache = ローカル思考では、{ $literal_2 }からモデル ({ $literal_3 })をダウンロードします。{ $literal_4 }ランタイムはジャーナルに含まれています。{ $literal_1 }を参照してください。
 
-journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = windowsでは{ $literal_2 }とその音声モデルがジャーナルに含まれているため、インストールは不要です。{ $literal_1 }を参照してください。
+journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = windowsでは{ $literal_2 }とその音声認識モデルがジャーナルに含まれているため、インストールは不要です。{ $literal_1 }を参照してください。
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 }はmacでは動作しません。macでは代わりに{ $literal_2 }モデルで文字起こしします。
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 }はジャーナルに同梱されています。実行できるようになる前に、ジャーナルが{ $literal_2 }から音声モデル ({ $literal_4 })をこのジャーナルのプロバイダーキャッシュに取得します。{ $literal_1 }を参照してください。
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 }はジャーナルに同梱されています。実行できるようになる前に、ジャーナルが{ $literal_2 }から音声認識モデル ({ $literal_4 })をこのジャーナルのプロバイダーキャッシュに取得します。{ $literal_1 }を参照してください。
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }プロバイダーのランタイムをインストールまたは再試行します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }インストールするプロバイダー: "{ $literal }"または"{ $literal_7 }"。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }
 
@@ -2064,7 +2064,7 @@ journal.cli.host.service.service.stopped = サービスを停止しました
 
 journal.cli.host.service.service.stopped.but.its.ready.state.could.not.be = サービスは停止しましたが、準備完了状態を消去できませんでした: { $error }
 
-journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written = 公開前にサービスユニットが変更されました。何も書き込まれていません
+journal.cli.host.service.service.unit.changed.before.publication.nothing.was.written = 反映前にサービスユニットが変更されました。何も書き込まれていません
 
 journal.cli.host.service.service.unit.changed.during.operation.preserved.replacement = 操作中にサービスユニットが変更されました。差し替えられたファイルはそのまま残しました
 
@@ -2072,9 +2072,9 @@ journal.cli.host.service.service.unit.has.no.parent = サービスユニット�
 
 journal.cli.host.service.service.unit.has.no.trusted.home.ancestor = サービスユニットに信頼できるホームディレクトリの上位ディレクトリがありません
 
-journal.cli.host.service.service.unit.publication.failed = サービスユニットの公開に失敗しました: { $error }
+journal.cli.host.service.service.unit.publication.failed = サービスユニットの反映に失敗しました: { $error }
 
-journal.cli.host.service.service.unit.published.with.uncertain.durability = サービスユニットは公開されましたが、永続性が不確かです: { $other }
+journal.cli.host.service.service.unit.published.with.uncertain.durability = サービスユニットは反映されましたが、永続性が不確かです: { $other }
 
 journal.cli.host.service.service.was.not.installed = サービスはインストールされていませんでした
 
@@ -2196,7 +2196,7 @@ journal.cli.host.supervisor.recovery.retry = この起動は続行できませ�
 
 journal.cli.host.supervisor.supervisor.runtime.unavailable = スーパーバイザーのランタイムが利用できません: { $error }
 
-journal.cli.host.supervisor.supervisor.service.capture.unavailable = スーパーバイザーのサービス出力の取り込みを利用できません: { $error }
+journal.cli.host.supervisor.supervisor.service.capture.unavailable = スーパーバイザーのサービス出力の取り込みは利用できません: { $error }
 
 journal.cli.host.supervisor.usage = usage: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }
 
@@ -2236,7 +2236,7 @@ journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload =
 
 journal.cli.host.thinking.credential.chatgpt.server.returned.malformed.payload.server.returned.malformed.payload = { $literal_1 }サーバーから形式が正しくないペイロードが返されました
 
-journal.cli.host.thinking.credential.chatgpt.store.unavailable = ジャーナルは現在{ $literal_1 }のサインインを開けません。少し待ってからもう一度お試しください。繰り返し発生する場合は、このコンピューターのキーストア (linuxのキーリングなど)が実行中で、ロックが解除されているか確認してください。
+journal.cli.host.thinking.credential.chatgpt.store.unavailable = ジャーナルは現在{ $literal_1 }のサインインを開けません。少し待ってからもう一度お試しください。繰り返し発生する場合は、このコンピューターのキーストア (linuxのキーリングなど)が実行中で、ロックが解除されていることを確認してください。
 
 journal.cli.host.thinking.credential.chatgpt.token.grant.was.received = サーバーから{ $literal_1 }のトークン許可を受け取りましたが、ディスクに保存できませんでした
 
@@ -2738,7 +2738,7 @@ journal.cli.streams.repair.malformed = { $stream }: { $path }に形式が正し�
 
 journal.cli.streams.repair.missing = { $stream }: { $path }にストリームレコードがありません。変更しませんでした
 
-journal.cli.streams.repair.write.failed = { $stream }: { $path }への書き込みに失敗しました: アトミックな公開に失敗しました
+journal.cli.streams.repair.write.failed = { $stream }: { $path }への書き込みに失敗しました: アトミックな反映に失敗しました
 
 journal.cli.streams.segments.error = 区間を一覧表示できませんでした: { $error }
 
@@ -2772,7 +2772,7 @@ journal.cli.talent.compose.schema.path.must.not.contain = 処理モジュール{
 
 journal.cli.talent.compose.settings = ジャーナルの構成を読み取れませんでした: { $detail }
 
-journal.cli.talent.config.access.retired = プロンプト"{ $talent }"は使われていない{ $access_tier }を設定しています
+journal.cli.talent.config.access.retired = プロンプト"{ $talent }"は使われなくなった{ $access_tier }を設定しています
 
 journal.cli.talent.config.activities = アクティビティでスケジュールされたプロンプト"{ $talent }"には、空でない{ $activities }リストが必要です (一致させるアクティビティの種類、またはすべての種類を示す{ $all_types })。
 
@@ -2780,9 +2780,9 @@ journal.cli.talent.config.budget.invalid = プロンプト"{ $talent }"の{ $max
 
 journal.cli.talent.config.budget.required = プロンプト"{ $talent }"に必要な{ $max_output_tokens }がありません。同梱モデルで最大の出力を測定し、その1.5倍を256の倍数に切り上げた値を宣言してください。
 
-journal.cli.talent.config.budget.retired = プロンプト"{ $talent }"は使われていない{ $thinking_budget }を宣言しています。思考は所有者自身のモデルについて、思考ページでのみ設定します。
+journal.cli.talent.config.budget.retired = プロンプト"{ $talent }"は使われなくなった{ $thinking_budget }を宣言しています。思考は所有者自身のモデルについて、思考ページでのみ設定します。
 
-journal.cli.talent.config.cwd.retired = プロンプト"{ $talent }"は使われていない{ $cwd }を設定しています
+journal.cli.talent.config.cwd.retired = プロンプト"{ $talent }"は使われなくなった{ $cwd }を設定しています
 
 journal.cli.talent.config.frontmatter = { $path }のフロントマターを解析できませんでした
 
@@ -2914,9 +2914,9 @@ journal.cli.talent.daily.parse.entities = entitiesは配列である必要があ
 
 journal.cli.talent.daily.parse.output = 出力をJSONとして解析できませんでした: { $error }
 
-journal.cli.talent.daily.publication.plan = 公開には保持された生成結果と正確な準備済み計画が必要です
+journal.cli.talent.daily.publication.plan = 反映には保持された生成結果と正確な準備済み計画が必要です
 
-journal.cli.talent.daily.publication.record = 公開のレコードがありません
+journal.cli.talent.daily.publication.record = 反映のレコードがありません
 
 journal.cli.talent.daily.response.malformed = 保持された日次応答の形式が正しくありません
 
@@ -3216,7 +3216,7 @@ journal.cli.talent.prepare.invalid.talent.type.kind = 無効な処理モジュ�
 
 journal.cli.talent.prepare.memory.incomplete = 非公開の記憶コンテキストが不完全です
 
-journal.cli.talent.prepare.request.field.field.is.retired = リクエストフィールド"{ $field }"は使われていません
+journal.cli.talent.prepare.request.field.field.is.retired = リクエストフィールド"{ $field }"は使われなくなりました
 
 journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = 処理モジュール"{ $name }"のリクエストによる"{ $field }"の上書きは許可されていません ({ $declared } != { $requested })
 

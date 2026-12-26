@@ -10,7 +10,7 @@ journal.setup.help.text = 困ったことや質問はありますか？
 
 journal.setup.identity.ca.invalid = 無効なローカルCA: { $detail }
 
-journal.setup.identity.ca.randomness.unavailable = システムのCSPRNGを利用できません
+journal.setup.identity.ca.randomness.unavailable = システムのCSPRNGは利用できません
 
 journal.setup.identity.foreign = このインストールは検証できませんでした。{ $paragraph }詳細: { $error }{ $paragraph }このコンピューターのコマンドラインツールまたはバックグラウンドサポートは別の{ $platform }インストールがセットアップしたため、何も変更しませんでした。
 
@@ -50,7 +50,7 @@ journal.setup.identity.state.identity.directory = ローカルリンクの状態
 
 journal.setup.identity.state.private.pem = ローカルリンクの状態が無効です: { $key_file }: { $error }
 
-journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = ローカルリンクの状態が無効です: 状態の{ $identity_key }がCA公開キーと一致しません
+journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = ローカルリンクの状態が無効です: 状態の{ $identity_key }がCA公開鍵と一致しません
 
 journal.setup.identity.state.state.json = ローカルリンクの状態が無効です: { $state_file }: { $error }
 
@@ -66,7 +66,7 @@ journal.setup.identity.windows = このインストールは検証できませ�
 
 journal.setup.thinking.change = 変更
 
-journal.setup.thinking.check.unknown = ローカルのセットアップを確認できませんでした。
+journal.setup.thinking.check.unknown = ローカルセットアップを確認できませんでした。
 
 journal.setup.thinking.choose.later = 準備ができたら思考を選んでください。それまでジャーナルはすべてを残します。
 
@@ -525,7 +525,7 @@ journal.window.map.entry.time.missing.arrival = 到着時刻は不明
 journal.window.map.entry.time.missing.departure = 出発時刻の報告なし
 
 journal.window.map.entry.transcripts.segments = { $quantity ->
-   *[other] 記憶で開く: 区間{ $count }個
+   *[other] 記憶画面で開く: 区間{ $count }個
 }
 
 journal.window.map.entry.visit.margin.inside.place = お使いのデバイスが示した位置の誤差は{ $margin_meters } m以内で、その範囲はすべて{ $place }の中にあります。
@@ -558,7 +558,7 @@ journal.window.map.leaflet.zoom.out = 縮小
 
 journal.window.map.link.label.next.month = 次の月
 
-journal.window.map.link.label.open.in.transcripts = 記憶で開く
+journal.window.map.link.label.open.in.transcripts = 記憶画面で開く
 
 journal.window.map.link.label.open.the.day = この日を開く
 
@@ -859,7 +859,7 @@ journal.window.map.response.place.unknown.detail = 場所が見つかりませ�
 
 journal.window.map.section.heading.areas.this.month = この月のエリア
 
-journal.window.map.section.heading.day.by.day = 日別
+journal.window.map.section.heading.day.by.day = 日ごと
 
 journal.window.map.section.heading.deleting.any.of.this = この情報の削除
 
@@ -1171,7 +1171,7 @@ journal.window.oauth.receipt.kinds = 種類
 
 journal.window.oauth.receipt.kinds.count.all = { $total }種類すべてを含む
 
-journal.window.oauth.receipt.kinds.count.partial = { $total }種類中{ $included }種類を含む · { $excluded }種類は含めていません
+journal.window.oauth.receipt.kinds.count.partial = { $total }種類中{ $included }種類を含む · { $excluded }種類を除外
 
 journal.window.oauth.receipt.own.notes = エージェント自身のメモ
 
@@ -1181,7 +1181,7 @@ journal.window.oauth.receipt.sr.not.included = 含めない:
 
 journal.window.oauth.receipt.status.included = 含む
 
-journal.window.oauth.receipt.status.left.out = 含めていません
+journal.window.oauth.receipt.status.left.out = 除外
 
 journal.window.oauth.receipt.status.partial = { $total }種類中{ $included }種類を含む
 
@@ -1411,7 +1411,7 @@ journal.window.search.link.entity = エンティティを開く
 
 journal.window.search.link.map = 地図で開く
 
-journal.window.search.link.transcript = 記憶で開く
+journal.window.search.link.transcript = 記憶画面で開く
 
 journal.window.search.link.week = その週を開く →
 
@@ -1619,7 +1619,7 @@ journal.window.transcripts.analysis.state.failed.screen = この画面メディ�
 
 journal.window.transcripts.analysis.state.pending = 保留中
 
-journal.window.transcripts.analysis.state.purged = 元のファイルを利用できません
+journal.window.transcripts.analysis.state.purged = 元のファイルは利用できません
 
 journal.window.transcripts.analyzing.label.label.analyzing = 分析しています…
 
@@ -1819,7 +1819,7 @@ journal.window.transcripts.consent.stretch.copy.body.body.data = からだのデ
 
 journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.import.that.s = まだ実行中のインポートのもの
 
-journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = インポートしたもの
+journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = インポートした項目
 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = その時間帯のほかの区間で、消去日までゴミ箱に残っているもの
 
@@ -1839,7 +1839,7 @@ journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = その時期についてエージェントが保存した記憶
 
-journal.window.transcripts.consent.stretch.copy.other.other.things.in.your.journal = ジャーナル内のそのほかのもの
+journal.window.transcripts.consent.stretch.copy.other.other.things.in.your.journal = ジャーナル内のほかの項目
 
 journal.window.transcripts.consent.stretch.copy.processing.anything.your.journal.is.still.working = ジャーナルがまだ処理中のもの
 
@@ -2507,7 +2507,7 @@ journal.window.transcripts.photo.copy.pending = この写真はまだ説明さ�
 
 journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described = この写真を説明できませんでした。写真はジャーナルに残ります。
 
-journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = 写真に日付なし · インポート時刻に配置
+journal.window.transcripts.photo.copy.uploadfallback.no.date.in.photo.placed.at = 写真に日付がありません · インポート日時に配置
 
 journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = 写真ビューアー
 
@@ -2523,7 +2523,7 @@ journal.window.transcripts.response.detail.failed.to.start.analysis.detail = 分
 
 journal.window.transcripts.response.detail.file.not.found = ファイルが見つかりません
 
-journal.window.transcripts.response.detail.invalid.day.format = 無効な日付形式
+journal.window.transcripts.response.detail.invalid.day.format = 日付の形式が無効です
 
 journal.window.transcripts.response.detail.invalid.delete.body = 無効な削除リクエスト本文
 
@@ -2543,7 +2543,7 @@ journal.window.transcripts.response.detail.modality.must.be.audio.screen.or = mo
 
 journal.window.transcripts.response.detail.raw.media.is.no.longer.available = 元のメディアはもう利用できません
 
-journal.window.transcripts.response.detail.saying.who.said.a.line.needs = 誰の発言かを指定するには所有者が必要です
+journal.window.transcripts.response.detail.saying.who.said.a.line.needs = 発言者の指定には所有者の操作が必要です
 
 journal.window.transcripts.response.detail.segment.directory.not.found = 区間ディレクトリが見つかりません
 
@@ -2579,11 +2579,11 @@ journal.window.transcripts.response.error.only.you.can.say.who.said = 誰の発�
 
 journal.window.transcripts.response.error.reason.nothing.was.deleted = { $reason }。何も削除されていません。
 
-journal.window.transcripts.response.error.that.action.isn.t.available.in = その操作は、現在の状態では使えません。
+journal.window.transcripts.response.error.that.action.isn.t.available.in = その操作は、現在の状態では利用できません。
 
 journal.window.transcripts.response.error.that.day.couldn.t.be.used = その日は使えませんでした。
 
-journal.window.transcripts.response.error.that.delete.couldn.t.be.read = その削除内容を読み取れなかったため、何も削除されていません。
+journal.window.transcripts.response.error.that.delete.couldn.t.be.read = その削除要求を読み取れなかったため、何も削除されませんでした。
 
 journal.window.transcripts.response.error.that.file.couldn.t.be.read = そのファイルは読み取れませんでした。
 
@@ -2605,9 +2605,9 @@ journal.window.transcripts.response.error.the.end.has.to.be.after = 終了は開
 
 journal.window.transcripts.response.error.who.said.that.line.couldn.t = 誰の発言かを保存できませんでした。
 
-journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = ジャーナルはその削除を完了できませんでした。再読み込みして確認してください。
+journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = 削除を完了できませんでした。再読み込みして確認してください。
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that = ゴミ箱へ移動できなかったため、何も削除されていません。
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that = ゴミ箱へ移動できなかったため、何も削除されませんでした。
 
 journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = ゴミ箱へ移動できませんでした。
 
@@ -3025,7 +3025,7 @@ journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = コ�
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = コンフィデンシャル処理では{ $language }を文字起こしできないため、この録音ファイルはジャーナルに残り、外部には送信されていません。
 
-journal.window.transcripts.speech.wait.hosted.unavailable.heading = コンフィデンシャル処理は{ $language }を文字起こししません
+journal.window.transcripts.speech.wait.hosted.unavailable.heading = コンフィデンシャル処理では{ $language }の文字起こしに対応していません
 
 journal.window.transcripts.speech.wait.lane.disabled.body = この録音ファイルはジャーナルに残ります。音声の文字起こし方法を選ぶには、文字起こし設定か思考ページを確認してください。
 
@@ -3051,9 +3051,9 @@ journal.window.transcripts.speech.wait.missing.original.trash = この録音フ�
 
 journal.window.transcripts.speech.wait.missing.original.trash.heading = 元の音声はゴミ箱にあります
 
-journal.window.transcripts.speech.wait.offline.body = ジャーナルのコンピューターがupdates.solstone.appに接続できなかったため、{ $language }のダウンロードを一時停止しています（{ $saved }保存済み）。自動で再試行します。
+journal.window.transcripts.speech.wait.offline.body = { $language }のダウンロードは、ジャーナルのコンピューターがupdates.solstone.appに接続できなかったため一時停止中です（{ $saved }保存済み）。自動で再試行します。
 
-journal.window.transcripts.speech.wait.offline.body.zero.saved = ジャーナルのコンピューターがupdates.solstone.appに接続できなかったため、{ $language }のダウンロードを一時停止しています。自動で再試行します。
+journal.window.transcripts.speech.wait.offline.body.zero.saved = { $language }のダウンロードは、ジャーナルのコンピューターがupdates.solstone.appに接続できなかったため一時停止中です。自動で再試行します。
 
 journal.window.transcripts.speech.wait.offline.heading = { $language }のダウンロードの再試行待ち
 
@@ -3255,13 +3255,13 @@ journal.window.transcripts.trash.copy.message.it.may.already.be.back.in = すで
 
 journal.window.transcripts.trash.copy.message.it.may.already.be.erased.reload = すでに消去されている可能性があります。再読み込みして確認してください。
 
-journal.window.transcripts.trash.copy.message.it.may.already.be.in.the = すでにゴミ箱にある可能性があります。再読み込みして確認してください。
+journal.window.transcripts.trash.copy.message.it.may.already.be.in.the = すでにゴミ箱に入っている可能性があります。再読み込みして確認してください。
 
 journal.window.transcripts.trash.copy.message.it.s.back.in.your.journal = ジャーナルに戻りました。
 
-journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you = ゴミ箱にあります。ゴミ箱からもう一度お試しください。
+journal.window.transcripts.trash.copy.message.it.s.in.the.trash.you = ゴミ箱にあります。そこから再試行できます。
 
-journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash = まだゴミ箱にあります。ゴミ箱からもう一度お試しください。
+journal.window.transcripts.trash.copy.message.it.s.still.in.the.trash = まだゴミ箱にあります。そこから再試行できます。
 
 journal.window.transcripts.trash.copy.message.it.s.still.in.your.journal = まだジャーナルにあります。
 
@@ -3269,11 +3269,11 @@ journal.window.transcripts.trash.copy.message.they.may.already.be.back.in = す�
 
 journal.window.transcripts.trash.copy.message.they.may.already.be.erased.reload = すでに消去されている可能性があります。再読み込みして確認してください。
 
-journal.window.transcripts.trash.copy.message.they.may.already.be.in.the = すでにゴミ箱にある可能性があります。再読み込みして確認してください。
+journal.window.transcripts.trash.copy.message.they.may.already.be.in.the = すでにゴミ箱に入っている可能性があります。再読み込みして確認してください。
 
 journal.window.transcripts.trash.copy.message.they.re.back.in.your.journal = ジャーナルに戻りました。
 
-journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash = まだゴミ箱にあります。ゴミ箱からもう一度お試しください。
+journal.window.transcripts.trash.copy.message.they.re.still.in.the.trash = まだゴミ箱にあります。そこから再試行できます。
 
 journal.window.transcripts.trash.copy.opentrash.open.trash = ゴミ箱を開く
 
@@ -3283,7 +3283,7 @@ journal.window.transcripts.trash.copy.recover.recover = 復元
 
 journal.window.transcripts.trash.copy.select.select = 選択
 
-journal.window.transcripts.trash.copy.selectall.select.all = すべて選択
+journal.window.transcripts.trash.copy.selectall.select.all = すべてを選択
 
 journal.window.transcripts.trash.copy.title.couldn.t.erase.those = 消去できませんでした
 
@@ -3310,11 +3310,11 @@ journal.window.transcripts.trash.receipt.erase.partial.help = { $remaining_quant
 }
 
 journal.window.transcripts.trash.receipt.keep.remaining = { $remaining_quantity ->
-   *[other] { $remaining }個はまだジャーナルに残っており、下に印が付いています。
+   *[other] { $remaining }個はまだジャーナルにあり、下に印が付いています。
 }
 
 journal.window.transcripts.trash.receipt.marked.remaining = { $remaining_quantity ->
-   *[other] { $remaining }個は移動できず、まだジャーナルに残っています（下に印が付いています）。
+   *[other] { $remaining }個は移動できず、まだジャーナルにあり、下に印が付いています。
 }
 
 journal.window.transcripts.trash.receipt.partial.erase = { $processed_quantity ->
@@ -3336,15 +3336,15 @@ journal.window.transcripts.trash.receipt.partial.recovery = { $processed_quantit
 }
 
 journal.window.transcripts.trash.receipt.recovery.partial.help = { $remaining_quantity ->
-   *[other] 残りはまだゴミ箱にあります。ゴミ箱からもう一度お試しください。
+   *[other] ほかはまだゴミ箱にあります。そこから再試行できます。
 }
 
 journal.window.transcripts.trash.receipt.segment.erase.failed = その区間を消去できませんでした
 
 journal.window.transcripts.trash.receipt.segment.erase.when = { $when ->
-    [today] 復元しない限り今日消去されます。
-    [tomorrow] 復元しない限り明日消去されます。
-   *[date] 復元しない限り{ $erase_day }に消去されます。
+    [today] 復元しない限り、今日消去されます。
+    [tomorrow] 復元しない限り、明日消去されます。
+   *[date] 復元しない限り、{ $erase_day }に消去されます。
 }
 
 journal.window.transcripts.trash.receipt.segment.erased = 区間をジャーナルから消去しました
@@ -3354,9 +3354,9 @@ journal.window.transcripts.trash.receipt.segment.recovered = 区間を復元し�
 journal.window.transcripts.trash.receipt.segment.recovery.failed = その区間を復元できませんでした
 
 journal.window.transcripts.trash.receipt.segments.erase.when = { $when ->
-    [today] 復元しない限り今日消去されます。
-    [tomorrow] 復元しない限り明日消去されます。
-   *[date] 復元しない限り{ $erase_day }に消去されます。
+    [today] 復元しない限り、今日消去されます。
+    [tomorrow] 復元しない限り、明日消去されます。
+   *[date] 復元しない限り、{ $erase_day }に消去されます。
 }
 
 journal.window.transcripts.trash.receipt.segments.erased = { $segments_quantity ->
@@ -3411,7 +3411,7 @@ journal.window.transcripts.visible.text.no.body.context.in.this.window = この�
 
 journal.window.transcripts.visible.text.nothing.in.this.range = この範囲には何もありません
 
-journal.window.transcripts.visible.text.now = 現在
+journal.window.transcripts.visible.text.now = 今
 
 journal.window.transcripts.visible.text.pages = ページ:
 
