@@ -821,7 +821,7 @@
 .map-month-wrap.dragging svg { cursor: grabbing; }
 .map-month-zoom { position: absolute; bottom: 8px; right: 8px; display: flex; gap: 6px; }
 .map-month-zoom button { width: var(--touch-min); height: var(--touch-min); border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); background: var(--paper); font-size: 20px; font-weight: 600; line-height: 1; box-shadow: 0 1px 4px rgba(55, 38, 18, .08); color: var(--ink); }
-.map-month-zoom button.fit { font-size: 13px; }
+.map-month-zoom button.fit { width: auto; min-width: var(--touch-min); padding: 0 10px; white-space: nowrap; font-size: 13px; }
 .map-month-outside { display: inline-flex; align-items: center; margin: 10px 16px 0; min-height: var(--touch-min); padding: 0 12px; border: 1px solid var(--hairline-2); border-radius: var(--radius-sm); background: var(--paper); font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
 .map-month-outside[hidden] { display: none; }
 .map-month-outside:hover, .map-month-zoom button:hover { background: var(--orange-wash); }
