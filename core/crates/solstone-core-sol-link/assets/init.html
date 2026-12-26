@@ -1999,15 +1999,35 @@
       { hostedChoose });
     }
 
+    function leaveRestore() {
+      if (window.location.hash === '#restore') {
+        const url = new URL(window.location.href);
+        url.hash = '';
+        if (window.history && typeof window.history.replaceState === 'function') {
+          try {
+            window.history.replaceState(window.history.state, '', url.href);
+          } catch (_) {
+            window.location.replace(url.href);
+            return;
+          }
+        } else {
+          window.location.replace(url.href);
+          return;
+        }
+      }
+      window.location.reload();
+    }
+
     async function abandonRestore() {
       try {
         if (restoreCapability) await restorePost('hosted/cancel', { capability: restoreCapability }).catch(() => {});
         if (restoreTouched || recoveryShown) await restorePost('abandon');
-        window.location.reload();
       } catch (error) {
         if (recoveryShown) recoveryError(restoreFailure(error));
         else setRestoreMessage('', restoreFailure(error));
+        return;
       }
+      leaveRestore();
     }
 
     // Fill the text before anything here can show or focus it.
@@ -2022,7 +2042,7 @@
     restoreEl('restore-hosted').addEventListener('submit', signInToRestore);
     restoreEl('restore-older').addEventListener('click', showMoreBackups);
     restoreEl('restore-start').addEventListener('click', startChosenRestore);
-    restoreEl('restore-back').addEventListener('click', () => { if (restoreTouched) abandonRestore(); else window.location.reload(); });
+    restoreEl('restore-back').addEventListener('click', () => { if (restoreTouched) abandonRestore(); else leaveRestore(); });
     // ========== END RESTORE ==========
 
     function shouldPoll() {

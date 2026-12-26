@@ -1306,6 +1306,105 @@ fn owner_name_choice_error(error: OwnerNameError) -> ChoiceError {
     }
 }
 
+fn write_confirmed_owner_name(
+    config: &mut Map<String, Value>,
+    name: &str,
+    preferred: &str,
+) -> bool {
+    let mut changed = false;
+    let identity = object_mut(config, "identity");
+    for (key, value) in [("name", name), ("preferred", preferred)] {
+        let next = Value::String(value.to_owned());
+        if identity.get(key) != Some(&next) {
+            identity.insert(key.to_owned(), next);
+            changed = true;
+        }
+    }
+    let setup = object_mut(config, "setup");
+    if setup.get("name_confirmed") != Some(&Value::Bool(true)) {
+        setup.insert("name_confirmed".to_owned(), Value::Bool(true));
+        changed = true;
+    }
+    changed
+}
+
+fn apply_finalize_owner_name(
+    config: &mut Map<String, Value>,
+    name: Option<&str>,
+    preferred: Option<&str>,
+) -> Result<bool, ChoiceError> {
+    match (name, preferred) {
+        (Some(name), Some(preferred)) => Ok(write_confirmed_owner_name(config, name, preferred)),
+        (Some(single), None) | (None, Some(single)) => {
+            Ok(write_confirmed_owner_name(config, single, single))
+        }
+        (None, None) => normalize_valid_owner_identity_in_config(config),
+    }
+}
+
+fn stamp_setup_completion(
+    config: &mut Map<String, Value>,
+    timezone: Option<&str>,
+    setup_locale: &str,
+) -> bool {
+    let mut changed = false;
+    if let Some(tz) = timezone {
+        let identity = object_mut(config, "identity");
+        let next = json!(tz);
+        if identity.get("timezone") != Some(&next) {
+            identity.insert("timezone".to_owned(), next);
+            changed = true;
+        }
+    }
+    changed |= record_setup_language(config, setup_locale);
+    let completed_at = json!(now_ms());
+    let setup = object_mut(config, "setup");
+    if setup.get("completed_at") != Some(&completed_at) {
+        setup.insert("completed_at".to_owned(), completed_at);
+        changed = true;
+    }
+    changed
+}
+
+fn require_committed_identity(locale: &str, journal_root: &Path) -> Option<Response> {
+    match establish::load_committed(journal_root) {
+        Ok(Some(_)) => None,
+        Ok(None) => Some(
+            error_envelope(
+                "identity_not_locked",
+                text(locale, "journal.setup.refusal.bad.request"),
+                text(
+                    locale,
+                    "journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish",
+                ),
+                StatusCode::BAD_REQUEST,
+            )
+            .into_response(),
+        ),
+        Err(error) => Some(establish_error(locale, error)),
+    }
+}
+
+fn sync_setup_owner_principal(
+    journal_root: &Path,
+    locale: &str,
+    previous_names: &[String],
+    previous_emails: &[String],
+) -> Option<Response> {
+    solstone_core_entity::sync_configured_principal(journal_root, previous_names, previous_emails)
+        .err()
+        .map(|error| {
+            log::warn!("setup owner identity failed: {error}");
+            error_envelope(
+                "owner_identity_failed",
+                text(locale, "journal.setup.refusal.internal.server.error"),
+                text(locale, "journal.setup.refusal.owner.identity.failed"),
+                StatusCode::INTERNAL_SERVER_ERROR,
+            )
+            .into_response()
+        })
+}
+
 fn normalize_valid_owner_identity_in_config(
     config: &mut Map<String, Value>,
 ) -> Result<bool, ChoiceError> {
@@ -1531,20 +1630,7 @@ async fn init_action(
                             value: Ok(()),
                         };
                     }
-                    let mut changed = false;
-                    let identity = object_mut(config, "identity");
-                    for key in ["name", "preferred"] {
-                        let next = Value::String(valid_name.clone());
-                        if identity.get(key) != Some(&next) {
-                            identity.insert(key.to_owned(), next);
-                            changed = true;
-                        }
-                    }
-                    let setup = object_mut(config, "setup");
-                    if setup.get("name_confirmed") != Some(&Value::Bool(true)) {
-                        setup.insert("name_confirmed".to_owned(), Value::Bool(true));
-                        changed = true;
-                    }
+                    let changed = write_confirmed_owner_name(config, &valid_name, &valid_name);
                     JournalConfigMutation {
                         changed,
                         value: Ok(()),
@@ -1865,18 +1951,8 @@ async fn init_action(
                 valid_tz = Some(tz);
             }
 
-            match establish::load_committed(&state.journal_root) {
-                Ok(Some(_)) => {}
-                Ok(None) => {
-                    return error_envelope(
-                        "identity_not_locked",
-                        text(locale, "journal.setup.refusal.bad.request"),
-                        text(locale, "journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish"),
-                        StatusCode::BAD_REQUEST,
-                    )
-                    .into_response();
-                }
-                Err(error) => return establish_error(locale, error),
+            if let Some(response) = require_committed_identity(locale, &state.journal_root) {
+                return response;
             }
 
             let base_config = match load_mutation_base(&state.journal_root) {
@@ -1935,27 +2011,20 @@ async fn init_action(
                             )),
                         };
                     }
-                    if let Some(name) = valid_name.as_ref() {
-                        let identity = object_mut(config, "identity");
-                        identity.insert("name".into(), json!(name));
-                        identity.insert("preferred".into(), json!(name));
-                        object_mut(config, "setup").insert("name_confirmed".into(), json!(true));
-                    } else if let Err(error) = normalize_valid_owner_identity_in_config(config) {
+                    if let Err(error) =
+                        apply_finalize_owner_name(config, valid_name.as_deref(), None)
+                    {
                         return JournalConfigMutation {
                             changed: false,
                             value: Err(error),
                         };
-                    }
-                    object_mut(config, "setup").insert("completed_at".into(), json!(now_ms()));
-                    if let Some(tz) = valid_tz.as_ref() {
-                        object_mut(config, "identity").insert("timezone".into(), json!(tz));
                     }
                     let setup_locale = resolve_setup_language(
                         req.language.as_deref(),
                         locale,
                         solstone_core_journal_config::packaged_locales(),
                     );
-                    record_setup_language(config, setup_locale);
+                    stamp_setup_completion(config, valid_tz.as_deref(), setup_locale);
                     JournalConfigMutation {
                         changed: true,
                         value: Ok((true, previous)),
@@ -1971,20 +2040,13 @@ async fn init_action(
             };
             // Finishing setup here is the same step as `/init/finalize`, so it
             // makes the owner's person from their configured name the same way.
-            if let Err(error) = solstone_core_entity::sync_configured_principal(
+            if let Some(response) = sync_setup_owner_principal(
                 &state.journal_root,
+                locale,
                 &previous_names,
                 &previous_emails,
             ) {
-                log::warn!("setup owner identity failed: {error}");
-                let detail = text(locale, "journal.setup.refusal.owner.identity.failed");
-                return error_envelope(
-                    "owner_identity_failed",
-                    text(locale, "journal.setup.refusal.internal.server.error"),
-                    detail,
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                )
-                .into_response();
+                return response;
             }
         }
         _ => {
@@ -2021,21 +2083,8 @@ async fn init_finalize(
     if let Some(response) = refuse_recovery_mutation(locale, &state.journal_root) {
         return response;
     }
-    match establish::load_committed(&state.journal_root) {
-        Ok(Some(_)) => {}
-        Ok(None) => {
-            return error_envelope(
-                "identity_not_locked",
-                text(locale, "journal.setup.refusal.bad.request"),
-                text(
-                    locale,
-                    "journal.setup.refusal.journal.id.must.be.locked.before.setup.can.finish",
-                ),
-                StatusCode::BAD_REQUEST,
-            )
-            .into_response();
-        }
-        Err(error) => return establish_error(locale, error),
+    if let Some(response) = require_committed_identity(locale, &state.journal_root) {
+        return response;
     }
 
     let request = match serde_json::from_slice::<FinalizeRequest>(&body) {
@@ -2173,68 +2222,27 @@ async fn init_finalize(
             if convey.remove("allow_network_access").is_some() {
                 changed = true;
             }
-            match (parsed_name.as_ref(), parsed_preferred.as_ref()) {
-                (Some(name), Some(preferred)) => {
-                    let identity = object_mut(config, "identity");
-                    if identity.get("name") != Some(&json!(name)) {
-                        identity.insert("name".to_owned(), json!(name));
-                        changed = true;
-                    }
-                    if identity.get("preferred") != Some(&json!(preferred)) {
-                        identity.insert("preferred".to_owned(), json!(preferred));
-                        changed = true;
-                    }
-                    let setup = object_mut(config, "setup");
-                    if setup.get("name_confirmed") != Some(&Value::Bool(true)) {
-                        setup.insert("name_confirmed".to_owned(), Value::Bool(true));
-                        changed = true;
-                    }
+            match apply_finalize_owner_name(
+                config,
+                parsed_name.as_deref(),
+                parsed_preferred.as_deref(),
+            ) {
+                Ok(updated) => changed |= updated,
+                Err(error) => {
+                    return JournalConfigMutation {
+                        changed: false,
+                        value: Err(error),
+                    };
                 }
-                (Some(single), None) | (None, Some(single)) => {
-                    let identity = object_mut(config, "identity");
-                    for key in ["name", "preferred"] {
-                        if identity.get(key) != Some(&json!(single)) {
-                            identity.insert(key.to_owned(), json!(single));
-                            changed = true;
-                        }
-                    }
-                    let setup = object_mut(config, "setup");
-                    if setup.get("name_confirmed") != Some(&Value::Bool(true)) {
-                        setup.insert("name_confirmed".to_owned(), Value::Bool(true));
-                        changed = true;
-                    }
-                }
-                (None, None) => match normalize_valid_owner_identity_in_config(config) {
-                    Ok(normalized) => changed |= normalized,
-                    Err(error) => {
-                        return JournalConfigMutation {
-                            changed: false,
-                            value: Err(error),
-                        };
-                    }
-                },
             }
-            if let Some(tz) = request
+            let valid_tz = request
                 .timezone
                 .as_ref()
                 .and_then(Value::as_str)
                 .filter(|text| {
                     !text.is_empty() && solstone_core_journal_config::parse_zone(text).is_some()
-                })
-            {
-                let identity = object_mut(config, "identity");
-                if identity.get("timezone") != Some(&json!(tz)) {
-                    identity.insert("timezone".to_owned(), json!(tz));
-                    changed = true;
-                }
-            }
-            changed |= record_setup_language(config, locale);
-            let setup = object_mut(config, "setup");
-            let completed_at = now_ms();
-            if setup.get("completed_at") != Some(&json!(completed_at)) {
-                setup.insert("completed_at".to_owned(), json!(completed_at));
-                changed = true;
-            }
+                });
+            changed |= stamp_setup_completion(config, valid_tz, locale);
             let retention = object_mut(config, "retention");
             for (key, value) in [
                 ("raw_media", Value::String(retention_mode)),
@@ -2289,20 +2297,13 @@ async fn init_finalize(
         }
     }
 
-    if let Err(error) = solstone_core_entity::sync_configured_principal(
+    if let Some(response) = sync_setup_owner_principal(
         &state.journal_root,
+        locale,
         &previous_names,
         &previous_emails,
     ) {
-        log::warn!("setup finalize owner identity failed: {error}");
-        let detail = text(locale, "journal.setup.refusal.owner.identity.failed");
-        return error_envelope(
-            "owner_identity_failed",
-            text(locale, "journal.setup.refusal.internal.server.error"),
-            detail,
-            StatusCode::INTERNAL_SERVER_ERROR,
-        )
-        .into_response();
+        return response;
     }
 
     let redirect = state.host.opens_on(&state.journal_root).to_owned();
@@ -4120,5 +4121,129 @@ mod init_html_tests {
             );
             assert!(!fallback.contains(invalid));
         }
+    }
+}
+
+#[cfg(test)]
+mod setup_owner_name_tests {
+    use serde_json::{Map, Value, json};
+
+    use super::{
+        ENGLISH, apply_finalize_owner_name, stamp_setup_completion, write_confirmed_owner_name,
+    };
+
+    fn map(value: Value) -> Map<String, Value> {
+        value.as_object().cloned().expect("json object")
+    }
+
+    #[test]
+    fn write_confirmed_owner_name_tracks_each_field_and_is_idempotent() {
+        let mut config = map(json!({}));
+        assert!(write_confirmed_owner_name(
+            &mut config,
+            "Ada Lovelace",
+            "Ada"
+        ));
+        assert_eq!(config["identity"]["name"], "Ada Lovelace");
+        assert_eq!(config["identity"]["preferred"], "Ada");
+        assert_eq!(config["setup"]["name_confirmed"], true);
+        assert!(!write_confirmed_owner_name(
+            &mut config,
+            "Ada Lovelace",
+            "Ada"
+        ));
+
+        // Changing any single field reports changed == true.
+        let mut name_diff = config.clone();
+        assert!(write_confirmed_owner_name(&mut name_diff, "Grace", "Ada"));
+        assert_eq!(name_diff["identity"]["name"], "Grace");
+        assert_eq!(name_diff["identity"]["preferred"], "Ada");
+
+        let mut preferred_diff = config.clone();
+        assert!(write_confirmed_owner_name(
+            &mut preferred_diff,
+            "Ada Lovelace",
+            "Addie"
+        ));
+        assert_eq!(preferred_diff["identity"]["preferred"], "Addie");
+
+        let mut unconfirmed = map(json!({
+            "identity": {"name": "Ada", "preferred": "Ada"},
+            "setup": {"name_confirmed": false}
+        }));
+        assert!(write_confirmed_owner_name(&mut unconfirmed, "Ada", "Ada"));
+        assert_eq!(unconfirmed["setup"]["name_confirmed"], true);
+        assert!(!write_confirmed_owner_name(&mut unconfirmed, "Ada", "Ada"));
+    }
+
+    #[test]
+    fn apply_finalize_owner_name_handles_pair_single_and_normalization() {
+        let mut pair = map(json!({}));
+        assert_eq!(
+            apply_finalize_owner_name(&mut pair, Some("Ada Lovelace"), Some("Ada")),
+            Ok(true)
+        );
+        assert_eq!(pair["identity"]["name"], "Ada Lovelace");
+        assert_eq!(pair["identity"]["preferred"], "Ada");
+        assert_eq!(pair["setup"]["name_confirmed"], true);
+
+        let mut name_only = map(json!({"identity": {"name": "Jane Doe", "preferred": "jdoe"}}));
+        assert_eq!(
+            apply_finalize_owner_name(&mut name_only, Some("Ada"), None),
+            Ok(true)
+        );
+        assert_eq!(name_only["identity"]["name"], "Ada");
+        assert_eq!(name_only["identity"]["preferred"], "Ada");
+        assert_eq!(name_only["setup"]["name_confirmed"], true);
+
+        let mut preferred_only =
+            map(json!({"identity": {"name": "Jane Doe", "preferred": "jdoe"}}));
+        assert_eq!(
+            apply_finalize_owner_name(&mut preferred_only, None, Some("Addie")),
+            Ok(true)
+        );
+        assert_eq!(preferred_only["identity"]["name"], "Addie");
+        assert_eq!(preferred_only["identity"]["preferred"], "Addie");
+        assert_eq!(preferred_only["setup"]["name_confirmed"], true);
+
+        // Absent explicit names normalize an invalid sibling without forcing name_confirmed.
+        let mut normalized = map(json!({"identity": {"name": "Ada", "preferred": "Owner"}}));
+        assert_eq!(
+            apply_finalize_owner_name(&mut normalized, None, None),
+            Ok(true)
+        );
+        assert_eq!(normalized["identity"]["name"], "Ada");
+        assert_eq!(normalized["identity"]["preferred"], "Ada");
+        assert!(normalized.get("setup").is_none());
+
+        // Missing valid name refuses without mutating config.
+        let original = map(json!({"identity": {"name": "", "preferred": "Owner"}}));
+        let mut empty = original.clone();
+        let err = apply_finalize_owner_name(&mut empty, None, None).unwrap_err();
+        assert_eq!(err.0, "owner_name_required");
+        assert_eq!(empty, original);
+    }
+
+    #[test]
+    fn stamp_setup_completion_records_timestamp_optional_zone_and_non_english_language() {
+        let mut english = map(json!({"identity": {"name": "Ada"}}));
+        assert!(stamp_setup_completion(&mut english, None, ENGLISH));
+        assert!(english["setup"]["completed_at"].as_i64().unwrap() > 0);
+        assert!(english["identity"].get("timezone").is_none());
+        assert!(english["identity"].get("language").is_none());
+
+        let mut localized = map(json!({"identity": {"name": "Ada"}}));
+        assert!(stamp_setup_completion(
+            &mut localized,
+            Some("America/Denver"),
+            "th"
+        ));
+        assert!(localized["setup"]["completed_at"].as_i64().unwrap() > 0);
+        assert_eq!(localized["identity"]["timezone"], "America/Denver");
+        assert_eq!(localized["identity"]["language"], "th");
+
+        let mut preserved = map(json!({"identity": {"name": "Ada", "language": "hi"}}));
+        assert!(stamp_setup_completion(&mut preserved, None, "th"));
+        assert_eq!(preserved["identity"]["language"], "hi");
     }
 }

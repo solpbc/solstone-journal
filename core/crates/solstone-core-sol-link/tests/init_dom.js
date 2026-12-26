@@ -3255,12 +3255,15 @@ async function runTests(manifestDir, setupCopy) {
       { id: 'snap-2', time: '2026-12-04T10:00:00Z', subtree: '/journal' },
     ]);
 
-    const createRealHeadRestoreEnv = (fetchHandler) => {
+    const createRealHeadRestoreEnv = (fetchHandler, { url = 'http://127.0.0.1:42791/init', history: withHistory = true, throwOnReplaceState = false } = {}) => {
       const domListeners = {};
       const timers = new Map();
       let now = 0;
       let nextTimerId = 1;
       let reloadCount = 0;
+      const reloadedUrls = [];
+      const replacedUrls = [];
+      const replaceStateCalls = [];
       const focusEvents = [];
       const doc = {
         title: '',
@@ -3285,16 +3288,63 @@ async function runTests(manifestDir, setupCopy) {
         origFocus();
       };
 
+      const initialParsed = new globalThis.URL(url);
+      const locationObj = {
+        href: initialParsed.href,
+        origin: initialParsed.origin,
+        pathname: initialParsed.pathname,
+        search: initialParsed.search,
+        hash: initialParsed.hash,
+        assign(u) {
+          const resolved = new globalThis.URL(String(u), this.href);
+          this.href = resolved.href;
+          this.origin = resolved.origin;
+          this.pathname = resolved.pathname;
+          this.search = resolved.search;
+          this.hash = resolved.hash;
+        },
+        replace(u) {
+          const resolved = new globalThis.URL(String(u), this.href);
+          this.href = resolved.href;
+          this.origin = resolved.origin;
+          this.pathname = resolved.pathname;
+          this.search = resolved.search;
+          this.hash = resolved.hash;
+          replacedUrls.push(this.href);
+        },
+        reload() {
+          reloadCount += 1;
+          reloadedUrls.push(this.href);
+        },
+      };
+
+      const historyObj = withHistory ? {
+        state: { initial: true },
+        replaceState(state, _title, nextUrl) {
+          if (throwOnReplaceState) throw new Error('SecurityError: replaceState blocked');
+          this.state = state;
+          // Real browsers treat omitted, null, undefined, or empty URL as a no-op on location.
+          if (nextUrl === null || nextUrl === undefined || nextUrl === '') {
+            replaceStateCalls.push(nextUrl);
+            return;
+          }
+          const resolved = new globalThis.URL(String(nextUrl), locationObj.href);
+          if (resolved.origin !== locationObj.origin) {
+            throw new Error(`SecurityError: cross-origin replaceState ${resolved.href}`);
+          }
+          locationObj.href = resolved.href;
+          locationObj.origin = resolved.origin;
+          locationObj.pathname = resolved.pathname;
+          locationObj.search = resolved.search;
+          locationObj.hash = resolved.hash;
+          replaceStateCalls.push(resolved.href);
+        },
+      } : undefined;
+
       const sandbox = {
         document: doc,
-        location: {
-          href: 'http://127.0.0.1:42791/init',
-          origin: 'http://127.0.0.1:42791',
-          pathname: '/init',
-          hash: '',
-          assign(u) { this.href = u; },
-          reload() { reloadCount += 1; },
-        },
+        location: locationObj,
+        history: historyObj,
         navigator: { userAgent: '' },
         solstoneOutside: {
           reserveBlank() { return { kind: 'window' }; },
@@ -3373,6 +3423,9 @@ async function runTests(manifestDir, setupCopy) {
         advance,
         boot,
         focusEvents,
+        reloadedUrls,
+        replacedUrls,
+        replaceStateCalls,
         getReloadCount() { return reloadCount; },
       };
     };
@@ -4150,6 +4203,203 @@ async function runTests(manifestDir, setupCopy) {
       await env.flush();
       assert.strictEqual(env.doc.getElementById('setup-recovery').hidden, false);
       assert.strictEqual(env.doc.getElementById('setup-restore').hidden, true);
+    }
+
+    // 8. Back leaving #restore clears only that fragment on successful exit (untouched Back,
+    //    touched Back after abandonRestore, and interrupted recovery #recovery-back), preserves
+    //    unrelated query/hash parts, keeps failed abandon on screen without clearing #restore,
+    //    and re-booting at the reload URL lands in ordinary setup instead of reopening restore.
+    {
+      const assertReloadEntersOrdinarySetup = async (nextUrl, label) => {
+        const reloaded = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/state') return resp(200, readyState(), url);
+          if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+          throw new Error(`unexpected fetch on reload ${url}`);
+        }, { url: nextUrl });
+        await reloaded.boot();
+        assert.strictEqual(reloaded.doc.getElementById('setup-restore').hidden, true, `${label}: restore stays closed after reload`);
+        assert.strictEqual(reloaded.doc.getElementById('setup-thinking').hidden, false, `${label}: ordinary setup opens after reload`);
+      };
+
+      // 8a. Untouched Back from /init?keep=1#restore clears #restore before reload and never calls abandon.
+      {
+        const calls = [];
+        const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          calls.push(url);
+          if (url === '/init/api/state') return resp(200, readyState(), url);
+          if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+          throw new Error(`unexpected fetch ${url}`);
+        }, { url: 'http://127.0.0.1:42791/init?keep=1#restore' });
+        assert.strictEqual(env.doc.getElementById('setup-restore').hidden, false);
+        assert.strictEqual(env.doc.activeElement, env.doc.getElementById('restore-heading'));
+        await env.boot();
+        env.doc.getElementById('restore-back').click();
+        await env.flush();
+        assert.strictEqual(calls.some(u => u.startsWith('/init/api/restore/')), false);
+        assert.deepStrictEqual(env.replaceStateCalls, ['http://127.0.0.1:42791/init?keep=1']);
+        assert.deepStrictEqual(env.reloadedUrls, ['http://127.0.0.1:42791/init?keep=1']);
+        assert.strictEqual(env.sandbox.location.hash, '');
+        assert.strictEqual(env.sandbox.location.search, '?keep=1');
+        await assertReloadEntersOrdinarySetup(env.reloadedUrls[0], 'untouched #restore');
+      }
+
+      // 8b. Touched Back from /init?keep=1#restore: best-effort hosted/cancel failure is swallowed,
+      //     successful abandon clears #restore before reload; failed abandon keeps #restore and stays put.
+      {
+        const touchHosted = async (env) => {
+          await env.boot();
+          env.doc.querySelector('input[value="operated"]').click();
+          env.doc.getElementById('restore-hosted-key').value = 'TEST-RECOVERY-KEY';
+          env.doc.getElementById('restore-sign-in').click();
+          await env.flush();
+          await env.advance(1000);
+          assert.strictEqual(env.doc.getElementById('restore-choose').hidden, false);
+        };
+
+        const posted = [];
+        const okEnv = createRealHeadRestoreEnv(async (url, opts, resp) => {
+          if (url.startsWith('/init/api/restore/')) posted.push([url, opts.body ? JSON.parse(opts.body) : null]);
+          if (url === '/init/api/state') return resp(200, readyState(), url);
+          if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+          if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-back' }, url);
+          if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+          if (url === '/init/api/restore/hosted/arm' || url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+          if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+          if (url === '/init/api/restore/hosted/cancel') return resp(500, { reason_code: 'broker_error' }, url);
+          if (url === '/init/api/restore/abandon') return resp(200, { ok: true }, url);
+          throw new Error(`unexpected fetch ${url}`);
+        }, { url: 'http://127.0.0.1:42791/init?keep=1#restore' });
+        await touchHosted(okEnv);
+        okEnv.doc.getElementById('restore-back').click();
+        await okEnv.flush();
+        assert.ok(posted.some(([u, b]) => u === '/init/api/restore/hosted/cancel' && b.capability === 'cap-back'));
+        assert.ok(posted.some(([u]) => u === '/init/api/restore/abandon'));
+        assert.deepStrictEqual(okEnv.replaceStateCalls, ['http://127.0.0.1:42791/init?keep=1']);
+        assert.deepStrictEqual(okEnv.reloadedUrls, ['http://127.0.0.1:42791/init?keep=1']);
+        await assertReloadEntersOrdinarySetup(okEnv.reloadedUrls[0], 'touched #restore abandon ok');
+
+        // Failed abandon: error rendered, no reload, no replaceState, #restore preserved.
+        const failEnv = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/state') return resp(200, readyState(), url);
+          if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+          if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-fail' }, url);
+          if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+          if (url === '/init/api/restore/hosted/arm' || url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+          if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+          if (url === '/init/api/restore/hosted/cancel') return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/abandon') return resp(409, { reason_code: 'restore_failed', error_text: 'synthetic: abandon refused' }, url);
+          throw new Error(`unexpected fetch ${url}`);
+        }, { url: 'http://127.0.0.1:42791/init?keep=1#restore' });
+        await touchHosted(failEnv);
+        failEnv.doc.getElementById('restore-back').click();
+        await failEnv.flush();
+        assert.strictEqual(failEnv.getReloadCount(), 0);
+        assert.deepStrictEqual(failEnv.replaceStateCalls, []);
+        assert.deepStrictEqual(failEnv.replacedUrls, []);
+        assert.strictEqual(failEnv.sandbox.location.href, 'http://127.0.0.1:42791/init?keep=1#restore');
+        assert.strictEqual(failEnv.sandbox.location.hash, '#restore');
+        assert.strictEqual(failEnv.doc.getElementById('setup-restore').hidden, false);
+        assert.strictEqual(failEnv.doc.getElementById('restore-error').hidden, false);
+        assert.ok(failEnv.doc.getElementById('restore-error').textContent.length > 0);
+
+        // If replaceState throws after abandon succeeds, leaveRestore falls back to location.replace
+        // cleanly without surfacing a false restore error.
+        const fallbackEnv = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/state') return resp(200, readyState(), url);
+          if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+          if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-fb' }, url);
+          if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+          if (url === '/init/api/restore/hosted/arm' || url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+          if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+          if (url === '/init/api/restore/hosted/cancel') return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/abandon') return resp(200, { ok: true }, url);
+          throw new Error(`unexpected fetch ${url}`);
+        }, { url: 'http://127.0.0.1:42791/init?keep=1#restore', throwOnReplaceState: true });
+        await touchHosted(fallbackEnv);
+        fallbackEnv.doc.getElementById('restore-back').click();
+        await fallbackEnv.flush();
+        assert.strictEqual(fallbackEnv.getReloadCount(), 0);
+        assert.deepStrictEqual(fallbackEnv.replacedUrls, ['http://127.0.0.1:42791/init?keep=1']);
+        assert.strictEqual(fallbackEnv.doc.getElementById('restore-error').hidden, true);
+        await assertReloadEntersOrdinarySetup(fallbackEnv.replacedUrls[0], 'replaceState throw fallback');
+      }
+
+      // 8c. Interrupted recovery (#recovery-back) opened via /init?keep=1#restore:
+      //     successful abandon clears #restore before reload; failed abandon stays in recovery with #restore intact.
+      {
+        const okRec = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/state') return resp(200, pendingHostedRecoveryState(), url);
+          if (url === '/init/api/restore/status') return resp(200, { operation: null }, url);
+          if (url === '/init/api/restore/abandon') return resp(200, { ok: true }, url);
+          throw new Error(`unexpected fetch ${url}`);
+        }, { url: 'http://127.0.0.1:42791/init?keep=1#restore' });
+        await okRec.boot();
+        assert.strictEqual(okRec.doc.getElementById('setup-recovery').hidden, false);
+        assert.strictEqual(okRec.doc.getElementById('recovery-back').hidden, false);
+        okRec.doc.getElementById('recovery-back').click();
+        await okRec.flush();
+        assert.deepStrictEqual(okRec.replaceStateCalls, ['http://127.0.0.1:42791/init?keep=1']);
+        assert.deepStrictEqual(okRec.reloadedUrls, ['http://127.0.0.1:42791/init?keep=1']);
+        await assertReloadEntersOrdinarySetup(okRec.reloadedUrls[0], 'recovery-back abandon ok');
+
+        const failRec = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/state') return resp(200, pendingHostedRecoveryState(), url);
+          if (url === '/init/api/restore/status') return resp(200, { operation: null }, url);
+          if (url === '/init/api/restore/abandon') return resp(409, { reason_code: 'restore_failed', error_text: 'synthetic: busy' }, url);
+          throw new Error(`unexpected fetch ${url}`);
+        }, { url: 'http://127.0.0.1:42791/init?keep=1#restore' });
+        await failRec.boot();
+        failRec.doc.getElementById('recovery-back').click();
+        await failRec.flush();
+        assert.strictEqual(failRec.getReloadCount(), 0);
+        assert.deepStrictEqual(failRec.replaceStateCalls, []);
+        assert.strictEqual(failRec.sandbox.location.href, 'http://127.0.0.1:42791/init?keep=1#restore');
+        assert.strictEqual(failRec.doc.getElementById('setup-recovery').hidden, false);
+        assert.strictEqual(failRec.doc.getElementById('recovery-error').hidden, false);
+      }
+
+      // 8d. Without #restore (no fragment or unrelated #other): Back leaves URL/hash untouched and reloads directly.
+      for (const startUrl of [
+        'http://127.0.0.1:42791/init?keep=1',
+        'http://127.0.0.1:42791/init?keep=1#other',
+      ]) {
+        // Untouched Back
+        const untouched = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/state') return resp(200, readyState(), url);
+          if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+          throw new Error(`unexpected fetch ${url}`);
+        }, { url: startUrl });
+        await untouched.boot();
+        assert.strictEqual(untouched.doc.getElementById('setup-restore').hidden, true, `${startUrl}: starts in ordinary setup`);
+        untouched.doc.getElementById('restore-door').click();
+        assert.strictEqual(untouched.doc.getElementById('setup-restore').hidden, false);
+        untouched.doc.getElementById('restore-back').click();
+        await untouched.flush();
+        assert.deepStrictEqual(untouched.replaceStateCalls, [], `${startUrl}: untouched never calls replaceState`);
+        assert.deepStrictEqual(untouched.reloadedUrls, [startUrl], `${startUrl}: untouched reloads exact URL`);
+
+        // Touched Back
+        const touched = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+          if (url === '/init/api/state') return resp(200, readyState(), url);
+          if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+          if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-u' }, url);
+          if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+          if (url === '/init/api/restore/hosted/arm' || url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+          if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+          if (url === '/init/api/restore/hosted/cancel') return resp(200, { ok: true }, url);
+          if (url === '/init/api/restore/abandon') return resp(200, { ok: true }, url);
+          throw new Error(`unexpected fetch ${url}`);
+        }, { url: startUrl });
+        await bootHostedPicker(touched);
+        touched.doc.getElementById('restore-back').click();
+        await touched.flush();
+        assert.deepStrictEqual(touched.replaceStateCalls, [], `${startUrl}: touched never calls replaceState`);
+        assert.deepStrictEqual(touched.reloadedUrls, [startUrl], `${startUrl}: touched reloads exact URL`);
+      }
     }
   }
 

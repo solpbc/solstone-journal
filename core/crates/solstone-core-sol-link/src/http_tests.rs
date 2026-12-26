@@ -2516,3 +2516,528 @@ async fn both_finalize_paths_require_valid_name_and_overwrite_stale_desktop_pref
     .await;
     assert_eq!(resp.status(), StatusCode::OK);
 }
+
+#[tokio::test]
+async fn absent_and_malformed_config_across_save_name_and_both_finishes() {
+    // 1. Absent config/journal.json:
+    //    - save_name materializes defaults with equal names + name_confirmed, no completed_at, no principal.
+    let absent_save = TempDir::new();
+    let resp = request(
+        absent_save.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"save_name","name":"Ada"})),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let saved_cfg: Value =
+        serde_json::from_slice(&fs::read(absent_save.path().join("config/journal.json")).unwrap())
+            .unwrap();
+    assert_eq!(saved_cfg["identity"]["name"], "Ada");
+    assert_eq!(saved_cfg["identity"]["preferred"], "Ada");
+    assert_eq!(saved_cfg["setup"]["name_confirmed"], true);
+    assert!(saved_cfg["setup"].get("completed_at").is_none());
+    assert!(
+        solstone_core_entity::read_journal_principal(absent_save.path())
+            .unwrap()
+            .is_none()
+    );
+
+    //    - action=finalize on absent config refuses 400 thinking_choice_required and leaves config absent.
+    let absent_action_fin = committed_journal();
+    let resp = request(
+        absent_action_fin.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"finalize","name":"Ada"})),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(
+        response_json(resp).await["reason_code"],
+        "thinking_choice_required"
+    );
+    assert!(
+        !absent_action_fin
+            .path()
+            .join("config/journal.json")
+            .exists()
+    );
+
+    //    - /init/finalize with older phone request shapes succeeds on absent config, defaulting to later/keep.
+    for body in [
+        json!({"name": "Ada"}),
+        json!({"name": "Ada", "timezone": "America/Denver"}),
+    ] {
+        let absent_phone = committed_journal();
+        let resp = request(
+            absent_phone.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/finalize",
+            Some(body.clone()),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::OK, "{body}");
+        assert_eq!(
+            response_json(resp).await,
+            json!({"success": true, "redirect": "/app/home", "warnings": []})
+        );
+        let cfg: Value = serde_json::from_slice(
+            &fs::read(absent_phone.path().join("config/journal.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(cfg["identity"]["name"], "Ada");
+        assert_eq!(cfg["identity"]["preferred"], "Ada");
+        assert_eq!(cfg["setup"]["name_confirmed"], true);
+        assert_eq!(cfg["setup"]["thinking_choice"], "later");
+        assert_eq!(cfg["retention"]["raw_media"], "keep");
+        assert_eq!(cfg["retention"]["raw_media_days"], Value::Null);
+        assert!(cfg["setup"]["completed_at"].as_i64().unwrap() > 0);
+        if let Some(tz) = body.get("timezone").and_then(Value::as_str) {
+            assert_eq!(cfg["identity"]["timezone"], tz);
+        }
+        let principal = solstone_core_entity::read_journal_principal(absent_phone.path())
+            .unwrap()
+            .expect("owner principal created");
+        assert_eq!(principal["name"], "Ada");
+    }
+
+    // 2. Malformed JSON (`{`) refuses 500 corrupt_config on all three callers without modifying bytes.
+    for (uri, body) in [
+        (
+            "/init/api/action",
+            json!({"action":"save_name","name":"Ada"}),
+        ),
+        (
+            "/init/api/action",
+            json!({"action":"finalize","name":"Ada"}),
+        ),
+        ("/init/finalize", json!({"name":"Ada"})),
+    ] {
+        let bad = committed_journal();
+        let path = bad.path().join("config/journal.json");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, b"{").unwrap();
+        let resp = request(
+            bad.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            uri,
+            Some(body),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::INTERNAL_SERVER_ERROR, "{uri}");
+        assert_eq!(
+            response_json(resp).await["reason_code"],
+            "corrupt_config",
+            "{uri}"
+        );
+        assert_eq!(fs::read(&path).unwrap(), b"{", "{uri}");
+    }
+
+    // 3. Non-object sections:
+    //    - save_name and /init/finalize refuse 500 corrupt_config on {"identity":"bad"} and {"setup":123}.
+    for raw in [
+        br#"{"identity":"bad"}"#.as_slice(),
+        br#"{"setup":123}"#.as_slice(),
+    ] {
+        for (uri, body) in [
+            (
+                "/init/api/action",
+                json!({"action":"save_name","name":"Ada"}),
+            ),
+            ("/init/finalize", json!({"name":"Ada"})),
+        ] {
+            let bad = committed_journal();
+            let path = bad.path().join("config/journal.json");
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, raw).unwrap();
+            let resp = request(
+                bad.path(),
+                AccessBasis::Localhost,
+                Method::POST,
+                uri,
+                Some(body),
+            )
+            .await;
+            assert_eq!(resp.status(), StatusCode::INTERNAL_SERVER_ERROR, "{uri}");
+            assert_eq!(
+                response_json(resp).await["reason_code"],
+                "corrupt_config",
+                "{uri}"
+            );
+            assert_eq!(fs::read(&path).unwrap(), raw, "{uri}");
+        }
+    }
+
+    //    - action=finalize checks non-object sections under lock (when preflight sees saved choice or completion)
+    //      and preserves preflight thinking_choice_required when setup itself is non-object.
+    for (raw, body, expected_status, expected_code) in [
+        (
+            br#"{"setup":{"thinking_choice":"later"},"identity":"bad"}"#.as_slice(),
+            json!({"action":"finalize","name":"Ada"}),
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "corrupt_config",
+        ),
+        (
+            br#"{"setup":{"completed_at":1},"identity":"bad"}"#.as_slice(),
+            json!({"action":"finalize"}),
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "corrupt_config",
+        ),
+        (
+            br#"{"setup":123}"#.as_slice(),
+            json!({"action":"finalize","name":"Ada"}),
+            StatusCode::BAD_REQUEST,
+            "thinking_choice_required",
+        ),
+    ] {
+        let bad = committed_journal();
+        let path = bad.path().join("config/journal.json");
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, raw).unwrap();
+        let resp = request(
+            bad.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/api/action",
+            Some(body),
+        )
+        .await;
+        assert_eq!(resp.status(), expected_status, "{expected_code}");
+        assert_eq!(response_json(resp).await["reason_code"], expected_code);
+        assert_eq!(fs::read(&path).unwrap(), raw);
+    }
+}
+
+#[tokio::test]
+async fn finish_validation_order_distinct_names_zones_and_local_start_split() {
+    // 1. action=finalize validates name and non-blank timezone BEFORE checking committed identity.
+    let uncommitted = TempDir::new();
+    let bad_name = request(
+        uncommitted.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"finalize","name":"~/bad"})),
+    )
+    .await;
+    assert_eq!(bad_name.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(
+        response_json(bad_name).await["reason_code"],
+        "owner_name_path"
+    );
+
+    let bad_tz = request(
+        uncommitted.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"finalize","name":"Ada","timezone":"Not/A_Zone"})),
+    )
+    .await;
+    assert_eq!(bad_tz.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(
+        response_json(bad_tz).await["reason_code"],
+        "invalid_config_value"
+    );
+
+    let unlocked = request(
+        uncommitted.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"finalize","name":"Ada","timezone":"America/Denver"})),
+    )
+    .await;
+    assert_eq!(unlocked.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(
+        response_json(unlocked).await["reason_code"],
+        "identity_not_locked"
+    );
+
+    // 2. /init/finalize checks committed identity BEFORE parsing malformed JSON body.
+    let unlocked_malformed = request_body(
+        uncommitted.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/finalize",
+        Body::from("{not json"),
+        Some("application/json"),
+    )
+    .await;
+    assert_eq!(unlocked_malformed.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(
+        response_json(unlocked_malformed).await["reason_code"],
+        "identity_not_locked"
+    );
+
+    // 3. /init/finalize accepts preferred-only (copies to both + confirms), distinct names with ignored invalid zone,
+    //    lane "defer" -> "later", and rejects non-string name/preferred as owner_name_invalid.
+    let pref_only = committed_journal();
+    fs::create_dir_all(pref_only.path().join("config")).unwrap();
+    fs::write(
+        pref_only.path().join("config/journal.json"),
+        json!({"identity":{"timezone":"America/New_York"}}).to_string(),
+    )
+    .unwrap();
+    let resp = request(
+        pref_only.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/finalize",
+        Some(json!({"lane":"defer","preferred":"Addie","timezone":"Not/A_Zone"})),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    let cfg: Value =
+        serde_json::from_slice(&fs::read(pref_only.path().join("config/journal.json")).unwrap())
+            .unwrap();
+    assert_eq!(cfg["identity"]["name"], "Addie");
+    assert_eq!(cfg["identity"]["preferred"], "Addie");
+    assert_eq!(cfg["setup"]["name_confirmed"], true);
+    assert_eq!(cfg["setup"]["thinking_choice"], "later");
+    assert_eq!(cfg["identity"]["timezone"], "America/New_York");
+    let principal = solstone_core_entity::read_journal_principal(pref_only.path())
+        .unwrap()
+        .expect("preferred-only principal created");
+    assert_eq!(principal["name"], "Addie");
+
+    for bad_body in [json!({"name": 42}), json!({"preferred": 42})] {
+        let non_str = committed_journal();
+        let resp = request(
+            non_str.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/finalize",
+            Some(bad_body),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(
+            response_json(resp).await["reason_code"],
+            "owner_name_invalid"
+        );
+    }
+
+    // 4. /init/finalize local start error split: inner Err logs and still finishes + syncs principal;
+    //    worker panic returns 500 start_failed early without syncing principal.
+    let inner_err = committed_journal();
+    crate::http::setup_probe_test::capability(inner_err.path(), "ok");
+    let host_err = Arc::new(FakeSetupHost {
+        start_error: Some("local launch failed".into()).into(),
+        ..Default::default()
+    });
+    let resp = request_with_host(
+        inner_err.path(),
+        host_err.clone(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/finalize",
+        Some(json!({"lane":"local","name":"Ada"})),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::OK);
+    assert_eq!(host_err.start_calls.lock().unwrap().len(), 1);
+    assert!(
+        solstone_core_entity::read_journal_principal(inner_err.path())
+            .unwrap()
+            .is_some()
+    );
+
+    let worker_panic = committed_journal();
+    crate::http::setup_probe_test::capability(worker_panic.path(), "ok");
+    let host_panic = Arc::new(FakeSetupHost {
+        panics: true,
+        ..Default::default()
+    });
+    let resp = request_with_host(
+        worker_panic.path(),
+        host_panic,
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/finalize",
+        Some(json!({"lane":"local","name":"Ada"})),
+    )
+    .await;
+    assert_eq!(resp.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(response_json(resp).await["reason_code"], "start_failed");
+    assert!(
+        solstone_core_entity::read_journal_principal(worker_panic.path())
+            .unwrap()
+            .is_none(),
+        "worker join failure returns before principal sync"
+    );
+}
+
+#[tokio::test]
+async fn both_finishes_capture_previous_identity_and_retry_or_replay_cleanly() {
+    // 1. Pre-mutation previous identity capture under lock on BOTH finish paths:
+    //    an existing principal drops old config names while preserving custom aliases.
+    for (uri, body) in [
+        (
+            "/init/api/action",
+            json!({"action":"finalize","name":"Ada"}),
+        ),
+        ("/init/finalize", json!({"lane":"later","name":"Ada"})),
+    ] {
+        let tmp = committed_journal();
+        fs::create_dir_all(tmp.path().join("config")).unwrap();
+        fs::write(
+            tmp.path().join("config/journal.json"),
+            json!({
+                "identity": {"name": "Jane Doe", "preferred": "jdoe"},
+                "setup": {"thinking_choice": "later"}
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let principal_id = solstone_core_entity::ensure_configured_principal(tmp.path())
+            .unwrap()
+            .expect("seed principal created");
+        let entity_path = tmp
+            .path()
+            .join("entities")
+            .join(&principal_id)
+            .join("entity.json");
+        let mut seeded: Value = serde_json::from_slice(&fs::read(&entity_path).unwrap()).unwrap();
+        seeded["aka"] = json!(["Jane Doe", "jdoe", "CustomNick"]);
+        fs::write(&entity_path, serde_json::to_vec(&seeded).unwrap()).unwrap();
+
+        let resp = request(
+            tmp.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            uri,
+            Some(body),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::OK, "{uri}");
+        let principal = solstone_core_entity::read_journal_principal(tmp.path())
+            .unwrap()
+            .expect("principal preserved");
+        assert_eq!(principal["id"], principal_id, "{uri}");
+        assert_eq!(principal["name"], "Ada", "{uri}");
+        assert_eq!(principal["aka"], json!(["CustomNick"]), "{uri}");
+    }
+
+    // 2. Partial success + retry on action=finalize (and completed_at preserved across retry).
+    let partial = committed_journal();
+    fs::create_dir_all(partial.path().join("config")).unwrap();
+    fs::write(
+        partial.path().join("config/journal.json"),
+        json!({"setup":{"thinking_choice":"later"}}).to_string(),
+    )
+    .unwrap();
+    let entities = partial.path().join("entities");
+    fs::write(&entities, b"not a directory").unwrap();
+    let failed = request(
+        partial.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"finalize","name":"Ada","timezone":"America/Denver"})),
+    )
+    .await;
+    assert_eq!(failed.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    assert_catalog_detail(
+        &response_json(failed).await,
+        "owner_identity_failed",
+        "journal.setup.refusal.owner.identity.failed",
+    );
+    let after_first = fs::read(partial.path().join("config/journal.json")).unwrap();
+    let first_cfg: Value = serde_json::from_slice(&after_first).unwrap();
+    assert!(first_cfg["setup"]["completed_at"].as_i64().unwrap() > 0);
+    assert_eq!(first_cfg["identity"]["timezone"], "America/Denver");
+
+    fs::remove_file(entities).unwrap();
+    let retried = request(
+        partial.path(),
+        AccessBasis::Localhost,
+        Method::POST,
+        "/init/api/action",
+        Some(json!({"action":"finalize","name":"Grace"})),
+    )
+    .await;
+    assert_eq!(retried.status(), StatusCode::OK);
+    let retried_body = response_json(retried).await;
+    assert_eq!(retried_body["schema"], "solstone.setup-state.v1");
+    assert_eq!(retried_body["done"], true);
+    assert_eq!(
+        fs::read(partial.path().join("config/journal.json")).unwrap(),
+        after_first,
+        "retry skips config writes after first completion"
+    );
+    let principal = solstone_core_entity::read_journal_principal(partial.path())
+        .unwrap()
+        .expect("retry creates owner principal");
+    assert_eq!(principal["name"], "Ada");
+
+    // 3. Existing 2.0.120 and 2.0.122 completed shapes skip config writes on replay while syncing principal,
+    //    and save_name on those completed journals stays a no-op with no principal sync.
+    let shapes = [
+        // 2.0.120-era shape (completed_at without name_confirmed)
+        json!({
+            "identity": {"name": "Ada Lovelace", "preferred": "Ada"},
+            "setup": {"completed_at": 1700000000120_i64, "thinking_choice": "later"}
+        }),
+        // 2.0.122-era shape (completed_at with name_confirmed)
+        json!({
+            "identity": {"name": "Ada Lovelace", "preferred": "Ada"},
+            "setup": {"completed_at": 1700000000122_i64, "thinking_choice": "later", "name_confirmed": true}
+        }),
+    ];
+    for shape in shapes {
+        let save_noop = committed_journal();
+        let cfg_path = save_noop.path().join("config/journal.json");
+        fs::create_dir_all(cfg_path.parent().unwrap()).unwrap();
+        let raw = serde_json::to_vec(&shape).unwrap();
+        fs::write(&cfg_path, &raw).unwrap();
+        let resp = request(
+            save_noop.path(),
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/api/action",
+            Some(json!({"action":"save_name","name":"Other"})),
+        )
+        .await;
+        assert_eq!(resp.status(), StatusCode::OK);
+        assert_eq!(fs::read(&cfg_path).unwrap(), raw);
+        assert!(
+            solstone_core_entity::read_journal_principal(save_noop.path())
+                .unwrap()
+                .is_none()
+        );
+
+        for (uri, body) in [
+            (
+                "/init/api/action",
+                json!({"action":"finalize","name":"Other"}),
+            ),
+            ("/init/finalize", json!({"lane":"byo","name":"Other"})),
+        ] {
+            let replay = committed_journal();
+            let cfg_path = replay.path().join("config/journal.json");
+            fs::create_dir_all(cfg_path.parent().unwrap()).unwrap();
+            fs::write(&cfg_path, &raw).unwrap();
+            let resp = request(
+                replay.path(),
+                AccessBasis::Localhost,
+                Method::POST,
+                uri,
+                Some(body),
+            )
+            .await;
+            assert_eq!(resp.status(), StatusCode::OK, "{uri} {shape}");
+            assert_eq!(fs::read(&cfg_path).unwrap(), raw, "{uri} {shape}");
+            let principal = solstone_core_entity::read_journal_principal(replay.path())
+                .unwrap()
+                .expect("replay syncs owner principal");
+            assert_eq!(principal["name"], "Ada", "{uri} {shape}");
+            assert_eq!(principal["aka"], json!(["Ada Lovelace"]), "{uri} {shape}");
+        }
+    }
+}
