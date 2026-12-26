@@ -455,10 +455,11 @@ pub fn validate_registry(repo: &Path, registry: &Registry) -> Result<(), Vec<Str
         validate_default_exclusion(&leg.id, &leg.set, leg.default_full, &mut errors);
     }
 
-    match workspace_package_features(repo) {
-        Ok(declared) => validate_package_features(registry, &declared, &mut errors),
-        Err(error) => errors.push(error),
-    }
+    let declared = workspace_package_features(repo).unwrap_or_else(|error| {
+        errors.push(error);
+        BTreeMap::new()
+    });
+    validate_package_features(registry, &declared, &mut errors);
 
     match discover_workspace_packages(repo) {
         Ok(packages) => {
@@ -501,10 +502,13 @@ pub fn validate_registry(repo: &Path, registry: &Registry) -> Result<(), Vec<Str
                         key.0, key.1
                     )),
                     Some(registered_suite) => {
-                        if registered_suite.required_features != discovered_suite.required_features
-                        {
+                        if !suite_features_match(
+                            registered_suite,
+                            discovered_suite,
+                            declared.get(&key.0),
+                        ) {
                             errors.push(format!(
-                                "suite {} required_features {:?} do not match Cargo manifest {:?}",
+                                "suite {} required_features {:?} do not cover Cargo requirements or add unsupported features beyond {:?}",
                                 registered_suite.id,
                                 registered_suite.required_features,
                                 discovered_suite.required_features
@@ -695,6 +699,24 @@ pub fn discover_integration_suites(repo: &Path) -> Result<Vec<CargoSuite>, Strin
     }
 
     Ok(suites.into_iter().collect())
+}
+
+// Cargo's requirements decide whether the entire target exists. The full
+// run can also opt into tests inside a target available to plain cargo test.
+fn suite_features_match(
+    suite: &Suite,
+    target: &CargoSuite,
+    declared: Option<&BTreeSet<String>>,
+) -> bool {
+    let required = &target.required_features;
+    required.iter().all(|f| suite.required_features.contains(f))
+        && suite.required_features.iter().all(|f| {
+            required.contains(f)
+                || (suite.default_full
+                    && !suite.platforms.iter().any(|platform| platform == "windows")
+                    && matches!(f.as_str(), FULL_TESTS_FEATURE | "test-hooks")
+                    && declared.is_some_and(|features| features.contains(f)))
+        })
 }
 
 fn validate_package_features(
@@ -1670,6 +1692,49 @@ features = ["full-tests"]
             legs: Vec::new(),
         };
         (temp, registry)
+    }
+
+    #[test]
+    fn full_suite_can_add_declared_test_features_without_hiding_the_target() {
+        let (temp, mut registry) = fixture();
+        fs::write(
+            temp.path().join("core/crates/a/Cargo.toml"),
+            r#"
+[package]
+name = "a"
+version = "0.0.0"
+[features]
+host = []
+test-hooks = []
+other = []
+[[test]]
+name = "api"
+required-features = ["host"]
+"#,
+        )
+        .unwrap();
+        let target = discover_integration_suites(temp.path())
+            .unwrap()
+            .pop()
+            .unwrap();
+        let declared = workspace_package_features(temp.path()).unwrap();
+        let matches = |suite: &Suite| suite_features_match(suite, &target, declared.get("a"));
+        let suite = &mut registry.suites[0];
+        suite.required_features = vec!["test-hooks".into()];
+        assert!(!matches(suite), "missing host");
+        suite.required_features = vec!["host".into(), "other".into()];
+        assert!(!matches(suite), "unrelated feature");
+        suite.required_features = vec!["full-tests".into(), "host".into()];
+        assert!(!matches(suite), "undeclared test feature");
+        suite.required_features = vec!["host".into(), "test-hooks".into()];
+        assert!(matches(suite));
+        suite.default_full = false;
+        assert!(!matches(suite));
+        suite.default_full = true;
+        suite.platforms.push("windows".into());
+        assert!(!matches(suite));
+        suite.required_features.pop();
+        assert!(matches(suite));
     }
 
     #[test]

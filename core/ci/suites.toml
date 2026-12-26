@@ -2138,7 +2138,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 serial_group = "local-services"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
@@ -2152,7 +2152,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 serial_group = "local-services"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 test_threads = 4
 
@@ -2463,6 +2463,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 serial_group = "host-contention"
 default_full = true
+# The full-tests helpers are ignored entry points for copied-package checks.
 required_features = ["test-hooks"]
 runtime = "none"
 
@@ -2491,6 +2492,7 @@ timeout = "standard"
 serial_group = "host-contention"
 # default_full stays true so solstone-ci plan/run still select this suite and skip it off Windows. The Windows gate runs it only when its opt-in control is on.
 default_full = true
+# The full-tests carrier probes require the explicit coordinator-death run.
 required_features = []
 runtime = "none"
 
@@ -2616,7 +2618,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 test_threads = 4
 
@@ -2643,7 +2645,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["test-hooks"]
 runtime = "none"
 test_threads = 4
 
@@ -2722,7 +2724,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
@@ -3624,7 +3626,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
@@ -3637,7 +3639,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
@@ -3650,7 +3652,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
@@ -3702,7 +3704,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
@@ -4481,6 +4483,7 @@ platforms = ["linux"]
 prerequisites = ["cargo-cache", "pdf-runtime"]
 timeout = "standard"
 default_full = true
+# pdf-host-tests runs the full-tests cases with the pinned PDFium library.
 required_features = []
 runtime = "pdf"
 
@@ -4767,7 +4770,7 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
@@ -5608,7 +5611,7 @@ prerequisites = ["cargo-cache"]
 timeout = "standard"
 serial_group = "local-services"
 default_full = true
-required_features = []
+required_features = ["full-tests"]
 runtime = "none"
 
 [[suites]]
@@ -5871,6 +5874,8 @@ platforms = ["linux", "macos"]
 prerequisites = ["cargo-cache"]
 timeout = "standard"
 default_full = true
+# Keep the production channel here. test-hooks substitutes a loopback
+# entry point, whose refusal test runs separately in scripts/win-ci.cmd.
 required_features = ["full-tests"]
 runtime = "none"
 
