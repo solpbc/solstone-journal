@@ -6201,6 +6201,54 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
+  await test('another field saved while the journal is read for this one: put back to what it was, it is a change and goes', async () => {
+    // The read is for a value sent on the way out, or for a save whose answer was lost.
+    for (const why of ['sent on the way out', 'its answer lost']) {
+      const p = await keptPage('/app/settings/#profile');
+      const before = p.byId('field-preferred').value;
+      let read = null;
+      const hold = (call) => {
+        if (read || call.method !== 'GET' || call.url !== '/app/settings/api/config') return false;
+        read = call;
+        return true;
+      };
+      if (why === 'sent on the way out') {
+        await nameOut(p);
+        p.window.fire({ type: 'pagehide', persisted: true });
+        Object.assign(p.window.solDashboardLock, { proven: false, sameForChange: async () => 'no' });
+        p.holds.unshift(hold);
+        p.journal.late.forEach((answer) => answer());
+      } else {
+        p.holds.unshift(hold);
+        p.journal.mode = 'commit-cut';
+        typed(p, 'field-name', 'first and more');
+      }
+      await settle();
+      await waited(p);
+      assert.ok(read, `${why}: the journal is read`);
+      const old = JSON.parse(JSON.stringify(p.journal.kept.config));
+      assert.strictEqual(old.identity.name, 'first and more', why);
+      Object.assign(p.window.solDashboardLock, { proven: true });
+      p.journal.mode = null;
+      typed(p, 'field-preferred', 'lab');
+      await waited(p);
+      assert.strictEqual(p.journal.kept.config.identity.preferred, 'lab', why);
+      read.answer(old);
+      await settle();
+      await waited(p);
+      typed(p, 'field-preferred', before);
+      await waited(p);
+      assert.strictEqual(p.journal.kept.config.identity.preferred, before, why);
+      // The one that was read for is known, and isn't sent again.
+      const sent = p.journal.sent.length;
+      p.byId('field-name').focus();
+      leaveField(p, p.byId('field-name'));
+      await waited(p);
+      assert.strictEqual(p.journal.sent.length, sent, why);
+      p.leave();
+    }
+  });
+
   await test('a save that ends badly after leaving is told in a notice, with the way back', async () => {
     const p = await keptPage('/app/settings/#profile');
     p.journal.mode = 'none';

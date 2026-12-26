@@ -6844,7 +6844,9 @@ function fieldSaved(save, result) {
   else fieldUnsure.delete(field);
   const language = languageField(save);
   if (result.state === 'saved') {
-    applySavedConfigResult(result.value?.config || save.read);
+    if (result.value?.config || !configData) applySavedConfigResult(result.value?.config || save.read);
+    // A read can be from before another field was saved, so it speaks for this one only.
+    else if (save.read) applySavedConfigResult({ ...configData, [section]: { ...configData[section], [key]: save.read[section]?.[key] } });
     if (language) window.solstoneOutside?.setPortalLanguage?.(value);
   } else if (result.error) {
     window.logError(result.error, { context: `settings: saveField(${section}.${key}) failed` });
