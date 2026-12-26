@@ -1911,6 +1911,7 @@ async function main() {
   await test('an open that fails while its cancel has focus leaves focus on close, and the notice says how tall it is', async () => {
     const p = glancePage();
     const { sheet, link } = sheetOver(p);
+    p.frame();
     const height = () => p.doc.documentElement.style.getPropertyValue('--move-notice-height');
     let fail;
     let again = 0;
@@ -1920,6 +1921,7 @@ async function main() {
     const cancel = p.el('move-notice').querySelector('button');
     assert.strictEqual(height(), '48px', 'the sheet can keep clear of it');
     cancel.focus();
+    assert.ok(p.doc.activeElement === cancel, 'cancel has focus as it fails');
     fail(new Error('no'));
     await run;
     assert.ok(p.doc.activeElement === p.el('move-notice'), 'a press before close is there does nothing');
