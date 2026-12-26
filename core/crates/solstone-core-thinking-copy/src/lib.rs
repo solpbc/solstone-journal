@@ -2194,7 +2194,10 @@ pub fn localized_setup_copy(facts: &SetupCatalogFacts, locale: &str) -> serde_js
             "error": text(locale, "journal.setup.mark.error"),
             "permanence": text(locale, "journal.setup.mark.permanence"),
             "try_another": text(locale, "journal.setup.mark.try.another"),
-            "continue": text(locale, "journal.setup.folder.continue")
+            "continue": text(locale, "journal.setup.folder.continue"),
+            "unavailable_name": text(locale, "journal.window.network.accessible.label.your.journal.s.mark.unavailable.right"),
+            "unavailable_mark": text(locale, "journal.window.network.visible.text.mark"),
+            "unavailable": text(locale, "journal.window.network.visible.text.unavailable")
         },
         "name": {
             "label": text(locale, "journal.setup.name.label"),

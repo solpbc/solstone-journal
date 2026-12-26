@@ -182,6 +182,9 @@
     .download-row {
       margin-top: 0.5rem; font-size: 0.85rem;
     }
+    /* The name and its state are two messages. Side by side with only a space they
+       read as one phrase, in the wrong order in some languages. */
+    .download-label:not([hidden]):not(:empty)::after { content: ' ·'; }
     .download-bar { display: block; width: 100%; height: 6px; margin: 0.35rem 0; accent-color: var(--orange-ink); }
     #setup-help { font-size: 0.8rem; color: var(--ink-faint-paper); margin-top: 0.5rem; text-align: center; }
     #setup-help a { color: var(--orange-text-aa); }
@@ -897,8 +900,13 @@
     // A locked mark that can't be drawn: the identity exists and is permanent,
     // this read just can't show it.
     function renderUnavailableMark(display) {
+      const words = (setupCopy && setupCopy.mark) || {};
       const chip = '<div class="mark-chip" style="border-color: var(--hairline); background: var(--cream-bright);"><span style="font-size: 24px; font-weight: 700; color: var(--ink-faint);">?</span></div>';
-      display.innerHTML = `<div class="mark-card" role="img" aria-label="your journal's mark, unavailable right now"><div class="mark-chips">${chip}${chip}</div><div class="mark-words"><span>mark</span><span class="mark-sep">·</span><span>unavailable</span></div></div>`;
+      display.innerHTML = `<div class="mark-card" role="img"><div class="mark-chips">${chip}${chip}</div><div class="mark-words"><span></span><span class="mark-sep">·</span><span></span></div></div>`;
+      display.querySelector('.mark-card').setAttribute('aria-label', words.unavailable_name || '');
+      const spans = display.querySelectorAll('.mark-words span:not(.mark-sep)');
+      spans[0].textContent = words.unavailable_mark || '';
+      spans[1].textContent = words.unavailable || '';
     }
 
     function isValidMarkSnapshot(markObj) {

@@ -299,7 +299,10 @@ const stubCopy = {
     help: "stub-mark-help",
     permanence: "stub-permanence",
     try_another: "stub-try-another",
-    continue: "stub-mark-continue"
+    continue: "stub-mark-continue",
+    unavailable_name: "stub-mark-unavailable-name",
+    unavailable_mark: "stub-unavailable-mark",
+    unavailable: "stub-unavailable"
   },
   name: {
     label: "stub-name-label",
@@ -4166,6 +4169,9 @@ async function runTests(manifestDir, setupCopy) {
       await settle();
       assert.strictEqual(env.doc.getElementById('setup-thinking').hidden, false);
       assert.strictEqual(env.doc.getElementById('setup-mark').hidden, true);
+      const unavailable = env.doc.getElementById('journal-mark-display');
+      assert.strictEqual(unavailable.querySelector('.mark-card').getAttribute('aria-label'), stubCopy.mark.unavailable_name);
+      assert.ok(unavailable.textContent.includes(stubCopy.mark.unavailable_mark) && unavailable.textContent.includes(stubCopy.mark.unavailable));
       assert.strictEqual(
         env.allRequests.filter(r => r.opts && r.opts.body && JSON.parse(r.opts.body).action === 'commit_mark').length,
         0
