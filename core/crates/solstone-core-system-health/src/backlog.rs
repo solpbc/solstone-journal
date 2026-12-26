@@ -72,8 +72,7 @@ pub fn read_backlog_view<H: HealthLogSource, S: SegmentSource>(
     window: usize,
     now: Timestamp,
 ) -> Result<BacklogView, HealthError> {
-    let pass_day = solstone_core_system::daily_coverage::local_day(journal, now);
-    let pass = solstone_core_system::daily_coverage::DailyCoveragePass::load(journal, &pass_day);
+    let pass = solstone_core_system::daily_coverage::DailyCoveragePass::load(journal);
     read_backlog_view_using(
         health_source,
         segment_source,
@@ -98,12 +97,10 @@ pub fn read_backlog_view_with_roots<H: HealthLogSource, S: SegmentSource>(
     talent_root: &Path,
     apps_root: &Path,
 ) -> Result<BacklogView, HealthError> {
-    let pass_day = solstone_core_system::daily_coverage::local_day(journal, now);
     let pass = solstone_core_system::daily_coverage::DailyCoveragePass::load_with_roots(
         journal,
         talent_root,
         apps_root,
-        &pass_day,
     );
     read_backlog_view_using(
         health_source,

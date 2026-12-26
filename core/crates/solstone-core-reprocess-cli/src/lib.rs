@@ -681,7 +681,6 @@ fn owed_report(
     let through = through.min(today.yesterday().expect("today has a yesterday"));
     let pass = solstone_core_system::daily_coverage::DailyCoveragePass::load_in(
         journal,
-        solstone_core_time::day_key(today),
         copy::cli_locale(),
     );
     let mut lines = Vec::new();

@@ -479,7 +479,6 @@ pub fn read_daily_coverage_with_roots_in(
 }
 
 /// Pass-scoped coverage context reused across all days of one discovery pass.
-///
 pub struct DailyCoveragePass {
     configs: Vec<TalentConfig>,
     facets: Vec<String>,
@@ -489,39 +488,23 @@ pub struct DailyCoveragePass {
 }
 
 impl DailyCoveragePass {
-    pub fn load(journal: &Path, pass_day: impl Into<String>) -> Result<Self, String> {
-        Self::load_in(journal, pass_day, solstone_core_cli_copy::ENGLISH)
+    pub fn load(journal: &Path) -> Result<Self, String> {
+        Self::load_in(journal, solstone_core_cli_copy::ENGLISH)
     }
 
-    pub fn load_in(
-        journal: &Path,
-        pass_day: impl Into<String>,
-        locale: &str,
-    ) -> Result<Self, String> {
+    pub fn load_in(journal: &Path, locale: &str) -> Result<Self, String> {
         let (talent, apps) = package_roots_in(locale)?;
-        Self::load_with_roots_in(journal, &talent, &apps, pass_day, locale)
+        Self::load_with_roots_in(journal, &talent, &apps, locale)
     }
 
-    pub fn load_with_roots(
-        journal: &Path,
-        talent: &Path,
-        apps: &Path,
-        pass_day: impl Into<String>,
-    ) -> Result<Self, String> {
-        Self::load_with_roots_in(
-            journal,
-            talent,
-            apps,
-            pass_day,
-            solstone_core_cli_copy::ENGLISH,
-        )
+    pub fn load_with_roots(journal: &Path, talent: &Path, apps: &Path) -> Result<Self, String> {
+        Self::load_with_roots_in(journal, talent, apps, solstone_core_cli_copy::ENGLISH)
     }
 
     pub fn load_with_roots_in(
         journal: &Path,
         talent: &Path,
         apps: &Path,
-        _pass_day: impl Into<String>,
         locale: &str,
     ) -> Result<Self, String> {
         let configs = daily_configs_in(journal, talent, apps, locale)?;
@@ -602,9 +585,9 @@ fn read_daily_coverage_with_cache(
     cache: &mut DayProjectionCache,
     locale: &str,
 ) -> Result<DailyCoverage, String> {
-    // Held for the whole read, and taken before any of its work. `read_unit_coverage`
-    // is deliberately not guarded: the maintenance unit calls it from in here and the
-    // lock is not reentrant.
+    // Held for the whole read, and taken before any of its work. The lock is not
+    // reentrant, so nothing called from here may take it. `read_unit_coverage` reads one
+    // unit and doesn't take it.
     let _one_read_at_a_time = acquire_coverage_read(&COVERAGE_READ, day);
     let configs = daily_configs_in(journal, talent, apps, locale)?;
     let facets =
@@ -1905,12 +1888,10 @@ mod tests {
     }
 
     #[test]
-    fn a_read_of_the_maintenance_unit_inside_the_lock_does_not_deadlock() {
+    fn a_leftover_schedule_talent_is_not_read_and_the_lock_is_released() {
         let (dir, talent, apps) = fixture();
         let root = dir.path();
         source(root, "20260910", "# Flow\nMeeting at ten.");
-        // The maintenance unit is read with `read_unit_coverage` from inside the guarded
-        // region; a second acquisition there would hang.
         fs::write(
             talent.join("daily_schedule.md"),
             "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"output\":\"json\",\"schedule\":\"daily\",\"priority\":5,\"hook\":{\"pre\":\"daily_schedule\",\"post\":\"daily_schedule\"}\n}\nMaintain the schedule.",
@@ -1918,11 +1899,16 @@ mod tests {
         .unwrap();
         let first = read_on_a_thread(root, &talent, &apps)
             .recv_timeout(GENEROUS)
-            .expect("the read does not deadlock on itself")
+            .expect("the first read completes")
             .expect("the fixture reads");
+        assert!(!first.units.is_empty());
         assert!(
-            first.maintenance.is_none(),
-            "retired maintenance was skipped"
+            first
+                .units
+                .iter()
+                .all(|unit| unit.identity.name != "daily_schedule"),
+            "{:?}",
+            first.units
         );
         let second = read_on_a_thread(root, &talent, &apps)
             .recv_timeout(GENEROUS)
@@ -2796,31 +2782,20 @@ mod tests {
     }
 
     #[test]
-    fn daily_coverage_pass_matches_units_and_skips_maintenance_on_historical_days() {
+    fn daily_coverage_pass_matches_a_direct_read_of_a_past_day() {
         let temp = tempfile::TempDir::new().unwrap();
         let root = temp.path();
         let (talent, apps) = package_roots().unwrap();
-        let today = local_day(root, Timestamp::now());
         let days = closed_days(root, 2);
         let old_day = &days[0];
 
-        let pass = DailyCoveragePass::load_with_roots(root, &talent, &apps, &today).unwrap();
+        let pass = DailyCoveragePass::load_with_roots(root, &talent, &apps).unwrap();
         let pass_old = pass.read_day(root, old_day).unwrap();
         let direct_old = read_daily_coverage_with_roots(root, old_day, &talent, &apps).unwrap();
         assert_eq!(pass_old.state, direct_old.state);
         assert_eq!(pass_old.units, direct_old.units);
-        assert!(
-            pass_old.maintenance.is_none(),
-            "historical day skips daily_schedule maintenance"
-        );
-        assert!(direct_old.maintenance.is_none());
-
-        let pass_today = pass.read_day(root, &today).unwrap();
-        assert!(
-            pass_today.maintenance.is_none(),
-            "pass_day excludes retired maintenance"
-        );
     }
+
     /// A past day whose briefing was written before results were recorded: the
     /// file is all there is. The fixture's one talent is the briefing.
     fn day_with_only_a_briefing_file() -> (tempfile::TempDir, PathBuf, PathBuf, String) {
@@ -2992,7 +2967,7 @@ mod tests {
             let _ = fs::remove_dir_all(&talents);
             fs::write(&talents, "not a folder").unwrap();
             assert!(morning_briefing_applies_at(root, day, &today), "{day}");
-            let coverage = DailyCoveragePass::load_with_roots(root, &talent, &apps, day)
+            let coverage = DailyCoveragePass::load_with_roots(root, &talent, &apps)
                 .unwrap()
                 .read_day_for_discovery(root, day)
                 .unwrap();
@@ -3263,7 +3238,7 @@ mod tests {
         }
         put("facets/work/facet.json", r#"{"name":"work"}"#);
 
-        let pass = DailyCoveragePass::load_with_roots(root, &talent, &apps, "20260911").unwrap();
+        let pass = DailyCoveragePass::load_with_roots(root, &talent, &apps).unwrap();
         for day in ["20260908", "20260909", "20260910"] {
             let via_pass = pass.read_day(root, day).unwrap();
             let direct = read_daily_coverage_with_roots(root, day, &talent, &apps).unwrap();
@@ -3320,7 +3295,7 @@ mod tests {
             assert_eq!(record.evidence_revision, evidence.revision);
             assert_eq!(record.contract_digest, evidence.contract);
         };
-        let pass = DailyCoveragePass::load_with_roots(root, &talent, &apps, day.as_str()).unwrap();
+        let pass = DailyCoveragePass::load_with_roots(root, &talent, &apps).unwrap();
         let unit = |name: &str| {
             pass.read_day(root, day)
                 .unwrap()

@@ -1034,11 +1034,7 @@ fn daily_retries(
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
         .date();
     let mut candidates = Vec::new();
-    let maintenance = coverage
-        .maintenance
-        .as_ref()
-        .filter(|_| day == solstone_core_time::day_key(today));
-    for covered in coverage.units.iter().chain(maintenance) {
+    for covered in &coverage.units {
         let unit = Unit::Daily {
             day: day.into(),
             talent: covered.identity.name.clone(),
@@ -2995,14 +2991,11 @@ fn reconcile_pass_with_roots(
     };
     solstone_core_system::daily_coverage::activate_daily_inputs_checked(journal, now, checkpoint)?;
     let coverage_pass = match roots {
-        Some(roots) => daily_coverage::DailyCoveragePass::load_with_roots(
-            journal,
-            &roots.talent,
-            &roots.apps,
-            &pass_day,
-        )
-        .ok(),
-        None => daily_coverage::DailyCoveragePass::load(journal, &pass_day).ok(),
+        Some(roots) => {
+            daily_coverage::DailyCoveragePass::load_with_roots(journal, &roots.talent, &roots.apps)
+                .ok()
+        }
+        None => daily_coverage::DailyCoveragePass::load(journal).ok(),
     };
     for unit in held_activities
         .iter()

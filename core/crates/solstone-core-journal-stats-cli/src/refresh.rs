@@ -76,7 +76,7 @@ impl SourcePass {
         apps: &Path,
         day: &str,
     ) -> Result<Self, JournalStatsError> {
-        let coverage = DailyCoveragePass::load_with_roots(root, definitions, apps, day)
+        let coverage = DailyCoveragePass::load_with_roots(root, definitions, apps)
             .map_err(JournalStatsError::Validation)?;
         let mut digest = DefaultHasher::new();
         JournalRoot::open(root)
