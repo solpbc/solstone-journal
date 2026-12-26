@@ -115,6 +115,103 @@ struct DayRows {
     gone: Rc<HashSet<String>>,
 }
 
+/// The index can still hold a row after its hide was saved. Check those
+/// rows against the same stores and renderer as the writer. One reader
+/// serves one request. Keep just the last rendered file, never a journal
+/// of rendered text.
+#[derive(Default)]
+pub struct SearchVisibility {
+    facets: HashMap<String, Option<HiddenKeys>>,
+    folders: HashMap<String, bool>,
+    last: Option<(String, Vec<IndexChunk>)>,
+}
+
+impl SearchVisibility {
+    /// Only called on the candidate rows of the affected families.
+    pub fn admits(&mut self, journal: &Path, rel: &str, idx: i64, text: &str) -> bool {
+        let component = |s: &str| {
+            !s.contains(['\\', ':']) && Path::new(s).file_name().and_then(|v| v.to_str()) == Some(s)
+        };
+        if let Some(id) = rel.strip_prefix("entity_search:") {
+            return component(id)
+                && *self.folders.entry(rel.to_owned()).or_insert_with(|| {
+                    solstone_core_entity::read_entity_identity(journal, id)
+                        .ok()
+                        .flatten()
+                        .is_some_and(|identity| {
+                            !solstone_core_entity::entity_is_hidden(identity.value())
+                        })
+                });
+        }
+        if !rel.split('/').all(component) {
+            return false;
+        }
+        let parts: Vec<_> = rel.split('/').collect();
+        let (family, keys) = match parts.as_slice() {
+            ["facets", facet, "entities", folder, _]
+                if solstone_core_entity::facet_links::LinkDirs::for_facet(journal, facet)
+                    .observations_rel(folder)
+                    == rel =>
+            {
+                // Reading a single card should not open every other link in its facet.
+                return *self.folders.entry(rel.to_owned()).or_insert_with(|| {
+                    matches!(link_folder_hidden(journal, facet, folder), Ok(false))
+                });
+            }
+            ["facets", facet, "entities", file] if is_detected_day(file) => {
+                let Some(keys) = self
+                    .facets
+                    .entry((*facet).to_owned())
+                    .or_insert_with(|| facet_hidden_keys(journal, facet).ok())
+                    .as_ref()
+                else {
+                    return false;
+                };
+                if keys.entities().is_empty() && keys.owner_names().is_empty() {
+                    return true;
+                }
+                (Family::FacetEntity, Some(keys))
+            }
+            ["facets", _, "experiences", file] if file.ends_with(".jsonl") => {
+                (Family::Experience, None)
+            }
+            _ => return true,
+        };
+        if !self.last.as_ref().is_some_and(|(path, _)| path == rel) {
+            self.last = Some((
+                rel.to_owned(),
+                current_chunks(journal, rel, family).unwrap_or_default(),
+            ));
+        }
+        let Some(chunk) = self
+            .last
+            .as_ref()
+            .and_then(|(_, rows)| rows.get(usize::try_from(idx).ok()?))
+        else {
+            return false;
+        };
+        // A rewritten file may put an unrelated visible row at the old position.
+        indexed(family, chunk)
+            && chunk.content.trim() == text
+            && keys.is_none_or(|keys| {
+                chunk
+                    .source
+                    .as_ref()
+                    .and_then(|row| row.get("name"))
+                    .and_then(Value::as_str)
+                    .is_some_and(|name| !keys.is_hidden(name))
+            })
+    }
+}
+
+fn current_chunks(journal: &Path, rel: &str, family: Family) -> Option<Vec<IndexChunk>> {
+    use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
+    let root = JournalRoot::open(journal).ok()?;
+    let file = read_relative_file_bounded(&root, Path::new(rel), 16 * 1024 * 1024).ok()??;
+    let text = std::str::from_utf8(&file.bytes).ok()?;
+    Some(solstone_core_format::content::produce_chunks(family, rel, text).chunks)
+}
+
 /// The hides read so far in one pass.
 #[derive(Default)]
 pub(crate) struct HideCache {

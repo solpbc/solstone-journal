@@ -194,6 +194,17 @@ function metaSpans(env, hit) {
   return card.querySelector('.search-meta').querySelectorAll('span');
 }
 
+test('experience search shows one range on the journal clock', () => {
+  const env = seededSearch();
+  const format = env.window.JournalFormat;
+  for (const end of ['102200', '']) {
+    const spans = metaSpans(env, { ts: null, facet_title: 'studio', experience_times: ['090500', end] });
+    const range = format.clockSpan(format.segmentTimeOfDay('090500'), end && format.segmentTimeOfDay(end));
+    assert.ok(range);
+    assert.deepStrictEqual(spans.map((span) => span.textContent), ['studio', range]);
+  }
+});
+
 test('renderHit renders seeded stream label with raw name in title attribute', () => {
   const spans = metaSpans(seededSearch(), { stream: 'ja1r', facet_title: 'personal' });
   const streamSpan = spans.find((s) => s.getAttribute('title') === 'ja1r');

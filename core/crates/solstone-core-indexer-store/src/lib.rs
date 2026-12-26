@@ -12,6 +12,7 @@ pub mod db;
 pub mod edge_refresh;
 pub mod generation;
 mod hide;
+pub use hide::SearchVisibility;
 pub mod merge;
 pub mod reconcile;
 pub mod recovery;

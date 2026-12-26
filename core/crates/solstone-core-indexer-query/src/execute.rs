@@ -1112,7 +1112,7 @@ pub(super) fn plan_with_options(
         append_calendar_filter(&mut plan, filter);
     }
     if let Some(key) = &mut plan.key {
-        key.clause = visible_rows(&key.clause);
+        key.clause = visible_keys(&key.clause);
     }
     plan.where_clause = visible_rows(&plan.where_clause);
     // Both admissions read a row's words, so the keys can't apply them: a
@@ -1896,9 +1896,42 @@ impl QueryConnection {
 }
 
 // A previous scan may still hold a purchase's internal Sense projection.
-fn visible_rows(clause: &str) -> String {
+fn visible_keys(clause: &str) -> String {
     format!(
         "{clause} AND NOT ({AUTHORED_CHAT_PATH_PREDICATE}) AND {NOT_AFTER_TODAY} AND {BODY_DATA_ROWS_OPEN} AND path NOT GLOB '*/lunchmoney.*/*/talents/sense.json'"
+    )
+}
+
+// Only full rows have content. Key-only projections nominate candidates,
+// whose rows must still pass this check before they can match or count.
+const CURRENT_HIDES: &str = " AND (NOT (chunks.path GLOB 'facets/*/entities/*.jsonl' \
+    OR chunks.path GLOB 'facets/*/experiences/*.jsonl' OR chunks.path GLOB 'entity_search:*') \
+    OR solstone_visible_now(chunks.path,chunks.idx,chunks.content))";
+
+fn visible_rows(clause: &str) -> String {
+    format!("{}{CURRENT_HIDES}", visible_keys(clause))
+}
+
+pub(crate) fn register_visibility(
+    connection: &Connection,
+    root: Option<PathBuf>,
+) -> rusqlite::Result<()> {
+    let state = std::cell::RefCell::new(solstone_core_indexer_store::SearchVisibility::default());
+    connection.create_scalar_function(
+        "solstone_visible_now",
+        3,
+        FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DIRECTONLY,
+        move |ctx| {
+            let Some(root) = root.as_deref() else {
+                return Ok(false);
+            };
+            Ok(state.borrow_mut().admits(
+                root,
+                ctx.get_raw(0).as_str()?,
+                ctx.get_raw(1).as_i64()?,
+                ctx.get_raw(2).as_str()?,
+            ))
+        },
     )
 }
 
@@ -2574,7 +2607,7 @@ pub fn locate_indexed_entry(
     locate_entry(&reader, &boundary, path, idx, row_id)
 }
 
-/// Read a result without modifying the index or opening its source file.
+/// Read a result without modifying the index, checking current visibility.
 /// The path and chunk index guard against a row id reused by a later index build.
 /// When the file was indexed again after the search, the row at the same path
 /// and chunk index is returned as [`IndexedEntry::Reindexed`].
@@ -2716,6 +2749,7 @@ fn read_activity_observation_with_reader(
          chunks.path LIKE 'chronicle/________/chat/%/chat.jsonl') \
          AND (chunks.day IS NULL OR chunks.day <= solstone_today_anywhere())",
     );
+    clause.push_str(CURRENT_HIDES);
     let mut values = vec![
         Value::Integer(i64::try_from(max_bytes).unwrap_or(i64::MAX)),
         Value::Integer(row_id),
@@ -3255,6 +3289,11 @@ fn hit_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<SearchHit> {
 
 impl QueryConnection {
     pub(crate) fn new(connection: Connection, path: PathBuf) -> Result<Self, IndexAccessError> {
+        register_visibility(
+            &connection,
+            path.parent().and_then(Path::parent).map(Path::to_path_buf),
+        )
+        .map_err(|error| classify_sql_error(path.clone(), error))?;
         register_possible_name_admission(&connection, None)
             .map_err(|error| classify_sql_error(path.clone(), error))?;
         register_speech_line_admission(&connection, None)

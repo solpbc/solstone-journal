@@ -99,6 +99,7 @@
  }
  // When a hit happened, as the server names it (HH:MM:SS), on the page's clock.
  function hitClock(hit){
+  if(hit.experience_times)return window.JournalFormat.clockSpan(...hit.experience_times.map(time=>time?window.JournalFormat.segmentTimeOfDay(time,{omitMissing:true}):''));
   return hit.time?window.JournalFormat.segmentTimeOfDay(String(hit.time).replaceAll(':',''),{omitMissing:true})||'':'';
  }
  function sourceLink(hit){

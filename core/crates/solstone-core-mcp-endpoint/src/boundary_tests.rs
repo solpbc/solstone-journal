@@ -17946,26 +17946,31 @@ fn a_hidden_person_leaves_search_and_fetch_with_their_notes_and_detections() {
         json!({"entity_id": "bob", "detached": true, "detached_by": "hide"}).to_string(),
     )
     .unwrap();
+    // Exercise the same old references both before and after the writer catches up.
+    let check = || {
+        for (word, before) in [("bobnoteneedle", &notes), ("bobdetectedneedle", &detected)] {
+            assert!(activity_hits_for(&journal, word).is_empty(), "{word}");
+            assert_eq!(
+                probe(
+                    &journal,
+                    "fetch",
+                    json!({"reference": before[0]["reference"]})
+                ),
+                Err(McpProbeError::Unavailable),
+                "{word}"
+            );
+        }
+        let listed = probe(&journal, "list_entities", json!({})).unwrap();
+        assert!(!listed.to_string().contains("Bob Smith"), "{listed}");
+        // The visible people beside him stay.
+        assert_eq!(activity_hits_for(&journal, "annnoteneedle").len(), 1);
+        assert_eq!(activity_hits_for(&journal, "alicedetectedneedle").len(), 1);
+        assert!(listed.to_string().contains("Ann Lee"), "{listed}");
+    };
+    check();
     rescan(&journal, "facets/alpha/entities/bob/observations.jsonl");
     rescan(&journal, "facets/alpha/entities/20260304.jsonl");
-    for (word, before) in [("bobnoteneedle", &notes), ("bobdetectedneedle", &detected)] {
-        assert!(activity_hits_for(&journal, word).is_empty(), "{word}");
-        assert_eq!(
-            probe(
-                &journal,
-                "fetch",
-                json!({"reference": before[0]["reference"]})
-            ),
-            Err(McpProbeError::Unavailable),
-            "{word}"
-        );
-    }
-    let listed = probe(&journal, "list_entities", json!({})).unwrap();
-    assert!(!listed.to_string().contains("Bob Smith"), "{listed}");
-    // The visible people beside him stay.
-    assert_eq!(activity_hits_for(&journal, "annnoteneedle").len(), 1);
-    assert_eq!(activity_hits_for(&journal, "alicedetectedneedle").len(), 1);
-    assert!(listed.to_string().contains("Ann Lee"), "{listed}");
+    check();
 }
 
 #[test]
@@ -17973,14 +17978,12 @@ fn a_name_hidden_in_a_facet_leaves_search_and_fetch_and_comes_back_unhidden() {
     let journal = person_journal();
     let detected = activity_hits_for(&journal, "bobdetectedneedle");
     assert_eq!(detected.len(), 1);
-    let day = "facets/alpha/entities/20260304.jsonl";
     let hide = |names: Value| {
         fs::write(
             journal.path().join("facets/alpha/hidden-names.json"),
             json!({ "names": names }).to_string(),
         )
         .unwrap();
-        rescan(&journal, day);
     };
     hide(json!([{"name": "Bob Smith", "hidden_at": "2026-11-11T07:00:00Z"}]));
     assert!(activity_hits_for(&journal, "bobdetectedneedle").is_empty());
@@ -18012,7 +18015,7 @@ fn a_name_hidden_in_a_facet_leaves_search_and_fetch_and_comes_back_unhidden() {
         probe(
             &journal,
             "fetch",
-            json!({"reference": back[0]["reference"]})
+            json!({"reference": detected[0]["reference"]})
         )
         .is_ok()
     );
@@ -30624,19 +30627,27 @@ fn search_non_summary_truncation_metadata_lookahead_and_privacy() {
         solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
         // Replace any scanned experience chunk with one carrying indexed day "20260309" so we verify
         // days_returned reads emitted results[*]["date"] (anchor_day "20260312"), plus an undated chunk.
-        {
+        let experience_text: String = {
             let index = solstone_core_indexer_store::db::open_index(root).unwrap();
+            let text = index
+                .query_row(
+                    "SELECT content FROM chunks WHERE path=?1 AND idx=0",
+                    params![exp_path],
+                    |row| row.get(0),
+                )
+                .unwrap();
             index
                 .execute("DELETE FROM chunks WHERE path = ?1", params![exp_path])
                 .unwrap();
-        }
+            text
+        };
         plant_chunk(
             root,
             exp_path,
             "20260309",
             "experiences",
             0,
-            "beacon milestone summary",
+            &experience_text,
             "facets",
             "facet_owned",
             &[FACET_A],

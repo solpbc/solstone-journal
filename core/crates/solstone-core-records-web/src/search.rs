@@ -395,8 +395,14 @@ fn search_response_with_index_in(
                 // Fresh-eyes 3 #3: when the readable sentences hold no match
                 // the stored record becomes the excerpt, and sending it again
                 // as `record` printed the same JSON twice on one card.
-                let (excerpt, excerpt_is_record) =
-                    excerpt_html(&display_text, readable.as_ref(), &request.query, owner_view);
+                let experience = (owner_view && hit.metadata.agent == "experience")
+                    .then(|| experience_excerpt(&display_text, &request.query)).flatten();
+                let (excerpt, excerpt_is_record, times) = if let Some((excerpt, times)) = experience {
+                    (excerpt, true, times)
+                } else {
+                    let (excerpt, raw) = excerpt_html(&display_text, readable.as_ref(), &request.query, owner_view);
+                    (excerpt, raw, None)
+                };
                 let week_url = week_link(
                     journal_root,
                     &hit.metadata.agent,
@@ -453,6 +459,9 @@ fn search_response_with_index_in(
                 if solstone_core_possible_names::is_possible_names_path(&hit.metadata.path) {
                     // Tentative: the journal's guess at who or what was meant.
                     hit_obj["possible_name"] = Value::Bool(true);
+                }
+                if let Some(times) = times {
+                    hit_obj["experience_times"] = json!(times);
                 }
                 if owner_view && let Some(time) = moment_time(&hit.metadata.path, &hit.text) {
                     hit_obj["time"] = Value::String(time);
@@ -846,6 +855,56 @@ fn spoken_line<'a>(path: &str, text: &'a str) -> Option<(&'a str, &'a str)> {
         });
     let words = words.trim_start();
     (clock && !words.is_empty()).then_some((time, words))
+}
+
+/// Leave the renderer's facet line and moment timestamps out of the excerpt.
+/// Keep the title even when the matching passage is late in the story.
+/// As on the Experiences page, use the wall clock in the stored timestamp.
+fn experience_excerpt(text: &str, query: &str) -> Option<(String, Option<[String; 2]>)> {
+    let (heading, rest) = text.strip_prefix("# ")?.split_once('\n')?;
+    let (meta, story) = rest.split_once('\n').unwrap_or((rest, ""));
+    let span = if let Some(facet) = meta.strip_prefix("Facet: ") {
+        facet.split_once(" | Span: ").map(|(_, span)| span)
+    } else {
+        Some(meta.strip_prefix("Span: ")?)
+    };
+    let clock = |stamp: &str| {
+        let time = stamp.split_once(['T', ' ']).map_or(stamp, |(_, time)| time);
+        let hhmm = time.get(..5)?;
+        let time = format!("{hhmm}:00").parse::<jiff::civil::Time>().ok()?;
+        Some(time.strftime("%H%M%S").to_string())
+    };
+    let times = span.and_then(|span| {
+        let (start, end) = span.split_once(" to ").unwrap_or((span, ""));
+        Some([clock(start)?, clock(end).unwrap_or_default()])
+    });
+    let mut excerpt = highlight(heading, query);
+    if !story.trim().is_empty() {
+        excerpt.push(' ');
+        let mut words = story.to_owned();
+        if let Some((summary, moments)) = story.rsplit_once("\nMoments:\n") {
+            words = summary.to_owned();
+            for line in moments.lines() {
+                words.push('\n');
+                words.push_str(moment_words(line).unwrap_or(line));
+            }
+        }
+        excerpt.push_str(&highlight(&words, query));
+    }
+    Some((excerpt, times))
+}
+
+/// Strip only a timed bullet in the generated list. Ordinary dates and
+/// other uses of "to" in the summary and the moment itself stay intact.
+fn moment_words(line: &str) -> Option<&str> {
+    let (range, words) = line.strip_prefix("- ")?.split_once(": ")?;
+    let (start, end) = range.split_once(" to ")?;
+    for stamp in [start, end] {
+        if stamp.parse::<jiff::civil::DateTime>().is_err() && stamp.parse::<Timestamp>().is_err() {
+            return None;
+        }
+    }
+    Some(words)
 }
 
 /// What a card shows of an entry, without what the card says beside it or the
@@ -2301,6 +2360,47 @@ mod highlight_phrase_tests {
         assert_eq!(
             highlight("日本語の本", "日本"),
             "<strong>日本</strong>語の本"
+        );
+    }
+
+    #[test]
+    fn experiences_keep_their_title_passage_and_local_clock() {
+        let raw = format!(
+            "# Glass & clay\nFacet: studio | Span: 2026-11-11T09:05:00-07:00 to 2026-11-11T10:22:00-07:00\n\n{}Facet: cobalt glaze",
+            "earthenware ".repeat(80)
+        );
+        let (excerpt, times) = experience_excerpt(&raw, "cobalt").unwrap();
+        assert_eq!(times.unwrap(), ["090500", "102200"]);
+        assert!(excerpt.starts_with("Glass &amp; clay "), "{excerpt}");
+        assert!(
+            excerpt.contains("Facet: <strong>cobalt</strong> glaze"),
+            "{excerpt}"
+        );
+        assert!(!excerpt.contains("studio") && !excerpt.contains("Span:"));
+        let start = experience_excerpt("# Kiln\nSpan: 2026-11-11T17:02:00", "kiln").unwrap();
+        assert_eq!(start.1.unwrap(), ["170200", ""]);
+        assert!(experience_excerpt("# Title\n\nFacet: a line in the story", "line").is_none());
+    }
+
+    #[test]
+    fn a_match_in_a_timed_moment_keeps_its_words_and_the_owners_dates() {
+        use solstone_core_format::content::{Family, produce_chunks};
+        let chunks = produce_chunks(
+            Family::Experience,
+            "facets/work/experiences/20260304.jsonl",
+            r#"{"title":"Studio","summary":"Visit on 2026-03-04","moments":[{"started_at":"2026-03-04 18:00","ended_at":"2026-03-04 19:30","summary":"Cobalt glaze due 2026-03-11."}]}"#,
+        );
+        let raw = &chunks.chunks[0].content;
+        assert!(raw.contains("18:00 to 2026-03-04 19:30"));
+        let (excerpt, _) = experience_excerpt(raw, "cobalt").unwrap();
+        assert!(excerpt.contains("Visit on 2026-03-04"), "{excerpt}");
+        assert!(
+            excerpt.contains("<strong>Cobalt</strong> glaze due 2026-03-11."),
+            "{excerpt}"
+        );
+        assert!(
+            !excerpt.contains("18:00") && !excerpt.contains("19:30"),
+            "{excerpt}"
         );
     }
 

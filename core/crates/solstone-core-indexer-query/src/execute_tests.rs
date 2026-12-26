@@ -1431,6 +1431,11 @@ fn search_excludes_authored_chat_rows_and_leaves_cleanup_to_indexing() {
     seed_chunk(&connection, TOKEN_C, PATH_C, "20260508", "chat", None);
     seed_chunk(&connection, TOKEN_D, PATH_D, "20260508", "import", None);
     seed_chunk(&connection, TOKEN_E, PATH_E, "20260508", "", None);
+    write_rel(
+        &root,
+        "entities/owner/entity.json",
+        r#"{"id":"owner","name":"Owner"}"#,
+    );
     seed_chunk(
         &connection,
         "entity search survives owner lookup",
@@ -4539,6 +4544,7 @@ fn finding_a_reindexed_entry_never_reads_all_of_chunks() {
     drop(connection);
     let conn = read_only(&root);
     crate::execute::register_today_anywhere(&conn).expect("today");
+    crate::execute::register_visibility(&conn, Some(root.clone())).unwrap();
     crate::execute::register_body_data_open(&conn, None).expect("body data");
     let whole_scan = |sql: &str| {
         let mut plan = conn
@@ -7512,5 +7518,71 @@ fn partial_word_coverage_does_not_degrade_other_searches() {
     assert!(partial.results.is_empty());
     drop(owner);
     drop(conn);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn saved_hides_apply_before_indexing_and_before_ranking_and_counts() {
+    let root = temp_root("current-hides");
+    let experiences = "facets/work/experiences/20260102.jsonl";
+    let detections = "facets/work/entities/20260102.jsonl";
+    let names = "facets/work/hidden-names.json";
+    let person = "entities/elm/entity.json";
+    let first = r#"{"title":"Ormolu katydid","primary_facet":"work","hidden":false}
+{"title":"Ormolu moth","primary_facet":"work"}"#;
+    write_rel(&root, experiences, first);
+    write_rel(
+        &root,
+        detections,
+        r#"{"name":"Grace","description":"uncommonneedle"}
+{"name":"Ada","description":"siblingneedle"}"#,
+    );
+    write_rel(
+        &root,
+        person,
+        r#"{"id":"elm","name":"Elmneedle","created_at":1767312000000}"#,
+    );
+    scan_journal(&root, true).unwrap();
+    let totals = |q| search_counts(&root, &request(q), reference_date()).unwrap();
+    let hits = |q| {
+        let mut r = request(q);
+        r.limit = 1;
+        search(&root, &r, reference_date()).unwrap().results
+    };
+    assert_eq!(totals("ormolu").total, 2);
+    assert_eq!(totals("katydid").total, 1);
+    assert_eq!(totals("uncommonneedle").total, 1);
+    assert_eq!(totals("elmneedle").total, 1);
+    write_rel(&root, experiences, &first.replace("false", "true"));
+    write_rel(
+        &root,
+        names,
+        r#"{"names":[{"name":"Grace","hidden_at":"2026-01-03T12:00:00Z"}]}"#,
+    );
+    write_rel(
+        &root,
+        person,
+        r#"{"id":"elm","name":"Elmneedle","blocked":true}"#,
+    );
+    assert_eq!(totals("elmneedle").total, 0);
+    assert_eq!(totals("uncommonneedle").total, 0);
+    assert_eq!(totals("siblingneedle").total, 1);
+    assert_eq!(totals("katydid").total, 0);
+    assert!(totals("katydid").days.is_empty());
+    assert_eq!(totals("ormolu").days["20260102"], 1);
+    assert_eq!(hits("ormolu")[0].metadata.idx, 1);
+    let mut query = request("ormolu katydid");
+    query.relax = true;
+    let relaxed = search(&root, &query, reference_date()).unwrap();
+    assert!(relaxed.relaxed);
+    assert_eq!(relaxed.results[0].metadata.idx, 1);
+    write_rel(&root, experiences, &first.replace("katydid", "beetle"));
+    assert!(hits("katydid").is_empty());
+    write_rel(&root, names, "{");
+    assert!(hits("siblingneedle").is_empty());
+    write_rel(&root, names, r#"{"names":[]}"#);
+    write_rel(&root, experiences, first);
+    assert_eq!(totals("ormolu").total, 2);
+    assert_eq!(totals("uncommonneedle").total, 1);
     fs::remove_dir_all(root).unwrap();
 }
