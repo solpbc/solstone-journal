@@ -164,9 +164,12 @@ class Element {
   getAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name) ? this.attributes[name] : null; }
   hasAttribute(name) { return Object.prototype.hasOwnProperty.call(this.attributes, name); }
   removeAttribute(name) { delete this.attributes[name]; if (name === 'class') this.classList.setFromString(''); }
-  appendChild(child) { child.parentElement = this; this.children.push(child); return child; }
+  get childNodes() { return this.children; }
+  // An element is in one place only, so one that is put somewhere leaves where it was.
+  appendChild(child) { child.remove?.(); child.parentElement = this; this.children.push(child); return child; }
   insertBefore(child, before) {
     if (!before) return this.appendChild(child);
+    child.remove?.();
     child.parentElement = this;
     this.children.splice(this.children.indexOf(before), 0, child);
     return child;
@@ -174,7 +177,7 @@ class Element {
   insertAdjacentHTML(where, html) {
     const added = parseHtml(html, this.ownerDocument);
     if (where === 'beforeend') added.forEach((child) => this.appendChild(child));
-    else if (where === 'afterend') added.forEach((child) => this.parentElement.insertBefore(child, this.nextElementSibling));
+    else if (where === 'afterend') { const next = this.nextElementSibling; added.forEach((child) => this.parentElement.insertBefore(child, next)); }
     else if (where === 'afterbegin') { const first = this.children[0]; added.forEach((child) => (first ? this.insertBefore(child, first) : this.appendChild(child))); }
     else throw new Error(`no ${where} here`);
   }

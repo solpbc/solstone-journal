@@ -805,19 +805,31 @@ test('on a narrow screen, taps that redraw the sheet keep it open', async () => 
   assert.strictEqual(env.win.location.hash, '#work/standup', 'the activity stays selected');
 });
 
-test('a notice about an open that is on its way stays in the sheet through a redraw, with its focus', async () => {
+test('what says that an open is slow or failed never leaves the sheet as it is drawn again', async () => {
   const env = await createPage({ items: [activity()], width: 390 });
-  const notice = env.doc.createElement('div');
-  notice.setAttribute('id', 'move-notice');
-  const cancel = env.doc.createElement('button');
-  notice.appendChild(cancel);
-  env.panel().appendChild(notice);
-  cancel.focus();
+  const taken = [];
+  const [resting, failed] = ['resting', 'failed'].map((name) => {
+    const notice = env.doc.createElement('div');
+    notice.setAttribute('data-notice', '');
+    notice.className = name;
+    env.panel().insertBefore(notice, env.panel().querySelector('.act-panel-scroll'));
+    const holder = notice.parentElement;
+    Object.defineProperty(notice, 'parentElement', { get: () => holder, set: () => taken.push(name) });
+    return notice;
+  });
+  const again = env.doc.createElement('button');
+  failed.appendChild(again);
+  again.focus();
+  const parts = () => env.panel().children.map((part) => part.className);
+  const before = parts();
+  assert.deepStrictEqual(before.slice(0, 3), ['act-panel-top', 'resting', 'failed'], 'right after the head, which has close');
   env.panel().querySelector('.act-panel-top').setAttribute('data-before', '');
   env.turned();
   assert.strictEqual(env.panel().querySelector('[data-before]'), null, 'the sheet was drawn again');
-  assert.ok(env.panel().children[1] === notice, 'right after its head, which has close');
-  assert.ok(env.doc.activeElement === cancel, 'not on the way to close the sheet');
+  assert.deepStrictEqual(taken, [], 'or a screen reader could miss the words');
+  assert.deepStrictEqual(parts(), before, 'all of it is there, once and in order');
+  assert.ok(env.panel().children[1] === resting && env.panel().children[2] === failed);
+  assert.ok(env.doc.activeElement === again, 'not on the way to close the sheet');
 });
 
 test('a text box reached with Tab comes into view whole, and one that is typed in stays put', async () => {

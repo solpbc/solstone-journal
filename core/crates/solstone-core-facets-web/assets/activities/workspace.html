@@ -2144,14 +2144,18 @@
   }
 
   function drawPanel(panelArea, html) {
-    // What says that an open is slow or failed isn't the panel's own (moves.js): it stays,
-    // with the focus in it.
-    const notice = panelArea.querySelector('#move-notice');
-    const at = notice?.contains(document.activeElement) ? document.activeElement : null;
-    panelArea.innerHTML = html;
-    const head = panelArea.querySelector('[data-notice-after]');
-    if (notice) panelArea.insertBefore(notice, head && head.nextSibling);
-    at?.focus({ preventScroll: true });
+    // What says that an open is slow or failed isn't the panel's own (moves.js), and there
+    // can be one that is still empty. They are never taken out, not for a moment: focus in
+    // them stays, and a screen reader that is still to read them can. So the rest is drawn
+    // around them, the head before them.
+    const notices = [...panelArea.children].filter((node) => node.hasAttribute('data-notice'));
+    if (!notices.length) panelArea.innerHTML = html;
+    else {
+      [...panelArea.childNodes].forEach((node) => { if (!notices.includes(node)) node.remove(); });
+      notices.at(-1).insertAdjacentHTML('afterend', html);
+      const head = panelArea.querySelector('[data-notice-after]');
+      if (head) panelArea.insertBefore(head, notices[0]);
+    }
     ctx.showReturn();
   }
 
