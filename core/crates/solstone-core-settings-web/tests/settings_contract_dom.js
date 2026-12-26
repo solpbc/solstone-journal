@@ -6212,10 +6212,10 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
-  await test('as the page goes, nothing is sent to a journal the page can\'t vouch for, and what went before stays the only one', async () => {
+  await test('as the page goes, or settings is left for another view, nothing is sent to a journal the page can\'t vouch for, and what went before stays the only one', async () => {
     const unsure = (p) => Object.assign(p.window.solDashboardLock, { proven: false, sameForChange: async () => 'no' });
     for (const still of [true, false]) {
-      for (const [going, go] of Object.entries(GOING)) {
+      for (const [going, go] of [...Object.entries(GOING), ['another view', (p) => p.leave()]]) {
         const why = `${going}, ${still ? 'still in the field' : 'left'}`;
         const words = (p) => { const field = p.byId('field-name'); typeOn(p, field, 'one'); if (!still) leaveField(p, field); };
         const p = await keptPage('/app/settings/#profile');
