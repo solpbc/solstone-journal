@@ -851,6 +851,27 @@ testCase('with a PIN on, lock is an item of the menu like the others', () => {
   }
 });
 
+testCase('the menus are drawn again only when lock comes or goes, so a press or focus on a link is kept', () => {
+  const harness = createHarness();
+  harness.window.solShellData = harness.shell;
+  harness.window.solDashboardLock = {};
+  renderChrome(harness, 'home');
+  const first = () => ['#app-rail', '#app-dock'].map((slot) => harness.document.querySelector(slot).querySelector('a'));
+  const answer = (enabled) => {
+    harness.window.solDashboardLock = { enabled };
+    harness.window.dispatchEvent(event('sol-dashboard-policy'));
+    return harness.document.querySelectorAll('[data-sol-lock-now]').length;
+  };
+  const [rail, dock] = first();
+  assert.strictEqual(answer(false), 0);
+  assert.ok(first()[0] === rail && first()[1] === dock, 'no PIN: the same links');
+  assert.strictEqual(answer(true), 2, 'lock is in both');
+  const [, locked] = first();
+  assert.strictEqual(answer(true), 2);
+  assert.ok(first()[1] === locked, 'still on: the same links');
+  assert.strictEqual(answer(false), 0, 'and it goes again');
+});
+
 // The bar at the bottom as an engine lays it out: `wide` across, a letter 7 px wide at
 // the usual size, every text `zoom` times as large.
 function layBar(harness, wide, zoom = 1) {

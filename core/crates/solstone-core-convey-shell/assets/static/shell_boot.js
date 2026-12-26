@@ -465,7 +465,12 @@
     renderAppDock(shell, name);
   }
 
-  window.addEventListener('sol-dashboard-policy', () => markCurrent(pathContext().appName));
+  // The lock comes and goes with its setting. The first answer about it mostly changes
+  // nothing, and links that are drawn again lose a press or the focus that is on them.
+  window.addEventListener('sol-dashboard-policy', () => {
+    const shown = !!document.querySelector('#app-dock [data-sol-lock-now]');
+    if (shown !== !!window.solDashboardLock?.enabled) markCurrent(pathContext().appName);
+  });
 
   function updatePinnedViews(shell, pinnedList) {
     shell.pinned = Array.isArray(pinnedList) ? pinnedList.slice() : [];
