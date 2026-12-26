@@ -815,9 +815,10 @@ async function main() {
         const again = await p.openReport(about);
         assert.strictEqual(p.el('report-error-recent').value, words, 'an emptied one stays empty');
         assert.strictEqual(new URLSearchParams(p.handOff(again).hash.slice(1)).get('recent'), words || null);
+        assert.strictEqual(p.el('report-error-recent').value, words, 'handed over, and still here if the owner turns back');
         p.key('Escape');
         await p.openReport(about);
-        assert.strictEqual(p.el('report-error-recent').value, 'no copy yet', 'handed over, so the next one is new');
+        assert.strictEqual(p.el('report-error-recent').value, words, 'and after that');
         p.key('Escape');
       }
     });
@@ -846,10 +847,6 @@ async function main() {
     assert.ok(p.doc.querySelector('.report-error-modal') === modal, 'the same view');
     assert.ok(![...p.doc.querySelectorAll('a')].some((link) => /say|report=/.test(link.getAttribute('href') || '')), 'no link has them');
     assert.ok(p.handOff(modal).hash.includes('recent=only+when+i+say+so'));
-    type(p, 'and more');
-    p.key('Escape');
-    await p.openReport();
-    assert.strictEqual(p.el('report-error-recent').value, 'and more', 'typed after the handoff');
   });
 
   await test('the review closed when what opened it is gone puts focus on <main>', async () => {

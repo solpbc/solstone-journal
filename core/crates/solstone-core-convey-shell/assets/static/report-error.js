@@ -15,7 +15,8 @@
 
   // What the owner has changed in a review they closed without cancelling it, by the
   // problem it is about. An emptied one counts. In this page's memory only: it goes with
-  // cancel, with the handoff, and with the journal.
+  // cancel and with the journal. Not with the handoff, since whether the owner then sent
+  // it on the support website isn't known here.
   const edits = new Map();
 
   // Closing gives focus back: the modal layer returns it to a dialog under
@@ -131,8 +132,8 @@
     return `${SUPPORT_URL}#${fragment.toString()}`;
   }
 
-  // The review is there with the press, and what it is about is settled then: the
-  // versions are filled in as they arrive, if it is still open.
+  // The review is there with the press, and what it is about is settled then: only its
+  // versions are filled in as they arrive.
   function openModal(context) {
     removeModal();
     const fields = {
@@ -213,7 +214,7 @@
       closeModal();
     });
     send.addEventListener('click', () => {
-      if (window.solstoneOutside?.openDelayed(destination(fields, recent.value.trim()), 'noopener,noreferrer')) edits.delete(problem);
+      window.solstoneOutside?.openDelayed(destination(fields, recent.value.trim()), 'noopener,noreferrer');
     });
     recent.addEventListener('input', () => { edits.set(problem, recent.value); });
     modal.addEventListener('click', event => {
@@ -237,7 +238,6 @@
     else send.focus();
 
     versions().then(platform => {
-      if (currentModal !== modal) return;
       Object.assign(fields, platform);
       yours.querySelector('dd').textContent = fields.about
         || (fields.version && window.JournalI18n.render('journal.window.shared.report.error.journal.version', [['version', fields.version]]))
