@@ -28,9 +28,9 @@ journal.setup.identity.mark.jid.invalid = 잘못된 저널 ID: { $detail }
 
 journal.setup.identity.no.candidate = 준비된 연결 신원 후보가 없습니다
 
-journal.setup.identity.program.folder = 다시 설치하거나 제거하면 이 프로그램 폴더가 제거됩니다. 이 폴더 바깥의 저널 위치를 선택하세요. 저널이 이미 그 안에 있다면 저널 앱을 종료하세요. 초기 설정을 완료했다면 `solstone journal service stop` 명령을 실행한 뒤 `solstone journal service uninstall` 명령을 실행하고 성공할 때까지 기다리세요. 다시 설치하거나 제거하기 전에 저널 폴더 전체를 프로그램 폴더 바깥으로 옮긴 다음, `solstone journal setup --accept-existing-journal --journal "D:\journal"` 명령에서 D:\journal 부분을 새 위치로 바꾸어 새 위치를 선택하세요.
+journal.setup.identity.program.folder = 앱을 다시 설치하거나 제거하면 이 프로그램 폴더가 제거됩니다. 이 폴더 바깥의 저널 위치를 선택하세요. 내 저널이 이미 그 안에 있다면 저널 앱을 종료하세요. 초기 설정을 완료했다면 `solstone journal service stop` 명령을 실행한 뒤 `solstone journal service uninstall` 명령을 실행하고 성공할 때까지 기다리세요. 다시 설치하거나 제거하기 전에 저널 폴더 전체를 프로그램 폴더 바깥으로 옮긴 다음, `solstone journal setup --accept-existing-journal --journal "D:\journal"` 명령에서 D:\journal 부분을 새 위치로 바꾸어 새 위치를 선택하세요.
 
-journal.setup.identity.recover = 이 설치를 검증하지 못했습니다.{ $paragraph }세부 정보: { $error }{ $paragraph }복구하려면 서비스를 중지하고, 이 설치의 초기 설정 파일을 제거한 다음 `{ $setup }` 명령을 다시 실행하세요:{ $stop_service }{ $steps }{ $paragraph }저널 자체는 그대로입니다. 여기에는 기억이 들어 있지 않습니다.
+journal.setup.identity.recover = 이 설치를 검증하지 못했습니다.{ $paragraph }세부 정보: { $error }{ $paragraph }복구하려면 서비스를 중지하고, 이 설치의 초기 설정 파일을 제거한 다음 `{ $setup }` 명령을 다시 실행하세요:{ $stop_service }{ $steps }{ $paragraph }내 저널 자체는 그대로입니다. 이들 중 어느 것에도 기억이 들어 있지 않습니다.
 
 journal.setup.identity.spki.invalid = 잘못된 저널 SPKI: { $detail }
 
@@ -62,7 +62,7 @@ journal.setup.identity.state.state.json.must.be.an.object = 잘못된 로컬 연
 
 journal.setup.identity.uncertain = 이 설치를 검증하지 못했습니다.{ $paragraph }세부 정보: { $error }{ $paragraph }초기 설정에서 명령줄 도구나 백그라운드 지원이 어느 설치에 속하는지 알아내지 못했습니다. 그대로 두고, 지원 요청에 이 세부 정보를 포함하세요.
 
-journal.setup.identity.windows = 이 설치를 검증하지 못했습니다.{ $paragraph }세부 정보: { $error }{ $paragraph }복구하려면 먼저 `{ $uninstall }` 명령을 실행하세요. 실패하면 여기서 멈추고 지원 요청에 이 세부 정보를 포함하세요. 성공하면 { $shell }에서 다음 명령을 실행한 다음 `{ $setup }` 명령을 다시 실행하세요:{ $commands }{ $paragraph }저널 자체는 그대로입니다. 여기에는 기억이 들어 있지 않습니다.
+journal.setup.identity.windows = 이 설치를 검증하지 못했습니다.{ $paragraph }세부 정보: { $error }{ $paragraph }복구하려면 먼저 `{ $uninstall }` 명령을 실행하세요. 실패하면 여기서 멈추고 지원 요청에 이 세부 정보를 포함하세요. 성공하면 { $shell }에서 다음 명령을 실행한 다음 `{ $setup }` 명령을 다시 실행하세요:{ $commands }{ $paragraph }내 저널 자체는 그대로입니다. 이들 중 어느 것에도 기억이 들어 있지 않습니다.
 
 journal.setup.thinking.change = 변경
 
@@ -146,7 +146,7 @@ journal.window.map.accuracy.download.button = { $size } 다운로드
 
 journal.window.map.accuracy.download.explanation = { $slot3 }에서{ $slot1 }다운로드하며, 크기는{ $slot2 }{ $size }입니다. 누구에게나 같은 파일이므로, 다운로드해도 내가 다녀온 곳은 전혀 드러나지 않습니다. 이름은 내 컴퓨터에서 조회합니다.
 
-journal.window.map.accuracy.download.progress = 위치 정확도 다운로드 중:{ $slot1 }{ $total }{ $slot2 }중{ $slot3 }{ $received }. 다운로드하는 동안에도 저널을 계속 사용할 수 있습니다.
+journal.window.map.accuracy.download.progress = 위치 정확도 다운로드 중:{ $slot1 }{ $total }{ $slot2 }중{ $slot3 }{ $received }. 다운로드하는 동안에도 내 저널을 계속 사용할 수 있습니다.
 
 journal.window.map.accuracy.explanation.names = 휴대전화가 보고한 방문에는 휴대전화의 오차 범위 안에 있는 장소의 이름이 붙습니다: "{ $slot1 } 근처".
 
@@ -594,11 +594,11 @@ journal.window.map.link.label.the.day = 하루
 
 journal.window.map.link.label.the.week.after = 그다음 주
 
-journal.window.map.link.label.the.week.before = 그 전주
+journal.window.map.link.label.the.week.before = 그전 주
 
-journal.window.map.link.label.this.month = 이번 달
+journal.window.map.link.label.this.month = 그달
 
-journal.window.map.link.label.this.week = 이번 주
+journal.window.map.link.label.this.week = 그 주
 
 journal.window.map.list.conjunction = { $leading }{ $slot1 }및{ $slot2 }{ $last }
 
@@ -608,7 +608,7 @@ journal.window.map.month.area.clipped = { $month } 안의 시간만 계산합니
 
 journal.window.map.month.area.days.in.month =
     { $quantity ->
-       *[other] 이달 { $count }일
+       *[other] 그달 { $count }일
     }
 
 journal.window.map.month.area.days.ratio = { $days_in_month }일 중 { $days_with_stops }일
@@ -656,7 +656,7 @@ journal.window.map.month.area.distance.trip =
 
 journal.window.map.month.area.live.days =
     { $quantity ->
-       *[other] { $name }, 이달 { $count }일
+       *[other] { $name }, 그달 { $count }일
     }
 
 journal.window.map.month.area.open.stops =
@@ -752,25 +752,25 @@ journal.window.map.month.location.gaps =
 
 journal.window.map.month.map.area.summary =
     { $shaded_quantity ->
-       *[other] { $area } 지도: 음영으로 표시된 구역 { $shaded_areas }개, 너비 { $size }. 같은 구역이 이달의 구역에 나열되어 있습니다.
+       *[other] { $area } 지도: 음영으로 표시된 구역 { $shaded_areas }개, 너비 { $size }. 같은 구역이 그달의 구역에 나열되어 있습니다.
     }
 
 journal.window.map.month.map.area.summary.home =
     { $shaded_quantity ->
-       *[other] { $area } 주변 구역의 지도: 음영으로 표시된 구역 { $shaded_areas }개, 너비 { $size }. 같은 구역이 이달의 구역에 나열되어 있습니다.
+       *[other] { $area } 주변 구역의 지도: 음영으로 표시된 구역 { $shaded_areas }개, 너비 { $size }. 같은 구역이 그달의 구역에 나열되어 있습니다.
     }
 
 journal.window.map.month.map.group.summary =
     { $shaded_quantity ->
        *[other] { $area_quantity ->
-           *[other] { $area } 지도: 음영으로 표시된 구역 { $shaded_areas }개, 너비 { $size }. 이달의 구역에 나열된 구역 { $areas }개가 들어 있습니다.
+           *[other] { $area } 지도: 음영으로 표시된 구역 { $shaded_areas }개, 너비 { $size }. 그달의 구역에 나열된 구역 { $areas }개가 들어 있습니다.
         }
     }
 
 journal.window.map.month.map.group.summary.home =
     { $shaded_quantity ->
        *[other] { $area_quantity ->
-           *[other] { $area } 주변 구역의 지도: 음영으로 표시된 구역 { $shaded_areas }개, 너비 { $size }. 이달의 구역에 나열된 구역 { $areas }개가 들어 있습니다.
+           *[other] { $area } 주변 구역의 지도: 음영으로 표시된 구역 { $shaded_areas }개, 너비 { $size }. 그달의 구역에 나열된 구역 { $areas }개가 들어 있습니다.
         }
     }
 
@@ -909,7 +909,7 @@ journal.window.map.response.place.unknown = 그 장소는 내 저널에 없습�
 
 journal.window.map.response.place.unknown.detail = 장소를 찾지 못했습니다
 
-journal.window.map.section.heading.areas.this.month = 이달의 구역
+journal.window.map.section.heading.areas.this.month = 그달의 구역
 
 journal.window.map.section.heading.day.by.day = 날짜별
 
@@ -927,7 +927,7 @@ journal.window.map.section.heading.the.month.at.a.glance = 한눈에 보는 한 
 
 journal.window.map.section.heading.visits.and.stays.here = 이곳의 방문과 머문 곳
 
-journal.window.map.status.text.couldn.t.open.this.month.s = 이달의 위치를 열지 못했습니다.
+journal.window.map.status.text.couldn.t.open.this.month.s = 그달의 위치를 열지 못했습니다.
 
 journal.window.map.text.loading = 불러오는 중…
 
@@ -961,7 +961,7 @@ journal.window.map.visible.text.a.stop.at.one.of.your = 내 장소 중 한 곳�
 
 journal.window.map.visible.text.also.in.this.area = 이 구역에 함께 있는 곳
 
-journal.window.map.visible.text.checking.location.accuracy.before.using.it = 사용하기 전에 위치 정확도를 확인하고 있습니다. 저널을 계속 사용할 수 있습니다.
+journal.window.map.visible.text.checking.location.accuracy.before.using.it = 사용하기 전에 위치 정확도를 확인하고 있습니다. 내 저널을 계속 사용할 수 있습니다.
 
 journal.window.map.visible.text.days.here = 여기에 있던 날
 
@@ -969,7 +969,7 @@ journal.window.map.visible.text.days.with.a.stop = 들른 곳이 있는 날
 
 journal.window.map.visible.text.each.area.is.about.km.across = 각 구역은 너비가 약 1 km이며, 그 안의 들른 곳이 들어 있습니다: 휴대전화가 보고한 방문과 내 저널이 추정한 머문 곳.
 
-journal.window.map.visible.text.every.record.above.opens.in.transcripts = 위의 모든 기록은 기억 화면에서 열립니다. 거기에서 다른 구간과 같은 방법으로 해당 구간을 삭제할 수 있습니다. 삭제한 구간은 지도 화면과 검색에서 사라집니다.
+journal.window.map.visible.text.every.record.above.opens.in.transcripts = 위의 모든 항목은 기억 화면에서 열립니다. 거기에서 다른 구간과 같은 방법으로 해당 구간을 삭제할 수 있습니다. 삭제한 구간은 지도 화면과 검색에서 사라집니다.
 
 journal.window.map.visible.text.filled.bars.are.visits.your.phone = 채워진 막대는 휴대전화가 보고한 방문이고, 윤곽선 막대는 내 저널이 추정한 머문 곳입니다. 모든 위치 지점은 각 날짜의 페이지에 있습니다.
 
@@ -995,11 +995,11 @@ journal.window.map.visible.text.nights = 숙박 수
 
 journal.window.map.visible.text.no.location.kept.for.this.day = 이날 보관된 위치가 없습니다.
 
-journal.window.map.visible.text.no.location.kept.for.this.month = 이달에 보관된 위치가 없습니다.
+journal.window.map.visible.text.no.location.kept.for.this.month = 그달에 보관된 위치가 없습니다.
 
 journal.window.map.visible.text.no.places.yet = 아직 장소가 없습니다.
 
-journal.window.map.visible.text.no.stops.to.draw.this.month = 이달에는 표시할 들른 곳이 없습니다.
+journal.window.map.visible.text.no.stops.to.draw.this.month = 그달에는 표시할 들른 곳이 없습니다.
 
 journal.window.map.visible.text.not.drawn.here = 여기에 표시하지 않은 항목:
 
@@ -1023,7 +1023,7 @@ journal.window.map.visible.text.that.change.couldn.t.be.saved = 변경 사항을
 
 journal.window.map.visible.text.the.shade.counts.days.not.hours = 음영은 시간이 아니라 일수를 나타냅니다. 보고가 아무리 많아도 하루는 한 구역에서 한 번만 세며, 방문은 도착이나 출발을 알 수 없어도 그날의 일수에 포함됩니다.
 
-journal.window.map.visible.text.the.stops.your.journal.holds.for = 내 저널에 보관된 이달의 들른 곳입니다. 각 구역의 음영은 그 안에 들른 곳이 있는 날의 수를 나타냅니다.
+journal.window.map.visible.text.the.stops.your.journal.holds.for = 내 저널에 보관된 그달의 들른 곳입니다. 각 구역의 음영은 그 안에 들른 곳이 있는 날의 수를 나타냅니다.
 
 journal.window.map.visible.text.there.s.no.street.map.a = 도로 지도는 없습니다. 도로 지도는 지도 서비스에서 조각별로 불러오며, 맞는 조각을 요청하면 내가 어디에 있었는지 그 서비스에 알려 주게 됩니다.
 
@@ -1037,9 +1037,9 @@ journal.window.map.visible.text.where = 지역
 
 journal.window.map.visible.text.where.starts.around.the.area.with = "지역"은 일수가 가장 많은 구역 주변에서 시작하며, 그 구역에서 50 km 안에 있는 모든 들른 곳이 포함됩니다. 더 먼 곳에 들른 날이 이어지면 여행이 되고, 여행은 날짜로 표시합니다.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can = 위치 정확도를 사용하면 방문에 휴대전화의 오차 범위 안에 있는 장소를 "근처"로 표시할 수 있습니다. 모든 기록에는 그렇게 표시된 이유가 나옵니다.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can = 위치 정확도를 사용하면 방문에 휴대전화의 오차 범위 안에 있는 장소를 "근처"로 표시할 수 있습니다. 모든 항목에는 그렇게 표시된 이유가 나옵니다.
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = 위치 정확도를 사용하면, 휴대전화의 오차 범위 전체가 어떤 장소의 윤곽 안에 있을 때 방문에 그 장소를 "장소:"로 표시하고, 오차 범위 안에 있는 장소는 "근처"로 표시할 수 있습니다. "안"은 오차 범위 전체가 동네나 도시, 마을처럼 더 큰 윤곽 안에 있다는 뜻입니다. 모든 기록에는 그렇게 표시된 이유가 나옵니다.
+journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = 위치 정확도를 사용하면, 휴대전화의 오차 범위 전체가 어떤 장소의 윤곽 안에 있을 때 방문에 그 장소를 "장소:"로 표시하고, 오차 범위 안에 있는 장소는 "근처"로 표시할 수 있습니다. "안"은 오차 범위 전체가 동네나 도시, 마을처럼 더 큰 윤곽 안에 있다는 뜻입니다. 모든 항목에는 그렇게 표시된 이유가 나옵니다.
 
 journal.window.map.visible.text.without.it.a.visit.is.named = 사용하지 않으면 방문에 가까운 도시나 마을의 이름이 붙습니다.
 
@@ -1053,7 +1053,7 @@ journal.window.map.visible.text.your.journal.draws.this.from.the = 내 저널은
 
 journal.window.map.visible.text.your.phone.often.reports.an.arrival = 휴대전화는 도착을 먼저 보고하고 방문 전체를 나중에 보고하는 경우가 많습니다. 두 보고는 한 번의 방문입니다.
 
-journal.window.map.week.heading = { $date }{ $slot1 }주간
+journal.window.map.week.heading = { $date }부터 시작하는{ $slot1 }주
 
 journal.window.map.week.readings.without.stops =
     { $quantity ->
@@ -1246,12 +1246,12 @@ journal.window.oauth.reconnect.body.live = 코드가 일치했습니다. 이 에
 
 journal.window.oauth.reconnect.body.live.memories =
     { $quantity ->
-       *[other] 코드가 일치했습니다. 이 에이전트용으로 내 저널에서 직접 만든 코드이므로, 다시 { $agent_name } 에이전트로 연결되며 저장된 기억 { $memory_count }개를 다시 찾을 수 있습니다. 현재 연결된 에이전트는 작동을 멈춥니다.
+       *[other] 코드가 일치했습니다. 이 에이전트용으로 내 저널에서 직접 만든 코드이므로, 다시 { $agent_name } 에이전트로 연결되며 자신의 기억 { $memory_count }개를 다시 찾을 수 있습니다. 현재 연결된 에이전트는 작동을 멈춥니다.
     }
 
 journal.window.oauth.reconnect.body.memories =
     { $quantity ->
-       *[other] 코드가 일치했습니다. 이 에이전트용으로 내 저널에서 직접 만든 코드이므로, 다시 { $agent_name } 에이전트로 연결되며 저장된 기억 { $memory_count }개를 다시 찾을 수 있습니다.
+       *[other] 코드가 일치했습니다. 이 에이전트용으로 내 저널에서 직접 만든 코드이므로, 다시 { $agent_name } 에이전트로 연결되며 자신의 기억 { $memory_count }개를 다시 찾을 수 있습니다.
     }
 
 journal.window.oauth.reconnect.button = { $agent_name } 다시 연결
@@ -1445,7 +1445,7 @@ journal.window.search.entry.open = 일치한 항목 읽기
 
 journal.window.search.entry.reindexed = 검색한 뒤에 이 파일이 다시 색인되어, 이 내용이 결과와 일치하지 않을 수 있습니다
 
-journal.window.search.entry.stored.record = 저장된 기록
+journal.window.search.entry.stored.record = 저장된 항목
 
 journal.window.search.glow.label = glow
 
@@ -1599,9 +1599,9 @@ journal.window.search.status.narrow = 단어를 추가해 일치 항목을 좁�
 
 journal.window.search.status.none = 일치하는 항목이 없습니다. 단어를 줄이거나 날짜 범위를 넓혀 보세요.
 
-journal.window.search.status.progress = 아직 검색하는 중…{ $slot1 }{ $seconds }{ $slot2 }초.
+journal.window.search.status.progress = 아직{ $slot1 }검색하는 중…{ $slot2 }{ $seconds }초.
 
-journal.window.search.status.progress.all.days = 아직 검색하는 중…{ $slot1 }{ $seconds }{ $slot2 }초. 하루만 검색하면 대개 훨씬 빠릅니다.
+journal.window.search.status.progress.all.days = 아직{ $slot1 }검색하는 중…{ $slot2 }{ $seconds }초. 하루만 검색하면 대개 훨씬 빠릅니다.
 
 journal.window.search.status.relaxed = 정확히 일치하는 항목이 없어, 범위를 넓혀 찾은 항목을 표시합니다.
 
@@ -1663,7 +1663,7 @@ journal.window.transcripts.analysis.state.empty.no.audio = 빈 녹음 파일 · 
 
 journal.window.transcripts.analysis.state.empty.no.frames = 빈 화면 미디어 · 찾은 화면 이미지 없음
 
-journal.window.transcripts.analysis.state.empty.no.speech = 찾은 음성 없음
+journal.window.transcripts.analysis.state.empty.no.speech = 음성 없음
 
 journal.window.transcripts.analysis.state.empty.other = 찾은 항목 없음
 
@@ -1733,12 +1733,12 @@ journal.window.transcripts.body.section.sources = 소스
 
 journal.window.transcripts.body.sleep.count =
     { $sessions_quantity ->
-       *[other] 수면 세션 { $sessions }개
+       *[other] 수면 세션 { $sessions }회
     }
 
 journal.window.transcripts.body.workout.count =
     { $workouts_quantity ->
-       *[other] 운동 { $workouts }개
+       *[other] 운동 { $workouts }회
     }
 
 journal.window.transcripts.browse.absent = 이날에는 이 소스의 항목이 없습니다
