@@ -390,8 +390,6 @@
     window.ConveyModalLayer?.reconcile({ restore: false });
     if (title !== null) document.title = title;
     if (scrolledTo) window.scrollTo(0, scrolledTo);
-    // The sun draws nothing while the page is covered, and looks again only each minute.
-    window.SunArc?.recompute();
     if (window.solDeferredDashboardEntry) {
       clearTimeout(coldTimer);
       window.solDeferredDashboardEntry();
@@ -434,6 +432,8 @@
       if (focusBefore?.isConnected) focusBefore.focus({ preventScroll: true });
       window.dispatchEvent(new Event('sol-dashboard-unlocked'));
     }
+    // The sun draws nothing while the page is covered, and looks again only each minute.
+    window.SunArc?.recompute();
   }
   function clearEntry() {
     verifying = false;
@@ -1021,7 +1021,9 @@
     if (covered()) {
       if (wasOpen || !screen.contains(event.target)) {
         event.preventDefault(); event.stopImmediatePropagation();
-      }
+      // The lock's own keys and presses need no one else, and a view can listen before
+      // they get to the screen. A click goes on to the lock's button.
+      } else if (event.type !== 'click') event.stopImmediatePropagation();
       return;
     }
     if (!event.isTrusted || document.hidden) return;

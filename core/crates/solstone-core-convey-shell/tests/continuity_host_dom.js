@@ -3052,6 +3052,12 @@ test('the lock: its own keys and taps reach nothing of the page, and the press t
     screen.dispatchEvent(event);
     assert.deepStrictEqual([event.stopped, event.prevented], [1, 0], type);
   }
+  // A view can listen on the way down too, so a press ends at the window. A click has to get to its button.
+  for (const [type, ends] of [['keydown', 1], ['pointerdown', 1], ['touchstart', 1], ['wheel', 1], ['click', 0]]) {
+    const event = { type, target: screen, stopped: 0, prevented: 0, stopImmediatePropagation() { this.stopped += 1; }, preventDefault() { this.prevented += 1; } };
+    page.window.dispatchEvent(event);
+    assert.deepStrictEqual([event.stopped, event.prevented], [ends, 0], `${type} at the window`);
+  }
   for (const own of [true, false]) {
     const event = { type: 'click', prevented: 0, preventDefault() { this.prevented += 1; }, target: { closest: (at) => (own && at.includes('data-sol-lock-now') ? {} : null) } };
     page.document.dispatchEvent(event);
