@@ -390,6 +390,8 @@
     window.ConveyModalLayer?.reconcile({ restore: false });
     if (title !== null) document.title = title;
     if (scrolledTo) window.scrollTo(0, scrolledTo);
+    // The sun draws nothing while the page is covered, and looks again only each minute.
+    window.SunArc?.recompute();
     if (window.solDeferredDashboardEntry) {
       clearTimeout(coldTimer);
       window.solDeferredDashboardEntry();

@@ -3059,6 +3059,24 @@ test('the lock: its own keys and taps reach nothing of the page, and the press t
   }
 });
 
+test('the lock: the sun is drawn again as the page is uncovered, not before', async () => {
+  const page = makePage({ start: state(1, 'visible'), pin: true, grant: true });
+  const drawn = [];
+  page.window.SunArc = { recompute: () => drawn.push(page.covered()) };
+  await page.clock.advance(0);
+  assert.strictEqual(page.covered(), false);
+  const before = drawn.length;
+  page.document.dispatchEvent({ type: 'click', preventDefault() {}, target: { closest: () => ({}) } });
+  assert.deepStrictEqual([page.covered(), drawn.length], [true, before]);
+  page.document.getElementById('dashboard-lock-pin').value = '1234';
+  page.document.getElementById('dashboard-lock-form').dispatchEvent({ type: 'submit', preventDefault() {} });
+  await flush();
+  page.of('/api/dashboard-lock/verify', 'POST')[0].respond(200, JSON.stringify(page.policy));
+  await flush();
+  assert.strictEqual(page.covered(), false);
+  assert.deepStrictEqual(drawn.slice(before), [false]);
+});
+
 test('the app\'s word is a hint: it never uncovers a locked page', async () => {
   const page = makePage({ start: state(1, 'visible'), pin: true, scripts: BEFORE_PIN });
   await page.clock.advance(0);
