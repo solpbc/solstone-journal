@@ -11253,3 +11253,717 @@ async fn a_linkedin_connection_is_shown_apart_and_can_be_someone_else() {
     let (_, back) = post(j.path(), route, json!({"not_them": false})).await;
     assert_eq!(back, shown);
 }
+
+#[tokio::test]
+async fn journal_list_and_detail_share_projection_edge_cases() {
+    let journal = Journal::new();
+    let root = journal.path();
+    let ent = |d, id, name, day: &str, blk: Value| {
+        let mut obj = json!({"id": id, "name": name, "type": "Person"});
+        if !day.is_empty() {
+            obj["last_seen"] = json!(day);
+        }
+        if !blk.is_null() {
+            obj["blocked"] = blk;
+        }
+        write(root, &format!("entities/{d}/entity.json"), obj);
+    };
+    let lnk = |f, r, id, day: &str, det: bool| {
+        let mut obj = json!({"entity_id": id});
+        if !day.is_empty() {
+            obj["last_seen"] = json!(day);
+        }
+        if det {
+            obj["detached"] = json!(true);
+        }
+        write(root, &format!("facets/{f}/entities/{r}/entity.json"), obj);
+    };
+    let obs = |f, r, rows| seed_moments(root, f, r, rows);
+    for (f, muted) in [
+        ("alpha", false),
+        ("beta", false),
+        ("gamma", false),
+        ("quiet", true),
+    ] {
+        let body = json!({"title": f, "muted": muted});
+        write(root, &format!("facets/{f}/facet.json"), body);
+    }
+    write_raw(root, "facets/bad_decl/facet.json", b"{");
+
+    // `a_win` < `z_lose` lexically so `a_win` wins the shared `shared_p` id.
+    ent("a_win", "shared_p", "Winner", "20260101", Value::Null);
+    ent(
+        "z_lose",
+        "shared_p",
+        "usr_9f8e7d6c",
+        "20260103",
+        Value::Null,
+    );
+    ent("note_p", "note_p", "Note Person", "", Value::Null);
+    ent("tkt_7c4a1b", "tkt_7c4a1b", "tkt_7c4a1b", "", Value::Null);
+    ent("muted_p", "muted_p", "Muted", "20260101", Value::Null);
+    ent("blk_bool", "blk_bool", "BlkB", "20260101", json!(true));
+    ent("blk_yes", "blk_yes", "BlkY", "20260101", json!("yes"));
+    write_raw(root, "entities/a_win/photo.jpg", b"synthetic");
+    let mut emb = vec![0.0f32; 256];
+    emb[0] = 1.0;
+    let meta = json!({"day":"20260115","stream_layout":"named","stream":"watch","segment_key":"080000_060","source":"audio","sentence_id":1});
+    let enc = solstone_core_entity::EncoderIdentity {
+        id: "enc".into(),
+        sha256: "a".repeat(64),
+        width: 256,
+    };
+    let vp = [solstone_core_entity::VoiceprintItem {
+        embedding: emb,
+        metadata: meta,
+    }];
+    solstone_core_entity::save_voiceprints_batch(root, "shared_p", &vp, &enc).unwrap();
+    let faces: Vec<_> = (0..5usize)
+        .map(|i| {
+            use solstone_core_entity::faceprints as fp;
+            let mut e = vec![0.0f32; 128];
+            (e[0], e[i + 1]) = (0.8, 0.6);
+            let key = fp::FaceKey {
+                day: "20260115".into(),
+                stream: "screen".into(),
+                stream_layout: "named".into(),
+                segment_key: format!("{i:06}_300"),
+                source_name: "screen.webm".into(),
+                frame_id: i as u64,
+                face_idx: 0,
+            };
+            let crop = format!(
+                "{}-crops/{i}-0.jpg",
+                fp::accumulation::source_prefix("screen.webm")
+            );
+            let path = fp::crop_path(root, &key, &crop).unwrap();
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, b"synthetic").unwrap();
+            fp::Face {
+                embedding: e,
+                metadata: fp::Metadata {
+                    schema_version: 1,
+                    key,
+                    activities: BTreeSet::new(),
+                    source: fp::Source::Anchored,
+                    label_text: None,
+                    quality: i as f32 / 10.0,
+                    det_score: 1.0,
+                    face_w: 100.0,
+                    category: "meeting".into(),
+                    crop: Some(crop),
+                    added_at: "now".into(),
+                    rejected: false,
+                },
+            }
+        })
+        .collect();
+    solstone_core_entity::faceprints::reconcile(
+        root,
+        &json!(["alpha", "20260115", "meeting"]).to_string(),
+        &solstone_core_entity::faceprints::Encoder {
+            id: "syn".into(),
+            sha256: "0".repeat(64),
+            width: 128,
+        },
+        &std::collections::BTreeMap::from([("shared_p".into(), faces)]),
+    )
+    .unwrap();
+    solstone_core_entity::record_discovered_merge_candidates(
+        root,
+        "20260115",
+        &[solstone_core_entity::DiscoveredMergeCandidate {
+            facet: "alpha".into(),
+            source: "Winner".into(),
+            source_slug: "shared_p".into(),
+            target: "Note Person".into(),
+            target_slug: "note_p".into(),
+            basis: "same-email".into(),
+            summary: String::new(),
+        }],
+    )
+    .unwrap();
+
+    lnk("alpha", "shared_link", "shared_p", "20260115", false);
+    lnk("alpha", "note_a", "note_p", "20260110", false);
+    lnk("beta", "note_b1", "note_p", "20260110", false);
+    lnk("beta", "note_b2", "note_p", "", false);
+    lnk("gamma", "note_c", "note_p", "20260115", false);
+    lnk("alpha", "tkt_7c4a1b", "tkt_7c4a1b", "", false);
+    lnk("alpha", "muted_p", "muted_p", "20260105", false);
+    lnk("quiet", "muted_p", "muted_p", "20260120", false);
+    lnk("quiet", "muted_bad_quiet", "muted_p", "", false);
+    lnk("gamma", "muted_p", "muted_p", "20260125", true);
+    lnk("beta", "muted_bad_det", "muted_p", "", true);
+    lnk("no_decl", "muted_p", "muted_p", "", false);
+    lnk("bad_decl", "muted_p", "muted_p", "", false);
+    lnk("alpha", "blk_bool", "blk_bool", "20260110", false);
+    lnk("beta", "blk_bool", "blk_bool", "20260128", true);
+    lnk("alpha", "blk_yes", "blk_yes", "20260112", false);
+    lnk("quiet", "blk_yes", "blk_yes", "20260118", false);
+    lnk("beta", "blk_yes", "blk_yes", "20260129", true);
+
+    obs("alpha", "shared_link", &[(1, "Winner", "20260115")]);
+    obs(
+        "alpha",
+        "note_a",
+        &[(1, "  Shared   note! ", "20260110"), (2, "...", "20260110")],
+    );
+    obs(
+        "beta",
+        "note_b1",
+        &[
+            (1, "Shared note", "20260110"),
+            (2, "Only B+C", "20260110"),
+            (3, "...", "20260110"),
+        ],
+    );
+    // Empty `source_day` and omitted `last_seen` keep `note_b2` at `last_active_ts: null`.
+    obs("beta", "note_b2", &[(1, "Shared note", "")]);
+    obs(
+        "gamma",
+        "note_c",
+        &[
+            (1, "shared note", "20260115"),
+            (2, "  only B+C! ", "20260115"),
+        ],
+    );
+    obs("alpha", "muted_p", &[(1, "a1", "20260105")]);
+    obs(
+        "quiet",
+        "muted_p",
+        &[(1, "q1", "20260120"), (2, "q2", "20260120")],
+    );
+    obs(
+        "gamma",
+        "muted_p",
+        &[
+            (1, "g1", "20260125"),
+            (2, "g2", "20260125"),
+            (3, "g3", "20260125"),
+        ],
+    );
+    obs(
+        "alpha",
+        "blk_bool",
+        &[(1, "b1", "20260110"), (2, "b2", "20260110")],
+    );
+    obs("beta", "blk_bool", &[(1, "bd1", "20260128")]);
+    obs(
+        "alpha",
+        "blk_yes",
+        &[(1, "y1", "20260112"), (2, "y2", "20260112")],
+    );
+    obs(
+        "quiet",
+        "blk_yes",
+        &[(1, "yq1", "20260118"), (2, "yq2", "20260118")],
+    );
+    obs(
+        "beta",
+        "blk_yes",
+        &[
+            (1, "yd1", "20260129"),
+            (2, "yd2", "20260129"),
+            (3, "yd3", "20260129"),
+            (4, "yd4", "20260129"),
+        ],
+    );
+    write_raw(
+        root,
+        "facets/alpha/entities/tkt_7c4a1b/observations.jsonl",
+        &[0xff],
+    );
+    write_raw(
+        root,
+        "facets/quiet/entities/muted_bad_quiet/observations.jsonl",
+        &[0xff],
+    );
+    write_raw(
+        root,
+        "facets/beta/entities/muted_bad_det/observations.jsonl",
+        &[0xff],
+    );
+    write_raw(root, "entities/bad_json/entity.json", b"{");
+    #[cfg(unix)]
+    let _escape = {
+        let outside = tempfile::tempdir().unwrap();
+        let file = outside.path().join("escaped.json");
+        fs::write(&file, r#"{"id":"escaped_e","name":"Esc","type":"Person"}"#).unwrap();
+        fs::create_dir_all(root.join("entities/escaped_e")).unwrap();
+        std::os::unix::fs::symlink(&file, root.join("entities/escaped_e/entity.json")).unwrap();
+        outside
+    };
+
+    let (status, list_body) = call(root, "/app/entities/api/journal").await;
+    assert_eq!(status, 200, "{list_body}");
+    let list = list_body["entities"].as_array().unwrap();
+    assert!(
+        list.iter()
+            .all(|r| r["id"] != "bad_json" && r["id"] != "escaped_e")
+    );
+
+    let mut details = std::collections::BTreeMap::new();
+    let dirs = [
+        "a_win",
+        "z_lose",
+        "note_p",
+        "tkt_7c4a1b",
+        "muted_p",
+        "blk_bool",
+        "blk_yes",
+    ];
+    for dir in dirs {
+        let (st, body) = call(root, &format!("/app/entities/api/journal/entity/{dir}")).await;
+        assert_eq!(st, 200, "{dir}: {body}");
+        let mut shared = body["entity"].clone();
+        for key in ["photo_state", "clue_facet", "active_facet_count"] {
+            shared.as_object_mut().unwrap().remove(key);
+        }
+        assert_eq!(&shared, journal_record(list, dir), "{dir}");
+        details.insert(dir, body);
+    }
+    let e = |k| &details[k]["entity"];
+
+    assert_eq!(e("a_win")["entity_id"], "shared_p");
+    assert_eq!(e("a_win")["has_photo"], true);
+    assert_eq!(e("a_win")["photo_state"], "suggested");
+    assert_eq!(e("a_win")["clue_facet"], "alpha");
+    assert_eq!(e("a_win")["active_facet_count"], 3);
+    assert_eq!(e("a_win")["total_observation_count"], 1);
+    assert_eq!(e("a_win")["last_active_day"], "20260115");
+    assert_eq!(e("a_win")["facets"][0]["has_voiceprint"], true);
+    assert_eq!(details["a_win"]["voice_sample_count"], 1);
+    assert_eq!(
+        details["a_win"]["open_merge_suggestions"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    assert_eq!(e("z_lose")["entity_id"], Value::Null);
+    assert_eq!(e("z_lose")["facets"], json!([]));
+    assert_eq!(e("z_lose")["total_observation_count"], 0);
+    assert_eq!(e("z_lose")["last_active_day"], "20260103");
+    assert_eq!(e("z_lose")["photo_state"], "none");
+    assert_eq!(e("z_lose")["clue_facet"], Value::Null);
+    assert_eq!(e("z_lose")["active_facet_count"], 3);
+    assert_eq!(details["z_lose"]["voice_sample_count"], 0);
+    assert_eq!(details["z_lose"]["looks_like_id"], false);
+    assert_eq!(details["z_lose"]["open_merge_suggestions"], json!([]));
+
+    assert_eq!(e("note_p")["total_observation_count"], 5);
+    let note_facets = e("note_p")["facets"].as_array().unwrap();
+    let order: Vec<_> = note_facets
+        .iter()
+        .map(|f| f["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(order, vec!["gamma", "alpha", "beta", "beta"]);
+    assert_eq!(note_facets[0]["last_active_day"], "20260115");
+    assert_eq!(note_facets[2]["last_active_day"], "20260110");
+    assert_eq!(note_facets[3]["last_active_ts"], Value::Null);
+
+    assert_eq!(e("tkt_7c4a1b")["total_observation_count"], Value::Null);
+    assert_eq!(
+        journal_facet(e("tkt_7c4a1b"), "alpha")["observation_count"],
+        Value::Null
+    );
+    assert_eq!(details["tkt_7c4a1b"]["looks_like_id"], false);
+    assert_eq!(e("tkt_7c4a1b")["clue_facet"], "alpha");
+
+    assert_eq!(e("muted_p")["total_observation_count"], 1);
+    assert_eq!(e("muted_p")["last_active_day"], "20260120");
+    assert_eq!(e("muted_p")["clue_facet"], "alpha");
+    assert_eq!(e("muted_p")["active_facet_count"], 3);
+    assert_eq!(e("muted_p")["facets"].as_array().unwrap().len(), 5);
+    assert_eq!(journal_facet(e("muted_p"), "gamma")["detached"], true);
+    assert_eq!(journal_facet(e("muted_p"), "gamma")["observation_count"], 3);
+    assert_eq!(journal_facet(e("muted_p"), "beta")["detached"], true);
+    assert_eq!(
+        journal_facet(e("muted_p"), "beta")["observation_count"],
+        Value::Null
+    );
+    let quiet_links: Vec<_> = e("muted_p")["facets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|f| f["name"] == "quiet")
+        .map(|f| (f["muted"].clone(), f["observation_count"].clone()))
+        .collect();
+    assert_eq!(
+        quiet_links,
+        vec![(json!(true), json!(2)), (json!(true), Value::Null)]
+    );
+
+    assert_eq!(e("blk_bool")["total_observation_count"], 0);
+    assert_eq!(e("blk_bool")["last_active_day"], "20260110");
+    assert_eq!(e("blk_bool")["clue_facet"], Value::Null);
+    assert_eq!(
+        journal_facet(e("blk_bool"), "alpha")["observation_count"],
+        2
+    );
+    assert_eq!(journal_facet(e("blk_bool"), "beta")["observation_count"], 1);
+
+    assert_eq!(e("blk_yes")["blocked"], true);
+    assert_eq!(e("blk_yes")["total_observation_count"], 0);
+    assert_eq!(e("blk_yes")["last_active_day"], "20260118");
+    assert_eq!(e("blk_yes")["clue_facet"], "alpha");
+    assert_eq!(e("blk_yes")["active_facet_count"], 3);
+    assert_eq!(journal_facet(e("blk_yes"), "beta")["detached"], true);
+    assert_eq!(journal_facet(e("blk_yes"), "beta")["observation_count"], 4);
+
+    let bad = call(root, "/app/entities/api/journal/entity/bad_json").await;
+    assert_oracle_refusal("detail:bad-json", bad, "entity_not_found", 404);
+    let miss = call(root, "/app/entities/api/journal/entity/absent_p").await;
+    assert_oracle_refusal("detail:missing", miss, "entity_not_found", 404);
+    #[cfg(unix)]
+    {
+        let esc = call(root, "/app/entities/api/journal/entity/escaped_e").await;
+        assert_oracle_refusal("detail:escape", esc, "entity_operation_failed", 500);
+    }
+}
+
+#[test]
+fn journal_list_and_detail_cutoff_and_targeted_reads() {
+    use crate::router::{
+        LinkReadRecorderGuard, assemble_journal_entity_records, assemble_journal_entity_records_at,
+        read_single_journal_entity_payload, read_single_journal_entity_payload_at,
+    };
+    use solstone_core_entity::test_instrumentation as counters;
+
+    let now: jiff::Timestamp = "2026-09-30T12:00:00Z".parse().unwrap();
+    for (tz, is_oct1) in [("Pacific/Kiritimati", true), ("Etc/GMT+12", false)] {
+        let j = Journal::new();
+        let root = j.path();
+        write(
+            root,
+            "config/journal.json",
+            json!({"identity":{"timezone":tz}}),
+        );
+        write(root, "facets/work/facet.json", json!({"title":"Work"}));
+        for (id, name, id_day, rel_day) in [
+            ("id_day", "Id Day", "20261001", "20260925"),
+            ("rel_day", "Rel Day", "20260920", "20261001"),
+            ("obs_day", "Obs Day", "20260920", "20260920"),
+            ("det_day", "Det Day", "20260925", "20260925"),
+        ] {
+            let ent = json!({"id":id,"name":name,"type":"Person","last_seen":id_day});
+            write(root, &format!("entities/{id}/entity.json"), ent);
+            let rel = json!({"entity_id":id,"last_seen":rel_day});
+            write(root, &format!("facets/work/entities/{id}/entity.json"), rel);
+        }
+        seed_moments(
+            root,
+            "work",
+            "obs_day",
+            &[(1, "past", "20260925"), (2, "now", "20261001")],
+        );
+        seed_search_detected(
+            root,
+            "work",
+            "20261001",
+            &[json!({"name":"Det Day","type":"Person"})],
+        );
+        let list = assemble_journal_entity_records_at(root, now).unwrap();
+        let expected = if is_oct1 {
+            [
+                ("id_day", json!("20261001"), json!("20260925")),
+                ("rel_day", json!("20261001"), json!("20261001")),
+                ("obs_day", json!("20261001"), json!("20261001")),
+                ("det_day", json!("20261001"), json!("20261001")),
+            ]
+        } else {
+            [
+                ("id_day", json!("20260925"), json!("20260925")),
+                ("rel_day", json!("20260920"), Value::Null),
+                ("obs_day", json!("20260920"), json!("20260920")),
+                ("det_day", json!("20260925"), json!("20260925")),
+            ]
+        };
+        for (id, want_ent, want_fac) in expected {
+            let detail = read_single_journal_entity_payload_at(root, id, now)
+                .unwrap()
+                .unwrap();
+            let list_rec = journal_record(&list, id);
+            assert_eq!(list_rec["last_active_day"], want_ent, "{tz}:{id}");
+            assert_eq!(detail["entity"]["last_active_day"], want_ent, "{tz}:{id}");
+            assert_eq!(
+                list_rec["facets"][0]["last_active_day"], want_fac,
+                "{tz}:{id}"
+            );
+            assert_eq!(
+                detail["entity"]["facets"][0]["last_active_day"], want_fac,
+                "{tz}:{id}"
+            );
+        }
+    }
+
+    let build = |facet_count: usize| {
+        let j = Journal::new();
+        let root = j.path();
+        let win = json!({"id":"target_id","name":"Target","type":"Person"});
+        let lose = json!({"id":"target_id","name":"Loser","type":"Person"});
+        write(root, "entities/target_a_win/entity.json", win);
+        write(root, "entities/target_z_lose/entity.json", lose);
+        for i in 0..15 {
+            seed_entity(root, &format!("b_{i:02}"), &format!("Bystander {i:02}"));
+        }
+        for f in 0..facet_count {
+            let facet = format!("f_{f:02}");
+            write(
+                root,
+                &format!("facets/{facet}/facet.json"),
+                json!({"title":facet}),
+            );
+            let rel = json!({"entity_id":"target_id"});
+            write(
+                root,
+                &format!("facets/{facet}/entities/target_rel/entity.json"),
+                rel,
+            );
+            seed_moments(root, &facet, "target_rel", &[(1, "target", "20260110")]);
+            for i in 0..15 {
+                let id = format!("b_{i:02}");
+                seed_facet_entity(root, &facet, &id);
+                seed_moments(root, &facet, &id, &[(1, "other", "20260110")]);
+            }
+        }
+        j
+    };
+    let (j1, j10) = (build(1), build(10));
+    let recorder = LinkReadRecorderGuard::start();
+
+    counters::reset_test_counters();
+    let d1 = read_single_journal_entity_payload(j1.path(), "target_a_win")
+        .unwrap()
+        .unwrap();
+    let l1 = counters::entities_dir_listing_count();
+    assert_eq!(d1["entity"]["total_observation_count"], 1);
+    assert_eq!(recorder.take(), vec![("f_00".into(), "target_rel".into())]);
+
+    counters::reset_test_counters();
+    let d10 = read_single_journal_entity_payload(j10.path(), "target_a_win")
+        .unwrap()
+        .unwrap();
+    let l10 = counters::entities_dir_listing_count();
+    let r10 = recorder.take();
+    assert_eq!(d10["entity"]["total_observation_count"], 1);
+    assert_eq!(r10.len(), 10);
+    assert!(r10.iter().all(|(_, rel)| rel == "target_rel"));
+    assert_eq!(l10, l1);
+    assert!((1..=4).contains(&l1));
+
+    counters::reset_test_counters();
+    let loser = read_single_journal_entity_payload(j10.path(), "target_z_lose")
+        .unwrap()
+        .unwrap();
+    assert_eq!(loser["entity"]["entity_id"], Value::Null);
+    assert!(recorder.take().is_empty());
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+
+    let _ = assemble_journal_entity_records(j10.path()).unwrap();
+    assert_eq!(recorder.take().len(), 16 * 10);
+}
+
+#[tokio::test]
+async fn entity_search_truthy_flags_raw_facets_duplicates_and_outer_errors() {
+    let j = Journal::new();
+    let root = j.path();
+    let lnk = |f, r, id, det: Value| {
+        let obj = json!({"entity_id": id, "detached": det});
+        write(root, &format!("facets/{f}/entities/{r}/entity.json"), obj);
+    };
+    for f in ["work", "home", "club", "lab"] {
+        write(root, &format!("facets/{f}/facet.json"), json!({"title":f}));
+    }
+    for (id, blk) in [
+        ("b_yes", json!("yes")),
+        ("b_num", json!(1)),
+        ("ok_zero", json!(0)),
+        ("ok_empty", json!("")),
+    ] {
+        let obj = json!({"id":id,"name":id,"type":"Person","blocked":blk});
+        write(root, &format!("entities/{id}/entity.json"), obj);
+    }
+    seed_search_entity(root, "ada", "Ada", "Person", &[]);
+    seed_search_entity(root, "ben", "Ben", "Person", &[]);
+    let active = json!({"entity_id":"ada","description":"Active"});
+    write(
+        root,
+        "facets/work/entities/ada_attached/entity.json",
+        active,
+    );
+    lnk("work", "ada_detached", "ada", json!("yes"));
+    lnk("home", "ada", "ada", json!(1));
+    lnk("club", "ada", "ada", json!([1]));
+    lnk("lab", "ada", "ada", json!(0));
+    lnk("work", "ben", "ben", json!(""));
+    lnk("home", "ben", "ben", Value::Null);
+    lnk("club", "ben", "ben", json!(false));
+    lnk("raw_only", "ada", "ada", json!("yes"));
+    write_raw(root, "facets/work/entities/bad_link/entity.json", b"{");
+    fs::create_dir_all(root.join("facets/work/entities/empty_link")).unwrap();
+    write_raw(root, "entities/bad_ent/entity.json", b"{");
+    fs::create_dir_all(root.join("entities/empty_ent")).unwrap();
+    scan_search_journal(root);
+
+    let (st, all) = call(root, "/app/entities/api/search").await;
+    assert_eq!(st, 200, "{all}");
+    let ids = search_item_ids(&all);
+    assert!(
+        ["ada", "ben", "ok_zero", "ok_empty"]
+            .iter()
+            .all(|k| ids.contains(k))
+    );
+    assert!(
+        ["b_yes", "b_num", "bad_ent"]
+            .iter()
+            .all(|k| !ids.contains(k))
+    );
+    let items = all["items"].as_array().unwrap();
+    let item = |id| items.iter().find(|i| i["entity_id"] == id).unwrap();
+    assert_eq!(item("ada")["facets"], json!(["lab"]));
+    let ben = item("ben")["facets"].as_array().unwrap();
+    let mut ben_facets: Vec<_> = ben.iter().map(|v| v.as_str().unwrap()).collect();
+    ben_facets.sort_unstable();
+    assert_eq!(ben_facets, vec!["club", "home", "work"]);
+    let work_only = call(root, "/app/entities/api/search?facet=work").await.1;
+    assert_eq!(search_item_ids(&work_only), vec!["ben"]);
+
+    #[cfg(unix)]
+    {
+        let outside = tempfile::tempdir().unwrap();
+        fs::remove_dir_all(root.join("facets/raw_only/entities")).unwrap();
+        std::os::unix::fs::symlink(outside.path(), root.join("facets/raw_only/entities")).unwrap();
+        let raw_err = call(root, "/app/entities/api/search").await;
+        assert_oracle_refusal(
+            "search:raw-outer",
+            raw_err,
+            "entity_search_index_stale",
+            503,
+        );
+
+        let j_f = Journal::new();
+        seed_search_entity(j_f.path(), "ada", "Ada", "Person", &[]);
+        scan_search_journal(j_f.path());
+        std::os::unix::fs::symlink(outside.path(), j_f.path().join("facets")).unwrap();
+        let f_err = call(j_f.path(), "/app/entities/api/search").await;
+        assert_oracle_refusal(
+            "search:facets-outer",
+            f_err,
+            "entity_search_index_stale",
+            503,
+        );
+
+        let j_e = Journal::new();
+        write(
+            j_e.path(),
+            "facets/work/facet.json",
+            json!({"title":"Work"}),
+        );
+        std::os::unix::fs::symlink(outside.path(), j_e.path().join("entities")).unwrap();
+        assert!(matches!(
+            crate::router::eligible_entity_records(j_e.path(), Vec::new()),
+            Err(crate::router::EntitySearchFailure::IndexStale)
+        ));
+    }
+}
+
+#[test]
+fn entity_search_bounds_identity_map_reads_and_skips_zero_facets() {
+    use crate::router::{
+        EntitySearchParams, assemble_journal_entity_records, eligible_entity_records,
+        entity_search_work_at,
+    };
+    use solstone_core_entity::test_instrumentation as counters;
+
+    let now: jiff::Timestamp = "2026-09-30T12:00:00Z".parse().unwrap();
+    let params = EntitySearchParams {
+        limit: 50,
+        ..Default::default()
+    };
+
+    let z = Journal::new();
+    for i in 0..10 {
+        seed_search_entity(
+            z.path(),
+            &format!("p_{i:02}"),
+            &format!("P {i:02}"),
+            "Person",
+            &[],
+        );
+    }
+    scan_search_journal(z.path());
+    let z_recs = assemble_journal_entity_records(z.path()).unwrap();
+    counters::reset_test_counters();
+    assert_eq!(eligible_entity_records(z.path(), z_recs).unwrap().len(), 10);
+    assert_eq!(counters::entities_dir_listing_count(), 0);
+    assert_eq!(counters::identity_read_count(), 0);
+    counters::reset_test_counters();
+    let z_res = entity_search_work_at(z.path(), &params, now).unwrap();
+    assert_eq!(search_item_ids(&z_res).len(), 10);
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+
+    let build = |facet_count: usize| {
+        let j = Journal::new();
+        for i in 0..200 {
+            seed_search_entity(
+                j.path(),
+                &format!("p_{i:03}"),
+                &format!("P {i:03}"),
+                "Person",
+                &[],
+            );
+        }
+        for f in 0..facet_count {
+            let facet = format!("f_{f:02}");
+            write(
+                j.path(),
+                &format!("facets/{facet}/facet.json"),
+                json!({"title":facet}),
+            );
+            for off in 0..3 {
+                let id = format!("p_{:03}", (f * 3 + off) % 200);
+                let det = if off == 0 { json!("yes") } else { json!(false) };
+                let body = json!({"entity_id":id,"detached":det});
+                write(
+                    j.path(),
+                    &format!("facets/{facet}/entities/{id}/entity.json"),
+                    body,
+                );
+            }
+        }
+        scan_search_journal(j.path());
+        j
+    };
+    let (j1, j20) = (build(1), build(20));
+    let recs_20 = assemble_journal_entity_records(j20.path()).unwrap();
+    counters::reset_test_counters();
+    let elig_20 = eligible_entity_records(j20.path(), recs_20).unwrap();
+    assert_eq!(elig_20.len(), 200);
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+    let reads_20 = counters::identity_read_count();
+    assert!(reads_20 <= 260, "unexpected reads: {reads_20}");
+    let facets_of = |id| {
+        elig_20.iter().find(|r| r["id"] == id).unwrap()["facets"]
+            .as_array()
+            .unwrap()
+    };
+    assert!(facets_of("p_000").is_empty());
+    assert!(!facets_of("p_001").is_empty());
+
+    counters::reset_test_counters();
+    assert_eq!(
+        search_item_ids(&entity_search_work_at(j1.path(), &params, now).unwrap()).len(),
+        50
+    );
+    let l1 = counters::entities_dir_listing_count();
+    counters::reset_test_counters();
+    assert_eq!(
+        search_item_ids(&entity_search_work_at(j20.path(), &params, now).unwrap()).len(),
+        50
+    );
+    let l20 = counters::entities_dir_listing_count();
+    assert_eq!(l20, l1);
+    assert!((1..=2).contains(&l20));
+}

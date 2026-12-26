@@ -126,7 +126,7 @@ pub fn build_tidy_up_response(
     let plan = solstone_core_facets::plan_facet_entity_relationships(journal_root)
         .map_err(|_| TidyUpError::JournalReadFailed)?;
 
-    let assembled_records = assemble_journal_entity_records(journal_root, None)
+    let assembled_records = assemble_journal_entity_records(journal_root)
         .map_err(|_| TidyUpError::JournalReadFailed)?;
 
     let mut last_active_day_by_folder: HashMap<String, Option<String>> = HashMap::new();
