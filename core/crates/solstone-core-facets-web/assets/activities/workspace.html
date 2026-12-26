@@ -5254,6 +5254,10 @@
     ctx.on(document, 'focusin', (e) => {
       if (e.target.closest?.('[data-panel-area] form')) formField = e.target;
     });
+    // The browser brings only the writing line of a text box clear of what stays put.
+    ctx.on(document, 'keyup', (e) => {
+      if (e.key === 'Tab' && e.target.matches?.('[data-panel-area] textarea')) e.target.scrollIntoView({ block: 'nearest' });
+    });
 
     // Keydown handling on document
     ctx.on(document, 'keydown', (e) => {

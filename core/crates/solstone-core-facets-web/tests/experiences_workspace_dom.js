@@ -257,6 +257,15 @@ test('the list and a form in progress stay until another day, facet, hidden reco
   assert.strictEqual(env.q('[data-exp-create-form]'), null);
 });
 
+test('a text box reached with Tab comes into view whole, and one that is typed in stays put', async () => {
+  const env = await editing();
+  const box = env.q('#exp-edit-summary');
+  let moved = 0;
+  box.scrollIntoView = () => { moved += 1; };
+  for (const key of ['a', 'Tab']) box.dispatchEvent({ type: 'keyup', key, bubbles: true });
+  assert.strictEqual(moved, 1);
+});
+
 test('what it needs to open is the list it then asks for', async () => {
   for (const url of ['/app/experiences/', `/app/experiences/${DAY}?facet=home work#work/standup`]) {
     const env = await createPage({ url });

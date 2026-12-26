@@ -4160,6 +4160,10 @@ button[data-exp-open-photo] {
     ctx.on(document.querySelector('[data-experiences-root]'), 'focusin', (event) => {
       if (event.target.matches('.exp-form :is(input, textarea, select)')) formField = event.target;
     });
+    // The browser brings only the writing line of a text box clear of what stays put.
+    ctx.on(document.querySelector('[data-experiences-root]'), 'keyup', (event) => {
+      if (event.key === 'Tab' && event.target.matches('.exp-form textarea')) event.target.scrollIntoView({ block: 'nearest' });
+    });
     setupEvents();
     window.SolGlance?.listen(document.querySelector('[data-experiences-root]'), { signal: ctx.signal });
     ctx.onReturn(readFailedAgain);

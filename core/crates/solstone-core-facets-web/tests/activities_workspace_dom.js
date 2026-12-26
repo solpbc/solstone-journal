@@ -805,6 +805,16 @@ test('on a narrow screen, taps that redraw the sheet keep it open', async () => 
   assert.strictEqual(env.win.location.hash, '#work/standup', 'the activity stays selected');
 });
 
+test('a text box reached with Tab comes into view whole, and one that is typed in stays put', async () => {
+  const env = await createPage({ items: [activity()] });
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  const box = env.panel().querySelector('textarea');
+  let moved = 0;
+  box.scrollIntoView = () => { moved += 1; };
+  for (const key of ['a', 'Tab']) box.dispatchEvent({ type: 'keyup', key, bubbles: true });
+  assert.strictEqual(moved, 1);
+});
+
 test('on a narrow screen, a tap outside the sheet still closes it', async () => {
   const env = await createPage({ items: [activity()], narrow: true });
   assert.ok(env.panel().querySelector('[data-action-correct]'));
