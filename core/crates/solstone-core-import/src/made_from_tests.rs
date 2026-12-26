@@ -6070,6 +6070,25 @@ fn an_email_delete_isnt_held_up_by_a_damaged_facet() {
 }
 
 /// Nor is one that another job is only using now a failure, which would stop the mailbox.
+/// Another job has the day's activities, so nothing of the day is done until the next sync.
+#[test]
+fn an_email_delete_waits_for_a_day_of_activities() {
+    let (root, was) = with_a_letter();
+    let rp = root.path();
+    let rows = fs::read(day_file(rp)).unwrap();
+    let held = hold_the_file(rp, "activities");
+    let done = purge_the_letter(rp);
+    held();
+    assert!(matches!(done, Err(EmailDeleteError::Busy(_))), "{done:?}");
+    assert_eq!(fs::read(day_file(rp)).unwrap(), rows);
+    assert_eq!(experience(rp, &was.id).unwrap(), was);
+
+    purge_the_letter(rp).unwrap();
+    let rows = fs::read_to_string(day_file(rp)).unwrap();
+    assert!(!rows.contains("a letter"), "{rows}");
+    assert_eq!(links(&experience(rp, &was.id).unwrap()), ["alpha", "bravo"]);
+}
+
 #[test]
 fn an_email_delete_waits_for_a_day_of_experiences() {
     let (root, was) = with_a_letter();

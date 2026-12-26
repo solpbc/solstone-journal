@@ -908,12 +908,18 @@ impl MadeFromIt {
             let mut removed_today = Vec::new();
             let edited_today = edited_days.get(day).cloned().unwrap_or_default();
             let mut as_they_were = Vec::new();
+            let mut waits = None;
             for ((_, facet), ids) in by_place.iter().filter(|((on, _), _)| on == day) {
-                if let Ok(read) = solstone_core_facets::read_activity_day(journal, facet, day) {
-                    as_they_were.push((facet, read.rows));
-                }
-                let (kept, gone) =
-                    self.remake_for_email_purge(journal, day, facet, ids, &edited_today);
+                let read = solstone_core_facets::read_activity_day(journal, facet, day);
+                let remade = self.remake_for_email_purge(journal, day, facet, ids, &edited_today);
+                let (kept, gone) = match remade {
+                    Ok(remade) => remade,
+                    Err(unsaved) => {
+                        waits = Some(unsaved);
+                        break;
+                    }
+                };
+                as_they_were.extend(read.ok().map(|read| (facet, read.rows)));
                 for (stream, id) in gone {
                     removed_today.push((day.clone(), facet.clone(), stream, id));
                 }
@@ -925,23 +931,31 @@ impl MadeFromIt {
                 }
             }
             let of_today = |of: &&(String, String, String)| of.0 == *day;
-            let cascade = solstone_core_facets::cascade_experiences_for_removed_segments(
-                journal,
-                &seg_triples
-                    .iter()
-                    .filter(of_today)
-                    .cloned()
-                    .collect::<Vec<_>>(),
-                &removed_today,
-                &touched_activities
-                    .iter()
-                    .filter(of_today)
-                    .cloned()
-                    .collect::<Vec<_>>(),
-                solstone_core_facets::CutBy::ForGood(operation),
-                &mut self.experience_days.borrow_mut(),
-                &now_iso,
-            );
+            let cascade = match waits {
+                // An activity still says it, so its Experiences wait with it.
+                Some((unsaved, why)) => Ok(solstone_core_facets::ExperienceCascadeResult {
+                    failed: vec![why],
+                    unsaved: Some(unsaved),
+                    ..Default::default()
+                }),
+                None => solstone_core_facets::cascade_experiences_for_removed_segments(
+                    journal,
+                    &seg_triples
+                        .iter()
+                        .filter(of_today)
+                        .cloned()
+                        .collect::<Vec<_>>(),
+                    &removed_today,
+                    &touched_activities
+                        .iter()
+                        .filter(of_today)
+                        .cloned()
+                        .collect::<Vec<_>>(),
+                    solstone_core_facets::CutBy::ForGood(operation),
+                    &mut self.experience_days.borrow_mut(),
+                    &now_iso,
+                ),
+            };
             // Its activities say what the email was in, so they go back for the next sync,
             // which does this day again.
             if cascade
@@ -1042,7 +1056,8 @@ impl MadeFromIt {
     /// handling both completely removed segments and edited-in-place segments
     /// whose `sense.json` was invalidated.
     ///
-    /// Returns `(kept_activity_ids, removed_(stream, activity_id))`.
+    /// Returns `(kept_activity_ids, removed_(stream, activity_id))`, or why the day
+    /// couldn't be saved for now, with nothing of it changed.
     fn remake_for_email_purge(
         &self,
         journal: &Path,
@@ -1050,7 +1065,7 @@ impl MadeFromIt {
         facet: &str,
         ids: &BTreeSet<String>,
         edited_for_day: &BTreeSet<(String, String)>,
-    ) -> (Vec<String>, Vec<(String, String)>) {
+    ) -> Result<RemadeDay, (solstone_core_facets::Unsaved, String)> {
         // Whatever a row says it was before, it said before this.
         let ever = jiff::Timestamp::MAX;
         let mut gone: Vec<(String, String)> = Vec::new();
@@ -1151,7 +1166,10 @@ impl MadeFromIt {
             Err(error) => {
                 log::warn!("email delete: activities of {facet} on {day} not re-made: {error}");
                 self.skipped.borrow_mut().insert(format!("{day}/{facet}"));
-                return (Vec::new(), Vec::new());
+                return match error.unsaved() {
+                    Some(unsaved) => Err((unsaved, format!("activities of {facet}: {error}"))),
+                    None => Ok((Vec::new(), Vec::new())),
+                };
             }
         };
 
@@ -1175,9 +1193,12 @@ impl MadeFromIt {
             self.touch(journal, format!("{folder}/{id}"));
         }
         self.touch(journal, format!("{folder}.jsonl"));
-        (kept, gone)
+        Ok((kept, gone))
     }
 }
+
+/// The activities of a day that stay, and the stream and id of each one that goes.
+type RemadeDay = (Vec<String>, Vec<(String, String)>);
 
 /// Drop, from every edit made before `before`, the values it records the
 /// fields held just before: they can hold what a model wrote from a recording
