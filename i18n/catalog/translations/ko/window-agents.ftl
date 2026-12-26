@@ -82,7 +82,7 @@ journal.window.agents.accessible.name.where.is.this.agent = 이 에이전트의 
 
 journal.window.agents.accessible.name.which.agent = 에이전트 선택
 
-journal.window.agents.activity.asked.nothing = 검색어나 날짜를 주지 않았습니다.
+journal.window.agents.activity.asked.nothing = 검색어나 날짜를 지정하지 않았습니다.
 
 journal.window.agents.activity.asked.query = "{ $query }"
 
@@ -368,7 +368,7 @@ journal.window.agents.button.label.see.all.its.activity = 이 에이전트의 �
 
 journal.window.agents.button.label.see.recent.requests = 최근 요청 보기
 
-journal.window.agents.button.label.set.it.up = 설정하기
+journal.window.agents.button.label.set.it.up = 설정
 
 journal.window.agents.button.label.set.up.solstone.me = solstone.me 설정 →
 
@@ -555,7 +555,7 @@ journal.window.agents.connection.replay.disconnected.route = { $route ->
 }
 
 journal.window.agents.connection.request.more.count = { $quantity ->
-       *[other] 외 { $count }개.
+       *[other] 외 { $count }건.
     }
 
 journal.window.agents.connection.request.tool = { $tool_name } 사용함
@@ -564,7 +564,7 @@ journal.window.agents.connection.request.waiting = 아직 없습니다. { $agent
 
 journal.window.agents.connection.resume.named = { $agent_name } 재개
 
-journal.window.agents.connection.revoke.key.confirmation = 이 키를 폐기하시겠습니까? 이 키로 이미 읽은 내용은 그대로 남습니다. 이 키의 활동과 기억은 내 저널에 남습니다.
+journal.window.agents.connection.revoke.key.confirmation = 이 키를 폐기하시겠습니까? 이 키로 이미 읽은 내용은 에이전트에 그대로 남습니다. 이 키의 활동과 기억은 내 저널에 남습니다.
 
 journal.window.agents.connection.route = { $route ->
     [local] 내 저널을 실행 중인 기기에서 연결됩니다.
@@ -904,7 +904,7 @@ journal.window.agents.pair.which.agent = 어떤 에이전트를 연결하시겠�
 
 journal.window.agents.paused.by.idle.details = { $agent_name }{ $slot1 }에이전트가 30일 동안 내 저널을 사용하지 않아{ $slot2 }{ $pause_day }에{ $slot3 }일시 중지되었습니다.
 
-journal.window.agents.paused.by.owner.details = { $agent_name }{ $slot1 }에이전트를{ $slot2 }{ $pause_day }에{ $slot3 }일시 중지했습니다.
+journal.window.agents.paused.by.owner.details = { $agent_name }{ $slot1 }에이전트를{ $slot2 }{ $pause_day }에{ $slot3 }직접 일시 중지했습니다.
 
 journal.window.agents.permission.changes.apply = 변경 사항은 이 에이전트의 다음 요청부터 적용됩니다.
 
@@ -1272,9 +1272,9 @@ journal.window.agents.trash.copy.move.to.trash.move.to.trash = 휴지통으로 �
 
 journal.window.agents.trash.copy.open.trash.open.trash = 휴지통 열기
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = 이 기억은 지금 내 저널에서 나가며 복원할 수 없습니다.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and = 이 기억은 지금 내 저널에서 사라지며 복원할 수 없습니다.
 
-journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = 이 기억은 지금 내 저널에서 나가 휴지통에서 대기한 뒤 영구 삭제됩니다. 그전까지 복원할 수 있습니다.
+journal.window.agents.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = 이 기억은 지금 내 저널에서 휴지통으로 이동해 대기한 뒤 영구 삭제됩니다. 그전까지 복원할 수 있습니다.
 
 journal.window.agents.trash.copy.recover.recover = 복원
 
@@ -1522,7 +1522,7 @@ journal.window.agents.visible.text.your.solstone.me.address.stays.yours = solsto
 
 journal.window.agents.visible.text.your.whole.journal.includes.everything.now = 내 저널 전체에는 지금 있는 모든 것과 나중에 추가되는 모든 것이 포함되며, 나중에 만드는 패싯도 포함됩니다. 선택한 패싯은 그 내용이 늘면 함께 늘어나며, 나중에 만드는 패싯은 포함되지 않습니다.
 
-journal.window.agents.window.explanation.a.key.you.created.anyone.holding = 직접 만든 키입니다. 이 키를 가진 사람은 누구나 일시 중지하거나 폐기할 때까지 이 키로 볼 수 있는 것을 읽을 수 있습니다.
+journal.window.agents.window.explanation.a.key.you.created.anyone.holding = 직접 만든 키입니다. 이 키를 가진 사람은 누구나 내가 일시 중지하거나 폐기할 때까지 이 키로 볼 수 있는 것을 읽을 수 있습니다.
 
 journal.window.agents.window.explanation.a.newer.code.was.made.so = 더 새로운 코드가 만들어져 이 코드는 더 이상 작동하지 않습니다. 여기서 새 코드를 만든 다음 에이전트에서 다시 연결하세요.
 
@@ -1590,7 +1590,7 @@ journal.window.agents.window.explanation.on.waiting.for.you = 켜짐, 승인을 
 
 journal.window.agents.window.explanation.operated.by.sol.pbc = { $slot1 }가 운영함
 
-journal.window.agents.window.explanation.paired.in.your.browser.it.can = 브라우저에서 페어링되었습니다. 일시 중지하거나 연결을 끊을 때까지 볼 수 있는 것을 읽을 수 있습니다. 30일 동안 내 저널을 사용하지 않으면 재개할 때까지 일시 중지됩니다.
+journal.window.agents.window.explanation.paired.in.your.browser.it.can = 브라우저에서 페어링되었습니다. 직접 일시 중지하거나 연결을 끊을 때까지 볼 수 있는 것을 읽을 수 있습니다. 30일 동안 내 저널을 사용하지 않으면 직접 재개할 때까지 일시 중지됩니다.
 
 journal.window.agents.window.explanation.paused.after.days.unused = 30일 동안 사용하지 않아 일시 중지됨
 
@@ -1638,7 +1638,7 @@ journal.window.agents.window.state.text.another.address = 다른 주소
 
 journal.window.agents.window.state.text.another.agent = 다른 에이전트
 
-journal.window.agents.window.state.text.anywhere.through.solstone.me = solstone.me를 통해 어디에나
+journal.window.agents.window.state.text.anywhere.through.solstone.me = 어디서나, solstone.me를 통해
 
 journal.window.agents.window.state.text.both.records.found = 두 레코드를 모두 찾음
 
