@@ -1085,7 +1085,7 @@ journal.cli.journal.archive.negative.identity = identitas sumber bernilai negati
 
 journal.cli.journal.archive.negative.size = ukuran file biasa bernilai negatif
 
-journal.cli.journal.archive.offload.degraded = peringatan: catatan lengkap tentang media yang dipindahkan ke cadangan tidak dapat dibaca. beberapa rekaman lama mungkin hanya ada di cadangan Anda dan tidak ada dalam { $token_zip } ini. pertahankan cadangan Anda, dan minta bantuan sebelum Anda menghentikan jurnal ini.
+journal.cli.journal.archive.offload.degraded = peringatan: catatan lengkap tentang media yang dipindahkan ke cadangan tidak dapat dibaca. beberapa rekaman lama mungkin hanya ada di cadangan Anda dan tidak ada dalam { $token_zip } ini. pertahankan cadangan Anda, dan minta bantuan sebelum Anda menghentikan pemakaian jurnal ini.
 
 journal.cli.journal.archive.offload.note = { $days ->
    *[other] catatan: { $days } hari ({ $size }) rekaman lama sudah dipindahkan ke cadangan Anda dan tidak ada dalam { $token_zip } ini. buka cadangan di jurnal Anda untuk memeriksanya atau memulihkannya.

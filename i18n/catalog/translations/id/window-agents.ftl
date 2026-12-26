@@ -1444,7 +1444,7 @@ journal.window.agents.visible.text.this.address.goes.into.public.certificate = a
 
 journal.window.agents.visible.text.this.code.is.no.longer.open = kode ini tidak aktif lagi. jika Anda sudah memasukkannya, selesaikan di halaman jurnal Anda di browser.
 
-journal.window.agents.visible.text.this.device.has.no.local.network = komputer jurnal Anda tidak memiliki alamat jaringan lokal atau VPN yang dapat digunakan jurnal Anda saat ini. jurnal Anda hanya menggunakan alamat jaringan lokal dan VPN, bukan alamat publik atau kabel yang dicolokkan langsung di antara dua perangkat. jurnal membuka alamatnya sendiri saat komputer itu bergabung ke jaringan yang dapat digunakan.
+journal.window.agents.visible.text.this.device.has.no.local.network = komputer jurnal Anda tidak memiliki alamat jaringan lokal atau VPN yang dapat digunakan jurnal Anda saat ini. jurnal Anda hanya menggunakan alamat jaringan lokal dan VPN, bukan alamat publik atau kabel yang dicolokkan langsung di antara dua perangkat. jurnal membuka alamatnya secara otomatis saat komputer itu bergabung ke jaringan yang dapat digunakan.
 
 journal.window.agents.visible.text.this.device.isn.t.reaching.solstone = komputer jurnal Anda tidak terhubung ke solstone.me saat ini, jadi agen tidak dapat terhubung ke jurnal Anda melaluinya. jurnal Anda terus mencoba sendiri.
 
@@ -1824,7 +1824,7 @@ journal.window.backup.copy.destination.edit.refusals.access = penyimpanan Anda m
 
 journal.window.backup.copy.destination.edit.refusals.auth.failed = tujuan menolak kredensial, jadi tidak ada yang disimpan. periksa kredensial itu dan coba lagi.
 
-journal.window.backup.copy.destination.edit.refusals.backup.key.refused = penyimpanan Anda menerima kredensial ini, tetapi kunci jurnal Anda sendiri tidak dapat membuka cadangan di sana, jadi tidak ada yang disimpan. minta bantuan untuk masalah ini.
+journal.window.backup.copy.destination.edit.refusals.backup.key.refused = penyimpanan Anda menerima kredensial ini, tetapi kunci milik jurnal Anda tidak dapat membuka cadangan di sana, jadi tidak ada yang disimpan. minta bantuan untuk masalah ini.
 
 journal.window.backup.copy.destination.edit.refusals.bucket.not.found = kredensial ini tidak dapat membuka bucket dengan nama itu, jadi tidak ada yang disimpan. periksa nama bucket di repositori.
 
@@ -1994,7 +1994,7 @@ journal.window.backup.copy.management.rotate.confirm.cancel = pertahankan kunci 
 
 journal.window.backup.copy.management.rotate.confirm.title = ganti kunci pemulihan Anda?
 
-journal.window.backup.copy.management.rotate.failed.changing = penggantian ke kunci pemulihan baru belum selesai. pilih "lihat kunci pemulihan" lalu simpan kunci baru itu, dan pertahankan juga kunci lama. ganti kunci lagi untuk menyelesaikan dengan kunci baru yang sama. jika tidak berhasil, minta bantuan.
+journal.window.backup.copy.management.rotate.failed.changing = penggantian ke kunci pemulihan baru belum selesai. pilih "lihat kunci pemulihan" lalu simpan kunci baru itu, dan pertahankan juga kunci lama. ganti kunci lagi untuk menyelesaikannya dengan kunci baru yang sama. jika tidak berhasil, minta bantuan.
 
 journal.window.backup.copy.management.rotate.failed.replaced = pilih "lihat kunci pemulihan" lalu simpan kunci yang ditampilkannya. itulah kunci yang membuka cadangan Anda sekarang.
 
@@ -2138,7 +2138,7 @@ journal.window.backup.copy.offload.prepare.hint = siapkan salinan terenkripsi un
 
 journal.window.backup.copy.offload.reason.unavailable = alasannya tidak tersedia di sini.
 
-journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan beberapa file ini, sehingga file tersebut tidak dipulihkan.
+journal.window.backup.copy.offload.restore.reason.labels.archive.unbound = jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan beberapa file, sehingga file tersebut tidak dipulihkan.
 
 journal.window.backup.copy.offload.restore.reason.labels.auth.failed = kunci yang digunakan jurnal Anda tidak dapat membuka cadangan Anda.
 
@@ -2176,7 +2176,7 @@ journal.window.backup.copy.offload.restore.reason.labels.restore.not.published =
 
 journal.window.backup.copy.offload.restore.reason.labels.segment.identity = jurnal Anda tidak dapat mencocokkan beberapa file dengan salah satu rekamannya, sehingga file tersebut tidak dipulihkan.
 
-journal.window.backup.copy.offload.restore.reason.labels.segment.missing = rekaman tempat beberapa file ini berasal sudah tidak ada di jurnal Anda, sehingga file tersebut tidak dipulihkan.
+journal.window.backup.copy.offload.restore.reason.labels.segment.missing = rekaman asal beberapa file sudah tidak ada di jurnal Anda, sehingga file tersebut tidak dipulihkan.
 
 journal.window.backup.copy.offload.restore.reason.labels.timeout = cadangan Anda membutuhkan waktu terlalu lama untuk merespons, sehingga pemulihan media berhenti.
 
@@ -2260,11 +2260,11 @@ journal.window.backup.copy.operation.reason.labels.backup.paused = pencadangan d
 
 journal.window.backup.copy.operation.reason.labels.backup.running = tugas pencadangan sedang berjalan, jadi tidak ada yang dinonaktifkan atau dihapus. tunggu sampai selesai, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.setup.changed = penyiapan cadangan Anda berubah sebelum penggantian ke kunci pemulihan baru selesai, jadi mengganti kunci lagi tidak dapat menyelesaikannya. pilih "lihat kunci pemulihan" lalu simpan kunci baru itu, dan pertahankan juga kunci lama. lalu minta bantuan.
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = pengaturan cadangan Anda berubah sebelum penggantian ke kunci pemulihan baru selesai, jadi mengganti kunci lagi tidak dapat menyelesaikannya. pilih "lihat kunci pemulihan" lalu simpan kunci baru itu, dan pertahankan juga kunci lama. lalu minta bantuan.
 
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = layanan pencadangan tidak dapat dijangkau. jalankan layanan itu, lalu coba lagi.
 
-journal.window.backup.copy.operation.reason.labels.backup.unread = jurnal Anda tidak dapat memastikan dari catatannya sendiri apa yang dipindahkan oleh pemindahan media ke cadangan, dan tidak dapat memeriksa isi cadangan Anda untuk mengetahuinya, sehingga percobaan ini tidak menghapus apa pun. coba lagi, dan jika terus berhenti, periksa koneksi Anda dan penyimpanan cadangan Anda.
+journal.window.backup.copy.operation.reason.labels.backup.unread = jurnal Anda tidak dapat memastikan dari catatannya sendiri media apa yang sudah dipindahkan ke cadangan Anda, dan tidak dapat memeriksa isi cadangan Anda untuk mengetahuinya, sehingga percobaan ini tidak menghapus apa pun. coba lagi, dan jika terus berhenti, periksa koneksi Anda dan penyimpanan cadangan Anda.
 
 journal.window.backup.copy.operation.reason.labels.body.rebuild.failed = jurnal Anda dipulihkan, tetapi riwayat data tubuh Anda tidak dapat disusun ulang darinya. pemulihan tidak difinalisasi.
 
@@ -2334,11 +2334,11 @@ journal.window.backup.copy.operation.reason.labels.storage.unreached = penonakti
 
 journal.window.backup.copy.operation.reason.labels.teardown.not.started = penonaktifan dan penghapusan cadangan Anda tidak dapat dimulai. tidak ada perubahan cadangan yang dilakukan. coba lagi, dan jika tetap tidak dapat dimulai, minta bantuan.
 
-journal.window.backup.copy.operation.reason.labels.teardown.partial = penonaktifan dan penghapusan cadangan Anda berhenti di tengah jalan, jadi sebagian atau seluruhnya mungkin sudah terhapus. jika cadangan masih aktif, coba lagi untuk menyelesaikan. jika berhenti lagi, minta bantuan.
+journal.window.backup.copy.operation.reason.labels.teardown.partial = penonaktifan dan penghapusan cadangan Anda berhenti di tengah jalan, jadi sebagian atau seluruhnya mungkin sudah terhapus. jika cadangan masih aktif, coba lagi untuk menyelesaikannya. jika berhenti lagi, minta bantuan.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = program pencadangan yang disertakan bersama jurnal Anda tidak dapat digunakan, jadi tidak ada perubahan cadangan yang dilakukan. mulai ulang komputer jurnal Anda, lalu coba lagi. jika itu tidak membantu, instal ulang jurnal Anda.
 
-journal.window.backup.copy.operation.reason.labels.teardown.unknown = jurnal Anda tidak dapat memastikan sampai mana proses penonaktifan berjalan, jadi sebagian atau seluruh cadangan Anda mungkin sudah terhapus. mulai ulang jurnal Anda, lalu buka cadangan lagi. jika cadangan masih aktif, coba lagi untuk menyelesaikan.
+journal.window.backup.copy.operation.reason.labels.teardown.unknown = jurnal Anda tidak dapat memastikan sampai mana proses penonaktifan berjalan, jadi sebagian atau seluruh cadangan Anda mungkin sudah terhapus. mulai ulang jurnal Anda, lalu buka cadangan lagi. jika cadangan masih aktif, coba lagi untuk menyelesaikannya.
 
 journal.window.backup.copy.operation.reason.labels.timeout = tujuan terlalu lama merespons. coba lagi sebentar lagi.
 
@@ -2468,7 +2468,7 @@ journal.window.backup.offload.restore.step.again = tidak ada yang dihapus dari c
 
 journal.window.backup.offload.restore.step.conflict = jika file di jurnal Anda bukan yang Anda inginkan, minta bantuan. sampai saat itu, biarkan cadangan Anda apa adanya.
 
-journal.window.backup.offload.restore.step.keep = minta bantuan untuk masalah ini. sampai saat itu, biarkan cadangan Anda apa adanya: jangan nonaktifkan atau ubah tujuannya. cadangan itu mungkin menyimpan satu-satunya salinan dari apa yang belum kembali.
+journal.window.backup.offload.restore.step.keep = minta bantuan untuk masalah ini. sampai saat itu, biarkan cadangan Anda apa adanya: jangan nonaktifkan pencadangan atau ubah tujuannya. cadangan itu mungkin menyimpan satu-satunya salinan dari apa yang tidak kembali.
 
 journal.window.backup.offload.restore.step.online = tidak ada yang dihapus dari cadangan Anda. periksa apakah komputer jurnal Anda online, lalu coba lagi. jika ini terjadi lagi, minta bantuan.
 
@@ -2486,7 +2486,7 @@ journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
 
 journal.window.backup.offload.restore.unreadable.heading = tidak dapat memulihkan semuanya
 
-journal.window.backup.offload.restore.unreadable.step = pilih "pulihkan tanggal ini" untuk mencoba lagi. jika itu tidak mengembalikan semuanya, minta bantuan. sampai semuanya kembali, biarkan cadangan Anda apa adanya: jangan nonaktifkan atau ubah tujuannya. cadangan itu mungkin menyimpan satu-satunya salinan dari apa yang belum kembali.
+journal.window.backup.offload.restore.unreadable.step = pilih "pulihkan tanggal ini" untuk mencoba lagi. jika itu tidak mengembalikan semuanya, minta bantuan. sampai semuanya kembali, biarkan cadangan Anda apa adanya: jangan nonaktifkan pencadangan atau ubah tujuannya. cadangan itu mungkin menyimpan satu-satunya salinan dari apa yang tidak kembali.
 
 journal.window.backup.offload.stopped.step.daily = pemindahan media ke cadangan tidak akan menghapus file asli sebelum salinannya di cadangan Anda diperiksa. proses ini mencoba lagi setiap hari. jika ini berlanjut, minta bantuan.
 
@@ -2638,7 +2638,7 @@ journal.window.backup.restored.untold = { $files_quantity ->
    *[other] saat jurnal Anda dipulihkan, { $files } file tidak kembali, dan jurnal Anda tidak dapat memastikan apakah file tersebut dihapus dengan sengaja. minta bantuan untuk mencarinya, dan pertahankan penyimpanan cadangan Anda sampai seseorang membantu Anda mencari: file tersebut mungkin masih ada di sana.
 }
 
-journal.window.backup.restored.untold.unknown = saat jurnal Anda dipulihkan, jurnal tidak dapat memeriksa apakah ada file yang tidak ada. minta bantuan untuk mencarinya, dan pertahankan penyimpanan cadangan Anda sampai seseorang membantu Anda mencari: file tersebut mungkin masih ada di sana.
+journal.window.backup.restored.untold.unknown = saat jurnal Anda dipulihkan, jurnal tidak dapat memeriksa apakah ada file yang hilang. minta bantuan untuk mencarinya, dan pertahankan penyimpanan cadangan Anda sampai seseorang membantu Anda mencari: file tersebut mungkin masih ada di sana.
 
 journal.window.backup.status.activity.active.label = { $operation_kind ->
        [setup] penyiapan cadangan: sedang berlangsung
@@ -2862,7 +2862,7 @@ journal.window.backup.status.last.attempt.completed.next.due = { $state ->
    *[ahead] pencadangan terakhir Anda selesai { $completed_at }. pencadangan berikutnya dijadwalkan { $due_at }.
 }
 
-journal.window.backup.status.no.message = tidak ada pesan kesalahan yang disimpan bersama kejadian ini.
+journal.window.backup.status.no.message = tidak ada pesan kesalahan yang disimpan untuk kejadian ini.
 
 journal.window.backup.status.outcome.unknown = tidak diketahui
 
@@ -2887,19 +2887,19 @@ journal.window.backup.status.step.check.computer.online = periksa apakah kompute
 
 journal.window.backup.status.step.check.not.explained = versi jurnal Anda yang lebih lama tidak menyimpan alasan pemeriksaan ini gagal, jadi tidak menjelaskan apakah cadangan Anda rusak. jika pemeriksaan mingguan berikutnya berhasil, peringatan ini hilang. jika masih ada setelah itu, minta bantuan.
 
-journal.window.backup.status.step.check.storage = jika penyimpanan atau kredensialnya berubah, pilih "ubah tujuan" di cadangan. untuk hal lainnya, minta bantuan.
+journal.window.backup.status.step.check.storage = jika penyimpanan atau kredensialnya berubah, pilih "ubah tujuan" di halaman cadangan. untuk hal lainnya, minta bantuan.
 
-journal.window.backup.status.step.find.storage = periksa apakah bucket dan folder Anda masih ada. jika sudah dipindahkan, pilih "ubah tujuan" di cadangan. jika sudah tidak ada, minta bantuan sebelum Anda menyiapkan yang baru.
+journal.window.backup.status.step.find.storage = periksa apakah bucket dan folder Anda masih ada. jika sudah dipindahkan, pilih "ubah tujuan" di halaman cadangan. jika sudah tidak ada, minta bantuan sebelum Anda menyiapkan yang baru.
 
 journal.window.backup.status.step.get.help = minta bantuan untuk masalah ini.
 
-journal.window.backup.status.step.key.is.kept = jurnal Anda menyimpan kunci ini sendiri. kunci ini bukan kunci pemulihan Anda, jadi tidak ada yang perlu Anda periksa atau ganti. minta bantuan untuk masalah ini.
+journal.window.backup.status.step.key.is.kept = jurnal Anda menyimpan sendiri kunci ini. kunci ini bukan kunci pemulihan Anda, jadi tidak ada yang perlu Anda periksa atau ganti. minta bantuan untuk masalah ini.
 
-journal.window.backup.status.step.leave.damaged = pemeriksaan menemukan kerusakan pada salinan cadangan. minta bantuan untuk masalah ini, dan biarkan cadangan apa adanya sampai saat itu: jangan nonaktifkan atau ubah tujuannya. untuk membuat salinan terpisah dari apa yang masih ada di jurnal Anda, ekspor jurnal Anda.
+journal.window.backup.status.step.leave.damaged = pemeriksaan menemukan kerusakan pada salinan cadangan. minta bantuan untuk masalah ini, dan biarkan cadangan apa adanya sampai saat itu: jangan nonaktifkan pencadangan atau ubah tujuannya. untuk membuat salinan terpisah dari apa yang masih ada di jurnal Anda, ekspor jurnal Anda.
 
 journal.window.backup.status.step.leave.replaced.storage = pemeriksaan ini dilakukan pada penyimpanan yang Anda gunakan sebelumnya. sebagian file asli lama mungkin hanya ada di sana, jadi biarkan apa adanya dan minta bantuan untuk masalah ini.
 
-journal.window.backup.status.step.link.again = di cadangan, pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan salinan lama Anda, tindakan ini memulai salinan baru. jika tautan ditolak lagi, minta bantuan.
+journal.window.backup.status.step.link.again = di halaman cadangan, pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan salinan lama Anda, tindakan ini memulai salinan baru. jika tautan ditolak lagi, minta bantuan.
 
 journal.window.backup.status.step.moved.computer = jika Anda memindahkan jurnal Anda ke komputer lain, tidak ada yang perlu dilakukan di sini. jika Anda ingin mencadangkan dari komputer ini, atau Anda tidak mengetahui adanya salinan lain, minta bantuan sebelum Anda menyiapkan pencadangan lagi.
 
@@ -2907,13 +2907,13 @@ journal.window.backup.status.step.reload = muat ulang halaman ini untuk mencoba 
 
 journal.window.backup.status.step.restart.computer = mulai ulang komputer jurnal Anda. jika ini berlanjut, minta bantuan.
 
-journal.window.backup.status.step.stay.online = biarkan jurnal Anda tetap online sampai pencadangan selesai. jika batas waktu masih habis, minta bantuan.
+journal.window.backup.status.step.stay.online = biarkan jurnal Anda tetap online sampai pencadangan selesai. jika masih melewati batas waktu, minta bantuan.
 
-journal.window.backup.status.step.try.by.hand = pilih "cadangkan sekarang" di cadangan untuk mencoba lagi. jika ini terjadi lagi, minta bantuan.
+journal.window.backup.status.step.try.by.hand = pilih "cadangkan sekarang" di halaman cadangan untuk mencoba lagi. jika ini terjadi lagi, minta bantuan.
 
 journal.window.backup.status.step.turn.on.in.portal = aktifkan di sana dan pencadangan berjalan lagi sendiri. 30 hari setelah cadangan terenkripsi berhenti, sol pbc menghapus cadangan yang disimpannya.
 
-journal.window.backup.status.step.turn.on.in.portal.then.try = aktifkan di sana, lalu pilih "cadangkan sekarang" di cadangan. 30 hari setelah cadangan terenkripsi berhenti, sol pbc menghapus cadangan yang disimpannya.
+journal.window.backup.status.step.turn.on.in.portal.then.try = aktifkan di sana, lalu pilih "cadangkan sekarang" di halaman cadangan. 30 hari setelah cadangan terenkripsi berhenti, sol pbc menghapus cadangan yang disimpannya.
 
 journal.window.backup.status.step.wait = jurnal Anda mencoba lagi sendiri. jika ini berlanjut, minta bantuan.
 
@@ -3007,7 +3007,7 @@ journal.window.backup.visible.text.checking.backup.status = memeriksa status pen
 
 journal.window.backup.visible.text.loading.backup.settings = memuat pengaturan cadangan…
 
-journal.window.backup.visible.text.need.a.one.time.portable.zip = perlu ZIP portabel sekali pakai sebagai ganti pencadangan berkelanjutan?
+journal.window.backup.visible.text.need.a.one.time.portable.zip = perlu ZIP portabel yang dibuat satu kali sebagai ganti pencadangan berkelanjutan?
 
 journal.window.backup.visible.text.older.files.moved.off.this.computer = file lama yang dipindahkan dari komputer jurnal Anda. cadangan penuh Anda juga mencakup file yang masih ada di sana.
 

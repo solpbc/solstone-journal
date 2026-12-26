@@ -60,7 +60,7 @@ journal.cli.backup.destination.refused.access = penyimpanan Anda menolak akses. 
 
 journal.cli.backup.destination.refused.auth.failed = tujuan menolak kredensial. tidak ada yang disimpan.
 
-journal.cli.backup.destination.refused.backup.key.refused = penyimpanan Anda menerima kredensial ini, tetapi kunci jurnal Anda sendiri tidak dapat membuka cadangan di sana, jadi tidak ada yang disimpan. minta bantuan untuk masalah ini.
+journal.cli.backup.destination.refused.backup.key.refused = penyimpanan Anda menerima kredensial ini, tetapi kunci milik jurnal Anda tidak dapat membuka cadangan di sana, jadi tidak ada yang disimpan. minta bantuan untuk masalah ini.
 
 journal.cli.backup.destination.refused.bucket.not.found = kredensial ini tidak dapat membuka bucket dengan nama tersebut. periksa nama bucket di repositori. tidak ada yang disimpan.
 
@@ -156,7 +156,7 @@ journal.cli.backup.offload.restore.day.required = Berikan tanggal atau { $all_fl
 
 journal.cli.backup.offload.restore.heading = pemulihan pemindahan ke cadangan:
 
-journal.cli.backup.offload.restore.reason.archive.unbound = jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan beberapa file ini, sehingga file tersebut tidak dipulihkan
+journal.cli.backup.offload.restore.reason.archive.unbound = jurnal Anda tidak dapat memastikan cadangan mana yang menyimpan beberapa file, sehingga file tersebut tidak dipulihkan
 
 journal.cli.backup.offload.restore.reason.auth.failed = kunci yang digunakan jurnal Anda tidak dapat membuka cadangan Anda
 
@@ -202,7 +202,7 @@ journal.cli.backup.offload.restore.reason.restore.not.published = setidaknya sat
 
 journal.cli.backup.offload.restore.reason.segment.identity = jurnal Anda tidak dapat mencocokkan beberapa file dengan salah satu rekamannya, sehingga file tersebut tidak dipulihkan
 
-journal.cli.backup.offload.restore.reason.segment.missing = rekaman tempat beberapa file ini berasal sudah tidak ada di jurnal Anda, sehingga file tersebut tidak dipulihkan
+journal.cli.backup.offload.restore.reason.segment.missing = rekaman asal beberapa file sudah tidak ada di jurnal Anda, sehingga file tersebut tidak dipulihkan
 
 journal.cli.backup.offload.restore.reason.stream.marker.failed = file berhasil dipulihkan, tetapi pembaruan catatan jurnal setelahnya gagal
 
@@ -212,7 +212,7 @@ journal.cli.backup.offload.restore.reason.unknown.code = berhenti tanpa alasan (
 
 journal.cli.backup.offload.restore.reason.verification.failed = file yang dipulihkan tidak cocok dengan yang seharusnya, sehingga mungkin rusak
 
-journal.cli.backup.offload.restore.step.unreadable = jalankan pemulihan yang sama lagi. jika itu tidak mengembalikan semuanya, minta bantuan. sampai semuanya kembali, biarkan cadangan Anda apa adanya: jangan nonaktifkan atau ubah tujuannya. cadangan itu mungkin menyimpan satu-satunya salinan dari apa yang belum kembali.
+journal.cli.backup.offload.restore.step.unreadable = jalankan pemulihan yang sama lagi. jika itu tidak mengembalikan semuanya, minta bantuan. sampai semuanya kembali, biarkan cadangan Anda apa adanya: jangan nonaktifkan pencadangan atau ubah tujuannya. cadangan itu mungkin menyimpan satu-satunya salinan dari apa yang tidak kembali.
 
 journal.cli.backup.offload.restore.unfinished = pemulihan tidak selesai dengan baik, jadi coba lagi nanti.
 
@@ -250,7 +250,7 @@ journal.cli.backup.prune.busy = pemeriksaan cadangan atau pembersihan lain sedan
 
 journal.cli.backup.prune.complete = Pemangkasan retensi selesai.
 
-journal.cli.backup.prune.damaged = pemeriksaan menemukan kerusakan di cadangan Anda, jadi pembersihan ditahan. minta bantuan untuk masalah ini, dan biarkan cadangan apa adanya sampai saat itu: jangan nonaktifkan atau ubah tujuannya.
+journal.cli.backup.prune.damaged = pemeriksaan menemukan kerusakan di cadangan Anda, jadi pembersihan ditahan. minta bantuan untuk masalah ini, dan biarkan cadangan apa adanya sampai saat itu: jangan nonaktifkan pencadangan atau ubah tujuannya.
 
 journal.cli.backup.prune.detail.failure.rclone.unavailable = Pemangkasan gagal: program { $rclone_program } tidak tersedia. { $detail_field }{ $detail }
 
@@ -492,7 +492,7 @@ journal.cli.backup.rotation.failure.access = Rotasi kunci gagal: tujuan menolak 
 
 journal.cli.backup.rotation.failure.auth.failed = Rotasi kunci gagal: kunci pencadangan tidak dapat membuka tujuan.
 
-journal.cli.backup.rotation.failure.backup.setup.changed = penyiapan cadangan Anda berubah sebelum penggantian ke kunci pemulihan baru selesai, jadi mengganti kunci lagi tidak dapat menyelesaikannya. jalankan `{ $command_show }` lalu simpan kunci baru itu, dan pertahankan juga kunci lama. lalu minta bantuan.
+journal.cli.backup.rotation.failure.backup.setup.changed = pengaturan cadangan Anda berubah sebelum penggantian ke kunci pemulihan baru selesai, jadi mengganti kunci lagi tidak dapat menyelesaikannya. jalankan `{ $command_show }` lalu simpan kunci baru itu, dan pertahankan juga kunci lama. lalu minta bantuan.
 
 journal.cli.backup.rotation.failure.binding.invalid = Rotasi kunci gagal: tautan komputer ini ke cadangan terenkripsi ditolak.
 
@@ -538,7 +538,7 @@ journal.cli.backup.rotation.failure.unreachable = Rotasi kunci gagal: tujuan tid
 
 journal.cli.backup.rotation.key = Kunci pemulihan baru (catat):{ $line_break }{ $key_grid }
 
-journal.cli.backup.rotation.keys.changing = penggantian ke kunci pemulihan baru belum selesai. jalankan `{ $command_show }` lalu simpan kunci baru itu, dan pertahankan juga kunci lama. ganti kunci lagi untuk menyelesaikan dengan kunci baru yang sama. jika tidak berhasil, minta bantuan.
+journal.cli.backup.rotation.keys.changing = penggantian ke kunci pemulihan baru belum selesai. jalankan `{ $command_show }` lalu simpan kunci baru itu, dan pertahankan juga kunci lama. ganti kunci lagi untuk menyelesaikannya dengan kunci baru yang sama. jika tidak berhasil, minta bantuan.
 
 journal.cli.backup.rotation.keys.replaced = jalankan `{ $command_show }` lalu simpan kunci yang ditampilkannya. itulah kunci yang membuka cadangan Anda sekarang.
 

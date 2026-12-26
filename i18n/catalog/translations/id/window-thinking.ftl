@@ -1782,11 +1782,11 @@ journal.window.thinking.chatgpt.training = pada paket ChatGPT pribadi, OpenAI mu
 
 journal.window.thinking.chatgpt.unlink.confirm.action = lepaskan kaitan akun
 
-journal.window.thinking.chatgpt.unlink.confirm.body = tindakan ini menjeda pemikiran dan melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda berhenti sebelum masuk kembali. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
+journal.window.thinking.chatgpt.unlink.confirm.body = tindakan ini menjeda pemikiran dan melepaskan kaitan akun ChatGPT Anda segera, meskipun Anda berhenti sebelum masuk kembali. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda berhenti sebelum masuk kembali. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, meskipun Anda berhenti sebelum masuk kembali. gunakan "keluar" untuk menjaga tautan tetap siap untuk masuk kembali.
 
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, bahkan jika Anda berhenti sebelum masuk kembali.
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = tindakan ini melepaskan kaitan akun ChatGPT Anda segera, meskipun Anda berhenti sebelum masuk kembali.
 
 journal.window.thinking.chatgpt.unlink.confirm.cancel = tetap tertaut
 
@@ -2180,7 +2180,7 @@ journal.window.thinking.copy.signed.out.of.chatgpt.sign.in = sudah keluar dari C
 
 journal.window.thinking.copy.signed.out.on.this.journal.to = sudah keluar di jurnal ini. untuk menyelesaikan, putuskan koneksi solstone di pengaturan ChatGPT Anda.
 
-journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } menjalankan sendiri modelnya pada GPU rahasia di Microsoft Azure. batas perangkat keras mengecualikan host cloud dari apa yang diproses. tidak ada penyedia AI pihak ketiga di jalurnya.
+journal.window.thinking.copy.sol.pbc.runs.the.model.itself = { $slot1 } menjalankan sendiri modelnya pada GPU untuk komputasi rahasia di Microsoft Azure. batas perangkat keras mengecualikan host cloud dari apa yang diproses. tidak ada penyedia AI pihak ketiga di jalurnya.
 
 journal.window.thinking.copy.some.files.needed.for.local.thinking = beberapa file yang diperlukan untuk pemikiran lokal hilang. perbarui jurnal dan coba penyiapan lagi.
 
@@ -2492,7 +2492,7 @@ journal.window.thinking.lane.current.can.continue = Anda masih dapat menggunakan
 
 journal.window.thinking.lane.description.model.requests.stay.on.your.journal = permintaan model tetap di komputer jurnal Anda.
 
-journal.window.thinking.lane.description.sol.pbc.runs.the.model.on = { $slot1 } menjalankan model pada GPU rahasia.
+journal.window.thinking.lane.description.sol.pbc.runs.the.model.on = { $slot1 } menjalankan model pada GPU untuk komputasi rahasia.
 
 journal.window.thinking.lane.description.your.journal.sends.model.requests.to = jurnal Anda mengirim permintaan model ke penyedia atau endpoint yang Anda pilih. kunci penyedia tetap di jurnal Anda.
 
@@ -2510,7 +2510,7 @@ journal.window.thinking.lane.fact.computer.label = di komputer jurnal Anda
 
 journal.window.thinking.lane.fact.confidential.computer = tidak ada model pemikiran lokal
 
-journal.window.thinking.lane.fact.confidential.where = GPU rahasia yang dioperasikan oleh sol pbc
+journal.window.thinking.lane.fact.confidential.where = GPU untuk komputasi rahasia yang dioperasikan oleh sol pbc
 
 journal.window.thinking.lane.fact.local.computer = memakai beberapa GB memori saat aktif · ucapan tetap lokal
 
@@ -2532,7 +2532,7 @@ journal.window.thinking.lane.languages.confidential = pemrosesan rahasia menggun
 
 journal.window.thinking.lane.languages.local = model lokal menulis paling baik dalam bahasa Inggris, Spanyol, Prancis, Italia, dan Tionghoa. dalam bahasa lain model ini lebih sering membuat kesalahan, dan dalam bahasa Thai serta Myanmar model ini sering keliru. model Anda sendiri memiliki kekuatannya sendiri.
 
-journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } menjalankan sendiri modelnya pada GPU rahasia di Microsoft Azure. batas perangkat keras mengecualikan host cloud dari apa yang diproses. tidak ada penyedia AI pihak ketiga di jalurnya.
+journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } menjalankan sendiri modelnya pada GPU untuk komputasi rahasia di Microsoft Azure. batas perangkat keras mengecualikan host cloud dari apa yang diproses. tidak ada penyedia AI pihak ketiga di jalurnya.
 
 journal.window.thinking.lane.retry.or.use.active = coba lagi, atau gunakan { $active_lane }.
 

@@ -162,7 +162,7 @@ journal.window.export.drive.label.temp = drive sementara jurnal
 
 journal.window.export.drive.temp = drive sementara jurnal Anda
 
-journal.window.export.err.busy.body = salinan lain sudah sedang disiapkan atau diunduh. coba lagi setelah selesai.
+journal.window.export.err.busy.body = salinan lain sedang disiapkan atau diunduh. coba lagi setelah selesai.
 
 journal.window.export.err.busy.title = salinan lain sedang diproses
 
@@ -182,7 +182,7 @@ journal.window.export.err.dest.write.body = drive terputus atau menolak penulisa
 
 journal.window.export.err.dest.write.title = tidak dapat menyelesaikan penulisan ke drive yang dipilih
 
-journal.window.export.err.download.body = ZIP yang sudah disiapkan tidak ada atau tidak dapat dibaca. siapkan salinan baru, dan jika ini terjadi lagi, minta bantuan.
+journal.window.export.err.download.body = ZIP yang disiapkan sudah tidak ada atau tidak dapat dibaca. siapkan salinan baru, dan jika ini terjadi lagi, minta bantuan.
 
 journal.window.export.err.download.title = tidak dapat mengunduh salinan ini
 
@@ -260,7 +260,7 @@ journal.window.export.move.step4 = setelah jurnal baru berjalan lancar, hapus ZI
 
 journal.window.export.move.summary = memindahkan jurnal Anda ke komputer baru?
 
-journal.window.export.offload.degraded.body = beberapa rekaman lama mungkin hanya ada di cadangan Anda dan tidak ada di ZIP ini. pertahankan cadangan Anda, dan minta bantuan sebelum Anda menghentikan jurnal ini.
+journal.window.export.offload.degraded.body = beberapa rekaman lama mungkin hanya ada di cadangan Anda dan tidak ada di ZIP ini. pertahankan cadangan Anda, dan minta bantuan sebelum Anda menghentikan pemakaian jurnal ini.
 
 journal.window.export.offload.degraded.title = tidak dapat membaca catatan lengkap tentang media yang dipindahkan ke cadangan
 
@@ -274,7 +274,7 @@ journal.window.export.offload.paused.body = { $size } rekaman yang sudah dipinda
 
 journal.window.export.offload.paused.title = { $days } rekaman lama hanya ada di cadangan yang dijeda
 
-journal.window.export.offload.unconfirmed.body = { $size } rekaman yang sudah dipindahkan tidak ada di jurnal ini dan tidak akan ada di ZIP ini. jurnal Anda tidak dapat memastikan bahwa cadangan Anda dapat memulihkannya. sebelum menghentikan jurnal ini, buka cadangan dan coba pulihkan rekaman tersebut.
+journal.window.export.offload.unconfirmed.body = { $size } rekaman yang sudah dipindahkan tidak ada di jurnal ini dan tidak akan ada di ZIP ini. jurnal Anda tidak dapat memastikan bahwa cadangan Anda dapat memulihkannya. sebelum menghentikan pemakaian jurnal ini, buka cadangan dan coba pulihkan rekaman tersebut.
 
 journal.window.export.offload.unconfirmed.title = tidak dapat memastikan apakah rekaman lama selama { $days } dapat dipulihkan
 
@@ -946,9 +946,9 @@ journal.window.health.integrity.facets.leftover.title = { $quantity ->
    *[other] { $count } folder yang dibuat jurnal Anda
 }
 
-journal.window.health.integrity.facets.like = bernama mirip faset Anda "{ $facet }"
+journal.window.health.integrity.facets.like = namanya mirip faset Anda "{ $facet }"
 
-journal.window.health.integrity.facets.like.muted = bernama mirip faset Anda yang dijeda "{ $facet }"
+journal.window.health.integrity.facets.like.muted = namanya mirip faset Anda yang dijeda "{ $facet }"
 
 journal.window.health.integrity.facets.newest = terbaru { $day }
 
@@ -2987,7 +2987,7 @@ journal.window.home.originals.group.stopped.owner = Anda menghentikannya.
 
 journal.window.home.originals.group.stopped.partial = berhenti karena salah satu tidak berjalan sesuai rencana.
 
-journal.window.home.originals.group.stopped.refused = tidak dapat memulai kumpulan file asli berikutnya. sesuatu yang lain mungkin sedang memakai file asli ini, seperti cadangan atau jurnal Anda yang terbuka di jendela lain.
+journal.window.home.originals.group.stopped.refused = tidak dapat memulai kumpulan file asli berikutnya. sesuatu yang lain mungkin sedang memakai file asli ini, seperti pencadangan atau jurnal Anda yang terbuka di jendela lain.
 
 journal.window.home.originals.group.stopped.unknown = berhenti karena tidak jelas apa yang terjadi pada file terakhir.
 
@@ -3257,7 +3257,7 @@ journal.window.home.today.facets.measured.count = { $quantity ->
    *[other] waktu di setiap faset · terukur untuk { $measured_count } dari { $activity_count } aktivitas
 }
 
-journal.window.home.today.nothing.written.yet = belum ada yang ditulis dari hari ini. jurnal Anda menambahkan bagian ini seiring hari berjalan.
+journal.window.home.today.nothing.written.yet = belum ada yang ditulis dari hari ini. jurnal Anda menambah isi bagian ini seiring berjalannya hari.
 
 journal.window.home.today.summary.not.written.yet = ringkasan hari ini belum ditulis.
 
@@ -3519,11 +3519,11 @@ journal.window.home.week.source.link = sumber
 
 journal.window.home.week.title.current = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month }
 
-journal.window.home.week.title.with.year = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month },{ $slot3 }{ $year }
+journal.window.home.week.title.with.year = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month }{ $slot3 }{ $year }
 
 journal.window.home.week.unreadable.current = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month }{ $slot3 }tidak dapat dibaca.
 
-journal.window.home.week.unreadable.with.year = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month },{ $slot3 }{ $year }, tidak dapat dibaca.
+journal.window.home.week.unreadable.with.year = minggu mulai{ $slot1 }{ $day }{ $slot2 }{ $month }{ $slot3 }{ $year }, tidak dapat dibaca.
 
 journal.window.home.welcome.first.week.framing = sebagian besar yang disimpan jurnal Anda menjadi berguna setelah sekitar seminggu, setelah jurnal Anda cukup memuat hari-hari Anda untuk menunjukkan pola. untuk saat ini, inilah yang sudah berjalan:
 

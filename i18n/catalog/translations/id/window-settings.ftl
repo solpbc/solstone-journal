@@ -1432,7 +1432,7 @@ journal.window.settings.journal.language.help = jurnal Anda menggunakan bahasa i
 
 journal.window.settings.journal.language.saved = disimpan. apa yang ditulis jurnal Anda selanjutnya akan menggunakan bahasa ini.
 
-journal.window.settings.link.label.confidential.setup = penyiapan rahasia
+journal.window.settings.link.label.confidential.setup = penyiapan pemrosesan rahasia
 
 journal.window.settings.link.label.facets = faset
 
@@ -3558,7 +3558,7 @@ journal.window.settings.trash.aside.count = { $quantity ->
    *[other] saat memulihkan jurnal Anda, { $count } file disisihkan karena tidak dapat dicocokkan dengan rekaman, dan file tersebut mungkin merupakan salinan dari sesuatu yang telah Anda hapus permanen.
 }
 
-journal.window.settings.trash.aside.link = buka cadangan untuk melihat lainnya
+journal.window.settings.trash.aside.link = buka cadangan untuk melihat selengkapnya
 
 journal.window.settings.trash.backup.delete.refused = penyimpanan Anda menolak. jika kunci penyimpanan yang digunakan jurnal Anda tidak dapat menghapus file, berikan izin tersebut.
 
@@ -3893,7 +3893,7 @@ journal.window.settings.trash.selection.count = { $quantity ->
 }
 
 journal.window.settings.trash.unread.count = { $quantity ->
-   *[other] { $count } item di Tong Sampah tidak dapat dibaca, sehingga jurnal Anda tidak dapat memulihkannya dan tidak akan menghapus permanen item tersebut. minta bantuan untuk menanganinya.
+   *[other] { $count } item di tong sampah tidak dapat dibaca, sehingga jurnal Anda tidak dapat memulihkannya dan tidak akan menghapus permanen item tersebut. minta bantuan untuk menanganinya.
 }
 
 journal.window.settings.validation.invalid = tidak valid

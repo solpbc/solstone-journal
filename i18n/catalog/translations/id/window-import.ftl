@@ -1115,12 +1115,12 @@ journal.window.import.detail.audio.gap.part = { $start } sampai { $end } dalam r
 journal.window.import.detail.audio.gap.recording = { $start } sampai { $end } dalam rekaman dari { $recorded }
 
 journal.window.import.detail.audio.gap.said = { $quantity ->
-   *[other] bagian dari rekaman ({ $count }) tidak dapat dibaca, sehingga tidak ada di jurnal Anda. sisa setiap rekaman ada.
+   *[other] ada bagian dari { $count } rekaman yang tidak dapat dibaca, sehingga bagian itu tidak ada di jurnal Anda. bagian lain dari setiap rekaman itu ada di sana.
 }
 
-journal.window.import.detail.audio.gap.step.app = jika file aslinya masih ada di { $app }, putar di sana untuk memeriksa apa yang tidak ada. jurnal Anda tidak akan mencoba lagi.
+journal.window.import.detail.audio.gap.step.app = jika file aslinya masih ada di { $app }, putar file itu di sana untuk memeriksa bagian yang tidak ada. jurnal Anda tidak akan mencoba lagi.
 
-journal.window.import.detail.audio.gap.step.file = jika Anda masih memiliki file aslinya, putar untuk memeriksa apa yang tidak ada. jurnal Anda tidak akan mencoba lagi.
+journal.window.import.detail.audio.gap.step.file = jika Anda masih memiliki file aslinya, putar file itu untuk memeriksa bagian yang tidak ada. jurnal Anda tidak akan mencoba lagi.
 
 journal.window.import.detail.content.attendees = { $quantity ->
    *[other] { $count } peserta
@@ -1726,13 +1726,13 @@ journal.window.import.import.delete.copy.oneunknown.any.of.its.segments.waiting.
 
 journal.window.import.import.delete.copy.opentrash.open.trash = buka tong sampah
 
-journal.window.import.import.delete.copy.originals.go.many = media asli dari segmen impor tersebut yang berada di Tong Sampah akan dihapus permanen bersamanya.
+journal.window.import.import.delete.copy.originals.go.many = media asli dari segmen impor tersebut yang berada di tong sampah akan dihapus permanen bersamanya.
 
-journal.window.import.import.delete.copy.originals.go.one = media asli dari segmen impor itu yang berada di Tong Sampah akan dihapus permanen bersamanya.
+journal.window.import.import.delete.copy.originals.go.one = media asli dari segmen impor itu yang berada di tong sampah akan dihapus permanen bersamanya.
 
-journal.window.import.import.delete.copy.originals.stay.many = file asli yang rusak dari segmennya tetap berada di Tong Sampah sampai tanggal penghapusan permanennya. setelah impor tersebut dihapus permanen, Anda tidak dapat memulihkannya.
+journal.window.import.import.delete.copy.originals.stay.many = file asli yang rusak dari segmennya tetap berada di tong sampah sampai tanggal penghapusan permanennya. setelah impor tersebut dihapus permanen, Anda tidak dapat memulihkannya.
 
-journal.window.import.import.delete.copy.originals.stay.one = file asli yang rusak dari segmennya tetap berada di Tong Sampah sampai tanggal penghapusan permanennya. setelah impor itu dihapus permanen, Anda tidak dapat memulihkannya.
+journal.window.import.import.delete.copy.originals.stay.one = file asli yang rusak dari segmennya tetap berada di tong sampah sampai tanggal penghapusan permanennya. setelah impor itu dihapus permanen, Anda tidak dapat memulihkannya.
 
 journal.window.import.import.delete.copy.originalunknown.any.original.file.it.kept = file asli apa pun yang disimpannya
 
@@ -3622,7 +3622,7 @@ journal.window.notifications.week.failed.title = tidak dapat memuat minggu terse
 
 journal.window.notifications.week.loading = memuat minggu tersebut dari jurnal Anda...
 
-journal.window.notifications.week.open = buka halaman minggu
+journal.window.notifications.week.open = buka halaman minggu tersebut
 
 journal.window.security.notice.device.body = aplikasi solstone di sana belum memiliki perbaikan keamanan. perbarui aplikasi itu ke { $version } atau lebih baru.
 

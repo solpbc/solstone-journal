@@ -1843,7 +1843,7 @@ journal.window.transcripts.browse.sources = sumber
 
 journal.window.transcripts.browse.start.heading = belum ada apa-apa di sini.
 
-journal.window.transcripts.browse.start.invite = siapkan aplikasi solstone di sebuah perangkat, lalu aplikasi menerima apa yang Anda bagikan dengannya. semuanya masuk ke jurnal Anda.
+journal.window.transcripts.browse.start.invite = siapkan aplikasi solstone di sebuah perangkat, dan aplikasi itu akan menerima apa yang Anda bagikan dengannya. semuanya masuk ke jurnal Anda.
 
 journal.window.transcripts.browse.start.waiting = aplikasi solstone sudah dipasangkan. apa yang diterimanya masuk ke jurnal Anda, dan Anda akan melihatnya di sini.
 
@@ -1885,7 +1885,7 @@ journal.window.transcripts.consent.stretch.copy.import.running.anything.from.an.
 
 journal.window.transcripts.consent.stretch.copy.imported.things.you.imported = item yang Anda impor
 
-journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = segmen lain mana pun dari periode itu yang tetap di Tong Sampah sampai tanggal penghapusan permanennya
+journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = segmen lain mana pun dari periode itu yang tetap di tong sampah sampai tanggal penghapusan permanennya
 
 journal.window.transcripts.consent.stretch.copy.inflight.to.move.those.delete.this.stretch = untuk memindahkan itu, hapus periode waktu ini lagi setelah semuanya selesai.
 

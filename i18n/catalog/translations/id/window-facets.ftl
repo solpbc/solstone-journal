@@ -658,7 +658,7 @@ journal.window.facets.activities.copy.untimed.heading = tanpa waktu
 
 journal.window.facets.activities.copy.updating = memperbarui…
 
-journal.window.facets.activities.edit.scope.helper = apa yang Anda tulis di sini tetap sesuai tulisan Anda. menyimpan akan memperbarui ringkasan tanggal ini. "cerita Anda" juga terbawa ke aktivitas yang tumpang tindih di faset lain, dan tulisannya ikut diperbarui agar cocok.
+journal.window.facets.activities.edit.scope.helper = apa yang Anda tulis di sini tetap sesuai tulisan Anda. menyimpannya akan memperbarui ringkasan tanggal ini. "cerita Anda" juga terbawa ke aktivitas yang tumpang tindih di faset lain, dan tulisannya ikut diperbarui agar cocok.
 
 journal.window.facets.activities.edit.scope.helper.body = apa yang Anda tulis di sini tetap sesuai tulisan Anda.
 
@@ -1152,7 +1152,7 @@ journal.window.facets.curation.ambiguity.same.person = apakah "{ $ambiguous_name
 
 journal.window.facets.curation.ambiguity.unticked = jika Anda mencentang sebagian, sisanya tetap di sini untuk nanti.
 
-journal.window.facets.curation.ambiguity.which.names = mana di antara ini yang merupakan { $candidate_name }?
+journal.window.facets.curation.ambiguity.which.names = mana saja dari nama-nama ini yang merupakan { $candidate_name }?
 
 journal.window.facets.curation.ambiguity.which.ticked = mana yang cocok dengan nama yang Anda centang?
 
@@ -1404,7 +1404,7 @@ journal.window.facets.curation.response.speaker.busy.detail = saran pembicara se
 
 journal.window.facets.curation.review.lead = saran terkuat jurnal Anda tampil lebih dulu. sisanya dapat menunggu, dan tidak ada yang rusak jika Anda tidak pernah menjawabnya.
 
-journal.window.facets.curation.set.aside.subtitle = ditangani atau disisihkan secara otomatis. tidak ada di sini yang menunggu jawaban.
+journal.window.facets.curation.set.aside.subtitle = ditangani atau disisihkan secara otomatis. tidak ada yang menunggu jawaban di sini.
 
 journal.window.facets.curation.speaker.merge.question = "{ $source_name }" dan "{ $target_name }" mungkin pembicara yang sama. gabungkan?
 
@@ -2556,7 +2556,7 @@ journal.window.shared.app.request.failed = tidak berhasil. coba lagi sebentar la
 
 journal.window.shared.app.timeout.stalled = jawaban sudah dimulai, lalu tidak ada lagi yang masuk selama { $seconds } detik.
 
-journal.window.shared.app.timeout.waiting = tidak ada jawaban yang kembali dalam { $seconds } detik.
+journal.window.shared.app.timeout.waiting = tidak ada jawaban yang masuk dalam { $seconds } detik.
 
 journal.window.shared.app.visible.text.click.to.copy = (klik untuk menyalin)
 
@@ -2578,9 +2578,9 @@ journal.window.shared.app.window.explanation.also.remove.them.from.your.backups 
 
 journal.window.shared.app.window.explanation.backup.is.paused.so.this.happens = pencadangan dijeda, sehingga ini terjadi setelah Anda melanjutkannya.
 
-journal.window.shared.app.window.explanation.checking.the.trash.for.originals = memeriksa Tong Sampah untuk file asli…
+journal.window.shared.app.window.explanation.checking.the.trash.for.originals = memeriksa apakah ada file asli di tong sampah…
 
-journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = tidak dapat memeriksa Tong Sampah untuk file asli, jadi Anda belum dapat menghapus permanen item ini.
+journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = tidak dapat memeriksa apakah ada file asli di tong sampah, jadi Anda belum dapat menghapus permanen item ini.
 
 journal.window.shared.app.window.explanation.couldn.t.load.this.section = tidak dapat memuat bagian ini
 
@@ -2588,7 +2588,7 @@ journal.window.shared.app.window.explanation.couldn.t.reach.your.journal.some = 
 
 journal.window.shared.app.window.explanation.reload.to.try.again = muat ulang untuk mencoba lagi.
 
-journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = penghapusan dari cadangan Anda juga mencakup salinan file asli yang rusak dari sebelum masuk ke Tong Sampah. salinan tersebut mungkin mencakup salinan baik yang terakhir.
+journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = penghapusan dari cadangan Anda juga mencakup salinan file asli yang rusak dari sebelum file itu masuk ke tong sampah. salinan tersebut mungkin mencakup salinan terakhir yang masih baik.
 
 journal.window.shared.app.window.explanation.removing.it.from.your.backups.next = selanjutnya akan dihapus dari cadangan Anda.
 
@@ -2598,15 +2598,15 @@ journal.window.shared.app.window.explanation.removing.them.from.your.backups.nex
 
 journal.window.shared.app.window.explanation.removing.them.from.your.backups.once = akan dihapus dari cadangan Anda setelah Anda melanjutkan pencadangan.
 
-journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = file asli yang rusak tetap berada di Tong Sampah sampai tanggal penghapusan permanennya. setelah segmennya dihapus permanen, Anda tidak dapat memulihkannya.
+journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = file asli yang rusak tetap berada di tong sampah sampai tanggal penghapusan permanennya. setelah segmennya dihapus permanen, Anda tidak dapat memulihkannya.
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a = setelah itu, memulihkan jurnal Anda dari cadangan tidak dapat mengembalikannya. cadangan Anda tetap ada beserta seluruh isinya yang lain.
 
 journal.window.shared.app.window.explanation.then.restoring.your.journal.from.a.variant2 = setelah itu, memulihkan jurnal Anda dari cadangan tidak dapat mengembalikannya. cadangan Anda tetap ada beserta seluruh isinya yang lain.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = jurnal Anda baru saja tidak dapat memeriksa cadangan Anda, jadi ini membiarkannya sebagaimana adanya. untuk menghapusnya dari cadangan Anda juga, tunggu dan hapus permanen nanti.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = jurnal Anda tidak dapat memeriksa cadangan Anda saat ini, jadi ini membiarkannya sebagaimana adanya. untuk menghapusnya dari cadangan Anda juga, tunggu dan hapus permanen nanti.
 
-journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = jurnal Anda baru saja tidak dapat memeriksa cadangan Anda, jadi ini membiarkannya sebagaimana adanya. untuk menghapus item ini dari cadangan Anda juga, tunggu dan hapus permanen nanti.
+journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = jurnal Anda tidak dapat memeriksa cadangan Anda saat ini, jadi ini membiarkannya sebagaimana adanya. untuk menghapus item ini dari cadangan Anda juga, tunggu dan hapus permanen nanti.
 
 journal.window.shared.change.not.saved = tindakan itu tidak terkirim. lakukan lagi setelah jurnal Anda terhubung.
 

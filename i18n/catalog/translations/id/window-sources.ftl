@@ -388,7 +388,7 @@ journal.window.sources.bluesky.fact.since = sejak { $date }
 
 journal.window.sources.bluesky.footer.edits = edit pada postingan atau artikel yang sudah ada di jurnal Anda akan memperbaruinya di sini. item yang dihapus atau dibatalkan di Bluesky atau server akun Anda tetap di jurnal Anda setelah dimasukkan.
 
-journal.window.sources.bluesky.footer.trash = untuk menghapus postingan, artikel, atau tindakan dari jurnal Anda, buka item tersebut pada tanggalnya di tampilan kenangan lalu pindahkan ke Tong Sampah. item yang dihapus tidak akan muncul kembali pada sinkronisasi berikutnya.
+journal.window.sources.bluesky.footer.trash = untuk menghapus postingan, artikel, atau tindakan dari jurnal Anda, buka item tersebut pada tanggalnya di tampilan kenangan lalu pindahkan ke tong sampah. item yang dihapus tidak akan muncul kembali pada sinkronisasi berikutnya.
 
 journal.window.sources.bluesky.kind.article = artikel Standard.site
 
@@ -1278,7 +1278,7 @@ journal.window.sources.email.imap.runs.modal.body =
 
 journal.window.sources.email.imap.steady.boundary.fold.body = saat jurnal Anda mengeluarkan email yang Anda balas, balasan Anda tetap ada tanpa pesan aslinya. lampiran yang hanya milik email yang dikeluarkan itu ikut dikeluarkan. jurnal Anda tidak dapat mengambil atau mencoba ulang lampiran untuk email yang disimpannya sebelum versi 2.0.120.
 
-journal.window.sources.email.imap.steady.boundary1 = saat Anda menghapus email di server email Anda, jurnal Anda mengeluarkannya saat kotak surat disinkronkan, tanpa melalui Tong Sampah jurnal Anda. email yang disimpan jurnal Anda sebelum versi 2.0.120 tetap berada di jurnal Anda. untuk mengembalikan email yang dikeluarkan, pulihkan di server Anda selama email itu masih ada di sana.
+journal.window.sources.email.imap.steady.boundary1 = saat Anda menghapus email di server email Anda, jurnal Anda mengeluarkannya saat kotak surat disinkronkan, tanpa melalui tong sampah jurnal Anda. email yang disimpan jurnal Anda sebelum versi 2.0.120 tetap berada di jurnal Anda. untuk mengembalikan email yang dikeluarkan, pulihkan di server Anda selama email itu masih ada di sana.
 
 journal.window.sources.email.imap.steady.check.started = memeriksa pesan baru di kotak surat Anda.
 
@@ -1360,7 +1360,7 @@ journal.window.sources.email.microsoft.fold.revoke = memutuskan koneksi menghapu
 
 journal.window.sources.email.microsoft.fold.scan = jurnal Anda membaca header terlebih dahulu melalui antarmuka email Microsoft, lalu membaca dan menyimpan hanya pesan yang Anda pilih. tidak ada yang masuk ke jurnal Anda sampai Anda memilih.
 
-journal.window.sources.email.microsoft.fold.services = jika Anda mengaktifkan layanan opsional yang dioperasikan oleh sol pbc, email yang Anda masukkan mengikuti aturan masing-masing layanan. cadangan terenkripsi menyimpan salinan terenkripsi yang hanya dapat Anda baca. pemrosesan rahasia menggunakan perangkat keras rahasia yang dioperasikan sol pbc; layanan tersebut tidak menyimpan konten, tidak ada manusia yang meninjaunya, dan tidak ada yang digunakan untuk pelatihan. jaringan pribadi menghubungkan perangkat Anda dan jurnal Anda melalui relai yang tidak dapat membaca apa yang lewat. solstone.me adalah alamat dan relai yang tidak dapat membaca apa yang lewat untuk agen yang Anda beri akses di aplikasi agen.
+journal.window.sources.email.microsoft.fold.services = jika Anda mengaktifkan layanan opsional yang dioperasikan oleh sol pbc, email yang Anda masukkan mengikuti aturan masing-masing layanan. cadangan terenkripsi menyimpan salinan terenkripsi yang hanya dapat Anda baca. pemrosesan rahasia menggunakan perangkat keras untuk komputasi rahasia yang dioperasikan sol pbc; layanan tersebut tidak menyimpan konten, tidak ada manusia yang meninjaunya, dan tidak ada yang digunakan untuk pelatihan. jaringan pribadi menghubungkan perangkat Anda dan jurnal Anda melalui relai yang tidak dapat membaca apa yang lewat. solstone.me adalah alamat dan relai yang tidak dapat membaca apa yang lewat untuk agen yang Anda beri akses di aplikasi agen.
 
 journal.window.sources.email.microsoft.fold.storage.hardware = akses masuk Microsoft Anda disegel dengan kunci bawaan komputer tempat jurnal Anda berjalan, sehingga hanya dapat dibuka di sana, dan tidak disertakan dalam cadangan. jika Anda memindahkan atau memulihkan jurnal Anda, Anda akan masuk lagi tanpa kehilangan email yang sudah ada di jurnal Anda.
 
@@ -1604,7 +1604,7 @@ journal.window.sources.email.steady.boundary1 = menghapus email di Gmail yang su
 
 journal.window.sources.email.steady.boundary2 = pesan yang Anda hapus di dalam jurnal Anda masuk ke tong sampah jurnal dan tidak kembali pada sinkronisasi berikutnya.
 
-journal.window.sources.email.steady.boundary3 = untuk memindahkan email ke Tong Sampah, buka email itu di tampilan kenangan lalu hapus.
+journal.window.sources.email.steady.boundary3 = untuk memindahkan email ke tong sampah, buka email itu di tampilan kenangan lalu hapus.
 
 journal.window.sources.email.steady.check.started = memeriksa pesan baru di Gmail.
 
@@ -2724,7 +2724,7 @@ journal.window.sources.photos.picker.empty = tidak ada foto pada bulan tersebut.
 
 journal.window.sources.photos.picker.heading = foto di jurnal Anda
 
-journal.window.sources.photos.picker.intro = pilih satu atau beberapa foto untuk memindahkannya ke Tong Sampah jurnal Anda. Anda juga dapat menghapus foto apa pun dari tanggalnya di tampilan kenangan.
+journal.window.sources.photos.picker.intro = pilih satu atau beberapa foto untuk memindahkannya ke tong sampah jurnal Anda. Anda juga dapat menghapus foto apa pun dari tanggalnya di tampilan kenangan.
 
 journal.window.sources.photos.picker.load.more = muat lainnya
 
@@ -2862,7 +2862,7 @@ journal.window.sources.photos.transfer.pending = menunggu keputusan jurnal Anda
 journal.window.sources.photos.transfer.received = salinan yang diterima jurnal Anda untuk tanggal yang dipilih
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-   *[other] foto ini keluar dari jurnal Anda sekarang dan menunggu di Tong Sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu. tidak ada yang berubah di perpustakaan foto Anda.
+   *[other] foto ini keluar dari jurnal Anda sekarang dan menunggu di tong sampah, lalu dihapus permanen. Anda dapat memulihkannya sampai saat itu. tidak ada yang berubah di perpustakaan foto Anda.
 }
 
 journal.window.sources.photos.trash.modal.confirm = pindahkan ke tong sampah
@@ -2870,7 +2870,7 @@ journal.window.sources.photos.trash.modal.confirm = pindahkan ke tong sampah
 journal.window.sources.photos.trash.modal.more = apa lagi yang berubah
 
 journal.window.sources.photos.trash.modal.more.body = { $quantity ->
-   *[other] tindakan ini memindahkan foto, analisisnya, dan lokasinya jika ada. aktivitas yang dibuat darinya langsung mengeluarkannya, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda kemudian menulis ulang tulisan tersebut dari apa yang tersisa, dengan pemikiran yang Anda pilih. entitas yang Anda rawat tetap ada, dan tulisan jurnal Anda tentang entitas itu mungkin masih menyebutnya. foto yang dihapus tidak kembali pada sinkronisasi berikutnya.
+   *[other] tindakan ini memindahkan foto, analisisnya, dan lokasinya jika ada. aktivitas yang dibuat darinya menghapus referensinya sekarang, dan tulisan tentang hari dan minggunya keluar dari pencarian. jurnal Anda lalu menulis ulang tulisan itu dari yang tersisa, dengan pemikiran yang Anda pilih. entitas yang sedang Anda rawat tetap ada, dan tulisan jurnal Anda tentang entitas itu mungkin masih menyebutkan foto tersebut. foto yang dihapus tidak kembali pada sinkronisasi berikutnya.
 }
 
 journal.window.sources.photos.trash.modal.title =

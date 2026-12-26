@@ -212,9 +212,9 @@ journal.cli.doctor.backup.check.failed = { $found ->
 }
 
 journal.cli.doctor.backup.check.failed.elsewhere = { $found ->
-    [damage] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; ditemukan kerusakan; penyiapan ini sudah digantikan, dan mungkin menyimpan satu-satunya salinan media yang dipindahkan
-    [refused] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; kunci pencadangan ditolak; penyiapan ini sudah digantikan, dan mungkin menyimpan satu-satunya salinan media yang dipindahkan
-   *[missing] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; tidak ada cadangan di tujuan; penyiapan ini sudah digantikan, dan mungkin menyimpan satu-satunya salinan media yang dipindahkan
+    [damage] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; ditemukan kerusakan; penyiapan yang sudah digantikan, yang mungkin menyimpan satu-satunya salinan media yang dipindahkan
+    [refused] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; kunci pencadangan ditolak; penyiapan yang sudah digantikan, yang mungkin menyimpan satu-satunya salinan media yang dipindahkan
+   *[missing] pencadangan aktif; pemeriksaan acak terakhir yang tercatat: gagal pada { $date }; tidak ada cadangan di tujuan; penyiapan yang sudah digantikan, yang mungkin menyimpan satu-satunya salinan media yang dipindahkan
 }
 
 journal.cli.doctor.backup.date.unknown = tanggal tidak diketahui
@@ -407,7 +407,7 @@ journal.cli.doctor.durability.action.recovered = tidak perlu tindakan: item yang
 
 journal.cli.doctor.durability.action.refused = jurnal tidak akan mulai sampai kondisi ini teratasi; setiap baris di atas menjelaskan apakah kondisi ini teratasi setelah komputer dimulai ulang atau memerlukan bantuan
 
-journal.cli.doctor.durability.action.restored = minta bantuan untuk mengembalikan atau menghapus file yang tidak dapat dicocokkan oleh proses pemulihan dengan rekaman
+journal.cli.doctor.durability.action.restored = minta bantuan untuk mengembalikan atau menghapus file yang tidak dapat dicocokkan dengan rekaman saat pemulihan
 
 journal.cli.doctor.durability.action.unreadable = periksa jalur di bawah 'tidak dapat diperiksa'; item yang dipulihkan tetap berada di samping file asli dan tercantum di sini
 
@@ -453,7 +453,7 @@ journal.cli.doctor.durability.heading.closed = proses yang ditutup oleh proses m
 
 journal.cli.doctor.durability.heading.refused = proses mulai yang ditolak ({ $count }):
 
-journal.cli.doctor.durability.heading.restored = file yang tidak dapat dicocokkan oleh proses pemulihan dengan rekaman ({ $count }):
+journal.cli.doctor.durability.heading.restored = file yang tidak dapat dicocokkan dengan rekaman saat pemulihan ({ $count }):
 
 journal.cli.doctor.durability.heading.unreadable = tidak dapat diperiksa ({ $count }):
 
@@ -1763,7 +1763,7 @@ journal.cli.importer.instagram.reaction = tanda suka Instagram
 
 journal.cli.importer.instagram.reel = reel Instagram
 
-journal.cli.importer.instagram.several = ZIP ini berisi lebih dari satu ekspor Instagram. pilih satu ekspor pada satu waktu.
+journal.cli.importer.instagram.several = ZIP ini berisi lebih dari satu ekspor Instagram. pilih satu ekspor setiap kali mengimpor.
 
 journal.cli.importer.instagram.small = sertakan tanda suka
 
@@ -2239,7 +2239,7 @@ journal.cli.importer.telegram.extra = detail lain yang tidak dikenali jurnal And
 
 journal.cli.importer.telegram.format = di Telegram Desktop, ekspor obrolan Anda dalam format JSON. pilih result.json, atau kompres folder ekspor menjadi ZIP lalu pilih ZIP tersebut untuk menyertakan gambar.
 
-journal.cli.importer.telegram.limits = Telegram tidak menyertakan obrolan rahasia. beberapa grup dan kanal mungkin hanya menampilkan pesan Anda.
+journal.cli.importer.telegram.limits = Telegram tidak menyertakan obrolan rahasia. beberapa grup dan channel mungkin hanya menampilkan pesan Anda.
 
 journal.cli.importer.telegram.local = pesan tanpa zona waktu, diberi tanggal menggunakan zona waktu jurnal Anda: { $value }
 
@@ -2251,7 +2251,7 @@ journal.cli.importer.telegram.missingowner = file ini tidak memiliki pengirim ya
 
 journal.cli.importer.telegram.omitted = gambar yang dipilih untuk tidak disertakan: { $value }
 
-journal.cli.importer.telegram.oneside = grup dan kanal yang hanya menampilkan pesan Anda di file ini: { $value }
+journal.cli.importer.telegram.oneside = grup dan channel yang hanya menampilkan pesan Anda di file ini: { $value }
 
 journal.cli.importer.telegram.other = bagian dan file lain yang tidak disertakan: { $value }
 
@@ -2281,7 +2281,7 @@ journal.cli.importer.tiktok.favorites = impor tautan ke favorit Anda ({ $value }
 
 journal.cli.importer.tiktok.fields = kolom yang tidak disertakan jurnal Anda ({ $value })
 
-journal.cli.importer.tiktok.files = file lain yang tidak disertakan, termasuk gambar dan video apa pun ({ $value })
+journal.cli.importer.tiktok.files = file lain yang tidak disertakan, termasuk gambar dan video, jika ada ({ $value })
 
 journal.cli.importer.tiktok.json = pilih file JSON dari TikTok atau ZIP yang memuatnya. jika Anda memiliki file teks, minta data Anda lagi dari TikTok lalu pilih JSON.
 
@@ -2301,7 +2301,7 @@ journal.cli.importer.tiktok.saved = favorit
 
 journal.cli.importer.tiktok.sections = bagian yang tidak disertakan jurnal Anda ({ $value })
 
-journal.cli.importer.tiktok.several = ZIP ini berisi lebih dari satu ekspor TikTok. pilih satu file JSON pada satu waktu.
+journal.cli.importer.tiktok.several = ZIP ini berisi lebih dari satu ekspor TikTok. pilih satu file JSON setiap kali mengimpor.
 
 journal.cli.importer.tiktok.unreadable = entri yang tidak dapat dibaca jurnal Anda ({ $value })
 
