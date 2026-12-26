@@ -2559,7 +2559,9 @@ mod tests {
             detector_sha256: "ef".repeat(32),
             recognizer_sha256: "12".repeat(32),
             dictionary_sha256: "34".repeat(32),
+            script_classifier_sha256: "78".repeat(32),
             runtime_sha256: "56".repeat(32),
+            routed_packs: Vec::new(),
             os: std::env::consts::OS.to_owned(),
             arch: std::env::consts::ARCH.to_owned(),
             settings: json!({}),
@@ -2613,6 +2615,7 @@ mod tests {
                 runtime_library: root.path().join("unused-runtime"),
                 expected_ready: identity.clone(),
                 regional_pack: None,
+                routed_packs: Vec::new(),
             };
             let mut child = ProcessWorker::spawn_child(&helper).unwrap();
             let pid = child.id();

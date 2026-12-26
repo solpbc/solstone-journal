@@ -33,6 +33,7 @@ pub const MAX_READY_BYTES: usize = 16 * 1024;
 pub const MAX_ERROR_BYTES: usize = 512;
 pub const MAX_TEXT_BYTES: usize = 4 * 1024;
 pub const MAX_GEOMETRY_POINTS: usize = 16;
+pub const MAX_ROUTED_PACKS: usize = 16;
 const MAX_STDERR_BYTES: usize = 8 * 1024;
 const STARTUP_TIMEOUT: Duration = Duration::from_secs(30);
 const INFERENCE_TIMEOUT: Duration = Duration::from_secs(120);
@@ -102,6 +103,15 @@ pub trait OcrWorkerFactory {
     }
 }
 
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct HelperPackIdentity {
+    pub pack_id: String,
+    pub recognizer_sha256: String,
+    pub dictionary_sha256: String,
+    pub route_scripts: Vec<String>,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct HelperReadyIdentity {
@@ -111,7 +121,10 @@ pub struct HelperReadyIdentity {
     pub detector_sha256: String,
     pub recognizer_sha256: String,
     pub dictionary_sha256: String,
+    pub script_classifier_sha256: String,
     pub runtime_sha256: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub routed_packs: Vec<HelperPackIdentity>,
     pub os: String,
     pub arch: String,
     pub settings: Value,
@@ -151,6 +164,29 @@ impl RegionalPackOverride {
     }
 }
 
+#[derive(Clone)]
+pub struct RoutedPackAttachment {
+    pub pack_id: String,
+    pub pack_dir: PathBuf,
+    lease: Option<Arc<dyn Any + Send + Sync>>,
+}
+
+impl fmt::Debug for RoutedPackAttachment {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("RoutedPackAttachment")
+            .field("pack_id", &self.pack_id)
+            .field("pack_dir", &self.pack_dir)
+            .field("has_lease", &self.lease.is_some())
+            .finish()
+    }
+}
+
+impl RoutedPackAttachment {
+    pub fn lease(&self) -> Option<Arc<dyn Any + Send + Sync>> {
+        self.lease.as_ref().map(Arc::clone)
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ResolvedHelper {
     pub executable: PathBuf,
@@ -159,10 +195,11 @@ pub struct ResolvedHelper {
     pub runtime_library: PathBuf,
     pub expected_ready: HelperReadyIdentity,
     pub regional_pack: Option<RegionalPackOverride>,
+    pub routed_packs: Vec<RoutedPackAttachment>,
 }
 
 impl ResolvedHelper {
-    /// Attach an integrity-verified regional recognizer pack and bind its
+    /// Attach an integrity-verified whole-screen regional recognizer pack and bind its
     /// expected recognizer/dictionary digests directly onto `expected_ready`
     /// so `ResolvedWorkerFactory::recipe_id()`, `spawn_child()`, and
     /// `ProcessWorker::launch()` all observe one identity.
@@ -188,14 +225,54 @@ impl ResolvedHelper {
         self
     }
 
-    /// Strip any regional pack override and restore the bundled recognizer/dictionary
-    /// expectations on this exact resolved helper (preserving explicit executable/resolver paths).
+    /// Attach an integrity-verified line-routed secondary recognizer pack alongside the
+    /// bundled base recognizer, binding its digests and `route_scripts` canonically onto
+    /// `expected_ready.routed_packs` sorted by `pack_id`.
+    pub fn with_routed_pack(
+        mut self,
+        pack_id: String,
+        pack_dir: PathBuf,
+        recognizer_sha256: String,
+        dictionary_sha256: String,
+        mut route_scripts: Vec<String>,
+        lease: Arc<dyn Any + Send + Sync>,
+    ) -> Self {
+        self.routed_packs.retain(|item| item.pack_id != pack_id);
+        self.expected_ready
+            .routed_packs
+            .retain(|item| item.pack_id != pack_id);
+        // Sort without deduplicating so duplicate script inputs fail closed in valid_ready_identity.
+        route_scripts.sort();
+        self.routed_packs.push(RoutedPackAttachment {
+            pack_id: pack_id.clone(),
+            pack_dir,
+            lease: Some(lease),
+        });
+        self.expected_ready.routed_packs.push(HelperPackIdentity {
+            pack_id,
+            recognizer_sha256,
+            dictionary_sha256,
+            route_scripts,
+        });
+        self.routed_packs
+            .sort_by(|left, right| left.pack_id.cmp(&right.pack_id));
+        self.expected_ready
+            .routed_packs
+            .sort_by(|left, right| left.pack_id.cmp(&right.pack_id));
+        self
+    }
+
+    /// Strip any whole-screen or line-routed pack overrides and restore the bundled
+    /// recognizer/dictionary expectations on this exact resolved helper (preserving
+    /// explicit executable/resolver paths).
     #[must_use]
-    pub fn without_regional_pack(mut self) -> Self {
+    pub fn without_pack_overrides(mut self) -> Self {
         if let Some(regional) = self.regional_pack.take() {
             self.expected_ready.recognizer_sha256 = regional.bundled_recognizer_sha256;
             self.expected_ready.dictionary_sha256 = regional.bundled_dictionary_sha256;
         }
+        self.routed_packs.clear();
+        self.expected_ready.routed_packs.clear();
         self
     }
 }
@@ -287,13 +364,16 @@ fn resolve_helper_bundle(
             detector_sha256: bundle.detector.sha256().to_owned(),
             recognizer_sha256: bundle.recognizer.sha256().to_owned(),
             dictionary_sha256: bundle.dictionary.sha256().to_owned(),
+            script_classifier_sha256: bundle.script_classifier.sha256().to_owned(),
             runtime_sha256: bundle.runtime_library.sha256().to_owned(),
+            routed_packs: Vec::new(),
             os: std::env::consts::OS.to_owned(),
             arch: std::env::consts::ARCH.to_owned(),
             settings: recipe.settings,
             limits: recipe.limits,
         },
         regional_pack: None,
+        routed_packs: Vec::new(),
     })
 }
 
@@ -372,10 +452,8 @@ impl OcrWorkerFactory for ResolvedWorkerFactory<'_> {
         let Some(helper) = self.helper() else {
             return Ok(None);
         };
-        let bundled_fallback = helper
-            .regional_pack
-            .is_some()
-            .then(|| helper.clone().without_regional_pack());
+        let bundled_fallback = (helper.regional_pack.is_some() || !helper.routed_packs.is_empty())
+            .then(|| helper.clone().without_pack_overrides());
         match ProcessWorker::launch(helper) {
             Ok(worker) => Ok(Some(Box::new(worker) as Box<dyn OcrWorker>)),
             Err(err) => {
@@ -449,7 +527,7 @@ pub struct ProcessWorker {
     messages: Option<Receiver<WorkerFrame>>,
     stderr_overflow: Arc<AtomicBool>,
     threads: Vec<JoinHandle<()>>,
-    pack_lease: Option<Arc<dyn Any + Send + Sync>>,
+    pack_leases: Vec<Arc<dyn Any + Send + Sync>>,
     request_number: u64,
     failed: bool,
     inference_timeout: Duration,
@@ -461,6 +539,13 @@ pub(crate) fn helper_command_args(helper: &ResolvedHelper) -> Result<Vec<OsStrin
         || !helper.runtime_root.is_absolute()
         || !helper.runtime_library.is_absolute()
         || !valid_ready_identity(&helper.expected_ready)
+        || (helper.regional_pack.is_some() && !helper.routed_packs.is_empty())
+        || helper.routed_packs.len() != helper.expected_ready.routed_packs.len()
+        || !helper
+            .routed_packs
+            .iter()
+            .zip(&helper.expected_ready.routed_packs)
+            .all(|(attachment, identity)| attachment.pack_id == identity.pack_id)
     {
         return Err(OcrFailure::Unavailable);
     }
@@ -481,6 +566,15 @@ pub(crate) fn helper_command_args(helper: &ResolvedHelper) -> Result<Vec<OsStrin
         args.push(OsString::from("--pack-dir"));
         args.push(pack.pack_dir.as_os_str().to_os_string());
     }
+    for pack in &helper.routed_packs {
+        if pack.pack_id.is_empty() || !pack.pack_dir.is_absolute() {
+            return Err(OcrFailure::Unavailable);
+        }
+        args.push(OsString::from("--routed-pack-id"));
+        args.push(OsString::from(&pack.pack_id));
+        args.push(OsString::from("--routed-pack-dir"));
+        args.push(pack.pack_dir.as_os_str().to_os_string());
+    }
     Ok(args)
 }
 
@@ -494,15 +588,24 @@ impl ProcessWorker {
         startup_timeout: Duration,
         inference_timeout: Duration,
     ) -> Result<Self, OcrFailure> {
-        let pack_lease = helper
+        let mut pack_leases = Vec::new();
+        if let Some(lease) = helper
             .regional_pack
             .as_ref()
-            .and_then(RegionalPackOverride::lease);
+            .and_then(RegionalPackOverride::lease)
+        {
+            pack_leases.push(lease);
+        }
+        for pack in &helper.routed_packs {
+            if let Some(lease) = pack.lease() {
+                pack_leases.push(lease);
+            }
+        }
         let child = Self::spawn_child(&helper)?;
-        Self::from_child_with_lease(
+        Self::from_child_with_leases(
             child,
             helper.expected_ready,
-            pack_lease,
+            pack_leases,
             startup_timeout,
             inference_timeout,
         )
@@ -526,19 +629,19 @@ impl ProcessWorker {
         startup_timeout: Duration,
         inference_timeout: Duration,
     ) -> Result<Self, OcrFailure> {
-        Self::from_child_with_lease(
+        Self::from_child_with_leases(
             child,
             expected_ready,
-            None,
+            Vec::new(),
             startup_timeout,
             inference_timeout,
         )
     }
 
-    pub fn from_child_with_lease(
+    pub fn from_child_with_leases(
         mut child: Child,
         expected_ready: HelperReadyIdentity,
-        pack_lease: Option<Arc<dyn Any + Send + Sync>>,
+        pack_leases: Vec<Arc<dyn Any + Send + Sync>>,
         startup_timeout: Duration,
         inference_timeout: Duration,
     ) -> Result<Self, OcrFailure> {
@@ -546,7 +649,7 @@ impl ProcessWorker {
             Some(stdin) => stdin,
             None => {
                 terminate_child(&mut child);
-                drop(pack_lease);
+                drop(pack_leases);
                 return Err(OcrFailure::Unavailable);
             }
         };
@@ -554,7 +657,7 @@ impl ProcessWorker {
             Some(stdout) => stdout,
             None => {
                 terminate_child(&mut child);
-                drop(pack_lease);
+                drop(pack_leases);
                 return Err(OcrFailure::Unavailable);
             }
         };
@@ -562,7 +665,7 @@ impl ProcessWorker {
             Some(stderr) => stderr,
             None => {
                 terminate_child(&mut child);
-                drop(pack_lease);
+                drop(pack_leases);
                 return Err(OcrFailure::Unavailable);
             }
         };
@@ -600,7 +703,7 @@ impl ProcessWorker {
             messages: Some(message_rx),
             stderr_overflow,
             threads: vec![stdout_thread, writer_thread, stderr_thread],
-            pack_lease,
+            pack_leases,
             request_number: 0,
             failed: false,
             inference_timeout,
@@ -656,7 +759,7 @@ impl ProcessWorker {
         for thread in self.threads.drain(..) {
             let _ = thread.join();
         }
-        drop(self.pack_lease.take());
+        self.pack_leases.clear();
     }
 
     pub fn is_terminated_after_failure(&self) -> bool {
@@ -756,21 +859,50 @@ fn drain_stderr(mut stderr: impl Read, overflow: Arc<AtomicBool>) {
 }
 
 fn valid_ready_identity(identity: &HelperReadyIdentity) -> bool {
-    identity.protocol_version == PROTOCOL_VERSION
-        && [
+    if identity.protocol_version != PROTOCOL_VERSION
+        || ![
             identity.recipe_sha256.as_str(),
             identity.helper_sha256.as_str(),
             identity.detector_sha256.as_str(),
             identity.recognizer_sha256.as_str(),
             identity.dictionary_sha256.as_str(),
+            identity.script_classifier_sha256.as_str(),
             identity.runtime_sha256.as_str(),
         ]
         .into_iter()
         .all(valid_digest)
-        && !identity.os.is_empty()
-        && !identity.arch.is_empty()
-        && identity.settings.is_object()
-        && identity.limits.is_object()
+        || identity.os.is_empty()
+        || identity.arch.is_empty()
+        || !identity.settings.is_object()
+        || !identity.limits.is_object()
+        || identity.routed_packs.len() > MAX_ROUTED_PACKS
+    {
+        return false;
+    }
+    let mut seen_scripts = std::collections::BTreeSet::new();
+    let mut prev_pack_id: Option<&str> = None;
+    for pack in &identity.routed_packs {
+        if pack.pack_id.is_empty()
+            || pack.route_scripts.is_empty()
+            || !valid_digest(&pack.recognizer_sha256)
+            || !valid_digest(&pack.dictionary_sha256)
+            || !pack.route_scripts.windows(2).all(|pair| pair[0] < pair[1])
+        {
+            return false;
+        }
+        if let Some(prev) = prev_pack_id
+            && pack.pack_id.as_str() <= prev
+        {
+            return false;
+        }
+        prev_pack_id = Some(pack.pack_id.as_str());
+        for script in &pack.route_scripts {
+            if script.is_empty() || !seen_scripts.insert(script.as_str()) {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 fn valid_digest(value: &str) -> bool {
@@ -935,7 +1067,9 @@ mod tests {
             detector_sha256: "3".repeat(64),
             recognizer_sha256: rec.to_string().repeat(64),
             dictionary_sha256: dict.to_string().repeat(64),
+            script_classifier_sha256: "7".repeat(64),
             runtime_sha256: "6".repeat(64),
+            routed_packs: Vec::new(),
             os: std::env::consts::OS.to_owned(),
             arch: std::env::consts::ARCH.to_owned(),
             settings: serde_json::json!({ "cpu_only": true }),
@@ -962,6 +1096,7 @@ mod tests {
             runtime_library: abs("lib/runtime/libort.so"),
             expected_ready: sample_identity('4', '5'),
             regional_pack: None,
+            routed_packs: Vec::new(),
         }
     }
 
@@ -1009,10 +1144,11 @@ mod tests {
         assert_eq!(regional_args[7], "te");
         assert_eq!(regional_args[8], "--pack-dir");
 
-        // Stripping the regional override restores bundled hashes and recipe_id while
+        // Stripping pack overrides restores bundled hashes and recipe_id while
         // preserving the exact resolved executable and asset paths (zero current_exe fallback).
-        let stripped = regional.clone().without_regional_pack();
+        let stripped = regional.clone().without_pack_overrides();
         assert!(stripped.regional_pack.is_none());
+        assert!(stripped.routed_packs.is_empty());
         assert_eq!(stripped.executable, bundled.executable);
         assert_eq!(stripped.asset_dir, bundled.asset_dir);
         assert_eq!(stripped.runtime_root, bundled.runtime_root);
@@ -1070,6 +1206,263 @@ mod tests {
             Some(&wire_f32_json),
             settings.get("script_classifier_route_threshold"),
             "toml_edit ReadyRecipe threshold must match helper f32 wire JSON"
+        );
+    }
+
+    #[test]
+    fn with_routed_pack_binds_cache_id_emits_sorted_args_and_fails_closed_on_invalid_state() {
+        let bundled = sample_helper();
+        let ko_ja = sample_helper()
+            .with_routed_pack(
+                "korean".into(),
+                abs("cache/g-ko"),
+                "a".repeat(64),
+                "b".repeat(64),
+                vec!["ko_hangul".into()],
+                Arc::new(()),
+            )
+            .with_routed_pack(
+                "japanese".into(),
+                abs("cache/g-ja"),
+                "c".repeat(64),
+                "d".repeat(64),
+                vec!["ja_kana".into()],
+                Arc::new(()),
+            );
+        let ja_ko = sample_helper()
+            .with_routed_pack(
+                "japanese".into(),
+                abs("cache/g-ja"),
+                "c".repeat(64),
+                "d".repeat(64),
+                vec!["ja_kana".into()],
+                Arc::new(()),
+            )
+            .with_routed_pack(
+                "korean".into(),
+                abs("cache/g-ko"),
+                "a".repeat(64),
+                "b".repeat(64),
+                vec!["ko_hangul".into()],
+                Arc::new(()),
+            );
+
+        // Attachment order invariance on cache_id and CLI args.
+        assert_eq!(
+            ko_ja.expected_ready.cache_id(),
+            ja_ko.expected_ready.cache_id()
+        );
+        assert_ne!(
+            ko_ja.expected_ready.cache_id(),
+            bundled.expected_ready.cache_id()
+        );
+        assert_eq!(
+            helper_command_args(&ko_ja).unwrap(),
+            helper_command_args(&ja_ko).unwrap()
+        );
+        let args = helper_command_args(&ko_ja).unwrap();
+        assert_eq!(args.len(), 14);
+        assert_eq!(args[6], "--routed-pack-id");
+        assert_eq!(args[7], "japanese");
+        assert_eq!(args[8], "--routed-pack-dir");
+        assert_eq!(args[10], "--routed-pack-id");
+        assert_eq!(args[11], "korean");
+        assert_eq!(args[12], "--routed-pack-dir");
+
+        // Changing script_classifier_sha256, threshold setting, or route_scripts invalidates cache_id.
+        let mut diff_clf = ko_ja.clone();
+        diff_clf.expected_ready.script_classifier_sha256 = "9".repeat(64);
+        assert_ne!(
+            diff_clf.expected_ready.cache_id(),
+            ko_ja.expected_ready.cache_id()
+        );
+
+        let mut diff_thresh = ko_ja.clone();
+        diff_thresh.expected_ready.settings =
+            serde_json::json!({ "cpu_only": true, "script_classifier_route_threshold": 0.65 });
+        assert_ne!(
+            diff_thresh.expected_ready.cache_id(),
+            ko_ja.expected_ready.cache_id()
+        );
+
+        let mut diff_pack_rec = ko_ja.clone();
+        diff_pack_rec.expected_ready.routed_packs[0].recognizer_sha256 = "8".repeat(64);
+        assert_ne!(
+            diff_pack_rec.expected_ready.cache_id(),
+            ko_ja.expected_ready.cache_id()
+        );
+
+        let mut diff_pack_dict = ko_ja.clone();
+        diff_pack_dict.expected_ready.routed_packs[0].dictionary_sha256 = "7".repeat(64);
+        assert_ne!(
+            diff_pack_dict.expected_ready.cache_id(),
+            ko_ja.expected_ready.cache_id()
+        );
+
+        let mut diff_scripts = ko_ja.clone();
+        diff_scripts.expected_ready.routed_packs[0]
+            .route_scripts
+            .push("thai".into());
+        assert_ne!(
+            diff_scripts.expected_ready.cache_id(),
+            ko_ja.expected_ready.cache_id()
+        );
+
+        // without_pack_overrides restores exact bundled identity.
+        let restored = ko_ja.clone().without_pack_overrides();
+        assert_eq!(restored.expected_ready, bundled.expected_ready);
+        assert!(restored.routed_packs.is_empty());
+
+        // Mixing whole-screen and routed fails closed.
+        let mixed = ko_ja.clone().with_regional_pack(
+            "te".into(),
+            abs("cache/g-te"),
+            "e".repeat(64),
+            "f".repeat(64),
+            Arc::new(()),
+        );
+        assert_eq!(helper_command_args(&mixed), Err(OcrFailure::Unavailable));
+
+        // Duplicate route_scripts within a pack, empty script string, or desynced pub vectors fail closed.
+        let dup_script = sample_helper().with_routed_pack(
+            "korean".into(),
+            abs("cache/g-ko"),
+            "a".repeat(64),
+            "b".repeat(64),
+            vec!["ko_hangul".into(), "ko_hangul".into()],
+            Arc::new(()),
+        );
+        assert_eq!(
+            helper_command_args(&dup_script),
+            Err(OcrFailure::Unavailable)
+        );
+
+        let empty_script = sample_helper().with_routed_pack(
+            "korean".into(),
+            abs("cache/g-ko"),
+            "a".repeat(64),
+            "b".repeat(64),
+            vec![String::new()],
+            Arc::new(()),
+        );
+        assert_eq!(
+            helper_command_args(&empty_script),
+            Err(OcrFailure::Unavailable)
+        );
+
+        let mut empty_routed_id = ko_ja.clone();
+        empty_routed_id.routed_packs[0].pack_id.clear();
+        empty_routed_id.expected_ready.routed_packs[0]
+            .pack_id
+            .clear();
+        assert_eq!(
+            helper_command_args(&empty_routed_id),
+            Err(OcrFailure::Unavailable)
+        );
+
+        let mut relative_routed_dir = ko_ja.clone();
+        relative_routed_dir.routed_packs[0].pack_dir = PathBuf::from("relative/ko");
+        assert_eq!(
+            helper_command_args(&relative_routed_dir),
+            Err(OcrFailure::Unavailable)
+        );
+
+        // Negative controls for valid_ready_identity on routed_packs and script_classifier_sha256.
+        let base_routed = ko_ja.expected_ready.clone();
+        assert!(valid_ready_identity(&base_routed));
+
+        let mut bad_classifier_sha = base_routed.clone();
+        bad_classifier_sha.script_classifier_sha256 = "not-a-digest".into();
+        assert!(!valid_ready_identity(&bad_classifier_sha));
+
+        let mut unsorted_packs = base_routed.clone();
+        unsorted_packs.routed_packs.swap(0, 1);
+        assert!(!valid_ready_identity(&unsorted_packs));
+
+        let mut dup_packs = base_routed.clone();
+        dup_packs.routed_packs[1].pack_id = dup_packs.routed_packs[0].pack_id.clone();
+        assert!(!valid_ready_identity(&dup_packs));
+
+        let mut bad_pack_digest = base_routed.clone();
+        bad_pack_digest.routed_packs[0].recognizer_sha256 = "Z".repeat(64);
+        assert!(!valid_ready_identity(&bad_pack_digest));
+
+        let mut empty_scripts = base_routed.clone();
+        empty_scripts.routed_packs[0].route_scripts.clear();
+        assert!(!valid_ready_identity(&empty_scripts));
+
+        let mut empty_script_token = base_routed.clone();
+        empty_script_token.routed_packs[0].route_scripts = vec![String::new()];
+        assert!(!valid_ready_identity(&empty_script_token));
+
+        let mut unsorted_scripts = base_routed.clone();
+        unsorted_scripts.routed_packs[0].route_scripts = vec!["ko_hangul".into(), "ja_kana".into()];
+        assert!(!valid_ready_identity(&unsorted_scripts));
+
+        let mut overlapping_scripts = base_routed.clone();
+        overlapping_scripts.routed_packs[1].route_scripts =
+            overlapping_scripts.routed_packs[0].route_scripts.clone();
+        assert!(!valid_ready_identity(&overlapping_scripts));
+
+        let mut too_many_packs = base_routed.clone();
+        too_many_packs.routed_packs = (0..=MAX_ROUTED_PACKS)
+            .map(|idx| HelperPackIdentity {
+                pack_id: format!("pack-{idx:02}"),
+                recognizer_sha256: "a".repeat(64),
+                dictionary_sha256: "b".repeat(64),
+                route_scripts: vec![format!("script_{idx:02}")],
+            })
+            .collect();
+        assert!(!valid_ready_identity(&too_many_packs));
+
+        let mut desync = ko_ja;
+        desync.routed_packs.pop();
+        assert_eq!(helper_command_args(&desync), Err(OcrFailure::Unavailable));
+    }
+
+    #[test]
+    fn helper_ready_identity_matches_canonical_cross_workspace_wire_json() {
+        let bundled_json = concat!(
+            r#"{"protocol_version":1,"#,
+            r#""recipe_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","#,
+            r#""helper_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","#,
+            r#""detector_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","#,
+            r#""recognizer_sha256":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","#,
+            r#""dictionary_sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","#,
+            r#""script_classifier_sha256":"1111111111111111111111111111111111111111111111111111111111111111","#,
+            r#""runtime_sha256":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","#,
+            r#""os":"linux","arch":"x86_64","#,
+            r#""settings":{"cpu_only":true,"telemetry":false,"ort_intra_threads":1,"ort_inter_threads":1,"rayon_threads":1,"image_batch_size":1,"region_batch_size":1,"detector_score_threshold":0.2,"detector_box_threshold":0.4,"detector_unclip_ratio":1.4,"detector_max_candidates":3000,"detector_limit_side_len":1920,"detector_limit_type":"max","detector_max_side_len":4096,"recognizer_score_threshold":0.0,"script_classifier_input_height":32,"script_classifier_min_width":16,"script_classifier_max_width":1024,"script_classifier_route_threshold":0.6},"#,
+            r#""limits":{"max_header_bytes":4096,"max_png_bytes":33554432,"max_decoded_pixels":40000000,"max_dictionary_bytes":1048576,"max_regions":3000,"max_response_bytes":33554432,"max_text_bytes":4096,"max_geometry_points":16,"max_request_id_bytes":128,"max_diagnostic_bytes":512}}"#
+        );
+        let parsed: HelperReadyIdentity = serde_json::from_str(bundled_json).unwrap();
+        assert!(valid_ready_identity(&parsed));
+        assert!(parsed.routed_packs.is_empty());
+        assert_eq!(
+            serde_json::to_value(&parsed).unwrap(),
+            serde_json::from_str::<Value>(bundled_json).unwrap()
+        );
+
+        let routed_json = concat!(
+            r#"{"protocol_version":1,"#,
+            r#""recipe_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","#,
+            r#""helper_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","#,
+            r#""detector_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","#,
+            r#""recognizer_sha256":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","#,
+            r#""dictionary_sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","#,
+            r#""script_classifier_sha256":"1111111111111111111111111111111111111111111111111111111111111111","#,
+            r#""runtime_sha256":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","#,
+            r#""routed_packs":[{"pack_id":"korean","recognizer_sha256":"2222222222222222222222222222222222222222222222222222222222222222","dictionary_sha256":"3333333333333333333333333333333333333333333333333333333333333333","route_scripts":["ko_hangul"]}],"#,
+            r#""os":"linux","arch":"x86_64","#,
+            r#""settings":{"cpu_only":true,"telemetry":false,"ort_intra_threads":1,"ort_inter_threads":1,"rayon_threads":1,"image_batch_size":1,"region_batch_size":1,"detector_score_threshold":0.2,"detector_box_threshold":0.4,"detector_unclip_ratio":1.4,"detector_max_candidates":3000,"detector_limit_side_len":1920,"detector_limit_type":"max","detector_max_side_len":4096,"recognizer_score_threshold":0.0,"script_classifier_input_height":32,"script_classifier_min_width":16,"script_classifier_max_width":1024,"script_classifier_route_threshold":0.6},"#,
+            r#""limits":{"max_header_bytes":4096,"max_png_bytes":33554432,"max_decoded_pixels":40000000,"max_dictionary_bytes":1048576,"max_regions":3000,"max_response_bytes":33554432,"max_text_bytes":4096,"max_geometry_points":16,"max_request_id_bytes":128,"max_diagnostic_bytes":512}}"#
+        );
+        let parsed_routed: HelperReadyIdentity = serde_json::from_str(routed_json).unwrap();
+        assert!(valid_ready_identity(&parsed_routed));
+        assert_eq!(parsed_routed.routed_packs.len(), 1);
+        assert_eq!(
+            serde_json::to_value(&parsed_routed).unwrap(),
+            serde_json::from_str::<Value>(routed_json).unwrap()
         );
     }
 }
@@ -1157,6 +1550,7 @@ mod full_suite {
                 runtime_library: dir.path().join("unused-ort"),
                 expected_ready: sample_identity('4', '5'),
                 regional_pack: None,
+                routed_packs: Vec::new(),
             }
             .with_regional_pack(
                 "te".into(),
@@ -1182,6 +1576,157 @@ mod full_suite {
                 drop(worker);
                 assert!(dropped.load(Ordering::SeqCst));
                 assert_eq!(*child_dead_on_drop.lock().unwrap(), Some(true));
+            }
+        };
+
+        run_case(false);
+        run_case(true);
+    }
+
+    #[test]
+    fn multi_routed_packs_hold_all_leases_and_fallback_cleanly_to_bundled() {
+        use std::os::unix::fs::PermissionsExt;
+        use std::sync::Mutex;
+
+        struct DropOrderLease {
+            pid_file: PathBuf,
+            dropped: Arc<AtomicBool>,
+            child_dead_on_drop: Arc<Mutex<Option<bool>>>,
+        }
+
+        impl Drop for DropOrderLease {
+            fn drop(&mut self) {
+                let pid = fs::read_to_string(&self.pid_file)
+                    .ok()
+                    .and_then(|s| s.trim().parse::<u32>().ok());
+                let dead = pid.map(|pid| {
+                    !Command::new("/bin/kill")
+                        .args(["-0", &pid.to_string()])
+                        .output()
+                        .unwrap()
+                        .status
+                        .success()
+                });
+                *self.child_dead_on_drop.lock().unwrap() = dead;
+                self.dropped.store(true, Ordering::SeqCst);
+            }
+        }
+
+        let encode_ready = |identity: &HelperReadyIdentity| -> String {
+            let mut frame = Vec::new();
+            let body = serde_json::to_vec(identity).unwrap();
+            write_worker_message(
+                &mut frame,
+                &WorkerHeader::Ready {
+                    version: PROTOCOL_VERSION,
+                },
+                &body,
+            )
+            .unwrap();
+            frame.iter().map(|b| format!("\\{b:03o}")).collect()
+        };
+
+        let run_case = |fail_routed: bool| {
+            let dir = tempfile::tempdir().unwrap();
+            let pid_file = dir.path().join("routed.pid");
+            let helper_path = dir.path().join("routed-fixture-helper");
+            let bundled_id = sample_identity('4', '5');
+
+            let make_lease = || {
+                let dropped = Arc::new(AtomicBool::new(false));
+                let dead = Arc::new(Mutex::new(None));
+                let lease: Arc<dyn Any + Send + Sync> = Arc::new(DropOrderLease {
+                    pid_file: pid_file.clone(),
+                    dropped: Arc::clone(&dropped),
+                    child_dead_on_drop: Arc::clone(&dead),
+                });
+                (lease, dropped, dead)
+            };
+            let (lease_ko, drop_ko, dead_ko) = make_lease();
+            let (lease_ja, drop_ja, dead_ja) = make_lease();
+
+            let helper = ResolvedHelper {
+                executable: helper_path.clone(),
+                asset_dir: dir.path().to_path_buf(),
+                runtime_root: dir.path().to_path_buf(),
+                runtime_library: dir.path().join("unused-ort"),
+                expected_ready: bundled_id.clone(),
+                regional_pack: None,
+                routed_packs: Vec::new(),
+            }
+            .with_routed_pack(
+                "korean".into(),
+                dir.path().to_path_buf(),
+                "a".repeat(64),
+                "b".repeat(64),
+                vec!["ko_hangul".into()],
+                lease_ko,
+            )
+            .with_routed_pack(
+                "japanese".into(),
+                dir.path().to_path_buf(),
+                "c".repeat(64),
+                "d".repeat(64),
+                vec!["ja_kana".into()],
+                lease_ja,
+            );
+
+            let routed_ready = encode_ready(&helper.expected_ready);
+            let bundled_ready = encode_ready(&bundled_id);
+            let routed_action = if fail_routed {
+                // Emit mismatched bundled ready when --routed-pack-id is passed so routed startup fails.
+                format!(
+                    "echo $$ > '{}'\nprintf '{bundled_ready}'\nexec /bin/sleep 30",
+                    pid_file.display()
+                )
+            } else {
+                format!(
+                    "echo $$ > '{}'\nprintf '{routed_ready}'\nexec /bin/sleep 30",
+                    pid_file.display()
+                )
+            };
+            fs::write(
+                &helper_path,
+                format!(
+                    "#!/bin/sh\ncase \"$*\" in\n  *--routed-pack-id*)\n    {routed_action}\n    ;;\n  *)\n    printf '{bundled_ready}'\n    exec /bin/sleep 30\n    ;;\nesac\n"
+                ),
+            )
+            .unwrap();
+            fs::set_permissions(&helper_path, fs::Permissions::from_mode(0o700)).unwrap();
+
+            let routed_cache_id = helper.expected_ready.cache_id();
+            let bundled_cache_id = bundled_id.cache_id();
+            assert_ne!(routed_cache_id, bundled_cache_id);
+
+            let resolver = StaticResolver(None);
+            let mut factory = ResolvedWorkerFactory::from_resolved(&resolver, helper);
+            assert_eq!(factory.recipe_id(), routed_cache_id);
+            let worker = factory
+                .create()
+                .unwrap()
+                .expect("worker or fallback created");
+
+            if fail_routed {
+                // Factory must have transitioned recipe_id to bundled and dropped both routed leases
+                // strictly after reaping the failed routed child, even while `factory` itself is still live.
+                assert_eq!(factory.recipe_id(), bundled_cache_id);
+                assert!(drop_ko.load(Ordering::SeqCst));
+                assert!(drop_ja.load(Ordering::SeqCst));
+                assert_eq!(*dead_ko.lock().unwrap(), Some(true));
+                assert_eq!(*dead_ja.lock().unwrap(), Some(true));
+                drop(factory);
+                drop(worker);
+            } else {
+                assert_eq!(factory.recipe_id(), routed_cache_id);
+                drop(factory);
+                // Both leases must stay live while ProcessWorker runs.
+                assert!(!drop_ko.load(Ordering::SeqCst));
+                assert!(!drop_ja.load(Ordering::SeqCst));
+                drop(worker);
+                assert!(drop_ko.load(Ordering::SeqCst));
+                assert!(drop_ja.load(Ordering::SeqCst));
+                assert_eq!(*dead_ko.lock().unwrap(), Some(true));
+                assert_eq!(*dead_ja.lock().unwrap(), Some(true));
             }
         };
 

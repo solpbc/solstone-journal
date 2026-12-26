@@ -15,7 +15,7 @@ A compact ONNX image classifier that identifies the writing script of a single d
 - **Input (`"input"`):** `float32` NCHW tensor `[B, 3, 32, W]`, where `W = ceil(32 * w_src / h_src)` clamped to `[16, 1024]`, RGB pixels normalized as `(px / 127.5) - 1.0`.
 - **Output (`"probs"`):** `float32` tensor `[B, 9]` containing post-softmax probabilities (consumers must not apply a second softmax).
 - **Classes (index `0..8`):** `["latin_num", "han", "ja_kana", "ko_hangul", "thai", "devanagari", "telugu", "burmese", "other"]`.
-- **Pinned route threshold (`recipe.toml`):** `0.6` (staged for line-script routing; not yet wired in `worker.rs`). When line-script routing is active, if the top predicted class probability is below this threshold or no installed routed pack claims that class, the line stays on the default recognizer.
+- **Pinned route threshold (`recipe.toml`):** `0.6`. When line-script routing is active, if the top predicted class probability is below this threshold or no installed routed pack claims that class, the line stays on the default recognizer.
 
 ## License
 

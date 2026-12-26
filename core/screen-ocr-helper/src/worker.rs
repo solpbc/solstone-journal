@@ -1,22 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use crate::packs::PacksManifest;
-use crate::protocol::{self, ErrorBody, ErrorCode, Header, ReadyIdentity, Region, ResponseBody};
-use crate::recipe::{ModelAsset, Recipe};
+use crate::classifier::{self, ScriptClassifier};
+use crate::packs::{PacksManifest, RoutingMode};
+use crate::protocol::{
+    self, ErrorBody, ErrorCode, Header, ReadyIdentity, ReadyPackIdentity, Region, ResponseBody,
+};
+use crate::recipe::{ModelAsset, Recipe, RepoModelAsset};
 use crate::{PackOverrideOptions, WorkerError, WorkerOptions};
 use image::{ImageFormat, ImageReader, RgbImage};
 use oar_ocr::core::config::{OrtExecutionProvider, OrtSessionConfig};
+use oar_ocr::core::traits::{AdapterBuilder, ImageTaskInput, ModelAdapter, OrtConfigurable};
+use oar_ocr::domain::adapters::{
+    TextDetectionAdapter, TextDetectionAdapterBuilder, TextRecognitionAdapter,
+    TextRecognitionAdapterBuilder,
+};
 use oar_ocr::domain::tasks::{TextDetectionConfig, TextRecognitionConfig};
-use oar_ocr::oarocr::{OAROCR, OAROCRBuilder};
-use oar_ocr::processors::LimitType;
+use oar_ocr::oarocr::{EdgeProcessor, TextCroppingProcessor};
+use oar_ocr::processors::{BoundingBox, LimitType, sort_quad_boxes};
 use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::{self, Cursor, Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 pub(crate) fn run(options: WorkerOptions, recipe: Recipe) -> Result<(), WorkerError> {
-    let (ocr, identity) = initialize(options, &recipe)?;
+    let (mut pipeline, identity) = initialize(options, &recipe)?;
     let mut stdout = io::stdout().lock();
     let ready_body = serde_json::to_vec(&identity).map_err(|_| WorkerError::Startup)?;
     protocol::write_message(
@@ -52,7 +62,7 @@ pub(crate) fn run(options: WorkerOptions, recipe: Recipe) -> Result<(), WorkerEr
         };
 
         let (width, height) = image.dimensions();
-        let response = match recognize(&ocr, image, width, height) {
+        let response = match pipeline.recognize(image, width, height) {
             Ok(response) => response,
             Err(code) => {
                 write_error(&mut stdout, request_id, png_sha256, code)?;
@@ -93,10 +103,90 @@ pub(crate) fn run(options: WorkerOptions, recipe: Recipe) -> Result<(), WorkerEr
     Ok(())
 }
 
+pub(crate) struct OcrPipeline {
+    detector: TextDetectionAdapter,
+    base_recognizer: TextRecognitionAdapter,
+    classifier: Option<ScriptClassifier>,
+    routed_recognizers: Vec<LazyRecognizer>,
+    script_to_pack: BTreeMap<String, usize>,
+    ort_config: OrtSessionConfig,
+    recognition_config: TextRecognitionConfig,
+    region_batch_size: usize,
+    route_threshold: f32,
+}
+
+struct LazyRecognizer {
+    recognizer_path: PathBuf,
+    expected_size_bytes: u64,
+    expected_sha256: String,
+    dictionary_lines: Vec<String>,
+    adapter: Option<TextRecognitionAdapter>,
+}
+
+fn read_verified_lazy_model_bytes(
+    path: &Path,
+    expected_size_bytes: u64,
+    expected_sha256: &str,
+) -> Result<Vec<u8>, ErrorCode> {
+    let meta = reject_leaf_symlink_or_reparse(path).map_err(|_| ErrorCode::InferenceFailed)?;
+    if !meta.is_file() || meta.len() != expected_size_bytes {
+        return Err(ErrorCode::InferenceFailed);
+    }
+    let file = File::open(path).map_err(|_| ErrorCode::InferenceFailed)?;
+    let mut bytes = Vec::with_capacity(usize::try_from(expected_size_bytes).unwrap_or(0));
+    file.take(expected_size_bytes.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|_| ErrorCode::InferenceFailed)?;
+    if bytes.len() as u64 != expected_size_bytes || protocol::sha256_hex(&bytes) != expected_sha256
+    {
+        return Err(ErrorCode::InferenceFailed);
+    }
+    Ok(bytes)
+}
+
+impl LazyRecognizer {
+    fn get_or_init(
+        &mut self,
+        ort_config: &OrtSessionConfig,
+        recognition_config: &TextRecognitionConfig,
+    ) -> Result<&TextRecognitionAdapter, ErrorCode> {
+        if self.adapter.is_none() {
+            let model_bytes = read_verified_lazy_model_bytes(
+                &self.recognizer_path,
+                self.expected_size_bytes,
+                &self.expected_sha256,
+            )?;
+            let dictionary_lines = std::mem::take(&mut self.dictionary_lines);
+            let adapter = TextRecognitionAdapterBuilder::new()
+                .character_dict(dictionary_lines)
+                .return_word_box(false)
+                .with_ort_config(ort_config.clone())
+                .with_config(recognition_config.clone())
+                .build(model_bytes)
+                .map_err(|_| ErrorCode::InferenceFailed)?;
+            self.adapter = Some(adapter);
+        }
+        self.adapter.as_ref().ok_or(ErrorCode::InferenceFailed)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum RouteTarget {
+    Base,
+    Routed(usize),
+}
+
+struct CroppedLine {
+    crop_slot: usize,
+    bbox: BoundingBox,
+    image: Arc<RgbImage>,
+    wh_ratio: f32,
+}
+
 fn initialize(
     options: WorkerOptions,
     recipe: &Recipe,
-) -> Result<(OAROCR, ReadyIdentity), WorkerError> {
+) -> Result<(OcrPipeline, ReadyIdentity), WorkerError> {
     // ORT reads these settings during initialization. Set them before Rayon
     // creates its global pool or any native runtime work begins.
     unsafe {
@@ -107,6 +197,7 @@ fn initialize(
     {
         return Err(WorkerError::Startup);
     }
+    classifier::validate_classifier_settings(&recipe.settings, &recipe.models.script_classifier)?;
     rayon::ThreadPoolBuilder::new()
         .num_threads(recipe.settings.rayon_threads)
         .build_global()
@@ -124,20 +215,18 @@ fn initialize(
         return Err(WorkerError::Startup);
     }
 
-    let verified = if let Some(pack_opts) = options.pack.as_ref() {
-        let manifest = PacksManifest::load().map_err(|_| WorkerError::Startup)?;
-        verify_assets_and_optional_pack(&asset_dir, Some(pack_opts), recipe, Some(&manifest))?
+    let manifest = if options.pack.is_some() || !options.routed_packs.is_empty() {
+        Some(PacksManifest::load().map_err(|_| WorkerError::Startup)?)
     } else {
-        verify_assets_and_optional_pack(&asset_dir, None, recipe, None)?
+        None
     };
-    let VerifiedAssets {
-        detector_path,
-        recognizer_path,
-        dictionary_path,
-        detector_sha256,
-        recognizer_sha256,
-        dictionary_sha256,
-    } = verified;
+    let verified = verify_assets_and_packs(
+        &asset_dir,
+        options.pack.as_ref(),
+        &options.routed_packs,
+        recipe,
+        manifest.as_ref(),
+    )?;
 
     let runtime_sha256 = hash_file(&runtime_library)?;
     let helper_path = std::env::current_exe()
@@ -152,118 +241,395 @@ fn initialize(
         .commit();
     require_runtime_commit(initialized)?;
 
-    let detector_limit_type = match recipe.settings.detector_limit_type.as_str() {
-        "max" => LimitType::Max,
-        _ => return Err(WorkerError::Startup),
-    };
-    let detection_config = TextDetectionConfig {
-        score_threshold: recipe.settings.detector_score_threshold,
-        box_threshold: recipe.settings.detector_box_threshold,
-        unclip_ratio: recipe.settings.detector_unclip_ratio,
-        max_candidates: recipe.settings.detector_max_candidates,
-        limit_side_len: Some(recipe.settings.detector_limit_side_len),
-        limit_type: Some(detector_limit_type),
-        max_side_len: Some(recipe.settings.detector_max_side_len),
-    };
-    let recognition_config = TextRecognitionConfig {
-        score_threshold: recipe.settings.recognizer_score_threshold,
-    };
-    let ort_config = OrtSessionConfig::new()
-        .with_execution_providers(vec![OrtExecutionProvider::CPU])
-        .with_intra_threads(recipe.settings.ort_intra_threads)
-        .with_inter_threads(recipe.settings.ort_inter_threads);
-    let ocr = OAROCRBuilder::new(&detector_path, &recognizer_path, &dictionary_path)
-        .text_detection_config(detection_config)
-        .text_recognition_config(recognition_config)
-        .ort_session(ort_config)
-        .image_batch_size(recipe.settings.image_batch_size)
-        .region_batch_size(recipe.settings.region_batch_size)
-        .build()
-        .map_err(|_| WorkerError::Startup)?;
-
+    let pipeline = OcrPipeline::from_verified(&verified, recipe)?;
     let identity = ReadyIdentity {
         protocol_version: recipe.protocol_version,
         recipe_sha256: recipe.identity(),
         helper_sha256,
-        detector_sha256,
-        recognizer_sha256,
-        dictionary_sha256,
+        detector_sha256: verified.detector_sha256,
+        recognizer_sha256: verified.recognizer_sha256,
+        dictionary_sha256: verified.dictionary_sha256,
+        script_classifier_sha256: verified.script_classifier_sha256,
         runtime_sha256,
+        routed_packs: verified
+            .routed_packs
+            .into_iter()
+            .map(|pack| ReadyPackIdentity {
+                pack_id: pack.pack_id,
+                recognizer_sha256: pack.recognizer_sha256,
+                dictionary_sha256: pack.dictionary_sha256,
+                route_scripts: pack.route_scripts,
+            })
+            .collect(),
         os: std::env::consts::OS.to_string(),
         arch: std::env::consts::ARCH.to_string(),
         settings: recipe.settings.clone(),
         limits: recipe.limits.clone(),
     };
-    Ok((ocr, identity))
+    Ok((pipeline, identity))
+}
+
+impl OcrPipeline {
+    fn from_verified(verified: &VerifiedAssets, recipe: &Recipe) -> Result<Self, WorkerError> {
+        let detector_limit_type = match recipe.settings.detector_limit_type.as_str() {
+            "max" => LimitType::Max,
+            _ => return Err(WorkerError::Startup),
+        };
+        let detection_config = TextDetectionConfig {
+            score_threshold: recipe.settings.detector_score_threshold,
+            box_threshold: recipe.settings.detector_box_threshold,
+            unclip_ratio: recipe.settings.detector_unclip_ratio,
+            max_candidates: recipe.settings.detector_max_candidates,
+            limit_side_len: Some(recipe.settings.detector_limit_side_len),
+            limit_type: Some(detector_limit_type),
+            max_side_len: Some(recipe.settings.detector_max_side_len),
+        };
+        let recognition_config = TextRecognitionConfig {
+            score_threshold: recipe.settings.recognizer_score_threshold,
+        };
+        let ort_config = OrtSessionConfig::new()
+            .with_execution_providers(vec![OrtExecutionProvider::CPU])
+            .with_intra_threads(recipe.settings.ort_intra_threads)
+            .with_inter_threads(recipe.settings.ort_inter_threads);
+
+        let detector = TextDetectionAdapterBuilder::new()
+            .with_ort_config(ort_config.clone())
+            .with_config(detection_config)
+            .build(&verified.detector_path)
+            .map_err(|_| WorkerError::Startup)?;
+
+        let base_recognizer = TextRecognitionAdapterBuilder::new()
+            .character_dict(verified.dictionary_lines.clone())
+            .return_word_box(false)
+            .with_ort_config(ort_config.clone())
+            .with_config(recognition_config.clone())
+            .build(&verified.recognizer_path)
+            .map_err(|_| WorkerError::Startup)?;
+
+        let classifier = if verified.routed_packs.is_empty() {
+            None
+        } else {
+            Some(ScriptClassifier::load(
+                &verified.script_classifier_path,
+                &recipe.settings,
+                &recipe.models.script_classifier,
+            )?)
+        };
+
+        let mut routed_recognizers = Vec::with_capacity(verified.routed_packs.len());
+        let mut script_to_pack = BTreeMap::new();
+        for (slot, pack) in verified.routed_packs.iter().enumerate() {
+            for script in &pack.route_scripts {
+                if script_to_pack.insert(script.clone(), slot).is_some() {
+                    return Err(WorkerError::Startup);
+                }
+            }
+            routed_recognizers.push(LazyRecognizer {
+                recognizer_path: pack.recognizer_path.clone(),
+                expected_size_bytes: pack.recognizer_size_bytes,
+                expected_sha256: pack.recognizer_sha256.clone(),
+                dictionary_lines: pack.dictionary_lines.clone(),
+                adapter: None,
+            });
+        }
+
+        Ok(Self {
+            detector,
+            base_recognizer,
+            classifier,
+            routed_recognizers,
+            script_to_pack,
+            ort_config,
+            recognition_config,
+            region_batch_size: recipe.settings.region_batch_size.max(1),
+            route_threshold: recipe.settings.script_classifier_route_threshold,
+        })
+    }
+
+    pub(crate) fn recognize(
+        &mut self,
+        image: RgbImage,
+        width: u32,
+        height: u32,
+    ) -> Result<ResponseBody, ErrorCode> {
+        let image = Arc::new(image);
+
+        // Stage 1: detect + quad sort (identical to OAROCR::detect_sorted_text_boxes).
+        let det = self
+            .detector
+            .execute(
+                ImageTaskInput::from_arc_images(vec![Arc::clone(&image)]),
+                None,
+            )
+            .map_err(|_| ErrorCode::InferenceFailed)?;
+        if det.detections.len() != 1 {
+            return Err(ErrorCode::InferenceFailed);
+        }
+        let raw_boxes: Vec<BoundingBox> = det
+            .detections
+            .into_iter()
+            .next()
+            .ok_or(ErrorCode::InferenceFailed)?
+            .into_iter()
+            .map(|item| item.bbox)
+            .collect();
+        if raw_boxes.is_empty() {
+            return Ok(ResponseBody {
+                regions: Vec::new(),
+            });
+        }
+        let sorted_boxes = sort_quad_boxes(&raw_boxes);
+
+        // Stage 2: crop + vertical 90-deg orientation via TextCroppingProcessor::new(true).
+        let cropper = TextCroppingProcessor::new(true);
+        let cropped = cropper
+            .process((Arc::clone(&image), sorted_boxes.clone()))
+            .map_err(|_| ErrorCode::InferenceFailed)?;
+
+        let mut lines = Vec::with_capacity(cropped.len());
+        for (bbox, crop_opt) in sorted_boxes.into_iter().zip(cropped) {
+            let Some(crop_img) = crop_opt else {
+                continue;
+            };
+            let wh_ratio = crop_img.width() as f32 / crop_img.height().max(1) as f32;
+            let crop_slot = lines.len();
+            lines.push(CroppedLine {
+                crop_slot,
+                bbox,
+                image: crop_img,
+                wh_ratio,
+            });
+        }
+        if lines.len() > protocol::MAX_REGIONS {
+            return Err(ErrorCode::ResponseLimit);
+        }
+        if lines.is_empty() {
+            return Ok(ResponseBody {
+                regions: Vec::new(),
+            });
+        }
+
+        // Stage 3: classify each cropped line when routed packs are active.
+        let mut targets = Vec::with_capacity(lines.len());
+        if let Some(clf) = self.classifier.as_mut() {
+            for line in &lines {
+                let pred = clf.classify(line.image.as_ref())?;
+                match classifier::select_route_target(
+                    &pred,
+                    self.route_threshold,
+                    &self.script_to_pack,
+                ) {
+                    Some(slot) => targets.push(RouteTarget::Routed(slot)),
+                    None => targets.push(RouteTarget::Base),
+                }
+            }
+        } else {
+            targets.resize(lines.len(), RouteTarget::Base);
+        }
+
+        // Stage 4: dispatch per-target width-sorted chunks and scatter back into reading order.
+        let base_recognizer = &self.base_recognizer;
+        let routed_recognizers = &mut self.routed_recognizers;
+        let ort_config = &self.ort_config;
+        let recognition_config = &self.recognition_config;
+        let recognized = dispatch_cropped_lines(
+            &lines,
+            &targets,
+            routed_recognizers.len(),
+            self.region_batch_size,
+            |target, batch| {
+                let adapter = match target {
+                    RouteTarget::Base => base_recognizer,
+                    RouteTarget::Routed(slot) => routed_recognizers
+                        .get_mut(slot)
+                        .ok_or(ErrorCode::InferenceFailed)?
+                        .get_or_init(ort_config, recognition_config)?,
+                };
+                let rec = adapter
+                    .execute(ImageTaskInput::from_arc_images(batch), None)
+                    .map_err(|_| ErrorCode::InferenceFailed)?;
+                Ok((rec.texts, rec.scores))
+            },
+        )?;
+
+        let mut regions = Vec::with_capacity(lines.len());
+        for (line, (text, score)) in lines.into_iter().zip(recognized) {
+            // Validate score range and geometry on every decoded region (matching
+            // OAROCR::predict's 1:1 region emission, including empty decoded text).
+            if text.len() > protocol::MAX_TEXT_BYTES
+                || line.bbox.points.is_empty()
+                || line.bbox.points.len() > protocol::MAX_GEOMETRY_POINTS
+                || !score.is_finite()
+                || !(0.0..=1.0).contains(&score)
+                || line.bbox.points.iter().any(|point| {
+                    !point.x.is_finite()
+                        || !point.y.is_finite()
+                        || point.x < 0.0
+                        || point.y < 0.0
+                        || point.x > width as f32
+                        || point.y > height as f32
+                })
+            {
+                return Err(ErrorCode::ResponseLimit);
+            }
+            regions.push(Region {
+                text,
+                confidence: Some(score),
+                points: line
+                    .bbox
+                    .points
+                    .into_iter()
+                    .map(|point| protocol::Point {
+                        x: point.x,
+                        y: point.y,
+                    })
+                    .collect(),
+            });
+        }
+        Ok(ResponseBody { regions })
+    }
+}
+
+fn dispatch_cropped_lines<F>(
+    lines: &[CroppedLine],
+    targets: &[RouteTarget],
+    routed_slot_count: usize,
+    region_batch_size: usize,
+    mut run_batch: F,
+) -> Result<Vec<(String, f32)>, ErrorCode>
+where
+    F: FnMut(RouteTarget, Vec<Arc<RgbImage>>) -> Result<(Vec<String>, Vec<f32>), ErrorCode>,
+{
+    if lines.len() != targets.len() {
+        return Err(ErrorCode::InferenceFailed);
+    }
+    let batch_size = region_batch_size.max(1);
+    let mut base_bucket: Vec<usize> = Vec::new();
+    let mut routed_buckets: Vec<Vec<usize>> = vec![Vec::new(); routed_slot_count];
+    for (idx, &target) in targets.iter().enumerate() {
+        match target {
+            RouteTarget::Base => base_bucket.push(idx),
+            RouteTarget::Routed(slot) => {
+                routed_buckets
+                    .get_mut(slot)
+                    .ok_or(ErrorCode::InferenceFailed)?
+                    .push(idx);
+            }
+        }
+    }
+
+    let mut outputs: Vec<Option<(String, f32)>> = vec![None; lines.len()];
+    let mut process_bucket =
+        |target: RouteTarget, mut indices: Vec<usize>| -> Result<(), ErrorCode> {
+            if indices.is_empty() {
+                return Ok(());
+            }
+            indices.sort_by(|&a, &b| {
+                lines[a]
+                    .wh_ratio
+                    .partial_cmp(&lines[b].wh_ratio)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+            for chunk in indices.chunks(batch_size) {
+                let images: Vec<Arc<RgbImage>> = chunk
+                    .iter()
+                    .map(|&idx| Arc::clone(&lines[idx].image))
+                    .collect();
+                let (texts, scores) = run_batch(target, images)?;
+                if texts.len() != chunk.len() || scores.len() != chunk.len() {
+                    return Err(ErrorCode::InferenceFailed);
+                }
+                for ((&idx, text), score) in chunk.iter().zip(texts).zip(scores) {
+                    let slot = lines[idx].crop_slot;
+                    let dest = outputs.get_mut(slot).ok_or(ErrorCode::InferenceFailed)?;
+                    *dest = Some((text, score));
+                }
+            }
+            Ok(())
+        };
+
+    process_bucket(RouteTarget::Base, base_bucket)?;
+    for (slot, bucket) in routed_buckets.into_iter().enumerate() {
+        process_bucket(RouteTarget::Routed(slot), bucket)?;
+    }
+
+    outputs
+        .into_iter()
+        .map(|item| item.ok_or(ErrorCode::InferenceFailed))
+        .collect()
+}
+
+#[derive(Debug)]
+struct VerifiedRoutedPack {
+    pack_id: String,
+    recognizer_path: PathBuf,
+    recognizer_size_bytes: u64,
+    recognizer_sha256: String,
+    dictionary_sha256: String,
+    dictionary_lines: Vec<String>,
+    route_scripts: Vec<String>,
 }
 
 #[derive(Debug)]
 struct VerifiedAssets {
     detector_path: PathBuf,
     recognizer_path: PathBuf,
-    dictionary_path: PathBuf,
+    dictionary_lines: Vec<String>,
+    script_classifier_path: PathBuf,
     detector_sha256: String,
     recognizer_sha256: String,
     dictionary_sha256: String,
+    script_classifier_sha256: String,
+    routed_packs: Vec<VerifiedRoutedPack>,
 }
 
-fn verify_assets_and_optional_pack(
+fn verify_assets_and_packs(
     canonical_asset_dir: &Path,
     pack_override: Option<&PackOverrideOptions>,
+    routed_pack_opts: &[PackOverrideOptions],
     recipe: &Recipe,
     manifest: Option<&PacksManifest>,
 ) -> Result<VerifiedAssets, WorkerError> {
+    if pack_override.is_some() && !routed_pack_opts.is_empty() {
+        return Err(WorkerError::Startup);
+    }
     let detector_path = asset_path(canonical_asset_dir, &recipe.models.detector.filename)?;
     let detector_sha256 = verify_model(&detector_path, &recipe.models.detector)?;
+
+    let script_classifier_path = asset_path(
+        canonical_asset_dir,
+        &recipe.models.script_classifier.filename,
+    )?;
+    let script_classifier_sha256 =
+        verify_repo_model(&script_classifier_path, &recipe.models.script_classifier)?;
 
     if let Some(pack_opts) = pack_override {
         let manifest = manifest.ok_or(WorkerError::Startup)?;
         let pack = manifest
             .find_active(&pack_opts.pack_id)
             .ok_or(WorkerError::Startup)?;
-        let canonical_pack_dir = validate_pack_dir(&pack_opts.pack_dir)?;
-        let recognizer_path = validate_pack_member(
-            &pack_opts.pack_dir,
-            &canonical_pack_dir,
-            &pack.recognizer.filename,
-            pack.recognizer.size_bytes,
-        )?;
-        let recognizer_sha256 = hash_file(&recognizer_path)?;
-        if recognizer_sha256 != pack.recognizer.sha256 {
+        if pack.routing_mode != RoutingMode::WholeScreen {
             return Err(WorkerError::Startup);
         }
-
-        let dictionary_path = validate_pack_member(
-            &pack_opts.pack_dir,
-            &canonical_pack_dir,
-            &pack.dictionary.filename,
-            pack.dictionary.size_bytes,
-        )?;
-        if pack.dictionary.size_bytes > recipe.limits.max_dictionary_bytes as u64 {
-            return Err(WorkerError::Startup);
-        }
-        let dictionary_sha256 = verify_dictionary_file(
-            &dictionary_path,
-            Some(pack.dictionary.size_bytes),
-            recipe.limits.max_dictionary_bytes,
-            &pack.dictionary.sha256,
-            pack.dictionary.materialized_entries,
-            pack.dictionary.materialized_final_newline,
-        )?;
+        let (recognizer_path, recognizer_sha256, dictionary_sha256, dictionary_lines) =
+            verify_pack_files(&pack_opts.pack_dir, pack, recipe)?;
         return Ok(VerifiedAssets {
             detector_path,
             recognizer_path,
-            dictionary_path,
+            dictionary_lines,
+            script_classifier_path,
             detector_sha256,
             recognizer_sha256,
             dictionary_sha256,
+            script_classifier_sha256,
+            routed_packs: Vec::new(),
         });
     }
 
     let recognizer_path = asset_path(canonical_asset_dir, &recipe.models.recognizer.filename)?;
     let dictionary_path = asset_path(canonical_asset_dir, &recipe.models.dictionary.filename)?;
     let recognizer_sha256 = verify_model(&recognizer_path, &recipe.models.recognizer)?;
-    let dictionary_sha256 = verify_dictionary_file(
+    let (dictionary_sha256, dictionary_lines) = verify_dictionary_file(
         &dictionary_path,
         None,
         recipe.limits.max_dictionary_bytes,
@@ -272,14 +638,105 @@ fn verify_assets_and_optional_pack(
         recipe.models.dictionary.materialized_final_newline,
     )?;
 
+    let mut routed_packs = Vec::with_capacity(routed_pack_opts.len());
+    if !routed_pack_opts.is_empty() {
+        let manifest = manifest.ok_or(WorkerError::Startup)?;
+        if routed_pack_opts.len() > protocol::MAX_ROUTED_PACKS {
+            return Err(WorkerError::Startup);
+        }
+        let mut sorted_opts = routed_pack_opts.to_vec();
+        sorted_opts.sort_by(|a, b| a.pack_id.cmp(&b.pack_id));
+        let mut seen_pack_ids = BTreeSet::new();
+        let mut seen_scripts = BTreeSet::new();
+        for pack_opts in &sorted_opts {
+            if !seen_pack_ids.insert(pack_opts.pack_id.as_str()) {
+                return Err(WorkerError::Startup);
+            }
+            let pack = manifest
+                .find_active(&pack_opts.pack_id)
+                .ok_or(WorkerError::Startup)?;
+            if pack.routing_mode != RoutingMode::LineScript || pack.route_scripts.is_empty() {
+                return Err(WorkerError::Startup);
+            }
+            let mut route_scripts = pack.route_scripts.clone();
+            route_scripts.sort();
+            if !route_scripts.windows(2).all(|pair| pair[0] < pair[1]) {
+                return Err(WorkerError::Startup);
+            }
+            for script in &route_scripts {
+                if !classifier::is_known_script_class(script)
+                    || !seen_scripts.insert(script.clone())
+                {
+                    return Err(WorkerError::Startup);
+                }
+            }
+            let (rec_path, rec_sha, dict_sha, dict_lines) =
+                verify_pack_files(&pack_opts.pack_dir, pack, recipe)?;
+            routed_packs.push(VerifiedRoutedPack {
+                pack_id: pack.pack_id.clone(),
+                recognizer_path: rec_path,
+                recognizer_size_bytes: pack.recognizer.size_bytes,
+                recognizer_sha256: rec_sha,
+                dictionary_sha256: dict_sha,
+                dictionary_lines: dict_lines,
+                route_scripts,
+            });
+        }
+    }
+
     Ok(VerifiedAssets {
         detector_path,
         recognizer_path,
-        dictionary_path,
+        dictionary_lines,
+        script_classifier_path,
         detector_sha256,
         recognizer_sha256,
         dictionary_sha256,
+        script_classifier_sha256,
+        routed_packs,
     })
+}
+
+fn verify_pack_files(
+    pack_dir: &Path,
+    pack: &crate::packs::PackEntry,
+    recipe: &Recipe,
+) -> Result<(PathBuf, String, String, Vec<String>), WorkerError> {
+    let canonical_pack_dir = validate_pack_dir(pack_dir)?;
+    let recognizer_path = validate_pack_member(
+        pack_dir,
+        &canonical_pack_dir,
+        &pack.recognizer.filename,
+        pack.recognizer.size_bytes,
+    )?;
+    let recognizer_sha256 = hash_file(&recognizer_path)?;
+    if recognizer_sha256 != pack.recognizer.sha256 {
+        return Err(WorkerError::Startup);
+    }
+
+    let dictionary_path = validate_pack_member(
+        pack_dir,
+        &canonical_pack_dir,
+        &pack.dictionary.filename,
+        pack.dictionary.size_bytes,
+    )?;
+    if pack.dictionary.size_bytes > recipe.limits.max_dictionary_bytes as u64 {
+        return Err(WorkerError::Startup);
+    }
+    let (dictionary_sha256, dictionary_lines) = verify_dictionary_file(
+        &dictionary_path,
+        Some(pack.dictionary.size_bytes),
+        recipe.limits.max_dictionary_bytes,
+        &pack.dictionary.sha256,
+        pack.dictionary.materialized_entries,
+        pack.dictionary.materialized_final_newline,
+    )?;
+    Ok((
+        recognizer_path,
+        recognizer_sha256,
+        dictionary_sha256,
+        dictionary_lines,
+    ))
 }
 
 fn validate_pack_dir(pack_dir: &Path) -> Result<PathBuf, WorkerError> {
@@ -354,7 +811,7 @@ fn verify_dictionary_file(
     expected_sha256: &str,
     expected_entries: usize,
     require_final_newline: bool,
-) -> Result<String, WorkerError> {
+) -> Result<(String, Vec<String>), WorkerError> {
     let dictionary_len = path.metadata().map_err(|_| WorkerError::Startup)?.len();
     if dictionary_len > max_dictionary_bytes as u64 {
         return Err(WorkerError::Startup);
@@ -372,13 +829,14 @@ fn verify_dictionary_file(
     }
     let dictionary_sha256 = protocol::sha256_hex(&dictionary_bytes);
     let dictionary = std::str::from_utf8(&dictionary_bytes).map_err(|_| WorkerError::Startup)?;
+    let lines: Vec<String> = dictionary.lines().map(str::to_owned).collect();
     if dictionary_sha256 != expected_sha256
         || (require_final_newline && !dictionary_bytes.ends_with(b"\n"))
-        || dictionary.lines().count() != expected_entries
+        || lines.len() != expected_entries
     {
         return Err(WorkerError::Startup);
     }
-    Ok(dictionary_sha256)
+    Ok((dictionary_sha256, lines))
 }
 
 fn require_runtime_commit(committed: bool) -> Result<(), WorkerError> {
@@ -426,6 +884,14 @@ fn verify_model(path: &Path, model: &ModelAsset) -> Result<String, WorkerError> 
     Ok(digest)
 }
 
+fn verify_repo_model(path: &Path, model: &RepoModelAsset) -> Result<String, WorkerError> {
+    let digest = hash_file(path)?;
+    if digest != model.sha256 {
+        return Err(WorkerError::Startup);
+    }
+    Ok(digest)
+}
+
 fn hash_file(path: &Path) -> Result<String, WorkerError> {
     let mut file = File::open(path).map_err(|_| WorkerError::Startup)?;
     let mut hasher = Sha256::new();
@@ -461,58 +927,6 @@ fn decode_png(bytes: &[u8], max_pixels: u64) -> Result<RgbImage, ()> {
         .map_err(|_| ())?
         .into_rgb8();
     Ok(image)
-}
-
-fn recognize(
-    ocr: &OAROCR,
-    image: RgbImage,
-    width: u32,
-    height: u32,
-) -> Result<ResponseBody, ErrorCode> {
-    let result = ocr
-        .predict(vec![image])
-        .map_err(|_| ErrorCode::InferenceFailed)?;
-    let result = result.first().ok_or(ErrorCode::InferenceFailed)?;
-    if result.text_regions.len() > protocol::MAX_REGIONS {
-        return Err(ErrorCode::ResponseLimit);
-    }
-    let mut regions = Vec::with_capacity(result.text_regions.len());
-    for region in &result.text_regions {
-        let Some(text) = &region.text else {
-            continue;
-        };
-        if text.len() > protocol::MAX_TEXT_BYTES
-            || region.bounding_box.points.is_empty()
-            || region.bounding_box.points.len() > protocol::MAX_GEOMETRY_POINTS
-            || region
-                .confidence
-                .is_some_and(|score| !score.is_finite() || !(0.0..=1.0).contains(&score))
-            || region.bounding_box.points.iter().any(|point| {
-                !point.x.is_finite()
-                    || !point.y.is_finite()
-                    || point.x < 0.0
-                    || point.y < 0.0
-                    || point.x > width as f32
-                    || point.y > height as f32
-            })
-        {
-            return Err(ErrorCode::ResponseLimit);
-        }
-        regions.push(Region {
-            text: text.to_string(),
-            confidence: region.confidence,
-            points: region
-                .bounding_box
-                .points
-                .iter()
-                .map(|point| protocol::Point {
-                    x: point.x,
-                    y: point.y,
-                })
-                .collect(),
-        });
-    }
-    Ok(ResponseBody { regions })
 }
 
 fn limited_json(value: &impl serde::Serialize) -> Result<Vec<u8>, ()> {
@@ -576,6 +990,7 @@ impl Write for LimitedBuffer {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use image::Rgb;
 
     fn private_path(parts: &[&str]) -> PathBuf {
         #[cfg(windows)]
@@ -713,6 +1128,7 @@ mod tests {
         let det_bytes = b"synthetic-detector-onnx-v1".to_vec();
         let bundled_rec_bytes = b"synthetic-bundled-tiny-rec".to_vec();
         let bundled_dict_bytes = b"a\nb\n".to_vec();
+        let classifier_bytes = b"synthetic-script-classifier-onnx".to_vec();
         std::fs::write(asset_dir.join(&recipe.models.detector.filename), &det_bytes).unwrap();
         std::fs::write(
             asset_dir.join(&recipe.models.recognizer.filename),
@@ -724,10 +1140,16 @@ mod tests {
             &bundled_dict_bytes,
         )
         .unwrap();
+        std::fs::write(
+            asset_dir.join(&recipe.models.script_classifier.filename),
+            &classifier_bytes,
+        )
+        .unwrap();
         recipe.models.detector.sha256 = protocol::sha256_hex(&det_bytes);
         recipe.models.recognizer.sha256 = protocol::sha256_hex(&bundled_rec_bytes);
         recipe.models.dictionary.materialized_sha256 = protocol::sha256_hex(&bundled_dict_bytes);
         recipe.models.dictionary.materialized_entries = 2;
+        recipe.models.script_classifier.sha256 = protocol::sha256_hex(&classifier_bytes);
 
         let pack_rec_bytes = b"synthetic-regional-te-rec".to_vec();
         let pack_dict_bytes = "తె\nలు\nగు\n".as_bytes().to_vec();
@@ -749,30 +1171,76 @@ mod tests {
     }
 
     #[test]
-    fn verify_assets_distinguishes_bundled_and_pack_digests_and_enforces_detector() {
+    fn verify_assets_distinguishes_bundled_whole_screen_and_routed_packs() {
         let scratch = ScratchDir::new("pack-verify");
         let asset_dir = scratch.path().join("assets");
         let pack_dir = scratch.path().join("pack-te");
-        std::fs::create_dir_all(&asset_dir).unwrap();
-        std::fs::create_dir_all(&pack_dir).unwrap();
-        let (recipe, manifest, pack_rec_bytes, pack_dict_bytes) =
+        let ko_dir = scratch.path().join("pack-ko");
+        let ja_dir = scratch.path().join("pack-ja");
+        for dir in [&asset_dir, &pack_dir, &ko_dir, &ja_dir] {
+            std::fs::create_dir_all(dir).unwrap();
+        }
+        let (recipe, mut manifest, pack_rec_bytes, pack_dict_bytes) =
             test_recipe_and_manifest(&asset_dir, &pack_dir);
         let canonical_asset_dir = asset_dir.canonicalize().unwrap();
 
+        // Populate synthetic korean + japanese line_script packs in manifest.
+        let ko_rec = b"synthetic-korean-rec".to_vec();
+        let ko_dict = "한\n글\n".as_bytes().to_vec();
+        std::fs::write(ko_dir.join("recognizer.onnx"), &ko_rec).unwrap();
+        std::fs::write(ko_dir.join("dictionary.txt"), &ko_dict).unwrap();
+        let ko = manifest
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "korean")
+            .unwrap();
+        ko.enabled = true;
+        ko.routing_mode = RoutingMode::LineScript;
+        ko.route_scripts = vec!["ko_hangul".into()];
+        ko.recognizer.size_bytes = ko_rec.len() as u64;
+        ko.recognizer.sha256 = protocol::sha256_hex(&ko_rec);
+        ko.dictionary.size_bytes = ko_dict.len() as u64;
+        ko.dictionary.sha256 = protocol::sha256_hex(&ko_dict);
+        ko.dictionary.materialized_entries = 2;
+
+        let ja_rec = b"synthetic-japanese-rec".to_vec();
+        let ja_dict = "あ\nい\n".as_bytes().to_vec();
+        std::fs::write(ja_dir.join("recognizer.onnx"), &ja_rec).unwrap();
+        std::fs::write(ja_dir.join("dictionary.txt"), &ja_dict).unwrap();
+        let ja = manifest
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "japanese")
+            .unwrap();
+        ja.enabled = true;
+        ja.routing_mode = RoutingMode::LineScript;
+        ja.route_scripts = vec!["ja_kana".into()];
+        ja.recognizer.size_bytes = ja_rec.len() as u64;
+        ja.recognizer.sha256 = protocol::sha256_hex(&ja_rec);
+        ja.dictionary.size_bytes = ja_dict.len() as u64;
+        ja.dictionary.sha256 = protocol::sha256_hex(&ja_dict);
+        ja.dictionary.materialized_entries = 2;
+
         let bundled =
-            verify_assets_and_optional_pack(&canonical_asset_dir, None, &recipe, None).unwrap();
+            verify_assets_and_packs(&canonical_asset_dir, None, &[], &recipe, None).unwrap();
+        assert_eq!(
+            bundled.script_classifier_sha256,
+            recipe.models.script_classifier.sha256
+        );
+        assert!(bundled.routed_packs.is_empty());
+
         let pack_opts = PackOverrideOptions {
             pack_id: "te".into(),
             pack_dir: pack_dir.clone(),
         };
-        let regional = verify_assets_and_optional_pack(
+        let regional = verify_assets_and_packs(
             &canonical_asset_dir,
             Some(&pack_opts),
+            &[],
             &recipe,
             Some(&manifest),
         )
         .unwrap();
-
         assert_eq!(regional.detector_sha256, bundled.detector_sha256);
         assert_eq!(
             regional.recognizer_sha256,
@@ -782,77 +1250,184 @@ mod tests {
             regional.dictionary_sha256,
             protocol::sha256_hex(&pack_dict_bytes)
         );
-        assert_ne!(regional.recognizer_sha256, bundled.recognizer_sha256);
-        assert_ne!(regional.dictionary_sha256, bundled.dictionary_sha256);
 
-        // Unknown and dormant packs must fail closed.
-        let unknown = PackOverrideOptions {
-            pack_id: "nonexistent".into(),
-            pack_dir: pack_dir.clone(),
+        // Passing a LineScript pack as whole-screen --pack-id must fail closed.
+        let ko_opts = PackOverrideOptions {
+            pack_id: "korean".into(),
+            pack_dir: ko_dir.clone(),
         };
         assert_eq!(
-            verify_assets_and_optional_pack(
+            verify_assets_and_packs(
                 &canonical_asset_dir,
-                Some(&unknown),
+                Some(&ko_opts),
+                &[],
                 &recipe,
                 Some(&manifest),
             )
             .unwrap_err(),
             WorkerError::Startup
         );
-        let dormant = PackOverrideOptions {
+
+        // Passing a WholeScreen pack as --routed-pack-id must fail closed.
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&pack_opts),
+                &recipe,
+                Some(&manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+
+        // Valid multi-routed pack verification preserves bundled base and sorts by pack_id.
+        let ja_opts = PackOverrideOptions {
+            pack_id: "japanese".into(),
+            pack_dir: ja_dir.clone(),
+        };
+        let routed = verify_assets_and_packs(
+            &canonical_asset_dir,
+            None,
+            &[ko_opts.clone(), ja_opts.clone()],
+            &recipe,
+            Some(&manifest),
+        )
+        .unwrap();
+        assert_eq!(routed.recognizer_sha256, bundled.recognizer_sha256);
+        assert_eq!(routed.dictionary_sha256, bundled.dictionary_sha256);
+        assert_eq!(routed.routed_packs.len(), 2);
+        assert_eq!(routed.routed_packs[0].pack_id, "japanese");
+        assert_eq!(routed.routed_packs[1].pack_id, "korean");
+
+        // Overlapping route_scripts across two routed packs must fail closed.
+        let mut overlap_manifest = manifest.clone();
+        overlap_manifest
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "japanese")
+            .unwrap()
+            .route_scripts = vec!["ko_hangul".into()];
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                &[ko_opts.clone(), ja_opts],
+                &recipe,
+                Some(&overlap_manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+
+        // Dormant routed pack must fail closed.
+        let mut dormant_manifest = manifest.clone();
+        dormant_manifest
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "korean")
+            .unwrap()
+            .enabled = false;
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&ko_opts),
+                &recipe,
+                Some(&dormant_manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+
+        // Unknown, dormant, relative-dir, and filesystem-root whole-screen & routed packs must fail closed.
+        let unknown_whole = PackOverrideOptions {
+            pack_id: "unknown".into(),
+            pack_dir: pack_dir.clone(),
+        };
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                Some(&unknown_whole),
+                &[],
+                &recipe,
+                Some(&manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+        let unknown_routed = PackOverrideOptions {
+            pack_id: "unknown".into(),
+            pack_dir: ko_dir.clone(),
+        };
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&unknown_routed),
+                &recipe,
+                Some(&manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+        let dormant_whole = PackOverrideOptions {
             pack_id: "arabic".into(),
             pack_dir: pack_dir.clone(),
         };
         assert_eq!(
-            verify_assets_and_optional_pack(
+            verify_assets_and_packs(
                 &canonical_asset_dir,
-                Some(&dormant),
+                Some(&dormant_whole),
+                &[],
                 &recipe,
                 Some(&manifest),
             )
             .unwrap_err(),
             WorkerError::Startup
         );
+        for bad_dir in [PathBuf::from("relative/pack"), filesystem_root()] {
+            let bad_whole = PackOverrideOptions {
+                pack_id: "te".into(),
+                pack_dir: bad_dir.clone(),
+            };
+            assert_eq!(
+                verify_assets_and_packs(
+                    &canonical_asset_dir,
+                    Some(&bad_whole),
+                    &[],
+                    &recipe,
+                    Some(&manifest),
+                )
+                .unwrap_err(),
+                WorkerError::Startup
+            );
+            let bad_routed = PackOverrideOptions {
+                pack_id: "korean".into(),
+                pack_dir: bad_dir,
+            };
+            assert_eq!(
+                verify_assets_and_packs(
+                    &canonical_asset_dir,
+                    None,
+                    std::slice::from_ref(&bad_routed),
+                    &recipe,
+                    Some(&manifest),
+                )
+                .unwrap_err(),
+                WorkerError::Startup
+            );
+        }
 
-        // Relative or filesystem-root --pack-dir must fail closed.
-        let relative = PackOverrideOptions {
-            pack_id: "te".into(),
-            pack_dir: PathBuf::from("relative/pack"),
-        };
+        // Same-size tampered whole-screen recognizer & dictionary must fail closed.
+        let mut tampered_rec = pack_rec_bytes.clone();
+        tampered_rec[0] ^= 0xff;
+        std::fs::write(pack_dir.join("recognizer.onnx"), &tampered_rec).unwrap();
         assert_eq!(
-            verify_assets_and_optional_pack(
-                &canonical_asset_dir,
-                Some(&relative),
-                &recipe,
-                Some(&manifest),
-            )
-            .unwrap_err(),
-            WorkerError::Startup
-        );
-        let root_dir = PackOverrideOptions {
-            pack_id: "te".into(),
-            pack_dir: filesystem_root(),
-        };
-        assert_eq!(
-            verify_assets_and_optional_pack(
-                &canonical_asset_dir,
-                Some(&root_dir),
-                &recipe,
-                Some(&manifest),
-            )
-            .unwrap_err(),
-            WorkerError::Startup
-        );
-
-        // Same-size tampered recognizer.onnx fails closed.
-        let mut bad_rec = pack_rec_bytes.clone();
-        bad_rec[0] ^= 0xff;
-        std::fs::write(pack_dir.join("recognizer.onnx"), &bad_rec).unwrap();
-        assert_eq!(
-            verify_assets_and_optional_pack(
+            verify_assets_and_packs(
                 &canonical_asset_dir,
                 Some(&pack_opts),
+                &[],
                 &recipe,
                 Some(&manifest),
             )
@@ -861,14 +1436,14 @@ mod tests {
         );
         std::fs::write(pack_dir.join("recognizer.onnx"), &pack_rec_bytes).unwrap();
 
-        // Tampered dictionary.txt (same size or missing newline) fails closed.
-        let mut bad_dict = pack_dict_bytes.clone();
-        bad_dict[0] ^= 0x01;
-        std::fs::write(pack_dir.join("dictionary.txt"), &bad_dict).unwrap();
+        let mut tampered_dict = pack_dict_bytes.clone();
+        tampered_dict[0] ^= 0x01;
+        std::fs::write(pack_dir.join("dictionary.txt"), &tampered_dict).unwrap();
         assert_eq!(
-            verify_assets_and_optional_pack(
+            verify_assets_and_packs(
                 &canonical_asset_dir,
                 Some(&pack_opts),
+                &[],
                 &recipe,
                 Some(&manifest),
             )
@@ -877,16 +1452,96 @@ mod tests {
         );
         std::fs::write(pack_dir.join("dictionary.txt"), &pack_dict_bytes).unwrap();
 
-        // Tampered bundled detector.onnx MUST still fail closed in pack mode.
+        // Same-size tampered routed recognizer & dictionary must fail closed.
+        let mut tampered_ko_rec = ko_rec.clone();
+        tampered_ko_rec[0] ^= 0xff;
+        std::fs::write(ko_dir.join("recognizer.onnx"), &tampered_ko_rec).unwrap();
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&ko_opts),
+                &recipe,
+                Some(&manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+        std::fs::write(ko_dir.join("recognizer.onnx"), &ko_rec).unwrap();
+
+        let mut tampered_ko_dict = ko_dict.clone();
+        tampered_ko_dict[0] ^= 0x01;
+        std::fs::write(ko_dir.join("dictionary.txt"), &tampered_ko_dict).unwrap();
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&ko_opts),
+                &recipe,
+                Some(&manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+        std::fs::write(ko_dir.join("dictionary.txt"), &ko_dict).unwrap();
+
+        // Tampered bundled detector.onnx MUST fail closed even in whole-screen and routed pack modes.
+        let orig_det = std::fs::read(asset_dir.join(&recipe.models.detector.filename)).unwrap();
         std::fs::write(
             asset_dir.join(&recipe.models.detector.filename),
-            b"tampered-detector",
+            b"tampered-detector-onnx-v1!",
         )
         .unwrap();
         assert_eq!(
-            verify_assets_and_optional_pack(
+            verify_assets_and_packs(
                 &canonical_asset_dir,
                 Some(&pack_opts),
+                &[],
+                &recipe,
+                Some(&manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&ko_opts),
+                &recipe,
+                Some(&manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+        std::fs::write(asset_dir.join(&recipe.models.detector.filename), &orig_det).unwrap();
+
+        // Tampered script_classifier.onnx MUST fail closed in bundled, whole-screen, and routed modes.
+        std::fs::write(
+            asset_dir.join(&recipe.models.script_classifier.filename),
+            b"tampered-classifier",
+        )
+        .unwrap();
+        assert_eq!(
+            verify_assets_and_packs(&canonical_asset_dir, None, &[], &recipe, None).unwrap_err(),
+            WorkerError::Startup
+        );
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                Some(&pack_opts),
+                &[],
+                &recipe,
+                Some(&manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&ko_opts),
                 &recipe,
                 Some(&manifest),
             )
@@ -911,7 +1566,6 @@ mod tests {
         let (recipe, manifest, pack_rec_bytes, _) = test_recipe_and_manifest(&asset_dir, &pack_dir);
         let canonical_asset_dir = asset_dir.canonicalize().unwrap();
 
-        // Ancestor symlink (simulating macOS /var -> /private/var) succeeds.
         let linked_parent = scratch.path().join("linked-parent");
         symlink(&real_parent, &linked_parent).unwrap();
         let via_ancestor = PackOverrideOptions {
@@ -919,16 +1573,16 @@ mod tests {
             pack_dir: linked_parent.join("pack-te"),
         };
         assert!(
-            verify_assets_and_optional_pack(
+            verify_assets_and_packs(
                 &canonical_asset_dir,
                 Some(&via_ancestor),
+                &[],
                 &recipe,
                 Some(&manifest),
             )
             .is_ok()
         );
 
-        // Leaf symlink at --pack-dir fails closed.
         let leaf_pack_link = scratch.path().join("leaf-pack-link");
         symlink(&pack_dir, &leaf_pack_link).unwrap();
         let via_leaf_dir = PackOverrideOptions {
@@ -936,9 +1590,10 @@ mod tests {
             pack_dir: leaf_pack_link,
         };
         assert_eq!(
-            verify_assets_and_optional_pack(
+            verify_assets_and_packs(
                 &canonical_asset_dir,
                 Some(&via_leaf_dir),
+                &[],
                 &recipe,
                 Some(&manifest),
             )
@@ -946,7 +1601,6 @@ mod tests {
             WorkerError::Startup
         );
 
-        // Leaf symlink at recognizer.onnx pointing outside --pack-dir fails closed.
         let outside_rec = outside.join("recognizer.onnx");
         std::fs::write(&outside_rec, &pack_rec_bytes).unwrap();
         std::fs::remove_file(pack_dir.join("recognizer.onnx")).unwrap();
@@ -956,14 +1610,209 @@ mod tests {
             pack_dir: pack_dir.clone(),
         };
         assert_eq!(
-            verify_assets_and_optional_pack(
+            verify_assets_and_packs(
                 &canonical_asset_dir,
                 Some(&via_leaf_member),
+                &[],
                 &recipe,
                 Some(&manifest),
             )
             .unwrap_err(),
             WorkerError::Startup
         );
+
+        // Identical leaf-symlink rejections for --routed-pack-dir and routed pack members.
+        let ko_dir = real_parent.join("pack-ko");
+        std::fs::create_dir_all(&ko_dir).unwrap();
+        let ko_rec = b"synthetic-routed-ko-rec".to_vec();
+        let ko_dict = "한\n글\n".as_bytes().to_vec();
+        std::fs::write(ko_dir.join("recognizer.onnx"), &ko_rec).unwrap();
+        std::fs::write(ko_dir.join("dictionary.txt"), &ko_dict).unwrap();
+        let mut routed_manifest = manifest.clone();
+        let ko_entry = routed_manifest
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "korean")
+            .unwrap();
+        ko_entry.enabled = true;
+        ko_entry.routing_mode = RoutingMode::LineScript;
+        ko_entry.route_scripts = vec!["ko_hangul".into()];
+        ko_entry.recognizer.size_bytes = ko_rec.len() as u64;
+        ko_entry.recognizer.sha256 = protocol::sha256_hex(&ko_rec);
+        ko_entry.dictionary.size_bytes = ko_dict.len() as u64;
+        ko_entry.dictionary.sha256 = protocol::sha256_hex(&ko_dict);
+        ko_entry.dictionary.materialized_entries = 2;
+
+        let routed_via_ancestor = PackOverrideOptions {
+            pack_id: "korean".into(),
+            pack_dir: linked_parent.join("pack-ko"),
+        };
+        assert!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&routed_via_ancestor),
+                &recipe,
+                Some(&routed_manifest),
+            )
+            .is_ok()
+        );
+
+        let leaf_ko_link = scratch.path().join("leaf-ko-link");
+        symlink(&ko_dir, &leaf_ko_link).unwrap();
+        let routed_via_leaf_dir = PackOverrideOptions {
+            pack_id: "korean".into(),
+            pack_dir: leaf_ko_link,
+        };
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&routed_via_leaf_dir),
+                &recipe,
+                Some(&routed_manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+
+        let outside_ko_rec = outside.join("ko-recognizer.onnx");
+        std::fs::write(&outside_ko_rec, &ko_rec).unwrap();
+        std::fs::remove_file(ko_dir.join("recognizer.onnx")).unwrap();
+        symlink(&outside_ko_rec, ko_dir.join("recognizer.onnx")).unwrap();
+        let routed_via_leaf_member = PackOverrideOptions {
+            pack_id: "korean".into(),
+            pack_dir: ko_dir,
+        };
+        assert_eq!(
+            verify_assets_and_packs(
+                &canonical_asset_dir,
+                None,
+                std::slice::from_ref(&routed_via_leaf_member),
+                &recipe,
+                Some(&routed_manifest),
+            )
+            .unwrap_err(),
+            WorkerError::Startup
+        );
+    }
+
+    #[test]
+    fn dispatch_cropped_lines_preserves_reading_order_keeps_unused_lazy_and_fails_on_mismatch() {
+        // Construct 5 cropped lines with non-monotonic wh_ratio (simulating a dropped crop
+        // between box 1 and box 2 so crop_slot stays dense 0..5 while bboxes are sparse).
+        let make_line = |slot: usize, w: u32, h: u32, tag: u8| CroppedLine {
+            crop_slot: slot,
+            bbox: BoundingBox::from_coords(
+                0.0,
+                (slot * 20) as f32,
+                w as f32,
+                (slot * 20 + 16) as f32,
+            ),
+            image: Arc::new(RgbImage::from_pixel(w, h, Rgb([tag, 0, 0]))),
+            wh_ratio: w as f32 / h as f32,
+        };
+        let lines = vec![
+            make_line(0, 120, 20, 10), // Base, ratio 6.0
+            make_line(1, 40, 20, 20),  // Routed(0), ratio 2.0
+            make_line(2, 60, 20, 30),  // Base, ratio 3.0 (smaller ratio than slot 0!)
+            make_line(3, 160, 20, 40), // Routed(0), ratio 8.0
+            make_line(4, 20, 20, 50),  // Base, ratio 1.0
+        ];
+        let targets = vec![
+            RouteTarget::Base,
+            RouteTarget::Routed(0),
+            RouteTarget::Base,
+            RouteTarget::Routed(0),
+            RouteTarget::Base,
+        ];
+        let mut slot1_called = false;
+        let out = dispatch_cropped_lines(&lines, &targets, 2, 2, |target, batch| {
+            if target == RouteTarget::Routed(1) {
+                slot1_called = true;
+            }
+            let prefix = match target {
+                RouteTarget::Base => "base",
+                RouteTarget::Routed(s) => {
+                    if s == 0 {
+                        "ko"
+                    } else {
+                        "unused"
+                    }
+                }
+            };
+            let texts = batch
+                .iter()
+                .map(|img| format!("{prefix}:{}", img.get_pixel(0, 0)[0]))
+                .collect();
+            let scores = vec![0.95; batch.len()];
+            Ok((texts, scores))
+        })
+        .unwrap();
+
+        assert!(
+            !slot1_called,
+            "unused routed slot must never be initialized or called"
+        );
+        let texts: Vec<&str> = out.iter().map(|(t, _)| t.as_str()).collect();
+        assert_eq!(
+            texts,
+            vec!["base:10", "ko:20", "base:30", "ko:40", "base:50"]
+        );
+
+        // Recognizer length mismatch must fail closed.
+        let mismatch = dispatch_cropped_lines(&lines, &targets, 2, 2, |_, _| {
+            Ok((vec!["only-one".into()], vec![0.9]))
+        });
+        assert_eq!(mismatch, Err(ErrorCode::InferenceFailed));
+
+        // Recognizer error must fail closed.
+        let err = dispatch_cropped_lines(&lines, &targets, 2, 2, |_, _| {
+            Err(ErrorCode::InferenceFailed)
+        });
+        assert_eq!(err, Err(ErrorCode::InferenceFailed));
+    }
+
+    #[test]
+    fn lazy_recognizer_read_rejects_toctou_tamper_size_change_and_symlink() {
+        let scratch = ScratchDir::new("lazy-toctou");
+        let model_path = scratch.path().join("recognizer.onnx");
+        let original = b"verified-lazy-korean-model-bytes";
+        let expected_sha = protocol::sha256_hex(original);
+        std::fs::write(&model_path, original).unwrap();
+
+        let loaded =
+            read_verified_lazy_model_bytes(&model_path, original.len() as u64, &expected_sha)
+                .unwrap();
+        assert_eq!(loaded, original);
+
+        // Same-size mutation after startup must fail closed.
+        let mut tampered = original.to_vec();
+        tampered[0] ^= 0x01;
+        std::fs::write(&model_path, &tampered).unwrap();
+        assert_eq!(
+            read_verified_lazy_model_bytes(&model_path, original.len() as u64, &expected_sha),
+            Err(ErrorCode::InferenceFailed)
+        );
+
+        // Size change must fail closed.
+        std::fs::write(&model_path, b"short").unwrap();
+        assert_eq!(
+            read_verified_lazy_model_bytes(&model_path, original.len() as u64, &expected_sha),
+            Err(ErrorCode::InferenceFailed)
+        );
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            let outside = scratch.path().join("outside.onnx");
+            std::fs::write(&outside, original).unwrap();
+            std::fs::remove_file(&model_path).unwrap();
+            symlink(&outside, &model_path).unwrap();
+            assert_eq!(
+                read_verified_lazy_model_bytes(&model_path, original.len() as u64, &expected_sha),
+                Err(ErrorCode::InferenceFailed)
+            );
+        }
     }
 }

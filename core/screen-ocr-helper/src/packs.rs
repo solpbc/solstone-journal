@@ -15,6 +15,14 @@ pub struct PacksManifest {
     pub packs: Vec<PackEntry>,
 }
 
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RoutingMode {
+    #[default]
+    WholeScreen,
+    LineScript,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct PackEntry {
@@ -22,6 +30,10 @@ pub struct PackEntry {
     pub unit: String,
     pub revision: String,
     pub enabled: bool,
+    #[serde(default)]
+    pub routing_mode: RoutingMode,
+    #[serde(default)]
+    pub route_scripts: Vec<String>,
     pub language_tags: Vec<String>,
     #[serde(default)]
     pub excluded_language_tags: Vec<String>,
@@ -139,6 +151,38 @@ impl PacksManifest {
                     "pack {:?} must declare at least one language_tag",
                     pack.pack_id
                 ));
+            }
+            match pack.routing_mode {
+                RoutingMode::WholeScreen => {
+                    if !pack.route_scripts.is_empty() {
+                        return Err(format!(
+                            "whole_screen pack {:?} must not declare route_scripts",
+                            pack.pack_id
+                        ));
+                    }
+                }
+                RoutingMode::LineScript => {
+                    if pack.route_scripts.is_empty() {
+                        return Err(format!(
+                            "line_script pack {:?} must declare at least one route_script",
+                            pack.pack_id
+                        ));
+                    }
+                    if !pack.route_scripts.windows(2).all(|pair| pair[0] < pair[1]) {
+                        return Err(format!(
+                            "line_script pack {:?} route_scripts must be strictly sorted and unique",
+                            pack.pack_id
+                        ));
+                    }
+                    for script in &pack.route_scripts {
+                        if !crate::classifier::is_known_script_class(script) {
+                            return Err(format!(
+                                "line_script pack {:?} declares unknown route_script {:?}",
+                                pack.pack_id, script
+                            ));
+                        }
+                    }
+                }
             }
             for tag in pack
                 .language_tags
@@ -540,5 +584,59 @@ mod tests {
         assert!(!cyrillic.matches_language_tag("sr-Latn-RS"));
         assert!(!cyrillic.matches_language_tag("uz-Latn"));
         assert!(!cyrillic.matches_language_tag("uz"));
+    }
+
+    #[test]
+    fn routing_mode_and_route_scripts_enforce_strict_invariants() {
+        let mut valid = PacksManifest::load().unwrap();
+        let ko = valid
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "korean")
+            .unwrap();
+        ko.routing_mode = RoutingMode::LineScript;
+        ko.route_scripts = vec!["ko_hangul".into()];
+        assert!(valid.validate().is_ok());
+
+        let mut whole_with_scripts = PacksManifest::load().unwrap();
+        whole_with_scripts.packs[0].route_scripts = vec!["devanagari".into()];
+        assert!(whole_with_scripts.validate().is_err());
+
+        let mut line_empty = valid.clone();
+        line_empty
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "korean")
+            .unwrap()
+            .route_scripts
+            .clear();
+        assert!(line_empty.validate().is_err());
+
+        let mut line_unsorted = valid.clone();
+        line_unsorted
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "korean")
+            .unwrap()
+            .route_scripts = vec!["ko_hangul".into(), "ja_kana".into()];
+        assert!(line_unsorted.validate().is_err());
+
+        let mut line_dup = valid.clone();
+        line_dup
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "korean")
+            .unwrap()
+            .route_scripts = vec!["ko_hangul".into(), "ko_hangul".into()];
+        assert!(line_dup.validate().is_err());
+
+        let mut line_unknown = valid;
+        line_unknown
+            .packs
+            .iter_mut()
+            .find(|p| p.pack_id == "korean")
+            .unwrap()
+            .route_scripts = vec!["klingon".into()];
+        assert!(line_unknown.validate().is_err());
     }
 }

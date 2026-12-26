@@ -14,6 +14,7 @@ pub const MAX_TEXT_BYTES: usize = 4096;
 pub const MAX_GEOMETRY_POINTS: usize = 16;
 pub const MAX_REQUEST_ID_BYTES: usize = 128;
 pub const MAX_DIAGNOSTIC_BYTES: usize = 512;
+pub const MAX_ROUTED_PACKS: usize = 16;
 const MAX_READY_BODY_BYTES: usize = 16 * 1024;
 
 pub(crate) fn dimensions_within_pixel_limit(width: u32, height: u32, max_pixels: u64) -> bool {
@@ -47,6 +48,15 @@ pub enum Header {
     },
 }
 
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReadyPackIdentity {
+    pub pack_id: String,
+    pub recognizer_sha256: String,
+    pub dictionary_sha256: String,
+    pub route_scripts: Vec<String>,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct ReadyIdentity {
@@ -56,7 +66,10 @@ pub struct ReadyIdentity {
     pub detector_sha256: String,
     pub recognizer_sha256: String,
     pub dictionary_sha256: String,
+    pub script_classifier_sha256: String,
     pub runtime_sha256: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub routed_packs: Vec<ReadyPackIdentity>,
     pub os: String,
     pub arch: String,
     pub settings: crate::recipe::Settings,
@@ -418,6 +431,7 @@ fn validate_ready_fields(identity: &ReadyIdentity) -> Result<(), ProtocolError> 
         identity.detector_sha256.as_str(),
         identity.recognizer_sha256.as_str(),
         identity.dictionary_sha256.as_str(),
+        identity.script_classifier_sha256.as_str(),
         identity.runtime_sha256.as_str(),
     ] {
         validate_digest(digest).map_err(|_| ProtocolError::ReadyIdentityMismatch)?;
@@ -425,8 +439,36 @@ fn validate_ready_fields(identity: &ReadyIdentity) -> Result<(), ProtocolError> 
     if identity.protocol_version != PROTOCOL_VERSION
         || identity.os.is_empty()
         || identity.arch.is_empty()
+        || identity.routed_packs.len() > MAX_ROUTED_PACKS
     {
         return Err(ProtocolError::ReadyIdentityMismatch);
+    }
+    let mut seen_scripts = std::collections::BTreeSet::new();
+    let mut prev_pack_id: Option<&str> = None;
+    for pack in &identity.routed_packs {
+        if pack.pack_id.is_empty() || pack.route_scripts.is_empty() {
+            return Err(ProtocolError::ReadyIdentityMismatch);
+        }
+        if let Some(prev) = prev_pack_id
+            && pack.pack_id.as_str() <= prev
+        {
+            return Err(ProtocolError::ReadyIdentityMismatch);
+        }
+        prev_pack_id = Some(pack.pack_id.as_str());
+        validate_digest(&pack.recognizer_sha256)
+            .map_err(|_| ProtocolError::ReadyIdentityMismatch)?;
+        validate_digest(&pack.dictionary_sha256)
+            .map_err(|_| ProtocolError::ReadyIdentityMismatch)?;
+        if !pack.route_scripts.windows(2).all(|pair| pair[0] < pair[1]) {
+            return Err(ProtocolError::ReadyIdentityMismatch);
+        }
+        for script in &pack.route_scripts {
+            if !crate::classifier::is_known_script_class(script)
+                || !seen_scripts.insert(script.as_str())
+            {
+                return Err(ProtocolError::ReadyIdentityMismatch);
+            }
+        }
     }
     Ok(())
 }
@@ -547,7 +589,9 @@ mod tests {
             detector_sha256: "c".repeat(64),
             recognizer_sha256: "d".repeat(64),
             dictionary_sha256: "e".repeat(64),
+            script_classifier_sha256: "1".repeat(64),
             runtime_sha256: "f".repeat(64),
+            routed_packs: Vec::new(),
             os: "linux".to_string(),
             arch: "x86_64".to_string(),
             settings: crate::recipe::Recipe::load().unwrap().settings,
@@ -559,6 +603,12 @@ mod tests {
             version: PROTOCOL_VERSION,
         };
         let ready_body = serde_json::to_vec(&identity).unwrap();
+        assert!(
+            !std::str::from_utf8(&ready_body)
+                .unwrap()
+                .contains("routed_packs"),
+            "empty routed_packs must be omitted on the wire"
+        );
         assert_eq!(
             decode_ready_identity(&ready_header, &ready_body).unwrap(),
             identity
@@ -569,6 +619,108 @@ mod tests {
         assert_eq!(
             validate_ready_identity(&identity, &other_runtime),
             Err(ProtocolError::ReadyIdentityMismatch)
+        );
+
+        let mut with_routed = identity.clone();
+        with_routed.routed_packs = vec![
+            ReadyPackIdentity {
+                pack_id: "japanese".into(),
+                recognizer_sha256: "2".repeat(64),
+                dictionary_sha256: "3".repeat(64),
+                route_scripts: vec!["ja_kana".into()],
+            },
+            ReadyPackIdentity {
+                pack_id: "korean".into(),
+                recognizer_sha256: "4".repeat(64),
+                dictionary_sha256: "5".repeat(64),
+                route_scripts: vec!["ko_hangul".into()],
+            },
+        ];
+        let routed_body = serde_json::to_vec(&with_routed).unwrap();
+        assert_eq!(
+            decode_ready_identity(&ready_header, &routed_body).unwrap(),
+            with_routed
+        );
+
+        // Unsorted pack_ids, overlapping scripts, empty script, unknown script all fail closed.
+        let mut unsorted = with_routed.clone();
+        unsorted.routed_packs.swap(0, 1);
+        assert_eq!(
+            validate_ready_identity(&unsorted, &unsorted),
+            Err(ProtocolError::ReadyIdentityMismatch)
+        );
+
+        let mut overlap = with_routed.clone();
+        overlap.routed_packs[1].route_scripts = vec!["ja_kana".into()];
+        assert_eq!(
+            validate_ready_identity(&overlap, &overlap),
+            Err(ProtocolError::ReadyIdentityMismatch)
+        );
+
+        let mut empty_script = with_routed.clone();
+        empty_script.routed_packs[0].route_scripts = vec![String::new()];
+        assert_eq!(
+            validate_ready_identity(&empty_script, &empty_script),
+            Err(ProtocolError::ReadyIdentityMismatch)
+        );
+
+        let mut bad_classifier = identity;
+        bad_classifier.script_classifier_sha256 = "not-hex".into();
+        assert_eq!(
+            validate_ready_identity(&bad_classifier, &bad_classifier),
+            Err(ProtocolError::ReadyIdentityMismatch)
+        );
+    }
+
+    #[test]
+    fn ready_identity_matches_canonical_cross_workspace_wire_json() {
+        let bundled_json = concat!(
+            r#"{"protocol_version":1,"#,
+            r#""recipe_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","#,
+            r#""helper_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","#,
+            r#""detector_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","#,
+            r#""recognizer_sha256":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","#,
+            r#""dictionary_sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","#,
+            r#""script_classifier_sha256":"1111111111111111111111111111111111111111111111111111111111111111","#,
+            r#""runtime_sha256":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","#,
+            r#""os":"linux","arch":"x86_64","#,
+            r#""settings":{"cpu_only":true,"telemetry":false,"ort_intra_threads":1,"ort_inter_threads":1,"rayon_threads":1,"image_batch_size":1,"region_batch_size":1,"detector_score_threshold":0.2,"detector_box_threshold":0.4,"detector_unclip_ratio":1.4,"detector_max_candidates":3000,"detector_limit_side_len":1920,"detector_limit_type":"max","detector_max_side_len":4096,"recognizer_score_threshold":0.0,"script_classifier_input_height":32,"script_classifier_min_width":16,"script_classifier_max_width":1024,"script_classifier_route_threshold":0.6},"#,
+            r#""limits":{"max_header_bytes":4096,"max_png_bytes":33554432,"max_decoded_pixels":40000000,"max_dictionary_bytes":1048576,"max_regions":3000,"max_response_bytes":33554432,"max_text_bytes":4096,"max_geometry_points":16,"max_request_id_bytes":128,"max_diagnostic_bytes":512}}"#
+        );
+        let header = Header::Ready {
+            version: PROTOCOL_VERSION,
+        };
+        let parsed = decode_ready_identity(&header, bundled_json.as_bytes()).unwrap();
+        assert!(parsed.routed_packs.is_empty());
+        let wire_bundled: serde_json::Value =
+            serde_json::from_slice(&serde_json::to_vec(&parsed).unwrap()).unwrap();
+        assert_eq!(
+            wire_bundled,
+            serde_json::from_str::<serde_json::Value>(bundled_json).unwrap()
+        );
+
+        let routed_json = concat!(
+            r#"{"protocol_version":1,"#,
+            r#""recipe_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","#,
+            r#""helper_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","#,
+            r#""detector_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","#,
+            r#""recognizer_sha256":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","#,
+            r#""dictionary_sha256":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","#,
+            r#""script_classifier_sha256":"1111111111111111111111111111111111111111111111111111111111111111","#,
+            r#""runtime_sha256":"ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff","#,
+            r#""routed_packs":[{"pack_id":"korean","recognizer_sha256":"2222222222222222222222222222222222222222222222222222222222222222","dictionary_sha256":"3333333333333333333333333333333333333333333333333333333333333333","route_scripts":["ko_hangul"]}],"#,
+            r#""os":"linux","arch":"x86_64","#,
+            r#""settings":{"cpu_only":true,"telemetry":false,"ort_intra_threads":1,"ort_inter_threads":1,"rayon_threads":1,"image_batch_size":1,"region_batch_size":1,"detector_score_threshold":0.2,"detector_box_threshold":0.4,"detector_unclip_ratio":1.4,"detector_max_candidates":3000,"detector_limit_side_len":1920,"detector_limit_type":"max","detector_max_side_len":4096,"recognizer_score_threshold":0.0,"script_classifier_input_height":32,"script_classifier_min_width":16,"script_classifier_max_width":1024,"script_classifier_route_threshold":0.6},"#,
+            r#""limits":{"max_header_bytes":4096,"max_png_bytes":33554432,"max_decoded_pixels":40000000,"max_dictionary_bytes":1048576,"max_regions":3000,"max_response_bytes":33554432,"max_text_bytes":4096,"max_geometry_points":16,"max_request_id_bytes":128,"max_diagnostic_bytes":512}}"#
+        );
+        let parsed_routed = decode_ready_identity(&header, routed_json.as_bytes()).unwrap();
+        assert_eq!(parsed_routed.routed_packs.len(), 1);
+        assert_eq!(parsed_routed.routed_packs[0].pack_id, "korean");
+        let wire_routed: serde_json::Value =
+            serde_json::from_slice(&serde_json::to_vec(&parsed_routed).unwrap()).unwrap();
+        assert_eq!(
+            wire_routed,
+            serde_json::from_str::<serde_json::Value>(routed_json).unwrap()
         );
     }
 
