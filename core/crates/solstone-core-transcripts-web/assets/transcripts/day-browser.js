@@ -1190,7 +1190,9 @@
       }
       const source = button('', pickSource, 'sources');
       const { name } = sourcePresentation(lane, pool());
-      source.append(glyph('filter'), element('span', 'count', entryCount(counted(pool()).length)), element('span', 'source', name));
+      const said = element('span', 'said');
+      said.append(element('span', 'count', entryCount(counted(pool()).length)), ' ', element('span', 'source', name));
+      source.append(glyph('filter'), said);
       pressed(filter, !!lane);
       // The views come first, so they stay put when the page under them widens.
       const toolbar = box('bar');

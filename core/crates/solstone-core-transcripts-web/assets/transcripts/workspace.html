@@ -4812,12 +4812,14 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 .tr-b-top .tr-b-filter[aria-pressed=true] { color: var(--orange-ink); }
 .tr-b-count { flex: none; white-space: nowrap; }
 #trBrowse .tr-b-count { color: var(--ink-soft); font-weight: 450; }
-/* One line at every width: the count gives way before the views do. */
+/* One row at every width. The views keep their room, and what is shown takes a second line after the count. */
 #trBrowse > .tr-b-bar:has(.tr-b-views) { flex-wrap: nowrap; }
 .tr-b-views { gap: 2px; flex: none; }
 #trBrowse .tr-b-sources { min-width: 0; flex: 0 1 auto; margin-inline-start: auto; padding-inline: 6px; text-align: start; justify-content: start; color: var(--ink-soft); font-size: .83rem; }
-#trBrowse .tr-b-sources .tr-b-source { font-size: inherit; color: inherit; text-overflow: ellipsis; display: block; white-space: nowrap; }
-#trBrowse .tr-b-sources .tr-b-count::after { content: ' ·'; }
+#trBrowse .tr-b-sources .tr-b-said { min-width: 0; line-height: 1.2; }
+#trBrowse .tr-b-sources .tr-b-count { white-space: normal; }
+#trBrowse .tr-b-sources .tr-b-source { font-size: inherit; color: inherit; display: -webkit-inline-box; -webkit-line-clamp: 3; max-width: 100%; max-height: 3.6em; vertical-align: bottom; }
+#trBrowse .tr-b-sources .tr-b-count::after { content: '\a0·'; }
 #trBrowse .tr-b-views button { padding-inline: 9px; border-radius: 0; color: var(--ink-soft); font-size: .86rem; }
 .tr-browsing #trBrowse .tr-b-views button[aria-pressed=true] { color: var(--orange-ink); background: transparent; box-shadow: inset 0 -3px; }
 .tr-browsing #trBrowse .tr-b-sources[aria-pressed=true] { border-radius: 0; }
