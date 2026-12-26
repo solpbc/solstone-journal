@@ -1646,6 +1646,63 @@ module.exports = async function statsContractCases(crateDir) {
     assert.ok(focusOn(p) === 'A:home', 'the rail keeps focus');
   });
 
+  // The view opened as the shell opens it where the owner was: with what `save()` said.
+  const placeOf = (p) => JSON.parse(JSON.stringify(p.window.SolViews.current().ctx.kept.save())).state;
+  const reopen = async (p, state, address) => {
+    p.leave();
+    p.window.solPlaces = { arriving: () => state, drew() {} };
+    await p.arrive(address);
+    delete p.window.solPlaces;
+  };
+  const sorted = (p, table) => p.qa(`[data-token-table="${table}"]`).map((button) => button.closest('th').getAttribute('aria-sort')).join(' ');
+
+  await test('what was open and how the tables were sorted is there again, and coming back asks for nothing to be done', async () => {
+    const p = await boot(env, `/app/stats/?tokens=${YESTERDAY}#tokens`);
+    p.q('.backlog-list').open = true;
+    p.press(p.q('[data-token-table="models"][data-token-key="requests"]'));
+    p.press(p.q('[data-token-table="models"][data-token-key="requests"]'));
+    const [models, providers, rows] = [sorted(p, 'models'), sorted(p, 'providers'), p.byId('tokenModels').textContent];
+    assert.ok(models.includes('ascending'));
+    await reopen(p, placeOf(p), `/app/stats/?tokens=${YESTERDAY}#tokens`);
+    assert.deepStrictEqual([sorted(p, 'models'), sorted(p, 'providers'), p.byId('tokenModels').textContent], [models, providers, rows]);
+    assert.strictEqual(p.q('.backlog-list').open, true);
+    assert.strictEqual(p.writes().length, 0);
+    // From here on it is as the owner has it now.
+    p.q('.backlog-list').open = false;
+    p.holds.push(isStats);
+    p.press(p.find('button', 'refresh'));
+    await settle();
+    answerHeld(p, isStats, statsAnswer({ totals: { total_transcript_duration: 9, total_percept_duration: 9, day_bytes: 9, transcript_sessions: 9, pending_segments: 1, segments_pending_think: 0 } }));
+    await settle();
+    assert.strictEqual(p.q('.backlog-list').open, false, 'a redraw does not open it again');
+    assert.deepStrictEqual(placeOf(p).open, []);
+  });
+
+  await test('left again before its statistics came, it still knows what was open', async () => {
+    const p = await boot(env);
+    p.q('.backlog-list').open = true;
+    const place = placeOf(p);
+    p.holds.push(isStats);
+    await reopen(p, place);
+    assert.deepStrictEqual(placeOf(p), place);
+    answerHeld(p, isStats, statsAnswer());
+    await settle();
+    assert.strictEqual(p.q('.backlog-list').open, true);
+  });
+
+  await test('what leads out of the statistics is named, so the same one takes focus again', async () => {
+    const p = await boot(env);
+    for (const [control, row, part] of [
+      ['a.backlog-row-link', 'backlog:20261110', 'day'],
+      ['[data-backlog-day="20261111"][data-backlog-flavor="process-now"]', 'backlog:20261111', 'process-now'],
+      [`[data-tokens-day="${YESTERDAY}"]`, 'tokens', `day:${YESTERDAY}`],
+      ['[data-token-table="models"][data-token-key="model"]', 'tokens', 'sort:models:model'],
+    ]) {
+      const node = p.q(control);
+      assert.deepStrictEqual([node.closest('[data-place]').getAttribute('data-place'), node.getAttribute('data-place-part')], [row, part], control);
+    }
+  });
+
   await test('progress bar caps at 99% while pending remain, next-day disables on today, and unchanged refresh confirms check', async () => {
     const nearComplete = statsAnswer();
     nearComplete.stats.totals.transcript_sessions = 147154;

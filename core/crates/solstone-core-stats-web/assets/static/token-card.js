@@ -14,9 +14,9 @@
 
   const OWN_PATH = '/app/stats/';
 
-  function mount(ctx, root) {
+  function mount(ctx, root, kept = null) {
   const card = root.querySelector('.token-card');
-  if (!card) return { rollup() {} };
+  if (!card) return { rollup() {}, sorted() {} };
 
   const rollup = root.querySelector('#tokenRollup');
   const rollupAxis = root.querySelector('#tokenRollupAxis');
@@ -416,6 +416,7 @@
       button.type = 'button';
       button.className = 'token-rollup__bar';
       button.dataset.tokensDay = day;
+      button.dataset.placePart = `day:${day}`;
       button.setAttribute('aria-label', renderCount('journal.window.stats.tokens.rollup.count', totals[day], [['day', String(dayLabel(day))]]));
       button.setAttribute('aria-pressed', String(day === selected));
       // The bar element itself stays full-height (a 44px+ hit target); only
@@ -499,7 +500,14 @@
     return body && body.closest('.token-table-scroll');
   }
 
+  function showSort(name) {
+    root.querySelectorAll(`[data-token-table="${name}"]`).forEach(other => {
+      other.closest('th').setAttribute('aria-sort', other.dataset.tokenKey === sorts[name].key ? sorts[name].direction : 'none');
+    });
+  }
+
   root.querySelectorAll('.token-sort').forEach(button => {
+    button.dataset.placePart = `sort:${button.dataset.tokenTable}:${button.dataset.tokenKey}`;
     button.addEventListener('click', () => {
       const name = button.dataset.tokenTable;
       const key = button.dataset.tokenKey;
@@ -510,11 +518,16 @@
         key,
         direction: prior.key === key && prior.direction === first ? flipped : first
       };
-      root.querySelectorAll(`[data-token-table="${name}"]`).forEach(other => {
-        other.closest('th').setAttribute('aria-sort', other === button ? sorts[name].direction : 'none');
-      });
+      showSort(name);
       renderTable(name);
     });
+  });
+
+  // The tables in the order the owner left them in.
+  Object.keys(sorts).forEach(name => {
+    if (!kept?.[name]) return;
+    sorts[name] = kept[name];
+    showSort(name);
   });
 
   rollup.addEventListener('scroll', nameBarsInView, { passive: true });
@@ -558,7 +571,7 @@
     select(validDay(day) ? day : today(), { focus: true });
   });
 
-  return { rollup: rollupFromStats };
+  return { rollup: rollupFromStats, sorted: () => sorts };
   }
 
   global.StatsTokenCard = { mount };

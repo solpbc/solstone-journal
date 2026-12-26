@@ -1226,13 +1226,13 @@
   </div>
 
   <div id="mainContent" style="display: none;">
-    <div id="statsGridBlock">
+    <div id="statsGridBlock" data-place="totals">
       <p class="stats-grid-scope">{{journal.window.stats.visible.text.since.your.journal.began}}</p>
       <div id="statsGrid" class="stats-grid"></div>
     </div>
-    <div id="progressSection" class="progress-section"></div>
+    <div id="progressSection" class="progress-section" data-place="progress"></div>
 
-    <section class="chart-section token-card" id="tokens" data-token-card-state="loading" aria-labelledby="tokenActivityHeading">
+    <section class="chart-section token-card" id="tokens" data-place="tokens" data-token-card-state="loading" aria-labelledby="tokenActivityHeading">
       <h2 id="tokenActivityHeading">{{journal.window.stats.section.heading.token.activity.last.days}}</h2>
       <p class="token-source-note">{{journal.window.stats.visible.text.the.chart.shows.the.daily.summary}}</p>
       <div id="statsDateNav" aria-label="{{journal.window.stats.accessible.name.selected.token.day}}"></div>
@@ -1272,18 +1272,18 @@
       </section>
     </section>
 
-    <div class="chart-section">
+    <div class="chart-section" data-place="hours">
       <h2>{{journal.window.stats.section.heading.audio.and.screen.hours.in.your}}</h2>
       <div class="chart" id="audioChart"></div>
     </div>
 
-    <div class="chart-section" id="heatmapSection">
+    <div class="chart-section" id="heatmapSection" data-place="heatmap">
       <h2>{{journal.window.stats.section.heading.activity.heatmap.since.your.journal.began}}</h2>
       <p class="heatmap-narrow-note" id="heatmapNarrowNote"></p>
       <div id="heatmap"></div>
     </div>
 
-    <section class="chart-pair">
+    <section class="chart-pair" data-place="last-days">
       <p class="chart-pair-lede">{{journal.window.stats.visible.text.the.last.days.split.two.ways}}</p>
 
       <div class="chart-section">

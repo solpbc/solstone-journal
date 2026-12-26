@@ -783,7 +783,7 @@
       mainChildren.push(el('span', {className: 'backlog-row-reason'}, [topReason]));
     }
     const children = [
-      el('a', {className: 'backlog-row-link', href: dayHref(day)}, [
+      el('a', {className: 'backlog-row-link', href: dayHref(day), 'data-place-part': 'day'}, [
         el('div', {className: 'backlog-row-main'}, mainChildren),
         depth > 0 ? el('span', {className: 'backlog-depth'}, [renderCount('journal.window.stats.backlog.remaining.count', depth)]) : null
       ])
@@ -800,8 +800,8 @@
 
     // The view's one click handler takes these presses (mountStats); each
     // button names its day and what it asks for.
-    const processButton = el('button', {type: 'button', className: 'backlog-action', 'data-backlog-day': day.day, 'data-backlog-flavor': 'process-now'}, [C.ACTION_PROCESS_NOW]);
-    const redoButton = el('button', {type: 'button', className: 'backlog-action', 'data-backlog-day': day.day, 'data-backlog-flavor': 'from-scratch'}, [C.ACTION_REDO_SCRATCH]);
+    const processButton = el('button', {type: 'button', className: 'backlog-action', 'data-backlog-day': day.day, 'data-backlog-flavor': 'process-now', 'data-place-part': 'process-now'}, [C.ACTION_PROCESS_NOW]);
+    const redoButton = el('button', {type: 'button', className: 'backlog-action', 'data-backlog-day': day.day, 'data-backlog-flavor': 'from-scratch', 'data-place-part': 'from-scratch'}, [C.ACTION_REDO_SCRATCH]);
     const statusEl = el('span', {className: 'backlog-action-status', 'data-backlog-status': day.day});
     children.push(
       el('div', {className: 'backlog-row-actions'}, [
@@ -812,7 +812,7 @@
     );
     children.push(el('p', {className: 'backlog-action-contrast'}, [C.ACTION_CONTRAST]));
 
-    return el('div', {className: 'backlog-row', 'data-backlog-row': day.day}, children);
+    return el('div', {className: 'backlog-row', 'data-backlog-row': day.day, 'data-place': `backlog:${day.day}`}, children);
   }
 
   function stuckBucket(bl, C) {
@@ -915,6 +915,7 @@
         ]);
         const link = el('a', {
           className: 'backlog-verdict-day',
+          'data-place-part': 'oldest-day',
           href: `/app/memories/${encodeURIComponent(oldestDay)}`
         }, [text]);
         heroChildren.push(el('p', {className: 'backlog-hero-line backlog-unfinished-line'}, [link]));
@@ -1218,7 +1219,7 @@
     freshnessText.className = 'stats-freshness-text';
     // Drawn into the freshness line by the first answer that has one, as the
     // page always has: not while it loads or when the read fails first.
-    const refreshButton = el('button', {type: 'button', className: 'stats-refresh', 'data-stats-action': 'refresh'}, [window.JournalI18n.render('journal.window.stats.refresh')]);
+    const refreshButton = el('button', {type: 'button', className: 'stats-refresh', 'data-stats-action': 'refresh', 'data-place-part': 'refresh'}, [window.JournalI18n.render('journal.window.stats.refresh')]);
     const refreshStatus = el('span', {className: 'stats-freshness-status', role: 'status', 'aria-live': 'polite'});
     freshnessEl.replaceChildren(freshnessText);
 
@@ -1239,8 +1240,15 @@
 
     // The store ends the card's reads with the view.
     const card = window.StatsTokenCard
-      ? window.StatsTokenCard.mount(ctx, root)
-      : { rollup() {} };
+      ? window.StatsTokenCard.mount(ctx, root, ctx.place?.sorts)
+      : { rollup() {}, sorted() {} };
+
+    // What the owner has open, by what it is, so that a redraw and a visit back here
+    // open the same again.
+    let folds = ctx.place?.open || [];
+    const openFolds = () => Array.from(root.querySelectorAll('.backlog-list[open], [data-backlog-row] details[open]'))
+      .map(node => node.classList.contains('backlog-list') ? '.backlog-list' : `[data-backlog-row="${node.closest('[data-backlog-row]').dataset.backlogRow}"] details`);
+    ctx.keep({ save: () => ({ state: { sorts: card.sorted(), open: drawn === null ? folds : openFolds() } }) });
 
     function ready(state) {
       if (reported) return;
@@ -1387,11 +1395,10 @@
       const held = controlKey(active, root);
       const wasInside = root.contains(active);
       // A disclosure the owner opened stays open through the redraw.
-      const open = Array.from(root.querySelectorAll('.backlog-list[open], [data-backlog-row] details[open]'))
-        .map(node => node.classList.contains('backlog-list') ? '.backlog-list' : `[data-backlog-row="${node.closest('[data-backlog-row]').dataset.backlogRow}"] details`);
+      if (drawn !== null) folds = openFolds();
       render(data, hooks);
       drawn = key;
-      open.forEach(selector => {
+      folds.forEach(selector => {
         const node = root.querySelector(selector);
         if (node) node.open = true;
       });
