@@ -7036,6 +7036,73 @@ test('an hour beside the list is brought into view when the keyboard reaches it,
   }
 });
 
+test('the row the keyboard is on stays whole in the list as the rows are filled in', async () => {
+  // How it stands in a list from 100 to 220 before the words arrive, and whether the keyboard put focus there.
+  for (const [what, top, bottom, byKey, stays] of [
+    ['whole', 150, 210, true, true],
+    ['cut at the end, by the owner scrolling on', 190, 250, true, false],
+    ['cut at the start', 80, 140, true, false],
+    ['pressed', 150, 210, false, false],
+  ]) {
+    let answer;
+    const live = { segments: [recordingAt('091000_300', '09:10', '09:15'), recordingAt('094000_300', '09:40', '09:45')] };
+    const env = await memoriesOf(live, '?view=list&from=540', {
+      visibleTiles: true,
+      previewAnswer: (picks) => new Promise((done) => {
+        answer = () => done(picks.map(([stream, key]) => ({ stream, key, lines: [{ text: 'words ' + key }] })));
+      }),
+    });
+    for (let i = 0; i < 100 && !answer; i++) await new Promise((r) => setTimeout(r, 10));
+    const list = env.doc.querySelector('.tr-b-scroll');
+    const row = memoryRows(env)[1];
+    list.clientHeight = 120;
+    list.getBoundingClientRect = () => ({ top: 100, bottom: 220 });
+    row.getBoundingClientRect = () => ({ top, bottom });
+    const matches = row.matches;
+    row.matches = function (selector) { return (byKey || !selector.includes(':focus-visible')) && matches.call(this, selector); };
+    row.focus();
+    const brought = [];
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (how) { brought.push([this === row, this.textContent.includes('words 094000_300'), how.block]); };
+    try {
+      answer();
+      for (let i = 0; i < 100 && !row.textContent.includes('words'); i++) await new Promise((r) => setTimeout(r, 10));
+      await settle();
+    } finally {
+      Element.prototype.scrollIntoView = scrollIntoView;
+    }
+    assert.ok(row.textContent.includes('words 094000_300'), 'control: the row was filled in');
+    assert.deepStrictEqual(brought, stays ? [[true, true, 'nearest']] : [], what);
+  }
+});
+
+test('a row the keyboard reaches is brought into view, and a redraw that gives focus back moves nothing', async () => {
+  const live = { segments: [recordingAt('091000_300', '09:10', '09:15'), recordingAt('094000_300', '09:40', '09:45')] };
+  const env = await memoriesOf(live, '?view=list&from=540', { journalClock: clockAt() });
+  const brought = [];
+  const { focus, scrollIntoView } = Element.prototype;
+  Element.prototype.focus = function (how) {
+    focus.call(this, how);
+    this.dispatchEvent({ type: 'focusin', bubbles: true });
+  };
+  Element.prototype.scrollIntoView = function (how) { brought.push([this.dataset.row, how.block]); };
+  try {
+    const row = memoryRows(env)[1];
+    const id = row.dataset.row;
+    row.focus();
+    assert.deepStrictEqual(brought, [[id, 'nearest']]);
+    live.segments.push(recordingAt('095000_300', '09:50', '09:55'));
+    await env.tick();
+    assert.notStrictEqual(memoryRows(env)[1], row, 'control: the list was drawn again');
+    assert.strictEqual(env.doc.activeElement, memoryRows(env)[1]);
+    assert.strictEqual(brought.length, 1);
+    memoryRows(env)[0].focus();
+    assert.strictEqual(brought.length, 2, 'the next one the keyboard reaches is brought into view again');
+  } finally {
+    Object.assign(Element.prototype, { focus, scrollIntoView });
+  }
+});
+
 test('a surviving audio recording drops the previously visible photo and its pending read', async () => {
   const live = { segments: [{ stream: 'photos', key: '114500_300', start: '11:45', end: '11:50',
     types: ['audio', 'image'], visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/test' } }] };

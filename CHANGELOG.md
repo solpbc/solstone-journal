@@ -67,6 +67,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on a phone, save and cancel now stay in sight while you edit an experience. before, the bottom bar covered them until you scrolled to the end.
 - on the memories view in a short window, such as on a phone held sideways, swiping past the end of the list or the hours now scrolls the page down to the "same time all week" button. before, you had to swipe somewhere else on the page to reach it.
 - on the memories view in Firefox, moving through the hours beside the list with the keyboard now always keeps the hour you're on fully in view. before, it could be partly cut off.
+- on the memories view, the entry you reach in the list with the keyboard now stays fully in view while the previews load. before, it could be partly cut off or slip out of view.
+- on the memories view with large text, the small pictures above the list are now wider, so a time like "10:00 AM" fits. before, it could be cut to "10:00".
 - on the items view, a link to an item now opens it however far down the list it is. if the item is gone, the view says so. before, if it wasn't one of the newest, another item could open in its place.
 - on the imports view, if you left while a file was still being added, the message about it was empty. now it says the upload was interrupted, and to check your import history before you try again.
 - on the imports view, if you tried to choose a file for Apple Health or Strava as soon as the steps opened, nothing happened. now you can choose one right away.

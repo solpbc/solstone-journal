@@ -4915,7 +4915,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 .tr-browsing .tr-entry-photo #trMomentBar { flex: 0 0 100%; min-width: 0; order: 0; margin: 0; padding-block: 2px; }
 .tr-browsing .tr-entry-photo .tr-b-film:has(button:focus-visible) { outline: 2px solid var(--orange-ink); }
 .tr-browsing .tr-entry-photo .tr-b-film button:focus-visible { box-shadow: inset 0 0 0 3px var(--ink); }
-.tr-browsing .tr-entry-photo .tr-b-film button.tr-b-thumb { flex: none; width: 86px; }
+.tr-browsing .tr-entry-photo .tr-b-film button.tr-b-thumb { flex: none; width: max(86px, 5.375rem); }
 .tr-browsing .tr-b-film button[aria-current]::after, #trBrowse .tr-b-thumb[aria-current]::after {
   content: ''; position: absolute; inset: 0; border: 3px solid var(--orange-ink); border-radius: inherit; box-shadow: inset 0 0 0 1px var(--paper);
 }
@@ -5006,14 +5006,16 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
 .tr-b-coverage:focus-within .tr-b-marks { outline: 2px solid var(--orange-ink); }
 .tr-b-tip { position: absolute; background: var(--ink); color: var(--paper); top: 6px; padding: 6px 9px; border-radius: 6px; pointer-events: none; }
 .tr-b-strip { display: flex; flex: none; overflow-x: auto; gap: 5px; padding: 3px 8px; position: relative; }
-.tr-b-scroll { scrollbar-gutter: stable; flex: 1 0 120px; overflow: auto; min-height: 0; overscroll-behavior-x: contain; }
+/* Never lower than a row, with large type too. */
+.tr-b-scroll { scrollbar-gutter: stable; flex: 1 0 max(120px, 7rem); overflow: auto; min-height: 0; overscroll-behavior-x: contain; }
 .tr-b-media, .tr-b-hint { display: grid; position: relative; place-items: center; overflow: hidden; border-radius: 5px; }
 .tr-b-glyph { color: var(--tr-lit,var(--tr-tone,currentColor)); display: inline-flex; flex: none; }
 .tr-b-glyph svg { width: 18px; height: 18px; stroke-width: 1.75; }
 .tr-b-arrow .tr-b-glyph { display: flex; justify-content: center; }
 .tr-b-row > .tr-b-glyph { color: var(--ink-soft); }
 .tr-b-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-:is(#trBrowse,.tr-b-film) button.tr-b-thumb { position: relative; min-width: 84px; height: 62px; overflow: hidden; background: var(--panel); padding: 0; }
+/* As wide as its time, with large type too. */
+:is(#trBrowse,.tr-b-film) button.tr-b-thumb { position: relative; min-width: max(84px, 5.25rem); height: 62px; overflow: hidden; background: var(--panel); padding: 0; }
 .tr-b-thumb .tr-b-media { height: 100%; }
 .tr-b-thumb time { position: absolute; inset-inline-start: 3px; bottom: 3px; color: white; background: #171410df; border-radius: 4px; padding: 1px 5px; font-size: .8rem; }
 :is(#trBrowse,.tr-b-film) .tr-b-thumb[aria-current] { outline: 3px solid var(--orange-ink); outline-offset: -3px; }

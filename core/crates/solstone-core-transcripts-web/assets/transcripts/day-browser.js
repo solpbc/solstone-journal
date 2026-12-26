@@ -130,6 +130,11 @@
     if (header) nav.append(header);
     top?.append(filter);
     root.parentElement.append(overview);
+    // The same for a row of the list. A redraw that gives focus back moves nothing.
+    let givingBack = false;
+    root.addEventListener('focusin', event => {
+      if (!givingBack && event.target.closest('.tr-b-scroll') && event.target.matches('[data-row]:focus-visible')) event.target.scrollIntoView({ block: 'nearest' });
+    });
     const { clock, clockLabel, shortClock, identity, minutes } = host;
     const dialog = element('dialog', 'dialog');
     wrap.append(dialog);
@@ -856,7 +861,9 @@
               if (result.has(r.id)) preview.set(r.id, result.get(r.id));
               else failures.add(r.id);
             }
+            const whole = wholeRow();
             for (const { r, paint } of slots.values()) if (request.includes(r)) paint();
+            whole?.scrollIntoView({ block: 'nearest' });
             lineControls();
           }
         } catch (err) {
@@ -1134,9 +1141,22 @@
       return () => {
         const same = (name || label) && Array.from(root.querySelectorAll(name ? '.' + name : 'button')).find(b => b.dataset.row === row
           && b.dataset.hour === hour && b.getAttribute('href') === href && (row || b.getAttribute('aria-label') === label));
-        if (same && !same.disabled) same.focus({ preventScroll: true });
-        else focusFirst('.tr-b-picks', '.tr-b-time');
+        if (same && !same.disabled) {
+          givingBack = true;
+          same.focus({ preventScroll: true });
+          givingBack = false;
+        } else focusFirst('.tr-b-picks', '.tr-b-time');
       };
+    }
+    // The row the keyboard is on, if all of it can be seen in the list. Rows get
+    // taller as their words arrive, and it is to stay whole.
+    function wholeRow() {
+      const list = root.querySelector('.tr-b-scroll');
+      const row = document.activeElement;
+      if (!list?.contains(row) || !row.matches('[data-row]:focus-visible')) return null;
+      const at = row.getBoundingClientRect();
+      const { top } = list.getBoundingClientRect();
+      return at.top >= top - 1 && at.bottom <= top + list.clientHeight + 1 ? row : null;
     }
     // What the owner is looking at stays where it is when rows come or go above
     // it: the first row in view that is still listed keeps its place.
