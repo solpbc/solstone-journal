@@ -1277,19 +1277,10 @@ fn append_connection_prefilter_for_query(
         clause.push_str(" AND (chunks.path GLOB '*/transaction_summary.md' OR solstone_indexed_permission(chunks.path,cc.category) IS NOT 'transactions')");
     }
     let mut params = categories;
-    match boundary.scope() {
-        ConnectionScope::WholeJournal => {}
-        ConnectionScope::ChosenFacets { ids } => {
-            let placeholders = category_placeholders(ids.len());
-            clause.push_str(" AND ((cc.basis='facet_owned' AND EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=chunks.path AND cf.facet_id IN (");
-            clause.push_str(&placeholders);
-            clause.push_str("))) OR (cc.basis='segment_assigned' AND EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=chunks.path) AND NOT EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=chunks.path AND cf.facet_id NOT IN (");
-            clause.push_str(&placeholders);
-            clause.push_str("))))");
-            for _ in 0..2 {
-                params.extend(ids.iter().cloned());
-            }
-        }
+    append_facet_scope(boundary, &mut clause, &mut params);
+    if boundary.facet_filter().is_some() {
+        // A stale assignment must not suppress relaxation or earn a body hint.
+        clause.push_str(" AND solstone_live_scope(chunks.path,chunks.stream)");
     }
     clause.push(')');
     push_keyed(plan, &format!(" AND {clause}"), &params);
@@ -1327,16 +1318,41 @@ fn append_connection_prefilter_for_query(
         .categories()
         .contains(&AdmittedCategory::Transactions)
     {
-        if matches!(boundary.scope(), ConnectionScope::ChosenFacets { .. }) {
+        if boundary.checks_transaction_scope() {
             // The cached assignment can outlive the source's facet file.
             // Reject it before a row can affect counts or the recall ladder.
             push_keyed(
                 plan,
-                " AND (NOT solstone_is_transaction(chunks.path) OR solstone_transaction_scope(chunks.path,chunks.stream))",
+                " AND (NOT solstone_is_transaction(chunks.path) OR solstone_live_scope(chunks.path,chunks.stream))",
                 &[],
             );
         }
         append_transaction_filter(plan, query, words);
+    }
+}
+
+// Both the ranked query and the withheld-body probe use cc for the
+// classification. Apply the grant and selection before counting or relaxing.
+fn append_facet_scope(
+    boundary: &ConnectionBoundary,
+    clause: &mut String,
+    params: &mut Vec<String>,
+) {
+    if let ConnectionScope::ChosenFacets { ids } = boundary.scope() {
+        let placeholders = category_placeholders(ids.len());
+        clause.push_str(" AND ((cc.basis='facet_owned' AND EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=cc.path AND cf.facet_id IN (");
+        clause.push_str(&placeholders);
+        clause.push_str("))) OR (cc.basis='segment_assigned' AND EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=cc.path) AND NOT EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=cc.path AND cf.facet_id NOT IN (");
+        clause.push_str(&placeholders);
+        clause.push_str("))))");
+        for _ in 0..2 {
+            params.extend(ids.iter().cloned());
+        }
+    }
+
+    if let Some(facet) = boundary.facet_filter() {
+        clause.push_str(" AND cc.basis IN ('facet_owned','segment_assigned') AND EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=cc.path AND cf.facet_id=?)");
+        params.push(facet.to_owned());
     }
 }
 
@@ -2421,19 +2437,28 @@ fn open_index_reader(
         .map_err(|error| classify_sql_error(path.clone(), error))?;
     let mut connection = QueryConnection::new(connection, path)?;
     if let QueryBoundary::Connection(grant) = boundary
-        && matches!(grant.scope(), ConnectionScope::ChosenFacets { .. })
-        && grant.categories().contains(&AdmittedCategory::Transactions)
+        && (grant.facet_filter().is_some() || grant.checks_transaction_scope())
     {
         use solstone_core_indexer_store::classification::{FacetDeclarationSet, classify_source};
         let root = journal.to_path_buf();
         let grant = grant.clone();
         // Resolve facet names once for this request. Read the assignment
         // for the segment itself on each admission, including direct reads.
-        let declarations = std::cell::OnceCell::new();
+        let declarations = if grant.facet_filter().is_some() {
+            let live = FacetDeclarationSet::from_journal(journal).map_err(|error| {
+                IndexAccessError::Unreadable {
+                    path: journal.join("facets"),
+                    detail: error.to_string(),
+                }
+            })?;
+            std::cell::OnceCell::from(Some(live))
+        } else {
+            std::cell::OnceCell::new()
+        };
         connection
             .connection
             .create_scalar_function(
-                "solstone_transaction_scope",
+                "solstone_live_scope",
                 2,
                 FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DIRECTONLY,
                 move |ctx| {
@@ -4343,17 +4368,7 @@ impl QueryConnection {
     ) -> Result<Vec<String>, IndexAccessError> {
         let mut scope_clause = String::new();
         let mut scope_params: Vec<String> = Vec::new();
-        if let ConnectionScope::ChosenFacets { ids } = boundary.scope() {
-            let placeholders = category_placeholders(ids.len());
-            scope_clause.push_str(" AND ((cc.basis='facet_owned' AND EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=cc.path AND cf.facet_id IN (");
-            scope_clause.push_str(&placeholders);
-            scope_clause.push_str("))) OR (cc.basis='segment_assigned' AND EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=cc.path) AND NOT EXISTS (SELECT 1 FROM chunk_classification_facets cf WHERE cf.path=cc.path AND cf.facet_id NOT IN (");
-            scope_clause.push_str(&placeholders);
-            scope_clause.push_str("))))");
-            for _ in 0..2 {
-                scope_params.extend(ids.iter().cloned());
-            }
-        }
+        append_facet_scope(boundary, &mut scope_clause, &mut scope_params);
 
         let query_paths = |where_extra: &str| -> Result<Vec<String>, IndexAccessError> {
             let sql = format!(

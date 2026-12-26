@@ -3158,6 +3158,36 @@ fn found_douro(root: &Path, arguments: Value) -> (bool, Value) {
 }
 
 #[test]
+fn facet_filter_applies_to_withheld_body_searches() {
+    let journal = journal();
+    let root = journal.path();
+    window(root, DAY, "063000_300", &[workout()], Some("health"));
+    let facets = root
+        .join("chronicle")
+        .join(DAY)
+        .join(STREAM)
+        .join("063000_300")
+        .join("talents/facets.json");
+    fs::write(&facets, r#"[{"facet":"health"},{"facet":"work"}]"#).unwrap();
+    index(root);
+    grant_kinds(root, &["transcripts", "facets"], ReadScope::WholeJournal);
+    for (assignments, work_matches) in [
+        (r#"[{"facet":"health"},{"facet":"work"}]"#, true),
+        (r#"[{"facet":"health"}]"#, false),
+    ] {
+        fs::write(&facets, assignments).unwrap();
+        for mut args in [json!({"query":"Douro"}), json!({"day":DAY})] {
+            args["facet"] = json!(HEALTH);
+            let health = call(root, "search", args.clone());
+            assert_eq!(health["body_note"], BODY_WORDS, "{health}");
+            args["facet"] = json!(WORK);
+            let work = call(root, "search", args);
+            assert_eq!(work.get("body_note").is_some(), work_matches, "{work}");
+        }
+    }
+}
+
+#[test]
 fn a_connection_approved_before_body_reads_none_of_it_and_is_told_why() {
     let journal = journal();
     let root = journal.path();

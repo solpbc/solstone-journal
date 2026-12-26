@@ -46,6 +46,7 @@ pub struct ConnectionBoundary {
     categories: BTreeSet<AdmittedCategory>,
     kind_filter: Option<BTreeSet<AdmittedCategory>>,
     scope: ConnectionScope,
+    facet_filter: Option<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -74,6 +75,7 @@ impl ConnectionBoundary {
         Ok(Self {
             categories,
             kind_filter: None,
+            facet_filter: None,
             scope,
         })
     }
@@ -104,6 +106,22 @@ impl ConnectionBoundary {
 
     pub fn scope(&self) -> &ConnectionScope {
         &self.scope
+    }
+
+    /// Select one facet without changing the connection's grant.
+    pub fn with_facet_filter(mut self, facet: Option<&str>) -> Self {
+        self.facet_filter = facet.map(str::to_owned);
+        self
+    }
+
+    pub fn facet_filter(&self) -> Option<&str> {
+        self.facet_filter.as_deref()
+    }
+
+    pub(crate) fn checks_transaction_scope(&self) -> bool {
+        self.facet_filter.is_none()
+            && matches!(self.scope, ConnectionScope::ChosenFacets { .. })
+            && self.categories.contains(&AdmittedCategory::Transactions)
     }
 
     pub fn allows_topic(
@@ -169,6 +187,14 @@ impl ConnectionBoundary {
     /// kinds are decided independently of the index.
     pub fn allows_scope(&self, classification: &ChunkClassification) -> bool {
         if !classification.eligible || classification.unclassified {
+            return false;
+        }
+        if let Some(facet) = self.facet_filter()
+            && (!matches!(
+                classification.basis,
+                Some("facet_owned" | "segment_assigned")
+            ) || !classification.facet_ids.iter().any(|id| id == facet))
+        {
             return false;
         }
         match &self.scope {

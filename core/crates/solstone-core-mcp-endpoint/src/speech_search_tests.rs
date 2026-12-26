@@ -2484,6 +2484,140 @@ fn home_search_and_fetch_require_current_explicit_whole_journal_permission() {
 }
 
 #[test]
+fn facet_filter_matches_either_assignment_only_inside_the_grant() {
+    let journal = fixture("recording-facets-");
+    let root = journal.path();
+    let dir = segment_dir(root, "20250220", "talk", "120000_300");
+    let facets = dir.join("talents/facets.json");
+    fs::write(&facets, r#"[{"facet":"alpha"},{"facet":"beta"}]"#).unwrap();
+    fs::write(dir.join("talents/audio.md"), "lighthouse").unwrap();
+    fs::write(
+        dir.join("audio.jsonl"),
+        r#"{"start":"12:00:01","text":"lighthouse"}"#,
+    )
+    .unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let search =
+        |facet: &str| probe(root, "search", json!({"query":"lighthouse","facet":facet})).unwrap();
+    let listed = || {
+        probe(root, "list_transcripts", json!({"facet":FACET_A})).unwrap()["transcripts"]
+            .as_array()
+            .unwrap()
+            .len()
+    };
+    let both = ReadScope::Facets {
+        ids: vec![FACET_A.into(), FACET_B.into()],
+    };
+    for scope in [ReadScope::WholeJournal, both] {
+        let limited = matches!(scope, ReadScope::Facets { .. });
+        grant(root, &["transcripts", "facets"], scope);
+        for facet in [FACET_A, FACET_B] {
+            let found = search(facet);
+            assert_eq!(found["returned"], 1, "{found}");
+            assert_eq!(found["results"][0]["facets"], json!([facet]));
+            assert_eq!(found["coverage"]["outside_facets"].is_string(), limited);
+            let count = probe(
+                root,
+                "search",
+                json!({"query":"lighthouse","facet":facet,"summary":true}),
+            )
+            .unwrap();
+            assert_eq!(count["total_matches"], 1, "{count}");
+            assert_eq!(count["coverage"]["outside_facets"].is_string(), limited);
+        }
+        assert_eq!(listed(), 1);
+    }
+    grant(
+        root,
+        &["transcripts"],
+        ReadScope::Facets {
+            ids: vec![FACET_A.into()],
+        },
+    );
+    assert_eq!(search(FACET_A)["returned"], 0);
+    assert_eq!(listed(), 0);
+    assert!(
+        probe(
+            root,
+            "search",
+            json!({"query":"lighthouse","facet":FACET_B})
+        )
+        .is_err()
+    );
+    fs::write(&facets, r#"[{"facet":"alpha"}]"#).unwrap();
+    assert_eq!(listed(), 1);
+    solstone_core_indexer_store::db::reset_index(root).unwrap();
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    let single = search(FACET_A);
+    assert_eq!(single["returned"], 1, "{single}");
+    assert!(single["results"][0].get("facets").is_none());
+
+    grant(root, &["transcripts"], ReadScope::WholeJournal);
+    for changed in [
+        r#"[{"facet":"beta"}]"#,
+        r#"[{"facet":"alpha"},{"facet":"gone"}]"#,
+        "[]",
+    ] {
+        fs::write(&facets, changed).unwrap();
+        assert_eq!(search(FACET_A)["returned"], 0, "{changed}");
+        assert_eq!(listed(), 0);
+    }
+    fs::write(&facets, r#"[{"facet":"alpha"}]"#).unwrap();
+    assert_eq!(search(FACET_A)["returned"], 1);
+    fs::rename(root.join("facets"), root.join("saved-facets")).unwrap();
+    fs::write(root.join("facets"), "not a directory").unwrap();
+    assert!(
+        probe(
+            root,
+            "search",
+            json!({"query":"lighthouse","facet":FACET_A,"summary":true})
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn facet_filter_precedes_relaxation_and_binds_the_cursor() {
+    let journal = fixture("recording-pages-");
+    let root = journal.path();
+    for (day, text) in [
+        ("20250220", "saffron"),
+        ("20250221", "saffron"),
+        ("20250222", "saffron vanilla"),
+    ] {
+        let dir = segment_dir(root, day, "talk", "120000_300");
+        let facets = json!([{"facet":"alpha"},{"facet":"beta"}]);
+        fs::write(dir.join("talents/facets.json"), facets.to_string()).unwrap();
+        fs::write(dir.join("talents/audio.md"), text).unwrap();
+    }
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    grant(root, &["transcripts"], ReadScope::WholeJournal);
+    // The strict match no longer belongs to alpha, but the index still says it does.
+    let strict_dir = segment_dir(root, "20250222", "talk", "120000_300");
+    fs::write(
+        strict_dir.join("talents/facets.json"),
+        r#"[{"facet":"beta"}]"#,
+    )
+    .unwrap();
+    let query = "saffron vanilla";
+    let strict = probe(root, "search", json!({"query":query})).unwrap();
+    assert_eq!(strict["returned"], 1, "{strict}");
+    assert_eq!(strict["relaxed"], false);
+    let mut args = json!({"query":query,"facet":FACET_A,"limit":1});
+    let first = probe(root, "search", args.clone()).unwrap();
+    assert_eq!(first["relaxed"], true, "{first}");
+    assert!(first["next_cursor"].is_string(), "{first}");
+    args["cursor"] = first["next_cursor"].clone();
+    let second = probe(root, "search", args.clone()).unwrap();
+    assert_eq!(second["returned"], 1, "{second}");
+    assert_ne!(first["results"][0]["date"], second["results"][0]["date"]);
+    assert_eq!(second["has_more"], false);
+    args["facet"] = json!(FACET_B);
+    assert!(probe(root, "search", args).is_err());
+}
+
+#[test]
 fn transaction_reassignment_changes_admission_before_search_coverage() {
     let journal = fixture("transaction-live-facets-");
     let root = journal.path();
@@ -2541,6 +2675,27 @@ fn transaction_reassignment_changes_admission_before_search_coverage() {
     verify_hidden();
     fs::write(&facets, r#"[{"facet":"alpha"}]"#).unwrap();
     assert_eq!(search("4.75")["returned"], 1);
+    grant(
+        root,
+        &["transactions", "transaction_rows"],
+        ReadScope::WholeJournal,
+    );
+    let filtered = || {
+        probe(
+            root,
+            "search",
+            json!({"query":"4.75","facet":FACET_A,"summary":true}),
+        )
+        .unwrap()
+    };
+    assert_eq!(filtered()["total_matches"], 1);
+    fs::write(&facets, r#"[{"facet":"beta"}]"#).unwrap();
+    let stale = filtered();
+    assert_eq!(stale["total_matches"], 0, "{stale}");
+    assert_eq!(
+        stale["coverage"]["live_examination_complete"], true,
+        "{stale}"
+    );
 }
 
 #[test]

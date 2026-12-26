@@ -1997,14 +1997,12 @@ pub(crate) fn boundary(
     let categories = category
         .map(|category| BTreeSet::from([category]))
         .unwrap_or_else(|| snapshot.categories.clone());
-    let scope = facet.map_or_else(
-        || snapshot.scope.clone(),
-        |id| ConnectionScope::ChosenFacets {
-            ids: BTreeSet::from([id.to_owned()]),
-        },
-    );
-    ConnectionBoundary::from_category_tokens(categories.iter().map(category_token), scope)
-        .expect("closed admitted categories construct a boundary")
+    ConnectionBoundary::from_category_tokens(
+        categories.iter().map(category_token),
+        snapshot.scope.clone(),
+    )
+    .expect("closed admitted categories construct a boundary")
+    .with_facet_filter(facet)
 }
 
 /// The segment route applies this scope, then checks each eligible file.
@@ -4362,7 +4360,8 @@ fn search_withheld_body(
         categories.iter().map(category_token),
         boundary.scope().clone(),
     )
-    .expect("closed admitted categories construct a boundary");
+    .expect("closed admitted categories construct a boundary")
+    .with_facet_filter(boundary.facet_filter());
     solstone_core_indexer_query::connection_search_withheld_body(
         journal_root,
         &probe,
