@@ -214,10 +214,9 @@ windows covers root admission, complete witnessed source enumeration, route
 revalidation, checked archive-source reads, portable name admission, and
 durable `append_jsonl` and `append_text`.
 
-windows `atomic_replace_detailed` stages beside the destination, writes and
-flushes the staged file, then calls path-based
-[`MoveFileExW`](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw)
-with `MOVEFILE_REPLACE_EXISTING`. It retries only bounded transient sharing,
+On Windows, `atomic_replace_detailed` opens and retains the parent directory.
+It writes and flushes a staged file beside the destination, then renames it
+relative to the retained parent handle. It retries only bounded transient sharing,
 lock, and scanner-style access-denied failures. Validation, reparse or
 namespace changes, full disks, and unknown errors remain failures. There is no
 windows directory-fsync step in this surface. Callers still hold the stable
@@ -242,7 +241,7 @@ At the tested process-interruption boundaries, termination before the terminal
 move leaves the old complete record, while termination after an observed
 successful move leaves the new complete record. The earlier boundary may leave
 a same-directory staged file. This evidence does not establish power-loss
-behavior or resolve an uncertain `MoveFileExW` result. A leaked stage is an
+behavior or resolve an uncertain rename result. A leaked stage is an
 opportunistic-cleanup concern: it does not make a later write fail. A malformed
 or torn heartbeat is rejected by the bounded read and classification path; it
 is never silently accepted as a valid record.
@@ -253,10 +252,10 @@ unchanged scans. An incomplete scan, changed observation, or malformed record
 does not earn deletion. windows does not implement the Unix claimed-removal
 state machine.
 
-Packaging, `snapshot`, `staged`, `health_marker`, and the Unix `FlatDirectory`
-and `claim_remove` APIs remain Unix-only. windows lifecycle
-uses its separate no-follow, bounded directory substrate only for the supported
-heartbeat path; this is not a general archive or packaging capability.
+`snapshot`, `staged` and `health_marker` are available on Unix and Windows.
+The `FlatDirectory` and `claim_remove` APIs remain Unix-only.
+On Windows, the supervisor uses `WindowsFlatDirectory` to read back both
+sync heartbeats and its own lifecycle records.
 
 A later backend must: admit once; retain an opaque identity; revalidate that
 object rather than reopen by path; surface the same four refusals; forbid
@@ -265,14 +264,22 @@ filesystem trait, no `Box<dyn>`, no path-only fake backend.
 
 ## Bound publication
 
-`atomic_replace_bound`, `write_bytes_exclusive_bound`, `acquire_existing_parent_lock_bound`,
-`create_directory_bound`, `read_bytes_bound`, and `sync_dir_bound` operate on a caller-supplied
-directory descriptor and a single normal name. They never open a parent via `AT_FDCWD`
-and never treat a stored pathname as source authority. `BoundAtomicOutcome` is `Published` or
-`PublishedDurabilityUncertain` only; pathname-identity outcomes stay on `atomic_replace_detailed`.
-`acquire_existing_parent_lock_bound` uses `AsFd` on Unix and has a real `AsHandle` implementation
-on windows; the other bound APIs remain Unix-only and `AsFd`-only.
-`acquire_existing_parent_lock_bound` returns `BoundParentLock`, which has no `path()`.
+On Unix, `atomic_replace_bound`, `write_bytes_exclusive_bound` and
+`read_bytes_bound` take a directory descriptor and a single name.
+After a replacement, `BoundAtomicOutcome` distinguishes `Published`,
+`PublishedDurabilityUncertain` (directory sync failed) and
+`PublishedObservationUncertain` (the writer could not confirm the new file
+at that name). The last case can also carry a sync error. A create with
+`write_bytes_exclusive_bound` can return an error after publication if
+stage cleanup or directory sync fails.
+
+On either platform, `acquire_existing_parent_lock_bound` returns a
+`BoundParentLock` with no `path()`. On Windows, `atomic_replace_detailed_bound`
+checks that the retained directory and the directory at its path match the
+lock's parent identity. It uses the same handle-relative rename and `DetailedAtomicOutcome`
+as `atomic_replace_detailed`. For create-only publication on either platform,
+`write_bytes_exclusive_bound_detailed` reports each confirmation separately.
+
 Descendant walks remain the caller's (archive inventory).
 `is_day_key` is the single 8-digit day-key predicate.
 

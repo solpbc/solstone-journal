@@ -242,6 +242,8 @@ Each module family has a declared responsibility. Infrastructure modules (indexe
 
 Each domain has exactly **one** write-owning module (or one tightly-scoped family of modules), or is called out below as split by operation type, or as a currently-real gap with no writer at all. No module may write another domain's on-disk state.
 
+Find the owner below, then see [Choosing a journal writer](docs/coding-standards.md#choosing-a-journal-writer) for file operations inside that module.
+
 Verified directly against source, not against this table's own history — a stale row here is worse than no row. Where a domain has genuinely lost its writer since the Python cutover, it is marked as a gap rather than assigned a plausible-sounding crate; do not "fix" a gap row by inventing an owner.
 
 | Domain | Write-owning module(s) |
