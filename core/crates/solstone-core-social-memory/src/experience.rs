@@ -212,6 +212,12 @@ impl ApprovedWords {
         !seen.any(|(act, was)| act.key(primary) == a.ref_item.key(primary) && *was == now)
     }
 
+    /// Whether the owner was shown a heading of `act`, or it was sent with one.
+    pub fn has_heading_of(&self, act: &ActivityRef, primary: &str) -> bool {
+        let mut seen = self.headings.iter().flatten();
+        seen.any(|(had, _)| had.key(primary) == act.key(primary))
+    }
+
     /// Whether an older journal saved this, and sent each heading as it was.
     pub fn headings_unknown(&self) -> bool {
         self.headings.is_none()

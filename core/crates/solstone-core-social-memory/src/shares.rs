@@ -9,7 +9,7 @@ use crate::{
     experience::{ApprovedWords, Mask, ShownHeading, project},
     links::{self, Error, Link},
     photo::Uploads,
-    review::Reviewed,
+    review::{self, Reviewed},
     space::{Session, delete_record, put_record},
     store,
 };
@@ -18,11 +18,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_facets::{
-    HydratedExperience, HydratedMedia, ShareDetailPolicy, get_experience, hydrate_experience,
-    merge_survivors,
+    ActivityRef, HydratedExperience, HydratedMedia, ShareDetailPolicy, get_experience,
+    hydrate_experience, merge_survivors,
 };
 use solstone_core_system::owner_ask::{self, OwnerAsk};
-use std::{collections::BTreeMap, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Address {
@@ -62,6 +65,19 @@ pub struct Share {
     /// when it was saved by one, and that is still to be worked out.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     unseen: Option<bool>,
+    /// The activities the share sheet had no row for when the owner last looked:
+    /// hidden, or not found. Each waits for them once it can be read. `None` when an
+    /// older journal saved it, and that is still to be worked out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    unlisted: Option<BTreeSet<ActivityRef>>,
+    /// The experience's revision before one of those could be read, once a sync found
+    /// one that could. What the journal writes after it waits, whatever becomes of that
+    /// activity, until the owner looks again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    came_back: Option<u64>,
+    /// The experience's revision at the last sync, or at the look if that was later.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    synced_revision: Option<u64>,
 }
 
 /// What the owner chose in the share sheet.
@@ -80,6 +96,8 @@ pub struct Selection {
     pub reviewed_revision: Option<u64>,
 }
 
+static NONE: BTreeSet<ActivityRef> = BTreeSet::new();
+
 impl Share {
     fn reviewed(&self) -> Reviewed<'_> {
         Reviewed {
@@ -89,15 +107,27 @@ impl Share {
             unfinished: self.unfinished,
             hid_one: self.hid_one,
             unseen: self.unseen,
+            unlisted: self.unlisted.as_ref().unwrap_or(&NONE),
+            came_back: self.came_back,
+            synced: self.synced_revision,
             approved: &self.approved,
         }
     }
 
     /// What each sync finds and has to remember until the owner looks again.
-    fn remember(&mut self, h: Option<&HydratedExperience>) {
+    fn remember(&mut self, root: &Path, h: Option<&HydratedExperience>) {
         if let Some(h) = h {
             self.unseen = Some(self.reviewed().sent_unseen(&h.experience));
-            self.hid_one |= crate::review::hides_one(h);
+            self.hid_one |= review::hides_one(h);
+            self.work_out_unlisted(root, h);
+            self.came_back = self.reviewed().came_back_after(h);
+            self.synced_revision = Some(h.experience.revision);
+        }
+    }
+
+    fn work_out_unlisted(&mut self, root: &Path, h: &HydratedExperience) {
+        if self.unlisted.is_none() {
+            self.unlisted = review::unlisted_before(root, h, &self.approved);
         }
     }
 
@@ -351,12 +381,17 @@ fn stage(
                 unfinished: false,
                 hid_one: false,
                 unseen: Some(false),
+                unlisted: Some(BTreeSet::new()),
+                came_back: None,
+                synced_revision: None,
             });
             (all.len() - 1, true)
         }
     };
     let s = &mut all[idx];
+    s.work_out_unlisted(root, h);
     let current = h.experience.revision;
+    let mut looked = true;
     if is_new || s.remove {
         s.reviewed_revision = reviewed_revision.unwrap_or(current);
         s.unfinished = composing || s.reviewed_revision < current;
@@ -367,6 +402,8 @@ fn stage(
             s.reviewed_revision = rev;
         } else if s.reviewed().split(root, h).1.is_none() {
             s.reviewed_revision = current;
+        } else {
+            looked = false;
         }
         s.unfinished &= composing;
     }
@@ -374,6 +411,14 @@ fn stage(
         s.unseen = Some(false);
         s.hid_one = false;
     }
+    let mut unlisted = review::unlisted(h);
+    if looked && s.reviewed_revision == current {
+        s.came_back = None;
+        s.synced_revision = Some(current);
+    } else {
+        unlisted.extend(s.unlisted.take().into_iter().flatten());
+    }
+    s.unlisted = Some(unlisted);
     s.tier = policy.tier_token().into();
     s.mask = mask;
     s.approved = ApprovedWords::selected(&s.mask, &s.reviewed().split(root, h).0)
@@ -457,7 +502,7 @@ fn compose(
 
 fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
     let h = hydrate(root, &s.address)?;
-    s.remember(h.as_ref());
+    s.remember(root, h.as_ref());
     let hide = s.remove
         || h.as_ref().is_none_or(|h| {
             h.experience.hidden
@@ -931,7 +976,7 @@ mod tests {
         for share in &mut all {
             let link = all_links.iter().find(|l| l.id == share.link_id).unwrap();
             let h = hydrate(root, &share.address).unwrap();
-            share.remember(h.as_ref());
+            share.remember(root, h.as_ref());
             let hide = share.remove
                 || h.as_ref().is_none_or(|h| {
                     h.experience.hidden

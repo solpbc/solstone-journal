@@ -14,6 +14,10 @@
 //! once, and so does anything that is taken away. One exception: an activity's
 //! heading, on a share an older journal saved with something left out, waits whoever
 //! wrote it, since that journal could move a title between activities.
+//!
+//! An activity that was hidden or not found when the owner last looked wasn't on the
+//! share sheet. Once it can be read, it waits on every share, and so does what the
+//! journal writes from then on.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -22,7 +26,7 @@ use serde_json::{Value, json};
 use solstone_core_facets::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot, HydratedActivity,
     HydratedExperience, JournalAddition, ShareDetailPolicy, compute_activities_span,
-    hydrate_experience, moment_taken_out,
+    hydrate_experience, load_activity_records, moment_taken_out,
 };
 
 use crate::experience::{ApprovedWords, Mask, has_activity};
@@ -40,6 +44,12 @@ pub(crate) struct Reviewed<'a> {
     pub hid_one: bool,
     /// As [`Self::sent_unseen`] found, once it was worked out.
     pub unseen: Option<bool>,
+    /// The activities the share sheet had no row for when the owner last looked.
+    pub unlisted: &'a BTreeSet<ActivityRef>,
+    /// As [`Self::came_back_after`] found at a sync since.
+    pub came_back: Option<u64>,
+    /// The experience's revision at the last sync, or at the look if that was later.
+    pub synced: Option<u64>,
     pub approved: &'a ApprovedWords,
 }
 
@@ -61,6 +71,45 @@ pub(crate) fn hides_one(h: &HydratedExperience) -> bool {
     h.hydrated.activities.iter().any(|a| a.hidden)
 }
 
+/// The activities the share sheet has no row for: hidden, or not found.
+pub(crate) fn unlisted(h: &HydratedExperience) -> BTreeSet<ActivityRef> {
+    let activities = h.hydrated.activities.iter();
+    let unlisted = activities.filter(|a| a.missing || a.hidden);
+    unlisted.map(|a| a.ref_item.clone()).collect()
+}
+
+/// As [`unlisted`], for a share an older journal saved without saying: the ones
+/// hidden or not found now, and those of a day that journal couldn't read. Not one it
+/// kept a heading of, which the owner was shown. When all of them are in one day, it
+/// could be read then, as a share is only made with an activity to show. So while it
+/// can't be, there's no telling yet: `None`.
+pub(crate) fn unlisted_before(
+    root: &Path,
+    h: &HydratedExperience,
+    approved: &ApprovedWords,
+) -> Option<BTreeSet<ActivityRef>> {
+    let primary = &h.experience.primary_facet;
+    let all = &h.hydrated.activities;
+    let day = |a: &HydratedActivity| {
+        let facet = a.ref_item.effective_facet(primary);
+        (facet.to_owned(), a.ref_item.day.clone())
+    };
+    let days: BTreeSet<_> = all.iter().map(day).collect();
+    let mut unread = days.clone();
+    unread.retain(|(facet, day)| load_activity_records(root, facet, day, true).is_err());
+    if days.len() == 1 {
+        if !unread.is_empty() && all.iter().all(|a| a.missing) {
+            return None;
+        }
+        unread.clear();
+    }
+    let unlisted = all
+        .iter()
+        .filter(|a| a.missing || a.hidden || unread.contains(&day(a)))
+        .filter(|a| !approved.has_heading_of(&a.ref_item, primary));
+    Some(unlisted.map(|a| a.ref_item.clone()).collect())
+}
+
 fn as_listed(a: &HydratedActivity) -> Value {
     json!({
         "ref": a.ref_item,
@@ -80,8 +129,28 @@ fn reads_alike(a: &ExperienceMoment, b: &ExperienceMoment) -> bool {
 impl Reviewed<'_> {
     /// Whether what the journal writes next will wait, whatever set it off.
     pub fn holds_the_next(self, h: &HydratedExperience) -> bool {
-        let exp = &h.experience;
-        self.unfinished || self.is_partial(exp) || hides_one(h) || !self.waiting(exp).is_empty()
+        self.unfinished
+            || self.is_partial(&h.experience)
+            || hides_one(h)
+            || self.came_back_after(h).is_some()
+            || !self.waiting(h).is_empty()
+    }
+
+    /// The experience's revision before an activity the sheet had no row for could be
+    /// read, once one could. The journal reads a hidden one too, so what it writes
+    /// after can tell of it, even once the activity is gone again. What it wrote until
+    /// then can't, and is not to be taken back.
+    pub fn came_back_after(self, h: &HydratedExperience) -> Option<u64> {
+        self.came_back.or_else(|| {
+            self.has_unlisted(h, |a| !a.missing)
+                .then(|| self.synced.unwrap_or(h.experience.revision))
+        })
+    }
+
+    fn has_unlisted(self, h: &HydratedExperience, is: impl Fn(&HydratedActivity) -> bool) -> bool {
+        let primary = &h.experience.primary_facet;
+        let mut activities = h.hydrated.activities.iter();
+        activities.any(|a| is(a) && has_activity(self.unlisted, &a.ref_item, primary))
     }
 
     /// Whether there is something the owner doesn't want this share to tell.
@@ -91,16 +160,18 @@ impl Reviewed<'_> {
 
     /// What this share waits for: the first addition it has to, and every one
     /// after, since those were written over it.
-    fn waiting(self, exp: &ExperienceRecord) -> &[JournalAddition] {
+    fn waiting(self, h: &HydratedExperience) -> &[JournalAddition] {
+        let exp = &h.experience;
         let all = &exp.journal_additions;
         let any = self.unfinished || self.mask.left_out() > 0;
         // The composer isn't told which moment they took out, so it can write it
         // again. What it wrote before that is not to be taken back.
         let taken_out = moment_taken_out(exp).unwrap_or(u64::MAX);
+        let came_back = self.came_back_after(h).unwrap_or(u64::MAX);
         all.iter()
             .position(|add| {
                 add.revision > self.revision
-                    && (any || !add.owner_started || add.revision > taken_out)
+                    && (any || !add.owner_started || add.revision > taken_out.min(came_back))
             })
             .map_or(&[], |first| &all[first..])
     }
@@ -167,9 +238,13 @@ impl Reviewed<'_> {
     fn holds_headings(self, h: &HydratedExperience) -> bool {
         self.unfinished
             || self.mask.left_out() > 0
-            // What went before they took a moment out, or hid an activity, is not to
-            // be taken back, and an older journal didn't keep which headings those were.
-            || ((self.hid_one || hides_one(h) || moment_taken_out(&h.experience).is_some())
+            // What went before they took a moment out, or hid an activity, or one came
+            // back, is not to be taken back, and an older journal didn't keep which
+            // headings those were.
+            || ((self.hid_one
+                || hides_one(h)
+                || self.came_back_after(h).is_some()
+                || moment_taken_out(&h.experience).is_some())
                 && !self.approved.headings_unknown())
     }
 
@@ -203,12 +278,28 @@ impl Reviewed<'_> {
         h: &HydratedExperience,
     ) -> (Box<HydratedExperience>, Option<Value>) {
         let exp = &h.experience;
-        let waiting = self.waiting(exp);
+        let waiting = self.waiting(h);
         let unseen = self.sent_unseen(exp);
         let new_media = self.new_media(exp);
+        let new_activity = self.has_unlisted(h, |a| !a.missing && !a.hidden);
         let mut new_headings = self.new_headings(h);
-        if waiting.is_empty() && !unseen && new_media.is_empty() && new_headings.is_empty() {
-            return (Box::new(h.clone()), None);
+        // Worked out again since one came back, the experience's times can be those of
+        // that one, whatever has become of it.
+        let retimed = self.came_back_after(h).is_some_and(|at| exp.revision > at);
+        let whole = || {
+            let mut whole = Box::new(h.clone());
+            if retimed {
+                self.retime(&mut whole);
+            }
+            whole
+        };
+        if waiting.is_empty()
+            && !unseen
+            && new_media.is_empty()
+            && !new_activity
+            && new_headings.is_empty()
+        {
+            return (whole(), None);
         }
         let mut rec = match waiting {
             [] => exp.clone(),
@@ -231,17 +322,46 @@ impl Reviewed<'_> {
         for moment in &mut rec.moments {
             moment.media_refs.retain(|media| !new_media.contains(media));
         }
+        // Also one that can't be read yet: it can be by the time it's read below.
+        let primary = &exp.primary_facet;
+        rec.activities
+            .retain(|act| !has_activity(self.unlisted, act, primary));
         let mut ready = hydrate_experience(root, rec, None);
+        if retimed {
+            self.retime(&mut ready);
+        }
         // The activities were read again here, and one can have been written since.
         new_headings.extend(self.new_headings(&ready));
         for activity in &mut ready.hydrated.activities {
-            if new_headings.contains(&key(&exp.primary_facet, &activity.ref_item)) {
+            if new_headings.contains(&key(primary, &activity.ref_item)) {
                 activity.title.clear();
             }
         }
         match self.pending(h, &ready, unseen, &new_headings) {
             Some(pending) => (Box::new(ready), Some(pending)),
-            None => (Box::new(h.clone()), None),
+            None => (whole(), None),
+        }
+    }
+
+    /// Start and end `h` with the activities the sheet listed and the moments that
+    /// go. The experience's own times aren't looked at: they can be another's.
+    fn retime(self, h: &mut HydratedExperience) {
+        let exp = &h.experience;
+        let sends_moments =
+            ShareDetailPolicy::parse_tier(self.tier) != Some(ShareDetailPolicy::OverviewOnly);
+        let activities = live(h)
+            .filter(|a| !has_activity(self.unlisted, &a.ref_item, &exp.primary_facet))
+            .map(|a| (a.started_at.clone(), a.ended_at.clone()));
+        let at = |time: &str| time.replace(' ', "T");
+        let moments = exp
+            .moments
+            .iter()
+            .filter(|moment| sends_moments && !self.mask.moments.contains(&moment.id))
+            .map(|moment| (at(&moment.started_at), at(&moment.ended_at)));
+        let (starts, ends): (Vec<_>, Vec<_>) = activities.chain(moments).unzip();
+        let known = |times: Vec<String>| times.into_iter().filter(|at| !at.is_empty());
+        if let (Some(start), Some(end)) = (known(starts).min(), known(ends).max()) {
+            (h.experience.started_at, h.experience.ended_at) = (start, end);
         }
     }
 
@@ -290,9 +410,12 @@ impl Reviewed<'_> {
             }
             rec.activities.sort();
         }
-        if rec.activities != prior.activities && !rec.activities.is_empty() {
-            (rec.started_at, rec.ended_at) =
-                compute_activities_span(root, primary, &rec.activities);
+        if rec.activities != prior.activities {
+            let mut listed = rec.activities.clone();
+            listed.retain(|act| !has_activity(self.unlisted, act, primary));
+            if !listed.is_empty() {
+                (rec.started_at, rec.ended_at) = compute_activities_span(root, primary, &listed);
+            }
         }
 
         // How the owner left the places and the list of moments, before the
