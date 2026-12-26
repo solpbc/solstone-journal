@@ -7221,6 +7221,30 @@ test('the body panel takes focus once, as it opens, and gives it back to what wa
     await env.flushHashchanges();
     assert.ok(panel.inert && env.doc.activeElement === second, 'closed before the answer, it stays closed');
   }
+  // The keyboard goes on to something else on the page.
+  second.matches = selector => selector === ':focus-visible';
+  const looks = {
+    'focus arrives': () => env.doc.dispatchEvent({ type: 'focusin', target: second }),
+    'the panel has slid in': () => panel.dispatchEvent({ type: 'transitionend' }),
+    'the window has changed': async () => {
+      env.window.dispatchEvent({ type: 'resize' });
+      await new Promise(done => setTimeout(done, 200));
+    },
+  };
+  for (const [when, look] of Object.entries(looks)) {
+    first.dispatchEvent({ type: 'click' });
+    await env.flushHashchanges();
+    second.focus();
+    env.doc.elementFromPoint = () => second;
+    await look();
+    await env.flushHashchanges();
+    assert.ok(!panel.inert, `${when}: beside something it leaves in sight, the panel stays`);
+    env.doc.elementFromPoint = () => close;
+    await look();
+    await env.flushHashchanges();
+    assert.ok(panel.inert, `${when}: over something it covers, the panel closes`);
+    assert.ok(env.doc.activeElement === second, `${when}: focus stays where the owner moved it`);
+  }
 });
 
 test('a missing link gives its result in the day list, including a trash receipt', async () => {

@@ -2156,6 +2156,28 @@
       settleDay();
     }
 
+    // The page goes on beside the open panel, so the keyboard also reaches what
+    // the panel covers. There it gives way, and focus stays where it went.
+    function giveWayToFocus() {
+      const at = document.activeElement;
+      if (!bodyPanel.classList.contains('visible') || !at || bodyPanel.contains(at) || !at.matches(':focus-visible')) return;
+      const { left, right, top, bottom } = at.getBoundingClientRect();
+      const covered = [left + 1, (left + right) / 2, right - 1].some(x => [top + 1, (top + bottom) / 2, bottom - 1]
+        .some(y => bodyPanel.contains(document.elementFromPoint(x, y))));
+      if (!covered) return;
+      bodyPanelTrigger = null;
+      closeBodyPanel();
+    }
+    ctx.on(document, 'focusin', () => requestAnimationFrame(giveWayToFocus));
+    // Focus can be there before the panel is, as it slides in or gets wider.
+    bodyPanel.addEventListener('transitionend', giveWayToFocus);
+    // As the window changes, things can still stand where they were for a moment.
+    let resized = 0;
+    ctx.on(window, 'resize', () => {
+      clearTimeout(resized);
+      resized = setTimeout(giveWayToFocus, 150);
+    });
+
     bodyPanelClose.addEventListener('click', closeBodyPanel);
     bodyPanelClose.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeBodyPanel(); }
