@@ -1095,20 +1095,18 @@ test('going from one open photo to another is no extra step back', async () => {
   assert.deepStrictEqual(seen.focused, ['meadow']);
 });
 
-test('closing an item gives up what a link in it was opening, and lets a back of the owner go on', async () => {
+test('closing an item gives up what a link in it was opening', async () => {
   try {
-    for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
-      const { root, tile } = await photosPage('?kind=photos');
-      tile('summit').click();
-      await ticks();
-      const ended = [];
-      globalThis.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
-      root.querySelector('.items-inspector').querySelector('.items-btn').click();
-      await ticks();
-      assert.deepStrictEqual(ended, given, mode);
-      assert.ok(!root.querySelector('.items-inspector'), mode);
-      assert.ok(!globalThis.location.search.includes('item='), mode);
-    }
+    const { root, tile } = await photosPage('?kind=photos');
+    tile('summit').click();
+    await ticks();
+    let given = 0;
+    globalThis.solMoves = { current: () => null, giveUp: () => { given += 1; } };
+    root.querySelector('.items-inspector').querySelector('.items-btn').click();
+    await ticks();
+    assert.strictEqual(given, 1);
+    assert.ok(!root.querySelector('.items-inspector'));
+    assert.ok(!globalThis.location.search.includes('item='));
   } finally {
     delete globalThis.solMoves;
   }

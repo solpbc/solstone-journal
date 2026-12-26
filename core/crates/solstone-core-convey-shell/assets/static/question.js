@@ -16,6 +16,7 @@
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-labelledby', 'convey-question-title');
+    global.solMoves?.asking?.(overlay);
     const form = document.createElement('form');
     form.className = 'modal-content';
     const title = document.createElement('h2');

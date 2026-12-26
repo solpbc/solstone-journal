@@ -98,29 +98,57 @@
     const panel = about?.panel?.deref();
     return !!panel?.isConnected && !panel.hidden;
   }
-  // Such a panel can be drawn again meanwhile. Then it's the same link in it. An address
-  // isn't enough to know it by: a look and the open beside it share one. If it isn't
-  // certain which it was, focus stays in the panel, on nothing that does something else.
+  // What focus is to go back to can be gone by then: drawn again with its list, or hidden
+  // with a menu or a sheet. Drawn again, it is the same link in the same part of the page.
+  // An address isn't enough to know it by: a look and the open beside it share one. If it
+  // isn't certain which it was, focus stays in the panel, on nothing that does something
+  // else, or outside of one goes to where it was as the notice came.
   const SAME = ['href', 'data-place-part', 'data-look'];
-  function backOf({ back, panel }) {
-    const area = panel?.deref();
-    if (!area?.isConnected || !back || back.isConnected) return back;
-    const same = [...area.querySelectorAll('a[href]')]
-      .filter((link) => SAME.every((name) => link.getAttribute(name) === back.getAttribute(name)));
-    return same.length === 1 ? same[0] : area;
+  // In a menu it is the view that says which, whatever is counted beside its name by now.
+  const alike = (one, other) => {
+    const view = one.getAttribute('data-app-name');
+    if (view !== other.getAttribute('data-app-name')) return false;
+    return !!view || (one.getAttribute('aria-label') === other.getAttribute('aria-label') && one.textContent === other.textContent);
+  };
+  const AREAS = '#app-rail, #app-dock, [role="dialog"], [data-notice-end], #main-content';
+  const areas = new WeakMap();
+  const remember = (node) => {
+    const area = node?.closest?.(AREAS);
+    if (area) areas.set(node, new WeakRef(area));
+  };
+  const holds = (node) => !!node?.isConnected && node !== document.body
+    && (window.ConveyModalLayer?.isRendered?.(node) ?? true);
+  function backOf({ back, held, opener }) {
+    if (holds(back)) return back;
+    const area = areas.get(back)?.deref();
+    if (holds(area)) {
+      const panel = area.matches('[data-notice-end]');
+      const told = panel && back.getAttribute('data-place-part');
+      const same = [...area.querySelectorAll('a[href]')].filter((link) => SAME.every((name) => link.getAttribute(name) === back.getAttribute(name))
+        && (told || alike(link, back)) && holds(link));
+      if (same.includes(held)) return held;
+      if (same.length === 1) return same[0];
+      if (panel) return area;
+    }
+    return [held, opener].find(holds) || null;
   }
+  // Where a key goes on from when none of that is left: the last place focus was, whoever
+  // put it there but for Tab on its way past, or else the page.
+  let stood = null;
+  const elsewhere = () => [stood?.deref(), document.getElementById('main-content')].find(holds) || null;
 
   function clearNotice() {
     if (!notice) return;
     // A button that is taken away leaves focus on nothing.
     const gone = notice;
     const { node, answered } = gone;
-    const back = backOf(gone);
+    const focused = node.contains(document.activeElement);
+    // A touch that finds no way back leaves focus where it is.
+    const back = backOf(gone) || (focused ? elsewhere() : null);
     window.clearTimeout(gone.timer);
     notice = null;
     sized?.unobserve(node);
     document.documentElement.style.removeProperty(NOTICE_HEIGHT);
-    const focused = node.contains(document.activeElement);
     if (node === standing?.node) putToRest(gone);
     else node.remove();
     // A touch presses a button without giving it focus.
@@ -215,6 +243,9 @@
   // still be on something else.
   const justPressed = () => (Date.now() - pressedAt < PRESS_MS && pressed?.deref()) || null;
 
+  // A question is about what was pressed before it, and so is the answer to it.
+  const questions = new WeakMap();
+
   // Focus that moves by itself as a control is pressed isn't where the owner went. Safari
   // gives a touched link or button none, but what holds it, such as a sheet, and VoiceOver
   // goes on from there to the first button in it. After a key or a touch it is theirs, and
@@ -246,6 +277,8 @@
   }, { capture: true, passive: true });
   function passing(type, node) {
     if (type === 'input') return false;
+    // The reconnect dialog comes and goes by itself, and takes focus along.
+    if (node.closest?.('#reconnect-modal') || window.ConveyModalLayer?.isReconnecting?.()) return true;
     if (tabbed || node.matches?.('[data-glance-close]')) return true;
     if (node.matches?.(FIELDS)) return false;
     const control = touched?.deref();
@@ -257,14 +290,19 @@
   // has gone since, before the notice came or beside it. A field that had focus all along
   // and is typed in is where they are, too.
   ['focusin', 'input'].forEach((type) => document.addEventListener(type, ({ target }) => {
-    if (notice?.node.contains(target) || passing(type, target)) return;
+    if (notice?.node.contains(target)) return;
+    if (!tabbed && !target.closest?.('#reconnect-modal')) stood = new WeakRef(target);
+    if (passing(type, target)) return;
+    if (out || notice) remember(target);
     if (out) out.place = target;
     if (notice) notice.back = target;
   }));
 
   // `asked` is the move it is about, if it is about one.
   function showNotice(kind, text, actions, asked = { from: null, opener: justPressed(), place: null }) {
-    const back = notice ? notice.back : asked.place || asked.opener || document.activeElement;
+    const held = notice ? notice.held : document.activeElement;
+    const back = notice ? notice.back : asked.place || asked.opener || held;
+    remember(back);
     clearNotice();
     // That an open is slow is put to a screen reader once for a press. After a lost link it
     // is only shown again, to be found and read but not announced. Whether the first time was
@@ -285,7 +323,7 @@
       button.addEventListener('click', act);
       return button;
     });
-    notice = { kind, node, line, text, buttons, back, from: asked.from, panel: asked.panel };
+    notice = { kind, node, line, text, buttons, back, held, opener: asked.opener, from: asked.from, panel: asked.panel };
     seat(node);
     say();
     measure();
@@ -538,8 +576,10 @@
     // One in the notice is about what the notice came from, so "try again" goes back there.
     const answers = !!notice?.node.contains(control);
     if (answers) notice.answered = true;
+    const question = control.closest('.convey-question');
     // Held loosely, or it would keep a view that is gone.
-    const from = answers ? backOf(notice) : control;
+    const from = answers ? backOf(notice) : question ? questions.get(question)?.deref() : control;
+    remember(from);
     pressed = from ? new WeakRef(from) : null;
   }
   ['click', 'change', 'submit'].forEach((type) => {
@@ -617,6 +657,11 @@
       if (!out?.asked || out.committed || out.mode === 'pop') return false;
       out.end('cancelled');
       return true;
+    },
+    // Told by a question as it opens (question.js).
+    asking(question) {
+      const control = justPressed();
+      if (control) questions.set(question, new WeakRef(control));
     },
     seatNotice,
     forgetFailed,

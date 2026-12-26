@@ -349,6 +349,7 @@
   let dockWatch = null;
   let dockPressed = false;
   let dockFrame = 0;
+  let dockTold = '';
 
   const dockLinks = (dock) => Array.from(dock.children);
   const labelOf = (link) => link.querySelector('.app-chrome-label');
@@ -366,7 +367,6 @@
     if (!dock || dockPressed) return;
     const root = document.documentElement;
     const links = dockLinks(dock);
-    const before = dockAside().join();
     const focused = links.find((link) => link === document.activeElement);
     dock.classList.remove('is-short', 'is-tight');
     links.forEach((link) => { link.hidden = false; });
@@ -392,7 +392,11 @@
     }
     markAside();
     if (focused?.hidden) dock.querySelector('[data-app-name="more"]')?.focus({ preventScroll: true });
-    if (dockAside().join() !== before) window.dispatchEvent(new window.CustomEvent('sol-dock-fit'));
+    // Told against what was last told: a bar drawn anew has nothing aside to compare with.
+    const aside = dockAside().join();
+    if (aside === dockTold) return;
+    dockTold = aside;
+    window.dispatchEvent(new window.CustomEvent('sol-dock-fit'));
   }
 
   // More stands for what isn't in the bar: it is current for them, and carries the most

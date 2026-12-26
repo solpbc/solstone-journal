@@ -1565,8 +1565,7 @@
       closeItem() {
         // Closing what a link was pressed in gives up what the link was opening. A back
         // the owner took goes on.
-        const opening = global.solMoves && global.solMoves.current();
-        if (opening && opening.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+        if (global.solMoves) global.solMoves.giveUp();
         // Over a move that is still out, a step back would only give up the move.
         const moving = global.solMoves && global.solMoves.current();
         const step = Boolean(opened && opened.step) && !(moving && !moving.committed);

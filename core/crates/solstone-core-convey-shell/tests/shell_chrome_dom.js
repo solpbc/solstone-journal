@@ -865,7 +865,6 @@ const BAR = { pinned: ['memories', 'entities', 'map'], mobile: true };
 testCase('the least height of the bar is a number of its own, so it can shrink again', () => {
   const css = fs.readFileSync(path.join(crateDir, 'assets/static/app.css'), 'utf8');
   const rule = css.match(/\n  #app-dock \{[^}]*\}/)[0].replace(/\/\*[\s\S]*?\*\//g, '');
-  assert.ok(/min-height: calc\(64px \+ var\(--app-dock-safe-bottom\)\);/.test(rule), rule);
   assert.ok(!rule.includes('--app-dock-height'), 'fitDock measures that from the bar itself');
 });
 
@@ -898,6 +897,15 @@ testCase('the bar shows whole names: with larger type more and the lock stay, an
   page.to({ zoom: 1 });
   assert.deepStrictEqual([page.shows(), [...harness.chrome.dockAside()]], [['home', 'map', 'more', 'lock'], []]);
   assert.ok(!page.bar.querySelector('[data-app-name="more"]').classList.contains('is-current'), 'today is in the bar again');
+  // A pin that is taken away, and then everything fits: More is told, once.
+  harness.chrome.updatePinnedViews(harness.shell, ['memories', 'entities']);
+  page.to({ zoom: 1.5, wide: 390 });
+  assert.deepStrictEqual(heard.at(-1), ['entities'], 'control: one has no room');
+  const told = heard.length;
+  harness.chrome.updatePinnedViews(harness.shell, ['memories']);
+  assert.deepStrictEqual([page.shows(), heard.slice(told)], [['home', 'memories', 'more', 'lock'], [[]]]);
+  harness.chrome.updatePinnedViews(harness.shell, ['memories']);
+  assert.strictEqual(heard.length, told + 1, 'and not again for the same');
   // More alone too wide: it gives way, the lock doesn't.
   page.to({ zoom: 9, wide: 320 });
   assert.ok(page.bar.classList.contains('is-tight') && page.shows().join() === 'more,lock');

@@ -294,10 +294,21 @@
 
   // `restore: false` is for a dialog closed by a move: the move places focus,
   // so the control that opened the dialog doesn't get it back first.
+  let reconnecting = false;
   function reconcile(options) {
-    const restore = !(options && options.restore === false);
-    const previousDialog = activeDialog;
+    const previous = activeDialog;
     const dialog = findActiveDialog();
+    // Focus that moves now, for the reconnect dialog alone, isn't the owner going there.
+    reconnecting = previous !== dialog && [previous, dialog].some((one) => one?.id === 'reconnect-modal');
+    try {
+      settleOn(dialog, previous, options);
+    } finally {
+      reconnecting = false;
+    }
+  }
+
+  function settleOn(dialog, previousDialog, options) {
+    const restore = !(options && options.restore === false);
 
     if (previousDialog && previousDialog !== dialog && !isRenderedOpen(previousDialog)) {
       lastInsideFocus.delete(previousDialog);
@@ -412,6 +423,6 @@
   // of its own finds the page free to take focus.
   global.addEventListener('popstate', () => { global.dispatchEvent(new CustomEvent('sol-dashboard-back')); });
 
-  global.ConveyModalLayer = { init, reconcile };
+  global.ConveyModalLayer = { init, reconcile, isRendered: isRenderedOpen, isReconnecting: () => reconnecting };
   global.whenShellReady(init);
 })(window);

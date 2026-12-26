@@ -1391,8 +1391,10 @@ async function main() {
     p.frame();
     assert.ok(p.el('reconnect-modal').hasAttribute('data-convey-active-dialog'), 'control: the reconnect layer is up');
   }
-  async function returnStream(p, { sources, probeResolvers }) {
+  async function returnStream(p, { sources, probeResolvers }, later = 0) {
     p.el('reconnect-modal').querySelector('.reconnect-modal-try-now').click();
+    // The dialog goes as soon as this is answered.
+    if (later) p.tick(later);
     probeResolvers.shift().resolve({ ok: true, status: 200 });
     await settle();
     sources.at(-1).open();
@@ -2823,6 +2825,200 @@ async function main() {
     assert.deepStrictEqual([hear(2500), p.el('move-notice')], [[], null], 'control: nothing while it is lost');
     await returnStream(p, stream);
     assert.deepStrictEqual(hear(4000), [OPENING]);
+  });
+
+  // An open from a link in the page, in any part of it, with what happens on the way.
+  function opens(p, touched) {
+    const ends = [];
+    const links = (...all) => all.map((given) => {
+      const link = p.doc.createElement('a');
+      Object.entries({ href: '/app/memories/', ...given }).forEach(([name, value]) => (name === 'text' ? link.textContent = value : link.setAttribute(name, value)));
+      return link;
+    });
+    const press = (node) => {
+      if (!touched) { node.focus(); p.key('Enter'); } else if (node.tagName === 'A') p.doc.focused = p.doc.body;
+      p.doc.dispatch(node, { type: 'click', bubbles: true, detail: touched ? 1 : 0 });
+    };
+    const go = () => p.win.solMoves.run({ to: { view: 'memories' }, again: go }, ({ signal }) => new Promise((_, reject) => {
+      ends.push(() => reject(new Error('no')));
+      signal.addEventListener('abort', () => reject(signal.reason));
+    }));
+    const ask = async () => {
+      const answer = p.win.SolQuestion.ask({ message: 'leave?', action: 'leave' });
+      press(p.doc.querySelector('[data-question-accept]'));
+      assert.strictEqual(await answer, true, 'control: the answer is yes');
+      p.frame();
+    };
+    const button = (label) => p.el('move-notice').querySelectorAll('button').find((node) => node.textContent === label);
+    const answer = async (label) => { press(button(label)); await settle(); };
+    return { links, press, go, ask, answer, fail: async () => { ends.at(-1)(); await settle(); } };
+  }
+
+  for (const touched of [false, true]) {
+    const by = touched ? 'touch' : 'key';
+    await test(`after a question that was answered, the notice leads back to the link it was about: by ${by}`, async () => {
+      for (const questions of [1, 2]) for (const how of ['cancel', 'close', 'try again', 'an edit']) {
+        const p = glancePage();
+        const why = `${questions}, ${how}`;
+        const { links, press, go, ask, answer, fail } = opens(p, touched);
+        const [link] = links({ text: 'memories' });
+        const field = p.doc.createElement('input');
+        p.el('main-content').append(link, field);
+        press(link);
+        for (let n = 0; n < questions; n += 1) await ask();
+        assert.ok(!p.doc.querySelector('.convey-question'), 'control: the question is gone');
+        go();
+        await settle();
+        if (how === 'an edit') { p.tick(600); field.focus(); p.doc.dispatch(field, { type: 'input', bubbles: true }); }
+        p.tick(2200);
+        if (['close', 'try again'].includes(how)) { await fail(); p.tick(600); }
+        await answer(how === 'an edit' ? 'cancel' : how);
+        assert.ok(p.doc.activeElement === (how === 'an edit' ? field : link), `${why}: focus on ${p.doc.activeElement.tagName}`);
+        if (how !== 'try again') continue;
+        p.tick(2200);
+        await answer('cancel');
+        assert.ok(p.doc.activeElement === link, `${why}: and again after the second try`);
+      }
+    });
+
+    await test(`a link that is drawn again meanwhile is found only if it is certain which it was: by ${by}`, async () => {
+      const same = { text: 'monday', 'data-place-part': 'open' };
+      const look = { text: 'monday', 'data-look': 'day' };
+      for (const when of ['before the notice', 'beside it']) for (const [what, others, found] of [
+        ['a look shares the address', [look], true],
+        ['another action shares it', [{ text: 'edit monday', 'data-place-part': 'open' }], true],
+        ['two alike', [same], false],
+        ['it is gone', null, false]
+      ]) {
+        const p = glancePage();
+        const why = `${when}, ${what}`;
+        const { links, press, go, answer } = opens(p, touched);
+        const [link] = links(same);
+        const list = p.doc.createElement('div');
+        const [menu] = links(same);
+        const rail = p.doc.createElement('nav');
+        rail.setAttribute('id', 'app-rail');
+        rail.append(menu);
+        p.doc.body.append(rail);
+        p.el('main-content').append(list);
+        list.append(link);
+        press(link);
+        go();
+        await settle();
+        const redraw = () => { const all = others ? links(same, ...others) : []; list.replaceChildren(...all); return all[0]; };
+        let now;
+        if (when === 'before the notice') { p.tick(600); now = redraw(); p.tick(1600); } else { p.tick(2200); now = redraw(); }
+        const stood = p.doc.activeElement;
+        await answer('cancel');
+        const at = p.doc.activeElement;
+        if (found) assert.ok(at === now, `${why}: on ${at.textContent || at.tagName}`);
+        else assert.ok(at === (touched ? stood : p.el('main-content')), `${why}: ${touched ? 'left where it was' : 'on the page itself'}, not on ${at.tagName}`);
+      }
+    });
+
+    await test(`a view that draws the link again and puts focus on it itself is followed: by ${by}`, async () => {
+      const p = glancePage();
+      const { links, press, go, answer } = opens(p, touched);
+      const alike = () => links({ text: 'open' }, { text: 'open' });
+      const list = p.doc.createElement('div');
+      p.el('main-content').append(list);
+      let now = alike();
+      list.append(...now);
+      press(now[1]);
+      go();
+      await settle();
+      p.tick(300);
+      now = alike();
+      list.replaceChildren(...now);
+      now[1].focus();
+      p.tick(2000);
+      await answer('cancel');
+      assert.ok(p.doc.activeElement === now[1], 'the second of two alike, which only the view can tell');
+    });
+
+    await test(`a menu that is drawn again keeps its link whatever it counts, and one that is hidden by now gets no focus: by ${by}`, async () => {
+      for (const [what, count, hidden] of [['the same', '', false], ['another count', ' 3 to review', false], ['hidden', null, true], ['another count, hidden', ' 3 to review', true]]) {
+        const p = glancePage();
+        const { links, press, go, answer } = opens(p, touched);
+        const rail = p.doc.createElement('nav');
+        rail.setAttribute('id', 'app-rail');
+        const menu = (counted) => links({ text: `memories${counted}`, 'data-app-name': 'memories' }, { text: 'entities', 'data-app-name': 'entities', href: '/app/entities/' });
+        rail.append(...menu(' 1 to review'));
+        p.doc.body.append(rail);
+        const [other] = links({ text: 'memories' });
+        p.el('main-content').append(other);
+        press(rail.children[0]);
+        go();
+        await settle();
+        p.tick(2200);
+        if (count !== null) rail.replaceChildren(...menu(count));
+        rail.hidden = hidden;
+        await answer('cancel');
+        if (hidden) assert.ok(p.doc.activeElement === (touched ? p.doc.body : p.el('main-content')), `${what}: on ${p.doc.activeElement.tagName}`);
+        else assert.ok(p.doc.activeElement === rail.children[0], `${what}: on ${p.doc.activeElement.textContent}`);
+        assert.ok(p.doc.activeElement !== other, `${what}: nor on one elsewhere with its address`);
+      }
+    });
+  }
+
+  await test('a panel that is hidden by now gets no focus: it goes to where it was as the notice came, or where the view put it since', async () => {
+    for (const again of [false, true]) for (const [what, touched] of [['a touch, with focus on the row', true], ['a key, and the panel closed by a press', false], ['a key, and nothing had focus since', null]]) {
+      const p = glancePage();
+      const why = `${what}, ${again ? 'drawn again' : 'as it was'}`;
+      const { panel, card, links, draw, press, answer, fail } = beside(p);
+      await press(links[0], !touched);
+      p.tick(2200);
+      if (touched) assert.ok(p.doc.activeElement === card, `control: ${why}: focus is still on the row`);
+      await fail();
+      p.tick(600);
+      if (again) draw();
+      if (touched === false) {
+        // As Activities closes it: a press on its close, and focus on the row at once.
+        const close = p.doc.createElement('button');
+        panel.append(close);
+        ['mousedown', 'click'].forEach((type) => p.doc.dispatch(close, { type, bubbles: true, detail: 1 }));
+        panel.hidden = true;
+        card.focus();
+        // The notice is back by the page's edge, and Tab comes past others on the way to it.
+        const past = p.doc.createElement('button');
+        p.el('main-content').append(past);
+        p.key('Tab');
+        past.focus();
+        p.doc.dispatch(past, { type: 'keyup', key: 'Tab', bubbles: true });
+      }
+      panel.hidden = true;
+      await answer('close');
+      const wanted = touched === null ? p.el('main-content') : card;
+      assert.ok(p.doc.activeElement === wanted, `${why}: on ${p.doc.activeElement.tagName}`);
+    }
+  });
+
+  await test('focus that the reconnect dialog takes along is not where the owner went: after a touch cancel leads to the link', async () => {
+    for (const where of ['page', 'sheet']) {
+      const p = glancePage();
+      const stream = liveStream(p);
+      stream.sources[0].open();
+      stream.sources[0].send('continuity', { state: 'connected' });
+      const { links, press, go, answer } = opens(p, true);
+      const heading = p.doc.createElement('button');
+      let link;
+      if (where === 'sheet') ({ link } = sheetOver(p, heading));
+      else { [link] = links({ text: 'memories' }); p.el('main-content').append(heading, link); }
+      heading.focus();
+      p.doc.dispatch(link, { type: 'click', bubbles: true, detail: 1 });
+      go();
+      await settle();
+      p.tick(2200);
+      for (const time of ['once', 'twice']) {
+        await loseStream(p, stream);
+        // Long after the press on it, as when the link comes back by itself.
+        await returnStream(p, stream, 600);
+        p.tick(600);
+        assert.ok(p.doc.activeElement !== link, `control: ${where}, ${time}: focus isn't on the link`);
+      }
+      await answer('cancel');
+      assert.ok(p.doc.activeElement === link, `${where}: on ${p.doc.activeElement.tagName}`);
+    }
   });
 
   await test('the way back is one button, kept as it changes, and calls the latest answer', () => {

@@ -386,8 +386,7 @@
     function back() {
       // Closing an entry gives up what a link in it was opening. A back the owner took
       // goes on.
-      const opening = reading ? window.solMoves?.current?.() : null;
-      if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+      if (reading) window.solMoves?.giveUp();
       const id = current?.id;
       reading = false;
       host.clear();
