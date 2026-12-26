@@ -13,6 +13,14 @@
       "en-US",
       "id"
     ],
+    "japanese": [
+      "en-US",
+      "ja"
+    ],
+    "korean": [
+      "en-US",
+      "ko"
+    ],
     "all_ten": [
       "en-US",
       "es-419",
@@ -116,6 +124,14 @@
     "VE"
   ],
   "single_tag": [
+    { "tag": "ja", "packaged": "japanese", "expected": "ja" },
+    { "tag": "ja-JP", "packaged": "japanese", "expected": "ja" },
+    { "tag": "ja-Jpan-JP", "packaged": "japanese", "expected": "ja" },
+    { "tag": "ja-Latn", "packaged": "japanese", "expected": "en-US" },
+    { "tag": "ko", "packaged": "korean", "expected": "ko" },
+    { "tag": "ko-KR", "packaged": "korean", "expected": "ko" },
+    { "tag": "ko-Kore-KR", "packaged": "korean", "expected": "ko" },
+    { "tag": "ko-Latn", "packaged": "korean", "expected": "en-US" },
     { "tag": "id", "packaged": "indonesian", "expected": "id" },
     { "tag": "id-ID", "packaged": "indonesian", "expected": "id" },
     { "tag": "id-Latn-ID", "packaged": "indonesian", "expected": "id" },
@@ -233,6 +249,10 @@
     { "tag": "de", "packaged": "en_only", "expected": "en-US" }
   ],
   "accept_language": [
+    { "header": "ja-JP,en-US;q=0.9", "packaged": "japanese", "expected": "ja" },
+    { "header": "en-US,ja-JP;q=0.9", "packaged": "japanese", "expected": "en-US" },
+    { "header": "ko-KR,en-US;q=0.9", "packaged": "korean", "expected": "ko" },
+    { "header": "en-US,ko-KR;q=0.9", "packaged": "korean", "expected": "en-US" },
     { "header": "in-ID,en-US;q=0.9", "packaged": "indonesian", "expected": "id" },
     { "header": "ms-MY,id-ID;q=0.9,en;q=0.8", "packaged": "indonesian", "expected": "id" },
     { "header": "en-US,id-ID;q=0.9", "packaged": "indonesian", "expected": "en-US" },

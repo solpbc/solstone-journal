@@ -30,6 +30,8 @@ LOCALES = (
     "fr",
     "pt-BR",
     "id",
+    "ja",
+    "ko",
 )
 CODES = {
     "standalone-retired": "standalone-retired",
@@ -1376,7 +1378,7 @@ exit 0
             problem = (problem or "") + " version saw the language"
         self.check("setup receives an explicit English choice", problem or None)
 
-        for tag in ("pt-BR", "id"):
+        for tag in ("pt-BR", "id", "ja", "ko"):
             code, text, records, _prefix, _home = self._spy_install(
                 ["--no-path", "--no-start"],
                 {"SOLSTONE_INSTALL_LANG": tag},
@@ -1390,6 +1392,7 @@ exit 0
             elif any(env.get("SOLSTONE_LOCALE") != tag for env in setups):
                 problem = (problem or "") + " setup locale"
             self.check(f"setup and this script both speak {tag}", problem or None)
+
 
     def language_selection(self):
         prefix = self.fresh("tag")

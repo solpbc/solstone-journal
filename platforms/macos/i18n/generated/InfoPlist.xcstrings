@@ -45,6 +45,18 @@
             "value": "journal"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -116,6 +128,18 @@
           }
         },
         "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -195,6 +219,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 sol pbc. tutti i diritti riservati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. All rights reserved."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. All rights reserved."
           }
         },
         "my": {

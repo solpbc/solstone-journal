@@ -238,6 +238,23 @@ mod tests {
     }
 
     #[test]
+    fn japanese_and_korean_negotiate_to_packaged_locales() {
+        let supported = &["en-US", "de", "ja", "ko"];
+        let prefs = |tags: &[&str]| tags.iter().map(|t| (*t).to_string()).collect::<Vec<_>>();
+        for (input, expected) in [
+            (&["ja"][..], "ja"),
+            (&["ja-JP", "en-US"][..], "ja"),
+            (&["ko"][..], "ko"),
+            (&["ko-KR", "en-US"][..], "ko"),
+            (&["vi-VN", "ja-JP"][..], "ja"),
+            (&["vi-VN", "ko-KR"][..], "ko"),
+            (&["vi-VN"][..], "en-US"),
+        ] {
+            assert_eq!(negotiate(&prefs(input), supported), expected, "{input:?}");
+        }
+    }
+
+    #[test]
     fn non_english_locale_for_omits_english_and_keeps_other_tags() {
         assert_eq!(non_english_locale_for(ENGLISH), None);
         assert_eq!(non_english_locale_for("en-XA"), Some("en-XA"));

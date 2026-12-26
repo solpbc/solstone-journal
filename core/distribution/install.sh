@@ -92,7 +92,7 @@ BOOTSTRAP_PLATFORM_TAKEOVER=1
 bootstrap_init_lang() {
 	_bs_tag=${_bs_requested-}
 	case "$_bs_tag" in
-	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr|pt-BR|id) ;;
+	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr|pt-BR|id|ja|ko) ;;
 	*) _bs_tag=en-US ;;
 	esac
 	if [ "$_bs_tag" != en-US ]; then
@@ -2606,6 +2606,396 @@ bootstrap_lookup() {
 		;;
 	id:libz-missing)
 		_bs_lookup='libz.so.1 tidak ada; instal pustaka tersebut'
+		;;
+	ja:installed)
+		_bs_lookup='{1} {2}を{3}にインストールしました'
+		;;
+	ja:path-not-updated)
+		_bs_lookup='PATHは更新していません (--no-path)'
+		;;
+	ja:path-updated)
+		_bs_lookup='{1}のPATHを更新しました'
+		;;
+	ja:use-terminal-file)
+		_bs_lookup='このターミナルでsolstoneを使うには: . {1}'
+		;;
+	ja:new-terminals)
+		_bs_lookup='新しいターミナルではsolstoneを使えます。このターミナルで使うには: . ~/.profile'
+		;;
+	ja:use-terminal-profile)
+		_bs_lookup='このターミナルでsolstoneを使うには: . ~/.profile'
+		;;
+	ja:then-version)
+		_bs_lookup='次に実行: {1} --version'
+		;;
+	ja:finish-browser)
+		_bs_lookup='今開いたブラウザでセットアップを完了してください。閉じた場合は、次を実行してください: solstone journal open /init'
+		;;
+	ja:finish-command)
+		_bs_lookup='セットアップを完了するには: solstone journal open /init'
+		;;
+	ja:browser-failed)
+		_bs_lookup='ブラウザを開けませんでした。上のコマンドを実行してください。'
+		;;
+	ja:forward-ports)
+		_bs_lookup='別のコンピューターから使うには、ジャーナルのポートをSSHで転送してください:'
+		;;
+	ja:replace-login)
+		_bs_lookup='YOUR_LOGINとJOURNAL_COMPUTERを、このコンピューターのSSHのユーザー名とアドレスに置き換えて、そのターミナルを開いたままにしてください。'
+		;;
+	ja:print-url-init)
+		_bs_lookup='次に、このコンピューターでsolstone journal open /init --print-urlを実行し、表示されたリンクを1分以内にもう一方のコンピューターで開いてください。'
+		;;
+	ja:next-app)
+		_bs_lookup='次の手順: このコンピューターにsolstoneアプリを追加してください。'
+		;;
+	ja:after-setup-gui)
+		_bs_lookup='セットアップのあとでsolstone journal open /app/network/を実行し、「デバイスをペアリング」を選んで、ペアリングリンクを作成してください。'
+		;;
+	ja:after-setup-headless)
+		_bs_lookup='セットアップのあとで、このコンピューターでsolstone journal open /app/network/ --print-urlを実行してください。1分以内にもう一方のコンピューターでそのリンクを開き、「デバイスをペアリング」を選んで、ペアリングリンクを作成してください。'
+		;;
+	ja:linux-app)
+		_bs_lookup='linuxアプリのセットアップ: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	ja:verified-installed)
+		_bs_lookup='{3}にインストール済みの{1} {2}を検証しました'
+		;;
+	ja:prune-left)
+		_bs_lookup='古いバージョンはそのまま残っています: {1}'
+		;;
+	ja:prune-one)
+		_bs_lookup='古いバージョンを1個削除しました。{1}と、その前にインストールした2個のバージョンは残ります'
+		;;
+	ja:prune-many)
+		_bs_lookup='古いバージョンを{1}個削除しました。{2}と、その前にインストールした2個のバージョンは残ります'
+		;;
+	ja:prune-retained)
+		_bs_lookup='バージョンのディレクトリを{1}個残しました。current -> {2}'
+		;;
+	ja:prune-retry)
+		_bs_lookup='古いバージョンの整理中にcurrentポインターが変更されました。もう一度お試しください'
+		;;
+	ja:models-unfinished)
+		_bs_lookup='setup-failed: モデルのインストールが完了しませんでした。{1}/bin/{2} install-models --variant autoを実行してから、同じinstall.shコマンドをもう一度実行して、セットアップを完了してください'
+		;;
+	ja:setup-refused)
+		_bs_lookup='セットアップは変更を加える前に拒否され、currentポインターの指す先は元に戻しました。拒否の原因を解決してから、同じinstall.shコマンドをもう一度実行してください'
+		;;
+	ja:setup-pending)
+		_bs_lookup='currentポインターは候補のバージョンを指したままで、インストールの控えではセットアップが未完了になっています。同じinstall.shコマンドをもう一度実行してください'
+		;;
+	ja:receipt-pending)
+		_bs_lookup='セットアップは完了しましたが、インストールの控えは未完了のままです。同じinstall.shコマンドをもう一度実行してください'
+		;;
+	ja:standalone-retired)
+		_bs_lookup='何も変更していません。ジャーナルをインストールするには、次を実行してください: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}'
+		;;
+	ja:package-route)
+		_bs_lookup='このインストールの所有元はパッケージデータベースです。次を実行してください: {1}'
+		;;
+	ja:upgrade-missing)
+		_bs_lookup='インストール済みのジャーナルは検出されませんでした。ドキュメントにあるインストールコマンドを、--upgradeを付けずに実行してください'
+		;;
+	ja:downgrade)
+		_bs_lookup='ダウングレードとロールバックには対応していません。アップデートできるのは新しいバージョンだけです ({1} < {2})'
+		;;
+	ja:newer-release)
+		_bs_lookup='インストール済みのファイルを、署名付きリリースと照合できませんでした。より新しいリリースをインストールしてください。'
+		;;
+	ja:version-compare)
+		_bs_lookup='{1}と{2}を比較できません。現在のバージョンを再インストールしてください'
+		;;
+	ja:home-unset)
+		_bs_lookup='HOMEが設定されていません'
+		;;
+	ja:macos-app)
+		_bs_lookup='macosではjournal.appを使います。次を使ってインストールしてください: https://solstone.app/install.sh'
+		;;
+	ja:os-name)
+		_bs_lookup='os={1}'
+		;;
+	ja:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	ja:prefix-not-dir)
+		_bs_lookup='選択したインストール先は、実体のあるディレクトリではありません。そのままにして、別の--prefixを選んでください'
+		;;
+	ja:prefix-dot-segments)
+		_bs_lookup='選択したインストール先のパスに「.」または「..」の要素が含まれています。正規の--prefixを選んでください'
+		;;
+	ja:prefix-unwritable)
+		_bs_lookup='選択したインストール先を作成できませんでした。書き込める--prefixを選んでください'
+		;;
+	ja:not-ours)
+		_bs_lookup='{1}/current、{1}/versions、または{1}/install-receiptが、検証済みのsolstone-journalのインストールによるものではないため、何も変更していません。以前のインストールで残ったものがある場合は、それを別の場所に移してから、このコマンドをもう一度実行してください。そうでない場合は、別の--prefixを選んでください'
+		;;
+	ja:both-routes)
+		_bs_lookup='ディレクトリ形式のインストールとパッケージのインストールの両方があります。どちらもそのままにして、どちらか1つを選んでください'
+		;;
+	ja:version-not-dir)
+		_bs_lookup='選択したバージョンのパスは、実体のあるディレクトリではありません。そのままにして、solstone journal setupを実行してください'
+		;;
+	ja:version-provenance)
+		_bs_lookup='選択したバージョンは、由来の情報が不完全です。そのままにして、solstone journal setupを実行してください'
+		;;
+	ja:lane-receipt)
+		_bs_lookup='引き継いだディレクトリツリーに、リリースチャンネルの控えがありません。--lane release、staging、またはdevを付けて、もう一度実行してください'
+		;;
+	ja:lock-stale)
+		_bs_lookup='古くなったインストールのロックを削除できませんでした。実行中のinstall.shがなければ、{1}を削除してから、もう一度お試しください'
+		;;
+	ja:lock-acquired)
+		_bs_lookup='別のインストール処理が{1}を取得しました。完了するまで待ってから、もう一度お試しください'
+		;;
+	ja:lock-held)
+		_bs_lookup='別のインストール処理が{1}を保持している可能性があります。完了するまで待つか、実行中のinstall.shがなければそのロックのディレクトリだけを削除してから、もう一度お試しください'
+		;;
+	ja:path-changed)
+		_bs_lookup='インストール中に、選択したバージョンのパスが変更されました。もう一度お試しください'
+		;;
+	ja:path-changed-leave)
+		_bs_lookup='インストール中に、選択したバージョンのパスが変更されました。そのままにして、もう一度お試しください'
+		;;
+	ja:versions-changed)
+		_bs_lookup='インストール中に{1}/versionsが変更されました。もう一度お試しください'
+		;;
+	ja:unfinished-clear)
+		_bs_lookup='以前の未完了のインストールを{1}/versionsから削除できませんでした。もう一度お試しください'
+		;;
+	ja:unknown-argument)
+		_bs_lookup='不明な引数です: {1}'
+		;;
+	ja:installer-outdated)
+		_bs_lookup='このinstall.sh (リビジョン{1})は、このリリースに必要なインストーラーの最小リビジョン ({2})より古いバージョンです。最新のインストーラーを入手してください: https://solstone.app/install.sh'
+		;;
+	ja:flip-unrestored)
+		_bs_lookup='currentポインターを切り替えられませんでした。指す先を元に戻すこともできませんでした。{1}を調べてから、同じinstall.shコマンドをもう一度実行してください'
+		;;
+	ja:setup-unrestored)
+		_bs_lookup='セットアップは変更を加える前に拒否されました。currentポインターの指す先を元に戻せませんでした。{1}を調べてから、同じinstall.shコマンドをもう一度実行してください'
+		;;
+	ja:adopted-tree-hint)
+		_bs_lookup='既存のディレクトリツリーはそのままにして、solstone journal setupを実行してください。それでも拒否される場合は、別の--prefixを選んでください'
+		;;
+	ja:floor-still-running)
+		_bs_lookup='現在のインストールは変更していません。引き続き動作します。'
+		;;
+	ja:libc-undetermined)
+		_bs_lookup='glibcのバージョンを特定できませんでした。ジャーナルにはglibc 2.34以降が必要です。何も変更していません。解決するには: Ubuntu 22.04、Debian 12、RHEL 9、Fedora 35、またはそれより新しいリリースなど、glibcベースのlinuxでインストーラーを実行してください。'
+		;;
+	ja:glibc-too-old)
+		_bs_lookup='このシステムのglibcは{1}ですが、ジャーナルにはglibc 2.34以降が必要です。何も変更していません。解決するには: Ubuntu 22.04、Debian 12、RHEL 9、Fedora 35、またはそれより新しいリリースなど、対応するglibcを含むリリースに移行してから、このコマンドをもう一度実行してください。'
+		;;
+	ja:cxx-missing)
+		_bs_lookup='libstdc++.so.6が見つかりませんでした。ジャーナルにはGCC 11のC++ランタイムが必要です。何も変更していません。解決するには: libstdc++6 (Debian、Ubuntu)またはlibstdc++ (Fedora、RHEL)をインストールしてから、このコマンドをもう一度実行してください。'
+		;;
+	ja:cxx-too-old)
+		_bs_lookup='このシステムのC++ランタイム (libstdc++.so.6)はGCC 11より古く (GLIBCXX_3.4.29がありません)、ジャーナルにはGCC 11以降が必要です。何も変更していません。解決するには: libstdc++6 (Debian、Ubuntu)またはlibstdc++ (Fedora、RHEL)をアップデートしてから、このコマンドをもう一度実行してください。'
+		;;
+	ja:libgomp-missing)
+		_bs_lookup='libgomp.so.1が見つかりませんでした。ジャーナルにはこのライブラリが必要です。何も変更していません。解決するには: libgomp1 (Debian、Ubuntu)またはlibgomp (Fedora、RHEL)をインストールしてから、このコマンドをもう一度実行してください。'
+		;;
+	ja:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1が見つかりませんでした。ジャーナルにはこのライブラリが必要です。何も変更していません。解決するには: libgcc-s1 (Debian、Ubuntu)またはlibgcc (Fedora、RHEL)をインストールしてから、このコマンドをもう一度実行してください。'
+		;;
+	ja:libz-missing)
+		_bs_lookup='libz.so.1がありません。このライブラリをインストールしてください'
+		;;
+	ko:installed)
+		_bs_lookup='{1} {2} 버전을 {3}에 설치했습니다'
+		;;
+	ko:path-not-updated)
+		_bs_lookup='PATH 환경 변수를 업데이트하지 않았습니다(--no-path)'
+		;;
+	ko:path-updated)
+		_bs_lookup='{1} 파일에서 PATH 환경 변수를 업데이트했습니다'
+		;;
+	ko:use-terminal-file)
+		_bs_lookup='이 터미널에서 solstone을 사용하려면: . {1}'
+		;;
+	ko:new-terminals)
+		_bs_lookup='새 터미널에서는 solstone을 사용할 수 있습니다. 이 터미널에서 사용하려면: . ~/.profile'
+		;;
+	ko:use-terminal-profile)
+		_bs_lookup='이 터미널에서 solstone을 사용하려면: . ~/.profile'
+		;;
+	ko:then-version)
+		_bs_lookup='그런 다음 실행: {1} --version'
+		;;
+	ko:finish-browser)
+		_bs_lookup='방금 열린 브라우저에서 초기 설정을 완료하세요. 브라우저를 닫았다면 다음 명령을 실행하세요: solstone journal open /init'
+		;;
+	ko:finish-command)
+		_bs_lookup='초기 설정 완료하기: solstone journal open /init'
+		;;
+	ko:browser-failed)
+		_bs_lookup='브라우저를 열지 못했습니다. 위의 명령을 실행하세요.'
+		;;
+	ko:forward-ports)
+		_bs_lookup='다른 컴퓨터에서 SSH 연결로 저널의 포트를 포워딩하세요:'
+		;;
+	ko:replace-login)
+		_bs_lookup='YOUR_LOGIN 및 JOURNAL_COMPUTER 자리에 이 컴퓨터의 SSH 로그인 계정과 주소를 넣고, 그 터미널을 열어 두세요.'
+		;;
+	ko:print-url-init)
+		_bs_lookup='그런 다음 이 컴퓨터에서 solstone journal open /init --print-url 명령을 실행하고, 출력된 링크를 1분 안에 다른 컴퓨터에서 여세요.'
+		;;
+	ko:next-app)
+		_bs_lookup='다음 단계: 이 컴퓨터에 solstone 앱을 추가하세요.'
+		;;
+	ko:after-setup-gui)
+		_bs_lookup='초기 설정을 마친 뒤 solstone journal open /app/network/ 명령을 실행하고 기기 페어링을 선택해 페어링 링크를 만드세요.'
+		;;
+	ko:after-setup-headless)
+		_bs_lookup='초기 설정을 마친 뒤 이 컴퓨터에서 solstone journal open /app/network/ --print-url 명령을 실행하고, 1분 안에 다른 컴퓨터에서 링크를 연 다음 기기 페어링을 선택해 페어링 링크를 만드세요.'
+		;;
+	ko:linux-app)
+		_bs_lookup='linux 앱 초기 설정: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	ko:verified-installed)
+		_bs_lookup='{3}에 설치된 {1} {2} 버전을 검증했습니다'
+		;;
+	ko:prune-left)
+		_bs_lookup='이전 버전은 그대로 남아 있습니다: {1}'
+		;;
+	ko:prune-one)
+		_bs_lookup='이전 버전 1개를 제거했습니다. {1} 버전과 그 전에 설치한 버전 2개는 남습니다'
+		;;
+	ko:prune-many)
+		_bs_lookup='이전 버전 {1}개를 제거했습니다. {2} 버전과 그 전에 설치한 버전 2개는 남습니다'
+		;;
+	ko:prune-retained)
+		_bs_lookup='버전 디렉터리 {1}개를 남겨 두었습니다. current -> {2}'
+		;;
+	ko:prune-retry)
+		_bs_lookup='이전 버전을 정리하는 동안 현재 버전 포인터(current)가 변경되었습니다. 다시 시도하세요'
+		;;
+	ko:models-unfinished)
+		_bs_lookup='setup-failed: 모델 설치가 완료되지 않았습니다. {1}/bin/{2} install-models --variant auto 명령을 실행한 다음, 같은 install.sh 명령을 다시 실행해 초기 설정을 완료하세요'
+		;;
+	ko:setup-refused)
+		_bs_lookup='초기 설정이 변경을 시작하기 전에 거부되었고, 현재 버전 포인터(current)를 이전 대상으로 되돌렸습니다. 거부된 원인을 해결한 다음 같은 install.sh 명령을 다시 실행하세요'
+		;;
+	ko:setup-pending)
+		_bs_lookup='현재 버전 포인터(current)가 후보 버전을 그대로 가리키고 있으며, 그 설치 확인 기록에는 초기 설정이 끝나지 않은 것으로 표시되어 있습니다. 같은 install.sh 명령을 다시 실행하세요'
+		;;
+	ko:receipt-pending)
+		_bs_lookup='초기 설정은 완료되었지만 설치 확인 기록은 완료되지 않은 상태로 남아 있습니다. 같은 install.sh 명령을 다시 실행하세요'
+		;;
+	ko:standalone-retired)
+		_bs_lookup='아무것도 변경하지 않았습니다. 저널을 설치하려면 다음 명령을 실행하세요: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}'
+		;;
+	ko:package-route)
+		_bs_lookup='이 설치는 패키지 데이터베이스에 속합니다. 다음 명령을 실행하세요: {1}'
+		;;
+	ko:upgrade-missing)
+		_bs_lookup='설치된 저널을 감지하지 못했습니다. 문서에 있는 설치 명령을 --upgrade 옵션 없이 실행하세요'
+		;;
+	ko:downgrade)
+		_bs_lookup='다운그레이드와 롤백은 지원하지 않습니다. 더 새로운 버전으로만 업데이트합니다({1} < {2})'
+		;;
+	ko:newer-release)
+		_bs_lookup='설치된 파일을 서명된 릴리스와 대조해 검증하지 못했습니다. 더 새로운 릴리스를 설치하세요.'
+		;;
+	ko:version-compare)
+		_bs_lookup='{1} 버전과 {2} 버전을 비교할 수 없습니다. 현재 버전을 다시 설치하세요'
+		;;
+	ko:home-unset)
+		_bs_lookup='HOME 환경 변수가 설정되어 있지 않습니다'
+		;;
+	ko:macos-app)
+		_bs_lookup='macos에서는 journal.app을 사용합니다. https://solstone.app/install.sh 스크립트로 설치하세요'
+		;;
+	ko:os-name)
+		_bs_lookup='os={1}'
+		;;
+	ko:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	ko:prefix-not-dir)
+		_bs_lookup='선택한 설치 위치가 실제 디렉터리가 아닙니다. 그대로 두고 다른 --prefix 값을 선택하세요'
+		;;
+	ko:prefix-dot-segments)
+		_bs_lookup='선택한 설치 위치의 경로에 '\''.'\'' 또는 '\''..'\'' 구성 요소가 있습니다. 표준 경로를 --prefix 값으로 선택하세요'
+		;;
+	ko:prefix-unwritable)
+		_bs_lookup='선택한 설치 위치를 만들지 못했습니다. 쓸 수 있는 --prefix 값을 선택하세요'
+		;;
+	ko:not-ours)
+		_bs_lookup='{1}/current, {1}/versions 또는 {1}/install-receipt 항목이 검증된 solstone-journal 설치에서 만든 것이 아니므로 아무것도 변경하지 않았습니다. 그중 이전 설치에서 남은 항목이 있으면 다른 곳으로 옮긴 다음 이 명령을 다시 실행하세요. 그렇지 않으면 다른 --prefix 값을 선택하세요'
+		;;
+	ko:both-routes)
+		_bs_lookup='디렉터리 설치와 패키지 설치가 모두 있습니다. 둘 다 그대로 두고 하나를 선택하세요'
+		;;
+	ko:version-not-dir)
+		_bs_lookup='선택한 버전 경로가 실제 디렉터리가 아닙니다. 그대로 두고 solstone journal setup 명령을 실행하세요'
+		;;
+	ko:version-provenance)
+		_bs_lookup='선택한 버전의 출처 정보가 불완전합니다. 그대로 두고 solstone journal setup 명령을 실행하세요'
+		;;
+	ko:lane-receipt)
+		_bs_lookup='넘겨받은 디렉터리 트리에 릴리스 채널 확인 기록이 없습니다. --lane release, staging 또는 dev 옵션을 붙여 다시 실행하세요'
+		;;
+	ko:lock-stale)
+		_bs_lookup='오래된 설치 잠금을 제거하지 못했습니다. 실행 중인 install.sh 명령이 없으면 {1} 항목을 제거하고 다시 시도하세요'
+		;;
+	ko:lock-acquired)
+		_bs_lookup='다른 설치 작업이 {1} 잠금을 획득했습니다. 끝날 때까지 기다린 다음 다시 시도하세요'
+		;;
+	ko:lock-held)
+		_bs_lookup='다른 설치 작업이 {1} 잠금을 점유하고 있을 수 있습니다. 끝날 때까지 기다리거나, 실행 중인 install.sh 명령이 없으면 그 잠금 디렉터리만 제거한 다음 다시 시도하세요'
+		;;
+	ko:path-changed)
+		_bs_lookup='설치하는 동안 선택한 버전 경로가 변경되었습니다. 다시 시도하세요'
+		;;
+	ko:path-changed-leave)
+		_bs_lookup='설치하는 동안 선택한 버전 경로가 변경되었습니다. 그대로 두고 다시 시도하세요'
+		;;
+	ko:versions-changed)
+		_bs_lookup='설치하는 동안 {1}/versions 디렉터리가 변경되었습니다. 다시 시도하세요'
+		;;
+	ko:unfinished-clear)
+		_bs_lookup='끝나지 않은 이전 설치를 {1}/versions 디렉터리에서 제거하지 못했습니다. 다시 시도하세요'
+		;;
+	ko:unknown-argument)
+		_bs_lookup='알 수 없는 인수: {1}'
+		;;
+	ko:installer-outdated)
+		_bs_lookup='이 install.sh 스크립트(리비전 {1})는 이 릴리스에 필요한 최소 설치 프로그램 리비전({2})보다 이전 버전입니다. 최신 설치 프로그램을 받으세요: https://solstone.app/install.sh'
+		;;
+	ko:flip-unrestored)
+		_bs_lookup='현재 버전 포인터(current)를 전환하지 못했고, 이전 대상으로 되돌리지도 못했습니다. {1} 항목을 살펴본 다음 같은 install.sh 명령을 다시 실행하세요'
+		;;
+	ko:setup-unrestored)
+		_bs_lookup='초기 설정이 변경을 시작하기 전에 거부되었습니다. 현재 버전 포인터(current)를 이전 대상으로 되돌리지 못했습니다. {1} 항목을 살펴본 다음 같은 install.sh 명령을 다시 실행하세요'
+		;;
+	ko:adopted-tree-hint)
+		_bs_lookup='기존 디렉터리 트리를 그대로 두고 solstone journal setup 명령을 실행하세요. 계속 거부되면 다른 --prefix 값을 선택하세요'
+		;;
+	ko:floor-still-running)
+		_bs_lookup='현재 설치는 변경하지 않았으며 계속 실행됩니다.'
+		;;
+	ko:libc-undetermined)
+		_bs_lookup='glibc 버전을 확인하지 못했습니다. 저널에는 glibc 2.34 이상이 필요합니다. 아무것도 변경하지 않았습니다. 해결 방법: glibc 기반 linux(예: Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 또는 더 새로운 릴리스)에서 설치 프로그램을 실행하세요.'
+		;;
+	ko:glibc-too-old)
+		_bs_lookup='이 시스템에는 glibc {1} 버전이 있지만 저널에는 glibc 2.34 이상이 필요합니다. 아무것도 변경하지 않았습니다. 해결 방법: 필요한 glibc가 포함된 릴리스(예: Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 또는 더 새로운 릴리스)로 옮긴 다음 이 명령을 다시 실행하세요.'
+		;;
+	ko:cxx-missing)
+		_bs_lookup='libstdc++.so.6 파일을 찾지 못했습니다. 저널에는 GCC 11 C++ 런타임이 필요합니다. 아무것도 변경하지 않았습니다. 해결 방법: libstdc++6(Debian, Ubuntu) 또는 libstdc++(Fedora, RHEL) 패키지를 설치한 다음 이 명령을 다시 실행하세요.'
+		;;
+	ko:cxx-too-old)
+		_bs_lookup='이 시스템의 C++ 런타임(libstdc++.so.6)은 GCC 11보다 이전 버전이며(GLIBCXX_3.4.29 없음), 저널에는 GCC 11 이상이 필요합니다. 아무것도 변경하지 않았습니다. 해결 방법: libstdc++6(Debian, Ubuntu) 또는 libstdc++(Fedora, RHEL) 패키지를 업데이트한 다음 이 명령을 다시 실행하세요.'
+		;;
+	ko:libgomp-missing)
+		_bs_lookup='libgomp.so.1 파일을 찾지 못했습니다. 저널에는 이 라이브러리가 필요합니다. 아무것도 변경하지 않았습니다. 해결 방법: libgomp1(Debian, Ubuntu) 또는 libgomp(Fedora, RHEL) 패키지를 설치한 다음 이 명령을 다시 실행하세요.'
+		;;
+	ko:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 파일을 찾지 못했습니다. 저널에는 이 라이브러리가 필요합니다. 아무것도 변경하지 않았습니다. 해결 방법: libgcc-s1(Debian, Ubuntu) 또는 libgcc(Fedora, RHEL) 패키지를 설치한 다음 이 명령을 다시 실행하세요.'
+		;;
+	ko:libz-missing)
+		_bs_lookup='libz.so.1 파일이 없습니다. 이 라이브러리를 설치하세요'
 		;;
 	*)
 		return 1

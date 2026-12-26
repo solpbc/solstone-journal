@@ -217,6 +217,8 @@ pub fn language_display_name(tag: &str) -> Option<&'static str> {
         "fr" => Some("French"),
         "pt-BR" => Some("Brazilian Portuguese"),
         "id" => Some("Indonesian"),
+        "ja" => Some("Japanese"),
+        "ko" => Some("Korean"),
         _ => None,
     }
 }
@@ -357,7 +359,9 @@ mod tests {
             "Simplified Chinese (zh-Hans)"
         );
         assert_eq!(format_language_label("es-419"), "Spanish (es-419)");
-        assert_eq!(format_language_label("ja"), "ja");
+        assert_eq!(format_language_label("ja"), "Japanese (ja)");
+        assert_eq!(format_language_label("ko"), "Korean (ko)");
+        assert_eq!(format_language_label("vi"), "vi");
     }
 
     #[test]

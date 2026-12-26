@@ -268,7 +268,7 @@ mod tests {
                 );
                 assert_eq!(applied.as_ref(), candidate);
             }
-            for tag in ["en-US", "my", "zh-TW", "ko"] {
+            for tag in ["en-US", "my", "zh-TW", "vi"] {
                 let applied = apply(candidate, &cfg(Some(json!(tag))));
                 assert!(
                     matches!(applied, Cow::Borrowed(_)),
@@ -279,7 +279,7 @@ mod tests {
             }
         }
         for tag in [
-            "es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr", "pt-BR", "id",
+            "es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr", "pt-BR", "id", "ja", "ko",
         ] {
             let applied = apply(&request, &cfg(Some(json!(tag))));
             assert!(matches!(applied, Cow::Owned(_)), "prod active: {tag}");
@@ -295,6 +295,16 @@ mod tests {
             let applied = apply(&request, &cfg(Some(json!(tag))));
             let sys = applied.system_instruction.as_deref().unwrap();
             assert!(sys.contains("Indonesian (id)"), "{tag}: {sys:?}");
+        }
+        for tag in ["ja", "ja-JP"] {
+            let applied = apply(&request, &cfg(Some(json!(tag))));
+            let sys = applied.system_instruction.as_deref().unwrap();
+            assert!(sys.contains("Japanese (ja)"), "{tag}: {sys:?}");
+        }
+        for tag in ["ko", "ko-KR"] {
+            let applied = apply(&request, &cfg(Some(json!(tag))));
+            let sys = applied.system_instruction.as_deref().unwrap();
+            assert!(sys.contains("Korean (ko)"), "{tag}: {sys:?}");
         }
     }
 

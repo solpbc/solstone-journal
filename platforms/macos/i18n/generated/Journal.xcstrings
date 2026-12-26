@@ -45,6 +45,18 @@
             "value": "non è stato possibile aprire Terminale. riprova."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ターミナルを開けませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "터미널 앱을 열지 못했습니다. 다시 시도하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -119,6 +131,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile trovare Terminale su questo mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmacでターミナルが見つかりませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac에서 터미널 앱을 찾지 못했습니다."
           }
         },
         "my": {
@@ -197,6 +221,18 @@
             "value": "non è stato possibile aprire il terminale di amministrazione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者のターミナルを開けませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자 터미널을 열지 못했습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -273,6 +309,18 @@
             "value": "apri il terminale di amministrazione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "管理者のターミナルを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "관리자 터미널 열기"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -344,6 +392,18 @@
           }
         },
         "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -425,6 +485,18 @@
             "value": "il backup tiene al sicuro il tuo diario. configuralo dal tuo diario."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップはジャーナルを守ります。ジャーナルからセットアップしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업은 내 저널을 안전하게 지킵니다. 내 저널에서 백업을 설정하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -499,6 +571,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "l'app del diario non è riuscita a leggere la risposta del tuo diario."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journalアプリはジャーナルからの応答を読み取れませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 앱이 내 저널의 응답을 읽지 못했습니다."
           }
         },
         "my": {
@@ -577,6 +661,18 @@
             "value": "l'app del diario non è riuscita ad aprire il tuo diario nel tuo browser. riprova."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journalアプリはブラウザでジャーナルを開けませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 앱이 브라우저에서 내 저널을 열지 못했습니다. 다시 시도하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -651,6 +747,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "l'app del diario non è riuscita a connettersi al tuo diario su questo mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journalアプリはこのmacのジャーナルに接続できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 앱이 이 mac에 있는 내 저널에 연결하지 못했습니다."
           }
         },
         "my": {
@@ -729,6 +837,18 @@
             "value": "l'app del diario ha atteso troppo a lungo una risposta dal tuo diario. riprova."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journalアプリからジャーナルへの接続がタイムアウトしました。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 앱이 내 저널의 응답을 너무 오래 기다렸습니다. 다시 시도하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -803,6 +923,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo diario non è ancora pronto per l'app del diario. riprova tra poco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルは、まだjournalアプリから接続できる状態ではありません。少し待ってからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널이 아직 저널 앱에 응답할 준비가 되지 않았습니다. 잠시 후에 다시 시도하세요."
           }
         },
         "my": {
@@ -881,6 +1013,18 @@
             "value": "abbina un dispositivo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスをペアリング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 페어링"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -955,6 +1099,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "annulla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
           }
         },
         "my": {
@@ -1033,6 +1189,18 @@
             "value": "chiudi"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "閉じる"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "닫기"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1107,6 +1275,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "copiato ✓"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーしました ✓"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복사됨 ✓"
           }
         },
         "my": {
@@ -1185,6 +1365,18 @@
             "value": "copia il link"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクをコピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "링크 복사"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1259,6 +1451,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · ⁨%2$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩"
           }
         },
         "my": {
@@ -1337,6 +1541,18 @@
             "value": "⁨%1$@⁩ · ⁨%2$@⁩ · abbinato ⁨%3$@⁩"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · ペアリング日: ⁨%3$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · 페어링: ⁨%3$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1411,6 +1627,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · abbinato ⁨%2$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ペアリング日: ⁨%2$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · 페어링: ⁨%2$@⁩"
           }
         },
         "my": {
@@ -1489,6 +1717,18 @@
             "value": "abbina un dispositivo per collegarlo al tuo diario."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスをペアリングすると、ジャーナルにつながります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기를 페어링하면 내 저널에 연결됩니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1563,6 +1803,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "ancora nessun dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスはまだありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 기기 없음"
           }
         },
         "my": {
@@ -1641,6 +1893,18 @@
             "value": "scade tra ⁨%1$@⁩:⁨%2$@⁩"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと⁨%1$@⁩:⁨%2$@⁩で期限切れ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료까지 ⁨%1$@⁩:⁨%2$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1715,6 +1979,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "apri un nuovo link per abbinare un dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスをペアリングするには、新しいリンクを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기를 페어링하려면 새 링크를 여세요."
           }
         },
         "my": {
@@ -1793,6 +2069,18 @@
             "value": "link scaduto"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクの有効期限が切れました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "링크 만료됨"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -1867,6 +2155,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "caricamento dei dispositivi..."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスを読み込んでいます…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기를 불러오는 중..."
           }
         },
         "my": {
@@ -1945,6 +2245,18 @@
             "value": "chiuso ai dispositivi sulla tua rete"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク上のデバイスには閉じています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 네트워크의 기기에 닫혀 있음"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2019,6 +2331,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "i dispositivi possono comunque abbinarsi tramite la tua rete privata quando è attiva. per abbinare un telefono o un altro computer tramite la tua rete, apri il tuo diario ai dispositivi su quella rete."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライベートネットワークがオンのときは、引き続きプライベートネットワーク経由でデバイスをペアリングできます。自分のネットワーク経由でスマートフォンやほかのコンピューターをペアリングするには、ネットワーク上のデバイスにジャーナルを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "비공개 네트워크가 켜져 있으면 기기는 계속 비공개 네트워크를 통해 페어링할 수 있습니다. 휴대전화나 다른 컴퓨터를 내 네트워크를 통해 페어링하려면 내 저널을 내 네트워크에 여세요."
           }
         },
         "my": {
@@ -2097,6 +2421,18 @@
             "value": "il tuo diario si sta chiudendo ai dispositivi sulla tua rete. riaprilo qui se vuoi che i dispositivi sulla stessa rete si abbinino direttamente."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク上のデバイスに対してジャーナルを閉じています。同じネットワーク上のデバイスを直接ペアリングしたい場合は、ここで再び開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널을 내 네트워크의 기기에 닫고 있습니다. 같은 네트워크의 기기가 직접 페어링하게 하려면 여기에서 다시 여세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2171,6 +2507,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile cambiare se il tuo diario è aperto ai dispositivi sulla tua rete. riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク上のデバイスに対してジャーナルを開くかどうかを変更できませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널을 내 네트워크의 기기에 열지 여부를 변경하지 못했습니다. 다시 시도하세요."
           }
         },
         "my": {
@@ -2249,6 +2597,18 @@
             "value": "i dispositivi non possono connettersi al tuo diario in questo momento."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今、デバイスからジャーナルに接続できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 기기가 내 저널에 연결할 수 없습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2323,6 +2683,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "aperto ai dispositivi sulla tua rete"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク上のデバイスに開いています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 네트워크의 기기에 열려 있음"
           }
         },
         "my": {
@@ -2401,6 +2773,18 @@
             "value": "apri ai dispositivi sulla tua rete"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク上のデバイスに開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 네트워크의 기기에 열기"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2475,6 +2859,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "ultima attività rilevata ⁨%1$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後に確認した日時: ⁨%1$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막으로 확인됨: ⁨%1$@⁩"
           }
         },
         "my": {
@@ -2553,6 +2949,18 @@
             "value": "ultima attività rilevata proprio ora"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後に確認した日時: たった今"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막으로 확인됨: 방금"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2627,6 +3035,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "ultima attività rilevata: sconosciuta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最後に確認した日時: 不明"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막으로 확인된 시각을 알 수 없음"
           }
         },
         "my": {
@@ -2705,6 +3125,18 @@
             "value": "mai connesso"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ接続していません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결한 적 없음"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2779,6 +3211,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "stato ⁨%1$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステータス: ⁨%1$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태 코드 ⁨%1$@⁩"
           }
         },
         "my": {
@@ -2857,6 +3301,18 @@
             "value": "questo mac"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -2931,6 +3387,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "rete locale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルネットワーク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 네트워크"
           }
         },
         "my": {
@@ -3009,6 +3477,18 @@
             "value": "non è stato possibile caricare i tuoi dispositivi in questo momento. riprova tra poco."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在、デバイスを読み込めません。少し待ってからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 기기를 불러오지 못했습니다. 잠시 후에 다시 시도하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3083,6 +3563,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "i dispositivi non sono pronti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスの準備ができていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 목록이 준비되지 않음"
           }
         },
         "my": {
@@ -3161,6 +3653,18 @@
             "value": "avvia il diario, poi riprova."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルを起動してから、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널을 시작한 다음 다시 시도하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3235,6 +3739,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il diario non è in esecuzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルが実行されていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널이 실행 중이 아님"
           }
         },
         "my": {
@@ -3313,6 +3829,18 @@
             "value": "apri un nuovo link"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいリンクを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 링크 열기"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3387,6 +3915,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "fatto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완료"
           }
         },
         "my": {
@@ -3465,6 +4005,18 @@
             "value": "\"⁨%1$@⁩\" ora può connettersi al tuo diario"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「⁨%1$@⁩」からジャーナルに接続できるようになりました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이제 \"⁨%1$@⁩\" 기기가 내 저널에 연결할 수 있습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3539,6 +4091,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "un nuovo dispositivo ora può connettersi al tuo diario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいデバイスからジャーナルに接続できるようになりました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이제 새 기기가 내 저널에 연결할 수 있습니다"
           }
         },
         "my": {
@@ -3617,6 +4181,18 @@
             "value": "su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. non l'hai abbinato?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。ペアリングした覚えがありませんか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 기기에 이와 같은 표식이 표시되는지 확인한 다음, 그 기기에서 답하세요. 직접 페어링하지 않았습니까?"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3691,6 +4267,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "su quel dispositivo, controlla che mostri la stessa marca, poi rispondi lì. può connettersi al tuo diario da qualsiasi luogo. non l'hai abbinato?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのデバイスに同じしるしが表示されていることを確認してから、そちらで答えてください。そのデバイスはどこからでもジャーナルに接続できます。ペアリングした覚えがありませんか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 기기에 이와 같은 표식이 표시되는지 확인한 다음, 그 기기에서 답하세요. 그 기기는 어디서나 내 저널에 연결할 수 있습니다. 직접 페어링하지 않았습니까?"
           }
         },
         "my": {
@@ -3769,6 +4357,18 @@
             "value": "non è stato possibile dissociare questo dispositivo. riprova, oppure rimuovilo da dispositivi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスのペアリングを解除できませんでした。もう一度試すか、デバイス画面から外してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기의 페어링을 해제하지 못했습니다. 다시 시도하거나 기기 화면에서 이 기기를 제거하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3843,6 +4443,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "dissociato. il dispositivo non può connettersi al tuo diario finché non viene abbinato di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングを解除しました。もう一度ペアリングするまで、このデバイスはジャーナルに接続できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링을 해제했습니다. 다시 페어링할 때까지 그 기기는 내 저널에 연결할 수 없습니다."
           }
         },
         "my": {
@@ -3921,6 +4533,18 @@
             "value": "dissocia questo dispositivo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスのペアリングを解除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기 페어링 해제"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -3995,6 +4619,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "codice di abbinamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングコード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 코드"
           }
         },
         "my": {
@@ -4073,6 +4709,18 @@
             "value": "non è stato possibile aprire la schermata di abbinamento"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングを開始できませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링을 열지 못했습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4147,6 +4795,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "scansiona questo codice oppure apri il link sul dispositivo che vuoi abbinare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングするデバイスでこのコードを読み取るか、リンクを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링할 기기에서 이 코드를 스캔하거나 링크를 여세요."
           }
         },
         "my": {
@@ -4225,6 +4885,18 @@
             "value": "link di abbinamento"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングリンク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 링크"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4299,6 +4971,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo diario è chiuso ai dispositivi sulla tua rete, quindi un altro dispositivo non può ancora connettersi direttamente. apri il tuo diario ai dispositivi sulla tua rete per continuare l'abbinamento, oppure attiva la tua rete privata nel diario per abbinare da qualsiasi luogo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク上のデバイスに対してジャーナルが閉じているため、ほかのデバイスはまだ直接接続できません。ペアリングを続けるにはネットワーク上のデバイスにジャーナルを開くか、どこからでもペアリングできるようにジャーナルでプライベートネットワークをオンにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널이 내 네트워크의 기기에 닫혀 있어서 아직 다른 기기가 직접 연결할 수 없습니다. 페어링을 계속하려면 내 저널을 내 네트워크의 기기에 여세요. 또는 어디서나 페어링하려면 내 저널에서 비공개 네트워크를 켜세요."
           }
         },
         "my": {
@@ -4377,6 +5061,18 @@
             "value": "chiuso ai dispositivi sulla tua rete"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク上のデバイスには閉じています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 네트워크의 기기에 닫혀 있음"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4451,6 +5147,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "apertura dell'abbinamento..."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ペアリングを開始しています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "페어링 여는 중..."
           }
         },
         "my": {
@@ -4529,6 +5237,18 @@
             "value": "abbina un dispositivo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスをペアリング"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 페어링"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4603,6 +5323,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "dispositivi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기"
           }
         },
         "my": {
@@ -4681,6 +5413,18 @@
             "value": "diari collegati"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかのジャーナル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "연결된 다른 저널"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4755,6 +5499,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "rimuovi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거"
           }
         },
         "my": {
@@ -4833,6 +5589,18 @@
             "value": "⁨%1$@⁩ perde l'accesso al tuo diario. puoi abbinarlo di nuovo più tardi.\n⁨%2$@⁩"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩はジャーナルにアクセスできなくなります。あとでまたペアリングできます。\n⁨%2$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ 항목은 더 이상 내 저널에 접근할 수 없습니다. 나중에 다시 페어링할 수 있습니다.\n⁨%2$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -4907,6 +5675,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile rimuovere questo dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスを外せませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기를 제거하지 못했습니다"
           }
         },
         "my": {
@@ -4985,6 +5765,18 @@
             "value": "rimuovere ⁨%1$@⁩?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩を外しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ 항목을 제거하시겠습니까?"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5059,6 +5851,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "riprova"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시도"
           }
         },
         "my": {
@@ -5137,6 +5941,18 @@
             "value": "dispositivo senza nome"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前のないデバイス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름 없는 기기"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5211,6 +6027,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "diario senza nome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前のないジャーナル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름 없는 저널"
           }
         },
         "my": {
@@ -5289,6 +6117,18 @@
             "value": "i tuoi dispositivi"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 기기"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5363,6 +6203,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "configurazione iniziale ok"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップ完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 완료"
           }
         },
         "my": {
@@ -5441,6 +6293,18 @@
             "value": "configurazione iniziale ok (⁨%1$@⁩ms)"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップ完了（⁨%1$@⁩ms）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 완료 (⁨%1$@⁩ms)"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5515,6 +6379,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
           }
         },
         "my": {
@@ -5593,6 +6469,18 @@
             "value": "doctor avviato"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doctorを開始しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진단 시작됨"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -5667,6 +6555,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "doctor: ⁨%1$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doctor: ⁨%1$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "진단: ⁨%1$@⁩"
           }
         },
         "my": {
@@ -5911,6 +6811,50 @@
             }
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@quantity@"
+          },
+          "substitutions": {
+            "quantity": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "doctor: ⁨%5$@⁩件のチェック（失敗⁨%2$@⁩件、警告⁨%3$@⁩件、スキップ⁨%4$@⁩件）"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@quantity@"
+          },
+          "substitutions": {
+            "quantity": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "진단: 검사 ⁨%5$@⁩건 (실패 ⁨%2$@⁩건, 경고 ⁨%3$@⁩건, 건너뜀 ⁨%4$@⁩건)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6085,6 +7029,18 @@
             "value": "passo ⁨%1$@⁩ fatto (⁨%2$@⁩)"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ⁨%1$@⁩完了（⁨%2$@⁩）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ 단계 완료 (⁨%2$@⁩)"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6159,6 +7115,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "passo ⁨%1$@⁩ fatto (⁨%2$@⁩, ⁨%3$@⁩ms)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ⁨%1$@⁩完了（⁨%2$@⁩、⁨%3$@⁩ms）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ 단계 완료 (⁨%2$@⁩, ⁨%3$@⁩ms)"
           }
         },
         "my": {
@@ -6237,6 +7205,18 @@
             "value": "errore"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실패"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6311,6 +7291,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "configurazione iniziale non riuscita"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップ失敗"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 실패"
           }
         },
         "my": {
@@ -6389,6 +7381,18 @@
             "value": "configurazione iniziale non riuscita al passo ⁨%1$@⁩"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩でセットアップに失敗しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ 단계에서 초기 설정 실패"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6463,6 +7467,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "[evento malformato] ⁨%1$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[形式が不正なイベント] ⁨%1$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[형식이 잘못된 이벤트] ⁨%1$@⁩"
           }
         },
         "my": {
@@ -6541,6 +7557,18 @@
             "value": "ok"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정상"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6615,6 +7643,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "saltato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "건너뜀"
           }
         },
         "my": {
@@ -6693,6 +7733,18 @@
             "value": "passo ⁨%1$@⁩ saltato"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ⁨%1$@⁩をスキップしました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ 단계 건너뜀"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6767,6 +7819,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "passo ⁨%1$@⁩ saltato (⁨%2$@⁩)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ⁨%1$@⁩をスキップしました（⁨%2$@⁩）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ 단계 건너뜀 (⁨%2$@⁩)"
           }
         },
         "my": {
@@ -6845,6 +7909,18 @@
             "value": "configurazione iniziale avviata"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップを開始しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 시작됨"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -6919,6 +7995,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "configurazione iniziale avviata (versione ⁨%1$@⁩, ⁨%2$@⁩)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップを開始しました（バージョン⁨%1$@⁩、⁨%2$@⁩）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 시작됨 (버전 ⁨%1$@⁩, ⁨%2$@⁩)"
           }
         },
         "my": {
@@ -6997,6 +8085,18 @@
             "value": "passo: ⁨%1$@⁩"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ: ⁨%1$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단계: ⁨%1$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7071,6 +8171,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "passo ⁨%1$@⁩ non riuscito: ⁨%2$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ⁨%1$@⁩が失敗しました: ⁨%2$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ 단계 실패: ⁨%2$@⁩"
           }
         },
         "my": {
@@ -7149,6 +8261,18 @@
             "value": "passo ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단계 ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7223,6 +8347,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "sconosciuto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不明"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알 수 없음"
           }
         },
         "my": {
@@ -7301,6 +8437,18 @@
             "value": "[riga non analizzabile] ⁨%1$@⁩"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[解析できない行] ⁨%1$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[읽을 수 없는 줄] ⁨%1$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7375,6 +8523,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "[evento non riconosciuto] ⁨%1$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[認識できないイベント] ⁨%1$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[인식할 수 없는 이벤트] ⁨%1$@⁩"
           }
         },
         "my": {
@@ -7453,6 +8613,18 @@
             "value": "avviso"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "警告"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "경고"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7527,6 +8699,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "  avviso: ⁨%1$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  警告: ⁨%1$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  경고: ⁨%1$@⁩"
           }
         },
         "my": {
@@ -7605,6 +8789,18 @@
             "value": "  avviso: ⁨%1$@⁩ (correzione: ⁨%2$@⁩)"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  警告: ⁨%1$@⁩（対処法: ⁨%2$@⁩）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  경고: ⁨%1$@⁩ (해결 방법: ⁨%2$@⁩)"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7679,6 +8875,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "configurazione iniziale non terminata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップが完了しませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정이 끝나지 않았습니다"
           }
         },
         "my": {
@@ -7757,6 +8965,18 @@
             "value": "la configurazione iniziale ha segnalato due volte di essere terminata"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップの完了が2回報告されました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 완료가 두 번 보고되었습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7831,6 +9051,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "tempo scaduto per la configurazione iniziale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップがタイムアウトしました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 시간이 초과되었습니다"
           }
         },
         "my": {
@@ -7909,6 +9141,18 @@
             "value": "negato"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可されていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거부됨"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -7983,6 +9227,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "concesso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "許可済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "허용됨"
           }
         },
         "my": {
@@ -8061,6 +9317,18 @@
             "value": "microfono"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マイク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마이크"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8135,6 +9403,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "registrazione dello schermo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "画面収録"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "화면 기록"
           }
         },
         "my": {
@@ -8213,6 +9493,18 @@
             "value": "sconosciuto, controllo dei permessi in corso"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不明（権限を確認しています）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알 수 없음, 권한 확인 중"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8287,6 +9579,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "apri Impostazioni di Sistema › Privacy e Sicurezza e consenti a solstone di accedere al microfono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム設定 › プライバシーとセキュリティを開き、solstoneのマイクを許可してください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 설정 › 개인정보 보호 및 보안을 열고 solstone에 마이크를 허용하세요"
           }
         },
         "my": {
@@ -8365,6 +9669,18 @@
             "value": "apri Impostazioni di Sistema › Privacy e Sicurezza e abilita \"Registrazione schermo e audio di sistema\" per solstone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システム設定 › プライバシーとセキュリティを開き、solstoneの画面収録とシステムオーディオ録音を許可してください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시스템 설정 › 개인정보 보호 및 보안을 열고 solstone에 화면 및 시스템 오디오 녹음을 허용하세요"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8439,6 +9755,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "questa app mantiene in funzione il tuo diario su questo mac. il diario vero e proprio si apre nel tuo browser."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアプリはこのmac上でジャーナルを実行し続けます。ジャーナル自体はブラウザで開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 앱은 이 mac에서 내 저널이 계속 실행되게 합니다. 내 저널 자체는 브라우저에서 열립니다."
           }
         },
         "my": {
@@ -8517,6 +9845,18 @@
             "value": "qui non c'è ancora niente. la creazione del tuo diario viene dopo."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まだ何もありません。次にジャーナルを作成します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아직 아무것도 없습니다. 다음 단계에서 내 저널을 만듭니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8588,6 +9928,18 @@
           }
         },
         "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -8669,6 +10021,18 @@
             "value": "journal"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8743,6 +10107,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 sol pbc. tutti i diritti riservati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. All rights reserved."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. All rights reserved."
           }
         },
         "my": {
@@ -8821,6 +10197,18 @@
             "value": "il tuo diario non è ancora pronto per l'app del diario. riprova tra poco."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルは、まだjournalアプリから接続できる状態ではありません。少し待ってからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널이 아직 저널 앱에 응답할 준비가 되지 않았습니다. 잠시 후에 다시 시도하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -8895,6 +10283,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "annulla"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャンセル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "취소"
           }
         },
         "my": {
@@ -8973,6 +10373,18 @@
             "value": "la configurazione iniziale si ferma."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップが停止します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정이 중지됩니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9047,6 +10459,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "se ripristini lì il backup di questo diario, il nuovo diario ne prende in carico la gestione. questo diario smette di fare il backup finché non lo riattivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このジャーナルのバックアップをそこで復元すると、新しいジャーナルがそれを引き継ぎ、再びオンにするまでこちらのジャーナルのバックアップは停止します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "거기에서 이 저널의 백업을 복원하면 새 저널이 그 백업을 넘겨받고, 이 저널의 백업은 다시 켤 때까지 중지됩니다."
           }
         },
         "my": {
@@ -9125,6 +10549,18 @@
             "value": "altri diari su questo mac"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmac上のほかのジャーナル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac의 다른 저널"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9199,6 +10635,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "entrambi hanno la stessa marca, così i tuoi dispositivi si connettono a quello che è in esecuzione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どちらもしるしが同じなので、デバイスは実行中のほうのジャーナルに接続します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "둘 다 표식이 같으므로 내 기기는 실행 중인 저널에 연결됩니다."
           }
         },
         "my": {
@@ -9277,6 +10725,18 @@
             "value": "quello in ⁨%1$@⁩ condivide questo backup cifrato operato da sol pbc, e solo uno può usarlo. se questo diario smette di fare il backup, attivalo di nuovo nella sezione backup."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩のジャーナルは、sol pbcが運営するこの暗号化バックアップを共有しており、利用できるジャーナルは1つだけです。このジャーナルのバックアップが停止した場合は、バックアップ画面で再びオンにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩에 있는 저널은 sol pbc가 운영하는 이 암호화 백업을 공유하며, 둘 중 하나만 사용할 수 있습니다. 이 저널의 백업이 중지되면 백업 화면에서 다시 켜세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9351,6 +10811,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "mostra nel Finder"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finderに表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finder에서 보기"
           }
         },
         "my": {
@@ -9429,6 +10901,18 @@
             "value": "avvia un nuovo diario"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいジャーナルを開始"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 저널 시작"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9503,6 +10987,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo diario in ⁨%1$@⁩ si ferma e resta lì, invariato. poi inizia la configurazione iniziale, dove puoi ripristinare da un backup."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩のジャーナルは停止し、そのまま変更されずに残ります。次にセットアップが始まり、バックアップから復元できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩에 있는 내 저널은 중지되며 변경 없이 그곳에 남습니다. 다음으로 초기 설정이 시작되며, 이때 백업에서 복원할 수 있습니다."
           }
         },
         "my": {
@@ -9581,6 +11077,18 @@
             "value": "avviare un nuovo diario?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいジャーナルを開始しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 저널을 시작하시겠습니까?"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9655,6 +11163,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo diario si ferma e resta invariato nella sua cartella. durante la configurazione iniziale puoi ripristinare da un backup. puoi tornare a questo diario da qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルは停止し、元のフォルダに変更されずに残ります。セットアップ中にバックアップから復元でき、ここでまたこのジャーナルに戻ることもできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널은 중지되며 변경 없이 폴더에 남습니다. 초기 설정 중에 백업에서 복원할 수 있고, 여기에서 이 저널로 돌아올 수도 있습니다."
           }
         },
         "my": {
@@ -9733,6 +11253,18 @@
             "value": "passa"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切り替え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전환"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9807,6 +11339,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo diario in ⁨%1$@⁩ si ferma e resta lì, invariato. puoi tornare a questo diario da qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩のジャーナルは停止し、そのまま変更されずに残ります。ここでまた戻れます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩에 있는 내 저널은 중지되며 변경 없이 그곳에 남습니다. 여기에서 다시 돌아올 수 있습니다."
           }
         },
         "my": {
@@ -9885,6 +11429,18 @@
             "value": "passare al diario in ⁨%1$@⁩?"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩のジャーナルに切り替えますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩에 있는 저널로 전환하시겠습니까?"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -9959,6 +11515,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "passa a questo diario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このジャーナルに切り替え"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 저널로 전환"
           }
         },
         "my": {
@@ -10037,6 +11605,18 @@
             "value": "rimuovi PIN del pannello"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダッシュボードのPINを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대시보드 PIN 삭제"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10111,6 +11691,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "i tuoi ricordi restano nel tuo diario. il pannello si aprirà senza PIN su ogni dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記憶はジャーナルに残ります。どのデバイスでもダッシュボードはPINなしで開くようになります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기억은 내 저널에 남습니다. 모든 기기에서 대시보드가 PIN 없이 열립니다."
           }
         },
         "my": {
@@ -10189,6 +11781,18 @@
             "value": "rimuovi PIN"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PINを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN 삭제"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10263,6 +11867,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile rimuovere il PIN del pannello. riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダッシュボードのPINを削除できませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대시보드 PIN을 삭제하지 못했습니다. 다시 시도하세요."
           }
         },
         "my": {
@@ -10341,6 +11957,18 @@
             "value": "il PIN del pannello è disattivato."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダッシュボードのPINはオフです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대시보드 PIN이 꺼져 있습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10415,6 +12043,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "rimuovere il PIN del pannello?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダッシュボードのPINを削除しますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대시보드 PIN을 삭제하시겠습니까?"
           }
         },
         "my": {
@@ -10493,6 +12133,18 @@
             "value": "riavvio non riuscito: non è stato possibile leggere il percorso del diario"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再起動に失敗しました: ジャーナルのパスを読み取れませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시작 실패: 저널 경로를 읽지 못했습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10567,6 +12219,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "riavvio non riuscito: il diario non è tornato disponibile"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再起動に失敗しました: ジャーナルが復帰しませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시작 실패: 저널이 다시 응답하지 않았습니다"
           }
         },
         "my": {
@@ -10645,6 +12309,18 @@
             "value": "riavvio non riuscito: il diario non si è riavviato"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再起動に失敗しました: ジャーナルが再起動しませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시작 실패: 저널이 다시 시작되지 않았습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10719,6 +12395,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "l'ambiente di esecuzione nativo incluso del diario manca in ⁨%1$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドルされたネイティブのジャーナルランタイムが⁨%1$@⁩に見つかりません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "함께 제공되는 네이티브 저널 런타임이 ⁨%1$@⁩에 없습니다"
           }
         },
         "my": {
@@ -10797,6 +12485,18 @@
             "value": "non è stato possibile verificare che il processo figlio del diario fosse isolato"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルの子プロセスの受け入れ判定を検証できませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 하위 프로세스의 진입 심사를 확인하지 못했습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -10871,6 +12571,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "isolamento del processo figlio del diario in corso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルの子プロセスの停止処理が進行中です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 하위 프로세스를 중지하는 중입니다"
           }
         },
         "my": {
@@ -10949,6 +12661,18 @@
             "value": "il processo figlio del diario non è configurato"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルの子プロセスが設定されていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 하위 프로세스가 구성되지 않았습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11023,6 +12747,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile preparare ⁨%1$@⁩; si continua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩の準備ができませんでしたが、続行します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ 항목을 준비하지 못했습니다. 계속 진행합니다"
           }
         },
         "my": {
@@ -11101,6 +12837,18 @@
             "value": "l'eseguibile nativo incluso di solstone manca in ⁨%1$@⁩"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バンドルされたネイティブのsolstone実行ファイルが⁨%1$@⁩に見つかりません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "함께 제공되는 네이티브 solstone 실행 파일이 ⁨%1$@⁩에 없습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11175,6 +12923,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile preparare il diario per questo mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmacでジャーナルを使う準備ができませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac에서 저널을 사용할 준비를 하지 못했습니다"
           }
         },
         "my": {
@@ -11253,6 +13013,18 @@
             "value": "il tuo diario si è fermato inaspettatamente più volte entro un minuto"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1分以内にジャーナルが何度も予期せず停止しました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널이 1분 안에 여러 번 예기치 않게 중지되었습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11327,6 +13099,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo diario si è fermato, e non è stato possibile confermare la chiusura di tutti i suoi processi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルは停止しましたが、すべてのプロセスが終了したことを確認できませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널이 중지되었지만, 모든 프로세스가 종료되었는지 확인하지 못했습니다"
           }
         },
         "my": {
@@ -11405,6 +13189,18 @@
             "value": "il tuo diario non può funzionare su questo disco perché il disco non può salvare i file come serve al tuo diario. usa un disco formattato per mac per il tuo diario."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このドライブはジャーナルが必要とする方法でファイルを保存できないため、このドライブではジャーナルを実行できません。ジャーナルにはmac用にフォーマットされたドライブを使用してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 드라이브는 내 저널에 필요한 방식으로 파일을 저장할 수 없어서 내 저널을 실행할 수 없습니다. 내 저널에는 mac용으로 포맷한 드라이브를 사용하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11479,6 +13275,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile configurare il tuo diario. riprova e, se succede ancora, installa di nuovo l'app del diario da solstone.app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルをセットアップできませんでした。もう一度お試しください。解消しない場合は、solstone.appからjournalアプリを入れ直してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널을 설정하지 못했습니다. 다시 시도하고, 계속 발생하면 solstone.app에서 저널 앱을 다시 설치하세요."
           }
         },
         "my": {
@@ -11557,6 +13365,18 @@
             "value": "il diario non era pronto in tempo"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルが時間内に準備できませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널이 제시간에 준비되지 않았습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11631,6 +13451,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "è necessaria la configurazione iniziale del diario prima che l'aggiornamento possa continuare"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップグレードを続ける前に、ジャーナルのセットアップが必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업그레이드를 계속하려면 먼저 저널 초기 설정이 필요합니다"
           }
         },
         "my": {
@@ -11709,6 +13541,18 @@
             "value": "qualcos'altro è configurato per eseguire il tuo diario"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの仕組みがジャーナルを実行するように設定されています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 무언가가 내 저널을 실행하도록 설정되어 있습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11783,6 +13627,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "le porte del diario sono ancora in uso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルのポートがまだ使用中です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 포트가 아직 사용 중입니다"
           }
         },
         "my": {
@@ -11861,6 +13717,18 @@
             "value": "non è stato possibile verificare che le porte del diario siano libere"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルのポートが空いていることを確認できませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 포트가 비어 있는지 확인하지 못했습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -11935,6 +13803,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo diario non può avviarsi perché un'altra app sta usando la connessione che gli serve su questo mac. su un mac condiviso, di solito è il diario di un altro account."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のアプリがこのmacでジャーナルに必要な接続を使用しているため、ジャーナルを起動できません。共有macの場合、通常は別のアカウントのジャーナルです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac에서 다른 앱이 내 저널에 필요한 연결을 사용하고 있어서 내 저널을 시작할 수 없습니다. 여러 사람이 함께 쓰는 mac이라면 대개 다른 계정의 저널입니다."
           }
         },
         "my": {
@@ -12013,6 +13893,18 @@
             "value": "non è stato possibile stabilire se qualcos'altro stia eseguendo il tuo diario"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほかの何かがジャーナルを実行しているかどうかを判別できませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 무언가가 내 저널을 실행 중인지 확인하지 못했습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12087,6 +13979,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "a journal.app mancano dati validi di versione o di build"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal.appに有効なリリースIDがありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal.app에 유효한 릴리스 식별 정보가 없습니다"
           }
         },
         "my": {
@@ -12165,6 +14069,18 @@
             "value": "solstone journal install-models --required-only non riuscito (codice di uscita ⁨%1$@⁩, motivo dell'arresto ⁨%2$@⁩)"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone journal install-models --required-onlyが失敗しました（終了コード: ⁨%1$@⁩、終了理由: ⁨%2$@⁩）"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone journal install-models --required-only 실패 (종료 코드 ⁨%1$@⁩, 종료 사유 ⁨%2$@⁩)"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12239,6 +14155,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "backup"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업"
           }
         },
         "my": {
@@ -12317,6 +14245,18 @@
             "value": "copiato"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーしました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복사됨"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12391,6 +14331,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "copia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복사"
           }
         },
         "my": {
@@ -12469,6 +14421,18 @@
             "value": "non è stato possibile copiare. seleziona il testo e copialo."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーできませんでした。テキストを選択してコピーしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복사하지 못했습니다. 텍스트를 선택한 다음 복사하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12543,6 +14507,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "spazio occupato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ディスク使用量"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "디스크 사용량"
           }
         },
         "my": {
@@ -12621,6 +14597,18 @@
             "value": "stato"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "状態"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "상태"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12695,6 +14683,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "avvia il diario quando accedi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン時にjournalを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인할 때 저널 실행"
           }
         },
         "my": {
@@ -12773,6 +14773,18 @@
             "value": "posizione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "場所"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위치"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12847,6 +14859,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "apri il backup"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップ画面を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업 열기"
           }
         },
         "my": {
@@ -12925,6 +14949,18 @@
             "value": "apri il tuo diario"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널 열기"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -12999,6 +15035,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "riavvia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再起動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시작"
           }
         },
         "my": {
@@ -13077,6 +15125,18 @@
             "value": "stato di esecuzione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行状態"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 상태"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13151,6 +15211,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "stato di esecuzione →"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行状態 →"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 상태 →"
           }
         },
         "my": {
@@ -13229,6 +15301,18 @@
             "value": "avvia"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13303,6 +15387,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "avvio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動起動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 시작"
           }
         },
         "my": {
@@ -13381,6 +15477,18 @@
             "value": "ferma"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13455,6 +15563,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "l'app del diario ⁨%1$@⁩ è disponibile."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journalアプリ⁨%1$@⁩が利用できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 앱 ⁨%1$@⁩ 버전을 사용할 수 있습니다."
           }
         },
         "my": {
@@ -13533,6 +15653,18 @@
             "value": "la ricerca di aggiornamenti del diario non è riuscita."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルのアップデート確認に失敗しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 업데이트를 확인하지 못했습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13607,6 +15739,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "la ricerca di aggiornamenti non è riuscita. il controllo precedente aveva trovato la versione ⁨%1$@⁩ dell'app del diario."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデート確認に失敗しました。先にjournalアプリ⁨%1$@⁩が見つかっています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트를 확인하지 못했습니다. 앞서 저널 앱 ⁨%1$@⁩ 버전을 찾았습니다."
           }
         },
         "my": {
@@ -13685,6 +15829,18 @@
             "value": "l'aggiornamento richiede attenzione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデートの確認が必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트에 확인이 필요함"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13759,6 +15915,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "vedi gli aggiornamenti del diario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルのアップデートを表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 업데이트 보기"
           }
         },
         "my": {
@@ -13837,6 +16005,18 @@
             "value": "il tuo diario, a colpo d'occhio"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルの概要"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한눈에 보는 내 저널"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -13911,6 +16091,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo diario, marca non ancora letta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナル、しるしはまだ読み取っていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널, 표식을 아직 읽지 않음"
           }
         },
         "my": {
@@ -13989,6 +16181,18 @@
             "value": "non è stato possibile aprire questo diario"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このジャーナルを開けませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 저널을 열지 못했습니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14063,6 +16267,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non si è spostato niente. il tuo diario è sempre stato qui. lo riconosci dalla sua marca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何も移動していません。ジャーナルは最初からここにありました。しるしで自分のジャーナルだとわかります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아무것도 옮기지 않았습니다. 내 저널은 늘 여기에 있었습니다. 표식으로 알아볼 수 있습니다."
           }
         },
         "my": {
@@ -14141,6 +16357,18 @@
             "value": "apertura di questo diario in corso"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このジャーナルを開いています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 저널을 여는 중"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14215,6 +16443,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "diario trovato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルが見つかりました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널을 찾았습니다"
           }
         },
         "my": {
@@ -14293,6 +16533,18 @@
             "value": "indietro"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뒤로"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14367,6 +16619,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "scegli"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택"
           }
         },
         "my": {
@@ -14445,6 +16709,18 @@
             "value": "⁨%1$@⁩ di ⁨%2$@⁩"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩/⁨%2$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%2$@⁩ 중 ⁨%1$@⁩"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14519,6 +16795,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "continua"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속"
           }
         },
         "my": {
@@ -14597,6 +16885,18 @@
             "value": "continua nell'app di solstone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstoneアプリで続ける"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone 앱에서 계속"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14671,6 +16971,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ / ⁨%2$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ / ⁨%2$@⁩"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ / ⁨%2$@⁩"
           }
         },
         "my": {
@@ -14749,6 +17061,18 @@
             "value": "quando hai finito, questa finestra passa al passaggio successivo."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完了すると、このウィンドウは次に進みます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마치면 이 창이 다음 단계로 넘어갑니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14823,6 +17147,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "termina la configurazione iniziale nel tuo browser"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラウザでセットアップを完了"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "브라우저에서 초기 설정 마치기"
           }
         },
         "my": {
@@ -14901,6 +17237,18 @@
             "value": "questa cartella si sovrappone a quella di un altro diario su questo mac. scegli un'altra cartella."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このフォルダはこのmac上の別のジャーナルと重なっています。別のフォルダを選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 폴더는 이 mac의 다른 저널과 겹칩니다. 다른 폴더를 선택하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -14975,6 +17323,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "torna al diario in ⁨%1$@⁩"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩のジャーナルに戻る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩에 있는 저널로 돌아가기"
           }
         },
         "my": {
@@ -15053,6 +17413,18 @@
             "value": "per cambiare diario, completa la configurazione iniziale nell'app di solstone oppure salta quel passaggio. puoi abbinare l'app più tardi in dispositivi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルを変更するには、solstoneアプリでセットアップを完了するか、その手順をスキップしてください。アプリはあとでデバイス画面でペアリングできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널을 바꾸려면 solstone 앱에서 초기 설정을 마치거나 그 단계를 건너뛰세요. 앱은 나중에 기기 화면에서 페어링할 수 있습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15127,6 +17499,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "la configurazione iniziale è già iniziata nell'app di solstone. aprila per completarla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップはすでにsolstoneアプリで始まっています。アプリを開いて完了してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone 앱에서 이미 초기 설정이 시작되었습니다. 앱을 열어 마치세요."
           }
         },
         "my": {
@@ -15205,6 +17589,18 @@
             "value": "l'app di solstone sta già terminando un'altra configurazione iniziale. terminala lì, oppure apri questo diario qui."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstoneアプリではすでに別のセットアップを進めています。そちらを完了するか、ここでこのジャーナルを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone 앱이 이미 다른 초기 설정을 마무리하고 있습니다. 그 앱에서 마치거나, 여기에서 이 저널을 여세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15279,6 +17675,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "salta la configurazione iniziale dell'app"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリのセットアップをスキップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 초기 설정 건너뛰기"
           }
         },
         "my": {
@@ -15357,6 +17765,18 @@
             "value": "non è stato possibile saltare la configurazione iniziale dell'app. esci dall'app del diario e riaprila per controllare la configurazione iniziale."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリのセットアップをスキップできませんでした。journalアプリを終了して開き直し、セットアップを確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 초기 설정을 건너뛰지 못했습니다. 저널 앱을 종료했다가 다시 열어 초기 설정을 확인하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15431,6 +17851,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "l'app di solstone è già connessa a un diario. apri l'app di solstone per cambiare quella connessione, oppure apri questo diario qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstoneアプリはすでにジャーナルに接続されています。接続を変更するにはsolstoneアプリを開くか、ここでこのジャーナルを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone 앱이 이미 저널에 연결되어 있습니다. 그 연결을 변경하려면 solstone 앱을 여세요. 또는 여기에서 이 저널을 여세요."
           }
         },
         "my": {
@@ -15509,6 +17941,18 @@
             "value": "puoi abbinare l'app di solstone più tardi in dispositivi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstoneアプリはあとでデバイス画面でペアリングできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에 기기 화면에서 solstone 앱을 페어링할 수 있습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15583,6 +18027,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "completa la configurazione iniziale nell'app di solstone prima di cambiare diario."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルを変更する前に、solstoneアプリでセットアップを完了してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널을 바꾸기 전에 solstone 앱에서 초기 설정을 마치세요."
           }
         },
         "my": {
@@ -15661,6 +18117,18 @@
             "value": "non è stato possibile continuare la configurazione iniziale nell'app di solstone."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstoneアプリでセットアップを続けられませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone 앱에서 초기 설정을 계속하지 못했습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15735,6 +18203,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "la configurazione iniziale non è continuata nell'app di solstone. aprila per continuare, oppure riprova qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstoneアプリでセットアップが進んでいません。アプリを開いて続けるか、ここでもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone 앱에서 초기 설정이 이어지지 않았습니다. 계속하려면 앱을 열거나, 여기에서 다시 시도하세요."
           }
         },
         "my": {
@@ -15813,6 +18293,18 @@
             "value": "cartella del diario"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルのフォルダ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 폴더"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -15887,6 +18379,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "posizione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "場所"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위치"
           }
         },
         "my": {
@@ -15965,6 +18469,18 @@
             "value": "non è stato possibile cambiare l'avvio all'accesso."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ログイン時に開く設定を変更できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로그인 시 시작 설정을 변경하지 못했습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16039,6 +18555,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "l'avvio all'accesso non è disponibile con l'app in questa posizione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アプリが今ある場所では、ログイン時に開く設定は利用できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱이 있는 이 위치에서는 로그인 시 시작을 사용할 수 없습니다."
           }
         },
         "my": {
@@ -16117,6 +18645,18 @@
             "value": "inserisci il tuo nome come testo semplice."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前はプレーンテキストで入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름을 일반 텍스트로 입력하세요."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16191,6 +18731,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "inserisci il nome che vuoi che il tuo diario usi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルで使う名前を入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널에서 사용할 이름을 입력하세요."
           }
         },
         "my": {
@@ -16269,6 +18821,18 @@
             "value": "il tuo diario lo usa nei riepiloghi e nelle trascrizioni, e per capire qual è la tua voce. puoi cambiarlo in qualsiasi momento nelle impostazioni."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルはこの名前を要約と文字起こしに使い、どの声が自分の声かを見分けるためにも使います。設定からいつでも変更できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널은 요약과 전사문에서, 그리고 어느 목소리가 내 목소리인지 구별할 때 이 이름을 사용합니다. 설정에서 언제든 바꿀 수 있습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16343,6 +18907,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo nome"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름"
           }
         },
         "my": {
@@ -16421,6 +18997,18 @@
             "value": "creiamo il tuo diario su questo mac"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmacにジャーナルを作成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac에 내 저널을 만듭니다"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16495,6 +19083,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "nome, o come preferisci che ti chiamino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名、またはふだん呼ばれている名前"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름 또는 평소 불리는 이름"
           }
         },
         "my": {
@@ -16573,6 +19173,18 @@
             "value": "su questo mac"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmac上"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac에서"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16647,6 +19259,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "le richieste al modello restano su questo mac. \"continua\" avvia il download."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルへのリクエストはこのmacの外に出ません。続けるとダウンロードが始まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 요청은 이 mac에 머뭅니다. 계속을 선택하면 다운로드가 시작됩니다."
           }
         },
         "my": {
@@ -16725,6 +19349,18 @@
             "value": "apri il tuo diario"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널 열기"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16799,6 +19435,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "apri la pagina di configurazione iniziale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップページを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 페이지 열기"
           }
         },
         "my": {
@@ -16877,6 +19525,18 @@
             "value": "ripristina da un backup"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップから復元"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업에서 복원"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -16951,6 +19611,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile completare la configurazione del tuo diario. riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルのセットアップを完了できませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널의 초기 설정을 마치지 못했습니다. 다시 시도하세요."
           }
         },
         "my": {
@@ -17029,6 +19701,18 @@
             "value": "configura solstone"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstoneをセットアップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone 초기 설정"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17103,6 +19787,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile salvare l'avanzamento della configurazione iniziale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップの進行状況を保存できませんでした。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 진행 상황을 저장하지 못했습니다."
           }
         },
         "my": {
@@ -17181,6 +19877,18 @@
             "value": "può volerci un minuto."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1分ほどかかる場合があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1분 정도 걸릴 수 있습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17255,6 +19963,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "configurazione del tuo diario in corso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルをセットアップしています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널을 설정하는 중"
           }
         },
         "my": {
@@ -17333,6 +20053,18 @@
             "value": "si avvia automaticamente dopo che accedi a questo mac."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmacにログインしたあと自動で起動します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac에 로그인한 후 자동으로 시작합니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17407,6 +20139,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "avvia la configurazione iniziale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップを開始"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "초기 설정 시작"
           }
         },
         "my": {
@@ -17485,6 +20229,18 @@
             "value": "passo ⁨%1$@⁩ di 7"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手順⁨%1$@⁩/7"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7단계 중 ⁨%1$@⁩단계"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17559,6 +20315,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "l'app di solstone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstoneアプリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone 앱"
           }
         },
         "my": {
@@ -17637,6 +20405,18 @@
             "value": "funziona su questo mac. il tuo microfono, lo schermo e il suono del computer restano disattivati finché non li attivi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmacで実行されます。マイク、画面、コンピューターの音は、それぞれオンにするまでオフのままです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac에서 실행됩니다. 마이크, 화면, 컴퓨터 소리는 직접 켤 때까지 각각 꺼져 있습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17711,6 +20491,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "ragionamento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "思考"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생각"
           }
         },
         "my": {
@@ -17789,6 +20581,18 @@
             "value": "aiuta il tuo diario a dare un senso a ciò che tiene. scegli dove, durante la configurazione iniziale o più tardi."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルが保管しているものを理解するのに役立ちます。どこで実行するかはセットアップ中かあとで選びます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널이 보관하는 것을 이해하도록 돕습니다. 생각을 처리할 곳은 초기 설정 중이나 나중에 선택합니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -17863,6 +20667,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non è stato possibile terminare questo passo. riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この手順を完了できませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 단계를 마치지 못했습니다. 다시 시도하세요."
           }
         },
         "my": {
@@ -17941,6 +20757,18 @@
             "value": "riprova"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再試行"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시도"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18015,6 +20843,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "che cosa configura"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "セットアップする内容"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기에서 설정하는 항목"
           }
         },
         "my": {
@@ -18093,6 +20933,18 @@
             "value": "si trova su questo mac e tiene tutto ciò che vi entra."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このmac上にあり、そこに入ったものをすべて保管します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 mac에 있으며, 들어오는 모든 것을 보관합니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18167,6 +21019,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "dove avviene il ragionamento?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "思考はどこで行いますか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생각은 어디에서 처리됩니까?"
           }
         },
         "my": {
@@ -18245,6 +21109,18 @@
             "value": "il tuo diario resta su questo mac qualunque cosa tu scelga. questo decide solo dove avviene il ragionamento."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どれを選んでも、ジャーナルはこのmac上にとどまります。ここで決めるのは思考を行う場所だけです。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무엇을 선택하든 내 저널은 이 mac에 남습니다. 여기서는 생각을 처리할 곳만 정합니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18319,6 +21195,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "dove si trova il tuo diario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルの場所"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널이 있는 곳"
           }
         },
         "my": {
@@ -18397,6 +21285,18 @@
             "value": "tutto ciò che il tuo diario tiene resta in questa cartella, su questo mac."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルが保管するものは、すべてこのmac上のこのフォルダにとどまります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널이 보관하는 모든 것은 이 mac의 이 폴더에 남습니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18471,6 +21371,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "il tuo diario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널"
           }
         },
         "my": {
@@ -18549,6 +21461,18 @@
             "value": "l'aggiornamento riprenderà quando il tuo diario sarà pronto."
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナルの準備ができ次第、アップデートを続けます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 저널이 준비된 후 내 저널 업데이트가 계속됩니다."
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18623,6 +21547,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "l'app del diario ⁨%1$@⁩ è stata scaricata ed è pronta da installare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journalアプリ⁨%1$@⁩はダウンロード済みで、インストールできます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저널 앱 ⁨%1$@⁩ 버전이 다운로드되어 설치할 준비가 되었습니다."
           }
         },
         "my": {
@@ -18701,6 +21637,18 @@
             "value": "backup"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18775,6 +21723,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "bloccato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブロックされています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "차단됨"
           }
         },
         "my": {
@@ -18853,6 +21813,18 @@
             "value": "dispositivi"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -18927,6 +21899,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "in esecuzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 중"
           }
         },
         "my": {
@@ -19005,6 +21989,18 @@
             "value": "inizio"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "홈"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19076,6 +22072,18 @@
           }
         },
         "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャーナル"
+          }
+        },
+        "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -19157,6 +22165,18 @@
             "value": "posizione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "場所"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위치"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19231,6 +22251,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "non impostato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정되지 않음"
           }
         },
         "my": {
@@ -19309,6 +22341,18 @@
             "value": "stato di esecuzione"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行状態"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 상태"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19383,6 +22427,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "in esecuzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実行中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실행 중"
           }
         },
         "my": {
@@ -19461,6 +22517,18 @@
             "value": "avvio in corso…"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起動しています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시작 중…"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19535,6 +22603,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "avvio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自動起動"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 시작"
           }
         },
         "my": {
@@ -19613,6 +22693,18 @@
             "value": "fermato"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중지됨"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19689,6 +22781,18 @@
             "value": "sconosciuto"
           }
         },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不明"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알 수 없음"
+          }
+        },
         "my": {
           "stringUnit": {
             "state": "translated",
@@ -19763,6 +22867,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "aggiornamenti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アップデート"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "업데이트"
           }
         },
         "my": {

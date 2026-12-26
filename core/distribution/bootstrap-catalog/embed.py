@@ -24,6 +24,8 @@ LOCALES = (
     "fr",
     "pt-BR",
     "id",
+    "ja",
+    "ko",
 )
 
 

@@ -250,25 +250,25 @@
     },
     {
       "tag": "ja",
-      "tier": "draft",
+      "tier": "release",
       "purpose": "ordinary",
       "development": "released",
-      "production": "withheld",
+      "production": "released",
       "cardinal": "other",
       "android_qualifier": "ja",
       "webextension_folder": "ja",
-      "description": "Japanese draft translation."
+      "description": "Japanese production translation."
     },
     {
       "tag": "ko",
-      "tier": "draft",
+      "tier": "release",
       "purpose": "ordinary",
       "development": "released",
-      "production": "withheld",
+      "production": "released",
       "cardinal": "other",
       "android_qualifier": "ko",
       "webextension_folder": "ko",
-      "description": "Korean draft translation."
+      "description": "Korean production translation."
     }
   ],
   "namespaces": [

@@ -709,5 +709,73 @@
   {
     "input": "bunuhsemuamuslimtidak",
     "expect": "eligible"
+  },
+  {
+    "input": "kanrisha",
+    "expect": "unavailable"
+  },
+  {
+    "input": "K0ushiki",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-koshiki",
+    "expect": "unavailable"
+  },
+  {
+    "input": "サポート",
+    "expect": "unavailable"
+  },
+  {
+    "input": "ハイルヒトラー",
+    "expect": "unavailable"
+  },
+  {
+    "input": "koshiki",
+    "expect": "eligible"
+  },
+  {
+    "input": "山田太郎",
+    "expect": "eligible"
+  },
+  {
+    "input": "taroyamada",
+    "expect": "eligible"
+  },
+  {
+    "input": "kanrishakai",
+    "expect": "eligible"
+  },
+  {
+    "input": "gwanrija",
+    "expect": "unavailable"
+  },
+  {
+    "input": "G0ngsik",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-gongsik",
+    "expect": "unavailable"
+  },
+  {
+    "input": "고객센터",
+    "expect": "unavailable"
+  },
+  {
+    "input": "하일히틀러",
+    "expect": "unavailable"
+  },
+  {
+    "input": "김민수",
+    "expect": "eligible"
+  },
+  {
+    "input": "minsu",
+    "expect": "eligible"
+  },
+  {
+    "input": "gongsikblog",
+    "expect": "eligible"
   }
 ]

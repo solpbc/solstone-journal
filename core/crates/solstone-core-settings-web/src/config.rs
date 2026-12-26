@@ -61,7 +61,7 @@ pub async fn journal_language(journal_root: PathBuf) -> Response {
 /// Languages the "your journal's language" picker offers, each in its own name
 /// and script. They aren't translated: an owner finds their language by the
 /// name they read it in.
-const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 12] = [
+const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 14] = [
     ("en-US", "English"),
     ("id", "Bahasa Indonesia"),
     ("de", "Deutsch"),
@@ -74,6 +74,8 @@ const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 12] = [
     ("th", "ไทย"),
     ("my", "မြန်မာ"),
     ("zh-Hans", "中文（简体）"),
+    ("ja", "日本語"),
+    ("ko", "한국어"),
 ];
 
 /// Use the configured language for recognition even when generated text stays
@@ -2461,6 +2463,7 @@ mod tests {
     fn the_language_picker_keeps_packaged_recognition_languages_independent_of_writing() {
         let all_languages = &[
             "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr", "pt-BR", "id",
+            "ja", "ko",
         ];
         let empty = serde_json::Map::new();
         let english_only = super::journal_language_choice(&empty, &["en-US"]);
@@ -2478,7 +2481,7 @@ mod tests {
             tags,
             [
                 "en-US", "id", "de", "es-419", "fr", "it", "pt-BR", "hi", "te", "th", "my",
-                "zh-Hans"
+                "zh-Hans", "ja", "ko"
             ]
         );
         assert_eq!(choice["selected"], json!("en-US"));
@@ -2487,6 +2490,8 @@ mod tests {
             ("th", Some("th")),
             ("pt-BR", Some("pt-BR")),
             ("id", Some("id")),
+            ("ja", Some("ja")),
+            ("ko", Some("ko")),
             ("my", None),
         ] {
             let cfg = json!({ "identity": { "language": tag } });
@@ -2612,17 +2617,20 @@ mod tests {
         )
         .await;
         assert_eq!(status, axum::http::StatusCode::OK);
-        let (status, _) = post_identity(
-            root.path(),
-            json!({"section":"identity","data":{"language":"th"}}),
-        )
-        .await;
-        assert_eq!(status, axum::http::StatusCode::OK);
-        assert_eq!(
-            identity_field(root.path(), "language").as_deref(),
-            Some("th")
-        );
-        for rejected in ["ja", "zh-TW"] {
+        for accepted in ["th", "ja", "ko"] {
+            let (status, _) = post_identity(
+                root.path(),
+                json!({"section":"identity","data":{"language":accepted}}),
+            )
+            .await;
+            assert_eq!(status, axum::http::StatusCode::OK, "{accepted}");
+            assert_eq!(
+                identity_field(root.path(), "language").as_deref(),
+                Some(accepted),
+                "{accepted}"
+            );
+        }
+        for rejected in ["ar", "zh-TW"] {
             let (status, body) = post_identity(
                 root.path(),
                 json!({"section":"identity","data":{"language":rejected}}),

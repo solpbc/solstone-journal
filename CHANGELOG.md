@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- your journal now comes in Japanese and Korean. on a device set to Japanese or Korean, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Japanese or Korean. your journal is in Japanese or Korean too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.
 - your journal now comes in Indonesian. on a device set to Indonesian, you'll see it in the journal app on windows and mac, and in the `solstone` command in a mac or linux terminal set to Indonesian. your journal is in Indonesian too when you open it from either of those, or from an updated solstone app on windows, linux, iphone, ipad or android.
 
 ### Changed
