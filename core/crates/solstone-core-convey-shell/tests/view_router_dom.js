@@ -8277,25 +8277,50 @@ historyCase('leaving: a yes to an entry is none to the one that took its place',
   assert.deepStrictEqual([page.asked.length, page.asked.at(-1).done, answer], [2, false, null]);
 });
 
-// Two entries can have the same way back. A yes to the menu's question ends it for both.
+// The page drawn again while its way back shows has that way back on its own entry too, so
+// two entries lead to one text. A yes to the menu's question lets it go from both.
 historyCase('places: a second unfinished work let go at the menu\'s question is gone from every way back', async () => {
-  const page = await twoDrafts();
-  const { support } = page.kept;
-  assert.strictEqual(page.window.solRouter.navigate('/app/sources/?item=7'), true);
-  await settled(page);
-  assert.strictEqual(last(page.returns)?.view, 'support', page.where());
+  const page = await keeperPage('agents');
+  const { sources } = page.kept;
+  editor(sources);
+  const where = () => `${entriesOf(page)} on ${page.history.index()}, asked ${page.asked.length}`;
+  const go = async (steps) => { page.history.go(steps); await settled(page); };
+  await page.menu('sources');
   await page.menu('agents');
-  assert.strictEqual(page.asked.length, 1, page.where());
+  await page.menu('sources');
+  sources.write('first');
+  await page.menu('agents');
+  await go(-3);
+  assert.deepStrictEqual([page.view('sources'), sources.text()], [true, null], where());
+  sources.write('second');
+  ownLink(page, '/app/support/');
+  await settled(page);
+  await go(-2);
+  assert.strictEqual(page.view('agents'), true, where());
+  ownLink(page, '/app/agents/');
+  await settled(page);
+  await go(1);
+  assert.deepStrictEqual([page.view('sources'), sources.text(), page.asked.length], [true, 'second', 0], where());
+  ownLink(page, '/app/support/');
+  await settled(page);
+  await page.menu('agents');
+  assert.strictEqual(page.asked.length, 1, where());
   await page.answer(true);
   await settled(page);
-  for (const steps of [-1, -1]) {
-    page.history.go(steps);
+  assert.strictEqual(page.view('agents'), true, where());
+  await go(-3);
+  // The way back can still be offered, without the text.
+  assert.deepStrictEqual([page.view('agents'), page.window.solPlaces.risk({ intent: 'menu' })], [true, null], where());
+  if (last(page.returns)) {
+    last(page.returns).onReturn();
     await settled(page);
-    assert.deepStrictEqual([page.view('sources'), last(page.returns) ?? null, page.window.solPlaces.risk({ intent: 'menu' })], [true, null, null], page.where());
+    assert.deepStrictEqual([page.view('sources'), sources.text()], [true, null], where());
+    await page.menu('agents');
+    await settled(page);
   }
-  await page.menu('agents');
-  await page.menu('support');
-  assert.deepStrictEqual([support.text(), page.asked.length], ['first', 1], page.where());
+  await page.menu('sources');
+  await settled(page);
+  assert.deepStrictEqual([sources.text(), page.asked.length], ['first', 1], where());
 });
 
 historyCase('leaving: a page with a hash that failed is opened by the menu with what it keeps', async () => {
