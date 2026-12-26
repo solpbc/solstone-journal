@@ -14,114 +14,19 @@ use std::path::{Path, PathBuf};
 use nix::fcntl::{Flock, FlockArg};
 use solstone_core_installation_identity::{
     CleanupTargetDecision, CleanupTargetKind, GuardFields, InstallationBinding, ProtectedJournals,
-    may_remove_cleanup_target, parse_wrapper_guard, wrapper_guard_lines,
+    may_remove_cleanup_target,
 };
 use solstone_core_journal::resolve_identity_root_from_executable_dir;
 
 use crate::args::canonicalize_or_normalize;
 use crate::legacy_launcher;
-pub use crate::wrapper_templates::{WRAPPER_MARKER, WRAPPER_VERSION};
-use crate::wrapper_templates::{WRAPPER_TEMPLATE, WRAPPER_TEMPLATE_V7, WRAPPER_TEMPLATE_V8};
+use crate::wrapper_format;
+pub use crate::wrapper_format::{
+    AliasState, ParsedWrapper, WRAPPER_MARKER, WRAPPER_VERSION, WrapperCommand, WrapperEnvironment,
+    WrapperError, WrapperPaths, WrapperProvision, wrapper_paths,
+};
 
 const BACKUP_ATTEMPTS: u8 = 100;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WrapperCommand {
-    Sol,
-    Solstone,
-    /// Historical managed wrapper. Parsing still accepts it. Rendering does not.
-    LegacyJournal,
-}
-
-impl WrapperCommand {
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Sol => "sol",
-            Self::Solstone => "solstone",
-            Self::LegacyJournal => "journal",
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AliasState {
-    Worktree,
-    Absent,
-    Owned,
-    CrossRepo,
-    Dangling,
-    Foreign,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ParsedWrapper {
-    pub journal: String,
-    pub sol_bin: PathBuf,
-    pub version: u8,
-    pub guard: Option<GuardFields>,
-}
-
-#[derive(Debug)]
-pub struct WrapperError(pub String);
-
-impl std::fmt::Display for WrapperError {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.write_str(&self.0)
-    }
-}
-
-impl std::error::Error for WrapperError {}
-
-impl From<io::Error> for WrapperError {
-    fn from(error: io::Error) -> Self {
-        Self(error.to_string())
-    }
-}
-
-#[derive(Debug, Clone)]
-pub struct WrapperEnvironment {
-    pub home_dir: PathBuf,
-    pub curdir: PathBuf,
-    pub executable_dir: PathBuf,
-    /// Test-only override. Production keeps recovery copies under the owner home.
-    pub backup_dir: Option<PathBuf>,
-    /// Setup identity admission positively identified exact V1 launchers.
-    pub legacy_replacement: bool,
-}
-
-impl WrapperEnvironment {
-    #[must_use]
-    pub fn backup_dir(&self) -> PathBuf {
-        self.backup_dir
-            .clone()
-            .unwrap_or_else(|| self.home_dir.join(".local/share/solstone/setup-backups"))
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct WrapperPaths {
-    pub solstone: PathBuf,
-    /// `~/.local/bin/journal`. Nothing in the current format publishes this path.
-    pub legacy_journal: PathBuf,
-}
-
-/// What `provision_wrappers` wrote, plus whether a historical journal wrapper
-/// had to stay because the service unit still starts through it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct WrapperProvision {
-    pub paths: WrapperPaths,
-    pub legacy_journal_kept_for_service: bool,
-}
-
-#[must_use]
-pub fn wrapper_paths(home_dir: &Path) -> WrapperPaths {
-    let bin_dir = home_dir.join(".local/bin");
-    WrapperPaths {
-        solstone: bin_dir.join("solstone"),
-        legacy_journal: bin_dir.join("journal"),
-    }
-}
 
 pub fn render_wrapper(
     command: WrapperCommand,
@@ -129,98 +34,17 @@ pub fn render_wrapper(
     sol_bin: &Path,
     guard: &GuardFields,
 ) -> Result<String, WrapperError> {
-    if command == WrapperCommand::Sol {
-        return Err(WrapperError(
-            "the current wrapper format does not publish the retired sol command".into(),
-        ));
-    }
-    if command == WrapperCommand::LegacyJournal {
-        return Err(WrapperError(
-            "the current wrapper format does not publish the retired journal command".into(),
-        ));
-    }
-    if guard.journal_token.to_path_buf() != journal {
-        return Err(WrapperError(
-            "wrapper journal does not match its installation identity guard".into(),
-        ));
-    }
-    render_wrapper_version(command, journal, sol_bin, Some(guard), WRAPPER_VERSION)
+    wrapper_format::render_current_wrapper(command, journal, sol_bin, guard, render_wrapper_version)
 }
 
 #[must_use]
 pub fn parse_wrapper(command: WrapperCommand, content: &str) -> Option<ParsedWrapper> {
-    let marker = content
-        .lines()
-        .find(|line| line.starts_with("# managed-version: "))?;
-    let version = marker
-        .strip_prefix("# managed-version: ")?
-        .parse::<u8>()
-        .ok()?;
-    if !matches!(version, 7..=9) || (matches!(version, 8 | 9) && command == WrapperCommand::Sol) {
-        return None;
-    }
-    let journal_prefix = if version == 9 {
-        "  : \"${SOLSTONE_JOURNAL:="
-    } else {
-        ": \"${SOLSTONE_JOURNAL:="
-    };
-    let journal = content
-        .lines()
-        .find_map(|line| {
-            line.strip_prefix(journal_prefix)
-                .and_then(|value| value.strip_suffix("}\""))
-        })?
-        .to_owned();
-    let encoded_sol_bin = content.lines().find_map(|line| {
-        line.strip_prefix("SOL_BIN='")
-            .and_then(|value| value.strip_suffix('\''))
-    })?;
-    let sol_bin = PathBuf::from(unescape_single_quoted(encoded_sol_bin)?);
-    validate_wrapper_inputs(command, Path::new(&journal), &sol_bin).ok()?;
-    let guard = if matches!(version, 8 | 9) {
-        parse_wrapper_guard(content).ok()?
-    } else {
-        None
-    };
-    if guard
-        .as_ref()
-        .is_some_and(|guard| guard.journal_token.as_bytes() != journal.as_bytes())
-    {
-        return None;
-    }
-    let canonical = render_wrapper_version(
+    wrapper_format::parse_wrapper_with(
         command,
-        Path::new(&journal),
-        &sol_bin,
-        guard.as_ref(),
-        version,
+        content,
+        |guard, journal| guard.journal_token.as_bytes() == journal.as_bytes(),
+        render_wrapper_version,
     )
-    .ok()?;
-    // Published guarded version-8 wrappers used the alias in this comment.
-    // Accept that exact predecessor rendering; every executable line and guard
-    // must still match the checked template byte for byte.
-    let published_v8 = (version == 8).then(|| {
-        canonical.replacen(
-            &format!(
-                "# {} — managed by 'solstone journal config'. Edits will be overwritten.\n",
-                command.as_str()
-            ),
-            &format!(
-                "# {} — managed by 'journal config'. Edits will be overwritten.\n",
-                command.as_str()
-            ),
-            1,
-        )
-    });
-    if canonical != content && published_v8.as_deref() != Some(content) {
-        return None;
-    }
-    Some(ParsedWrapper {
-        journal,
-        sol_bin,
-        version,
-        guard,
-    })
 }
 
 pub fn render_wrapper_version(
@@ -231,73 +55,13 @@ pub fn render_wrapper_version(
     version: u8,
 ) -> Result<String, WrapperError> {
     validate_wrapper_inputs(command, journal, sol_bin)?;
-    let journal = journal
-        .to_str()
-        .ok_or_else(|| WrapperError("journal path is not valid UTF-8".into()))?;
-    let sol_bin = sol_bin
-        .to_str()
-        .ok_or_else(|| WrapperError("wrapper target is not valid UTF-8".into()))?;
-    if Path::new(sol_bin)
-        .file_name()
-        .and_then(|name| name.to_str())
-        != Some(command.as_str())
-    {
-        return Err(WrapperError(format!(
-            "{} wrapper target does not name the {} executable: {sol_bin}",
-            command.as_str(),
-            command.as_str()
-        )));
-    }
-    let binary = command.as_str();
-    if command == WrapperCommand::Sol && matches!(version, 8 | 9) {
-        return Err(WrapperError(
-            "this wrapper format does not publish the retired sol command".into(),
-        ));
-    }
-    match version {
-        7 => Ok(WRAPPER_TEMPLATE_V7
-            .replace("{binary}", binary)
-            .replace("{journal}", journal)
-            .replace("{sol_bin}", &sol_bin.replace('\'', "'\\''"))),
-        8 => Ok(WRAPPER_TEMPLATE_V8
-            .replace("{binary}", binary)
-            .replace(
-                "{guard}",
-                &guard.map(wrapper_guard_lines).unwrap_or_default(),
-            )
-            .replace("{journal}", journal)
-            .replace("{sol_bin}", &sol_bin.replace('\'', "'\\''"))),
-        9 => Ok(WRAPPER_TEMPLATE
-            .replace("{binary}", binary)
-            .replace(
-                "{guard}",
-                &guard.map(wrapper_guard_lines).unwrap_or_default(),
-            )
-            .replace("{journal}", journal)
-            .replace("{sol_bin}", &sol_bin.replace('\'', "'\\''"))),
-        _ => Err(WrapperError(format!(
-            "unsupported wrapper version {version}"
-        ))),
-    }
-}
-
-fn unescape_single_quoted(value: &str) -> Option<String> {
-    let mut output = String::with_capacity(value.len());
-    let mut characters = value.chars();
-    while let Some(character) = characters.next() {
-        if character != '\'' {
-            output.push(character);
-            continue;
-        }
-        if characters.next() != Some('\\')
-            || characters.next() != Some('\'')
-            || characters.next() != Some('\'')
-        {
-            return None;
-        }
-        output.push('\'');
-    }
-    Some(output)
+    let journal = wrapper_format::journal_path_str(journal)?;
+    let sol_bin = wrapper_format::validate_wrapper_target_utf8_and_chars(sol_bin)?;
+    wrapper_format::validate_wrapper_target_name(command, sol_bin)?;
+    wrapper_format::reject_retired_sol_for_guarded_version(command, version)?;
+    wrapper_format::render_template(command, journal, sol_bin, guard, version, |version| {
+        format!("unsupported wrapper version {version}")
+    })
 }
 
 pub fn validate_wrapper_inputs(
@@ -305,26 +69,12 @@ pub fn validate_wrapper_inputs(
     journal: &Path,
     sol_bin: &Path,
 ) -> Result<(), WrapperError> {
-    validate_journal_path_for_wrapper(journal)?;
-    if !sol_bin.is_absolute() {
-        return Err(WrapperError(format!(
-            "{} wrapper target is not absolute: {}",
-            command.as_str(),
-            sol_bin.display()
-        )));
-    }
-    let sol_bin = sol_bin
-        .to_str()
-        .ok_or_else(|| WrapperError("wrapper target is not valid UTF-8".into()))?;
-    if sol_bin
-        .chars()
-        .any(|character| matches!(character, '\0' | '\n'))
-    {
-        return Err(WrapperError(
-            "wrapper target contains NUL or newline".into(),
-        ));
-    }
-    Ok(())
+    wrapper_format::validate_wrapper_inputs_with(
+        command,
+        journal,
+        sol_bin,
+        validate_journal_path_for_wrapper,
+    )
 }
 
 pub fn validate_wrapper_pair(journal: &Path, executable_dir: &Path) -> Result<(), WrapperError> {
@@ -1399,57 +1149,477 @@ mod tests {
             "/bad\"path",
             "/bad\\path",
             "/bad}path",
+            "/bad\npath",
+            "/bad\0path",
         ] {
+            let error = render_wrapper_version(
+                WrapperCommand::Solstone,
+                Path::new(unsafe_journal),
+                Path::new("/install/bin/solstone"),
+                None,
+                WRAPPER_VERSION,
+            )
+            .unwrap_err();
             assert!(
-                render_wrapper(
-                    WrapperCommand::LegacyJournal,
-                    Path::new(unsafe_journal),
-                    target,
-                    &guard_for(Path::new(unsafe_journal)),
-                )
-                .is_err(),
-                "journal path should refuse {unsafe_journal:?}"
+                error.to_string().contains("shell-active character"),
+                "journal path should refuse {unsafe_journal:?} with shell-active error, got: {error}"
             );
         }
-        assert!(
-            render_wrapper(
-                WrapperCommand::LegacyJournal,
-                Path::new("relative"),
-                target,
-                &guard(),
-            )
-            .is_err()
+        let error = render_wrapper_version(
+            WrapperCommand::Solstone,
+            Path::new("relative"),
+            Path::new("/install/bin/solstone"),
+            None,
+            WRAPPER_VERSION,
+        )
+        .unwrap_err();
+        assert_eq!(error.to_string(), "journal path is not absolute: relative");
+
+        let error = render_wrapper_version(
+            WrapperCommand::Solstone,
+            journal,
+            Path::new("relative/solstone"),
+            None,
+            WRAPPER_VERSION,
+        )
+        .unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "solstone wrapper target is not absolute: relative/solstone"
         );
-        assert!(
-            render_wrapper(
-                WrapperCommand::LegacyJournal,
+
+        for bad_target in ["/target\n/solstone", "/target\0/solstone"] {
+            let error =
+                validate_wrapper_inputs(WrapperCommand::Solstone, journal, Path::new(bad_target))
+                    .unwrap_err();
+            assert_eq!(error.to_string(), "wrapper target contains NUL or newline");
+            let error = render_wrapper_version(
+                WrapperCommand::Solstone,
                 journal,
-                Path::new("relative"),
-                &guard(),
+                Path::new(bad_target),
+                None,
+                WRAPPER_VERSION,
             )
-            .is_err()
-        );
-        assert!(
-            render_wrapper(
-                WrapperCommand::LegacyJournal,
-                journal,
-                Path::new("/target\nother"),
-                &guard(),
-            )
-            .is_err()
-        );
+            .unwrap_err();
+            assert_eq!(error.to_string(), "wrapper target contains NUL or newline");
+        }
+
         let non_utf8 = PathBuf::from(OsString::from_vec(vec![b'/', 0xff]));
-        assert!(
-            render_wrapper(WrapperCommand::LegacyJournal, &non_utf8, target, &guard()).is_err()
+        let error = render_wrapper_version(
+            WrapperCommand::Solstone,
+            &non_utf8,
+            Path::new("/install/bin/solstone"),
+            None,
+            WRAPPER_VERSION,
+        )
+        .unwrap_err();
+        assert_eq!(error.to_string(), "journal path is not valid UTF-8");
+
+        let error = render_wrapper_version(
+            WrapperCommand::Solstone,
+            journal,
+            &non_utf8,
+            None,
+            WRAPPER_VERSION,
+        )
+        .unwrap_err();
+        assert_eq!(error.to_string(), "wrapper target is not valid UTF-8");
+    }
+
+    #[test]
+    fn frozen_released_v7_v8_and_v9_fixtures_match_bytes_and_parse() {
+        const FROZEN_V7_SOL: &str = concat!(
+            "#!/bin/bash\n",
+            "# sol — managed by 'journal config'. Edits will be overwritten.\n",
+            "# managed-version: 7\n",
+            ": \"${SOLSTONE_JOURNAL:=/journal}\"\n",
+            "export SOLSTONE_JOURNAL\n",
+            "SOL_BIN='/install/it'\\''s/bin/sol'\n",
+            "# Warn when pyproject.toml or uv.lock is newer than .installed.\n",
+            "# Skipped silently if .installed is absent.\n",
+            "REPO_ROOT=\"${SOL_BIN%/.venv/bin/sol}\"\n",
+            "if [ -f \"$REPO_ROOT/.installed\" ]; then\n",
+            "  if [ \"$REPO_ROOT/pyproject.toml\" -nt \"$REPO_ROOT/.installed\" ] \\\n",
+            "     || [ \"$REPO_ROOT/uv.lock\" -nt \"$REPO_ROOT/.installed\" ]; then\n",
+            "    echo \"sol: WARNING — venv is stale (pyproject.toml or uv.lock changed since last install). Run: cd $REPO_ROOT && make install\" >&2\n",
+            "  fi\n",
+            "fi\n",
+            "if [ ! -x \"$SOL_BIN\" ]; then\n",
+            "    printf 'sol: venv binary missing or not executable: %s\\n' \"$SOL_BIN\" >&2\n",
+            "    exit 127\n",
+            "fi\n",
+            "exec \"$SOL_BIN\" \"$@\"\n",
         );
-        assert!(
+        const FROZEN_V8_CANONICAL: &str = concat!(
+            "#!/bin/bash\n",
+            "# solstone — managed by 'solstone journal config'. Edits will be overwritten.\n",
+            "# managed-version: 8\n",
+            "# solstone-installation-namespace: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n",
+            "# solstone-installation-id: 00112233445566778899aabbccddeeff\n",
+            "# solstone-installation-generation: 1\n",
+            "# solstone-installation-journal-token: 2f6a6f75726e616c\n",
+            ": \"${SOLSTONE_JOURNAL:=/journal}\"\n",
+            "export SOLSTONE_JOURNAL\n",
+            "SOL_BIN='/install/it'\\''s/bin/solstone'\n",
+            "# Warn when pyproject.toml or uv.lock is newer than .installed.\n",
+            "# Skipped silently if .installed is absent.\n",
+            "REPO_ROOT=\"${SOL_BIN%/.venv/bin/solstone}\"\n",
+            "if [ -f \"$REPO_ROOT/.installed\" ]; then\n",
+            "  if [ \"$REPO_ROOT/pyproject.toml\" -nt \"$REPO_ROOT/.installed\" ] \\\n",
+            "     || [ \"$REPO_ROOT/uv.lock\" -nt \"$REPO_ROOT/.installed\" ]; then\n",
+            "    echo \"solstone: WARNING — venv is stale (pyproject.toml or uv.lock changed since last install). Run: cd $REPO_ROOT && make install\" >&2\n",
+            "  fi\n",
+            "fi\n",
+            "if [ ! -x \"$SOL_BIN\" ]; then\n",
+            "    printf 'solstone: venv binary missing or not executable: %s\\n' \"$SOL_BIN\" >&2\n",
+            "    exit 127\n",
+            "fi\n",
+            "exec \"$SOL_BIN\" \"$@\"\n",
+        );
+        const FROZEN_V8_PUBLISHED: &str = concat!(
+            "#!/bin/bash\n",
+            "# solstone — managed by 'journal config'. Edits will be overwritten.\n",
+            "# managed-version: 8\n",
+            "# solstone-installation-namespace: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n",
+            "# solstone-installation-id: 00112233445566778899aabbccddeeff\n",
+            "# solstone-installation-generation: 1\n",
+            "# solstone-installation-journal-token: 2f6a6f75726e616c\n",
+            ": \"${SOLSTONE_JOURNAL:=/journal}\"\n",
+            "export SOLSTONE_JOURNAL\n",
+            "SOL_BIN='/install/it'\\''s/bin/solstone'\n",
+            "# Warn when pyproject.toml or uv.lock is newer than .installed.\n",
+            "# Skipped silently if .installed is absent.\n",
+            "REPO_ROOT=\"${SOL_BIN%/.venv/bin/solstone}\"\n",
+            "if [ -f \"$REPO_ROOT/.installed\" ]; then\n",
+            "  if [ \"$REPO_ROOT/pyproject.toml\" -nt \"$REPO_ROOT/.installed\" ] \\\n",
+            "     || [ \"$REPO_ROOT/uv.lock\" -nt \"$REPO_ROOT/.installed\" ]; then\n",
+            "    echo \"solstone: WARNING — venv is stale (pyproject.toml or uv.lock changed since last install). Run: cd $REPO_ROOT && make install\" >&2\n",
+            "  fi\n",
+            "fi\n",
+            "if [ ! -x \"$SOL_BIN\" ]; then\n",
+            "    printf 'solstone: venv binary missing or not executable: %s\\n' \"$SOL_BIN\" >&2\n",
+            "    exit 127\n",
+            "fi\n",
+            "exec \"$SOL_BIN\" \"$@\"\n",
+        );
+        const FROZEN_V9_CANONICAL: &str = concat!(
+            "#!/bin/bash\n",
+            "# solstone — managed by 'solstone journal config'. Edits will be overwritten.\n",
+            "# managed-version: 9\n",
+            "# solstone-installation-namespace: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n",
+            "# solstone-installation-id: 00112233445566778899aabbccddeeff\n",
+            "# solstone-installation-generation: 1\n",
+            "# solstone-installation-journal-token: 2f6a6f75726e616c\n",
+            "if [ -z \"${SOLSTONE_JOURNAL_SOCKET:-}\" ] && [ -z \"${SOLSTONE_CONVEY_PORT:-}\" ] && [ -z \"${SOLSTONE_LOCAL_JOURNAL_ROOT:-}\" ]; then\n",
+            "  : \"${SOLSTONE_JOURNAL:=/journal}\"\n",
+            "  export SOLSTONE_JOURNAL\n",
+            "fi\n",
+            "SOL_BIN='/install/it'\\''s/bin/solstone'\n",
+            "# Warn when pyproject.toml or uv.lock is newer than .installed.\n",
+            "# Skipped silently if .installed is absent.\n",
+            "REPO_ROOT=\"${SOL_BIN%/.venv/bin/solstone}\"\n",
+            "if [ -f \"$REPO_ROOT/.installed\" ]; then\n",
+            "  if [ \"$REPO_ROOT/pyproject.toml\" -nt \"$REPO_ROOT/.installed\" ] \\\n",
+            "     || [ \"$REPO_ROOT/uv.lock\" -nt \"$REPO_ROOT/.installed\" ]; then\n",
+            "    echo \"solstone: WARNING — venv is stale (pyproject.toml or uv.lock changed since last install). Run: cd $REPO_ROOT && make install\" >&2\n",
+            "  fi\n",
+            "fi\n",
+            "if [ ! -x \"$SOL_BIN\" ]; then\n",
+            "    printf 'solstone: venv binary missing or not executable: %s\\n' \"$SOL_BIN\" >&2\n",
+            "    exit 127\n",
+            "fi\n",
+            "exec \"$SOL_BIN\" \"$@\"\n",
+        );
+
+        let journal = Path::new("/journal");
+        let sol_target = Path::new("/install/it's/bin/sol");
+        let solstone_target = Path::new("/install/it's/bin/solstone");
+        let fields = guard();
+
+        let rendered_v7_sol =
+            render_wrapper_version(WrapperCommand::Sol, journal, sol_target, None, 7).unwrap();
+        assert_eq!(rendered_v7_sol, FROZEN_V7_SOL);
+        assert_eq!(
+            parse_wrapper(WrapperCommand::Sol, FROZEN_V7_SOL),
+            Some(ParsedWrapper {
+                journal: "/journal".into(),
+                sol_bin: sol_target.to_path_buf(),
+                version: 7,
+                guard: None,
+            })
+        );
+
+        let rendered_v8 = render_wrapper_version(
+            WrapperCommand::Solstone,
+            journal,
+            solstone_target,
+            Some(&fields),
+            8,
+        )
+        .unwrap();
+        assert_eq!(rendered_v8, FROZEN_V8_CANONICAL);
+        assert_eq!(
+            parse_wrapper(WrapperCommand::Solstone, FROZEN_V8_CANONICAL),
+            Some(ParsedWrapper {
+                journal: "/journal".into(),
+                sol_bin: solstone_target.to_path_buf(),
+                version: 8,
+                guard: Some(fields.clone()),
+            })
+        );
+        assert_eq!(
+            parse_wrapper(WrapperCommand::Solstone, FROZEN_V8_PUBLISHED),
+            Some(ParsedWrapper {
+                journal: "/journal".into(),
+                sol_bin: solstone_target.to_path_buf(),
+                version: 8,
+                guard: Some(fields.clone()),
+            })
+        );
+
+        let rendered_v9 =
+            render_wrapper(WrapperCommand::Solstone, journal, solstone_target, &fields).unwrap();
+        assert_eq!(rendered_v9, FROZEN_V9_CANONICAL);
+        assert_eq!(
+            parse_wrapper(WrapperCommand::Solstone, FROZEN_V9_CANONICAL),
+            Some(ParsedWrapper {
+                journal: "/journal".into(),
+                sol_bin: solstone_target.to_path_buf(),
+                version: 9,
+                guard: Some(fields),
+            })
+        );
+
+        for rejected in [
+            "",
+            "#!/bin/sh\necho foreign\n",
+            "# managed-version: abc\n",
+            &FROZEN_V9_CANONICAL.replacen("#!/bin/bash\n", "#!/bin/sh\n", 1),
+            &FROZEN_V9_CANONICAL.replacen("exit 127\n", "exit 126\n", 1),
+            &format!("{FROZEN_V9_CANONICAL}# trailing edit\n"),
+        ] {
+            assert_eq!(
+                parse_wrapper(WrapperCommand::Solstone, rejected),
+                None,
+                "expected rejection for {rejected:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn unix_error_order_and_guard_byte_comparison_are_preserved() {
+        let journal = Path::new("/journal");
+        let fields = guard();
+
+        // render_wrapper retired-command and guard-mismatch messages.
+        assert_eq!(
+            render_wrapper(
+                WrapperCommand::Sol,
+                journal,
+                Path::new("/install/bin/sol"),
+                &fields,
+            )
+            .unwrap_err()
+            .to_string(),
+            "the current wrapper format does not publish the retired sol command"
+        );
+        assert_eq!(
             render_wrapper(
                 WrapperCommand::LegacyJournal,
                 journal,
-                &non_utf8,
-                &guard_for(journal)
+                Path::new("/install/bin/journal"),
+                &fields,
             )
-            .is_err()
+            .unwrap_err()
+            .to_string(),
+            "the current wrapper format does not publish the retired journal command"
+        );
+        assert_eq!(
+            render_wrapper(
+                WrapperCommand::Solstone,
+                Path::new("/other-journal"),
+                Path::new("/install/bin/solstone"),
+                &fields,
+            )
+            .unwrap_err()
+            .to_string(),
+            "wrapper journal does not match its installation identity guard"
+        );
+
+        // Relative solstone target is rejected by validate_wrapper_inputs on Unix.
+        assert_eq!(
+            render_wrapper_version(
+                WrapperCommand::Solstone,
+                journal,
+                Path::new("bin/solstone"),
+                Some(&fields),
+                9,
+            )
+            .unwrap_err()
+            .to_string(),
+            "solstone wrapper target is not absolute: bin/solstone"
+        );
+
+        // Retired Sol with invalid targets reports input/name errors BEFORE retired-Sol on Unix.
+        for version in [8_u8, 9] {
+            assert_eq!(
+                render_wrapper_version(
+                    WrapperCommand::Sol,
+                    journal,
+                    Path::new("bin/sol"),
+                    Some(&fields),
+                    version,
+                )
+                .unwrap_err()
+                .to_string(),
+                "sol wrapper target is not absolute: bin/sol"
+            );
+            assert_eq!(
+                render_wrapper_version(
+                    WrapperCommand::Sol,
+                    journal,
+                    Path::new("/install/bin/sol\n"),
+                    Some(&fields),
+                    version,
+                )
+                .unwrap_err()
+                .to_string(),
+                "wrapper target contains NUL or newline"
+            );
+            assert_eq!(
+                render_wrapper_version(
+                    WrapperCommand::Sol,
+                    journal,
+                    Path::new("/install/bin/solstone"),
+                    Some(&fields),
+                    version,
+                )
+                .unwrap_err()
+                .to_string(),
+                "sol wrapper target does not name the sol executable: /install/bin/solstone"
+            );
+            assert_eq!(
+                render_wrapper_version(
+                    WrapperCommand::Sol,
+                    journal,
+                    Path::new("/install/bin/sol"),
+                    Some(&fields),
+                    version,
+                )
+                .unwrap_err()
+                .to_string(),
+                "this wrapper format does not publish the retired sol command"
+            );
+        }
+
+        // Unsupported version keeps exact Unix wording.
+        assert_eq!(
+            render_wrapper_version(
+                WrapperCommand::Solstone,
+                journal,
+                Path::new("/install/bin/solstone"),
+                Some(&fields),
+                10,
+            )
+            .unwrap_err()
+            .to_string(),
+            "unsupported wrapper version 10"
+        );
+
+        // parse_wrapper rejects relative journal/target in unguarded v7/v8/v9 wrappers.
+        for version in [7_u8, 8, 9] {
+            let valid = render_wrapper_version(
+                WrapperCommand::Solstone,
+                journal,
+                Path::new("/install/bin/solstone"),
+                None,
+                version,
+            )
+            .unwrap();
+            let relative_journal =
+                valid.replace("${SOLSTONE_JOURNAL:=/journal}", "${SOLSTONE_JOURNAL:=rel}");
+            assert_eq!(
+                parse_wrapper(WrapperCommand::Solstone, &relative_journal),
+                None
+            );
+            let relative_target =
+                valid.replace("SOL_BIN='/install/bin/solstone'", "SOL_BIN='bin/solstone'");
+            assert_eq!(
+                parse_wrapper(WrapperCommand::Solstone, &relative_target),
+                None
+            );
+        }
+
+        // Guarded v8/v9 with a shell-active journal matching its guard token is still rejected
+        // by validate_wrapper_inputs rather than guard mismatch.
+        let unsafe_journal = Path::new("/bad$journal");
+        let unsafe_guard = guard_for(unsafe_journal);
+        let base_v9 = render_wrapper_version(
+            WrapperCommand::Solstone,
+            journal,
+            Path::new("/install/bin/solstone"),
+            Some(&fields),
+            9,
+        )
+        .unwrap();
+        let crafted_unsafe = base_v9
+            .replace(
+                &solstone_core_installation_identity::wrapper_guard_lines(&fields),
+                &solstone_core_installation_identity::wrapper_guard_lines(&unsafe_guard),
+            )
+            .replace(
+                "${SOLSTONE_JOURNAL:=/journal}",
+                "${SOLSTONE_JOURNAL:=/bad$journal}",
+            );
+        assert_eq!(
+            parse_wrapper(WrapperCommand::Solstone, &crafted_unsafe),
+            None
+        );
+
+        // Unix compares guard.journal_token.as_bytes() == journal.as_bytes() strictly:
+        // `/journal/` equals `/journal` as a Path, but differs in raw bytes.
+        let trailing_slash = base_v9.replace(
+            "${SOLSTONE_JOURNAL:=/journal}",
+            "${SOLSTONE_JOURNAL:=/journal/}",
+        );
+        assert_eq!(Path::new("/journal/"), Path::new("/journal"));
+        assert_eq!(
+            parse_wrapper(WrapperCommand::Solstone, &trailing_slash),
+            None
+        );
+    }
+
+    #[test]
+    fn foreign_regular_launcher_is_never_replaced_or_removed() {
+        let root = root("foreign-regular");
+        let env = environment(&root);
+        fs::create_dir_all(&env.curdir).unwrap();
+        fs::create_dir_all(&env.executable_dir).unwrap();
+        fs::create_dir_all(env.home_dir.join(".local/bin")).unwrap();
+        let paths = wrapper_paths(&env.home_dir);
+        fs::write(&paths.solstone, "#!/bin/sh\necho owner-custom\n").unwrap();
+
+        assert_eq!(
+            check_alias(&env, "solstone").unwrap(),
+            (AliasState::Foreign, None)
+        );
+        let error = provision_wrappers(&env, Path::new("/journal"), &binding()).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "refusing to replace unrecognized solstone wrapper"
+        );
+        assert_eq!(
+            fs::read_to_string(&paths.solstone).unwrap(),
+            "#!/bin/sh\necho owner-custom\n"
+        );
+        assert!(!env.backup_dir().exists());
+        assert_eq!(
+            uninstall_wrappers(&env, &ProtectedJournals::new(PlatformTag::Linux)),
+            Err((AliasState::Foreign, None))
+        );
+        assert_eq!(
+            fs::read_to_string(&paths.solstone).unwrap(),
+            "#!/bin/sh\necho owner-custom\n"
         );
     }
 

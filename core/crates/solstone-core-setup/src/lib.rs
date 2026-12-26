@@ -32,7 +32,7 @@ pub mod wrapper;
 #[cfg(not(unix))]
 #[path = "wrapper_nonunix.rs"]
 pub mod wrapper;
-mod wrapper_templates;
+mod wrapper_format;
 
 pub use program_folder::refuse_journal_in_program_folder;
 
