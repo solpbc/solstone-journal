@@ -814,8 +814,8 @@ testCase('with a PIN on, lock is an item of the menu like the others', () => {
       assert.strictEqual(locks.length, enabled ? 1 : 0, kind);
       if (!enabled) continue;
       assert.ok(locks[0].classList.contains(`app-${kind}-link`), `the ${kind}'s own shape`);
-      assert.ok(locks[0].querySelector('.app-chrome-icon').innerHTML.includes('<svg'), `${kind}: an icon`);
-      assert.strictEqual(locks[0].querySelector('.app-chrome-label').textContent, 'lock');
+      assert.ok(locks[0].querySelector('.app-chrome-icon').querySelector('svg'), `${kind}: an icon`);
+      assert.ok(slot.innerHTML.includes('<span class="app-chrome-label">lock</span>'), `${kind}: a word`);
       assert.strictEqual(locks[0].getAttribute('data-app-name'), null, 'it is no view');
     }
   }

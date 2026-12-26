@@ -1289,6 +1289,7 @@ async function runTests() {
     // its renderHit directly.
     const searchWin = {
       SolViews: { register() {} },
+      addEventListener() {},
       document: searchDoc,
       location: { search: '' },
       URLSearchParams: URLSearchParams,
