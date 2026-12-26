@@ -28,7 +28,7 @@ journal.cli.check.gpu.nvidia.unknown = NVIDIA GPU를 감지했지만 메모리�
 
 journal.cli.check.gpu.readiness.unknown = GPU 준비 상태를 확인하지 못했습니다: { $error }
 
-journal.cli.check.gpu.render.permission = { $path } 아래에 GPU 렌더 노드가 있지만 이 사용자가 열 수 없습니다 — `{ $repair }` 명령으로 render 그룹에 추가한 다음 로그아웃했다가 다시 로그인하고 `{ $command }` 명령을 다시 실행하세요
+journal.cli.check.gpu.render.permission = { $path } 아래에 GPU 렌더 노드가 있지만 내 계정으로는 열 수 없습니다. `{ $repair }` 명령으로 render 그룹에 내 계정을 추가하고 컴퓨터를 다시 시작한 다음 `{ $command }` 명령을 다시 실행하세요
 
 journal.cli.check.gpu.unified = NVIDIA GPU ({ $gb } GB, 통합 메모리)
 

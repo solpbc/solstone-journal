@@ -466,7 +466,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e656e7472792e75736
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e656e7472792e757365642e776974682e6b6579 = { $agent_name }{ $agent_key }: { $tool_name } 사용함
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e66696c746572732e77616974696e67 = these choices aren't applied yet.
+m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e66696c746572732e77616974696e67 = 선택한 내용이 아직 적용되지 않았습니다.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e6974656d2e656e74697479 = 개체: { $name }
 
@@ -686,7 +686,7 @@ m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e746f6f6c2e7365617
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e61637469766974792e746f6f6c2e737567676573742e636f7272656374696f6e = 수정 제안
 
-m6a6f75726e616c2e77696e646f772e6167656e74732e6167656e742e676f6e65 = that agent isn't connected anymore.
+m6a6f75726e616c2e77696e646f772e6167656e74732e6167656e742e676f6e65 = 그 에이전트는 더 이상 연결되어 있지 않습니다.
 
 m6a6f75726e616c2e77696e646f772e6167656e74732e627574746f6e2e6c6162656c2e6170706c79 = 적용
 
@@ -2646,7 +2646,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e63726564656e7469616c73 = 저장했습니다. 새 자격 증명으로 백업을 열 수 있습니다.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6578697374696e67 = saved. your journal can open the backup storage already there, so it will use that. saving doesn't check whether a full copy is in it, so keep any other copy you have.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6578697374696e67 = 저장했습니다. 그 위치에 이미 있는 백업 저장소를 내 저널이 열 수 있으므로 그 저장소를 사용합니다. 저장할 때 그 안에 전체 사본이 있는지는 확인하지 않으므로, 다른 사본이 있다면 계속 보관하세요.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6e6577 = 저장했습니다. 그 위치에 아직 백업이 없어 내 저널이 새 백업을 설정했습니다.
 
@@ -3720,7 +3720,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d7
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = 마지막 백업이 끝난 때: { $completed_at }. 다음 백업 예정: { $due_at }.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c696e6b2e6661696c696e672e6775696465 = when backup isn't working
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c696e6b2e6661696c696e672e6775696465 = 백업이 작동하지 않을 때
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6e6f2e6d657373616765 = 이 항목에는 저장된 오류 메시지가 없습니다.
 
@@ -4232,7 +4232,7 @@ m6a6f75726e616c2e77696e646f772e626f64792e677269642e736f757263652e6f7572612e73747
 
 m6a6f75726e616c2e77696e646f772e626f64792e677269642e736f757263652e737472617661 = { $date } · { "Strava" }
 
-m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e636865636b = check
+m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e636865636b = 확인해 보기
 
 m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e677269642e666f6f742e737472697065642e646179732e6172652e6f6e65732e796f752e686964 = 줄무늬로 표시된 날은 직접 숨긴 날입니다.
 
@@ -4248,9 +4248,9 @@ m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6d61726b2e6c696e653
 
 m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6d61726b2e756e686964652e756e686964652e746869732e646179 = 이날 숨김 해제
 
-m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6e6f2e616e737765722e686964652e646179 = body data from { $day } may already be hidden.
+m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6e6f2e616e737765722e686964652e646179 = { $day }의 신체 데이터가 이미 숨겨졌을 수 있습니다.
 
-m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6e6f2e616e737765722e756e686964652e646179 = body data from { $day } may already be unhidden.
+m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6e6f2e616e737765722e756e686964652e646179 = { $day }의 신체 데이터 숨김이 이미 해제되었을 수 있습니다.
 
 m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e6e6f2e616e737765722e796f75722e6a6f75726e616c2e6469646e2e742e616e73776572 = 내 저널이 응답하지 않았습니다
 
@@ -4268,7 +4268,7 @@ m6a6f75726e616c2e77696e646f772e626f64792e686964652e636f70792e756e7265616461626c6
 
 m6a6f75726e616c2e77696e646f772e626f64792e686964652e646174612e66726f6d2e646179 = { $day }의 신체 데이터 숨기기
 
-m6a6f75726e616c2e77696e646f772e626f64792e686964652e646174612e6e6f742e68696464656e = body data from { $day } isn't hidden.
+m6a6f75726e616c2e77696e646f772e626f64792e686964652e646174612e6e6f742e68696464656e = { $day }의 신체 데이터는 숨겨져 있지 않습니다.
 
 m6a6f75726e616c2e77696e646f772e626f64792e686964652e646174612e72656365697074 = { $day }의 신체 데이터를 숨겼습니다.
 
@@ -5050,7 +5050,7 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f77 = 잠금
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6e6f772e68696e74 = 지금 대시보드 잠금
 
-m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6f74686572 = the journal that answered may not be yours. anything you had open is hidden, not lost. try again. if you still see this, go to today to start fresh in the journal that answered.
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e6f74686572 = 응답한 저널이 내 저널이 아닐 수 있습니다. 열어 둔 내용은 숨겨져 있을 뿐 사라지지 않았습니다. 다시 시도하세요. 이 화면이 계속 보이면, 오늘로 이동해 응답한 저널에서 새로 시작하세요.
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e70726f6d7074 = 내 저널의 PIN을 입력하세요
 
@@ -5062,7 +5062,7 @@ m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e72657472792e6465746
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e617661696c61626c65 = 내 저널에 연결할 수 없습니다
 
-m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e73757265 = can't tell if this is your journal
+m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e756e73757265 = 이 저널이 내 저널인지 확인할 수 없습니다
 
 m6a6f75726e616c2e77696e646f772e64617368626f6172642e6c6f636b2e77616974 = 잘못된 입력이 너무 많습니다. 잠시 기다린 후 다시 시도하세요.
 
@@ -12198,7 +12198,7 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e6e6f7468696
    *[other] 다른 항목은 함께 삭제되지 않습니다.
 }
 
-m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e70726576696577 = see this moment
+m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e70726576696577 = 이 순간 보기
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6f726967696e616c732e726f772e736179732e646573637269626564 = 설명: { $words }
 
@@ -17432,7 +17432,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e737563636573732e7665726966792e6e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746578742e6c6f6164696e672e6e6574776f726b = 네트워크 화면을 불러오는 중…
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e6170702e66696e6473 = if the solstone app on this computer isn't paired yet, open it and choose "i already have a journal" or "connect" if you see it. if it finds your journal on this computer, choose "connect to your journal". to use a link instead:
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e6170702e66696e6473 = 이 컴퓨터의 solstone 앱이 아직 페어링되지 않았다면, 앱을 열고 "이미 저널이 있습니다" 또는 "연결"이 보이면 선택하세요. 앱이 이 컴퓨터에서 내 저널을 찾으면 "내 저널에 연결"을 선택하세요. 대신 링크를 사용하려면:
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e737465702e6f6e65 = 아래 페어링 링크를 복사해 이 컴퓨터의 브라우저에서 여세요
 
@@ -19854,7 +19854,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e707265766965772e72657
    *[other] 보존 로그 { $lines }줄이 압축 대상입니다({ $bytes } B).
 }
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573706f6e73652e756e7265616461626c65 = these actions couldn't be read.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573706f6e73652e756e7265616461626c65 = 이 작업 기록을 읽지 못했습니다.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573756c742e66696c652e616e642e6469726563746f72792e636f756e74 = { $i18nCategory ->
    *[other] 운영 로그 파일 { $files }개 및 캐시 디렉터리 { $i18nCategory-directory_quantity ->
@@ -22600,16 +22600,14 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e677
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e67756167652e6e616d652e7a682e68616e73 = 표준 중국어(간체)
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, speech in other languages won't have a readable transcript.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f6479 = 전사는 영어와 기타 유럽 언어 24개에서 작동합니다. 중국어, 힌디어, 태국어, 텔루구어, 버마어를 포함해 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 다른 언어의 음성에는 읽을 수 있는 전사문이 없습니다.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f74 = { $i18nCategory ->
-    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
-   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more, including { $working_on_languages }. until then, speech in unsupported languages won't have a readable transcript.
+   *[other] 전사는 로컬과 기밀 컴퓨팅 모두에서 영어와 기타 유럽 언어 24개로 작동합니다. { $pilot_languages } 언어는 지원되는 컴퓨터에서 시범 언어로 사용할 수 있습니다(기밀 컴퓨팅에서는 지원되지 않음). { $working_on_languages } 언어를 포함해 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 지원하지 않는 언어의 음성에는 읽을 수 있는 전사문이 없습니다.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e626f64792e776974682e6c6f63616c2e70696c6f742e6d6f7265 = { $i18nCategory ->
-    [one] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } is available as a local pilot on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
-   *[other] transcription works in English and 24 other European languages, locally and on confidential processing. { $pilot_languages } are available as local pilots on supported computers (not on confidential processing). we're working on full support for more languages. until then, speech in unsupported languages won't have a readable transcript.
+   *[other] 전사는 로컬과 기밀 컴퓨팅 모두에서 영어와 기타 유럽 언어 24개로 작동합니다. { $pilot_languages } 언어는 지원되는 컴퓨터에서 시범 언어로 사용할 수 있습니다(기밀 컴퓨팅에서는 지원되지 않음). 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 지원하지 않는 언어의 음성에는 읽을 수 있는 전사문이 없습니다.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6c616e6775616765732e64657461696c2e6c697374 = 그리스어, 네덜란드어, 덴마크어, 독일어, 라트비아어, 러시아어, 루마니아어, 리투아니아어, 몰타어, 불가리아어, 스웨덴어, 스페인어, 슬로바키아어, 슬로베니아어, 에스토니아어, 영어, 우크라이나어, 이탈리아어, 체코어, 크로아티아어, 포르투갈어, 폴란드어, 프랑스어, 핀란드어 및 헝가리어.

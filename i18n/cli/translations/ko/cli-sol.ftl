@@ -616,6 +616,8 @@ journal.cli.backup.step.check.storage = 저장소나 자격 증명이 바뀌었�
 
 journal.cli.backup.step.find.storage = 버킷과 폴더가 아직 그곳에 있는지 확인하세요. 옮겨졌다면 내 저널에서 "백업 위치 변경"을 선택하세요. 없어졌다면 새로 설정하기 전에 도움을 받으세요.
 
+journal.cli.backup.step.guide = 백업이 작동하지 않을 때: { $guide_link }
+
 journal.cli.backup.step.if.this.stays = 이 문제가 계속되면 도움을 받으세요.
 
 journal.cli.backup.step.link.again = 내 저널에서 "백업 설정"을 선택해 다시 연결하세요. sol pbc가 이전 사본을 더 이상 보유하고 있지 않으면 새 사본을 시작합니다. 연결이 다시 거부되면 도움을 받으세요.

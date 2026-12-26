@@ -3085,6 +3085,8 @@ journal.window.home.originals.row.nothing.else.goes = { $quantity ->
     *[other] 다른 항목은 함께 삭제되지 않습니다.
 }
 
+journal.window.home.originals.row.preview = 이 순간 보기
+
 journal.window.home.originals.row.says.described = 설명: { $words }
 
 journal.window.home.originals.row.says.heard = 들린 내용: "{ $words }"

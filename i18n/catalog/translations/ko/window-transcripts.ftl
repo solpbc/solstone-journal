@@ -96,6 +96,8 @@ journal.window.dashboard.lock.now = 잠금
 
 journal.window.dashboard.lock.now.hint = 지금 대시보드 잠금
 
+journal.window.dashboard.lock.other = 응답한 저널이 내 저널이 아닐 수 있습니다. 열어 둔 내용은 숨겨져 있을 뿐 사라지지 않았습니다. 다시 시도하세요. 이 화면이 계속 보이면, 오늘로 이동해 응답한 저널에서 새로 시작하세요.
+
 journal.window.dashboard.lock.prompt = 내 저널의 PIN을 입력하세요
 
 journal.window.dashboard.lock.recover = 내 저널이 있는 기기의 저널 앱에서 '대시보드 PIN 삭제'를 선택하세요. 저널이 컴퓨터에 있다면 그 컴퓨터에서 이 명령을 실행해도 됩니다.
@@ -105,6 +107,8 @@ journal.window.dashboard.lock.retry = 다시 시도
 journal.window.dashboard.lock.retry.detail = 내 저널과의 연결을 확인하고 다시 시도하세요.
 
 journal.window.dashboard.lock.unavailable = 내 저널에 연결할 수 없습니다
+
+journal.window.dashboard.lock.unsure = 이 저널이 내 저널인지 확인할 수 없습니다
 
 journal.window.dashboard.lock.wait = 잘못된 입력이 너무 많습니다. 잠시 기다린 후 다시 시도하세요.
 

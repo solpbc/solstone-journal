@@ -2833,7 +2833,7 @@ journal.window.network.success.verify.note.this.computer = solstone 앱이 물�
 
 journal.window.network.text.loading.network = 네트워크 화면을 불러오는 중…
 
-journal.window.network.this.computer.app.finds = 이 컴퓨터의 solstone 앱이 아직 페어링되지 않았다면, 앱이 스스로 내 저널을 찾을 수 있습니다. 앱을 열고 "내 저널에 연결"을 선택하세요. 대신 링크를 사용하려면:
+journal.window.network.this.computer.app.finds = 이 컴퓨터의 solstone 앱이 아직 페어링되지 않았다면, 앱을 열고 "이미 저널이 있습니다" 또는 "연결"이 보이면 선택하세요. 앱이 이 컴퓨터에서 내 저널을 찾으면 "내 저널에 연결"을 선택하세요. 대신 링크를 사용하려면:
 
 journal.window.network.this.computer.step.one = 아래 페어링 링크를 복사해 이 컴퓨터의 브라우저에서 여세요
 

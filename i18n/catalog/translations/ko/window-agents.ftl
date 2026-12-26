@@ -1410,6 +1410,10 @@ journal.window.agents.visible.text.socket = 소켓
 
 journal.window.agents.visible.text.something.else.is.using.this.address = 다른 것이 이 주소를 사용하고 있습니다.
 
+journal.window.agents.agent.gone = 그 에이전트는 더 이상 연결되어 있지 않습니다.
+
+journal.window.agents.activity.filters.waiting = 선택한 내용이 아직 적용되지 않았습니다.
+
 journal.window.agents.visible.text.that.memory.isn.t.in.your = 그 기억은 더 이상 내 저널에 없습니다.
 
 journal.window.agents.visible.text.the.address.and.your.agents.are = 주소와 에이전트는 유지됩니다. 다시 켜면 같은 주소를 사용하며, 지금 있는 인증서가 아직 유효하면 새 인증서를 만들지 않습니다. 공개 인증서 기록은 어느 쪽이든 남습니다.
@@ -1840,7 +1844,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = 백업 위치
 
 journal.window.backup.copy.destination.edit.saved.credentials = 저장했습니다. 새 자격 증명으로 백업을 열 수 있습니다.
 
-journal.window.backup.copy.destination.edit.saved.existing = 저장했습니다. 그 위치에 내 저널이 열 수 있는 백업이 이미 있어 그 백업을 사용합니다.
+journal.window.backup.copy.destination.edit.saved.existing = 저장했습니다. 그 위치에 이미 있는 백업 저장소를 내 저널이 열 수 있으므로 그 저장소를 사용합니다. 저장할 때 그 안에 전체 사본이 있는지는 확인하지 않으므로, 다른 사본이 있다면 계속 보관하세요.
 
 journal.window.backup.copy.destination.edit.saved.new = 저장했습니다. 그 위치에 아직 백업이 없어 내 저널이 새 백업을 설정했습니다.
 
@@ -2852,6 +2856,8 @@ journal.window.backup.status.fact.off = 꺼짐
 journal.window.backup.status.fact.on = 켜짐
 
 journal.window.backup.status.fact.operation = 작업
+
+journal.window.backup.status.link.failing.guide = 백업이 작동하지 않을 때
 
 journal.window.backup.status.last.attempt.completed.date = 마지막 백업이 끝난 때: { $completed_at }.
 

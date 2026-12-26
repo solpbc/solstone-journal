@@ -460,6 +460,12 @@ journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 
 
 journal.window.body.hide.copy.mark.unhide.unhide.this.day = 이날 숨김 해제
 
+journal.window.body.hide.copy.no.answer.hide.day = { $day }의 신체 데이터가 이미 숨겨졌을 수 있습니다.
+
+journal.window.body.hide.copy.check = 확인해 보기
+
+journal.window.body.hide.copy.no.answer.unhide.day = { $day }의 신체 데이터 숨김이 이미 해제되었을 수 있습니다.
+
 journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = 내 저널이 응답하지 않았습니다
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = 다시 가져오거나 동기화해도 계속 숨겨집니다.
@@ -477,6 +483,8 @@ journal.window.body.hide.copy.unreadable.your.journal.can.t.read.which = 어느 
 journal.window.body.hide.data.from.day = { $day }의 신체 데이터 숨기기
 
 journal.window.body.hide.data.receipt = { $day }의 신체 데이터를 숨겼습니다.
+
+journal.window.body.hide.data.not.hidden = { $day }의 신체 데이터는 숨겨져 있지 않습니다.
 
 journal.window.body.hide.previous.day.carryover = 내가 숨긴 날인 { $hidden_day_link }부터 이어진 밤이나 운동의 나머지 부분도 여기서 숨겨집니다.
 

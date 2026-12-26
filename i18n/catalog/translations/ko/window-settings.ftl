@@ -1496,6 +1496,8 @@ journal.window.settings.logs.no.deletions = 삭제할 항목 없음
 
 journal.window.settings.logs.preview = 미리보기
 
+journal.window.settings.logs.response.unreadable = 이 작업 기록을 읽지 못했습니다.
+
 journal.window.settings.logs.preview.file.and.directory.count = { $quantity ->
        *[other] 운영 로그 파일 { $files }개 및 캐시 디렉터리 { $directory_quantity ->
        *[other] { $directories }개
@@ -3526,14 +3528,14 @@ journal.window.settings.transcribe.language.name.th = 태국어
 
 journal.window.settings.transcribe.language.name.zh.hans = 표준 중국어(간체)
 
-journal.window.settings.transcribe.languages.body = 전사는 영어와 기타 유럽 언어 24개에서 작동합니다. 중국어, 힌디어, 태국어, 텔루구어, 버마어를 포함해 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 다른 언어의 음성 전사문은 읽을 수 없습니다.
+journal.window.settings.transcribe.languages.body = 전사는 영어와 기타 유럽 언어 24개에서 작동합니다. 중국어, 힌디어, 태국어, 텔루구어, 버마어를 포함해 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 다른 언어의 음성에는 읽을 수 있는 전사문이 없습니다.
 
 journal.window.settings.transcribe.languages.body.with.local.pilot = { $pilot_count ->
-       *[other] 전사는 로컬과 기밀 컴퓨팅 모두에서 영어와 기타 유럽 언어 24개로 작동합니다. { $pilot_languages } 언어는 지원되는 컴퓨터에서 시범 언어로 사용할 수 있습니다(기밀 컴퓨팅에서는 지원되지 않음). { $working_on_languages } 언어를 포함해 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 지원하지 않는 언어의 음성 전사문은 읽을 수 없습니다.
+       *[other] 전사는 로컬과 기밀 컴퓨팅 모두에서 영어와 기타 유럽 언어 24개로 작동합니다. { $pilot_languages } 언어는 지원되는 컴퓨터에서 시범 언어로 사용할 수 있습니다(기밀 컴퓨팅에서는 지원되지 않음). { $working_on_languages } 언어를 포함해 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 지원하지 않는 언어의 음성에는 읽을 수 있는 전사문이 없습니다.
     }
 
 journal.window.settings.transcribe.languages.body.with.local.pilot.more = { $pilot_count ->
-       *[other] 전사는 로컬과 기밀 컴퓨팅 모두에서 영어와 기타 유럽 언어 24개로 작동합니다. { $pilot_languages } 언어는 지원되는 컴퓨터에서 시범 언어로 사용할 수 있습니다(기밀 컴퓨팅에서는 지원되지 않음). 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 지원하지 않는 언어의 음성 전사문은 읽을 수 없습니다.
+       *[other] 전사는 로컬과 기밀 컴퓨팅 모두에서 영어와 기타 유럽 언어 24개로 작동합니다. { $pilot_languages } 언어는 지원되는 컴퓨터에서 시범 언어로 사용할 수 있습니다(기밀 컴퓨팅에서는 지원되지 않음). 더 많은 언어의 정식 지원을 준비하고 있습니다. 그전까지 지원하지 않는 언어의 음성에는 읽을 수 있는 전사문이 없습니다.
     }
 
 journal.window.settings.transcribe.languages.detail.list = 그리스어, 네덜란드어, 덴마크어, 독일어, 라트비아어, 러시아어, 루마니아어, 리투아니아어, 몰타어, 불가리아어, 스웨덴어, 스페인어, 슬로바키아어, 슬로베니아어, 에스토니아어, 영어, 우크라이나어, 이탈리아어, 체코어, 크로아티아어, 포르투갈어, 폴란드어, 프랑스어, 핀란드어 및 헝가리어.

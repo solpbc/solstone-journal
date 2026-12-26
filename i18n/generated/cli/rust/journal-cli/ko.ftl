@@ -664,7 +664,7 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e636865636b2e73746f72616765 = �
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e66696e642e73746f72616765 = 버킷과 폴더가 아직 그곳에 있는지 확인하세요. 옮겨졌다면 내 저널에서 "백업 위치 변경"을 선택하세요. 없어졌다면 새로 설정하기 전에 도움을 받으세요.
 
-m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = when backup isn't working: { "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing" }
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = 백업이 작동하지 않을 때: { "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing" }
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = 이 문제가 계속되면 도움을 받으세요.
 
@@ -1010,7 +1010,7 @@ m6a6f75726e616c2e636c692e636865636b2e6770752e6e76696469612e756e6b6e6f776e = NVID
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e72656164696e6573732e756e6b6e6f776e = GPU 준비 상태를 확인하지 못했습니다: { $error }
 
-m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = a GPU render node exists under { "/dev/dri" }, but your account can't open it. add yourself to the render group with `{ "sudo usermod -aG render $USER" }`, restart the computer, and run `{ "solstone journal check" }` again
+m6a6f75726e616c2e636c692e636865636b2e6770752e72656e6465722e7065726d697373696f6e = { "/dev/dri" } 아래에 GPU 렌더 노드가 있지만 내 계정으로는 열 수 없습니다. `{ "sudo usermod -aG render $USER" }` 명령으로 render 그룹에 내 계정을 추가하고 컴퓨터를 다시 시작한 다음 `{ "solstone journal check" }` 명령을 다시 실행하세요
 
 m6a6f75726e616c2e636c692e636865636b2e6770752e756e6966696564 = NVIDIA GPU ({ $gb } GB, 통합 메모리)
 
