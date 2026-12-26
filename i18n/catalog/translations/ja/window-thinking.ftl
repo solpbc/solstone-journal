@@ -488,8 +488,6 @@ journal.window.speakers.copy.correct.scope = この行は修正済みです。
 
 journal.window.speakers.copy.discovery.error = 現在、名前のない声を探せません。
 
-journal.window.speakers.copy.exit.not.now = 今はしない
-
 journal.window.speakers.copy.exit.not.person = 人ではない
 
 journal.window.speakers.copy.filter.by.prefix = 絞り込み:
@@ -515,10 +513,6 @@ journal.window.speakers.copy.keep.separate.confirm = はい、別の人です
 journal.window.speakers.copy.load.error = この声を読み込めませんでした。もう一度お試しください。
 
 journal.window.speakers.copy.near.match.band = すでにジャーナルにいますか？
-
-journal.window.speakers.copy.not.now.done = 急ぐ必要はありません。リストから外しました。もっと頻繁に出てきたら、また表示されます。
-
-journal.window.speakers.copy.not.person.done = わかりました。人ではないものとしてそのままにし、もう確認はしません。
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = ジャーナルでの最後の登場
 

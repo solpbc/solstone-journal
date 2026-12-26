@@ -487,8 +487,6 @@ journal.window.speakers.copy.correct.scope = 이 줄을 수정했습니다.
 
 journal.window.speakers.copy.discovery.error = 지금은 이름 없는 목소리를 찾아보지 못했습니다.
 
-journal.window.speakers.copy.exit.not.now = 지금 안 함
-
 journal.window.speakers.copy.exit.not.person = 사람이 아님
 
 journal.window.speakers.copy.filter.by.prefix = 필터 기준:
@@ -514,10 +512,6 @@ journal.window.speakers.copy.keep.separate.confirm = 예, 새로운 사람입니
 journal.window.speakers.copy.load.error = 이 목소리를 불러오지 못했습니다. 다시 시도하세요.
 
 journal.window.speakers.copy.near.match.band = 이미 내 저널에 있는 사람입니까?
-
-journal.window.speakers.copy.not.now.done = 서두르지 않아도 됩니다. 목록에서 뺐으며, 훨씬 더 많이 나오면 다시 표시됩니다.
-
-journal.window.speakers.copy.not.person.done = 사람이 아닌 것으로 확인했습니다. 이 목소리는 그대로 두며 다시 묻지 않습니다.
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = 내 저널에 마지막으로 나온 때
 
