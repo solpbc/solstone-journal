@@ -313,13 +313,32 @@ class FakeNode extends FakeEventTarget {
     return true;
   }
   // A click bubbles from the element to the document.
+  // The window and the document hear it first where they listen for that. What nobody took
+  // is the browser's, in the cases that say what it does (`follows`).
   click() {
     let stopped = false;
-    const event = { type: 'click', target: this, button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, stopPropagation() { stopped = true; } };
-    for (let node = this; node && !stopped; node = node.parent) FakeEventTarget.prototype.dispatchEvent.call(node, event);
-    if (stopped) return event;
-    this.ownerDocument.dispatchEvent(event);
-    this.ownerDocument.defaultView.dispatchEvent(event);
+    let over = false;
+    const event = {
+      type: 'click', target: this, button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; },
+      stopPropagation() { stopped = true; }, stopImmediatePropagation() { stopped = true; over = true; }
+    };
+    const { ownerDocument: document } = this;
+    const hears = (node, capture = null) => {
+      if (stopped) return;
+      event.currentTarget = node;
+      for (const entry of (node.listeners.get('click') || []).slice()) {
+        if (over) return;
+        if (capture !== null && entry.capture !== capture) continue;
+        if (entry.once) node.removeEventListener('click', entry.fn, entry.capture);
+        entry.fn.call(node, event);
+      }
+    };
+    hears(document.defaultView, true);
+    hears(document, true);
+    for (let node = this; node; node = node.parent) hears(node);
+    hears(document, false);
+    hears(document.defaultView, false);
+    if (!event.defaultPrevented && this.tagName === 'A' && this.hasAttribute('href')) document.follows?.(this);
     return event;
   }
 }
@@ -7912,14 +7931,325 @@ for (const old of [false, true]) for (const yes of [true, false]) {
 }
 
 // A plain link in the page itself, not the menu's.
-function ownLink(page, href) {
+function ownLink(page, href, { stays = false } = {}) {
   const link = page.document.createElement('a');
   link.setAttribute('href', href);
   page.document.getElementById('main-content').appendChild(link);
   const event = link.click();
-  link.remove();
+  if (!stays) link.remove();
   return event;
 }
+
+// Agents with words, and support opened from there by a link, so the way back is to agents.
+// A step lands a moment after it is asked for, and a link nobody took is the browser's, which
+// goes by the entry it is on and not by the page.
+const WAY = '/app/support/?item=3';
+async function wayBack({ old = false } = {}) {
+  let page = await keeperPage('sources');
+  await page.menu('agents');
+  if (old) {
+    page.history.entries.slice(1).forEach((entry, n) => { entry.state = { solRoute: { id: `old-${n}`, owner: 'router', at: n } }; });
+    page = await keeperPage('agents', '', { from: page.history });
+  }
+  const { agents, support } = page.kept;
+  editor(agents);
+  agents.write('words');
+  assert.ok(ownLink(page, WAY).defaultPrevented);
+  await page.clock.advance(300);
+  editor(support);
+  const go = page.history.go;
+  page.history.go = (delta) => { page.window.setTimeout(() => go(delta), 20); };
+  const browser = (href) => {
+    const url = new URL(href, page.location.href);
+    if (href.includes('#') && url.pathname === page.location.pathname && url.search === page.location.search) page.history.hash(url.hash || '#');
+    else page.location.assign(url.href);
+  };
+  page.document.follows = (link) => browser(link.getAttribute('href'));
+  // The browser's hash, as code sets it.
+  Object.defineProperty(page.location, 'hash', { get: () => new URL(page.location.href).hash, set: (value) => page.history.hash(value || '#'), configurable: true });
+  page.ask = (how, href) => { if (how === 'a link') return ownLink(page, href, { stays: true }); return page.window.solRouter.navigate(href) || browser(href); };
+  // A back whose view is still being read, `steps` away.
+  page.pending = async (steps, name = steps === -1 ? 'agents' : 'sources') => {
+    const kept = page.kept[name];
+    let done;
+    kept.wait = new Promise((resolve) => { done = resolve; });
+    page.history.go(steps);
+    await page.clock.advance(100);
+    assert.ok(page.window.solMoves.current() && page.view('support'), page.where());
+    return () => { kept.wait = undefined; done(); };
+  };
+  page.whole = () => page.location.pathname + page.location.search + page.location.hash;
+  page.where = () => `${entriesOf(page)} on ${page.history.index()}, asked ${page.asked.length}`;
+  page.loads = () => page.record.assigned.length + page.record.reloads.length + page.record.left.length;
+  assert.deepStrictEqual([page.whole(), page.history.index(), last(page.returns)?.view], [WAY, 3, 'agents'], page.where());
+  return page;
+}
+const settled = (page) => page.clock.advance(1500);
+
+// "Back to" while a back is being read: the one that goes there is that step already, one
+// that went past it turns round, and pressed twice it is still one step.
+for (const old of [false, true]) for (const [steps, presses] of [[0, 1], [0, 2], [-1, 1], [-1, 2], [-2, 1], [-2, 2]]) {
+  historyCase(`away: "back to" pressed ${presses === 1 ? 'once' : 'twice'} ${steps ? `under a back ${steps === -1 ? 'that goes there' : 'that went past it'}` : 'with nothing pending'}${old ? ' in a tab from before the update' : ''} is one step, and loads nothing`, async () => {
+    const page = await wayBack({ old });
+    const { agents } = page.kept;
+    const release = steps ? await page.pending(steps) : () => {};
+    const back = last(page.returns);
+    for (let n = 0; n < presses; n += 1) back.onReturn();
+    release();
+    await settled(page);
+    assert.deepStrictEqual([page.view('agents'), agents.text(), page.asked.length, page.loads()], [true, 'words', 0, 0], page.where());
+    if (!old || steps !== -2) assert.strictEqual(page.history.index(), 2, page.where());
+    // The next back is only a back. How far one from before the update went isn't known, so
+    // there the way back is a page of its own after the one it was pressed on.
+    page.history.back();
+    await settled(page);
+    assert.deepStrictEqual([page.view(old && steps === -2 ? 'support' : 'sources'), page.loads(), page.asked.length], [true, 0, 0], page.where());
+    await page.menu('agents');
+    await settled(page);
+    assert.strictEqual(agents.text(), 'words', page.where());
+  });
+}
+
+historyCase('away: "back to" pressed as a back is given up waits until the browser is back', async () => {
+  const page = await wayBack();
+  await page.pending(-2);
+  page.kept.sources.wait = undefined;
+  page.window.solRouter.openView('support');
+  last(page.returns).onReturn();
+  await settled(page);
+  assert.deepStrictEqual([page.view('agents'), page.kept.agents.text(), page.history.index(), page.asked.length, page.loads()], [true, 'words', 2, 0, 0], page.where());
+});
+
+// A part of the page, by its name alone or its whole address, while the browser is elsewhere.
+for (const old of [false, true]) for (const how of ['a link', 'code']) for (const [href, hash] of [['#two', '#two'], [`${WAY}#two`, '#two'], ['#', ''], [`${WAY}#`, '']]) for (const given of [false, true]) {
+  historyCase(`away: ${href} by ${how} under a back ${given ? 'that was just given up' : 'that is being read'}${old ? ' in a tab from before the update' : ''} is a part of this page`, async () => {
+    const page = await wayBack({ old });
+    page.history.hash('#one');
+    await settled(page);
+    const drawn = page.kept.support.places.length;
+    await page.pending(-2, 'agents');
+    page.kept.agents.wait = undefined;
+    if (given) page.window.solRouter.openView('support');
+    page.ask(how, href);
+    await settled(page);
+    assert.deepStrictEqual([page.whole(), page.history.index(), page.kept.support.places.length, page.asked.length, page.loads()], [WAY + hash, 5, drawn, 0, 0], page.where());
+    assert.ok(Number.isInteger(page.window.history.state?.solRoute?.at) && page.window.history.state.solRoute.id, page.where());
+    page.history.back();
+    await settled(page);
+    assert.deepStrictEqual([page.whole(), page.history.index(), page.kept.support.places.length], [`${WAY}#one`, 4, drawn], page.where());
+    page.history.go(-2);
+    await settled(page);
+    assert.deepStrictEqual([page.view('agents'), page.kept.agents.text(), page.asked.length, page.loads()], [true, 'words', 0, 0], page.where());
+  });
+}
+
+// Another query of the view on the page is a page of its own here, and asks first.
+for (const how of ['a link', 'code']) for (const yes of [false, true]) {
+  historyCase(`away: another query of the view by ${how} under a back asks before the page is loaded, and ${yes ? 'yes loads it' : 'no stays'}`, async () => {
+    const page = await wayBack();
+    await page.pending(-1);
+    page.kept.agents.wait = undefined;
+    page.ask(how, '/app/support/?item=5#two');
+    await settled(page);
+    assert.deepStrictEqual([page.asked.length, page.asked[0]?.done, page.whole(), page.history.index(), page.loads()], [1, false, WAY, 3, 0], page.where());
+    await page.answer(yes);
+    await settled(page);
+    if (yes) {
+      assert.deepStrictEqual([Array.from(page.record.hrefs), page.record.reloads.length], [[`${ORIGIN}/app/support/?item=5#two`], 0], page.where());
+      return;
+    }
+    page.history.back();
+    await settled(page);
+    assert.deepStrictEqual([page.view('agents'), page.kept.agents.text(), page.asked.length, page.loads()], [true, 'words', 1, 0], page.where());
+  });
+}
+
+historyCase('away: another view by its whole address with a hash opens there, and the back is over', async () => {
+  for (const how of ['a link', 'code']) {
+    const page = await wayBack();
+    await page.pending(-1);
+    page.kept.agents.wait = undefined;
+    page.ask(how, '/app/sources/?item=9#two');
+    await settled(page);
+    assert.deepStrictEqual([page.whole(), page.history.index(), page.asked.length, page.loads()], ['/app/sources/?item=9#two', 4, 0, 0], page.where());
+    page.history.back();
+    await settled(page);
+    assert.deepStrictEqual([page.whole(), page.history.index()], [WAY, 3], page.where());
+  }
+});
+
+historyCase('away: the newest press is the one that counts', async () => {
+  let page = await wayBack();
+  await page.pending(-1);
+  page.kept.agents.wait = undefined;
+  page.ask('a link', '#two');
+  page.ask('a link', '#three');
+  await settled(page);
+  assert.deepStrictEqual([page.whole(), page.history.index()], [`${WAY}#three`, 4], page.where());
+  for (const newer of ['the menu', 'another view by code', 'another view by code, still being read', 'a press on no link']) {
+    page = await wayBack();
+    await page.pending(-1);
+    page.kept.agents.wait = undefined;
+    page.ask('a link', '#two');
+    let read = () => {};
+    if (newer.endsWith('being read')) page.kept.sources.wait = new Promise((resolve) => { read = resolve; });
+    if (newer === 'the menu') await page.menu('sources');
+    else if (newer.startsWith('another view by code')) page.window.solRouter.navigate('/app/sources/');
+    else page.document.getElementById('main-content').click();
+    await settled(page);
+    read();
+    await settled(page);
+    assert.deepStrictEqual([page.address(), page.history.index(), page.loads()], newer === 'a press on no link' ? [WAY, 3, 0] : ['/app/sources/', 4, 0], `${newer}: ${page.where()}`);
+    assert.ok(!page.history.entries.some((entry) => entry.url.endsWith('#two')), page.where());
+  }
+});
+
+// Pressed a moment ago, and by the time the browser is back it is something else.
+for (const what of ['is taken away', 'is another person\'s now', 'is hidden', 'can\'t be used', 'is under a dialog', 'is under a glance', 'is covered by the lock', 'is on a page that is going']) {
+  historyCase(`away: a link that ${what} by the time the browser is back opens nothing`, async () => {
+    const page = await wayBack();
+    await page.pending(-1);
+    page.kept.agents.wait = undefined;
+    page.ask('a link', '#two');
+    const link = page.document.getElementById('main-content').walk().filter((node) => node.tagName === 'A').at(-1);
+    assert.strictEqual(link.getAttribute('href'), '#two');
+    let pressed = 0;
+    link.addEventListener('click', () => { pressed += 1; });
+    const lock = page.window.solDashboardLock;
+    if (what === 'is taken away') link.remove();
+    else if (what === 'is another person\'s now') link.setAttribute('href', '#three');
+    else if (what === 'is hidden') link.setAttribute('hidden', '');
+    else if (what === 'can\'t be used') link.setAttribute('aria-disabled', 'true');
+    else if (what === 'is under a dialog') {
+      const dialog = page.document.createElement('div');
+      dialog.setAttribute('data-convey-active-dialog', '');
+      page.document.body.appendChild(dialog);
+    } else if (what === 'is under a glance') page.window.solRouter.holdBack(() => {});
+    else if (what === 'is covered by the lock') page.window.solDashboardLock = Object.assign(Object.create(lock || null), { covered: true });
+    else page.window.solDashboardLock = Object.assign(Object.create(lock || null), { left: true });
+    await settled(page);
+    assert.deepStrictEqual([pressed, page.location.hash, page.loads()], [0, '', 0], page.where());
+  });
+}
+
+// A notice is a link with a listener of its own, that asks the router and then the browser.
+historyCase('away: a notice that leads to a part of the page goes there once', async () => {
+  for (const how of ['a link', 'code']) {
+    const page = await wayBack();
+    await page.pending(-1);
+    page.kept.agents.wait = undefined;
+    const href = `${WAY}#two`;
+    let asked = 0;
+    const card = page.document.createElement(how === 'a link' ? 'a' : 'button');
+    if (how === 'a link') card.setAttribute('href', href);
+    page.document.body.appendChild(card);
+    card.addEventListener('click', (event) => {
+      asked += 1;
+      event.preventDefault();
+      card.remove();
+      if (!page.window.solRouter.navigate(href)) page.history.hash('#two');
+    });
+    card.click();
+    await settled(page);
+    assert.deepStrictEqual([page.whole(), page.history.index(), asked, page.loads()], [href, 4, 1, 0], `${how}: ${page.where()}`);
+  }
+});
+
+historyCase('away: a link its view takes itself is heard once, when the browser is back', async () => {
+  const page = await wayBack();
+  await page.pending(-1);
+  page.kept.agents.wait = undefined;
+  const at = [];
+  page.document.getElementById('main-content').addEventListener('click', (event) => {
+    event.preventDefault();
+    at.push(page.location.pathname + page.location.search);
+  });
+  page.ask('a link', '/app/support/?item=5');
+  await settled(page);
+  assert.deepStrictEqual([at, page.whole(), page.history.index(), page.asked.length, page.loads()], [[WAY], WAY, 3, 0, 0], page.where());
+});
+
+historyCase('leaving: a question leaves what is drawn already to finish', async () => {
+  const page = await wayBack();
+  const { support } = page.kept;
+  let rest;
+  let move;
+  support.ctx.move('/app/support/?item=4', { mode: 'push', label: 'support' }, async (mine) => {
+    move = mine;
+    mine.commit();
+    await new Promise((resolve) => { rest = resolve; });
+  });
+  await page.clock.advance(50);
+  assert.deepStrictEqual([move.committed, page.address()], [true, '/app/support/?item=4'], page.where());
+  support.blocks = { message: 'stop the upload?', action: 'stop' };
+  page.window.solRouter.navigate('/app/sources/');
+  await settled(page);
+  assert.deepStrictEqual([page.asked.length, move.signal.aborted, page.view('support')], [1, false, true], page.where());
+  await page.answer(false);
+  rest();
+  await settled(page);
+  assert.deepStrictEqual([page.address(), page.loads()], ['/app/support/?item=4', 0], page.where());
+});
+
+// A yes is for one step. When the browser doesn't take it, or lands elsewhere, the next asks.
+for (const next of [-1, -2]) {
+  historyCase(`leaving: a yes whose step never came doesn't count for the next, ${next === -1 ? 'the same one later' : 'a longer one at once'}`, async () => {
+    const page = await wayBack();
+    const { support } = page.kept;
+    support.blocks = { message: 'stop the upload?', action: 'stop' };
+    page.history.back();
+    await settled(page);
+    assert.strictEqual(page.asked.length, 1, page.where());
+    const { go } = page.history;
+    page.history.go = () => {};
+    await page.answer(true);
+    page.history.go = go;
+    if (next === -1) await settled(page);
+    assert.ok(page.view('support'), page.where());
+    page.history.go(next);
+    await settled(page);
+    assert.deepStrictEqual([page.asked.length, page.asked.at(-1).done, page.view('support'), page.loads()], [2, false, true, 0], page.where());
+  });
+}
+
+// Two entries can have the same way back. A yes to the menu's question ends it for both.
+historyCase('places: a second unfinished work let go at the menu\'s question is gone from every way back', async () => {
+  const page = await twoDrafts();
+  const { support } = page.kept;
+  assert.strictEqual(page.window.solRouter.navigate('/app/sources/?item=7'), true);
+  await settled(page);
+  assert.strictEqual(last(page.returns)?.view, 'support', page.where());
+  await page.menu('agents');
+  assert.strictEqual(page.asked.length, 1, page.where());
+  await page.answer(true);
+  await settled(page);
+  for (const steps of [-1, -1]) {
+    page.history.go(steps);
+    await settled(page);
+    assert.deepStrictEqual([page.view('sources'), last(page.returns) ?? null, page.window.solPlaces.risk({ intent: 'menu' })], [true, null, null], page.where());
+  }
+  await page.menu('agents');
+  await page.menu('support');
+  assert.deepStrictEqual([support.text(), page.asked.length], ['first', 1], page.where());
+});
+
+historyCase('leaving: a page with a hash that failed is opened by the menu with what it keeps', async () => {
+  const page = await keeperPage('sources');
+  const { sources } = page.kept;
+  sources.save = { state: { text: 'words' }, unfinished: true };
+  await page.menu('support');
+  sources.save = {};
+  sources.fails = true;
+  page.window.solRouter.navigate('/app/sources/');
+  await settled(page);
+  page.history.hash('#one');
+  await page.clock.advance(50);
+  assert.strictEqual(page.window.SolViews.current().state, 'error');
+  sources.fails = false;
+  await page.menu('sources');
+  await settled(page);
+  assert.deepStrictEqual([last(sources.places)?.text, page.location.hash, page.record.assigned.length], ['words', '', 0], JSON.stringify([sources.places, page.address(), page.location.hash, page.record.assigned]));
+});
 
 // An address without any `#`, asked for on a page that has one: the browser would load the
 // page whole, and what the other views keep would go with it.

@@ -216,6 +216,8 @@
     } else {
       if (mode === 'push') trail.forEach((record, id) => { if (record.at >= at) trail.delete(id); });
       // The list a detail was opened from is a return too, and not to the origin.
+      // What the menu's question was about is let go with it, from every way back there is.
+      if (intent === 'menu' && onlyIn(origin)) letGo(origin.place);
       if (intent === 'menu' || (intent === 'return' && !(onlyIn(origin) && origin.place !== place))) endOrigin();
       else if (intent === 'link' && left && !sameView && !origin) {
         origin = { view: left.view, label: labelOf(left.view), place: left, ended: false };

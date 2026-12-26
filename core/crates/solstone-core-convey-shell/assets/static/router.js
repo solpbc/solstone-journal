@@ -183,6 +183,30 @@
     mountedPath = new URL(drawnHref).pathname;
   }
 
+  // Every step the page takes through the browser's entries. A step of none loads the
+  // page again, which is never meant. False when there is none to take.
+  function stepBy(steps) {
+    if (!Number.isInteger(steps) || steps === 0) return false;
+    window.history.go(steps);
+    return true;
+  }
+
+  // A step to the entry at `to` that is decided already: `agreed` is what the owner said
+  // yes to losing, and `returning` that it is the return button's. That holds for landing
+  // there within a moment, and for nothing the browser does instead.
+  let decided = null;
+  let landed = null;
+  function stepTo(to, from, { agreed = null, returning = false } = {}) {
+    const mine = { to, agreed, returning };
+    decided = mine;
+    if (!Number.isInteger(from) || !stepBy(to - from)) {
+      decided = null;
+      return false;
+    }
+    window.setTimeout(() => { if (decided === mine) decided = null; }, RESTORE_WAIT_MS);
+    return true;
+  }
+
   // Walks the browser from the entry at `from` to the one at `to`. The page
   // already shows what is there.
   function walkTo(to, from) {
@@ -202,7 +226,7 @@
       window.clearTimeout(quiet);
       quiet = window.setTimeout(() => {
         const at = window.history.state?.solRoute?.at;
-        if (Number.isInteger(at) && at !== to) window.history.go(to - at);
+        if (Number.isInteger(at)) stepBy(to - at);
       }, QUIET_MS);
     };
     const timer = window.setTimeout(() => {
@@ -211,7 +235,8 @@
       if (to === position && window.history.state?.solRoute?.at !== position && !window.solDashboardLock?.left) standAnew();
     }, RESTORE_WAIT_MS);
     restoring = walk;
-    window.history.go(to - from);
+    // It is there already.
+    if (!stepBy(to - from)) walk.done();
   }
 
   // Puts the address of the view that stayed back in the browser.
@@ -231,9 +256,38 @@
     if (Number.isInteger(at)) walkTo(position, at);
   }
 
-  // The address on the page. During a held back the browser's is another one.
+  // The browser is at another address than the page: a back is being read, or the browser
+  // is still on its way from one that is over.
+  const away = () => heldPop() || !!restoring;
+
+  // The address on the page.
   function here() {
-    return new URL(heldPop() ? drawnHref : window.location.href);
+    return new URL(away() ? drawnHref : window.location.href);
+  }
+
+  const ownPath = (url) => url.origin === here().origin && url.pathname === here().pathname;
+
+  // Gives up a move that is still out.
+  function giveUp() {
+    const held = window.solMoves.current();
+    if (held && !held.committed) held.end('cancelled');
+  }
+
+  // What was pressed while the browser was away happens once it is back, unless something
+  // came in between: a newer press, the lock, or a dialog that wasn't there.
+  let waiting = null;
+  function onceBack(then) {
+    const mine = {};
+    const dialog = dialogOnTop();
+    const over = layer;
+    waiting = mine;
+    giveUp();
+    browserStill().then(() => {
+      if (waiting !== mine) return;
+      waiting = null;
+      const lock = window.solDashboardLock;
+      if (!lock?.left && !lock?.covered && dialogOnTop() === dialog && layer === over) then();
+    });
   }
 
   function heldPop() {
@@ -356,7 +410,7 @@
     if (!link) return null;
     if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return null;
     try {
-      return Object.assign(new URL(link.href, window.location.href), { link });
+      return Object.assign(new URL(link.getAttribute('href'), here()), { link });
     } catch (_) {
       return null;
     }
@@ -375,22 +429,26 @@
     }
     const place = window.solPlaces?.forMenu(name) || null;
     const target = place ? new URL(place.href, window.location.href) : url;
-    if (!decide(target)) return false;
+    if (!decide(target) && !drawsWithoutHash(target)) return false;
     go(target, target.pathname === here().pathname ? 'replace' : 'push', { intent: 'menu', place });
     return true;
   }
-
-  // The next back is the return button's.
-  let returning = false;
 
   // Back to a kept place: a step back in the browser when it is behind this
   // page, so nothing is left to step through afterwards.
   function returnTo(place) {
     if (!place) return;
+    if (restoring) {
+      const shown = window.solPlaces.isOrigin(place);
+      onceBack(() => { if (window.solPlaces.isOrigin(place) === shown) returnTo(place); });
+      return;
+    }
     const at = window.history.state?.solRoute?.at;
     if (window.solPlaces.standsAt(place) && Number.isInteger(at) && place.at < position) {
-      returning = window.solPlaces.isOrigin(place);
-      window.history.go(place.at - at);
+      // Pressed twice, it is on its way there. So it is when the back being read goes
+      // there: that is a step of none, and none is taken.
+      if (decided?.to === place.at) return;
+      stepTo(place.at, at, { returning: window.solPlaces.isOrigin(place) });
       return;
     }
     go(new URL(place.href, window.location.href), 'push', { intent: 'return', place });
@@ -454,7 +512,9 @@
     const step = { done() { if (undoing === step) undoing = null; } };
     undoing = step;
     step.timer = window.setTimeout(step.done, RESTORE_WAIT_MS);
-    window.history.go(steps);
+    if (stepBy(steps)) return;
+    window.clearTimeout(step.timer);
+    step.done();
   }
 
   function follow(url, anchor = null) {
@@ -462,6 +522,27 @@
     if (back) returnTo(back);
     else go(url, url.pathname === here().pathname ? 'replace' : 'push', { intent: 'link', anchor });
   }
+
+  // While the browser is away, a part of this page or another address of its view would be
+  // one of another page to it. So the link is pressed again once the browser is back, where
+  // the browser and the view each take what is theirs. Only that link, as it was: a row
+  // drawn anew can be somebody else's.
+  function onAway(event) {
+    waiting = null;
+    const url = away() && pressedLink(event);
+    if (!url || menuView(url.link) || !ownPath(url)) return;
+    const { link } = url;
+    const named = link.getAttribute('href');
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    onceBack(() => {
+      if (link.getAttribute('href') === named && inSight(link)
+        && !link.closest('[inert], [aria-disabled="true"]')) link.click();
+    });
+  }
+
+  const inSight = (node) => (typeof node.checkVisibility === 'function'
+    ? node.checkVisibility({ visibilityProperty: true }) : node.getClientRects().length > 0);
 
   function onClick(event) {
     const url = pressedLink(event);
@@ -495,7 +576,6 @@
   // What a new page would lose that the owner hasn't agreed to. One question can be
   // about one view only, so what else is held is looked for after each.
   const wholeRisk = (agreed = null) => window.solPlaces?.risk({ whole: true, past: pastOf(agreed) }) || null;
-  let popAgreed = null;
   // The place in the history a back went to, or null for any other move.
   const poppedTo = (mode) => (mode === 'pop' ? window.history.state?.solRoute?.at ?? null : null);
 
@@ -504,16 +584,14 @@
   async function askThen(to, risk, again, { agreed: earlier = null, intent = null } = {}) {
     // An earlier step whose view is still being read is over, or that view would open
     // under the question.
-    window.solMoves.current()?.end('cancelled');
+    giveUp();
     if (Number.isInteger(to) && !restoring) putBack(drawn());
     await browserStill();
     const whole = risk.key === 'whole' || risk.key === 'page';
     if (!(await askLeave(risk, whole))) return 'cancelled';
     const agreed = agreement(risk, earlier);
-    if (!Number.isInteger(to)) return again(agreed);
-    popAgreed = agreed;
-    returning = intent === 'return';
-    window.history.go(to - position);
+    // By that step again, or as a link does when there is no step to take.
+    if (!Number.isInteger(to) || !stepTo(to, position, { agreed, returning: intent === 'return' })) return again(agreed);
     return 'cancelled';
   }
 
@@ -536,11 +614,10 @@
   // The same question for a view, about a step of its own. `back` is for its own
   // back or forward: the address returns to what is on the page while it asks. A
   // yes then answers false and takes the step again, and that time it is true.
-  let stepAgreed = null;
   let stepsAsked = 0;
   async function confirmLoss({ back: popped = false, message, action, signal } = {}) {
-    const agreed = stepAgreed;
-    stepAgreed = null;
+    const agreed = landed?.agreed;
+    landed = null;
     if (popped && covers(agreed)) return true;
     const stays = popped ? previous : null;
     const to = position;
@@ -551,12 +628,8 @@
     if (popped && step !== stepsAsked) return false;
     const yes = await askLeave({ message, action }, false, signal);
     if (!stays || !yes) return yes;
-    // A link to the hash that is there already took no step, and going none would
-    // load the page again.
-    if (to === position) return true;
-    stepAgreed = agreement();
-    window.history.go(to - position);
-    return false;
+    // A link to the hash that is there already took no step.
+    return !stepTo(to, position, { agreed: agreement() });
   }
 
   // The backs that weren't to an entry of the view on the page: they went to
@@ -595,15 +668,15 @@
     // An entry the browser has only just made.
     const made = how === 'push';
     tookLast = false;
+    landed = null;
     // The hash that is there already, pressed again: nobody went anywhere.
     if (how === 'same') {
       if (restoring || heldPop()) take(event);
       else previous = drawn();
       return;
     }
-    // Only the step that `returnTo` took is a return, whatever this one becomes.
-    const returned = returning && !restoring;
-    if (returned) returning = false;
+    if (!restoring && decided && decided.to === route?.at) landed = decided;
+    decided = null;
     if (made || how === 'lost') {
       // It took the place of every entry from there on, the page's own among them when
       // the browser was on an earlier one. It counts as the newest press. When nothing
@@ -697,9 +770,8 @@
     if (began) standAt(began);
     previous = null;
     const url = new URL(window.location.href);
-    const agreed = popAgreed;
-    popAgreed = null;
-    const intent = returned ? 'return' : null;
+    const agreed = landed?.agreed || null;
+    const intent = landed?.returning ? 'return' : null;
     return isPilot(viewOf(path)) ? go(url, 'pop', { place, agreed, intent }) : leave(url, 'pop', agreed);
   }
 
@@ -961,8 +1033,7 @@
       asked,
       again: again || (() => {
         // A back that failed has been put back. Trying again is that step again.
-        if (Number.isInteger(popped?.at) && popped.at !== position) window.history.go(popped.at - position);
-        else go(url, mode === 'pop' ? 'push' : mode, trip);
+        if (!Number.isInteger(popped?.at) || !stepBy(popped.at - position)) go(url, mode === 'pop' ? 'push' : mode, trip);
       }),
       write() {
         if (target.whole) return;
@@ -1519,14 +1590,17 @@
   function navigate(href) {
     let url;
     try {
-      url = new URL(href, window.location.href);
+      url = new URL(href, here());
     } catch (_) {
       return false;
     }
+    waiting = null;
     const back = decide(url) && window.solPlaces?.backAt(addressOf(url));
     if (back) returnTo(back);
     else if (decide(url) || drawsWithoutHash(url)) go(url, 'push', { intent: 'link' });
     else if (leavesPage(url)) leave(url, 'push');
+    // A part of this page. The browser takes it once it is back.
+    else if (away() && ownPath(url)) onceBack(() => { window.location.hash = url.hash; });
     else return false;
     return true;
   }
@@ -1690,7 +1764,9 @@
   window.addEventListener('popstate', onPopState);
 
   // On every page of the journal, so one off the view contract holds its links
-  // too. On the window, after the view on the page has had its own turn.
+  // too. On the window: before anything else on the page hears it, and after the
+  // view has had its own turn.
+  window.addEventListener('click', onAway, { capture: true });
   window.addEventListener('click', onLeave);
 
   window.solRouter = {

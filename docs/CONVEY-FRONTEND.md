@@ -231,6 +231,10 @@ without any `#`, asked for while the page's has one, would make the browser load
 whole page, and with it what the other views keep. When no view has taken it, the router
 draws the page again at that address, and asks first about unfinished work on the page.
 The menu's link to the view on the page leaves it where it is.
+While a back is being read, the browser is on another entry than the page. An address
+pressed then means the page, not that entry: `#name` is a part of the page, and a link
+to the view's own path ends the back and is pressed again once the browser is there,
+if it is still the same link and nothing came in between.
 A view may replace its own address
 with another address of the same view through `ctx.history.replace`, and the
 router follows. A link to a hash on the view's own path is the browser's, and
