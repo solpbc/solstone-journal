@@ -20,6 +20,8 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+#[cfg(not(unix))]
+use solstone_core_journal_io::JournalRoot;
 #[cfg(unix)]
 use solstone_core_journal_io::{
     FlatDirectory, JournalRoot, ReadError, open_flat_directory_bound, read_bytes_bound,
@@ -162,6 +164,19 @@ impl Error for CommittedIdentityError {
             | Self::StateInstanceMismatch { .. } => None,
         }
     }
+}
+
+/// What a journal is called when it has no committed identity that can be read.
+pub const NO_NAME: &str = "unmarked";
+
+/// The name a journal answers to in the dashboard: its link instance id, or
+/// [`NO_NAME`]. A page compares it over time, and names it in what it sends.
+pub fn answering_name(root: &JournalRoot) -> String {
+    #[cfg(unix)]
+    let identity = load_committed_identity_bound(root);
+    #[cfg(not(unix))]
+    let identity = load_committed_identity(root.canonical_path());
+    identity.map_or_else(|_| NO_NAME.to_owned(), |identity| identity.instance_id)
 }
 
 /// Load existing committed link identity material without creating or changing it.

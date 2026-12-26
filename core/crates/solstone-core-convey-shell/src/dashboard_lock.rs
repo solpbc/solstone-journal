@@ -238,15 +238,9 @@ fn change(
 }
 
 fn public(root: &JournalRoot, stored: Option<&Policy>) -> Value {
-    #[cfg(unix)]
-    let identity = solstone_core_sol_link::committed::load_committed_identity_bound(root).ok();
-    #[cfg(not(unix))]
-    let identity =
-        solstone_core_sol_link::committed::load_committed_identity(root.canonical_path()).ok();
-    let id = identity.as_ref().map(|i| i.instance_id());
+    let name = solstone_core_sol_link::committed::answering_name(root);
     let mark = stored
-        .and(id)
-        .and_then(|id| mark_from_jid(id).ok())
+        .and_then(|_| mark_from_jid(&name).ok())
         .map(|m| m.to_render_spec());
     // No established mark on a legacy journal. Its random enabled revision
     // still distinguishes its grants from those of another journal.
@@ -254,7 +248,7 @@ fn public(root: &JournalRoot, stored: Option<&Policy>) -> Value {
         "enabled":stored.is_some(),
         "revision":policy::revision(stored),
         "timeout_seconds":stored.map_or(policy::DEFAULT_TIMEOUT_SECONDS, |p| p.timeout_seconds),
-        "journal_id":id.unwrap_or("unmarked"),
+        "journal_id":name,
         "mark":mark,
     })
 }

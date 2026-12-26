@@ -6272,6 +6272,8 @@ const RESUMABLE_RETRY_MS = [1000, 2000, 5000, 10000, 30000, 60000];
 const transferStripItems = new Map();
 const transferPauseTimers = new Map();
 const localBrowserUploads = new Map();
+// What this page's journal is called, from its first own answer, and whether another one has taken its place.
+const pageJournal = { name: null, gone: false };
 
 function readLocalResumeIndex() {
   try {
@@ -6296,6 +6298,7 @@ function saveLocalResumeState(fingerprintKey, record) {
     fingerprintKey.state = record;
     return;
   }
+  if (pageJournal.gone) return;
   try {
     window.localStorage?.setItem(fingerprintKey, JSON.stringify(record));
     const index = readLocalResumeIndex();
@@ -7632,20 +7635,70 @@ function strangeJournal() {
   return { cancelled: true, superseded: true, letGo: 'not_sent' };
 }
 
+// The body of what adds a file, for the journal that has just said it is still
+// the one. Another one says no and keeps nothing. In a form its name goes first,
+// so that is known before the file comes.
+const ANOTHER_JOURNAL = 'another_journal';
+function bodyFor(whose, body) {
+  if (typeof whose.journal !== 'string') throw new Error('no journal has answered yet');
+  if (typeof body === 'string') return JSON.stringify({ for_journal: whose.journal, ...JSON.parse(body) });
+  const form = new FormData();
+  form.append('for_journal', whose.journal);
+  for (const [key, value] of body) form.append(key, value);
+  return form;
+}
+
+// A journal that has never had a name. Once the page has connected again nothing
+// tells it from another one like it, except what it has: only the journal that took
+// a file knows it by its number.
+function neverNamed() {
+  return window.solDashboardLock.journalName === 'unmarked';
+}
+
+// A reason that is about the file, and not only about whose journal it is or what it has.
+// A save and a start carry the name, which is compared before anything else.
+function saysOfTheFile(status, data) {
+  return Boolean(data?.reason_code) && ![ANOTHER_JOURNAL, 'local_access_closed'].includes(data.reason_code) && ![401, 403, 404].includes(status);
+}
+
+// What went out is looked for only in the journal it went to. Finding it says it is the one.
+async function findSave(clientItemId, whose, read = (id) => savedUpload(id).catch(() => null)) {
+  const answer = await whose();
+  const saved = answer === 'same' || (answer === 'unproved' && neverNamed()) ? await read(clientItemId) : null;
+  return { saved, answer: saved ? 'same' : answer };
+}
+
+// Another journal said no to a save, or one that is closed to this page did. The
+// browser can have sent it there a second time by itself, and the first may be in
+// the right one, so it is looked for and never told as not sent.
+async function saveTurnedAway(clientItemId, whose) {
+  const { saved, answer } = await findSave(clientItemId, whose);
+  if (saved) return saved;
+  if (answer !== 'same') throw { ...strangeJournal(), letGo: 'unconfirmed' };
+  throw new Error(window.SolWrites.unsettledText('unconfirmed'));
+}
+
 // Asked right before a file goes out. False when nobody answered.
 async function ownJournal(whose) {
   const answer = await whose();
   if (answer !== 'same' && answer !== 'unread') throw strangeJournal();
+  if (answer === 'same') pageJournal.name ??= whose.journal ?? null;
   return answer === 'same';
 }
 
+const journalAtMount = window.solDashboardLock?.journalName;
 // The page is about to go, with the journal it was of or the owner's access to it.
 ctx.on(window, 'sol-dashboard-journal-left', () => {
   forgetFiles();
+  const here = pageJournal.name ?? journalAtMount;
   for (const ctl of localBrowserUploads.values()) {
     ctl.left = true;
     ctl.abort();
   }
+  // A place can say what a file is called, and the next page here is another
+  // journal's. When only access has ended, the owner can go on from them.
+  pageJournal.gone = Boolean(here) && window.solDashboardLock.journalName !== here;
+  if (pageJournal.gone) Object.keys(readLocalResumeIndex()).forEach(clearLocalResumeByClientItem);
 });
 
 // A save sent again with the same item id is answered from what is already
@@ -7655,7 +7708,18 @@ const saveIdsSent = new Set();
 async function savedReply(clientItemId, url, init, { still, whose, ...options }) {
   let read = null;
   let stopped = null;
-  const check = async () => (read = await savedUpload(clientItemId));
+  let body = null;
+  let turnedAway = false;
+  let notThere = false;
+  // While nobody answers it is asked again, unless another one has already said no.
+  const check = async () => {
+    const { saved, answer } = await findSave(clientItemId, whose, savedUpload);
+    if (answer === 'same') return (read = saved);
+    if (answer === 'unread' && !turnedAway) throw window.noteUnanswered(new Error(window.SolWrites.unsettledText('unconfirmed')));
+    notThere = answer === 'unproved' && neverNamed();
+    stopped = { ...strangeJournal(), letGo: 'unconfirmed' };
+    return null;
+  };
   const result = await importChange(`save:${clientItemId}`, url, init, {
     intent: clientItemId,
     kind: 'save',
@@ -7668,11 +7732,16 @@ async function savedReply(clientItemId, url, init, { still, whose, ...options })
         end({ state: 'saved', value: there });
         return;
       }
-      if (!(await ownJournal(whose).catch(error => { stopped = error; return false; }))) end({ state: 'not_sent' });
+      if (!stopped && await ownJournal(whose).catch(error => { stopped = error; return false; })) body = bodyFor(whose, init.body);
+      else end({ state: 'not_sent' });
     },
     send: () => {
       saveIdsSent.add(clientItemId);
-      return importWrite(url, init, { ...options, json: true });
+      return importWrite(url, { ...init, body }, { ...options, json: true }).catch(error => {
+        // Noted here, since a request that was cut off loses its reason on the way.
+        turnedAway = error?.reasonCode === ANOTHER_JOURNAL;
+        throw error;
+      });
     },
     // 401 and 403 are never about the file: access has ended.
     refused: error => error.status === 413
@@ -7681,10 +7750,21 @@ async function savedReply(clientItemId, url, init, { still, whose, ...options })
     shown: Boolean,
   });
   if (result.state === 'saved') return { response: { ok: true, status: 200 }, data: result.value || read };
-  if (result.state === 'refused' || result.state === 'denied') {
+  if (result.state === 'dropped') throw { cancelled: true };
+  // As at a start, what it says of the file stands.
+  if (notThere && result.state === 'refused' && !turnedAway) stopped = null;
+  const noAccess = result.state === 'denied';
+  if (turnedAway || noAccess) {
+    try {
+      return { response: { ok: true, status: 200 }, data: await saveTurnedAway(clientItemId, whose) };
+    } catch (error) {
+      if (error.letGo) stopped = error;
+      else if (turnedAway) throw error;
+    }
+  }
+  if (!stopped && (noAccess || result.state === 'refused')) {
     return { response: { ok: false, status: result.error.status }, data: result.error.payload || {} };
   }
-  if (result.state === 'dropped') throw { cancelled: true };
   if (stopped) {
     letGoOfWork(stopped.letGo);
     throw stopped;
@@ -7853,6 +7933,8 @@ async function uploadBrowserFileResumable(file, options) {
     let hasher = new JsSha256();
 
     if (stored && stored.uploadId && typeof stored.nextOffset === 'number' && stored.nextOffset <= file.size) {
+      // Another journal doesn't know it, and the place in it would be lost.
+      await mayGoOut();
       try {
         const resyncResp = await importWrite(
           `/app/import/api/uploads/${encodeURIComponent(stored.uploadId)}`,
@@ -7908,10 +7990,15 @@ async function uploadBrowserFileResumable(file, options) {
       const createResp = await importWrite('/app/import/api/uploads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(createPayload),
+        body: bodyFor(whose, JSON.stringify(createPayload)),
         signal: abortCtl.signal,
       }, { upload: true });
 
+      const createData = await createResp.json().catch(() => ({}));
+      if (createResp.status >= 400 && createResp.status < 500) {
+        const answer = await whose();
+        if (answer !== 'same' && !(answer === 'unproved' && neverNamed() && saysOfTheFile(createResp.status, createData))) throw strangeJournal();
+      }
       if (createResp.status === 404 || createResp.status === 405) {
         if (submission) {
           clearLocalResumeByClientItem(clientItemId);
@@ -7931,17 +8018,24 @@ async function uploadBrowserFileResumable(file, options) {
         await mayGoOut();
         const saveResp = await importWrite('/app/import/api/save', {
           method: 'POST',
-          body: fd,
+          body: bodyFor(whose, fd),
           signal: abortCtl.signal,
         }, { upload: true });
         if (saveResp.status === 413) {
           throw new Error(window.JournalI18n.render('journal.window.import.response.error.that.file.is.too.large.to'));
         }
         const saveData = await saveResp.json();
+        if (saveData.reason_code === ANOTHER_JOURNAL) {
+          return { response: { ok: true, status: 200 }, data: await saveTurnedAway(clientItemId, whose) };
+        }
         return { response: saveResp, data: saveData };
       }
 
-      const createData = await createResp.json().catch(() => ({}));
+      if (createData.reason_code === ANOTHER_JOURNAL) {
+        // Nothing of the file has gone, whoever has this upload open.
+        clearLocalResumeByClientItem(clientItemId);
+        throw new Error(window.SolWrites.unsettledText('not_sent'));
+      }
       if (!createResp.ok) {
         throw resumableUploadError(createResp.status, createData, file.size);
       }
@@ -8016,7 +8110,8 @@ async function uploadBrowserFileResumable(file, options) {
       const baseMs = RESUMABLE_RETRY_MS[Math.min(retryIndex, RESUMABLE_RETRY_MS.length - 1)];
       retryIndex += 1;
       await sleepAbortable(Math.round(baseMs * (0.85 + Math.random() * 0.3)), abortCtl.signal);
-      await resyncAfterDrop();
+      // Any other answer is dealt with before the next part.
+      if (await whose() === 'same') await resyncAfterDrop();
     };
     // Asked right before every part and the commit. Where a name can't say whose journal
     // answers, the upload can: only the journal that gave out its id knows it.
@@ -8098,19 +8193,9 @@ async function uploadBrowserFileResumable(file, options) {
         }
       }
       if (putResp.status === 409 && !putData?.reason_code) {
-        // Fallback resync if a proxy or bridge ever stripped the 409 JSON body.
-        const synced = await resyncBrowserUploadStatus(uploadId, file, hasher, nextOffset, chunkBytes, fingerprintKey, clientItemId, abortCtl);
-        if (synced.expired) {
-          await uploadOver(404, synced.errDoc);
-          await waitAndResync();
-          continue;
-        }
-        if (synced.ok) {
-          nextOffset = synced.nextOffset;
-          hasher = synced.hasher;
-          updateLocalStrip(uploadId, nextOffset, 'sending');
-          continue;
-        }
+        // A proxy or bridge can have stripped the reason, so the journal is asked where it is.
+        if (!(await ownUpload() && await resyncAfterDrop())) await waitAndResync();
+        continue;
       }
       if (putResp.status === 422 && putData?.reason_code === 'chunk_checksum_mismatch' && checksumRetries < 2) {
         checksumRetries += 1;
@@ -8199,7 +8284,13 @@ async function uploadBrowserFileResumable(file, options) {
       // whose upload is gone because an earlier one went through.
       await pinEntered();
       const refused = refusedToAdd(commitData);
-      const saved = commitResp?.status === 422 || refused ? null : await savedUpload(clientItemId).catch(() => null);
+      // Only the journal that has this upload says one of these. Any other refusal can be another's.
+      const itsOwn = refused || commitResp?.status === 422;
+      // It is looked for only in the journal it went to.
+      const { saved, answer: own } = itsOwn ? { saved: null, answer: '' } : await findSave(clientItemId, whose);
+      const saysNo = commitResp?.status >= 400 && commitResp.status < 500;
+      const stands = own === 'unproved' && neverNamed() && saysOfTheFile(commitResp?.status, commitData);
+      if (own && own !== 'same' && !stands && (own !== 'unread' || saysNo)) doubt = strangeJournal();
       if (ctlRecord.cancelled) throw { cancelled: true };
       if (!saved && doubt?.letGo) throw Object.assign(doubt, { letGo: 'unconfirmed' });
       if (!saved) {
@@ -8236,7 +8327,9 @@ async function uploadBrowserFileResumable(file, options) {
       renderHandoffTray();
       throw { cancelled: true };
     }
-    markLocalResumePaused(clientItemId);
+    // A place can say what the file is called, and the next page here can be another journal's.
+    if (err?.letGo) clearLocalResumeByClientItem(clientItemId);
+    else markLocalResumePaused(clientItemId);
     if (ctlRecord.left || err?.letGo) {
       transferStripItems.delete(clientItemId);
       renderTransferStrip();

@@ -445,6 +445,20 @@ test('journal: what sends more without a press asks whose journal answers now', 
   }
 });
 
+test('journal: a name to send is the one in the answer that said same, and there is none before it', async () => {
+  for (const name of ['one', 'unmarked']) {
+    const page = await pageOf(name);
+    const whose = page.window.solContinuity.thisJournal();
+    assert.strictEqual(whose.journal, undefined, name);
+    page.policy.journal_id = name === 'one' ? 'unmarked' : 'one';
+    assert.deepStrictEqual([await whose(), whose.journal], ['unproved', undefined], name);
+    page.policy.journal_id = name;
+    assert.deepStrictEqual([await whose(), whose.journal], ['same', name]);
+    page.policy.journal_id = name === 'one' ? 'unmarked' : 'one';
+    assert.deepStrictEqual([await whose(), whose.journal], ['unproved', name], 'another answer leaves it');
+  }
+});
+
 test('journal: with no stream open yet a name still proves it, and with no name only the press itself goes', async () => {
   const named = await pageOf('one', { stream: false });
   const known = named.window.solContinuity.thisJournal();
@@ -465,6 +479,127 @@ test('journal: with no stream open yet a name still proves it, and with no name 
     assert.ok(early.window.appEvents.openStream(), 'it is open now');
     assert.deepStrictEqual([await (first || press()), await press(), await press()], ['same', 'unproved', 'unproved'], `asked before it opened: ${asked}`);
   }
+});
+
+test('journal: a stream that opens before the press has its answer doesn\'t let the next journal pass for it', async () => {
+  for (const [press, next, answer] of [['unmarked', 'two', 'unproved'], ['one', 'unmarked', 'unproved'], ['one', 'two', 'other'], ['one', 'one', 'same'], ['unmarked', 'unmarked', 'same']]) {
+    const page = await pageOf(press, { stream: false, policyAnswers: false });
+    page.of('/api/dashboard-lock').forEach((call) => call.respond(500));
+    await flush();
+    const whose = page.window.solContinuity.thisJournal();
+    const atPress = page.of('/api/dashboard-lock').at(-1);
+    page.sources[0].open();
+    atPress.respond(200, JSON.stringify({ ...page.policy, journal_id: press }));
+    await flush();
+    page.policy.journal_id = next;
+    page.policyAnswers = true;
+    assert.deepStrictEqual([await whose(), whose.journal], [answer, answer === 'same' ? press : undefined], `${press}, then ${next}`);
+  }
+
+  // The press's own read fails, and a stream opens under the first question. What that
+  // answer said still holds, though it is asked again.
+  for (const [press, next, answer] of [['unmarked', 'two', 'unproved'], ['one', 'unmarked', 'unproved'], ['one', 'two', 'other'], ['one', 'one', 'same'], ['unmarked', 'unmarked', 'same']]) {
+    const page = await pageOf(press, { stream: false, policyAnswers: false });
+    page.of('/api/dashboard-lock').forEach((call) => call.respond(500));
+    await flush();
+    const whose = page.window.solContinuity.thisJournal();
+    page.of('/api/dashboard-lock').at(-1).respond(500);
+    await flush();
+    const said = settledState(whose());
+    const first = page.of('/api/dashboard-lock').at(-1);
+    page.sources[0].open();
+    page.policy.journal_id = next;
+    page.policyAnswers = true;
+    first.respond(200, JSON.stringify({ ...page.policy, journal_id: press }));
+    await flush();
+    assert.deepStrictEqual([said.value, whose.journal], [answer, answer === 'same' ? press : undefined], `the first answer: ${press}, then ${next}`);
+  }
+
+  // Two without a name: once a stream has broken under the first question, nothing ties them together.
+  const page = await pageOf('unmarked', { stream: false });
+  const whose = page.window.solContinuity.thisJournal();
+  page.sources[0].open();
+  page.policyAnswers = false;
+  const said = settledState(whose());
+  const first = page.of('/api/dashboard-lock').at(-1);
+  await linkAgain(page);
+  page.policyAnswers = true;
+  first.respond(200, JSON.stringify(page.policy));
+  await flush();
+  page.of('/api/dashboard-lock').forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+  await flush();
+  assert.deepStrictEqual([said.value, whose.journal], ['unproved', undefined]);
+});
+
+// The link breaks, and the page opens another stream, to whoever answers there now.
+async function linkAgain(page) {
+  page.sources.at(-1).onerror({});
+  while (page.sources.at(-1).closed) {
+    page.of('/api/system/about').forEach((call) => call.respond(200));
+    await page.clock.advance(100);
+  }
+  page.sources.at(-1).open();
+}
+
+test('journal: an answer from before the link changed is not taken for who answers now', async () => {
+  for (const [before, now, answer] of [['one', 'two', 'other'], ['one', 'one', 'same'], ['one', 'unmarked', 'unproved'], ['unmarked', 'unmarked', 'unproved']]) {
+    const page = await pageOf(before);
+    const whose = page.window.solContinuity.thisJournal();
+    page.policyAnswers = false;
+    const said = settledState(whose());
+    const first = page.of('/api/dashboard-lock').at(-1);
+    await linkAgain(page);
+    // The page asks on its own account as well when it is back.
+    const others = page.of('/api/dashboard-lock').length;
+    first.respond(200, JSON.stringify({ ...page.policy, journal_id: before }));
+    await flush();
+    assert.deepStrictEqual([said.done, whose.journal, page.of('/api/dashboard-lock').length], [false, undefined, others + 1], `${before}, then ${now}: it asks again`);
+    page.of('/api/dashboard-lock').at(-1).respond(200, JSON.stringify({ ...page.policy, journal_id: now }));
+    await flush();
+    assert.deepStrictEqual([said.value, whose.journal], [answer, answer === 'same' ? before : undefined], `${before}, then ${now}`);
+  }
+
+  // Lost under the question, with nothing open since: it is asked again, and a name says it.
+  for (const [name, then, said] of [['one', 200, 'same'], ['one', 0, 'unread'], ['unmarked', 200, 'unproved']]) {
+    const lost = await pageOf(name);
+    lost.policyAnswers = false;
+    const cut = settledState(lost.window.solContinuity.thisJournal()());
+    const out = lost.of('/api/dashboard-lock').at(-1);
+    lost.sources[0].onerror({});
+    out.respond(200, JSON.stringify(lost.policy));
+    await flush();
+    assert.strictEqual(cut.done, false, name);
+    const again = lost.of('/api/dashboard-lock').at(-1);
+    assert.notStrictEqual(again, out, name);
+    if (then) again.respond(then, JSON.stringify(lost.policy));
+    else again.respond(503, '');
+    await flush();
+    assert.strictEqual(cut.value, said, `${name}, ${then}`);
+  }
+
+  // A link that changes under every answer ends it as well.
+  const restless = await pageOf('one');
+  restless.policyAnswers = false;
+  const never = settledState(restless.window.solContinuity.thisJournal()());
+  for (let turn = 0; turn < 3; turn += 1) {
+    const asked = restless.of('/api/dashboard-lock').at(-1);
+    assert.strictEqual(never.done, false, `answer ${turn + 1}`);
+    await linkAgain(restless);
+    asked.respond(200, JSON.stringify(restless.policy));
+    await flush();
+  }
+  assert.strictEqual(never.value, 'unread');
+});
+
+test('journal: a name read at the press counts only while the link of the press is there', async () => {
+  const page = await pageOf('one', { policyAnswers: false });
+  const whose = page.window.solContinuity.thisJournal();
+  const atPress = page.of('/api/dashboard-lock').at(-1);
+  await linkAgain(page);
+  page.policy.journal_id = 'two';
+  atPress.respond(200, JSON.stringify(page.policy));
+  page.policyAnswers = true;
+  assert.deepStrictEqual([await whose(), whose.journal], ['unproved', undefined]);
 });
 
 test('journal: a name that wasn\'t known yet is read at the press', async () => {
@@ -515,13 +650,18 @@ test('journal: no usable answer is said as that, in the time of one read, and a 
 
   const away = await pageOf('one', { stream: false, start: state(1, 'hidden') });
   assert.strictEqual(await away.window.solContinuity.thisJournal()(), 'same', 'off the app\'s screen it asks as well');
-  const going = await pageOf('one');
-  const during = going.window.solContinuity.thisJournal();
-  going.policyAnswers = false;
-  const out = during();
-  going.says(state(2, 'hidden'));
-  going.of('/api/dashboard-lock').at(-1).respond(200, JSON.stringify(going.policy));
-  assert.strictEqual(await out, 'same', 'and when the page goes off it while it is asked');
+  for (const [name, answer] of [['one', 'same'], ['unmarked', 'unproved']]) {
+    const going = await pageOf(name, { start: state(1, 'visible') });
+    const during = going.window.solContinuity.thisJournal();
+    going.policyAnswers = false;
+    const out = during();
+    const call = going.of('/api/dashboard-lock').at(-1);
+    going.says(state(2, 'hidden'));
+    assert.strictEqual(going.window.appEvents.openStream(), null, 'the app ends the stream');
+    going.policyAnswers = true;
+    call.respond(200, JSON.stringify(going.policy));
+    assert.strictEqual(await out, answer, `${name}, and when the page goes off it while it is asked`);
+  }
 
   const pin = await pageOf(null, { pin: true, grant: true });
   const locked = pin.window.solContinuity.thisJournal();

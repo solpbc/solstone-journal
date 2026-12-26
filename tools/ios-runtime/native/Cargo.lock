@@ -6828,6 +6828,7 @@ dependencies = [
  "solstone-core-processing-record",
  "solstone-core-removals",
  "solstone-core-segment",
+ "solstone-core-sol-link",
  "solstone-core-system",
  "solstone-core-system-health",
  "solstone-core-time",

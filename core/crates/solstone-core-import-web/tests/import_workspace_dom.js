@@ -63,6 +63,7 @@ var importDetailHooks = globalThis.importDetailHooks ?? null;
 var importOwns = globalThis.importOwns || (() => true);
 var importWrite = globalThis.importWrite || ((url, init) => fetch(url, init));
 var saveIdsSent = new Set();
+var ANOTHER_JOURNAL = 'another_journal';
 // A change as the write helper would settle it, over this file's own fetch:
 // one send, then the caller's own read. import_contract_dom.js runs the real one.
 var importChange = globalThis.importChange || (async (subject, url, init, { refused = [], check, shown = Boolean }) => {
@@ -99,7 +100,7 @@ const SOL_FOCUS = require(path.resolve(crateDir, '../solstone-core-convey-shell/
 // The mount's own helpers around a change, as they are in the page.
 const CHANGE_HELPERS = ['pinEntered', 'importTrash', 'importIsHere', 'importJson', 'importRefused', 'importUnsaved', 'importFailureText',
   'importOfItem', 'stagedImport', 'importHasStarted', 'importSameSetting', 'saveImportMeta', 'startSavedImport', 'afterImportMeta', 'afterImportStart', 'importStartedLate', 'importStepError',
-  'discardStagedImport', 'ownJournal', 'strangeJournal', 'savedReply', 'savedUpload', 'answerBodyFacet', 'isTerminalState'];
+  'discardStagedImport', 'ownJournal', 'strangeJournal', 'bodyFor', 'neverNamed', 'saysOfTheFile', 'findSave', 'saveTurnedAway', 'savedReply', 'savedUpload', 'answerBodyFacet', 'isTerminalState'];
 const UNSETTLED = {
   unsettledText: (state) => (state === 'unconfirmed' || state === 'not_sent' ? `unsettled: ${state}` : ''),
   settled() {},
@@ -160,7 +161,8 @@ function makeContext(globals) {
       value.JournalI18n ??= copy;
       value.SolWrites ??= UNSETTLED;
       // import_contract_dom.js runs the real one, and its locks.
-      value.solContinuity = { visit: () => () => true, thisJournal: () => async () => 'same', ...value.solContinuity };
+      value.solDashboardLock ??= { journalName: 'one' };
+      value.solContinuity = { visit: () => () => true, thisJournal: () => Object.assign(async () => 'same', { journal: 'one' }), ...value.solContinuity };
       value.readOutcome ??= () => 'failed';
       value.apiJson ??= async (url, options) => {
         const response = await context.fetch(url, options);
@@ -442,6 +444,10 @@ class CapturedFormData {
   append(key, value) {
     this.entries.push([key, value]);
   }
+
+  [Symbol.iterator]() {
+    return this.entries[Symbol.iterator]();
+  }
 }
 
 // An element that tells its document it has focus, and that can be detached the
@@ -578,7 +584,7 @@ async function runRefusedFileRetry() {
         ['index', JSON.stringify({'other-item': {fingerprintKey: legacyKey, uploadId: 'other-upload'}})],
       ]);
       const context = makeContext({
-        AbortController, Uint8Array, form, kind,
+        AbortController, Uint8Array, form, kind, FormData: CapturedFormData,
         window: {crypto: require('node:crypto').webcrypto, localStorage: {
           getItem: key => storage.get(key) ?? null,
           setItem: (key, value) => storage.set(key, value),
@@ -619,7 +625,7 @@ async function runRefusedFileRetry() {
       }
       vm.runInContext(`
         const RESUMABLE_STORAGE_PREFIX = 'test:', RESUMABLE_ITEM_INDEX_KEY = 'index';
-        const transferStripItems = new Map(), localBrowserUploads = new Map();
+        const transferStripItems = new Map(), localBrowserUploads = new Map(), pageJournal = { name: null, gone: false };
         let pendingFileUploads = 0;
         resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
       `, context);
@@ -646,6 +652,15 @@ async function runRefusedFileRetry() {
       assert.ok(storage.has(legacyKey));
       cases++;
     }
+  }
+}
+
+// With no answer that said whose journal it is there is no name, and nothing goes.
+async function runNoNameSendsNothing() {
+  const context = makeContext({ FormData: CapturedFormData, window: {} });
+  for (const body of [JSON.stringify({ path: '/a' }), new CapturedFormData()]) {
+    assert.throws(() => context.bodyFor(async () => 'unread', body), /no journal/);
+    cases += 1;
   }
 }
 
@@ -688,14 +703,14 @@ async function runAddZipToWaitingImport() {
     });
     vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
     for (const name of ['addedItem', 'addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage',
-      'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'ownJournal', 'strangeJournal', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
+      'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'ownJournal', 'strangeJournal', 'bodyFor', 'neverNamed', 'saysOfTheFile', 'findSave', 'saveTurnedAway', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
       'reconcileHasherToOffset', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
       'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
       vm.runInContext(functionSource(workspace, name), context);
     }
     vm.runInContext(`
       const RESUMABLE_STORAGE_PREFIX = 'test:', RESUMABLE_ITEM_INDEX_KEY = 'index';
-      const transferStripItems = new Map(), localBrowserUploads = new Map(), addedItems = new Map(), addedIds = new Set();
+      const transferStripItems = new Map(), localBrowserUploads = new Map(), pageJournal = { name: null, gone: false }, addedItems = new Map(), addedIds = new Set();
       let pendingFileUploads = 0;
       resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
     `, context);
@@ -757,14 +772,14 @@ function addZipPage(journal) {
   });
   vm.runInContext(workspace.slice(workspace.indexOf('const SHA256_K ='), workspace.indexOf('async function sha256HexForChunk')), context);
   for (const helper of ['addedItem', 'addZipToWaitingImport', 'refusedToAdd', 'resumableUploadError', 'importErrorMessage', 'sleepAbortable',
-    'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'ownJournal', 'strangeJournal', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
+    'transferCopy', 'formatHandoffSize', 'formatTransferSize', 'ownJournal', 'strangeJournal', 'bodyFor', 'neverNamed', 'saysOfTheFile', 'findSave', 'saveTurnedAway', 'uploadBrowserFileResumable', 'advanceHasherOverFileRange',
     'reconcileHasherToOffset', 'resyncBrowserUploadStatus', 'sha256HexForChunk', 'readLocalResumeIndex', 'writeLocalResumeIndex',
     'saveLocalResumeState', 'clearLocalResumeByClientItem', 'readLocalResumeState', 'markLocalResumePaused']) {
     vm.runInContext(functionSource(workspace, helper), context);
   }
   vm.runInContext(`
     const RESUMABLE_STORAGE_PREFIX = 'test:', RESUMABLE_ITEM_INDEX_KEY = 'index', RESUMABLE_RETRY_MS = [1, 1, 1, 1];
-    const transferStripItems = new Map(), localBrowserUploads = new Map(), addedItems = new Map(), addedIds = new Set();
+    const transferStripItems = new Map(), localBrowserUploads = new Map(), pageJournal = { name: null, gone: false }, addedItems = new Map(), addedIds = new Set();
     let pendingFileUploads = 0;
     resumableUploadConfig = {thresholdBytes: 131072, chunkBytes: 65536, maxFileBytes: 262144};
   `, context);
@@ -6061,6 +6076,7 @@ Promise.resolve()
   .then(runPreviewWithOnlyMovesCanStartAndSaysHowMany)
   .then(runThinkingRefreshKeepsControlsAndFocus)
   .then(runRefusedFileRetry)
+  .then(runNoNameSendsNothing)
   .then(runAddZipToWaitingImport)
   .then(runAddZipWithoutAnAnswer)
   .then(runQuickSubmit)

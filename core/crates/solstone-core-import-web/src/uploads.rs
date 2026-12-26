@@ -34,6 +34,7 @@ use crate::{
     AppState,
     add_zip::{self, Addition, NotAdded},
     callosum::emit_importer_event,
+    for_journal,
     http::{error, json as json_response},
     lifecycle::{
         APPLE_SOURCE, HEIC_REFUSAL_MESSAGE, STRAVA_SOURCE, StagedCommitOutcome,
@@ -960,6 +961,9 @@ pub(crate) async fn create(
     let Some(obj) = payload.as_object() else {
         return invalid_state("request body must be a JSON object", None);
     };
+    if let Some(refusal) = for_journal::refused(&state.root, &payload) {
+        return refusal;
+    }
     let Some(client_item_id) = clean_trimmed(obj.get("client_item_id")) else {
         return missing_field("Missing client_item_id");
     };

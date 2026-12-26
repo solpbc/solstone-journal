@@ -690,7 +690,7 @@ function journalAnswers(overrides) {
 
 const HOME_MARKUP = '<section id="home"><h1>home</h1><p id="home-text">home as it was</p><a id="to-import" href="/app/import/">import</a></section>';
 
-function makePage(env, address = '/app/import/', { answers, folders = false, localStore = new Map() } = {}) {
+function makePage(env, address = '/app/import/', { answers, folders = false, localStore = new Map(), atMount = 'one' } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -795,11 +795,12 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
   const link = { lost: false, listeners: new Set(), stream: {} };
   // Whose journal answers at this address: its name, 'unmarked' for one that has
   // none, 'refused', or null when nothing does. `known` is what the page last read.
-  const whose = { answers: 'one', known: 'one', journal: 'one' };
+  const whose = { answers: 'one', known: atMount, journal: atMount };
   // As dashboard-lock.js tells it.
   window.solDashboardLock = {
     covered: false, pinNeeded: false, left: false, beforeNavigation: async () => 'open',
-    get journalName() { return whose.known; },
+    // A name it has had stays while the journal can't read it.
+    get journalName() { return whose.journal ?? whose.known; },
     async whoAnswers() {
       const name = whose.answers;
       whose.asked?.();
@@ -904,7 +905,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     link(lost) { link.lost = lost; [...link.listeners].forEach((fn) => fn(lost)); },
     whose,
     // The event stream was lost, and another one is open.
-    cut() { link.stream = {}; },
+    cut(next = {}) { link.stream = next; },
     // Not connected yet.
     noStream() { link.stream = null; },
     // The shell ends the page: its journal is gone from here, or the access to it.
@@ -1009,6 +1010,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
     get(key) { return this.entries.find(([name]) => name === key)?.[1] ?? null; }
     constructor() { this.entries = []; }
     append(key, value) { this.entries.push([key, value]); }
+    [Symbol.iterator]() { return this.entries[Symbol.iterator](); }
   }
   const context = vm.createContext({
     window, document: doc, location, history: window.history, sessionStorage: window.sessionStorage, localStorage: window.localStorage,
@@ -3243,6 +3245,7 @@ module.exports = async function importContractCases(crateDir) {
       } });
       return { path: '/journal/imports/x', timestamp: SAVED, source_timestamp: SAVED, client_item_id: body.get('client_item_id') };
     };
+    j.stage = stage;
     const move = (id) => {
       j.rows.delete(id);
       j.trash.push({ id: `trash-${id}`, kind: 'import', import_id: id, erase_at: '2026-12-01T00:00:00Z' });
@@ -3958,7 +3961,7 @@ module.exports = async function importContractCases(crateDir) {
 
   // A journal that keeps what it is sent, by item and by upload, and stages the
   // same content once. The files a case drops differ in nothing but content.
-  async function dropping(chunk) {
+  async function dropping(chunk, atMount) {
     const { randomBytes, createHash } = require('crypto');
     const j = keeping();
     const got = { uploads: [], staged: [], sent: 0, mode: 'ok' };
@@ -4006,7 +4009,7 @@ module.exports = async function importContractCases(crateDir) {
     }
     const localStore = new Map();
     // What a lost reply was about can't be seen yet when it is looked for.
-    const p = await boot(env, '/app/import/', { localStore, answers: (url, opts) => {
+    const p = await boot(env, '/app/import/', { localStore, atMount, answers: (url, opts) => {
       if (got.mode === 'another' && url.includes('/api/uploads/')) return new Answered(404, { error: 'x', reason_code: 'upload_not_found' });
       if (got.mode === 'closed' && url.includes('/api/uploads/')) return new Answered(409, { error: 'x', reason_code: 'local_access_closed' });
       return got.mode === 'reply-lost' && url.includes('client_item_id=') ? listAnswer([]) : j.answer(url, opts);
@@ -4025,7 +4028,7 @@ module.exports = async function importContractCases(crateDir) {
       await settle();
     };
     const holds = (...files) => assert.deepStrictEqual(got.staged.map(({ bytes }) => files.findIndex((one) => one.content.equals(bytes))), files.map((_one, index) => index), 'each is staged once, as it was');
-    return { p, got, localStore, file, drop, pass, holds };
+    return { p, j, got, localStore, file, drop, pass, holds };
   }
 
   await test('a large file dropped after another of the same name, size and time stopped at its first piece is staged as itself', async () => {
@@ -4229,6 +4232,24 @@ module.exports = async function importContractCases(crateDir) {
     }
   });
 
+  await test('a journal that loses its name under a large file is asked about the upload by its number, and gets nothing more before it has its name again', async () => {
+    const { p, got, files, out, holds, pass } = await dropped([BIG]);
+    p.holds.length = 0;
+    p.whose.answers = 'unmarked';
+    out.release();
+    const before = p.writes().length;
+    const asked = p.calls.length;
+    await pass();
+    const since = p.calls.slice(asked).filter((call) => call.url.includes('/app/import/'));
+    assert.deepStrictEqual([p.writes().length, got.staged.length, shownNames(p), p.notices], [before, 0, ['first.md'], []]);
+    assert.ok(since.length, 'the journal was asked');
+    assert.deepStrictEqual([...new Set(since.map(({ url }) => url))], [`/app/import/api/uploads/${got.uploads[0].id}`], 'and with nothing but the number');
+    p.whose.answers = 'one';
+    await pass();
+    holds(...files);
+    assert.deepStrictEqual([got.uploads.length, p.writes().filter(isCommit).length], [1, 1]);
+  });
+
   await test('an upload that a closed journal refuses is let go with its name when that journal won\'t say whose it is', async () => {
     const { p, got, out, goOn } = await dropped([BIG]);
     const still = atTheMove(p, shownNames);
@@ -4301,23 +4322,20 @@ module.exports = async function importContractCases(crateDir) {
   });
 
   await test("an upload waits while the phone's own proxy says no, as for a lost link, and then goes on", async () => {
-    // It refuses everything, whose journal it is too. The link is back between the last two reads.
-    let page = null;
-    const { p, up, pass } = await sendInChunks({
-      until: isPiece,
-      chunkReply: (n) => (n === 1 ? LOST : null),
-      status: (reads) => {
-        if (reads === 3) page.whose.answers = 'one';
-        return reads <= 3 ? new Answered(403, { error: 'x' }, { 'X-SPL-Loopback-Refused': '1' }) : null;
-      },
-    });
-    page = p;
+    // It refuses everything, whose journal it is too, so nothing else is asked meanwhile.
+    const { p, up, pass } = await sendInChunks({ until: isPiece, chunkReply: (n) => (n === 1 ? LOST : null) });
     const out = p.held().find(isPiece);
     p.whose.answers = null;
     p.holds.length = 0;
     out.release();
+    let asked = 0;
+    p.whose.asked = () => { asked += 1; };
     await pass();
-    assert.deepStrictEqual([up.reads, up.commits, up.staged, said(p)], [3, 1, 1, []]);
+    assert.ok(asked > 3, `asked ${asked} times`);
+    assert.deepStrictEqual([up.reads, up.puts, up.commits, said(p)], [0, 1, 0, []]);
+    p.whose.answers = 'one';
+    await pass();
+    assert.deepStrictEqual([up.reads, up.commits, up.staged, said(p)], [1, 1, 1, []]);
   });
 
   await test('a part that is refused ends its upload only when the journal says it is the same one', async () => {
@@ -4333,7 +4351,9 @@ module.exports = async function importContractCases(crateDir) {
     }
   });
 
-  await test('a commit whose reply was lost, and no upload left to say whose journal answers: the import is looked for, and never told as not sent', async () => {
+  // What asks for a file by the number it went out under.
+  const isLookUp = (call) => call.method === 'GET' && call.url.includes('client_item_id=');
+  await test('a commit whose reply was lost, and no upload left to say whose journal answers, is looked for by its number, and never told as not sent', async () => {
     for (const there of [true, false]) {
       const up = await sendInChunks({ chunkReply: () => null, until: isCommit, status: () => new Answered(404, { error: 'x', reason_code: 'upload_not_found' }) });
       const { p, j } = up;
@@ -4347,6 +4367,547 @@ module.exports = async function importContractCases(crateDir) {
       assert.strictEqual(up.up.commits, 1);
       if (there) assert.deepStrictEqual([said(p), p.notices, p.byId('savedPath').value], [[], [], '/journal/imports/x']);
       else assert.deepStrictEqual([said(p), p.notices.map(({ title }) => title)], [[], [unsettled(p)]]);
+    }
+  });
+
+  // Which journal is meant goes in the body, ahead of the rest.
+  const bodyOf = (call) => (typeof call.body === 'string' ? Object.entries(JSON.parse(call.body)) : call.body.entries);
+  const isSaved = (call) => call.method === 'POST' && /\/api\/save(-path)?$/.test(call.url);
+  await test('everything that adds a file names the journal that has just answered, in its body and nowhere else, and is staged once', async () => {
+    for (const name of ['a-lasting-name', 'unmarked']) for (const [what, sizes, old] of [['small', [64]], ['large', [BIG]], ['large, to an older journal', [BIG], true], ['two', [64, 64]]]) {
+      const { p, j, file, drop, pass, holds } = await dropping(96 * 1024);
+      Object.assign(p.whose, { answers: name, known: name, journal: name === 'unmarked' ? null : name });
+      if (old) j.answers['POST /app/import/api/uploads'] = () => new Answered(404, { error: 'x' });
+      const files = sizes.map((size, index) => file(size, `${index}.md`));
+      await drop(...files);
+      await pass();
+      holds(...files);
+      const adds = p.writes().filter((call) => isCreate(call) || isSaved(call));
+      assert.strictEqual(adds.length, old ? 2 : sizes.length, what);
+      assert.deepStrictEqual(adds.map((call) => bodyOf(call)[0]), adds.map(() => ['for_journal', name]), what);
+      assert.ok(!p.calls.some(({ url, headers }) => JSON.stringify([url, headers]).includes(name)), `${what}: in no address or header`);
+    }
+  });
+
+  // The places kept for uploads that can go on, and the list of them.
+  const placesIn = (store) => [...store].filter(([key, value]) => key.startsWith('solstone.resumableUpload') && value !== '{}').map(([key]) => key);
+
+  // One of them goes out, the link can be cut under it, and what comes back is
+  // from another journal. Then `then` answers the page's question.
+  const ANSWERS = { same: 'one', other: 'two', unproved: 'unmarked', refused: 'refused', unread: null };
+  async function turnedAway({ isIt, size, status, reason, then, lost, there = false, old = false }) {
+    const all = await dropping(96 * 1024);
+    const { p, j, file, drop, pass } = all;
+    if (old) j.answers['POST /app/import/api/uploads'] = () => new Answered(404, { error: 'x' });
+    Object.assign(p.whose, { answers: 'one', known: 'one', journal: 'one' });
+    p.holds.push(isIt);
+    await drop(file(size, 'first.md'));
+    await pass();
+    const out = p.held().find(isIt);
+    assert.ok(out, 'it is going out');
+    if (there) j.answer(out.url, { method: 'POST', body: out.body });
+    if (lost) p.link(true);
+    p.whose.answers = ANSWERS[then];
+    p.holds.length = 0;
+    const [sent, asked, still] = [p.writes().length, p.calls.length, atTheMove(p, shownNames)];
+    if (status) out.answer({ error: 'x', reason_code: reason }, status);
+    else out.fail();
+    await settle();
+    if (lost) p.link(false);
+    await pass();
+    const rows = p.qa('.import-drop-card--error').map((row) => row.textContent).join(' ');
+    return { ...all, rows, atMove: still(), told: p.notices.map(({ title }) => title), again: p.writes().slice(sent), places: placesIn(all.localStore),
+      looked: p.calls.slice(asked).filter((call) => isLookUp(call) || isStatus(call)) };
+  }
+  const isStatus = (call) => call.method === 'GET' && /\/api\/uploads\/up-\d$/.test(call.url);
+  const nameless = (p) => Object.assign(p.whose, { answers: 'unmarked', known: 'unmarked', journal: null });
+  // Only a journal with no name is asked for the upload itself, which is what tells it apart.
+  const mayLook = (then) => (call) => then === 'same' || (then === 'unproved' && isStatus(call));
+  const eachWay = async (fn) => { for (const then of Object.keys(ANSWERS)) for (const lost of [false, true]) await fn(then, lost, `${then}${lost ? ', cut' : ''}`); };
+
+  for (const old of [false, true]) await test(`a save that another journal turned away is not sent again, never told as not sent, and leaves no name unless this one answers${old ? ' (to an older journal)' : ''}`, async () => {
+    const size = old ? BIG : 64;
+    await eachWay(async (then, lost, name) => {
+      const got = await turnedAway({ isIt: isSaved, size, status: 409, reason: 'another_journal', then, lost, old });
+      assert.deepStrictEqual([got.again, got.got.staged.length], [[], 0], name);
+      assert.ok(!`${got.rows} ${got.told}`.includes(unsettled(got.p, 'not_sent')), `${name}: ${got.rows} ${got.told}`);
+      if (then === 'same') assert.ok(got.rows.includes('first.md') && got.rows.includes(unsettled(got.p)), `${name}: ${got.rows}`);
+      else assert.deepStrictEqual([shownNames(got.p), got.atMove, got.told], [[], then === 'other' ? null : [], then === 'other' ? [] : [unsettled(got.p)]], name);
+    });
+    for (const lost of [false, true]) {
+      const got = await turnedAway({ isIt: isSaved, size, status: 409, reason: 'another_journal', then: 'same', lost, there: true, old });
+      assert.deepStrictEqual([got.again, got.got.staged.length, got.rows, got.told], [[], 1, '', []], 'the first copy of it is in');
+    }
+  });
+
+  await test("a save that a closed journal refused is looked for in this one, and what it said is only shown as this one's", async () => {
+    const closed = { isIt: isSaved, size: 64, status: 409, reason: 'local_access_closed' };
+    await eachWay(async (then, lost, name) => {
+      const got = await turnedAway({ ...closed, then, lost });
+      assert.deepStrictEqual([got.again, got.got.staged.length], [[], 0], name);
+      if (then === 'same') assert.deepStrictEqual([got.rows.includes('first.md'), got.rows.includes(unsettled(got.p)), got.told], [true, false, []], name);
+      else assert.deepStrictEqual([shownNames(got.p), got.atMove, got.told], [[], then === 'other' ? null : [], then === 'other' ? [] : [unsettled(got.p)]], name);
+    });
+    const there = await turnedAway({ ...closed, then: 'same', lost: false, there: true });
+    assert.deepStrictEqual([there.got.staged.length, there.rows, there.told], [1, '', []], 'the first copy of it is in');
+  });
+
+  // What isn't dropped: words, one file from each form, and a path on the journal's computer.
+  const FORMS = {
+    'pasted text': (p) => validateQuick(p, false),
+    'one file': (p) => validateQuick(p, true),
+    'a file from a guide': startGuided,
+    'a path': async (p) => {
+      p.press(p.q('[data-import-source="vault"]'));
+      await settle();
+      p.byId('guidedPathInput').value = '/made/up';
+      p.press(p.byId('guidedStartBtn'));
+      await settle();
+    },
+  };
+  async function formPage() {
+    const j = keeping();
+    const sources = sourcesAnswer();
+    sources.items.push({ ...sources.items[0], name: 'vault', display_name: 'vault', input_type: 'path_input', has_guide: false });
+    j.answers['GET /app/import/api/sources'] = sources;
+    j.answers['POST /app/import/api/save-path'] = (_u, opts) => j.stage({ get: (name) => JSON.parse(opts.body)[name] });
+    const p = await boot(env, '/app/import/', { answers: j.answer });
+    return { p, j };
+  }
+
+  await test('words, one file and a path name the journal that has just answered, in their body and nowhere else, and are staged once', async () => {
+    for (const name of ['a-lasting-name', 'unmarked']) for (const [what, send] of Object.entries(FORMS)) {
+      const { p, j } = await formPage();
+      Object.assign(p.whose, { answers: name, known: name, journal: name === 'unmarked' ? null : name });
+      await send(p);
+      const adds = p.writes().filter(isSaved);
+      assert.deepStrictEqual([adds.map((call) => bodyOf(call)[0]), j.rows.has(SAVED)], [[['for_journal', name]], true], `${what}, ${name}`);
+      assert.ok(!p.calls.some(({ url, headers }) => JSON.stringify([url, headers]).includes(name)), `${what}: in no address or header`);
+    }
+  });
+
+  await test('words, one file and a path that another journal turned away are not sent again, and are never told as not sent', async () => {
+    for (const [what, send] of Object.entries(FORMS)) await eachWay(async (then, lost, way) => {
+      const { p } = await formPage();
+      p.holds.push(isSaved);
+      await send(p);
+      const out = p.held().find(isSaved);
+      if (lost) p.link(true);
+      p.whose.answers = ANSWERS[then];
+      p.holds.length = 0;
+      const sent = p.writes().length;
+      out.answer({ error: 'x', reason_code: 'another_journal' }, 409);
+      await settle();
+      if (lost) p.link(false);
+      for (let i = 0; i < 6; i += 1) { p.clock.advance(10000); await settle(); }
+      const name = `${what}, ${way}`;
+      assert.strictEqual(p.writes().length, sent, name);
+      assert.deepStrictEqual([said(p), p.notices.map(({ title }) => title)],
+        then === 'same' ? [[unsettled(p)], []] : [[], then === 'other' ? [] : [unsettled(p)]], name);
+    });
+  });
+
+  // The look for a first copy can go to the journal that turned the second one
+  // away. Once this one answers again, it is looked for here.
+  await test('a save whose first copy is here is found, also when another journal was asked for it first', async () => {
+    const { p, j } = await formPage();
+    p.holds.push(isSaved);
+    await validateQuick(p, true);
+    const out = p.held().find(isSaved);
+    p.holds.length = 0;
+    j.answer(out.url, { method: 'POST', body: out.body });
+    let looks = 0;
+    const own = j.answer(new URL('/app/import/api/list', ORIGIN).href, { method: 'GET' });
+    j.answers['GET /app/import/api/list'] = (u) => {
+      if (!u.searchParams.get('client_item_id')) return own;
+      looks += 1;
+      return looks === 1 ? { ...own, imports: [], total: 0 } : own;
+    };
+    out.answer({ error: 'x', reason_code: 'another_journal' }, 409);
+    await settle();
+    assert.deepStrictEqual([looks, said(p), p.writes().filter(isSaved).length], [2, [], 1]);
+    assert.strictEqual(p.byId('savedPath').value, '/journal/imports/x');
+  });
+
+  await test('an upload that a form had to begin, and another journal turned away, leaves no place and no file name behind', async () => {
+    for (const then of Object.keys(ANSWERS)) {
+      const { p, j, localStore, file, pass } = await dropping(96 * 1024);
+      j.answers['POST /app/import/api/save'] = () => new Answered(413, { error: 'x' });
+      p.press(p.q('[data-import-quick]'));
+      await settle();
+      const input = p.byId('fileInput');
+      input.files = [file(64, 'first.md')];
+      p.doc.dispatch(input, { type: 'change' });
+      p.holds.push(isCreate);
+      p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+      await pass();
+      const out = p.held().find(isCreate);
+      assert.ok(placesIn(localStore).some((key) => key.includes('first.md')), 'a place was kept as it began');
+      p.holds.length = 0;
+      p.whose.answers = ANSWERS[then];
+      out.answer({ error: 'x', reason_code: 'another_journal' }, 409);
+      await pass();
+      assert.deepStrictEqual([placesIn(localStore), p.writes().filter(isCreate).length], [[], 1], then);
+    }
+  });
+
+  for (const reason of ['another_journal', 'local_access_closed']) await test(`an upload turned away at its start is told as not sent, and no place is kept for it (${reason})`, async () => {
+    await eachWay(async (then, lost, name) => {
+      const got = await turnedAway({ isIt: isCreate, size: BIG, status: 409, reason, then, lost });
+      assert.deepStrictEqual([got.again, got.places, got.p.qa('.import-transfer-row').length], [[], [], 0], name);
+      if (then === 'same' && reason === 'local_access_closed') assert.ok(got.rows.includes('first.md') && !got.rows.includes(unsettled(got.p, 'not_sent')), `${name}: ${got.rows}`);
+      else if (then === 'same') assert.ok(got.rows.includes(unsettled(got.p, 'not_sent')), `${name}: ${got.rows}`);
+      else assert.deepStrictEqual([shownNames(got.p), got.told], [[], then === 'other' ? [] : [unsettled(got.p, 'not_sent')]], name);
+    });
+  });
+
+  await test("a part or a commit that another journal doesn't know is not taken for this one's answer", async () => {
+    await eachWay(async (then, lost, name) => {
+      const part = await turnedAway({ isIt: isPiece, size: BIG, status: 404, reason: 'upload_not_found', then, lost });
+      if (then === 'same') assert.ok(part.rows.includes('first.md'), name);
+      // Nobody has said it is over: the upload waits.
+      else if (then === 'unread') assert.deepStrictEqual([shownNames(part.p), part.rows, part.told], [['first.md'], '', []], name);
+      else assert.deepStrictEqual([shownNames(part.p), part.told, part.places], [[], then === 'other' ? [] : [unsettled(part.p, 'not_sent')], []], name);
+      for (const [status, reason] of [[404, 'upload_not_found'], [409, 'local_access_closed']]) {
+        const commit = await turnedAway({ isIt: isCommit, size: BIG, status, reason, then, lost });
+        assert.strictEqual(commit.again.length, 0, name);
+        if (then === 'same') assert.ok(commit.rows.includes('first.md'), name);
+        else assert.deepStrictEqual([shownNames(commit.p), commit.told], [[], then === 'other' ? [] : [unsettled(commit.p)]], name);
+        if (then !== 'same') assert.deepStrictEqual(commit.places, [], name);
+      }
+    });
+    // Nobody else could have said these, so nobody is asked, and the reason stands.
+    for (const then of ['unread', 'unproved']) {
+      const got = await turnedAway({ isIt: isCommit, size: BIG, status: 422, reason: 'checksum_mismatch', then, lost: false });
+      assert.deepStrictEqual([got.told, got.rows.includes('first.md'), got.rows.includes(unsettled(got.p))], [[], true, false], then);
+    }
+    const there = await turnedAway({ isIt: isCommit, size: BIG, status: 404, reason: 'upload_not_found', then: 'same', lost: false, there: true });
+    assert.deepStrictEqual([there.got.staged.length, there.rows, there.told], [1, '', []], 'the first copy of the commit is in');
+  });
+
+  await test('a place in an upload stays when access ends, and goes when the page learns of another journal by itself', async () => {
+    for (const why of ['access ended', 'another journal']) {
+      const { p, localStore, goOn } = await dropped([BIG]);
+      assert.strictEqual(placesIn(localStore).length, 2);
+      if (why === 'another journal') Object.assign(p.whose, { answers: 'two', known: 'two', journal: 'two' });
+      p.leftBy(why);
+      await goOn();
+      assert.strictEqual(placesIn(localStore).length, why === 'access ended' ? 2 : 0, why);
+    }
+  });
+
+  await test('what went out is looked for by its number only in the journal it went to', async () => {
+    await eachWay(async (then, lost, name) => {
+      for (const [what, isIt, size] of [['a save', isSaved, 64], ['a start', isCreate, BIG], ['a part', isPiece, BIG], ['a commit', isCommit, BIG]]) {
+        for (const [status, reason] of [[null], [409, 'another_journal'], [404, 'upload_not_found']]) {
+          const got = await turnedAway({ isIt, size, status, reason, then, lost });
+          assert.deepStrictEqual(got.looked.filter((call) => !mayLook(then)(call)).map(({ url }) => url), [], `${what}, ${status}, ${name}`);
+          assert.ok(!['other', 'refused', 'unread'].includes(then) || got.again.length === 0, `${what}, ${status}, ${name}: nothing more goes`);
+        }
+      }
+    });
+  });
+
+  await test('a save nobody could confirm is looked for once its own journal answers again, and only then', async () => {
+    for (const there of [true, false]) {
+      const { p, j } = await formPage();
+      p.holds.push(isSaved);
+      await validateQuick(p, true);
+      const out = p.held().find(isSaved);
+      p.holds.length = 0;
+      if (there) j.answer(out.url, { method: 'POST', body: out.body });
+      p.whose.answers = null;
+      out.fail();
+      const wait = async () => { for (let i = 0; i < 4; i += 1) { await settle(); p.clock.advance(6000); } await settle(); };
+      await wait();
+      assert.deepStrictEqual([p.calls.filter(isLookUp).length, said(p), p.byId('savedPath').value], [0, [], '']);
+      p.whose.answers = 'one';
+      await wait();
+      assert.ok(p.calls.some(isLookUp));
+      assert.deepStrictEqual([said(p), p.byId('savedPath').value, p.writes().filter(isSaved).length],
+        there ? [[], '/journal/imports/x', 1] : [[unsettled(p)], '', 1]);
+    }
+  });
+
+  await test('a save pressed again after nobody could confirm it asks whose journal answers before it is looked for', async () => {
+    for (const then of Object.keys(ANSWERS)) {
+      const { p } = await formPage();
+      p.holds.push(isSaved);
+      await validateQuick(p, true);
+      p.holds.length = 0;
+      p.held().find(isSaved).fail();
+      await settle();
+      assert.deepStrictEqual(said(p), [unsettled(p)]);
+      const [sent, asked] = [p.writes().length, p.calls.length];
+      p.whose.answers = ANSWERS[then];
+      p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+      await settle();
+      const looks = p.calls.slice(asked).filter(isLookUp).length;
+      assert.deepStrictEqual([looks > 0, p.writes().length - sent], then === 'same' ? [true, 1] : [false, 0], then);
+      if (['unproved', 'refused'].includes(then)) assert.deepStrictEqual(p.notices.map(({ title }) => title), [unsettled(p)], `${then}: the first one may be in`);
+    }
+  });
+
+  // One journal all along, whose name nobody can read: the page only connects again.
+  await test('a journal with no name that the page connected to again is still believed: what went in is found, and a reason it gives stands', async () => {
+    for (const there of [true, false]) {
+      const { p, j, got, file, drop, pass } = await dropping(96 * 1024);
+      nameless(p);
+      p.holds.push(isSaved);
+      await drop(file(64, 'first.md'));
+      await pass();
+      const out = p.held().find(isSaved);
+      if (there) j.answer(out.url, { method: 'POST', body: out.body });
+      const sent = p.writes().length;
+      p.holds.length = 0;
+      p.cut();
+      out.fail();
+      await pass();
+      assert.deepStrictEqual([p.writes().length - sent, got.staged.length, p.notices.map(({ title }) => title)], [0, there ? 1 : 0, there ? [] : [unsettled(p)]], there ? 'in' : 'not in');
+    }
+    const reason = 'unsupported_file';
+    for (const [what, isIt, size, status] of [['a save', isSaved, 64, 415], ['a start', isCreate, BIG, 400], ['a start', isCreate, BIG, 409]]) {
+      const { p, file, drop, pass } = await dropping(96 * 1024);
+      nameless(p);
+      p.holds.push(isIt);
+      await drop(file(size, 'first.md'));
+      await pass();
+      p.holds.length = 0;
+      p.cut();
+      p.held().find(isIt).answer({ error: 'x', reason_code: reason }, status);
+      await pass();
+      const rows = p.qa('.import-drop-card--error').map((row) => row.textContent).join(' ');
+      assert.ok(rows.includes('first.md') && !rows.includes(unsettled(p)) && !rows.includes(unsettled(p, 'not_sent')), `${what}, ${status}: ${rows}`);
+      assert.deepStrictEqual(p.notices, [], `${what}, ${status}`);
+    }
+  });
+
+  await test('a file too large to send whole does not go on in parts by itself once the page has connected again to a journal with no name, and is told as not sent', async () => {
+    const { p, j, got, file, pass } = await dropping(96 * 1024);
+    nameless(p);
+    j.answers['POST /app/import/api/save'] = () => new Answered(413, { error: 'x' });
+    p.press(p.q('[data-import-quick]'));
+    await settle();
+    const input = p.byId('fileInput');
+    input.files = [file(64, 'first.md')];
+    p.doc.dispatch(input, { type: 'change' });
+    p.holds.push(isSaved);
+    p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+    await pass();
+    p.holds.length = 0;
+    p.cut();
+    p.held().find(isSaved).release();
+    await pass();
+    assert.deepStrictEqual([p.writes().filter(isCreate).length, got.uploads.length, p.notices.map(({ title }) => title)], [0, 0, [unsettled(p, 'not_sent')]]);
+  });
+
+  await test('three small files all go into one named journal while the page connects again, or is still trying to', async () => {
+    for (const back of [true, false]) {
+      const { p, files, goOn, holds } = await dropped([64, 64, 64]);
+      let asked = 0;
+      p.whose.asked = () => { asked += 1; if (asked % 2) p.cut(back ? {} : null); };
+      await goOn();
+      holds(...files);
+      assert.deepStrictEqual(p.notices, [], back ? 'again' : 'trying');
+    }
+  });
+
+  await test("a start that is answered 404 or 405 says something of the file only when the journal says it is the same one", async () => {
+    for (const status of [404, 405]) for (const then of Object.keys(ANSWERS)) {
+      const { p, j, localStore, file, pass } = await dropping(96 * 1024);
+      j.answers['POST /app/import/api/save'] = () => new Answered(413, { error: 'x' });
+      p.press(p.q('[data-import-quick]'));
+      await settle();
+      const input = p.byId('fileInput');
+      input.files = [file(64, 'first.md')];
+      p.doc.dispatch(input, { type: 'change' });
+      p.holds.push(isCreate);
+      p.doc.dispatch(p.byId('importForm'), { type: 'submit' });
+      await pass();
+      p.holds.length = 0;
+      p.whose.answers = ANSWERS[then];
+      const sent = p.writes().length;
+      p.held().find(isCreate).answer({ error: 'x' }, status);
+      await pass();
+      const name = `${status}, ${then}`;
+      assert.strictEqual(p.writes().length, sent, name);
+      if (then === 'same') assert.ok(said(p).length === 1 && said(p)[0] !== unsettled(p, 'not_sent'), name);
+      else assert.deepStrictEqual([said(p), placesIn(localStore), p.notices.map(({ title }) => title)], [[], [], then === 'other' ? [] : [unsettled(p, 'not_sent')]], name);
+    }
+  });
+
+  await test('a journal with no name that the page connected to again is believed about the file, and not when it says no more than that it is closed, or not this one', async () => {
+    const no = [['local_access_closed', 409], ['another_journal', 409], ['x', 401], ['x', 403], ['upload_not_found', 404], [undefined, 404], [undefined, 409]];
+    for (const [what, isIt, size, state] of [['a start', isCreate, BIG, 'not_sent'], ['a commit', isCommit, BIG, 'unconfirmed']]) for (const [reason, status, stands] of [...no, ['unsupported_file', 409, true], ['x', 400, true]]) {
+      const { p, got, file, drop, pass } = await dropping(96 * 1024);
+      nameless(p);
+      p.holds.push(isIt);
+      await drop(file(size, 'first.md'));
+      await pass();
+      p.holds.length = 0;
+      p.cut();
+      const sent = p.writes().length;
+      p.held().find(isIt).answer({ error: 'x', reason_code: reason }, status);
+      await pass();
+      const name = `${what}, ${reason}, ${status}`;
+      assert.deepStrictEqual([p.writes().length - sent, got.staged.length], [0, 0], name);
+      const rows = p.qa('.import-drop-card--error').map((row) => row.textContent).join(' ');
+      if (stands) assert.ok(rows.includes('first.md') && !rows.includes(unsettled(p, state)) && !p.notices.length, `${name}: ${rows}`);
+      else assert.deepStrictEqual([shownNames(p), p.notices.map(({ title }) => title)], [[], [unsettled(p, state)]], name);
+    }
+  });
+
+  await test('a journal with no name is asked for an item only by its number, and one with a name that answers in its place is asked nothing', async () => {
+    for (const next of ['unmarked', 'two', 'refused', null]) for (const [what, isIt, size] of [['a save', isSaved, 64], ['a commit', isCommit, BIG]]) {
+      const { p, file, drop, pass } = await dropping(96 * 1024);
+      nameless(p);
+      p.holds.push(isIt);
+      await drop(file(size, 'first.md'));
+      await pass();
+      const [out, asked] = [p.held().find(isIt), p.calls.length];
+      p.holds.length = 0;
+      p.cut();
+      p.whose.answers = next;
+      out.answer({ error: 'x', reason_code: 'upload_not_found' }, 404);
+      await pass();
+      const looks = p.calls.slice(asked).filter((call) => call.method === 'GET' && (isLookUp(call) || isStatus(call)));
+      assert.strictEqual(looks.length > 0, next === 'unmarked', `${what}, ${next}`);
+      looks.forEach(({ url, body }) => assert.ok(!body && !/first|md/.test(url), url));
+    }
+  });
+
+  await test('a journal that had a name and gives none now is not believed about the file either', async () => {
+    for (const [what, isIt, size, state] of [['a save', isSaved, 64, 'unconfirmed'], ['a start', isCreate, BIG, 'not_sent'], ['a commit', isCommit, BIG, 'unconfirmed']]) for (const lost of [false, true]) {
+      const got = await turnedAway({ isIt, size, status: 409, reason: 'unsupported_file', then: 'unproved', lost });
+      assert.deepStrictEqual([shownNames(got.p), got.rows, got.told, got.again], [[], '', [unsettled(got.p, state)], []], `${what}${lost ? ', cut' : ''}`);
+    }
+  });
+
+  await test('a commit nobody answered, and nobody to ask since, keeps its file listed as not confirmed', async () => {
+    const got = await turnedAway({ isIt: isCommit, size: BIG, then: 'unread', lost: false });
+    assert.ok(got.rows.includes('first.md') && got.rows.includes(unsettled(got.p)), got.rows);
+    assert.deepStrictEqual([got.told, got.again, got.looked], [[], [], []]);
+  });
+
+  await test('no place is written back while a file is still being read after its page has learned of another journal', async () => {
+    const chunk = 96 * 1024;
+    const { p, j, got, localStore, file, drop, pass } = await dropping(chunk);
+    const create = j.answers['POST /app/import/api/uploads'];
+    const first = file(BIG, 'first.md');
+    const { slice } = first;
+    let read = null;
+    let reading = false;
+    first.slice = (from, to) => ({ ...slice(from, to), arrayBuffer: async () => { if (read) { reading = true; await read; } return slice(from, to).arrayBuffer(); } });
+    // The journal has the first part already, so the page reads that again first.
+    j.answers['POST /app/import/api/uploads'] = (u, opts) => {
+      create(u, opts);
+      got.uploads[0].bytes = first.content.subarray(0, chunk);
+      return { ...create(u, opts), next_offset: chunk };
+    };
+    p.holds.push(isCreate);
+    await drop(first);
+    await pass();
+    let goOn;
+    read = new Promise((resolve) => { goOn = resolve; });
+    p.holds.length = 0;
+    p.held().find(isCreate).release();
+    await settle();
+    assert.ok(reading, 'the file is being read');
+    Object.assign(p.whose, { answers: 'two', known: 'two', journal: 'two' });
+    p.leftBy('another journal');
+    goOn();
+    await pass();
+    assert.deepStrictEqual(placesIn(localStore), []);
+  });
+
+  await test('no place is written back for an upload whose page learns of another journal just after a reply', async () => {
+    for (const isIt of [isCreate, isPiece]) for (let later = 0; later < 14; later += 1) {
+      const { p, localStore, file, drop, pass } = await dropping(96 * 1024);
+      p.holds.push(isIt);
+      await drop(file(BIG, 'first.md'));
+      await pass();
+      const out = p.held().find(isIt);
+      p.holds.length = 0;
+      out.release();
+      for (let i = 0; i < later; i += 1) await Promise.resolve();
+      Object.assign(p.whose, { answers: 'two', known: 'two', journal: 'two' });
+      p.leftBy('another journal');
+      await pass();
+      assert.deepStrictEqual(placesIn(localStore), [], `${later} later`);
+    }
+  });
+
+  await test('the place of an upload that has stopped goes with the journal too, and stays when only access ends', async () => {
+    for (const why of ['access ended', 'another journal']) for (const known of [true, false]) {
+      const { p, localStore, file, drop, pass } = await dropping(96 * 1024, known ? 'one' : null);
+      p.holds.push(isPiece);
+      await drop(file(BIG, 'first.md'));
+      await pass();
+      p.holds.length = 0;
+      p.held().find(isPiece).answer({ error: 'x', reason_code: 'insufficient_storage' }, 507);
+      await pass();
+      const kept = placesIn(localStore).length;
+      assert.ok(kept > 0, 'it can go on from its place');
+      if (why === 'another journal') Object.assign(p.whose, { answers: 'two', known: 'two', journal: 'two' });
+      p.leftBy(why);
+      await pass();
+      assert.strictEqual(placesIn(localStore).length, why === 'access ended' ? kept : 0, `${why}, ${known}`);
+    }
+  });
+
+  await test('a place from an earlier visit goes as well when another journal takes over a page that has sent nothing', async () => {
+    const { p, j, localStore, file, drop, pass } = await dropping(96 * 1024);
+    p.holds.push(isPiece);
+    await drop(file(BIG, 'first.md'));
+    await pass();
+    p.holds.length = 0;
+    p.held().find(isPiece).answer({ error: 'x', reason_code: 'insufficient_storage' }, 507);
+    await pass();
+    assert.ok(placesIn(localStore).length > 0);
+    const later = await boot(env, '/app/import/', { localStore, answers: j.answer });
+    assert.ok(placesIn(localStore).length > 0, 'still there on the next visit');
+    Object.assign(later.whose, { answers: 'two', known: 'two', journal: 'two' });
+    later.leftBy('another journal');
+    await settle();
+    assert.deepStrictEqual(placesIn(localStore), []);
+  });
+
+  await test("a part refused without a reason asks whose journal answers before the upload's number goes out", async () => {
+    for (const then of Object.keys(ANSWERS)) {
+      const got = await turnedAway({ isIt: isPiece, size: BIG, status: 409, then, lost: false });
+      const numbers = got.looked.filter(isStatus).length;
+      if (then === 'same') assert.deepStrictEqual([numbers > 0, got.got.staged.length], [true, 1], then);
+      else assert.ok(then === 'unproved' || numbers === 0, then);
+    }
+  });
+
+  await test("an upload waits while the phone's own proxy says no to where it is, though the journal's name can be read, and then goes on", async () => {
+    const no = () => new Answered(403, { error: 'x' }, { 'X-SPL-Loopback-Refused': '1' });
+    const { p, up, pass } = await sendInChunks({ until: isPiece, chunkReply: (n) => (n === 1 ? LOST : null), status: (reads) => (reads <= 2 ? no() : null) });
+    p.holds.length = 0;
+    p.held().find(isPiece).release();
+    await pass();
+    assert.ok(up.reads > 0, 'it was asked where it is');
+    assert.deepStrictEqual([up.commits, up.staged, said(p)], [1, 1, []]);
+  });
+
+  await test('an upload that can go on asks for its place only in its own journal, and still has it afterwards', async () => {
+    for (const then of ['other', 'unproved', 'refused', 'unread']) for (const by of ['quick', 'guided']) {
+      const { p, up, press, pass } = await sendInChunks({ by, chunkReply: () => null, until: isCommit });
+      p.held().filter(isCommit).forEach((call) => call.answer({ error: 'x', reason_code: 'internal_error' }, 500));
+      p.holds.length = 0;
+      await pass();
+      const before = [up.creates, up.reads, up.commits];
+      assert.strictEqual(said(p).length, 1, `${then}, ${by}: it stopped`);
+      p.whose.answers = ANSWERS[then];
+      await press();
+      await pass();
+      assert.deepStrictEqual([up.creates, up.reads, up.commits], before, `${then}, ${by}: nothing is asked or sent`);
+      if (then !== 'unread') continue;
+      p.whose.answers = 'one';
+      await press();
+      await pass();
+      assert.deepStrictEqual([up.creates, up.reads, up.staged], [before[0], before[1] + 1, 1], `${by}: it goes on from its place`);
     }
   });
 

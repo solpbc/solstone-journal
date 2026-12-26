@@ -121,29 +121,53 @@
     //
     // Each time it reads which journal answers now, and says 'same', 'other',
     // 'refused' when it won't say, 'unread' when no usable answer came, or
-    // 'unproved': its name came or went, or it has none. A journal with no name is the same one only while the stream that
-    // was open at the press still is. When none was open yet, only the first send
-    // goes: that one is the press itself. Nothing here waits for a PIN. `visit()`
+    // 'unproved': its name came or went, or it has none. A journal with no name is
+    // the same one only while the stream that was open at the press still is. When
+    // none was open yet, only the first send goes: that one is the press itself.
+    // An answer from before the stream changed says nothing about who gets the
+    // send, so it is asked for again. Nothing here waits for a PIN. `visit()`
     // tells about that.
+    //
+    // `whose.journal` is what the journal was called in the last answer that said
+    // 'same', 'unmarked' included, and undefined until there is one. A request can
+    // carry it for the journal to compare: in its body only, never in an address,
+    // a log line or an error.
     thisJournal() {
       const lock = window.solDashboardLock;
-      const stream = window.appEvents.openStream();
+      const open = () => window.appEvents.openStream();
+      const stream = open();
       let name = lock.journalName;
-      const atPress = name === null ? lock.whoAnswers() : null;
+      const atPress = name === null
+        ? lock.whoAnswers().then((answer) => (!stream || stream === open() ? answer?.name ?? null : null)) : null;
       let asked = 0;
-      return async () => {
-        const first = (asked += 1) === 1;
-        const [then, answer] = await Promise.all([atPress, lock.whoAnswers()]);
-        name ??= then?.name ?? null;
-        if (!answer) return 'unread';
-        if (answer.refused) return 'refused';
-        const now = answer.name;
-        // One that opened since says nothing about the journal of the press.
-        const unbroken = stream ? stream === window.appEvents.openStream() : first;
-        if (unbroken) name ??= now;
-        if (name && ![name, now].includes('unmarked')) return now === name ? 'same' : 'other';
-        return now === name && unbroken ? 'same' : 'unproved';
+      const whose = async () => {
+        let first = (asked += 1) === 1;
+        for (let reads = 0; reads < 3; reads += 1) {
+          const before = open();
+          const [then, answer] = await Promise.all([atPress, lock.whoAnswers()]);
+          name ??= then;
+          if (!answer) return 'unread';
+          if (answer.refused) return 'refused';
+          const now = answer.name;
+          // With no stream to go by, the first answer to the press is what it is held to.
+          if (!stream && first) name ??= now;
+          const byName = !!name && ![name, now].includes('unmarked');
+          if (byName && now !== name) return 'other';
+          if (name && now !== name) return 'unproved';
+          const after = open();
+          if (before !== after) {
+            if (before) first = false;
+            continue;
+          }
+          const unbroken = stream ? stream === after : first;
+          if (unbroken) name ??= now;
+          if (!(byName || unbroken)) return 'unproved';
+          whose.journal = now;
+          return 'same';
+        }
+        return 'unread';
       };
+      return whose;
     },
 
     // Something that starts while the page may ask has just read what it

@@ -33,6 +33,7 @@ use tempfile::NamedTempFile;
 use crate::{
     AppState,
     callosum::{BusError, TaskWatch, request_required},
+    for_journal,
     http::{error, import_not_found, json as json_response, refusal},
     mobile_import_contract::{
         ImportErrorKind, ImportReasonCode, SavedSource, inprocess_start_response,
@@ -1995,7 +1996,11 @@ pub(crate) async fn save(State(state): State<AppState>, mut multipart: Multipart
         }
         let name = field.name().unwrap_or_default().to_owned();
         let content_type = field.content_type().map(ToOwned::to_owned);
-        if name == "file" {
+        if name == for_journal::FIELD {
+            if !for_journal::is_here(&state.root, field).await {
+                return for_journal::refuse_rest(multipart).await;
+            }
+        } else if name == "file" {
             let directory = match ensure_save_tmp(&state.root) {
                 Ok(directory) => directory,
                 Err(error) => return metadata_failed(error),
@@ -2301,6 +2306,9 @@ fn stage_pasted_text(
 }
 
 pub(crate) async fn save_path(State(state): State<AppState>, Json(data): Json<Value>) -> Response {
+    if let Some(refusal) = for_journal::refused(&state.root, &data) {
+        return refusal;
+    }
     if names_a_held_source(&data) {
         return invalid_state("unknown or unsupported importer", None);
     }

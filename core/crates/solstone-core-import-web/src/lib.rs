@@ -23,6 +23,7 @@ mod callosum;
 mod content;
 mod delete;
 mod embedded_route;
+mod for_journal;
 mod http;
 mod imports;
 pub mod journal_archive;
@@ -51,6 +52,8 @@ mod native_folder_tests;
 
 #[cfg(test)]
 mod corpus;
+#[cfg(test)]
+mod for_journal_tests;
 #[cfg(test)]
 mod test_support;
 
