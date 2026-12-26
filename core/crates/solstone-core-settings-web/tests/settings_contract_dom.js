@@ -6124,7 +6124,8 @@ module.exports = async function settingsContractCases(crateDir) {
             assert.strictEqual(p.journal.kept.config.identity.name, kept, why);
             const saved = reads && kept === 'first and more';
             assert.strictEqual(p.journal.sent.length, how === 'lost' ? 3 : 2, why);
-            const state = how === 'lost' ? 'unconfirmed' : 'not_sent';
+            // Without a read nobody knows whether the older one landed over it.
+            const state = how === 'lost' || !reads ? 'unconfirmed' : 'not_sent';
             if (left) {
               assert.deepStrictEqual(p.notices.map((notice) => notice.title), saved ? [] : [p.unsettled(state)], why);
               continue;
@@ -6144,6 +6145,58 @@ module.exports = async function settingsContractCases(crateDir) {
             p.leave();
           }
         }
+      }
+    }
+  });
+
+  await test('a field changed again while the journal is read for a value sent on the way out: the newer change stands, and only its end is told', async () => {
+    for (const [name, id, first, second, newer, make] of [
+      ['words', 'field-name', 'first', 'first and more', 'the newest', (p, value) => typed(p, 'field-name', value)],
+      ['a choice', 'field-journal-language', 'my', 'en-US', 'my', (p, value) => picked(p, p.byId('field-journal-language'), value)],
+    ]) {
+      for (const ends of ['saved', 'refused']) {
+        const why = `${name}, the newer is ${ends}`;
+        const p = await keptPage('/app/settings/#profile');
+        p.journal.mode = 'late';
+        make(p, first); await waited(p);
+        make(p, second);
+        p.window.fire({ type: 'pagehide', persisted: true });
+        assert.strictEqual(p.journal.sent.length, 2, why);
+        Object.assign(p.window.solDashboardLock, { proven: false, sameForChange: async () => 'no' });
+        let read = null;
+        p.holds.unshift((call) => {
+          if (read || call.method !== 'GET' || call.url !== '/app/settings/api/config') return false;
+          read = call;
+          return true;
+        });
+        const old = JSON.parse(JSON.stringify(p.journal.kept.config));
+        const [older, direct] = p.journal.late;
+        older(); direct();
+        await settle();
+        await waited(p);
+        assert.ok(read, `${why}: the journal is read`);
+        // The page is sure again, and the field changes before the read answers.
+        Object.assign(p.window.solDashboardLock, { proven: true });
+        p.journal.mode = ends === 'saved' ? null : 'refuse';
+        make(p, newer); await waited(p);
+        assert.strictEqual(p.journal.sent.length, 3, why);
+        const shown = p.byId(id).value;
+        const told = p.notices.length;
+        const words = p.byId('section-profile').textContent;
+        read.answer(old);
+        await settle();
+        await waited(p);
+        assert.deepStrictEqual([p.byId(id).value, p.notices.length, p.byId('section-profile').textContent], [shown, told, words], `${why}: the older end changes nothing`);
+        if (ends === 'saved') {
+          assert.strictEqual(shown, newer, why);
+          assert.ok(!p.said().includes(p.unsettled('not_sent')) && !p.said().includes(p.unsettled('unconfirmed')), why);
+          // Nothing is left to send.
+          p.byId(id).focus();
+          leaveField(p, p.byId(id));
+          await waited(p);
+          assert.strictEqual(p.journal.sent.length, 3, `${why}: the page knows what the journal holds`);
+        }
+        p.leave();
       }
     }
   });

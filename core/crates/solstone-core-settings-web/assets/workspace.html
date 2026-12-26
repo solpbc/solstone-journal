@@ -5109,6 +5109,7 @@ function reportSettingsReady(state) {
 // leaving sends it now: an in-page leave when settings goes, and a page load, a
 // reload or a closed tab as the page goes.
 const unsentSaves = new Map(); // by field: its newest save, until it's sent
+const newestSaves = new Map(); // the same, for good
 function sendPendingSaves(how) {
   saveTimeouts.forEach(id => clearTimeout(id));
   saveTimeouts.clear();
@@ -6750,6 +6751,7 @@ function queueSave(save, wait) {
   save.go = how => sendSave(save, how);
   fieldSending.set(save.field, save.sending);
   unsentSaves.set(save.field, save);
+  newestSaves.set(save.field, save);
   clearTimeout(saveTimeouts.get(save.field));
   saveTimeouts.delete(save.field);
   if (wait) saveTimeouts.set(save.field, setTimeout(save.go, wait));
@@ -6809,7 +6811,10 @@ async function sendSave(save, how) {
   // one is saved is for the journal to say, not for its answer.
   if (window.SolWrites.unsettledText(result.state) && await save.direct) {
     const kept = await on.read(save.readUrl, { fresh: true }).catch(() => null);
-    if (kept && save.holds(kept) === true) {
+    // Changed again meanwhile: that save tells how it ends, and this one is over.
+    if (newestSaves.get(field) !== save) return;
+    if (!kept) result = { ...result, state: 'unconfirmed' };
+    else if (save.holds(kept) === true) {
       save.read = kept;
       result = { state: 'saved' };
     }
