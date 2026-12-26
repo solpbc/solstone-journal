@@ -3182,7 +3182,9 @@ module.exports = async function entitiesContractCases(manifestDir) {
       for (const own of ['other', null]) {
         const { p, now } = await begin(editor);
         Object.assign(now, { entity_id: own, name: 'Bo' });
+        editor.field(p).focus();
         await readAgain(p);
+        assert.ok(p.doc.activeElement?.closest?.('#main-content'), `the keyboard is on the page: ${own}`);
         assert.strictEqual(p.byId(editor.at.includes('facet=') ? 'detail-name' : 'journal-detail-name').textContent, 'Bo');
         assert.deepStrictEqual([wordsShown(p).length, unfinished(p)], [1, true], String(own));
         assert.notStrictEqual(editor.field(p)?.value, WRITING);

@@ -4778,7 +4778,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     else if (id && facetRoster.length) await showDetailView(id);
     else if (listed) {
       const row = document.activeElement?.closest?.('[data-entity-id]')?.dataset.entityId;
-      await holdFocus(false, refreshEntitiesAfterMutation({ behind: true }), () => (
+      await holdFocus(false, () => refreshEntitiesAfterMutation({ behind: true }), () => (
         Array.from(document.querySelectorAll('[data-entity-id]')).find((node) => node.dataset.entityId === row) || restoredFocusTarget()
       ));
     } else await loadEntities();
@@ -4892,7 +4892,8 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
     }
     try { into.focus({ preventScroll: true }); } catch (_) { into.focus(); }
   }
-  function holdFocus(own, done, target) {
+  // A redraw is given as `step`, not begun: it can take the focused field out at once.
+  function holdFocus(own, step, target) {
     const was = document.activeElement;
     const main = document.getElementById('main-content');
     const inside = !!(was && main && was !== main && main.contains(was));
@@ -4902,7 +4903,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       if (!entityFocusLost(own)) return;
       placeEntityFocus(typeof target === 'function' ? target() : target);
     };
-    return Promise.resolve(done).then(settle, settle);
+    return Promise.resolve(typeof step === 'function' ? step() : step).then(settle, settle);
   }
   // After a move between the list and an entity: the entity's name, or on
   // the list the row of the entity just left.
@@ -6502,7 +6503,7 @@ async function reloadCurrentJournalEntity({ again = false } = {}) {
   // Someone else has the folder now. Nothing that is open here is about them.
   if (data.entity && !sameEntity(before, data.entity)) {
     carryWords(id);
-    holdFocus(false, showJournalDetailView(id), restoredFocusTarget);
+    holdFocus(false, () => showJournalDetailView(id), restoredFocusTarget);
     return;
   }
   const faces = facesPanel.request;
@@ -6512,7 +6513,7 @@ async function reloadCurrentJournalEntity({ again = false } = {}) {
   clearDetailNotRead('journal-detail-error-slot');
   // On a return the open tab is read again too, and each other when it opens.
   if (returned) journalDetailTabState.loaded = {};
-  const drawn = holdFocus(false, keepingField(() => renderJournalDetailView(currentDetailEntity, {
+  const drawn = holdFocus(false, () => keepingField(() => renderJournalDetailView(currentDetailEntity, {
     before, initialFilterFacet: journalMoments.filterFacet,
   })), () => document.getElementById('journal-detail-name'));
   if (returned) {
@@ -6548,7 +6549,7 @@ async function reloadFacetEntity({ anew = false, lists = true } = {}) {
   const before = currentDetailEntity;
   if (!sameEntity(before, data.entity)) {
     carryWords(id);
-    await holdFocus(false, showFacetDetailView(id), restoredFocusTarget);
+    await holdFocus(false, () => showFacetDetailView(id), restoredFocusTarget);
     return;
   }
   // In the facet by now, or out of it, it has another editor, and what is being
@@ -6556,7 +6557,7 @@ async function reloadFacetEntity({ anew = false, lists = true } = {}) {
   const other = anew || Boolean(before.needs_attachment) !== Boolean(data.entity.needs_attachment);
   if (other) carryWords(id);
   currentDetailEntity = data.entity;
-  const drawn = holdFocus(false, keepingField(() => renderDetailView(data.entity, data.observations, data, { again: true, anew: other })), () => (
+  const drawn = holdFocus(false, () => keepingField(() => renderDetailView(data.entity, data.observations, data, { again: true, anew: other })), () => (
     (other && document.getElementById('detail-description-container').querySelector('textarea')) || document.getElementById('detail-name')
   ));
   if (lists) {
