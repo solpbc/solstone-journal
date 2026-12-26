@@ -17,13 +17,15 @@
     // Back can open an address from before another journal took this one's place
     // (dashboard-lock.js), with what was searched for or open there. Nothing here
     // reads it or asks this journal for it: the page opens at its start instead.
-    // An entry gets its stay as it is made, so one that comes back without can't say
-    // whose it was. Once a journal was left in this tab, that one isn't opened either.
+    // An entry gets its stay as it is made. Only what has the tab's own is of the
+    // journal it was in last, so any other isn't opened. One that comes back without
+    // can't say whose it was: once a journal was left in this tab, it isn't either.
     window.solLeftBehind = function (state) {
       try {
         var left = (sessionStorage.getItem('solstone:left') || '').split(' ');
         var stay = state && state.solRoute && state.solRoute.stay;
-        if (stay) return left.indexOf(stay) !== -1;
+        var tab = sessionStorage.getItem('solstone:stay');
+        if (stay) return tab ? stay !== tab : !!left[0];
         return !!left[0] && performance.getEntriesByType('navigation')[0].type === 'back_forward';
       } catch (_) {
         return false;
@@ -47,11 +49,15 @@
       // The one the page is about to leave stays as it was.
       if (window.solLeftBehind(window.history.state)) return;
       var stay = null;
+      var history = window.history;
+      var was = history.state && history.state.solRoute && history.state.solRoute.stay;
+      var came = null;
       try {
         stay = sessionStorage.getItem('solstone:stay');
-        if (!stay) sessionStorage.setItem('solstone:stay', stay = Math.random().toString(36).slice(2));
+        // A tab that has lost its own, and has left no journal, goes on with the entry's.
+        if (!stay) sessionStorage.setItem('solstone:stay', stay = was || Math.random().toString(36).slice(2));
+        came = performance.getEntriesByType('navigation')[0].type;
       } catch (_) {}
-      var history = window.history;
       var push = history.pushState;
       var replace = history.replaceState;
       var browser = window.navigation || null;
@@ -69,7 +75,15 @@
       // How the browser came to the entry it is on: 'push', 'replace', 'traverse',
       // 'same' when the hash that was there already was pressed again, or 'lost' when
       // nothing says which way it went.
-      var entry = window.solEntry = { how: 'load' };
+      // `fromBefore`: its address is from before this page, or from a link on the one
+      // before it, so what is in it is for the journal the tab was in. One that is typed,
+      // or followed from elsewhere, is for whoever answers. It is said before anything is
+      // written here, as every entry has the tab's stay after that.
+      var entry = window.solEntry = {
+        how: 'load',
+        fromBefore: !!was || came === 'reload' || came === 'back_forward'
+          || (document.referrer || '').indexOf(window.location.origin + '/') === 0
+      };
       function look(how) {
         if (writing) return;
         var state = history.state;
@@ -110,6 +124,13 @@
         href = window.location.href;
       }
       look('load');
+      // Another journal answers this address than the tab was in (dashboard-lock.js). It is
+      // loaded again as one that was never numbered, and nothing more is written on it.
+      entry.loadAgain = function () {
+        writing = true;
+        replace.call(history, null, '');
+        window.location.reload();
+      };
       if (browser) {
         browser.addEventListener('currententrychange', function (event) { look(event.navigationType || 'replace'); });
       } else {

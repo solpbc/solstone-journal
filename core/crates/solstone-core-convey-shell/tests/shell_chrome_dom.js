@@ -1844,6 +1844,107 @@ asyncCase('a served app this bundle has no definition for reloads the page once'
   assert.deepStrictEqual(ready.apps.map((app) => app.name), ['home', 'more']);
 });
 
+asyncCase('the first view opens nothing until the lock says whose journal it is', async () => {
+  const start = (answers) => {
+    const harness = createHarness({
+      boot: true,
+      pathname: '/app/memories/',
+      fetchResponses: { ...bootFetches(), '/app/memories/workspace': { status: 200, body: '<div></div>' } },
+    });
+    const said = [];
+    harness.window.solDashboardLock = {
+      mayOpen: () => new Promise((resolve, reject) => { said.push(() => { const next = answers.shift(); if (next instanceof Error) reject(next); else resolve(next); }); }),
+    };
+    const did = [];
+    const { openDay } = harness.window.solRouter;
+    harness.window.solRouter = { ...harness.window.solRouter, start: () => did.push('start'), openDay: () => { did.push('day'); return Promise.resolve(); } };
+    assert.strictEqual(typeof openDay, 'function');
+    harness.window.mountWorkspaceFragment = () => { did.push('mount'); return Promise.resolve(); };
+    return Object.assign(harness, { said, did });
+  };
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
+
+  const same = start([true]);
+  const opening = same.boot();
+  await settle();
+  assert.deepStrictEqual([same.said.length, same.did], [1, []], 'it waits, with nothing asked or drawn');
+  same.said[0]();
+  await opening;
+  assert.deepStrictEqual(same.did, ['day', 'mount', 'start']);
+
+  const other = start([false]);
+  const leaving = other.boot();
+  await settle();
+  other.said[0]();
+  await leaving;
+  assert.deepStrictEqual([other.did, other.surfaceCalls.length], [[], 0], 'the page is on its way out');
+
+  const nobody = start([new Error('nobody said'), true]);
+  const failing = nobody.boot();
+  await settle();
+  nobody.said[0]();
+  await failing;
+  assert.deepStrictEqual(nobody.did, []);
+  assert.ok(nobody.surfaceCalls.length > 0, 'the page says it couldn\'t load');
+  const again = nobody.boot();
+  await settle();
+  nobody.said[1]();
+  await again;
+  assert.deepStrictEqual(nobody.did, ['day', 'mount', 'start'], 'and trying again asks again');
+
+  // The name can still come after the page has given up. Then it opens by itself, once.
+  const late = start([Object.assign(new Error('nobody said'), { name: 'JournalUnknown' }), true]);
+  const giving = late.boot();
+  await settle();
+  late.said[0]();
+  await giving;
+  assert.deepStrictEqual(late.did, []);
+  for (let n = 0; n < 2; n += 1) late.window.dispatchEvent({ type: 'sol-dashboard-journal-heard' });
+  await settle();
+  assert.strictEqual(late.said.length, 2);
+  late.said[1]();
+  await settle();
+  assert.deepStrictEqual(late.did, ['day', 'mount', 'start']);
+  // The owner can press just as it comes. One of the two opens the view.
+  for (const order of [['name', 'press'], ['press', 'name']]) {
+    const both = start([Object.assign(new Error('nobody said'), { name: 'JournalUnknown' }), true, true]);
+    const { error } = both.window.SurfaceState;
+    both.window.SurfaceState.error = (state) => error(state).replace('></div>', '><button class="surface-state-retry">try again</button></div>');
+    const stopped = both.boot();
+    await settle();
+    both.said[0]();
+    await stopped;
+    const button = both.document.querySelector('.surface-state-retry');
+    for (const how of order) {
+      if (how === 'name') both.window.dispatchEvent({ type: 'sol-dashboard-journal-heard' });
+      else button.dispatchEvent(event('click'));
+    }
+    await settle();
+    assert.strictEqual(both.said.length, 2, order.join());
+    both.said[1]();
+    await settle();
+    assert.deepStrictEqual(both.did, ['day', 'mount', 'start'], order.join());
+  }
+  // Any other failure waits for the owner.
+  nobody.window.dispatchEvent({ type: 'sol-dashboard-journal-heard' });
+  await settle();
+  assert.strictEqual(nobody.said.length, 2);
+
+  // Back during the wait: the view of the address the page has by then.
+  const moved = start([true, true]);
+  const mounts = [];
+  moved.window.mountWorkspaceFragment = (url, { appName }) => { mounts.push(appName); return Promise.resolve(); };
+  const going = moved.boot();
+  await settle();
+  moved.window.location.pathname = '/app/home/';
+  moved.said[0]();
+  await settle();
+  assert.deepStrictEqual([moved.did, mounts], [[], []], 'nothing of the first one');
+  moved.said[1]();
+  await going;
+  assert.deepStrictEqual([moved.did, mounts], [['day', 'start'], ['home']]);
+});
+
 asyncCase('an undated route takes the address its first read names before the view mounts', async () => {
   const harness = createHarness({
     boot: true,

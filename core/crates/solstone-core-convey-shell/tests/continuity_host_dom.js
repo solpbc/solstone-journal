@@ -95,7 +95,7 @@ function element(document, id) {
 const FULL = ['journal-web-host.js', 'dashboard-lock.js', 'websocket.js', 'continuity.js', 'api.js'];
 const BEFORE_PIN = FULL.slice(0, 2);
 
-function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = false, timeout = 300, grant = false, types, frame = false, reply = () => null } = {}) {
+function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = false, timeout = 300, grant = false, types, frame = false, reply = () => null, journal, tab = new Map(), entry } = {}) {
   const clock = makeClock();
   const calls = [];
   const sent = [];
@@ -106,6 +106,7 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
   const policy = pin
     ? { enabled: true, journal_id: 'one', revision: 'r1', timeout_seconds: timeout }
     : { enabled: false, revision: 'off' };
+  if (journal) policy.journal_id = journal;
   const fetch = (input, init = {}) => new Promise((resolve, reject) => {
     const url = new URL(String(input), ORIGIN);
     const call = {
@@ -150,11 +151,12 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
   document.head = { appendChild() {} };
   const storage = (kept) => ({ getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key), clear: () => kept.clear() });
   const window = events({
-    location, document, fetch, localStorage: storage(stored), sessionStorage: storage(new Map()), performance: { mark() {} },
+    location, document, fetch, localStorage: storage(stored), sessionStorage: storage(tab), performance: { mark() {} },
     setTimeout: clock.setTimeout, clearTimeout: clock.clear, setInterval: clock.setInterval, clearInterval: clock.clear,
     matchMedia: () => ({ matches: false }), convey: { diagnosticConsole: { push() {} } },
   });
   window.top = frame ? {} : window;
+  if (entry) window.solEntry = entry;
   if (start !== null || types) {
     window.solstoneJournalHost = {
       version: 2,
@@ -387,17 +389,20 @@ test('journal: once another one answers the page goes dark, sends nothing more a
 
 test('journal: an address or a page from before another journal isn\'t opened in it', async () => {
   const script = source('shell.html').match(/<script>(\s*\/\/ Back can open an address[\s\S]*?)<\/script>/)[1];
-  for (const [entry, left, behind] of [
-    [{ solRoute: { stay: 'a' } }, 'b a', true], [{ solRoute: { stay: 'c' } }, 'b a', false],
-    [{ solRoute: {} }, 'b a', false], [null, 'b a', false], [{ solRoute: { stay: 'a' } }, null, false],
+  for (const [entry, left, tab, behind] of [
+    [{ solRoute: { stay: 'a' } }, 'b a', 'c', true], [{ solRoute: { stay: 'c' } }, 'b a', 'c', false],
+    // One that has dropped off the end of what was left, and one before the new page names its own.
+    [{ solRoute: { stay: 'z' } }, 'b a', 'c', true], [{ solRoute: { stay: 'z' } }, 'b a', null, true],
+    [{ solRoute: { stay: 'a' } }, null, 'c', true],
+    [{ solRoute: {} }, 'b a', 'c', false], [null, 'b a', 'c', false], [{ solRoute: { stay: 'a' } }, null, null, false],
   ]) {
     const did = [];
     vm.runInNewContext(script, {
       window: { history: { state: entry }, stop: () => did.push('stop'), location: { replace: (to) => did.push(to) } },
       document: { documentElement: { style: { setProperty: (name, value) => did.push(value) } } },
-      sessionStorage: { getItem: (key) => (key === 'solstone:left' ? left : null) },
+      sessionStorage: { getItem: (key) => (key === 'solstone:left' ? left : tab) },
     });
-    assert.deepStrictEqual(did, behind ? ['none', 'stop', '/'] : []);
+    assert.deepStrictEqual(did, behind ? ['none', 'stop', '/'] : [], JSON.stringify([entry, left, tab]));
   }
 
   const page = await pageOf('one');
@@ -414,6 +419,183 @@ test('journal: an address or a page from before another journal isn\'t opened in
   page.window.dispatchEvent({ type: 'pagehide', persisted: false });
   assert.deepStrictEqual(['solstone:left', 'solstone:stay', 'a notice'].map((key) => tab.getItem(key)), [stay, 'theirs', 'bob'],
     'a page brought back takes nothing from the journal that is there now');
+});
+
+// A tab that was in the journal `one-id`, and the next page in it. `fromBefore`: its address
+// is from before it (shell.html). `answered`: its journal has said its name by the time the
+// first view asks whether it may open.
+async function nextPage(options = {}, { fromBefore = true, heard = true, answered = false } = {}) {
+  const tab = new Map();
+  await makePage({ journal: heard ? 'one-id' : undefined, tab }).clock.advance(0);
+  const before = tab.get('solstone:stay');
+  tab.set('a notice', 'jane');
+  const again = [];
+  const page = makePage({ journal: 'one-id', tab, entry: { fromBefore, loadAgain: () => again.push('again') }, ...options });
+  if (answered) await page.clock.advance(0);
+  return Object.assign(page, { tab, before, again, may: settledState(page.window.solDashboardLock.mayOpen()) });
+}
+
+test('journal: a page whose address is from before it opens nothing until the same journal has said so', async () => {
+  const page = await nextPage({ policyAnswers: false });
+  await page.clock.advance(3000);
+  assert.deepStrictEqual([page.may.done, page.assigned], [false, []], 'it waits');
+  page.of('/api/dashboard-lock').at(-1).respond(200, JSON.stringify(page.policy));
+  await page.clock.advance(0);
+  assert.deepStrictEqual([page.may.value, page.assigned, page.of('/api/dashboard-lock').length], [true, [], 1], 'one question does');
+  assert.deepStrictEqual([page.tab.get('solstone:stay'), page.tab.get('a notice'), page.again], [page.before, 'jane', []]);
+  assert.ok(page.tab.get('solstone:heard'));
+  assert.ok(!/one-id/.test(JSON.stringify([...page.tab])), 'the journal\'s name isn\'t in the tab');
+  assert.notStrictEqual((await nextPage()).tab.get('solstone:heard'), page.tab.get('solstone:heard'), 'nor anything another tab has for it');
+});
+
+test('journal: when another one answers for that address, nothing opens and the next page begins at the start', async () => {
+  for (const pin of [false, true]) {
+    const page = await nextPage({ journal: 'two-id', pin });
+    await page.clock.advance(0);
+    assert.deepStrictEqual([page.may.value, page.assigned, dark(page), page.booted()], [false, ['/'], true, 0], String(pin));
+    assert.deepStrictEqual([...page.tab], [['solstone:left', page.before]], 'only that it was left');
+  }
+  // Also when the first question got no answer and the stream has broken since, so the
+  // one that says its name now can be another than the one that gave the page.
+  const page = await nextPage({ journal: 'two-id', policyAnswers: false });
+  page.sources[0].open();
+  page.sources[0].readyState = 2;
+  page.sources[0].onerror({});
+  assert.notStrictEqual(page.window.appEvents.unbroken(), true);
+  page.of('/api/dashboard-lock').forEach((call) => call.fail(page.noAnswer()));
+  await page.clock.advance(0);
+  assert.strictEqual(page.may.done, false);
+  page.of('/api/dashboard-lock').at(-1).respond(200, JSON.stringify(page.policy));
+  await page.clock.advance(0);
+  assert.deepStrictEqual([page.may.value, page.assigned], [false, ['/']]);
+});
+
+test('journal: an address opened here just now is for whoever answers, and another one gets it in a new page', async () => {
+  for (const name of ['two-id', 'unmarked']) {
+    const page = await nextPage({ journal: name, policyAnswers: false }, { fromBefore: false });
+    await page.clock.advance(3000);
+    assert.deepStrictEqual([page.may.done, page.again], [false, []], 'it waits too: the page has read what the tab kept');
+    page.of('/api/dashboard-lock').at(-1).respond(200, JSON.stringify(page.policy));
+    await page.clock.advance(0);
+    assert.deepStrictEqual([page.may.value, page.assigned, page.again, dark(page)], [false, [], ['again'], true], name);
+    // A notice of the old one's that the page still writes goes with it.
+    page.tab.set('a notice', 'jane');
+    page.window.dispatchEvent({ type: 'pagehide', persisted: false });
+    assert.deepStrictEqual([...page.tab], [['solstone:left', page.before]], name);
+    // The new page's entry was emptied and loaded again. It opens at once, and is of the one that is there.
+    const next = makePage({ journal: name, tab: page.tab, entry: { fromBefore: true } });
+    const may = settledState(next.window.solDashboardLock.mayOpen());
+    await next.clock.advance(0);
+    assert.deepStrictEqual([may.value, next.assigned, page.tab.has('solstone:heard')], [true, [], name === 'two-id'], name);
+  }
+  const same = await nextPage({}, { fromBefore: false });
+  await same.clock.advance(0);
+  assert.deepStrictEqual([same.may.value, same.assigned, same.again, same.tab.get('a notice')], [true, [], [], 'jane']);
+  // On a page that is open for longer it makes no difference how it was opened.
+  same.policy.journal_id = 'two-id';
+  await same.window.solDashboardLock.refresh();
+  assert.deepStrictEqual([same.assigned, same.again], [['/'], []]);
+});
+
+test('journal: it can have said its name before the first view asks', async () => {
+  for (const [name, fromBefore, opens, to, again] of [
+    ['one-id', true, true, [], 0], ['one-id', false, true, [], 0],
+    ['two-id', true, false, ['/'], 0], ['two-id', false, false, [], 1],
+    ['unmarked', true, false, ['/'], 0], ['unmarked', false, false, [], 1],
+  ]) {
+    const page = await nextPage({ journal: name }, { fromBefore, answered: true });
+    await page.clock.advance(0);
+    assert.deepStrictEqual([page.may.value, page.assigned, page.again.length, page.of('/api/dashboard-lock').length],
+      [opens, to, again, 1], `${name} ${fromBefore}`);
+  }
+});
+
+// The head's own answer to whether an address was left behind (shell.html).
+function leftBehind(window) {
+  const [script] = source('shell.html').match(/window\.solLeftBehind = function[\s\S]*?\n    \};/);
+  const page = { sessionStorage: window.sessionStorage, performance: { getEntriesByType: () => [{ type: 'navigate' }] }, window: {} };
+  vm.runInNewContext(script, page);
+  return page.window.solLeftBehind;
+}
+
+test('journal: a page the browser kept comes back only in the journal the tab is still in', async () => {
+  for (const [left, stay, opens] of [[null, 'mine', true], ['x', 'mine', true], ['mine', 'theirs', false], [null, 'theirs', false], ['mine', null, false]]) {
+    const page = await nextPage();
+    await page.clock.advance(0);
+    page.window.solLeftBehind = leftBehind(page.window);
+    for (const [key, value] of [['solstone:left', left], ['solstone:stay', stay]]) {
+      if (value) page.tab.set(key, value === 'mine' ? page.before : value); else page.tab.delete(key);
+    }
+    page.window.dispatchEvent({ type: 'pageshow', persisted: true });
+    assert.deepStrictEqual([page.assigned, dark(page)], opens ? [[], false] : [['/'], true], `${left} ${stay}`);
+  }
+});
+
+test('journal: nobody says whose it is, so the page offers to try again, and does', async () => {
+  const page = await nextPage({ policyAnswers: false });
+  for (let n = 0; n < 2; n += 1) {
+    page.of('/api/dashboard-lock').at(-1).fail(page.noAnswer());
+    await page.clock.advance(0);
+  }
+  assert.ok(page.may.error?.name === 'JournalUnknown' && !page.may.value);
+  page.policyAnswers = true;
+  const again = settledState(page.window.solDashboardLock.mayOpen());
+  await page.clock.advance(0);
+  assert.deepStrictEqual([again.value, page.assigned], [true, []]);
+  // One that takes the first one's place is waited for as well, however late that was.
+  const newer = await nextPage({ policyAnswers: false });
+  await newer.clock.advance(3000);
+  newer.sources[0].open();
+  await newer.clock.advance(1500);
+  assert.strictEqual(newer.of('/api/dashboard-lock').length, 2);
+  newer.of('/api/dashboard-lock')[0].fail(newer.noAnswer());
+  await newer.clock.advance(1000);
+  assert.strictEqual(newer.may.done, false);
+  newer.of('/api/dashboard-lock')[1].respond(200, JSON.stringify(newer.policy));
+  await newer.clock.advance(0);
+  assert.deepStrictEqual([newer.may.value, newer.assigned], [true, []]);
+  // A question that is given up as the page is hidden is asked again there, however long it was out.
+  const away = await nextPage({ policyAnswers: false });
+  await away.clock.advance(5000);
+  away.document.hidden = true;
+  away.document.dispatchEvent({ type: 'visibilitychange' });
+  away.of('/api/dashboard-lock')[0].fail(away.noAnswer());
+  await away.clock.advance(0);
+  assert.strictEqual(away.may.done, false);
+  away.of('/api/dashboard-lock').at(-1).respond(200, JSON.stringify(away.policy));
+  await away.clock.advance(0);
+  assert.deepStrictEqual([away.may.value, away.of('/api/dashboard-lock').length], [true, 2]);
+  // One question that hangs is all the owner waits for.
+  const slow = await nextPage({ policyAnswers: false });
+  await slow.clock.advance(7900);
+  assert.strictEqual(slow.may.done, false);
+  await slow.clock.advance(200);
+  assert.deepStrictEqual([!!slow.may.error, slow.of('/api/dashboard-lock').length, slow.assigned], [true, 1, []]);
+});
+
+test('journal: one that answers and can\'t say its name could be another, so the page begins at the start, once', async () => {
+  const page = await nextPage({ journal: 'unmarked' });
+  await page.clock.advance(0);
+  assert.deepStrictEqual([page.may.value, page.assigned, [...page.tab]], [false, ['/'], [['solstone:left', page.before]]]);
+  assert.strictEqual(page.of('/api/dashboard-lock').length, 1);
+  // From there on a reload opens as ever, and so it does once the name can be read.
+  for (const name of ['unmarked', 'one-id']) {
+    const next = makePage({ journal: name, tab: page.tab, entry: { fromBefore: true } });
+    const may = settledState(next.window.solDashboardLock.mayOpen());
+    await next.clock.advance(0);
+    assert.deepStrictEqual([may.value, next.assigned], [true, []], name);
+  }
+});
+
+test('journal: with nothing to compare, the page goes on, and a journal that gets its name later is the same one', async () => {
+  const page = await nextPage({ journal: 'unmarked' }, { heard: false });
+  await page.clock.advance(0);
+  assert.deepStrictEqual([page.may.value, page.tab.has('solstone:heard')], [true, false]);
+  page.sources[0].open();
+  await page.clock.advance(0);
+  page.policy.journal_id = 'one-id';
+  await page.window.solDashboardLock.refresh();
+  assert.deepStrictEqual([page.assigned, page.tab.has('solstone:heard'), page.tab.get('solstone:stay')], [[], true, page.before]);
 });
 
 test('journal: the end of access darkens the page as well, and a PIN only locks it', async () => {

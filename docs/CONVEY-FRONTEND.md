@@ -723,11 +723,28 @@ or this one ends the owner's access (a 401 or 403 of its own), the page goes dar
 once, sends no more changes, forgets what its tab had stored, and a new page is loaded. The browser keeps the addresses
 from before, but Back to one opens the start page: each entry carries the tab's stay
 in its journal (`solRoute.stay`), one the browser made for a hash too, and the page's
-first script checks it before it writes anything. One that comes back without a stay
-can't say whose it was, so once a journal was left in the tab it isn't opened either.
+first script checks it before it writes anything. Only the tab's own stay is opened. One
+that comes back without a stay can't say whose it was, so once a journal was left in the
+tab it isn't opened either.
 The window hears
 `sol-dashboard-journal-left` first: end any request, and let go of any file or leave
 question. A journal whose name can't be read is not another one.
+
+**The first view waits for the journal's name.** A reload or a Back that loads a page can
+reach another journal before anything has said so, with what was searched for in the
+address. The browser's own request can't be held, but the view can: `boot()` asks
+`solDashboardLock.mayOpen()` before it takes the view's day and mounts it. What the page
+reads ahead (`firstReads`) is at most the day in the path. It waits only in a tab that
+knows which journal its stay is of (`solstone:heard`, a hash of the two, never the
+journal's id). The same journal: the view opens. Another, or one that can't say its name:
+the start page. An address that was typed, or followed from another site
+(`solEntry.fromBefore` is false), is for whoever answers, so it is loaded again as a new
+page, because this one has read what the tab kept of the old journal. No answer: the page
+offers to try again, and opens by itself once there is one.
+
+Both journals need this. The page and its code come from the one that answers, so one on an
+older version waits for nothing, and a tab knows its journal only once it has loaded a page
+that has it.
 
 **Work that sends an owner's file or text on by itself first asks whose journal
 answers.** The page hears of another journal a moment after it starts to answer, so

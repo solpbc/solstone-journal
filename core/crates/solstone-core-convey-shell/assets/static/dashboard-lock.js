@@ -18,6 +18,9 @@
   // that was left can be told from this one's (shell.html).
   const STAY = 'solstone:stay';
   const LEFT = 'solstone:left';
+  // Which journal that stay is of, once it has said its name: a hash of the two, so the
+  // name itself is nowhere in the tab.
+  const HEARD = 'solstone:heard';
   const stay = (() => {
     try {
       if (!sessionStorage.getItem(STAY)) sessionStorage.setItem(STAY, tab);
@@ -558,6 +561,56 @@
     const stream = openNow();
     return unproved && journalName === 'unmarked' && !!stream && stream === heardOn;
   };
+  // Not `crypto.subtle`: that one answers later, and is missing on a plain address.
+  function hashOf(name) {
+    let a = 0xdeadbeef;
+    let b = 0x41c6ce57;
+    for (const letter of `${stay} ${name}`) {
+      a = Math.imul(a ^ letter.codePointAt(0), 2654435761);
+      b = Math.imul(b ^ letter.codePointAt(0), 1597334677);
+    }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+  }
+  function lastHeard() {
+    try { return sessionStorage.getItem(HEARD); } catch (_) { return null; }
+  }
+  // The first journal to say its name on this page: whether it is the one the tab was in.
+  function asBefore(name) {
+    if (!stay) return true;
+    const heard = lastHeard();
+    if (heard && heard !== hashOf(name)) return false;
+    try { sessionStorage.setItem(HEARD, hashOf(name)); } catch (_) {}
+    return true;
+  }
+  // Where a page goes that isn't of the journal the tab was in. Its address can have that
+  // one's search in it, unless it was opened here just now: that is for whoever answers.
+  // It still takes a new page, because this one has read what the tab kept.
+  const elsewhere = () => (window.solEntry?.fromBefore === false ? null : '/');
+  // For the page's first view (shell_boot.js): whether it may open. In a tab that was in
+  // a journal with a name, that waits until this one has said its own. False when the page
+  // is on its way out. It throws when nobody answers, and the page offers to try again.
+  async function mayOpen() {
+    if (left) return false;
+    if (journal || !lastHeard()) return true;
+    const began = now();
+    // The question that is out, or another that has taken its place meanwhile.
+    let asked = null;
+    while (pending && pending !== asked && journalName === null && !left) {
+      asked = pending;
+      await asked;
+    }
+    // Once more, for one that failed at once or was given up while the page was hidden.
+    // One that got no answer in all its time has kept the owner waiting long enough.
+    if (journalName === null && !left && (document.hidden || now() - began < 4000)) await whoAnswers();
+    // The tab was in a journal with a name, and nothing says it is this one. Trying
+    // again could go on like that for good.
+    if (!journal && !left && journalName === 'unmarked') startOver(elsewhere());
+    if (left) return false;
+    if (!journal) throw Object.assign(new Error('journal unknown'), { name: 'JournalUnknown' });
+    return true;
+  }
   function answeredBy(name, on, own) {
     if (!name) return;
     const stream = openNow();
@@ -580,9 +633,10 @@
       window.dispatchEvent(new Event('sol-dashboard-journal-heard'));
       return;
     }
-    const another = journal && journal !== name;
+    const another = journal ? journal !== name : !asBefore(name);
+    const path = journal ? '/' : elsewhere();
     journal = name;
-    if (another) startOver('/');
+    if (another) startOver(path);
     // What is on the page can be another's than the one that has said its name, so a
     // new page takes over once the owner has nothing unfinished in this one.
     else if (unproved) window.solRouter?.startOver ? window.solRouter.startOver() : startOver(location.pathname.match(/^\/app\/[^/]+\//)?.[0] || '/');
@@ -600,14 +654,18 @@
     hearWait = Math.min(hearWait * 2 || 2000, 60000);
     hearTimer = setTimeout(() => { hearTimer = null; if (!refresh(true)) hearAgain(); }, hearWait);
   }
-  // Leaves everything of this page's journal behind and opens `path` in a new page.
+  // Leaves everything of this page's journal behind and opens `path` in a new page, or
+  // without one the address this page has.
   function startOver(path) {
     if (left) return;
     window.SolWrites?.otherJournal();
     leave();
     // The view goes with its reads, its timers and any question it asks a page
     // that is leaving.
-    try { window.SolViews?.dispose?.(); } finally { window.location.replace(path); }
+    try { window.SolViews?.dispose?.(); } finally {
+      if (path) window.location.replace(path);
+      else window.solEntry.loadAgain();
+    }
   }
 
   // Whether the journal that answers now is the one this page is of, for what comes
@@ -1094,6 +1152,7 @@
     // The last to answer has a name, and can be another than the page's.
     get doubtful() { return unproved && journalName !== 'unmarked'; },
     startOver,
+    mayOpen,
     stay,
     // The owner's access has ended (api.js).
     leave,

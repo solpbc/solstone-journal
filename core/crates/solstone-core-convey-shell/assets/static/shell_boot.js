@@ -753,6 +753,12 @@
       renderAppRail(shell, app.name);
       renderAppDock(shell, app.name);
       applyBodyState(app);
+      if (await window.solDashboardLock?.mayOpen?.() === false) return;
+      // Back can have gone to another view's address in the meantime.
+      if (pathContext().appName !== context.appName) {
+        await boot({ allMessages });
+        return;
+      }
       await window.solRouter.openDay(app);
       window.resolveSolShellReady(shell);
 
@@ -797,7 +803,16 @@
         window.logError(error, { context: 'shell-boot' });
       }
       const every = allMessages || error?.name === 'MissingMessageError';
-      showShellError(() => boot({ allMessages: every }), error);
+      // Once, whether it is the owner who presses or the journal that answers after all.
+      let begun = false;
+      const again = () => {
+        if (begun) return;
+        begun = true;
+        boot({ allMessages: every });
+      };
+      // Nobody had said whose journal this is. When it is said after all, the view opens.
+      if (error?.name === 'JournalUnknown') window.addEventListener('sol-dashboard-journal-heard', again, { once: true });
+      showShellError(again, error);
     }
   }
 

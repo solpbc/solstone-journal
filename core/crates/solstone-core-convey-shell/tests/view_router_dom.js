@@ -9246,6 +9246,55 @@ historyCase('journal: every entry says which stay it is of, also one the browser
   assert.deepStrictEqual(opened({ solRoute: { stay: 'theirs', at: 1, run: 'one' } }), [[], 'theirs', 'theirs'], 'this journal\'s own');
 });
 
+asyncCase('journal: whether a page\'s address is from before it, by what its entry had and how it was opened', async () => {
+  const opened = (state, type, { tab = 'mine', left = null, referrer = '' } = {}) => {
+    const kept = new Map([['solstone:stay', tab], ['solstone:left', left]].filter(([, value]) => value));
+    const entry = { state };
+    const gone = [];
+    const window = {
+      history: { get state() { return entry.state; }, pushState() {}, replaceState(next) { entry.state = next; } },
+      location: { origin: ORIGIN, href: `${ORIGIN}/app/search/?q=words`, replace: (to) => gone.push(to) }, stop() {}, addEventListener() {},
+    };
+    const context = vm.createContext({
+      window, location: window.location, document: { referrer, documentElement: { style: { setProperty() {} } } },
+      performance: { getEntriesByType: () => [{ type }] },
+      sessionStorage: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) },
+    });
+    historyScripts().forEach((script) => vm.runInContext(script, context));
+    return { before: window.solEntry?.fromBefore, gone, stay: kept.get('solstone:stay'), entry: entry.state?.solRoute?.stay };
+  };
+  const mine = { solRoute: { stay: 'mine', at: 2, run: 'r', id: 'e' } };
+  // As 2.0.121 leaves them: numbered or not, with no stay.
+  const older = { solRoute: { id: 'e', owner: 'view', at: 2 } };
+  for (const type of ['reload', 'back_forward', 'navigate']) {
+    assert.deepStrictEqual(opened(mine, type), { before: true, gone: [], stay: 'mine', entry: 'mine' }, type);
+    for (const state of [null, older]) {
+      assert.deepStrictEqual(opened(state, type), { before: type !== 'navigate', gone: [], stay: 'mine', entry: 'mine' }, `${type} ${!!state}`);
+    }
+    const other = opened({ solRoute: { stay: 'other', at: 1, run: 'r' } }, type);
+    assert.deepStrictEqual([other.gone, other.before, other.stay, other.entry], [['/'], undefined, 'mine', 'other'], type);
+  }
+  // A link on the page before that loads a whole page is from there too. One on another
+  // site, or in another journal, isn't.
+  for (const [referrer, before] of [[`${ORIGIN}/`, true], ['https://elsewhere.test/', false], [`${ORIGIN}.elsewhere.test/`, false], ['', false]]) {
+    assert.strictEqual(opened(null, 'navigate', { referrer }).before, before, referrer);
+  }
+  // A tab that comes back without what it kept, in the journal it was in.
+  assert.deepStrictEqual(opened(mine, 'back_forward', { tab: null }), { before: true, gone: [], stay: 'mine', entry: 'mine' });
+  assert.deepStrictEqual(opened(mine, 'back_forward', { tab: null, left: 'x' }).gone, ['/'], 'one was left in it');
+});
+
+historyCase('journal: an address that is loaded again for another journal takes nothing of the old one with it', async () => {
+  const page = await hashPage({ early: ['#main-content'] });
+  await page.type('#one');
+  assert.ok(page.stays().at(-1));
+  page.window.solEntry.loadAgain();
+  assert.deepStrictEqual([page.record.reloads.length, page.window.history.state], [1, null]);
+  // The page is still there for a moment, and what it writes now isn't given the old one's stay.
+  page.window.history.replaceState(null, '', page.window.location.href);
+  assert.strictEqual(page.window.history.state, null);
+});
+
 asyncCase('places: another journal, or the end of the owner\'s access, clears all of it, and none of it is written anywhere', async () => {
   const page = await keeperPage();
   const { support, sources } = page.kept;
