@@ -3839,7 +3839,7 @@ journal.cli.importer.whatsapp.untimed = ข้อความที่อยู�
 journal.cli.importer.whatsapp.who = ชื่อใดเป็นของคุณในแชตนี้
 journal.cli.importer.whatsapp.zone = ไฟล์นี้ไม่มีเขตเวลา journal ของคุณจะใช้ { $value }
 
-journal.cli.setup.after.logout.keeps.running = journal ของคุณจะยังทำงานต่อหลังคุณลงชื่อออก และจะเริ่มทำงานเมื่อเปิดคอมพิวเตอร์เครื่องนี้ เพื่อการนั้น การตั้งค่าจึงเปิด lingering สำหรับบัญชีของคุณ บริการเบื้องหลังอื่น ๆ รวมทั้งแอป solstone จึงทำงานต่อด้วย หากต้องการปิด lingering ให้รัน { $command }
+journal.cli.setup.after.logout.keeps.running = journal ของคุณจะยังทำงานต่อหลังคุณลงชื่อออก และจะเริ่มทำงานเมื่อเปิดคอมพิวเตอร์เครื่องนี้ เพื่อการนั้น การตั้งค่าครั้งแรกจึงเปิด lingering สำหรับบัญชีของคุณ บริการเบื้องหลังอื่น ๆ รวมทั้งแอป solstone จึงทำงานต่อด้วย หากต้องการปิด lingering ให้รัน { $command }
 
 journal.cli.setup.after.logout.stops = journal ของคุณจะหยุดทำงานเมื่อคุณลงชื่อออกจากคอมพิวเตอร์เครื่องนี้ และหลังรีสตาร์ตจะยังไม่ทำงานจนกว่าคุณจะลงชื่อเข้าใช้ หากต้องการให้ทำงานต่อ ให้รัน { $command }
 

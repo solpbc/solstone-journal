@@ -890,9 +890,9 @@ journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activ
 
 journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = les transcriptions, résumés et activités ailleurs dans ton journal restent en place et peuvent encore mentionner ce nom.
 
-journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = voix enregistrée, s’il y en a
+journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = la voix enregistrée, s’il y en a
 
-journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = voix enregistrée
+journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = la voix enregistrée
 
 journal.window.entities.faces.chosen.alt = photo de profil de { $entity_name }
 
@@ -940,7 +940,7 @@ journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
         *[other] exclure { $total } entités de { $facet_name } ? rien ne quitte ton journal, et tu peux les ajouter à nouveau à tout moment.
     }
 
-journal.window.entities.facet.detach.done = exclue de { $facet_name }. { $entity_name } est toujours dans ton journal.
+journal.window.entities.facet.detach.done = entité exclue de la facette { $facet_name }. { $entity_name } est toujours dans ton journal.
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
         [one] { $total } entité exclue de { $facet_name }. rien n’a quitté ton journal.
@@ -5240,7 +5240,7 @@ journal.window.entities.detail.hero.hidden.body = les notes enregistrées, et le
 
 journal.window.entities.detail.hero.id.title = ce nom ressemble à un identifiant
 
-journal.window.entities.detail.hero.id.body = il n’y a pas encore de notes ici. masque ce nom, ou
+journal.window.entities.detail.hero.id.body = il n’y a pas encore de notes ici. tu peux masquer ce nom, ou
 
 journal.window.entities.detail.hero.duplicate.title = doublon possible : { $other_name }
 

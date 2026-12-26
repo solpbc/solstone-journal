@@ -204,7 +204,7 @@ journal.window.entities.copy.detected.hide.done.detail = ชื่อนี้�
 
 journal.window.entities.copy.detected.hide.failed = ซ่อน { $slot1 } ไม่ได้ ไม่มีการเปลี่ยนแปลง
 
-journal.window.entities.copy.detected.hide.no.search = การค้นหาและเอเจนต์ที่เชื่อมต่ออาจยังพบข้อมูลที่พบของชื่อนี้ใน facet นี้
+journal.window.entities.copy.detected.hide.no.search = ข้อมูลที่พบของชื่อนี้ใน facet นี้อาจยังปรากฏในการค้นหา และเอเจนต์ที่เชื่อมต่ออาจยังเข้าถึงได้
 
 journal.window.entities.copy.detected.hide.try.again = ลองอีกครั้ง
 
@@ -720,9 +720,9 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = รายการนี้ยังไม่ได้ย้าย ลองอีกครั้ง
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = การดำเนินการนี้จะลบถาวรรายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet ของแต่ละรายการ รวมถึงข้อมูลเสียงที่ journal ของคุณเก็บไว้ หากมี
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = การดำเนินการนี้จะลบข้อมูลต่อไปนี้ของแต่ละรายการถาวร: รายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet และสิ่งที่ journal ของคุณเก็บไว้เกี่ยวกับเสียงของรายการเหล่านั้น หากมี
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = การดำเนินการนี้จะย้ายรายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet ของแต่ละรายการ รวมถึงข้อมูลเสียงที่ journal ของคุณเก็บไว้ หากมี
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = การดำเนินการนี้จะย้ายข้อมูลต่อไปนี้ของแต่ละรายการ: รายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet และสิ่งที่ journal ของคุณเก็บไว้เกี่ยวกับเสียงของรายการเหล่านั้น หากมี
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = รายการนี้คือคุณ จึงลบเอนทิตีของคุณเองไม่ได้
 

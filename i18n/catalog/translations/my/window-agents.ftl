@@ -2402,7 +2402,7 @@ journal.window.stats.section.heading.activities = လုပ်ဆောင်ခ
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = ဂျာနယ် စတင်ကတည်းက လုပ်ဆောင်ချက်များကို အရောင်ဖြင့် ပြသည့် ဇယား
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = တစ်နေ့လျှင် အသံနှင့် မျက်နှာပြင် နာရီ၊ ထပ်လျှင် နှစ်ခုလုံး ရေတွက်သည်
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = တစ်နေ့လျှင် အသံနှင့် မျက်နှာပြင် နာရီ၊ အချိန်ထပ်လျှင် နှစ်ခုလုံး ရေတွက်သည်
 
 journal.window.stats.section.heading.facets = ကဏ္ဍများ
 

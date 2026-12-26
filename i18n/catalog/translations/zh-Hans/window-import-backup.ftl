@@ -4884,4 +4884,4 @@ journal.window.import.import.delete.copy.originals.stay.many = 这些导入所�
 
 journal.window.import.import.delete.copy.originals.stay.one = 这次导入所含各段中已损坏的原始文件，会留在回收站里直到各自的抹掉日期。这次导入一旦抹掉，就无法再恢复这些原始文件。
 
-journal.window.import.import.delete.copy.shared.note = 这项导入已保留，因为你的 journal 里关于它 { $day } { $time } 那项条目的记录已损坏。该条目与另一次导入共享，可能是仅剩的副本。在记忆视图中删除该条目，然后重试。
+journal.window.import.import.delete.copy.shared.note = 这次导入已保留，因为它的一个条目（{ $day } { $time }）在你的 journal 里的记录已损坏。该条目与另一次导入共享，可能是仅剩的副本。在记忆视图中删除该条目，然后重试。

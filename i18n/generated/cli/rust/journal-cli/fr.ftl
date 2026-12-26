@@ -9800,7 +9800,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e7665726966792e726573756c74 = { $i18nCat
    *[other] { NUMBER($passed, useGrouping: 0) }/{ NUMBER($total, useGrouping: 0) } (vérifications réussies)
 }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = ton journal continue de fonctionner après la fermeture de ta session et démarre avec cet ordinateur. pour cela, la configuration a activé lingering pour ton compte, donc tes autres services en arrière-plan continuent aussi de fonctionner, y compris l’app solstone. pour désactiver lingering : { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = ton journal continue de fonctionner après la fermeture de ta session et démarre avec cet ordinateur. pour cela, la configuration a activé le lingering pour ton compte, donc tes autres services en arrière-plan continuent aussi de fonctionner, y compris l’app solstone. pour désactiver le lingering : { $command }
 
 m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = ton journal s’arrête quand tu fermes ta session sur cet ordinateur, et après un redémarrage il reste arrêté jusqu’à ce que tu ouvres une session. pour qu’il continue de fonctionner : { $command }
 

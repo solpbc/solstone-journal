@@ -4916,7 +4916,7 @@ journal.window.transcripts.attachment.sender = { $sender } မှ
 
 journal.window.health.capture.audio.quiet = ငြိမ်နေသည်
 
-journal.window.speakers.heading.named.here = ဤနေရာတွင် အမည်ပေးထားသူများ
+journal.window.speakers.heading.named.here = ဤနေရာတွင် အမည်တပ်ထားသည့် လူများ
 
 journal.window.speakers.line.picked = { $name }၊ မသိမ်းရသေးပါ
 

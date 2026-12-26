@@ -656,7 +656,7 @@ journal.window.facets.activities.copy.untimed.heading = sem horário
 
 journal.window.facets.activities.copy.updating = atualizando…
 
-journal.window.facets.activities.edit.scope.helper = o que você escreve aqui fica como você escreveu. salvar atualiza o resumo deste dia. "seu relato disso" também vale para atividades sobrepostas em outras facetas, e os textos gerados delas são atualizados para corresponder.
+journal.window.facets.activities.edit.scope.helper = o que você escreve aqui fica como você escreveu. salvar atualiza o resumo diário deste dia. "seu relato disso" também vale para atividades sobrepostas em outras facetas, e os textos gerados delas são atualizados para corresponder.
 
 journal.window.facets.activities.edit.scope.helper.body = o que você escreve aqui fica como você escreveu.
 

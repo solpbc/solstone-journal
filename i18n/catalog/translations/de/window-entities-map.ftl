@@ -211,7 +211,7 @@ journal.window.entities.copy.detected.hidden.heading = ausgeblendet in { $slot1 
 
 journal.window.entities.copy.detected.hidden.last = zuletzt erkannt { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = ein ausgeblendeter Name bleibt in deinem Journal und verborgen, so oft er wieder auftaucht. Erkennungen des Namens hier fehlen in der Suche; verbundene Agenten können sie nicht erreichen. dein Journal fügt den Namen dieser Facette nicht hinzu.
+journal.window.entities.copy.detected.hidden.lede = ein ausgeblendeter Name bleibt in deinem Journal und bleibt ausgeblendet, wie oft er auch wieder auftaucht. Erkennungen des Namens hier fehlen in der Suche; verbundene Agenten können sie nicht erreichen. dein Journal fügt den Namen nicht zu dieser Facette hinzu.
 
 journal.window.entities.copy.detected.hidden.show = Ausgeblendete anzeigen
 
@@ -493,7 +493,7 @@ journal.window.entities.curation.facets.subtitle = wo { $entity_name } in dein J
 
 journal.window.entities.curation.lifecycle.delete.button = löschen
 
-journal.window.entities.curation.lifecycle.delete.desc = verschiebt { $entity_name } und etwaige gespeicherte Notizen in den Papierkorb. dort kannst du sie wiederherstellen, bis sie endgültig gelöscht werden. wenn der Name an künftigen Tagen auftaucht, kann dein Journal ihn erneut erkennen. um das zu verhindern, wähle stattdessen ausblenden.
+journal.window.entities.curation.lifecycle.delete.desc = verschiebt { $entity_name } und etwaige gespeicherte Notizen in den Papierkorb. dort kannst du sie wiederherstellen, bis sie endgültig gelöscht werden. wenn der Name an künftigen Tagen auftaucht, kann dein Journal ihn erneut erkennen. um das zu verhindern, wähle stattdessen "ausblenden".
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = stattdessen ausblenden
 
@@ -506,7 +506,7 @@ journal.window.entities.curation.lifecycle.hidden.banner =
 
 journal.window.entities.curation.lifecycle.hide.button = ausblenden
 
-journal.window.entities.curation.lifecycle.hide.desc = entfernt { $entity_name } aus allen Facetten und Hinweisen. gespeicherte Notizen zu { $entity_name } und Erkennungen des Namens in Facetten verlassen die Suche und die verbundenen Agenten. dein Journal bringt den Namen nicht zurück und zeigt ihn in diesen Facetten nicht mehr an. unter Ausgeblendet kannst du { $entity_name } jederzeit wieder einblenden.
+journal.window.entities.curation.lifecycle.hide.desc = entfernt { $entity_name } aus allen Facetten und Hinweisen. gespeicherte Notizen zu { $entity_name } und Erkennungen des Namens in Facetten verschwinden aus der Suche und sind für verbundene Agenten nicht mehr zugänglich. dein Journal bringt den Namen nicht zurück und zeigt ihn in diesen Facetten nicht mehr an. unter Ausgeblendet kannst du { $entity_name } jederzeit wieder einblenden.
 
 journal.window.entities.curation.lifecycle.hide.title = im Journal ausblenden
 
@@ -4894,7 +4894,7 @@ journal.window.entities.detail.hero.hidden.body = gespeicherte Notizen und Erken
 
 journal.window.entities.detail.hero.id.title = dieser Name sieht wie eine ID aus
 
-journal.window.entities.detail.hero.id.body = hier gibt es noch keine Notizen. blende den Namen aus, oder
+journal.window.entities.detail.hero.id.body = hier gibt es noch keine Notizen. blende den Namen aus oder wähle
 
 journal.window.entities.detail.hero.duplicate.title = mögliches Duplikat: { $other_name }
 

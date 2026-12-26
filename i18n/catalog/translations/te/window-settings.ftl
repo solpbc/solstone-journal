@@ -1082,7 +1082,7 @@ journal.window.settings.clues.ripple.moves.up = { $facet_name } మొదటి 
 
 journal.window.settings.clues.ripple.none = ఏ ఫాసెట్‌లోనూ మొదటి { $cap } ఆధారాలు మారవు.
 
-journal.window.settings.clues.ripple.reason.majority = మిగిలిన యాక్టివ్ ఫాసెట్‌లలో ఈ పేరుకు ఉన్న మొత్తం { $remaining_total } నోట్‌లలో { $other_notes } { $other_facet } ఫాసెట్‌లో ఉంటాయి
+journal.window.settings.clues.ripple.reason.majority = మిగిలిన యాక్టివ్ ఫాసెట్‌లలో ఈ పేరుకు ఉన్న మొత్తం { $remaining_total } నోట్‌లలో { $other_facet } ఫాసెట్‌లో ఉండే నోట్‌ల సంఖ్య: { $other_notes }
 
 journal.window.settings.clues.ripple.reason.only.facet = ఈ పేరుకు మిగిలే ఒకే యాక్టివ్ ఫాసెట్ { $other_facet }
 

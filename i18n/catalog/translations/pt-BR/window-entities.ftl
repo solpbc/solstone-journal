@@ -739,7 +739,7 @@ journal.window.entities.curation.facets.subtitle = onde { $entity_name } se enca
 
 journal.window.entities.curation.lifecycle.delete.button = excluir
 
-journal.window.entities.curation.lifecycle.delete.desc = move { $entity_name } e as notas salvas para a lixeira, onde você pode recuperá-las até que sejam apagadas. se o nome aparecer em dias futuros, o seu diário pode detectá-lo de novo. para impedir isso, use ocultar.
+journal.window.entities.curation.lifecycle.delete.desc = move { $entity_name } e as notas salvas para a lixeira, onde você pode recuperar tudo até que seja apagado. se o nome aparecer em dias futuros, o seu diário pode detectá-lo de novo. para impedir isso, use ocultar.
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = ocultar em vez disso
 
@@ -1203,7 +1203,7 @@ journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
         *[other] deixar { $total } entidades fora de { $facet_name }? nada sai do seu diário, e você pode adicioná-las de volta quando quiser.
     }
 
-journal.window.entities.facet.detach.done = fora de { $facet_name }. { $entity_name } continua no seu diário.
+journal.window.entities.facet.detach.done = entidade mantida fora de { $facet_name }. { $entity_name } continua no seu diário.
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
         [one] { $total } entidade mantida fora de { $facet_name }. nada saiu do seu diário.
@@ -1891,7 +1891,7 @@ journal.window.entities.response.detail.entity.data.directory.not.found.in.sourc
 
 journal.window.entities.response.detail.entity.description.update.failed = falha ao atualizar a descrição da entidade
 
-journal.window.entities.response.detail.entity.detach.failed = não foi possível deixar esta entidade fora
+journal.window.entities.response.detail.entity.detach.failed = não foi possível deixar esta entidade de fora
 
 journal.window.entities.response.detail.entity.hidden = entidade oculta
 
@@ -2375,7 +2375,7 @@ journal.window.entities.visible.text.description = descrição
 
 journal.window.entities.visible.text.detach = deixar de fora
 
-journal.window.entities.visible.text.detached = mantida fora
+journal.window.entities.visible.text.detached = mantida de fora
 
 journal.window.entities.visible.text.detected.entities = entidades detectadas
 
@@ -2519,7 +2519,7 @@ journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = esta
 
 journal.window.entities.window.state.text.couldn.t.attach.entity = não foi possível associar a entidade
 
-journal.window.entities.window.state.text.couldn.t.detach.entity = não foi possível deixar esta entidade fora
+journal.window.entities.window.state.text.couldn.t.detach.entity = não foi possível deixar esta entidade de fora
 
 journal.window.entities.window.state.text.couldn.t.hide.entity = não foi possível ocultar a entidade
 

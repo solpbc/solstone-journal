@@ -5987,7 +5987,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6661636574732
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e627574746f6e = elimina
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e64657363 = sposta { $entity_name } e le eventuali note salvate nel cestino, da dove puoi recuperarle finché non vengono cancellate. se il nome ricompare nei prossimi giorni, il tuo diario può rilevarlo di nuovo. per evitarlo, usa invece nascondi.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e64657363 = sposta nel cestino { $entity_name } e le eventuali note salvate; da lì puoi recuperare tutto finché non viene cancellato. se il nome ricompare nei prossimi giorni, il tuo diario può rilevarlo di nuovo. per evitarlo, usa invece "nascondi".
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e686964652e696e7374656164 = nascondi invece
 
@@ -6375,9 +6375,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f746865722e746869732e7761736e2e742e6d6f7665642e7472792e616761696e = questa non è stata spostata. riprova.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f776e2e6d616e792e746869732e6572617365732e656163682e6f6e652e732e6f776e = di ogni entità cancella dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f776e2e6d616e792e746869732e6572617365732e656163682e6f6e652e732e6f776e = di ogni entità vengono cancellati dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f776e2e6d616e792e746869732e6d6f7665732e656163682e6f6e652e732e6f776e = di ogni entità sposta dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e6f776e2e6d616e792e746869732e6d6f7665732e656163682e6f6e652e732e6f776e = di ogni entità vengono spostati dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e656e746974792e64656c6574652e636f70792e7072696e636970616c2e746869732e69732e796f752e736f2e69742e63616e = sei tu, e la tua entità non si può eliminare.
 
@@ -6508,9 +6508,9 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e73657
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e7365742e6e6f6e65 = non è stato possibile tenere fuori nessuna di queste entità da { $facet_name }.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e7365742e70617274 = { $i18nCategory ->
-    [one] tenuta fuori { $done } su { $total } entità da { $facet_name }.
-    [many] tenute fuori { $done } su { $total } entità da { $facet_name }.
-   *[other] tenute fuori { $done } su { $total } entità da { $facet_name }.
+    [one] entità tenuta fuori da { $facet_name }: { $done } su { $total }.
+    [many] entità tenute fuori da { $facet_name }: { $done } su { $total }.
+   *[other] entità tenute fuori da { $facet_name }: { $done } su { $total }.
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e7365742e7374696c6c = { $i18nCategory ->
@@ -6672,28 +6672,28 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e756e646f2e68656c70 = 
 }
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e686964652e756e646f2e7061727469616c = { $i18nCategory ->
-    [one] rimesse { $i18nCategory-restored_quantity ->
-        [one] { $restored }
-        [many] { $restored }
-       *[other] { $restored }
+    [one] { $i18nCategory-restored_quantity ->
+        [one] rimessa { $restored }
+        [many] rimesse { $restored }
+       *[other] rimesse { $restored }
     } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }. 1 non si è potuta rimettere ed è ancora tra le entità nascoste.
-    [many] rimesse { $i18nCategory-restored_quantity ->
-        [one] { $restored }
-        [many] { $restored }
-       *[other] { $restored }
+    [many] { $i18nCategory-restored_quantity ->
+        [one] rimessa { $restored }
+        [many] rimesse { $restored }
+       *[other] rimesse { $restored }
     } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
        *[other] { $total }
     }. { $failed } non si sono potute rimettere; sono ancora tra le entità nascoste.
-   *[other] rimesse { $i18nCategory-restored_quantity ->
-        [one] { $restored }
-        [many] { $restored }
-       *[other] { $restored }
+   *[other] { $i18nCategory-restored_quantity ->
+        [one] rimessa { $restored }
+        [many] rimesse { $restored }
+       *[other] rimesse { $restored }
     } di { $i18nCategory-total_quantity ->
         [one] { $total }
         [many] { $total }
@@ -29772,9 +29772,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f646
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f7265 = cos'altro cambia
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e6d6f72652e626f6479 = { $i18nCategory ->
-    [one] sposta la foto, la sua analisi e l'eventuale posizione. le attività create da questa foto la rimuovono subito, e i resoconti del giorno e della settimana escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionarla. una foto eliminata non torna con la sincronizzazione successiva.
-    [many] sposta ogni foto, la sua analisi e l'eventuale posizione. le attività create da queste foto le rimuovono subito, e i resoconti dei giorni e delle settimane escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionarle. le foto eliminate non tornano con la sincronizzazione successiva.
-   *[other] sposta ogni foto, la sua analisi e l'eventuale posizione. le attività create da queste foto le rimuovono subito, e i resoconti dei giorni e delle settimane escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionarle. le foto eliminate non tornano con la sincronizzazione successiva.
+    [one] nel cestino finiscono la foto, la sua analisi e l'eventuale posizione. la foto viene rimossa subito dalle attività che ne derivano, e i resoconti del giorno e della settimana escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionare la foto. una foto eliminata non torna con le sincronizzazioni successive.
+    [many] ogni foto finisce nel cestino con la sua analisi e l'eventuale posizione. le foto vengono rimosse subito dalle attività che ne derivano, e i resoconti dei giorni e delle settimane escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionare le foto. le foto eliminate non tornano con le sincronizzazioni successive.
+   *[other] ogni foto finisce nel cestino con la sua analisi e l'eventuale posizione. le foto vengono rimosse subito dalle attività che ne derivano, e i resoconti dei giorni e delle settimane escono dalla ricerca. il diario li riscrive poi con ciò che resta, usando il ragionamento che hai scelto. le entità che curi restano, e ciò che il diario ha scritto su di loro può ancora menzionare le foto. le foto eliminate non tornano con le sincronizzazioni successive.
 }
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e74726173682e6d6f64616c2e7469746c65 = { $i18nCategory ->

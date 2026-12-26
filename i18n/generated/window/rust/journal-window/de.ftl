@@ -5522,7 +5522,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e686
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e68696464656e2e6c617374 = zuletzt erkannt { "{day}" }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e68696464656e2e6c656465 = ein ausgeblendeter Name bleibt in deinem Journal und verborgen, so oft er wieder auftaucht. Erkennungen des Namens hier fehlen in der Suche; verbundene Agenten können sie nicht erreichen. dein Journal fügt den Namen dieser Facette nicht hinzu.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e68696464656e2e6c656465 = ein ausgeblendeter Name bleibt in deinem Journal und bleibt ausgeblendet, wie oft er auch wieder auftaucht. Erkennungen des Namens hier fehlen in der Suche; verbundene Agenten können sie nicht erreichen. dein Journal fügt den Namen nicht zu dieser Facette hinzu.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e636f70792e64657465637465642e68696464656e2e73686f77 = Ausgeblendete anzeigen
 
@@ -5802,7 +5802,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6661636574732
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e627574746f6e = löschen
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e64657363 = verschiebt { $entity_name } und etwaige gespeicherte Notizen in den Papierkorb. dort kannst du sie wiederherstellen, bis sie endgültig gelöscht werden. wenn der Name an künftigen Tagen auftaucht, kann dein Journal ihn erneut erkennen. um das zu verhindern, wähle stattdessen ausblenden.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e64657363 = verschiebt { $entity_name } und etwaige gespeicherte Notizen in den Papierkorb. dort kannst du sie wiederherstellen, bis sie endgültig gelöscht werden. wenn der Name an künftigen Tagen auftaucht, kann dein Journal ihn erneut erkennen. um das zu verhindern, wähle stattdessen "ausblenden".
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e686964652e696e7374656164 = stattdessen ausblenden
 
@@ -5814,7 +5814,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c69666563796
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e686964652e627574746f6e = ausblenden
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e686964652e64657363 = entfernt { $entity_name } aus allen Facetten und Hinweisen. gespeicherte Notizen zu { $entity_name } und Erkennungen des Namens in Facetten verlassen die Suche und die verbundenen Agenten. dein Journal bringt den Namen nicht zurück und zeigt ihn in diesen Facetten nicht mehr an. unter Ausgeblendet kannst du { $entity_name } jederzeit wieder einblenden.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e686964652e64657363 = entfernt { $entity_name } aus allen Facetten und Hinweisen. gespeicherte Notizen zu { $entity_name } und Erkennungen des Namens in Facetten verschwinden aus der Suche und sind für verbundene Agenten nicht mehr zugänglich. dein Journal bringt den Namen nicht zurück und zeigt ihn in diesen Facetten nicht mehr an. unter Ausgeblendet kannst du { $entity_name } jederzeit wieder einblenden.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e686964652e7469746c65 = im Journal ausblenden
 
@@ -6051,7 +6051,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e6869646
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e68696464656e2e7469746c65 = { $entity_name } ist ausgeblendet
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e69642e626f6479 = hier gibt es noch keine Notizen. blende den Namen aus, oder
+m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e69642e626f6479 = hier gibt es noch keine Notizen. blende den Namen aus oder wähle
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e64657461696c2e6865726f2e69642e7469746c65 = dieser Name sieht wie eine ID aus
 
@@ -19685,15 +19685,15 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e66696c7465722e706c6
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6d616e792e6e6f6e65 = die Namen bleiben in deinem Journal. dein Journal fügt sie nicht von selbst wieder zu { $facet_name } hinzu. du kannst jeden Namen später auf seiner Entitätsseite wieder hinzufügen.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6d616e792e6e6f746573 = { $i18nCategory ->
-    [one] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die 1 Notiz aus { $facet_name } erscheint weder in { $facet_name } noch in ihren Hinweisen. sie bleibt gespeichert, falls du die Namen später wieder hinzufügst.
-   *[other] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die { $notes } Notizen aus { $facet_name } erscheinen weder in { $facet_name } noch in ihren Hinweisen. sie bleiben gespeichert, falls du die Namen später wieder hinzufügst.
+    [one] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die 1 Notiz aus { $facet_name } zu diesen Namen erscheint weder in { $facet_name } noch in den Hinweisen dieser Facette. die Notiz bleibt gespeichert, falls du die Namen später wieder hinzufügst.
+   *[other] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die { $notes } Notizen aus { $facet_name } zu diesen Namen erscheinen weder in { $facet_name } noch in den Hinweisen dieser Facette. sie bleiben gespeichert, falls du die Namen später wieder hinzufügst.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f6e65 = { $entity_name } bleibt in deinem Journal. dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. du kannst ihn jederzeit auf der Entitätsseite wieder hinzufügen.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f746573 = { $i18nCategory ->
-    [one] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. 1 Notiz aus { $facet_name } zu diesem Namen erscheint weder in { $facet_name } noch in ihren Hinweisen und bleibt gespeichert, falls du den Namen später wieder hinzufügst.
-   *[other] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. { $count } Notizen aus { $facet_name } zu diesem Namen erscheinen weder in { $facet_name } noch in ihren Hinweisen und bleiben gespeichert, falls du den Namen später wieder hinzufügst.
+    [one] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. 1 Notiz aus { $facet_name } zu diesem Namen erscheint weder in { $facet_name } noch in den Hinweisen dieser Facette und bleibt gespeichert, falls du den Namen später wieder hinzufügst.
+   *[other] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. { $count } Notizen aus { $facet_name } zu diesem Namen erscheinen weder in { $facet_name } noch in den Hinweisen dieser Facette und bleiben gespeichert, falls du den Namen später wieder hinzufügst.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e68656164696e672e6d616e79 = { $count } Namen aus { $facet_name } ausschließen?
@@ -19756,7 +19756,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6d6f7
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e6e6f6e65 = die ersten { $cap } Hinweise bleiben in jeder Facette gleich.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6d616a6f72697479 = in { $other_facet } liegen dann { $other_notes } von { $remaining_total } Notizen zu diesem Namen in den verbleibenden aktiven Facetten
+m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6d616a6f72697479 = { $other_facet } hat dann { $other_notes } von { $remaining_total } Notizen zu diesem Namen in den verbleibenden aktiven Facetten
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e726970706c652e726561736f6e2e6f6e6c792e6661636574 = { $other_facet } bleibt als einzige aktive Facette für diesen Namen
 

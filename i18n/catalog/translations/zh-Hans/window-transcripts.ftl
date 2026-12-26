@@ -4906,7 +4906,7 @@ journal.window.transcripts.attachment.sender = 来自 { $sender }
 
 journal.window.health.capture.audio.quiet = 安静
 
-journal.window.speakers.heading.named.here = 此处已标注的人
+journal.window.speakers.heading.named.here = 此处已命名的说话人
 
 journal.window.speakers.line.picked = { $name }，尚未保存
 
@@ -4917,7 +4917,7 @@ journal.window.speakers.line.search.more = { $count_quantity ->
     }
 
 journal.window.speakers.named.line.count = { $count_quantity ->
-        *[other] { $count } 行
+        *[other] { $count } 句
     }
 
 journal.window.transcripts.state.failed.final.audio.part = 这份录下的文件中的部分音频无法转成文字。你的 journal 不会再尝试。

@@ -493,7 +493,7 @@ journal.window.entities.curation.facets.subtitle = మీ జర్నల్‌�
 
 journal.window.entities.curation.lifecycle.delete.button = తొలగించండి
 
-journal.window.entities.curation.lifecycle.delete.desc = { $entity_name }, సేవ్ చేసిన నోట్‌లు ఏవైనా ఉంటే అవీ ట్రాష్‌కు తరలుతాయి. తుడిచివేసే వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. భవిష్యత్తు రోజుల్లో ఆ పేరు మళ్ళీ కనిపిస్తే మీ జర్నల్ దాన్ని తిరిగి గుర్తించగలదు. దాన్ని ఆపడానికి బదులుగా దాచండి వాడండి.
+journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } ఎంటిటీని, సేవ్ చేసిన నోట్‌లు ఏవైనా ఉంటే వాటినీ ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. భవిష్యత్తు రోజుల్లో ఆ పేరు మళ్ళీ కనిపిస్తే మీ జర్నల్ దాన్ని తిరిగి గుర్తించగలదు. దాన్ని ఆపాలంటే, బదులుగా "దాచండి" వాడండి.
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = బదులుగా దాచండి
 
@@ -879,8 +879,8 @@ journal.window.entities.facet.detach.set.done = { $total_quantity ->
 journal.window.entities.facet.detach.set.none = { $facet_name } ఫాసెట్ నుండి వేటినీ మినహాయించలేకపోయింది.
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-        [one] { $facet_name } ఫాసెట్ నుండి మొత్తం { $total } ఎంటిటీలో { $done } మినహాయించబడింది.
-        *[other] { $facet_name } ఫాసెట్ నుండి మొత్తం { $total } ఎంటిటీలలో { $done } మినహాయించబడ్డాయి.
+        [one] { $facet_name } ఫాసెట్ నుండి మొత్తం { $total } ఎంటిటీలో { $done } మినహాయించాం.
+        *[other] { $facet_name } ఫాసెట్ నుండి మొత్తం { $total } ఎంటిటీలలో { $done } మినహాయించాం.
     }
 
 journal.window.entities.facet.detach.set.still =
@@ -1037,8 +1037,8 @@ journal.window.entities.hide.undo.progress = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.records.missing.one.entity = { $records_quantity ->
-        [one] కొన్ని ఫాసెట్‌లు తిరిగి రాకపోవచ్చు: మీ జర్నల్‌లోని ఒక నమోదును చదవలేకపోయింది ({ $paths }).
-        *[other] కొన్ని ఫాసెట్‌లు తిరిగి రాకపోవచ్చు: మీ జర్నల్‌లోని { $records } నమోదులను చదవలేకపోయింది ({ $paths }).
+        [one] కొన్ని ఫాసెట్‌లు తిరిగి వచ్చి ఉండకపోవచ్చు: మీ జర్నల్‌లోని ఒక నమోదును చదవలేకపోయింది ({ $paths }).
+        *[other] కొన్ని ఫాసెట్‌లు తిరిగి వచ్చి ఉండకపోవచ్చు: మీ జర్నల్‌లోని { $records } నమోదులను చదవలేకపోయింది ({ $paths }).
     }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
@@ -2101,7 +2101,7 @@ journal.window.facets.activities.copy.untimed.heading = సమయం లేన�
 
 journal.window.facets.activities.copy.updating = అప్‌డేట్ అవుతోంది…
 
-journal.window.facets.activities.edit.scope.helper = ఇక్కడ రాసినవి రాసినట్టే ఉంటాయి. సేవ్ చేస్తే ఈ రోజు బ్రీఫింగ్ అప్‌డేట్ అవుతుంది. "దాని గురించి మీ వృత్తాంతం" ఇతర ఫాసెట్‌లలో సమయం కలిసే కార్యకలాపాలకూ వర్తిస్తుంది, వాటి వ్రాతలూ అప్‌డేట్ అవుతాయి.
+journal.window.facets.activities.edit.scope.helper = ఇక్కడ రాసినవి రాసినట్టే ఉంటాయి. సేవ్ చేస్తే ఆ రోజు బ్రీఫింగ్ అప్‌డేట్ అవుతుంది. "దాని గురించి మీ వృత్తాంతం" ఇతర ఫాసెట్‌లలో సమయం కలిసే కార్యకలాపాలకూ వర్తిస్తుంది, వాటి వ్రాతలూ అప్‌డేట్ అవుతాయి.
 
 journal.window.facets.activities.edit.scope.helper.body = మీరు ఇక్కడ రాసినవి మీరు రాసినట్టే ఉంటాయి.
 

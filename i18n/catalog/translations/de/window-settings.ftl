@@ -1011,15 +1011,15 @@ journal.window.settings.clues.keepout.body.many.none = die Namen bleiben in dein
 
 journal.window.settings.clues.keepout.body.many.notes =
     { $quantity ->
-        [one] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die 1 Notiz aus { $facet_name } erscheint weder in { $facet_name } noch in ihren Hinweisen. sie bleibt gespeichert, falls du die Namen später wieder hinzufügst.
-       *[other] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die { $notes } Notizen aus { $facet_name } erscheinen weder in { $facet_name } noch in ihren Hinweisen. sie bleiben gespeichert, falls du die Namen später wieder hinzufügst.
+        [one] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die 1 Notiz aus { $facet_name } zu diesen Namen erscheint weder in { $facet_name } noch in den Hinweisen dieser Facette. die Notiz bleibt gespeichert, falls du die Namen später wieder hinzufügst.
+       *[other] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die { $notes } Notizen aus { $facet_name } zu diesen Namen erscheinen weder in { $facet_name } noch in den Hinweisen dieser Facette. sie bleiben gespeichert, falls du die Namen später wieder hinzufügst.
     }
 
 journal.window.settings.clues.keepout.body.one.none = { $entity_name } bleibt in deinem Journal. dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. du kannst ihn jederzeit auf der Entitätsseite wieder hinzufügen.
 
 journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
-        [one] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. 1 Notiz aus { $facet_name } zu diesem Namen erscheint weder in { $facet_name } noch in ihren Hinweisen und bleibt gespeichert, falls du den Namen später wieder hinzufügst.
-        *[other] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. { $count } Notizen aus { $facet_name } zu diesem Namen erscheinen weder in { $facet_name } noch in ihren Hinweisen und bleiben gespeichert, falls du den Namen später wieder hinzufügst.
+        [one] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. 1 Notiz aus { $facet_name } zu diesem Namen erscheint weder in { $facet_name } noch in den Hinweisen dieser Facette und bleibt gespeichert, falls du den Namen später wieder hinzufügst.
+        *[other] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. { $count } Notizen aus { $facet_name } zu diesem Namen erscheinen weder in { $facet_name } noch in den Hinweisen dieser Facette und bleiben gespeichert, falls du den Namen später wieder hinzufügst.
     }
 
 journal.window.settings.clues.keepout.heading.many = { $count } Namen aus { $facet_name } ausschließen?
@@ -1083,7 +1083,7 @@ journal.window.settings.clues.ripple.moves.up = aufgerückt unter die ersten { $
 
 journal.window.settings.clues.ripple.none = die ersten { $cap } Hinweise bleiben in jeder Facette gleich.
 
-journal.window.settings.clues.ripple.reason.majority = in { $other_facet } liegen dann { $other_notes } von { $remaining_total } Notizen zu diesem Namen in den verbleibenden aktiven Facetten
+journal.window.settings.clues.ripple.reason.majority = { $other_facet } hat dann { $other_notes } von { $remaining_total } Notizen zu diesem Namen in den verbleibenden aktiven Facetten
 
 journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } bleibt als einzige aktive Facette für diesen Namen
 

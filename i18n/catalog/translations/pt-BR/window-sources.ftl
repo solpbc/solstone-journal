@@ -3497,7 +3497,7 @@ journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
 
 journal.window.sources.folders.photos.steady.boundary.small.copy = seu diário guarda uma cópia reduzida de cada foto. se você excluir o arquivo original desta pasta, só a cópia reduzida fica.
 
-journal.window.sources.photos.boundary.small.copy = seu diário guarda uma cópia reduzida de cada foto. se você excluir o arquivo original do Fotos, só a cópia reduzida fica.
+journal.window.sources.photos.boundary.small.copy = seu diário guarda uma cópia reduzida de cada foto. se você apagar o arquivo original do Fotos, só a cópia reduzida fica.
 
 journal.window.sources.photos.trash.modal.more = o que mais muda
 

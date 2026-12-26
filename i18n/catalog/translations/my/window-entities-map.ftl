@@ -481,7 +481,7 @@ journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } က�
 
 journal.window.entities.curation.lifecycle.hide.button = ဖျောက်
 
-journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } ကို ကဏ္ဍအားလုံးနှင့် သဲလွန်စများမှ ဖယ်မည်။ { $entity_name } အကြောင်း သိမ်းထားသည့် မှတ်စုများနှင့် ကဏ္ဍများရှိ အမည်တွေ့ရှိချက်များကို ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များတွင် မရတော့ပါ။ ဂျာနယ်က ထိုအမည်ကို ထိုကဏ္ဍများထဲ ပြန်ထည့်မည်၊ ပြမည် မဟုတ်ပါ။ ဖျောက်ထားသည့်စာရင်းတွင် { $entity_name } ကို အချိန်မရွေး ပြန်ပြနိုင်သည်။
+journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } ကို ကဏ္ဍအားလုံးနှင့် သဲလွန်စများမှ ဖယ်မည်။ { $entity_name } အကြောင်း သိမ်းထားသည့် မှတ်စုများနှင့် ကဏ္ဍများရှိ အမည်တွေ့ရှိချက်များကို ရှာဖွေမှုနှင့် ချိတ်ဆက်ထားသည့် အေးဂျင့်များတွင် မရတော့ပါ။ ဂျာနယ်က ထိုအမည်ကို ထိုကဏ္ဍများထဲ ပြန်ထည့်မည်လည်း မဟုတ်၊ ပြမည်လည်း မဟုတ်ပါ။ ဖျောက်ထားသည့်စာရင်းတွင် { $entity_name } ကို အချိန်မရွေး ပြန်ပြနိုင်သည်။
 
 journal.window.entities.curation.lifecycle.hide.title = ဂျာနယ်မှ ဖျောက်
 
@@ -683,7 +683,7 @@ journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.f
 
 journal.window.entities.entity.delete.copy.back.back = နောက်သို့
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = အခြားလုပ်ငန်းတစ်ခုက ဤအရာကို ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = အခြားလုပ်ဆောင်မှုတစ်ခုက ဤအရာကို ယခု ပြောင်းလဲနေသည်။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
 journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = ယခု အခြားလုပ်ဆောင်မှုတစ်ခုက ပြောင်းနေသဖြင့် ဤတစ်ခုကို မရွှေ့ခဲ့ပါ။ တစ်မိနစ်ကြာလျှင် ထပ်စမ်းပါ။
 
@@ -725,7 +725,7 @@ journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own =
 
 journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = တစ်ခုစီ၏ အသေးစိတ်၊ ဗားရှင်းမှတ်တမ်း၊ ကဏ္ဍတိုင်းရှိ နေရာနှင့် မှတ်စုများ၊ ဂျာနယ်တွင် ၎င်းတို့၏ အသံများအကြောင်း သိမ်းထားသမျှ ရှိလျှင် ရွှေ့မည်။
 
-journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ဤအရာသည် သင်ဖြစ်ပြီး သင့်ကိုယ်ပိုင် မှတ်သားထားသည့် အရာကို ဖျက်မရပါ။
+journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ဤသူသည် သင်ဖြစ်ပြီး သင့်ကိုယ်ပိုင် မှတ်သားထားသည့် အရာကို ဖျက်မရပါ။
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = ဤမှတ်သားထားသည့် အရာသည် ယခု ဂျာနယ်မှ ထွက်ပြီး ပြန်လည်ရယူ၍ မရပါ။
 
@@ -1903,7 +1903,7 @@ journal.window.facets.activities.copy.untimed.heading = အချိန် မ�
 
 journal.window.facets.activities.copy.updating = အပ်ဒိတ်လုပ်နေသည်…
 
-journal.window.facets.activities.edit.scope.helper = ဤနေရာတွင် ရေးထားသည်များ ရေးထားသည့်အတိုင်း ဆက်ရှိမည်။ သိမ်းလိုက်လျှင် ယနေ့အတွက် နေ့စဉ်အနှစ်ချုပ်ကို အပ်ဒိတ်လုပ်မည်။ "ကိုယ်တိုင် ပြောပြထားသည့် အကြောင်း" သည် အခြားကဏ္ဍများရှိ အချိန်ထပ်နေသည့် လုပ်ဆောင်ချက်များတွင်လည်း သက်ရောက်ပြီး ၎င်းတို့၏ ရေးသားဖော်ပြချက်များကို ကိုက်ညီစေရန် အပ်ဒိတ်လုပ်မည်။
+journal.window.facets.activities.edit.scope.helper = ဤနေရာတွင် ရေးထားသည်များ ရေးထားသည့်အတိုင်း ဆက်ရှိမည်။ သိမ်းလိုက်လျှင် ဤရက်အတွက် နေ့စဉ်အနှစ်ချုပ်ကို အပ်ဒိတ်လုပ်မည်။ "ကိုယ်တိုင် ပြောပြထားသည့် အကြောင်း" သည် အခြားကဏ္ဍများရှိ အချိန်ထပ်နေသည့် လုပ်ဆောင်ချက်များတွင်လည်း သက်ရောက်ပြီး ၎င်းတို့၏ ရေးသားဖော်ပြချက်များကို ကိုက်ညီစေရန် အပ်ဒိတ်လုပ်မည်။
 
 journal.window.facets.activities.edit.scope.helper.body = ဤနေရာတွင် ရေးထားသည်များ ရေးထားသည့်အတိုင်း ဆက်ရှိမည်။
 

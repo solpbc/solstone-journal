@@ -5987,7 +5987,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6661636574732
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e627574746f6e = excluir
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e64657363 = move { $entity_name } e as notas salvas para a lixeira, onde você pode recuperá-las até que sejam apagadas. se o nome aparecer em dias futuros, o seu diário pode detectá-lo de novo. para impedir isso, use ocultar.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e64657363 = move { $entity_name } e as notas salvas para a lixeira, onde você pode recuperar tudo até que seja apagado. se o nome aparecer em dias futuros, o seu diário pode detectá-lo de novo. para impedir isso, use ocultar.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e6375726174696f6e2e6c6966656379636c652e64656c6574652e686964652e696e7374656164 = ocultar em vez disso
 
@@ -6497,7 +6497,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e636f6
    *[other] deixar { $total } entidades fora de { $facet_name }? nada sai do seu diário, e você pode adicioná-las de volta quando quiser.
 }
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e646f6e65 = fora de { $facet_name }. { $entity_name } continua no seu diário.
+m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e646f6e65 = entidade mantida fora de { $facet_name }. { $entity_name } continua no seu diário.
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e66616365742e6465746163682e7365742e646f6e65 = { $i18nCategory ->
     [one] { $total } entidade mantida fora de { $facet_name }. nada saiu do seu diário.
@@ -7185,7 +7185,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e656e746974792e6465736372697074696f6e2e7570646174652e6661696c6564 = falha ao atualizar a descrição da entidade
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e656e746974792e6465746163682e6661696c6564 = não foi possível deixar esta entidade fora
+m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e656e746974792e6465746163682e6661696c6564 = não foi possível deixar esta entidade de fora
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e726573706f6e73652e64657461696c2e656e746974792e68696464656e = entidade oculta
 
@@ -7669,7 +7669,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e64657
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e646574616368 = deixar de fora
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6465746163686564 = mantida fora
+m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e6465746163686564 = mantida de fora
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e76697369626c652e746578742e64657465637465642e656e746974696573 = entidades detectadas
 
@@ -7813,7 +7813,7 @@ m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e6578706c616e61746
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e6174746163682e656e74697479 = não foi possível associar a entidade
 
-m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e6465746163682e656e74697479 = não foi possível deixar esta entidade fora
+m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e6465746163682e656e74697479 = não foi possível deixar esta entidade de fora
 
 m6a6f75726e616c2e77696e646f772e656e7469746965732e77696e646f772e73746174652e746578742e636f756c646e2e742e686964652e656e74697479 = não foi possível ocultar a entidade
 
@@ -8337,7 +8337,7 @@ m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e756
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e636f70792e7570646174696e67 = atualizando…
 
-m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c706572 = o que você escreve aqui fica como você escreveu. salvar atualiza o resumo deste dia. "seu relato disso" também vale para atividades sobrepostas em outras facetas, e os textos gerados delas são atualizados para corresponder.
+m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c706572 = o que você escreve aqui fica como você escreveu. salvar atualiza o resumo diário deste dia. "seu relato disso" também vale para atividades sobrepostas em outras facetas, e os textos gerados delas são atualizados para corresponder.
 
 m6a6f75726e616c2e77696e646f772e6661636574732e616374697669746965732e656469742e73636f70652e68656c7065722e626f6479 = o que você escreve aqui fica como você escreveu.
 
@@ -15547,7 +15547,7 @@ m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f707
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e73656c656374616c6c2e73656c6563742e616c6c = selecionar tudo
 
-m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7368617265642e6e6f7465 = isto ficou porque o registro do seu diário da entrada de { $time } ({ $day }) está danificado. essa entrada, compartilhada com outra importação, talvez seja a única cópia que restou. exclua essa entrada na visualização lembranças e tente novamente.
+m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7368617265642e6e6f7465 = isto ficou porque o registro do seu diário da entrada ({ $day }, { $time }) está danificado. essa entrada, compartilhada com outra importação, talvez seja a única cópia que restou. exclua essa entrada na visualização lembranças e tente novamente.
 
 m6a6f75726e616c2e77696e646f772e696d706f72742e696d706f72742e64656c6574652e636f70792e7469746c652e636f756c646e2e742e65726173652e74686f7365 = não foi possível apagar esses itens
 
@@ -20880,17 +20880,17 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e66696c7465722e706c6
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6d616e792e6e6f6e65 = eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. você pode adicionar qualquer nome de volta depois pela página da entidade dele.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6d616e792e6e6f746573 = { $i18nCategory ->
-    [one] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } nota de { $facet_name } deles não vai aparecer em { $facet_name } nem nas pistas dela, e continua salva se você adicionar esses nomes de volta depois.
-    [many] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } de notas de { $facet_name } deles não vão aparecer em { $facet_name } nem nas pistas dela, e continuam salvas se você adicionar esses nomes de volta depois.
-   *[other] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } notas de { $facet_name } deles não vão aparecer em { $facet_name } nem nas pistas dela, e continuam salvas se você adicionar esses nomes de volta depois.
+    [one] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } nota de { $facet_name } sobre esses nomes não vai aparecer em { $facet_name } nem nas pistas dessa faceta, e continua salva se você adicionar esses nomes de volta depois.
+    [many] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } de notas de { $facet_name } sobre esses nomes não vão aparecer em { $facet_name } nem nas pistas dessa faceta, e continuam salvas se você adicionar esses nomes de volta depois.
+   *[other] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } notas de { $facet_name } sobre esses nomes não vão aparecer em { $facet_name } nem nas pistas dessa faceta, e continuam salvas se você adicionar esses nomes de volta depois.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f6e65 = { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. você pode adicionar esse nome de volta quando quiser pela página da entidade.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e626f64792e6f6e652e6e6f746573 = { $i18nCategory ->
-    [one] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } nota de { $facet_name } desse nome não vai aparecer em { $facet_name } nem nas pistas dela, e continua salva se você adicionar o nome de volta depois.
-    [many] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } de notas de { $facet_name } desse nome não vão aparecer em { $facet_name } nem nas pistas dela, e continuam salvas se você adicionar o nome de volta depois.
-   *[other] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } notas de { $facet_name } desse nome não vão aparecer em { $facet_name } nem nas pistas dela, e continuam salvas se você adicionar o nome de volta depois.
+    [one] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } nota de { $facet_name } desse nome não vai aparecer em { $facet_name } nem nas pistas dessa faceta, e continua salva se você adicionar o nome de volta depois.
+    [many] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } de notas de { $facet_name } desse nome não vão aparecer em { $facet_name } nem nas pistas dessa faceta, e continuam salvas se você adicionar o nome de volta depois.
+   *[other] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } notas de { $facet_name } desse nome não vão aparecer em { $facet_name } nem nas pistas dessa faceta, e continuam salvas se você adicionar o nome de volta depois.
 }
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e636c7565732e6b6565706f75742e68656164696e672e6d616e79 = deixar { $count } nomes fora de { $facet_name }?
@@ -21447,7 +21447,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c616
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c6162656c732e656e746974792e6174746163682e61747461636865642e616e2e656e74697479 = associou uma entidade
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c6162656c732e656e746974792e6465746163682e64657461636865642e616e2e656e74697479 = deixou uma entidade fora
+m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c6162656c732e656e746974792e6465746163682e64657461636865642e616e2e656e74697479 = deixou uma entidade de fora
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e66616365742e616374696f6e2e6c6162656c732e656e746974792e7570646174652e757064617465642e616e2e656e74697479 = atualizou uma entidade
 
@@ -29397,7 +29397,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e617474656e74696f6e2e726573747269637465642e6e6f646576696365 = o acesso às fotos em um dos seus dispositivos está desativado por uma restrição do dispositivo, por isso nenhuma foto nova chega dele. as fotos que já estão no seu diário continuam lá.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = seu diário guarda uma cópia reduzida de cada foto. se você excluir o arquivo original do Fotos, só a cópia reduzida fica.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e626f756e646172792e736d616c6c2e636f7079 = seu diário guarda uma cópia reduzida de cada foto. se você apagar o arquivo original do Fotos, só a cópia reduzida fica.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6272696e67696e672e68656164696e67 = importando as fotos que você escolheu
 
@@ -31567,7 +31567,7 @@ m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e61637
 
 m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e61637469766974792e686561746d61702e73696e63652e796f75722e6a6f75726e616c2e626567616e = mapa de atividade (desde que o seu diário começou)
 
-m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e617564696f2e616e642e73637265656e2e686f7572732e696e2e796f7572 = horas de áudio e de tela por dia, contando as duas quando se sobrepõem
+m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e617564696f2e616e642e73637265656e2e686f7572732e696e2e796f7572 = horas de áudio e de tela por dia, contando os dois quando se sobrepõem
 
 m6a6f75726e616c2e77696e646f772e73746174732e73656374696f6e2e68656164696e672e666163657473 = facetas
 

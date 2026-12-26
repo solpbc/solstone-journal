@@ -2599,7 +2599,7 @@ journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = est
 
 journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = esta entidad sale de tu diario ahora y no se puede recuperar.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = esta entidad sale de tu diario ahora y se queda en la papelera para borrarse. hasta entonces, puedes recuperar esta entidad.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = esta entidad sale de tu diario ahora y se queda en la papelera hasta que se borre. puedes recuperar esta entidad hasta entonces.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = salen de tu diario ahora y no se pueden recuperar.
 
@@ -2625,11 +2625,11 @@ journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = las transcripciones, los resúmenes y las actividades en otras partes de tu diario siguen donde están y pueden seguir mencionándolas.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = las transcripciones, resúmenes y actividades en otras partes de tu diario no se borran y pueden seguir mencionando este nombre.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = las transcripciones, los resúmenes y las actividades en otras partes de tu diario no se borran y pueden seguir mencionando este nombre.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = las transcripciones, resúmenes y actividades en otras partes de tu diario siguen donde están y pueden seguir mencionando este nombre.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = las transcripciones, los resúmenes y las actividades en otras partes de tu diario siguen donde están y pueden seguir mencionando este nombre.
 
-journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = voz guardada, si hay
+journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = voz guardada, si la hay
 
 journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = voz guardada
 
@@ -5122,11 +5122,11 @@ journal.window.entities.curation.lifecycle.heading = ocultar o eliminar
 
 journal.window.entities.curation.lifecycle.hide.title = ocultar de tu diario
 
-journal.window.entities.curation.lifecycle.hide.desc = quita { $entity_name } de todas las facetas y pistas. las notas guardadas sobre { $entity_name } y las detecciones del nombre en facetas salen de la búsqueda y de los agentes conectados. tu diario no volverá a agregar el nombre ni a mostrarlo en esas facetas. puedes volver a mostrar { $entity_name } cuando quieras, en la sección de ocultas.
+journal.window.entities.curation.lifecycle.hide.desc = quita la entidad { $entity_name } de todas las facetas y pistas. las notas guardadas sobre { $entity_name } y las detecciones del nombre en facetas salen de la búsqueda y los agentes conectados no pueden acceder a ellas. tu diario no volverá a agregar el nombre ni a mostrarlo en esas facetas. puedes volver a mostrar la entidad { $entity_name } cuando quieras, en la sección de ocultas.
 
 journal.window.entities.curation.lifecycle.hide.button = ocultar
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } está oculto. las notas guardadas sobre { $entity_name } y las detecciones del nombre en facetas quedan fuera de la búsqueda, las pistas y los agentes conectados hasta que vuelvas a mostrar { $entity_name }.
+journal.window.entities.curation.lifecycle.hidden.banner = la entidad { $entity_name } está oculta. las notas guardadas sobre { $entity_name } y las detecciones del nombre en facetas quedan fuera de la búsqueda, las pistas y los agentes conectados hasta que vuelvas a mostrar la entidad { $entity_name }.
 
 journal.window.entities.curation.lifecycle.unhide.button = volver a mostrar
 
@@ -5374,7 +5374,7 @@ journal.window.entities.detail.hero.hidden.body = las notas guardadas y las dete
 
 journal.window.entities.detail.hero.id.title = este nombre parece un ID
 
-journal.window.entities.detail.hero.id.body = todavía no hay notas aquí. oculta el nombre, o
+journal.window.entities.detail.hero.id.body = todavía no hay notas aquí. puedes ocultar el nombre o
 
 journal.window.entities.detail.hero.duplicate.title = posible duplicado: { $other_name }
 

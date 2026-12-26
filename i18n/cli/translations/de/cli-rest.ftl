@@ -3152,7 +3152,7 @@ journal.cli.segment.move.held.changed = als das Verschieben begann, ist nach die
 
 journal.cli.segment.move.held.destination = deine Sicherung hält noch Originale, die aus einer Aufnahme unter { $path } ausgelagert wurden; dorthin kann also nichts verschoben werden. nichts wurde geändert. wähle einen anderen Tag oder eine andere Zeit. falls du eine Aufnahme hierher zurückschiebst, hol dir zuerst Hilfe dazu und lass deine Sicherung bis dahin unverändert: schalte sie nicht aus und ändere nicht ihr Ziel.
 
-journal.cli.segment.move.held.source = einige Originale von { $path } wurden in deine Sicherung ausgelagert; das Verschieben dieser Aufnahme würde sie von ihnen abschneiden. nichts wurde geändert. um die Originale dieses Tages zurückzuholen, führe `{ $command } { $day }` aus und verschiebe dann die Aufnahme.
+journal.cli.segment.move.held.source = einige Originale von { $path } wurden in deine Sicherung ausgelagert; das Verschieben würde diese Aufnahme von ihnen abschneiden. nichts wurde geändert. um die Originale dieses Tages zurückzuholen, führe `{ $command } { $day }` aus und verschiebe dann die Aufnahme.
 
 journal.cli.segment.move.held.unknown = ein Teil des Datensatzes darüber, was für { $day } in deiner Sicherung liegt, fehlt oder ist nicht lesbar; dein Journal kann daher nicht feststellen, ob sich diese Aufnahme sicher verschieben lässt. nichts wurde geändert. hol dir dabei Hilfe und lass deine Sicherung bis dahin unverändert: schalte sie nicht aus und ändere nicht ihr Ziel.
 

@@ -9802,7 +9802,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e7665726966792e726573756c74 = { $i18nCat
 
 m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e6b656570732e72756e6e696e67 = il tuo diario continua a essere eseguito dopo che termini la sessione e si avvia con questo computer. per farlo, la configurazione iniziale ha attivato il lingering per il tuo account, quindi anche gli altri servizi in secondo piano restano in esecuzione, inclusa l'app di solstone. per disattivare il lingering: { $command }
 
-m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = il tuo diario si ferma quando esci da questo computer e dopo un riavvio resta fermo finché non accedi. per lasciarlo in esecuzione: { $command }
+m6a6f75726e616c2e636c692e73657475702e61667465722e6c6f676f75742e73746f7073 = il tuo diario si ferma quando termini la sessione su questo computer e dopo un riavvio resta fermo finché non accedi. per lasciarlo in esecuzione: { $command }
 
 m6a6f75726e616c2e636c692e73657475702e636c65616e2e6368616e6765642e647572696e672e73657276696365 = l'installazione è cambiata mentre il suo servizio veniva rimosso
 

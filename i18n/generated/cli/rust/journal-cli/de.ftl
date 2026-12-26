@@ -9397,7 +9397,7 @@ m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e6368616e676564 = al
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e64657374696e6174696f6e = deine Sicherung hält noch Originale, die aus einer Aufnahme unter { $path } ausgelagert wurden; dorthin kann also nichts verschoben werden. nichts wurde geändert. wähle einen anderen Tag oder eine andere Zeit. falls du eine Aufnahme hierher zurückschiebst, hol dir zuerst Hilfe dazu und lass deine Sicherung bis dahin unverändert: schalte sie nicht aus und ändere nicht ihr Ziel.
 
-m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = einige Originale von { $path } wurden in deine Sicherung ausgelagert; das Verschieben dieser Aufnahme würde sie von ihnen abschneiden. nichts wurde geändert. um die Originale dieses Tages zurückzuholen, führe `{ "solstone journal backup offload restore" } { $day }` aus und verschiebe dann die Aufnahme.
+m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e736f75726365 = einige Originale von { $path } wurden in deine Sicherung ausgelagert; das Verschieben würde diese Aufnahme von ihnen abschneiden. nichts wurde geändert. um die Originale dieses Tages zurückzuholen, führe `{ "solstone journal backup offload restore" } { $day }` aus und verschiebe dann die Aufnahme.
 
 m6a6f75726e616c2e636c692e7365676d656e742e6d6f76652e68656c642e756e6b6e6f776e = ein Teil des Datensatzes darüber, was für { $day } in deiner Sicherung liegt, fehlt oder ist nicht lesbar; dein Journal kann daher nicht feststellen, ob sich diese Aufnahme sicher verschieben lässt. nichts wurde geändert. hol dir dabei Hilfe und lass deine Sicherung bis dahin unverändert: schalte sie nicht aus und ändere nicht ihr Ziel.
 

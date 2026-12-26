@@ -5384,7 +5384,7 @@ journal.window.transcripts.attachment.sender = { $sender } నుండి
 
 journal.window.health.capture.audio.quiet = నిశ్శబ్దం
 
-journal.window.speakers.heading.named.here = ఇక్కడ పేరు పెట్టినవారు
+journal.window.speakers.heading.named.here = ఇక్కడ పేర్లు ఉన్నవారు
 
 journal.window.speakers.line.picked = { $name }, ఇంకా సేవ్ కాలేదు
 

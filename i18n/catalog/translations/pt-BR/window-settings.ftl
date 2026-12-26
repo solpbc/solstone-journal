@@ -329,17 +329,17 @@ journal.window.settings.clues.filter.placeholder = filtrar nomes em { $facet_nam
 journal.window.settings.clues.keepout.body.many.none = eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. você pode adicionar qualquer nome de volta depois pela página da entidade dele.
 
 journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
-        [one] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } nota de { $facet_name } deles não vai aparecer em { $facet_name } nem nas pistas dela, e continua salva se você adicionar esses nomes de volta depois.
-        [many] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } de notas de { $facet_name } deles não vão aparecer em { $facet_name } nem nas pistas dela, e continuam salvas se você adicionar esses nomes de volta depois.
-       *[other] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } notas de { $facet_name } deles não vão aparecer em { $facet_name } nem nas pistas dela, e continuam salvas se você adicionar esses nomes de volta depois.
+        [one] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } nota de { $facet_name } sobre esses nomes não vai aparecer em { $facet_name } nem nas pistas dessa faceta, e continua salva se você adicionar esses nomes de volta depois.
+        [many] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } de notas de { $facet_name } sobre esses nomes não vão aparecer em { $facet_name } nem nas pistas dessa faceta, e continuam salvas se você adicionar esses nomes de volta depois.
+       *[other] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } notas de { $facet_name } sobre esses nomes não vão aparecer em { $facet_name } nem nas pistas dessa faceta, e continuam salvas se você adicionar esses nomes de volta depois.
     }
 
 journal.window.settings.clues.keepout.body.one.none = { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. você pode adicionar esse nome de volta quando quiser pela página da entidade.
 
 journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
-        [one] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } nota de { $facet_name } desse nome não vai aparecer em { $facet_name } nem nas pistas dela, e continua salva se você adicionar o nome de volta depois.
-        [many] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } de notas de { $facet_name } desse nome não vão aparecer em { $facet_name } nem nas pistas dela, e continuam salvas se você adicionar o nome de volta depois.
-       *[other] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } notas de { $facet_name } desse nome não vão aparecer em { $facet_name } nem nas pistas dela, e continuam salvas se você adicionar o nome de volta depois.
+        [one] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } nota de { $facet_name } desse nome não vai aparecer em { $facet_name } nem nas pistas dessa faceta, e continua salva se você adicionar o nome de volta depois.
+        [many] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } de notas de { $facet_name } desse nome não vão aparecer em { $facet_name } nem nas pistas dessa faceta, e continuam salvas se você adicionar o nome de volta depois.
+       *[other] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } notas de { $facet_name } desse nome não vão aparecer em { $facet_name } nem nas pistas dessa faceta, e continuam salvas se você adicionar o nome de volta depois.
     }
 
 journal.window.settings.clues.keepout.heading.many = deixar { $count } nomes fora de { $facet_name }?
@@ -886,7 +886,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = associou uma entidade
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = deixou uma entidade fora
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = deixou uma entidade de fora
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = atualizou uma entidade
 

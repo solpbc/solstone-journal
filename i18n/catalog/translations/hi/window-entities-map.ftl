@@ -343,7 +343,7 @@ journal.window.entities.copy.grid.unit.one = नोट
 
 journal.window.entities.copy.grid.unit.other = नोट
 
-journal.window.entities.copy.hide.pane.help = यह इकाई छिपी सूची में जाएगी, जहाँ से इसे फिर दिखा सकते हैं। सहेजे गए नोट और पहलुओं में नाम के मिलने के रिकॉर्ड खोज से हट जाएँगे। जुड़े एजेंट उन तक नहीं पहुँच सकेंगे।
+journal.window.entities.copy.hide.pane.help = यह इकाई छिपी सूची में जाएगी, जहाँ से इसे फिर दिखा सकते हैं। पहलुओं में नाम के मिलने के रिकॉर्ड और सहेजे गए नोट खोज से हट जाएँगे। जुड़े एजेंट उन तक नहीं पहुँच सकेंगे।
 
 journal.window.entities.copy.obs.disclosure = { $slot2 } पलों में से सबसे हाल के { $slot1 } दिख रहे हैं
 
@@ -499,11 +499,11 @@ journal.window.entities.curation.lifecycle.delete.title = ट्रैश मे
 
 journal.window.entities.curation.lifecycle.heading = छिपाएँ या मिटाएँ
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } छिपा है। { $entity_name } के बारे में सहेजे गए नोट और पहलुओं में इस नाम के मिलने के रिकॉर्ड, { $entity_name } को फिर दिखाने तक खोज, संकेतों और जुड़े एजेंटों से बाहर रहेंगे।
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } को छिपाया गया है। पहलुओं में इस नाम के मिलने के रिकॉर्ड और { $entity_name } के बारे में सहेजे गए नोट, { $entity_name } को फिर दिखाने तक खोज, संकेतों और जुड़े एजेंटों से बाहर रहेंगे।
 
 journal.window.entities.curation.lifecycle.hide.button = छिपाएँ
 
-journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } सभी पहलुओं और संकेतों से हट जाएगा। { $entity_name } के बारे में सहेजे गए नोट और पहलुओं में इस नाम के मिलने के रिकॉर्ड खोज से हट जाएँगे और जुड़े एजेंटों को नहीं मिलेंगे। आपका जर्नल इस नाम को उन पहलुओं में फिर नहीं लाएगा या दिखाएगा। छिपी सूची से { $entity_name } को कभी भी फिर दिखा सकते हैं।
+journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } को सभी पहलुओं और संकेतों से हटाया जाएगा। पहलुओं में इस नाम के मिलने के रिकॉर्ड और { $entity_name } के बारे में सहेजे गए नोट खोज से हट जाएँगे और जुड़े एजेंटों को नहीं मिलेंगे। आपका जर्नल इस नाम को उन पहलुओं में फिर नहीं लाएगा या दिखाएगा। छिपी सूची से { $entity_name } को कभी भी फिर दिखा सकते हैं।
 
 journal.window.entities.curation.lifecycle.hide.title = अपने जर्नल से छिपाएँ
 
@@ -878,8 +878,8 @@ journal.window.entities.facet.detach.set.done = { $total_quantity ->
 journal.window.entities.facet.detach.set.none = उनमें से किसी को भी { $facet_name } से बाहर नहीं रखा जा सका।
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-        [one] { $facet_name } से कुल { $total } पहचानी गई इकाई में से { $done } बाहर रखी गई।
-        *[other] { $facet_name } से कुल { $total } पहचानी गई इकाइयों में से { $done } बाहर रखी गईं।
+        [one] कुल { $total } पहचानी गई इकाई में से { $done } को { $facet_name } से बाहर रखा गया।
+        *[other] कुल { $total } पहचानी गई इकाइयों में से { $done } को { $facet_name } से बाहर रखा गया।
     }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
@@ -938,7 +938,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
     *[other] { $existing } पहले से छिपी हुई थीं या हट चुकी थीं।
     }
 
-journal.window.entities.hide.detail.action.help = { $action_start }छिपाएँ{ $action_end } { $description_start }इस पहचानी गई इकाई को छिपी सूची में भेजता है, जहाँ से इसे फिर दिखा सकते हैं। सहेजे गए नोट और पहलुओं में इस नाम के मिलने के रिकॉर्ड खोज से हट जाते हैं। जुड़े एजेंट उन तक नहीं पहुँच सकते।{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }छिपाएँ{ $action_end } { $description_start }इस पहचानी गई इकाई को छिपी सूची में भेजता है, जहाँ से इसे फिर दिखा सकते हैं। पहलुओं में इस नाम के मिलने के रिकॉर्ड और सहेजे गए नोट खोज से हट जाते हैं। जुड़े एजेंट उन तक नहीं पहुँच सकते।{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
     [one] { $hidden } पहचानी गई इकाई छिपाई गई।
@@ -4842,7 +4842,7 @@ journal.window.entities.detail.hero.clue.badge = पहलू का संक�
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } छिपा हुआ है
 
-journal.window.entities.detail.hero.hidden.body = सहेजे गए नोट और पहलुओं में इस नाम के मिलने के रिकॉर्ड खोज से बाहर रहते हैं, और जुड़े एजेंट उन तक नहीं पहुँच सकते। फिर दिखाने पर ये वापस आ जाते हैं।
+journal.window.entities.detail.hero.hidden.body = पहलुओं में इस नाम के मिलने के रिकॉर्ड और सहेजे गए नोट खोज से बाहर रहते हैं, और जुड़े एजेंट उन तक नहीं पहुँच सकते। फिर दिखाने पर ये वापस आ जाते हैं।
 
 journal.window.entities.detail.hero.id.title = यह नाम किसी ID जैसा लगता है
 

@@ -444,7 +444,7 @@ journal.window.settings.clues.ripple.moves.up = { $facet_name } के पहल
 
 journal.window.settings.clues.ripple.none = किसी पहलू के पहले { $cap } संकेत नहीं बदलते।
 
-journal.window.settings.clues.ripple.reason.majority = बाकी सक्रिय पहलुओं में इस नाम के { $remaining_total } नोटों में से { $other_notes } नोट { $other_facet } में होंगे
+journal.window.settings.clues.ripple.reason.majority = बाकी सक्रिय पहलुओं में इस नाम के { $remaining_total } नोटों में से { $other_facet } में होने वाले नोट: { $other_notes }
 
 journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } इस नाम का एकमात्र बचा सक्रिय पहलू होगा
 

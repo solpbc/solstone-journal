@@ -710,9 +710,9 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = questa non è stata spostata. riprova.
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = di ogni entità cancella dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = di ogni entità vengono cancellati dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = di ogni entità sposta dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = di ogni entità vengono spostati dettagli, cronologia delle versioni, posto e note in ciascuna faccetta e ciò che il tuo diario conserva sulla sua voce, se presente.
 
 journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = sei tu, e la tua entità non si può eliminare.
 
@@ -937,28 +937,28 @@ journal.window.entities.hide.undo.help = { $hidden_quantity ->
     }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
-        [one] rimesse { $restored_quantity ->
-        [one] { $restored }
-        [many] { $restored }
-        *[other] { $restored }
+        [one] { $restored_quantity ->
+        [one] rimessa { $restored }
+        [many] rimesse { $restored }
+        *[other] rimesse { $restored }
     } di { $total_quantity ->
         [one] { $total }
         [many] { $total }
         *[other] { $total }
     }. 1 non si è potuta rimettere ed è ancora tra le entità nascoste.
-        [many] rimesse { $restored_quantity ->
-        [one] { $restored }
-        [many] { $restored }
-        *[other] { $restored }
+        [many] { $restored_quantity ->
+        [one] rimessa { $restored }
+        [many] rimesse { $restored }
+        *[other] rimesse { $restored }
     } di { $total_quantity ->
         [one] { $total }
         [many] { $total }
         *[other] { $total }
     }. { $failed } non si sono potute rimettere; sono ancora tra le entità nascoste.
-        *[other] rimesse { $restored_quantity ->
-        [one] { $restored }
-        [many] { $restored }
-        *[other] { $restored }
+        *[other] { $restored_quantity ->
+        [one] rimessa { $restored }
+        [many] rimesse { $restored }
+        *[other] rimesse { $restored }
     } di { $total_quantity ->
         [one] { $total }
         [many] { $total }
@@ -4138,9 +4138,9 @@ journal.window.entities.facet.detach.set.done = { $total_quantity ->
 journal.window.entities.facet.detach.set.none = non è stato possibile tenere fuori nessuna di queste entità da { $facet_name }.
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-        [one] tenuta fuori { $done } su { $total } entità da { $facet_name }.
-        [many] tenute fuori { $done } su { $total } entità da { $facet_name }.
-        *[other] tenute fuori { $done } su { $total } entità da { $facet_name }.
+        [one] entità tenuta fuori da { $facet_name }: { $done } su { $total }.
+        [many] entità tenute fuori da { $facet_name }: { $done } su { $total }.
+        *[other] entità tenute fuori da { $facet_name }: { $done } su { $total }.
     }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
@@ -5021,7 +5021,7 @@ journal.window.entities.curation.lifecycle.unhide.button = mostra di nuovo
 
 journal.window.entities.curation.lifecycle.delete.title = elimina nel cestino
 
-journal.window.entities.curation.lifecycle.delete.desc = sposta { $entity_name } e le eventuali note salvate nel cestino, da dove puoi recuperarle finché non vengono cancellate. se il nome ricompare nei prossimi giorni, il tuo diario può rilevarlo di nuovo. per evitarlo, usa invece nascondi.
+journal.window.entities.curation.lifecycle.delete.desc = sposta nel cestino { $entity_name } e le eventuali note salvate; da lì puoi recuperare tutto finché non viene cancellato. se il nome ricompare nei prossimi giorni, il tuo diario può rilevarlo di nuovo. per evitarlo, usa invece "nascondi".
 
 journal.window.entities.curation.lifecycle.delete.button = elimina
 

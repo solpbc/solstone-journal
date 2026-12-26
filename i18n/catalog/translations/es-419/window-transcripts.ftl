@@ -5986,7 +5986,7 @@ journal.window.health.capture.audio.quiet = en silencio
 
 journal.window.speakers.heading.named.here = personas nombradas aquí
 
-journal.window.speakers.line.picked = { $name }, todavía no se guarda
+journal.window.speakers.line.picked = { $name }, todavía sin guardar
 
 journal.window.speakers.line.search.hint = escribe un nombre para buscar a otra persona
 

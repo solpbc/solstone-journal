@@ -1747,7 +1747,7 @@ journal.window.stats.section.heading.activities = atividades
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = mapa de atividade (desde que o seu diário começou)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = horas de áudio e de tela por dia, contando as duas quando se sobrepõem
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = horas de áudio e de tela por dia, contando os dois quando se sobrepõem
 
 journal.window.stats.section.heading.facets = facetas
 

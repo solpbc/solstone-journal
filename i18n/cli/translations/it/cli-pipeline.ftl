@@ -4023,7 +4023,7 @@ journal.cli.importer.whatsapp.zone = questo file non ha un fuso orario. il tuo d
 
 journal.cli.setup.after.logout.keeps.running = il tuo diario continua a essere eseguito dopo che termini la sessione e si avvia con questo computer. per farlo, la configurazione iniziale ha attivato il lingering per il tuo account, quindi anche gli altri servizi in secondo piano restano in esecuzione, inclusa l'app di solstone. per disattivare il lingering: { $command }
 
-journal.cli.setup.after.logout.stops = il tuo diario si ferma quando esci da questo computer e dopo un riavvio resta fermo finché non accedi. per lasciarlo in esecuzione: { $command }
+journal.cli.setup.after.logout.stops = il tuo diario si ferma quando termini la sessione su questo computer e dopo un riavvio resta fermo finché non accedi. per lasciarlo in esecuzione: { $command }
 
 journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
         [one] conservato { $count } file di output che questa esecuzione non creerebbe di nuovo
