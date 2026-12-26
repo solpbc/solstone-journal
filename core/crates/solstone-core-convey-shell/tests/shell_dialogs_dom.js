@@ -2433,13 +2433,26 @@ async function main() {
       ['scrolled away, behind the foot', -30, [], 'link'],
       ['touched, which gives it no focus', 0, [], 'sheet'],
       ['the same link on the page', 0, [], 'page'],
+      ['a link in a glance', 0, ['notice'], 'glance'],
       // A dialog of any other kind scrolls to the notice at its end.
       ['with room, in a dialog', 57, ['notice'], 'dialog']
     ]) {
       const p = glancePage();
-      const { sheet, link } = sheetOver(p);
+      const { sheet, link: inSheet } = sheetOver(p);
+      let link = inSheet;
       if (where !== 'dialog') sheet.setAttribute('data-notice-end', '');
-      if (where === 'sheet') sheet.focus();
+      if (where === 'sheet') {
+        sheet.focus();
+        p.doc.dispatch(link, { type: 'click', bubbles: true, detail: 1 });
+        assert.ok(p.doc.activeElement === sheet, 'control: pressed, and focus stays on the sheet');
+      }
+      if (where === 'glance') {
+        sheet.remove();
+        p.win.ConveyModalLayer.reconcile();
+        p.glance({ full: { label: 'open it', href: '/app/entities/#mia' } });
+        link = p.part('full');
+        link.focus();
+      }
       if (where === 'page') {
         p.el('main-content').append(link);
         sheet.remove();
@@ -2449,7 +2462,7 @@ async function main() {
       const over = () => p.doc.querySelector('.move-notice');
       const foot = () => 600 - (over() ? (over().querySelector('button') ? 57 : 13) : 0);
       const scrolled = [];
-      const bottom = () => 600 - room - scrolled.reduce((sum, by) => sum + by, 0);
+      const bottom = () => 600 - room - scrolled.reduce((sum, by) => sum + (Number(by) || 0), 0);
       link.getClientRects = () => lines.map((right, at) => {
         const top = bottom() - 20 * (lines.length - at);
         return { left: 0, right, top, bottom: top + 20 };
