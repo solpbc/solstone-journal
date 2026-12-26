@@ -3353,7 +3353,7 @@ journal.window.transcripts.transaction.waiting = jurnal Anda belum meringkas tra
 
 journal.window.transcripts.trash.copy.back.back = kembali
 
-journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = ini sudah sedang dipindahkan atau dihapus permanen. muat ulang satu menit lagi untuk memeriksa.
+journal.window.transcripts.trash.copy.busy.this.is.already.being.moved.or = ini sedang dipindahkan atau dihapus permanen. muat ulang satu menit lagi untuk memeriksa.
 
 journal.window.transcripts.trash.copy.cancel.cancel = batal
 

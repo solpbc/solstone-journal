@@ -34,7 +34,7 @@ journal.setup.restore.older = tampilkan cadangan yang lebih lama
 
 journal.setup.restore.reason.configuration.unconfirmed = jurnal Anda sudah dipulihkan, tetapi pengaturan pencadangannya tidak dapat dipastikan. buka jurnal Anda dan periksa apakah cadangan terenkripsi aktif.
 
-journal.setup.restore.reason.integrity.failed = cadangan tidak lolos pemeriksaan integritas dan mungkin rusak, jadi jurnal Anda tidak siap digunakan. mulai jurnal baru sebagai gantinya, atau dapatkan bantuan di { $support }.
+journal.setup.restore.reason.integrity.failed = cadangan tidak lolos pemeriksaan integritas dan mungkin rusak, jadi jurnal Anda tidak siap digunakan. mulai jurnal baru sebagai gantinya, atau minta bantuan di { $support }.
 
 journal.setup.restore.reason.integrity.unverified = jurnal Anda sudah disalin, tetapi pemeriksaan setelahnya tidak dapat memastikan cadangan utuh, jadi jurnal Anda belum siap digunakan. coba lagi atau mulai jurnal baru sebagai gantinya.
 

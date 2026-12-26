@@ -1152,6 +1152,10 @@ journal.window.facets.curation.ambiguity.same.person = apakah "{ $ambiguous_name
 
 journal.window.facets.curation.ambiguity.unticked = jika Anda mencentang sebagian, sisanya tetap di sini untuk nanti.
 
+journal.window.facets.curation.ambiguity.waiting = { $waiting_quantity ->
+       *[other] nama-nama ini yang paling cocok. { $waiting } lagi menyusul.
+    }
+
 journal.window.facets.curation.ambiguity.which.names = mana saja dari nama-nama ini yang merupakan { $candidate_name }?
 
 journal.window.facets.curation.ambiguity.which.ticked = mana yang cocok dengan nama yang Anda centang?
@@ -1740,6 +1744,8 @@ journal.window.facets.experiences.detail.placeholder = pilih pengalaman untuk me
 
 journal.window.facets.experiences.edit.helper = kolom yang Anda edit tetap sesuai tulisan Anda selama aktivitasnya tetap berada dalam pengalaman ini.
 
+journal.window.facets.experiences.edit.save.changed = pengalaman ini berubah saat Anda mengeditnya, jadi perubahan Anda tidak disimpan. yang Anda tulis masih ada di sini. salin apa pun yang ingin Anda pertahankan, lalu batalkan dan edit lagi.
+
 journal.window.facets.experiences.edit.save.error = tidak dapat menyimpan perubahan Anda. tidak ada yang berubah.
 
 journal.window.facets.experiences.empty.all.body = jurnal Anda mengelompokkan momen berkesan setelah hari berakhir, atau Anda dapat mengelompokkan sendiri aktivitas apa pun menjadi sebuah pengalaman.
@@ -2226,6 +2232,14 @@ journal.window.facets.experiences.review.activities = { $quantity ->
     *[other] { $count } aktivitas
 }
 
+journal.window.facets.experiences.review.headings = { $quantity ->
+       *[other] { $count } judul aktivitas
+    }
+
+journal.window.facets.experiences.review.summary = ringkasan baru
+
+journal.window.facets.experiences.review.title = judul baru
+
 journal.window.facets.experiences.scope.activities = { $quantity ->
     *[other] { $count } judul aktivitas beserta waktunya
 }
@@ -2269,6 +2283,8 @@ journal.window.facets.experiences.shared.state.ok = terkini
 journal.window.facets.experiences.shared.state.review = menunggu tinjauan Anda
 
 journal.window.facets.experiences.shared.state.review.body = jurnal Anda menambahkan { $parts } ke pengalaman ini. tidak ada yang dikirim ke { $name } sampai Anda meninjaunya.
+
+journal.window.facets.experiences.shared.state.review.sent = versi jurnal Anda yang lebih lama mungkin sudah mengirim sebagian dari ini ke { $name }.
 
 journal.window.facets.experiences.shared.state.signin = masuk lagi
 
@@ -2362,7 +2378,11 @@ journal.window.facets.experiences.sheet.preview.record = lihat itemnya sendiri
 
 journal.window.facets.experiences.sheet.review.heading = baru sejak Anda berbagi
 
+journal.window.facets.experiences.sheet.review.headings = judul aktivitas dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit judul aktivitas itu. agar judulnya tidak dikirim, jangan sertakan aktivitas itu.
+
 journal.window.facets.experiences.sheet.review.help = jurnal Anda menambahkan ini. centang apa yang perlu dikirim ke { $name }. apa pun yang tidak Anda centang tetap tidak disertakan.
+
+journal.window.facets.experiences.sheet.review.words = kata-kata ini dikirim ke { $name } saat Anda menyimpan. untuk mengubahnya terlebih dahulu, edit pengalaman ini.
 
 journal.window.facets.experiences.sheet.scope = dikirim ke { $name }: judul, ringkasan, dan kapan terjadinya, ditambah { $parts }.
 

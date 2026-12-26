@@ -20,7 +20,7 @@ journal.cli.client.erase.backups.resume = Item akan dikeluarkan dari cadangan An
 
 journal.cli.client.erase.backups.unavailable.here = Kesalahan: jurnal Anda tidak dapat menghapus item dari cadangan Anda. Sertakan { $skip_backups } untuk menghapus permanen hanya dari jurnal Anda.
 
-journal.cli.client.erase.backups.unchecked = Kesalahan: jurnal Anda baru saja tidak dapat memeriksa cadangan Anda. Coba lagi, atau berikan { $skip_backups } untuk menghapus permanen tanpa mengeluarkannya dari cadangan Anda.
+journal.cli.client.erase.backups.unchecked = Kesalahan: jurnal Anda tidak dapat memeriksa cadangan Anda saat ini. Coba lagi, atau berikan { $skip_backups } untuk menghapus permanen tanpa mengeluarkannya dari cadangan Anda.
 
 journal.cli.client.error.detail = Kesalahan: { $detail }
 
@@ -212,13 +212,13 @@ journal.cli.client.transport.timeout = { $method } { $path } melebihi batas wakt
 
 journal.cli.client.transport.timeout.open = { $method } { $path } melebihi batas waktu { $service } lokal (connect={ $connect }s, read=none, total=none)
 
-journal.cli.client.trash.moved = '{ $name }' dipindahkan ke Tong Sampah.
+journal.cli.client.trash.moved = '{ $name }' dipindahkan ke tong sampah.
 
-journal.cli.client.trash.moved.day = '{ $name }' dipindahkan ke Tong Sampah. Item ini akan dihapus permanen { $day } kecuali dipulihkan.
+journal.cli.client.trash.moved.day = '{ $name }' dipindahkan ke tong sampah. Item ini akan dihapus permanen { $day } kecuali dipulihkan.
 
-journal.cli.client.trash.moved.failed = '{ $name }' dipindahkan ke Tong Sampah. Item ini tidak dapat dihapus permanen sekarang.
+journal.cli.client.trash.moved.failed = '{ $name }' dipindahkan ke tong sampah. Item ini tidak dapat dihapus permanen sekarang.
 
-journal.cli.client.trash.moved.failed.day = '{ $name }' dipindahkan ke Tong Sampah. Item ini tidak dapat dihapus permanen sekarang. Item ini akan dihapus permanen { $day } kecuali dipulihkan.
+journal.cli.client.trash.moved.failed.day = '{ $name }' dipindahkan ke tong sampah. Item ini tidak dapat dihapus permanen sekarang. Item ini akan dihapus permanen { $day } kecuali dipulihkan.
 
 journal.cli.grab.alternatives.days = Hari yang tersedia (5 terdekat):
 
@@ -279,6 +279,7 @@ journal.cli.grab.error.save.image = gagal menyimpan gambar: { $error }
 journal.cli.grab.error.screen.not.found = layar { $screen } tidak ditemukan di { $day }/{ $stream }/{ $segment }
 
 journal.cli.grab.error.segment.not.found = segmen { $segment } tidak ditemukan di { $day }/{ $stream }
+
 journal.cli.grab.error.segment.two.folders = segmen { $segment } memiliki dua folder di { $day }, dan keduanya berisi layar. grab tidak dapat mengetahui mana yang Anda inginkan, jadi buka salah satunya secara langsung:
 
 journal.cli.grab.error.stream.not.found = aliran { $stream } tidak ditemukan di { $day }
@@ -365,7 +366,7 @@ journal.cli.grab.missing.reason.owner = Anda menghapus video asli
 
 journal.cli.grab.missing.reason.policy = Anda menghapus video asli setelah ditandai oleh pengaturan retensi Anda
 
-journal.cli.grab.missing.reason.trash = video asli ada di Tong Sampah; Anda dapat memulihkannya di Pengaturan
+journal.cli.grab.missing.reason.trash = video asli ada di tong sampah; Anda dapat memulihkannya di Pengaturan
 
 journal.cli.grab.missing.reason.unknown = video asli tidak lagi berada di jurnal Anda
 
@@ -383,7 +384,7 @@ journal.cli.grab.status.missing.owner = dianalisis; Anda menghapus video asli
 
 journal.cli.grab.status.missing.policy = dianalisis; Anda menghapus video asli setelah ditandai oleh pengaturan retensi Anda
 
-journal.cli.grab.status.missing.trash = dianalisis; video asli ada di Tong Sampah
+journal.cli.grab.status.missing.trash = dianalisis; video asli ada di tong sampah
 
 journal.cli.grab.status.missing.unknown = dianalisis; video asli tidak lagi berada di jurnal Anda
 
@@ -1387,9 +1388,9 @@ journal.cli.journal.facet.doctor.history.unrecorded = Nama faset yang ditunjukka
 
 journal.cli.journal.facet.doctor.leftovers.failed = sisa file penggabungan tidak dapat dibaca: { $error }
 
-journal.cli.journal.facet.doctor.leftovers.kept = Folder sisa dari penggabungan faset yang mungkin menyimpan satu-satunya salinan beberapa file. Jangan hapus folder tersebut; jalankan dengan { $fix_flag } untuk memindahkannya ke Tong Sampah: { $folders }
+journal.cli.journal.facet.doctor.leftovers.kept = Folder sisa dari penggabungan faset yang mungkin menyimpan satu-satunya salinan beberapa file. Jangan hapus folder tersebut; jalankan dengan { $fix_flag } untuk memindahkannya ke tong sampah: { $folders }
 
-journal.cli.journal.facet.doctor.leftovers.moved = Folder sisa dari penggabungan faset dipindahkan ke Tong Sampah apa adanya: { $folders }
+journal.cli.journal.facet.doctor.leftovers.moved = Folder sisa dari penggabungan faset dipindahkan ke tong sampah apa adanya: { $folders }
 
 journal.cli.journal.facet.doctor.leftovers.safe = Folder sisa dari penggabungan faset yang terputus, aman dihapus setelah tidak ada penggabungan yang berjalan: { $folders }
 
@@ -1565,7 +1566,7 @@ journal.cli.journal.facet.log.action.queue = pembaruan pencarian log tindakan ti
 
 journal.cli.journal.facet.log.detections.queue = deteksi faset tidak dimasukkan ke antrean pencarian facet={ $facet } cause={ $error }
 
-journal.cli.journal.facet.log.trash.unfinished = item Tong Sampah { $id }: dipindahkan, penyelesaiannya menyusul: { $error }
+journal.cli.journal.facet.log.trash.unfinished = item tong sampah { $id }: dipindahkan, penyelesaiannya menyusul: { $error }
 
 journal.cli.journal.facet.merge.argument.confirm = penggabungan bersifat permanen dan tidak dapat diurungkan; tinjau dengan { $dry_run_flag }, lalu jalankan lagi dengan { $yes_flag }
 
@@ -1579,9 +1580,9 @@ journal.cli.journal.facet.merge.argument.source = { $source_argument } wajib dii
 
 journal.cli.journal.facet.merge.cleanup.failed = penggabungan selesai, tetapi folder sisanya tidak dapat dihapus: { $error }; jalankan '{ $repair_command }' untuk merapikannya
 
-journal.cli.journal.facet.merge.collisions.kept = Kedua faset memiliki file ini. '{ $destination }' mempertahankan salinannya sendiri; salinan di '{ $source }' dipertahankan, dan '{ $repair_command }' memindahkannya ke Tong Sampah:
+journal.cli.journal.facet.merge.collisions.kept = Kedua faset memiliki file ini. '{ $destination }' mempertahankan salinannya sendiri; salinan di '{ $source }' dipertahankan, dan '{ $repair_command }' memindahkannya ke tong sampah:
 
-journal.cli.journal.facet.merge.collisions.trashed = Kedua faset memiliki file ini. '{ $destination }' mempertahankan salinannya sendiri; salinan di '{ $source }' ada di Tong Sampah:
+journal.cli.journal.facet.merge.collisions.trashed = Kedua faset memiliki file ini. '{ $destination }' mempertahankan salinannya sendiri; salinan di '{ $source }' ada di tong sampah:
 
 journal.cli.journal.facet.merge.complete = '{ $source }' digabungkan ke '{ $destination }'. Pembangunan ulang indeks selesai.
 
@@ -1605,7 +1606,7 @@ journal.cli.journal.facet.merge.preview.entities = { $count ->
 
 journal.cli.journal.facet.merge.preview.fields = Kolom entitas tempat '{ $destination }' akan mempertahankan nilainya sendiri yang berbeda:
 
-journal.cli.journal.facet.merge.preview.files = File yang dimiliki kedua faset dan tidak dapat digabungkan. '{ $destination }' akan mempertahankan salinannya sendiri, dan salinan di '{ $source }' akan dipindahkan ke Tong Sampah:
+journal.cli.journal.facet.merge.preview.files = File yang dimiliki kedua faset dan tidak dapat digabungkan. '{ $destination }' akan mempertahankan salinannya sendiri, dan salinan di '{ $source }' akan dipindahkan ke tong sampah:
 
 journal.cli.journal.facet.merge.preview.heading = Simulasi, tidak ada yang diubah. Menggabungkan '{ $source }' ke '{ $destination }' akan menghilangkan:
 
@@ -1629,7 +1630,7 @@ journal.cli.journal.facet.merge.source.only = '{ $source }' adalah satu-satunya 
 
 journal.cli.journal.facet.merge.source.retired = '{ $source }' adalah nama faset nonaktif
 
-journal.cli.journal.facet.merge.trash.failed = penggabungan selesai, tetapi file yang digantikannya tidak dapat dipindahkan ke Tong Sampah: { $error }; file tersebut dipertahankan, dan '{ $repair_command }' memindahkannya ke sana
+journal.cli.journal.facet.merge.trash.failed = penggabungan selesai, tetapi file yang digantikannya tidak dapat dipindahkan ke tong sampah: { $error }; file tersebut dipertahankan, dan '{ $repair_command }' memindahkannya ke sana
 
 journal.cli.journal.facet.name.encoding = nama faset bukan { $encoding }
 
@@ -1719,7 +1720,7 @@ journal.cli.journal.facet.trash.absent = item itu sudah tidak ada lagi di tong s
 
 journal.cli.journal.facet.trash.busy = item itu sedang dipulihkan atau dihapus permanen
 
-journal.cli.journal.facet.trash.io = Tong Sampah Anda tidak dapat diubah: { $error }
+journal.cli.journal.facet.trash.io = tong sampah Anda tidak dapat diubah: { $error }
 
 journal.cli.journal.facet.trash.missing = { $item } tersebut tidak ada di jurnal Anda
 
@@ -2069,7 +2070,7 @@ journal.cli.journal.indexer.hidden.trash = tidak dapat menentukan apa yang sedan
 
 journal.cli.journal.indexer.hidden.week = tidak dapat menentukan apa yang tidak disertakan dari halaman minggu ini: { $path } tidak dapat dibaca
 
-journal.cli.journal.indexer.hidden.weeks = tidak dapat menentukan apa yang tidak disertakan dari halaman minggu: { $path } tidak dapat dibaca
+journal.cli.journal.indexer.hidden.weeks = tidak dapat menentukan apa yang tidak disertakan dari halaman mingguan: { $path } tidak dapat dibaca
 
 journal.cli.journal.indexer.merge.commit = indeks sudah benar dan hanya belum digabung: tidak dapat meng-commit penggabungan { $fts }: { $error }
 
@@ -2175,7 +2176,7 @@ journal.cli.journal.indexer.rel.empty = { $rel } tidak boleh kosong
 
 journal.cli.journal.indexer.rel.invalidcomponent = { $rel } tidak boleh berisi komponen kosong, { $current_component }, atau { $parent_component }
 
-journal.cli.journal.indexer.rel.trash = { $rel } tidak boleh menunjuk ke Tong Sampah
+journal.cli.journal.indexer.rel.trash = { $rel } tidak boleh menunjuk ke tong sampah
 
 journal.cli.journal.indexer.scan.calendar.invites = undangan kalender belum dikaitkan: { $error }
 

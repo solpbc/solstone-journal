@@ -1615,7 +1615,7 @@ journal.cli.importer.facebook.span = tanggal di ekspor ini: { $value }
 
 journal.cli.importer.facebook.story = cerita Facebook
 
-journal.cli.importer.facebook.trash = postingan di Tong Sampah Facebook Anda, tidak disertakan: { $value }
+journal.cli.importer.facebook.trash = postingan di tong sampah Facebook Anda, tidak disertakan: { $value }
 
 journal.cli.importer.facebook.twoyou = obrolan tidak disertakan karena dua orang di dalamnya memiliki nama Anda: { $value }
 
@@ -1815,7 +1815,7 @@ journal.cli.importer.keep.separate = tambahkan sebagai catatan terpisah
 
 journal.cli.importer.keep.stale = impor Anda telah berubah. tinjau ulang sebelum memulai.
 
-journal.cli.importer.keep.trash = sertakan catatan dari Tong Sampah
+journal.cli.importer.keep.trash = sertakan catatan dari tong sampah
 
 journal.cli.importer.keep.untitled = catatan tanpa judul
 
@@ -2367,7 +2367,6 @@ journal.cli.maintenance.backup.prune.skipped.reason = pemangkasan cadangan: dile
 
 journal.cli.maintenance.backup.skipped = pencadangan: dilewati
 
-
 journal.cli.maintenance.backup.taken.over = pencadangan: salinan lain jurnal Anda mengambil alih cadangan terenkripsi, jadi pencadangan nonaktif di sini. minta bantuan sebelum Anda menyiapkan pencadangan lagi: { $support_link }
 
 journal.cli.maintenance.backup.unavailable = layanan pemeliharaan cadangan tidak tersedia.
@@ -2416,7 +2415,7 @@ journal.cli.maintenance.description.speakers.discover.voices = Segarkan cache pe
 
 journal.cli.maintenance.description.speakers.name.variants = Temukan varian nama pembicara untuk Saran.
 
-journal.cli.maintenance.description.trash.erase = selesaikan langkah Tong Sampah yang terputus saat berhenti dan hapus permanen item yang sudah melewati masa tunggunya.
+journal.cli.maintenance.description.trash.erase = selesaikan langkah tong sampah yang terputus saat berhenti dan hapus permanen item yang sudah melewati masa tunggunya.
 
 journal.cli.maintenance.face.generation = generasi pemrosesan wajah yang tertinggal tidak lolos admisi
 
@@ -2602,9 +2601,9 @@ journal.cli.maintenance.sync.warning.disabled = PERINGATAN: jadwal { $id } nonak
 
 journal.cli.maintenance.sync.warning.divergent = PERINGATAN: jadwal { $id } berbeda; dipertahankan tanpa perubahan
 
-journal.cli.maintenance.trash.erased = Tong Sampah: { $erased } dihapus permanen, { $finished } selesai, { $waiting } menunggu, { $failed } gagal
+journal.cli.maintenance.trash.erased = tong sampah: { $erased } dihapus permanen, { $finished } selesai, { $waiting } menunggu, { $failed } gagal
 
-journal.cli.maintenance.trash.error = Tong Sampah: { $failure }
+journal.cli.maintenance.trash.error = tong sampah: { $failure }
 
 journal.cli.maintenance.trash.usage = usage: { $id } tidak menerima argumen.
 

@@ -900,6 +900,8 @@ journal.window.speakers.heading.couldn.t.load.segments = tidak dapat memuat segm
 
 journal.window.speakers.heading.couldn.t.load.speakers = tidak dapat memuat pembicara
 
+journal.window.speakers.heading.named.here = diberi nama di sini
+
 journal.window.speakers.heading.no.audio.sources = tidak ada sumber audio
 
 journal.window.speakers.heading.no.sentences.to.review = tidak ada kalimat untuk ditinjau
@@ -952,9 +954,21 @@ journal.window.speakers.known.show.all.count = { $count_quantity ->
        *[other] tampilkan semua suara ({ $count })
     }
 
+journal.window.speakers.line.picked = { $name }, belum disimpan
+
+journal.window.speakers.line.search.hint = ketik nama untuk menemukan orang lain
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+       *[other] { $count } nama lain juga cocok. terus ketik untuk mempersempit hasilnya.
+    }
+
 journal.window.speakers.media.error.file.not.found = file itu tidak tersedia.
 
 journal.window.speakers.media.error.invalid.path = jalur itu tidak dapat dipakai.
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+       *[other] { $count } baris
+    }
 
 journal.window.speakers.notice.couldn.t.load.voice.samples = tidak dapat memuat sampel suara.
 
@@ -1992,7 +2006,7 @@ journal.window.thinking.copy.couldn.t.load.your.chatgpt.models = tidak dapat mem
 
 journal.window.thinking.copy.couldn.t.reach.the.endpoint = tidak dapat menjangkau endpoint
 
-journal.window.thinking.copy.couldn.t.reach.your.journal.just = baru saja tidak dapat menjangkau jurnal Anda. masih memeriksa…
+journal.window.thinking.copy.couldn.t.reach.your.journal.just = tidak dapat menjangkau jurnal Anda saat ini. masih memeriksa…
 
 journal.window.thinking.copy.couldn.t.read.gpu.memory.on = tidak dapat membaca memori GPU di komputer jurnal Anda. coba periksa lagi sebentar lagi.
 

@@ -378,9 +378,9 @@ journal.window.settings.clues.ripple.enters.one = masuk ke { $cap } teratas { $o
 
 journal.window.settings.clues.ripple.heading = apa yang berubah di petunjuk Anda
 
-journal.window.settings.clues.ripple.hint.many = jika ada yang tidak sesuai di { $other_facet }, Anda dapat meninjau { $other_facet } segera setelahnya.
+journal.window.settings.clues.ripple.hint.many = jika ada nama yang tidak sesuai untuk { $other_facet }, Anda dapat meninjau { $other_facet } segera setelahnya.
 
-journal.window.settings.clues.ripple.hint.one = jika nama itu tidak sesuai di { $other_facet }, Anda dapat meninjau { $other_facet } segera setelahnya.
+journal.window.settings.clues.ripple.hint.one = jika nama itu tidak sesuai untuk { $other_facet }, Anda dapat meninjau { $other_facet } segera setelahnya.
 
 journal.window.settings.clues.ripple.leaves = keluar dari { $cap } teratas { $facet_name }: { $names }
 
@@ -2808,9 +2808,9 @@ journal.window.settings.removal.kind.merged.zip = ZIP dari penggabungan jurnal
 
 journal.window.settings.removal.kind.original.original.media = media asli
 
-journal.window.settings.removal.kind.originals.original.media = media asli
-
 journal.window.settings.removal.kind.originals.document.original.document = dokumen asli
+
+journal.window.settings.removal.kind.originals.original.media = media asli
 
 journal.window.settings.removal.kind.quarantined.ingest = file masuk yang disisihkan
 

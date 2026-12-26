@@ -1682,7 +1682,7 @@ journal.window.import.import.delete.copy.back.back = kembali
 
 journal.window.import.import.delete.copy.bodyunknown.the.body.data.it.brought.in = data tubuh yang dimasukkannya
 
-journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = ini sudah sedang dipindahkan atau dihapus permanen. muat ulang satu menit lagi untuk memeriksa.
+journal.window.import.import.delete.copy.busy.this.is.already.being.moved.or = ini sedang dipindahkan atau dihapus permanen. muat ulang satu menit lagi untuk memeriksa.
 
 journal.window.import.import.delete.copy.cancel.cancel = batal
 

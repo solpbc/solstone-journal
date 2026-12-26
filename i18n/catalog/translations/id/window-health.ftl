@@ -924,7 +924,7 @@ journal.window.health.integrity.facets.leftover.move.hidden = { $day } · tersem
 
 journal.window.health.integrity.facets.leftover.move.like = pindahkan aktivitas ke "{ $facet }"
 
-journal.window.health.integrity.facets.leftover.move.load.failed = tidak dapat menampilkan daftar aktivitas di folder ini. coba lagi, dan jika terus terjadi, dapatkan bantuan.
+journal.window.health.integrity.facets.leftover.move.load.failed = tidak dapat menampilkan daftar aktivitas di folder ini. coba lagi, dan jika terus terjadi, minta bantuan.
 
 journal.window.health.integrity.facets.leftover.move.none.chosen = pilih setidaknya satu aktivitas terlebih dahulu.
 
@@ -934,7 +934,7 @@ journal.window.health.integrity.facets.leftover.move.open = pindahkan aktivitas 
 
 journal.window.health.integrity.facets.leftover.move.submit = pindahkan aktivitas
 
-journal.window.health.integrity.facets.leftover.move.unfinished = tidak dapat menyelesaikan pemindahan, dan sebagian aktivitas mungkin berada di kedua tempat. pindahkan yang tersisa ke "{ $facet }" lagi. jika terus terjadi, dapatkan bantuan.
+journal.window.health.integrity.facets.leftover.move.unfinished = tidak dapat menyelesaikan pemindahan, dan sebagian aktivitas mungkin berada di kedua tempat. pindahkan yang tersisa ke "{ $facet }" lagi. jika terus terjadi, minta bantuan.
 
 journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
    *[other] { $count } hari di folder ini memiliki item yang rusak, sehingga aktivitasnya tidak dapat dipindahkan.

@@ -270,6 +270,8 @@ journal.cli.depict.detection.unavailable.windows = deteksi objek tidak tersedia.
 
 journal.cli.depict.help = usage: { $syntax }
 
+journal.cli.depict.input.kind = bukan gambar: { $path }. tidak ada yang diubah. pilih file gambar sebagai gantinya.
+
 journal.cli.depict.metadata.invalid = depict native: { $format } { $variable } tidak valid
 
 journal.cli.describe.cancelled = describe dibatalkan
@@ -283,6 +285,8 @@ journal.cli.describe.deferred.reason = describe ditunda: { $reason }
 journal.cli.describe.faces.skipped = pengayaan wajah dilewati: { $kind }
 
 journal.cli.describe.file.encoding = jalur video harus memiliki nama file { $encoding }
+
+journal.cli.describe.input.kind = bukan rekaman layar atau gambar: { $path }. tidak ada yang diubah. pilih file video atau gambar sebagai gantinya.
 
 journal.cli.describe.output.encode = gagal mengodekan output: { $error }
 

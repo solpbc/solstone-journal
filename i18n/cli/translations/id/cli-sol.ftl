@@ -564,7 +564,6 @@ journal.cli.backup.run.failure.bucket.not.found = Pencadangan gagal: kredensial 
 
 journal.cli.backup.run.failure.failed = Pencadangan gagal: berhenti karena kesalahan.
 
-
 journal.cli.backup.run.failure.journal.path.unresolved = Pencadangan gagal: tidak dapat menemukan jurnal Anda.
 
 journal.cli.backup.run.failure.locked = Pencadangan gagal: cadangan di tujuan sedang terkunci, biasanya oleh proses yang masih berlangsung atau yang terputus.
@@ -1155,6 +1154,8 @@ journal.cli.segment.help.list = usage: { $syntax }{ $break }{ $syntax_line_1 }{ 
 
 journal.cli.segment.help.move = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }argumen posisional:{ $break }{ $option_6 }Jalur segmen: { $example_path } (mis.{ $break }{ $syntax_line_7 }{ $break }{ $break }opsi:{ $break }{ $option_10 }tampilkan pesan bantuan ini lalu keluar{ $break }{ $option_11 }Tanggal tujuan ({ $day_format }){ $break }{ $option_12 }Waktu baru ({ $time_format }), mempertahankan durasi asli{ $break }{ $option_13 }Tampilkan rencana tanpa membuat perubahan{ $break }{ $option_14 }Tampilkan progres mendetail
 
+journal.cli.segment.help.move.limits = rekaman yang file aslinya sudah dipindahkan ke cadangan Anda tidak dapat dipindahkan sampai file itu kembali: jalankan `{ $command }` dengan tanggalnya terlebih dahulu. glow tidak dapat dipindahkan ke tempat baru, hanya kembali ke tempat asalnya.
+
 journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }Periksa dan kelola segmen jurnal{ $break }{ $break }argumen posisional:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }Daftar segmen untuk satu tanggal{ $break }{ $option_7 }Tampilkan metadata segmen{ $break }{ $option_8 }Verifikasi integritas segmen{ $break }{ $option_9 }Pindahkan segmen ke tanggal/waktu lain{ $break }{ $break }opsi:{ $break }{ $option_12 }tampilkan pesan bantuan ini lalu keluar{ $break }{ $option_13 }Aktifkan output mendetail{ $break }{ $option_14 }Aktifkan logging debug
 
 journal.cli.segment.help.verify = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }argumen posisional:{ $break }{ $option_4 }Jalur segmen: { $example_path }{ $break }{ $break }opsi:{ $break }{ $option_7 }tampilkan pesan bantuan ini lalu keluar{ $break }{ $option_8 }Verifikasi semua segmen untuk satu tanggal{ $break }{ $option_9 }Keluarkan sebagai { $json_format }
@@ -1269,6 +1270,14 @@ journal.cli.segment.move.fail.tail.no.record = langkah 4 perbaikan ujung aliran 
 
 journal.cli.segment.move.fail.tail.write = langkah 4 perbaikan ujung aliran tidak konsisten setelah pemindahan: publikasi atomik gagal
 
+journal.cli.segment.move.held.changed = rekaman lain masuk setelah rekaman ini saat pemindahan dimulai, atau rekaman berikutnya berpindah. tidak ada yang diubah. jalankan perintah yang sama lagi.
+
+journal.cli.segment.move.held.destination = cadangan Anda masih menyimpan file asli yang dipindahkan ke cadangan dari rekaman di { $path }, jadi tidak ada yang dapat dipindahkan ke sana. tidak ada yang diubah. pilih tanggal atau waktu lain. jika Anda sedang mengembalikan rekaman ke sini, minta bantuan terlebih dahulu, dan biarkan cadangan Anda apa adanya sampai saat itu: jangan nonaktifkan pencadangan atau ubah tujuannya.
+
+journal.cli.segment.move.held.source = beberapa file asli { $path } sudah dipindahkan ke cadangan Anda, dan memindahkan rekaman ini akan memutus hubungannya dengan file tersebut. tidak ada yang diubah. untuk mengambil kembali file asli dari tanggal itu, jalankan `{ $command } { $day }`, lalu pindahkan rekaman ini.
+
+journal.cli.segment.move.held.unknown = sebagian catatan tentang isi cadangan Anda untuk { $day } hilang atau tidak dapat dibaca, jadi jurnal Anda tidak dapat menentukan apakah rekaman ini aman untuk dipindahkan. tidak ada yang diubah. minta bantuan untuk masalah ini, dan biarkan cadangan Anda apa adanya sampai saat itu: jangan nonaktifkan pencadangan atau ubah tujuannya.
+
 journal.cli.segment.move.markers.touched = penanda kesehatan sistem diperbarui: { $days }
 
 journal.cli.segment.move.no.duration = Kunci segmen sumber tidak memiliki durasi
@@ -1317,9 +1326,13 @@ journal.cli.segment.path.syntax = Jalur segmen harus berupa { $path_form } (mis.
 
 journal.cli.segment.relocation.deleted = segmen dihapus oleh pemiliknya
 
+journal.cli.segment.relocation.glow = ini adalah glow, dan glow tidak dapat dipindahkan ke tempat baru, hanya kembali ke tempat asalnya. tidak ada yang diubah.
+
 journal.cli.segment.relocation.location = lokasi segmen tidak cocok dengan pemindahan yang direncanakan
 
 journal.cli.segment.relocation.marker = tidak dapat membaca penanda
+
+journal.cli.segment.relocation.successor = rekaman berikutnya tidak lagi mengikuti rekaman ini, jadi rekaman berikutnya dibiarkan apa adanya
 
 journal.cli.segment.status.pass = LOLOS
 
