@@ -6679,6 +6679,26 @@ test('the day browser keeps photo groups scoped to visible members on the same s
   assert.strictEqual(film().length, 0);
 });
 
+test('an hour beside the list is brought into view when the keyboard reaches it, not when it is pressed', async () => {
+  const env = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15')] }, '?view=list&from=540');
+  const beside = env.doc.querySelector('.tr-b-aside');
+  const hours = beside.querySelectorAll('.tr-b-hour');
+  assert.strictEqual(hours.length, 24);
+  assert.strictEqual(beside.tabIndex, -1, 'the hours are the stops, not what holds them');
+  const brought = [];
+  const scrollIntoView = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (how) { brought.push([this.dataset.hour, how.block, how.inline]); };
+  try {
+    for (const byKey of [false, true]) {
+      hours[19].matches = (selector) => selector === ':focus-visible' && byKey;
+      hours[19].dispatchEvent({ type: 'focusin', bubbles: true });
+      assert.deepStrictEqual(brought.map(([hour, ...how]) => [Number(hour), ...how]), byKey ? [[19, 'nearest', 'nearest']] : []);
+    }
+  } finally {
+    Element.prototype.scrollIntoView = scrollIntoView;
+  }
+});
+
 test('a surviving audio recording drops the previously visible photo and its pending read', async () => {
   const live = { segments: [{ stream: 'photos', key: '114500_300', start: '11:45', end: '11:50',
     types: ['audio', 'image'], visual: { kind: 'photo', thumb_url: '/app/transcripts/api/browser/thumb/test' } }] };

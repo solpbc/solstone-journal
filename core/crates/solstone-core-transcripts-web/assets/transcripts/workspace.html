@@ -4781,7 +4781,8 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
   .tr-browsing.tr-reading.tr-b-ready #trBrowse:not([hidden]) { display: none; }
 }
 @container (min-width: 684px) {
-  .tr-browsing.tr-b-ready.tr-b-map .tr-b-aside { display: flex; flex-direction: column; container-type: inline-size; padding: 0 10px 10px; overflow: auto; border-inline-start: 1px solid var(--hairline); }
+  /* The hours beside the list scroll in here too, and don't make the page taller. */
+  .tr-browsing.tr-b-ready.tr-b-map .tr-b-aside { display: flex; flex-direction: column; contain: size; container-type: inline-size; padding: 0 10px 10px; overflow: auto; border-inline-start: 1px solid var(--hairline); }
   .tr-browsing.tr-b-ready.tr-b-map .tr-card,
   .tr-browsing.tr-b-ready.tr-has-entry .tr-card { grid-template-columns: minmax(324px, 46%) minmax(0, 1fr); }
   .tr-browsing.tr-b-ready #trContent { border-inline-start: 1px solid var(--hairline-2); }

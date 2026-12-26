@@ -108,6 +108,12 @@
     const reader = byId('trContent');
     reader.dataset.placeScroll = 'reader';
     const overview = box('aside');
+    // It can scroll, and Firefox makes that a stop of its own for Tab. The hours are the stops.
+    overview.tabIndex = -1;
+    // Firefox leaves an hour cut off when a part of it already shows.
+    overview.addEventListener('focusin', event => {
+      if (event.target !== overview && event.target.matches(':focus-visible')) event.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
     const header = reader.querySelector('.tr-header');
     const momentBar = byId('trMomentBar');
     const tabs = byId('trTabs');
