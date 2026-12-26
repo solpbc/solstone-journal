@@ -37,7 +37,7 @@ class RefreshTests(unittest.TestCase):
             refresh.GEO / "sources.json": json.dumps(self.previous).encode(),
             refresh.ASSET: f'const DIGEST = "{self.previous["sha256"]}";'.encode(),
             refresh.NOTICES: self.previous["sha256"].encode(),
-            refresh.COMPONENT: b'let ver = "previous-inputs".to_string();\n' * 2,
+            refresh.COMPONENT: b'let ver = "previous-inputs".to_string();\n',
         }
         for path, data in self.files.items():
             refresh.atomic_write(self.root / path, data)
@@ -139,9 +139,9 @@ class RefreshTests(unittest.TestCase):
         )
         for path in (refresh.ASSET, refresh.NOTICES):
             self.assertIn(refresh.digest(output), (self.root / path).read_text())
-        self.assertEqual(
-            (self.root / refresh.COMPONENT).read_text().count(result["version"]), 2
-        )
+        component_text = (self.root / refresh.COMPONENT).read_text()
+        self.assertEqual(component_text.count(result["version"]), 1)
+        self.assertNotIn(self.previous["version"], component_text)
         current = json.loads((self.root / refresh.GEO / "sources.json").read_text())
         self.assertEqual(current["sha256"], result["sha256"])
         self.assertEqual(current["inputs"], result["inputs"])
@@ -172,6 +172,24 @@ class RefreshTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "expected one occurrence"):
             self.run_refresh(self.old)
         self.downloader.assert_not_called()
+
+    def test_missing_component_version_declaration_fails_before_writes(self):
+        body = b"// no area-tier version here\n"
+        self.files[refresh.COMPONENT] = body
+        (self.root / refresh.COMPONENT).write_bytes(body)
+        with self.assertRaisesRegex(ValueError, "expected one occurrence"):
+            self.run_refresh(b"new area tier", apply=True)
+        self.downloader.assert_not_called()
+        self.assert_untouched()
+
+    def test_duplicate_component_version_declaration_fails_before_writes(self):
+        body = b'let ver = "previous-inputs".to_string();\n' * 2
+        self.files[refresh.COMPONENT] = body
+        (self.root / refresh.COMPONENT).write_bytes(body)
+        with self.assertRaisesRegex(ValueError, "expected one occurrence"):
+            self.run_refresh(b"new area tier", apply=True)
+        self.downloader.assert_not_called()
+        self.assert_untouched()
 
 
 if __name__ == "__main__":

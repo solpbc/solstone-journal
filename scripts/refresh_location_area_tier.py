@@ -139,9 +139,7 @@ def prepare_updates(
     text = (root / COMPONENT).read_text()
     old = f'let ver = "{previous["version"]}".to_string();'
     new = f'let ver = "{current["version"]}".to_string();'
-    if text.count(old) != 2:
-        raise ValueError("expected two area-tier component version declarations")
-    updates[COMPONENT] = text.replace(old, new).encode()
+    updates[COMPONENT] = replace_once(text, old, new).encode()
     updates[GEO / "sources.json"] = (
         json.dumps(current, indent=2, sort_keys=True) + "\n"
     ).encode()

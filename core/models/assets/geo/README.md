@@ -3,7 +3,7 @@
 `area-tier.bin` is the bundled area tier: towns from GeoNames cities500 and
 country and state borders from Natural Earth, in the compact format documented
 in `scripts/build_location_area_tier.py`. The journal reads it to name a
-location reading after a nearby town and to draw the map app's borders. It
+location reading after a nearby town and to draw borders in the map view. It
 ships to every package as `lib/solstone_journal_models/assets/geo/area-tier.bin`
 and its SHA-256 is pinned as `AREA_TIER_SHA256` in
 `core/crates/solstone-core-location/src/asset.rs`. Licences:
@@ -31,13 +31,14 @@ and retains the last good file, recording the reason in the receipt. Local pin
 drift returns nonzero. Without `--apply`, it checks for an
 update and writes only the cache and receipt.
 
-When output changes, it updates the file, `AREA_TIER_SHA256`, both `area-tier`
-component version declarations, the notices digest and `sources.json` together.
+When output changes, it updates the file, `AREA_TIER_SHA256`, the `area-tier`
+component version declaration, the notices digest and `sources.json` together.
 Commit them together before the release cut. Identical output leaves them
 untouched, even if the ZIP metadata changed. A data-only update does not itself
 call for a release; each selected journal release carries the refreshed file.
 
 A new digest causes one pass over location days to re-read and re-render their
-surviving readings with current names. The small build record changes; the
-location document and its search index change only when the rendered words do.
-Days without location are skipped. Unchanged output causes no extra pass.
+surviving readings with current names. The small build record changes and queues
+a search-index refresh; the location document itself changes only when the
+rendered words do. Days without location are skipped. Unchanged output causes no
+extra pass.

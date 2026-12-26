@@ -842,6 +842,153 @@ fn windows_aarch64_identity(id: &str) -> Option<Result<Identity, EvidenceError>>
     }
 }
 
+/// Bundled component identities shared by Windows and POSIX targets.
+/// Target-specific components and overrides stay in `bundled_identity` and
+/// `windows_aarch64_identity`.
+fn shared_bundled_identity(
+    checkout: &Path,
+    target: &str,
+    id: &str,
+) -> Result<Option<Identity>, EvidenceError> {
+    match id {
+        "pdfium" => {
+            let ver = crate::pdfium::RELEASE_TAG.to_string();
+            let src = crate::pdfium::RELEASE_URL.to_string();
+            let spec = crate::pdfium::TARGETS
+                .iter()
+                .find(|s| s.key == target)
+                .ok_or_else(|| EvidenceError::new(format!("missing pdfium spec for {target}")))?;
+            Ok(Some((
+                ver,
+                src,
+                vec![InputRef {
+                    name: spec.archive_name.to_string(),
+                    sha256: spec.archive_sha256.to_string(),
+                }],
+            )))
+        }
+        "yunet-model" | "sface-model" => {
+            let (version, filename, digest) = if id == "yunet-model" {
+                (
+                    "2023mar",
+                    "face_detection_yunet_2023mar.onnx",
+                    "YUNET_SHA256",
+                )
+            } else {
+                (
+                    "2021dec",
+                    "face_recognition_sface_2021dec.onnx",
+                    "SFACE_SHA256",
+                )
+            };
+            let sha256 = read_digest_const(
+                &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
+                digest,
+            )?;
+            Ok(Some((
+                version.to_owned(),
+                format!("core/models/assets/{filename}"),
+                vec![InputRef {
+                    name: filename.to_owned(),
+                    sha256,
+                }],
+            )))
+        }
+        "wespeaker-model" => {
+            let ver = "resnet34-256".to_string();
+            let src = "core/models/assets/wespeaker-resnet34-256.onnx".to_string();
+            let sha = read_digest_const(
+                &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
+                "WESPEAKER_RESNET34_SHA256",
+            )?;
+            Ok(Some((
+                ver,
+                src,
+                vec![InputRef {
+                    name: "wespeaker-resnet34-256.onnx".to_string(),
+                    sha256: sha,
+                }],
+            )))
+        }
+        "pyannote-model" => {
+            let ver = "3.0".to_string();
+            let src = "core/models/assets/pyannote-segmentation-3.0.onnx".to_string();
+            let sha = read_digest_const(
+                &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
+                "PYANNOTE_SEGMENTATION_SHA256",
+            )?;
+            Ok(Some((
+                ver,
+                src,
+                vec![InputRef {
+                    name: "pyannote-segmentation-3.0.onnx".to_string(),
+                    sha256: sha,
+                }],
+            )))
+        }
+        "area-tier" => {
+            // The bundled place names: GeoNames cities500 and Natural Earth at
+            // commit ca96624; see core/models/assets/geo/README.md.
+            let ver = "geonames-20261217-0e138162b089-natural-earth-ca96624".to_string();
+            let src = "core/models/assets/geo/area-tier.bin".to_string();
+            let sha = read_digest_const(
+                &checkout.join("core/crates/solstone-core-location/src/asset.rs"),
+                "AREA_TIER_SHA256",
+            )?;
+            Ok(Some((
+                ver,
+                src,
+                vec![InputRef {
+                    name: "area-tier.bin".to_string(),
+                    sha256: sha,
+                }],
+            )))
+        }
+        "firered-vad-model" => {
+            let ver = "c30ec49e8cc69642b0ee65362eba11b9d11c6e54".to_string();
+            let src = "core/models/assets/firered_vad.onnx".to_string();
+            let sha = read_digest_const(
+                &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
+                "FIRERED_VAD_SHA256",
+            )?;
+            Ok(Some((
+                ver,
+                src,
+                vec![
+                    InputRef {
+                        name: "firered_vad.onnx".to_string(),
+                        sha256: sha,
+                    },
+                    InputRef {
+                        name: "firered_vad_cmvn.ark".to_string(),
+                        sha256: read_digest_const(
+                            &checkout.join("core/crates/solstone-core-vad-analyze/src/lib.rs"),
+                            "FIRERED_VAD_CMVN_SHA256",
+                        )?,
+                    },
+                ],
+            )))
+        }
+        "rfdetr-model" => {
+            let ver = "nano-f16".to_string();
+            let src = "core/models/assets/rfdetr/rfdetr-nano-f16.gguf".to_string();
+            let sha = read_digest_const(
+                &checkout.join("core/crates/solstone-core-local/src/install/rfdetr_install.rs"),
+                "RFDETR_MODEL_SHA256",
+            )?;
+            Ok(Some((
+                ver,
+                src,
+                vec![InputRef {
+                    name: "rfdetr-nano-f16.gguf".to_string(),
+                    sha256: sha,
+                }],
+            )))
+        }
+        _ => Ok(None),
+    }
+}
+
 fn bundled_identity(
     checkout: &Path,
     target: &str,
@@ -973,146 +1120,8 @@ fn bundled_identity(
                     }],
                 ))
             }
-            "pdfium" => {
-                let ver = crate::pdfium::RELEASE_TAG.to_string();
-                let src = crate::pdfium::RELEASE_URL.to_string();
-                let spec = crate::pdfium::TARGETS
-                    .iter()
-                    .find(|s| s.key == target)
-                    .ok_or_else(|| {
-                        EvidenceError::new(format!("missing pdfium spec for {target}"))
-                    })?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: spec.archive_name.to_string(),
-                        sha256: spec.archive_sha256.to_string(),
-                    }],
-                ))
-            }
-            "yunet-model" | "sface-model" => {
-                let (version, filename, digest) = if id == "yunet-model" {
-                    (
-                        "2023mar",
-                        "face_detection_yunet_2023mar.onnx",
-                        "YUNET_SHA256",
-                    )
-                } else {
-                    (
-                        "2021dec",
-                        "face_recognition_sface_2021dec.onnx",
-                        "SFACE_SHA256",
-                    )
-                };
-                let sha256 = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
-                    digest,
-                )?;
-                Ok((
-                    version.to_owned(),
-                    format!("core/models/assets/{filename}"),
-                    vec![InputRef {
-                        name: filename.to_owned(),
-                        sha256,
-                    }],
-                ))
-            }
-            "wespeaker-model" => {
-                let ver = "resnet34-256".to_string();
-                let src = "core/models/assets/wespeaker-resnet34-256.onnx".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
-                    "WESPEAKER_RESNET34_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: "wespeaker-resnet34-256.onnx".to_string(),
-                        sha256: sha,
-                    }],
-                ))
-            }
-            "pyannote-model" => {
-                let ver = "3.0".to_string();
-                let src = "core/models/assets/pyannote-segmentation-3.0.onnx".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
-                    "PYANNOTE_SEGMENTATION_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: "pyannote-segmentation-3.0.onnx".to_string(),
-                        sha256: sha,
-                    }],
-                ))
-            }
-            "area-tier" => {
-                // The bundled place names: GeoNames cities500 as downloaded
-                // 2026-10-11 and Natural Earth at commit ca96624; see
-                // core/models/assets/geo/README.md. Change both with the file.
-                let ver = "geonames-20261217-0e138162b089-natural-earth-ca96624".to_string();
-                let src = "core/models/assets/geo/area-tier.bin".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-location/src/asset.rs"),
-                    "AREA_TIER_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: "area-tier.bin".to_string(),
-                        sha256: sha,
-                    }],
-                ))
-            }
-            "firered-vad-model" => {
-                let ver = "c30ec49e8cc69642b0ee65362eba11b9d11c6e54".to_string();
-                let src = "core/models/assets/firered_vad.onnx".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
-                    "FIRERED_VAD_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![
-                        InputRef {
-                            name: "firered_vad.onnx".to_string(),
-                            sha256: sha,
-                        },
-                        InputRef {
-                            name: "firered_vad_cmvn.ark".to_string(),
-                            sha256: read_digest_const(
-                                &checkout.join("core/crates/solstone-core-vad-analyze/src/lib.rs"),
-                                "FIRERED_VAD_CMVN_SHA256",
-                            )?,
-                        },
-                    ],
-                ))
-            }
-            "rfdetr-model" => {
-                let ver = "nano-f16".to_string();
-                let src = "core/models/assets/rfdetr/rfdetr-nano-f16.gguf".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-local/src/install/rfdetr_install.rs"),
-                    "RFDETR_MODEL_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: "rfdetr-nano-f16.gguf".to_string(),
-                        sha256: sha,
-                    }],
-                ))
-            }
-            other => Err(EvidenceError::new(format!(
-                "unnamed-input: {target} {other}"
-            ))),
+            other => shared_bundled_identity(checkout, target, other)?
+                .ok_or_else(|| EvidenceError::new(format!("unnamed-input: {target} {other}"))),
         }
     } else {
         // POSIX bundled
@@ -1137,143 +1146,6 @@ fn bundled_identity(
                     vec![InputRef {
                         name: wheel_filename.to_string(),
                         sha256: spec.wheel_sha256.to_string(),
-                    }],
-                ))
-            }
-            "pdfium" => {
-                let ver = crate::pdfium::RELEASE_TAG.to_string();
-                let src = crate::pdfium::RELEASE_URL.to_string();
-                let spec = crate::pdfium::TARGETS
-                    .iter()
-                    .find(|s| s.key == target)
-                    .ok_or_else(|| {
-                        EvidenceError::new(format!("missing pdfium spec for {target}"))
-                    })?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: spec.archive_name.to_string(),
-                        sha256: spec.archive_sha256.to_string(),
-                    }],
-                ))
-            }
-            "yunet-model" | "sface-model" => {
-                let (version, filename, digest) = if id == "yunet-model" {
-                    (
-                        "2023mar",
-                        "face_detection_yunet_2023mar.onnx",
-                        "YUNET_SHA256",
-                    )
-                } else {
-                    (
-                        "2021dec",
-                        "face_recognition_sface_2021dec.onnx",
-                        "SFACE_SHA256",
-                    )
-                };
-                let sha256 = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
-                    digest,
-                )?;
-                Ok((
-                    version.to_owned(),
-                    format!("core/models/assets/{filename}"),
-                    vec![InputRef {
-                        name: filename.to_owned(),
-                        sha256,
-                    }],
-                ))
-            }
-            "wespeaker-model" => {
-                let ver = "resnet34-256".to_string();
-                let src = "core/models/assets/wespeaker-resnet34-256.onnx".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
-                    "WESPEAKER_RESNET34_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: "wespeaker-resnet34-256.onnx".to_string(),
-                        sha256: sha,
-                    }],
-                ))
-            }
-            "pyannote-model" => {
-                let ver = "3.0".to_string();
-                let src = "core/models/assets/pyannote-segmentation-3.0.onnx".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
-                    "PYANNOTE_SEGMENTATION_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: "pyannote-segmentation-3.0.onnx".to_string(),
-                        sha256: sha,
-                    }],
-                ))
-            }
-            "area-tier" => {
-                // The bundled place names: GeoNames cities500 as downloaded
-                // 2026-10-11 and Natural Earth at commit ca96624; see
-                // core/models/assets/geo/README.md. Change both with the file.
-                let ver = "geonames-20261217-0e138162b089-natural-earth-ca96624".to_string();
-                let src = "core/models/assets/geo/area-tier.bin".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-location/src/asset.rs"),
-                    "AREA_TIER_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: "area-tier.bin".to_string(),
-                        sha256: sha,
-                    }],
-                ))
-            }
-            "firered-vad-model" => {
-                let ver = "c30ec49e8cc69642b0ee65362eba11b9d11c6e54".to_string();
-                let src = "core/models/assets/firered_vad.onnx".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-transcribe/src/model_assets.rs"),
-                    "FIRERED_VAD_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![
-                        InputRef {
-                            name: "firered_vad.onnx".to_string(),
-                            sha256: sha,
-                        },
-                        InputRef {
-                            name: "firered_vad_cmvn.ark".to_string(),
-                            sha256: read_digest_const(
-                                &checkout.join("core/crates/solstone-core-vad-analyze/src/lib.rs"),
-                                "FIRERED_VAD_CMVN_SHA256",
-                            )?,
-                        },
-                    ],
-                ))
-            }
-            "rfdetr-model" => {
-                let ver = "nano-f16".to_string();
-                let src = "core/models/assets/rfdetr/rfdetr-nano-f16.gguf".to_string();
-                let sha = read_digest_const(
-                    &checkout.join("core/crates/solstone-core-local/src/install/rfdetr_install.rs"),
-                    "RFDETR_MODEL_SHA256",
-                )?;
-                Ok((
-                    ver,
-                    src,
-                    vec![InputRef {
-                        name: "rfdetr-nano-f16.gguf".to_string(),
-                        sha256: sha,
                     }],
                 ))
             }
@@ -1312,9 +1184,8 @@ fn bundled_identity(
                     }],
                 ))
             }
-            other => Err(EvidenceError::new(format!(
-                "unnamed-input: {target} {other}"
-            ))),
+            other => shared_bundled_identity(checkout, target, other)?
+                .ok_or_else(|| EvidenceError::new(format!("unnamed-input: {target} {other}"))),
         }
     }
 }
@@ -5365,6 +5236,147 @@ mod tests {
         let (_, _, intel_pdfium) = intel("pdfium");
         assert_ne!(arm_pdfium, intel_pdfium);
         assert!(arm_pdfium[0].name.contains("arm64"));
+    }
+
+    #[test]
+    fn shared_bundled_identities_match_across_desktop_targets_and_keep_target_boundaries() {
+        let repo_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let desktop_targets = [
+            "linux-x86_64",
+            "linux-aarch64",
+            "macos-arm64",
+            "windows-x86_64",
+            "windows-aarch64",
+        ];
+
+        // Shared model/data entries resolve identically on every desktop target.
+        for id in [
+            "yunet-model",
+            "sface-model",
+            "wespeaker-model",
+            "pyannote-model",
+            "area-tier",
+            "firered-vad-model",
+            "rfdetr-model",
+        ] {
+            let expected = bundled_identity(&repo_root, desktop_targets[0], id).unwrap();
+            for target in &desktop_targets[1..] {
+                assert_eq!(
+                    bundled_identity(&repo_root, target, id).unwrap(),
+                    expected,
+                    "{id} differed on {target}"
+                );
+            }
+            if id == "firered-vad-model" {
+                let names: Vec<_> = expected.2.iter().map(|i| i.name.as_str()).collect();
+                assert_eq!(names, vec!["firered_vad.onnx", "firered_vad_cmvn.ark"]);
+            }
+        }
+
+        // PDFium resolves each desktop target's own archive pin from crate::pdfium::TARGETS.
+        for target in desktop_targets {
+            let spec = crate::pdfium::TARGETS
+                .iter()
+                .find(|s| s.key == target)
+                .unwrap_or_else(|| panic!("missing pdfium pin for {target}"));
+            let (ver, src, inputs) = bundled_identity(&repo_root, target, "pdfium").unwrap();
+            assert_eq!(ver, crate::pdfium::RELEASE_TAG, "{target}");
+            assert_eq!(src, crate::pdfium::RELEASE_URL, "{target}");
+            assert_eq!(
+                inputs,
+                vec![InputRef {
+                    name: spec.archive_name.to_string(),
+                    sha256: spec.archive_sha256.to_string(),
+                }],
+                "{target}"
+            );
+        }
+
+        // Target-specific ONNX Runtime and RF-DETR engine remain distinct between Windows and POSIX.
+        for target in ["windows-x86_64", "windows-aarch64"] {
+            let (ver, src, inputs) = bundled_identity(&repo_root, target, "onnxruntime").unwrap();
+            assert_eq!(ver, crate::onnx_windows::ONNX_RUNTIME_COMMIT, "{target}");
+            assert_eq!(src, crate::onnx_windows::ONNX_RUNTIME_COMMIT, "{target}");
+            assert!(inputs.is_empty(), "{target}");
+
+            let (ver, src, inputs) = bundled_identity(&repo_root, target, "rfdetr-engine").unwrap();
+            assert_eq!(ver, crate::rfdetr_windows::RF_DETR_COMMIT, "{target}");
+            assert_eq!(src, crate::rfdetr_windows::RF_DETR_COMMIT, "{target}");
+            assert!(inputs.is_empty(), "{target}");
+        }
+        for target in ["linux-x86_64", "linux-aarch64", "macos-arm64"] {
+            let spec = crate::onnx_runtime::TARGETS
+                .iter()
+                .find(|s| s.key == target)
+                .unwrap();
+            let (_, _, inputs) = bundled_identity(&repo_root, target, "onnxruntime").unwrap();
+            assert_eq!(inputs.len(), 1, "{target}");
+            assert_eq!(inputs[0].sha256, spec.wheel_sha256, "{target}");
+
+            let (_, src, inputs) = bundled_identity(&repo_root, target, "rfdetr-engine").unwrap();
+            assert_eq!(
+                src,
+                crate::rfdetr_windows::RF_DETR_REPOSITORY.trim_end_matches(".git"),
+                "{target}"
+            );
+            assert_eq!(inputs.len(), 1, "{target}");
+        }
+
+        // Windows-only components never leak into POSIX targets.
+        for target in ["linux-x86_64", "linux-aarch64", "macos-arm64"] {
+            for id in [
+                "ced-engine",
+                "llama-server",
+                "vulkan-loader",
+                "parakeet-server",
+                "parakeet-model",
+                "nvattest",
+                "restic",
+                "rclone",
+                "msvc-runtime",
+                "openmp",
+            ] {
+                let err = bundled_identity(&repo_root, target, id).unwrap_err();
+                assert_eq!(err.message, format!("unnamed-input: {target} {id}"));
+            }
+        }
+
+        // ARM64-only override stays absent on Intel Windows.
+        let err = bundled_identity(&repo_root, "windows-x86_64", "openmp").unwrap_err();
+        assert_eq!(err.message, "unnamed-input: windows-x86_64 openmp");
+
+        // Unknown IDs and unknown targets preserve exact error contracts.
+        for target in desktop_targets {
+            let err = bundled_identity(&repo_root, target, "unknown-component").unwrap_err();
+            assert_eq!(
+                err.message,
+                format!("unnamed-input: {target} unknown-component")
+            );
+        }
+        assert_eq!(
+            bundled_identity(&repo_root, "plan9-mips", "pdfium")
+                .unwrap_err()
+                .message,
+            "missing pdfium spec for plan9-mips"
+        );
+        assert_eq!(
+            bundled_identity(&repo_root, "plan9-mips", "onnxruntime")
+                .unwrap_err()
+                .message,
+            "missing onnxruntime spec for plan9-mips"
+        );
+        assert_eq!(
+            bundled_identity(&repo_root, "plan9-mips", "rfdetr-engine")
+                .unwrap_err()
+                .message,
+            "unknown target plan9-mips"
+        );
+        assert_eq!(
+            bundled_identity(&repo_root, "plan9-mips", "unknown-component")
+                .unwrap_err()
+                .message,
+            "unnamed-input: plan9-mips unknown-component"
+        );
     }
 
     #[test]
