@@ -1962,7 +1962,7 @@ journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own 
 
 journal.window.transcripts.consent.trash.copy.location.location = 위치
 
-journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = 이 구간의 가져오기에 보관된 파일들은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 아직 있기 때문입니다. 그 파일들을 제거하려면 가져오기를 삭제하세요.
+journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = 이 구간의 가져오기에 보관된 파일들은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 여전히 있기 때문입니다. 그 파일들을 제거하려면 가져오기를 삭제하세요.
 
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = 휴지통에 있는 그 가져오기들의 다른 구간 1개도 영구 삭제됩니다.
 
@@ -1992,9 +1992,9 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = �
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = 이 구간은 그 가져오기의 마지막 구간이므로, 보관된 파일과 가져오기 기록의 해당 행도 함께 휴지통으로 이동합니다.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 가져오기 1건에 보관된 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 아직 있기 때문입니다. 그 파일을 제거하려면 가져오기 화면에서 해당 가져오기를 삭제하세요.
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = 가져오기 1건에 보관된 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 여전히 있기 때문입니다. 그 파일을 제거하려면 가져오기 화면에서 해당 가져오기를 삭제하세요.
 
-journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = 이 구간의 원본 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 아직 있기 때문입니다. 그 파일을 제거하려면 가져오기를 삭제하세요.
+journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = 이 구간의 원본 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 여전히 있기 때문입니다. 그 파일을 제거하려면 가져오기를 삭제하세요.
 
 journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in = 휴지통에 있는 그 가져오기의 다른 구간도 함께 영구 삭제됩니다.
 
@@ -2028,7 +2028,7 @@ journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now = 이
 
 journal.window.transcripts.consent.trash.copy.transcript.transcript = 전사문
 
-journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = 이 구간의 가져오기에 보관된 파일이 있으면 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 아직 있기 때문입니다. 그 파일을 제거하려면 가져오기를 삭제하세요.
+journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = 이 구간의 가져오기에 보관된 파일이 있으면 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 여전히 있기 때문입니다. 그 파일을 제거하려면 가져오기를 삭제하세요.
 
 journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from = 이 구간은 그 가져오기의 마지막 구간이므로, 보관된 파일이 있으면 그 파일과 가져오기 기록의 해당 행도 함께 영구 삭제됩니다.
 
@@ -2062,7 +2062,7 @@ journal.window.transcripts.consent.trash.import.set.pending.count =
        *[other] 휴지통에 있는 그 가져오기의 다른 구간 { $waiting_segments }개도 영구 삭제됩니다.
     }
 
-journal.window.transcripts.consent.trash.import.stay.named = 이 구간의 원본인 { $import_name } 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 아직 있기 때문입니다. 그 파일을 제거하려면 가져오기를 삭제하세요.
+journal.window.transcripts.consent.trash.import.stay.named = 이 구간의 원본인 { $import_name } 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 여전히 있기 때문입니다. 그 파일을 제거하려면 가져오기를 삭제하세요.
 
 journal.window.transcripts.consent.trash.imports.set.erase.count =
     { $imports_quantity ->
@@ -2091,10 +2091,10 @@ journal.window.transcripts.consent.trash.imports.set.pending.count =
 
 journal.window.transcripts.consent.trash.imports.stay.count =
     { $imports_quantity ->
-       *[other] 가져오기 { $imports }건에 보관된 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 아직 있기 때문입니다. 파일을 제거하려면 가져오기 화면에서 해당 가져오기를 삭제하세요.
+       *[other] 가져오기 { $imports }건에 보관된 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 여전히 있기 때문입니다. 파일을 제거하려면 가져오기 화면에서 해당 가져오기를 삭제하세요.
     }
 
-journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 아직 있기 때문입니다. 그 파일을 제거하려면 가져오기 화면에서 해당 가져오기를 삭제하세요.
+journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } 파일은 내 저널에 남습니다. 그 파일을 바탕으로 하는 다른 구간이 여전히 있기 때문입니다. 그 파일을 제거하려면 가져오기 화면에서 해당 가져오기를 삭제하세요.
 
 journal.window.transcripts.consent.trash.media.size = 현재 원본 미디어 크기: { $media_size }
 
@@ -2186,7 +2186,7 @@ journal.window.transcripts.damaged.set.aside.confirm.body =
 
 journal.window.transcripts.damaged.set.aside.confirm.title =
     { $damaged_quantity ->
-       *[other] 손상된 줄 { $damaged }줄을 따로 두시겠습니까?
+       *[other] 손상된 { $damaged }줄을 따로 두시겠습니까?
     }
 
 journal.window.transcripts.damaged.set.aside.failed = 따로 두지 못했습니다. 다시 시도하세요.
@@ -2227,7 +2227,7 @@ journal.window.transcripts.day.load.retry = 다시 시도
 
 journal.window.transcripts.desktop.active = 컴퓨터 사용 중
 
-journal.window.transcripts.desktop.idle = 컴퓨터 유휴 상태
+journal.window.transcripts.desktop.idle = 컴퓨터 활동 없음
 
 journal.window.transcripts.desktop.locked = 컴퓨터 잠김
 
@@ -2359,7 +2359,7 @@ journal.window.transcripts.glow.tapped.label = 탭으로 남김
 
 journal.window.transcripts.glow.typed.label = 입력함
 
-journal.window.transcripts.glow.voice.empty = 이 클립에서 찾은 음성 없음
+journal.window.transcripts.glow.voice.empty = 이 클립에 음성 없음
 
 journal.window.transcripts.glow.voice.failed = 이 클립을 전사하지 못했습니다
 
@@ -2622,7 +2622,7 @@ journal.window.transcripts.response.detail.day.not.found = 날짜를 찾지 못�
 
 journal.window.transcripts.response.detail.day.stream.and.segment.name.one = day, stream, segment 값으로 구간 하나를 지정해야 합니다
 
-journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = 분석 표식을 만들지 못했습니다:{ $slot1 }{ $detail }
+journal.window.transcripts.response.detail.failed.to.create.analysis.marker.detail = 분석 표시를 만들지 못했습니다:{ $slot1 }{ $detail }
 
 journal.window.transcripts.response.detail.failed.to.start.analysis.detail = 분석을 시작하지 못했습니다:{ $slot1 }{ $detail }
 
@@ -2942,7 +2942,7 @@ journal.window.transcripts.speaker.copy.line.changed = 이 줄은 표시된 뒤�
 
 journal.window.transcripts.speaker.copy.line.only = 이 줄만
 
-journal.window.transcripts.speaker.copy.line.only.body = 답은 이 줄에만 적용되며, 그 목소리에는 적용되지 않습니다. 저널에 목소리를 알려 주거나 저널이 아는 목소리를 정리하려면 { $slot1 } 화면으로 이동하세요.
+journal.window.transcripts.speaker.copy.line.only.body = 답은 이 줄에만 적용되며, 그 목소리에는 적용되지 않습니다. 내 저널에 목소리를 알려 주거나 저널이 아는 목소리를 정리하려면 { $slot1 } 화면으로 이동하세요.
 
 journal.window.transcripts.speaker.copy.line.only.link = 화자
 
@@ -3004,9 +3004,9 @@ journal.window.transcripts.speaker.copy.voice.named.one = 이제 문장 1개에 
 
 journal.window.transcripts.speaker.copy.voice.scope = 이 목소리가 나오는 모든 곳
 
-journal.window.transcripts.speaker.copy.voice.scope.note = 실행 취소할 수 없습니다
+journal.window.transcripts.speaker.copy.voice.scope.note = 되돌릴 수 없습니다
 
-journal.window.transcripts.speaker.line.only.help = 답은 이 줄에만 적용되며, 그 목소리에는 적용되지 않습니다. 저널에 목소리를 알려 주거나 저널이 아는 목소리를 정리하려면 { $link_start }화자{ $link_end } 화면으로 이동하세요.
+journal.window.transcripts.speaker.line.only.help = 답은 이 줄에만 적용되며, 그 목소리에는 적용되지 않습니다. 내 저널에 목소리를 알려 주거나 저널이 아는 목소리를 정리하려면 { $link_start }화자{ $link_end } 화면으로 이동하세요.
 
 journal.window.transcripts.speaker.named.sentences =
     { $sentences_quantity ->
@@ -3021,12 +3021,12 @@ journal.window.transcripts.speaker.offer.action.uncounted = 일치하는 줄에 
 
 journal.window.transcripts.speaker.offer.body.many.lines =
     { $recordings_quantity ->
-       *[other] 녹음 파일 { $recordings_count }개에 이 목소리처럼 들리는 이름 없는 줄이 { $lines_count }줄 더 있습니다. 모두에 이름을 붙이면 실행 취소할 수 없으며, 이후 녹음을 위해 이 목소리가 저장됩니다.
+       *[other] 녹음 파일 { $recordings_count }개에 이 목소리처럼 들리는 이름 없는 { $lines_count }줄이 더 있습니다. 모두에 이름을 붙이면 되돌릴 수 없으며, 이후 녹음을 위해 이 목소리가 저장됩니다.
     }
 
-journal.window.transcripts.speaker.offer.body.one.line = 이 목소리처럼 들리는 이름 없는 줄이 1줄 더 있습니다. 이름을 붙이면 실행 취소할 수 없으며, 이후 녹음을 위해 이 목소리가 저장됩니다.
+journal.window.transcripts.speaker.offer.body.one.line = 이 목소리처럼 들리는 이름 없는 1줄이 더 있습니다. 이름을 붙이면 되돌릴 수 없으며, 이후 녹음을 위해 이 목소리가 저장됩니다.
 
-journal.window.transcripts.speaker.offer.body.uncounted = 내 저널에 이 목소리처럼 들리는 이름 없는 다른 줄이 있습니다. 모두에 이름을 붙이면 실행 취소할 수 없으며, 이후 녹음을 위해 이 목소리가 저장됩니다.
+journal.window.transcripts.speaker.offer.body.uncounted = 내 저널에 이 목소리처럼 들리는 이름 없는 다른 줄이 있습니다. 모두에 이름을 붙이면 되돌릴 수 없으며, 이후 녹음을 위해 이 목소리가 저장됩니다.
 
 journal.window.transcripts.speaker.offer.dismiss = 이 줄만
 
@@ -3050,12 +3050,12 @@ journal.window.transcripts.speaker.voice.only.action.uncounted = 일치하는 �
 
 journal.window.transcripts.speaker.voice.only.body.counted =
     { $recordings_quantity ->
-       *[other] 실행 취소할 수 없습니다. 녹음 파일 { $recordings_count }개에 있는 이름 없는 { $lines_count }줄에 "{ $person_name }" 이름표를 붙이고, 이후 녹음을 위해 이 목소리를 저장합니다.
+       *[other] 되돌릴 수 없습니다. 녹음 파일 { $recordings_count }개에 있는 이름 없는 { $lines_count }줄에 "{ $person_name }" 이름표를 붙이고, 이후 녹음을 위해 이 목소리를 저장합니다.
     }
 
-journal.window.transcripts.speaker.voice.only.body.one.line = 실행 취소할 수 없습니다. 이름 없는 1줄에 "{ $person_name }" 이름표를 붙이고, 이후 녹음을 위해 이 목소리를 저장합니다.
+journal.window.transcripts.speaker.voice.only.body.one.line = 되돌릴 수 없습니다. 이름 없는 1줄에 "{ $person_name }" 이름표를 붙이고, 이후 녹음을 위해 이 목소리를 저장합니다.
 
-journal.window.transcripts.speaker.voice.only.body.uncounted = 실행 취소할 수 없습니다. 이 목소리와 일치하는 이름 없는 줄에 "{ $person_name }" 이름표를 붙이고, 이후 녹음을 위해 이 목소리를 저장합니다.
+journal.window.transcripts.speaker.voice.only.body.uncounted = 되돌릴 수 없습니다. 이 목소리와 일치하는 이름 없는 줄에 "{ $person_name }" 이름표를 붙이고, 이후 녹음을 위해 이 목소리를 저장합니다.
 
 journal.window.transcripts.speaker.voice.only.cancel = 취소
 
@@ -3112,7 +3112,7 @@ journal.window.transcripts.speech.retarget.scope = 이 녹음만 변경합니다
 
 journal.window.transcripts.speech.retarget.scope.generic = 이 녹음만 변경합니다. 내 저널의 기본값은 바뀌지 않습니다.
 
-journal.window.transcripts.speech.retarget.size.note.model.only = { $language } 파일이 아직 설치되지 않았고 { $language } 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 약 { $model_size }의 모델 파일과 로컬 음성 인식 도우미를 다운로드합니다.
+journal.window.transcripts.speech.retarget.size.note.model.only = { $language } 파일이 아직 설치되지 않았고 { $language } 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 약 { $model_size }의 모델 파일과 로컬 음성 인식 보조 프로그램을 다운로드합니다.
 
 journal.window.transcripts.speech.retarget.size.note.total = { $language } 파일이 아직 설치되지 않았고 { $language } 자동 다운로드가 허용되어 있으면, 내 저널이 있는 컴퓨터가 약 { $total_size }의 음성 인식 파일을 다운로드합니다.
 
@@ -3136,7 +3136,7 @@ journal.window.transcripts.speech.wait.failed.body = 내 저널이 있는 컴퓨
 
 journal.window.transcripts.speech.wait.failed.heading = { $language } 음성 인식 파일을 준비하지 못했습니다
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않으므로, 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않았습니다. 시범 { $language } 언어를 시험해 보려면 생각 화면에서 오디오 전사를 내 저널이 있는 컴퓨터로 바꾸세요.
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = 기밀 컴퓨팅에서는 { $language } 음성을 전사하지 않으므로, 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않았습니다. 로컬 { $language } 시범 언어를 시험해 보려면 생각 화면에서 오디오 전사를 내 저널이 있는 컴퓨터로 바꾸세요.
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = 기밀 컴퓨팅에서는 { $language } 음성을 전사할 수 없으므로, 이 녹음은 내 저널에 남아 있으며 외부로 전송되지 않았습니다.
 
@@ -3250,7 +3250,7 @@ journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go 
 
 journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an = 일부는 휴지통에 있는 가져오기에서 온 것입니다. 먼저 그 가져오기를 복원하세요.
 
-journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be = 일부를 옮기지 못했으며, 그 항목은 아직 내 저널에 있습니다. 나머지를 옮기려면 이 이어진 시간을 다시 삭제하세요.
+journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be = 일부를 옮기지 못했으며, 그 항목은 여전히 내 저널에 있습니다. 나머지를 옮기려면 이 이어진 시간을 다시 삭제하세요.
 
 journal.window.transcripts.stretch.copy.retry.try.again = 다시 시도
 
