@@ -321,12 +321,24 @@
     return true;
   }
 
+  // This page's address without the hash it has. The browser loads the whole page for
+  // that. With a `#` in it, even an empty one, an address stays on the page.
+  function dropsHash(url) {
+    const at = here();
+    return url.origin === at.origin && url.pathname === at.pathname && url.search === at.search
+      && !!at.hash && !url.href.includes('#');
+  }
+
+  // As `decide`, for what no view took as its own.
+  const drawsWithoutHash = (url) => dropsHash(url)
+    && decide(here());
+
   // A link the browser would load as a page of the journal in place of this one.
   function leavesPage(url) {
     const at = here();
     return url.origin === at.origin && viewOf(url.pathname) !== null
       && !/^\/app\/[^/]+\/api\//.test(url.pathname)
-      && (url.pathname !== at.pathname || url.search !== at.search);
+      && (url.pathname !== at.pathname || url.search !== at.search || dropsHash(url));
   }
 
   // The view a press in the menu names: the rail, the dock, a card in More. A
@@ -351,12 +363,13 @@
   }
 
   // The menu. A view that keeps its place is opened there, and pressing the one
-  // on the page leaves it as it is. False when the browser, or a link like any
+  // on the page leaves it as it is, also one that only has a hash for the part it
+  // shows. False when the browser, or a link like any
   // other, should have it.
   function openView(name, url = new URL(`/app/${encodeURIComponent(name)}/`, window.location.href)) {
     const current = window.SolViews?.current();
     if (!active || !isPilot(name)) return false;
-    if (current?.name === name && current.ctx.kept && current.state !== 'error') {
+    if (current?.name === name && (current.ctx.kept || dropsHash(url)) && current.state !== 'error') {
       window.solMoves.current()?.end('cancelled');
       return true;
     }
@@ -466,7 +479,8 @@
     const url = pressedLink(event);
     if (!url || !leavesPage(url)) return;
     event.preventDefault();
-    leave(url, 'push');
+    if (drawsWithoutHash(url)) go(url, 'push', { intent: 'link' });
+    else leave(url, 'push');
   }
 
   // ---- asking before something is lost
@@ -1272,8 +1286,9 @@
       lost = unasked();
       return !lost;
     };
-    // Not for a return to a place, which is a mount of its own.
-    if (params && !place && typeof current.handle?.update === 'function' && !window.appEvents?.buildChanged?.()) {
+    // Not for a return to a place, which is a mount of its own, nor for the day that is
+    // there already with a detail open: its address without the hash is the day alone.
+    if (params && !place && !dropsHash(url) && typeof current.handle?.update === 'function' && !window.appEvents?.buildChanged?.()) {
       const stepped = await step(url, mode, name, params, current.staged, asked, mayTurn, remembered);
       return lost ? askAbout(lost) : stepped;
     }
@@ -1507,7 +1522,7 @@
     }
     const back = decide(url) && window.solPlaces?.backAt(addressOf(url));
     if (back) returnTo(back);
-    else if (decide(url)) go(url, 'push', { intent: 'link' });
+    else if (decide(url) || drawsWithoutHash(url)) go(url, 'push', { intent: 'link' });
     else if (leavesPage(url)) leave(url, 'push');
     else return false;
     return true;

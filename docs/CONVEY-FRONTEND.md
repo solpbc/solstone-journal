@@ -226,6 +226,11 @@ it has something to read first; the same address again is
 still the router's fresh mount. A view builds its own entries on its own path,
 never `location.pathname`, and writes nothing once the address is another
 view's.
+An address
+without any `#`, asked for while the page's has one, would make the browser load the
+whole page, and with it what the other views keep. When no view has taken it, the router
+draws the page again at that address, and asks first about unfinished work on the page.
+The menu's link to the view on the page leaves it where it is.
 A view may replace its own address
 with another address of the same view through `ctx.history.replace`, and the
 router follows. A link to a hash on the view's own path is the browser's, and

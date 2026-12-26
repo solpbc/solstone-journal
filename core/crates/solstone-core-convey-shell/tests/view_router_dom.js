@@ -3350,7 +3350,7 @@ asyncCase('entities: home\'s links without the slash open the entity or the list
   assert.deepStrictEqual(page.record.assigned, []);
 });
 
-asyncCase('entities: the rail\'s entities on a folder or an entity is the view\'s own entry; the same address is a fresh mount', async () => {
+asyncCase('entities: a link to the list on an entity is the view\'s own entry, and the rail\'s entities stays there; the same address is a fresh mount', async () => {
   const page = makePage();
   page.answerAll();
   await page.boot('home');
@@ -3359,7 +3359,10 @@ asyncCase('entities: the rail\'s entities on a folder or an entity is the view\'
   page.click('/app/entities/#ada');
   await page.clock.advance(100);
   const length = page.history.entries.length;
-  const event = page.link('/app/entities/').click();
+  assert.ok(page.link('/app/entities/').click().defaultPrevented, 'the rail\'s is not a page load');
+  await page.clock.advance(100);
+  assert.deepStrictEqual([page.history.entries.length, page.location.hash], [length, '#ada'], 'and stays');
+  const event = ownLink(page, '/app/entities/');
   await page.clock.advance(100);
   assert.ok(event.defaultPrevented, 'not a page load');
   assert.strictEqual(page.history.entries.length, length + 1, 'one entry');
@@ -6315,7 +6318,7 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
         k.ctx = ctx;
         k.draws?.();
         if (k.throws) throw new Error('no view');
-        ctx.keep({ save: () => { k.saves += 1; return k.save; }, blocks: () => k.blocks });
+        if (!k.keepsNothing) ctx.keep({ save: () => { k.saves += 1; return k.save; }, blocks: () => k.blocks });
         ctx.on(window, 'popstate', () => k.heard?.push(location.pathname + location.search));
         ctx.on(window, 'hashchange', () => k.heard?.push('hash'));
         ctx.ready(k.fails ? 'error' : 'content');
@@ -7907,6 +7910,130 @@ for (const old of [false, true]) for (const yes of [true, false]) {
     assert.deepStrictEqual([support.text(), page.asked.length], ['first', 1], page.where());
   });
 }
+
+// A plain link in the page itself, not the menu's.
+function ownLink(page, href) {
+  const link = page.document.createElement('a');
+  link.setAttribute('href', href);
+  page.document.getElementById('main-content').appendChild(link);
+  const event = link.click();
+  link.remove();
+  return event;
+}
+
+// An address without any `#`, asked for on a page that has one: the browser would load the
+// page whole, and what the other views keep would go with it.
+for (const how of ['the menu', 'a link', 'code']) for (const hash of ['#one', '']) {
+  historyCase(`leaving: a page ${hash ? 'with' : 'without'} a hash, and its address without one by ${how}, loses nothing another view holds`, async () => {
+    const page = await keeperPage('support');
+    page.kept.sources.keepsNothing = true;
+    page.kept.support.save = { state: { text: 'words' }, unfinished: true };
+    await page.menu('sources');
+    if (hash) page.history.hash(hash);
+    await page.clock.advance(50);
+    const drawn = page.kept.sources.places.length;
+    const entries = page.history.entries.length;
+    if (how === 'the menu') await page.menu('sources');
+    else if (how === 'a link') { assert.ok(ownLink(page, '/app/sources/').defaultPrevented); await page.clock.advance(50); }
+    else { assert.strictEqual(page.window.solRouter.navigate('/app/sources/'), true); await page.clock.advance(50); }
+    await page.clock.advance(300);
+    assert.deepStrictEqual([Array.from(page.record.assigned), page.asked.length], [[], 0], 'nothing loads the page whole, and nothing asks');
+    // The menu leaves the part the owner is at. Anything else draws the page.
+    const stays = hash && how === 'the menu';
+    assert.strictEqual(page.location.pathname + page.location.hash, stays ? '/app/sources/#one' : '/app/sources/');
+    assert.strictEqual(page.kept.sources.places.length, drawn + (stays ? 0 : 1));
+    if (stays) assert.strictEqual(page.history.entries.length, entries);
+    await page.menu('support');
+    assert.strictEqual(last(page.kept.support.places)?.text, 'words');
+  });
+}
+
+historyCase('leaving: a page with a hash that failed is drawn again by the menu', async () => {
+  const page = await keeperPage('sources');
+  page.kept.sources.keepsNothing = true;
+  page.history.hash('#one');
+  await page.clock.advance(50);
+  page.kept.sources.fails = true;
+  await page.press('/app/agents/');
+  await page.back();
+  await page.clock.advance(300);
+  page.kept.sources.fails = false;
+  const drawn = page.kept.sources.places.length;
+  await page.menu('sources');
+  await page.clock.advance(300);
+  assert.deepStrictEqual([page.kept.sources.places.length, Array.from(page.record.assigned)], [drawn + 1, []]);
+});
+
+historyCase('leaving: a page with a hash and words, and a link to its address without one, asks about those words alone', async () => {
+  const page = await keeperPage('support');
+  page.kept.support.save = { state: { text: 'hidden' }, unfinished: true };
+  await page.menu('sources');
+  page.history.hash('#one');
+  await page.clock.advance(50);
+  page.kept.sources.save = { state: { text: 'words' }, unfinished: true };
+  const drawn = page.kept.sources.places.length;
+  for (const yes of [false, true]) {
+    assert.ok(ownLink(page, '/app/sources/').defaultPrevented);
+    await page.clock.advance(50);
+    assert.deepStrictEqual([page.asked.length, page.asked.at(-1).done], [yes ? 2 : 1, false]);
+    await page.answer(yes);
+    await page.clock.advance(300);
+    assert.deepStrictEqual([page.location.hash, page.kept.sources.places.length], [yes ? '' : '#one', drawn + (yes ? 1 : 0)]);
+  }
+  assert.deepStrictEqual(Array.from(page.record.assigned), []);
+  page.kept.sources.save = {};
+  await page.menu('support');
+  assert.deepStrictEqual([last(page.kept.support.places)?.text, page.asked.length], ['hidden', 2]);
+});
+
+historyCase('leaving: a hash of the page, an empty one too, stays the browser\'s', async () => {
+  const page = await keeperPage('sources');
+  page.history.hash('#one');
+  await page.clock.advance(50);
+  const drawn = page.kept.sources.places.length;
+  for (const href of ['#two', '#', '/app/sources/#', '/app/sources/#three']) {
+    assert.strictEqual(ownLink(page, href).defaultPrevented, false, href);
+    assert.strictEqual(page.window.solRouter.navigate(href), false, href);
+  }
+  await page.clock.advance(300);
+  assert.deepStrictEqual([page.kept.sources.places.length, page.asked.length, page.location.hash], [drawn, 0, '#one']);
+});
+
+// The day picked in the calendar is the one that is there, with a detail open on it.
+asyncCase('leaving: the day on the page, asked for with a detail open on it, is drawn again and not stepped to', async () => {
+  const page = makePage();
+  page.answerAll();
+  answerDays(page);
+  answerActivities(page);
+  await page.boot('home');
+  page.click('/app/activities/');
+  await page.clock.advance(400);
+  const views = page.window.__views.activities;
+  page.history.hash('#ride');
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.location.pathname + page.location.hash, views.mounts], ['/app/activities/20260102#ride', 1]);
+  assert.strictEqual(page.window.solRouter.navigate('/app/activities/20260102'), true);
+  await page.clock.advance(400);
+  assert.deepStrictEqual([page.location.pathname + page.location.hash, views.mounts, views.updates], ['/app/activities/20260102', 2, []]);
+  assert.deepStrictEqual(page.record.assigned, []);
+});
+
+historyCase('leaving: an address with a query and a hash, asked for without the hash, is drawn again', async () => {
+  const page = await keeperPage('support');
+  page.kept.support.save = { state: { text: 'hidden' }, unfinished: true };
+  await page.press('/app/sources/?item=7');
+  page.history.hash('#one');
+  await page.clock.advance(50);
+  page.kept.sources.keepsNothing = true;
+  const drawn = page.kept.sources.places.length;
+  assert.strictEqual(page.window.solRouter.navigate('/app/sources/?item=7'), true);
+  await page.clock.advance(300);
+  assert.deepStrictEqual([page.location.search + page.location.hash, page.kept.sources.places.length, page.asked.length], ['?item=7', drawn + 1, 0]);
+  assert.deepStrictEqual(Array.from(page.record.assigned), []);
+  await page.menu('support');
+  assert.strictEqual(last(page.kept.support.places)?.text, 'hidden');
+});
+
 
 historyCase('places: the way back to a second unfinished work lets no third one go unasked', async () => {
   const page = await twoDrafts({ before: 'support' });
