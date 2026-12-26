@@ -1,6 +1,6 @@
 {
   "description": "Inline note before installing the local model when download size is known.",
-  "context": "Journal window. Inline note before installing the local model when download size is known.",
+  "context": "Thinking page, before installation. The size includes MB or GB. Installing the local model does not automatically switch thinking to that model. The owner chooses it separately. Avoid translating 'switch' as 'turn on'. The model cannot be removed from inside the journal.",
   "bundles": [
     "journal-window"
   ],
