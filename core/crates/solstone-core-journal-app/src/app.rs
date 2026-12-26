@@ -525,21 +525,29 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
                 }
             });
         }
-        crate::setup_flow::Effect::Browser(crate::setup_flow::BrowserEffect::OpenHome) => {
-            let Some(port) = port else {
+        crate::setup_flow::Effect::Browser(
+            opened @ (crate::setup_flow::BrowserEffect::OpenHome
+            | crate::setup_flow::BrowserEffect::OpenBackup),
+        ) => {
+            let (Some(port), Some(path)) = (port, opened.journal_path()) else {
                 return;
             };
-            if let Err(message) = open_journal_page(
-                &format!("http://127.0.0.1:{port}"),
-                crate::setup_flow::APP_HOME_PATH,
-            ) {
-                let expected_gen = context.session.borrow().generation;
-                context.proxy.send_event(UserEvent::Flow(
-                    crate::setup_flow::Event::BrowserOpenFailed {
-                        generation: expected_gen,
-                        message,
-                    },
-                ));
+            match open_journal_page(&format!("http://127.0.0.1:{port}"), path) {
+                Ok(()) => {
+                    crate::setup_flow::journal_page_opened(
+                        &mut context.session.borrow_mut(),
+                        *opened,
+                    );
+                }
+                Err(message) => {
+                    let expected_gen = context.session.borrow().generation;
+                    context.proxy.send_event(UserEvent::Flow(
+                        crate::setup_flow::Event::BrowserOpenFailed {
+                            generation: expected_gen,
+                            message,
+                        },
+                    ));
+                }
             }
         }
         crate::setup_flow::Effect::Browser(crate::setup_flow::BrowserEffect::OpenRestore) => {
@@ -1127,24 +1135,25 @@ fn handle(context: &Context, window: &Window, message: &str) {
                 );
                 *context.session.borrow_mut() = step.session;
                 context.sync_continuation_pending();
-                match wanted {
-                    crate::setup_flow::BrowserEffect::OpenHome => match bound {
-                        Ok(port) => open_journal_page(
-                            &format!("http://127.0.0.1:{port}"),
-                            crate::setup_flow::APP_HOME_PATH,
-                        ),
-                        Err(()) => Err(context
-                            .session
-                            .borrow()
-                            .error
-                            .clone()
-                            .unwrap_or_else(|| crate::i18n::text("error.journal.offline"))),
-                    },
-                    crate::setup_flow::BrowserEffect::Rejected => {
+                match (wanted.journal_path(), bound) {
+                    (Some(path), Ok(port)) => {
+                        open_journal_page(&format!("http://127.0.0.1:{port}"), path).map(|()| {
+                            crate::setup_flow::journal_page_opened(
+                                &mut context.session.borrow_mut(),
+                                wanted,
+                            );
+                        })
+                    }
+                    (Some(_), Err(())) => Err(context
+                        .session
+                        .borrow()
+                        .error
+                        .clone()
+                        .unwrap_or_else(|| crate::i18n::text("error.journal.offline"))),
+                    (None, _) if wanted == crate::setup_flow::BrowserEffect::Rejected => {
                         Err(crate::i18n::text("error.redirect"))
                     }
-                    crate::setup_flow::BrowserEffect::None
-                    | crate::setup_flow::BrowserEffect::OpenRestore => Ok(()),
+                    (None, _) => Ok(()),
                 }
             } else if let Some(page) = journal_page(&target) {
                 // Only the journal's own loopback address opens from here.

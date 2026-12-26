@@ -17,6 +17,8 @@ use solstone_core_journal_config::{OwnerNameError, validate_owner_name};
 pub const SETUP_SEQUENCE_ENABLED: bool = true;
 
 pub const APP_HOME_PATH: &str = "/app/home";
+/// Where setup hands over when a restore left files for the owner to look at.
+pub const APP_BACKUP_PATH: &str = "/app/backup/";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -35,8 +37,21 @@ pub enum Phase {
 pub enum BrowserEffect {
     None,
     OpenHome,
+    OpenBackup,
     OpenRestore,
     Rejected,
+}
+
+impl BrowserEffect {
+    /// The page of a finished journal this opens. The address is always ours,
+    /// never the text the journal answered with.
+    pub fn journal_path(self) -> Option<&'static str> {
+        match self {
+            Self::OpenHome => Some(APP_HOME_PATH),
+            Self::OpenBackup => Some(APP_BACKUP_PATH),
+            Self::None | Self::OpenRestore | Self::Rejected => None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -332,6 +347,23 @@ pub fn home_url(port: u16) -> String {
     format!("http://127.0.0.1:{port}{APP_HOME_PATH}")
 }
 
+/// The page a finished journal hands over to, if it is one this app opens.
+fn journal_destination(redirect: Option<&str>) -> Option<BrowserEffect> {
+    [BrowserEffect::OpenHome, BrowserEffect::OpenBackup]
+        .into_iter()
+        .find(|effect| effect.journal_path() == redirect)
+}
+
+/// What a restore set aside is shown once. After its page opened, a finished
+/// journal opens at home, until setup state is read again.
+pub fn journal_page_opened(session: &mut Session, opened: BrowserEffect) {
+    if opened == BrowserEffect::OpenBackup
+        && journal_destination(session.stored_redirect.as_deref()) == Some(opened)
+    {
+        session.stored_redirect = Some(APP_HOME_PATH.to_owned());
+    }
+}
+
 fn is_remote(effect: &Effect) -> bool {
     matches!(
         effect,
@@ -339,7 +371,9 @@ fn is_remote(effect: &Effect) -> bool {
             | Effect::PostAction(_)
             | Effect::ContinueInSolstone { .. }
             | Effect::WatchRestore { .. }
-            | Effect::Browser(BrowserEffect::OpenHome | BrowserEffect::OpenRestore)
+            | Effect::Browser(
+                BrowserEffect::OpenHome | BrowserEffect::OpenBackup | BrowserEffect::OpenRestore
+            )
     )
 }
 
@@ -800,8 +834,8 @@ pub fn view(session: &Session) -> Value {
     let watch_downloads =
         speech_state == Some("downloading") || thinking_state == Some("downloading");
 
-    let destination_rejected = session.stored_redirect.as_deref().is_some()
-        && session.stored_redirect.as_deref() != Some(APP_HOME_PATH);
+    let destination_rejected = session.stored_redirect.is_some()
+        && journal_destination(session.stored_redirect.as_deref()).is_none();
 
     let step: Option<u8> = match session.phase {
         Phase::Welcome | Phase::SignIn => Some(1),
@@ -1406,8 +1440,8 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             });
         }
         Event::OpenJournalClicked => {
-            if next.stored_redirect.as_deref() == Some(APP_HOME_PATH) {
-                effects.push(Effect::Browser(BrowserEffect::OpenHome));
+            if let Some(destination) = journal_destination(next.stored_redirect.as_deref()) {
+                effects.push(Effect::Browser(destination));
             } else {
                 next.error = Some(crate::i18n::text("error.redirect"));
                 effects.push(Effect::Browser(BrowserEffect::Rejected));
@@ -1983,7 +2017,7 @@ pub(crate) fn admit_setup_state(state: &Value) -> Result<(), ()> {
     if done && !remaining.is_empty() {
         return Err(());
     }
-    if done && redirect != APP_HOME_PATH {
+    if done && journal_destination(Some(redirect)).is_none() {
         return Err(());
     }
     if saved {
@@ -4445,6 +4479,134 @@ mod tests {
         assert_eq!(rejected.session.phase, Phase::Folder);
         assert!(rejected.session.creating_new_journal);
         assert_eq!(rejected.session.error.as_deref(), Some("overlaps"));
+    }
+
+    fn finished_state(redirect: &str) -> Value {
+        let mut state = setup_state();
+        state["done"] = json!(true);
+        state["redirect"] = json!(redirect);
+        state["remaining_required_steps"] = json!([]);
+        state["mark"] = json!({
+            "state": "locked",
+            "proposal_id": null,
+            "render": sample_render(),
+        });
+        state["thinking"]["saved"] = json!(true);
+        state["thinking"]["choice"] = json!("later");
+        state
+    }
+
+    /// The two ways a finished journal reaches the app: it was finished before
+    /// the app started, or a restore in the browser finished it meanwhile.
+    fn finished_by_launch_and_by_restore(redirect: &str) -> [Session; 2] {
+        let booted = reduce(
+            &Session::default(),
+            &Event::Boot {
+                task_installed: true,
+            },
+        )
+        .session;
+        let launched = reduce(
+            &booted,
+            &Event::StateLoaded {
+                generation: booted.inflight.unwrap(),
+                result: Ok(finished_state(redirect)),
+            },
+        )
+        .session;
+        let waiting = Session {
+            generation: 5,
+            phase: Phase::Mark,
+            authoritative: true,
+            waiting_for_restore: true,
+            snapshot: Some(setup_state()),
+            ..Session::default()
+        };
+        let restored = reduce(
+            &waiting,
+            &Event::RestoreStateObserved {
+                generation: 5,
+                state: finished_state(redirect),
+            },
+        )
+        .session;
+        [launched, restored]
+    }
+
+    #[test]
+    fn a_finished_journal_opens_the_page_it_names() {
+        for (redirect, effect) in [
+            ("/app/home", BrowserEffect::OpenHome),
+            ("/app/backup/", BrowserEffect::OpenBackup),
+        ] {
+            assert_eq!(effect.journal_path(), Some(redirect));
+            for session in finished_by_launch_and_by_restore(redirect) {
+                assert_eq!(session.phase, Phase::Home, "{redirect}");
+                assert!(session.authoritative, "{redirect}");
+                assert_eq!(session.error, None, "{redirect}");
+                assert_eq!(view(&session)["destination_rejected"], false, "{redirect}");
+
+                let mut opened = reduce(&session, &Event::OpenJournalClicked);
+                assert_eq!(opened.effects, vec![Effect::Browser(effect)], "{redirect}");
+                assert_eq!(opened.session.error, None, "{redirect}");
+                assert_eq!(
+                    withhold_remote(&mut opened.session, &mut opened.effects, || Some(5016)),
+                    Ok(5016)
+                );
+                assert_eq!(opened.effects, vec![Effect::Browser(effect)], "{redirect}");
+
+                // A page that didn't open is asked for again. One that did leads home from then on.
+                let again = reduce(&opened.session, &Event::OpenJournalClicked);
+                assert_eq!(again.effects, vec![Effect::Browser(effect)], "{redirect}");
+                journal_page_opened(&mut opened.session, effect);
+                assert_eq!(
+                    reduce(&opened.session, &Event::OpenJournalClicked).effects,
+                    vec![Effect::Browser(BrowserEffect::OpenHome)],
+                    "{redirect}"
+                );
+                assert!(
+                    withhold_remote(&mut opened.session, &mut opened.effects, || None).is_err()
+                );
+                assert!(opened.effects.is_empty(), "{redirect}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_finished_journal_opens_no_other_page() {
+        for redirect in [
+            "https://evil.example/app/backup/",
+            "//evil.example/app/backup/",
+            "/app/backup",
+            "/app/backup/../home",
+            "/app/backup/?x=1",
+            "/app/home/",
+            "",
+        ] {
+            assert!(admit_setup_state(&finished_state(redirect)).is_err());
+            for session in finished_by_launch_and_by_restore(redirect) {
+                assert_ne!(session.phase, Phase::Home, "{redirect}");
+                assert_eq!(session.stored_redirect, None, "{redirect}");
+            }
+            let stored = Session {
+                phase: Phase::Home,
+                stored_redirect: Some(redirect.to_owned()),
+                ..Session::default()
+            };
+            assert_eq!(view(&stored)["destination_rejected"], true, "{redirect}");
+            assert_eq!(
+                reduce(&stored, &Event::OpenJournalClicked).effects,
+                vec![Effect::Browser(BrowserEffect::Rejected)],
+                "{redirect}"
+            );
+        }
+        for effect in [
+            BrowserEffect::None,
+            BrowserEffect::OpenRestore,
+            BrowserEffect::Rejected,
+        ] {
+            assert_eq!(effect.journal_path(), None);
+        }
     }
 
     #[test]
