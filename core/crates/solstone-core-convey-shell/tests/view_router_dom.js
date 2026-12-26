@@ -7986,6 +7986,113 @@ for (const how of ['sent', 'let go', 'written on and let go', 'kept', 'written o
   });
 }
 
+// The view goes on to another item by itself after its work was opened again. The way back stays
+// where its link was, and has the work only for as long as there is some.
+async function reopened({ first = false } = {}) {
+  const page = await keeperPage('agents');
+  const { support } = page.kept;
+  editor(support);
+  await page.menu('support');
+  support.ctx.history.push('/app/support/#one');
+  if (first) {
+    await page.menu('agents');
+    await page.menu('support');
+    support.write('first');
+    await page.menu('agents');
+    page.history.go(-3);
+    await page.clock.advance(1500);
+    support.write('second');
+  }
+  page.item = () => page.location.pathname + page.location.search + page.location.hash;
+  page.where = () => `${entriesOf(page)} on ${page.history.index()}, asked ${page.asked.length}`;
+  assert.deepStrictEqual([page.item(), page.asked.length], ['/app/support/#one', 0], page.where());
+  ownLink(page, '/app/sources/?item=7');
+  await page.clock.advance(300);
+  assert.deepStrictEqual([page.view('sources'), last(page.returns)?.view, page.asked.length], [true, 'support', 0], page.where());
+  return page;
+}
+const returned = async (page) => {
+  assert.deepStrictEqual([page.view('sources'), last(page.returns)?.view, page.window.solPlaces.risk({ intent: 'menu' })], [true, 'support', null], page.where());
+  const asked = page.asked.length;
+  last(page.returns).onReturn();
+  await page.clock.advance(1500);
+  assert.deepStrictEqual([page.item(), page.kept.support.text(), page.asked.length], ['/app/support/#one', null, asked], page.where());
+};
+
+historyCase('places: the way back leads to the item its link was on, also after a jump over it', async () => {
+  const page = await reopened();
+  await page.back();
+  await page.clock.advance(1500);
+  assert.strictEqual(page.item(), '/app/support/#one', page.where());
+  await page.back();
+  await page.clock.advance(1500);
+  assert.strictEqual(page.item(), '/app/support/', page.where());
+  page.history.go(2);
+  await page.clock.advance(1500);
+  assert.strictEqual(page.asked.length, 0, page.where());
+  await returned(page);
+});
+
+historyCase('places: a second unfinished work let go after the view went on is gone from the way back, which stays', async () => {
+  const page = await reopened({ first: true });
+  const { support } = page.kept;
+  await page.back();
+  await page.clock.advance(1500);
+  assert.deepStrictEqual([page.item(), support.text()], ['/app/support/#one', 'second'], page.where());
+  await page.back();
+  await page.clock.advance(1500);
+  page.history.go(page.item() === '/app/support/' ? 2 : 1);
+  await page.clock.advance(100);
+  assert.ok(page.asked.length && !page.asked.at(-1).done, page.where());
+  await page.answer(true);
+  await page.clock.advance(1500);
+  await returned(page);
+  await page.menu('agents');
+  await page.menu('support');
+  assert.strictEqual(support.text(), 'first', page.where());
+});
+
+for (const kept of [false, true]) {
+  historyCase(`places: a second unfinished work ${kept ? 'written on' : 'sent'} after the view went on is ${kept ? 'as it is now' : 'gone'} on the way back of a page before`, async () => {
+    const page = await keeperPage('agents');
+    const { support } = page.kept;
+    editor(support);
+    page.item = () => page.location.pathname + page.location.search + page.location.hash;
+    page.where = () => `${entriesOf(page)} on ${page.history.index()}, asked ${page.asked.length}`;
+    await page.menu('support');
+    await page.menu('agents');
+    await page.menu('support');
+    support.write('first');
+    await page.menu('agents');
+    page.history.go(-3);
+    await page.clock.advance(1500);
+    support.write('second');
+    ownLink(page, '/app/sources/?item=7');
+    await page.clock.advance(300);
+    // The page before has the way back too, and is opened again with it.
+    page.history.go(-2);
+    await page.clock.advance(1500);
+    ownLink(page, '/app/agents/');
+    await page.clock.advance(300);
+    page.history.go(1);
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.item(), support.text(), page.asked.length], ['/app/support/', 'second', 0], page.where());
+    support.ctx.history.push('/app/support/#two');
+    await page.clock.advance(300);
+    if (kept) support.write('newer');
+    else support.save = {};
+    ownLink(page, '/app/sources/?item=8');
+    await page.clock.advance(300);
+    page.history.go(-3);
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.item(), last(page.returns)?.view, page.asked.length], ['/app/agents/', 'support', 0], page.where());
+    assert.strictEqual(!!page.window.solPlaces.risk({ intent: 'menu' }), kept, page.where());
+    last(page.returns).onReturn();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view('support'), support.text(), page.asked.length], [true, kept ? 'newer' : null, 0], page.where());
+  });
+}
+
 // A plain link in the page itself, not the menu's.
 function ownLink(page, href, { stays = false } = {}) {
   const link = page.document.createElement('a');
