@@ -454,7 +454,7 @@ journal.window.body.hide.copy.hide.hide.this.day = 이날 숨기기
 
 journal.window.body.hide.copy.mark.head.you.hid.this.day.s.body = 이날의 신체 데이터를 내가 숨김
 
-journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = 데이터는 아직 내 저널에 있으며, 다시 가져오거나 동기화해도 계속 숨겨집니다.
+journal.window.body.hide.copy.mark.line1.it.s.still.in.your.journal = 데이터는 여전히 내 저널에 있으며, 다시 가져오거나 동기화해도 계속 숨겨집니다.
 
 journal.window.body.hide.copy.mark.line2.search.and.the.activities.page.leave = 검색과 활동 화면에서 제외되며, 연결된 에이전트는 이 데이터에 접근할 수 없습니다. 이날 시작된 밤은 자정이 지난 뒤까지 함께 숨겨집니다.
 
@@ -468,7 +468,7 @@ journal.window.body.hide.copy.no.answer.your.journal.didn.t.answer = 내 저널�
 
 journal.window.body.hide.copy.receipt.message.it.stays.hidden.when.you.import = 다시 가져오거나 동기화해도 계속 숨겨집니다.
 
-journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.still = 검색과 연결된 에이전트가 아직 이 데이터를 찾을 수도 있습니다.
+journal.window.body.hide.copy.receipt.no.search.search.and.connected.agents.may.still = 검색과 연결된 에이전트가 여전히 이 데이터를 찾을 수도 있습니다.
 
 journal.window.body.hide.copy.try.again.try.again = 다시 시도
 
@@ -660,9 +660,9 @@ journal.window.body.workout.copy.move.to.trash.move.to.trash = 휴지통으로 �
 
 journal.window.body.workout.copy.open.trash.open.trash = 휴지통 열기
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = 이 운동은 지금 내 저널에서 나가며 복원할 수 없습니다.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and = 이 운동은 지금 내 저널에서 사라지며 복원할 수 없습니다.
 
-journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = 이 운동은 지금 내 저널에서 나가 휴지통에서 대기한 뒤 영구 삭제됩니다. 그전까지 복원할 수 있습니다.
+journal.window.body.workout.copy.reach.it.leaves.your.journal.now.and.variant2 = 이 운동은 지금 내 저널에서 휴지통으로 이동해 대기한 뒤 영구 삭제됩니다. 그전까지 복원할 수 있습니다.
 
 journal.window.body.workout.copy.recover.recover = 복원
 
@@ -728,9 +728,9 @@ journal.window.import.body.facet.shared.heading = 패싯
 
 journal.window.import.body.facet.shared.no = 아니요
 
-journal.window.import.body.facet.shared.no.means = 아니요를 선택하면 새 운동이 활동 화면에 표시되지 않고, 거기서 사람이나 사물이 생기지 않으며, 일부 패싯으로 제한된 에이전트에는 보이지 않습니다. 검색과 신체 화면에는 계속 표시됩니다.
+journal.window.import.body.facet.shared.no.means = 아니요를 선택하면 새 운동이 활동 화면에 표시되지 않고, 운동에서 사람이나 사물을 찾아내지 않으며, 일부 패싯으로 제한된 에이전트에는 보이지 않습니다. 검색과 신체 화면에는 계속 표시됩니다.
 
-journal.window.import.body.facet.shared.none.hint = 이 가져오기의 새 운동은 활동 화면에 표시되지 않고, 거기서 사람이나 사물이 생기지 않으며, 일부 패싯으로 제한된 에이전트에는 보이지 않습니다. 검색과 신체 화면에는 계속 표시됩니다.
+journal.window.import.body.facet.shared.none.hint = 이 가져오기의 새 운동은 활동 화면에 표시되지 않고, 운동에서 사람이나 사물을 찾아내지 않으며, 일부 패싯으로 제한된 에이전트에는 보이지 않습니다. 검색과 신체 화면에는 계속 표시됩니다.
 
 journal.window.import.body.facet.shared.none.option = 패싯 없음
 
@@ -752,11 +752,11 @@ journal.window.import.body.history.followed.done = 완료되기 전에 중지되
 
 journal.window.import.body.history.followed.running = 완료되기 전에 중지되었습니다.{ $slot1 }{ $time }{ $slot2 }가져오기가 지금 실행 중입니다.
 
-journal.window.import.body.history.partly.saved.many = 내 저널에서 저장을 마치지 못한 부분이{ $slot1 }{ $count }개 있습니다. { $slot2 } 내보내기 파일을 아무거나 다시 가져오면 그 부분을 다시 시도합니다.
+journal.window.import.body.history.partly.saved.many = 내 저널에서 저장을 마치지 못한 부분이{ $slot1 }{ $count }개 있습니다. 어떤 { $slot2 } 내보내기 파일이든 다시 가져오면 그 부분을 다시 시도합니다.
 
-journal.window.import.body.history.partly.saved.one = 내 저널에서 저장을 마치지 못한 부분이 1개 있습니다. { $slot1 } 내보내기 파일을 아무거나 다시 가져오면 그 부분을 다시 시도합니다.
+journal.window.import.body.history.partly.saved.one = 내 저널에서 저장을 마치지 못한 부분이 1개 있습니다. 어떤 { $slot1 } 내보내기 파일이든 다시 가져오면 그 부분을 다시 시도합니다.
 
-journal.window.import.body.history.partly.saved.unknown = 내 저널의 일부가 저장을 마치지 못했습니다. { $slot1 } 내보내기 파일을 아무거나 다시 가져오면 그 부분을 다시 시도합니다.
+journal.window.import.body.history.partly.saved.unknown = 내 저널의 일부가 저장을 마치지 못했습니다. 어떤 { $slot1 } 내보내기 파일이든 다시 가져오면 그 부분을 다시 시도합니다.
 
 journal.window.import.body.history.stopped.default = 완료되기 전에 중지되었습니다. 마치려면 내보내기 파일을 다시 가져오세요.
 
@@ -886,21 +886,21 @@ journal.window.import.consent.import.removal.ownmany.this.erases.each.import.s.o
 
 journal.window.import.consent.import.removal.ownmany.this.moves.each.import.s.own = 각 가져오기에 속한 구간, 보관된 원본 파일이 있으면 그 파일, 가져오기 기록의 해당 행을 옮깁니다.
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = 이 가져오기는 지금 내 저널에서 나가며 복원할 수 없습니다.
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and = 이 가져오기는 지금 내 저널에서 사라지며 복원할 수 없습니다.
 
-journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = 이 가져오기는 지금 내 저널에서 나가 휴지통에서 대기한 뒤 영구 삭제됩니다. 그전까지 복원할 수 있습니다.
+journal.window.import.consent.import.removal.reach.it.leaves.your.journal.now.and.variant2 = 이 가져오기는 지금 내 저널에서 휴지통으로 이동해 대기한 뒤 영구 삭제됩니다. 그전까지 복원할 수 있습니다.
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = 이 가져오기들은 지금 내 저널에서 나가며 복원할 수 없습니다.
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and = 이 가져오기들은 지금 내 저널에서 사라지며 복원할 수 없습니다.
 
-journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = 이 가져오기들은 지금 내 저널에서 나가 휴지통에서 대기한 뒤 영구 삭제됩니다. 그전까지 각각 복원할 수 있습니다.
+journal.window.import.consent.import.removal.reachmany.they.leave.your.journal.now.and.variant2 = 이 가져오기들은 지금 내 저널에서 휴지통으로 이동해 대기한 뒤 영구 삭제됩니다. 그전까지 각각 복원할 수 있습니다.
 
-journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = 이 가져오기들이 가져온 내용 중 일부는 내 저널의 이전 가져오기가 먼저 가져온 것이어서 남을 수 있습니다. 그 내용은 이전 가져오기와 함께 나갑니다.
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in = 이 가져오기들이 가져온 내용 중 일부는 내 저널의 이전 가져오기가 먼저 가져온 것이어서 남을 수 있습니다. 그 내용은 이전 가져오기를 삭제할 때 함께 사라집니다.
 
-journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = 이 가져오기들이 가져온 내용 중 일부는 내 저널의 이전 가져오기가 먼저 가져온 것이어서 영구 삭제되지 않고 남을 수 있습니다. 그 내용은 이전 가져오기와 함께 나갑니다.
+journal.window.import.consent.import.removal.sharedset.some.of.what.they.brought.in.variant2 = 이 가져오기들이 가져온 내용 중 일부는 내 저널의 이전 가져오기가 먼저 가져온 것이어서 영구 삭제되지 않고 남을 수 있습니다. 그 내용은 이전 가져오기를 삭제할 때 함께 사라집니다.
 
-journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = 이 가져오기가 가져온 내용 중 일부는 내 저널의 이전 가져오기가 먼저 가져온 것이어서 남을 수 있습니다. 그 내용은 이전 가져오기와 함께 나갑니다.
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in = 이 가져오기가 가져온 내용 중 일부는 내 저널의 이전 가져오기가 먼저 가져온 것이어서 남을 수 있습니다. 그 내용은 이전 가져오기를 삭제할 때 함께 사라집니다.
 
-journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = 이 가져오기가 가져온 내용 중 일부는 내 저널의 이전 가져오기가 먼저 가져온 것이어서 영구 삭제되지 않고 남을 수 있습니다. 그 내용은 이전 가져오기와 함께 나갑니다.
+journal.window.import.consent.import.removal.sharedunknown.some.of.what.it.brought.in.variant2 = 이 가져오기가 가져온 내용 중 일부는 내 저널의 이전 가져오기가 먼저 가져온 것이어서 영구 삭제되지 않고 남을 수 있습니다. 그 내용은 이전 가져오기를 삭제할 때 함께 사라집니다.
 
 journal.window.import.consent.import.removal.stays.activities.made.from.it.drop.it = 이 가져오기로 만든 활동에서는 지금 그 참조가 삭제되고, 해당 날짜와 주의 정리 글은 검색에서 빠집니다. 그런 다음 내 저널이 남은 내용으로, 선택한 생각 방식을 써서 정리 글을 다시 작성합니다.
 
@@ -918,9 +918,9 @@ journal.window.import.consent.import.removal.title.delete.this.import = 이 가�
 
 journal.window.import.consent.import.removal.title.erase.this.import.now = 이 가져오기를 지금 영구 삭제하시겠습니까?
 
-journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = 이 가져오기가 가져온 내용은 모두 내 저널의 이전 가져오기가 먼저 가져온 것이어서 영구 삭제되지 않고 남습니다. 그 내용은 이전 가져오기와 함께 나갑니다.
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.and = 이 가져오기가 가져온 내용은 모두 내 저널의 이전 가져오기가 먼저 가져온 것이어서 영구 삭제되지 않고 남습니다. 그 내용은 이전 가져오기를 삭제할 때 함께 사라집니다.
 
-journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = 이 가져오기가 가져온 내용은 모두 내 저널의 이전 가져오기가 먼저 가져온 것이어서 남습니다. 그 내용은 이전 가져오기와 함께 나갑니다.
+journal.window.import.consent.import.removal.tooknothing.everything.it.brought.in.stays.because = 이 가져오기가 가져온 내용은 모두 내 저널의 이전 가져오기가 먼저 가져온 것이어서 남습니다. 그 내용은 이전 가져오기를 삭제할 때 함께 사라집니다.
 
 journal.window.import.consent.removal.again.apple.health.erase = Apple Health 내보내기 파일에는 매번 전체 이력이 들어 있으므로, 다시 가져오면 이 작업으로 영구 삭제한 내용이 돌아옵니다.
 
@@ -1088,13 +1088,13 @@ journal.window.import.daylio.review.update = { $count ->
        *[other] 업데이트할 항목 { $count }개.
     }
 
-journal.window.import.daylio.row.date = 항목 { $record }의 날짜를 읽을 수 없었습니다.
+journal.window.import.daylio.row.date = 항목 { $record }의 날짜를 읽지 못했습니다.
 
-journal.window.import.daylio.row.fields = 항목 { $record }의 열 개수가 CSV 머리글과 다릅니다.
+journal.window.import.daylio.row.fields = 항목 { $record }의 열 개수가 CSV 헤더와 다릅니다.
 
 journal.window.import.daylio.row.gap = 항목 { $record }의 시각은 선택한 시간대에서 시계가 건너뛴 시각입니다.
 
-journal.window.import.daylio.row.time = 항목 { $record }의 시각을 읽을 수 없었습니다.
+journal.window.import.daylio.row.time = 항목 { $record }의 시각을 읽지 못했습니다.
 
 journal.window.import.daylio.selection = 가져오기 선택 항목 중 하나를 더 이상 사용할 수 없습니다. 선택 항목을 검토하고 다시 시도하세요.
 
@@ -1115,7 +1115,7 @@ journal.window.import.detail.audio.gap.part = 녹음 파일의 { $start }~{ $end
 journal.window.import.detail.audio.gap.recording = { $recorded } 녹음 파일의 { $start }~{ $end } 부분
 
 journal.window.import.detail.audio.gap.said = { $quantity ->
-       *[other] 녹음 파일 { $count }개에서 일부를 읽지 못해 그 부분은 내 저널에 없습니다. 각 녹음 파일의 나머지 부분은 내 저널에 있습니다.
+       *[other] 녹음 파일 { $count }개에서 일부를 읽지 못해 그 부분은 내 저널에 없습니다. 나머지 부분은 내 저널에 있습니다.
     }
 
 journal.window.import.detail.audio.gap.step.app = { $app }에 원본이 아직 있으면 거기서 재생하여 빠진 부분을 확인하세요. 내 저널은 다시 시도하지 않습니다.
@@ -1275,7 +1275,7 @@ journal.window.import.detail.outcome.next.timeout = 이 파일의 내용이 이�
 journal.window.import.detail.preview.other.units = { $count } { $unit }
 
 journal.window.import.detail.preview.pages.unavailable = { $quantity ->
-       *[other] 추출하지 못한 페이지 { $count }개
+       *[other] { $count }페이지를 추출하지 못함
     }
 
 journal.window.import.detail.preview.recordings = { $recording_quantity ->
@@ -1368,7 +1368,7 @@ journal.window.import.guide.apple.health.line1 = { $slot1 } 내보내기 파일 
 
 journal.window.import.guide.apple.health.line11 = 가져오기 전에
 
-journal.window.import.guide.apple.health.line13 = 이 가져오기는 운동, 수면, 마음 챙기기 시간, 심박수와 그 밖의 측정값, 걸음 수와 거리 같은 일일 합계, 음식과 증상처럼 입력한 항목을 읽습니다. 내보내기 파일의 나머지는 모두 제외되며, 건너뛴 다른 항목 종류의 이름은 요약에 표시됩니다. 가져온 내용은 내 저널 폴더에 보관되므로 그 폴더가 복사되는 곳이면 어디든 함께 가고, 암호화된 백업을 사용하면 백업에도 포함됩니다. 내보내기 파일 자체는 가져온 뒤에 보관되지 않습니다.
+journal.window.import.guide.apple.health.line13 = 이 가져오기는 운동, 수면, 마음 챙기기 시간, 심박수와 그 밖의 측정값, 걸음 수와 거리 같은 일일 합계, 음식과 증상처럼 입력한 항목을 읽습니다. 내보내기 파일의 나머지는 모두 제외되며, 건너뛴 다른 항목 종류의 이름은 요약에 표시됩니다. 가져온 내용은 내 저널 폴더에 보관되므로 그 폴더가 복사되는 곳이면 어디든 함께 가고, 암호화 백업을 사용하면 백업에도 포함됩니다. 내보내기 파일 자체는 가져온 뒤에 보관되지 않습니다.
 
 journal.window.import.guide.apple.health.line15 = 같은 내보내기 파일을 다시 가져오면 삭제한 내용만 돌아오고, 더 새로운 내보내기 파일은 새로운 내용도 추가합니다. 신체 화면에서 숨긴 날은 계속 숨겨집니다.
 
@@ -1530,7 +1530,7 @@ journal.window.import.guide.journal.archive.line8 = 다른 저널이 다른 컴�
 
 journal.window.import.guide.journal.archive.v2.heading = 다른 저널의 내보내기 파일 합치기
 
-journal.window.import.guide.journal.archive.v2.intro = 합치기는 이 저널에 추가만 하며, 이전 상태로 되돌리지는 못합니다.
+journal.window.import.guide.journal.archive.v2.intro = 합치기는 이 저널에 추가만 하며, 이전 상태로 되돌릴 수는 없습니다.
 
 journal.window.import.guide.journal.archive.v2.note = 이 .zip 파일은 내용을 읽을 수 있는 내 저널의 사본입니다. 합치기가 끝나면 다운로드 폴더에서 제거하세요.
 
@@ -1544,9 +1544,9 @@ journal.window.import.guide.linkedin.also = 이 가져오기는 작성한 아티
 
 journal.window.import.guide.linkedin.choose = 더 큰 데이터 압축 파일을 선택한 다음 요청하세요. 더 작은 선택지에는 게시물, 댓글, 반응이 빠져 있습니다.
 
-journal.window.import.guide.linkedin.discard = 내 저널은 가져온 뒤에 { $slot1 } 파일을 보관하지 않습니다. 다운로드한 파일에는 메시지와 계정 세부 정보가 아직 들어 있을 수 있으므로 작업이 끝나면 삭제하세요.
+journal.window.import.guide.linkedin.discard = 내 저널은 가져온 뒤에 { $slot1 } 파일을 보관하지 않습니다. 다운로드한 파일에는 메시지와 계정 세부 정보가 여전히 들어 있을 수 있으므로 작업이 끝나면 삭제하세요.
 
-journal.window.import.guide.linkedin.download = 그 이메일을 받으면 곧바로 { $slot1 } 파일을 다운로드하세요. 링크는 72시간이 지나면 작동하지 않습니다.
+journal.window.import.guide.linkedin.download = 그 이메일을 받으면 곧 { $slot1 } 파일을 다운로드하세요. 링크는 72시간이 지나면 작동하지 않습니다.
 
 journal.window.import.guide.linkedin.left = 사진이나 동영상, 메시지로 보낸 파일은 가져오지 않습니다.
 
@@ -1574,7 +1574,7 @@ journal.window.import.guide.strava.line10 = 다운로드 파일에는 사진과 
 
 journal.window.import.guide.strava.line12 = 가져오기 전에
 
-journal.window.import.guide.strava.line14 = 이 운동은 내 저널 폴더에 보관되므로 그 폴더가 복사되는 곳이면 어디든 함께 가고, 암호화된 백업을 사용하면 백업에도 포함됩니다. { $slot1 } 다운로드 파일 자체는 가져온 뒤에 보관되지 않습니다.
+journal.window.import.guide.strava.line14 = 이 운동은 내 저널 폴더에 보관되므로 그 폴더가 복사되는 곳이면 어디든 함께 가고, 암호화 백업을 사용하면 백업에도 포함됩니다. { $slot1 } 다운로드 파일 자체는 가져온 뒤에 보관되지 않습니다.
 
 journal.window.import.guide.strava.line3 = 컴퓨터에서 strava.com에 로그인하세요. { $slot1 } 다운로드는 앱이 아니라 웹사이트에서만 제공됩니다
 
@@ -1598,13 +1598,13 @@ journal.window.import.handoff.delivered = { $name } 내 저널에 도착함
 
 journal.window.import.handoff.device = { $device }에서
 
-journal.window.import.handoff.health.expiry = 내 저널이 대기 중인 사본을 제거하기 전에, 한 시간 안에 이 내보내기 파일을 검토하세요.
+journal.window.import.handoff.health.expiry = 내 저널이 대기 중인 사본을 삭제하기 전에, 한 시간 안에 이 내보내기 파일을 검토하세요.
 
 journal.window.import.handoff.health.review = Apple Health 가져오기 검토
 
 journal.window.import.handoff.health.unavailable = 이 내보내기 파일을 열지 못했습니다. 검토하려면 다시 선택하세요.
 
-journal.window.import.handoff.notebook = 노트북 이름(선택 사항)
+journal.window.import.handoff.notebook = 노트 이름(선택 사항)
 
 journal.window.import.handoff.origin.android = android용 solstone 앱에서
 
@@ -1788,9 +1788,9 @@ journal.window.import.import.source.names.text.text = 텍스트
 
 journal.window.import.import.view.choose.the.time.zone.in.the = 녹음 파일 이름의 시간대를 선택하거나 매니페스트 파일 이름을 입력하세요.
 
-journal.window.import.import.view.could.not.read.the.archive.size = 보관 폴더 크기를 읽을 수 없었습니다
+journal.window.import.import.view.could.not.read.the.archive.size = 보관 폴더 크기를 읽지 못했습니다
 
-journal.window.import.import.view.could.not.read.the.import.size = 가져오기 크기를 읽을 수 없었습니다
+journal.window.import.import.view.could.not.read.the.import.size = 가져오기 크기를 읽지 못했습니다
 
 journal.window.import.import.view.import.failed = 가져오기 실패
 
@@ -1815,10 +1815,10 @@ journal.window.import.import.view.validation.failed = 유효성 검사 실패
 journal.window.import.journal.archive.confirm.action = 저널에 합치기
 
 journal.window.import.journal.archive.confirm.body.days = { $days_quantity ->
-       *[other] 이 저널에 날짜 { $days }일, 사람, 패싯, 가져오기 항목을 추가합니다. 이 합치기는 실행 취소하거나 가져오기 하나로 제거할 수 없으며, 이 저널의 설정, 연결, 백업은 그대로 유지됩니다.
+       *[other] 이 저널에 날짜 { $days }일, 사람, 패싯, 가져오기 항목을 추가합니다. 이 합치기는 되돌리거나 가져오기 하나로 제거할 수 없으며, 이 저널의 설정, 연결, 백업은 그대로 유지됩니다.
     }
 
-journal.window.import.journal.archive.confirm.body.generic = 이 저널에 날짜, 사람, 패싯, 가져오기 항목을 추가합니다. 이 합치기는 실행 취소하거나 가져오기 하나로 제거할 수 없으며, 이 저널의 설정, 연결, 백업은 그대로 유지됩니다.
+journal.window.import.journal.archive.confirm.body.generic = 이 저널에 날짜, 사람, 패싯, 가져오기 항목을 추가합니다. 이 합치기는 되돌리거나 가져오기 하나로 제거할 수 없으며, 이 저널의 설정, 연결, 백업은 그대로 유지됩니다.
 
 journal.window.import.journal.archive.confirm.cancel = 합치지 않기
 
