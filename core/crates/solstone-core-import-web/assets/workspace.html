@@ -1701,6 +1701,7 @@
   gap: 12px;
 }
 .import-catalog-top {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1720,6 +1721,16 @@
   flex: 1 1 17.5rem;
   min-width: 0;
   max-width: 26.25rem;
+}
+.import-catalog-search-label { display: none; }
+@container (max-width: 16rem) {
+  .import-catalog-search-label {
+    display: block;
+    width: 100%;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+  .import-catalog-search::placeholder { color: transparent; }
 }
 .import-catalog-search-icon {
   position: absolute;
@@ -1936,6 +1947,7 @@
   .import-dropzone { padding: 16px; }
   .import-catalog-search-wrap { max-width: none; width: 100%; }
   .import-catalog-facets[data-search-active="true"] { display: none; }
+  .import-facet-pill:focus-visible { outline-offset: -3px; }
   .import-blog-guides a { min-height: 44px; }
 }
 </style>
@@ -1971,6 +1983,7 @@
   <section id="importCatalogControls" class="import-catalog-controls">
     <div class="import-catalog-top">
       <h2 class="import-catalog-heading">{{journal.window.import.catalog.heading}}</h2>
+      <label class="import-catalog-search-label" for="importCatalogSearch">{{journal.window.import.catalog.search.placeholder}}</label>
       <div class="import-catalog-search-wrap">
         <span class="import-catalog-search-icon" aria-hidden="true" id="importCatalogSearchIcon"></span>
         <input id="importCatalogSearch" class="import-catalog-search" type="search" placeholder="{{journal.window.import.catalog.search.placeholder}}" aria-label="{{journal.window.import.catalog.search.aria}}" autocomplete="off" />
