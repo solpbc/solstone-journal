@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the owner pressed something that changes the journal, on a page that can no longer tell which journal its content is from. Nothing was sent, and pressing it again won't send it either.",
+  "context": "Journal window. Shown in a small notice beside a close button, and also under the control that was pressed. 'that' is whatever was pressed, not always a saved value. What the owner typed is still on the page, and opening the page again clears it.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "87a5ff2f5dd606f80d41a59ad1db390be07b58cfdc6d086ca97a1b2e9215bf0c",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

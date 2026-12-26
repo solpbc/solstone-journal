@@ -750,8 +750,9 @@
     if (!lost && !lock?.pinNeeded && !lock?.doubtful) return null;
     if (!stoppable(url)) return null;
     // The PIN has its own words for this, and a page that is leaving shows none.
-    if (lost || (lock.doubtful && !lock.left && !lock.pinNeeded)) window.solMoves.changeStopped();
-    return notSent(url);
+    const over = !!lock?.doubtful && !lock.left && !lock.pinNeeded;
+    if (lost || over) window.solMoves.changeStopped({ over });
+    return notSent(url, over);
   }
 
   function stoppable(url) {
@@ -759,11 +760,11 @@
     return target.origin === window.location.origin && target.pathname !== '/api/dashboard-lock/verify';
   }
 
-  function notSent(url) {
+  function notSent(url, over = false) {
     const error = new ApiError({
       status: 0,
       statusText: '',
-      serverMessage: window.JournalI18n.render('journal.window.shared.change.not.saved'),
+      serverMessage: window.JournalI18n.render(over ? 'journal.window.shared.change.page.over' : 'journal.window.shared.change.not.saved'),
       url: String(url),
       cause: 'not_sent',
       timestamp: Date.now()
@@ -844,7 +845,8 @@
     look();
     if (!lock?.sameForChange || !stoppable(url) || (!waiting && sure())) return null;
     waiting += 1;
-    const letGo = window.solPlaces?.holdPage?.(() => true);
+    const cancelled = () => signals.some((signal) => signal.aborted);
+    const letGo = window.solPlaces?.holdPage?.(() => !cancelled());
     const goes = ahead.then(async () => {
       for (let asked = 0; ; asked += 1) {
         look();
@@ -859,7 +861,10 @@
       throw notSent(url);
     });
     ahead = goes.then(() => {}, () => {}).then(() => { waiting -= 1; letGo?.(); });
-    return goes;
+    // One given up ends at once, whatever its question does.
+    return signals.length ? Promise.race([goes, new Promise((_, reject) => {
+      signals.forEach((signal) => signal.addEventListener('abort', () => reject(reasonOf(signal)), { once: true }));
+    })]) : goes;
   }
 
   // Waits until a read may go: the page is on its screen, and the gate lets it. That

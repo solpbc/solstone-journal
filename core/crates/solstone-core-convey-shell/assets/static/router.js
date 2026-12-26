@@ -1086,7 +1086,10 @@
 
   // A page off the view contract, on either side of the move.
   async function leave(url, mode, agreed = null, remembered = mode === 'pop') {
-    const app = knownApp(viewOf(url.pathname));
+    const name = viewOf(url.pathname);
+    const app = knownApp(name);
+    // As in `go`. The address can say what the owner was looking for.
+    if (mode !== 'pop' && window.solDashboardLock?.doubtful) return startOver(name, { agreed }).then(() => 'cancelled');
     const first = wholeRisk(agreed);
     const to = poppedTo(mode);
     const askAbout = (risk) => askThen(to, risk, (yes) => leave(url, 'push', yes, remembered), { agreed });

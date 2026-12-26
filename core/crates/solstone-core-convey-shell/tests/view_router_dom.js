@@ -7603,6 +7603,12 @@ asyncCase('whose journal: a page with a draft that can\'t tell whose it is stays
   await page.menu('agents');
   await page.answer(true);
   assert.deepStrictEqual([page.asked.length, lock.over], [2, ['/app/agents/']], 'one question for each press');
+  // So does a link that would load its address whole, words and all.
+  const loads = page.record.assigned.length;
+  await page.press('/app/sources/?item=7');
+  assert.strictEqual(page.asked.length, 3);
+  await page.answer(true);
+  assert.deepStrictEqual([lock.over.at(-1), page.record.assigned.length], ['/app/sources/', loads]);
 
   // With nothing unfinished it goes by itself, to the view that is on the page.
   const { page: other, lock: its, support } = await leftDraft();

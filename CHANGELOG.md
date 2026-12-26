@@ -49,6 +49,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the thinking view, the headings under "show the numbers" no longer switch to English when you change the time range.
 - on the import view, the instructions, search box and categories now follow your browser's text size. when the columns in import history get too narrow, each import's details stack instead of splitting words across lines.
 - if you switch to another journal while a page from the first is still open, that page now opens the today view in the other journal. before, it could go on showing the first one, and anything you searched for or changed there was sent to the other one.
+- if the connection to your journal broke and a different journal then answered at the same address, something you'd typed could be saved in that other journal. now the page first checks that it's still your journal, and saves nothing if it isn't.
+- with your dashboard PIN on, "lock" in the menu now has an icon and lines up with the other names. in the bottom bar on a narrow phone, it no longer cuts "memories" short.
 - on a phone or in a narrow window, moving through a view with the tab key now keeps what you're on above the bottom bar. before, the bar could hide it.
 - on the suggestions view, an entry listed under a suggestion now opens the recording it came from. before, when you had recordings from two devices at the same time, it could open the other one.
 - on the suggestions view, if you leave while one answer is still being saved for several names, a notice now says a change wasn't saved.

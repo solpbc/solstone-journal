@@ -1061,7 +1061,7 @@ test('changes: words typed in a page that can\'t tell whose it is go to no journ
   for (const who of ['two', 'one', 'unmarked']) {
     const page = await pageOf('one', { stream: false, policyAnswers: false });
     const told = [];
-    page.window.solMoves = { changeStopped: () => told.push(1) };
+    page.window.solMoves = { changeStopped: (how) => told.push(how?.over) };
     page.window.solRouter = { startOver() {} };
     settledState(page.window.apiJson('/api/shell'));
     await flush();
@@ -1083,7 +1083,7 @@ test('changes: words typed in a page that can\'t tell whose it is go to no journ
     assert.strictEqual(typed(page), unnamed ? 4 : 0, who);
     if (unnamed) continue;
     assert.deepStrictEqual(tried.map((change) => page.window.writeOutcome(change.error)), Array(4).fill('not_sent'), who);
-    assert.strictEqual(told.length, 4, `${who}: the owner is told of each, once`);
+    same(told, Array(4).fill(true), `${who}: the owner is told of each, once, and that this page is over`);
     // What goes on by itself, from before and from now, is told to stop too.
     const later = page.window.solContinuity.thisJournal();
     assert.deepStrictEqual([await running(), await later()], ['unproved', 'unproved'], who);
@@ -1115,7 +1115,11 @@ test('changes: after a break one waits for the journal\'s name, and goes once or
       const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
       const say = (name) => names().forEach((call) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: name })));
       assert.deepStrictEqual([typed(page), names().length > 0], [1, true], `${why}: it waits, and asks`);
-      if (what === 'cancelled') controller.abort();
+      if (what === 'cancelled') {
+        controller.abort();
+        await flush();
+        assert.ok(change.done, `${why}: at once, with its question still out`);
+      }
       if (what === 'cut again') page.sources.at(-1).onerror({});
       if (what === 'refused') names().forEach((call) => call.respond(404));
       else if (what === 'none' || what === 'late') await page.clock.advance(15_000);

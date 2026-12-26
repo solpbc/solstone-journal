@@ -303,8 +303,8 @@
     document.addEventListener(type, onPress, { capture: true, passive: true });
   });
 
-  function showUnsaved() {
-    showNotice('unsaved', words('journal.window.shared.change.not.saved'), [
+  function showUnsaved(message = 'journal.window.shared.change.not.saved') {
+    showNotice('unsaved', words(message), [
       [words('journal.window.chrome.console.action.close'), clearNotice]
     ]);
   }
@@ -313,10 +313,12 @@
   // so itself. The dialog says it when the owner has just pressed something,
   // and a dialog that goes because the link is back leaves the notice behind:
   // going without a word would look as if the change had been saved.
-  function changeStopped() {
+  // `over`: this page can't save any more, so doing it again won't help.
+  function changeStopped({ over = false } = {}) {
     stoppedAt = Date.now();
     if (out) out.unsent = true;
-    if (window.appEvents.linkLost() && Date.now() - pressedAt < PRESS_MS) window.appEvents.want(null, { stopped: true, onReturn: showUnsaved });
+    if (over) showUnsaved('journal.window.shared.change.page.over');
+    else if (window.appEvents.linkLost() && Date.now() - pressedAt < PRESS_MS) window.appEvents.want(null, { stopped: true, onReturn: () => showUnsaved() });
     else showUnsaved();
   }
 
