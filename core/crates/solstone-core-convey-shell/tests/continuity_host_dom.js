@@ -1297,6 +1297,60 @@ test('changes: what a page saves as its app takes it away goes before the page e
   }
 });
 
+test('sent: a name said before a stream that came and went meanwhile sends nothing', async () => {
+  for (const [who, bodies] of [['two', []], ['one', ['typed']]]) {
+    for (const by of ['apiJson', 'fetch']) {
+      const why = `${who}, ${by}`;
+      const page = await pageOf('one');
+      page.window.solMoves = { changeStopped() {} };
+      const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+      const say = (call, name) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: name }));
+      const sent = () => page.calls.filter((call) => call.method === 'POST').map((call) => call.url.split('?')[1]);
+      page.policyAnswers = false;
+      page.sources[0].readyState = 0;
+      page.sources[0].onerror({});
+      await flush();
+      settledState(page.window[by](`${TYPED}?typed`, { method: 'POST', body: '1' }));
+      settledState(page.window[by](WORDS));
+      await flush();
+      const old = names();
+      assert.ok(old.length > 0, why);
+      // The next stream opens, and is gone before anything was said on it.
+      await reopen(page);
+      page.sources.at(-1).readyState = 0;
+      page.sources.at(-1).onerror({});
+      await flush();
+      old.filter((call) => !call.settled).forEach((call) => say(call, 'one'));
+      await flush();
+      assert.deepStrictEqual([sent(), page.of(WORDS).length], [[], 0], `${why}: A said it before that stream`);
+      for (let n = 0; n < 8; n += 1) { names().forEach((call) => say(call, who)); await page.clock.advance(100); }
+      assert.deepStrictEqual([sent(), page.of(WORDS).length, page.left.length], [bodies, bodies.length, who === 'two' ? 1 : 0], why);
+    }
+  }
+});
+
+test('changes: a question that hangs holds none back in a journal without a name either', async () => {
+  const page = await pageOf('unmarked');
+  let told = 0;
+  page.window.solMoves = { changeStopped() { told += 1; } };
+  const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+  page.policyAnswers = false;
+  page.sources[0].readyState = 0;
+  page.sources[0].onerror({});
+  await flush();
+  const before = new Set(names());
+  sendTyped(page);
+  await flush();
+  const hangs = names().filter((call) => !before.has(call));
+  assert.deepStrictEqual([hangs.length, typed(page)], [1, 0]);
+  await reopen(page);
+  names().filter((call) => !hangs.includes(call)).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+  await flush();
+  assert.deepStrictEqual([hangs[0].settled ?? false, typed(page)], [false, 1]);
+  await page.clock.advance(20_000);
+  assert.deepStrictEqual([typed(page), told], [1, 0]);
+});
+
 test('changes: a question that hangs holds none back once the journal has said its name another way', async () => {
   for (const [who, sent] of [['one', ['1', '2', '3']], ['two', []]]) {
     const page = await pageOf('one');

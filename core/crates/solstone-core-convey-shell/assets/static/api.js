@@ -899,16 +899,16 @@
     while (line.length) {
       const asked = [...line];
       const answer = await window.solDashboardLock.sameForChange().catch(() => 'no');
+      releaseWhenSure();
       const over = asked.filter((change) => line.includes(change)
         && (answer !== 'late' || (change.asked += 1) > RETRY_DELAYS_MS.length));
       line = line.filter((change) => !over.includes(change));
       release(over, answer === 'same');
-      releaseWhenSure();
     }
     asking = false;
   }
-  // A question can hang while the journal says its name another way.
-  window.addEventListener('sol-dashboard-journal-named', releaseWhenSure);
+  // A question can hang while the page becomes sure another way.
+  window.addEventListener('sol-dashboard-journal-heard', releaseWhenSure);
 
   // Waits until a read may go: the page is on its screen, and the gate lets it. That
   // is looked at again after each wait.

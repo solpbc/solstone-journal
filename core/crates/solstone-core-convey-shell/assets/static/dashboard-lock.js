@@ -549,6 +549,7 @@
   // newer one can be from before it, and says nothing of who answers there now.
   // `own`: nothing could have come between the page and its journal by then.
   const openNow = () => window.appEvents?.openStream?.() || null;
+  const openings = () => window.appEvents?.openings?.() || 0;
   function answeredBy(name, on, own) {
     if (!name) return;
     const stream = openNow();
@@ -567,14 +568,17 @@
     }
     journalName = name;
     window.appEvents?.reach?.();
-    if (name === 'unmarked') return;
+    if (name === 'unmarked') {
+      window.dispatchEvent(new Event('sol-dashboard-journal-heard'));
+      return;
+    }
     const another = journal && journal !== name;
     journal = name;
     if (another) startOver('/');
     // What is on the page can be another's than the one that has said its name, so a
     // new page takes over once the owner has nothing unfinished in this one.
     else if (unproved) window.solRouter?.startOver ? window.solRouter.startOver() : startOver(location.pathname.match(/^\/app\/[^/]+\//)?.[0] || '/');
-    else window.dispatchEvent(new Event('sol-dashboard-journal-named'));
+    else window.dispatchEvent(new Event('sol-dashboard-journal-heard'));
   }
   // Behind a new stream there can be another journal. The page asks as the stream
   // opens, and when that gets no usable answer it goes on asking, less and less often,
@@ -601,7 +605,8 @@
   // Whether the journal that answers now is the one this page is of, for what comes
   // out of the page's memory or its history (router.js). 'same', or 'unread' while it
   // hasn't said: a journal answers without its name when it can't read it just then.
-  // 'late' when a new stream opened meanwhile, so the answer can be from before it.
+  // 'late' when a new stream opened meanwhile, also one that is gone again, so the
+  // answer can be from before it.
   // 'nameless' when neither has one and no stream is open to tie the two together.
   // 'unproved' when it never had one and the stream has broken since, so nothing can
   // tell it from another. 'other' when this page is on its way out.
@@ -653,13 +658,13 @@
   // whatever asks this began.
   async function whoAnswers() {
     try {
-      const { status, data, proxy, on, own } = await request('', undefined, { offScreen: true });
+      const { status, data, proxy, on, opened, own } = await request('', undefined, { offScreen: true });
       if (proxy) return null;
       if (status === 401 || status === 403) window.accessEnded?.('/');
       if (status >= 400 && status < 500) return { refused: true };
       if (status !== 200 || typeof data?.journal_id !== 'string' || !data.journal_id) return null;
       answeredBy(data.journal_id, on, own);
-      return { name: data.journal_id, late: on !== openNow() };
+      return { name: data.journal_id, late: on !== openNow() || opened !== openings() };
     } catch (_) {
       return null;
     }
@@ -701,6 +706,7 @@
   async function request(path, options, { again = false, offScreen = false } = {}) {
     const sent = ++requests;
     const on = openNow();
+    const opened = openings();
     const own = window.appEvents?.unbroken?.() !== false;
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 8000);
@@ -730,7 +736,7 @@
       });
       // The phone's proxy answers for a journal it can't reach with a 502.
       heard(response.status < (options ? 500 : 300));
-      return { status: response.status, data, proxy: refusedByProxy(response), on, own };
+      return { status: response.status, data, proxy: refusedByProxy(response), on, opened, own };
     } catch (error) {
       heard(false);
       throw error;

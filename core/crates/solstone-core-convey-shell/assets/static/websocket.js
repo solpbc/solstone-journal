@@ -42,6 +42,7 @@
   let down = false;
   let unwatched = false;
   let quiet = false;
+  let openings = 0;
   let statusIcon = null;
 
   // Connection metrics
@@ -858,7 +859,9 @@
     answered();
     // Frames from before the page was seen again are delivered first.
     if (lastEventAt - visibleSince < RETURN_GRACE_MS) return;
+    const again = quiet;
     quiet = false;
+    if (again) window.dispatchEvent(new Event('sol-dashboard-journal-heard'));
     endVerify(true);
   }
 
@@ -1455,6 +1458,7 @@
     renderReconnectModal();
 
     source.onopen = () => {
+      openings += 1;
       if (source !== eventSource) return;
       reach();
       window.solDashboardLock?.refresh(true);
@@ -1656,6 +1660,8 @@
     // The stream that is open, or null. As long as it is the same one, nothing
     // came between the page and the journal.
     openStream: () => (eventSource?.readyState === 1 && !quiet ? eventSource : null),
+    // How many have opened. One can have come and gone while a question was out.
+    openings: () => openings,
     // Nothing can have come between the page and the journal since the journal first
     // answered. A name asked for while this holds is the page's own.
     unbroken,
