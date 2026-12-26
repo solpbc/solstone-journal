@@ -11,4 +11,6 @@ pub mod pins;
 pub mod v2_registry;
 
 #[cfg(test)]
+mod snapshot_index;
+#[cfg(test)]
 mod tests;

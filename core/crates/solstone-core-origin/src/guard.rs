@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::pins::{
-    PinsError, head_origin_pins, historical_origin_pins, supported_release_versions,
+    OriginPin, PinsError, head_origin_pins, historical_origin_pins, supported_release_versions,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,21 +33,29 @@ pub enum GuardError {
 
 // Operator approval was given for de-publication of this one pre-v2 archive on 2026-09-28.
 // Other v1 pins remain protected; all v2+ pins remain protected.
-const APPROVED_PRE_V2_DEPUBLICATION: &str =
+pub(crate) const APPROVED_PRE_V2_DEPUBLICATION: &str =
     "providers/nvattest/libnvat-linux-x86_64-1.2.2-sol.1-archive.tar.xz";
 
-/// Production composition: preserve all historical pins except pre-v2 pins
-/// for the one archive explicitly approved for de-publication.
-pub fn assess_prune_with_current_support(origin_key: &str) -> Result<PruneAssessment, GuardError> {
-    let mut supported = supported_release_versions()?;
+pub(crate) fn filter_supported_for_current_policy(
+    origin_key: &str,
+    supported: &BTreeSet<String>,
+) -> BTreeSet<String> {
+    let mut filtered = supported.clone();
     if origin_key == APPROVED_PRE_V2_DEPUBLICATION {
-        supported.retain(|version| {
+        filtered.retain(|version| {
             version
                 .split_once('.')
                 .and_then(|(major, _)| major.parse::<u64>().ok())
                 .is_none_or(|major| major >= 2)
         });
     }
+    filtered
+}
+
+/// Production composition: preserve all historical pins except pre-v2 pins
+/// for the one archive explicitly approved for de-publication.
+pub fn assess_prune_with_current_support(origin_key: &str) -> Result<PruneAssessment, GuardError> {
+    let supported = filter_supported_for_current_policy(origin_key, &supported_release_versions()?);
     assess_prune(origin_key, &supported)
 }
 
@@ -58,27 +66,42 @@ pub(crate) fn assess_prune(
     supported_releases: &BTreeSet<String>,
 ) -> Result<PruneAssessment, GuardError> {
     let historical = historical_origin_pins()?;
+    let head = head_origin_pins()?;
+    Ok(assess_prune_from_inputs(
+        origin_key,
+        supported_releases,
+        &historical,
+        &head,
+    ))
+}
+
+pub(crate) fn assess_prune_from_inputs(
+    origin_key: &str,
+    supported_releases: &BTreeSet<String>,
+    historical: &BTreeMap<String, Vec<OriginPin>>,
+    head: &[OriginPin],
+) -> PruneAssessment {
     let mut universe = BTreeMap::<String, Vec<PinOwner>>::new();
     for (release, pins) in historical {
         for pin in pins {
-            let owners = universe.entry(pin.origin_key).or_default();
-            if supported_releases.contains(&release) {
+            let owners = universe.entry(pin.origin_key.clone()).or_default();
+            if supported_releases.contains(release) {
                 owners.push(PinOwner::Release(release.clone()));
             }
         }
     }
-    for pin in head_origin_pins()? {
+    for pin in head {
         universe
-            .entry(pin.origin_key)
+            .entry(pin.origin_key.clone())
             .or_default()
             .push(PinOwner::HeadUnreleased);
     }
     match universe.get(origin_key) {
-        None => Ok(PruneAssessment::Unknown),
-        Some(owners) if owners.is_empty() => Ok(PruneAssessment::Prunable),
-        Some(owners) => Ok(PruneAssessment::PinnedBy {
+        None => PruneAssessment::Unknown,
+        Some(owners) if owners.is_empty() => PruneAssessment::Prunable,
+        Some(owners) => PruneAssessment::PinnedBy {
             owners: owners.clone(),
-        }),
+        },
     }
 }
 

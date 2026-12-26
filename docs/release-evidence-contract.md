@@ -75,19 +75,26 @@ target and name. The adapter requires an exact match. With no IDs, it omits
 
 `core/crates/solstone-core-origin/pins/v<version>.json` lists, for one release,
 each origin artifact it depends on: the origin key, its SHA-256, and the unit it
-belongs to. `pins.rs` compiles every listed release's pins into the crate. The
-retention guard (`guard.rs`) refuses by default to prune an origin artifact
-that a supported release still pins. Its one explicit exception permits the
-operator-approved removal of the `sol.1` Linux x86_64 nvattest archive pinned
-only by pre-v2 releases. Other historical pins remain protected, including
-the `sol.2` macOS artifact pinned by pre-v2 releases.
+belongs to. The crate's build script (`core/crates/solstone-core-origin/build.rs`)
+discovers every `v<major>.<minor>.<patch>.json` file under `pins/` at compile
+time and embeds its contents into the crate, so runtime checks do not depend on
+the `pins/` directory being present on disk. The retention guard (`guard.rs`)
+refuses by default to prune an origin artifact that a supported release still
+pins. Its one explicit exception permits the operator-approved removal of the
+`sol.1` Linux x86_64 nvattest archive pinned only by pre-v2 releases. Other
+historical pins remain protected, including the `sol.2` macOS artifact pinned
+by pre-v2 releases.
 
 A test (`snapshot_files_and_transparency_log_are_bijective` in
 `core/crates/solstone-core-origin/src/tests.rs`) requires the pinned versions to
 equal the release inventory: the versions in `transparency-head-log.jsonl` plus
 the versions in the v2 origin release registry. This inventory remains complete
-when a specific retention decision narrows support for one artifact. A new
-release adds its pin file, its `pins.rs` entry and its registry entry together.
+when a specific retention decision narrows support for one artifact. Independent
+ownership expectations for tracked origin keys live in
+`core/crates/solstone-core-origin/pin-owner-expectations.json`, which separates
+released owners from `HEAD`. A new release adds its pin file and registry entry
+together, and updates `pin-owner-expectations.json` only when the release pins a
+tracked key; no Rust source files change during routine admission.
 
 ## Related
 

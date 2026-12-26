@@ -10,131 +10,7 @@ use std::path::{Path, PathBuf};
 use serde::Deserialize;
 use thiserror::Error;
 
-const SNAPSHOTS: &[(&str, &str)] = &[
-    ("1.0.12", include_str!("../pins/v1.0.12.json")),
-    ("1.0.13", include_str!("../pins/v1.0.13.json")),
-    ("1.0.15", include_str!("../pins/v1.0.15.json")),
-    ("1.0.16", include_str!("../pins/v1.0.16.json")),
-    ("1.0.17", include_str!("../pins/v1.0.17.json")),
-    ("1.0.18", include_str!("../pins/v1.0.18.json")),
-    ("1.0.19", include_str!("../pins/v1.0.19.json")),
-    ("1.0.20", include_str!("../pins/v1.0.20.json")),
-    ("1.0.21", include_str!("../pins/v1.0.21.json")),
-    ("1.0.22", include_str!("../pins/v1.0.22.json")),
-    ("2.0.0", include_str!("../pins/v2.0.0.json")),
-    ("2.0.1", include_str!("../pins/v2.0.1.json")),
-    ("2.0.3", include_str!("../pins/v2.0.3.json")),
-    ("2.0.4", include_str!("../pins/v2.0.4.json")),
-    ("2.0.5", include_str!("../pins/v2.0.5.json")),
-    ("2.0.6", include_str!("../pins/v2.0.6.json")),
-    ("2.0.7", include_str!("../pins/v2.0.7.json")),
-    ("2.0.8", include_str!("../pins/v2.0.8.json")),
-    ("2.0.9", include_str!("../pins/v2.0.9.json")),
-    ("2.0.10", include_str!("../pins/v2.0.10.json")),
-    ("2.0.11", include_str!("../pins/v2.0.11.json")),
-    ("2.0.12", include_str!("../pins/v2.0.12.json")),
-    ("2.0.13", include_str!("../pins/v2.0.13.json")),
-    ("2.0.14", include_str!("../pins/v2.0.14.json")),
-    ("2.0.15", include_str!("../pins/v2.0.15.json")),
-    ("2.0.16", include_str!("../pins/v2.0.16.json")),
-    ("2.0.17", include_str!("../pins/v2.0.17.json")),
-    ("2.0.18", include_str!("../pins/v2.0.18.json")),
-    ("2.0.19", include_str!("../pins/v2.0.19.json")),
-    ("2.0.22", include_str!("../pins/v2.0.22.json")),
-    ("2.0.23", include_str!("../pins/v2.0.23.json")),
-    ("2.0.24", include_str!("../pins/v2.0.24.json")),
-    ("2.0.26", include_str!("../pins/v2.0.26.json")),
-    ("2.0.27", include_str!("../pins/v2.0.27.json")),
-    ("2.0.28", include_str!("../pins/v2.0.28.json")),
-    ("2.0.29", include_str!("../pins/v2.0.29.json")),
-    ("2.0.30", include_str!("../pins/v2.0.30.json")),
-    ("2.0.31", include_str!("../pins/v2.0.31.json")),
-    ("2.0.32", include_str!("../pins/v2.0.32.json")),
-    ("2.0.33", include_str!("../pins/v2.0.33.json")),
-    ("2.0.34", include_str!("../pins/v2.0.34.json")),
-    ("2.0.35", include_str!("../pins/v2.0.35.json")),
-    ("2.0.37", include_str!("../pins/v2.0.37.json")),
-    ("2.0.38", include_str!("../pins/v2.0.38.json")),
-    ("2.0.40", include_str!("../pins/v2.0.40.json")),
-    ("2.0.41", include_str!("../pins/v2.0.41.json")),
-    ("2.0.42", include_str!("../pins/v2.0.42.json")),
-    ("2.0.43", include_str!("../pins/v2.0.43.json")),
-    ("2.0.45", include_str!("../pins/v2.0.45.json")),
-    ("2.0.46", include_str!("../pins/v2.0.46.json")),
-    ("2.0.47", include_str!("../pins/v2.0.47.json")),
-    ("2.0.48", include_str!("../pins/v2.0.48.json")),
-    ("2.0.49", include_str!("../pins/v2.0.49.json")),
-    ("2.0.50", include_str!("../pins/v2.0.50.json")),
-    ("2.0.51", include_str!("../pins/v2.0.51.json")),
-    ("2.0.52", include_str!("../pins/v2.0.52.json")),
-    ("2.0.53", include_str!("../pins/v2.0.53.json")),
-    ("2.0.54", include_str!("../pins/v2.0.54.json")),
-    ("2.0.55", include_str!("../pins/v2.0.55.json")),
-    ("2.0.56", include_str!("../pins/v2.0.56.json")),
-    ("2.0.57", include_str!("../pins/v2.0.57.json")),
-    ("2.0.58", include_str!("../pins/v2.0.58.json")),
-    ("2.0.59", include_str!("../pins/v2.0.59.json")),
-    ("2.0.60", include_str!("../pins/v2.0.60.json")),
-    ("2.0.61", include_str!("../pins/v2.0.61.json")),
-    ("2.0.62", include_str!("../pins/v2.0.62.json")),
-    ("2.0.63", include_str!("../pins/v2.0.63.json")),
-    ("2.0.64", include_str!("../pins/v2.0.64.json")),
-    ("2.0.65", include_str!("../pins/v2.0.65.json")),
-    ("2.0.66", include_str!("../pins/v2.0.66.json")),
-    ("2.0.67", include_str!("../pins/v2.0.67.json")),
-    ("2.0.68", include_str!("../pins/v2.0.68.json")),
-    ("2.0.69", include_str!("../pins/v2.0.69.json")),
-    ("2.0.70", include_str!("../pins/v2.0.70.json")),
-    ("2.0.71", include_str!("../pins/v2.0.71.json")),
-    ("2.0.72", include_str!("../pins/v2.0.72.json")),
-    ("2.0.73", include_str!("../pins/v2.0.73.json")),
-    ("2.0.74", include_str!("../pins/v2.0.74.json")),
-    ("2.0.75", include_str!("../pins/v2.0.75.json")),
-    ("2.0.76", include_str!("../pins/v2.0.76.json")),
-    ("2.0.78", include_str!("../pins/v2.0.78.json")),
-    ("2.0.79", include_str!("../pins/v2.0.79.json")),
-    ("2.0.80", include_str!("../pins/v2.0.80.json")),
-    ("2.0.81", include_str!("../pins/v2.0.81.json")),
-    ("2.0.82", include_str!("../pins/v2.0.82.json")),
-    ("2.0.83", include_str!("../pins/v2.0.83.json")),
-    ("2.0.84", include_str!("../pins/v2.0.84.json")),
-    ("2.0.85", include_str!("../pins/v2.0.85.json")),
-    ("2.0.86", include_str!("../pins/v2.0.86.json")),
-    ("2.0.87", include_str!("../pins/v2.0.87.json")),
-    ("2.0.88", include_str!("../pins/v2.0.88.json")),
-    ("2.0.89", include_str!("../pins/v2.0.89.json")),
-    ("2.0.90", include_str!("../pins/v2.0.90.json")),
-    ("2.0.91", include_str!("../pins/v2.0.91.json")),
-    ("2.0.92", include_str!("../pins/v2.0.92.json")),
-    ("2.0.93", include_str!("../pins/v2.0.93.json")),
-    ("2.0.94", include_str!("../pins/v2.0.94.json")),
-    ("2.0.95", include_str!("../pins/v2.0.95.json")),
-    ("2.0.96", include_str!("../pins/v2.0.96.json")),
-    ("2.0.97", include_str!("../pins/v2.0.97.json")),
-    ("2.0.98", include_str!("../pins/v2.0.98.json")),
-    ("2.0.99", include_str!("../pins/v2.0.99.json")),
-    ("2.0.100", include_str!("../pins/v2.0.100.json")),
-    ("2.0.102", include_str!("../pins/v2.0.102.json")),
-    ("2.0.103", include_str!("../pins/v2.0.103.json")),
-    ("2.0.104", include_str!("../pins/v2.0.104.json")),
-    ("2.0.105", include_str!("../pins/v2.0.105.json")),
-    ("2.0.106", include_str!("../pins/v2.0.106.json")),
-    ("2.0.107", include_str!("../pins/v2.0.107.json")),
-    ("2.0.108", include_str!("../pins/v2.0.108.json")),
-    ("2.0.109", include_str!("../pins/v2.0.109.json")),
-    ("2.0.110", include_str!("../pins/v2.0.110.json")),
-    ("2.0.111", include_str!("../pins/v2.0.111.json")),
-    ("2.0.112", include_str!("../pins/v2.0.112.json")),
-    ("2.0.114", include_str!("../pins/v2.0.114.json")),
-    ("2.0.115", include_str!("../pins/v2.0.115.json")),
-    ("2.0.116", include_str!("../pins/v2.0.116.json")),
-    ("2.0.117", include_str!("../pins/v2.0.117.json")),
-    ("2.0.118", include_str!("../pins/v2.0.118.json")),
-    ("2.0.119", include_str!("../pins/v2.0.119.json")),
-    ("2.0.120", include_str!("../pins/v2.0.120.json")),
-    ("2.0.121", include_str!("../pins/v2.0.121.json")),
-    ("2.0.122", include_str!("../pins/v2.0.122.json")),
-];
+include!(concat!(env!("OUT_DIR"), "/pin_snapshots.rs"));
 
 const AUTHORITY_PATH: &str = "core/fixtures/nvattest_authority_v1.json";
 const TRANSPARENCY_LOG_PATH: &str = "transparency-head-log.jsonl";
@@ -177,10 +53,19 @@ pub enum PinsError {
     },
     #[error("transparency log {path} has no release rows")]
     TransparencyLogEmpty { path: PathBuf },
+    #[error("no compiled pin snapshots are present")]
+    SnapshotsEmpty,
     #[error("cannot parse pin snapshot for release {release_version}: {source}")]
     SnapshotParse {
         release_version: String,
         source: serde_json::Error,
+    },
+    #[error("pin snapshots repeat release {release_version}")]
+    SnapshotDuplicateRelease { release_version: String },
+    #[error("pin snapshot {release_version} has unsupported schema_version {schema_version}")]
+    SnapshotSchemaVersion {
+        release_version: String,
+        schema_version: u8,
     },
     #[error(
         "pin snapshot filename version {filename_version} disagrees with document version {document_version}"
@@ -188,6 +73,11 @@ pub enum PinsError {
     SnapshotVersionMismatch {
         filename_version: String,
         document_version: String,
+    },
+    #[error("pin snapshot {release_version} is invalid: {detail}")]
+    SnapshotInvalid {
+        release_version: String,
+        detail: String,
     },
     #[error("pin snapshot {release_version} repeats origin key {origin_key}")]
     SnapshotDuplicateOriginKey {
@@ -205,6 +95,7 @@ pub enum PinsError {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Snapshot {
     schema_version: u8,
     release_version: String,
@@ -213,6 +104,7 @@ struct Snapshot {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct SnapshotPin {
     origin_key: String,
     sha256: String,
@@ -222,6 +114,17 @@ struct SnapshotPin {
 #[derive(Debug, Deserialize)]
 struct TransparencyRow {
     version: String,
+}
+
+fn valid_sha256(value: &str) -> bool {
+    value.len() == 64
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+fn non_empty_trimmed(value: &str) -> bool {
+    !value.is_empty() && value.trim() == value
 }
 
 pub fn repository_root() -> Result<PathBuf, PinsError> {
@@ -340,47 +243,101 @@ pub fn catalog_origin_pins() -> Vec<OriginPin> {
 }
 
 fn snapshots() -> Result<BTreeMap<String, Vec<OriginPin>>, PinsError> {
-    SNAPSHOTS
-        .iter()
-        .map(|(filename_version, text)| {
-            let snapshot = serde_json::from_str::<Snapshot>(text).map_err(|source| {
-                PinsError::SnapshotParse {
-                    release_version: (*filename_version).to_owned(),
-                    source,
-                }
+    parse_snapshots(SNAPSHOTS)
+}
+
+pub(crate) fn parse_snapshots(
+    entries: &[(&str, &str)],
+) -> Result<BTreeMap<String, Vec<OriginPin>>, PinsError> {
+    if entries.is_empty() {
+        return Err(PinsError::SnapshotsEmpty);
+    }
+    let mut releases = BTreeMap::new();
+    for (filename_version, text) in entries {
+        let snapshot =
+            serde_json::from_str::<Snapshot>(text).map_err(|source| PinsError::SnapshotParse {
+                release_version: (*filename_version).to_owned(),
+                source,
             })?;
-            if snapshot.release_version != *filename_version {
-                return Err(PinsError::SnapshotVersionMismatch {
-                    filename_version: (*filename_version).to_owned(),
-                    document_version: snapshot.release_version,
-                });
-            }
-            let _hosts = snapshot.non_origin_upstream_hosts;
-            let _schema = snapshot.schema_version;
-            let mut keys = BTreeSet::new();
-            let pins = snapshot
-                .origin_pins
-                .into_iter()
-                .map(|pin| {
-                    if !keys.insert(pin.origin_key.clone()) {
-                        return Err(PinsError::SnapshotDuplicateOriginKey {
-                            release_version: (*filename_version).to_owned(),
-                            origin_key: pin.origin_key,
-                        });
-                    }
-                    Ok(OriginPin {
+        if snapshot.schema_version != 1 {
+            return Err(PinsError::SnapshotSchemaVersion {
+                release_version: (*filename_version).to_owned(),
+                schema_version: snapshot.schema_version,
+            });
+        }
+        if snapshot.release_version != *filename_version {
+            return Err(PinsError::SnapshotVersionMismatch {
+                filename_version: (*filename_version).to_owned(),
+                document_version: snapshot.release_version,
+            });
+        }
+        if snapshot.non_origin_upstream_hosts.is_empty()
+            || snapshot
+                .non_origin_upstream_hosts
+                .iter()
+                .any(|host| !non_empty_trimmed(host))
+        {
+            return Err(PinsError::SnapshotInvalid {
+                release_version: (*filename_version).to_owned(),
+                detail: "non_origin_upstream_hosts must contain non-empty trimmed hostnames"
+                    .to_owned(),
+            });
+        }
+        if snapshot.origin_pins.is_empty() {
+            return Err(PinsError::SnapshotInvalid {
+                release_version: (*filename_version).to_owned(),
+                detail: "origin_pins must not be empty".to_owned(),
+            });
+        }
+        let mut keys = BTreeSet::new();
+        let pins = snapshot
+            .origin_pins
+            .into_iter()
+            .map(|pin| {
+                if !non_empty_trimmed(&pin.origin_key) {
+                    return Err(PinsError::SnapshotInvalid {
+                        release_version: (*filename_version).to_owned(),
+                        detail: "origin_key must be non-empty and trimmed".to_owned(),
+                    });
+                }
+                if !non_empty_trimmed(&pin.unit) {
+                    return Err(PinsError::SnapshotInvalid {
+                        release_version: (*filename_version).to_owned(),
+                        detail: format!("pin {} has invalid unit", pin.origin_key),
+                    });
+                }
+                if !valid_sha256(&pin.sha256) {
+                    return Err(PinsError::SnapshotInvalid {
+                        release_version: (*filename_version).to_owned(),
+                        detail: format!("pin {} sha256 must be lowercase SHA-256", pin.origin_key),
+                    });
+                }
+                if !keys.insert(pin.origin_key.clone()) {
+                    return Err(PinsError::SnapshotDuplicateOriginKey {
+                        release_version: (*filename_version).to_owned(),
                         origin_key: pin.origin_key,
-                        sha256: pin.sha256,
-                        unit: pin.unit,
-                        version: Some((*filename_version).to_owned()),
-                        size_bytes: None,
-                        upstream_url: None,
-                    })
+                    });
+                }
+                Ok(OriginPin {
+                    origin_key: pin.origin_key,
+                    sha256: pin.sha256,
+                    unit: pin.unit,
+                    version: Some((*filename_version).to_owned()),
+                    size_bytes: None,
+                    upstream_url: None,
                 })
-                .collect::<Result<Vec<_>, _>>()?;
-            Ok(((*filename_version).to_owned(), pins))
-        })
-        .collect()
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        if releases
+            .insert((*filename_version).to_owned(), pins)
+            .is_some()
+        {
+            return Err(PinsError::SnapshotDuplicateRelease {
+                release_version: (*filename_version).to_owned(),
+            });
+        }
+    }
+    Ok(releases)
 }
 
 pub fn authority_origin_pins() -> Result<Vec<OriginPin>, PinsError> {

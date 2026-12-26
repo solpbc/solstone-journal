@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use crate::gate::assert_head_targets_correspond;
 use crate::guard::{
-    GuardError, PinOwner, PruneAssessment, assess_prune, assess_prune_with_current_support,
-    require_prunable,
+    APPROVED_PRE_V2_DEPUBLICATION, GuardError, PinOwner, PruneAssessment, assess_prune,
+    assess_prune_from_inputs, assess_prune_with_current_support,
+    filter_supported_for_current_policy, require_prunable,
 };
 use crate::mirror::{
     MULTIPART_THRESHOLD_BYTES, MirrorError, MirrorTarget, PublishMode, UpstreamHostPolicy,
@@ -22,10 +25,90 @@ use crate::mirror::{
     select_publish_mode, validate_url_for_test,
 };
 use crate::pins::{
-    PinsError, authority_origin_pins_from_test_path, historical_origin_pins, snapshot_versions,
-    supported_release_versions, supported_release_versions_from_test_path,
-    supported_release_versions_from_test_paths,
+    OriginPin, PinsError, authority_origin_pins_from_test_path, historical_origin_pins,
+    parse_snapshots, snapshot_versions, supported_release_versions,
+    supported_release_versions_from_test_path, supported_release_versions_from_test_paths,
 };
+use crate::snapshot_index::{
+    SnapshotFile, discover_snapshots, parse_canonical_version, render_snapshots_module,
+};
+
+const OWNER_EXPECTATIONS_SCHEMA: &str = "solstone-journal/origin-pin-owner-expectations/v1";
+const PIN_OWNER_EXPECTATIONS: &str = include_str!("../pin-owner-expectations.json");
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OwnerExpectations {
+    schema: String,
+    entries: Vec<OwnerExpectation>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OwnerExpectation {
+    origin_key: String,
+    head_unreleased: bool,
+    releases: Vec<String>,
+}
+
+fn parse_owner_expectations(raw: &str) -> Result<OwnerExpectations, String> {
+    let doc = serde_json::from_str::<OwnerExpectations>(raw)
+        .map_err(|error| format!("cannot parse owner expectations: {error}"))?;
+    if doc.schema != OWNER_EXPECTATIONS_SCHEMA {
+        return Err(format!("unsupported expectations schema {:?}", doc.schema));
+    }
+    if doc.entries.is_empty() {
+        return Err("owner expectations must contain at least one entry".to_owned());
+    }
+    let mut seen_keys = BTreeSet::new();
+    for entry in &doc.entries {
+        if entry.origin_key.is_empty() || entry.origin_key.trim() != entry.origin_key {
+            return Err(format!(
+                "owner expectation origin_key {:?} must be non-empty and trimmed",
+                entry.origin_key
+            ));
+        }
+        if !seen_keys.insert(entry.origin_key.as_str()) {
+            return Err(format!(
+                "duplicate owner expectation origin_key {:?}",
+                entry.origin_key
+            ));
+        }
+        if entry.releases.is_empty() && !entry.head_unreleased {
+            return Err(format!(
+                "owner expectation for {:?} must declare at least one release or head_unreleased",
+                entry.origin_key
+            ));
+        }
+        let mut previous: Option<&str> = None;
+        for release in &entry.releases {
+            parse_canonical_version(release)?;
+            if let Some(prev) = previous
+                && prev >= release.as_str()
+            {
+                return Err(format!(
+                    "owner expectation releases for {:?} must be strictly ascending lexicographically ({prev:?} >= {release:?})",
+                    entry.origin_key
+                ));
+            }
+            previous = Some(release.as_str());
+        }
+    }
+    Ok(doc)
+}
+
+fn expected_assessment(entry: &OwnerExpectation) -> PruneAssessment {
+    let mut owners = entry
+        .releases
+        .iter()
+        .cloned()
+        .map(PinOwner::Release)
+        .collect::<Vec<_>>();
+    if entry.head_unreleased {
+        owners.push(PinOwner::HeadUnreleased);
+    }
+    PruneAssessment::PinnedBy { owners }
+}
 
 fn temp(name: &str) -> PathBuf {
     static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -86,131 +169,16 @@ fn mlx_shaped_unknown_key_refuses_by_default() {
 
 #[test]
 fn current_key_names_release_and_head_owners() {
-    let assessment = assess_prune_with_current_support(
-        "assets/ced-model/b5e9a4aad6438763c8da16079d77563fbed35c65/ced-tiny-q8_0.gguf",
-    )
-    .unwrap();
-    assert_eq!(
-        assessment,
-        PruneAssessment::PinnedBy {
-            owners: vec![
-                PinOwner::Release("2.0.0".to_owned()),
-                PinOwner::Release("2.0.1".to_owned()),
-                PinOwner::Release("2.0.10".to_owned()),
-                PinOwner::Release("2.0.100".to_owned()),
-                PinOwner::Release("2.0.102".to_owned()),
-                PinOwner::Release("2.0.103".to_owned()),
-                PinOwner::Release("2.0.104".to_owned()),
-                PinOwner::Release("2.0.105".to_owned()),
-                PinOwner::Release("2.0.106".to_owned()),
-                PinOwner::Release("2.0.107".to_owned()),
-                PinOwner::Release("2.0.108".to_owned()),
-                PinOwner::Release("2.0.109".to_owned()),
-                PinOwner::Release("2.0.11".to_owned()),
-                PinOwner::Release("2.0.110".to_owned()),
-                PinOwner::Release("2.0.111".to_owned()),
-                PinOwner::Release("2.0.112".to_owned()),
-                PinOwner::Release("2.0.114".to_owned()),
-                PinOwner::Release("2.0.115".to_owned()),
-                PinOwner::Release("2.0.116".to_owned()),
-                PinOwner::Release("2.0.117".to_owned()),
-                PinOwner::Release("2.0.118".to_owned()),
-                PinOwner::Release("2.0.119".to_owned()),
-                PinOwner::Release("2.0.12".to_owned()),
-                PinOwner::Release("2.0.120".to_owned()),
-                PinOwner::Release("2.0.121".to_owned()),
-                PinOwner::Release("2.0.122".to_owned()),
-                PinOwner::Release("2.0.13".to_owned()),
-                PinOwner::Release("2.0.14".to_owned()),
-                PinOwner::Release("2.0.15".to_owned()),
-                PinOwner::Release("2.0.16".to_owned()),
-                PinOwner::Release("2.0.17".to_owned()),
-                PinOwner::Release("2.0.18".to_owned()),
-                PinOwner::Release("2.0.19".to_owned()),
-                PinOwner::Release("2.0.22".to_owned()),
-                PinOwner::Release("2.0.23".to_owned()),
-                PinOwner::Release("2.0.24".to_owned()),
-                PinOwner::Release("2.0.26".to_owned()),
-                PinOwner::Release("2.0.27".to_owned()),
-                PinOwner::Release("2.0.28".to_owned()),
-                PinOwner::Release("2.0.29".to_owned()),
-                PinOwner::Release("2.0.3".to_owned()),
-                PinOwner::Release("2.0.30".to_owned()),
-                PinOwner::Release("2.0.31".to_owned()),
-                PinOwner::Release("2.0.32".to_owned()),
-                PinOwner::Release("2.0.33".to_owned()),
-                PinOwner::Release("2.0.34".to_owned()),
-                PinOwner::Release("2.0.35".to_owned()),
-                PinOwner::Release("2.0.37".to_owned()),
-                PinOwner::Release("2.0.38".to_owned()),
-                PinOwner::Release("2.0.4".to_owned()),
-                PinOwner::Release("2.0.40".to_owned()),
-                PinOwner::Release("2.0.41".to_owned()),
-                PinOwner::Release("2.0.42".to_owned()),
-                PinOwner::Release("2.0.43".to_owned()),
-                PinOwner::Release("2.0.45".to_owned()),
-                PinOwner::Release("2.0.46".to_owned()),
-                PinOwner::Release("2.0.47".to_owned()),
-                PinOwner::Release("2.0.48".to_owned()),
-                PinOwner::Release("2.0.49".to_owned()),
-                PinOwner::Release("2.0.5".to_owned()),
-                PinOwner::Release("2.0.50".to_owned()),
-                PinOwner::Release("2.0.51".to_owned()),
-                PinOwner::Release("2.0.52".to_owned()),
-                PinOwner::Release("2.0.53".to_owned()),
-                PinOwner::Release("2.0.54".to_owned()),
-                PinOwner::Release("2.0.55".to_owned()),
-                PinOwner::Release("2.0.56".to_owned()),
-                PinOwner::Release("2.0.57".to_owned()),
-                PinOwner::Release("2.0.58".to_owned()),
-                PinOwner::Release("2.0.59".to_owned()),
-                PinOwner::Release("2.0.6".to_owned()),
-                PinOwner::Release("2.0.60".to_owned()),
-                PinOwner::Release("2.0.61".to_owned()),
-                PinOwner::Release("2.0.62".to_owned()),
-                PinOwner::Release("2.0.63".to_owned()),
-                PinOwner::Release("2.0.64".to_owned()),
-                PinOwner::Release("2.0.65".to_owned()),
-                PinOwner::Release("2.0.66".to_owned()),
-                PinOwner::Release("2.0.67".to_owned()),
-                PinOwner::Release("2.0.68".to_owned()),
-                PinOwner::Release("2.0.69".to_owned()),
-                PinOwner::Release("2.0.7".to_owned()),
-                PinOwner::Release("2.0.70".to_owned()),
-                PinOwner::Release("2.0.71".to_owned()),
-                PinOwner::Release("2.0.72".to_owned()),
-                PinOwner::Release("2.0.73".to_owned()),
-                PinOwner::Release("2.0.74".to_owned()),
-                PinOwner::Release("2.0.75".to_owned()),
-                PinOwner::Release("2.0.76".to_owned()),
-                PinOwner::Release("2.0.78".to_owned()),
-                PinOwner::Release("2.0.79".to_owned()),
-                PinOwner::Release("2.0.8".to_owned()),
-                PinOwner::Release("2.0.80".to_owned()),
-                PinOwner::Release("2.0.81".to_owned()),
-                PinOwner::Release("2.0.82".to_owned()),
-                PinOwner::Release("2.0.83".to_owned()),
-                PinOwner::Release("2.0.84".to_owned()),
-                PinOwner::Release("2.0.85".to_owned()),
-                PinOwner::Release("2.0.86".to_owned()),
-                PinOwner::Release("2.0.87".to_owned()),
-                PinOwner::Release("2.0.88".to_owned()),
-                PinOwner::Release("2.0.89".to_owned()),
-                PinOwner::Release("2.0.9".to_owned()),
-                PinOwner::Release("2.0.90".to_owned()),
-                PinOwner::Release("2.0.91".to_owned()),
-                PinOwner::Release("2.0.92".to_owned()),
-                PinOwner::Release("2.0.93".to_owned()),
-                PinOwner::Release("2.0.94".to_owned()),
-                PinOwner::Release("2.0.95".to_owned()),
-                PinOwner::Release("2.0.96".to_owned()),
-                PinOwner::Release("2.0.97".to_owned()),
-                PinOwner::Release("2.0.98".to_owned()),
-                PinOwner::Release("2.0.99".to_owned()),
-                PinOwner::HeadUnreleased
-            ],
-        }
-    );
+    let expectations = parse_owner_expectations(PIN_OWNER_EXPECTATIONS).unwrap();
+    for entry in &expectations.entries {
+        let assessment = assess_prune_with_current_support(&entry.origin_key).unwrap();
+        assert_eq!(
+            assessment,
+            expected_assessment(entry),
+            "independent owner expectation mismatch for {}",
+            entry.origin_key
+        );
+    }
 }
 
 #[test]
@@ -878,4 +846,367 @@ fn pin_snapshots_declare_non_origin_upstream_hosts() {
                 .is_some_and(|hosts| !hosts.is_empty())
         );
     }
+}
+
+fn synthetic_pin(origin_key: &str) -> OriginPin {
+    OriginPin {
+        origin_key: origin_key.to_owned(),
+        sha256: "a".repeat(64),
+        unit: "fixture".to_owned(),
+        version: Some("1.0.0".to_owned()),
+        size_bytes: None,
+        upstream_url: None,
+    }
+}
+
+fn valid_snapshot_json(version: &str, origin_key: &str) -> String {
+    format!(
+        r#"{{"schema_version":1,"release_version":"{version}","non_origin_upstream_hosts":["github.com"],"origin_pins":[{{"origin_key":"{origin_key}","sha256":"{}","unit":"fixture"}}]}}"#,
+        "a".repeat(64)
+    )
+}
+
+#[test]
+fn compiled_snapshots_retain_immutable_history_floor_without_runtime_pins_lookup() {
+    let versions = snapshot_versions().unwrap();
+    assert!(
+        versions.contains("1.0.12"),
+        "immutable pre-v2 snapshot floor 1.0.12 must remain compiled in"
+    );
+    assert_eq!(versions, supported_release_versions().unwrap());
+}
+
+#[test]
+fn snapshot_index_discovers_sorts_and_renders_compile_time_includes() {
+    let dir = temp("snapshot-index-ok");
+    for name in ["v2.0.10.json", "v1.0.12.json", "v2.0.2.json"] {
+        fs::write(dir.join(name), "{}").unwrap();
+    }
+    let discovered = discover_snapshots(&dir).unwrap();
+    assert_eq!(
+        discovered,
+        vec![
+            SnapshotFile {
+                version: "1.0.12".to_owned(),
+                file_name: "v1.0.12.json".to_owned(),
+            },
+            SnapshotFile {
+                version: "2.0.2".to_owned(),
+                file_name: "v2.0.2.json".to_owned(),
+            },
+            SnapshotFile {
+                version: "2.0.10".to_owned(),
+                file_name: "v2.0.10.json".to_owned(),
+            },
+        ]
+    );
+    let rendered = render_snapshots_module(&discovered).unwrap();
+    assert!(rendered.contains("const SNAPSHOTS: &[(&str, &str)] = &["));
+    assert!(rendered.contains(
+        r#"("1.0.12", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/pins/", "v1.0.12.json")))"#
+    ));
+    assert!(rendered.contains(
+        r#"("2.0.10", include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/pins/", "v2.0.10.json")))"#
+    ));
+    assert!(!rendered.contains("read_to_string"));
+    assert!(!rendered.contains("read_dir"));
+}
+
+#[test]
+fn snapshot_index_rejects_missing_empty_malformed_nested_and_duplicate_entries() {
+    let missing = temp("snapshot-index-missing").join("does-not-exist");
+    assert!(discover_snapshots(&missing).is_err());
+
+    let empty = temp("snapshot-index-empty");
+    assert!(discover_snapshots(&empty).is_err());
+
+    for bad_name in [
+        "README.md",
+        "2.0.1.json",
+        "v2.0.json",
+        "v2.0.1.0.json",
+        "v2.0.01.json",
+        "v02.0.1.json",
+        "v2.0.1-rc1.json",
+        "V2.0.1.json",
+    ] {
+        let dir = temp("snapshot-index-bad-name");
+        fs::write(dir.join("v2.0.0.json"), "{}").unwrap();
+        fs::write(dir.join(bad_name), "{}").unwrap();
+        assert!(
+            discover_snapshots(&dir).is_err(),
+            "expected rejection for {bad_name}"
+        );
+    }
+
+    let nested = temp("snapshot-index-subdir");
+    fs::write(nested.join("v2.0.0.json"), "{}").unwrap();
+    fs::create_dir(nested.join("v2.0.1.json")).unwrap();
+    assert!(discover_snapshots(&nested).is_err());
+
+    #[cfg(unix)]
+    {
+        let target_dir = temp("snapshot-index-symlink-target");
+        let target_file = target_dir.join("real.json");
+        fs::write(&target_file, "{}").unwrap();
+        let link_dir = temp("snapshot-index-symlink");
+        std::os::unix::fs::symlink(&target_file, link_dir.join("v2.0.0.json")).unwrap();
+        assert!(discover_snapshots(&link_dir).is_err());
+    }
+
+    assert!(render_snapshots_module(&[]).is_err());
+    let duplicate = vec![
+        SnapshotFile {
+            version: "2.0.0".to_owned(),
+            file_name: "v2.0.0.json".to_owned(),
+        },
+        SnapshotFile {
+            version: "2.0.0".to_owned(),
+            file_name: "v2.0.0.json".to_owned(),
+        },
+    ];
+    assert!(render_snapshots_module(&duplicate).is_err());
+
+    let mismatched = vec![SnapshotFile {
+        version: "2.0.0".to_owned(),
+        file_name: "v2.0.1.json".to_owned(),
+    }];
+    assert!(render_snapshots_module(&mismatched).is_err());
+}
+
+#[test]
+fn parse_snapshots_rejects_empty_duplicate_and_malformed_snapshots() {
+    let good = valid_snapshot_json("2.0.0", "assets/fixture/file.bin");
+    let parsed = parse_snapshots(&[("2.0.0", &good)]).unwrap();
+    assert_eq!(parsed.len(), 1);
+    assert_eq!(parsed["2.0.0"][0].origin_key, "assets/fixture/file.bin");
+
+    assert!(matches!(
+        parse_snapshots(&[]),
+        Err(PinsError::SnapshotsEmpty)
+    ));
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", &good), ("2.0.0", &good)]),
+        Err(PinsError::SnapshotDuplicateRelease { .. })
+    ));
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", "not json")]),
+        Err(PinsError::SnapshotParse { .. })
+    ));
+    assert!(matches!(
+        parse_snapshots(&[("2.0.1", &good)]),
+        Err(PinsError::SnapshotVersionMismatch { .. })
+    ));
+
+    let bad_schema = good.replace(r#""schema_version":1"#, r#""schema_version":2"#);
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", &bad_schema)]),
+        Err(PinsError::SnapshotSchemaVersion { .. })
+    ));
+
+    let extra_field = good.replace(
+        r#""schema_version":1"#,
+        r#""schema_version":1,"unexpected":true"#,
+    );
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", &extra_field)]),
+        Err(PinsError::SnapshotParse { .. })
+    ));
+
+    let empty_hosts = good.replace(r#"["github.com"]"#, "[]");
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", &empty_hosts)]),
+        Err(PinsError::SnapshotInvalid { .. })
+    ));
+
+    let blank_host = good.replace(r#"["github.com"]"#, r#"[" github.com "]"#);
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", &blank_host)]),
+        Err(PinsError::SnapshotInvalid { .. })
+    ));
+
+    let empty_pins = r#"{"schema_version":1,"release_version":"2.0.0","non_origin_upstream_hosts":["github.com"],"origin_pins":[]}"#;
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", empty_pins)]),
+        Err(PinsError::SnapshotInvalid { .. })
+    ));
+
+    let bad_sha = good.replace(&"a".repeat(64), "NOT-HEX");
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", &bad_sha)]),
+        Err(PinsError::SnapshotInvalid { .. })
+    ));
+
+    let blank_key = good.replace("assets/fixture/file.bin", " ");
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", &blank_key)]),
+        Err(PinsError::SnapshotInvalid { .. })
+    ));
+
+    let dup_key = format!(
+        r#"{{"schema_version":1,"release_version":"2.0.0","non_origin_upstream_hosts":["github.com"],"origin_pins":[{{"origin_key":"assets/a","sha256":"{}","unit":"u"}},{{"origin_key":"assets/a","sha256":"{}","unit":"u"}}]}}"#,
+        "a".repeat(64),
+        "b".repeat(64)
+    );
+    assert!(matches!(
+        parse_snapshots(&[("2.0.0", &dup_key)]),
+        Err(PinsError::SnapshotDuplicateOriginKey { .. })
+    ));
+}
+
+#[test]
+fn owner_expectations_parser_rejects_malformed_duplicate_and_unsorted_inputs() {
+    let valid = format!(
+        r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":"assets/k","head_unreleased":true,"releases":["2.0.0","2.0.10","2.0.2"]}}]}}"#
+    );
+    assert!(parse_owner_expectations(&valid).is_ok());
+
+    for bad in [
+        "not json".to_owned(),
+        r#"{"schema":"wrong/v1","entries":[{"origin_key":"assets/k","head_unreleased":true,"releases":["2.0.0"]}]}"#.to_owned(),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","extra":1,"entries":[{{"origin_key":"assets/k","head_unreleased":true,"releases":["2.0.0"]}}]}}"#
+        ),
+        format!(r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[]}}"#),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":"assets/k","head_unreleased":true,"releases":["2.0.0"]}},{{"origin_key":"assets/k","head_unreleased":false,"releases":["2.0.1"]}}]}}"#
+        ),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":" assets/k ","head_unreleased":true,"releases":["2.0.0"]}}]}}"#
+        ),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":"","head_unreleased":true,"releases":["2.0.0"]}}]}}"#
+        ),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":"assets/k","releases":["2.0.0"]}}]}}"#
+        ),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":"assets/k","head_unreleased":"yes","releases":["2.0.0"]}}]}}"#
+        ),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":"assets/k","head_unreleased":false,"releases":[]}}]}}"#
+        ),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":"assets/k","head_unreleased":true,"releases":["2.0.0","2.0.0"]}}]}}"#
+        ),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":"assets/k","head_unreleased":true,"releases":["2.0.2","2.0.10"]}}]}}"#
+        ),
+        format!(
+            r#"{{"schema":"{OWNER_EXPECTATIONS_SCHEMA}","entries":[{{"origin_key":"assets/k","head_unreleased":true,"releases":["2.0.01"]}}]}}"#
+        ),
+    ] {
+        assert!(
+            parse_owner_expectations(&bad).is_err(),
+            "expected rejection for {bad}"
+        );
+    }
+}
+
+#[test]
+fn owner_expectations_catch_missing_extra_head_and_future_without_key_cases() {
+    let key = "assets/example/model.gguf";
+    let other_key = "assets/example/other.bin";
+    let historical = BTreeMap::from([
+        ("2.0.0".to_owned(), vec![synthetic_pin(key)]),
+        ("2.0.1".to_owned(), vec![synthetic_pin(key)]),
+        // Future release without the tracked key.
+        ("9.9.9".to_owned(), vec![synthetic_pin(other_key)]),
+    ]);
+    let supported = BTreeSet::from(["2.0.0".to_owned(), "2.0.1".to_owned(), "9.9.9".to_owned()]);
+
+    // Future release without key while HEAD still pins key.
+    let head_with_key = vec![synthetic_pin(key)];
+    let actual_with_head = assess_prune_from_inputs(key, &supported, &historical, &head_with_key);
+    let exact_with_head = OwnerExpectation {
+        origin_key: key.to_owned(),
+        head_unreleased: true,
+        releases: vec!["2.0.0".to_owned(), "2.0.1".to_owned()],
+    };
+    assert_eq!(actual_with_head, expected_assessment(&exact_with_head));
+
+    // Missing release owner in expectations fails comparison.
+    let missing_release = OwnerExpectation {
+        origin_key: key.to_owned(),
+        head_unreleased: true,
+        releases: vec!["2.0.0".to_owned()],
+    };
+    assert_ne!(actual_with_head, expected_assessment(&missing_release));
+
+    // Extra release owner (wrongly listing future release without key) fails comparison.
+    let extra_release = OwnerExpectation {
+        origin_key: key.to_owned(),
+        head_unreleased: true,
+        releases: vec!["2.0.0".to_owned(), "2.0.1".to_owned(), "9.9.9".to_owned()],
+    };
+    assert_ne!(actual_with_head, expected_assessment(&extra_release));
+
+    // HEAD expectation flipped false while HEAD pins key fails comparison.
+    let missing_head = OwnerExpectation {
+        origin_key: key.to_owned(),
+        head_unreleased: false,
+        releases: vec!["2.0.0".to_owned(), "2.0.1".to_owned()],
+    };
+    assert_ne!(actual_with_head, expected_assessment(&missing_head));
+
+    // Future release without key after HEAD also dropped key.
+    let head_without_key = vec![synthetic_pin(other_key)];
+    let actual_without_head =
+        assess_prune_from_inputs(key, &supported, &historical, &head_without_key);
+    assert_eq!(actual_without_head, expected_assessment(&missing_head));
+    assert_ne!(actual_without_head, expected_assessment(&exact_with_head));
+
+    // HEAD-only key (not in any release) stays distinct from release owners.
+    let head_only_key = "assets/example/unreleased.bin";
+    let head_only = vec![synthetic_pin(head_only_key)];
+    let actual_head_only =
+        assess_prune_from_inputs(head_only_key, &supported, &historical, &head_only);
+    let expect_head_only = OwnerExpectation {
+        origin_key: head_only_key.to_owned(),
+        head_unreleased: true,
+        releases: Vec::new(),
+    };
+    assert_eq!(actual_head_only, expected_assessment(&expect_head_only));
+    assert_ne!(actual_head_only, PruneAssessment::Prunable);
+}
+
+#[test]
+fn pre_v2_depublication_exception_stays_distinct_from_v2_and_head_ownership() {
+    let key = APPROVED_PRE_V2_DEPUBLICATION;
+    let v1_only_history = BTreeMap::from([("1.0.12".to_owned(), vec![synthetic_pin(key)])]);
+    let supported_v1 = BTreeSet::from(["1.0.12".to_owned()]);
+    let filtered_v1 = filter_supported_for_current_policy(key, &supported_v1);
+    assert_eq!(
+        assess_prune_from_inputs(key, &filtered_v1, &v1_only_history, &[]),
+        PruneAssessment::Prunable
+    );
+    assert_eq!(
+        assess_prune_from_inputs(key, &supported_v1, &v1_only_history, &[]),
+        PruneAssessment::PinnedBy {
+            owners: vec![PinOwner::Release("1.0.12".to_owned())],
+        }
+    );
+
+    // Any v2+ release pinning the archive remains protected under current policy.
+    let v1_and_v2_history = BTreeMap::from([
+        ("1.0.12".to_owned(), vec![synthetic_pin(key)]),
+        ("2.0.0".to_owned(), vec![synthetic_pin(key)]),
+    ]);
+    let supported_v1_v2 = BTreeSet::from(["1.0.12".to_owned(), "2.0.0".to_owned()]);
+    let filtered_v1_v2 = filter_supported_for_current_policy(key, &supported_v1_v2);
+    assert_eq!(
+        assess_prune_from_inputs(key, &filtered_v1_v2, &v1_and_v2_history, &[]),
+        PruneAssessment::PinnedBy {
+            owners: vec![PinOwner::Release("2.0.0".to_owned())],
+        }
+    );
+
+    // HEAD pinning the archive remains protected as HeadUnreleased.
+    let head = vec![synthetic_pin(key)];
+    assert_eq!(
+        assess_prune_from_inputs(key, &filtered_v1, &v1_only_history, &head),
+        PruneAssessment::PinnedBy {
+            owners: vec![PinOwner::HeadUnreleased],
+        }
+    );
 }
