@@ -337,6 +337,17 @@ fn run_cli_in_with_policy(
         config::confidential_audio_enabled(&config),
     ) {
         Ok(resolution) => resolution,
+        // Neither memory nor an engine is what this recording waits for, so admission answers.
+        Err(_)
+            if single_audio_path.as_deref().is_some_and(|audio_path| {
+                stage::recording_waits_for_its_language(journal_path, audio_path, &config)
+            }) =>
+        {
+            backend::BackendResolution {
+                backend: "parakeet".to_owned(),
+                warnings: Vec::new(),
+            }
+        }
         Err(error) => {
             let is_memory_floor_hold = matches!(
                 error,
@@ -2036,6 +2047,62 @@ mod tests {
                 updated_at.parse::<jiff::Timestamp>().is_ok(),
                 "updated_at must be RFC3339: {updated_at}"
             );
+        }
+
+        // 1b. A recording that waits for its own language is not held for memory. Admission answers
+        // it, past the packaged voice models a test has none of.
+        {
+            let dir = make_journal();
+            let seg = dir.path().join("chronicle/20261130/mic/090000_60");
+            std::fs::create_dir_all(&seg).unwrap();
+            let audio = seg.join("audio.flac");
+            std::fs::write(&audio, b"fake").unwrap();
+            let run = |language: &str| {
+                std::fs::write(
+                    dir.path().join("config/journal.json"),
+                    format!(r#"{{"identity": {{"language": "{language}"}}}}"#),
+                )
+                .unwrap();
+                run_cli_in_with_policy(
+                    None,
+                    [audio.to_string_lossy().into_owned()],
+                    dir.path(),
+                    &mut |_| {},
+                    low_memory_policy(),
+                    #[cfg(windows)]
+                    None,
+                )
+                .expect_err("defers")
+            };
+            let held_for_memory = |error: &CliRunError| {
+                matches!(
+                    error,
+                    CliRunError::Transcribe(TranscribeError::SttSurface { .. })
+                )
+            };
+            assert!(!held_for_memory(&run("ko")));
+            let digest = solstone_core_system::speech_routing::hash_raw_file(&audio).unwrap();
+            solstone_core_system::speech_routing::bind_intent_at_admission(
+                dir.path(),
+                &solstone_core_system::speech_routing::unit_for_segment_raw(
+                    "20261130",
+                    "mic",
+                    "090000_60",
+                    "audio.flac",
+                    false,
+                )
+                .unwrap(),
+                "audio.flac",
+                &digest.sha256,
+                digest.size,
+                "ko",
+                solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
+            )
+            .unwrap();
+            // It is bound, so it still waits whatever the journal says since.
+            assert!(!held_for_memory(&run("de")));
+            assert!(!hold_path(dir.path()).exists());
+            assert!(audio.is_file());
         }
 
         // 2. --all with a pending audio file below floor writes the hold file and exits 69.

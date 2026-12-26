@@ -1223,9 +1223,11 @@ window.SolViews.register('health', {
       } else if (itemState === 'target_unsupported') {
         renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.target.unsupported', [], tag, autonym);
         announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.target.unsupported', [['language', autonym]]);
-      } else if (itemState === 'unsupported_language') {
+      } else if (itemState === 'unsupported_language' || itemState === 'not_offered_yet') {
         renderSpeechPackMarkup(stateP, 'journal.window.health.speech.packs.state.unsupported.language', [], tag, autonym);
-        renderSpeechPackMarkup(expP, 'journal.window.health.speech.packs.explanation.unsupported.language', [], tag, autonym);
+        renderSpeechPackMarkup(expP, itemState === 'not_offered_yet'
+          ? 'journal.window.health.speech.packs.explanation.not.offered.yet'
+          : 'journal.window.health.speech.packs.explanation.unsupported.language', [], tag, autonym);
         hasExplanation = true;
         announceKey = window.JournalI18n.render('journal.window.health.speech.packs.state.unsupported.language', [['language', autonym]]);
       } else if (autonym) {

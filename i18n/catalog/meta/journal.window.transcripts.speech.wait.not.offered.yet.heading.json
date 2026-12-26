@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view, heading on a recording that waits until its language can be transcribed.",
+  "context": "Journal window, transcripts view, heading of the card on one recording. A calm state, not an error. language is the language's own name in its own script.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b7714d06d5148ff7e6c7c98a9a7a3416a3d9d057ed42fc7a3387bff614856c96",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

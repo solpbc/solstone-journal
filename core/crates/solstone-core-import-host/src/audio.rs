@@ -26,6 +26,7 @@ use solstone_core_processing_record::{
     vocab,
 };
 use solstone_core_segment::{ImportSource, Kind, StreamHints, touch_stream_health_marker};
+use solstone_core_system::speech_routing::recording_waits_until_offered;
 use solstone_core_system_health::sanitize_os_bytes_for_terminal_bounded;
 use tokio::time::{Instant, timeout};
 
@@ -1948,7 +1949,7 @@ async fn wait_for_processing(
     connection.start();
 
     let mut last_progress = Instant::now();
-    if reconcile_processing_from_disk(record) {
+    if reconcile_processing_from_disk(&request.journal_root, record) {
         if halted() {
             connection.stop().await;
             return Ok(processing_outcome(record));
@@ -1969,7 +1970,7 @@ async fn wait_for_processing(
         let remaining = deadline - now;
         let poll_timeout = request.poll_interval.min(remaining);
         if let Ok(Some(envelope)) = timeout(poll_timeout, connection.next_message()).await {
-            let disk_progress = reconcile_processing_from_disk(record);
+            let disk_progress = reconcile_processing_from_disk(&request.journal_root, record);
             let event_progress =
                 apply_observed_event(record, &envelope.tract, &envelope.event, &envelope.extra);
             if disk_progress || event_progress {
@@ -1981,7 +1982,7 @@ async fn wait_for_processing(
                 write_audio_record_at(record_path, record)?;
             }
         }
-        if reconcile_processing_from_disk(record) {
+        if reconcile_processing_from_disk(&request.journal_root, record) {
             if halted() {
                 connection.stop().await;
                 return Ok(processing_outcome(record));
@@ -1994,7 +1995,7 @@ async fn wait_for_processing(
     if halted() {
         return Ok(processing_outcome(record));
     }
-    if reconcile_processing_from_disk(record) {
+    if reconcile_processing_from_disk(&request.journal_root, record) {
         write_audio_record_at(record_path, record)?;
     }
     for segment in &mut record.created_segments {
@@ -2011,10 +2012,17 @@ async fn wait_for_processing(
     Ok(processing)
 }
 
-fn reconcile_processing_from_disk(record: &mut AudioImportRecord) -> bool {
+fn reconcile_processing_from_disk(journal_root: &Path, record: &mut AudioImportRecord) -> bool {
     let mut progressed = false;
     for segment in &mut record.created_segments {
         if !is_pending(segment) {
+            continue;
+        }
+        // A recording whose language isn't offered yet waits in the journal, perhaps for months.
+        // It is filed, so the import is done with it, as it is when it hands processing over.
+        if recording_waits_until_offered(journal_root, &segment.file_path) {
+            segment.processing = AudioProcessingState::NotRequested;
+            progressed = true;
             continue;
         }
         let Some(value) = read_processing_record(&segment.file_path) else {

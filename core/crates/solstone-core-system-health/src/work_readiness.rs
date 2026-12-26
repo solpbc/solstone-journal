@@ -230,6 +230,56 @@ fn segment_thinking_set_aside_typed(
     Ok(true)
 }
 
+/// What a day was written up without: how many of these segments hold a recording waiting for its
+/// language, and that language's own name. `None` for a day that lacks no words this way.
+pub fn waiting_speech<'a>(
+    journal: &Path,
+    segments: impl IntoIterator<Item = (PathBuf, &'a BTreeMap<String, String>)>,
+) -> Option<serde_json::Value> {
+    let waiting = segments
+        .into_iter()
+        .filter(|(_, states)| {
+            // A Glow's voice notes report under the Glow itself.
+            ["audio", "glow"].into_iter().any(|kind| {
+                states.get(kind).map(String::as_str)
+                    == Some(crate::DataState::WaitingForLanguage.as_str())
+            })
+        })
+        .map(|(directory, _)| directory)
+        .collect::<Vec<_>>();
+    let tag = waiting.iter().find_map(|directory| {
+        std::fs::read_dir(directory)
+            .ok()?
+            .flatten()
+            .find_map(|entry| {
+                solstone_core_system::speech_routing::language_waited_for(journal, &entry.path())
+            })
+    })?;
+    let language =
+        solstone_core_journal_config::speech_language::speech_language_autonym(tag).unwrap_or(tag);
+    Some(serde_json::json!({"entries": waiting.len(), "language": language, "tag": tag}))
+}
+
+/// [`waiting_speech`] for a day nothing has scanned yet.
+pub fn day_waiting_speech(journal: &Path, day: &str) -> Option<serde_json::Value> {
+    if !solstone_core_system::speech_routing::intent_dir_exists(journal) {
+        return None;
+    }
+    let (_, _, segments) = crate::scan_day(
+        &crate::FilesystemSegmentSource,
+        journal,
+        day,
+        jiff::Timestamp::now(),
+    )
+    .ok()?;
+    waiting_speech(
+        journal,
+        segments
+            .iter()
+            .map(|segment| (directory(journal, day, segment), &segment.data_state.0)),
+    )
+}
+
 /// The directories of a day's thought segments whose saved outputs are not
 /// yet published, or `None` while any of its segments still owes thinking,
 /// apart from a set-aside gap within `SET_ASIDE_CLOSE_SHARE`. Daily work

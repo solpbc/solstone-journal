@@ -1,0 +1,21 @@
+{
+  "description": "Transcripts view, body on a recording that waits until its language can be transcribed.",
+  "context": "Journal window, transcripts view, body of the card on one recording. The language choice for this recording is right below. No date. language is the language's own name in its own script. Say \"ready for your journal\", not that it \"arrives\" or is coming: it can be ready in another journal first, and for some languages nothing is planned yet. Says \"sent out to be transcribed\" on purpose: a backup may already hold a copy.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "0dd0263dc467ad45e66c9aa9ed20bc0597d7e31d3c3ecc68c6fd2583d6a9832e",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

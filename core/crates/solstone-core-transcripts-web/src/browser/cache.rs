@@ -134,7 +134,7 @@ fn read_dir_sorted(dir: &Path) -> Vec<(String, std::path::PathBuf)> {
 /// and direct segment file under `chronicle/{day}` (including
 /// `talents/folder_activity.json`), plus every external input read during
 /// `build_day_overview`: static stream classifications,
-/// `config/glow/received/<id>`, `facets/<slug>` (for every raw `owner_facet`,
+/// the language each recording waits for, `config/glow/received/<id>`, `facets/<slug>` (for every raw `owner_facet`,
 /// resolved or not), and the Bluesky store when `import.bluesky.*` segments
 /// exist. Mutable stat/last-seen fields on `streams/<stream>.json` and
 /// unrelated keys in `config/journal.json` are excluded so live uploads on
@@ -174,6 +174,7 @@ pub(crate) fn compute_day_fingerprint(journal_root: &Path, day: &str) -> DayFing
             if solstone_core_format::segment::segment_key(&name).is_some() {
                 feed_segment_files(
                     &mut hasher,
+                    journal_root,
                     &format!("s/{name}"),
                     &path,
                     &mut glow_ids,
@@ -189,6 +190,7 @@ pub(crate) fn compute_day_fingerprint(journal_root: &Path, day: &str) -> DayFing
                     if fs::symlink_metadata(&seg_path).is_ok_and(|m| m.is_dir()) {
                         feed_segment_files(
                             &mut hasher,
+                            journal_root,
                             &format!("s/{name}/{seg_name}"),
                             &seg_path,
                             &mut glow_ids,
@@ -327,8 +329,27 @@ fn is_safe_receipt_id(id: &str) -> bool {
         && !id.contains('\0')
 }
 
+/// Which language a recording waits for: it stops waiting when the owner picks another, or when
+/// this journal is offered it, and neither touches the day.
+fn feed_waited_for(hasher: &mut Sha256, journal_root: &Path, raw: &Path) {
+    let audio = raw
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .and_then(solstone_core_processing_record::media_kind)
+        == Some(solstone_core_processing_record::MediaKind::Audio);
+    if (audio || solstone_core_segment::glow::is_input(raw))
+        && let Some(tag) =
+            solstone_core_system::speech_routing::language_waited_for(journal_root, raw)
+    {
+        hasher.update(b"waits:");
+        hasher.update(tag.as_bytes());
+        hasher.update([0xff]);
+    }
+}
+
 fn feed_segment_files(
     hasher: &mut Sha256,
+    journal_root: &Path,
     prefix: &str,
     seg_dir: &Path,
     glow_ids: &mut BTreeSet<String>,
@@ -336,6 +357,7 @@ fn feed_segment_files(
 ) {
     for (fname, fpath) in read_dir_sorted(seg_dir) {
         feed_stat(hasher, &format!("{prefix}/{fname}"), &fpath);
+        feed_waited_for(hasher, journal_root, &fpath);
         if fname.eq_ignore_ascii_case(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
             && let Ok(bytes) = solstone_core_journal_io::read_regular_file_capped(&fpath, 4 * 1024)
         {
@@ -376,6 +398,7 @@ fn feed_segment_files(
                 if fs::symlink_metadata(&item_dir).is_ok_and(|m| m.is_dir()) {
                     for (cname, cpath) in read_dir_sorted(&item_dir) {
                         feed_stat(hasher, &format!("{prefix}/items/{item_id}/{cname}"), &cpath);
+                        feed_waited_for(hasher, journal_root, &cpath);
                         if cname == "state.json"
                             && let Ok(bytes) =
                                 solstone_core_journal_io::read_regular_file_capped(&cpath, 4 * 1024)
@@ -504,4 +527,45 @@ pub(crate) fn day_cache_len(identity: ObjectIdentity) -> usize {
         .iter()
         .filter(|entry| entry.key.0 == identity)
         .count()
+}
+
+#[cfg(test)]
+mod tests {
+    use solstone_core_journal_config::speech_language::SpeechLanguageOrigin;
+    use solstone_core_system::speech_routing::{
+        bind_intent_at_admission, hash_raw_file, unit_for_segment_raw,
+    };
+
+    use super::*;
+
+    /// The day is drawn again when either kind of recording stops waiting.
+    #[test]
+    fn a_waiting_recording_and_a_waiting_voice_note_both_mark_their_day() {
+        let voice_note = solstone_core_segment::glow::ENABLED.then_some("glow-0.gwav");
+        for name in ["mic_audio.flac"].into_iter().chain(voice_note) {
+            let root = tempfile::tempdir().unwrap();
+            let segment = root.path().join("chronicle/20260304/talk/090000_300");
+            std::fs::create_dir_all(&segment).unwrap();
+            let raw = segment.join(name);
+            std::fs::write(&raw, "speech").unwrap();
+            let mark = || {
+                let mut hasher = Sha256::new();
+                feed_waited_for(&mut hasher, root.path(), &raw);
+                hasher.finalize()
+            };
+            let unmarked = mark();
+            let digest = hash_raw_file(&raw).unwrap();
+            bind_intent_at_admission(
+                root.path(),
+                &unit_for_segment_raw("20260304", "talk", "090000_300", name, false).unwrap(),
+                name,
+                &digest.sha256,
+                digest.size,
+                "ko",
+                SpeechLanguageOrigin::JournalFollow,
+            )
+            .unwrap();
+            assert_ne!(mark(), unmarked, "{name}");
+        }
+    }
 }

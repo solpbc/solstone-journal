@@ -5029,6 +5029,26 @@ module.exports = async function settingsContractCases(crateDir) {
     );
     assert.strictEqual(pHosted.q('#transcribeLanguageReadiness [data-role="readiness-route-note"]'), null);
     assert.strictEqual(pHosted.q('#transcribeLanguageReadiness [data-role="readiness-script-note"]'), null);
+
+    // 3. A language that waits until it is offered says so, whether the journal follows it or names it
+    for (const mode of ['follow', 'explicit']) {
+      const waiting = makeAllSixPayload({ effectiveTag: 'ko', effectiveAutonym: '한국어', familyId: null, readinessState: 'not_offered_yet' });
+      Object.assign(waiting.speech_language, { configured_mode: mode, offer_state: 'not_offered' });
+      const pWaiting = await boot(env, '/app/settings/#transcription', {
+        answers: (url, opts) => {
+          const u = new URL(url, ORIGIN);
+          if (u.pathname === '/app/settings/api/transcribe' && String(opts?.method || 'GET').toUpperCase() === 'GET') return dup(waiting);
+          return baseAnswers(url, opts);
+        },
+      });
+      const card = pWaiting.q('#transcribeLanguageReadiness');
+      assert.strictEqual(card.getAttribute('data-readiness-state'), 'not_offered_yet', mode);
+      assert.strictEqual(
+        pWaiting.q('#transcribeLanguageReadiness [data-role="readiness-body"]').textContent,
+        pWaiting.window.JournalI18n.render('journal.window.settings.spoken.readiness.not.offered.yet', [['language', '한국어']]),
+        mode,
+      );
+    }
   });
 
   await test('settings notices card uses btn-secondary CTA, handles permission/test/paired-alerts/pause busy+focus+unconfirmed without /api/push/status fallback, and disposes cleanly', async () => {

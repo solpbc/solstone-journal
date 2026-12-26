@@ -157,6 +157,8 @@ pub(crate) struct DayOverview {
     pub(crate) owner_timezone: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) zones: Option<Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) waiting_speech: Option<Value>,
     pub(crate) date_only_count: usize,
     pub(crate) has_location: bool,
     pub(crate) sources: Vec<SourceSummary>,

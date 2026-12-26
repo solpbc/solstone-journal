@@ -6,6 +6,9 @@ pub enum DataState {
     Analyzed,
     Empty,
     Pending,
+    /// A recording kept until speech in its language is offered. Only the offer can move it, so
+    /// everything that can be done without its words goes ahead, and is done again with them.
+    WaitingForLanguage,
     Analyzing,
     Failed,
     FailedFinal,
@@ -19,6 +22,7 @@ impl DataState {
             Self::Analyzed => "analyzed",
             Self::Empty => "empty",
             Self::Pending => "pending",
+            Self::WaitingForLanguage => "waiting_for_language",
             Self::Analyzing => "analyzing",
             Self::Failed => "failed",
             Self::FailedFinal => "failed_final",
@@ -80,7 +84,13 @@ pub const SEGMENT_REPAIR_STATUS_UNKNOWN: &str = "unknown";
 /// Terminal subset (analyzed, purged, empty, failed-final) retained from the
 /// retired Python implementation's eight-member `DataState` enum:
 /// ANALYZED, EMPTY, PENDING, ANALYZING, FAILED, FAILED_FINAL, PURGED, ABSENT.
-pub const SENSED_TERMINAL_STATES: &[&str] = &["analyzed", "purged", "empty", "failed_final"];
+pub const SENSED_TERMINAL_STATES: &[&str] = &[
+    "analyzed",
+    "purged",
+    "empty",
+    "failed_final",
+    "waiting_for_language",
+];
 
 pub const DETERMINISTIC_FAILURE_REASON_CODES: &[&str] = &[
     "agent_stuck",

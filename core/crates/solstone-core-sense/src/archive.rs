@@ -26,9 +26,11 @@ pub enum ArchiveTranscription {
     /// The existing handler's retry policy has exhausted this input. Retain
     /// the pending fact; exhaustion is not successful processing.
     Held,
+    /// It waits until its language is offered here, and is owed again then.
+    WaitingForLanguage,
 }
 
-pub fn transcription_state(raw: &Path) -> ArchiveTranscription {
+pub fn transcription_state(journal: &Path, raw: &Path) -> ArchiveTranscription {
     let Ok(metadata) = std::fs::symlink_metadata(raw) else {
         return ArchiveTranscription::Held;
     };
@@ -55,12 +57,16 @@ pub fn transcription_state(raw: &Path) -> ArchiveTranscription {
     if record.is_none() && jsonl_has_row_with_key(&output, vocab::AUDIO_TRANSCRIPT_ROW_KEY) {
         return ArchiveTranscription::Complete;
     }
+    if solstone_core_system::speech_routing::recording_waits_until_offered(journal, raw) {
+        return ArchiveTranscription::WaitingForLanguage;
+    }
     ArchiveTranscription::Owed
 }
 
-fn pump(dispatcher: &SenseDispatcher) {
+/// Hands out what is owed. Returns whether all it found waits for its language.
+fn pump(dispatcher: &SenseDispatcher) -> bool {
     if dispatcher.archive_pending_files() >= MAX_PENDING_FILES {
-        return;
+        return false;
     }
     let journal = dispatcher.journal();
     let batch = match solstone_core_import::audio_archive::update_pending_archive_tiles(journal, 64)
@@ -68,12 +74,13 @@ fn pump(dispatcher: &SenseDispatcher) {
         Ok(batch) => batch,
         Err(error) => {
             crate::log::warn!("archive sensing discovery: {error}");
-            return;
+            return false;
         }
     };
     for (id, error) in batch.errors {
         crate::log::warn!("archive sensing {id}: {error}");
     }
+    let (mut waiting, mut other) = (0, 0);
     for tile in batch.tiles {
         if dispatcher.archive_pending_files() >= MAX_PENDING_FILES {
             break;
@@ -97,8 +104,13 @@ fn pump(dispatcher: &SenseDispatcher) {
                     .parts
                     .iter()
                     .find(|p| p.stored_name == part.stored_name)?;
-                (transcription_state(&directory.join(&part.stored_name))
-                    == ArchiveTranscription::Owed)
+                let state = transcription_state(journal, &directory.join(&part.stored_name));
+                if state == ArchiveTranscription::WaitingForLanguage {
+                    waiting += 1;
+                } else {
+                    other += 1;
+                }
+                (state == ArchiveTranscription::Owed)
                     .then_some((placed.offset_ms, part.stored_name.clone()))
             })
             .collect();
@@ -127,6 +139,7 @@ fn pump(dispatcher: &SenseDispatcher) {
             ]),
         });
     }
+    waiting > 0 && other == 0
 }
 
 /// The worker does SQLite/filesystem discovery away from the socket loop.
@@ -140,9 +153,9 @@ pub(crate) fn start(
         .spawn(move || {
             let mut deferred = dispatcher.tally.deferred();
             loop {
-                pump(&dispatcher);
+                let only_waiting = pump(&dispatcher);
                 let current = dispatcher.tally.deferred();
-                let delay = if current > deferred {
+                let delay = if current > deferred || only_waiting {
                     Duration::from_secs(30)
                 } else {
                     Duration::from_secs(1)
@@ -182,14 +195,58 @@ mod tests {
                 ),
             )
             .unwrap();
-            assert_eq!(transcription_state(&raw), expected);
+            assert_eq!(transcription_state(root.path(), &raw), expected);
         }
         std::fs::write(
             &output,
             "{}\n{\"start\":\"12:00:01\",\"text\":\"legacy\"}\n",
         )
         .unwrap();
-        assert_eq!(transcription_state(&raw), ArchiveTranscription::Complete);
+        assert_eq!(
+            transcription_state(root.path(), &raw),
+            ArchiveTranscription::Complete
+        );
+    }
+
+    #[test]
+    fn a_part_waiting_for_its_language_is_not_handed_out_again() {
+        let root = tempfile::tempdir().unwrap();
+        let segment = root
+            .path()
+            .join("chronicle/20260114/import.audio/120000_300");
+        std::fs::create_dir_all(&segment).unwrap();
+        for (name, language, expected) in [
+            ("one.ogg", "ko", ArchiveTranscription::WaitingForLanguage),
+            ("two.ogg", "te", ArchiveTranscription::Owed),
+        ] {
+            let raw = segment.join(name);
+            std::fs::write(&raw, b"audio").unwrap();
+            assert_eq!(
+                transcription_state(root.path(), &raw),
+                ArchiveTranscription::Owed
+            );
+            let digest = solstone_core_system::speech_routing::hash_raw_file(&raw).unwrap();
+            solstone_core_system::speech_routing::bind_intent_at_admission(
+                root.path(),
+                &solstone_core_system::work_retry::raw::unit_for_output(
+                    root.path(),
+                    &raw.with_extension("jsonl"),
+                    "transcribe",
+                )
+                .unwrap(),
+                name,
+                &digest.sha256,
+                digest.size,
+                language,
+                solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
+            )
+            .unwrap();
+            assert_eq!(
+                transcription_state(root.path(), &raw),
+                expected,
+                "{language}"
+            );
+        }
     }
 
     #[test]
@@ -208,7 +265,10 @@ mod tests {
                     format!("{header}\n{{\"start\":\"12:00:01\",\"text\":\"stray row\"}}\n"),
                 )
                 .unwrap();
-                assert_eq!(transcription_state(&raw), ArchiveTranscription::Owed);
+                assert_eq!(
+                    transcription_state(root.path(), &raw),
+                    ArchiveTranscription::Owed
+                );
                 assert_eq!(std::fs::read(&raw).unwrap(), b"audio");
             }
         }
@@ -229,7 +289,11 @@ mod tests {
                 "reason_code":"hosted_transcribe_backpressure","attempts":attempts,"input_size":5
             }});
             std::fs::write(raw.with_extension("jsonl"), format!("{header}\n")).unwrap();
-            assert_eq!(transcription_state(&raw), expected, "attempts={attempts}");
+            assert_eq!(
+                transcription_state(root.path(), &raw),
+                expected,
+                "attempts={attempts}"
+            );
         }
     }
 }

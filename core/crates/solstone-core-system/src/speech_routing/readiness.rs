@@ -234,6 +234,8 @@ pub enum HostPackReadinessState {
     HostedUnavailable,
     TargetUnsupported,
     LaneDisabled,
+    /// The language's recordings wait because its speech isn't offered to this journal yet.
+    NotOfferedYet,
     Unknown,
 }
 
@@ -254,6 +256,7 @@ impl HostPackReadinessState {
             Self::HostedUnavailable => "hosted_unavailable",
             Self::TargetUnsupported => "target_unsupported",
             Self::LaneDisabled => "lane_disabled",
+            Self::NotOfferedYet => "not_offered_yet",
             Self::Unknown => "unknown",
         }
     }
@@ -271,7 +274,8 @@ impl HostPackReadinessState {
             | Self::Suppressed
             | Self::HostedUnavailable
             | Self::TargetUnsupported
-            | Self::LaneDisabled => "calm",
+            | Self::LaneDisabled
+            | Self::NotOfferedYet => "calm",
             Self::LowDisk | Self::FailedIntegrity | Self::FailedRuntime => "attention",
             Self::Unknown => "unavailable",
         }
@@ -286,7 +290,7 @@ impl HostPackReadinessState {
 
     pub const fn next_action(self, local_eligible_fallback: bool) -> &'static str {
         match self {
-            Self::Ready | Self::TargetUnsupported => "none",
+            Self::Ready | Self::TargetUnsupported | Self::NotOfferedYet => "none",
             Self::NotInstalledAuto | Self::OfflineRetrying => "wait_automatic",
             Self::NotInstalledManual
             | Self::MeteredHold
@@ -323,6 +327,7 @@ impl HostPackReadinessState {
             Self::HostedUnavailable => "hosted_language_unavailable",
             Self::TargetUnsupported => "speech_target_unsupported",
             Self::LaneDisabled => "speech_lane_disabled",
+            Self::NotOfferedYet => "speech_language_not_offered_yet",
             Self::Unknown => "speech_pack_unknown",
         }
     }
@@ -476,7 +481,8 @@ pub fn thinking_local_speech_state(
                 HostPackReadinessState::FailedRuntime => "failed_runtime",
                 HostPackReadinessState::TargetUnsupported => "unsupported_host",
                 HostPackReadinessState::HostedUnavailable
-                | HostPackReadinessState::LaneDisabled => "unsupported_for_language",
+                | HostPackReadinessState::LaneDisabled
+                | HostPackReadinessState::NotOfferedYet => "unsupported_for_language",
                 HostPackReadinessState::Unknown => "unknown",
             }
         }

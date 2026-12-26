@@ -857,6 +857,9 @@ fn finalize_preview_state(
     if states.contains(&"pending") {
         return "pending";
     }
+    if states.contains(&"waiting_for_language") {
+        return "waiting_for_language";
+    }
     if states
         .iter()
         .any(|s| matches!(*s, "failed" | "failed_final"))
@@ -882,7 +885,7 @@ fn is_partial_segment(seg: &BrowserSegment, lines: &[PreviewLine]) -> bool {
     let has_incomplete = seg.data_state.values().any(|s| {
         matches!(
             s.as_str(),
-            "pending" | "analyzing" | "failed" | "failed_final"
+            "pending" | "analyzing" | "waiting_for_language" | "failed" | "failed_final"
         )
     });
     has_incomplete && seg.data_state.len() > 1

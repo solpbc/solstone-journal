@@ -58,6 +58,7 @@ fn vocabulary_is_closed_without_widening_sensed_terminals() {
             DataState::FailedFinal,
             DataState::Purged,
             DataState::Absent,
+            DataState::WaitingForLanguage,
         ]
         .map(DataState::as_str),
         [
@@ -69,9 +70,10 @@ fn vocabulary_is_closed_without_widening_sensed_terminals() {
             "failed_final",
             "purged",
             "absent",
+            "waiting_for_language",
         ]
     );
-    assert_eq!(SENSED_TERMINAL_STATES.len(), 4);
+    assert_eq!(SENSED_TERMINAL_STATES.len(), 5);
 }
 
 #[test]

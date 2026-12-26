@@ -675,7 +675,7 @@
           words.append(element('small', 'by', render('missing')));
         } else if (data?.state === 'analyzing' || data?.state === 'pending') {
           words.append(element('small', 'by', window.JournalI18n.render('journal.window.transcripts.analysis.state.' + data.state)));
-        } else if (data?.incomplete || data?.state === 'failed') {
+        } else if (data?.incomplete || data?.state === 'failed' || data?.state === 'waiting_for_language') {
           words.append(element('small', 'by', host.stateLabel(r.seg) || render('missing')));
         }
         // A generated description of a single still is available in the

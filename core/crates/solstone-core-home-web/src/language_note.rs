@@ -21,8 +21,9 @@ use axum::{
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::read_journal_config;
 use solstone_core_journal_config::speech_language::{
-    ActiveSpeechLane, LanguageNoteDecision, LanguageNoteKind, ReleaseCatalog,
-    catalog_with_optional_journal_pilots, desktop_local_target_supported, raw_identity_language,
+    ActiveSpeechLane, LanguageNoteDecision, LanguageNoteKind, ReleaseCatalog, SpeechSelectionInput,
+    catalog_with_optional_journal_pilots, desktop_local_target_supported,
+    explicit_transcribe_language, raw_identity_language, resolve_speech_language,
 };
 use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
 use solstone_core_journal_io::LockOptions;
@@ -106,7 +107,18 @@ pub(crate) fn note_decision_with(
     let catalog = &effective_catalog;
     let active_lane = active_lane_for_home_note(config, os, arch);
     let from_journal = config.and_then(raw_identity_language).and_then(|raw| {
-        catalog.language_note_for(raw, os, arch, active_lane, hosted_admits_language(raw))
+        let mut note =
+            catalog.language_note_for(raw, os, arch, active_lane, hosted_admits_language(raw))?;
+        // Recordings follow the spoken language, which can be chosen apart from the journal's.
+        let spoken = resolve_speech_language(SpeechSelectionInput {
+            explicit_transcribe_language: config.and_then(explicit_transcribe_language),
+            raw_configured_journal_language: Some(raw),
+            ..Default::default()
+        });
+        if catalog.waits_until_offered(spoken.tag_str()) {
+            note.kind = LanguageNoteKind::WaitsUntilOffered;
+        }
+        Some(note)
     });
     from_journal.or_else(|| {
         catalog.language_note_for(
@@ -187,6 +199,11 @@ pub(crate) fn language_note_value_with_probe(
         LanguageNoteKind::Unsupported => json!({
             "tag": decision.tag,
             "name": decision.name,
+        }),
+        LanguageNoteKind::WaitsUntilOffered => json!({
+            "tag": decision.tag,
+            "name": decision.name,
+            "kind": decision.kind.as_str(),
         }),
         LanguageNoteKind::LocalPilot | LanguageNoteKind::HostedUnavailableLocalPilot => {
             let (model_bytes, incremental_bytes, total_bytes_complete) = match probe {
@@ -357,6 +374,34 @@ mod tests {
             decide(&enrolled, "en-US").kind,
             super::LanguageNoteKind::LocalPilot
         );
+    }
+
+    #[test]
+    fn a_korean_journal_hears_that_its_recordings_wait_unless_it_speaks_another_language() {
+        let release = super::ReleaseCatalog::default();
+        let kind = |stored: Value| {
+            super::note_decision_with(
+                Some(&config(stored)),
+                "ko",
+                &release,
+                |_| false,
+                "linux",
+                "x86_64",
+            )
+            .expect("a note")
+            .kind
+        };
+        assert_eq!(
+            kind(json!({ "identity": { "language": "ko" } })),
+            super::LanguageNoteKind::WaitsUntilOffered
+        );
+        // These recordings are transcribed today, so the note must not say they wait.
+        for transcribed in [
+            json!({}),
+            json!({ "identity": { "language": "ko" }, "transcribe": { "language": "en-US" } }),
+        ] {
+            assert_eq!(kind(transcribed), super::LanguageNoteKind::Unsupported);
+        }
     }
 
     #[test]

@@ -1733,6 +1733,104 @@ async fn a_stalled_segment_reads_running_then_heals_when_its_transcript_lands() 
     assert_eq!(projection.error, None);
 }
 
+/// A recording whose language isn't offered yet can wait for months, so its import finishes as soon
+/// as it is filed. Its original stays, because its words are still to come. In any other language
+/// the import waits for the words.
+#[tokio::test]
+async fn an_import_is_done_with_a_recording_that_waits_for_its_language() {
+    use solstone_core_journal_config::speech_language::SpeechLanguageOrigin;
+    use solstone_core_system::speech_routing::{
+        bind_intent_at_admission, hash_raw_file, unit_for_segment_raw,
+    };
+    for (language, waits) in [("ja", true), ("te", false)] {
+        let temp = TempDir::new().unwrap();
+        let source = temp.path().join("source.m4a");
+        fs::write(&source, b"source").unwrap();
+        let mut req = request(&temp, "20260811_233000");
+        req.wait_for_processing = true;
+        req.stall_timeout = Duration::from_millis(200);
+        req.poll_interval = Duration::from_millis(1);
+        fs::create_dir_all(req.journal_root.join("config")).unwrap();
+        fs::write(
+            req.journal_root.join("config/journal.json"),
+            json!({"identity": {"language": language}}).to_string(),
+        )
+        .unwrap();
+        let generation = admit(&req);
+        let mut meta =
+            solstone_core_import::read_import_metadata(&req.journal_root, &req.import_id).unwrap();
+        solstone_core_import::originals::record_new_import(&mut meta);
+        solstone_core_import::write_import_metadata(&req.journal_root, &req.import_id, &meta)
+            .unwrap();
+        solstone_core_import::originals::capture_choice(&req.journal_root, &req.import_id, "audio")
+            .unwrap();
+
+        let journal = req.journal_root.clone();
+        let outcome = import_audio_with_seams(
+            req.clone(),
+            AudioImportSeams {
+                probe: |_: &Path| Ok(probed(120.0)),
+                slice: |_: &Path, output: &Path, _: f64, _: f64| {
+                    fs::write(output, b"audio").unwrap();
+                    Ok(())
+                },
+                // The transcriber binds each recording to its language, then puts it off.
+                emit_observing: move |filed: &ObservingSegment| {
+                    let segment = journal
+                        .join("chronicle")
+                        .join(&filed.day)
+                        .join(&filed.stream)
+                        .join(&filed.segment);
+                    let raw = "imported_audio.m4a";
+                    let digest = hash_raw_file(&segment.join(raw)).unwrap();
+                    bind_intent_at_admission(
+                        &journal,
+                        &unit_for_segment_raw(
+                            &filed.day,
+                            &filed.stream,
+                            &filed.segment,
+                            raw,
+                            false,
+                        )
+                        .unwrap(),
+                        raw,
+                        &digest.sha256,
+                        digest.size,
+                        language,
+                        SpeechLanguageOrigin::JournalFollow,
+                    )
+                    .unwrap();
+                },
+                wait: native_processing_wait,
+            },
+        )
+        .await;
+        let filed = created(outcome.as_ref().unwrap()).files_created[0].clone();
+        finish_audio_attempt(&req.journal_root, &req.import_id, generation, &outcome);
+        let projection = project_import_result(&req.journal_root, &req.import_id);
+        let expected = if waits {
+            ProjectionStatus::Success
+        } else {
+            ProjectionStatus::Running
+        };
+        assert_eq!(projection.status, expected);
+
+        solstone_core_import::audio_originals::plan(
+            &req.journal_root,
+            &req.import_id,
+            generation,
+            &source,
+            &[(filed.clone(), 0)],
+        )
+        .unwrap();
+        solstone_core_import::audio_originals::finish(&req.journal_root, &req.import_id).unwrap();
+        assert!(filed.is_file(), "a recording without its words is kept");
+
+        let run = solstone_core_import_host::cli_argv::audio_import_cli_run(outcome);
+        assert_eq!(run.exit_code, i32::from(!waits), "{}", run.stderr);
+    }
+}
+
 // --- A video file imports its audio for the transcriber -------------------------------
 //
 // The importer accepts mp4, mov and webm and keeps only their audio stream. It used to name

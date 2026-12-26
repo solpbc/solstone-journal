@@ -214,6 +214,9 @@ fn build_pulse_context(
             },
             context.locale(),
         )
+        // Teaching works from transcribed lines, and here there are none yet.
+        && !(voice_item["source_id"] == crate::needs_you::SOURCE_ID_OWNER_VOICE_NOT_ESTABLISHED
+            && crate::readers::speech_waits(context.journal_root()))
     {
         let key = needs_dedup_key(&voice_item);
         if needs_keys.insert(key) {
@@ -295,6 +298,10 @@ fn build_pulse_context(
     fields.insert("briefing_lateness".to_owned(), briefing.lateness);
     fields.insert("briefing_exists".to_owned(), briefing.exists.into());
     fields.insert("briefing_run".to_owned(), briefing.run.into());
+    let sometimes = usize::from(briefing.waiting_speech.is_some());
+    if let Some(waiting) = briefing.waiting_speech {
+        fields.insert("briefing_waiting_speech".to_owned(), waiting);
+    }
     fields.insert(
         "latest_weekly_reflection".to_owned(),
         latest_weekly_reflection,
@@ -328,7 +335,7 @@ fn build_pulse_context(
             Value::Null
         },
     );
-    debug_assert_eq!(fields.len(), 38);
+    debug_assert_eq!(fields.len(), 38 + sometimes);
     PulseContext {
         fields,
         now: account_context.now_local(),
@@ -630,7 +637,7 @@ pub fn briefing_payload_at(context: &HomeContext, account_time: Option<jiff::Tim
         last_observe_relative_seconds(context).is_some(),
     );
     let saved_lane = briefing.saved_lane();
-    json!({
+    let mut payload = json!({
         "exists": briefing.exists,
         "phase": briefing.phase,
         "saved_lane": saved_lane,
@@ -640,7 +647,12 @@ pub fn briefing_payload_at(context: &HomeContext, account_time: Option<jiff::Tim
         "body": briefing.body,
         "experiences": briefing.experiences,
         "run": briefing.run,
-    })
+    });
+    // Only a day that lacks words this way carries it.
+    if let Some(waiting) = briefing.waiting_speech {
+        payload["waiting_speech"] = waiting;
+    }
+    payload
 }
 
 /// Home's briefing panel: what the pulse and the briefing read both show.
@@ -656,6 +668,8 @@ struct Briefing {
     body_data: bool,
     /// The run that wrote it, when its writer stored which.
     run: Option<String>,
+    /// Recordings the day was written up without, when there are any.
+    waiting_speech: Option<Value>,
 }
 
 impl Briefing {
@@ -739,6 +753,10 @@ impl Briefing {
             body: briefing_body,
             body_data,
             run: briefing_run,
+            waiting_speech: solstone_core_system_health::day_waiting_speech(
+                context.journal_root(),
+                yesterday,
+            ),
         }
     }
 
@@ -2392,6 +2410,64 @@ mod tests {
             item.get("source_id").and_then(Value::as_str)
                 == Some(crate::needs_you::SOURCE_ID_OWNER_VOICE_DAMAGED)
         }));
+    }
+
+    #[test]
+    fn a_journal_whose_recordings_wait_is_not_asked_to_teach_a_voice() {
+        for (language, asked) in [("te", true), ("ko", false), ("ja", false)] {
+            let root = TempDir::new().unwrap();
+            seed_principal(root.path());
+            fs::create_dir_all(root.path().join("config")).unwrap();
+            fs::write(
+                root.path().join("config/journal.json"),
+                json!({"identity": {"language": language}}).to_string(),
+            )
+            .unwrap();
+            let context = utc_context(root.path(), crate::test_time::utc_at(2026, 8, 14, 12, 0, 0));
+            let payload = pulse_payload(&context);
+            let offered = payload["needs_you_items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|item| {
+                    item["source_id"] == crate::needs_you::SOURCE_ID_OWNER_VOICE_NOT_ESTABLISHED
+                });
+            assert_eq!(offered, asked, "{language}");
+        }
+    }
+
+    #[test]
+    fn yesterday_says_which_of_its_recordings_wait_for_their_language() {
+        let root = TempDir::new().unwrap();
+        let segment = root.path().join("chronicle/20260813/mic/090000_300");
+        fs::create_dir_all(&segment).unwrap();
+        let raw = segment.join("mic_audio.flac");
+        fs::write(&raw, "speech").unwrap();
+        let context = utc_context(root.path(), crate::test_time::utc_at(2026, 8, 14, 12, 0, 0));
+        assert!(
+            pulse_payload(&context)
+                .get("briefing_waiting_speech")
+                .is_none()
+        );
+        let digest = solstone_core_system::speech_routing::hash_raw_file(&raw).unwrap();
+        solstone_core_system::speech_routing::bind_intent_at_admission(
+            root.path(),
+            &solstone_core_system::work_retry::raw::unit_for_output(
+                root.path(),
+                &raw.with_extension("jsonl"),
+                "transcribe",
+            )
+            .unwrap(),
+            "mic_audio.flac",
+            &digest.sha256,
+            digest.size,
+            "ko",
+            solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
+        )
+        .unwrap();
+        let waiting = json!({"entries": 1, "language": "한국어", "tag": "ko"});
+        assert_eq!(pulse_payload(&context)["briefing_waiting_speech"], waiting);
+        assert_eq!(briefing_payload(&context)["waiting_speech"], waiting);
     }
 
     #[test]

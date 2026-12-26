@@ -475,6 +475,21 @@ mod tests {
         }
     }
 
+    /// What a recording waiting for its language looks like here: sound, and nothing beside it.
+    #[test]
+    fn a_recording_nothing_has_been_made_from_yet_is_held() {
+        let found = [FoundContent {
+            name: ContentName::new("mic_audio.flac").unwrap(),
+            size: 104,
+            sidecar: SidecarFacts::default(),
+        }];
+        assert!(matches!(
+            resolve(&audio_only, &media_only, "20260805", "field.audio", "070000_17", &found),
+            RawRelease::Held(blockers)
+                if matches!(blockers[..], [Blocker::Incomplete { .. }])
+        ));
+    }
+
     #[test]
     fn a_segment_whose_every_file_is_proven_is_releasable() {
         let registry = audio_only;

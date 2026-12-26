@@ -82,7 +82,13 @@ fn journal_language_choice(config: &Map<String, Value>, packaged: &[&'static str
     let others: Vec<Value> = JOURNAL_LANGUAGE_NAMES
         .iter()
         .filter(|(tag, _)| *tag != "en-US" && packaged.contains(tag))
-        .map(|(tag, name)| json!({ "tag": tag, "name": name }))
+        .map(|(tag, name)| {
+            let mut option = json!({ "tag": tag, "name": name });
+            if speech_would_wait(config, tag) {
+                option["speech_waits"] = true.into();
+            }
+            option
+        })
         .collect();
     if others.is_empty() {
         return json!({ "options": [], "selected": "en-US" });
@@ -93,6 +99,16 @@ fn journal_language_choice(config: &Map<String, Value>, packaged: &[&'static str
         solstone_core_journal_config::configured_language_from_config_for(config, packaged)
             .unwrap_or("en-US");
     json!({ "options": options, "selected": selected })
+}
+
+/// Whether picking this journal language would make new recordings wait: speech in it isn't
+/// offered to this journal yet.
+fn speech_would_wait(config: &Map<String, Value>, tag: &str) -> bool {
+    solstone_core_journal_config::speech_language::catalog_with_journal_pilots(
+        &solstone_core_journal_config::speech_language::ReleaseCatalog::default(),
+        config,
+    )
+    .waits_until_offered(tag)
 }
 
 fn processing_validation_detail(
@@ -2412,6 +2428,21 @@ mod tests {
             serde_json::from_str(&std::fs::read_to_string(&config_path).unwrap()).unwrap();
         let projected = super::project_public_config(saved).expect("public projection succeeds");
         assert_eq!(projected["identity"]["language"], json!("th"));
+    }
+
+    #[test]
+    fn picking_a_journal_language_says_when_recordings_would_wait() {
+        let config = serde_json::Map::new();
+        for (tag, waits) in [
+            ("ko", true),
+            ("ja", true),
+            ("en-US", false),
+            ("de", false),
+            ("te", false),
+            ("zh-Hans", false),
+        ] {
+            assert_eq!(super::speech_would_wait(&config, tag), waits, "{tag}");
+        }
     }
 
     #[test]

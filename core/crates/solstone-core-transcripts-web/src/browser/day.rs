@@ -307,6 +307,20 @@ fn build_day_overview(
     let zones_val =
         crate::capture_zone::summarize_day_zones(zone_views.into_iter(), segments.len());
     let zones = (!zones_val.is_null()).then_some(zones_val);
+    let waiting_speech = solstone_core_system_health::waiting_speech(
+        journal_root,
+        segments.iter().map(|segment| {
+            (
+                crate::segment_media::physical_segment_dir(
+                    journal_root,
+                    day,
+                    &segment.stream,
+                    &segment.key,
+                ),
+                &segment.data_state,
+            )
+        }),
+    );
     let date_only_count = segments.iter().filter(|s| s.timing == "date_only").count();
     let has_location = segments.iter().any(|s| s.holds_location || s.location_only);
     let sources = build_sources(&segments);
@@ -321,6 +335,7 @@ fn build_day_overview(
         revision: String::new(),
         owner_timezone,
         zones,
+        waiting_speech,
         date_only_count,
         has_location,
         sources,

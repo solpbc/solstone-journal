@@ -671,13 +671,20 @@ fn scan_with_executor(
         if segment_filter.is_some_and(|value| value != segment.key()) {
             continue;
         }
-        work.extend(scan_segment(&segment, modality_filter, executor, gone)?);
+        work.extend(scan_segment(
+            journal,
+            &segment,
+            modality_filter,
+            executor,
+            gone,
+        )?);
     }
     work.sort_by(|left, right| left.path.cmp(&right.path));
     Ok(work)
 }
 
 fn scan_segment(
+    journal: &Path,
     segment: &Segment,
     modality_filter: Option<ReprocessKind>,
     executor: Option<&dyn SenseExecutor>,
@@ -801,6 +808,14 @@ fn scan_segment(
             && outputs_naming(&path)
                 .iter()
                 .any(|other| !gone.contains(other))
+        {
+            continue;
+        }
+        // Nothing can be done for it until its language is offered, which wakes it. Asking for
+        // the audio by name still runs it.
+        if handler == "transcribe"
+            && modality_filter.is_none()
+            && solstone_core_system::speech_routing::recording_waits_until_offered(journal, &path)
         {
             continue;
         }
@@ -976,12 +991,19 @@ fn clearing(segment: &Path, output: &Path, reprocess: ReprocessKind) -> io::Resu
 /// at all. Words and frames go only when one original alone writes their file:
 /// of two with one name, whichever is second finds a finished result and stops.
 fn made_again(
+    journal: &Path,
     segment: &Segment,
     reprocess: ReprocessKind,
     mut going: BTreeSet<PathBuf>,
 ) -> Result<BTreeSet<PathBuf>, BatchError> {
     while !going.is_empty() {
-        let work = scan_segment(segment, reprocess.modality(), None, &going)?;
+        let mut work = scan_segment(journal, segment, reprocess.modality(), None, &going)?;
+        work.retain(|item| {
+            item.handler != "transcribe"
+                || !solstone_core_system::speech_routing::transcribing_would_wait(
+                    journal, &item.path,
+                )
+        });
         let mut lost = BTreeSet::new();
         for output in &going {
             let evidence =
@@ -1106,7 +1128,14 @@ pub fn delete_outputs_counted_in(
         // Sense's scan opens what's waiting, and a failure with tries left,
         // without deleting anything. A recording with such work needs no more.
         if reprocess.unfinished()
-            && !scan_segment(&segment, reprocess.modality(), None, &BTreeSet::new())?.is_empty()
+            && !scan_segment(
+                journal,
+                &segment,
+                reprocess.modality(),
+                None,
+                &BTreeSet::new(),
+            )?
+            .is_empty()
         {
             continue;
         }
@@ -1171,7 +1200,7 @@ pub fn delete_outputs_counted_in(
             going.retain(|_, clearing| *clearing == Clearing::Delete);
         }
         let selected = going.len();
-        let going = made_again(&segment, reprocess, going.into_keys().collect())?;
+        let going = made_again(journal, &segment, reprocess, going.into_keys().collect())?;
         if !reprocess.unfinished() {
             outcome.kept_only_copy += selected - going.len();
         }
@@ -1235,7 +1264,7 @@ pub fn delete_outputs_counted_in(
             }
         }
         let selected = going.len();
-        let going = made_again(&segment, reprocess, going)?;
+        let going = made_again(journal, &segment, reprocess, going)?;
         if !reprocess.unfinished() {
             outcome.kept_only_copy += selected - going.len();
         }
@@ -2369,6 +2398,36 @@ mod tests {
                 assert_eq!(outcome.kept_only_copy, usize::from(!remade), "{case}");
             }
             assert_eq!(output.exists(), !remade);
+        }
+    }
+
+    #[test]
+    fn words_stay_where_making_them_again_would_only_wait() {
+        for (config, kept) in [
+            (r#"{"identity":{"language":"ko"}}"#, true),
+            (r#"{"identity":{"language":"ja"}}"#, true),
+            (r#"{"identity":{"language":"te"}}"#, false),
+            ("{}", false),
+            // Settings that can't be read don't say the words could be made again.
+            (r#"{"identity":{"language":"ko""#, true),
+        ] {
+            for kind in [ReprocessKind::Audio, ReprocessKind::All] {
+                let temp = tempfile::tempdir().expect("journal");
+                let path = segment(temp.path());
+                fs::create_dir_all(temp.path().join("config")).unwrap();
+                fs::write(temp.path().join("config/journal.json"), config).unwrap();
+                let words = result(
+                    "transcribe",
+                    "analyzed",
+                    "ok",
+                    "{\"start\":0,\"text\":\"hi\"}\n",
+                );
+                fs::write(path.join("mic_audio.jsonl"), words).unwrap();
+                fs::write(path.join("mic_audio.flac"), "sound").unwrap();
+                let outcome = reprocess(temp.path(), kind, false);
+                assert_eq!(path.join("mic_audio.jsonl").exists(), kept, "{config}");
+                assert_eq!(outcome.kept_only_copy, usize::from(kept), "{config}");
+            }
         }
     }
 

@@ -587,7 +587,7 @@ fn classify_owner_retry_state(
         Ok(retry) => retry,
         Err(detail) => return OwnerRetryState::ReadError(detail),
     };
-    let output_path = segment_dir.join(Path::new(raw_name).with_extension("jsonl"));
+    let output_path = solstone_core_segment::glow::output(segment_dir.join(raw_name));
     match work_retry::raw::context_for_output(
         journal_root,
         &output_path,

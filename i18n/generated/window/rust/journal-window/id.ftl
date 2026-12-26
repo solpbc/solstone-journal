@@ -402,6 +402,8 @@ m6a6f75726e616c2e73657475702e7468696e6b696e672e73697a652e756e6b6e6f776e = ukuran
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e626f6479 = aplikasi { "solstone" } menerima apa yang Anda bagikan dengannya, dan semuanya masuk ke jurnal Anda.
 
+m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = turning { $language } speech into text isn't ready yet, so all your recordings wait there. they're transcribed automatically once it's ready for your journal.
+
 m6a6f75726e616c2e73657475702e77656c636f6d652e7469746c65 = selamat datang di { "solstone" }.
 
 m6a6f75726e616c2e73657475702e777261707065722e6c6567616379 = layanan masih dimulai melalui { "~/.local/bin/journal" }
@@ -5111,6 +5113,11 @@ m6a6f75726e616c2e77696e646f772e646174652e7765656b646179732e74756573646179 = Sela
 m6a6f75726e616c2e77696e646f772e646174652e7765656b646179732e7765646e6573646179 = Rabu
 
 m6a6f75726e616c2e77696e646f772e646174652e796573746572646179 = kemarin
+
+m6a6f75726e616c2e77696e646f772e6461792e7370656563682e7761697473 = { $i18nCategory ->
+    [one] 1 entry has a recording waiting for { $language } transcription. what was said in it is added to the day once it's transcribed.
+   *[other] { NUMBER($count, useGrouping: 0) } entries have recordings waiting for { $language } transcription. what was said in them is added to the day once they're transcribed.
+}
 
 m6a6f75726e616c2e77696e646f772e64657363726962652e6e6f74696669636174696f6e2e626c6f636b65642e636861746770742e6e6f742e656c696769626c65 = akun ChatGPT ini tidak dapat digunakan untuk pemikiran. pilih penyedia lain di halaman pemikiran
 
@@ -10550,6 +10557,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d657465726564 = unduhan otomatis dijeda di koneksi terukur. komputer jurnal Anda akan mengunduh file ucapan { $language } di jaringan tidak terukur untuk rekaman yang menunggu atau rekaman baru yang disetel ke { $language }, atau Anda dapat memulai unduhan di pengaturan transkripsi.
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6e6f742e6f6666657265642e796574 = recordings are kept and wait. they're transcribed automatically once { $language } transcription is ready for your journal.
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = komputer jurnal Anda tidak dapat menjangkau updates.solstone.app. { $saved } tersimpan sejauh ini; akan dicoba lagi secara otomatis.
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = komputer jurnal Anda tidak dapat menjangkau updates.solstone.app. akan dicoba lagi secara otomatis.
@@ -11699,6 +11708,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f72746
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e68656164696e67 = solstone baru hadir dalam { $language }
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e74656c6c = kami ingin mendengar apa yang berjalan baik bagi Anda dan apa yang tidak. beri tahu kami kapan saja dengan "buat laporan" di dukungan.
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = we care about { $language }, and we're working on supporting it fully. the buttons and menus here don't change with your journal's language setting; they follow your computer's language when you open this view from the journal app or, on linux, by running "solstone journal open". turning { $language } speech into text isn't ready yet, so new recordings wait in your journal. they're transcribed automatically once it's ready for your journal.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c696e6b2e6c6162656c2e616c6c2e636f6e6e656374696f6e73 = semua keterkaitan →
 
@@ -19744,6 +19755,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e677561676
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7361766564 = disimpan. apa yang ditulis jurnal Anda selanjutnya akan menggunakan bahasa ini.
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7370656563682e7761697473 = turning { $language } speech into text isn't ready yet, so new recordings wait in your journal, unless transcription is set to another spoken language.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c696e6b2e6c6162656c2e636f6e666964656e7469616c2e7365747570 = penyiapan pemrosesan rahasia
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c696e6b2e6c6162656c2e666163657473 = faset
@@ -22355,6 +22368,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = unduhan paket ucapan otomatis nonaktif untuk jurnal Anda. rekaman yang diatur ke { $language } akan menunggu hingga Anda menginstal { $language } di paket ucapan di bawah.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = komputer jurnal Anda berada di koneksi terukur, sehingga unduhan otomatis dijeda. komputer akan mengunduh file ucapan { $language } di jaringan tidak terukur untuk rekaman yang menunggu atau rekaman baru yang diatur ke { $language }, atau Anda dapat memulai unduhan di paket ucapan di bawah.
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = turning { $language } speech into text isn't ready yet, so new recordings wait in your journal, whatever language is spoken in them. they're transcribed automatically once it's ready for your journal. if you mostly speak another language, choose it above for new recordings.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e65 = unduhan { $language } dijeda karena komputer jurnal Anda tidak dapat menjangkau updates.solstone.app ({ $saved } tersimpan). komputer akan mencoba lagi secara otomatis.
 
@@ -31418,6 +31433,8 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e7374617
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e73746174652e707572676564 = file asli tidak tersedia
 
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e73746174652e77616974696e672e6c616e6775616765 = waiting for transcription
+
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797a696e672e6c6162656c2e6c6162656c2e616e616c797a696e67 = menganalisis…
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e6174746163686d656e742e73656e646572 = dari { $sender }
@@ -32849,6 +32866,10 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e7472617368 = audio asli rekaman ini berada di tong sampah. pulihkan dari tong sampah sebelum dapat ditranskripsikan.
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e74726173682e68656164696e67 = audio asli berada di tong sampah
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e626f6479 = this recording stays in your journal. while it waits, it isn't sent out to be transcribed. once { $language } transcription is ready for your journal, it's transcribed automatically. if another language is spoken in it, choose that below.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e68656164696e67 = waiting for { $language } transcription
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6f66666c696e652e626f6479 = unduhan { $language } dijeda karena komputer jurnal Anda tidak dapat menjangkau updates.solstone.app ({ $saved } tersimpan). komputer akan mencoba lagi secara otomatis.
 

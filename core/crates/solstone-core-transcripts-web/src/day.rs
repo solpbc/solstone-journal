@@ -105,6 +105,23 @@ pub(crate) async fn day(
             if !zones.is_null() {
                 payload["zones"] = zones;
             }
+            // The same for recordings the day was written up without.
+            if let Some(waiting) = solstone_core_system_health::waiting_speech(
+                &journal_root,
+                prepared.segments.iter().map(|segment| {
+                    (
+                        crate::segment_media::physical_segment_dir(
+                            &journal_root,
+                            &day,
+                            &segment.stream,
+                            &segment.key,
+                        ),
+                        &segment.data_state,
+                    )
+                }),
+            ) {
+                payload["waiting_speech"] = waiting;
+            }
             Json(payload).into_response()
         },
     )

@@ -3797,3 +3797,72 @@ fn a_won_tile_finishes_after_stop_and_the_next_tile_does_not_start() {
         .count();
     assert_eq!(intents_after, intents_before);
 }
+
+/// Nothing but the offer can finish them, so the day is written up without them. They stay
+/// pending, and hold the day again once somebody can work on them.
+#[cfg(feature = "full-tests")]
+#[test]
+fn a_day_does_not_wait_for_archive_parts_that_wait_for_their_language() {
+    let root = TempDir::new().unwrap();
+    let day = "20260114";
+    let (first, first_bytes) = storage_member(981, "2026-01-14T21:00:00Z", 7500);
+    let (second, second_bytes) = storage_member(982, "2026-01-14T21:20:00Z", 7500);
+    let materials = HashMap::from([
+        (first.sha256.clone(), first_bytes),
+        (second.sha256.clone(), second_bytes),
+    ]);
+    publish_audio_archive(
+        root.path(),
+        AudioArchivePublishOptions {
+            import_id: None,
+            members: vec![first, second],
+            materializer: &materials,
+            owner_zone: ny(),
+            settings: default_settings(),
+            source_timestamp: None,
+        },
+        None,
+    )
+    .unwrap();
+    let tiles = update_pending_archive_tiles(root.path(), 64).unwrap().tiles;
+    assert_eq!(tiles.len(), 2);
+    let bind = |tile: &FrontierTile, language: &str| {
+        let name = &tile.parts[0].stored_name;
+        let raw = root
+            .path()
+            .join("chronicle")
+            .join(&tile.day)
+            .join(&tile.stream)
+            .join(&tile.segment_key)
+            .join(name);
+        let digest = solstone_core_system::speech_routing::hash_raw_file(&raw).unwrap();
+        solstone_core_system::speech_routing::bind_intent_at_admission(
+            root.path(),
+            &solstone_core_system::work_retry::raw::unit_for_output(
+                root.path(),
+                &raw.with_extension("jsonl"),
+                "transcribe",
+            )
+            .unwrap(),
+            name,
+            &digest.sha256,
+            digest.size,
+            language,
+            solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
+        )
+        .unwrap();
+    };
+    let held = || archive_day_has_pending(root.path(), day).unwrap();
+    assert!(held());
+    bind(&tiles[0], "ko");
+    assert!(held(), "the other part can still be worked on");
+    bind(&tiles[1], "ja");
+    assert!(!held());
+    assert_eq!(
+        update_pending_archive_tiles(root.path(), 64)
+            .unwrap()
+            .tiles
+            .len(),
+        2
+    );
+}

@@ -4471,6 +4471,19 @@ test('dual-enrolled speech packs filters calm ready/unneeded siblings and never 
   assert.strictEqual(host.hidden, true, 'all-calm items hide #speechPacksStatus cleanly');
 });
 
+test('recordings waiting for a language that is not offered yet are said to wait for it, not to be missing it', async () => {
+  const env = createSpeechEnvironment();
+  env.context.getJson = async () => ({
+    schema_version: 1, applicable: true, visible: true, overall_tone: 'calm',
+    items: [{ tag: 'ko', autonym: '한국어', state: 'not_offered_yet', usable_now: false, update_status: 'none', tone: 'calm', waiting_count: 3, next_action: 'none' }],
+  });
+  await vm.runInContext('loadSpeechPacks()', env.context);
+  const row = env.doc.getElementById('speechPacksStatus').querySelector('[data-pack-tag="ko"]');
+  const words = (id) => env.context.window.JournalI18n.render(id, [['language', '한국어']]);
+  assert.ok(row.textContent.includes(words('journal.window.health.speech.packs.explanation.not.offered.yet')), row.textContent);
+  assert.ok(!row.textContent.includes(words('journal.window.health.speech.packs.explanation.unsupported.language')));
+});
+
 test('all-five speech packs filters calm Mandarin/Thai/Indic siblings and renders Burmese hosted_unavailable with lang="my"', async () => {
   const env = createSpeechEnvironment();
   env.context.getJson = async () => ({

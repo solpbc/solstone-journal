@@ -150,6 +150,16 @@ fn read_counts(root: &Path, import_id: &str) -> Result<Option<Value>, String> {
                 held += 1;
                 continue;
             }
+            // The day doesn't wait for it, but there are no words in it to find yet.
+            if segment
+                .data_state
+                .0
+                .values()
+                .any(|state| state == health::DataState::WaitingForLanguage.as_str())
+            {
+                waiting += 1;
+                continue;
+            }
             match health::segment_work_ready(root, &day, segment, &progress.value) {
                 Ok(true) => {
                     ready += 1;
@@ -261,6 +271,37 @@ mod tests {
         assert_eq!(held["ready"], 0);
         fs::remove_dir_all(directory).unwrap();
         assert_eq!(read(root.path(), ID)["unreadable"], 1);
+    }
+    #[test]
+    fn a_recording_waiting_for_its_language_is_not_ready_to_find() {
+        let root = fixture();
+        let directory = root
+            .path()
+            .join("chronicle")
+            .join(DAY)
+            .join("mcp.agent/120000_60");
+        fs::create_dir_all(&directory).unwrap();
+        let raw = directory.join("imported_audio.flac");
+        fs::write(&raw, "speech").unwrap();
+        let digest = solstone_core_system::speech_routing::hash_raw_file(&raw).unwrap();
+        solstone_core_system::speech_routing::bind_intent_at_admission(
+            root.path(),
+            &solstone_core_system::work_retry::raw::unit_for_output(
+                root.path(),
+                &raw.with_extension("jsonl"),
+                "transcribe",
+            )
+            .unwrap(),
+            "imported_audio.flac",
+            &digest.sha256,
+            digest.size,
+            "ko",
+            solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
+        )
+        .unwrap();
+        let counts = read(root.path(), ID);
+        assert_eq!(counts["waiting"], 1, "{counts}");
+        assert_eq!(counts["ready"], 0, "{counts}");
     }
     #[test]
     fn an_apple_import_reports_its_runs_progress_and_no_recordings() {

@@ -307,6 +307,12 @@ for (const pilot of [
   assert.strictEqual(host.querySelectorAll((n) => n.tagName === 'A')[0].getAttribute('href'), '/app/thinking/');
 }
 
+// 5d. A language whose recordings wait says so, not that its transcripts are unreadable
+renderLanguageNote({ language_note: { tag: 'ko', name: '한국어', kind: 'waits_until_offered' } });
+assert.strictEqual(host.getAttribute('data-language-note-kind'), 'waits_until_offered');
+assert.strictEqual(host.children[1].textContent, t('journal.window.home.languages.waits.body', [['language', '한국어']]));
+assert.strictEqual(host.querySelectorAll((n) => n.tagName === 'A').length, 0, 'nothing for the owner to set up');
+
 // 6. One-time dismissal hides the note and persists PUT /app/home/api/language-note
 dismissLanguageNote();
 assert.strictEqual(host.hidden, true);

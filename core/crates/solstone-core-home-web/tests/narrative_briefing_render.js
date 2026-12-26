@@ -358,6 +358,17 @@ assert(withExperiences.includes('data-yesterday-experiences'), withExperiences);
 assert(withExperiences.includes(`${writtenAtTime('2026-09-05T19:15:00').replace(/\s?PM$/, '')}–${writtenAtTime('2026-09-05T21:45:00')}`), withExperiences);
 assert(withExperiences.includes('/app/experiences/20260905#household/exp-1'), withExperiences);
 assert(withExperiences.indexOf('data-yesterday-experiences') < withExperiences.indexOf('pulse-briefing-body'), 'experiences lead yesterday');
+assert(!withExperiences.includes('pulse-briefing-waiting'), 'a day that lacks no words says nothing about them');
+const withoutWords = renderYesterdaySideHtml(
+  {
+    phase: 'morning', exists: true, analysis_day: '20260905', meta: null,
+    sections: { yesterday: itemText }, experiences: [],
+    waiting_speech: { entries: 2, language: '한국어', tag: 'ko' },
+  },
+  { briefing_analysis_day: '20260905', facets: {} },
+);
+const waitingLine = /<p class="pulse-briefing-waiting">(.*?)<\/p>/.exec(withoutWords);
+assert(waitingLine && waitingLine[1].includes('2') && waitingLine[1].includes('<span lang="ko">한국어</span>'), withoutWords);
 assert(markdownCalls.includes(itemText), 'renderMarkdown called with the yesterday section');
 assert(rendered.includes(`<span class="marker">${itemText}</span>`), rendered);
 

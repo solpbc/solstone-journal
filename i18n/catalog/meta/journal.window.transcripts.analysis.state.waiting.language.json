@@ -1,0 +1,16 @@
+{
+  "description": "State of a recording in a day's list, for one that waits until transcription in its language is ready.",
+  "context": "Journal window, transcripts view. The same place as \"pending\" and \"no speech detected\". Nothing is wrong and nothing is needed. Its own page says which language and what happens next.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aa871532ea6d06a924922bff45c8a430e97174b3fbb2fc5e4808bb2a304020f2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

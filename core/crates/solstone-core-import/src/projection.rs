@@ -10,6 +10,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_journal_io::path_lexists;
+use solstone_core_system::speech_routing::recording_waits_until_offered;
 
 use crate::metadata::{
     AttemptFacts, AttemptFailureStage, AttemptHolder, AttemptRead, AttemptState,
@@ -1109,6 +1110,16 @@ fn audio_segments_now(
             .join(&segment.day)
             .join(&segment.stream)
             .join(&segment.segment);
+        let raw = imported_audio_raw(&directory);
+        // Filed, and waiting for its language to be offered: the import has nothing left to do.
+        if raw.as_ref().is_some_and(|(extension, _)| {
+            recording_waits_until_offered(
+                journal_root,
+                &directory.join(format!("imported_audio.{extension}")),
+            )
+        }) {
+            continue;
+        }
         let sidecar = directory.join(AUDIO_IMPORT_SIDECAR);
         let written_ms = fs::metadata(&sidecar)
             .and_then(|metadata| metadata.modified())
@@ -1124,7 +1135,7 @@ fn audio_segments_now(
         if solstone_core_processing_record::is_failure_exhausted(&record) {
             return Some(AudioSegmentsNow::Failed);
         }
-        let held = match imported_audio_raw(&directory) {
+        let held = match raw {
             Some((extension, size)) => solstone_core_processing_record::expected_handler(
                 &extension,
             )
@@ -1764,6 +1775,44 @@ mod tests {
         );
         assert_eq!(projection.status, ProjectionStatus::Unconfirmed);
         assert_eq!(projection.error.as_deref(), Some(IMPORT_UNCONFIRMED_REASON));
+    }
+
+    /// A busy journal can bind a recording to its language after its importer stopped waiting.
+    #[test]
+    fn a_stopped_audio_wait_is_done_while_its_recording_waits_for_its_language() {
+        use solstone_core_journal_config::speech_language::SpeechLanguageOrigin;
+        use solstone_core_system::speech_routing::{
+            bind_intent_at_admission, hash_raw_file, unit_for_segment_raw,
+        };
+        for (language, expected) in [
+            ("ja", ProjectionStatus::Success),
+            // One that doesn't wait still owes its words.
+            ("te", ProjectionStatus::Unconfirmed),
+        ] {
+            let dir = tempdir().unwrap();
+            let finished = now_ms();
+            let segment = stalled_audio_import(dir.path(), "import.audio", finished);
+            fs::create_dir_all(dir.path().join("config")).unwrap();
+            fs::write(
+                dir.path().join("config/journal.json"),
+                serde_json::json!({"identity": {"language": language}}).to_string(),
+            )
+            .unwrap();
+            let raw = "imported_audio.m4a";
+            let digest = hash_raw_file(&segment.join(raw)).unwrap();
+            bind_intent_at_admission(
+                dir.path(),
+                &unit_for_segment_raw("20260101", "import.audio", SEGMENT, raw, false).unwrap(),
+                raw,
+                &digest.sha256,
+                digest.size,
+                language,
+                SpeechLanguageOrigin::JournalFollow,
+            )
+            .unwrap();
+            let months_later = finished + 10 * crate::metadata::RUNNING_ATTEMPT_BOUND_MS;
+            assert_eq!(status_at(dir.path(), months_later).status, expected);
+        }
     }
 
     #[test]

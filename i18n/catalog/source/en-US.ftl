@@ -6431,6 +6431,8 @@ journal.window.settings.timezone.scope.named = saving updates calendar event dat
 
 journal.window.settings.journal.language.help = your journal uses this language for its write-ups and summaries. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
 
+journal.window.settings.journal.language.speech.waits = turning { $language } speech into text isn't ready yet, so new recordings wait in your journal, unless transcription is set to another spoken language.
+
 journal.window.settings.journal.language.burmese.help = with Burmese selected, your journal writes its summaries and write-ups in English. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
 
 journal.window.settings.journal.language.saved = saved. what your journal writes next will be in this language.
@@ -9312,6 +9314,11 @@ journal.window.body.workout.copy.recover.recover = recover
 journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from = activities, summaries and entities made from it elsewhere in your journal aren't erased and may still mention it.
 
 journal.window.body.workout.copy.stays.activities.summaries.and.entities.made.from.variant2 = activities, summaries and entities made from it elsewhere in your journal stay where they are and may still mention it.
+
+journal.window.day.speech.waits = { $count ->
+    [one] 1 entry has a recording waiting for { $language } transcription. what was said in it is added to the day once it's transcribed.
+   *[other] { $count } entries have recordings waiting for { $language } transcription. what was said in them is added to the day once they're transcribed.
+}
 
 journal.window.date.months.short.apr = Apr
 
@@ -21689,6 +21696,8 @@ journal.setup.thinking.size.unknown = download size unavailable
 
 journal.setup.welcome.body = the { $platform_name } app takes in what you share with it, and all of it goes into your journal.
 
+journal.setup.welcome.speech.waits = turning { $language } speech into text isn't ready yet, so all your recordings wait there. they're transcribed automatically once it's ready for your journal.
+
 journal.setup.welcome.title = welcome to { $platform_name }.
 
 journal.setup.recovery.check = check restore status
@@ -25054,6 +25063,8 @@ journal.window.transcripts.analysis.state.failed.other = couldn't process this s
 
 journal.window.transcripts.analysis.state.purged = original unavailable
 
+journal.window.transcripts.analysis.state.waiting.language = waiting for transcription
+
 journal.window.transcripts.state.empty.no.audio.desc = this audio file has no playable sound, so trying again won't work.
 
 journal.window.transcripts.state.empty.no.frames.desc = this screen media has no readable frames, so trying again won't work.
@@ -26700,6 +26711,8 @@ journal.window.home.today.experiences.note = experiences from today are grouped 
 journal.window.home.today.nothing.written.yet = nothing written up from today yet. your journal adds to this as the day goes on.
 
 journal.window.home.today.summary.not.written.yet = today's summary isn't written yet.
+
+journal.window.home.languages.waits.body = we care about { $language }, and we're working on supporting it fully. the buttons and menus here don't change with your journal's language setting; they follow your computer's language when you open this view from the journal app or, on linux, by running "solstone journal open". turning { $language } speech into text isn't ready yet, so new recordings wait in your journal. they're transcribed automatically once it's ready for your journal.
 
 journal.window.home.languages.unsupported.heading = solstone is new in { $language }
 
@@ -31480,6 +31493,8 @@ journal.window.settings.spoken.readiness.hosted.unavailable.can.local = confiden
 
 journal.window.settings.spoken.readiness.hosted.unavailable.no.local = confidential processing doesn't transcribe { $language }. recordings set to { $language } will wait in your journal and won't be sent out.
 
+journal.window.settings.spoken.readiness.not.offered.yet = turning { $language } speech into text isn't ready yet, so new recordings wait in your journal, whatever language is spoken in them. they're transcribed automatically once it's ready for your journal. if you mostly speak another language, choose it above for new recordings.
+
 journal.window.settings.spoken.readiness.target.unsupported = your journal's computer can't transcribe { $language } locally. your saved choice stays intact, and recordings set to { $language } will wait.
 
 journal.window.settings.spoken.readiness.unsupported.language = { $language } transcription isn't available in this release. your saved choice stays intact, and recordings set to { $language } will wait.
@@ -31739,6 +31754,8 @@ journal.window.health.speech.packs.explanation.hosted.unavailable.can.local = wa
 
 journal.window.health.speech.packs.explanation.hosted.unavailable.no.local = waiting audio stays in your journal and isn't sent out.
 
+journal.window.health.speech.packs.explanation.not.offered.yet = recordings are kept and wait. they're transcribed automatically once { $language } transcription is ready for your journal.
+
 journal.window.health.speech.packs.explanation.unsupported.language = { $language } transcription isn't available in this release. waiting recordings stay in your journal.
 
 journal.window.health.speech.packs.explanation.unknown = local status for { $language } couldn't be read right now.
@@ -31807,6 +31824,10 @@ journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = confid
 journal.window.transcripts.speech.wait.lane.disabled.heading = speech transcription isn't active
 
 journal.window.transcripts.speech.wait.lane.disabled.body = this recording stays in your journal. check transcription settings or thinking to choose how audio is transcribed.
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = waiting for { $language } transcription
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = this recording stays in your journal. while it waits, it isn't sent out to be transcribed. once { $language } transcription is ready for your journal, it's transcribed automatically. if another language is spoken in it, choose that below.
 
 journal.window.transcripts.speech.wait.target.unsupported.heading = your journal's computer can't transcribe { $language } locally
 

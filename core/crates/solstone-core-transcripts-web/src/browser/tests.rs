@@ -4660,6 +4660,49 @@ async fn day_fingerprint_ignores_mutable_stream_and_config_churn() {
     assert_ne!(fourth["revision"].as_str().unwrap(), rev3);
 }
 
+/// Neither the owner's pick nor an offer touches the day itself.
+#[tokio::test]
+async fn a_day_stops_saying_a_recording_waits_once_it_does_not() {
+    use solstone_core_journal_config::speech_language::SpeechLanguageOrigin;
+    use solstone_core_system::speech_routing::{
+        bind_intent_at_admission, hash_raw_file, unit_for_segment_raw,
+    };
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_journal_config(root, "UTC");
+    let day = "20260304";
+    let raw = root.join(format!("chronicle/{day}/talk/090000_300/mic_audio.flac"));
+    write_file(&raw, "speech");
+    let now = Timestamp::from_second(1_772_650_000).unwrap();
+    let url = format!("/app/transcripts/api/browser/day/{day}");
+    let digest = hash_raw_file(&raw).unwrap();
+    let unit = unit_for_segment_raw(day, "talk", "090000_300", "mic_audio.flac", false).unwrap();
+    let intent = solstone_core_system::speech_routing::intent_path(root, &unit.id().unwrap());
+    let mut revisions = Vec::new();
+    for (language, waits) in [("ko", true), ("te", false)] {
+        let _ = fs::remove_file(&intent);
+        bind_intent_at_admission(
+            root,
+            &unit,
+            "mic_audio.flac",
+            &digest.sha256,
+            digest.size,
+            language,
+            SpeechLanguageOrigin::JournalFollow,
+        )
+        .unwrap();
+        let (status, body, text) = get_json(test_router(root, now), &url).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        assert_eq!(
+            body["waiting_speech"].is_object(),
+            waits,
+            "{language}: {text}"
+        );
+        revisions.push(body["revision"].clone());
+    }
+    assert_ne!(revisions[0], revisions[1]);
+}
+
 #[tokio::test]
 async fn compare_deduplicates_identical_cue_text_across_streams() {
     let tmp = TempDir::new().unwrap();

@@ -60,6 +60,14 @@ For five minutes after a busy answer, automatic work leaves a waiting recording 
 
 Until its words arrive, a waiting recording is still owed. Its segment is not thought about and its day is not finished, however short it is. The allowance that lets a day finish without a small share of its thinking covers only segments whose recordings already have their words.
 
+### Waiting for a language to be offered
+
+In a journal whose language is on `WAITS_UNTIL_OFFERED_TAGS` (Korean and Japanese today), a recording is not given to any transcriber until that language is offered to that journal. It defers (`69`) with `speech_language_not_offered_yet`, on this computer and with confidential processing alike, and nothing leaves the computer. It keeps its saved language and uses up no tries.
+
+Discovery starts no work for a recording that is already waiting this way. Offering the language wakes it, and so does joining its pilot. The other added languages keep today's transcriber until this journal can use their own.
+
+Its segment and its day finish without it: the recording's state is `waiting_for_language`, which counts as settled, and the day says how many recordings it was written without. When the words arrive they are newer than what the segment was written from, so the segment and then the day are written again. Once the language is offered, a recording that still has no words holds its day like any other pending recording.
+
 ## Defer vs. fail
 
 Backend-specific policy:

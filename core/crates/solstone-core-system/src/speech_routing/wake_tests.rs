@@ -740,3 +740,63 @@ fn a_binding_made_during_cleanup_keeps_its_pack_and_is_woken_once() {
     assert_eq!((report.coalesced_files, report.dispatched_files), (1, 0));
     assert_eq!(waiting.sink.0.lock().unwrap().len(), 2);
 }
+
+/// A Glow's voice notes keep their words in a file of another name, and a run of them in one file.
+#[test]
+fn a_voice_note_waits_and_is_woken_like_any_recording() {
+    let digest = "0".repeat(64);
+    let root = tempfile::tempdir().unwrap();
+    let unit = unit_for_segment_raw(DAY, STREAM, SEGMENT, RAW, false).unwrap();
+    // One recording's words never go under another's name.
+    assert!(
+        bind_intent_at_admission(
+            root.path(),
+            &unit,
+            "glow-0.gwav",
+            &digest,
+            1,
+            "te",
+            SpeechLanguageOrigin::ExplicitSetting,
+        )
+        .is_err()
+    );
+    // Without Glow there are no voice notes to wait.
+    if !solstone_core_segment::glow::ENABLED {
+        return;
+    }
+    for (raw, output) in [
+        ("glow-0.gwav", "glow-0.gtext"),
+        ("glow-0.gwav", "glow-run-0.gtext"),
+    ] {
+        let waiting = Waiting::new(true);
+        fs::remove_file(intent_path(waiting.root.path(), &waiting.unit_id)).unwrap();
+        fs::remove_file(waiting.raw()).unwrap();
+        let note = waiting.segment().join(raw);
+        fs::write(&note, BYTES).unwrap();
+        let unit = work_retry::raw::unit_for_output(
+            waiting.root.path(),
+            &waiting.segment().join(output),
+            vocab::HANDLER_TRANSCRIBE,
+        )
+        .unwrap();
+        let digest = hash_raw_file(&note).unwrap();
+        bind_intent_at_admission(
+            waiting.root.path(),
+            &unit,
+            raw,
+            &digest.sha256,
+            digest.size,
+            "te",
+            SpeechLanguageOrigin::ExplicitSetting,
+        )
+        .unwrap();
+        waiting.pass();
+        let woken = waiting.sink.0.lock().unwrap().len();
+        assert_eq!(woken, 1, "{output}");
+        assert!(
+            read_intent_strict(waiting.root.path(), &unit.id().unwrap())
+                .unwrap()
+                .is_some()
+        );
+    }
+}

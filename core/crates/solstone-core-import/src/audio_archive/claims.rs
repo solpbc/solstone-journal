@@ -177,7 +177,8 @@ pub fn register_pending_tile(
 }
 
 /// Read-only indexed day barrier. Pending archive work holds day publication
-/// without walking an archive stream or every run record.
+/// without walking an archive stream or every run record. Parts that wait for
+/// their language to be offered stay pending, but don't hold the day.
 pub fn archive_day_has_pending(journal: &Path, day: &str) -> Result<bool, AudioArchiveError> {
     let path = claim_db_path(journal);
     if !path.try_exists()? {
@@ -196,14 +197,44 @@ pub fn archive_day_has_pending(journal: &Path, day: &str) -> Result<bool, AudioA
     {
         return Ok(false);
     }
-    Ok(conn
-        .query_row(
-            "SELECT 1 FROM audio_archive_pending_tile WHERE day=? LIMIT 1",
-            [day],
-            |_| Ok(()),
-        )
-        .optional()?
-        .is_some())
+    let mut query =
+        conn.prepare("SELECT import_id,segment_key FROM audio_archive_pending_tile WHERE day=?")?;
+    let mut pending = query.query_map([day], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+    })?;
+    if !solstone_core_system::speech_routing::intent_dir_exists(journal) {
+        return Ok(pending.next().transpose()?.is_some());
+    }
+    for tile in pending {
+        let (import_id, segment) = tile?;
+        if !tile_only_waits(journal, &import_id, day, &segment).unwrap_or(false) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Whether every unfinished part of a tile waits until its language is offered.
+fn tile_only_waits(
+    journal: &Path,
+    import_id: &str,
+    day: &str,
+    segment: &str,
+) -> Result<bool, AudioArchiveError> {
+    let store = ArchiveStore::open(journal, import_id, false)?;
+    let directory = journal
+        .join("chronicle")
+        .join(day)
+        .join(store.settings()?.stream)
+        .join(segment);
+    let parts = store.pending_part_names(day, segment)?;
+    Ok(!parts.is_empty()
+        && parts.iter().all(|name| {
+            solstone_core_system::speech_routing::recording_waits_until_offered(
+                journal,
+                &directory.join(name),
+            )
+        }))
 }
 
 /// Bounded indexed discovery, independent of the number of prior imports and members.

@@ -515,6 +515,19 @@ fn infer_journal_root(segment_path: &Path) -> Option<&Path> {
     None
 }
 
+/// `pending`, unless the recording can only wait for its language to be offered.
+fn pending_or_waiting_for_language(segment_path: &Path, state: DataState, raw: &Path) -> DataState {
+    if state == DataState::Pending
+        && infer_journal_root(segment_path).is_some_and(|journal| {
+            solstone_core_system::speech_routing::recording_waits_until_offered(journal, raw)
+        })
+    {
+        DataState::WaitingForLanguage
+    } else {
+        state
+    }
+}
+
 fn journal_relative_slash(journal: &Path, path: &Path) -> Option<String> {
     let rel = path.strip_prefix(journal).ok()?;
     let mut parts = Vec::new();
@@ -644,6 +657,19 @@ pub fn glow_item_data_state(
     item: &solstone_core_segment::glow::Media,
     now: Timestamp,
 ) -> DataState {
+    let state = glow_item_own_state(segment_path, item, now);
+    if item.kind == "voice" {
+        pending_or_waiting_for_language(segment_path, state, &segment_path.join(&item.file))
+    } else {
+        state
+    }
+}
+
+fn glow_item_own_state(
+    segment_path: &Path,
+    item: &solstone_core_segment::glow::Media,
+    now: Timestamp,
+) -> DataState {
     let raw = segment_path.join(&item.file);
     if item.recording && raw.exists() && solstone_core_segment::glow::input(&raw).is_none() {
         return DataState::FailedFinal;
@@ -759,10 +785,11 @@ pub fn glow_item_data_state(
 }
 
 /// Worst-first order for folding per-item Glow media states.
-const GLOW_ITEM_PRECEDENCE: [DataState; 6] = [
+const GLOW_ITEM_PRECEDENCE: [DataState; 7] = [
     DataState::Failed,
     DataState::Analyzing,
     DataState::Pending,
+    DataState::WaitingForLanguage,
     DataState::FailedFinal,
     DataState::Analyzed,
     DataState::Empty,
@@ -770,7 +797,7 @@ const GLOW_ITEM_PRECEDENCE: [DataState; 6] = [
 
 /// Fold already-derived per-item Glow media states into one segment-level
 /// `DataState` order-independently using the standard precedence
-/// (`Failed > Analyzing > Pending > FailedFinal > Analyzed > Empty`).
+/// (`Failed > Analyzing > Pending > WaitingForLanguage > FailedFinal > Analyzed > Empty`).
 ///
 /// Typing-only Glows (`glow.media.is_empty()` or empty `item_states`) and
 /// Glows with typed text alongside all-empty media settle as
@@ -1292,12 +1319,13 @@ pub fn originals_state(
                 && fs::symlink_metadata(path).is_ok_and(|metadata| metadata.is_file())
         })
         .map(|raw| {
-            audio
+            let output = audio
                 .then(|| output_under_another_name(raw))
                 .flatten()
-                .unwrap_or_else(|| raw.with_extension("jsonl"))
+                .unwrap_or_else(|| raw.with_extension("jsonl"));
+            (output, raw.clone())
         })
-        .collect::<BTreeSet<_>>();
+        .collect::<BTreeMap<_, _>>();
     if outputs.is_empty()
         || (audio
             && files
@@ -1309,11 +1337,12 @@ pub fn originals_state(
     if !audio {
         // A video that shares its name with a sound file or its transcript is
         // never described, so there's nothing to wait for.
-        outputs.retain(|output| {
+        outputs.retain(|output, _| {
             !(sound_beside(output) || holds_speech(output)) || holds_words("screen", output)
         });
     }
-    let judge = |output: &Path, has_raw: bool| {
+    let judge = |output: &Path, raw: Option<&Path>| {
+        let has_raw = raw.is_some();
         let record = if has_raw {
             read_processing_record_header(output)
         } else {
@@ -1331,6 +1360,10 @@ pub fn originals_state(
             record.as_ref(),
             now,
         );
+        let state = match raw {
+            Some(raw) if audio => pending_or_waiting_for_language(segment_path, state, raw),
+            _ => state,
+        };
         // A failure counts only while Sense would open it again, or for good.
         let counts = crate::SENSED_TERMINAL_STATES.contains(&state.as_str())
             || (has_raw
@@ -1340,7 +1373,7 @@ pub fn originals_state(
     };
     let mut judged = outputs
         .iter()
-        .filter_map(|output| judge(output, true))
+        .filter_map(|(output, raw)| judge(output, Some(raw)))
         .collect::<Vec<_>>();
     // Released originals keep their terminal evidence, including exhausted
     // failures, but an orphan cannot owe work that Sense has no source to run.
@@ -1352,9 +1385,9 @@ pub fn originals_state(
                     is_audio_jsonl(path)
                 } else {
                     is_screen_jsonl(path)
-                }) && !outputs.contains(*path)
+                }) && !outputs.contains_key(*path)
             })
-            .filter_map(|output| judge(output, false))
+            .filter_map(|output| judge(output, None))
             .filter(|kept| crate::SENSED_TERMINAL_STATES.contains(&kept.state.as_str())),
     );
     if outputs.is_empty() && judged.is_empty() {
@@ -1369,6 +1402,7 @@ pub fn originals_state(
         DataState::Failed,
         DataState::Analyzing,
         DataState::Pending,
+        DataState::WaitingForLanguage,
         DataState::FailedFinal,
         DataState::Analyzed,
         DataState::Empty,
@@ -1488,13 +1522,14 @@ fn archive_audio_state(
                     now,
                 )
             };
-        states.push(state);
+        states.push(pending_or_waiting_for_language(directory, state, &raw));
     }
     // A first member's terminal header cannot hide an unsensed later member.
     for state in [
         DataState::Pending,
         DataState::Analyzing,
         DataState::Failed,
+        DataState::WaitingForLanguage,
         DataState::FailedFinal,
         DataState::Analyzed,
         DataState::Empty,
@@ -3665,6 +3700,108 @@ mod multi_file_tests {
             scan_day(&FilesystemSegmentSource, root, DAY, Timestamp::now()).unwrap();
         assert_eq!(segments.len(), 1);
         segments.remove(0)
+    }
+
+    /// Only the offer can move it, so nothing else waits with it. Work somebody can still do
+    /// beside it is still owed.
+    #[test]
+    fn a_recording_waiting_for_its_language_is_no_unfinished_work() {
+        use solstone_core_journal_config::speech_language::SpeechLanguageOrigin;
+        use solstone_core_system::speech_routing::{
+            bind_intent_at_admission, hash_raw_file, unit_for_segment_raw,
+        };
+        let root = TempDir::new().unwrap();
+        let segment = segment(root.path());
+        let bind = |name: &str, language: &str| {
+            let digest = hash_raw_file(&segment.join(name)).unwrap();
+            bind_intent_at_admission(
+                root.path(),
+                &unit_for_segment_raw(DAY, "device", "120000_300", name, false).unwrap(),
+                name,
+                &digest.sha256,
+                digest.size,
+                language,
+                SpeechLanguageOrigin::JournalFollow,
+            )
+            .unwrap();
+        };
+        let audio = || {
+            let state = scan(root.path()).data_state;
+            (state.0["audio"].clone(), segment_fully_sensed(&state))
+        };
+        fs::write(segment.join("mic_audio.flac"), "speech").unwrap();
+        assert_eq!(audio(), ("pending".to_owned(), false));
+        assert_eq!(crate::day_waiting_speech(root.path(), DAY), None);
+        bind("mic_audio.flac", "ko");
+        assert_eq!(audio(), ("waiting_for_language".to_owned(), true));
+        // The day can say which words it lacks.
+        assert_eq!(
+            crate::day_waiting_speech(root.path(), DAY),
+            Some(serde_json::json!({"entries": 1, "language": "한국어", "tag": "ko"}))
+        );
+
+        // Another language beside it still has a transcriber to run.
+        fs::write(segment.join("sys_audio.flac"), "more speech").unwrap();
+        bind("sys_audio.flac", "te");
+        assert_eq!(audio(), ("pending".to_owned(), false));
+        // Finished words beside it don't hide that it waits.
+        analyzed(&segment.join("sys_audio.flac"), "start");
+        assert_eq!(audio(), ("waiting_for_language".to_owned(), true));
+        // Its own words finish it.
+        analyzed(&segment.join("mic_audio.flac"), "start");
+        assert_eq!(audio(), ("analyzed".to_owned(), true));
+        assert_eq!(crate::day_waiting_speech(root.path(), DAY), None);
+    }
+
+    #[test]
+    fn a_voice_note_waiting_for_its_language_says_so_too() {
+        use crate::{DataState, scan::fold_glow_item_states, scan::glow_data_state};
+        use solstone_core_journal_config::speech_language::SpeechLanguageOrigin;
+        use solstone_core_processing_record::vocab;
+        use solstone_core_segment::glow;
+        use solstone_core_system::speech_routing::{bind_intent_at_admission, hash_raw_file};
+        if !glow::ENABLED {
+            return;
+        }
+        let root = TempDir::new().unwrap();
+        let segment = segment(root.path());
+        let note = segment.join("glow-0.gwav");
+        fs::write(&note, "speech").unwrap();
+        let said: glow::Glow = serde_json::from_value(serde_json::json!({
+            "source": "glow", "owner": true, "id": "12345678-abcd-4abc-8def-113456789012",
+            "opened_at": "2026-01-01T12:00:00Z", "duration_ms": 60000, "text": "", "typing_ms": [],
+            "media": [{"kind": "voice", "file": "glow-0.gwav", "at_ms": 0}],
+        }))
+        .unwrap();
+        let state = || glow_data_state(&segment, &said, Timestamp::now());
+        assert_eq!(state(), DataState::Pending);
+        let digest = hash_raw_file(&note).unwrap();
+        bind_intent_at_admission(
+            root.path(),
+            &solstone_core_system::work_retry::raw::unit_for_output(
+                root.path(),
+                &glow::output(&note),
+                vocab::HANDLER_TRANSCRIBE,
+            )
+            .unwrap(),
+            "glow-0.gwav",
+            &digest.sha256,
+            digest.size,
+            "ko",
+            SpeechLanguageOrigin::JournalFollow,
+        )
+        .unwrap();
+        assert_eq!(state(), DataState::WaitingForLanguage);
+        // A photo still to be read is work; a part that failed for good is not.
+        for (other, folded) in [
+            (DataState::Pending, DataState::Pending),
+            (DataState::FailedFinal, DataState::WaitingForLanguage),
+        ] {
+            assert_eq!(
+                fold_glow_item_states(&said, &[DataState::WaitingForLanguage, other]),
+                folded
+            );
+        }
     }
 
     #[test]

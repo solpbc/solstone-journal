@@ -558,6 +558,10 @@ fn watch_reprocess_completion(
     {
         return;
     }
+    if modality == "audio" && only_waits_for_its_language(segment_dir) {
+        let _ = fs::remove_file(marker);
+        return;
+    }
     if exit.code == 0 {
         let signals = modality_signals(segment_dir, modality, now);
         let success = if modality == "image" {
@@ -589,6 +593,38 @@ fn watch_reprocess_completion(
         &stderr,
         None,
     );
+}
+
+/// Whether every sound file a run left without a result waits until its language is offered.
+fn only_waits_for_its_language(segment_dir: &Path) -> bool {
+    let Some(journal) = segment_dir
+        .ancestors()
+        .find(|directory| {
+            directory
+                .file_name()
+                .is_some_and(|name| name == "chronicle")
+        })
+        .and_then(Path::parent)
+    else {
+        return false;
+    };
+    let mut undone = fs::read_dir(segment_dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| {
+            path.extension()
+                .and_then(|extension| extension.to_str())
+                .and_then(solstone_core_processing_record::media_kind)
+                == Some(solstone_core_processing_record::MediaKind::Audio)
+                && !path.with_extension("jsonl").is_file()
+        })
+        .peekable();
+    undone.peek().is_some()
+        && undone.all(|raw| {
+            solstone_core_system::speech_routing::recording_waits_until_offered(journal, &raw)
+        })
 }
 
 fn tail(value: &str, limit: usize) -> String {
@@ -1189,6 +1225,61 @@ mod tests {
             now,
         );
         assert!(!analyzing_marker_path(root.path(), "audio").exists());
+    }
+
+    #[test]
+    fn asking_for_a_recording_that_waits_for_its_language_is_no_failure() {
+        let root = TempDir::new().expect("journal");
+        let segment = root.path().join("chronicle/20260731/mic/090000_300");
+        fs::create_dir_all(&segment).unwrap();
+        let now = "2026-07-31T10:00:00Z".parse::<Timestamp>().unwrap();
+        let ask = |code: i32| {
+            let marker = create_analyzing_marker(&segment, "audio").expect("marker");
+            watch_reprocess_completion(
+                &segment,
+                "audio",
+                &marker.request_id,
+                DataState::Pending,
+                ChildExit {
+                    code,
+                    stderr: String::new(),
+                },
+                now,
+            );
+            assert!(!analyzing_marker_path(&segment, "audio").exists());
+            failed_marker_path(&segment, "audio").is_file()
+        };
+        let bind = |name: &str, language: &str| {
+            let raw = segment.join(name);
+            fs::write(&raw, name).unwrap();
+            let digest = solstone_core_system::speech_routing::hash_raw_file(&raw).unwrap();
+            solstone_core_system::speech_routing::bind_intent_at_admission(
+                root.path(),
+                &solstone_core_system::work_retry::raw::unit_for_output(
+                    root.path(),
+                    &raw.with_extension("jsonl"),
+                    "transcribe",
+                )
+                .unwrap(),
+                name,
+                &digest.sha256,
+                digest.size,
+                language,
+                solstone_core_journal_config::speech_language::SpeechLanguageOrigin::JournalFollow,
+            )
+            .unwrap();
+        };
+        bind("mic_audio.flac", "ko");
+        for code in [69, 0] {
+            assert!(!ask(code), "exit {code}");
+        }
+        assert_eq!(
+            super::modality_signals(&segment, "audio", now).state,
+            DataState::WaitingForLanguage
+        );
+        // A recording beside it that can be worked on still says it failed.
+        bind("sys_audio.flac", "te");
+        assert!(ask(69));
     }
 
     #[tokio::test]

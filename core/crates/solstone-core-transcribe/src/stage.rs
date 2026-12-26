@@ -1883,6 +1883,31 @@ impl AdmittedSpeechRoute {
     }
 }
 
+/// Whether this recording waits for its own language to be offered. [`admit_desktop_speech`]
+/// decides again under the output claim; this only says that no engine will be needed.
+pub(crate) fn recording_waits_for_its_language(
+    journal_path: &Path,
+    audio_path: &Path,
+    config: &JournalConfigRead,
+) -> bool {
+    use solstone_core_journal_config::speech_language::{
+        ReleaseCatalog, SpeechSelectionInput, catalog_with_optional_journal_pilots,
+        explicit_transcribe_language, raw_identity_language, resolve_speech_language,
+    };
+    let bound = solstone_core_system::speech_routing::bound_intent(journal_path, audio_path);
+    let config = config.config.as_ref();
+    let resolved = resolve_speech_language(SpeechSelectionInput {
+        existing_bound_intent: bound
+            .as_ref()
+            .map(|record| (record.language.as_str(), record.origin)),
+        explicit_transcribe_language: config.and_then(explicit_transcribe_language),
+        raw_configured_journal_language: config.and_then(raw_identity_language),
+        ..Default::default()
+    });
+    catalog_with_optional_journal_pilots(&ReleaseCatalog::default(), config)
+        .waits_until_offered(resolved.tag_str())
+}
+
 /// Where an added language is transcribed. The command has already turned an audio setting nobody
 /// wrote into the service, which is right for the languages the standard engine covers. An added
 /// language stays here until the owner chooses the service for audio, so only the journal's own
@@ -1960,7 +1985,19 @@ fn admit_desktop_speech(
 
     // Strict zero-footprint fast path on dark builds when no explicit speech setting and no
     // speech-intent directory exist: creates zero directories/locks and never touches readiness.
-    if !has_intent_dir && explicit_lang.is_none() && !catalog.has_any_additional_offer() {
+    // A journal language whose recordings wait for their own speech never takes it.
+    let journal_language_waits = catalog.waits_until_offered(
+        resolve_speech_language(SpeechSelectionInput {
+            raw_configured_journal_language: raw_identity_lang,
+            ..Default::default()
+        })
+        .tag_str(),
+    );
+    if !has_intent_dir
+        && explicit_lang.is_none()
+        && !catalog.has_any_additional_offer()
+        && !journal_language_waits
+    {
         return Ok(AdmittedSpeechRoute::Baseline {
             guard: SpeechPublicationGuard {
                 unit_id: unit_id_opt,
@@ -6487,7 +6524,8 @@ mod tests {
         use serde_json::{Value, json};
         use solstone_core_journal_config::JournalConfigRead;
         use solstone_core_journal_config::speech_language::{
-            ActiveSpeechLane, PilotAdmission, ReleaseCatalog, SpeechTimingPrecision,
+            ActiveSpeechLane, PilotAdmission, ReleaseCatalog, ReleaseOfferState,
+            SpeechTimingPrecision,
         };
         use solstone_core_observe_audio::{VadResult, audio_to_wav_bytes};
         use solstone_core_processing_record::vocab;
@@ -7009,6 +7047,302 @@ mod tests {
                     &[]
                 };
                 assert_eq!(requested, expected, "{label}");
+            }
+        }
+
+        fn silent_vad() -> VadResult {
+            VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.0,
+                speech_segments: Vec::new(),
+                has_speech: false,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            }
+        }
+
+        fn field_recording(root: &Path) -> PathBuf {
+            let segment = root
+                .join("chronicle")
+                .join("20260812")
+                .join("field")
+                .join("120000_60");
+            fs::create_dir_all(&segment).unwrap();
+            let wav = segment.join("mic_audio.wav");
+            write_wav(&wav, 1);
+            wav
+        }
+
+        /// The confidential lane of [`hosted_v2_config`] with only the journal's language set.
+        fn journal_language_config(
+            language: Option<&str>,
+            confidential: bool,
+        ) -> JournalConfigRead {
+            let mut read = if confidential {
+                hosted_v2_config(None)
+            } else {
+                config_read(json!({}))
+            };
+            if let (Some(language), Some(config)) = (language, read.config.as_mut()) {
+                config.insert("identity".to_owned(), json!({ "language": language }));
+            }
+            read
+        }
+
+        #[test]
+        fn a_new_korean_or_japanese_journals_recording_waits_unheard_on_either_lane_until_offered()
+        {
+            use solstone_core_system::speech_routing::list_intents;
+
+            // Records what would have been sent, for as long as the test runs.
+            let _hook = ConfidentialHookReset;
+            crate::backend::confidential::set_confidential_send_hook(true);
+            let _ = crate::backend::confidential::take_confidential_sends();
+
+            // Switched off without a pack, switched off with one, and a pilot not joined.
+            let registered = || {
+                ReleaseCatalog::default()
+                    .with_language_pack("ko", "ko-family", "ko-family-r1-ko")
+                    .with_language_pack("ja", "ja-family", "ja-family-r1-ja")
+            };
+            let catalogs = [
+                ("no pack", ReleaseCatalog::default()),
+                ("pack switched off", registered()),
+                (
+                    "pilot not joined",
+                    registered()
+                        .with_language_release_state("ko", ReleaseOfferState::LocalPilot)
+                        .with_language_release_state("ja", ReleaseOfferState::LocalPilot),
+                ),
+            ];
+            for (name, catalog) in &catalogs {
+                for confidential in [false, true] {
+                    for (language, bound) in
+                        [("ko", "ko"), ("ko-KR", "ko"), ("ja", "ja"), ("ja-JP", "ja")]
+                    {
+                        let label = format!("{name}, confidential {confidential}, {language}");
+                        let tmp = tempfile::tempdir().unwrap();
+                        let root = tmp.path();
+                        let wav = field_recording(root);
+                        let readiness =
+                            FakeReadiness::new(HostPackReadinessState::Ready, Some("g"));
+                        let hosted_caps = HostedSpeechCapabilities::production_default();
+                        let runtime = SpeechRuntime {
+                            catalog,
+                            readiness: &readiness,
+                            hosted_caps: &hosted_caps,
+                            recognizer: &UnavailableAdditionalRecognizer,
+                            os: "linux",
+                            arch: "x86_64",
+                        };
+                        // No VAD is installed: listening for speech would already fail this.
+                        let err = run_stage(
+                            &wav,
+                            root,
+                            Some(if confidential {
+                                "confidential"
+                            } else {
+                                "parakeet"
+                            }),
+                            &journal_language_config(Some(language), confidential),
+                            None,
+                            &runtime,
+                        )
+                        .unwrap_err();
+                        assert!(
+                            matches!(&err, TranscribeError::SpeechPrerequisiteDeferred { reason, .. }
+                                if reason == "speech_language_not_offered_yet"),
+                            "{label}: {err:?}"
+                        );
+                        assert_eq!(err.exit_code(), 69, "{label}");
+                        assert!(wav.is_file(), "{label}");
+                        assert!(!wav.with_extension("jsonl").exists(), "{label}");
+                        assert!(
+                            crate::backend::confidential::take_confidential_sends().is_empty(),
+                            "{label}"
+                        );
+                        assert!(readiness.ensure_calls.lock().unwrap().is_empty(), "{label}");
+                        let (records, errors) = list_intents(root);
+                        assert!(errors.is_empty(), "{label}: {errors:?}");
+                        assert_eq!(records.len(), 1, "{label}");
+                        assert_eq!(records[0].language, bound, "{label}");
+                    }
+                }
+            }
+
+            // The same journal in a language the service covers does send, so none above was missed.
+            let tmp = tempfile::tempdir().unwrap();
+            let wav = field_recording(tmp.path());
+            let catalog = ReleaseCatalog::default();
+            let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+            let hosted_caps = HostedSpeechCapabilities::production_default();
+            let runtime = SpeechRuntime {
+                catalog: &catalog,
+                readiness: &readiness,
+                hosted_caps: &hosted_caps,
+                recognizer: &UnavailableAdditionalRecognizer,
+                os: "linux",
+                arch: "x86_64",
+            };
+            install_vad(VadResult {
+                duration_s: 1.0,
+                speech_duration_s: 0.8,
+                speech_segments: vec![(0.0, 0.8)],
+                has_speech: true,
+                noisy_rms: None,
+                noisy_s: 0.0,
+                loud_windows: 0,
+                speech_loud_windows: 0,
+            });
+            install_passthrough_speakers(|| {});
+            let outcome = run_stage(
+                &wav,
+                tmp.path(),
+                Some("confidential"),
+                &journal_language_config(Some("en-US"), true),
+                None,
+                &runtime,
+            );
+            assert_eq!(outcome.unwrap(), ProcessOutcome::Transcribed);
+            assert_eq!(
+                crate::backend::confidential::take_confidential_sends().len(),
+                1
+            );
+        }
+
+        #[test]
+        fn waiting_for_korean_or_japanese_changes_no_other_journal_language() {
+            for language in [
+                None,
+                Some("en-US"),
+                Some("de"),
+                Some("zh-Hans"),
+                Some("zh-Hant"),
+                Some("hi"),
+                Some("th"),
+                Some("te"),
+                Some("my"),
+                Some("id"),
+            ] {
+                let label = format!("{language:?}");
+                let tmp = tempfile::tempdir().unwrap();
+                let root = tmp.path();
+                let wav = field_recording(root);
+                let catalog = ReleaseCatalog::default();
+                let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+                let hosted_caps = HostedSpeechCapabilities::production_default();
+                let runtime = SpeechRuntime {
+                    catalog: &catalog,
+                    readiness: &readiness,
+                    hosted_caps: &hosted_caps,
+                    recognizer: &UnavailableAdditionalRecognizer,
+                    os: "linux",
+                    arch: "x86_64",
+                };
+                install_vad(silent_vad());
+                let outcome = run_stage(
+                    &wav,
+                    root,
+                    Some("parakeet"),
+                    &journal_language_config(language, false),
+                    None,
+                    &runtime,
+                );
+                assert_eq!(outcome.unwrap(), ProcessOutcome::Preserved, "{label}");
+                assert!(!intent_dir_exists(root), "{label}");
+                assert_eq!(readiness.probe_calls.load(Ordering::SeqCst), 0, "{label}");
+            }
+        }
+
+        #[test]
+        fn a_waiting_korean_recording_is_woken_and_transcribed_once_korean_is_offered() {
+            use solstone_core_system::speech_routing::{
+                SpeechWakeCoordinator, SpeechWakeEnvelope, SpeechWakeSink, list_intents,
+            };
+
+            #[derive(Default)]
+            struct Woken(Mutex<Vec<SpeechWakeEnvelope>>);
+            impl SpeechWakeSink for Woken {
+                fn emit_wake(&self, envelope: &SpeechWakeEnvelope) -> Result<(), String> {
+                    self.0.lock().unwrap().push(envelope.clone());
+                    Ok(())
+                }
+            }
+
+            let registered =
+                ReleaseCatalog::default().with_language_pack("ko", "ko-family", "ko-family-r1-ko");
+            let pilot = registered
+                .clone()
+                .with_language_release_state("ko", ReleaseOfferState::LocalPilot);
+            let everyone = registered
+                .clone()
+                .with_language_release_state("ko", ReleaseOfferState::Available);
+            for (label, offered, pilots) in [
+                ("on for everyone", &everyone, json!([])),
+                ("pilot joined", &pilot, json!(["ko"])),
+            ] {
+                let tmp = tempfile::tempdir().unwrap();
+                let root = tmp.path();
+                let wav = field_recording(root);
+                let hosted_caps = HostedSpeechCapabilities::production_default();
+                let readiness = FakeReadiness::new(HostPackReadinessState::NotInstalledAuto, None);
+                let recognizer = FakeRecognizer {
+                    mode: FakeRecognizerMode::TokenStarts,
+                    open_calls: Arc::new(AtomicUsize::new(0)),
+                    window_calls: Arc::new(AtomicUsize::new(0)),
+                    active_leases: Arc::clone(&readiness.active_leases),
+                    observed_leases_in_window: Arc::new(Mutex::new(Vec::new())),
+                };
+                let runtime_with = |catalog| SpeechRuntime {
+                    catalog,
+                    readiness: &readiness,
+                    hosted_caps: &hosted_caps,
+                    recognizer: &recognizer,
+                    os: "linux",
+                    arch: "x86_64",
+                };
+                let wake = |catalog: &ReleaseCatalog, config: &JournalConfigRead| {
+                    let woken = Woken::default();
+                    let report = SpeechWakeCoordinator::new().wake_runnable(
+                        root,
+                        config.config.as_ref(),
+                        catalog,
+                        &readiness,
+                        &hosted_caps,
+                        &woken,
+                        "linux",
+                        "x86_64",
+                    );
+                    (report, woken.0.into_inner().unwrap())
+                };
+                let config = config_read(json!({"identity": {"language": "ko"}}));
+                run_stage(&wav, root, None, &config, None, &runtime_with(&registered)).unwrap_err();
+                readiness.set_ready("gen-ko");
+                let (report, woken) = wake(&registered, &config);
+                assert_eq!((report.waiting_files, woken.len()), (1, 0), "{label}");
+
+                let config = config_read(json!({
+                    "identity": {"language": "ko"}, "transcribe": {"pilots": pilots}
+                }));
+                let (_, woken) = wake(offered, &config);
+                assert_eq!(woken.len(), 1, "{label}");
+                assert_eq!(woken[0].files, ["mic_audio.wav"], "{label}");
+
+                install_vad(VadResult {
+                    speech_duration_s: 0.8,
+                    speech_segments: vec![(0.0, 0.8)],
+                    has_speech: true,
+                    ..silent_vad()
+                });
+                install_passthrough_speakers(|| {});
+                let outcome =
+                    run_stage(&wav, root, None, &config, None, &runtime_with(offered)).unwrap();
+                assert_eq!(outcome, ProcessOutcome::Transcribed, "{label}");
+                let header = &read_jsonl_lines(&wav.with_extension("jsonl"))[0];
+                assert_eq!(header["speech_provenance"]["spoken_tag"], "ko", "{label}");
+                assert!(list_intents(root).0.is_empty(), "{label}");
             }
         }
 

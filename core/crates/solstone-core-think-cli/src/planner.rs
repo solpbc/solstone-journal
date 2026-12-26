@@ -3249,6 +3249,7 @@ fn reconcile_pass_with_roots(
                         // nor saved-output publication. Both are required by
                         // completed_segments before retiring durable backlog.
                         if solstone_core_sense::archive::transcription_state(
+                            journal,
                             &directory.join(&part.stored_name),
                         ) == solstone_core_sense::archive::ArchiveTranscription::Complete
                             && let Err(error) =
@@ -4962,6 +4963,106 @@ mod tests {
                 std::fs::read(directory.join("audio.wav")).unwrap(),
                 b"retained audio"
             );
+        }
+    }
+
+    /// A saved recording, bound to `language` when one is given, as a first try leaves it.
+    fn recording_in(
+        root: &Path,
+        day: &str,
+        segment: &str,
+        language: Option<&str>,
+    ) -> std::path::PathBuf {
+        use solstone_core_journal_config::speech_language::SpeechLanguageOrigin;
+        use solstone_core_system::speech_routing::{
+            bind_intent_at_admission, hash_raw_file, unit_for_segment_raw,
+        };
+        let directory = root.join("chronicle").join(day).join("notes").join(segment);
+        std::fs::create_dir_all(&directory).unwrap();
+        let raw = directory.join("audio.wav");
+        std::fs::write(&raw, b"retained audio").unwrap();
+        if let Some(language) = language {
+            let digest = hash_raw_file(&raw).unwrap();
+            bind_intent_at_admission(
+                root,
+                &unit_for_segment_raw(day, "notes", segment, "audio.wav", false).unwrap(),
+                "audio.wav",
+                &digest.sha256,
+                digest.size,
+                language,
+                SpeechLanguageOrigin::JournalFollow,
+            )
+            .unwrap();
+        }
+        directory
+    }
+
+    #[test]
+    fn a_recording_waiting_for_its_language_starts_no_work_until_it_is_offered() {
+        let root = fixture("local");
+        let day = daily_coverage::local_day(root.path(), jiff::Timestamp::now());
+        let has_work = |segment: &str| sense_has_work(root.path(), &day, segment, "notes");
+
+        // It runs once, which binds it. After that only the offer brings it back.
+        recording_in(root.path(), &day, "120000_60", None);
+        assert!(has_work("120000_60"));
+        let waiting = recording_in(root.path(), &day, "130000_60", Some("ko"));
+        assert!(!has_work("130000_60"));
+        // Every other language keeps its turn, and so does what sits beside the recording.
+        recording_in(root.path(), &day, "140000_60", Some("te"));
+        assert!(has_work("140000_60"));
+        std::fs::write(waiting.join("screen.webm"), b"retained screen").unwrap();
+        assert!(has_work("130000_60"));
+    }
+
+    /// Its segment is thought about and its day is written up without the words. The words
+    /// make both out of date, so both are done again.
+    #[test]
+    fn a_day_finishes_without_a_recording_waiting_for_its_language_and_reopens_for_its_words() {
+        let day = "19990101";
+        let daily = "supervisor-work-19990101-daily";
+        let waiting_segment = "supervisor-work-19990101-notes-130000_60";
+        for (language, finishes) in [("ko", true), ("te", false)] {
+            let root = fixture("local");
+            // Both segments were thought about: one has its words, the other has none yet.
+            thought_without_receipt(root.path(), day, &["120000_600", "130000_60"]);
+            let waiting = recording_in(root.path(), day, "130000_60", Some(language));
+            std::fs::remove_file(waiting.join("audio.jsonl")).unwrap();
+            let closes = || {
+                solstone_core_system_health::day_unpublished_segments(root.path(), day)
+                    .unwrap()
+                    .is_some()
+            };
+            assert_eq!(closes(), finishes, "{language}");
+            let queue = queue(root.path());
+            reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
+            assert_eq!(queue.contains_reference(daily), finishes, "{language}");
+            assert_eq!(
+                queue.contains_reference(waiting_segment),
+                !finishes,
+                "{language}"
+            );
+            if !finishes {
+                continue;
+            }
+            // Its words arrive after the segment was last thought about.
+            let words = waiting.join("audio.jsonl");
+            std::fs::write(
+                &words,
+                "{\"start\":\"00:00:01\",\"text\":\"A late meeting.\"}\n",
+            )
+            .unwrap();
+            std::fs::File::options()
+                .write(true)
+                .open(&words)
+                .unwrap()
+                .set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(7_200))
+                .unwrap();
+            assert!(!closes());
+            let queue = super::tests::queue(root.path());
+            reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
+            assert!(queue.contains_reference(waiting_segment));
+            assert!(!queue.contains_reference(daily));
         }
     }
 

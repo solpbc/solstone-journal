@@ -927,6 +927,9 @@
       if (state === 'pending') {
         return window.JournalI18n.render('journal.window.transcripts.analysis.state.pending');
       }
+      if (state === 'waiting_for_language') {
+        return window.JournalI18n.render('journal.window.transcripts.analysis.state.waiting.language');
+      }
       if (state === 'empty') {
         if (modality === 'audio' && reason === 'no_decodable_audio') {
           return window.JournalI18n.render('journal.window.transcripts.analysis.state.empty.no.audio');
@@ -990,6 +993,10 @@
       const pendingMod = findState('pending');
       if (pendingMod) {
         return { kind: 'pending', label: modalityStateLabel(pendingMod, 'pending') };
+      }
+      const waitingMod = findState('waiting_for_language');
+      if (waitingMod) {
+        return { kind: 'pending', label: modalityStateLabel(waitingMod, 'waiting_for_language') };
       }
       const hasAnalyzed = types.some(type => dataState[type] === 'analyzed');
       if (!hasAnalyzed) {
@@ -2616,7 +2623,7 @@
                   ? 'tr-seg-browser'
                   : 'tr-seg-audio'
       );
-      if (state === 'pending') {
+      if (state === 'pending' || state === 'waiting_for_language') {
         el.classList.add('tr-seg-pending');
       } else if (state === 'analyzing') {
         el.classList.add('tr-seg-analyzing');
@@ -4313,6 +4320,10 @@
           action: renderAnalyzeButton(modality, BTN_LABEL_PENDING)
         });
       }
+      // Nothing to press: only speech in its language can move it.
+      if (state === 'waiting_for_language') {
+        return window.SurfaceState.empty({ icon, heading: modalityStateLabel(modality, state) });
+      }
       if (state === 'analyzing') {
         const label = modality === 'image' ? dataStateCopy(modality, 'analyzing') : ANALYZING_LABEL;
         return `<div class="surface-state surface-state--loading tr-analyzing-state" role="status">`
@@ -5268,6 +5279,7 @@
     function glowVoiceStateNote(state) {
       if (state === 'pending') return window.JournalI18n.render('journal.window.transcripts.glow.voice.pending');
       if (state === 'empty') return window.JournalI18n.render('journal.window.transcripts.glow.voice.empty');
+      if (state === 'waiting_for_language') return modalityStateLabel('audio', state);
       return window.JournalI18n.render('journal.window.transcripts.glow.voice.failed');
     }
 
@@ -8118,6 +8130,9 @@
       } else if (waitState === 'target_unsupported') {
         renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.target.unsupported.heading', [], langBinding());
         body.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.target.unsupported.body');
+      } else if (waitState === 'not_offered_yet') {
+        renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.not.offered.yet.heading', [], langBinding());
+        renderI18nMarkupInto(body, 'journal.window.transcripts.speech.wait.not.offered.yet.body', [], langBinding());
       } else if (waitState === 'unsupported_language') {
         renderI18nMarkupInto(headingSpan, 'journal.window.transcripts.speech.wait.unsupported.language.heading', [], langBinding());
         body.textContent = window.JournalI18n.render('journal.window.transcripts.speech.wait.unsupported.language.body');
@@ -10158,6 +10173,20 @@
       el.hidden = !text;
     }
 
+    // Under the day's bar, only while some of its recordings wait for their
+    // language.
+    function renderDayWaitingSpeech(waiting) {
+      const el = document.getElementById('trDayWaitingSpeech');
+      if (!el) return;
+      const count = Number(waiting?.entries) || 0;
+      el.replaceChildren();
+      if (count) {
+        renderI18nMarkupInto(el, 'journal.window.day.speech.waits', [['count', count]],
+          { fixed: { language: makeLangSpan(waiting.tag, waiting.language) } });
+      }
+      el.hidden = !count;
+    }
+
     function journalToday() {
       if (window.JournalClock) return window.JournalClock.today();
       const now = new Date();
@@ -10179,7 +10208,7 @@
       });
       if (!matched.length) return { state: rg.state || 'analyzed', reason: '' };
       const pick = (target) => matched.find(seg => seg.data_state?.[modality] === target);
-      for (const candidate of ['analyzing', 'failed_final', 'failed', 'pending']) {
+      for (const candidate of ['analyzing', 'failed_final', 'failed', 'pending', 'waiting_for_language']) {
         const hit = pick(candidate);
         if (hit) return { state: candidate, reason: modalityReasonCode(hit, modality) };
       }
@@ -10493,6 +10522,7 @@
         closeOpenImageModal?.();
         useBrowserInventory(data);
         renderDayZones(data.zones);
+        renderDayWaitingSpeech(data.waiting_speech);
         renderLatest();
         // A recording can remain while a private photo or another part of it
         // disappears. Retire the old reader before opening the live record.
@@ -10536,6 +10566,7 @@
       }
 
       const focused = railFocus();
+      renderDayWaitingSpeech(data.waiting_speech);
       drawDayIndicators(data, allSegments);
       buildZoomSegments();
       dimLeftOut();
@@ -10616,6 +10647,7 @@
         if (epoch !== dayEpoch) return;
         // Apply dynamic timeline bounds from ranges
         renderDayZones(data.zones);
+        renderDayWaitingSpeech(data.waiting_speech);
         const bounds = computeTimelineBounds(data);
         timelineStart = bounds.start;
         timelineEnd = bounds.end;
@@ -11372,6 +11404,7 @@
       segmentPicker.innerHTML = `<option value="">${window.JournalI18n.renderHtml('journal.window.transcripts.option.label.choose.a.segment')}</option>`;
       segmentPicker.disabled = true;
       renderDayZones(null);
+      renderDayWaitingSpeech(null);
       renderLegend();
       renderLatest();
       window.DateNav?.setDay?.(next);

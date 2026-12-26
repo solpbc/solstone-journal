@@ -675,6 +675,11 @@ function createTranscriptsDOM(options = {}) {
   latest.hidden = true;
   doc.body.appendChild(latest);
 
+  const waitingSpeech = doc.createElement('p');
+  waitingSpeech.id = 'trDayWaitingSpeech';
+  waitingSpeech.hidden = true;
+  doc.body.appendChild(waitingSpeech);
+
   const card = doc.createElement('div');
   card.className = 'tr-card';
   doc.body.appendChild(card);
@@ -2510,6 +2515,57 @@ test("a waiting file's own card in the recordings list is the only one", async (
   assert.equal(pane.querySelectorAll('.tr-speech-wait').length, 1);
   assert.equal(pane.querySelector('.surface-state'), null);
   assert.ok(pane.textContent.includes('words already here'));
+});
+
+test('a recording waiting for its language to be offered says so and can still change language', async () => {
+  const env = await createEnvironment();
+  click(getZoomPills(env.doc)[0]);
+  const source = samplePendingSource({
+    bound_language: { tag: 'ko', autonym: '한국어', origin: 'journal_follow', correction_revision: 0 },
+    wait: { state: 'not_offered_yet', tone: 'calm', lane: 'local', reason_code: null, next_action: 'none' },
+  });
+  await env.releasePendingSegmentGets('pending', halfHeard('pending', {
+    audio_speech: {
+      schema_version: 1, primary_source_id: 'mic_audio.wav',
+      sources: [source], retarget_options: sampleRetargetOptions(),
+    },
+  }));
+  openTab(env, 'audio');
+  const card = env.doc.querySelector('#tr-tabpanel-audio .tr-speech-wait');
+  for (const part of ['heading', 'body']) {
+    const words = env.window.JournalI18n.render(
+      `journal.window.transcripts.speech.wait.not.offered.yet.${part}`, [['language', '한국어']]);
+    assert.ok(card.textContent.includes(words), part);
+  }
+  assert.ok(card.querySelector('[data-action="open-retarget"]'), 'the language can still be changed');
+});
+
+test('a day written up without some of its recordings says so, and no other day does', async () => {
+  const lines = [];
+  for (const waiting_speech of [{ entries: 3, language: '한국어', tag: 'ko' }, undefined]) {
+    const env = await createEnvironment(undefined, 'analyzed', false, null, {
+      dayAnswer: (_url, payload) => Promise.resolve({
+        ok: true, status: 200, json: async () => ({ ...payload, waiting_speech }),
+      }),
+    });
+    lines.push(env.doc.getElementById('trDayWaitingSpeech'));
+  }
+  assert.equal(lines[0].hidden, false);
+  assert.ok(lines[0].textContent.includes('3') && lines[0].textContent.includes('한국어'));
+  assert.equal(lines[0].querySelector('span').getAttribute('lang'), 'ko');
+  assert.equal(lines[1].hidden, true);
+});
+
+test('a recording waiting for its language offers no button to transcribe it now', async () => {
+  const env = await createEnvironment();
+  click(getZoomPills(env.doc)[0]);
+  await env.releasePendingSegmentGets('waiting_for_language', {
+    data_state: { audio: 'waiting_for_language' }, chunks: [],
+  });
+  const card = env.doc.querySelector('.surface-state');
+  const words = env.window.JournalI18n.render('journal.window.transcripts.analysis.state.waiting.language');
+  assert.ok(card.textContent.includes(words));
+  assert.equal(card.querySelector('button'), null);
 });
 
 test('trying the rest keeps the words, and sound that was playing goes on when they arrive', async () => {

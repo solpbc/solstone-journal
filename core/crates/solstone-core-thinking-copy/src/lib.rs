@@ -2135,9 +2135,35 @@ pub fn setup_copy(facts: &SetupCatalogFacts) -> serde_json::Value {
     localized_setup_copy(facts, ENGLISH)
 }
 
+/// The name of the language a journal set up in `locale` will listen for, when recordings in it
+/// wait until its speech is offered.
+fn setup_speech_that_waits(locale: &str) -> Option<&'static str> {
+    use solstone_core_journal_config::speech_language::{
+        ReleaseCatalog, SpeechSelectionInput, resolve_speech_language,
+    };
+    let resolved = resolve_speech_language(SpeechSelectionInput {
+        raw_configured_journal_language: Some(locale),
+        ..Default::default()
+    });
+    ReleaseCatalog::default()
+        .waits_until_offered(resolved.tag_str())
+        .then(|| resolved.autonym())
+        .flatten()
+}
+
 pub fn localized_setup_copy(facts: &SetupCatalogFacts, locale: &str) -> serde_json::Value {
     // A phone can be the journal itself; everywhere else it is a computer.
     let on_phone = matches!(facts.platform, "ios" | "android");
+    // Every setup screen shows this sentence, so the wait is told on all of them.
+    let mut welcome_body = text(locale, "journal.setup.welcome.body");
+    if let Some(language) = setup_speech_that_waits(locale).filter(|_| !on_phone) {
+        welcome_body.push(' ');
+        welcome_body.push_str(&render(
+            locale,
+            "journal.setup.welcome.speech.waits",
+            &[("language", CatalogValue::String(language))],
+        ));
+    }
     let choices = lanes(locale)
         .into_iter()
         .map(|mut lane| {
@@ -2158,10 +2184,10 @@ pub fn localized_setup_copy(facts: &SetupCatalogFacts, locale: &str) -> serde_js
         "heading": text(locale, "journal.setup.heading"),
         "welcome": {
             "title": text(locale, "journal.setup.welcome.title"),
-            "body": text(locale, "journal.setup.welcome.body"),
+            "body": welcome_body,
             "how_it_fits": [
                 text(locale, "journal.setup.welcome.title"),
-                text(locale, "journal.setup.welcome.body"),
+                welcome_body,
                 text(locale, "journal.window.network.brandlock.line")
             ]
         },
@@ -2315,6 +2341,34 @@ pub fn speech_catalog_members(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn setup_says_which_recordings_wait_only_in_a_language_that_waits() {
+        for locale in ["en-US", "de", "id", "th", "zh-Hant"] {
+            assert_eq!(setup_speech_that_waits(locale), None, "{locale}");
+        }
+        assert_eq!(setup_speech_that_waits("ko"), Some("한국어"));
+        assert_eq!(setup_speech_that_waits("ja"), Some("日本語"));
+
+        let mut facts = current_setup_facts();
+        facts.platform = "linux";
+        let plain = setup_copy(&facts)["welcome"]["body"].clone();
+        let told = localized_setup_copy(&facts, "ko")["welcome"].clone();
+        let body = told["body"].as_str().unwrap();
+        assert!(body.contains("한국어"), "{body}");
+        assert!(!plain.as_str().unwrap().contains("한국어"));
+        assert_eq!(told["how_it_fits"][1], told["body"]);
+
+        // A phone that is the journal transcribes on its own path, which does not wait.
+        facts.platform = "ios";
+        let phone = localized_setup_copy(&facts, "ko");
+        assert!(
+            !phone["welcome"]["body"]
+                .as_str()
+                .unwrap()
+                .contains("한국어")
+        );
+    }
 
     #[test]
     fn setup_copy_contains_required_groups() {

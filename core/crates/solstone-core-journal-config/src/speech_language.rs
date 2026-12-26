@@ -327,7 +327,8 @@ pub struct LanguageOffer {
 /// [`ReleaseCatalog::default`] keeps all 25 baseline European languages active and admits six
 /// additional languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`, `"id"`) strictly as per-journal
 /// opt-in [`ReleaseOfferState::LocalPilot`] ([`PilotAdmission::NotEnrolled`] by default) on the
-/// five qualified desktop targets.
+/// five qualified desktop targets. Korean (`"ko"`) and Japanese (`"ja"`) are known but not offered
+/// to any journal.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReleaseCatalog {
     pub pilot_admission: PilotAdmission,
@@ -372,6 +373,8 @@ impl LanguageAvailability {
 #[serde(rename_all = "snake_case")]
 pub enum LanguageNoteKind {
     Unsupported,
+    /// The journal's recordings wait until this language's speech is offered.
+    WaitsUntilOffered,
     LocalPilot,
     HostedUnavailableLocalPilot,
 }
@@ -380,6 +383,7 @@ impl LanguageNoteKind {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Unsupported => "unsupported",
+            Self::WaitsUntilOffered => "waits_until_offered",
             Self::LocalPilot => "local_pilot",
             Self::HostedUnavailableLocalPilot => "hosted_unavailable_local_pilot",
         }
@@ -566,7 +570,12 @@ const BASELINE_LANGUAGES: [BaselineLanguageEntry; BASELINE_EUROPEAN_LANGUAGE_COU
 ];
 
 /// Additional cataloged non-European languages, in canonical display order.
-pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 6] = ["zh-Hans", "hi", "th", "te", "my", "id"];
+pub const ADDITIONAL_LANGUAGE_TAGS: [&str; 8] =
+    ["zh-Hans", "hi", "th", "te", "my", "id", "ko", "ja"];
+
+/// Languages whose recordings wait until their own speech is offered to the journal. The other
+/// additional languages go to the baseline recognizer until then.
+pub const WAITS_UNTIL_OFFERED_TAGS: &[&str] = &["ko", "ja"];
 
 /// Freshly qualified desktop targets admitted for the scoped local Telugu pilot.
 /// Mobile and other non-qualified hosts remain excluded.
@@ -912,6 +921,20 @@ pub fn catalog_with_optional_journal_pilots(
     }
 }
 
+/// Whether this journal's new recordings wait because speech in its language isn't offered to it
+/// yet. See [`ReleaseCatalog::waits_until_offered`].
+pub fn journal_speech_waits_until_offered(
+    base: &ReleaseCatalog,
+    config: Option<&Map<String, Value>>,
+) -> bool {
+    let spoken = resolve_speech_language(SpeechSelectionInput {
+        explicit_transcribe_language: config.and_then(explicit_transcribe_language),
+        raw_configured_journal_language: config.and_then(raw_identity_language),
+        ..Default::default()
+    });
+    catalog_with_optional_journal_pilots(base, config).waits_until_offered(spoken.tag_str())
+}
+
 /// Canonicalize a spoken-language tag using explicit tag and alias rules only.
 ///
 /// Rejects incompatible scripts and unrecognized tags as [`CanonicalizeOutcome::Unsupported`]
@@ -1033,6 +1056,18 @@ pub fn canonicalize_speech_language(raw: &str) -> CanonicalizeOutcome {
             autonym: "Bahasa Indonesia",
             is_baseline: false,
         },
+        "ko" if matches!(script.as_deref(), None | Some("kore" | "hang")) => {
+            CanonicalizeOutcome::Known {
+                canonical: "ko",
+                autonym: "한국어",
+                is_baseline: false,
+            }
+        }
+        "ja" if matches!(script.as_deref(), None | Some("jpan")) => CanonicalizeOutcome::Known {
+            canonical: "ja",
+            autonym: "日本語",
+            is_baseline: false,
+        },
         "my" => match script.as_deref() {
             None | Some("mymr") => CanonicalizeOutcome::Known {
                 canonical: "my",
@@ -1140,7 +1175,8 @@ impl Default for ReleaseCatalog {
     /// Compiled production release catalog: baseline European active, six additional
     /// languages (`"zh-Hans"`, `"hi"`, `"th"`, `"te"`, `"my"`, `"id"`) admitted strictly as per-journal
     /// opt-in [`ReleaseOfferState::LocalPilot`] (`NotEnrolled` by default, empty
-    /// `pilot_enrolled_tags`) on the five qualified desktop targets.
+    /// `pilot_enrolled_tags`) on the five qualified desktop targets. Korean (`"ko"`)
+    /// and Japanese (`"ja"`) are [`ReleaseOfferState::Dark`].
     fn default() -> Self {
         let mut catalog = Self::with_telugu_local_pilot_for_targets(
             PilotAdmission::NotEnrolled,
@@ -1248,6 +1284,29 @@ impl ReleaseCatalog {
                 supports_desktop_local: true,
                 qualified_local_targets: None,
             },
+            // No speech pack yet: these name the language so its recordings can wait for one.
+            LanguageOffer {
+                tag: "ko",
+                autonym: "한국어",
+                release_state: ReleaseOfferState::Dark,
+                family_id: None,
+                profile_id: "",
+                model_bytes: None,
+                timing_precision: SpeechTimingPrecision::Segment,
+                supports_desktop_local: true,
+                qualified_local_targets: None,
+            },
+            LanguageOffer {
+                tag: "ja",
+                autonym: "日本語",
+                release_state: ReleaseOfferState::Dark,
+                family_id: None,
+                profile_id: "",
+                model_bytes: None,
+                timing_precision: SpeechTimingPrecision::Segment,
+                supports_desktop_local: true,
+                qualified_local_targets: None,
+            },
         ]);
         Self {
             pilot_admission: PilotAdmission::NotEnrolled,
@@ -1292,6 +1351,26 @@ impl ReleaseCatalog {
             .find(|offer| offer.tag == canonical_tag)
         {
             offer.release_state = release_state;
+        }
+        self
+    }
+
+    /// Give one cataloged language a speech pack, as registering one does (for deterministic
+    /// tests of a language that has none yet).
+    pub fn with_language_pack(
+        mut self,
+        canonical_tag: &str,
+        family_id: &'static str,
+        profile_id: &'static str,
+    ) -> Self {
+        if let Some(offer) = self
+            .offers
+            .iter_mut()
+            .find(|offer| offer.tag == canonical_tag)
+        {
+            offer.family_id = Some(family_id);
+            offer.profile_id = profile_id;
+            offer.timing_precision = SpeechTimingPrecision::TokenStarts;
         }
         self
     }
@@ -1609,10 +1688,25 @@ impl ReleaseCatalog {
         })
     }
 
+    /// Whether recordings in `canonical_tag` wait because its speech isn't offered to this journal
+    /// yet: switched off, or a pilot the journal hasn't joined.
+    pub fn waits_until_offered(&self, canonical_tag: &str) -> bool {
+        WAITS_UNTIL_OFFERED_TAGS.contains(&canonical_tag)
+            && self
+                .offer_for(canonical_tag)
+                .is_some_and(|offer| match offer.release_state {
+                    ReleaseOfferState::Dark => true,
+                    ReleaseOfferState::LocalPilot => !self.is_pilot_enrolled_for(offer.tag),
+                    ReleaseOfferState::Baseline | ReleaseOfferState::Available => false,
+                })
+    }
+
     /// Whether a follow-mode resolution (`origin == JournalFollow`) should keep legacy pre-release
     /// baseline behavior because the additional language is still dark or unenrolled.
     pub fn keeps_legacy_dark_follow_mode(&self, resolved: &ResolvedSpeechLanguage) -> bool {
-        if resolved.origin() != SpeechLanguageOrigin::JournalFollow {
+        if resolved.origin() != SpeechLanguageOrigin::JournalFollow
+            || self.waits_until_offered(resolved.tag_str())
+        {
             return false;
         }
         match resolved {
@@ -1654,6 +1748,8 @@ impl ReleaseCatalog {
                         local_enabled_tags.push(tag);
                         local_pilot_tags.push(tag);
                     }
+                    // Named only to the journals whose recordings are waiting for it.
+                    _ if self.waits_until_offered(tag) => {}
                     _ => {
                         still_working_on_tags.push(tag);
                     }
@@ -1696,6 +1792,9 @@ mod tests {
     fn map(value: Value) -> Map<String, Value> {
         value.as_object().expect("object").clone()
     }
+
+    /// The additional languages the default catalog holds as pilots. Korean and Japanese have no pilot yet.
+    const PILOT_TAGS: [&str; 6] = ["zh-Hans", "hi", "th", "te", "my", "id"];
 
     #[test]
     fn canonicalize_handles_aliases_case_whitespace_and_all_25_baseline_tags() {
@@ -1782,10 +1881,8 @@ mod tests {
             "id-Cyrl",
             "es-Cyrl-MX",
             "ru-Latn",
-            "ja",
-            "ja-JP",
-            "ko",
-            "ko-KR",
+            "ja-Latn",
+            "ko-Latn",
             "xx-unknown",
             "follow",
         ] {
@@ -1896,7 +1993,7 @@ mod tests {
         // and denying mobile / non-qualified hosts and hosted Confidential Processing.
         let prod_default = ReleaseCatalog::default();
         assert!(!prod_default.has_any_additional_offer());
-        for pilot_tag in ADDITIONAL_LANGUAGE_TAGS {
+        for pilot_tag in PILOT_TAGS {
             for (os, arch, expect_eligible) in [
                 ("linux", "x86_64", true),
                 ("linux", "aarch64", true),
@@ -1943,10 +2040,7 @@ mod tests {
                     assert!(!eval.is_selectable(), "{pilot_tag} {os}/{arch}");
                 }
                 // Single-language enrollment keeps every other pilot strictly PilotDark.
-                for other_tag in ADDITIONAL_LANGUAGE_TAGS
-                    .into_iter()
-                    .filter(|&t| t != pilot_tag)
-                {
+                for other_tag in PILOT_TAGS.into_iter().filter(|&t| t != pilot_tag) {
                     let other = enrolled
                         .evaluate(other_tag, os, arch, ActiveSpeechLane::Local, false)
                         .unwrap();
@@ -2095,6 +2189,74 @@ mod tests {
 
         let enrolled = ReleaseCatalog::with_telugu_local_pilot(PilotAdmission::Enrolled);
         assert!(!enrolled.keeps_legacy_dark_follow_mode(&follow_te));
+    }
+
+    #[test]
+    fn only_korean_and_japanese_wait_and_only_until_they_are_offered() {
+        for (tag, forms) in [
+            ("ko", ["ko", "ko-KR", "ko-Kore-KR", "ko-Hang"]),
+            ("ja", ["ja", "ja-JP", "ja-Jpan-JP", "ja-Jpan"]),
+        ] {
+            let registered = ReleaseCatalog::default().with_language_pack(tag, "family", "profile");
+            let pilot = registered
+                .clone()
+                .with_language_release_state(tag, ReleaseOfferState::LocalPilot);
+            for (name, catalog, waits) in [
+                ("no pack", ReleaseCatalog::default(), true),
+                ("pack switched off", registered.clone(), true),
+                ("pilot not joined", pilot.clone(), true),
+                (
+                    "another pilot joined",
+                    pilot.clone().with_pilot_enrolled_tag("th"),
+                    true,
+                ),
+                (
+                    "pilot joined",
+                    pilot.clone().with_pilot_enrolled_tag(tag),
+                    false,
+                ),
+                (
+                    "on for everyone",
+                    registered
+                        .clone()
+                        .with_language_release_state(tag, ReleaseOfferState::Available),
+                    false,
+                ),
+            ] {
+                assert_eq!(catalog.waits_until_offered(tag), waits, "{tag}: {name}");
+                for raw in forms {
+                    let follow = resolve_speech_language(SpeechSelectionInput {
+                        raw_configured_journal_language: Some(raw),
+                        ..Default::default()
+                    });
+                    assert_eq!(follow.tag_str(), tag, "{name}: {raw}");
+                    assert!(
+                        !catalog.keeps_legacy_dark_follow_mode(&follow),
+                        "{tag}: {name}"
+                    );
+                }
+                // Only a journal whose own recordings wait is told about the language.
+                let summary = catalog.availability_summary("linux", "x86_64", |_| false);
+                assert!(
+                    !summary.still_working_on_tags.contains(&tag),
+                    "{tag}: {name}"
+                );
+                assert_eq!(
+                    summary.local_enabled_tags.contains(&tag),
+                    !waits,
+                    "{tag}: {name}"
+                );
+            }
+        }
+        let pilot = ReleaseCatalog::default();
+        for tag in PILOT_TAGS.into_iter().chain(["en-US", "de", "zh-Hant"]) {
+            assert!(!pilot.waits_until_offered(tag), "{tag}");
+        }
+        let follow_id = resolve_speech_language(SpeechSelectionInput {
+            raw_configured_journal_language: Some("id"),
+            ..Default::default()
+        });
+        assert!(pilot.keeps_legacy_dark_follow_mode(&follow_id));
     }
 
     #[test]

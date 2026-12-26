@@ -234,6 +234,22 @@ pub fn is_safe_filename(name: &str) -> bool {
         && name.len() <= 255
 }
 
+/// A Glow's voice notes write their words to a kind of file of their own.
+fn output_extension(raw_name: &str) -> &'static str {
+    if solstone_core_segment::glow::is_input(Path::new(raw_name)) {
+        "gtext"
+    } else {
+        "jsonl"
+    }
+}
+
+/// Whether transcribing `raw_name` writes `output`. The first of a run of voice notes writes the
+/// run's file instead of its own.
+fn writes_output(raw_name: &str, output: &str) -> bool {
+    Path::new(raw_name).with_extension(output_extension(raw_name)) == Path::new(output)
+        || solstone_core_segment::glow::runs::run_name(raw_name).as_deref() == Some(output)
+}
+
 /// Build the canonical [`Unit::Raw`] for a transcription raw audio file in a segment.
 pub fn unit_for_segment_raw(
     day: &str,
@@ -248,7 +264,7 @@ pub fn unit_for_segment_raw(
         });
     }
     let output = Path::new(raw_name)
-        .with_extension("jsonl")
+        .with_extension(output_extension(raw_name))
         .file_name()
         .and_then(|name| name.to_str())
         .map(str::to_owned)
@@ -377,13 +393,8 @@ fn validate_intent_record(
     if !is_safe_filename(&record.raw_name) {
         return Err(corrupt("speech intent raw_name is not a safe filename"));
     }
-    let expected_output = Path::new(&record.raw_name)
-        .with_extension("jsonl")
-        .file_name()
-        .and_then(|s| s.to_str())
-        .map(str::to_owned);
     if let Unit::Raw { output, .. } = &record.unit
-        && expected_output.as_deref() != Some(output.as_str())
+        && !writes_output(&record.raw_name, output)
     {
         return Err(corrupt("speech intent raw_name does not match unit output"));
     }
@@ -419,6 +430,26 @@ pub fn read_intent_strict(
     let _registered = artifact(ArtifactId::SpeechIntent);
     let path = intent_path(journal_root, unit_id);
     read_intent_file_strict(&path, Some(unit_id))
+}
+
+/// The speech intent a recording is bound to, or `None` when it has none that can be read.
+pub fn bound_intent(journal_root: &Path, raw_path: &Path) -> Option<SpeechIntentRecord> {
+    bound_intent_strict(journal_root, raw_path).ok()?
+}
+
+/// [`bound_intent`], telling a recording that isn't bound from one whose intent can't be read.
+pub(super) fn bound_intent_strict(
+    journal_root: &Path,
+    raw_path: &Path,
+) -> Result<Option<SpeechIntentRecord>, SpeechIntentError> {
+    let unit = crate::work_retry::raw::unit_for_output(
+        journal_root,
+        &solstone_core_segment::glow::output(raw_path),
+        solstone_core_processing_record::vocab::HANDLER_TRANSCRIBE,
+    )
+    .and_then(|unit| unit.id())
+    .map_err(|detail| SpeechIntentError::InvalidIdentity { detail })?;
+    read_intent_strict(journal_root, &unit)
 }
 
 fn read_intent_file_strict(
@@ -572,7 +603,7 @@ pub fn hash_raw_file(path: &Path) -> io::Result<RawFileDigest> {
 /// Check whether a raw audio file in `segment_dir` already has an accepted terminal transcript
 /// (`analyzed`, `empty`, or a legacy transcript without a modern processing header).
 pub fn source_is_analyzed(segment_dir: &Path, raw_name: &str, raw_size: u64) -> bool {
-    let output = segment_dir.join(raw_name).with_extension("jsonl");
+    let output = solstone_core_segment::glow::output(segment_dir.join(raw_name));
     let record = read_processing_record_header(&output);
     if evaluate_terminal_proof(record.as_ref(), vocab::HANDLER_TRANSCRIBE, raw_size)
         == TerminalProofOutcome::Held
@@ -584,7 +615,7 @@ pub fn source_is_analyzed(segment_dir: &Path, raw_name: &str, raw_size: u64) -> 
 
 /// Check whether a raw audio file has an exhausted failed processing header matching `raw_size`.
 pub fn source_is_exhausted_failed(segment_dir: &Path, raw_name: &str, raw_size: u64) -> bool {
-    let output = segment_dir.join(raw_name).with_extension("jsonl");
+    let output = solstone_core_segment::glow::output(segment_dir.join(raw_name));
     let Some(record) = read_processing_record_header(&output) else {
         return false;
     };

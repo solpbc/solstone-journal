@@ -947,6 +947,12 @@ pub fn read_first_minutes_with(
         .and_then(|setup| setup.get("thinking_choice"))
         .and_then(Value::as_str);
     let mut out = project_first_minutes_in(&input, context.locale());
+    // The card asks for a sentence and shows it back as text. A journal whose recordings wait for
+    // their language can't do that yet, so it isn't asked.
+    if out["proof"]["state"] != "heard" && crate::readers::speech_waits(context.journal_root()) {
+        out["proof"] = serde_json::json!({"state": "none"});
+        out["checks"]["heard"] = Value::Null;
+    }
     out["setup"] = project_setup(
         read_progress(context.journal_root()),
         saved_choice,
@@ -2308,6 +2314,64 @@ mod tests {
         )
         .unwrap();
         assert_eq!(read_segment_words(seg5), Some("only speech".into()));
+    }
+
+    #[test]
+    fn a_journal_whose_recordings_wait_is_not_asked_to_say_a_sentence() {
+        let card = |language: &str| {
+            let temp = tempfile::tempdir().unwrap();
+            let journal = temp.path();
+            for dir in ["config", "link", "streams"] {
+                std::fs::create_dir_all(journal.join(dir)).unwrap();
+            }
+            let completed_at = 1_000_000_000_000i64;
+            let write = |path: &str, value: Value| {
+                std::fs::write(journal.join(path), value.to_string()).unwrap();
+            };
+            write(
+                "config/journal.json",
+                json!({
+                    "identity": {"timezone": "UTC", "language": language},
+                    "setup": {"completed_at": completed_at}
+                }),
+            );
+            write(
+                "link/authorized_clients.json",
+                json!([{
+                    "fingerprint": "sha256:paired_client", "device_label": "Phone",
+                    "paired_at": "2026-10-10T00:00:00Z", "instance_id": "inst",
+                    "role": "", "kind": "cert", "platform": "ios"
+                }]),
+            );
+            write(
+                "streams/paired_stream.json",
+                json!({
+                    "name": "paired_stream", "kind": "observer", "host": null, "platform": null,
+                    "created_at": 1000000000000u64, "last_day": null, "last_segment": null,
+                    "seq": 0, "cid": "sha256:paired_client", "source": ""
+                }),
+            );
+            let context = HomeContext::with_zone(
+                journal,
+                jiff::Timestamp::from_millisecond(completed_at + 86_400_000).unwrap(),
+                TimeZone::UTC,
+            );
+            let out = read_first_minutes_with(&context, false, no_setup_progress);
+            (
+                out["proof"]["state"].clone(),
+                out["checks"]["heard"].clone(),
+            )
+        };
+        for language in ["en-US", "te"] {
+            assert_eq!(
+                card(language),
+                (json!("waiting"), json!(false)),
+                "{language}"
+            );
+        }
+        for language in ["ko", "ja"] {
+            assert_eq!(card(language), (json!("none"), Value::Null), "{language}");
+        }
     }
 
     #[test]

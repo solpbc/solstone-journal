@@ -15,21 +15,22 @@ pub mod wake;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsStr;
-use std::path::Path;
-use std::sync::Arc;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::speech_language::{
     ADDITIONAL_LANGUAGE_TAGS, ActiveSpeechLane, CanonicalizeOutcome, OfferState, ReleaseCatalog,
     ReleaseOfferState, ResolvedSpeechLanguage, RouteTier, SPEECH_PACKS_AUTO_DOWNLOAD_KEY,
     SPEECH_PACKS_SUPPRESSED_LANGUAGES_KEY, SpeechSelectionInput, TRANSCRIBE_SPEECH_PACKS_KEY,
-    canonicalize_speech_language, catalog_with_journal_pilots,
+    WAITS_UNTIL_OFFERED_TAGS, canonicalize_speech_language, catalog_with_journal_pilots,
     catalog_with_optional_journal_pilots, desktop_local_target_supported,
     explicit_transcribe_language, raw_identity_language, resolve_speech_language,
 };
 use solstone_core_journal_config_write::{
     ConfigMutationError, JournalConfigMutation, LockError, LockOptions, mutate_journal_config,
 };
+use solstone_core_journal_io::file_stamp::FileStamp;
 use solstone_core_journal_io::{FileLock, JournalRoot, hold_lock_bound_checked};
 
 pub use solstone_core_journal_config::speech_language::{
@@ -47,7 +48,7 @@ pub use hosted_caps::{
 pub use intent::{
     RawFileDigest, RetargetError, RetargetOutcome, RetargetRequest, SPEECH_INTENT_DIR,
     SPEECH_INTENT_VERSION, SPEECH_JOURNAL_BINDING_DOMAIN, SpeechIntentError, SpeechIntentRecord,
-    bind_intent_at_admission, claimant_id_for, format_cas_revision, hash_raw_file,
+    bind_intent_at_admission, bound_intent, claimant_id_for, format_cas_revision, hash_raw_file,
     hold_intent_shard_lock, intent_dir, intent_dir_exists, intent_path, is_safe_filename,
     journal_binding_id_for, list_intents, read_intent_strict, remove_intent_locked,
     retarget_pending_source, segment_dir_for_unit, segment_is_tombstoned, source_is_analyzed,
@@ -245,6 +246,85 @@ pub fn pack_demand_for_language(
         family_id: family_id.to_owned(),
         profile_id: offer.profile_id.to_owned(),
     })
+}
+
+/// Whether a recording is already bound to a language that waits until it is offered. Trying it
+/// again before then only puts it off again, so nothing should start work for it, and nothing
+/// that can be done without its words should wait for them.
+pub fn recording_waits_until_offered(journal_root: &Path, raw_path: &Path) -> bool {
+    language_waited_for(journal_root, raw_path).is_some()
+}
+
+/// Whether transcribing a recording now would only put it off until its language is offered: it is
+/// bound to one that waits, or nothing has bound it yet and this journal's own language waits.
+/// Finished words may be removed on a `false`, so what can't be read counts as waiting.
+pub fn transcribing_would_wait(journal_root: &Path, raw_path: &Path) -> bool {
+    match intent::bound_intent_strict(journal_root, raw_path) {
+        Ok(Some(_)) => return recording_waits_until_offered(journal_root, raw_path),
+        Ok(None) | Err(SpeechIntentError::InvalidIdentity { .. }) => {}
+        Err(_) => return true,
+    }
+    let Ok(read) = solstone_core_journal_config::read_journal_config(journal_root) else {
+        return true;
+    };
+    solstone_core_journal_config::speech_language::journal_speech_waits_until_offered(
+        &ReleaseCatalog::default(),
+        read.config.as_ref(),
+    )
+}
+
+/// The language a recording waits for. See [`recording_waits_until_offered`].
+pub fn language_waited_for(journal_root: &Path, raw_path: &Path) -> Option<&'static str> {
+    let intent = bound_intent(journal_root, raw_path)?;
+    languages_waited_for(journal_root)
+        .into_iter()
+        .find(|tag| *tag == intent.language.as_str())
+}
+
+/// The languages whose speech isn't offered to this journal yet.
+fn languages_waited_for(journal_root: &Path) -> Vec<&'static str> {
+    static LAST: LastAnswer = LastAnswer(Mutex::new(None));
+    let waited_for = |config: Option<&Map<String, Value>>| {
+        let catalog = catalog_with_optional_journal_pilots(&ReleaseCatalog::default(), config);
+        WAITS_UNTIL_OFFERED_TAGS
+            .iter()
+            .copied()
+            .filter(|tag| catalog.waits_until_offered(tag))
+            .collect::<Vec<_>>()
+    };
+    LAST.until_changed(&journal_root.join("config/journal.json"), || {
+        let read = solstone_core_journal_config::read_journal_config(journal_root).ok()?;
+        Some(waited_for(read.config.as_ref()))
+    })
+    .unwrap_or_else(|| waited_for(None))
+}
+
+/// What was last worked out from a journal's settings. A scan asks once for every waiting
+/// recording, and there may be thousands, so the answer stands until the settings change.
+struct LastAnswer(Mutex<Option<(PathBuf, FileStamp, Vec<&'static str>)>>);
+
+impl LastAnswer {
+    /// `None` when `work_out` couldn't read the settings, which is never kept.
+    fn until_changed(
+        &self,
+        settings: &Path,
+        work_out: impl FnOnce() -> Option<Vec<&'static str>>,
+    ) -> Option<Vec<&'static str>> {
+        // Settings that aren't there or can't be looked at are worked out every time.
+        let Ok(Some(stamp)) = FileStamp::at(settings) else {
+            return work_out();
+        };
+        let mut last = self.0.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some((path, then, answer)) = last.as_ref()
+            && *then == stamp
+            && path == settings
+        {
+            return Some(answer.clone());
+        }
+        let answer = work_out()?;
+        *last = Some((settings.to_path_buf(), stamp, answer.clone()));
+        Some(answer)
+    }
 }
 
 /// Derive the active speech processing lane strictly from existing `config/journal.json` audio
@@ -648,6 +728,16 @@ pub fn evaluate_speech_route(
         };
     }
 
+    // No lane can transcribe it yet, so this comes before the lane is looked at.
+    if catalog.waits_until_offered(tag) {
+        return SpeechRouteDecision::Wait(SpeechWait {
+            state: HostPackReadinessState::NotOfferedYet,
+            reason_code: HostPackReadinessState::NotOfferedYet.defer_reason(),
+            demand: None,
+            eligible_for_local_demand: false,
+        });
+    }
+
     let hosted_admits = hosted_admits_catalog_tag(catalog, hosted_caps, tag);
     let Some(availability) = catalog.evaluate(tag, os, arch, active_lane, hosted_admits) else {
         return SpeechRouteDecision::Wait(SpeechWait {
@@ -860,7 +950,7 @@ pub fn read_speech_packs_projection(
             HostPackSnapshot::dark_unsupported(offer.model_bytes)
         };
         let snapshot = apply_portable_policy_to_snapshot(offer.tag, &policy, raw_snapshot);
-        let state = effective_pack_state(&avail, active_lane, &snapshot);
+        let state = effective_pack_state(catalog, &avail, active_lane, &snapshot);
         let tone = state.tone();
         let waiting = waiting_counts.get(offer.tag).copied().unwrap_or(0);
         let item_visible = !(matches!(
@@ -934,6 +1024,12 @@ pub fn read_settings_speech_projections(
     let effective_catalog = catalog_with_optional_journal_pilots(catalog, config);
     let catalog = &effective_catalog;
     let explicit_lang = config.and_then(explicit_transcribe_language);
+    let raw_journal_lang = config.and_then(raw_identity_language);
+    let resolved = resolve_speech_language(SpeechSelectionInput {
+        explicit_transcribe_language: explicit_lang,
+        raw_configured_journal_language: raw_journal_lang,
+        ..Default::default()
+    });
     let policy = config
         .map(read_journal_speech_pack_policy)
         .unwrap_or_default();
@@ -942,17 +1038,12 @@ pub fn read_settings_speech_projections(
         && explicit_lang.is_none()
         && policy.is_default()
         && waiting_counts.is_empty()
+        && !catalog.waits_until_offered(resolved.tag_str())
     {
         return SettingsSpeechProjections::default();
     }
 
-    let raw_journal_lang = config.and_then(raw_identity_language);
     let active_lane = active_speech_lane_from_config(config, os, arch);
-    let resolved = resolve_speech_language(SpeechSelectionInput {
-        explicit_transcribe_language: explicit_lang,
-        raw_configured_journal_language: raw_journal_lang,
-        ..Default::default()
-    });
     let configured_mode = if explicit_lang.is_some() {
         "explicit"
     } else {
@@ -1028,7 +1119,7 @@ pub fn read_settings_speech_projections(
                     HostPackSnapshot::dark_unsupported(avail.model_bytes),
                 )
             };
-            let state = effective_pack_state(&avail, spoken_lane, &snapshot);
+            let state = effective_pack_state(catalog, &avail, spoken_lane, &snapshot);
             (
                 (*tag).to_owned(),
                 Some((*autonym).to_owned()),
@@ -1105,6 +1196,10 @@ pub fn read_settings_speech_projections(
     let mut metered_detection_supported = false;
 
     for tag in ADDITIONAL_LANGUAGE_TAGS {
+        // Nothing to choose, install or remove until it is offered.
+        if catalog.waits_until_offered(tag) {
+            continue;
+        }
         let hosted_admits = hosted_admits_catalog_tag(catalog, hosted_caps, tag);
         let Some(avail) = catalog.evaluate(tag, os, arch, active_lane, hosted_admits) else {
             continue;
@@ -1123,7 +1218,7 @@ pub fn read_settings_speech_projections(
             continue;
         };
         let snap = apply_portable_policy_to_snapshot(tag, &policy, raw_snap.clone());
-        let pack_state = effective_pack_state(&avail, active_lane, &snap);
+        let pack_state = effective_pack_state(catalog, &avail, active_lane, &snap);
         let t = snap.transfer.clone().normalized();
         let pack_incremental_bytes =
             if snap.usable_now() && snap.update_status == PackUpdateStatus::None {
@@ -1406,6 +1501,7 @@ pub fn read_thinking_speech_fallback(
                 };
             };
             let target_eligible = avail.target_eligible && desktop_local_target_supported(os, arch);
+            let waits = catalog.waits_until_offered(tag);
             let policy = read_journal_speech_pack_policy(config);
             let raw_snapshot = if target_eligible
                 && matches!(
@@ -1419,8 +1515,11 @@ pub fn read_thinking_speech_fallback(
                 HostPackSnapshot::dark_unsupported(avail.model_bytes)
             };
             let snapshot = apply_portable_policy_to_snapshot(tag, &policy, raw_snapshot);
-            let state_str =
-                thinking_local_speech_state(avail.offer_state, target_eligible, &snapshot);
+            let state_str = if waits {
+                "unsupported_for_language"
+            } else {
+                thinking_local_speech_state(avail.offer_state, target_eligible, &snapshot)
+            };
             let usable_now = target_eligible
                 && matches!(
                     avail.offer_state,
@@ -1460,10 +1559,14 @@ pub fn read_thinking_speech_fallback(
 
 /// Effective [`HostPackReadinessState`] combining lane, offer eligibility, and host snapshot.
 pub fn effective_pack_state(
+    catalog: &ReleaseCatalog,
     avail: &solstone_core_journal_config::speech_language::LanguageAvailability,
     active_lane: ActiveSpeechLane,
     snapshot: &HostPackSnapshot,
 ) -> HostPackReadinessState {
+    if catalog.waits_until_offered(avail.tag) {
+        return HostPackReadinessState::NotOfferedYet;
+    }
     match active_lane {
         ActiveSpeechLane::Disabled => HostPackReadinessState::LaneDisabled,
         ActiveSpeechLane::Confidential => {
@@ -1527,6 +1630,39 @@ mod tests {
         ensure_calls: Mutex<Vec<(PackDemand, String)>>,
         active_claimants: Mutex<BTreeMap<PackDemand, BTreeSet<String>>>,
         lease_drops: Arc<Mutex<usize>>,
+    }
+
+    /// Thousands of recordings ask in one scan, and the first answer after a change is the new one.
+    #[test]
+    fn an_answer_from_the_settings_stands_until_they_change() {
+        let journals = [tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap()];
+        let [one, other] =
+            [&journals[0], &journals[1]].map(|root| root.path().join("journal.json"));
+        let last = LastAnswer(Mutex::new(None));
+        let worked_out = std::cell::Cell::new(0);
+        let ask = |settings: &Path, answer: &'static str| {
+            last.until_changed(settings, || {
+                worked_out.set(worked_out.get() + 1);
+                Some(vec![answer])
+            })
+            .unwrap()
+        };
+        // Nothing is kept for settings that aren't there.
+        assert_eq!(ask(&one, "ko"), ["ko"]);
+        assert_eq!(ask(&one, "ja"), ["ja"]);
+        assert_eq!(worked_out.get(), 2);
+        std::fs::write(&one, "{}").unwrap();
+        std::fs::write(&other, "{}").unwrap();
+        // Nor is a read that failed, which says nothing about the settings.
+        assert_eq!(last.until_changed(&one, || None), None);
+        for _ in 0..3 {
+            assert_eq!(ask(&one, "ko"), ["ko"]);
+        }
+        assert_eq!(worked_out.get(), 3);
+        std::fs::write(&one, r#"{"transcribe": {"pilots": ["ko"]}}"#).unwrap();
+        assert_eq!(ask(&one, "ja"), ["ja"]);
+        assert_eq!(ask(&other, "ko"), ["ko"]);
+        assert_eq!(worked_out.get(), 5);
     }
 
     impl TestReadiness {
@@ -3164,6 +3300,91 @@ mod tests {
             wait_re,
             SpeechRouteDecision::Wait(ref w) if w.state == HostPackReadinessState::HostedUnavailable
         ));
+    }
+
+    #[test]
+    fn a_journal_whose_language_waits_is_told_so_and_no_other_journal_is() {
+        use solstone_core_journal_config::speech_language::ReleaseOfferState;
+
+        let registered =
+            ReleaseCatalog::default().with_language_pack("ko", "ko-family", "ko-family-r1-ko");
+        let pilot = registered
+            .clone()
+            .with_language_release_state("ko", ReleaseOfferState::LocalPilot);
+        let root = tempfile::tempdir().unwrap();
+        let caps = HostedSpeechCapabilities::production_default();
+        let readiness = DarkHostSpeechReadiness;
+        let service = json!({"services": {"confidential": {"device": "d1"}}});
+        let lanes = [
+            ("local", json!({}), json!({})),
+            ("confidential", service, json!({"confidential_audio": true})),
+        ];
+        for catalog in [&ReleaseCatalog::default(), &registered, &pilot] {
+            for (lane, base, transcribe) in &lanes {
+                let journal = |language: &str| {
+                    let mut config = base.clone();
+                    config["identity"] = json!({"language": language});
+                    config["transcribe"] = transcribe.clone();
+                    config
+                };
+                let settings = |config: &Value| {
+                    read_settings_speech_projections(
+                        root.path(),
+                        config.as_object(),
+                        catalog,
+                        &readiness,
+                        &caps,
+                        "linux",
+                        "x86_64",
+                    )
+                };
+                let health = |config: &Value| {
+                    read_speech_packs_projection(
+                        root.path(),
+                        config.as_object(),
+                        catalog,
+                        &readiness,
+                        &caps,
+                        "linux",
+                        "x86_64",
+                    )
+                };
+
+                for tag in ["ko", "ja"] {
+                    let waits = journal(tag);
+                    let shown = settings(&waits);
+                    let spoken = shown.speech_language.expect("its own line");
+                    assert_eq!(spoken["effective_tag"], tag, "{lane}");
+                    assert_eq!(spoken["readiness"]["state"], "not_offered_yet", "{lane}");
+                    assert_eq!(spoken["readiness"]["next_action"], "none", "{lane}");
+                    let choices = spoken["options"].as_array().unwrap();
+                    assert!(choices.iter().all(|choice| choice["tag"] != tag), "{lane}");
+                    assert!(choices.iter().any(|choice| choice["tag"] == "en-US"));
+                    assert!(shown.speech_packs.is_none(), "{lane}");
+                    let item = &health(&waits)["items"][0];
+                    assert_eq!(item["state"], "not_offered_yet", "{lane}");
+                    assert_eq!(item["tone"], "calm", "{lane}");
+                    let thinking = read_thinking_speech_fallback(
+                        waits.as_object().unwrap(),
+                        catalog,
+                        &readiness,
+                        "linux",
+                        "x86_64",
+                    );
+                    assert_eq!(thinking.local_speech_state, "unsupported_for_language");
+                    assert!(!thinking.local_speech_available, "{lane}");
+                }
+
+                for other in ["id", "te", "de", "en-US"] {
+                    assert_eq!(
+                        settings(&journal(other)),
+                        SettingsSpeechProjections::default(),
+                        "{lane}: {other}"
+                    );
+                    assert_eq!(health(&journal(other))["applicable"], false, "{other}");
+                }
+            }
+        }
     }
 
     #[test]

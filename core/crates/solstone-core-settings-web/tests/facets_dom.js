@@ -658,6 +658,24 @@ async function testCase(name, fn) {
     assert.strictEqual(receipt.textContent, 'saved. what your journal writes next will be in this language.');
   });
 
+  await testCase('the language picker says when recordings in that language would wait', async () => {
+    const h = createHarness();
+    const select = h.document.getElementById('field-journal-language');
+    const line = h.document.getElementById('journalLanguageSpeechWaits');
+    await run(h, 'setupJournalLanguageSave()');
+    await run(h, `populateJournalLanguage({options: [{tag: 'en-US', name: 'English'}, {tag: 'ko', name: '한국어', speech_waits: true}], selected: 'en-US'})`);
+    assert.strictEqual(line.hidden, true);
+    select.value = 'ko';
+    select.dispatchEvent(event('change', { bubbles: true }));
+    assert.strictEqual(line.hidden, false);
+    assert.strictEqual(line.textContent, h.window.JournalI18n.render(
+      'journal.window.settings.journal.language.speech.waits', [['language', '한국어']]));
+    select.value = 'en-US';
+    select.dispatchEvent(event('change', { bubbles: true }));
+    assert.strictEqual(line.hidden, true);
+    assert.strictEqual(line.textContent, '');
+  });
+
   await testCase('saving journal language updates portal language on success and keeps it on failure', async () => {
     const h = createHarness();
     const portalCalls = [];

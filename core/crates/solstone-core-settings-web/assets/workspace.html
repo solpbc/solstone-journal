@@ -3651,8 +3651,9 @@ label[for="retentionDontRetain"] { min-height: 44px; cursor: pointer; }
 
       <div class="settings-field" id="journalLanguageField" hidden>
         <label for="field-journal-language">{{journal.window.settings.field.label.journal.language}}</label>
-        <select id="field-journal-language" data-explicit-save="true" data-section="identity" data-key="language" aria-describedby="journalLanguageHelp"></select>
+        <select id="field-journal-language" data-explicit-save="true" data-section="identity" data-key="language" aria-describedby="journalLanguageHelp journalLanguageSpeechWaits"></select>
         <small id="journalLanguageHelp">{{journal.window.settings.journal.language.help}}</small>
+        <small id="journalLanguageSpeechWaits" hidden></small>
         <small id="journalLanguageSavedReceipt" role="status" style="display:none; margin-top: 0.35em;"></small>
       </div>
 
@@ -6614,11 +6615,12 @@ function populateJournalLanguage(choice) {
     return;
   }
   const picked = fieldSending.has(select.id) ? select.value : null;
-  select.replaceChildren(...options.map(({ tag, name }) => {
+  select.replaceChildren(...options.map(({ tag, name, speech_waits }) => {
     const option = document.createElement('option');
     option.value = tag;
     option.lang = tag;
     option.textContent = name;
+    if (speech_waits) option.dataset.speechWaits = 'true';
     return option;
   }));
   select.__lastKnownValue = choice.selected || 'en-US';
@@ -6633,6 +6635,13 @@ function updateJournalLanguageHelp(select) {
     help.textContent = select.value === 'my'
       ? window.JournalI18n.render('journal.window.settings.journal.language.burmese.help')
       : window.JournalI18n.render('journal.window.settings.journal.language.help');
+  }
+  const waits = document.getElementById('journalLanguageSpeechWaits');
+  if (waits) {
+    const picked = Array.from(select.querySelectorAll('option')).find(option => option.value === select.value);
+    waits.hidden = picked?.dataset.speechWaits !== 'true';
+    waits.textContent = waits.hidden ? '' : window.JournalI18n.render(
+      'journal.window.settings.journal.language.speech.waits', [['language', picked.textContent]]);
   }
   const receipt = document.getElementById('journalLanguageSavedReceipt');
   if (receipt) receipt.style.display = 'none';
@@ -10451,7 +10460,7 @@ function renderSpeechReadinessCard(speechLanguage) {
     + (isReady ? ' speech-readiness-card--ready' : '')
     + (isAttention ? ' speech-readiness-card--attention' : '')
     + (isUnavailable ? ' speech-readiness-card--unavailable' : '');
-  card.setAttribute('data-readiness-state', isUnsupportedOffer ? 'unsupported_language' : stateVal);
+  card.setAttribute('data-readiness-state', isUnsupportedOffer && stateVal !== 'not_offered_yet' ? 'unsupported_language' : stateVal);
 
   const mainP = document.createElement('p');
   mainP.setAttribute('data-role', 'readiness-body');
@@ -10459,7 +10468,9 @@ function renderSpeechReadinessCard(speechLanguage) {
   let progressEl = null;
   const links = [];
 
-  if (isUnsupportedOffer) {
+  if (stateVal === 'not_offered_yet') {
+    renderSpeechI18nMarkup(mainP, 'journal.window.settings.spoken.readiness.not.offered.yet', [], langBinding());
+  } else if (isUnsupportedOffer) {
     renderSpeechI18nMarkup(
       mainP,
       configuredMode === 'follow'

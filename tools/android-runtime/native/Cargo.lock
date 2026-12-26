@@ -8377,6 +8377,7 @@ dependencies = [
  "serde",
  "serde_json",
  "solstone-core-assets",
+ "solstone-core-journal-config",
  "solstone-core-window-catalog",
 ]
 

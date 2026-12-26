@@ -402,6 +402,8 @@ m6a6f75726e616c2e73657475702e7468696e6b696e672e73697a652e756e6b6e6f776e = ဒေ
 
 m6a6f75726e616c2e73657475702e77656c636f6d652e626f6479 = { "solstone" } အက်ပ်က ၎င်းနှင့် မျှဝေသည့်အရာများကို လက်ခံပြီး အားလုံး ဂျာနယ်ထဲ ရောက်သွားသည်။
 
+m6a6f75726e616c2e73657475702e77656c636f6d652e7370656563682e7761697473 = turning { $language } speech into text isn't ready yet, so all your recordings wait there. they're transcribed automatically once it's ready for your journal.
+
 m6a6f75726e616c2e73657475702e77656c636f6d652e7469746c65 = { "solstone" } မှ ကြိုဆိုပါသည်။
 
 m6a6f75726e616c2e73657475702e777261707065722e6c6567616379 = ဝန်ဆောင်မှုကို { "~/.local/bin/journal" } မှတစ်ဆင့် စတင်နေဆဲ
@@ -5111,6 +5113,11 @@ m6a6f75726e616c2e77696e646f772e646174652e7765656b646179732e74756573646179 = အ�
 m6a6f75726e616c2e77696e646f772e646174652e7765656b646179732e7765646e6573646179 = ဗုဒ္ဓဟူးနေ့
 
 m6a6f75726e616c2e77696e646f772e646174652e796573746572646179 = မနေ့က
+
+m6a6f75726e616c2e77696e646f772e6461792e7370656563682e7761697473 = { $i18nCategory ->
+    [one] 1 entry has a recording waiting for { $language } transcription. what was said in it is added to the day once it's transcribed.
+   *[other] { NUMBER($count, useGrouping: 0) } entries have recordings waiting for { $language } transcription. what was said in them is added to the day once they're transcribed.
+}
 
 m6a6f75726e616c2e77696e646f772e64657363726962652e6e6f74696669636174696f6e2e626c6f636b65642e636861746770742e6e6f742e656c696769626c65 = ဤ ChatGPT အကောင့်ကို စဉ်းစားမှုအတွက် သုံးမရပါ။ စဉ်းစားမှုစာမျက်နှာတွင် အခြား ဝန်ဆောင်မှုပေးသူကို ရွေးပါ။
 
@@ -10550,6 +10557,8 @@ m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c6
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6d657465726564 = ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခဏရပ်ထားသည်။ { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်ပေါ်ရောက်လျှင် ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက { $language } စကားသံဖိုင်များကို ဒေါင်းလုဒ်လုပ်မည်။ သို့မဟုတ် အသံကို စာသားပြောင်းခြင်း ဆက်တင်များတွင် ဒေါင်းလုဒ် စတင်နိုင်သည်။
 
+m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6e6f742e6f6666657265642e796574 = recordings are kept and wait. they're transcribed automatically once { $language } transcription is ready for your journal.
+
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e65 = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ။ ယခုအထိ { $saved } သိမ်းထားပြီးဖြစ်သည်။ အလိုအလျောက် ထပ်စမ်းမည်။
 
 m6a6f75726e616c2e77696e646f772e6865616c74682e7370656563682e7061636b732e6578706c616e6174696f6e2e6f66666c696e652e7a65726f2e7361766564 = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်ခဲ့ပါ။ အလိုအလျောက် ထပ်စမ်းမည်။
@@ -11699,6 +11708,8 @@ m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f72746
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e68656164696e67 = solstone ကို ယခု { $language }ဘာသာဖြင့် သုံးနိုင်ပြီ
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e756e737570706f727465642e74656c6c = သင့်အတွက် ဘာက အဆင်ပြေပြီး ဘာက မပြေသလဲ သိချင်သည်။ ပံ့ပိုးကူညီမှုရှိ "အစီရင်ခံစာ ပြုလုပ်" ဖြင့် အချိန်မရွေး ပြောပြနိုင်သည်။
+
+m6a6f75726e616c2e77696e646f772e686f6d652e6c616e6775616765732e77616974732e626f6479 = we care about { $language }, and we're working on supporting it fully. the buttons and menus here don't change with your journal's language setting; they follow your computer's language when you open this view from the journal app or, on linux, by running "solstone journal open". turning { $language } speech into text isn't ready yet, so new recordings wait in your journal. they're transcribed automatically once it's ready for your journal.
 
 m6a6f75726e616c2e77696e646f772e686f6d652e6c696e6b2e6c6162656c2e616c6c2e636f6e6e656374696f6e73 = ဆက်စပ်မှုအားလုံး →
 
@@ -19744,6 +19755,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e677561676
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7361766564 = သိမ်းပြီး။ သင့်ဂျာနယ် နောက်ထပ်ရေးသမျှကို ဤဘာသာစကားဖြင့် ရေးမည်။
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7370656563682e7761697473 = turning { $language } speech into text isn't ready yet, so new recordings wait in your journal, unless transcription is set to another spoken language.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c696e6b2e6c6162656c2e636f6e666964656e7469616c2e7365747570 = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု စီစဉ်သတ်မှတ်ရန်
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c696e6b2e6c6162656c2e666163657473 = ကဏ္ဍများ
@@ -22355,6 +22368,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e65737
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d616e75616c = သင့်ဂျာနယ်အတွက် စကားသံပက်ကေ့ချ်များ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ပိတ်ထားသည်။ အောက်ရှိ စကားသံပက်ကေ့ချ်များတွင် { $language } ကို မထည့်သွင်းမချင်း { $language } သတ်မှတ်ထားသည့် အသံဖိုင်များ စောင့်နေမည်။
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6d657465726564 = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာသည် ဒေတာသုံးစွဲမှု တိုင်းတာသည့် ချိတ်ဆက်မှုပေါ်တွင် ရှိနေသဖြင့် အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ခြင်းကို ခဏရပ်ထားသည်။ { $language } သတ်မှတ်ထားသည့် စောင့်နေသော အသံဖိုင်များ သို့မဟုတ် အသံဖိုင်အသစ်များအတွက် ဒေတာသုံးစွဲမှု မတိုင်းတာသည့် ကွန်ရက်ပေါ်ရောက်လျှင် { $language } စကားသံဖိုင်များကို ဒေါင်းလုဒ်လုပ်မည်။ သို့မဟုတ် အောက်ရှိ စကားသံပက်ကေ့ချ်များတွင် ဒေါင်းလုဒ် စတင်နိုင်သည်။
+
+m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6e6f742e6f6666657265642e796574 = turning { $language } speech into text isn't ready yet, so new recordings wait in your journal, whatever language is spoken in them. they're transcribed automatically once it's ready for your journal. if you mostly speak another language, choose it above for new recordings.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e73706f6b656e2e72656164696e6573732e6f66666c696e65 = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်သဖြင့် { $language } ဒေါင်းလုဒ်ကို ခဏရပ်ထားသည် ({ $saved } သိမ်းထားပြီး)။ အလိုအလျောက် ထပ်စမ်းမည်။
 
@@ -31418,6 +31433,8 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e7374617
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e73746174652e707572676564 = မူရင်းဖိုင် မရနိုင်ပါ
 
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797369732e73746174652e77616974696e672e6c616e6775616765 = waiting for transcription
+
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e616e616c797a696e672e6c6162656c2e6c6162656c2e616e616c797a696e67 = ခွဲခြမ်းစိတ်ဖြာနေသည်…
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e6174746163686d656e742e73656e646572 = { $sender } မှ
@@ -32849,6 +32866,10 @@ m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e7472617368 = ဤအသံဖိုင်၏ မူရင်းအသံသည် အမှိုက်ပုံးထဲတွင် ရှိနေသည်။ စာသားမပြောင်းမီ အမှိုက်ပုံးမှ ပြန်ယူပါ။
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6d697373696e672e6f726967696e616c2e74726173682e68656164696e67 = မူရင်းအသံ အမှိုက်ပုံးထဲတွင် ရှိနေသည်
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e626f6479 = this recording stays in your journal. while it waits, it isn't sent out to be transcribed. once { $language } transcription is ready for your journal, it's transcribed automatically. if another language is spoken in it, choose that below.
+
+m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6e6f742e6f6666657265642e7965742e68656164696e67 = waiting for { $language } transcription
 
 m6a6f75726e616c2e77696e646f772e7472616e736372697074732e7370656563682e776169742e6f66666c696e652e626f6479 = ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာက updates.solstone.app သို့ မချိတ်ဆက်နိုင်သဖြင့် { $language } ဒေါင်းလုဒ်ကို ခဏရပ်ထားသည် ({ $saved } သိမ်းထားပြီး)။ အလိုအလျောက် ထပ်စမ်းမည်။
 

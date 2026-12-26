@@ -111,6 +111,17 @@
 }
 .tr-day-zones[hidden] { display: none; }
 
+/* Under the day's bar, only while some of the day's recordings wait for speech
+   in their language. */
+.tr-day-waiting {
+  margin: 0 0 10px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.tr-day-waiting[hidden] { display: none; }
+.tr-day-waiting span { white-space: nowrap; }
+
 .tr-card {
   min-height: calc(100vh - var(--window-top, 0px) - 48px);
   background: var(--paper);
@@ -4707,6 +4718,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
   .tr-browsing .date-nav-content__icon { display: none; }
 }
 .tr-browsing .tr-day-zones { margin-bottom: 4px; }
+.tr-browsing .tr-day-waiting { margin: 0; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--hairline); }
 .tr-browsing .tr-card {
   flex: 1;
   border: 0;
@@ -5161,6 +5173,7 @@ html:has(> body > .workspace > .tr-browsing) { overscroll-behavior-y: contain; }
   </div>
   </div>
   <p class="tr-day-zones" id="trDayZones" hidden></p>
+  <p class="tr-day-waiting" id="trDayWaitingSpeech" hidden></p>
   <!-- The key for both rails: each kind the day draws, and nothing else -->
   <div class="tr-legend" id="trLegend">
     <span class="tr-legend-item" data-legend-kind="audio" hidden><span class="tr-legend-dot tr-legend-audio" aria-hidden="true"></span>{{journal.window.transcripts.visible.text.audio}}</span>

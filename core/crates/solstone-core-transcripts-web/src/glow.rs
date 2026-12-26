@@ -128,6 +128,7 @@ pub(super) fn detail(
             DataState::Analyzed => "analyzed",
             DataState::Empty => "empty",
             DataState::Failed | DataState::FailedFinal => "failed",
+            DataState::WaitingForLanguage => "waiting_for_language",
             DataState::Pending | DataState::Analyzing | DataState::Purged | DataState::Absent => {
                 "pending"
             }

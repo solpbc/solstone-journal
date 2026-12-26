@@ -1,0 +1,21 @@
+{
+  "description": "Settings view, the line under the spoken language when recordings wait for that language.",
+  "context": "Journal window, settings view, transcription, under the spoken-language choice. The choice is above this line. Every recording waits while the spoken language is this one. No date. language is the language's own name in its own script. Say \"ready for your journal\", not that it \"arrives\" or is coming: it can be ready in another journal first, and for some languages nothing is planned yet.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "739f23f752c5546d392f7d7a15d91c45ea004afd8e4c25db567fdc8642e07ab9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

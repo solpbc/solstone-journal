@@ -1,0 +1,30 @@
+{
+  "description": "Line on a day some of whose recordings have no words yet, because speech in their language isn't ready.",
+  "context": "Journal window. Shown under the date on a day's page in memories, and under yesterday on the today view. The day may still be going on, may not be written up yet, or may be written up without these recordings, so the line has to be true for all three. The recordings are kept, and what was said is added to the day by itself once they are transcribed. count is how many entries in the day's list hold a waiting recording, not how many recordings: one entry can hold several. language is the language's own name in its own script. No date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    },
+    {
+      "name": "count",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "07b88d3bb2a0bfd61271dd56ea1d6b5aed59ec50ef857aebbae176552bf60725",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "count",
+    "type": "cardinal"
+  }
+}
