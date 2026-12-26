@@ -871,6 +871,10 @@ solstone-linux setup &lt; pairing-link.txt
     max-height: calc(100vh - var(--window-top, 0px) - 2 * var(--pairing-gap) - var(--app-dock-height, 0px));
     max-height: calc(100dvh - var(--window-top, 0px) - 2 * var(--pairing-gap) - var(--app-dock-height, 0px));
   }
+  #link-pairing-dialog .link-pairing-content .modal-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 /* The actions stay on screen and the rest scrolls under them. */
 #link-pairing-dialog .link-pairing-content .modal-actions {
@@ -1028,7 +1032,9 @@ solstone-linux setup &lt; pairing-link.txt
 }
 .modal-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 0.5rem;
   margin-top: 1em;
 }
 .modal-actions button {
