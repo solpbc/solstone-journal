@@ -220,7 +220,8 @@
   // goes on from there to the first button in it. After a key or a touch it is theirs, and
   // in a field it always is. It only matters while there is a move or a notice.
   // Nor is what Tab only comes past, on the way to cancel for one, until something is typed
-  // or changed in it.
+  // or changed in it. Nor a glance's close: to be on it does nothing, to press it ends the
+  // glance, and a screen reader comes past it on the way to cancel.
   let touched = null;
   let settling = null;
   let tabbed = false;
@@ -245,7 +246,7 @@
   }, { capture: true, passive: true });
   function passing(type, node) {
     if (type === 'input') return false;
-    if (tabbed) return true;
+    if (tabbed || node.matches?.('[data-glance-close]')) return true;
     if (node.matches?.(FIELDS)) return false;
     const control = touched?.deref();
     if (control && node !== control && node.contains?.(control)) return true;

@@ -2038,6 +2038,70 @@ async function main() {
     await cancelled(field, 'in a field');
   });
 
+  await test('in a glance, cancel leads back to the pressed link past its close, slow or after try again, and to where the owner went in it', async () => {
+    const p = glancePage();
+    const { asked } = p.glance({ full: { label: 'open it', href: '/app/entities/#mia' } });
+    const shown = p.node('met in march');
+    const [play, field] = ['button', 'input'].map((tag) => p.doc.createElement(tag));
+    shown.append(play, field);
+    asked[0].resolve(shown);
+    await settle();
+    const [link, close, card] = ['full', 'close', 'card'].map(p.part);
+    // As in Safari: a touch gives neither a link nor a button focus, what holds it gets it.
+    const tap = (node) => {
+      p.doc.dispatch(node, { type: 'mousedown', bubbles: true });
+      card.focus();
+      p.doc.dispatch(node, { type: 'click', bubbles: true, detail: 1 });
+    };
+    let fail;
+    const go = () => p.win.solMoves.run({ to: { view: 'entities' }, again: go }, ({ signal }) => new Promise((_, reject) => {
+      fail = () => reject(new Error('no'));
+      signal.addEventListener('abort', () => reject(signal.reason));
+    }));
+    const open = async () => {
+      p.tick(2000);
+      tap(link);
+      go();
+      await settle();
+    };
+    const button = () => p.el('move-notice').querySelector('button');
+    const cancelled = async (node, why) => {
+      tap(button());
+      await settle();
+      assert.strictEqual(p.el('move-notice'), null, why);
+      assert.ok(p.doc.activeElement === node, why);
+    };
+    // A screen reader gives a button focus as it comes past, long after the press, with no key.
+    await open();
+    p.tick(1000);
+    close.focus();
+    p.tick(1200);
+    await cancelled(link, 'past close before the notice');
+    await open();
+    p.tick(2200);
+    close.focus();
+    await cancelled(link, 'past close beside it');
+    await open();
+    fail();
+    await settle();
+    p.tick(1000);
+    close.focus();
+    tap(button());
+    await settle();
+    p.tick(2200);
+    close.focus();
+    await cancelled(link, 'after a failed open and try again');
+    // Anything else in it is where the owner is.
+    for (const [node, name] of [[play, 'a player'], [field, 'a field']]) {
+      await open();
+      p.tick(1000);
+      node.focus();
+      close.focus();
+      p.tick(1200);
+      await cancelled(node, `gone to ${name}, then past close`);
+    }
+  });
+
   await test('what Tab comes past on the way to cancel isn\'t where the owner went, unless they typed there', async () => {
     for (const where of ['page', 'sheet']) for (const when of ['before the notice', 'beside it']) {
       const p = glancePage();
