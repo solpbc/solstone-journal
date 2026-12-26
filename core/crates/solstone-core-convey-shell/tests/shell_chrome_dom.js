@@ -2671,7 +2671,7 @@ function loopbackApi(responses, { storage = new Map(), storageThrows = false } =
     },
   });
   const context = {
-    window: { location, sessionStorage },
+    window: { location, sessionStorage, addEventListener() {} },
     Date, Number, String, Object, Array, Map, WeakMap, Promise, JSON, Error, URL,
     console: { log() {}, warn() {}, error() {} },
     fetch: () => {
