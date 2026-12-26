@@ -719,7 +719,7 @@ h2.card-title {
 /* X-03: a long device-state value pushed the whole document sideways at 390.
    The row wraps and every child may shrink, so the line breaks instead. */
 .registered-client-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6em; padding: 0.65em 0.75em; background: var(--cream-bright); border-radius: 8px; min-width: 0; }
-.registered-client-name { font-weight: 600; color: var(--ink); }
+.registered-client-name { font-weight: 600; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
 
 .registered-client-label,
 .registered-client-skew {
