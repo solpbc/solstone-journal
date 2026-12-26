@@ -1773,6 +1773,7 @@ test('a line put right again before the first answer is not taken for the first'
   const first = env.reply;
   env.answer = LOST[0];
   await pressOn('[data-speaker="unknown"]')(env);
+  assert.strictEqual(env.place().state.form.ticked.length, 1, 'the second waits, and would go with the view');
   env.make();
   await first(respond(200, {}));
   await settle();
@@ -2283,6 +2284,44 @@ test('a form that was sent and saved doesn\'t come back, and one the journal nev
   const lost = await createPage({ items: [activity()], place });
   assert.strictEqual(typedNow(lost, 'title'), 'the vendor call');
   assert.deepStrictEqual([...saved.posts(), ...lost.posts()], [], 'and nothing is sent again');
+});
+
+test('an edit counts as on its way only while all of it is', async () => {
+  let answer;
+  const env = await createPage({ items: [activity()], post: () => new Promise((resolve) => { answer = resolve; }) });
+  const left = () => { const { unfinished, out } = env.place(); return [unfinished, env.win.SolWrites.standing(out)]; };
+  await env.click(env.panel().querySelector('[data-action-edit]'));
+  await typeIn(env, 'title', 'the vendor call');
+  assert.deepStrictEqual(left(), [true, null], 'it is only typed');
+  await submit(env, '[data-edit-form]', 'title', 'the vendor call');
+  assert.deepStrictEqual(left(), [true, 'going']);
+  await typeIn(env, 'description', 'and more');
+  assert.deepStrictEqual(left(), [true, null], 'that has not gone');
+  await typeIn(env, 'description', activity().description || '');
+  assert.deepStrictEqual(left(), [true, 'going']);
+  await typeIn(env, 'title', 'the other call');
+  assert.deepStrictEqual(left(), [true, null], 'nor has the title as it is now');
+  await typeIn(env, 'title', 'the vendor call');
+  answer(respond(400, {}));
+  await settle();
+  assert.deepStrictEqual(left(), [true, null], 'the journal did not take it');
+});
+
+test('a correction is on its way when its words and its lines both are', async () => {
+  const env = await readyTo({});
+  await env.click(env.panel().querySelector('[data-action-correct]'));
+  await env.click(env.panel().querySelector('[data-correct-answer="what"]'));
+  await submit(env, '[data-account-form]', 'details', 'in my own words');
+  await env.click(env.panel().querySelector('[data-correct-back]'));
+  await env.click(env.panel().querySelector('[data-correct-answer="who"]'));
+  tick(env, 1);
+  assert.strictEqual(env.place().out, null, 'the line is only ticked');
+  await pressOn('[data-speaker="owner"]')(env);
+  assert.strictEqual(env.sent().length, 2);
+  assert.strictEqual(env.place().out.length, 2);
+  assert.strictEqual(env.win.SolWrites.standing(env.place().out), 'going');
+  tick(env, 2);
+  assert.deepStrictEqual([env.place().unfinished, env.place().out], [true, null], 'the other line has not gone');
 });
 
 test('another activity asks first while an edit has no answer yet', async () => {

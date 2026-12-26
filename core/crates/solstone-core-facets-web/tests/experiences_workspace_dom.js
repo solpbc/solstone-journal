@@ -1061,6 +1061,47 @@ test('what is typed after a save was pressed stays, and is still to be saved', a
   assert.deepStrictEqual(env.posts[1].body, { summary: 'and more', expected_revision: 0 });
 });
 
+test('an edit counts as on its way only while all of it is', async () => {
+  const env = await createPage({ list: listOf([experience('standup', { owner_holds: { title: true } })]) });
+  const left = () => { const { unfinished, out } = env.place(); return [unfinished, env.win.SolWrites.standing(out)]; };
+  const reply = env.hold(recordUrl('standup', 'update'));
+  await env.click('[data-exp-card-id="standup"]');
+  await edit(env);
+  await env.typeInto('#exp-edit-summary', 'first');
+  assert.deepStrictEqual(left(), [true, null], 'it is only typed');
+  await submit(env, '[data-exp-edit-form]');
+  assert.deepStrictEqual(left(), [true, 'going']);
+  await env.typeInto('#exp-edit-summary', 'first and more');
+  assert.deepStrictEqual(left(), [true, null], 'that has not gone');
+  await env.typeInto('#exp-edit-summary', 'first');
+  assert.deepStrictEqual(left(), [true, 'going']);
+  await reply(answered(400, 'no'));
+  assert.deepStrictEqual(left(), [true, null], 'the journal did not take it');
+  env.hold(recordUrl('standup', 'update'));
+  await env.click('[data-exp-release-hold="title"]');
+  await env.click('[data-exp-release-confirm]');
+  assert.strictEqual(env.posts.length, 2);
+  assert.deepStrictEqual(left(), [true, null], 'a hold let go takes no words along');
+});
+
+test('words typed again after the journal has moved on are not the ones it took', async () => {
+  const now = (more) => ({ experience: experience('standup', { owner_holds: { title: true }, ...more }) });
+  const env = await createPage({ list: listOf([now().experience]) });
+  const reply = env.hold(recordUrl('standup', 'update'));
+  await env.click('[data-exp-card-id="standup"]');
+  await edit(env);
+  await env.typeInto('#exp-edit-summary', 'first');
+  await submit(env, '[data-exp-edit-form]');
+  await env.typeInto('#exp-edit-summary', 'first and more');
+  await reply(now({ summary: 'first', revision: 2 }));
+  env.answers[recordUrl('standup', 'update')] = now({ summary: 'written again', revision: 3, owner_holds: {} });
+  await env.click('[data-exp-release-hold="title"]');
+  await env.click('[data-exp-release-confirm]');
+  await env.typeInto('#exp-edit-summary', 'first');
+  const { unfinished, out } = env.place();
+  assert.deepStrictEqual([unfinished, env.win.SolWrites.standing(out)], [true, null]);
+});
+
 test('what is typed after create was pressed goes on as an edit of what was made', async () => {
   const change = CHANGES['a new experience'];
   const env = await createPage();

@@ -2987,23 +2987,38 @@
       const left = state.keptForm || state.leftForm;
       return left && (typedIn(left).length || left.ticked?.length) ? JSON.stringify([left.words, left.ticked]) : null;
     }
-    const { known } = form;
+    const { words, changed } = wordsIn(form);
+    if (state.editing) return changed.length ? JSON.stringify(words) : null;
+    const ticked = [...whereAmong(form).ticked, ...(form.sentLines?.keys || [])];
+    return changed.length || ticked.length ? JSON.stringify([words.details ?? null, ticked]) : null;
+  }
+
+  // The words in the open form, and which of them aren't those it opened with.
+  function wordsIn(form) {
     const field = (name) => document.querySelector(`[data-panel-area] form [name="${name}"]`)?.value;
-    const kept = (name, value) => value === undefined || value === known[name];
-    if (state.editing) {
-      const words = { title: field('title'), description: field('description'), details: field('details') };
-      return Object.keys(words).every(name => kept(name, words[name])) ? null : JSON.stringify(words);
-    }
-    const account = field('details') ?? form.draft;
-    const ticked = [...whereAmong(form).ticked, ...(form.sentLines || [])];
-    return kept('details', account) && !ticked.length ? null : JSON.stringify([account ?? null, ticked]);
+    const words = state.editing
+      ? { title: field('title'), description: field('description'), details: field('details') }
+      : { details: field('details') ?? form.draft };
+    return { words, changed: Object.keys(words).filter(name => words[name] !== undefined && words[name] !== form.known[name]) };
+  }
+
+  // What all of the unsaved work went with, for `out`, or null. The form stays open
+  // meanwhile, so more can have been typed or ticked since.
+  function sentWith() {
+    const form = openForm();
+    if (!form || (state.correct && whereAmong(form).ticked.length)) return null;
+    const { words, changed } = wordsIn(form);
+    if (changed.some(name => words[name] !== form.sent?.words[name])) return null;
+    return [changed.length && form.sent.carries, form.sentLines?.carries].filter(Boolean);
   }
 
   // Where the owner is among the lines of a correction. After a return that is where
-  // they were, until the lines are read. A line that has been sent isn't ticked again.
+  // they were, until the lines are read. A line that has gone isn't ticked again. One
+  // that waits behind another change would go with the view, so it is.
   function whereAmong({ step, picking, query, ticked, sentLines, toRestore }) {
     if (toRestore) return step === 'choose' ? toRestore : { step, picking, query, ticked: toRestore.ticked };
-    return { step, picking, query, ticked: [...ticked].filter(key => !sentLines?.includes(key)) };
+    const gone = window.SolWrites.standing([sentLines?.carries]) ? sentLines.keys : [];
+    return { step, picking, query, ticked: [...ticked].filter(key => !gone.includes(key)) };
   }
 
   const typedIn = ({ words, known }) => Object.keys(words).filter(name => words[name] !== known[name]);
@@ -3039,6 +3054,7 @@
     return {
       state: { includeHidden: state.includeHidden, allSources: state.expandedEvidence, form: formToKeep() },
       unfinished: Boolean(unsavedWork()),
+      out: sentWith(),
       ...(today ? { href: `/app/activities/${window.location.search}` } : {}),
     };
   }
@@ -3707,9 +3723,11 @@
     // Until the answer comes, neither the old words nor the new are known to
     // be the journal's, so the next save sends these fields again.
     Object.keys(patch).forEach((field) => { known[field] = undefined; });
-    form.sent = patch;
+    const carries = {};
+    form.sent = { words: patch, carries };
     return change(item, recordUrl(item, 'update'), { patch }, {
       kind: 'edit',
+      carries,
       // The words alone could have been the journal's own.
       shown: (row) => editsOf(row, 'owner_update') > edits
         && Object.entries(patch).every(([key, value]) => (typeof value === 'string' ? trimmed(row[key]) === trimmed(value) : row[key] === value)),
@@ -4281,13 +4299,15 @@
       .filter(l => c.ticked.has(l.key))
       .map(l => ({ stream: l.stream, segment: l.segment, source: l.source, sentence_id: l.sentence_id }));
     const sent = [...c.ticked];
-    c.sentLines = sent;
+    const carries = {};
+    c.sentLines = { keys: sent, carries };
     if (control) control.disabled = true;
     const url = recordUrl(item, 'lines');
     const before = Math.max(editsOf(rowOf(item) || item, 'owner_lines'), linesSent.get(url) || 0);
     linesSent.set(url, before + 1);
     return change(item, url, { lines, speaker }, {
       kind: 'edit-lines',
+      carries,
       refused: (error) => REFUSED.includes(error.reasonCode)
         || (String(error.reasonCode).startsWith('owner_line_') && error.reasonCode !== 'owner_line_unsaved'),
       shown: (row) => editsOf(row, 'owner_lines') > before,

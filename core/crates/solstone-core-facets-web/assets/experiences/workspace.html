@@ -2326,7 +2326,7 @@ button[data-exp-open-photo] {
   // `exp` is the experience the form was opened on. It is drawn from, compared
   // with and saved to that one, whatever else the page has open by then.
   function startEditDraft(exp) {
-    const d = { exp, ...editable(exp), over: {}, saving: false, error: null, changed: false };
+    const d = { exp, ...editable(exp), over: {}, sent: window.SolWrites.sentWords(), saving: false, error: null, changed: false };
     Object.keys(savedWords(exp)).forEach((part) => goesOver(d, part));
     state.editDraft = d;
     state.confirmReleaseHoldToken = null;
@@ -2392,6 +2392,7 @@ button[data-exp-open-photo] {
       if (!(part in typed)) d[part] = value;
     });
     d.exp = now;
+    d.sent.drawn();
     followed(d);
   }
 
@@ -3190,7 +3191,8 @@ button[data-exp-open-photo] {
       return;
     }
     d.saving = true;
-    d.sent = JSON.stringify(patch);
+    const carries = {};
+    d.sent.went('edit', JSON.stringify(patch), [carries]);
     d.opening = false;
     d.error = null;
     renderDetail();
@@ -3204,6 +3206,7 @@ button[data-exp-open-photo] {
     change(recordUrl(exp, 'update'), patch, {
       exp,
       kind: 'edit',
+      carries,
       error: t('edit.save.error'),
       // Nothing goes over words the owner hasn't seen in the form. The number says
       // which version that was read from, and the journal takes no save over another.
@@ -3977,6 +3980,7 @@ button[data-exp-open-photo] {
         sharing: window.ExperiencesSharing?.place() || null,
       },
       unfinished: Boolean(form && unsavedWork()),
+      out: state.mode === 'edit' && state.editDraft ? state.editDraft.sent.out('edit', unsavedWork()) : null,
     };
   }
 
