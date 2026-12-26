@@ -674,6 +674,8 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e636865636b2e73746f72616765 = se
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e66696e642e73746f72616765 = verifique se seu bucket e sua pasta ainda estão lá. se mudaram de lugar, escolha "alterar destino" no seu diário. se sumiram, procure ajuda antes de configurar um novo.
 
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = when backup isn't working: { "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing" }
+
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = se isto continuar, procure ajuda.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = no seu diário, escolha "configurar backup" para vincular de novo. se sol pbc não guardar mais sua cópia antiga, isto começa uma nova. se o vínculo for recusado de novo, procure ajuda.

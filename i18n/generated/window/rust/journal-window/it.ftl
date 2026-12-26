@@ -2748,7 +2748,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e63726564656e7469616c73 = salvato. le nuove credenziali aprono il tuo backup.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6578697374696e67 = salvato. c'è già un backup lì che il tuo diario può aprire, quindi lo usa.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6578697374696e67 = saved. your journal can open the backup storage already there, so it will use that. saving doesn't check whether a full copy is in it, so keep any other copy you have.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6e6577 = salvato. lì non c'era ancora un backup, quindi il tuo diario ne ha configurato uno nuovo.
 
@@ -3839,6 +3839,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d7
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = il tuo ultimo backup è finito { $completed_at }. il prossimo era previsto { $due_at } e non è ancora finito.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = il tuo ultimo backup è finito { $completed_at }. il prossimo è previsto { $due_at }.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c696e6b2e6661696c696e672e6775696465 = when backup isn't working
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6e6f2e6d657373616765 = non è stato salvato nessun messaggio di errore per questo.
 
@@ -19581,7 +19583,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e737563636573732e7665726966792e6e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746578742e6c6f6164696e672e6e6574776f726b = caricamento della rete in corso…
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e6170702e66696e6473 = se l'app di solstone su questo computer non è ancora abbinata, può trovare il tuo diario da sola: aprila e scegli "connetti al tuo diario". per usare invece un link:
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e6170702e66696e6473 = if the solstone app on this computer isn't paired yet, open it and choose "i already have a journal" or "connect" if you see it. if it finds your journal on this computer, choose "connect to your journal". to use a link instead:
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e737465702e6f6e65 = copia il link di abbinamento qui sotto e aprilo nel tuo browser su questo computer
 

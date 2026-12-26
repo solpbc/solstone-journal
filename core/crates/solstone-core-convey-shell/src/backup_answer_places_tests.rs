@@ -17,9 +17,9 @@ use axum::http::Request;
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{
     BackupState, Destination, HostedBinding, backup_answer, clear_backup_config,
-    delete_hosted_binding, generate_and_store_keys, get_backup_config, read_setup_in_use,
-    record_backup_result, record_verification_result, save_hosted_binding, set_backup_paused,
-    set_destination, set_enabled, set_mode, set_recovery_key_confirmed,
+    delete_hosted_binding, failing_backup_guide, generate_and_store_keys, get_backup_config,
+    read_setup_in_use, record_backup_result, record_verification_result, save_hosted_binding,
+    set_backup_paused, set_destination, set_enabled, set_mode, set_recovery_key_confirmed,
 };
 use solstone_core_cli_copy as copy;
 use solstone_core_doctor::context::CheckContext;
@@ -725,9 +725,11 @@ fn on_a_page(step: &str) -> String {
     )
 }
 
-/// The step the terminal's status gives, and the one it should: its own words
-/// where a page's name a button.
-fn in_the_terminal(journal: &Path, step: &str) -> (Value, Value) {
+const FAILING_BACKUP_GUIDE: &str =
+    "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing";
+
+/// The step and guide presence the terminal's status gives, and what they should be.
+fn in_the_terminal(journal: &Path, step: &str, expect_guide: bool) -> (Value, Value) {
     let ran = solstone_core_backup_cli::run_cli(&["status".into()], journal);
     let (stdout, stderr, _) = ran.output();
     let status: Value = serde_json::from_str(stdout).unwrap_or_else(|_| panic!("{stderr}"));
@@ -739,6 +741,20 @@ fn in_the_terminal(journal: &Path, step: &str) -> (Value, Value) {
     } else {
         on_a_page(step).into()
     };
+    if expect_guide {
+        assert_eq!(
+            status["next"].get("guide"),
+            Some(&json!(FAILING_BACKUP_GUIDE)),
+            "terminal status guide: {}",
+            status["next"]
+        );
+    } else if status["next"].is_object() {
+        assert!(
+            status["next"].get("guide").is_none(),
+            "terminal status must omit guide: {}",
+            status["next"]
+        );
+    }
     (status["next"]["step"].clone(), words)
 }
 
@@ -872,6 +888,7 @@ async fn every_place_reads_the_same_recorded_backup() {
             u64::from(!["quiet", "unavailable"].contains(&says.home)),
             "{name}: the badge"
         );
+        let expect_guide = failing_backup_guide(answer.summary);
         assert_eq!(
             page,
             json!({
@@ -883,6 +900,7 @@ async fn every_place_reads_the_same_recorded_backup() {
                 "health_last_check": says.last_check,
                 "offload_last_check": says.offload_check,
                 "reconnect": says.reconnect,
+                "guide": expect_guide,
             }),
             "{name}: Health and the Backup page"
         );
@@ -890,11 +908,23 @@ async fn every_place_reads_the_same_recorded_backup() {
             "" => String::new(),
             step => on_a_page(step),
         };
-        // Health says why in front of the step.
-        let health = health.as_str().unwrap();
-        assert!(health.ends_with(&step), "{name}: Health's step: {health}");
-        assert_eq!(health.is_empty(), step.is_empty(), "{name}: {health}");
-        let (said, step) = in_the_terminal(journal, says.step);
+        // Health says why in front of the step, and agrees on the failing-backup guide link.
+        let health_step = health["step"].as_str().unwrap();
+        assert!(
+            health_step.ends_with(&step),
+            "{name}: Health's step: {health_step}"
+        );
+        assert_eq!(
+            health_step.is_empty(),
+            step.is_empty(),
+            "{name}: {health_step}"
+        );
+        assert_eq!(
+            health["guide"],
+            json!(expect_guide),
+            "{name}: Health's failing-backup guide"
+        );
+        let (said, step) = in_the_terminal(journal, says.step, expect_guide);
         assert_eq!(said, step, "{name}: the terminal's step");
         assert_eq!(
             crate::export::backup_form(journal, *NOW),

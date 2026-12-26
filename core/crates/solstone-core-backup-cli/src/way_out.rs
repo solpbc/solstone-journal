@@ -7,7 +7,8 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 use solstone_core_backup::{
-    BackupAnswer, BackupError, Step, backup_answer, get_backup_config, read_setup_in_use,
+    BackupAnswer, BackupError, BackupState, LatestTry, Step, backup_answer, failing_backup_guide,
+    get_backup_config, read_setup_in_use,
 };
 use solstone_core_backup_runtime::BackupResult;
 use solstone_core_backup_runtime::next_step::{NextStep, next_step, next_step_after_try};
@@ -21,6 +22,8 @@ use super::error_copy::tool_guidance;
 use super::{BackupFailure, backup_failure};
 
 const SUPPORT: &str = "https://support.solstone.app/";
+const FAILING_BACKUP_GUIDE: &str =
+    "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing";
 
 /// `next` in `status`: the reason, the step and where to get help, or null when
 /// nothing is wrong. What the tool said is in the result beside it.
@@ -29,11 +32,15 @@ pub(super) fn for_status(journal: &Path, executable: &Path) -> Result<Value, Bac
     let answer = answer(journal, &config);
     let next = next_step(&config, &answer, scheduled(journal), Some(executable));
     Ok(next.map_or(Value::Null, |next| {
-        json!({
+        let mut value = json!({
             "reason": next.way_out.reason.map(reason_text),
             "step": step_text(&next),
             "help": SUPPORT,
-        })
+        });
+        if failing_backup_guide(answer.summary) {
+            value["guide"] = json!(FAILING_BACKUP_GUIDE);
+        }
+        value
     }))
 }
 
@@ -56,18 +63,23 @@ pub(super) fn after_run(
     if fine && reason != Some("incomplete") {
         return String::new();
     }
-    let step = get_backup_config(journal)
+    let (step, has_guide) = match get_backup_config(journal)
         .ok()
         // A run that couldn't save its result left an older one there.
         .filter(|config| config["last_backup"]["error_reason"].as_str() == reason)
         .and_then(|config| {
             let answer = answer(journal, &config);
+            let eligible = answer.state == BackupState::TakenOver
+                || matches!(answer.latest, LatestTry::Failed { .. } | LatestTry::Partial);
             next_step_after_try(&config, &answer, scheduled(journal), executable)
-                .map(|next| step_text(&next))
-        })
-        .unwrap_or_else(|| Some(sentence(Step::GetHelp)));
+                .map(|next| (step_text(&next), eligible))
+        }) {
+        Some((step, eligible)) => (step, eligible),
+        None => (Some(sentence(Step::GetHelp)), false),
+    };
+    let guide = has_guide.then(|| copy::text("journal.cli.backup.step.guide"));
     let help = copy::text("journal.cli.backup.step.support");
-    [result.error_text.clone(), step, Some(help)]
+    [result.error_text.clone(), step, guide, Some(help)]
         .into_iter()
         .flatten()
         .map(|line| line + "\n")
@@ -207,6 +219,10 @@ mod tests {
     const AGAIN: &str =
         "run `solstone journal backup run` to try again. if this happens again, get help.\n";
 
+    fn guide_line() -> String {
+        format!("{}\n", copy::text("journal.cli.backup.step.guide"))
+    }
+
     /// Saves `result` at the setup in use, the way a run does.
     fn save(journal: &Path, result: Value) {
         change(journal, |backup| {
@@ -298,10 +314,11 @@ mod tests {
         let result = failed("error", "timeout", Some("said by the tool"));
         let run = finished_run(journal.path(), None, result);
         assert_eq!((run.exit_code, run.stdout.as_str()), (1, ""));
+        let guide = guide_line();
         assert_eq!(
             run.stderr,
             format!(
-                "Error: Backup failed: it ran too long and stopped.\nsaid by the tool\n{AGAIN}{HELP}"
+                "Error: Backup failed: it ran too long and stopped.\nsaid by the tool\n{AGAIN}{guide}{HELP}"
             )
         );
     }
@@ -320,6 +337,36 @@ mod tests {
     }
 
     #[test]
+    fn a_run_with_an_unreadable_recorded_result_omits_the_guide() {
+        let journal = byo_journal();
+        change(journal.path(), |backup| {
+            backup["enabled"] = true.into();
+            backup["last_backup"] = json!({"status": "later"});
+        });
+        let result = BackupResult {
+            status: "error".into(),
+            snapshot_id: None,
+            error_reason: None,
+            unreadable: None,
+            detail: None,
+            error_text: None,
+        };
+        let said = after_run(journal.path(), None, &result);
+        assert_eq!(said, format!("{AGAIN}{HELP}"));
+        assert!(!said.contains(FAILING_BACKUP_GUIDE), "{said}");
+    }
+
+    #[test]
+    fn a_run_with_unsupported_repository_keeps_the_guide_without_fallback_step() {
+        let journal = byo_journal();
+        save(journal.path(), saved("repository_unsupported"));
+        let result = failed("error", "repository_unsupported", None);
+        let said = after_run(journal.path(), None, &result);
+        let guide = guide_line();
+        assert_eq!(said, format!("{guide}{HELP}"));
+    }
+
+    #[test]
     fn a_run_is_told_about_itself_and_not_about_the_check() {
         let journal = byo_journal();
         save(journal.path(), saved("timeout"));
@@ -329,12 +376,18 @@ mod tests {
                 "time": 200, "storage": storage, "damaged_part": "7/52"});
         });
         let status = for_status(journal.path(), Path::new("/nowhere")).unwrap();
+        assert!(status.is_object(), "{status}");
         assert!(
             status["step"].as_str().unwrap().contains("found damage"),
             "{status}"
         );
+        assert!(
+            status.get("guide").is_none(),
+            "failed spot-check must omit guide: {status}"
+        );
+        let guide = guide_line();
         let said = after_run(journal.path(), None, &failed("error", "timeout", None));
-        assert_eq!(said, format!("{AGAIN}{HELP}"));
+        assert_eq!(said, format!("{AGAIN}{guide}{HELP}"));
     }
 
     #[test]
@@ -349,6 +402,7 @@ mod tests {
             stderr.ends_with(&format!("\nif this stays, get help.\n{HELP}")),
             "{stderr}"
         );
+        assert!(!stderr.contains(FAILING_BACKUP_GUIDE), "{stderr}");
     }
 
     #[test]
@@ -360,12 +414,15 @@ mod tests {
         );
         solstone_core_backup::set_enabled(journal.path(), false).unwrap();
         let result = failed("cleared_superseded", "binding_superseded", None);
+        let guide = guide_line();
         let said = after_run(journal.path(), None, &result);
         assert!(
             said.starts_with("if you moved your journal to another computer")
-                && said.ends_with(HELP),
+                && said.ends_with(&format!("{guide}{HELP}")),
             "{said}"
         );
+        let status = for_status(journal.path(), Path::new("/nowhere")).unwrap();
+        assert_eq!(status["guide"], FAILING_BACKUP_GUIDE, "{status}");
     }
 
     #[test]
@@ -383,9 +440,16 @@ mod tests {
                 ..failed("ok", "incomplete", Some("one file"))
             },
         );
+        let guide = guide_line();
         assert_eq!((run.exit_code, run.stderr.as_str()), (0, ""));
-        assert!(run.stdout.contains("ab12cd34") && run.stdout.ends_with(HELP));
+        assert!(
+            run.stdout.contains("ab12cd34") && run.stdout.ends_with(&format!("{guide}{HELP}")),
+            "{}",
+            run.stdout
+        );
         assert!(run.stdout.contains("\none file\n"), "{}", run.stdout);
+        let status = for_status(journal.path(), Path::new("/nowhere")).unwrap();
+        assert_eq!(status["guide"], FAILING_BACKUP_GUIDE, "{status}");
     }
 
     #[test]
@@ -408,6 +472,7 @@ mod tests {
         save(journal.path(), saved("auth_failed"));
         let next = status();
         assert_eq!(next["help"], SUPPORT);
+        assert_eq!(next["guide"], FAILING_BACKUP_GUIDE);
         // The reason is the pages', not a sentence that starts with "Backup failed".
         assert!(
             next["reason"].as_str().unwrap().contains("backup key"),
@@ -416,5 +481,131 @@ mod tests {
         assert!(next["step"].is_string(), "{next}");
         set_backup_paused(journal.path(), Some(100)).unwrap();
         assert_eq!(status(), Value::Null);
+    }
+
+    #[test]
+    fn status_includes_guide_only_for_failed_attempts_and_takeover() {
+        let now = jiff::Timestamp::now().as_second();
+        let day = 24 * 60 * 60;
+        let storage = solstone_core_backup::own_storage("s3:bucket/prefix");
+
+        // Included: TryFailed
+        let j = byo_journal();
+        save(j.path(), saved("timeout"));
+        let next = for_status(j.path(), Path::new("/nowhere")).unwrap();
+        assert_eq!(next["guide"], FAILING_BACKUP_GUIDE, "TryFailed: {next}");
+
+        // Included: FailingForAWhile
+        let j = byo_journal();
+        save(
+            j.path(),
+            json!({
+                "status": "error", "error_reason": "timeout", "time": now,
+                "failed_attempts": 3, "failing_since": now - 2 * day
+            }),
+        );
+        let next = for_status(j.path(), Path::new("/nowhere")).unwrap();
+        assert_eq!(
+            next["guide"], FAILING_BACKUP_GUIDE,
+            "FailingForAWhile: {next}"
+        );
+
+        // Included: TryFailedSomewhere (unrecorded setup fingerprint)
+        let j = byo_journal();
+        change(j.path(), |backup| {
+            backup["enabled"] = true.into();
+            backup["last_backup"] = saved("timeout");
+        });
+        let next = for_status(j.path(), Path::new("/nowhere")).unwrap();
+        assert_eq!(
+            next["guide"], FAILING_BACKUP_GUIDE,
+            "TryFailedSomewhere: {next}"
+        );
+
+        // Excluded: CheckFailed (check auth_failed)
+        let j = byo_journal();
+        save(
+            j.path(),
+            json!({"status": "ok", "time": now, "snapshot_id": "ok1"}),
+        );
+        change(j.path(), |backup| {
+            backup["last_verification"] = json!({
+                "status": "error", "reason": "auth_failed", "time": now, "storage": storage
+            });
+        });
+        let next = for_status(j.path(), Path::new("/nowhere")).unwrap();
+        assert!(
+            next.is_object() && next.get("guide").is_none(),
+            "CheckFailed auth: {next}"
+        );
+
+        // Excluded: CheckFailed (replaced storage with offloaded originals)
+        let j = byo_journal();
+        save(
+            j.path(),
+            json!({"status": "ok", "time": now, "snapshot_id": "ok1"}),
+        );
+        change(j.path(), |backup| {
+            backup["last_offload"] = json!({"status": "ok", "time": now, "last_marked_time": now});
+            backup["last_verification"] = json!({
+                "status": "error", "reason": "integrity_failed", "time": now,
+                "storage": solstone_core_backup::own_storage("s3:other/prefix")
+            });
+        });
+        let next = for_status(j.path(), Path::new("/nowhere")).unwrap();
+        assert!(
+            next.is_object()
+                && next.get("guide").is_none()
+                && next["step"]
+                    .as_str()
+                    .is_some_and(|s| s.contains("used before")),
+            "CheckFailed replaced: {next}"
+        );
+
+        // Excluded: CheckOverdue
+        let j = byo_journal();
+        save(
+            j.path(),
+            json!({"status": "ok", "time": now, "snapshot_id": "ok1"}),
+        );
+        solstone_core_backup::record_verification_result(
+            j.path(),
+            "ok",
+            json!(now - 15 * day),
+            Value::Null,
+            json!("1/52"),
+            Some(&storage),
+        )
+        .unwrap();
+        solstone_core_backup::record_verification_result(
+            j.path(),
+            "error",
+            json!(now),
+            json!("timeout"),
+            json!("1/52"),
+            Some(&storage),
+        )
+        .unwrap();
+        let next = for_status(j.path(), Path::new("/nowhere")).unwrap();
+        assert!(
+            next.is_object()
+                && next.get("guide").is_none()
+                && next["step"]
+                    .as_str()
+                    .is_some_and(|s| s.contains("hasn't been able to finish")),
+            "CheckOverdue: {next}"
+        );
+
+        // Excluded: CannotTell (unreadable last_backup)
+        let j = byo_journal();
+        change(j.path(), |backup| {
+            backup["enabled"] = true.into();
+            backup["last_backup"] = json!({"status": "later"});
+        });
+        let next = for_status(j.path(), Path::new("/nowhere")).unwrap();
+        assert!(
+            next.is_object() && next.get("guide").is_none(),
+            "CannotTell: {next}"
+        );
     }
 }

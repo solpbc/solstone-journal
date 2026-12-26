@@ -7207,7 +7207,7 @@ journal.window.network.pair.type.phone = a phone
 journal.window.network.pair.type.computer = another computer
 journal.window.network.phone.step.one = open the solstone app on your phone and scan this code
 journal.window.network.phone.step.two = or point your phone's camera at it and tap the link
-journal.window.network.this.computer.app.finds = if the solstone app on this computer isn't paired yet, it can find your journal by itself: open it and choose "connect to your journal". to use a link instead:
+journal.window.network.this.computer.app.finds = if the solstone app on this computer isn't paired yet, open it and choose "i already have a journal" or "connect" if you see it. if it finds your journal on this computer, choose "connect to your journal". to use a link instead:
 journal.window.network.this.computer.step.one = copy the pairing link below and open it in your browser on this computer
 journal.window.network.computer.step.one = send the pairing link below to that computer and open it there
 journal.window.network.computer.step.two = choose "open in the solstone app", or paste the link into the solstone app where it asks for one
@@ -8301,7 +8301,7 @@ journal.window.backup.copy.destination.edit.refusals.unreachable = the destinati
 
 journal.window.backup.copy.destination.edit.saved.credentials = saved. the new credentials open your backup.
 
-journal.window.backup.copy.destination.edit.saved.existing = saved. there's already a backup there that your journal can open, so it uses that one.
+journal.window.backup.copy.destination.edit.saved.existing = saved. your journal can open the backup storage already there, so it will use that. saving doesn't check whether a full copy is in it, so keep any other copy you have.
 
 journal.window.backup.copy.destination.edit.saved.new = saved. there was no backup there yet, so your journal set up a new one.
 
@@ -8972,6 +8972,8 @@ journal.window.backup.status.fact.off = off
 journal.window.backup.status.fact.on = on
 
 journal.window.backup.status.fact.operation = operation
+
+journal.window.backup.status.link.failing.guide = when backup isn't working
 
 journal.window.backup.status.no.message = no error message was saved with this one.
 

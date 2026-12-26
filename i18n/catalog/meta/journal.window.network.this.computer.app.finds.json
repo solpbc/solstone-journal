@@ -1,13 +1,13 @@
 {
-  "description": "Network view copy, this computer app finds.",
-  "context": "Network view copy, this computer app finds.",
+  "description": "Pairing lead text for connecting an unpaired solstone desktop app on this computer.",
+  "context": "Journal window, network view. Shown above the pairing link for this computer. Keep button labels ('i already have a journal', 'connect', 'connect to your journal') matching the localized desktop app labels; 'if you see it' and 'if it finds your journal' stay conditional.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
   "max_length": 318,
-  "source_revision": "64c0c935e6f4cb0616d97a4f0b0c6f84f2d8edf98fc38a6aacee4e13c8bd4ea7",
+  "source_revision": "5ff8033ba31f8378eaed5610cb00dc70ce4811c32b89c614f3a2aa4e8991ecd5",
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

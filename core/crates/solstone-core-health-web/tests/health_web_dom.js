@@ -1861,15 +1861,40 @@ test('the backup card has its own link beside the way out, and last without one'
   const failed = { ...backupSnapshot({ status: 'error', time: 1770000200, error_reason: 'timeout' }),
     next: { reason: 'timeout', step: 'wait', guidance: null } };
   await env.read(failed);
+  const article = env.wayOut.querySelector('.backup-way-out-article');
   const help = env.wayOut.querySelector('.backup-way-out-help');
-  assert.deepStrictEqual([...help.parentNode.children], [env.manage, help]);
+  assert.ok(article);
+  assert.strictEqual(article.href, 'https://support.solstone.app/kb/when-encrypted-backup-keeps-failing');
+  assert.strictEqual(article.target, '_blank');
+  assert.strictEqual(article.rel, 'noopener noreferrer');
+  assert.strictEqual(article.hasAttribute('data-solstone-outside'), true);
+  assert.deepStrictEqual([...help.parentNode.children], [env.manage, article, help]);
   env.manage.focus();
   await env.read({ ...failed, last_backup: { ...failed.last_backup, error_text: 'said by the tool' } });
   assert.strictEqual(env.doc.activeElement, env.manage);
+  const refreshedArticle = env.wayOut.querySelector('.backup-way-out-article');
+  refreshedArticle.focus();
+  await env.read({ ...failed, last_backup: { ...failed.last_backup, error_text: 'said again' } });
+  assert.strictEqual(env.doc.activeElement, env.wayOut.querySelector('.backup-way-out-article'));
+  // Damage (even alongside a failed attempt) omits the failing-backup guide and returns focus to summary.
+  await env.read({ ...failed, answer: 'check_failed',
+    last_verification: { status: 'error', time: 1770000300, reason: 'integrity_failed' },
+    next: { reason: null, step: 'leave_damaged', guidance: null } });
+  assert.strictEqual(env.wayOut.querySelector('.backup-way-out-article'), null);
+  const checkHelp = env.wayOut.querySelector('.backup-way-out-help');
+  assert.deepStrictEqual([...checkHelp.parentNode.children], [env.manage, checkHelp]);
+  assert.strictEqual(env.doc.activeElement, env.summary);
+  // Transitioning from an eligible failure directly to working returns focus to summary and places manage last.
+  await env.read(failed);
+  env.wayOut.querySelector('.backup-way-out-article').focus();
   await env.read(backupSnapshot(successfulBackup));
   assert.strictEqual(env.wayOut.hidden, true);
   assert.strictEqual(env.section.children.at(-1), env.manage);
+  assert.strictEqual(env.doc.activeElement, env.summary);
   await env.read(Object.assign(new Error('unreadable'), { status: 500 }));
+  assert.strictEqual(env.wayOut.querySelector('.backup-way-out-article'), null);
+  const errorHelp = env.wayOut.querySelector('.backup-way-out-help');
+  assert.deepStrictEqual([...errorHelp.parentNode.children], [env.manage, errorHelp]);
   assert.strictEqual(env.wayOut.querySelector('pre').textContent, '/app/backup/status: HTTP 500');
 });
 
@@ -4121,13 +4146,16 @@ async function runAsyncCases() {
   console.log('DOM CASES: ' + cases + ' passed');
 }
 
-// Health's own step for each status another crate's test recorded.
+// Health's own step and guide link for each status another crate's test recorded.
 async function recordedSteps(file) {
   const steps = [];
   for (const { status } of JSON.parse(fs.readFileSync(file, 'utf8'))) {
     const env = createBackupEnvironment();
     await env.read(status);
-    steps.push([...env.wayOut.children].find((line) => line.tagName === 'P')?.textContent ?? '');
+    steps.push({
+      step: [...env.wayOut.children].find((line) => line.tagName === 'P')?.textContent ?? '',
+      guide: Boolean(env.wayOut.querySelector('.backup-way-out-article')),
+    });
   }
   console.log(JSON.stringify(steps));
 }

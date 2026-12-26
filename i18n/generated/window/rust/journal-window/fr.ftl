@@ -2748,7 +2748,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e63726564656e7469616c73 = c’est enregistré. les nouveaux identifiants ouvrent ta sauvegarde.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6578697374696e67 = c’est enregistré. ton journal utilise la sauvegarde déjà présente, qu’il peut ouvrir.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6578697374696e67 = saved. your journal can open the backup storage already there, so it will use that. saving doesn't check whether a full copy is in it, so keep any other copy you have.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6e6577 = c’est enregistré. il n’y avait pas encore de sauvegarde là. ton journal en a créé une.
 
@@ -3839,6 +3839,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d7
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = ta dernière sauvegarde s’est terminée { $completed_at }. la suivante était prévue { $due_at } et n’est pas encore terminée.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = ta dernière sauvegarde s’est terminée { $completed_at }. la suivante est prévue { $due_at }.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c696e6b2e6661696c696e672e6775696465 = when backup isn't working
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6e6f2e6d657373616765 = aucun message d’erreur n’a été enregistré avec ceci.
 
@@ -19581,7 +19583,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e737563636573732e7665726966792e6e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746578742e6c6f6164696e672e6e6574776f726b = chargement du réseau…
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e6170702e66696e6473 = si l’app solstone sur cet ordinateur n’est pas encore associée, elle peut trouver ton journal toute seule. ouvre-la et choisis "se connecter à ton journal". pour utiliser un lien à la place :
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e6170702e66696e6473 = if the solstone app on this computer isn't paired yet, open it and choose "i already have a journal" or "connect" if you see it. if it finds your journal on this computer, choose "connect to your journal". to use a link instead:
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e737465702e6f6e65 = copie le lien d’association ci-dessous et ouvre-le dans le navigateur sur cet ordinateur
 

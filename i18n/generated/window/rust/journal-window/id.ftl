@@ -2646,7 +2646,7 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e6
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e63726564656e7469616c73 = tersimpan. kredensial baru membuka cadangan Anda.
 
-m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6578697374696e67 = tersimpan. sudah ada cadangan di sana yang dapat dibuka jurnal Anda, jadi jurnal menggunakannya.
+m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6578697374696e67 = saved. your journal can open the backup storage already there, so it will use that. saving doesn't check whether a full copy is in it, so keep any other copy you have.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e636f70792e64657374696e6174696f6e2e656469742e73617665642e6e6577 = tersimpan. belum ada cadangan di sana, jadi jurnal Anda menyiapkan yang baru.
 
@@ -3719,6 +3719,8 @@ m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d7
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v706173736564 = pencadangan terakhir Anda selesai { $completed_at }. pencadangan berikutnya dijadwalkan { $due_at } dan belum selesai.
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c6173742e617474656d70742e636f6d706c657465642e6e6578742e647565_v6168656164 = pencadangan terakhir Anda selesai { $completed_at }. pencadangan berikutnya dijadwalkan { $due_at }.
+
+m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6c696e6b2e6661696c696e672e6775696465 = when backup isn't working
 
 m6a6f75726e616c2e77696e646f772e6261636b75702e7374617475732e6e6f2e6d657373616765 = tidak ada pesan kesalahan yang disimpan untuk kejadian ini.
 
@@ -17413,7 +17415,7 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e737563636573732e7665726966792e6e6
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746578742e6c6f6164696e672e6e6574776f726b = memuat jaringan…
 
-m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e6170702e66696e6473 = jika aplikasi solstone di komputer ini belum dipasangkan, aplikasi dapat menemukan sendiri jurnal Anda: buka aplikasinya lalu pilih "hubungkan ke jurnal Anda". untuk menggunakan tautan sebagai gantinya:
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e6170702e66696e6473 = if the solstone app on this computer isn't paired yet, open it and choose "i already have a journal" or "connect" if you see it. if it finds your journal on this computer, choose "connect to your journal". to use a link instead:
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e746869732e636f6d70757465722e737465702e6f6e65 = salin tautan pemasangan di bawah dan buka di browser di komputer ini
 

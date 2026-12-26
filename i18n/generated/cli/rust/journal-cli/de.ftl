@@ -669,6 +669,8 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e636865636b2e73746f72616765 = fa
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e66696e642e73746f72616765 = prüfe, ob Bucket und Ordner noch da sind. falls sie verschoben wurden, wähle in deinem Journal "Ziel ändern". falls sie weg sind, hol dir Hilfe, bevor du ein neues Ziel einrichtest.
 
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = when backup isn't working: { "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing" }
+
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = bleibt das so, hol dir Hilfe.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = wähle in deinem Journal "Sicherung einrichten", um sie erneut zu verknüpfen. hält sol pbc deine alte Kopie nicht mehr, startet dies eine neue. wird die Verknüpfung wieder abgelehnt, hol dir Hilfe.

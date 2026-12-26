@@ -674,6 +674,8 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e636865636b2e73746f72616765 = si
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e66696e642e73746f72616765 = vérifie que ton compartiment et ton dossier existent toujours. s’ils ont été déplacés, choisis "changer de destination" dans ton journal. s’ils ont disparu, demande de l’aide avant de configurer une nouvelle sauvegarde.
 
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = when backup isn't working: { "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing" }
+
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = si cela persiste, demande de l’aide.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = dans ton journal, choisis "configurer la sauvegarde" pour la lier à nouveau. si sol pbc ne détient plus ton ancienne copie, cela en démarre une nouvelle. si la liaison est de nouveau refusée, demande de l’aide.

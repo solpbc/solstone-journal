@@ -1,13 +1,13 @@
 {
-  "description": "Backup saved existing in the journal's backup view.",
-  "context": "Journal window, backup view. Backup saved existing.",
+  "description": "Message shown after saving a backup destination change to storage the journal can already open.",
+  "context": "Journal window, backup view. Shown after changing backup destination when the journal can open existing backup storage there. Saving does not verify whether a full backup copy is stored in that location, so do not claim a complete backup is present; warn the owner to keep any other copy.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "da80a2fd47a5c1785c6e0af7ef88720446abf91793a4b0b41b85890d4f52d4a6",
-  "max_length": 116,
+  "source_revision": "4772bbe8c92cb08f226d3c51f5840f1da2fe0feae473f395093a6d30b1d93090",
+  "max_length": 220,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

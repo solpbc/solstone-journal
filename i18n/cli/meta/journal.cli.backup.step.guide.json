@@ -1,0 +1,23 @@
+{
+  "description": "Link to the failing-backup help guide printed in the terminal after a failed backup run or takeover.",
+  "context": "Journal command line, printed on its own line right above 'get help' after a recorded failed backup attempt, partial copy, or takeover by another copy. $guide_link is a web address.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bb7f281f1b538e71de340266489fd314a5aa1c21f8016ffedff85cfe95ce24ab",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "guide_link",
+      "kind": "url",
+      "value": "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing"
+    }
+  ]
+}

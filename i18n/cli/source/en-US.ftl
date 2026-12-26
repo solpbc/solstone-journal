@@ -2326,6 +2326,8 @@ journal.cli.backup.step.check.storage = if your storage or its credentials chang
 
 journal.cli.backup.step.find.storage = check that your bucket and folder are still there. if they moved, choose "change destination" in your journal. if they're gone, get help before you set up a new one.
 
+journal.cli.backup.step.guide = when backup isn't working: { $guide_link }
+
 journal.cli.backup.step.if.this.stays = if this stays, get help.
 
 journal.cli.backup.step.link.again = in your journal, choose "set up backup" to link it again. if sol pbc no longer holds your old copy, this starts a new one. if the link is refused again, get help.

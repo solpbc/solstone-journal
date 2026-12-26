@@ -219,6 +219,11 @@
   }
 
   const SUPPORT_URL = 'https://support.solstone.app/';
+  const FAILING_BACKUP_ARTICLE_URL = 'https://support.solstone.app/kb/when-encrypted-backup-keeps-failing';
+  const failingBackupAnswers = new Set([
+    'needs_owner', 'failing_for_a_while', 'try_failed', 'try_failed_somewhere',
+    'partly_copied', 'taken_over',
+  ]);
   // Our words are the whole cause of these, so no message is missing.
   const explained = ['hosted_entitlement_inactive', 'binding_superseded', 'repository_unsupported',
     'backup_only_held', 'backup_only_unplaced', 'backup_running', 'backup_busy'];
@@ -259,7 +264,7 @@
       // Never what came back: a page about unreadable settings can quote them.
       const answer = !status ? 'no answer' : `HTTP ${status}${status < 400 ? ', not a backup status' : ''}`;
       const message = `/app/backup/status: ${answer}`;
-      return { says: stepText('reload'), help: { message }, results: [{ message }] };
+      return { says: stepText('reload'), help: { message }, article: null, results: [{ message }] };
     }
     const { next, answer } = view.snapshot;
     const results = troubles(view.snapshot);
@@ -271,8 +276,20 @@
       says: [reason, next?.guidance, next?.step && stepText(next.step)].filter(Boolean).join(' '),
       help: next || failedOperation(view.snapshot)
         ? { code: result?.code, message: result?.message || view.text } : null,
+      article: next && failingBackupAnswers.has(answer) ? FAILING_BACKUP_ARTICLE_URL : null,
       results,
     };
+  }
+
+  function articleAction(url) {
+    const action = document.createElement('a');
+    action.className = 'backup-way-out-article';
+    action.href = url;
+    action.target = '_blank';
+    action.rel = 'noopener noreferrer';
+    action.setAttribute('data-solstone-outside', '');
+    action.textContent = window.JournalI18n.render('journal.window.backup.status.link.failing.guide');
+    return action;
   }
 
   function helpAction(help, heading) {
@@ -328,8 +345,8 @@
     const section = summary.closest('section');
     const block = section?.querySelector('[data-backup-way-out]');
     if (!block) return;
-    const { says, help, results } = wayOut(view, status);
-    const content = JSON.stringify([says, help, results, view.text]);
+    const { says, help, article, results } = wayOut(view, status);
+    const content = JSON.stringify([says, help, article, results, view.text]);
     if (drawn.get(block) === content) return;
     drawn.set(block, content);
 
@@ -339,6 +356,7 @@
     const wasOpen = Boolean(fold?.open);
     const wasIn = !focused ? '' : focused === manage ? 'manage'
       : focused === fold?.querySelector('summary') ? 'summary'
+      : focused === block.querySelector('.backup-way-out-article') ? '.backup-way-out-article'
       : focused === block.querySelector('.backup-way-out-help') ? '.backup-way-out-help' : '';
 
     // Health's own link stands beside the way out, and last on its card without one.
@@ -353,6 +371,7 @@
       const actions = document.createElement('div');
       actions.className = 'backup-way-out-actions';
       if (manage) actions.appendChild(manage);
+      if (article) actions.appendChild(articleAction(article));
       actions.appendChild(helpAction(help, view.text));
       block.appendChild(actions);
     }

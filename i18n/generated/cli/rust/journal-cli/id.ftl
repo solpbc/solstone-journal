@@ -664,6 +664,8 @@ m6a6f75726e616c2e636c692e6261636b75702e737465702e636865636b2e73746f72616765 = ji
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e66696e642e73746f72616765 = periksa apakah bucket dan folder Anda masih ada. jika sudah dipindahkan, pilih "ubah tujuan" di jurnal Anda. jika sudah tidak ada, minta bantuan sebelum Anda menyiapkan yang baru.
 
+m6a6f75726e616c2e636c692e6261636b75702e737465702e6775696465 = when backup isn't working: { "https://support.solstone.app/kb/when-encrypted-backup-keeps-failing" }
+
 m6a6f75726e616c2e636c692e6261636b75702e737465702e69662e746869732e7374617973 = jika ini berlanjut, minta bantuan.
 
 m6a6f75726e616c2e636c692e6261636b75702e737465702e6c696e6b2e616761696e = di jurnal Anda, pilih "siapkan pencadangan" untuk menautkannya lagi. jika sol pbc tidak lagi menyimpan salinan lama Anda, tindakan ini memulai salinan baru. jika tautan ditolak lagi, minta bantuan.

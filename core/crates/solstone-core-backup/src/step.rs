@@ -62,6 +62,19 @@ pub struct WayOut<'a> {
     pub step: Option<Step>,
 }
 
+/// Whether the failing-backup help guide applies to this backup state.
+pub fn failing_backup_guide(state: BackupState) -> bool {
+    matches!(
+        state,
+        BackupState::NeedsOwner
+            | BackupState::FailingForAWhile
+            | BackupState::TryFailed
+            | BackupState::TryFailedSomewhere
+            | BackupState::PartlyCopied
+            | BackupState::TakenOver
+    )
+}
+
 /// The step for a line about the latest results. `None` when nothing is wrong.
 pub fn way_out<'a>(
     answer: &BackupAnswer<'a>,
@@ -444,5 +457,33 @@ mod tests {
         let page = way_out(&answer, false, scheduled).unwrap();
         assert_eq!(page.reason, Some("auth_failed"));
         assert_eq!(page.step, Some(Step::KeyIsKept));
+    }
+
+    #[test]
+    fn failing_backup_guide_matches_only_failed_attempts_and_takeover() {
+        use BackupState::*;
+        for included in [
+            NeedsOwner,
+            FailingForAWhile,
+            TryFailed,
+            TryFailedSomewhere,
+            PartlyCopied,
+            TakenOver,
+        ] {
+            assert!(failing_backup_guide(included), "{included:?}");
+        }
+        for excluded in [
+            Off,
+            Paused,
+            CannotTell,
+            CheckFailed,
+            PartUnreadable,
+            CheckOverdue,
+            EarlierSetup,
+            NeverRan,
+            Working,
+        ] {
+            assert!(!failing_backup_guide(excluded), "{excluded:?}");
+        }
     }
 }

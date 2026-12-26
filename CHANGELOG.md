@@ -40,6 +40,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the status, stats, thinking and support views, the side rail or bottom bar now brings you back to where you left off. status keeps its open sections and how you'd filtered its logs, stats keeps how its tables are sorted, and thinking keeps how you'd narrowed its list of runs. this lasts while the dashboard stays open. before, each view started over.
 - on the thinking view, leaving now asks first when you've typed a key, a model or a server's details, or changed the processing schedule, and haven't saved it. before, it was lost without a word.
 - "review this report" now keeps what you changed when you close it by pressing outside it, the escape key or the back button. it's there again when you open the report for the same problem, while the dashboard stays open. "cancel" still discards it. before, closing it any way lost it.
+- when a backup attempt fails, copies only part of your journal, or backup stops because another copy of your journal took over, the backup and status views now link to the "when backup isn't working" guide beside "get help →". in those same cases, `solstone journal backup run` and `solstone journal backup status` in the terminal include the same guide link. failed weekly spot-checks and other backup problems don't show the guide link.
 
 ### Fixed
 
@@ -93,6 +94,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view, going from one screen recording to the next in the large picture now shows the moment given above it. before, it could show another moment of that recording.
 - on the memories view, a picture on an entry's screen tab still opens after you've looked at another tab, such as audio. before, pressing it did nothing.
 - on the memories view, a search result now opens at the message it found. before, a message further down a long conversation stayed hidden until you chose to show the rest. a file attached to such a message, opened from the items view, is shown too.
+- on the backup view, after changing your backup destination to storage your journal can already open, the message no longer says a backup is already stored there. it now says saving doesn't check whether a full copy is there, and reminds you to keep any other copy you have.
+- on the network view, the pairing steps for this computer now include choosing "i already have a journal" or "connect" if you see either in the solstone app, and say to choose "connect to your journal" if the app finds your journal on this computer.
 
 ## [2.0.122] - 2026-12-26
 

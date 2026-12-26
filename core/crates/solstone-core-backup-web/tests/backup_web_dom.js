@@ -495,6 +495,7 @@ async function pageAnswers(recordings) {
       offload_last_check: harness.offloadProof.hidden ? ''
         : harness.lastVerify.textContent.split(' \u00b7 ').filter((_, index) => index !== 1).join(' '),
       reconnect: !harness.management.querySelector('[data-hosted-reconnect]').hidden,
+      guide: Boolean(harness.root.querySelector('[data-backup-way-out] .backup-way-out-article')),
     });
   }
   return answers;
@@ -5424,12 +5425,95 @@ asyncCase('the way out gives the reason and the step, then help, then the error'
   const harness = createHarness({ ids: true, statusQueue: [failedTry()] });
   await ready(harness);
   assert.deepStrictEqual(blockParts(wayOut(harness)), [
-    'status.window.explanation.it.ran.out.of.time status.step.wait', ['A'],
+    'status.window.explanation.it.ran.out.of.time status.step.wait', ['A', 'A'],
     ['P status.fact.latest.attempt: timeout', 'PRE said by the tool'],
   ]);
   const said = wayOut(harness).querySelector('pre');
   assert.deepStrictEqual([said.getAttribute('dir'), said.getAttribute('lang')], ['ltr', 'en']);
   assert.ok(!wayOut(harness).querySelector('details').open);
+});
+
+asyncCase('the failing-backup guide link appears only on failed backup attempts and takeover', async () => {
+  const guideUrl = 'https://support.solstone.app/kb/when-encrypted-backup-keeps-failing';
+  const eligible = [
+    ['needs_owner', { ...failedTry({ error_reason: 'auth_failed' }), answer: 'needs_owner', next: { reason: 'auth_failed', step: 'key_is_kept', guidance: null } }],
+    ['failing_for_a_while', { ...failedTry(), answer: 'failing_for_a_while', next: { reason: 'timeout', step: 'stay_online', guidance: null } }],
+    ['try_failed', failedTry()],
+    ['try_failed_somewhere', { ...failedTry(), answer: 'try_failed_somewhere' }],
+    ['partly_copied', { ...status(), enabled: true, answer: 'partly_copied', next: { reason: 'incomplete', step: 'wait', guidance: null },
+      last_backup: { status: 'ok', time: nowSeconds() - 60, snapshot_id: 'copy-a', error_reason: 'incomplete' } }],
+    ['taken_over', { ...status(), enabled: false, answer: 'taken_over', next: { reason: null, step: 'moved_computer', guidance: null },
+      last_backup: { status: 'cleared_superseded', time: nowSeconds() - 60, error_reason: 'binding_superseded' } }],
+  ];
+  for (const [label, payload] of eligible) {
+    for (const reporting of [true, false]) {
+      const harness = createHarness({ ids: true, statusQueue: [payload] });
+      if (reporting) harness.window.convey = { reportError() {} };
+      else harness.window.CONVEY_SETTINGS = { reportingEnabled: false };
+      await ready(harness);
+      const article = wayOut(harness).querySelector('.backup-way-out-article');
+      const help = wayOut(harness).querySelector('.backup-way-out-help');
+      assert.ok(article && help, `${label} reporting=${reporting}`);
+      assert.strictEqual(article.tagName, 'A', label);
+      assert.strictEqual(article.href, guideUrl, label);
+      assert.strictEqual(article.target, '_blank', label);
+      assert.strictEqual(article.rel, 'noopener noreferrer', label);
+      assert.strictEqual(article.hasAttribute('data-solstone-outside'), true, label);
+      assert.strictEqual(article.textContent, 'status.link.failing.guide', label);
+      assert.strictEqual(help.tagName, reporting ? 'BUTTON' : 'A', label);
+      assert.deepStrictEqual([...article.parentElement.children], [article, help], label);
+    }
+  }
+
+  const excluded = [
+    ['check_failed damage with failed attempt', { ...failedTry(), answer: 'check_failed', last_verification: badCheck(),
+      next: { reason: null, step: 'leave_damaged', guidance: null } }],
+    ['check_failed unexplained', { ...finishedBackup(600), answer: 'check_failed', last_verification: badCheck({ proven: false }),
+      next: { reason: null, step: 'check_not_explained', guidance: null } }],
+    ['check_failed auth', { ...finishedBackup(600), answer: 'check_failed', last_verification: badCheck({ reason: 'auth_failed' }),
+      next: { reason: 'auth_failed', step: 'key_is_kept', guidance: null } }],
+    ['check_failed replaced', { ...finishedBackup(600), answer: 'check_failed', last_verification: badCheck(),
+      next: { reason: null, step: 'leave_replaced_storage', guidance: null } }],
+    ['check_overdue', { ...finishedBackup(600), answer: 'check_overdue', next: { reason: null, step: 'check_cannot_finish', guidance: null } }],
+    ['cannot_tell', { ...status(), enabled: true, answer: 'cannot_tell', next: { reason: null, step: 'wait', guidance: null },
+      last_backup: { status: 'later' } }],
+    ['failed operation without next', { ...finishedBackup(600), next: null,
+      operation: { kind: 'rotate', phase: 'error', reason_code: 'failed', standing: 'trouble' } }],
+    ['off', { ...failedTry(), enabled: false, answer: 'off', next: null }],
+    ['paused', { ...failedTry(), answer: 'paused', next: null, paused_at: nowSeconds() - 60 }],
+    ['earlier_setup', { ...failedTry(), answer: 'earlier_setup', next: null }],
+    ['never_ran', { ...status(), enabled: true, answer: 'never_ran', next: null }],
+    ['working', finishedBackup(600)],
+  ];
+  for (const [label, payload] of excluded) {
+    const harness = createHarness({ ids: true, statusQueue: [payload] });
+    await ready(harness);
+    assert.strictEqual(wayOut(harness).querySelector('.backup-way-out-article'), null, label);
+  }
+  const unreadable = createHarness({ respond: (call) => (call.url === '/app/backup/status' ? response({}, 500) : undefined) });
+  await ready(unreadable);
+  assert.strictEqual(wayOut(unreadable).querySelector('.backup-way-out-article'), null, 'HTTP 500');
+  assert.ok(wayOut(unreadable).querySelector('.backup-way-out-help'));
+});
+
+asyncCase('focus on the failing-backup guide link persists across updates and falls back to summary on removal', async () => {
+  const harness = createHarness({ realtime: true, statusQueue: [
+    failedTry(),
+    failedTry({ error_text: 'said later' }),
+    { ...failedTry(), answer: 'check_failed', last_verification: badCheck(),
+      next: { reason: null, step: 'leave_damaged', guidance: null } },
+  ] });
+  await ready(harness);
+  const article = wayOut(harness).querySelector('.backup-way-out-article');
+  article.focus();
+  const read = async () => { harness.connection(false); harness.connection(true); await settle(32); };
+  await read();
+  const updated = wayOut(harness).querySelector('.backup-way-out-article');
+  assert.ok(updated && updated !== article);
+  assert.strictEqual(harness.document.activeElement, updated);
+  await read();
+  assert.strictEqual(wayOut(harness).querySelector('.backup-way-out-article'), null);
+  assert.strictEqual(harness.document.activeElement, harness.root.querySelector('[data-backup-summary]'));
 });
 
 asyncCase('the way out is there only when something is wrong, and the error whenever something failed', async () => {

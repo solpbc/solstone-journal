@@ -24,7 +24,8 @@
   gap: 0.25rem 1rem;
 }
 
-.backup-way-out-help {
+.backup-way-out-help,
+.backup-way-out-article {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -64,6 +65,7 @@
 }
 
 .backup-way-out-help:focus-visible,
+.backup-way-out-article:focus-visible,
 .backup-way-out summary:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;

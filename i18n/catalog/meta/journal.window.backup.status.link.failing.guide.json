@@ -1,0 +1,16 @@
+{
+  "description": "Link label to the failing-backup help guide in the journal's backup and status views.",
+  "context": "Journal window, backup view and status backup card. Link beside 'get help' shown only on failed backup attempts, partial copies, or takeover by another copy of the journal. Opens the support article explaining what to do when encrypted backup isn't working.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b88921b27655f959f7b359fe8699832acfc409f58441c5ef010928eda8647854",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
