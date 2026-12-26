@@ -20,7 +20,9 @@ use solstone_core_convey_http::{coalesce::ResponseLocale, window_catalog::respon
 use solstone_core_format::segment::segment_start_and_end_seconds;
 use solstone_core_location::DayBeside;
 use solstone_core_processing_record::{MediaKind, media_kind};
-use solstone_core_system_health::{FilesystemSegmentSource, scan_day_with_location};
+use solstone_core_system_health::{
+    DaySegment, FilesystemSegmentSource, LocationOnlySegment, scan_day_with_location,
+};
 
 use crate::attach::{
     FolderSegmentSummary, TranscriptSegment, attach_folder_summaries,
@@ -107,6 +109,145 @@ fn with_places(
     Arc::new(named)
 }
 
+pub(crate) fn is_live_segment(dir: &Path) -> bool {
+    matches!(
+        solstone_core_segment::owner_deletion_state(dir),
+        Ok(solstone_core_segment::OwnerDeletionState::Live)
+    )
+}
+
+/// Filter tombstoned/staged segments and private library photos, normalize
+/// non-suppressed segments, and attach browser conversation, folder, and social
+/// summaries shared by Day and cold comparison.
+pub(crate) fn prepare_visible_browser_segments(
+    journal_root: &Path,
+    day: &str,
+    scan_segments: Vec<DaySegment>,
+) -> (Vec<TranscriptSegment>, Vec<bool>) {
+    let mut segments = Vec::with_capacity(scan_segments.len());
+    let mut private_photo_suppressed = Vec::with_capacity(scan_segments.len());
+    for seg in scan_segments {
+        let dir =
+            crate::segment_media::physical_segment_dir(journal_root, day, &seg.stream, &seg.key);
+        if !is_live_segment(&dir) {
+            continue;
+        }
+        let mut suppressed = false;
+        if is_library_photos_stream(journal_root, &seg.stream)
+            && solstone_core_segment::photo_observation::library_photo_is_private(&dir)
+        {
+            if crate::segment_media::has_independent_recording(&dir) {
+                suppressed = true;
+            } else {
+                continue;
+            }
+        }
+        segments.push(from_native(journal_root, day, seg));
+        private_photo_suppressed.push(suppressed);
+    }
+
+    // Skip `normalize_markdown_only_segments` on private-photo-suppressed segments
+    // (it would overwrite pending `audio` state with `"image"`), and strip any
+    // residual `"image"` metadata from private composites so nothing leaks.
+    for (seg, &suppressed) in segments.iter_mut().zip(&private_photo_suppressed) {
+        if suppressed {
+            seg.types.retain(|kind| kind != "image");
+            seg.data_state.remove("image");
+        } else {
+            normalize_markdown_only_segments(journal_root, day, std::slice::from_mut(seg), true);
+        }
+    }
+    attach_browser_conversations(journal_root, day, &mut segments);
+    attach_folder_summaries(journal_root, day, &mut segments);
+    crate::day::attach_social_summaries(journal_root, day, &mut segments);
+
+    (segments, private_photo_suppressed)
+}
+
+pub(crate) fn build_ordinary_browser_segment(
+    journal_root: &Path,
+    day: &str,
+    dir: &Path,
+    seg: TranscriptSegment,
+    timing: (&'static str, String, String, Option<u32>, Option<u32>),
+    suppressed_photo: bool,
+) -> BrowserSegment {
+    let (timing, start, end, start_sec, end_sec) = timing;
+    let visual = (!suppressed_photo)
+        .then(|| {
+            discover_visual(
+                journal_root,
+                day,
+                &seg.stream,
+                &seg.key,
+                dir,
+                &seg.types,
+                seg.folder.as_ref(),
+            )
+        })
+        .flatten();
+    BrowserSegment {
+        key: seg.key,
+        stream: seg.stream,
+        stream_layout: seg.stream_layout,
+        timing,
+        start,
+        end,
+        start_sec,
+        end_sec,
+        types: seg.types,
+        data_state: seg.data_state,
+        think: seg.think,
+        processing_reason_code: seg.processing_reason_code,
+        capture_zone: None,
+        item: seg.item,
+        conversation_items: seg.conversation_items,
+        folder: seg.folder,
+        transaction_timing: seg.transaction_timing,
+        social_item: seg.social_item,
+        location_only: false,
+        holds_location: false,
+        location_readings: None,
+        place: None,
+        visual,
+        private_photo_suppressed: suppressed_photo,
+    }
+}
+
+pub(crate) fn build_location_only_browser_segment(
+    loc: LocationOnlySegment,
+    start_sec: u32,
+    end_sec: u32,
+    timing: &'static str,
+) -> BrowserSegment {
+    BrowserSegment {
+        key: loc.key,
+        stream: loc.stream,
+        stream_layout: loc.stream_layout.as_str(),
+        timing,
+        start: loc.start,
+        end: loc.end,
+        start_sec: Some(start_sec),
+        end_sec: Some(end_sec),
+        types: vec!["location".to_owned()],
+        data_state: BTreeMap::from([("location".to_owned(), "analyzed".to_owned())]),
+        think: None,
+        processing_reason_code: BTreeMap::new(),
+        capture_zone: None,
+        item: None,
+        conversation_items: Vec::new(),
+        folder: None,
+        transaction_timing: None,
+        social_item: None,
+        location_only: true,
+        holds_location: true,
+        location_readings: None,
+        place: None,
+        visual: None,
+        private_photo_suppressed: false,
+    }
+}
+
 fn build_day_overview(
     journal_root: &Path,
     day: &str,
@@ -120,50 +261,10 @@ fn build_day_overview(
         .map(str::to_owned)
         .unwrap_or_else(|| "UTC".to_owned());
 
-    // Filter tombstoned/staged segments and private library photos matching
-    // day.rs::visible_segments, while remembering when a composite photos
-    // segment kept an independent recording so its private photo stays suppressed.
-    let mut private_photo_suppressed = BTreeSet::<(String, String)>::new();
-    let mut visible: Vec<TranscriptSegment> = Vec::with_capacity(scan.segments.len());
-    for seg in scan.segments {
-        let dir =
-            crate::segment_media::physical_segment_dir(journal_root, day, &seg.stream, &seg.key);
-        if !matches!(
-            solstone_core_segment::owner_deletion_state(&dir),
-            Ok(solstone_core_segment::OwnerDeletionState::Live)
-        ) {
-            continue;
-        }
-        if is_library_photos_stream(journal_root, &seg.stream)
-            && solstone_core_segment::photo_observation::library_photo_is_private(&dir)
-        {
-            if crate::segment_media::has_independent_recording(&dir) {
-                private_photo_suppressed.insert((seg.stream.clone(), seg.key.clone()));
-            } else {
-                continue;
-            }
-        }
-        visible.push(from_native(journal_root, day, seg));
-    }
-
-    // Skip `normalize_markdown_only_segments` on private-photo-suppressed segments
-    // (it would overwrite pending `audio` state with `"image"`), and strip any
-    // residual `"image"` metadata from private composites so nothing leaks.
-    for seg in &mut visible {
-        let is_suppressed =
-            private_photo_suppressed.contains(&(seg.stream.clone(), seg.key.clone()));
-        if is_suppressed {
-            seg.types.retain(|kind| kind != "image");
-            seg.data_state.remove("image");
-        } else {
-            normalize_markdown_only_segments(journal_root, day, std::slice::from_mut(seg), true);
-        }
-    }
-    attach_browser_conversations(journal_root, day, &mut visible);
+    let (mut visible, private_photo_suppressed) =
+        prepare_visible_browser_segments(journal_root, day, scan.segments);
     attach_think_to_segments(journal_root, day, &mut visible)?;
     attach_processing_reason_codes(journal_root, day, now, &mut visible);
-    attach_folder_summaries(journal_root, day, &mut visible);
-    crate::day::attach_social_summaries(journal_root, day, &mut visible);
 
     let day_date = solstone_core_time::parse_day(day)
         .ok_or_else(|| TranscriptError::display(format!("invalid day {day}")))?;
@@ -171,116 +272,44 @@ fn build_day_overview(
     let mut segments_with_zones: Vec<(BrowserSegment, Value)> =
         Vec::with_capacity(visible.len() + scan.location_only.len());
 
-    for seg in visible {
-        let id_pair = (seg.stream.clone(), seg.key.clone());
-        let suppressed_photo = private_photo_suppressed.contains(&id_pair);
+    for (seg, suppressed_photo) in visible.into_iter().zip(private_photo_suppressed) {
         let dir =
             crate::segment_media::physical_segment_dir(journal_root, day, &seg.stream, &seg.key);
-        let holds_location = scan.holds_location.contains(&id_pair);
-        let location_readings = holds_location
-            .then(|| crate::location::location_reading_count(&dir))
-            .flatten();
-
-        let (timing, start, end, start_sec, end_sec) = classify_timing(&seg, day_date, &owner_tz);
-
+        let timing = classify_timing(&seg, day_date, &owner_tz);
+        let mut browser_seg =
+            build_ordinary_browser_segment(journal_root, day, &dir, seg, timing, suppressed_photo);
+        let holds_location = scan
+            .holds_location
+            .contains(&(browser_seg.stream.clone(), browser_seg.key.clone()));
         let zone_view = read_segment_zone(
             journal_root,
             &dir,
             day,
-            &seg.key,
+            &browser_seg.key,
             &owner_tz,
             !suppressed_photo,
         );
-        let capture_zone = extract_differing_capture_zone(&zone_view);
-
-        let visual = if suppressed_photo {
-            None
-        } else {
-            discover_visual(
-                journal_root,
-                day,
-                &seg.stream,
-                &seg.key,
-                &dir,
-                &seg.types,
-                seg.folder.as_ref(),
-            )
-        };
-
-        segments_with_zones.push((
-            BrowserSegment {
-                key: seg.key,
-                stream: seg.stream,
-                stream_layout: seg.stream_layout,
-                timing,
-                start,
-                end,
-                start_sec,
-                end_sec,
-                types: seg.types,
-                data_state: seg.data_state,
-                think: seg.think,
-                processing_reason_code: seg.processing_reason_code,
-                capture_zone,
-                item: seg.item,
-                conversation_items: seg.conversation_items,
-                folder: seg.folder,
-                transaction_timing: seg.transaction_timing,
-                social_item: seg.social_item,
-                location_only: false,
-                holds_location,
-                location_readings,
-                place: None,
-                visual,
-                private_photo_suppressed: suppressed_photo,
-            },
-            zone_view,
-        ));
+        browser_seg.capture_zone = extract_differing_capture_zone(&zone_view);
+        browser_seg.holds_location = holds_location;
+        browser_seg.location_readings = holds_location
+            .then(|| crate::location::location_reading_count(&dir))
+            .flatten();
+        segments_with_zones.push((browser_seg, zone_view));
     }
 
     for loc in scan.location_only {
         let dir =
             crate::segment_media::physical_segment_dir(journal_root, day, &loc.stream, &loc.key);
-        if !matches!(
-            solstone_core_segment::owner_deletion_state(&dir),
-            Ok(solstone_core_segment::OwnerDeletionState::Live)
-        ) {
+        if !is_live_segment(&dir) {
             continue;
         }
         let (start_sec, end_sec, timing) = key_timing(&loc.key);
-        let location_readings = crate::location::location_reading_count(&dir);
-        let zone_view = read_segment_zone(journal_root, &dir, day, &loc.key, &owner_tz, true);
-        let capture_zone = extract_differing_capture_zone(&zone_view);
-
-        segments_with_zones.push((
-            BrowserSegment {
-                key: loc.key,
-                stream: loc.stream,
-                stream_layout: loc.stream_layout.as_str(),
-                timing,
-                start: loc.start,
-                end: loc.end,
-                start_sec: Some(start_sec),
-                end_sec: Some(end_sec),
-                types: vec!["location".to_owned()],
-                data_state: BTreeMap::from([("location".to_owned(), "analyzed".to_owned())]),
-                think: None,
-                processing_reason_code: BTreeMap::new(),
-                capture_zone,
-                item: None,
-                conversation_items: Vec::new(),
-                folder: None,
-                transaction_timing: None,
-                social_item: None,
-                location_only: true,
-                holds_location: true,
-                location_readings,
-                place: None,
-                visual: None,
-                private_photo_suppressed: false,
-            },
-            zone_view,
-        ));
+        let mut browser_seg = build_location_only_browser_segment(loc, start_sec, end_sec, timing);
+        let zone_view =
+            read_segment_zone(journal_root, &dir, day, &browser_seg.key, &owner_tz, true);
+        browser_seg.capture_zone = extract_differing_capture_zone(&zone_view);
+        browser_seg.location_readings = crate::location::location_reading_count(&dir);
+        segments_with_zones.push((browser_seg, zone_view));
     }
 
     // Order timed/moment segments first by (start_sec, stream, key), then
@@ -349,7 +378,7 @@ fn build_day_overview(
 /// Attach `claude_code_transcript.jsonl` and `codex_transcript.jsonl`
 /// conversation metadata for non-`import.*` named streams that classic
 /// `normalize_markdown_only_segments` skips.
-pub(crate) fn attach_browser_conversations(
+fn attach_browser_conversations(
     journal_root: &Path,
     day: &str,
     segments: &mut [TranscriptSegment],
@@ -633,7 +662,7 @@ fn extract_differing_capture_zone(view: &Value) -> Option<SegmentCaptureZone> {
     })
 }
 
-pub(crate) fn discover_visual(
+fn discover_visual(
     journal_root: &Path,
     day: &str,
     stream: &str,

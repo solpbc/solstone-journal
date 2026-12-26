@@ -11,13 +11,12 @@ use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
 use jiff::Timestamp;
 use serde_json::{Value, json};
 use solstone_core_journal_io::JournalRoot;
-#[cfg(feature = "glow-dev")]
 use solstone_core_processing_record::vocab;
 use tempfile::TempDir;
 use tower::ServiceExt;
 
 use crate::Clock;
-use crate::browser::cache::{day_cache_len, thumb_cache_stats};
+use crate::browser::cache::{day_cache_len, get_cached_day, retire_journal, thumb_cache_stats};
 
 fn write_file(path: &Path, content: impl AsRef<[u8]>) {
     if let Some(parent) = path.parent() {
@@ -4967,4 +4966,1065 @@ fn a_like_reads_in_words_and_never_as_a_code() {
             .chain(&known)
             .all(|line| !line.contains("did:"))
     );
+}
+
+#[cfg(unix)]
+struct ModeGuard(Vec<(PathBuf, u32)>);
+
+#[cfg(unix)]
+impl ModeGuard {
+    fn new() -> Self {
+        Self(Vec::new())
+    }
+
+    fn set_mode(&mut self, path: &Path, mode: u32, restore: u32) {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(mode)).unwrap();
+        self.0.push((path.to_path_buf(), restore));
+    }
+}
+
+#[cfg(unix)]
+impl Drop for ModeGuard {
+    fn drop(&mut self) {
+        use std::os::unix::fs::PermissionsExt;
+        for (path, restore) in self.0.iter().rev() {
+            let _ = fs::set_permissions(path, fs::Permissions::from_mode(*restore));
+        }
+    }
+}
+
+struct RetireGuard(Option<solstone_core_journal_io::ObjectIdentity>);
+
+impl Drop for RetireGuard {
+    fn drop(&mut self) {
+        if let Some(id) = self.0.take() {
+            retire_journal(id);
+        }
+    }
+}
+
+fn seed_bluesky_article_segment(
+    root: &Path,
+    day: &str,
+    key: &str,
+    uri: &str,
+    sqlite_title: &str,
+    markdown_fallback: &str,
+) -> String {
+    use sha2::{Digest, Sha256};
+
+    let id = format!("{:x}", Sha256::digest(uri.as_bytes()));
+    let stream = format!("import.bluesky.{id}");
+    let seg_dir = root.join("chronicle").join(day).join(&stream).join(key);
+    write_file(
+        &seg_dir.join("social_transcript.md"),
+        format!(
+            "article \u{b7} did:plc:owner \u{b7} 2026-03-04T20:35:00Z\n{uri}\n@owner.example\n{markdown_fallback}\n"
+        ),
+    );
+    write_file(
+        &seg_dir.join("social.json"),
+        json!({
+            "uri": uri,
+            "cid": "bafyarticle001",
+            "did": "did:plc:owner",
+            "handle": "owner.example",
+            "kind": "article",
+            "time": "2026-03-04T20:35:00Z",
+            "value": {
+                "title": sqlite_title,
+                "site": "https://notes.example",
+                "path": "/post-1"
+            }
+        })
+        .to_string(),
+    );
+
+    let db_path = root.join("imports/bluesky-source/state.sqlite3");
+    fs::create_dir_all(db_path.parent().unwrap()).unwrap();
+    let conn = rusqlite::Connection::open(&db_path).unwrap();
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS accounts(
+            did TEXT PRIMARY KEY, handle TEXT, connected INTEGER NOT NULL DEFAULT 1,
+            generation INTEGER NOT NULL DEFAULT 1, selection TEXT NOT NULL,
+            phase TEXT NOT NULL DEFAULT 'partial', active_kind TEXT, last_success TEXT, error TEXT,
+            pds TEXT, last_checked TEXT, paused INTEGER NOT NULL DEFAULT 0, erased INTEGER NOT NULL DEFAULT 0,
+            unsupported TEXT NOT NULL DEFAULT '[]', retry_at INTEGER);
+         CREATE TABLE IF NOT EXISTS publications(uri TEXT PRIMARY KEY, url TEXT NOT NULL, name TEXT);
+         CREATE TABLE IF NOT EXISTS items(
+            id TEXT PRIMARY KEY, did TEXT NOT NULL, kind TEXT NOT NULL, cid TEXT NOT NULL,
+            day TEXT NOT NULL, segment TEXT NOT NULL, epoch INTEGER NOT NULL, thread TEXT,
+            held INTEGER NOT NULL DEFAULT 0, removed INTEGER NOT NULL DEFAULT 0);
+         CREATE TABLE IF NOT EXISTS media(
+            id TEXT PRIMARY KEY, item TEXT NOT NULL, cid TEXT NOT NULL, mime TEXT NOT NULL,
+            bytes INTEGER NOT NULL, state TEXT NOT NULL, last_try INTEGER NOT NULL DEFAULT 0);
+         CREATE TABLE IF NOT EXISTS unreadable(
+            did TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, epoch INTEGER NOT NULL,
+            PRIMARY KEY(did, kind, id));",
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO accounts(did, handle, selection, pds) VALUES (?1, ?2, ?3, ?4)",
+        rusqlite::params![
+            "did:plc:owner",
+            "owner.example",
+            r#"{"kinds":["article"],"since":null,"future_only":false}"#,
+            "https://pds.example"
+        ],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO items(id, did, kind, cid, day, segment, epoch, removed) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1, 0)",
+        rusqlite::params![id, "did:plc:owner", "article", "bafyarticle001", day, key],
+    )
+    .unwrap();
+    drop(conn);
+    stream
+}
+
+fn seed_shared_entry_projection_fixture(root: &Path) -> String {
+    let day = "20260304";
+    write_journal_config(root, "Pacific/Honolulu");
+    let base = root.join("chronicle").join(day);
+    let jpg = make_image_bytes(32, 24, ImageFormat::Jpeg);
+    let png = make_image_bytes(32, 32, ImageFormat::Png);
+
+    // 1. Ordinary segment with empty audio processing_reason_code, location readings, and away capture zone.
+    write_file(
+        &base.join("talk/100500_60/audio.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "_solstone_processing": {
+                    "handler": vocab::HANDLER_TRANSCRIBE,
+                    "state": vocab::STATE_EMPTY,
+                    "reason_code": vocab::REASON_NO_SPEECH,
+                }
+            })
+        ),
+    );
+    write_file(
+        &base.join("talk/100500_60/location.jsonl"),
+        "{\"lat\":39.7,\"lon\":-105.0}\n{\"lat\":39.71,\"lon\":-105.01}\n",
+    );
+    write_file(
+        &base.join("talk/100500_60/events.jsonl"),
+        format!(
+            "{}\n",
+            json!({
+                "record_type": "device_ingest",
+                "record_version": 1,
+                "outcome": "accepted",
+                "protocol_version": 3,
+                "cid": "cid-shared-proj-zone",
+                "source": "talk",
+                "stream": "talk",
+                "day": day,
+                "segment": "100500_60",
+                "files": [],
+                "meta": { "tz": "Asia/Tokyo", "utc_offset_seconds": 32400 }
+            })
+        ),
+    );
+
+    // 2. Live spoken audio segment.
+    write_file(
+        &base.join("voice/101000_60/audio.jsonl"),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"10:10:02\",\"text\":\"morning voice note\"}\n",
+    );
+
+    // 3. All four is_conversation_jsonl shapes filed at 000000_0, plus out-of-window and non-native negative twins.
+    // Pacific/Honolulu is UTC-10: 20:12Z == 10:12 local (inside [600, 660)).
+    write_file(
+        &base.join("laptop/000000_0/claude_code_transcript.jsonl"),
+        format!(
+            "{}\n{}\n",
+            json!({"first_sent_at": "2026-03-04T20:12:00Z", "last_sent_at": "2026-03-04T20:18:00Z"}),
+            json!({"start": "00:00:00", "sent_at": "2026-03-04T20:12:05Z", "text": "claude midnight cue"})
+        ),
+    );
+    write_file(
+        &base.join("devbox/000000_0/codex_transcript.jsonl"),
+        format!(
+            "{}\n{}\n",
+            json!({"first_sent_at": "2026-03-04T20:14:00Z", "last_sent_at": "2026-03-04T20:16:00Z"}),
+            json!({"start": "00:00:00", "sent_at": "2026-03-04T20:14:05Z", "text": "codex midnight cue"})
+        ),
+    );
+    write_file(
+        &base.join("import.claude/000000_0/conversation_transcript.jsonl"),
+        format!(
+            "{}\n{}\n",
+            json!({"source": "claude", "first_sent_at": "2026-03-04T20:16:00Z", "last_sent_at": "2026-03-04T20:17:00Z"}),
+            json!({"start": "00:00:00", "sent_at": "2026-03-04T20:16:05Z", "text": "conversation midnight cue"})
+        ),
+    );
+    write_file(
+        &base.join("import.chatgpt/000000_0/imported_audio.jsonl"),
+        format!(
+            "{}\n{}\n",
+            json!({"source": "chatgpt", "first_sent_at": "2026-03-04T20:18:00Z", "last_sent_at": "2026-03-04T20:19:00Z"}),
+            json!({"start": "00:00:00", "sent_at": "2026-03-04T20:18:05Z", "text": "chatgpt midnight cue"})
+        ),
+    );
+    // Out-of-window midnight timed chat (2026-03-05T00:00:00Z == 2026-03-04 14:00 Honolulu) with adjacent image.
+    write_file(
+        &base.join("laterchat/000000_0/claude_code_transcript.jsonl"),
+        format!(
+            "{}\n{}\n",
+            json!({"first_sent_at": "2026-03-05T00:00:00Z", "last_sent_at": "2026-03-05T00:10:00Z"}),
+            json!({"start": "00:00:00", "sent_at": "2026-03-05T00:00:05Z", "text": "afternoon chat cue"})
+        ),
+    );
+    write_file(&base.join("laterchat/000000_0/screenshot_screen.png"), &png);
+    // Non-native imported_audio.jsonl at 000000_0: must NOT be treated as a timed chat for [600, 660).
+    write_file(
+        &base.join("import.audio/000000_0/imported_audio.jsonl"),
+        format!(
+            "{}\n{}\n",
+            json!({"first_sent_at": "2026-03-04T20:19:00Z", "last_sent_at": "2026-03-04T20:20:00Z"}),
+            json!({"start": "00:00:00", "text": "non-native midnight audio"})
+        ),
+    );
+
+    // 4. Purchases in noon window [720, 780): timed, mixed, and date_only.
+    for (stream, key, timing, summary) in [
+        (
+            "lunchmoney.101",
+            "120000_300",
+            Some("timed"),
+            "Timed purchase at Pine Bakery.",
+        ),
+        (
+            "lunchmoney.102",
+            "120500_300",
+            Some("mixed"),
+            "Mixed purchase at Oak Market.",
+        ),
+        (
+            "lunchmoney.103",
+            "121000_300",
+            None,
+            "Untimed purchase at River Shop.",
+        ),
+    ] {
+        let dir = base.join(stream).join(key);
+        write_file(
+            &dir.join("transaction_rows.jsonl"),
+            concat!(
+                r#"{"id":101,"date":"2026-03-04","time":null,"payee":"Pine Bakery","currency":"usd","amount":"6.5000","is_pending":false}"#,
+                "\n"
+            ),
+        );
+        write_file(&dir.join("transaction_summary.md"), summary);
+        if let Some(t) = timing {
+            write_file(
+                &dir.join("transaction_timing.json"),
+                json!({"timing": t}).to_string(),
+            );
+        }
+    }
+
+    // 5. Date-only entries (note, document, untimed chat) -> date_only on Day, excluded from Compare
+    //    even when Compare's window overlaps their `000000_0` key or `may_hold_timed_conversation` admits them.
+    write_file(
+        &base.join("import.obsidian/000000_0/note_transcript.md"),
+        "# Daily Note\nExcluded date-only note.\n",
+    );
+    write_file(
+        &base.join("import.document/000000_0/document_transcript.md"),
+        "# Imported Document\nExcluded date-only document.\n",
+    );
+    write_file(
+        &base.join("import.gemini/000000_0/imported_audio.jsonl"),
+        format!(
+            "{}\n{}\n",
+            json!({"source": "gemini", "untimed": true}),
+            json!({"start": "00:00:00", "text": "untimed chat line"})
+        ),
+    );
+
+    // 6. Non-live ordinary segments: Tombstoned, Staged, and Occupied (uncertain marker).
+    for key in ["102000_60", "102100_60", "102200_60"] {
+        write_file(
+            &base.join(format!("talk/{key}/audio.jsonl")),
+            format!(
+                "{{\"raw\":\"audio.wav\"}}\n{{\"start\":\"10:20:01\",\"text\":\"hidden {key}\"}}\n"
+            ),
+        );
+    }
+    write_file(&base.join("talk/102000_60/tombstone.json"), "{}");
+    fs::create_dir_all(base.join(format!(
+        "talk/{}102100_60",
+        solstone_core_format::segment::STAGED_REMOVAL_PREFIX
+    )))
+    .unwrap();
+    write_file(
+        &base.join(format!(
+            "talk/{}102200_60",
+            solstone_core_format::segment::STAGED_REMOVAL_PREFIX
+        )),
+        "occupied marker",
+    );
+
+    // 7. Location-only segments: live (with named visit for per-read place) + Tombstoned, Staged, Occupied.
+    write_file(
+        &base.join("phone/102500_60/location.jsonl"),
+        concat!(
+            "{\"accuracy\":\"full\",\"fix_count\":1,\"gap\":false,\"kind\":\"location\",\"platform\":\"ios\",\"schema\":\"solstone.location.segment/1\",\"source\":\"location\",\"tier\":\"full\"}\n",
+            "{\"lat\":39.7555,\"lon\":-105.2211,\"schema\":\"solstone.location.fix/1\",\"t\":\"2026-03-04T20:25:10Z\"}\n",
+            "{\"arrival\":\"2026-03-04T20:25:00Z\",\"departure\":\"2026-03-04T20:26:00Z\",\"h_acc\":12.0,\"lat\":39.7555,\"lon\":-105.2211,\"schema\":\"solstone.location.visit/1\"}\n"
+        ),
+    );
+    for key in ["102600_60", "102700_60", "102800_60"] {
+        write_file(
+            &base.join(format!("phone/{key}/location.jsonl")),
+            "{\"lat\":39.75,\"lon\":-105.22}\n",
+        );
+    }
+    write_file(&base.join("phone/102600_60/tombstone.json"), "{}");
+    fs::create_dir_all(base.join(format!(
+        "phone/{}102700_60",
+        solstone_core_format::segment::STAGED_REMOVAL_PREFIX
+    )))
+    .unwrap();
+    write_file(
+        &base.join(format!(
+            "phone/{}102800_60",
+            solstone_core_format::segment::STAGED_REMOVAL_PREFIX
+        )),
+        "occupied location marker",
+    );
+    let mut store = solstone_core_location::places::PlaceStore::default();
+    store.places.push(solstone_core_location::places::Place {
+        id: "place_cedar".to_owned(),
+        latitude: 39.7555,
+        longitude: -105.2211,
+        name: Some("Cedar Cafe".to_owned()),
+        alias: None,
+        hidden: false,
+        days: vec![day.to_owned()],
+        dormant: false,
+    });
+    store.write(root).unwrap();
+    solstone_core_location::rebuild_day(
+        root,
+        day,
+        solstone_core_location::area_tier().expect("bundled area tier"),
+        None,
+        &store,
+        &solstone_core_location::JournalDirectory::read(root),
+        &solstone_core_time::zone("Pacific/Honolulu").unwrap(),
+    )
+    .unwrap();
+
+    // 8. Folder activity summary with facet badge + inline still.
+    let work_facet =
+        solstone_core_journal_io::durability::facet_declaration_path(root, "work").unwrap();
+    write_file(
+        &work_facet,
+        json!({
+            "id": "550e8400-e29b-41d4-a716-446655440000",
+            "title": "Work",
+            "color": "#2266aa"
+        })
+        .to_string(),
+    );
+    write_file(&base.join("downloads/103000_60/drop.png"), &png);
+    write_file(
+        &base.join("downloads/103000_60/talents/folder_activity.json"),
+        json!({
+            "v": 1,
+            "folder_id": "f_shared",
+            "folder_name": "Drops",
+            "owner_facet": "work",
+            "events": [{
+                "key": "e1",
+                "event": "added",
+                "path": "drop.png",
+                "at": "2026-03-04T20:30:05Z",
+                "at_ms": 1_772_656_205_000i64,
+                "offset_ms": 5000,
+                "kind": "photos",
+                "landed_file": "drop.png"
+            }]
+        })
+        .to_string(),
+    );
+
+    // 9. Bluesky social summary backed by SQLite whose title differs from social_transcript.md.
+    let bsky_stream = seed_bluesky_article_segment(
+        root,
+        day,
+        "103500_60",
+        "at://did:plc:owner/site.standard.document/sharedproj1",
+        "Bluesky SQLite Summary Title",
+        "Fallback markdown line",
+    );
+
+    // 10. Private library photos on both literal "photos" and bound "phone_photos" streams.
+    write_file(
+        &root.join("streams/phone_photos.json"),
+        json!({
+            "name": "phone_photos",
+            "kind": "observer",
+            "created_at": 1,
+            "seq": 1,
+            "source": "photos"
+        })
+        .to_string(),
+    );
+    for photo_stream in ["photos", "phone_photos"] {
+        // Private-only photo -> excluded completely.
+        write_file(
+            &base.join(format!("{photo_stream}/104000_0/original.jpg")),
+            &jpg,
+        );
+        write_file(
+            &base.join(format!("{photo_stream}/104000_0/library_photo_input.json")),
+            "{}",
+        );
+
+        // Private composite + pending audio.wav + photo image_meta.json zone.
+        write_file(
+            &base.join(format!("{photo_stream}/104100_60/original.jpg")),
+            &jpg,
+        );
+        write_file(
+            &base.join(format!("{photo_stream}/104100_60/library_photo_input.json")),
+            "{}",
+        );
+        write_file(
+            &base.join(format!("{photo_stream}/104100_60/image_meta.json")),
+            r#"{"tz":"Europe/Berlin","utc_offset_seconds":3600,"caption":"PRIVATE"}"#,
+        );
+        write_file(
+            &base.join(format!("{photo_stream}/104100_60/audio.wav")),
+            b"RIFF0000WAVE",
+        );
+
+        // Flipped-private composite with stale photo_observation.json + analyzed audio.jsonl.
+        write_file(
+            &base.join(format!("{photo_stream}/104200_60/original.jpg")),
+            &jpg,
+        );
+        write_file(
+            &base.join(format!(
+                "{photo_stream}/104200_60/library_photo_result.json"
+            )),
+            r#"{"status":"private"}"#,
+        );
+        write_photo_obs(
+            &base.join(format!("{photo_stream}/104200_60")),
+            day,
+            photo_stream,
+            "104200_60",
+            "SECRET OBS",
+        );
+        write_file(
+            &base.join(format!("{photo_stream}/104200_60/audio.wav")),
+            b"RIFF0000WAVE",
+        );
+        write_file(
+            &base.join(format!("{photo_stream}/104200_60/audio.jsonl")),
+            format!(
+                "{{\"raw\":\"audio.wav\"}}\n{{\"start\":\"10:42:02\",\"text\":\"{photo_stream} composite audio cue\"}}\n"
+            ),
+        );
+
+        // Kept photo in a later sub-window [645, 660) as positive visual twin.
+        write_file(
+            &base.join(format!("{photo_stream}/105000_0/original.jpg")),
+            &jpg,
+        );
+        write_file(
+            &base.join(format!("{photo_stream}/105000_0/library_photo_result.json")),
+            r#"{"status":"kept"}"#,
+        );
+    }
+
+    bsky_stream
+}
+
+#[test]
+fn is_live_segment_fails_closed_on_deletion_state_errors() {
+    let tmp = TempDir::new().unwrap();
+    let base = tmp.path().join("chronicle/20260304/talk");
+    let live = base.join("100000_60");
+    fs::create_dir_all(&live).unwrap();
+    assert!(super::day::is_live_segment(&live));
+
+    let tombstoned = base.join("100100_60");
+    write_file(&tombstoned.join("tombstone.json"), "{}");
+    assert!(!super::day::is_live_segment(&tombstoned));
+
+    let staged = base.join("100200_60");
+    fs::create_dir_all(&staged).unwrap();
+    fs::create_dir_all(base.join(format!(
+        "{}100200_60",
+        solstone_core_format::segment::STAGED_REMOVAL_PREFIX
+    )))
+    .unwrap();
+    assert!(!super::day::is_live_segment(&staged));
+
+    let occupied = base.join("100300_60");
+    fs::create_dir_all(&occupied).unwrap();
+    write_file(
+        &base.join(format!(
+            "{}100300_60",
+            solstone_core_format::segment::STAGED_REMOVAL_PREFIX
+        )),
+        "occupied",
+    );
+    assert!(!super::day::is_live_segment(&occupied));
+
+    // Cross-platform deletion-state error (no parent component -> SegmentError::StreamInput).
+    assert!(solstone_core_segment::owner_deletion_state(Path::new("/")).is_err());
+    assert!(!super::day::is_live_segment(Path::new("/")));
+
+    #[cfg(unix)]
+    {
+        let locked_parent = tmp.path().join("locked_parent");
+        let child = locked_parent.join("100400_60");
+        fs::create_dir_all(&child).unwrap();
+        let mut guard = ModeGuard::new();
+        guard.set_mode(&locked_parent, 0o000, 0o755);
+        // Only assert when the OS actually enforces 0o000 (skip if running privileged).
+        if solstone_core_segment::owner_deletion_state(&child).is_err() {
+            assert!(!super::day::is_live_segment(&child));
+        }
+    }
+}
+
+#[tokio::test]
+async fn shared_entry_projection_day_and_compare_cold_warm_parity() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    let day = "20260304";
+    let now: Timestamp = "2026-03-04T23:00:00Z".parse().unwrap();
+    let bsky_stream = seed_shared_entry_projection_fixture(root);
+    let identity = JournalRoot::open(root).unwrap().identity();
+    let _retire = RetireGuard(Some(identity));
+
+    let queries = vec![
+        (
+            "morning_all",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}"
+            ),
+        ),
+        (
+            "morning_no_loc",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&include_location=0"
+            ),
+        ),
+        (
+            "noon_purchases",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=720&to_min=780&days={day}"
+            ),
+        ),
+        (
+            "laptop_claude",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=laptop"
+            ),
+        ),
+        (
+            "devbox_codex",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=devbox"
+            ),
+        ),
+        (
+            "import_claude_conversation",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=import.claude"
+            ),
+        ),
+        (
+            "import_chatgpt",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=import.chatgpt"
+            ),
+        ),
+        (
+            "laterchat_out_of_window",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=laterchat"
+            ),
+        ),
+        (
+            "non_native_audio_midnight",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=import.audio"
+            ),
+        ),
+        (
+            "phone_location",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=phone"
+            ),
+        ),
+        (
+            "phone_location_off",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=phone&include_location=0"
+            ),
+        ),
+        (
+            "downloads_folder",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=downloads"
+            ),
+        ),
+        (
+            "bluesky_social",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream={bsky_stream}"
+            ),
+        ),
+        (
+            "photos_private_composites",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=635&to_min=645&days={day}&stream=photos"
+            ),
+        ),
+        (
+            "bound_photos_private_composites",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=635&to_min=645&days={day}&stream=phone_photos"
+            ),
+        ),
+        (
+            "photos_kept_twin",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=645&to_min=660&days={day}&stream=photos"
+            ),
+        ),
+        (
+            "date_only_obsidian_midnight",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=0&to_min=60&days={day}&stream=import.obsidian"
+            ),
+        ),
+        (
+            "date_only_document_midnight",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=0&to_min=60&days={day}&stream=import.document"
+            ),
+        ),
+        (
+            "date_only_untimed_chat_midnight",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=0&to_min=60&days={day}&stream=import.gemini"
+            ),
+        ),
+        (
+            "date_only_untimed_chat_morning",
+            format!(
+                "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=import.gemini"
+            ),
+        ),
+    ];
+
+    // Step 1: Cold Compare never populates DAY_CACHE.
+    assert_eq!(day_cache_len(identity), 0);
+    assert!(get_cached_day(root, day).is_none());
+    let mut cold_responses = BTreeMap::<&str, Value>::new();
+    for (name, uri) in &queries {
+        let (st, body, raw) = get_json(test_router(root, now), uri).await;
+        assert_eq!(st, StatusCode::OK, "{name}: {raw}");
+        assert!(
+            !raw.contains("SECRET OBS") && !raw.contains("6.5000"),
+            "{name} leaked private content: {raw}"
+        );
+        cold_responses.insert(name, body);
+    }
+    assert_eq!(
+        day_cache_len(identity),
+        0,
+        "Compare alone must never populate DAY_CACHE"
+    );
+    assert!(get_cached_day(root, day).is_none());
+
+    // Step 2: Load Day on stable input and verify Day-specific enrichment + confirmed cache population.
+    let (s_day, day_body, raw_day) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_day, StatusCode::OK, "{raw_day}");
+    assert!(
+        !raw_day.contains("SECRET OBS") && !raw_day.contains("Europe/Berlin"),
+        "Day leaked private photo metadata: {raw_day}"
+    );
+    assert_eq!(day_body["has_location"], true);
+    assert_eq!(day_body["date_only_count"], 5); // mixed + date_only purchases, obsidian note, document, untimed chat
+
+    let segs = day_body["segments"].as_array().unwrap();
+    let find_seg = |stream: &str, key: &str| {
+        segs.iter()
+            .find(|s| s["stream"] == stream && s["key"] == key)
+    };
+    for (stream, key) in [
+        ("import.obsidian", "000000_0"),
+        ("import.document", "000000_0"),
+        ("import.gemini", "000000_0"),
+    ] {
+        assert_eq!(
+            find_seg(stream, key).expect("date_only entry present")["timing"],
+            "date_only",
+            "{stream}/{key}"
+        );
+    }
+    let talk_seg = find_seg("talk", "100500_60").expect("talk 100500_60 present");
+    assert_eq!(talk_seg["processing_reason_code"]["audio"], "no_speech");
+    assert_eq!(talk_seg["holds_location"], true);
+    assert_eq!(talk_seg["location_readings"], 2);
+    assert_eq!(talk_seg["capture_zone"]["tz"], "Asia/Tokyo");
+    assert!(day_body.get("zones").is_some());
+
+    // Non-live ordinary and location-only segments omitted.
+    for (stream, key) in [
+        ("talk", "102000_60"),
+        ("talk", "102100_60"),
+        ("talk", "102200_60"),
+        ("phone", "102600_60"),
+        ("phone", "102700_60"),
+        ("phone", "102800_60"),
+        ("photos", "104000_0"),
+        ("phone_photos", "104000_0"),
+    ] {
+        assert!(
+            find_seg(stream, key).is_none(),
+            "Day must omit {stream}/{key}"
+        );
+    }
+
+    // Location-only live segment gets per-read place and readings count.
+    let loc_seg = find_seg("phone", "102500_60").expect("phone 102500_60 present");
+    assert_eq!(loc_seg["location_only"], true);
+    assert_eq!(loc_seg["holds_location"], true);
+    assert_eq!(loc_seg["location_readings"], 1);
+    let english_place = loc_seg["place"].as_str().expect("place present").to_owned();
+    assert!(
+        english_place.contains("Cedar Cafe"),
+        "expected Cedar Cafe in {english_place}"
+    );
+
+    // Folder and Bluesky social summaries attached on Day.
+    let folder_seg = find_seg("downloads", "103000_60").expect("downloads 103000_60 present");
+    assert_eq!(folder_seg["folder"]["facet"]["name"], "work");
+    assert_eq!(folder_seg["visual"]["file"], "drop.png");
+    let bsky_seg = find_seg(&bsky_stream, "103500_60").expect("bluesky segment present");
+    assert_eq!(
+        bsky_seg["social_item"]["title"],
+        "Bluesky SQLite Summary Title"
+    );
+
+    // Private composites on both literal and bound photo streams preserve audio without image metadata.
+    for photo_stream in ["photos", "phone_photos"] {
+        let pending = find_seg(photo_stream, "104100_60").unwrap();
+        assert_eq!(pending["types"], json!(["audio"]), "{pending}");
+        assert_eq!(pending["data_state"], json!({"audio": "pending"}));
+        assert!(pending.get("visual").is_none());
+        assert!(pending.get("capture_zone").is_none());
+
+        let analyzed = find_seg(photo_stream, "104200_60").unwrap();
+        assert_eq!(analyzed["types"], json!(["audio"]), "{analyzed}");
+        assert_eq!(analyzed["data_state"], json!({"audio": "analyzed"}));
+        assert!(analyzed.get("visual").is_none());
+    }
+
+    // Confirm Day cached cleanly (get_cached_day hits).
+    assert_eq!(day_cache_len(identity), 1);
+    assert!(get_cached_day(root, day).is_some());
+
+    // Step 3: Confirmed warm Compare matches cold Compare identically AND satisfies positive invariants.
+    for (name, uri) in &queries {
+        let mut warm = None;
+        for _ in 0..8 {
+            if get_cached_day(root, day).is_none() {
+                let (st, _, _) = get_json(
+                    test_router(root, now),
+                    &format!("/app/transcripts/api/browser/day/{day}"),
+                )
+                .await;
+                assert_eq!(st, StatusCode::OK);
+            }
+            assert!(
+                get_cached_day(root, day).is_some(),
+                "{name}: cache must be warm before Compare"
+            );
+            let (st, body, raw) = get_json(test_router(root, now), uri).await;
+            assert_eq!(st, StatusCode::OK, "{name} warm: {raw}");
+            if get_cached_day(root, day).is_some() {
+                warm = Some(body);
+                break;
+            }
+        }
+        let warm = warm.unwrap_or_else(|| {
+            panic!("{name}: day cache did not remain warm across Compare after 8 attempts")
+        });
+        assert_eq!(
+            warm, cold_responses[name],
+            "{name}: cold and confirmed warm Compare diverged"
+        );
+    }
+
+    // Positive assertions on cold/warm Compare outputs (prevents shared-bug cold==warm vacuity).
+    let day_of = |name: &str| &cold_responses[name]["days"][0];
+    assert_eq!(
+        day_of("morning_all")["count"].as_u64().unwrap(),
+        day_of("morning_no_loc")["count"].as_u64().unwrap() + 1,
+        "include_location=0 must drop only the 1 live location-only segment"
+    );
+    assert_eq!(day_of("morning_all")["cues"].as_array().unwrap().len(), 2);
+
+    assert_eq!(day_of("noon_purchases")["count"], 1);
+    assert_eq!(
+        day_of("noon_purchases")["streams"],
+        json!(["lunchmoney.101"])
+    );
+    assert_eq!(
+        day_of("noon_purchases")["cues"][0]["text"],
+        "Timed purchase at Pine Bakery."
+    );
+
+    assert_eq!(day_of("laptop_claude")["count"], 1);
+    assert_eq!(
+        day_of("laptop_claude")["cues"][0]["text"],
+        "claude midnight cue"
+    );
+    assert_eq!(day_of("devbox_codex")["count"], 1);
+    assert_eq!(
+        day_of("devbox_codex")["cues"][0]["text"],
+        "codex midnight cue"
+    );
+    assert_eq!(day_of("import_claude_conversation")["count"], 1);
+    assert_eq!(
+        day_of("import_claude_conversation")["cues"][0]["text"],
+        "conversation midnight cue"
+    );
+    assert_eq!(day_of("import_chatgpt")["count"], 1);
+    assert_eq!(
+        day_of("import_chatgpt")["cues"][0]["text"],
+        "chatgpt midnight cue"
+    );
+    assert_eq!(day_of("laterchat_out_of_window")["count"], 0);
+    assert!(day_of("laterchat_out_of_window")["visual"].is_null());
+    assert_eq!(day_of("non_native_audio_midnight")["count"], 0);
+
+    assert_eq!(day_of("phone_location")["count"], 1);
+    assert!(
+        day_of("phone_location")["cues"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Cedar Cafe"),
+        "{}",
+        day_of("phone_location")
+    );
+    assert_eq!(day_of("phone_location_off")["count"], 0);
+
+    assert_eq!(day_of("downloads_folder")["count"], 1);
+    assert_eq!(day_of("downloads_folder")["visual"]["file"], "drop.png");
+
+    // Bluesky cue MUST come from SQLite social_item title, not social_transcript.md fallback!
+    assert_eq!(day_of("bluesky_social")["count"], 1);
+    assert_eq!(
+        day_of("bluesky_social")["cues"][0]["text"],
+        "Bluesky SQLite Summary Title"
+    );
+
+    for (query_name, stream_name) in [
+        ("photos_private_composites", "photos"),
+        ("bound_photos_private_composites", "phone_photos"),
+    ] {
+        let entry = day_of(query_name);
+        assert_eq!(entry["count"], 2, "{query_name}: {entry}");
+        assert!(
+            entry["visual"].is_null(),
+            "{query_name} must suppress private composite visual: {entry}"
+        );
+        assert_eq!(
+            entry["cues"][0]["text"],
+            format!("{stream_name} composite audio cue")
+        );
+    }
+    assert_eq!(day_of("photos_kept_twin")["count"], 1);
+    assert_eq!(day_of("photos_kept_twin")["visual"]["key"], "105000_0");
+    for date_only_query in [
+        "date_only_obsidian_midnight",
+        "date_only_document_midnight",
+        "date_only_untimed_chat_midnight",
+        "date_only_untimed_chat_morning",
+    ] {
+        assert_eq!(
+            day_of(date_only_query)["count"],
+            0,
+            "{date_only_query} must exclude date_only entries"
+        );
+    }
+
+    // Per-read place resolution: locale change and hiding Cedar Cafe take effect without cache rebuild.
+    let (s_de, body_de, _) = get_json(
+        test_router(root, now).layer(axum::Extension(
+            solstone_core_convey_http::coalesce::ResponseLocale("de"),
+        )),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_de, StatusCode::OK);
+    let de_place = body_de["segments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["stream"] == "phone" && s["key"] == "102500_60")
+        .unwrap()["place"]
+        .as_str()
+        .expect("German place present");
+    assert!(de_place.contains("Cedar Cafe"), "{de_place}");
+    assert_ne!(de_place, english_place);
+
+    let mut store = solstone_core_location::places::PlaceStore::read_strict(root).unwrap();
+    store.places[0].hidden = true;
+    store.write(root).unwrap();
+    let (s_hidden, body_hidden, _) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_hidden, StatusCode::OK);
+    let hidden_loc = body_hidden["segments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["stream"] == "phone" && s["key"] == "102500_60")
+        .unwrap();
+    assert!(hidden_loc.get("place").is_none());
+
+    // Standalone journal with ONLY an ordinary-with-location segment (no location-only sibling)
+    // still reports has_location == true on Day and stays visible on Compare with include_location=0.
+    let tmp_ord = TempDir::new().unwrap();
+    let ord_root = tmp_ord.path();
+    write_journal_config(ord_root, "UTC");
+    write_file(
+        &ord_root.join(format!("chronicle/{day}/talk/100000_60/audio.jsonl")),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"10:00:02\",\"text\":\"walk with location\"}\n",
+    );
+    write_file(
+        &ord_root.join(format!("chronicle/{day}/talk/100000_60/location.jsonl")),
+        "{\"lat\":39.7,\"lon\":-105.0}\n{\"lat\":39.71,\"lon\":-105.01}\n",
+    );
+    let ord_id = JournalRoot::open(ord_root).unwrap().identity();
+    let _retire_ord = RetireGuard(Some(ord_id));
+    let (s_ord_cmp, ord_cmp, _) = get_json(
+        test_router(ord_root, now),
+        &format!(
+            "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&include_location=0"
+        ),
+    )
+    .await;
+    assert_eq!(s_ord_cmp, StatusCode::OK);
+    assert_eq!(ord_cmp["days"][0]["count"], 1);
+    let (s_ord_day, ord_day, _) = get_json(
+        test_router(ord_root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_ord_day, StatusCode::OK);
+    assert_eq!(ord_day["has_location"], true);
+    assert_eq!(ord_day["segments"][0]["holds_location"], true);
+    assert_eq!(ord_day["segments"][0]["location_readings"], 2);
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn cold_compare_skips_day_only_health_and_prefilters_unreadable_dirs() {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    let day = "20260304";
+    let now: Timestamp = "2026-03-04T23:00:00Z".parse().unwrap();
+    write_journal_config(root, "UTC");
+    let base = root.join("chronicle").join(day);
+
+    write_file(
+        &base.join("talk/101000_60/audio.jsonl"),
+        "{\"raw\":\"audio.wav\"}\n{\"start\":\"10:10:01\",\"text\":\"readable talk cue\"}\n",
+    );
+    let health_log = base.join("health/events.jsonl");
+    write_file(&health_log, "{\"event\":\"ok\"}\n");
+
+    let mut guard = ModeGuard::new();
+    guard.set_mode(&health_log, 0o000, 0o644);
+    if fs::read(&health_log).is_ok() {
+        // Privileged user bypasses mode 0o000; skip Unix permission assertions cleanly.
+        return;
+    }
+
+    // 1. Unreadable health/events.jsonl fails Day (500), while cold Compare still returns 200.
+    let (s_cmp, b_cmp, raw_cmp) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}"),
+    )
+    .await;
+    assert_eq!(s_cmp, StatusCode::OK, "{raw_cmp}");
+    assert_eq!(b_cmp["days"][0]["count"], 1);
+    assert_eq!(b_cmp["days"][0]["cues"][0]["text"], "readable talk cue");
+
+    let (s_day, _, _) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_day, StatusCode::INTERNAL_SERVER_ERROR);
+
+    // Restore health log for segment-dir pre-filter and scan-error propagation checks.
+    drop(guard);
+    let mut dir_guard = ModeGuard::new();
+
+    // 2. Unreadable segment dir OUTSIDE Compare window -> Day fails 500, cold Compare succeeds 200.
+    let outside_dir = base.join("talk/140000_60");
+    write_file(&outside_dir.join("audio.jsonl"), "{}\n");
+    dir_guard.set_mode(&outside_dir, 0o000, 0o755);
+
+    let (s_day_out, _, _) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/day/{day}"),
+    )
+    .await;
+    assert_eq!(s_day_out, StatusCode::INTERNAL_SERVER_ERROR);
+    let (s_cmp_out, b_cmp_out, raw_cmp_out) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}"),
+    )
+    .await;
+    assert_eq!(s_cmp_out, StatusCode::OK, "{raw_cmp_out}");
+    assert_eq!(b_cmp_out["days"][0]["count"], 1);
+
+    // 3. Unreadable segment dir INSIDE Compare window on another stream:
+    //    stream-filtered Compare (&stream=talk) skips it (200), unfiltered Compare propagates scan error (500).
+    let inside_other = base.join("other/101500_60");
+    write_file(&inside_other.join("audio.jsonl"), "{}\n");
+    dir_guard.set_mode(&inside_other, 0o000, 0o755);
+
+    let (s_cmp_filtered, b_cmp_filtered, raw_cmp_filtered) = get_json(
+        test_router(root, now),
+        &format!(
+            "/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}&stream=talk"
+        ),
+    )
+    .await;
+    assert_eq!(s_cmp_filtered, StatusCode::OK, "{raw_cmp_filtered}");
+    assert_eq!(b_cmp_filtered["days"][0]["count"], 1);
+
+    let (s_cmp_all, _, _) = get_json(
+        test_router(root, now),
+        &format!("/app/transcripts/api/browser/compare/{day}?from_min=600&to_min=660&days={day}"),
+    )
+    .await;
+    assert_eq!(s_cmp_all, StatusCode::INTERNAL_SERVER_ERROR);
 }

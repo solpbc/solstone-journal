@@ -3,7 +3,7 @@
 
 //! Bounded cross-day same-interval comparison (`GET /app/transcripts/api/browser/compare/{day}`).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
@@ -17,24 +17,24 @@ use jiff::civil::Date;
 use jiff::{Span, Timestamp};
 use serde::{Deserialize, Serialize};
 use solstone_core_convey_http::{coalesce::ResponseLocale, window_catalog::response_locale};
+use solstone_core_format::content::conversation::is_conversation_jsonl;
 use solstone_core_format::segment::segment_start_and_end_seconds;
 use solstone_core_location::DayBeside;
 use solstone_core_system_health::{
     FilesystemSegmentSource, HealthError, SegmentSource, scan_day_with_location,
 };
 
-use crate::attach::{attach_folder_summaries, normalize_markdown_only_segments};
 use crate::browser::cache::get_cached_day;
 use crate::browser::day::{
-    attach_browser_conversations, classify_timing, discover_visual, key_timing,
+    build_location_only_browser_segment, build_ordinary_browser_segment, classify_timing,
+    is_live_segment, key_timing, prepare_visible_browser_segments,
 };
 use crate::browser::preview::extract_segment_preview;
 use crate::browser::{
     BrowserSegment, HourVisual, has_ambiguous_named_default, invalid_request_value,
-    is_library_photos_stream, overlaps_interval, parse_bool_flag, thumb_url_for,
-    valid_browser_stream, valid_calendar_day,
+    overlaps_interval, parse_bool_flag, thumb_url_for, valid_browser_stream, valid_calendar_day,
 };
-use crate::day::{from_native, invalid_day};
+use crate::day::invalid_day;
 use crate::{AppState, TranscriptError};
 
 const MAX_COMPARE_DAYS: usize = 14;
@@ -254,17 +254,12 @@ fn may_hold_timed_conversation(dir: &Path, stream: &str) -> bool {
     let Ok(entries) = fs::read_dir(dir) else {
         return false;
     };
-    let native_chat_stream = matches!(stream, "import.chatgpt" | "import.claude" | "import.gemini");
     entries.flatten().any(|entry| {
-        let Some(name) = entry.file_name().into_string().ok() else {
-            return false;
-        };
-        matches!(
-            name.as_str(),
-            "claude_code_transcript.jsonl"
-                | "codex_transcript.jsonl"
-                | "conversation_transcript.jsonl"
-        ) || (native_chat_stream && name == "imported_audio.jsonl")
+        entry
+            .file_name()
+            .into_string()
+            .ok()
+            .is_some_and(|name| is_conversation_jsonl(stream, &name))
     })
 }
 
@@ -379,96 +374,31 @@ fn build_compare_day(
     let scan = scan_day_with_location(&VecSegmentSource(candidates), journal_root, day, now)
         .map_err(TranscriptError::health)?;
 
-    let mut private_suppressed = BTreeSet::<(String, String)>::new();
-    let mut visible = Vec::with_capacity(scan.segments.len());
-    for seg in scan.segments {
-        let dir =
-            crate::segment_media::physical_segment_dir(journal_root, day, &seg.stream, &seg.key);
-        if !matches!(
-            solstone_core_segment::owner_deletion_state(&dir),
-            Ok(solstone_core_segment::OwnerDeletionState::Live)
-        ) {
-            continue;
-        }
-        if is_library_photos_stream(journal_root, &seg.stream)
-            && solstone_core_segment::photo_observation::library_photo_is_private(&dir)
-        {
-            if crate::segment_media::has_independent_recording(&dir) {
-                private_suppressed.insert((seg.stream.clone(), seg.key.clone()));
-            } else {
-                continue;
-            }
-        }
-        visible.push(from_native(journal_root, day, seg));
-    }
-
-    for seg in &mut visible {
-        let is_suppressed = private_suppressed.contains(&(seg.stream.clone(), seg.key.clone()));
-        if is_suppressed {
-            seg.types.retain(|kind| kind != "image");
-            seg.data_state.remove("image");
-        } else {
-            normalize_markdown_only_segments(journal_root, day, std::slice::from_mut(seg), true);
-        }
-    }
-    attach_browser_conversations(journal_root, day, &mut visible);
-    attach_folder_summaries(journal_root, day, &mut visible);
-    crate::day::attach_social_summaries(journal_root, day, &mut visible);
+    let (visible, private_photo_suppressed) =
+        prepare_visible_browser_segments(journal_root, day, scan.segments);
 
     let mut browser_segments: Vec<BrowserSegment> = Vec::new();
-    for seg in visible {
-        let (timing, start, end, start_sec, end_sec) = classify_timing(&seg, day_date, owner_tz);
-        if timing == "date_only" {
+    for (seg, suppressed_photo) in visible.into_iter().zip(private_photo_suppressed) {
+        let timing = classify_timing(&seg, day_date, owner_tz);
+        if timing.0 == "date_only" {
             continue;
         }
-        let (Some(s), Some(e)) = (start_sec, end_sec) else {
+        let (Some(s), Some(e)) = (timing.3, timing.4) else {
             continue;
         };
         if !overlaps_interval(s, e, from_sec, to_sec) {
             continue;
         }
-        let suppressed_photo = private_suppressed.contains(&(seg.stream.clone(), seg.key.clone()));
         let dir =
             crate::segment_media::physical_segment_dir(journal_root, day, &seg.stream, &seg.key);
-        let visual = if suppressed_photo {
-            None
-        } else {
-            discover_visual(
-                journal_root,
-                day,
-                &seg.stream,
-                &seg.key,
-                &dir,
-                &seg.types,
-                seg.folder.as_ref(),
-            )
-        };
-        browser_segments.push(BrowserSegment {
-            key: seg.key,
-            stream: seg.stream,
-            stream_layout: seg.stream_layout,
+        browser_segments.push(build_ordinary_browser_segment(
+            journal_root,
+            day,
+            &dir,
+            seg,
             timing,
-            start,
-            end,
-            start_sec: Some(s),
-            end_sec: Some(e),
-            types: seg.types,
-            data_state: seg.data_state,
-            think: None,
-            processing_reason_code: BTreeMap::new(),
-            capture_zone: None,
-            item: seg.item,
-            conversation_items: seg.conversation_items,
-            folder: seg.folder,
-            transaction_timing: seg.transaction_timing,
-            social_item: seg.social_item,
-            location_only: false,
-            holds_location: false,
-            location_readings: None,
-            place: None,
-            visual,
-            private_photo_suppressed: suppressed_photo,
-        });
+            suppressed_photo,
+        ));
     }
 
     if include_location {
@@ -479,42 +409,14 @@ fn build_compare_day(
                 &loc.stream,
                 &loc.key,
             );
-            if !matches!(
-                solstone_core_segment::owner_deletion_state(&dir),
-                Ok(solstone_core_segment::OwnerDeletionState::Live)
-            ) {
+            if !is_live_segment(&dir) {
                 continue;
             }
             let (s, e, timing) = key_timing(&loc.key);
             if !overlaps_interval(s, e, from_sec, to_sec) {
                 continue;
             }
-            browser_segments.push(BrowserSegment {
-                key: loc.key,
-                stream: loc.stream,
-                stream_layout: loc.stream_layout.as_str(),
-                timing,
-                start: loc.start,
-                end: loc.end,
-                start_sec: Some(s),
-                end_sec: Some(e),
-                types: vec!["location".to_owned()],
-                data_state: BTreeMap::from([("location".to_owned(), "analyzed".to_owned())]),
-                think: None,
-                processing_reason_code: BTreeMap::new(),
-                capture_zone: None,
-                item: None,
-                conversation_items: Vec::new(),
-                folder: None,
-                transaction_timing: None,
-                social_item: None,
-                location_only: true,
-                holds_location: true,
-                location_readings: None,
-                place: None,
-                visual: None,
-                private_photo_suppressed: false,
-            });
+            browser_segments.push(build_location_only_browser_segment(loc, s, e, timing));
         }
     }
 
