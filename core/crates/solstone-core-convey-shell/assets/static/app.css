@@ -62,6 +62,8 @@
 html {
   scrollbar-gutter: stable;
   scroll-padding-top: var(--window-top);
+  /* Room for the ring around what the keyboard reaches at the window's end. */
+  scroll-padding-bottom: 8px;
 }
 
 /* Keep HTML hidden authoritative over author display rules. */

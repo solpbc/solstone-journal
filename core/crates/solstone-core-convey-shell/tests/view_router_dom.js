@@ -6563,6 +6563,41 @@ asyncCase('places: a control the owner could see is in sight again when its row 
   }
 });
 
+asyncCase('places: a control that a new line has pushed behind the dock comes back whole, and one that was half covered stays so', async () => {
+  const page = await keeperPage();
+  // The dock and the room for the ring take the last 72 of the window's 600.
+  page.window.getComputedStyle = () => ({ overflowY: 'visible', position: 'static', scrollPaddingBottom: '72px' });
+  let top = 1290;
+  const stand = () => page.document.getElementById('support-b').setAttribute('data-top', String(top));
+  page.kept.support.draws = stand;
+  const shown = [];
+  FakeNode.prototype.scrollIntoView = function scrollIntoView({ block }) {
+    shown.push(block);
+    page.window.scrollY = Number(this.getAttribute('data-top')) + (block === 'center' ? -260 : 80 - 528);
+  };
+  const visit = async ({ before, after }) => {
+    top = before;
+    stand();
+    page.window.scrollY = 850;
+    page.focusOn('support-b');
+    shown.length = 0;
+    await page.menu('home');
+    top = after;
+    await page.menu('support');
+    assert.strictEqual(page.document.activeElement.id, 'support-b');
+    return [shown[0] ?? null, page.window.scrollY];
+  };
+  try {
+    assert.deepStrictEqual(await visit({ before: 1290, after: 1290 }), [null, 850], 'whole, and nothing has changed');
+    assert.deepStrictEqual(await visit({ before: 1290, after: 1315 }), ['nearest', 867], 'partly behind the dock');
+    assert.deepStrictEqual(await visit({ before: 1290, after: 1390 }), ['nearest', 942], 'all of it behind the dock');
+    assert.deepStrictEqual(await visit({ before: 1340, after: 1340 }), [null, 850], 'half covered as the owner left');
+    assert.deepStrictEqual(await visit({ before: 870, after: 840 }), ['center', 580], 'partly above the window, where a heading can stay put');
+  } finally {
+    delete FakeNode.prototype.scrollIntoView;
+  }
+});
+
 asyncCase('places: a control in a box that scrolls comes back in sight in the box, and the page stays', async () => {
   const page = await keeperPage();
   const at = (top, height) => ({ top, height, width: height, bottom: top + height });

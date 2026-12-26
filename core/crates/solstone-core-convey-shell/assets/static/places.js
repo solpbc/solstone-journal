@@ -101,12 +101,24 @@
     return rect && (rect.width || rect.height) ? rect : null;
   }
 
-  // On the screen, and in what scrolls around it.
-  function inSight(node) {
+  // Where the window begins and ends for `node`, within what scrolls around it. It
+  // ends where the browser stops too when the keyboard reaches a control: short of
+  // the dock, with room for the ring around it.
+  function edgesFor(node) {
+    const page = window.getComputedStyle(document.documentElement);
+    const around = scrollerOf(node).box?.getBoundingClientRect();
+    return {
+      top: Math.max(parseFloat(page.scrollPaddingTop) || 0, around?.top ?? 0),
+      bottom: Math.min(window.innerHeight - (parseFloat(page.scrollPaddingBottom) || 0), around?.bottom ?? Infinity)
+    };
+  }
+
+  // On the screen, and in what scrolls around it: some of it, or the `whole` of it.
+  function inSight(node, whole = false) {
     const rect = node && drawnAt(node);
     if (!rect) return false;
-    const around = scrollerOf(node).box?.getBoundingClientRect();
-    return rect.bottom > Math.max(0, around?.top ?? 0) && rect.top < Math.min(window.innerHeight, around?.bottom ?? Infinity);
+    const { top, bottom } = edgesFor(node);
+    return whole ? rect.top >= top - 1 && rect.bottom <= bottom + 1 : rect.bottom > top && rect.top < bottom;
   }
 
   const topOf = (node, box) => node.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0);
@@ -165,6 +177,7 @@
         boxes: boxes().map((box) => ({ name: box.getAttribute('data-place-scroll'), top: box.scrollTop })),
         control,
         seen: !!control && inSight(pressed),
+        whole: !!control && inSight(pressed, true),
         y: window.scrollY || 0
       };
     }
@@ -435,12 +448,15 @@
     return document.activeElement === target;
   }
 
-  // What scrolls around it moves first, and the page only when that isn't enough.
-  function showControl(node) {
-    if (inSight(node)) return;
+  // What scrolls around it moves first, and the page only when that isn't enough. One
+  // that was `whole` is whole again. From below, the page moves no further than it
+  // takes. From above, a heading that stays put could cover it there, so it comes to
+  // the middle.
+  function showControl(node, whole) {
+    if (inSight(node, whole)) return;
     const { box } = scrollerOf(node);
-    if (box) scrollBox(box, topOf(node, box) - (box.clientHeight - node.getBoundingClientRect().height) / 2);
-    if (!inSight(node)) node.scrollIntoView({ block: 'center' });
+    if (box && !inSight(node)) scrollBox(box, topOf(node, box) - (box.clientHeight - node.getBoundingClientRect().height) / 2);
+    if (!inSight(node, whole)) node.scrollIntoView({ block: node.getBoundingClientRect().top < edgesFor(node).top ? 'center' : 'nearest' });
   }
 
   function put(place) {
@@ -491,8 +507,9 @@
     const apply = () => {
       put(place);
       if (due && focusIsFree() && focusControl(due)) due = null;
-      // On a page of another width its row can be longer, or scroll in another box.
-      if (place.seen && !due && !focusIsFree()) showControl(document.activeElement);
+      // Its row can be longer now: on a page of another width, where it can scroll in
+      // another box too, or with a line that the journal has added.
+      if (place.seen && !due && !focusIsFree()) showControl(document.activeElement, place.whole);
     };
     apply();
     const watching = [];
