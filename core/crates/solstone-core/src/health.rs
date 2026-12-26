@@ -20,6 +20,10 @@ use solstone_core_local::install::ced_readiness::CedVerdict;
 use solstone_core_local::install::rfdetr_readiness::RFDETR_READY_DETAIL;
 use solstone_core_local::install::rfdetr_readiness::RfdetrReadiness;
 use solstone_core_system::process::SystemProcessInstanceSource;
+use solstone_core_system::status_wire::{
+    CrashedWireRow, HeldWireRow, QueueHoldWireRow, RecentTaskWireRow, ScheduleWireRow,
+    ServiceWireRow, StaleHeartbeatDetailWireRow, TaskWireRow,
+};
 use solstone_core_system_health::{
     SyncRescanDiagnosis, describe_sync_rescan_in, sanitize_for_terminal,
 };
@@ -525,101 +529,6 @@ struct SupervisorStatus {
     sense_pending_age_ms: Option<u64>,
     #[serde(default)]
     sense_pending_received: bool,
-}
-
-#[allow(dead_code)]
-#[derive(Deserialize)]
-struct QueueHoldWireRow {
-    reason: String,
-    details: String,
-}
-
-#[allow(dead_code)]
-#[derive(Deserialize)]
-struct HeldWireRow {
-    #[serde(rename = "ref")]
-    reference: String,
-    #[serde(rename = "refs")]
-    references: Vec<String>,
-    partition: String,
-    #[serde(rename = "cmd")]
-    command: Vec<String>,
-    reasons: Vec<String>,
-    termination_error: Option<String>,
-    snapshot_unavailable: bool,
-    #[serde(default)]
-    persisted: bool,
-    held_since_unix: u64,
-}
-
-#[allow(dead_code)]
-#[derive(Deserialize)]
-struct ServiceWireRow {
-    name: String,
-    pid: u32,
-    uptime_seconds: u64,
-    #[serde(rename = "ref")]
-    reference: String,
-    phase: String,
-    reason_code: Option<String>,
-}
-
-#[allow(dead_code)]
-#[derive(Deserialize)]
-struct CrashedWireRow {
-    name: String,
-    restart_attempts: u32,
-    phase: String,
-    reason_code: Option<String>,
-}
-
-#[allow(dead_code)]
-#[derive(Deserialize)]
-struct TaskWireRow {
-    #[serde(rename = "ref")]
-    reference: String,
-    name: String,
-    max_runtime_seconds: u64,
-    duration_seconds: u64,
-    slow: bool,
-    stuck: bool,
-}
-
-#[allow(dead_code)]
-#[derive(Deserialize)]
-struct RecentTaskWireRow {
-    #[serde(rename = "ref")]
-    reference: String,
-    exit_status: String,
-    scheduler_name: Option<String>,
-}
-
-#[allow(dead_code)]
-#[derive(Deserialize)]
-struct ScheduleWireRow {
-    name: String,
-    every: String,
-    last_run: Option<f64>,
-    due: bool,
-    next_run: i64,
-    daily_time: Option<String>,
-    weekly_day: Option<String>,
-    weekly_time: Option<String>,
-}
-
-#[allow(dead_code)]
-#[derive(Deserialize)]
-struct StaleHeartbeatDetailWireRow {
-    hostname: String,
-    heartbeat_schema: String,
-    legacy_machine_id_prefix: Option<String>,
-    writer_id_prefix: Option<String>,
-    run_id: Option<String>,
-    journal_path: String,
-    pid: Option<u32>,
-    wall_time: Option<String>,
-    malformed: bool,
-    reason_code: String,
 }
 
 fn service_line(service: &ServiceWireRow) -> String {
@@ -1517,5 +1426,753 @@ mod tests {
                 SocketInspection::InvalidUtf8
             ));
         }
+    }
+
+    #[test]
+    fn producer_status_round_trips_through_callosum_envelope_decoder_display_and_exit_policy() {
+        use solstone_core_system::lifecycle::SyncPeerIdentity;
+        use solstone_core_system::partition::Partition;
+        use solstone_core_system::provider_runtime::{ProviderName, ReasonCode, RuntimePhase};
+        use solstone_core_system::queue::{
+            HeldPartitionStatus, TaskHistoryRecord, TaskQueueStatusSnapshot, TaskStatus,
+        };
+        use solstone_core_system::queue_hold::{
+            QueueHoldReason, QueueHoldStatus, ReasonCode as HoldReasonCode,
+        };
+        use solstone_core_system::schedule::ScheduleStatus;
+        use solstone_core_system::status_wire::{
+            CrashedServiceCandidate, ProcessObservation, ServiceCandidate, StaleHeartbeatWireInput,
+            SupervisorStatusWireInput, project_supervisor_status,
+        };
+        use std::time::SystemTime;
+
+        let populated = SupervisorStatusWireInput {
+            services: vec![
+                ServiceCandidate::SupervisorSelf {
+                    reference: "sup-ref".into(),
+                    pid: 101,
+                    uptime_seconds: 90,
+                },
+                ServiceCandidate::App {
+                    name: "convey".into(),
+                    observation: ProcessObservation::Live {
+                        reference: "convey-ref".into(),
+                        pid: 102,
+                        uptime_seconds: 3_660,
+                    },
+                },
+                ServiceCandidate::Provider {
+                    provider: ProviderName::Local,
+                    observation: ProcessObservation::Live {
+                        reference: "local-ref".into(),
+                        pid: 103,
+                        uptime_seconds: 86_400,
+                    },
+                    phase: RuntimePhase::CleanupFailed,
+                    reason_code: Some(ReasonCode::known("cleanup-attempt-failed")),
+                },
+                ServiceCandidate::App {
+                    name: "absent-app".into(),
+                    observation: ProcessObservation::ConfirmedAbsent,
+                },
+            ],
+            crashed: vec![
+                CrashedServiceCandidate {
+                    name: "sense".into(),
+                    restart_attempts: 3,
+                    phase: RuntimePhase::Backoff,
+                    reason_code: Some(ReasonCode::from_wire("exit-1")),
+                },
+                CrashedServiceCandidate {
+                    name: "parakeet".into(),
+                    restart_attempts: 1,
+                    phase: RuntimePhase::Failed,
+                    reason_code: None,
+                },
+            ],
+            queue: TaskQueueStatusSnapshot {
+                thinking_retry_at_ms: Some(1_700_000_000_000),
+                tasks: vec![
+                    TaskStatus {
+                        partition: Partition::new("daily"),
+                        reference: "task-slow".into(),
+                        command: vec!["solstone".into(), "journal".into(), "think".into()],
+                        duration_seconds: 25,
+                        cap_seconds: 20,
+                        slow: true,
+                        stuck: false,
+                    },
+                    TaskStatus {
+                        partition: Partition::new("index"),
+                        reference: "task-stuck".into(),
+                        command: vec!["solstone".into(), "journal".into(), "indexer".into()],
+                        duration_seconds: 90,
+                        cap_seconds: 30,
+                        slow: true,
+                        stuck: true,
+                    },
+                    TaskStatus {
+                        partition: Partition::new("import"),
+                        reference: "task-run".into(),
+                        command: vec!["solstone".into(), "journal".into(), "importer".into()],
+                        duration_seconds: 4,
+                        cap_seconds: 60,
+                        slow: false,
+                        stuck: false,
+                    },
+                ],
+                recent_tasks: vec![
+                    TaskHistoryRecord {
+                        partition: Partition::new("daily"),
+                        command: vec![],
+                        reference: "recent-1".into(),
+                        ended_at: SystemTime::UNIX_EPOCH,
+                        exit_status: "ok".into(),
+                        scheduler_name: Some("nightly".into()),
+                    },
+                    TaskHistoryRecord {
+                        partition: Partition::new("index"),
+                        command: vec![],
+                        reference: "recent-2".into(),
+                        ended_at: SystemTime::UNIX_EPOCH,
+                        exit_status: "error".into(),
+                        scheduler_name: None,
+                    },
+                ],
+                queues: BTreeMap::from([("think".into(), 4), ("idle".into(), 0)]),
+                held: vec![
+                    HeldPartitionStatus {
+                        partition: Partition::new("think"),
+                        reference: "held-1".into(),
+                        references: vec!["held-1".into(), "held-2".into()],
+                        command: vec!["solstone".into(), "journal".into(), "think".into()],
+                        reasons: vec![HoldReasonCode::RootLive, HoldReasonCode::BoundLive],
+                        termination_error: Some("timeout".into()),
+                        snapshot_unavailable: true,
+                        persisted: true,
+                        held_since_unix: 1_700_000_001,
+                    },
+                    HeldPartitionStatus {
+                        partition: Partition::new("index"),
+                        reference: "held-3".into(),
+                        references: vec!["held-3".into()],
+                        command: vec!["solstone".into(), "journal".into(), "indexer".into()],
+                        reasons: vec![HoldReasonCode::GroupMemberLive],
+                        termination_error: None,
+                        snapshot_unavailable: false,
+                        persisted: false,
+                        held_since_unix: 1_700_000_002,
+                    },
+                ],
+                queue_hold: Some(QueueHoldStatus {
+                    reason: QueueHoldReason::RecordsUnreadable,
+                    detail: "cannot inspect scope directory".into(),
+                }),
+            },
+            stale_heartbeats: vec![
+                StaleHeartbeatWireInput {
+                    source_filename: b"b-v2.check".to_vec(),
+                    hostname: "peer-v2".into(),
+                    identity: SyncPeerIdentity::V2 {
+                        writer_id_prefix: "01234567".into(),
+                        run_id: "fedcba9876543210fedcba9876543210".into(),
+                    },
+                    journal_path: "/peer-v2".into(),
+                    pid: Some(42),
+                    wall_time: Some("1234.5".into()),
+                    malformed: false,
+                },
+                StaleHeartbeatWireInput {
+                    source_filename: b"a-malformed.check".to_vec(),
+                    hostname: String::new(),
+                    identity: SyncPeerIdentity::Unidentified,
+                    journal_path: "/broken".into(),
+                    pid: Some(99),
+                    wall_time: Some("raw".into()),
+                    malformed: true,
+                },
+                StaleHeartbeatWireInput {
+                    source_filename: b"c-v1.check".to_vec(),
+                    hostname: String::new(),
+                    identity: SyncPeerIdentity::LegacyV1 {
+                        legacy_machine_id_prefix: "abcdef01".into(),
+                    },
+                    journal_path: "/peer-v1".into(),
+                    pid: Some(77),
+                    wall_time: Some(String::new()),
+                    malformed: false,
+                },
+            ],
+            schedules: vec![
+                ScheduleStatus {
+                    name: "nightly".into(),
+                    every: "daily".into(),
+                    last_run: Some(1_700_000_000.5),
+                    due: true,
+                    next_run: 1_700_086_400,
+                    daily_time: Some("03:00".into()),
+                    weekly_day: None,
+                    weekly_time: None,
+                },
+                ScheduleStatus {
+                    name: "weekly".into(),
+                    every: "weekly".into(),
+                    last_run: None,
+                    due: false,
+                    next_run: 1_700_600_000,
+                    daily_time: None,
+                    weekly_day: Some("mon".into()),
+                    weekly_time: Some("09:00".into()),
+                },
+            ],
+            callosum_clients: 4,
+            sense_pending_queue_depth: Some(7),
+            sense_pending_age_ms: Some(18_000),
+            sense_pending_received: true,
+        };
+
+        let wire_envelope = CallosumEnvelope {
+            tract: "supervisor".to_owned(),
+            event: "status".to_owned(),
+            ts: None,
+            extra: project_supervisor_status(populated),
+        };
+        let encoded = serde_json::to_vec(&wire_envelope).unwrap();
+        let decoded_envelope: CallosumEnvelope = serde_json::from_slice(&encoded).unwrap();
+
+        let mut listener = FakeListener {
+            messages: VecDeque::from([Some(decoded_envelope)]),
+            malformed: Cell::new(3),
+            add_malformed_on_receive: false,
+            stop_never_resolves: false,
+        };
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+        let status = runtime
+            .block_on(receive_status(
+                &mut listener,
+                deadline_after(Duration::from_secs(1)),
+            ))
+            .unwrap_or_else(|_| panic!("projected supervisor status must decode cleanly"));
+
+        assert_eq!(status.services.len(), 3);
+        assert_eq!(status.services[0].reference, "sup-ref");
+        assert_eq!(status.services[1].name, "convey");
+        assert_eq!(status.services[2].phase, "cleanup-failed");
+        assert_eq!(
+            status.services[2].reason_code.as_deref(),
+            Some("cleanup-attempt-failed")
+        );
+        assert_eq!(status.crashed.len(), 2);
+        assert_eq!(status.crashed[0].reason_code.as_deref(), Some("exit-1"));
+        assert_eq!(status.crashed[1].reason_code, None);
+        assert_eq!(status.tasks.len(), 3);
+        assert_eq!(status.tasks[0].reference, "task-slow");
+        assert!(status.tasks[1].stuck);
+        assert_eq!(status.recent_tasks.len(), 2);
+        assert_eq!(status.recent_tasks[0].reference, "recent-1");
+        assert_eq!(
+            status.recent_tasks[0].scheduler_name.as_deref(),
+            Some("nightly")
+        );
+        assert_eq!(status.recent_tasks[1].scheduler_name, None);
+        assert_eq!(status.held.len(), 2);
+        assert_eq!(status.held[0].reference, "held-1");
+        assert_eq!(status.held[0].references, vec!["held-1", "held-2"]);
+        assert_eq!(status.held[0].command, vec!["solstone", "journal", "think"]);
+        assert_eq!(status.held[0].termination_error.as_deref(), Some("timeout"));
+        assert!(status.held[0].snapshot_unavailable);
+        assert!(status.held[0].persisted);
+        assert_eq!(status.held[0].held_since_unix, 1_700_000_001);
+        assert!(!status.held[1].persisted);
+        assert_eq!(status.held[1].termination_error, None);
+        assert!(!status.held[1].snapshot_unavailable);
+        let qh = status.queue_hold.as_ref().expect("queue_hold present");
+        assert_eq!(qh.reason, "records_unreadable");
+        assert_eq!(qh.details, "cannot inspect scope directory");
+        assert_eq!(status.stale_heartbeat_details.len(), 3);
+        assert_eq!(
+            status.stale_heartbeat_details[0].reason_code,
+            "malformed-heartbeat"
+        );
+        assert_eq!(status.stale_heartbeat_details[0].pid, None);
+        assert_eq!(status.stale_heartbeat_details[1].heartbeat_schema, "v2");
+        assert_eq!(
+            status.stale_heartbeat_details[1]
+                .writer_id_prefix
+                .as_deref(),
+            Some("01234567")
+        );
+        assert_eq!(status.stale_heartbeat_details[2].heartbeat_schema, "v1");
+        assert_eq!(
+            status.stale_heartbeat_details[2]
+                .legacy_machine_id_prefix
+                .as_deref(),
+            Some("abcdef01")
+        );
+        assert_eq!(status.schedules.len(), 2);
+        assert_eq!(status.schedules[0].daily_time.as_deref(), Some("03:00"));
+        assert_eq!(status.schedules[1].weekly_day.as_deref(), Some("mon"));
+        assert_eq!(status.schedules[1].weekly_time.as_deref(), Some("09:00"));
+        assert_eq!(status.callosum_clients, 4);
+        assert_eq!(status.sense_pending_queue_depth, Some(7));
+        assert_eq!(status.sense_pending_age_ms, Some(18_000));
+        assert!(status.sense_pending_received);
+
+        let rendered = render_status(&status);
+        for token in [
+            "supervisor",
+            "convey",
+            "local",
+            "sense",
+            "exit-1",
+            "parakeet",
+            "daily",
+            "index",
+            "import",
+            "think",
+            "root_live",
+            "group_member_live",
+            "records_unreadable",
+            "cannot inspect scope directory",
+            "peer-v2 (/peer-v2)",
+            "4",
+            "7",
+            "18s",
+        ] {
+            assert!(
+                rendered.contains(token),
+                "rendered status missing `{token}`:\n{rendered}"
+            );
+        }
+        assert!(
+            !rendered.contains("absent-app") && !rendered.contains("idle"),
+            "absent service and zero-count queue must stay hidden:\n{rendered}"
+        );
+
+        let degraded_ced = CedVerdict::Degraded(CapabilityStatus::Absent {
+            capability: CED_CAPABILITY.to_owned(),
+            detail: "sidecar missing".into(),
+        });
+        let ready_rfdetr = RfdetrReadiness::Ready {
+            binary: PathBuf::from("rfdetr-cli"),
+            model: PathBuf::from("rfdetr-nano-f16.gguf"),
+        };
+        let degraded_rfdetr = RfdetrReadiness::Degraded {
+            cause: solstone_core_local::install::rfdetr_readiness::RfdetrDegradedCause::Absent,
+            detail: "missing".into(),
+        };
+
+        let (stdout, stderr, code) =
+            present_health(&degraded_ced, &ready_rfdetr, Ok(status), "linux", "x86_64");
+        assert_eq!(code, std::process::ExitCode::SUCCESS);
+        assert!(stderr.is_empty());
+        assert!(stdout.ends_with(&rendered));
+
+        let quiet_projected = project_supervisor_status(SupervisorStatusWireInput {
+            services: vec![],
+            crashed: vec![],
+            queue: TaskQueueStatusSnapshot {
+                thinking_retry_at_ms: None,
+                tasks: vec![],
+                recent_tasks: vec![],
+                queues: BTreeMap::new(),
+                held: vec![],
+                queue_hold: None,
+            },
+            stale_heartbeats: vec![],
+            schedules: vec![],
+            callosum_clients: 0,
+            sense_pending_queue_depth: None,
+            sense_pending_age_ms: None,
+            sense_pending_received: false,
+        });
+        let quiet: SupervisorStatus = decode_status(Value::Object(quiet_projected))
+            .unwrap_or_else(|_| panic!("quiet projected status must decode"));
+        assert!(quiet.held.is_empty());
+        assert!(quiet.queue_hold.is_none());
+        assert_eq!(quiet.sense_pending_queue_depth, None);
+        assert_eq!(quiet.sense_pending_age_ms, None);
+        assert!(!quiet.sense_pending_received);
+
+        let (_stdout, stderr, code) = present_health(
+            &degraded_ced,
+            &degraded_rfdetr,
+            Ok(quiet),
+            "linux",
+            "x86_64",
+        );
+        assert_eq!(code, std::process::ExitCode::FAILURE);
+        assert!(!stderr.is_empty());
+
+        let (_stdout, stderr, code) = present_health(
+            &degraded_ced,
+            &ready_rfdetr,
+            Err(PresentedHealthError::Fetch(HealthFetchError::StatusError {
+                service: "sense".into(),
+                reason: "process-observation-failed".into(),
+            })),
+            "linux",
+            "x86_64",
+        );
+        assert_eq!(code, std::process::ExitCode::FAILURE);
+        assert!(stderr.contains("sense") && stderr.contains("process-observation-failed"));
+    }
+
+    #[test]
+    fn decode_status_accepts_older_omissions_optional_nulls_and_future_extra_keys() {
+        let legacy_no_holds: SupervisorStatus = decode_status(json!({
+            "services": [{
+                "name": "convey", "pid": 3, "uptime_seconds": 60,
+                "ref": "svc-1", "phase": "running", "reason_code": null,
+                "future_service_key": {"v": 1}
+            }],
+            "crashed": [{
+                "name": "local", "restart_attempts": 1, "phase": "failed",
+                "reason_code": null, "future_crash_key": true
+            }],
+            "tasks": [{
+                "ref": "t-1", "name": "daily", "max_runtime_seconds": 20,
+                "duration_seconds": 5, "slow": false, "stuck": false,
+                "future_task_key": [1, 2]
+            }],
+            "recent_tasks": [{
+                "ref": "rt-1", "exit_status": "ok", "scheduler_name": null,
+                "future_recent_key": "ignored"
+            }],
+            "queues": {},
+            "stale_heartbeats": [],
+            "stale_heartbeat_details": [{
+                "hostname": "host-a", "heartbeat_schema": "v2",
+                "legacy_machine_id_prefix": null, "writer_id_prefix": null,
+                "run_id": null, "journal_path": "/j", "pid": null,
+                "wall_time": null, "malformed": true,
+                "reason_code": "malformed-heartbeat",
+                "future_stale_key": 99
+            }],
+            "schedules": [{
+                "name": "daily", "every": "daily", "last_run": null,
+                "due": false, "next_run": 100, "daily_time": null,
+                "weekly_day": null, "weekly_time": null,
+                "future_schedule_key": "x"
+            }],
+            "callosum_clients": 1,
+            "future_envelope_key": "accepted"
+        }))
+        .unwrap_or_else(|_| panic!("legacy envelope omitting holds and sense fields must decode"));
+        assert!(legacy_no_holds.held.is_empty());
+        assert!(legacy_no_holds.queue_hold.is_none());
+        assert_eq!(legacy_no_holds.sense_pending_queue_depth, None);
+        assert_eq!(legacy_no_holds.sense_pending_age_ms, None);
+        assert!(!legacy_no_holds.sense_pending_received);
+        assert_eq!(legacy_no_holds.services[0].reason_code, None);
+        assert_eq!(legacy_no_holds.crashed[0].reason_code, None);
+        assert_eq!(legacy_no_holds.recent_tasks[0].scheduler_name, None);
+        assert_eq!(legacy_no_holds.schedules[0].last_run, None);
+        assert_eq!(legacy_no_holds.stale_heartbeat_details[0].pid, None);
+
+        let legacy_held_without_persisted: SupervisorStatus = decode_status(json!({
+            "services": [{
+                "name": "convey", "pid": 4, "uptime_seconds": 10,
+                "ref": "svc-2", "phase": "running"
+            }],
+            "crashed": [{
+                "name": "sense", "restart_attempts": 2, "phase": "backoff"
+            }],
+            "tasks": [],
+            "recent_tasks": [{
+                "ref": "rt-2", "exit_status": "ok"
+            }],
+            "held": [{
+                "ref": "old-held",
+                "refs": ["old-held", "old-held-2"],
+                "partition": "think",
+                "cmd": ["journal", "think"],
+                "reasons": ["root_live"],
+                "snapshot_unavailable": false,
+                "held_since_unix": 55,
+                "future_held_key": "ignored"
+            }],
+            "queue_hold": null,
+            "queues": {},
+            "stale_heartbeats": [],
+            "stale_heartbeat_details": [{
+                "hostname": "host-b", "heartbeat_schema": "v1",
+                "journal_path": "/j2", "malformed": false,
+                "reason_code": "stale-heartbeat"
+            }],
+            "schedules": [{
+                "name": "weekly", "every": "weekly", "due": true, "next_run": 200
+            }],
+            "callosum_clients": 2,
+            "sense_pending_queue_depth": null,
+            "sense_pending_age_ms": null,
+            "sense_pending_received": false
+        }))
+        .unwrap_or_else(|_| panic!("legacy held row omitting persisted and optionals must decode"));
+        assert_eq!(legacy_held_without_persisted.held.len(), 1);
+        let held = &legacy_held_without_persisted.held[0];
+        assert!(!held.persisted);
+        assert_eq!(held.reference, "old-held");
+        assert_eq!(held.references, vec!["old-held", "old-held-2"]);
+        assert_eq!(held.command, vec!["journal", "think"]);
+        assert_eq!(held.termination_error, None);
+        assert_eq!(legacy_held_without_persisted.queue_hold, None);
+        assert_eq!(legacy_held_without_persisted.services[0].reason_code, None);
+        assert_eq!(legacy_held_without_persisted.crashed[0].reason_code, None);
+        assert_eq!(
+            legacy_held_without_persisted.recent_tasks[0].scheduler_name,
+            None
+        );
+        assert_eq!(legacy_held_without_persisted.schedules[0].daily_time, None);
+        assert_eq!(
+            legacy_held_without_persisted.stale_heartbeat_details[0].run_id,
+            None
+        );
+        assert_eq!(
+            legacy_held_without_persisted.sense_pending_queue_depth,
+            None
+        );
+        assert_eq!(legacy_held_without_persisted.sense_pending_age_ms, None);
+
+        let with_extra_queue_hold: SupervisorStatus = decode_status(json!({
+            "services": [], "crashed": [], "tasks": [], "recent_tasks": [],
+            "held": [],
+            "queue_hold": {
+                "reason": "records_unavailable",
+                "details": "disk error",
+                "future_queue_hold_key": 7
+            },
+            "queues": {}, "stale_heartbeats": [], "stale_heartbeat_details": [],
+            "schedules": [], "callosum_clients": 0
+        }))
+        .unwrap_or_else(|_| panic!("queue_hold with additive key must decode"));
+        let qh = with_extra_queue_hold.queue_hold.unwrap();
+        assert_eq!(qh.reason, "records_unavailable");
+        assert_eq!(qh.details, "disk error");
+    }
+
+    #[test]
+    fn decode_status_and_receive_status_reject_missing_keys_malformed_containers_and_report_drop_deltas()
+     {
+        let full_valid = || {
+            json!({
+                "services": [{
+                    "name": "convey", "pid": 3, "uptime_seconds": 10,
+                    "ref": "svc-ref", "phase": "running", "reason_code": null
+                }],
+                "crashed": [{
+                    "name": "sense", "restart_attempts": 1,
+                    "phase": "failed", "reason_code": null
+                }],
+                "tasks": [{
+                    "ref": "task-ref", "name": "daily", "max_runtime_seconds": 20,
+                    "duration_seconds": 5, "slow": false, "stuck": false
+                }],
+                "recent_tasks": [{
+                    "ref": "recent-ref", "exit_status": "ok", "scheduler_name": null
+                }],
+                "held": [{
+                    "ref": "held-ref", "refs": ["held-ref"], "partition": "think",
+                    "cmd": ["journal", "think"], "reasons": ["root_live"],
+                    "termination_error": null, "snapshot_unavailable": false,
+                    "persisted": true, "held_since_unix": 10
+                }],
+                "queue_hold": {
+                    "reason": "records_unreadable", "details": "permission denied"
+                },
+                "queues": {"think": 1},
+                "stale_heartbeats": ["host (/j)"],
+                "stale_heartbeat_details": [{
+                    "hostname": "host", "heartbeat_schema": "v2",
+                    "legacy_machine_id_prefix": null, "writer_id_prefix": "01234567",
+                    "run_id": "fedcba9876543210fedcba9876543210", "journal_path": "/j",
+                    "pid": 12, "wall_time": "100.0", "malformed": false,
+                    "reason_code": "stale-heartbeat"
+                }],
+                "schedules": [{
+                    "name": "daily", "every": "daily", "last_run": null,
+                    "due": false, "next_run": 100, "daily_time": "03:00",
+                    "weekly_day": null, "weekly_time": null
+                }],
+                "callosum_clients": 2,
+                "sense_pending_queue_depth": 1,
+                "sense_pending_age_ms": 500,
+                "sense_pending_received": true
+            })
+        };
+
+        let mut failures = Vec::new();
+        let mut check_invalid = |label: &str, value: Value, expected_path: &str| match decode_status::<
+            SupervisorStatus,
+        >(
+            value
+        ) {
+            Ok(_) => failures.push(format!("{label}: unexpectedly decoded")),
+            Err(HealthFetchError::InvalidStatus { path }) if path == expected_path => {}
+            Err(HealthFetchError::InvalidStatus { path }) => failures.push(format!(
+                "{label}: expected path `{expected_path}`, got `{path}`"
+            )),
+            Err(_) => failures.push(format!("{label}: unexpected error variant")),
+        };
+
+        for (array, key, expected_path) in [
+            ("services", "ref", "services[0].ref"),
+            ("crashed", "restart_attempts", "crashed[0].restart_attempts"),
+            ("tasks", "ref", "tasks[0].ref"),
+            ("recent_tasks", "ref", "recent_tasks[0].ref"),
+            ("recent_tasks", "exit_status", "recent_tasks[0].exit_status"),
+            ("held", "ref", "held[0].ref"),
+            ("held", "refs", "held[0].refs"),
+            ("held", "cmd", "held[0].cmd"),
+            ("held", "held_since_unix", "held[0].held_since_unix"),
+            ("schedules", "next_run", "schedules[0].next_run"),
+            (
+                "stale_heartbeat_details",
+                "reason_code",
+                "stale_heartbeat_details[0].reason_code",
+            ),
+        ] {
+            let mut value = full_valid();
+            value[array][0].as_object_mut().unwrap().remove(key);
+            check_invalid(&format!("missing {expected_path}"), value, expected_path);
+        }
+
+        let mut value = full_valid();
+        value["queue_hold"]
+            .as_object_mut()
+            .unwrap()
+            .remove("details");
+        check_invalid("missing queue_hold.details", value, "queue_hold.details");
+
+        let mut value = full_valid();
+        value.as_object_mut().unwrap().remove("callosum_clients");
+        check_invalid("missing callosum_clients", value, "..callosum_clients");
+
+        for (label, mutate, expected_path) in [
+            (
+                "null held",
+                (|v: &mut Value| v["held"] = json!(null)) as fn(&mut Value),
+                "held",
+            ),
+            (
+                "non-array held",
+                |v| v["held"] = json!("not-an-array"),
+                "held",
+            ),
+            (
+                "non-array services",
+                |v| v["services"] = json!("not-an-array"),
+                "services",
+            ),
+            (
+                "non-array held[0].refs",
+                |v| v["held"][0]["refs"] = json!("not-an-array"),
+                "held[0].refs",
+            ),
+            (
+                "wrong-type held[0].persisted",
+                |v| v["held"][0]["persisted"] = json!("yes"),
+                "held[0].persisted",
+            ),
+            (
+                "null held[0].persisted",
+                |v| v["held"][0]["persisted"] = json!(null),
+                "held[0].persisted",
+            ),
+            (
+                "non-object queue_hold",
+                |v| v["queue_hold"] = json!("not-an-object"),
+                "queue_hold",
+            ),
+            (
+                "non-object tasks[0]",
+                |v| v["tasks"] = json!([42]),
+                "tasks[0]",
+            ),
+        ] {
+            let mut value = full_valid();
+            mutate(&mut value);
+            check_invalid(label, value, expected_path);
+        }
+        assert!(
+            failures.is_empty(),
+            "status decode error mismatches:\n{}",
+            failures.join("\n")
+        );
+
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
+
+        let mut delta_listener = FakeListener {
+            messages: VecDeque::from([Some(envelope("other", "noise", json!({}))), None]),
+            malformed: Cell::new(5),
+            add_malformed_on_receive: true,
+            stop_never_resolves: false,
+        };
+        let delta_result = runtime.block_on(receive_status(
+            &mut delta_listener,
+            deadline_after(Duration::from_secs(1)),
+        ));
+        assert!(matches!(
+            delta_result,
+            Err(HealthFetchError::MalformedFrames(2))
+        ));
+
+        let mut zero_delta_listener = FakeListener {
+            messages: VecDeque::from([None]),
+            malformed: Cell::new(5),
+            add_malformed_on_receive: false,
+            stop_never_resolves: false,
+        };
+        let timeout_result = runtime.block_on(receive_status(
+            &mut zero_delta_listener,
+            deadline_after(Duration::from_secs(1)),
+        ));
+        assert!(matches!(timeout_result, Err(HealthFetchError::TimedOut)));
+
+        let mut status_error_listener = FakeListener {
+            messages: VecDeque::from([Some(envelope(
+                "supervisor",
+                "status-error",
+                json!({"service": "sense", "reason": "process-observation-failed"}),
+            ))]),
+            malformed: Cell::new(5),
+            add_malformed_on_receive: false,
+            stop_never_resolves: false,
+        };
+        let status_error_result = runtime.block_on(receive_status(
+            &mut status_error_listener,
+            deadline_after(Duration::from_secs(1)),
+        ));
+        assert!(matches!(
+            status_error_result,
+            Err(HealthFetchError::StatusError { ref service, ref reason })
+                if service == "sense" && reason == "process-observation-failed"
+        ));
+
+        let mut bad_payload = full_valid();
+        bad_payload["held"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("cmd");
+        let mut invalid_after_drops_listener = FakeListener {
+            messages: VecDeque::from([Some(envelope("supervisor", "status", bad_payload))]),
+            malformed: Cell::new(5),
+            add_malformed_on_receive: false,
+            stop_never_resolves: false,
+        };
+        let invalid_result = runtime.block_on(receive_status(
+            &mut invalid_after_drops_listener,
+            deadline_after(Duration::from_secs(1)),
+        ));
+        assert!(matches!(
+            invalid_result,
+            Err(HealthFetchError::InvalidStatus { ref path }) if path == "held[0].cmd"
+        ));
     }
 }
