@@ -1432,6 +1432,8 @@ journal.window.settings.journal.language.help = ジャーナルはまとめの�
 
 journal.window.settings.journal.language.saved = 保存しました。次にジャーナルが書く内容はこの言語になります。
 
+journal.window.settings.journal.language.speech.waits = { $language }の音声をテキストにする機能はまだ準備ができていないため、文字起こしで別の話す言語を設定している場合を除き、新しい録音はジャーナルで待機します。
+
 journal.window.settings.link.label.confidential.setup = コンフィデンシャル処理の設定
 
 journal.window.settings.link.label.facets = 分野
@@ -3324,6 +3326,8 @@ journal.window.settings.spoken.readiness.manual = このジャーナルでは音
 
 journal.window.settings.spoken.readiness.metered = ジャーナルのコンピューターが従量制課金接続のため、自動ダウンロードは一時停止中です。定額制の接続になったときに待機中または新しい{ $language }の録音用の音声認識ファイルをダウンロードします。下の音声認識パックから今すぐダウンロードを始めることもできます。
 
+journal.window.settings.spoken.readiness.not.offered.yet = { $language }の音声をテキストにする機能はまだ準備ができていないため、新しい録音は、話されている言語にかかわらず、ジャーナルで待機します。この機能がジャーナルで使えるようになると、自動で文字起こしされます。主に別の言語を話す場合は、新しい録音のために、上でその言語を選んでください。
+
 journal.window.settings.spoken.readiness.offline = { $language }のダウンロードは、ジャーナルのコンピューターがupdates.solstone.appに接続できなかったため一時停止中です（{ $saved }保存済み）。自動で再試行します。
 
 journal.window.settings.spoken.readiness.offline.zero.saved = { $language }のダウンロードは、ジャーナルのコンピューターがupdates.solstone.appに接続できなかったため一時停止中です。自動で再試行します。
@@ -3511,6 +3515,8 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - ローカル処理
 
 journal.window.settings.transcribe.language.name.hi = ヒンディー語
+
+journal.window.settings.transcribe.language.name.id = インドネシア語
 
 journal.window.settings.transcribe.language.name.my = ミャンマー語
 

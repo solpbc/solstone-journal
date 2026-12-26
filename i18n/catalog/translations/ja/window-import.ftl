@@ -1840,6 +1840,8 @@ journal.window.import.label.source.oura = { $slot1 }
 
 journal.window.import.label.source.plaud = { $slot1 }
 
+journal.window.import.leave.file.question = 選んだファイルはインポートされていません。今ここを離れると、もう一度選ぶ必要があります。このまま離れますか？
+
 journal.window.import.link.label.back.to.imports = ← インポートに戻る
 
 journal.window.import.link.label.back.to.sources = ← ソースに戻る

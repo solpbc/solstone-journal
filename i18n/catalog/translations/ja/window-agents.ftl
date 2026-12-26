@@ -3459,6 +3459,8 @@ journal.window.items.screenshot.untitled = スクリーンショット
 
 journal.window.items.show.more = さらに表示（残り{ $remaining }件）
 
+journal.window.items.show.newer = 新しいものを表示（残り{ $remaining }件）
+
 journal.window.items.source.email = メール
 
 journal.window.items.source.import = インポート

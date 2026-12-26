@@ -1507,6 +1507,10 @@ journal.window.search.response.segment.several.streams = { $segment }に複数�
 
 journal.window.search.response.stream.misplaced = { $slot1 }には{ $slot2 }が必要で、{ $slot3 }とは組み合わせられません
 
+journal.window.search.status.changed = これは「{ $query }」の検索結果です。そのあとで検索条件を変更したため、もう一度検索してください。
+
+journal.window.search.status.changed.no.words = この検索を実行したあとで条件を変更したため、もう一度検索してください。
+
 journal.window.search.status.details = 詳細
 
 journal.window.search.status.empty.query = ジャーナルを検索する単語またはフレーズを入力してください。
@@ -1621,7 +1625,11 @@ journal.window.transcripts.analysis.state.pending = 保留中
 
 journal.window.transcripts.analysis.state.purged = 元のファイルは利用できません
 
+journal.window.transcripts.analysis.state.waiting.language = 文字起こし待ち
+
 journal.window.transcripts.analyzing.label.label.analyzing = 分析しています…
+
+journal.window.transcripts.attachment.sender = 差出人: { $sender }
 
 journal.window.transcripts.audio.warning.capture = { $slot1 }{ $slot3 }この区間の音声は不完全な可能性があります。{ $stage }:{ $slot2 }{ $domain }（{ $code }）
 
@@ -3050,6 +3058,10 @@ journal.window.transcripts.speech.wait.missing.original.purged.heading = 元の�
 journal.window.transcripts.speech.wait.missing.original.trash = この録音ファイルの元の音声はゴミ箱にあります。文字起こしするには、先にゴミ箱から復元してください。
 
 journal.window.transcripts.speech.wait.missing.original.trash.heading = 元の音声はゴミ箱にあります
+
+journal.window.transcripts.speech.wait.not.offered.yet.body = この録音ファイルはジャーナルに残ります。待機中は、文字起こしのために外部へ送信されることはありません。{ $language }の文字起こしがジャーナルで使えるようになると、自動で文字起こしされます。別の言語が話されている場合は、下でその言語を選んでください。
+
+journal.window.transcripts.speech.wait.not.offered.yet.heading = { $language }の文字起こしを待っています
 
 journal.window.transcripts.speech.wait.offline.body = { $language }のダウンロードは、ジャーナルのコンピューターがupdates.solstone.appに接続できなかったため一時停止中です（{ $saved }保存済み）。自動で再試行します。
 

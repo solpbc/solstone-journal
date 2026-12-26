@@ -742,6 +742,10 @@ journal.window.facets.activities.history.undo.receipt.body = 編集を取り消�
 
 journal.window.facets.activities.history.undo.subline = 重なっているアクティビティも元に戻します。
 
+journal.window.facets.activities.journal.now = ジャーナルの現在の内容: { $text }
+
+journal.window.facets.activities.left.words = 入力した内容
+
 journal.window.facets.activities.line.correction.help = この回答はチェックを入れた行に適用され、声には適用されません。ジャーナルに声を教えたり、知っている声を整理したりするには、{ $speakers_start }話者ページ{ $speakers_end }へ進んでください。
 
 journal.window.facets.activities.line.drawer.count = { $quantity ->
@@ -753,6 +757,16 @@ journal.window.facets.activities.line.play.time = { $time }の発言を再生
 journal.window.facets.activities.line.question.selected = { $quantity ->
    *[other] チェックを入れた{ $count }行の発言者は誰ですか？
 }
+
+journal.window.facets.activities.linked.day = この日を見る
+
+journal.window.facets.activities.linked.missing = この日には、このアクティビティが見つかりませんでした。変更された可能性があります。
+
+journal.window.facets.activities.linked.reason.facet = このアクティビティは、表示中の分野ではなく、「{ $facet }」に入っています
+
+journal.window.facets.activities.linked.reason.muted = このアクティビティは、一時停止中の分野「{ $facet }」に入っています
+
+journal.window.facets.activities.look.empty = このアクティビティについて、ほかに書かれている内容はありません。
 
 journal.window.facets.activities.media.action.move = 移動…
 
@@ -1190,7 +1204,13 @@ journal.window.facets.curation.facet.create.scope = ジャーナルの一部が�
 
 journal.window.facets.curation.facet.dismissed.receipt = 「{ $facet_name }」を閉じました。再び提案されることはありません。
 
+journal.window.facets.curation.gone = この件は回答済みか、もう提案されていません。
+
+journal.window.facets.curation.gone.typed = ここに入力していた内容: { $text }
+
 journal.window.facets.curation.list.items = { $preceding_items }、{ $last_item }
+
+journal.window.facets.curation.look.person = { $person_name }について
 
 journal.window.facets.curation.pair.combined.receipt = 1つの声にまとめました。
 
@@ -2322,6 +2342,8 @@ journal.window.facets.experiences.sheet.act.stays = ジャーナルに残るも�
 
 journal.window.facets.experiences.sheet.action.retry = 再試行
 
+journal.window.facets.experiences.sheet.changed.meanwhile = 人を関連付けている間に、この体験が変更されました。新しく追加されたものと書き換えられたものは、最初はチェックが外れています。タイトルと要約は常に送られるため、もう一度読んでください。
+
 journal.window.facets.experiences.sheet.custody = ジャーナルからAtmosphereアカウントへ送られ、アクセスを許可した人向けのスペースに入ります。sol pbcが見ることは決してありません。
 
 journal.window.facets.experiences.sheet.custody.hosts = スペースはエンドツーエンドで暗号化されていません。Atmosphereアカウントのサーバーを運営する人や、共有相手のサーバーを運営する人は、投稿と同じようにそこに保存された内容を読めます。
@@ -2629,6 +2651,8 @@ journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your = 
 journal.window.shared.app.window.explanation.your.journal.couldn.t.check.your.many = 今バックアップを確認できなかったため、バックアップはそのままにします。バックアップからも削除するには、あとで消去してください。
 
 journal.window.shared.change.not.saved = 反映されませんでした。ジャーナルに接続できたら、もう一度操作してください。
+
+journal.window.shared.change.page.over = 反映されませんでした。このページではもう保存できません。残しておきたい内容をコピーしてから、ページを開き直してください。
 
 journal.window.shared.console.link.message.count = { $quantity ->
    *[other] システムメッセージ（{ $count }）
@@ -2964,7 +2988,15 @@ journal.window.shared.import.item.source.pdf = PDF
 
 journal.window.shared.import.item.text.unavailable = テキストはありません
 
+journal.window.shared.leave.action = 離れる
+
+journal.window.shared.leave.page.question = これを開くとページが再読み込みされ、途中の内容は失われます。このまま開きますか？
+
+journal.window.shared.leave.question = 今ここを離れると、途中の内容は失われます。このまま離れますか？
+
 journal.window.shared.list.next = { $items }、{ $next }
+
+journal.window.shared.look.person.empty = ジャーナルに{ $person_name }の詳細がないか、その名前が統合または削除されています。
 
 journal.window.shared.mount.workspace.button.label.try.again = 再試行
 
@@ -2991,6 +3023,10 @@ journal.window.shared.report.error.journal.version = ジャーナル{ $slot1 }{ 
 journal.window.shared.report.error.status.text.your.versions = 使っているバージョン
 
 journal.window.shared.report.error.window.explanation.nothing.leaves.this.journal.until.you = サポートウェブサイトでフォームを送信するまで、このジャーナルから外に出るものはありません。
+
+journal.window.shared.return.label = 「{ $view }」に戻る
+
+journal.window.shared.return.position = { $position }/{ $total }
 
 journal.window.shared.shell.boot.accessible.name.about = このアプリについて
 
@@ -3231,6 +3267,10 @@ journal.window.shared.status.pane.window.explanation.once.a.day.your.journal.che
 journal.window.shared.status.pane.window.explanation.update.your.journal.automatically = ジャーナルを自動でアップデートしますか？
 
 journal.window.shared.status.pane.window.explanation.what.it.adds.isn.t.reaching = このデバイスからのデータがジャーナルに届いていません。
+
+journal.window.shared.typed.discard = 入力した内容を破棄
+
+journal.window.shared.typed.unsaved = ここに入力した内容は保存されていません: { $text }
 
 journal.window.shared.websocket.label.a.device.hasn.t.added.recently = 最近データを追加していないデバイスがあります
 

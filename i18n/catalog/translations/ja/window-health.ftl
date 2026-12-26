@@ -74,6 +74,10 @@ journal.window.calendar.note.when.time.zoned = 日時: { $date } { $time }（{ $
 
 journal.window.calendar.note.where = 場所: { $location }
 
+journal.window.day.speech.waits = { $count ->
+   *[other] { $count }件の項目に、{ $language }の文字起こしを待っている録音があります。録音で話された内容は、文字起こしが終わるとその日に追加されます。
+}
+
 journal.window.export.action.prepare.full = 完全なコピーを準備
 
 journal.window.export.action.prepare.light = 処理済みメディアを除いたコピーを準備
@@ -597,6 +601,8 @@ journal.window.health.button.label.next = 次へ
 journal.window.health.button.label.previous = 前へ
 
 journal.window.health.button.label.try.again = 再試行
+
+journal.window.health.capture.audio.quiet = 静か
 
 journal.window.health.capture.audio.sounds = { $quantity ->
    *[other] { $count }件の音を検出
@@ -1495,6 +1501,8 @@ journal.window.health.speech.packs.explanation.low.disk = ジャーナルのコ�
 journal.window.health.speech.packs.explanation.manual = このジャーナルでは音声認識パックの自動ダウンロードがオフです。文字起こし設定で{ $language }をインストールしてください。
 
 journal.window.health.speech.packs.explanation.metered = 従量制課金接続を使用している間、自動ダウンロードは一時停止します。ジャーナルのコンピューターが定額制のネットワークに接続すると、{ $language }に設定された待機中や新しい録音用に{ $language }の音声認識ファイルがダウンロードされます。文字起こし設定からダウンロードを開始することもできます。
+
+journal.window.health.speech.packs.explanation.not.offered.yet = 録音は残され、待機します。{ $language }の文字起こしがジャーナルで使えるようになると、自動で文字起こしされます。
 
 journal.window.health.speech.packs.explanation.offline = ジャーナルのコンピューターからupdates.solstone.appに接続できませんでした。これまでに{ $saved }を保存しています。自動で再試行します。
 
@@ -2612,6 +2620,8 @@ journal.window.home.languages.unsupported.body = { $language }を大切に考え
 journal.window.home.languages.unsupported.heading = solstoneが{ $language }でも使えるようになりました
 
 journal.window.home.languages.unsupported.tell = うまく動いている点も動いていない点もぜひ聞かせてください。いつでもサポートの「レポートを作成」からお知らせください。
+
+journal.window.home.languages.waits.body = { $language }を大切に考えており、完全な対応に向けて取り組んでいます。ここのボタンとメニューはジャーナルの言語設定では変わらず、journalアプリからこの画面を開いたとき（またはlinuxで「solstone journal open」を実行したとき）のコンピューターの言語に従います。{ $language }の音声をテキストにする機能はまだ準備ができていないため、新しい録音はジャーナルで待機します。この機能がジャーナルで使えるようになると、自動で文字起こしされます。
 
 journal.window.home.link.label.all.connections = すべてのつながり →
 

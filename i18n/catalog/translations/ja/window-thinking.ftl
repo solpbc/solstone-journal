@@ -44,6 +44,8 @@ journal.setup.step.warning = ステップの警告
 
 journal.setup.welcome.body = 共有したものを{ $platform_name }アプリが受け取り、すべてジャーナルに入ります。
 
+journal.setup.welcome.speech.waits = { $language }の音声をテキストにする機能はまだ準備ができていないため、録音はすべてジャーナルで待機します。この機能がジャーナルで使えるようになると、自動で文字起こしされます。
+
 journal.setup.welcome.title = { $platform_name }へようこそ。
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = このChatGPTアカウントは思考に使えません。思考ページで別のプロバイダーを選んでください
@@ -210,6 +212,8 @@ journal.window.more.agents.count = { $quantity ->
 
 journal.window.more.coverage.since = { $slot1 }{ $date }から
 
+journal.window.more.dock.pins = 下部のバーには、最初に固定した2つの画面が表示されます。
+
 journal.window.more.entities.count = { $quantity ->
        *[other] { $count }件保管
     }
@@ -313,6 +317,10 @@ journal.window.more.tiles.state.updates = { $quantity ->
     }
 
 journal.window.more.tooltip.always.in.the.side.rail = 常にサイドレールに表示
+
+journal.window.more.unfinished.heading = 続きから再開
+
+journal.window.more.unfinished.position = { $at }/{ $of }
 
 journal.window.more.visible.text.couldn.t.save.that.try.again = 保存できませんでした。もう一度お試しください。
 
@@ -490,6 +498,8 @@ journal.window.speakers.copy.discovery.error = 現在、名前のない声を探
 
 journal.window.speakers.copy.exit.not.person = 人ではない
 
+journal.window.speakers.copy.exit.off.list = この声をリストから外す
+
 journal.window.speakers.copy.filter.by.prefix = 絞り込み:
 
 journal.window.speakers.copy.filter.no.segments.today = この日にこの話者へ割り当てられた区間はありません
@@ -513,6 +523,10 @@ journal.window.speakers.copy.keep.separate.confirm = はい、別の人です
 journal.window.speakers.copy.load.error = この声を読み込めませんでした。もう一度お試しください。
 
 journal.window.speakers.copy.near.match.band = すでにジャーナルにいますか？
+
+journal.window.speakers.copy.not.person.off.list.done = わかりました。この声は人ではありません。リストから外しました。さらに何度も現れると、リストに戻ります。
+
+journal.window.speakers.copy.off.list.done = この声はリストから外しました。さらに何度も現れると、リストに戻ります。
 
 journal.window.speakers.copy.overview.card.last.heard.prefix = ジャーナルでの最後の登場
 
@@ -772,6 +786,8 @@ journal.window.speakers.day.discovery.unnamed.count = { $count_quantity ->
        *[other] ジャーナル全体の名前のない声（{ $count }件）
     }
 
+journal.window.speakers.day.up = 話者ページに戻る
+
 journal.window.speakers.disclosure.label.why.not.yet = まだの理由
 
 journal.window.speakers.discovery.invalid.embeddings = 一部の声のサンプルは使えなかったためスキップしました。
@@ -913,6 +929,8 @@ journal.window.speakers.known.count.sample.other = サンプル:{ $slot1 }{ $cou
 journal.window.speakers.known.count.segment.one = 区間:{ $slot1 }{ $count }個
 
 journal.window.speakers.known.count.segment.other = 区間:{ $slot1 }{ $count }個
+
+journal.window.speakers.known.fix.lines = 誰の発言かを修正
 
 journal.window.speakers.known.inactive = 声の照合には使っていません
 
