@@ -12,7 +12,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::Serialize;
-use solstone_core_window_catalog::{ENGLISH, strings};
+use solstone_core_window_catalog::{ENGLISH, figure, strings};
 
 use crate::body_stream::APPLE;
 
@@ -128,6 +128,12 @@ pub fn size_words(bytes: u64) -> String {
     }
 }
 
+/// [`size_words`] with the reader's own decimal mark.
+#[must_use]
+pub fn size_words_localized(locale: &str, bytes: u64) -> String {
+    figure(locale, &size_words(bytes))
+}
+
 /// Why a start was refused for space, in the owner's words.
 #[must_use]
 pub fn too_full_words(space: &Space) -> String {
@@ -141,11 +147,11 @@ pub fn too_full_words_localized(locale: &str, space: &Space) -> String {
         locale,
         "journal.window.import.response.apple.insufficient.space",
         [
-            ("need", &size_words(space.need)),
-            ("free", &size_words(space.free)),
+            ("need", &size_words_localized(locale, space.need)),
+            ("free", &size_words_localized(locale, space.free)),
             (
                 "difference",
-                &size_words(space.need.saturating_sub(space.free)),
+                &size_words_localized(locale, space.need.saturating_sub(space.free)),
             ),
         ],
     )
@@ -195,6 +201,23 @@ mod tests {
             "{}",
             too_full_words(&short)
         );
+    }
+
+    #[test]
+    fn the_refusal_writes_its_sizes_with_the_readers_own_decimal_mark() {
+        let space = Space {
+            need: 3_500_000_000,
+            free: 1_200_000_000,
+            fits: false,
+        };
+        for (locale, need, free) in [
+            (ENGLISH, "3.5 GB", "1.2 GB"),
+            ("de", "3,5 GB", "1,2 GB"),
+            ("id", "3,5 GB", "1,2 GB"),
+        ] {
+            let words = too_full_words_localized(locale, &space);
+            assert!(words.contains(need) && words.contains(free), "{words}");
+        }
     }
 
     #[test]

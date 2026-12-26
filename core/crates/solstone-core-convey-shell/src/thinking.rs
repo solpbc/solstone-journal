@@ -710,7 +710,7 @@ async fn state(
                         &speech.catalog,
                         speech.readiness.as_ref(),
                     );
-                let pressure = observe_thinking_pressure(&journal.0, &config, &providers_payload);
+                let pressure = observe_thinking_pressure(&journal.0, &config, &providers_payload, locale);
                 let mut state_json = json!({
                     "providers": providers_payload,
                     "keys": solstone_core_thinking::providers::keys(&config),
@@ -866,12 +866,12 @@ fn build_schedule_payload(journal: &Path, config: &Map<String, Value>, locale: &
 const STT_MEMORY_HOLD_MAX_AGE_SECONDS: i64 = 24 * 3600;
 const LOCAL_UNFINISHED_PRESSURE_THRESHOLD: u32 = 3;
 
-fn format_pressure_gb(bytes: u64) -> String {
+fn format_pressure_gb(locale: &str, bytes: u64) -> String {
     let rounded = ((bytes as f64 / (1024.0 * 1024.0 * 1024.0)) * 10.0).round() / 10.0;
     if rounded.fract() == 0.0 {
         format!("{rounded:.0}")
     } else {
-        format!("{rounded:.1}")
+        crate::window_catalog::figure(locale, &format!("{rounded:.1}"))
     }
 }
 
@@ -881,10 +881,11 @@ fn observe_thinking_pressure(
     journal: &Path,
     config: &Map<String, Value>,
     providers_payload: &Value,
+    locale: &str,
 ) -> Value {
     let now_ts = jiff::Timestamp::now();
     let now_secs = crate::thinking_pace::now_seconds();
-    observe_thinking_pressure_at(journal, config, providers_payload, now_ts, now_secs)
+    observe_thinking_pressure_at(journal, config, providers_payload, now_ts, now_secs, locale)
 }
 
 fn observe_thinking_pressure_at(
@@ -893,6 +894,7 @@ fn observe_thinking_pressure_at(
     providers_payload: &Value,
     now_ts: jiff::Timestamp,
     now_secs: i64,
+    locale: &str,
 ) -> Value {
     let active_lane = derive_active_brain_lane(config).lane;
     let confidential_audio_active = active_lane.as_deref() == Some("spp")
@@ -911,11 +913,11 @@ fn observe_thinking_pressure_at(
             let available_gb = record
                 .get("available_bytes")
                 .and_then(Value::as_u64)
-                .map(format_pressure_gb);
+                .map(|bytes| format_pressure_gb(locale, bytes));
             let floor_gb = record
                 .get("floor_bytes")
                 .and_then(Value::as_u64)
-                .map(format_pressure_gb);
+                .map(|bytes| format_pressure_gb(locale, bytes));
             return json!({
                 "kind": "stt_memory_hold",
                 "cause": Value::Null,
@@ -5518,11 +5520,24 @@ printf '%s' "$out"
             &serde_json::json!({}),
             now_ts,
             now_secs,
+            crate::window_catalog::ENGLISH,
         );
         assert_eq!(p1["kind"], "stt_memory_hold");
         assert!(p1["cause"].is_null());
         assert_eq!(p1["stt_floor_gb"], "4");
         assert_eq!(p1["stt_available_gb"], "3.2");
+        for (locale, available) in [("de", "3,2"), ("id", "3,2"), ("hi", "3.2")] {
+            let pressure = super::observe_thinking_pressure_at(
+                dir.path(),
+                bundled_cfg.as_object().unwrap(),
+                &serde_json::json!({}),
+                now_ts,
+                now_secs,
+                locale,
+            );
+            assert_eq!(pressure["stt_floor_gb"], "4", "{locale}");
+            assert_eq!(pressure["stt_available_gb"], available, "{locale}");
+        }
 
         // 2. Active confidential_audio suppresses stt_memory_hold.
         let spp_cfg = serde_json::json!({
@@ -5550,6 +5565,7 @@ printf '%s' "$out"
             &serde_json::json!({}),
             now_ts,
             now_secs,
+            crate::window_catalog::ENGLISH,
         );
         assert!(p2["kind"].is_null());
         assert!(p2["cause"].is_null());
@@ -5571,6 +5587,7 @@ printf '%s' "$out"
             &serde_json::json!({ "local_runtime": { "reason_code": "gpu-allocation-failed" } }),
             now_ts,
             now_secs,
+            crate::window_catalog::ENGLISH,
         );
         assert_eq!(p3["kind"], "local_thinking_pressure");
         assert_eq!(p3["cause"], "gpu-allocation-failed");
@@ -5582,6 +5599,7 @@ printf '%s' "$out"
             &serde_json::json!({ "local_runtime": { "reason_code": "runtime-ready" } }),
             now_ts,
             now_secs,
+            crate::window_catalog::ENGLISH,
         );
         assert!(p4["kind"].is_null());
         assert!(p4["cause"].is_null());
@@ -5603,6 +5621,7 @@ printf '%s' "$out"
             &serde_json::json!({ "local_runtime": { "reason_code": "runtime-ready" } }),
             now_ts,
             now_secs,
+            crate::window_catalog::ENGLISH,
         );
         assert_eq!(p5["kind"], "local_thinking_pressure");
         assert_eq!(p5["cause"], "unfinished-runs");
@@ -5612,6 +5631,7 @@ printf '%s' "$out"
             &serde_json::json!({ "local_runtime": { "reason_code": "gpu-allocation-failed" } }),
             now_ts,
             now_secs,
+            crate::window_catalog::ENGLISH,
         );
         assert_eq!(p6["kind"], "local_thinking_pressure");
         assert_eq!(p6["cause"], "gpu-allocation-failed");

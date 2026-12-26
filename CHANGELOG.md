@@ -159,7 +159,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the memories view, "analyze now" and "try again" for a recording's audio or screen now do only the part that has no result yet, and keep the rest.
 - on the memories view, sound you're playing no longer stops when your journal finishes with that recording.
 - on the memories view, when a recording has more than one sound file, or more than one screen file, and your journal can't finish one of them, it now says so above the words or screens it does have. before, the recording showed them as if nothing was missing.
-- in the dashboard, more counts, sizes and other figures are now written the way your language writes them, such as 6.412 steps and 3,4 GB in German. before, they were written as in English.
+- in the dashboard and in `solstone journal check`, more counts, sizes and other figures are now written the way your language writes them, such as 6.412 steps and 3,4 GB in German. before, they were written as in English.
 - on the speakers view, "last in your journal" now shows the day and time, in your language. before, it read "405d ago" in every language.
 - on the items view, a file's type, such as text or audio, is now in your language. before, it was in English.
 - on the search view, a result that's an entity or an experience now says so in your language. before, it said so in English.

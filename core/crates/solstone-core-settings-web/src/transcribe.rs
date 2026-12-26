@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use solstone_core_convey_http::window_catalog::{resolve_table, strings, text};
+use solstone_core_convey_http::window_catalog::{figure, resolve_table, strings, text};
 
 use axum::response::Response;
 use serde_json::json;
@@ -132,7 +132,7 @@ fn transcribe_resource(
         "min_ram_gb": floor_gb,
         "available_memory_gb": available_gb,
         "requirement": strings(locale, "journal.window.settings.transcribe.memory.requirement", [("floor", &floor_gb.to_string())]),
-        "detected": available_gb.map(|value| strings(locale, "journal.window.settings.transcribe.memory.detected", [("available", &value.to_string())])).unwrap_or_else(|| text(locale, "journal.window.settings.transcribe.memory.unknown")),
+        "detected": available_gb.map(|value| strings(locale, "journal.window.settings.transcribe.memory.detected", [("available", &figure(locale, &value.to_string()))])).unwrap_or_else(|| text(locale, "journal.window.settings.transcribe.memory.unknown")),
         "needs_setup": available.is_some_and(|value| value < floor_bytes),
         "notice": "",
     })
@@ -336,6 +336,17 @@ mod tests {
                     "{os}/{arch}, {available:?}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn free_memory_is_written_with_the_readers_own_decimal_mark() {
+        const GIB: u64 = 1024 * 1024 * 1024;
+        for (locale, figure) in [(ENGLISH, "5.5"), ("de", "5,5"), ("id", "5,5")] {
+            let resource = transcribe_resource(locale, "linux", "x86_64", Some(11 * GIB / 2));
+            let detected = resource["detected"].as_str().unwrap();
+            assert!(detected.contains(figure), "{detected}");
+            assert_eq!(resource["available_memory_gb"], serde_json::json!(5.5));
         }
     }
 

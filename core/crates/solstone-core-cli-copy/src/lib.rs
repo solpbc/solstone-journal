@@ -22,7 +22,7 @@ mod compiled {
 }
 
 pub use compiled::Value;
-pub use solstone_core_window_catalog::ENGLISH;
+pub use solstone_core_window_catalog::{ENGLISH, figure};
 
 pub fn packaged_locale(requested: Option<&str>) -> &'static str {
     const LOCALES: &[&str] = include!(concat!(env!("OUT_DIR"), "/locales.rs"));

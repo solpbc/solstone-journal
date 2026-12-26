@@ -3,7 +3,7 @@
 
 //! Pure readiness verdict shared by the native `solstone-core check` adapter and tests.
 
-use solstone_core_cli_copy::{ENGLISH, display_for};
+use solstone_core_cli_copy::{ENGLISH, display_for, figure};
 use std::path::Path;
 use std::process::Command;
 
@@ -182,10 +182,11 @@ pub fn extract_hardware_facts(inputs: &CheckInputs, report: &CheckReport) -> Hos
     }
 }
 
-/// Format bytes as a rounded gigabyte label matching `journal check` output.
+/// Format bytes as a rounded gigabyte label matching `journal check` output,
+/// with the reader's own decimal mark.
 #[must_use]
-pub fn format_gb_label(bytes: u64) -> String {
-    label(bytes)
+pub fn format_gb_label(locale: &str, bytes: u64) -> String {
+    label(locale, bytes)
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -715,12 +716,12 @@ fn check(
         cause: None,
     }
 }
-fn label(bytes: u64) -> String {
+fn label(locale: &str, bytes: u64) -> String {
     let rounded = ((bytes as f64 / GIB as f64) * 10.0).round_ties_even() / 10.0;
     if rounded.fract() == 0.0 {
         format!("{rounded:.0}")
     } else {
-        format!("{rounded:.1}")
+        figure(locale, &format!("{rounded:.1}"))
     }
 }
 fn uses_cpu_transcription(
@@ -939,7 +940,7 @@ fn mac_memory(locale: &str, memory: &MemoryInput) -> Check {
                 display_for(
                     locale,
                     "journal.cli.check.memory.minimum",
-                    [("gb", &label(total))],
+                    [("gb", &label(locale, total))],
                 ),
                 Some(APPLE_SILICON_TOTAL_MEMORY_MIN_BYTES),
                 Some(total),
@@ -958,7 +959,7 @@ fn mac_memory(locale: &str, memory: &MemoryInput) -> Check {
                     display_for(
                         locale,
                         "journal.cli.check.memory.available",
-                        [("gb", &label(available))],
+                        [("gb", &label(locale, available))],
                     ),
                     Some(MAC_AVAILABLE_MIN),
                     Some(available),
@@ -970,7 +971,7 @@ fn mac_memory(locale: &str, memory: &MemoryInput) -> Check {
                     display_for(
                         locale,
                         "journal.cli.check.memory.eligible",
-                        [("gb", &label(total))],
+                        [("gb", &label(locale, total))],
                     ),
                     Some(APPLE_SILICON_TOTAL_MEMORY_MIN_BYTES),
                     Some(total),
@@ -985,7 +986,7 @@ fn vulkan_gpu_detail(locale: &str, gpu: &str, bytes: u64, cpu: bool) -> String {
     } else {
         "journal.cli.check.gpu.vulkan"
     };
-    display_for(locale, id, [("gpu", &gpu), ("gb", &label(bytes))])
+    display_for(locale, id, [("gpu", &gpu), ("gb", &label(locale, bytes))])
 }
 
 fn windows_vulkan_verdict_check(
@@ -1025,7 +1026,10 @@ fn windows_vulkan_verdict_check(
                 display_for(
                     locale,
                     "journal.cli.check.gpu.low.windows",
-                    [("gpu", &selected.name), ("gb", &label(available_bytes))],
+                    [
+                        ("gpu", &selected.name),
+                        ("gb", &label(locale, available_bytes)),
+                    ],
                 ),
                 Some(GPU_DEVICE_LOCAL_MIN_BYTES),
                 Some(available_bytes),
@@ -1120,7 +1124,7 @@ fn gpu(locale: &str, inputs: &CheckInputs) -> Check {
                 display_for(
                     locale,
                     "journal.cli.check.gpu.low.linux",
-                    [("gpu", &selected.name), ("gb", &label(bytes))],
+                    [("gpu", &selected.name), ("gb", &label(locale, bytes))],
                 ),
                 Some(GPU_DEVICE_LOCAL_MIN_BYTES),
                 Some(bytes),
@@ -1172,7 +1176,7 @@ fn gpu(locale: &str, inputs: &CheckInputs) -> Check {
             display_for(
                 locale,
                 "journal.cli.check.gpu.nvidia.low",
-                [("gb", &label(bytes))],
+                [("gb", &label(locale, bytes))],
             ),
             Some(GPU_DEVICE_LOCAL_MIN_BYTES),
             Some(bytes),
@@ -1191,7 +1195,7 @@ fn gpu(locale: &str, inputs: &CheckInputs) -> Check {
         (true, false) => "journal.cli.check.gpu.unified",
         (true, true) => "journal.cli.check.gpu.unified.cpu",
     };
-    let detail = display_for(locale, id, [("gb", &label(bytes))]);
+    let detail = display_for(locale, id, [("gb", &label(locale, bytes))]);
     check(
         "gpu",
         Severity::Ok,
@@ -1212,7 +1216,11 @@ fn ram(locale: &str, memory: &MemoryInput) -> Check {
         Some(total) if total < LINUX_RAM_WARN => check(
             "ram",
             Severity::Warning,
-            display_for(locale, "journal.cli.check.ram.low", [("gb", &label(total))]),
+            display_for(
+                locale,
+                "journal.cli.check.ram.low",
+                [("gb", &label(locale, total))],
+            ),
             Some(LINUX_RAM_WARN),
             Some(total),
         ),
@@ -1222,7 +1230,7 @@ fn ram(locale: &str, memory: &MemoryInput) -> Check {
             display_for(
                 locale,
                 "journal.cli.check.ram.total",
-                [("gb", &label(total))],
+                [("gb", &label(locale, total))],
             ),
             None,
             Some(total),
@@ -1248,7 +1256,10 @@ fn disk(locale: &str, inputs: &CheckInputs) -> Check {
             display_for(
                 locale,
                 "journal.cli.check.disk.low",
-                [("path", &inputs.journal_path), ("gb", &label(*free_bytes))],
+                [
+                    ("path", &inputs.journal_path),
+                    ("gb", &label(locale, *free_bytes)),
+                ],
             ),
             Some(DISK_MIN),
             Some(*free_bytes),
@@ -1259,7 +1270,10 @@ fn disk(locale: &str, inputs: &CheckInputs) -> Check {
             display_for(
                 locale,
                 "journal.cli.check.disk.free",
-                [("gb", &label(*free_bytes)), ("path", &inputs.journal_path)],
+                [
+                    ("gb", &label(locale, *free_bytes)),
+                    ("path", &inputs.journal_path),
+                ],
             ),
             Some(DISK_MIN),
             Some(*free_bytes),
@@ -1807,10 +1821,12 @@ mod tests {
 
     #[test]
     fn labels_match_python_rounding_and_g_formatting() {
-        assert_eq!(label(24 * GIB), "24");
-        assert_eq!(label(11 * GIB / 2), "5.5");
-        assert_eq!(label(5 * GIB / 4), "1.2");
-        assert_eq!(label(7 * GIB / 4), "1.8");
+        assert_eq!(label(ENGLISH, 24 * GIB), "24");
+        assert_eq!(label(ENGLISH, 11 * GIB / 2), "5.5");
+        assert_eq!(label("de", 11 * GIB / 2), "5,5");
+        assert_eq!(label("id", 11 * GIB / 2), "5,5");
+        assert_eq!(label(ENGLISH, 5 * GIB / 4), "1.2");
+        assert_eq!(label(ENGLISH, 7 * GIB / 4), "1.8");
     }
 
     #[test]

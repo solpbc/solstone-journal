@@ -942,10 +942,16 @@ pub(crate) fn local_capability_with_facts(
     response.fit_summary = localized_fit_summary(&facts, report, locale);
     response.hardware = Some(LocalCapabilityHardware {
         os: facts.os,
-        total_memory_gb: facts.total_memory_bytes.map(format_gb_label),
-        available_memory_gb: facts.available_memory_bytes.map(format_gb_label),
+        total_memory_gb: facts
+            .total_memory_bytes
+            .map(|bytes| format_gb_label(locale, bytes)),
+        available_memory_gb: facts
+            .available_memory_bytes
+            .map(|bytes| format_gb_label(locale, bytes)),
         gpu_name: facts.gpu_name,
-        gpu_memory_gb: facts.gpu_memory_bytes.map(format_gb_label),
+        gpu_memory_gb: facts
+            .gpu_memory_bytes
+            .map(|bytes| format_gb_label(locale, bytes)),
         cpu_transcription: facts.cpu_transcription,
     });
     response
@@ -958,7 +964,7 @@ fn localized_fit_summary(facts: &HostHardwareFacts, report: &CheckReport, locale
             Some(TightReason::Mac16Gb) => {
                 let gb = facts
                     .total_memory_bytes
-                    .map(format_gb_label)
+                    .map(|bytes| format_gb_label(locale, bytes))
                     .unwrap_or_else(|| "16".to_owned());
                 strings(
                     locale,
@@ -969,7 +975,7 @@ fn localized_fit_summary(facts: &HostHardwareFacts, report: &CheckReport, locale
             Some(TightReason::MacLowAvailableMemory) => {
                 let gb = facts
                     .available_memory_bytes
-                    .map(format_gb_label)
+                    .map(|bytes| format_gb_label(locale, bytes))
                     .unwrap_or_else(|| "12".to_owned());
                 strings(
                     locale,
@@ -980,7 +986,7 @@ fn localized_fit_summary(facts: &HostHardwareFacts, report: &CheckReport, locale
             Some(TightReason::GpuMidVram) => {
                 let gb = facts
                     .gpu_memory_bytes
-                    .map(format_gb_label)
+                    .map(|bytes| format_gb_label(locale, bytes))
                     .unwrap_or_else(|| "8".to_owned());
                 strings(
                     locale,
@@ -995,7 +1001,7 @@ fn localized_fit_summary(facts: &HostHardwareFacts, report: &CheckReport, locale
             Some(TightReason::LowSystemRam) => {
                 let gb = facts
                     .total_memory_bytes
-                    .map(format_gb_label)
+                    .map(|bytes| format_gb_label(locale, bytes))
                     .unwrap_or_else(|| "8".to_owned());
                 strings(
                     locale,
@@ -1017,7 +1023,7 @@ fn localized_fit_summary(facts: &HostHardwareFacts, report: &CheckReport, locale
             match blocked_row {
                 Some("memory") => {
                     if let Some(total) = facts.total_memory_bytes {
-                        let gb = format_gb_label(total);
+                        let gb = format_gb_label(locale, total);
                         strings(
                             locale,
                             "journal.window.sol.link.fit.blocked.mac.memory",
@@ -1029,7 +1035,7 @@ fn localized_fit_summary(facts: &HostHardwareFacts, report: &CheckReport, locale
                 }
                 Some("gpu") => {
                     if let Some(vram) = facts.gpu_memory_bytes {
-                        let gb = format_gb_label(vram);
+                        let gb = format_gb_label(locale, vram);
                         strings(
                             locale,
                             "journal.window.sol.link.fit.blocked.gpu.memory",
