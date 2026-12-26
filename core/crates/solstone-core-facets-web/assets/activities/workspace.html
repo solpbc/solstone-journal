@@ -1242,8 +1242,10 @@
   }
 
   /* A slow or failed open speaks at the sheet's end, in room of its own. Where the whole
-     sheet scrolls it stays at the bottom edge, so its cancel is always in sight. */
+     sheet scrolls it stays at the bottom edge, so its cancel is always in sight. In the
+     document it comes right after the head, where a screen reader meets it first. */
   .act-panel > .move-notice {
+    order: 1;
     position: sticky;
     left: auto;
     bottom: 0;
@@ -2134,7 +2136,7 @@
   // The sheet covers the way back above the view, so its head has room for one.
   // The shell also tells by that room that a sheet is open (places.js).
   function sheetHead(close = '') {
-    return `<div class="act-panel-top"><div class="act-panel-grab"></div><div class="act-panel-return" data-view-return></div>${close}</div>`;
+    return `<div class="act-panel-top" data-notice-after><div class="act-panel-grab"></div><div class="act-panel-return" data-view-return></div>${close}</div>`;
   }
 
   function drawPanel(panelArea, html) {
@@ -2143,7 +2145,8 @@
     const notice = panelArea.querySelector('#move-notice');
     const at = notice?.contains(document.activeElement) ? document.activeElement : null;
     panelArea.innerHTML = html;
-    if (notice) panelArea.appendChild(notice);
+    const head = panelArea.querySelector('[data-notice-after]');
+    if (notice) panelArea.insertBefore(notice, head && head.nextSibling);
     at?.focus({ preventScroll: true });
     ctx.showReturn();
   }

@@ -816,7 +816,7 @@ test('a notice about an open that is on its way stays in the sheet through a red
   env.panel().querySelector('.act-panel-top').setAttribute('data-before', '');
   env.turned();
   assert.strictEqual(env.panel().querySelector('[data-before]'), null, 'the sheet was drawn again');
-  assert.ok(env.panel().children.at(-1) === notice, 'at its end');
+  assert.ok(env.panel().children[1] === notice, 'right after its head, which has close');
   assert.ok(env.doc.activeElement === cancel, 'not on the way to close the sheet');
 });
 
