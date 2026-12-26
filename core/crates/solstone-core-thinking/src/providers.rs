@@ -3580,9 +3580,73 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn key_save_audit_after_cut_keeps_each_provider_result_separate() {
+        use solstone_core_journal_io::{MalformedPolicy, read_jsonl_with_report};
+
+        for validation in [
+            json!({"valid":true}),
+            json!({"valid":false,"reason_code":"provider_key_invalid"}),
+        ] {
+            let journal = binding_journal("audit-cut", json!({"identity":{"timezone":"UTC"}}));
+            let actions = journal.join("config/actions");
+            fs::create_dir(&actions).unwrap();
+            let cut = b"{\"action\":\"kept\"}\n{\"value\":\"\xc3";
+            // Seed both sides of midnight in case the save crosses it.
+            let now = jiff::Timestamp::now();
+            let logs = [now, now + jiff::SignedDuration::from_secs(86400)].map(|ts| {
+                let day = solstone_core_time::day_key(
+                    ts.to_zoned_datetime(jiff::tz::TimeZone::UTC).date(),
+                );
+                let log = actions.join(format!("{day}.jsonl"));
+                fs::write(&log, cut).unwrap();
+                log
+            });
+            let saved = install_openai(&journal, "sample-secret", validation.clone());
+            assert_eq!(saved["validation"]["valid"], validation["valid"]);
+            let mut edits = 0;
+            for log in logs {
+                let bytes = fs::read(&log).unwrap();
+                if bytes == cut {
+                    continue;
+                }
+                let suffix = bytes.strip_prefix(cut).unwrap();
+                assert!(suffix.starts_with(b"\n{") && suffix.ends_with(b"}\n"));
+                let edit = std::str::from_utf8(suffix).unwrap();
+                assert!(!edit.contains("sample-secret"));
+                let report =
+                    read_jsonl_with_report::<Value>(&log, Vec::new(), MalformedPolicy::Skip)
+                        .unwrap();
+                assert_eq!(report.malformed_line_count, 1);
+                assert_eq!(report.records.len(), 2);
+                assert_eq!(report.records[0].value["action"], "kept");
+                let row = &report.records[1];
+                assert_eq!(row.line_number, 3);
+                assert_eq!(row.value["action"], "env_update");
+                assert_eq!(
+                    row.value["params"]["changed_fields"]["OPENAI_API_KEY"],
+                    json!({"old":"***","new":"***"})
+                );
+                edits += 1;
+            }
+            assert_eq!(edits, 1);
+            fs::remove_dir_all(journal).unwrap();
+        }
+    }
+
     #[cfg(all(unix, feature = "full-tests"))]
     #[test]
     fn key_save_audit_refuses_native_parent_leaf_and_root_substitution() {
+        fn audit_log(dir: &std::path::Path) -> std::path::PathBuf {
+            let logs: Vec<_> = fs::read_dir(dir)
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .filter(|path| path.extension().is_some_and(|ext| ext == "jsonl"))
+                .collect();
+            assert_eq!(logs.len(), 1);
+            logs.into_iter().next().unwrap()
+        }
         use std::os::unix::fs::symlink;
         for fault in ["parent", "leaf", "root"] {
             let journal = binding_journal("audit-bound-native", json!({}));
@@ -3614,12 +3678,7 @@ mod tests {
                             symlink(&attack_outside, &actions).unwrap();
                         }
                         "leaf" => {
-                            let leaf = fs::read_dir(&actions)
-                                .unwrap()
-                                .next()
-                                .unwrap()
-                                .unwrap()
-                                .path();
+                            let leaf = audit_log(&actions);
                             fs::rename(&leaf, &attack_moved).unwrap();
                             symlink(attack_outside.join("foreign.jsonl"), &leaf).unwrap();
                         }
@@ -3654,17 +3713,7 @@ mod tests {
             assert!(result.is_err(), "fault={fault}");
             assert_eq!(fs::read(&sentinel).unwrap(), b"foreign unchanged\n");
             match fault {
-                "parent" => assert_eq!(
-                    fs::read_dir(&moved)
-                        .unwrap()
-                        .next()
-                        .unwrap()
-                        .unwrap()
-                        .metadata()
-                        .unwrap()
-                        .len(),
-                    0
-                ),
+                "parent" => assert_eq!(fs::metadata(audit_log(&moved)).unwrap().len(), 0),
                 "leaf" => assert_eq!(fs::metadata(&moved).unwrap().len(), 0),
                 "root" => {
                     assert_eq!(
@@ -3673,12 +3722,7 @@ mod tests {
                     );
                     assert!(!journal.join("config/actions").exists());
                     assert_eq!(
-                        fs::read_dir(moved.join("config/actions"))
-                            .unwrap()
-                            .next()
-                            .unwrap()
-                            .unwrap()
-                            .metadata()
+                        fs::metadata(audit_log(&moved.join("config/actions")))
                             .unwrap()
                             .len(),
                         0

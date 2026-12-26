@@ -391,6 +391,19 @@ mod tests {
         .unwrap();
         let root =
             std::sync::Arc::new(solstone_core_journal_io::JournalRoot::open(&journal).unwrap());
+        let assert_audit = |root: &std::path::Path| {
+            let logs: Vec<_> = fs::read_dir(root.join("config/actions"))
+                .unwrap()
+                .map(|entry| entry.unwrap().path())
+                .filter(|path| path.extension().is_some_and(|ext| ext == "jsonl"))
+                .collect();
+            assert_eq!(logs.len(), 1, "one audit under the original root");
+            assert!(
+                fs::read_to_string(&logs[0])
+                    .unwrap()
+                    .contains("sync_update")
+            );
+        };
         let prevented = std::cell::Cell::new(false);
         let result = super::append_journal_action_log_with_hint_boundary(
             &root,
@@ -415,12 +428,7 @@ mod tests {
             assert!(result.is_ok(), "{result:?}");
             root.revalidate_canonical_binding().unwrap();
             assert!(!retained.exists());
-            assert_eq!(
-                fs::read_dir(journal.join("config/actions"))
-                    .unwrap()
-                    .count(),
-                1
-            );
+            assert_audit(&journal);
             drop(root);
             fs::rename(&journal, &retained).expect("closed owner releases the namespace");
             return;
@@ -437,19 +445,7 @@ mod tests {
             result.is_err(),
             "changed root cannot report a complete current-root audit"
         );
-        let actions = fs::read_dir(retained.join("config/actions"))
-            .unwrap()
-            .collect::<Vec<_>>();
-        assert_eq!(
-            actions.len(),
-            1,
-            "actual audit committed under the original root"
-        );
-        assert!(
-            fs::read_to_string(actions[0].as_ref().unwrap().path())
-                .unwrap()
-                .contains("sync_update")
-        );
+        assert_audit(&retained);
     }
 
     #[test]

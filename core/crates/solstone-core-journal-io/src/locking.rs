@@ -1269,7 +1269,8 @@ pub fn hold_exclusive_parent_lock_bound_checked(
     run_race_hook(AFTER_LOCK_FLOCK);
     lock.revalidate_bound(parent, sidecar.as_os_str())
         .map_err(|e| io_error(&path, io::Error::other(e)))?;
-    checkpoint().map_err(|e| io_error(&path, io::Error::other(e)))?;
+    checkpoint()
+        .map_err(|detail| io_error(&path, io::Error::new(io::ErrorKind::Interrupted, detail)))?;
     Ok(lock)
 }
 
@@ -2378,7 +2379,8 @@ pub fn hold_exclusive_parent_lock_bound_checked(
     let sidecar = derive_sidecar_path(Path::new(""), name);
     lock.revalidate_bound(parent, sidecar.as_os_str())
         .map_err(|e| io_error(&path, io::Error::other(e)))?;
-    checkpoint().map_err(|e| io_error(&path, io::Error::other(e)))?;
+    checkpoint()
+        .map_err(|detail| io_error(&path, io::Error::new(io::ErrorKind::Interrupted, detail)))?;
     Ok(lock)
 }
 

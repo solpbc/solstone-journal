@@ -33,6 +33,13 @@ pub fn append_text(path: impl AsRef<Path>, text: &str) -> Result<(), AppendError
     append_text_checked(path, text, &|| Ok(()))
 }
 
+fn text_record(text: &str) -> Vec<u8> {
+    let mut contents = Vec::with_capacity(text.len() + 1);
+    contents.extend_from_slice(text.as_bytes());
+    contents.push(b'\n');
+    contents
+}
+
 /// Append one record, checking before the parent is created and again immediately
 /// before the record is written.
 #[cfg(any(unix, windows))]
@@ -41,12 +48,9 @@ pub fn append_text_checked(
     text: &str,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), AppendError> {
-    let mut contents = Vec::with_capacity(text.len() + 1);
-    contents.extend_from_slice(text.as_bytes());
-    contents.push(b'\n');
     append_record(
         path.as_ref(),
-        &contents,
+        &text_record(text),
         checkpoint,
         None,
         CutTail::StartNewLine,
@@ -89,14 +93,31 @@ pub fn append_text_bound_checked(
         result.map_err(|error| io_error(&path, io::Error::other(error.to_string())))
     };
     check()?;
+    let lock = crate::hold_exclusive_parent_lock_bound_checked(
+        parent,
+        name,
+        parent.diagnostic_path(),
+        append_lock_options(),
+        checkpoint,
+    )
+    .map_err(|error| lock_error(&path, error))?;
+    check()?;
     let file = open_bound_append(parent, name).map_err(|error| io_error(&path, error))?;
     bound_append_open_barrier();
-    check()?;
-    check_bound_append_file(parent, name, &file).map_err(|error| io_error(&path, error))?;
-    let mut contents = Vec::with_capacity(text.len() + 1);
-    contents.extend_from_slice(text.as_bytes());
-    contents.push(b'\n');
-    write_and_sync(&path, file, &contents)?;
+    let mut sidecar = name.to_owned();
+    sidecar.push(".lock");
+    write_after_line_boundary_and_sync(
+        &path,
+        file,
+        &text_record(text),
+        CutTail::StartNewLine,
+        |file| {
+            check()?;
+            lock.revalidate_bound(parent, &sidecar)
+                .map_err(|error| io_error(&path, io::Error::other(error)))?;
+            check_bound_append_file(parent, name, file).map_err(|error| io_error(&path, error))
+        },
+    )?;
     #[cfg(unix)]
     nix::unistd::fsync(parent).map_err(|error| io_error(&path, error.into()))?;
     check()
@@ -112,7 +133,7 @@ fn open_bound_append(
     let file = openat(
         parent,
         name,
-        OFlag::O_WRONLY
+        OFlag::O_RDWR
             | OFlag::O_APPEND
             | OFlag::O_CREAT
             | OFlag::O_NOFOLLOW
@@ -286,7 +307,7 @@ pub fn append_lines_to_existing(path: impl AsRef<Path>, lines: &[u8]) -> Result<
         Err(error) => return Err(io_error(path, error)),
     };
     // A side file would be a leaf a namespace census counts: keep the line.
-    write_after_line_boundary_and_sync(path, file, &contents, CutTail::StartNewLine)?;
+    write_after_line_boundary_and_sync(path, file, &contents, CutTail::StartNewLine, |_| Ok(()))?;
     Ok(true)
 }
 
@@ -444,10 +465,13 @@ fn write_after_line_boundary_and_sync(
     mut file: fs::File,
     contents: &[u8],
     cut_tail: CutTail,
+    before_write: impl FnOnce(&fs::File) -> Result<(), AppendError>,
 ) -> Result<(), AppendError> {
     let io = |source| io_error(path, source);
     let length = file.metadata().map_err(io)?.len();
-    if length == 0 || last_byte_at(&mut file, length).map_err(io)? == b'\n' {
+    let at_boundary = length == 0 || last_byte_at(&mut file, length).map_err(io)? == b'\n';
+    before_write(&file)?;
+    if at_boundary {
         return write_and_sync(path, file, contents);
     }
     if cut_tail == CutTail::SetAsideIfDamaged {
@@ -529,7 +553,7 @@ fn append_record_no_follow(
     let file = open_no_follow(path).map_err(|source| io_error(path, source))?;
     check()?;
     // A side file in a segment directory would read as content: keep the line.
-    write_after_line_boundary_and_sync(path, file, contents, CutTail::StartNewLine)?;
+    write_after_line_boundary_and_sync(path, file, contents, CutTail::StartNewLine, |_| Ok(()))?;
     #[cfg(unix)]
     if is_new {
         fsync_dir(parent_dir(path));
@@ -568,7 +592,7 @@ fn append_record(
         .open(path)
         .map_err(|source| io_error(path, source))?;
     check()?;
-    write_after_line_boundary_and_sync(path, file, contents, cut_tail)?;
+    write_after_line_boundary_and_sync(path, file, contents, cut_tail, |_| Ok(()))?;
     #[cfg(unix)]
     if is_new {
         fsync_dir(parent);
@@ -1013,6 +1037,133 @@ mod tests {
         append_jsonl(&path, &serde_json::json!({"inside": true})).unwrap();
         append_text_checked(&path, "also", &|| Ok(())).unwrap();
         assert_eq!(fs::read(&path).unwrap(), b"{\"inside\":true}\nalso\n");
+    }
+
+    fn actions_dir(temp: &TempDir) -> std::sync::Arc<CheckedAppendDirectory> {
+        let root = std::sync::Arc::new(crate::JournalRoot::open(temp.path()).unwrap());
+        crate::journal_directory::JournalNamespace::new(root)
+            .directory(Path::new("actions"), true)
+            .unwrap()
+            .unwrap()
+    }
+
+    #[test]
+    fn bound_text_preserves_a_complete_row_without_lf_and_mixes_with_plain_writes() {
+        let temp = TempDir::new();
+        let parent = actions_dir(&temp);
+        let path = temp.path().join("actions").join("log");
+        let append =
+            |row| append_text_bound_checked(&parent, "log".as_ref(), row, &|| Ok(())).unwrap();
+        append("first");
+        assert_eq!(fs::read(&path).unwrap(), b"first\n");
+        fs::write(&path, b"first\n{\"whole\":true}").unwrap();
+        append("second");
+        append_text(&path, "third").unwrap();
+        append("fourth");
+        assert_eq!(
+            fs::read(path).unwrap(),
+            b"first\n{\"whole\":true}\nsecond\nthird\nfourth\n"
+        );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn bound_text_waits_for_the_plain_writer_and_can_cancel_before_open() {
+        use std::cell::Cell;
+
+        let temp = TempDir::new();
+        let parent = actions_dir(&temp);
+        let path = temp.path().join("actions").join("log");
+        let protected = path.clone();
+        let holder = Cell::new(Some(
+            std::thread::spawn(move || crate::hold_lock(protected, append_lock_options()).unwrap())
+                .join()
+                .unwrap(),
+        ));
+        let calls = Cell::new(0);
+        let (result, opened) = run_with_bound_append_open_barrier(
+            || panic!("opened while contended"),
+            || {
+                append_text_bound_checked(&parent, "log".as_ref(), "cancelled", &|| {
+                    calls.set(calls.get() + 1);
+                    if calls.get() >= 5 {
+                        Err("cancel".into())
+                    } else {
+                        Ok(())
+                    }
+                })
+            },
+        );
+        assert!(!opened && !path.exists());
+        assert!(matches!(result, Err(AppendError::Io { source, .. })
+            if source.kind() == io::ErrorKind::Interrupted));
+        calls.set(0);
+        let witness = path.clone();
+        let (result, opened) = run_with_bound_append_open_barrier(
+            move || assert!(crate::lock_is_held(&witness).unwrap()),
+            || {
+                append_text_bound_checked(&parent, "log".as_ref(), "next", &|| {
+                    calls.set(calls.get() + 1);
+                    if calls.get() == 5 {
+                        fs::write(&path, b"prior").unwrap();
+                        drop(holder.take().unwrap());
+                    }
+                    Ok(())
+                })
+            },
+        );
+        result.unwrap();
+        assert!(opened);
+        assert!(!crate::lock_is_held(&path).unwrap());
+        assert_eq!(fs::read(path).unwrap(), b"prior\nnext\n");
+    }
+
+    #[test]
+    fn bound_text_cancellation_releases_the_lock_through_the_last_pre_write_check() {
+        let temp = TempDir::new();
+        let parent = actions_dir(&temp);
+        let path = temp.path().join("actions").join("log");
+        // Refuse each successive checkpoint until the file has been opened.
+        for refuse_at in 1.. {
+            let calls = std::cell::Cell::new(0);
+            let result = append_text_bound_checked(&parent, "log".as_ref(), "cancelled", &|| {
+                calls.set(calls.get() + 1);
+                if calls.get() == refuse_at {
+                    Err("cancel".into())
+                } else {
+                    Ok(())
+                }
+            });
+            assert!(
+                matches!(result, Err(AppendError::Io { ref source, .. })
+                if source.kind() == io::ErrorKind::Interrupted),
+                "check {refuse_at}: {result:?}"
+            );
+            assert!(!crate::lock_is_held(&path).unwrap());
+            if path.exists() {
+                assert_eq!(fs::read(path).unwrap(), b"");
+                break;
+            }
+        }
+    }
+
+    #[test]
+    fn bound_text_refuses_a_replaced_sidecar_before_adding_a_separator() {
+        let temp = TempDir::new();
+        let parent = actions_dir(&temp);
+        let path = temp.path().join("actions").join("log");
+        fs::write(&path, b"prior").unwrap();
+        let sidecar = path.with_extension("lock");
+        fs::write(&sidecar, b"").unwrap();
+        let (result, opened) = run_with_bound_append_open_barrier(
+            move || {
+                fs::rename(&sidecar, sidecar.with_extension("old")).unwrap();
+                fs::write(&sidecar, b"").unwrap();
+            },
+            || append_text_bound_checked(&parent, "log".as_ref(), "next", &|| Ok(())),
+        );
+        assert!(opened && result.is_err());
+        assert_eq!(fs::read(path).unwrap(), b"prior");
     }
 
     #[test]
