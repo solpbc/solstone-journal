@@ -91,6 +91,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the items view, a link to an item now opens it however far down the list it is. if the item is gone, the view says so. before, if it wasn't one of the newest, another item could open in its place.
 - on the imports view, if you left while a file was still being added, the message about it was empty. now it says the upload was interrupted, and to check your import history before you try again.
 - on the imports view, if you tried to choose a file for Apple Health or Strava as soon as the steps opened, nothing happened. now you can choose one right away.
+- on the imports view, files you drop while earlier ones are still uploading now wait their turn, and each file keeps its own result or error row. before, a second drop could leave out files still waiting from the first one or hide an error on the file uploading, and files dropped when the source list couldn't load disappeared without a word.
 - on the memories view, more of an entry's tabs, such as activity and topics, are now in your language. before, they were in English.
 - on the items view, if the list can't be loaded when you open the view, the words you filtered by now stay on the page, so you can change or clear them. "show details" says what went wrong, when that's known. before, only "try again" was left.
 - on the memories view on a phone, the button with the entry count now shows "all sources" in full. before, it could be cut short.

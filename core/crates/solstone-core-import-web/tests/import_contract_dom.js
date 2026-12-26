@@ -690,7 +690,7 @@ function journalAnswers(overrides) {
 
 const HOME_MARKUP = '<section id="home"><h1>home</h1><p id="home-text">home as it was</p><a id="to-import" href="/app/import/">import</a></section>';
 
-function makePage(env, address = '/app/import/', { answers, folders = false, localStore = new Map(), atMount = 'one', places = false } = {}) {
+function makePage(env, address = '/app/import/', { answers, folders = false, localStore = new Map(), atMount = 'one', places = false, holds = [] } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -962,7 +962,7 @@ function makePage(env, address = '/app/import/', { answers, folders = false, loc
       window.fire({ type: 'sol-dashboard-unlocked' });
       await settle();
     },
-    holds: [],
+    holds,
     statuses: [],
     ready: [],
     // An answer that says no, and why.
@@ -3075,7 +3075,7 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(p.qa('#importGrid [data-import-source]').length, 4);
   });
 
-  await test('two doors: universal dropzone recognition, override success/failure, .ics sync prompt, Takeout review CTA, guide handoff, stale drop cancellation, and waiting strip', async () => {
+  await test('two doors: universal dropzone recognition, override success/failure, .ics sync prompt, Takeout review CTA, guide handoff, a drop during another, and waiting strip', async () => {
     let metaFail = false;
     let listRows = [
       importRow(DONE, 'success'),
@@ -3211,7 +3211,7 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(p.byId('importDropResult').hidden, true);
     p.statuses.length = 0;
 
-    // 6. Stale drop cancellation: a second drop invalidates an in-flight first save.
+    // 6. What is dropped while a first file is being saved waits its turn, and both are shown.
     saveResponder = (_u, opts) => {
       const file = opts.body.get('file');
       return {
@@ -3225,20 +3225,31 @@ module.exports = async function importContractCases(crateDir) {
         metadata: { original_filename: file.name, source_hint: 'chatgpt' },
       };
     };
+    const savesBefore = p.calls.filter(c => c.method === 'POST' && c.url === '/app/import/api/save').length;
     p.holds.push(c => c.method === 'POST' && c.url === '/app/import/api/save');
-    input.files = [{ name: 'first-stale.zip', size: 32, type: 'application/zip' }];
+    input.files = [{ name: 'first.zip', size: 32, type: 'application/zip' }];
     p.doc.dispatch(input, { type: 'change' });
     await settle();
     const firstHeld = p.held().find(c => c.method === 'POST' && c.url === '/app/import/api/save');
     assert.ok(firstHeld, 'first drop is in flight');
     p.holds.length = 0;
-    input.files = [{ name: 'second-wins.zip', size: 32, type: 'application/zip' }];
+    input.files = [{ name: 'second.zip', size: 32, type: 'application/zip' }];
     p.doc.dispatch(input, { type: 'change' });
     await settle();
+    assert.strictEqual(
+      p.calls.filter(c => c.method === 'POST' && c.url === '/app/import/api/save').length - savesBefore,
+      1,
+      'second drop waits for first save to finish',
+    );
     firstHeld.answer(saveResponder(null, { body: firstHeld.body }), 200);
     await settle();
-    assert.ok(p.byId('importDropResult').textContent.includes('second-wins.zip'));
-    assert.ok(!p.byId('importDropResult').textContent.includes('first-stale.zip'));
+    const pairSaves = p.calls.filter(c => c.method === 'POST' && c.url === '/app/import/api/save').slice(savesBefore);
+    assert.strictEqual(pairSaves.length, 2, 'both saves went out sequentially');
+    assert.notStrictEqual(pairSaves[0].body.get('client_item_id'), pairSaves[1].body.get('client_item_id'), 'distinct item ids');
+    assert.deepStrictEqual(
+      p.qa('.import-drop-card').map((row) => ['first.zip', 'second.zip'].filter((name) => row.textContent.includes(name))),
+      [['first.zip'], ['second.zip']],
+    );
   });
 
   await test('two doors: ?source=<slug> opens guide once without loop on Back, and ?action=drop focuses drop button via ctx timer', async () => {
@@ -3995,34 +4006,47 @@ module.exports = async function importContractCases(crateDir) {
     const { randomBytes, createHash } = require('crypto');
     const j = keeping();
     const got = { uploads: [], staged: [], sent: 0, mode: 'ok' };
-    const stage = (item, bytes) => {
-      const known = got.staged.find((one) => one.bytes.equals(bytes)) || { item, bytes, id: `2026120${got.staged.length + 1}_080000` };
+    const stage = (item, bytes, filename = 'notes.md') => {
+      const known = got.staged.find((one) => one.bytes.equals(bytes)) || { item, bytes, id: `2026120${got.staged.length + 1}_080000`, sha: createHash('sha256').update(bytes).digest('hex') };
       if (!got.staged.includes(known)) got.staged.push(known);
-      j.rows.set(known.id, { status: 'pending', import_json: { client_item_id: known.item, file_path: `/journal/imports/${known.id}`, source_timestamp: known.id, original_filename: 'notes.md' } });
-      return { status: 'staged', path: `/journal/imports/${known.id}`, timestamp: known.id, source_timestamp: known.id, client_item_id: known.item };
+      j.rows.set(known.id, { status: 'pending', import_json: { client_item_id: known.item, file_path: `/journal/imports/${known.id}`, source_timestamp: known.id, original_filename: filename } });
+      return { status: 'staged', path: `/journal/imports/${known.id}`, timestamp: known.id, source_timestamp: known.id, client_item_id: known.item, metadata: { original_filename: filename } };
     };
     const at = (one) => ({ upload_id: one.id, next_offset: one.bytes.length, total_bytes: one.total, chunk_bytes: chunk });
     Object.assign(j.answers, {
       'GET /app/import/api/sources': { ...sourcesAnswer(), resumable: { threshold_bytes: 64 * 1024, chunk_bytes: chunk, max_file_bytes: 1024 ** 3 } },
       'POST /app/import/api/uploads': (_u, opts) => {
-        const { client_item_id: item, total_bytes: total } = JSON.parse(opts.body);
+        const { client_item_id: item, total_bytes: total, sha256, filename, original_filename } = JSON.parse(opts.body);
+        const name = filename || original_filename || 'notes.md';
+        if (sha256) {
+          const existing = got.staged.find((one) => one.sha === sha256);
+          if (existing) {
+            return {
+              status: 'already_staged',
+              replay: false,
+              save_response: { status: 'staged', path: `/journal/imports/${existing.id}`, timestamp: existing.id, source_timestamp: existing.id, client_item_id: existing.item, metadata: { original_filename: name } },
+            };
+          }
+        }
         let one = got.uploads.find((upload) => upload.item === item);
-        if (!one) got.uploads.push(one = { id: `up-${got.uploads.length + 1}`, item, total, bytes: Buffer.alloc(0) });
+        if (!one) got.uploads.push(one = { id: `up-${got.uploads.length + 1}`, item, total, filename: name, bytes: Buffer.alloc(0) });
         return at(one);
       },
       'POST /app/import/api/save': (_u, opts) => {
         got.sent += 1;
-        const [item, { content }] = [opts.body.get('client_item_id'), opts.body.get('file')];
+        const [item, uploaded] = [opts.body.get('client_item_id'), opts.body.get('file')];
+        const { content, name } = uploaded;
         const known = got.staged.find((one) => one.item === item);
         if (known && !known.bytes.equals(content)) return new Answered(409, { error: 'x', kind: 'client_item_conflict' });
-        const reply = stage(item, content);
+        const reply = stage(item, content, name || 'notes.md');
         return got.mode === 'reply-lost' ? LOST : reply;
       },
     });
-    for (const id of ['up-1', 'up-2', 'up-3']) {
+    for (const id of ['up-1', 'up-2', 'up-3', 'up-4', 'up-5', 'up-6']) {
       const find = () => got.uploads.find((one) => one.id === id);
       Object.assign(j.answers, {
         [`GET /app/import/api/uploads/${id}`]: () => at(find()),
+        [`DELETE /app/import/api/uploads/${id}`]: () => ({ status: 'aborted' }),
         [`PUT /app/import/api/uploads/${id}`]: (u, opts) => {
           const one = find();
           if (got.mode === 'one-piece' && one.bytes.length) return new Answered(500, { error: 'x', reason_code: 'internal_error' });
@@ -4033,7 +4057,7 @@ module.exports = async function importContractCases(crateDir) {
         [`POST /app/import/api/uploads/${id}/commit`]: (_u, opts) => {
           const one = find();
           if (JSON.parse(opts.body).sha256 !== createHash('sha256').update(one.bytes).digest('hex')) return new Answered(422, { error: 'x', reason_code: 'checksum_mismatch' });
-          return stage(one.item, one.bytes);
+          return stage(one.item, one.bytes, one.filename);
         },
       });
     }
@@ -4101,6 +4125,367 @@ module.exports = async function importContractCases(crateDir) {
     holds(other, one);
   });
 
+  await test('a drop triggered synchronously right after the previous drop loop exits starts fresh and sends its file', async () => {
+    const { p, file, drop, pass, holds } = await dropping(96 * 1024);
+    const [first, second] = [file(64, 'first.md'), file(64, 'second.md')];
+    p.holds.push((call) => call.method === 'POST' && call.url === '/app/import/api/save');
+    await drop(first);
+    const held = p.held().find((call) => call.method === 'POST' && call.url === '/app/import/api/save');
+    assert.ok(held, 'first save is in flight');
+    const statusEl = p.byId('importDropStatus');
+    const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(statusEl), 'textContent');
+    let triggered = false;
+    Object.defineProperty(statusEl, 'textContent', {
+      configurable: true,
+      get() { return proto.get.call(this); },
+      set(val) {
+        proto.set.call(this, val);
+        if (!triggered && val === '') {
+          triggered = true;
+          const input = p.byId('universalFileInput');
+          input.files = [second];
+          p.doc.dispatch(input, { type: 'change' });
+        }
+      },
+    });
+    p.holds.length = 0;
+    held.release();
+    await pass();
+    assert.strictEqual(triggered, true, 'synchronous follow-up fired as status cleared');
+    holds(first, second);
+    const rows = p.qa('.import-drop-card').map((row) => ['first.md', 'second.md'].find((name) => row.textContent.includes(name)));
+    assert.deepStrictEqual(rows, ['second.md'], 'fresh drop started its own list instead of appending into the finished loop');
+  });
+
+  await test('files dropped while others go up come after them, and none is left out', async () => {
+    const { p, got, file, drop, pass, holds } = await dropping(96 * 1024);
+    const files = ['one.md', 'two.md', 'three.md', 'four.md', 'five.md'].map((name) => file(100 * 1024, name));
+    p.holds.push(isPiece);
+    await drop(files[0], files[1]);
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), true, 'blocks while first drop uploads');
+    await drop(files[2], files[3]);
+    assert.strictEqual(got.uploads.length, 1, 'one upload goes at a time');
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), true, 'blocks stays true after second drop joins');
+    const piece = p.held().find(isPiece);
+    assert.ok(piece, 'first chunk is in flight');
+    p.holds.length = 0;
+    piece.release();
+    await pass();
+    holds(...files.slice(0, 4));
+    assert.strictEqual(got.uploads.length, 4, 'four uploads ran sequentially');
+    assert.strictEqual(new Set(got.uploads.map((u) => u.item)).size, 4, 'distinct client item ids');
+    assert.deepStrictEqual(
+      p.qa('.import-drop-card').map((row) => ['one.md', 'two.md', 'three.md', 'four.md'].find((name) => row.textContent.includes(name))),
+      ['one.md', 'two.md', 'three.md', 'four.md'],
+    );
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), false, 'blocks clears once all queued files settle');
+    await drop(files[4]);
+    await pass();
+    holds(...files);
+    assert.deepStrictEqual(
+      p.qa('.import-drop-card').map((row) => ['one.md', 'two.md', 'three.md', 'four.md', 'five.md'].find((name) => row.textContent.includes(name))),
+      ['five.md'],
+      'a drop after the previous one finished starts a fresh list',
+    );
+  });
+
+  await test('an in-flight dropped file that is refused, errors, or is already imported keeps its row when another drop arrives', async () => {
+    const smallCases = [
+      { label: 'small 400 refusal', status: 400, body: { error: 'bad archive', reason_code: 'invalid_request' }, expectErr: true, expectText: 'bad archive' },
+      { label: 'small 422 refusal', status: 422, body: { error: 'unsupported format', reason_code: 'unsupported_format' }, expectErr: true, expectText: 'unsupported format' },
+      { label: 'small 500 error', status: 500, body: { error: 'disk full', reason_code: 'internal_error' }, expectErr: true, expectText: '' },
+      { label: 'small 400 already_imported', status: 400, body: { kind: 'already_imported', reason_code: 'invalid_operation_for_state', error: 'already imported', duplicate: { import_id: DONE } }, expectErr: false, expectHref: `/app/import/${DONE}` },
+      { label: 'small 200 terminal duplicate', status: 200, body: { status: 'duplicate', recommended_action: 'do_not_start', duplicate: { import_id: DONE }, in_progress: false }, expectErr: false, expectHref: `/app/import/${DONE}` },
+    ];
+    for (const sc of smallCases) {
+      const { p, file, drop, pass, holds } = await dropping(96 * 1024);
+      const [first, second] = [file(64, 'first.md'), file(64, 'second.md')];
+      const isSaveCall = (call) => call.method === 'POST' && call.url === '/app/import/api/save';
+      p.holds.push(isSaveCall);
+      await drop(first);
+      const held = p.held().find(isSaveCall);
+      assert.ok(held, sc.label);
+      await drop(second);
+      assert.strictEqual(p.calls.filter(isSaveCall).length, 1, `${sc.label}: second waits`);
+      p.holds.length = 0;
+      held.answer(sc.body, sc.status);
+      await pass();
+      holds(second);
+      const cards = p.qa('.import-drop-card');
+      assert.strictEqual(cards.length, 2, `${sc.label}: both cards rendered`);
+      if (sc.expectErr) {
+        assert.ok(cards[0].classList.contains('import-drop-card--error'), `${sc.label}: first is error card`);
+        assert.ok(cards[0].textContent.includes('first.md') && (!sc.expectText || cards[0].textContent.includes(sc.expectText)), `${sc.label}: first shows filename and reason`);
+      } else {
+        assert.ok(cards[0].querySelector(`a[href="${sc.expectHref}"]`), `${sc.label}: first links to existing import`);
+      }
+      assert.ok(cards[1].textContent.includes('second.md') && !cards[1].classList.contains('import-drop-card--error'), `${sc.label}: second staged`);
+    }
+
+    const largeCases = [
+      { label: 'large create 422', match: isCreate, status: 422, body: { error: 'bad file', reason_code: 'unsupported_format' } },
+      { label: 'large create 500', match: isCreate, status: 500, body: { error: 'storage failed', reason_code: 'internal_error' } },
+      { label: 'large commit 422', match: isCommit, status: 422, body: { error: 'checksum bad', reason_code: 'whole_file_checksum_mismatch' } },
+      { label: 'large commit 500', match: isCommit, status: 500, body: { error: 'commit failed', reason_code: 'internal_error' } },
+    ];
+    for (const lc of largeCases) {
+      const { p, file, drop, pass, holds } = await dropping(96 * 1024);
+      const [first, second] = [file(100 * 1024, 'first-big.md'), file(64, 'second-ok.md')];
+      p.holds.push(lc.match);
+      await drop(first);
+      if (lc.match === isCommit) await pass();
+      const held = p.held().find(lc.match);
+      assert.ok(held, lc.label);
+      await drop(second);
+      p.holds.length = 0;
+      held.answer(lc.body, lc.status);
+      await pass();
+      holds(second);
+      const cards = p.qa('.import-drop-card');
+      assert.strictEqual(cards.length, 2, `${lc.label}: both cards rendered`);
+      assert.ok(cards[0].classList.contains('import-drop-card--error') && cards[0].textContent.includes('first-big.md'), `${lc.label}: first shows error card`);
+      assert.ok(cards[1].textContent.includes('second-ok.md') && !cards[1].classList.contains('import-drop-card--error'), `${lc.label}: second staged`);
+    }
+  });
+
+  await test('dropping the same file twice across overlapping drops stages it once and shows both cards', async () => {
+    // Small file: backend returns 200 status:'staged' replay pointing to the same staged import.
+    {
+      const { p, got, file, drop, pass, holds } = await dropping(96 * 1024);
+      const same = file(64, 'same.md');
+      const isSaveCall = (call) => call.method === 'POST' && call.url === '/app/import/api/save';
+      p.holds.push(isSaveCall);
+      await drop(same);
+      await drop(same);
+      assert.strictEqual(p.calls.filter(isSaveCall).length, 1);
+      p.holds.length = 0;
+      p.held().find(isSaveCall).release();
+      await pass();
+      holds(same);
+      assert.strictEqual(got.staged.length, 1, 'small double-drop staged once on disk');
+      const cards = p.qa('.import-drop-card');
+      assert.strictEqual(cards.length, 2, 'both small double-drop cards rendered');
+      assert.ok(cards.every((c) => !c.classList.contains('import-drop-card--error') && c.textContent.includes('same.md')));
+    }
+    // Large file: backend returns 200 status:'staged' on commit replay (and 200 status:'already_staged' when sha256 is supplied on create).
+    {
+      const { p, got, file, drop, pass, holds } = await dropping(96 * 1024);
+      const bigSame = file(100 * 1024, 'big-same.md');
+      p.holds.push(isPiece);
+      await drop(bigSame);
+      await drop(bigSame);
+      p.holds.length = 0;
+      p.held().find(isPiece).release();
+      await pass();
+      holds(bigSame);
+      assert.strictEqual(got.staged.length, 1, 'large double-drop staged once on disk');
+      const cards = p.qa('.import-drop-card');
+      assert.strictEqual(cards.length, 2, 'both large double-drop cards rendered');
+      assert.ok(cards.every((c) => !c.classList.contains('import-drop-card--error') && c.textContent.includes('big-same.md')));
+    }
+    // 413 fallback create with sha256: second upload hits real 200 already_staged without PUT/commit.
+    {
+      const { p, got, j, file, drop, pass, holds } = await dropping(96 * 1024);
+      const fallbackSame = file(64, 'fallback-same.md');
+      j.answers['POST /app/import/api/save'] = () => new Answered(413, { error: 'too large' });
+      p.holds.push(isPiece);
+      await drop(fallbackSame);
+      await pass();
+      const heldPiece = p.held().find(isPiece);
+      assert.ok(heldPiece, 'first 413-fallback file uploading chunks');
+      await drop(fallbackSame);
+      p.holds.length = 0;
+      heldPiece.release();
+      await pass();
+      holds(fallbackSame);
+      assert.strictEqual(got.uploads.length, 1, 'second create answered already_staged without opening a second upload');
+      const cards = p.qa('.import-drop-card');
+      assert.strictEqual(cards.length, 2, 'both already_staged cards rendered');
+      assert.ok(cards.every((c) => !c.classList.contains('import-drop-card--error') && c.textContent.includes('fallback-same.md')));
+    }
+  });
+
+  await test('cancelling one large upload in a drop lets queued files go on, including via 413 fallback and upload_aborted', async () => {
+    // 1. Transfer-strip cancel.
+    {
+      const { p, file, drop, pass, holds } = await dropping(96 * 1024);
+      const [first, second] = [file(100 * 1024, 'cancel-me.md'), file(64, 'keep-me.md')];
+      p.holds.push(isPiece);
+      await drop(first);
+      await drop(second);
+      assert.ok(p.q('[data-transfer-cancel]'), 'cancel button rendered');
+      p.holds.length = 0;
+      p.press(p.q('[data-transfer-cancel]'));
+      p.press(p.q('[data-transfer-confirm-discard]'));
+      await pass();
+      holds(second);
+      const cards = p.qa('.import-drop-card');
+      assert.strictEqual(cards.length, 1, 'zero error card for cancelled upload; only queued file rendered');
+      assert.ok(cards[0].textContent.includes('keep-me.md') && !cards[0].classList.contains('import-drop-card--error'));
+      assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), false);
+    }
+    // 2. upload_aborted SSE event.
+    {
+      const { p, got, file, drop, pass, holds } = await dropping(96 * 1024);
+      const [first, second] = [file(100 * 1024, 'aborted-sse.md'), file(64, 'after-sse.md')];
+      p.holds.push(isPiece);
+      await drop(first);
+      await drop(second);
+      const item = got.uploads[0].item;
+      const listener = p.streams.find((s) => s.kind === 'listen' && s.tract === 'importer');
+      assert.ok(listener, 'importer SSE listener active');
+      p.holds.length = 0;
+      listener.fn({ event: 'upload_aborted', client_item_id: item });
+      await pass();
+      holds(second);
+      const cards = p.qa('.import-drop-card');
+      assert.strictEqual(cards.length, 1, 'zero error card for SSE-aborted upload');
+      assert.ok(cards[0].textContent.includes('after-sse.md') && !cards[0].classList.contains('import-drop-card--error'));
+    }
+    // 3. HTTP 413 resumable fallback inside saveBrowserForm, then transfer-strip cancel.
+    {
+      const { p, j, file, drop, pass, holds } = await dropping(96 * 1024);
+      const [first, second] = [file(64, 'small-413.md'), file(64, 'after-413.md')];
+      const realSave = j.answers['POST /app/import/api/save'];
+      let firstSave = true;
+      j.answers['POST /app/import/api/save'] = (u, opts) => {
+        if (firstSave) { firstSave = false; return new Answered(413, { error: 'too large' }); }
+        return realSave(u, opts);
+      };
+      p.holds.push(isPiece);
+      await drop(first);
+      await pass();
+      assert.ok(p.held().find(isPiece), '413 fell back to resumable upload');
+      await drop(second);
+      p.holds.length = 0;
+      p.press(p.q('[data-transfer-cancel]'));
+      p.press(p.q('[data-transfer-confirm-discard]'));
+      await pass();
+      holds(second);
+      const cards = p.qa('.import-drop-card');
+      assert.strictEqual(cards.length, 1, 'zero error card after 413-fallback cancel');
+      assert.ok(cards[0].textContent.includes('after-413.md') && !cards[0].classList.contains('import-drop-card--error'));
+    }
+  });
+
+  await test('a drop stopped by SolWrites.dropAll, another journal, or view disposal never sends queued files', async () => {
+    // 1. Negative twin: savedReply result.state === 'dropped' while revision === previewRevisions.drop && !ctx.disposed.
+    {
+      const { p, got, file, drop, pass } = await dropping(96 * 1024);
+      const [first, second] = [file(64, 'dropped-first.md'), file(64, 'never-sent.md')];
+      const isSaveCall = (call) => call.method === 'POST' && call.url === '/app/import/api/save';
+      p.holds.push(isSaveCall);
+      await drop(first, second);
+      const held = p.held().find(isSaveCall);
+      assert.ok(held, 'first save in flight');
+      p.holds.length = 0;
+      p.window.SolWrites.dropAll();
+      await settle();
+      held.release();
+      await pass();
+      assert.strictEqual(p.calls.filter(isSaveCall).length, 1, 'savedReply dropped stops loop without sending queued second file');
+      assert.ok(got.staged.every((s) => !s.bytes.equals(second.content)), 'second file never staged');
+      assert.strictEqual(p.qa('.import-drop-card').length, 0);
+    }
+    // 2. Another journal / letGoOfWork during first file stops queued second file.
+    {
+      const { p, got, file, drop, pass } = await dropping(96 * 1024);
+      const [first, second] = [file(100 * 1024, 'other-first.md'), file(64, 'other-second.md')];
+      p.holds.push(isPiece);
+      await drop(first);
+      await drop(second);
+      p.whose.answers = 'two';
+      p.holds.length = 0;
+      p.held().find(isPiece).release();
+      await pass();
+      assert.strictEqual(got.staged.length, 0);
+      assert.strictEqual(p.qa('.import-drop-card').length, 0);
+    }
+    // 3. View disposal during first file stops queued second file.
+    {
+      const { p, file, drop, pass } = await dropping(96 * 1024);
+      const [first, second] = [file(64, 'disp-first.md'), file(64, 'disp-second.md')];
+      const isSaveCall = (call) => call.method === 'POST' && call.url === '/app/import/api/save';
+      p.holds.push(isSaveCall);
+      await drop(first);
+      await drop(second);
+      const held = p.held().find(isSaveCall);
+      p.holds.length = 0;
+      p.leave();
+      held.release();
+      await pass();
+      assert.strictEqual(p.calls.filter(isSaveCall).length, 1, 'disposed view never sends queued second file');
+    }
+  });
+
+  await test('opening a guide from a finished drop card lets queued small dropped files finish, while quick still cancels on hash change', async () => {
+    const { p, j, file, drop, pass, holds } = await dropping(96 * 1024);
+    const [first, second, third] = [file(64, 'one.md'), file(64, 'two.md'), file(64, 'three.md')];
+    const realSave = j.answers['POST /app/import/api/save'];
+    let count = 0;
+    j.answers['POST /app/import/api/save'] = (u, opts) => {
+      count += 1;
+      const reply = realSave(u, opts);
+      return { ...reply, detected_source: 'chatgpt', compatible_importers: ['chatgpt'], requires_review: false };
+    };
+    const isSaveCall = (call) => call.method === 'POST' && call.url === '/app/import/api/save';
+    p.holds.push((call) => isSaveCall(call) && p.calls.filter(isSaveCall).length >= 2);
+    await drop(first, second, third);
+    const heldSecond = p.held().find(isSaveCall);
+    assert.ok(heldSecond, 'second small file held in flight while first card is ready');
+    assert.ok(p.q('[data-drop-continue="0"]'), 'first finished card offers continue');
+    p.press(p.q('[data-drop-continue="0"]'));
+    await settle();
+    assert.strictEqual(p.window.location.hash, '#guide/chatgpt');
+    p.holds.length = 0;
+    heldSecond.release();
+    await pass();
+    assert.strictEqual(count, 3, 'all three small files went out across the guide hash change');
+    holds(first, second, third);
+    p.press(p.q('.import-back-link'));
+    await settle();
+    assert.deepStrictEqual(
+      p.qa('.import-drop-card').map((row) => ['one.md', 'two.md', 'three.md'].find((name) => row.textContent.includes(name))),
+      ['one.md', 'two.md', 'three.md'],
+    );
+    // Negative twin: quick form still cancels on hash change.
+    const pq = await boot(env, '/app/import/');
+    pq.holds.push(isSaveCall);
+    await validateQuick(pq, true);
+    const heldQuick = pq.held().find(isSaveCall);
+    assert.ok(heldQuick, 'quick save held');
+    pq.window.location.set('/app/import/#guide/chatgpt');
+    pq.window.fire({ type: 'hashchange' });
+    pq.holds.length = 0;
+    heldQuick.release();
+    await settle();
+    assert.notStrictEqual(pq.byId('detectModal').style.display, 'block', 'quick save still cancelled on hash change');
+  });
+
+  await testLocked('files dropped right after a lock begin once the one before it has ended, and its others are told as not sent', async () => {
+    const { p, got, file, drop, pass, holds } = await dropping(96 * 1024);
+    const files = ['one.md', 'two.md', 'three.md', 'four.md'].map((name) => file(100 * 1024, name));
+    p.holds.push(isPiece);
+    await drop(files[0], files[1]);
+    const piece = p.held().find(isPiece);
+    assert.ok(piece, 'first piece held');
+    await p.lock();
+    await p.unlock();
+    await drop(files[2]);
+    await drop(files[3]);
+    assert.strictEqual(got.uploads.length, 1, 'post-unlock drops wait until locked drop ends');
+    p.holds.length = 0;
+    piece.release();
+    await pass();
+    holds(files[2], files[3]);
+    const rows = p.qa('.import-drop-card').map((row) => [
+      ['one.md', 'two.md', 'three.md', 'four.md'].find((name) => row.textContent.includes(name)),
+      row.textContent.includes(unsettled(p, 'not_sent')),
+    ]);
+    assert.deepStrictEqual(rows, [['one.md', true], ['two.md', true], ['three.md', false], ['four.md', false]]);
+    assert.strictEqual(got.uploads.length, 3, 'locked first upload plus two post-unlock uploads');
+  });
+
   // Files dropped in one journal, while whose journal answers changes. The names
   // are the drop's own: what a journal lists is called notes.md.
   const BIG = 100 * 1024;
@@ -4122,6 +4507,513 @@ module.exports = async function importContractCases(crateDir) {
     const goOn = async () => { p.holds.length = 0; out.release(); await all.pass(); };
     return { ...all, files, out, goOn };
   }
+
+  // Opens import while its initial /app/import/api/sources read is still held.
+  async function droppedEarly({ name = 'one', ...options } = {}) {
+    const all = await dropping(96 * 1024, undefined, { ...options, holds: [isSources, ...(options.holds || [])] });
+    const { p } = all;
+    if (name === 'unmarked') Object.assign(p.whose, { answers: 'unmarked', known: 'unmarked', journal: null });
+    else Object.assign(p.whose, { answers: name, known: name, journal: name });
+    const sources = p.held().find(isSources);
+    assert.ok(sources, 'initial /app/import/api/sources read is held');
+    const sourcesCount = () => p.calls.filter(isSources).length;
+    return { ...all, sources, sourcesCount };
+  }
+
+  await test('two drops before the source list returns share that read and stage all files in order', async () => {
+    const { p, file, drop, pass, holds, sources, sourcesCount } = await droppedEarly();
+    const [first, second, third] = [file(64, 'first.md'), file(BIG, 'second.md'), file(64, 'third.md')];
+    await drop(first);
+    await drop(second, third);
+    assert.strictEqual(sourcesCount(), 1, 'both drops share the single in-flight sources read');
+    assert.strictEqual(p.writes().length, 0, 'nothing is sent before sources return');
+    p.holds.length = 0;
+    sources.release();
+    await pass();
+    assert.strictEqual(sourcesCount(), 1, 'no second sources read after release');
+    holds(first, second, third);
+    assert.deepStrictEqual(
+      p.qa('.import-drop-card').map((row) => ['first.md', 'second.md', 'third.md'].find((name) => row.textContent.includes(name))),
+      ['first.md', 'second.md', 'third.md'],
+    );
+  });
+
+  await test('a failed source list names every dropped file as not sent and recovers on a later drop', async () => {
+    const { p, got, file, drop, pass, holds, sources, sourcesCount } = await droppedEarly();
+    const [first, second, third] = [file(64, 'first.md'), file(64, 'second.md'), file(64, 'third.md')];
+    await drop(first);
+    await drop(second);
+    p.holds.length = 0;
+    sources.answer({ error: 'sources down' }, 500);
+    await pass();
+    assert.strictEqual(p.writes().length, 0, 'no write went out when sources failed');
+    assert.strictEqual(got.staged.length, 0);
+    assert.ok(
+      p.errors.some((entry) => entry.context?.context === 'import: sources for a drop'),
+      'source read failure for a drop is logged',
+    );
+    const rows = p.qa('.import-drop-card--error').map((row) => [
+      ['first.md', 'second.md'].find((name) => row.textContent.includes(name)),
+      row.textContent.includes(unsettled(p, 'not_sent')),
+    ]);
+    assert.deepStrictEqual(rows, [['first.md', true], ['second.md', true]]);
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), false, 'blocks clears after failed sources read');
+    await drop(third);
+    await pass();
+    assert.strictEqual(sourcesCount(), 2, 'subsequent drop retries loading sources');
+    holds(third);
+    assert.deepStrictEqual(
+      p.qa('.import-drop-card').map((row) => ['first.md', 'second.md', 'third.md'].find((name) => row.textContent.includes(name))),
+      ['third.md'],
+    );
+  });
+
+  for (const timing of ['before unlock', 'after unlock', 'after a post-unlock drop']) {
+    await testLocked(`a lock while the source list is in flight (${timing}) leaves pre-lock files not sent and lets later drops go`, async () => {
+      const { p, got, file, drop, pass, holds, sources, sourcesCount } = await droppedEarly();
+      const [first, second, third] = [file(64, 'first.md'), file(64, 'second.md'), file(64, 'third.md')];
+      await drop(first, second);
+      await p.lock();
+      if (timing === 'before unlock') {
+        p.holds.length = 0;
+        sources.release();
+        await settle();
+        await p.unlock();
+        await pass();
+        assert.strictEqual(p.writes().length, 0, 'pre-lock files were not sent');
+        assert.strictEqual(got.staged.length, 0);
+        assert.deepStrictEqual(
+          p.qa('.import-drop-card--error').map((row) => [
+            ['first.md', 'second.md'].find((name) => row.textContent.includes(name)),
+            row.textContent.includes(unsettled(p, 'not_sent')),
+          ]),
+          [['first.md', true], ['second.md', true]],
+        );
+        assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), false);
+        await drop(third);
+        await pass();
+        holds(third);
+        return;
+      }
+      await p.unlock();
+      if (timing === 'after unlock') {
+        p.holds.length = 0;
+        sources.release();
+        await pass();
+        assert.strictEqual(p.writes().length, 0, 'pre-lock files were not sent');
+        assert.strictEqual(got.staged.length, 0);
+        assert.deepStrictEqual(
+          p.qa('.import-drop-card--error').map((row) => [
+            ['first.md', 'second.md'].find((name) => row.textContent.includes(name)),
+            row.textContent.includes(unsettled(p, 'not_sent')),
+          ]),
+          [['first.md', true], ['second.md', true]],
+        );
+        assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), false);
+        await drop(third);
+        await pass();
+        holds(third);
+        return;
+      }
+      await drop(third);
+      assert.strictEqual(p.writes().length, 0, 'post-unlock drop waits while sources remain held');
+      assert.strictEqual(sourcesCount(), 1, 'no extra sources request before release');
+      p.holds.length = 0;
+      sources.release();
+      await pass();
+      holds(third);
+      assert.deepStrictEqual(
+        p.qa('.import-drop-card').map((row) => [
+          ['first.md', 'second.md', 'third.md'].find((name) => row.textContent.includes(name)),
+          row.textContent.includes(unsettled(p, 'not_sent')),
+        ]),
+        [['first.md', true], ['second.md', true], ['third.md', false]],
+      );
+    });
+  }
+
+  await testLocked('a second lock invalidating a queued drop with empty source cache reports not sent without another sources read', async () => {
+    const { p, got, file, drop, pass, sources, sourcesCount } = await droppedEarly();
+    const [first, second] = [file(64, 'first.md'), file(64, 'second.md')];
+    await drop(first);
+    await p.lock();
+    await p.unlock();
+    await drop(second);
+    await p.lock();
+    await p.unlock();
+    assert.strictEqual(sourcesCount(), 1, 'still one held sources read across both locks');
+    p.holds.length = 0;
+    sources.answer({ error: 'sources down' }, 500);
+    await pass();
+    assert.strictEqual(sourcesCount(), 1, 'invalidated queued drop does not trigger a second sources read');
+    assert.strictEqual(p.writes().length, 0);
+    assert.strictEqual(got.staged.length, 0);
+    assert.deepStrictEqual(
+      p.qa('.import-drop-card--error').map((row) => [
+        ['first.md', 'second.md'].find((name) => row.textContent.includes(name)),
+        row.textContent.includes(unsettled(p, 'not_sent')),
+      ]),
+      [['first.md', true], ['second.md', true]],
+    );
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), false);
+  });
+
+  await test('blocks stays on from the first drop through handoff and clears on completion, failure, or lock; view disposal cuts an in-flight sources drop', async () => {
+    const { p, file, drop, pass, holds, sources } = await droppedEarly();
+    const [first, second] = [file(64, 'first.md'), file(64, 'second.md')];
+    const isSaveCall = (call) => call.method === 'POST' && call.url === '/app/import/api/save';
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), false, 'idle before drop');
+    await drop(first);
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), true, 'blocks during held sources read');
+    await drop(second);
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), true, 'blocks after second drop joins');
+    p.holds.length = 0;
+    p.holds.push(isSaveCall);
+    sources.release();
+    await settle();
+    const firstSave = p.held().find(isSaveCall);
+    assert.ok(firstSave, 'first save held');
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), true, 'blocks while first save uploads');
+    firstSave.release();
+    await settle();
+    const secondSave = p.held().find(isSaveCall);
+    assert.ok(secondSave, 'second save held right after first finishes');
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), true, 'blocks across handoff from first to second file');
+    p.holds.length = 0;
+    secondSave.release();
+    await pass();
+    holds(first, second);
+    assert.strictEqual(Boolean(p.view.ctx.kept.blocks()), false, 'blocks clears after completion');
+
+    // View disposal during an in-flight sources read prevents subsequent writes or DOM updates.
+    const gone = await droppedEarly();
+    await gone.drop(gone.file(64, 'first.md'));
+    assert.strictEqual(Boolean(gone.p.view.ctx.kept.blocks()), true);
+    gone.p.leave();
+    await settle();
+    gone.sources.settled = false;
+    gone.sources.answer(sourcesAnswer());
+    await gone.pass();
+    assert.strictEqual(gone.p.writes().length, 0, 'disposed view sends no writes after sources resolve');
+    assert.strictEqual(gone.got.staged.length, 0);
+    assert.deepStrictEqual(shownNames(gone.p), [], 'disposed view renders no drop filenames');
+    assert.strictEqual(gone.p.byId('home-text')?.textContent, 'home as it was');
+  });
+
+  await test('a failed sources read on another, unproved, or refused journal lets go immediately without rendering filenames', async () => {
+    // Refused journal on 500.
+    {
+      const { p, got, file, drop, pass, sources } = await droppedEarly();
+      await drop(file(64, 'first.md'), file(64, 'second.md'));
+      p.whose.answers = 'refused';
+      p.holds.length = 0;
+      sources.answer({ error: 'sources down' }, 500);
+      await pass();
+      assert.strictEqual(p.writes().length, 0);
+      assert.strictEqual(got.staged.length, 0);
+      assert.deepStrictEqual([shownNames(p), p.notices.map(({ title }) => title)], [[], [unsettled(p, 'not_sent')]]);
+    }
+    // Unproved nameless journal after stream break on 500.
+    {
+      const { p, got, file, drop, pass, sources } = await droppedEarly({ name: 'unmarked' });
+      await drop(file(64, 'first.md'));
+      p.cut();
+      p.holds.length = 0;
+      sources.answer({ error: 'sources down' }, 500);
+      await pass();
+      assert.strictEqual(p.writes().length, 0);
+      assert.strictEqual(got.staged.length, 0);
+      assert.deepStrictEqual([shownNames(p), p.notices.map(({ title }) => title)], [[], [unsettled(p, 'not_sent')]]);
+    }
+    // Another journal answering on 500.
+    {
+      const { p, got, file, drop, pass, sources } = await droppedEarly();
+      await drop(file(64, 'first.md'));
+      p.whose.answers = 'two';
+      p.holds.length = 0;
+      sources.answer({ error: 'sources down' }, 500);
+      await pass();
+      assert.strictEqual(p.writes().length, 0);
+      assert.strictEqual(got.staged.length, 0);
+      assert.deepStrictEqual(shownNames(p), []);
+    }
+    // Read gate rejection on a doubtful page with empty source cache.
+    {
+      const { p, got, file, drop, pass, sources, sourcesCount } = await droppedEarly({ name: 'unmarked', places: true });
+      p.holds.length = 0;
+      sources.answer({ error: 'sources down' }, 500);
+      await pass();
+      p.cut();
+      p.whose.answers = 'two';
+      await p.window.solDashboardLock.whoAnswers();
+      assert.strictEqual(p.window.solDashboardLock.doubtful, true);
+      await drop(file(64, 'first.md'));
+      await pass();
+      assert.strictEqual(sourcesCount(), 1, 'read gate rejects before sending a second sources request');
+      assert.strictEqual(p.writes().length, 0);
+      assert.strictEqual(got.staged.length, 0);
+      assert.deepStrictEqual([shownNames(p), p.notices.map(({ title }) => title)], [[], [unsettled(p, 'not_sent')]]);
+    }
+  });
+
+  await test('access ending or view disposal while awaiting whose journal answers after a failed sources read draws nothing and arms no return listener', async () => {
+    for (const answer of ['one', null]) {
+      for (const interrupt of ['access ended', 'leave']) {
+        const { p, file, drop, pass, sources } = await droppedEarly();
+        const origOnReturn = p.view.ctx.onReturn;
+        let onReturnCalls = 0;
+        p.view.ctx.onReturn = (...args) => { onReturnCalls += 1; return origOnReturn.apply(p.view.ctx, args); };
+        let releaseWho = null;
+        const origWho = p.window.solDashboardLock.whoAnswers.bind(p.window.solDashboardLock);
+        p.window.solDashboardLock.whoAnswers = async () => {
+          const res = await origWho();
+          await new Promise((resolve) => { releaseWho = resolve; });
+          return res;
+        };
+        await drop(file(64, 'first.md'));
+        p.whose.answers = answer;
+        p.holds.length = 0;
+        sources.answer({ error: 'sources down' }, 500);
+        await settle();
+        assert.ok(releaseWho, `${interrupt}/${answer}: paused inside await whose()`);
+        if (interrupt === 'access ended') {
+          p.leftBy('access ended');
+          assert.strictEqual(p.view.ctx.disposed, false, 'access ended keeps view mounted');
+        } else {
+          p.leave();
+          assert.strictEqual(p.view.ctx.disposed, true);
+        }
+        releaseWho();
+        await pass();
+        assert.deepStrictEqual(shownNames(p), [], `${interrupt}/${answer}: no dropped filenames rendered`);
+        assert.strictEqual(onReturnCalls, 0, `${interrupt}/${answer}: no onReturn listener armed`);
+      }
+    }
+  });
+
+  await test('a drop arriving while a failed sources read awaits whose journal answers queues cleanly and stages without wiping earlier error rows', async () => {
+    const { p, file, drop, pass, holds, sources, sourcesCount } = await droppedEarly();
+    const [first, second] = [file(64, 'first.md'), file(64, 'second.md')];
+    let releaseWho = null;
+    const origWho = p.window.solDashboardLock.whoAnswers.bind(p.window.solDashboardLock);
+    p.window.solDashboardLock.whoAnswers = async () => {
+      p.window.solDashboardLock.whoAnswers = origWho;
+      const res = await origWho();
+      await new Promise((resolve) => { releaseWho = resolve; });
+      return res;
+    };
+    await drop(first);
+    p.holds.length = 0;
+    sources.answer({ error: 'transient' }, 500);
+    await settle();
+    assert.ok(releaseWho, 'first drop paused inside await whose()');
+    await drop(second);
+    assert.strictEqual(p.writes().length, 0, 'second drop waits behind first drop');
+    assert.strictEqual(sourcesCount(), 1, 'second drop has not started its own sources read yet');
+    releaseWho();
+    await pass();
+    assert.strictEqual(sourcesCount(), 2, 'second drop retries sources and succeeds');
+    holds(second);
+    assert.deepStrictEqual(
+      p.qa('.import-drop-card').map((row) => [
+        ['first.md', 'second.md'].find((name) => row.textContent.includes(name)),
+        row.textContent.includes(unsettled(p, 'not_sent')),
+      ]),
+      [['first.md', true], ['second.md', false]],
+    );
+  });
+
+  await test('a failed sources read on a lost link keeps not-sent rows when the same journal returns, and clears them when another or refused journal answers', async () => {
+    // Mount cleanly with empty catalog so view.state !== 'error' and cachedSources stays empty,
+    // exercising guardNotSent()'s own ctx.onReturn path without a failed-view remount.
+    const mountEmptySources = async () => {
+      const { randomBytes } = require('crypto');
+      const j = keeping();
+      let first = true;
+      j.answers['GET /app/import/api/sources'] = () => {
+        if (first) { first = false; return { ...sourcesAnswer(), items: [] }; }
+        return new Answered(500, { error: 'sources down' });
+      };
+      const page = await boot(env, '/app/import/', { answers: j.answer });
+      const mkFile = (size, name = 'notes.md') => {
+        const content = randomBytes(size);
+        return { name, size, type: 'text/markdown', lastModified: 1767225600000, content,
+          slice: (from = 0, to = size) => ({ size: to - from, arrayBuffer: async () => new Uint8Array(content.subarray(from, to)).buffer }) };
+      };
+      const dropOn = async (...files) => {
+        const input = page.byId('universalFileInput');
+        input.files = files;
+        page.doc.dispatch(input, { type: 'change' });
+        await settle();
+      };
+      const passOn = async () => { for (let i = 0; i < 24; i += 1) { await settle(); page.clock.advance(10000); } await settle(); };
+      return { p: page, file: mkFile, drop: dropOn, pass: passOn };
+    };
+    // Negative twin: same journal returns.
+    {
+      const { p, file, drop, pass } = await mountEmptySources();
+      p.holds.push(isSources);
+      await drop(file(64, 'first.md'));
+      await drop(file(64, 'second.md'));
+      const held = p.held().find(isSources);
+      assert.ok(held, 'drop sources read held');
+      p.whose.answers = null;
+      p.holds.length = 0;
+      held.release();
+      await pass();
+      assert.deepStrictEqual(
+        p.qa('.import-drop-card--error').map((row) => [
+          ['first.md', 'second.md'].find((name) => row.textContent.includes(name)),
+          row.textContent.includes(unsettled(p, 'not_sent')),
+        ]),
+        [['first.md', true], ['second.md', true]],
+      );
+      p.whose.answers = 'one';
+      await p.away();
+      assert.deepStrictEqual([shownNames(p), p.notices], [['first.md', 'second.md'], []], 'same journal keeps its not-sent rows');
+    }
+    // Positive twin: refused journal or another journal answers on return.
+    for (const nextAnswer of ['refused', 'two']) {
+      const { p, file, drop, pass } = await mountEmptySources();
+      p.holds.push(isSources);
+      await drop(file(64, 'first.md'));
+      await drop(file(64, 'second.md'));
+      const held = p.held().find(isSources);
+      assert.ok(held, `${nextAnswer}: drop sources read held`);
+      p.whose.answers = null;
+      p.holds.length = 0;
+      held.release();
+      await pass();
+      assert.strictEqual(p.qa('.import-drop-card--error').length, 2, `${nextAnswer}: not-sent rows shown while unread`);
+      p.whose.answers = nextAnswer;
+      await p.away();
+      assert.deepStrictEqual(shownNames(p), [], `${nextAnswer}: all filenames cleared on return`);
+      if (nextAnswer === 'refused') {
+        assert.deepStrictEqual(p.notices.map(({ title }) => title), [unsettled(p, 'not_sent')]);
+      }
+    }
+  });
+
+  await test('another journal or access ending while a held sources read resolves 200 sends no writes and leaves no filenames', async () => {
+    for (const mode of ['another', 'access ended']) {
+      const { p, got, file, drop, pass, sources } = await droppedEarly();
+      await drop(file(64, 'first.md'), file(64, 'second.md'));
+      if (mode === 'another') p.whose.answers = 'two';
+      else p.leftBy('access ended');
+      p.holds.length = 0;
+      sources.release();
+      await pass();
+      assert.strictEqual(p.writes().length, 0, `${mode}: zero writes`);
+      assert.strictEqual(got.staged.length, 0, `${mode}: zero staged`);
+      assert.deepStrictEqual(shownNames(p), [], `${mode}: zero filenames`);
+    }
+  });
+
+  await test('on a doubtful page, a drop arriving while a let-go drop unwinds does not join it, sends nothing, and emits its own notice', async () => {
+    const { p, got, file, drop, pass } = await dropping(96 * 1024, undefined, { places: true });
+    Object.assign(p.whose, { answers: 'unmarked', known: 'unmarked', journal: null });
+    p.holds.push(isCreate);
+    await drop(file(BIG, 'first.md'));
+    const heldCreate = p.held().find(isCreate);
+    assert.ok(heldCreate, 'first upload create held');
+    p.cut();
+    p.whose.answers = 'two';
+    await p.window.solDashboardLock.whoAnswers();
+    assert.strictEqual(p.window.solDashboardLock.doubtful, true);
+    const statusEl = p.byId('importDropStatus');
+    const proto = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(statusEl), 'textContent');
+    let droppedDuringUnwind = false;
+    Object.defineProperty(statusEl, 'textContent', {
+      configurable: true,
+      get() { return proto.get.call(this); },
+      set(val) {
+        proto.set.call(this, val);
+        if (!droppedDuringUnwind && val === '') {
+          droppedDuringUnwind = true;
+          const input = p.byId('universalFileInput');
+          input.files = [file(64, 'second.md')];
+          p.doc.dispatch(input, { type: 'change' });
+        }
+      },
+    });
+    p.holds.length = 0;
+    heldCreate.answer({ error: 'x' }, 403);
+    await pass();
+    assert.strictEqual(droppedDuringUnwind, true, 'second drop fired synchronously while first drop unwound');
+    assert.strictEqual(p.view.ctx.disposed, false, 'doubtful page stays mounted');
+    assert.deepStrictEqual(p.writes().filter((c) => c !== heldCreate), [], 'second drop sent zero writes');
+    assert.strictEqual(got.staged.length, 0);
+    assert.deepStrictEqual(shownNames(p), [], 'zero dropped filenames on screen');
+    assert.deepStrictEqual(
+      p.notices.map(({ title }) => title),
+      [unsettled(p, 'not_sent'), unsettled(p, 'not_sent')],
+      'second drop emits its own let-go notice',
+    );
+  });
+
+  await test('a queued drop whose revision bumped before waking exits without a sources read, filenames, or extra notice', async () => {
+    // Doubtful page: still() stays true while letGoOfWork bumps previewRevisions.drop without disposing the view.
+    {
+      const { p, got, file, drop, pass, sources, sourcesCount } = await droppedEarly({ name: 'unmarked', places: true });
+      p.cut();
+      p.whose.answers = 'two';
+      await p.window.solDashboardLock.whoAnswers();
+      assert.strictEqual(p.window.solDashboardLock.doubtful, true);
+      let releaseWho = null;
+      const origWho = p.window.solDashboardLock.whoAnswers.bind(p.window.solDashboardLock);
+      p.window.solDashboardLock.whoAnswers = async () => {
+        p.window.solDashboardLock.whoAnswers = origWho;
+        const res = await origWho();
+        await new Promise((resolve) => { releaseWho = resolve; });
+        return res;
+      };
+      await drop(file(64, 'first.md'));
+      p.holds.length = 0;
+      sources.answer({ error: 'sources down' }, 500);
+      await settle();
+      assert.ok(releaseWho, 'first drop paused inside await whose()');
+      await drop(file(64, 'second.md'));
+      releaseWho();
+      await pass();
+      assert.strictEqual(p.view.ctx.disposed, false);
+      assert.strictEqual(sourcesCount(), 1, 'no second sources read');
+      assert.strictEqual(p.writes().length, 0);
+      assert.strictEqual(got.staged.length, 0);
+      assert.deepStrictEqual(shownNames(p), []);
+      assert.strictEqual(
+        p.errors.filter((entry) => entry.context?.context === 'import: sources for a drop').length,
+        1,
+        'queued superseded drop did not invoke loadSourceGrid',
+      );
+      assert.deepStrictEqual(p.notices.map(({ title }) => title), [unsettled(p, 'not_sent')], 'only first drop emitted a notice');
+    }
+    // Access ended: forgetFiles bumps previewRevisions.drop while leaving the view mounted.
+    {
+      const { p, got, file, drop, pass, sources, sourcesCount } = await droppedEarly();
+      let releaseWho = null;
+      const origWho = p.window.solDashboardLock.whoAnswers.bind(p.window.solDashboardLock);
+      p.window.solDashboardLock.whoAnswers = async () => {
+        p.window.solDashboardLock.whoAnswers = origWho;
+        const res = await origWho();
+        await new Promise((resolve) => { releaseWho = resolve; });
+        return res;
+      };
+      await drop(file(64, 'first.md'));
+      p.holds.length = 0;
+      sources.answer({ error: 'sources down' }, 500);
+      await settle();
+      assert.ok(releaseWho, 'first drop paused inside await whose()');
+      await drop(file(64, 'second.md'));
+      p.leftBy('access ended');
+      assert.strictEqual(p.view.ctx.disposed, false);
+      releaseWho();
+      await pass();
+      assert.strictEqual(sourcesCount(), 1, 'no second sources read after access ended');
+      assert.strictEqual(p.writes().length, 0);
+      assert.strictEqual(got.staged.length, 0);
+      assert.deepStrictEqual(shownNames(p), [], 'queued drop did not render not-sent filenames after access ended');
+    }
+  });
 
   for (const size of [64, BIG]) {
     const kind = size === BIG ? 'large' : 'small';

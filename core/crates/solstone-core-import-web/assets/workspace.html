@@ -3724,6 +3724,10 @@ async function handleHostDropPick(dropToken) {
   }
 }
 
+// The drops that haven't ended, one after the other. What is dropped meanwhile joins the
+// last open one. Once a drop has closed (a lock, or a failed sources read awaiting whose
+// journal answers), a later drop queues behind it without clearing its rows.
+const drops = new Set();
 // A drop goes on until its last file has an answer.
 async function handleUniversalDropFiles(fileList) {
   workLetGo = false;
@@ -3738,130 +3742,183 @@ async function handleUniversalDropFiles(fileList) {
 async function sendDroppedFiles(fileList) {
   const files = Array.from(fileList || []).filter(Boolean);
   if (!files.length) return;
-  const still = window.solContinuity.visit();
-  let whose = window.solContinuity.thisJournal();
-  await loadSourceGrid();
-  if (ctx.disposed) return;
+  const last = [...drops].pop();
+  const before = last?.revision === previewRevisions.drop ? last : null;
+  if (before && !before.closed && before.still()) {
+    before.files.push(...files);
+    return;
+  }
+  if (!before) {
+    invalidateImportPreview('drop');
+    dropResults = [];
+    renderDropResults();
+  }
+  const drop = {
+    files,
+    closed: false,
+    revision: previewRevisions.drop,
+    still: window.solContinuity.visit(),
+    whose: window.solContinuity.thisJournal(),
+  };
+  drops.add(drop);
+  drop.ended = Promise.resolve(before?.ended).catch(() => {}).then(() => sendDrop(drop)).finally(() => {
+    drop.closed = true;
+    drops.delete(drop);
+  });
+  await drop.ended;
+}
 
-  invalidateImportPreview('drop');
-  const revision = previewRevisions.drop;
+async function sendDrop(drop) {
+  const { files, revision, still } = drop;
+  let { whose } = drop;
   const statusEl = document.getElementById('importDropStatus');
-  dropResults = [];
-  renderDropResults();
-
   const listNotSent = index => {
     const message = window.SolWrites.unsettledText('not_sent');
     files.slice(index).forEach(left => dropResults.push({ kind: 'error', filename: left.name, message }));
     renderDropResults();
   };
-  let anyReviewStaged = false;
-  for (const [index, file] of files.entries()) {
+  const guardNotSent = () => {
+    // What answers after a lost link may be another journal.
+    const stop = ctx.onReturn(async () => {
+      const answer = await whose();
+      if (answer === 'unread') return;
+      stop();
+      if (answer !== 'same' && revision === previewRevisions.drop) letGoOfWork('not_sent');
+    });
+  };
+  try {
     if (revision !== previewRevisions.drop || ctx.disposed) return;
-    // Once the PIN was needed, the rest takes another drop.
+    // Once the PIN was needed, nothing of this drop goes out.
     if (!still()) {
-      listNotSent(index);
-      break;
+      listNotSent(0);
+      return;
     }
-    if (statusEl) {
-      statusEl.textContent = window.JournalI18n.render('journal.window.import.drop.analyzing', [['filename', file.name]]);
-    }
-    // Always a new item: another file can have the same name, size and time. The
-    // journal compares contents, so the same file dropped again is staged once.
-    importDraft.dropClientItemId = crypto.randomUUID();
+    // It says which files are sent in parts.
     try {
-      let response;
-      let data;
-      if (typeof shouldUseResumableWebUpload === 'function' && shouldUseResumableWebUpload(file)) {
-        const res = await uploadBrowserFileResumable(file, {
-          clientItemIdKey: 'dropClientItemId',
-          statusId: 'importDropStatus',
-          still,
-          whose,
-          // Its upload was known after a cut, so the rest may follow it.
-          proved: afresh => { whose = afresh; },
-        });
-        response = res.response;
-        data = res.data;
-      } else {
-        const fd = new FormData();
-        fd.append('imported_via', 'browser');
-        fd.append('file', file);
-        fd.append('client_item_id', importDraft.dropClientItemId);
-        ({ response, data } = await saveBrowserForm(fd, 'drop', still, whose));
-      }
+      await loadSourceGrid();
+    } catch (err) {
+      drop.closed = true;
+      window.logError?.(err, { context: 'import: sources for a drop' });
       if (revision !== previewRevisions.drop || ctx.disposed) return;
-      if (!response.ok) {
-        if (response.status === 400 && data?.kind === 'already_imported') {
+      const answer = await whose();
+      if (revision !== previewRevisions.drop || ctx.disposed) return;
+      if (answer !== 'same' && answer !== 'unread') {
+        letGoOfWork('not_sent');
+        return;
+      }
+      listNotSent(0);
+      if (answer === 'unread') guardNotSent();
+      return;
+    }
+    let anyReviewStaged = false;
+    for (const [index, file] of files.entries()) {
+      if (revision !== previewRevisions.drop || ctx.disposed) return;
+      // Once the PIN was needed, the rest takes another drop.
+      if (!still()) {
+        listNotSent(index);
+        break;
+      }
+      if (statusEl) {
+        statusEl.textContent = window.JournalI18n.render('journal.window.import.drop.analyzing', [['filename', file.name]]);
+      }
+      // Always a new item: another file can have the same name, size and time. The
+      // journal compares contents, so the same file dropped again is staged once.
+      importDraft.dropClientItemId = crypto.randomUUID();
+      try {
+        let response;
+        let data;
+        if (typeof shouldUseResumableWebUpload === 'function' && shouldUseResumableWebUpload(file)) {
+          const res = await uploadBrowserFileResumable(file, {
+            clientItemIdKey: 'dropClientItemId',
+            statusId: 'importDropStatus',
+            still,
+            whose,
+            // Its upload was known after a cut, so the rest may follow it.
+            proved: afresh => { whose = afresh; },
+          });
+          response = res.response;
+          data = res.data;
+        } else {
+          const fd = new FormData();
+          fd.append('imported_via', 'browser');
+          fd.append('file', file);
+          fd.append('client_item_id', importDraft.dropClientItemId);
+          ({ response, data } = await saveBrowserForm(fd, 'drop', still, whose));
+        }
+        if (revision !== previewRevisions.drop || ctx.disposed) return;
+        if (!response.ok) {
+          if (response.status === 400 && data?.kind === 'already_imported') {
+            dropResults.push({
+              kind: 'duplicate',
+              filename: file.name,
+              existingId: data.duplicate?.import_id || data.import_id || null,
+              message: importErrorMessage(data, window.JournalI18n.render('journal.window.import.drop.already.imported')),
+            });
+          } else {
+            dropResults.push({
+              kind: 'error',
+              filename: file.name,
+              message: importErrorMessage(data, window.JournalI18n.render('journal.window.import.drop.error.generic')),
+            });
+          }
+          renderDropResults();
+          continue;
+        }
+        if (isTerminalDuplicate(data)) {
           dropResults.push({
             kind: 'duplicate',
             filename: file.name,
-            existingId: data.duplicate?.import_id || data.import_id || null,
-            message: importErrorMessage(data, window.JournalI18n.render('journal.window.import.drop.already.imported')),
+            existingId: data.duplicate?.import_id || null,
+            message: duplicateNoticeText(data.duplicate, Boolean(data.in_progress)),
           });
-        } else {
-          dropResults.push({
-            kind: 'error',
-            filename: file.name,
-            message: importErrorMessage(data, window.JournalI18n.render('journal.window.import.drop.error.generic')),
-          });
+          renderDropResults();
+          continue;
         }
-        renderDropResults();
-        continue;
-      }
-      if (isTerminalDuplicate(data)) {
+        const detectedSource = data.detected_source || data.metadata?.source_hint || data.source || 'text';
+        const compatibleImporters = Array.isArray(data.compatible_importers) && data.compatible_importers.length
+          ? data.compatible_importers.slice()
+          : [detectedSource];
+        const requiresReview = Boolean(data.requires_review || data.metadata?.confirmation_required);
+        if (requiresReview) anyReviewStaged = true;
         dropResults.push({
-          kind: 'duplicate',
-          filename: file.name,
-          existingId: data.duplicate?.import_id || null,
-          message: duplicateNoticeText(data.duplicate, Boolean(data.in_progress)),
+          kind: 'staged',
+          saved: data,
+          file,
+          filename: data.metadata?.original_filename || file.name,
+          detectedSource,
+          compatibleImporters,
+          requiresReview,
+          busy: false,
+          overrideError: '',
         });
         renderDropResults();
-        continue;
-      }
-      const detectedSource = data.detected_source || data.metadata?.source_hint || data.source || 'text';
-      const compatibleImporters = Array.isArray(data.compatible_importers) && data.compatible_importers.length
-        ? data.compatible_importers.slice()
-        : [detectedSource];
-      const requiresReview = Boolean(data.requires_review || data.metadata?.confirmation_required);
-      if (requiresReview) anyReviewStaged = true;
-      dropResults.push({
-        kind: 'staged',
-        saved: data,
-        file,
-        filename: data.metadata?.original_filename || file.name,
-        detectedSource,
-        compatibleImporters,
-        requiresReview,
-        busy: false,
-        overrideError: '',
-      });
-      renderDropResults();
-    } catch (err) {
-      if (err?.cancelled || revision !== previewRevisions.drop || ctx.disposed) return;
-      if (err?.unread) {
-        listNotSent(index);
-        // What answers after a lost link may be another journal.
-        const stop = ctx.onReturn(async () => {
-          const answer = await whose();
-          if (answer === 'unread') return;
-          stop();
-          if (answer !== 'same' && revision === previewRevisions.drop) letGoOfWork('not_sent');
+      } catch (err) {
+        if (err?.uploadCancelled && revision === previewRevisions.drop && !ctx.disposed) continue;
+        if (err?.cancelled || revision !== previewRevisions.drop || ctx.disposed) return;
+        if (err?.unread) {
+          listNotSent(index);
+          guardNotSent();
+          break;
+        }
+        dropResults.push({
+          kind: 'error',
+          filename: file.name,
+          message: importFailureText(err, window.JournalI18n.render('journal.window.import.drop.error.generic')),
         });
-        break;
+        renderDropResults();
       }
-      dropResults.push({
-        kind: 'error',
-        filename: file.name,
-        message: importFailureText(err, window.JournalI18n.render('journal.window.import.drop.error.generic')),
-      });
-      renderDropResults();
     }
-  }
-  if (statusEl && revision === previewRevisions.drop && !ctx.disposed) {
-    statusEl.textContent = '';
-  }
-  if (anyReviewStaged && !ctx.disposed) {
-    loadImports().catch(() => {});
+    drop.closed = true;
+    drops.delete(drop);
+    if (statusEl && revision === previewRevisions.drop && !ctx.disposed) {
+      statusEl.textContent = '';
+    }
+    if (anyReviewStaged && !ctx.disposed) {
+      loadImports().catch(() => {});
+    }
+  } finally {
+    drop.closed = true;
+    drops.delete(drop);
   }
 }
 
@@ -7947,7 +8004,7 @@ async function saveBrowserForm(form, kind, still, whose, onSaved) {
   const revision = previewRevisions[kind];
   const view = window.location?.hash;
   const checkSelection = () => {
-    if (previewRevisions[kind] !== revision || window.location?.hash !== view || ctx.disposed) throw { cancelled: true, superseded: true };
+    if (previewRevisions[kind] !== revision || (kind !== 'drop' && window.location?.hash !== view) || ctx.disposed) throw { cancelled: true, superseded: true };
   };
   const sourceHint = form.get('source_hint') || '';
   let setting = form.get('setting') || '';
@@ -8488,7 +8545,7 @@ async function uploadBrowserFileResumable(file, options) {
       transferStripItems.delete(clientItemId);
       renderTransferStrip();
       renderHandoffTray();
-      throw { cancelled: true };
+      throw { cancelled: true, ...(ctlRecord.cancelled ? { uploadCancelled: true } : {}) };
     }
     // A place can say what the file is called, and the next page here can be another journal's.
     if (err?.letGo) clearLocalResumeByClientItem(clientItemId);
