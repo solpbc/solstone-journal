@@ -1084,6 +1084,7 @@ button.map-month-row:hover { background: var(--cream); }
       const locale = window.JournalI18n && window.JournalI18n.formatLocale;
       formatted = new Date(2000, 0, 1, h, m).toLocaleString(locale, { hour: "numeric", minute: "2-digit" });
     }
+    if (window.JournalI18n?.locale === "ko") return String(formatted).replace(/^(오전|오후)\s+/, "$1\u00a0");
     return String(formatted).replace(/\s+([APap]\.?[Mm]\.?)/g, "\u00a0$1");
   }
 
@@ -1123,11 +1124,11 @@ button.map-month-row:hover { background: var(--cream); }
     return spanOf(moment(first, day, !sameZone), moment(last, day));
   }
 
-  // Both ends of a range as written, with room to wrap after the dash. Two
+  // Both ends of a range as written, with room to wrap after the separator. Two
   // bare clocks share their AM or PM; an end that carries a date or an offset
   // stays whole, and so does the other.
   function spanOf(from, to) {
-    return window.JournalFormat.clockSpan(from, to).replace("–", "–\u200b");
+    return window.JournalFormat.clockSpan(from, to).replace(/[–~]/, "$&\u200b");
   }
 
   // A device keeps its own clock. When a time was read on a clock other than

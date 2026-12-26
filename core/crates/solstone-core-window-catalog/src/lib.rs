@@ -133,11 +133,12 @@ pub fn list_and<T: AsRef<str>>(locale: &str, items: &[T]) -> String {
 
 /// The languages that write a time of day on a 24-hour clock, as browsers do,
 /// and the mark each puts between the hour and the minute.
-const TWENTY_FOUR_HOUR: [(&str, char); 8] = [
+const TWENTY_FOUR_HOUR: [(&str, char); 9] = [
     ("de", ':'),
     ("fr", ':'),
     ("id", '.'),
     ("it", ':'),
+    ("ja", ':'),
     ("my", ':'),
     ("pt-BR", ':'),
     ("th", ':'),
@@ -540,7 +541,7 @@ mod tests {
             read(ENGLISH),
             ["12:05 AM", "9:05 AM", "12:00 PM", "2:05 PM"]
         );
-        for locale in ["de", "th", "my"] {
+        for locale in ["de", "th", "my", "ja"] {
             assert_eq!(read(locale), ["0:05", "9:05", "12:00", "14:05"], "{locale}");
         }
         assert_eq!(read("id"), ["0.05", "9.05", "12.00", "14.05"]);
@@ -552,6 +553,7 @@ mod tests {
     fn stored_times_move_to_the_readers_clock_and_other_text_stays() {
         let range = "2026-03-01 02:05 PM – 12:30 AM";
         assert_eq!(stored_clocks(ENGLISH, range), range);
+        assert_eq!(stored_clocks("ja", range), "2026-03-01 14:05 – 0:30");
         assert_eq!(stored_clocks("de", range), "2026-03-01 14:05 – 0:30");
         assert_eq!(stored_clocks("id", range), "2026-03-01 14.05 – 0.30");
         assert_eq!(

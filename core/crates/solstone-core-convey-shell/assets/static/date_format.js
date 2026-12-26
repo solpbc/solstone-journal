@@ -453,6 +453,12 @@
     const first = String(start ?? '');
     const last = String(end ?? '');
     if (!first || !last || first === last) return first || last;
+    if (window.JournalI18n?.locale === 'ko') {
+      const korean = /^(오전|오후)\s+(\d{1,2}:\d{2}(?::\d{2})?)$/;
+      const from = korean.exec(first);
+      const to = korean.exec(last);
+      if (from && to) return `${first}~${from[1] === to[1] ? to[2] : last}`;
+    }
     const halfDay = /^(\d{1,2}:\d{2}(?::\d{2})?)\s([AP]M)$/i;
     const from = halfDay.exec(first);
     const to = halfDay.exec(last);

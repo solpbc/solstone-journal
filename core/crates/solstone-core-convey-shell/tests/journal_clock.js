@@ -376,6 +376,18 @@ if (!isReverse) {
   assert.equal(Format.clockSpan('7:06 AM', '7:06 AM'), '7:06 AM');
   assert.equal(Format.clockSpan('7:06 AM', ''), '7:06 AM');
   assert.equal(Format.clockSpan('', '7:11 AM'), '7:11 AM');
+  {
+    const original = ctx.window.JournalI18n;
+    ctx.window.JournalI18n = { ...original, locale: 'ko', formatLocale: 'ko' };
+    const clock = Format.segmentTimeOfDay;
+    assert.equal(Format.clockSpan(clock('140500'), clock('152000')), '오후 2:05~3:20');
+    assert.equal(Format.clockSpan('오전 9:05:01', '오전 9:05:20'), '오전 9:05:01~9:05:20');
+    assert.equal(Format.clockSpan('오전 11:58', '오후 12:03'), '오전 11:58~오후 12:03');
+    assert.equal(Format.clockSpan('오후 2:05', '오후 2:05'), '오후 2:05');
+    assert.equal(Format.clockSpan('', '오후 2:05'), '오후 2:05');
+    assert.equal(Format.clockSpan('오후 2:05', '오후 3:20 UTC+9'), '오후 2:05–오후 3:20 UTC+9');
+    ctx.window.JournalI18n = original;
+  }
 
   // The key's own wall time, rendered the way the page renders times, with
   // no zone applied to it.
