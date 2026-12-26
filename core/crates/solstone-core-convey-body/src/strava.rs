@@ -145,31 +145,34 @@ fn item(activity_id: u64, workout: &Value, day: &str, locale: &str) -> Value {
         details.push(strings(
             locale,
             "journal.window.body.strava.distance",
-            [("distance", &grouped_decimal(metres / 1000.0, 1))],
+            [("distance", &grouped_decimal(metres / 1000.0, 1, locale))],
         ));
     }
     if let Some(gain) = field("elevation_gain_m") {
         details.push(strings(
             locale,
             "journal.window.body.strava.elevation",
-            [("metres", &number(gain))],
+            [("metres", &number(gain, locale))],
         ));
     }
     match (field("heart_rate_avg_bpm"), field("heart_rate_max_bpm")) {
         (Some(avg), Some(max)) => details.push(strings(
             locale,
             "journal.window.body.strava.heart",
-            [("average", &number(avg)), ("maximum", &number(max))],
+            [
+                ("average", &number(avg, locale)),
+                ("maximum", &number(max, locale)),
+            ],
         )),
         (Some(avg), None) => details.push(strings(
             locale,
             "journal.window.body.strava.heart.average",
-            [("value", &number(avg))],
+            [("value", &number(avg, locale))],
         )),
         (None, Some(max)) => details.push(strings(
             locale,
             "journal.window.body.strava.heart.maximum",
-            [("value", &number(max))],
+            [("value", &number(max, locale))],
         )),
         (None, None) => {}
     }
@@ -177,17 +180,20 @@ fn item(activity_id: u64, workout: &Value, day: &str, locale: &str) -> Value {
         (Some(avg), Some(weighted)) => details.push(strings(
             locale,
             "journal.window.body.strava.power",
-            [("average", &number(avg)), ("weighted", &number(weighted))],
+            [
+                ("average", &number(avg, locale)),
+                ("weighted", &number(weighted, locale)),
+            ],
         )),
         (Some(avg), None) => details.push(strings(
             locale,
             "journal.window.body.strava.power.average",
-            [("value", &number(avg))],
+            [("value", &number(avg, locale))],
         )),
         (None, Some(weighted)) => details.push(strings(
             locale,
             "journal.window.body.strava.power.weighted",
-            [("value", &number(weighted))],
+            [("value", &number(weighted, locale))],
         )),
         (None, None) => {}
     }
@@ -195,7 +201,7 @@ fn item(activity_id: u64, workout: &Value, day: &str, locale: &str) -> Value {
         details.push(strings(
             locale,
             "journal.window.body.strava.energy",
-            [("value", &number(kcal))],
+            [("value", &number(kcal, locale))],
         ));
     }
     if workout.get("commute").and_then(Value::as_bool) == Some(true) {
@@ -208,7 +214,7 @@ fn item(activity_id: u64, workout: &Value, day: &str, locale: &str) -> Value {
         strings(
             locale,
             "journal.window.body.strava.distance",
-            [("distance", &grouped_decimal(m / 1000.0, 1))],
+            [("distance", &grouped_decimal(m / 1000.0, 1, locale))],
         )
     });
     // Every other column Strava exported for the workout, as Strava labelled it

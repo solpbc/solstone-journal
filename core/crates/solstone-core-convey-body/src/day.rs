@@ -11,7 +11,9 @@
 //! a night or workout that started on a hidden day is left out, and the day
 //! says which hidden day took it.
 
-use solstone_core_convey_http::window_catalog::{date_in_sentence, response_locale, strings, text};
+use solstone_core_convey_http::window_catalog::{
+    date_in_sentence, figure, response_locale, strings, text,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -176,7 +178,8 @@ fn experience_item(
     let distance = row
         .values
         .get(LINE_VALUE)
-        .and_then(|value| line_distance(value));
+        .and_then(|value| line_distance(value))
+        .map(|distance| figure(locale, &distance));
     let mut item = json!({
         "kind": kind,
         "name": title.cloned().unwrap_or_else(|| row.label.clone()),
@@ -330,7 +333,7 @@ fn source_section(
                 "name": sum.label,
                 "total": sum
                     .total
-                    .map(|total| display_value(&sum.record_type, total, sum.unit.as_deref())),
+                    .map(|total| display_value(&sum.record_type, total, sum.unit.as_deref(), locale)),
                 "count": sum.count,
                 "count_label": count_label(sum.count, "journal.window.body.count.entry", locale),
                 "by": sum.by,
@@ -434,7 +437,7 @@ pub(crate) fn build_day(root: &Path, day: &str, locale: &str) -> Result<Value, S
         "hidden_with": hidden_with,
         "has_data": has_data,
         "entry_total": entry_total,
-        "entry_total_label": grouped(entry_total),
+        "entry_total_label": grouped(entry_total, locale),
         "sources": sources,
         "strava": strava,
         "unreadable_windows": unreadable,

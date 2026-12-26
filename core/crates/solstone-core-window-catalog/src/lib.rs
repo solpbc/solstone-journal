@@ -144,6 +144,32 @@ const TWENTY_FOUR_HOUR: [(&str, char); 8] = [
     ("zh-Hans", ':'),
 ];
 
+/// The marks between thousands and before decimals, for the languages that
+/// don't write "6,412.5" as English does.
+const FIGURE_MARKS: [(&str, char, char); 5] = [
+    ("de", '.', ','),
+    ("fr", '\u{202f}', ','),
+    ("id", '.', ','),
+    ("it", '.', ','),
+    ("pt-BR", '.', ','),
+];
+
+/// A figure we wrote in English, such as "6,412.5", with the reader's own marks.
+pub fn figure(locale: &str, english: &str) -> String {
+    let Some((_, thousands, decimal)) = FIGURE_MARKS.iter().find(|(name, ..)| *name == locale)
+    else {
+        return english.to_owned();
+    };
+    english
+        .chars()
+        .map(|mark| match mark {
+            ',' => *thousands,
+            '.' => *decimal,
+            other => other,
+        })
+        .collect()
+}
+
 /// A time of day on the reader's own clock, such as "2:05 PM" or "14:05".
 pub fn clock(locale: &str, hour: i8, minute: i8) -> String {
     let minute = format!("{minute:02}");
@@ -356,6 +382,20 @@ pub fn html(locale: &str, id: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_figure_has_the_readers_own_marks() {
+        for (locale, shown) in [
+            (ENGLISH, "1,206,412.5 KB"),
+            ("de", "1.206.412,5 KB"),
+            ("es-419", "1,206,412.5 KB"),
+            ("fr", "1\u{202f}206\u{202f}412,5 KB"),
+            ("id", "1.206.412,5 KB"),
+            ("ja", "1,206,412.5 KB"),
+        ] {
+            assert_eq!(figure(locale, "1,206,412.5 KB"), shown, "{locale}");
+        }
+    }
 
     #[test]
     fn a_list_joins_every_item() {

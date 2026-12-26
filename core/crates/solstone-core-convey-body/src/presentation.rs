@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
+use solstone_core_convey_http::window_catalog::figure;
+
 const FRACTION_PERCENT_FRAGMENTS: [&str; 6] = [
     "OxygenSaturation",
     "AppleWalkingSteadiness",
@@ -83,8 +85,13 @@ pub(crate) fn display_number(record_type: &str, value: f64, unit: Option<&str>) 
     format_quantity(scaled)
 }
 
-pub(crate) fn display_value(record_type: &str, value: f64, unit: Option<&str>) -> String {
-    let number = display_number(record_type, value, unit);
+pub(crate) fn display_value(
+    record_type: &str,
+    value: f64,
+    unit: Option<&str>,
+    locale: &str,
+) -> String {
+    let number = figure(locale, &display_number(record_type, value, unit));
     match friendly_unit_label(record_type, unit).as_deref() {
         None | Some("") => number,
         Some("%") => format!("{number}%"),
@@ -124,7 +131,12 @@ mod tests {
             "98"
         );
         assert_eq!(
-            display_value("HKQuantityTypeIdentifierStepCount", 6412.0, Some("count")),
+            display_value(
+                "HKQuantityTypeIdentifierStepCount",
+                6412.0,
+                Some("count"),
+                "en-US"
+            ),
             "6,412"
         );
     }

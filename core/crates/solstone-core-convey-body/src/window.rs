@@ -472,7 +472,7 @@ fn hourly(rows: &[Found], from: &ZonedDateTime, to: &ZonedDateTime, locale: &str
             ]),
             "has_data": count > 0,
             "entry_total": count,
-            "entry_total_label": grouped(count),
+            "entry_total_label": grouped(count, locale),
             "summary": [],
         }));
         bucket_start = bucket_end;
@@ -499,7 +499,7 @@ pub(crate) fn build_window(
         "hidden": on_hidden_day,
         "has_data": entry_total > 0,
         "entry_total": entry_total,
-        "entry_total_label": grouped(entry_total),
+        "entry_total_label": grouped(entry_total, locale),
         "signals": signals(&rows, locale),
         "events": events(&rows, locale),
         "sources": sources(&rows, locale),

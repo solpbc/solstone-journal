@@ -9,7 +9,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde_json::{Map, Value, json};
-use solstone_core_convey_http::window_catalog::{strings, text};
+use solstone_core_convey_http::window_catalog::{figure, strings, text};
 use solstone_core_retention::policy::{policy_from_journal_config, policy_would_release};
 
 use crate::http::{invalid_config_value, json_response, settings_operation_failed_with_detail};
@@ -39,9 +39,9 @@ pub async fn get(locale: &'static str, journal_root: PathBuf) -> Response {
         let mut payload = config_payload(&journal_root, &config);
         payload["summary"] = json!({
             "raw_media_bytes": summary.raw_media_bytes,
-            "raw_media_human": human_gb(summary.raw_media_bytes),
+            "raw_media_human": figure(locale, &human_gb(summary.raw_media_bytes)),
             "derived_bytes": summary.derived_bytes,
-            "derived_human": human_gb(summary.derived_bytes),
+            "derived_human": figure(locale, &human_gb(summary.derived_bytes)),
             "total_segments": summary.total_segments,
             "segments_with_raw": summary.segments_with_raw,
             "segments_purged": summary.segments_purged,

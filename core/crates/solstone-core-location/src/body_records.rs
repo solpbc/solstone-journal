@@ -10,7 +10,7 @@
 //! served as it stands, and a facet change or a narrower grant can't widen what
 //! is read.
 
-use solstone_core_window_catalog::{ENGLISH, text as catalog_text};
+use solstone_core_window_catalog::{ENGLISH, figure, text as catalog_text};
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -1363,7 +1363,8 @@ fn face_line_in(face: &Face, zone: &TimeZone, day: &str, locale: &str) -> Option
                 .find_map(|(row, _)| row.values.get(LINE_VALUE).cloned())
         })
         .flatten()
-        .and_then(|value| line_distance(&value));
+        .and_then(|value| line_distance(&value))
+        .map(|distance| figure(locale, &distance));
     Some(serde_json::json!({
         "name": name,
         "start": clock_time(first.start.as_deref(), zone, day),

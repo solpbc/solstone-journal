@@ -10,7 +10,9 @@ use crate::formatting::{cardinal_quantity, render_count};
 use crate::model::{BacklogSource, BacklogValidity};
 use crate::needs_you::format_degraded_capture_line_in;
 use solstone_core_system_health::{IntegrityReceipt, IntegrityState, NotYet};
-use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, list, render, strings, text};
+use solstone_core_window_catalog::{
+    ENGLISH, Value as CatalogValue, figure, list, render, strings, text,
+};
 
 const UNAVAILABLE_HEADLINE_ID: &str = "journal.window.home.health.unavailable.headline";
 const EMPTY_REGISTRY_HEADLINE_ID: &str = "journal.window.home.status.headline.ready.empty";
@@ -201,8 +203,8 @@ pub fn integrity_slot_from_receipt(receipt: &IntegrityReceipt, locale: &str) -> 
                 locale,
                 "journal.window.home.integrity.incomplete.days",
                 &[
-                    ("checked", CatalogValue::String(&checked)),
-                    ("total", CatalogValue::String(&total)),
+                    ("checked", CatalogValue::String(&figure(locale, &checked))),
+                    ("total", CatalogValue::String(&figure(locale, &total))),
                     ("quantity", cardinal_quantity(receipt.days_total as i64)),
                 ],
             )

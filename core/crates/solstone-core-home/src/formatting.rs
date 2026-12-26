@@ -4,7 +4,7 @@
 //! Pure presentation helpers for the home surface.
 
 use serde_json::{Value, json};
-use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, render, text};
+use solstone_core_window_catalog::{ENGLISH, Value as CatalogValue, figure, render, text};
 
 pub fn format_date(day: &str) -> String {
     let Some(date) = solstone_core_time::parse_day(day) else {
@@ -106,7 +106,7 @@ pub(crate) fn render_count(locale: &str, id: &str, count: i64) -> String {
         locale,
         id,
         &[
-            ("count", CatalogValue::String(&formatted)),
+            ("count", CatalogValue::String(&figure(locale, &formatted))),
             ("quantity", cardinal_quantity(count)),
         ],
     )

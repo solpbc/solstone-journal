@@ -10,8 +10,8 @@ use solstone_core_convey_http::window_catalog::{
 
 use crate::presentation::display_number;
 
-pub(crate) fn number(value: f64) -> String {
-    display_number("", value, None)
+pub(crate) fn number(value: f64, locale: &str) -> String {
+    window_catalog::figure(locale, &display_number("", value, None))
 }
 
 pub(crate) fn clock(time: DateTime, locale: &str) -> String {
@@ -107,7 +107,7 @@ fn month_index(month: i8) -> usize {
     usize::try_from(month - 1).expect("a month is 1 to 12")
 }
 
-pub(crate) fn grouped_decimal(value: f64, places: usize) -> String {
+pub(crate) fn grouped_decimal(value: f64, places: usize, locale: &str) -> String {
     let raw = format!("{value:.places$}");
     let (whole, fraction) = raw.split_once('.').unwrap_or((&raw, ""));
     let sign = whole.strip_prefix('-').map_or("", |_| "-");
@@ -124,13 +124,16 @@ pub(crate) fn grouped_decimal(value: f64, places: usize) -> String {
         .chars()
         .rev()
         .collect::<String>();
-    format!("{sign}{grouped}.{fraction}")
+    let figure = if fraction.is_empty() {
+        format!("{sign}{grouped}")
+    } else {
+        format!("{sign}{grouped}.{fraction}")
+    };
+    window_catalog::figure(locale, &figure)
 }
 
-pub(crate) fn grouped(value: u64) -> String {
-    grouped_decimal(value as f64, 0)
-        .trim_end_matches('.')
-        .to_owned()
+pub(crate) fn grouped(value: u64, locale: &str) -> String {
+    grouped_decimal(value as f64, 0, locale)
 }
 
 pub(crate) fn cardinal_quantity(count: u64) -> CatalogValue<'static> {
@@ -145,7 +148,7 @@ pub(crate) fn count_label(count: u64, id: &str, locale: &str) -> String {
         locale,
         id,
         &[
-            ("count", CatalogValue::String(&grouped(count))),
+            ("count", CatalogValue::String(&grouped(count, locale))),
             ("quantity", cardinal_quantity(count)),
         ],
     )

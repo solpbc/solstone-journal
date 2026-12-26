@@ -82,7 +82,7 @@ pub(crate) fn progress_line(progress: &Value, running: bool, locale: &str) -> St
             },
             &[
                 ("quantity", cardinal_quantity(rows)),
-                ("entry_count", CatalogValue::String(&grouped(rows))),
+                ("entry_count", CatalogValue::String(&grouped(rows, locale))),
             ],
         ),
         _ => text(
