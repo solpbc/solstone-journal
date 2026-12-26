@@ -14,7 +14,7 @@ journal.setup.identity.ca.randomness.unavailable = システムのCSPRNGを利�
 
 journal.setup.identity.foreign = このインストールは検証できませんでした。{ $paragraph }詳細: { $error }{ $paragraph }このコンピューターのコマンドラインツールまたはバックグラウンドサポートは別の{ $platform }インストールがセットアップしたため、何も変更しませんでした。
 
-journal.setup.identity.invalid = 無効なローカルリンクの状態: { $detail }
+journal.setup.identity.invalid = ローカルリンクの状態が無効です: { $detail }
 
 journal.setup.identity.io.error = { $path }: { $error }
 
@@ -22,43 +22,43 @@ journal.setup.identity.locations = このインストールは検証できませ
 
 journal.setup.identity.lock.timeout = { $seconds }秒以内に{ $path }のロックを取得できませんでした
 
-journal.setup.identity.mark.asset.invalid = 無効なしるしの素材: { $detail }
+journal.setup.identity.mark.asset.invalid = しるしの素材が無効です: { $detail }
 
 journal.setup.identity.mark.jid.invalid = 無効なジャーナルID: { $detail }
 
 journal.setup.identity.no.candidate = 準備済みのリンクのアイデンティティ候補はありません
 
-journal.setup.identity.program.folder = 再インストールまたはアンインストールすると、このプログラムフォルダは削除されます。プログラムフォルダの外をジャーナルの保存先に選んでください。すでにこの中にジャーナルがある場合は、journalアプリを終了してください。セットアップが完了している場合は、`solstone journal service stop`を実行し、次に`solstone journal service uninstall`を実行して完了を待ってください。再インストールまたはアンインストールする前に、ジャーナルのフォルダ全体をプログラムフォルダの外へ移動し、`solstone journal setup --accept-existing-journal --journal "D:\journal"`（D:\journalは移動先のパスに置き換えます）で新しい場所を選択してください。
+journal.setup.identity.program.folder = 再インストールまたはアンインストールすると、このプログラムフォルダは削除されます。プログラムフォルダの外をジャーナルの保存先に選んでください。すでにこの中にジャーナルがある場合は、journalアプリを終了してください。セットアップが完了している場合は、`solstone journal service stop`を実行し、次に`solstone journal service uninstall`を実行して、成功するまで待ってください。再インストールまたはアンインストールする前に、ジャーナルのフォルダ全体をプログラムフォルダの外へ移動し、`solstone journal setup --accept-existing-journal --journal "D:\journal"`（D:\journalは移動先のパスに置き換えます）で新しい場所を選択してください。
 
 journal.setup.identity.recover = このインストールは検証できませんでした。{ $paragraph }詳細: { $error }{ $paragraph }復旧するには、サービスを停止してこのインストールのセットアップ生成物を削除し、`{ $setup }`をもう一度実行してください:{ $stop_service }{ $steps }{ $paragraph }ジャーナル本体には何も触れていません。これらの中に記憶は保管されていません。
 
-journal.setup.identity.spki.invalid = 無効なジャーナルのSPKI: { $detail }
+journal.setup.identity.spki.invalid = ジャーナルのSPKIが無効です: { $detail }
 
-journal.setup.identity.state.ca.bundle.is.not.a.directory = 無効なローカルリンクの状態: CAバンドルがディレクトリではありません
+journal.setup.identity.state.ca.bundle.is.not.a.directory = ローカルリンクの状態が無効です: CAバンドルがディレクトリではありません
 
-journal.setup.identity.state.candidate.ca.is.not.a.directory = 無効なローカルリンクの状態: 候補CAがディレクトリではありません
+journal.setup.identity.state.candidate.ca.is.not.a.directory = ローカルリンクの状態が無効です: 候補CAがディレクトリではありません
 
-journal.setup.identity.state.candidate.cert.pem = 無効なローカルリンクの状態: { $candidate_cert }: { $error }
+journal.setup.identity.state.candidate.cert.pem = ローカルリンクの状態が無効です: { $candidate_cert }: { $error }
 
-journal.setup.identity.state.candidate.directory = 無効なローカルリンクの状態: 候補ディレクトリ: { $error }
+journal.setup.identity.state.candidate.directory = ローカルリンクの状態が無効です: 候補ディレクトリ: { $error }
 
-journal.setup.identity.state.candidate.private.pem = 無効なローカルリンクの状態: { $candidate_key }: { $error }
+journal.setup.identity.state.candidate.private.pem = ローカルリンクの状態が無効です: { $candidate_key }: { $error }
 
-journal.setup.identity.state.cert.pem = 無効なローカルリンクの状態: { $cert_file }: { $error }
+journal.setup.identity.state.cert.pem = ローカルリンクの状態が無効です: { $cert_file }: { $error }
 
-journal.setup.identity.state.identity.directory = 無効なローカルリンクの状態: アイデンティティディレクトリ: { $error }
+journal.setup.identity.state.identity.directory = ローカルリンクの状態が無効です: アイデンティティディレクトリ: { $error }
 
-journal.setup.identity.state.private.pem = 無効なローカルリンクの状態: { $key_file }: { $error }
+journal.setup.identity.state.private.pem = ローカルリンクの状態が無効です: { $key_file }: { $error }
 
-journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = 無効なローカルリンクの状態: 状態の{ $identity_key }がCA公開キーと一致しません
+journal.setup.identity.state.state.instance.id.does.not.match.the.ca.public.key = ローカルリンクの状態が無効です: 状態の{ $identity_key }がCA公開キーと一致しません
 
-journal.setup.identity.state.state.json = 無効なローカルリンクの状態: { $state_file }: { $error }
+journal.setup.identity.state.state.json = ローカルリンクの状態が無効です: { $state_file }: { $error }
 
-journal.setup.identity.state.state.json.instance.id.is.missing = 無効なローカルリンクの状態: { $state_file }の{ $identity_key }がありません
+journal.setup.identity.state.state.json.instance.id.is.missing = ローカルリンクの状態が無効です: { $state_file }の{ $identity_key }がありません
 
-journal.setup.identity.state.state.json.locked.at.is.missing = 無効なローカルリンクの状態: { $state_file }の{ $locked_key }がありません
+journal.setup.identity.state.state.json.locked.at.is.missing = ローカルリンクの状態が無効です: { $state_file }の{ $locked_key }がありません
 
-journal.setup.identity.state.state.json.must.be.an.object = 無効なローカルリンクの状態: { $state_file }はオブジェクトである必要があります
+journal.setup.identity.state.state.json.must.be.an.object = ローカルリンクの状態が無効です: { $state_file }はオブジェクトである必要があります
 
 journal.setup.identity.uncertain = このインストールは検証できませんでした。{ $paragraph }詳細: { $error }{ $paragraph }セットアップはコマンドラインツールやバックグラウンドサポートがどのインストールに属するかを判定できませんでした。そのまま残し、サポートへの依頼にこの詳細を含めてください。
 
@@ -80,9 +80,9 @@ journal.setup.thinking.size.unknown = ダウンロードサイズは利用でき
 
 journal.window.dashboard.lock.delete = 1桁削除
 
-journal.window.dashboard.lock.demo = このダッシュボードを公開するには、PINのない別のジャーナルのコピーを準備してください。
+journal.window.dashboard.lock.demo = このダッシュボードを公開するには、PINのないジャーナルのコピーを別に準備してください。
 
-journal.window.dashboard.lock.enter = 入力
+journal.window.dashboard.lock.enter = 確定
 
 journal.window.dashboard.lock.forgot = PINを忘れましたか？
 
@@ -144,17 +144,17 @@ journal.window.map.accessible.name.zoom.out = 縮小
 
 journal.window.map.accuracy.download.button = { $size }をダウンロード
 
-journal.window.map.accuracy.download.explanation = { $slot3 }からダウンロードする{ $slot1 }{ $size }{ $slot2 }のデータです。全員に同じファイルが配信されるため、ダウンロードしても行った場所はわかりません。名前はコンピューター上で検索します。
+journal.window.map.accuracy.download.explanation = { $slot1 }{ $slot2 }{ $slot3 }からダウンロードする{ $size }のデータです。全員に同じファイルが配信されるため、ダウンロードしたことから、どこに行ったかがわかることはありません。名前はお使いのコンピューター上で調べます。
 
 journal.window.map.accuracy.download.progress = 位置の精度をダウンロードしています:{ $slot1 }{ $received }{ $slot2 }/{ $slot3 }{ $total }。ダウンロード中もジャーナルを使い続けられます。
 
 journal.window.map.accuracy.explanation.names = スマートフォンが報告した訪問には、誤差の範囲内にある場所から名前が付きます: "{ $slot1 }付近"。
 
-journal.window.map.accuracy.explanation.outlines = スマートフォンが報告した訪問には、その中にいた建物、公園、キャンパスと、誤差の範囲内にある場所から名前が付きます: "場所: { $slot1 }"、"{ $slot2 }付近"。
+journal.window.map.accuracy.explanation.outlines = スマートフォンが報告した訪問には、訪問先の建物、公園、またはキャンパスと、誤差の範囲内にある場所から名前が付きます: "場所: { $slot1 }"、"{ $slot2 }付近"。
 
 journal.window.map.accuracy.offered.names = 位置の精度を使うと、スマートフォンが報告した訪問には、誤差の範囲内にある場所から名前が付きます: "{ $slot1 }付近"。
 
-journal.window.map.accuracy.offered.outlines = 位置の精度を使うと、スマートフォンが報告した訪問には、その中にいた建物、公園、キャンパスと、誤差の範囲内にある場所から名前が付きます: "場所: { $slot1 }"、"{ $slot2 }付近"。
+journal.window.map.accuracy.offered.outlines = 位置の精度を使うと、スマートフォンが報告した訪問には、訪問先の建物、公園、またはキャンパスと、誤差の範囲内にある場所から名前が付きます: "場所: { $slot1 }"、"{ $slot2 }付近"。
 
 journal.window.map.accuracy.remove.effect = { $storage }の空き容量が増えます。場所の名前は近くの町名に戻ります。
 
@@ -166,19 +166,19 @@ journal.window.map.accuracy.update.available = 位置の精度はオンです。
 
 journal.window.map.area.label.at.place = 場所:{ $slot1 }{ $name }
 
-journal.window.map.area.label.inside = { $place }{ $slot1 }内
+journal.window.map.area.label.inside = { $slot1 }{ $place }内
 
-journal.window.map.area.label.inside.qualified = { $place }{ $slot2 }{ $qualifier }{ $slot1 }内
+journal.window.map.area.label.inside.qualified = { $slot1 }{ $place }{ $slot2 }{ $qualifier }内
 
-journal.window.map.area.label.near = { $place }{ $slot2 }{ $qualifier }{ $slot1 }付近
+journal.window.map.area.label.near = { $slot1 }{ $place }{ $slot2 }{ $qualifier }付近
 
-journal.window.map.area.label.near.place = { $name }{ $slot1 }付近
+journal.window.map.area.label.near.place = { $slot1 }{ $name }付近
 
 journal.window.map.area.label.qualified = { $region }{ $slot1 }{ $country }
 
 journal.window.map.area.no.town = 近くに名前の付いた町がない場所
 
-journal.window.map.area.size = 約{ $slot1 }{ $size }{ $slot2 }km
+journal.window.map.area.size = { $slot1 }約{ $size }{ $slot2 }km
 
 journal.window.map.attribution.base = 町のデータ: { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · 境界線: Natural Earth
 
@@ -186,13 +186,13 @@ journal.window.map.attribution.outlines = 町のデータ: { $geonames_start }Ge
 
 journal.window.map.attribution.places = 町のデータ: { $geonames_start }GeoNames{ $geonames_end } ({ $licence_start }CC BY 4.0{ $licence_end }) · 境界線: Natural Earth · 場所: { $overture_start }Overture Maps{ $overture_end }
 
-journal.window.map.button.label.clear = 消去
+journal.window.map.button.label.clear = 選択を解除
 
 journal.window.map.button.label.download.again = もう一度ダウンロード
 
 journal.window.map.button.label.fit = 全体を表示
 
-journal.window.map.button.label.remove.location.accuracy = 位置の精度を外す
+journal.window.map.button.label.remove.location.accuracy = 位置精度パックを削除
 
 journal.window.map.button.label.save = 保存
 
@@ -220,7 +220,7 @@ journal.window.map.calendar.day.name.selected = { $state ->
    *[unknown] { $date }、{ $state_label }、選択したエリアに立ち寄り先あり
 }
 
-journal.window.map.calendar.group.accessible.name = { $month }{ $slot1 }の日付。矢印キーで日付を移動できます。
+journal.window.map.calendar.group.accessible.name = { $slot1 }{ $month }の日付。矢印キーで日付を移動できます。
 
 journal.window.map.calendar.location.kept = 位置情報あり
 
@@ -260,19 +260,19 @@ journal.window.map.count.visit = { $quantity ->
    *[other] 訪問{ $count }件
 }
 
-journal.window.map.date.long = { $month }{ $slot1 }{ $day }日{ $slot2 }（{ $weekday }）
+journal.window.map.date.long = { $slot1 }{ $slot2 }{ $month }{ $day }日（{ $weekday }）
 
-journal.window.map.date.short = { $month }{ $slot1 }{ $day }日
+journal.window.map.date.short = { $slot1 }{ $month }{ $day }日
 
-journal.window.map.date.short.weekday = { $date }{ $slot1 }（{ $weekday }）
+journal.window.map.date.short.weekday = { $slot1 }{ $date }（{ $weekday }）
 
-journal.window.map.date.short.weekday.comma = { $date }{ $slot1 }（{ $weekday }）
+journal.window.map.date.short.weekday.comma = { $slot1 }{ $date }（{ $weekday }）
 
-journal.window.map.date.short.year = { $year }年{ $slot1 }{ $month }{ $slot2 }{ $day }日
+journal.window.map.date.short.year = { $slot1 }{ $slot2 }{ $year }年{ $month }{ $day }日
 
 journal.window.map.date.time = { $day }{ $slot1 }{ $clock }
 
-journal.window.map.date.time.range = { $first }{ $slot1 }～{ $slot2 }{ $last }
+journal.window.map.date.time.range = { $slot1 }{ $slot2 }{ $first }～{ $last }
 
 journal.window.map.day.location.none = { $date }の位置情報がジャーナルにありません。位置情報が一時停止またはオフになっていたか、スマートフォンがジャーナルに接続できなかった可能性があります。どちらなのかはジャーナルにはわかりません。
 
@@ -374,9 +374,9 @@ journal.window.map.device.interrupted.watch.twice = お使いのスマートウ�
 
 journal.window.map.device.phone = スマートフォン
 
-journal.window.map.device.possessive = お使いの{ $slot1 }{ $device }
+journal.window.map.device.possessive = { $slot1 }お使いの{ $device }
 
-journal.window.map.device.possessive.named = お使いの{ $slot1 }{ $device }{ $slot2 }（{ $name }）
+journal.window.map.device.possessive.named = { $slot1 }{ $slot2 }お使いの{ $device }（{ $name }）
 
 journal.window.map.device.precision.off = お使いの{ $device }でsolstoneの正確な位置情報がオフになっているため、読み取りでは建物ではなく町の名前が表示されます。
 
@@ -498,9 +498,9 @@ journal.window.map.entry.photo.within = 写真の位置は、誤差の範囲を�
 
 journal.window.map.entry.precision.approximate = おおよそ
 
-journal.window.map.entry.readings.within = ここのすべての位置の読み取りは、誤差の範囲を含めて{ $area }の中にあります。
+journal.window.map.entry.readings.within = ここにある位置の読み取りは、どれも誤差の範囲を含めて{ $area }の中にあります。
 
-journal.window.map.entry.reported.visit = { $device }{ $slot1 }が{ $slot2 }報告した訪問
+journal.window.map.entry.reported.visit = { $slot1 }{ $slot2 }{ $device }が報告した訪問
 
 journal.window.map.entry.stay.margin.inside.place = これらの位置の読み取りは、誤差を含めてすべて中心から{ $margin_meters } m以内にあり、その範囲はすべて{ $place }の中にあります。
 
@@ -509,7 +509,7 @@ journal.window.map.entry.stay.margin.near.place = { $place }は{ $distance_meter
 journal.window.map.entry.stay.margin.near.place.category = { $place }（{ $category }）は{ $distance_meters } m先にあり、これらの位置の読み取りは誤差を含めてすべて中心から{ $margin_meters } m以内にあります。
 
 journal.window.map.entry.stay.precise.reason = { $quantity ->
-   *[other] 正確な位置の読み取り{ $count }件（最初の位置から100 m以内に5分間以上とどまったもの）から、ジャーナルがこの滞在を算出しました。開始と終了の時刻は、その最初と最後です。
+   *[other] この滞在に含まれる正確な位置の読み取りは{ $count }件です。ジャーナルは、最初の位置から100 m以内に5分以上とどまった読み取りから滞在を算出し、その最初と最後の時刻を滞在の開始と終了にします。
 }
 
 journal.window.map.entry.stay.recorded.device = { $device }からの位置の読み取りをもとに、ジャーナルが算出した滞在
@@ -578,9 +578,9 @@ journal.window.map.link.label.this.month = この月
 
 journal.window.map.link.label.this.week = この週
 
-journal.window.map.list.conjunction = { $leading }{ $slot1 }と{ $slot2 }{ $last }
+journal.window.map.list.conjunction = { $slot1 }{ $slot2 }{ $leading }と{ $last }
 
-journal.window.map.month.area.around = { $name }{ $slot1 }周辺
+journal.window.map.month.area.around = { $slot1 }{ $name }周辺
 
 journal.window.map.month.area.clipped = { $month }に含まれる部分のみを集計します。
 
@@ -632,7 +632,7 @@ journal.window.map.month.area.live.days = { $quantity ->
 }
 
 journal.window.map.month.area.open.stops = { $quantity ->
-   *[other] 訪問{ $count }件で到着時刻または出発時刻が欠けているため、時間数と宿泊数には含まれません。日付としては引き続き集計されます。
+   *[other] 訪問{ $count }件は到着時刻または出発時刻が欠けているため、時間数と宿泊数には含まれません。日数には含まれます。
 }
 
 journal.window.map.month.area.size = 幅{ $size }のエリア
@@ -662,7 +662,7 @@ journal.window.map.month.areas.list.trip.shared = { $quantity ->
 }
 
 journal.window.map.month.areas.live.zoom = { $quantity ->
-   *[other] エリア{ $count }か所に拡大しました
+   *[other] エリア{ $count }か所を拡大表示しました
 }
 
 journal.window.map.month.areas.outlined = { $quantity ->
@@ -679,17 +679,17 @@ journal.window.map.month.areas.show.all = { $quantity ->
 
 journal.window.map.month.choice.trip.dates = 旅行（{ $date }）
 
-journal.window.map.month.day.location.none = 対象日:{ $slot1 }{ $date }の位置情報がジャーナルにありません。位置情報が一時停止またはオフになっていたか、スマートフォンがジャーナルに接続できなかった可能性があります。どちらなのかはジャーナルにはわかりません。
+journal.window.map.month.day.location.none = { $slot1 }{ $date }の位置情報がジャーナルにありません。位置情報が一時停止またはオフになっていたか、スマートフォンがジャーナルに接続できなかった可能性があります。どちらなのかはジャーナルにはわかりません。
 
 journal.window.map.month.day.stay.readings = { $quantity ->
-   *[other] お使いのスマートフォンの位置の読み取り{ $count }件から、ジャーナルが算出した滞在
+   *[other] ジャーナルが算出した滞在（お使いのスマートフォンの位置の読み取り{ $count }件）
 }
 
 journal.window.map.month.days.show.fewer = 表示する日数を減らす
 
-journal.window.map.month.explanation.midnight = { $month }{ $slot1 }内の時間のみを集計します。{ $previous }{ $slot2 }{ $day }日に{ $slot3 }始まった{ $slot4 }訪問は{ $slot5 }0時から集計されます。
+journal.window.map.month.explanation.midnight = { $slot1 }{ $slot2 }{ $slot3 }{ $slot4 }{ $slot5 }{ $month }に含まれる時間のみを集計します。{ $previous }{ $day }日に始まった訪問は、0時から集計されます。
 
-journal.window.map.month.heading = { $year }年{ $slot1 }{ $month }
+journal.window.map.month.heading = { $slot1 }{ $year }年{ $month }
 
 journal.window.map.month.live.areas.all = すべてのエリアを表示しています
 
@@ -749,7 +749,7 @@ journal.window.map.month.stops.glance.home.days = { $stops_quantity ->
 
 journal.window.map.month.stops.glance.trips.days = { $trip_quantity ->
    *[other] { $stops_quantity ->
-       *[other] { $days_in_month }日中{ $days_with_stops }日に立ち寄り先があります: { $home_area }周辺で{ $home_days }日、50 kmを超える場所への旅行が{ $trips }回。
+       *[other] { $days_in_month }日中{ $days_with_stops }日に立ち寄り先があります: { $home_area }周辺で{ $home_days }日、50 kmより遠い場所への旅行が{ $trips }回。
     }
 }
 
@@ -761,7 +761,7 @@ journal.window.map.month.stops.undrawn.wide = { $quantity ->
    *[other] 誤差の範囲が500 mを超えるか報告のない立ち寄り先{ $count }か所
 }
 
-journal.window.map.month.strip.faded.bar = 薄いバーは、到着時刻または出発時刻が欠けています。
+journal.window.map.month.strip.faded.bar = 端に向かって薄くなるバーは、到着時刻または出発時刻が欠けています。
 
 journal.window.map.month.strip.visits.and.stays = 塗りつぶされたバーはスマートフォンが報告した訪問、枠線のバーはジャーナルが算出した滞在です。
 
@@ -829,13 +829,13 @@ journal.window.map.response.accuracy.not.offered = このバージョンのジ�
 
 journal.window.map.response.accuracy.not.offered.detail = 提供されていません
 
-journal.window.map.response.accuracy.remove.failed = 位置の精度を外せませんでした。
+journal.window.map.response.accuracy.remove.failed = 位置精度パックを削除できませんでした。
 
 journal.window.map.response.area.unavailable = ジャーナルに付属する地名を読み取れませんでした。
 
 journal.window.map.response.day.invalid = その日は使えませんでした。
 
-journal.window.map.response.day.invalid.detail = 日が見つかりません
+journal.window.map.response.day.invalid.detail = 日付が見つかりません
 
 journal.window.map.response.edit.alias = { $slot1 }は{ $slot2 }、{ $slot3 }、または{ $slot4 }である必要があります
 
@@ -891,7 +891,7 @@ journal.window.map.time.until = { $end }まで
 
 journal.window.map.time.until.day = { $end }まで
 
-journal.window.map.visible.text.a.hidden.place.is.off.the = 非表示にした場所は地図に出ません。各日のどこにいたかについてジャーナルが作成する内容からも、検索、接続中のエージェント、アクティビティにおいて除外されます。新しい1日のまとめからも除外されます。
+journal.window.map.visible.text.a.hidden.place.is.off.the = 非表示にした場所は地図に出ません。各日にどこにいたかについてジャーナルが書く内容からも除外され、検索にも、接続中のエージェントにも、アクティビティにも出ません。これから作られる1日のまとめからも除外されます。
 
 journal.window.map.visible.text.a.night.counts = 訪問または滞在が{ $from }～{ $to }の間に2時間以上重なると、1泊として数えられます。
 
@@ -949,7 +949,7 @@ journal.window.map.visible.text.no.places.yet = まだ場所はありません�
 
 journal.window.map.visible.text.no.stops.to.draw.this.month = この月に描画できる立ち寄り先はありません。
 
-journal.window.map.visible.text.not.drawn.here = ここに未描画:
+journal.window.map.visible.text.not.drawn.here = ここに描かれていないもの:
 
 journal.window.map.visible.text.nothing.drawn.here = · ここには何も描かれていません
 
@@ -977,13 +977,13 @@ journal.window.map.visible.text.there.s.no.street.map.a = 道路地図はあり�
 
 journal.window.map.visible.text.there.s.no.street.map.the = 道路地図はありません。表示される名前はジャーナルに付属していたものかダウンロードしたものだけで、どの地図サービスにも問い合わせません。
 
-journal.window.map.visible.text.to.remove.a.visit.or.stay = 訪問または滞在を外すには、その日を開いて記憶画面で項目を削除してください。場所は、そこへの訪問または滞在がある間だけ残ります。
+journal.window.map.visible.text.to.remove.a.visit.or.stay = 訪問または滞在を削除するには、その日を開いて記憶画面で項目を削除してください。場所は、そこへの訪問または滞在がある間だけ残ります。
 
 journal.window.map.visible.text.what.you.call.a.place.a = 場所に付けた呼び方（名前、自宅、職場）は、検索やジャーナル自身の思考で使われ、ジャーナル全体の文字起こしを見られるエージェントも読めます。
 
 journal.window.map.visible.text.where = 場所
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "場所"画面は、立ち寄った日がいちばん多いエリアの周辺（そこから50 km以内のすべての立ち寄り先）から始まります。それより遠い立ち寄り先がある連続した日は、日付で名付けられた旅行になります。
+journal.window.map.visible.text.where.starts.around.the.area.with = "場所"は、立ち寄った日がいちばん多いエリアの周辺（そこから50 km以内のすべての立ち寄り先）から始まります。それより遠い立ち寄り先がある連続した日は、日付で名付けられた旅行になります。
 
 journal.window.map.visible.text.with.location.accuracy.a.visit.can = 位置の精度を使うと、スマートフォンの誤差の範囲内にある場所を"付近"として訪問に表示できます。すべての項目に、その表記になった理由が添えられます。
 
@@ -993,15 +993,15 @@ journal.window.map.visible.text.without.it.a.visit.is.named = 位置の精度が
 
 journal.window.map.visible.text.without.location.accuracy.each.reading.is = 位置の精度がない場合、各位置の読み取りにはそのエリアを最もよく表す町の名前が付きます。必ずしも実際にいた町ではないため、"付近"と表示されます。
 
-journal.window.map.visible.text.you.can.name.a.place.call = 場所に名前を付けたり、自宅や職場として指定したり、非表示にしたりできます。非表示にすると、その場所から50 m以内のすべてが地図に出なくなり、各日のどこにいたかについてジャーナルが作成する内容からも除外されます。ここの日別リストには引き続き表示されます。
+journal.window.map.visible.text.you.can.name.a.place.call = 場所に名前を付けたり、自宅や職場として指定したり、非表示にしたりできます。非表示にすると、その場所から50 m以内のすべてが地図に出なくなり、各日にどこにいたかについてジャーナルが作成する内容からも除外されます。ここの日別リストには引き続き表示されます。
 
-journal.window.map.visible.text.your.journal.couldn.t.read.the = ジャーナルはこの日のために保管された位置情報を読み取れませんでした。
+journal.window.map.visible.text.your.journal.couldn.t.read.the = ジャーナルは、保管されているこの日の位置情報を読み取れませんでした。
 
 journal.window.map.visible.text.your.journal.draws.this.from.the = ジャーナルは、スマートフォンが送信した位置の読み取りと、ジャーナルに付属していたかダウンロードした名前をもとに描画しています。どの地図サービスにも問い合わせません。
 
 journal.window.map.visible.text.your.phone.often.reports.an.arrival = スマートフォンは多くの場合、最初に到着を報告し、あとから訪問全体を報告します。これら2つの報告は1件の訪問です。
 
-journal.window.map.week.heading = { $date }{ $slot1 }の週
+journal.window.map.week.heading = { $slot1 }{ $date }の週
 
 journal.window.map.week.readings.without.stops = { $quantity ->
    *[other] 位置の読み取り{ $count }件、訪問や滞在なし
@@ -1017,7 +1017,7 @@ journal.window.map.window.explanation.a.visit.your.device.reported = お使い�
 
 journal.window.map.window.explanation.a.visit.your.phone.reported = お使いのスマートフォンが報告した訪問
 
-journal.window.map.window.explanation.approximate.location.each.reading.is.only = おおよその位置: 各位置の読み取りは数 km程度の精度であり、建物ではなく町を特定するのに十分な精度です。
+journal.window.map.window.explanation.approximate.location.each.reading.is.only = おおよその位置: 各位置の読み取りの精度は数キロメートル程度です。町の名前はわかりますが、建物まではわかりません。
 
 journal.window.map.window.explanation.choose.a.day.in.the.calendar = カレンダーで日を選んでください。
 
@@ -1053,11 +1053,11 @@ journal.window.map.window.explanation.open.it.in.transcripts.to.see = 記憶画�
 
 journal.window.map.window.explanation.the.area.with.the.most.days = いちばん日数が多いエリア
 
-journal.window.map.window.explanation.this.trip.s.busiest.area = この旅行の最多エリア
+journal.window.map.window.explanation.this.trip.s.busiest.area = この旅行でいちばん日数が多いエリア
 
 journal.window.map.window.explanation.this.version.of.your.journal.has = このバージョンのジャーナルには、位置の精度のダウンロードはありません。
 
-journal.window.map.window.explanation.tied.for.the.most.days = 最多日数で同率
+journal.window.map.window.explanation.tied.for.the.most.days = 最多日数で並んでいるエリア
 
 journal.window.map.window.explanation.where.two.reports.cover.the.same = 2つの報告が同じ時間帯をカバーしている場合、時間数では1回だけ数えます。
 
@@ -1089,7 +1089,7 @@ journal.window.oauth.closed.step.three = このタブに戻り、"コードで�
 
 journal.window.oauth.closed.step.two = エージェントを選んでペアリングコードを取得します。
 
-journal.window.oauth.code.explanation = ジャーナルのそばでコードを読み取ることで、本人であることが確認されます。パスワードもサインインも不要です。
+journal.window.oauth.code.explanation = ジャーナルの前でコードを読めることが、本人であることの証明になります。パスワードもサインインも不要です。
 
 journal.window.oauth.code.heading = ペアリングコード
 
@@ -1111,7 +1111,7 @@ journal.window.oauth.connect.with.everyday = ふだん使いのアクセス許�
 
 journal.window.oauth.connect.with.everything = すべてのアクセス許可で{ $client_name }を接続
 
-journal.window.oauth.error.agent.code = このコードは、作成元のエージェントではもう使えません。エージェント画面で新しいコードを作成し、エージェントからもう一度接続してください。
+journal.window.oauth.error.agent.code = このコードは、対象のエージェントではもう使えません。エージェント画面で新しいコードを作成し、エージェントからもう一度接続してください。
 
 journal.window.oauth.error.attempts = このリクエストでコードの入力ミスが多すぎます。エージェントからもう一度接続してください。
 
@@ -1131,7 +1131,7 @@ journal.window.oauth.error.no.code = 有効なペアリングコードがあり�
 
 journal.window.oauth.error.start = 許可のリクエストを開始できませんでした
 
-journal.window.oauth.error.unavailable = 許可機能を一時的に利用できません
+journal.window.oauth.error.unavailable = 許可機能は一時的に利用できません
 
 journal.window.oauth.facets.all.detail = ジャーナル全体（未分類の項目と、あとから追加する分野を含む）が対象です。特定の分野だけに制限するにはチェックを外してください。
 
@@ -1357,7 +1357,7 @@ journal.window.search.banner.update.failed = 検索の索引の更新を開始�
 
 journal.window.search.count.results.across.days = { $match_quantity ->
    *[other] { $day_quantity ->
-       *[other] { $day_count }日間に{ $match_count }件一致しました。
+       *[other] { $day_count }日分で{ $match_count }件一致しました。
     }
 }
 
@@ -1435,9 +1435,9 @@ journal.window.search.paging.day = この日の結果をもっと見る
 
 journal.window.search.paging.first = 最初の結果に戻る
 
-journal.window.search.paging.newer = 新しい一致日
+journal.window.search.paging.newer = これより新しい日の結果
 
-journal.window.search.paging.older = 古い一致日
+journal.window.search.paging.older = これより古い日の結果
 
 journal.window.search.query.label = 単語またはフレーズ
 
@@ -1447,9 +1447,9 @@ journal.window.search.query.submit = 検索
 
 journal.window.search.response.agent.name = エージェント名は空にできず、パスを含めることもできません
 
-journal.window.search.response.date.format = { $field }{ $slot1 }は{ $slot2 }形式である必要があります
+journal.window.search.response.date.format = { $slot1 }{ $field }は{ $slot2 }形式である必要があります
 
-journal.window.search.response.date.real = { $field }{ $slot1 }は実在する日付である必要があります
+journal.window.search.response.date.real = { $slot1 }{ $field }は実在する日付である必要があります
 
 journal.window.search.response.date.reverse = { $slot1 }は{ $slot2 }以下である必要があります
 
@@ -1465,9 +1465,9 @@ journal.window.search.response.file.not.found = そのファイルは利用で�
 
 journal.window.search.response.file.read.failed = そのファイルは読み取れませんでした。
 
-journal.window.search.response.filter.agent = 名前:{ $slot1 }{ $name }のエージェントはありません。エージェント:{ $slot2 }{ $available }
+journal.window.search.response.filter.agent = { $slot1 }{ $name }という名前のエージェントはありません。エージェント:{ $slot2 }{ $available }
 
-journal.window.search.response.filter.facet = 名前:{ $slot1 }{ $name }の分野はありません。分野:{ $slot2 }{ $available }
+journal.window.search.response.filter.facet = { $slot1 }{ $name }という名前の分野はありません。分野:{ $slot2 }{ $available }
 
 journal.window.search.response.index.read.detail = 検索の索引を読み取れませんでした。もう一度お試しください。
 
@@ -1497,7 +1497,7 @@ journal.window.search.response.read.required = { $slot1 }または{ $slot2 }が�
 
 journal.window.search.response.read.suffix = パスを読む前に検索結果の{ $slot1 }サフィックスを取り除いてください
 
-journal.window.search.response.search.failed = 現在ジャーナルを検索できませんでした。
+journal.window.search.response.search.failed = 現在、ジャーナルを検索できません。
 
 journal.window.search.response.segment.invalid = 無効な区間キー
 
@@ -1511,7 +1511,7 @@ journal.window.search.status.details = 詳細
 
 journal.window.search.status.empty.query = ジャーナルを検索する単語またはフレーズを入力してください。
 
-journal.window.search.status.entry.failed = この項目を開けませんでした。{ $slot1 }{ $detail }
+journal.window.search.status.entry.failed = { $slot1 }この項目を開けませんでした。{ $detail }
 
 journal.window.search.status.entry.failure.details = この項目を開けませんでした。{ $detail } { $diagnostic }
 
@@ -1529,7 +1529,7 @@ journal.window.search.status.failure.index.unreadable = ジャーナルを検索
 
 journal.window.search.status.failure.retry = ジャーナルを検索できませんでした。もう一度お試しください。
 
-journal.window.search.status.index.rebuilding = 検索の索引を再構築中のため、それより前の日が一時的に見つからない場合があります。
+journal.window.search.status.index.rebuilding = 検索の索引を再構築しているため、古い日が一時的に見つからない場合があります。
 
 journal.window.search.status.initial = ジャーナル全体を検索します。"完全一致フレーズ"を引用符で囲むか、上の期間で絞り込むと速く検索できます。
 
@@ -1539,15 +1539,15 @@ journal.window.search.status.narrow = 一致結果を絞り込むには単語を
 
 journal.window.search.status.none = 一致する結果はありません。単語を減らすか、期間を広げてください。
 
-journal.window.search.status.progress = まだ検索しています…{ $slot1 }{ $seconds }{ $slot2 }秒。
+journal.window.search.status.progress = { $slot1 }{ $slot2 }まだ検索しています…{ $seconds }秒経過。
 
-journal.window.search.status.progress.all.days = まだ検索しています…{ $slot1 }{ $seconds }{ $slot2 }秒。1日だけに絞ると通常はるかに速くなります。
+journal.window.search.status.progress.all.days = { $slot1 }{ $slot2 }まだ検索しています…{ $seconds }秒経過。1日だけに絞ると、通常ははるかに速くなります。
 
 journal.window.search.status.relaxed = 完全一致する結果が見つからなかったため、より広い一致結果を表示しています。
 
 journal.window.search.status.retry = 再試行
 
-journal.window.search.status.search.failed.other = ジャーナルを検索できませんでした。{ $slot1 }{ $detail }
+journal.window.search.status.search.failed.other = { $slot1 }ジャーナルを検索できませんでした。{ $detail }
 
 journal.window.search.transactions.only = 取引のみ
 
@@ -1623,13 +1623,13 @@ journal.window.transcripts.analysis.state.purged = 元のファイルを利用�
 
 journal.window.transcripts.analyzing.label.label.analyzing = 分析しています…
 
-journal.window.transcripts.audio.warning.capture = この区間の音声は不完全な可能性があります。{ $slot1 }{ $stage }:{ $slot2 }{ $domain }{ $slot3 }({ $code })
+journal.window.transcripts.audio.warning.capture = { $slot1 }{ $slot3 }この区間の音声は不完全な可能性があります。{ $stage }:{ $slot2 }{ $domain }（{ $code }）
 
 journal.window.transcripts.audio.warning.history = 以前の音声コピーの試行で問題が発生しました。最新のコピーは完了しています。
 
 journal.window.transcripts.audio.warning.incomplete = この区間の音声は不完全な可能性があります。
 
-journal.window.transcripts.audio.warning.remix = この区間の音声は不完全な可能性があります。{ $slot1 }{ $stage }:{ $slot2 }{ $state }
+journal.window.transcripts.audio.warning.remix = { $slot1 }この区間の音声は不完全な可能性があります。{ $stage }:{ $slot2 }{ $state }
 
 journal.window.transcripts.awaiting.thinking.label.label.awaiting.thinking = 思考待ち
 
@@ -1835,7 +1835,7 @@ journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.an
 
 journal.window.transcripts.consent.stretch.copy.madebody.activities.summaries.and.entities.made.from.variant2 = そこから作られたアクティビティ、要約、エンティティ（消去されず、言及が残っている場合があります）
 
-journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = この内容から作られたアクティビティは今すぐ参照を外し、その日と週のまとめの文章は検索から外れます。その後、選択した思考を使って残っているものから作り直されます。検出されたエンティティも参照を外し、この内容から得られた声のサンプルは登録済みの声から外れます。
+journal.window.transcripts.consent.stretch.copy.madechanges.activities.made.from.it.drop.it = この内容から作られたアクティビティからは今すぐ参照が外れ、その日と週のまとめの文章は検索から外れます。その後、ジャーナルが、選択した思考を使って、残っているものからまとめの文章を書き直します。検出されたエンティティからも参照が外れ、この内容から得られた声のサンプルは知っている声から外れます。
 
 journal.window.transcripts.consent.stretch.copy.memories.memories.your.agents.saved.about.that = その時期についてエージェントが保存した記憶
 
@@ -1843,9 +1843,9 @@ journal.window.transcripts.consent.stretch.copy.other.other.things.in.your.journ
 
 journal.window.transcripts.consent.stretch.copy.processing.anything.your.journal.is.still.working = ジャーナルがまだ処理中のもの
 
-journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now = すべて今すぐジャーナルの外に出ます。復元できません。
+journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now = すべて今すぐジャーナルからなくなり、復元できません。
 
-journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now.variant2 = すべて今すぐジャーナルの外に出て、1つの項目としてゴミ箱で待機したあとに消去されます。それまでは復元できます。
+journal.window.transcripts.consent.stretch.copy.reach.it.all.leaves.your.journal.now.variant2 = すべて今すぐジャーナルから1つの項目としてゴミ箱へ移動し、その後消去されます。それまでは復元できます。
 
 journal.window.transcripts.consent.stretch.copy.screen.screen = 画面
 
@@ -1855,7 +1855,7 @@ journal.window.transcripts.consent.stretch.copy.title.delete.a.stretch.of.time =
 
 journal.window.transcripts.consent.stretch.copy.title.erase.this.stretch.of.time.now = この時間帯を今すぐ消去しますか？
 
-journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = この範囲で完全には覆われていない日の1日分のからだのデータ（睡眠スコアやレディネススコアなど）
+journal.window.transcripts.consent.stretch.copy.whole.day.whole.day.body.data.like.a = この時間帯が丸1日には及ばない日の、1日単位のからだのデータ（睡眠スコアやレディネススコアなど）
 
 journal.window.transcripts.consent.stretch.erase.range = ジャーナル内の{ $start_time }～{ $end_time }のすべてを消去します。
 
@@ -1869,23 +1869,23 @@ journal.window.transcripts.consent.trash.copy.audio.audio = 音声
 
 journal.window.transcripts.consent.trash.copy.conversation.conversation = 会話
 
-journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = これがそのインポートの最後の区間である場合、インポート自体、残していたファイル、およびゴミ箱内のその区間のすべてが一緒に消去されます。
+journal.window.transcripts.consent.trash.copy.erase.if.it.s.the.last.segment = これがそのインポートの最後の区間である場合、インポート自体、残していたファイル、ゴミ箱にあるそのインポートの区間も、すべて一緒に消去されます。
 
-journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = これらにあるインポートの最後の区間が含まれる場合、そのインポート自体、残していたファイル、およびゴミ箱内のその区間のすべてが一緒に消去されます。
+journal.window.transcripts.consent.trash.copy.erase.if.these.include.the.last.segments = これらにあるインポートの最後の区間が含まれる場合、そのインポート自体、残していたファイル、ゴミ箱にあるそのインポートの区間も、すべて一緒に消去されます。
 
-journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = 検出されたエンティティも参照を外し、これらの区間から得られた声のサンプルは登録済みの声から外れます。手入れしているエンティティは消去されず、それらについてジャーナルが作成した内容に言及が残っている場合があります。
+journal.window.transcripts.consent.trash.copy.erasefound.detected.entities.drop.them.too.and = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは知っている声から外れます。手入れ中のエンティティは消去されず、ジャーナルがエンティティについて書いた内容に言及が残る場合があります。
 
 journal.window.transcripts.consent.trash.copy.eraselead.this.erases.each.segment.s.own = 各区間の次のものを消去します:
 
 journal.window.transcripts.consent.trash.copy.erasenow.erase.now = 今すぐ消去
 
-journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = 今すぐジャーナルの外に出ます。復元できません。
+journal.window.transcripts.consent.trash.copy.erasereach.they.leave.your.journal.now.and = 今すぐジャーナルからなくなり、復元できません。
 
-journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = これらから作られたアクティビティは今すぐ参照を外し、それらの日と週のまとめの文章は検索から外れます。その後、選択した思考を使って残っているものから作り直されます。
+journal.window.transcripts.consent.trash.copy.erasestays.activities.made.from.them.drop.them = これらの区間から作られたアクティビティからは今すぐ参照が外れ、それぞれの日と週のまとめの文章は検索から外れます。その後、ジャーナルが、選択した思考を使って、残っているものからまとめの文章を書き直します。
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = 検出されたエンティティも参照を外し、この区間から得られた声のサンプルは登録済みの声から外れます。手入れしているエンティティは残り、それらについてジャーナルが作成した内容に言及が残っている場合があります。
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは知っている声から外れます。手入れ中のエンティティは残り、ジャーナルがエンティティについて書いた内容に言及が残る場合があります。
 
-journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = 検出されたエンティティも参照を外し、この区間から得られた声のサンプルは登録済みの声から外れます。手入れしているエンティティは消去されず、それらについてジャーナルが作成した内容に言及が残っている場合があります。
+journal.window.transcripts.consent.trash.copy.found.detected.entities.drop.it.too.and.variant2 = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは知っている声から外れます。手入れ中のエンティティは消去されず、ジャーナルがエンティティについて書いた内容に言及が残る場合があります。
 
 journal.window.transcripts.consent.trash.copy.imported.content = インポートした内容
 
@@ -1895,9 +1895,9 @@ journal.window.transcripts.consent.trash.copy.lead.this.moves.the.segment.s.own 
 
 journal.window.transcripts.consent.trash.copy.location.location = 位置情報
 
-journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = ほかの区間が引き続き元ファイルを使っているため、このインポートが残していたファイルはジャーナルに残ります。外すにはインポートを削除してください。
+journal.window.transcripts.consent.trash.copy.many.the.files.its.import.kept.stay = ほかの区間が引き続き元ファイルを使っているため、このインポートが残していたファイルはジャーナルに残ります。ファイルを削除するには、インポートを削除してください。
 
-journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = ゴミ箱にある、それらのインポートのほかの1個の区間も消去されます。
+journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = ゴミ箱にある、それらのインポートのほかの区間1個も消去されます。
 
 journal.window.transcripts.consent.trash.copy.messages.message = メッセージ
 
@@ -1907,13 +1907,13 @@ journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = �
 
 journal.window.transcripts.consent.trash.copy.move.if.these.include.the.last.segments = これらにあるインポートの最後の区間が含まれる場合、そのインポートと残していたファイルも一緒にゴミ箱へ移動します。
 
-journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = 検出されたエンティティも参照を外し、これらの区間から得られた声のサンプルは登録済みの声から外れます。手入れしているエンティティは残り、それらについてジャーナルが作成した内容に言及が残っている場合があります。
+journal.window.transcripts.consent.trash.copy.movefound.detected.entities.drop.them.too.and = 検出されたエンティティからも参照が外れ、そこからの声のサンプルは知っている声から外れます。手入れ中のエンティティは残り、ジャーナルがエンティティについて書いた内容に言及が残る場合があります。
 
 journal.window.transcripts.consent.trash.copy.movelead.this.moves.each.segment.s.own = 各区間の次のものを移動します:
 
-journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = 今すぐジャーナルの外に出てゴミ箱で待機したあとに消去されます。それまではそれぞれ復元できます。
+journal.window.transcripts.consent.trash.copy.movereach.they.leave.your.journal.now.and = 今すぐジャーナルからゴミ箱へ移動し、その後消去されます。それまではそれぞれ復元できます。
 
-journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = これらから作られたアクティビティは今すぐ参照を外し、それらの日と週のまとめの文章は検索から外れます。その後、選択した思考を使って残っているものから作り直されます。
+journal.window.transcripts.consent.trash.copy.movestays.activities.made.from.them.drop.them = これらの区間から作られたアクティビティからは今すぐ参照が外れ、それぞれの日と週のまとめの文章は検索から外れます。その後、ジャーナルが、選択した思考を使って、残っているものからまとめの文章を書き直します。
 
 journal.window.transcripts.consent.trash.copy.movetotrash.move.to.trash = ゴミ箱へ移動
 
@@ -1925,9 +1925,9 @@ journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from = �
 
 journal.window.transcripts.consent.trash.copy.one.it.s.the.last.segment.from.variant2 = これがそのインポートの最後の区間であるため、残していたファイルとインポート履歴の行も一緒にゴミ箱へ移動します。
 
-journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = ほかの区間が引き続き元ファイルを使っているため、1件のインポートが残していたファイルはジャーナルに残ります。外すには、インポート画面でそのインポートを削除してください。
+journal.window.transcripts.consent.trash.copy.one.the.file.import.kept.stays.in = ほかの区間が引き続き元ファイルを使っているため、1件のインポートが残していたファイルはジャーナルに残ります。ファイルを削除するには、インポート画面でそのインポートを削除してください。
 
-journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = ほかの区間が引き続き元ファイルを使っているため、元のファイルはジャーナルに残ります。外すには、インポートを削除してください。
+journal.window.transcripts.consent.trash.copy.one.the.file.it.came.from.stays = ほかの区間が引き続き元ファイルを使っているため、元のファイルはジャーナルに残ります。ファイルを削除するには、インポートを削除してください。
 
 journal.window.transcripts.consent.trash.copy.one.the.import.s.other.segment.in = ゴミ箱にあるそのインポートのほかの区間も一緒に消去されます。
 
@@ -1939,21 +1939,21 @@ journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.
 
 journal.window.transcripts.consent.trash.copy.onenone.this.includes.the.last.of.the.variant2 = これには1件のインポートの最後の区間が含まれるため、インポート履歴の行もゴミ箱へ移動します。
 
-journal.window.transcripts.consent.trash.copy.oneone.other.segment.from.that.import.in = ゴミ箱にあるそのインポートのほかの1個の区間も消去されます。
+journal.window.transcripts.consent.trash.copy.oneone.other.segment.from.that.import.in = ゴミ箱にあるそのインポートのほかの区間1個も消去されます。
 
 journal.window.transcripts.consent.trash.copy.openimport.open.the.import = インポートを開く
 
 journal.window.transcripts.consent.trash.copy.photo.photo = 写真
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = 今すぐジャーナルの外に出ます。復元できません。
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and = 今すぐジャーナルからなくなり、復元できません。
 
-journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = 今すぐジャーナルの外に出てゴミ箱で待機したあとに消去されます。それまでは復元できます。
+journal.window.transcripts.consent.trash.copy.reach.it.leaves.your.journal.now.and.variant2 = 今すぐジャーナルからゴミ箱へ移動し、その後消去されます。それまでは復元できます。
 
 journal.window.transcripts.consent.trash.copy.screen.screen.frames = 画面の画像
 
 journal.window.transcripts.consent.trash.copy.screenshot.screenshot = スクリーンショット
 
-journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = この区間から作られたアクティビティは今すぐ参照を外し、その日と週のまとめの文章は検索から外れます。その後、選択した思考を使って残っているものから作り直されます。
+journal.window.transcripts.consent.trash.copy.stays.activities.made.from.it.drop.it = この区間から作られたアクティビティからは今すぐ参照が外れ、その日と週のまとめの文章は検索から外れます。その後、ジャーナルが、選択した思考を使って、残っているものからまとめの文章を書き直します。
 
 journal.window.transcripts.consent.trash.copy.title.delete.segment = 区間を削除しますか？
 
@@ -1961,7 +1961,7 @@ journal.window.transcripts.consent.trash.copy.title.erase.this.segment.now = こ
 
 journal.window.transcripts.consent.trash.copy.transcript.transcript = 文字起こし
 
-journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = ほかの区間が引き続き元ファイルを使っているため、このインポートが残していたファイルはジャーナルに残ります。外すにはインポートを削除してください。
+journal.window.transcripts.consent.trash.copy.unknown.any.file.its.import.kept.stays = ほかの区間が引き続き元ファイルを使っているため、このインポートが残していたファイルはジャーナルに残ります。ファイルを削除するには、インポートを削除してください。
 
 journal.window.transcripts.consent.trash.copy.unknown.it.s.the.last.segment.from = これがそのインポートの最後の区間であるため、残していたファイルとインポート履歴の行も一緒に消去されます。
 
@@ -1991,7 +1991,7 @@ journal.window.transcripts.consent.trash.import.set.pending.count = { $waiting_s
    *[other] ゴミ箱にあるそのインポートのほかの区間{ $waiting_segments }個も消去されます。
 }
 
-journal.window.transcripts.consent.trash.import.stay.named = ほかの区間が引き続き元ファイルを使っているため、元のファイル{ $import_name }はジャーナルに残ります。外すにはインポートを削除してください。
+journal.window.transcripts.consent.trash.import.stay.named = ほかの区間が引き続き元ファイルを使っているため、元のファイル{ $import_name }はジャーナルに残ります。ファイルを削除するには、インポートを削除してください。
 
 journal.window.transcripts.consent.trash.imports.set.erase.count = { $imports_quantity ->
    *[other] これには{ $imports }件のインポートの最後の区間が含まれるため、残していたファイルとインポート履歴の行も消去されます。
@@ -2014,14 +2014,14 @@ journal.window.transcripts.consent.trash.imports.set.pending.count = { $waiting_
 }
 
 journal.window.transcripts.consent.trash.imports.stay.count = { $imports_quantity ->
-   *[other] ほかの区間が引き続き元ファイルを使っているため、{ $imports }件のインポートが残していたファイルはジャーナルに残ります。外すには、インポート画面で該当するインポートを削除してください。
+   *[other] ほかの区間が引き続き元ファイルを使っているため、{ $imports }件のインポートが残していたファイルはジャーナルに残ります。ファイルを削除するには、インポート画面で該当するインポートを削除してください。
 }
 
-journal.window.transcripts.consent.trash.imports.stay.named = ほかの区間が引き続き元ファイルを使っているため、{ $import_name }はジャーナルに残ります。外すには、インポート画面で該当するインポートを削除してください。
+journal.window.transcripts.consent.trash.imports.stay.named = ほかの区間が引き続き元ファイルを使っているため、{ $import_name }はジャーナルに残ります。ファイルを削除するには、インポート画面で該当するインポートを削除してください。
 
 journal.window.transcripts.consent.trash.media.size = 現在の元メディアのサイズ: { $media_size }
 
-journal.window.transcripts.consent.trash.photo.library.stays = 写真ライブラリ側は何も変更されません。削除した写真は次回の同期でも戻りません。
+journal.window.transcripts.consent.trash.photo.library.stays = 写真ライブラリ側は何も変更されません。削除した写真は、今後の同期でも戻りません。
 
 journal.window.transcripts.consent.trash.selection.erase.title = { $segments_quantity ->
    *[other] 区間{ $segments }個を今すぐ消去しますか？
@@ -2101,7 +2101,7 @@ journal.window.transcripts.damaged.set.aside.confirm.title = { $damaged_quantity
 
 journal.window.transcripts.damaged.set.aside.failed = 別に取り分けられませんでした。もう一度お試しください。
 
-journal.window.transcripts.date.last.weekday = 先週の{ $slot1 }{ $weekday }
+journal.window.transcripts.date.last.weekday = { $slot1 }先週の{ $weekday }
 
 journal.window.transcripts.date.narrow.friday = 金
 
@@ -2181,7 +2181,7 @@ journal.window.transcripts.folder.rail.label = フォルダ
 
 journal.window.transcripts.folder.revision = リビジョン
 
-journal.window.transcripts.folder.summary.all.content = ファイル{ $count }個 · 内容あり（すべて）
+journal.window.transcripts.folder.summary.all.content = ファイル{ $count }個 · すべて内容あり
 
 journal.window.transcripts.folder.summary.all.details = ファイル{ $count }個 · 詳細のみ
 
@@ -2195,7 +2195,7 @@ journal.window.transcripts.folder.verb.added = 追加
 
 journal.window.transcripts.folder.verb.edited = 編集
 
-journal.window.transcripts.folder.verb.removed = 外す
+journal.window.transcripts.folder.verb.removed = 削除
 
 journal.window.transcripts.folder.verb.renamed = 名前変更
 
@@ -2205,19 +2205,19 @@ journal.window.transcripts.glow.audio.clip.at = 音声クリップ · { $time }
 
 journal.window.transcripts.glow.audio.expired = 元の音声は利用できません
 
-journal.window.transcripts.glow.delete.erase.learning.note.both = このglowを消去すると、声と顔についてジャーナルに教えた内容も削除されます。
+journal.window.transcripts.glow.delete.erase.learning.note.both = このglowを消去すると、このglowがジャーナルに教えた声と顔についての内容も削除されます。
 
-journal.window.transcripts.glow.delete.erase.learning.note.face = このglowを消去すると、顔についてジャーナルに教えた内容も削除されます。
+journal.window.transcripts.glow.delete.erase.learning.note.face = このglowを消去すると、このglowがジャーナルに教えた顔についての内容も削除されます。
 
-journal.window.transcripts.glow.delete.erase.learning.note.voice = このglowを消去すると、声についてジャーナルに教えた内容も削除されます。
+journal.window.transcripts.glow.delete.erase.learning.note.voice = このglowを消去すると、このglowがジャーナルに教えた声についての内容も削除されます。
 
 journal.window.transcripts.glow.delete.erase.title = このglowを今すぐ消去
 
-journal.window.transcripts.glow.delete.learning.note.both = このglowをゴミ箱へ移動すると、声と顔についてジャーナルに教えた内容も外れます。復元するとすべて元に戻ります。
+journal.window.transcripts.glow.delete.learning.note.both = このglowをゴミ箱へ移動すると、このglowがジャーナルに教えた声と顔についての内容も外れます。復元するとすべて元に戻ります。
 
-journal.window.transcripts.glow.delete.learning.note.face = このglowをゴミ箱へ移動すると、顔についてジャーナルに教えた内容も外れます。復元するとすべて元に戻ります。
+journal.window.transcripts.glow.delete.learning.note.face = このglowをゴミ箱へ移動すると、このglowがジャーナルに教えた顔についての内容も外れます。復元するとすべて元に戻ります。
 
-journal.window.transcripts.glow.delete.learning.note.voice = このglowをゴミ箱へ移動すると、声についてジャーナルに教えた内容も外れます。復元するとすべて元に戻ります。
+journal.window.transcripts.glow.delete.learning.note.voice = このglowをゴミ箱へ移動すると、このglowがジャーナルに教えた声についての内容も外れます。復元するとすべて元に戻ります。
 
 journal.window.transcripts.glow.delete.part.frames = カメラ画像
 
@@ -2227,7 +2227,7 @@ journal.window.transcripts.glow.delete.part.typed = 入力した言葉
 
 journal.window.transcripts.glow.delete.title = glowを削除
 
-journal.window.transcripts.glow.frame.empty = この画像に説明された詳細はありません
+journal.window.transcripts.glow.frame.empty = この画像について説明された内容はありません
 
 journal.window.transcripts.glow.frame.failed = このカメラ画像を説明できませんでした
 
@@ -2323,7 +2323,7 @@ journal.window.transcripts.media.frame.count = { $frames_quantity ->
 
 journal.window.transcripts.media.frames.decoding = { $decoded_quantity ->
    *[other] { $total_quantity ->
-       *[other] キーフレームをデコードしています: { $decoded }/{ $total } ({ $percent }%)…
+       *[other] キーフレームをデコードしています: { $decoded }/{ $total }（{ $percent }%）…
     }
 }
 
@@ -2345,15 +2345,15 @@ journal.window.transcripts.media.removal.missing.unrecorded.audio = この区間
 
 journal.window.transcripts.media.removal.missing.unrecorded.screen = この区間の元の画面メディアは見つからず、削除の記録もありません。
 
-journal.window.transcripts.media.removal.offload = バックアップにコピーされたあと、{ $slot1 }{ $what }{ $slot2 }を削除しました
+journal.window.transcripts.media.removal.offload = { $slot1 }{ $slot2 }バックアップにコピーされたあと、自分で{ $what }を削除しました
 
-journal.window.transcripts.media.removal.owner = { $slot1 }{ $what }を削除しました
+journal.window.transcripts.media.removal.owner = { $slot1 }自分で{ $what }を削除しました
 
-journal.window.transcripts.media.removal.owner.voice = 言葉を保存したあと、ジャーナルが{ $slot1 }{ $what }{ $slot2 }を削除しました
+journal.window.transcripts.media.removal.owner.voice = { $slot1 }{ $slot2 }言葉を保存したあと、ジャーナルが{ $what }を削除しました
 
-journal.window.transcripts.media.removal.policy = 保持設定が対象に指定したあと、{ $slot1 }{ $what }{ $slot2 }を削除しました
+journal.window.transcripts.media.removal.policy = { $slot1 }{ $slot2 }保持設定の対象になったあと、自分で{ $what }を削除しました
 
-journal.window.transcripts.media.removal.unavailable = { $what }{ $slot1 }はジャーナルにありません
+journal.window.transcripts.media.removal.unavailable = { $slot1 }{ $what }はもうジャーナルにありません
 
 journal.window.transcripts.media.screen.activity = 画面のアクティビティ
 
@@ -2397,12 +2397,12 @@ journal.window.transcripts.message.to.cc = 宛先: { $recipients } · CC: { $cc 
 
 journal.window.transcripts.message.to.everyone = 全員宛て
 
-journal.window.transcripts.message.to.only = { $recipient }のみ宛て
+journal.window.transcripts.message.to.only = 宛先: { $recipient }のみ
 
-journal.window.transcripts.message.truncated = このメッセージの残りは残っていません。
+journal.window.transcripts.message.truncated = このメッセージの続きは残されませんでした。
 
 journal.window.transcripts.message.truncated.chars = { $chars_quantity ->
-   *[other] このメッセージの残りは残っていません（{ $chars }文字カット）。
+   *[other] このメッセージの続きは残されませんでした（{ $chars }文字カット）。
 }
 
 journal.window.transcripts.message.unknown = 不明
@@ -2513,7 +2513,7 @@ journal.window.transcripts.photo.copy.viewerlabel.photo.viewer = 写真ビュー
 
 journal.window.transcripts.raw.json.summary = 生の{ $json_label }、{ $summary }
 
-journal.window.transcripts.response.detail.day.not.found = 日が見つかりません
+journal.window.transcripts.response.detail.day.not.found = 日付が見つかりません
 
 journal.window.transcripts.response.detail.day.stream.and.segment.name.one = day、stream、segmentで1つの区間を指定します
 
@@ -2569,9 +2569,9 @@ journal.window.transcripts.response.detail.workout.not.found = ワークアウ�
 
 journal.window.transcripts.response.error.analysis.couldn.t.run.because.the = 元のメディアがもう利用できないため、分析を実行できませんでした。
 
-journal.window.transcripts.response.error.choose.days.or.less = 31日以下を選んでください。
+journal.window.transcripts.response.error.choose.days.or.less = 31日以内の期間を選んでください。
 
-journal.window.transcripts.response.error.nothing.from.that.time.could.go = その時間帯にゴミ箱へ移動できるものはありませんでした。
+journal.window.transcripts.response.error.nothing.from.that.time.could.go = その時間帯のもので、ゴミ箱へ移動できるものはありませんでした。
 
 journal.window.transcripts.response.error.one.of.those.values.couldn.t = その値の1つは使えませんでした。
 
@@ -2607,13 +2607,13 @@ journal.window.transcripts.response.error.who.said.that.line.couldn.t = 誰の�
 
 journal.window.transcripts.response.error.your.journal.couldn.t.finish.that = ジャーナルはその削除を完了できませんでした。再読み込みして確認してください。
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that = ジャーナルはゴミ箱へ移動できなかったため、何も削除されていません。
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that = ゴミ箱へ移動できなかったため、何も削除されていません。
 
-journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = ジャーナルはゴミ箱へ移動できませんでした。
+journal.window.transcripts.response.error.your.journal.couldn.t.move.that.variant2 = ゴミ箱へ移動できませんでした。
 
 journal.window.transcripts.response.error.your.journal.couldn.t.read.what = ジャーナルはその削除で何が対象になるか読み取れませんでした。
 
-journal.window.transcripts.response.set.member.failed = ジャーナルはゴミ箱へ移動できませんでした。
+journal.window.transcripts.response.set.member.failed = ゴミ箱へ移動できませんでした。
 
 journal.window.transcripts.response.set.member.held = { $reason }。
 
@@ -2691,7 +2691,7 @@ journal.window.transcripts.signals.row.speaker = スピーカー
 
 journal.window.transcripts.signals.row.unique.events = 重複なしのイベント
 
-journal.window.transcripts.signals.row.updates = アップデート
+journal.window.transcripts.signals.row.updates = 更新回数
 
 journal.window.transcripts.signals.row.video.recording = 動画収録
 
@@ -2791,7 +2791,7 @@ journal.window.transcripts.social.target.unavailable = 参照先の投稿はジ�
 
 journal.window.transcripts.social.thread.heading = スレッド（ジャーナル内に投稿{ $count }件）
 
-journal.window.transcripts.social.trash.note = Blueskyやアカウント側は何も変更されません。外した項目は、消去したあとでも次回の同期で戻りません。
+journal.window.transcripts.social.trash.note = Blueskyやアカウント側は何も変更されません。削除した項目は、消去したあとも、今後の同期で戻ることはありません。
 
 journal.window.transcripts.social.unliked.upstream = あとからBlueskyでいいねが取り消されましたが、ジャーナルはこの項目を残しています。
 
@@ -2833,11 +2833,11 @@ journal.window.transcripts.speaker.copy.line.changed = この行は表示され�
 
 journal.window.transcripts.speaker.copy.line.only = この行だけ
 
-journal.window.transcripts.speaker.copy.line.only.body = この回答は声全体ではなく、この行だけのものです。ジャーナルに声を教えたり、登録済みの声を整理したりするには、{ $slot1 }に移動してください。
+journal.window.transcripts.speaker.copy.line.only.body = この回答は声全体ではなく、この行だけのものです。ジャーナルに声を教えたり、知っている声を整理したりするには、{ $slot1 }ページに移動してください。
 
 journal.window.transcripts.speaker.copy.line.only.link = 話者
 
-journal.window.transcripts.speaker.copy.line.owner = どの人が自分なのかをジャーナルがまだ知らないため、行に自分の印を付けられません。
+journal.window.transcripts.speaker.copy.line.owner = ジャーナルはどの人が自分なのかをまだ知らないため、発言を自分のものとして扱えません。
 
 journal.window.transcripts.speaker.copy.line.person = その人は選べません。ほかの人か、知らない人を選んでください。
 
@@ -2883,7 +2883,7 @@ journal.window.transcripts.speaker.copy.someone.else = この声を教える…
 
 journal.window.transcripts.speaker.copy.unknown.chip = 不明な声
 
-journal.window.transcripts.speaker.copy.voice.assistive = この番号が出る場所は、どこも同じ名前のない声です
+journal.window.transcripts.speaker.copy.voice.assistive = この番号が出てくるところは、すべて同じ声です（名前は未設定）
 
 journal.window.transcripts.speaker.copy.voice.chip = 声{ $slot1 }
 
@@ -2897,20 +2897,20 @@ journal.window.transcripts.speaker.copy.voice.scope = この声が出てくる�
 
 journal.window.transcripts.speaker.copy.voice.scope.note = 元に戻せません
 
-journal.window.transcripts.speaker.line.only.help = この回答は声全体ではなく、この行だけのものです。ジャーナルに声を教えたり、登録済みの声を整理したりするには、{ $link_start }話者{ $link_end }に移動してください。
+journal.window.transcripts.speaker.line.only.help = この回答は声全体ではなく、この行だけのものです。ジャーナルに声を教えたり、知っている声を整理したりするには、{ $link_start }話者{ $link_end }ページに移動してください。
 
 journal.window.transcripts.speaker.named.sentences = { $sentences_quantity ->
    *[other] 発言{ $sentences }件にこの名前が表示されるようになりました
 }
 
-journal.window.transcripts.speaker.offer.action.counted = { $count }行すべてを"{ $person_name }"と名付ける
+journal.window.transcripts.speaker.offer.action.counted = { $count }行すべてに"{ $person_name }"の名前を付ける
 
-journal.window.transcripts.speaker.offer.action.one = "{ $person_name }"と名付ける
+journal.window.transcripts.speaker.offer.action.one = "{ $person_name }"の名前を付ける
 
-journal.window.transcripts.speaker.offer.action.uncounted = 一致する行を"{ $person_name }"と名付ける
+journal.window.transcripts.speaker.offer.action.uncounted = 一致する行に"{ $person_name }"の名前を付ける
 
 journal.window.transcripts.speaker.offer.body.many.lines = { $recordings_quantity ->
-   *[other] { $recordings_count }件の録音ファイルで、名前のないほかの{ $lines_count }行がこの声に似ています。すべてに名前を付けると元に戻せず、今後の録音ファイル向けにこの声が保存されます。
+   *[other] { $recordings_count }個の録音ファイルで、名前のないほかの{ $lines_count }行がこの声に似ています。すべてに名前を付けると元に戻せず、今後の録音ファイル向けにこの声が保存されます。
 }
 
 journal.window.transcripts.speaker.offer.body.one.line = 名前のないほかの1行がこの声に似ています。名前を付けると元に戻せず、今後の録音ファイル向けにこの声が保存されます。
@@ -2919,14 +2919,14 @@ journal.window.transcripts.speaker.offer.body.uncounted = ジャーナル内の�
 
 journal.window.transcripts.speaker.offer.dismiss = この行だけ
 
-journal.window.transcripts.speaker.offer.fold.body = 今日と過去7日間のアクティビティのまとめの文章は合わせて更新されます。それより前のまとめの文章は元のままです。
+journal.window.transcripts.speaker.offer.fold.body = 今日と過去7日間のアクティビティのまとめの文章は、それに合わせて更新されます。それより前のまとめの文章は元のままです。
 
 journal.window.transcripts.speaker.offer.fold.summary = アクティビティのまとめの文章への影響
 
 journal.window.transcripts.speaker.offer.title = この行に"{ $person_name }"のラベルを付けました
 
 journal.window.transcripts.speaker.voice.named.receipt = { $quantity ->
-   *[other] { $count }行を"{ $person_name }"と名付け、この声を保存しました。過去7日間のアクティビティを更新しています。
+   *[other] { $count }行に"{ $person_name }"の名前を付け、この声を保存しました。過去7日間のアクティビティを更新しています。
 }
 
 journal.window.transcripts.speaker.voice.only.action.counted = { $quantity ->
@@ -2936,7 +2936,7 @@ journal.window.transcripts.speaker.voice.only.action.counted = { $quantity ->
 journal.window.transcripts.speaker.voice.only.action.uncounted = 一致する行に名前を付ける
 
 journal.window.transcripts.speaker.voice.only.body.counted = { $recordings_quantity ->
-   *[other] これは元に戻せません。{ $recordings_count }件の録音ファイルで名前のない{ $lines_count }行に"{ $person_name }"のラベルを付け、今後の録音ファイル向けにこの声を保存します。
+   *[other] これは元に戻せません。{ $recordings_count }個の録音ファイルで名前のない{ $lines_count }行に"{ $person_name }"のラベルを付け、今後の録音ファイル向けにこの声を保存します。
 }
 
 journal.window.transcripts.speaker.voice.only.body.one.line = これは元に戻せません。名前のない1行に"{ $person_name }"のラベルを付け、今後の録音ファイル向けにこの声を保存します。
@@ -2946,16 +2946,16 @@ journal.window.transcripts.speaker.voice.only.body.uncounted = これは元に�
 journal.window.transcripts.speaker.voice.only.cancel = キャンセル
 
 journal.window.transcripts.speaker.voice.only.title.counted = { $quantity ->
-   *[other] 一致する{ $count }行すべてを"{ $person_name }"と名付けますか？
+   *[other] 一致する{ $count }行すべてに"{ $person_name }"の名前を付けますか？
 }
 
-journal.window.transcripts.speaker.voice.only.title.uncounted = 一致する行を"{ $person_name }"と名付けますか？
+journal.window.transcripts.speaker.voice.only.title.uncounted = 一致する行に"{ $person_name }"の名前を付けますか？
 
 journal.window.transcripts.speaker.warning.ambiguous = この区間の話者ラベルの元データがあいまいです
 
 journal.window.transcripts.speaker.warning.unavailable = この区間の話者ラベルは利用できません
 
-journal.window.transcripts.speaker.warning.unreadable = 誰が話したかについての回答を読み取れないため、この区間では誰も名指しされていません
+journal.window.transcripts.speaker.warning.unreadable = 誰が話したかについての回答を読み取れないため、この区間では誰の名前も表示されていません
 
 journal.window.transcripts.speech.bound.language = 話された言語: { $language }
 
@@ -3011,7 +3011,7 @@ journal.window.transcripts.speech.retarget.trigger = この録音ファイルの
 
 journal.window.transcripts.speech.wait.downloading.body = ジャーナルのコンピューターが{ $language }の音声認識ファイルをダウンロードしています（{ $total }中{ $received }）。録音ファイルは上で再生でき、準備ができたら自動で文字起こしされます。
 
-journal.window.transcripts.speech.wait.downloading.heading = { $language }の音声認識ファイルを待機中
+journal.window.transcripts.speech.wait.downloading.heading = { $language }の音声認識ファイルを待っています
 
 journal.window.transcripts.speech.wait.downloading.preparing = ジャーナルのコンピューターが{ $language }の音声認識ファイルを準備しています。録音ファイルは上で再生でき、準備ができたら自動で文字起こしされます。
 
@@ -3021,13 +3021,13 @@ journal.window.transcripts.speech.wait.failed.body = ジャーナルのコンピ
 
 journal.window.transcripts.speech.wait.failed.heading = { $language }の音声認識ファイルを準備できませんでした
 
-journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = コンフィデンシャル処理は{ $language }を文字起こししないため、この録音ファイルはジャーナルに残り、外部には送信されていません。{ $language }のローカル試験を試すには、思考ページで音声の文字起こしをジャーナルのコンピューターに切り替えてください。
+journal.window.transcripts.speech.wait.hosted.unavailable.body.can.local = コンフィデンシャル処理は{ $language }を文字起こししないため、この録音ファイルはジャーナルに残り、外部には送信されていません。{ $language }のローカル試験版を試すには、思考ページで音声の文字起こしをジャーナルのコンピューターに切り替えてください。
 
 journal.window.transcripts.speech.wait.hosted.unavailable.body.no.local = コンフィデンシャル処理では{ $language }を文字起こしできないため、この録音ファイルはジャーナルに残り、外部には送信されていません。
 
 journal.window.transcripts.speech.wait.hosted.unavailable.heading = コンフィデンシャル処理は{ $language }を文字起こししません
 
-journal.window.transcripts.speech.wait.lane.disabled.body = この録音ファイルはジャーナルに残ります。音声の文字起こし方法は、文字起こし設定か思考ページで確認してください。
+journal.window.transcripts.speech.wait.lane.disabled.body = この録音ファイルはジャーナルに残ります。音声の文字起こし方法を選ぶには、文字起こし設定か思考ページを確認してください。
 
 journal.window.transcripts.speech.wait.lane.disabled.heading = 音声の文字起こしが有効になっていません
 
@@ -3037,11 +3037,11 @@ journal.window.transcripts.speech.wait.low.disk.heading = ジャーナルのコ�
 
 journal.window.transcripts.speech.wait.manual.body = このジャーナルでは音声認識パックの自動ダウンロードがオフです。この録音ファイルを文字起こしするには、文字起こし設定で{ $language }をインストールしてください。
 
-journal.window.transcripts.speech.wait.manual.heading = { $language }の音声認識ファイルを待機中
+journal.window.transcripts.speech.wait.manual.heading = { $language }の音声認識ファイルを待っています
 
 journal.window.transcripts.speech.wait.metered.body = ジャーナルのコンピューターは従量制課金接続のため、{ $language }のダウンロードを一時停止しています。定額制のネットワークに接続すると開始されます。文字起こし設定から手動で開始することもできます。
 
-journal.window.transcripts.speech.wait.metered.heading = 定額制の接続を待機中
+journal.window.transcripts.speech.wait.metered.heading = 定額制の接続を待っています
 
 journal.window.transcripts.speech.wait.missing.original.purged = 元の音声がジャーナルにないため、この録音ファイルを文字起こしできません。
 
@@ -3055,7 +3055,7 @@ journal.window.transcripts.speech.wait.offline.body = ジャーナルのコン�
 
 journal.window.transcripts.speech.wait.offline.body.zero.saved = ジャーナルのコンピューターがupdates.solstone.appに接続できなかったため、{ $language }のダウンロードを一時停止しています。自動で再試行します。
 
-journal.window.transcripts.speech.wait.offline.heading = { $language }のダウンロード再試行を待機中
+journal.window.transcripts.speech.wait.offline.heading = { $language }のダウンロードの再試行待ち
 
 journal.window.transcripts.speech.wait.suppressed.body = このジャーナルでは{ $language }が外されたかキャンセルされました。この録音ファイルを文字起こしするには文字起こし設定でインストールするか、下でこの録音ファイル用に別の言語を選んでください。
 
@@ -3083,9 +3083,9 @@ journal.window.transcripts.state.action.open.backup = バックアップの状�
 
 journal.window.transcripts.state.empty.image.desc = ジャーナルはこの写真を確認しましたが、追加する詳細は見つかりませんでした。
 
-journal.window.transcripts.state.empty.no.audio.desc = この音声ファイルには再生できる音がないため、再試行しても機能しません。
+journal.window.transcripts.state.empty.no.audio.desc = この音声ファイルには再生できる音がないため、再試行しても解決しません。
 
-journal.window.transcripts.state.empty.no.frames.desc = この画面メディアには読み取れる画像がないため、再試行しても機能しません。
+journal.window.transcripts.state.empty.no.frames.desc = この画面メディアには読み取れる画像がないため、再試行しても解決しません。
 
 journal.window.transcripts.state.empty.no.speech.desc = ジャーナルはこの録音ファイルを確認しましたが、発話は見つかりませんでした。
 
@@ -3093,15 +3093,15 @@ journal.window.transcripts.state.empty.other.desc = ジャーナルはこの区�
 
 journal.window.transcripts.state.empty.screen.desc = ジャーナルはこの画面メディアを確認しましたが、説明できるものは見つかりませんでした。
 
-journal.window.transcripts.state.failed.final.audio.desc = 音声ファイルが破損しているため、再試行しても機能しません。
+journal.window.transcripts.state.failed.final.audio.desc = 音声ファイルが破損しているため、再試行しても解決しません。
 
 journal.window.transcripts.state.failed.final.exhausted.desc = 繰り返し試しましたが、この区間を処理できませんでした。
 
-journal.window.transcripts.state.failed.final.no.audio.stream.desc = このファイルには音声トラックがないため、再試行しても機能しません。
+journal.window.transcripts.state.failed.final.no.audio.stream.desc = このファイルには音声トラックがないため、再試行しても解決しません。
 
-journal.window.transcripts.state.failed.final.other.desc = このファイルは破損しているため、再試行しても機能しません。
+journal.window.transcripts.state.failed.final.other.desc = このファイルは破損しているため、再試行しても解決しません。
 
-journal.window.transcripts.state.failed.final.screen.desc = 画面メディアファイルが破損しているため、再試行しても機能しません。
+journal.window.transcripts.state.failed.final.screen.desc = 画面メディアファイルが破損しているため、再試行しても解決しません。
 
 journal.window.transcripts.status.text.hide.location.segments = 位置情報の区間を非表示
 
@@ -3115,13 +3115,13 @@ journal.window.transcripts.stretch.copy.backwards.the.end.has.to.be.after = 終�
 
 journal.window.transcripts.stretch.copy.button.delete.a.stretch.of.time = 時間帯を削除
 
-journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = その時間帯にジャーナル内にあるものを確認しています…
+journal.window.transcripts.stretch.copy.checking.checking.what.s.in.your.journal = ジャーナルにあるその時間帯のものを確認しています…
 
-journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = その時間帯にゴミ箱へ移動できるものはありません。
+journal.window.transcripts.stretch.copy.emptyleft.nothing.from.that.time.can.go = その時間帯のもので、ゴミ箱へ移動できるものはありません。
 
 journal.window.transcripts.stretch.copy.emptynone.your.journal.has.nothing.from.that = その時間帯のものはジャーナルにありません。
 
-journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = その時間帯にジャーナル内にあるものを確認できませんでした。
+journal.window.transcripts.stretch.copy.failed.couldn.t.check.what.s.in = ジャーナルにあるその時間帯のものを確認できませんでした。
 
 journal.window.transcripts.stretch.copy.from.from = 開始
 
@@ -3131,9 +3131,9 @@ journal.window.transcripts.stretch.copy.message.it.s.back.in.your.journal = ジ�
 
 journal.window.transcripts.stretch.copy.message.it.s.still.moving.into.the = まだゴミ箱へ移動中です。完了したら、ゴミ箱からもう一度お試しください。
 
-journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go = その時間帯にゴミ箱へ移動できるものはありませんでした。
+journal.window.transcripts.stretch.copy.message.nothing.from.that.time.could.go = その時間帯のもので、ゴミ箱へ移動できるものはありませんでした。
 
-journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an = 一部はゴミ箱にあるインポートから来ています。先にそちらを復元してください。
+journal.window.transcripts.stretch.copy.message.part.of.it.comes.from.an = 一部は、ゴミ箱にあるインポートに含まれるものです。先にそちらを復元してください。
 
 journal.window.transcripts.stretch.copy.message.some.of.it.couldn.t.be = 一部は移動できず、まだジャーナルに残っています。残りを移動するには、この時間帯をもう一度削除してください。
 
@@ -3147,7 +3147,7 @@ journal.window.transcripts.stretch.copy.title.nothing.was.moved = 何も移動�
 
 journal.window.transcripts.stretch.copy.to.to = 終了
 
-journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = 31日以下を選んでください。
+journal.window.transcripts.stretch.copy.toolong.choose.days.or.less = 31日以内の期間を選んでください。
 
 journal.window.transcripts.stretch.copy.waits.rest = インポートまたは別の削除が実行中のため、一部はまだジャーナルに残っています。完了したら、この時間帯をもう一度削除してください。
 
@@ -3225,7 +3225,7 @@ journal.window.transcripts.transaction.failed = ジャーナルはこれらの�
 
 journal.window.transcripts.transaction.mixed = 一部の取引は時刻が不明です
 
-journal.window.transcripts.transaction.retry = これらの取引を読み込めませんでした。詳細を閉じて開き直してから、もう一度お試しください。
+journal.window.transcripts.transaction.retry = これらの取引を読み込めませんでした。再試行するには、詳細を閉じて開き直してください。
 
 journal.window.transcripts.transaction.rows = 取引の詳細
 
@@ -3310,11 +3310,11 @@ journal.window.transcripts.trash.receipt.erase.partial.help = { $remaining_quant
 }
 
 journal.window.transcripts.trash.receipt.keep.remaining = { $remaining_quantity ->
-   *[other] { $remaining }はまだジャーナルに残っており、下に印が付いています。
+   *[other] { $remaining }個はまだジャーナルに残っており、下に印が付いています。
 }
 
 journal.window.transcripts.trash.receipt.marked.remaining = { $remaining_quantity ->
-   *[other] { $remaining }を移動できず、まだジャーナルに残っています（下に印が付いています）。
+   *[other] { $remaining }個は移動できず、まだジャーナルに残っています（下に印が付いています）。
 }
 
 journal.window.transcripts.trash.receipt.partial.erase = { $processed_quantity ->
