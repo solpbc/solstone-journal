@@ -4641,11 +4641,23 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
   cursor: pointer;
   overflow-wrap: anywhere;
 }
+/* It is as tall as the room the window has left: under the way back when a link
+   led here, however many lines its name takes, and over the dock. */
+body:has(> .workspace > .tr-browsing) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.workspace:has(> .tr-browsing) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
 .tr-wrap.tr-browsing {
-  --tr-reserve: 20px;
   box-sizing: border-box;
-  height: calc(100dvh - var(--window-top, 0px) - var(--tr-reserve));
-  min-height: 530px;
+  flex: 1 0 530px;
+  width: 100%;
+  margin-bottom: 12px;
   display: flex;
   flex-direction: column;
   container: day / inline-size;
@@ -4654,7 +4666,7 @@ body.presentation-mode .tr-screen-text { font-size: 16px; padding: 12px 16px; bo
 }
 @media (max-width: 700px) {
   .tr-wrap.tr-browsing {
-    --tr-reserve: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + 16px);
+    margin-bottom: 0;
     padding: 2px 4px;
   }
 }
