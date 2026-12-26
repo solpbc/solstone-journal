@@ -658,6 +658,13 @@ a.pulse-device-chip--failing {
 }
 
 .pulse-account-panel[hidden] { display: none; }
+.pulse-account-panel[tabindex="-1"]:focus { outline: none; }
+.pulse-activities-heading[tabindex="-1"]:focus-visible,
+.pulse-yesterday-subhead[tabindex="-1"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
 
 .pulse-account-meta {
   display: flex;

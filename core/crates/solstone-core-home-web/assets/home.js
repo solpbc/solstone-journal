@@ -329,7 +329,9 @@
     let yesterdayActivitiesDay = null;
     let yesterdayActivitiesData = null;
     let yesterdayActivitiesExpanded = false;
-    let yesterdayActivitiesRequest = null;
+    let yesterdayActivitiesVersion = 0;
+    let yesterdayActivitiesInFlight = null;
+    let yesterdayActivitiesStale = false;
     let mentionsOpen = false;
 
     let firstMinutesPayload = null;
@@ -922,6 +924,11 @@
     // decide this. Going back opens it as it was left, if the day is the same.
     function openAccount(data) {
       briefingData = normalizeBriefingFromPulse(data);
+      const nextYesterdayDay = yesterdayDayKey();
+      const prevYesterdayDay = yesterdayActivitiesDay || yesterdayActivitiesInFlight?.day || null;
+      if (prevYesterdayDay && prevYesterdayDay !== nextYesterdayDay) {
+        resetYesterdayActivities();
+      }
       const left = leftWith?.day === data.today ? leftWith : null;
       leftWith = null;
       paintedSide = left?.side || (dayHasMaterial(data) ? 'today' : 'yesterday');
@@ -986,6 +993,8 @@
       const welcome = data.home_state === 'welcome';
       if (welcome) {
         briefingData = normalizeBriefingFromPulse(data);
+        resetYesterdayActivities();
+        yesterdayActivitiesExpanded = false;
         paintedSide = null;
         selectedSide = null;
       } else {
@@ -2402,12 +2411,26 @@
     function handleCopyAgentIdea(button) {
       const prompt = button.getAttribute('data-prompt') || '';
       if (!prompt) return;
-      if (window.convey && typeof window.convey.copyToClipboard === 'function') {
-        window.convey.copyToClipboard(prompt);
-      } else if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(prompt).catch(function () {});
+      const clipboard = (window.navigator || (typeof navigator !== 'undefined' ? navigator : null))?.clipboard;
+      let copy;
+      try {
+        if (window.convey && typeof window.convey.copyToClipboard === 'function') {
+          copy = window.convey.copyToClipboard(prompt);
+        } else if (clipboard && typeof clipboard.writeText === 'function') {
+          copy = clipboard.writeText(prompt);
+        } else {
+          return;
+        }
+      } catch (error) {
+        logError(error, 'home: copy agent idea failed');
+        return;
       }
-      button.innerHTML = window.JournalI18n.renderHtml('journal.window.agents.visible.text.copied');
+      Promise.resolve(copy).then(function () {
+        if (ctx.disposed || button.isConnected === false) return;
+        button.innerHTML = window.JournalI18n.renderHtml('journal.window.agents.visible.text.copied');
+      }, function (error) {
+        logError(error, 'home: copy agent idea failed');
+      });
     }
 
     const waitsForRestart = (status) => (Array.isArray(status?.security?.flags) ? status.security.flags : [])
@@ -2648,7 +2671,7 @@
         const showAll = shown.length === activities.length
           ? ''
           : `<button type="button" class="pulse-activities-more" data-activities-show-all>${window.JournalI18n.renderHtml('journal.window.home.button.label.show.all')}</button>`;
-        html += '<div class="pulse-activities-label">' + esc(label) + showAll + '</div><div class="pulse-activities">';
+        html += '<div class="pulse-activities-label"><span class="pulse-activities-heading">' + esc(label) + '</span>' + showAll + '</div><div class="pulse-activities">';
         shown.forEach(function (activity) {
           const description = activity.description || activity.activity || '';
           // Two capture streams can record one stretch as two activities. Both
@@ -2709,24 +2732,115 @@
       replaceAccountContent(accountPart('activities'), renderTodayHtml(pulse));
     }
 
-    // Replace part of the account card in place. Focus that was inside it goes
-    // back to the same link, or to the selected tab, rather than to the page.
-    // Says whether it drew: the same content again is left as it is.
-    function replaceAccountContent(container, html) {
-      if (!container || drawnParts.get(container) === html) return false;
-      drawnParts.set(container, html);
+    function ensureFocusable(el) {
+      if (!el || typeof el.focus !== 'function') return null;
+      const tag = el.tagName;
+      const native = tag === 'A' || tag === 'BUTTON' || tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'SUMMARY';
+      if (!native && !el.hasAttribute?.('tabindex')) {
+        el.setAttribute?.('tabindex', '-1');
+      }
+      return el;
+    }
+
+    function revealForKeyboard(el) {
+      if (!el || typeof el.getBoundingClientRect !== 'function' || typeof el.scrollIntoView !== 'function') return;
+      const vh = window.innerHeight || 0;
+      if (!(vh > 0)) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect || !rect.height) return;
+      const rootStyle = typeof window.getComputedStyle === 'function' && document.documentElement
+        ? window.getComputedStyle(document.documentElement)
+        : null;
+      const padTop = parseFloat(rootStyle?.scrollPaddingTop) || 0;
+      const padBottom = parseFloat(rootStyle?.scrollPaddingBottom) || 0;
+      const topEdge = padTop + 4;
+      const bottomEdge = vh - padBottom - 4;
+      if (bottomEdge > topEdge && rect.top >= topEdge && rect.bottom <= bottomEdge) return;
+      el.scrollIntoView({ block: rect.top < topEdge ? 'center' : 'nearest' });
+    }
+
+    function focusExpandedActivities(container, keyboard) {
+      const panel = selectedSide ? document.getElementById('pulse-account-panel-' + selectedSide) : null;
+      const target = container?.querySelector?.('.pulse-activity')
+        || container?.querySelector?.('.pulse-today-link')
+        || container?.querySelector?.('a[href]')
+        || ensureFocusable(panel);
+      if (!target || typeof target.focus !== 'function') return;
+      target.focus({ preventScroll: true });
+      if (keyboard || Boolean(target.matches?.(':focus-visible'))) {
+        revealForKeyboard(target);
+      }
+    }
+
+    function captureAccountFocus(container) {
       const active = document.activeElement;
-      const hadFocus = !!active && typeof container.contains === 'function' && container.contains(active);
-      const href = hadFocus && active.tagName === 'A' ? active.getAttribute('href') : null;
+      if (!container || container.hidden || closest(container, '[data-account-panel]')?.hidden) return null;
+      if (!active || typeof container.contains !== 'function' || !container.contains(active)) return null;
+      const host = container.hasAttribute?.('data-yesterday-activities-host')
+        ? container
+        : container.querySelector?.('[data-yesterday-activities-host]');
+      const inActivitiesHost = Boolean(host && typeof host.contains === 'function' && host.contains(active));
+      if (active.tagName === 'A') {
+        return { kind: 'link', href: active.getAttribute('href'), inActivitiesHost };
+      }
+      if (active.hasAttribute?.('data-activities-show-all')) {
+        return { kind: 'selector', selector: '[data-activities-show-all]', inActivitiesHost };
+      }
+      if (active.hasAttribute?.('data-yesterday-activities-show-all')) {
+        return { kind: 'selector', selector: '[data-yesterday-activities-show-all]', inActivitiesHost };
+      }
+      if (active.tagName === 'SUMMARY' && closest(active, '.pulse-narrative-meta')) {
+        return { kind: 'narrative-summary', inActivitiesHost };
+      }
+      if (active.classList?.contains?.('surface-state-retry')) {
+        return { kind: 'selector', selector: '.surface-state-retry', inActivitiesHost };
+      }
+      return { kind: 'other', inActivitiesHost };
+    }
+
+    function restoreAccountFocus(container, saved) {
+      if (!saved || !container) return;
+      let next = null;
+      if (saved.kind === 'link' && saved.href) {
+        next = Array.from(container.querySelectorAll('a'))
+          .find(link => link.getAttribute('href') === saved.href) || null;
+      } else if (saved.kind === 'selector') {
+        next = container.querySelector?.(saved.selector) || null;
+      } else if (saved.kind === 'narrative-summary') {
+        next = container.querySelector?.('.pulse-narrative-meta')?.querySelector?.('summary') || null;
+      }
+      if (!next) {
+        let heading = null;
+        if (container.hasAttribute?.('data-yesterday-activities-host') || saved.inActivitiesHost) {
+          const host = container.hasAttribute?.('data-yesterday-activities-host')
+            ? container
+            : container.querySelector?.('[data-yesterday-activities-host]');
+          if (host && !host.hidden) heading = host.querySelector?.('.pulse-yesterday-subhead') || null;
+        } else if (container.getAttribute?.('data-account-part') === 'activities' && !container.hidden) {
+          heading = container.querySelector?.('.pulse-activities-heading') || null;
+        }
+        const panel = selectedSide ? document.getElementById('pulse-account-panel-' + selectedSide) : null;
+        next = ensureFocusable(heading || panel);
+      }
+      next?.focus({ preventScroll: true });
+    }
+
+    // Replace part of the account card in place. Focus that was inside it goes
+    // back to the same control, or to the section heading or active day panel,
+    // rather than out to the day tabs or page. Says whether it drew: the same
+    // content again is left as it is.
+    function replaceAccountContent(container, html, options) {
+      if (!container) return false;
+      const hasHidden = typeof options?.hidden === 'boolean';
+      if (drawnParts.get(container) === html && (!hasHidden || container.hidden === options.hidden)) return false;
+      drawnParts.set(container, html);
+      const restore = options?.restoreFocus !== false;
+      const saved = restore ? captureAccountFocus(container) : null;
       container.innerHTML = html;
+      if (hasHidden) container.hidden = options.hidden;
       nameParts();
       place?.check();
-      if (!hadFocus) return true;
-      const same = href
-        ? Array.from(container.querySelectorAll('a')).find(link => link.getAttribute('href') === href)
-        : null;
-      const next = same || document.getElementById('pulse-account-tab-' + selectedSide);
-      next?.focus({ preventScroll: true });
+      if (saved) restoreAccountFocus(container, saved);
       return true;
     }
 
@@ -3238,42 +3352,79 @@
         + '</a>';
     }
 
-    function paintYesterdayActivitiesHost() {
+    function yesterdayDayKey() {
+      const raw = String(briefingData?.analysis_day || lastPulse?.briefing_analysis_day || '').replace(/-/g, '');
+      return /^\d{8}$/.test(raw) ? raw : '';
+    }
+
+    function resetYesterdayActivities() {
+      yesterdayActivitiesVersion += 1;
+      yesterdayActivitiesInFlight = null;
+      yesterdayActivitiesDay = null;
+      yesterdayActivitiesData = null;
+      yesterdayActivitiesStale = false;
+    }
+
+    function reconcileYesterdayActivitiesDay(day) {
+      const prevDay = yesterdayActivitiesDay || yesterdayActivitiesInFlight?.day || null;
+      if (prevDay && prevDay !== day) {
+        yesterdayActivitiesExpanded = false;
+        resetYesterdayActivities();
+      }
+    }
+
+    function paintYesterdayActivitiesHost(options) {
+      const day = yesterdayDayKey();
+      reconcileYesterdayActivitiesDay(day);
       const host = surface?.querySelector?.('[data-yesterday-activities-host]');
       if (!host) return;
-      const day = briefingData?.analysis_day || lastPulse?.briefing_analysis_day || '';
       if (!day || yesterdayActivitiesDay !== day || !yesterdayActivitiesData) {
-        replaceAccountContent(host, '');
-        host.hidden = true;
+        replaceAccountContent(host, '', Object.assign({}, options, { hidden: true }));
         return;
       }
       const html = renderYesterdayActivitiesHtml(day, yesterdayActivitiesData, lastPulse);
-      replaceAccountContent(host, html);
-      host.hidden = !html;
+      replaceAccountContent(host, html, Object.assign({}, options, { hidden: !html }));
     }
 
-    function syncYesterdayActivities() {
-      const day = briefingData?.analysis_day || lastPulse?.briefing_analysis_day || '';
+    function syncYesterdayActivities({ force = false, restoreFocus = true } = {}) {
+      const day = yesterdayDayKey();
       // The account above may read the same on a new day and be left as drawn,
       // with the day before's list still in it.
-      paintYesterdayActivitiesHost();
-      if (!/^\d{8}$/.test(day) || typeof ctx?.read !== 'function') return;
-      if (yesterdayActivitiesDay === day && yesterdayActivitiesData) return;
-      if (yesterdayActivitiesRequest && yesterdayActivitiesRequest.day === day) return;
-      const req = { day };
-      yesterdayActivitiesRequest = req;
-      ctx.read('/app/activities/api/day/' + day + '/view', { noAuthRedirect: true })
+      paintYesterdayActivitiesHost({ restoreFocus });
+      if (!day || typeof ctx?.read !== 'function') return;
+      if (!force && !yesterdayActivitiesStale && yesterdayActivitiesDay === day && yesterdayActivitiesData) return;
+      if (!force && yesterdayActivitiesInFlight && yesterdayActivitiesInFlight.day === day) return;
+      const version = ++yesterdayActivitiesVersion;
+      yesterdayActivitiesInFlight = { day, version };
+      ctx.read('/app/activities/api/day/' + day + '/view', { noAuthRedirect: true, fresh: true })
         .then(function (data) {
-          if (yesterdayActivitiesRequest !== req) return;
+          if (version !== yesterdayActivitiesVersion || day !== yesterdayDayKey()) return;
+          yesterdayActivitiesInFlight = null;
+          if (!isPlainObject(data) || !Array.isArray(data.items)) {
+            yesterdayActivitiesStale = true;
+            logError(new Error('invalid yesterday activities payload'), 'home: syncYesterdayActivities failed');
+            return;
+          }
           yesterdayActivitiesDay = day;
-          yesterdayActivitiesData = isPlainObject(data) ? data : null;
+          yesterdayActivitiesData = data;
+          yesterdayActivitiesStale = false;
           paintYesterdayActivitiesHost();
         })
-        .catch(function () {
-          if (yesterdayActivitiesRequest === req) {
-            yesterdayActivitiesRequest = null;
-          }
+        .catch(function (error) {
+          if (version !== yesterdayActivitiesVersion || day !== yesterdayDayKey()) return;
+          yesterdayActivitiesInFlight = null;
+          yesterdayActivitiesStale = true;
+          logError(error, 'home: syncYesterdayActivities failed');
         });
+    }
+
+    function refreshYesterdayActivities() {
+      yesterdayActivitiesVersion += 1;
+      yesterdayActivitiesInFlight = null;
+      yesterdayActivitiesStale = true;
+      if (selectedSide === 'yesterday') {
+        syncYesterdayActivities({ force: true });
+      }
     }
 
     function renderYesterdaySideHtml(data, pulseContext) {
@@ -3315,13 +3466,16 @@
     function renderBriefing(data, pulseContext = lastPulse) {
       validateBriefing(data);
       briefingData = normalizeBriefing(data);
-      replaceAccountContent(yesterdayPanel(), renderYesterdaySideHtml(briefingData, pulseContext));
+      const panel = yesterdayPanel();
+      const saved = captureAccountFocus(panel);
+      const redrawn = replaceAccountContent(panel, renderYesterdaySideHtml(briefingData, pulseContext), { restoreFocus: false });
       if (selectedSide === 'yesterday') {
         updateAccountDay();
-        syncYesterdayActivities();
+        syncYesterdayActivities({ restoreFocus: !redrawn });
       } else {
-        paintYesterdayActivitiesHost();
+        paintYesterdayActivitiesHost({ restoreFocus: !redrawn });
       }
+      if (redrawn && saved) restoreAccountFocus(panel, saved);
       if (lastPulse) renderVitals(lastPulse);
     }
 
@@ -3551,20 +3705,25 @@
       const showAll = closest(target, '[data-activities-show-all]');
       if (showAll) {
         event.preventDefault();
+        const keyboard = event.detail === 0 || Boolean(showAll.matches?.(':focus-visible'));
         todayActivitiesExpanded = true;
         rememberStep({ side: selectedSide, today: true });
-        if (lastPulse) renderToday(lastPulse);
+        if (lastPulse) {
+          const container = accountPart('activities');
+          replaceAccountContent(container, renderTodayHtml(lastPulse), { restoreFocus: false });
+          focusExpandedActivities(container, keyboard);
+        }
         return;
       }
       const showAllYesterday = closest(target, '[data-yesterday-activities-show-all]');
       if (showAllYesterday) {
         event.preventDefault();
+        const keyboard = event.detail === 0 || Boolean(showAllYesterday.matches?.(':focus-visible'));
         yesterdayActivitiesExpanded = true;
         rememberStep({ side: selectedSide, yesterday: true });
-        // The button goes with the press. Its focus must not pass to the day
-        // tabs, where an arrow key changes the day instead of scrolling.
-        showAllYesterday.blur();
-        paintYesterdayActivitiesHost();
+        const host = surface?.querySelector?.('[data-yesterday-activities-host]');
+        paintYesterdayActivitiesHost({ restoreFocus: false });
+        focusExpandedActivities(host, keyboard);
         return;
       }
       const speechRetry = closest(target, '[data-speech-retry]');
@@ -3731,6 +3890,14 @@
       return key >= previousDayKey(today);
     }
 
+    function changeTouchesYesterday(msg) {
+      if (msg?.event !== 'changed' || msg.kind !== 'day') return false;
+      const day = yesterdayDayKey();
+      if (!day) return false;
+      const key = String(msg.key ?? '').replace(/-/g, '');
+      return key === day;
+    }
+
     function previousDayKey(day) {
       const value = String(day).replace(/-/g, '');
       if (!/^\d{8}$/.test(value)) return '';
@@ -3785,6 +3952,7 @@
       const readAgain = function () {
         refreshChangedPulse();
         refreshBriefing();
+        refreshYesterdayActivities();
         readSecurity({ fresh: true });
         refreshNoticeUnread();
       };
@@ -3810,6 +3978,7 @@
         askAgain();
       }, { onRest: function () { returnOwed = true; } }));
       ctx.onConnectionState(function (state) {
+        const wasStreamUp = streamUp;
         if (!state?.connected) {
           // The first HTTP read still needs to settle the page while the
           // event stream is unavailable. Once painted, the page's last answers
@@ -3832,6 +4001,10 @@
           reachChanged();
         }
         recover(state);
+        if (!wasStreamUp && state?.connected && !returnOwed
+            && yesterdayActivitiesStale && selectedSide === 'yesterday' && !yesterdayActivitiesInFlight) {
+          syncYesterdayActivities();
+        }
       });
       // The link coming back is the journal answering: what ran out meanwhile is
       // checked before anything is said of it.
@@ -3849,6 +4022,9 @@
         if (changeTouchesPulse(msg) ||
             (msg.event === 'changed' && msg.kind === 'system' && msg.key === 'search-health')) {
           refreshChangedPulse();
+        }
+        if (changeTouchesYesterday(msg)) {
+          refreshYesterdayActivities();
         }
       });
       ctx.visibleInterval(refreshVitals, PULSE_FLOOR_MS);
@@ -4188,6 +4364,7 @@
       if (isFirstPage && event && event.persisted && !returnOwed) {
         refreshVitals();
         refreshNoticeUnread();
+        refreshYesterdayActivities();
       }
     });
 

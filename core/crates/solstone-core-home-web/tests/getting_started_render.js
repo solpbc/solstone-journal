@@ -28,6 +28,12 @@ class DOMNode {
     this._listeners = {};
   }
 
+  get isConnected() {
+    let curr = this;
+    while (curr.parentNode) curr = curr.parentNode;
+    return curr === this.ownerDocument;
+  }
+
   appendChild(child) {
     if (child.parentNode) child.parentNode.removeChild(child);
     child.parentNode = this;
@@ -163,7 +169,10 @@ class DOMElement extends DOMNode {
   }
 
   // Focus and containment, enough for the day switch's focus rules.
-  focus() { this.ownerDocument.activeElement = this; }
+  focus(options) {
+    this.lastFocusOptions = options || null;
+    this.ownerDocument.activeElement = this;
+  }
 
   blur() { if (this.ownerDocument.activeElement === this) this.ownerDocument.activeElement = null; }
   contains(node) {
@@ -470,6 +479,7 @@ const win = { createViewReady: () => () => {},
     dayFull: (d) => 'day ' + d,
     time: (t) => t,
     timestamp: (ts) => ts,
+    clockSpan: (a, b) => [a, b].filter(Boolean).join('-'),
   },
   SurfaceState: {
     loading: () => '<div>loading</div>',
@@ -486,6 +496,7 @@ const win = { createViewReady: () => () => {},
   convey: {
     copyToClipboard(cmd) {
       win.__copied = cmd;
+      return Promise.resolve();
     },
   },
 };
@@ -1692,15 +1703,21 @@ async function runTests() {
   assert.deepStrictEqual([...listed()], ['newest one'], 'the old reply last');
   apiResolver = (url) => (url.includes('/day/20261013/') ? Promise.resolve(activities(['1', '2', '3', '4', '5', '6', '7', '8'])) : new Promise(() => {}));
 
-  // "show all" leaves focus off the day tabs, where an arrow key changes the day.
+  // "show all" keeps focus inside yesterday's panel on the first activity link
+  // so arrow keys scroll instead of switching day tabs.
   renderBriefing(unwritten('20261013'));
   await new Promise(resolve => setImmediate(resolve));
   const showAll = panelFor('yesterday').querySelector('[data-yesterday-activities-show-all]');
   assert(showAll, 'control: some are not shown');
   showAll.focus();
-  showAll.dispatchEvent({ type: 'click', preventDefault() {}, stopPropagation() {} });
-  assert.strictEqual(panelFor('yesterday').querySelectorAll('.pulse-activity').length, 8, 'all are shown');
-  assert.strictEqual(doc.activeElement, null, 'focus is not sent to a day tab');
+  showAll.dispatchEvent({ type: 'click', detail: 0, preventDefault() {}, stopPropagation() {} });
+  const yesterdayLinks = panelFor('yesterday').querySelectorAll('.pulse-activity');
+  assert.strictEqual(yesterdayLinks.length, 8, 'all are shown');
+  assert.strictEqual(doc.activeElement, yesterdayLinks[0], 'focus moves to first yesterday activity link');
+  assert.strictEqual(doc.activeElement.lastFocusOptions?.preventScroll, true, 'focus does not force scroll');
+  doc.activeElement.dispatchEvent({ type: 'keydown', key: 'ArrowDown', preventDefault() {}, stopPropagation() {} });
+  doc.activeElement.dispatchEvent({ type: 'keydown', key: 'ArrowRight', preventDefault() {}, stopPropagation() {} });
+  assert.strictEqual(getSides().selectedSide, 'yesterday', 'arrow keys after show all do not switch day tabs');
   apiResolver = () => new Promise(() => {});
 
   // An account with an empty yesterday section is still an account.
@@ -2063,7 +2080,13 @@ async function runTests() {
   win.__copied = null;
   copyIdeaBtn.click();
   assert.strictEqual(win.__copied, copyIdeaBtn.getAttribute('data-prompt'), 'clicking copy copies starter prompt');
-  assert.notStrictEqual(copyIdeaBtn.innerHTML, beforeLabel, 'button label updates after copy');
+  assert.strictEqual(copyIdeaBtn.innerHTML, beforeLabel, 'button label does not flip synchronously before copy resolves');
+  await settled();
+  assert.strictEqual(
+    copyIdeaBtn.innerHTML,
+    win.JournalI18n.renderHtml('journal.window.agents.visible.text.copied'),
+    'button label updates to copied key after copy resolves',
+  );
 
   // Once requests_this_week > 0, starter hides and Getting Started closes when other checks are done.
   setState({
@@ -2126,8 +2149,662 @@ async function runTests() {
   delete win.solShellChrome;
 
   await dayCardOverTime();
+  await copyAgentIdeaFeedback();
+  await showAllAndAccountFocus();
+  await yesterdayActivitiesRefreshLifecycle();
   await firstPulseDuringStreamLoss(welcomePulse);
   console.log('all getting_started_render acceptance assertions passed');
+}
+
+async function copyAgentIdeaFeedback() {
+  const copiedHtml = win.JournalI18n.renderHtml('journal.window.agents.visible.text.copied');
+  const prevConvey = win.convey;
+  const prevNavigator = win.navigator;
+  const prevLogError = win.logError;
+  const prevAppEvents = win.appEvents;
+  const logged = [];
+  win.logError = (error, meta) => { logged.push({ error, meta }); };
+  const unhandled = [];
+  const onUnhandled = (reason) => { unhandled.push(reason); };
+  process.on('unhandledRejection', onUnhandled);
+  const grant = { read: { scope: { kind: 'whole_journal' }, categories: ['transcripts', 'entities'] } };
+  const firstMinutes = {
+    window_open: true,
+    devices_known: true,
+    devices: [],
+    checks: { phone: true, thinking: true, heard: null },
+    proof: { state: 'none' },
+  };
+  const welcome = {
+    home_state: 'welcome',
+    health_glance: { verdict: 'ok', severity: 'green', headline: 'ready' },
+    needs_you_items: [],
+    narrative_content: null,
+    today: '20261017',
+    now: '2026-10-17T14:00:00Z',
+    segment_count: 0,
+    activities: [],
+  };
+  let agentsState = {
+    connections: [{ id: 'agent-zero', name: 'Claude Code', requests_this_week: 0, permission: grant }],
+    journal_kinds: { has_entities: true, has_transcripts: true },
+  };
+  win.appEvents = {
+    linkLost: () => false,
+    onLink: () => () => {},
+    onConnectionState(cb) { cb({ connected: true, state: 'connected' }); return () => {}; },
+    listen() { return () => {}; },
+  };
+  apiResolver = (url) => {
+    if (url === '/app/home/api/pulse') return Promise.resolve(structuredClone(welcome));
+    if (url === '/app/home/api/first-minutes') return Promise.resolve(structuredClone(firstMinutes));
+    if (url === '/app/agents/api/state') return Promise.resolve(structuredClone(agentsState));
+    return Promise.resolve({});
+  };
+  const mountStarter = async () => {
+    agentsState = {
+      connections: [{ id: 'agent-zero', name: 'Claude Code', requests_this_week: 0, permission: grant }],
+      journal_kinds: { has_entities: true, has_transcripts: true },
+    };
+    rootEl._listeners = {};
+    surface.innerHTML = '';
+    await win.SolViews.mount('home', { reportReady() {} });
+    await settled();
+    const btn = surface.querySelector('[data-copy-agent-idea]');
+    assert(btn, 'starter idea copy button rendered');
+    return btn;
+  };
+  const deferred = () => {
+    let resolve;
+    let reject;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    return { promise, resolve, reject };
+  };
+  try {
+    // Pending shell helper promise stays unchanged until resolution.
+    let d = deferred();
+    win.convey = { copyToClipboard: () => d.promise };
+    let btn = await mountStarter();
+    const before = btn.innerHTML;
+    btn.click();
+    await settled();
+    assert.strictEqual(btn.innerHTML, before, 'pending shell copy does not flip label');
+    d.resolve();
+    await settled();
+    assert.strictEqual(btn.innerHTML, copiedHtml, 'resolved shell copy flips label');
+
+    // Rejected shell helper promise logs error and leaves label unchanged.
+    logged.length = 0;
+    win.convey = { copyToClipboard: () => Promise.reject(new Error('denied')) };
+    btn = await mountStarter();
+    btn.click();
+    await settled();
+    assert.strictEqual(btn.innerHTML, before, 'rejected shell copy leaves label unchanged');
+    assert.strictEqual(logged.length, 1, 'rejected shell copy logs error');
+
+    // Synchronous throw from shell helper logs error and leaves label unchanged.
+    logged.length = 0;
+    win.convey = { copyToClipboard: () => { throw new Error('sync boom'); } };
+    btn = await mountStarter();
+    btn.click();
+    await settled();
+    assert.strictEqual(btn.innerHTML, before, 'throwing shell copy leaves label unchanged');
+    assert.strictEqual(logged.length, 1, 'throwing shell copy logs error');
+
+    // Fallback navigator.clipboard.writeText resolves asynchronously.
+    d = deferred();
+    win.convey = {};
+    let wrote = null;
+    win.navigator = { clipboard: { writeText(text) { wrote = text; return d.promise; } } };
+    btn = await mountStarter();
+    btn.click();
+    assert.strictEqual(wrote, btn.getAttribute('data-prompt'), 'fallback writes prompt');
+    assert.strictEqual(btn.innerHTML, before, 'fallback stays unchanged while pending');
+    d.resolve();
+    await settled();
+    assert.strictEqual(btn.innerHTML, copiedHtml, 'fallback flips label after resolve');
+
+    // Fallback rejection & sync throw leave label unchanged and log error.
+    for (const writeText of [() => Promise.reject(new Error('denied')), () => { throw new Error('blocked'); }]) {
+      logged.length = 0;
+      win.navigator = { clipboard: { writeText } };
+      btn = await mountStarter();
+      btn.click();
+      await settled();
+      assert.strictEqual(btn.innerHTML, before, 'failed fallback leaves label unchanged');
+      assert.strictEqual(logged.length, 1, 'failed fallback logs error');
+    }
+
+    // Missing both shell helper and navigator does not throw or flip label.
+    delete win.navigator;
+    btn = await mountStarter();
+    btn.click();
+    await settled();
+    assert.strictEqual(btn.innerHTML, before, 'missing clipboard leaves label unchanged');
+
+    // Detaching button via real updateGettingStartedSurface before resolve skips mutation.
+    d = deferred();
+    win.convey = { copyToClipboard: () => d.promise };
+    btn = await mountStarter();
+    assert.strictEqual(btn.isConnected, true, 'control: button is connected');
+    btn.click();
+    win.__home_test.setState({
+      agentsPayload: {
+        connections: [{ id: 'agent-zero', name: 'Claude Code', requests_this_week: 2, permission: grant }],
+        journal_kinds: { has_entities: true, has_transcripts: true },
+      },
+    });
+    win.__home_test.updateGettingStartedSurface();
+    assert.strictEqual(btn.isConnected, false, 'updateGettingStartedSurface detached the button');
+    d.resolve();
+    await settled();
+    assert.strictEqual(btn.innerHTML, before, 'detached button is not mutated on resolve');
+
+    // Real view disposal via SolViews.dispose() before resolve skips mutation even while button stays in DOM.
+    d = deferred();
+    win.convey = { copyToClipboard: () => d.promise };
+    btn = await mountStarter();
+    btn.click();
+    const prevCtx = win.SolViews.current().ctx;
+    win.SolViews.dispose();
+    assert.strictEqual(prevCtx.disposed, true, 'control: view context disposed');
+    assert.strictEqual(btn.isConnected, true, 'control: button still connected when testing disposal guard');
+    d.resolve();
+    await settled();
+    assert.strictEqual(btn.innerHTML, before, 'disposed view does not mutate button on resolve');
+
+    assert.strictEqual(unhandled.length, 0, 'no unhandled rejections from copy failures');
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+    win.convey = prevConvey;
+    win.appEvents = prevAppEvents;
+    if (prevNavigator === undefined) delete win.navigator;
+    else win.navigator = prevNavigator;
+    if (prevLogError === undefined) delete win.logError;
+    else win.logError = prevLogError;
+    rootEl._listeners = {};
+  }
+}
+
+async function showAllAndAccountFocus() {
+  const settle = async () => { for (let i = 0; i < 8; i += 1) await new Promise(resolve => setImmediate(resolve)); };
+  const prevAppEvents = win.appEvents;
+  const prevHeight = win.innerHeight;
+  const prevComputed = win.getComputedStyle;
+  const prevDocEl = doc.documentElement;
+  const listeners = new Map();
+  win.appEvents = {
+    linkLost: () => false,
+    onLink: () => () => {},
+    onConnectionState(cb) { cb({ connected: true, state: 'connected' }); return () => {}; },
+    listen(tract, cb) { listeners.set(tract, cb); return () => listeners.delete(tract); },
+  };
+  const makeActs = (n, prefix = 'a') => Array.from({ length: n }, (_, i) => ({
+    id: `${prefix}${i}`, facet: 'work', description: `act ${prefix}${i}`, title: `act ${prefix}${i}`,
+  }));
+  const basePulse = (extra = {}) => ({
+    home_state: 'content',
+    health_glance: { verdict: 'ok', severity: 'green', headline: 'ready' },
+    needs_you_items: [],
+    today: '20261017',
+    now: '2026-10-17T14:00:00Z',
+    segment_count: 2,
+    narrative_source: 'pulse',
+    narrative_window: { segments: 2, activities: 8, input_segments: 2, input_activities: 8, day_activities: 8 },
+    narrative_content: 'morning story.',
+    activities: makeActs(8, 't'),
+    briefing_analysis_day: '20261016',
+    briefing_exists: true,
+    briefing_phase: 'active',
+    briefing_sections: { yesterday: '- yesterday summary.' },
+    briefing_experiences: [{ title: 'Morning walk', primary_facet: 'work', href: '/app/experiences/20261016#walk' }],
+    ...extra,
+  });
+  let pulsePayload = basePulse();
+  let yView = { items: makeActs(8, 'y') };
+  let briefingPayload = {
+    exists: true, phase: 'active', analysis_day: '20261016', meta: null,
+    sections: { yesterday: '- yesterday summary.' },
+    experiences: [{ title: 'Morning walk', primary_facet: 'work', href: '/app/experiences/20261016#walk' }],
+  };
+  apiResolver = (url) => {
+    if (url === '/app/home/api/pulse') return Promise.resolve(structuredClone(pulsePayload));
+    if (url === '/app/home/api/briefing') return Promise.resolve(structuredClone(briefingPayload));
+    if (url.includes('/app/activities/api/day/20261016/view')) return Promise.resolve(structuredClone(yView));
+    return new Promise(() => {});
+  };
+  const mountFresh = async (pulseOverride) => {
+    pulsePayload = basePulse(pulseOverride);
+    rootEl._listeners = {};
+    surface.innerHTML = '';
+    await win.SolViews.mount('home', { reportReady() {} });
+    await settle();
+  };
+  const side = () => surface.querySelectorAll('[data-account-tab]').find(t => t.getAttribute('aria-selected') === 'true').getAttribute('data-account-tab');
+  const sendKey = (el, key) => el.dispatchEvent({ type: 'keydown', key, preventDefault() {}, stopPropagation() {} });
+  const assertSafeFallback = (el, label) => {
+    assert(el, `${label}: focus target exists`);
+    assert.strictEqual(el.lastFocusOptions?.preventScroll, true, `${label}: preventScroll`);
+    assert.strictEqual(el.getAttribute('tabindex'), '-1', `${label}: tabindex=-1`);
+    assert.strictEqual(el.hidden, false, `${label}: visible`);
+    assert.strictEqual(el.querySelector('button'), null, `${label}: does not wrap a button`);
+  };
+
+  try {
+    // Today Show all: keyboard moves focus to first activity link; ArrowDown/Right stay on Today.
+    await mountFresh();
+    let showAll = surface.querySelector('[data-activities-show-all]');
+    assert(showAll, 'Today Show all present');
+    showAll.focus();
+    // Same-day refresh keeps focus on Show all button (with preventScroll) and narrative summary.
+    pulsePayload = basePulse({ activities: makeActs(9, 't') });
+    listeners.get('cortex')({ event: 'finish', name: 'pulse' });
+    await settle();
+    assert(doc.activeElement?.hasAttribute?.('data-activities-show-all'), 'refresh preserves focus on Today Show all');
+    assert.strictEqual(doc.activeElement.lastFocusOptions?.preventScroll, true);
+
+    const summary = surface.querySelector('.pulse-narrative-meta')?.querySelector('summary');
+    assert(summary, 'narrative coverage summary present');
+    summary.focus();
+    pulsePayload = basePulse({ narrative_content: 'updated morning story.', activities: makeActs(9, 't') });
+    listeners.get('cortex')({ event: 'finish', name: 'pulse' });
+    await settle();
+    assert.strictEqual(doc.activeElement?.tagName, 'SUMMARY', 'refresh preserves focus on narrative summary');
+    assert.strictEqual(doc.activeElement.lastFocusOptions?.preventScroll, true);
+
+    // Activate Today Show all via keyboard.
+    showAll = surface.querySelector('[data-activities-show-all]');
+    showAll.focus();
+    showAll.dispatchEvent({ type: 'click', detail: 0, preventDefault() {}, stopPropagation() {} });
+    const todayLinks = surface.querySelector('[data-account-part="activities"]').querySelectorAll('.pulse-activity');
+    assert.strictEqual(todayLinks.length, 9, 'all Today activities rendered');
+    assert.strictEqual(doc.activeElement, todayLinks[0], 'Today Show all focuses first activity link');
+    assert.strictEqual(doc.activeElement.lastFocusOptions?.preventScroll, true);
+    sendKey(doc.activeElement, 'ArrowDown');
+    sendKey(doc.activeElement, 'ArrowRight');
+    assert.strictEqual(side(), 'today', 'ArrowDown/ArrowRight after Today Show all stay on Today');
+
+    // Scroll nudge on Show all: pointer never scrolls; keyboard scrolls center/nearest only when clipped.
+    win.innerHeight = 600;
+    doc.documentElement = {};
+    win.getComputedStyle = () => ({ scrollPaddingTop: '10px', scrollPaddingBottom: '72px' });
+    for (const tc of [
+      { name: 'pointer', detail: 1, rect: { top: 550, bottom: 590, height: 40 }, expected: [] },
+      { name: 'kb-visible', detail: 0, rect: { top: 100, bottom: 140, height: 40 }, expected: [] },
+      { name: 'kb-top-clipped', detail: 0, rect: { top: 12, bottom: 52, height: 40 }, expected: ['center'] },
+      { name: 'kb-bottom-clipped', detail: 0, rect: { top: 490, bottom: 526, height: 36 }, expected: ['nearest'] },
+    ]) {
+      await mountFresh();
+      const origFocus = DOMElement.prototype.focus;
+      const calls = [];
+      const btn = surface.querySelector('[data-activities-show-all]');
+      DOMElement.prototype.focus = function (opts) {
+        origFocus.call(this, opts);
+        this.getBoundingClientRect = () => tc.rect;
+        this.scrollIntoView = (arg) => calls.push(arg.block);
+      };
+      try {
+        btn.dispatchEvent({ type: 'click', detail: tc.detail, preventDefault() {}, stopPropagation() {} });
+      } finally {
+        DOMElement.prototype.focus = origFocus;
+      }
+      assert.deepStrictEqual(calls, tc.expected, `scroll behavior for ${tc.name}`);
+    }
+
+    // Disappeared focused Today activity while >6 remain -> .pulse-activities-heading (not wrapping Show all).
+    await mountFresh();
+    const secondToday = surface.querySelector('[data-account-part="activities"]').querySelectorAll('.pulse-activity')[1];
+    secondToday.focus();
+    pulsePayload = basePulse({ activities: makeActs(8, 'u') });
+    listeners.get('cortex')({ event: 'finish', name: 'pulse' });
+    await settle();
+    assert(doc.activeElement.classList.contains('pulse-activities-heading'), 'Today missing link falls back to non-wrapping heading');
+    assertSafeFallback(doc.activeElement, 'Today heading fallback');
+
+    // Disappeared all Today activities (count -> 0) -> #pulse-account-panel-today.
+    const firstU = surface.querySelector('[data-account-part="activities"]').querySelector('.pulse-activity');
+    firstU.focus();
+    pulsePayload = basePulse({ activities: [] });
+    listeners.get('cortex')({ event: 'finish', name: 'pulse' });
+    await settle();
+    assert.strictEqual(doc.activeElement.id, 'pulse-account-panel-today', 'empty Today activities fall back to active tabpanel');
+    assertSafeFallback(doc.activeElement, 'Today panel fallback');
+
+    // Yesterday: preserve Show all & activity link across renderBriefing HTML change, and disambiguate subhead vs Experiences.
+    await mountFresh();
+    surface.querySelector('#pulse-account-tab-yesterday').click();
+    await settle();
+    const yShowAll = surface.querySelector('[data-yesterday-activities-show-all]');
+    assert(yShowAll, 'Yesterday Show all present');
+    yShowAll.focus();
+    briefingPayload = { ...briefingPayload, sections: { yesterday: '- revised yesterday summary.' } };
+    listeners.get('cortex')({ event: 'finish', name: 'morning_briefing' });
+    await settle();
+    assert(doc.activeElement?.hasAttribute?.('data-yesterday-activities-show-all'), 'renderBriefing preserves focus on Yesterday Show all');
+    assert.strictEqual(doc.activeElement.lastFocusOptions?.preventScroll, true);
+
+    const ySecond = surface.querySelector('[data-yesterday-activities-host]').querySelectorAll('.pulse-activity')[1];
+    ySecond.focus();
+    const ySecondHref = ySecond.getAttribute('href');
+    briefingPayload = { ...briefingPayload, sections: { yesterday: '- revised again.' } };
+    listeners.get('cortex')({ event: 'finish', name: 'morning_briefing' });
+    await settle();
+    assert.strictEqual(doc.activeElement?.getAttribute?.('href'), ySecondHref, 'renderBriefing preserves focus on Yesterday activity link');
+    assert.strictEqual(doc.activeElement.lastFocusOptions?.preventScroll, true);
+
+    // Yesterday focused activity disappears while Experiences are rendered -> Activities subhead (not Experiences subhead).
+    yView = { items: makeActs(4, 'z') };
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261016' });
+    await settle();
+    const activitiesSubhead = surface.querySelector('[data-yesterday-activities-host]').querySelector('.pulse-yesterday-subhead');
+    assert.strictEqual(doc.activeElement, activitiesSubhead, 'missing Yesterday link falls back to Activities subhead, not Experiences');
+    assertSafeFallback(doc.activeElement, 'Yesterday subhead fallback');
+
+    // Yesterday all activities hidden -> host hidden, focus lands on #pulse-account-panel-yesterday.
+    surface.querySelector('[data-yesterday-activities-host]').querySelector('.pulse-activity').focus();
+    yView = { items: [] };
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261016' });
+    await settle();
+    assert.strictEqual(surface.querySelector('[data-yesterday-activities-host]').hidden, true, 'empty Yesterday host is hidden');
+    assert.strictEqual(doc.activeElement.id, 'pulse-account-panel-yesterday', 'hidden Yesterday host falls back to active tabpanel');
+    assertSafeFallback(doc.activeElement, 'Yesterday panel fallback');
+
+    // Inactive-panel guard: refreshing hidden Yesterday panel does not steal focus from Today.
+    yView = { items: makeActs(8, 'y') };
+    await mountFresh();
+    const todayLink = surface.querySelector('[data-account-part="activities"]').querySelector('.pulse-activity');
+    todayLink.focus();
+    briefingPayload = { ...briefingPayload, sections: { yesterday: '- updated while on today.' } };
+    listeners.get('cortex')({ event: 'finish', name: 'morning_briefing' });
+    await settle();
+    assert.strictEqual(doc.activeElement, todayLink, 'inactive Yesterday refresh leaves Today focus untouched');
+  } finally {
+    win.appEvents = prevAppEvents;
+    if (prevHeight === undefined) delete win.innerHeight; else win.innerHeight = prevHeight;
+    if (prevComputed === undefined) delete win.getComputedStyle; else win.getComputedStyle = prevComputed;
+    if (prevDocEl === undefined) delete doc.documentElement; else doc.documentElement = prevDocEl;
+    rootEl._listeners = {};
+  }
+}
+
+async function yesterdayActivitiesRefreshLifecycle() {
+  const settle = async () => { for (let i = 0; i < 10; i += 1) await new Promise(resolve => setImmediate(resolve)); };
+  const prevAppEvents = win.appEvents;
+  const prevContinuity = win.solContinuity;
+  const prevLogError = win.logError;
+  const prevRouter = win.solRouter;
+  const prevHistory = win.history;
+  const listeners = new Map();
+  const logged = [];
+  let notifyConn = null;
+  let onReturnFn = null;
+  let onRestFn = null;
+  let isResting = false;
+  win.logError = (error, meta) => { logged.push({ error, meta }); };
+  win.solContinuity = {
+    resting: () => isResting,
+    onReturn(fn, opts) { onReturnFn = fn; onRestFn = opts?.onRest || null; return () => { onReturnFn = null; onRestFn = null; }; },
+  };
+  win.appEvents = {
+    linkLost: () => false,
+    onLink: () => () => {},
+    onConnectionState(cb) { notifyConn = cb; cb({ connected: true, state: 'connected' }); return () => { notifyConn = null; }; },
+    listen(tract, cb) { listeners.set(tract, cb); return () => listeners.delete(tract); },
+  };
+  const makeItems = (names) => ({ items: names.map((title, i) => ({ id: 'id-' + i, facet: 'work', title })) });
+  const dayPulse = (today, yDay, extra = {}) => ({
+    home_state: 'content',
+    health_glance: { verdict: 'ok', severity: 'green', headline: 'ready' },
+    needs_you_items: [],
+    today,
+    now: `${today.slice(0, 4)}-${today.slice(4, 6)}-${today.slice(6, 8)}T14:00:00Z`,
+    segment_count: 0,
+    activities: [],
+    narrative_content: null,
+    briefing_analysis_day: yDay,
+    briefing_exists: true,
+    briefing_phase: 'active',
+    briefing_sections: { yesterday: '- account.' },
+    ...extra,
+  });
+  let pulseData = dayPulse('20261017', '20261016');
+  let briefingData = { exists: true, phase: 'active', analysis_day: '20261016', meta: null, sections: { yesterday: '- account.' } };
+  let dayHandler = null;
+  const dayReads = () => apiRequests.filter(r => r.url.includes('/app/activities/api/day/')).length;
+  const labels = () => surface.querySelector('#pulse-account-panel-yesterday').querySelectorAll('.pulse-activity-text').map(e => e.innerHTML);
+  const deferred = () => {
+    let resolve;
+    let reject;
+    const promise = new Promise((res, rej) => { resolve = res; reject = rej; });
+    return { promise, resolve, reject };
+  };
+  apiResolver = (url) => {
+    if (url === '/app/home/api/pulse') return Promise.resolve(structuredClone(pulseData));
+    if (url === '/app/home/api/briefing') return Promise.resolve(structuredClone(briefingData));
+    if (url === '/api/system/status') return Promise.resolve({ security: { state: 'ok', flags: [] } });
+    if (url === '/api/notifications?limit=1') return Promise.resolve({ unread_total: 0 });
+    if (url === '/app/home/api/first-minutes') return Promise.resolve({ window_open: false });
+    if (url.includes('/app/activities/api/day/')) return dayHandler(url);
+    return Promise.resolve({});
+  };
+  const mount = async ({ connected = true, resting = false, arrival = null, step = 's1' } = {}) => {
+    isResting = resting;
+    win.solRouter = { arrival: () => arrival };
+    win.history = { state: { solRoute: { id: step } } };
+    win.appEvents.onConnectionState = (cb) => {
+      notifyConn = cb;
+      cb({ connected, state: connected ? 'connected' : 'connecting' });
+      return () => { notifyConn = null; };
+    };
+    apiRequests.length = 0;
+    logged.length = 0;
+    rootEl._listeners = {};
+    surface.innerHTML = '';
+    await win.SolViews.mount('home', { reportReady() {} });
+    await settle();
+  };
+
+  try {
+    // 1. Matching day change updates edited/hidden list in place & keeps expanded; unrelated events do not refetch.
+    let currentItems = makeItems(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8']);
+    dayHandler = () => Promise.resolve(structuredClone(currentItems));
+    await mount();
+    assert.strictEqual(dayReads(), 1, 'initial Yesterday load reads once');
+    surface.querySelector('[data-yesterday-activities-show-all]').click();
+    assert.strictEqual(labels().length, 8, 'expanded to 8');
+
+    // Non-matching day changes and ordinary pulse/vitals/cortex-pulse refreshes do not refetch Yesterday.
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261017' });
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261015' });
+    listeners.get('cortex')({ event: 'finish', name: 'pulse' });
+    await settle();
+    assert.strictEqual(dayReads(), 1, 'unrelated day change and pulse refresh do not refetch Yesterday');
+
+    // Matching day change reflects second-window edit + hide and keeps list expanded.
+    currentItems = { items: [
+      { id: 'id-0', facet: 'work', title: 'a1 edited' },
+      { id: 'id-1', facet: 'work', title: 'a2 hidden', hidden: true },
+      ...['a3', 'a4', 'a5', 'a6', 'a7', 'a8'].map((title, i) => ({ id: 'id-' + (i + 2), facet: 'work', title })),
+    ] };
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261016' });
+    await settle();
+    assert.strictEqual(dayReads(), 2, 'matching day change refetches Yesterday');
+    assert.strictEqual(labels().length, 7, 'expanded list stays open with hidden item removed');
+    assert.strictEqual(labels()[0], 'a1 edited', 'edited title updated in place');
+
+    // 2. Return while away, reconnect, and bfcache pageshow on Today vs Yesterday (plus pageshow negative twins).
+    surface.querySelector('#pulse-account-tab-today').click();
+    currentItems = makeItems(['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7', 'b8']);
+    onRestFn?.();
+    onReturnFn();
+    await settle();
+    assert.strictEqual(dayReads(), 2, 'onReturn while Today is active marks stale without immediate fetch');
+    surface.querySelector('#pulse-account-tab-yesterday').click();
+    await settle();
+    assert.strictEqual(dayReads(), 3, 'switching to Yesterday fetches fresh after stale mark');
+    assert.strictEqual(labels().length, 8, 'yesterdayActivitiesExpanded preserved across return and tab switch');
+    assert.strictEqual(labels()[0], 'b1');
+
+    // pageshow negative twins (persisted: false, and persisted: true while resting) issue zero reads; persisted: true refreshes.
+    doc.dispatchEvent({ type: 'pageshow', persisted: false });
+    await settle();
+    assert.strictEqual(dayReads(), 3, 'pageshow persisted:false does not refetch');
+    onRestFn?.();
+    doc.dispatchEvent({ type: 'pageshow', persisted: true });
+    await settle();
+    assert.strictEqual(dayReads(), 3, 'pageshow while resting does not refetch');
+    currentItems = makeItems(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8']);
+    onReturnFn();
+    await settle();
+    assert.strictEqual(dayReads(), 4, 'onReturn while Yesterday is open refreshes immediately');
+    assert.strictEqual(labels()[0], 'c1');
+    currentItems = makeItems(['d1', 'd2', 'd3', 'd4', 'd5', 'd6', 'd7', 'd8']);
+    doc.dispatchEvent({ type: 'pageshow', persisted: true });
+    await settle();
+    assert.strictEqual(dayReads(), 5, 'pageshow persisted:true refreshes Yesterday');
+    assert.strictEqual(labels()[0], 'd1');
+
+    // 3. Reconnect & change during in-flight read through real SolStore bypasses dedup; late stale resolve/reject cannot overwrite.
+    const pending = [];
+    dayHandler = () => { const d = deferred(); pending.push(d); return d.promise; };
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261016' });
+    assert.strictEqual(pending.length, 1, 'first refresh in flight');
+    notifyConn({ connected: false, state: 'disconnected' });
+    notifyConn({ connected: true, state: 'connected' });
+    assert.strictEqual(pending.length, 2, 'reconnect bypasses SolStore dedup and issues second read');
+    pending[0].resolve(makeItems(['stale-before']));
+    await settle();
+    assert.strictEqual(labels()[0], 'd1', 'stale reply resolving first is ignored');
+    pending[1].resolve(makeItems(['fresh-1', 'fresh-2', 'fresh-3', 'fresh-4', 'fresh-5', 'fresh-6', 'fresh-7']));
+    await settle();
+    assert.strictEqual(labels().length, 7, 'newer reply paints and keeps expanded');
+    assert.strictEqual(labels()[0], 'fresh-1');
+
+    // Late stale reply arriving AFTER newer reply, and late stale rejection, do not overwrite or log false error.
+    pending.length = 0;
+    logged.length = 0;
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261016' });
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261016' });
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261016' });
+    assert.strictEqual(pending.length, 3, 'three overlapping fresh reads issued');
+    pending[2].resolve(makeItems(['newest']));
+    await settle();
+    pending[0].resolve(makeItems(['stale-after']));
+    pending[1].reject(new Error('late stale fail'));
+    await settle();
+    assert.deepStrictEqual([...labels()], ['newest'], 'late stale reply/reject cannot overwrite newer list');
+    assert.strictEqual(logged.length, 0, 'superseded stale rejection does not log error');
+
+    // 4. Failures & malformed replies (error, null, {}, { items: null }) keep confirmed list, log error, and never wedge.
+    for (const bad of [
+      () => Promise.reject(new Error('offline')),
+      () => Promise.resolve(null),
+      () => Promise.resolve({}),
+      () => Promise.resolve({ items: null }),
+    ]) {
+      logged.length = 0;
+      dayHandler = bad;
+      listeners.get('change')({ event: 'changed', kind: 'day', key: '20261016' });
+      await settle();
+      assert.strictEqual(logged.length, 1, 'failure/malformed payload logs error');
+      assert.deepStrictEqual([...labels()], ['newest'], 'confirmed Yesterday list retained on bad reply');
+    }
+    dayHandler = () => Promise.resolve(makeItems(['recovered']));
+    surface.querySelector('#pulse-account-tab-today').click();
+    surface.querySelector('#pulse-account-tab-yesterday').click();
+    await settle();
+    assert.deepStrictEqual([...labels()], ['recovered'], 'subsequent tab switch recovers after bad reply');
+
+    // 5. First-connect recovery: resting suppresses reads; non-resting recovers once without re-reading pulse/briefing/security/notices.
+    dayHandler = () => Promise.reject(new Error('startup outage'));
+    await mount({ connected: false, resting: true });
+    assert.strictEqual(dayReads(), 1, 'startup attempt failed');
+    dayHandler = () => Promise.resolve(makeItems(['after-return']));
+    notifyConn({ connected: true, state: 'connected' });
+    await settle();
+    assert.strictEqual(dayReads(), 1, 'resting first-connect issues zero yesterday-activities reads');
+    onReturnFn();
+    await settle();
+    assert.strictEqual(dayReads(), 2, 'onReturn after resting recovers yesterday activities');
+    assert.deepStrictEqual([...labels()], ['after-return']);
+
+    dayHandler = () => Promise.reject(new Error('isolated startup fail'));
+    await mount({ connected: false, resting: false });
+    apiRequests.length = 0;
+    dayHandler = () => Promise.resolve(makeItems(['first-connect-ok']));
+    notifyConn({ connected: true, state: 'connected' });
+    await settle();
+    assert.deepStrictEqual(
+      apiRequests.map(r => r.url),
+      ['/app/activities/api/day/20261016/view'],
+      'isolated first-connect recovers only yesterday activities',
+    );
+    assert.deepStrictEqual([...labels()], ['first-connect-ok']);
+    notifyConn({ connected: true, state: 'connected' });
+    await settle();
+    assert.strictEqual(apiRequests.length, 1, 'duplicate connected state does not refetch');
+    notifyConn({ connected: false, state: 'disconnected' });
+    apiRequests.length = 0;
+    notifyConn({ connected: true, state: 'connected' });
+    await settle();
+    assert.strictEqual(dayReads(), 1, 'disconnect->reconnect issues exactly one fresh read (no double-fetch)');
+
+    // 6. Rollover while Today is active (renderBriefing analysis_day change) resets expanded & drops stale resolve/reject.
+    dayHandler = () => Promise.resolve(makeItems(['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8']));
+    await mount({ connected: true, resting: false, step: 'roll' });
+    surface.querySelector('[data-yesterday-activities-show-all]').click();
+    assert.strictEqual(labels().length, 8, 'expanded before rollover');
+    // Save Back state while expanded for the Back-restore check right after.
+    const savedBack = JSON.parse(JSON.stringify(win.SolViews.current().ctx.kept.save().state));
+    // Rollover while Today is active: late previous-day rejection logs no false error and resets expanded.
+    const oldReject = deferred();
+    dayHandler = () => oldReject.promise;
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261016' });
+    surface.querySelector('#pulse-account-tab-today').click();
+    logged.length = 0;
+    briefingData = { exists: true, phase: 'active', analysis_day: '20261017', meta: null, sections: { yesterday: '- new day.' } };
+    listeners.get('cortex')({ event: 'finish', name: 'morning_briefing' });
+    await settle();
+    oldReject.reject(new Error('old day failed late'));
+    await settle();
+    assert.strictEqual(logged.length, 0, 'late previous-day rejection after Today rollover logs no false error');
+    dayHandler = () => Promise.resolve(makeItems(['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8']));
+    surface.querySelector('#pulse-account-tab-yesterday').click();
+    await settle();
+    assert.strictEqual(labels().length, 6, 'analysis_day change while on Today reset yesterdayActivitiesExpanded to short list');
+
+    // Rollover while Today is active: late previous-day resolution cannot overwrite the new day.
+    const oldResolve = deferred();
+    dayHandler = () => oldResolve.promise;
+    listeners.get('change')({ event: 'changed', kind: 'day', key: '20261017' });
+    surface.querySelector('#pulse-account-tab-today').click();
+    briefingData = { exists: true, phase: 'active', analysis_day: '20261018', meta: null, sections: { yesterday: '- next day.' } };
+    listeners.get('cortex')({ event: 'finish', name: 'morning_briefing' });
+    await settle();
+    oldResolve.resolve(makeItems(['stale-old-day']));
+    await settle();
+    dayHandler = () => Promise.resolve(makeItems(['fresh-new-day']));
+    surface.querySelector('#pulse-account-tab-yesterday').click();
+    await settle();
+    assert.deepStrictEqual([...labels()], ['fresh-new-day'], 'late previous-day resolution after Today rollover is ignored');
+
+    // Back restore (leftWith.yesterday === true, previous day null) keeps yesterdayActivitiesExpanded === true.
+    briefingData = { exists: true, phase: 'active', analysis_day: '20261016', meta: null, sections: { yesterday: '- account.' } };
+    pulseData = dayPulse('20261017', '20261016');
+    win.solPlaces = { arriving: () => structuredClone(savedBack), drew() {} };
+    dayHandler = () => Promise.resolve(makeItems(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8']));
+    await mount({ connected: true, resting: false, step: 'back-restore' });
+    assert.strictEqual(labels().length, 8, 'Back restore preserves yesterdayActivitiesExpanded on first sync');
+    delete win.solPlaces;
+  } finally {
+    delete win.solPlaces;
+    win.appEvents = prevAppEvents;
+    win.solContinuity = prevContinuity;
+    if (prevLogError === undefined) delete win.logError; else win.logError = prevLogError;
+    if (prevRouter === undefined) delete win.solRouter; else win.solRouter = prevRouter;
+    if (prevHistory === undefined) delete win.history; else win.history = prevHistory;
+    rootEl._listeners = {};
+  }
 }
 
 // The day card while the page stays open, through a new day, and on the way back.
