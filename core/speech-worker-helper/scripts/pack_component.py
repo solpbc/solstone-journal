@@ -103,7 +103,7 @@ def expected_member_spec(target: str, recipe: dict) -> dict[str, tuple[str, bool
     if target == "linux-x86_64" or target == "linux-aarch64":
         return {
             "solstone-speech-worker": ("worker_executable", True),
-            "libonnxruntime.so.1.31.0": ("onnx_runtime_library", True),
+            recipe["runtime"]["unix"][target.replace("-", "_")]["ort_library_name"]: ("onnx_runtime_library", True),
             "LICENSE": ("license", False),
             "ORT-LICENSE": ("license", False),
             "ORT-ThirdPartyNotices.txt": ("third_party_notices", False),
@@ -117,7 +117,7 @@ def expected_member_spec(target: str, recipe: dict) -> dict[str, tuple[str, bool
     if target == "macos-arm64":
         return {
             "solstone-speech-worker": ("worker_executable", True),
-            "libonnxruntime.1.31.0.dylib": ("onnx_runtime_library", True),
+            recipe["runtime"]["unix"]["macos_arm64"]["ort_library_name"]: ("onnx_runtime_library", True),
             "LICENSE": ("license", False),
             "ORT-LICENSE": ("license", False),
             "ORT-ThirdPartyNotices.txt": ("third_party_notices", False),
@@ -154,15 +154,16 @@ def expected_member_spec(target: str, recipe: dict) -> dict[str, tuple[str, bool
 
 def target_metadata(target: str, component_version: str = "v1") -> tuple[str, str, str]:
     """Return (onnxruntime_version, min_os, enabled_ops)."""
+    unix = "1.32.0" if component_version == "v3" else "1.31.0"
     if target in ("linux-x86_64", "linux-aarch64"):
-        return ("1.31.0", "glibc-2.28", "ort-1.31.0-cpu-full")
+        return (unix, "glibc-2.28", f"ort-{unix}-cpu-full")
     if target == "macos-arm64":
-        return ("1.31.0", "macos-15.0", "ort-1.31.0-cpu-full")
+        return (unix, "macos-15.0", f"ort-{unix}-cpu-full")
     if target in ("windows-x86_64", "windows-aarch64"):
         ops = (
             "ort-1.25.0-cpu-indic-37ops"
             if component_version == "v1"
-            else "ort-1.25.0-cpu-speech-55ops"
+            else "ort-1.25.0-cpu-speech-59ops" if component_version == "v3" else "ort-1.25.0-cpu-speech-55ops"
         )
         return ("1.25.0", "windows-11", ops)
     fail(f"unsupported target: {target}")
@@ -235,15 +236,15 @@ def validate_stage(
     else:
         assert_sha(
             "ORT-ThirdPartyNotices.txt",
-            recipe["notices"]["ort_131_third_party_notices_sha256"],
-            "Unix ORT 1.31.0 ThirdPartyNotices.txt",
+            recipe["notices"]["ort_132_third_party_notices_sha256" if recipe["runtime"]["unix"]["version"]=="1.32.0" else "ort_131_third_party_notices_sha256"],
+            "Unix ORT ThirdPartyNotices.txt",
         )
         if target.startswith("linux-"):
             tkey = target.replace("-", "_")
             assert_sha(
-                "libonnxruntime.so.1.31.0",
+                recipe["runtime"]["unix"][tkey]["ort_library_name"],
                 recipe["runtime"]["unix"][tkey]["ort_library_sha256"],
-                f"{target} libonnxruntime.so.1.31.0",
+                f"{target} runtime library",
             )
 
     # Check SOURCE-DIRECTIONS.md stamped commit URL & absence of invalid flags
@@ -266,8 +267,14 @@ def validate_stage(
         or "Redistribution and use in source and binary forms" not in tpn_text
     ):
         fail("THIRD_PARTY_NOTICES.txt is missing kissfft copyright or LICENSES/BSD-3-Clause text")
-    if "sherpa-onnx-2026-07-09" in tpn_text or "v1.8.5-2026-07-09" not in tpn_text:
-        fail("THIRD_PARTY_NOTICES.txt has broken or missing openfst v1.8.5-2026-07-09 reference")
+    openfst = next(d for d in recipe["source"]["fetchcontent_deps"] if d["name"] == "openfst")
+    tag = "v" + openfst["version"].removeprefix("v")
+    if not openfst["url"].endswith(f"/tags/{tag}.tar.gz") or openfst["url"] not in tpn_text:
+        fail("THIRD_PARTY_NOTICES.txt is missing the pinned openfst source")
+    if "sherpa-cohere-v1" in recipe.get("adapters", []):
+        for credit in ("cohere_asr_v2", "Copyright (c) 2019 Yibo Cai", "Copyright 2022 Google LLC"):
+            if credit not in tpn_text:
+                fail(f"THIRD_PARTY_NOTICES.txt missing credit: {credit}")
 
     # Check RUST-NOTICES.txt contains header and all 22 linked runtime crates
     rn_text = files_data["RUST-NOTICES.txt"].decode("utf-8")
@@ -377,13 +384,13 @@ def main() -> None:
     ap.add_argument("--target", required=True, choices=VALID_TARGETS)
     ap.add_argument("--compiler", required=True)
     ap.add_argument("--rustc-version", required=True)
-    ap.add_argument("--component-version", choices=("v1", "v2"), default="v1")
+    ap.add_argument("--component-version", choices=("v1", "v2", "v3"), default="v1")
     ap.add_argument("--out-archive", required=True, type=pathlib.Path)
     ap.add_argument("--out-manifest", type=pathlib.Path, default=None)
     args = ap.parse_args()
 
     repo_root = args.repo_root.resolve()
-    recipe_name = "recipe.toml" if args.component_version == "v1" else "recipe-v2.toml"
+    recipe_name = "recipe.toml" if args.component_version == "v1" else f"recipe-{args.component_version}.toml"
     recipe_bytes = (repo_root / "core/speech-worker-helper" / recipe_name).read_bytes()
     recipe = tomllib.loads(recipe_bytes.decode("utf-8"))
 
@@ -422,7 +429,7 @@ def main() -> None:
         "protocol_version": 1,
         "adapters": adapters,
         "worker_version": "0.1.0",
-        "sherpa_onnx_version": "2.0.3",
+        "sherpa_onnx_version": recipe["source"]["sherpa_onnx"]["version"],
         "onnxruntime_version": ort_ver,
         "min_os": min_os,
         "compiler": args.compiler,

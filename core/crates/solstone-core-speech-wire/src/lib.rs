@@ -106,6 +106,103 @@ mod tests {
         }
     }
 
+    #[test]
+    fn cohere_members_and_window() {
+        let mut req = sample_open();
+        let mut alignment = req.members[2].clone();
+        alignment.filename = "alignment.json".into();
+        alignment.role = ModelRole::Alignment;
+        req.members.push(alignment);
+        assert!(validate_open_request(&req).is_err());
+        req.adapter = AdapterKind::SherpaCohereV1;
+        req.members[0].role = ModelRole::EncoderGraph;
+        let mut decoder = req.members[0].clone();
+        decoder.role = ModelRole::DecoderGraph;
+        decoder.filename = "decoder.onnx".into();
+        req.members.push(decoder);
+        req.max_window_samples = 480000;
+        validate_open_request(&req).unwrap();
+        for i in 0..req.members.len() {
+            let mut missing = req.clone();
+            missing.members.remove(i);
+            assert!(validate_open_request(&missing).is_err());
+        }
+        req.max_window_samples += 1;
+        assert!(validate_open_request(&req).is_err());
+        req.max_window_samples -= 1;
+        let mut joiner = req.members[0].clone();
+        joiner.role = ModelRole::JoinerGraph;
+        joiner.filename = "joiner.onnx".into();
+        req.members.push(joiner);
+        assert!(validate_open_request(&req).is_err());
+    }
+
+    #[test]
+    fn cohere_word_intervals() {
+        let words = ["한글".to_string(), "test!".to_string()];
+        let make = |text: &str, durations: &[f32]| {
+            normalize_sherpa_output_for_adapter(
+                AdapterKind::SherpaCohereV1,
+                text,
+                &words,
+                &[0.0, 0.25],
+                durations,
+                16000,
+            )
+        };
+        let payload = make("한글 test!", &[0.25, 0.5]).unwrap();
+        assert_eq!(payload.precision, NativePrecision::WordInterval);
+        assert_eq!(payload.fragments[1].join, " test!");
+        assert_eq!(payload.fragments[1].end_sample, 12000);
+        validate_decode_payload(&payload, 16000).unwrap();
+        for start in [3999, 12000] {
+            let mut bad = payload.clone();
+            bad.fragments[1].start_sample = start;
+            assert!(validate_decode_payload(&bad, 16000).is_err());
+        }
+        assert!(make("한글test!", &[0.25, 0.5]).is_err());
+        for invalid in [&[0.25][..], &[0.25, 0.0], &[0.3, 0.5], &[0.25, 1.0]] {
+            assert!(make("한글 test!", invalid).is_err());
+        }
+    }
+
+    #[test]
+    fn cohere_swapped_graphs() {
+        for (name, role, wrong) in [
+            ("encoder", ModelRole::EncoderGraph, ModelRole::DecoderGraph),
+            ("decoder", ModelRole::DecoderGraph, ModelRole::EncoderGraph),
+        ] {
+            let summary = OnnxGraphSummary {
+                ir_version: 8,
+                opset_imports: vec![(String::new(), 17)],
+                metadata: [
+                    ("model_type", "cohere-transcribe-2.0-nano"),
+                    ("graph_role", name),
+                    ("subsampling_factor", "8"),
+                    ("vocab_size", "14965"),
+                ]
+                .into_iter()
+                .map(|(k, v)| (k.into(), v.into()))
+                .collect(),
+                external_tensor_count: 1,
+                external_locations: ["model.weights".into()].into(),
+                max_external_end_by_location: [("model.weights".into(), 42)].into(),
+                primary_output_shape: None,
+            };
+            let verify = |r| {
+                verify_adapter_graph_metadata(
+                    AdapterKind::SherpaCohereV1,
+                    r,
+                    &summary,
+                    Some(14965),
+                    Some(8),
+                )
+            };
+            verify(role).unwrap();
+            assert!(verify(wrong).is_err());
+        }
+    }
+
     fn sample_ready(open: &OpenRequest) -> ReadyResponse {
         ReadyResponse {
             protocol_version: PROTOCOL_VERSION,

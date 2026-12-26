@@ -34,6 +34,7 @@ pub enum AdapterKind {
     SherpaZipformerTransducerV1,
     /// Omnilingual raw-waveform CTC offline model (e.g. Nara SAR Burmese).
     SherpaOmnilingualCtcV1,
+    SherpaCohereV1,
 }
 
 impl AdapterKind {
@@ -43,6 +44,7 @@ impl AdapterKind {
             Self::SherpaNemoCtcV1 => "sherpa-nemo-ctc-v1",
             Self::SherpaNemoTransducerV1 => "sherpa-nemo-transducer-v1",
             Self::SherpaZipformerTransducerV1 => "sherpa-zipformer-transducer-v1",
+            Self::SherpaCohereV1 => "sherpa-cohere-v1",
             Self::SherpaOmnilingualCtcV1 => "sherpa-omnilingual-ctc-v1",
         }
     }
@@ -70,6 +72,7 @@ impl AdapterKind {
     pub const fn max_window_samples_upper_bound(self) -> u32 {
         match self {
             Self::SherpaOmnilingualCtcV1 => OMNILINGUAL_CTC_MAX_WINDOW_SAMPLES,
+            Self::SherpaCohereV1 => 30 * SAMPLE_RATE,
             Self::SherpaNemoCtcV1
             | Self::SherpaNemoTransducerV1
             | Self::SherpaZipformerTransducerV1 => MAX_WINDOW_SAMPLES_UPPER_BOUND,
@@ -103,6 +106,7 @@ pub enum ModelRole {
     JoinerGraph,
     ExternalWeights,
     Tokens,
+    Alignment,
 }
 
 impl ModelRole {
@@ -417,6 +421,7 @@ pub fn validate_open_request(req: &OpenRequest) -> Result<(), ValidationError> {
     let mut decoder_count = 0usize;
     let mut joiner_count = 0usize;
     let mut tokens_count = 0usize;
+    let mut alignment_count = 0usize;
     let mut weights_count = 0usize;
     for member in &req.members {
         if !is_safe_plain_filename(&member.filename) {
@@ -439,11 +444,28 @@ pub fn validate_open_request(req: &OpenRequest) -> Result<(), ValidationError> {
             ModelRole::EncoderGraph => encoder_count += 1,
             ModelRole::DecoderGraph => decoder_count += 1,
             ModelRole::JoinerGraph => joiner_count += 1,
+            ModelRole::Alignment => alignment_count += 1,
             ModelRole::Tokens => tokens_count += 1,
             ModelRole::ExternalWeights => weights_count += 1,
         }
     }
+    if alignment_count != usize::from(req.adapter == AdapterKind::SherpaCohereV1) {
+        return Err(ValidationError::new(
+            "unexpected alignment vocabulary count",
+        ));
+    }
     match req.adapter {
+        AdapterKind::SherpaCohereV1 => {
+            if graph_count != 0
+                || encoder_count != 1
+                || decoder_count != 1
+                || joiner_count != 0
+                || tokens_count != 1
+                || weights_count != 1
+            {
+                return Err(ValidationError::new("invalid Cohere member set"));
+            }
+        }
         AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaOmnilingualCtcV1 => {
             if graph_count != 1
                 || encoder_count != 0
@@ -600,6 +622,7 @@ pub fn validate_decode_payload(
             ));
         }
     }
+    let mut prev_end = 0u32;
     let mut prev_start = 0u32;
     let mut joined = String::new();
     for (idx, frag) in payload.fragments.iter().enumerate() {
@@ -608,6 +631,12 @@ pub fn validate_decode_payload(
                 "blank or whitespace-only fragment join at index {idx}"
             )));
         }
+        if payload.precision == NativePrecision::WordInterval
+            && (frag.start_sample < prev_end || frag.start_sample == frag.end_sample)
+        {
+            return Err(ValidationError::new("empty or overlapping word interval"));
+        }
+        prev_end = frag.end_sample;
         if frag.start_sample > frag.end_sample {
             return Err(ValidationError::new(format!(
                 "inverted fragment interval at index {idx}: {}..{}",

@@ -631,6 +631,27 @@ pub fn verify_adapter_graph_metadata(
     expected_subsampling_factor: Option<u32>,
 ) -> Result<(), OnnxInspectError> {
     match (adapter, role) {
+        (AdapterKind::SherpaCohereV1, ModelRole::EncoderGraph | ModelRole::DecoderGraph) => {
+            let name = if role == ModelRole::EncoderGraph {
+                "encoder"
+            } else {
+                "decoder"
+            };
+            if summary.metadata.get("model_type").map(String::as_str)
+                != Some("cohere-transcribe-2.0-nano")
+                || summary.metadata.get("graph_role").map(String::as_str) != Some(name)
+                || summary.external_locations.len() != 1
+                || summary.opset_imports != [("".to_owned(), 17)]
+            {
+                return Err(OnnxInspectError::new("invalid Cohere graph metadata"));
+            }
+            verify_expected_model_metadata(summary, Some(14965), Some(8))?;
+            verify_expected_model_metadata(
+                summary,
+                expected_vocab_size,
+                expected_subsampling_factor,
+            )
+        }
         (AdapterKind::SherpaNemoCtcV1, ModelRole::Graph) => verify_expected_model_metadata(
             summary,
             expected_vocab_size,

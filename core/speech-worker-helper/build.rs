@@ -61,6 +61,24 @@ fn main() {
         }
     }
 
+    if cfg!(feature = "native-cohere") {
+        for file in ["csrc/cohere.cc", "csrc/align.cc"] {
+            println!("cargo:rerun-if-changed={file}");
+            build.file(file);
+        }
+        for dep in [
+            "eigen-src",
+            "kaldi_native_fbank-src",
+            "kaldi_native_io-src",
+            "kaldi_decoder-src",
+            "openfst-src/src/include",
+            "kaldifst-src",
+            "simple-sentencepiece-src",
+        ] {
+            build.include(sherpa_build.join("_deps").join(dep));
+        }
+        build.define("NOMINMAX", None);
+    }
     build.compile("solstone_speech_worker_shim");
 
     // Locate static archives produced by CMake (handle both Unix lib/ and Windows Release/ layouts).
@@ -84,6 +102,7 @@ fn main() {
         "kaldi-hmm-gmm-core",
         "sherpa-onnx-kaldifst-core",
         "sherpa-onnx-fstfar",
+        "sherpa-onnx-fstngram",
         "sherpa-onnx-fst",
         "kaldi-native-io-core",
         "kaldi_native_io_core",

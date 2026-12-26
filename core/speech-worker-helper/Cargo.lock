@@ -217,6 +217,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "solstone-core-speech-wire",
+ "unicode-normalization",
 ]
 
 [[package]]

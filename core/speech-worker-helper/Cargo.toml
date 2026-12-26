@@ -19,8 +19,10 @@ default = []
 # Requires SOLSTONE_SHERPA_SOURCE_DIR, SOLSTONE_SHERPA_BUILD_DIR, and
 # SOLSTONE_ORT_INCLUDE_DIR to point to verified offline build inputs.
 native-sherpa = ["dep:cc"]
+native-cohere = ["native-sherpa", "dep:unicode-normalization"]
 
 [dependencies]
+unicode-normalization = { version="0.1", optional=true }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = { version = "=1.0.157", features = ["preserve_order", "float_roundtrip"] }
 sha2 = "=0.10.9"

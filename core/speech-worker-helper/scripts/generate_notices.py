@@ -191,7 +191,7 @@ def build_cpp_notices(
         f"solstone-speech-worker (speech-worker-{component_version})",
         "",
         "This file contains the verbatim license and copyright notices for",
-        "sherpa-onnx v2.0.3 and all pinned static C/C++ dependencies compiled into",
+        f"sherpa-onnx {recipe['source']['sherpa_onnx']['version']} and pinned static C/C++ dependencies compiled into",
         "the optional native speech worker binary.",
         "",
         "Additional notices ship alongside this file in the same component directory:",
@@ -206,6 +206,37 @@ def build_cpp_notices(
         "",
     ]
 
+    if component_version == "v3":
+        lines.extend([
+            "Word timing in align.cc follows Transformers cohere_asr_v2 (Apache-2.0).",
+            "Copyright 2026 Cohere and the HuggingFace Inc. team. All rights reserved.",
+            "Rewritten in C++ by sol pbc. See the Apache License below.",
+            "",
+            "utf8_range (linked through protobuf)",
+            """MIT License
+
+Copyright (c) 2019 Yibo Cai
+Copyright 2022 Google LLC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.""",
+            "",
+        ])
     kissfft_bsd3_verified = False
     for entry in entries:
         name = entry["name"]
@@ -227,6 +258,8 @@ def build_cpp_notices(
         lines.append("=" * 78)
         lines.append("")
         for member in members:
+            if component_version == "v3" and name in {"sherpa-onnx","kaldi-native-fbank","kaldifst","openfst","kaldi-decoder","kaldi-hmm-gmm"}:
+                member = f"{name}-{entry['version']}/{member.split('/', 1)[1]}"
             raw = read_archive_member(archive_path, member)
             if not raw:
                 fail(f"empty license member {member} in {archive_path}")
@@ -542,7 +575,7 @@ def build_stamped_source_directions(
 ) -> bytes:
     if not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         fail(f"--source-commit must be a 40-character lowercase hex SHA, got {source_commit!r}")
-    src_name = "SOURCE-DIRECTIONS.md" if component_version == "v1" else "SOURCE-DIRECTIONS-v2.md"
+    src_name = "SOURCE-DIRECTIONS.md" if component_version == "v1" else f"SOURCE-DIRECTIONS-{component_version}.md"
     src_path = repo_root / "core/speech-worker-helper" / src_name
     text = src_path.read_text(encoding="utf-8")
     placeholder = "Source commit: UNSTAMPED"
@@ -567,12 +600,12 @@ def main() -> None:
     ap.add_argument("--rust-std-version", required=True)
     ap.add_argument("--rust-std-dir", type=pathlib.Path, default=None)
     ap.add_argument("--zig-licenses-dir", type=pathlib.Path, default=None)
-    ap.add_argument("--component-version", choices=("v1", "v2"), default="v1")
+    ap.add_argument("--component-version", choices=("v1", "v2", "v3"), default="v1")
     ap.add_argument("--out-dir", required=True, type=pathlib.Path)
     args = ap.parse_args()
 
     repo_root = args.repo_root.resolve()
-    recipe_name = "recipe.toml" if args.component_version == "v1" else "recipe-v2.toml"
+    recipe_name = "recipe.toml" if args.component_version == "v1" else f"recipe-{args.component_version}.toml"
     recipe_path = repo_root / "core/speech-worker-helper" / recipe_name
     recipe_bytes = recipe_path.read_bytes()
     recipe = tomllib.loads(recipe_bytes.decode("utf-8"))

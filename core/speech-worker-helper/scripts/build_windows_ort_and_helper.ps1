@@ -2,12 +2,12 @@
 # Copyright (c) 2026 sol pbc
 #
 # Network-denied controlled offline Windows x64 and ARM64 build for
-# solstone-speech-worker (speech-worker-v1 / speech-worker-v2):
+# solstone-speech-worker (speech-worker-v1 through v3):
 #   1. CPU-only reduced-ops ONNX Runtime 1.25.0 (37-op Indic config for v1 or
-#      unified 55-op speech config for v2, telemetry OFF, contrib/ML ops OFF,
+#      unified speech config for v2 or v3, telemetry OFF, contrib/ML ops OFF,
 #      ARM64 FP16 activation patch + Arm KleidiAI v1.20.0).
-#   2. Static sherpa-onnx v2.0.3 (pinned local archives seeded in build root
-#      under outbound firewall deny rules; kaldi-hmm-gmm /MT->/MD patch
+#   2. Static sherpa-onnx (pinned local archives seeded in build root
+#      under outbound firewall deny rules; v1/v2 kaldi-hmm-gmm /MT->/MD patch
 #      verified preimage/postimage).
 #   3. solstone-speech-worker.exe + speech_eval_driver.exe (x64 & ARM64,
 #      Cargo --locked --offline).
@@ -23,7 +23,7 @@ param(
     [Parameter(Mandatory = $true)][string]$ReportRoot,
     [Parameter(Mandatory = $false)][string]$ExpectedProductCommit = '',
     [Parameter(Mandatory = $false)][string]$BuilderHost = $env:COMPUTERNAME,
-    [Parameter(Mandatory = $false)][ValidateSet('v1', 'v2')][string]$ComponentVersion = 'v1'
+    [Parameter(Mandatory = $false)][ValidateSet('v1', 'v2', 'v3')][string]$ComponentVersion = 'v1'
 )
 
 Set-StrictMode -Version Latest
@@ -241,6 +241,26 @@ try {
         'simple-sentencepiece-0.7.tar.gz'                            = '1748a822060a35baa9f6609f84efc8eb54dc0e74b9ece3d82367b7119fdc75af'
         'json-3.12.0.tar.gz'                                         = '4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187'
     }
+    $features = 'native-sherpa'
+    $sherpaDirectory = 'sherpa-onnx-2.0.3'
+    $sherpaArchive = 'sherpa-onnx-v2.0.3.tar.gz'
+    if ($ComponentVersion -eq 'v3') {
+        $features = 'native-cohere'
+        $sherpaDirectory = 'sherpa-onnx-e08581f0079f56b6579d33e36ee4bc92c78fce8f'
+        $ortInputPins.Remove($sherpaArchive)
+        $sherpaArchive = "$sherpaDirectory.tar.gz"
+        $ortInputPins[$sherpaArchive] = '8c8900ec13c4a862713371d669cd8dfac63bbf35d99ec13aa6e03350ab35e98a'
+        $sherpaDepPins.Remove('kaldi-decoder-0.4.0.tar.gz')
+        $sherpaDepPins['kaldi-decoder-0.6.5.tar.gz'] = '05ff4b0350eb6e18f670d0c78903b3c5dab436e4321dffd90ef14f26ea6d7c85'
+        $sherpaDepPins.Remove('kaldi-native-fbank-1.23.1.tar.gz')
+        $sherpaDepPins['kaldi-native-fbank-1.24.0.tar.gz'] = 'ac3dd6f752a26833bbd64039ef2e96c3bbbc3499f34e97436523fac755aff6f9'
+        $sherpaDepPins.Remove('kaldi-hmm-gmm-1.2.1.tar.gz')
+        $sherpaDepPins['kaldi-hmm-gmm-1.4.0.tar.gz'] = '8bf0e2e13fe9f2a8d24ac6cc8ec74baba2e7d97dbe75da6b2733b0733b02d59b'
+        $sherpaDepPins.Remove('kaldifst-1.9.0.tar.gz')
+        $sherpaDepPins['kaldifst-1.9.2.tar.gz'] = '8007cfde794f6c5e287d0e5e22753c1cf3503c9b02512fbcd6dc5d75e5b41fa2'
+        $sherpaDepPins.Remove('openfst-1.8.5-2026-07-09.tar.gz')
+        $sherpaDepPins['openfst-1.8.5-2026-11-21.tar.gz'] = '9ea090fd9b17cf4edfbc47ab49f0645d1b70eb48cd21047c1897509c379a9ef1'
+    }
     foreach ($kv in $ortInputPins.GetEnumerator()) {
         Assert-Sha (Join-Path $InputsRoot $kv.Key) $kv.Value $kv.Key
     }
@@ -248,7 +268,10 @@ try {
         Assert-Sha (Join-Path $InputsRoot ('sherpa-deps\' + $kv.Key)) $kv.Value $kv.Key
     }
 
-    if ($ComponentVersion -eq 'v2') {
+    if ($ComponentVersion -eq 'v3') {
+        $opsConfigName = 'speech-v3-required-operators.config'
+        $expectedOpsSha = 'b89a1e4d03df329ede6e71d5f4cda954c34c667f56e1454799fe7dbe68f62f77'
+    } elseif ($ComponentVersion -eq 'v2') {
         $opsConfigName = 'speech-required-operators.config'
         $expectedOpsSha = 'e249142da73e048fc9958a566ab5750e728f8040e8b48ae60a21f64d40dbbc26'
     } else {
@@ -261,9 +284,10 @@ try {
     $armPatch = Join-Path $RepositoryRoot 'core\distribution\patches\onnxruntime-arm64-fp16-activation.patch'
     Assert-Sha $armPatch '453619afbf05d9005a582ce987f82883c89968a2092cbfa4fc86e08c07f241f8' 'onnxruntime-arm64-fp16-activation.patch'
 
-    $khgPatch = Join-Path $RepositoryRoot 'core\speech-worker-helper\patches\kaldi-hmm-gmm-msvc-md.patch'
-    Assert-Sha $khgPatch '961bdde21ee6491fe5eba6733dd27a68fecd0f416597172ee047e038176791ec' 'kaldi-hmm-gmm-msvc-md.patch'
-
+    if ($ComponentVersion -ne 'v3') {
+        $khgPatch = Join-Path $RepositoryRoot 'core\speech-worker-helper\patches\kaldi-hmm-gmm-msvc-md.patch'
+        Assert-Sha $khgPatch '961bdde21ee6491fe5eba6733dd27a68fecd0f416597172ee047e038176791ec' 'kaldi-hmm-gmm-msvc-md.patch'
+    }
     # 4. Locate MSVC x64 + ARM64 tools, Rust toolchain, and pre-fetch Rust targets/crates BEFORE firewall deny
     $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
     Require-File $vswhere 'vswhere.exe'
@@ -271,6 +295,7 @@ try {
     if ([string]::IsNullOrWhiteSpace($vsInstall)) {
         throw 'Visual Studio Build Tools with x64 and ARM64 VC tools are required'
     }
+    $env:VS170COMNTOOLS = Join-Path $vsInstall "Common7\Tools"
     $vcvars = Join-Path $vsInstall 'VC\Auxiliary\Build\vcvarsall.bat'
     Require-File $vcvars 'vcvarsall.bat'
     $msvcRoot = Get-ChildItem -LiteralPath (Join-Path $vsInstall 'VC\Tools\MSVC') -Directory | Sort-Object Name -Descending | Select-Object -First 1
@@ -321,7 +346,7 @@ try {
     $fbRoot = Join-Path $WorkRoot 'tools\flatbuffers'
     $ortSrcX64 = Join-Path $WorkRoot 'ort-src-x64'
     $ortSrcArm64 = Join-Path $WorkRoot 'ort-src-arm64'
-    $sherpaSrc = Join-Path $WorkRoot 'sherpa-onnx-2.0.3'
+    $sherpaSrc = Join-Path $WorkRoot $sherpaDirectory
     New-Item -ItemType Directory -Path $cmakeRoot, $pythonRoot, $protocRoot, $mirrorRoot, $fbRoot, $ortSrcX64, $ortSrcArm64 -Force | Out-Null
 
     [IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $InputsRoot 'win-ort-inputs\cmake.zip'), $cmakeRoot)
@@ -346,7 +371,12 @@ try {
 
     Run-Checked 'Extract ORT 1.25.0 source (x64)' $tarExe @('-xzf', (Join-Path $InputsRoot 'win-ort-inputs\onnx-source-faces.tar.gz'), '-C', $ortSrcX64)
     Run-Checked 'Extract ORT 1.25.0 source (arm64)' $tarExe @('-xzf', (Join-Path $InputsRoot 'win-ort-inputs\onnx-source-faces.tar.gz'), '-C', $ortSrcArm64)
-    Run-Checked 'Extract sherpa-onnx v2.0.3 source' $tarExe @('-xzf', (Join-Path $InputsRoot 'sherpa-onnx-v2.0.3.tar.gz'), '-C', $WorkRoot)
+    Run-Checked 'Extract sherpa-onnx source' $tarExe @('-xzf', (Join-Path $InputsRoot $sherpaArchive), '-C', $WorkRoot)
+    if ($ComponentVersion -eq 'v3') {
+        $adapterPatch = Join-Path $RepositoryRoot 'core\speech-worker-helper\patches\cohere-word-times.patch'
+        Assert-Sha $adapterPatch 'da3612df1902b461bcc0a61294ada5691e08293df398345eb712bc5cd695fe4a' 'Cohere word timing patch'
+        Run-Checked 'Apply Cohere word timing patch' $git @('-C', $sherpaSrc, 'apply', '--unidiff-zero', $adapterPatch)
+    }
 
     # CRITICAL GUARD: remove embedded face/VAD required-operators.config so build.py can ONLY see the selected speech ops config
     foreach ($srcDir in @($ortSrcX64, $ortSrcArm64)) {
@@ -405,6 +435,7 @@ try {
 
     # 7. Build controlled offline CPU ORT 1.25.0 (x64 & ARM64)
     $commonOrtDefines = @(
+        "CMAKE_GENERATOR_INSTANCE=$vsInstall",
         'CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL',
         'onnxruntime_USE_TELEMETRY=OFF',
         'onnxruntime_BUILD_UNIT_TESTS=OFF',
@@ -496,7 +527,7 @@ try {
     Copy-Item -LiteralPath $x64Cache -Destination (Join-Path $ReportRoot 'ort-x64-CMakeCache.txt')
     Copy-Item -LiteralPath $armCache -Destination (Join-Path $ReportRoot 'ort-arm64-CMakeCache.txt')
 
-    # 8. Build sherpa-onnx v2.0.3 static libs + solstone-speech-worker.exe + speech_eval_driver.exe (x64 & ARM64)
+    # 8. Build sherpa-onnx static libs + solstone-speech-worker.exe + speech_eval_driver.exe (x64 & ARM64)
     $ortInc = Join-Path $ortSrcX64 'include\onnxruntime\core\session'
     Require-File (Join-Path $ortInc 'onnxruntime_c_api.h') 'ORT 1.25.0 C API header'
 
@@ -548,6 +579,7 @@ try {
         $env:SHERPA_ONNXRUNTIME_LIB_DIR = $stubDir.Replace('\', '/')
 
         $sherpaCmakeArgs = @(
+            "-DCMAKE_GENERATOR_INSTANCE=$vsInstall",
             '-S', $sherpaSrc, '-B', $sherpaBuild,
             '-G', 'Visual Studio 17 2022', '-A', $t.vs_arch,
             '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL',
@@ -570,18 +602,20 @@ try {
             '-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /GR /EHsc /DORT_API_MANUAL_INIT'
         )
         # First configure unpacks FetchContent sources from local archives only
-        Run-Checked "Configure sherpa-onnx v2.0.3 offline ($tid)" $cmakeExe $sherpaCmakeArgs
+        Run-Checked "Configure sherpa-onnx offline ($tid)" $cmakeExe $sherpaCmakeArgs
 
-        $khgDir = Join-Path $sherpaBuild '_deps\kaldi_hmm_gmm-src'
-        $khgCmake = Join-Path $khgDir 'CMakeLists.txt'
-        Assert-Sha $khgCmake '7b68f5f90159cce557247ad27180b7c58cbd27af2c8dd9ecf29e167a8016de51' "kaldi-hmm-gmm CMakeLists.txt preimage ($tid)"
-        Run-Checked "Apply kaldi-hmm-gmm /MT->/MD patch ($tid)" $patchExe @(
-            '--binary', '--batch', '--forward', '--fuzz=0', '-p1',
-            '-d', $khgDir.Replace('\', '/'),
-            '--input', $khgPatch.Replace('\', '/')
-        )
-        Assert-Sha $khgCmake '72ba6f3395a050f90dc5c2ce0679a4aef2a09dd31d318e49f614022d4b9a90df' "kaldi-hmm-gmm CMakeLists.txt postimage ($tid)"
-        Run-Checked "Reconfigure sherpa-onnx after /MD patch ($tid)" $cmakeExe $sherpaCmakeArgs
+        if ($ComponentVersion -ne 'v3') {
+            $khgDir = Join-Path $sherpaBuild '_deps\kaldi_hmm_gmm-src'
+            $khgCmake = Join-Path $khgDir 'CMakeLists.txt'
+            Assert-Sha $khgCmake '7b68f5f90159cce557247ad27180b7c58cbd27af2c8dd9ecf29e167a8016de51' "kaldi-hmm-gmm CMakeLists.txt preimage ($tid)"
+            Run-Checked "Apply kaldi-hmm-gmm /MT->/MD patch ($tid)" $patchExe @(
+                '--binary', '--batch', '--forward', '--fuzz=0', '-p1',
+                '-d', $khgDir.Replace('\', '/'),
+                '--input', $khgPatch.Replace('\', '/')
+            )
+            Assert-Sha $khgCmake '72ba6f3395a050f90dc5c2ce0679a4aef2a09dd31d318e49f614022d4b9a90df' "kaldi-hmm-gmm CMakeLists.txt postimage ($tid)"
+            Run-Checked "Reconfigure sherpa-onnx after /MD patch ($tid)" $cmakeExe $sherpaCmakeArgs
+        }
         Run-Checked "Build sherpa-onnx-c-api ($tid)" $cmakeExe @('--build', $sherpaBuild, '--config', 'Release', '--target', 'sherpa-onnx-c-api', '--parallel', '12')
 
         $cargoTargetDir = Join-Path $WorkRoot "cargo-target-$tid"
@@ -603,7 +637,7 @@ set "SOLSTONE_ORT_INCLUDE_DIR=$ortInc"
 set "CARGO_TARGET_DIR=$cargoTargetDir"
 set "RUSTFLAGS="
 set "CARGO_ENCODED_RUSTFLAGS="
-cargo build --manifest-path "$helperManifest" --target $($t.rust_target) --release --locked --offline --features native-sherpa --bins
+cargo build --manifest-path "$helperManifest" --target $($t.rust_target) --release --locked --offline --features $features --bins
 exit /b %errorlevel%
 "@
         [IO.File]::WriteAllText($batch, $batchText, [Text.Encoding]::ASCII)

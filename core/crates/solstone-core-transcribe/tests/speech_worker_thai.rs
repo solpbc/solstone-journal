@@ -111,6 +111,7 @@ mod desktop {
             ModelRole::JoinerGraph => "joiner_graph",
             ModelRole::ExternalWeights => "external_weights",
             ModelRole::Tokens => "tokens",
+            ModelRole::Alignment => "alignment",
         }
     }
 

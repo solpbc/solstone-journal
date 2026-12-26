@@ -523,6 +523,53 @@ pub fn normalize_sherpa_output_for_adapter(
     samples_len: u32,
 ) -> Result<DecodePayload, ValidationError> {
     match adapter {
+        AdapterKind::SherpaCohereV1 => {
+            if tokens.join(" ") != raw_text
+                || tokens.len() != durations_sec.len()
+                || tokens.len() != timestamps_sec.len()
+                || !is_nfc(raw_text)
+            {
+                return Err(ValidationError::new("incomplete word alignment"));
+            }
+            let mut fragments = Vec::with_capacity(tokens.len());
+            let mut previous = 0;
+            for (i, word) in tokens.iter().enumerate() {
+                let start = timestamps_sec[i];
+                let duration = durations_sec[i];
+                if word.trim().is_empty()
+                    || word.trim() != word
+                    || !start.is_finite()
+                    || !duration.is_finite()
+                    || start < 0.0
+                    || duration <= 0.0
+                {
+                    return Err(ValidationError::new("invalid aligned word"));
+                }
+                let start_sample = (start * SAMPLE_RATE as f32).round() as u32;
+                let end_sample =
+                    start_sample.saturating_add((duration * SAMPLE_RATE as f32).round() as u32);
+                if start_sample < previous || end_sample <= start_sample || end_sample > samples_len
+                {
+                    return Err(ValidationError::new("invalid word interval"));
+                }
+                fragments.push(DecodedFragment {
+                    join: if i == 0 {
+                        word.clone()
+                    } else {
+                        format!(" {word}")
+                    },
+                    start_sample,
+                    end_sample,
+                    confidence: None,
+                });
+                previous = end_sample;
+            }
+            Ok(DecodePayload {
+                precision: NativePrecision::WordInterval,
+                text: raw_text.to_owned(),
+                fragments,
+            })
+        }
         AdapterKind::SherpaNemoCtcV1
         | AdapterKind::SherpaNemoTransducerV1
         | AdapterKind::SherpaOmnilingualCtcV1 => normalize_sherpa_output_inner(

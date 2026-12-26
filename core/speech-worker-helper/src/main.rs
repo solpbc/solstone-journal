@@ -27,6 +27,9 @@ use solstone_core_speech_wire::{
     validate_decode_payload, validate_open_request, write_frame,
 };
 
+#[cfg(feature = "native-cohere")]
+mod cohere;
+
 const MAX_GRAPH_HEADER_BYTES: u64 = 64 * 1024 * 1024;
 const WORKER_VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -50,6 +53,19 @@ trait RecognizerInstance {
 }
 
 trait SpeechBackend {
+    fn open_cohere(
+        &self,
+        _encoder: &Path,
+        _decoder: &Path,
+        _tokens: &Path,
+        _alignment: &Path,
+        _threads: u16,
+    ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+        Err((
+            ErrorCode::ModelLoadFailed,
+            "Cohere support unavailable".into(),
+        ))
+    }
     fn runtime_identity(&self) -> Result<&RuntimeIdentity, (ErrorCode, String)>;
     fn open_nemo_ctc(
         &self,
@@ -172,11 +188,19 @@ mod native_backend {
     fn expected_private_ort_filename() -> &'static str {
         #[cfg(target_os = "linux")]
         {
-            "libonnxruntime.so.1.31.0"
+            if cfg!(feature = "native-cohere") {
+                "libonnxruntime.so.1.32.0"
+            } else {
+                "libonnxruntime.so.1.31.0"
+            }
         }
         #[cfg(target_os = "macos")]
         {
-            "libonnxruntime.1.31.0.dylib"
+            if cfg!(feature = "native-cohere") {
+                "libonnxruntime.1.32.0.dylib"
+            } else {
+                "libonnxruntime.1.31.0.dylib"
+            }
         }
         #[cfg(target_os = "windows")]
         {
@@ -249,6 +273,18 @@ mod native_backend {
     }
 
     impl SpeechBackend for NativeSherpaBackend {
+        #[cfg(feature = "native-cohere")]
+        fn open_cohere(
+            &self,
+            encoder: &Path,
+            decoder: &Path,
+            tokens: &Path,
+            alignment: &Path,
+            threads: u16,
+        ) -> Result<Box<dyn RecognizerInstance>, (ErrorCode, String)> {
+            super::cohere::open(encoder, decoder, tokens, alignment, threads)
+                .map_err(|e| (ErrorCode::ModelLoadFailed, e))
+        }
         fn runtime_identity(&self) -> Result<&RuntimeIdentity, (ErrorCode, String)> {
             Ok(&self.identity)
         }
@@ -643,6 +679,7 @@ fn handle_open(
     let mut encoder_path: Option<PathBuf> = None;
     let mut decoder_path: Option<PathBuf> = None;
     let mut joiner_path: Option<PathBuf> = None;
+    let mut alignment_path = None;
     let mut tokens_path: Option<PathBuf> = None;
     let mut graphs_to_inspect: Vec<(ModelRole, Vec<u8>)> = Vec::new();
 
@@ -720,6 +757,7 @@ fn handle_open(
                     .push((ModelRole::JoinerGraph, graph_bytes.expect("joiner bytes")));
                 joiner_path = Some(canonical);
             }
+            ModelRole::Alignment => alignment_path = Some(canonical),
             ModelRole::Tokens => tokens_path = Some(canonical),
             ModelRole::ExternalWeights => {
                 external_sizes.insert(member.filename.clone(), actual_size);
@@ -763,6 +801,21 @@ fn handle_open(
     }
 
     let recognizer = match req.adapter {
+        AdapterKind::SherpaCohereV1 => {
+            let missing = || {
+                (
+                    ErrorCode::VerificationFailed,
+                    "incomplete Cohere pack".to_owned(),
+                )
+            };
+            backend.open_cohere(
+                encoder_path.as_deref().ok_or_else(missing)?,
+                decoder_path.as_deref().ok_or_else(missing)?,
+                &tokens_path,
+                alignment_path.as_deref().ok_or_else(missing)?,
+                req.num_threads,
+            )?
+        }
         AdapterKind::SherpaNemoCtcV1 => {
             let graph_path = graph_path.ok_or_else(|| {
                 (
@@ -808,7 +861,9 @@ fn handle_open(
             let model_type = match req.adapter {
                 AdapterKind::SherpaNemoTransducerV1 => "nemo_transducer",
                 AdapterKind::SherpaZipformerTransducerV1 => "transducer",
-                AdapterKind::SherpaNemoCtcV1 | AdapterKind::SherpaOmnilingualCtcV1 => {
+                AdapterKind::SherpaCohereV1
+                | AdapterKind::SherpaNemoCtcV1
+                | AdapterKind::SherpaOmnilingualCtcV1 => {
                     unreachable!()
                 }
             };

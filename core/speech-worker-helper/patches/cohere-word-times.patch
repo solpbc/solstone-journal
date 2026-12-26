@@ -1,0 +1,57 @@
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h b/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h
+index 2088a60..c55c520 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-decoder.h
+@@ -18,0 +19 @@ struct OfflineCohereTranscribeDecoderResult {
++  int guard = 0;
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc
+index 1c86ea4..fec85fa 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-greedy-search-decoder.cc
+@@ -7,0 +8,11 @@
++// Give short, natural repetitions room. Even one-token loops need 24 tokens.
++inline bool Runaway(const std::vector<int32_t>& ids) {
++  for (size_t width = 1; width <= 20; ++width) {
++    size_t count = std::max<size_t>(6, (24 + width - 1) / width);
++    if (ids.size() >= count * width &&
++        std::equal(ids.end() - count * width, ids.end() - width,
++                   ids.end() - (count - 1) * width)) return true;
++  }
++  return false;
++}
++
+@@ -90,0 +102,5 @@ OfflineCohereTranscribeGreedySearchDecoder::Decode(
++    if (Runaway(predicted_tokens)) {
++      std::vector<OfflineCohereTranscribeDecoderResult> stopped(1);
++      stopped[0].guard = 1;
++      return stopped;
++    }
+@@ -106 +122,2 @@ OfflineCohereTranscribeGreedySearchDecoder::Decode(
+-  ans[0].tokens = std::move(predicted_tokens);
++  if (max_token_id == eos) ans[0].tokens = std::move(predicted_tokens);
++  else ans[0].guard = 2;
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc b/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc
+index 0708193..7c1446b 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-model.cc
+@@ -82 +82 @@ class OfflineCohereTranscribeModel::Impl {
+-  std::pair<Ort::Value, Ort::Value> ForwardEncoder(Ort::Value features) {
++  std::pair<Ort::Value, Ort::Value> ForwardEncoder(Ort::Value features, Ort::Value *ctc, Ort::Value *boundaries) {
+@@ -104,0 +105,5 @@ class OfflineCohereTranscribeModel::Impl {
++    if (ctc && boundaries) {
++      if (encoder_out.size() != 4) throw std::runtime_error("missing timing outputs");
++      *ctc = std::move(encoder_out[2]);
++      *boundaries = std::move(encoder_out[3]);
++    }
+@@ -357,2 +362,2 @@ std::pair<Ort::Value, Ort::Value> OfflineCohereTranscribeModel::ForwardEncoder(
+-    Ort::Value features) const {
+-  return impl_->ForwardEncoder(std::move(features));
++    Ort::Value features, Ort::Value *ctc, Ort::Value *boundaries) const {
++  return impl_->ForwardEncoder(std::move(features), ctc, boundaries);
+diff --git a/sherpa-onnx/csrc/offline-cohere-transcribe-model.h b/sherpa-onnx/csrc/offline-cohere-transcribe-model.h
+index fc37c80..6ab8a7d 100644
+--- a/sherpa-onnx/csrc/offline-cohere-transcribe-model.h
++++ b/sherpa-onnx/csrc/offline-cohere-transcribe-model.h
+@@ -38 +38 @@ class OfflineCohereTranscribeModel {
+-  std::pair<Ort::Value, Ort::Value> ForwardEncoder(Ort::Value features) const;
++  std::pair<Ort::Value, Ort::Value> ForwardEncoder(Ort::Value features, Ort::Value *ctc = nullptr, Ort::Value *boundaries = nullptr) const;
