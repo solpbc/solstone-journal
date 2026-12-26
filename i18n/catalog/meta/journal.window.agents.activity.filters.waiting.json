@@ -1,0 +1,16 @@
+{
+  "description": "Says that the filters the owner has picked aren't in effect yet.",
+  "context": "Journal window, agents view, activity page. A line beside the filters and their \"apply\" button, shown while a pick differs from the filters behind the list on the page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f8b1e77e50274e3ed4667ffd68ce04ba52938ce186e903a31d0aa46418a810f9",
+  "max_length": 72,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

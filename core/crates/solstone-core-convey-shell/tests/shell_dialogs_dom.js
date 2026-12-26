@@ -634,12 +634,13 @@ async function main() {
     await test(`a question cancelled by ${how} settles without acting`, async () => {
       const p = makePage();
       p.el('unpair').focus();
-      const answer = p.win.SolQuestion.ask({message: 'remove?', action: 'remove'});
+      let moves = 0;
+      const answer = p.win.SolQuestion.ask({message: 'remove?', action: 'remove', onMove: () => { moves += 1; }});
       const dialog = p.doc.querySelector('.convey-question');
       if (how === 'cancel') dialog.querySelector('[data-question-cancel]').click();
       else if (how === 'Escape') p.key('Escape');
       else dialog.click();
-      assert.strictEqual(await answer, null);
+      assert.deepStrictEqual([await answer, moves], [null, 0]);
       focusIs(p, 'unpair', 'cancel returns to the opener');
     });
   }
@@ -676,7 +677,8 @@ async function main() {
       p.el('unpair').focus();
       const controller = new AbortController();
       const before = [...p.win.listeners.values()].reduce((n, list) => n + list.length, 0);
-      const answer = p.win.SolQuestion.ask({message: 'remove?', action: 'remove', signal: controller.signal});
+      let moves = 0;
+      const answer = p.win.SolQuestion.ask({message: 'remove?', action: 'remove', signal: controller.signal, onMove: () => { moves += 1; }});
       const oldAccept = p.doc.querySelector('[data-question-accept]');
       let returned = 0;
       p.el('unpair').addEventListener('focusin', () => { returned += 1; });
@@ -686,7 +688,7 @@ async function main() {
       p.el('support-title').focus();
       p.frame();
       oldAccept.click();
-      assert.strictEqual(await answer, null);
+      assert.deepStrictEqual([await answer, moves], [null, 1], 'no answer, and the view hears why');
       assert.ok(p.doc.querySelector('.convey-question') === null && !p.el('main-content').inert);
       focusIs(p, 'support-title', 'arrival focus');
       assert.strictEqual(returned, 0, 'the opener was never focused during the move');

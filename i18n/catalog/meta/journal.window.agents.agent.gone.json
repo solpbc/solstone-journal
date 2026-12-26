@@ -1,0 +1,16 @@
+{
+  "description": "Tells the owner that the agent whose page they opened is no longer connected to their journal.",
+  "context": "Journal window, agents view. A notice at the top of the list of agents, shown when an address or a return leads to an agent that was disconnected in the meantime.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1b5069131c321d5499b9778a7524cc31a8e36a2617ae919f2edc09073baaed82",
+  "max_length": 72,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

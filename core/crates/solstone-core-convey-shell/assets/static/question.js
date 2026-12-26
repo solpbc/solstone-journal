@@ -5,8 +5,9 @@
   let pending = false;
 
   // A question belongs to the view that asked it. Leaving is always cancel;
-  // only an answer on that same page can authorize its write.
-  function ask({ message, action, cancelLabel, value, signal, opener = document.activeElement }) {
+  // only an answer on that same page can authorize its write. `onMove` hears that a
+  // move took the question away, for a view that has more to do on a real no.
+  function ask({ message, action, cancelLabel, value, signal, onMove = null, opener = document.activeElement }) {
     if (pending || signal?.aborted) return Promise.resolve(null);
     pending = true;
     const address = global.location.href;
@@ -68,7 +69,9 @@
           if (target?.isConnected && !target.disabled) target.focus({ preventScroll: true });
           else document.getElementById('main-content')?.focus({ preventScroll: true });
         }
-        resolve(moving || signal?.aborted || global.location.href !== address ? null : answer);
+        const moved = moving || signal?.aborted || global.location.href !== address;
+        if (moved) onMove?.();
+        resolve(moved ? null : answer);
       }
       function leave() { finish(null, true); }
       // Firefox before 147 tells it late: then it is of the step the question is about.

@@ -575,7 +575,7 @@ function journal(overrides = {}) {
 
 // ---- one page with agents in it
 
-function makePage(env, address = '/app/agents/', { answers } = {}) {
+function makePage(env, address = '/app/agents/', { answers, place = null } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -608,6 +608,8 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
   doc.window = window;
   const entries = [{ url: current.href, state: { solRoute: { id: 'e0', owner: 'router' } } }];
   let index = 0;
+  // How the browser got to the entry it is on, as the shell says it (shell.html).
+  window.solEntry = { how: 'load' };
   window.history = {
     get state() { return entries[index].state; },
     get length() { return entries.length; },
@@ -622,10 +624,16 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
       entries[index] = { url: url === undefined || url === '' ? entries[index].url : new URL(url, current.href).href, state };
       location.set(entries[index].url);
     },
-    back() {
-      index -= 1;
+    back() { this.go(-1); },
+    go(steps) {
+      if (!steps || !entries[index + steps]) return;
+      const from = new URL(entries[index].url);
+      index += steps;
       location.set(entries[index].url);
+      window.solEntry.how = 'traverse';
       window.fire({ type: 'popstate', state: entries[index].state });
+      const to = new URL(entries[index].url);
+      if (from.pathname + from.search === to.pathname + to.search && from.hash !== to.hash) window.fire({ type: 'hashchange' });
     },
   };
   window.scrollY = 0;
@@ -791,6 +799,17 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'question.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);
+  // Coming back: the shell gives the view what it saved as it was left (places.js).
+  if (place) {
+    vm.runInContext(fs.readFileSync(path.join(shell, 'places.js'), 'utf8'), context);
+    window.solPlaces = { ...(context.window.solPlaces || context.solPlaces), arriving: () => place };
+  }
+  // The state is written down. What stands for words on their way is not.
+  page.kept = () => {
+    const { out, ...kept } = window.SolViews.current().ctx.kept.save();
+    return { ...JSON.parse(JSON.stringify(kept)), out };
+  };
+  page.blocks = () => window.SolViews.current().ctx.kept.blocks();
   // The page's router is on, as it is once a contract view has mounted: it owns the history's ids.
   window.solRouter.start('agents');
   // Opening another page is the router's; the cases only ask where to.
@@ -1068,7 +1087,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     p.press(p.find('button', 'try again'));
     await settle();
     assert.ok(p.q('h1')?.textContent === 'agents', 'the page draws');
-    assert.deepStrictEqual(p.ready, ['error'], 'ready is not reported again');
+    assert.deepStrictEqual(p.ready, ['error', 'content'], 'and it says it has come');
   });
 
   await test('reads out when the view goes are aborted, and late answers draw nothing', async () => {
@@ -1382,6 +1401,12 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(p.doc.activeElement === node, `the press starts on its control (${where(p)})`);
     p.press(node);
     await settle();
+  }
+  // Yes to leaving a page with picks on it. The shell asks once the browser is still.
+  async function leavePicks(p) {
+    await pass(p, 1);
+    answerQuestion(p);
+    await pass(p, 1);
   }
   function escape(p) {
     const event = p.doc.dispatch(p.doc.activeElement, { type: 'keydown', key: 'Escape' });
@@ -2144,6 +2169,7 @@ module.exports = async function agentsContractCases(manifestDir) {
 
     // Connection with body + womens_health: unchecking body hides/disables womens_health and drops it from PUT payload.
     await keyPress(p, p.q('[data-route="home"]'));
+    await leavePicks(p);
     await keyPress(p, p.q('[data-connection="oauth:g-body"]'));
     const row = p.q('label[data-option-of="body"]');
     const whBox = row.querySelector('input[name="category"]');
@@ -3287,7 +3313,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(!ticked(p, 'notes'), 'the journal\'s change shows');
     // Another agent's page starts from its own access.
     p.press(p.q('[data-route="home"]'));
-    await settle();
+    await leavePicks(p);
     await agentPage('oauth:g2')(p);
     assert.ok(!ticked(p, 'places') && ticked(p, 'transcripts'), 'and none of it is on another agent\'s page');
   });
@@ -3341,7 +3367,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     const { p, j } = await pressed(CHANGES['what an agent may see'], 'never');
     await pass(p, 1000);
     p.press(p.q('[data-route="home"]'));
-    await settle();
+    await leavePicks(p);
     await agentPage('oauth:g1')(p);
     assert.ok(!ticked(p, 'places') && ticked(p, 'notes'), 'what the journal lists');
     j.make(j.changes[0]);
@@ -3530,7 +3556,7 @@ module.exports = async function agentsContractCases(manifestDir) {
     await settle();
     assert.ok(rows() === 3 && !p.q('[data-memories-failed]'), `trying again goes on from there (${rows()})`);
     // The count on the agent's row stays as well.
-    p.press(p.q('a.back'));
+    p.press(p.q('.sol-parent'));
     await settle();
     p.press(p.q('[data-route="home"]'));
     await settle();
@@ -4513,6 +4539,356 @@ module.exports = async function agentsContractCases(manifestDir) {
     assert.ok(at.join() === '198.51.100.7,203.0.113.99,2222', `the newer one is still there (${at})`);
   });
 
+  await test('a server address says it is on its way while its save is out, and not when more was typed since', async () => {
+    const { p } = await pressed(CHANGES['your server'], 'held');
+    const on = (page) => [page.kept().unfinished, page.window.SolWrites.standing(page.kept().out)];
+    const at = () => on(p);
+    assert.deepStrictEqual(at(), [true, 'going']);
+    p.byId('byo-relay-address').value = '198.51.100.7';
+    assert.deepStrictEqual(at(), [true, null]);
+    const refused = await pressed(CHANGES['your server'], 'refused');
+    assert.deepStrictEqual(on(refused.p), [true, null]);
+    // So does a domain, which is saved as soon as the journal says so, before the page has read it.
+    for (const [ending, said] of [['held', [true, 'going']], ['ok', [true, 'saved']]]) {
+      const { p: own, j } = await keepingPage({ byo: { hostname: null, enabled: false } });
+      await LANE('byo')(own);
+      if (own.q('[data-action="byo-setup"]')) { act('byo-setup')(own); await settle(); }
+      own.byId('byo-hostname').value = 'jurnal.example.test';
+      assert.deepStrictEqual(on(own), [true, null], 'only typed');
+      own.holds.push((call) => call.method === 'GET' && call.url === '/app/agents/api/state');
+      j.ending = ending;
+      act('byo-save')(own);
+      await settle();
+      assert.deepStrictEqual(on(own), said, ending);
+    }
+  });
+
+  await test('the same server address typed again, after its save and after the journal has gone on, is unsaved', async () => {
+    const { p, j } = await pressed(CHANGES['your server'], 'ok');
+    const on = () => [p.kept().unfinished, p.window.SolWrites.standing(p.kept().out)];
+    const field = () => p.byId('byo-relay-address');
+    const { value } = field();
+    assert.deepStrictEqual(on(), [false, null], 'saved');
+    j.byo = { ...j.byo, relay: { ...j.byo.relay, address: '198.51.100.7' } };
+    for (const hidden of [true, false]) {
+      p.doc.hidden = hidden;
+      p.doc.dispatch(p.doc, { type: 'visibilitychange' });
+      await pass(p, 1);
+    }
+    assert.strictEqual(field().value, '198.51.100.7');
+    field().value = value;
+    assert.deepStrictEqual(on(), [true, null]);
+  });
+
+  await test('a name typed for a key is unsaved until the journal has it, and is there for the next time', async () => {
+    for (const [ending, on] of [['held', [true, 'going']], ['refused', [true, null]], ['ok', [false, null]]]) {
+      const { p, j } = await pressed(CHANGES['a key\'s name'], ending);
+      const { state, unfinished, out } = p.kept();
+      assert.deepStrictEqual([unfinished, p.window.SolWrites.standing(out), state.names.length], [...on, ending === 'ok' ? 0 : 1], ending);
+      if (ending !== 'refused') continue;
+      const [[, name]] = state.names;
+      p.press(p.q('[data-rename]'));
+      await settle();
+      assert.strictEqual(p.q('.convey-question input').value, name);
+      answerQuestion(p, null);
+      await settle();
+      assert.deepStrictEqual([p.kept().unfinished, j.changes.length], [false, 1], 'the owner leaves it at that');
+    }
+  });
+
+  await test('a name on its way as the owner leaves and comes back is saved or not once its change has ended', async () => {
+    for (const landed of [true, false]) {
+      const { p, j } = await pressed(CHANGES['a key\'s name'], 'held');
+      const { out, state } = p.kept();
+      p.leave();
+      p.window.solPlaces = { arriving: () => state, arrivingOut: () => out, drew() {} };
+      await p.arrive('/app/agents/#connection/bearer%3Ak1');
+      assert.strictEqual(p.kept().unfinished, true, 'nobody knows yet');
+      const [call] = j.changes;
+      if (landed) call.answer(j.make(call));
+      else call.answer({ error: 'no', reason_code: 'connection_rename_unsupported' }, 409);
+      await settle();
+      await pass(p, 1000);
+      assert.deepStrictEqual([p.kept().unfinished, p.kept().state.names.length, j.changes.length], landed ? [false, 0, 1] : [true, 1, 1], landed ? 'saved' : 'refused');
+      p.leave();
+    }
+  });
+
+  await test('what was on its way is looked for after a first read that failed, and what was open opens then', async () => {
+    // The journal answers again before that change has ended, or only after it.
+    for (const change of ['a key\'s name', 'a domain']) for (const early of [true, false]) {
+      const { p, j } = change === 'a domain' ? await keepingPage({ byo: { hostname: null, enabled: false } }) : await pressed(CHANGES[change], 'held');
+      if (change === 'a domain') {
+        await LANE('byo')(p);
+        if (p.q('[data-action="byo-setup"]')) { act('byo-setup')(p); await settle(); }
+        p.byId('byo-hostname').value = 'jurnal.example.test';
+        j.ending = 'held';
+        act('byo-save')(p);
+        await settle();
+        assert.strictEqual(p.byId('byo-hostname').readOnly, true, 'no other words from the press on');
+      }
+      const { out, state } = p.kept();
+      assert.strictEqual(p.window.SolWrites.standing(out), 'going', change);
+      const at = p.entry().url;
+      p.leave();
+      p.window.solPlaces = { arriving: () => state, arrivingOut: () => out, drew() {}, risk: () => null };
+      let lost = true;
+      p.holds.push((call) => lost && call.method === 'GET');
+      await p.arrive(at);
+      const fail = async () => { p.calls.filter((call) => call.method === 'GET' && !call.settled).forEach((call) => call.fail(new TypeError('Failed to fetch'))); await settle(); };
+      await fail();
+      if (early) lost = false;
+      assert.strictEqual(p.window.SolWrites.standing(p.kept().out), 'going', `${change}: known for another trip too`);
+      const [call] = j.changes;
+      call.answer(j.make(call));
+      await settle();
+      if (!early) { await fail(); lost = false; await pass(p, 9000); }
+      const says = `${change}, ${early ? 'the journal answers first' : 'the journal answers later'}`;
+      assert.deepStrictEqual([p.kept().unfinished, j.changes.length], [false, 1], `${says}: saved`);
+      assert.ok(change === 'a domain' ? p.byId('byo-hostname')?.value === 'jurnal.example.test' || p.main.textContent.includes('jurnal.example.test') : p.q('[data-rename]'), `${says}: what was open is open`);
+      p.leave();
+    }
+  });
+
+  const WORD_SAVES = {
+    'a domain': { start: { byo: { hostname: null, enabled: false } }, words: { 'byo-hostname': 'jurnal.example.test' }, save: 'byo-save' },
+    'a server\'s address': { start: { byo: { hostname: 'journal.example.test', enabled: false } }, words: { 'byo-relay-address': '203.0.113.9', 'byo-relay-port': '2222' }, save: 'byo-relay-save' },
+  };
+  // Typed and saved with the button of its own, and the save has no answer.
+  const wordsOut = async (one) => {
+    const { p, j } = await keepingPage(one.start);
+    await LANE('byo')(p);
+    if (p.q('[data-action="byo-setup"]')) { act('byo-setup')(p); await settle(); }
+    Object.entries(one.words).forEach(([id, value]) => { p.byId(id).value = value; });
+    j.ending = 'held';
+    act(one.save)(p);
+    await settle();
+    return { p, j, field: () => p.byId(Object.keys(one.words)[0]) };
+  };
+  const backTo = async (p, { out, state } = p.kept()) => {
+    p.leave();
+    p.window.solPlaces = { arriving: () => state, arrivingOut: () => out, drew() {}, risk: () => null };
+    await p.arrive('/app/agents/');
+  };
+
+  await test('of a server\'s address and port, one changed elsewhere meanwhile takes neither of the typed ones away', async () => {
+    const own = { address: '203.0.113.5', port: 22 };
+    for (const [which, relay, field, box] of [
+      ['address', { ...own, address: '192.0.2.9' }, ['byo-relay-port', '2222'], ['byo-relay-address', '203.0.113.9']],
+      ['port', { ...own, port: 2022 }, ['byo-relay-address', '203.0.113.9'], ['byo-relay-port', '2222']],
+    ]) {
+      const { p, j } = await keepingPage({ byo: { hostname: 'journal.example.test', enabled: false, relay: own } });
+      await LANE('byo')(p);
+      for (const [id, text] of [['byo-relay-address', '203.0.113.9'], ['byo-relay-port', '2222']]) {
+        const el = p.byId(id);
+        el.value = text;
+        p.doc.dispatch(el, { type: 'input' });
+      }
+      j.byo = { ...j.byo, relay };
+      await backTo(p);
+      await settle();
+      await pass(p, 1000);
+      const { words, wordsOver } = p.kept().state;
+      assert.deepStrictEqual([p.byId(field[0]).value, words.map(([id, { value }]) => [id, value]), wordsOver.map(({ id, value }) => [id, value])],
+        [field[1], [field], [box]], `the ${which} changed elsewhere`);
+      p.leave();
+    }
+  });
+
+  await test('a key\'s old name, given back and not sent, is kept for as long as another can still land', async () => {
+    const { p, j } = await pressed(CHANGES['a key\'s name'], 'never');
+    for (let n = 0; n < 8; n += 1) await pass(p, 10000);
+    p.press(p.q('[data-rename]'));
+    await settle();
+    const old = p.q('h1').textContent;
+    answerQuestion(p, old);
+    await settle();
+    await pass(p, 27000);
+    // It would go after a change nobody can vouch for.
+    assert.ok(p.q('.convey-question'), 'asked');
+    answerQuestion(p, null);
+    await settle();
+    for (let n = 0; n < 6; n += 1) await pass(p, 10000);
+    assert.deepStrictEqual([p.kept().state.names.map(([, name]) => name), p.kept().unfinished, j.changes.length], [[old], true, 1]);
+    p.leave();
+  });
+
+  await test('a server\'s own address typed and saved again while another can still be saved stays the owner\'s until it is saved', async () => {
+    const one = WORD_SAVES['a server\'s address'];
+    const { p, j } = await wordsOut({ ...one, start: { byo: { hostname: 'journal.example.test', enabled: false, relay: { address: '203.0.113.5', port: 22 } } } });
+    await pass(p, 70000);
+    const both = () => ['byo-relay-address', 'byo-relay-port'].map((id) => p.byId(id));
+    both().forEach((el) => { el.value = el.defaultValue; });
+    assert.strictEqual(p.kept().unfinished, true, 'typed');
+    act(one.save)(p);
+    await settle();
+    for (let n = 0; n < 8; n += 1) await pass(p, 10000);
+    const shown = () => both().map((el) => el.value);
+    assert.deepStrictEqual([shown(), p.kept().unfinished, j.changes.length], [['203.0.113.5', '22'], true, 1], 'not sent');
+    await backTo(p);
+    await settle();
+    assert.deepStrictEqual([shown(), p.kept().unfinished, j.changes.length], [['203.0.113.5', '22'], true, 1], 'and so on a return');
+    j.changes[0].answer(j.make(j.changes[0]));
+    await settle();
+    await pass(p, 6000);
+    assert.deepStrictEqual([shown(), p.kept().unfinished], [['203.0.113.5', '22'], true], 'the other one landed');
+    j.ending = 'ok';
+    act(one.save)(p);
+    await settle();
+    await pass(p, 6000);
+    assert.deepStrictEqual([shown(), p.kept().unfinished, j.changes.length], [['203.0.113.5', '22'], false, 2], 'saved');
+    p.leave();
+  });
+
+  // As if typed after the press.
+  await test('a port typed after its address was sent isn\'t taken for saved on a return, whatever becomes of the save', async () => {
+    const one = WORD_SAVES['a server\'s address'];
+    for (const [id, text] of [['byo-relay-port', '2200'], ['byo-relay-address', '203.0.113.77']]) for (const answer of ['taken', 'refused', 'never']) for (const again of [false, true]) {
+      const why = `${id}, ${answer}${again ? ', left once more' : ''}`;
+      const { p, j } = await wordsOut(one);
+      p.byId(id).value = text;
+      await backTo(p);
+      assert.deepStrictEqual([p.byId(id).value, p.kept().unfinished], [text, true], why);
+      if (again) await backTo(p);
+      const [call] = j.changes;
+      if (answer === 'taken') call.answer(j.make(call));
+      else if (answer === 'refused') call.answer({ error: 'no', reason_code: 'relay_invalid' }, 409);
+      await settle();
+      await pass(p, answer === 'never' ? 70000 : 6000);
+      if (again && answer !== 'never') await backTo(p);
+      assert.deepStrictEqual([p.byId(id)?.value, p.kept().unfinished, j.changes.length], [text, true, 1], why);
+      p.leave();
+    }
+  });
+
+  await test('a domain or a server\'s address whose save never ends can be typed and saved again, on the page and after a return', async () => {
+    for (const [name, one] of Object.entries(WORD_SAVES)) for (const away of [false, true]) {
+      const { p, j, field } = await wordsOut(one);
+      if (away) await backTo(p);
+      const why = `${name}, ${away ? 'back' : 'on the page'}`;
+      assert.strictEqual(field().readOnly, true, why);
+      await pass(p, 65000);
+      const [first] = Object.values(one.words);
+      assert.deepStrictEqual([field().readOnly, field().value, p.kept().unfinished, j.changes.length], [false, first, true, 1], `${why}: nobody could say`);
+      // The journal's own text again: the save can still land.
+      const other = name === 'a domain' ? 'another.example.test' : '203.0.113.10';
+      field().value = other;
+      assert.strictEqual(p.kept().unfinished, true, why);
+      // It never goes while the one before it could still be made after it.
+      j.ending = 'ok';
+      act(one.save)(p);
+      await settle();
+      for (let n = 0; n < 8; n += 1) await pass(p, 10000);
+      assert.deepStrictEqual([j.changes.length, field().readOnly, field().value, p.kept().unfinished], [1, false, other, true], `${why}: not sent, and the owner's to save`);
+      assert.ok(told(p).includes(unsettled(p, 'not_sent')), `${why}: which is said`);
+      j.changes[0].answer({ error: 'no', reason_code: name === 'a domain' ? 'invalid_hostname' : 'relay_invalid' }, 409);
+      await settle();
+      act(one.save)(p);
+      await settle();
+      await pass(p, 6000);
+      // Connecting a domain is a change after its own.
+      assert.ok(j.changes[1].body.includes(other), `${why}: sent`);
+      assert.deepStrictEqual([field()?.readOnly || false, p.kept().unfinished], [false, false], `${why}: saved`);
+      p.leave();
+    }
+  });
+
+  await test('a domain or a server\'s address saved while the owner was away is saved on the return, also when the first read is from before it', async () => {
+    for (const [name, one] of Object.entries(WORD_SAVES)) for (const ends of ['before the page is there', 'while the first read is out']) {
+      const why = `${name}, ${ends}`;
+      const { p, j, field } = await wordsOut(one);
+      const kept = p.kept();
+      const [call] = j.changes;
+      const before = JSON.parse(JSON.stringify(await j.answers(`${ORIGIN}/app/agents/api/state`, {}, { method: 'GET' })));
+      const early = [];
+      let first = true;
+      p.holds.push((read) => first && read.method === 'GET' && read.url.endsWith('/api/state') && Boolean(early.push(read)));
+      p.leave();
+      const saved = async () => { call.answer(j.make(call)); await settle(); };
+      if (ends === 'before the page is there') await saved();
+      p.window.solPlaces = { arriving: () => kept.state, arrivingOut: () => kept.out, drew() {}, risk: () => null };
+      const arrived = p.arrive('/app/agents/');
+      await settle();
+      assert.ok(early.length, why);
+      if (ends !== 'before the page is there') await saved();
+      first = false;
+      early.forEach((read) => read.answer(before));
+      await arrived;
+      await settle();
+      await pass(p, 3000);
+      assert.deepStrictEqual([p.kept().unfinished, field()?.readOnly || false, j.changes.length], [false, false, 1], why);
+      p.leave();
+    }
+  });
+
+  await test('a domain or a server\'s address takes no other words while it is being saved, and sends nothing twice, also after a return', async () => {
+    for (const [name, one] of Object.entries(WORD_SAVES)) for (const answer of ['taken', 'refused']) {
+      const { p, j } = await keepingPage(one.start);
+      const field = () => p.byId(Object.keys(one.words)[0]);
+      await LANE('byo')(p);
+      if (p.q('[data-action="byo-setup"]')) { act('byo-setup')(p); await settle(); }
+      Object.entries(one.words).forEach(([id, value]) => { p.byId(id).value = value; });
+      j.ending = 'held';
+      act(one.save)(p);
+      await settle();
+      assert.strictEqual(field().readOnly, true, `${name}: from the press on`);
+      const { out, state } = p.kept();
+      p.leave();
+      p.window.solPlaces = { arriving: () => state, arrivingOut: () => out, drew() {}, risk: () => null };
+      await p.arrive('/app/agents/');
+      assert.deepStrictEqual([field().value, field().readOnly], [Object.values(one.words)[0], true], `${name}: as at the press`);
+      act(one.save)(p);
+      await settle();
+      const { length } = j.changes;
+      const [call] = j.changes;
+      call.answer(...(answer === 'taken' ? [j.make(call)] : [{ error: 'no', reason_code: 'relay_invalid' }, 409]));
+      await settle();
+      await pass(p, 6000);
+      assert.deepStrictEqual([length, p.kept().unfinished, field()?.readOnly || false], [1, answer === 'refused', false], `${name}: ${answer}`);
+      p.leave();
+    }
+  });
+
+  await test('a name that wasn\'t saved outlives a Back that closes the question, and not a no', async () => {
+    const { p } = await pressed(CHANGES['a key\'s name'], 'refused');
+    const names = () => p.kept().state.names.map(([, name]) => name);
+    const had = names();
+    assert.strictEqual(had.length, 1);
+    p.press(p.q('[data-rename]'));
+    await settle();
+    p.window.fire({ type: 'popstate', state: p.entry().state });
+    await settle();
+    assert.ok(!p.q('.convey-question'));
+    assert.deepStrictEqual([names(), p.kept().unfinished], [had, true], 'the owner never said no');
+  });
+
+  await test('a saved domain counts as saved until what the journal has is on the page', async () => {
+    const { p: own } = await keepingPage({ byo: { hostname: null, enabled: false } });
+    await LANE('byo')(own);
+    if (own.q('[data-action="byo-setup"]')) { act('byo-setup')(own); await settle(); }
+    own.byId('byo-hostname').value = 'jurnal.example.test';
+    // The page's own reads: the journal's state answers, and what is drawn with it doesn't yet.
+    own.doc.hidden = true;
+    own.doc.dispatch(own.doc, { type: 'visibilitychange' });
+    own.doc.hidden = false;
+    own.holds.push((call) => call.method === 'GET' && call.url === '/app/agents/api/memories');
+    act('byo-save')(own);
+    await settle();
+    const field = own.byId('byo-hostname');
+    const typed = field && field.value !== field.defaultValue;
+    const { unfinished, out } = own.kept();
+    assert.ok(!unfinished || own.window.SolWrites.standing(out) === 'saved', `${typed}, ${unfinished}`);
+  });
+
+  await test('another server address, typed after a save nobody can vouch for, isn\'t saved by that one\'s late answer', async () => {
+    const { p, j } = await pressed(CHANGES['your server'], 'held');
+    const stands = () => p.window.SolWrites.standing(p.kept().out);
+    p.byId('byo-relay-address').value = '198.51.100.7';
+    j.changes[0].answer(j.make(j.changes[0]));
+    await settle();
+    assert.deepStrictEqual([p.kept().unfinished, stands()], [true, null], 'only the first one is saved');
+  });
+
   await test('turning the domain off and removing it are one at a time', async () => {
     const start = { byo: { ...BYO, enabled: true } };
     for (const [first, second] of [['byo-off', 'byo-remove'], ['byo-remove', 'byo-off']]) {
@@ -4573,6 +4949,421 @@ module.exports = async function agentsContractCases(manifestDir) {
     act('byo-save')(p);
     await settle();
     assert.ok(j.byo.hostname === 'journal.example.test', `and is (${j.byo.hostname})`);
+  });
+
+  // ---- coming back
+
+  // Another view takes the page, and the owner returns to the address that was kept.
+  const comeBack = async (p, j) => {
+    // On a back the browser is at the next page by the time the view is asked.
+    p.window.history.pushState({}, '', '/app/home/');
+    const { state: place, href } = p.kept();
+    p.leave();
+    j.changes.length = 0;
+    const back = await boot(env, href, { answers: j.answers, place });
+    assert.deepStrictEqual([back.ready, j.changes.length], [['content'], 0], 'drawn once, and nothing is sent');
+    return back;
+  };
+  const type = (p, id, text) => {
+    const field = p.byId(id);
+    field.focus();
+    field.value = text;
+    p.doc.dispatch(field, { type: 'input' });
+  };
+  const OLDER = Array.from({ length: 5 }, (_, i) => ({ ...MEMORY, segment: `0${i + 1}0000_1`, content: `note ${i}` }));
+
+  await test('the owner comes back to each of agents\' own pages, and its way up leads to the first one', async () => {
+    for (const [open, heading] of [
+      [agentPage('oauth:g2'), 'Codex'],
+      [async (p) => { p.press(p.q('[data-route="activity"]')); await settle(); }, 'activity'],
+      [async (p) => { await agentPage('oauth:g1')(p); p.press(p.q('[data-memories]')); await settle(); }, 'Claude'],
+    ]) {
+      const { p, j } = await keepingPage({ memories: [MEMORY, SECOND, ...OLDER], pageSize: 3 });
+      p.window.scrollY = 420;
+      await open(p);
+      const title = p.q('h1').textContent;
+      assert.ok(title.toLowerCase().includes(heading.toLowerCase()), title);
+      const back = await comeBack(await comeBack(p, j), j);
+      assert.strictEqual(back.q('h1').textContent, title);
+      back.window.scrollY = 30;
+      back.press(back.q('.sol-parent'));
+      await settle();
+      if (!back.q('[data-agents-heading]')) { back.press(back.q('.sol-parent')); await settle(); }
+      assert.ok(back.q('[data-agents-heading]'), 'the first page');
+      assert.strictEqual(back.window.scrollY, 420, 'where it was');
+    }
+  });
+
+  await test('as many memories as were on the page are there again, and one that was opened is', async () => {
+    const { p, j } = await keepingPage({ memories: [MEMORY, SECOND, ...OLDER.slice(0, 4), { ...OLDER[4], content: 'long '.repeat(80) }], pageSize: 3 });
+    await agentPage('oauth:g1')(p);
+    p.press(p.q('[data-memories]'));
+    await settle();
+    p.press(p.q('[data-memories-older]'));
+    await settle();
+    p.press(p.q('[data-memory-open]'));
+    const rows = p.qa('.mem').length;
+    assert.ok(rows === 6 && !p.q('[data-memory-open]'), `${rows}`);
+    const back = await comeBack(p, j);
+    assert.deepStrictEqual([back.qa('.mem').length, back.q('[data-memory-open]')], [6, null]);
+    assert.strictEqual(new Set(back.qa('.mem').map((row) => row.dataset.place)).size, 6, 'each row has a name of its own');
+  });
+
+  await test('activity comes back with the filters in effect and the ones only picked, which are marked as waiting', async () => {
+    const { p, j } = await keepingPage();
+    p.press(p.q('[data-route="activity"]'));
+    await settle();
+    const waiting = (page) => !page.q('[data-filters-waiting]').hidden;
+    p.byId('a-outcome').value = 'served';
+    act('filter-activity')(p);
+    await settle();
+    assert.strictEqual(waiting(p), false);
+    p.byId('a-from').value = '2026-11-01';
+    p.doc.dispatch(p.byId('a-from'), { type: 'change' });
+    assert.strictEqual(waiting(p), true);
+    const back = await comeBack(p, j);
+    assert.deepStrictEqual([back.byId('a-outcome').value, back.byId('a-from').value, waiting(back)], ['served', '2026-11-01', true]);
+    const asked = back.calls.filter((call) => call.url.startsWith('/app/agents/api/activity')).map((call) => call.url).at(-1);
+    assert.ok(asked.includes('served') && !asked.includes('from='), asked);
+  });
+
+  await test('a return reads the activity with the filters it had before the page is drawn', async () => {
+    const asked = [];
+    const read = async (url) => { asked.push(url); };
+    const { p } = await keepingPage();
+    await p.window.SolViews.needs('agents', { pathname: '/app/agents/', search: '', hash: '#activity', place: { filters: { outcome: 'served', tool: '', agent: '', from: '', to: '' } } }, read);
+    assert.ok(asked.some((url) => url.includes('activity') && url.includes('outcome=served')), asked.join());
+  });
+
+  await test('a return that could not be read tells the page it has come once a try does', async () => {
+    const { p, j } = await keepingPage();
+    await agentPage('oauth:g2')(p);
+    const title = p.q('h1').textContent;
+    const { state: place, href } = p.kept();
+    p.leave();
+    const back = makePage(env, href, { answers: j.answers, place });
+    back.statuses.push([(call) => call.url === '/app/agents/api/state', 500]);
+    back.loadScript();
+    back.place();
+    await back.mount();
+    await settle();
+    assert.deepStrictEqual(back.ready, ['error']);
+    back.statuses.length = 0;
+    back.press(back.q('[data-action="reload"]'));
+    await settle();
+    assert.deepStrictEqual([back.ready, back.q('h1').textContent], [['error', 'content'], title]);
+  });
+
+  await test('a return that could not be read comes by itself once the journal answers', async () => {
+    const { p, j } = await keepingPage();
+    await agentPage('oauth:g2')(p);
+    const title = p.q('h1').textContent;
+    const { state: place, href } = p.kept();
+    p.leave();
+    const back = makePage(env, href, { answers: j.answers, place });
+    back.statuses.push([(call) => call.url === '/app/agents/api/state', 500]);
+    back.loadScript();
+    back.place();
+    await back.mount();
+    await settle();
+    await pass(back, 20000);
+    assert.strictEqual(back.ready.includes('content'), false);
+    back.statuses.length = 0;
+    await pass(back, 20000);
+    assert.deepStrictEqual([back.ready.at(-1), back.q('h1').textContent], ['content', title]);
+  });
+
+  await test('a back or forward to one of agents\' own pages opens it at its address', async () => {
+    const { p } = await keepingPage({ memories: [MEMORY, SECOND, ...OLDER], pageSize: 3 });
+    await agentPage('oauth:g1')(p);
+    const pages = [p.q('h1').textContent];
+    p.press(p.q('[data-memories]'));
+    await settle();
+    pages.push(p.q('h1').textContent);
+    assert.notStrictEqual(pages[0], pages[1]);
+    const { hash } = p.window.location;
+    assert.ok(hash.startsWith('#memories/'), hash);
+    for (let trip = 0; trip < 2; trip += 1) {
+      p.window.history.back();
+      await settle();
+      assert.strictEqual(p.q('h1').textContent, pages[0], 'the page before it');
+      p.window.history.go(1);
+      await settle();
+      assert.deepStrictEqual([p.window.location.hash, p.q('h1').textContent, p.qa('.mem').length], [hash, pages[1], 3], `trip ${trip}`);
+    }
+  });
+
+  await test('an address typed for the owner\'s own domain is there again, twice, and also after another page of agents', async () => {
+    const { p, j } = await keepingPage({ byo: { hostname: null, enabled: false } });
+    await LANE('byo')(p);
+    if (p.q('[data-action="byo-setup"]')) { act('byo-setup')(p); await settle(); }
+    type(p, 'byo-hostname', 'jurnal.exam');
+    await agentPage('oauth:g2')(p);
+    assert.strictEqual(p.kept().unfinished, true, 'typed on the page behind this one');
+    p.press(p.q('.sol-parent'));
+    await settle();
+    assert.strictEqual(p.byId('byo-hostname').value, 'jurnal.exam');
+    let back = p;
+    for (let trip = 1; trip <= 2; trip += 1) {
+      back = await comeBack(back, j);
+      assert.deepStrictEqual([back.byId('byo-hostname').value, back.kept().unfinished], ['jurnal.exam', true], `trip ${trip}`);
+    }
+    type(back, 'byo-hostname', '');
+    assert.strictEqual(back.kept().unfinished, false);
+  });
+
+  await test('words whose field has something newer by now are shown beside it, until they are discarded', async () => {
+    const own = { ...BYO, relay: { address: '203.0.113.24', port: 22, state: 'connected' } };
+    for (const [start, id, change] of [
+      [{ byo: { hostname: null, enabled: false } }, 'byo-hostname', (j) => { j.byo = { ...BYO, hostname: 'other.example.test' }; }],
+      [{ byo: own }, 'byo-relay-address', (j) => { j.byo = { ...own, relay: { ...own.relay, address: '198.51.100.7' } }; }],
+    ]) {
+      const { p, j } = await keepingPage(start);
+      await LANE('byo')(p);
+      if (p.q('[data-action="byo-setup"]')) { act('byo-setup')(p); await settle(); }
+      type(p, id, 'my own words');
+      change(j);
+      const back = await comeBack(p, j);
+      const box = back.q('[data-words-over]');
+      assert.ok(box?.textContent.includes('my own words') && back.byId(id)?.value !== 'my own words', id);
+      assert.strictEqual(back.kept().unfinished, true);
+      const again = await comeBack(back, j);
+      assert.ok(again.q('[data-words-over]')?.textContent.includes('my own words'), 'and again');
+      const drop = again.q('[data-words-drop]');
+      drop.focus();
+      again.press(drop);
+      await settle();
+      assert.deepStrictEqual([again.q('[data-words-over]'), again.kept().unfinished], [null, false]);
+      assert.strictEqual(again.doc.activeElement, again.q('h1'));
+    }
+  });
+
+  await test('permission picks that aren\'t saved are asked about on every way off the page, and never brought back', async () => {
+    const ways = {
+      'the way up': (p) => p.press(p.q('.sol-parent')),
+      'all its memories': (p) => p.press(p.q('[data-memories]')),
+      'its requests': (p) => p.press(p.q('[data-activity-connection]')),
+    };
+    for (const [name, leave] of Object.entries(ways)) {
+      const { p } = await keepingPage({ memories: [MEMORY, SECOND, ...OLDER], pageSize: 3 });
+      await agentPage('oauth:g1')(p);
+      const box = () => p.qa('input[name=category]').find((node) => node.value === 'calendar');
+      const drawn = box().checked;
+      box().checked = !drawn;
+      p.doc.dispatch(box(), { type: 'change' });
+      assert.strictEqual(p.blocks(), true, name);
+      const title = p.q('h1').textContent;
+      leave(p);
+      await pass(p, 1);
+      answerQuestion(p, null);
+      await settle();
+      assert.deepStrictEqual([p.q('h1').textContent, box().checked, p.q('.convey-question')], [title, !drawn, null], `${name}: no stays`);
+      leave(p);
+      await leavePicks(p);
+      assert.ok(p.q('h1').textContent !== title && !p.blocks(), `${name}: yes goes on`);
+    }
+    const { p, j } = await keepingPage();
+    await agentPage('oauth:g1')(p);
+    const before = p.qa('input[name=category]').map((node) => node.checked);
+    p.qa('input[name=category]').forEach((node) => { node.checked = !node.checked; });
+    assert.ok(!/calendar|transcripts|category/.test(JSON.stringify(p.kept())), 'no pick is in what is kept');
+    const back = await comeBack(p, j);
+    assert.deepStrictEqual([back.qa('input[name=category]').map((node) => node.checked), back.blocks()], [before, false]);
+  });
+
+  await test('permissions picked while a back waits for the journal are asked about before the page turns', async () => {
+    for (const first of [false, true]) for (const yes of [false, true]) {
+      const { p } = await keepingPage();
+      await agentPage('oauth:g1')(p);
+      const box = (value) => p.qa('input[name=category]').find((node) => node.value === value);
+      const pick = (value) => { box(value).checked = !box(value).checked; p.doc.dispatch(box(value), { type: 'change' }); };
+      const title = p.q('h1').textContent;
+      if (first) pick('calendar');
+      const waiting = [];
+      const say = async () => { waiting.splice(0).forEach((resolve) => resolve('same')); await settle(); await pass(p, 1); };
+      p.window.solDashboardLock = { ...p.window.solDashboardLock, sameJournal: () => new Promise((resolve) => { waiting.push(resolve); }) };
+      p.window.history.back();
+      await settle();
+      if (first) await leavePicks(p);
+      assert.deepStrictEqual([p.q('.convey-question'), waiting.length, p.q('h1').textContent], [null, 1, title], 'the page stays up until the journal has said');
+      pick('transcripts');
+      const picked = p.qa('input[name=category]').map((node) => node.checked);
+      await say();
+      assert.ok(p.q('.convey-question'), 'asked about what was picked since');
+      answerQuestion(p, yes ? undefined : null);
+      await pass(p, 1);
+      await say();
+      assert.strictEqual(p.q('.convey-question'), null, 'and only once');
+      if (yes) assert.ok(p.q('[data-agents-heading]') && !p.blocks());
+      else assert.deepStrictEqual([p.q('h1').textContent, p.qa('input[name=category]').map((node) => node.checked), p.blocks()], [title, picked, true]);
+      assert.strictEqual(p.writes().length, 0);
+    }
+  });
+
+  await test('picks given up for a step that then fails leave the page as the journal has it, options and all', async () => {
+    const { p } = await keepingPage();
+    await agentPage('oauth:g1')(p);
+    const drawn = () => [p.byId('facet-field').classList.contains('hidden'), ...p.qa('input[name=category], #all-facets').map((node) => `${node.value} ${node.checked} ${node.disabled}`),
+      ...p.qa('label[data-option-of]').map((node) => node.classList.contains('hidden'))];
+    const before = drawn();
+    ['input[name=category][value=body]', 'input[name=category][value=transcripts]', '#all-facets'].forEach((name) => {
+      const box = p.q(name);
+      box.checked = !box.checked;
+      p.doc.dispatch(box, { type: 'change' });
+    });
+    assert.notDeepStrictEqual(drawn(), before);
+    p.holds.push((call) => { if (!call.url.startsWith('/app/agents/api/activity')) return false; Promise.resolve().then(() => call.fail(new TypeError('Failed to fetch'))); return true; });
+    p.press(p.q('[data-activity-connection]'));
+    await leavePicks(p);
+    assert.ok(p.q('[data-save-permission]'), 'still on the page of the agent');
+    assert.deepStrictEqual(drawn(), before);
+  });
+
+  await test('picks that are on their way aren\'t asked about, and ones the journal refused are', async () => {
+    const { p, j } = await keepingPage();
+    await agentPage('oauth:g1')(p);
+    j.ending = () => {};
+    const box = p.qa('input[name=category]').find((node) => node.value === 'calendar');
+    box.checked = !box.checked;
+    p.press(p.q('[data-save-permission]'));
+    await settle();
+    assert.deepStrictEqual([j.changes.length, p.blocks()], [1, false]);
+    j.changes[0].answer({ reason_code: 'permission_conflict', error: 'journal says no' }, 409);
+    await settle();
+    assert.strictEqual(p.blocks(), true);
+  });
+
+  await test('picks on one agent\'s page are asked about while the same ones for another are on their way', async () => {
+    const { p, j } = await keepingPage();
+    const pick = () => {
+      const box = p.qa('input[name=category]').find((node) => node.value === 'calendar');
+      box.checked = !box.checked;
+      p.doc.dispatch(box, { type: 'change' });
+    };
+    await agentPage('oauth:g1')(p);
+    j.ending = () => {};
+    pick();
+    p.press(p.q('[data-save-permission]'));
+    await settle();
+    p.press(p.q('.sol-parent'));
+    await settle();
+    await agentPage('oauth:g2')(p);
+    assert.strictEqual(p.blocks(), false, 'nothing is picked here yet');
+    pick();
+    assert.strictEqual(p.blocks(), true);
+  });
+
+  await test('a page still opening is given up before picks are asked about, and never when there are none', async () => {
+    for (const [mode, picked, given] of [['push', true, ['cancelled']], ['pop', true, []], ['push', false, []]]) {
+      const why = `${mode}, ${picked ? 'picks' : 'none'}`;
+      const { p } = await keepingPage();
+      await agentPage('oauth:g1')(p);
+      if (picked) {
+        const box = p.qa('input[name=category]')[0];
+        box.checked = !box.checked;
+        p.doc.dispatch(box, { type: 'change' });
+      }
+      const ended = [];
+      const { current } = p.window.solMoves || {};
+      p.window.solMoves = { ...p.window.solMoves, current: () => (ended.length ? null : { asked: true, committed: false, mode, end: (how) => ended.push(how) }) };
+      p.press(p.q('.sol-parent'));
+      assert.deepStrictEqual(ended, given, `${why}: before the question`);
+      p.window.solMoves.current = current || (() => null);
+      await pass(p, 1);
+      assert.strictEqual(Boolean(p.q('.convey-question')), picked, why);
+    }
+  });
+
+  await test('opening an agent that was connected again asks about the picks behind the dialog', async () => {
+    const { p, j } = await keepingPage();
+    await agentPage('oauth:g1')(p);
+    const calendar = () => p.qa('input[name=category]').find((node) => node.value === 'calendar');
+    const had = calendar().checked;
+    calendar().checked = !had;
+    p.doc.dispatch(calendar(), { type: 'change' });
+    p.press(p.q('[data-again]'));
+    await settle();
+    p.press(p.q('.modal [data-agent="claude-code"]'));
+    await settle();
+    if (!j.code) { act('new-code')(p); await settle(); }
+    const { door } = j.code;
+    j.code = null;
+    j.agents = j.agents.map((row) => (row.id === 'g1' ? { ...row, door, paired_at: '2026-11-14T12:01:00Z' } : row));
+    await pass(p, 6000);
+    const open = () => p.q('[data-action="open-connection"]');
+    assert.ok(open(), 'the dialog says it is connected');
+    for (const [answer, now] of [[null, !had], [true, had]]) {
+      p.press(open());
+      await pass(p, 1);
+      answerQuestion(p, answer);
+      await pass(p, 1);
+      assert.deepStrictEqual([calendar().checked, Boolean(open()), p.blocks(), j.changes.filter((call) => call.method === 'PUT').length], [now, answer === null, answer === null, 0], String(answer));
+    }
+  });
+
+  await test('an address saved in small letters is not called unsaved, and another one is', async () => {
+    for (const [has, beside] of [['journal.example.test', 0], ['other.example.test', 1]]) {
+      const { p, j } = await keepingPage({ byo: { hostname: null, enabled: false } });
+      await LANE('byo')(p);
+      if (p.q('[data-action="byo-setup"]')) { act('byo-setup')(p); await settle(); }
+      type(p, 'byo-hostname', 'Journal.example.test');
+      j.byo = { ...BYO, hostname: has };
+      const back = await comeBack(p, j);
+      assert.deepStrictEqual([back.qa('[data-words-over]').length, back.kept().unfinished], [beside, beside === 1], has);
+    }
+  });
+
+  await test('a return that could not be read keeps the page and the filters it was for', async () => {
+    const { p, j } = await keepingPage();
+    p.press(p.q('[data-route="activity"]'));
+    await settle();
+    p.byId('a-outcome').value = 'served';
+    act('filter-activity')(p);
+    await settle();
+    const { state: place, href } = p.kept();
+    p.leave();
+    const back = makePage(env, href, { answers: j.answers, place });
+    back.statuses.push([(call) => call.url === '/app/agents/api/state', 500]);
+    back.loadScript();
+    back.place();
+    await back.mount();
+    await settle();
+    const kept = back.kept();
+    const part = ({ filters, picks, memories }) => ({ filters, picks, memories });
+    assert.deepStrictEqual([kept.href, part(kept.state)], [undefined, part(place)]);
+    assert.strictEqual(kept.state.filters.outcome, 'served');
+  });
+
+  await test('an agent that has gone says so on the first page, on a return and by its own address', async () => {
+    const { p, j } = await keepingPage();
+    await agentPage('oauth:g1')(p);
+    j.agents = j.agents.filter((item) => item.id !== 'g1');
+    const back = await comeBack(p, j);
+    const direct = await boot(env, '/app/agents/#agent/oauth/g1', { answers: j.answers });
+    for (const page of [back, direct]) assert.ok(page.q('[data-agent-gone]') && page.q('[data-agents-heading]') && page.window.location.hash === '');
+    await agentPage('oauth:g2')(back);
+    back.press(back.q('.sol-parent'));
+    await settle();
+    assert.strictEqual(back.q('[data-agent-gone]'), null, 'told once');
+  });
+
+  await test('a way of connecting comes back without a dialog or a code, and nothing is kept but what is named here', async () => {
+    const { p, j } = await keepingPage({ me: true });
+    await LANE('me')(p);
+    p.press(p.q('[data-action="connect"]'));
+    await settle();
+    p.press(p.q('[data-agent="codex"]'));
+    await settle();
+    const code = codeShown(p);
+    assert.ok(code.startsWith('CODE'), 'the code is on the page');
+    const kept = p.kept();
+    assert.ok(!JSON.stringify(kept).includes(code) && !JSON.stringify(kept).includes('CODE'));
+    assert.deepStrictEqual(Object.keys(kept.state).sort(), ['byoSetup', 'filters', 'homeAt', 'lane', 'memories', 'memoryOpen', 'names', 'ownOpen', 'picks', 'relaySent', 'words', 'wordsOver']);
+    // A server's address and port, and only while their save is out.
+    assert.strictEqual(kept.state.relaySent, null);
+    const back = await comeBack(p, j);
+    assert.ok(back.q('[data-lane="me"]').getAttribute('aria-selected') === 'true' && !back.q('.modal'));
+    assert.strictEqual(back.calls.filter((call) => call.url.includes('pairing') && call.method === 'POST').length, 0);
   });
 
   return cases;

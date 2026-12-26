@@ -3,7 +3,7 @@
 <style>
   .agents{--muted:var(--ink-faint);--line:var(--hairline);--green:var(--success);--amber:var(--warn)}
   .agents *{box-sizing:border-box}.agents h2{font-size:20px;margin:0}.agents h3{font-size:15px;margin:0}.agents p{max-width:72ch;line-height:1.58}.agents a{color:inherit}.agents code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:.9em;background:var(--cream);border-radius:5px;padding:2px 5px}
-  .agents .lead{max-width:740px;font-size:18px;color:var(--muted);margin:0 0 28px}.agents .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 9px rgba(0,0,0,0.06)}.agents .pad{padding:22px}.agents .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.agents .explain h2{display:flex;gap:9px;align-items:center}.agents .explain p{color:var(--muted);margin:10px 0 0}.agents .section{margin-top:26px}.agents .section-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}.agents .section-head h2{flex:1}.agents .btn{appearance:none;border:1px solid var(--hairline-2);background:var(--paper);color:var(--ink);border-radius:9px;padding:9px 13px;font:inherit;font-weight:650;cursor:pointer;text-decoration:none}.agents .btn:hover{background:var(--cream-bright)}.agents .primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}.agents .danger{color:var(--danger);border-color:var(--danger)}.agents .row{display:flex;gap:14px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}.agents .row:first-child{border-top:0}.agents .row-main{flex:1;min-width:0}.agents .row-main strong,.agents .row-main small{display:block}.agents .row-main small,.agents .meta{color:var(--muted);font-size:13px;margin-top:4px}.agents .status{display:grid;grid-template-columns:74px 1fr;gap:20px}.agents .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:8px}.agents .dot.wait{background:var(--amber)}.agents .addr{margin-top:14px}.agents .addr code{font-size:15px}.agents details{margin-top:10px;color:var(--muted)}.agents summary{cursor:pointer;font-weight:650}.agents .notice{border-left:4px solid var(--amber);background:var(--warn-wash);padding:13px 15px;border-radius:5px;margin:14px 0}.agents .success{border-color:var(--green);background:var(--success-wash)}.agents .error{border-color:var(--danger);background:var(--danger-wash)}.agents .legs{list-style:none;padding:0;margin:12px 0}.agents .legs li{display:grid;grid-template-columns:27px 1fr auto;gap:10px;padding:14px 0;border-top:1px solid var(--line)}.agents .legs small{display:block;color:var(--muted);margin-top:4px}.agents .step{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hairline-2);font-size:12px}.agents .done .step{background:var(--green);border-color:var(--green);color:var(--ink-on-brand)}.agents .field{display:grid;gap:6px;margin-top:14px}.agents label{font-weight:650;font-size:14px}.agents input,.agents select{width:100%;border:1px solid var(--hairline-2);border-radius:8px;padding:10px;font:inherit;background:var(--paper)}.agents .checks{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.agents .check{display:flex;align-items:center;gap:6px;font-weight:500}.agents .check input{width:auto}.agents .kind-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.agents .kind-checks .check{align-items:flex-start}.agents .kind-cell{display:grid;gap:12px;align-content:start}.agents .outcome{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap}.agents .outcome.refused,.agents .outcome.error{background:var(--danger-wash)}.agents .outcome.uncertain{background:var(--warn-wash)}.agents .outcome.served{background:var(--success-wash)}.agents .activity-row{cursor:pointer}.agents .activity-row:hover{background:var(--cream-bright)}.agents .quote{font-weight:650;overflow-wrap:anywhere}.agents .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.agents .toolbar .field{margin:0;min-width:160px}.agents .back{display:inline-block;margin-bottom:10px;color:var(--muted)}.agents .empty{text-align:center;padding:45px 20px}.agents .empty p{margin-inline:auto}.agents .empty h3{font-size:20px}.agents .modal{position:fixed;inset:0;height:auto;background:color-mix(in srgb, var(--surface-dark) 44%, transparent);display:grid;place-items:center;padding:calc(var(--window-top, 0px) + 20px) 20px 20px;z-index:50}.agents .modal-card{box-sizing:border-box;overflow-wrap:anywhere;max-width:680px;width:100%;max-height:calc(90vh - var(--window-top, 0px));overflow:auto;background:var(--paper);border-radius:16px;padding:24px}.agents .hidden{display:none!important}.agents .button-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}.agents .copy-code{font-size:25px;letter-spacing:.14em;display:inline-block;padding:12px}.agents .summary{display:flex;gap:18px;flex-wrap:wrap;padding:16px 20px}.agents .summary strong{font-size:22px}.agents .summary span{display:flex;gap:6px;align-items:baseline}.agents .summary [data-tally="refused"],.agents .summary [data-tally="error"],.agents .summary [data-tally="uncertain"]{padding:0 10px;border-radius:8px;background:var(--danger-wash)}.agents .summary [data-tally="uncertain"]{background:var(--warn-wash)}.agents .spinner{animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+  .agents .lead{max-width:740px;font-size:18px;color:var(--muted);margin:0 0 28px}.agents .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 9px rgba(0,0,0,0.06)}.agents .pad{padding:22px}.agents .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.agents .explain h2{display:flex;gap:9px;align-items:center}.agents .explain p{color:var(--muted);margin:10px 0 0}.agents .section{margin-top:26px}.agents .section-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}.agents .section-head h2{flex:1}.agents .btn{appearance:none;border:1px solid var(--hairline-2);background:var(--paper);color:var(--ink);border-radius:9px;padding:9px 13px;font:inherit;font-weight:650;cursor:pointer;text-decoration:none}.agents .btn:hover{background:var(--cream-bright)}.agents .primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}.agents .danger{color:var(--danger);border-color:var(--danger)}.agents .row{display:flex;gap:14px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}.agents .row:first-child{border-top:0}.agents .row-main{flex:1;min-width:0}.agents .row-main strong,.agents .row-main small{display:block}.agents .row-main small,.agents .meta{color:var(--muted);font-size:13px;margin-top:4px}.agents .status{display:grid;grid-template-columns:74px 1fr;gap:20px}.agents .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:8px}.agents .dot.wait{background:var(--amber)}.agents .addr{margin-top:14px}.agents .addr code{font-size:15px}.agents details{margin-top:10px;color:var(--muted)}.agents summary{cursor:pointer;font-weight:650}.agents .notice{border-left:4px solid var(--amber);background:var(--warn-wash);padding:13px 15px;border-radius:5px;margin:14px 0}.agents .success{border-color:var(--green);background:var(--success-wash)}.agents .error{border-color:var(--danger);background:var(--danger-wash)}.agents .legs{list-style:none;padding:0;margin:12px 0}.agents .legs li{display:grid;grid-template-columns:27px 1fr auto;gap:10px;padding:14px 0;border-top:1px solid var(--line)}.agents .legs small{display:block;color:var(--muted);margin-top:4px}.agents .step{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--hairline-2);font-size:12px}.agents .done .step{background:var(--green);border-color:var(--green);color:var(--ink-on-brand)}.agents .field{display:grid;gap:6px;margin-top:14px}.agents label{font-weight:650;font-size:14px}.agents input,.agents select{width:100%;border:1px solid var(--hairline-2);border-radius:8px;padding:10px;font:inherit;background:var(--paper)}.agents .checks{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.agents .check{display:flex;align-items:center;gap:6px;font-weight:500}.agents .check input{width:auto}.agents .kind-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.agents .kind-checks .check{align-items:flex-start}.agents .kind-cell{display:grid;gap:12px;align-content:start}.agents .outcome{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap}.agents .outcome.refused,.agents .outcome.error{background:var(--danger-wash)}.agents .outcome.uncertain{background:var(--warn-wash)}.agents .outcome.served{background:var(--success-wash)}.agents .activity-row{cursor:pointer}.agents .activity-row:hover{background:var(--cream-bright)}.agents .quote{font-weight:650;overflow-wrap:anywhere}.agents .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.agents .toolbar .field{margin:0;min-width:160px}.agents .sol-parent{color:var(--ink-soft)}.agents .sol-parent:hover{color:var(--ink)}.agents .empty{text-align:center;padding:45px 20px}.agents .empty p{margin-inline:auto}.agents .empty h3{font-size:20px}.agents .modal{position:fixed;inset:0;height:auto;background:color-mix(in srgb, var(--surface-dark) 44%, transparent);display:grid;place-items:center;padding:calc(var(--window-top, 0px) + 20px) 20px 20px;z-index:50}.agents .modal-card{box-sizing:border-box;overflow-wrap:anywhere;max-width:680px;width:100%;max-height:calc(90vh - var(--window-top, 0px));overflow:auto;background:var(--paper);border-radius:16px;padding:24px}.agents .hidden{display:none!important}.agents .button-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}.agents .copy-code{font-size:25px;letter-spacing:.14em;display:inline-block;padding:12px}.agents .summary{display:flex;gap:18px;flex-wrap:wrap;padding:16px 20px}.agents .summary strong{font-size:22px}.agents .summary span{display:flex;gap:6px;align-items:baseline}.agents .summary [data-tally="refused"],.agents .summary [data-tally="error"],.agents .summary [data-tally="uncertain"]{padding:0 10px;border-radius:8px;background:var(--danger-wash)}.agents .summary [data-tally="uncertain"]{background:var(--warn-wash)}.agents .spinner{animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
   .agents .dot.bad{background:var(--danger)}.agents .door{display:flex;flex-direction:column}.agents .door h2{margin-top:2px}.agents .door .button-row{margin-top:auto;padding-top:18px}.agents .door-label{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--muted)}.agents .door code,.agents .addr code{overflow-wrap:anywhere}
   @media(max-width:700px){.agents .grid{grid-template-columns:1fr}.agents .status{grid-template-columns:1fr}.agents .row{align-items:flex-start;flex-wrap:wrap}.agents .row .btn{margin-left:auto}.agents .modal{align-items:end;padding:var(--window-top, 0px) 0 0}.agents .modal-card{border-radius:16px 16px 0 0;max-height:calc(100dvh - var(--window-top, 0px) - 16px)}}
 
@@ -60,7 +60,7 @@
   .agents .ideas{margin-top:16px;border:1px solid var(--hairline);border-radius:10px;background:var(--cream-bright);padding:14px 16px}.agents .ideas-head{font-size:.96rem;font-weight:650;margin:0;color:var(--ink)}.agents .ideas-lead{font-size:.84rem;color:var(--muted);margin:3px 0 0;line-height:1.45}.agents .ideas-list{list-style:none;padding:0;margin:12px 0 0;border:1px solid var(--hairline);border-radius:8px;background:var(--paper)}.agents .idea-row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid var(--hairline)}.agents .idea-row:first-child{border-top:0}.agents .idea-main{flex:1;min-width:0}.agents .idea-q{display:block;font-size:.92rem;line-height:1.48;color:var(--ink);overflow-wrap:anywhere}.agents .idea-q:lang(en){quotes:'"' '"'}.agents .idea-uses{display:block;font-size:.78rem;color:var(--muted);margin-top:4px;line-height:1.35}.agents .idea-copy{flex:none;white-space:nowrap}
   @media(max-width:900px){.agents .seg3{grid-template-columns:1fr}.agents .lane-row{grid-template-columns:1fr;gap:4px}}
   @media(max-width:900px),(pointer:coarse){
-    .agents .btn,.agents .pick,.agents .back,.agents .link{min-height:44px;display:inline-flex;align-items:center}
+    .agents .btn,.agents .pick,.agents .link{min-height:44px;display:inline-flex;align-items:center}
     .agents .ag-sugg{min-height:44px}
     .agents .btn.sm{padding:8px 12px}
     .agents .check{min-height:44px;padding:4px 0}
@@ -231,11 +231,13 @@
   let byoUnproved = false;
 
   function mountAgents(ctx) {
-    // A view reports ready once per mount; "try again" after an error reads again without reporting.
-    let reported = false;
+    // A view reports ready once per mount, but "try again" can still turn an error into content.
+    let reported = null;
+    // On a return, until the page the owner was on is drawn as they left it.
+    let coming = ctx.place;
     function reportAgentsReady(readiness) {
-      if (reported) return;
-      reported = true;
+      if (reported === 'content' || reported === readiness || (coming && readiness === 'content')) return;
+      reported = readiness;
       ctx.ready(readiness);
     }
     const root = document.getElementById('agents-root');
@@ -253,7 +255,7 @@
     let turningPollBusy = false;
     let lastEnableView = '';
     let route = {name: 'home'};
-    let lane = null;
+    let lane = ctx.place?.lane || null;
     let dialog = null;
     let activity = null;
     let activityFilters = {outcome: '', tool: '', agent: '', from: '', to: ''};
@@ -270,9 +272,9 @@
     let mintSeq = 0;
     let mintingDoor = null;
     let expiryTimer = null;
-    let ownMinimizedOpen = false;
+    let ownMinimizedOpen = Boolean(ctx.place?.ownOpen);
     const copyResetTimers = new Map();
-    let byoSetupOpen = false;
+    let byoSetupOpen = Boolean(ctx.place?.byoSetup);
     let byoCommands = null;
     let byoOutsideChecked = false;
     let byoRemovedMessage = null;
@@ -282,7 +284,7 @@
     // What each agent saved: counts for every agent, and the pages opened so far.
     let memorySummary = null;
     const memoryPages = new Map();
-    const memoryOpen = new Set();
+    const memoryOpen = new Set(ctx.place?.memoryOpen);
     let memoryToDelete = null;
     // Which step of the delete dialog is open: 'move' (to the trash) or 'erase' (its own confirm).
     let memoryDeleteStep = 'move';
@@ -344,6 +346,10 @@
     // lands on that control.
     const trail = [];
     let drawnRoute = null;
+    // Where agents' first page was when another one was opened from it.
+    let homeAt = ctx.place?.homeAt || 0;
+    // Set when the address named an agent the journal doesn't list.
+    let goneAgent = false;
     function routeKey() {
       if (route.name === 'connection') return `connection|${route.connection?.kind}:${route.connection?.id}`;
       if (route.name === 'memories') return `memories|${route.source}`;
@@ -370,6 +376,7 @@
     // The journal's state, read now. A slow answer never takes the place of one asked for after it.
     let stateAsked = 0;
     let stateTaken = 0;
+    let undrawn = false; // what was read last isn't on the page yet
     async function readState(first = false) {
       const asked = ++stateAsked;
       begun.add(STATE_URL);
@@ -380,6 +387,8 @@
         state = read;
         if (route.name === 'connection') route.connection = connectionAt(route.connection?.kind, route.connection?.id) || route.connection;
         clearDoubts(read);
+        settleNames();
+        undrawn = true;
       }
       return read;
     }
@@ -458,7 +467,7 @@
           unsay(doubts.get(options.subject)?.notice);
           doubts.delete(options.subject);
           if (here) landed?.(result, late);
-          if (!(await reload(true, true)) && !ctx.disposed) {
+          if (!await reload(true, true) && !ctx.disposed) {
             apply?.(state, result.value);
             render();
           }
@@ -548,6 +557,7 @@
       if (ctx.disposed) return;
       agentsLoadedOk = false;
       accessHighlight?.clear();
+      noteWords();
       view.innerHTML = frame(window.JournalI18n.render('journal.window.agents.status.text.agents.could.not.open'), `<span class="error notice">${esc(message)}</span>`, `<button class="btn" data-action="reload">${window.JournalI18n.renderHtml('journal.window.agents.button.label.try.again')}</button>`);
     }
     function laneChip(connection) {
@@ -1085,7 +1095,7 @@
       const rows = state.connections;
       const head = `<div class="sh"><h2 tabindex="-1" data-agents-heading>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.your.agents')}</h2>${rows.length ? `<button class="btn primary" data-action="connect">${window.JournalI18n.renderHtml('journal.window.agents.button.label.connect.an.agent')}</button>` : ''}</div>`;
       if (!rows.length) return `<section class="section agents-top">${head}<div class="list empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.no.agents.connected.yet')}</h3><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.connect.one.to.let.it.search')}</p><button class="btn primary" data-action="connect">${window.JournalI18n.renderHtml('journal.window.agents.button.label.connect.an.agent')}</button></div></section>`;
-      return `<section class="section agents-top">${head}<div class="list">${rows.map(connection => `<button class="ag-row" data-connection="${esc(connection.kind)}:${esc(connection.id)}"><span class="m"><strong>${esc(connection.name)}${keyMark(connection.memory_source)}${laneChip(connection)}${pausedChip(connection)}</strong>${connection.paused ? pausedRowLine(connection) : `<small>${weeklyRequests(connection)}</small>`}<small>${esc(permissionLine(connection.permission, connection))}</small>${memoryCountLine(connection.memory_source)}</span><span aria-hidden="true">›</span></button>${waitingLink(connection, 'ag-sugg')}${tileWaitingLink(connection, 'ag-sugg')}`).join('')}</div><p class="foot"><a class="link" href="#" data-route="activity">${window.JournalI18n.renderHtml('journal.window.agents.link.label.recent.activity')}</a> ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.what.your.agents.asked.and.what')}</p></section>`;
+      return `<section class="section agents-top">${head}<div class="list">${rows.map(connection => `<button class="ag-row" data-place="${esc(connection.kind)}:${esc(connection.id)}" data-place-part="open" data-connection="${esc(connection.kind)}:${esc(connection.id)}"><span class="m"><strong>${esc(connection.name)}${keyMark(connection.memory_source)}${laneChip(connection)}${pausedChip(connection)}</strong>${connection.paused ? pausedRowLine(connection) : `<small>${weeklyRequests(connection)}</small>`}<small>${esc(permissionLine(connection.permission, connection))}</small>${memoryCountLine(connection.memory_source)}</span><span aria-hidden="true">›</span></button>${waitingLink(connection, 'ag-sugg')}${tileWaitingLink(connection, 'ag-sugg')}`).join('')}</div><p class="foot"><a class="link" href="#" data-route="activity">${window.JournalI18n.renderHtml('journal.window.agents.link.label.recent.activity')}</a> ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.what.your.agents.asked.and.what')}</p></section>`;
     }
     function unreadableSupport() {
       const link = inlineText('a', window.JournalI18n.render('journal.window.agents.link.label.tell.support'));
@@ -1123,7 +1133,7 @@
       const back = replaced ? `<section class="notice success" data-sme-replaced><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.solstone.me.address.returned', [['address', replaced.address], ['returned_at', formatAgentTimestamp(replaced.replaced_at, 'datedTimestamp')]])}</p><button class="btn sm" data-action="dismiss-sme-replaced">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>` : '';
       // When the journal can't read what it keeps about its agents, it refuses every agent rather than guess.
       const unreadable = state.agent_state_unreadable ? `<section class="notice error" data-agent-state-unreadable><p>${unreadableSupport()}</p><button class="btn sm" data-action="reload">${window.JournalI18n.renderHtml('journal.window.agents.button.label.try.again')}</button></section>` : '';
-      return `<p class="brandlock">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.is.always.private.only')}</p><h1 class="page-title" tabindex="-1">${window.JournalI18n.renderHtml('journal.window.agents.page.heading.agents')}</h1><p class="status-line"><span class="sdot ${tone}" aria-hidden="true"></span>${sentence}</p>${unreadable}${back}${notices}${agentsList()}${moveOffNotice}${lanes}`;
+      return `<p class="brandlock">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.is.always.private.only')}</p><h1 class="page-title" tabindex="-1">${window.JournalI18n.renderHtml('journal.window.agents.page.heading.agents')}</h1><p class="status-line"><span class="sdot ${tone}" aria-hidden="true"></span>${sentence}</p>${unreadable}${goneAgent ? `<div class="notice" role="status" data-agent-gone><p>${window.JournalI18n.renderHtml('journal.window.agents.agent.gone')}</p></div>` : ''}${wordsOverBoxes()}${back}${notices}${agentsList()}${moveOffNotice}${lanes}`;
     }
 
     // ---- dialogs -----------------------------------------------------------------------------------
@@ -1678,7 +1688,7 @@
       // Re-pairing is the owner's act: a code made here is for this agent, and nothing else links two pairings.
       const again = connection.kind === 'oauth' ? `<section class="card pad section"><h2>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.connect.it.again')}</h2><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.again.instructions', [['agent_name', connection.name]])}</p><div class="button-row"><button class="btn" data-again="${esc(connection.key)}">${window.JournalI18n.renderHtml('journal.window.agents.connection.again.action', [['agent_name', connection.name]])}</button></div></section>` : '';
       const ideas = (Number(connection.requests_this_week) || 0) === 0 ? exampleQuestionsHtml(connection, 'page') : '';
-      const back = `<a class="back" href="#" data-route="home">${window.JournalI18n.renderHtml('journal.window.agents.link.label.agents')}</a>`;
+      const back = `<a class="sol-parent" href="${esc(ownPath)}" data-route="home">${window.JournalI18n.renderHtml('journal.window.view.agents.label')}</a>`;
       return frame(connection.name, `${laneChip(connection)}${pausedChip(connection)}${esc(connectionAccessCopy(connection))}`, `${connection.paused ? pausedCard(connection) : ''}${memoriesCard(connection)}${suggestionsCard(connection)}${tileSuggestionsCard(connection)}<section class="card pad section"><div class="section-head"><h2>${window.JournalI18n.renderHtml(state?.tiles_enabled === true ? 'journal.window.agents.connection.permissions.heading.all' : 'journal.window.agents.connection.permissions.heading', [['agent_name', connection.name]])}</h2></div><p>${window.JournalI18n.renderHtml('journal.window.agents.permission.changes.apply')} ${window.JournalI18n.renderHtml('journal.window.agents.visible.text.every.connected.agent.can.save.and')}</p>${picker(connection)}<div class="button-row"><button class="btn primary" data-save-permission="${esc(connection.kind)}:${esc(connection.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.save')}</button></div></section><section class="card pad section"><div class="section-head"><h2 data-activity-heading>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.its.activity')}</h2><button class="btn" data-activity-connection="${esc(connection.key)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.see.recent.requests')}</button></div><p>${weeklyRequests(connection, true)}</p>${ideas}</section>${pause}${again}<section class="card pad section"><h2>${connection.kind === 'bearer' ? window.JournalI18n.renderHtml('journal.window.agents.access.revoke') : window.JournalI18n.renderHtml('journal.window.agents.access.disconnect')}</h2><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.permissions.revoked', [['agent_name', connection.name]])}${connection.kind !== 'bearer' && memorySummaryFor(connection.memory_source)?.count ? ' ' + window.JournalI18n.render('journal.window.agents.connection.to.bring.it.back.with.its') : ''}</p><div class="button-row">${connection.kind === 'bearer' ? `<button class="btn" data-rename="${esc(connection.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.rename')}</button>` : ''}<button class="btn danger" data-revoke="${esc(connection.kind)}:${esc(connection.id)}">${connection.kind === 'bearer' ? window.JournalI18n.renderHtml('journal.window.agents.window.state.text.revoke.key') : window.JournalI18n.renderHtml('journal.window.agents.access.disconnect')}</button></div></section>`, keyMark(connection.memory_source), back);
     }
 
@@ -1773,7 +1783,7 @@
       const when = memory.created_at ? formatMemoryInstant(memory.created_at, stamp ? MEMORY_STAMP : MEMORY_TIME) : formatMemoryDay(memory.day);
       const line = `${esc(when)}${clamped ? `<button class="more" data-memory-open="${esc(place)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.show.all')}</button>` : ''}`;
       const action = `<button class="btn sm" data-memory-delete="${esc(place)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.delete')}</button>`;
-      return `<div class="mem${memory.unreadable ? ' bad' : ''}${here ? ' here' : ''}"${here ? ' tabindex="-1"' : ''}><div class="m"><p class="mem-text${clamped ? ' clamp' : ''}">${esc(text)}</p><small>${line}</small></div>${action}</div>`;
+      return `<div data-place="${esc(place)}" class="mem${memory.unreadable ? ' bad' : ''}${here ? ' here' : ''}"${here ? ' tabindex="-1"' : ''}><div class="m"><p class="mem-text${clamped ? ' clamp' : ''}">${esc(text)}</p><small>${line}</small></div>${action}</div>`;
     }
     function memoriesTrouble(page) {
       if (page?.failed) return `<div class="notice" data-memories-failed><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.couldn.t.read.these')}</p><div class="button-row"><button class="btn sm" data-memories-retry="${esc(route.source || '')}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.try.again')}</button></div></div>`;
@@ -1799,7 +1809,7 @@
       const connection = connectionFor(source);
       const name = memoryAgentName(source);
       const page = memoryPages.get(source);
-      const back = connection ? `<a class="back" href="#" data-connection="${esc(connection.kind)}:${esc(connection.id)}">← ${esc(connection.name)}${keyMark(source)}</a>` : `<a class="back" href="#" data-route="home">${window.JournalI18n.renderHtml('journal.window.agents.link.label.agents')}</a>`;
+      const back = connection ? `<a class="sol-parent" href="${esc(ownPath + routeHashFor({name: 'connection', connection}))}" data-connection="${esc(connection.kind)}:${esc(connection.id)}">${esc(connection.name)}${keyMark(source)}</a>` : `<a class="sol-parent" href="${esc(ownPath)}" data-route="home">${window.JournalI18n.renderHtml('journal.window.view.agents.label')}</a>`;
       const lead = connection
         ? window.JournalI18n.renderHtml('journal.window.agents.memory.agent.saved.lead', [['agent_name', name]])
         : source ? inlineHtml('journal.window.agents.memory.agent.disconnected.lead.marked', [['agent_name', name]], { agent_key: keyMarker(source) })
@@ -1881,19 +1891,21 @@
       const base = `${window.location?.pathname || ownPath}${window.location?.search || ''}`;
       const targetUrl = hash ? `${base}${hash}` : base;
       if (mode === 'replace') ctx.history.replace(targetUrl);
-      else ctx.history.push(targetUrl);
+      else ctx.history.push(targetUrl, {link: nextRoute.name !== 'home'});
     }
     async function openMemories(source, target = null, {history = 'push'} = {}) {
       route = {name: 'memories', source, target};
       writeRouteHistory(route, history);
       await loadMemories(source);
-      // A link to one memory reads on until it reaches that memory or runs out.
-      const reached = page => !page?.next || page.failed || page.memories.some(memory => memory.day === target.day && memory.segment === target.segment);
-      while (target && !reached(memoryPages.get(source))) await loadMemories(source, {more: true});
-      if (target) { landing = ['.mem.here']; if (followLink) landing.followed = true; }
+      // A link to one memory reads on until it reaches that memory or runs out, and a return
+      // until it has as many as were on the page.
+      const reached = page => !page?.next || page.failed || (page.memories.length >= (coming?.memories || 0)
+        && (!target || page.memories.some(memory => memory.day === target.day && memory.segment === target.segment)));
+      while (!reached(memoryPages.get(source))) await loadMemories(source, {more: true});
+      if (target && !coming) { landing = ['.mem.here']; if (followLink) landing.followed = true; }
       followLink = false;
       render();
-      view.querySelector?.('.mem.here')?.scrollIntoView?.({block: 'center'});
+      if (!coming) view.querySelector?.('.mem.here')?.scrollIntoView?.({block: 'center'});
     }
     async function openConnection(connection, {history = 'push'} = {}) {
       if (!connection) return;
@@ -1923,10 +1935,17 @@
           await openConnection(found, {history: 'none'});
           return;
         }
+        if (!state.agent_state_unreadable) {
+          ctx.history.replace(`${window.location.pathname || ''}${window.location.search || ''}`);
+          route = {name: 'home'};
+          goneAgent = true;
+          render();
+          return;
+        }
       }
       const activityOf = activityHash(hash);
       if (activityOf !== null) {
-        await loadActivity(activityOf, {history: 'none'});
+        await loadActivity(activityOf, {history: 'none', filters: coming?.filters});
         return;
       }
       if (route.name !== 'home') {
@@ -2097,8 +2116,8 @@
       const partialNote = activity && !activity.examination_complete
         ? `<p class="summary-note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.only.the.first.matching.requests.are')}</p>`
         : '';
-      const back = `<a class="back" href="#" data-route="home">${window.JournalI18n.renderHtml('journal.window.agents.link.label.agents')}</a>`;
-      return frame(window.JournalI18n.render('journal.window.agents.status.text.activity'), window.JournalI18n.render('journal.window.agents.status.text.what.your.agents.asked.and.how'), `<section class="card pad"><div class="summary" style="padding:0">${shownCounts.map(([key]) => `<span data-tally="${key}">${outcomeTally(key, counts[key])}</span>`).join('') || `<span>${window.JournalI18n.renderHtml('journal.window.agents.activity.counts.none')}</span>`}</div>${partialNote}</section><div class="toolbar section"><div class="field"><label for="a-outcome">${window.JournalI18n.renderHtml('journal.window.agents.field.label.how.it.ended')}</label><select id="a-outcome"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.way')}</option>${Object.entries(outcomeLabel).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}</select></div><div class="field"><label for="a-tool">${window.JournalI18n.renderHtml('journal.window.agents.field.label.what.it.did')}</label><select id="a-tool"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.tool')}</option>${Object.keys(ACTIVITY_TOOL_KEYS).map(tool => `<option value="${esc(tool)}">${esc(toolLabel(tool))}</option>`).join('')}</select></div><button class="btn" data-action="filter-activity">${window.JournalI18n.renderHtml('journal.window.agents.button.label.apply')}</button></div><section class="card section">${entries.length ? entries.map((entry,index) => `<button class="row activity-row" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit" data-activity-index="${index}"><time class="meta">${esc(formatAgentTimestamp(entry.timestamp))}</time><span class="row-main"><span class="quote">${entryLine(entry)}</span>${rowLine(entry)}</span><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></button>`).join('') : `<div class="empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.nothing.matches.these.filters')}</h3></div>`}</section>`, '', back);
+      const back = `<a class="sol-parent" href="${esc(ownPath)}" data-route="home">${window.JournalI18n.renderHtml('journal.window.view.agents.label')}</a>`;
+      return frame(window.JournalI18n.render('journal.window.agents.status.text.activity'), window.JournalI18n.render('journal.window.agents.status.text.what.your.agents.asked.and.how'), `<section class="card pad"><div class="summary" style="padding:0">${shownCounts.map(([key]) => `<span data-tally="${key}">${outcomeTally(key, counts[key])}</span>`).join('') || `<span>${window.JournalI18n.renderHtml('journal.window.agents.activity.counts.none')}</span>`}</div>${partialNote}</section><div class="toolbar section"><div class="field"><label for="a-outcome">${window.JournalI18n.renderHtml('journal.window.agents.field.label.how.it.ended')}</label><select id="a-outcome"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.way')}</option>${Object.entries(outcomeLabel).map(([key,label]) => `<option value="${key}">${label}</option>`).join('')}</select></div><div class="field"><label for="a-tool">${window.JournalI18n.renderHtml('journal.window.agents.field.label.what.it.did')}</label><select id="a-tool"><option value="">${window.JournalI18n.renderHtml('journal.window.agents.option.label.any.tool')}</option>${Object.keys(ACTIVITY_TOOL_KEYS).map(tool => `<option value="${esc(tool)}">${esc(toolLabel(tool))}</option>`).join('')}</select></div><button class="btn" data-action="filter-activity">${window.JournalI18n.renderHtml('journal.window.agents.button.label.apply')}</button><p class="note" role="status" data-filters-waiting hidden>${window.JournalI18n.renderHtml('journal.window.agents.activity.filters.waiting')}</p></div><section class="card section">${entries.length ? entries.map((entry,index) => `<button class="row activity-row" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit" data-activity-index="${index}" data-place="${esc([entry.timestamp, entry.memory_source || '', entry.tool].join(' '))}" data-place-part="open"><time class="meta">${esc(formatAgentTimestamp(entry.timestamp))}</time><span class="row-main"><span class="quote">${entryLine(entry)}</span>${rowLine(entry)}</span><span class="outcome ${esc(entry.outcome)}">${esc(safeOutcomeLabel(entry.outcome))}</span></button>`).join('') : `<div class="empty"><h3>${window.JournalI18n.renderHtml('journal.window.agents.section.heading.nothing.matches.these.filters')}</h3></div>`}</section>`, '', back);
     }
 
     function askedDay(value) {
@@ -2328,11 +2347,26 @@
       landing = null;
       const held = inView || Boolean(modalBefore && SolFocus.focusLost(document)) || followed;
       const hadKey = inView ? keyOf(active) : null;
+      const scrolledTo = window.scrollY || 0;
       const inLane = inView && Boolean(active.closest?.('.lanes'));
       const typed = typedFields();
+      noteWords();
+      if (goneAgent && route.name !== 'home') goneAgent = false;
       // Nothing to put back on a draw that left the page as it was: busy controls still are.
-      const redrew = draw(typed);
+      let redrew = draw(typed);
+      if (settleWords()) {
+        redrew = draw(typed) || redrew;
+        keepTyped([...words.values()]);
+      }
+      if (undrawn) {
+        undrawn = false;
+        // A field that is on another page of agents still has the words that went.
+        WORDS.filter(id => view.querySelector(`#${id}`)).forEach(id => wentWith.drawn(id));
+        namesTyped.forEach((name, id) => wentWith.drawn(`name ${id}`));
+      }
+      holdWords();
       if (redrew) {
+        markPlaces();
         accessHighlight?.invalidate();
         for (const key of busyKeys) SolFocus.setBusy(findKey(view, key), true);
       }
@@ -2340,11 +2374,15 @@
       const moved = now !== drawnRoute;
       let left = null;
       if (moved) {
+        // A return draws the first page on its way to the one that was left.
+        if (drawnRoute === 'home') { if (!coming) homeAt = scrolledTo; }
+        else if (drawnRoute && now === 'home') window.scrollTo?.(0, homeAt);
         const at = trail.findIndex(entry => entry.key === now);
         if (at >= 0) { left = trail[at + 1] || null; trail.length = at + 1; }
         else trail.push({key: now, opener: hadKey, row: route.name === 'connection' ? rowKey(route.connection?.kind, route.connection?.id) : null});
         drawnRoute = now;
         savedBoxes = new Map();
+        picksOut = null;
       }
       syncTurningPoll();
       if (redrew || !accessHighlight?.isApplied() || route.name !== 'home') accessHighlight?.paint();
@@ -2405,6 +2443,105 @@
     }
     // What a save sent of a field, as typed and as saved.
     const sentTexts = new Map();
+    const noteSent = (id, one) => sentTexts.set(id, [...(sentTexts.get(id) || []).filter(({saved}) => saved !== one.saved), one]);
+    const sentAs = (id, saved) => sentTexts.get(id)?.find(one => one.saved === saved);
+    // The text each field last sent, and what stands for it in its change.
+    const wentWith = window.SolWrites.sentWords('agents');
+    // The words typed in agents' own text fields and not saved, by field. They wait while the
+    // owner is on another page of agents, or has the other way of connecting open.
+    const WORDS = ['byo-hostname', 'byo-relay-address', 'byo-relay-port'];
+    const words = new Map(ctx.place?.words);
+    // Those whose field has something newer from the journal, or is gone.
+    let wordsOver = ctx.place?.wordsOver || [];
+    // What they went with as the owner left, until that is taken up (`takeUpWords`). The
+    // first draw can be from before those saves, and proves nothing about them.
+    const cameWith = new Map();
+    function came(about, text, out) {
+      if (!out) return;
+      wentWith.went(about, text, out);
+      cameWith.set(about, {text, out});
+    }
+    [...words].forEach(([id, {value}], n) => came(id, value, ctx.placeOut?.[n]));
+    // A field takes no others while its press is made, which ends within a minute.
+    const heldWords = new Set();
+    function holdWords() {
+      WORDS.map(id => view.querySelector(`#${id}`)).forEach(el => { if (el) el.readOnly = heldWords.has(el.id); });
+    }
+    async function whileHeld(ids, press) {
+      ids.forEach(id => heldWords.add(id));
+      holdWords();
+      try { return await press(); }
+      finally { ids.forEach(id => heldWords.delete(id)); holdWords(); }
+    }
+    function noteWords() {
+      for (const id of WORDS) {
+        const el = document.getElementById(id);
+        if (!el || !view.contains(el)) continue;
+        // The journal's own is a change only where something else was typed before it.
+        if (el.value === el.defaultValue && !(words.has(id) && wentWith.others(id, el.value))) words.delete(id);
+        else words.set(id, {id, value: el.value, was: el.defaultValue, open: el.closest('details[open]')?.querySelector('summary')?.textContent ?? null});
+      }
+    }
+    // After a draw: each back in its field, or shown beside what the journal has now.
+    function settleWords() {
+      keepTyped([...words.values()]);
+      let over = false;
+      for (const [id, {value, was}] of words) {
+        const el = document.getElementById(id);
+        // A field that isn't drawn may only be on another page. One whose place is on this page has gone.
+        const gone = !el && route.name === 'home' && lane === 'byo' && (id !== 'byo-hostname' || Boolean(state.byo?.hostname));
+        if (el ? el.value === value : !gone) continue;
+        const saved = el ? el.defaultValue : id === 'byo-hostname' ? state.byo.hostname : null;
+        words.delete(id);
+        // The journal keeps a domain in small letters.
+        const now = id === 'byo-hostname' ? value.trim().toLowerCase() : value.trim();
+        if (!value || now === saved || sentAs(id, saved)?.text === value) continue;
+        wordsOver = [...wordsOver.filter(one => one.id !== id), {id, value}];
+        over = true;
+      }
+      return over;
+    }
+    function wordsOverBoxes() {
+      return wordsOver.map(({id, value}) => `<div class="notice" data-words-over data-place="${esc(id)}"><p>${window.JournalI18n.renderHtml('journal.window.shared.typed.unsaved', [['text', value]])}</p><div class="button-row"><button class="btn sm" data-words-drop="${esc(id)}">${window.JournalI18n.renderHtml('journal.window.shared.typed.discard')}</button></div></div>`).join('');
+    }
+    // Boxes picked on an agent's page and not saved. What a save on its way has sent isn't one.
+    let picksOut = null;
+    function unsavedBoxes() {
+      if (route.name !== 'connection' || routeKey() !== drawnRoute) return [];
+      return boxes().filter(el => !el.closest('.modal') && el.checked !== (picksOut?.get(boxKey(el)) ?? el.defaultChecked));
+    }
+    const unsavedPicks = () => unsavedBoxes().length > 0;
+    const picksAtRisk = () => unsavedBoxes().map(el => `${boxKey(el)}|${el.checked}`).join('\n');
+    // They decide what an agent may see, so they are never brought back: the owner is asked.
+    async function stepOff(step) {
+      if (unsavedPicks()) {
+        // A page that opens by itself would take the question's place. A back the owner took goes on.
+        const opening = window.solMoves?.current?.();
+        if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+        if (!(await ctx.confirmLoss())) return;
+        // The step can lead to this same page, which keeps what is ticked on it.
+        unsavedBoxes().forEach(el => { el.checked = picksOut?.get(boxKey(el)) ?? el.defaultChecked; });
+        syncPermissionControls();
+      }
+      await step();
+    }
+    // The activity filters picked and not applied.
+    function filterPicks() {
+      if (route.name !== 'activity' || !drawnFilters) return {};
+      return Object.fromEntries(Object.entries(activityFilters)
+        .map(([key, value]) => [key, document.getElementById(`a-${key}`)?.value, value])
+        .filter(([, now, value]) => now !== undefined && now !== value));
+    }
+    function showFilterPicks() {
+      const note = view.querySelector('[data-filters-waiting]');
+      if (note) note.hidden = !Object.keys(filterPicks()).length;
+    }
+    // Each row and control by name, for the owner's return.
+    function markPlaces() {
+      for (const el of view.querySelectorAll(FOCUSABLE)) {
+        if (!el.dataset.placePart && !el.closest('.modal')) { const key = keyOf(el); if (key) el.dataset.placePart = key; }
+      }
+    }
     // A field drawn again keeps what the owner typed, unless the journal's own value for it
     // changed, and a disclosure that held it stays open. A save that went through takes only what it sent.
     function keepTyped(typed) {
@@ -2417,9 +2554,9 @@
         }
         if (!entry.id) continue;
         const el = document.getElementById(entry.id);
-        const sent = sentTexts.get(entry.id);
-        const since = sent && el?.defaultValue === sent.saved && entry.value !== sent.text;
-        if (el && el !== entry.node && view.contains(el) && (el.defaultValue === entry.was || since)) el.value = entry.value;
+        const sent = el && sentAs(entry.id, el.defaultValue);
+        const since = sent && entry.value !== sent.text;
+        if (el && el !== entry.node && view.contains(el) && (el.defaultValue === entry.was || since) && el.value !== entry.value) el.value = entry.value;
       }
     }
     function keepCaret(typed) {
@@ -2497,6 +2634,8 @@
         view.querySelector('.toolbar')?.insertAdjacentHTML('afterbegin', activityFields);
         for (const [key, value] of Object.entries(activityFilters)) document.getElementById(`a-${key}`).value = value;
         for (const [key, , now] of picked) document.getElementById(`a-${key}`).value = now;
+        for (const key of Object.keys(activityFilters)) document.getElementById(`a-${key}`)?.addEventListener('change', showFilterPicks);
+        showFilterPicks();
         const agentFilter = document.getElementById('a-agent');
         agentFilter?.addEventListener('change', () => window.SolFocus.keepAfterPick(agentFilter, ctx));
       }
@@ -2589,7 +2728,7 @@
         await readState(!quiet);
         unread = false;
         // An agent the journal no longer lists has no page of its own.
-        if (route.name === 'connection' && !dialog && !connectionAt(route.connection?.kind, route.connection?.id)) { route = {name: 'home'}; writeRouteHistory(route, 'replace'); }
+        if (route.name === 'connection' && !dialog && !connectionAt(route.connection?.kind, route.connection?.id)) { route = {name: 'home'}; goneAgent = !state.agent_state_unreadable; writeRouteHistory(route, 'replace'); }
         if (summary) await summary;
         else if (!memorySummary || summaryOld) await loadMemorySummary();
         if (state?.byo?.hostname && !byoCommands) {
@@ -2632,8 +2771,8 @@
       writeRouteHistory(route, history);
       render();
     }
-    async function loadActivity(connection = '', {history = 'push'} = {}) {
-      try { await applyActivityFilters({outcome: '', tool: '', agent: connection, from: '', to: ''}, {history}); }
+    async function loadActivity(connection = '', {history = 'push', filters = null} = {}) {
+      try { await applyActivityFilters(filters || {outcome: '', tool: '', agent: connection, from: '', to: ''}, {history}); }
       catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.activity.could.not.be.read')); }
     }
     async function turnOn() {
@@ -2690,8 +2829,100 @@
         },
       };
     }
-    // The name last typed for a key, until it's saved.
-    const namesTyped = new Map();
+    // The name last typed for a key, until it's saved or the owner leaves it at that.
+    const namesTyped = new Map(ctx.place?.names);
+    [...namesTyped].forEach(([id, name], n) => came(`name ${id}`, name, ctx.placeOut?.[words.size + n]));
+    const keptName = name => name.replace(/ +/g, ' ').trim();
+    function settleNames() {
+      for (const [id, name] of namesTyped) {
+        const found = connectionAt('bearer', id);
+        // The listed name typed again counts for as long as another can still land.
+        if (!found || (found.name === keptName(name) && !wentWith.others(`name ${id}`, name))) namesTyped.delete(id);
+      }
+    }
+    // The saves of typed words. `taken`: what they went with on the owner's last visit
+    // (`SolWrites.takeUp`), when that press is taken up again.
+    const RELAY = ['byo-relay-address', 'byo-relay-port'];
+    // What the server's address and its port last sent, which go with one press.
+    let relaySent = null;
+    function noteRelay(texts) {
+      const [address, port] = texts.map(text => text.trim());
+      relaySent = texts;
+      noteSent(RELAY[0], {text: texts[0], saved: address});
+      noteSent(RELAY[1], {text: texts[1], saved: String(parseInt(port, 10) || 22)});
+    }
+    if (ctx.place?.relaySent) noteRelay(ctx.place.relaySent);
+    function saveHostname(typedName, taken = null) {
+      const hostname = typedName.trim();
+      const carries = taken || {};
+      wentWith.went('byo-hostname', typedName, carries);
+      return whileHeld(['byo-hostname'], () => change({
+        subject: 'byo',
+        kind: 'byo',
+        repeatable: true,
+        carries,
+        ...request(BYO_URL, 'PUT', {hostname, enabled: false}),
+        shown: at => at.byo?.hostname === hostname.toLowerCase() && at.byo.enabled === false,
+        refused: BYO_REFUSALS,
+      }));
+    }
+    function saveRelay(addressText, portText, taken = null) {
+      const address = addressText.trim();
+      const port = parseInt(portText.trim(), 10) || 22;
+      noteRelay([addressText, portText]);
+      const carries = taken || {};
+      [addressText, portText].forEach((text, n) => wentWith.went(RELAY[n], text, carries));
+      return whileHeld(RELAY, () => change({
+        subject: 'byo-relay',
+        kind: 'byo-relay',
+        repeatable: true,
+        carries,
+        ...request('/app/agents/api/byo/relay', 'PUT', {address, port}),
+        shown: at => at.byo?.relay?.address === address && at.byo.relay.port === port,
+        refused: error => ['relay_invalid', 'relay_address_not_public', 'relay_port_invalid'].includes(error.reasonCode)
+          || (error.status === 409 && error.reasonCode === 'byo_relay_mutation_failed'),
+        apply: at => { at.byo = {...at.byo, relay: {...at.byo?.relay, address, port}}; },
+      }, {made: () => { byoRelayCheck = null; render(); void loadByoCommands(); }}));
+    }
+    function saveName(id, name, {landed = null, made = null} = {}, taken = null) {
+      const kept = keptName(name);
+      // Asked again after a bad ending, it starts from what was typed.
+      namesTyped.set(id, name);
+      const carries = taken || {};
+      wentWith.went(`name ${id}`, name, carries);
+      return change({
+        subject: `name bearer:${id}`,
+        repeatable: true,
+        carries,
+        ...request(connectionUrl('bearer', id), 'PATCH', {name}),
+        shown: at => agentIn(at, 'bearer', id)?.name === kept,
+        // The journal has one code for a name it can't take and for a write that went wrong.
+        refused: error => ['connection_rename_unsupported', 'connection_not_found'].includes(error.reasonCode)
+          || (error.reasonCode === 'connection_rename_failed' && (!/^[A-Za-z0-9 ._-]{1,64}$/.test(kept)
+            || state.connections.some(item => item.kind === 'bearer' && item.id !== id && item.name.toLowerCase() === kept.toLowerCase()))),
+        apply: () => { const found = connectionAt('bearer', id); if (found) found.name = kept; },
+      }, {about: connectionAt('bearer', id)?.name, landed, made: () => { if (namesTyped.get(id) === name) namesTyped.delete(id); made?.(); }});
+    }
+    // Once the page the owner came back to is there: what was still out as they left, or was
+    // saved since, goes on. Connecting the address is a press of its own.
+    function takeUpWords() {
+      const typed = id => words.get(id)?.value;
+      const takenUp = (about, text) => {
+        const one = cameWith.get(about);
+        cameWith.delete(about);
+        return !one || one.text !== text || window.SolWrites.standing([one.out]) === null ? null : window.SolWrites.takeUp([one.out])[0];
+      };
+      const hostname = takenUp('byo-hostname', typed('byo-hostname'));
+      if (hostname) void saveHostname(typed('byo-hostname'), hostname);
+      // With something else typed in one of the two since, that press is over here: what is
+      // in the fields is the owner's to save, and what went can still land (`others`).
+      const relay = RELAY.map(id => takenUp(id, typed(id))).filter(Boolean)[0];
+      if (relay && relaySent && RELAY.every((id, n) => (typed(id) ?? relaySent[n]) === relaySent[n])) void saveRelay(...relaySent, relay);
+      for (const [id, name] of [...namesTyped]) {
+        const taken = takenUp(`name ${id}`, name);
+        if (taken) void saveName(id, name, {}, taken);
+      }
+    }
     const same = (left, right) => left.length === right.length && left.every(item => right.includes(item));
     // Whether an agent's access, as the journal lists it, is what was picked.
     function allows(connection, picked, facets) {
@@ -2870,8 +3101,16 @@
         await maybeAutoMint('byo');
         return;
       }
-      if (target.dataset.route) { event.preventDefault(); if (target.dataset.route === 'activity') await loadActivity(); else { route = {name: target.dataset.route}; writeRouteHistory(route, 'push'); if (route.name === 'home') await loadMemorySummary(); render(); } return; }
-      if (target.dataset.memories) { await openMemories(target.dataset.memories); return; }
+      if (target.dataset.route) { event.preventDefault(); if (target.dataset.route === 'activity') await loadActivity(); else await stepOff(async () => { route = {name: target.dataset.route}; writeRouteHistory(route, 'push'); if (route.name === 'home') await loadMemorySummary(); render(); }); return; }
+      if (target.dataset.wordsDrop) {
+        const at = wordsOver.findIndex(({id}) => id === target.dataset.wordsDrop);
+        wordsOver = wordsOver.filter(({id}) => id !== target.dataset.wordsDrop);
+        const next = wordsOver[at] || wordsOver[at - 1];
+        landing = [next && `[data-words-drop="${next.id}"]`, 'h1'];
+        render();
+        return;
+      }
+      if (target.dataset.memories) { await stepOff(() => openMemories(target.dataset.memories)); return; }
       if (target.dataset.memoriesRetry !== undefined) { const source = target.dataset.memoriesRetry || route.connection?.memory_source; if (source) await loadMemories(source, {more: memoryPages.get(source)?.failed === 'more'}); render(); return; }
       if (target.dataset.memoriesOlder) { await loadMemories(route.source, {more: true}); render(); return; }
       if (target.dataset.memoryOpen) { memoryOpen.add(target.dataset.memoryOpen); landing = [deleteKey(target.dataset.memoryOpen)]; render(); return; }
@@ -2891,7 +3130,7 @@
         finally { markBusy(busy, target, false); }
         return;
       }
-      if (target.dataset.activityConnection) { event.preventDefault(); await loadActivity(target.dataset.activityConnection); return; }
+      if (target.dataset.activityConnection) { event.preventDefault(); await stepOff(() => loadActivity(target.dataset.activityConnection)); return; }
       if (target.dataset.connection) { event.preventDefault(); const [kind,id] = target.dataset.connection.split(':'); await openConnection(state.connections.find(item => item.kind === kind && item.id === id)); return; }
       if (target.dataset.permPreset) {
         const preset = target.dataset.permPreset;
@@ -2927,7 +3166,8 @@
       markBusy(busy, target, true);
       if (beside) markBusy(beside, findKey(view, beside), true);
       try {
-        if (action === 'reload' || action === 'refresh') await reload(true);
+        if (action === 'reload' && coming) await arrive();
+        else if (action === 'reload' || action === 'refresh') await reload(true);
         else if (action === 'connect') { dialogOpener = keyOf(target); ++mintSeq; mintingDoor = null; stopWatch(); againTarget = null; dialog = 'connect'; connectWay = null; agentChoice = null; pairingCode = null; render(); }
         else if (action === 'modal-turn-on-me') {
           ++mintSeq;
@@ -2986,7 +3226,7 @@
             apply: () => { const found = connectionAt(kind, id); if (found) found.paused = on ? {by: 'owner', since: new Date().toISOString()} : null; },
           }, {about: connectionAt(kind, id)?.name});
         }
-        else if (action === 'open-connection' || action === 'open-activity') { const key = watch?.connection?.key; stopWatch(); pairingCode = null; dialog = null; await reload(true); if (action === 'open-activity') await loadActivity(key); else { const found = state.connections.find(item => item.key === key); route = found ? {name: 'connection', connection: found} : {name: 'home'}; writeRouteHistory(route, 'push'); render(); } }
+        else if (action === 'open-connection' || action === 'open-activity') await stepOff(async () => { const key = watch?.connection?.key; stopWatch(); pairingCode = null; dialog = null; await reload(true); if (action === 'open-activity') await loadActivity(key); else { const found = state.connections.find(item => item.key === key); route = found ? {name: 'connection', connection: found} : {name: 'home'}; writeRouteHistory(route, 'push'); render(); } });
         else if (action === 'lan-on') { if (!lanCanEnable()) return; dialogOpener = keyOf(target); dialog = action; render(); }
         else if (action === 'me-off' || action === 'own-off' || action === 'lan-off') { dialogOpener = keyOf(target); dialog = action; render(); }
         else if (action === 'lan-door-on' || action === 'lan-door-off') {
@@ -3028,18 +3268,12 @@
         }
         else if (action === 'byo-setup') { byoSetupOpen = true; render(); }
         else if (action === 'byo-save') {
-          const hostname = document.getElementById('byo-hostname').value.trim();
+          const typedName = document.getElementById('byo-hostname').value;
+          const hostname = typedName.trim();
           if (!hostname) { notify(window.JournalI18n.render('journal.window.agents.status.text.enter.your.journal.s.address.first')); return; }
           if (state.byo?.hostname && state.byo.hostname !== hostname && !(await during(window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.changing.your.journal.s.address.disconnects'), action: window.JournalI18n.render('journal.window.agents.window.state.text.change.address'), signal: ctx.signal, opener: () => findKey(view, busy) })))) return; if (ctx.disposed) return;
           const still = window.solContinuity.visit();
-          const saved = await change({
-            subject: 'byo',
-            kind: 'byo',
-            repeatable: true,
-            ...request(BYO_URL, 'PUT', {hostname, enabled: false}),
-            shown: at => at.byo?.hostname === hostname.toLowerCase() && at.byo.enabled === false,
-            refused: BYO_REFUSALS,
-          });
+          const saved = await saveHostname(typedName);
           if (saved && !still()) notify(window.SolWrites.unsettledText('not_sent'));
           else if (saved && !ctx.disposed) {
             // Registering takes its time, and must not hold the button that saves another address.
@@ -3051,21 +3285,7 @@
         }
         else if (action === 'byo-register') await registerByo();
         else if (action === 'byo-relay-save') {
-          const texts = ['byo-relay-address', 'byo-relay-port'].map(id => document.getElementById(id).value);
-          const address = texts[0].trim();
-          const port = parseInt(texts[1].trim(), 10) || 22;
-          sentTexts.set('byo-relay-address', {text: texts[0], saved: address});
-          sentTexts.set('byo-relay-port', {text: texts[1], saved: String(port)});
-          await change({
-            subject: 'byo-relay',
-            kind: 'byo-relay',
-            repeatable: true,
-            ...request('/app/agents/api/byo/relay', 'PUT', {address, port}),
-            shown: at => at.byo?.relay?.address === address && at.byo.relay.port === port,
-            refused: error => ['relay_invalid', 'relay_address_not_public', 'relay_port_invalid'].includes(error.reasonCode)
-              || (error.status === 409 && error.reasonCode === 'byo_relay_mutation_failed'),
-            apply: at => { at.byo = {...at.byo, relay: {...at.byo?.relay, address, port}}; },
-          }, {made: () => { byoRelayCheck = null; render(); void loadByoCommands(); }});
+          await saveRelay(...RELAY.map(id => document.getElementById(id).value));
         }
         else if (action === 'byo-relay-check') { const res = await api('/app/agents/api/byo/relay/check', ownerOptions('POST')); byoRelayCheck = res?.code || null; render(); }
         else if (action === 'byo-relay-trust-again') {
@@ -3239,6 +3459,7 @@
           if (tilesBox && !tilesBox.disabled) payload.tiles = Boolean(tilesBox.checked);
           const sent = new Map(boxes().map(el => [boxKey(el), el.checked]));
           savedBoxes = sent;
+          picksOut = sent;
           await change({
             subject: `permission ${kind}:${id}`,
             repeatable: true,
@@ -3251,7 +3472,7 @@
               if (found && value?.permission) found.permission = value.permission;
               if (found && typeof value?.tiles === 'boolean') found.tiles = value.tiles;
             },
-          }, {about: connectionAt(kind, id)?.name, ...afterSave(kind, id, () => boxes().every(el => sent.get(boxKey(el)) === el.checked))});
+          }, {about: connectionAt(kind, id)?.name, ...afterSave(kind, id, () => boxes().every(el => sent.get(boxKey(el)) === el.checked))}).finally(() => { if (picksOut === sent) picksOut = null; });
         }
         else if (target.dataset.revoke) {
           const [kind,id] = target.dataset.revoke.split(':');
@@ -3270,23 +3491,13 @@
         }
         else if (target.dataset.rename) {
           const id = target.dataset.rename;
-          const name = await during(window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.name.this.key'), action: window.JournalI18n.render('journal.window.agents.window.state.text.save.name'), value: namesTyped.get(id) ?? route.connection.name, signal: ctx.signal, opener: () => findKey(view, busy) }));
-          if (!name || ctx.disposed) return;
-          const kept = name.replace(/ +/g, ' ').trim();
-          // Asked again after a bad ending, it starts from what was typed.
-          namesTyped.set(id, name);
-          const saved = afterSave('bearer', id, () => !boxes().some(picked));
-          await change({
-            subject: `name bearer:${id}`,
-            repeatable: true,
-            ...request(connectionUrl('bearer', id), 'PATCH', {name}),
-            shown: at => agentIn(at, 'bearer', id)?.name === kept,
-            // The journal has one code for a name it can't take and for a write that went wrong.
-            refused: error => ['connection_rename_unsupported', 'connection_not_found'].includes(error.reasonCode)
-              || (error.reasonCode === 'connection_rename_failed' && (!/^[A-Za-z0-9 ._-]{1,64}$/.test(kept)
-                || state.connections.some(item => item.kind === 'bearer' && item.id !== id && item.name.toLowerCase() === kept.toLowerCase()))),
-            apply: () => { const found = connectionAt('bearer', id); if (found) found.name = kept; },
-          }, {about: connectionAt('bearer', id)?.name, ...saved, made: () => { if (namesTyped.get(id) === name) namesTyped.delete(id); saved.made(); }});
+          let moved = false;
+          const name = await during(window.SolQuestion.ask({ onMove: () => { moved = true; }, message: window.JournalI18n.render('journal.window.agents.message.name.this.key'), action: window.JournalI18n.render('journal.window.agents.window.state.text.save.name'), value: namesTyped.get(id) ?? route.connection.name, signal: ctx.signal, opener: () => findKey(view, busy) }));
+          if (ctx.disposed) return;
+          // A move that took the question away says nothing about the name.
+          if (moved) return;
+          if (!name) { namesTyped.delete(id); return; }
+          await saveName(id, name, afterSave('bearer', id, () => !boxes().some(picked)));
         }
       } catch (error) { notify(apiErrorMessage(error, 'journal.window.agents.status.text.that.change.did.not.finish')); }
       finally { markBusy(busy, target, false); if (beside) markBusy(beside, null, false); }
@@ -3320,10 +3531,63 @@
       if (pending()) scheduleEnablePoll();
     });
     ctx.on(window, 'popstate', () => {
-      if (window.location.pathname !== ownPath) return;
-      closeDialogsForMove();
-      void openRouteFromAddress({fromPop: true});
+      hashToo = false;
+      if (window.location.pathname === ownPath) goBack();
     });
+    function goBack() {
+      if (unsavedPicks() && !(backAsked && agreedPicks === picksAtRisk())) void ctx.confirmLoss({back: true}).then(yes => yes && drawBack());
+      else void drawBack();
+    }
+    // What a back opens comes out of the page's history, so nothing is read for it until the
+    // journal has said it is still this page's. The last step made meanwhile is drawn. The page
+    // stays up until then, so more can be picked on it than the owner has said may go.
+    let backAsked = false;
+    let agreedPicks = '';
+    // Told of a new hash meanwhile, as after a link to one. It is opened as that is.
+    let hashToo = false;
+    async function drawBack() {
+      agreedPicks = picksAtRisk();
+      closeDialogsForMove();
+      if (backAsked) return;
+      backAsked = true;
+      const same = await ctx.sameJournal();
+      backAsked = false;
+      if (!same || window.location.pathname !== ownPath) return;
+      if (unsavedPicks() && agreedPicks !== picksAtRisk()) goBack();
+      else await openRouteFromAddress({fromPop: !hashToo});
+    }
+    ctx.keep({
+      save() {
+        noteWords();
+        const page = route.name === 'memories' ? memoryPages.get(route.source) : null;
+        const typed = [...words].filter(([, one]) => one.value);
+        const went = [...typed.map(([id, {value}]) => wentWith.out(id, value)), ...[...namesTyped].map(([id, name]) => wentWith.out(`name ${id}`, name))];
+        return {
+          state: {
+            lane,
+            ownOpen: ownMinimizedOpen,
+            byoSetup: byoSetupOpen,
+            words: typed,
+            wordsOver,
+            relaySent: went.some(Boolean) ? relaySent : null,
+            names: [...namesTyped],
+            homeAt: route.name === 'home' ? 0 : homeAt,
+            memories: coming ? coming.memories : page && !page.failed ? page.memories.length : 0,
+            memoryOpen: [...memoryOpen],
+            filters: coming ? coming.filters : route.name === 'activity' ? activityFilters : null,
+            picks: coming ? coming.picks : filterPicks(),
+          },
+          // Until the page the owner was on is drawn, that is still the one to come back to.
+          href: coming ? undefined : ownPath + routeHashFor(route),
+          unfinished: Boolean(went.length || wordsOver.length),
+          out: [...went, ...wordsOver.map(() => null)],
+        };
+      },
+      blocks: unsavedPicks,
+    });
+    // Only the journal says whether what was on its way as the owner left is saved. The
+    // page they were on can still be to come.
+    ctx.whenSent(() => (coming ? arrive(true) : reload(true, true)));
     agentsHooks = {memoryBack, memoryDoubts, during};
     ctx.onDispose(() => {
       ++mintSeq;
@@ -3361,8 +3625,30 @@
       },
     }) || null;
 
-    reload().then(() => openRouteFromAddress());
-    ctx.on(window, 'hashchange', () => { void openRouteFromAddress(); });
+    async function arrive(quiet = false) {
+      const read = await reload(quiet);
+      await openRouteFromAddress();
+      if (!read || !coming) return read;
+      for (const [key, value] of Object.entries(route.name === 'activity' ? coming.picks : {})) {
+        const field = document.getElementById(`a-${key}`);
+        if (!field) continue;
+        field.value = value;
+        if (field.value !== value) field.value = activityFilters[key];
+      }
+      showFilterPicks();
+      coming = null;
+      reportAgentsReady('content');
+      takeUpWords();
+      return true;
+    }
+    void arrive();
+    // Told after its back, which asks first about what is picked.
+    ctx.on(window, 'hashchange', () => {
+      // A back or forward between two hashes tells of the new one too. Only a link's own
+      // entry has nothing of the page in it.
+      if (backAsked || unsavedPicks()) hashToo = !window.history.state?.solRoute;
+      else void openRouteFromAddress();
+    });
     // Paused while the page is hidden, read again on return.
     const every = (window.AppServices?.visibleInterval ? (fn, ms) => ctx.visibleInterval(fn, ms) : (fn, ms) => ctx.setInterval(fn, ms));
     every(() => {
@@ -3374,6 +3660,8 @@
         api('/app/agents/api/byo/dns-check', ownerOptions('POST')).then(res => { byoDnsResult = res; if (lane === 'byo' && !dialog) render(); }).catch(() => {});
       }
       if (pending()) pollEnable();
+      // The page the owner was on is still to come.
+      else if (unread && coming) void arrive(true);
       else if (!turningPollBusy && (unread || doubts.size || (lane === 'byo' && state?.byo?.account_uri && !byoReady()) || (state?.enabled && state?.status !== 'on') || (state?.local_door && !state.local_door.listening) || closing(state?.local_door) || closing(state?.lan_door) || state?.lan_door?.enabled || state?.byo?.enabled)) reload(true);
     }, 20000);
   }
@@ -3385,7 +3673,7 @@
     await Promise.all([
       STATE_URL,
       memories && memoriesUrl(memories[1]),
-      activity !== null && activityUrl({agent: activity}),
+      activity !== null && activityUrl(route.place?.filters || {agent: activity}),
     ].filter(Boolean).map(url => read(url)));
   }
 

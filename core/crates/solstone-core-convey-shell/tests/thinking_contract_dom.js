@@ -683,7 +683,7 @@ function journal(answers, overrides = {}) {
 
 // ---- one page with thinking in it, or with the view `env` names
 
-function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', overrides = {}, storage = {} } = {}) {
+function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', overrides = {}, storage = {}, place = null } = {}) {
   const { name = 'thinking' } = env;
   let current = new URL(address, ORIGIN);
   const loads = [];
@@ -890,6 +890,12 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
     },
     entries,
     entry: () => entries[index],
+    // What the view gives the shell to keep, as the plain data it is kept as.
+    // The state is written down. What stands for words on their way is not.
+    kept: () => {
+      const { out, ...kept } = window.SolViews.current().ctx.kept.save();
+      return { ...JSON.parse(JSON.stringify(kept)), out };
+    },
     mutations: () => mutations,
     place() {
       main.replaceChildren();
@@ -944,6 +950,11 @@ function makePage(env, address = '/app/thinking/', { phase = 'bundled_local', ov
   vm.runInContext(fs.readFileSync(path.join(shell, 'router.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'focus.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(shell, 'date-nav.js'), 'utf8'), context);
+  // Coming back: the shell gives the view what it saved as it was left (places.js).
+  if (place) {
+    load('places.js');
+    window.solPlaces = { ...window.solPlaces, arriving: (view) => (view === name ? place : null) };
+  }
   // The page's router is on, as it is once a contract view has mounted.
   window.SolViews.register('network', { mount(ctx) { ctx.ready('content'); return () => {}; } });
   window.solRouter.start(name);

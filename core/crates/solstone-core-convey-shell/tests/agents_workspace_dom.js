@@ -80,13 +80,14 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
   let timerId = 0;
   const watched = journal || {now: '2026-09-24T12:00:00Z', today: '20260924', pairing: null, connections: []};
   // Stand-ins for the fields the page reads and writes by id; the page also listens on its agent filter.
-  const fields = Object.fromEntries(['outcome', 'tool', 'agent', 'from', 'to', 'byo-hostname', 'byo-relay-address', 'byo-relay-port'].map(key => [key.startsWith('byo-') ? key : `a-${key}`, {value: '', addEventListener() {}}]));
+  const fields = Object.fromEntries(['outcome', 'tool', 'agent', 'from', 'to', 'byo-hostname', 'byo-relay-address', 'byo-relay-port'].map(key => [key.startsWith('byo-') ? key : `a-${key}`, {id: key, value: '', defaultValue: '', closest: () => null, addEventListener() {}}]));
   const view = {
     _html: '',
     // Stand-ins for the view's top-level nodes: a new one for each write, so the page's check
     // that the view still holds what it drew sees every write, as a browser's nodes would show.
     _nodes: [],
     get firstChild() { return this._nodes[0] || null; },
+    contains(node) { return this._nodes.includes(node) || Boolean(node?.id) && this._html.includes(`id="${node.id}"`); },
     get lastChild() { return this._nodes[this._nodes.length - 1] || null; },
     get childNodes() { return this._nodes; },
     focused: null,
@@ -98,7 +99,7 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
         if (key.startsWith('a-')) field.value = '';
         else {
           const match = value.match(new RegExp(`id="${key}"[^>]*value="([^"]*)"`));
-          if (match) field.value = match[1];
+          if (match) field.value = field.defaultValue = match[1];
         }
       }
     },
@@ -288,6 +289,9 @@ async function boot(state, {apps = [], enable = null, pairingResponse, pairingPo
     on() { return () => {}; },
     onReturn: () => () => {},
     ready() {},
+    keep() {},
+    whenSent() {},
+    place: null,
     onDispose(fn) { disposers.push(fn); },
     history: {push() {}, replace(url) { location.hash = ''; location.replaced = url; }},
   };
