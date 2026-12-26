@@ -54,6 +54,34 @@
   };
   const sized = typeof window.ResizeObserver === 'function' ? new window.ResizeObserver(measure) : null;
 
+  // The notice that says an open is slow is on the page from the start, and in a dialog from
+  // when it opens: empty and out of sight, with a line that is a live region. A screen reader
+  // knows it by the time it gets its words, and can still read them once it has finished
+  // what it is saying. Every other notice is made as it is needed.
+  let standing = null;
+  function theStanding() {
+    if (!standing) {
+      const node = document.querySelector('[data-notice="standing"]');
+      if (node) standing = { node, line: node.querySelector('.move-notice-text') };
+    }
+    return standing;
+  }
+  function made() {
+    const node = document.createElement('div');
+    node.setAttribute('data-notice', '');
+    const line = document.createElement('p');
+    line.className = 'move-notice-text';
+    node.appendChild(line);
+    return { node, line };
+  }
+  function putToRest({ node, line, buttons }) {
+    node.className = 'visually-hidden';
+    ['id', 'data-kind', 'tabindex'].forEach((name) => node.removeAttribute(name));
+    line.textContent = '';
+    line.setAttribute('role', 'status');
+    buttons.forEach((button) => { if (button.parentNode) button.remove(); });
+  }
+
   // Focus a script sets is drawn with a ring, as if a key had brought it there. After a
   // touch or a click there is none, except on a field, which always shows it.
   const FIELDS = 'input, textarea, select, [contenteditable]';
@@ -62,13 +90,15 @@
   function clearNotice() {
     if (!notice) return;
     // A button that is taken away leaves focus on nothing.
-    const { node, back, answered } = notice;
-    window.clearTimeout(notice.timer);
+    const gone = notice;
+    const { node, back, answered } = gone;
+    window.clearTimeout(gone.timer);
     notice = null;
     sized?.unobserve(node);
     document.documentElement.style.removeProperty(NOTICE_HEIGHT);
     const focused = node.contains(document.activeElement);
-    node.remove();
+    if (node === standing?.node) putToRest(gone);
+    else node.remove();
     // A touch presses a button without giving it focus.
     if (!focused && !answered) return;
     // The page under a glance or a dialog can't take it.
@@ -93,12 +123,15 @@
   }
 
   // Puts a notice where it is seen and can be pressed: the page is inert under a glance
-  // or a dialog and lies behind it, and so would a notice there. True when it moved.
+  // or a dialog and lies behind it, and so would a notice there. A glance that closes leaves
+  // what it held to be put back. True when it moved.
   function seat(node) {
     const glance = window.SolGlance?.current();
     const home = dialogOver() || document.body;
     if (glance ? glance.layer.contains(node) : node.parentNode === home) return false;
     const focused = node.contains(document.activeElement) ? document.activeElement : null;
+    // Words that have been announced would be again where they come to now.
+    if (notice?.node === node && notice.said) notice.line.setAttribute('role', 'none');
     if (glance) glance.showNotice(node);
     else place(node, home);
     focused?.focus({ preventScroll: true });
@@ -132,14 +165,14 @@
       if (mine.said && mine.kind === 'progress' && out) out.posted = true;
       measure();
       intoView(mine.node);
-      // Moved to another layer after that, a live region would be announced again.
-      if (mine.said) mine.timer = window.setTimeout(() => mine.line.setAttribute('role', 'none'), SAID_MS);
+      if (mine.said && mine.node !== standing?.node) mine.timer = window.setTimeout(() => mine.line.setAttribute('role', 'none'), SAID_MS);
     }, WORDS_MS);
   }
 
-  // A dialog opened, closed or was drawn again (modal_layer.js), and a glance can have
-  // taken the notice along (glance.js).
+  // A dialog or a glance opened or closed, or a dialog was drawn again (modal_layer.js).
   function seatNotice() {
+    const rests = theStanding();
+    if (rests && rests.node !== notice?.node) seat(rests.node);
     if (!notice) return;
     if (seat(notice.node)) intoView(notice.node);
     if (notice.due ? notice.layer !== notice.node.parentNode : !notice.said && !covered(notice.node)) say();
@@ -199,17 +232,15 @@
   function showNotice(kind, text, actions, asked = { from: null, opener: justPressed(), place: null }) {
     const back = notice ? notice.back : asked.place || asked.opener || document.activeElement;
     clearNotice();
-    const node = document.createElement('div');
+    // That an open is slow is put to a screen reader once for a press. After a lost link it
+    // is only shown again, to be found and read but not announced. Whether the first time was
+    // read out can't be known here.
+    const slow = kind === 'progress';
+    const { node, line } = (slow && !out?.posted && theStanding()) || made();
     node.id = 'move-notice';
     node.className = 'move-notice';
     node.setAttribute('data-kind', kind);
-    const line = document.createElement('p');
-    line.className = 'move-notice-text';
-    // That an open is slow is put to a screen reader once for a press. After a lost link it
-    // is only shown again. Whether the first time was read out can't be known here.
-    const quietly = kind === 'progress' && out?.posted;
-    line.setAttribute('role', quietly ? 'none' : kind === 'progress' ? 'status' : 'alert');
-    node.appendChild(line);
+    if (!slow) line.setAttribute('role', 'alert');
     const buttons = actions.map(([label, act]) => {
       const button = document.createElement('button');
       button.type = 'button';

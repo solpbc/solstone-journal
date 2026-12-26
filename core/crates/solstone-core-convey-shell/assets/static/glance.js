@@ -181,8 +181,6 @@
       // One about a full open that failed goes with the glance it was asked from.
       // Any other is the page's.
       global.solMoves?.forgetFailed(handle);
-      const notice = told.children[0];
-      if (notice) document.body.appendChild(notice);
       overlay.remove();
       overlay.replaceChildren();
       if (shown === handle) {
@@ -249,7 +247,7 @@
     }
 
     function showNotice(notice) {
-      told.replaceChildren(notice);
+      told.append(notice);
     }
 
     const handle = {
@@ -285,11 +283,6 @@
     shown = handle;
     drawHead();
     document.body.appendChild(overlay);
-    const notice = document.getElementById('move-notice');
-    if (notice) {
-      showNotice(notice);
-      notice.scrollIntoView?.({ block: 'nearest' });
-    }
     before?.leave();
     global.ConveyModalLayer.reconcile();
     dismiss.focus({ preventScroll: true });

@@ -423,6 +423,7 @@ function makePage(options = {}) {
     ].join('') : '',
     '</main>',
     shellPart('<aside id="diagnostic-console"', '</aside>'),
+    shellPart('<div class="visually-hidden" data-notice="standing"', '</div>'),
     '<div class="notification-center" id="notification-center">',
     '<button id="recover" type="button">recover</button>',
     '</div>',
@@ -1939,7 +1940,10 @@ async function main() {
       return node;
     });
     const fail = (p) => p.win.solMoves.run({ to: { view: 'today' } }, async () => { throw new Error('no'); });
-    const next = (node) => node.parentNode.children[node.parentNode.children.indexOf(node) + 1];
+    const next = (node) => {
+      const all = node.parentNode.children.filter((other) => other.getAttribute('data-notice') !== 'standing');
+      return all[all.indexOf(node) + 1];
+    };
     {
       const p = glancePage();
       const [views, rest] = make(p, p.doc.body, true, false);
@@ -2339,12 +2343,13 @@ async function main() {
     let known = new Map();
     const look = () => {
       const now = new Map();
-      p.doc.querySelectorAll('#move-notice [role="status"], #move-notice [role="alert"]').forEach((region) => {
+      p.doc.querySelectorAll('[data-notice] [role="status"], [data-notice] [role="alert"]').forEach((region) => {
         if (region.inInert()) return;
         const text = region.textContent;
         const was = known.get(region);
-        const there = was && was.at === region.closest('#move-notice').parentNode;
-        now.set(region, { at: region.closest('#move-notice').parentNode, text });
+        const at = region.closest('[data-notice]').parentNode;
+        const there = was && was.at === at;
+        now.set(region, { at, text });
         if (!there && text) said.push(`with it: ${text}`);
         else if (there && text && text !== was.text) said.push(text);
       });
@@ -2357,13 +2362,16 @@ async function main() {
       return [...said];
     };
   }
+  // The notice that waits, and every line of a notice that somebody going through meets.
+  const resting = (p) => p.doc.querySelector('[data-notice="standing"]');
+  const lines = (p) => p.doc.querySelectorAll('.move-notice-text').map((line) => line.textContent).filter(Boolean);
   const OPENING = 'opening the today view…';
   const NOT_OPENED = 'couldn\'t open the today view';
 
   for (const where of ['page', 'glance', 'question']) {
     await test(`a slow open and a failed one are each announced once: ${where}`, async () => {
       const p = glancePage();
-      if (where === 'glance') p.glance();
+      if (where === 'glance') { p.glance(); p.frame(); }
       if (where === 'question') { p.win.SolQuestion.ask({ message: 'sure?', action: 'yes' }); p.frame(); }
       const hear = listener(p);
       const ends = [];
@@ -2376,19 +2384,23 @@ async function main() {
       go();
       await settle();
       const role = () => p.el('move-notice').querySelector('.move-notice-text').getAttribute('role');
+      const stands = resting(p);
+      const rests = () => over.contains(stands) && !stands.id && stands.className === 'visually-hidden' && !stands.textContent && stands.children.length === 1 && stands.children[0].getAttribute('role') === 'status';
+      assert.ok(rests(), 'it stands in the layer that is open before, empty');
       assert.deepStrictEqual([hear(3000), role()], [[OPENING], 'status']);
-      assert.deepStrictEqual([hear(5000), role()], [[], 'none']);
-      assert.ok(over.contains(p.el('move-notice')), 'in the layer that is open');
+      assert.ok(p.el('move-notice') === stands && over.contains(stands));
+      assert.deepStrictEqual([hear(5000), role(), lines(p)], [[], 'status', [OPENING]], 'and keeps its words, once, for a reader that is still speaking');
+      assert.deepStrictEqual(stands.children.map((part) => part.textContent), [OPENING, 'cancel'], 'right before cancel');
       ends.at(-1)(new Error('no'));
       await settle();
-      assert.strictEqual(role(), 'alert');
-      assert.deepStrictEqual(hear(8000), [NOT_OPENED]);
+      assert.ok(role() === 'alert' && rests() && p.el('move-notice') !== stands, 'what failed is a notice of its own');
+      assert.deepStrictEqual([hear(8000), lines(p)], [[NOT_OPENED], [NOT_OPENED]]);
       press('try again');
       await settle();
       assert.deepStrictEqual([p.el('move-notice'), hear(8000)], [null, [OPENING]], 'a second try says it again');
       press('cancel');
       await settle();
-      assert.deepStrictEqual([p.el('move-notice'), hear(8000)], [null, []], 'cancel leaves nothing to say');
+      assert.deepStrictEqual([p.el('move-notice'), rests(), hear(8000)], [null, true, []], 'cancel leaves nothing to say');
       go();
       await settle();
       ends.at(-1)(new Error('no'));
@@ -2398,6 +2410,38 @@ async function main() {
       assert.deepStrictEqual([p.el('move-notice'), hear(8000)], [null, []]);
     });
   }
+
+  await test('the notice of a slow open goes along into a sheet or a glance as it opens, and is announced once', async () => {
+    const p = glancePage();
+    const hear = listener(p);
+    const stands = resting(p);
+    const go = () => p.win.solMoves.run({ to: { view: 'today' } }, ({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason))));
+    const cancel = async () => { p.el('move-notice').querySelector('button').click(); await settle(); };
+    const said = async (why) => { go(); await settle(); assert.deepStrictEqual([hear(4000), lines(p)], [[OPENING], [OPENING]], why); };
+    const quiet = (home, why) => {
+      p.frame();
+      assert.ok(home.contains(stands) && !stands.inInert(), why);
+      assert.deepStrictEqual([hear(4000), lines(p)], [[], p.el('move-notice') ? [OPENING] : []], `${why}: nothing again`);
+    };
+    const { sheet, draw } = sheetOver(p);
+    quiet(sheet, 'at rest, in a sheet');
+    await said('in the sheet');
+    draw();
+    quiet(sheet, 'a redraw that took it out');
+    p.glance();
+    quiet(p.layer(), 'a glance over the sheet');
+    p.win.SolGlance.current().close();
+    quiet(sheet, 'the glance closed');
+    await cancel();
+    p.glance();
+    quiet(p.layer(), 'at rest, in a glance');
+    await said('in the glance');
+    await cancel();
+    p.win.SolGlance.current().close();
+    sheet.remove();
+    quiet(p.doc.body, 'at rest, on the page');
+    await said('on the page');
+  });
 
   await test('a notice has nothing to press before its words are there', async () => {
     const p = glancePage();

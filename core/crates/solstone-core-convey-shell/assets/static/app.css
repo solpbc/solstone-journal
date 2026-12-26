@@ -1405,6 +1405,11 @@ html[data-window-top] #app-rail::before {
     bottom: calc(var(--app-dock-height) + var(--app-dock-safe-bottom) + var(--chrome-gap));
   }
 }
+/* Where the notice of a slow open rests, empty (moves.js). It is laid out as it will be, so
+   that a screen reader goes on knowing it. */
+[data-notice="standing"] {
+  display: flex;
+}
 .move-notice-text {
   flex: 1 1 14ch;
   min-width: 0;
@@ -1849,13 +1854,14 @@ a.notification-card:active {
   position: sticky;
   bottom: 0;
   z-index: 1;
-  display: none;
   padding: 8px 20px;
   border-top: 1px solid var(--hairline);
   background: var(--paper);
 }
-.sol-glance-foot:has(.sol-glance-full:not([hidden]), .move-notice) {
-  display: block;
+/* With nothing in it to see it takes no room, and is there for the notice that rests in it. */
+.sol-glance-foot:not(:has(.sol-glance-full:not([hidden]), .move-notice)) {
+  padding: 0;
+  border: 0;
 }
 /* The notice of a move, in line above the link that started it. */
 .sol-glance-foot .move-notice {
