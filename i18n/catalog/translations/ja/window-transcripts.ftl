@@ -606,25 +606,25 @@ journal.window.map.month.area.distance.first = { $direction ->
 }
 
 journal.window.map.month.area.distance.month = { $direction ->
-   *[east] 最多エリアから東に{ $distance } km
-    [north-east] 最多エリアから北東に{ $distance } km
-    [north] 最多エリアから北に{ $distance } km
-    [north-west] 最多エリアから北西に{ $distance } km
-    [west] 最多エリアから西に{ $distance } km
-    [south-west] 最多エリアから南西に{ $distance } km
-    [south] 最多エリアから南に{ $distance } km
-    [south-east] 最多エリアから南東に{ $distance } km
+   *[east] いちばん日数が多いエリアから東に{ $distance } km
+    [north-east] いちばん日数が多いエリアから北東に{ $distance } km
+    [north] いちばん日数が多いエリアから北に{ $distance } km
+    [north-west] いちばん日数が多いエリアから北西に{ $distance } km
+    [west] いちばん日数が多いエリアから西に{ $distance } km
+    [south-west] いちばん日数が多いエリアから南西に{ $distance } km
+    [south] いちばん日数が多いエリアから南に{ $distance } km
+    [south-east] いちばん日数が多いエリアから南東に{ $distance } km
 }
 
 journal.window.map.month.area.distance.trip = { $direction ->
-   *[east] この旅行の最多エリアから東に{ $distance } km
-    [north-east] この旅行の最多エリアから北東に{ $distance } km
-    [north] この旅行の最多エリアから北に{ $distance } km
-    [north-west] この旅行の最多エリアから北西に{ $distance } km
-    [west] この旅行の最多エリアから西に{ $distance } km
-    [south-west] この旅行の最多エリアから南西に{ $distance } km
-    [south] この旅行の最多エリアから南に{ $distance } km
-    [south-east] この旅行の最多エリアから南東に{ $distance } km
+   *[east] この旅行でいちばん日数が多いエリアから東に{ $distance } km
+    [north-east] この旅行でいちばん日数が多いエリアから北東に{ $distance } km
+    [north] この旅行でいちばん日数が多いエリアから北に{ $distance } km
+    [north-west] この旅行でいちばん日数が多いエリアから北西に{ $distance } km
+    [west] この旅行でいちばん日数が多いエリアから西に{ $distance } km
+    [south-west] この旅行でいちばん日数が多いエリアから南西に{ $distance } km
+    [south] この旅行でいちばん日数が多いエリアから南に{ $distance } km
+    [south-east] この旅行でいちばん日数が多いエリアから南東に{ $distance } km
 }
 
 journal.window.map.month.area.live.days = { $quantity ->
