@@ -579,6 +579,29 @@ if (!isReverse) {
     `au ${slot('23 mai')}.`, `${slot('2 déc. 2025')}.`, `${slot('a.')}.enabled`, `${slot('a.')}.2`,
     `${slot('a.')}...`, `(${slot('2 déc.')}).`, `${slot('2 déc.')} .`, 'déc..',
   ]) assert.strictEqual(elided('fr', same), same);
+
+  // Korean keeps a value and its ending in one word, so Chrome can't split it.
+  // The message's own stop still goes first, and a right-to-left name keeps
+  // the marks that keep its order. A draft language has no bundle here, so the
+  // page starts in English.
+  const korean = (render) => {
+    const context = createBaseContext(undefined, 'en');
+    context.document.documentElement.lang = 'ko';
+    context.SolstoneI18nBundles = { ...context.SolstoneI18nBundles, 'journal-window': { messageIds: [], render } };
+    vm.runInContext(copySrc, context, { filename: 'convey_copy.js' });
+    return context.window.JournalI18n;
+  };
+  for (const [written, read] of [
+    [`${slot('노트북')} · ${slot('5')}개월 동안`, '노트북 · 5개월 동안'],
+    [`${slot('2:05 p.m.')}. 끝`, '2:05 p.m. 끝'],
+    [`${slot('מחשב')}에서`, `${slot('מחשב')}에서`],
+  ]) assert.strictEqual(korean((_locale, message) => message).render(written), read);
+  // A link or a button holds its place with a mark of its own, which is not a
+  // right-to-left letter, so a sentence with one is joined too.
+  const link = {};
+  const parts = korean((_locale, _id, args) => `${slot('5')}줄은 ${slot(Object.fromEntries(args).link)}에서`)
+    .renderMarkup('any', [], { fixed: { link } });
+  assert.deepStrictEqual([...parts], ['5줄은 ', link, '에서']);
 }
 
 // A figure keeps the digits `toFixed` gives it and takes the reader's own mark.

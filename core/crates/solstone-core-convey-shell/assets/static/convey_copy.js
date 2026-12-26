@@ -19,7 +19,8 @@
       }
       throw error;
     }
-    return singleStop(selected === 'it' ? elideItalian(message) : message);
+    message = singleStop(selected === 'it' ? elideItalian(message) : message);
+    return selected === 'ko' ? joinKorean(message) : message;
   }
 
   // Italian shortens an article before a number that starts with a vowel when
@@ -43,6 +44,15 @@
   // The server does the same (solstone-core-window-catalog).
   function singleStop(message) {
     return message.replace(/(\.\u2069+)\.(?![.\p{L}\p{N}])/gu, '$1');
+  }
+
+  // Korean joins its endings and units to the word before them ("5개월"), and
+  // Chrome starts a new line at an isolation mark, which splits that word. So
+  // Korean drops the marks, last, once the rules above have used them. Text with
+  // right-to-left letters keeps them, to keep its order.
+  // The server does the same (solstone-core-window-catalog).
+  function joinKorean(message) {
+    return /[\u0590-\u08ff\ufb1d-\ufdcf\ufdf0-\ufdff\ufe70-\ufefc]/.test(message) ? message : message.replace(/[\u2068\u2069]/g, '');
   }
 
   function render(id, args) {

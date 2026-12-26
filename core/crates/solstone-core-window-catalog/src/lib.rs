@@ -271,10 +271,29 @@ pub fn render(locale: &str, id: &str, arguments: &[(&str, Value<'_>)]) -> String
     }
     let message = result
         .unwrap_or_else(|error| panic!("window catalog message {id} for {locale}: {error:?}"));
-    if locale == "it" {
-        single_stop(&elide_italian(&message))
+    match locale {
+        "it" => single_stop(&elide_italian(&message)),
+        "ko" => join_korean(single_stop(&message)),
+        _ => single_stop(&message),
+    }
+}
+
+/// Korean joins its endings and units to the word before them ("5개월"), and
+/// Chrome starts a new line at an isolation mark, which splits that word. So
+/// Korean drops the marks, last, once the rules below have used them. Text with
+/// right-to-left letters keeps them, to keep its order. The page does the same
+/// (`convey_copy.js`).
+fn join_korean(message: String) -> String {
+    let right_to_left = |c: char| {
+        ('\u{590}'..='\u{8ff}').contains(&c)
+            || ('\u{fb1d}'..='\u{fdcf}').contains(&c)
+            || ('\u{fdf0}'..='\u{fdff}').contains(&c)
+            || ('\u{fe70}'..='\u{fefc}').contains(&c)
+    };
+    if message.contains(right_to_left) {
+        message
     } else {
-        single_stop(&message)
+        message.replace(['\u{2068}', '\u{2069}'], "")
     }
 }
 
@@ -476,6 +495,24 @@ mod tests {
         ] {
             assert_eq!(single_stop(same), same);
         }
+    }
+
+    #[test]
+    fn korean_keeps_a_value_and_its_ending_in_one_word() {
+        for (written, read) in [
+            (
+                "\u{2068}노트북\u{2069} · \u{2068}5\u{2069}개월 동안",
+                "노트북 · 5개월 동안",
+            ),
+            ("\u{2068}2:05 p.m.\u{2069}. 끝", "2:05 p.m. 끝"),
+            // The mark that holds a link's place is not a right-to-left letter.
+            ("\u{2068}\u{fdd0}\u{2069}에서", "\u{fdd0}에서"),
+        ] {
+            assert_eq!(join_korean(single_stop(written)), read);
+        }
+        // A right-to-left name keeps the marks that keep its order.
+        let name = "\u{2068}מחשב\u{2069}에서";
+        assert_eq!(join_korean(name.to_owned()), name);
     }
 
     #[test]
