@@ -1542,7 +1542,7 @@ journal.window.settings.ocr.packs.error.busy = 내 저널이 있는 컴퓨터가
 
 journal.window.settings.ocr.packs.error.journal.changed = 이 설정 화면에 다른 저널이 표시되어 있었습니다. 최신 상태로 새로 고쳤습니다.
 
-journal.window.settings.ocr.packs.error.low.disk = 내 저널이 있는 컴퓨터에 { $language } 화면 및 PDF 텍스트 파일을 저장할 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.
+journal.window.settings.ocr.packs.error.low.disk = 내 저널이 있는 컴퓨터에 { $language } 화면 및 PDF 텍스트 인식 파일을 저장할 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.
 
 journal.window.settings.ocr.packs.error.metered.hold = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중입니다. 지금 다운로드하려면 "그래도 다운로드"를 선택하세요.
 
@@ -1576,13 +1576,13 @@ journal.window.settings.ocr.packs.notices.region.label = { $language } 출처 �
 
 journal.window.settings.ocr.packs.receipt.cancelled = 다운로드를 취소했습니다. 이 저널의 { $language } 화면 및 PDF 텍스트 자동 다운로드가 꺼졌습니다.
 
-journal.window.settings.ocr.packs.receipt.download.started = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 파일 다운로드를 시작했습니다.
+journal.window.settings.ocr.packs.receipt.download.started = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 인식 파일 다운로드를 시작했습니다.
 
-journal.window.settings.ocr.packs.receipt.ready = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 파일을 사용할 준비가 되었습니다.
+journal.window.settings.ocr.packs.receipt.ready = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 인식 파일을 사용할 준비가 되었습니다.
 
 journal.window.settings.ocr.packs.receipt.removed.deferred = 이 저널의 { $language } 화면 및 PDF 텍스트를 껐습니다. 내 저널이 다음에 다시 시작될 때 컴퓨터의 공간을 확보합니다.
 
-journal.window.settings.ocr.packs.receipt.removed.freed = { $language } 화면 및 PDF 텍스트 파일을 제거하고 내 저널이 있는 컴퓨터에서 약 { $reclaimable } 공간을 확보했습니다.
+journal.window.settings.ocr.packs.receipt.removed.freed = { $language } 화면 및 PDF 텍스트 인식 파일을 제거하고 내 저널이 있는 컴퓨터에서 약 { $reclaimable } 공간을 확보했습니다.
 
 journal.window.settings.ocr.packs.receipt.removed.shared = 이 저널의 { $language } 화면 및 PDF 텍스트를 껐습니다(0 MB 확보).
 
@@ -1590,7 +1590,7 @@ journal.window.settings.ocr.packs.receipt.removed.shared.journal = 이 저널의
 
 journal.window.settings.ocr.packs.remove.confirm.commit = { $language } 파일 제거
 
-journal.window.settings.ocr.packs.remove.confirm.frees = { $language } 화면 및 PDF 텍스트 파일을 제거하고 내 저널이 있는 컴퓨터에서 약 { $reclaimable } 공간을 확보합니다.
+journal.window.settings.ocr.packs.remove.confirm.frees = { $language } 화면 및 PDF 텍스트 인식 파일을 제거하고 내 저널이 있는 컴퓨터에서 약 { $reclaimable } 공간을 확보합니다.
 
 journal.window.settings.ocr.packs.remove.confirm.keep = { $language } 파일 유지
 
@@ -1602,23 +1602,23 @@ journal.window.settings.ocr.packs.remove.confirm.shared.generic = 이 저널의 
 
 journal.window.settings.ocr.packs.remove.confirm.shared.journal = 이 저널의 { $language } 화면 및 PDF 텍스트를 끕니다. 내 저널이 있는 컴퓨터의 다른 저널이 아직 사용하므로 { $pack_size } 공유 파일은 디스크에 남습니다(0 MB 확보).
 
-journal.window.settings.ocr.packs.remove.confirm.title = { $language } 화면 및 PDF 텍스트 파일을 제거하시겠습니까?
+journal.window.settings.ocr.packs.remove.confirm.title = { $language } 화면 및 PDF 텍스트 인식 파일을 제거하시겠습니까?
 
-journal.window.settings.ocr.packs.state.downloading = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 파일을 다운로드 중입니다({ $total } 중 { $received }).
+journal.window.settings.ocr.packs.state.downloading = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 인식 파일을 다운로드 중입니다({ $total } 중 { $received }).
 
-journal.window.settings.ocr.packs.state.downloading.preparing = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 파일을 준비 중입니다…
+journal.window.settings.ocr.packs.state.downloading.preparing = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 인식 파일을 준비 중입니다…
 
-journal.window.settings.ocr.packs.state.downloading.received.only = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 파일을 다운로드 중입니다({ $received } 다운로드됨).
+journal.window.settings.ocr.packs.state.downloading.received.only = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 인식 파일을 다운로드 중입니다({ $received } 다운로드됨).
 
-journal.window.settings.ocr.packs.state.failed = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 파일을 준비하지 못했습니다.
+journal.window.settings.ocr.packs.state.failed = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 인식 파일을 준비하지 못했습니다.
 
-journal.window.settings.ocr.packs.state.low.disk = 내 저널이 있는 컴퓨터에 { $language } 화면 및 PDF 텍스트 파일용으로 약 { $required }의 남은 공간이 필요합니다(현재 { $free } 남음).
+journal.window.settings.ocr.packs.state.low.disk = 내 저널이 있는 컴퓨터에 { $language } 화면 및 PDF 텍스트 인식 파일용으로 약 { $required }의 남은 공간이 필요합니다(현재 { $free } 남음).
 
-journal.window.settings.ocr.packs.state.low.disk.unknown.free = 내 저널이 있는 컴퓨터의 남은 공간을 확인하지 못했습니다. { $language } 화면 및 PDF 텍스트 파일에 약 { $required }의 남은 공간이 필요합니다.
+journal.window.settings.ocr.packs.state.low.disk.unknown.free = 내 저널이 있는 컴퓨터의 남은 공간을 확인하지 못했습니다. { $language } 화면 및 PDF 텍스트 인식 파일에 약 { $required }의 남은 공간이 필요합니다.
 
-journal.window.settings.ocr.packs.state.not.installed.auto = { $language } 화면 및 PDF 텍스트 파일이 아직 내 저널이 있는 컴퓨터에 설치되지 않았습니다(약 { $size }).
+journal.window.settings.ocr.packs.state.not.installed.auto = { $language } 화면 및 PDF 텍스트 인식 파일이 아직 내 저널이 있는 컴퓨터에 설치되지 않았습니다(약 { $size }).
 
-journal.window.settings.ocr.packs.state.not.installed.manual = { $language } 화면 및 PDF 텍스트 파일이 아직 내 저널이 있는 컴퓨터에 설치되지 않았습니다(약 { $size }).
+journal.window.settings.ocr.packs.state.not.installed.manual = { $language } 화면 및 PDF 텍스트 인식 파일이 아직 내 저널이 있는 컴퓨터에 설치되지 않았습니다(약 { $size }).
 
 journal.window.settings.ocr.packs.state.offline = 일시 중지됨: 내 저널이 있는 컴퓨터가 updates.solstone.app에 연결하지 못했습니다({ $saved } 저장됨). 자동으로 다시 시도합니다.
 
@@ -1630,11 +1630,11 @@ journal.window.settings.ocr.packs.state.offline.zero.saved = 일시 중지됨: �
 
 journal.window.settings.ocr.packs.state.ready = 내 저널이 있는 컴퓨터에서 준비됨({ $disk_used }). { $language } 화면 텍스트와 스캔한 PDF에서 오프라인으로 작동합니다.
 
-journal.window.settings.ocr.packs.state.removed = 이 저널의 { $language } 화면 및 PDF 텍스트 파일이 꺼졌습니다.
+journal.window.settings.ocr.packs.state.removed = 이 저널의 { $language } 화면 및 PDF 텍스트 인식 파일이 꺼졌습니다.
 
-journal.window.settings.ocr.packs.state.unknown = 지금은 내 저널이 있는 컴퓨터의 { $language } 화면 및 PDF 텍스트 파일을 확인하지 못했습니다.
+journal.window.settings.ocr.packs.state.unknown = 지금은 내 저널이 있는 컴퓨터의 { $language } 화면 및 PDF 텍스트 인식 파일을 확인하지 못했습니다.
 
-journal.window.settings.ocr.packs.state.verifying = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 파일을 확인 중…
+journal.window.settings.ocr.packs.state.verifying = 내 저널이 있는 컴퓨터에서 { $language } 화면 및 PDF 텍스트 인식 파일을 확인 중…
 
 journal.window.settings.ocr.packs.state.waiting.metered = 내 저널이 있는 컴퓨터가 데이터 통신 연결을 사용 중이어서 일시 중지됨(약 { $size }).
 
