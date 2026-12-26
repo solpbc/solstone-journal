@@ -29,6 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- on the thinking view, the headings under "show the numbers" no longer switch to English when you change the time range.
 - on the import view, the instructions, search box and categories now follow your browser's text size. when the columns in import history get too narrow, each import's details stack instead of splitting words across lines.
 - security fix: if you left anything out of a shared experience and your journal then wrote that experience again, a moment you'd left out could still go to the people you shared with, or the new words could give away what you'd left out. that could happen after you added or removed an activity, deleted a recording, recovered one from the trash, or let your journal rewrite your words. now, when you've left anything out, what your journal writes into the experience waits until you've looked at it. to look, open the experience on the experiences view and choose "review" beside the person or group, then save.
 - what you left out before this update stays out too. if you left something out and your journal may already have sent something you hadn't seen, it takes its own moments, title and summary, and the people and places, out of what you shared soon after this update, and asks you to review them. if a share says "sign in again", it waits until you do. a copy someone already has can stay with them.

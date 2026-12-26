@@ -3854,3 +3854,5 @@ journal.window.map.count.photo.over = { $quantity ->
    *[other] { $count } fotos ao longo de { $duration }
 }
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = quaisquer outros segmentos desse período que permanecem na lixeira até as datas em que serão apagados
+
+journal.window.transcripts.attachment.sender = de { $sender }

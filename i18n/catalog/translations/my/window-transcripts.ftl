@@ -4916,3 +4916,5 @@ journal.window.transcripts.trash.copy.waits.erase = အခြားထည့်�
 journal.window.transcripts.trash.copy.waits.move = အခြားထည့်သွင်းမှု သို့မဟုတ် ဖျက်မှုတစ်ခု လုပ်ဆောင်နေဆဲဖြစ်သဖြင့် ဤအရာကို မရွှေ့ခဲ့ပါ။ ၎င်းပြီးဆုံးမှ ထပ်စမ်းပါ။
 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = အပြီးဖျက်မည့်ရက်အထိ အမှိုက်ပုံးထဲတွင် ရှိနေမည့် ထိုအချိန်ပိုင်းမှ အခြားအပိုင်းများ
+
+journal.window.transcripts.attachment.sender = { $sender } မှ

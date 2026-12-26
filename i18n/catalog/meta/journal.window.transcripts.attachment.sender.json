@@ -1,0 +1,21 @@
+{
+  "description": "Sender of an email attachment.",
+  "context": "Beside an attachment in the memories view. The sender is a name or email address, never a time or date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "sender",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a7feb2b7173c6f0c02ea4f6fdf51fa7c7b959e101a74bb0341128c836f59b786",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

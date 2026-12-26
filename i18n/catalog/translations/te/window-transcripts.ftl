@@ -5384,3 +5384,5 @@ journal.window.transcripts.trash.copy.waits.erase = దిగుమతి లే
 journal.window.transcripts.trash.copy.waits.move = దిగుమతి లేదా మరో తొలగింపు ఇంకా నడుస్తోంది కాబట్టి దీన్ని తరలించలేదు. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = ఆ కాలంలోని ఇతర సెగ్మెంట్‌లలో, వాటి తుడిచివేత తేదీల వరకు ట్రాష్‌లో ఉండేవి
+
+journal.window.transcripts.attachment.sender = { $sender } నుండి

@@ -394,7 +394,7 @@ window.CUR_COPY = CUR_COPY;
   function formatReviewList(items) {
     if (items.length <= 1) return items.join('');
     return window.JournalI18n.render('journal.window.facets.curation.list.items', [
-      ['preceding_items', items.slice(0, -1).join(', ')], ['last_item', String(items.at(-1))],
+      ['preceding_items', window.JournalI18n.list(items.slice(0, -1))], ['last_item', String(items.at(-1))],
     ]);
   }
 
@@ -1596,7 +1596,7 @@ window.CUR_COPY = CUR_COPY;
     const aliases = preview.akas_added;
     if (Array.isArray(aliases) ? aliases.length : aliases) {
       rows.push(window.JournalI18n.render('journal.window.facets.curation.preview.aliases', [
-        ['aliases', Array.isArray(aliases) ? aliases.join(', ') : String(aliases)],
+        ['aliases', Array.isArray(aliases) ? window.JournalI18n.list(aliases) : String(aliases)],
       ]));
     }
     if (preview.emails_added_count) {

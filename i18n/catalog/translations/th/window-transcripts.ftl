@@ -4906,3 +4906,5 @@ journal.window.transcripts.trash.copy.waits.erase = ยังไม่ได้�
 journal.window.transcripts.trash.copy.waits.move = ยังไม่ได้ย้ายรายการนี้ เพราะมีการนำเข้าหรือการลบอื่นกำลังทำงานอยู่ ลองอีกครั้งเมื่อเสร็จแล้ว
 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = ช่วงอื่น ๆ จากช่วงเวลานั้นที่ยังอยู่ในถังขยะจนถึงวันลบถาวร
+
+journal.window.transcripts.attachment.sender = จาก { $sender }

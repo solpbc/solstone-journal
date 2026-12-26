@@ -5861,3 +5861,5 @@ journal.window.transcripts.trash.copy.waits.erase = cet élément n’a pas ét�
 journal.window.transcripts.trash.copy.waits.move = cet élément n’a pas été déplacé, car une importation ou une autre suppression est encore en cours. réessaie une fois qu’elle est terminée.
 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = tous les autres segments de cette période qui restent dans la corbeille jusqu’à leurs dates d’effacement
+
+journal.window.transcripts.attachment.sender = de { $sender }

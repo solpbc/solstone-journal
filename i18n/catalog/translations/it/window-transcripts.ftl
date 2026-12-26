@@ -5936,3 +5936,5 @@ journal.window.transcripts.trash.copy.waits.erase = questo non è stato cancella
 journal.window.transcripts.trash.copy.waits.move = questo non è stato spostato perché è ancora in corso un'importazione o un'altra eliminazione. riprova quando finisce.
 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = eventuali altri segmenti di quel periodo che restano nel cestino fino alle loro date di cancellazione
+
+journal.window.transcripts.attachment.sender = da { $sender }

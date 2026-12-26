@@ -657,7 +657,7 @@
           categories.push(label);
         }
       }
-      const list = categories.join(', ');
+      const list = window.JournalI18n.list(categories);
       let readSummary;
       if (read.scope.kind === 'whole_journal') {
         readSummary = window.JournalI18n.render('journal.window.agents.permission.whole.journal.categories', [['categories', list]]);
@@ -1115,7 +1115,7 @@
       const moveOffNotice = (byoReady() && (meState() === 'on' || meState() === 'renewal')) ? (() => {
         const relayConns = (state.connections || []).filter(c => c.door === 'relay');
         if (!relayConns.length) return '';
-        const names = relayConns.map(c => c.name).join(', ');
+        const names = window.JournalI18n.list(relayConns.map(c => c.name));
         return `<section class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.move.byo.relay.agents.count', [['quantity', window.JournalI18n.cardinalQuantity(relayConns.length)], ['agents', String(relayConns.length)], ['agent_names', names]])} ${window.JournalI18n.renderHtml('journal.window.agents.move.byo.detail')}</p><div class="button-row">${relayConns.map(c => `<button class="btn sm" data-move-byo="${esc(c.id)}">${window.JournalI18n.renderHtml('journal.window.agents.move.byo.connect.named', [['agent_name', c.name]])}</button>`).join('')}<button class="btn sm" data-action="me-off">${window.JournalI18n.renderHtml('journal.window.agents.button.label.turn.off.solstone.me')}</button></div><p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.solstone.me.address.stays.yours')}</p></section>`;
       })() : '';
       const notices = (state.replay_notices || []).filter(notice => !notice.dismissed).map(notice => `<section class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.connection.replay.disconnected.route', [['agent_name', notice.name], ['route', REPLAY_ROUTES[notice.door] || 'other']])}</p><button class="btn sm" data-action="dismiss-replay" data-notice="${esc(notice.id)}">${window.JournalI18n.renderHtml('journal.window.agents.button.label.dismiss')}</button></section>`).join('');

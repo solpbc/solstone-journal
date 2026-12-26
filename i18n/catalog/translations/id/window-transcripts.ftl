@@ -3599,3 +3599,5 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = foto dan penekanan tombol
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = segmen ini hanya menyimpan lokasi.
+
+journal.window.transcripts.attachment.sender = dari { $sender }

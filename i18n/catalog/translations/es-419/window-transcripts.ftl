@@ -5984,3 +5984,5 @@ journal.window.transcripts.trash.copy.waits.erase = no se borró porque sigue en
 journal.window.transcripts.trash.copy.waits.move = no se movió porque sigue en curso una importación u otra eliminación. vuelve a intentarlo cuando termine.
 
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = otros segmentos de ese tramo que se queden en la papelera hasta sus fechas de borrado
+
+journal.window.transcripts.attachment.sender = de { $sender }

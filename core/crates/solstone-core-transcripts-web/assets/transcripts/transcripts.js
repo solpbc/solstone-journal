@@ -7337,7 +7337,7 @@
           html += ` <small>${window.JournalI18n.renderHtml(kindLabels[att.kind])}</small>`;
         }
         if (stream === 'import.email' && typeof att.sender === 'string' && att.sender.trim()) {
-          html += ` <small>${window.JournalI18n.renderHtml('journal.window.transcripts.stretch.copy.from.from')} ${escapeHtml(att.sender.trim())}</small>`;
+          html += ` <small>${window.JournalI18n.renderHtml('journal.window.transcripts.attachment.sender', [['sender', att.sender.trim()]])}</small>`;
         }
         if (Number.isSafeInteger(att.thoughts) && att.thoughts >= 0) {
           html += ` <small>${window.JournalI18n.renderHtml('journal.window.thinking.column.heading.thoughts')} ${att.thoughts.toLocaleString(window.JournalI18n.formatLocale)}</small>`;

@@ -8787,9 +8787,13 @@ window.SolViews.register('thinking', (() => {
     function renderTable(current) {
       const body = $('paceTableBody');
       if (!body) return;
-      setText('paceTableWhen', current.key === 'month' ? 'day' : 'hour');
       const byDay = current.key === 'month';
-      setText('paceTableUnit', byDay ? window.JournalI18n.render('journal.window.thinking.status.text.typical.hour') : 'thoughts');
+      setText('paceTableWhen', window.JournalI18n.render(byDay
+        ? 'journal.window.stats.chart.inspection.label'
+        : 'journal.window.thinking.column.heading.hour'));
+      setText('paceTableUnit', window.JournalI18n.render(byDay
+        ? 'journal.window.thinking.status.text.typical.hour'
+        : 'journal.window.thinking.column.heading.thoughts'));
       setText('paceTableRecent', byDay ? window.JournalI18n.render('journal.window.thinking.status.text.thoughts.that.day') : window.JournalI18n.render('journal.window.thinking.status.text.recent.days'));
       setText('paceTableOlder', byDay ? window.JournalI18n.render('journal.window.thinking.status.text.about.older.days') : window.JournalI18n.render('journal.window.thinking.status.text.older.days'));
       const rows = bars(current).slice().reverse().map((bar) => {
