@@ -334,7 +334,7 @@ journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
        *[other] eles continuam no seu diário, e seu diário não vai adicionar esses nomes de volta a { $facet_name } por conta própria. { $notes } notas de { $facet_name } deles não vão aparecer em { $facet_name } nem nas pistas dela, e continuam salvas se você adicionar esses nomes de volta depois.
     }
 
-journal.window.settings.clues.keepout.body.one.none = { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. você pode adicionar de volta quando quiser pela página da entidade.
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. você pode adicionar esse nome de volta quando quiser pela página da entidade.
 
 journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
         [one] { $entity_name } continua no seu diário, e seu diário não vai adicionar esse nome de volta a { $facet_name } por conta própria. { $count } nota de { $facet_name } desse nome não vai aparecer em { $facet_name } nem nas pistas dela, e continua salva se você adicionar o nome de volta depois.
@@ -371,9 +371,9 @@ journal.window.settings.clues.move.effect.many.notes = { $quantity ->
 journal.window.settings.clues.move.effect.one.none = move { $entity_name } para { $to_facet } e mantém esse nome fora de { $from_facet } daqui em diante.
 
 journal.window.settings.clues.move.effect.one.notes = { $quantity ->
-        [one] move { $entity_name } e { $count } nota de { $from_facet } desse nome para { $to_facet }, e mantém o nome fora de { $from_facet } daqui em diante.
-        [many] move { $entity_name } e { $count } de notas de { $from_facet } desse nome para { $to_facet }, e mantém o nome fora de { $from_facet } daqui em diante.
-       *[other] move { $entity_name } e { $count } notas de { $from_facet } desse nome para { $to_facet }, e mantém o nome fora de { $from_facet } daqui em diante.
+        [one] move { $entity_name }, com { $count } nota de { $from_facet }, para { $to_facet }, e mantém o nome fora de { $from_facet } daqui em diante.
+        [many] move { $entity_name }, com { $count } de notas de { $from_facet }, para { $to_facet }, e mantém o nome fora de { $from_facet } daqui em diante.
+        *[other] move { $entity_name }, com { $count } notas de { $from_facet }, para { $to_facet }, e mantém o nome fora de { $from_facet } daqui em diante.
     }
 
 journal.window.settings.clues.move.heading.many = mover { $count } nomes para outra faceta
@@ -886,7 +886,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = associou uma entidade
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = desassociou uma entidade
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = deixou uma entidade fora
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = atualizou uma entidade
 
@@ -958,7 +958,7 @@ journal.window.settings.facet.mute = pausar
 
 journal.window.settings.facet.mute.name = pausar{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = mantém intactos o histórico e as notas anteriores, deixa de colocar momentos novos nesta faceta e a oculta das visualizações padrão e das pistas.
+journal.window.settings.facet.mute.scope.note = se você pausar esta faceta, novos momentos deixam de vir para cá e a faceta desaparece das visualizações padrão e das pistas. seus momentos e notas anteriores permanecem.
 
 journal.window.settings.facet.mute.toast = "{ $facet }" em pausa. o histórico e as notas anteriores permanecem, e momentos novos não serão colocados aqui.
 

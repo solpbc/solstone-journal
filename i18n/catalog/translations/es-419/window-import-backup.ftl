@@ -5620,3 +5620,13 @@ journal.window.import.import.delete.copy.waits.erase = no se borró porque sigue
 journal.window.import.import.delete.copy.waits.move = no se movió porque sigue en curso una importación u otra eliminación. vuelve a intentarlo cuando termine.
 
 journal.window.import.removal.date.added = fecha en que se agregó: { $day }
+
+journal.window.import.import.delete.copy.originals.go.many = el contenido multimedia original de sus segmentos en la papelera se borra con las importaciones.
+
+journal.window.import.import.delete.copy.originals.go.one = el contenido multimedia original de sus segmentos en la papelera se borra con la importación.
+
+journal.window.import.import.delete.copy.originals.stay.many = los originales dañados de sus segmentos se quedan en la papelera hasta su fecha de borrado. una vez que se borren las importaciones, no podrás recuperarlos.
+
+journal.window.import.import.delete.copy.originals.stay.one = los originales dañados de sus segmentos se quedan en la papelera hasta su fecha de borrado. una vez que se borre la importación, no podrás recuperarlos.
+
+journal.window.import.import.delete.copy.shared.note = esto se quedó porque el registro de tu diario sobre su entrada de { $day } ({ $time }) está dañado. esa entrada, compartida con otra importación, puede ser la única copia que queda. elimina esa entrada en la vista recuerdos y vuelve a intentarlo.

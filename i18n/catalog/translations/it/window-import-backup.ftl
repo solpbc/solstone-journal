@@ -5404,3 +5404,13 @@ journal.window.import.import.delete.copy.waits.erase = questo non è stato cance
 journal.window.import.import.delete.copy.waits.move = questo non è stato spostato perché è ancora in corso un'importazione o un'altra eliminazione. riprova quando finisce.
 
 journal.window.import.removal.date.added = aggiunto { $day }
+
+journal.window.import.import.delete.copy.originals.go.many = i contenuti multimediali originali dei loro segmenti nel cestino vengono cancellati con queste importazioni.
+
+journal.window.import.import.delete.copy.originals.go.one = i contenuti multimediali originali dei suoi segmenti nel cestino vengono cancellati con questa importazione.
+
+journal.window.import.import.delete.copy.originals.stay.many = gli originali danneggiati dei loro segmenti restano nel cestino fino alla data di cancellazione. una volta cancellate le importazioni, non puoi più recuperarli.
+
+journal.window.import.import.delete.copy.originals.stay.one = gli originali danneggiati dei suoi segmenti restano nel cestino fino alla data di cancellazione. una volta cancellata l'importazione, non puoi più recuperarli.
+
+journal.window.import.import.delete.copy.shared.note = questa importazione è rimasta perché il registro del tuo diario per la sua voce di { $day } alle { $time } è danneggiato. quella voce, condivisa con un'altra importazione, potrebbe essere l'unica copia rimasta. elimina quella voce nella vista ricordi, poi riprova.

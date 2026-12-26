@@ -5180,3 +5180,31 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = అసలు ప్రతుల కోసం ట్రాష్‌ను తనిఖీ చేయలేకపోయింది, కాబట్టి దీన్ని ఇంకా తుడిచివేయలేరు.
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = మీ బ్యాకప్‌ల నుండి తీసివేయడంలో, పాడైన అసలు ప్రతులు ట్రాష్‌కు వెళ్ళక ముందు ఉన్న వాటి కాపీలు కూడా చేరతాయి. ఆ కాపీలలో చివరి మంచి ప్రతి ఉండవచ్చు.
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = పాడైన అసలు ప్రతులు వాటి తుడిచివేత తేదీ వరకు ట్రాష్‌లో ఉంటాయి. వాటి సెగ్మెంట్‌ను తుడిచివేసిన తర్వాత, మీరు వాటిని రీస్టోర్ చేయలేరు.
+
+journal.window.home.today.nothing.written.yet = ఈ రోజు గురించి ఇంకా ఏమీ రాయలేదు. రోజు గడిచేకొద్దీ మీ జర్నల్ ఇందులో చేర్చుతుంది.
+
+journal.window.home.today.summary.not.written.yet = ఈ రోజు సారాంశం ఇంకా రాయలేదు.
+
+journal.window.items.reader.photo.text = ఫోటోలోని వచనం
+
+journal.window.items.reader.small.copy = చిన్న కాపీ
+
+journal.window.shared.date.format.source.agent = మీ ఏజెంట్
+
+journal.window.shared.date.format.source.computer = మీ కంప్యూటర్
+
+journal.window.shared.date.format.source.device = మీ పరికరం
+
+journal.window.shared.date.format.source.ipad = మీ ipad
+
+journal.window.shared.date.format.source.iphone = మీ iphone
+
+journal.window.shared.date.format.source.mac = మీ mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = Obsidian నోట్‌లు
+
+journal.window.shared.date.format.source.tablet = మీ టాబ్లెట్
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }

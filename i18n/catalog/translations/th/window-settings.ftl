@@ -312,7 +312,7 @@ journal.window.settings.clues.banner.kept.out.one = เว้น { $entity_name 
 
 journal.window.settings.clues.banner.moved.many = ย้ายชื่อ { $count } ชื่อไปยัง { $to_facet } และเว้นไว้จาก { $from_facet } แล้ว
 
-journal.window.settings.clues.banner.moved.one = ย้าย { $entity_name } ไปยัง { $to_facet } และเว้นไว้จาก { $from_facet } แล้ว
+journal.window.settings.clues.banner.moved.one = ย้าย { $entity_name } ไปยัง { $to_facet } และเว้นชื่อนี้ไว้จาก { $from_facet } แล้ว
 
 journal.window.settings.clues.banner.moved.up = { $quantity ->
        *[other] ขยับขึ้นมาอยู่ใน { $cap } อันดับแรก { $count } ชื่อ
@@ -392,7 +392,7 @@ journal.window.settings.clues.move.effect.many.notes = { $quantity ->
        *[other] ย้ายชื่อ { $entities } ชื่อพร้อมโน้ตใน { $from_facet } จำนวน { $notes } รายการเข้า { $to_facet } และเว้นชื่อเหล่านั้นไว้จาก { $from_facet } นับจากนี้
     }
 
-journal.window.settings.clues.move.effect.one.none = ย้าย { $entity_name } เข้า { $to_facet } และเว้นไว้จาก { $from_facet } นับจากนี้
+journal.window.settings.clues.move.effect.one.none = ย้าย { $entity_name } เข้า { $to_facet } และเว้นชื่อนี้ไว้จาก { $from_facet } นับจากนี้
 
 journal.window.settings.clues.move.effect.one.notes = { $quantity ->
        *[other] ย้าย { $entity_name } พร้อมโน้ตของชื่อนี้ใน { $from_facet } จำนวน { $count } รายการเข้า { $to_facet } และเว้นชื่อนี้ไว้จาก { $from_facet } นับจากนี้
@@ -894,7 +894,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = เชื่อมโยงเอนทิตีแล้ว
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = ยกเลิกการเชื่อมโยงเอนทิตีแล้ว
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = เว้นเอนทิตีไว้แล้ว
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = อัปเดตเอนทิตีแล้ว
 
@@ -930,7 +930,7 @@ journal.window.settings.facet.mute = ปิดเสียง
 
 journal.window.settings.facet.mute.name = ปิดเสียง{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = เก็บประวัติและโน้ตเดิมไว้ หยุดจัดช่วงเวลาใหม่ลงใน facet นี้ และซ่อนจากมุมมองเริ่มต้นและเบาะแส
+journal.window.settings.facet.mute.scope.note = หากคุณปิดเสียง facet นี้ ช่วงเวลาใหม่จะไม่เข้ามาที่นี่ และ facet นี้จะหายจากมุมมองเริ่มต้นและเบาะแส ช่วงเวลาและโน้ตเดิมของคุณจะยังอยู่
 
 journal.window.settings.facet.mute.toast = ปิดเสียง "{ $facet }" แล้ว ประวัติและโน้ตเดิมยังอยู่ และจะไม่จัดช่วงเวลาใหม่ลงที่นี่
 
@@ -4020,7 +4020,7 @@ journal.window.sources.devices.kind.label = { $kind ->
    *[other] อุปกรณ์
     }
 
-journal.window.sources.devices.lede = แต่ละอุปกรณ์แสดงเฉพาะแหล่งข้อมูลที่แชร์ไว้
+journal.window.sources.devices.lede = แต่ละอุปกรณ์แสดงเฉพาะแหล่งข้อมูลที่แชร์ไว้ เปลี่ยนสิ่งที่อุปกรณ์แชร์ได้ในแอป solstone บนอุปกรณ์นั้น
 
 journal.window.sources.devices.scope.by.kind = { $kind ->
     [mac] เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บน mac ของคุณ
@@ -5470,7 +5470,7 @@ journal.window.sources.photos.transfer.pending = กำลังรอการ�
 journal.window.sources.photos.transfer.received = สำเนาที่ journal ของคุณได้รับสำหรับวันที่เลือก
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-       *[other] รูปภาพที่เลือกจะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น ระบบจะย้ายรูป ผลการวิเคราะห์ และตำแหน่ง (ถ้ามี) กิจกรรมที่สร้างจากรูปที่เลือกจะไม่นำรูปมารวมอีก สรุปวันและสัปดาห์ของรูปจะหายจากการค้นหา journal ของคุณจะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก เอนทิตีที่คุณดูแลจะยังอยู่ และสิ่งที่ journal เขียนเกี่ยวกับเอนทิตีเหล่านั้นอาจยังกล่าวถึงรูปที่เลือก คลังรูปภาพของคุณจะคงเดิม รูปที่ลบแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
+        *[other] รูปภาพที่เลือกจะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น คลังรูปภาพของคุณจะคงเดิม
     }
 
 journal.window.sources.photos.trash.modal.confirm = ย้ายไปถังขยะ
@@ -7517,4 +7517,18 @@ journal.window.settings.trash.backup.delete.refused = พื้นที่จ�
 
 journal.window.settings.trash.unread.count = { $quantity ->
    *[other] อ่านรายการ { $count } รายการในถังขยะไม่ได้ journal ของคุณจึงกู้คืนไม่ได้และจะไม่ลบถาวร ขอความช่วยเหลือเรื่องนี้
+    }
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        *[other] นำรูปภาพหรือวิดีโอ { $count } รายการเข้ามาไม่ได้ journal ของคุณจะลองต่อไป
+    }
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = journal ของคุณเก็บสำเนาขนาดเล็กของรูปภาพแต่ละรูป หากลบต้นฉบับออกจากโฟลเดอร์นี้ จะเหลือเพียงสำเนาขนาดเล็ก
+
+journal.window.sources.photos.boundary.small.copy = journal ของคุณเก็บสำเนาขนาดเล็กของรูปภาพแต่ละรูป หากลบต้นฉบับออกจาก Photos จะเหลือเพียงสำเนาขนาดเล็ก
+
+journal.window.sources.photos.trash.modal.more = สิ่งอื่นที่จะเปลี่ยน
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        *[other] ระบบจะย้ายรูปภาพที่เลือก ผลการวิเคราะห์ และตำแหน่ง (ถ้ามี) กิจกรรมที่สร้างจากรูปที่เลือกจะไม่นำรูปมารวมอีก สรุปของวันและสัปดาห์จะหายจากการค้นหา journal ของคุณจะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก เอนทิตีที่คุณดูแลจะยังอยู่ และสิ่งที่ journal เขียนเกี่ยวกับเอนทิตีเหล่านั้นอาจยังกล่าวถึงรูปที่เลือก รูปที่ลบแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
     }

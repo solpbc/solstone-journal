@@ -1798,7 +1798,7 @@ journal.window.notifications.week.failed.title = โหลดสัปดาห�
 
 journal.window.notifications.week.loading = กำลังโหลดสัปดาห์นี้จาก journal ของคุณ...
 
-journal.window.notifications.week.open = เปิดในหน้าวันนี้
+journal.window.notifications.week.open = เปิดหน้าสัปดาห์
 
 journal.window.speakers.accessible.name.apply.assignment = ใช้การระบุผู้พูด
 
@@ -4905,3 +4905,21 @@ journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from
 journal.window.transcripts.attachment.sender = จาก { $sender }
 
 journal.window.health.capture.audio.quiet = เงียบอยู่
+
+journal.window.speakers.heading.named.here = ชื่อที่ระบุไว้ที่นี่
+
+journal.window.speakers.line.picked = { $name } ยังไม่ได้บันทึก
+
+journal.window.speakers.line.search.hint = พิมพ์ชื่อเพื่อค้นหาคนอื่น
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+        *[other] พบอีก { $count } คน พิมพ์ต่อเพื่อกรองให้แคบลง
+    }
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+        *[other] { $count } บรรทัด
+    }
+
+journal.window.transcripts.state.failed.final.audio.part = แปลงเสียงบางส่วนของไฟล์ที่บันทึกไว้นี้เป็นข้อความไม่ได้ journal ของคุณจะไม่ลองอีกครั้ง
+
+journal.window.transcripts.state.failed.final.screen.part = สร้างคำอธิบายสิ่งที่อยู่บนหน้าจอบางส่วนของไฟล์ที่บันทึกไว้นี้ไม่ได้ journal ของคุณจะไม่ลองอีกครั้ง

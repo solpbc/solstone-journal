@@ -5150,3 +5150,13 @@ journal.window.import.import.delete.copy.waits.erase = das wurde nicht endgülti
 journal.window.import.import.delete.copy.waits.move = das wurde nicht verschoben, weil noch ein Import oder ein anderer Löschvorgang läuft. versuch es noch einmal, sobald das fertig ist.
 
 journal.window.import.removal.date.added = hinzugefügt: { $day }
+
+journal.window.import.import.delete.copy.originals.go.many = die Originalmedien ihrer Segmente im Papierkorb werden mit ihnen endgültig gelöscht.
+
+journal.window.import.import.delete.copy.originals.go.one = die Originalmedien seiner Segmente im Papierkorb werden mit ihm endgültig gelöscht.
+
+journal.window.import.import.delete.copy.originals.stay.many = die beschädigten Originale ihrer Segmente bleiben bis zu ihrem Löschdatum im Papierkorb. sobald die Importe endgültig gelöscht sind, kannst du sie nicht mehr wiederherstellen.
+
+journal.window.import.import.delete.copy.originals.stay.one = die beschädigten Originale seiner Segmente bleiben bis zu ihrem Löschdatum im Papierkorb. sobald der Import endgültig gelöscht ist, kannst du sie nicht mehr wiederherstellen.
+
+journal.window.import.import.delete.copy.shared.note = das blieb erhalten, weil der Datensatz deines Journals zu seinem Eintrag von { $day } um { $time } beschädigt ist. dieser mit einem anderen Import geteilte Eintrag ist vielleicht die einzige verbliebene Kopie. lösche den Eintrag in der Ansicht Erinnerungen und versuch es noch einmal.

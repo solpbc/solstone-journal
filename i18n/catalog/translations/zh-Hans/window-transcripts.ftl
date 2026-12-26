@@ -1798,7 +1798,7 @@ journal.window.notifications.week.failed.title = 无法加载这一周
 
 journal.window.notifications.week.loading = 正在从你的 journal 加载这一周…
 
-journal.window.notifications.week.open = 在“今天”中打开
+journal.window.notifications.week.open = 打开这一周页面
 
 journal.window.speakers.accessible.name.apply.assignment = 应用指定
 
@@ -4905,3 +4905,21 @@ journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from
 journal.window.transcripts.attachment.sender = 来自 { $sender }
 
 journal.window.health.capture.audio.quiet = 安静
+
+journal.window.speakers.heading.named.here = 此处已标注的人
+
+journal.window.speakers.line.picked = { $name }，尚未保存
+
+journal.window.speakers.line.search.hint = 输入名字查找其他人
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+        *[other] 还有 { $count } 个匹配项。继续输入就能缩小范围。
+    }
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+        *[other] { $count } 行
+    }
+
+journal.window.transcripts.state.failed.final.audio.part = 这份录下的文件中的部分音频无法转成文字。你的 journal 不会再尝试。
+
+journal.window.transcripts.state.failed.final.screen.part = 这份录下的文件中的部分屏幕内容无法描述。你的 journal 不会再尝试。

@@ -2211,7 +2211,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = 提供商�
 
 journal.window.stats.accessible.name.selected.token.day = 选定的词元日期
 
-journal.window.stats.activities.accessible = 活动柱状图，显示过去 30 天的活动次数
+journal.window.stats.activities.accessible = 最近 30 个有活动的日期中，按种类统计的活动次数
 
 journal.window.stats.activities.empty = 还没有活动数据
 
@@ -2327,7 +2327,7 @@ journal.window.stats.empty.processing.link = { $heading_start }还没有统计�
 
 journal.window.stats.empty.processing.status.link = { $heading_start }还没有统计。{ $heading_end }在{ $health_start }状态{ $health_end }里查看处理。
 
-journal.window.stats.facets.accessible = 分面柱状图，显示过去 30 天的分面分布
+journal.window.stats.facets.accessible = 最近 30 个有活动的日期中，按分面统计的活动次数
 
 journal.window.stats.facets.empty = 还没有分面数据
 
@@ -2401,7 +2401,7 @@ journal.window.stats.section.heading.activities = 活动
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = 活动热图（从 journal 启用至今）
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = journal 中每天的音频和屏幕时长
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = 每天的音频和屏幕时长，重叠时分别计入
 
 journal.window.stats.section.heading.facets = 分面
 
@@ -2487,7 +2487,7 @@ journal.window.stats.visible.text.since.your.journal.began = 从 journal 启用�
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = 图表显示的是每日汇总。所选日期的合计包含最新条目，所以短时间内可能和图表不一样。
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = 过去 30 天，从两个角度查看：下方先按分面展示，再按活动展示。
+journal.window.stats.visible.text.the.last.days.split.two.ways = 最近 30 个有活动的日期的活动次数，先按分面，再按种类
 
 journal.window.talent.pulse.body.unavailable = 无法总结你最近的活动。
 

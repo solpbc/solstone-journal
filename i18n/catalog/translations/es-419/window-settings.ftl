@@ -72,7 +72,7 @@ journal.window.settings.faces.state.off.note = las fotos de perfil están oculta
 
 journal.window.settings.faces.state.on.note = al desactivar esta opción, se ocultan en todo tu diario las fotos de perfil elegidas y se dejan de detectar rostros nuevos. no se borra nada.
 
-journal.window.settings.facet.mute.scope.note = mantiene intactos el historial y las notas, deja de agregar momentos nuevos a esta faceta y la oculta de las vistas predeterminadas y las pistas.
+journal.window.settings.facet.mute.scope.note = si silencias esta faceta, los momentos nuevos dejan de ir aquí y la faceta desaparece de las vistas predeterminadas y las pistas. tus momentos y notas anteriores se quedan.
 
 journal.window.settings.facet.mute.toast = se silenció "{ $facet }". se conservan el historial y las notas, y no se agregarán momentos nuevos aquí.
 
@@ -3215,7 +3215,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = se asoció una entidad
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = se desasoció una entidad
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = se dejó fuera una entidad
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = se actualizó una entidad
 
@@ -6175,10 +6175,10 @@ journal.window.sources.photos.trash.modal.title = { $quantity ->
 }
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-    [one] esta foto sale de tu diario ahora y queda en la papelera hasta que se borre. puedes recuperarla hasta entonces. esto mueve la foto, su análisis y su ubicación si la tiene. las actividades que se crearon a partir de ella dejan de incluirla ahora y los textos de ese día y esa semana dejan de aparecer en la búsqueda. tu diario vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste. las entidades que cuidas se quedan y lo que tu diario escribió sobre ellas todavía puede mencionar la foto. nada cambia en tu fototeca. una foto eliminada no vuelve en una sincronización posterior.
-    [many] estas fotos salen de tu diario ahora y quedan en la papelera hasta que se borren. puedes recuperarlas hasta entonces. esto mueve cada foto, su análisis y su ubicación si la tiene. las actividades que se crearon a partir de ellas dejan de incluirlas ahora y los textos de esos días y semanas dejan de aparecer en la búsqueda. tu diario vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste. las entidades que cuidas se quedan y lo que tu diario escribió sobre ellas todavía puede mencionar las fotos. nada cambia en tu fototeca. las fotos eliminadas no vuelven en una sincronización posterior.
-   *[other] estas fotos salen de tu diario ahora y quedan en la papelera hasta que se borren. puedes recuperarlas hasta entonces. esto mueve cada foto, su análisis y su ubicación si la tiene. las actividades que se crearon a partir de ellas dejan de incluirlas ahora y los textos de esos días y semanas dejan de aparecer en la búsqueda. tu diario vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste. las entidades que cuidas se quedan y lo que tu diario escribió sobre ellas todavía puede mencionar las fotos. nada cambia en tu fototeca. las fotos eliminadas no vuelven en una sincronización posterior.
-}
+        [one] sale de tu diario ahora y queda en la papelera hasta que se borre. puedes recuperarla hasta entonces. nada cambia en tu fototeca.
+        [many] salen de tu diario ahora y quedan en la papelera hasta que se borren. puedes recuperarlas hasta entonces. nada cambia en tu fototeca.
+        *[other] salen de tu diario ahora y quedan en la papelera hasta que se borren. puedes recuperarlas hasta entonces. nada cambia en tu fototeca.
+    }
 
 journal.window.sources.photos.trash.modal.confirm = mover a la papelera
 
@@ -6475,12 +6475,12 @@ journal.window.settings.clues.move.heading.many = mover { $count } nombres a otr
 journal.window.settings.clues.move.dest.label = mover de { $from_facet } a
 
 journal.window.settings.clues.move.effect.one.notes = { $quantity ->
-    [one] mueve { $entity_name } y su nota de { $from_facet } a { $to_facet } y lo deja fuera de { $from_facet } de ahora en adelante.
-    [many] mueve { $entity_name } y sus { $count } notas de { $from_facet } a { $to_facet } y lo deja fuera de { $from_facet } de ahora en adelante.
-   *[other] mueve { $entity_name } y sus { $count } notas de { $from_facet } a { $to_facet } y lo deja fuera de { $from_facet } de ahora en adelante.
-}
+        [one] mueve { $entity_name }, con 1 nota de { $from_facet }, a { $to_facet }, y deja el nombre fuera de { $from_facet } de ahora en adelante.
+        [many] mueve { $entity_name }, con { $count } de notas de { $from_facet }, a { $to_facet }, y deja el nombre fuera de { $from_facet } de ahora en adelante.
+        *[other] mueve { $entity_name }, con { $count } notas de { $from_facet }, a { $to_facet }, y deja el nombre fuera de { $from_facet } de ahora en adelante.
+    }
 
-journal.window.settings.clues.move.effect.one.none = mueve { $entity_name } a { $to_facet } y lo deja fuera de { $from_facet } de ahora en adelante.
+journal.window.settings.clues.move.effect.one.none = mueve { $entity_name } a { $to_facet } y deja el nombre fuera de { $from_facet } de ahora en adelante.
 
 journal.window.settings.clues.move.effect.many.notes = { $quantity ->
     [one] mueve { $entities } nombres y su nota de { $from_facet } a { $to_facet } y los deja fuera de { $from_facet } de ahora en adelante.
@@ -6497,12 +6497,12 @@ journal.window.settings.clues.keepout.heading.one = ¿dejar a { $entity_name } f
 journal.window.settings.clues.keepout.heading.many = ¿dejar { $count } nombres fuera de { $facet_name }?
 
 journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
-    [one] { $entity_name } se queda en tu diario, que no lo volverá a agregar a { $facet_name } por sí solo. su nota de { $facet_name } no aparecerá en { $facet_name } ni en sus pistas. seguirá guardada si vuelves a agregar el nombre más adelante.
-    [many] { $entity_name } se queda en tu diario, que no lo volverá a agregar a { $facet_name } por sí solo. sus { $count } notas de { $facet_name } no aparecerán en { $facet_name } ni en sus pistas. seguirán guardadas si vuelves a agregar el nombre más adelante.
-   *[other] { $entity_name } se queda en tu diario, que no lo volverá a agregar a { $facet_name } por sí solo. sus { $count } notas de { $facet_name } no aparecerán en { $facet_name } ni en sus pistas. seguirán guardadas si vuelves a agregar el nombre más adelante.
-}
+        [one] { $entity_name } se queda en tu diario, y tu diario no volverá a agregar el nombre a { $facet_name } por sí solo. 1 nota de { $facet_name } sobre este nombre no aparecerá en { $facet_name } ni en sus pistas, y seguirá guardada si vuelves a agregar el nombre más adelante.
+        [many] { $entity_name } se queda en tu diario, y tu diario no volverá a agregar el nombre a { $facet_name } por sí solo. { $count } de notas de { $facet_name } sobre este nombre no aparecerán en { $facet_name } ni en sus pistas, y seguirán guardadas si vuelves a agregar el nombre más adelante.
+        *[other] { $entity_name } se queda en tu diario, y tu diario no volverá a agregar el nombre a { $facet_name } por sí solo. { $count } notas de { $facet_name } sobre este nombre no aparecerán en { $facet_name } ni en sus pistas, y seguirán guardadas si vuelves a agregar el nombre más adelante.
+    }
 
-journal.window.settings.clues.keepout.body.one.none = { $entity_name } se queda en tu diario, que no lo volverá a agregar a { $facet_name } por sí solo. puedes volver a agregarlo cuando quieras desde su página de entidad.
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } se queda en tu diario, y tu diario no volverá a agregar el nombre a { $facet_name } por sí solo. puedes volver a agregar el nombre cuando quieras desde la página de la entidad.
 
 journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
     [one] los nombres se quedan en tu diario, que no los volverá a agregar a { $facet_name } por sí solo. su nota de { $facet_name } no aparecerá en { $facet_name } ni en sus pistas. seguirá guardada si vuelves a agregar los nombres más adelante.
@@ -6530,19 +6530,19 @@ journal.window.settings.clues.ripple.enters.many = entran entre las primeras { $
 
 journal.window.settings.clues.ripple.waiting = en la lista de espera de { $other_facet } (después del n.º { $cap }): { $names }
 
-journal.window.settings.clues.ripple.reason.majority = { $other_facet } tendrá { $other_notes } de sus { $remaining_total } notas en las facetas activas restantes
+journal.window.settings.clues.ripple.reason.majority = { $other_facet } tendrá { $other_notes } de las { $remaining_total } notas de este nombre en las facetas activas restantes
 
-journal.window.settings.clues.ripple.reason.only.note = { $other_facet } tendrá su única nota entre las facetas activas restantes
+journal.window.settings.clues.ripple.reason.only.note = { $other_facet } tendrá la única nota de este nombre entre las facetas activas restantes
 
-journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } será su única faceta activa restante
+journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } será la única faceta activa restante de este nombre
 
-journal.window.settings.clues.ripple.hint.one = si no pertenece a { $other_facet }, puedes revisar { $other_facet } justo después.
+journal.window.settings.clues.ripple.hint.one = si el nombre no pertenece a { $other_facet }, puedes revisar { $other_facet } justo después.
 
 journal.window.settings.clues.ripple.hint.many = si alguno de estos nombres no pertenece a { $other_facet }, puedes revisar { $other_facet } justo después.
 
 journal.window.settings.clues.ripple.none = las primeras { $cap } pistas de cada faceta se quedan como están.
 
-journal.window.settings.clues.banner.moved.one = se movió { $entity_name } a { $to_facet } y quedó fuera de { $from_facet }.
+journal.window.settings.clues.banner.moved.one = se movió { $entity_name } a { $to_facet } y el nombre quedó fuera de { $from_facet }.
 
 journal.window.settings.clues.banner.moved.many = se movieron { $count } nombres a { $to_facet } y quedaron fuera de { $from_facet }.
 
@@ -6703,7 +6703,7 @@ journal.window.sources.devices.kind.label = { $kind ->
        *[other] dispositivo
     }
 
-journal.window.sources.devices.lede = cada dispositivo muestra solo las fuentes que compartió.
+journal.window.sources.devices.lede = cada dispositivo muestra solo las fuentes que compartió. cambia lo que comparte en la app de solstone de ese dispositivo.
 
 journal.window.sources.devices.scope.by.kind = { $kind ->
         [mac] cambia lo que se comparte en la app de solstone en tu mac.
@@ -8832,3 +8832,21 @@ journal.window.settings.trash.unread.count = { $quantity ->
     [many] no se pueden leer { $count } de elementos de la papelera, así que tu diario no puede recuperarlos ni los borrará. pide ayuda con esto.
    *[other] no se pueden leer { $count } elementos de la papelera, así que tu diario no puede recuperarlos ni los borrará. pide ayuda con esto.
 }
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        [one] no se pudo traer { $count } imagen o video. tu diario sigue intentando.
+        [many] no se pudieron traer { $count } de imágenes o videos. tu diario sigue intentando.
+        *[other] no se pudieron traer { $count } imágenes o videos. tu diario sigue intentando.
+    }
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = tu diario guarda una copia pequeña de cada foto. si eliminas el original de esta carpeta, solo queda la copia pequeña.
+
+journal.window.sources.photos.boundary.small.copy = tu diario guarda una copia pequeña de cada foto. si eliminas el original de Fotos, solo queda la copia pequeña.
+
+journal.window.sources.photos.trash.modal.more = qué más cambia
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        [one] esto mueve la foto, su análisis y su ubicación si la tiene. las actividades que se crearon a partir de ella dejan de incluirla ahora y los textos de ese día y esa semana dejan de aparecer en la búsqueda. tu diario vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste. las entidades que cuidas se quedan y lo que tu diario escribió sobre ellas todavía puede mencionar la foto. una foto eliminada no vuelve en una sincronización posterior.
+        [many] esto mueve cada foto, su análisis y su ubicación si la tiene. las actividades que se crearon a partir de ellas dejan de incluirlas ahora y los textos de esos días y semanas dejan de aparecer en la búsqueda. tu diario vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste. las entidades que cuidas se quedan y lo que tu diario escribió sobre ellas todavía puede mencionar las fotos. las fotos eliminadas no vuelven en una sincronización posterior.
+        *[other] esto mueve cada foto, su análisis y su ubicación si la tiene. las actividades que se crearon a partir de ellas dejan de incluirlas ahora y los textos de esos días y semanas dejan de aparecer en la búsqueda. tu diario vuelve a escribirlos a partir de lo que queda, con el razonamiento que elegiste. las entidades que cuidas se quedan y lo que tu diario escribió sobre ellas todavía puede mencionar las fotos. las fotos eliminadas no vuelven en una sincronización posterior.
+    }

@@ -552,12 +552,12 @@ journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
        *[other] ces noms restent dans ton journal, qui ne les rajoutera pas de lui-même à { $facet_name }. leurs { $notes } notes associées à { $facet_name } n’apparaîtront ni dans { $facet_name } ni dans ses indices. elles seront toujours enregistrées si tu rajoutes ces noms plus tard.
     }
 
-journal.window.settings.clues.keepout.body.one.none = { $entity_name } reste dans ton journal, qui ne rajoutera pas ce nom de lui-même à { $facet_name }. tu peux le rajouter à tout moment depuis sa page d’entité.
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } reste dans ton journal, qui ne rajoutera pas ce nom de lui-même à { $facet_name }. tu peux rajouter ce nom à tout moment depuis la page de l’entité.
 
 journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
-        [one] { $entity_name } reste dans ton journal, qui ne rajoutera pas ce nom de lui-même à { $facet_name }. sa seule note associée à { $facet_name } n’apparaîtra ni dans { $facet_name } ni dans ses indices. elle sera toujours enregistrée si tu rajoutes le nom plus tard.
-        [many] { $entity_name } reste dans ton journal, qui ne rajoutera pas ce nom de lui-même à { $facet_name }. ses { $count } de notes associées à { $facet_name } n’apparaîtront ni dans { $facet_name } ni dans ses indices. elles seront toujours enregistrées si tu rajoutes le nom plus tard.
-       *[other] { $entity_name } reste dans ton journal, qui ne rajoutera pas ce nom de lui-même à { $facet_name }. ses { $count } notes associées à { $facet_name } n’apparaîtront ni dans { $facet_name } ni dans ses indices. elles seront toujours enregistrées si tu rajoutes le nom plus tard.
+        [one] { $entity_name } reste dans ton journal, qui ne rajoutera pas ce nom de lui-même à { $facet_name }. { $count } note associée à { $facet_name } sur ce nom n’apparaîtra ni dans { $facet_name } ni dans ses indices, et reste enregistrée si tu rajoutes ce nom plus tard.
+        [many] { $entity_name } reste dans ton journal, qui ne rajoutera pas ce nom de lui-même à { $facet_name }. { $count } de notes associées à { $facet_name } sur ce nom n’apparaîtront ni dans { $facet_name } ni dans ses indices, et restent enregistrées si tu rajoutes ce nom plus tard.
+        *[other] { $entity_name } reste dans ton journal, qui ne rajoutera pas ce nom de lui-même à { $facet_name }. { $count } notes associées à { $facet_name } sur ce nom n’apparaîtront ni dans { $facet_name } ni dans ses indices, et restent enregistrées si tu rajoutes ce nom plus tard.
     }
 
 journal.window.settings.clues.keepout.heading.many = exclure { $count } noms de { $facet_name } ?
@@ -589,9 +589,9 @@ journal.window.settings.clues.move.effect.many.notes = { $quantity ->
 journal.window.settings.clues.move.effect.one.none = cela déplace { $entity_name } vers { $to_facet } et exclut désormais ce nom de { $from_facet }.
 
 journal.window.settings.clues.move.effect.one.notes = { $quantity ->
-        [one] déplace { $entity_name } et sa seule note de { $from_facet } vers { $to_facet }, et exclut désormais ce nom de { $from_facet }.
-        [many] déplace { $entity_name } et ses { $count } de notes de { $from_facet } vers { $to_facet }, et exclut désormais ce nom de { $from_facet }.
-       *[other] déplace { $entity_name } et ses { $count } notes de { $from_facet } vers { $to_facet }, et exclut désormais ce nom de { $from_facet }.
+        [one] cela déplace { $entity_name }, avec { $count } note de { $from_facet }, vers { $to_facet }, et exclut désormais ce nom de { $from_facet }.
+        [many] cela déplace { $entity_name }, avec { $count } de notes de { $from_facet }, vers { $to_facet }, et exclut désormais ce nom de { $from_facet }.
+        *[other] cela déplace { $entity_name }, avec { $count } notes de { $from_facet }, vers { $to_facet }, et exclut désormais ce nom de { $from_facet }.
     }
 
 journal.window.settings.clues.move.heading.many = déplacer { $count } noms vers une autre facette
@@ -622,11 +622,11 @@ journal.window.settings.clues.ripple.moves.up = remonter parmi les { $cap } prem
 
 journal.window.settings.clues.ripple.none = les { $cap } premiers indices de chaque facette restent les mêmes.
 
-journal.window.settings.clues.ripple.reason.majority = { $other_facet } contiendra { $other_notes } de ses { $remaining_total } notes dans les facettes encore actives
+journal.window.settings.clues.ripple.reason.majority = { $other_facet } contiendra { $other_notes } des { $remaining_total } notes de ce nom dans les facettes encore actives
 
-journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } sera sa seule facette encore active
+journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } sera la seule facette encore active de ce nom
 
-journal.window.settings.clues.ripple.reason.only.note = { $other_facet } contiendra sa seule note parmi les facettes encore actives
+journal.window.settings.clues.ripple.reason.only.note = { $other_facet } contiendra la seule note de ce nom parmi les facettes encore actives
 
 journal.window.settings.clues.ripple.waiting = en attente dans { $other_facet } (après le nº { $cap }) : { $names }
 
@@ -1104,7 +1104,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = entité associée
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = entité dissociée
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = entité exclue
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = entité mise à jour
 
@@ -1140,7 +1140,7 @@ journal.window.settings.facet.mute = mettre en pause
 
 journal.window.settings.facet.mute.name = mettre en pause{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = cela conserve l’historique et les notes, arrête le classement des nouveaux moments dans cette facette et la masque dans les vues par défaut et dans les indices.
+journal.window.settings.facet.mute.scope.note = si tu mets cette facette en pause, les nouveaux moments n’y sont plus placés et elle disparaît des vues par défaut et des indices. tes moments passés et tes notes restent.
 
 journal.window.settings.facet.mute.toast = "{ $facet }" est en pause. son historique et ses notes restent. aucun nouveau moment n’y sera classé.
 
@@ -4558,7 +4558,7 @@ journal.window.sources.devices.kind.label = { $kind ->
        *[other] appareil
     }
 
-journal.window.sources.devices.lede = chaque appareil n’affiche que les sources qu’il a partagées.
+journal.window.sources.devices.lede = chaque appareil n’affiche que les sources qu’il a partagées. modifie ce qu’il partage dans l’app solstone de cet appareil.
 
 journal.window.sources.devices.scope.by.kind = { $kind ->
         [mac] modifie ce qui est partagé dans l’app solstone sur ton mac.
@@ -6092,9 +6092,9 @@ journal.window.sources.photos.transfer.pending = en attente d’une décision de
 journal.window.sources.photos.transfer.received = copies reçues par ton journal pour les dates choisies
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-        [one] cette photo quitte ton journal dès maintenant et reste dans la corbeille jusqu’à son effacement. tu peux la récupérer jusque-là. la photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de cette photo cessent dès maintenant de l’inclure, et les résumés de son jour et de sa semaine quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner la photo. rien ne change dans ta photothèque. une photo supprimée ne revient pas lors d’une synchronisation ultérieure.
-        [many] ces photos quittent ton journal dès maintenant et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. chaque photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les résumés de leurs jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner ces photos. rien ne change dans ta photothèque. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
-       *[other] ces photos quittent ton journal dès maintenant et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. chaque photo, son analyse et sa localisation éventuelle sont déplacées. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les résumés de leurs jours et semaines quittent la recherche. ton journal les réécrit à partir du reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit sur elles peut encore mentionner ces photos. rien ne change dans ta photothèque. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
+        [one] elle quitte ton journal dès maintenant et reste dans la corbeille jusqu’à son effacement. tu peux la récupérer jusque-là. rien ne change dans ta photothèque.
+        [many] elles quittent ton journal dès maintenant et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. rien ne change dans ta photothèque.
+        *[other] elles quittent ton journal dès maintenant et restent dans la corbeille jusqu’à leur effacement. tu peux les récupérer jusque-là. rien ne change dans ta photothèque.
     }
 
 journal.window.sources.photos.trash.modal.confirm = mettre à la corbeille
@@ -8312,3 +8312,25 @@ journal.window.settings.trash.unread.count = { $quantity ->
     [many] { $count } d’éléments de la corbeille sont illisibles ; ton journal ne peut pas les récupérer et ne les effacera pas. demande de l’aide pour ces éléments.
    *[other] { $count } éléments de la corbeille sont illisibles ; ton journal ne peut pas les récupérer et ne les effacera pas. demande de l’aide pour ces éléments.
 }
+
+journal.window.items.reader.photo.text = texte dans la photo
+
+journal.window.items.reader.small.copy = petite copie
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        [one] impossible de recevoir { $count } image ou vidéo. ton journal continue d’essayer.
+        [many] impossible de recevoir { $count } d’images ou de vidéos. ton journal continue d’essayer.
+        *[other] impossible de recevoir { $count } images ou vidéos. ton journal continue d’essayer.
+    }
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = ton journal conserve une petite copie de chaque photo. si tu supprimes l’original de ce dossier, seule la petite copie reste.
+
+journal.window.sources.photos.boundary.small.copy = ton journal conserve une petite copie de chaque photo. si tu supprimes l’original de Photos, seule la petite copie reste.
+
+journal.window.sources.photos.trash.modal.more = ce qui change aussi
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        [one] cela déplace la photo, son analyse et sa localisation éventuelle. les activités créées à partir de cette photo cessent dès maintenant de l’inclure, et les synthèses de son jour et de sa semaine quittent la recherche. ton journal les réécrit ensuite à partir de ce qui reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit à leur sujet peut encore la mentionner. une photo supprimée ne revient pas lors d’une synchronisation ultérieure.
+        [many] cela déplace chaque photo, son analyse et sa localisation éventuelle. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les synthèses de leurs jours et semaines quittent la recherche. ton journal les réécrit ensuite à partir de ce qui reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit à leur sujet peut encore les mentionner. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
+        *[other] cela déplace chaque photo, son analyse et sa localisation éventuelle. les activités créées à partir de ces photos cessent dès maintenant de les inclure, et les synthèses de leurs jours et semaines quittent la recherche. ton journal les réécrit ensuite à partir de ce qui reste, avec la réflexion que tu as choisie. les entités dont tu t’occupes restent, et ce que ton journal a écrit à leur sujet peut encore les mentionner. les photos supprimées ne reviennent pas lors d’une synchronisation ultérieure.
+    }

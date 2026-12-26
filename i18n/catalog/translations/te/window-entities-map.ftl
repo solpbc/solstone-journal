@@ -12,13 +12,13 @@ journal.window.entities.accessible.name.search.entity.cards = ఎంటిటీ
 
 journal.window.entities.accessible.name.sort.entities = ఎంటిటీలను క్రమబద్ధం చేయండి
 
-journal.window.entities.button.detail.reattach = మళ్ళీ జోడించండి
+journal.window.entities.button.detail.reattach = మళ్ళీ చేర్చండి
 
 journal.window.entities.button.label.attach.to.facet = ఫాసెట్‌కు జోడించండి
 
 journal.window.entities.button.label.cancel = రద్దు చేయండి
 
-journal.window.entities.button.label.detach = విడదీయండి
+journal.window.entities.button.label.detach = మినహాయించండి
 
 journal.window.entities.button.label.hide = దాచండి
 
@@ -51,9 +51,9 @@ journal.window.entities.connections.row.attendance = { $total_quantity ->
 }
 
 journal.window.entities.connections.row.direct = { $total_quantity ->
-    [one] 1 క్షణం · { $day }
-   *[other] { $total } క్షణాలు · { $day }
-}
+        [one] 1 ఎంట్రీ · { $day }
+        *[other] { $total } ఎంట్రీలు · { $day }
+    }
 
 journal.window.entities.connections.summary = { $direct_quantity ->
     [one] { $direct } ప్రత్యక్ష ఆధారంతో · { $shared_quantity ->
@@ -95,9 +95,9 @@ journal.window.entities.copy.conn.empty = ఇంకా కనెక్షన్�
 
 journal.window.entities.copy.conn.events.only = ఈవెంట్‌లు మాత్రమే
 
-journal.window.entities.copy.conn.evidence.caption = దీని వెనుక ఉన్న క్షణాలు: ఆధారం, తీర్మానం కాదు
+journal.window.entities.copy.conn.evidence.caption = దీని వెనుక ఉన్న ఎంట్రీలు: ఆధారం, తీర్మానం కాదు
 
-journal.window.entities.copy.conn.evidence.failed = ఈ క్షణాలను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+journal.window.entities.copy.conn.evidence.failed = ఈ ఎంట్రీలను లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.entities.copy.conn.evidence.more = { $slot2 } లో { $slot1 } చూపిస్తోంది. మరిన్ని చూపండి
 
@@ -187,15 +187,15 @@ journal.window.entities.copy.conn.with.you.eyebrow = మీతో
 
 journal.window.entities.copy.conn.with.you.failed = ఈ ఎంటిటీతో మీ సొంత చరిత్రను ఇప్పుడే తనిఖీ చేయలేకపోయింది.
 
-journal.window.entities.copy.conn.with.you.toggle = దీని వెనుక ఉన్న క్షణాలు ›
+journal.window.entities.copy.conn.with.you.toggle = ఎంట్రీలు చూడండి ›
 
 journal.window.entities.copy.detach.confirm = { $slot2 } నుండి { $slot1 } విడదీయాలా? అది మీ జర్నల్‌లో ఉంటుంది, మీరు ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
 
 journal.window.entities.copy.detach.done = { $slot1 } నుండి విడదీయబడింది. { $slot2 } ఇంకా మీ జర్నల్‌లో ఉంది.
 
-journal.window.entities.copy.detach.find.action = మీ జర్నల్‌లో దాన్ని కనుక్కోండి →
+journal.window.entities.copy.detach.find.action = మీ జర్నల్‌లో కనుక్కోండి →
 
-journal.window.entities.copy.detach.reattach.action = దాన్ని మళ్ళీ జోడించండి →
+journal.window.entities.copy.detach.reattach.action = మళ్ళీ చేర్చండి →
 
 journal.window.entities.copy.detected.all.hidden = ఇటీవల ఇక్కడ గుర్తించినదంతా దాచబడింది.
 
@@ -211,7 +211,7 @@ journal.window.entities.copy.detected.hidden.heading = { $slot1 } లో దా�
 
 journal.window.entities.copy.detected.hidden.last = చివరిసారి గుర్తించినది { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = మీరు దాచిన పేరు మీ జర్నల్‌లో ఉంటుంది. మళ్ళీ ఎన్నిసార్లు గుర్తించినా దాచే ఉంటుంది. ఇక్కడ ఆ పేరుతో గుర్తించినవి శోధనలో కనిపించవు, కనెక్ట్ అయిన ఏజెంట్‌లకు అందవు. మీ జర్నల్ ఆ పేరును ఈ ఫాసెట్‌కు చేర్చదు.
+journal.window.entities.copy.detected.hidden.lede = దాచిన పేరు మీ జర్నల్‌లో ఉంటుంది, మళ్ళీ ఎన్నిసార్లు కనిపించినా దాచే ఉంటుంది. ఇక్కడ ఆ పేరుతో గుర్తించినవి శోధనలో కనిపించవు, కనెక్ట్ అయిన ఏజెంట్‌లకు అందవు. మీ జర్నల్ ఆ పేరును ఈ ఫాసెట్‌కు చేర్చదు.
 
 journal.window.entities.copy.detected.hidden.show = దాచబడినవి చూపండి
 
@@ -221,11 +221,11 @@ journal.window.entities.copy.detected.hide.action = { $slot2 } లో { $slot1 }
 
 journal.window.entities.copy.detected.hide.done = { $slot1 } { $slot2 } లో దాచబడింది.
 
-journal.window.entities.copy.detected.hide.done.detail = మళ్ళీ ఎన్నిసార్లు గుర్తించినా అది దాచబడి ఉంటుంది.
+journal.window.entities.copy.detected.hide.done.detail = మళ్ళీ ఎన్నిసార్లు కనిపించినా ఆ పేరు దాచబడి ఉంటుంది.
 
 journal.window.entities.copy.detected.hide.failed = { $slot1 } దాచలేకపోయింది. ఏమీ మారలేదు.
 
-journal.window.entities.copy.detected.hide.no.search = శోధనలో, కనెక్ట్ అయిన ఏజెంట్‌లకు ఇక్కడ ఆ పేరుతో గుర్తించినవి ఇంకా కనిపించవచ్చు.
+journal.window.entities.copy.detected.hide.no.search = శోధనలో, కనెక్ట్ అయిన ఏజెంట్‌లకు ఈ ఫాసెట్‌లో ఆ పేరుతో గుర్తించినవి ఇంకా కనిపించవచ్చు.
 
 journal.window.entities.copy.detected.hide.try.again = మళ్ళీ ప్రయత్నించండి
 
@@ -343,7 +343,7 @@ journal.window.entities.copy.grid.unit.one = నోట్
 
 journal.window.entities.copy.grid.unit.other = నోట్‌లు
 
-journal.window.entities.copy.hide.pane.help = దాన్ని దాచిన వాటి జాబితాకు తరలిస్తుంది. అక్కడ మళ్ళీ చూపవచ్చు. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించినవి శోధనలో కనిపించవు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు.
+journal.window.entities.copy.hide.pane.help = ఈ ఎంటిటీని దాచిన వాటి జాబితాకు తరలిస్తుంది. అక్కడ మళ్ళీ చూపవచ్చు. సేవ్ చేసిన నోట్‌లు, ఫాసెట్‌లలో ఆ పేరుతో గుర్తించినవి శోధనలో కనిపించవు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు.
 
 journal.window.entities.copy.obs.disclosure = { $slot2 } క్షణాలలో ఇటీవలి { $slot1 } చూపిస్తోంది
 
@@ -493,7 +493,7 @@ journal.window.entities.curation.facets.subtitle = మీ జర్నల్‌�
 
 journal.window.entities.curation.lifecycle.delete.button = తొలగించండి
 
-journal.window.entities.curation.lifecycle.delete.desc = { $entity_name }, దాని సేవ్ చేసిన నోట్‌లు ట్రాష్‌కు తరలుతాయి. తుడిచివేసే వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. భవిష్యత్తు రోజుల్లో { $entity_name } మళ్ళీ కనిపిస్తే మీ జర్నల్ దాన్ని తిరిగి గుర్తించగలదు. బదులుగా మీ జర్నల్‌లో రాకుండా ఉంచాలంటే దాచండి వాడండి.
+journal.window.entities.curation.lifecycle.delete.desc = { $entity_name }, సేవ్ చేసిన నోట్‌లు ఏవైనా ఉంటే అవీ ట్రాష్‌కు తరలుతాయి. తుడిచివేసే వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. భవిష్యత్తు రోజుల్లో ఆ పేరు మళ్ళీ కనిపిస్తే మీ జర్నల్ దాన్ని తిరిగి గుర్తించగలదు. దాన్ని ఆపడానికి బదులుగా దాచండి వాడండి.
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = బదులుగా దాచండి
 
@@ -501,11 +501,11 @@ journal.window.entities.curation.lifecycle.delete.title = తొలగించ�
 
 journal.window.entities.curation.lifecycle.heading = దాచండి లేదా తొలగించండి
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } దాచబడింది. మీరు మళ్ళీ చూపే వరకు దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాటలో, ఆధారాల్లో, కనెక్ట్ అయిన ఏజెంట్‌లకు కనిపించవు.
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } దాచబడింది. మీరు మళ్ళీ చూపే వరకు దీని గురించి సేవ్ చేసిన నోట్‌లు, ఫాసెట్‌లలో ఆ పేరుతో గుర్తించిన సందర్భాలు వెతుకులాటలో, ఆధారాల్లో, కనెక్ట్ అయిన ఏజెంట్‌లకు కనిపించవు.
 
 journal.window.entities.curation.lifecycle.hide.button = దాచండి
 
-journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } అన్ని ఫాసెట్‌లు, ఆధారాల నుండి తీసివేయబడుతుంది. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్‌లకు ఇక కనిపించవు. మీ జర్నల్ దాన్ని తిరిగి తీసుకురాదు, ఆ ఫాసెట్‌లలో చూపదు. దాచినవి విభాగంలో ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
+journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } అన్ని ఫాసెట్‌లు, ఆధారాల నుండి తీసివేయబడుతుంది. దీని గురించి సేవ్ చేసిన నోట్‌లు, ఫాసెట్‌లలో ఆ పేరుతో గుర్తించిన సందర్భాలు వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్‌లకు ఇక కనిపించవు. మీ జర్నల్ ఆ పేరును తిరిగి తీసుకురాదు, ఆ ఫాసెట్‌లలో చూపదు. దాచినవి విభాగంలో దీన్ని ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
 
 journal.window.entities.curation.lifecycle.hide.title = మీ జర్నల్ నుండి దాచండి
 
@@ -557,20 +557,20 @@ journal.window.entities.curation.notes.menu.label = నోట్ చర్యల
 
 journal.window.entities.curation.notes.menu.move = దీనికి తరలించండి…
 
-journal.window.entities.curation.notes.move.effect = ఈ నోట్‌ను { $to_facet }లోకి తరలిస్తుంది. { $entity_name } ఇంకా { $to_facet }లో లేకపోతే అది కూడా అక్కడ చేర్చబడుతుంది.
+journal.window.entities.curation.notes.move.effect = ఈ నోట్‌ను { $to_facet } ఫాసెట్‌లోకి తరలిస్తుంది. { $entity_name } ఇంకా { $to_facet } ఫాసెట్‌లో లేకపోతే ఆ పేరు కూడా అక్కడ చేర్చబడుతుంది.
 
 journal.window.entities.curation.notes.move.heading = ఈ నోట్‌ను దీనికి తరలించండి
 
 journal.window.entities.delete.all.items.gone = { $removed_quantity ->
-    [one] ఇది ఇక ఇక్కడ జాబితాలో లేదు.
-   *[other] ఇవి ఇక ఇక్కడ జాబితాలో లేవు.
-}
+        [one] ఇక ఇక్కడ జాబితాలో లేదు.
+        *[other] ఇవి ఇక ఇక్కడ జాబితాలో లేవు.
+    }
 
 journal.window.entities.delete.couldn.t.erase.that = ఆ ఎంటిటీని తుడిచివేయలేకపోయింది
 
 journal.window.entities.delete.couldn.t.recover.that = ఆ ఎంటిటీని రీస్టోర్ చేయలేకపోయింది
 
-journal.window.entities.delete.detail.action.help = { $action_start }తొలగించండి{ $action_end } { $description_start }దాన్ని ట్రాష్‌కు తరలిస్తుంది, తుడిచివేయబడే వరకు అక్కడ మీరు రీస్టోర్ చేయవచ్చు.{ $description_end }
+journal.window.entities.delete.detail.action.help = { $action_start }తొలగించండి{ $action_end } { $description_start }ఈ ఎంటిటీని ట్రాష్‌కు తరలిస్తుంది, తుడిచివేయబడే వరకు అక్కడ మీరు రీస్టోర్ చేయవచ్చు.{ $description_end }
 
 journal.window.entities.delete.erased.from.your.journal = { $total_quantity ->
     [one] మీ జర్నల్ నుండి { $total } ఎంటిటీని తుడిచివేసింది
@@ -589,9 +589,9 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
 }
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
-    [one] { $facets } ఫాసెట్‌లో దాని స్థానం, నోట్‌లు
-   *[other] { $facets } ఫాసెట్‌లలో దాని స్థానం, నోట్‌లు
-}
+        [one] { $facets } ఫాసెట్‌లో స్థానం, నోట్‌లు
+        *[other] { $facets } ఫాసెట్‌లలో స్థానం, నోట్‌లు
+    }
 
 journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gone_quantity ->
     [one] మరో { $gone } ఇక జాబితాలో లేదు.
@@ -599,9 +599,9 @@ journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gon
 }
 
 journal.window.entities.delete.items.find.after.failed.erase = { $remaining_quantity ->
-    [one] కింద లేదా ట్రాష్‌లో దాన్ని వెతకండి.
-   *[other] కింద లేదా ట్రాష్‌లో వాటిని వెతకండి.
-}
+        [one] కింద లేదా ట్రాష్‌లో వెతకండి.
+        *[other] కింద లేదా ట్రాష్‌లో వాటిని వెతకండి.
+    }
 
 journal.window.entities.delete.many.delete.entities = { $total_quantity ->
     [one] { $total } ఎంటిటీని తొలగించాలా?
@@ -652,8 +652,8 @@ journal.window.entities.delete.other.items.gone = { $other_quantity ->
 }
 
 journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity ->
-        [one] మిగతాది తుడిచివేయబడలేదు. దాన్ని కింద లేదా ట్రాష్‌లో వెతకండి.
-       *[other] మిగతావి తుడిచివేయబడలేదు. వాటిని కింద లేదా ట్రాష్‌లో వెతకండి.
+        [one] మిగతాది తుడిచివేయబడలేదు. కింద లేదా ట్రాష్‌లో వెతకండి.
+        *[other] మిగతావి తుడిచివేయబడలేదు. వాటిని కింద లేదా ట్రాష్‌లో వెతకండి.
     }
 
 journal.window.entities.delete.partial.items.not.recovered = { $remaining_quantity ->
@@ -738,7 +738,7 @@ journal.window.entities.detected.unhide.failed = { $entity_name } మళ్ళ�
 
 journal.window.entities.edit.type.leave.person.warning = ఈ ఎంట్రీని వ్యక్తి రకం నుండి మార్చితే, ఆటోమేటిక్‌గా మాట్లాడిన వారి సరిపోలిక, ప్రొఫైల్ చిత్రాల కోసం ముఖ సరిపోలిక ఆగుతాయి. మీరు తిరిగి మార్చితే సేవ్ చేసిన నమూనాలు మీ జర్నల్‌లో ఉంటాయి.
 
-journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = మీ జర్నల్ దీన్ని తర్వాత మళ్ళీ కనుక్కుంటే, అది కొత్త ఎంటిటీగా చేర్చబడుతుంది.
+journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = మీ జర్నల్ తర్వాత ఈ పేరును మళ్ళీ కనుక్కుంటే, అది కొత్త ఎంటిటీగా చేర్చబడుతుంది.
 
 journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = వాటిలో మీ జర్నల్ తర్వాత మళ్ళీ కనుక్కునేది కొత్త ఎంటిటీగా చేర్చబడుతుంది.
 
@@ -756,15 +756,15 @@ journal.window.entities.entity.delete.copy.cancel.cancel = రద్దు చ�
 
 journal.window.entities.entity.delete.copy.delete.delete = తొలగించండి
 
-journal.window.entities.entity.delete.copy.details.its.details.and.version.history = దాని వివరాలు, వెర్షన్ చరిత్ర
+journal.window.entities.entity.delete.copy.details.its.details.and.version.history = వివరాలు, వెర్షన్ చరిత్ర
 
 journal.window.entities.entity.delete.copy.done.done = పూర్తి
 
 journal.window.entities.entity.delete.copy.erase.now.erase.now = ఇప్పుడు తుడిచివేయండి
 
-journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = 1 ఫాసెట్‌లో దాని స్థానం, నోట్‌లు
+journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = 1 ఫాసెట్‌లో స్థానం, నోట్‌లు
 
-journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = అది ఉన్న ప్రతి ఫాసెట్‌లో దాని స్థానం, నోట్‌లు
+journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = ప్రతి ఫాసెట్‌లో స్థానం, నోట్‌లు
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = ఇది ఇక మీ జర్నల్‌లో లేదు.
 
@@ -782,15 +782,15 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = ఇది తరలించబడలేదు. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = ప్రతి ఎంటిటీ వివరాలు, వెర్షన్ చరిత్ర, ప్రతి ఫాసెట్‌లో దాని స్థానం, నోట్‌లు, దాని గొంతు గురించి మీ జర్నల్ ఉంచిన సమాచారం ఏదైనా ఉంటే అదీ తుడిచివేయబడతాయి.
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = ప్రతి ఎంటిటీ వివరాలు, వెర్షన్ చరిత్ర, ప్రతి ఫాసెట్‌లో దాని స్థానం, నోట్‌లు, వాటి గొంతుల గురించి మీ జర్నల్ ఉంచిన సమాచారం ఏదైనా ఉంటే అదీ తుడిచివేయబడతాయి.
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = ప్రతి ఎంటిటీ వివరాలు, వెర్షన్ చరిత్ర, ప్రతి ఫాసెట్‌లో దాని స్థానం, నోట్‌లు, దాని గొంతు గురించి మీ జర్నల్ ఉంచిన సమాచారం ఏదైనా ఉంటే అదీ తరలించబడతాయి.
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = ప్రతి ఎంటిటీ వివరాలు, వెర్షన్ చరిత్ర, ప్రతి ఫాసెట్‌లో దాని స్థానం, నోట్‌లు, వాటి గొంతుల గురించి మీ జర్నల్ ఉంచిన సమాచారం ఏదైనా ఉంటే అదీ తరలించబడతాయి.
 
-journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ఇది మీరు, కాబట్టి దీన్ని తొలగించలేం.
+journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = ఇది మీరు; మీ సొంత ఎంటిటీని తొలగించలేం.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి వెళ్తుంది, మరియు రీస్టోర్ చేయడం కుదరదు.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = ఈ ఎంటిటీ ఇప్పుడు మీ జర్నల్‌ను వదిలి వెళ్తుంది, రీస్టోర్ చేయడం కుదరదు.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = అది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దాన్ని రీస్టోర్ చేయవచ్చు.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = ఈ ఎంటిటీ ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అప్పటి వరకు మీరు దీన్ని రీస్టోర్ చేయవచ్చు.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = అవి ఇప్పుడే మీ జర్నల్ నుంచి తొలగిపోతాయి. వాటిని రీస్టోర్ చేయలేరు.
 
@@ -816,13 +816,13 @@ journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అలాగే ఉంటాయి. వాటిలో ఈ ఎంటిటీల ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు తుడిచివేయబడవు. వాటిలో ఈ ఎంటిటీ ప్రస్తావన ఇంకా ఉండవచ్చు.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు తుడిచివేయబడవు. వాటిలో ఈ పేరు ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అలాగే ఉంటాయి. వాటిలో ఈ ఎంటిటీ ప్రస్తావన ఇంకా ఉండవచ్చు.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = మీ జర్నల్‌లోని ఇతర ట్రాన్స్‌క్రిప్ట్‌లు, సారాంశాలు, కార్యకలాపాలు అలాగే ఉంటాయి. వాటిలో ఈ పేరు ప్రస్తావన ఇంకా ఉండవచ్చు.
 
-journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = దాని గొంతు గురించి మీ జర్నల్ ఉంచిన సమాచారం, ఏదైనా ఉంటే
+journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = సేవ్ చేసిన గొంతు, ఏదైనా ఉంటే
 
-journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = దాని గొంతు గురించి మీ జర్నల్ ఉంచిన సమాచారం
+journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = సేవ్ చేసిన గొంతు
 
 journal.window.entities.faces.chosen.alt = { $entity_name } ప్రొఫైల్ చిత్రం
 
@@ -862,34 +862,30 @@ journal.window.entities.faces.unconfirmed.alt = ఒక సమావేశం న
 
 journal.window.entities.faces.unconfirmed.alt.photos = సమావేశం లేదా ఫోటో నుండి వచ్చిన ప్రొఫైల్ చిత్రం. అది { $entity_name } అయి ఉండవచ్చు. నిర్ధారణ కాలేదు
 
-journal.window.entities.facet.detach.confirm = { $facet_name } నుండి { $entity_name } విడదీయాలా? అది మీ జర్నల్‌లో ఉంటుంది, ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
+journal.window.entities.facet.detach.confirm = { $entity_name } పేరును { $facet_name } ఫాసెట్ నుండి మినహాయించాలా? మీ జర్నల్ నుండి ఏదీ బయటకు వెళ్ళదు, ఎప్పుడైనా మళ్ళీ చేర్చవచ్చు.
 
-journal.window.entities.facet.detach.confirm.many =
-    { $total_quantity ->
-        [one] { $facet_name } నుండి { $total } ఎంటిటీని వేరు చేయాలా? అది మీ జర్నల్‌లో ఉంటుంది, ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
-       *[other] { $facet_name } నుండి { $total } ఎంటిటీలను వేరు చేయాలా? అవి మీ జర్నల్‌లో ఉంటాయి, ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
+journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
+        [one] { $total } ఎంటిటీని { $facet_name } ఫాసెట్ నుండి మినహాయించాలా? మీ జర్నల్ నుండి ఏదీ బయటకు వెళ్ళదు, ఆ పేరును ఎప్పుడైనా మళ్ళీ చేర్చవచ్చు.
+        *[other] { $total } ఎంటిటీలను { $facet_name } ఫాసెట్ నుండి మినహాయించాలా? మీ జర్నల్ నుండి ఏదీ బయటకు వెళ్ళదు, వాటిని ఎప్పుడైనా మళ్ళీ చేర్చవచ్చు.
     }
 
-journal.window.entities.facet.detach.done = { $facet_name } నుంచి విడదీయబడింది. { $entity_name } ఇంకా మీ జర్నల్‌లో ఉంది.
+journal.window.entities.facet.detach.done = { $facet_name } ఫాసెట్ నుండి మినహాయించబడింది. { $entity_name } ఇంకా మీ జర్నల్‌లో ఉంది.
 
-journal.window.entities.facet.detach.set.done =
-    { $total_quantity ->
-        [one] { $facet_name } నుండి { $total } ఎంటిటీ వేరు చేయబడింది. అది మీ జర్నల్‌లో ఇంకా ఉంది.
-       *[other] { $facet_name } నుండి { $total } ఎంటిటీలు వేరు చేయబడ్డాయి. అవి మీ జర్నల్‌లో ఇంకా ఉన్నాయి.
+journal.window.entities.facet.detach.set.done = { $total_quantity ->
+        [one] { $total } ఎంటిటీని { $facet_name } ఫాసెట్ నుండి మినహాయించాం. మీ జర్నల్ నుండి ఏదీ బయటకు వెళ్ళలేదు.
+        *[other] { $total } ఎంటిటీలను { $facet_name } ఫాసెట్ నుండి మినహాయించాం. మీ జర్నల్ నుండి ఏదీ బయటకు వెళ్ళలేదు.
     }
 
-journal.window.entities.facet.detach.set.none = { $facet_name } నుండి దేన్నీ వేరు చేయలేకపోయింది.
+journal.window.entities.facet.detach.set.none = { $facet_name } ఫాసెట్ నుండి వేటినీ మినహాయించలేకపోయింది.
 
-journal.window.entities.facet.detach.set.part =
-    { $total_quantity ->
-        [one] { $facet_name } నుండి మొత్తం { $total } ఎంటిటీలో { $done } వేరు చేయబడింది.
-       *[other] { $facet_name } నుండి మొత్తం { $total } ఎంటిటీల్లో { $done } వేరు చేయబడ్డాయి.
+journal.window.entities.facet.detach.set.part = { $total_quantity ->
+        [one] { $facet_name } ఫాసెట్ నుండి మొత్తం { $total } ఎంటిటీలో { $done } మినహాయించబడింది.
+        *[other] { $facet_name } ఫాసెట్ నుండి మొత్తం { $total } ఎంటిటీలలో { $done } మినహాయించబడ్డాయి.
     }
 
-journal.window.entities.facet.detach.set.still =
-    { $remaining_quantity ->
-        [one] { $remaining } వేరు చేయలేకపోయింది. అది ఇంకా ఎంచుకోబడి ఉంది. మళ్ళీ ప్రయత్నించవచ్చు.
-       *[other] { $remaining } వేరు చేయలేకపోయింది. అవి ఇంకా ఎంచుకోబడి ఉన్నాయి. మళ్ళీ ప్రయత్నించవచ్చు.
+journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
+        [one] { $remaining } మారలేదు, ఇంకా ఎంచుకునే ఉంది. మళ్ళీ ప్రయత్నించవచ్చు.
+        *[other] { $remaining } మారలేదు, ఇంకా ఎంచుకునే ఉన్నాయి. మళ్ళీ ప్రయత్నించవచ్చు.
     }
 
 journal.window.entities.facet.empty.heading = { $facet_name } లో ఇంకా ఏమీ లేదు.
@@ -943,7 +939,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
    *[other] { $existing } ఇప్పటికే దాచబడ్డాయి లేదా పోయాయి.
 }
 
-journal.window.entities.hide.detail.action.help = { $action_start }దాచండి{ $action_end } { $description_start }ఎంటిటీని దాచిన వాటి జాబితాకు తరలిస్తుంది. అక్కడ మళ్ళీ చూపవచ్చు. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించినవి శోధనలో కనిపించవు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు.{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }దాచండి{ $action_end } { $description_start }ఈ ఎంటిటీని దాచిన వాటి జాబితాకు తరలిస్తుంది. అక్కడ మళ్ళీ చూపవచ్చు. సేవ్ చేసిన నోట్‌లు, ఫాసెట్‌లలో ఆ పేరుతో గుర్తించినవి శోధనలో కనిపించవు. కనెక్ట్ అయిన ఏజెంట్‌లకు అవి అందవు.{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
     [one] 1 ఎంటిటీ దాచబడింది.
@@ -1007,26 +1003,26 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.help = { $hidden_quantity ->
-    [one] అన్‌డూ చేస్తే ఎంటిటీ మళ్ళీ కనిపిస్తుంది, ఫాసెట్‌లతో సహా. మీకు కావాల్సినప్పుడు అది దాచిన వాటి జాబితాలో కూడా ఉంటుంది.
-   *[other] అన్‌డూ చేస్తే ఎంటిటీలు మళ్ళీ కనిపిస్తాయి, ఫాసెట్‌లతో సహా. మీకు కావాల్సినప్పుడు అవి దాచిన వాటి జాబితాలో కూడా ఉంటాయి.
-}
+        [one] అన్‌డూ చేస్తే ఈ మార్పు రద్దవుతుంది, ఫాసెట్‌లతో సహా. దాచిన వాటి జాబితాలో ఈ ఎంటిటీని ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
+        *[other] అన్‌డూ చేస్తే ఎంటిటీలు మళ్ళీ కనిపిస్తాయి, ఫాసెట్‌లతో సహా. మీకు కావాల్సినప్పుడు అవి దాచిన వాటి జాబితాలో కూడా ఉంటాయి.
+    }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
-    [one] { $total_quantity ->
+        [one] { $total_quantity ->
         [one] { $total }
-       *[other] { $total }
+        *[other] { $total }
     } లో { $restored_quantity ->
         [one] { $restored } తిరిగి పెట్టబడింది
-       *[other] { $restored } తిరిగి పెట్టబడ్డాయి
-    }. 1 తిరిగి పెట్టలేకపోయింది; అది ఇంకా దాచిన వాటి జాబితాలో ఉంది.
-   *[other] { $total_quantity ->
+        *[other] { $restored } తిరిగి పెట్టబడ్డాయి
+    }. 1 తిరిగి పెట్టలేకపోయింది, అది ఇంకా దాచిన వాటి జాబితాలో ఉంది.
+        *[other] { $total_quantity ->
         [one] { $total }
-       *[other] { $total }
+        *[other] { $total }
     } లో { $restored_quantity ->
         [one] { $restored } తిరిగి పెట్టబడింది
-       *[other] { $restored } తిరిగి పెట్టబడ్డాయి
+        *[other] { $restored } తిరిగి పెట్టబడ్డాయి
     }. { $failed } తిరిగి పెట్టలేకపోయింది; అవి ఇంకా దాచిన వాటి జాబితాలో ఉన్నాయి.
-}
+    }
 
 journal.window.entities.hide.undo.progress = { $restored_quantity ->
     [one] తిరిగి పెడుతోంది… { $total_quantity ->
@@ -1040,9 +1036,9 @@ journal.window.entities.hide.undo.progress = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.records.missing.one.entity = { $records_quantity ->
-    [one] అది ఫాసెట్‌లు అన్నీ లేకుండా తిరిగి వచ్చి ఉండవచ్చు: మీ జర్నల్‌లోని ఒక నమోదును చదవలేకపోయింది ({ $paths }).
-   *[other] అది ఫాసెట్‌లు అన్నీ లేకుండా తిరిగి వచ్చి ఉండవచ్చు: మీ జర్నల్‌లోని { $records } నమోదులను చదవలేకపోయింది ({ $paths }).
-}
+        [one] కొన్ని ఫాసెట్‌లు తిరిగి రాకపోవచ్చు: మీ జర్నల్‌లోని ఒక నమోదును చదవలేకపోయింది ({ $paths }).
+        *[other] కొన్ని ఫాసెట్‌లు తిరిగి రాకపోవచ్చు: మీ జర్నల్‌లోని { $records } నమోదులను చదవలేకపోయింది ({ $paths }).
+    }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
     [one] ఫాసెట్‌లు అన్నీ లేకుండా కొన్ని తిరిగి వచ్చి ఉండవచ్చు: మీ జర్నల్‌లోని ఒక నమోదును చదవలేకపోయింది ({ $paths }).
@@ -1214,13 +1210,13 @@ journal.window.entities.message.it.may.already.be.erased.reload = ఇది ఇ�
 
 journal.window.entities.message.it.may.already.be.in.the = ఇది ఇప్పటికే ట్రాష్‌లో ఉండవచ్చు. సరిచూడటానికి మళ్ళీ లోడ్ చేయండి.
 
-journal.window.entities.message.it.s.back.in.your.journal = అది మీ జర్నల్‌లో తిరిగి ఉంది.
+journal.window.entities.message.it.s.back.in.your.journal = మీ జర్నల్‌లో తిరిగి ఉంది.
 
-journal.window.entities.message.it.s.in.the.trash.you = అది ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
+journal.window.entities.message.it.s.in.the.trash.you = ఇది ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
-journal.window.entities.message.it.s.still.in.the.trash = అది ఇంకా ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
+journal.window.entities.message.it.s.still.in.the.trash = ఇంకా ట్రాష్‌లో ఉంది. అక్కడి నుండి మళ్ళీ ప్రయత్నించవచ్చు.
 
-journal.window.entities.message.it.s.still.in.your.journal = అది ఇంకా మీ జర్నల్‌లో ఉంది.
+journal.window.entities.message.it.s.still.in.your.journal = ఇంకా మీ జర్నల్‌లో ఉంది.
 
 journal.window.entities.message.they.may.already.be.back.in = అవి ఇప్పటికే మీ జర్నల్‌లోకి తిరిగి వచ్చి ఉండవచ్చు. సరిచూడడానికి మళ్ళీ లోడ్ చేయండి.
 
@@ -1268,7 +1264,7 @@ journal.window.entities.observation.grid.count = { $quantity ->
 
 journal.window.entities.observation.latest.day = ఇటీవలి రోజు: { $day }
 
-journal.window.entities.observation.none.with.entity = { $entity_name } తో ఇంకా ఏమీ లేదు.
+journal.window.entities.observation.none.with.entity = { $entity_name } గురించి ఇక్కడ ఇంకా నోట్‌లు లేవు.
 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
@@ -1389,7 +1385,7 @@ journal.window.entities.response.detail.entity.data.directory.not.found.in.sourc
 
 journal.window.entities.response.detail.entity.description.update.failed = ఎంటిటీ వివరణను అప్‌డేట్ చేయలేకపోయింది
 
-journal.window.entities.response.detail.entity.detach.failed = ఎంటిటీని విడదీయలేకపోయింది
+journal.window.entities.response.detail.entity.detach.failed = ఈ ఎంటిటీని మినహాయించలేకపోయింది
 
 journal.window.entities.response.detail.entity.hidden = ఎంటిటీ దాచబడింది
 
@@ -1567,7 +1563,7 @@ journal.window.entities.response.entity.type.invalid.query = చెల్లన�
 
 journal.window.entities.response.entity.type.invalid.write = చెల్లని ఎంటిటీ రకం '{ $entity_type }'
 
-journal.window.entities.response.facet.entity.missing = '{ $entity_name }' ఈ ఫాసెట్‌లో లేదు. ముందు దాన్ని ఇక్కడ చేర్చండి, ఆపై దాని గురించి నోట్‌లు చేర్చండి.
+journal.window.entities.response.facet.entity.missing = '{ $entity_name }' ఈ ఫాసెట్‌లో లేదు. ముందు ఆ పేరును ఇక్కడ చేర్చండి, ఆపై నోట్‌లు చేర్చండి.
 
 journal.window.entities.response.ids.count.invalid = IDల సంఖ్య చెల్లదు: { $id_count }
 
@@ -1638,7 +1634,7 @@ journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
        *[other] { $total } ఎంటిటీలను వెతకండి
     }
 
-journal.window.entities.section.heading.detach = విడదీయండి
+journal.window.entities.section.heading.detach = ఈ ఫాసెట్ నుండి మినహాయించండి
 
 journal.window.entities.section.heading.no.entities.yet = ఇంకా ఎంటిటీలు లేవు
 
@@ -1688,7 +1684,7 @@ journal.window.entities.tooltip.add.to.facet = ఫాసెట్‌కు చ�
 
 journal.window.entities.tooltip.cannot.hide.yourself = మిమ్మల్ని మీరు దాచలేరు
 
-journal.window.entities.tooltip.entity.is.hidden.and.detached.from = ఎంటిటీ దాచబడింది, ఈ ఫాసెట్ నుండి విడిపోయింది
+journal.window.entities.tooltip.entity.is.hidden.and.detached.from = దాచబడింది, ఈ ఫాసెట్ నుండి మినహాయించబడింది
 
 journal.window.entities.tooltip.entity.type = రకం: { $entity_type }
 
@@ -1829,9 +1825,9 @@ journal.window.entities.visible.text.couldn.t.load.that.page.of = ఎంటి�
 
 journal.window.entities.visible.text.description = వివరణ
 
-journal.window.entities.visible.text.detach = విడదీయండి
+journal.window.entities.visible.text.detach = మినహాయించండి
 
-journal.window.entities.visible.text.detached = విడిపోయింది
+journal.window.entities.visible.text.detached = మినహాయించబడింది
 
 journal.window.entities.visible.text.detected.entities = గుర్తించిన ఎంటిటీలు
 
@@ -1958,11 +1954,11 @@ journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = ఈ 
 
 journal.window.entities.window.state.text.couldn.t.attach.entity = ఎంటిటీని జోడించలేకపోయింది
 
-journal.window.entities.window.state.text.couldn.t.detach.entity = ఎంటిటీని విడదీయలేకపోయింది
+journal.window.entities.window.state.text.couldn.t.detach.entity = ఈ ఎంటిటీని మినహాయించలేకపోయింది
 
 journal.window.entities.window.state.text.couldn.t.hide.entity = ఎంటిటీని దాచలేకపోయింది
 
-journal.window.entities.window.state.text.couldn.t.re.attach.entity = ఎంటిటీని మళ్ళీ జోడించలేకపోయింది
+journal.window.entities.window.state.text.couldn.t.re.attach.entity = ఈ ఎంటిటీని మళ్ళీ చేర్చలేకపోయింది
 
 journal.window.entities.window.state.text.couldn.t.save.description = వివరణను సేవ్ చేయలేకపోయింది
 
@@ -2104,9 +2100,9 @@ journal.window.facets.activities.copy.untimed.heading = సమయం లేన�
 
 journal.window.facets.activities.copy.updating = అప్‌డేట్ అవుతోంది…
 
-journal.window.facets.activities.edit.scope.helper = మీరు రాసినట్టే ఉంటుంది. ఇతర ఫాసెట్‌లలో సమయం కలిసే కార్యకలాపాలకు వర్తిస్తుంది. వాటి వ్రాతలు, ఈ రోజు రోజువారీ బ్రీఫింగ్ అప్‌డేట్ అవుతాయి.
+journal.window.facets.activities.edit.scope.helper = ఇక్కడ రాసినవి రాసినట్టే ఉంటాయి. సేవ్ చేస్తే ఈ రోజు బ్రీఫింగ్ అప్‌డేట్ అవుతుంది. "దాని గురించి మీ వృత్తాంతం" ఇతర ఫాసెట్‌లలో సమయం కలిసే కార్యకలాపాలకూ వర్తిస్తుంది, వాటి వ్రాతలూ అప్‌డేట్ అవుతాయి.
 
-journal.window.facets.activities.edit.scope.helper.body = మీరు రాసినట్టే ఉంటుంది.
+journal.window.facets.activities.edit.scope.helper.body = మీరు ఇక్కడ రాసినవి మీరు రాసినట్టే ఉంటాయి.
 
 journal.window.facets.activities.empty.facet.day = ఆ రోజు { $facet_name } ఫాసెట్‌లో ఏమీ లేదు
 
@@ -3702,7 +3698,7 @@ journal.window.facets.experiences.sheet.place.help = పేరు మాత్�
 
 journal.window.facets.experiences.sheet.preview = వీరికి కనిపించేవి: { $name }
 
-journal.window.facets.experiences.sheet.preview.help = { $name } వద్దకు వెళ్ళేవన్నీ ఇవే. అవి ఎలా కనిపిస్తాయో వారి యాప్ నిర్ణయిస్తుంది.
+journal.window.facets.experiences.sheet.preview.help = { $name } వద్దకు వెళ్ళేది ఇదే, దీంతో పాటు కింది నమోదులో పూర్తి పేర్లు, ఖచ్చితమైన సమయాలు, మీ టైమ్‌జోన్ వంటి వివరాలు కూడా వెళ్తాయి. అది ఎలా కనిపిస్తుందో వారి యాప్ నిర్ణయిస్తుంది.
 
 journal.window.facets.experiences.sheet.preview.none = వారికి కనిపించేవి
 
@@ -4898,11 +4894,11 @@ journal.window.entities.detail.hero.clue.badge = ఫాసెట్ ఆధార
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } దాచబడింది
 
-journal.window.entities.detail.hero.hidden.body = దీని నోట్‌లు, దీని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు శోధనలో కనిపించవు, కనెక్ట్ అయిన ఏజెంట్‌లకు అందవు. మళ్ళీ చూపిస్తే ఈ ఎంటిటీ తిరిగి వస్తుంది.
+journal.window.entities.detail.hero.hidden.body = సేవ్ చేసిన నోట్‌లు, ఫాసెట్‌లలో ఆ పేరుతో గుర్తించిన సందర్భాలు శోధనలో కనిపించవు, కనెక్ట్ అయిన ఏజెంట్‌లకు అందవు. మళ్ళీ చూపిస్తే అవి తిరిగి వస్తాయి.
 
 journal.window.entities.detail.hero.id.title = ఈ పేరు ఒక ID లా కనిపిస్తోంది
 
-journal.window.entities.detail.hero.id.body = దీనికి ఇంకా నోట్స్ లేవు. దీన్ని దాచండి, లేదా
+journal.window.entities.detail.hero.id.body = ఇక్కడ ఇంకా నోట్‌లు లేవు. ఆ పేరును దాచండి, లేదా
 
 journal.window.entities.detail.hero.duplicate.title = నకలు కావచ్చు: { $other_name }
 
@@ -5144,9 +5140,9 @@ journal.window.map.visible.text.a.night.counts = { $from }, { $to } మధ్య
 journal.window.map.visible.text.one.stop.one.row = మీ పరికరాలలో ఒకటి కంటే ఎక్కువ ఒకే స్టాప్ వద్ద ఉన్నప్పుడు, అది ఒకే వరుసగా కనిపిస్తుంది. అప్పుడు అక్కడ తీసిన కొలతలు దానితోనే లెక్కిస్తారు.
 
 journal.window.entities.delete.erases.when = { $when ->
-        [today] మీరు దీన్ని రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
-        [tomorrow] మీరు దీన్ని రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
-       *[date] మీరు దీన్ని రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
+        [today] రీస్టోర్ చేయకపోతే ఈ రోజు తుడిచివేయబడుతుంది.
+        [tomorrow] రీస్టోర్ చేయకపోతే రేపు తుడిచివేయబడుతుంది.
+        *[date] రీస్టోర్ చేయకపోతే { $erase_day } నాడు తుడిచివేయబడుతుంది.
     }
 
 journal.window.entities.delete.they.erase.when = { $when ->
@@ -5272,3 +5268,36 @@ journal.window.map.count.photo.over = { $quantity ->
     [one] { $duration } వ్యవధిలో { $count } ఫోటో
    *[other] { $duration } వ్యవధిలో { $count } ఫోటోలు
 }
+
+journal.window.entities.connections.you.entries = { $entries_quantity ->
+        [one] 1 ఎంట్రీ · ఇటీవలి { $day }
+        *[other] { $entries } ఎంట్రీలు · ఇటీవలి { $day }
+    }
+
+journal.window.facets.curation.ambiguity.waiting = { $waiting_quantity ->
+        [one] ఈ పేర్లు దగ్గరగా సరిపోతున్నాయి. తర్వాత ఇంకో 1 వస్తుంది.
+        *[other] ఈ పేర్లు దగ్గరగా సరిపోతున్నాయి. తర్వాత ఇంకో { $waiting } వస్తాయి.
+    }
+
+journal.window.facets.experiences.edit.save.changed = మీరు ఎడిట్ చేస్తున్నప్పుడు ఈ అనుభవం మారిపోయింది, కాబట్టి మీ మార్పులు సేవ్ కాలేదు. మీరు రాసినవి ఇంకా ఇక్కడే ఉన్నాయి. ఉంచుకోవాలనుకున్నది కాపీ చేసి, "రద్దు చేయండి" నొక్కి మళ్ళీ "ఎడిట్ చేయండి" ఎంచుకోండి.
+
+journal.window.facets.experiences.review.headings = { $quantity ->
+        [one] 1 కార్యకలాప శీర్షిక
+        *[other] { $count } కార్యకలాప శీర్షికలు
+    }
+
+journal.window.facets.experiences.review.summary = కొత్త సారాంశం
+
+journal.window.facets.experiences.review.title = కొత్త శీర్షిక
+
+journal.window.facets.experiences.shared.state.review.sent = మీ జర్నల్ పాత వెర్షన్ ఇందులో కొంత భాగాన్ని ఇప్పటికే { $name } వద్దకు పంపి ఉండవచ్చు.
+
+journal.window.facets.experiences.sheet.named.fix.photo = ఫోటో వివరణలో ఆ పేరు రాకూడదంటే, ఆ ఫోటోను మినహాయించండి.
+
+journal.window.facets.experiences.sheet.photo.text = ప్రతి ఫోటో దాని పక్కన ఉన్న వివరణతో వెళ్తుంది. తర్వాత మీ జర్నల్ ఆ వివరణను మారిస్తే, మీరు మళ్ళీ ఇక్కడ సేవ్ చేసే వరకు ఆ ఫోటో వివరణ లేకుండానే వెళ్తుంది.
+
+journal.window.facets.experiences.sheet.review.headings = మీరు సేవ్ చేసినప్పుడు కార్యకలాప శీర్షిక { $name } వద్దకు వెళ్తుంది. దాన్ని ముందుగా మార్చాలంటే, కార్యకలాప శీర్షికను ఎడిట్ చేయండి. దాన్ని పంపకుండా ఉంచాలంటే, ఆ కార్యకలాపాన్ని మినహాయించండి.
+
+journal.window.facets.experiences.sheet.review.words = మీరు సేవ్ చేసినప్పుడు ఈ మాటలు { $name } వద్దకు వెళ్తాయి. వాటిని ముందుగా మార్చాలంటే, అనుభవాన్ని ఎడిట్ చేయండి.
+
+journal.window.facets.experiences.where.photo = ఫోటో వివరణ

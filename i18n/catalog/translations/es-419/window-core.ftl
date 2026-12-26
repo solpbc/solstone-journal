@@ -5441,3 +5441,31 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = no se pudo revisar la papelera en busca de originales, así que todavía no puedes borrar esto.
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = quitar esto de tus copias de seguridad también incluye copias de los originales dañados previas a que fueran a la papelera. esas copias pueden incluir la última copia en buen estado.
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = los originales dañados se quedan en la papelera hasta su fecha de borrado. una vez que se borre su segmento, no podrás recuperarlos.
+
+journal.window.home.today.nothing.written.yet = todavía no hay nada escrito de hoy. tu diario va agregando contenido conforme avanza el día.
+
+journal.window.home.today.summary.not.written.yet = el resumen de hoy todavía no está escrito.
+
+journal.window.items.reader.photo.text = texto de la foto
+
+journal.window.items.reader.small.copy = copia pequeña
+
+journal.window.shared.date.format.source.agent = tu agente
+
+journal.window.shared.date.format.source.computer = tu computadora
+
+journal.window.shared.date.format.source.device = tu dispositivo
+
+journal.window.shared.date.format.source.ipad = tu ipad
+
+journal.window.shared.date.format.source.iphone = tu iphone
+
+journal.window.shared.date.format.source.mac = tu mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = notas de Obsidian
+
+journal.window.shared.date.format.source.tablet = tu tableta
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }

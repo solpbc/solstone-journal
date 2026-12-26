@@ -2212,7 +2212,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = ဝန်�
 
 journal.window.stats.accessible.name.selected.token.day = တိုကင် အသုံးပြုမှု ကြည့်ရန် ရွေးထားသည့်ရက်
 
-journal.window.stats.activities.accessible = နောက်ဆုံး ရက် 30 စာ လုပ်ဆောင်ချက် အရေအတွက်ကို ပြသည့် တိုင်ပုံဇယား
+journal.window.stats.activities.accessible = လုပ်ဆောင်ချက်ရှိသည့် နောက်ဆုံး ရက် 30 အတွက် အမျိုးအစားအလိုက် လုပ်ဆောင်ချက် အရေအတွက်
 
 journal.window.stats.activities.empty = လုပ်ဆောင်ချက် ဒေတာ မရှိသေးပါ
 
@@ -2328,7 +2328,7 @@ journal.window.stats.empty.processing.link = { $heading_start }စာရင်�
 
 journal.window.stats.empty.processing.status.link = { $heading_start }စာရင်းအင်း မရှိသေးပါ။ { $heading_end }စီမံလုပ်ဆောင်မှုကို { $health_start }အခြေအနေ{ $health_end } တွင် စစ်ပါ။
 
-journal.window.stats.facets.accessible = နောက်ဆုံး ရက် 30 စာ ကဏ္ဍအလိုက် ဖြန့်ဝေမှုကို ပြသည့် တိုင်ပုံဇယား
+journal.window.stats.facets.accessible = လုပ်ဆောင်ချက်ရှိသည့် နောက်ဆုံး ရက် 30 အတွက် ကဏ္ဍအလိုက် လုပ်ဆောင်ချက် အရေအတွက်
 
 journal.window.stats.facets.empty = ကဏ္ဍ ဒေတာ မရှိသေးပါ
 
@@ -2402,7 +2402,7 @@ journal.window.stats.section.heading.activities = လုပ်ဆောင်ခ
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = ဂျာနယ် စတင်ကတည်းက လုပ်ဆောင်ချက်များကို အရောင်ဖြင့် ပြသည့် ဇယား
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = ဂျာနယ်ထဲရှိ အသံနှင့် မျက်နှာပြင် နာရီများ၊ တစ်နေ့ချင်းစီအလိုက်
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = တစ်နေ့လျှင် အသံနှင့် မျက်နှာပြင် နာရီ၊ ထပ်လျှင် နှစ်ခုလုံး ရေတွက်သည်
 
 journal.window.stats.section.heading.facets = ကဏ္ဍများ
 
@@ -2488,7 +2488,7 @@ journal.window.stats.visible.text.since.your.journal.began = ဂျာနယ် 
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = ဇယားတွင် နေ့စဉ်အနှစ်ချုပ်ကို ပြသည်။ ရွေးထားသည့်ရက်၏ စုစုပေါင်းတွင် နောက်ဆုံး ထည့်သွင်းချက်များပါ ပါသဖြင့် ဇယားနှင့် ခဏတာ ကွာနိုင်သည်။
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = နောက်ဆုံး ရက် 30 ကို အောက်တွင် ကဏ္ဍအလိုက် ပြပြီးနောက် လုပ်ဆောင်ချက်အလိုက် ပြထားသည်။
+journal.window.stats.visible.text.the.last.days.split.two.ways = လုပ်ဆောင်ချက်ရှိသည့် နောက်ဆုံး ရက် 30 အတွက် ကဏ္ဍအလိုက်၊ ပြီးလျှင် အမျိုးအစားအလိုက် အရေအတွက်
 
 journal.window.talent.pulse.body.unavailable = မကြာသေးမီက လုပ်ဆောင်ချက်များကို အနှစ်ချုပ်၍ မရခဲ့ပါ။
 

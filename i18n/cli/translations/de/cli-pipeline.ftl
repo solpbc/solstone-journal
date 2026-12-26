@@ -3924,3 +3924,12 @@ journal.cli.importer.whatsapp.skipped = Nachrichten außerhalb deines gewählten
 journal.cli.importer.whatsapp.untimed = Nachrichten, die bereits ohne ursprüngliche Sendezeit in deinem Journal sind: { $value }
 journal.cli.importer.whatsapp.who = welcher Name in diesem Chat ist deiner?
 journal.cli.importer.whatsapp.zone = diese Datei hat keine Zeitzone. dein Journal verwendet { $value }.
+
+journal.cli.setup.after.logout.keeps.running = dein Journal läuft nach dem Abmelden weiter und startet, wenn dieser Computer startet. dafür hat die Einrichtung Lingering für dein Konto eingeschaltet, sodass auch deine anderen Hintergrunddienste weiterlaufen, einschließlich der solstone-App. um Lingering auszuschalten: { $command }
+
+journal.cli.setup.after.logout.stops = dein Journal stoppt, wenn du dich von diesem Computer abmeldest, und bleibt nach einem Neustart aus, bis du dich anmeldest. damit es weiterläuft: { $command }
+
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+        [one] { $count } Ausgabedatei behalten, die dieser Lauf nicht noch einmal erzeugen würde
+        *[other] { $count } Ausgabedateien behalten, die dieser Lauf nicht noch einmal erzeugen würde
+    }

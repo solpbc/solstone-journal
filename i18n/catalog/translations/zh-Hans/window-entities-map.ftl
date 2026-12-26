@@ -12,13 +12,13 @@ journal.window.entities.accessible.name.search.entity.cards = 搜索实体卡片
 
 journal.window.entities.accessible.name.sort.entities = 为实体排序
 
-journal.window.entities.button.detail.reattach = 重新关联
+journal.window.entities.button.detail.reattach = 重新添加
 
 journal.window.entities.button.label.attach.to.facet = 关联到分面
 
 journal.window.entities.button.label.cancel = 取消
 
-journal.window.entities.button.label.detach = 取消关联
+journal.window.entities.button.label.detach = 排除
 
 journal.window.entities.button.label.hide = 隐藏
 
@@ -45,8 +45,8 @@ journal.window.entities.connections.row.attendance = { $total_quantity ->
 }
 
 journal.window.entities.connections.row.direct = { $total_quantity ->
-    *[other] { $total } 个时刻 · { $day }
-}
+        *[other] { $total } 个条目 · { $day }
+    }
 
 journal.window.entities.connections.summary = { $direct_quantity ->
     *[other] { $direct } 项有直接证据 · { $shared_quantity ->
@@ -74,9 +74,9 @@ journal.window.entities.copy.conn.empty = 还没有关联记录。这个实体�
 
 journal.window.entities.copy.conn.events.only = 仅来自共同出现
 
-journal.window.entities.copy.conn.evidence.caption = 这背后的时刻：证据，不是结论
+journal.window.entities.copy.conn.evidence.caption = 这背后的条目：证据，不是结论
 
-journal.window.entities.copy.conn.evidence.failed = 无法加载这些时刻。重试。
+journal.window.entities.copy.conn.evidence.failed = 无法加载这些条目。重试。
 
 journal.window.entities.copy.conn.evidence.more = 显示 { $slot1 } 项，共 { $slot2 } 项。显示更多
 
@@ -166,15 +166,15 @@ journal.window.entities.copy.conn.with.you.eyebrow = 与你
 
 journal.window.entities.copy.conn.with.you.failed = 现在无法检查你自己和这个实体之间的历史。
 
-journal.window.entities.copy.conn.with.you.toggle = 这背后的时刻 ›
+journal.window.entities.copy.conn.with.you.toggle = 查看条目 ›
 
 journal.window.entities.copy.detach.confirm = 取消 { $slot1 } 与 { $slot2 } 的关联？它仍在你的 journal 里，你可以随时重新关联。
 
 journal.window.entities.copy.detach.done = 已从 { $slot1 } 取消关联。{ $slot2 } 仍在你的 journal 里。
 
-journal.window.entities.copy.detach.find.action = 在你的 journal 里找到它 →
+journal.window.entities.copy.detach.find.action = 在你的 journal 里查找 →
 
-journal.window.entities.copy.detach.reattach.action = 重新关联它 →
+journal.window.entities.copy.detach.reattach.action = 重新添加 →
 
 journal.window.entities.copy.detected.all.hidden = 这里最近检测到的都已隐藏。
 
@@ -190,7 +190,7 @@ journal.window.entities.copy.detected.hidden.heading = 在 { $slot1 } 中已隐�
 
 journal.window.entities.copy.detected.hidden.last = 最近检测到 { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = 已隐藏的名称会留在你的 journal 里，无论再次检测到多少次，都仍会隐藏。在这里检测到该名称的记录不会出现在搜索结果里，已连接的智能体也无法访问这些记录。你的 journal 不会把该名称加入这个分面。
+journal.window.entities.copy.detected.hidden.lede = 已隐藏的名称会留在你的 journal 里，无论再次出现多少次，都仍会隐藏。在这里检测到该名称的记录不会出现在搜索结果里，已连接的智能体也无法访问这些记录。你的 journal 不会把该名称加入这个分面。
 
 journal.window.entities.copy.detected.hidden.show = 显示已隐藏
 
@@ -200,11 +200,11 @@ journal.window.entities.copy.detected.hide.action = 隐藏 { $slot1 }（仅在 {
 
 journal.window.entities.copy.detected.hide.done = { $slot1 } 已在 { $slot2 } 中隐藏。
 
-journal.window.entities.copy.detected.hide.done.detail = 无论再次检测到多少次，它仍会保持隐藏。
+journal.window.entities.copy.detected.hide.done.detail = 无论再次出现多少次，这个名称仍会保持隐藏。
 
 journal.window.entities.copy.detected.hide.failed = 无法隐藏 { $slot1 }。没有任何改动。
 
-journal.window.entities.copy.detected.hide.no.search = 搜索和已连接的智能体仍可能在这里找到它的检测结果。
+journal.window.entities.copy.detected.hide.no.search = 搜索和已连接的智能体仍可能在这个分面里找到该名称的检测记录。
 
 journal.window.entities.copy.detected.hide.try.again = 重试
 
@@ -322,7 +322,7 @@ journal.window.entities.copy.grid.unit.one = 笔记
 
 journal.window.entities.copy.grid.unit.other = 笔记
 
-journal.window.entities.copy.hide.pane.help = 移到已隐藏列表后，你可以在那里取消隐藏。它的笔记和在各分面中检测到它的记录不会出现在搜索结果中，已连接的智能体也无法访问这些内容。
+journal.window.entities.copy.hide.pane.help = 把这个实体移到已隐藏列表后，你可以在那里取消隐藏。已保存的笔记和在各分面中检测到该名称的记录不会出现在搜索结果中，已连接的智能体也无法访问这些内容。
 
 journal.window.entities.copy.obs.disclosure = 显示最近的 { $slot1 } 个，共 { $slot2 } 个时刻
 
@@ -468,7 +468,7 @@ journal.window.entities.curation.facets.subtitle = { $entity_name } 在你的 jo
 
 journal.window.entities.curation.lifecycle.delete.button = 删除
 
-journal.window.entities.curation.lifecycle.delete.desc = 把 { $entity_name } 及其已保存的笔记移到回收站。在被抹掉之前，你可以恢复它。如果 { $entity_name } 在以后再次出现，你的 journal 可以再次检测到它。改用“隐藏”，把它排除在你的 journal 之外。
+journal.window.entities.curation.lifecycle.delete.desc = 把 { $entity_name } 和任何已保存的笔记移到回收站。在被抹掉之前，你可以恢复它们。如果这个名称在以后再次出现，你的 journal 可以再次检测到它。要避免这种情况，改用“隐藏”。
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = 改为隐藏
 
@@ -476,11 +476,11 @@ journal.window.entities.curation.lifecycle.delete.title = 删除到回收站
 
 journal.window.entities.curation.lifecycle.heading = 隐藏或删除
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } 已隐藏。在你取消隐藏之前，它的笔记和在各分面中检测到它的记录不会出现在搜索结果或线索中，已连接的智能体也无法访问这些内容。
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } 已隐藏。在你取消隐藏 { $entity_name } 之前，关于 { $entity_name } 的已保存笔记和在各分面中检测到该名称的记录不会出现在搜索结果或线索中，已连接的智能体也无法访问这些内容。
 
 journal.window.entities.curation.lifecycle.hide.button = 隐藏
 
-journal.window.entities.curation.lifecycle.hide.desc = 把 { $entity_name } 从所有分面和线索中移除。它的笔记和在各分面中检测到它的记录不会出现在搜索结果中，已连接的智能体也无法访问这些内容。你的 journal 不会恢复该实体，也不会在这些分面里显示它。你可以随时在已隐藏列表中取消隐藏。
+journal.window.entities.curation.lifecycle.hide.desc = 把 { $entity_name } 从所有分面和线索中移除。关于 { $entity_name } 的已保存笔记和在各分面中检测到该名称的记录不会出现在搜索结果中，已连接的智能体也无法访问这些内容。你的 journal 不会恢复该名称，也不会在这些分面里显示它。你可以随时在已隐藏列表中取消隐藏 { $entity_name }。
 
 journal.window.entities.curation.lifecycle.hide.title = 从你的 journal 隐藏
 
@@ -530,7 +530,7 @@ journal.window.entities.curation.notes.menu.label = 笔记操作
 
 journal.window.entities.curation.notes.menu.move = 移动到…
 
-journal.window.entities.curation.notes.move.effect = 把这条笔记移到 { $to_facet }。如果 { $entity_name } 还不在 { $to_facet } 里，也会把该实体添加到那里。
+journal.window.entities.curation.notes.move.effect = 把这条笔记移到 { $to_facet }。如果 { $entity_name } 还不在 { $to_facet } 里，也会把这个名称添加到那里。
 
 journal.window.entities.curation.notes.move.heading = 把这条笔记移到
 
@@ -542,7 +542,7 @@ journal.window.entities.delete.couldn.t.erase.that = 无法抹掉那个实体
 
 journal.window.entities.delete.couldn.t.recover.that = 无法恢复那个实体
 
-journal.window.entities.delete.detail.action.help = { $action_start }删除{ $action_end } { $description_start }把它移到回收站，在被抹掉之前你可以恢复它。{ $description_end }
+journal.window.entities.delete.detail.action.help = { $action_start }删除{ $action_end } { $description_start }会把这个实体移到回收站，在被抹掉之前你可以恢复它。{ $description_end }
 
 journal.window.entities.delete.erased.from.your.journal = { $total_quantity ->
     *[other] 已从你的 journal 抹掉 { $total } 个实体
@@ -555,8 +555,8 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
 }
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
-    *[other] 它在 { $facets } 个分面中的归属和笔记
-}
+        *[other] 在 { $facets } 个分面中的归属和笔记
+    }
 
 journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gone_quantity ->
     *[other] 另外 { $gone } 个不再列在这里。
@@ -676,17 +676,17 @@ journal.window.entities.detected.unhide.failed = 无法取消隐藏 { $entity_na
 
 journal.window.entities.edit.type.leave.person.warning = 把此条目的类型从“人”改为其他类型，会关闭自动说话人匹配和头像的人脸匹配。已保存的样本会留在你的 journal 里，改回“人”后仍可使用。
 
-journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = 如果以后你的 journal 再次找到它，会把它添加为一个新实体。
+journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = 如果以后你的 journal 再次找到这个名称，会把它添加为新实体。
 
 journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = 你的 journal 以后再次找到其中任何一个，都会把它添加为一个新实体。
 
 journal.window.entities.entity.delete.copy.back.back = 返回
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = 现在有别的操作正在更改它。一分钟后重试。
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = 现在有别的操作正在更改这项内容。一分钟后重试。
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = 现在有别的操作正在更改这项，所以它没有被移动。一分钟后重试。
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = 现在有别的操作正在更改这项内容，所以这一项没有被移动。一分钟后重试。
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = 现在有别的操作正在更改这项，所以它没有被抹掉。一分钟后重试。
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = 现在有别的操作正在更改这项内容，所以这一项没有被抹掉。一分钟后重试。
 
 journal.window.entities.entity.delete.copy.button.delete = 删除
 
@@ -694,17 +694,17 @@ journal.window.entities.entity.delete.copy.cancel.cancel = 取消
 
 journal.window.entities.entity.delete.copy.delete.delete = 删除
 
-journal.window.entities.entity.delete.copy.details.its.details.and.version.history = 它的详细信息和版本历史
+journal.window.entities.entity.delete.copy.details.its.details.and.version.history = 详细信息和版本历史
 
 journal.window.entities.entity.delete.copy.done.done = 完成
 
 journal.window.entities.entity.delete.copy.erase.now.erase.now = 立即抹掉
 
-journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = 它在 1 个分面中的归属和笔记
+journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = 在 1 个分面中的归属和笔记
 
-journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = 该实体在其所属各分面中的归属和笔记
+journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = 在各分面中的归属和笔记
 
-journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = 它已不在你的 journal 里。
+journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = 这项内容已不在你的 journal 里。
 
 journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = 你的 journal 至少需要一个未静音的分面。
 
@@ -720,15 +720,15 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = 这项内容未能移到回收站。重试。
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = 这会抹掉每个实体自己的详细信息、版本历史、在各分面中的归属和笔记，以及你的 journal 留着的关于它声音的内容，如有。
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = 这会抹掉每个实体自己的详细信息、版本历史、在各分面中的归属和笔记，以及你的 journal 留着的关于它们声音的内容，如有。
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = 这会移动每个实体自己的详细信息、版本历史、在各分面中的归属和笔记，以及你的 journal 留着的关于它声音的内容，如有。
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = 这会移动每个实体自己的详细信息、版本历史、在各分面中的归属和笔记，以及你的 journal 留着的关于它们声音的内容，如有。
 
-journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = 这是你，所以无法删除。
+journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = 这是你，你自己的实体无法删除。
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = 它现在会离开你的 journal，而且无法恢复。
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = 这个实体现在会离开你的 journal，而且无法恢复。
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = 它现在会离开你的 journal，在回收站里等待，然后被抹掉。在那之前你可以恢复它。
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = 这个实体现在会离开你的 journal，在回收站里等待抹掉。在那之前，你可以恢复这个实体。
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = 它们现在会离开你的 journal，而且无法恢复。
 
@@ -754,13 +754,13 @@ journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = 你的 journal 里其他地方的转写、摘要和活动仍留在原处，并且仍可能提到它们。
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = 你的 journal 里其他地方的转写、摘要和活动不会被抹掉，并且仍可能提到它。
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = 你的 journal 里其他地方的转写、摘要和活动不会被抹掉，并且仍可能提到这个名称。
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = 你的 journal 里其他地方的转写、摘要和活动仍留在原处，并且仍可能提到它。
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = 你的 journal 里其他地方的转写、摘要和活动仍留在原处，并且仍可能提到这个名称。
 
-journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = 你的 journal 留着的关于它声音的内容，如有
+journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = 已保存的声音，如有
 
-journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = 你的 journal 留着的关于它声音的内容
+journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = 已保存的声音
 
 journal.window.entities.faces.chosen.alt = { $entity_name } 的头像
 
@@ -800,27 +800,27 @@ journal.window.entities.faces.unconfirmed.alt = 会议中可能是 { $entity_nam
 
 journal.window.entities.faces.unconfirmed.alt.photos = 会议或照片中可能是 { $entity_name } 的一张头像，未确认
 
-journal.window.entities.facet.detach.confirm = 取消 { $entity_name } 与 { $facet_name } 的关联？它仍留在你的 journal 里，你可以随时重新关联。
+journal.window.entities.facet.detach.confirm = 把 { $entity_name } 排除在 { $facet_name } 之外？你的 journal 里不会移除任何内容，你可以随时把 { $entity_name } 重新添加回来。
 
 journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-    *[other] 取消 { $total } 个实体与 { $facet_name } 的关联？它们仍留在你的 journal 里，你可以随时重新关联。
-}
+        *[other] 把 { $total } 个实体排除在 { $facet_name } 之外？你的 journal 里不会移除任何内容，你可以随时重新添加。
+    }
 
-journal.window.entities.facet.detach.done = 已从 { $facet_name } 取消关联。{ $entity_name } 仍在你的 journal 里。
+journal.window.entities.facet.detach.done = 已排除在 { $facet_name } 之外。{ $entity_name } 仍在你的 journal 里。
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
-    *[other] 已取消 { $total } 个实体与 { $facet_name } 的关联。它们仍在你的 journal 里。
-}
+        *[other] 已把 { $total } 个实体排除在 { $facet_name } 之外。你的 journal 里没有移除任何内容。
+    }
 
-journal.window.entities.facet.detach.set.none = 无法从 { $facet_name } 取消关联任何内容。
+journal.window.entities.facet.detach.set.none = 无法将任何所选项排除在 { $facet_name } 之外。
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-    *[other] 已取消 { $done } 个实体（共 { $total } 个）与 { $facet_name } 的关联。
-}
+        *[other] 已把 { $done } 个实体（共 { $total } 个）排除在 { $facet_name } 之外。
+    }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
-    *[other] { $remaining } 个无法取消关联，并且仍然选中，所以你可以再试一次。
-}
+        *[other] { $remaining } 个未更改，且仍处于选中状态，你可以重试。
+    }
 
 journal.window.entities.facet.empty.heading = { $facet_name } 里还没有内容。
 
@@ -872,7 +872,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
     *[other] { $existing } 个此前已隐藏或已不在。
 }
 
-journal.window.entities.hide.detail.action.help = { $action_start }隐藏{ $action_end } { $description_start }会将其移到已隐藏列表，你可以在那里取消隐藏。它的笔记和在各分面中检测到它的记录不会出现在搜索结果中，已连接的智能体也无法访问这些内容。{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }隐藏{ $action_end } { $description_start }会把这个实体移到已隐藏列表，你可以在那里取消隐藏。已保存的笔记和在各分面中检测到该名称的记录不会出现在搜索结果中，已连接的智能体也无法访问这些内容。{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
     *[other] 已隐藏 { $hidden } 个实体。
@@ -913,8 +913,8 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.help = { $hidden_quantity ->
-    *[other] 撤销会把它们放回，包括各分面。你随时也能在“已隐藏”里找到它们。
-}
+        *[other] 撤销会还原这项操作，包括各分面。你随时也能在“已隐藏”里取消隐藏或找回。
+    }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
     *[other] 已放回 { $restored_quantity ->
@@ -931,8 +931,8 @@ journal.window.entities.hide.undo.progress = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.records.missing.one.entity = { $records_quantity ->
-    *[other] 已恢复的实体可能缺少原有的部分分面关联：你的 journal 里有 { $records } 条记录无法读取（{ $paths }）。
-}
+        *[other] 部分分面关联可能未能恢复：你的 journal 里有 { $records } 条记录无法读取（{ $paths }）。
+    }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
     *[other] 部分已恢复的实体可能缺少原有的分面关联：你的 journal 里有 { $records } 条记录无法读取（{ $paths }）。
@@ -1050,19 +1050,19 @@ journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
     *[other] 另外 { $pairs } 对未合并就离开列表：每一对都包含一个已在上面被合并掉的实体。
 }
 
-journal.window.entities.message.it.may.already.be.back.in = 它可能已经回到你的 journal 里了。重新加载以检查。
+journal.window.entities.message.it.may.already.be.back.in = 这项内容可能已经回到你的 journal 里了。重新加载即可检查。
 
-journal.window.entities.message.it.may.already.be.erased.reload = 它可能已经被抹掉了。重新加载以检查。
+journal.window.entities.message.it.may.already.be.erased.reload = 这项内容可能已经被抹掉了。重新加载即可检查。
 
-journal.window.entities.message.it.may.already.be.in.the = 它可能已经在回收站里了。重新加载以检查。
+journal.window.entities.message.it.may.already.be.in.the = 这项内容可能已经在回收站里了。重新加载即可检查。
 
-journal.window.entities.message.it.s.back.in.your.journal = 它已回到你的 journal 里。
+journal.window.entities.message.it.s.back.in.your.journal = 已回到你的 journal 里。
 
-journal.window.entities.message.it.s.in.the.trash.you = 它在回收站里。你可以从那里重试。
+journal.window.entities.message.it.s.in.the.trash.you = 这项内容在回收站里。你可以从那里重试。
 
-journal.window.entities.message.it.s.still.in.the.trash = 它仍在回收站里。你可以从那里重试。
+journal.window.entities.message.it.s.still.in.the.trash = 仍在回收站里。你可以从那里重试。
 
-journal.window.entities.message.it.s.still.in.your.journal = 它仍在你的 journal 里。
+journal.window.entities.message.it.s.still.in.your.journal = 仍在你的 journal 里。
 
 journal.window.entities.message.they.may.already.be.back.in = 它们可能已经回到你的 journal 里了。重新加载以检查。
 
@@ -1098,7 +1098,7 @@ journal.window.entities.observation.grid.count = { $quantity ->
 
 journal.window.entities.observation.latest.day = 最近一天：{ $day }
 
-journal.window.entities.observation.none.with.entity = 还没有与 { $entity_name } 相关的内容。
+journal.window.entities.observation.none.with.entity = 这里还没有关于 { $entity_name } 的笔记。
 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
@@ -1144,7 +1144,7 @@ journal.window.entities.response.delete.refusal.bad.request = 无法读取该删
 
 journal.window.entities.response.delete.refusal.busy = 你的 journal 正忙；稍后重试
 
-journal.window.entities.response.delete.refusal.failed = 你的 journal 无法把它移到回收站
+journal.window.entities.response.delete.refusal.failed = 你的 journal 无法把这项内容移到回收站
 
 journal.window.entities.response.delete.refusal.gone = 该实体不在你的 journal 里
 
@@ -1218,7 +1218,7 @@ journal.window.entities.response.detail.entity.data.directory.not.found.in.sourc
 
 journal.window.entities.response.detail.entity.description.update.failed = 更新实体描述失败
 
-journal.window.entities.response.detail.entity.detach.failed = 取消关联实体失败
+journal.window.entities.response.detail.entity.detach.failed = 无法排除这个实体
 
 journal.window.entities.response.detail.entity.hidden = 实体已隐藏
 
@@ -1396,7 +1396,7 @@ journal.window.entities.response.entity.type.invalid.query = 无效的实体类�
 
 journal.window.entities.response.entity.type.invalid.write = 无效的实体类型 "{ $entity_type }"
 
-journal.window.entities.response.facet.entity.missing = “{ $entity_name }”不在此分面中。先把它添加到这里，再添加关于它的笔记。
+journal.window.entities.response.facet.entity.missing = “{ $entity_name }”不在此分面中。先把这个名称添加到这里，再添加笔记。
 
 journal.window.entities.response.ids.count.invalid = ids 数量无效：{ $id_count }
 
@@ -1466,7 +1466,7 @@ journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
     *[other] 搜索 { $total } 个实体
 }
 
-journal.window.entities.section.heading.detach = 取消关联
+journal.window.entities.section.heading.detach = 排除在此分面之外
 
 journal.window.entities.section.heading.no.entities.yet = 还没有实体
 
@@ -1514,7 +1514,7 @@ journal.window.entities.tooltip.add.to.facet = 添加到分面
 
 journal.window.entities.tooltip.cannot.hide.yourself = 不能隐藏你自己
 
-journal.window.entities.tooltip.entity.is.hidden.and.detached.from = 实体已隐藏，且已从此分面取消关联
+journal.window.entities.tooltip.entity.is.hidden.and.detached.from = 已隐藏，且已排除在此分面之外
 
 journal.window.entities.tooltip.entity.type = 类型：{ $entity_type }
 
@@ -1626,9 +1626,9 @@ journal.window.entities.visible.text.couldn.t.load.that.page.of = 未能加载�
 
 journal.window.entities.visible.text.description = 描述
 
-journal.window.entities.visible.text.detach = 取消关联
+journal.window.entities.visible.text.detach = 排除
 
-journal.window.entities.visible.text.detached = 已取消关联
+journal.window.entities.visible.text.detached = 已排除
 
 journal.window.entities.visible.text.detected.entities = 检测到的实体
 
@@ -1754,11 +1754,11 @@ journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = 这�
 
 journal.window.entities.window.state.text.couldn.t.attach.entity = 未能关联实体
 
-journal.window.entities.window.state.text.couldn.t.detach.entity = 未能取消关联实体
+journal.window.entities.window.state.text.couldn.t.detach.entity = 未能排除这个实体
 
 journal.window.entities.window.state.text.couldn.t.hide.entity = 无法隐藏实体
 
-journal.window.entities.window.state.text.couldn.t.re.attach.entity = 未能重新关联实体
+journal.window.entities.window.state.text.couldn.t.re.attach.entity = 未能重新添加这个实体
 
 journal.window.entities.window.state.text.couldn.t.save.description = 未能保存描述
 
@@ -1900,9 +1900,9 @@ journal.window.facets.activities.copy.untimed.heading = 未注明时间
 
 journal.window.facets.activities.copy.updating = 正在更新…
 
-journal.window.facets.activities.edit.scope.helper = 会保留你写的内容，应用到其他分面中时间重叠的活动，并更新这些活动的文稿和当天的每日简报。
+journal.window.facets.activities.edit.scope.helper = 你在这里写的内容会保留原样。保存会更新当天的简报。“你的记述”也会沿用到其他分面中时间重叠的活动，并同步更新这些活动的文稿。
 
-journal.window.facets.activities.edit.scope.helper.body = 会保持你写的原样。
+journal.window.facets.activities.edit.scope.helper.body = 你在这里写的内容会保持原样。
 
 journal.window.facets.activities.empty.facet.day = 这一天的 { $facet_name } 里没有内容
 
@@ -3410,7 +3410,7 @@ journal.window.facets.experiences.sheet.place.help = 以它的名称发出，而
 
 journal.window.facets.experiences.sheet.preview = { $name } 将看到的内容
 
-journal.window.facets.experiences.sheet.preview.help = 这就是发给 { $name } 的全部内容。它的样子由对方的应用决定。
+journal.window.facets.experiences.sheet.preview.help = 这就是发给 { $name } 的内容，以及下方记录中的详细信息，例如全名、准确时间和你的时区。它的样子由对方的应用决定。
 
 journal.window.facets.experiences.sheet.preview.none = 对方将看到的内容
 
@@ -4513,11 +4513,11 @@ journal.window.entities.detail.hero.clue.badge = 分面线索
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } 已隐藏
 
-journal.window.entities.detail.hero.hidden.body = 它的笔记以及所属分面中的检测记录不会出现在搜索结果中，已连接的智能体也无法访问。取消隐藏即可恢复。
+journal.window.entities.detail.hero.hidden.body = 已保存的笔记以及各分面中检测到该名称的记录不会出现在搜索结果中，已连接的智能体也无法访问。取消隐藏即可恢复它们。
 
 journal.window.entities.detail.hero.id.title = 这个名字看起来像是一个 ID
 
-journal.window.entities.detail.hero.id.body = 目前还没有笔记。可以隐藏它，或者
+journal.window.entities.detail.hero.id.body = 这里目前还没有笔记。可以隐藏这个名称，或者
 
 journal.window.entities.detail.hero.duplicate.title = 可能重复：{ $other_name }
 
@@ -4742,9 +4742,9 @@ journal.window.map.visible.text.a.night.counts = 在某地点的经过或停留�
 journal.window.map.visible.text.one.stop.one.row = 如果你的多台设备同时位于同一个停留点，会合并为一行显示。当时在那里记录的读数会归入这一行。
 
 journal.window.entities.delete.erases.when = { $when ->
-    [today] 除非你恢复，否则今天抹掉。
-    [tomorrow] 除非你恢复，否则明天抹掉。
-   *[date] 除非你恢复，否则将于 { $erase_day } 抹掉。
+        [today] 除非恢复，否则今天抹掉。
+        [tomorrow] 除非恢复，否则明天抹掉。
+        *[date] 除非恢复，否则将于 { $erase_day } 抹掉。
     }
 
 journal.window.entities.delete.they.erase.when = { $when ->
@@ -4856,3 +4856,33 @@ journal.window.map.count.photo = { $quantity ->
 journal.window.map.count.photo.over = { $quantity ->
    *[other] { $count } 张照片（前后跨度 { $duration }）
 }
+
+journal.window.entities.connections.you.entries = { $entries_quantity ->
+        *[other] { $entries } 个条目 · 最近 { $day }
+    }
+
+journal.window.facets.curation.ambiguity.waiting = { $waiting_quantity ->
+        *[other] 这些名称是最接近的匹配项。接下来还有 { $waiting } 个。
+    }
+
+journal.window.facets.experiences.edit.save.changed = 你编辑期间，这条经历已发生变化，因此你的更改未保存。你写的内容仍在这里。复制需要保留的内容，然后点按“取消”并重新“编辑”。
+
+journal.window.facets.experiences.review.headings = { $quantity ->
+        *[other] { $count } 个活动标题
+    }
+
+journal.window.facets.experiences.review.summary = 新摘要
+
+journal.window.facets.experiences.review.title = 新标题
+
+journal.window.facets.experiences.shared.state.review.sent = 你的 journal 之前的版本可能已经把其中部分内容发给了 { $name }。
+
+journal.window.facets.experiences.sheet.named.fix.photo = 要让这个名字不出现在照片的描述里，就排除那张照片。
+
+journal.window.facets.experiences.sheet.photo.text = 每张照片会连同旁边的描述一起发出。如果 journal 之后更改了描述，在你再次在这里保存之前，这张照片发出时不会带有描述。
+
+journal.window.facets.experiences.sheet.review.headings = 保存时，活动标题会发给 { $name }。如果想先修改，就编辑该活动的标题；如果想留着不发，就排除该活动。
+
+journal.window.facets.experiences.sheet.review.words = 保存时，这些文字会发给 { $name }。如果想先修改，就编辑这次经历。
+
+journal.window.facets.experiences.where.photo = 照片的描述

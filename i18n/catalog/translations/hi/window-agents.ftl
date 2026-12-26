@@ -2243,7 +2243,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = प्र�
 
 journal.window.stats.accessible.name.selected.token.day = टोकन के लिए चुना गया दिन
 
-journal.window.stats.activities.accessible = गतिविधियों का बार चार्ट, जिसमें पिछले 30 दिनों की गतिविधियों की गिनती दिखती है
+journal.window.stats.activities.accessible = गतिविधियों वाले पिछले 30 दिनों की गतिविधियों की गिनती, प्रकार के अनुसार
 
 journal.window.stats.activities.empty = अभी गतिविधि का कोई डेटा नहीं है
 
@@ -2363,7 +2363,7 @@ journal.window.stats.empty.processing.link = { $heading_start }अभी को�
 
 journal.window.stats.empty.processing.status.link = { $heading_start }अभी कोई आँकड़े नहीं हैं। { $heading_end }प्रोसेसिंग की जानकारी { $health_start }स्थिति{ $health_end } में देखें।
 
-journal.window.stats.facets.accessible = पहलुओं का बार चार्ट, जिसमें पिछले 30 दिनों में उनका बँटवारा दिखता है
+journal.window.stats.facets.accessible = गतिविधियों वाले पिछले 30 दिनों की गतिविधियों की गिनती, पहलू के अनुसार
 
 journal.window.stats.facets.empty = अभी पहलुओं का कोई डेटा नहीं है
 
@@ -2439,7 +2439,7 @@ journal.window.stats.section.heading.activities = गतिविधियाँ
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = गतिविधि की सघनता का चार्ट (आपके जर्नल की शुरुआत से)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = आपके जर्नल में ऑडियो और स्क्रीन गतिविधि के घंटे, हर दिन
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = प्रति दिन ऑडियो और स्क्रीन घंटे, साथ होने पर दोनों गिने जाएँगे
 
 journal.window.stats.section.heading.facets = पहलू
 
@@ -2529,7 +2529,7 @@ journal.window.stats.visible.text.since.your.journal.began = आपके जर
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = चार्ट हर दिन का सार दिखाता है। चुने गए दिन के कुल में सबसे नई प्रविष्टियाँ शामिल हैं, इसलिए यह थोड़ी देर के लिए चार्ट से अलग हो सकता है।
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = पिछले 30 दिन, दो तरह से बाँटे गए हैं। नीचे पहले पहलू के हिसाब से, फिर गतिविधि के हिसाब से।
+journal.window.stats.visible.text.the.last.days.split.two.ways = गतिविधियों वाले पिछले 30 दिनों की गिनती, पहले पहलू फिर प्रकार के अनुसार
 
 journal.window.talent.pulse.body.unavailable = आपकी हाल की गतिविधि का सार नहीं बन सका।
 

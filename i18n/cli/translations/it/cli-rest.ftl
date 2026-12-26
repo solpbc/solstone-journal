@@ -3279,3 +3279,21 @@ journal.cli.offload.stopped.broker.error = trasferimento fermato: il servizio di
 journal.cli.offload.stopped.broker.unreachable = trasferimento fermato: non è stato possibile connettersi al servizio di backup di { $company }.
 
 journal.cli.offload.stopped.hosted.entitlement.inactive = trasferimento fermato: { $company } non gestisce il backup per te.
+
+journal.cli.depict.input.kind = non è un'immagine: { $path }. non è stato modificato nulla. scegli un file immagine.
+
+journal.cli.describe.input.kind = non è una registrazione dello schermo né un'immagine: { $path }. non è stato modificato nulla. scegli un file video o immagine.
+
+journal.cli.segment.help.move.limits = una registrazione con originali trasferiti nel backup non si può spostare finché non sono di nuovo qui: esegui prima `{ $command }` con il suo giorno. un glow non si può spostare altrove, ma solo riportare dove era all'inizio.
+
+journal.cli.segment.move.held.changed = un'altra registrazione è arrivata dopo questa mentre lo spostamento era in avvio, oppure la successiva è stata spostata. non è stato modificato nulla. esegui di nuovo lo stesso comando.
+
+journal.cli.segment.move.held.destination = il tuo backup conserva ancora originali trasferiti da una registrazione in { $path }, quindi non si può spostare nulla lì. non è stato modificato nulla. scegli un altro giorno o orario. se stai riportando qui una registrazione, chiedi prima aiuto e fino ad allora lascia il backup com'è: non disattivarlo e non cambiarne la destinazione.
+
+journal.cli.segment.move.held.source = alcuni originali di { $path } sono stati trasferiti nel backup, e spostare questa registrazione la separerebbe da essi. non è stato modificato nulla. per riportare gli originali di quel giorno, esegui `{ $command } { $day }`, poi sposta la registrazione.
+
+journal.cli.segment.move.held.unknown = parte del registro di ciò che c'è nel backup per il giorno { $day } manca o non si può leggere, quindi il tuo diario non può stabilire se sia sicuro spostare questa registrazione. non è stato modificato nulla. chiedi aiuto per questo caso e fino ad allora lascia il backup com'è: non disattivarlo e non cambiarne la destinazione.
+
+journal.cli.segment.relocation.glow = questo è un glow, e un glow non si può spostare altrove, ma solo riportare dove era all'inizio. non è stato modificato nulla.
+
+journal.cli.segment.relocation.successor = la registrazione successiva non segue più questa, quindi è stata lasciata com'era

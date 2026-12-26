@@ -3837,3 +3837,11 @@ journal.cli.importer.whatsapp.skipped = 不在你所选日期范围内或晚于�
 journal.cli.importer.whatsapp.untimed = 你的 journal 中已有但缺少原始发送时间的消息：{ $value }
 journal.cli.importer.whatsapp.who = 这个聊天中哪个名字是你的？
 journal.cli.importer.whatsapp.zone = 这个文件没有时区。你的 journal 会使用 { $value }。
+
+journal.cli.setup.after.logout.keeps.running = 退出登录后，你的 journal 会继续运行，并且随这台电脑启动。为此，首次设置为你的账户开启了驻留（lingering），因此你的其他后台服务也会继续运行，包括 solstone 应用。要关闭驻留：{ $command }
+
+journal.cli.setup.after.logout.stops = 退出这台电脑的登录后，你的 journal 会停止，重启后也会保持关闭，直到你再次登录。要保持运行：{ $command }
+
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+        *[other] 保留了 { $count } 个这次运行不会重新生成的输出文件
+    }

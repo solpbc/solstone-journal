@@ -5037,3 +5037,31 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = 无法检查回收站中是否有原始文件，因此还不能抹掉这一项。
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = 从备份中移除时，也会一并移除这些已损坏的原始文件在移入回收站之前的副本。这些副本中可能包含最后一份完好的副本。
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = 这些已损坏的原始文件会留在回收站里，直到抹掉日期。一旦它们所属的段被抹掉，就无法恢复。
+
+journal.window.home.today.nothing.written.yet = 今天还没有生成文稿。随着这一天推进，你的 journal 会陆续补充。
+
+journal.window.home.today.summary.not.written.yet = 今天的摘要还没生成。
+
+journal.window.items.reader.photo.text = 照片里的文字
+
+journal.window.items.reader.small.copy = 小尺寸副本
+
+journal.window.shared.date.format.source.agent = 你的智能体
+
+journal.window.shared.date.format.source.computer = 你的电脑
+
+journal.window.shared.date.format.source.device = 你的设备
+
+journal.window.shared.date.format.source.ipad = 你的 ipad
+
+journal.window.shared.date.format.source.iphone = 你的 iphone
+
+journal.window.shared.date.format.source.mac = 你的 mac
+
+journal.window.shared.date.format.source.named = { $source }（{ $name }）
+
+journal.window.shared.date.format.source.obsidian.notes = Obsidian 笔记
+
+journal.window.shared.date.format.source.tablet = 你的平板电脑
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }

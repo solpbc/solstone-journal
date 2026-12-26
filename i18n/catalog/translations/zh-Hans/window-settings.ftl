@@ -315,7 +315,7 @@ journal.window.settings.clues.banner.kept.out.one = 已把 { $entity_name } 排�
 
 journal.window.settings.clues.banner.moved.many = 已把 { $count } 个名称移到 { $to_facet }，并排除在 { $from_facet } 之外。
 
-journal.window.settings.clues.banner.moved.one = 已把 { $entity_name } 移到 { $to_facet }，并排除在 { $from_facet } 之外。
+journal.window.settings.clues.banner.moved.one = 已把 { $entity_name } 移到 { $to_facet }，并将这个名称排除在 { $from_facet } 之外。
 
 journal.window.settings.clues.banner.moved.up = { $quantity ->
    *[other] { $count } 个上移进入了前 { $cap } 个。
@@ -369,12 +369,11 @@ journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
 
 }
 
-journal.window.settings.clues.keepout.body.one.none = { $entity_name } 仍留在你的 journal 里，你的 journal 也不会自行把它加回 { $facet_name }。你可以随时从它的实体页把它加回来。
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } 仍留在你的 journal 里，你的 journal 也不会自行把这个名称加回 { $facet_name }。你可以随时从该实体的页面把这个名称加回来。
 
 journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
-   *[other] { $entity_name } 仍留在你的 journal 里，你的 journal 也不会自行把它加回 { $facet_name }。它在 { $facet_name } 的 { $count } 条笔记不会出现在 { $facet_name } 或其线索里；如果你以后加回来，这些笔记仍然保存着。
-
-}
+        *[other] { $entity_name } 仍留在你的 journal 里，你的 journal 也不会自行把这个名称加回 { $facet_name }。{ $facet_name } 中关于此名称的 { $count } 条笔记不会出现在 { $facet_name } 或其线索里；如果以后把这个名称加回来，这些笔记仍然保存着。
+    }
 
 journal.window.settings.clues.keepout.heading.many = 把 { $count } 个名称排除在 { $facet_name } 之外？
 
@@ -401,12 +400,11 @@ journal.window.settings.clues.move.effect.many.notes = { $quantity ->
 
 }
 
-journal.window.settings.clues.move.effect.one.none = 会把 { $entity_name } 移入 { $to_facet }，并在之后把它排除在 { $from_facet } 之外。
+journal.window.settings.clues.move.effect.one.none = 会把 { $entity_name } 移入 { $to_facet }，并在之后把这个名称排除在 { $from_facet } 之外。
 
 journal.window.settings.clues.move.effect.one.notes = { $quantity ->
-   *[other] 会把 { $entity_name } 以及它在 { $from_facet } 的 { $count } 条笔记移入 { $to_facet }，并在之后把它排除在 { $from_facet } 之外。
-
-}
+        *[other] 会把 { $entity_name } 连同 { $from_facet } 中的 { $count } 条笔记一并移入 { $to_facet }，并在之后把这个名称排除在 { $from_facet } 之外。
+    }
 
 journal.window.settings.clues.move.heading.many = 把 { $count } 个名称移到另一个分面
 
@@ -428,7 +426,7 @@ journal.window.settings.clues.ripple.heading = 你的线索会有什么变化
 
 journal.window.settings.clues.ripple.hint.many = 如果其中有不属于 { $other_facet } 的，你可以紧接着检查 { $other_facet }。
 
-journal.window.settings.clues.ripple.hint.one = 如果它不属于 { $other_facet }，你可以紧接着检查 { $other_facet }。
+journal.window.settings.clues.ripple.hint.one = 如果这个名称不属于 { $other_facet }，你可以紧接着检查 { $other_facet }。
 
 journal.window.settings.clues.ripple.leaves = 离开 { $facet_name } 的前 { $cap } 个：{ $names }
 
@@ -436,11 +434,11 @@ journal.window.settings.clues.ripple.moves.up = 上移进入 { $facet_name } 的
 
 journal.window.settings.clues.ripple.none = 没有任何分面的前 { $cap } 个线索发生变化。
 
-journal.window.settings.clues.ripple.reason.majority = 在其余启用的分面里，{ $other_facet } 将持有它的 { $remaining_total } 条笔记中的 { $other_notes } 条
+journal.window.settings.clues.ripple.reason.majority = 在其余启用的分面里，{ $other_facet } 将持有这个名称 { $remaining_total } 条笔记中的 { $other_notes } 条
 
-journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } 将成为它仅剩的启用分面
+journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } 将成为这个名称仅剩的启用分面
 
-journal.window.settings.clues.ripple.reason.only.note = 在其余启用的分面里，{ $other_facet } 将持有它仅有的那条笔记
+journal.window.settings.clues.ripple.reason.only.note = 在其余启用的分面里，{ $other_facet } 将持有这个名称仅有的那条笔记
 
 journal.window.settings.clues.ripple.waiting = 进入 { $other_facet } 的等待名单（排在第 { $cap } 个之后）：{ $names }
 
@@ -911,7 +909,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = 关联了一个实体
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = 取消关联了一个实体
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = 排除了一个实体
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = 更新了一个实体
 
@@ -947,7 +945,7 @@ journal.window.settings.facet.mute = 静音
 
 journal.window.settings.facet.mute.name = 静音{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = 保留过去的历史和笔记，停止把新的时刻放进这个分面，并把它从默认视图和线索中隐藏。
+journal.window.settings.facet.mute.scope.note = 如果静音这个分面，新的时刻将不再进入这里，这个分面也会从默认视图和线索中消失。过去的时刻和笔记仍会保留。
 
 journal.window.settings.facet.mute.toast = 已静音“{ $facet }”。过去的历史和笔记会留下，新的时刻不会放在这里。
 
@@ -4163,7 +4161,7 @@ journal.window.sources.devices.kind.label = { $kind ->
        *[other] 设备
     }
 
-journal.window.sources.devices.lede = 每台设备只显示它所分享的来源。
+journal.window.sources.devices.lede = 每台设备只显示它所分享的来源。要更改某台设备分享的内容，在该设备上的 solstone 应用中修改。
 
 journal.window.sources.devices.scope.by.kind = { $kind ->
         [mac] 在你 mac 上的 solstone 应用中更改分享内容。
@@ -5652,9 +5650,8 @@ journal.window.sources.photos.transfer.pending = 正在等待你的 journal 决�
 journal.window.sources.photos.transfer.received = 你的 journal 为所选日期已收到的照片副本
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-    *[other] 这些照片会立即移出 journal 并留在回收站，之后才会抹掉。抹掉前你可以恢复它们。移动的内容包括照片、分析结果，以及有数据时的位置。由这些照片生成的活动会立即移除其中的照片，相关日期和周次的文稿也会从搜索结果中移除。随后，journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。你照管的实体会保留，journal 为这些实体写下的内容仍可能提到这些照片。你的照片图库不会改变。删除的照片不会在后续同步中再次导入。
-
-}
+        *[other] 所选照片会立即移出 journal 并留在回收站，之后才会抹掉。抹掉前可以恢复。你的照片图库不会改变。
+    }
 
 journal.window.sources.photos.trash.modal.confirm = 移到回收站
 
@@ -7720,3 +7717,17 @@ journal.window.settings.trash.backup.delete.refused = 存储拒绝了。如果�
 journal.window.settings.trash.unread.count = { $quantity ->
     *[other] 回收站里有 { $count } 项无法读取，因此你的 journal 无法将其恢复，也不会将其抹掉。针对此问题获取帮助。
 }
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        *[other] 无法迁入 { $count } 项图片或视频。你的 journal 会继续重试。
+    }
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = 你的 journal 会为每张照片保存小尺寸副本。如果从这个文件夹里删除原始文件，就只会剩下小尺寸副本。
+
+journal.window.sources.photos.boundary.small.copy = 你的 journal 会为每张照片保存小尺寸副本。如果从“照片”中删除原始文件，就只会剩下小尺寸副本。
+
+journal.window.sources.photos.trash.modal.more = 还会发生哪些变化
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        *[other] 移动的内容包括每张照片、对应的分析结果，以及有数据时的位置。由所选照片生成的活动会立即去掉对应照片，相关日期和周次的文稿也会从搜索结果中移除。随后，你的 journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。你照管的实体会保留，你的 journal 为这些实体写下的内容仍可能提到所选照片。已删除的照片不会在后续同步中再次导入。
+    }

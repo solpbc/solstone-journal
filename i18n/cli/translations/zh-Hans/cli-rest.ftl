@@ -3049,3 +3049,21 @@ journal.cli.offload.stopped.broker.error = 移出本机已停止：{ $company } 
 journal.cli.offload.stopped.broker.unreachable = 移出本机已停止：连不上 { $company } 运营的备份服务。
 
 journal.cli.offload.stopped.hosted.entitlement.inactive = 移出本机已停止：{ $company } 目前未为你运行备份。
+
+journal.cli.depict.input.kind = 不是图像：{ $path }。未做更改。改选图像文件。
+
+journal.cli.describe.input.kind = 不是屏幕录制文件或图像：{ $path }。未做更改。改选视频或图像文件。
+
+journal.cli.segment.help.move.limits = 如果有原始文件已移出本机并存入备份，这份录下的文件在取回这些原始文件之前无法移动：先带该日期运行 `{ $command }`。glow 不能移动到新位置，只能移回原来的位置。
+
+journal.cli.segment.move.held.changed = 开始移动时，这段内容之后又新增了另一份录下的文件，或者下一份录下的文件已移动。未做更改。再次运行同一条命令。
+
+journal.cli.segment.move.held.destination = 你的备份仍保存着从 { $path } 处的录下文件移出本机的原始文件，因此不能把任何内容移到那里。未做更改。改选其他日期或时间。如果要把录下的文件移回这里，先寻求帮助，在此之前保持备份原状：不要关闭备份，也不要更改备份目标位置。
+
+journal.cli.segment.move.held.source = { $path } 的部分原始文件已移出本机并存入备份，移动这份录下的文件会断开它与这些原始文件的关联。未做更改。要取回那天的原始文件，运行 `{ $command } { $day }`，再移动这份录下的文件。
+
+journal.cli.segment.move.held.unknown = { $day } 的备份内容记录有一部分缺失或无法读取，因此你的 journal 无法判断移动这份录下的文件是否安全。未做更改。就这项问题寻求帮助，在此之前保持备份原状：不要关闭备份，也不要更改备份目标位置。
+
+journal.cli.segment.relocation.glow = 这是一个 glow，glow 不能移动到新位置，只能移回原来的位置。未做更改。
+
+journal.cli.segment.relocation.successor = 下一份录下的文件不再紧随这一份之后，因此未改动下一份文件

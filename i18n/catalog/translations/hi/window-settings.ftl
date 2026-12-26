@@ -318,7 +318,7 @@ journal.window.settings.clues.banner.kept.out.one = { $entity_name } का न�
 
 journal.window.settings.clues.banner.moved.many = { $count } नाम { $to_facet } में भेजे गए और { $from_facet } से बाहर रखे गए।
 
-journal.window.settings.clues.banner.moved.one = { $entity_name } का नाम { $to_facet } में भेजा गया और { $from_facet } से बाहर रखा गया।
+journal.window.settings.clues.banner.moved.one = { $entity_name } को { $to_facet } में भेजा गया और इसका नाम { $from_facet } से बाहर रखा गया।
 
 journal.window.settings.clues.banner.moved.up =
     { $quantity ->
@@ -376,12 +376,11 @@ journal.window.settings.clues.keepout.body.many.notes =
        *[other] ये नाम आपके जर्नल में रहते हैं। जर्नल उन्हें अपने आप { $facet_name } में फिर नहीं जोड़ेगा। { $facet_name } में उनके { $notes } नोट { $facet_name } या उसके संकेतों में नहीं दिखेंगे। नाम बाद में फिर जोड़ने पर भी नोट सहेजे रहते हैं।
     }
 
-journal.window.settings.clues.keepout.body.one.none = { $entity_name } का नाम आपके जर्नल में रहता है। जर्नल उसे अपने आप { $facet_name } में फिर नहीं जोड़ेगा। उसकी पहचानी गई इकाई के पेज से नाम कभी भी फिर जोड़ सकते हैं।
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } आपके जर्नल में रहता है, और जर्नल इसका नाम अपने आप { $facet_name } में फिर नहीं जोड़ेगा। पहचानी गई इकाई के पेज से यह नाम कभी भी फिर जोड़ सकते हैं।
 
-journal.window.settings.clues.keepout.body.one.notes =
-    { $quantity ->
-        [one] { $entity_name } का नाम आपके जर्नल में रहता है। जर्नल उसे अपने आप { $facet_name } में फिर नहीं जोड़ेगा। { $facet_name } में उसका 1 नोट { $facet_name } या उसके संकेतों में नहीं दिखेगा। नाम बाद में फिर जोड़ने पर भी नोट सहेजा रहता है।
-       *[other] { $entity_name } का नाम आपके जर्नल में रहता है। जर्नल उसे अपने आप { $facet_name } में फिर नहीं जोड़ेगा। { $facet_name } में उसके { $count } नोट { $facet_name } या उसके संकेतों में नहीं दिखेंगे। नाम बाद में फिर जोड़ने पर भी नोट सहेजे रहते हैं।
+journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
+        [one] { $entity_name } आपके जर्नल में रहता है, और जर्नल इसका नाम अपने आप { $facet_name } में फिर नहीं जोड़ेगा। इस नाम पर { $facet_name } का { $count } नोट { $facet_name } या उसके संकेतों में नहीं दिखेगा। नाम बाद में फिर जोड़ने पर वह सहेजा रहता है।
+        *[other] { $entity_name } आपके जर्नल में रहता है, और जर्नल इसका नाम अपने आप { $facet_name } में फिर नहीं जोड़ेगा। इस नाम पर { $facet_name } के { $count } नोट { $facet_name } या उसके संकेतों में नहीं दिखेंगे। नाम बाद में फिर जोड़ने पर वे सहेजे रहते हैं।
     }
 
 journal.window.settings.clues.keepout.heading.many = क्या { $count } नाम { $facet_name } से बाहर रखें?
@@ -410,12 +409,11 @@ journal.window.settings.clues.move.effect.many.notes =
        *[other] इससे { $entities } नाम और { $from_facet } में उनके { $notes } नोट { $to_facet } में जाते हैं। आगे से वे नाम { $from_facet } से बाहर रहते हैं।
     }
 
-journal.window.settings.clues.move.effect.one.none = इससे { $entity_name } का नाम { $to_facet } में जाता है और आगे से { $from_facet } से बाहर रहता है।
+journal.window.settings.clues.move.effect.one.none = इससे { $entity_name } { $to_facet } में जाता है और आगे से इसका नाम { $from_facet } से बाहर रहता है।
 
-journal.window.settings.clues.move.effect.one.notes =
-    { $quantity ->
-        [one] इससे { $entity_name } और { $from_facet } में उसका 1 नोट { $to_facet } में जाते हैं। आगे से वह नाम { $from_facet } से बाहर रहता है।
-       *[other] इससे { $entity_name } और { $from_facet } में उसके { $count } नोट { $to_facet } में जाते हैं। आगे से वह नाम { $from_facet } से बाहर रहता है।
+journal.window.settings.clues.move.effect.one.notes = { $quantity ->
+        [one] इससे { $entity_name }, { $from_facet } के { $count } नोट के साथ, { $to_facet } में जाता है। आगे से वह नाम { $from_facet } से बाहर रहता है।
+        *[other] इससे { $entity_name }, { $from_facet } के { $count } नोटों के साथ, { $to_facet } में जाता है। आगे से वह नाम { $from_facet } से बाहर रहता है।
     }
 
 journal.window.settings.clues.move.heading.many = { $count } नाम दूसरे पहलू में ले जाएँ
@@ -446,11 +444,11 @@ journal.window.settings.clues.ripple.moves.up = { $facet_name } के पहल
 
 journal.window.settings.clues.ripple.none = किसी पहलू के पहले { $cap } संकेत नहीं बदलते।
 
-journal.window.settings.clues.ripple.reason.majority = बाकी सक्रिय पहलुओं में उसके { $remaining_total } नोटों में से { $other_notes } { $other_facet } में होंगे
+journal.window.settings.clues.ripple.reason.majority = बाकी सक्रिय पहलुओं में इस नाम के { $remaining_total } नोटों में से { $other_notes } नोट { $other_facet } में होंगे
 
-journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } उसका एकमात्र बचा सक्रिय पहलू होगा
+journal.window.settings.clues.ripple.reason.only.facet = { $other_facet } इस नाम का एकमात्र बचा सक्रिय पहलू होगा
 
-journal.window.settings.clues.ripple.reason.only.note = बाकी सक्रिय पहलुओं में उसका एकमात्र नोट { $other_facet } में होगा
+journal.window.settings.clues.ripple.reason.only.note = बाकी सक्रिय पहलुओं में इस नाम का एकमात्र नोट { $other_facet } में होगा
 
 journal.window.settings.clues.ripple.waiting = { $other_facet } की प्रतीक्षा सूची में आते हैं (#{ $cap } के बाद): { $names }
 
@@ -928,7 +926,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = एक पहचानी गई इकाई जोड़ी गई
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = एक पहचानी गई इकाई अलग की गई
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = एक पहचानी गई इकाई को बाहर रखा गया
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = एक पहचानी गई इकाई अपडेट की गई
 
@@ -964,7 +962,7 @@ journal.window.settings.facet.mute = म्यूट करें
 
 journal.window.settings.facet.mute.name = म्यूट करें:{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = पिछला इतिहास और नोट जस के तस रहते हैं। नए पल इस पहलू में नहीं रखे जाते और यह डिफ़ॉल्ट व्यू और संकेतों में नहीं दिखता।
+journal.window.settings.facet.mute.scope.note = इस पहलू को म्यूट करने पर नए पल इसमें नहीं जाएँगे और यह पहलू डिफ़ॉल्ट व्यू व संकेतों से हट जाएगा। आपके पिछले पल और नोट बने रहते हैं।
 
 journal.window.settings.facet.mute.toast = "{ $facet }" म्यूट किया गया। पिछला इतिहास और नोट बने रहेंगे और नए पल यहाँ नहीं रखे जाएँगे।
 
@@ -4326,7 +4324,7 @@ journal.window.sources.devices.attention.with.sources = आपके जर्�
 
 journal.window.sources.devices.heading = डिवाइस
 
-journal.window.sources.devices.lede = हर डिवाइस पर सिर्फ़ वही डेटा स्रोत दिखते हैं जो उसने साझा किए हैं।
+journal.window.sources.devices.lede = हर डिवाइस पर सिर्फ़ वही डेटा स्रोत दिखते हैं जो उसने साझा किए हैं। डिवाइस क्या साझा करे, यह उस पर मौजूद solstone ऐप में बदलें।
 
 journal.window.sources.devices.kind.label = { $kind ->
         [mac] Mac
@@ -5869,10 +5867,9 @@ journal.window.sources.photos.transfer.pending = आपके जर्नल �
 
 journal.window.sources.photos.transfer.received = चुनी गई तारीखों के लिए आपके जर्नल को मिली प्रतियाँ
 
-journal.window.sources.photos.trash.modal.body =
-    { $quantity ->
-        [one] यह फ़ोटो अभी जर्नल से ट्रैश में चली जाती है और वहाँ पूरी तरह मिटने तक रहती है। तब तक इसे वापस पा सकते हैं। फ़ोटो के साथ उसका विश्लेषण और, अगर दर्ज है, उसका स्थान भी जाता है। इससे बनी गतिविधियों से यह अभी हटती है। इसके दिन और हफ़्ते के लेख खोज से हटते हैं। आपका जर्नल आपके चुने विश्लेषण से बची सामग्री के आधार पर उन्हें फिर लिखता है। जिन पहचानी गई इकाइयों को आप सँभालते हैं, वे बनी रहती हैं। उनके बारे में जर्नल के लिखे में इस फ़ोटो का ज़िक्र अब भी हो सकता है। आपकी फ़ोटो लाइब्रेरी में कुछ नहीं बदलता। मिटाई गई फ़ोटो बाद के सिंक में नहीं लौटती।
-       *[other] ये फ़ोटो अभी जर्नल से ट्रैश में चली जाती हैं और वहाँ पूरी तरह मिटने तक रहती हैं। तब तक इन्हें वापस पा सकते हैं। हर फ़ोटो के साथ उसका विश्लेषण और, अगर दर्ज है, उसका स्थान भी जाता है। इनसे बनी गतिविधियों से ये अभी हटती हैं। इनके दिनों और हफ़्तों के लेख खोज से हटते हैं। आपका जर्नल आपके चुने विश्लेषण से बची सामग्री के आधार पर उन्हें फिर लिखता है। जिन पहचानी गई इकाइयों को आप सँभालते हैं, वे बनी रहती हैं। उनके बारे में जर्नल के लिखे में इन फ़ोटो का ज़िक्र अब भी हो सकता है। आपकी फ़ोटो लाइब्रेरी में कुछ नहीं बदलता। मिटाई गई फ़ोटो बाद के सिंक में नहीं लौटतीं।
+journal.window.sources.photos.trash.modal.body = { $quantity ->
+        [one] यह फ़ोटो अभी जर्नल से ट्रैश में चली जाती है और वहाँ पूरी तरह मिटने तक रहती है। तब तक इसे वापस पा सकते हैं। आपकी फ़ोटो लाइब्रेरी में कुछ नहीं बदलता।
+        *[other] ये फ़ोटो अभी जर्नल से ट्रैश में चली जाती हैं और वहाँ पूरी तरह मिटने तक रहती हैं। तब तक इन्हें वापस पा सकते हैं। आपकी फ़ोटो लाइब्रेरी में कुछ नहीं बदलता।
     }
 
 journal.window.sources.photos.trash.modal.confirm = ट्रैश में भेजें
@@ -8024,3 +8021,19 @@ journal.window.settings.trash.unread.count = { $quantity ->
     [one] ट्रैश में { $count } चीज़ पढ़ी नहीं जा सकती, इसलिए आपका जर्नल इसे वापस नहीं ला सकता और इसे नहीं मिटाएगा। इसके लिए मदद लें।
    *[other] ट्रैश में { $count } चीज़ें पढ़ी नहीं जा सकतीं, इसलिए आपका जर्नल इन्हें वापस नहीं ला सकता और इन्हें नहीं मिटाएगा। इनके लिए मदद लें।
 }
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        [one] { $count } तस्वीर या वीडियो नहीं लाया जा सका। आपका जर्नल कोशिश करता रहता है।
+        *[other] { $count } तस्वीरें या वीडियो नहीं लाए जा सके। आपका जर्नल कोशिश करता रहता है।
+    }
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = आपका जर्नल हर फ़ोटो की छोटी कॉपी रखता है। अगर आप इस फ़ोल्डर से मूल प्रति मिटा दें, तो सिर्फ़ छोटी कॉपी बचती है।
+
+journal.window.sources.photos.boundary.small.copy = आपका जर्नल हर फ़ोटो की छोटी कॉपी रखता है। अगर आप Photos से मूल प्रति मिटा दें, तो सिर्फ़ छोटी कॉपी बचती है।
+
+journal.window.sources.photos.trash.modal.more = और क्या बदलता है
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        [one] फ़ोटो के साथ उसका विश्लेषण और, अगर दर्ज है, उसका स्थान भी जाता है। इससे बनी गतिविधियों से यह अभी हटती है। इसके दिन और हफ़्ते के लिखे हुए विवरण खोज से हटते हैं। आपका जर्नल आपके चुने विश्लेषण से बची सामग्री के आधार पर उन्हें फिर लिखता है। जिन पहचानी गई इकाइयों को आप सँभालते हैं, वे बनी रहती हैं। उनके बारे में जर्नल के लिखे में इस फ़ोटो का ज़िक्र अब भी हो सकता है। मिटाई गई फ़ोटो बाद के सिंक में नहीं लौटती।
+        *[other] हर फ़ोटो के साथ उसका विश्लेषण और, अगर दर्ज है, उसका स्थान भी जाता है। इनसे बनी गतिविधियों से ये अभी हटती हैं। इनके दिनों और हफ़्तों के लिखे हुए विवरण खोज से हटते हैं। आपका जर्नल आपके चुने विश्लेषण से बची सामग्री के आधार पर उन्हें फिर लिखता है। जिन पहचानी गई इकाइयों को आप सँभालते हैं, वे बनी रहती हैं। उनके बारे में जर्नल के लिखे में इन फ़ोटो का ज़िक्र अब भी हो सकता है। मिटाई गई फ़ोटो बाद के सिंक में नहीं लौटतीं।
+    }

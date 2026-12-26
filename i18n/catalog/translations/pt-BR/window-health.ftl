@@ -4801,3 +4801,7 @@ journal.window.view.tiles.keywords = tiles, web tiles, visualizações, apps, da
 journal.window.view.year.keywords = ano, anos, calendário, lugares, pessoas, nomes, semanas
 
 journal.window.health.capture.audio.quiet = sem atividade
+
+journal.window.home.today.nothing.written.yet = nenhum texto gerado de hoje ainda. seu diário vai acrescentando a isso conforme o dia avança.
+
+journal.window.home.today.summary.not.written.yet = o resumo de hoje ainda não foi escrito.

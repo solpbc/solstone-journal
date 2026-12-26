@@ -5683,3 +5683,31 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = non è stato possibile controllare la presenza di originali nel cestino, quindi non puoi ancora cancellare questo elemento.
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = la rimozione dai tuoi backup include anche le copie degli originali danneggiati risalenti a prima che finissero nel cestino. quelle copie possono includere l'ultima integra.
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = gli originali danneggiati restano nel cestino fino alla loro data di cancellazione. una volta cancellato il loro segmento, non puoi più recuperarli.
+
+journal.window.home.today.nothing.written.yet = ancora nessun resoconto per oggi. il tuo diario aggiunge contenuti man mano che la giornata prosegue.
+
+journal.window.home.today.summary.not.written.yet = il riepilogo di oggi non è ancora stato scritto.
+
+journal.window.items.reader.photo.text = testo nella foto
+
+journal.window.items.reader.small.copy = piccola copia
+
+journal.window.shared.date.format.source.agent = il tuo agente
+
+journal.window.shared.date.format.source.computer = il tuo computer
+
+journal.window.shared.date.format.source.device = il tuo dispositivo
+
+journal.window.shared.date.format.source.ipad = il tuo ipad
+
+journal.window.shared.date.format.source.iphone = il tuo iphone
+
+journal.window.shared.date.format.source.mac = il tuo mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = note di Obsidian
+
+journal.window.shared.date.format.source.tablet = il tuo tablet
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }

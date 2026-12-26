@@ -12,13 +12,13 @@ journal.window.entities.accessible.name.search.entity.cards = ค้นหาก
 
 journal.window.entities.accessible.name.sort.entities = จัดเรียงเอนทิตี
 
-journal.window.entities.button.detail.reattach = เชื่อมโยงอีกครั้ง
+journal.window.entities.button.detail.reattach = เพิ่มกลับ
 
 journal.window.entities.button.label.attach.to.facet = เชื่อมโยงกับ facet
 
 journal.window.entities.button.label.cancel = ยกเลิก
 
-journal.window.entities.button.label.detach = ยกเลิกการเชื่อมโยง
+journal.window.entities.button.label.detach = เว้นไว้
 
 journal.window.entities.button.label.hide = ซ่อน
 
@@ -45,8 +45,8 @@ journal.window.entities.connections.row.attendance = { $total_quantity ->
 }
 
 journal.window.entities.connections.row.direct = { $total_quantity ->
-    *[other] { $total } ช่วงเวลา · { $day }
-}
+        *[other] { $total } รายการ · { $day }
+    }
 
 journal.window.entities.connections.summary = { $direct_quantity ->
     *[other] { $direct } มีหลักฐานโดยตรง · { $shared_quantity ->
@@ -74,9 +74,9 @@ journal.window.entities.copy.conn.empty = ยังไม่มีการบ�
 
 journal.window.entities.copy.conn.events.only = เฉพาะเหตุการณ์
 
-journal.window.entities.copy.conn.evidence.caption = ช่วงเวลาที่เกี่ยวข้อง: เป็นหลักฐาน ไม่ใช่ข้อสรุป
+journal.window.entities.copy.conn.evidence.caption = รายการที่เกี่ยวข้อง: เป็นหลักฐาน ไม่ใช่ข้อสรุป
 
-journal.window.entities.copy.conn.evidence.failed = โหลดช่วงเวลาเหล่านี้ไม่ได้ ลองอีกครั้ง
+journal.window.entities.copy.conn.evidence.failed = โหลดรายการเหล่านี้ไม่ได้ ลองอีกครั้ง
 
 journal.window.entities.copy.conn.evidence.more = แสดง { $slot1 } จาก { $slot2 } ดูเพิ่มเติม
 
@@ -166,7 +166,7 @@ journal.window.entities.copy.conn.with.you.eyebrow = กับคุณ
 
 journal.window.entities.copy.conn.with.you.failed = เมื่อสักครู่ตรวจสอบประวัติของคุณกับเอนทิตีนี้ไม่ได้
 
-journal.window.entities.copy.conn.with.you.toggle = ช่วงเวลาที่เกี่ยวข้อง ›
+journal.window.entities.copy.conn.with.you.toggle = ดูรายการที่เกี่ยวข้อง ›
 
 journal.window.entities.copy.detach.confirm = ยกเลิกการเชื่อมโยง { $slot1 } กับ { $slot2 }? รายการยังอยู่ใน journal ของคุณและเชื่อมโยงใหม่ได้ทุกเมื่อ
 
@@ -174,7 +174,7 @@ journal.window.entities.copy.detach.done = ยกเลิกการเชื�
 
 journal.window.entities.copy.detach.find.action = ค้นหาใน journal ของคุณ →
 
-journal.window.entities.copy.detach.reattach.action = เชื่อมโยงอีกครั้ง →
+journal.window.entities.copy.detach.reattach.action = เพิ่มกลับ →
 
 journal.window.entities.copy.detected.all.hidden = รายการที่ตรวจพบที่นี่เมื่อเร็ว ๆ นี้ถูกซ่อนไว้ทั้งหมด
 
@@ -190,7 +190,7 @@ journal.window.entities.copy.detected.hidden.heading = ซ่อนอยู่�
 
 journal.window.entities.copy.detected.hidden.last = ตรวจพบล่าสุด { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = ชื่อที่ซ่อนยังอยู่ใน journal ของคุณและจะยังซ่อนอยู่ไม่ว่าจะตรวจพบอีกกี่ครั้ง ค้นหาข้อมูลที่พบของชื่อนี้ใน facet นี้ไม่ได้ เอเจนต์ที่เชื่อมต่อเข้าถึงไม่ได้ และ journal ของคุณจะไม่เพิ่มชื่อนี้ใน facet นี้
+journal.window.entities.copy.detected.hidden.lede = ชื่อที่ซ่อนยังอยู่ใน journal ของคุณ และจะยังซ่อนอยู่ไม่ว่าจะปรากฏอีกกี่ครั้ง ค้นหาข้อมูลที่พบของชื่อนี้ใน facet นี้ไม่ได้ เอเจนต์ที่เชื่อมต่อเข้าถึงไม่ได้ และ journal จะไม่เพิ่มชื่อนี้ใน facet นี้
 
 journal.window.entities.copy.detected.hidden.show = แสดงรายการที่ซ่อน
 
@@ -200,11 +200,11 @@ journal.window.entities.copy.detected.hide.action = ซ่อน { $slot1 } ใ�
 
 journal.window.entities.copy.detected.hide.done = ซ่อน { $slot1 } ใน { $slot2 } แล้ว
 
-journal.window.entities.copy.detected.hide.done.detail = รายการจะยังซ่อนอยู่ไม่ว่าจะตรวจพบอีกกี่ครั้ง
+journal.window.entities.copy.detected.hide.done.detail = ชื่อนี้จะยังซ่อนอยู่ไม่ว่าจะปรากฏอีกกี่ครั้ง
 
 journal.window.entities.copy.detected.hide.failed = ซ่อน { $slot1 } ไม่ได้ ไม่มีการเปลี่ยนแปลง
 
-journal.window.entities.copy.detected.hide.no.search = การค้นหาและเอเจนต์ที่เชื่อมต่ออาจยังพบข้อมูลที่ตรวจพบของชื่อนี้ใน facet นี้
+journal.window.entities.copy.detected.hide.no.search = การค้นหาและเอเจนต์ที่เชื่อมต่ออาจยังพบข้อมูลของชื่อนี้ใน facet นี้
 
 journal.window.entities.copy.detected.hide.try.again = ลองอีกครั้ง
 
@@ -322,7 +322,7 @@ journal.window.entities.copy.grid.unit.one = โน้ต
 
 journal.window.entities.copy.grid.unit.other = โน้ต
 
-journal.window.entities.copy.hide.pane.help = ย้ายไปยังรายการที่ซ่อน ซึ่งคุณเลิกซ่อนได้ การค้นหาจะไม่แสดงโน้ตและข้อมูลที่ตรวจพบใน facet ของเอนทิตีนี้ เอเจนต์ที่เชื่อมต่อก็เข้าถึงไม่ได้
+journal.window.entities.copy.hide.pane.help = ย้ายเอนทิตีนี้ไปยังรายการที่ซ่อน ซึ่งคุณเลิกซ่อนได้ การค้นหาจะไม่แสดงโน้ตที่บันทึกไว้และข้อมูลที่พบของชื่อนี้ใน facet เอเจนต์ที่เชื่อมต่อก็เข้าถึงไม่ได้
 
 journal.window.entities.copy.obs.disclosure = แสดง { $slot1 } ช่วงล่าสุดจากทั้งหมด { $slot2 } ช่วง
 
@@ -468,7 +468,7 @@ journal.window.entities.curation.facets.subtitle = ดูว่า { $entity_nam
 
 journal.window.entities.curation.lifecycle.delete.button = ลบ
 
-journal.window.entities.curation.lifecycle.delete.desc = ย้าย { $entity_name } และโน้ตที่บันทึกไว้ไปถังขยะ คุณกู้คืนได้จนกว่าจะถูกลบถาวร หากพบ { $entity_name } ในวันหลัง journal ของคุณอาจตรวจพบอีกครั้ง หากต้องการกันรายการนี้ออกจาก journal ให้ใช้การซ่อนแทน
+journal.window.entities.curation.lifecycle.delete.desc = ย้าย { $entity_name } และโน้ตที่บันทึกไว้ไปถังขยะ คุณกู้คืนได้จนกว่าจะถูกลบถาวร หากชื่อนี้ปรากฏในวันหลัง journal ของคุณอาจตรวจพบอีกครั้ง หากต้องการหยุดเรื่องนั้น ให้ใช้การซ่อนแทน
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = ซ่อนแทน
 
@@ -476,11 +476,11 @@ journal.window.entities.curation.lifecycle.delete.title = ลบไปยัง�
 
 journal.window.entities.curation.lifecycle.heading = ซ่อนหรือลบ
 
-journal.window.entities.curation.lifecycle.hidden.banner = ซ่อน { $entity_name } อยู่ การค้นหา เบาะแส และเอเจนต์ที่เชื่อมต่อจะเข้าถึงโน้ตและข้อมูลที่ตรวจพบใน facet ของเอนทิตีนี้ไม่ได้จนกว่าคุณจะเลิกซ่อน
+journal.window.entities.curation.lifecycle.hidden.banner = ซ่อน { $entity_name } อยู่ การค้นหา เบาะแส และเอเจนต์ที่เชื่อมต่อจะเข้าถึงโน้ตที่บันทึกไว้เกี่ยวกับ { $entity_name } และข้อมูลที่พบของชื่อนี้ใน facet ไม่ได้จนกว่าคุณจะเลิกซ่อน { $entity_name }
 
 journal.window.entities.curation.lifecycle.hide.button = ซ่อน
 
-journal.window.entities.curation.lifecycle.hide.desc = นำ { $entity_name } ออกจาก facet และเบาะแสทั้งหมด การค้นหาและเอเจนต์ที่เชื่อมต่อจะเข้าถึงโน้ตและข้อมูลที่ตรวจพบใน facet ของเอนทิตีนี้ไม่ได้ และ journal ของคุณจะไม่นำกลับมาหรือแสดงรายการนี้ใน facet เหล่านั้น คุณเลิกซ่อนได้ทุกเมื่อจากรายการที่ซ่อน
+journal.window.entities.curation.lifecycle.hide.desc = นำ { $entity_name } ออกจาก facet และเบาะแสทั้งหมด การค้นหาและเอเจนต์ที่เชื่อมต่อจะเข้าถึงโน้ตที่บันทึกไว้เกี่ยวกับ { $entity_name } และข้อมูลที่พบของชื่อนี้ใน facet ไม่ได้ และ journal ของคุณจะไม่นำชื่อนี้กลับมาหรือแสดงใน facet เหล่านั้น คุณเลิกซ่อน { $entity_name } ได้ทุกเมื่อจากรายการที่ซ่อน
 
 journal.window.entities.curation.lifecycle.hide.title = ซ่อนจาก journal ของคุณ
 
@@ -530,7 +530,7 @@ journal.window.entities.curation.notes.menu.label = การดำเนิน�
 
 journal.window.entities.curation.notes.menu.move = ย้ายไปที่…
 
-journal.window.entities.curation.notes.move.effect = ย้ายโน้ตนี้ไปที่ { $to_facet } หาก { $entity_name } ยังไม่อยู่ใน { $to_facet } ระบบจะเพิ่มเข้าไปด้วย
+journal.window.entities.curation.notes.move.effect = ย้ายโน้ตนี้ไปที่ { $to_facet } หาก { $entity_name } ยังไม่อยู่ใน { $to_facet } จะเพิ่มชื่อนี้เข้าไปด้วย
 
 journal.window.entities.curation.notes.move.heading = ย้ายโน้ตนี้ไปที่
 
@@ -542,7 +542,7 @@ journal.window.entities.delete.couldn.t.erase.that = ลบเอนทิตี
 
 journal.window.entities.delete.couldn.t.recover.that = กู้คืนเอนทิตีนั้นไม่ได้
 
-journal.window.entities.delete.detail.action.help = { $action_start }ลบ{ $action_end } { $description_start }จะย้ายรายการไปถังขยะ คุณกู้คืนได้จนกว่าจะถูกลบถาวร{ $description_end }
+journal.window.entities.delete.detail.action.help = { $action_start }ลบ{ $action_end } { $description_start }จะย้ายเอนทิตีนี้ไปถังขยะ คุณกู้คืนได้จนกว่าจะถูกลบถาวร{ $description_end }
 
 journal.window.entities.delete.erased.from.your.journal = { $total_quantity ->
     *[other] ลบเอนทิตี { $total } รายการจาก journal ของคุณถาวรแล้ว
@@ -676,7 +676,7 @@ journal.window.entities.detected.unhide.failed = เลิกซ่อน { $ent
 
 journal.window.entities.edit.type.leave.person.warning = เมื่อเปลี่ยนจากชนิดบุคคล รายการนี้จะปิดการจับคู่ผู้พูดและการจับคู่ใบหน้าเพื่อใช้เป็นรูปโปรไฟล์แบบอัตโนมัติ ตัวอย่างที่บันทึกไว้ยังอยู่ใน journal ของคุณหากเปลี่ยนกลับ
 
-journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = หาก journal ของคุณพบรายการนี้อีกในภายหลัง ระบบจะเพิ่มเป็นเอนทิตีใหม่
+journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = หาก journal ของคุณพบชื่อนี้อีกในภายหลัง ระบบจะเพิ่มเป็นเอนทิตีใหม่
 
 journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = รายการใดที่ journal ของคุณพบอีกในภายหลัง ระบบจะเพิ่มเป็นเอนทิตีใหม่
 
@@ -702,7 +702,7 @@ journal.window.entities.entity.delete.copy.erase.now.erase.now = ลบถาว
 
 journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = ตำแหน่งและโน้ตใน facet 1 รายการ
 
-journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = ตำแหน่งและโน้ตในแต่ละ facet ที่มีเอนทิตีนี้
+journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = ตำแหน่งและโน้ตในแต่ละ facet
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = รายการนี้ไม่อยู่ใน journal ของคุณแล้ว
 
@@ -724,11 +724,11 @@ journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own =
 
 journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = การดำเนินการนี้จะย้ายรายละเอียด ประวัติเวอร์ชัน ตำแหน่งและโน้ตในแต่ละ facet รวมถึงข้อมูลเสียงที่ journal ของคุณเก็บไว้ หากมี ของแต่ละรายการ
 
-journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = รายการนี้คือคุณ จึงลบไม่ได้
+journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = รายการนี้คือคุณ จึงลบเอนทิตีของคุณเองไม่ได้
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = รายการนี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = เอนทิตีนี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = รายการนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = เอนทิตีนี้จะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนเอนทิตีนี้ได้ก่อนถึงเวลานั้น
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = รายการเหล่านี้จะออกจาก journal ของคุณทันทีและกู้คืนไม่ได้
 
@@ -754,13 +754,13 @@ journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = ข้อความถอดเสียง สรุป และกิจกรรมในส่วนอื่นของ journal ของคุณจะยังอยู่ที่เดิม และอาจยังกล่าวถึงเอนทิตีเหล่านี้
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = ข้อความถอดเสียง สรุป และกิจกรรมในส่วนอื่นของ journal ของคุณจะไม่ถูกลบถาวร และอาจยังกล่าวถึงเอนทิตีนี้
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = ข้อความถอดเสียง สรุป และกิจกรรมในส่วนอื่นของ journal ของคุณจะไม่ถูกลบถาวร และอาจยังกล่าวถึงชื่อนี้
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = ข้อความถอดเสียง สรุป และกิจกรรมในส่วนอื่นของ journal ของคุณจะยังอยู่ที่เดิม และอาจยังกล่าวถึงเอนทิตีนี้
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = ข้อความถอดเสียง สรุป และกิจกรรมในส่วนอื่นของ journal ของคุณจะยังอยู่ที่เดิม และอาจยังกล่าวถึงชื่อนี้
 
-journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = ข้อมูลเสียงที่ journal ของคุณเก็บไว้ หากมี
+journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = ข้อมูลเสียงที่บันทึกไว้ หากมี
 
-journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = ข้อมูลเสียงที่ journal ของคุณเก็บไว้
+journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = ข้อมูลเสียงที่บันทึกไว้
 
 journal.window.entities.faces.chosen.alt = รูปโปรไฟล์ของ { $entity_name }
 
@@ -800,27 +800,27 @@ journal.window.entities.faces.unconfirmed.alt = ใบหน้าจากก�
 
 journal.window.entities.faces.unconfirmed.alt.photos = รูปโปรไฟล์จากการประชุมหรือรูปภาพที่อาจเป็น { $entity_name } ยังไม่ได้ยืนยัน
 
-journal.window.entities.facet.detach.confirm = ยกเลิกการเชื่อมโยง { $entity_name } กับ { $facet_name }? รายการยังอยู่ใน journal ของคุณและเชื่อมโยงใหม่ได้ทุกเมื่อ
+journal.window.entities.facet.detach.confirm = เว้น { $entity_name } ไว้จาก { $facet_name }? ไม่มีอะไรออกจาก journal ของคุณ และเพิ่ม { $entity_name } กลับได้ทุกเมื่อ
 
 journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-    *[other] ยกเลิกการเชื่อมโยงเอนทิตี { $total } รายการกับ { $facet_name }? รายการยังอยู่ใน journal ของคุณและเชื่อมโยงใหม่ได้ทุกเมื่อ
-}
+        *[other] เว้นเอนทิตี { $total } รายการไว้จาก { $facet_name }? ไม่มีอะไรออกจาก journal ของคุณ และเพิ่มชื่อกลับได้ทุกเมื่อ
+    }
 
-journal.window.entities.facet.detach.done = ยกเลิกการเชื่อมโยงกับ { $facet_name } แล้ว { $entity_name } ยังอยู่ใน journal ของคุณ
+journal.window.entities.facet.detach.done = เว้นไว้จาก { $facet_name } แล้ว { $entity_name } ยังอยู่ใน journal ของคุณ
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
-    *[other] ยกเลิกการเชื่อมโยงเอนทิตี { $total } รายการกับ { $facet_name } แล้ว รายการยังอยู่ใน journal ของคุณ
-}
+        *[other] เว้นเอนทิตี { $total } รายการไว้จาก { $facet_name } แล้ว ไม่มีอะไรออกจาก journal ของคุณ
+    }
 
-journal.window.entities.facet.detach.set.none = ยกเลิกการเชื่อมโยงรายการใดกับ { $facet_name } ไม่ได้
+journal.window.entities.facet.detach.set.none = เว้นรายการใดไว้จาก { $facet_name } ไม่ได้
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-    *[other] ยกเลิกการเชื่อมโยงเอนทิตีกับ { $facet_name } แล้ว { $done } จาก { $total } รายการ
-}
+        *[other] เว้นเอนทิตีไว้จาก { $facet_name } แล้ว { $done } จาก { $total } รายการ
+    }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
-    *[other] ยกเลิกการเชื่อมโยง { $remaining } รายการไม่ได้ รายการเหล่านี้ยังถูกเลือกอยู่ คุณจึงลองอีกครั้งได้
-}
+        *[other] { $remaining } รายการไม่เปลี่ยนแปลงและยังเลือกอยู่ คุณลองอีกครั้งได้
+    }
 
 journal.window.entities.facet.empty.heading = ยังไม่มีรายการใน { $facet_name }
 
@@ -872,7 +872,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
     *[other] มี { $existing } รายการที่ซ่อนอยู่หรือหายไปแล้ว
 }
 
-journal.window.entities.hide.detail.action.help = { $action_start }ซ่อน{ $action_end } { $description_start }จะย้ายไปยังรายการที่ซ่อน ซึ่งคุณเลิกซ่อนได้ การค้นหาจะไม่แสดงโน้ตและข้อมูลที่ตรวจพบใน facet ของเอนทิตีนี้ เอเจนต์ที่เชื่อมต่อก็เข้าถึงไม่ได้{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }ซ่อน{ $action_end } { $description_start }จะย้ายเอนทิตีนี้ไปยังรายการที่ซ่อน ซึ่งคุณเลิกซ่อนได้ การค้นหาจะไม่แสดงโน้ตที่บันทึกไว้และข้อมูลที่พบของชื่อนี้ใน facet เอเจนต์ที่เชื่อมต่อก็เข้าถึงไม่ได้{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
     *[other] ซ่อนเอนทิตี { $hidden } รายการแล้ว
@@ -913,8 +913,8 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.help = { $hidden_quantity ->
-    *[other] เลิกทำเพื่อนำรายการพร้อม facet กลับมา คุณยังดูรายการเหล่านี้ได้ทุกเมื่อในรายการที่ซ่อน
-}
+        *[other] เลิกทำเพื่อย้อนกลับการซ่อนนี้ พร้อม facet คุณยังเลิกซ่อนได้ทุกเมื่อจากรายการที่ซ่อน
+    }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
     *[other] นำกลับมาแล้ว { $restored_quantity ->
@@ -931,8 +931,8 @@ journal.window.entities.hide.undo.progress = { $restored_quantity ->
 }
 
 journal.window.entities.hide.undo.records.missing.one.entity = { $records_quantity ->
-    *[other] รายการนี้อาจกลับมาโดยมี facet ไม่ครบ เพราะอ่านรายการข้อมูลใน journal ของคุณไม่ได้ { $records } รายการ ({ $paths })
-}
+        *[other] facet บางรายการอาจไม่กลับมา เพราะอ่านรายการข้อมูลใน journal ของคุณไม่ได้ { $records } รายการ ({ $paths })
+    }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
     *[other] บางรายการอาจกลับมาโดยมี facet ไม่ครบ เพราะอ่านรายการข้อมูลใน journal ของคุณไม่ได้ { $records } รายการ ({ $paths })
@@ -1098,7 +1098,7 @@ journal.window.entities.observation.grid.count = { $quantity ->
 
 journal.window.entities.observation.latest.day = วันล่าสุด: { $day }
 
-journal.window.entities.observation.none.with.entity = ยังไม่มีรายการร่วมกับ { $entity_name }
+journal.window.entities.observation.none.with.entity = ยังไม่มีโน้ตเกี่ยวกับ { $entity_name } ที่นี่
 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
@@ -1144,7 +1144,7 @@ journal.window.entities.response.delete.refusal.bad.request = อ่านคำ
 
 journal.window.entities.response.delete.refusal.busy = journal ของคุณกำลังทำงานอื่น ลองอีกครั้งในอีกสักครู่
 
-journal.window.entities.response.delete.refusal.failed = journal ของคุณย้ายรายการไปถังขยะไม่ได้
+journal.window.entities.response.delete.refusal.failed = journal ของคุณย้ายรายการนี้ไปถังขยะไม่ได้
 
 journal.window.entities.response.delete.refusal.gone = เอนทิตีนั้นไม่อยู่ใน journal ของคุณ
 
@@ -1218,7 +1218,7 @@ journal.window.entities.response.detail.entity.data.directory.not.found.in.sourc
 
 journal.window.entities.response.detail.entity.description.update.failed = อัปเดตคำอธิบายเอนทิตีไม่สำเร็จ
 
-journal.window.entities.response.detail.entity.detach.failed = ยกเลิกการเชื่อมโยงเอนทิตีไม่สำเร็จ
+journal.window.entities.response.detail.entity.detach.failed = เว้นเอนทิตีนี้ไว้ไม่สำเร็จ
 
 journal.window.entities.response.detail.entity.hidden = ซ่อนเอนทิตีอยู่
 
@@ -1396,7 +1396,7 @@ journal.window.entities.response.entity.type.invalid.query = ชนิดเอ�
 
 journal.window.entities.response.entity.type.invalid.write = ชนิดเอนทิตี "{ $entity_type }" ไม่ถูกต้อง
 
-journal.window.entities.response.facet.entity.missing = "{ $entity_name }" ยังไม่อยู่ใน facet นี้ เพิ่มที่นี่ก่อนแล้วจึงเพิ่มโน้ต
+journal.window.entities.response.facet.entity.missing = "{ $entity_name }" ยังไม่อยู่ใน facet นี้ เพิ่มชื่อนี้ที่นี่ก่อนแล้วจึงเพิ่มโน้ต
 
 journal.window.entities.response.ids.count.invalid = จำนวน ids ไม่ถูกต้อง: { $id_count }
 
@@ -1466,7 +1466,7 @@ journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
     *[other] ค้นหาเอนทิตี { $total } รายการ
 }
 
-journal.window.entities.section.heading.detach = ยกเลิกการเชื่อมโยง
+journal.window.entities.section.heading.detach = เว้นไว้จาก facet นี้
 
 journal.window.entities.section.heading.no.entities.yet = ยังไม่มีเอนทิตี
 
@@ -1514,7 +1514,7 @@ journal.window.entities.tooltip.add.to.facet = เพิ่มเข้า facet
 
 journal.window.entities.tooltip.cannot.hide.yourself = ซ่อนตัวคุณเองไม่ได้
 
-journal.window.entities.tooltip.entity.is.hidden.and.detached.from = เอนทิตีถูกซ่อนและยกเลิกการเชื่อมโยงกับ facet นี้แล้ว
+journal.window.entities.tooltip.entity.is.hidden.and.detached.from = ซ่อนอยู่ และเว้นไว้จาก facet นี้
 
 journal.window.entities.tooltip.entity.type = ชนิด: { $entity_type }
 
@@ -1626,9 +1626,9 @@ journal.window.entities.visible.text.couldn.t.load.that.page.of = โหลด�
 
 journal.window.entities.visible.text.description = คำอธิบาย
 
-journal.window.entities.visible.text.detach = ยกเลิกการเชื่อมโยง
+journal.window.entities.visible.text.detach = เว้นไว้
 
-journal.window.entities.visible.text.detached = ยกเลิกการเชื่อมโยงแล้ว
+journal.window.entities.visible.text.detached = เว้นไว้แล้ว
 
 journal.window.entities.visible.text.detected.entities = เอนทิตีที่ตรวจพบ
 
@@ -1754,11 +1754,11 @@ journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = โ�
 
 journal.window.entities.window.state.text.couldn.t.attach.entity = เชื่อมโยงเอนทิตีไม่ได้
 
-journal.window.entities.window.state.text.couldn.t.detach.entity = ยกเลิกการเชื่อมโยงเอนทิตีไม่ได้
+journal.window.entities.window.state.text.couldn.t.detach.entity = เว้นเอนทิตีนี้ไว้ไม่ได้
 
 journal.window.entities.window.state.text.couldn.t.hide.entity = ซ่อนเอนทิตีไม่ได้
 
-journal.window.entities.window.state.text.couldn.t.re.attach.entity = เชื่อมโยงเอนทิตีอีกครั้งไม่ได้
+journal.window.entities.window.state.text.couldn.t.re.attach.entity = เพิ่มเอนทิตีนี้กลับไม่ได้
 
 journal.window.entities.window.state.text.couldn.t.save.description = บันทึกคำอธิบายไม่ได้
 
@@ -1900,9 +1900,9 @@ journal.window.facets.activities.copy.untimed.heading = ไม่มีเวล
 
 journal.window.facets.activities.copy.updating = กำลังอัปเดต…
 
-journal.window.facets.activities.edit.scope.helper = ข้อความจะคงตามที่คุณเขียน มีผลกับกิจกรรมที่ทับซ้อนกันใน facet อื่น และจะอัปเดตคำบรรยายกิจกรรมเหล่านั้นกับสรุปรายวันของวันนั้น
+journal.window.facets.activities.edit.scope.helper = สิ่งที่คุณเขียนที่นี่จะคงตามที่คุณเขียน การบันทึกจะอัปเดตสรุปของวันนั้น "เรื่องที่คุณเล่าไว้" จะนำไปใช้กับกิจกรรมที่ทับซ้อนกันใน facet อื่นด้วย และจะอัปเดตคำบรรยายกิจกรรมเหล่านั้นให้ตรงกัน
 
-journal.window.facets.activities.edit.scope.helper.body = ข้อความจะคงตามที่คุณเขียน
+journal.window.facets.activities.edit.scope.helper.body = สิ่งที่คุณเขียนที่นี่จะคงตามที่คุณเขียน
 
 journal.window.facets.activities.empty.facet.day = วันนั้นไม่มีรายการใน { $facet_name }
 
@@ -3410,7 +3410,7 @@ journal.window.facets.experiences.sheet.place.help = ส่งเฉพาะช
 
 journal.window.facets.experiences.sheet.preview = สิ่งที่ { $name } จะเห็น
 
-journal.window.facets.experiences.sheet.preview.help = นี่คือสิ่งทั้งหมดที่จะส่งให้ { $name } แอปของผู้รับจะกำหนดวิธีแสดงผล
+journal.window.facets.experiences.sheet.preview.help = นี่คือสิ่งที่จะส่งให้ { $name } รวมถึงรายละเอียดในรายการข้อมูลด้านล่าง เช่น ชื่อเต็ม เวลาที่แน่ชัด และเขตเวลาของคุณ แอปของผู้รับจะกำหนดวิธีแสดงผล
 
 journal.window.facets.experiences.sheet.preview.none = สิ่งที่ผู้รับจะเห็น
 
@@ -4513,11 +4513,11 @@ journal.window.entities.detail.hero.clue.badge = เบาะแส facet
 
 journal.window.entities.detail.hero.hidden.title = ซ่อน { $entity_name } อยู่
 
-journal.window.entities.detail.hero.hidden.body = บันทึกและการตรวจพบใน facet ของรายการนี้จะไม่แสดงในการค้นหา และเอเจนต์ที่เชื่อมต่อจะเข้าถึงไม่ได้ การเลิกซ่อนจะนำกลับมา
+journal.window.entities.detail.hero.hidden.body = โน้ตที่บันทึกไว้และข้อมูลที่พบของชื่อนี้ใน facet จะไม่แสดงในการค้นหา และเอเจนต์ที่เชื่อมต่อจะเข้าถึงไม่ได้ การเลิกซ่อนจะนำกลับมา
 
 journal.window.entities.detail.hero.id.title = ชื่อนี้ดูเหมือน ID
 
-journal.window.entities.detail.hero.id.body = ยังไม่มีบันทึก ซ่อนไว้ หรือ
+journal.window.entities.detail.hero.id.body = ยังไม่มีโน้ตที่นี่ ซ่อนชื่อนี้ไว้ หรือ
 
 journal.window.entities.detail.hero.duplicate.title = อาจซ้ำกับ: { $other_name }
 
@@ -4856,3 +4856,33 @@ journal.window.map.count.photo = { $quantity ->
 journal.window.map.count.photo.over = { $quantity ->
    *[other] รูปภาพ { $count } รูปในช่วง { $duration }
 }
+
+journal.window.entities.connections.you.entries = { $entries_quantity ->
+        *[other] { $entries } รายการ · ล่าสุด { $day }
+    }
+
+journal.window.facets.curation.ambiguity.waiting = { $waiting_quantity ->
+        *[other] ชื่อเหล่านี้ใกล้เคียงที่สุด ยังมีอีก { $waiting } ชื่อในรอบถัดไป
+    }
+
+journal.window.facets.experiences.edit.save.changed = ประสบการณ์นี้เปลี่ยนแปลงขณะที่คุณกำลังแก้ไข จึงบันทึกการเปลี่ยนแปลงไม่ได้ ข้อความที่คุณเขียนยังอยู่ที่นี่ คัดลอกสิ่งที่ต้องการเก็บไว้ จากนั้นเลือก "ยกเลิก" แล้วเลือก "แก้ไข" อีกครั้ง
+
+journal.window.facets.experiences.review.headings = { $quantity ->
+        *[other] หัวข้อกิจกรรม { $count } รายการ
+    }
+
+journal.window.facets.experiences.review.summary = สรุปใหม่
+
+journal.window.facets.experiences.review.title = ชื่อเรื่องใหม่
+
+journal.window.facets.experiences.shared.state.review.sent = journal ของคุณเวอร์ชันก่อนหน้านี้อาจส่งบางส่วนของรายการนี้ให้ { $name } ไปแล้ว
+
+journal.window.facets.experiences.sheet.named.fix.photo = หากต้องการกันชื่อนี้ออกจากคำอธิบายรูปภาพ ให้เว้นรูปภาพนั้นไว้
+
+journal.window.facets.experiences.sheet.photo.text = รูปภาพแต่ละรูปจะส่งพร้อมคำอธิบายที่แสดงอยู่ข้าง ๆ หาก journal เปลี่ยนคำอธิบายภายหลัง รูปภาพจะส่งโดยไม่มีคำอธิบายนั้นจนกว่าคุณจะบันทึกที่นี่อีกครั้ง
+
+journal.window.facets.experiences.sheet.review.headings = หัวข้อของกิจกรรมจะส่งให้ { $name } เมื่อคุณบันทึก หากต้องการเปลี่ยนก่อน ให้แก้ไขชื่อกิจกรรม หากไม่ต้องการส่ง ให้เว้นกิจกรรมนั้นไว้
+
+journal.window.facets.experiences.sheet.review.words = ข้อความเหล่านี้จะส่งให้ { $name } เมื่อคุณบันทึก หากต้องการเปลี่ยนก่อน ให้แก้ไขประสบการณ์
+
+journal.window.facets.experiences.where.photo = คำอธิบายรูปภาพ

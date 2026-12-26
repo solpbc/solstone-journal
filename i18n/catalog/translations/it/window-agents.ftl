@@ -1545,7 +1545,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = tabella del
 
 journal.window.stats.accessible.name.selected.token.day = giorno dei token selezionato
 
-journal.window.stats.activities.accessible = grafico a barre del numero di attività negli ultimi 30 giorni
+journal.window.stats.activities.accessible = numero di attività per tipo negli ultimi 30 giorni con attività
 
 journal.window.stats.activities.empty = ancora nessun dato di attività
 
@@ -1659,7 +1659,7 @@ journal.window.stats.chart.other = altro
 
 journal.window.stats.empty.processing.link = { $heading_start }ancora nessuna statistica. { $heading_end }controlla lo stato dell'elaborazione in { $health_start }stato{ $health_end }.
 
-journal.window.stats.facets.accessible = grafico a barre della distribuzione per faccetta negli ultimi 30 giorni
+journal.window.stats.facets.accessible = numero di attività per faccetta negli ultimi 30 giorni con attività
 
 journal.window.stats.facets.empty = ancora nessun dato sulle faccette
 
@@ -1737,7 +1737,7 @@ journal.window.stats.section.heading.activities = attività
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = mappa di calore dell'attività (dall'inizio del tuo diario)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = ore di audio e di schermo nel tuo diario, al giorno
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = ore di audio e di schermo al giorno, contate entrambe se si sovrappongono
 
 journal.window.stats.section.heading.facets = faccette
 
@@ -1831,7 +1831,7 @@ journal.window.stats.visible.text.since.your.journal.began = dall'inizio del tuo
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = il grafico mostra il riepilogo giornaliero. i totali del giorno scelto includono i dati più recenti, quindi per un po' possono discostarsi dal grafico.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = gli ultimi 30 giorni, divisi in due modi: per faccetta sotto, poi per attività.
+journal.window.stats.visible.text.the.last.days.split.two.ways = numero di attività negli ultimi 30 giorni con attività, prima per faccetta, poi per tipo
 
 journal.window.talent.pulse.body.unavailable = non è stato possibile riepilogare la tua attività recente.
 

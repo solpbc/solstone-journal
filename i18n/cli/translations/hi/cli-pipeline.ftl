@@ -3924,3 +3924,12 @@ journal.cli.importer.whatsapp.skipped = चुनी हुई तारीख�
 journal.cli.importer.whatsapp.untimed = आपके जर्नल में पहले से मौजूद वे संदेश जिनका मूल भेजने का समय नहीं है: { $value }
 journal.cli.importer.whatsapp.who = इस चैट में आपका नाम कौन-सा है?
 journal.cli.importer.whatsapp.zone = इस फ़ाइल में समय क्षेत्र नहीं है। आपका जर्नल { $value } का इस्तेमाल करेगा।
+
+journal.cli.setup.after.logout.keeps.running = लॉग आउट करने के बाद भी आपका जर्नल चलता रहता है और इस कंप्यूटर के चालू होने पर शुरू हो जाता है। इसके लिए सेटअप ने आपके खाते पर lingering चालू किया है, ताकि solstone ऐप समेत आपकी बाकी बैकग्राउंड सेवाएँ भी चलती रहें। lingering बंद करने के लिए: { $command }
+
+journal.cli.setup.after.logout.stops = इस कंप्यूटर से लॉग आउट करने पर आपका जर्नल रुक जाता है, और रीस्टार्ट के बाद लॉग इन करने तक बंद रहता है। इसे चालू रखने के लिए: { $command }
+
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+        [one] { $count } आउटपुट फ़ाइल रखी गई जिसे यह रन फिर नहीं बनाता
+        *[other] { $count } आउटपुट फ़ाइलें रखी गईं जिन्हें यह रन फिर नहीं बनाता
+    }

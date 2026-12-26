@@ -3856,3 +3856,7 @@ journal.window.map.count.photo.over = { $quantity ->
 journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from.then.that = quaisquer outros segmentos desse período que permanecem na lixeira até as datas em que serão apagados
 
 journal.window.transcripts.attachment.sender = de { $sender }
+
+journal.window.transcripts.state.failed.final.audio.part = não foi possível transformar em palavras parte do áudio desta gravação. seu diário não vai tentar novamente.
+
+journal.window.transcripts.state.failed.final.screen.part = não foi possível descrever parte do que estava na tela nesta gravação. seu diário não vai tentar novamente.

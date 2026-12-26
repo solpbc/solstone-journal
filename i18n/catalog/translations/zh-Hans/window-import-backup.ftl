@@ -4875,3 +4875,13 @@ journal.window.import.import.delete.copy.waits.erase = 这项没有抹掉，因�
 journal.window.import.import.delete.copy.waits.move = 这项没有移走，因为另一次导入或删除仍在运行。完成后重试。
 
 journal.window.import.removal.date.added = 添加于 { $day }
+
+journal.window.import.import.delete.copy.originals.go.many = 这些导入所含各段在回收站里的原始媒体，也会随这些导入一并抹掉。
+
+journal.window.import.import.delete.copy.originals.go.one = 这次导入所含各段在回收站里的原始媒体，也会随这次导入一并抹掉。
+
+journal.window.import.import.delete.copy.originals.stay.many = 这些导入所含各段中已损坏的原始文件，会留在回收站里直到各自的抹掉日期。这些导入一旦抹掉，就无法再恢复这些原始文件。
+
+journal.window.import.import.delete.copy.originals.stay.one = 这次导入所含各段中已损坏的原始文件，会留在回收站里直到各自的抹掉日期。这次导入一旦抹掉，就无法再恢复这些原始文件。
+
+journal.window.import.import.delete.copy.shared.note = 这项导入已保留，因为你的 journal 里关于它 { $day } { $time } 那项条目的记录已损坏。该条目与另一次导入共享，可能是仅剩的副本。在记忆视图中删除该条目，然后重试。

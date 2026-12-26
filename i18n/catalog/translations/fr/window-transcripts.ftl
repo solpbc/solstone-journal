@@ -2196,7 +2196,7 @@ journal.window.notifications.week.failed.title = impossible de charger cette sem
 
 journal.window.notifications.week.loading = chargement de cette semaine depuis ton journal...
 
-journal.window.notifications.week.open = ouvrir dans aujourd’hui
+journal.window.notifications.week.open = ouvrir la page de la semaine
 
 journal.window.speakers.accessible.name.apply.assignment = appliquer l’attribution
 
@@ -5860,3 +5860,25 @@ journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from
 journal.window.transcripts.attachment.sender = de { $sender }
 
 journal.window.health.capture.audio.quiet = calme
+
+journal.window.speakers.heading.named.here = personnes nommées ici
+
+journal.window.speakers.line.picked = { $name }, pas encore enregistré
+
+journal.window.speakers.line.search.hint = saisis un nom pour trouver quelqu’un d’autre
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+        [one] { $count } autre correspondance. continue de saisir pour affiner.
+        [many] { $count } d’autres correspondances. continue de saisir pour affiner.
+        *[other] { $count } autres correspondances. continue de saisir pour affiner.
+    }
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+        [one] { $count } ligne
+        [many] { $count } de lignes
+        *[other] { $count } lignes
+    }
+
+journal.window.transcripts.state.failed.final.audio.part = une partie de l’audio de cet enregistrement n’a pas pu être transcrite. ton journal ne réessaiera pas.
+
+journal.window.transcripts.state.failed.final.screen.part = une partie de ce qui était à l’écran dans cet enregistrement n’a pas pu être décrite. ton journal ne réessaiera pas.

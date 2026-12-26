@@ -3923,3 +3923,12 @@ journal.cli.importer.whatsapp.skipped = మీరు ఎంచుకున్న
 journal.cli.importer.whatsapp.untimed = అసలు పంపిన సమయాలు లేకుండా మీ జర్నల్‌లో ఇప్పటికే ఉన్న సందేశాలు: { $value }
 journal.cli.importer.whatsapp.who = ఈ చాట్‌లో మీ పేరు ఏది?
 journal.cli.importer.whatsapp.zone = ఈ ఫైల్‌లో టైమ్‌జోన్ లేదు. మీ జర్నల్ { $value } టైమ్‌జోన్‌ను వాడుతుంది.
+
+journal.cli.setup.after.logout.keeps.running = మీరు లాగ్ అవుట్ చేసిన తర్వాత కూడా మీ జర్నల్ నడుస్తూనే ఉంటుంది, ఈ కంప్యూటర్ స్టార్ట్ అయినప్పుడు అది కూడా స్టార్ట్ అవుతుంది. దాని కోసం, సెటప్ మీ ఖాతాకు lingering సెట్టింగ్‌ను ఆన్ చేసింది, కాబట్టి solstone యాప్‌తో సహా మీ ఇతర బ్యాక్‌గ్రౌండ్ సర్వీస్‌లు కూడా నడుస్తూనే ఉంటాయి. lingering సెట్టింగ్‌ను ఆఫ్ చేయడానికి: { $command }
+
+journal.cli.setup.after.logout.stops = మీరు ఈ కంప్యూటర్ నుండి లాగ్ అవుట్ చేసినప్పుడు మీ జర్నల్ ఆగిపోతుంది, రీస్టార్ట్ తర్వాత మీరు లాగిన్ చేసే వరకు ఆఫ్‌లోనే ఉంటుంది. దాన్ని నడిపిస్తూ ఉంచడానికి: { $command }
+
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+        [one] ఈ రన్ మళ్ళీ రూపొందించని { $count } అవుట్‌పుట్ ఫైల్ ఉంచబడింది
+        *[other] ఈ రన్ మళ్ళీ రూపొందించని { $count } అవుట్‌పుట్ ఫైల్‌లు ఉంచబడ్డాయి
+    }

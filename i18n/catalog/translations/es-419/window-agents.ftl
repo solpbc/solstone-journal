@@ -2909,7 +2909,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = tabla de ac
 
 journal.window.stats.accessible.name.selected.token.day = día de tokens seleccionado
 
-journal.window.stats.activities.accessible = gráfico de barras con el número de actividades de los últimos 30 días
+journal.window.stats.activities.accessible = número de actividades por tipo de los últimos 30 días con actividades
 
 journal.window.stats.activities.empty = todavía no hay datos de actividad
 
@@ -2979,7 +2979,7 @@ journal.window.stats.chart.inspection.caption = día{ $slot1 }
 
 journal.window.stats.chart.inspection.label = día
 
-journal.window.stats.facets.accessible = gráfico de barras con la distribución por faceta de los últimos 30 días
+journal.window.stats.facets.accessible = número de actividades por faceta de los últimos 30 días con actividades
 
 journal.window.stats.facets.empty = todavía no hay datos de facetas
 
@@ -3029,7 +3029,7 @@ journal.window.stats.section.heading.activities = actividades
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = mapa de calor de actividad (desde que empezó tu diario)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = horas de audio y de pantalla en tu diario, por día
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = horas de audio y pantalla por día, contando ambas cuando coinciden
 
 journal.window.stats.section.heading.facets = facetas
 
@@ -3099,7 +3099,7 @@ journal.window.stats.visible.text.since.your.journal.began = desde que empezó t
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = el gráfico muestra el resumen diario. los totales del día seleccionado incluyen las entradas más recientes, así que pueden diferir brevemente del gráfico.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = los últimos 30 días, divididos de dos maneras: por faceta abajo, luego por actividad.
+journal.window.stats.visible.text.the.last.days.split.two.ways = número de actividades de los últimos 30 días con actividades, primero por faceta y luego por tipo
 
 journal.window.describe.notification.blocked.chatgpt.not.eligible = esta cuenta de ChatGPT no se puede usar para el razonamiento. elige otro proveedor en la página de razonamiento
 

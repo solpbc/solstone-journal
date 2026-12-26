@@ -12,13 +12,13 @@ journal.window.entities.accessible.name.search.entity.cards = chercher des fiche
 
 journal.window.entities.accessible.name.sort.entities = trier les entités
 
-journal.window.entities.button.detail.reattach = associer à nouveau
+journal.window.entities.button.detail.reattach = ajouter à nouveau
 
 journal.window.entities.button.label.attach.to.facet = associer à une facette
 
 journal.window.entities.button.label.cancel = annuler
 
-journal.window.entities.button.label.detach = dissocier
+journal.window.entities.button.label.detach = exclure
 
 journal.window.entities.button.label.hide = masquer
 
@@ -59,9 +59,9 @@ journal.window.entities.connections.row.attendance = { $total_quantity ->
     }
 
 journal.window.entities.connections.row.direct = { $total_quantity ->
-        [one] { $total } moment · { $day }
-        [many] { $total } de moments · { $day }
-       *[other] { $total } moments · { $day }
+        [one] { $total } entrée · { $day }
+        [many] { $total } d’entrées · { $day }
+        *[other] { $total } entrées · { $day }
     }
 
 journal.window.entities.connections.summary = { $direct_quantity ->
@@ -124,9 +124,9 @@ journal.window.entities.copy.conn.empty = aucun lien pour l’instant. un lien a
 
 journal.window.entities.copy.conn.events.only = évènements uniquement
 
-journal.window.entities.copy.conn.evidence.caption = moments à l’origine de ce lien : éléments de preuve, pas une conclusion
+journal.window.entities.copy.conn.evidence.caption = entrées à l’origine de ce lien : éléments de preuve, pas une conclusion
 
-journal.window.entities.copy.conn.evidence.failed = impossible de charger ces moments. réessaie.
+journal.window.entities.copy.conn.evidence.failed = impossible de charger ces entrées. réessaie.
 
 journal.window.entities.copy.conn.evidence.more = { $slot1 } sur { $slot2 } à l’écran. voir plus
 
@@ -216,7 +216,7 @@ journal.window.entities.copy.conn.with.you.eyebrow = avec toi
 
 journal.window.entities.copy.conn.with.you.failed = impossible de vérifier ton historique avec cette entité pour l’instant.
 
-journal.window.entities.copy.conn.with.you.toggle = les moments à l’origine de ce lien ›
+journal.window.entities.copy.conn.with.you.toggle = voir les entrées ›
 
 journal.window.entities.copy.detach.confirm = dissocier { $slot1 } de { $slot2 } ? l’entité reste dans ton journal. tu peux l’associer à nouveau à tout moment.
 
@@ -224,7 +224,7 @@ journal.window.entities.copy.detach.done = dissociation de { $slot1 } terminée.
 
 journal.window.entities.copy.detach.find.action = retrouver dans ton journal →
 
-journal.window.entities.copy.detach.reattach.action = associer à nouveau →
+journal.window.entities.copy.detach.reattach.action = ajouter à nouveau →
 
 journal.window.entities.copy.detected.all.hidden = tout ce qui a été détecté ici récemment est masqué.
 
@@ -240,7 +240,7 @@ journal.window.entities.copy.detected.hidden.heading = masqués dans { $slot1 }
 
 journal.window.entities.copy.detected.hidden.last = dernière détection le { $slot1 }
 
-journal.window.entities.copy.detected.hidden.lede = un nom masqué reste dans ton journal et les nouvelles détections ne le réaffichent pas. ses détections ici sont exclues de la recherche, les agents connectés n’y ont pas accès et ton journal ne l’ajoutera pas à cette facette.
+journal.window.entities.copy.detected.hidden.lede = un nom masqué reste dans ton journal et reste masqué chaque fois qu’il réapparaît. les détections de ce nom ici sont exclues de la recherche, les agents connectés n’y ont pas accès et ton journal n’ajoutera pas ce nom à cette facette.
 
 journal.window.entities.copy.detected.hidden.show = afficher les entités masquées
 
@@ -250,11 +250,11 @@ journal.window.entities.copy.detected.hide.action = masquer { $slot1 } dans { $s
 
 journal.window.entities.copy.detected.hide.done = nom masqué dans { $slot2 } : { $slot1 }.
 
-journal.window.entities.copy.detected.hide.done.detail = les nouvelles détections ne réaffichent pas ce nom.
+journal.window.entities.copy.detected.hide.done.detail = ce nom reste masqué, chaque fois qu’il réapparaît.
 
 journal.window.entities.copy.detected.hide.failed = impossible de masquer { $slot1 }. rien n’a changé.
 
-journal.window.entities.copy.detected.hide.no.search = la recherche et les agents connectés peuvent encore trouver ses détections ici.
+journal.window.entities.copy.detected.hide.no.search = la recherche et les agents connectés peuvent encore trouver les détections de ce nom dans cette facette.
 
 journal.window.entities.copy.detected.hide.try.again = réessayer
 
@@ -372,7 +372,7 @@ journal.window.entities.copy.grid.unit.one = note
 
 journal.window.entities.copy.grid.unit.other = notes
 
-journal.window.entities.copy.hide.pane.help = passe dans les entités masquées. tu peux la réafficher. ses notes, et ses détections dans ses facettes, sortent de la recherche et les agents connectés n’y ont plus accès.
+journal.window.entities.copy.hide.pane.help = cela déplace cette entité dans les entités masquées, où tu peux l’afficher à nouveau. les notes enregistrées, et les détections de ce nom dans les facettes, quittent la recherche et les agents connectés n’y ont plus accès.
 
 journal.window.entities.copy.obs.disclosure = moments les plus récents à l’écran : { $slot1 } sur { $slot2 } moments
 
@@ -522,7 +522,7 @@ journal.window.entities.curation.facets.subtitle = les facettes de ton journal q
 
 journal.window.entities.curation.lifecycle.delete.button = supprimer
 
-journal.window.entities.curation.lifecycle.delete.desc = cela déplace { $entity_name } et ses notes dans la corbeille. tu peux les récupérer jusqu’à leur effacement. si { $entity_name } réapparaît un autre jour, ton journal peut détecter l’entité à nouveau. masque-la plutôt pour la garder hors de ton journal.
+journal.window.entities.curation.lifecycle.delete.desc = cela déplace { $entity_name } et ses éventuelles notes enregistrées dans la corbeille, où tu peux les récupérer jusqu’à leur effacement. si ce nom réapparaît un autre jour, ton journal peut détecter l’entité à nouveau. pour éviter cela, masque-la plutôt.
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = masquer à la place
 
@@ -530,11 +530,11 @@ journal.window.entities.curation.lifecycle.delete.title = déplacer vers la corb
 
 journal.window.entities.curation.lifecycle.heading = masquer ou supprimer
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } figure parmi les entités masquées. ses notes et ses détections dans ses facettes restent exclues de la recherche et des indices et inaccessibles aux agents connectés jusqu’à ce que tu l’affiches à nouveau.
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } est dans les entités masquées. les notes enregistrées sur { $entity_name } et les détections de ce nom dans les facettes restent exclues de la recherche et des indices et inaccessibles aux agents connectés jusqu’à ce que tu affiches à nouveau { $entity_name }.
 
 journal.window.entities.curation.lifecycle.hide.button = masquer
 
-journal.window.entities.curation.lifecycle.hide.desc = cela retire { $entity_name } de toutes les facettes et de tous les indices. ses notes et ses détections dans ses facettes sortent de la recherche et deviennent inaccessibles aux agents connectés. ton journal ne rétablira pas l’entité et ne la fera pas réapparaître dans ces facettes. tu peux l’afficher à nouveau à tout moment dans les entités masquées.
+journal.window.entities.curation.lifecycle.hide.desc = cela retire { $entity_name } de toutes les facettes et de tous les indices. les notes enregistrées sur { $entity_name }, et les détections de ce nom dans les facettes, sortent de la recherche et deviennent inaccessibles aux agents connectés. ton journal ne rétablira pas ce nom et ne le fera pas réapparaître dans ces facettes. tu peux afficher à nouveau { $entity_name } à tout moment dans les entités masquées.
 
 journal.window.entities.curation.lifecycle.hide.title = masquer dans ton journal
 
@@ -586,7 +586,7 @@ journal.window.entities.curation.notes.menu.label = actions sur la note
 
 journal.window.entities.curation.notes.menu.move = déplacer vers…
 
-journal.window.entities.curation.notes.move.effect = cela déplace cette note dans { $to_facet }. si { $entity_name } ne figure pas encore dans { $to_facet }, l’entité y sera ajoutée.
+journal.window.entities.curation.notes.move.effect = cela déplace cette note dans { $to_facet }. si { $entity_name } ne figure pas encore dans { $to_facet }, ce nom y est ajouté aussi.
 
 journal.window.entities.curation.notes.move.heading = déplacer cette note vers
 
@@ -600,7 +600,7 @@ journal.window.entities.delete.couldn.t.erase.that = impossible d’effacer cett
 
 journal.window.entities.delete.couldn.t.recover.that = impossible de récupérer cette entité
 
-journal.window.entities.delete.detail.action.help = { $action_start }supprimer{ $action_end } { $description_start }place l’entité dans la corbeille, où tu peux la récupérer jusqu’à son effacement.{ $description_end }
+journal.window.entities.delete.detail.action.help = { $action_start }supprimer{ $action_end } { $description_start }place cette entité dans la corbeille, où tu peux la récupérer jusqu’à son effacement.{ $description_end }
 
 journal.window.entities.delete.erased.from.your.journal = { $total_quantity ->
         [one] { $total } entité effacée de ton journal
@@ -627,9 +627,9 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     }
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
-        [one] sa place et ses notes dans { $facets } facette
-        [many] sa place et ses notes dans { $facets } de facettes
-       *[other] sa place et ses notes dans { $facets } facettes
+        [one] la place et les notes dans { $facets } facette
+        [many] la place et les notes dans { $facets } de facettes
+        *[other] la place et les notes dans { $facets } facettes
     }
 
 journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gone_quantity ->
@@ -639,9 +639,9 @@ journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gon
     }
 
 journal.window.entities.delete.items.find.after.failed.erase = { $remaining_quantity ->
-        [one] cherche-la ci-dessous ou dans la corbeille.
+        [one] cherche ci-dessous ou dans la corbeille.
         [many] cherche-les ci-dessous ou dans la corbeille.
-       *[other] cherche-les ci-dessous ou dans la corbeille.
+        *[other] cherche-les ci-dessous ou dans la corbeille.
     }
 
 journal.window.entities.delete.many.delete.entities = { $total_quantity ->
@@ -707,9 +707,9 @@ journal.window.entities.delete.other.items.gone = { $other_quantity ->
     }
 
 journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity ->
-        [one] l’autre entité n’a pas été effacée. cherche-la ci-dessous ou dans la corbeille.
+        [one] l’autre entité n’a pas été effacée. cherche ci-dessous ou dans la corbeille.
         [many] les autres entités n’ont pas été effacées. cherche-les ci-dessous ou dans la corbeille.
-       *[other] les autres entités n’ont pas été effacées. cherche-les ci-dessous ou dans la corbeille.
+        *[other] les autres entités n’ont pas été effacées. cherche-les ci-dessous ou dans la corbeille.
     }
 
 journal.window.entities.delete.partial.items.not.recovered = { $remaining_quantity ->
@@ -808,7 +808,7 @@ journal.window.entities.detected.unhide.failed = impossible d’afficher à nouv
 
 journal.window.entities.edit.type.leave.person.warning = si tu passes à un autre type que "personne", la correspondance automatique des personnes qui parlent et celle des visages pour les photos de profil se désactivent pour cette entrée. les échantillons enregistrés restent dans ton journal si tu reviens au type "personne".
 
-journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = si ton journal la retrouve plus tard, il l’ajoute comme nouvelle entité.
+journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = si ton journal retrouve ce nom plus tard, il l’ajoute comme nouvelle entité.
 
 journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = si ton journal en retrouve plus tard, il les ajoute comme nouvelles entités.
 
@@ -816,9 +816,9 @@ journal.window.entities.entity.delete.copy.back.back = retour
 
 journal.window.entities.entity.delete.copy.busy.something.else.is.changing.it.right = une autre modification est en cours. réessaie dans une minute.
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = une autre modification est en cours. l’entité n’a pas été déplacée. réessaie dans une minute.
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right = une autre modification est en cours. cette entité n’a pas été déplacée. réessaie dans une minute.
 
-journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = une autre modification est en cours. l’entité n’a pas été effacée. réessaie dans une minute.
+journal.window.entities.entity.delete.copy.busy.something.else.is.changing.this.right.variant2 = une autre modification est en cours. cette entité n’a pas été effacée. réessaie dans une minute.
 
 journal.window.entities.entity.delete.copy.button.delete = supprimer
 
@@ -826,17 +826,17 @@ journal.window.entities.entity.delete.copy.cancel.cancel = annuler
 
 journal.window.entities.entity.delete.copy.delete.delete = supprimer
 
-journal.window.entities.entity.delete.copy.details.its.details.and.version.history = ses détails et son historique des versions
+journal.window.entities.entity.delete.copy.details.its.details.and.version.history = les détails et l’historique des versions
 
 journal.window.entities.entity.delete.copy.done.done = terminé
 
 journal.window.entities.entity.delete.copy.erase.now.erase.now = effacer maintenant
 
-journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = sa place et ses notes dans 1 facette
+journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = la place et les notes dans 1 facette
 
-journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = sa place et ses notes dans chacune de ses facettes
+journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = la place et les notes dans chaque facette
 
-journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = l’entité n’est plus dans ton journal.
+journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = cette entité n’est plus dans ton journal.
 
 journal.window.entities.entity.delete.copy.last.facet.your.journal.needs.at.least.one = ton journal a besoin d’au moins une facette qui n’est pas en pause.
 
@@ -852,15 +852,15 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = l’entité n’a pas été déplacée. réessaie.
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = cette action efface les détails et l’historique des versions de chaque entité, sa place et ses notes dans chaque facette, et ce que ton journal garde de sa voix, s’il y en a.
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = cette action efface les détails et l’historique des versions de chaque entité, sa place et ses notes dans chaque facette, et ce que ton journal garde de leurs voix, s’il y en a.
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = cette action déplace les détails et l’historique des versions de chaque entité, sa place et ses notes dans chaque facette, et ce que ton journal garde de sa voix, s’il y en a.
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = cette action déplace les détails et l’historique des versions de chaque entité, sa place et ses notes dans chaque facette, et ce que ton journal garde de leurs voix, s’il y en a.
 
-journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = c’est toi, donc la suppression est impossible.
+journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = c’est toi, et ta propre entité ne peut pas être supprimée.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = l’entité quitte ton journal maintenant et ne peut pas être récupérée.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = cette entité quitte ton journal maintenant et ne peut pas être récupérée.
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = l’entité quitte ton journal et reste dans la corbeille jusqu’à son effacement. tu peux la récupérer jusque-là.
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = cette entité quitte ton journal maintenant et attend dans la corbeille d’être effacée. jusque-là, tu peux récupérer cette entité.
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = les entités quittent ton journal maintenant et ne peuvent pas être récupérées.
 
@@ -886,13 +886,13 @@ journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = les transcriptions, résumés et activités ailleurs dans ton journal restent en place et peuvent encore les mentionner.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = les transcriptions, résumés et activités ailleurs dans ton journal ne sont pas effacés et peuvent encore la mentionner.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = les transcriptions, résumés et activités ailleurs dans ton journal ne sont pas effacés et peuvent encore mentionner ce nom.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = les transcriptions, résumés et activités ailleurs dans ton journal restent en place et peuvent encore la mentionner.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = les transcriptions, résumés et activités ailleurs dans ton journal restent en place et peuvent encore mentionner ce nom.
 
-journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = ce que ton journal garde de sa voix, s’il y en a
+journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = voix enregistrée, s’il y en a
 
-journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = ce que ton journal garde de sa voix
+journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = voix enregistrée
 
 journal.window.entities.faces.chosen.alt = photo de profil de { $entity_name }
 
@@ -932,34 +932,34 @@ journal.window.entities.faces.unconfirmed.alt = un visage vu dans une réunion q
 
 journal.window.entities.faces.unconfirmed.alt.photos = photo de profil issue d’une réunion ou d’une photo, pouvant montrer { $entity_name }, sans confirmation
 
-journal.window.entities.facet.detach.confirm = dissocier { $entity_name } de { $facet_name } ? l’entité reste dans ton journal et tu peux l’y associer à nouveau à tout moment.
+journal.window.entities.facet.detach.confirm = exclure { $entity_name } de { $facet_name } ? rien ne quitte ton journal, et tu peux ajouter { $entity_name } à nouveau à tout moment.
 
 journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-        [one] dissocier { $total } entité de { $facet_name } ? elle reste dans ton journal et tu peux l’y associer à nouveau à tout moment.
-        [many] dissocier { $total } d’entités de { $facet_name } ? elles restent dans ton journal et tu peux les y associer à nouveau à tout moment.
-       *[other] dissocier { $total } entités de { $facet_name } ? elles restent dans ton journal et tu peux les y associer à nouveau à tout moment.
+        [one] exclure { $total } entité de { $facet_name } ? rien ne quitte ton journal, et tu peux ajouter ce nom à nouveau à tout moment.
+        [many] exclure { $total } d’entités de { $facet_name } ? rien ne quitte ton journal, et tu peux les ajouter à nouveau à tout moment.
+        *[other] exclure { $total } entités de { $facet_name } ? rien ne quitte ton journal, et tu peux les ajouter à nouveau à tout moment.
     }
 
-journal.window.entities.facet.detach.done = dissociation de { $facet_name } terminée. { $entity_name } est toujours dans ton journal.
+journal.window.entities.facet.detach.done = exclue de { $facet_name }. { $entity_name } est toujours dans ton journal.
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
-        [one] { $total } entité dissociée de { $facet_name }. elle est toujours dans ton journal.
-        [many] { $total } d’entités dissociées de { $facet_name }. elles sont toujours dans ton journal.
-       *[other] { $total } entités dissociées de { $facet_name }. elles sont toujours dans ton journal.
+        [one] { $total } entité exclue de { $facet_name }. rien n’a quitté ton journal.
+        [many] { $total } d’entités exclues de { $facet_name }. rien n’a quitté ton journal.
+        *[other] { $total } entités exclues de { $facet_name }. rien n’a quitté ton journal.
     }
 
-journal.window.entities.facet.detach.set.none = impossible de dissocier quoi que ce soit de { $facet_name }.
+journal.window.entities.facet.detach.set.none = impossible d’exclure aucune d’elles de { $facet_name }.
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-        [one] { $done } entité dissociée de { $facet_name } sur { $total }.
-        [many] { $done } sur { $total } d’entités dissociées de { $facet_name }.
-       *[other] { $done } sur { $total } entités dissociées de { $facet_name }.
+        [one] { $done } entité exclue de { $facet_name } sur { $total }.
+        [many] { $done } sur { $total } d’entités exclues de { $facet_name }.
+        *[other] { $done } sur { $total } entités exclues de { $facet_name }.
     }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
-        [one] impossible de dissocier { $remaining } entité. elle reste sélectionnée pour que tu puisses réessayer.
-        [many] impossible de dissocier { $remaining } d’entités. elles restent sélectionnées pour que tu puisses réessayer.
-       *[other] impossible de dissocier { $remaining } entités. elles restent sélectionnées pour que tu puisses réessayer.
+        [one] { $remaining } entité n’a pas changé et reste sélectionnée pour que tu puisses réessayer.
+        [many] { $remaining } d’entités n’ont pas changé et restent sélectionnées pour que tu puisses réessayer.
+        *[other] { $remaining } entités n’ont pas changé et restent sélectionnées pour que tu puisses réessayer.
     }
 
 journal.window.entities.facet.empty.heading = rien dans { $facet_name } pour l’instant.
@@ -1014,7 +1014,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
        *[other] { $existing } entités étaient déjà masquées ou absentes.
     }
 
-journal.window.entities.hide.detail.action.help = { $action_start }masquer{ $action_end } { $description_start }déplace l’entité dans les entités masquées, où tu peux l’afficher à nouveau. ses notes et ses détections dans ses facettes quittent la recherche, et les agents connectés ne peuvent plus y accéder.{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }masquer{ $action_end } { $description_start }déplace cette entité dans les entités masquées, où tu peux l’afficher à nouveau. les notes enregistrées et les détections de ce nom dans les facettes quittent la recherche, et les agents connectés ne peuvent plus y accéder.{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
         [one] { $hidden } entité masquée.
@@ -1109,9 +1109,9 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
     }
 
 journal.window.entities.hide.undo.help = { $hidden_quantity ->
-        [one] annule pour la rétablir, avec ses facettes. tu peux aussi la retrouver à tout moment dans les entités masquées.
+        [one] annuler défait cette action, facettes comprises. tu peux aussi afficher cette entité à nouveau à tout moment, dans les entités masquées.
         [many] annule pour les rétablir, avec leurs facettes. tu peux aussi les retrouver à tout moment dans les entités masquées.
-       *[other] annule pour les rétablir, avec leurs facettes. tu peux aussi les retrouver à tout moment dans les entités masquées.
+        *[other] annule pour les rétablir, avec leurs facettes. tu peux aussi les retrouver à tout moment dans les entités masquées.
     }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
@@ -1163,9 +1163,9 @@ journal.window.entities.hide.undo.progress = { $restored_quantity ->
     }
 
 journal.window.entities.hide.undo.records.missing.one.entity = { $records_quantity ->
-        [one] elle a peut-être été rétablie sans toutes ses facettes : { $records } élément de ton journal est illisible ({ $paths }).
-        [many] elle a peut-être été rétablie sans toutes ses facettes : { $records } d’éléments de ton journal sont illisibles ({ $paths }).
-       *[other] elle a peut-être été rétablie sans toutes ses facettes : { $records } éléments de ton journal sont illisibles ({ $paths }).
+        [one] certaines facettes n’ont peut-être pas été rétablies : { $records } élément de ton journal est illisible ({ $paths }).
+        [many] certaines facettes n’ont peut-être pas été rétablies : { $records } d’éléments de ton journal sont illisibles ({ $paths }).
+        *[other] certaines facettes n’ont peut-être pas été rétablies : { $records } éléments de ton journal sont illisibles ({ $paths }).
     }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
@@ -1396,15 +1396,15 @@ journal.window.entities.merge.unmerged.pair.count = { $pairs_quantity ->
        *[other] { $pairs } autres paires quittent la liste sans fusion : chacune contient une entité fusionnée ci-dessus.
     }
 
-journal.window.entities.message.it.may.already.be.back.in = l’entité est peut-être de retour dans ton journal. recharge pour vérifier.
+journal.window.entities.message.it.may.already.be.back.in = cette entité est peut-être déjà de retour dans ton journal. recharge pour vérifier.
 
-journal.window.entities.message.it.may.already.be.erased.reload = l’entité est peut-être déjà effacée. recharge pour vérifier.
+journal.window.entities.message.it.may.already.be.erased.reload = cette entité est peut-être déjà effacée. recharge pour vérifier.
 
-journal.window.entities.message.it.may.already.be.in.the = l’entité est peut-être déjà dans la corbeille. recharge pour vérifier.
+journal.window.entities.message.it.may.already.be.in.the = cette entité est peut-être déjà dans la corbeille. recharge pour vérifier.
 
 journal.window.entities.message.it.s.back.in.your.journal = l’entité est de retour dans ton journal.
 
-journal.window.entities.message.it.s.in.the.trash.you = l’entité est dans la corbeille. tu peux réessayer depuis la corbeille.
+journal.window.entities.message.it.s.in.the.trash.you = cette entité est dans la corbeille. tu peux réessayer depuis la corbeille.
 
 journal.window.entities.message.it.s.still.in.the.trash = l’entité est toujours dans la corbeille. tu peux réessayer depuis la corbeille.
 
@@ -1472,7 +1472,7 @@ journal.window.entities.observation.grid.count = { $quantity ->
 
 journal.window.entities.observation.latest.day = jour le plus récent : { $day }
 
-journal.window.entities.observation.none.with.entity = rien avec { $entity_name } pour l’instant.
+journal.window.entities.observation.none.with.entity = aucune note sur { $entity_name } ici pour l’instant.
 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
@@ -1520,7 +1520,7 @@ journal.window.entities.response.delete.refusal.bad.request = impossible de lire
 
 journal.window.entities.response.delete.refusal.busy = ton journal est occupé. réessaie dans un instant
 
-journal.window.entities.response.delete.refusal.failed = ton journal n’a pas pu placer l’entité dans la corbeille
+journal.window.entities.response.delete.refusal.failed = ton journal n’a pas pu placer cette entité dans la corbeille
 
 journal.window.entities.response.delete.refusal.gone = cette entité ne figure pas dans ton journal
 
@@ -1594,7 +1594,7 @@ journal.window.entities.response.detail.entity.data.directory.not.found.in.sourc
 
 journal.window.entities.response.detail.entity.description.update.failed = impossible de mettre à jour la description de l’entité
 
-journal.window.entities.response.detail.entity.detach.failed = impossible de dissocier l’entité
+journal.window.entities.response.detail.entity.detach.failed = impossible d’exclure cette entité
 
 journal.window.entities.response.detail.entity.hidden = entité masquée
 
@@ -1772,7 +1772,7 @@ journal.window.entities.response.entity.type.invalid.query = Type d’entité in
 
 journal.window.entities.response.entity.type.invalid.write = Type d’entité invalide "{ $entity_type }"
 
-journal.window.entities.response.facet.entity.missing = "{ $entity_name }" ne figure pas dans cette facette. ajoute d’abord l’entité ici, puis ajoute des notes à son sujet.
+journal.window.entities.response.facet.entity.missing = "{ $entity_name }" ne figure pas dans cette facette. ajoute d’abord ce nom ici, puis ajoute des notes.
 
 journal.window.entities.response.ids.count.invalid = nombre d’identifiants invalide : { $id_count }
 
@@ -1844,7 +1844,7 @@ journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
        *[other] chercher parmi { $total } entités
     }
 
-journal.window.entities.section.heading.detach = dissocier
+journal.window.entities.section.heading.detach = exclure de cette facette
 
 journal.window.entities.section.heading.no.entities.yet = aucune entité pour l’instant
 
@@ -1896,7 +1896,7 @@ journal.window.entities.tooltip.add.to.facet = Associer à une facette
 
 journal.window.entities.tooltip.cannot.hide.yourself = tu ne peux pas masquer ta propre entité
 
-journal.window.entities.tooltip.entity.is.hidden.and.detached.from = l’entité est masquée et dissociée de cette facette
+journal.window.entities.tooltip.entity.is.hidden.and.detached.from = masquée, et exclue de cette facette
 
 journal.window.entities.tooltip.entity.type = type : { $entity_type }
 
@@ -2076,9 +2076,9 @@ journal.window.entities.visible.text.couldn.t.load.that.page.of = impossible de 
 
 journal.window.entities.visible.text.description = description
 
-journal.window.entities.visible.text.detach = dissocier
+journal.window.entities.visible.text.detach = exclure
 
-journal.window.entities.visible.text.detached = dissociée
+journal.window.entities.visible.text.detached = exclue
 
 journal.window.entities.visible.text.detected.entities = entités détectées
 
@@ -2206,11 +2206,11 @@ journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = impo
 
 journal.window.entities.window.state.text.couldn.t.attach.entity = impossible d’associer l’entité
 
-journal.window.entities.window.state.text.couldn.t.detach.entity = impossible de dissocier l’entité
+journal.window.entities.window.state.text.couldn.t.detach.entity = impossible d’exclure cette entité
 
 journal.window.entities.window.state.text.couldn.t.hide.entity = impossible de masquer l’entité
 
-journal.window.entities.window.state.text.couldn.t.re.attach.entity = impossible d’associer à nouveau l’entité
+journal.window.entities.window.state.text.couldn.t.re.attach.entity = impossible d’ajouter cette entité à nouveau
 
 journal.window.entities.window.state.text.couldn.t.save.description = impossible d’enregistrer la description
 
@@ -2352,9 +2352,9 @@ journal.window.facets.activities.copy.untimed.heading = sans heure
 
 journal.window.facets.activities.copy.updating = mise à jour en cours…
 
-journal.window.facets.activities.edit.scope.helper = ton texte reste tel que tu l’as écrit, s’applique aux activités qui se chevauchent dans d’autres facettes et met à jour leur description et le résumé de cette journée.
+journal.window.facets.activities.edit.scope.helper = ce que tu écris ici reste tel que tu l’as écrit. enregistrer met à jour le résumé de cette journée. "ton récit" s’applique aussi aux activités qui se chevauchent dans d’autres facettes, et leurs synthèses sont mises à jour en conséquence.
 
-journal.window.facets.activities.edit.scope.helper.body = ton texte reste tel que tu l’as écrit.
+journal.window.facets.activities.edit.scope.helper.body = ce que tu écris ici reste tel que tu l’as écrit.
 
 journal.window.facets.activities.empty.facet.day = rien dans { $facet_name } ce jour-là
 
@@ -4000,7 +4000,7 @@ journal.window.facets.experiences.sheet.place.help = seul le nom du lieu est par
 
 journal.window.facets.experiences.sheet.preview = ce que verra { $name }
 
-journal.window.facets.experiences.sheet.preview.help = voici tout ce que reçoit { $name }. l’affichage dépend de son app.
+journal.window.facets.experiences.sheet.preview.help = voici ce que reçoit { $name }, en plus des détails présents dans l’élément ci-dessous, comme les noms complets, les heures exactes et ton fuseau horaire. l’affichage dépend de son app.
 
 journal.window.facets.experiences.sheet.preview.none = ce que les destinataires verront
 
@@ -5235,11 +5235,11 @@ journal.window.entities.detail.hero.clue.badge = indice de facette
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } est masqué
 
-journal.window.entities.detail.hero.hidden.body = ses notes et ses détections dans ses facettes restent hors de la recherche, et les agents connectés n’y ont pas accès. le réafficher les remet en place.
+journal.window.entities.detail.hero.hidden.body = les notes enregistrées, et les détections de ce nom dans les facettes, restent hors de la recherche, et les agents connectés n’y ont pas accès. afficher l’entité à nouveau les remet en place.
 
 journal.window.entities.detail.hero.id.title = ce nom ressemble à un identifiant
 
-journal.window.entities.detail.hero.id.body = il n’a pas encore de notes. masque-le, ou
+journal.window.entities.detail.hero.id.body = il n’y a pas encore de notes ici. masque ce nom, ou
 
 journal.window.entities.detail.hero.duplicate.title = doublon possible : { $other_name }
 
@@ -5648,3 +5648,39 @@ journal.window.map.count.photo.over = { $quantity ->
     [many] { $count } de photos sur { $duration }
    *[other] { $count } photos sur { $duration }
 }
+
+journal.window.entities.connections.you.entries = { $entries_quantity ->
+        [one] { $entries } entrée · date la plus récente : { $day }
+        [many] { $entries } d’entrées · date la plus récente : { $day }
+        *[other] { $entries } entrées · date la plus récente : { $day }
+    }
+
+journal.window.facets.curation.ambiguity.waiting = { $waiting_quantity ->
+        [one] ces noms sont les correspondances les plus proches. { $waiting } autre nom suit.
+        [many] ces noms sont les correspondances les plus proches. { $waiting } d’autres noms suivent.
+        *[other] ces noms sont les correspondances les plus proches. { $waiting } autres noms suivent.
+    }
+
+journal.window.facets.experiences.edit.save.changed = cette expérience a changé pendant que tu la modifiais ; tes modifications n’ont pas été enregistrées. ce que tu as écrit est toujours là. copie tout ce que tu veux garder, puis annule et modifie à nouveau.
+
+journal.window.facets.experiences.review.headings = { $quantity ->
+        [one] { $count } titre d’activité
+        [many] { $count } de titres d’activité
+        *[other] { $count } titres d’activité
+    }
+
+journal.window.facets.experiences.review.summary = un nouveau résumé
+
+journal.window.facets.experiences.review.title = un nouveau titre
+
+journal.window.facets.experiences.shared.state.review.sent = une version antérieure de ton journal a peut-être déjà envoyé une partie de ces éléments à { $name }.
+
+journal.window.facets.experiences.sheet.named.fix.photo = pour que le nom n’apparaisse pas dans la description d’une photo, exclus cette photo.
+
+journal.window.facets.experiences.sheet.photo.text = chaque photo est partagée avec la description affichée à côté. si ton journal modifie une description plus tard, la photo est partagée sans cette description jusqu’à ce que tu enregistres ici à nouveau.
+
+journal.window.facets.experiences.sheet.review.headings = le titre d’une activité est envoyé à { $name } quand tu enregistres. pour le changer d’abord, modifie le titre de l’activité. pour ne pas l’envoyer, exclus l’activité.
+
+journal.window.facets.experiences.sheet.review.words = ce texte est envoyé à { $name } quand tu enregistres. pour le changer d’abord, modifie l’expérience.
+
+journal.window.facets.experiences.where.photo = la description d’une photo

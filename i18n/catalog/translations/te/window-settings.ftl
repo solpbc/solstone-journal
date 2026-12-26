@@ -956,7 +956,7 @@ journal.window.settings.clues.banner.kept.out.one = { $entity_name }ను { $fa
 
 journal.window.settings.clues.banner.moved.many = { $count } పేర్లను { $to_facet }కు తరలించి { $from_facet } నుంచి మినహాయించాం.
 
-journal.window.settings.clues.banner.moved.one = { $entity_name }ను { $to_facet }కు తరలించి { $from_facet } నుంచి మినహాయించాం.
+journal.window.settings.clues.banner.moved.one = { $entity_name } పేరును { $to_facet } ఫాసెట్‌కు తరలించి, ఆ పేరును { $from_facet } ఫాసెట్ నుండి మినహాయించాం.
 
 journal.window.settings.clues.banner.moved.up =
     { $quantity ->
@@ -1014,12 +1014,11 @@ journal.window.settings.clues.keepout.body.many.notes =
        *[other] ఆ పేర్లు మీ జర్నల్‌లోనే ఉంటాయి. మీ జర్నల్ వాటిని తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. వాటికి { $facet_name }లో ఉన్న { $notes } నోట్‌లు { $facet_name }లో గానీ దాని ఆధారాల్లో గానీ కనిపించవు. తర్వాత మీరు పేర్లను మళ్ళీ చేర్చితే ఆ నోట్‌లు సేవ్ అయి ఉంటాయి.
     }
 
-journal.window.settings.clues.keepout.body.one.none = { $entity_name } మీ జర్నల్‌లోనే ఉంటుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. దాని ఎంటిటీ పేజీ నుంచి ఎప్పుడైనా మళ్ళీ చేర్చవచ్చు.
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } మీ జర్నల్‌లోనే ఉంటుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే { $facet_name } ఫాసెట్‌లో మళ్ళీ చేర్చదు. ఆ ఎంటిటీ పేజీ నుండి ఎప్పుడైనా ఆ పేరును మళ్ళీ చేర్చవచ్చు.
 
-journal.window.settings.clues.keepout.body.one.notes =
-    { $quantity ->
-        [one] { $entity_name } మీ జర్నల్‌లోనే ఉంటుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. ఆ పేరుకు { $facet_name }లో ఉన్న 1 నోట్ { $facet_name }లో గానీ దాని ఆధారాల్లో గానీ కనిపించదు. తర్వాత మీరు పేరును మళ్ళీ చేర్చితే ఆ నోట్ సేవ్ అయి ఉంటుంది.
-       *[other] { $entity_name } మీ జర్నల్‌లోనే ఉంటుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే { $facet_name }లో మళ్ళీ చేర్చదు. ఆ పేరుకు { $facet_name }లో ఉన్న { $count } నోట్‌లు { $facet_name }లో గానీ దాని ఆధారాల్లో గానీ కనిపించవు. తర్వాత మీరు పేరును మళ్ళీ చేర్చితే ఆ నోట్‌లు సేవ్ అయి ఉంటాయి.
+journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
+        [one] { $entity_name } మీ జర్నల్‌లోనే ఉంటుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే { $facet_name } ఫాసెట్‌లో మళ్ళీ చేర్చదు. ఆ పేరుకు { $facet_name } ఫాసెట్‌లో ఉన్న 1 నోట్ అక్కడా దాని ఆధారాల్లోనూ కనిపించదు. తర్వాత మీరు ఆ పేరును మళ్ళీ చేర్చితే ఆ నోట్ సేవ్ అయి ఉంటుంది.
+        *[other] { $entity_name } మీ జర్నల్‌లోనే ఉంటుంది. మీ జర్నల్ ఆ పేరును తనంతట తానే { $facet_name } ఫాసెట్‌లో మళ్ళీ చేర్చదు. ఆ పేరుకు { $facet_name } ఫాసెట్‌లో ఉన్న { $count } నోట్‌లు అక్కడా దాని ఆధారాల్లోనూ కనిపించవు. తర్వాత మీరు ఆ పేరును మళ్ళీ చేర్చితే ఆ నోట్‌లు సేవ్ అయి ఉంటాయి.
     }
 
 journal.window.settings.clues.keepout.heading.many = { $count } పేర్లను { $facet_name } నుంచి మినహాయించాలా?
@@ -1048,12 +1047,11 @@ journal.window.settings.clues.move.effect.many.notes =
        *[other] { $entities } పేర్లను, వాటికి { $from_facet }లో ఉన్న { $notes } నోట్‌లను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేర్లు { $from_facet }లో మినహాయించబడతాయి.
     }
 
-journal.window.settings.clues.move.effect.one.none = { $entity_name }ను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేరు { $from_facet }లో మినహాయించబడుతుంది.
+journal.window.settings.clues.move.effect.one.none = { $entity_name } పేరును { $to_facet } ఫాసెట్‌కు తరలిస్తుంది, ఇకపై ఆ పేరును { $from_facet } ఫాసెట్ నుండి మినహాయిస్తుంది.
 
-journal.window.settings.clues.move.effect.one.notes =
-    { $quantity ->
-        [one] { $entity_name }ను, దానికి { $from_facet }లో ఉన్న 1 నోట్‌ను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేరు { $from_facet }లో మినహాయించబడుతుంది.
-       *[other] { $entity_name }ను, దానికి { $from_facet }లో ఉన్న { $count } నోట్‌లను { $to_facet }కు తరలిస్తుంది. ఇకపై ఆ పేరు { $from_facet }లో మినహాయించబడుతుంది.
+journal.window.settings.clues.move.effect.one.notes = { $quantity ->
+        [one] { $entity_name } పేరును, దాని 1 { $from_facet } ఫాసెట్ నోట్‌తో పాటు { $to_facet } ఫాసెట్‌కు తరలిస్తుంది. ఇకపై ఆ పేరును { $from_facet } ఫాసెట్ నుండి మినహాయిస్తుంది.
+        *[other] { $entity_name } పేరును, దాని { $count } { $from_facet } ఫాసెట్ నోట్‌లతో పాటు { $to_facet } ఫాసెట్‌కు తరలిస్తుంది. ఇకపై ఆ పేరును { $from_facet } ఫాసెట్ నుండి మినహాయిస్తుంది.
     }
 
 journal.window.settings.clues.move.heading.many = { $count } పేర్లను మరో ఫాసెట్‌కు తరలించండి
@@ -1076,7 +1074,7 @@ journal.window.settings.clues.ripple.heading = మీ ఆధారాల్ల�
 
 journal.window.settings.clues.ripple.hint.many = ఈ పేర్లలో ఏవైనా { $other_facet }కు చెందకపోతే, వెంటనే { $other_facet }ను సమీక్షించవచ్చు.
 
-journal.window.settings.clues.ripple.hint.one = ఆ పేరు { $other_facet }కు చెందకపోతే, వెంటనే { $other_facet }ను సమీక్షించవచ్చు.
+journal.window.settings.clues.ripple.hint.one = ఆ పేరు { $other_facet } ఫాసెట్‌కు చెందకపోతే, వెంటనే { $other_facet } ఫాసెట్‌ను సమీక్షించవచ్చు.
 
 journal.window.settings.clues.ripple.leaves = { $facet_name } మొదటి { $cap } పేర్ల నుంచి తొలగేవి: { $names }
 
@@ -1084,11 +1082,11 @@ journal.window.settings.clues.ripple.moves.up = { $facet_name } మొదటి 
 
 journal.window.settings.clues.ripple.none = ఏ ఫాసెట్‌లోనూ మొదటి { $cap } ఆధారాలు మారవు.
 
-journal.window.settings.clues.ripple.reason.majority = మిగిలిన యాక్టివ్ ఫాసెట్‌లలో ఈ పేరుకు ఉన్న మొత్తం { $remaining_total } నోట్‌లలో { $other_notes } { $other_facet }లో ఉంటాయి
+journal.window.settings.clues.ripple.reason.majority = మిగిలిన యాక్టివ్ ఫాసెట్‌లలో ఈ పేరుకు ఉన్న మొత్తం { $remaining_total } నోట్‌లలో { $other_notes } { $other_facet } ఫాసెట్‌లో ఉంటాయి
 
 journal.window.settings.clues.ripple.reason.only.facet = ఈ పేరుకు మిగిలే ఒకే యాక్టివ్ ఫాసెట్ { $other_facet }
 
-journal.window.settings.clues.ripple.reason.only.note = మిగిలిన యాక్టివ్ ఫాసెట్‌లలో ఈ పేరుకున్న ఒకే నోట్ { $other_facet }లో ఉంటుంది
+journal.window.settings.clues.ripple.reason.only.note = మిగిలిన యాక్టివ్ ఫాసెట్‌లలో ఈ పేరుకున్న ఒకే నోట్ { $other_facet } ఫాసెట్‌లో ఉంటుంది
 
 journal.window.settings.clues.ripple.waiting = { $other_facet } వేచి ఉన్న జాబితాలో (#{ $cap } తర్వాత) చేరేవి: { $names }
 
@@ -1566,7 +1564,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = ఒక ఎంటిటీ జోడించబడింది
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = ఒక ఎంటిటీ విడదీయబడింది
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = ఎంటిటీని మినహాయించారు
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = ఒక ఎంటిటీ అప్‌డేట్ చేయబడింది
 
@@ -1602,7 +1600,7 @@ journal.window.settings.facet.mute = మ్యూట్ చేయండి
 
 journal.window.settings.facet.mute.name = మ్యూట్ చేయండి{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = పాత చరిత్ర, నోట్‌లు చెక్కుచెదరవు. ఈ ఫాసెట్‌లో కొత్త క్షణాలను ఉంచడం ఆగుతుంది. డిఫాల్ట్ వ్యూస్, ఆధారాల్లో ఈ ఫాసెట్ దాచబడుతుంది.
+journal.window.settings.facet.mute.scope.note = ఈ ఫాసెట్‌ను మ్యూట్ చేస్తే, కొత్త క్షణాలు ఇక్కడికి రావడం ఆగిపోతుంది, డిఫాల్ట్ వ్యూలలోనూ ఆధారాల్లోనూ ఈ ఫాసెట్ కనిపించదు. మీ పాత క్షణాలు, నోట్‌లు అలాగే ఉంటాయి.
 
 journal.window.settings.facet.mute.toast = "{ $facet }" మ్యూట్ అయింది. పాత చరిత్ర, నోట్‌లు ఉంటాయి. కొత్త క్షణాలు ఇక్కడ ఉంచబడవు.
 
@@ -4870,7 +4868,7 @@ journal.window.sources.devices.attention.with.sources = ఈ పరికరం �
 
 journal.window.sources.devices.heading = పరికరాలు
 
-journal.window.sources.devices.lede = ప్రతి పరికరం తాను పంచుకున్న మూలాలను మాత్రమే చూపిస్తుంది.
+journal.window.sources.devices.lede = ప్రతి పరికరం తాను పంచుకున్న మూలాలను మాత్రమే చూపిస్తుంది. పరికరం ఏమి పంచుకుంటుందో దానిలోని solstone యాప్‌లో మార్చండి.
 
 journal.window.sources.devices.scope.generic = ఆ పరికరంలోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
 
@@ -6388,10 +6386,9 @@ journal.window.sources.photos.transfer.pending = మీ జర్నల్ న�
 
 journal.window.sources.photos.transfer.received = ఎంచుకున్న తేదీలకు మీ జర్నల్ అందుకున్న కాపీలు
 
-journal.window.sources.photos.trash.modal.body =
-    { $quantity ->
-        [one] ఈ ఫోటో ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అంతవరకు దాన్ని రీస్టోర్ చేయవచ్చు. ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటో ఆధారంగా తయారైన కార్యకలాపాల నుంచి అది ఇప్పుడే తీసివేయబడుతుంది. అది ఉన్న రోజు, వారం గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటో ప్రస్తావన ఇంకా ఉండవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటో తర్వాత సింక్‌లో తిరిగి రాదు.
-       *[other] ఈ ఫోటోలు ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత తుడిచివేయబడతాయి. అంతవరకు వాటిని రీస్టోర్ చేయవచ్చు. ప్రతి ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటోల ఆధారంగా తయారైన కార్యకలాపాల నుంచి అవి ఇప్పుడే తీసివేయబడతాయి. అవి ఉన్న రోజులు, వారాల గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటోల ప్రస్తావన ఇంకా ఉండవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటోలు తర్వాత సింక్‌లో తిరిగి రావు.
+journal.window.sources.photos.trash.modal.body = { $quantity ->
+        [one] ఇది ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటుంది, తర్వాత తుడిచివేయబడుతుంది. అంతవరకు దాన్ని రీస్టోర్ చేయవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు.
+        *[other] అవి ఇప్పుడు మీ జర్నల్‌ను వదిలి ట్రాష్‌లో వేచి ఉంటాయి, తర్వాత తుడిచివేయబడతాయి. అంతవరకు వాటిని రీస్టోర్ చేయవచ్చు. మీ ఫోటో లైబ్రరీలో ఏదీ మారదు.
     }
 
 journal.window.sources.photos.trash.modal.confirm = ట్రాష్‌కు తరలించండి
@@ -8613,4 +8610,20 @@ journal.window.settings.trash.backup.delete.refused = మీ నిల్వ క
 journal.window.settings.trash.unread.count = { $quantity ->
         [one] ట్రాష్‌లోని { $count } అంశాన్ని చదవలేకపోతోంది, కాబట్టి మీ జర్నల్ దాన్ని రీస్టోర్ చేయలేకపోతోంది, తుడిచివేయదు కూడా. దాని కోసం సహాయం పొందండి.
        *[other] ట్రాష్‌లోని { $count } అంశాలను చదవలేకపోతోంది, కాబట్టి మీ జర్నల్ వాటిని రీస్టోర్ చేయలేకపోతోంది, తుడిచివేయదు కూడా. వాటి కోసం సహాయం పొందండి.
+    }
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        [one] { $count } చిత్రం లేదా వీడియోను తీసుకురావడం సాధ్యం కాలేదు. మీ జర్నల్ ప్రయత్నిస్తూనే ఉంది.
+        *[other] { $count } చిత్రాలు లేదా వీడియోలను తీసుకురావడం సాధ్యం కాలేదు. మీ జర్నల్ ప్రయత్నిస్తూనే ఉంది.
+    }
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = మీ జర్నల్ ప్రతి ఫోటో చిన్న కాపీని ఉంచుతుంది. ఈ ఫోల్డర్ నుండి అసలు ప్రతిని తొలగిస్తే, చిన్న కాపీ మాత్రమే మిగులుతుంది.
+
+journal.window.sources.photos.boundary.small.copy = మీ జర్నల్ ప్రతి ఫోటో చిన్న కాపీని ఉంచుతుంది. Photos నుండి అసలు ప్రతిని తొలగిస్తే, చిన్న కాపీ మాత్రమే మిగులుతుంది.
+
+journal.window.sources.photos.trash.modal.more = ఇంకా ఏమి మారుతుంది
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        [one] ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటో ఆధారంగా తయారైన కార్యకలాపాల నుండి అది ఇప్పుడే తీసివేయబడుతుంది. అది ఉన్న రోజు, వారం గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటో ప్రస్తావన ఇంకా ఉండవచ్చు. తొలగించిన ఫోటో తర్వాత సింక్‌లో తిరిగి రాదు.
+        *[other] ప్రతి ఫోటోతో పాటు దాని విశ్లేషణ, ఉంటే దాని స్థానం కూడా ట్రాష్‌కు వెళ్తాయి. ఈ ఫోటోల ఆధారంగా తయారైన కార్యకలాపాల నుండి అవి ఇప్పుడే తీసివేయబడతాయి. అవి ఉన్న రోజులు, వారాల గురించి రాసినవి వెతుకులాటలో కనిపించవు. మిగిలిన వాటితో, మీరు ఎంచుకున్న ఆలోచనను ఉపయోగించి, మీ జర్నల్ వాటిని మళ్ళీ రాస్తుంది. మీరు చూసుకుంటున్న ఎంటిటీలు అలాగే ఉంటాయి. వాటి గురించి జర్నల్ రాసిన వాటిలో ఈ ఫోటోల ప్రస్తావన ఇంకా ఉండవచ్చు. తొలగించిన ఫోటోలు తర్వాత సింక్‌లో తిరిగి రావు.
     }

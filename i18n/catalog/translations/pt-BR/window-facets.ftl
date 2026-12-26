@@ -656,9 +656,9 @@ journal.window.facets.activities.copy.untimed.heading = sem horário
 
 journal.window.facets.activities.copy.updating = atualizando…
 
-journal.window.facets.activities.edit.scope.helper = fica como você escreveu, vale para atividades sobrepostas em outras facetas e atualiza os textos gerados delas e o resumo diário deste dia.
+journal.window.facets.activities.edit.scope.helper = o que você escreve aqui fica como você escreveu. salvar atualiza o resumo deste dia. "seu relato disso" também vale para atividades sobrepostas em outras facetas, e os textos gerados delas são atualizados para corresponder.
 
-journal.window.facets.activities.edit.scope.helper.body = fica como você escreveu.
+journal.window.facets.activities.edit.scope.helper.body = o que você escreve aqui fica como você escreveu.
 
 journal.window.facets.activities.empty.facet.day = nada em { $facet_name } neste dia
 
@@ -2452,7 +2452,7 @@ journal.window.facets.experiences.sheet.place.help = vai como o nome, não como 
 
 journal.window.facets.experiences.sheet.preview = o que { $name } vai ver
 
-journal.window.facets.experiences.sheet.preview.help = isto é tudo o que vai para { $name }. o app dessa pessoa decide como aparece.
+journal.window.facets.experiences.sheet.preview.help = isto é o que vai para { $name }, além de detalhes no item abaixo, como nomes completos, horários exatos e seu fuso horário. o app dessa pessoa decide como aparece.
 
 journal.window.facets.experiences.sheet.preview.none = o que a pessoa vai ver
 
@@ -3705,3 +3705,53 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = não foi possível verificar se há originais na lixeira, então você ainda não pode apagar isto.
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = a remoção nos seus backups também inclui cópias dos originais danificados de antes de irem para a lixeira. essas cópias podem incluir a última cópia boa.
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = os originais danificados permanecem na lixeira até a data em que serão apagados. depois que o segmento deles for apagado, você não poderá recuperá-los.
+
+journal.window.facets.curation.ambiguity.waiting = { $waiting_quantity ->
+        [one] estes nomes são as correspondências mais próximas. mais { $waiting } vem a seguir.
+        [many] estes nomes são as correspondências mais próximas. mais { $waiting } vêm a seguir.
+        *[other] estes nomes são as correspondências mais próximas. mais { $waiting } vêm a seguir.
+    }
+
+journal.window.facets.experiences.edit.save.changed = esta vivência mudou enquanto você editava, então suas alterações não foram salvas. o que você escreveu continua aqui. copie o que quiser manter, depois cancele e edite de novo.
+
+journal.window.facets.experiences.review.headings = { $quantity ->
+        [one] { $count } título de atividade
+        [many] { $count } de títulos de atividade
+        *[other] { $count } títulos de atividade
+    }
+
+journal.window.facets.experiences.review.summary = um novo resumo
+
+journal.window.facets.experiences.review.title = um novo título
+
+journal.window.facets.experiences.shared.state.review.sent = uma versão anterior do seu diário talvez já tenha enviado parte disto para { $name }.
+
+journal.window.facets.experiences.sheet.named.fix.photo = para deixar o nome fora da descrição de uma foto, deixe essa foto de fora.
+
+journal.window.facets.experiences.sheet.photo.text = cada foto vai com a descrição ao lado. se seu diário mudar uma descrição depois, a foto vai sem ela até você salvar aqui de novo.
+
+journal.window.facets.experiences.sheet.review.headings = o título de uma atividade vai para { $name } quando você salva. para mudá-lo primeiro, edite o título da atividade. para deixá-lo de fora, deixe a atividade de fora.
+
+journal.window.facets.experiences.sheet.review.words = estas palavras vão para { $name } quando você salva. para mudá-las primeiro, edite a vivência.
+
+journal.window.facets.experiences.where.photo = a descrição de uma foto
+
+journal.window.shared.date.format.source.agent = seu agente
+
+journal.window.shared.date.format.source.computer = seu computador
+
+journal.window.shared.date.format.source.device = seu dispositivo
+
+journal.window.shared.date.format.source.ipad = seu ipad
+
+journal.window.shared.date.format.source.iphone = seu iphone
+
+journal.window.shared.date.format.source.mac = seu mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = notas do Obsidian
+
+journal.window.shared.date.format.source.tablet = seu tablet
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }

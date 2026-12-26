@@ -1605,7 +1605,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = Tabelle der
 
 journal.window.stats.accessible.name.selected.token.day = gewählter Tag für die Token-Aktivität
 
-journal.window.stats.activities.accessible = Balkendiagramm der Aktivitätszahlen über die letzten 30 Tage
+journal.window.stats.activities.accessible = Aktivitätszahlen nach Art für die letzten 30 Tage mit Aktivitäten
 
 journal.window.stats.activities.empty = noch keine Aktivitätsdaten
 
@@ -1725,7 +1725,7 @@ journal.window.stats.empty.processing.link = { $heading_start }noch keine Statis
 
 journal.window.stats.empty.processing.status.link = { $heading_start }noch keine Statistiken. { $heading_end }prüfe die Verarbeitung unter { $health_start }Status{ $health_end }.
 
-journal.window.stats.facets.accessible = Balkendiagramm der Facettenverteilung über die letzten 30 Tage
+journal.window.stats.facets.accessible = Aktivitätszahlen nach Facette für die letzten 30 Tage mit Aktivitäten
 
 journal.window.stats.facets.empty = noch keine Facettendaten
 
@@ -1801,7 +1801,7 @@ journal.window.stats.section.heading.activities = Aktivitäten
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = Aktivitäts-Heatmap (seit Beginn deines Journals)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = Audio- und Bildschirmstunden in deinem Journal, pro Tag
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = Audio- und Bildschirmstunden pro Tag, bei Überschneidung beides gezählt
 
 journal.window.stats.section.heading.facets = Facetten
 
@@ -1891,7 +1891,7 @@ journal.window.stats.visible.text.since.your.journal.began = seit Beginn deines 
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = das Diagramm zeigt die Tageszusammenfassung. die Summen des gewählten Tags enthalten die neuesten Einträge, deshalb können sie kurz vom Diagramm abweichen.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = die letzten 30 Tage, auf zwei Arten geteilt: unten nach Facette, dann nach Aktivität.
+journal.window.stats.visible.text.the.last.days.split.two.ways = Aktivitätszahlen für die letzten 30 Tage mit Aktivitäten, erst nach Facette, dann nach Art
 
 journal.window.talent.pulse.body.unavailable = deine jüngste Aktivität konnte nicht zusammengefasst werden.
 

@@ -4069,3 +4069,13 @@ journal.cli.importer.whatsapp.skipped = mensajes fuera de las fechas que elegist
 journal.cli.importer.whatsapp.untimed = mensajes que ya están en tu diario sin su hora original de envío: { $value }
 journal.cli.importer.whatsapp.who = ¿qué nombre es el tuyo en este chat?
 journal.cli.importer.whatsapp.zone = este archivo no tiene zona horaria. tu diario usará { $value }.
+
+journal.cli.setup.after.logout.keeps.running = tu diario sigue ejecutándose después de que cierras sesión y se inicia cuando arranca esta computadora. para eso, la configuración inicial activó la permanencia (lingering) de tu cuenta, así que tus otros servicios en segundo plano también siguen ejecutándose, incluida la app de solstone. para desactivar la permanencia (lingering): { $command }
+
+journal.cli.setup.after.logout.stops = tu diario se detiene cuando cierras sesión en esta computadora y, después de un reinicio, queda desactivado hasta que inicies sesión. para mantenerlo ejecutándose: { $command }
+
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+        [one] se conservó { $count } archivo de salida que esta ejecución no volvería a generar
+        [many] se conservaron { $count } de archivos de salida que esta ejecución no volvería a generar
+        *[other] se conservaron { $count } archivos de salida que esta ejecución no volvería a generar
+    }

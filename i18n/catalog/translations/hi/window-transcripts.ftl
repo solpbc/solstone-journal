@@ -2039,7 +2039,7 @@ journal.window.notifications.week.failed.title = यह हफ़्ता ल�
 
 journal.window.notifications.week.loading = आपके जर्नल से यह हफ़्ता लोड हो रहा है…
 
-journal.window.notifications.week.open = आज में खोलें
+journal.window.notifications.week.open = हफ़्ते का पेज खोलें
 
 journal.window.speakers.accessible.name.apply.assignment = तय किया गया वक्ता लागू करें
 
@@ -5498,3 +5498,23 @@ journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from
 journal.window.transcripts.attachment.sender = { $sender } से
 
 journal.window.health.capture.audio.quiet = शांत
+
+journal.window.speakers.heading.named.here = यहाँ दिए गए नाम
+
+journal.window.speakers.line.picked = { $name }, अभी सहेजा नहीं गया
+
+journal.window.speakers.line.search.hint = किसी और को ढूँढने के लिए नाम लिखें
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+        [one] { $count } और मेल। सूची छोटी करने के लिए लिखते रहें।
+        *[other] { $count } और मेल। सूची छोटी करने के लिए लिखते रहें।
+    }
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+        [one] { $count } पंक्ति
+        *[other] { $count } पंक्तियाँ
+    }
+
+journal.window.transcripts.state.failed.final.audio.part = इस रिकॉर्डिंग के ऑडियो का एक हिस्सा टेक्स्ट में बदला नहीं जा सका। आपका जर्नल फिर कोशिश नहीं करेगा।
+
+journal.window.transcripts.state.failed.final.screen.part = इस रिकॉर्डिंग में स्क्रीन पर जो दिख रहा था, उसके कुछ हिस्से का विवरण नहीं बन सका। आपका जर्नल फिर कोशिश नहीं करेगा।

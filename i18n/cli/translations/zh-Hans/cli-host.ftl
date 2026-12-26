@@ -2216,7 +2216,7 @@ journal.cli.host.schedule.help = usage: { $syntax }{ $line_break }{ $line_break 
 
 journal.cli.host.schedule.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }统一的观测文件处理器{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }处理特定日期的文件（{ $argument } 格式），而不是持续查看{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }使用 { $flag } 时屏幕描述任务的最大并发数（默认：1）。{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }删除现有的屏幕或音频输出并重新处理（需要 { $flag }）{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }筛选到特定段（{ $argument_19 } 格式，需要 { $flag }）{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }筛选到特定流（需要 { $flag }）{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }显示将会处理的内容（或使用 { $flag_14 } 时将删除的内容），且不做更改{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }启用详细输出{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }启用调试日志{ $line_break }
+journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }统一的观测文件处理器{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }显示此帮助信息并退出{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }处理特定日期的文件（{ $argument } 格式），而不是持续查看{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }使用 { $flag } 时屏幕描述任务的最大并发数（默认：1）。{ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }删除原始文件仍在原处的现有屏幕或音频输出，并重新处理（需要 { $flag }）{ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }筛选到特定段（{ $argument_19 } 格式，需要 { $flag }）{ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }筛选到特定流（需要 { $flag }）{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }显示将会处理的内容（或使用 { $flag_14 } 时将删除的内容），且不做更改{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }启用详细输出{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }启用调试日志{ $line_break }
 
 journal.cli.host.sense.sense.batch.failed = sense 批处理失败：{ $error }
 
@@ -3463,3 +3463,5 @@ journal.cli.doctor.durability.heading.restored = 恢复时无法匹配到录制�
 journal.cli.host.thinking.credential.chatgpt.store.unavailable = 你的 journal 现在无法打开它的 { $literal_1 } 登录。稍后重试。如果问题仍在，检查这台电脑上的密钥存储（例如 linux 上的密钥环）是否正在运行且已解锁。
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = 更改已保存，但你的 journal 无法确认是否已写入日志条目。
+
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }与 { $flag } { $kinds } 配合使用，补全尚无文字或描述的内容并保留其余部分

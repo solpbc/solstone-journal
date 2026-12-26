@@ -1805,7 +1805,7 @@ journal.window.notifications.week.failed.title = ဤသီတင်းပတ်�
 
 journal.window.notifications.week.loading = သင့်ဂျာနယ်မှ ဤသီတင်းပတ်ကို ဖွင့်နေသည်...
 
-journal.window.notifications.week.open = ယနေ့တွင် ဖွင့်
+journal.window.notifications.week.open = အပတ်စာမျက်နှာကို ဖွင့်
 
 journal.window.speakers.accessible.name.apply.assignment = သတ်မှတ်ချက် အသုံးချ
 
@@ -4915,3 +4915,21 @@ journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from
 journal.window.transcripts.attachment.sender = { $sender } မှ
 
 journal.window.health.capture.audio.quiet = ငြိမ်နေသည်
+
+journal.window.speakers.heading.named.here = ဤနေရာတွင် အမည်ပေးထားသူများ
+
+journal.window.speakers.line.picked = { $name }၊ မသိမ်းရသေးပါ
+
+journal.window.speakers.line.search.hint = အခြားသူကို ရှာရန် အမည် ရိုက်ထည့်ပါ
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+        *[other] နောက်ထပ် ကိုက်ညီမှု { $count } ခု ရှိသည်။ ကျဉ်းမြောင်းစေရန် ဆက်ရိုက်ထည့်ပါ။
+    }
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+        *[other] စာကြောင်း { $count } ကြောင်း
+    }
+
+journal.window.transcripts.state.failed.final.audio.part = ဤအသံနှင့် မျက်နှာပြင် ဖိုင်၏ အသံတစ်စိတ်တစ်ပိုင်းကို စာသားပြောင်းမရပါ။ ဂျာနယ်က ထပ်မကြိုးစားတော့ပါ။
+
+journal.window.transcripts.state.failed.final.screen.part = ဤအသံနှင့် မျက်နှာပြင် ဖိုင်တွင် ပါဝင်သည့် မျက်နှာပြင်ပေါ်ရှိ အရာအချို့ကို ဖော်ပြမရပါ။ ဂျာနယ်က ထပ်မကြိုးစားတော့ပါ။

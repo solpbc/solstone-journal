@@ -4070,3 +4070,17 @@ journal.cli.backup.rotation.keys.unchanged = sua chave de recuperação não foi
 journal.cli.backup.teardown.already.off = o backup já está desativado, então não há nada para desativar.
 
 journal.cli.sol.call.thinking.key.set = chave definida
+
+journal.cli.segment.help.move.limits = uma gravação com originais removidos para liberar espaço no seu backup não pode ser movida até que eles voltem: execute primeiro `{ $command }` com o dia dela. um glow não pode ser movido para um lugar novo, só de volta para onde estava primeiro.
+
+journal.cli.segment.move.held.changed = outra gravação chegou depois desta enquanto a movimentação começava, ou a próxima foi movida. nada foi alterado. execute o mesmo comando novamente.
+
+journal.cli.segment.move.held.destination = seu backup ainda guarda originais removidos para liberar espaço de uma gravação em { $path }, então nada pode ser movido para lá. nada foi alterado. escolha outro dia ou horário. se você está movendo uma gravação de volta para cá, peça ajuda antes e deixe seu backup como está até lá: não o desative nem altere o destino dele.
+
+journal.cli.segment.move.held.source = alguns originais de { $path } foram removidos para liberar espaço no seu backup, e mover esta gravação a separaria deles. nada foi alterado. para trazer de volta os originais daquele dia, execute `{ $command } { $day }` e depois mova a gravação.
+
+journal.cli.segment.move.held.unknown = parte do registro do que está no seu backup para { $day } está faltando ou não pode ser lida, então seu diário não consegue saber se é seguro mover esta gravação. nada foi alterado. peça ajuda com esta e deixe seu backup como está até lá: não o desative nem altere o destino dele.
+
+journal.cli.segment.relocation.glow = isto é um glow, e um glow não pode ser movido para um lugar novo, só de volta para onde estava primeiro. nada foi alterado.
+
+journal.cli.segment.relocation.successor = a próxima gravação não segue mais esta, então a próxima ficou como estava

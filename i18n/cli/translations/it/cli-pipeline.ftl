@@ -4020,3 +4020,13 @@ journal.cli.importer.whatsapp.skipped = messaggi fuori dalle date che hai scelto
 journal.cli.importer.whatsapp.untimed = messaggi già nel tuo diario senza l'orario di invio originale: { $value }
 journal.cli.importer.whatsapp.who = qual è il tuo nome in questa chat?
 journal.cli.importer.whatsapp.zone = questo file non ha un fuso orario. il tuo diario userà { $value }.
+
+journal.cli.setup.after.logout.keeps.running = il tuo diario continua a essere eseguito dopo che termini la sessione e si avvia con questo computer. per farlo, la configurazione iniziale ha attivato il lingering per il tuo account, quindi anche gli altri servizi in secondo piano restano in esecuzione, inclusa l'app di solstone. per disattivare il lingering: { $command }
+
+journal.cli.setup.after.logout.stops = il tuo diario si ferma quando esci da questo computer e dopo un riavvio resta fermo finché non accedi. per lasciarlo in esecuzione: { $command }
+
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+        [one] conservato { $count } file di output che questa esecuzione non creerebbe di nuovo
+        [many] conservati { $count } di file di output che questa esecuzione non creerebbe di nuovo
+        *[other] conservati { $count } file di output che questa esecuzione non creerebbe di nuovo
+    }

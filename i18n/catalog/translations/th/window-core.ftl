@@ -4860,3 +4860,31 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = ตรวจสอบไม่ได้ว่ามีไฟล์ต้นฉบับอยู่ในถังขยะหรือไม่ จึงยังลบถาวรรายการนี้ไม่ได้
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = การนำออกจากข้อมูลสำรองจะรวมสำเนาของไฟล์ต้นฉบับที่เสียหายด้วย โดยเป็นสำเนาจากช่วงก่อนย้ายไฟล์ไปถังขยะ สำเนาเหล่านั้นอาจรวมถึงสำเนาสุดท้ายที่ใช้ได้
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = ไฟล์ต้นฉบับที่เสียหายจะอยู่ในถังขยะจนถึงวันลบถาวร เมื่อช่วงของไฟล์เหล่านั้นถูกลบถาวรแล้ว คุณจะกู้คืนไม่ได้
+
+journal.window.home.today.nothing.written.yet = ยังไม่มีสรุปของวันนี้ journal ของคุณจะเพิ่มเติมส่วนนี้ตลอดทั้งวัน
+
+journal.window.home.today.summary.not.written.yet = ยังไม่ได้เขียนสรุปของวันนี้
+
+journal.window.items.reader.photo.text = ข้อความในรูปภาพ
+
+journal.window.items.reader.small.copy = สำเนาขนาดเล็ก
+
+journal.window.shared.date.format.source.agent = เอเจนต์ของคุณ
+
+journal.window.shared.date.format.source.computer = คอมพิวเตอร์ของคุณ
+
+journal.window.shared.date.format.source.device = อุปกรณ์ของคุณ
+
+journal.window.shared.date.format.source.ipad = ipad ของคุณ
+
+journal.window.shared.date.format.source.iphone = iphone ของคุณ
+
+journal.window.shared.date.format.source.mac = mac ของคุณ
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = โน้ต Obsidian
+
+journal.window.shared.date.format.source.tablet = แท็บเล็ตของคุณ
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }

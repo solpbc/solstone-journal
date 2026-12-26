@@ -5318,3 +5318,13 @@ journal.window.import.import.delete.copy.waits.erase = దిగుమతి ల
 journal.window.import.import.delete.copy.waits.move = దిగుమతి లేదా మరో తొలగింపు ఇంకా నడుస్తోంది కాబట్టి దీన్ని తరలించలేదు. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
 
 journal.window.import.removal.date.added = చేర్చిన తేదీ: { $day }
+
+journal.window.import.import.delete.copy.originals.go.many = ట్రాష్‌లో ఉన్న వాటి సెగ్మెంట్‌ల అసలు మీడియా కూడా వాటితో పాటే తుడిచివేయబడుతుంది.
+
+journal.window.import.import.delete.copy.originals.go.one = ట్రాష్‌లో ఉన్న దీని సెగ్మెంట్‌ల అసలు మీడియా కూడా దీనితో పాటే తుడిచివేయబడుతుంది.
+
+journal.window.import.import.delete.copy.originals.stay.many = వాటి సెగ్మెంట్‌లలోని పాడైన అసలు ప్రతులు వాటి తుడిచివేత తేదీ వరకు ట్రాష్‌లో ఉంటాయి. దిగుమతులు తుడిచివేయబడిన తర్వాత, మీరు వాటిని రీస్టోర్ చేయలేరు.
+
+journal.window.import.import.delete.copy.originals.stay.one = దీని సెగ్మెంట్‌లలోని పాడైన అసలు ప్రతులు వాటి తుడిచివేత తేదీ వరకు ట్రాష్‌లో ఉంటాయి. ఆ దిగుమతి తుడిచివేయబడిన తర్వాత, మీరు వాటిని రీస్టోర్ చేయలేరు.
+
+journal.window.import.import.delete.copy.shared.note = దీని { $day } నాటి { $time } ఎంట్రీకి సంబంధించిన మీ జర్నల్ నమోదు పాడవడంతో ఇది ఇక్కడే ఉండిపోయింది. మరో దిగుమతితో పంచుకున్న ఆ ఎంట్రీయే మిగిలిన చివరి కాపీ కావచ్చు. దాన్ని జ్ఞాపకాల వ్యూలో తొలగించి మళ్ళీ ప్రయత్నించండి.

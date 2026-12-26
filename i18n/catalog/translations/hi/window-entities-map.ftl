@@ -18,7 +18,7 @@ journal.window.entities.button.label.attach.to.facet = पहलू से ज�
 
 journal.window.entities.button.label.cancel = रद्द करें
 
-journal.window.entities.button.label.detach = अलग करें
+journal.window.entities.button.label.detach = बाहर रखें
 
 journal.window.entities.button.label.hide = छिपाएँ
 
@@ -51,8 +51,8 @@ journal.window.entities.connections.row.attendance = { $total_quantity ->
     }
 
 journal.window.entities.connections.row.direct = { $total_quantity ->
-    [one] 1 पल · { $day }
-    *[other] { $total } पल · { $day }
+        [one] { $total } प्रविष्टि · { $day }
+        *[other] { $total } प्रविष्टियाँ · { $day }
     }
 
 journal.window.entities.connections.summary = { $direct_quantity ->
@@ -95,9 +95,9 @@ journal.window.entities.copy.conn.empty = अभी कोई संबंध �
 
 journal.window.entities.copy.conn.events.only = सिर्फ़ कार्यक्रम
 
-journal.window.entities.copy.conn.evidence.caption = इन पलों से मिला साक्ष्य। इससे कोई निष्कर्ष नहीं निकलता।
+journal.window.entities.copy.conn.evidence.caption = इन प्रविष्टियों से मिला साक्ष्य। इससे कोई निष्कर्ष नहीं निकलता।
 
-journal.window.entities.copy.conn.evidence.failed = ये पल लोड नहीं हो सके। फिर कोशिश करें।
+journal.window.entities.copy.conn.evidence.failed = ये प्रविष्टियाँ लोड नहीं हो सकीं। फिर कोशिश करें।
 
 journal.window.entities.copy.conn.evidence.more = { $slot2 } में से { $slot1 } दिख रहे हैं। और दिखाएँ
 
@@ -187,15 +187,15 @@ journal.window.entities.copy.conn.with.you.eyebrow = आपके साथ
 
 journal.window.entities.copy.conn.with.you.failed = इस पहचानी गई इकाई के साथ आपका इतिहास अभी देखा नहीं जा सका।
 
-journal.window.entities.copy.conn.with.you.toggle = इससे जुड़े पल ›
+journal.window.entities.copy.conn.with.you.toggle = प्रविष्टियाँ देखें ›
 
 journal.window.entities.copy.detach.confirm = क्या { $slot1 } को { $slot2 } से अलग करें? यह आपके जर्नल में रहेगा। इसे कभी भी फिर जोड़ सकते हैं।
 
 journal.window.entities.copy.detach.done = { $slot1 } से अलग किया। { $slot2 } अब भी आपके जर्नल में है।
 
-journal.window.entities.copy.detach.find.action = इसे अपने जर्नल में ढूँढें →
+journal.window.entities.copy.detach.find.action = अपने जर्नल में ढूँढें →
 
-journal.window.entities.copy.detach.reattach.action = इसे फिर जोड़ें →
+journal.window.entities.copy.detach.reattach.action = फिर जोड़ें →
 
 journal.window.entities.copy.detected.all.hidden = यहाँ हाल में जो कुछ मिला था, वह सब छिपा है।
 
@@ -211,7 +211,7 @@ journal.window.entities.copy.detected.hidden.heading = { $slot1 } में छ�
 
 journal.window.entities.copy.detected.hidden.last = आखिरी बार { $slot1 } को पता चला
 
-journal.window.entities.copy.detected.hidden.lede = छिपा नाम आपके जर्नल में रहता है और दोबारा मिलने पर भी छिपा रहता है। यहाँ उस नाम के मिलने के रिकॉर्ड खोज में शामिल नहीं होते। जुड़े एजेंट उन तक नहीं पहुँच सकते। आपका जर्नल उस नाम को इस पहलू से नहीं जोड़ेगा।
+journal.window.entities.copy.detected.hidden.lede = छिपा नाम आपके जर्नल में रहता है और दोबारा सामने आने पर भी छिपा रहता है। यहाँ उस नाम के मिलने के रिकॉर्ड खोज में शामिल नहीं होते। जुड़े एजेंट उन तक नहीं पहुँच सकते। आपका जर्नल उस नाम को इस पहलू में नहीं जोड़ेगा।
 
 journal.window.entities.copy.detected.hidden.show = छिपे नाम दिखाएँ
 
@@ -221,11 +221,11 @@ journal.window.entities.copy.detected.hide.action = { $slot2 } में { $slot
 
 journal.window.entities.copy.detected.hide.done = { $slot1 } अब { $slot2 } में छिपा है।
 
-journal.window.entities.copy.detected.hide.done.detail = फिर से कितनी भी बार मिले, यह छिपा रहेगा।
+journal.window.entities.copy.detected.hide.done.detail = यह नाम कितनी भी बार फिर सामने आए, छिपा रहता है।
 
 journal.window.entities.copy.detected.hide.failed = { $slot1 } छिपाया नहीं जा सका। कोई बदलाव नहीं हुआ।
 
-journal.window.entities.copy.detected.hide.no.search = खोज में और जुड़े एजेंटों को यहाँ इस नाम के मिलने के रिकॉर्ड अब भी मिल सकते हैं।
+journal.window.entities.copy.detected.hide.no.search = खोज में और जुड़े एजेंटों को इस पहलू में इस नाम के मिलने के रिकॉर्ड अब भी मिल सकते हैं।
 
 journal.window.entities.copy.detected.hide.try.again = फिर कोशिश करें
 
@@ -343,7 +343,7 @@ journal.window.entities.copy.grid.unit.one = नोट
 
 journal.window.entities.copy.grid.unit.other = नोट
 
-journal.window.entities.copy.hide.pane.help = यह छिपी सूची में जाएगा, जहाँ से इसे फिर दिखा सकते हैं। इसके नोट और इसके पहलुओं में इसके मिलने के रिकॉर्ड खोज से हट जाएँगे। जुड़े एजेंट उन तक नहीं पहुँच सकेंगे।
+journal.window.entities.copy.hide.pane.help = यह इकाई छिपी सूची में जाएगी, जहाँ से इसे फिर दिखा सकते हैं। सहेजे गए नोट और पहलुओं में नाम के मिलने के रिकॉर्ड खोज से हट जाएँगे। जुड़े एजेंट उन तक नहीं पहुँच सकेंगे।
 
 journal.window.entities.copy.obs.disclosure = { $slot2 } पलों में से सबसे हाल के { $slot1 } दिख रहे हैं
 
@@ -491,7 +491,7 @@ journal.window.entities.curation.facets.subtitle = आपके जर्नल 
 
 journal.window.entities.curation.lifecycle.delete.button = मिटाएँ
 
-journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } और उसके सहेजे गए नोट ट्रैश में जाते हैं। पूरी तरह मिटने से पहले इन्हें वहाँ से वापस ला सकते हैं। अगर आने वाले दिनों में { $entity_name } फिर सामने आए, तो आपका जर्नल उसे फिर पहचान सकता है। जर्नल में इसे सामने आने से रोकने के लिए छिपाएँ।
+journal.window.entities.curation.lifecycle.delete.desc = { $entity_name } और उसके सहेजे गए नोट ट्रैश में जाते हैं। पूरी तरह मिटने से पहले उन्हें वहाँ से वापस ला सकते हैं। अगर आने वाले दिनों में यह नाम फिर सामने आए, तो आपका जर्नल उसे फिर पहचान सकता है। इसे रोकने के लिए इसके बजाय "छिपाएँ" चुनें।
 
 journal.window.entities.curation.lifecycle.delete.hide.instead = इसकी जगह छिपाएँ
 
@@ -499,11 +499,11 @@ journal.window.entities.curation.lifecycle.delete.title = ट्रैश मे
 
 journal.window.entities.curation.lifecycle.heading = छिपाएँ या मिटाएँ
 
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } छिपा है। इसके नोट और इसके पहलुओं में इसके मिलने के रिकॉर्ड इसे फिर दिखाने तक खोज, संकेतों और जुड़े एजेंटों से बाहर रहेंगे।
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } छिपा है। { $entity_name } के बारे में सहेजे गए नोट और पहलुओं में इस नाम के मिलने के रिकॉर्ड, { $entity_name } को फिर दिखाने तक खोज, संकेतों और जुड़े एजेंटों से बाहर रहेंगे।
 
 journal.window.entities.curation.lifecycle.hide.button = छिपाएँ
 
-journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } सभी पहलुओं और संकेतों से हट जाएगा। इसके नोट और इसके पहलुओं में इसके मिलने के रिकॉर्ड खोज से हट जाएँगे और जुड़े एजेंटों को नहीं मिलेंगे। आपका जर्नल इसे उन पहलुओं में फिर नहीं लाएगा या दिखाएगा। छिपी सूची से इसे कभी भी फिर दिखा सकते हैं।
+journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } सभी पहलुओं और संकेतों से हट जाएगा। { $entity_name } के बारे में सहेजे गए नोट और पहलुओं में इस नाम के मिलने के रिकॉर्ड खोज से हट जाएँगे और जुड़े एजेंटों को नहीं मिलेंगे। आपका जर्नल इस नाम को उन पहलुओं में फिर नहीं लाएगा या दिखाएगा। छिपी सूची से { $entity_name } को कभी भी फिर दिखा सकते हैं।
 
 journal.window.entities.curation.lifecycle.hide.title = अपने जर्नल से छिपाएँ
 
@@ -554,20 +554,20 @@ journal.window.entities.curation.notes.menu.label = नोट के विक�
 
 journal.window.entities.curation.notes.menu.move = दूसरी जगह ले जाएँ…
 
-journal.window.entities.curation.notes.move.effect = यह नोट { $to_facet } में चला जाएगा। अगर { $entity_name } अभी { $to_facet } में नहीं है, तो वह भी वहाँ जुड़ जाएगा।
+journal.window.entities.curation.notes.move.effect = यह नोट { $to_facet } में चला जाएगा। अगर { $entity_name } अभी { $to_facet } में नहीं है, तो यह नाम भी वहाँ जुड़ जाएगा।
 
 journal.window.entities.curation.notes.move.heading = इस नोट के लिए नया पहलू
 
 journal.window.entities.delete.all.items.gone = { $removed_quantity ->
-    [one] अब यह यहाँ सूची में नहीं है।
-    *[other] अब ये यहाँ सूची में नहीं हैं।
+        [one] अब यहाँ सूची में नहीं है।
+        *[other] अब ये यहाँ सूची में नहीं हैं।
     }
 
 journal.window.entities.delete.couldn.t.erase.that = वह पहचानी गई इकाई पूरी तरह मिटाई नहीं जा सकी
 
 journal.window.entities.delete.couldn.t.recover.that = वह पहचानी गई इकाई वापस नहीं लाई जा सकी
 
-journal.window.entities.delete.detail.action.help = { $action_start }मिटाएँ{ $action_end } { $description_start }इसे ट्रैश में भेजता है। पूरी तरह मिटने तक इसे वहाँ से वापस ला सकते हैं।{ $description_end }
+journal.window.entities.delete.detail.action.help = { $action_start }मिटाएँ{ $action_end } { $description_start }इस पहचानी गई इकाई को ट्रैश में भेजता है। पूरी तरह मिटने तक इसे वहाँ से वापस ला सकते हैं।{ $description_end }
 
 journal.window.entities.delete.erased.from.your.journal = { $total_quantity ->
     [one] आपके जर्नल से { $total } पहचानी गई इकाई पूरी तरह मिटाई गई
@@ -586,8 +586,8 @@ journal.window.entities.delete.erased.of = { $processed_quantity ->
     }
 
 journal.window.entities.delete.facet.many.its.place.and.notes.in = { $facets_quantity ->
-    [one] { $facets } पहलू में इसकी जगह और नोट
-    *[other] { $facets } पहलुओं में इसकी जगह और नोट
+        [one] { $facets } पहलू में जगह और नोट
+        *[other] { $facets } पहलुओं में जगह और नोट
     }
 
 journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gone_quantity ->
@@ -596,8 +596,8 @@ journal.window.entities.delete.gone.more.many.more.are.no.longer.listed = { $gon
     }
 
 journal.window.entities.delete.items.find.after.failed.erase = { $remaining_quantity ->
-    [one] इसे नीचे या ट्रैश में ढूँढें।
-    *[other] इन्हें नीचे या ट्रैश में ढूँढें।
+        [one] नीचे या ट्रैश में ढूँढें।
+        *[other] इन्हें नीचे या ट्रैश में ढूँढें।
     }
 
 journal.window.entities.delete.many.delete.entities = { $total_quantity ->
@@ -649,10 +649,9 @@ journal.window.entities.delete.other.items.gone = { $other_quantity ->
     *[other] बाकी अब यहाँ सूची में नहीं हैं।
     }
 
-journal.window.entities.delete.partial.items.not.erased =
-    { $remaining_quantity ->
-    [one] बाकी एक नहीं मिटाई गई। उसे नीचे या ट्रैश में ढूँढें।
-    *[other] बाकी नहीं मिटाई गईं। उन्हें नीचे या ट्रैश में ढूँढें।
+journal.window.entities.delete.partial.items.not.erased = { $remaining_quantity ->
+        [one] बाकी एक नहीं मिटाई गई। नीचे या ट्रैश में ढूँढें।
+        *[other] बाकी नहीं मिटाई गईं। उन्हें नीचे या ट्रैश में ढूँढें।
     }
 
 journal.window.entities.delete.partial.items.not.recovered = { $remaining_quantity ->
@@ -738,7 +737,7 @@ journal.window.entities.detected.unhide.failed = { $entity_name } फिर स�
 
 journal.window.entities.edit.type.leave.person.warning = व्यक्ति के अलावा कोई और प्रकार चुनने से इस प्रविष्टि के लिए अपने आप वक्ता मिलाना और प्रोफ़ाइल फ़ोटो के लिए चेहरा मिलाना बंद हो जाएगा। फिर से व्यक्ति चुनने पर सहेजे हुए नमूने आपके जर्नल में मिलेंगे।
 
-journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = अगर आपके जर्नल को यह बाद में फिर मिलती है, तो यह नई पहचानी गई इकाई के तौर पर जुड़ जाएगी।
+journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = अगर आपके जर्नल को यह नाम बाद में फिर मिले, तो एक नई पहचानी गई इकाई जुड़ जाएगी।
 
 journal.window.entities.entity.delete.copy.again.many.any.of.them.your.journal.finds = इनमें से जो भी आपके जर्नल को बाद में फिर मिले, वह नई पहचानी गई इकाई के तौर पर जुड़ जाएगी।
 
@@ -756,15 +755,15 @@ journal.window.entities.entity.delete.copy.cancel.cancel = रद्द कर�
 
 journal.window.entities.entity.delete.copy.delete.delete = मिटाएँ
 
-journal.window.entities.entity.delete.copy.details.its.details.and.version.history = इसका विवरण और वर्शन इतिहास
+journal.window.entities.entity.delete.copy.details.its.details.and.version.history = विवरण और वर्शन इतिहास
 
 journal.window.entities.entity.delete.copy.done.done = हो गया
 
 journal.window.entities.entity.delete.copy.erase.now.erase.now = अभी पूरी तरह मिटाएँ
 
-journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = 1 पहलू में इसकी जगह और नोट
+journal.window.entities.entity.delete.copy.facet.one.its.place.and.notes.in.facet = 1 पहलू में जगह और नोट
 
-journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = हर जुड़े पहलू में इसकी जगह और नोट
+journal.window.entities.entity.delete.copy.facet.unknown.its.place.and.notes.in.each = हर पहलू में जगह और नोट
 
 journal.window.entities.entity.delete.copy.gone.it.s.no.longer.in.your = यह अब आपके जर्नल में नहीं है।
 
@@ -782,15 +781,15 @@ journal.window.entities.entity.delete.copy.other.this.wasn.t.erased.try.again = 
 
 journal.window.entities.entity.delete.copy.other.this.wasn.t.moved.try.again = इसे ट्रैश में नहीं भेजा गया। फिर कोशिश करें।
 
-journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = इससे हर इकाई का अपना विवरण, वर्शन इतिहास, हर पहलू में उसकी जगह और नोट, और उसकी आवाज़ के बारे में आपके जर्नल में जो भी है, वह पूरी तरह मिट जाएगा।
+journal.window.entities.entity.delete.copy.own.many.this.erases.each.one.s.own = इससे हर इकाई का अपना विवरण, वर्शन इतिहास, हर पहलू में उसकी जगह और नोट, और उनकी आवाज़ों के बारे में आपके जर्नल में जो भी है, वह पूरी तरह मिट जाएगा।
 
-journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = इससे हर इकाई का अपना विवरण, वर्शन इतिहास, हर पहलू में उसकी जगह और नोट, और उसकी आवाज़ के बारे में आपके जर्नल में जो भी है, वह दूसरी जगह चला जाएगा।
+journal.window.entities.entity.delete.copy.own.many.this.moves.each.one.s.own = इससे हर इकाई का अपना विवरण, वर्शन इतिहास, हर पहलू में उसकी जगह और नोट, और उनकी आवाज़ों के बारे में आपके जर्नल में जो भी है, वह दूसरी जगह चला जाएगा।
 
-journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = यह आपकी अपनी प्रविष्टि है, इसलिए इसे मिटाया नहीं जा सकता।
+journal.window.entities.entity.delete.copy.principal.this.is.you.so.it.can = यह आप हैं, और आपकी अपनी इकाई मिटाई नहीं जा सकती।
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = यह अभी आपके जर्नल से हट जाएगी और इसे वापस नहीं ला सकेंगे।
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and = यह इकाई अभी आपके जर्नल से हट जाएगी और इसे वापस नहीं ला सकेंगे।
 
-journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = यह अभी आपके जर्नल से हटकर ट्रैश में रहेगी, फिर पूरी तरह मिट जाएगी। तब तक इसे वापस ला सकते हैं।
+journal.window.entities.entity.delete.copy.reach.it.leaves.your.journal.now.and.variant2 = यह इकाई अभी आपके जर्नल से हटकर ट्रैश में रहेगी, फिर पूरी तरह मिट जाएगी। तब तक इस इकाई को वापस ला सकते हैं।
 
 journal.window.entities.entity.delete.copy.reach.many.they.leave.your.journal.now.and = ये अभी आपके जर्नल से हट जाएँगी और वापस नहीं लाई जा सकेंगी।
 
@@ -816,13 +815,13 @@ journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.
 
 journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ वहीं रहेंगी। उनमें इनका ज़िक्र अब भी हो सकता है।
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ नहीं मिटेंगी। उनमें इसका ज़िक्र अब भी हो सकता है।
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ नहीं मिटेंगी। उनमें इस नाम का ज़िक्र अब भी हो सकता है।
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ वहीं रहेंगी। उनमें इसका ज़िक्र अब भी हो सकता है।
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = आपके जर्नल में दूसरी जगहों पर बातचीत के टेक्स्ट, सार और गतिविधियाँ वहीं रहेंगी। उनमें इस नाम का ज़िक्र अब भी हो सकता है।
 
-journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = इसकी आवाज़ के बारे में आपके जर्नल में जो भी है
+journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = सहेजी गई आवाज़, अगर कोई हो
 
-journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = इसकी आवाज़ के बारे में आपके जर्नल में जो है
+journal.window.entities.entity.delete.copy.voice.what.your.journal.keeps.about.its = सहेजी गई आवाज़
 
 journal.window.entities.faces.chosen.alt = { $entity_name } की प्रोफ़ाइल फ़ोटो
 
@@ -862,30 +861,30 @@ journal.window.entities.faces.unconfirmed.alt = मीटिंग में द
 
 journal.window.entities.faces.unconfirmed.alt.photos = मीटिंग या फ़ोटो से मिली प्रोफ़ाइल फ़ोटो, शायद { $entity_name } की। पुष्टि बाकी है।
 
-journal.window.entities.facet.detach.confirm = क्या { $entity_name } को { $facet_name } से अलग करें? यह आपके जर्नल में रहेगा। इसे कभी भी फिर जोड़ सकते हैं।
+journal.window.entities.facet.detach.confirm = क्या { $entity_name } को { $facet_name } से बाहर रखें? आपके जर्नल से कुछ भी नहीं हटेगा। { $entity_name } को कभी भी फिर जोड़ सकते हैं।
 
 journal.window.entities.facet.detach.confirm.many = { $total_quantity ->
-    [one] क्या { $total } पहचानी गई इकाई को { $facet_name } से अलग करें? यह आपके जर्नल में रहेगी। इसे कभी भी फिर जोड़ सकते हैं।
-    *[other] क्या { $total } पहचानी गई इकाइयों को { $facet_name } से अलग करें? ये आपके जर्नल में रहेंगी। इन्हें कभी भी फिर जोड़ सकते हैं।
+        [one] क्या { $total } पहचानी गई इकाई को { $facet_name } से बाहर रखें? आपके जर्नल से कुछ भी नहीं हटेगा। इस नाम को कभी भी फिर जोड़ सकते हैं।
+        *[other] क्या { $total } पहचानी गई इकाइयों को { $facet_name } से बाहर रखें? आपके जर्नल से कुछ भी नहीं हटेगा। इन्हें कभी भी फिर जोड़ सकते हैं।
     }
 
-journal.window.entities.facet.detach.done = { $facet_name } से अलग किया। { $entity_name } अब भी आपके जर्नल में है।
+journal.window.entities.facet.detach.done = { $facet_name } से बाहर रखा गया। { $entity_name } अब भी आपके जर्नल में है।
 
 journal.window.entities.facet.detach.set.done = { $total_quantity ->
-    [one] { $facet_name } से { $total } पहचानी गई इकाई अलग की गई। यह अब भी आपके जर्नल में है।
-    *[other] { $facet_name } से { $total } पहचानी गई इकाइयाँ अलग की गईं। ये अब भी आपके जर्नल में हैं।
+        [one] { $total } पहचानी गई इकाई को { $facet_name } से बाहर रखा गया। आपके जर्नल से कुछ भी नहीं हटा।
+        *[other] { $total } पहचानी गई इकाइयों को { $facet_name } से बाहर रखा गया। आपके जर्नल से कुछ भी नहीं हटा।
     }
 
-journal.window.entities.facet.detach.set.none = { $facet_name } से कुछ भी अलग नहीं किया जा सका।
+journal.window.entities.facet.detach.set.none = उनमें से किसी को भी { $facet_name } से बाहर नहीं रखा जा सका।
 
 journal.window.entities.facet.detach.set.part = { $total_quantity ->
-    [one] { $facet_name } से कुल { $total } पहचानी गई इकाई में से { $done } अलग की गई।
-    *[other] { $facet_name } से कुल { $total } पहचानी गई इकाइयों में से { $done } अलग की गईं।
+        [one] { $facet_name } से कुल { $total } पहचानी गई इकाई में से { $done } बाहर रखी गई।
+        *[other] { $facet_name } से कुल { $total } पहचानी गई इकाइयों में से { $done } बाहर रखी गईं।
     }
 
 journal.window.entities.facet.detach.set.still = { $remaining_quantity ->
-    [one] { $remaining } को अलग नहीं किया जा सका। यह अब भी चुनी हुई है, इसलिए फिर कोशिश कर सकते हैं।
-    *[other] { $remaining } को अलग नहीं किया जा सका। ये अब भी चुनी हुई हैं, इसलिए फिर कोशिश कर सकते हैं।
+        [one] { $remaining } में कोई बदलाव नहीं हुआ। यह अब भी चुनी हुई है, इसलिए फिर कोशिश कर सकते हैं।
+        *[other] { $remaining } में कोई बदलाव नहीं हुआ। ये अब भी चुनी हुई हैं, इसलिए फिर कोशिश कर सकते हैं।
     }
 
 journal.window.entities.facet.empty.heading = { $facet_name } में अभी कुछ नहीं है।
@@ -939,7 +938,7 @@ journal.window.entities.hide.already.absent.count = { $existing_quantity ->
     *[other] { $existing } पहले से छिपी हुई थीं या हट चुकी थीं।
     }
 
-journal.window.entities.hide.detail.action.help = { $action_start }छिपाएँ{ $action_end } { $description_start }इसे छिपी सूची में भेजता है, जहाँ से इसे फिर दिखा सकते हैं। इसके नोट और इसके पहलुओं में इसके मिलने के रिकॉर्ड खोज से हट जाते हैं। जुड़े एजेंट उन तक नहीं पहुँच सकते।{ $description_end }
+journal.window.entities.hide.detail.action.help = { $action_start }छिपाएँ{ $action_end } { $description_start }इस पहचानी गई इकाई को छिपी सूची में भेजता है, जहाँ से इसे फिर दिखा सकते हैं। सहेजे गए नोट और पहलुओं में इस नाम के मिलने के रिकॉर्ड खोज से हट जाते हैं। जुड़े एजेंट उन तक नहीं पहुँच सकते।{ $description_end }
 
 journal.window.entities.hide.done.count = { $hidden_quantity ->
     [one] { $hidden } पहचानी गई इकाई छिपाई गई।
@@ -1003,8 +1002,8 @@ journal.window.entities.hide.undo.done = { $restored_quantity ->
     }
 
 journal.window.entities.hide.undo.help = { $hidden_quantity ->
-    [one] बदलाव वापस लेने पर इकाई अपने पहलुओं समेत लौट आएगी। इसे जब चाहें, छिपी सूची में भी पा सकते हैं।
-    *[other] बदलाव वापस लेने पर इकाइयाँ अपने पहलुओं समेत लौट आएँगी। इन्हें जब चाहें, छिपी सूची में भी पा सकते हैं।
+        [one] बदलाव वापस लेने पर पहलुओं समेत यह बदलाव पलट जाएगा। छिपी सूची से इस इकाई को कभी भी फिर दिखा सकते हैं।
+        *[other] बदलाव वापस लेने पर इकाइयाँ अपने पहलुओं समेत लौट आएँगी। इन्हें जब चाहें, छिपी सूची में भी पा सकते हैं।
     }
 
 journal.window.entities.hide.undo.partial = { $failed_quantity ->
@@ -1036,8 +1035,8 @@ journal.window.entities.hide.undo.progress = { $restored_quantity ->
     }
 
 journal.window.entities.hide.undo.records.missing.one.entity = { $records_quantity ->
-    [one] हो सकता है यह अपने सभी पहलुओं के साथ न लौटी हो: आपके जर्नल का एक रिकॉर्ड पढ़ा नहीं जा सकता ({ $paths })।
-    *[other] हो सकता है यह अपने सभी पहलुओं के साथ न लौटी हो: आपके जर्नल के { $records } रिकॉर्ड पढ़े नहीं जा सकते ({ $paths })।
+        [one] हो सकता है कुछ पहलू वापस न आए हों: आपके जर्नल का { $records } रिकॉर्ड पढ़ा नहीं जा सकता ({ $paths })।
+        *[other] हो सकता है कुछ पहलू वापस न आए हों: आपके जर्नल के { $records } रिकॉर्ड पढ़े नहीं जा सकते ({ $paths })।
     }
 
 journal.window.entities.hide.undo.records.missing.several.entities = { $records_quantity ->
@@ -1264,7 +1263,7 @@ journal.window.entities.observation.grid.count = { $quantity ->
 
 journal.window.entities.observation.latest.day = सबसे हाल का दिन: { $day }
 
-journal.window.entities.observation.none.with.entity = अभी { $entity_name } के साथ कुछ दर्ज नहीं है।
+journal.window.entities.observation.none.with.entity = यहाँ { $entity_name } पर अभी कोई नोट नहीं है।
 
 journal.window.entities.observation.range = { $start_day } – { $end_day }
 
@@ -1385,7 +1384,7 @@ journal.window.entities.response.detail.entity.data.directory.not.found.in.sourc
 
 journal.window.entities.response.detail.entity.description.update.failed = पहचानी गई इकाई का विवरण अपडेट नहीं हो सका
 
-journal.window.entities.response.detail.entity.detach.failed = पहचानी गई इकाई अलग नहीं की जा सकी
+journal.window.entities.response.detail.entity.detach.failed = इस पहचानी गई इकाई को बाहर नहीं रखा जा सका
 
 journal.window.entities.response.detail.entity.hidden = पहचानी गई इकाई छिपी है
 
@@ -1563,7 +1562,7 @@ journal.window.entities.response.entity.type.invalid.query = पहचानी 
 
 journal.window.entities.response.entity.type.invalid.write = पहचानी गई इकाई का प्रकार "{ $entity_type }" अमान्य है
 
-journal.window.entities.response.facet.entity.missing = "{ $entity_name }" इस पहलू में नहीं है। पहले इसे यहाँ जोड़ें, फिर इसके बारे में नोट जोड़ें।
+journal.window.entities.response.facet.entity.missing = "{ $entity_name }" इस पहलू में नहीं है। पहले यह नाम यहाँ जोड़ें, फिर नोट जोड़ें।
 
 journal.window.entities.response.ids.count.invalid = ids की संख्या अमान्य है: { $id_count }
 
@@ -1634,7 +1633,7 @@ journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
     *[other] { $total } पहचानी गई इकाइयों में खोजें
     }
 
-journal.window.entities.section.heading.detach = अलग करें
+journal.window.entities.section.heading.detach = इस पहलू से बाहर रखें
 
 journal.window.entities.section.heading.no.entities.yet = अभी कोई पहचानी गई इकाई नहीं है
 
@@ -1684,7 +1683,7 @@ journal.window.entities.tooltip.add.to.facet = पहलू से जोड़�
 
 journal.window.entities.tooltip.cannot.hide.yourself = आप अपनी प्रविष्टि नहीं छिपा सकते
 
-journal.window.entities.tooltip.entity.is.hidden.and.detached.from = पहचानी गई इकाई छिपी है और इस पहलू से अलग है
+journal.window.entities.tooltip.entity.is.hidden.and.detached.from = छिपी है और इस पहलू से बाहर रखी गई है
 
 journal.window.entities.tooltip.entity.type = प्रकार: { $entity_type }
 
@@ -1825,9 +1824,9 @@ journal.window.entities.visible.text.couldn.t.load.that.page.of = पहचा�
 
 journal.window.entities.visible.text.description = विवरण
 
-journal.window.entities.visible.text.detach = अलग करें
+journal.window.entities.visible.text.detach = बाहर रखें
 
-journal.window.entities.visible.text.detached = अलग किया गया
+journal.window.entities.visible.text.detached = बाहर रखा गया
 
 journal.window.entities.visible.text.detected.entities = पता चली इकाइयाँ
 
@@ -1954,11 +1953,11 @@ journal.window.entities.window.explanation.this.entity.couldn.t.be.loaded = य�
 
 journal.window.entities.window.state.text.couldn.t.attach.entity = पहचानी गई इकाई जोड़ी नहीं जा सकी
 
-journal.window.entities.window.state.text.couldn.t.detach.entity = पहचानी गई इकाई अलग नहीं की जा सकी
+journal.window.entities.window.state.text.couldn.t.detach.entity = इस पहचानी गई इकाई को बाहर नहीं रखा जा सका
 
 journal.window.entities.window.state.text.couldn.t.hide.entity = पहचानी गई इकाई छिपाई नहीं जा सकी
 
-journal.window.entities.window.state.text.couldn.t.re.attach.entity = पहचानी गई इकाई फिर जोड़ी नहीं जा सकी
+journal.window.entities.window.state.text.couldn.t.re.attach.entity = इस पहचानी गई इकाई को फिर जोड़ा नहीं जा सका
 
 journal.window.entities.window.state.text.couldn.t.save.description = विवरण सहेजा नहीं जा सका
 
@@ -2100,9 +2099,9 @@ journal.window.facets.activities.copy.untimed.heading = समय दर्ज �
 
 journal.window.facets.activities.copy.updating = अपडेट हो रहा है…
 
-journal.window.facets.activities.edit.scope.helper = यह वैसे ही रहेगा जैसे आपने लिखा है। यह दूसरे पहलुओं में उसी समय की गतिविधियों पर भी लागू होगा और उनके लिखित विवरण व इस दिन के सार को अपडेट करेगा।
+journal.window.facets.activities.edit.scope.helper = यहाँ आप जो लिखें, वह वैसा ही रहेगा जैसा आपने लिखा है। सहेजने से इस दिन का सार अपडेट होगा। "आपका बताया हुआ ब्यौरा" दूसरे पहलुओं में उसी समय की गतिविधियों पर भी लागू होगा, और उनके लिखे हुए विवरण उसी के अनुसार अपडेट होंगे।
 
-journal.window.facets.activities.edit.scope.helper.body = यह वैसे ही रहेगा जैसे आपने लिखा है।
+journal.window.facets.activities.edit.scope.helper.body = यहाँ आप जो लिखें, वह वैसा ही रहेगा जैसा आपने लिखा है।
 
 journal.window.facets.activities.empty.facet.day = इस दिन { $facet_name } में कुछ नहीं है
 
@@ -3677,7 +3676,7 @@ journal.window.facets.experiences.sheet.place.help = सिर्फ़ जग�
 
 journal.window.facets.experiences.sheet.preview = { $name } को क्या दिखेगा
 
-journal.window.facets.experiences.sheet.preview.help = { $name } के पास यही सब जाएगा। यह कैसा दिखेगा, उनका ऐप तय करता है।
+journal.window.facets.experiences.sheet.preview.help = { $name } के पास यही जाएगा, साथ में नीचे दिए रिकॉर्ड का विवरण भी, जैसे पूरे नाम, सटीक समय और आपका समय क्षेत्र। यह कैसा दिखेगा, उनका ऐप तय करता है।
 
 journal.window.facets.experiences.sheet.preview.none = उन्हें क्या दिखेगा
 
@@ -4843,11 +4842,11 @@ journal.window.entities.detail.hero.clue.badge = पहलू का संक�
 
 journal.window.entities.detail.hero.hidden.title = { $entity_name } छिपा हुआ है
 
-journal.window.entities.detail.hero.hidden.body = इसके नोट्स और इसके पहलुओं में इसकी पहचान खोज से बाहर रहती है, और जुड़े एजेंट उन तक नहीं पहुँच सकते। फिर से दिखाने पर यह वापस आ जाता है।
+journal.window.entities.detail.hero.hidden.body = सहेजे गए नोट और पहलुओं में इस नाम के मिलने के रिकॉर्ड खोज से बाहर रहते हैं, और जुड़े एजेंट उन तक नहीं पहुँच सकते। फिर दिखाने पर ये वापस आ जाते हैं।
 
 journal.window.entities.detail.hero.id.title = यह नाम किसी ID जैसा लगता है
 
-journal.window.entities.detail.hero.id.body = इसमें अभी कोई नोट्स नहीं हैं। इसे छिपाएँ, या
+journal.window.entities.detail.hero.id.body = यहाँ अभी कोई नोट नहीं है। यह नाम छिपाएँ, या
 
 journal.window.entities.detail.hero.duplicate.title = संभावित डुप्लिकेट: { $other_name }
 
@@ -5217,3 +5216,36 @@ journal.window.map.count.photo.over = { $quantity ->
     [one] { $duration } में { $count } फ़ोटो
    *[other] { $duration } में { $count } फ़ोटो
 }
+
+journal.window.entities.connections.you.entries = { $entries_quantity ->
+        [one] { $entries } प्रविष्टि · सबसे हाल में { $day }
+        *[other] { $entries } प्रविष्टियाँ · सबसे हाल में { $day }
+    }
+
+journal.window.facets.curation.ambiguity.waiting = { $waiting_quantity ->
+        [one] ये नाम सबसे करीब मेल खाते हैं। इसके बाद { $waiting } और आएगा।
+        *[other] ये नाम सबसे करीब मेल खाते हैं। इसके बाद { $waiting } और आएँगे।
+    }
+
+journal.window.facets.experiences.edit.save.changed = बदलाव करते समय यह अनुभव बदल गया, इसलिए आपके बदलाव सहेजे नहीं गए। आपने जो लिखा है, वह अब भी यहाँ है। जो रखना हो उसे कॉपी करें, फिर "रद्द करें" और दोबारा "बदलें" चुनें।
+
+journal.window.facets.experiences.review.headings = { $quantity ->
+        [one] { $count } गतिविधि का शीर्षक
+        *[other] { $count } गतिविधियों के शीर्षक
+    }
+
+journal.window.facets.experiences.review.summary = नया सार
+
+journal.window.facets.experiences.review.title = नया शीर्षक
+
+journal.window.facets.experiences.shared.state.review.sent = हो सकता है आपके जर्नल के किसी पिछले वर्शन ने इसका कुछ हिस्सा { $name } को पहले ही भेज दिया हो।
+
+journal.window.facets.experiences.sheet.named.fix.photo = किसी फ़ोटो के विवरण से नाम बाहर रखने के लिए वह फ़ोटो शामिल न करें।
+
+journal.window.facets.experiences.sheet.photo.text = हर फ़ोटो के साथ उसका बगल वाला विवरण जाता है। अगर आपका जर्नल बाद में किसी विवरण को बदले, तो यहाँ फिर से सहेजने तक फ़ोटो उसके बिना जाएगी।
+
+journal.window.facets.experiences.sheet.review.headings = सहेजने पर किसी गतिविधि का शीर्षक { $name } के पास जाता है। पहले इसे बदलने के लिए गतिविधि का शीर्षक बदलें। इसे रोकने के लिए गतिविधि को शामिल न करें।
+
+journal.window.facets.experiences.sheet.review.words = सहेजने पर ये शब्द { $name } के पास जाते हैं। पहले इन्हें बदलने के लिए अनुभव बदलें।
+
+journal.window.facets.experiences.where.photo = किसी फ़ोटो के विवरण

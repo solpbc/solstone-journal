@@ -3141,3 +3141,21 @@ journal.cli.offload.stopped.broker.error = Auslagerung gestoppt: der von { $comp
 journal.cli.offload.stopped.broker.unreachable = Auslagerung gestoppt: der von { $company } betriebene Sicherungsdienst war nicht erreichbar.
 
 journal.cli.offload.stopped.hosted.entitlement.inactive = Auslagerung gestoppt: { $company } führt keine Sicherung für dich aus.
+
+journal.cli.depict.input.kind = kein Bild: { $path }. nichts wurde geändert. wähle stattdessen eine Bilddatei.
+
+journal.cli.describe.input.kind = keine Bildschirmaufnahme und kein Bild: { $path }. nichts wurde geändert. wähle stattdessen eine Video- oder Bilddatei.
+
+journal.cli.segment.help.move.limits = eine Aufnahme, deren Originale in deine Sicherung ausgelagert wurden, kann erst verschoben werden, wenn sie wieder da sind: führe zuerst `{ $command }` mit ihrem Tag aus. ein Glow lässt sich nicht an eine neue Stelle verschieben, nur dahin zurück, wo er zuerst war.
+
+journal.cli.segment.move.held.changed = als das Verschieben begann, ist nach dieser eine weitere Aufnahme angekommen, oder die nächste wurde verschoben. nichts wurde geändert. führe denselben Befehl erneut aus.
+
+journal.cli.segment.move.held.destination = deine Sicherung hält noch Originale, die aus einer Aufnahme unter { $path } ausgelagert wurden; dorthin kann also nichts verschoben werden. nichts wurde geändert. wähle einen anderen Tag oder eine andere Zeit. falls du eine Aufnahme hierher zurückschiebst, hol dir zuerst Hilfe dazu und lass deine Sicherung bis dahin unverändert: schalte sie nicht aus und ändere nicht ihr Ziel.
+
+journal.cli.segment.move.held.source = einige Originale von { $path } wurden in deine Sicherung ausgelagert; das Verschieben dieser Aufnahme würde sie von ihnen abschneiden. nichts wurde geändert. um die Originale dieses Tages zurückzuholen, führe `{ $command } { $day }` aus und verschiebe dann die Aufnahme.
+
+journal.cli.segment.move.held.unknown = ein Teil des Datensatzes darüber, was für { $day } in deiner Sicherung liegt, fehlt oder ist nicht lesbar; dein Journal kann daher nicht feststellen, ob sich diese Aufnahme sicher verschieben lässt. nichts wurde geändert. hol dir dabei Hilfe und lass deine Sicherung bis dahin unverändert: schalte sie nicht aus und ändere nicht ihr Ziel.
+
+journal.cli.segment.relocation.glow = das ist ein Glow, und ein Glow lässt sich nicht an eine neue Stelle verschieben, nur dahin zurück, wo er zuerst war. nichts wurde geändert.
+
+journal.cli.segment.relocation.successor = die nächste Aufnahme folgt nicht mehr auf diese, deshalb blieb die nächste unverändert

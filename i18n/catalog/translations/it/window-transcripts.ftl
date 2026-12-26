@@ -1612,7 +1612,7 @@ journal.window.notifications.week.failed.title = non è stato possibile caricare
 
 journal.window.notifications.week.loading = caricamento di questa settimana dal tuo diario in corso...
 
-journal.window.notifications.week.open = apri in oggi
+journal.window.notifications.week.open = apri la pagina della settimana
 
 journal.window.speakers.accessible.name.apply.assignment = applica l'assegnazione
 
@@ -5935,3 +5935,25 @@ journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from
 journal.window.transcripts.attachment.sender = da { $sender }
 
 journal.window.health.capture.audio.quiet = silenzioso
+
+journal.window.speakers.heading.named.here = persone nominate qui
+
+journal.window.speakers.line.picked = { $name }, scelta non ancora salvata
+
+journal.window.speakers.line.search.hint = digita un nome per cercare un'altra persona
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+        [one] ancora 1 corrispondenza. continua a digitare per restringere i risultati.
+        [many] ancora { $count } di corrispondenze. continua a digitare per restringere i risultati.
+        *[other] ancora { $count } corrispondenze. continua a digitare per restringere i risultati.
+    }
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+        [one] 1 riga
+        [many] { $count } di righe
+        *[other] { $count } righe
+    }
+
+journal.window.transcripts.state.failed.final.audio.part = non è stato possibile trasformare in parole una parte dell'audio di questa registrazione. il tuo diario non riproverà.
+
+journal.window.transcripts.state.failed.final.screen.part = non è stato possibile descrivere una parte di ciò che appariva sullo schermo in questa registrazione. il tuo diario non riproverà.

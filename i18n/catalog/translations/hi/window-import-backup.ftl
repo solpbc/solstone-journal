@@ -5158,3 +5158,13 @@ journal.window.import.import.delete.copy.waits.erase = कोई इंपोर
 journal.window.import.import.delete.copy.waits.move = कोई इंपोर्ट या मिटाने की दूसरी कार्रवाई अब भी चल रही है, इसलिए इसे नहीं ले जाया गया। इसके पूरा होने पर फिर कोशिश करें।
 
 journal.window.import.removal.date.added = { $day } को जोड़ा गया
+
+journal.window.import.import.delete.copy.originals.go.many = ट्रैश में पड़ा इनके खंडों का मूल मीडिया इनके साथ पूरी तरह मिट जाएगा।
+
+journal.window.import.import.delete.copy.originals.go.one = ट्रैश में पड़ा इसके खंडों का मूल मीडिया इसके साथ पूरी तरह मिट जाएगा।
+
+journal.window.import.import.delete.copy.originals.stay.many = इनके खंडों की खराब मूल प्रतियाँ मिटने की तारीख तक ट्रैश में रहेंगी। ये इंपोर्ट पूरी तरह मिट जाने के बाद इन्हें वापस नहीं लाया जा सकेगा।
+
+journal.window.import.import.delete.copy.originals.stay.one = इसके खंडों की खराब मूल प्रतियाँ मिटने की तारीख तक ट्रैश में रहेंगी। यह इंपोर्ट पूरी तरह मिट जाने के बाद इन्हें वापस नहीं लाया जा सकेगा।
+
+journal.window.import.import.delete.copy.shared.note = यह इसलिए रह गया क्योंकि { $day } को { $time } की प्रविष्टि का आपके जर्नल का रिकॉर्ड खराब है। किसी दूसरे इंपोर्ट के साथ साझा की गई वह प्रविष्टि शायद अकेली बची कॉपी हो। यादें व्यू पर वह प्रविष्टि मिटाएँ, फिर कोशिश करें।

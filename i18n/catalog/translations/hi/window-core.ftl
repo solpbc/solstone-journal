@@ -5147,3 +5147,31 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = ट्रैश में मूल प्रतियों की जाँच नहीं हो सकी, इसलिए इसे अभी मिटाया नहीं जा सकता।
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = आपके बैकअप से हटाने में उन खराब मूल प्रतियों की वे कॉपियाँ भी शामिल हैं जो ट्रैश में जाने से पहले की हैं। उन कॉपियों में आखिरी सही कॉपी भी हो सकती है।
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = खराब मूल प्रतियाँ पूरी तरह मिटने की तारीख तक ट्रैश में रहती हैं। उनका खंड पूरी तरह मिट जाने के बाद उन्हें वापस नहीं लाया जा सकता।
+
+journal.window.home.today.nothing.written.yet = आज के बारे में अभी कुछ लिखा नहीं गया है। दिन बढ़ने के साथ आपका जर्नल इसमें जोड़ता जाएगा।
+
+journal.window.home.today.summary.not.written.yet = आज का सार अभी नहीं लिखा गया है।
+
+journal.window.items.reader.photo.text = फ़ोटो का टेक्स्ट
+
+journal.window.items.reader.small.copy = छोटी कॉपी
+
+journal.window.shared.date.format.source.agent = आपका एजेंट
+
+journal.window.shared.date.format.source.computer = आपका कंप्यूटर
+
+journal.window.shared.date.format.source.device = आपका डिवाइस
+
+journal.window.shared.date.format.source.ipad = आपका ipad
+
+journal.window.shared.date.format.source.iphone = आपका iphone
+
+journal.window.shared.date.format.source.mac = आपका mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = Obsidian नोट
+
+journal.window.shared.date.format.source.tablet = आपका टैबलेट
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }

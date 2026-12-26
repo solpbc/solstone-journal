@@ -3840,3 +3840,11 @@ journal.cli.importer.whatsapp.skipped = ရွေးထားသည့် ရက
 journal.cli.importer.whatsapp.untimed = မူရင်းပို့ချိန် မပါဘဲ သင့်ဂျာနယ်ထဲတွင် ရှိပြီးသား မက်ဆေ့ချ်များ: { $value }
 journal.cli.importer.whatsapp.who = ဤချတ်တွင် မည်သည့်အမည်သည် သင့်အမည် ဖြစ်သနည်း။
 journal.cli.importer.whatsapp.zone = ဤဖိုင်တွင် စံတော်ချိန်ဇုန် မပါပါ။ သင့်ဂျာနယ်က { $value } ကို သုံးမည်။
+
+journal.cli.setup.after.logout.keeps.running = စနစ်မှ ထွက်ပြီးနောက်တွင်လည်း သင့်ဂျာနယ်သည် ဆက်လက်လည်ပတ်နေပြီး ဤကွန်ပျူတာ စတင်သည့်အခါ အလိုအလျောက် စတင်သည်။ ထို့အတွက် ကနဦး စီစဉ်သတ်မှတ်မှုက သင့်အကောင့်အတွက် lingering ကို ဖွင့်ထားသဖြင့် solstone အက်ပ် အပါအဝင် အခြားနောက်ကွယ်ဝန်ဆောင်မှုများလည်း ဆက်လက်လည်ပတ်မည်။ lingering ကို ပိတ်ရန်: { $command }
+
+journal.cli.setup.after.logout.stops = ဤကွန်ပျူတာမှ ထွက်သည့်အခါ သင့်ဂျာနယ် ရပ်သွားပြီး ပြန်စတင်ပြီးနောက်တွင်လည်း ပြန်မဝင်မချင်း ပိတ်နေမည်။ ဆက်လက်လည်ပတ်စေရန်: { $command }
+
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+        *[other] ဤလုပ်ဆောင်မှုဖြင့် ပြန်မထုတ်နိုင်မည့် ရလဒ်ဖိုင် { $count } ခုကို သိမ်းထားသည်
+    }

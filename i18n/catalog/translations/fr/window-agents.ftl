@@ -2275,7 +2275,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = tableau des
 
 journal.window.stats.accessible.name.selected.token.day = jour sélectionné pour les jetons
 
-journal.window.stats.activities.accessible = graphique à barres du nombre d’activités sur les 30 derniers jours
+journal.window.stats.activities.accessible = nombre d’activités par type pour les 30 derniers jours avec activités
 
 journal.window.stats.activities.empty = aucune donnée d’activité pour le moment
 
@@ -2399,7 +2399,7 @@ journal.window.stats.empty.processing.link = { $heading_start }aucune statistiqu
 
 journal.window.stats.empty.processing.status.link = { $heading_start }aucune statistique pour le moment. { $heading_end }vérifie le traitement sur { $health_start }la page d’état{ $health_end }.
 
-journal.window.stats.facets.accessible = graphique à barres de la répartition des facettes sur les 30 derniers jours
+journal.window.stats.facets.accessible = nombre d’activités par facette pour les 30 derniers jours avec activités
 
 journal.window.stats.facets.empty = aucune donnée de facette pour le moment
 
@@ -2477,7 +2477,7 @@ journal.window.stats.section.heading.activities = activités
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = carte thermique de l’activité depuis le début de ton journal
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = heures d’audio et d’écran dans ton journal, par jour
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = heures d’audio et d’écran par jour, les deux comptées en cas de chevauchement
 
 journal.window.stats.section.heading.facets = facettes
 
@@ -2571,7 +2571,7 @@ journal.window.stats.visible.text.since.your.journal.began = depuis le début de
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = le graphique montre le résumé quotidien. les totaux du jour choisi incluent les dernières entrées et peuvent donc différer brièvement du graphique.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = les 30 derniers jours, présentés de deux façons : par facette ci-dessous, puis par activité.
+journal.window.stats.visible.text.the.last.days.split.two.ways = nombre d’activités sur les 30 derniers jours avec activités, d’abord par facette, puis par type
 
 journal.window.talent.pulse.body.unavailable = impossible de résumer ton activité récente.
 

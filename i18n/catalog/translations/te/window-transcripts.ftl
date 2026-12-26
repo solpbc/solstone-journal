@@ -2005,7 +2005,7 @@ journal.window.notifications.week.failed.title = ఈ వారాన్ని �
 
 journal.window.notifications.week.loading = మీ జర్నల్ నుండి ఈ వారం లోడ్ అవుతోంది...
 
-journal.window.notifications.week.open = ఈ రోజు పేజీలో తెరవండి
+journal.window.notifications.week.open = వారం పేజీని తెరవండి
 
 journal.window.speakers.accessible.name.apply.assignment = కేటాయింపును అమలు చేయండి
 
@@ -5383,3 +5383,23 @@ journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from
 journal.window.transcripts.attachment.sender = { $sender } నుండి
 
 journal.window.health.capture.audio.quiet = నిశ్శబ్దం
+
+journal.window.speakers.heading.named.here = ఇక్కడ పేరు పెట్టినవారు
+
+journal.window.speakers.line.picked = { $name }, ఇంకా సేవ్ కాలేదు
+
+journal.window.speakers.line.search.hint = వేరొకరిని వెతకడానికి పేరు టైప్ చేయండి
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+        [one] ఇంకో 1 సరిపోలిక. ఫలితాలను కుదించడానికి టైప్ చేస్తూ ఉండండి.
+        *[other] ఇంకో { $count } సరిపోలికలు. ఫలితాలను కుదించడానికి టైప్ చేస్తూ ఉండండి.
+    }
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+        [one] 1 లైన్
+        *[other] { $count } లైన్‌లు
+    }
+
+journal.window.transcripts.state.failed.final.audio.part = ఈ రికార్డింగ్‌లోని కొంత ఆడియోను మాటలుగా మార్చడం సాధ్యం కాలేదు. మీ జర్నల్ మళ్ళీ ప్రయత్నించదు.
+
+journal.window.transcripts.state.failed.final.screen.part = ఈ రికార్డింగ్‌లో స్క్రీన్‌పై ఉన్న వాటిలో కొన్నింటిని వివరించడం సాధ్యం కాలేదు. మీ జర్నల్ మళ్ళీ ప్రయత్నించదు.

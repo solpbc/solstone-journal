@@ -956,7 +956,7 @@ journal.window.settings.clues.banner.kept.out.one = { $entity_name } aus { $face
 
 journal.window.settings.clues.banner.moved.many = { $count } Namen nach { $to_facet } verschoben und aus { $from_facet } ausgeschlossen.
 
-journal.window.settings.clues.banner.moved.one = { $entity_name } nach { $to_facet } verschoben und aus { $from_facet } ausgeschlossen.
+journal.window.settings.clues.banner.moved.one = { $entity_name } nach { $to_facet } verschoben und den Namen aus { $from_facet } ausgeschlossen.
 
 journal.window.settings.clues.banner.moved.up =
     { $quantity ->
@@ -1014,12 +1014,11 @@ journal.window.settings.clues.keepout.body.many.notes =
        *[other] die Namen bleiben in deinem Journal und werden nicht automatisch wieder zu { $facet_name } hinzugefügt. die { $notes } Notizen aus { $facet_name } erscheinen weder in { $facet_name } noch in ihren Hinweisen. sie bleiben gespeichert, falls du die Namen später wieder hinzufügst.
     }
 
-journal.window.settings.clues.keepout.body.one.none = { $entity_name } bleibt in deinem Journal. dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. du kannst ihn jederzeit auf seiner Entitätsseite wieder hinzufügen.
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } bleibt in deinem Journal. dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. du kannst ihn jederzeit auf der Entitätsseite wieder hinzufügen.
 
-journal.window.settings.clues.keepout.body.one.notes =
-    { $quantity ->
-        [one] { $entity_name } bleibt in deinem Journal und wird nicht automatisch wieder zu { $facet_name } hinzugefügt. die 1 Notiz aus { $facet_name } erscheint weder in { $facet_name } noch in ihren Hinweisen. sie bleibt gespeichert, falls du den Namen später wieder hinzufügst.
-       *[other] { $entity_name } bleibt in deinem Journal und wird nicht automatisch wieder zu { $facet_name } hinzugefügt. die { $count } Notizen aus { $facet_name } erscheinen weder in { $facet_name } noch in ihren Hinweisen. sie bleiben gespeichert, falls du den Namen später wieder hinzufügst.
+journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
+        [one] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. 1 Notiz aus { $facet_name } zu diesem Namen erscheint weder in { $facet_name } noch in ihren Hinweisen und bleibt gespeichert, falls du den Namen später wieder hinzufügst.
+        *[other] { $entity_name } bleibt in deinem Journal, und dein Journal fügt den Namen nicht von selbst wieder zu { $facet_name } hinzu. { $count } Notizen aus { $facet_name } zu diesem Namen erscheinen weder in { $facet_name } noch in ihren Hinweisen und bleiben gespeichert, falls du den Namen später wieder hinzufügst.
     }
 
 journal.window.settings.clues.keepout.heading.many = { $count } Namen aus { $facet_name } ausschließen?
@@ -1048,12 +1047,11 @@ journal.window.settings.clues.move.effect.many.notes =
        *[other] { $entities } Namen werden mit ihren { $notes } Notizen aus { $from_facet } nach { $to_facet } verschoben. die Namen bleiben künftig aus { $from_facet } ausgeschlossen.
     }
 
-journal.window.settings.clues.move.effect.one.none = { $entity_name } wird nach { $to_facet } verschoben und bleibt künftig aus { $from_facet } ausgeschlossen.
+journal.window.settings.clues.move.effect.one.none = { $entity_name } wird nach { $to_facet } verschoben; der Name bleibt künftig aus { $from_facet } ausgeschlossen.
 
-journal.window.settings.clues.move.effect.one.notes =
-    { $quantity ->
-        [one] { $entity_name } wird mit seiner 1 Notiz aus { $from_facet } nach { $to_facet } verschoben. der Name bleibt künftig aus { $from_facet } ausgeschlossen.
-       *[other] { $entity_name } wird mit seinen { $count } Notizen aus { $from_facet } nach { $to_facet } verschoben. der Name bleibt künftig aus { $from_facet } ausgeschlossen.
+journal.window.settings.clues.move.effect.one.notes = { $quantity ->
+        [one] { $entity_name } wird mit 1 Notiz aus { $from_facet } nach { $to_facet } verschoben. der Name bleibt künftig aus { $from_facet } ausgeschlossen.
+        *[other] { $entity_name } wird mit { $count } Notizen aus { $from_facet } nach { $to_facet } verschoben. der Name bleibt künftig aus { $from_facet } ausgeschlossen.
     }
 
 journal.window.settings.clues.move.heading.many = { $count } Namen in eine andere Facette verschieben
@@ -1566,7 +1564,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = eine Entität zugeordnet
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = die Zuordnung einer Entität zur Facette aufgehoben
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = eine Entität ausgeschlossen
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = eine Entität aktualisiert
 
@@ -1602,7 +1600,7 @@ journal.window.settings.facet.mute = stummschalten
 
 journal.window.settings.facet.mute.name = stummschalten{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = bisheriger Verlauf und Notizen bleiben erhalten. neue Momente werden dieser Facette nicht mehr zugeordnet, und sie wird in Standardansichten und Hinweisen ausgeblendet.
+journal.window.settings.facet.mute.scope.note = wenn du diese Facette stummschaltest, gelangen keine neuen Momente mehr hierher, und sie verschwindet aus Standardansichten und Hinweisen. deine bisherigen Momente und Notizen bleiben erhalten.
 
 journal.window.settings.facet.mute.toast = "{ $facet }" stummgeschaltet. bisheriger Verlauf und Notizen bleiben erhalten. neue Momente werden hier nicht zugeordnet.
 
@@ -4865,7 +4863,7 @@ journal.window.sources.devices.kind.label = { $kind ->
        *[other] Gerät
     }
 
-journal.window.sources.devices.lede = jedes Gerät zeigt nur die Quellen, die es geteilt hat.
+journal.window.sources.devices.lede = jedes Gerät zeigt nur die Quellen, die es geteilt hat. ändere in der solstone-App auf dem jeweiligen Gerät, was es teilt.
 
 journal.window.sources.devices.scope.by.kind = { $kind ->
         [mac] ändere in der solstone-App auf deinem Mac, was geteilt wird.
@@ -6397,10 +6395,9 @@ journal.window.sources.photos.transfer.pending = wartet auf die Entscheidung dei
 
 journal.window.sources.photos.transfer.received = Kopien, die dein Journal für die gewählten Daten erhalten hat
 
-journal.window.sources.photos.trash.modal.body =
-    { $quantity ->
-        [one] dieses Foto wird jetzt aus deinem Journal in den Papierkorb verschoben und später endgültig gelöscht. bis dahin kannst du es wiederherstellen. mit dem Foto werden auch seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, enthalten es ab jetzt nicht mehr. die Zusammenfassungen seines Tages und seiner Woche verschwinden aus der Suche. dein Journal schreibt diese Zusammenfassungen mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, um die du dich kümmerst, bleiben erhalten. was dein Journal über sie geschrieben hat, kann das Foto weiterhin erwähnen. in deiner Fotomediathek ändert sich nichts. ein gelöschtes Foto kommt bei einem späteren Abgleich nicht zurück.
-       *[other] diese Fotos werden jetzt aus deinem Journal in den Papierkorb verschoben und später endgültig gelöscht. bis dahin kannst du sie wiederherstellen. mit jedem Foto werden auch seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, enthalten diese Fotos ab jetzt nicht mehr. die Zusammenfassungen ihrer Tage und Wochen verschwinden aus der Suche. dein Journal schreibt diese Zusammenfassungen mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, um die du dich kümmerst, bleiben erhalten. was dein Journal über sie geschrieben hat, kann diese Fotos weiterhin erwähnen. in deiner Fotomediathek ändert sich nichts. gelöschte Fotos kommen bei einem späteren Abgleich nicht zurück.
+journal.window.sources.photos.trash.modal.body = { $quantity ->
+        [one] es verlässt jetzt dein Journal und wartet im Papierkorb; danach wird es endgültig gelöscht. bis dahin kannst du es wiederherstellen. in deiner Fotomediathek ändert sich nichts.
+        *[other] sie verlassen jetzt dein Journal und warten im Papierkorb; danach werden sie endgültig gelöscht. bis dahin kannst du sie wiederherstellen. in deiner Fotomediathek ändert sich nichts.
     }
 
 journal.window.sources.photos.trash.modal.confirm = in den Papierkorb verschieben
@@ -8601,3 +8598,19 @@ journal.window.settings.trash.unread.count = { $quantity ->
     [one] { $count } Eintrag im Papierkorb lässt sich nicht lesen, daher kann dein Journal ihn nicht wiederherstellen und wird ihn nicht endgültig löschen. hol dir damit Hilfe.
    *[other] { $count } Einträge im Papierkorb lassen sich nicht lesen, daher kann dein Journal sie nicht wiederherstellen und wird sie nicht endgültig löschen. hol dir damit Hilfe.
 }
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        [one] { $count } Bild oder Video konnte nicht übernommen werden. dein Journal versucht es weiter.
+        *[other] { $count } Bilder oder Videos konnten nicht übernommen werden. dein Journal versucht es weiter.
+    }
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = dein Journal behält eine kleine Kopie jedes Fotos. wenn du das Original aus diesem Ordner löschst, bleibt nur die kleine Kopie.
+
+journal.window.sources.photos.boundary.small.copy = dein Journal behält eine kleine Kopie jedes Fotos. wenn du das Original aus Fotos löschst, bleibt nur die kleine Kopie.
+
+journal.window.sources.photos.trash.modal.more = was sich noch ändert
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        [one] damit werden das Foto, seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, lassen es ab jetzt weg, und die Zusammenfassungen seines Tages und seiner Woche verschwinden aus der Suche. dein Journal schreibt sie dann mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, die du pflegst, bleiben erhalten; was dein Journal über sie geschrieben hat, kann das Foto weiterhin erwähnen. ein gelöschtes Foto kommt bei einem späteren Abgleich nicht zurück.
+        *[other] damit werden jedes Foto, seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, lassen sie ab jetzt weg, und die Zusammenfassungen ihrer Tage und Wochen verschwinden aus der Suche. dein Journal schreibt sie dann mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, die du pflegst, bleiben erhalten; was dein Journal über sie geschrieben hat, kann die Fotos weiterhin erwähnen. gelöschte Fotos kommen bei einem späteren Abgleich nicht zurück.
+    }

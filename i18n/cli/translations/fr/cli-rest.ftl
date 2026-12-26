@@ -3279,3 +3279,21 @@ journal.cli.offload.stopped.broker.error = libération d’espace interrompue :
 journal.cli.offload.stopped.broker.unreachable = libération d’espace interrompue : impossible de joindre le service de sauvegarde exploité par { $company }.
 
 journal.cli.offload.stopped.hosted.entitlement.inactive = libération d’espace interrompue : { $company } n’exploite pas de sauvegarde pour toi.
+
+journal.cli.depict.input.kind = pas une image : { $path }. rien n’a été modifié. choisis plutôt un fichier image.
+
+journal.cli.describe.input.kind = pas un enregistrement de l’écran ni une image : { $path }. rien n’a été modifié. choisis plutôt un fichier vidéo ou image.
+
+journal.cli.segment.help.move.limits = un enregistrement dont des originaux ont été déplacés vers ta sauvegarde ne peut pas être déplacé tant qu’ils ne sont pas revenus : lance d’abord `{ $command }` avec son jour. une lueur ne peut pas être déplacée vers un nouvel emplacement, seulement là où elle était au départ.
+
+journal.cli.segment.move.held.changed = un autre enregistrement est arrivé après celui-ci au début du déplacement, ou le suivant a été déplacé. rien n’a été modifié. relance la même commande.
+
+journal.cli.segment.move.held.destination = ta sauvegarde détient encore des originaux déplacés depuis un enregistrement à { $path } ; rien ne peut donc y être déplacé. rien n’a été modifié. choisis un autre jour ou une autre heure. si tu ramènes un enregistrement ici, demande d’abord de l’aide, et laisse ta sauvegarde telle quelle d’ici là : ne la désactive pas et ne change pas sa destination.
+
+journal.cli.segment.move.held.source = certains originaux de { $path } ont été déplacés vers ta sauvegarde, et déplacer cet enregistrement l’en couperait. rien n’a été modifié. pour récupérer les originaux de ce jour, lance `{ $command } { $day }`, puis déplace l’enregistrement.
+
+journal.cli.segment.move.held.unknown = une partie du registre de ce que contient ta sauvegarde pour le { $day } est manquante ou illisible ; ton journal ne peut donc pas savoir si cet enregistrement peut être déplacé sans risque. rien n’a été modifié. demande de l’aide pour cela, et laisse ta sauvegarde telle quelle d’ici là : ne la désactive pas et ne change pas sa destination.
+
+journal.cli.segment.relocation.glow = ceci est une lueur, et une lueur ne peut pas être déplacée vers un nouvel emplacement, seulement là où elle était au départ. rien n’a été modifié.
+
+journal.cli.segment.relocation.successor = l’enregistrement suivant ne suit plus celui-ci ; il a donc été laissé tel quel

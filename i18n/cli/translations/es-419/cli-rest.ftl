@@ -3279,3 +3279,21 @@ journal.cli.offload.stopped.broker.error = el traslado se detuvo: el servicio de
 journal.cli.offload.stopped.broker.unreachable = el traslado se detuvo: no se pudo conectar con el servicio de copia de seguridad que opera { $company }.
 
 journal.cli.offload.stopped.hosted.entitlement.inactive = el traslado se detuvo: { $company } no está operando tu copia de seguridad.
+
+journal.cli.depict.input.kind = no es una imagen: { $path }. no se cambió nada. elige un archivo de imagen.
+
+journal.cli.describe.input.kind = no es una grabación de pantalla ni una imagen: { $path }. no se cambió nada. elige un archivo de video o de imagen.
+
+journal.cli.segment.help.move.limits = una grabación con originales trasladados a tu copia de seguridad no se puede mover hasta que vuelvan: primero ejecuta `{ $command }` con su día. un glow no se puede mover a una ubicación nueva, solo de vuelta adonde estuvo primero.
+
+journal.cli.segment.move.held.changed = otra grabación llegó después de esta mientras empezaba el traslado, o la siguiente se movió. no se cambió nada. ejecuta de nuevo el mismo comando.
+
+journal.cli.segment.move.held.destination = tu copia de seguridad todavía guarda originales trasladados desde una grabación en { $path }, así que no se puede mover nada ahí. no se cambió nada. elige otro día u hora. si estás devolviendo una grabación aquí, primero pide ayuda y deja tu copia de seguridad como está hasta entonces: no la desactives ni cambies su destino.
+
+journal.cli.segment.move.held.source = algunos originales de { $path } se trasladaron a tu copia de seguridad, y mover esta grabación la desconectaría de ellos. no se cambió nada. para traer de vuelta los originales de ese día, ejecuta `{ $command } { $day }` y luego mueve la grabación.
+
+journal.cli.segment.move.held.unknown = parte del registro de lo que hay en tu copia de seguridad para { $day } falta o no se puede leer, así que tu diario no puede saber si es seguro mover esta grabación. no se cambió nada. pide ayuda con esto y deja tu copia de seguridad como está hasta entonces: no la desactives ni cambies su destino.
+
+journal.cli.segment.relocation.glow = esto es un glow, y un glow no se puede mover a una ubicación nueva, solo de vuelta adonde estuvo primero. no se cambió nada.
+
+journal.cli.segment.relocation.successor = la grabación siguiente ya no sigue a esta, así que la siguiente se dejó como estaba

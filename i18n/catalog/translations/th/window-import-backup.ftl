@@ -4875,3 +4875,13 @@ journal.window.import.import.delete.copy.waits.erase = ยังไม่ได�
 journal.window.import.import.delete.copy.waits.move = ยังไม่ได้ย้ายรายการนี้ เพราะมีการนำเข้าหรือการลบอื่นกำลังทำงานอยู่ ลองอีกครั้งเมื่อเสร็จแล้ว
 
 journal.window.import.removal.date.added = เพิ่มเมื่อ { $day }
+
+journal.window.import.import.delete.copy.originals.go.many = สื่อต้นฉบับจากช่วงของการนำเข้าเหล่านี้ที่อยู่ในถังขยะจะถูกลบถาวรไปด้วย
+
+journal.window.import.import.delete.copy.originals.go.one = สื่อต้นฉบับจากช่วงของการนำเข้านี้ที่อยู่ในถังขยะจะถูกลบถาวรไปด้วย
+
+journal.window.import.import.delete.copy.originals.stay.many = ไฟล์ต้นฉบับที่เสียหายจากช่วงของการนำเข้าเหล่านี้จะอยู่ในถังขยะจนถึงวันที่ลบถาวร เมื่อลบการนำเข้าเหล่านี้ถาวรแล้ว คุณจะกู้คืนไฟล์เหล่านั้นไม่ได้
+
+journal.window.import.import.delete.copy.originals.stay.one = ไฟล์ต้นฉบับที่เสียหายจากช่วงของการนำเข้านี้จะอยู่ในถังขยะจนถึงวันที่ลบถาวร เมื่อลบการนำเข้านี้ถาวรแล้ว คุณจะกู้คืนไฟล์เหล่านั้นไม่ได้
+
+journal.window.import.import.delete.copy.shared.note = รายการนี้ยังอยู่เพราะข้อมูลรายการ { $time } วันที่ { $day } ของการนำเข้านี้ใน journal เสียหาย รายการดังกล่าวที่แชร์กับอีกการนำเข้าอาจเป็นสำเนาเดียวที่เหลือ ลบรายการนั้นในหน้าความทรงจำแล้วลองอีกครั้ง

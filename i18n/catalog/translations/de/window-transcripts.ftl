@@ -2007,7 +2007,7 @@ journal.window.notifications.week.failed.title = diese Woche konnte nicht gelade
 
 journal.window.notifications.week.loading = diese Woche wird aus deinem Journal geladen...
 
-journal.window.notifications.week.open = in Heute öffnen
+journal.window.notifications.week.open = Wochenseite öffnen
 
 journal.window.speakers.accessible.name.apply.assignment = Zuordnung anwenden
 
@@ -5385,3 +5385,23 @@ journal.window.transcripts.consent.stretch.copy.in.trash.any.other.segments.from
 journal.window.transcripts.attachment.sender = von { $sender }
 
 journal.window.health.capture.audio.quiet = ruhig
+
+journal.window.speakers.heading.named.here = hier benannt
+
+journal.window.speakers.line.picked = { $name }, noch nicht gespeichert
+
+journal.window.speakers.line.search.hint = tippe einen Namen ein, um jemand anderen zu finden
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+        [one] 1 weiterer Treffer. tippe weiter, um die Auswahl einzugrenzen.
+        *[other] { $count } weitere Treffer. tippe weiter, um die Auswahl einzugrenzen.
+    }
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+        [one] 1 Zeile
+        *[other] { $count } Zeilen
+    }
+
+journal.window.transcripts.state.failed.final.audio.part = ein Teil des Audios dieser Aufnahme konnte nicht in Text umgewandelt werden. dein Journal versucht es nicht noch einmal.
+
+journal.window.transcripts.state.failed.final.screen.part = ein Teil dessen, was in dieser Aufnahme auf dem Bildschirm war, konnte nicht beschrieben werden. dein Journal versucht es nicht noch einmal.

@@ -312,7 +312,7 @@ journal.window.settings.clues.banner.kept.out.one = { $entity_name } ကို {
 
 journal.window.settings.clues.banner.moved.many = အမည် { $count } ခုကို { $to_facet } သို့ ရွှေ့ပြီး { $from_facet } မှ ချန်ထားသည်။
 
-journal.window.settings.clues.banner.moved.one = { $entity_name } ကို { $to_facet } သို့ ရွှေ့ပြီး { $from_facet } မှ ချန်ထားသည်။
+journal.window.settings.clues.banner.moved.one = { $entity_name } ကို { $to_facet } သို့ ရွှေ့ပြီး ထိုအမည်ကို { $from_facet } မှ ချန်ထားသည်။
 
 journal.window.settings.clues.banner.moved.up = { $quantity ->
        *[other] ထိပ်ဆုံး { $cap } ခုစာရင်းထဲသို့ { $count } ခု တက်လာသည်။
@@ -362,11 +362,11 @@ journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
    *[other] ထိုအမည်များ ဂျာနယ်ထဲတွင် ဆက်ရှိမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ ထိုအမည်များ၏ { $facet_name } မှတ်စု { $notes } ခုကို { $facet_name } နှင့် ၎င်း၏ သဲလွန်စများတွင် ပြမည်မဟုတ်ပါ။ နောက်မှ အမည်များ ပြန်ထည့်လျှင်လည်း မှတ်စုများ သိမ်းထားဆဲဖြစ်မည်။
 }
 
-journal.window.settings.clues.keepout.body.one.none = { $entity_name } ကို ဂျာနယ်ထဲတွင် ဆက်သိမ်းထားမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ သက်ဆိုင်ရာ မှတ်သားထားသည့် အရာ၏ စာမျက်နှာမှ အချိန်မရွေး ပြန်ထည့်နိုင်သည်။
+journal.window.settings.clues.keepout.body.one.none = { $entity_name } ကို ဂျာနယ်ထဲတွင် ဆက်သိမ်းထားမည်။ ဂျာနယ်က ထိုအမည်ကို { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ သက်ဆိုင်ရာ မှတ်သားထားသည့် အရာ၏ စာမျက်နှာမှ ထိုအမည်ကို အချိန်မရွေး ပြန်ထည့်နိုင်သည်။
 
 journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
-   *[other] { $entity_name } ကို ဂျာနယ်ထဲတွင် ဆက်သိမ်းထားမည်။ ဂျာနယ်က { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ ၎င်း၏ { $facet_name } မှတ်စု { $count } ခုကို { $facet_name } နှင့် ၎င်း၏ သဲလွန်စများတွင် ပြမည်မဟုတ်ပါ။ နောက်မှ အမည်ကို ပြန်ထည့်လျှင်လည်း မှတ်စုများ သိမ်းထားဆဲဖြစ်မည်။
-}
+        *[other] { $entity_name } ကို ဂျာနယ်ထဲတွင် ဆက်သိမ်းထားမည်။ ဂျာနယ်က ထိုအမည်ကို { $facet_name } သို့ အလိုအလျောက် ပြန်မထည့်ပါ။ ဤအမည်ဆိုင်ရာ { $facet_name } မှတ်စု { $count } ခုကို { $facet_name } နှင့် ၎င်း၏ သဲလွန်စများတွင် ပြမည်မဟုတ်ပါ။ နောက်မှ ထိုအမည်ကို ပြန်ထည့်လျှင်လည်း မှတ်စုများ သိမ်းထားဆဲဖြစ်မည်။
+    }
 
 journal.window.settings.clues.keepout.heading.many = အမည် { $count } ခုကို { $facet_name } မှ ချန်ထားမည်လား။
 
@@ -392,10 +392,10 @@ journal.window.settings.clues.move.effect.many.notes = { $quantity ->
        *[other] အမည် { $entities } ခုနှင့် ၎င်းတို့၏ { $from_facet } မှတ်စု { $notes } ခုကို { $to_facet } သို့ ရွှေ့ပြီး နောက်ပိုင်း { $from_facet } မှ ချန်ထားမည်။
     }
 
-journal.window.settings.clues.move.effect.one.none = { $entity_name } ကို { $to_facet } သို့ ရွှေ့ပြီး နောက်ပိုင်း { $from_facet } မှ ချန်ထားမည်။
+journal.window.settings.clues.move.effect.one.none = { $entity_name } ကို { $to_facet } သို့ ရွှေ့ပြီး နောက်ပိုင်း ထိုအမည်ကို { $from_facet } မှ ချန်ထားမည်။
 
 journal.window.settings.clues.move.effect.one.notes = { $quantity ->
-       *[other] { $entity_name } နှင့် ၎င်း၏ { $from_facet } မှတ်စု { $count } ခုကို { $to_facet } သို့ ရွှေ့ပြီး နောက်ပိုင်း { $from_facet } မှ ချန်ထားမည်။
+        *[other] { $entity_name } နှင့် { $from_facet } မှတ်စု { $count } ခုကို { $to_facet } သို့ ရွှေ့ပြီး နောက်ပိုင်း ထိုအမည်ကို { $from_facet } မှ ချန်ထားမည်။
     }
 
 journal.window.settings.clues.move.heading.many = အမည် { $count } ခုကို အခြားကဏ္ဍသို့ ရွှေ့
@@ -418,7 +418,7 @@ journal.window.settings.clues.ripple.heading = သဲလွန်စများ
 
 journal.window.settings.clues.ripple.hint.many = ဤအမည်များထဲမှ { $other_facet } နှင့် မသက်ဆိုင်သည်များ ရှိလျှင် { $other_facet } ကို ပြီးသည်နှင့် ပြန်စစ်နိုင်သည်။
 
-journal.window.settings.clues.ripple.hint.one = ဤအမည်သည် { $other_facet } နှင့် မသက်ဆိုင်လျှင် { $other_facet } ကို ပြီးသည်နှင့် ပြန်စစ်နိုင်သည်။
+journal.window.settings.clues.ripple.hint.one = ထိုအမည်သည် { $other_facet } နှင့် မသက်ဆိုင်လျှင် { $other_facet } ကို ပြီးသည်နှင့် ပြန်စစ်နိုင်သည်။
 
 journal.window.settings.clues.ripple.leaves = { $facet_name } ၏ ထိပ်ဆုံး { $cap } ခုစာရင်းမှ ထွက်မည့် အမည်များ၊ { $names }
 
@@ -426,11 +426,11 @@ journal.window.settings.clues.ripple.moves.up = { $facet_name } ၏ ထိပ်
 
 journal.window.settings.clues.ripple.none = မည်သည့်ကဏ္ဍ၏ ထိပ်ဆုံး သဲလွန်စ { $cap } ခုမျှ မပြောင်းပါ။
 
-journal.window.settings.clues.ripple.reason.majority = ကျန် အသုံးပြုနေသည့် ကဏ္ဍများတွင် ရှိသည့် ၎င်း၏ မှတ်စု { $remaining_total } ခုအနက် { $other_notes } ခုကို { $other_facet } တွင် သိမ်းထားမည်
+journal.window.settings.clues.ripple.reason.majority = ကျန် အသုံးပြုနေသည့် ကဏ္ဍများတွင် ရှိသည့် ဤအမည်၏ မှတ်စု { $remaining_total } ခုအနက် { $other_notes } ခုကို { $other_facet } တွင် သိမ်းထားမည်
 
-journal.window.settings.clues.ripple.reason.only.facet = ၎င်းအတွက် အသုံးပြုနေဆဲ တစ်ခုတည်းသော ကဏ္ဍမှာ { $other_facet } ဖြစ်မည်
+journal.window.settings.clues.ripple.reason.only.facet = ဤအမည်အတွက် အသုံးပြုနေဆဲ တစ်ခုတည်းသော ကဏ္ဍမှာ { $other_facet } ဖြစ်မည်
 
-journal.window.settings.clues.ripple.reason.only.note = ကျန် အသုံးပြုနေသည့် ကဏ္ဍများထဲတွင် ၎င်း၏ တစ်ခုတည်းသော မှတ်စုကို { $other_facet } တွင် သိမ်းထားမည်
+journal.window.settings.clues.ripple.reason.only.note = ကျန် အသုံးပြုနေသည့် ကဏ္ဍများထဲတွင် ဤအမည်၏ တစ်ခုတည်းသော မှတ်စုကို { $other_facet } တွင် သိမ်းထားမည်
 
 journal.window.settings.clues.ripple.waiting = { $other_facet } ၏ စောင့်ဆိုင်းစာရင်း (နံပါတ် { $cap } နောက်) သို့ ဝင်မည့် အမည်များ၊ { $names }
 
@@ -894,7 +894,7 @@ journal.window.settings.facet.action.labels.entity.add.aka.added.another.name = 
 
 journal.window.settings.facet.action.labels.entity.attach.attached.an.entity = မှတ်သားထားသည့် အရာတစ်ခုကို ဆက်စပ်ပြီး
 
-journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = မှတ်သားထားသည့် အရာတစ်ခု၏ ဆက်စပ်မှုကို ဖြုတ်ပြီး
+journal.window.settings.facet.action.labels.entity.detach.detached.an.entity = မှတ်သားထားသည့် အရာတစ်ခုကို ချန်ထားပြီး
 
 journal.window.settings.facet.action.labels.entity.update.updated.an.entity = မှတ်သားထားသည့် အရာတစ်ခုကို အပ်ဒိတ်လုပ်ပြီး
 
@@ -930,7 +930,7 @@ journal.window.settings.facet.mute = ရပ်နား
 
 journal.window.settings.facet.mute.name = { $title }{ $slot1 }ကို ရပ်နား
 
-journal.window.settings.facet.mute.scope.note = ယခင်မှတ်တမ်းနှင့် မှတ်စုများ မပျက်ပါ။ ဤကဏ္ဍထဲ အခိုက်အတန့်အသစ်များ ဆက်မထည့်တော့ဘဲ ပုံမှန်မြင်ကွင်းများနှင့် သဲလွန်စများမှ ဖျောက်ထားမည်။
+journal.window.settings.facet.mute.scope.note = ဤကဏ္ဍကို ရပ်နားထားပါက အခိုက်အတန့်အသစ်များ ဤနေရာသို့ ဆက်မဝင်တော့ဘဲ ပုံမှန်မြင်ကွင်းများနှင့် သဲလွန်စများမှ ပျောက်သွားမည်။ ယခင်အခိုက်အတန့်များနှင့် မှတ်စုများ ဆက်ရှိမည်။
 
 journal.window.settings.facet.mute.toast = "{ $facet }" ကို ရပ်နားပြီး။ ယခင်မှတ်တမ်းနှင့် မှတ်စုများ ကျန်ရှိမည်။ ဤနေရာတွင် အခိုက်အတန့်အသစ်များ မထည့်တော့ပါ။
 
@@ -4043,7 +4043,7 @@ journal.window.sources.devices.kind.label = { $kind ->
        *[other] စက်
     }
 
-journal.window.sources.devices.lede = စက်တစ်လုံးစီသည် ၎င်းမျှဝေထားသည့် ရင်းမြစ်များကိုသာ ပြသည်။
+journal.window.sources.devices.lede = စက်တစ်လုံးစီသည် ၎င်းမျှဝေထားသည့် ရင်းမြစ်များကိုသာ ပြသည်။ စက်တစ်လုံး မျှဝေသည့်အရာကို ထိုစက်ရှိ solstone အက်ပ်တွင် ပြောင်းပါ။
 
 journal.window.sources.devices.scope.by.kind = { $kind ->
         [mac] mac ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
@@ -5496,7 +5496,7 @@ journal.window.sources.photos.transfer.pending = ဂျာနယ်၏ ဆုံ
 journal.window.sources.photos.transfer.received = ရွေးထားသည့် ရက်များအတွက် ဂျာနယ်က လက်ခံရရှိထားသည့် မိတ္တူများ
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-       *[other] ဤဓာတ်ပုံများကို ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲတွင် ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။ ပုံတစ်ပုံစီ၊ ၎င်း၏ သုံးသပ်ချက်နှင့် တည်နေရာရှိလျှင် ၎င်းကိုပါ ရွှေ့မည်။ ပုံများမှ ဖြစ်လာသည့် လုပ်ဆောင်ချက်များတွင် ယခု ထိုပုံများ မပါဝင်တော့ပါ။ သက်ဆိုင်ရာ နေ့နှင့် အပတ်အကြောင်း ရေးထားသည့်စာများလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ဂျာနယ်က ကျန်ရှိသည်များမှ ရွေးထားသည့် စဉ်းစားမှုကို သုံးပြီး ထိုစာများကို ပြန်ရေးမည်။ ထိန်းသိမ်းနေသည့် မှတ်သားထားသည့် အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားသည့်စာတွင် ထိုပုံများအကြောင်း ပါနေနိုင်သည်။ ဓာတ်ပုံစုထဲတွင် မည်သည့်အရာမျှ မပြောင်းပါ။ ဖျက်ထားသည့် ပုံများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+        *[other] ယခု ဂျာနယ်မှ ဖယ်ရှားပြီး အမှိုက်ပုံးထဲတွင် ထားမည်။ ထို့နောက် အပြီးဖျက်မည်။ အပြီးမဖျက်မီ ပြန်ယူနိုင်သည်။ ဓာတ်ပုံစုထဲတွင် မည်သည့်အရာမျှ မပြောင်းလဲပါ။
     }
 
 journal.window.sources.photos.trash.modal.confirm = အမှိုက်ပုံးသို့ ရွှေ့
@@ -7551,3 +7551,17 @@ journal.window.settings.trash.backup.delete.refused = သင့်သိုလ�
 journal.window.settings.trash.unread.count = { $quantity ->
    *[other] အမှိုက်ပုံးထဲရှိ အရာ { $count } ခုကို ဖတ်၍ မရသဖြင့် သင့်ဂျာနယ်က ပြန်လည်ရယူ၍ မရဘဲ အပြီးဖျက်မည် မဟုတ်ပါ။ အကူအညီ ရယူပါ။
 }
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        *[other] ပုံ သို့မဟုတ် ဗီဒီယို { $count } ခုကို ထည့်သွင်းမရပါ။ ဂျာနယ်က ဆက်လက်ကြိုးစားနေသည်။
+    }
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = သင့်ဂျာနယ်က ဓာတ်ပုံတစ်ပုံစီ၏ မိတ္တူအသေးကို သိမ်းထားသည်။ ဤဖိုင်တွဲမှ မူရင်းကို ဖျက်ပါက မိတ္တူအသေးသာ ကျန်မည်။
+
+journal.window.sources.photos.boundary.small.copy = သင့်ဂျာနယ်က ဓာတ်ပုံတစ်ပုံစီ၏ မိတ္တူအသေးကို သိမ်းထားသည်။ Photos မှ မူရင်းကို ဖျက်ပါက မိတ္တူအသေးသာ ကျန်မည်။
+
+journal.window.sources.photos.trash.modal.more = အခြား ပြောင်းလဲမည့်အရာများ
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        *[other] ဓာတ်ပုံတစ်ပုံစီ၊ ၎င်း၏ ခွဲခြမ်းစိတ်ဖြာမှုနှင့် တည်နေရာ ရှိပါက ၎င်းကိုပါ ရွှေ့မည်။ ယင်းတို့မှ ဖြစ်လာသည့် လုပ်ဆောင်ချက်များတွင် ယခု ထိုပုံများ မပါဝင်တော့ပါ။ သက်ဆိုင်ရာ နေ့နှင့် အပတ်အကြောင်း ရေးထားသည့် ဖော်ပြချက်များလည်း ရှာဖွေမှုမှ ဖယ်ရှားမည်။ ဂျာနယ်က ကျန်ရှိသည်များမှ ရွေးထားသည့် စဉ်းစားမှုကို သုံးပြီး ထိုစာများကို ပြန်ရေးမည်။ ထိန်းသိမ်းနေသည့် မှတ်သားထားသည့် အရာများ ဆက်ရှိပြီး ၎င်းတို့အကြောင်း ဂျာနယ် ရေးထားသည့်စာတွင် ထိုပုံများအကြောင်း ပါနေနိုင်သည်။ ဖျက်ထားသည့် ဓာတ်ပုံများ နောက်ထပ် ထပ်တူညှိမှုတွင် ပြန်မဝင်ပါ။
+    }

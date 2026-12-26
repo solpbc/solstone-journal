@@ -5403,3 +5403,13 @@ journal.window.import.import.delete.copy.waits.erase = cet élément n’a pas �
 journal.window.import.import.delete.copy.waits.move = cet élément n’a pas été déplacé, car une importation ou une autre suppression est encore en cours. réessaie une fois qu’elle est terminée.
 
 journal.window.import.removal.date.added = ajouté { $day }
+
+journal.window.import.import.delete.copy.originals.go.many = les médias d’origine de leurs segments présents dans la corbeille sont effacés avec elles.
+
+journal.window.import.import.delete.copy.originals.go.one = les médias d’origine de ses segments présents dans la corbeille sont effacés avec elle.
+
+journal.window.import.import.delete.copy.originals.stay.many = les originaux endommagés de leurs segments restent dans la corbeille jusqu’à leur date d’effacement. une fois les importations effacées, tu ne peux plus récupérer ces originaux.
+
+journal.window.import.import.delete.copy.originals.stay.one = les originaux endommagés de ses segments restent dans la corbeille jusqu’à leur date d’effacement. une fois l’importation effacée, tu ne peux plus récupérer ces originaux.
+
+journal.window.import.import.delete.copy.shared.note = cette importation est restée en place, car l’élément de ton journal pour son entrée de { $time } ({ $day }) est endommagé. cette entrée, partagée avec une autre importation, est peut-être la seule copie restante. supprime cette entrée dans la vue souvenirs, puis réessaie.

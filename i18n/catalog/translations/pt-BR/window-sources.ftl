@@ -605,7 +605,7 @@ journal.window.sources.devices.kind.label = { $kind ->
        *[other] dispositivo
     }
 
-journal.window.sources.devices.lede = cada dispositivo mostra só as fontes que compartilhou.
+journal.window.sources.devices.lede = cada dispositivo mostra só as fontes que compartilhou. altere o que um dispositivo compartilha no app solstone nele.
 
 journal.window.sources.devices.scope.by.kind = { $kind ->
         [mac] altere o que é compartilhado no app solstone no seu mac.
@@ -2860,9 +2860,9 @@ journal.window.sources.photos.transfer.pending = aguardando a decisão do seu di
 journal.window.sources.photos.transfer.received = cópias que seu diário recebeu das datas escolhidas
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
-        [one] esta foto sai do seu diário agora e espera na lixeira até ser apagada. você pode recuperar a foto até lá. isto move a foto, a análise dela e a localização, se houver. as atividades feitas a partir dela deixam de incluí-la agora, e os textos gerados do dia e da semana dela saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar a foto. nada é alterado na sua biblioteca de fotos. uma foto excluída não volta numa sincronização futura.
-        [many] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
-       *[other] estas fotos saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperar as fotos até lá. isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. nada é alterado na sua biblioteca de fotos. fotos excluídas não voltam numa sincronização futura.
+        [one] ela sai do seu diário agora e espera na lixeira até ser apagada. você pode recuperá-la até lá. nada muda na sua biblioteca de fotos.
+        [many] elas saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperá-las até lá. nada muda na sua biblioteca de fotos.
+        *[other] elas saem do seu diário agora e esperam na lixeira até serem apagadas. você pode recuperá-las até lá. nada muda na sua biblioteca de fotos.
     }
 
 journal.window.sources.photos.trash.modal.confirm = mover para a lixeira
@@ -3488,3 +3488,21 @@ journal.window.sources.bluesky.state.unreadable.count = { $quantity ->
     }
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }abra as senhas de app do Google{ $link_end } e entre na sua conta do Google.
+
+journal.window.sources.bluesky.state.media.failing.count = { $quantity ->
+        [one] não foi possível importar { $count } imagem ou vídeo. seu diário continua tentando.
+        [many] não foi possível importar { $count } de imagens ou vídeos. seu diário continua tentando.
+        *[other] não foi possível importar { $count } imagens ou vídeos. seu diário continua tentando.
+    }
+
+journal.window.sources.folders.photos.steady.boundary.small.copy = seu diário guarda uma cópia reduzida de cada foto. se você excluir o arquivo original desta pasta, só a cópia reduzida fica.
+
+journal.window.sources.photos.boundary.small.copy = seu diário guarda uma cópia reduzida de cada foto. se você excluir o arquivo original do Fotos, só a cópia reduzida fica.
+
+journal.window.sources.photos.trash.modal.more = o que mais muda
+
+journal.window.sources.photos.trash.modal.more.body = { $quantity ->
+        [one] isto move a foto, a análise dela e a localização, se houver. as atividades feitas a partir dela deixam de incluí-la agora, e os textos gerados do dia e da semana dela saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar a foto. uma foto excluída não volta numa sincronização futura.
+        [many] isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. fotos excluídas não voltam numa sincronização futura.
+        *[other] isto move cada foto, a análise dela e a localização, se houver. as atividades feitas a partir delas deixam de incluí-las agora, e os textos gerados dos dias e das semanas delas saem da busca. depois, seu diário escreve esses textos de novo a partir do que resta, com o pensamento que você escolheu. as entidades que você acompanha continuam lá, e o que seu diário escreveu sobre elas ainda pode mencionar as fotos. fotos excluídas não voltam numa sincronização futura.
+    }

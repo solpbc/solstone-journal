@@ -5176,3 +5176,31 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = der Papierkorb konnte nicht auf Originale geprüft werden, deshalb kannst du das noch nicht endgültig löschen.
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = die Entfernung aus deinen Sicherungen umfasst auch Kopien der beschädigten Originale aus der Zeit, bevor sie in den Papierkorb verschoben wurden. diese Kopien können die letzte intakte Kopie enthalten.
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = die beschädigten Originale bleiben bis zu ihrem Löschdatum im Papierkorb. sobald ihr Segment endgültig gelöscht ist, kannst du sie nicht mehr wiederherstellen.
+
+journal.window.home.today.nothing.written.yet = von heute ist noch nichts aufgeschrieben. dein Journal ergänzt das im Laufe des Tages.
+
+journal.window.home.today.summary.not.written.yet = die Zusammenfassung von heute ist noch nicht geschrieben.
+
+journal.window.items.reader.photo.text = Text im Foto
+
+journal.window.items.reader.small.copy = kleine Kopie
+
+journal.window.shared.date.format.source.agent = dein Agent
+
+journal.window.shared.date.format.source.computer = dein Computer
+
+journal.window.shared.date.format.source.device = dein Gerät
+
+journal.window.shared.date.format.source.ipad = dein iPad
+
+journal.window.shared.date.format.source.iphone = dein iPhone
+
+journal.window.shared.date.format.source.mac = dein Mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = Obsidian-Notizen
+
+journal.window.shared.date.format.source.tablet = dein Tablet
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }

@@ -3724,3 +3724,7 @@ journal.window.backup.restored.untold = { $files_quantity ->
     }
 
 journal.window.backup.restored.untold.unknown = quando seu diário foi restaurado, não foi possível verificar se falta algum arquivo. procure ajuda para procurar os que faltarem, e mantenha o armazenamento do seu backup até que alguém tenha ajudado você nessa busca: eles ainda podem estar lá.
+
+journal.window.items.reader.photo.text = texto na foto
+
+journal.window.items.reader.small.copy = cópia reduzida

@@ -1605,7 +1605,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = ప్ర�
 
 journal.window.stats.accessible.name.selected.token.day = ఎంచుకున్న టోకెన్ రోజు
 
-journal.window.stats.activities.accessible = గత 30 రోజుల కార్యకలాపాల సంఖ్యను చూపే బార్ చార్ట్
+journal.window.stats.activities.accessible = కార్యకలాపాలు ఉన్న గత 30 రోజులకు రకం వారీగా కార్యకలాపాల సంఖ్య
 
 journal.window.stats.activities.empty = ఇంకా కార్యకలాప డేటా లేదు
 
@@ -1725,7 +1725,7 @@ journal.window.stats.empty.processing.link = { $heading_start }ఇంకా గ�
 
 journal.window.stats.empty.processing.status.link = { $heading_start }ఇంకా గణాంకాలు లేవు. { $heading_end }{ $health_start }స్థితి{ $health_end }లో ప్రాసెసింగ్‌ను సరిచూడండి.
 
-journal.window.stats.facets.accessible = గత 30 రోజుల ఫాసెట్ పంపిణీ చూపే ఫాసెట్‌ల బార్ చార్ట్
+journal.window.stats.facets.accessible = కార్యకలాపాలు ఉన్న గత 30 రోజులకు ఫాసెట్ వారీగా కార్యకలాపాల సంఖ్య
 
 journal.window.stats.facets.empty = ఇంకా ఫాసెట్ డేటా లేదు
 
@@ -1801,7 +1801,7 @@ journal.window.stats.section.heading.activities = కార్యకలాపా
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = కార్యకలాప హీట్‌మ్యాప్ (మీ జర్నల్ మొదలైనప్పటి నుండి)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = మీ జర్నల్‌లో రోజుకు ఆడియో మరియు స్క్రీన్ గంటలు
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = రోజుకు ఆడియో, స్క్రీన్ గంటలు (కలిసి జరిగేటప్పుడు రెండూ లెక్కించి)
 
 journal.window.stats.section.heading.facets = ఫాసెట్‌లు
 
@@ -1891,7 +1891,7 @@ journal.window.stats.visible.text.since.your.journal.began = మీ జర్న
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = చార్ట్ రోజువారీ సారాంశాన్ని చూపిస్తుంది. ఎంచుకున్న రోజు మొత్తాల్లో తాజా ఎంట్రీలు ఉంటాయి, కాబట్టి అవి కొద్ది సేపు చార్ట్‌కు భిన్నంగా ఉండవచ్చు.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = గత 30 రోజులు రెండు విధాలుగా విడగొట్టబడ్డాయి: కింద ఫాసెట్ ప్రకారం, తర్వాత కార్యకలాపం ప్రకారం.
+journal.window.stats.visible.text.the.last.days.split.two.ways = కార్యకలాపాలు ఉన్న గత 30 రోజుల కార్యకలాపాల సంఖ్య: ముందు ఫాసెట్ వారీగా, తర్వాత రకం వారీగా
 
 journal.window.talent.pulse.body.unavailable = మీ ఇటీవలి కార్యకలాపాన్ని సారాంశం చేయలేకపోయింది.
 

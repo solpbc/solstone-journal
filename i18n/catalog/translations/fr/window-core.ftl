@@ -5500,3 +5500,27 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = impossible de vérifier si la corbeille contient des originaux ; tu ne peux donc pas encore effacer ceci.
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = ce qui est retiré de tes sauvegardes inclut aussi les copies des originaux endommagés datant d’avant leur mise à la corbeille. ces copies peuvent inclure la dernière copie intacte.
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = les originaux endommagés restent dans la corbeille jusqu’à leur date d’effacement. une fois leur segment effacé, tu ne peux plus les récupérer.
+
+journal.window.home.today.nothing.written.yet = aucune synthèse d’aujourd’hui pour l’instant. ton journal la complète au fil de la journée.
+
+journal.window.home.today.summary.not.written.yet = le résumé d’aujourd’hui n’est pas encore rédigé.
+
+journal.window.shared.date.format.source.agent = ton agent
+
+journal.window.shared.date.format.source.computer = ton ordinateur
+
+journal.window.shared.date.format.source.device = ton appareil
+
+journal.window.shared.date.format.source.ipad = ton ipad
+
+journal.window.shared.date.format.source.iphone = ton iphone
+
+journal.window.shared.date.format.source.mac = ton mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = notes Obsidian
+
+journal.window.shared.date.format.source.tablet = ta tablette
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }

@@ -4210,7 +4210,7 @@ journal.window.notifications.week.failed.title = não foi possível carregar est
 
 journal.window.notifications.week.loading = carregando esta semana do seu diário...
 
-journal.window.notifications.week.open = abrir em hoje
+journal.window.notifications.week.open = abrir a página da semana
 
 journal.window.security.notice.device.body = o app solstone de lá está sem uma correção de segurança. atualize-o para a versão { $version } ou posterior.
 
@@ -4329,3 +4329,13 @@ journal.window.import.import.delete.copy.waits.erase = isto não foi apagado por
 journal.window.import.import.delete.copy.waits.move = isto não foi movido porque uma importação ou outra exclusão ainda está em andamento. tente novamente quando ela terminar.
 
 journal.window.import.removal.date.added = adicionada em { $day }
+
+journal.window.import.import.delete.copy.originals.go.many = a mídia original dos segmentos delas que está na lixeira é apagada junto com elas.
+
+journal.window.import.import.delete.copy.originals.go.one = a mídia original dos segmentos dela que está na lixeira é apagada junto com ela.
+
+journal.window.import.import.delete.copy.originals.stay.many = os originais danificados dos segmentos delas continuam na lixeira até a data em que serão apagados. depois que as importações forem apagadas, não será possível recuperá-los.
+
+journal.window.import.import.delete.copy.originals.stay.one = os originais danificados dos segmentos dela continuam na lixeira até a data em que serão apagados. depois que a importação for apagada, não será possível recuperá-los.
+
+journal.window.import.import.delete.copy.shared.note = isto ficou porque o registro do seu diário da entrada de { $time } em { $day } está danificado. essa entrada, compartilhada com outra importação, talvez seja a única cópia que restou. exclua essa entrada na visualização lembranças e tente novamente.

@@ -1539,7 +1539,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = tabela de a
 
 journal.window.stats.accessible.name.selected.token.day = dia de tokens selecionado
 
-journal.window.stats.activities.accessible = gráfico de barras de atividades mostrando a contagem de atividades nos últimos 30 dias
+journal.window.stats.activities.accessible = contagem de atividades por tipo nos últimos 30 dias com atividades
 
 journal.window.stats.activities.empty = nenhum dado de atividade ainda
 
@@ -1665,7 +1665,7 @@ journal.window.stats.empty.processing.link = { $heading_start }ainda não há es
 
 journal.window.stats.empty.processing.status.link = { $heading_start }ainda não há estatísticas. { $heading_end }verifique o processamento em { $health_start }estado{ $health_end }.
 
-journal.window.stats.facets.accessible = gráfico de barras de facetas mostrando a distribuição das facetas nos últimos 30 dias
+journal.window.stats.facets.accessible = contagem de atividades por faceta nos últimos 30 dias com atividades
 
 journal.window.stats.facets.empty = nenhum dado de faceta ainda
 
@@ -1747,7 +1747,7 @@ journal.window.stats.section.heading.activities = atividades
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = mapa de atividade (desde que o seu diário começou)
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = horas de áudio e de tela no seu diário, por dia
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = horas de áudio e de tela por dia, contando as duas quando se sobrepõem
 
 journal.window.stats.section.heading.facets = facetas
 
@@ -1847,7 +1847,7 @@ journal.window.stats.visible.text.since.your.journal.began = desde que o seu di�
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = o gráfico mostra o resumo diário. os totais do dia selecionado incluem as entradas mais recentes, então podem diferir do gráfico por um instante.
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = os últimos 30 dias, divididos de duas formas: por faceta abaixo, depois por atividade.
+journal.window.stats.visible.text.the.last.days.split.two.ways = contagem de atividades dos últimos 30 dias com atividades, primeiro por faceta, depois por tipo
 
 journal.window.thinking.accessible.name.provider = provedor
 
@@ -3824,3 +3824,21 @@ journal.window.speakers.who.voice.changed = a lista de vozes mudou desde que voc
 journal.window.thinking.lane.switch.local.from.endpoint = o processamento vai ser executado direto no computador do seu diário. seu endpoint continua salvo. você pode voltar quando quiser.
 
 journal.window.thinking.chatgpt.store.unavailable = seu diário não consegue abrir o acesso dele ao ChatGPT agora. recarregue esta página para tentar novamente. se continuar acontecendo, verifique se o armazenamento de chaves no computador do seu diário, como o chaveiro no linux, está em execução e desbloqueado.
+
+journal.window.speakers.heading.named.here = com nome aqui
+
+journal.window.speakers.line.picked = { $name }, ainda sem salvar
+
+journal.window.speakers.line.search.hint = digite um nome para encontrar outra pessoa
+
+journal.window.speakers.line.search.more = { $count_quantity ->
+        [one] { $count } correspondência a mais. continue digitando para refinar.
+        [many] { $count } de correspondências a mais. continue digitando para refinar.
+        *[other] { $count } correspondências a mais. continue digitando para refinar.
+    }
+
+journal.window.speakers.named.line.count = { $count_quantity ->
+        [one] { $count } linha
+        [many] { $count } de linhas
+        *[other] { $count } linhas
+    }

@@ -4863,3 +4863,31 @@ journal.window.shared.app.window.explanation.checking.the.trash.for.originals = 
 journal.window.shared.app.window.explanation.couldn.t.check.the.trash.for = အမှိုက်ပုံးထဲတွင် မူရင်းဖိုင်များ ရှိမရှိ စစ်ဆေးမရသဖြင့် ဤအရာကို အပြီးမဖျက်နိုင်သေးပါ။
 journal.window.shared.app.window.explanation.removal.from.your.backups.also.includes = အရန်မိတ္တူများထဲမှ ဖယ်ရှားရာတွင် ပျက်စီးနေသည့် မူရင်းဖိုင်များ အမှိုက်ပုံးသို့ မရောက်မီက ထိုဖိုင်များ၏ မိတ္တူများလည်း ပါဝင်သည်။ ထိုမိတ္တူများထဲတွင် နောက်ဆုံး ကောင်းမွန်နေသည့် မိတ္တူ ပါဝင်နေနိုင်သည်။
 journal.window.shared.app.window.explanation.the.damaged.originals.stay.in.the.trash = ပျက်စီးနေသည့် မူရင်းဖိုင်များသည် အပြီးဖျက်မည့်ရက်အထိ အမှိုက်ပုံးထဲတွင် ဆက်ရှိနေမည်။ ၎င်းတို့၏ အပိုင်းကို အပြီးဖျက်ပြီးပါက ပြန်လည်ရယူ၍ မရနိုင်တော့ပါ။
+
+journal.window.home.today.nothing.written.yet = ယနေ့အတွက် ရေးထားသည့် ဖော်ပြချက် မရှိသေးပါ။ တစ်နေ့တာ ဖြတ်သန်းလာသည်နှင့်အမျှ ဂျာနယ်က ဤနေရာတွင် ဖြည့်သွင်းသွားမည်။
+
+journal.window.home.today.summary.not.written.yet = ယနေ့၏ အနှစ်ချုပ်ကို မရေးရသေးပါ။
+
+journal.window.items.reader.photo.text = ဓာတ်ပုံထဲရှိ စာသား
+
+journal.window.items.reader.small.copy = မိတ္တူအသေး
+
+journal.window.shared.date.format.source.agent = အေးဂျင့်
+
+journal.window.shared.date.format.source.computer = ကွန်ပျူတာ
+
+journal.window.shared.date.format.source.device = စက်
+
+journal.window.shared.date.format.source.ipad = ipad
+
+journal.window.shared.date.format.source.iphone = iphone
+
+journal.window.shared.date.format.source.mac = mac
+
+journal.window.shared.date.format.source.named = { $source } ({ $name })
+
+journal.window.shared.date.format.source.obsidian.notes = Obsidian မှတ်စုများ
+
+journal.window.shared.date.format.source.tablet = တက်ဘလက်
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
