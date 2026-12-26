@@ -2331,6 +2331,50 @@ async function main() {
     assert.deepStrictEqual(hear(8000), [words]);
   });
 
+  await test('a slow open is put to a screen reader once for a press, also when the link is lost and comes back', async () => {
+    const p = glancePage();
+    const stream = liveStream(p);
+    stream.sources[0].open();
+    stream.sources[0].send('continuity', { state: 'connected' });
+    const hear = listener(p);
+    let fail;
+    const go = () => p.win.solMoves.run({ to: { view: 'today' }, again: go }, ({ signal }) => new Promise((_, reject) => {
+      fail = reject;
+      signal.addEventListener('abort', () => reject(signal.reason));
+    }));
+    const shown = () => p.el('move-notice')?.querySelector('.move-notice-text').textContent;
+    go();
+    await settle();
+    assert.deepStrictEqual(hear(3000), [OPENING]);
+    for (const time of ['once', 'twice']) {
+      await loseStream(p, stream);
+      assert.strictEqual(p.el('move-notice'), null, `control: ${time}, the reconnect layer speaks for the lost link`);
+      await returnStream(p, stream);
+      assert.deepStrictEqual([hear(4000), shown()], [[], OPENING], `lost ${time}: it stands again and isn't put to one again`);
+      assert.strictEqual(p.el('move-notice').querySelectorAll('button').length, 1, 'with its cancel');
+    }
+    fail(new Error('no'));
+    await settle();
+    assert.deepStrictEqual(hear(4000), [NOT_OPENED], 'that it failed is said');
+    p.el('move-notice').querySelectorAll('button').find((button) => button.textContent === 'try again').click();
+    await settle();
+    assert.deepStrictEqual(hear(4000), [OPENING], 'a new press is said anew');
+  });
+
+  await test('an open that gets slow while the link is lost is put to a screen reader once it is back', async () => {
+    const p = glancePage();
+    const stream = liveStream(p);
+    stream.sources[0].open();
+    stream.sources[0].send('continuity', { state: 'connected' });
+    const hear = listener(p);
+    await loseStream(p, stream);
+    p.win.solMoves.run({ to: { view: 'today' } }, ({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason))));
+    await settle();
+    assert.deepStrictEqual([hear(2500), p.el('move-notice')], [[], null], 'control: nothing while it is lost');
+    await returnStream(p, stream);
+    assert.deepStrictEqual(hear(4000), [OPENING]);
+  });
+
   await test('the way back is one button, kept as it changes, and calls the latest answer', () => {
     const p = glancePage();
     const slot = p.doc.createElement('div');

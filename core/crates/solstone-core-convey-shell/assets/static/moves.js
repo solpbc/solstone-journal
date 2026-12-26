@@ -120,6 +120,7 @@
         mine.node.removeAttribute('tabindex');
       }
       Object.assign(mine, { due: false, said: !covered(mine.node) });
+      if (mine.said && mine.kind === 'progress' && out) out.posted = true;
       measure();
       intoView(mine.node);
       // Moved to another layer after that, a live region would be announced again.
@@ -158,7 +159,10 @@
     node.setAttribute('data-kind', kind);
     const line = document.createElement('p');
     line.className = 'move-notice-text';
-    line.setAttribute('role', kind === 'progress' ? 'status' : 'alert');
+    // That an open is slow is put to a screen reader once for a press. After a lost link it
+    // is only shown again. Whether the first time was read out can't be known here.
+    const quietly = kind === 'progress' && out?.posted;
+    line.setAttribute('role', quietly ? 'none' : kind === 'progress' ? 'status' : 'alert');
     node.appendChild(line);
     const buttons = actions.map(([label, act]) => {
       const button = document.createElement('button');
@@ -312,6 +316,7 @@
       from: (asked && window.SolGlance?.current()) || null,
       opener: mode === 'pop' ? null : justPressed(),
       place: null,
+      posted: false,
       unsent: Date.now() - stoppedAt < PRESS_MS,
       pastLock: false,
       get committed() { return committed; },
