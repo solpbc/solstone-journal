@@ -1600,6 +1600,8 @@
     awaitBack,
     mayLoad,
     mayMount,
+    // By itself, so only with nothing unfinished in the page.
+    startOver: () => startOver(viewNow(), { pressed: false }),
     // The view on the page is about to be put there once more (mount-workspace.js).
     mountsAgain: () => window.solPlaces?.mountsAgain({ href: drawnHref, entry: entryId, at: position }),
     renew,

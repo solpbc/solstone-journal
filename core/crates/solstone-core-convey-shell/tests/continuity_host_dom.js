@@ -326,9 +326,9 @@ test('lock: an answer from another journal lets go of every unanswered change, a
   assert.strictEqual(told, 1);
 });
 
-// A page with its stream open, of a journal by this name.
 // A read of what the owner searched for.
 const WORDS = '/app/search/api/search?q=words';
+// A page with its stream open, of a journal by this name.
 async function pageOf(name, options = {}) {
   const page = makePage(options);
   if (name) page.policy.journal_id = name;
@@ -444,8 +444,10 @@ test('journal: what sends more without a press asks whose journal answers now', 
     if (cut) page.sources[0].onerror({});
     page.policy.journal_id = now;
     assert.strictEqual(await whose(), answer, name);
-    assert.strictEqual(page.left.length, answer === 'other' ? 1 : 0, name);
-    if (answer === 'other') continue;
+    // A name behind a new stream can be another journal's, so this page is over too.
+    const over = answer === 'other' || (cut && before === 'unmarked' && now === 'one');
+    assert.strictEqual(page.left.length, over ? 1 : 0, name);
+    if (over) continue;
     // Once it has had a name, only that name proves it.
     const next = before === 'one' && now === 'unmarked' ? 'unproved' : 'same';
     assert.strictEqual(await page.window.solContinuity.thisJournal()(), next, `${name}: the owner's next press`);
@@ -654,7 +656,7 @@ test('journal: a first stream that fails parts the page from the journal it had 
   // Whether anything had come before the break, and who is there after it.
   for (const [had, who, answer] of [
     ['nothing', 'one', 'same'], ['nothing', 'two', 'same'],
-    ['a read', 'one', 'unproved'], ['a read', 'two', 'unproved'],
+    ['a read', 'one', 'other'], ['a read', 'two', 'other'],
     ['its name', 'one', 'same'], ['its name', 'two', 'other'],
   ]) {
     const why = `${had}, then ${who}`;
@@ -673,8 +675,10 @@ test('journal: a first stream that fails parts the page from the journal it had 
     await flush();
     page.policy.journal_id = who;
     page.policyAnswers = true;
+    const sent = page.of('/api/shell').length;
     await reopen(page);
     assert.strictEqual(page.sources.length, 2, why);
+    if (answer === 'other') assert.strictEqual(page.of('/api/shell').length, sent, `${why}: nothing went to it`);
     if (answer !== 'other') assert.strictEqual(await page.window.solDashboardLock.sameJournal(), answer, why);
     assert.strictEqual(page.left.length, answer === 'other' ? 1 : 0, why);
     for (let n = 0; n < 10 && !read.done; n += 1) {
@@ -966,6 +970,154 @@ test('sent late: a page the app prepared asks on being shown, hidden before that
   }
 });
 
+// The page has had an answer, so there is a journal its content is of, but not its name.
+test('journal: a name is the page\'s own only when it was asked for before anything came between', async () => {
+  // How it was asked as the page began, what the first stream did, and who names itself.
+  for (const [how, who, left, sent] of [
+    ['prepared, no answer', 'two', 1, 0], ['prepared, no answer', 'one', 1, 0],
+    ['prepared, answered after it was shown', 'one', 0, 1],
+    ['failed, then a read answered, then its name', 'one', 0, 1],
+    ['failed, then a read answered, then its name', 'two', 1, 0],
+    ['failed, then a read answered, and no name', 'one', 1, 0],
+    ['failed, then a read answered, and no name', 'two', 1, 0],
+  ]) {
+    const why = `${how}: ${who}`;
+    const prepared = how.startsWith('prepared');
+    const page = await pageOf('one', { stream: false, policyAnswers: false, ...(prepared && { start: state(1, 'preparing') }) });
+    const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+    const say = (call, name) => call.respond(200, JSON.stringify({ ...page.policy, journal_id: name }));
+    assert.strictEqual(names().length, 1, `${why}: asked as the page began`);
+    settledState(page.window.apiJson('/api/shell'));
+    await flush();
+    if (prepared) {
+      page.of('/api/shell')[0].respond(200, '{"n":1}');
+      await flush();
+      const [first] = names();
+      if (how.endsWith('no answer')) first.respond(503);
+      await page.clock.advance(1000);
+      page.says(state(2, 'visible'));
+      await flush();
+      if (!how.endsWith('no answer')) say(first, 'one');
+      await flush();
+    } else {
+      page.sources[0].onerror({});
+      names().forEach((call) => call.fail(page.noAnswer()));
+      await flush();
+      assert.strictEqual(names().length, 0, why);
+      page.of('/api/shell')[0].respond(200, '{"n":1}');
+      await flush();
+      assert.strictEqual(names().length, 1, `${why}: and at once with the first answer`);
+      if (how.endsWith('its name')) say(names()[0], 'one'); else names()[0].respond(503);
+      await flush();
+    }
+    const read = settledState(page.window.apiJson(WORDS));
+    await flush();
+    assert.strictEqual(page.of(WORDS).length, 0, `${why}: nothing says who is there`);
+    page.policy.journal_id = who;
+    page.policyAnswers = true;
+    names().forEach((call) => say(call, who));
+    await reopen(page);
+    for (let n = 0; n < 20 && !read.done && !page.left.length; n += 1) {
+      names().forEach((call) => say(call, who));
+      page.of(WORDS).forEach((call) => call.respond(200, '{"n":2}'));
+      await flush();
+      await page.clock.advance(500);
+    }
+    assert.deepStrictEqual([page.left.length, page.of(WORDS).length], [left, sent], why);
+    assert.deepStrictEqual(page.assigned.length, left, why);
+  }
+});
+
+test('journal: a page that can\'t tell whose it is stays while something in it is unfinished, and sends nothing', async () => {
+  const page = await pageOf('one', { stream: false, policyAnswers: false });
+  let held = true;
+  const asked = [];
+  page.window.solRouter = { startOver() { asked.push(1); if (!held) page.window.solDashboardLock.startOver('/app/items/'); } };
+  settledState(page.window.apiJson('/api/shell'));
+  await flush();
+  page.of('/api/shell')[0].respond(200, '{"n":1}');
+  await flush();
+  page.of('/api/dashboard-lock')[0].fail(page.noAnswer());
+  page.sources[0].onerror({});
+  page.policyAnswers = true;
+  await reopen(page);
+  assert.deepStrictEqual([asked.length > 0, page.left], [true, []]);
+  const read = settledState(page.window.apiJson(WORDS));
+  await page.clock.advance(20_000);
+  assert.deepStrictEqual([page.of(WORDS).length, page.window.readOutcome(read.error)], [0, 'transient']);
+  held = false;
+  await page.window.solDashboardLock.refresh(true);
+  assert.deepStrictEqual(page.assigned, ['/app/items/']);
+});
+
+test('sent at first: another tab for a while costs nothing while the first stream is on its way', async () => {
+  const page = await pageOf('one', { stream: false });
+  settledState(page.window.apiJson('/api/shell'));
+  await flush();
+  page.of('/api/shell')[0].respond(200, '{"n":1}');
+  await flush();
+  hide(page, true);
+  await page.clock.advance(3000);
+  hide(page, false);
+  settledState(page.window.apiJson(WORDS));
+  assert.strictEqual(page.of(WORDS).length, 1, 'in the same turn');
+});
+
+test('sent at first: a stream that has been silent while the page was hidden proves nothing until it is heard again', async () => {
+  for (const who of ['one', 'two']) {
+    const page = await pageOf('one');
+    const lock = page.window.solDashboardLock;
+    hide(page, true);
+    await page.clock.advance(3000);
+    hide(page, false);
+    assert.ok(lock.proven, 'a short while is nothing');
+    hide(page, true);
+    await page.clock.advance(3_600_000);
+    page.policyAnswers = false;
+    hide(page, false);
+    const read = settledState(page.window.apiJson(WORDS));
+    await flush();
+    assert.deepStrictEqual([lock.proven, page.of(WORDS).length], [false, 0], who);
+    page.policy.journal_id = who;
+    page.policyAnswers = true;
+    page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+    await flush();
+    assert.deepStrictEqual([page.of(WORDS).length, page.left.length], who === 'one' ? [1, 0] : [0, 1], who);
+    if (who === 'two') continue;
+    page.of(WORDS)[0].respond(200, '{"n":1}');
+    await flush();
+    same(read.value, { n: 1 });
+    // What it hears at once can have been under way since before. Later is news.
+    const beat = () => page.sources[0].dispatchEvent({ type: 'heartbeat', data: '{}' });
+    beat();
+    assert.strictEqual(lock.proven, false);
+    await page.clock.advance(3000);
+    beat();
+    assert.strictEqual(lock.proven, !page.sources[0].closed);
+  }
+});
+
+test('sent at first: a read made while the question is out waits for one that is asked after it', async () => {
+  const page = await pageOf('one');
+  page.policyAnswers = false;
+  page.sources[0].onerror({});
+  const names = () => page.of('/api/dashboard-lock').filter((call) => !call.settled);
+  const first = settledState(page.window.apiJson('/app/items/api/list'));
+  await flush();
+  assert.strictEqual(names().length, 1);
+  const [asked] = names();
+  const later = ['a', 'b', 'c'].map((q) => settledState(page.window.apiJson(`${WORDS}${q}`)));
+  await flush();
+  assert.strictEqual(names().length, 1, 'one at a time');
+  asked.respond(200, JSON.stringify(page.policy));
+  await flush();
+  assert.strictEqual(page.of('/app/items/api/list').length, 1);
+  assert.deepStrictEqual([page.of(`${WORDS}a`).length, names().length], [0, 1], 'and one more for all of those');
+  names()[0].respond(200, JSON.stringify({ ...page.policy, journal_id: 'two' }));
+  await flush();
+  assert.deepStrictEqual([page.of(`${WORDS}a`).length, page.left.length, first.done, later.some((one) => one.value)], [0, 1, false, false]);
+});
+
 test('sent again: with no stream to vouch for the journal, a retry asks first', async () => {
   // A plain fetch goes again only after a refusal, on the screen.
   for (const [start, plain] of [['preparing', false], ['visible', false], ['visible', true]]) {
@@ -1172,7 +1324,12 @@ test('journal: one that never had a name is known by the page\'s first stream al
   ]) {
     const first = steps.find((step) => !['open', 'cut', 'ask'].includes(step));
     const page = await pageOf(first === 'none' ? 'one' : first, { stream: false, ...(first === 'none' && { policyAnswers: false }) });
-    if (first === 'none') { page.of('/api/dashboard-lock').forEach((call) => call.respond(503)); await flush(); page.policyAnswers = true; }
+    if (first === 'none') {
+      page.of('/api/dashboard-lock').forEach((call) => call.respond(503));
+      await flush();
+      page.policy.journal_id = steps.at(-1);
+      page.policyAnswers = true;
+    }
     let late = null;
     const lock = page.window.solDashboardLock;
     for (const step of steps) {
@@ -1204,8 +1361,11 @@ test('journal: one that never had a name is known by the page\'s first stream al
         page.policy.journal_id = step;
         await lock.refresh(true);
       }
+      if (page.left.length) break;
     }
-    assert.deepStrictEqual([await lock.sameJournal(), await lock.sameJournal(), page.left], [answer, answer, []], steps.join(', '));
+    // Once one with a name answers, the page that can't tell is over.
+    const gone = answer === 'unproved' && steps.at(-1).endsWith('one');
+    assert.deepStrictEqual([await lock.sameJournal(), await lock.sameJournal(), page.left], gone ? ['other', 'other', [0]] : [answer, answer, []], steps.join(', '));
   }
   const page = await pageOf('unmarked');
   page.window.solDashboardLock.startOver('/app/search/');

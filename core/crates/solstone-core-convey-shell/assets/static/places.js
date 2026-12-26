@@ -44,7 +44,7 @@
   // view's old place in it: `save()` carries that until the view has drawn it.
   const typedEarly = () => {
     const saved = ask('save');
-    return saved?.unfinished ? saved : null;
+    return saved === FAILED || saved?.unfinished ? saved : null;
   };
   // A visit takes over the view's stored place, unless unfinished work is waiting
   // there that this visit wasn't opened with.
@@ -138,7 +138,7 @@
   function capture({ href, entry, at, anchor }) {
     if (!on || !(undrawn() || (window.SolViews?.current() && hooks()))) return null;
     let place;
-    if (undrawn() && !typedEarly()) {
+    if (undrawn() && [null, FAILED].includes(typedEarly())) {
       place = Object.assign({}, on.place, { entry, at });
     } else {
       const saved = ask('save') || {};
@@ -421,7 +421,7 @@
   // One that never drew holds the place it was opened with, or what the owner began in
   // it all the same.
   function mountsAgain(stands) {
-    if (!on || !hooks() || (undrawn() && !typedEarly())) return;
+    if (!on || !hooks() || (undrawn() && [null, FAILED].includes(typedEarly()))) return;
     Object.assign(on, { place: capture(stands), drew: false });
   }
 

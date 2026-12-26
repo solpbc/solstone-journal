@@ -541,30 +541,33 @@
   // It has no name while its identity can't be read, and that is no other one.
   // `on` is the stream that was open when it was asked. An answer that comes behind a
   // newer one can be from before it, and says nothing of who answers there now.
+  // `own`: nothing could have come between the page and its journal by then.
   const openNow = () => window.appEvents?.openStream?.() || null;
-  function answeredBy(name, on) {
+  function answeredBy(name, on, own) {
     if (!name) return;
     const stream = openNow();
     const current = on === stream;
-    if (current && (name !== 'unmarked' || !journal)) heardOn = stream;
+    if (current && stream && (name !== 'unmarked' || !journal)) heardOn = stream;
     if (!journal) {
       // A page that hasn't had a name takes one only while nothing has broken since it
       // began: before its first stream, or on that one. If it was answered without a
       // name before, that one stream is all that ties the two together.
-      const unbroken = window.appEvents?.unbroken?.() !== false;
       if (name !== 'unmarked') {
-        if (!unbroken || (journalName !== null && (!current || !stream || stream !== unnamedOn))) unproved = true;
+        if (!own || (journalName !== null && (!current || !stream || stream !== unnamedOn))) unproved = true;
       } else if (current && stream) {
-        if (unbroken) unnamedOn = stream;
+        if (own) unnamedOn = stream;
         else unproved = true;
       }
     }
     journalName = name;
+    window.appEvents?.reach?.();
     if (name === 'unmarked') return;
     const another = journal && journal !== name;
     journal = name;
-    if (!another) return;
-    startOver('/');
+    if (another) startOver('/');
+    // What is on the page can be another's than the one that has said its name, so a
+    // new page takes over once the owner has nothing unfinished in this one.
+    else if (unproved) window.solRouter?.startOver ? window.solRouter.startOver() : startOver(location.pathname.match(/^\/app\/[^/]+\//)?.[0] || '/');
   }
   // Behind a new stream there can be another journal. The page asks as the stream
   // opens, and when that gets no usable answer it goes on asking, less and less often,
@@ -605,13 +608,10 @@
     return openNow() || (!heard && window.appEvents?.unbroken?.() !== false) ? 'same' : 'unread';
   }
 
-  // The same for reads (api.js), which can be many at once. One question does for all
-  // of them on the stream it went out on, the page's own included. With none open, it
-  // does until the page is shown or hidden.
-  let asking = null;
-  for (const [target, type] of [[document, 'visibilitychange'], [window, 'sol-host-state']]) {
-    target.addEventListener(type, () => { asking = null; });
-  }
+  // The same for reads (api.js), which can be many at once. On the stream that is open,
+  // the page's own question does for all of them. Otherwise one does for every read
+  // that was made before it went out, so its answer is never older than the read.
+  let line = {};
   async function sameForReads() {
     const stream = openNow();
     if (stream && pending && pendingOn === stream) {
@@ -621,12 +621,13 @@
       if (stream !== openNow()) return 'late';
       return stream === heardOn ? 'same' : 'unread';
     }
-    if (asking?.stream !== stream) {
-      const mine = { stream, answer: sameJournal() };
-      asking = mine;
-      mine.answer.finally(() => { if (asking === mine) asking = null; });
-    }
-    return asking.answer;
+    const mine = line;
+    mine.next ??= Promise.resolve(mine.out).then(() => {
+      mine.next = null;
+      mine.out = sameJournal();
+      return mine.out;
+    });
+    return mine.next;
   }
 
   // Which journal answers now: `{ name }`, `{ refused: true }` when it answers but
@@ -635,19 +636,19 @@
   // whatever asks this began.
   async function whoAnswers() {
     try {
-      const { status, data, proxy, on } = await request('', undefined, { offScreen: true });
+      const { status, data, proxy, on, own } = await request('', undefined, { offScreen: true });
       if (proxy) return null;
       if (status === 401 || status === 403) window.accessEnded?.('/');
       if (status >= 400 && status < 500) return { refused: true };
       if (status !== 200 || typeof data?.journal_id !== 'string' || !data.journal_id) return null;
-      answeredBy(data.journal_id, on);
+      answeredBy(data.journal_id, on, own);
       return { name: data.journal_id, late: on !== openNow() };
     } catch (_) {
       return null;
     }
   }
 
-  function accept(next, on) {
+  function accept(next, on, own) {
     if (bootFailed || left) return;
     if (typeof next?.enabled !== 'boolean' || typeof next.revision !== 'string'
         || (next.enabled && (!next.journal_id || ![0, 60, 300, 900].includes(next.timeout_seconds)))) {
@@ -658,7 +659,7 @@
       localGrant = null; clearEntry();
       node('forgot').open = false;
     }
-    answeredBy(next.journal_id, on);
+    answeredBy(next.journal_id, on, own);
     if (left) return;
     const toggled = policy?.enabled !== next.enabled;
     if (next.enabled && (toggled || offline)) focusPinOnPrompt = true;
@@ -683,6 +684,7 @@
   async function request(path, options, { again = false, offScreen = false } = {}) {
     const sent = ++requests;
     const on = openNow();
+    const own = window.appEvents?.unbroken?.() !== false;
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 8000);
     // An answer, or none, counts only for the word it was asked under: a slow one
@@ -711,7 +713,7 @@
       });
       // The phone's proxy answers for a journal it can't reach with a 502.
       heard(response.status < (options ? 500 : 300));
-      return { status: response.status, data, proxy: refusedByProxy(response), on };
+      return { status: response.status, data, proxy: refusedByProxy(response), on, own };
     } catch (error) {
       heard(false);
       throw error;
@@ -749,15 +751,19 @@
     const job = (async () => {
       try {
         const answer = await request('');
-        // Whoever waits for this one waits for the read that took its place.
-        if (ticket !== sequence) return pendingOn !== stream && pending ? await pending : undefined;
+        // Whoever waits for this one waits for the read that took its place. It still
+        // says whose page this is, when it was asked before anything came between.
+        if (ticket !== sequence) {
+          if (!journal && answer.own && answer.status === 200) answeredBy(answer.data?.journal_id, answer.on, true);
+          return pendingOn !== stream && pending ? await pending : undefined;
+        }
         pending = null;
         if (answer.status !== 200) {
           const invalid = answer.data?.reason_code === 'dashboard_lock_invalid';
           if (invalid || policy?.enabled || covered()) failed(invalid);
           return;
         }
-        accept(answer.data, answer.on); assess();
+        accept(answer.data, answer.on, answer.own); assess();
         if (whenProved && showing === hostState.sequence) {
           const proved = whenProved;
           whenProved = null;
@@ -889,13 +895,13 @@
     verifying = true; setFormEnabled(false);
     const value = pin.value; pin.value = '';
     try {
-      const { status, data, on } = await request('/verify', { pin: value, revision: policy.revision });
+      const { status, data, on, own } = await request('/verify', { pin: value, revision: policy.revision });
       if (ticket !== sequence || document.hidden || suspended) return;
       if (status === 429) { cooldown(data.retry_after); return; }
       if (status === 401) { error.textContent = error.dataset.wrong; return; }
       if (status === 409) { clearEntry(); await refresh(); return; }
       if (status !== 200 || data.revision !== policy.revision || data.journal_id !== policy.journal_id) { failed(data?.reason_code === 'dashboard_lock_invalid'); return; }
-      accept(data, on); clearEntry();
+      accept(data, on, own); clearEntry();
       pinRequiredHere = false;
       storageBlocked = false;
       saveGrant({ revision: policy.revision, activity: now() });
@@ -927,7 +933,13 @@
   screen.addEventListener('cancel', event => event.preventDefault());
   screen.addEventListener('keydown', event => event.stopPropagation());
 
+  // The page was shown or hidden, so what is asked from here on is asked anew.
+  function turned() {
+    line = {};
+    window.appEvents?.turned?.();
+  }
   function suspend() {
+    turned();
     if (suspended) return;
     suspended = true; clearTimeout(coldTimer); supersede();
     leftAt = !covered() && lockOpen(now()) ? now() : 0;
@@ -944,6 +956,7 @@
     cover();
   }
   function resume() {
+    turned();
     if (document.hidden || !onScreen()) return;
     const returning = suspended;
     suspended = false;
@@ -1025,11 +1038,11 @@
     // name on the stream that is open now.
     get proven() {
       const stream = openNow();
-      const events = window.appEvents;
-      return !left && !unproved && ((events?.unbroken?.() !== false && !events?.unwatched?.()) || (!!stream && stream === heardOn));
+      return !left && !unproved && (window.appEvents?.unbroken?.() !== false || (!!stream && stream === heardOn));
     },
-    // It never had a name, and the stream has broken since.
-    get unproved() { return unproved; },
+    // It never had a name, and the stream has broken since. The last to answer had none
+    // either, so nothing will tell the two apart.
+    get nameless() { return unproved && journalName === 'unmarked'; },
     startOver,
     stay,
     // The owner's access has ended (api.js).

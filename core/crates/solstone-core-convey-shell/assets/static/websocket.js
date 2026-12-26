@@ -30,13 +30,18 @@
   const parseErrorHandlers = new Set();
   const connectionStateHandlers = new Set();
   let eventSource;
-  // Whether the page has had anything from a journal, and how many streams it has tried
-  // since. Before that there is none it could have been parted from.
+  // Whether another journal can have taken over unseen since this page had its first
+  // answer. Before that there is none it could be parted from.
+  // `streams`: how many it has tried since, with the one that was on its way then.
+  // `down`: the one before had failed by then, so nothing was there to tell.
+  // `unwatched`: it was shown or hidden since with none open or on its way. A page the
+  // app prepared begins like that.
+  // `quiet`: the one that is open hasn't been heard from since the page was shown.
   let reached = false;
   let streams = 0;
-  // It was shown or hidden since then with no stream open, so nothing would have said
-  // if another journal had taken over. A page the app prepared begins like that.
+  let down = false;
   let unwatched = false;
+  let quiet = false;
   let statusIcon = null;
 
   // Connection metrics
@@ -852,7 +857,9 @@
     probeTimer = null;
     answered();
     // Frames from before the page was seen again are delivered first.
-    if (lastEventAt - visibleSince >= RETURN_GRACE_MS) endVerify(true);
+    if (lastEventAt - visibleSince < RETURN_GRACE_MS) return;
+    quiet = false;
+    endVerify(true);
   }
 
   // Lost and back, for what must rest in between.
@@ -879,16 +886,29 @@
     setUnanswered(false);
   }
 
-  // Nothing came from the journal: no answer, or a gateway's or the phone app's
-  // that it couldn't reach it. Any other bad answer decides nothing.
-  const trying = () => !!eventSource && eventSource.readyState !== 2;
+  const trying = () => !!eventSource && eventSource.readyState !== 2 && !quiet;
 
+  // The page has its first answer. With no stream on its way it asks for the name of its
+  // journal at once, which is as good as together. Nothing asked later is.
   function reach() {
     if (reached) return;
     reached = true;
     streams = trying() ? 1 : 0;
+    if (!eventSource || trying()) return;
+    if (!window.solDashboardLock?.journalName) window.solDashboardLock?.refresh(true);
+    down = true;
   }
 
+  const unbroken = () => !reached || (!down && !unwatched && (streams === 0 || (streams === 1 && trying())));
+
+  // The page was shown or hidden. The lock says so before it asks anything.
+  function turned() {
+    if (!outOfSight() && eventSource?.readyState === 1 && heartbeatLate()) quiet = true;
+    if (reached && !trying()) unwatched = true;
+  }
+
+  // Nothing came from the journal: no answer, or a gateway's or the phone app's
+  // that it couldn't reach it. Any other bad answer decides nothing.
   function silent(response) {
     return !response || window.isGatewayFailure(response);
   }
@@ -1381,7 +1401,7 @@
 
   function seenOrHidden() {
     visits += 1;
-    if (reached && eventSource?.readyState !== 1) unwatched = true;
+    turned();
     endQuestions();
     stopAskingOffline();
     offerDialog();
@@ -1425,6 +1445,7 @@
     const source = new EventSource('/sse/events');
     eventSource = source;
     streams += 1;
+    quiet = false;
     if (watchTimer === null && typeof window.setInterval === 'function') {
       watchTimer = window.setInterval(watchStream, WATCH_INTERVAL_MS);
     }
@@ -1631,12 +1652,12 @@
 
     // The stream that is open, or null. As long as it is the same one, nothing
     // came between the page and the journal.
-    openStream: () => (eventSource?.readyState === 1 ? eventSource : null),
-    // Nothing has come between the page and the journal since the journal first
-    // answered: the first stream after that is open, on its way, or not tried yet. One
-    // that failed before it opened is a break like any other.
-    unbroken: () => !reached || streams === 0 || (streams === 1 && trying()),
-    unwatched: () => unwatched,
+    openStream: () => (eventSource?.readyState === 1 && !quiet ? eventSource : null),
+    // Nothing can have come between the page and the journal since the journal first
+    // answered. A name asked for while this holds is the page's own.
+    unbroken,
+    reach,
+    turned,
 
     // For api.js: which visit a read belongs to, and that part of its answer
     // arrived.

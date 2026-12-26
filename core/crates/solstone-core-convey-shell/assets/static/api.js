@@ -785,7 +785,7 @@
     const fresh = ({ resent = false, late = false }) => !resent && !late;
     return {
       sure(how) {
-        if (!mine || (lock.unproved && fresh(how))) return true;
+        if (!mine || (lock.nameless && fresh(how))) return true;
         return lock.proven !== false && (on ? on === open() : fresh(how));
       },
       async ask(how) {
@@ -794,7 +794,7 @@
           const answer = events?.linkLost?.() ? 'unread' : await lock.sameForReads();
           const stopped = signals.find((signal) => signal.aborted);
           if (stopped) throw reasonOf(stopped);
-          if (answer === 'same' || (answer === 'unproved' && fresh(how))) {
+          if (answer === 'same' || (answer === 'unproved' && lock.nameless && fresh(how))) {
             on = stream;
             return;
           }

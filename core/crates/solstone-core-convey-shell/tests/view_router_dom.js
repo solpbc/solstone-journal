@@ -7548,6 +7548,26 @@ asyncCase('drafts: a failed view that is mounted again has what the owner typed 
   }
 });
 
+asyncCase('drafts: a failed view that can\'t say what it holds is asked about before it is replaced', async () => {
+  const { page, support, seen } = await leftDraft();
+  support.save = { state: 'a filter' };
+  await page.menu('sources');
+  support.fails = true;
+  await page.menu('support');
+  Object.defineProperty(support, 'save', { configurable: true, get() { throw new Error('no save'); } });
+  const before = seen();
+  support.fails = false;
+  page.setConnected(true);
+  await page.clock.advance(6000);
+  assert.deepStrictEqual([seen(), page.asked.length], [before, 0], 'not by itself');
+  await page.menu('agents');
+  assert.strictEqual(page.asked.length, 1, 'and a press asks');
+  await page.answer(true);
+  Object.defineProperty(support, 'save', { value: {}, writable: true });
+  await page.menu('support');
+  assert.strictEqual(last(support.places), 'a filter', 'the place it was opened with is still its place');
+});
+
 asyncCase('drafts: "try again" asks about a page load last, so what began while it waited is asked about too', async () => {
   for (const yes of [true, false]) {
     const { page, lock, support } = await leftDraft();

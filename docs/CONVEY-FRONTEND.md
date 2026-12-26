@@ -319,17 +319,23 @@ What opens at the place, and what doesn't:
   needs nothing. For any other read out of what the page remembers, a view first awaits
   `ctx.sameJournal()`: true to go on, false when there is nothing more to do.
 - No read leaves the page while it isn't sure which journal answers (`gateFor` in
-  `static/api.js`). It is sure from its start until a stream breaks, and again once the
-  journal has said its name on the stream that is open. A page that is shown or hidden
-  while no stream is open isn't sure either, so one the phone app prepared asks when it
-  is shown. Until then a read waits, a view's own first ones too, and one question does
-  for all that wait on one stream. A read sent a second time, or late because the page
-  was off screen, asks unless it was made on a stream that is still open. When nobody
-  says the name after three tries, the read ends as `transient`. Only the questions
-  themselves (`/api/dashboard-lock`, `/api/system/about`) and `/static/` files never
-  wait. A browser that sends a cut request again by itself is outside this.
-- A stream that fails before the journal has answered anything parts the page from no
-  journal, so a restart during the first load costs nothing.
+  `static/api.js`). It is sure until something could have come between: a stream broke,
+  or the page was shown or hidden with none open or on its way, as one the phone app
+  prepared is. It is sure again once the journal has said its name on the stream that
+  is open. A stream that was silent while the page was hidden counts again when it is
+  next heard from. Until then a read waits, a view's own first ones too, and shares
+  the question with others made before that went out. One sent a second time, or late
+  because the page was off screen, asks unless it was made on a stream that is still
+  open. When nobody says the name after three tries, the read ends as `transient`.
+- Only the questions themselves (`/api/dashboard-lock`, `/api/system/about`) and
+  `/static/` files never wait. What the browser fetches by itself is outside this: a
+  picture's or a sound's address, a download, or a cut request it sends again. Put
+  nothing the owner typed in such an address.
+- The first answer the page gets says there is a journal it can be parted from. A
+  stream that fails before that parts it from none, so a restart during the first load
+  costs nothing. The name is asked for as the page begins. One that was asked for only
+  after something could have come between isn't taken as the page's own: a new page
+  opens, once nothing is unfinished in this one.
 - A journal that never had a name is known by the page's first event stream. Once that
   has broken, nothing kept goes on: a new page opens the view at its root, and the
   owner is asked first when something is unfinished. What a view asks for afresh still
