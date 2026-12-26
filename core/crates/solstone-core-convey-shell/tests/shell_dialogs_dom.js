@@ -1999,6 +1999,20 @@ async function main() {
       p.tick(2200);
       await press('cancel');
       stays('and its cancel');
+      // A field that has focus all along, and a touch on the link that takes none of it.
+      const field = p.doc.createElement('input');
+      p.el('main-content').append(field);
+      for (const when of ['before the notice', 'beside it']) {
+        field.focus();
+        touch(p, first);
+        go();
+        await settle();
+        if (when === 'beside it') p.tick(2200);
+        p.doc.dispatch(field, { type: 'input', bubbles: true });
+        if (when !== 'beside it') p.tick(2200);
+        await press('cancel');
+        assert.ok(p.doc.activeElement === field, `typed on ${when}: the next key goes to the field, not to ${p.doc.activeElement.textContent}`);
+      }
       // By keyboard, from there into the notice and back.
       await start();
       p.tick(2200);

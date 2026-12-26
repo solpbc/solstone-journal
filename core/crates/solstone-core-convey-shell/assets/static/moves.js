@@ -134,12 +134,13 @@
   const justPressed = () => (Date.now() - pressedAt < PRESS_MS && pressed?.deref()) || null;
 
   // As a notice goes, focus goes back to what a move was asked with, or to what has had
-  // focus since, before the notice came or beside it.
-  document.addEventListener('focusin', ({ target }) => {
+  // focus since, before the notice came or beside it. A field that had focus all along and
+  // is typed in is where the owner is, too.
+  ['focusin', 'input'].forEach((type) => document.addEventListener(type, ({ target }) => {
     if (notice?.node.contains(target)) return;
     if (out) out.place = target;
     if (notice) notice.back = target;
-  });
+  }));
 
   // `asked` is the move it is about, if it is about one.
   function showNotice(kind, text, actions, asked = { from: null, opener: justPressed(), place: null }) {
