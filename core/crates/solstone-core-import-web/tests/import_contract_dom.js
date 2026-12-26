@@ -7448,6 +7448,9 @@ module.exports = async function importContractCases(crateDir) {
     p.type('guidedArchiveZone', '');
     assert.deepStrictEqual([p.window.solPlaces.risk({ whole: true })?.key, listening()], ['page', before + 1]);
     p.notices.forEach((notice) => { notice.closed = true; });
+    assert.strictEqual(p.window.solPlaces.risk({ whole: true }), null);
+    // The page goes on listening for a moment, and asks nothing in it.
+    p.clock.advance(5000);
     assert.deepStrictEqual([p.window.solPlaces.risk({ whole: true }), listening()], [null, before]);
   });
 

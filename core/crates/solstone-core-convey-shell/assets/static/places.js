@@ -14,6 +14,8 @@
 // with the owner's access, and when another journal answers.
 (function () {
   const FOLLOW_MS = 10000;
+  const LOAD_MS = 1000;
+  const QUIET_MS = 2000;
   const OWNER_INPUT = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
 
   // One per view: the last one the owner left, or an older one that still holds
@@ -33,7 +35,8 @@
   const main = () => document.getElementById('main-content');
   const labelOf = (view) => (window.solShellData?.apps || []).find((app) => app.name === view)?.label || view;
   const hooks = () => window.SolViews?.current()?.ctx.kept || null;
-  const unfinishedIn = (place) => !!place?.unfinished;
+  // Nothing in it is unsaved any more once the journal has what all of it went with.
+  const unfinishedIn = (place) => !!place?.unfinished && window.SolWrites?.standing(place.out) !== 'saved';
   // Opened with a place that it hasn't drawn yet, or couldn't. That place is still
   // all there is of where the owner was, and of what they had in hand.
   const undrawn = () => {
@@ -173,6 +176,7 @@
         state: stateText(saved.state),
         position: positionOf(saved.position),
         unfinished: !!saved.unfinished,
+        out: saved.out || null,
         rows: rowsInView(pressed?.closest?.('[data-place]') || null),
         boxes: boxes().map((box) => ({ name: box.getAttribute('data-place-scroll'), top: box.scrollTop })),
         control,
@@ -260,10 +264,13 @@
       on = { view, own: (place || !on || on.own) && takesOver(stored.get(view), place), place, parent: parent || null };
     } else {
       on = { view, own: takesOver(stored.get(view), place), place, parent: place?.parent || null };
+      settle();
     }
     // From here on the view itself knows where the owner is. It is kept again
     // when it goes, and until then a back to its entry is its own.
     if (on.own) stored.delete(view);
+    if (unfinishedIn(on.place)) stir();
+    else arm();
     showReturn();
   }
 
@@ -276,6 +283,7 @@
       if (mode === 'push') trail.forEach((record, id) => { if (record.at >= at) trail.delete(id); });
       trail.set(entry, { at, via: mode === 'push' ? intent : trail.get(entry)?.via ?? null, origin });
     }
+    arm();
     showReturn();
   }
 
@@ -342,9 +350,12 @@
   // Work that a view started and that goes on without it: only a whole page load
   // stops it. `fn` answers as `blocks` does.
   function holdPage(fn) {
+    if (over) return () => {};
+    takeAgreed();
     pageHolds.add(fn);
     arm();
-    return () => { pageHolds.delete(fn); arm(); };
+    // What it was about can be unsaved in the view again.
+    return () => { if (pageHolds.delete(fn)) stir(); };
   }
 
   // One that can't say is asked about, as a view's own is.
@@ -363,33 +374,95 @@
   }
 
   // For a load or a close that doesn't come from here, the browser asks its own
-  // question. It listens only while something is held: a page that does isn't kept
-  // for Back.
+  // question, about the same work as this page would. That is looked at as the page
+  // goes, so what was searched for, or is saved by then, asks nothing. It listens only
+  // while there can be such work, because an older browser doesn't keep a page that
+  // listens for Back: from the first thing the owner does, or the answer to a change,
+  // until it is quiet and there is nothing.
   let armed = false;
-  let agreed = false;
+  let stirred = false;
+  let quiet = null;
+  // The journal was left. Nothing holds this page back any more, whatever still comes.
+  let over = false;
+  let agreed = null;
+  function takeAgreed() {
+    const was = agreed !== null;
+    window.clearTimeout(agreed);
+    agreed = null;
+    return was;
+  }
+  let outside = false;
   function onUnload(event) {
-    const asked = agreed;
-    agreed = false;
-    if (!asked && heldNow()) event.preventDefault();
+    if (outside || takeAgreed()) return;
+    if (risk({ whole: true, going: true })) event.preventDefault();
   }
   function arm() {
-    if (armed === pageHolds.size > 0) return;
-    armed = !armed;
-    agreed = false;
-    window[armed ? 'addEventListener' : 'removeEventListener']('beforeunload', onUnload);
+    const due = !over && (pageHolds.size > 0 || stirred || [origin?.place, ...stored.values()].some(unfinishedIn));
+    if (armed === due) return;
+    armed = due;
+    takeAgreed();
+    // Before a view's own, which can send off what this asks about.
+    window[armed ? 'addEventListener' : 'removeEventListener']('beforeunload', onUnload, true);
+  }
+  function settle() {
+    window.clearTimeout(quiet);
+    quiet = null;
+    stirred = false;
+  }
+  function stir() {
+    if (over) return;
+    settle();
+    stirred = true;
+    quiet = window.setTimeout(() => {
+      quiet = null;
+      // What a view would send off as the page goes counts here: it can still be refused.
+      stirred = !!risk({ whole: true });
+      arm();
+    }, QUIET_MS);
+    arm();
+  }
+  function touch(event) {
+    if (event.repeat) return;
+    // A yes was for what there was then. A field that is left can say so late.
+    if (event.type !== 'change') takeAgreed();
+    if ((event.type === 'keydown' && event.key !== 'Enter') || event.target?.closest?.('a[href]')) return;
+    stir();
+  }
+
+  // The owner has said yes to the load that comes now. It is used once. When that load
+  // never came, the yes ends with the next thing the owner does, or by itself.
+  function loadAgreed() {
+    if (!armed) return;
+    takeAgreed();
+    agreed = window.setTimeout(takeAgreed, LOAD_MS);
+  }
+
+  // `open` hands a link to the app around the page, which opens it somewhere else. This
+  // page stays, and the owner has agreed to nothing, so only what the browser says
+  // within that call goes unasked.
+  function handOver(open) {
+    outside = true;
+    try {
+      open();
+    } finally {
+      outside = false;
+    }
   }
 
   // Null, or the question to ask before a move. `key` says what it was asked about,
   // and `place` is the one the move opens.
   // `past`: what the owner has agreed to lose already, so what else there is comes next.
   // `again`: the view is mounted once more where it is, with what it holds.
-  function risk({ whole = false, again = false, intent = null, sameView = false, place = null, past = [] } = {}) {
+  // `going`: the whole page is on its way out now, and what a view sends as it goes with it.
+  function risk({ whole = false, going = false, again = false, intent = null, sameView = false, place = null, past = [] } = {}) {
+    if (over) return null;
     const blocked = !past.includes('blocks') && ask('blocks');
     const question = (value, key) => Object.assign({ key }, value === true ? {} : value);
     if (blocked) return question(blocked, 'blocks');
-    const saved = undrawn() ? typedEarly({ whole }) || on.place : ask('save', { whole });
+    const about = { whole: whole && !going };
+    const saved = undrawn() ? typedEarly(about) || on.place : ask('save', about);
     if (saved === FAILED && !past.includes('blocks')) return { key: 'blocks' };
-    const unsaved = !!saved?.unfinished;
+    const unsaved = unfinishedIn(saved);
     if (whole) {
       const held = heldNow(past);
       if (held) return question(held, 'page');
@@ -485,7 +558,10 @@
 
   // The view has drawn (views.js). From here on it holds what the owner has.
   function drew(view) {
-    if (on?.view === view) on.drew = true;
+    if (on?.view !== view) return;
+    on.drew = true;
+    // Words that were on their way as it was left can be back in it, refused.
+    if (on.place?.state) stir();
   }
 
   // The view is about to be mounted again where it is. What it holds now goes with it.
@@ -494,6 +570,7 @@
   function mountsAgain(stands) {
     if (!on || !hooks() || (undrawn() && [null, FAILED].includes(typedEarly()))) return;
     Object.assign(on, { place: capture(stands), drew: false });
+    if (unfinishedIn(on.place)) stir();
   }
 
   // Puts back the scroll and the focus of the place the view on the page was
@@ -544,16 +621,18 @@
   // The journal was left (dashboard-lock.js). The page is on its way out, and the
   // view on it keeps nothing more.
   function clear() {
+    over = true;
+    settle();
     release();
     stored.clear();
     endOrigin();
     trail.forEach((record) => { record.origin = null; });
     pageHolds.clear();
-    arm();
     lastFocus = null;
     if (on) Object.assign(on, { place: null, parent: null });
+    arm();
     const view = window.SolViews?.current();
-    if (view) Object.assign(view.ctx, { place: null, kept: null, keep() {} });
+    if (view) Object.assign(view.ctx, { place: null, placeOut: null, kept: null, keep() {} });
     showReturn();
   }
   window.addEventListener('sol-dashboard-journal-left', clear);
@@ -567,6 +646,8 @@
   };
   document.addEventListener('focusin', onControl);
   document.addEventListener('click', onControl, true);
+  for (const type of ['input', 'change', 'drop', 'click', 'keydown']) document.addEventListener(type, touch, true);
+  for (const type of ['sol:change-answered', 'sol:change-read']) window.addEventListener(type, stir);
   window.addEventListener('sol-dashboard-pin-needed', release);
 
   window.solPlaces = {
@@ -585,11 +666,13 @@
     stateIn,
     // What the view being mounted was opened with.
     arriving: (view) => (on?.view === view && !on.drew ? stateIn(on.place) : null),
+    // And what stood for its unfinished work, when all of that went with changes.
+    arrivingOut: (view) => (on?.view === view && !on.drew ? on.place?.out || null : null),
     returning: () => !!origin,
     risk,
     holdPage,
-    // The owner has said yes to the load that comes now.
-    loadAgreed: () => { agreed = armed; },
+    loadAgreed,
+    handOver,
     unfinished,
     putScroll,
     drew,

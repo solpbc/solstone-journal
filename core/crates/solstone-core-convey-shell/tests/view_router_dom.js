@@ -1427,7 +1427,7 @@ function makePage({ pathname = '/app/home/', transitions = false, hosted = false
       })),
     },
     SurfaceState: { error: () => '<div class="surface-state surface-state--error" role="alert"><button class="surface-state-retry">try again</button></div>' },
-    SolWrites: { lock() { record.locks += 1; }, dropAll() { record.drops += 1; } },
+    SolWrites: { lock() { record.locks += 1; }, dropAll() { record.drops += 1; }, standing: () => null },
   });
   if (partsIn) startWithParts(window, partsIn);
   // An app around the page asks how its view stands (dashboard-lock.js).
@@ -6415,7 +6415,7 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
         k.ctx = ctx;
         k.draws?.();
         if (k.throws) throw new Error('no view');
-        if (!k.keepsNothing) ctx.keep({ save: (about) => { k.saves += 1; k.told?.push(about); return k.save; }, blocks: () => k.blocks });
+        if (!k.keepsNothing) ctx.keep({ save: (about) => { k.saves += 1; k.told?.push(about); return typeof k.save === 'function' ? k.save(about) : k.save; }, blocks: () => k.blocks });
         ctx.on(window, 'popstate', () => k.heard?.push(location.pathname + location.search));
         ctx.on(window, 'hashchange', () => k.heard?.push('hash'));
         ctx.ready(k.fails ? 'error' : 'content');
@@ -6940,7 +6940,10 @@ asyncCase('leaving: a page load asks for work on any view, and for work that onl
   assert.strictEqual(page.asked[0].message, page.window.JournalI18n.render('journal.window.shared.leave.page.question'));
   await page.answer(false);
   assert.deepStrictEqual([page.record.assigned.length, page.view('support')], [0, true]);
-  page.window.solPlaces.clear();
+  sources.save = {};
+  await page.menu('sources');
+  await page.menu('support');
+  sources.save = { state: 'draft', unfinished: true };
   const release = page.window.solPlaces.holdPage(() => ({ message: 'an upload is running' }));
   await page.menu('sources');
   assert.strictEqual(page.asked.length, 1, 'a move in the page leaves it running');
@@ -9857,8 +9860,279 @@ asyncCase('leaving: the browser asks only while something is held, and not for a
   await page.clock.advance(50);
   assert.deepStrictEqual(Array.from(page.record.assigned), ['/app/settings/']);
   assert.deepStrictEqual([asks(), asks()], [false, true], 'the load that was agreed to, and one after it');
+  // What was held can be unsaved in the view now, so that is looked at once more.
   release();
+  assert.deepStrictEqual([asks(), page.window.listenerCount('beforeunload')], [false, 1]);
+  await page.clock.advance(2500);
   assert.strictEqual(page.window.listenerCount('beforeunload'), 0);
+});
+
+asyncCase('leaving: the browser asks about unsaved work as the page does, also in a view that was left, and about nothing else', async () => {
+  const page = await keeperPage();
+  const { support, sources } = page.kept;
+  const leaves = () => {
+    const event = { type: 'beforeunload', defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    page.window.dispatchEvent(event);
+    return [event.defaultPrevented, page.window.listenerCount('beforeunload')];
+  };
+  const does = (type, more = {}) => page.document.dispatchEvent({ type, target: page.document.getElementById('support-a') || page.document.getElementById('sources-a'), ...more });
+  does('keydown', { key: 'Tab' });
+  assert.deepStrictEqual(leaves(), [false, 0], 'nothing was done here');
+  does('input');
+  assert.deepStrictEqual(leaves(), [false, 1], 'a search is nothing to lose');
+  support.save = { state: 'a draft', unfinished: true };
+  support.told = [];
+  assert.deepStrictEqual([leaves(), leaves()], [[true, 1], [true, 1]], 'each time');
+  assert.deepStrictEqual(support.told.map((about) => about.whole), [false, false], 'what goes with the page is nothing to ask about');
+  support.save = { state: 'a draft', unfinished: false };
+  assert.deepStrictEqual(leaves(), [false, 1], 'saved, discarded or as it was');
+  support.blocks = () => ({ message: 'a file' });
+  assert.strictEqual(leaves()[0], true);
+  support.blocks = null;
+  // Another view: what waits in the first one goes with the page as well.
+  support.save = { state: 'a draft', unfinished: true };
+  await page.menu('sources');
+  assert.deepStrictEqual([leaves(), page.asked.length], [[true, 1], 0]);
+  await page.menu('support');
+  support.save = { state: null, unfinished: false };
+  assert.deepStrictEqual(leaves(), [false, 1]);
+  await page.menu('sources');
+  assert.deepStrictEqual(leaves(), [false, 0], 'nothing waits, and nothing was done here');
+  // A press can make a change by itself, and the Enter key too. A link only leaves.
+  page.document.dispatchEvent({ type: 'click', target: page.document.querySelector('.keeper a') });
+  assert.strictEqual(leaves()[1], 0);
+  does('keydown', { key: 'Enter' });
+  sources.save = { state: 'a pick', unfinished: true };
+  assert.deepStrictEqual(leaves(), [true, 1]);
+  leftJournal(page);
+  assert.deepStrictEqual(leaves(), [false, 0], 'another journal, or signed out');
+});
+
+asyncCase('leaving: a load the owner agreed to is asked about once, and one that never came leaves no yes behind', async () => {
+  const page = await keeperPage();
+  const asks = () => {
+    const event = { type: 'beforeunload', defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    page.window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  page.kept.support.save = { state: 'a draft', unfinished: true };
+  page.document.dispatchEvent({ type: 'input', target: page.document.getElementById('support-a') });
+  await page.press('/app/settings/?tab=2');
+  assert.deepStrictEqual([page.asked.length, asks()], [1, true], 'not agreed yet');
+  await page.answer(true);
+  assert.deepStrictEqual(Array.from(page.record.assigned), ['/app/settings/']);
+  assert.deepStrictEqual([asks(), asks()], [false, true]);
+  const field = { target: page.document.getElementById('support-a') };
+  page.window.solPlaces.loadAgreed();
+  await page.clock.advance(1500);
+  assert.strictEqual(asks(), true, 'the load never came');
+  const link = { target: page.document.querySelector('.keeper a') };
+  for (const more of [{ type: 'input' }, { type: 'click' }, { type: 'click', ...link }, { type: 'keydown', key: 'Enter' }, { type: 'keydown', key: 'r', ctrlKey: true }]) {
+    page.window.solPlaces.loadAgreed();
+    page.document.dispatchEvent({ ...field, ...more });
+    assert.strictEqual(asks(), true, `the yes was for what there was before the ${more.type} ${more.key || ''}`);
+  }
+  page.window.solPlaces.loadAgreed();
+  const letGo = page.window.solPlaces.holdPage(() => null);
+  assert.strictEqual(asks(), true, 'and before what is held since');
+  letGo();
+  // Leaving the field and a key that is still down are no new work.
+  for (const more of [{ type: 'change' }, { type: 'keydown', key: 'Enter', repeat: true }]) {
+    page.window.solPlaces.loadAgreed();
+    page.document.dispatchEvent({ ...field, ...more });
+    assert.deepStrictEqual([asks(), asks()], [false, true], more.type);
+  }
+});
+
+asyncCase('leaving: a link the app opens outside is no yes to anything else', async () => {
+  const page = await keeperPage();
+  const { solPlaces } = page.window;
+  const asks = () => {
+    const event = { type: 'beforeunload', defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    page.window.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  page.kept.support.save = { state: 'a draft', unfinished: true };
+  page.document.dispatchEvent({ type: 'input', target: page.document.getElementById('support-a') });
+  let within = null;
+  solPlaces.handOver(() => { within = asks(); });
+  assert.deepStrictEqual([within, asks()], [false, true], 'the browser speaks up within the call');
+  solPlaces.handOver(() => {});
+  assert.strictEqual(asks(), true, 'the app took the link first, and the browser said nothing');
+  assert.throws(() => solPlaces.handOver(() => { throw new Error('no such address'); }), /no such address/);
+  assert.strictEqual(asks(), true, 'it never went');
+});
+
+asyncCase('leaving: the page listens for the browser only while something can be lost, a change that is out included', async () => {
+  const page = await keeperPage();
+  const { support } = page.kept;
+  const listens = () => page.window.listenerCount('beforeunload');
+  const does = (type) => page.document.dispatchEvent({ type, target: page.document.getElementById('support-a') });
+  const answered = () => page.window.dispatchEvent({ type: 'sol:change-answered' });
+  does('input');
+  assert.strictEqual(listens(), 1);
+  await page.clock.advance(1500);
+  does('input');
+  await page.clock.advance(1500);
+  assert.strictEqual(listens(), 1, 'still searching');
+  await page.clock.advance(1000);
+  assert.strictEqual(listens(), 0, 'a search, and nothing after it');
+  support.save = { state: 'a draft', unfinished: true };
+  does('input');
+  await page.clock.advance(60000);
+  assert.strictEqual(listens(), 1, 'a draft, however long it waits');
+  support.save = { state: 'a draft', unfinished: false };
+  answered();
+  await page.clock.advance(2500);
+  assert.strictEqual(listens(), 0, 'saved');
+  // One that goes with the page asks nothing, and can still be refused.
+  support.save = (about) => ({ state: 'on its way', unfinished: about.whole });
+  does('click');
+  await page.clock.advance(60000);
+  assert.strictEqual(listens(), 1);
+  support.save = { state: 'refused', unfinished: true };
+  answered();
+  await page.clock.advance(60000);
+  assert.strictEqual(listens(), 1);
+  support.save = { state: null, unfinished: false };
+  does('click');
+  await page.clock.advance(2500);
+  assert.strictEqual(listens(), 0, 'discarded');
+  // A view that says nothing of a change while it is out, and has the words back later.
+  support.save = { state: 'refused', unfinished: true };
+  answered();
+  assert.strictEqual(listens(), 1);
+  support.save = { state: null, unfinished: false };
+  answered();
+  await page.clock.advance(2500);
+  assert.strictEqual(listens(), 0, 'the head of an answer, and a body that takes its time');
+  support.save = { state: 'refused', unfinished: true };
+  page.window.dispatchEvent({ type: 'sol:change-read' });
+  assert.strictEqual(listens(), 1);
+});
+
+asyncCase('leaving: work that was on its way as its view was left is asked about until the journal has it, and again when it is refused', async () => {
+  const page = await keeperPage();
+  const { support } = page.kept;
+  const asks = () => {
+    const event = { type: 'beforeunload', defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    page.window.dispatchEvent(event);
+    return [event.defaultPrevented, page.window.listenerCount('beforeunload')];
+  };
+  const words = {};
+  let stands = null;
+  page.window.SolWrites.standing = (out) => (out?.length ? (assert.deepStrictEqual([out.length, out[0] === words], [1, true]), stands) : null);
+  const draft = { state: 'a draft', unfinished: true };
+  const sent = { ...draft, out: [words] };
+  for (const [save, went, answer, still] of [[sent, 'going', 'saved', false], [sent, 'going', null, true], [sent, null, null, true], [draft, 'going', 'saved', true]]) {
+    stands = went;
+    support.save = save;
+    page.document.dispatchEvent({ type: 'input', target: page.document.getElementById('support-a') });
+    await page.menu('sources');
+    await page.clock.advance(2500);
+    assert.deepStrictEqual(asks(), [true, 1], 'it can still be refused');
+    stands = answer;
+    page.window.dispatchEvent({ type: 'sol:change-answered' });
+    await page.clock.advance(2500);
+    assert.deepStrictEqual(asks(), [still, still ? 1 : 0], JSON.stringify([save, answer]));
+    support.save = { state: null, unfinished: false };
+    await page.menu('support');
+  }
+  // Left as saved, and back in the view all the same: nobody has touched the page since.
+  support.save = { state: 'on its way', unfinished: false };
+  await page.menu('sources');
+  support.save = { state: 'refused', unfinished: true };
+  await page.menu('support');
+  await page.clock.advance(60000);
+  assert.deepStrictEqual(asks(), [true, 1]);
+});
+
+asyncCase('a view opened again has what stands for its unfinished work, and none on any other arrival', async () => {
+  const page = await keeperPage();
+  const { support } = page.kept;
+  const words = {};
+  page.window.SolWrites.standing = (out) => (out?.length ? 'going' : null);
+  const given = () => page.window.SolViews.current().ctx;
+  assert.strictEqual(given().placeOut, null, 'opened afresh');
+  support.save = { state: 'a draft', unfinished: true, out: [words] };
+  await page.menu('sources');
+  assert.strictEqual(given().placeOut, null, 'another view');
+  support.save = { state: 'a draft', unfinished: true };
+  await page.menu('support');
+  assert.ok(given().name !== 'sources' && given().place === 'a draft' && given().placeOut?.length === 1 && given().placeOut[0] === words, 'back');
+  await page.menu('sources');
+  await page.menu('support');
+  assert.deepStrictEqual([given().place, given().placeOut], ['a draft', null], 'none of it is on its way any more');
+  page.window.dispatchEvent({ type: 'sol-dashboard-journal-left' });
+  assert.deepStrictEqual([given().place, given().placeOut], [null, null], 'the journal was left');
+});
+
+asyncCase('a view opened again reads once what it sent has ended, and again until it could', async () => {
+  for (const ending of ['read', 'left', 'journal left']) {
+    const page = await keeperPage();
+    const { support } = page.kept;
+    const [typed, sent] = [null, {}];
+    let ended = null;
+    page.window.SolWrites.standing = (out) => (out?.length && out.every((one) => one === sent) ? 'going' : null);
+    page.window.SolWrites.ended = (out) => new Promise((resolve) => { ended = () => resolve(out.length === 1 && out[0] === sent ? 'saved' : null); });
+    support.save = { state: 'a draft', unfinished: true, out: [typed, sent] };
+    await page.menu('sources');
+    await page.menu('support');
+    let reads = 0;
+    page.window.SolViews.current().ctx.whenSent(async () => { reads += 1; return reads > 1; });
+    await page.clock.advance(20000);
+    assert.strictEqual(reads, 0, 'it is still on its way');
+    if (ending === 'left') await page.menu('sources');
+    if (ending === 'journal left') page.window.dispatchEvent({ type: 'sol-dashboard-journal-left' });
+    ended();
+    await page.clock.advance(1000);
+    assert.strictEqual(reads, ending === 'read' ? 1 : 0, ending);
+    await page.clock.advance(20000);
+    assert.strictEqual(reads, ending === 'read' ? 2 : 0, `${ending}: until it could be read`);
+  }
+});
+
+asyncCase('leaving: once the journal is left, nothing the page still does or hears holds it back', async () => {
+  const page = await keeperPage();
+  page.kept.support.save = { state: 'a draft', unfinished: true };
+  const asks = () => {
+    const event = { type: 'beforeunload', defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+    page.window.dispatchEvent(event);
+    return [event.defaultPrevented, page.window.listenerCount('beforeunload')];
+  };
+  const field = page.document.getElementById('support-a');
+  const early = page.window.solPlaces.holdPage(() => true);
+  page.document.dispatchEvent({ type: 'input', target: field });
+  assert.deepStrictEqual(asks(), [true, 1]);
+  leftJournal(page);
+  assert.deepStrictEqual(asks(), [false, 0]);
+  const late = {
+    'a press': () => page.document.dispatchEvent({ type: 'click', target: field }),
+    'a key': () => page.document.dispatchEvent({ type: 'keydown', key: 'Enter', target: field }),
+    'words': () => page.document.dispatchEvent({ type: 'input', target: field }),
+    'an answer': () => page.window.dispatchEvent({ type: 'sol:change-answered' }),
+    'a hold from before': early,
+    'a new hold': () => page.window.solPlaces.holdPage(() => true)
+  };
+  for (const [what, comes] of Object.entries(late)) {
+    comes();
+    assert.deepStrictEqual(asks(), [false, 0], what);
+    await page.clock.advance(2500);
+    assert.deepStrictEqual([asks(), page.window.solPlaces.risk({ whole: true })], [[false, 0], null], what);
+  }
+});
+
+asyncCase('leaving: what a view could not draw yet is still the owner\'s, and the browser asks about it', async () => {
+  const page = await keeperPage();
+  const { support } = page.kept;
+  support.save = { state: 'a draft', unfinished: true };
+  await page.menu('sources');
+  support.fails = true;
+  support.save = {};
+  await page.menu('support');
+  const event = { type: 'beforeunload', defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+  page.window.dispatchEvent(event);
+  assert.strictEqual(event.defaultPrevented, true);
 });
 
 asyncCase('a phone\'s Back: a native dialog is asked to close, and the lock\'s own is no layer', async () => {

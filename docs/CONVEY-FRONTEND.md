@@ -278,7 +278,7 @@ error state reads again when the live stream next connects, once per connect.
 **A view can keep the owner's place** (`static/places.js`). It takes part by
 calling `ctx.keep({ save, blocks })` in `mount`. A view that doesn't opens at its
 root, as before.
-- `save()` answers `{ state, position, href, unfinished }`, each optional, as the
+- `save()` answers `{ state, position, href, unfinished, out }`, each optional, as the
   view is about to go. `state` is plain data: open groups, a filter, text being
   typed. `position` is `{ at, of }`, such as the 4th of 7 cards. `unfinished` says
   the state holds work the owner would miss. The shell can ask more than once,
@@ -287,6 +287,31 @@ root, as before.
   Work that leaving the view would send off as it goes, such as a field saved on blur,
   counts as unfinished then, because the page may be gone first. `whole` changes
   `unfinished` alone, never `state`: the place is kept without it.
+  `out` is for unfinished work that went with changes. For each press that sends
+  words, the view makes an object of its own, gives it to `SolWrites.settle` as `carries`,
+  and keeps it with those words. `out` is the list of these objects, with null for whatever
+  was not sent just as it is now. What becomes of the words is what becomes of
+  the change that has them, whatever else is sent for the same subject: once the journal
+  has taken all of them nothing is unsaved any more, and until then it is. The objects
+  mean nothing written down, so they never go in `state`.
+  A press speaks for the words only while they are the same, and for the same thing: the
+  owner can type on, or pick another facet, while it is out. The journal's own text typed
+  again while a save of another is out takes that back, though the two look the same until
+  it lands: either the field takes no others until then, or the view counts it as a change.
+  Once it is saved and the field
+  shows the journal's own text again, it speaks for nothing that is typed from there on,
+  even if it is the same, because the journal can have moved on in between. A press that
+  clears a field sends none of what is typed. `SolWrites.sentWords()` keeps count of this
+  for a view: `went(about, words, carries)` at the press, `out(about, words)` in `save()`,
+  and `drawn(about)` when the journal's text is drawn. `carries` can be a list, for words
+  that went with several changes. `others(about, words)` says whether different ones were
+  saved or may still land, by any press before: one that waits, that has no answer yet, or
+  whose answer was lost. The journal's own text is then a change like any other, but only
+  where the owner has typed it. A view knows that from an `input` event since the journal's
+  text was put there, never from the text being the same: a field that was only clicked into
+  holds nothing of theirs. `sentWords(name)` gives a view the same count on its next visit.
+  Where one press makes several changes, `over(about, carries)` says that it goes no
+  further.
   A view that gives `href` builds it from what it has drawn, not from
   `window.location`: on a back, the browser is at the next page already.
 - Never put a password, a code, a PIN, a key, consent, an open confirmation or
@@ -304,10 +329,38 @@ root, as before.
   `{ back: true }`: that puts the address back while it asks, and a yes takes the
   step again.
 - `solPlaces.holdPage(fn)` returns a release. It is for work that goes on after
-  the view has gone, such as an upload: only a whole page load asks about it. The
-  browser's own leave question comes from here too, so a view adds none.
+  the view has gone, such as an upload: only a whole page load asks about it.
+- A reload, a closed tab and a Back out of the dashboard get the browser's own
+  question, also from here, so a view adds none. It is asked while `blocks()` or a
+  hold answers, or while something is `unfinished`, on the page or in a view that was
+  left, and what that is gets looked at as the page goes. So `unfinished` is false for
+  a search, a field with its old value, and anything saved or discarded. The page
+  listens for it only while there can be such work, and looks again when the owner has
+  been quiet for two seconds, after each answer to a change, and when a hold ends. Work
+  that comes back unsaved in another way calls for a hold until then. Once the journal
+  was left, nothing holds the page.
+- A script that loads a page the owner has agreed to calls `solPlaces.loadAgreed()`
+  just before, or the browser asks them again. The yes is for that load alone, and ends
+  with the next thing the owner does.
 - A return gets the state as `ctx.place`, and as `route.place` in `needs`. Both are
   `null` on any other arrival, and it is there again on "try again".
+  `ctx.placeOut` is the `out` that came with it. While some of that is `'going'`, what the
+  view has just read can be from before those changes. `ctx.whenSent(read)` calls `read`
+  once they have ended, and again a while later as long as it answers false.
+- Words that went with a change are back in their field on a return, and the press that
+  sent them goes on as if the owner had never left. The view makes that press again with
+  `SolWrites.takeUp(out)` in place of new `carries`, whenever `standing` isn't null. Such
+  a press sends nothing. It waits for its change with the limits of any other, and ends
+  `saved`, `refused`, `unconfirmed` or `not_sent`, which the view draws and tells as
+  usual. So a return holds no field for longer than a press does, and no other read
+  decides about it.
+  The press goes on with exactly what it sent. Where several fields go with one, or one
+  can be typed in meanwhile, the place says what that was. If a field has other text by
+  then, the press isn't made again: what is in the fields is unsaved, also where it is
+  the journal's own (`others`), and nothing the journal answers draws over it.
+- `SolQuestion.ask` answers `null` for a no and for a question that a move took away. A
+  view that does more on a no than leave things as they are gives `onMove`, which is
+  called for the move alone.
 - Mark each row with `data-place="<stable id>"` and each control in it with
   `data-place-part="<name>"`. The shell puts the row back where it stood on the
   screen and focuses the control, and scrolls to it when the owner could see it as

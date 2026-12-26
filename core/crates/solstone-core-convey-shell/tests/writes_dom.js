@@ -223,6 +223,7 @@ async function makePage(after = null) {
       window.solDashboardLock.covered = window.solDashboardLock.pinNeeded = false;
       say('sol-dashboard-unlocked');
     },
+    leaveJournal: () => say('sol-dashboard-journal-left'),
     comeBack: () => window.SolViews.mount('things'),
     // One press of "add".
     add(what, options = {}) {
@@ -629,6 +630,261 @@ test('an open save by the page is asked about after a reload, whichever page use
   savedByPage(reloaded, 'new');
   await flush();
   assert.deepStrictEqual([reloaded.questions.length, reloaded.journal.writes], [1, 2]);
+});
+
+test('words are saved, on their way or neither as the change that has them is, whatever else goes to the same subject', async () => {
+  const page = await makePage();
+  const { SolWrites, apiJson } = page.window;
+  const sent = async (subject, answer, options = {}) => {
+    const words = {};
+    page.journal.next = answer;
+    void SolWrites.settle(page.ctx, {
+      subject, intent: `${subject} ${answer}`, repeatable: true, kind: subject, carries: words,
+      send: () => apiJson(ITEM, { method: 'PUT', body: '{"value":"new"}', scope: 'shell' }), ...options,
+    });
+    await flush();
+    return words;
+  };
+  const answer = async (how) => { page.journal.waiting.shift()(how); await flush(); };
+  const refused = await sent('refused', 'refuse', { refused: ['no'] });
+  const lost = await sent('lost', 'drop');
+  const first = await sent('first', 'hold');
+  const second = await sent('second', 'hold', { refused: ['no'] });
+  // A newer change to the same subject only waits its turn.
+  const newer = await sent('first', 'hold', { intent: 'newer' });
+  for (const [what, words] of Object.entries({ 'none': [], 'nothing said': null, 'never sent': [{}], refused: [refused], lost: [lost], 'one of them refused': [first, refused], 'one of them waits': [first, newer] })) {
+    assert.strictEqual(SolWrites.standing(words), null, what);
+  }
+  assert.deepStrictEqual([SolWrites.standing([first]), SolWrites.standing([first, second])], ['going', 'going']);
+  const ends = {};
+  for (const [name, words] of Object.entries({ first: [first], both: [first, second], newer: [newer] })) void SolWrites.ended(words).then((state) => { ends[name] = state; });
+  await answer('ok');
+  assert.deepStrictEqual([SolWrites.standing([first]), SolWrites.standing([first, second]), ends], ['saved', 'going', { first: 'saved' }]);
+  assert.strictEqual(SolWrites.standing([newer]), 'going', 'its turn has come');
+  await answer('refuse');
+  assert.deepStrictEqual([SolWrites.standing([first, second]), ends.both], [null, null]);
+  await answer('ok');
+  assert.deepStrictEqual([SolWrites.standing([first, newer]), ends.newer], ['saved', 'saved']);
+});
+
+test('words of a view that has gone are saved by the answer that comes after, and one that never went never is', async () => {
+  const page = await makePage();
+  const { SolWrites, apiJson } = page.window;
+  const [older, newer] = [{}, {}];
+  page.journal.next = 'hold';
+  for (const [carries, intent] of [[older, 'older'], [newer, 'newer']]) {
+    void SolWrites.settle(page.ctx, {
+      subject: 'words', intent, repeatable: true, kind: 'words', carries,
+      send: () => apiJson(ITEM, { method: 'PUT', body: '{"value":"new"}', scope: 'shell' }),
+    });
+  }
+  await flush();
+  page.leave();
+  await flush();
+  assert.deepStrictEqual([SolWrites.standing([older]), SolWrites.standing([newer])], ['going', null]);
+  let ended;
+  void SolWrites.ended([older]).then((state) => { ended = state; });
+  await flush();
+  assert.strictEqual(ended, undefined, 'it has no answer yet');
+  page.journal.waiting.shift()('ok');
+  await flush();
+  assert.deepStrictEqual([ended, SolWrites.standing([older]), SolWrites.standing([newer]), page.journal.writes], ['saved', 'saved', null, 1]);
+});
+
+for (const [how, given, listed] of [['one', (carries) => carries, (out) => out && [out]], ['a list', (carries) => [carries], (out) => out]]) {
+test(`words count as gone only for the same thing, and until the journal is drawn again, given as ${how}`, async () => {
+  const page = await makePage();
+  const { SolWrites } = page.window;
+  const sent = SolWrites.sentWords();
+  const carries = {};
+  page.journal.next = 'hold';
+  page.press('kitchen', { carries });
+  sent.went('name of one', 'kitchen', given(carries));
+  await flush();
+  const going = () => SolWrites.standing(listed(sent.out('name of one', 'kitchen')));
+  assert.deepStrictEqual([going(), sent.out('name of one', 'kitchens'), sent.out('name of two', 'kitchen')], ['going', null, null]);
+  sent.drawn();
+  assert.strictEqual(going(), 'going', 'a read while it is out says nothing of it');
+  page.journal.waiting.splice(0).forEach((end) => end('ok'));
+  await flush();
+  assert.strictEqual(going(), 'saved', 'the journal has it, and the field still shows what was there before');
+  sent.drawn('name of two');
+  assert.strictEqual(going(), 'saved');
+  sent.drawn('name of one');
+  assert.strictEqual(sent.out('name of one', 'kitchen'), null, 'typed again after that, they went with nothing');
+});
+}
+
+// A press whose view went before it had an answer, and the same one made again as the
+// owner is back. `intent` is what the field holds by then.
+async function takenUp(how, { intent = 'typed', before = () => {}, ...options } = {}) {
+  const page = await makePage();
+  const carries = {};
+  page.journal.next = 'hold';
+  page.press('typed', { carries });
+  await flush();
+  page.leave();
+  if (how) page.journal.waiting.shift()(how);
+  await flush();
+  await page.comeBack();
+  page.journal.next = 'ok';
+  before(page);
+  const { SolWrites } = page.window;
+  const back = page.press(intent, { carries: SolWrites.takeUp([carries])[0], ...options });
+  await flush();
+  return { page, back, carries, SolWrites };
+}
+
+for (const intent of ['typed', 'typed otherwise']) {
+  test(`a press taken up again waits for its change and never sends, with ${intent === 'typed' ? 'the same' : 'another'} intent`, async () => {
+    for (const [answer, state] of [['ok', 'saved'], ['refuse', 'refused'], ['commit-500', intent === 'typed' ? 'saved' : 'unconfirmed']]) {
+      const { page, back } = await takenUp(null, { intent });
+      assert.deepStrictEqual([back.state, page.journal.writes], [null, 1], `${answer}: it is on its way`);
+      page.journal.waiting.shift()(answer);
+      await page.clock.advance(6000);
+      assert.deepStrictEqual([back.state, page.journal.writes], [state, 1], answer);
+      assert.deepStrictEqual(page.notices, [], `${answer}: the view tells it`);
+    }
+  });
+}
+
+test('a press taken up again whose change has ended says how, and never sends', async () => {
+  for (const [answer, state, reads] of [['ok', 'saved', 1], ['refuse', 'not_sent', 0], ['no-answer', 'unconfirmed', 0]]) {
+    const { page, back } = await takenUp(answer);
+    assert.deepStrictEqual([back.state, page.journal.writes, page.journal.reads], [state, 1, reads], answer);
+  }
+  // Nothing went for it, as for a second change that was still to go.
+  const page = await makePage();
+  const back = page.press('typed', { carries: page.window.SolWrites.takeUp([null])[0] });
+  await flush();
+  assert.deepStrictEqual([back.state, page.journal.writes], ['not_sent', 0]);
+});
+
+test('a press taken up again is told within the limits of any other', async () => {
+  const { page, back } = await takenUp(null);
+  await page.clock.advance(59000);
+  assert.strictEqual(back.state, null);
+  await page.clock.advance(2000);
+  assert.deepStrictEqual([back.state, page.journal.writes], ['unconfirmed', 1]);
+  // It was saved, and the read that would show it never comes.
+  const slow = await takenUp('ok', { check: () => new Promise(() => {}) });
+  assert.strictEqual(slow.back.state, null);
+  await slow.page.clock.advance(31000);
+  assert.deepStrictEqual([slow.back.state, slow.page.journal.writes], ['saved', 1]);
+});
+
+test('a newer press comes before one taken up again, and what is pressed after it is a press like any other', async () => {
+  let newer;
+  const first = await takenUp(null, { before: (page) => { newer = page.press('newer'); } });
+  assert.strictEqual(first.back.state, 'dropped');
+  first.page.journal.waiting.shift()('ok');
+  await flush();
+  assert.deepStrictEqual([newer.state, first.page.journal.commits], ['saved', ['typed', 'newer']]);
+
+  const { page, back } = await takenUp(null);
+  const same = page.press('typed', { carries: {} });
+  await flush();
+  assert.strictEqual(page.journal.writes, 1, 'the same one joins it');
+  const other = page.press('other');
+  await flush();
+  assert.strictEqual(page.journal.writes, 1, 'another has its turn');
+  page.journal.waiting.shift()('ok');
+  await flush();
+  assert.deepStrictEqual([back.state, same.state, other.state, page.journal.commits], ['dropped', 'dropped', 'saved', ['typed', 'other']]);
+});
+
+test('other words count as able to land while they are out, once they are saved, and not when they were refused', async () => {
+  for (const [how, before, after] of [['ok', true, true], ['refuse', true, false]]) {
+    const page = await makePage();
+    const sent = page.window.SolWrites.sentWords();
+    const carries = {};
+    page.journal.next = 'hold';
+    page.press('kitchen', { carries });
+    sent.went('name of one', 'kitchen', carries);
+    await flush();
+    const others = (words) => sent.others('name of one', words);
+    assert.deepStrictEqual([others('hall'), others('kitchen'), sent.others('name of two', 'hall')], [before, false, false], how);
+    page.journal.waiting.shift()(how);
+    await flush();
+    assert.strictEqual(others('hall'), after, how);
+    sent.drawn('name of one');
+    assert.strictEqual(others('hall'), false, `${how}: the journal's text is drawn since`);
+  }
+});
+
+test('a change that can still land counts after a newer one of the same words, or one that never went', async () => {
+  for (const [how, after] of [['ok', true], ['refuse', false], ['never', true], ['no-answer', true]]) {
+    const page = await makePage();
+    const sent = page.window.SolWrites.sentWords();
+    const others = () => sent.others('name', 'hall');
+    page.journal.next = 'hold';
+    const first = {};
+    page.press('kitchen', { carries: first });
+    sent.went('name', 'kitchen', first);
+    await flush();
+    const again = {};
+    const second = page.press('hall', { carries: again });
+    sent.went('name', 'hall', again);
+    assert.deepStrictEqual([sent.out('name', 'hall') === again, sent.out('name', 'kitchen'), others()], [true, null, true], `${how}: both are out`);
+    await page.clock.advance(35000);
+    assert.deepStrictEqual([second.state, page.journal.writes, others()], ['not_sent', 1, true], `${how}: the second never went`);
+    if (how === 'never') await page.clock.advance(35000);
+    else page.journal.waiting.shift()(how);
+    await flush();
+    assert.strictEqual(others(), after, how);
+    sent.drawn('name');
+    assert.strictEqual(others(), ['never', 'no-answer'].includes(how), `${how}: the journal's text is drawn since`);
+    // One that is saved leaves nothing of those before it.
+    page.journal.next = 'ok';
+    const third = {};
+    sent.went('name', 'hall', third);
+    page.press('hall, saved', { carries: third });
+    await page.clock.advance(35000);
+    await flush();
+    // Behind one that nobody has an answer of, it doesn't go.
+    assert.deepStrictEqual([page.window.SolWrites.standing([third]), others()], ['never', 'no-answer'].includes(how) ? [null, true] : ['saved', false], `${how}: the next one`);
+  }
+});
+
+test('what a view has sent is known on its next visit, and to nobody once the journal is left', async () => {
+  const page = await makePage();
+  const { sentWords } = page.window.SolWrites;
+  page.journal.next = 'hold';
+  const carries = {};
+  page.press('kitchen', { carries });
+  sentWords('here').went('name', 'kitchen', carries);
+  await flush();
+  assert.deepStrictEqual([sentWords('here').others('name', 'hall'), sentWords('there').others('name', 'hall'), sentWords().others('name', 'hall')], [true, false, false]);
+  const had = sentWords('here');
+  page.leaveJournal();
+  assert.deepStrictEqual([had.others('name', 'hall'), sentWords('here').others('name', 'hall')], [false, false]);
+});
+
+test('what stands for the words keeps nothing of the change', async () => {
+  for (const how of ['ok', 'refuse', 'never', 'behind another']) {
+    const page = await makePage();
+    const carries = {};
+    if (how !== 'ok' && how !== 'refuse') page.journal.next = 'hold';
+    else page.journal.next = how;
+    if (how === 'behind another') {
+      page.press('first');
+      await flush();
+    }
+    const kept = (() => {
+      const secret = { body: 'the words and what they were sent with' };
+      const send = () => { void secret; return page.ctx.read('/api/thing', { method: 'PUT', body: '{"value":"typed"}' }); };
+      const check = () => { void secret; return false; };
+      page.press('typed', { send, check, carries });
+      return [send, check, secret].map((one) => new WeakRef(one));
+    })();
+    await flush();
+    page.leave();
+    page.journal.waiting.splice(0).forEach((end) => end('ok'));
+    await flush();
+    await collected();
+    assert.deepStrictEqual(kept.map((one) => one.deref() === undefined), [true, true, true], how);
+    assert.strictEqual(page.window.SolWrites.standing([carries]), { ok: 'saved', refuse: null, never: 'saved', 'behind another': null }[how], how);
+  }
 });
 
 test('after a lock, a save by the page is told of with the page it was made on', async () => {

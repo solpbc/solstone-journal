@@ -35,6 +35,7 @@
 // takes back what it had added before the throw, so trying again starts
 // clean.
 (function () {
+  const READ_AGAIN_MS = 4000;
   const views = new Map();
   let current = null;
   let serial = 0;
@@ -84,6 +85,8 @@
       // The state `save()` gave when the owner left, or null when the view is
       // opened afresh, as a link to something named does.
       place: window.solPlaces?.arriving(name) ?? null,
+      // The `out` it gave with that.
+      placeOut: window.solPlaces?.arrivingOut?.(name) ?? null,
       kept: null,
       signal: abort.signal,
       get disposed() { return disposed; },
@@ -110,6 +113,18 @@
           target.removeEventListener?.(type, fn, options);
           fns.delete(fn);
         };
+      },
+
+      // Those changes can end while the view is up again, and what it read before that can
+      // be from before them. `read` is called once the last of them has ended, and again a
+      // while later for as long as it answers false.
+      whenSent(read) {
+        const going = (ctx.placeOut || []).filter((one) => window.SolWrites.standing([one]) === 'going');
+        if (!going.length) return;
+        const look = async () => {
+          if (!disposed && ctx.placeOut && (await read()) === false) ctx.setTimeout(look, READ_AGAIN_MS);
+        };
+        void window.SolWrites.ended(going).then(look);
       },
 
       setTimeout(fn, ms, ...args) {
@@ -236,11 +251,13 @@
       },
 
       // Takes part in keeping the owner's place (places.js).
-      // - `save()` answers `{ state, position, href, unfinished }`, each optional.
+      // - `save()` answers `{ state, position, href, unfinished, out }`, each optional.
       //   `state` is plain data, kept in this page's memory. Never a password, a
       //   code, a PIN, consent, a confirmation or anything already sent. It can be
       //   asked at any time and changes nothing. It is given `{ whole }`, true when a
-      //   load of the whole page is what it's asked for.
+      //   load of the whole page is what it's asked for. `out` is what the view gave
+      //   as `carries` (writes.js) with the changes that all of the unfinished work went
+      //   with, if it did.
       // - `blocks()` is for work `state` can't hold: true, or `{ message, action }`,
       //   when leaving would lose it.
       // The shell puts the scroll and the focus back by the `data-place` of a row

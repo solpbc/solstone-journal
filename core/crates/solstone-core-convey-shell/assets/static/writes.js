@@ -3,7 +3,7 @@
 
 // What became of a change.
 //
-//     SolWrites.settle(ctx, { subject, intent, first, send, check, shown, refused, kind, repeatable, unasked, late, where })
+//     SolWrites.settle(ctx, { subject, intent, first, send, check, shown, refused, kind, repeatable, unasked, carries, late, where })
 //
 // A change is sent once. Its reply can be lost after the journal has saved
 // it, and the journal can save it and then answer with an error, so a failed
@@ -30,10 +30,24 @@
 // may have one too, and then it names that one setting and no other.
 //
 // A notice about a change whose view is gone leads to `where`: the page's address
-// without what follows its `#`, unless the view names a place on itself.
+// without what follows its `#`, unless the view names a place on itself. That is an
+// address a link could have, with a section or a tab after its `#`. It has no query and
+// nothing the owner typed or searched for, because the notice carries it.
 //
 // `unasked` is for a change the page starts by itself. Where the owner would be
 // asked, it is `not_sent` instead, and no notice tells of it.
+//
+// `carries` is an object of the view's own, one for each press, that stands for the
+// words this change has in it. The view keeps it with those words, and names it in the
+// `out` of its `save()` (places.js). What becomes of them is what becomes of this
+// change, whatever else is sent for the same subject: `standing` says it.
+//
+// An owner who left while a change was out and is back has never stopped waiting for it.
+// The view makes that press again, with `takeUp(out)` in place of new `carries`, so it is
+// drawn, limited and told like any other. Such a press never sends: it waits for the
+// change it stands for, or ends with what became of that. Where there was none, or it
+// failed, it is `not_sent`, and where nobody knows `unconfirmed`. A newer press for the
+// same subject comes first, and this one is `dropped`.
 //
 // The kind and the view's name are all that a reload or a lock leaves of a
 // change still open. Afterwards the first press of each change of that kind
@@ -117,6 +131,17 @@
   //   loose    the same change was sent before, and that one may still land
   //   asking   the acts waiting for its reply
   const unsettled = new Map();
+  // By what a view gave as `carries`: how the act that took it stands. A view, or a
+  // place it left, can hold on to that for long, so there is nothing in it of what was
+  // sent or answered:
+  //   saved  the act ended as saved
+  //   open   it hasn't ended
+  //   fate   its change, once it has one: `answered` as above, and `over` once it is
+  //   over   when the act ended
+  const carriers = new WeakMap();
+  const takenUp = new WeakSet(); // those of a press made again on a return (`takeUp`)
+  // Made out here: one made in `settle` would keep all that a change is about.
+  const nothing = () => {};
   const keyOf = (ctx, subject) => `${ctx.view}\u0000${subject}`;
   // What a lock leaves of a subject while its change is on its way: a number of
   // this page's own, for whether the next change has to wait. It proves nothing
@@ -220,6 +245,91 @@
     if (sealed.delete(sent)) store();
   }
 
+  function standingOf(stands) {
+    if (stands?.saved) return 'saved';
+    if (!stands?.fate || (stands.fate.answered && stands.fate.answered !== 'saved')) return null;
+    return stands.fate.answered ? 'saved' : 'going';
+  }
+
+  // Where the words stand that `out` stands for, each given as `carries`: 'saved' once
+  // the journal has all of them, 'going' while none has failed and one has no answer
+  // yet. Null for anything else, and so for one that was never sent, was refused or
+  // lost, or waits behind another change.
+  function standing(out) {
+    if (!out?.length) return null;
+    const all = out.map((one) => standingOf(carriers.get(one)));
+    if (all.includes(null)) return null;
+    return all.includes('going') ? 'going' : 'saved';
+  }
+
+  // Whether the journal has the change that `one` stands for, or can still get it: it has
+  // no answer yet, waits to go, or its answer was lost. Not one that was refused, that
+  // ended without going, or that nothing was started with.
+  function canLand(one) {
+    if (!one) return false;
+    const stands = carriers.get(one);
+    if (!stands) return false;
+    if (stands.saved) return true;
+    return stands.fate ? !stands.fate.answered || ['saved', 'unknown'].includes(stands.fate.answered) : stands.open;
+  }
+
+  // For a view: which changes its typed words went with. They are the ones that went only
+  // while they are the same words and for the same thing (`about`, all that says where
+  // they go): the owner can type on, or pick another facet, while a change is out.
+  // `out` is the `carries` they went as, or the list of them.
+  //
+  // With a `name` it is the same one each time, so that a view knows on a return what else
+  // it has sent. It ends with the page, and when the journal is left.
+  const namedWords = new Map();
+  window.addEventListener('sol-dashboard-journal-left', () => {
+    namedWords.forEach((one) => one.end());
+    namedWords.clear();
+  });
+  function sentWords(name) {
+    if (name && namedWords.has(name)) return namedWords.get(name).words;
+    const all = new Map();
+    const standOf = ({ out }) => standing([].concat(out));
+    // Those that say what the journal has, or will have, the newest last. A change goes
+    // only after the one before it, so the last that was saved leaves none before it.
+    const live = (about) => {
+      // One is noted here before its change is started.
+      const list = (all.get(about) || []).filter(({ out }) => [].concat(out).some((one) => one && (!carriers.has(one) || canLand(one))));
+      return list.slice(Math.max(0, list.map(standOf).lastIndexOf('saved')));
+    };
+    const words = {
+      went(about, words, out) { all.set(about, [...live(about).filter((one) => one.out !== out), { words, out }]); },
+      // The press they went with is over: what it hadn't started doesn't go any more.
+      over(about, out) {
+        const one = (all.get(about) || []).find((each) => each.out === out);
+        if (one) one.out = [].concat(out).filter((each) => carriers.has(each));
+      },
+      out(about, words) {
+        const one = live(about).at(-1);
+        return one && one.words === words ? one.out : null;
+      },
+      // Whether the journal has, or can still get, others than these from here, also from
+      // a change before the last one. Its own text is then a change like any other, where
+      // the owner has typed it: a field nobody typed in never holds one.
+      others(about, words) {
+        return live(about).some((one) => one.words !== words);
+      },
+      // Whether any of them can still land, or nobody knows, whatever its words.
+      any(about) { return live(about).length > 0; },
+      // Call it when the journal's own text is drawn again. What it had taken on by then
+      // has nothing to do with what is typed from here on, though it can be the same
+      // words: the journal may have moved on in between.
+      drawn(about) {
+        (about === undefined ? [...all.keys()] : [about]).forEach((key) => {
+          const left = live(key).filter((one) => standOf(one) !== 'saved');
+          if (left.length) all.set(key, left);
+          else all.delete(key);
+        });
+      }
+    };
+    if (name) namedWords.set(name, { words, end: () => all.clear() });
+    return words;
+  }
+
   function pageOf(ctx) {
     let page = pages.get(ctx);
     if (page) return page;
@@ -259,7 +369,7 @@
   }
 
   function settle(ctx, {
-    subject, intent, first = null, send, check, shown, refused = [], kind = '', repeatable = false, unasked = false, late = null,
+    subject, intent, first = null, send, check, shown, refused = [], kind = '', repeatable = false, unasked = false, carries = null, late = null,
     where = window.location.pathname, answerMs = ANSWER_MS, limitMs = LIMIT_MS
   }) {
     if (intent === undefined) throw new TypeError(`no intent for ${subject}`);
@@ -269,7 +379,13 @@
     // A press from just before the lock, which got here behind it.
     if (locked) return new Promise((finish) => page.owed.push({ finish, sent: null }));
     const before = page.acts.get(subject);
-    if (before && before.intent === intent) return before.result;
+    const again = takenUp.has(carries);
+    const older = again ? carriers.get(carries) : null;
+    if (before && before.intent === intent) {
+      if (carries) carriers.set(carries, before.stands);
+      return before.result;
+    }
+    if (again && before) return Promise.resolve({ state: 'dropped' });
 
     const key = keyOf(ctx, subject);
     const mark = markOf(ctx.view, kind || 'value');
@@ -287,12 +403,20 @@
     const ended = window.SolStore.createAbort();
     const timers = new Set();
     const act = {
+      stands: { saved: false, open: true, fate: null, over: null },
       intent,
       unasked,
       where,
       held: false, // it hasn't been sent, and nobody has been asked about it
       result: new Promise((resolve) => { finish = resolve; })
     };
+    act.stands.over = act.result.then(nothing);
+    if (carries) carriers.set(carries, act.stands);
+
+    function goesWith(sent) {
+      change = sent;
+      act.stands.fate = sent.fate;
+    }
 
     function later(fn, ms) {
       const id = ctx.setTimeout(() => {
@@ -304,13 +428,14 @@
 
     act.end = (result) => {
       if (!open) return;
+      act.stands.saved = result.state === 'saved';
       act.close();
       finish(result);
     };
 
     // Stops everything about it but its answer.
     act.close = () => {
-      open = false;
+      open = act.stands.open = false;
       timers.forEach((id) => ctx.clearTimeout(id));
       page.waiting.delete(look);
       asked?.asking.delete(act);
@@ -396,7 +521,8 @@
       const sent = {
         view: ctx.view === 'page' ? String(act.where).split(/[/#]/)[2] || 'home' : ctx.view,
         mark, intent, shown, repeatable, unasked, loose, page, late,
-        lostAt: null, doubted: false, answered: null, done: null, asking: new Set()
+        lostAt: null, doubted: false, answered: null, done: null, asking: new Set(),
+        fate: { answered: null, over: null }
       };
       unsettled.set(key, sent);
       store();
@@ -409,7 +535,7 @@
         }
       })().then((answer) => {
         if (answer.state === 'denied') checkAccess();
-        sent.answered = answer.state;
+        sent.answered = sent.fate.answered = answer.state;
         sent.about = null;
         if (sealed.has(sent)) {
           if (locked) behind.add(sent);
@@ -441,7 +567,7 @@
         }
         return answer;
       });
-      sent.over = sent.answer.then(() => {}, () => {});
+      sent.over = sent.fate.over = sent.answer.then(nothing, nothing);
       return sent;
     }
 
@@ -498,7 +624,7 @@
     function held(last) {
       if (last?.intent !== intent) act.end({ state: 'not_sent' });
       else {
-        change = last;
+        goesWith(last);
         unconfirmed();
       }
     }
@@ -587,23 +713,40 @@
       }
     }
 
+    // What became of the change that this press stands for, once it isn't on its way.
+    async function tellOlder() {
+      act.stands.fate = older?.fate || null;
+      const how = older?.saved ? 'saved' : older?.fate && (older.fate.answered || 'unknown');
+      if (how === 'saved') {
+        // The view draws it from what `check` reads, if that comes.
+        const tell = () => act.end({ state: 'saved', earlier: true });
+        later(tell, answerMs);
+        await check?.()?.catch?.(nothing);
+        tell();
+      } else act.end({ state: how === 'unknown' ? 'unconfirmed' : 'not_sent' });
+    }
+
     async function run() {
-      act.held = true;
+      act.held = !again;
       let last = unsettled.get(key);
-      if (onItsWay(last) && last.intent !== intent) {
+      if (again && !(older?.fate && last?.fate === older.fate && onItsWay(last))) {
+        await tellOlder();
+        return;
+      }
+      if (!again && onItsWay(last) && last.intent !== intent) {
         if (!(await turn(last))) return;
         last = unsettled.get(key);
       }
       // Another kind of change to the same thing goes first, as it does without a
       // lock. One of this kind is asked about.
-      const others = onItsWaySealed((sent) => sent.about === aboutOf(key) && sent.mark !== mark);
+      const others = again ? [] : onItsWaySealed((sent) => sent.about === aboutOf(key) && sent.mark !== mark);
       if (others.length) {
         await sealedOver(others);
         if (!open) return;
         last = unsettled.get(key);
       }
       if (onItsWay(last)) {
-        change = last;
+        goesWith(last);
         change.page = page;
         change.late = late;
       } else {
@@ -625,7 +768,7 @@
           act.end({ state: 'not_sent' });
           return;
         }
-        change = dispatch(Boolean(now && !insisted && last.intent === intent && (last.lostAt !== null || last.loose)), known);
+        goesWith(dispatch(Boolean(now && !insisted && last.intent === intent && (last.lostAt !== null || last.loose)), known));
       }
       act.held = false;
       limit(onScreenMs() + limitMs);
@@ -695,6 +838,30 @@
     settle,
     unsettledText,
     page: wholePage,
+
+    standing,
+    canLand,
+    sentWords,
+
+    // What `out` stood for, to make the same presses again on the owner's return. An entry
+    // that stood for nothing, as with a second change that never went, never sends either.
+    takeUp(out) {
+      return (out || []).map((one) => {
+        const carries = one || {};
+        takenUp.add(carries);
+        return carries;
+      });
+    },
+
+    // `standing`, once no answer can change it any more.
+    async ended(out) {
+      await Promise.all(out.map(async (one) => {
+        const stands = carriers.get(one);
+        await stands?.over;
+        await stands?.fate?.over;
+      }));
+      return standing(out);
+    },
 
     // A read of the view's own has shown an unconfirmed change.
     settled(ctx, subject) {

@@ -2538,8 +2538,11 @@ asyncCase('capable host intercepts report-error send link click and assigns dyna
   assert.ok(send, 'send anchor exists');
   assert.strictEqual(send.hasAttribute('data-solstone-outside'), true);
 
+  let within = 0;
+  harness.window.solPlaces = { handOver(open) { assert.ok(!harness.window.location.assigned); open(); within += Boolean(harness.window.location.assigned); } };
   send.dispatchEvent({ type: 'click', bubbles: true });
   assert.ok(harness.window.location.assigned, 'location assigned by external navigation');
+  assert.strictEqual(within, 1, 'the page stays, so the browser asks nothing about it');
   assert.ok(harness.window.location.assigned.includes('User+updated+error+description') || harness.window.location.assigned.includes('User%20updated%20error%20description'));
 });
 

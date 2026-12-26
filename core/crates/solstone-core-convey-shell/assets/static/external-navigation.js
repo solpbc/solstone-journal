@@ -6,6 +6,13 @@
     return window.solstoneJournalWebHost || null;
   }
 
+  // The app opens it outside, and this page stays, so nothing is asked about it.
+  function giveToHost(url) {
+    const open = () => window.location.assign(url);
+    if (window.solPlaces) window.solPlaces.handOver(open);
+    else open();
+  }
+
   function capableHost() {
     if (window.top !== window) return false;
     const contract = getContract();
@@ -234,8 +241,7 @@
     if (!reservation || reservation.kind === 'blocked') return false;
 
     if (reservation.kind === 'native') {
-      const targetWindow = window.top || window;
-      targetWindow.location.assign(resolved);
+      giveToHost(resolved);
       return true;
     }
 
@@ -265,8 +271,7 @@
     if (!allowedUrl(resolved)) return false;
 
     if (capableHost()) {
-      const targetWindow = window.top || window;
-      targetWindow.location.assign(resolved);
+      giveToHost(resolved);
       return true;
     }
 
@@ -301,8 +306,7 @@
         event.preventDefault();
         const rawHref = outsideAnchor.getAttribute('href');
         if (allowedUrl(rawHref)) {
-          const targetWindow = window.top || window;
-          targetWindow.location.assign(portalUrl(rawHref));
+          giveToHost(portalUrl(rawHref));
         }
       },
       true,

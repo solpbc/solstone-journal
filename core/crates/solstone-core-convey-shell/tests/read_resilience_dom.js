@@ -852,6 +852,34 @@ asyncCase('a change is told of once it is answered, refused or lost, and a read 
   assert.strictEqual(told, 4);
 });
 
+asyncCase('a change is told of again when its answer is all there, also one that is cut off, and a read never is', async () => {
+  const page = makePage({ scripts: ['api.js'] });
+  const { window } = page;
+  const told = [];
+  for (const type of ['sol:change-answered', 'sol:change-read']) window.addEventListener(type, () => told.push(type.slice(11)));
+  const ends = [];
+  window.apiJson('/app/x/api/list').then(() => ends.push('read'), () => ends.push('read'));
+  window.apiJson('/app/x/api/add', { method: 'PUT', body: '{}' }).then(() => ends.push('saved'), () => ends.push('refused'));
+  window.apiJson('/app/x/api/add', { method: 'POST', body: '{}' }).then(() => ends.push('saved'), () => ends.push('cut off'));
+  await flush();
+  const [list, slow, cut] = page.server.calls;
+  list.respond(200, '{}', JSON_TYPE);
+  const body = slow.respondStreaming(400, JSON_TYPE);
+  body.push('{"error":');
+  await flush();
+  assert.deepStrictEqual([told, ends], [['answered'], ['read']], 'the head of it says nothing yet');
+  body.push('"no"}');
+  body.end();
+  await flush();
+  assert.deepStrictEqual([told, ends], [['answered', 'read'], ['read', 'refused']]);
+  const lost = cut.respondStreaming(200, JSON_TYPE);
+  lost.push('{');
+  await flush();
+  lost.fail(new TypeError('network error'));
+  await flush();
+  assert.deepStrictEqual([told, ends], [['answered', 'read', 'answered', 'read'], ['read', 'refused', 'cut off']]);
+});
+
 asyncCase('names: "already taken" is a lost reply, never a refusal, also where the view lists its status', async () => {
   for (const status of [500, 409]) {
     const page = makePage({ scripts: ['api.js'] });

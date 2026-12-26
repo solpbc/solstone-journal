@@ -718,6 +718,7 @@
             throw failure || error;
           } finally {
             release();
+            if (!isRead(fetchOptions?.method)) tell('sol:change-read');
           }
         };
         const discard = () => {
@@ -1145,8 +1146,7 @@
   // its page doesn't read back what became of a step, so it needs the answer that
   // the browser's own second copy brings.
   function sendOut(send, input, init, url) {
-    const method = String(init?.method || (isRequest(input) ? input.method : 'GET')).toUpperCase();
-    if (['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method) || !isOwnUrl(url) || isSetupUrl(url)) return send(input, init);
+    if (isRead(init?.method || (isRequest(input) ? input.method : null)) || !isOwnUrl(url) || isSetupUrl(url)) return send(input, init);
     const headers = new Headers(init?.headers || (isRequest(input) ? input.headers : undefined));
     const name = window.crypto.getRandomValues(new Uint8Array(16));
     headers.set(CHANGE_HEADER, Array.from(name, (byte) => byte.toString(16).padStart(2, '0')).join(''));
@@ -1161,10 +1161,16 @@
     return answered;
   }
 
-  function tellOfChange() {
+  const isRead = (method) => ['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(String(method || 'GET').toUpperCase());
+
+  function tell(name) {
     if (typeof window.dispatchEvent !== 'function' || typeof CustomEvent !== 'function') return;
-    window.dispatchEvent(new CustomEvent('sol:change-answered'));
+    window.dispatchEvent(new CustomEvent(name));
   }
+
+  // Told as an answer begins. `sol:change-read` comes at the end of its body, which can
+  // be a good while later, and only then does the view know what became of the change.
+  const tellOfChange = () => tell('sol:change-answered');
 
   function isOwnUrl(value) {
     try {

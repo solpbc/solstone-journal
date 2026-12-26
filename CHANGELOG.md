@@ -29,6 +29,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the items view, choosing "show more" with the keyboard now puts you on the first new item. before, you stayed on the button, past everything it had added.
 - on the sources and imports views, the side rail or bottom bar now brings you back to what you had open, where you left it: the same search, the same place in the list, and what you'd typed for an import. going back to the list from an import's steps does too. a file you've chosen but not imported yet isn't kept, so the dashboard asks before you leave it behind. this lasts while the dashboard stays open. before, each view started over.
 - on the more view, what you type to filter the views is still there when you come back from most views. before, it was cleared each time you left.
+- on most views, if you close or reload the dashboard, or leave it with back, while something you typed isn't saved, your browser now asks first. before, it was lost without a word. some phones and apps don't ask.
 - on a phone, you can now pin views from the more view. the bottom bar shows the two pinned first.
 - on a phone or in a narrow window, the bottom bar now shows each name in full, even with large text. if they don't all fit, the ones left out come first on the more view. before, long names could be cut short.
 
