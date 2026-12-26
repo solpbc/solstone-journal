@@ -419,8 +419,12 @@
       }
       writeAddress(true, true);
       draw(true);
-      const previous = Array.from(root.querySelectorAll('.tr-b-scroll [data-row]')).find(el => el.dataset.row === id);
-      (previous || root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
+      focusRow(id);
+    }
+    function focusRow(id) {
+      const row = Array.from(root.querySelectorAll('.tr-b-scroll [data-row]')).find(el => el.dataset.row === id);
+      row?.scrollIntoView({ block: 'nearest' });
+      (row || root.querySelector('.tr-b-time') || root.querySelector('.tr-b-sources'))?.focus({ preventScroll: true });
     }
 
     function focusFirst(...selectors) {
@@ -1348,6 +1352,7 @@
     function sync(reason) {
       const data = host.state();
       const changed = data.day !== displayDay;
+      const was = reason === 'history' && !changed && current?.id;
       if (changed || ['history', 'refresh', 'pending'].includes(reason)) {
         returnWindow = null;
         weekRead?.abort();
@@ -1392,13 +1397,18 @@
       } else reading = false;
       if (reason === 'ready' && !current) openDay(data);
       if (reason === 'receipt') scroll = 0;
+      // A back out of an entry leaves the list where it is, not at the time in the address.
+      const leaves = was && !current;
       const back = data.dayLoad === 'ready' && left;
       if (back) {
         ({ scroll, stripLeft, returnWindow } = back);
         left = null;
       }
       draw(changed || Boolean(back) || reason === 'receipt' || reason === 'selection',
-        changed || reason === 'selection' || reason === 'history' || reason === 'ready', back?.untimed);
+        changed || reason === 'selection' || (reason === 'history' && !leaves) || reason === 'ready', back?.untimed);
+      // And it leads to the entry's row, as its close does. Focus outside of the entry stays.
+      const on = document.activeElement;
+      if (leaves && (!on || on === document.body || reader.contains(on))) focusRow(was);
       if (data.dayLoad === 'ready') readEmptiness();
     }
     ctx.onDispose(() => {

@@ -11715,6 +11715,35 @@ test('opening the next entry in Memories gives up what a link in the last one wa
   assert.deepStrictEqual(forgot, ['entry']);
 });
 
+test('a back out of an entry in Memories leads to its row, and leaves focus outside of it alone', async () => {
+  for (const outside of [false, true]) {
+    const env = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15'), recordingAt('094000_300', '09:40', '09:45')] }, '?view=list&from=540');
+    const row = memoryRows(env)[1];
+    const id = row.dataset.row;
+    row.focus();
+    click(row);
+    await env.releasePendingSegmentGets('analyzed');
+    assert.ok(env.window.location.hash.includes('094000_300'));
+    const away = env.doc.createElement('button');
+    env.doc.body.appendChild(away);
+    if (outside) away.focus();
+    else assert.ok(env.doc.getElementById('trContent').contains(env.doc.activeElement), 'control: focus is in the entry');
+    const brought = [];
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function () { brought.push(this.dataset.row); };
+    try {
+      env.history.back();
+      await settle();
+    } finally {
+      Element.prototype.scrollIntoView = scrollIntoView;
+    }
+    assert.deepStrictEqual(brought, outside ? [] : [id], 'the row that gets focus is in view');
+    assert.ok(!env.window.location.hash, 'the day');
+    if (outside) assert.strictEqual(env.doc.activeElement, away);
+    else assert.strictEqual(env.doc.activeElement.dataset.row, id);
+  }
+});
+
 test('an entry Memories could not delete stays listed and open', async () => {
   for (const reply of [{ status: 400, body: { error: 'no', reason_code: 'synthetic_failure' } }, 'unanswered']) {
     const env = await memoriesOf({ segments: [recordingAt('091000_300', '09:10', '09:15')] }, '?view=list&from=540', { deleteResponse: () => reply });
