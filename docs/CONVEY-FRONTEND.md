@@ -321,12 +321,13 @@ What opens at the place, and what doesn't:
 - No read leaves the page while it isn't sure which journal answers (`gateFor` in
   `static/api.js`). It is sure until something could have come between: a stream broke,
   or the page was shown or hidden with none open or on its way, as one the phone app
-  prepared is. It is sure again once the journal has said its name on the stream that
-  is open. A stream that was silent while the page was hidden counts again when it is
-  next heard from. Until then a read waits, a view's own first ones too, and shares
-  the question with others made before that went out. One sent a second time, or late
-  because the page was off screen, asks unless it was made on a stream that is still
-  open. When nobody says the name after three tries, the read ends as `transient`.
+  prepared is. It is sure again once the journal has said its name on the stream that is
+  open. A stream that was silent while the page was hidden counts again once it is heard
+  three seconds or more after the return. Until then a read waits, a view's own first
+  ones too, and shares the question with others made before that went out. One sent a
+  second time, or late because the page was off screen, asks unless it was made on a
+  stream that is still open. When nobody says the name after three tries, the read ends
+  as `transient`.
 - Only the questions themselves (`/api/dashboard-lock`, `/api/system/about`) and
   `/static/` files never wait. What the browser fetches by itself is outside this: a
   picture's or a sound's address, a download, or a cut request it sends again. Put
@@ -335,7 +336,8 @@ What opens at the place, and what doesn't:
   stream that fails before that parts it from none, so a restart during the first load
   costs nothing. The name is asked for as the page begins. One that was asked for only
   after something could have come between isn't taken as the page's own: a new page
-  opens, once nothing is unfinished in this one.
+  opens the view, once nothing is unfinished in this one. Until then the owner's own
+  move asks about what is unfinished, and opens a new page too.
 - A journal that never had a name is known by the page's first event stream. Once that
   has broken, nothing kept goes on: a new page opens the view at its root, and the
   owner is asked first when something is unfinished. What a view asks for afresh still
@@ -681,6 +683,17 @@ sent with `resumes: true`. For a lost link the shell tells the owner
 that it wasn't saved. `resumes: true` is only for a sender that finds its own place
 again: the pieces of an upload that has started, never its commit, and the notices'
 seen marks, which wait by themselves until the notice is on screen.
+
+**A change goes to the journal it was made in, or to none** (`changeWaits` in
+`static/api.js`). While the page isn't sure whose journal answers, as under reads
+above, a change waits until that journal has said its name. The page asks once. On the
+same name the change goes, otherwise it ends as `not_sent` and the shell tells the owner.
+It is never sent later. When the page can't tell whose content it has and the journal
+that answers has a name, no change goes, also not with `resumes` or `keepalive`: the
+page stays only for what is unfinished in it. Two limits remain. What a page saves on its
+way out (`keepalive`) can't wait for a name, so in the moments after a break, before
+anyone has answered, it goes unasked. And two journals that never had a name can't be told
+apart.
 
 **The page rests, and returns once** (`static/continuity.js`). It rests while it
 is hidden, or the phone or desktop app that shows it has it off screen, while its

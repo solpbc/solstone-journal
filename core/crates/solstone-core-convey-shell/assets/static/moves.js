@@ -292,7 +292,7 @@
     }
   }
 
-  // ---- a change the lost link stopped
+  // ---- a change that didn't go: the link is lost, or whose journal answers isn't known
 
   // The last thing the owner did was press a control. A scroll, or a tap on
   // nothing, isn't one.
@@ -316,7 +316,7 @@
   function changeStopped() {
     stoppedAt = Date.now();
     if (out) out.unsent = true;
-    if (Date.now() - pressedAt < PRESS_MS) window.appEvents.want(null, { stopped: true, onReturn: showUnsaved });
+    if (window.appEvents.linkLost() && Date.now() - pressedAt < PRESS_MS) window.appEvents.want(null, { stopped: true, onReturn: showUnsaved });
     else showUnsaved();
   }
 

@@ -595,6 +595,7 @@
   // out of the page's memory or its history (router.js). 'same', or 'unread' while it
   // hasn't said: a journal answers without its name when it can't read it just then.
   // 'late' when a new stream opened meanwhile, so the answer can be from before it.
+  // 'nameless' when neither has one and no stream is open to tie the two together.
   // 'unproved' when it never had one and the stream has broken since, so nothing can
   // tell it from another. 'other' when this page is on its way out.
   async function sameJournal() {
@@ -605,7 +606,14 @@
     if (!answer?.name) return 'unread';
     if (answer.late) return 'late';
     if (journal) return answer.name === 'unmarked' ? 'unread' : 'same';
-    return openNow() || (!heard && window.appEvents?.unbroken?.() !== false) ? 'same' : 'unread';
+    return openNow() || (!heard && window.appEvents?.unbroken?.() !== false) ? 'same' : 'nameless';
+  }
+
+  // The same for a change (api.js). The name is enough, said just now. Two journals
+  // that never had one can't be told apart.
+  async function sameForChange() {
+    const answer = await whoAnswers();
+    return !left && !!answer?.name && (answer.name === 'unmarked' ? !journal : !unproved);
   }
 
   // The same for reads (api.js), which can be many at once. On the stream that is open,
@@ -1034,6 +1042,7 @@
     whoAnswers,
     sameJournal,
     sameForReads,
+    sameForChange,
     // Nothing can have come between since the page began, or this journal has said its
     // name on the stream that is open now.
     get proven() {
@@ -1043,6 +1052,8 @@
     // It never had a name, and the stream has broken since. The last to answer had none
     // either, so nothing will tell the two apart.
     get nameless() { return unproved && journalName === 'unmarked'; },
+    // The last to answer has a name, and can be another than the page's.
+    get doubtful() { return unproved && journalName !== 'unmarked'; },
     startOver,
     stay,
     // The owner's access has ended (api.js).

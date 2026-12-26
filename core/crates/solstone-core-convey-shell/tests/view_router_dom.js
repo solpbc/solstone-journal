@@ -7490,6 +7490,46 @@ asyncCase('whose journal: when nothing can tell, one yes is asked for each thing
   assert.strictEqual(other.asked.length, 1, 'a press asks');
 });
 
+// The page finds out by itself that it can't tell whose it is (dashboard-lock.js),
+// also before any view is up, and in one the router never put there.
+asyncCase('whose journal: a page that starts over by itself opens the view its address names, or the start page', async () => {
+  for (const [pathname, to] of [
+    ['/app/home/', '/app/home/'], ['/app/memories/20260102', '/app/memories/'], ['/app/search/?q=words', '/app/search/'],
+    ['/app/health/', '/app/health/'], ['/app/no%2Fview/', '/app/no%2Fview/'], ['/', '/app/home/'],
+  ]) {
+    const page = makePage({ pathname });
+    const lock = named(page);
+    page.window.solRouter.startOver();
+    await page.clock.advance(50);
+    assert.deepStrictEqual(lock.over, [to], pathname);
+  }
+});
+
+asyncCase('whose journal: a page with a draft that can\'t tell whose it is stays, and a press asks and opens that view in a new page', async () => {
+  const { page, lock } = await leftDraft();
+  await page.menu('sources');
+  lock.proven = false;
+  lock.doubtful = true;
+  page.window.solRouter.startOver();
+  await page.clock.advance(50);
+  assert.deepStrictEqual([page.asked.length, lock.over], [0, []], 'not by itself');
+  await page.menu('agents');
+  assert.deepStrictEqual([page.asked.length, lock.over, !!page.view('sources')], [1, [], true]);
+  await page.answer(false);
+  assert.deepStrictEqual([page.address(), lock.over, !!page.view('sources')], ['/app/sources/', [], true], 'a no keeps all of it');
+  await page.menu('agents');
+  await page.answer(true);
+  assert.deepStrictEqual([page.asked.length, lock.over], [2, ['/app/agents/']], 'one question for each press');
+
+  // With nothing unfinished it goes by itself, to the view that is on the page.
+  const { page: other, lock: its, support } = await leftDraft();
+  support.save = {};
+  await other.menu('sources');
+  other.window.solRouter.startOver();
+  await other.clock.advance(50);
+  assert.deepStrictEqual([other.asked.length, its.over], [0, ['/app/sources/']]);
+});
+
 // ---- a draft is never dropped without a word
 
 asyncCase('drafts: a page load asks about each thing it would take, and a no at any of them keeps them all', async () => {

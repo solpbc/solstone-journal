@@ -950,7 +950,7 @@
       const answer = await window.solDashboardLock.sameJournal();
       if (held.signal.aborted) return false;
       // Another stream since then, and the answer can be from before it.
-      if (answer === 'late' || (['same', 'unread'].includes(answer) && open() && before !== open())) return false;
+      if (answer === 'late' || (['same', 'unread', 'nameless'].includes(answer) && open() && before !== open())) return false;
       if (answer === 'same') {
         stream = before;
         return true;
@@ -1039,11 +1039,13 @@
   // into it: a new page opens the view as if for the first time. Unfinished work
   // would go with this one, so the owner is asked, and it stays here if they say no.
   // One that nobody pressed for asks nothing, and leaves the page as it is.
+  // It can come before any view is up, and on a page that has none.
   async function startOver(view, { agreed = null, pressed = true } = {}) {
     await browserStill();
     if (!(await mayLoad({ agreed, pressed }))) return;
     window.solPlaces?.loadAgreed();
-    window.solDashboardLock.startOver(`/app/${encodeURIComponent(view)}/`);
+    const name = view || viewOf(window.location.pathname);
+    window.solDashboardLock.startOver(name ? `/app/${encodeURIComponent(name)}/` : '/');
   }
 
   async function admitted(move) {
@@ -1174,6 +1176,10 @@
     };
     const to = poppedTo(mode);
     const askAbout = (risk) => askThen(to, risk, (yes) => go(url, mode, Object.assign({}, trip, { agreed: yes })), { agreed, intent });
+    // This page can't tell whose it is, and stayed for what is unfinished in it. It
+    // can't show another view, so the press opens that one in a new page. A back
+    // finds out by itself (`ownJournal`).
+    if (asked && mode !== 'pop' && window.solDashboardLock?.doubtful) return startOver(name, { agreed }).then(() => 'cancelled');
     const first = unasked();
     if (first) return askAbout(first);
     let install = null;

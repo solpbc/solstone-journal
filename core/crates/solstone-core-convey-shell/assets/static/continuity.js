@@ -148,6 +148,7 @@
           name ??= then;
           if (!answer) return 'unread';
           if (answer.refused) return 'refused';
+          if (lock.doubtful) return 'unproved';
           const now = answer.name;
           // With no stream to go by, the first answer to the press is what it is held to.
           if (!stream && first) name ??= now;

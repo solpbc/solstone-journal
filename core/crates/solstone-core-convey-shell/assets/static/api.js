@@ -743,12 +743,23 @@
   // It is not kept to send later either. The PIN has its own words for this, and
   // a sender that `resumes` finds its own place again.
   function stoppedChange(url, method, resumes) {
-    if (method === 'GET' || method === 'HEAD' || (resumes && !window.solDashboardLock?.left)) return null;
+    if (method === 'GET' || method === 'HEAD') return null;
+    const lock = window.solDashboardLock;
+    if (resumes && !lock?.left && !lock?.doubtful) return null;
     const lost = window.appEvents?.linkLost();
-    if (!lost && !window.solDashboardLock?.pinNeeded) return null;
+    if (!lost && !lock?.pinNeeded && !lock?.doubtful) return null;
+    if (!stoppable(url)) return null;
+    // The PIN has its own words for this, and a page that is leaving shows none.
+    if (lost || (lock.doubtful && !lock.left && !lock.pinNeeded)) window.solMoves.changeStopped();
+    return notSent(url);
+  }
+
+  function stoppable(url) {
     const target = new URL(url, window.location.href);
-    if (target.origin !== window.location.origin || target.pathname === '/api/dashboard-lock/verify') return null;
-    if (lost) window.solMoves.changeStopped();
+    return target.origin === window.location.origin && target.pathname !== '/api/dashboard-lock/verify';
+  }
+
+  function notSent(url) {
     const error = new ApiError({
       status: 0,
       statusText: '',
@@ -794,20 +805,52 @@
           const answer = events?.linkLost?.() ? 'unread' : await lock.sameForReads();
           const stopped = signals.find((signal) => signal.aborted);
           if (stopped) throw reasonOf(stopped);
-          if (answer === 'same' || (answer === 'unproved' && lock.nameless && fresh(how))) {
+          const nameless = answer === 'nameless' || (answer === 'unproved' && lock.nameless);
+          if (answer === 'same' || (nameless && fresh(how))) {
             on = stream;
             return;
           }
-          if (!['unread', 'late'].includes(answer) || asked === RETRY_DELAYS_MS.length) {
+          if (!['unread', 'nameless', 'late'].includes(answer) || asked === RETRY_DELAYS_MS.length) {
             events?.checkLink?.();
             const error = new TypeError('Not sent: the journal has not said who it is');
             outcomes.set(error, 'transient');
             throw error;
           }
-          if (answer === 'unread') await waitFor(jittered(RETRY_DELAYS_MS[asked]), signals);
+          if (answer !== 'late') await waitFor(jittered(RETRY_DELAYS_MS[asked]), signals);
         }
       }
     };
+  }
+
+  // Null when a change may go at once, or what to wait for. While the page isn't sure
+  // whose journal answers, that journal has to say its name first. It is asked once and
+  // needs no stream: what the owner pressed for goes now or not at all. What a page saves
+  // on its way out can't wait (`keepalive`), and goes unless another is known to answer.
+  // They leave in the order they were made, so older words never land on newer ones.
+  // Throws, or rejects, for a change that doesn't go.
+  let waiting = 0;
+  let ahead = Promise.resolve();
+  function changeWaits(url, method, { resumes = false, keepalive = false } = {}, signals) {
+    const look = () => {
+      const stopped = stoppedChange(url, method, resumes);
+      if (stopped) throw stopped;
+    };
+    look();
+    const lock = window.solDashboardLock;
+    if (keepalive || !lock?.sameForChange || !stoppable(url)) return null;
+    if (!waiting && (lock.proven !== false || lock.nameless)) return null;
+    waiting += 1;
+    const asked = lock.sameForChange();
+    const goes = ahead.then(() => asked).then((same) => {
+      const gone = signals.find((signal) => signal.aborted);
+      if (gone) throw reasonOf(gone);
+      look();
+      if (same) return;
+      if (!lock.left) window.solMoves.changeStopped();
+      throw notSent(url);
+    });
+    ahead = goes.then(() => {}, () => {}).then(() => { waiting -= 1; });
+    return goes;
   }
 
   // Waits until a read may go: the page is on its screen, and the gate lets it. That
@@ -840,12 +883,12 @@
       let result;
       if (method !== 'GET') {
         if (waitsToBeShown(method)) await shownAgain(signals);
+        const waits = changeWaits(url, method, { resumes: options.resumes, keepalive: fetchOptions?.keepalive }, signals);
+        if (waits) await waits;
       } else if (waitsToBeShown(method) || !gate.sure({ resent: out, late: parked })) {
         await untilSent(() => waitsToBeShown(method), signals, gate, out, parked);
       }
       out = true;
-      const stopped = stoppedChange(url, method, options.resumes);
-      if (stopped) throw stopped;
       const sent = window.solDashboardHost?.sending();
       try {
         result = await boundedAttempt(url, fetchOptions, bounds,
@@ -983,8 +1026,15 @@
     const shown = () => (!init?.offScreen && waitsToBeShown(method) ? shownAgain(caller ? [caller] : []) : null);
     if (!boundedFetchApplies(input, init)) {
       const send = () => {
-        const stopped = stoppedChange(url, method, init?.resumes);
-        if (stopped) return Promise.reject(stopped);
+        const keepalive = init?.keepalive ?? (isRequest(input) && input.keepalive);
+        try {
+          const waits = changeWaits(url, method, { resumes: init?.resumes, keepalive }, caller ? [caller] : []);
+          return waits ? waits.then(out) : out();
+        } catch (stopped) {
+          return Promise.reject(stopped);
+        }
+      };
+      const out = () => {
         if (!isOwnUrl(url)) return sendOut(nativeFetch, input, init, url);
         const sent = window.solDashboardHost?.sending();
         return sendOut(nativeFetch, input, init, url).then((response) => {

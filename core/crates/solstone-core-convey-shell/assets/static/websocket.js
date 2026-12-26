@@ -901,10 +901,13 @@
 
   const unbroken = () => !reached || (!down && !unwatched && (streams === 0 || (streams === 1 && trying())));
 
-  // The page was shown or hidden. The lock says so before it asks anything.
+  // The page was shown or hidden. The lock says so before it asks anything. A stream
+  // that was open and is late can still speak up. One that was on its way for that long
+  // can have come out at another journal, so it is as good as none.
   function turned() {
-    if (!outOfSight() && eventSource?.readyState === 1 && heartbeatLate()) quiet = true;
-    if (reached && !trying()) unwatched = true;
+    const late = Date.now() - lastEventAt > HEARTBEAT_LATE_MS;
+    if (!outOfSight() && eventSource?.readyState === 1 && late) quiet = true;
+    if (reached && !(eventSource?.readyState === 1 || (eventSource?.readyState === 0 && !late))) unwatched = true;
   }
 
   // Nothing came from the journal: no answer, or a gateway's or the phone app's
