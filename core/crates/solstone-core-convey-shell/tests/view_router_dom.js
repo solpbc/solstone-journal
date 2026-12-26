@@ -4374,6 +4374,29 @@ asyncCase('move: one that ended before a question, or in the turn it was to go, 
   }
 });
 
+asyncCase('move: giving up ends what the owner was opening, and nothing else', async () => {
+  const waiting = (signal) => new Promise((_resolve, reject) => { signal?.addEventListener('abort', () => reject(new Error('ended')), { once: true }); });
+  for (const [what, options, given, left] of [
+    ['a press', {}, true, false],
+    ['a page\'s own', { asked: false }, false, true],
+    ['a back', { mode: 'pop' }, false, true]
+  ]) {
+    const page = await ownMove((move) => move.attempt(waiting), options);
+    await page.clock.advance(100);
+    assert.strictEqual(page.window.solMoves.giveUp(), given, what);
+    assert.strictEqual(!!page.window.solMoves.current(), left, what);
+    if (given) assert.strictEqual(await page.ended, 'cancelled');
+    assert.strictEqual(page.commits, 0);
+  }
+  const arrived = await ownMove(async (move) => { move.commit(); await waiting(); });
+  await arrived.clock.advance(100);
+  assert.strictEqual(arrived.window.solMoves.giveUp(), false, 'one that has arrived stays');
+  assert.strictEqual(arrived.commits, 1);
+  const rest = await ownMove(async () => {});
+  await rest.ended;
+  assert.strictEqual(rest.window.solMoves.giveUp(), false, 'with nothing out');
+});
+
 asyncCase('move: an answer that comes in spite of a lost link is asked for again, and one after a cancel is nobody\'s', async () => {
   const answers = [];
   let got = null;
@@ -6901,6 +6924,24 @@ asyncCase('layers: a back closes a glance with what it was opening, and one with
   await page.back();
   assert.ok(page.view('support'));
   assert.ok(support.places.length > 1);
+});
+
+asyncCase('layers: a back that closes one ends what was being opened from it, also when the layer itself doesn\'t', async () => {
+  const page = await keeperPage();
+  const { sources } = page.kept;
+  await page.press('/app/agents/?about=3');
+  let closed = 0;
+  page.window.solRouter.holdBack(() => { closed += 1; });
+  let arrive;
+  sources.wait = new Promise((resolve) => { arrive = resolve; });
+  await page.press('/app/sources/?item=7');
+  assert.ok(page.window.solMoves.current(), 'the open is on its way');
+  await page.back();
+  assert.deepStrictEqual([closed, page.window.solMoves.current()], [1, null]);
+  arrive();
+  sources.wait = undefined;
+  await page.clock.advance(1500);
+  assert.deepStrictEqual([page.address(), page.view('agents')], ['/app/agents/?about=3', true], 'and it doesn\'t take over late');
 });
 
 asyncCase('layers: the real glance and error box, in the shell\'s order: one back closes one of them, and a view hears only its own', async () => {

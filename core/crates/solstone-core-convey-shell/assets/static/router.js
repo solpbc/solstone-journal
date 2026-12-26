@@ -728,8 +728,7 @@
         return restoring?.over;
       }
       // What it was opening goes with it.
-      const opening = window.solMoves.current();
-      if (opening?.asked && !opening.committed && opening.mode !== 'pop') opening.end('cancelled');
+      window.solMoves.giveUp();
       if (route?.at === position && !cutOff.has(entryId)) {
         take(event);
         correctAddress();

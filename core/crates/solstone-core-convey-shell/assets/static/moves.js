@@ -381,6 +381,14 @@
     // For a wait outside a move: `held` is `{ signal, before, end }`.
     ready,
     current: () => out,
+    // What the owner was opening goes with the layer they closed. A press only: not what
+    // the page began by itself, one that has already arrived, or a Back. True when it
+    // ended one.
+    giveUp() {
+      if (!out?.asked || out.committed || out.mode === 'pop') return false;
+      out.end('cancelled');
+      return true;
+    },
     // A dialog opened, closed or was drawn again (modal_layer.js).
     seatNotice() { if (notice && seat(notice.node)) intoView(notice.node); },
     forgetFailed,
