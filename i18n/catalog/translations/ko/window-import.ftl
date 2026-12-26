@@ -1768,7 +1768,7 @@ journal.window.import.import.delete.copy.waits.move = 다른 가져오기나 삭
 
 journal.window.import.import.delete.copy.workoutsunknown.the.workouts.it.brought.in = 가져온 운동
 
-journal.window.import.import.source.names.audio.archive.audio.archive = 오디오 보관 폴더
+journal.window.import.import.source.names.audio.archive.audio.archive = 오디오 보관함
 
 journal.window.import.import.source.names.audio.audio.folder = 오디오 폴더
 
@@ -1788,7 +1788,7 @@ journal.window.import.import.source.names.text.text = 텍스트
 
 journal.window.import.import.view.choose.the.time.zone.in.the = 녹음 파일 이름의 시간대를 선택하거나 매니페스트 파일 이름을 입력하세요.
 
-journal.window.import.import.view.could.not.read.the.archive.size = 보관 폴더 크기를 읽지 못했습니다
+journal.window.import.import.view.could.not.read.the.archive.size = 보관함 크기를 읽지 못했습니다
 
 journal.window.import.import.view.could.not.read.the.import.size = 가져오기 크기를 읽지 못했습니다
 
@@ -1862,7 +1862,7 @@ journal.window.import.link.label.see.when.your.devices.last.added.something = �
 
 journal.window.import.link.label.view.import.details = 가져오기 세부 정보 보기
 
-journal.window.import.link.label.view.imported.content = 가져온 콘텐츠 보기
+journal.window.import.link.label.view.imported.content = 가져온 내용 보기
 
 journal.window.import.option.label.all.months = 모든 달
 
@@ -1910,17 +1910,17 @@ journal.window.import.ox.detail.discard.title = 대기 중인 이 사본을 버�
 
 journal.window.import.ox.detail.expired.badge = 만료됨
 
-journal.window.import.ox.detail.expired.body = 대기 중이던 이 사본은 시작되지 않은 채 한 시간이 지나 제거되었습니다.
+journal.window.import.ox.detail.expired.body = 대기 중이던 이 사본은 시작되지 않은 채 한 시간이 지나 삭제되었습니다.
 
 journal.window.import.ox.detail.expired.recovery = solstone 앱에서 추가했다면 그 앱에서 가져오기를 열어 다시 보내거나, 가져오기로 돌아가 파일을 다시 선택하세요.
 
-journal.window.import.ox.detail.expiry.note = 시작하지 않고 나가면 내 저널이 한 시간 뒤에 대기 중인 사본을 제거합니다.
+journal.window.import.ox.detail.expiry.note = 시작하지 않고 나가면 내 저널이 한 시간 뒤에 대기 중인 사본을 삭제합니다.
 
 journal.window.import.ox.detail.facet.label = 이 항목들을 어느 패싯에 넣으시겠습니까?
 
 journal.window.import.ox.detail.found.heading = 내 저널이 찾은 내용
 
-journal.window.import.ox.detail.keep.originals.hint = 이 가져오기와 앞으로 하는 같은 종류의 가져오기에 적용됩니다. 끄면 업로드한 사본은 읽은 뒤 내 저널에서 제거되며, 이전 가져오기는 그대로 유지됩니다.
+journal.window.import.ox.detail.keep.originals.hint = 이 가져오기와 앞으로 하는 같은 종류의 가져오기에 적용됩니다. 끄면 업로드한 사본은 읽은 뒤 내 저널에서 삭제되며, 이전 가져오기는 그대로 유지됩니다.
 
 journal.window.import.ox.detail.no.facet = 패싯 없음
 
@@ -1997,7 +1997,7 @@ journal.window.import.preview.apple.logged.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.mindful = { $quantity ->
-       *[other] 마음 챙기기 세션 { $count }개
+       *[other] 마음 챙기기 세션 { $count }회
     }
 
 journal.window.import.preview.apple.mindful.label = { $quantity ->
@@ -2025,7 +2025,7 @@ journal.window.import.preview.apple.readings.label = { $quantity ->
     }
 
 journal.window.import.preview.apple.workouts = { $quantity ->
-       *[other] 운동 { $count }개
+       *[other] 운동 { $count }회
     }
 
 journal.window.import.preview.apple.workouts.label = { $quantity ->
@@ -2061,7 +2061,7 @@ journal.window.import.preview.skipped = { $quantity ->
 journal.window.import.preview.storage.available = 여유 공간 약 { $needed } 필요, 현재 { $free } 사용 가능
 
 journal.window.import.preview.workouts.move.listed = { $quantity ->
-       *[other] 활동 화면에 이미 표시된 운동 { $count }개가 { $sources }에서 이 가져오기의 패싯으로 옮겨지게 됩니다
+       *[other] 활동 화면에 이미 표시된 운동 { $count }회가 { $sources }에서 이 가져오기의 패싯으로 옮겨지게 됩니다
     }
 
 journal.window.import.progress.archive.left.out = { $quantity ->
@@ -2133,7 +2133,7 @@ journal.window.import.progress.thinking.ready = { $total_quantity ->
     }
 
 journal.window.import.progress.thinking.unreadable = { $quantity ->
-       *[other] { $count }개 확인할 수 없었음
+       *[other] { $count }개 확인하지 못함
     }
 
 journal.window.import.progress.thinking.waiting = { $quantity ->
@@ -2150,9 +2150,9 @@ journal.window.import.progress.time.seconds = { $seconds }초
 
 journal.window.import.progress.time.stage.total = { $stage_time }(총 { $total_time })
 
-journal.window.import.removal.date.added = { $day }에 추가됨
+journal.window.import.removal.date.added = { $day } 추가됨
 
-journal.window.import.removal.date.imported = { $day }에 가져옴
+journal.window.import.removal.date.imported = { $day } 가져옴
 
 journal.window.import.removal.items.body.day = { $day }의 신체 데이터
 
@@ -2171,11 +2171,11 @@ journal.window.import.removal.items.segment.span = { $quantity ->
     }
 
 journal.window.import.removal.items.workout.day = { $quantity ->
-       *[other] { $day }의 운동 { $workout_count }개
+       *[other] { $day }의 운동 { $workout_count }회
     }
 
 journal.window.import.removal.items.workout.span = { $quantity ->
-       *[other] { $first_day }~{ $last_day }의 운동 { $workout_count }개
+       *[other] { $first_day }~{ $last_day }의 운동 { $workout_count }회
     }
 
 journal.window.import.removal.receipt.erase.when.many = { $when ->
@@ -2265,11 +2265,11 @@ journal.window.import.removal.receipt.still = { $quantity ->
     }
 
 journal.window.import.removal.shared.erase = { $quantity ->
-       *[other] { $shared_days }일에 대해서는, 이 가져오기가 가져온 내용 중 일부가 내 저널의 이전 가져오기가 먼저 가져온 것이어서 영구 삭제되지 않고 남습니다. 그 내용은 이전 가져오기와 함께 나갑니다.
+       *[other] 날짜 { $shared_days }일의 경우, 이 가져오기가 가져온 내용 중 일부가 내 저널의 이전 가져오기가 먼저 가져온 것이어서 영구 삭제되지 않고 남습니다. 그 내용은 이전 가져오기를 삭제할 때 함께 사라집니다.
     }
 
 journal.window.import.removal.shared.move = { $quantity ->
-       *[other] { $shared_days }일에 대해서는, 이 가져오기가 가져온 내용 중 일부가 내 저널의 이전 가져오기가 먼저 가져온 것이어서 남습니다. 그 내용은 이전 가져오기와 함께 나갑니다.
+       *[other] 날짜 { $shared_days }일의 경우, 이 가져오기가 가져온 내용 중 일부가 내 저널의 이전 가져오기가 먼저 가져온 것이어서 남습니다. 그 내용은 이전 가져오기를 삭제할 때 함께 사라집니다.
     }
 
 journal.window.import.removal.waiting.many.imports = { $quantity ->
@@ -2286,7 +2286,7 @@ journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
        *[other] HEIC 사진 { $count }장이 제외되었습니다. HEIC 사진을 포함하려면 iphone, ipad 또는 mac의 solstone 앱으로 폴더를 가져오세요.
     }
 
-journal.window.import.response.error.a.required.field.is.missing = 필수 필드가 비어 있습니다.
+journal.window.import.response.error.a.required.field.is.missing = 필수 입력란이 비어 있습니다.
 
 journal.window.import.response.error.add.already.there = 그 { $slot1 } 파일의 사진은 이미 추가되어 있습니다.
 
@@ -2306,7 +2306,7 @@ journal.window.import.response.error.add.too.large = 그 { $slot1 } 파일을 �
 
 journal.window.import.response.error.add.unreadable = 그 { $slot1 } 파일 또는 거기서 필요한 사진을 읽지 못했습니다. 다시 다운로드한 다음 여기에 추가하세요.
 
-journal.window.import.response.error.could.not.read.progress = 가져오기 진행 상태를 읽을 수 없었습니다
+journal.window.import.response.error.could.not.read.progress = 가져오기 진행 상황을 읽지 못했습니다
 
 journal.window.import.response.error.one.of.those.values.couldn.t = 그 값 중 하나를 사용하지 못했습니다.
 
@@ -2314,7 +2314,7 @@ journal.window.import.response.error.something.changed.so.choose.the.source = �
 
 journal.window.import.response.error.that.action.isn.t.available.in = 현재 상태에서는 그 작업을 사용할 수 없습니다.
 
-journal.window.import.response.error.that.archive.couldn.t.be.previewed = 그 내보내기 파일을 미리 볼 수 없었습니다.
+journal.window.import.response.error.that.archive.couldn.t.be.previewed = 그 내보내기 파일을 미리 보지 못했습니다.
 
 journal.window.import.response.error.that.delete.couldn.t.be.read = 삭제 요청을 읽지 못해 아무것도 삭제하지 않았습니다.
 
@@ -2332,9 +2332,9 @@ journal.window.import.response.error.that.import.metadata.couldn.t.be = 그 가�
 
 journal.window.import.response.error.that.import.metadata.couldn.t.be.variant2 = 그 가져오기의 메타데이터를 읽지 못했습니다.
 
-journal.window.import.response.error.that.imported.content.couldn.t.be = 가져온 그 콘텐츠를 읽지 못했습니다.
+journal.window.import.response.error.that.imported.content.couldn.t.be = 가져온 그 내용을 읽지 못했습니다.
 
-journal.window.import.response.error.the.import.could.not.be.prepared = 가져오기를 준비할 수 없었습니다.
+journal.window.import.response.error.the.import.could.not.be.prepared = 가져오기를 준비하지 못했습니다.
 
 journal.window.import.response.error.there.are.no.files.to.bring = 가져올 파일이 없습니다.
 
@@ -2434,7 +2434,7 @@ journal.window.import.response.preview.archive.other.files = 압축 파일의 �
 
 journal.window.import.response.preview.embedded.body = { $slot1 } 내보내기 파일과 { $slot2 } 데이터는 컴퓨터의 저널에서 가져오므로 아무것도 가져오지 않았습니다.
 
-journal.window.import.response.preview.force.day = 알림: 이 파일에는{ $slot1 }{ $fileday } 날짜가 있고, 이전 가져오기는{ $slot2 }{ $previous } 날짜를 사용했습니다. 이 { $slot3 } 가져오기는{ $slot4 }{ $planned } 날짜를 사용합니다. 기존 구간은 옮기지 않습니다.{ $slot5 }
+journal.window.import.response.preview.force.day = 안내: 이 파일에는{ $slot1 }{ $fileday } 날짜가 있고, 이전 가져오기는{ $slot2 }{ $previous } 날짜를 사용했습니다. 이 { $slot3 } 가져오기는{ $slot4 }{ $planned } 날짜를 사용합니다. 기존 구간은 옮기지 않습니다.{ $slot5 }
 
 journal.window.import.response.removal.set.failed = 내 저널이 휴지통으로 옮기지 못했습니다.
 
@@ -2466,7 +2466,7 @@ journal.window.import.scope.image.file = 이미지
 
 journal.window.import.scope.local.folder = 로컬 폴더
 
-journal.window.import.scope.notebook.file = 노트북 파일
+journal.window.import.scope.notebook.file = 노트 파일
 
 journal.window.import.scope.paste.text = 붙여넣은 텍스트
 
@@ -2504,7 +2504,7 @@ journal.window.import.source.apple.notes.name = { $slot1 }
 
 journal.window.import.source.audio.archive.description = { $slot1 } 녹음 파일을 원래 녹음 시각과 함께 가져오기
 
-journal.window.import.source.audio.archive.name = 오디오 보관 폴더
+journal.window.import.source.audio.archive.name = 오디오 보관함
 
 journal.window.import.source.audio.archive.upload.prompt = 녹음 파일 폴더의 전체 경로 붙여넣기
 
@@ -2614,7 +2614,7 @@ journal.window.import.stage.names.audio.segmenting.splitting.audio = 오디오 �
 
 journal.window.import.stage.names.cleanup.finishing.up = 마무리 중…
 
-journal.window.import.stage.names.detection.detecting.content.type = 콘텐츠 유형 감지 중…
+journal.window.import.stage.names.detection.detecting.content.type = 내용 유형 감지 중…
 
 journal.window.import.stage.names.entities.merging.entities = 개체 합치는 중…
 
@@ -2646,7 +2646,7 @@ journal.window.import.status.completed = 완료됨
 
 journal.window.import.status.conflict.already.imported = 이미 가져온 파일입니다. 일부를 삭제했다면 휴지통에서 복원하거나, 가져오기 전체를 삭제하고 파일을 다시 가져오세요.
 
-journal.window.import.status.conflict.already.started = 이 가져오기는 이미 시작되었습니다. 가져오기에서 진행 상태를 확인하세요.
+journal.window.import.status.conflict.already.started = 이 가져오기는 이미 시작되었습니다. 가져오기에서 진행 상황을 확인하세요.
 
 journal.window.import.status.conflict.changed = 이 가져오기가 변경되었습니다. 페이지를 새로 고치고 다시 시도하세요.
 
@@ -2748,7 +2748,7 @@ journal.window.import.strings.created.files.created.files = 생성된 파일
 
 journal.window.import.strings.date.range.date.range = 날짜 범위
 
-journal.window.import.strings.date.source.date.source = 날짜 출처
+journal.window.import.strings.date.source.date.source = 날짜 소스
 
 journal.window.import.strings.date.source.fallback.import.time.no.date.in.photo = 가져온 시각(사진에 날짜 없음)
 
@@ -2866,7 +2866,7 @@ journal.window.import.strings.unconfirmed.explanation.this.import.couldn.t.be.co
 
 journal.window.import.strings.unconfirmed.import.unconfirmed = 가져오기 확인되지 않음
 
-journal.window.import.strings.untimed.transcript = 이 파일에서 발화 시각을 찾지 못해 가져오기 시작 시각에 구간 하나로 들어갔으며, 각 줄은 쓰인 그대로입니다. 전사문에 저널이 아직 읽지 못하는 방식으로 시각이 표시되어 있다면 { $ask_start }추가해 달라고 요청{ $ask_end }하세요.
+journal.window.import.strings.untimed.transcript = 이 파일에서 발언 시각을 찾지 못해 가져오기 시작 시각에 구간 하나로 들어갔으며, 각 줄은 쓰인 그대로입니다. 전사문에 저널이 아직 읽지 못하는 방식으로 시각이 표시되어 있다면 { $ask_start }추가해 달라고 요청{ $ask_end }하세요.
 
 journal.window.import.strings.upload.facts.upload.facts = 업로드 정보
 
@@ -2906,9 +2906,9 @@ journal.window.import.takeoutphotos.checked = { $quantity ->
        *[other] 사진 { $display }장을 원래 위치에서 확인했습니다.
     }
 
-journal.window.import.takeoutphotos.confirmed.body = 확인되었습니다. 이제 컴퓨터의 solstone 앱이 선택한 사진을 가져올 수 있습니다. 진행 상태를 보려면 solstone 앱으로 돌아가세요. 내보내기 파일은 기본 사본으로 원래 위치에 그대로 있습니다.
+journal.window.import.takeoutphotos.confirmed.body = 확인되었습니다. 이제 컴퓨터의 solstone 앱이 선택한 사진을 가져올 수 있습니다. 진행 상황을 보려면 solstone 앱으로 돌아가세요. 내보내기 파일은 기본 사본으로 원래 위치에 그대로 있습니다.
 
-journal.window.import.takeoutphotos.confirmed.bodydevice = 확인되었습니다. 이제 { $device } 기기의 solstone 앱이 선택한 사진을 가져올 수 있습니다. 진행 상태를 보려면 solstone 앱으로 돌아가세요. 내보내기 파일은 기본 사본으로 원래 위치에 그대로 있습니다.
+journal.window.import.takeoutphotos.confirmed.bodydevice = 확인되었습니다. 이제 { $device } 기기의 solstone 앱이 선택한 사진을 가져올 수 있습니다. 진행 상황을 보려면 solstone 앱으로 돌아가세요. 내보내기 파일은 기본 사본으로 원래 위치에 그대로 있습니다.
 
 journal.window.import.takeoutphotos.confirmed.heading = Google Takeout 사진 가져오는 중
 
@@ -2928,7 +2928,7 @@ journal.window.import.takeoutphotos.idle.heading = 검토 대기 중인 Google T
 
 journal.window.import.takeoutphotos.leftout.ambiguous = 날짜 또는 일치 여부가 불분명함
 
-journal.window.import.takeoutphotos.leftout.busymoments = 바쁜 순간에 더 찍은 사진
+journal.window.import.takeoutphotos.leftout.busymoments = 촬영이 많은 순간의 추가 사진
 
 journal.window.import.takeoutphotos.leftout.footer = 제외된 항목의 사진 내용은 전혀 보관하지 않습니다. 내보내기 파일은 그대로 유지됩니다.
 
@@ -2948,9 +2948,9 @@ journal.window.import.takeoutphotos.leftout.rejected = 휴지통에 있거나 �
 
 journal.window.import.takeoutphotos.leftout.screenshots = 스크린샷
 
-journal.window.import.takeoutphotos.leftout.shared = 공유된 사진
+journal.window.import.takeoutphotos.leftout.shared = 공유 사진
 
-journal.window.import.takeoutphotos.leftout.sharednote = 즐겨찾기에 추가하지 않은 공유 사진 또는 파트너 사진
+journal.window.import.takeoutphotos.leftout.sharednote = 즐겨찾기에 추가하지 않은 공유 사진 또는 파트너 공유 사진
 
 journal.window.import.takeoutphotos.leftout.trigger = { $quantity ->
        *[other] 항목 { $display }개 제외됨
@@ -3019,14 +3019,14 @@ journal.window.import.takeoutphotos.stale.heading = 이 검토 링크는 더 이
 journal.window.import.takeoutphotos.stalenotice = 이 검토가 변경되어 아래에 최신 개수가 표시됩니다.
 
 journal.window.import.takeoutphotos.summary.plain = { $quantity ->
-       *[other] 내 저널이 기억할 만한 사진 { $display }장을 선택했습니다.
+       *[other] 내 저널이 기억에 남는 사진 { $display }장을 선택했습니다.
     }
 
 journal.window.import.takeoutphotos.summary.single = { $quantity ->
-       *[other] 내 저널이 기억할 만한 사진 { $display }장을 선택했습니다({ $date }).
+       *[other] 내 저널이 기억에 남는 사진 { $display }장을 선택했습니다({ $date }).
     }
 
-journal.window.import.takeoutphotos.summary.span = 내 저널이 기억할 만한 사진 { $display }장을 선택했습니다({ $earliest }~{ $latest }).
+journal.window.import.takeoutphotos.summary.span = 내 저널이 기억에 남는 사진 { $display }장을 선택했습니다({ $earliest }~{ $latest }).
 
 journal.window.import.takeoutphotos.tgznote = TGZ 압축 파일은 확인한 뒤 컴퓨터에서 로컬로 한 번 더 읽어야 합니다.
 
@@ -3136,7 +3136,7 @@ journal.window.import.upload.duplicate.saved.named = 이 파일은 이미 { $imp
 
 journal.window.import.upload.saved.named = { $name }: 저장됨
 
-journal.window.import.upload.saved.setup.unconfirmed = { $name }: 저장되었지만 가져오기 설정을 확인할 수 없었습니다. 다시 선택하기 전에 가져오기를 확인하세요.
+journal.window.import.upload.saved.setup.unconfirmed = { $name }: 저장되었지만 가져오기 설정을 확인하지 못했습니다. 다시 선택하기 전에 가져오기를 확인하세요.
 
 journal.window.import.visible.text.a.short.note.about.what.this = 나중에 찾기 쉽도록 무엇인지 적는 짧은 메모
 
@@ -3148,7 +3148,7 @@ journal.window.import.visible.text.configure.and.start = 옵션
 
 journal.window.import.visible.text.contains.gaps = 빈 구간 있음
 
-journal.window.import.visible.text.content = 콘텐츠
+journal.window.import.visible.text.content = 내용
 
 journal.window.import.visible.text.couldn.t.check.status.reload.to = 상태를 확인하지 못했습니다. 다시 시도하려면 새로 고치세요.
 
@@ -3172,11 +3172,11 @@ journal.window.import.visible.text.entries.written = 저장된 항목:
 
 journal.window.import.visible.text.error = 오류:
 
-journal.window.import.visible.text.error.loading.content = 콘텐츠를 불러오는 중 오류 발생
+journal.window.import.visible.text.error.loading.content = 내용을 불러오는 중 오류 발생
 
-journal.window.import.visible.text.error.loading.content.variant2 = 콘텐츠를 불러오는 중 오류 발생
+journal.window.import.visible.text.error.loading.content.variant2 = 내용을 불러오는 중 오류 발생
 
-journal.window.import.visible.text.folder.saved.but.import.setup.could = 폴더는 저장되었지만 가져오기 설정을 확인할 수 없었습니다. 다시 선택하기 전에 가져오기를 확인하세요.
+journal.window.import.visible.text.folder.saved.but.import.setup.could = 폴더는 저장되었지만 가져오기 설정을 확인하지 못했습니다. 다시 선택하기 전에 가져오기를 확인하세요.
 
 journal.window.import.visible.text.import.id = 가져오기 ID:
 
@@ -3184,11 +3184,11 @@ journal.window.import.visible.text.leave.this.empty.to.use.recording = 녹음 �
 
 journal.window.import.visible.text.loading = 불러오는 중…
 
-journal.window.import.visible.text.loading.content = 콘텐츠를 불러오는 중…
+journal.window.import.visible.text.loading.content = 내용을 불러오는 중…
 
 journal.window.import.visible.text.loading.imports = 가져오기를 불러오는 중…
 
-journal.window.import.visible.text.no.content.available = 사용할 수 있는 콘텐츠 없음
+journal.window.import.visible.text.no.content.available = 사용할 수 있는 내용 없음
 
 journal.window.import.visible.text.no.creation.date.was.found.in = 이 파일에서 생성 날짜를 찾지 못했습니다. 날짜를 선택하거나 업로드 날짜를 그대로 두세요.
 
@@ -3212,13 +3212,13 @@ journal.window.import.visible.text.preview.then.merge.your.archive = 미리 본 
 
 journal.window.import.visible.text.preview.your.recordings = 녹음 파일 미리보기
 
-journal.window.import.visible.text.progress = 진행 상태
+journal.window.import.visible.text.progress = 진행 상황
 
 journal.window.import.visible.text.ready.to.sync.recordings.into.your = 녹음 파일을 내 저널로 동기화할 준비가 되었습니다.
 
 journal.window.import.visible.text.saving.folder.this.can.take.a = 폴더 저장 중… 폴더가 크면 시간이 걸릴 수 있습니다.
 
-journal.window.import.visible.text.select.this.tab.to.browse.imported = 가져온 콘텐츠를 찾아보려면 이 탭을 선택하세요
+journal.window.import.visible.text.select.this.tab.to.browse.imported = 가져온 내용을 찾아보려면 이 탭을 선택하세요
 
 journal.window.import.visible.text.stalled = 멈춤
 
@@ -3234,7 +3234,7 @@ journal.window.import.visible.text.still.working = 아직 처리 중…
 
 journal.window.import.visible.text.the.zip.includes.your.settings.and = ZIP 파일에는 설정과 자격 증명이 포함됩니다. 처리 로그, 다시 만들 수 있는 색인과 캐시, 잠금 파일, 임시 파일은 제외됩니다. 합치기를 해도 받는 저널의 설정과 연결은 유지됩니다.
 
-journal.window.import.visible.text.this.import.could.not.be.confirmed = 이 가져오기를 확인할 수 없었습니다. 다시 선택하기 전에 가져오기를 확인하세요.
+journal.window.import.visible.text.this.import.could.not.be.confirmed = 이 가져오기를 확인하지 못했습니다. 다시 선택하기 전에 가져오기를 확인하세요.
 
 journal.window.import.visible.text.this.import.couldn.t.be.confirmed = 이 가져오기가 끝났는지 확인하지 못했습니다.
 
@@ -3242,7 +3242,7 @@ journal.window.import.visible.text.this.pdf.uses.its.own.dates = 이 { $slot1 } 
 
 journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = 이 저널의 사본을 꺼내려면 내보내기 페이지에서 준비하세요.
 
-journal.window.import.visible.text.turn.this.on.if.you.want = 이 가져오기와 앞으로 하는 같은 종류의 가져오기에 적용됩니다. 끄면 업로드한 사본은 읽은 뒤 내 저널에서 제거되며, 이전 가져오기는 그대로 유지됩니다.
+journal.window.import.visible.text.turn.this.on.if.you.want = 이 가져오기와 앞으로 하는 같은 종류의 가져오기에 적용됩니다. 끄면 업로드한 사본은 읽은 뒤 내 저널에서 삭제되며, 이전 가져오기는 그대로 유지됩니다.
 
 journal.window.import.visible.text.unconfirmed = 확인되지 않음
 
@@ -3260,7 +3260,7 @@ journal.window.import.waiting.heading = 검토 대기 중
 
 journal.window.import.waiting.review = 검토
 
-journal.window.import.window.explanation.could.not.preview.this.import = 이 가져오기를 미리 볼 수 없었습니다
+journal.window.import.window.explanation.could.not.preview.this.import = 이 가져오기를 미리 보지 못했습니다
 
 journal.window.import.window.explanation.failed.to.save.import = 가져오기를 저장하지 못했습니다
 
@@ -3272,7 +3272,7 @@ journal.window.import.window.explanation.malformed.import.history.response = 가
 
 journal.window.import.window.explanation.stalled.no.updates.in.minutes = 멈춤: 10분 동안 업데이트가 없습니다
 
-journal.window.import.window.explanation.thinking.progress.is.unavailable = 생각 진행 상태를 확인할 수 없음
+journal.window.import.window.explanation.thinking.progress.is.unavailable = 생각 진행 상황을 확인할 수 없음
 
 journal.window.ingest.notice.app.newer = 그 기기의 solstone 앱이 내 저널보다 최신 버전입니다. 내 저널을 업데이트하세요.
 
@@ -3286,9 +3286,9 @@ journal.window.ingest.notice.raised.named = 내 저널이 { $device_name } 기�
 
 journal.window.ingest.notice.raised.unnamed = 내 저널이 내 기기 중 한 대의 업로드를 거부하고 있습니다
 
-journal.window.ingest.notice.tmux.newer = 그 기기의 tmux용 solstone이 내 저널보다 최신 버전입니다. 내 저널을 업데이트하세요.
+journal.window.ingest.notice.tmux.newer = 그 기기의 solstone for tmux가 내 저널보다 최신 버전입니다. 내 저널을 업데이트하세요.
 
-journal.window.ingest.notice.tmux.older = 그 기기의 tmux용 solstone이 내 저널에서 쓰기에는 너무 오래된 버전입니다. tmux용 solstone을 업데이트하세요.
+journal.window.ingest.notice.tmux.older = 그 기기의 solstone for tmux가 내 저널에서 쓰기에는 너무 오래된 버전입니다. solstone for tmux를 업데이트하세요.
 
 journal.window.loading.activities = 활동을 불러오는 중…
 
@@ -3336,7 +3336,7 @@ journal.window.loading.support = 지원을 불러오는 중…
 
 journal.window.loading.thinking = 생각 설정을 불러오는 중…
 
-journal.window.loading.threads = 이어지는 이야기를 불러오는 중…
+journal.window.loading.threads = 자주 나온 이름과 장소를 불러오는 중…
 
 journal.window.loading.transcripts = 전사문을 불러오는 중…
 
@@ -3580,7 +3580,7 @@ journal.window.notifications.settled.day = 여기서 더 할 일이 없습니다
 
 journal.window.notifications.stale = 개수가 최신이 아닐 수 있습니다
 
-journal.window.notifications.stale.saved = { $time }에 저장된 알림을 표시하고 있습니다. 읽지 않은 알림 개수가 최신이 아닐 수 있습니다.
+journal.window.notifications.stale.saved = { $time } 기준 저장된 알림을 표시하고 있습니다. 읽지 않은 알림 개수가 최신이 아닐 수 있습니다.
 
 journal.window.notifications.state.resolved = 해결됨
 
@@ -3614,13 +3614,13 @@ journal.window.notifications.unread.empty = 읽지 않은 알림 없음
 
 journal.window.notifications.week.deleted.body = 그 주간 회고가 삭제되어 이 알림에서 요약이 제거되었습니다.
 
-journal.window.notifications.week.deleted.title = 이 주는 더 이상 내 저널에 없습니다
+journal.window.notifications.week.deleted.title = 그 주는 더 이상 내 저널에 없습니다
 
 journal.window.notifications.week.failed.body = 이 알림은 해당 주가 화면에 표시될 때까지 읽지 않은 상태로 유지됩니다.
 
-journal.window.notifications.week.failed.title = 이 주를 불러오지 못했습니다
+journal.window.notifications.week.failed.title = 그 주를 불러오지 못했습니다
 
-journal.window.notifications.week.loading = 내 저널에서 이 주를 불러오는 중…
+journal.window.notifications.week.loading = 내 저널에서 그 주를 불러오는 중…
 
 journal.window.notifications.week.open = 해당 주 페이지 열기
 
