@@ -2582,12 +2582,18 @@ fn a_damaged_merged_id_record_refuses_the_merge_and_is_left_untouched() {
     two_entities(&journal);
     let record = journal.join("entities/retired.json");
     fs::write(&record, b"{not json").unwrap();
-    let error = commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default())
-        .unwrap_err();
-    assert!(
-        error.to_string().contains("entities/retired.json"),
-        "{error}"
-    );
+    // The preview says so too, rather than offering a merge that can't be made.
+    for error in [
+        preview_entity_merge(&journal, "source", "target", EntityMergeOptions::default())
+            .unwrap_err(),
+        commit_entity_merge(&journal, "source", "target", EntityMergeOptions::default())
+            .unwrap_err(),
+    ] {
+        assert!(
+            error.to_string().contains("entities/retired.json"),
+            "{error}"
+        );
+    }
     assert_eq!(fs::read(&record).unwrap(), b"{not json");
     assert!(journal.join("entities/source").exists());
     // No id may be created while the record can't be checked.
@@ -3270,5 +3276,366 @@ fn commit_entity_merge_rewrites_experience_entity_refs_and_enqueues_reindex() {
         todo_entries.contains(&"facets/work/experiences/20261112.jsonl".to_owned()),
         "expected rewritten experience path in indexer/todo, got {todo_entries:?}"
     );
+    fs::remove_dir_all(journal).unwrap();
+}
+
+const ALEX: &str = "Alex Reed";
+const RIVER: &str = "River Swift";
+
+fn person(journal: &Path, id: &str, name: &str, aka: &[&str]) {
+    save_entity_identity(
+        journal,
+        id,
+        &json!({"id":id,"name":name,"type":"Person","aka":aka,"emails":[]}),
+        None,
+    )
+    .unwrap();
+}
+
+/// `id` was merged into `into` before, or deleted when there is none.
+fn retired(journal: &Path, id: &str, into: Option<&str>, name: &str) {
+    let entry = match into {
+        Some(into) => json!({"state":"merged","dir":id,"successor":into,"name":name}),
+        None => json!({"state":"deleted","dir":id}),
+    };
+    fs::write(
+        journal.join("entities/retired.json"),
+        json!({"ids":{id:entry}}).to_string(),
+    )
+    .unwrap();
+}
+
+fn logged(journal: &Path, line: &str) {
+    fs::create_dir_all(journal.join("logs")).unwrap();
+    fs::write(
+        journal.join("logs/entity-merges.jsonl"),
+        format!("{line}\n"),
+    )
+    .unwrap();
+}
+
+/// One activity: what it names, and the people and relations with their ids.
+fn activity(active: &[&str], people: &[(&str, &str)], relations: &[(&str, &str)]) -> Value {
+    json!({
+        "id": "meeting",
+        "active_entities": active,
+        "participation": people
+            .iter()
+            .map(|(name, id)| json!({"name":name,"role":"attendee","entity_id":id}))
+            .collect::<Vec<_>>(),
+        "relations": relations
+            .iter()
+            .map(|(name, id)| json!({"kind":"helped","from":name,"from_entity_id":id,"to":"Bo"}))
+            .collect::<Vec<_>>(),
+    })
+}
+
+/// Merge an Alex Reed whose id is `source` into River Swift, in a journal with
+/// `others`, and give what the activity names after it.
+fn names_after_merge(source: &str, others: impl Fn(&Path), record: &Value) -> Vec<String> {
+    let journal = voiceprint_journal();
+    person(&journal, source, ALEX, &[]);
+    person(&journal, "river_swift", RIVER, &[]);
+    others(&journal);
+    let path = journal.join("facets/work/activities/20260102.jsonl");
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let before = format!("{record}\n");
+    fs::write(&path, &before).unwrap();
+    let preview = preview_entity_merge(
+        &journal,
+        source,
+        "river_swift",
+        EntityMergeOptions::default(),
+    )
+    .unwrap();
+    commit_entity_merge(
+        &journal,
+        source,
+        "river_swift",
+        EntityMergeOptions::default(),
+    )
+    .unwrap();
+    let after = fs::read_to_string(&path).unwrap();
+    // The owner is told of the records that change, and of no other.
+    assert_eq!(preview.activity_records, usize::from(before != after));
+    let row: Value = serde_json::from_str(&after).unwrap();
+    fs::remove_dir_all(journal).unwrap();
+    serde_json::from_value(row["active_entities"].clone()).unwrap()
+}
+
+#[test]
+fn merging_someone_leaves_the_meetings_of_another_with_their_name() {
+    let namesake = |journal: &Path| person(journal, "alex_reed_2", ALEX, &[]);
+    for (active, people, expected) in [
+        (&[ALEX][..], &[(ALEX, "alex_reed")][..], &[RIVER][..]),
+        // Only the other Alex Reed was there.
+        (&[ALEX], &[(ALEX, "alex_reed_2")], &[ALEX]),
+        // Both were, however the other is written.
+        (
+            &[ALEX, "Bo"],
+            &[(ALEX, "alex_reed"), (ALEX, "alex_reed_2")],
+            &[ALEX, RIVER, "Bo"],
+        ),
+        (
+            &[ALEX],
+            &[(ALEX, "alex_reed"), ("Alex", "alex_reed_2")],
+            &[ALEX, RIVER],
+        ),
+        (
+            &[RIVER, ALEX],
+            &[(ALEX, "alex_reed"), (ALEX, "alex_reed_2")],
+            &[RIVER, ALEX],
+        ),
+        // Nothing says which of the two.
+        (&[ALEX], &[], &[ALEX]),
+        (&[ALEX], &[("Bo", "bo")], &[ALEX]),
+        // An id the journal never held says nothing.
+        (&[ALEX], &[(ALEX, "somebody")], &[ALEX]),
+    ] {
+        assert_eq!(
+            names_after_merge("alex_reed", namesake, &activity(active, people, &[])),
+            expected,
+            "{active:?} {people:?}"
+        );
+    }
+    // A relation says as much as the list of people.
+    assert_eq!(
+        names_after_merge(
+            "alex_reed",
+            namesake,
+            &activity(&[ALEX], &[], &[(ALEX, "alex_reed_2")])
+        ),
+        [ALEX]
+    );
+}
+
+#[test]
+fn merging_someone_renames_what_only_they_can_be_meant_by() {
+    type Setup = fn(&Path);
+    let cases: &[(&str, Setup, &str)] = &[
+        ("nobody else", |_| (), RIVER),
+        (
+            "somebody with another name",
+            |journal| person(journal, "alexandra_reed", "Alexandra Reed", &[]),
+            RIVER,
+        ),
+        (
+            "somebody whose name has changed since",
+            |journal| person(journal, "alex_reed_2", "Alex Stone", &[]),
+            ALEX,
+        ),
+        (
+            "an alias in other case",
+            |journal| person(journal, "sam_cole", "Sam Cole", &["alex reed"]),
+            ALEX,
+        ),
+        (
+            "somebody hidden",
+            |journal| {
+                person(journal, "alex_reed_2", ALEX, &[]);
+                let path = journal.join("entities/alex_reed_2/entity.json");
+                let mut hidden: Value =
+                    serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+                hidden["blocked"] = json!(true);
+                fs::write(path, hidden.to_string()).unwrap();
+            },
+            ALEX,
+        ),
+        (
+            "a folder that can't be read",
+            |journal| {
+                fs::create_dir_all(journal.join("entities/broken")).unwrap();
+                fs::write(journal.join("entities/broken/entity.json"), "{not json").unwrap();
+            },
+            ALEX,
+        ),
+        (
+            "a folder that holds nobody",
+            |journal| fs::create_dir_all(journal.join("entities/left")).unwrap(),
+            RIVER,
+        ),
+        (
+            "merged into somebody else",
+            |journal| {
+                person(journal, "sam_cole", "Sam Cole", &[]);
+                retired(journal, "alex_reed_2", Some("sam_cole"), ALEX);
+            },
+            ALEX,
+        ),
+        (
+            "merged into somebody else, only in the log",
+            |journal| {
+                person(journal, "sam_cole", "Sam Cole", &[]);
+                logged(
+                    journal,
+                    r#"{"source_id":"a_reed","source_display_name":"Alex Reed","target_id":"sam_cole"}"#,
+                );
+            },
+            ALEX,
+        ),
+        (
+            "merged into somebody else, named only in the log",
+            |journal| {
+                person(journal, "sam_cole", "Sam Cole", &[]);
+                fs::write(
+                    journal.join("entities/retired.json"),
+                    r#"{"ids":{"a_reed":{"state":"merged","dir":"a_reed","successor":"sam_cole"}}}"#,
+                )
+                .unwrap();
+                logged(
+                    journal,
+                    r#"{"source_id":"a_reed","source_display_name":"Alex Reed","target_id":"sam_cole"}"#,
+                );
+            },
+            ALEX,
+        ),
+        (
+            "merged into somebody else after their name changed",
+            |journal| {
+                person(journal, "sam_cole", "Sam Cole", &[]);
+                retired(journal, "alex_reed_2", Some("sam_cole"), "Alex Stone");
+            },
+            ALEX,
+        ),
+        (
+            "somebody else merged, by another name",
+            |journal| {
+                person(journal, "sam_cole", "Sam Cole", &[]);
+                retired(journal, "lex", Some("sam_cole"), "Lex");
+            },
+            RIVER,
+        ),
+        (
+            "merged into them",
+            |journal| retired(journal, "alex_reed_2", Some("alex_reed"), ALEX),
+            RIVER,
+        ),
+        (
+            "merged into the survivor",
+            |journal| retired(journal, "alex_reed_2", Some("river_swift"), ALEX),
+            RIVER,
+        ),
+        (
+            "deleted",
+            |journal| retired(journal, "alex_reed_2", None, ALEX),
+            ALEX,
+        ),
+        (
+            "somebody else deleted",
+            |journal| retired(journal, "alex_reeder", None, ""),
+            RIVER,
+        ),
+        (
+            "a damaged line about the name",
+            |journal| logged(journal, r#"{"source_id":"alex_reed_2","target"#),
+            ALEX,
+        ),
+        (
+            "a log that isn't text",
+            |journal| {
+                logged(journal, "");
+                fs::write(journal.join("logs/entity-merges.jsonl"), b"\xff\n").unwrap();
+            },
+            ALEX,
+        ),
+        (
+            "a damaged line about somebody else",
+            |journal| logged(journal, r#"{"source_id":"lex","target"#),
+            RIVER,
+        ),
+    ];
+    for (case, others, expected) in cases {
+        assert_eq!(
+            names_after_merge("alex_reed", others, &activity(&[ALEX], &[], &[])),
+            [*expected],
+            "{case}"
+        );
+    }
+}
+
+#[test]
+fn merging_someone_reads_earlier_merges_and_ids_made_from_a_name() {
+    // One Alex Reed was merged into the other, whose meetings are now theirs.
+    let folded = |journal: &Path| {
+        person(journal, "alex_reed_3", ALEX, &[]);
+        retired(journal, "alex_reed_2", Some("alex_reed"), ALEX);
+    };
+    let record = activity(&[ALEX], &[(ALEX, "alex_reed_2")], &[]);
+    assert_eq!(names_after_merge("alex_reed", folded, &record), [RIVER]);
+
+    // Or into the survivor, so that a meeting of theirs is the survivor's.
+    let joined = |journal: &Path| {
+        person(journal, "alex_reed_3", ALEX, &[]);
+        retired(journal, "alex_reed_2", Some("river_swift"), ALEX);
+    };
+    assert_eq!(names_after_merge("alex_reed", joined, &record), [RIVER]);
+
+    // The log still holds a merge that was undone. A living person is
+    // themselves, so their meeting doesn't become the survivor's too.
+    let undone = |journal: &Path| {
+        person(journal, "alex_reed_2", ALEX, &[]);
+        person(journal, "alex_west", "Alex West", &[]);
+        logged(
+            journal,
+            r#"{"source_id":"alex_west","target_id":"alex_reed"}"#,
+        );
+    };
+    let record = activity(&[ALEX, "Alex West"], &[("Alex West", "alex_west")], &[]);
+    assert_eq!(
+        names_after_merge("alex_reed", undone, &record),
+        [ALEX, "Alex West"]
+    );
+
+    // The first Alex Reed has another name now, and kept the id made from it.
+    let renamed = |journal: &Path| person(journal, "alex_reed", "Alex Stone", &[]);
+    for (word, expected) in [(ALEX, ALEX), ("alex_reed_2", RIVER)] {
+        assert_eq!(
+            names_after_merge("alex_reed_2", renamed, &activity(&[word], &[], &[])),
+            [expected]
+        );
+    }
+    // An id is one person's, whoever has the next one.
+    let next = |journal: &Path| person(journal, "alex_reed_2", "Alex Stone", &[]);
+    let record = activity(&["alex_reed"], &[], &[]);
+    assert_eq!(names_after_merge("alex_reed", next, &record), [RIVER]);
+
+    // Somebody whose alias is the word is there under their own name.
+    let alias = |journal: &Path| person(journal, "sam_cole", "Sam Cole", &["alex reed"]);
+    let record = activity(
+        &[ALEX, "Sam Cole"],
+        &[(ALEX, "alex_reed"), ("Sam Cole", "sam_cole")],
+        &[],
+    );
+    assert_eq!(
+        names_after_merge("alex_reed", alias, &record),
+        [RIVER, "Sam Cole"]
+    );
+
+    // A detection makes the id from the name, so the id of a deleted Alex Reed
+    // beside the living one's is no second person.
+    let deleted = |journal: &Path| retired(journal, "alex_reed", None, ALEX);
+    let record = activity(&[ALEX], &[(ALEX, "alex_reed_2")], &[(ALEX, "alex_reed")]);
+    assert_eq!(names_after_merge("alex_reed_2", deleted, &record), [RIVER]);
+}
+
+#[test]
+fn merging_two_people_of_one_name_keeps_the_name() {
+    let journal = voiceprint_journal();
+    person(&journal, "alex_reed", ALEX, &[]);
+    person(&journal, "alex_reed_2", ALEX, &[]);
+    let path = journal.join("facets/work/activities/20260102.jsonl");
+    fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let record = activity(&[ALEX], &[(ALEX, "alex_reed_2")], &[]);
+    fs::write(&path, format!("{record}\n")).unwrap();
+    commit_entity_merge(
+        &journal,
+        "alex_reed_2",
+        "alex_reed",
+        EntityMergeOptions::default(),
+    )
+    .unwrap();
+    let row: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+    assert_eq!(row["active_entities"], json!([ALEX]));
+    assert_eq!(row["participation"][0]["entity_id"], "alex_reed");
     fs::remove_dir_all(journal).unwrap();
 }

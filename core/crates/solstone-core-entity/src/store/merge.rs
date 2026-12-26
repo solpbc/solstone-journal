@@ -40,8 +40,10 @@ use crate::{
 };
 
 use super::facet_links::{FolderState, LinkDirs, LinkFieldPolicy, LinkFolderError};
+use super::identity::{IdentityObservation, observe_entity_identity};
 use super::lifecycle::ChosenEntity;
 use super::map::read_identity_map;
+use super::merge_names::{ActivityNames, Known, Others};
 use super::observations::{
     ObservationChange, ObservationParseSource, apply_observation_change, parse_observation_file,
 };
@@ -340,7 +342,9 @@ fn preview_related_counts(
     let names = ActivityNames {
         source_id: source,
         source_names: &plan.source_names,
+        target_id: target,
         target_name: &plan.target_display_name,
+        others: &plan.others,
     };
     for facet in
         list_dir_entries(&contained_path(journal, "facets").map_err(refused)?).map_err(refused)?
@@ -649,7 +653,9 @@ fn commit_entity_merge_inner(
                 &ActivityNames {
                     source_id,
                     source_names: &plan.source_names,
+                    target_id,
                     target_name: &plan.target_display_name,
+                    others: &plan.others,
                 },
                 target_id,
                 Some(&mut rollback),
@@ -836,68 +842,6 @@ pub(crate) struct ActivityMergeStats {
     pub fields_rewritten: usize,
     pub rewritten_paths: Vec<PathBuf>,
 }
-/// How an activity record names the entity merged away. `active_entities`
-/// holds the names the talents wrote, not ids, so a record names the source
-/// by its id only when the two are the same word.
-pub(crate) struct ActivityNames<'a> {
-    pub source_id: &'a str,
-    /// The source's name.
-    pub source_names: &'a [String],
-    /// What a record names the survivor by from now on.
-    pub target_name: &'a str,
-}
-
-fn fold_name(name: &str) -> String {
-    name.split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
-        .to_lowercase()
-}
-
-/// Rename the source to the survivor in one record's `active_entities`, and
-/// keep the survivor once when the record already named it. Returns how many
-/// names were renamed; a record that doesn't name the source is left as is.
-fn rename_active_entities(active: &mut Vec<Value>, names: &ActivityNames) -> usize {
-    let source = std::iter::once(names.source_id)
-        .chain(names.source_names.iter().map(String::as_str))
-        .map(fold_name)
-        .filter(|name| !name.is_empty())
-        .collect::<HashSet<_>>();
-    let renamed = active
-        .iter()
-        .filter(|value| {
-            value
-                .as_str()
-                .is_some_and(|name| source.contains(&fold_name(name)))
-        })
-        .count();
-    if renamed == 0 {
-        return 0;
-    }
-    let mut seen = HashSet::new();
-    let target = fold_name(names.target_name);
-    *active = std::mem::take(active)
-        .into_iter()
-        .filter_map(|value| {
-            let Some(name) = value.as_str() else {
-                return Some(value);
-            };
-            let folded = fold_name(name);
-            let value = if source.contains(&folded) {
-                Value::String(names.target_name.to_owned())
-            } else {
-                value
-            };
-            let key = if source.contains(&folded) {
-                target.clone()
-            } else {
-                folded
-            };
-            seen.insert(key).then_some(value)
-        })
-        .collect();
-    renamed
-}
 
 fn participation_role_rank(role: Option<&str>) -> u8 {
     match role {
@@ -977,10 +921,13 @@ fn merge_participation_objects(
 
 #[test]
 fn visual_origins_merging_a_spoken_alias_drops_camera_proof_in_both_orders() {
+    let others = Others::default();
     let names = ActivityNames {
         source_id: "alias",
         source_names: &[],
+        target_id: "author",
         target_name: "Mira Ellis",
+        others: &others,
     };
     let camera =
         json!({"name":"Mira","role":"visible","entity_id":"alias","_visual_origin":"camera"});
@@ -1011,14 +958,9 @@ fn rewrite_activity(row: &mut Value, names: &ActivityNames, target_id: &str) -> 
     let mut fields = 0;
     let mut changed = false;
     if let Some(object) = row.as_object_mut() {
-        if let Some(active) = object
-            .get_mut("active_entities")
-            .and_then(Value::as_array_mut)
-        {
-            let renamed = rename_active_entities(active, names);
-            fields += renamed;
-            changed |= renamed > 0;
-        }
+        let renamed = names.rename_active(object);
+        fields += renamed;
+        changed |= renamed > 0;
         if let Some(items) = object
             .get_mut("participation")
             .and_then(Value::as_array_mut)
@@ -1813,6 +1755,8 @@ struct MergePlan {
     source_is_person: bool,
     /// The source's name, as activity records wrote it.
     source_names: Vec<String>,
+    /// Who else those records can mean by it.
+    others: Others,
     target_display_name: String,
     principal_transferred: bool,
 }
@@ -1888,7 +1832,7 @@ fn plan_merge(
             EntityMergeRefusal::PersonIntoNonPerson
         }));
     }
-    check_aka_cross_references(
+    let (known, unread) = other_entities(
         journal,
         source_id,
         source
@@ -1907,12 +1851,14 @@ fn plan_merge(
     alias_values.extend(source_aliases.iter().cloned());
     // Not its akas: another entity can go by the same word, and a record
     // naming that one must not become the survivor.
-    let source_names = source
+    let source_names: Vec<String> = source
         .get("name")
         .and_then(Value::as_str)
         .map(str::to_owned)
         .into_iter()
         .collect();
+    let others = Others::read(journal, source_id, &source_names, target_id, &known, unread)
+        .map_err(EntityMergeError::Refused)?;
     if options.keep_source_as_aka
         && let Some(name) = source.get("name").and_then(Value::as_str)
     {
@@ -1977,6 +1923,7 @@ fn plan_merge(
         source_display_name,
         source_is_person: is_person(&source),
         source_names,
+        others,
         target_display_name,
         principal_transferred,
     })
@@ -2077,17 +2024,22 @@ fn earlier_created(target: Option<&Value>, source: Option<&Value>) -> Option<Val
         _ => None,
     }
 }
-fn check_aka_cross_references(
+
+/// Every entity but the two being merged, and whether a folder holds one that
+/// can't be read. Refuses a source that another's `aka` lists.
+fn other_entities(
     journal: &Path,
     source_id: &str,
     source_name: &str,
     own_dirs: [&String; 2],
-) -> Result<(), EntityMergeError> {
+) -> Result<(Vec<Known>, bool), EntityMergeError> {
     let directory = contained_path(journal, "entities")
         .map_err(|error| EntityMergeError::Refused(error.to_string()))?;
     #[cfg(any(test, feature = "test-hooks"))]
     super::test_counters::test_instrumentation::increment_entities_dir_listing();
     let mut ids = Vec::new();
+    let mut known = Vec::new();
+    let mut unread = false;
     for entry in list_dir_entries(&directory)
         .map_err(|error| EntityMergeError::Refused(error.to_string()))?
     {
@@ -2098,16 +2050,31 @@ fn check_aka_cross_references(
         if own_dirs.iter().any(|dir| **dir == id) {
             continue;
         }
-        if let Some(identity) = read_entity_identity(journal, &id)?
-            && values(identity.value(), "aka")
-                .iter()
-                .any(|aka| aka == source_id || aka == source_name)
-        {
+        let identity = match observe_entity_identity(journal, &id)? {
+            IdentityObservation::Present(identity) => identity,
+            IdentityObservation::Absent => continue,
+            IdentityObservation::Malformed(_) | IdentityObservation::Unreadable(_) => {
+                unread = true;
+                continue;
+            }
+        };
+        let aka = values(identity.value(), "aka");
+        if aka.iter().any(|aka| aka == source_id || aka == source_name) {
             ids.push(id.into_owned());
         }
+        known.push(Known {
+            id: identity.entity_id().to_owned(),
+            name: identity
+                .value()
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned(),
+            aka,
+        });
     }
     if ids.is_empty() {
-        Ok(())
+        Ok((known, unread))
     } else {
         Err(EntityMergeError::Refused(format!(
             "Cannot merge '{source_id}': referenced in aka lists of entity ids: {}",

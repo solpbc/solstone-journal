@@ -420,7 +420,7 @@ pub fn damaged_record_detail(detail: &str) -> String {
 
 /// Deleted entity ids by id, each with the directory it occupied. A damaged
 /// record is an error: nothing may be created while it can't be checked.
-fn deleted_entities(journal_root: &Path) -> Result<BTreeMap<String, String>, String> {
+pub(super) fn deleted_entities(journal_root: &Path) -> Result<BTreeMap<String, String>, String> {
     let Some(path) = retired_path(journal_root) else {
         return Ok(BTreeMap::new());
     };
@@ -801,6 +801,7 @@ fn holds_another_entity(journal_root: &Path, identity_id: &str) -> Result<bool, 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MergeLogRow {
     pub source_id: String,
+    pub source_name: Option<String>,
     pub target_id: String,
     pub merge_id: Option<String>,
     pub suggestion_id: Option<String>,
@@ -837,6 +838,7 @@ pub fn read_merge_log(journal_root: &Path) -> Result<(Vec<MergeLogRow>, Vec<Stri
         ) {
             (Some(source), Some(target)) => rows.push(MergeLogRow {
                 source_id: source.to_owned(),
+                source_name: record["source_display_name"].as_str().map(str::to_owned),
                 target_id: target.to_owned(),
                 merge_id: record["merge_id"].as_str().map(str::to_owned),
                 suggestion_id: record["suggestion_id"].as_str().map(str::to_owned),

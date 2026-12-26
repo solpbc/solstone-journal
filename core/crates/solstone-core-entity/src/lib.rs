@@ -15,10 +15,10 @@ mod trust_lock;
 pub use ambiguity::ambiguity_id;
 pub use archive_dedupe::{archive_dedupe_akas, archive_dedupe_emails, archive_dedupe_observations};
 pub use resolution::{
-    EntityResolution, EntityResolutionEntity, EntityResolutionError, EntityResolutionOutcome,
-    ResolutionCandidate, answered_or_survivor, record_entity_resolution,
-    record_entity_resolution_checked, record_entity_resolution_from_name_evidence,
-    resolve_activity_name,
+    ActivityName, EntityResolution, EntityResolutionEntity, EntityResolutionError,
+    EntityResolutionOutcome, ResolutionCandidate, activity_name, answered_or_survivor,
+    record_entity_resolution, record_entity_resolution_checked,
+    record_entity_resolution_from_name_evidence, resolve_activity_name,
 };
 pub use review_owner::{ReviewOwnerConflictKind, ReviewOwnerError};
 pub use solstone_core_journal_io::FileLock;

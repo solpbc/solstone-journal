@@ -23,6 +23,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use solstone_core_entity::RetiredState;
 use solstone_core_journal_io::durability::{ArtifactId, artifact};
 use solstone_core_talent_runtime::participation::{
     LoggedOutputs, Rejudged, holds_asked, judge_again,
@@ -114,6 +115,9 @@ fn standing(journal: &Path) -> Result<BTreeMap<String, Answer>, String> {
 struct Asked {
     questions: BTreeSet<String>,
     entities: BTreeSet<String>,
+    /// Who those were merged into: a meeting written since names them, though
+    /// no answer did.
+    survivors: BTreeSet<String>,
     /// Set once an activity could not be written: the answer stays unapplied.
     failed: bool,
 }
@@ -147,6 +151,30 @@ pub fn pass(
             .or_default();
         asked.questions.insert(id.clone());
         asked.entities.insert(answer.entity.clone());
+        let mut current = answer.entity.clone();
+        for _ in 0..16 {
+            match solstone_core_entity::retired_state(journal, &current) {
+                Ok(Some(RetiredState::Merged { successor })) => {
+                    asked.survivors.insert(successor.clone());
+                    current = successor;
+                }
+                Ok(_) => break,
+                // Who a meeting names now can't be told, so the answer waits.
+                Err(error) => {
+                    log::warn!("name answers: {error}");
+                    asked.failed = true;
+                    break;
+                }
+            }
+        }
+    }
+    for asked in changed.values_mut().flat_map(BTreeMap::values_mut) {
+        let Asked {
+            entities,
+            survivors,
+            ..
+        } = asked;
+        survivors.retain(|id| !entities.contains(id));
     }
     let mut outcome = Outcome {
         answers: changed
@@ -183,10 +211,16 @@ pub fn pass(
                     continue;
                 };
                 for (name, asked) in names.iter_mut() {
+                    let survivors = asked
+                        .survivors
+                        .iter()
+                        .map(String::as_str)
+                        .collect::<Vec<_>>();
                     let entities = asked
                         .entities
                         .iter()
                         .map(String::as_str)
+                        .chain(survivors.iter().copied())
                         .collect::<Vec<_>>();
                     if !listed
                         .iter()
@@ -196,7 +230,9 @@ pub fn pass(
                     }
                     checkpoint()?;
                     outcome.judged += 1;
-                    match judge_again(journal, facet, &day, record_id, name, &entities, &logs) {
+                    match judge_again(
+                        journal, facet, &day, record_id, name, &entities, &survivors, &logs,
+                    ) {
                         Ok(Rejudged::Changed) => outcome.changed += 1,
                         Ok(_) => {}
                         // A facet that is muted or a lock that is busy now
@@ -428,6 +464,46 @@ mod tests {
             ("ada_byron".to_owned(), "attendee".to_owned())
         );
         assert_eq!(listed(root, "home"), unanswered);
+    }
+
+    /// The person an answer named was merged into Grace, and a meeting written
+    /// since names Grace. Changing the answer moves it.
+    #[test]
+    fn a_meeting_linked_to_a_survivor_follows_a_changed_answer() {
+        let journal = journal();
+        let root = journal.path();
+        answer(root, "work", "ada_lovelace");
+        run(root);
+        write(
+            root.join("entities/grace/entity.json"),
+            json!({"id":"grace","name":"Grace Hopper","type":"Person"}).to_string(),
+        );
+        std::fs::remove_dir_all(root.join("entities/ada_lovelace")).unwrap();
+        let day = root.join(format!("facets/work/activities/{DAY}.jsonl"));
+        let written = std::fs::read_to_string(&day)
+            .unwrap()
+            .replace("ada_lovelace", "grace");
+        write(day, written);
+        assert_eq!(listed(root, "work").0, "grace");
+
+        // While who was merged can't be read, the answer waits.
+        let record = root.join("entities/retired.json");
+        answer(root, "work", "ada_byron");
+        write(record.clone(), "{not json".to_owned());
+        assert_eq!(run(root).waiting, 1);
+        assert_eq!(listed(root, "work").0, "grace");
+
+        write(
+            record,
+            json!({"ids":{"ada_lovelace":{"state":"merged","dir":"ada_lovelace","successor":"grace"}}})
+                .to_string(),
+        );
+        assert_eq!(run(root).changed, 1);
+        assert_eq!(
+            listed(root, "work"),
+            ("ada_byron".to_owned(), "attendee".to_owned())
+        );
+        assert_eq!(run(root), Outcome::default());
     }
 
     fn set_muted(root: &Path, facet: &str, muted: bool) {

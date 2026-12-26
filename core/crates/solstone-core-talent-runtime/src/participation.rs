@@ -200,6 +200,9 @@ pub(crate) fn apply_result_cancellable(
         detected_day_person_entities(journal, facet, day, &owner, &hidden_ids)?;
     let origin = |field: &str| json!({"lane":"talent.participation","facet":facet,"day":day,"record_id":record_id,"field":field});
     let mut resolved = Vec::new();
+    // Names the owner has said who they are: a voice that answers to one of
+    // them doesn't say otherwise.
+    let mut answered = BTreeSet::new();
     for entry in entries.iter().filter_map(Value::as_object) {
         let mut entry = entry.clone();
         entry.remove(VISUAL_ORIGIN);
@@ -217,7 +220,7 @@ pub(crate) fn apply_result_cancellable(
             resolved.push(entry);
             continue;
         }
-        let entity_id = resolve_participation_person(
+        let person = resolve_participation_person(
             journal,
             name,
             &detected_day_people,
@@ -227,8 +230,11 @@ pub(crate) fn apply_result_cancellable(
             owner.id.as_deref(),
             facet,
             origin("participation.name"),
-        )?
-        .map_or(Value::Null, Value::String);
+        )?;
+        if person.answered {
+            answered.insert(name.to_owned());
+        }
+        let entity_id = person.entity_id.map_or(Value::Null, Value::String);
         if owner.id.is_some() && entity_id.as_str() == owner.id.as_deref() {
             continue;
         }
@@ -364,6 +370,7 @@ pub(crate) fn apply_result_cancellable(
                 // A name the day's text never named resolves to the one heard voice
                 // that answers to it: someone only heard is never detected.
                 if entry.get("entity_id").is_none_or(Value::is_null)
+                    && !answered.contains(name.as_str())
                     && let Some(id) = only_person_answering(heard, &name)
                 {
                     entry.insert("entity_id".to_owned(), Value::String(id.to_owned()));
@@ -480,6 +487,7 @@ pub(crate) fn apply_result_cancellable(
                         entry.insert("source".to_owned(), Value::String("voice".to_owned()));
                     }
                 } else if let Some(name) = entry.get("name").and_then(Value::as_str)
+                    && !answered.contains(name)
                     && let Some(id) = only_person_answering(&convo_heard, name)
                 {
                     entry.insert("entity_id".to_owned(), Value::String(id.to_owned()));
@@ -948,7 +956,8 @@ pub fn same_asked_name(listed: &str, name: &str) -> bool {
 
 /// Judge one name in an activity again as the journal stands now, with no
 /// model call. `name` is the asked-about name in its normalized form, and
-/// `entities` who the answer names now and named before.
+/// `entities` who the answer names now and named before, with the `survivors`
+/// among them it only names through a merge.
 ///
 /// Only the entries for that name are touched. Each is linked the way a new
 /// write would link it, which honours the owner's answer. One the talent
@@ -958,6 +967,10 @@ pub fn same_asked_name(listed: &str, name: &str) -> bool {
 /// ⛔ Nothing else on the record is judged: every other person keeps the
 /// link and role they have, whoever gave it to them. ⛔ A list the owner
 /// edited is never touched.
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the activity, and what the owner's answer says of the name"
+)]
 pub fn judge_again(
     journal: &std::path::Path,
     facet: &str,
@@ -965,6 +978,7 @@ pub fn judge_again(
     record_id: &str,
     name: &str,
     entities: &[&str],
+    survivors: &[&str],
     logged: &LoggedOutputs,
 ) -> Result<Rejudged, String> {
     // Held before the record is read, so a write that lands meanwhile is the
@@ -1073,11 +1087,15 @@ pub fn judge_again(
         let from_the_name = same_asked_name(&listed_name, name)
             && role != "heard"
             && linked.as_deref().is_none_or(|id| {
-                entities.contains(&id)
+                (entities.contains(&id)
+                    // No answer named a survivor, so one whose voice was heard
+                    // here can be linked by that voice.
+                    && !(survivors.contains(&id) && spoken.attributed.contains(id)))
                     || !people.iter().any(|person| person.id.as_deref() == Some(id))
             });
+        let mut answered = false;
         let mut entity_id = if from_the_name {
-            resolve_participation_person(
+            let person = resolve_participation_person(
                 journal,
                 &listed_name,
                 &detected_day_people,
@@ -1087,7 +1105,9 @@ pub fn judge_again(
                 owner.id.as_deref(),
                 facet,
                 json!({"lane":"talent.participation","facet":facet,"day":day,"record_id":record_id,"field":"participation.name"}),
-            )?
+            )?;
+            answered = person.answered;
+            person.entity_id
         } else {
             linked.clone()
         };
@@ -1116,6 +1136,7 @@ pub fn judge_again(
             if said_attending && by_voice && matches!(role.as_str(), "attendee" | "mentioned") {
                 if from_the_name
                     && entity_id.is_none()
+                    && !answered
                     && let Some(id) = only_person_answering(&spoken.heard, &listed_name)
                 {
                     entity_id = Some(id.to_owned());
@@ -1419,8 +1440,17 @@ fn name_resolves_to(
             json!({"lane":"talent.participation","facet":evidence.facet,"day":evidence.day,"record_id":evidence.record_id,"field":"speaker.name"}),
             90.0,
             false,
-        )
-        .map_err(|error| error.to_string())?;
+        );
+        let result = match result {
+            Ok(result) => result,
+            // The owner said who this speaker is, and it is nobody here: hidden,
+            // gone, or not a person. That bears no one out.
+            Err(
+                solstone_core_entity::EntityResolutionError::ResolvedChoiceEntityAbsent { .. }
+                | solstone_core_entity::EntityResolutionError::ResolvedChoiceEntityBlocked { .. },
+            ) => continue,
+            Err(error) => return Err(error.to_string()),
+        };
         if result.outcome == solstone_core_entity::EntityResolutionOutcome::Ambiguous {
             continue;
         }
@@ -1908,7 +1938,8 @@ fn detected_day_person_entities(
 
 /// Resolve a participation entry's name strictly to an unblocked, unretired
 /// non-owner `Person` entity (either answered/day-detected `Person` or live
-/// `entities/` `Person`), rejecting `<= 2`-char tokens and non-`Person` ids.
+/// `entities/` `Person`), rejecting `<= 2`-char tokens and non-`Person` ids. A
+/// name the owner has answered is who they said, or nobody.
 #[allow(clippy::too_many_arguments)]
 fn resolve_participation_person(
     journal: &std::path::Path,
@@ -1920,15 +1951,15 @@ fn resolve_participation_person(
     owner_id: Option<&str>,
     facet: &str,
     origin: Value,
-) -> Result<Option<String>, String> {
+) -> Result<solstone_core_entity::ActivityName, String> {
     if crate::possible_names::retrieval::compact(name)
         .chars()
         .count()
         <= 2
     {
-        return Ok(None);
+        return Ok(solstone_core_entity::ActivityName::default());
     }
-    let resolved = solstone_core_entity::resolve_activity_name(
+    let mut resolved = solstone_core_entity::activity_name(
         journal,
         name,
         detected_day_people,
@@ -1936,12 +1967,15 @@ fn resolve_participation_person(
         origin,
         90.0,
     )
-    .map_err(|error| error.to_string())?
-    .filter(|id| !hidden_ids.contains(id) && owner_id != Some(id.as_str()));
-    if resolved.is_some() {
-        return Ok(resolved);
+    .map_err(|error| error.to_string())?;
+    resolved.entity_id = resolved
+        .entity_id
+        .filter(|id| !hidden_ids.contains(id) && owner_id != Some(id.as_str()));
+    if resolved.entity_id.is_none() && !resolved.answered {
+        resolved.entity_id =
+            known_person(people, name).filter(|id| admitted_by_id.contains_key(id));
     }
-    Ok(known_person(people, name).filter(|id| admitted_by_id.contains_key(id)))
+    Ok(resolved)
 }
 
 #[derive(Default)]
@@ -2946,6 +2980,7 @@ mod tests {
             "activity",
             "ada",
             &["person", "other"],
+            &[],
             &LoggedOutputs::read(root),
         )
         .expect("judged again")
@@ -2982,6 +3017,172 @@ mod tests {
         let entry = stored_record(root)["participation"][0].clone();
         assert_eq!(entry["entity_id"], "other");
         assert_eq!(entry["role"], "attendee");
+    }
+
+    /// `id` was merged into `into` after the owner's answer named it.
+    fn merge_away(root: &Path, id: &str, into: &str) {
+        fs::remove_dir_all(root.join("entities").join(id)).unwrap();
+        write_json(
+            &root.join("entities/retired.json"),
+            json!({"ids":{id:{"state":"merged","dir":id,"successor":into}}}),
+        );
+    }
+
+    fn hear(root: &Path, id: &str) {
+        let line =
+            json!({"speaker":id,"method":"acoustic","attribution_policy":2,"confidence":"high"});
+        write_json(
+            &root.join(format!(
+                "chronicle/{DAY}/{SEGMENT}/talents/speaker_labels.json"
+            )),
+            json!({"labels":[line, line]}),
+        );
+    }
+
+    #[test]
+    fn a_new_meeting_links_an_answered_name_to_who_the_person_was_merged_into() {
+        let root = tempfile::tempdir().expect("temporary journal");
+        let root = root.path();
+        heard_ada(root);
+        write_entity(root, "other", "Ada Byron", "Person");
+        write_entity(root, "grace", "Grace Hopper", "Person");
+        answer_ada(root, "other");
+        merge_away(root, "other", "grace");
+        let entry = apply(
+            root,
+            json!({"name":"Ada","role":"attendee","source":"voice"}),
+        );
+        assert_eq!(entry["entity_id"], "grace");
+        assert_eq!(entry["role"], "attendee");
+    }
+
+    /// The owner said Ada is someone they have since hidden. Another Ada was
+    /// heard, and the recording names an Ada who is speaking.
+    #[test]
+    fn a_name_answered_as_someone_hidden_is_nobody_else() {
+        let root = tempfile::tempdir().expect("temporary journal");
+        let root = root.path();
+        heard_ada(root);
+        write_entity(root, "other", "Ada Byron", "Person");
+        answer_ada(root, "other");
+        write_json(
+            &root.join("entities/other/entity.json"),
+            json!({"id":"other","name":"Ada Byron","type":"Person","blocked":true}),
+        );
+        hear(root, "person");
+        let entry = apply(
+            root,
+            json!({"name":"Ada","role":"attendee","source":"voice"}),
+        );
+        assert_eq!(entry["name"], "Ada");
+        assert_eq!(entry["entity_id"], Value::Null);
+        // Judged again, it is still nobody else.
+        judged(root);
+        assert_eq!(
+            stored_record(root)["participation"][0]["entity_id"],
+            Value::Null
+        );
+        // Nor in a conversation that is no meeting, where the other Ada spoke.
+        let line = json!({"speaker":"person","method":"acoustic","attribution_policy":2,"confidence":"high"});
+        setup_segment(
+            root,
+            SEGMENT,
+            false,
+            Some("social"),
+            json!([line, line]),
+            &["Hello.", "Good to hear from you."],
+            None,
+        );
+        let entry = apply(
+            root,
+            json!({"name":"Ada","role":"mentioned","source":"transcript"}),
+        );
+        assert_eq!(entry["entity_id"], Value::Null);
+        assert_ne!(entry["role"], "heard");
+    }
+
+    /// The whole name is somebody's, and the owner said it isn't theirs.
+    #[test]
+    fn a_whole_name_answered_as_someone_hidden_is_not_its_namesake() {
+        let root = tempfile::tempdir().expect("temporary journal");
+        let root = root.path();
+        write_participation_fixture(root, json!({"labels":[]}), json!([]));
+        write_json(
+            &root.join("entities/other/entity.json"),
+            json!({"id":"other","name":"Ada King Lovelace","type":"Person","blocked":true}),
+        );
+        let scope = json!({"kind":"facet","facet":FACET});
+        solstone_core_entity::record_entity_resolution(
+            root,
+            "Ada Lovelace",
+            &[solstone_core_entity::EntityResolutionEntity {
+                id: Some("other".to_owned()),
+                name: "Ada King Lovelace".to_owned(),
+                aka: Vec::new(),
+                emails: Vec::new(),
+                blocked: false,
+            }],
+            scope.clone(),
+            json!({"lane":"talent.participation","facet":FACET,"day":DAY,"record_id":"activity","field":"participation.name"}),
+            90.0,
+            false,
+        )
+        .unwrap();
+        solstone_core_entity::record_ambiguity_choice(
+            root,
+            &solstone_core_entity::AmbiguityChoiceRequest {
+                scope,
+                query: "Ada Lovelace".to_owned(),
+                entity_id: "other".to_owned(),
+                origin: None,
+            },
+            &[solstone_core_entity::AmbiguityChoiceEntity {
+                id: "other".to_owned(),
+                blocked: false,
+            }],
+        )
+        .expect("the journal asked, so the owner can answer");
+        let entry = apply(
+            root,
+            json!({"name":"Ada Lovelace","role":"mentioned","source":"transcript"}),
+        );
+        assert_eq!(entry["entity_id"], Value::Null);
+    }
+
+    /// The owner said Ada was someone, who was merged into Ada Lovelace, and
+    /// now says she is Grace. A meeting linked by the name moves. One where
+    /// Ada Lovelace was heard doesn't.
+    #[test]
+    fn a_changed_answer_moves_a_survivor_only_where_the_name_linked_them() {
+        for heard in [false, true] {
+            let root = tempfile::tempdir().expect("temporary journal");
+            let root = root.path();
+            heard_ada(root);
+            write_entity(root, "grace", "Grace Hopper", "Person");
+            answer_ada(root, "grace");
+            rewrite_record(root, |record| {
+                record["participation"][0]["entity_id"] = json!("person");
+                record["participation"][0]["role"] = json!("attendee");
+            });
+            if heard {
+                hear(root, "person");
+            }
+            judge_again(
+                root,
+                FACET,
+                DAY,
+                "activity",
+                "ada",
+                &["grace", "other", "person"],
+                &["person"],
+                &LoggedOutputs::read(root),
+            )
+            .unwrap();
+            assert_eq!(
+                stored_record(root)["participation"][0]["entity_id"],
+                if heard { "person" } else { "grace" }
+            );
+        }
     }
 
     /// The record was improved after Participation ran: a voice the talent
@@ -3052,6 +3253,7 @@ mod tests {
                 "activity",
                 "ada",
                 &["person"],
+                &[],
                 &LoggedOutputs::read(root)
             )
             .unwrap(),

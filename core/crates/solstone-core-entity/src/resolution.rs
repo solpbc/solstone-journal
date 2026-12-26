@@ -344,16 +344,25 @@ pub fn record_entity_resolution_from_name_evidence(
     )
 }
 
+/// What [`activity_name`] finds.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ActivityName {
+    pub entity_id: Option<String>,
+    /// The owner has said who this name is in this facet. With no
+    /// `entity_id`, that is nobody to link: never look for the next one along.
+    pub answered: bool,
+}
+
 /// Who a name in one of a facet's activities is.
 ///
-/// The name is matched against the day's detected names, as before. The one
-/// difference is the owner's answer: when the owner has said who this name is
-/// in this facet, that entity is the result even on a day whose text never
-/// named them. ⛔ Without this, an answer the journal asked for made every
-/// later write that met the name fail (`ResolvedChoiceEntityAbsent`).
+/// The owner's answer comes first: when the owner has said who this name is in
+/// this facet, that is the result, whatever the day's text named. An answer
+/// that names someone merged away since names their survivor. One that names a
+/// hidden entity, or one that is gone with nobody standing for it, links the
+/// name to no one. ⛔ A merged or deleted id is never the result just because
+/// a detection made that id again from the name.
 ///
-/// An answer that names an entity the journal no longer holds, or a hidden
-/// one, links the name to no one.
+/// Any other name is matched against the day's detected names.
 pub fn resolve_activity_name(
     journal_root: &Path,
     query: &str,
@@ -362,32 +371,81 @@ pub fn resolve_activity_name(
     origin: Value,
     fuzzy_threshold: f64,
 ) -> Result<Option<String>, EntityResolutionError> {
-    match record_entity_resolution(
+    activity_name(
         journal_root,
         query,
         detected,
-        serde_json::json!({"kind":"facet","facet":facet}),
+        facet,
+        origin,
+        fuzzy_threshold,
+    )
+    .map(|name| name.entity_id)
+}
+
+/// [`resolve_activity_name`], and whether the owner's answer decided it.
+pub fn activity_name(
+    journal_root: &Path,
+    query: &str,
+    detected: &[EntityResolutionEntity],
+    facet: &str,
+    origin: Value,
+    fuzzy_threshold: f64,
+) -> Result<ActivityName, EntityResolutionError> {
+    let scope = serde_json::json!({"kind":"facet","facet":facet});
+    if let Some(answer) =
+        load_resolved_ambiguity_choice(journal_root, &scope, &normalize_resolution_query(query))?
+            .as_ref()
+            .and_then(|row| row.get("resolved_entity_id"))
+            .and_then(Value::as_str)
+    {
+        return Ok(ActivityName {
+            entity_id: answered_entity(journal_root, answer, detected)?,
+            answered: true,
+        });
+    }
+    let result = record_entity_resolution(
+        journal_root,
+        query,
+        detected,
+        scope,
         origin,
         fuzzy_threshold,
         false,
-    ) {
-        Ok(result) => Ok((result.outcome == EntityResolutionOutcome::Resolved)
+    )?;
+    Ok(ActivityName {
+        entity_id: (result.outcome == EntityResolutionOutcome::Resolved)
             .then(|| {
                 result
                     .entity_index
                     .and_then(|index| detected[index].id.clone())
             })
-            .flatten()),
-        Err(EntityResolutionError::ResolvedChoiceEntityAbsent { entity_id, .. }) => {
-            let held = crate::load_all_journal_entities(journal_root)
-                .map_err(EntityResolutionError::Read)?
-                .iter()
-                .any(|entity| entity.id == entity_id && !entity.is_blocked());
-            Ok(held.then_some(entity_id))
-        }
-        Err(EntityResolutionError::ResolvedChoiceEntityBlocked { .. }) => Ok(None),
-        Err(error) => Err(error),
+            .flatten(),
+        answered: false,
+    })
+}
+
+/// The entity an answer in a facet's activities stands for now.
+fn answered_entity(
+    journal_root: &Path,
+    entity_id: &str,
+    detected: &[EntityResolutionEntity],
+) -> Result<Option<String>, EntityResolutionError> {
+    let entities =
+        crate::load_all_journal_entities(journal_root).map_err(EntityResolutionError::Read)?;
+    if let Some(entity) = answered_or_survivor(journal_root, entity_id, |id| {
+        entities.iter().find(|entity| entity.id == id)
+    }) {
+        return Ok((!entity.is_blocked()).then(|| entity.id.clone()));
     }
+    // Merged or deleted with nobody standing for it, or the record of that
+    // can't be read. An id the journal never held is only as good as the day's
+    // own detection of it.
+    let never_held = matches!(crate::retired_state(journal_root, entity_id), Ok(None));
+    Ok((never_held
+        && detected
+            .iter()
+            .any(|entity| entity.id.as_deref() == Some(entity_id) && !entity.blocked))
+    .then(|| entity_id.to_owned()))
 }
 
 /// Resolve a query against the supplied entity slice.

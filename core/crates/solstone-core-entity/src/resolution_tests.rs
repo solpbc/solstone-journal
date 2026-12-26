@@ -229,6 +229,91 @@ fn an_answer_naming_someone_gone_or_hidden_links_the_name_to_no_one() {
     }
 }
 
+/// The owner said Benvolio is Benvolio Montague, who was merged or deleted
+/// since. What the day detected never decides it.
+#[test]
+fn an_answered_name_follows_the_person_through_merges() {
+    let merged = |into: &str| json!({"state":"merged","dir":"x","successor":into});
+    let deleted = json!({"state":"deleted","dir":"x"});
+    let answered = "benvolio_montague";
+    for (case, ids, river, expected) in [
+        (
+            "merged",
+            json!({answered: merged("river")}),
+            Some(false),
+            Some("river"),
+        ),
+        (
+            "merged twice",
+            json!({answered: merged("romeo"), "romeo": merged("river")}),
+            Some(false),
+            Some("river"),
+        ),
+        (
+            "into someone hidden",
+            json!({answered: merged("river")}),
+            Some(true),
+            None,
+        ),
+        (
+            "into someone deleted",
+            json!({answered: merged("river"), "river": deleted}),
+            None,
+            None,
+        ),
+        ("the record can't be read", Value::Null, Some(false), None),
+        // The journal never held the person: only the day's own detection counts.
+        ("never held", json!({}), None, Some(answered)),
+    ] {
+        let journal = TempDir::new();
+        let root = journal.path();
+        answer_in_facet(
+            root,
+            "work",
+            "Benvolio",
+            &[entity(Some(answered), "Benvolio Montague", false)],
+        );
+        if let Some(hidden) = river {
+            write_person(root, "river", "River Swift", hidden);
+        }
+        fs::create_dir_all(root.join("entities")).unwrap();
+        let record = if ids.is_null() {
+            "{not json".to_owned()
+        } else {
+            json!({"ids": ids}).to_string()
+        };
+        fs::write(root.join("entities/retired.json"), record).unwrap();
+        let find = |detected: &[EntityResolutionEntity], facet: &str| {
+            crate::activity_name(
+                root,
+                "Benvolio",
+                detected,
+                facet,
+                origin("participation"),
+                90.0,
+            )
+            .unwrap()
+        };
+        // Detected under the old name, whose slug is the id that is gone.
+        let old = [entity(Some(answered), "Benvolio", false)];
+        let found = find(&old, "work");
+        assert_eq!(found.entity_id.as_deref(), expected, "{case}, old name");
+        assert!(found.answered);
+        for detected in [&[][..], &[entity(Some("river"), "River Swift", false)][..]] {
+            assert_eq!(
+                find(detected, "work").entity_id.as_deref(),
+                expected.filter(|id| *id != answered),
+                "{case}, {} detected",
+                detected.len()
+            );
+        }
+        // Another facet has no answer, and reads its own day as before.
+        let other = find(&old, "home");
+        assert_eq!(other.entity_id.as_deref(), Some(answered), "{case}");
+        assert!(!other.answered);
+    }
+}
+
 #[test]
 fn high_confidence_tiers_resolve_without_creating_ambiguities() {
     let cases = [
