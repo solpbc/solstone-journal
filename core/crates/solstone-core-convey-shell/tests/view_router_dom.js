@@ -8225,7 +8225,7 @@ for (const next of [-1, -2]) {
 }
 
 // Every run counts from nought, so an entry of an older one can have the number the yes was for.
-historyCase('leaving: a yes to the entry before is none to an older run\'s with the same number', async () => {
+for (const named of [true, false]) historyCase(`leaving: a yes to the entry before is none to an older run's with the same number${named ? '' : ', where neither has a name'}`, async () => {
   const older = (await keeperPage('agents')).history.entries;
   older[1].state.solRoute.run = 'older';
   const page = await keeperPage('sources', '', { from: { entries: [...older, { url: `${ORIGIN}/app/sources/`, state: null }], index: () => 2 } });
@@ -8234,6 +8234,7 @@ historyCase('leaving: a yes to the entry before is none to an older run\'s with 
   const { support } = page.kept;
   support.blocks = { message: 'stop the upload?', action: 'stop' };
   assert.deepStrictEqual([at(1), at(2), page.history.index()], [0, 0, 3]);
+  if (!named) [1, 2].forEach((n) => { delete page.history.entries[n].state.solRoute.id; });
   await page.back();
   await settled(page);
   assert.strictEqual(page.asked.length, 1);
