@@ -1744,6 +1744,8 @@ journal.window.facets.experiences.detail.placeholder = 体験を選ぶと、場�
 
 journal.window.facets.experiences.edit.helper = 編集した項目は、アクティビティがこの体験に残っている限りそのまま保たれます。
 
+journal.window.facets.experiences.edit.save.changed = 編集中にこの体験が変更されたため、編集した内容は保存されませんでした。入力した内容はここに残っています。残しておきたいものをコピーしてから、キャンセルして、もう一度編集してください。
+
 journal.window.facets.experiences.edit.save.error = 変更を保存できませんでした。何も変更されていません。
 
 journal.window.facets.experiences.empty.all.body = 1日の終わりに、ジャーナルが注目すべきエピソードをまとめます。また、アクティビティを自分で体験としてまとめることもできます。
@@ -2230,6 +2232,14 @@ journal.window.facets.experiences.review.activities = { $quantity ->
    *[other] アクティビティ{ $count }件
 }
 
+journal.window.facets.experiences.review.headings = { $quantity ->
+   *[other] アクティビティの見出し{ $count }件
+}
+
+journal.window.facets.experiences.review.summary = 新しい要約
+
+journal.window.facets.experiences.review.title = 新しいタイトル
+
 journal.window.facets.experiences.scope.activities = { $quantity ->
    *[other] 時刻付きのアクティビティの見出し{ $count }件
 }
@@ -2273,6 +2283,8 @@ journal.window.facets.experiences.shared.state.ok = 最新の状態です
 journal.window.facets.experiences.shared.state.review = 確認待ち
 
 journal.window.facets.experiences.shared.state.review.body = ジャーナルがこの体験に{ $parts }を追加しました。確認するまで、その内容は{ $name }に送られません。
+
+journal.window.facets.experiences.shared.state.review.sent = 以前のバージョンのジャーナルが、この内容の一部をすでに{ $name }に送っている可能性があります。
 
 journal.window.facets.experiences.shared.state.signin = もう一度サインイン
 
@@ -2366,7 +2378,11 @@ journal.window.facets.experiences.sheet.preview.record = 項目そのものを�
 
 journal.window.facets.experiences.sheet.review.heading = 共有後に追加されたもの
 
+journal.window.facets.experiences.sheet.review.headings = アクティビティの見出しは、保存すると{ $name }に送られます。先に変更するには、アクティビティのタイトルを編集してください。送らないようにするには、そのアクティビティを外してください。
+
 journal.window.facets.experiences.sheet.review.help = ジャーナルがこれらを追加しました。{ $name }に送るものにチェックを入れてください。チェックしないものは送られません。
+
+journal.window.facets.experiences.sheet.review.words = この文面は、保存すると{ $name }に送られます。先に変更するには、体験を編集してください。
 
 journal.window.facets.experiences.sheet.scope = { $name }に送られるもの: タイトル、要約、日時、さらに{ $parts }。
 
@@ -2700,15 +2716,35 @@ journal.window.shared.date.format.months.since.oct = 10月
 
 journal.window.shared.date.format.months.since.sep = 9月
 
+journal.window.shared.date.format.source.agent = エージェント
+
 journal.window.shared.date.format.source.browser = ブラウザ
 
+journal.window.shared.date.format.source.computer = コンピューター
+
+journal.window.shared.date.format.source.device = デバイス
+
+journal.window.shared.date.format.source.ipad = ipad
+
+journal.window.shared.date.format.source.iphone = iphone
+
+journal.window.shared.date.format.source.mac = mac
+
+journal.window.shared.date.format.source.named = { $source }（{ $name }）
+
+journal.window.shared.date.format.source.obsidian.notes = Obsidianのメモ
+
 journal.window.shared.date.format.source.phone = スマートフォン
+
+journal.window.shared.date.format.source.tablet = タブレット
 
 journal.window.shared.date.format.source.terminal = ターミナル
 
 journal.window.shared.date.format.source.unknown = ソース不明
 
 journal.window.shared.date.format.source.watch = スマートウォッチ
+
+journal.window.shared.date.format.source.with.kind = { $source } · { $kind }
 
 journal.window.shared.date.format.time.unavailable = 時刻不明
 

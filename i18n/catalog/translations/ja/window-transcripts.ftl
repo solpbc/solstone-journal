@@ -3095,6 +3095,8 @@ journal.window.transcripts.state.empty.screen.desc = ジャーナルはこの画
 
 journal.window.transcripts.state.failed.final.audio.desc = 音声ファイルが破損しているため、再試行しても解決しません。
 
+journal.window.transcripts.state.failed.final.audio.part = この区間の音声の一部を文字起こしできませんでした。ジャーナルは再試行しません。
+
 journal.window.transcripts.state.failed.final.exhausted.desc = 繰り返し試しましたが、この区間を処理できませんでした。
 
 journal.window.transcripts.state.failed.final.no.audio.stream.desc = このファイルには音声トラックがないため、再試行しても解決しません。
@@ -3102,6 +3104,8 @@ journal.window.transcripts.state.failed.final.no.audio.stream.desc = このフ�
 journal.window.transcripts.state.failed.final.other.desc = このファイルは破損しているため、再試行しても解決しません。
 
 journal.window.transcripts.state.failed.final.screen.desc = 画面メディアファイルが破損しているため、再試行しても解決しません。
+
+journal.window.transcripts.state.failed.final.screen.part = この区間で画面に表示されていた内容の一部について、説明を作成できませんでした。ジャーナルは再試行しません。
 
 journal.window.transcripts.status.text.hide.location.segments = 位置情報の区間を非表示
 

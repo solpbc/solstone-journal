@@ -1392,7 +1392,7 @@ journal.window.stats.accessible.name.provider.token.activity.table = プロバ�
 
 journal.window.stats.accessible.name.selected.token.day = 選択した日のトークン
 
-journal.window.stats.activities.accessible = 過去30日間のアクティビティ件数を示す棒グラフ
+journal.window.stats.activities.accessible = アクティビティがある直近30日分の種類別アクティビティ件数
 
 journal.window.stats.activities.empty = アクティビティデータはまだありません
 
@@ -1518,7 +1518,7 @@ journal.window.stats.empty.processing.link = { $heading_start }統計はまだ�
 
 journal.window.stats.empty.processing.status.link = { $heading_start }統計はまだありません。{ $heading_end }{ $health_start }状態{ $health_end }で処理を確認してください。
 
-journal.window.stats.facets.accessible = 過去30日間の分野の内訳を示す棒グラフ
+journal.window.stats.facets.accessible = アクティビティがある直近30日分の分野別アクティビティ件数
 
 journal.window.stats.facets.empty = 分野のデータはまだありません
 
@@ -1596,7 +1596,7 @@ journal.window.stats.section.heading.activities = アクティビティ
 
 journal.window.stats.section.heading.activity.heatmap.since.your.journal.began = アクティビティのヒートマップ（ジャーナルが始まってから）
 
-journal.window.stats.section.heading.audio.and.screen.hours.in.your = ジャーナル内の音声と画面の時間（1日あたり）
+journal.window.stats.section.heading.audio.and.screen.hours.in.your = 1日あたりの音声と画面の時間（重なる時間は両方に加算）
 
 journal.window.stats.section.heading.facets = 分野
 
@@ -1686,7 +1686,7 @@ journal.window.stats.visible.text.since.your.journal.began = ジャーナルが�
 
 journal.window.stats.visible.text.the.chart.shows.the.daily.summary = グラフは1日ごとの集計を示します。選択した日の合計には最新の項目が含まれるため、一時的にグラフと異なる場合があります。
 
-journal.window.stats.visible.text.the.last.days.split.two.ways = 過去30日間を2通りに分類しています。下が分野別、次にアクティビティ別です。
+journal.window.stats.visible.text.the.last.days.split.two.ways = アクティビティがある直近30日分のアクティビティ件数（分野別、種類別の順）
 
 journal.window.thinking.accessible.name.provider = プロバイダー
 

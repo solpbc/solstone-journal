@@ -938,7 +938,7 @@ journal.window.settings.facet.mute = 一時停止
 
 journal.window.settings.facet.mute.name = 一時停止:{ $slot1 }{ $title }
 
-journal.window.settings.facet.mute.scope.note = 過去の履歴とメモはそのままで、新しい場面の振り分けを止め、デフォルトの表示や手がかりから隠します。
+journal.window.settings.facet.mute.scope.note = この分野を一時停止すると、新しい場面はここに入らなくなり、この分野はデフォルトの表示と手がかりに出なくなります。過去の場面とメモは残ります。
 
 journal.window.settings.facet.mute.toast = "{ $facet }"を一時停止しました。過去の履歴とメモは残り、新しい場面はここに入りません。
 

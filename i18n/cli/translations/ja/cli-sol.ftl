@@ -1154,6 +1154,8 @@ journal.cli.segment.help.list = usage: { $syntax }{ $break }{ $syntax_line_1 }{ 
 
 journal.cli.segment.help.move = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $syntax_line_2 }{ $break }{ $syntax_line_3 }{ $break }{ $break }位置引数:{ $break }{ $option_6 }区間のパス: { $example_path } (例:{ $break }{ $syntax_line_7 }{ $break }{ $break }オプション:{ $break }{ $option_10 }このヘルプメッセージを表示して終了する{ $break }{ $option_11 }移動先の日付 ({ $day_format }){ $break }{ $option_12 }新しい時刻 ({ $time_format })。元の長さは維持する{ $break }{ $option_13 }変更せずに計画を表示する{ $break }{ $option_14 }詳細な進行状況を表示する
 
+journal.cli.segment.help.move.limits = 元のファイルがバックアップへ移動済みの区間は、元のファイルが戻るまで移動できません。先に、その区間の日付を付けて`{ $command }`を実行してください。glowは新しい場所へは移動できません。移動できるのは、最初にあった場所へ戻すときだけです。
+
 journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }ジャーナルの区間を調べて管理する{ $break }{ $break }位置引数:{ $break }{ $syntax_line_5 }{ $break }{ $option_6 }指定した日の区間を一覧表示する{ $break }{ $option_7 }区間のメタデータを表示する{ $break }{ $option_8 }区間の整合性を検証する{ $break }{ $option_9 }区間を別の日付や時刻へ移動する{ $break }{ $break }オプション:{ $break }{ $option_12 }このヘルプメッセージを表示して終了する{ $break }{ $option_13 }詳細出力をオンにする{ $break }{ $option_14 }デバッグログをオンにする
 
 journal.cli.segment.help.verify = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }位置引数:{ $break }{ $option_4 }区間のパス: { $example_path }{ $break }{ $break }オプション:{ $break }{ $option_7 }このヘルプメッセージを表示して終了する{ $break }{ $option_8 }指定した日のすべての区間を検証する{ $break }{ $option_9 }{ $json_format }として出力する
@@ -1268,6 +1270,14 @@ journal.cli.segment.move.fail.tail.no.record = 移動後の手順4のストリ�
 
 journal.cli.segment.move.fail.tail.write = 移動後の手順4のストリーム末尾の修復で整合性が取れませんでした: アトミックな反映に失敗しました
 
+journal.cli.segment.move.held.changed = 移動を開始している間に、この区間のあとに別の区間が届いたか、次の区間が移動しました。何も変更していません。同じコマンドをもう一度実行してください。
+
+journal.cli.segment.move.held.destination = バックアップには、{ $path }の区間から移動した元のファイルがまだ保管されているため、この移動先には何も移動できません。何も変更していません。別の日付または時刻を選んでください。この移動先に区間を戻そうとしている場合は、先にサポートにお問い合わせください。それまでバックアップはそのままにし、オフにしたり保存先を変更したりしないでください。
+
+journal.cli.segment.move.held.source = { $path }の元のファイルの一部はバックアップへ移動済みです。この区間を移動すると、バックアップにある元のファイルとのつながりが切れます。何も変更していません。その日の元のファイルを戻すには、`{ $command } { $day }`を実行してください。そのあとで、区間を移動してください。
+
+journal.cli.segment.move.held.unknown = バックアップに何があるかを示す{ $day }の控えの一部が欠けているか、読み取れないため、ジャーナルはこの区間を安全に移動できるかどうかを判断できません。何も変更していません。サポートにお問い合わせください。それまでバックアップはそのままにし、オフにしたり保存先を変更したりしないでください。
+
 journal.cli.segment.move.markers.touched = 状態マーカーを更新しました: { $days }
 
 journal.cli.segment.move.no.duration = 移動元の区間キーに長さがありません
@@ -1316,9 +1326,13 @@ journal.cli.segment.path.syntax = 区間パスは{ $path_form }である必要�
 
 journal.cli.segment.relocation.deleted = 区間は所有者によって削除されました
 
+journal.cli.segment.relocation.glow = これはglowです。glowは新しい場所へは移動できません。移動できるのは、最初にあった場所へ戻すときだけです。何も変更していません。
+
 journal.cli.segment.relocation.location = 区間の場所が予定されていた移動先と一致しません
 
 journal.cli.segment.relocation.marker = マーカーを読み取れませんでした
+
+journal.cli.segment.relocation.successor = 次の区間がこの区間に続かなくなっているため、次の区間はそのままにしました
 
 journal.cli.segment.status.pass = 合格
 

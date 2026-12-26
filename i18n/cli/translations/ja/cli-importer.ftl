@@ -3245,6 +3245,10 @@ journal.cli.think.sense.reprocess.kept.before.voice.only = { $quantity ->
    *[other] "ほかの人の声を含めない"をオンにする前に作成された文字起こしを{ $count }件残しました: 再処理するにはこの設定をオフにしてください
 }
 
+journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
+   *[other] この実行では作り直されない出力ファイルを{ $count }個残しました
+}
+
 journal.cli.think.sense.reprocess.kept.voice.only = { $quantity ->
    *[other] "ほかの人の声を含めない"がオンのときに作成された出力ファイルを{ $count }個残しました: 再処理されません
 }

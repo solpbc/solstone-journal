@@ -280,6 +280,8 @@ journal.cli.grab.error.screen.not.found = { $day }/{ $stream }/{ $segment }に�
 
 journal.cli.grab.error.segment.not.found = { $day }/{ $stream }に区間{ $segment }が見つかりません
 
+journal.cli.grab.error.segment.two.folders = { $day }に区間{ $segment }のフォルダが2個あり、どちらにも画面があります。grabではどちらが目的のものか判断できないため、どちらかを直接開いてください:
+
 journal.cli.grab.error.stream.not.found = { $day }にストリーム{ $stream }が見つかりません
 
 journal.cli.grab.error.timestamp.finite = タイムスタンプは有限値にしてください

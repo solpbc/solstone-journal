@@ -270,6 +270,8 @@ journal.cli.depict.detection.unavailable.windows = 物体検出は利用でき�
 
 journal.cli.depict.help = usage: { $syntax }
 
+journal.cli.depict.input.kind = 画像ではありません: { $path }。何も変更していません。代わりに画像ファイルを選んでください。
+
 journal.cli.depict.metadata.invalid = ネイティブdepict: 無効な{ $variable } { $format }
 
 journal.cli.describe.cancelled = describeはキャンセルされました
@@ -283,6 +285,8 @@ journal.cli.describe.deferred.reason = describeは延期されました: { $reas
 journal.cli.describe.faces.skipped = 顔の追加処理をスキップしました: { $kind }
 
 journal.cli.describe.file.encoding = 動画のパスには{ $encoding }のファイル名が必要です
+
+journal.cli.describe.input.kind = 画面収録のファイルでも画像でもありません: { $path }。何も変更していません。代わりに動画または画像のファイルを選んでください。
 
 journal.cli.describe.output.encode = 出力のエンコードに失敗しました: { $error }
 
@@ -1818,7 +1822,9 @@ journal.cli.host.schedule.help = usage: { $syntax }{ $line_break }{ $line_break 
 
 journal.cli.host.schedule.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }observeファイルの統合処理{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }待ち受ける代わりに指定した日 ({ $argument }形式)のファイルを処理する{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }{ $flag }使用時の画面説明の最大同時実行数 (デフォルト: 1){ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }既存の画面または音声の出力を削除して再処理する ({ $flag }が必要){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }指定した区間に絞り込む ({ $argument_19 }形式、{ $flag }が必要){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }指定したストリームに絞り込む ({ $flag }が必要){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }変更を加えずに、処理 ({ $flag_14 }指定時は削除)される内容を表示する{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }デバッグログをオンにする{ $line_break }
+journal.cli.host.sense.help = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }{ $line_break }observeファイルの統合処理{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_12 }このヘルプを表示して終了する{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_13 }待ち受ける代わりに指定した日 ({ $argument }形式)のファイルを処理する{ $line_break }{ $spaces_2 }{ $option_12 }{ $spaces_2 }{ $flag }使用時の画面説明の最大同時実行数 (デフォルト: 1){ $line_break }{ $spaces_2 }{ $flag_14 } { $choices }{ $line_break }{ $spaces_24 }既存の画面または音声の出力のうち、元のファイルがまだここにあるものを削除して再処理する ({ $flag }が必要){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_5 }指定した区間に絞り込む ({ $argument_19 }形式、{ $flag }が必要){ $line_break }{ $spaces_2 }{ $option_20 }{ $spaces_7 }指定したストリームに絞り込む ({ $flag }が必要){ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_13 }変更を加えずに、処理 ({ $flag_14 }指定時は削除)される内容を表示する{ $line_break }{ $spaces_2 }{ $option_23 }{ $spaces_9 }詳細出力をオンにする{ $line_break }{ $spaces_2 }{ $option_25 }{ $spaces_11 }デバッグログをオンにする{ $line_break }
+
+journal.cli.host.sense.help.unfinished = { $spaces_2 }{ $option }{ $spaces_10 }{ $flag } { $kinds }と一緒に使うと、文字起こしまたは説明がまだないものの処理を終わらせ、残りはそのまま残す
 
 journal.cli.host.sense.sense.batch.failed = senseのバッチ処理に失敗しました: { $error }
 

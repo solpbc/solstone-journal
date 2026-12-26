@@ -1411,7 +1411,7 @@ journal.window.entities.observation.grid.count = { $quantity ->
 
 journal.window.entities.observation.latest.day = 直近の日: { $day }
 
-journal.window.entities.observation.none.with.entity = { $entity_name }に関する項目はまだありません。
+journal.window.entities.observation.none.with.entity = { $entity_name }のメモはまだここにありません。
 
 journal.window.entities.observation.none.with.entity.shared = { $entity_name }のメモはまだここにありません。上のつながりは、一緒の予定にもとづいています。
 
