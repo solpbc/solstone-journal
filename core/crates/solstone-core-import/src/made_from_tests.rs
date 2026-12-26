@@ -20,6 +20,7 @@ use solstone_core_trash::Change;
 use tempfile::TempDir;
 
 use super::MadeFromIt;
+use crate::email_delete::EmailDeleteError;
 
 const DAY: &str = "20261110";
 const FACET_ID: &str = "11111111-1111-4111-8111-111111111111";
@@ -107,22 +108,7 @@ fn surface() -> Surface {
 }
 
 fn delete(root: &Path, key: &str, made: &MadeFromIt) -> solstone_core_trash::Item {
-    let path = format!("chronicle/{DAY}/laptop/{key}");
-    let (item, _) = crate::segment_trash::trash_segment(
-        root,
-        &NoIndex,
-        made,
-        Unit::Segment {
-            day: DAY.into(),
-            stream: "laptop".into(),
-            segment: key.into(),
-        },
-        path,
-        Action::SegmentDelete,
-        surface(),
-    )
-    .unwrap();
-    item
+    delete_in(root, "laptop", key, made)
 }
 
 #[test]
@@ -2347,7 +2333,7 @@ fn purging_an_email_narrows_its_activity_and_clears_the_experience_over_it() {
     write(
         rp,
         &format!("facets/work/activities/{DAY}.jsonl"),
-        format!("{thread}\n").as_bytes(),
+        format!("{thread}\n{{\"id\": \"cut sho").as_bytes(),
     );
     let mail = || exp_ref("import.email", "email_thread");
     // The moment cites only B; the purged A is not among its refs.
@@ -2382,6 +2368,8 @@ fn purging_an_email_narrows_its_activity_and_clears_the_experience_over_it() {
     assert_eq!(after.summary, "");
     assert!(after.moments.is_empty(), "{:?}", after.moments);
     assert!(asked_to_compose(rp, &seeded.id));
+    let rows = fs::read_to_string(day_file(rp)).unwrap();
+    assert!(!rows.contains(A), "{rows}");
 }
 
 /// Three activities over their own recordings: `alpha` over A, `bravo` over D and
@@ -3541,6 +3529,291 @@ fn a_stretch_that_comes_back_brings_its_experience_back_whole() {
     let seeded = seed_over_two(root.path());
     stretch_there_and_back(root.path(), &seeded.id);
     assert_as_it_was_and_owed(root.path(), &seeded, "stretch");
+}
+
+const LETTER: &str = "120000_300";
+
+/// An Experience over `alpha`, `bravo` and a letter by email. No moment cites the letter's
+/// recording, as they needn't.
+fn with_a_letter() -> (TempDir, solstone_core_facets::ExperienceRecord) {
+    let root = separate_activities();
+    let rp = root.path();
+    let day = rp.join(format!("facets/work/activities/{DAY}.jsonl"));
+    let mut mail = activity("mail", &[LETTER], "a letter");
+    mail["stream"] = json!("import.email");
+    let rows = fs::read_to_string(&day).unwrap();
+    fs::write(&day, format!("{rows}{mail}\n")).unwrap();
+    fs::create_dir_all(rp.join(format!("chronicle/{DAY}/import.email/{LETTER}"))).unwrap();
+    let (alpha, bravo) = (exp_ref("laptop", "alpha"), exp_ref("laptop", "bravo"));
+    let mail = exp_ref("import.email", "mail");
+    let was = seed_experience(
+        rp,
+        vec![alpha.clone(), bravo.clone(), mail.clone()],
+        "Planning, a talk and a letter.",
+        vec![
+            exp_moment("m1", "Planning.", vec![alpha], &[at(A)]),
+            exp_moment("m2", "A talk.", vec![bravo], &[at(D)]),
+            exp_moment("m3", "A letter.", vec![mail], &[]),
+        ],
+        &[],
+        |row| {
+            row.title = "Planning and a letter".to_owned();
+            row.owner_holds.title = false;
+            row.revision = 5;
+            row.composed_at = Some("2026-11-10T12:00:00Z".to_owned());
+        },
+    );
+    (root, was)
+}
+
+/// The mailbox no longer has the letter, and its recording is gone from the journal.
+fn purge_the_letter(rp: &Path) -> Result<(), EmailDeleteError> {
+    let letter = solstone_core_retention::receipt::Target {
+        day: DAY.to_owned(),
+        stream: "import.email".to_owned(),
+        dir: LETTER.to_owned(),
+    };
+    let _ = fs::remove_dir_all(rp.join(format!("chronicle/{DAY}/import.email/{LETTER}")));
+    MadeFromIt::new()
+        .purge_email_segments(rp, "op", &[letter], &[], &[])
+        .map(|_| ())
+}
+
+fn no_letter_in(rp: &Path, id: &str) {
+    let row = experience(rp, id).unwrap();
+    assert!(!format!("{row:?}").contains("letter"), "{row:?}");
+    assert!(
+        row.moments.iter().any(|moment| moment.id == "m1"),
+        "{row:?}"
+    );
+}
+
+/// What tells a copy of it is written before anything else is changed, so a sync that is
+/// tried again still finds what the letter was in.
+#[cfg(unix)]
+#[test]
+fn an_email_delete_that_could_not_tell_the_trash_is_done_again() {
+    use std::os::unix::fs::PermissionsExt;
+    let (root, was) = with_a_letter();
+    let rp = root.path();
+    let alpha = delete(rp, A, &MadeFromIt::new());
+    let kept = rp.join(format!(".trash/{}/kept", alpha.id));
+    fs::set_permissions(&kept, fs::Permissions::from_mode(0o500)).unwrap();
+    if fs::write(kept.join("probe"), "").is_ok() {
+        eprintln!("skipping: the folder can still be written to, as by root");
+        return;
+    }
+    let done = purge_the_letter(rp);
+    fs::set_permissions(&kept, fs::Permissions::from_mode(0o700)).unwrap();
+    assert!(matches!(done, Err(EmailDeleteError::Failed(_))), "{done:?}");
+    purge_the_letter(rp).unwrap();
+    recover(rp, &alpha);
+    no_letter_in(rp, &was.id);
+}
+
+/// A lock that can't be had leaves the activities and the Experience as they were, since
+/// once the thread is made again nothing says the letter was in it. No moment cites the
+/// letter, so a second try has only the thread to go by.
+#[test]
+fn an_email_delete_that_finds_the_journal_busy_changes_nothing_until_it_can_do_it_all() {
+    for busy in [".trash/trash.lock", "health/locks/facet-trust.lock"] {
+        let (root, was) = with_a_letter();
+        let rp = root.path();
+        let bravo = delete(rp, D, &MadeFromIt::new());
+        // The letter is one of two emails in the thread, which stays for the other.
+        let other = "123000_300";
+        let folder = format!("chronicle/{DAY}/import.email/{other}");
+        let heard = sense("a letter", "Ann").to_string();
+        write(
+            rp,
+            &format!("{folder}/talents/sense.json"),
+            heard.as_bytes(),
+        );
+        let day = day_file(rp);
+        let one = format!("[\"{LETTER}\"]");
+        let rows = fs::read_to_string(&day).unwrap();
+        assert!(rows.contains(&one), "{rows}");
+        let two = format!("[\"{LETTER}\",\"{other}\"]");
+        fs::write(&day, rows.replace(&one, &two)).unwrap();
+        let before = (fs::read(&day).unwrap(), experiences_on_disk(rp));
+
+        // A folder where the lock's file goes can't be locked, and nobody waits for it.
+        let lock = rp.join(busy);
+        let _ = fs::remove_file(&lock);
+        fs::create_dir_all(&lock).unwrap();
+        let done = purge_the_letter(rp);
+        assert!(
+            matches!(done, Err(EmailDeleteError::Busy(_))),
+            "{busy}: {done:?}"
+        );
+        let after = (fs::read(&day).unwrap(), experiences_on_disk(rp));
+        assert!(after == before, "{busy}");
+
+        fs::remove_dir(&lock).unwrap();
+        purge_the_letter(rp).unwrap();
+        assert!(
+            !fs::read_to_string(&day).unwrap().contains(LETTER),
+            "{busy}"
+        );
+        // Its title waits for the rewrite, which this marks.
+        let row = experience(rp, &was.id).unwrap();
+        assert_eq!(row.summary, "", "{busy}");
+        assert!(row.cut_revision.is_some(), "{busy}");
+        let moments: Vec<_> = row.moments.iter().map(|had| had.id.as_str()).collect();
+        assert_eq!(moments, ["m1"], "{busy}");
+        recover(rp, &bravo);
+        no_letter_in(rp, &was.id);
+    }
+}
+
+/// Whoever waits for the facets while a letter leaves its activity finds the Experience cut
+/// too. A sync that stopped between the two would have nothing left to cut it by.
+#[test]
+fn nobody_finds_a_letter_gone_from_its_activity_and_still_in_the_experience() {
+    let (root, was) = with_a_letter();
+    let rp = root.path();
+    let day = day_file(rp);
+    let before = fs::read(&day).unwrap();
+    let (ready, go) = std::sync::mpsc::channel();
+    std::thread::scope(|threads| {
+        let waits = threads.spawn(|| {
+            ready.send(()).unwrap();
+            let start = std::time::Instant::now();
+            while fs::read(&day).unwrap() == before {
+                assert!(start.elapsed().as_secs() < 60, "the letter is still there");
+            }
+            let _hold = solstone_core_facets::hold_facet_trust_lock(rp).unwrap();
+            experience(rp, &was.id).unwrap()
+        });
+        go.recv().unwrap();
+        purge_the_letter(rp).unwrap();
+        let found = waits.join().unwrap();
+        assert_eq!(found.summary, "", "{found:?}");
+        assert!(found.cut_revision.is_some(), "{found:?}");
+    });
+}
+
+/// Each day is done by itself, and one Experience can be over both.
+#[test]
+fn an_experience_over_two_days_loses_the_emails_of_both() {
+    let (root, was) = with_a_letter();
+    let rp = root.path();
+    let next = "20261111";
+    let mut note = activity("note", &[LETTER], "a postcard");
+    note["stream"] = json!("import.email");
+    let rows = format!("facets/work/activities/{next}.jsonl");
+    write(rp, &rows, format!("{note}\n").as_bytes());
+    let mut card = exp_ref("import.email", "note");
+    card.day = next.to_owned();
+    let path = format!("facets/work/experiences/{DAY}.jsonl");
+    let mut row = experience(rp, &was.id).unwrap();
+    row.activities.push(card.clone());
+    row.moments
+        .push(exp_moment("m4", "A postcard.", vec![card], &[]));
+    write(rp, &path, format!("{}\n", json!(row)).as_bytes());
+
+    let letters: Vec<_> = [DAY, next]
+        .map(|day| solstone_core_retention::receipt::Target {
+            day: day.to_owned(),
+            stream: "import.email".to_owned(),
+            dir: LETTER.to_owned(),
+        })
+        .into();
+    fs::remove_dir_all(rp.join(format!("chronicle/{DAY}/import.email/{LETTER}"))).unwrap();
+    MadeFromIt::new()
+        .purge_email_segments(rp, "op", &letters, &[], &[])
+        .unwrap();
+    let row = experience(rp, &was.id).unwrap();
+    let moments: Vec<_> = row.moments.iter().map(|had| had.id.as_str()).collect();
+    assert_eq!(moments, ["m1", "m2"]);
+    assert_eq!(row.summary, "");
+    // It was one delete, as of the second day.
+    assert_eq!(row.cuts_out.len(), 1, "{:?}", row.cuts_out);
+    assert_eq!(Some(row.cuts_out[0].revision), row.cut_revision);
+    assert_eq!(row.revision, was.revision + 2);
+}
+
+#[test]
+fn a_copy_that_cannot_be_read_does_not_keep_the_others_from_being_told() {
+    for unreadable in [0, 1] {
+        let (root, was) = with_a_letter();
+        let rp = root.path();
+        let made = MadeFromIt::new();
+        let items = [delete(rp, A, &made), delete(rp, D, &made)];
+        let kept = |at: usize| rp.join(format!(".trash/{}/kept/experiences.json", items[at].id));
+        fs::remove_file(kept(unreadable)).unwrap();
+        fs::create_dir(kept(unreadable)).unwrap();
+        purge_the_letter(rp).unwrap();
+        let other = 1 - unreadable;
+        recover(rp, &items[other]);
+        let row = experience(rp, &was.id).unwrap();
+        assert!(!format!("{row:?}").contains("letter"), "{row:?}");
+        // Asked for again, it finds nothing more to say.
+        purge_the_letter(rp).unwrap();
+    }
+}
+
+/// A note that can't be read can be of any email in it. What is being erased takes none.
+#[test]
+fn a_note_that_cannot_be_read_leaves_the_emails_out() {
+    let (root, was) = with_a_letter();
+    let rp = root.path();
+    let alpha = delete(rp, A, &MadeFromIt::new());
+    purge_the_letter(rp).unwrap();
+    change_kept(rp, &alpha, |copy| {
+        copy.insert("lost_since".to_owned(), json!("?"));
+    });
+    recover(rp, &alpha);
+    no_letter_in(rp, &was.id);
+
+    let (root, _) = with_a_letter();
+    let rp = root.path();
+    let mut alpha = delete(rp, A, &MadeFromIt::new());
+    alpha.state = solstone_core_trash::State::Erasing;
+    let record = format!(".trash/{}/item.json", alpha.id);
+    write(rp, &record, &serde_json::to_vec(&alpha).unwrap());
+    let kept = rp.join(format!(".trash/{}/kept/experiences.json", alpha.id));
+    let was = fs::read(&kept).unwrap();
+    purge_the_letter(rp).unwrap();
+    assert_eq!(fs::read(&kept).unwrap(), was);
+}
+
+/// No email was deleted, so all of it comes back, the email's part too.
+#[test]
+fn a_stretch_brings_back_an_experience_that_has_an_email_in_it() {
+    let (root, was) = with_a_letter();
+    let rp = root.path();
+    let gone = delete_stretch(rp);
+    assert_eq!(links(&experience(rp, &was.id).unwrap()), ["mail"]);
+    recover_stretch(rp, &gone);
+    let mut now = experience(rp, &was.id).unwrap();
+    assert!(now.cut_revision.is_none() && now.cuts_out.is_empty());
+    now.revision = was.revision;
+    now.composed_at.clone_from(&was.composed_at);
+    now.updated_at.clone_from(&was.updated_at);
+    assert_eq!(now, was);
+}
+
+/// A delete that stopped once it had cut the Experience, and ran again, is one delete.
+#[test]
+fn a_delete_that_ran_twice_is_undone_by_one_recover() {
+    let (root, seeded) = one_activity_over_both();
+    let rp = root.path();
+    let made = MadeFromIt::new();
+    let item = delete(rp, D, &made);
+    assert_eq!(experience(rp, &seeded.id).unwrap().cuts_out.len(), 1);
+    let taken = [solstone_core_retention::receipt::Target {
+        day: DAY.to_owned(),
+        stream: "laptop".to_owned(),
+        dir: D.to_owned(),
+    }];
+    MadeFromIt::new()
+        .recordings_changed(rp, &item, Change::Detached, &taken)
+        .unwrap();
+    assert_eq!(experience(rp, &seeded.id).unwrap().cuts_out.len(), 1);
+    recover(rp, &item);
+    let row = experience(rp, &seeded.id).unwrap();
+    assert!(row.cut_revision.is_none() && row.cuts_out.is_empty());
 }
 
 #[test]
@@ -4740,34 +5013,283 @@ fn a_hidden_activity_keeps_what_is_left_of_its_experience() {
     assert!(asked_to_compose(rp, &seeded.id));
 }
 
+/// Cut short the line of `id` in the day file, and return it as it was.
+fn cut_short(rp: &Path, id: &str) -> String {
+    let rows = fs::read_to_string(day_file(rp)).unwrap();
+    let starts = format!("\"id\":\"{id}\"");
+    let line = rows.lines().find(|line| line.contains(&starts)).unwrap();
+    fs::write(day_file(rp), rows.replace(line, &line[..20])).unwrap();
+    line.to_owned()
+}
+
+/// Put back the only line that was cut short.
+fn mend(rp: &Path, line: &str) {
+    let rows = fs::read_to_string(day_file(rp)).unwrap();
+    fs::write(day_file(rp), rows.replace(&line[..20], line)).unwrap();
+}
+
+/// Nothing shows that an activity whose line can't be read is gone, so its Experience
+/// stays. What it gave stays too, unless a recording of its stream was deleted.
 #[test]
 fn an_experience_stays_when_its_day_cannot_be_read() {
     for case in ["its own row", "not text", "folder"] {
         if case == "folder" && !cfg!(unix) {
             continue;
         }
+        for same_stream in [false, true] {
+            let root = separate_activities();
+            let rp = root.path();
+            write(rp, &format!("chronicle/{DAY}/phone/{D}/audio.flac"), b"x");
+            let seeded = seed_over_alpha(rp);
+            let folder = day_file(rp).parent().unwrap().to_path_buf();
+            match case {
+                "its own row" => {
+                    cut_short(rp, "alpha");
+                }
+                "not text" => fs::write(day_file(rp), b"\xff\xfe\n").unwrap(),
+                // A name that can't be followed fails for every account, root included.
+                _ => {
+                    fs::remove_dir_all(&folder).unwrap();
+                    #[cfg(unix)]
+                    std::os::unix::fs::symlink(&folder, &folder).unwrap();
+                }
+            }
+            let before = experiences_on_disk(rp);
+            let made = MadeFromIt::new();
+            if same_stream {
+                delete(rp, D, &made);
+                let row = experience(rp, &seeded.id).expect(case);
+                assert_eq!(links(&row), ["alpha"], "{case}");
+                assert_eq!((row.summary.as_str(), row.moments.len()), ("", 0), "{case}");
+            } else {
+                delete_in(rp, "phone", D, &made);
+                assert_eq!(experiences_on_disk(rp), before, "{case}");
+            }
+            assert_eq!(made.skipped(), [format!("{DAY}/work")], "{case}");
+        }
+    }
+}
+
+/// A line that can't be read costs a delete only itself: whatever the deleted recording
+/// gave goes, whether the line is its own activity's, another's, or the whole file.
+#[test]
+fn a_delete_on_a_damaged_day_takes_what_its_recording_gave() {
+    for case in ["another's line", "its own line", "not text"] {
+        for names_it in [true, false] {
+            let what = format!("{case}, a moment names it: {names_it}");
+            let root = separate_activities();
+            let rp = root.path();
+            let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+                // It came back under another number in what was said before.
+                let prior = row.journal_additions[0].prior.as_mut().unwrap();
+                let was = prior.moments.iter_mut().find(|m| m.id == "m2").unwrap();
+                was.id = "m2_1".to_owned();
+                if !names_it {
+                    let all = row.moments.iter_mut().chain(&mut prior.moments);
+                    all.for_each(|moment| moment.segment_refs.clear());
+                }
+            });
+            let whole = fs::read(day_file(rp)).unwrap();
+            let line = match case {
+                "another's line" => cut_short(rp, "charlie"),
+                "its own line" => cut_short(rp, "bravo"),
+                _ => {
+                    fs::write(day_file(rp), b"\xff\xfe\n").unwrap();
+                    String::new()
+                }
+            };
+            let before_the_delete = experience(rp, &seeded.id).unwrap();
+            let made = MadeFromIt::new();
+            let gone = delete(rp, D, &made);
+            assert_eq!(made.skipped(), [format!("{DAY}/work")], "{what}");
+
+            // The row keeps its title, places and people until it's written again.
+            let on_the_row = ["heron-before", "heron-person", "heron-place", "heron-title"];
+            assert_eq!(heron_words(rp), on_the_row, "{what}");
+            let row = experience(rp, &seeded.id).unwrap();
+            let left: &[&str] = if case == "not text" { &[] } else { &["m1"] };
+            assert_eq!(moment_ids(&row), left, "{what}: alpha can be read");
+            let linked: &[&str] = match case {
+                "another's line" => &["alpha"],
+                _ => &["alpha", "bravo"],
+            };
+            assert_eq!(links(&row), linked, "{what}");
+            assert!(asked_to_compose(rp, &seeded.id), "{what}");
+            let on_disk = fs::read(day_file(rp)).unwrap();
+            let talk = String::from_utf8_lossy(&on_disk).contains("heron talk");
+            assert!(!talk, "{what}");
+            // The composer was at work since before the delete.
+            let late = solstone_core_facets::apply_composed_experience(
+                rp,
+                &before_the_delete,
+                composed_from(&[("alpha", A), ("bravo", D)]),
+                &after_the_delete(),
+            );
+            assert_eq!(late.unwrap(), None, "{what}");
+
+            // Mended, bravo still says what it did. The composer isn't given it.
+            if case == "not text" {
+                fs::write(day_file(rp), whole).unwrap();
+            } else {
+                mend(rp, &line);
+            }
+            let given = solstone_core_facets::experience_composition_inputs(
+                rp,
+                &experience(rp, &seeded.id).unwrap(),
+            )
+            .unwrap();
+            let given = format!("{given:?}");
+            assert!(given.contains("alpha"), "{what}: {given}");
+            assert!(!given.contains("bravo"), "{what}: {given}");
+
+            recover(rp, &gone);
+            assert_as_it_was(rp, &seeded, &what);
+        }
+    }
+}
+
+/// The times of an Experience are worked out again without an activity that can't be
+/// read, so they don't say which recordings it was over.
+#[test]
+fn a_second_delete_reaches_an_activity_the_times_no_longer_hold() {
+    for first in ["a delete", "the owner"] {
         let root = separate_activities();
         let rp = root.path();
-        seed_over_alpha(rp);
-        let folder = day_file(rp).parent().unwrap().to_path_buf();
-        match case {
-            "its own row" => {
-                let rows = fs::read_to_string(day_file(rp)).unwrap();
-                let rest = rows.split_once('\n').unwrap().1;
-                fs::write(day_file(rp), format!("{{\"id\": \"alpha\", \n{rest}")).unwrap();
-            }
-            "not text" => fs::write(day_file(rp), b"\xff\xfe\n").unwrap(),
-            // A name that can't be followed fails for every account, root included.
-            _ => {
-                fs::remove_dir_all(&folder).unwrap();
-                #[cfg(unix)]
-                std::os::unix::fs::symlink(&folder, &folder).unwrap();
-            }
+        let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |row| {
+            row.moments.iter_mut().for_each(|m| m.segment_refs.clear());
+        });
+        cut_short(rp, "bravo");
+        if first == "a delete" {
+            delete(rp, C, &MadeFromIt::new());
+        } else {
+            let change = solstone_core_facets::ExperienceActivitiesMutation {
+                add: vec![],
+                remove: vec![exp_ref("laptop", "charlie")],
+                note: None,
+            };
+            solstone_core_facets::mutate_experience_activities(
+                rp,
+                "work",
+                DAY,
+                &seeded.id,
+                change,
+                "owner",
+                "2026-11-10T12:30:00Z",
+            )
+            .unwrap();
         }
-        let before = experiences_on_disk(rp);
         delete(rp, D, &MadeFromIt::new());
-        assert_eq!(experiences_on_disk(rp), before, "{case}");
+        let row = experience(rp, &seeded.id).unwrap();
+        assert_eq!(moment_ids(&row), ["m1"], "{first}");
+        assert_eq!(row.summary, "", "{first}");
     }
+}
+
+/// A damaged line elsewhere doesn't keep an Experience its only activity has left.
+#[test]
+fn an_experience_goes_with_its_only_activity_on_a_damaged_day() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over_alpha(rp);
+    cut_short(rp, "charlie");
+    let gone = delete(rp, A, &MadeFromIt::new());
+    assert!(experience(rp, &seeded.id).is_none());
+    recover(rp, &gone);
+    assert_as_it_was(rp, &seeded, "recovered");
+}
+
+/// Older links name no stream, so any recording that day can be theirs.
+#[test]
+fn a_link_that_names_no_stream_is_of_any_on_a_damaged_day() {
+    let root = separate_activities();
+    let rp = root.path();
+    let links = vec![exp_ref("laptop", "alpha"), exp_ref("", "bravo")];
+    let moments = vec![
+        exp_moment("m1", "Planning.", vec![exp_ref("laptop", "alpha")], &[]),
+        exp_moment("m2", "heron-moment", vec![exp_ref("", "bravo")], &[]),
+    ];
+    let seeded = seed_experience(rp, links, "heron-summary", moments, &[], |_| {});
+    cut_short(rp, "bravo");
+    delete(rp, D, &MadeFromIt::new());
+    let row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(moment_ids(&row), ["m1"]);
+    assert_eq!(heron_words(rp), Vec::<String>::new());
+}
+
+/// Two recordings of an activity that can't be read. The copy kept with one says it may
+/// have been over the other, so they come back as they do on a day that can be read: all
+/// of it when the last one deleted comes back first. The other way round, neither copy
+/// has the moments of both, on any day, until the journal writes them again.
+#[test]
+fn two_recordings_of_a_damaged_activity_come_back_as_on_any_day() {
+    let left_after = |damaged: bool, first_back: usize| {
+        let root = separate_activities();
+        let rp = root.path();
+        let rows = fs::read_to_string(day_file(rp)).unwrap();
+        let both = format!("\"segments\":[\"{B}\",\"{D}\"]");
+        let rows = rows.replace(&format!("\"segments\":[\"{D}\"]"), &both);
+        assert!(rows.contains(&both));
+        fs::write(day_file(rp), rows).unwrap();
+        let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+            row.moments.iter_mut().for_each(|m| m.segment_refs.clear());
+        });
+        if damaged {
+            cut_short(rp, "bravo");
+        }
+        let made = MadeFromIt::new();
+        let gone = [B, D].map(|key| delete(rp, key, &made));
+        recover(rp, &gone[first_back]);
+        let row = experience(rp, &seeded.id).unwrap();
+        assert_eq!(moment_ids(&row), ["m1"], "{damaged} {first_back}");
+        for words in ["heron-moment", "heron-shared", "heron-summary"] {
+            assert!(!heron_words(rp).contains(&words.to_owned()), "{words}");
+        }
+        recover(rp, &gone[1 - first_back]);
+        let row = experience(rp, &seeded.id).unwrap();
+        let ids: Vec<String> = moment_ids(&row).into_iter().map(str::to_owned).collect();
+        (ids, row.title, row.summary)
+    };
+    for (first_back, moments) in [(0, &["m1"][..]), (1, &["m1", "m2", "m3"])] {
+        let after = left_after(true, first_back);
+        assert_eq!(after, left_after(false, first_back), "{first_back}");
+        assert_eq!(after.0, moments, "{first_back}");
+    }
+}
+
+/// The copy kept with one recording was made while the other was still there.
+#[test]
+fn what_an_erased_recording_gave_does_not_come_back_with_another() {
+    for damaged in ["bravo", "alpha"] {
+        let root = separate_activities();
+        let rp = root.path();
+        let seeded = seed_over(rp, &["alpha", "bravo", "charlie"], |row| {
+            row.moments.iter_mut().for_each(|m| m.segment_refs.clear());
+        });
+        cut_short(rp, damaged);
+        let kept = delete(rp, C, &MadeFromIt::new());
+        let erased = delete(rp, D, &MadeFromIt::new());
+        erase(rp, &erased);
+        recover(rp, &kept);
+        let row = experience(rp, &seeded.id).unwrap();
+        assert!(links(&row).contains(&"charlie"), "{damaged}");
+        assert_eq!(heron_words(rp), Vec::<String>::new(), "{damaged}");
+    }
+}
+
+#[test]
+fn what_the_owner_wrote_stays_on_a_damaged_day() {
+    let root = separate_activities();
+    let rp = root.path();
+    let seeded = seed_over(rp, &["alpha", "bravo"], |row| {
+        row.owner_holds.title = true;
+        row.owner_holds.summary = true;
+        row.owner_holds.moment_ids.insert("m2".to_owned());
+    });
+    cut_short(rp, "bravo");
+    delete(rp, D, &MadeFromIt::new());
+    let row = experience(rp, &seeded.id).unwrap();
+    assert_eq!(moment_ids(&row), ["m1", "m2"]);
+    assert_eq!((&row.title, &row.summary), (&seeded.title, &seeded.summary));
 }
 
 #[test]
@@ -4784,7 +5306,7 @@ fn a_day_a_delete_could_not_read_is_reported_and_its_times_stay() {
         made.skipped()
     );
     let row = experience(rp, &seeded.id).unwrap();
-    assert_eq!(moment_ids(&row), ["m2"]);
+    assert_eq!(moment_ids(&row), Vec::<&str>::new());
     assert_eq!(row.started_at, seeded.started_at);
     assert_eq!(row.ended_at, seeded.ended_at);
 }

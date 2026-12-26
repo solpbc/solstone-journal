@@ -4696,6 +4696,7 @@ mod facet_merge_tests {
             &[("20260304".into(), "watch".into(), "090000_300".into())],
             &[],
             &[],
+            "deleted",
             "2026-03-04T23:00:00Z",
         )
         .expect("cascade");

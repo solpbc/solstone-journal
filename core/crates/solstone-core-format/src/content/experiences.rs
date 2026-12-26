@@ -239,6 +239,15 @@ impl OwnerEditRevisions {
     }
 }
 
+/// A delete that took a recording's part out of an Experience.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExperienceCut {
+    /// The trash item the recording went with, or the act that deleted it for good.
+    pub by: String,
+    /// The Experience's revision once it was out.
+    pub revision: u64,
+}
+
 /// Stored facet-scoped Experience record (`facets/<facet>/experiences/<YYYYMMDD>.jsonl`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExperienceRecord {
@@ -291,6 +300,14 @@ pub struct ExperienceRecord {
     /// RFC-3339 UTC timestamp when composition last populated derived fields.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub composed_at: Option<String>,
+    /// Revision at which a delete last took a recording's part out. The title, places
+    /// and people can still tell of it, so this stays until they are written again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cut_revision: Option<u64>,
+    /// The deletes that took a recording's part out and haven't been undone, written again
+    /// since or not.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cuts_out: Vec<ExperienceCut>,
     /// RFC-3339 UTC timestamp when the Experience record was first created.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub created_at: Option<String>,

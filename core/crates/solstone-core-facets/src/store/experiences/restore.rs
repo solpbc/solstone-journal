@@ -9,7 +9,7 @@ use std::path::Path;
 
 use serde_json::{Map, Value, json};
 use solstone_core_format::content::experiences::{
-    ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot,
+    ActivityRef, ExperienceCut, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot,
 };
 
 use super::merge::{ReturningActivities, merged, same_addition};
@@ -202,6 +202,37 @@ pub(super) fn cut_since_composed(row: &ExperienceRecord) -> bool {
             || !row.moments.is_empty())
 }
 
+/// Take out of `row` what a delete left in it for the next compose to put right, and
+/// which can tell what was deleted: the title, the places and the people, unless they
+/// are the owner's. `stored` is the row it is made from, which says so. Whether there was any.
+pub fn drop_unwritten_words(row: &mut ExperienceRecord, stored: &ExperienceRecord) -> bool {
+    if stored.cut_revision.is_none() {
+        return false;
+    }
+    let mut had = !row.entity_refs.is_empty();
+    row.entity_refs.clear();
+    if !stored.owner_holds.title {
+        had |= !row.title.is_empty();
+        row.title.clear();
+    }
+    if !owner_set_places(stored) {
+        had |= !row.locations.is_empty();
+        row.locations.clear();
+    }
+    had
+}
+
+/// What `row` says before the journal adds to it, for a share that waits on what's
+/// added. A title a delete left is not among it, as it can tell what was deleted. Of the
+/// places and people, such a share has only those the row still has.
+pub(super) fn words_before(row: &ExperienceRecord) -> ExperienceWordsSnapshot {
+    let mut words = ExperienceWordsSnapshot::from_record(row);
+    if row.cut_revision.is_some() && !row.owner_holds.title {
+        words.title.clear();
+    }
+    words
+}
+
 /// Whether the owner, not a compose, was the last to write `field`.
 pub(super) fn owner_wrote_last(edits: &[Value], field: &str) -> bool {
     edits
@@ -232,6 +263,8 @@ pub type ExperienceTriple = (String, String, String);
 fn renumber(back: &mut ExperienceRecord, kept: &ExperienceRecord, shown: &ExperienceRecord) {
     let mut same = back.clone();
     same.composed_at.clone_from(&shown.composed_at);
+    same.cut_revision = shown.cut_revision;
+    same.cuts_out.clone_from(&shown.cuts_out);
     same.updated_at.clone_from(&shown.updated_at);
     same.revision = shown.revision;
     if same == *shown {
@@ -242,7 +275,39 @@ fn renumber(back: &mut ExperienceRecord, kept: &ExperienceRecord, shown: &Experi
     }
 }
 
-/// Put back the Experiences a recovered item kept. What the owner changed in one
+/// Whether `cut` was made after `kept` was kept.
+fn deleted_since(kept: &ExperienceRecord, cut: &ExperienceCut) -> bool {
+    !kept.cuts_out.iter().any(|had| had.by == cut.by)
+}
+
+/// Note in `back` the deletes that aren't undone, now that `item`'s is, and the last of
+/// them that its title, places and people can tell of. Those are the live row's, or were
+/// written before `kept` was.
+fn note_cuts(
+    back: &mut ExperienceRecord,
+    kept: &ExperienceRecord,
+    live: Option<&ExperienceRecord>,
+    item: &str,
+) {
+    let mut out = live.unwrap_or(kept).cuts_out.clone();
+    out.retain(|cut| cut.by != item);
+    let written_since = live.is_some_and(|live| {
+        live.cut_revision.is_none()
+            && back.title == live.title
+            && back.locations == live.locations
+            && back.entity_refs == live.entity_refs
+    });
+    // A copy whose words were whole can tell only of what was deleted after it.
+    let can_tell = |cut: &&ExperienceCut| kept.cut_revision.is_some() || deleted_since(kept, cut);
+    back.cut_revision = out
+        .iter()
+        .filter(|cut| !written_since && can_tell(cut))
+        .map(|cut| cut.revision)
+        .max();
+    back.cuts_out = out;
+}
+
+/// Put back the Experiences the recovered `item` kept. What the owner changed in one
 /// meanwhile stays, what another recovered recording gave it stays, and what
 /// recordings that are gone gave it stays out. `returning` names the activities
 /// over the recordings that are back. What that puts into an Experience that is
@@ -251,6 +316,7 @@ pub fn restore_experiences_snapshot(
     root: &Path,
     snapshots: &[(ExperienceRecord, ExperienceLosses)],
     returning: &ReturningActivities,
+    item: &str,
     now_iso: &str,
 ) -> Result<(Vec<ExperienceTriple>, Vec<String>), ExperienceStoreError> {
     let mut by_day: BTreeMap<(String, String), Vec<&(ExperienceRecord, ExperienceLosses)>> =
@@ -281,10 +347,15 @@ pub fn restore_experiences_snapshot(
                     Some(live) => merged(root, snap, copy, live, losses, returning),
                     None => copy.clone(),
                 };
+                note_cuts(&mut back, snap, live.as_deref(), item);
                 drop_old_values(&mut back, snap, losses);
                 renumber(&mut back, snap, live.as_deref().unwrap_or(snap));
                 let reviewed = shared.get(&snap.id);
-                let as_kept = says(&back) == says(snap)
+                // Nothing may say that what was deleted since is gone, and then the copy
+                // still has its words.
+                let since = back.cuts_out.iter().any(|cut| deleted_since(snap, cut));
+                let as_kept = !since
+                    && says(&back) == says(snap)
                     && reviewed.is_none_or(|reviewed| *reviewed <= snap.revision);
                 if as_kept {
                     // All of it is as it was, so nothing written since is in it.
@@ -294,7 +365,7 @@ pub fn restore_experiences_snapshot(
                     });
                 } else if let Some(reviewed) = reviewed {
                     let prior = match &live {
-                        Some(live) => Some(says(live)),
+                        Some(live) => Some(words_before(live)),
                         // Kept before the owner last looked, and every row since is
                         // gone, so nothing tells what they saw.
                         None if snap.revision < *reviewed => {

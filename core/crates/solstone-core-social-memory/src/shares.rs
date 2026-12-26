@@ -153,9 +153,28 @@ impl Share {
         h.is_none_or(|h| !self.reviewed().holds_the_next(h))
     }
 
+    /// Whether it goes only once the journal has written what the owner set off, so the
+    /// other person gets it whole. What was deleted doesn't stay there meanwhile.
+    fn waits_to_go(&self, root: &Path, h: Option<&HydratedExperience>) -> Result<bool, Error> {
+        let wait_for = |ask: &OwnerAsk| owner_started(ask) && !ask.from_trash();
+        Ok(!is_cut(h) && self.takes_the_next(h) && composing(root, &self.address, wait_for)?)
+    }
+
+    /// Whether "updating" is what to say of it while the journal is writing. What a delete
+    /// takes out doesn't wait for that, so when it didn't get through, that is said.
+    fn says_updating(&self, h: Option<&HydratedExperience>) -> bool {
+        let unsent = matches!(self.state.as_str(), "waiting" | "signin");
+        !self.remove && self.takes_the_next(h) && !(unsent && is_cut(h))
+    }
+
     pub fn is_live_sent(&self) -> bool {
         !self.remove && self.digest.is_some()
     }
+}
+
+/// Whether something it was made from was deleted since it was last written.
+fn is_cut(h: Option<&HydratedExperience>) -> bool {
+    h.is_some_and(|h| h.experience.cut_revision.is_some())
 }
 
 pub fn list(root: &Path) -> Result<Vec<Share>, Error> {
@@ -196,7 +215,7 @@ pub fn views(root: &Path, address: &Address) -> Result<Vec<Value>, Error> {
             let mut row = s.view_with(root, hydrated.as_ref());
             if !signed {
                 row["state"] = "signin".into();
-            } else if composing && !s.remove && s.takes_the_next(hydrated.as_ref()) {
+            } else if composing && s.says_updating(hydrated.as_ref()) {
                 row["state"] = "updating".into();
             }
             row
@@ -501,6 +520,20 @@ fn compose(
 }
 
 fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
+    push_with(root, link, s, |s, h, hide| {
+        links::network(root, |_, session| {
+            push_with_session(root, session, link, s, h, hide)
+        })
+    })
+}
+
+/// [`push`], with how it is sent left open.
+fn push_with(
+    root: &Path,
+    link: &Link,
+    s: &mut Share,
+    send: impl FnOnce(&mut Share, Option<&HydratedExperience>, bool) -> Result<(), Error>,
+) -> Result<(), Error> {
     let h = hydrate(root, &s.address)?;
     s.remember(root, h.as_ref());
     let hide = s.remove
@@ -521,17 +554,11 @@ fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
     if hide && !s.remove && s.digest.is_none() && s.state == "up_to_date" {
         return Ok(());
     }
-    // A share that will take what is being written waits for it, so the other
-    // person gets it whole. What was deleted doesn't stay there meanwhile.
-    let wait_for = |ask: &OwnerAsk| owner_started(ask) && !ask.from_trash();
-    if !hide && s.takes_the_next(h.as_ref()) && composing(root, &s.address, wait_for)? {
+    if !hide && s.waits_to_go(root, h.as_ref())? {
         s.state = "updating".into();
         return Ok(());
     }
-    let result = links::network(root, |_, session| {
-        push_with_session(root, session, link, s, h.as_ref(), hide)
-    });
-    s.state = match result {
+    s.state = match send(s, h.as_ref(), hide) {
         Ok(()) => "up_to_date",
         Err(Error(401, _)) => "signin",
         Err(Error(502, _)) => "waiting",
@@ -736,6 +763,17 @@ pub fn sync(root: &Path) -> Result<(), Error> {
                     first_error.get_or_insert(err);
                 }
             }
+        } else if links
+            .iter()
+            .any(|l| l.id == all[i].link_id && l.access_lost)
+            && !all[i].remove
+            && all[i].digest.is_some()
+            && all[i].state != "waiting"
+            && is_cut(hydrate(root, &all[i].address).ok().flatten().as_ref())
+        {
+            // What was deleted can't be taken out of a copy it can't reach.
+            all[i].state = "waiting".into();
+            save(root, &all)?;
         }
     }
     first_error.map_or(Ok(()), Err)
@@ -975,19 +1013,12 @@ mod tests {
         let mut all = list(root).unwrap();
         for share in &mut all {
             let link = all_links.iter().find(|l| l.id == share.link_id).unwrap();
-            let h = hydrate(root, &share.address).unwrap();
-            share.remember(root, h.as_ref());
-            let hide = share.remove
-                || h.as_ref().is_none_or(|h| {
-                    h.experience.hidden
-                        || !h
-                            .hydrated
-                            .activities
-                            .iter()
-                            .any(|a| !a.hidden && !a.missing)
-                });
-            push_with_session(root, session, link, share, h.as_ref(), hide).unwrap();
-            share.state = "up_to_date".into();
+            push_with(root, link, share, |s, h, hide| {
+                push_with_session(root, session, link, s, h, hide)
+            })
+            .unwrap();
+            let state = share.state.as_str();
+            assert!(matches!(state, "up_to_date" | "updating"), "{state}");
         }
         save(root, &all).unwrap();
     }

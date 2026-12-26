@@ -14,6 +14,7 @@ use solstone_core_journal_io::{
 };
 
 use crate::SegmentError;
+use crate::calendar::EMAIL_SYNC_STREAM;
 
 const TOMBSTONE_NAME: &str = "tombstone.json";
 pub(crate) use solstone_core_format::segment::STAGED_REMOVAL_PREFIX as STAGED_PREFIX;
@@ -1847,6 +1848,29 @@ impl<'a> GoneSegments<'a> {
         &mut self,
         record: &serde_json::Map<String, serde_json::Value>,
     ) -> bool {
+        self.names(record, |journal, day, stream, key| {
+            !segment_live(journal, day, stream, key)
+        })
+    }
+
+    /// [`Self::record_names_gone_segment`], only for what was surely removed: one that
+    /// just isn't there doesn't count. Except a synced email's, which leaves no marker,
+    /// so that undoing it in the mailbox brings it back.
+    pub fn record_names_removed_segment(
+        &mut self,
+        record: &serde_json::Map<String, serde_json::Value>,
+    ) -> bool {
+        self.names(record, |journal, day, stream, key| {
+            (stream == EMAIL_SYNC_STREAM || segment_removed(journal, day, stream, key))
+                && !segment_live(journal, day, stream, key)
+        })
+    }
+
+    fn names(
+        &mut self,
+        record: &serde_json::Map<String, serde_json::Value>,
+        gone: impl Fn(&Path, &str, &str, &str) -> bool,
+    ) -> bool {
         use serde_json::Value;
 
         if solstone_core_format::content::is_body_record(record)
@@ -1861,7 +1885,7 @@ impl<'a> GoneSegments<'a> {
                 .into_iter()
                 .flatten()
                 .filter_map(Value::as_str)
-                .any(|key| !segment_live(self.journal, self.day, stream, key));
+                .any(|key| gone(self.journal, self.day, stream, key));
         }
         let Some(segments) = record.get("segments").and_then(Value::as_array) else {
             return false;

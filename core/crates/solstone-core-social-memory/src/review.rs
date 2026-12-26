@@ -15,6 +15,10 @@
 //! heading, on a share an older journal saved with something left out, waits whoever
 //! wrote it, since that journal could move a title between activities.
 //!
+//! After a recording is deleted, the experience keeps its title, places and people until
+//! the journal writes it again. They can tell what was deleted, so they come out of every
+//! share until then, or until the owner looks, except what the owner wrote.
+//!
 //! An activity that was hidden or not found when the owner last looked wasn't on the
 //! share sheet. Once it can be read, it waits on every share, and so does what the
 //! journal writes from then on.
@@ -26,7 +30,7 @@ use serde_json::{Value, json};
 use solstone_core_facets::{
     ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot, HydratedActivity,
     HydratedExperience, JournalAddition, ShareDetailPolicy, compute_activities_span,
-    hydrate_experience, load_activity_records, moment_taken_out,
+    drop_unwritten_words, hydrate_experience, load_activity_records, moment_taken_out,
 };
 
 use crate::experience::{ApprovedWords, Mask, has_activity};
@@ -286,6 +290,11 @@ impl Reviewed<'_> {
         // Worked out again since one came back, the experience's times can be those of
         // that one, whatever has become of it.
         let retimed = self.came_back_after(h).is_some_and(|at| exp.revision > at);
+        // What a delete left for the next rewrite to put right can tell what was deleted.
+        // Unless they looked at it since, it comes out of the copy now: the rewrite may
+        // take long, or never come.
+        let cut = exp.cut_revision.is_some_and(|at| at > self.revision);
+        let stale = cut && drop_unwritten_words(&mut exp.clone(), exp);
         let whole = || {
             let mut whole = Box::new(h.clone());
             if retimed {
@@ -295,6 +304,7 @@ impl Reviewed<'_> {
         };
         if waiting.is_empty()
             && !unseen
+            && !stale
             && new_media.is_empty()
             && !new_activity
             && new_headings.is_empty()
@@ -319,6 +329,9 @@ impl Reviewed<'_> {
             });
             drop_words(&mut rec);
         }
+        if cut {
+            drop_unwritten_words(&mut rec, exp);
+        }
         for moment in &mut rec.moments {
             moment.media_refs.retain(|media| !new_media.contains(media));
         }
@@ -338,7 +351,14 @@ impl Reviewed<'_> {
             }
         }
         match self.pending(h, &ready, unseen, &new_headings) {
-            Some(pending) => (Box::new(ready), Some(pending)),
+            Some(mut pending) => {
+                // The journal didn't add its title, places and people: they were there, and
+                // wait since something it was made from was deleted.
+                if stale {
+                    pending["after_delete"] = json!(true);
+                }
+                (Box::new(ready), Some(pending))
+            }
             None => (whole(), None),
         }
     }

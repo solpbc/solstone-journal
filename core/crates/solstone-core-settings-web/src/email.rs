@@ -2113,7 +2113,8 @@ fn map_email_error(err: &EmailError) -> Response {
         EmailError::Unreachable(_)
         | EmailError::Protocol(_)
         | EmailError::MessageTooLarge
-        | EmailError::MessageIncomplete => StatusCode::SERVICE_UNAVAILABLE,
+        | EmailError::MessageIncomplete
+        | EmailError::JournalBusy(_) => StatusCode::SERVICE_UNAVAILABLE,
         EmailError::Cancelled => StatusCode::OK,
         EmailError::ReadOnlyGuard(_) | EmailError::Sqlite(_) | EmailError::Storage(_) => {
             StatusCode::INTERNAL_SERVER_ERROR

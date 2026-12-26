@@ -4,6 +4,7 @@
 //! Durable single-lock JSONL storage and owner-hold mutations for facet-scoped
 //! Experiences under `facets/<facet>/experiences/<YYYYMMDD>.jsonl`.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -11,7 +12,7 @@ use jiff::Span;
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_format::content::experiences::{
-    ActivityRef, ExperienceMoment, ExperienceRecord, ExperienceWordsSnapshot, JournalAddition,
+    ActivityRef, ExperienceCut, ExperienceMoment, ExperienceRecord, JournalAddition,
     MembershipSource, OwnerEditRevisions, OwnerHolds,
 };
 use solstone_core_format::segment::is_date_key;
@@ -20,7 +21,7 @@ use solstone_core_journal_io::{
     AtomicWriteOptions, LockError, LockOptions, PathError, ReadError, atomic_replace,
     contained_path, hold_lock, read_text,
 };
-use solstone_core_segment::effective_activity_stream;
+use solstone_core_segment::{GoneSegments, effective_activity_stream};
 
 use super::activity_records::{EDIT_BEFORE, EDIT_SET, load_activity_records};
 use super::declaration::{
@@ -36,7 +37,7 @@ mod restore;
 
 pub use merge::ReturningActivities;
 pub use moments::moment_taken_out;
-pub use restore::{ExperienceLosses, restore_experiences_snapshot};
+pub use restore::{ExperienceLosses, drop_unwritten_words, restore_experiences_snapshot};
 
 /// Errors returned by Experience store reads and mutations.
 #[derive(Debug)]
@@ -790,7 +791,9 @@ fn activities_span(
             let row_stream = effective_activity_stream(root, &act.day, row).unwrap_or("");
             row_id == act.id && (act.stream.is_empty() || row_stream == act.stream)
         });
+        // One a delete passed over still has the times of what was deleted.
         if let Some(row) = found
+            && !GoneSegments::new(root, &act.day).record_names_removed_segment(row)
             && let Some((start_s, end_s)) = activity_row_bounds_secs(row)
         {
             let start_pair = (act.day.clone(), start_s);
@@ -901,6 +904,8 @@ pub fn create_owner_experience(
                 moments: Vec::new(),
                 category: None,
                 composed_at: None,
+                cut_revision: None,
+                cuts_out: Vec::new(),
                 created_at: Some(now_iso.to_owned()),
                 updated_at: Some(now_iso.to_owned()),
                 revision,
@@ -1160,7 +1165,7 @@ pub fn upsert_detected_experience_outcome(
                     .as_ref()
                     .is_some_and(|shared| detection_may_replace(&rows[primary_idx], shared));
                 let existing = &mut rows[primary_idx];
-                let prior = ExperienceWordsSnapshot::from_record(existing);
+                let prior = restore::words_before(existing);
                 let mut added_activities = Vec::new();
                 // Whether any candidate activity was left out rather than found in the row.
                 let mut skipped_any = false;
@@ -1314,6 +1319,8 @@ pub fn upsert_detected_experience_outcome(
                 moments: Vec::new(),
                 category: category.map(str::to_owned),
                 composed_at: None,
+                cut_revision: None,
+                cuts_out: Vec::new(),
                 created_at: Some(now_iso.to_owned()),
                 updated_at: Some(now_iso.to_owned()),
                 revision,
@@ -1531,7 +1538,7 @@ pub fn apply_composed_experience(
         if existing != loaded {
             return Ok((rows, false, None));
         }
-        let mut prior = ExperienceWordsSnapshot::from_record(existing);
+        let mut prior = restore::words_before(existing);
         // A delete left words here that this compose is to put right.
         let cut = restore::cut_since_composed(existing);
         let written_before = cut || existing.composed_at.is_some();
@@ -1553,6 +1560,9 @@ pub fn apply_composed_experience(
         if !existing.owner_holds.title && !composed.title.trim().is_empty() {
             existing.title = composed.title.trim().to_owned();
             fields.push("title");
+        } else if !existing.owner_holds.title && existing.cut_revision.is_some() {
+            // Nothing else would write over what a deleted recording may have given.
+            existing.title.clear();
         }
         if !existing.owner_holds.summary && !composed.summary.trim().is_empty() {
             existing.summary = composed.summary.trim().to_owned();
@@ -1600,6 +1610,7 @@ pub fn apply_composed_experience(
         let wrote = moments::addition(prior, existing, now_iso, owner_started);
         existing.journal_additions.extend(wrote);
         existing.composed_at = Some(now_iso.to_owned());
+        existing.cut_revision = None;
         existing.updated_at = Some(now_iso.to_owned());
         existing.edits.push(json!({
             "timestamp": now_iso,
@@ -1978,6 +1989,7 @@ pub fn cascade_experiences_for_removed_segments(
     removed_segments: &[(String, String, String)],
     removed_activities: &[(String, String, String, String)],
     touched_activities: &[(String, String, String)],
+    by: &str,
     now_iso: &str,
 ) -> Result<ExperienceCascadeResult, ExperienceStoreError> {
     let mut result = ExperienceCascadeResult::default();
@@ -1986,20 +1998,7 @@ pub fn cascade_experiences_for_removed_segments(
         return Ok(result);
     }
 
-    let mut seg_keys: BTreeSet<String> = removed_segments
-        .iter()
-        .map(|(day, stream, seg)| format!("{day}/{stream}/{seg}"))
-        .collect();
-    // The composer writes `{day}/audio/{seg}` for an activity that names no
-    // stream. It stands for the removed segment unless a live `audio` stream
-    // segment holds the same key that day.
-    for (day, stream, seg) in removed_segments {
-        if stream != STREAMLESS_REF_STREAM
-            && !solstone_core_segment::segment_live(root, day, STREAMLESS_REF_STREAM, seg)
-        {
-            seg_keys.insert(format!("{day}/{STREAMLESS_REF_STREAM}/{seg}"));
-        }
-    }
+    let seg_keys = cited_as(root, removed_segments);
     let touched: BTreeSet<(String, String, String)> = touched_activities.iter().cloned().collect();
     let seg_days: BTreeSet<String> = removed_segments
         .iter()
@@ -2028,7 +2027,9 @@ pub fn cascade_experiences_for_removed_segments(
                 continue;
             }
             // Check quickly whether any row touches the removed segments/activities.
+            let unread = UnreadDays::new(root, removed_segments);
             let touches = current.iter().any(|exp| {
+                let touched = unread.touched_by(exp, &touched);
                 experience_touches_removed(root, exp, &seg_keys, &removed_act_set, &touched)
             });
             if !touches {
@@ -2048,8 +2049,12 @@ pub fn cascade_experiences_for_removed_segments(
                     let mut recomposes = Vec::new();
                     let mut retired = Vec::new();
                     let mut any_changed = false;
+                    let unread = UnreadDays::new(root, removed_segments);
 
                     for mut exp in rows {
+                        // What the delete says it was over, it had read.
+                        let had_row = &touched;
+                        let touched = unread.touched_by(&exp, had_row);
                         if !experience_touches_removed(
                             root,
                             &exp,
@@ -2067,7 +2072,9 @@ pub fn cascade_experiences_for_removed_segments(
                         // Prune activities that were explicitly removed or are no longer on disk.
                         let still_backed = cut_recordings(&mut exp, &seg_keys, &touched, |act| {
                             !removed_act_set.contains(&owned_key(&pfacet, act))
-                                && activity_still_live(root, &pfacet, act)
+                                && activity_on_disk(root, &pfacet, act, false).unwrap_or_else(
+                                    || !had_row.contains(&touched_key(&pfacet, act)),
+                                )
                         });
                         // With only rows the composer can't read left, nothing would ever
                         // write over the title the removed recording gave.
@@ -2089,6 +2096,16 @@ pub fn cascade_experiences_for_removed_segments(
                         respan_priors(root, &mut exp);
                         exp.revision = exp.revision.saturating_add(1);
                         exp.composed_at = None;
+                        exp.cut_revision = Some(exp.revision);
+                        // One that stopped and ran again, or cut here on two days, is still the
+                        // one delete, as of the last time.
+                        match exp.cuts_out.iter_mut().find(|cut| cut.by == by) {
+                            Some(cut) => cut.revision = exp.revision,
+                            None => exp.cuts_out.push(ExperienceCut {
+                                by: by.to_owned(),
+                                revision: exp.revision,
+                            }),
+                        }
                         exp.updated_at = Some(now_iso.to_owned());
                         recomposes.push((pfacet, exp.anchor_day.clone(), exp.id.clone()));
                         next.push(exp);
@@ -2107,6 +2124,63 @@ pub fn cascade_experiences_for_removed_segments(
         }
     }
     Ok(result)
+}
+
+/// How moments cite these segments, as `(day, stream, key)`. The composer writes
+/// `{day}/audio/{key}` for an activity that names no stream. It stands for the segment
+/// unless a live `audio` stream segment holds the same key that day.
+fn cited_as(root: &Path, segments: &[(String, String, String)]) -> BTreeSet<String> {
+    let mut names = BTreeSet::new();
+    for (day, stream, seg) in segments {
+        names.insert(format!("{day}/{stream}/{seg}"));
+        if stream != STREAMLESS_REF_STREAM
+            && !solstone_core_segment::segment_live(root, day, STREAMLESS_REF_STREAM, seg)
+        {
+            names.insert(format!("{day}/{STREAMLESS_REF_STREAM}/{seg}"));
+        }
+    }
+    names
+}
+
+/// What a delete for good takes of each Experience the trash keeps a copy of, given as
+/// [`cascade_experiences_for_removed_segments`] is given it. `None` for one it isn't in.
+pub fn taken_from_kept_experiences(
+    root: &Path,
+    kept: &[ExperienceRecord],
+    removed_segments: &[(String, String, String)],
+    removed_activities: &[(String, String, String, String)],
+    touched_activities: &[(String, String, String)],
+) -> Vec<Option<ExperienceLosses>> {
+    let names = cited_as(root, removed_segments);
+    let removed: BTreeSet<_> = removed_activities.iter().cloned().collect();
+    let touched: BTreeSet<_> = touched_activities.iter().cloned().collect();
+    let unread = UnreadDays::new(root, removed_segments);
+    let taken = |exp: &ExperienceRecord| {
+        let facet = &exp.primary_facet;
+        let touched = unread.touched_by(exp, &touched);
+        let (activities_gone, rest): (BTreeSet<_>, BTreeSet<_>) = exp
+            .activities
+            .iter()
+            .cloned()
+            .partition(|act| removed.contains(&owned_key(facet, act)));
+        let activities_narrowed: BTreeSet<_> = rest
+            .into_iter()
+            .filter(|act| touched.contains(&touched_key(facet, act)))
+            .collect();
+        let cited = exp.moments.iter().any(|moment| {
+            let mut refs = moment.segment_refs.iter().chain(&moment.media_refs);
+            refs.any(|name| names.contains(name))
+        });
+        let in_it = cited || !activities_gone.is_empty() || !activities_narrowed.is_empty();
+        in_it.then(|| ExperienceLosses {
+            refs: names.clone(),
+            activities_gone,
+            activities_narrowed,
+            had_a_part: true,
+            ..Default::default()
+        })
+    };
+    kept.iter().map(taken).collect()
 }
 
 /// Take what `seg_keys` and the activities `keep` refuses gave an Experience out
@@ -2226,6 +2300,68 @@ pub fn scrub_experience_edit_befores(
     Ok(changed_files)
 }
 
+/// Which activities a delete couldn't read, and that may be over what it removed.
+struct UnreadDays<'a> {
+    root: &'a Path,
+    removed: Vec<&'a (String, String, String)>,
+    /// Whether each facet's day can be read whole, as it can but for a damaged one.
+    whole: RefCell<BTreeMap<(String, String), bool>>,
+}
+
+impl<'a> UnreadDays<'a> {
+    fn new(root: &'a Path, removed: &'a [(String, String, String)]) -> Self {
+        use solstone_core_journal_io::paths::DEFAULT_STREAM;
+        let makes_activities = |stream: &str| {
+            stream == DEFAULT_STREAM
+                || solstone_core_segment::is_activity_producing_named_stream(root, stream)
+        };
+        let removed = removed
+            .iter()
+            .filter(|(_, stream, _)| makes_activities(stream));
+        Self {
+            root,
+            removed: removed.collect(),
+            whole: RefCell::default(),
+        }
+    }
+
+    fn is_whole(&self, facet: &str, day: &str) -> bool {
+        let mut whole = self.whole.borrow_mut();
+        *whole
+            .entry((facet.to_owned(), day.to_owned()))
+            .or_insert_with(|| {
+                super::activity_records::activity_rows_on_disk(self.root, facet, day, false).whole
+            })
+    }
+
+    /// `touched`, and the activities of `exp` that can't be read and that a removed
+    /// recording may have been part of: any of their day and stream. A delete can't say
+    /// what those were over, so what they gave goes as if they had been. The times the
+    /// Experience is known by don't narrow it, as they are worked out again without such
+    /// an activity.
+    fn touched_by(
+        &self,
+        exp: &ExperienceRecord,
+        touched: &BTreeSet<(String, String, String)>,
+    ) -> BTreeSet<(String, String, String)> {
+        let mut out = touched.clone();
+        for act in &exp.activities {
+            let may_hold = self.removed.iter().any(|(day, stream, _)| {
+                *day == act.day && (act.stream == *stream || act.stream.is_empty())
+            });
+            let key = touched_key(&exp.primary_facet, act);
+            if may_hold
+                && !out.contains(&key)
+                && !self.is_whole(act.effective_facet(&exp.primary_facet), &act.day)
+                && activity_on_disk(self.root, &exp.primary_facet, act, false).is_none()
+            {
+                out.insert(key);
+            }
+        }
+        out
+    }
+}
+
 fn experience_touches_removed(
     root: &Path,
     exp: &ExperienceRecord,
@@ -2253,13 +2389,13 @@ fn experience_touches_removed(
 /// owner hid, or another record stands for now, is still there. When its day
 /// file can't be read, nothing shows that it's gone.
 fn activity_still_live(root: &Path, primary_facet: &str, act: &ActivityRef) -> bool {
-    activity_on_disk(root, primary_facet, act, false)
+    activity_on_disk(root, primary_facet, act, false).unwrap_or(true)
 }
 
 /// Whether the composer could still write from `act`, or its day file can't be
 /// read and so can't say.
 fn activity_composable(root: &Path, primary_facet: &str, act: &ActivityRef) -> bool {
-    activity_on_disk(root, primary_facet, act, true)
+    activity_on_disk(root, primary_facet, act, true).unwrap_or(true)
 }
 
 /// Whether the composer reads `act` though the owner hid it, or its day file
@@ -2274,17 +2410,23 @@ fn activity_may_be_hidden(root: &Path, primary_facet: &str, act: &ActivityRef) -
     })
 }
 
-fn activity_on_disk(root: &Path, primary_facet: &str, act: &ActivityRef, current: bool) -> bool {
+/// Whether the day file has `act` with a recording behind it, or `None` when it has no
+/// row for it and can't be read whole. With `current`, only as a row the day still uses.
+fn activity_on_disk(
+    root: &Path,
+    primary_facet: &str,
+    act: &ActivityRef,
+    current: bool,
+) -> Option<bool> {
     let facet = act.effective_facet(primary_facet);
-    let Ok(rows) = super::activity_records::activity_rows_on_disk(root, facet, &act.day, current)
-    else {
-        return true;
-    };
-    rows.iter().any(|row| {
+    let day = super::activity_records::activity_rows_on_disk(root, facet, &act.day, current);
+    let mut named = false;
+    let found = day.rows.iter().any(|row| {
         let row_id = row.get("id").and_then(Value::as_str).unwrap_or("");
         if row_id != act.id {
             return false;
         }
+        named = true;
         let row_stream = effective_activity_stream(root, &act.day, row).unwrap_or("");
         if !act.stream.is_empty() && row_stream != act.stream {
             return false;
@@ -2295,7 +2437,8 @@ fn activity_on_disk(root: &Path, primary_facet: &str, act: &ActivityRef, current
             .map(Vec::len)
             .unwrap_or(0);
         segs > 0
-    })
+    });
+    (named || day.whole).then_some(found)
 }
 
 /// Activity ids are unique within one facet's day file, so a touched activity
@@ -2981,6 +3124,7 @@ mod tests {
                 &[("20260304".into(), "watch".into(), segment.into())],
                 &[],
                 &[],
+                "deleted",
                 "2026-03-04T23:00:00Z",
             )
             .unwrap()

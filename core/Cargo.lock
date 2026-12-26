@@ -7582,9 +7582,12 @@ dependencies = [
  "solstone-core-journal-config",
  "solstone-core-journal-io",
  "solstone-core-oauth",
+ "solstone-core-removals",
+ "solstone-core-retention",
  "solstone-core-segment",
  "solstone-core-system",
  "solstone-core-time",
+ "solstone-core-trash",
  "solstone-core-window-catalog",
  "tempfile",
 ]

@@ -34,6 +34,8 @@ use solstone_core_segment::{
 };
 use solstone_core_trash::State;
 
+use crate::email_delete::EMAIL_STREAM;
+
 /// The recordings one Experience was made from, as the trash keeps them beside
 /// its copy. Recordings are chronicle-relative, as detections name them.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,6 +57,32 @@ struct Over {
     /// Whether that is every recording it was over: one that couldn't be told
     /// from another isn't listed.
     complete: bool,
+}
+
+/// What emails deleted since the copy was kept had given an Experience in it. The segment
+/// of one can still be there, with another email in it, so nothing else tells.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct LostSince {
+    facet: String,
+    anchor_day: String,
+    id: String,
+    refs: BTreeSet<String>,
+    activities_gone: BTreeSet<ActivityRef>,
+    activities_narrowed: BTreeSet<ActivityRef>,
+}
+
+impl LostSince {
+    pub(crate) fn new(record: &ExperienceRecord, lost: ExperienceLosses) -> Self {
+        let (facet, anchor_day, id) = key_of(record);
+        Self {
+            facet,
+            anchor_day,
+            id,
+            refs: lost.refs,
+            activities_gone: lost.activities_gone,
+            activities_narrowed: lost.activities_narrowed,
+        }
+    }
 }
 
 /// An Experience's place: its facet, anchor day and id.
@@ -431,6 +459,39 @@ impl<'a> Places<'a> {
         }
         (names, complete)
     }
+
+    /// As [`Self::over`], for an activity of `stream` whose row can't be read: whatever
+    /// it was over is among the recordings that were here, and what is being deleted now.
+    fn any_of(
+        &self,
+        day: &str,
+        stream: &str,
+        taken: &BTreeSet<Recording>,
+    ) -> (BTreeSet<String>, bool) {
+        let streams = if stream.is_empty() {
+            let mut any = self.activity_streams(day).as_ref().clone();
+            any.push(DEFAULT_STREAM.to_owned());
+            any
+        } else {
+            vec![stream.to_owned()]
+        };
+        let mut names = BTreeSet::new();
+        let mut complete = true;
+        for stream in &streams {
+            let folders = self.folders(day, stream);
+            complete &= !folders.unreadable;
+            for (key, dirs) in &folders.by_key {
+                if self.live_at(day, stream, key) {
+                    names.extend(dirs.iter().map(|dir| name_of(day, stream, dir)));
+                }
+            }
+        }
+        let taken = taken
+            .iter()
+            .filter(|(on, of, _)| on == day && streams.contains(of));
+        names.extend(taken.map(|(day, stream, dir)| name_of(day, stream, dir)));
+        (names, complete)
+    }
 }
 
 /// What the items in the trash say they took from each Experience. Kept for the
@@ -500,7 +561,8 @@ impl Earlier {
     }
 }
 
-/// An activity's row, by its facet, day and id.
+/// An activity's row, by its facet, day and id: empty when the day has none, and
+/// `None` when it can't be read.
 type RowOf<'a> = dyn Fn(&str, &str, &str) -> Option<Map<String, Value>> + 'a;
 
 /// What each kept Experience was made from, for the item that keeps it.
@@ -541,7 +603,7 @@ pub(crate) fn capture(
             .map(|activity| {
                 let facet = activity.effective_facet(&record.primary_facet);
                 let (recordings, complete) = rows(&activity.day, facet, &activity.id).map_or_else(
-                    || (BTreeSet::new(), false),
+                    || places.any_of(&activity.day, &activity.stream, &taken),
                     |row| places.over(&activity.day, &row, &taken),
                 );
                 Over {
@@ -582,6 +644,9 @@ pub(crate) fn capture(
 #[derive(Default)]
 pub(crate) struct ReadSources {
     sources: BTreeMap<Key, Sources>,
+    lost_since: Vec<LostSince>,
+    /// A note of what emails deleted since had given is there and can't be read.
+    lost_unread: bool,
     /// Some of it is there and can't be read.
     pub(crate) damaged: bool,
 }
@@ -593,11 +658,21 @@ pub(crate) fn read_sources(bytes: &[u8]) -> ReadSources {
     struct Field {
         #[serde(default)]
         sources: Value,
+        #[serde(default)]
+        lost_since: Value,
     }
     let mut read = ReadSources::default();
-    let listed = match serde_json::from_slice::<Field>(bytes).map(|field| field.sources) {
-        Ok(Value::Null) => return read,
-        Ok(Value::Array(listed)) => listed,
+    let Ok(field) = serde_json::from_slice::<Field>(bytes) else {
+        read.damaged = true;
+        return read;
+    };
+    match serde_json::from_value::<Option<Vec<LostSince>>>(field.lost_since) {
+        Ok(lost) => read.lost_since = lost.unwrap_or_default(),
+        Err(_) => (read.lost_unread, read.damaged) = (true, true),
+    }
+    let listed = match field.sources {
+        Value::Null => return read,
+        Value::Array(listed) => listed,
         _ => {
             read.damaged = true;
             return read;
@@ -666,6 +741,29 @@ pub(crate) fn losses(
                 one_is_back |= place == Place::Here;
             }
             losses.earlier_is_back = Some(one_is_back);
+        }
+        let at = key_of(&record);
+        if read.lost_unread {
+            // It can be of any email in it.
+            let emails = record.activities.iter();
+            let emails = emails.filter(|act| act.stream == EMAIL_STREAM);
+            losses.activities_narrowed.extend(emails.cloned());
+            losses.had_a_part = true;
+            losses.all_here = false;
+            losses.nothing_out = false;
+        }
+        for lost in &read.lost_since {
+            if (&lost.facet, &lost.anchor_day, &lost.id) != (&at.0, &at.1, &at.2) {
+                continue;
+            }
+            losses.refs.extend(lost.refs.iter().cloned());
+            losses.back.retain(|name| !lost.refs.contains(name));
+            let (gone, narrowed) = (&lost.activities_gone, &lost.activities_narrowed);
+            losses.activities_gone.extend(gone.iter().cloned());
+            losses.activities_narrowed.extend(narrowed.iter().cloned());
+            losses.had_a_part = true;
+            losses.all_here = false;
+            losses.nothing_out = false;
         }
         out.push((record, losses));
     }

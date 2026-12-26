@@ -1757,6 +1757,42 @@ pub fn kept(journal: &Path, id: &str, name: &str) -> Result<Option<Vec<u8>>, Tra
     }
 }
 
+/// Let `change` give anew what each item kept under `name`. One that can't be read can't be
+/// put back either, so it is passed over. One that can't be written is told of once the
+/// rest are done.
+pub fn change_kept(
+    journal: &Path,
+    name: &str,
+    mut change: impl FnMut(&[u8]) -> Option<Vec<u8>>,
+) -> Result<(), TrashError> {
+    if !trash_root(journal).exists() {
+        return Ok(());
+    }
+    let _lock = lock(journal)?;
+    let mut done = Ok(());
+    for item in all_items(journal)? {
+        // What is being erased never comes back, and its files go without the lock.
+        if item.state == State::Erasing {
+            continue;
+        }
+        let bytes = match kept(journal, &item.id, name) {
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => continue,
+            Err(error) => {
+                log::warn!("trash: what item {} kept can't be read: {error}", item.id);
+                continue;
+            }
+        };
+        if let Some(new) = change(&bytes) {
+            let path = kept_path(journal, &item.id, name)?;
+            if let Err(error) = atomic_replace(path, &new, AtomicWriteOptions::default()) {
+                done = Err(TrashError::Io(error.to_string()));
+            }
+        }
+    }
+    done
+}
+
 fn kept_path(journal: &Path, id: &str, name: &str) -> Result<PathBuf, TrashError> {
     if !valid_id(id) || name.is_empty() || name.contains(['/', '\\']) || name.starts_with('.') {
         return Err(TrashError::NotInTrash);

@@ -32,8 +32,9 @@ use solstone_core_system::activity_state::{Rederived, rederive_with_facet};
 use solstone_core_system::owner_ask::{self, AskedActivity, AskedExperience};
 use solstone_core_trash::{Change, Item};
 
+use crate::email_delete::EmailDeleteError;
 use crate::experience_sources::{
-    Earlier, Places, Recovering, Sources, capture, losses, read_sources,
+    Earlier, LostSince, Places, Recovering, Sources, capture, losses, read_sources,
 };
 
 /// What the trash keeps with an item: the activities over its recordings as
@@ -64,6 +65,38 @@ struct KeptExperiences {
     records: Vec<solstone_core_facets::ExperienceRecord>,
     #[serde(default, skip_deserializing, skip_serializing_if = "Vec::is_empty")]
     sources: Vec<Sources>,
+}
+
+/// The kept copies in `bytes` with a note of what `taken` says was deleted of each since, or
+/// `None` when it took nothing. The copies stay as they were kept.
+fn note_lost_since(
+    bytes: &[u8],
+    taken: impl FnOnce(
+        &[solstone_core_facets::ExperienceRecord],
+    ) -> Vec<Option<solstone_core_facets::ExperienceLosses>>,
+) -> Option<Vec<u8>> {
+    let records = serde_json::from_slice::<KeptExperiences>(bytes)
+        .ok()?
+        .records;
+    let lost: Vec<Value> = taken(&records)
+        .into_iter()
+        .zip(&records)
+        .filter_map(|(lost, record)| serde_json::to_value(LostSince::new(record, lost?)).ok())
+        .collect();
+    if lost.is_empty() {
+        return None;
+    }
+    let mut kept: Map<String, Value> = serde_json::from_slice(bytes).ok()?;
+    let notes = kept
+        .entry("lost_since")
+        .or_insert_with(|| Value::Array(Vec::new()));
+    // One that can't be read stays, and counts as all of them.
+    let had = notes.as_array_mut()?;
+    if lost.iter().all(|lost| had.contains(lost)) {
+        return None;
+    }
+    had.extend(lost);
+    serde_json::to_vec(&kept).ok()
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -373,16 +406,20 @@ impl MadeFromIt {
         for (day, segments) in days {
             let streamless_keys = streamless_days.and_then(|map| map.get(day));
             for facet in &facets {
-                let rows =
-                    match solstone_core_facets::read_activity_records_strict(journal, facet, day) {
-                        Ok(rows) => rows,
-                        Err(error) => {
-                            log::warn!("trash: activities of {facet} on {day} not read: {error}");
-                            self.skipped.borrow_mut().insert(format!("{day}/{facet}"));
-                            continue;
-                        }
-                    };
-                for record in rows
+                // A line that can't be read costs only itself. What it was over isn't
+                // known, so the day is still one that couldn't all be re-made.
+                let read = match solstone_core_facets::read_activity_day(journal, facet, day) {
+                    Ok(read) => read,
+                    Err(error) => {
+                        log::warn!("trash: activities of {facet} on {day} not read: {error}");
+                        Default::default()
+                    }
+                };
+                if !read.whole {
+                    self.skipped.borrow_mut().insert(format!("{day}/{facet}"));
+                }
+                for record in read
+                    .rows
                     .into_iter()
                     .filter(|record| over(journal, day, record, segments, streamless_keys))
                 {
@@ -683,22 +720,21 @@ impl MadeFromIt {
             .flatten()
             .and_then(|bytes| serde_json::from_slice(&bytes).ok())
             .unwrap_or_default();
-        let live = RefCell::new(BTreeMap::<(String, String), Vec<Map<String, Value>>>::new());
+        let live = RefCell::new(BTreeMap::new());
         let row = |day: &str, facet: &str, id: &str| {
             if let Some(kept) = before.records.iter().find(|kept| {
                 kept.day == day && kept.facet == facet && record_id(&kept.record) == id
             }) {
                 return Some(kept.record.clone());
             }
-            live.borrow_mut()
+            let mut live = live.borrow_mut();
+            let read = live
                 .entry((day.to_owned(), facet.to_owned()))
                 .or_insert_with(|| {
-                    solstone_core_facets::read_activity_records_strict(journal, facet, day)
-                        .unwrap_or_default()
-                })
-                .iter()
-                .find(|row| record_id(row) == id)
-                .cloned()
+                    solstone_core_facets::read_activity_day(journal, facet, day).unwrap_or_default()
+                });
+            let found = read.rows.iter().find(|row| record_id(row) == id).cloned();
+            found.or_else(|| read.whole.then(Map::new))
         };
         let sources = capture(
             journal,
@@ -757,7 +793,7 @@ impl MadeFromIt {
         removed_whole: &[Target],
         edited_live: &[Target],
         extra_reindex_rel: &[String],
-    ) -> Result<SearchNow, String> {
+    ) -> Result<SearchNow, EmailDeleteError> {
         for rel in extra_reindex_rel {
             self.touch(journal, rel.clone());
         }
@@ -773,6 +809,8 @@ impl MadeFromIt {
         let all_days = by_day(&all_segments);
         let edited_days = by_day(edited_live);
         let all_origins = origins_by_day(&all_segments);
+        let facet_dirs = solstone_core_facets::list_facet_directories(journal)
+            .map_err(|error| error.to_string())?;
         let now = jiff::Timestamp::now();
         let now_iso = solstone_core_time::utc_z(now, solstone_core_time::Precision::Secs);
 
@@ -785,26 +823,6 @@ impl MadeFromIt {
             self.touch(journal, seg_rel);
         }
 
-        // Narrow entity detections across every facet for both removed and edited segments.
-        let facet_dirs = solstone_core_facets::list_facet_directories(journal)
-            .map_err(|error| error.to_string())?;
-        for (day, origins) in &all_origins {
-            for facet in &facet_dirs {
-                match solstone_core_facets::narrow_detections(journal, facet, day, origins) {
-                    Ok(before) if !before.is_empty() => {
-                        self.touch(journal, format!("facets/{facet}/entities/{day}.jsonl"));
-                    }
-                    Ok(_) => {}
-                    Err(error) => {
-                        log::warn!(
-                            "email delete: detections of {facet} on {day} not narrowed: {error}"
-                        );
-                        self.skipped.borrow_mut().insert(format!("{day}/{facet}"));
-                    }
-                }
-            }
-        }
-
         // Re-derive or retire activities over removed/edited segments.
         let mut by_place = BTreeMap::<(String, String), BTreeSet<String>>::new();
         for record in self.records_over(journal, &all_days, None)? {
@@ -812,33 +830,6 @@ impl MadeFromIt {
                 .entry((record.day, record.facet))
                 .or_default()
                 .insert(record_id(&record.record).to_owned());
-        }
-
-        let mut asked = BTreeMap::<String, Vec<AskedActivity>>::new();
-        let mut removed_activities: Vec<(String, String, String, String)> = Vec::new();
-        for ((day, facet), ids) in &by_place {
-            let empty_edited = BTreeSet::new();
-            let edited_for_day = edited_days.get(day).unwrap_or(&empty_edited);
-            let (kept, gone) =
-                self.remake_for_email_purge(journal, day, facet, ids, edited_for_day, now);
-            for (stream, id) in gone {
-                removed_activities.push((day.clone(), facet.clone(), stream, id));
-            }
-            for activity in kept {
-                asked.entry(day.clone()).or_default().push(AskedActivity {
-                    facet: facet.clone(),
-                    activity,
-                });
-            }
-        }
-
-        for day in all_days.keys() {
-            let activities = asked.remove(day).unwrap_or_default();
-            if let Err(error) = self.ask(journal, day, operation, operation, &activities) {
-                log::warn!("email delete: {day}: {error}");
-                self.skipped.borrow_mut().insert(format!("{day}/ask"));
-            }
-            self.touch_day(journal, day);
         }
 
         let seg_triples: Vec<(String, String, String)> = all_segments
@@ -856,60 +847,171 @@ impl MadeFromIt {
                     .map(move |id| (day.clone(), facet.clone(), id.clone()))
             })
             .collect();
-        match solstone_core_facets::cascade_experiences_for_removed_segments(
-            journal,
-            &seg_triples,
-            &removed_activities,
-            &touched_activities,
-            &now_iso,
-        ) {
-            Ok(cascade) => {
-                if !cascade.snapshots.is_empty()
-                    && let Ok(changed) = solstone_core_facets::scrub_experience_edit_befores(
+        // Copies the trash keeps would bring its words back. They are told before the
+        // activities are made again, which is all that says it was in them: when that can't
+        // be done, the next sync does all of this again.
+        let tell_copies = |removed: &[(String, String, String, String)]| {
+            solstone_core_trash::change_kept(journal, KEPT_EXPERIENCES, |kept| {
+                note_lost_since(kept, |records| {
+                    solstone_core_facets::taken_from_kept_experiences(
                         journal,
-                        &cascade.snapshots,
-                        &now_iso,
+                        records,
+                        &seg_triples,
+                        removed,
+                        &touched_activities,
                     )
-                {
-                    for path in changed {
+                })
+            })
+            .map_err(|error| {
+                let why = format!("copies in the trash weren't all told: {error}");
+                match error {
+                    solstone_core_trash::TrashError::Held(_) => EmailDeleteError::Busy(why),
+                    _ => EmailDeleteError::Failed(why),
+                }
+            })
+        };
+        tell_copies(&[])?;
+        let mut done = Ok(());
+        let mut removed_activities: Vec<(String, String, String, String)> = Vec::new();
+        for day in all_days.keys() {
+            // Once its activities are made again nothing says what the email was in, so the
+            // Experiences are cut under the same hold, or neither is. A day at a time: nobody
+            // else can change a person or a facet meanwhile, and they don't wait for long.
+            let hold = match solstone_core_facets::hold_facet_trust_lock(journal) {
+                Ok(hold) => hold,
+                Err(error) => {
+                    done = Err(EmailDeleteError::Busy(format!("facets are busy: {error}")));
+                    break;
+                }
+            };
+            for (facet, origins) in facet_dirs
+                .iter()
+                .filter_map(|facet| Some((facet, all_origins.get(day)?)))
+            {
+                match solstone_core_facets::narrow_detections(journal, facet, day, origins) {
+                    Ok(before) if !before.is_empty() => {
+                        self.touch(journal, format!("facets/{facet}/entities/{day}.jsonl"));
+                    }
+                    Ok(_) => {}
+                    Err(error) => {
+                        log::warn!(
+                            "email delete: detections of {facet} on {day} not narrowed: {error}"
+                        );
+                        self.skipped.borrow_mut().insert(format!("{day}/{facet}"));
+                    }
+                }
+            }
+            let mut asked = Vec::new();
+            let mut removed_today = Vec::new();
+            let edited_today = edited_days.get(day).cloned().unwrap_or_default();
+            for ((_, facet), ids) in by_place.iter().filter(|((on, _), _)| on == day) {
+                let (kept, gone) =
+                    self.remake_for_email_purge(journal, day, facet, ids, &edited_today, now);
+                for (stream, id) in gone {
+                    removed_today.push((day.clone(), facet.clone(), stream, id));
+                }
+                for activity in kept {
+                    asked.push(AskedActivity {
+                        facet: facet.clone(),
+                        activity,
+                    });
+                }
+            }
+            let of_today = |of: &&(String, String, String)| of.0 == *day;
+            let cascade = solstone_core_facets::cascade_experiences_for_removed_segments(
+                journal,
+                &seg_triples
+                    .iter()
+                    .filter(of_today)
+                    .cloned()
+                    .collect::<Vec<_>>(),
+                &removed_today,
+                &touched_activities
+                    .iter()
+                    .filter(of_today)
+                    .cloned()
+                    .collect::<Vec<_>>(),
+                operation,
+                &now_iso,
+            );
+            drop(hold);
+            removed_activities.extend(removed_today);
+
+            if let Err(error) = self.ask(journal, day, operation, operation, &asked) {
+                log::warn!("email delete: {day}: {error}");
+                self.skipped.borrow_mut().insert(format!("{day}/ask"));
+            }
+            self.touch_day(journal, day);
+            match cascade {
+                Ok(cascade) => {
+                    if !cascade.snapshots.is_empty()
+                        && let Ok(changed) = solstone_core_facets::scrub_experience_edit_befores(
+                            journal,
+                            &cascade.snapshots,
+                            &now_iso,
+                        )
+                    {
+                        for path in changed {
+                            self.touch(journal, path);
+                        }
+                    }
+                    let experiences_changed = !cascade.changed_files.is_empty();
+                    for path in cascade.changed_files {
                         self.touch(journal, path);
                     }
-                }
-                let experiences_changed = !cascade.changed_files.is_empty();
-                for path in cascade.changed_files {
-                    self.touch(journal, path);
-                }
-                let mut by_day = BTreeMap::<String, Vec<AskedExperience>>::new();
-                for (facet, anchor_day, experience_id) in cascade.recompose {
-                    by_day
-                        .entry(anchor_day.clone())
-                        .or_default()
-                        .push(AskedExperience {
-                            facet,
-                            anchor_day,
-                            experience_id,
-                        });
-                }
-                let cause = format!("{}{operation}", owner_ask::TRASH_CAUSE);
-                let now_ms = now.as_millisecond();
-                for (day, exps) in by_day {
-                    if let Err(error) =
-                        owner_ask::record_experiences(journal, &day, &exps, Some(&cause), now_ms)
-                    {
-                        log::warn!("email delete: experience ask failed for {day}: {error}");
+                    let mut by_day = BTreeMap::<String, Vec<AskedExperience>>::new();
+                    for (facet, anchor_day, experience_id) in cascade.recompose {
+                        by_day
+                            .entry(anchor_day.clone())
+                            .or_default()
+                            .push(AskedExperience {
+                                facet,
+                                anchor_day,
+                                experience_id,
+                            });
+                    }
+                    let cause = format!("{}{operation}", owner_ask::TRASH_CAUSE);
+                    // Each day's ask is a new one: the one before can have been answered.
+                    let now_ms = jiff::Timestamp::now().as_millisecond();
+                    for (day, exps) in by_day {
+                        if let Err(error) = owner_ask::record_experiences(
+                            journal,
+                            &day,
+                            &exps,
+                            Some(&cause),
+                            now_ms,
+                        ) {
+                            log::warn!("email delete: experience ask failed for {day}: {error}");
+                        }
+                    }
+                    if experiences_changed {
+                        solstone_core_facets::wake_experience_shares(journal);
                     }
                 }
-                if experiences_changed {
-                    solstone_core_facets::wake_experience_shares(journal);
+                Err(error) => {
+                    log::warn!("email delete: experiences cascade failed: {error}");
+                    self.skipped.borrow_mut().insert("experiences".to_owned());
+                    // Only waiting helps. Damage would hold up every sync after this one.
+                    if matches!(
+                        error,
+                        solstone_core_facets::ExperienceStoreError::Lock(_)
+                            | solstone_core_facets::ExperienceStoreError::TrustLock(_)
+                    ) {
+                        done = Err(EmailDeleteError::Busy(format!(
+                            "experiences weren't cut: {error}"
+                        )));
+                        break;
+                    }
                 }
             }
-            Err(error) => {
-                log::warn!("email delete: experiences cascade failed: {error}");
-                self.skipped.borrow_mut().insert("experiences".to_owned());
-            }
+        }
+        // Again, for what went to the trash meanwhile, and now that it's known what is left.
+        if let Err(error) = tell_copies(&removed_activities) {
+            done = Err(error);
         }
 
-        Ok(self.refresh_search(journal))
+        let search = self.refresh_search(journal);
+        done.map(|()| search)
     }
 
     /// Re-derive activities on `(day, facet)` for immediate email deletion,
@@ -1452,6 +1554,7 @@ impl MadeFrom for MadeFromIt {
                     &removed_segments,
                     &[],
                     &touched,
+                    &item.id,
                     &now_iso,
                 ) {
                     Ok(cascade) => {
@@ -1525,6 +1628,7 @@ impl MadeFrom for MadeFromIt {
                         journal,
                         &copies,
                         &returning,
+                        &item.id,
                         &solstone_core_time::utc_z(
                             jiff::Timestamp::now(),
                             solstone_core_time::Precision::Secs,

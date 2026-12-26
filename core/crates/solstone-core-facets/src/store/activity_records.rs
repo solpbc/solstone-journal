@@ -294,11 +294,30 @@ pub fn read_activity_records_readable(
     facet: &str,
     day: &str,
 ) -> Result<Vec<ActivityRecord>, ActivityRecordStoreError> {
-    Ok(read_day_lines(&day_path(root, facet, day)?)?
-        .rows
-        .into_iter()
-        .map(normalize)
-        .collect())
+    read_activity_day(root, facet, day).map(|day| day.rows)
+}
+
+/// [`read_activity_records_readable`], also saying whether that is all of the day.
+#[derive(Debug, Default)]
+pub struct ActivityDay {
+    pub rows: Vec<ActivityRecord>,
+    /// Every line of the file is one of `rows`.
+    pub whole: bool,
+}
+
+/// # Errors
+///
+/// When the file can't be read at all.
+pub fn read_activity_day(
+    root: &Path,
+    facet: &str,
+    day: &str,
+) -> Result<ActivityDay, ActivityRecordStoreError> {
+    let lines = read_day_lines(&day_path(root, facet, day)?)?;
+    Ok(ActivityDay {
+        whole: lines.kept.is_empty(),
+        rows: lines.rows.into_iter().map(normalize).collect(),
+    })
 }
 
 fn read_rows_strict(path: &Path) -> Result<Vec<ActivityRecord>, ActivityRecordStoreError> {
@@ -1358,6 +1377,14 @@ pub fn load_activity_records(
     ))
 }
 
+/// Leave out of `rows` of `day` each that names a recording that was deleted. A delete
+/// passed it over, as its line couldn't be read then, so it still says what that did.
+/// It counts as not there, as it does for search.
+pub fn leave_out_removed(root: &Path, day: &str, rows: &mut Vec<ActivityRecord>) {
+    let mut removed = solstone_core_segment::GoneSegments::new(root, day);
+    rows.retain(|row| !removed.record_names_removed_segment(row));
+}
+
 /// [`load_activity_records`] for the owner's day view: a line that isn't text,
 /// or isn't a record, costs only itself rather than the day.
 ///
@@ -1449,6 +1476,7 @@ pub(super) fn composer_inputs_for_day(
         by_key.insert((stream, id(row)), row);
         by_key.insert(("", id(row)), row);
     }
+    let mut removed = solstone_core_segment::GoneSegments::new(root, day);
     let mut inputs = Vec::new();
     for member in refs {
         let row = by_key
@@ -1457,6 +1485,10 @@ pub(super) fn composer_inputs_for_day(
         let Some(&row) = row else {
             continue;
         };
+        // A delete passed it over, so it still says what the recording did.
+        if removed.record_names_removed_segment(row) {
+            continue;
+        }
         if row
             .get("segments")
             .and_then(Value::as_array)
@@ -1485,35 +1517,19 @@ pub(super) fn composer_inputs_for_day(
 /// The rows of a day file as they are on disk, for a caller deciding whether
 /// an activity is gone: hidden ones, and ones another record stands for now,
 /// are there. With `current`, only the ones the day still uses, hidden ones
-/// included, which are the ones the composer can read.
-///
-/// # Errors
-///
-/// When the file can't be looked for or read, or a line in it isn't a record.
-/// Only a file that isn't there has no rows.
+/// included, which are the ones the composer can read. One that isn't among them
+/// is gone only if that is the `whole` day: a file that can't be read isn't.
 pub(super) fn activity_rows_on_disk(
     root: &Path,
     facet: &str,
     day: &str,
     current: bool,
-) -> Result<Vec<ActivityRecord>, ActivityRecordStoreError> {
-    let path = day_path(root, facet, day)?;
-    let there = path.try_exists().map_err(|source| ReadError::Io {
-        path: path.clone(),
-        source,
-    })?;
-    if !there {
-        return Ok(Vec::new());
+) -> ActivityDay {
+    let mut read = read_activity_day(root, facet, day).unwrap_or_default();
+    if current {
+        read.rows = current_activity_rows(root, facet, day, read.rows, true);
     }
-    let rows = read_rows_strict(&path)?
-        .into_iter()
-        .map(normalize)
-        .collect::<Vec<_>>();
-    Ok(if current {
-        current_activity_rows(root, facet, day, rows, true)
-    } else {
-        rows
-    })
+    read
 }
 
 pub fn read_activity_records_strict(

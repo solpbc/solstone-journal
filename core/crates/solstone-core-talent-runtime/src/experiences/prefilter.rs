@@ -16,8 +16,8 @@ use solstone_core_entity::{
     live_merge_successor_in, merged_successor, read_identity_map,
 };
 use solstone_core_facets::{
-    ExperienceRecord, list_declared_facet_names, load_activity_records, load_experiences,
-    read_facet_declaration,
+    ExperienceRecord, leave_out_removed, list_declared_facet_names, load_activity_records,
+    load_experiences, read_facet_declaration,
 };
 use solstone_core_format::segment::{segment_key, segment_start_and_end_seconds};
 use solstone_core_segment::{effective_activity_stream, live_segment_dir};
@@ -1240,7 +1240,8 @@ pub fn load_day_multi_facet_pool(
     let mut kept_all: Vec<RawCandidate> = Vec::new();
     for fname in facets.keys() {
         // Current day
-        let raw_cur = load_activity_records(journal, fname, day, true).unwrap_or_default();
+        let mut raw_cur = load_activity_records(journal, fname, day, true).unwrap_or_default();
+        leave_out_removed(journal, day, &mut raw_cur);
         let live_cur: Vec<Map<String, Value>> = raw_cur
             .into_iter()
             .filter(|r| {
@@ -1262,7 +1263,9 @@ pub fn load_day_multi_facet_pool(
         }
 
         // Previous day >= 20:00 lookback
-        let raw_prev = load_activity_records(journal, fname, &prev_day, true).unwrap_or_default();
+        let mut raw_prev =
+            load_activity_records(journal, fname, &prev_day, true).unwrap_or_default();
+        leave_out_removed(journal, &prev_day, &mut raw_prev);
         let live_prev: Vec<Map<String, Value>> = raw_prev
             .into_iter()
             .filter(|r| {
@@ -1506,6 +1509,38 @@ pub(crate) fn truncate_chars(text: &str, max_chars: usize) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// A delete passed these over, as their lines couldn't be read then.
+    #[test]
+    fn an_activity_of_a_deleted_recording_is_not_in_the_pool() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let activities = root.join("facets/work/activities");
+        fs::create_dir_all(&activities).unwrap();
+        fs::write(root.join("facets/work/facet.json"), "{}").unwrap();
+        for (day, hour) in [("20260703", "21"), ("20260704", "12")] {
+            let mut lines = String::new();
+            for (id, minute) in [("deleted", "00"), ("kept", "30")] {
+                let segment = format!("{hour}{minute}00_60");
+                let row = json!({"id": format!("{id}-{day}"), "activity": "call",
+                    "stream": "mobile", "segments": [segment]});
+                lines.push_str(&format!("{row}\n"));
+                let dir = root
+                    .join("chronicle")
+                    .join(day)
+                    .join("mobile")
+                    .join(segment);
+                fs::create_dir_all(&dir).unwrap();
+                if id == "deleted" {
+                    fs::write(dir.join("tombstone.json"), "{}").unwrap();
+                }
+            }
+            fs::write(activities.join(format!("{day}.jsonl")), lines).unwrap();
+        }
+        let pool = load_day_multi_facet_pool(root, "20260704", None).unwrap();
+        let ids: BTreeSet<&str> = pool.items.iter().map(|item| item.id.as_str()).collect();
+        assert_eq!(ids, ["kept-20260703", "kept-20260704"].into());
+    }
 
     #[test]
     fn daily_pool_identity_reads_are_independent_of_participation_count() {

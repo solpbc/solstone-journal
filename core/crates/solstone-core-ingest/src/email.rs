@@ -8,8 +8,8 @@ use solstone_core_email::reconcile::{AppliedMailboxDeletions, MailboxDeletionPla
 use solstone_core_email::store::EMAIL_STREAM;
 use solstone_core_email::sync::CreatedEmailSegment;
 use solstone_core_import::email_delete::{
-    EditedSegmentUpdate, EmailDeletionBatch, StripReplyToEdit, WholeSegmentDelete,
-    apply_email_deletions,
+    EditedSegmentUpdate, EmailDeleteError, EmailDeletionBatch, StripReplyToEdit,
+    WholeSegmentDelete, apply_email_deletions,
 };
 use solstone_core_import::publish::{CreatedSegment, PublicationInput, PublicationStatus, publish};
 use solstone_core_segment::{ImportSource, Kind, StreamHints};
@@ -183,7 +183,10 @@ pub fn apply_mailbox_deletions(
         solstone_core_email::reconcile::confirm_whole,
         solstone_core_email::reconcile::prepare_rewrite,
     )
-    .map_err(EmailError::Storage)?;
+    .map_err(|error| match error {
+        EmailDeleteError::Busy(why) => EmailError::JournalBusy(why),
+        EmailDeleteError::Failed(why) => EmailError::Storage(why),
+    })?;
     notify_relocated_raw_attachments(root, &plan.pending_raw_files);
     Ok(AppliedMailboxDeletions {
         deleted_sent_keys: applied.deleted_sent_keys,

@@ -104,6 +104,10 @@ pub enum EmailError {
     /// SQLite header cache failure.
     #[error("header cache error: {0}")]
     Sqlite(#[from] rusqlite::Error),
+    /// Something else in the journal held what this needed. The rest is kept for the next
+    /// sync, which runs on its own.
+    #[error("your journal was busy, so the next sync does the rest: {0}")]
+    JournalBusy(String),
     /// Local storage or durable file write failure.
     #[error("storage error: {0}")]
     Storage(String),
@@ -141,6 +145,7 @@ impl EmailError {
             Self::NotConnected => "not_connected",
             Self::Busy => "busy",
             Self::Cancelled => "cancelled",
+            Self::JournalBusy(_) => "sync_incomplete",
             Self::Sqlite(_) | Self::Storage(_) => "storage",
         }
     }

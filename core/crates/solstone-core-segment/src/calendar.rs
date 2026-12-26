@@ -356,7 +356,7 @@ impl<'a> BackfillDays<'a> {
 
 /// The stream the email source syncs into. It is named like a file import
 /// and carries no source binding, so its name is all that tells it apart.
-const EMAIL_SYNC_STREAM: &str = "import.email";
+pub(crate) const EMAIL_SYNC_STREAM: &str = "import.email";
 
 /// The streams of a day whose every live segment sits in a backfill stream,
 /// or `None` when the day holds no segment or holds a captured one.

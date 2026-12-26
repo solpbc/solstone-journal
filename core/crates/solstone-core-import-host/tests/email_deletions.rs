@@ -15,7 +15,7 @@ use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use serde_json::{Value, json};
 use solstone_core_email::choice::AttachmentScope;
-use solstone_core_email::error::Result as EmailResult;
+use solstone_core_email::error::{EmailError, Result as EmailResult};
 use solstone_core_email::folders::FolderRole;
 use solstone_core_email::imap::{
     ImapSource, MailboxInfo, RemoteMessageStatus, TrackedMessage, WireAudit,
@@ -1249,6 +1249,59 @@ fn relocated_attachment_leaving_a_surviving_segment_is_not_recorded_as_removed()
     );
     // One reply left. The lease only moved, so no attached file is recorded as gone.
     assert_eq!(mailbox_units(root), (1, 0, Vec::new()));
+}
+
+/// A lock the journal can't have for a moment is nothing the owner can put right, so the
+/// hourly sync goes on, and finishes what the mailbox delete still had to do.
+#[test]
+fn a_mailbox_delete_that_finds_the_journal_busy_is_finished_by_the_next_sync() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+    let mut mb = FakeMailbox::new();
+    let sent: Timestamp = "2026-11-18T10:00:00-07:00".parse().unwrap();
+    let key = mb.push_msg(
+        "501",
+        "maya@example.test",
+        "sam@example.test",
+        "Picnic",
+        sent.as_millisecond(),
+        &["\\Sent"],
+        None,
+        "Bring the blue blanket.",
+        &[],
+    );
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    assert_eq!(run_full_sync(root, &mut mb, now, &tz).landed_messages, 1);
+    let landed = |key: &str| {
+        let rows = store::read_landed(root).unwrap();
+        rows.iter().any(|row| row.key == key)
+    };
+    assert!(landed(&key));
+    mb.move_to_trash(&key);
+
+    // A folder where the lock's file goes can't be locked, and nobody waits for it.
+    let lock = root.join("health/locks/facet-trust.lock");
+    let _ = fs::remove_file(&lock);
+    fs::create_dir_all(&lock).unwrap();
+    let apply = |r: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(r, plan);
+    let options = SyncOptions::default();
+    let err = sync::run_sync_with_hooks(root, &mut mb, now, &tz, options, None, Some(&apply))
+        .unwrap_err();
+    assert!(matches!(err, EmailError::JournalBusy(_)), "{err:?}");
+    assert_eq!(err.attention_reason(), None);
+    let state = store::read_state(root).unwrap();
+    assert_eq!(state.attention_reason, None);
+    assert_eq!(state.sync_fault.as_deref(), Some("sync_incomplete"));
+    assert!(landed(&key), "what is left to do is still known");
+
+    fs::remove_dir(&lock).unwrap();
+    run_full_sync(root, &mut mb, now, &tz);
+    assert!(!landed(&key));
+    let state = store::read_state(root).unwrap();
+    assert_eq!((state.attention_reason, state.sync_fault), (None, None));
 }
 
 #[test]

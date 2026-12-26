@@ -21,7 +21,9 @@ use solstone_core_format::stored_markdown::imported_image_description_is_unavail
 use solstone_core_segment::{effective_activity_stream, live_segment_dir};
 
 use crate::store::experiences::{activity_row_bounds_secs, format_hm, format_iso_day};
-use crate::{list_declared_facet_names, load_activity_records, read_facet_declaration};
+use crate::{
+    leave_out_removed, list_declared_facet_names, load_activity_records, read_facet_declaration,
+};
 
 /// Hydrated corroborated person attached to an Experience.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -397,8 +399,9 @@ fn hydrate_experience_cached(
             {
                 cache.stats.day_loads += 1;
             }
-            let loaded =
+            let mut loaded =
                 load_activity_records(journal_root, &facet, &act_ref.day, true).unwrap_or_default();
+            leave_out_removed(journal_root, &act_ref.day, &mut loaded);
             cache.day_cache.insert(day_key.clone(), loaded);
         }
         let rows = &cache.day_cache[&day_key];

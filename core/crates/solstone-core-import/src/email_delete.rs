@@ -31,7 +31,7 @@ use solstone_core_retention::receipt::{RemovedPath, Target};
 
 use crate::made_from::MadeFromIt;
 
-const EMAIL_STREAM: &str = "import.email";
+pub(crate) const EMAIL_STREAM: &str = "import.email";
 
 /// One whole `import.email` segment to remove immediately.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -88,6 +88,36 @@ pub struct AppliedEmailDeletions {
     pub deleted_item_ids: Vec<String>,
 }
 
+/// Why a mailbox delete isn't finished. What it still has to do is kept, so the next sync
+/// does it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EmailDeleteError {
+    /// Something else in the journal holds a lock it needs. Waiting is all it takes.
+    Busy(String),
+    Failed(String),
+}
+
+impl std::fmt::Display for EmailDeleteError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let (Self::Busy(why) | Self::Failed(why)) = self;
+        f.write_str(why)
+    }
+}
+
+impl std::error::Error for EmailDeleteError {}
+
+impl From<String> for EmailDeleteError {
+    fn from(why: String) -> Self {
+        Self::Failed(why)
+    }
+}
+
+impl From<&str> for EmailDeleteError {
+    fn from(why: &str) -> Self {
+        Self::Failed(why.to_owned())
+    }
+}
+
 /// Apply one batch of authoritative mailbox deletions immediately to `journal`.
 ///
 /// Any segment whose [`SegmentHold`] cannot be acquired is skipped without
@@ -99,7 +129,7 @@ pub fn apply_email_deletions(
     forget_files: impl Fn(&Path, &str, &str, &[String]) -> Result<(), String>,
     confirm_whole: impl Fn(&Path, &str, &[String], &[String]) -> Result<(), String>,
     prepare_rewrite: impl Fn(&Path, &str, &[String], &[(String, String)], &[u8]) -> Result<(), String>,
-) -> Result<AppliedEmailDeletions, String> {
+) -> Result<AppliedEmailDeletions, EmailDeleteError> {
     let removal = Removal::begin(
         journal,
         Action::MailboxDelete,
@@ -126,7 +156,7 @@ pub fn apply_email_deletions(
             dir: segment.clone(),
         };
         let _hold = SegmentHold::acquire(journal, &target)
-            .map_err(|_| "email segment busy during recovery".to_owned())?;
+            .map_err(|_| EmailDeleteError::Busy("email segment busy during recovery".to_owned()))?;
         let rel = format!("chronicle/{day}/{EMAIL_STREAM}/{segment}");
         if journal.join(&rel).try_exists().map_err(|e| e.to_string())? {
             return Err("email segment changed during recovery".into());
@@ -160,7 +190,9 @@ pub fn apply_email_deletions(
         };
         let Ok(_hold) = SegmentHold::acquire(journal, &target) else {
             if edit.refresh_digest.is_some() {
-                return Err("email cleanup waiting for segment".into());
+                return Err(EmailDeleteError::Busy(
+                    "email cleanup waiting for segment".into(),
+                ));
             }
             log::warn!(
                 "email delete: segment {} busy, deferring edit to next sync",
@@ -191,7 +223,7 @@ pub fn apply_email_deletions(
                 Ok(meta) if meta.is_dir() => true,
                 Ok(_) => return Err("invalid attachment directory".into()),
                 Err(err) if err.kind() == std::io::ErrorKind::NotFound => false,
-                Err(err) => return Err(err.to_string()),
+                Err(err) => return Err(err.to_string().into()),
             };
             let files = if item_exists {
                 collect_rel_files(journal, &item_abs)
@@ -264,7 +296,9 @@ pub fn apply_email_deletions(
         };
         let Ok(_hold) = SegmentHold::acquire(journal, &target) else {
             if edit.refresh_digest.is_some() {
-                return Err("email cleanup waiting for segment".into());
+                return Err(EmailDeleteError::Busy(
+                    "email cleanup waiting for segment".into(),
+                ));
             }
             log::warn!(
                 "email delete: segment {} busy, deferring edit to next sync",
