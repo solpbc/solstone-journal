@@ -9,8 +9,8 @@ use std::path::Path;
 
 use crate::{
     FacetEntityLifecycleError, block_journal_entity, block_journal_entity_with_hook, create_facet,
-    detach_facet_entity, move_facet_entity, unblock_journal_entity,
-    unblock_journal_entity_with_hook,
+    detach_facet_entity, move_facet_entity, plan_facet_entity_relationships,
+    unblock_journal_entity, unblock_journal_entity_with_hook,
 };
 use serde_json::{Map, Value, json};
 use solstone_core_entity::EntityLifecycleError;
@@ -682,4 +682,280 @@ fn hook_panic_during_hide_strips_marker_before_hook_and_rerun_completes() {
     let final_home = relationship_value(temporary.path(), "home", "rel_home_detached");
     assert_eq!(final_home["detached"], true);
     assert_eq!(final_home.get("detached_by"), None);
+}
+
+#[test]
+fn shared_walk_covers_dot_dirs_missing_link_effective_id_stale_marker_duplicates_and_ordered_damage()
+ {
+    let temporary = tempfile::tempdir().unwrap();
+    write_journal_entity_with_fields(
+        temporary.path(),
+        "target",
+        json!({"id": "target", "name": "Target", "blocked": true}),
+    );
+    create_test_facet(temporary.path(), "alpha");
+    create_test_facet(temporary.path(), "zeta");
+
+    // Dot facet directory + dot relationship directory.
+    write_facet_relationship(
+        temporary.path(),
+        ".dot_facet",
+        ".dot_rel",
+        json!({"entity_id": "target", "detached": true, "detached_by": "hide"}),
+    );
+    // Effective-ID fallback (no explicit `entity_id`, folder name is `target`).
+    write_facet_relationship(
+        temporary.path(),
+        "alpha",
+        "target",
+        json!({"detached": true, "detached_by": "hide", "role": "fallback"}),
+    );
+    // Stale hide marker without `detached`, sharing `alpha` with `target` above.
+    write_facet_relationship(
+        temporary.path(),
+        "alpha",
+        "rel_stale",
+        json!({"entity_id": "target", "detached_by": "hide", "role": "stale"}),
+    );
+    // Manually detached sibling in the same facet must stay byte-identical.
+    write_facet_relationship(
+        temporary.path(),
+        "alpha",
+        "rel_manual",
+        json!({"entity_id": "target", "detached": true, "role": "manual"}),
+    );
+    // Directory without entity.json must be skipped, not reported damaged.
+    fs::create_dir_all(temporary.path().join("facets/alpha/entities/empty_dir")).unwrap();
+    // Broken neighbors across two facets must appear in deterministic traversal order.
+    let bad_alpha = temporary
+        .path()
+        .join("facets/alpha/entities/bad_a/entity.json");
+    let bad_zeta = temporary
+        .path()
+        .join("facets/zeta/entities/bad_z/entity.json");
+    fs::create_dir_all(bad_alpha.parent().unwrap()).unwrap();
+    fs::create_dir_all(bad_zeta.parent().unwrap()).unwrap();
+    fs::write(&bad_alpha, b"{corrupt-alpha").unwrap();
+    fs::write(&bad_zeta, b"{corrupt-zeta").unwrap();
+
+    let manual_file = temporary
+        .path()
+        .join("facets/alpha/entities/rel_manual/entity.json");
+    let manual_before = fs::read(&manual_file).unwrap();
+
+    let expected_damage = vec![
+        "facets/alpha/entities/bad_a/entity.json".to_owned(),
+        "facets/zeta/entities/bad_z/entity.json".to_owned(),
+    ];
+
+    let plan = plan_facet_entity_relationships(temporary.path()).unwrap();
+    assert_eq!(plan.damaged_paths, expected_damage);
+    assert_eq!(
+        plan.relationships
+            .iter()
+            .map(|r| (
+                r.facet_dir.as_str(),
+                r.relationship_dir.as_str(),
+                r.entity_id.as_str(),
+                r.is_detached,
+                r.detached_by.as_deref(),
+            ))
+            .collect::<Vec<_>>(),
+        vec![
+            (".dot_facet", ".dot_rel", "target", true, Some("hide")),
+            ("alpha", "rel_manual", "target", true, None),
+            ("alpha", "rel_stale", "target", false, Some("hide")),
+            ("alpha", "target", "target", true, Some("hide")),
+        ]
+    );
+
+    let report = unblock_journal_entity(temporary.path(), "target").unwrap();
+    assert_eq!(report.facets_reattached, vec![".dot_facet", "alpha"]);
+    assert_eq!(report.relationships_unreadable, expected_damage);
+    assert_eq!(
+        journal_entity_value(temporary.path(), "target").get("blocked"),
+        None
+    );
+    for (facet, rel) in [
+        (".dot_facet", ".dot_rel"),
+        ("alpha", "target"),
+        ("alpha", "rel_stale"),
+    ] {
+        let value = relationship_value(temporary.path(), facet, rel);
+        assert_eq!(value.get("detached"), None, "{facet}/{rel}");
+        assert_eq!(value.get("detached_by"), None, "{facet}/{rel}");
+    }
+    assert_eq!(fs::read(&manual_file).unwrap(), manual_before);
+
+    // Hide on the now-visible entity refuses damaged neighbors without mutating disk.
+    let identity_file = temporary.path().join("entities/target/entity.json");
+    let dot_file = temporary
+        .path()
+        .join("facets/.dot_facet/entities/.dot_rel/entity.json");
+    let identity_before = fs::read(&identity_file).unwrap();
+    let dot_before = fs::read(&dot_file).unwrap();
+    let err = block_journal_entity(temporary.path(), "target").unwrap_err();
+    assert!(matches!(
+        err,
+        FacetEntityLifecycleError::RelationshipsUnreadable { ref path }
+            if path == "facets/alpha/entities/bad_a/entity.json"
+    ));
+    assert_eq!(fs::read(&identity_file).unwrap(), identity_before);
+    assert_eq!(fs::read(&dot_file).unwrap(), dot_before);
+
+    // Clearing the damaged files lets hide detach dot and effective-ID links while skipping empty_dir.
+    fs::remove_dir_all(bad_alpha.parent().unwrap()).unwrap();
+    fs::remove_dir_all(bad_zeta.parent().unwrap()).unwrap();
+    let hide_report = block_journal_entity(temporary.path(), "target").unwrap();
+    assert_eq!(hide_report.facets_detached, vec![".dot_facet", "alpha"]);
+    assert_eq!(
+        relationship_value(temporary.path(), ".dot_facet", ".dot_rel")["detached_by"],
+        "hide"
+    );
+    assert_eq!(
+        relationship_value(temporary.path(), "alpha", "target")["detached_by"],
+        "hide"
+    );
+    assert_eq!(fs::read(&manual_file).unwrap(), manual_before);
+}
+
+#[cfg(unix)]
+#[test]
+fn hide_refuses_and_unhide_reports_escaping_facet_entities_dir() {
+    use std::os::unix::fs::symlink;
+
+    let temporary = tempfile::tempdir().unwrap();
+    let outside = tempfile::tempdir().unwrap();
+    write_journal_entity_with_fields(
+        temporary.path(),
+        "target",
+        json!({"id": "target", "name": "Target"}),
+    );
+    create_test_facet(temporary.path(), "work");
+    fs::create_dir_all(temporary.path().join("facets/bad_facet")).unwrap();
+    symlink(
+        outside.path(),
+        temporary.path().join("facets/bad_facet/entities"),
+    )
+    .unwrap();
+    write_facet_relationship(
+        temporary.path(),
+        "work",
+        "rel_work",
+        json!({"entity_id": "target", "role": "engineer"}),
+    );
+
+    let identity_file = temporary.path().join("entities/target/entity.json");
+    let work_file = temporary
+        .path()
+        .join("facets/work/entities/rel_work/entity.json");
+    let identity_before = fs::read(&identity_file).unwrap();
+    let work_before = fs::read(&work_file).unwrap();
+
+    let err = block_journal_entity(temporary.path(), "target").unwrap_err();
+    assert!(matches!(
+        err,
+        FacetEntityLifecycleError::RelationshipsUnreadable { ref path }
+            if path == "facets/bad_facet/entities"
+    ));
+    assert_eq!(fs::read(&identity_file).unwrap(), identity_before);
+    assert_eq!(fs::read(&work_file).unwrap(), work_before);
+
+    // On a hidden entity, unhide reports the damaged entities dir and still reattaches readable work.
+    write_journal_entity_with_fields(
+        temporary.path(),
+        "target",
+        json!({"id": "target", "name": "Target", "blocked": true}),
+    );
+    write_facet_relationship(
+        temporary.path(),
+        "work",
+        "rel_work",
+        json!({"entity_id": "target", "detached": true, "detached_by": "hide"}),
+    );
+    let report = unblock_journal_entity(temporary.path(), "target").unwrap();
+    assert_eq!(report.facets_reattached, vec!["work"]);
+    assert_eq!(
+        report.relationships_unreadable,
+        vec!["facets/bad_facet/entities"]
+    );
+    assert_eq!(
+        journal_entity_value(temporary.path(), "target").get("blocked"),
+        None
+    );
+    assert_eq!(
+        relationship_value(temporary.path(), "work", "rel_work").get("detached"),
+        None
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn outer_facets_failure_propagates_from_plan_and_unhide() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+
+    // Escaping `facets` symlink fails containment in `facets_dir`.
+    {
+        let temporary = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        write_journal_entity_with_fields(
+            temporary.path(),
+            "target",
+            json!({"id": "target", "name": "Target", "blocked": true}),
+        );
+        symlink(outside.path(), temporary.path().join("facets")).unwrap();
+
+        assert!(matches!(
+            plan_facet_entity_relationships(temporary.path()),
+            Err(crate::FacetStoreError::Path(_))
+        ));
+        assert!(matches!(
+            unblock_journal_entity(temporary.path(), "target"),
+            Err(FacetEntityLifecycleError::FacetStore(
+                crate::FacetStoreError::Path(_)
+            ))
+        ));
+        assert_eq!(
+            journal_entity_value(temporary.path(), "target")["blocked"],
+            true
+        );
+    }
+
+    // Unreadable `facets/` directory fails `list_dir_entries`.
+    {
+        let temporary = tempfile::tempdir().unwrap();
+        write_journal_entity_with_fields(
+            temporary.path(),
+            "target",
+            json!({"id": "target", "name": "Target", "blocked": true}),
+        );
+        let facets = temporary.path().join("facets");
+        fs::create_dir_all(&facets).unwrap();
+        struct RestoreMode<'a>(&'a Path);
+        impl Drop for RestoreMode<'_> {
+            fn drop(&mut self) {
+                let _ = fs::set_permissions(self.0, fs::Permissions::from_mode(0o700));
+            }
+        }
+        let _restore = RestoreMode(&facets);
+        fs::set_permissions(&facets, fs::Permissions::from_mode(0o000)).unwrap();
+        if fs::read_dir(&facets).is_ok() {
+            return;
+        }
+
+        assert!(matches!(
+            plan_facet_entity_relationships(temporary.path()),
+            Err(crate::FacetStoreError::Path(_))
+        ));
+        assert!(matches!(
+            unblock_journal_entity(temporary.path(), "target"),
+            Err(FacetEntityLifecycleError::FacetStore(
+                crate::FacetStoreError::Path(_)
+            ))
+        ));
+        assert_eq!(
+            journal_entity_value(temporary.path(), "target")["blocked"],
+            true
+        );
+    }
 }

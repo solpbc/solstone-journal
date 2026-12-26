@@ -46,7 +46,7 @@ use solstone_core_time::Precision;
 use crate::{FacetTrustLockError, hold_facet_trust_lock};
 
 use super::error::{FacetStoreError, FacetWriteError};
-use super::identity::read_facet_entity_link;
+use super::identity::{FacetEntityLinkSnapshot, read_facet_entity_link};
 use super::map::list_facet_entity_directories;
 use super::paths::facets_dir;
 use super::reference_scan::{EntityReferenceBreakdown, scan_entity_references};
@@ -436,14 +436,14 @@ pub struct FacetRelationshipPlan {
     pub damaged_paths: Vec<String>,
 }
 
-/// Plan facet relationships across every facet in the journal.
-///
-/// Encounters unreadable directories or malformed links without halting,
-/// collecting them into `damaged_paths` while preserving traversal order.
-pub fn plan_facet_entity_relationships(
+/// Walk every facet relationship directory in deterministic traversal order,
+/// invoking `on_link` for each readable link and recording unreadable or
+/// escaping sub-paths in `damaged_paths`. Outer `facets/` lookup or listing
+/// failures propagate immediately.
+fn walk_facet_entity_relationships(
     journal_root: &Path,
-) -> Result<FacetRelationshipPlan, FacetStoreError> {
-    let mut relationships = Vec::new();
+    mut on_link: impl FnMut(&str, String, FacetEntityLinkSnapshot),
+) -> Result<Vec<String>, FacetStoreError> {
     let mut damaged_paths = Vec::new();
     let facet_entries =
         list_dir_entries(&facets_dir(journal_root)?).map_err(FacetStoreError::from)?;
@@ -477,13 +477,13 @@ pub fn plan_facet_entity_relationships(
                 continue;
             }
         };
+        let link_dirs = crate::facet_links::LinkDirs::for_facet(journal_root, &facet_dir);
         for rel_entry in rel_entries
             .into_iter()
             .filter(|e| e.kind == DirEntryKind::Directory)
         {
             let relationship_dir = rel_entry.name.to_string_lossy().into_owned();
-            let link_rel = crate::facet_links::LinkDirs::for_facet(journal_root, &facet_dir)
-                .link_rel(&relationship_dir);
+            let link_rel = link_dirs.link_rel(&relationship_dir);
             let link_path = match contained_path(journal_root, &link_rel) {
                 Ok(p) => p,
                 Err(_) => {
@@ -509,6 +509,22 @@ pub fn plan_facet_entity_relationships(
                     continue;
                 }
             };
+            on_link(&facet_dir, relationship_dir, link);
+        }
+    }
+    Ok(damaged_paths)
+}
+
+/// Plan facet relationships across every facet in the journal.
+///
+/// Encounters unreadable directories or malformed links without halting,
+/// collecting them into `damaged_paths` while preserving traversal order.
+pub fn plan_facet_entity_relationships(
+    journal_root: &Path,
+) -> Result<FacetRelationshipPlan, FacetStoreError> {
+    let mut relationships = Vec::new();
+    let damaged_paths =
+        walk_facet_entity_relationships(journal_root, |facet_dir, relationship_dir, link| {
             let is_detached = link.value().get("detached") == Some(&Value::Bool(true));
             let detached_by = link
                 .value()
@@ -519,14 +535,13 @@ pub fn plan_facet_entity_relationships(
             let value = link.into_value();
             relationships.push(PlannedFacetRelationship {
                 entity_id,
-                facet_dir: facet_dir.clone(),
+                facet_dir: facet_dir.to_owned(),
                 relationship_dir,
                 is_detached,
                 detached_by,
                 value,
             });
-        }
-    }
+        })?;
     Ok(FacetRelationshipPlan {
         relationships,
         damaged_paths,
@@ -695,80 +710,16 @@ fn unblock_journal_entity_inner(
     }
 
     let mut facets_reattached = Vec::new();
-    let mut relationships_unreadable = Vec::new();
     let mut to_reattach = Vec::new();
 
-    let facet_entries =
-        list_dir_entries(&facets_dir(journal_root)?).map_err(FacetStoreError::from)?;
-    for entry in facet_entries
-        .into_iter()
-        .filter(|entry| entry.kind == DirEntryKind::Directory)
-    {
-        let facet_dir = entry.name.to_string_lossy().into_owned();
-        let entities_rel = format!("facets/{facet_dir}/entities");
-        let entities_path = match contained_path(journal_root, &entities_rel) {
-            Ok(p) => p,
-            Err(_) => {
-                relationships_unreadable.push(entities_rel);
-                continue;
-            }
-        };
-        let entities_exists = match path_lexists(&entities_path) {
-            Ok(exists) => exists,
-            Err(_) => {
-                relationships_unreadable.push(entities_rel);
-                continue;
-            }
-        };
-        if !entities_exists {
-            continue;
-        }
-        let rel_entries = match list_dir_entries(&entities_path) {
-            Ok(entries) => entries,
-            Err(_) => {
-                relationships_unreadable.push(entities_rel);
-                continue;
-            }
-        };
-        for rel_entry in rel_entries
-            .into_iter()
-            .filter(|e| e.kind == DirEntryKind::Directory)
-        {
-            let relationship_dir = rel_entry.name.to_string_lossy().into_owned();
-            let link_rel = crate::facet_links::LinkDirs::for_facet(journal_root, &facet_dir)
-                .link_rel(&relationship_dir);
-            let link_path = match contained_path(journal_root, &link_rel) {
-                Ok(p) => p,
-                Err(_) => {
-                    relationships_unreadable.push(link_rel);
-                    continue;
-                }
-            };
-            let link_exists = match path_lexists(&link_path) {
-                Ok(exists) => exists,
-                Err(_) => {
-                    relationships_unreadable.push(link_rel);
-                    continue;
-                }
-            };
-            if !link_exists {
-                continue;
-            }
-            let link = match read_facet_entity_link(journal_root, &facet_dir, &relationship_dir) {
-                Ok(Some(link)) => link,
-                Ok(None) => continue,
-                Err(_) => {
-                    relationships_unreadable.push(link_rel);
-                    continue;
-                }
-            };
+    let relationships_unreadable =
+        walk_facet_entity_relationships(journal_root, |facet_dir, relationship_dir, link| {
             if link.entity_id() == entity_id
                 && link.value().get("detached_by").and_then(Value::as_str) == Some(HIDE_DETACHED_BY)
             {
-                to_reattach.push((facet_dir.clone(), relationship_dir));
+                to_reattach.push((facet_dir.to_owned(), relationship_dir));
             }
-        }
-    }
+        })?;
 
     for (facet_dir, relationship_dir) in to_reattach {
         if set_facet_entity_link_detached(journal_root, &facet_dir, &relationship_dir, false, None)?
