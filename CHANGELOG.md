@@ -30,6 +30,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the sources and imports views, the side rail or bottom bar now brings you back to what you had open, where you left it: the same search, the same place in the list, and what you'd typed for an import. going back to the list from an import's steps does too. a file you've chosen but not imported yet isn't kept, so the dashboard asks before you leave it behind. this lasts while the dashboard stays open. before, each view started over.
 - on the more view, what you type to filter the views is still there when you come back from most views. before, it was cleared each time you left.
 - on a phone, you can now pin views from the more view. the bottom bar shows the two pinned first.
+- on a phone or in a narrow window, the bottom bar now shows each name in full, even with large text. if they don't all fit, the ones left out come first on the more view. before, long names could be cut short.
 
 ### Fixed
 
@@ -43,6 +44,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - with your dashboard PIN on, entering it no longer closes an activity you had open underneath. before, on a phone or in a narrow window, it could close, and a correction you'd started under "that's not right" was lost.
 - with your dashboard PIN on, "lock" in the side rail and bottom bar now has an icon and lines up with the other names. on a narrow phone, it no longer cuts "memories" short.
 - on a phone or in a narrow window, moving through a view with the tab key now keeps what you're on above the bottom bar. before, the bar could hide it.
+- on a phone or in a narrow window, when something you open from an activity is slow or doesn't open, the activity now says so, and you can cancel or try again there. before, the message was hidden behind it.
+- on the activities and experiences views, once you start an edit, a link you'd just chosen no longer opens its page. before, a slow page could open while you were typing.
 - on the experiences view, when you edit an experience beside the list in a short window or with large text, you can now scroll to what you're typing and to the save button. before, both could be out of reach.
 - on the suggestions view, an entry listed under a suggestion now opens the recording it came from. before, when you had recordings from two devices at the same time, it could open the other one.
 - on the suggestions view, if you leave while one answer is still being saved for several names, a notice now says a change wasn't saved.
