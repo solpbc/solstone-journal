@@ -925,7 +925,7 @@ journal.window.entities.detected.page.range = { $total_quantity ->
 
 journal.window.entities.detected.unhide.failed = { $entity_name }を再表示できませんでした。変更はありません。
 
-journal.window.entities.edit.type.leave.person.warning = 種類を"人"以外に変更すると、この項目では自動の話者照合とプロフィール写真用の顔照合がオフになります。保存済みのサンプルはジャーナルに残り、種類を戻したときもそのままです。
+journal.window.entities.edit.type.leave.person.warning = 種類を「人」以外に変更すると、この項目では自動の話者照合とプロフィール写真用の顔照合がオフになります。保存済みのサンプルはジャーナルに残り、種類を戻したときもそのままです。
 
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = 今後この名前をジャーナルが再び見つけた場合、新しいエンティティとして追加されます。
 
@@ -1343,7 +1343,7 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
 
 journal.window.entities.merge.preview.direction = { $source_name }を{ $target_name }に統合
 
-journal.window.entities.merge.preview.direction.keep.aka = { $source_name }を{ $target_name }に統合 · "{ $source_name }"を別名として残す
+journal.window.entities.merge.preview.direction.keep.aka = { $source_name }を{ $target_name }に統合 · 「{ $source_name }」を別名として残す
 
 journal.window.entities.merge.preview.failed = 統合のプレビューを読み込めませんでした。変更はありません。
 
@@ -1769,13 +1769,13 @@ journal.window.entities.scope.showing.facet = { $facet_name }を表示中 ⌄
 
 journal.window.entities.scope.showing.journal = ジャーナル全体を表示中 ⌄
 
-journal.window.entities.search.finding.names = "{ $query }"に一致するエンティティを検索しています…
+journal.window.entities.search.finding.names = 「{ $query }」に一致するエンティティを検索しています…
 
 journal.window.entities.search.finding.type = { $entity_type }のエンティティを検索しています…
 
-journal.window.entities.search.finding.type.and.names = "{ $query }"に一致する{ $entity_type }のエンティティを検索しています…
+journal.window.entities.search.finding.type.and.names = 「{ $query }」に一致する{ $entity_type }のエンティティを検索しています…
 
-journal.window.entities.search.none.match = "{ $query }"に一致するエンティティはありません。
+journal.window.entities.search.none.match = 「{ $query }」に一致するエンティティはありません。
 
 journal.window.entities.search.placeholder.entity.count = { $total_quantity ->
    *[other] { $total }件のエンティティを検索
@@ -1863,15 +1863,15 @@ journal.window.entities.trust.history.suggested.by = 提案元: { $agent_name }
 
 journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · 別名: { $aliases }
 
-journal.window.entities.trust.merge.action.named = "{ $target_name }"に統合
+journal.window.entities.trust.merge.action.named = 「{ $target_name }」に統合
 
 journal.window.entities.trust.merge.cancel = 別々のままにする
 
 journal.window.entities.trust.merge.confirm = { $source_name }を{ $target_name }に統合しますか？ 統合は元に戻せません。
 
-journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }"を"{ $target_name }"に統合しますか？ この操作は元に戻せず、名前は"{ $target_name }"が残ります。メモ、分野の関連付け、声のサンプル、写真は"{ $target_name }"にまとまり、"{ $source_name }"は別名として残ります。
+journal.window.entities.trust.merge.confirm.v2 = 「{ $source_name }」を「{ $target_name }」に統合しますか？ この操作は元に戻せず、名前は「{ $target_name }」が残ります。メモ、分野の関連付け、声のサンプル、写真は「{ $target_name }」にまとまり、「{ $source_name }」は別名として残ります。
 
-journal.window.entities.trust.merge.preview.also.joins = メモ、分野の関連付け、声のサンプル、写真は"{ $target_name }"にまとまり、"{ $source_name }"は別名として残ります。
+journal.window.entities.trust.merge.preview.also.joins = メモ、分野の関連付け、声のサンプル、写真は「{ $target_name }」にまとまり、「{ $source_name }」は別名として残ります。
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
    *[other] { $voice_total_quantity ->
@@ -1911,7 +1911,7 @@ journal.window.entities.trust.merge.preview.item.voice = { $voice_samples_quanti
 
 journal.window.entities.trust.merge.preview.no.counts = 更新するメモ、声のサンプル、話者ラベル、アクティビティはありません。
 
-journal.window.entities.trust.merge.preview.photo.conflict = どちらにも選んだプロフィール写真があるため、"{ $target_name }"のものが残ります。
+journal.window.entities.trust.merge.preview.photo.conflict = どちらにも選んだプロフィール写真があるため、「{ $target_name }」のものが残ります。
 
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
    *[other] { $emails_quantity ->
@@ -1919,7 +1919,7 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
     }
 }
 
-journal.window.entities.trust.merge.swap.direction = 代わりに"{ $source_name }"を名前として残す
+journal.window.entities.trust.merge.swap.direction = 代わりに「{ $source_name }」を名前として残す
 
 journal.window.entities.unhide.done = { $entity_name }を再表示しました。
 
@@ -2171,7 +2171,7 @@ journal.window.network.computer.linux.note = linuxでは、リンクを{ $filena
 
 journal.window.network.computer.step.one = 下のペアリングリンクをそのコンピューターに送り、そこで開きます
 
-journal.window.network.computer.step.two = "solstoneアプリで開く"を選ぶか、solstoneアプリのリンク入力欄にリンクを貼り付けます
+journal.window.network.computer.step.two = 「solstoneアプリで開く」を選ぶか、solstoneアプリのリンク入力欄にリンクを貼り付けます
 
 journal.window.network.connection.line.labels.connected.connected.now = 現在接続中
 
@@ -2420,9 +2420,9 @@ journal.window.network.identity.id.label = ジャーナルID
 
 journal.window.network.local.network.agents.closes.note = エージェント画面でオフにすると、閉じられます。
 
-journal.window.network.local.network.agents.note = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。
+journal.window.network.local.network.agents.note = 「同じネットワークのエージェント」がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。
 
-journal.window.network.local.network.agents.on = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。エージェント画面でオフにすると、閉じられます。
+journal.window.network.local.network.agents.on = 「同じネットワークのエージェント」がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。エージェント画面でオフにすると、閉じられます。
 
 journal.window.network.local.network.close.confirm = ネットワーク上のデバイスに対してジャーナルを閉じますか？ 今ネットワーク経由で接続しているデバイスはすべて切断されます。
 
@@ -2432,7 +2432,7 @@ journal.window.network.local.network.failed = ネットワーク上のデバイ�
 
 journal.window.network.local.network.firewall.blocked = windowsがネットワーク上のデバイスからジャーナルへの接続をブロックしています。
 
-journal.window.network.local.network.firewall.blocked.note = windowsにjournalの受信ブロック規則があります。"キャンセル"を選んだ後に残ることがあります。管理者が{ $windowsRules }を開いて、このジャーナルの{ $executable }のブロック規則を削除し、ファイアウォール経由でjournalを許可する必要があります。その後、この画面を再読み込みしてください。
+journal.window.network.local.network.firewall.blocked.note = windowsにjournalの受信ブロック規則があります。「キャンセル」を選んだ後に残ることがあります。管理者が{ $windowsRules }を開いて、このジャーナルの{ $executable }のブロック規則を削除し、ファイアウォール経由でjournalを許可する必要があります。その後、この画面を再読み込みしてください。
 
 journal.window.network.local.network.firewall.note = windowsが確認を表示せず、それでもデバイスからジャーナルに接続できない場合は、以前windowsで選んだ設定がjournalをブロックしている可能性があります。管理者は{ $windowsSecurity }の{ $windowsPath }で許可できます。
 
@@ -2452,7 +2452,7 @@ journal.window.network.local.network.paired.closed.note = プライベートネ�
 
 journal.window.network.local.network.this.pc = ネットワーク上のデバイスには閉じています
 
-journal.window.network.local.network.this.pc.note = このコンピューター上のsolstoneアプリは"デバイスをペアリング"から引き続きペアリングでき、プライベートネットワークがオンになれば別のデバイスも同様にペアリングできます。スマートフォンや別のコンピューターを自分のネットワーク経由でペアリングするには、そのデバイスに対してジャーナルを開いてください。
+journal.window.network.local.network.this.pc.note = このコンピューター上のsolstoneアプリは「デバイスをペアリング」から引き続きペアリングでき、プライベートネットワークがオンになれば別のデバイスも同様にペアリングできます。スマートフォンや別のコンピューターを自分のネットワーク経由でペアリングするには、そのデバイスに対してジャーナルを開いてください。
 
 journal.window.network.local.network.windows.asks.note = その後、windowsがjournalのネットワーク使用を許可するか尋ねることがあり、標準アカウントでは管理者が許可する必要があります。
 
@@ -2530,7 +2530,7 @@ journal.window.network.pair.start.fail.body = ペアリングを開始できま�
 
 journal.window.network.pair.start.paired.device.body = ペアリングを開始できませんでした。先にこのデバイスのペアリングを完了してください。
 
-journal.window.network.pair.success.named.device = "{ $device_name }"からジャーナルに接続できるようになりました
+journal.window.network.pair.success.named.device = 「{ $device_name }」からジャーナルに接続できるようになりました
 
 journal.window.network.pair.this.computer.cta = このコンピューター上のsolstoneアプリをペアリング
 
@@ -2706,7 +2706,7 @@ journal.window.network.success.verify.note.this.computer = solstoneアプリが�
 
 journal.window.network.text.loading.network = ネットワークを読み込んでいます…
 
-journal.window.network.this.computer.app.finds = このコンピューター上のsolstoneアプリがまだペアリングされていない場合、アプリがジャーナルを自動で見つけられます。アプリを開き、"ジャーナルに接続"を選んでください。代わりにリンクを使うには:
+journal.window.network.this.computer.app.finds = このコンピューター上のsolstoneアプリがまだペアリングされていない場合、アプリがジャーナルを自動で見つけられます。アプリを開き、「ジャーナルに接続」を選んでください。代わりにリンクを使うには:
 
 journal.window.network.this.computer.step.one = 下のペアリングリンクをコピーし、このコンピューターのブラウザで開きます
 
@@ -2954,7 +2954,7 @@ journal.window.stored.body.summary.oura.read.heartrate = { $quantity ->
    *[other] - { $endpoint }: 読み取り済み: { $days }の測定値{ $count }件
 }
 
-journal.window.stored.body.summary.oura.refusal.documented = これには"{ $scope }"の権限が必要です。取り込むには、Ouraをもう一度接続して許可してください
+journal.window.stored.body.summary.oura.refusal.documented = これには「{ $scope }」の権限が必要です。取り込むには、Ouraをもう一度接続して許可してください
 
 journal.window.stored.body.summary.oura.refusal.named = Ouraによると、これには{ $scopes }の権限が必要です。取り込むには、Ouraをもう一度接続して許可してください
 

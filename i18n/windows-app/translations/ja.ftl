@@ -294,19 +294,19 @@ journal.windows.network.not.reachable = 今、デバイスからジャーナル�
 
 journal.windows.network.open = ネットワーク上のデバイスに開いています
 
-journal.windows.network.open.agents = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。
+journal.windows.network.open.agents = 「同じネットワークのエージェント」がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。
 
-journal.windows.network.open.agents.windows = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前にwindowsで選んだ設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの"ファイアウォールとネットワーク保護" › "ファイアウォールによるアプリケーションの許可"で許可できます。
+journal.windows.network.open.agents.windows = 「同じネットワークのエージェント」がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前にwindowsで選んだ設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの「ファイアウォールとネットワーク保護」 › 「ファイアウォールによるアプリケーションの許可」で許可できます。
 
 journal.windows.network.open.cta = ネットワーク上のデバイスに開く
 
 journal.windows.network.open.direct = 同じネットワーク上のデバイスは、ジャーナルと直接ペアリングできます。
 
-journal.windows.network.open.direct.windows = 同じネットワーク上のデバイスは、ジャーナルと直接ペアリングできます。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前にwindowsで選んだ設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの"ファイアウォールとネットワーク保護" › "ファイアウォールによるアプリケーションの許可"で許可できます。
+journal.windows.network.open.direct.windows = 同じネットワーク上のデバイスは、ジャーナルと直接ペアリングできます。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前にwindowsで選んだ設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの「ファイアウォールとネットワーク保護」 › 「ファイアウォールによるアプリケーションの許可」で許可できます。
 
-journal.windows.network.open.until = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。ジャーナルのエージェント画面でオフにすると閉じます。
+journal.windows.network.open.until = 「同じネットワークのエージェント」がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。ジャーナルのエージェント画面でオフにすると閉じます。
 
-journal.windows.network.open.until.windows = "同じネットワークのエージェント"がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。ジャーナルのエージェント画面でオフにすると閉じます。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前にwindowsで選んだ設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの"ファイアウォールとネットワーク保護" › "ファイアウォールによるアプリケーションの許可"で許可できます。
+journal.windows.network.open.until.windows = 「同じネットワークのエージェント」がオンの間、ジャーナルはネットワーク上のデバイスに開いたままです。ジャーナルのエージェント画面でオフにすると閉じます。windowsの確認が出ないのにデバイスからジャーナルに接続できない場合は、以前にwindowsで選んだ設定がjournalをブロックしている可能性があります。管理者はWindows セキュリティの「ファイアウォールとネットワーク保護」 › 「ファイアウォールによるアプリケーションの許可」で許可できます。
 
 journal.windows.never.connected = まだ接続していません
 
@@ -328,7 +328,7 @@ journal.windows.pair.this.pc = このPC上のsolstoneアプリをペアリング
 
 journal.windows.paired.done = 完了
 
-journal.windows.paired.heading = "{ $label }"からジャーナルに接続できるようになりました
+journal.windows.paired.heading = 「{ $label }」からジャーナルに接続できるようになりました
 
 journal.windows.paired.heading.unnamed = 新しいデバイスからジャーナルに接続できるようになりました
 

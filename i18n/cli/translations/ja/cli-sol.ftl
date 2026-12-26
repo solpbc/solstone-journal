@@ -612,19 +612,19 @@ journal.cli.backup.run.taken.over = バックアップに失敗しました: ジ
 
 journal.cli.backup.skipped.turning.off = バックアップをオフにして削除しているため、今回は実行されませんでした。
 
-journal.cli.backup.step.check.storage = ストレージや認証情報が変更された場合は、ジャーナルで"保存先を変更"を選んでください。それ以外の場合は、サポートにお問い合わせください。
+journal.cli.backup.step.check.storage = ストレージや認証情報が変更された場合は、ジャーナルで「保存先を変更」を選んでください。それ以外の場合は、サポートにお問い合わせください。
 
-journal.cli.backup.step.find.storage = バケットとフォルダがまだそこにあることを確認してください。移動した場合は、ジャーナルで"保存先を変更"を選んでください。なくなっている場合は、新しくセットアップする前にサポートにお問い合わせください。
+journal.cli.backup.step.find.storage = バケットとフォルダがまだそこにあることを確認してください。移動した場合は、ジャーナルで「保存先を変更」を選んでください。なくなっている場合は、新しくセットアップする前にサポートにお問い合わせください。
 
 journal.cli.backup.step.if.this.stays = この状態が続く場合は、サポートにお問い合わせください。
 
-journal.cli.backup.step.link.again = ジャーナルで"バックアップをセットアップ"を選んで、もう一度リンクしてください。sol pbcが以前のコピーをもう保持していない場合、新しいバックアップが始まります。再びリンクが拒否される場合は、サポートにお問い合わせください。
+journal.cli.backup.step.link.again = ジャーナルで「バックアップをセットアップ」を選んで、もう一度リンクしてください。sol pbcが以前のコピーをもう保持していない場合、新しいバックアップが始まります。再びリンクが拒否される場合は、サポートにお問い合わせください。
 
 journal.cli.backup.step.support = サポート: { $support_link }
 
 journal.cli.backup.step.try.by.hand = もう一度試すには`{ $command_run }`を実行してください。繰り返す場合は、サポートにお問い合わせください。
 
-journal.cli.backup.step.turn.on.in.portal.then.try = そこでオンにしてから、ジャーナルで"今すぐバックアップ"を選んでください。暗号化バックアップが停止してから30日後に、sol pbcは保持しているバックアップを削除します。
+journal.cli.backup.step.turn.on.in.portal.then.try = そこでオンにしてから、ジャーナルで「今すぐバックアップ」を選んでください。暗号化バックアップが停止してから30日後に、sol pbcは保持しているバックアップを削除します。
 
 journal.cli.backup.teardown.already.off = バックアップはすでにオフのため、オフにするものはありません。
 
@@ -1160,7 +1160,7 @@ journal.cli.segment.help.top = usage: { $syntax }{ $break }{ $break }ジャー�
 
 journal.cli.segment.help.verify = usage: { $syntax }{ $break }{ $syntax_line_1 }{ $break }{ $break }位置引数:{ $break }{ $option_4 }区間のパス: { $example_path }{ $break }{ $break }オプション:{ $break }{ $option_7 }このヘルプメッセージを表示して終了する{ $break }{ $option_8 }指定した日のすべての区間を検証する{ $break }{ $option_9 }{ $json_format }として出力する
 
-journal.cli.segment.identity.default = 区間の一覧表示を拒否しました: 名前付きストリームディレクトリ"{ $default_stream }"をレコード識別子として表せません: { $path }
+journal.cli.segment.identity.default = 区間の一覧表示を拒否しました: 名前付きストリームディレクトリ「{ $default_stream }」をレコード識別子として表せません: { $path }
 
 journal.cli.segment.identity.duplicate = 区間の一覧表示を拒否しました: 複数の区間がストリーム{ $stream }のキー{ $key }を共有しています
 

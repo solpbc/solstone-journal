@@ -84,7 +84,7 @@ journal.window.agents.accessible.name.which.agent = どのエージェントか
 
 journal.window.agents.activity.asked.nothing = 検索語や日付は指定されていません。
 
-journal.window.agents.activity.asked.query = "{ $query }"
+journal.window.agents.activity.asked.query = 「{ $query }」
 
 journal.window.agents.activity.asked.range = { $day_from }～{ $day_to }
 
@@ -438,7 +438,7 @@ journal.window.agents.byo.relay.copy.relay.connecting.connecting.to.your.server 
 
 journal.window.agents.byo.relay.copy.relay.forward.refused.your.server.didn.t.let.your = サーバーがジャーナルによるポート443の使用を許可しませんでした。ほかのプログラムがそのポートを使っているか、コマンドが完了しなかった可能性があります。
 
-journal.window.agents.byo.relay.copy.relay.host.key.your.server.s.identity.changed.since = ジャーナルが最後に接続したときから、サーバーのアイデンティティが変わりました。サーバーを再構築した場合は、"もう一度信頼"を選んでください。そうでない場合は、アドレスが今もそのサーバーのものであることを確認してください。
+journal.window.agents.byo.relay.copy.relay.host.key.your.server.s.identity.changed.since = ジャーナルが最後に接続したときから、サーバーのアイデンティティが変わりました。サーバーを再構築した場合は、「もう一度信頼」を選んでください。そうでない場合は、アドレスが今もそのサーバーのものであることを確認してください。
 
 journal.window.agents.byo.relay.copy.relay.not.configured.save.your.server.s.address.first = 先にサーバーのアドレスを保存してください。
 
@@ -608,7 +608,7 @@ journal.window.agents.disclosure.label.your.server.and.dns.records = サーバ�
 
 journal.window.agents.disclosure.label.your.server.uses.another.ssh.port = サーバーが別のSSHポートを使っている場合
 
-journal.window.agents.error.local.network.closed = ジャーナルは、同じネットワークのデバイスからの接続を受け付けていません。"同じネットワークのエージェント"をオンにする前に、ジャーナルが動いているコンピューターでローカルネットワークアクセスを開いてください。
+journal.window.agents.error.local.network.closed = ジャーナルは、同じネットワークのデバイスからの接続を受け付けていません。「同じネットワークのエージェント」をオンにする前に、ジャーナルが動いているコンピューターでローカルネットワークアクセスを開いてください。
 
 journal.window.agents.field.label.agent = エージェント
 
@@ -718,7 +718,7 @@ journal.window.agents.me.off.confirm.body = ジャーナルが動いているコ
 
 journal.window.agents.me.off.receipt = solstone.meはオフです。アドレスとエージェントのペアリングは残っています。
 
-journal.window.agents.me.pairing.cue = 新しいエージェントを接続するには、先に"エージェントを接続"から1回限りのペアリングコードを作成する必要があります。
+journal.window.agents.me.pairing.cue = 新しいエージェントを接続するには、先に「エージェントを接続」から1回限りのペアリングコードを作成する必要があります。
 
 journal.window.agents.memories.agent.heading = { $agent_name }の記憶
 
@@ -802,7 +802,7 @@ journal.window.agents.network.certificate.agent.variables = Claude Codeの起動
 
 journal.window.agents.notice.connected.body = 自分で接続した場合は、何もする必要はありません。心当たりがない場合は、エージェント画面で接続を解除してください。
 
-journal.window.agents.notice.connected.named.title = "{ $agent_name }"がジャーナルに接続できるようになりました
+journal.window.agents.notice.connected.named.title = 「{ $agent_name }」がジャーナルに接続できるようになりました
 
 journal.window.agents.notice.connected.unnamed.title = 新しいエージェントがジャーナルに接続できるようになりました
 
@@ -876,7 +876,7 @@ journal.window.agents.pair.gemini.cli.configure = { $command } { $copy_button }�
 
 journal.window.agents.pair.grok.build.configure = { $command } { $copy_button }を実行し、Grok Buildで{ $menu_command }と入力して{ $server }を選び、{ $login_key }を押して認証してください。
 
-journal.window.agents.pair.needs.local = Tiles (tiles.run)はジャーナルが動いているコンピューター上で接続します。先に"ジャーナルと同じデバイス上のエージェント"をオンにしてください。
+journal.window.agents.pair.needs.local = Tiles (tiles.run)はジャーナルが動いているコンピューター上で接続します。先に「ジャーナルと同じデバイス上のエージェント」をオンにしてください。
 
 journal.window.agents.pair.needs.relay = { $agent_name }はウェブから接続するため、先にsolstone.me（または自分のドメイン）をオンにしてください。
 
@@ -1374,7 +1374,7 @@ journal.window.agents.visible.text.it.hasn.t.tried.to.reach = それ以降、ジ
 
 journal.window.agents.visible.text.it.may.see = 見せる範囲
 
-journal.window.agents.visible.text.it.prints.ready.when.it.s = 完了すると"ready"と表示されます。
+journal.window.agents.visible.text.it.prints.ready.when.it.s = 完了すると「ready」と表示されます。
 
 journal.window.agents.visible.text.it.stays.connected.with.its.memories = 記憶と見せる範囲を保ったまま接続された状態ですが、再開するまでジャーナルを読むことも記憶を使うこともできません。
 
@@ -1994,9 +1994,9 @@ journal.window.backup.copy.management.rotate.confirm.cancel = 今のキーを残
 
 journal.window.backup.copy.management.rotate.confirm.title = 復旧キーを置き換えますか？
 
-journal.window.backup.copy.management.rotate.failed.changing = 新しい復旧キーへの変更が完了しませんでした。"復旧キーを表示"を選んで新しいキーを保存し、古いキーも残してください。もう一度キーを置き換えて同じ新しいキーで完了してください。それでもうまくいかない場合は、ヘルプを見てください。
+journal.window.backup.copy.management.rotate.failed.changing = 新しい復旧キーへの変更が完了しませんでした。「復旧キーを表示」を選んで新しいキーを保存し、古いキーも残してください。もう一度キーを置き換えて同じ新しいキーで完了してください。それでもうまくいかない場合は、ヘルプを見てください。
 
-journal.window.backup.copy.management.rotate.failed.replaced = "復旧キーを表示"を選んで、表示されたキーを保存してください。今はこのキーでバックアップを開けます。
+journal.window.backup.copy.management.rotate.failed.replaced = 「復旧キーを表示」を選んで、表示されたキーを保存してください。今はこのキーでバックアップを開けます。
 
 journal.window.backup.copy.management.rotate.failed.unchanged = 復旧キーは置き換えられませんでした。保存済みのキーをそのまま保管してください。
 
@@ -2038,7 +2038,7 @@ journal.window.backup.copy.management.teardown.cancel.action = バックアッ�
 
 journal.window.backup.copy.management.teardown.confirm.action = バックアップを削除
 
-journal.window.backup.copy.management.teardown.confirm.prompt = 確認のため"delete"と入力してください
+journal.window.backup.copy.management.teardown.confirm.prompt = 確認のため「delete」と入力してください
 
 journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = 古い元のファイルがこのバックアップにしかないかどうかを確認できませんでした。削除する前に再確認し、このバックアップにしかない可能性のあるファイルが見つかった場合や、まだ確認できない場合は停止します。そうでない場合、この操作は暗号化バックアップを削除し、新しいバックアップを停止します。削除したバックアップがこの先戻ることはありません。ジャーナルはそのまま残ります。ここでこのバックアップを削除しても、サービスポータルの設定は変わりません。
 
@@ -2260,7 +2260,7 @@ journal.window.backup.copy.operation.reason.labels.backup.paused = バックア�
 
 journal.window.backup.copy.operation.reason.labels.backup.running = バックアップタスクが実行中のため、何もオフにせず削除もしませんでした。完了を待ってからもう一度お試しください。
 
-journal.window.backup.copy.operation.reason.labels.backup.setup.changed = 新しい復旧キーへの変更が終わる前にバックアップのセットアップが変わったため、もう一度キーを置き換えても完了できません。"復旧キーを表示"を選んで新しいキーを保存し、古いキーも残してから、ヘルプを見てください。
+journal.window.backup.copy.operation.reason.labels.backup.setup.changed = 新しい復旧キーへの変更が終わる前にバックアップのセットアップが変わったため、もう一度キーを置き換えても完了できません。「復旧キーを表示」を選んで新しいキーを保存し、古いキーも残してから、ヘルプを見てください。
 
 journal.window.backup.copy.operation.reason.labels.backup.unavailable = バックアップサービスに接続できませんでした。開始してからもう一度お試しください。
 
@@ -2486,7 +2486,7 @@ journal.window.backup.offload.restore.unreadable.files = { $files_quantity ->
 
 journal.window.backup.offload.restore.unreadable.heading = すべてを復元できませんでした
 
-journal.window.backup.offload.restore.unreadable.step = "この日を復元"を選んで、もう一度お試しください。それでもすべて戻らない場合は、ヘルプを見てください。すべて戻るまでは、バックアップをそのままにしておいてください。オフにしたり、保存先を変えたりしないでください。戻らなかったものの唯一のコピーがある可能性があります。
+journal.window.backup.offload.restore.unreadable.step = 「この日を復元」を選んで、もう一度お試しください。それでもすべて戻らない場合は、ヘルプを見てください。すべて戻るまでは、バックアップをそのままにしておいてください。オフにしたり、保存先を変えたりしないでください。戻らなかったものの唯一のコピーがある可能性があります。
 
 journal.window.backup.offload.stopped.step.daily = バックアップ内のコピーが確認されるまで、元のファイルは外しません。毎日自動で再試行します。続く場合はヘルプを見てください。
 
@@ -2887,9 +2887,9 @@ journal.window.backup.status.step.check.computer.online = ジャーナルが動�
 
 journal.window.backup.status.step.check.not.explained = 以前のバージョンのジャーナルはこのチェックが失敗した理由を保存していないため、バックアップが破損しているかどうかは分かりません。次の週次チェックに通ればこの警告は消えます。それでも残る場合は、ヘルプを見てください。
 
-journal.window.backup.status.step.check.storage = ストレージまたは認証情報が変わった場合は、バックアップ画面で"保存先を変更"を選んでください。それ以外の場合は、ヘルプを見てください。
+journal.window.backup.status.step.check.storage = ストレージまたは認証情報が変わった場合は、バックアップ画面で「保存先を変更」を選んでください。それ以外の場合は、ヘルプを見てください。
 
-journal.window.backup.status.step.find.storage = バケットとフォルダがまだあることを確認してください。移動した場合は、バックアップ画面で"保存先を変更"を選んでください。なくなっている場合は、新しくセットアップする前にヘルプを見てください。
+journal.window.backup.status.step.find.storage = バケットとフォルダがまだあることを確認してください。移動した場合は、バックアップ画面で「保存先を変更」を選んでください。なくなっている場合は、新しくセットアップする前にヘルプを見てください。
 
 journal.window.backup.status.step.get.help = この問題についてヘルプを見てください。
 
@@ -2899,7 +2899,7 @@ journal.window.backup.status.step.leave.damaged = チェックでバックアッ
 
 journal.window.backup.status.step.leave.replaced.storage = このチェックは以前使っていたストレージに対するものです。一部の古い元のファイルはそこにしかない可能性があるため、そのままにして、この問題についてヘルプを見てください。
 
-journal.window.backup.status.step.link.again = バックアップ画面で"バックアップをセットアップ"を選び、もう一度リンクしてください。sol pbcが古いコピーをもう保管していない場合は、新しいコピーを作り始めます。リンクがまた拒否される場合は、ヘルプを見てください。
+journal.window.backup.status.step.link.again = バックアップ画面で「バックアップをセットアップ」を選び、もう一度リンクしてください。sol pbcが古いコピーをもう保管していない場合は、新しいコピーを作り始めます。リンクがまた拒否される場合は、ヘルプを見てください。
 
 journal.window.backup.status.step.moved.computer = ジャーナルを別のコンピューターに移動した場合は、ここでは何もする必要はありません。このコンピューターからバックアップしたい場合や、別のコピーに心当たりがない場合は、もう一度セットアップする前にヘルプを見てください。
 
@@ -2909,11 +2909,11 @@ journal.window.backup.status.step.restart.computer = ジャーナルが動いて
 
 journal.window.backup.status.step.stay.online = バックアップが完了するまでジャーナルをオンラインのままにしてください。それでもタイムアウトする場合は、ヘルプを見てください。
 
-journal.window.backup.status.step.try.by.hand = バックアップ画面で"今すぐバックアップ"を選んで、もう一度お試しください。また起きる場合は、ヘルプを見てください。
+journal.window.backup.status.step.try.by.hand = バックアップ画面で「今すぐバックアップ」を選んで、もう一度お試しください。また起きる場合は、ヘルプを見てください。
 
 journal.window.backup.status.step.turn.on.in.portal = そこでオンにすると、バックアップは自動で再開します。暗号化バックアップが停止してから30日後に、sol pbcは保管しているバックアップを削除します。
 
-journal.window.backup.status.step.turn.on.in.portal.then.try = そこでオンにしてから、バックアップ画面で"今すぐバックアップ"を選んでください。暗号化バックアップが停止してから30日後に、sol pbcは保管しているバックアップを削除します。
+journal.window.backup.status.step.turn.on.in.portal.then.try = そこでオンにしてから、バックアップ画面で「今すぐバックアップ」を選んでください。暗号化バックアップが停止してから30日後に、sol pbcは保管しているバックアップを削除します。
 
 journal.window.backup.status.step.wait = ジャーナルが自動で再試行します。続く場合はヘルプを見てください。
 
@@ -3271,9 +3271,9 @@ journal.window.content.protected.video.body = 受け取り（画面と音声）�
 
 journal.window.content.protected.video.body.app = 受け取り（画面と音声）が一時停止している間に、{ $app }で{ $service }のウィンドウが約{ $duration }画面に表示されていました。
 
-journal.window.content.protected.video.body.app.title = 受け取り（画面と音声）が一時停止している間に、{ $app }で"{ $title }"というタイトルの{ $service }のウィンドウが約{ $duration }画面に表示されていました。
+journal.window.content.protected.video.body.app.title = 受け取り（画面と音声）が一時停止している間に、{ $app }で「{ $title }」というタイトルの{ $service }のウィンドウが約{ $duration }画面に表示されていました。
 
-journal.window.content.protected.video.body.title = 受け取り（画面と音声）が一時停止している間に、"{ $title }"というタイトルの{ $service }のウィンドウが約{ $duration }画面に表示されていました。
+journal.window.content.protected.video.body.title = 受け取り（画面と音声）が一時停止している間に、「{ $title }」というタイトルの{ $service }のウィンドウが約{ $duration }画面に表示されていました。
 
 journal.window.content.protected.video.heading = ## 保護された動画: { $service }
 
@@ -3573,13 +3573,13 @@ journal.window.talent.pulse.gap.sense.read = 区間{ $segment }の判定の根�
 
 journal.window.talent.pulse.title.unavailable = 要約は利用できません
 
-journal.window.talent.story.line.message.owner = { $date }のメッセージでの発言: "{ $quote }"
+journal.window.talent.story.line.message.owner = { $date }のメッセージでの発言: 「{ $quote }」
 
-journal.window.talent.story.line.owner = 発言: "{ $quote }"
+journal.window.talent.story.line.owner = 発言: 「{ $quote }」
 
-journal.window.talent.story.message.agent = { $date }のメッセージでのエージェントの発言: "{ $quote }"
+journal.window.talent.story.message.agent = { $date }のメッセージでのエージェントの発言: 「{ $quote }」
 
-journal.window.talent.story.message.owner = { $date }のメッセージでの自分の発言: "{ $quote }"
+journal.window.talent.story.message.owner = { $date }のメッセージでの自分の発言: 「{ $quote }」
 
 journal.window.talent.story.notes.date.missing = メッセージの日付は利用できません
 
@@ -3591,10 +3591,10 @@ journal.window.talent.story.notes.recorded = 日時: { $date }
 
 journal.window.talent.story.notes.recorded.app = 日時: { $date } · { $app }
 
-journal.window.talent.story.speech.named = { $name }の発言: "{ $quote }"
+journal.window.talent.story.speech.named = { $name }の発言: 「{ $quote }」
 
-journal.window.talent.story.speech.numbered = ジャーナルが特定していない話者{ $speaker }の発言: "{ $quote }"
+journal.window.talent.story.speech.numbered = ジャーナルが特定していない話者{ $speaker }の発言: 「{ $quote }」
 
-journal.window.talent.story.speech.owner = 自分の発言: "{ $quote }"
+journal.window.talent.story.speech.owner = 自分の発言: 「{ $quote }」
 
-journal.window.talent.story.speech.unknown = 未特定の話者の発言: "{ $quote }"
+journal.window.talent.story.speech.unknown = 未特定の話者の発言: 「{ $quote }」

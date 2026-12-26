@@ -88,7 +88,7 @@ journal.mac.devices.open.fresh.link = 新しいリンクを開く
 
 journal.mac.devices.paired.done = 完了
 
-journal.mac.devices.paired.heading = "{ $label }"からジャーナルに接続できるようになりました
+journal.mac.devices.paired.heading = 「{ $label }」からジャーナルに接続できるようになりました
 
 journal.mac.devices.paired.heading.unnamed = 新しいデバイスからジャーナルに接続できるようになりました
 

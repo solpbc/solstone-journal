@@ -12,7 +12,7 @@ journal.cli.backfill.flags.unknown = usage: { $syntax }{ $line_break }{ $syntax_
 
 journal.cli.backfill.help = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $line_break }ヘッダーのみで停止しているネイティブ{ $line_break }{ $handlers }出力に空の処理記録を追加する{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_5 }このヘルプメッセージを表示して終了する{ $line_break }{ $indent_2 }{ $day_option }{ $gap_6 }{ $date_format }形式の日付 (デフォルトはすべての日){ $line_break }{ $indent_2 }{ $commit_option }{ $gap_7 }対象の{ $jsonl_format }ヘッダーを、空の処理記録を付けて書き直す{ $line_break }{ $indent_2 }{ $dry_run_option }{ $gap_6 }変更を書き込まずに対象の出力をプレビューする{ $line_break }{ $indent_2 }{ $verbose_option }{ $gap_2 }詳細出力を有効にする{ $line_break }{ $indent_2 }{ $debug_option }{ $gap_4 }デバッグログを有効にする
 
-journal.cli.backfill.identity.ambiguous = 名前付きストリームディレクトリ"{ $default_stream }"は項目IDとして表記できません: { $path }
+journal.cli.backfill.identity.ambiguous = 名前付きストリームディレクトリ「{ $default_stream }」は項目IDとして表記できません: { $path }
 
 journal.cli.backfill.identity.duplicate = 複数の区間がストリーム{ $stream }のキー{ $key }を共有しています
 
@@ -100,7 +100,7 @@ journal.cli.maintenance.description.health.mark.raw = 削除できる元のメ�
 
 journal.cli.maintenance.description.health.prune.logs = 古い動作ログを整理して削除する
 
-journal.cli.maintenance.description.retention.owner.voice.originals = "ほかの人の声を含めない"をオンにして処理した最近の録音について、元の音声の削除を完了する
+journal.cli.maintenance.description.retention.owner.voice.originals = 「ほかの人の声を含めない」をオンにして処理した最近の録音について、元の音声の削除を完了する
 
 journal.cli.maintenance.description.speakers.backfill.labels = 話者ラベルがまだ付いていない音声に対して、モデルを使わずに話者を名付ける
 

@@ -564,7 +564,7 @@ journal.cli.describe.pipeline.windows.name.alternate.data.stream = 名前にコ�
 
 journal.cli.describe.pipeline.windows.name.control = 名前に制御文字が含まれています
 
-journal.cli.describe.pipeline.windows.name.dot.component = "."および".."は有効な名前ではありません
+journal.cli.describe.pipeline.windows.name.dot.component = 「.」および「..」は有効な名前ではありません
 
 journal.cli.describe.pipeline.windows.name.empty = 名前が空です
 
@@ -580,7 +580,7 @@ journal.cli.describe.pipeline.windows.name.too.long = 名前が{ $length_limit }
 
 journal.cli.describe.pipeline.windows.name.trailing.dot.or.space = 名前がドットまたはスペースで終わっています
 
-journal.cli.describe.pipeline.windows.path.already.exists = 新規作成のみの実行中に反映先のパスの上位要素"{ $component }"が出現しました
+journal.cli.describe.pipeline.windows.path.already.exists = 新規作成のみの実行中に反映先のパスの上位要素「{ $component }」が出現しました
 
 journal.cli.describe.pipeline.windows.path.classify.install.source = インストール元を分類できませんでした: { $detail }
 
@@ -588,7 +588,7 @@ journal.cli.describe.pipeline.windows.path.component = 反映先のパスの要�
 
 journal.cli.describe.pipeline.windows.path.create.publication.path.ancestor = 反映先のパスの上位要素を作成できませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.dot.component = 反映先のパスに"."または".."が含まれています
+journal.cli.describe.pipeline.windows.path.dot.component = 反映先のパスに「.」または「..」が含まれています
 
 journal.cli.describe.pipeline.windows.path.drive.relative = 反映先のパスがドライブ相対パスです
 
@@ -596,17 +596,17 @@ journal.cli.describe.pipeline.windows.path.empty = 反映先のパスが空で�
 
 journal.cli.describe.pipeline.windows.path.identity.changed = 保持された階層{ $level }で反映先のパスのアイデンティティが変更されました
 
-journal.cli.describe.pipeline.windows.path.identity.mismatch = 作成から開き直すまでの間に、反映先のパスの上位要素"{ $component }"のアイデンティティが変更されました
+journal.cli.describe.pipeline.windows.path.identity.mismatch = 作成から開き直すまでの間に、反映先のパスの上位要素「{ $component }」のアイデンティティが変更されました
 
 journal.cli.describe.pipeline.windows.path.interior.nul = 反映先のパスに途中の{ $nul }が含まれています
 
-journal.cli.describe.pipeline.windows.path.missing = 反映先のパスの要素"{ $component }"が存在しません
+journal.cli.describe.pipeline.windows.path.missing = 反映先のパスの要素「{ $component }」が存在しません
 
 journal.cli.describe.pipeline.windows.path.move.spelling.diverged = 反映先のパスの移動先の表記が末端の親ディレクトリを指さなくなりました
 
-journal.cli.describe.pipeline.windows.path.not.directory = 反映先のパスの上位要素"{ $component }"がディレクトリではありません
+journal.cli.describe.pipeline.windows.path.not.directory = 反映先のパスの上位要素「{ $component }」がディレクトリではありません
 
-journal.cli.describe.pipeline.windows.path.not.regular.file = 反映先のパスの末端"{ $component }"が通常のファイルではありません
+journal.cli.describe.pipeline.windows.path.not.regular.file = 反映先のパスの末端「{ $component }」が通常のファイルではありません
 
 journal.cli.describe.pipeline.windows.path.open.install.source = インストール元を開けませんでした: { $detail }
 
@@ -628,7 +628,7 @@ journal.cli.describe.pipeline.windows.path.query.publication.path.identity = 反
 
 journal.cli.describe.pipeline.windows.path.reopen.publication.path.ancestor = 反映先のパスの上位要素を開き直せませんでした: { $detail }
 
-journal.cli.describe.pipeline.windows.path.reparse.point = 反映先のパスの上位要素"{ $component }"は再解析ポイントです
+journal.cli.describe.pipeline.windows.path.reparse.point = 反映先のパスの上位要素「{ $component }」は再解析ポイントです
 
 journal.cli.describe.pipeline.windows.path.resolve.publication.path.current.directory = 反映先のパスの現在のディレクトリを解決できませんでした: { $detail }
 
@@ -750,7 +750,7 @@ journal.cli.host.config.admit.rewrite.path = solstone journal config: ジャー�
 
 journal.cli.host.config.corrupt.settings.file.at.path.couldn = { $path }の設定ファイルを読み取れませんでした。設定は変更されていません。ファイルを修復するかバックアップから{ $literal_1 }を復元してから、もう一度お試しください。
 
-journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: 拒否されました: ファイルシステムをまたいで移動できません (ファイルシステムID { $source_device }と{ $target_device })。"{ $literal_1 }"でジャーナルを停止し、ジャーナルのフォルダを新しいパスへコピーし、{ $literal_3 }を使ってから、"{ $literal_2 }"で再起動してください
+journal.cli.host.config.cross.filesystem.cannot.move.across.filesystems.filesystem = solstone journal config: 拒否されました: ファイルシステムをまたいで移動できません (ファイルシステムID { $source_device }と{ $target_device })。「{ $literal_1 }」でジャーナルを停止し、ジャーナルのフォルダを新しいパスへコピーし、{ $literal_3 }を使ってから、「{ $literal_2 }」で再起動してください
 
 journal.cli.host.config.decide.move.requires.not.active.target = solstone journal config: 拒否されました: { $literal_3 }には非アクティブな対象が必要です。現在は{ $current_state }、対象は{ $target_state }です。有効なフラグ: { $literal_1 }、{ $literal_2 }
 
@@ -854,7 +854,7 @@ journal.cli.host.config.run.switch.service.not.installed.wrapper.updated = サ�
 
 journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service = solstone journal config: ラッパーを{ $target }に書き換えましたが、ジャーナルサービスの再起動を実行できませんでした ({ $error })。手動で再起動してください
 
-journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: ラッパーを{ $target }に書き換えましたが、"{ $literal_1 }"が終了コード{ $code }で終了しました。調べて手動で再起動してください
+journal.cli.host.config.run.switch.wrapper.rewritten.target.but.service.investigate.and.restart.manually = solstone journal config: ラッパーを{ $target }に書き換えましたが、「{ $literal_1 }」が終了コード{ $code }で終了しました。調べて手動で再起動してください
 
 journal.cli.host.config.run.switch.wrapper.updated.service.restarted = ラッパーを更新しました。サービスを再起動しました。
 
@@ -886,9 +886,9 @@ journal.cli.host.config.state.not.active = 非アクティブ
 
 journal.cli.host.config.usage = usage: { $syntax }{ $line_break }{ $spaces_7 }{ $syntax_4 }{ $line_break }
 
-journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path }を別の場所へ移してから、"{ $literal_1 }"を実行してください
+journal.cli.host.config.wrapper.next.move.path.aside.then.run = { $path }を別の場所へ移してから、「{ $literal_1 }」を実行してください
 
-journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: 拒否されました: { $wrapper }は管理対象のラッパーではありません (先に"{ $literal_1 }"を実行してラッパーをインストールしてください)
+journal.cli.host.config.wrapper.refusal.wrapper.not.managed.wrapper.run = solstone journal config: 拒否されました: { $wrapper }は管理対象のラッパーではありません (先に「{ $literal_1 }」を実行してラッパーをインストールしてください)
 
 journal.cli.host.contract.build.bundle.browser.schema.bytes.diverged.from = コントラクト: ブラウザスキーマのバイト列が{ $literal_1 }と異なります
 
@@ -898,7 +898,7 @@ journal.cli.host.contract.build.bundle.invalid.json.schema.path = コントラ�
 
 journal.cli.host.contract.build.bundle.missing.required.schema.sources.sources = コントラクト: 必要なスキーマソースがありません: { $sources }
 
-journal.cli.host.contract.build.bundle.path.duplicate.format.id.format = コントラクト: { $path }: ジャーナルコントラクト形式ID "{ $format_id }"が重複しています
+journal.cli.host.contract.build.bundle.path.duplicate.format.id.format = コントラクト: { $path }: ジャーナルコントラクト形式ID 「{ $format_id }」が重複しています
 
 journal.cli.host.contract.build.bundle.path.format.id.must.be = コントラクト: { $path }: { $literal_1 }は文字列である必要があります
 
@@ -916,9 +916,9 @@ journal.cli.host.contract.classify.breaking.changes.bundle.malformed = solstone 
 
 journal.cli.host.contract.classify.breaking.changes.format.removed.format = { $format }: 削除された形式
 
-journal.cli.host.contract.classify.breaking.changes.format.removed.key.field.field = { $format }: 削除されたキーフィールド"{ $field }"
+journal.cli.host.contract.classify.breaking.changes.format.removed.key.field.field = { $format }: 削除されたキーフィールド「{ $field }」
 
-journal.cli.host.contract.classify.breaking.changes.format.removed.producer.path.path = { $format }: 削除された生成元パス"{ $path }"
+journal.cli.host.contract.classify.breaking.changes.format.removed.producer.path.path = { $format }: 削除された生成元パス「{ $path }」
 
 journal.cli.host.contract.discover.schema.sources.path.missing.meta = コントラクト: { $path }: { $contract_meta }がありません
 
@@ -1208,7 +1208,7 @@ journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 }
 
 journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 }はジャーナルに同梱されています。実行できるようになる前に、ジャーナルが{ $literal_2 }から音声認識モデル ({ $literal_4 })をこのジャーナルのプロバイダーキャッシュに取得します。{ $literal_1 }を参照してください。
 
-journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }プロバイダーのランタイムをインストールまたは再試行します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }インストールするプロバイダー: "{ $literal }"または"{ $literal_7 }"。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }
+journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }プロバイダーのランタイムをインストールまたは再試行します。{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }インストールするプロバイダー: 「{ $literal }」または「{ $literal_7 }」。{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = ローカルのフィンガープリントの振り分けにtarget_fingerprint_sha256がありません
 
@@ -1252,7 +1252,7 @@ journal.cli.host.logs.grep.compile = 正規表現パターンをコンパイル�
 
 journal.cli.host.logs.grep.invalid = バイトオフセット{ $offset }に無効な正規表現パターンがあります
 
-journal.cli.host.logs.grep.unsupported = バイトオフセット{ $offset }に対応していない正規表現機能"{ $family }"があります
+journal.cli.host.logs.grep.unsupported = バイトオフセット{ $offset }に対応していない正規表現機能「{ $family }」があります
 
 journal.cli.host.logs.health.error = 状態ログ: { $detail }
 
@@ -1266,9 +1266,9 @@ journal.cli.host.logs.service.heading = === サービスログ ===
 
 journal.cli.host.logs.service.operation = { $operation }に失敗しました: { $source }
 
-journal.cli.host.logs.service.unsupported = エラー: 対応していないプラットフォーム"{ $platform }"
+journal.cli.host.logs.service.unsupported = エラー: 対応していないプラットフォーム「{ $platform }」
 
-journal.cli.host.logs.since.invalid = 無効な時刻: "{ $input }"。例: { $examples }
+journal.cli.host.logs.since.invalid = 無効な時刻: 「{ $input }」。例: { $examples }
 
 journal.cli.host.logs.since.overflow = Pythonの整数が大きすぎてCの整数に変換できません
 
@@ -1636,7 +1636,7 @@ journal.cli.host.parser.convey.argument.port.expected.one.argument = { $command 
 
 journal.cli.host.parser.convey.argument.port.invalid.int.value = { $command }: エラー: 引数{ $flag }: 無効な整数値です
 
-journal.cli.host.parser.convey.argument.port.invalid.int.value.value = { $command }: エラー: 引数{ $flag }: 無効な整数値: "{ $value }"
+journal.cli.host.parser.convey.argument.port.invalid.int.value.value = { $command }: エラー: 引数{ $flag }: 無効な整数値: 「{ $value }」
 
 journal.cli.host.parser.convey.argument.port.must.be.between.n1.and.n65535 = { $command }: エラー: 引数{ $flag }: 1～65535の範囲である必要があります
 
@@ -1646,7 +1646,7 @@ journal.cli.host.parser.convey.unrecognized.arguments.arguments = { $command }: 
 
 journal.cli.host.parser.cortex.unrecognized.arguments.arguments = { $command }: エラー: 認識できない引数: { $arguments }
 
-journal.cli.host.parser.direct.port.value.argument.direct.port.invalid.int.value.value = { $command }: エラー: 引数{ $flag }: 無効な整数値: "{ $value }"
+journal.cli.host.parser.direct.port.value.argument.direct.port.invalid.int.value.value = { $command }: エラー: 引数{ $flag }: 無効な整数値: 「{ $value }」
 
 journal.cli.host.parser.direct.port.value.argument.direct.port.must.be.between.n1.and.n65535 = { $command }: エラー: 引数{ $flag }: 1～65535の範囲である必要があります
 
@@ -1834,11 +1834,11 @@ journal.cli.host.sense.service.sense.service.failed = senseサービスの実行
 
 journal.cli.host.sense.usage = usage: { $syntax }{ $line_break }{ $spaces_20 }{ $syntax_4 }{ $line_break }{ $spaces_20 }{ $syntax_5 }{ $line_break }
 
-journal.cli.host.service.argument.port = エラー: 想定外の引数"{ $text }"。ポートは{ $flag } { $port }として指定してください
+journal.cli.host.service.argument.port = エラー: 想定外の引数「{ $text }」。ポートは{ $flag } { $port }として指定してください
 
-journal.cli.host.service.argument.range = エラー: 想定外の引数"{ $text }"。1～65535のポートを{ $flag } { $argument }として指定してください
+journal.cli.host.service.argument.range = エラー: 想定外の引数「{ $text }」。1～65535のポートを{ $flag } { $argument }として指定してください
 
-journal.cli.host.service.argument.unexpected = エラー: 想定外の引数"{ $text }"。ポートは{ $flag } { $argument }として指定してください
+journal.cli.host.service.argument.unexpected = エラー: 想定外の引数「{ $text }」。ポートは{ $flag } { $argument }として指定してください
 
 journal.cli.host.service.conflicting.absent.systemd.state = { $systemd }の不在状態が矛盾しています
 
@@ -1856,7 +1856,7 @@ journal.cli.host.service.could.not.verify.the.solstone.installation = { $solston
 
 journal.cli.host.service.could.not.verify.the.solstone.setup.storage = { $solstone }のセットアップストレージを検証できませんでした: { $error }
 
-journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = サービスがこのジャーナルを使っているか確認できませんでした。保存済みの場所を更新するには"{ $setup }"を実行してください。
+journal.cli.host.service.couldn.t.confirm.that.the.service.uses.this.journal = サービスがこのジャーナルを使っているか確認できませんでした。保存済みの場所を更新するには「{ $setup }」を実行してください。
 
 journal.cli.host.service.create.service.directory = サービスディレクトリを作成できませんでした: { $source }
 
@@ -1940,7 +1940,7 @@ journal.cli.host.service.open.your.journal = ジャーナルを開く: { $url }
 
 journal.cli.host.service.open.your.journal.solstone.journal.open = ジャーナルを開く: { $open }
 
-journal.cli.host.service.port.invalid = エラー: ポート"{ $value }"は無効です
+journal.cli.host.service.port.invalid = エラー: ポート「{ $value }」は無効です
 
 journal.cli.host.service.preserved.service.unit = サービスユニット{ $path }を保持しました
 
@@ -1994,7 +1994,7 @@ journal.cli.host.service.route.repair.service.unit.has.no.execstart = 経路修�
 
 journal.cli.host.service.route.repair.service.unit.is.not.utf = 経路修復のサービスユニットがUTF-8ではありません
 
-journal.cli.host.service.run.solstone.journal.setup.or.solstone.journal.service.install = インストールするには"{ $setup }"または"{ $install }"を実行してください。
+journal.cli.host.service.run.solstone.journal.setup.or.solstone.journal.service.install = インストールするには「{ $setup }」または「{ $install }」を実行してください。
 
 journal.cli.host.service.scan.launchd.directory = { $launchd }ディレクトリを走査できませんでした: { $error }
 
@@ -2046,7 +2046,7 @@ journal.cli.host.service.service.management.is.supported.only.on.linux.and.mac =
 
 journal.cli.host.service.service.not.installed = サービス: 未インストール
 
-journal.cli.host.service.service.not.installed.run.solstone.journal.service.install.first = サービスは未インストールです。先に"{ $install }"を実行してください。
+journal.cli.host.service.service.not.installed.run.solstone.journal.service.install.first = サービスは未インストールです。先に「{ $install }」を実行してください。
 
 journal.cli.host.service.service.path.is.not.utf = サービスパスがUTF-8ではありません
 
@@ -2120,13 +2120,13 @@ journal.cli.host.service.wrote = { $path }を書き込みました
 
 journal.cli.host.settings.bind = convey{ $line_break }{ $space_2 }バインドアドレス:{ $space_14 }{ $address }
 
-journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: エラー: 引数{ $literal }: 無効な選択肢: "{ $value }" ({ $literal_3 }から選択)
+journal.cli.host.settings.convey.error.argument.convey.command.invalid.choice.choose.from.status = { $command }: エラー: 引数{ $literal }: 無効な選択肢: 「{ $value }」 ({ $literal_3 }から選択)
 
 journal.cli.host.settings.convey.help = usage: { $syntax }{ $line_break }{ $line_break }位置引数:{ $line_break }{ $spaces_2 }{ $choices }{ $line_break }{ $spaces_4 }{ $subcommand }{ $spaces_4 }conveyのバインドアドレスとダッシュボード{ $term }の状態を表示する{ $line_break }{ $line_break }オプション:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }このヘルプを表示して終了する{ $line_break }
 
 journal.cli.host.settings.convey.usage = usage: { $syntax }{ $line_break }
 
-journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: エラー: 引数{ $literal }: 無効な選択肢: "{ $value }" ({ $literal_3 }から選択)
+journal.cli.host.settings.error.argument.section.invalid.choice.choose.from.convey = { $command }: エラー: 引数{ $literal }: 無効な選択肢: 「{ $value }」 ({ $literal_3 }から選択)
 
 journal.cli.host.settings.error.unrecognized.arguments = { $command }: エラー: 認識できない引数: { $value }
 
@@ -2250,7 +2250,7 @@ journal.cli.host.thinking.credential.i.o.during.credential.operation = 認証情
 
 journal.cli.host.thinking.credential.network.communicating.with.chatgpt.auth = { $literal_1 }認証サーバーとの通信中にネットワークエラーが発生しました
 
-journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $path }: 認証情報のストレージが読み取れないか破損しています。"{ $literal_1 }"を実行してください
+journal.cli.host.thinking.credential.path.credential.storage.unreadable.or = { $path }: 認証情報のストレージが読み取れないか破損しています。「{ $literal_1 }」を実行してください
 
 journal.cli.host.thinking.credential.this.chatgpt.account.isn.t = この{ $literal_1 }アカウントは対象外です
 
@@ -2258,11 +2258,11 @@ journal.cli.host.thinking.help = usage: { $syntax }{ $line_break }{ $line_break 
 
 journal.cli.host.thinking.run.chatgpt.saved.unlogged = 変更は保存されましたが、ジャーナルはログ項目を確認できませんでした。
 
-journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt = アカウントが一致しません。"{ $literal_1 }"を実行してください
+journal.cli.host.thinking.run.chatgpt.sign.in.account.mismatch.run.thinking.chatgpt = アカウントが一致しません。「{ $literal_1 }」を実行してください
 
 journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.failed.outcome = { $literal_1 }へのサインインに失敗しました: { $outcome }
 
-journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.required.run = { $literal_2 }へのサインインが必要です。"{ $literal_1 }"を実行してください
+journal.cli.host.thinking.run.chatgpt.sign.in.chatgpt.sign.in.required.run = { $literal_2 }へのサインインが必要です。「{ $literal_1 }」を実行してください
 
 journal.cli.host.thinking.run.chatgpt.sign.in.signed.in.chatgpt.successfully = { $literal_1 }にサインインしました。
 
@@ -2382,7 +2382,7 @@ journal.cli.host.windows.service.could.not.write.update.intent.record = 更新�
 
 journal.cli.host.windows.service.direct.worker.stop.request.direct.worker.observation = 直接ワーカー停止要求: { $termination }。直接ワーカー確認結果: { $observed }
 
-journal.cli.host.windows.service.error.invalid.port = エラー: ポート"{ $port }"は無効です
+journal.cli.host.windows.service.error.invalid.port = エラー: ポート「{ $port }」は無効です
 
 journal.cli.host.windows.service.installation.identity.census.is.unreadable = インストールのアイデンティティ棚卸しを読み取れません
 
@@ -2548,9 +2548,9 @@ journal.cli.host.windows.service.your.journal.is.ready = ジャーナルの準�
 
 journal.cli.share.activities = { $day }の{ $facet }のアクティビティを読み取れませんでした: { $detail }
 
-journal.cli.share.activity.missing = { $day }の{ $facet }にアクティビティ"{ $activity }"はありません
+journal.cli.share.activity.missing = { $day }の{ $facet }にアクティビティ「{ $activity }」はありません
 
-journal.cli.share.activity.unmatched = アクティビティ"{ $activity }"は{ $person }と一致しません
+journal.cli.share.activity.unmatched = アクティビティ「{ $activity }」は{ $person }と一致しません
 
 journal.cli.share.facets = 分野を一覧表示できませんでした: { $detail }
 
@@ -2562,7 +2562,7 @@ journal.cli.share.help.package = usage: { $syntax }{ $line_break }{ $line_break 
 
 journal.cli.share.help.root = usage: { $syntax }{ $line_break }{ $line_break }関連付けられた人と共有されるアクティビティを探し、共有される内容をプレビューします。{ $line_break }どちらのサブコマンドもジャーナルを読み取るだけです。{ $line_break }{ $line_break }コマンド:{ $line_break }{ $match_command }その人に一致するその日のアクティビティを、1行1 { $json }で一覧表示する{ $line_break }{ $package_command }一致する1件のアクティビティの範囲限定要約パッケージを表示する
 
-journal.cli.share.parse.argument = { $command }: エラー: 認識できない引数"{ $argument }"
+journal.cli.share.parse.argument = { $command }: エラー: 認識できない引数「{ $argument }」
 
 journal.cli.share.parse.duplicate = { $command }: エラー: { $flag }が複数回指定されました
 
@@ -2572,7 +2572,7 @@ journal.cli.share.parse.missing = { $command }: エラー: サブコマンドが
 
 journal.cli.share.parse.required = { $command }: エラー: { $option }が必要です
 
-journal.cli.share.parse.unknown = { $command }: エラー: 不明なサブコマンド"{ $argument }"
+journal.cli.share.parse.unknown = { $command }: エラー: 不明なサブコマンド「{ $argument }」
 
 journal.cli.share.parse.value = { $command }: エラー: { $flag }には値が必要です
 
@@ -2610,27 +2610,27 @@ journal.cli.share.provider.matching = { $entity }に対する{ $facet }/{ $day }
 
 journal.cli.share.provider.model.unconfigured = モデルがまだ選ばれていません。思考ページで選択してください。
 
-journal.cli.share.provider.person.absent = このジャーナルに"{ $query }"という名前の人はいません
+journal.cli.share.provider.person.absent = このジャーナルに「{ $query }」という名前の人はいません
 
-journal.cli.share.provider.person.ambiguous = "{ $query }"は複数の人を指しています ({ $people })。エンティティIDを使ってください
+journal.cli.share.provider.person.ambiguous = 「{ $query }」は複数の人を指しています ({ $people })。エンティティIDを使ってください
 
 journal.cli.share.provider.presence.unavailable = 居合わせたことの確認は利用できません: { $detail }
 
 journal.cli.share.provider.segment.unavailable = 区間の要約は利用できません: { $detail }
 
-journal.cli.share.provider.talent.invalid = 処理モジュール"{ $talent }"が無効な{ $json }を返しました: { $error }
+journal.cli.share.provider.talent.invalid = 処理モジュール「{ $talent }」が無効な{ $json }を返しました: { $error }
 
-journal.cli.share.provider.talent.prepare = 処理モジュール"{ $talent }": { $detail }
+journal.cli.share.provider.talent.prepare = 処理モジュール「{ $talent }」: { $detail }
 
-journal.cli.share.provider.talent.timeout.numeric = 構成"{ $talent }"の{ $timeout_s_field }が数値ではありません
+journal.cli.share.provider.talent.timeout.numeric = 構成「{ $talent }」の{ $timeout_s_field }が数値ではありません
 
-journal.cli.share.provider.talent.timeout.range = 構成"{ $talent }"の{ $timeout_s_field }が対応範囲外です
+journal.cli.share.provider.talent.timeout.range = 構成「{ $talent }」の{ $timeout_s_field }が対応範囲外です
 
-journal.cli.share.provider.talent.tokens = 処理モジュール"{ $talent }"で{ $max_output_tokens_field }が宣言されていません
+journal.cli.share.provider.talent.tokens = 処理モジュール「{ $talent }」で{ $max_output_tokens_field }が宣言されていません
 
 journal.cli.share.provider.talent.type = 対応していない処理モジュールの種類: { $kind }
 
-journal.cli.share.provider.talent.unfinished = 処理モジュール"{ $talent }"が完了しませんでした: { $outcome }
+journal.cli.share.provider.talent.unfinished = 処理モジュール「{ $talent }」が完了しませんでした: { $outcome }
 
 journal.cli.share.startup.failed = { $command }の実行に失敗しました: { $detail }
 
@@ -2748,9 +2748,9 @@ journal.cli.streams.repair.write.failed = { $stream }: { $path }への書き込�
 
 journal.cli.streams.segments.error = 区間を一覧表示できませんでした: { $error }
 
-journal.cli.streams.supervisor = ジャーナルは実行中ではありません。"{ $command }"で起動して再試行してください。
+journal.cli.streams.supervisor = ジャーナルは実行中ではありません。「{ $command }」で起動して再試行してください。
 
-journal.cli.talent.compose.facet.missing = 分野"{ $facet }"が見つかりません
+journal.cli.talent.compose.facet.missing = 分野「{ $facet }」が見つかりません
 
 journal.cli.talent.compose.prompt.path.has.no.parent = 処理モジュール{ $talent }: プロンプトのパスに親ディレクトリがありません
 
@@ -2774,27 +2774,27 @@ journal.cli.talent.compose.schema.path.escapes.talent.directory = 処理モジ�
 
 journal.cli.talent.compose.schema.path.must.be.relative = 処理モジュール{ $talent }: スキーマパスは相対パスである必要があります: { $path }
 
-journal.cli.talent.compose.schema.path.must.not.contain = 処理モジュール{ $talent }: スキーマパスに".."を含めることはできません: { $path }
+journal.cli.talent.compose.schema.path.must.not.contain = 処理モジュール{ $talent }: スキーマパスに「..」を含めることはできません: { $path }
 
 journal.cli.talent.compose.settings = ジャーナルの構成を読み取れませんでした: { $detail }
 
-journal.cli.talent.config.access.retired = プロンプト"{ $talent }"は使われなくなった{ $access_tier }を設定しています
+journal.cli.talent.config.access.retired = プロンプト「{ $talent }」は使われなくなった{ $access_tier }を設定しています
 
-journal.cli.talent.config.activities = アクティビティでスケジュールされたプロンプト"{ $talent }"には、空でない{ $activities }リストが必要です (一致させるアクティビティの種類、またはすべての種類を示す{ $all_types })。
+journal.cli.talent.config.activities = アクティビティでスケジュールされたプロンプト「{ $talent }」には、空でない{ $activities }リストが必要です (一致させるアクティビティの種類、またはすべての種類を示す{ $all_types })。
 
-journal.cli.talent.config.budget.invalid = プロンプト"{ $talent }"の{ $max_output_tokens } { $value }が無効です。同梱モデルで測定した正の整数が想定されています。
+journal.cli.talent.config.budget.invalid = プロンプト「{ $talent }」の{ $max_output_tokens } { $value }が無効です。同梱モデルで測定した正の整数が想定されています。
 
-journal.cli.talent.config.budget.required = プロンプト"{ $talent }"に必要な{ $max_output_tokens }がありません。同梱モデルで最大の出力を測定し、その1.5倍を256の倍数に切り上げた値を宣言してください。
+journal.cli.talent.config.budget.required = プロンプト「{ $talent }」に必要な{ $max_output_tokens }がありません。同梱モデルで最大の出力を測定し、その1.5倍を256の倍数に切り上げた値を宣言してください。
 
-journal.cli.talent.config.budget.retired = プロンプト"{ $talent }"は使われなくなった{ $thinking_budget }を宣言しています。思考は所有者自身のモデルについて、思考ページでのみ設定します。
+journal.cli.talent.config.budget.retired = プロンプト「{ $talent }」は使われなくなった{ $thinking_budget }を宣言しています。思考は所有者自身のモデルについて、思考ページでのみ設定します。
 
-journal.cli.talent.config.cwd.retired = プロンプト"{ $talent }"は使われなくなった{ $cwd }を設定しています
+journal.cli.talent.config.cwd.retired = プロンプト「{ $talent }」は使われなくなった{ $cwd }を設定しています
 
 journal.cli.talent.config.frontmatter = { $path }のフロントマターを解析できませんでした
 
-journal.cli.talent.config.output.required = プロンプト"{ $talent }"はtype={ $generate }ですが、必要な{ $output }フィールドがありません。
+journal.cli.talent.config.output.required = プロンプト「{ $talent }」はtype={ $generate }ですが、必要な{ $output }フィールドがありません。
 
-journal.cli.talent.config.priority = スケジュールされたプロンプト"{ $talent }"に必要な{ $priority }フィールドがありません。{ $schedule }を持つすべてのプロンプトで優先度を明示する必要があります。
+journal.cli.talent.config.priority = スケジュールされたプロンプト「{ $talent }」に必要な{ $priority }フィールドがありません。{ $schedule }を持つすべてのプロンプトで優先度を明示する必要があります。
 
 journal.cli.talent.config.read = { $path }を読み取れませんでした: { $error }
 
@@ -2802,9 +2802,9 @@ journal.cli.talent.config.stat = { $path }の情報を取得できませんで�
 
 journal.cli.talent.config.stem = 処理モジュールのファイル名に{ $encoding }のベース名がありません: { $path }
 
-journal.cli.talent.config.type.invalid = プロンプト"{ $talent }"のtype { $value }が無効です。{ $generate }が想定されています。
+journal.cli.talent.config.type.invalid = プロンプト「{ $talent }」のtype { $value }が無効です。{ $generate }が想定されています。
 
-journal.cli.talent.config.type.required = プロンプト"{ $talent }"にはoutputがありますが、必要な{ $type }フィールドがありません。
+journal.cli.talent.config.type.required = プロンプト「{ $talent }」にはoutputがありますが、必要な{ $type }フィールドがありません。
 
 journal.cli.talent.daily.accepted.response = 受け入れ済みの応答がありません
 
@@ -2974,7 +2974,7 @@ journal.cli.talent.daily.validation.suggest = 検証: suggest entitiesは配列�
 
 journal.cli.talent.daily.write.contract = { $talent }の日次書き込みコントラクトに対応していません
 
-journal.cli.talent.error.list.choice = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $flag }: 無効な選択肢: "{ $value }" ({ $choices }から選択)
+journal.cli.talent.error.list.choice = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $flag }: 無効な選択肢: 「{ $value }」 ({ $choices }から選択)
 
 journal.cli.talent.error.list.unknown = usage: { $syntax }{ $line_break }{ $program }: エラー: 認識できない引数: { $arguments }
 
@@ -2982,7 +2982,7 @@ journal.cli.talent.error.list.value = usage: { $syntax }{ $line_break }{ $progra
 
 journal.cli.talent.error.log.required = usage: { $syntax }{ $line_break }{ $program }: エラー: 次の引数が必要です: { $arguments }
 
-journal.cli.talent.error.logs.count = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $count_options }: 無効な整数値: "{ $value }"
+journal.cli.talent.error.logs.count = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $count_options }: 無効な整数値: 「{ $value }」
 
 journal.cli.talent.error.logs.value = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $flag }: 引数が1つ必要です
 
@@ -2992,7 +2992,7 @@ journal.cli.talent.error.passages.unknown = usage: { $syntax }{ $line_break }{ $
 
 journal.cli.talent.error.passages.value = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $flag }: 引数が1つ必要です
 
-journal.cli.talent.error.root.choice = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $subcommand }: 無効な選択肢: "{ $value }" ({ $choices }から選択)
+journal.cli.talent.error.root.choice = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数{ $subcommand }: 無効な選択肢: 「{ $value }」 ({ $choices }から選択)
 
 journal.cli.talent.error.root.encoding = usage: { $syntax }{ $line_break }{ $program }: エラー: 引数が有効な{ $encoding }ではありません
 
@@ -3038,7 +3038,7 @@ journal.cli.talent.hook.budget = 準備されたリクエストが下限の入�
 
 journal.cli.talent.hook.daily.lookback = 日次スケジュールの遡り範囲が{ $range }の範囲外です
 
-journal.cli.talent.hook.day.invalid = 無効または解析できない日付: "{ $day }"
+journal.cli.talent.hook.day.invalid = 無効または解析できない日付: 「{ $day }」
 
 journal.cli.talent.hook.day.missing = 日付がありません
 
@@ -3058,25 +3058,25 @@ journal.cli.talent.hook.facets.list = 分野を一覧表示できませんでし
 
 journal.cli.talent.hook.facts.size = エンティティの事実コンテキストが{ $count }文字あります。上限は{ $maximum }文字です
 
-journal.cli.talent.hook.failure = 処理モジュール"{ $talent }"の{ $phase }フック"{ $stage }": { $detail }
+journal.cli.talent.hook.failure = 処理モジュール「{ $talent }」の{ $phase }フック「{ $stage }」: { $detail }
 
 journal.cli.talent.hook.identities.read = エンティティのアイデンティティを読み取れませんでした: { $error }
 
 journal.cli.talent.hook.identity.object = エンティティのアイデンティティがオブジェクトではありません: { $path }
 
-journal.cli.talent.hook.lookup.control = 無効なパス要素"{ $candidate }": 名前に制御文字が含まれています
+journal.cli.talent.hook.lookup.control = 無効なパス要素「{ $candidate }」: 名前に制御文字が含まれています
 
-journal.cli.talent.hook.lookup.dotcomponent = 無効なパス要素"{ $candidate }": { $dot }および{ $parent }は有効な名前ではありません
+journal.cli.talent.hook.lookup.dotcomponent = 無効なパス要素「{ $candidate }」: { $dot }および{ $parent }は有効な名前ではありません
 
-journal.cli.talent.hook.lookup.empty = 無効なパス要素"{ $candidate }": 名前が空です
+journal.cli.talent.hook.lookup.empty = 無効なパス要素「{ $candidate }」: 名前が空です
 
 journal.cli.talent.hook.lookup.kind = { $path }はディレクトリではありません ({ $kind })
 
-journal.cli.talent.hook.lookup.layout = 直接レイアウトにはストリーム"{ $default_stream }"が必要です (指定値: { $stream })
+journal.cli.talent.hook.lookup.layout = 直接レイアウトにはストリーム「{ $default_stream }」が必要です (指定値: { $stream })
 
-journal.cli.talent.hook.lookup.rootorprefix = 無効なパス要素"{ $candidate }": 名前は1つの相対要素である必要があります
+journal.cli.talent.hook.lookup.rootorprefix = 無効なパス要素「{ $candidate }」: 名前は1つの相対要素である必要があります
 
-journal.cli.talent.hook.lookup.separator = 無効なパス要素"{ $candidate }": 名前にパス区切り文字が含まれています
+journal.cli.talent.hook.lookup.separator = 無効なパス要素「{ $candidate }」: 名前にパス区切り文字が含まれています
 
 journal.cli.talent.hook.possible.no.prompt = この処理モジュールにはプロンプトがありません
 
@@ -3086,7 +3086,7 @@ journal.cli.talent.hook.resolution.hidden = 解決済みのあいまいさ{ $amb
 
 journal.cli.talent.hook.review.changed = 準備中に確認用の入力が変更されました
 
-journal.cli.talent.hook.stream.layout = 直接レイアウトにはストリーム"{ $default_stream }"が必要です (指定値: "{ $stream }")
+journal.cli.talent.hook.stream.layout = 直接レイアウトにはストリーム「{ $default_stream }」が必要です (指定値: 「{ $stream }」)
 
 journal.cli.talent.hook.suggest.size = エンティティ提案のコンテキストが{ $count }文字あります。上限は{ $maximum }文字です
 
@@ -3212,33 +3212,33 @@ journal.cli.talent.path.escape = { $relative }がジャーナルのルートの�
 
 journal.cli.talent.path.unreadable = ジャーナルのパスを読み取れません
 
-journal.cli.talent.prepare.configuration.name.declares.an.invalid.mobile.local.timeout = 構成"{ $name }"で無効な{ $timeout }が宣言されています
+journal.cli.talent.prepare.configuration.name.declares.an.invalid.mobile.local.timeout = 構成「{ $name }」で無効な{ $timeout }が宣言されています
 
 journal.cli.talent.prepare.invalid.config.must.have.type.day.or.prompt = 無効な構成: { $type }、{ $day }、または{ $prompt }が必要です
 
 journal.cli.talent.prepare.invalid.config.segment.or.span.requires.day = 無効な構成: { $segment }または{ $span }には{ $day }が必要です
 
-journal.cli.talent.prepare.invalid.talent.type.kind = 無効な処理モジュールの種類"{ $kind }"
+journal.cli.talent.prepare.invalid.talent.type.kind = 無効な処理モジュールの種類「{ $kind }」
 
 journal.cli.talent.prepare.memory.incomplete = 非公開の記憶コンテキストが不完全です
 
-journal.cli.talent.prepare.request.field.field.is.retired = リクエストフィールド"{ $field }"は使われなくなりました
+journal.cli.talent.prepare.request.field.field.is.retired = リクエストフィールド「{ $field }」は使われなくなりました
 
-journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = 処理モジュール"{ $name }"のリクエストによる"{ $field }"の上書きは許可されていません ({ $declared } != { $requested })
+journal.cli.talent.prepare.request.overrides.field.for.talent.name.are.not.allowed = 処理モジュール「{ $name }」のリクエストによる「{ $field }」の上書きは許可されていません ({ $declared } != { $requested })
 
-journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = "{ $field }"のリクエストによる上書きは許可されていません。思考のプロバイダーとモデルは思考ページでのみ設定します
+journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed = 「{ $field }」のリクエストによる上書きは許可されていません。思考のプロバイダーとモデルは思考ページでのみ設定します
 
-journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = "{ $field }"のリクエストによる上書きは許可されていません。処理モジュールの上限はそれぞれ固有のものです
+journal.cli.talent.prepare.request.overrides.for.field.are.not.allowed.budget = 「{ $field }」のリクエストによる上書きは許可されていません。処理モジュールの上限はそれぞれ固有のものです
 
 journal.cli.talent.prepare.segment.missing = { $count ->
    *[other] 区間ディレクトリが見つかりません: { $segments }
 }
 
-journal.cli.talent.prepare.talent.name.declares.field.in.frontmatter = 処理モジュール"{ $name }"がフロントマターで"{ $field }"を宣言しています。思考のプロバイダーとモデルは思考ページでのみ設定します
+journal.cli.talent.prepare.talent.name.declares.field.in.frontmatter = 処理モジュール「{ $name }」がフロントマターで「{ $field }」を宣言しています。思考のプロバイダーとモデルは思考ページでのみ設定します
 
-journal.cli.talent.prepare.talent.name.declares.outbound.approval.in.frontmatter = 処理モジュール"{ $name }"がフロントマターで{ $outbound_approval }を宣言しています。このフィールドは起動構成でのみ指定でき、処理モジュールの定義には指定できません
+journal.cli.talent.prepare.talent.name.declares.outbound.approval.in.frontmatter = 処理モジュール「{ $name }」がフロントマターで{ $outbound_approval }を宣言しています。このフィールドは起動構成でのみ指定でき、処理モジュールの定義には指定できません
 
-journal.cli.talent.prepare.talent.name.not.found = 処理モジュール"{ $name }"が見つかりません
+journal.cli.talent.prepare.talent.name.not.found = 処理モジュール「{ $name }」が見つかりません
 
 journal.cli.talent.prepare.talent.request.missing.name = 処理モジュールのリクエストに名前がありません
 
@@ -3314,7 +3314,7 @@ journal.cli.talent.show.body.lines = { $count ->
    *[other] { $count }行
 }
 
-journal.cli.talent.show.hook = プロンプト"{ $talent }"はフックプロンプトのため、直接実行できません。
+journal.cli.talent.show.hook = プロンプト「{ $talent }」はフックプロンプトのため、直接実行できません。
 
 journal.cli.talent.show.missing = プロンプトが見つかりません: { $talent }
 

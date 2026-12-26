@@ -98,7 +98,7 @@ journal.window.dashboard.lock.now.hint = 今すぐダッシュボードをロッ
 
 journal.window.dashboard.lock.prompt = ジャーナルのPINを入力してください
 
-journal.window.dashboard.lock.recover = ジャーナルがあるデバイスで、journalアプリの"ダッシュボードのPINを削除"を選んでください。ジャーナルがコンピューター上にある場合は、そこでこのコマンドを実行できます。
+journal.window.dashboard.lock.recover = ジャーナルがあるデバイスで、journalアプリの「ダッシュボードのPINを削除」を選んでください。ジャーナルがコンピューター上にある場合は、そこでこのコマンドを実行できます。
 
 journal.window.dashboard.lock.retry = 再試行
 
@@ -148,13 +148,13 @@ journal.window.map.accuracy.download.explanation = { $slot1 }{ $slot2 }{ $slot3 
 
 journal.window.map.accuracy.download.progress = 位置の精度をダウンロードしています:{ $slot1 }{ $received }{ $slot2 }/{ $slot3 }{ $total }。ダウンロード中もジャーナルを使い続けられます。
 
-journal.window.map.accuracy.explanation.names = スマートフォンが報告した訪問には、誤差の範囲内にある場所から名前が付きます: "{ $slot1 }付近"。
+journal.window.map.accuracy.explanation.names = スマートフォンが報告した訪問には、誤差の範囲内にある場所から名前が付きます: 「{ $slot1 }付近」。
 
-journal.window.map.accuracy.explanation.outlines = スマートフォンが報告した訪問には、訪問先の建物、公園、またはキャンパスと、誤差の範囲内にある場所から名前が付きます: "場所: { $slot1 }"、"{ $slot2 }付近"。
+journal.window.map.accuracy.explanation.outlines = スマートフォンが報告した訪問には、訪問先の建物、公園、またはキャンパスと、誤差の範囲内にある場所から名前が付きます: 「場所: { $slot1 }」、「{ $slot2 }付近」。
 
-journal.window.map.accuracy.offered.names = 位置の精度を使うと、スマートフォンが報告した訪問には、誤差の範囲内にある場所から名前が付きます: "{ $slot1 }付近"。
+journal.window.map.accuracy.offered.names = 位置の精度を使うと、スマートフォンが報告した訪問には、誤差の範囲内にある場所から名前が付きます: 「{ $slot1 }付近」。
 
-journal.window.map.accuracy.offered.outlines = 位置の精度を使うと、スマートフォンが報告した訪問には、訪問先の建物、公園、またはキャンパスと、誤差の範囲内にある場所から名前が付きます: "場所: { $slot1 }"、"{ $slot2 }付近"。
+journal.window.map.accuracy.offered.outlines = 位置の精度を使うと、スマートフォンが報告した訪問には、訪問先の建物、公園、またはキャンパスと、誤差の範囲内にある場所から名前が付きます: 「場所: { $slot1 }」、「{ $slot2 }付近」。
 
 journal.window.map.accuracy.remove.effect = { $storage }の空き容量が増えます。場所の名前は近くの町名に戻ります。
 
@@ -710,22 +710,22 @@ journal.window.map.month.location.gaps = { $quantity ->
 }
 
 journal.window.map.month.map.area.summary = { $shaded_quantity ->
-   *[other] { $area }の地図: 網掛けのエリア{ $shaded_areas }か所（幅{ $size }）。同じエリアは"この月のエリア"に一覧表示されます。
+   *[other] { $area }の地図: 網掛けのエリア{ $shaded_areas }か所（幅{ $size }）。同じエリアは「この月のエリア」に一覧表示されます。
 }
 
 journal.window.map.month.map.area.summary.home = { $shaded_quantity ->
-   *[other] { $area }周辺の地図: 網掛けのエリア{ $shaded_areas }か所（幅{ $size }）。同じエリアは"この月のエリア"に一覧表示されます。
+   *[other] { $area }周辺の地図: 網掛けのエリア{ $shaded_areas }か所（幅{ $size }）。同じエリアは「この月のエリア」に一覧表示されます。
 }
 
 journal.window.map.month.map.group.summary = { $shaded_quantity ->
    *[other] { $area_quantity ->
-       *[other] { $area }の地図: 網掛けのエリア{ $shaded_areas }か所（幅{ $size }）。"この月のエリア"に一覧表示されているエリア{ $areas }か所を含みます。
+       *[other] { $area }の地図: 網掛けのエリア{ $shaded_areas }か所（幅{ $size }）。「この月のエリア」に一覧表示されているエリア{ $areas }か所を含みます。
     }
 }
 
 journal.window.map.month.map.group.summary.home = { $shaded_quantity ->
    *[other] { $area_quantity ->
-       *[other] { $area }周辺の地図: 網掛けのエリア{ $shaded_areas }か所（幅{ $size }）。"この月のエリア"に一覧表示されているエリア{ $areas }か所を含みます。
+       *[other] { $area }周辺の地図: 網掛けのエリア{ $shaded_areas }か所（幅{ $size }）。「この月のエリア」に一覧表示されているエリア{ $areas }か所を含みます。
     }
 }
 
@@ -807,9 +807,9 @@ journal.window.map.option.label.nothing = なし
 
 journal.window.map.option.label.work = 職場
 
-journal.window.map.place.named.link = "{ $name }"と名付けた場所
+journal.window.map.place.named.link = 「{ $name }」と名付けた場所
 
-journal.window.map.place.named.reason = この場所に"{ $name }"と名付けました。
+journal.window.map.place.named.reason = この場所に「{ $name }」と名付けました。
 
 journal.window.map.place.recorded.range = { $first }～{ $last }
 
@@ -983,15 +983,15 @@ journal.window.map.visible.text.what.you.call.a.place.a = 場所に付けた呼�
 
 journal.window.map.visible.text.where = 場所
 
-journal.window.map.visible.text.where.starts.around.the.area.with = "場所"は、立ち寄った日がいちばん多いエリアの周辺（そこから50 km以内のすべての立ち寄り先）から始まります。それより遠い立ち寄り先がある連続した日は、日付で名付けられた旅行になります。
+journal.window.map.visible.text.where.starts.around.the.area.with = 「場所」は、立ち寄った日がいちばん多いエリアの周辺（そこから50 km以内のすべての立ち寄り先）から始まります。それより遠い立ち寄り先がある連続した日は、日付で名付けられた旅行になります。
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can = 位置の精度を使うと、スマートフォンの誤差の範囲内にある場所を"付近"として訪問に表示できます。すべての項目に、その表記になった理由が添えられます。
+journal.window.map.visible.text.with.location.accuracy.a.visit.can = 位置の精度を使うと、スマートフォンの誤差の範囲内にある場所を「付近」として訪問に表示できます。すべての項目に、その表記になった理由が添えられます。
 
-journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = 位置の精度を使うと、スマートフォンの誤差の範囲全体がある場所の輪郭の内側にあるときは"場所:"、誤差の範囲内にある場所は"付近"と訪問に表示できます。"内"は、誤差の範囲全体が地区や町などの広い輪郭の内側にあることを意味します。すべての項目に、その表記になった理由が添えられます。
+journal.window.map.visible.text.with.location.accuracy.a.visit.can.variant2 = 位置の精度を使うと、スマートフォンの誤差の範囲全体がある場所の輪郭の内側にあるときは「場所:」、誤差の範囲内にある場所は「付近」と訪問に表示できます。「内」は、誤差の範囲全体が地区や町などの広い輪郭の内側にあることを意味します。すべての項目に、その表記になった理由が添えられます。
 
 journal.window.map.visible.text.without.it.a.visit.is.named = 位置の精度がない場合、訪問には近くの町の名前が付きます。
 
-journal.window.map.visible.text.without.location.accuracy.each.reading.is = 位置の精度がない場合、各位置の読み取りにはそのエリアを最もよく表す町の名前が付きます。必ずしも実際にいた町ではないため、"付近"と表示されます。
+journal.window.map.visible.text.without.location.accuracy.each.reading.is = 位置の精度がない場合、各位置の読み取りにはそのエリアを最もよく表す町の名前が付きます。必ずしも実際にいた町ではないため、「付近」と表示されます。
 
 journal.window.map.visible.text.you.can.name.a.place.call = 場所に名前を付けたり、自宅や職場として指定したり、非表示にしたりできます。非表示にすると、その場所から50 m以内のすべてが地図に出なくなり、各日にどこにいたかについてジャーナルが作成する内容からも除外されます。ここの日別リストには引き続き表示されます。
 
@@ -1085,7 +1085,7 @@ journal.window.oauth.closed.open.app = solstoneアプリを開く
 
 journal.window.oauth.closed.step.one = ジャーナルを開き、エージェント › エージェントを接続に移動します。
 
-journal.window.oauth.closed.step.three = このタブに戻り、"コードで続ける"を選択します。
+journal.window.oauth.closed.step.three = このタブに戻り、「コードで続ける」を選択します。
 
 journal.window.oauth.closed.step.two = エージェントを選んでペアリングコードを取得します。
 
@@ -1139,7 +1139,7 @@ journal.window.oauth.facets.choose.for = { $client_name }に見せる分野を�
 
 journal.window.oauth.facets.empty = ジャーナルにはまだ分野がありません。
 
-journal.window.oauth.facets.empty.hint = ジャーナルにはまだ分野がありません。分野を作成するまで、"ジャーナルのすべての分野"にチェックを入れたままにしてください。
+journal.window.oauth.facets.empty.hint = ジャーナルにはまだ分野がありません。分野を作成するまで、「ジャーナルのすべての分野」にチェックを入れたままにしてください。
 
 journal.window.oauth.preset.custom = カスタム
 
@@ -1225,9 +1225,9 @@ journal.window.oauth.scope.heading = { $client_name }に見せる範囲
 
 journal.window.oauth.scope.kinds = データの種類
 
-journal.window.oauth.scope.required.after.code = "ジャーナルのすべての分野"にチェックを入れたままにするか、分野を1個以上選び、データの種類も1種類以上選んでください。
+journal.window.oauth.scope.required.after.code = 「ジャーナルのすべての分野」にチェックを入れたままにするか、分野を1個以上選び、データの種類も1種類以上選んでください。
 
-journal.window.oauth.scope.required.after.code.tiles = データの種類を1種類以上選ぶか、タイルの読み取りと提案を選んでください。データの種類を選ぶ場合は、"ジャーナルのすべての分野"にチェックを入れたままにするか、分野を1個以上選んでください。
+journal.window.oauth.scope.required.after.code.tiles = データの種類を1種類以上選ぶか、タイルの読み取りと提案を選んでください。データの種類を選ぶ場合は、「ジャーナルのすべての分野」にチェックを入れたままにするか、分野を1個以上選んでください。
 
 journal.window.oauth.scope.required.before.code = ジャーナル全体か選んだ分野のみを選び、データの種類も1種類以上選んでください。コードはまだ使われていないので、下でもう一度入力してください。
 
@@ -2903,11 +2903,11 @@ journal.window.transcripts.speaker.named.sentences = { $sentences_quantity ->
    *[other] 発言{ $sentences }件にこの名前が表示されるようになりました
 }
 
-journal.window.transcripts.speaker.offer.action.counted = { $count }行すべてに"{ $person_name }"の名前を付ける
+journal.window.transcripts.speaker.offer.action.counted = { $count }行すべてに「{ $person_name }」の名前を付ける
 
-journal.window.transcripts.speaker.offer.action.one = "{ $person_name }"の名前を付ける
+journal.window.transcripts.speaker.offer.action.one = 「{ $person_name }」の名前を付ける
 
-journal.window.transcripts.speaker.offer.action.uncounted = 一致する行に"{ $person_name }"の名前を付ける
+journal.window.transcripts.speaker.offer.action.uncounted = 一致する行に「{ $person_name }」の名前を付ける
 
 journal.window.transcripts.speaker.offer.body.many.lines = { $recordings_quantity ->
    *[other] { $recordings_count }個の録音ファイルで、名前のないほかの{ $lines_count }行がこの声に似ています。すべてに名前を付けると元に戻せず、今後の録音ファイル向けにこの声が保存されます。
@@ -2923,10 +2923,10 @@ journal.window.transcripts.speaker.offer.fold.body = 今日と過去7日間の�
 
 journal.window.transcripts.speaker.offer.fold.summary = アクティビティのまとめの文章への影響
 
-journal.window.transcripts.speaker.offer.title = この行に"{ $person_name }"のラベルを付けました
+journal.window.transcripts.speaker.offer.title = この行に「{ $person_name }」のラベルを付けました
 
 journal.window.transcripts.speaker.voice.named.receipt = { $quantity ->
-   *[other] { $count }行に"{ $person_name }"の名前を付け、この声を保存しました。過去7日間のアクティビティを更新しています。
+   *[other] { $count }行に「{ $person_name }」の名前を付け、この声を保存しました。過去7日間のアクティビティを更新しています。
 }
 
 journal.window.transcripts.speaker.voice.only.action.counted = { $quantity ->
@@ -2936,20 +2936,20 @@ journal.window.transcripts.speaker.voice.only.action.counted = { $quantity ->
 journal.window.transcripts.speaker.voice.only.action.uncounted = 一致する行に名前を付ける
 
 journal.window.transcripts.speaker.voice.only.body.counted = { $recordings_quantity ->
-   *[other] これは元に戻せません。{ $recordings_count }個の録音ファイルで名前のない{ $lines_count }行に"{ $person_name }"のラベルを付け、今後の録音ファイル向けにこの声を保存します。
+   *[other] これは元に戻せません。{ $recordings_count }個の録音ファイルで名前のない{ $lines_count }行に「{ $person_name }」のラベルを付け、今後の録音ファイル向けにこの声を保存します。
 }
 
-journal.window.transcripts.speaker.voice.only.body.one.line = これは元に戻せません。名前のない1行に"{ $person_name }"のラベルを付け、今後の録音ファイル向けにこの声を保存します。
+journal.window.transcripts.speaker.voice.only.body.one.line = これは元に戻せません。名前のない1行に「{ $person_name }」のラベルを付け、今後の録音ファイル向けにこの声を保存します。
 
-journal.window.transcripts.speaker.voice.only.body.uncounted = これは元に戻せません。この声に一致する名前のない行に"{ $person_name }"のラベルを付け、今後の録音ファイル向けにこの声を保存します。
+journal.window.transcripts.speaker.voice.only.body.uncounted = これは元に戻せません。この声に一致する名前のない行に「{ $person_name }」のラベルを付け、今後の録音ファイル向けにこの声を保存します。
 
 journal.window.transcripts.speaker.voice.only.cancel = キャンセル
 
 journal.window.transcripts.speaker.voice.only.title.counted = { $quantity ->
-   *[other] 一致する{ $count }行すべてに"{ $person_name }"の名前を付けますか？
+   *[other] 一致する{ $count }行すべてに「{ $person_name }」の名前を付けますか？
 }
 
-journal.window.transcripts.speaker.voice.only.title.uncounted = 一致する行に"{ $person_name }"の名前を付けますか？
+journal.window.transcripts.speaker.voice.only.title.uncounted = 一致する行に「{ $person_name }」の名前を付けますか？
 
 journal.window.transcripts.speaker.warning.ambiguous = この区間の話者ラベルの元データがあいまいです
 

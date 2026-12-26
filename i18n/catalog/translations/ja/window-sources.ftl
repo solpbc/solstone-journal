@@ -228,9 +228,9 @@ journal.window.sources.bluesky.action.resume = 再開
 
 journal.window.sources.bluesky.action.verify = アカウントを再検証
 
-journal.window.sources.bluesky.activity.article = { $account }が"{ $title }"を公開しました。
+journal.window.sources.bluesky.activity.article = { $account }が「{ $title }」を公開しました。
 
-journal.window.sources.bluesky.activity.credited.article = { $account }が"{ $title }"（著者: { $writer }）を公開しました。
+journal.window.sources.bluesky.activity.credited.article = { $account }が「{ $title }」（著者: { $writer }）を公開しました。
 
 journal.window.sources.bluesky.activity.like = { $account }が{ $subject }の投稿にいいねしました。
 
@@ -686,7 +686,7 @@ journal.window.sources.discovery.drop.desc = Day One、Google Takeout、ChatGPT�
 
 journal.window.sources.discovery.drop.title = ファイルをドロップまたはテキストを貼り付け
 
-journal.window.sources.discovery.empty = "{ $query }"に一致するものは見つかりませんでした。
+journal.window.sources.discovery.empty = 「{ $query }」に一致するものは見つかりませんでした。
 
 journal.window.sources.discovery.fallback.import = ほかのアプリからファイルをインポート
 
@@ -732,7 +732,7 @@ journal.window.sources.email.choose.estimate.gloss2 = 過去のメールは今�
 
 journal.window.sources.email.choose.estimate.zero = 過去の区間0個 · 過去の日0日 · 未処理の思考0回
 
-journal.window.sources.email.choose.folder.cap = Gmailからきりのよい件数が返りました。IMAPフォルダの上限による可能性があります。過去の送信済みメールが欠けているように見える場合は、Gmailの設定の"メール転送とPOP/IMAP"を確認してください。
+journal.window.sources.email.choose.folder.cap = Gmailからきりのよい件数が返りました。IMAPフォルダの上限による可能性があります。過去の送信済みメールが欠けているように見える場合は、Gmailの設定の「メール転送とPOP/IMAP」を確認してください。
 
 journal.window.sources.email.choose.heading = 取り込む内容を選択
 
@@ -772,13 +772,13 @@ journal.window.sources.email.connect.guide.step1.link = Googleのアプリ パ�
 
 journal.window.sources.email.connect.guide.step1.sentence = { $link_start }Googleのアプリ パスワードを開き{ $link_end }、Googleアカウントにログインします。
 
-journal.window.sources.email.connect.guide.step2 = "solstone"などの名前を入力し、作成を選択します。
+journal.window.sources.email.connect.guide.step2 = 「solstone」などの名前を入力し、作成を選択します。
 
 journal.window.sources.email.connect.guide.step3 = 16文字のパスワードをコピーして下に貼り付けます。スペースは入っていても問題ありません。
 
 journal.window.sources.email.connect.help.body = アプリ パスワードを作成するには、Googleの2段階認証プロセスが必要です。また、セキュリティキーのみを使うアカウント、高度な保護機能プログラムに登録されたアカウント、Google Workspaceで管理されている一部の職場または学校のアカウントでは、Googleがアプリ パスワードをオフにしています。IMAPでGmailに接続するにはアプリ パスワードが必要です。
 
-journal.window.sources.email.connect.help.body.offer = アプリ パスワードを作成するには、Googleの2段階認証プロセスが必要です。また、セキュリティキーのみを使うアカウント、高度な保護機能プログラムに登録されたアカウント、Google Workspaceで管理されている一部の職場または学校のアカウントでは、Googleがアプリ パスワードをオフにしています。IMAPで接続するにはアプリ パスワードが必要です。代わりに上の"Googleでサインイン"をお試しください（高度な保護機能プログラムと一部のGoogle Workspaceアカウントでは、サードパーティのアプリがブロックされることがあります）。
+journal.window.sources.email.connect.help.body.offer = アプリ パスワードを作成するには、Googleの2段階認証プロセスが必要です。また、セキュリティキーのみを使うアカウント、高度な保護機能プログラムに登録されたアカウント、Google Workspaceで管理されている一部の職場または学校のアカウントでは、Googleがアプリ パスワードをオフにしています。IMAPで接続するにはアプリ パスワードが必要です。代わりに上の「Googleでサインイン」をお試しください（高度な保護機能プログラムと一部のGoogle Workspaceアカウントでは、サードパーティのアプリがブロックされることがあります）。
 
 journal.window.sources.email.connect.help.summary = Googleでアプリ パスワードが見つかりませんか？
 
@@ -918,7 +918,7 @@ journal.window.sources.email.discover.hint.generic.app.pw = メールプロバ�
 
 journal.window.sources.email.discover.hint.gmx.webde = まずプロバイダーのメール設定でPOP3とIMAPのアクセスをオンにしてください。2要素認証を使っている場合は、アプリケーション固有のパスワードを使ってください。
 
-journal.window.sources.email.discover.hint.icloud.app.password = Apple Accountの設定の"サインインとセキュリティ"でアプリ用パスワードを作成し、下に貼り付けてください。
+journal.window.sources.email.discover.hint.icloud.app.password = Apple Accountの設定の「サインインとセキュリティ」でアプリ用パスワードを作成し、下に貼り付けてください。
 
 journal.window.sources.email.discover.hint.icloud.custom.domain = iCloud+の独自ドメインでは、メインの@icloud.comアドレスとAppleのアプリ用パスワードでIMAPにログインします。下のIMAPのログイン名にメインの@icloud.comアドレスを入力してください。
 
@@ -944,7 +944,7 @@ journal.window.sources.email.discover.hint.yahoo.app.password = Yahoo Account Se
 
 journal.window.sources.email.discover.hint.yandex = Yandex Mailの設定で両方のIMAPオプションをオンにしてから、アプリ パスワードを作成してください。Yandexでは新しいアプリ パスワードが使えるようになるまで2～3時間かかることがあります。
 
-journal.window.sources.email.discover.hint.zoho = Zoho MailのIMAPには、Mail Liteまたはほかの有料Zohoメールボックスと、Zoho設定でIMAPをオンにすることが必要です。過去のアーカイブ済みメールも必要な場合は、そこで"Include Archived emails"をオンにし、2要素認証がオンの場合はZohoのアプリ パスワードを使ってください。
+journal.window.sources.email.discover.hint.zoho = Zoho MailのIMAPには、Mail Liteまたはほかの有料Zohoメールボックスと、Zoho設定でIMAPをオンにすることが必要です。過去のアーカイブ済みメールも必要な場合は、そこで「Include Archived emails」をオンにし、2要素認証がオンの場合はZohoのアプリ パスワードを使ってください。
 
 journal.window.sources.email.discover.manual = { $domain }のIMAP設定を自動で見つけられませんでした。下でメールサーバーの詳細を入力してください。
 
@@ -976,7 +976,7 @@ journal.window.sources.email.error.auth = Gmailはこのメールアドレスと
 
 journal.window.sources.email.error.busy = メールのスキャンまたは同期がすでに実行中です。しばらく待ってから、もう一度お試しください。
 
-journal.window.sources.email.error.imap = IMAPで"すべてのメール"を読み取れませんでした。Gmailの設定の"ラベル"で"すべてのメール"の"IMAPで表示"をオンにするか、IMAPがオフになっていないかGoogle Workspace管理者に確認してから、もう一度お試しください。
+journal.window.sources.email.error.imap = IMAPで「すべてのメール」を読み取れませんでした。Gmailの設定の「ラベル」で「すべてのメール」の「IMAPで表示」をオンにするか、IMAPがオフになっていないかGoogle Workspace管理者に確認してから、もう一度お試しください。
 
 journal.window.sources.email.error.imap.auth = メールサーバーはこのサインインを受け付けませんでした。アドレス、ログイン名、パスワードまたはアプリ パスワードを確認してから、もう一度お試しください。
 
@@ -1464,7 +1464,7 @@ journal.window.sources.email.reason.drafts = 下書き
 
 journal.window.sources.email.row.attention.general = 同期を再開する前に、Gmailの確認が必要です。新しい項目は届いていません。
 
-journal.window.sources.email.row.attention.imap = GmailがIMAPでの"すべてのメール"の読み取りを許可していません。新しい項目は届いていません。
+journal.window.sources.email.row.attention.imap = GmailがIMAPでの「すべてのメール」の読み取りを許可していません。新しい項目は届いていません。
 
 journal.window.sources.email.row.attention.incomplete = 直近のメール同期が完了しませんでした。ジャーナルは試行を続けています。
 
@@ -2454,7 +2454,7 @@ journal.window.sources.photos.attention.restricted = { $device }での写真へ�
 
 journal.window.sources.photos.attention.restricted.nodevice = いずれかのデバイスでの写真へのアクセスはデバイスの制限によりオフになっているため、新しい写真は届いていません。ジャーナルにすでにある写真は残ります。
 
-journal.window.sources.photos.boundary.small.copy = ジャーナルは各写真の小さなコピーを残します。"写真"アプリから元の写真を削除すると、小さなコピーだけが残ります。
+journal.window.sources.photos.boundary.small.copy = ジャーナルは各写真の小さなコピーを残します。「写真」アプリから元の写真を削除すると、小さなコピーだけが残ります。
 
 journal.window.sources.photos.bringing.heading = 選んだ写真を取り込んでいます
 
@@ -3256,11 +3256,11 @@ journal.window.tiles.standard.note = タイルはオープンスタンダード�
 
 journal.window.tiles.starter.heading = エージェントにタイルを頼む
 
-journal.window.tiles.starter.prompt.people = "今月いちばん話した人を表示するタイルを作ってください。"
+journal.window.tiles.starter.prompt.people = 「今月いちばん話した人を表示するタイルを作ってください。」
 
-journal.window.tiles.starter.prompt.places = "今週訪れた場所を一覧にするタイルを作ってください。"
+journal.window.tiles.starter.prompt.places = 「今週訪れた場所を一覧にするタイルを作ってください。」
 
-journal.window.tiles.starter.prompt.sleep = "過去14日間の睡眠と歩数を並べて表示するタイルを作ってください。"
+journal.window.tiles.starter.prompt.sleep = 「過去14日間の睡眠と歩数を並べて表示するタイルを作ってください。」
 
 journal.window.tiles.suggested.action.add = 追加
 

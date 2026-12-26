@@ -1259,7 +1259,7 @@ journal.cli.importer.body.days.hidden = { $quantity ->
 
 journal.cli.importer.body.facet.ask.existing = ワークアウト、睡眠、そのほかのからだのデータを{ $facet }という分野に分類しますか？
 
-journal.cli.importer.body.facet.ask.make.body = ワークアウト、睡眠、そのほかのからだのデータ用に"からだのデータ"分野を作成しますか？
+journal.cli.importer.body.facet.ask.make.body = ワークアウト、睡眠、そのほかのからだのデータ用に「からだのデータ」分野を作成しますか？
 
 journal.cli.importer.body.facet.ask.unmute = からだのデータの分野は一時停止中です。ワークアウト、睡眠、そのほかのからだのデータのためにオンに戻しますか？
 
@@ -1405,7 +1405,7 @@ journal.cli.importer.embedded.body.refusal = Apple Healthのエクスポート�
 
 journal.cli.importer.error.apple.inspect = Apple Healthのエクスポートを調べられませんでした; 有効なエクスポートでもう一度お試しください
 
-journal.cli.importer.error.facet.not.unmuted = "{ $facet }"はオンになっている分野に含まれていないため、何もインポートされませんでした。オンの分野: { $enabled }
+journal.cli.importer.error.facet.not.unmuted = 「{ $facet }」はオンになっている分野に含まれていないため、何もインポートされませんでした。オンの分野: { $enabled }
 
 journal.cli.importer.error.facet.scope = --facetは音声ファイル、プレーンテキストファイル、またはからだのデータのインポートにのみ適用されるため、何もインポートされませんでした; --facetなしでインポートしてください
 
@@ -1971,7 +1971,7 @@ journal.cli.importer.mem.incomplete = Memはこのエクスポートにすべて
 
 journal.cli.importer.mem.linked = リンクされたファイル{ $value }より:
 
-journal.cli.importer.mem.nothing = これは、Memでコンピューターへエクスポートしたときに作成されるZIPではないようです。Memで新しいエクスポートを開始し、"My Computer"を選んで、そのZIPをそのまま取り込んでください。
+journal.cli.importer.mem.nothing = これは、Memでコンピューターへエクスポートしたときに作成されるZIPではないようです。Memで新しいエクスポートを開始し、「My Computer」を選んで、そのZIPをそのまま取り込んでください。
 
 journal.cli.importer.mem.recordings = 除外した録音と録画: { $value }
 
@@ -3242,7 +3242,7 @@ journal.cli.think.sense.reprocess.dry.would.delete = { $quantity ->
 }
 
 journal.cli.think.sense.reprocess.kept.before.voice.only = { $quantity ->
-   *[other] "ほかの人の声を含めない"をオンにする前に作成された文字起こしを{ $count }件残しました: 再処理するにはこの設定をオフにしてください
+   *[other] 「ほかの人の声を含めない」をオンにする前に作成された文字起こしを{ $count }件残しました: 再処理するにはこの設定をオフにしてください
 }
 
 journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
@@ -3250,7 +3250,7 @@ journal.cli.think.sense.reprocess.kept.only.copy = { $quantity ->
 }
 
 journal.cli.think.sense.reprocess.kept.voice.only = { $quantity ->
-   *[other] "ほかの人の声を含めない"がオンのときに作成された出力ファイルを{ $count }個残しました: 再処理されません
+   *[other] 「ほかの人の声を含めない」がオンのときに作成された出力ファイルを{ $count }個残しました: 再処理されません
 }
 
 journal.cli.think.sense.retry.changed = ネイティブ再試行の入力が変更されました

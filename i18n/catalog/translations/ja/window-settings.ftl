@@ -230,7 +230,7 @@ journal.window.settings.clues.add.also.add = { $facet_name }にも追加
 
 journal.window.settings.clues.add.button = + 名前を追加
 
-journal.window.settings.clues.add.create = "{ $name }"を{ $facet_name }に追加
+journal.window.settings.clues.add.create = 「{ $name }」を{ $facet_name }に追加
 
 journal.window.settings.clues.add.hint = { $facet_name }だけにある名前は、まだメモがなくてもすぐに手がかりとして使えます。
 
@@ -308,7 +308,7 @@ journal.window.settings.clues.card.shift.added = +{ $count }件が一覧に入�
 
 journal.window.settings.clues.detail.desc.edit = 編集
 
-journal.window.settings.clues.detail.desc.empty = 説明が設定されていません。ほかの分野と"{ $facet_name }"を見分けられるよう、説明を追加してください。
+journal.window.settings.clues.detail.desc.empty = 説明が設定されていません。ほかの分野と「{ $facet_name }」を見分けられるよう、説明を追加してください。
 
 journal.window.settings.clues.detail.desc.label = これらの手がかりと一緒に読まれる説明
 
@@ -472,7 +472,7 @@ journal.window.settings.clues.state.loading = ジャーナルが手がかりに�
 
 journal.window.settings.clues.state.muted = { $facet_name }は一時停止中です。一時停止中の分野には新しい場面を振り分けず、ほかの分野の手がかりを選ぶときにもメモを数えません。もう一度有効にするには、上で一時停止を解除してください。
 
-journal.window.settings.clues.state.no.match = "{ $query }"に一致する名前はありません。
+journal.window.settings.clues.state.no.match = 「{ $query }」に一致する名前はありません。
 
 journal.window.settings.clues.state.retry = 再試行
 
@@ -494,7 +494,7 @@ journal.window.settings.clues.waiting.summary = { $quantity ->
    *[other] ほか{ $count }件が{ $cap }位より下で待機中
 }
 
-journal.window.settings.config.detail.also.removing.erased.things.from.backups = "消去した項目をバックアップからも削除"はオンまたはオフを指定してください
+journal.window.settings.config.detail.also.removing.erased.things.from.backups = 「消去した項目をバックアップからも削除」はオンまたはオフを指定してください
 
 journal.window.settings.config.detail.backend = 無効なバックエンド:{ $slot1 }{ $backend }。次のいずれかを指定してください:{ $slot2 }{ $allowed }
 
@@ -940,7 +940,7 @@ journal.window.settings.facet.mute.name = 一時停止:{ $slot1 }{ $title }
 
 journal.window.settings.facet.mute.scope.note = この分野を一時停止すると、新しい場面はここに入らなくなり、この分野はデフォルトの表示と手がかりに出なくなります。過去の場面とメモは残ります。
 
-journal.window.settings.facet.mute.toast = "{ $facet }"を一時停止しました。過去の履歴とメモは残り、新しい場面はここに入りません。
+journal.window.settings.facet.mute.toast = 「{ $facet }」を一時停止しました。過去の履歴とメモは残り、新しい場面はここに入りません。
 
 journal.window.settings.facet.mute.toast.unmute = 一時停止を解除
 
@@ -1132,13 +1132,13 @@ journal.window.settings.garmin.expires.label = 有効期限
 
 journal.window.settings.garmin.expires.note = { $garmin_connect }で選んだ日付を入力しておくと、1週間前からここやソース画面にお知らせを表示します。入力しない場合でも、最後の24時間にお知らせを表示します。
 
-journal.window.settings.garmin.expiring.on = { $garmin } Personal APIのキーは{ $date }に期限が切れます。同期が一時停止する前に、{ $link }で新しいキーを作成し、下の"新しいキーを使う"を選択してください。
+journal.window.settings.garmin.expiring.on = { $garmin } Personal APIのキーは{ $date }に期限が切れます。同期が一時停止する前に、{ $link }で新しいキーを作成し、下の「新しいキーを使う」を選択してください。
 
-journal.window.settings.garmin.expiring.soon = { $garmin } Personal APIのキーはまもなく期限が切れます。同期が一時停止する前に、{ $link }で新しいキーを作成し、下の"新しいキーを使う"を選択してください。
+journal.window.settings.garmin.expiring.soon = { $garmin } Personal APIのキーはまもなく期限が切れます。同期が一時停止する前に、{ $link }で新しいキーを作成し、下の「新しいキーを使う」を選択してください。
 
 journal.window.settings.garmin.facet.one.time.note = 1回限りの選択です。今後のGarminのからだのデータや、ほかのからだのデータのインポートに使うデフォルトの分野を設定します。あとから設定では変更できません。分野を選ばない場合、新しいからだのデータは検索とからだのデータ画面だけに残り、アクティビティや分野を制限したエージェントには表示されません。
 
-journal.window.settings.garmin.facet.use.named = "{ $facet }"分野を使う
+journal.window.settings.garmin.facet.use.named = 「{ $facet }」分野を使う
 
 journal.window.settings.garmin.facet.use.none = 分野を使わない
 
@@ -1408,7 +1408,7 @@ journal.window.settings.http.missing.required.field.a.required.field.is.missing 
 
 journal.window.settings.http.owner.voice.consent.required.only.the.journal.s.owner.can = これをオンにできるのはジャーナルの所有者だけです。
 
-journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = 設定の"文字起こし"で"ほかの人の声を含めない"をオンにしてください。確認が表示されます。
+journal.window.settings.http.owner.voice.consent.required.turn.on.leave.out.other.voices = 設定の「文字起こし」で「ほかの人の声を含めない」をオンにしてください。確認が表示されます。
 
 journal.window.settings.http.retired.facet.names.unreadable.run.solstone.journal.facet.doctor.fix = ジャーナルがあるコンピューターで`{ $slot1 }`を実行してから、もう一度お試しください
 
@@ -1544,7 +1544,7 @@ journal.window.settings.ocr.packs.error.journal.changed = この設定画面は�
 
 journal.window.settings.ocr.packs.error.low.disk = ジャーナルのコンピューターに{ $language }の画面とPDFの文字認識ファイル用の空き容量が足りません。空き容量を増やしてから再試行してください。
 
-journal.window.settings.ocr.packs.error.metered.hold = ジャーナルのコンピューターは従量制課金接続です。今すぐダウンロードするには"それでもダウンロード"を選択してください。
+journal.window.settings.ocr.packs.error.metered.hold = ジャーナルのコンピューターは従量制課金接続です。今すぐダウンロードするには「それでもダウンロード」を選択してください。
 
 journal.window.settings.ocr.packs.error.notices.unavailable = 現在、出典とライセンスを読み込めません。
 
@@ -1568,7 +1568,7 @@ journal.window.settings.ocr.packs.meta.removed = ここでダウンロード（�
 
 journal.window.settings.ocr.packs.meta.shared.journal = これらのファイルは、ジャーナルのコンピューター上の別のジャーナルでも使われています。
 
-journal.window.settings.ocr.packs.meta.waiting.metered = 定額制の接続につないでここでダウンロードを選択するか、今すぐ"それでもダウンロード"を選択してください。それまでは、新しい{ $language }の画面のテキストとスキャンしたPDFを安定して検索できません。
+journal.window.settings.ocr.packs.meta.waiting.metered = 定額制の接続につないでここでダウンロードを選択するか、今すぐ「それでもダウンロード」を選択してください。それまでは、新しい{ $language }の画面のテキストとスキャンしたPDFを安定して検索できません。
 
 journal.window.settings.ocr.packs.notices.origin = これらのファイルはsol pbcが運営するupdates.solstone.appからダウンロードされます。そのリクエストは通常のウェブサイト閲覧と同じ種類のログを残します。画面、PDF、ジャーナルの識別子は送信されません。
 
@@ -1764,7 +1764,7 @@ journal.window.settings.pin.timedesc = ダッシュボードを開いたまま�
 
 journal.window.settings.pin.timetitle = ロック時間を変更
 
-journal.window.settings.pin.timing = タイマーはダッシュボードを離れたとき、または操作をやめたときに始まります。"すぐに"を選ぶと、離れたとき、または操作のない時間が1分続いたときにロックされます。
+journal.window.settings.pin.timing = タイマーはダッシュボードを離れたとき、または操作をやめたときに始まります。「すぐに」を選ぶと、離れたとき、または操作のない時間が1分続いたときにロックされます。
 
 journal.window.settings.pin.title = ダッシュボードのロック
 
@@ -2442,54 +2442,54 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
 }
 
 journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
-   *[none-plain] "ほかの人の声を含めない"がオンだったため外しました
-    [none-erasing] "ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [none-except] "ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [none-both] "ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [transcripts-plain] 記憶画面で"ほかの人の声を含めない"がオンだったため外しました
-    [transcripts-erasing] 記憶画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [transcripts-except] 記憶画面で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [transcripts-both] 記憶画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [body-plain] からだのデータ画面で"ほかの人の声を含めない"がオンだったため外しました
-    [body-erasing] からだのデータ画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [body-except] からだのデータ画面で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [body-both] からだのデータ画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [import-plain] インポート画面で"ほかの人の声を含めない"がオンだったため外しました
-    [import-erasing] インポート画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [import-except] インポート画面で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [import-both] インポート画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [entities-plain] エンティティ画面で"ほかの人の声を含めない"がオンだったため外しました
-    [entities-erasing] エンティティ画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [entities-except] エンティティ画面で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [entities-both] エンティティ画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [settings-plain] 設定で"ほかの人の声を含めない"がオンだったため外しました
-    [settings-erasing] 設定で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [settings-except] 設定で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [settings-both] 設定で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [home-plain] 今日のページで"ほかの人の声を含めない"がオンだったため外しました
-    [home-erasing] 今日のページで"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [home-except] 今日のページで"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [home-both] 今日のページで"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [backup-plain] バックアップ画面で"ほかの人の声を含めない"がオンだったため外しました
-    [backup-erasing] バックアップ画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [backup-except] バックアップ画面で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [backup-both] バックアップ画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [agents-plain] エージェント画面で"ほかの人の声を含めない"がオンだったため外しました
-    [agents-erasing] エージェント画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [agents-except] エージェント画面で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [agents-both] エージェント画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [activities-plain] アクティビティ画面で"ほかの人の声を含めない"がオンだったため外しました
-    [activities-erasing] アクティビティ画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [activities-except] アクティビティ画面で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [activities-both] アクティビティ画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [speakers-plain] 話者画面で"ほかの人の声を含めない"がオンだったため外しました
-    [speakers-erasing] 話者画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [speakers-except] 話者画面で"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [speakers-both] 話者画面で"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
-    [cli-plain] コマンドラインから"ほかの人の声を含めない"がオンだったため外しました
-    [cli-erasing] コマンドラインから"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去）
-    [cli-except] コマンドラインから"ほかの人の声を含めない"がオンだったため外しました（もうジャーナルにない分野のメモを除く）
-    [cli-both] コマンドラインから"ほかの人の声を含めない"がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+   *[none-plain] 「ほかの人の声を含めない」がオンだったため外しました
+    [none-erasing] 「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [none-except] 「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [none-both] 「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [transcripts-plain] 記憶画面で「ほかの人の声を含めない」がオンだったため外しました
+    [transcripts-erasing] 記憶画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [transcripts-except] 記憶画面で「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [transcripts-both] 記憶画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [body-plain] からだのデータ画面で「ほかの人の声を含めない」がオンだったため外しました
+    [body-erasing] からだのデータ画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [body-except] からだのデータ画面で「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [body-both] からだのデータ画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [import-plain] インポート画面で「ほかの人の声を含めない」がオンだったため外しました
+    [import-erasing] インポート画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [import-except] インポート画面で「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [import-both] インポート画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [entities-plain] エンティティ画面で「ほかの人の声を含めない」がオンだったため外しました
+    [entities-erasing] エンティティ画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [entities-except] エンティティ画面で「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [entities-both] エンティティ画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [settings-plain] 設定で「ほかの人の声を含めない」がオンだったため外しました
+    [settings-erasing] 設定で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [settings-except] 設定で「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [settings-both] 設定で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [home-plain] 今日のページで「ほかの人の声を含めない」がオンだったため外しました
+    [home-erasing] 今日のページで「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [home-except] 今日のページで「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [home-both] 今日のページで「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [backup-plain] バックアップ画面で「ほかの人の声を含めない」がオンだったため外しました
+    [backup-erasing] バックアップ画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [backup-except] バックアップ画面で「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [backup-both] バックアップ画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [agents-plain] エージェント画面で「ほかの人の声を含めない」がオンだったため外しました
+    [agents-erasing] エージェント画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [agents-except] エージェント画面で「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [agents-both] エージェント画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [activities-plain] アクティビティ画面で「ほかの人の声を含めない」がオンだったため外しました
+    [activities-erasing] アクティビティ画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [activities-except] アクティビティ画面で「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [activities-both] アクティビティ画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [speakers-plain] 話者画面で「ほかの人の声を含めない」がオンだったため外しました
+    [speakers-erasing] 話者画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [speakers-except] 話者画面で「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [speakers-both] 話者画面で「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
+    [cli-plain] コマンドラインから「ほかの人の声を含めない」がオンだったため外しました
+    [cli-erasing] コマンドラインから「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去）
+    [cli-except] コマンドラインから「ほかの人の声を含めない」がオンだったため外しました（もうジャーナルにない分野のメモを除く）
+    [cli-both] コマンドラインから「ほかの人の声を含めない」がオンだったため外しました（競合していたものを消去、もうジャーナルにない分野のメモを除く）
 }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
@@ -2964,7 +2964,7 @@ journal.window.settings.section.heading.transcription = 文字起こし
 
 journal.window.settings.section.heading.trash = ゴミ箱
 
-journal.window.settings.section.heading.turn.on.leave.out.other.voices = "ほかの人の声を含めない"をオンにしますか？
+journal.window.settings.section.heading.turn.on.leave.out.other.voices = 「ほかの人の声を含めない」をオンにしますか？
 
 journal.window.settings.section.heading.vision = 画像認識
 
@@ -3144,7 +3144,7 @@ journal.window.settings.speech.packs.error.journal.changed = この設定画面�
 
 journal.window.settings.speech.packs.error.low.disk = { $language }の音声認識ファイルをインストールするのに必要な空き容量がジャーナルのコンピューターにありません。空き容量を増やしてからもう一度お試しください。
 
-journal.window.settings.speech.packs.error.metered.hold = ジャーナルのコンピューターは従量制課金接続です。今すぐダウンロードするには"それでもダウンロード"を選択してください。
+journal.window.settings.speech.packs.error.metered.hold = ジャーナルのコンピューターは従量制課金接続です。今すぐダウンロードするには「それでもダウンロード」を選択してください。
 
 journal.window.settings.speech.packs.error.notices.unavailable = 現在、出典とライセンスを読み込めません。
 
@@ -3290,7 +3290,7 @@ journal.window.settings.spoken.language.option.pilot.suffix = { $language }（�
 
 journal.window.settings.spoken.language.option.saved.unavailable = { $language }（利用できません）
 
-journal.window.settings.spoken.language.profile.link = まとめの文章と要約には、{ $link_start }プロフィールの"ジャーナルの言語"{ $link_end }が使われます。
+journal.window.settings.spoken.language.profile.link = まとめの文章と要約には、{ $link_start }プロフィールの「ジャーナルの言語」{ $link_end }が使われます。
 
 journal.window.settings.spoken.language.saved = 保存しました。新しくジャーナルに入る録音はこの言語を使います。
 
@@ -3444,11 +3444,11 @@ journal.window.settings.storage.storage.config = ストレージ設定を読み�
 
 journal.window.settings.storage.storage.measure = ストレージの使用量を計測できませんでした。保持設定は引き続き利用できます。
 
-journal.window.settings.storage.warning.disk = ディスクの使用率:{ $slot1 }{ $current }%（しきい値:{ $slot2 }{ $threshold }%）。保持設定を調整するか、"確認する元のファイルを一覧表示"を選んで外せる元のメディアを確認できます。
+journal.window.settings.storage.warning.disk = ディスクの使用率:{ $slot1 }{ $current }%（しきい値:{ $slot2 }{ $threshold }%）。保持設定を調整するか、「確認する元のファイルを一覧表示」を選んで外せる元のメディアを確認できます。
 
-journal.window.settings.storage.warning.media = 元のメディア:{ $slot1 }{ $current }{ $slot2 }{ $slot3 }（しきい値:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }）。保持設定を調整するか、"確認する元のファイルを一覧表示"を選んで外せる元のメディアを確認できます。
+journal.window.settings.storage.warning.media = 元のメディア:{ $slot1 }{ $current }{ $slot2 }{ $slot3 }（しきい値:{ $slot4 }{ $threshold }{ $slot5 }{ $slot6 }）。保持設定を調整するか、「確認する元のファイルを一覧表示」を選んで外せる元のメディアを確認できます。
 
-journal.window.settings.storage.warning.media.gb = 元のメディアは{ $current } GBです（しきい値: { $threshold } GB）。保持設定を調整するか、"確認する元のファイルを一覧表示"を選んで外せる元のメディアを確認できます。
+journal.window.settings.storage.warning.media.gb = 元のメディアは{ $current } GBです（しきい値: { $threshold } GB）。保持設定を調整するか、「確認する元のファイルを一覧表示」を選んで外せる元のメディアを確認できます。
 
 journal.window.settings.storage.warning.no.automatic.removal = ジャーナルは元のメディアを常に残す設定になっているため、自動でリストに追加されるものはありません。
 
@@ -3536,7 +3536,7 @@ journal.window.settings.transcribe.languages.detail.pilot = 対応コンピュ�
 
 journal.window.settings.transcribe.languages.detail.summary = 対応言語
 
-journal.window.settings.transcribe.languages.tell = お使いの言語での文字起こしがどう動作するか、良い点も悪い点もサポートの"レポートを作成"からお知らせください。
+journal.window.settings.transcribe.languages.tell = お使いの言語での文字起こしがどう動作するか、良い点も悪い点もサポートの「レポートを作成」からお知らせください。
 
 journal.window.settings.transcribe.memory.detected = ジャーナルのコンピューターで{ $available }{ $slot1 }{ $slot2 }の空きメモリを検出しました。
 
@@ -4060,7 +4060,7 @@ journal.window.settings.visible.text.facet.description.hint = ここに含まれ
 
 journal.window.settings.visible.text.facet.icon.hint = 設定、アクティビティ、今日のページ、エンティティ、エージェントに表示されます。
 
-journal.window.settings.visible.text.facet.no.description.detail.note = 説明を追加すると、ジャーナルが"{ $facet_name }"をほかの分野と区別しやすくなります。
+journal.window.settings.visible.text.facet.no.description.detail.note = 説明を追加すると、ジャーナルが「{ $facet_name }」をほかの分野と区別しやすくなります。
 
 journal.window.settings.visible.text.facet.no.description.list.hint = まだ説明がありません。追加すると、ジャーナルがこの分野を区別しやすくなります。
 
@@ -4090,7 +4090,7 @@ journal.window.settings.visible.text.it.runs.on.this.computer.on = ジャーナ�
 
 journal.window.settings.visible.text.keeps.your.words.in.your.journal = 自分の発言はジャーナルに残し、ほかの人だけが話している部分を省きます。ほかの人の声が残ったり、自分の発言の一部が抜け落ちたりする場合があります。
 
-journal.window.settings.visible.text.leave.out.other.voices.is.on = "ほかの人の声を含めない"がオンのため、これからは各録音が処理され次第、元の音声を削除します。この設定を変更してもその動作は変わりません。
+journal.window.settings.visible.text.leave.out.other.voices.is.on = 「ほかの人の声を含めない」がオンのため、これからは各録音が処理され次第、元の音声を削除します。この設定を変更してもその動作は変わりません。
 
 journal.window.settings.visible.text.list.originals.for.removal.after.processing = 処理後に元のファイルを外すリストに載せる
 
@@ -4112,7 +4112,7 @@ journal.window.settings.visible.text.local.access.is.open = ローカルアク�
 
 journal.window.settings.visible.text.local.speech.uses.parakeet = ローカル音声認識には{ $slot1 }を使用します。
 
-journal.window.settings.visible.text.log.retention.is.off.operational.logs = ジャーナルはすべてのログを残す設定になっています。古いログを消去するには、先に"古いログを自動で消去"をオンにしてください。
+journal.window.settings.visible.text.log.retention.is.off.operational.logs = ジャーナルはすべてのログを残す設定になっています。古いログを消去するには、先に「古いログを自動で消去」をオンにしてください。
 
 journal.window.settings.visible.text.make.an.encrypted.copy.only.you = 自分だけが読める暗号化されたコピーを作成
 
@@ -4174,7 +4174,7 @@ journal.window.settings.visible.text.overview = 概要
 
 journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot2 }{ $slot3 }{ $slot1 }と音声認識モデルはジャーナルに同梱されており、ジャーナルのコンピューターのプロセッサ上で動作するため、インストールするものは何もありません。{ $slot4 }を参照してください。
 
-journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot3 }{ $slot4 }{ $slot1 }はMacでは動作しません。ジャーナルのコンピューターで文字起こしするには"{ $slot2 } - ローカル処理"を選んでください。
+journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot3 }{ $slot4 }{ $slot1 }はMacでは動作しません。ジャーナルのコンピューターで文字起こしするには「{ $slot2 } - ローカル処理」を選んでください。
 
 journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 }はジャーナルに同梱されています。実行する前に、{ $slot3 }からこのジャーナルのプロバイダーキャッシュへ音声認識モデル（{ $slot2 }）を取得します。{ $slot4 }を確認してください。インストール方法:
 
@@ -4246,7 +4246,7 @@ journal.window.settings.visible.text.this.runs.after.audio.arrives.in = 音声�
 
 journal.window.settings.visible.text.this.setting.could.not.be.read = この設定を読み取れませんでした。しばらくしてからもう一度お試しください。
 
-journal.window.settings.visible.text.to.erase.the.face.data.your = 顔データを消去して、この先戻らないようにするには、先にこれをオフにしてから"顔データを消去"を選んでください。
+journal.window.settings.visible.text.to.erase.the.face.data.your = 顔データを消去して、この先戻らないようにするには、先にこれをオフにしてから「顔データを消去」を選んでください。
 
 journal.window.settings.visible.text.try.again = 再試行
 

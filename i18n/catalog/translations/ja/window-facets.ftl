@@ -658,7 +658,7 @@ journal.window.facets.activities.copy.untimed.heading = 時刻なし
 
 journal.window.facets.activities.copy.updating = 更新しています…
 
-journal.window.facets.activities.edit.scope.helper = ここに入力した内容は、そのまま残ります。保存するとこの日のまとめが更新されます。"これについての自分の説明"も、ほかの分野で重なっているアクティビティに引き継がれ、重なっているアクティビティのまとめの文章も合わせて更新されます。
+journal.window.facets.activities.edit.scope.helper = ここに入力した内容は、そのまま残ります。保存するとこの日のまとめが更新されます。「これについての自分の説明」も、ほかの分野で重なっているアクティビティに引き継がれ、重なっているアクティビティのまとめの文章も合わせて更新されます。
 
 journal.window.facets.activities.edit.scope.helper.body = ここに入力した内容は、そのまま残ります。
 
@@ -703,11 +703,11 @@ journal.window.facets.activities.hide.failed = 非表示にできませんでし
 journal.window.facets.activities.hide.group.confirm.action = { $count }件すべてを非表示
 
 journal.window.facets.activities.hide.group.confirm.body.multiday = { $others_quantity ->
-   *[other] この項目は{ $days }日分にわたるほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが画面や検索に表示されなくなり、新しいエージェントのリクエストにも含まれなくなります。ワークアウトのデータは変更されません。"非表示の項目を表示"はいつでもオンにできます。
+   *[other] この項目は{ $days }日分にわたるほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが画面や検索に表示されなくなり、新しいエージェントのリクエストにも含まれなくなります。ワークアウトのデータは変更されません。「非表示の項目を表示」はいつでもオンにできます。
 }
 
 journal.window.facets.activities.hide.group.confirm.body.sameday = { $others_quantity ->
-   *[other] この項目はほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが画面や検索に表示されなくなり、新しいエージェントのリクエストにも含まれなくなります。ワークアウトのデータは変更されません。"非表示の項目を表示"はいつでもオンにできます。
+   *[other] この項目はほか{ $others }件と関連付けられています。非表示にすると、{ $total }件すべてが画面や検索に表示されなくなり、新しいエージェントのリクエストにも含まれなくなります。ワークアウトのデータは変更されません。「非表示の項目を表示」はいつでもオンにできます。
 }
 
 journal.window.facets.activities.hide.group.confirm.cancel = 表示したままにする
@@ -806,7 +806,7 @@ journal.window.facets.activities.media.move.heading.photo = 写真（{ $time }�
 
 journal.window.facets.activities.media.move.heading.screenshot = スクリーンショット（{ $time }）を別のアクティビティへ移動
 
-journal.window.facets.activities.media.move.receipt = "{ $activity_title }"に移動しました。
+journal.window.facets.activities.media.move.receipt = 「{ $activity_title }」に移動しました。
 
 journal.window.facets.activities.media.open.image = 原寸で表示
 
@@ -834,7 +834,7 @@ journal.window.facets.activities.media.remove.receipt.photo = このアクティ
 
 journal.window.facets.activities.media.remove.receipt.screenshot = このアクティビティから外しました。スクリーンショットはジャーナルに残ります。
 
-journal.window.facets.activities.media.removed.moved.to = "{ $activity_title }"に移動済み
+journal.window.facets.activities.media.removed.moved.to = 「{ $activity_title }」に移動済み
 
 journal.window.facets.activities.media.removed.note = 外した画像はジャーナルに残り、復元しない限りここに再び関連付けられることはありません。
 
@@ -1134,7 +1134,7 @@ journal.window.facets.curation.ambiguity.origins = 登場した場所
 
 journal.window.facets.curation.ambiguity.origins.one = この名前が登場した場所
 
-journal.window.facets.curation.ambiguity.question = "{ $ambiguous_name }"に一致するのはどれですか？
+journal.window.facets.curation.ambiguity.question = 「{ $ambiguous_name }」に一致するのはどれですか？
 
 journal.window.facets.curation.ambiguity.resolved.partial = { $resolved_quantity ->
    *[other] { $candidate_name }として{ $resolved }件の選択を保存しました。{ $remaining_quantity ->
@@ -1146,9 +1146,9 @@ journal.window.facets.curation.ambiguity.resolved.receipt = { $resolved_quantity
    *[other] { $candidate_name }として{ $resolved }件の選択を保存しました。
 }
 
-journal.window.facets.curation.ambiguity.same = "{ $ambiguous_name }"は{ $candidate_name }と同じものですか？
+journal.window.facets.curation.ambiguity.same = 「{ $ambiguous_name }」は{ $candidate_name }と同じものですか？
 
-journal.window.facets.curation.ambiguity.same.person = "{ $ambiguous_name }"は{ $candidate_name }と同じ人ですか？
+journal.window.facets.curation.ambiguity.same.person = 「{ $ambiguous_name }」は{ $candidate_name }と同じ人ですか？
 
 journal.window.facets.curation.ambiguity.unticked = いくつかにチェックを入れると、残りはあとで回答できるようにここに残ります。
 
@@ -1184,11 +1184,11 @@ journal.window.facets.curation.evidence.total.pieces = { $quantity ->
 
 journal.window.facets.curation.facet.additional.names = 別の表記: { $alias_list }。
 
-journal.window.facets.curation.facet.create.question = 分野"{ $facet_name }"を作成しますか？
+journal.window.facets.curation.facet.create.question = 分野「{ $facet_name }」を作成しますか？
 
 journal.window.facets.curation.facet.create.scope = ジャーナルの一部が今の分野にうまく収まっていません。新しい分野は空で始まり、今後の日から項目が入ります。過去のアクティビティはそのままの場所に残り、あとから設定で作成することもできます。
 
-journal.window.facets.curation.facet.dismissed.receipt = "{ $facet_name }"を閉じました。再び提案されることはありません。
+journal.window.facets.curation.facet.dismissed.receipt = 「{ $facet_name }」を閉じました。再び提案されることはありません。
 
 journal.window.facets.curation.list.items = { $preceding_items }、{ $last_item }
 
@@ -1256,13 +1256,13 @@ journal.window.facets.curation.response.candidate.accept.status = ステータ�
 
 journal.window.facets.curation.response.candidate.dismiss.status = ステータス{ $slot1 }{ $status }の候補は閉じられません
 
-journal.window.facets.curation.response.candidate.kept.name.missing = "{ $name }"は、名前を残さずにすでに"{ $kept }"に統合されています。エンティティページで"{ $kept }"の別名に"{ $name }"を追加してから、もう一度承認してください。
+journal.window.facets.curation.response.candidate.kept.name.missing = 「{ $name }」は、名前を残さずにすでに「{ $kept }」に統合されています。エンティティページで「{ $kept }」の別名に「{ $name }」を追加してから、もう一度承認してください。
 
 journal.window.facets.curation.response.candidate.preview.status = ステータス{ $slot1 }{ $status }の候補はプレビューできません
 
 journal.window.facets.curation.response.copy.action.failed = 処理できませんでした。もう一度お試しください。
 
-journal.window.facets.curation.response.copy.ambiguity.body = "{ $slot1 }"に一致するのはどれですか？
+journal.window.facets.curation.response.copy.ambiguity.body = 「{ $slot1 }」に一致するのはどれですか？
 
 journal.window.facets.curation.response.copy.ambiguity.choose.action = { $slot1 }を選択
 
@@ -1290,7 +1290,7 @@ journal.window.facets.curation.response.copy.entity.batch.merge.lead = これら
 
 journal.window.facets.curation.response.copy.entity.batch.merge.summary = { $slot2 }件中{ $slot1 }件を統合しました。
 
-journal.window.facets.curation.response.copy.entity.body = "{ $slot1 }"と"{ $slot2 }"は同じエンティティのようです。統合しますか？
+journal.window.facets.curation.response.copy.entity.body = 「{ $slot1 }」と「{ $slot2 }」は同じエンティティのようです。統合しますか？
 
 journal.window.facets.curation.response.copy.entity.cancel.action = キャンセル
 
@@ -1318,7 +1318,7 @@ journal.window.facets.curation.response.copy.entity.select.all.action = すべ�
 
 journal.window.facets.curation.response.copy.entity.show.rest.action = 残りを表示（{ $slot1 }件）
 
-journal.window.facets.curation.response.copy.facet.body = ジャーナルのアクティビティが今の分野にうまく収まっていません。分野"{ $slot1 }"を作成しますか？
+journal.window.facets.curation.response.copy.facet.body = ジャーナルのアクティビティが今の分野にうまく収まっていません。分野「{ $slot1 }」を作成しますか？
 
 journal.window.facets.curation.response.copy.facet.create.action = 分野を作成
 
@@ -1350,7 +1350,7 @@ journal.window.facets.curation.response.copy.repair.required = { $slot1 } { $slo
 
 journal.window.facets.curation.response.copy.review.restore.action = 確認に戻す
 
-journal.window.facets.curation.response.copy.speaker.body = "{ $slot1 }"と"{ $slot2 }"は同じ話者の可能性があります。統合しますか？
+journal.window.facets.curation.response.copy.speaker.body = 「{ $slot1 }」と「{ $slot2 }」は同じ話者の可能性があります。統合しますか？
 
 journal.window.facets.curation.response.copy.speaker.candidate.pair.body = ジャーナル内の2つの声が似ています。まとめますか？
 
@@ -1410,7 +1410,7 @@ journal.window.facets.curation.review.lead = ジャーナルの有力な候補�
 
 journal.window.facets.curation.set.aside.subtitle = 自動で処理したか、脇に置いたものです。ここに回答待ちはありません。
 
-journal.window.facets.curation.speaker.merge.question = "{ $source_name }"と"{ $target_name }"は同じ話者の可能性があります。統合しますか？
+journal.window.facets.curation.speaker.merge.question = 「{ $source_name }」と「{ $target_name }」は同じ話者の可能性があります。統合しますか？
 
 journal.window.facets.curation.status.text.restore.to.review = 確認に戻す
 
@@ -1544,7 +1544,7 @@ journal.window.facets.curation.suggestions.receipt.undone.rename = 元に戻し�
 
 journal.window.facets.curation.suggestions.retry = 再試行
 
-journal.window.facets.curation.suggestions.same.person.merge.action = "{ $kept_name }"に統合
+journal.window.facets.curation.suggestions.same.person.merge.action = 「{ $kept_name }」に統合
 
 journal.window.facets.curation.suggestions.show.all = すべてのエージェントを表示
 
@@ -1566,7 +1566,7 @@ journal.window.facets.curation.suggestions.suggested = 提案内容
 
 journal.window.facets.curation.suggestions.then = 承認すると
 
-journal.window.facets.curation.suggestions.then.account.days = "これについての自分の説明"をもとに、ジャーナルがこのアクティビティと{ $affected_days }について思考し直します。
+journal.window.facets.curation.suggestions.then.account.days = 「これについての自分の説明」をもとに、ジャーナルがこのアクティビティと{ $affected_days }について思考し直します。
 
 journal.window.facets.curation.suggestions.then.activities.days = { $quantity ->
    *[other] { $count }件のアクティビティと、{ $affected_days }についてジャーナルが思考し直します。
@@ -2012,17 +2012,17 @@ journal.window.facets.experiences.invite.privacy = このリンクはsolstone.ap
 
 journal.window.facets.experiences.join.action = 参加
 
-journal.window.facets.experiences.join.body = { $name }が共有した内容は"共有された体験"に表示されます。参加しても自分の体験が共有されることはありません。
+journal.window.facets.experiences.join.body = { $name }が共有した内容は「共有された体験」に表示されます。参加しても自分の体験が共有されることはありません。
 
-journal.window.facets.experiences.join.body.someone = 相手が共有した内容は"共有された体験"に表示されます。参加しても自分の体験が共有されることはありません。
+journal.window.facets.experiences.join.body.someone = 相手が共有した内容は「共有された体験」に表示されます。参加しても自分の体験が共有されることはありません。
 
-journal.window.facets.experiences.join.done = 参加しました。{ $name }が共有した内容は"共有された体験"に表示されます。
+journal.window.facets.experiences.join.done = 参加しました。{ $name }が共有した内容は「共有された体験」に表示されます。
 
 journal.window.facets.experiences.join.from = この招待は{ $account }からです。
 
 journal.window.facets.experiences.join.later = 今はしない
 
-journal.window.facets.experiences.join.open = "共有された体験"を開く
+journal.window.facets.experiences.join.open = 「共有された体験」を開く
 
 journal.window.facets.experiences.join.paste.help = 届いた内容を貼り付けてください: { $invite_prefix }で始まる招待リンク、{ $space_prefix }で始まるスペースのアドレス、またはグループのハンドルかDID。
 
@@ -2306,7 +2306,7 @@ journal.window.facets.experiences.shared.tier.overview = 概要のみ
 
 journal.window.facets.experiences.sheet.act.goes = { $name }に送られるもの
 
-journal.window.facets.experiences.sheet.act.goes.heading = 見出し"{ $title }"
+journal.window.facets.experiences.sheet.act.goes.heading = 見出し「{ $title }」
 
 journal.window.facets.experiences.sheet.act.goes.parts = { $quantity ->
    *[other] { $count }個の区間それぞれの開始時刻と終了時刻

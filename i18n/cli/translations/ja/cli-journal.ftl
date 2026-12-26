@@ -212,13 +212,13 @@ journal.cli.client.transport.timeout = { $method } { $path }がローカル{ $se
 
 journal.cli.client.transport.timeout.open = { $method } { $path }がローカル{ $service }のタイムアウトを超えました (connect={ $connect }s, read=none, total=none)
 
-journal.cli.client.trash.moved = "{ $name }"をゴミ箱へ移動しました。
+journal.cli.client.trash.moved = 「{ $name }」をゴミ箱へ移動しました。
 
-journal.cli.client.trash.moved.day = "{ $name }"をゴミ箱へ移動しました。復元しない限り、消去予定日: { $day }。
+journal.cli.client.trash.moved.day = 「{ $name }」をゴミ箱へ移動しました。復元しない限り、消去予定日: { $day }。
 
-journal.cli.client.trash.moved.failed = "{ $name }"をゴミ箱へ移動しました。今は消去できませんでした。
+journal.cli.client.trash.moved.failed = 「{ $name }」をゴミ箱へ移動しました。今は消去できませんでした。
 
-journal.cli.client.trash.moved.failed.day = "{ $name }"をゴミ箱へ移動しました。今は消去できませんでした。復元しない限り、消去予定日: { $day }。
+journal.cli.client.trash.moved.failed.day = 「{ $name }」をゴミ箱へ移動しました。今は消去できませんでした。復元しない限り、消去予定日: { $day }。
 
 journal.cli.grab.alternatives.days = 利用可能な日付 (近い5件):
 
@@ -244,7 +244,7 @@ journal.cli.grab.error.decoder.init = 動画デコーダーの初期化に失敗
 
 journal.cli.grab.error.force.requires.out = { $force_flag }には{ $out_flag }が必要です
 
-journal.cli.grab.error.frame.id.positive = フレームIDは正の整数にしてください: 指定値"{ $token }"
+journal.cli.grab.error.frame.id.positive = フレームIDは正の整数にしてください: 指定値「{ $token }」
 
 journal.cli.grab.error.frame.id.unique = フレームIDは重複しないようにしてください: { $frame_id }
 
@@ -410,7 +410,7 @@ journal.cli.install.archive.size = { $quantity ->
 
 journal.cli.install.archive.userinfo = ダウンロードURLのオーソリティ部分にuserinfoを含めることはできません: { $authority }
 
-journal.cli.install.backend.metal = 指定する場合、バックエンドは"metal"にしてください
+journal.cli.install.backend.metal = 指定する場合、バックエンドは「metal」にしてください
 
 journal.cli.install.backend.unavailable = 要求されたローカルバックエンドはこのプラットフォームでは利用できません
 
@@ -1010,9 +1010,9 @@ journal.cli.journal.archive.import.path.outside = { $path }はジャーナルの
 
 journal.cli.journal.archive.import.publish = アーカイブの統合が完了しませんでした: { $detail }
 
-journal.cli.journal.archive.import.redirect.entity = このジャーナルでは"{ $source_id }"を"{ $survivor }"に統合済みであり、統合は元に戻せないため、このアーカイブはインポートできません
+journal.cli.journal.archive.import.redirect.entity = このジャーナルでは「{ $source_id }」を「{ $survivor }」に統合済みであり、統合は元に戻せないため、このアーカイブはインポートできません
 
-journal.cli.journal.archive.import.redirect.facet = このジャーナルには"{ $facet }"という名前の分野がありましたが、別の分野に統合または名前変更されており、その名前は現在そちらを指しているため、このアーカイブはインポートできません
+journal.cli.journal.archive.import.redirect.facet = このジャーナルには「{ $facet }」という名前の分野がありましたが、別の分野に統合または名前変更されており、その名前は現在そちらを指しているため、このアーカイブはインポートできません
 
 journal.cli.journal.archive.import.segment = { $path }で区間の統合に失敗しました: { $detail }
 
@@ -1394,21 +1394,21 @@ journal.cli.journal.facet.doctor.leftovers.moved = 分野の統合後に残っ�
 
 journal.cli.journal.facet.doctor.leftovers.safe = 中断された分野の統合後に残ったフォルダです。統合が実行中でなければ安全に削除できます: { $folders }
 
-journal.cli.journal.facet.doctor.link.duplicate.open = { $facet }: "{ $id }"が複数のフォルダから関連付けられています ({ $folders })
+journal.cli.journal.facet.doctor.link.duplicate.open = { $facet }: 「{ $id }」が複数のフォルダから関連付けられています ({ $folders })
 
-journal.cli.journal.facet.doctor.link.duplicate.repaired = { $facet }: "{ $id }"が複数のフォルダから関連付けられていました ({ $folders })
+journal.cli.journal.facet.doctor.link.duplicate.repaired = { $facet }: 「{ $id }」が複数のフォルダから関連付けられていました ({ $folders })
 
 journal.cli.journal.facet.doctor.link.merged.open = { $folder_count ->
-   *[other] { $facet }: "{ $id }"は"{ $successor }"に統合されましたが、フォルダ{ $folders }からまだ関連付けられています
+   *[other] { $facet }: 「{ $id }」は「{ $successor }」に統合されましたが、フォルダ{ $folders }からまだ関連付けられています
 }
 
 journal.cli.journal.facet.doctor.link.merged.repaired = { $folder_count ->
-   *[other] { $facet }: "{ $id }"は"{ $successor }"に統合され、フォルダ{ $folders }から関連付けられていました
+   *[other] { $facet }: 「{ $id }」は「{ $successor }」に統合され、フォルダ{ $folders }から関連付けられていました
 }
 
-journal.cli.journal.facet.doctor.link.misnamed.open = { $facet }: "{ $id }"は"{ $id }"という名前のフォルダではなく、フォルダ{ $folders }から関連付けられています
+journal.cli.journal.facet.doctor.link.misnamed.open = { $facet }: 「{ $id }」は「{ $id }」という名前のフォルダではなく、フォルダ{ $folders }から関連付けられています
 
-journal.cli.journal.facet.doctor.link.misnamed.repaired = { $facet }: "{ $id }"は"{ $id }"という名前のフォルダではなく、フォルダ{ $folders }から関連付けられていました
+journal.cli.journal.facet.doctor.link.misnamed.repaired = { $facet }: 「{ $id }」は「{ $id }」という名前のフォルダではなく、フォルダ{ $folders }から関連付けられていました
 
 journal.cli.journal.facet.doctor.link.unreadable = { $facet }: フォルダ{ $folders }に読み取れない、または使用できない関連付けがあります
 
@@ -1426,7 +1426,7 @@ journal.cli.journal.facet.doctor.links.repair.failed = エンティティの関�
 
 journal.cli.journal.facet.doctor.links.repaired = 修復したエンティティの関連付け:
 
-journal.cli.journal.facet.doctor.links.rescan = 索引を更新するには"{ $rescan_command }"を実行してください。
+journal.cli.journal.facet.doctor.links.rescan = 索引を更新するには「{ $rescan_command }」を実行してください。
 
 journal.cli.journal.facet.doctor.lock.failed = 分野ロックを取得できませんでした: { $error }
 
@@ -1482,13 +1482,13 @@ journal.cli.journal.facet.doctor.repairs.failed = 1個以上の未登録の分�
 
 journal.cli.journal.facet.doctor.repairs.failed.count = { $repaired ->
    *[other] { $failed_orphans ->
-       *[other] 未登録の分野を{ $repaired }個修復しましたが、{ $failed_orphans }個は失敗しました。索引を更新するには"{ $rescan_command }"を実行してください。
+       *[other] 未登録の分野を{ $repaired }個修復しましたが、{ $failed_orphans }個は失敗しました。索引を更新するには「{ $rescan_command }」を実行してください。
     }
 }
 
 journal.cli.journal.facet.doctor.repairs.maintenance.count = { $repaired ->
    *[other] { $merges ->
-       *[other] 未登録の分野を{ $repaired }個修復しましたが、{ $merges }回の統合はコミット後にメンテナンスの失敗を報告しました。上の"コミット済み統合のメンテナンス失敗"を参照してください。索引を更新するには"{ $rescan_command }"を実行してください。
+       *[other] 未登録の分野を{ $repaired }個修復しましたが、{ $merges }回の統合はコミット後にメンテナンスの失敗を報告しました。上の「コミット済み統合のメンテナンス失敗」を参照してください。索引を更新するには「{ $rescan_command }」を実行してください。
     }
 }
 
@@ -1546,7 +1546,7 @@ journal.cli.journal.facet.link.file.encoding = { $path }は{ $encoding }テキ�
 
 journal.cli.journal.facet.link.ids.exhausted = メモのID番号が上限に達しました
 
-journal.cli.journal.facet.link.invalid.name = "{ $name }"はエンティティIDとして使えません
+journal.cli.journal.facet.link.invalid.name = 「{ $name }」はエンティティIDとして使えません
 
 journal.cli.journal.facet.link.not.file = { $path }はファイルではなくフォルダまたはリンクのため、何も統合していません
 
@@ -1554,11 +1554,11 @@ journal.cli.journal.facet.link.observation.corrupt = { $source }内の観測値�
 
 journal.cli.journal.facet.link.observation.malformed = { $source }の{ $line }行目の観測値の形式が正しくありません: { $reason }
 
-journal.cli.journal.facet.link.occupied = フォルダ"{ $id }"には別のエンティティが入っているか、読み取れません
+journal.cli.journal.facet.link.occupied = フォルダ「{ $id }」には別のエンティティが入っているか、読み取れません
 
-journal.cli.journal.facet.link.repair.destination = 統合先の分野にある"{ $id }"のフォルダには別のエンティティが入っているか、読み取れないため、何も変更していません。修復が必要な箇所は"{ $doctor_command }"を実行して確認してください
+journal.cli.journal.facet.link.repair.destination = 統合先の分野にある「{ $id }」のフォルダには別のエンティティが入っているか、読み取れないため、何も変更していません。修復が必要な箇所は「{ $doctor_command }」を実行して確認してください
 
-journal.cli.journal.facet.link.repair.named = 分野"{ $facet }"にある"{ $id }"のフォルダには別のエンティティが入っているか、読み取れないため、何も変更していません。修復が必要な箇所は"{ $doctor_command }"を実行して確認してください
+journal.cli.journal.facet.link.repair.named = 分野「{ $facet }」にある「{ $id }」のフォルダには別のエンティティが入っているか、読み取れないため、何も変更していません。修復が必要な箇所は「{ $doctor_command }」を実行して確認してください
 
 journal.cli.journal.facet.link.successor.missing = 統合先のエンティティが見つかりません
 
@@ -1578,19 +1578,19 @@ journal.cli.journal.facet.merge.argument.invalid = 無効な{ $source_argument }
 
 journal.cli.journal.facet.merge.argument.source = { $source_argument }が必要です
 
-journal.cli.journal.facet.merge.cleanup.failed = 統合は完了しましたが、残ったフォルダを削除できませんでした: { $error }。整理するには"{ $repair_command }"を実行してください
+journal.cli.journal.facet.merge.cleanup.failed = 統合は完了しましたが、残ったフォルダを削除できませんでした: { $error }。整理するには「{ $repair_command }」を実行してください
 
-journal.cli.journal.facet.merge.collisions.kept = 両方の分野にこれらのファイルがありました。"{ $destination }"は自身のコピーを残し、"{ $source }"のコピーは残されています。"{ $repair_command }"を実行するとゴミ箱へ移動します:
+journal.cli.journal.facet.merge.collisions.kept = 両方の分野にこれらのファイルがありました。「{ $destination }」は自身のコピーを残し、「{ $source }」のコピーは残されています。「{ $repair_command }」を実行するとゴミ箱へ移動します:
 
-journal.cli.journal.facet.merge.collisions.trashed = 両方の分野にこれらのファイルがありました。"{ $destination }"は自身のコピーを残し、"{ $source }"のコピーはゴミ箱にあります:
+journal.cli.journal.facet.merge.collisions.trashed = 両方の分野にこれらのファイルがありました。「{ $destination }」は自身のコピーを残し、「{ $source }」のコピーはゴミ箱にあります:
 
-journal.cli.journal.facet.merge.complete = "{ $source }"を"{ $destination }"に統合しました。索引の再構築が完了しました。
+journal.cli.journal.facet.merge.complete = 「{ $source }」を「{ $destination }」に統合しました。索引の再構築が完了しました。
 
-journal.cli.journal.facet.merge.destination.absent = "{ $destination }"は分野ではありません
+journal.cli.journal.facet.merge.destination.absent = 「{ $destination }」は分野ではありません
 
-journal.cli.journal.facet.merge.destination.id = "{ $destination }"にはまだ固定IDがありません。先に"{ $backfill_command }"を実行してください
+journal.cli.journal.facet.merge.destination.id = 「{ $destination }」にはまだ固定IDがありません。先に「{ $backfill_command }」を実行してください
 
-journal.cli.journal.facet.merge.destination.retired = "{ $destination }"は使われなくなった分野名として残っています。詳細は"{ $doctor_command }"を実行してください
+journal.cli.journal.facet.merge.destination.retired = 「{ $destination }」は使われなくなった分野名として残っています。詳細は「{ $doctor_command }」を実行してください
 
 journal.cli.journal.facet.merge.detections.failed = 検出結果は順番待ちに入りませんでした
 
@@ -1604,33 +1604,33 @@ journal.cli.journal.facet.merge.preview.entities = { $count ->
    *[other] { $count }件のエンティティが両方の分野に関連付けられています。すべてのメモを残したまま、関連付けが1つにまとまる予定です。
 }
 
-journal.cli.journal.facet.merge.preview.fields = "{ $destination }"が自身の異なる値を残すエンティティの項目:
+journal.cli.journal.facet.merge.preview.fields = 「{ $destination }」が自身の異なる値を残すエンティティの項目:
 
-journal.cli.journal.facet.merge.preview.files = 両方の分野にあり、統合できないファイルです。"{ $destination }"は自身のコピーを残し、"{ $source }"のコピーはゴミ箱へ移動します:
+journal.cli.journal.facet.merge.preview.files = 両方の分野にあり、統合できないファイルです。「{ $destination }」は自身のコピーを残し、「{ $source }」のコピーはゴミ箱へ移動します:
 
-journal.cli.journal.facet.merge.preview.heading = 予行のため、何も変更していません。"{ $source }"を"{ $destination }"に統合すると、次のものが失われます:
+journal.cli.journal.facet.merge.preview.heading = 予行のため、何も変更していません。「{ $source }」を「{ $destination }」に統合すると、次のものが失われます:
 
 journal.cli.journal.facet.merge.preview.notes = { $count ->
    *[other] { $count }件のメモに、既存のメモに続く新しい番号が付けられます。
 }
 
-journal.cli.journal.facet.merge.preview.records = 同じIDの異なる項目が残されるため、破棄される項目 (IDごとに最初の項目を残し、"{ $destination }"を先に読み込みます):
+journal.cli.journal.facet.merge.preview.records = 同じIDの異なる項目が残されるため、破棄される項目 (IDごとに最初の項目を残し、「{ $destination }」を先に読み込みます):
 
-journal.cli.journal.facet.merge.preview.settings = 引き継がれない、"{ $source }"の{ $declaration }内の設定。
+journal.cli.journal.facet.merge.preview.settings = 引き継がれない、「{ $source }」の{ $declaration }内の設定。
 
 journal.cli.journal.facet.merge.queue.failed = 修復は完了しましたが、検索の更新を順番待ちに入れられませんでした: { $error }
 
 journal.cli.journal.facet.merge.scratch.failed = 予行用の一時コピー{ $path }を削除できませんでした: { $error }。ほかは何も変更しておらず、そのフォルダは削除できます
 
-journal.cli.journal.facet.merge.source.absent = "{ $source }"は分野ではありません
+journal.cli.journal.facet.merge.source.absent = 「{ $source }」は分野ではありません
 
-journal.cli.journal.facet.merge.source.declared = "{ $source }"は宣言済みの分野であり、未登録のフォルダではありません
+journal.cli.journal.facet.merge.source.declared = 「{ $source }」は宣言済みの分野であり、未登録のフォルダではありません
 
-journal.cli.journal.facet.merge.source.only = "{ $source }"は一時停止中でない唯一の分野であり、ジャーナルには1個以上必要です。先に"{ $destination }"の一時停止を解除してください
+journal.cli.journal.facet.merge.source.only = 「{ $source }」は一時停止中でない唯一の分野であり、ジャーナルには1個以上必要です。先に「{ $destination }」の一時停止を解除してください
 
-journal.cli.journal.facet.merge.source.retired = "{ $source }"は使われなくなった分野名です
+journal.cli.journal.facet.merge.source.retired = 「{ $source }」は使われなくなった分野名です
 
-journal.cli.journal.facet.merge.trash.failed = 統合は完了しましたが、置き換えたファイルをゴミ箱へ移動できませんでした: { $error }。ファイルは残っており、"{ $repair_command }"でゴミ箱へ移動します
+journal.cli.journal.facet.merge.trash.failed = 統合は完了しましたが、置き換えたファイルをゴミ箱へ移動できませんでした: { $error }。ファイルは残っており、「{ $repair_command }」でゴミ箱へ移動します
 
 journal.cli.journal.facet.name.encoding = 分野名が{ $encoding }ではありません
 
@@ -1668,11 +1668,11 @@ journal.cli.journal.facet.record.malformed.observation = { $source }の{ $line }
 
 journal.cli.journal.facet.record.marker.invalid = 分野のエンティティ関連付け修復完了マーカーが空か、形式が正しくありません: { $path }
 
-journal.cli.journal.facet.record.minimum = 分野"{ $facet }"はオンになっている唯一の分野です。ジャーナルには1個以上必要です
+journal.cli.journal.facet.record.minimum = 分野「{ $facet }」はオンになっている唯一の分野です。ジャーナルには1個以上必要です
 
 journal.cli.journal.facet.record.missing.names = { $names_field }オブジェクトがありません
 
-journal.cli.journal.facet.record.name.retired = 分野名"{ $name }"は統合または名前変更された分野のもので、現在はそちらを指しています
+journal.cli.journal.facet.record.name.retired = 分野名「{ $name }」は統合または名前変更された分野のもので、現在はそちらを指しています
 
 journal.cli.journal.facet.record.not.object = { $json_format }オブジェクトではありません
 
@@ -1690,25 +1690,25 @@ journal.cli.journal.facet.record.reason.relation = 空ではない文字列のco
 
 journal.cli.journal.facet.record.reason.retired = 無効な{ $retired_field }フィールドです
 
-journal.cli.journal.facet.record.retired.conflict = 分野名"{ $name }"は別の結果で使われなくなった名前としてすでに残っています
+journal.cli.journal.facet.record.retired.conflict = 分野名「{ $name }」は別の結果で使われなくなった名前としてすでに残っています
 
-journal.cli.journal.facet.record.retired.damaged = { $retired_path }を読み取れませんでした ({ $detail })。"{ $repair_command }"を実行してください
+journal.cli.journal.facet.record.retired.damaged = { $retired_path }を読み取れませんでした ({ $detail })。「{ $repair_command }」を実行してください
 
 journal.cli.journal.facet.record.source.snapshot = 取得済みのスナップショット
 
 journal.cli.journal.facet.retire.argument = { $retire_flag }には{ $name_argument }、続けて{ $into_facet }または{ $deleted_flag }が必要です
 
-journal.cli.journal.facet.retire.deleted = "{ $name }"を削除済みとして残しました。検索の索引を更新中です。
+journal.cli.journal.facet.retire.deleted = 「{ $name }」を削除済みとして残しました。検索の索引を更新中です。
 
 journal.cli.journal.facet.retire.encoding = 名前は{ $encoding }にしてください
 
-journal.cli.journal.facet.retire.folder = "{ $name }"はこのジャーナル内のフォルダです。存在しなくなった名前だけを廃止できます
+journal.cli.journal.facet.retire.folder = 「{ $name }」はこのジャーナル内のフォルダです。存在しなくなった名前だけを廃止できます
 
-journal.cli.journal.facet.retire.merged = "{ $name }"を"{ $target }"へ統合済みとして残しました。検索の索引を更新中です。
+journal.cli.journal.facet.retire.merged = 「{ $name }」を「{ $target }」へ統合済みとして残しました。検索の索引を更新中です。
 
-journal.cli.journal.facet.retire.name = "{ $name }"は分野名ではありません
+journal.cli.journal.facet.retire.name = 「{ $name }」は分野名ではありません
 
-journal.cli.journal.facet.retire.target = "{ $target }"は固定IDを持つ分野ではありません。先に"{ $backfill_command }"を実行してください
+journal.cli.journal.facet.retire.target = 「{ $target }」は固定IDを持つ分野ではありません。先に「{ $backfill_command }」を実行してください
 
 journal.cli.journal.facet.transaction.exists = トランザクションパスはすでに存在します: { $path }
 
@@ -1742,7 +1742,7 @@ journal.cli.journal.help.desc.status = ジャーナルが存在するかどう�
 
 journal.cli.journal.help.desc.up = ジャーナルを起動して準備が整うまで待つ
 
-journal.cli.journal.help.overview = { $invocation } - このコンピューター上のジャーナル{ $line_break }{ $line_break }使い方: { $syntax }{ $line_break }{ $line_break }{ $old_command }は"{ $invocation }"へ移動しました。ローカルのジャーナル操作にはそのコマンドを使ってください。{ $line_break }{ $line_break }ローカルコマンド:{ $line_break }{ $commands }{ $line_break }{ $line_break }プロセスコマンド:{ $line_break }{ $processes }{ $line_break }{ $line_break }ジャーナル固有のローカルコマンド:{ $line_break }{ $local }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }このヘルプを表示{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
+journal.cli.journal.help.overview = { $invocation } - このコンピューター上のジャーナル{ $line_break }{ $line_break }使い方: { $syntax }{ $line_break }{ $line_break }{ $old_command }は「{ $invocation }」へ移動しました。ローカルのジャーナル操作にはそのコマンドを使ってください。{ $line_break }{ $line_break }ローカルコマンド:{ $line_break }{ $commands }{ $line_break }{ $line_break }プロセスコマンド:{ $line_break }{ $processes }{ $line_break }{ $line_break }ジャーナル固有のローカルコマンド:{ $line_break }{ $local }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }このヘルプを表示{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
 journal.cli.journal.help.overview.v2 = { $invocation } - このコンピューター上のジャーナル{ $line_break }{ $line_break }usage: { $syntax }{ $line_break }{ $line_break }よく使うコマンド:{ $line_break }{ $common }{ $line_break }{ $line_break }ローカルとメンテナンスのコマンド:{ $line_break }{ $local }{ $line_break }{ $line_break }サービスとパイプラインのコマンド:{ $line_break }{ $processes }{ $line_break }{ $line_break }オプション:{ $line_break }{ $indent_2 }{ $help_option }{ $gap_4 }このヘルプを表示{ $line_break }{ $syntax_continuation_17 }{ $line_break }{ $syntax_continuation_18 }
 
@@ -1924,21 +1924,21 @@ journal.cli.journal.indexer.classification.absent = 分類: データベース�
 
 journal.cli.journal.indexer.classification.complete = 分類: 完了 (処理済み{ $processed }件、未分類{ $unclassified }件)
 
-journal.cli.journal.indexer.classification.incomplete = 分類: カーソル"{ $cursor }"の付属ファイルが不完全です ("{ $repair }"を実行してください)
+journal.cli.journal.indexer.classification.incomplete = 分類: カーソル「{ $cursor }」の付属ファイルが不完全です (「{ $repair }」を実行してください)
 
-journal.cli.journal.indexer.classification.mismatch = 分類: カーソル"{ $cursor }"で対象件数が一致しません (処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
+journal.cli.journal.indexer.classification.mismatch = 分類: カーソル「{ $cursor }」で対象件数が一致しません (処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
 
 journal.cli.journal.indexer.classification.missing = { $missing ->
    *[other] チャンク分類の対象件数が一致しません: { $missing }行不足しています
 }
 
-journal.cli.journal.indexer.classification.progress = 分類: カーソル"{ $cursor }"を処理中 (処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
+journal.cli.journal.indexer.classification.progress = 分類: カーソル「{ $cursor }」を処理中 (処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
 
 journal.cli.journal.indexer.classification.stall = チャンク分類の未処理分の処理が止まっています: { $err }
 
-journal.cli.journal.indexer.classification.stalled = 分類: "{ $path }"で止まっています (処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
+journal.cli.journal.indexer.classification.stalled = 分類: 「{ $path }」で止まっています (処理済み{ $processed }件、残り{ $remaining }件、不足{ $missing }件、未分類{ $unclassified }件)
 
-journal.cli.journal.indexer.classification.unready = 分類: カーソル"{ $cursor }"で準備ができていません ("{ $repair_command }"を実行してください)
+journal.cli.journal.indexer.classification.unready = 分類: カーソル「{ $cursor }」で準備ができていません (「{ $repair_command }」を実行してください)
 
 journal.cli.journal.indexer.database.absent = 索引: なし
 
@@ -1950,7 +1950,7 @@ journal.cli.journal.indexer.database.sqlite = { $sqlite }データベースで�
 
 journal.cli.journal.indexer.database.unreadable = 索引: 読み取り不可 ({ $reason })
 
-journal.cli.journal.indexer.discovery.listing = globトラバーサルに失敗しました: "{ $path }"の読み取り中にエラーが発生しました: { $error }
+journal.cli.journal.indexer.discovery.listing = globトラバーサルに失敗しました: 「{ $path }」の読み取り中にエラーが発生しました: { $error }
 
 journal.cli.journal.indexer.discovery.pattern = 無効なglobパターンです: { $error }
 
@@ -2352,7 +2352,7 @@ journal.cli.journal.init.thinking.saved = 思考オプションを保存しま�
 
 journal.cli.journal.init.usage.flags.conflict = { $flag_a }か{ $flag_b }のどちらかを選んでください (両方は指定できません)。
 
-journal.cli.journal.init.usage.invalid.thinking = 不明な思考オプション"{ $choice }"です。有効なオプション: { $tok_local }、{ $tok_byo } (自分のモデル)、{ $tok_conf } (コンフィデンシャル処理)、または{ $tok_later }。
+journal.cli.journal.init.usage.invalid.thinking = 不明な思考オプション「{ $choice }」です。有効なオプション: { $tok_local }、{ $tok_byo } (自分のモデル)、{ $tok_conf } (コンフィデンシャル処理)、または{ $tok_later }。
 
 journal.cli.journal.init.usage.missing.name = { $cmd }の後に名前を指定してください (例: { $example })。
 
@@ -2384,7 +2384,7 @@ journal.cli.journal.lock.off = ダッシュボードのPINはオフです。
 
 journal.cli.journal.notify.error.facet = { $invocation }: エラー: { $option }はもう対応していません。分野の選択は{ $action_flag }に含めてください (例: { $action_flag } { $example })。
 
-journal.cli.journal.notify.error.integer = { $invocation }: エラー: 引数{ $auto_dismiss_flag }: 無効な整数値です: "{ $value }"
+journal.cli.journal.notify.error.integer = { $invocation }: エラー: 引数{ $auto_dismiss_flag }: 無効な整数値です: 「{ $value }」
 
 journal.cli.journal.notify.error.message = { $invocation }: エラー: 次の引数が必要です: { $positional }
 
@@ -2406,7 +2406,7 @@ journal.cli.journal.process.body = ネイティブのジャーナルプロセス
 
 journal.cli.journal.process.launch = ネイティブのジャーナルプロセス起動に失敗しました: { $error }
 
-journal.cli.journal.recovery.error.creds.field = ストレージの認証情報ファイルの"{ $field }"フィールドがないか、無効です。
+journal.cli.journal.recovery.error.creds.field = ストレージの認証情報ファイルの「{ $field }」フィールドがないか、無効です。
 
 journal.cli.journal.recovery.error.creds.json = ストレージの認証情報ファイルを{ $json }オブジェクトとして読み取れませんでした。
 
@@ -2510,7 +2510,7 @@ journal.cli.social.receive.updated = { $activity_quantity ->
 
 journal.cli.social.resolve.done = { $account }は{ $did }です (ホスト: { $host })。
 
-journal.cli.social.share.done = "{ $title }"を共有しました。共有した相手のジャーナルがフォローできるように、このスペースのアドレスを相手に送ってください:{ $line_break }{ $space }
+journal.cli.social.share.done = 「{ $title }」を共有しました。共有した相手のジャーナルがフォローできるように、このスペースのアドレスを相手に送ってください:{ $line_break }{ $space }
 
 journal.cli.social.signed.out = サインインしていません。{ $sign_in }から始めてください
 
@@ -2614,7 +2614,7 @@ journal.cli.transcribe.audio.format = 対応していない音声形式です: {
 
 journal.cli.transcribe.audio.missing = 音声ファイルが見つかりませんでした。{ $line_break }  絶対パスで試行:           { $absolute }{ $line_break }  ジャーナル相対パスで試行: { $relative }
 
-journal.cli.transcribe.backend.choice = 引数{ $backend_flag }: 無効な選択です: "{ $backend }" (次から選択: { $choices })
+journal.cli.transcribe.backend.choice = 引数{ $backend_flag }: 無効な選択です: 「{ $backend }」 (次から選択: { $choices })
 
 journal.cli.transcribe.backend.duplicate = 引数{ $backend_flag }: 指定できるのは1回だけです
 
@@ -3266,9 +3266,9 @@ journal.cli.transcribe.installation.stamp = { $code }: { $path }: { $error }
 
 journal.cli.transcribe.installation.token.encoding = { $unicode }ではない世代トークンです
 
-journal.cli.transcribe.owner.running = ジャーナルが実行中で、録音を自動で文字起こしします。代わりに"{ $import }"で録音を取り込んでください。
+journal.cli.transcribe.owner.running = ジャーナルが実行中で、録音を自動で文字起こしします。代わりに「{ $import }」で録音を取り込んでください。
 
-journal.cli.transcribe.owner.stopped = ジャーナルが実行されていません。"{ $up }"で起動してから、"{ $import }"で録音を取り込んでください。ジャーナルが文字起こしします。
+journal.cli.transcribe.owner.stopped = ジャーナルが実行されていません。「{ $up }」で起動してから、「{ $import }」で録音を取り込んでください。ジャーナルが文字起こしします。
 
 journal.cli.transcribe.selection.conflict = { $all_flag }と{ $input }は同時に指定できません
 

@@ -702,7 +702,7 @@ journal.window.import.apple.words.keeps.running.this.keeps.running.if.you.close 
 
 journal.window.import.apple.words.reading.reading.your.export = エクスポートを読み取っています…
 
-journal.window.import.body.facet.apple.ask.make.body = ワークアウト、睡眠、そのほかのからだのデータ用に"からだのデータ"分野を作成しますか？
+journal.window.import.body.facet.apple.ask.make.body = ワークアウト、睡眠、そのほかのからだのデータ用に「からだのデータ」分野を作成しますか？
 
 journal.window.import.body.facet.apple.ask.named = ワークアウト、睡眠、そのほかのからだのデータを、{ $facet_name }と名付けた分野に分類しますか？
 
@@ -710,13 +710,13 @@ journal.window.import.body.facet.apple.ask.unmute = からだのデータの分�
 
 journal.window.import.body.facet.apple.files.named = このエクスポート内のすべてを、アクティビティ画面にすでに一覧表示されているものも含めて{ $facet_name }に分類します。移動しうる最大件数はプレビューに表示されます。
 
-journal.window.import.body.facet.apple.no.means = "いいえ"を選ぶと、新しいワークアウトと睡眠はアクティビティ画面に一覧表示されず、一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
+journal.window.import.body.facet.apple.no.means = 「いいえ」を選ぶと、新しいワークアウトと睡眠はアクティビティ画面に一覧表示されず、一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
 
 journal.window.import.body.facet.apple.none.hint = このインポートの新しいワークアウトと睡眠はアクティビティ画面に一覧表示されず、一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
 
 journal.window.import.body.facet.shared.answer.failed = 回答を保存できませんでした。もう一度お試しください。
 
-journal.window.import.body.facet.shared.ask.make.body = ワークアウト用に"からだのデータ"分野を作成しますか？
+journal.window.import.body.facet.shared.ask.make.body = ワークアウト用に「からだのデータ」分野を作成しますか？
 
 journal.window.import.body.facet.shared.ask.named = ワークアウトを、{ $facet_name }と名付けた分野に分類しますか？
 
@@ -728,7 +728,7 @@ journal.window.import.body.facet.shared.heading = 分野
 
 journal.window.import.body.facet.shared.no = いいえ
 
-journal.window.import.body.facet.shared.no.means = "いいえ"を選ぶと、新しいワークアウトはアクティビティ画面に一覧表示されず、そこから人やものは追加されません。一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
+journal.window.import.body.facet.shared.no.means = 「いいえ」を選ぶと、新しいワークアウトはアクティビティ画面に一覧表示されず、そこから人やものは追加されません。一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
 
 journal.window.import.body.facet.shared.none.hint = このインポートの新しいワークアウトはアクティビティ画面に一覧表示されず、そこから人やものは追加されません。一部の分野に制限されたエージェントからも見えません。検索とからだのデータ画面には引き続き表示されます。
 
@@ -816,7 +816,7 @@ journal.window.import.body.status.stop.disk = { $reason }{ $slot1 }空き容量�
 
 journal.window.import.body.status.stop.resume = { $reason }{ $slot1 }完了するにはエクスポートをもう一度インポートしてください。
 
-journal.window.import.body.status.upload.limit.mac = このエクスポートは、このページでアップロードできる上限の4.3 { $slot1 }を超えています。代わりにjournalアプリのjournalメニューで"管理者のターミナルを開く"を選び、次を実行してください: { $slot2 }
+journal.window.import.body.status.upload.limit.mac = このエクスポートは、このページでアップロードできる上限の4.3 { $slot1 }を超えています。代わりにjournalアプリのjournalメニューで「管理者のターミナルを開く」を選び、次を実行してください: { $slot2 }
 
 journal.window.import.body.status.upload.limit.other = このエクスポートは、このページでアップロードできる上限の4.3 { $slot1 }を超えています。代わりに、ジャーナルを実行しているコンピューターのターミナルで次を実行してください: { $slot2 }
 
@@ -840,7 +840,7 @@ journal.window.import.button.label.preview.import = インポートをプレビ�
 
 journal.window.import.button.label.validate = 検証
 
-journal.window.import.catalog.empty = "{ $query }"に一致するインポート機能はありません。
+journal.window.import.catalog.empty = 「{ $query }」に一致するインポート機能はありません。
 
 journal.window.import.catalog.facets.aria = カテゴリでインポート機能を絞り込む
 
@@ -1378,7 +1378,7 @@ journal.window.import.guide.apple.health.line4.v2 = **概要**をタップし、
 
 journal.window.import.guide.apple.health.line5.v2 = **すべてのヘルスケアデータを書き出す**をタップし、次に**書き出す**をタップします。履歴が長い場合は時間がかかることがあるため、完了するまでアプリを開いたままにします
 
-journal.window.import.guide.apple.health.line6 = { $slot1 }をアップロード元のデバイスに送ります。macへの{ $slot2 }でも、"ファイル"に保存して移す方法でも構いません
+journal.window.import.guide.apple.health.line6 = { $slot1 }をアップロード元のデバイスに送ります。macへの{ $slot2 }でも、「ファイル」に保存して移す方法でも構いません
 
 journal.window.import.guide.apple.health.line7 = ここにアップロードします
 
@@ -1556,7 +1556,7 @@ journal.window.import.guide.linkedin.wait = { $slot1 }から数分以内に1通�
 
 journal.window.import.guide.mem.also = 各メモは、{ $slot1 }で作成した日に、コレクション名と一緒に入ります。写真も同じ日に入ります。会議の文字起こしは、メモ内にあるか、メモからリンクされたテキストファイルにある場合に取り込みます。
 
-journal.window.import.guide.mem.choose = "{ $slot1 }"を選んでエクスポートを開始します。
+journal.window.import.guide.mem.choose = 「{ $slot1 }」を選んでエクスポートを開始します。
 
 journal.window.import.guide.mem.discard = ジャーナルはインポート後に{ $slot1 }のコピーを削除します。ダウンロードしたものは保管してください。{ $slot2 }は2027年1月15日に終了し、それ以降は再エクスポートできません。
 
@@ -1564,7 +1564,7 @@ journal.window.import.guide.mem.download = 準備ができたら{ $slot1 }をダ
 
 journal.window.import.guide.mem.left = 録音、PDF、その他のファイルはまだ取り込めません。録音を残すには、音声録音を選んで2つ目のエクスポートを作成し、その{ $slot1 }を保管してください。
 
-journal.window.import.guide.mem.open = コンピューターで{ $slot1 }の設定を開き、"{ $slot2 }"、次に"{ $slot3 }"を選択します。
+journal.window.import.guide.mem.open = コンピューターで{ $slot1 }の設定を開き、「{ $slot2 }」、次に「{ $slot3 }」を選択します。
 
 journal.window.import.guide.step.number = 手順{ $step_number }
 
@@ -2005,7 +2005,7 @@ journal.window.import.preview.apple.mindful.label = { $quantity ->
 }
 
 journal.window.import.preview.apple.move.listed = { $quantity ->
-   *[other] "はい"を選ぶと、アクティビティ画面にすでに一覧表示されている項目のうち最大{ $count }件がこのインポートの分野に移動することがあります
+   *[other] 「はい」を選ぶと、アクティビティ画面にすでに一覧表示されている項目のうち最大{ $count }件がこのインポートの分野に移動することがあります
 }
 
 journal.window.import.preview.apple.nights = { $quantity ->
@@ -3626,7 +3626,7 @@ journal.window.notifications.week.open = 週ページを開く
 
 journal.window.security.notice.device.body = そのデバイスのsolstoneアプリにセキュリティ修正がまだ適用されていません。{ $version }以降にアップデートしてください。
 
-journal.window.security.notice.device.named.title = "{ $device_name }"のsolstoneアプリにセキュリティアップデートがあります
+journal.window.security.notice.device.named.title = 「{ $device_name }」のsolstoneアプリにセキュリティアップデートがあります
 
 journal.window.security.notice.device.unnamed.title = お使いのデバイスのいずれかのsolstoneアプリにセキュリティアップデートがあります
 

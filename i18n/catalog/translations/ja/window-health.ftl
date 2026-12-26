@@ -126,7 +126,7 @@ journal.window.export.breakdown.unprocessed.title = 未処理、失敗、また�
 
 journal.window.export.browser.hint = このコピーを保存する場所には、約{ $size }の空き容量が必要です。
 
-journal.window.export.browser.started.body = ファイルの保存先と完了のタイミングは、お使いのブラウザまたはアプリが管理します。停止した場合は、そこで再開するか、このコピーが準備できている間に"コピーをダウンロード"をもう一度選択してください。
+journal.window.export.browser.started.body = ファイルの保存先と完了のタイミングは、お使いのブラウザまたはアプリが管理します。停止した場合は、そこで再開するか、このコピーが準備できている間に「コピーをダウンロード」をもう一度選択してください。
 
 journal.window.export.browser.started.title = ダウンロードを開始しました
 
@@ -250,7 +250,7 @@ journal.window.export.mode.needs.space = 空き容量が足りません
 
 journal.window.export.mode.savings = 処理済みの音声と動画を{ $size }分含めません
 
-journal.window.export.move.step1 = このコピーを保存またはダウンロードし、完了したことを確認します（最新のsolstoneアプリで"コピーを保存…"を使うと検証されます。それ以外の場合はSHA-256チェックサムを確認してください）。
+journal.window.export.move.step1 = このコピーを保存またはダウンロードし、完了したことを確認します（最新のsolstoneアプリで「コピーを保存…」を使うと検証されます。それ以外の場合はSHA-256チェックサムを確認してください）。
 
 journal.window.export.move.step2 = 新しいジャーナルを起動する前に、古いジャーナルを停止します。両方を同時に実行しないでください。
 
@@ -350,7 +350,7 @@ journal.window.export.space.both.title = { $drive }の空き容量が足りま�
 
 journal.window.export.space.choose.another = 別の場所を選択
 
-journal.window.export.space.cli.macos = ジャーナルを実行しているmacでjournalアプリのjournalメニューから"管理者のターミナルを開く"を選び、次を実行します（ジャーナルがあるコンピューターに2つ目のコピーを作らず、外付けドライブへ書き込みます）:
+journal.window.export.space.cli.macos = ジャーナルを実行しているmacでjournalアプリのjournalメニューから「管理者のターミナルを開く」を選び、次を実行します（ジャーナルがあるコンピューターに2つ目のコピーを作らず、外付けドライブへ書き込みます）:
 
 journal.window.export.space.cli.other = ジャーナルを実行しているコンピューターのターミナルで、次を実行します（ジャーナルがあるコンピューターに2つ目のコピーを作らず、外付けドライブへ書き込みます）:
 
@@ -396,13 +396,13 @@ journal.window.export.transfer.cleanup.title = 今すぐ{ $drive }の空き容�
 
 journal.window.export.transfer.destination = 保存先: { $dest }
 
-journal.window.export.transfer.handed.body = "ファイル"アプリで保存が完了したことを確認してから、ここで準備済みのコピーを破棄して空き容量を確保してください。
+journal.window.export.transfer.handed.body = 「ファイル」アプリで保存が完了したことを確認してから、ここで準備済みのコピーを破棄して空き容量を確保してください。
 
 journal.window.export.transfer.handed.provider.body = 選択した場所で保存が完了したことを確認してから、ここで準備済みのコピーを破棄して空き容量を確保してください。
 
 journal.window.export.transfer.handed.provider.title = 選択した場所へコピーを渡しました
 
-journal.window.export.transfer.handed.title = "ファイル"アプリへコピーを渡しました
+journal.window.export.transfer.handed.title = 「ファイル」アプリへコピーを渡しました
 
 journal.window.export.transfer.mobile.keep.open = 大容量の転送中はsolstoneアプリを開いたままにするか、一時停止してあとで再開してください。
 
@@ -410,7 +410,7 @@ journal.window.export.transfer.pause = 一時停止
 
 journal.window.export.transfer.paused.body = これまでに{ $done } / { $total }を保存しました。進行状況はこのデバイスに保存されているため、続きから再開できます。
 
-journal.window.export.transfer.paused.disconnected = ジャーナルとの接続が切れました。接続が戻ったら、"転送を再開"を選択してください。
+journal.window.export.transfer.paused.disconnected = ジャーナルとの接続が切れました。接続が戻ったら、「転送を再開」を選択してください。
 
 journal.window.export.transfer.paused.relay = リレーに切り替わりました。ローカルネットワーク外では、大容量の転送に時間がかかります。
 
@@ -426,7 +426,7 @@ journal.window.export.transfer.resume = 転送を再開
 
 journal.window.export.transfer.reveal.explorer = エクスプローラーで表示
 
-journal.window.export.transfer.reveal.files = "ファイル"で表示
+journal.window.export.transfer.reveal.files = 「ファイル」で表示
 
 journal.window.export.transfer.reveal.finder = Finderに表示
 
@@ -860,7 +860,7 @@ journal.window.health.integrity.badge.unavailable = 利用不可
 
 journal.window.health.integrity.check.failed = 現在、整合性チェックを実行できません。もう一度お試しください。
 
-journal.window.health.integrity.coverage.body = 設定、使われなくなったエンティティと分野の項目、分野の定義、保存済みの文字起こしとログのファイル（1行ずつ）、検索の索引の状態、取り分けた受信ファイル、ディスクの空き容量、想定される元のファイルが存在して空でないかを確認します。ディスク上の保存済みチェックサムを確認するには"元のファイルを検証"を実行してください。
+journal.window.health.integrity.coverage.body = 設定、使われなくなったエンティティと分野の項目、分野の定義、保存済みの文字起こしとログのファイル（1行ずつ）、検索の索引の状態、取り分けた受信ファイル、ディスクの空き容量、想定される元のファイルが存在して空でないかを確認します。ディスク上の保存済みチェックサムを確認するには「元のファイルを検証」を実行してください。
 
 journal.window.health.integrity.coverage.trigger = この確認の対象
 
@@ -884,30 +884,30 @@ journal.window.health.integrity.facets.leftover.body = { $quantity ->
    *[other] いずれかの分野にアクティビティを分類できなかったときに、ジャーナルがこのフォルダを作りました。そのまま残すこともできます。ゴミ箱へ移動すると中身も一緒に移動しますが、消去日までは復元できます。
 }
 
-journal.window.health.integrity.facets.leftover.confirm.body = フォルダ"{ $facet }"とその中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではフォルダを復元できます。
+journal.window.health.integrity.facets.leftover.confirm.body = フォルダ「{ $facet }」とその中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではフォルダを復元できます。
 
 journal.window.health.integrity.facets.leftover.move.all = { $quantity ->
    *[other] { $count }件のアクティビティすべて
 }
 
-journal.window.health.integrity.facets.leftover.move.changed = "{ $facet }"は変更されたか一時停止中になったため、何も移動しませんでした。分野をもう一度選んでください。
+journal.window.health.integrity.facets.leftover.move.changed = 「{ $facet }」は変更されたか一時停止中になったため、何も移動しませんでした。分野をもう一度選んでください。
 
-journal.window.health.integrity.facets.leftover.move.confirm.action = "{ $facet }"へ移動
+journal.window.health.integrity.facets.leftover.move.confirm.action = 「{ $facet }」へ移動
 
-journal.window.health.integrity.facets.leftover.move.confirm.body = フォルダとほかのファイルは元の場所のままです。"{ $facet }"の読み取りを許可したエージェントは、移動したものも読めるようになります。エージェントに文字起こしへの新しいアクセス権は付きません。これらのアクティビティは、あとで別の分野へ移動できません。
+journal.window.health.integrity.facets.leftover.move.confirm.body = フォルダとほかのファイルは元の場所のままです。「{ $facet }」の読み取りを許可したエージェントは、移動したものも読めるようになります。エージェントに文字起こしへの新しいアクセス権は付きません。これらのアクティビティは、あとで別の分野へ移動できません。
 
 journal.window.health.integrity.facets.leftover.move.confirm.cancel = そのままにする
 
 journal.window.health.integrity.facets.leftover.move.confirm.title = { $quantity ->
-   *[other] アクティビティ{ $count }件を"{ $facet }"へ移動しますか？
+   *[other] アクティビティ{ $count }件を「{ $facet }」へ移動しますか？
 }
 
 journal.window.health.integrity.facets.leftover.move.conflicts = { $quantity ->
-   *[other] アクティビティ{ $count }件はフォルダに残りました。通常は、同じ時刻の同じ種類のアクティビティがすでに"{ $facet }"にあるためです。そのまま残しても構いません。
+   *[other] アクティビティ{ $count }件はフォルダに残りました。通常は、同じ時刻の同じ種類のアクティビティがすでに「{ $facet }」にあるためです。そのまま残しても構いません。
 }
 
 journal.window.health.integrity.facets.leftover.move.done = { $quantity ->
-   *[other] アクティビティ{ $count }件を"{ $facet }"へ移動しました。フォルダとほかのファイルは元の場所のままです。
+   *[other] アクティビティ{ $count }件を「{ $facet }」へ移動しました。フォルダとほかのファイルは元の場所のままです。
 }
 
 journal.window.health.integrity.facets.leftover.move.facet.choose = 分野を選択
@@ -922,7 +922,7 @@ journal.window.health.integrity.facets.leftover.move.gone = このフォルダ�
 
 journal.window.health.integrity.facets.leftover.move.hidden = { $day } · 非表示
 
-journal.window.health.integrity.facets.leftover.move.like = "{ $facet }"へアクティビティを移動
+journal.window.health.integrity.facets.leftover.move.like = 「{ $facet }」へアクティビティを移動
 
 journal.window.health.integrity.facets.leftover.move.load.failed = このフォルダのアクティビティを一覧表示できませんでした。もう一度お試しください。繰り返し起きる場合は、ヘルプを参照してください。
 
@@ -934,21 +934,21 @@ journal.window.health.integrity.facets.leftover.move.open = 分野へアクテ�
 
 journal.window.health.integrity.facets.leftover.move.submit = アクティビティを移動
 
-journal.window.health.integrity.facets.leftover.move.unfinished = 移動を完了できず、一部のアクティビティが両方の場所にある可能性があります。残りをもう一度"{ $facet }"へ移動してください。繰り返し起きる場合は、ヘルプを参照してください。
+journal.window.health.integrity.facets.leftover.move.unfinished = 移動を完了できず、一部のアクティビティが両方の場所にある可能性があります。残りをもう一度「{ $facet }」へ移動してください。繰り返し起きる場合は、ヘルプを参照してください。
 
 journal.window.health.integrity.facets.leftover.move.unread = { $quantity ->
    *[other] このフォルダの{ $count }日分の項目が破損しているため、そのアクティビティは移動できません。
 }
 
-journal.window.health.integrity.facets.leftover.name = フォルダ"{ $folder }"
+journal.window.health.integrity.facets.leftover.name = フォルダ「{ $folder }」
 
 journal.window.health.integrity.facets.leftover.title = { $quantity ->
    *[other] ジャーナルが作成したフォルダ{ $count }個
 }
 
-journal.window.health.integrity.facets.like = 分野"{ $facet }"と似た名前
+journal.window.health.integrity.facets.like = 分野「{ $facet }」と似た名前
 
-journal.window.health.integrity.facets.like.muted = 一時停止中の分野"{ $facet }"と似た名前
+journal.window.health.integrity.facets.like.muted = 一時停止中の分野「{ $facet }」と似た名前
 
 journal.window.health.integrity.facets.newest = 最新: { $day }
 
@@ -1098,13 +1098,13 @@ journal.window.health.integrity.finding.undeclared.facet.action.add = 設定に�
 
 journal.window.health.integrity.finding.undeclared.facet.action.trash = ゴミ箱へ移動
 
-journal.window.health.integrity.finding.undeclared.facet.added = 分野"{ $facet }"を設定に追加しました。
+journal.window.health.integrity.finding.undeclared.facet.added = 分野「{ $facet }」を設定に追加しました。
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = 分野"{ $facet }"と保存されている中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではゴミ箱から復元できます。
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = 分野「{ $facet }」と保存されている中身をすべてゴミ箱へ移動します。毎日の文字起こしと元のファイルはそのまま残り、消去日まではゴミ箱から復元できます。
 
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }"をゴミ箱へ移動しますか？
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = 「{ $facet }」をゴミ箱へ移動しますか？
 
-journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }"をゴミ箱へ移動しました。
+journal.window.health.integrity.finding.undeclared.facet.trashed = 「{ $facet }」をゴミ箱へ移動しました。
 
 journal.window.health.integrity.finding.zero.byte.body = この元のファイルはディスク上で0バイトのため、開ける中身がありません。バックアップがあればコピーを復元するか、ゴミ箱へ移動してください。保存済みの文字起こしとテキストはそのまま残ります。
 
@@ -1322,7 +1322,7 @@ journal.window.health.ocr.packs.explanation.offline.zero.saved = ジャーナル
 
 journal.window.health.ocr.packs.explanation.unknown = 現在、{ $language }のローカル状態を読み取れません。
 
-journal.window.health.ocr.packs.explanation.waiting.metered = ジャーナルのコンピューターが従量制課金接続を使用している間、自動ダウンロードは一時停止します。定額制のネットワークに接続してプロフィール設定からダウンロードを開始するか、そこで"それでもダウンロード"を選んでください。
+journal.window.health.ocr.packs.explanation.waiting.metered = ジャーナルのコンピューターが従量制課金接続を使用している間、自動ダウンロードは一時停止します。定額制のネットワークに接続してプロフィール設定からダウンロードを開始するか、そこで「それでもダウンロード」を選んでください。
 
 journal.window.health.ocr.packs.open.settings = プロフィール設定を開く
 
@@ -2389,7 +2389,7 @@ journal.window.home.connections.events.count = { $quantity ->
    *[other] できごと{ $count }件
 }
 
-journal.window.home.connections.evidence.transcription = "{ $label }"と文字起こし
+journal.window.home.connections.evidence.transcription = 「{ $label }」と文字起こし
 
 journal.window.home.connections.horizon.day = 同じ場所での時間によるつながりは、{ $day }までしかさかのぼれません。
 
@@ -2591,7 +2591,7 @@ journal.window.home.languages.pilot.hosted.unavailable.body = ジャーナルの
 
 journal.window.home.languages.pilot.hosted.unavailable.heading = { $language }の音声はコンフィデンシャル処理では使えません
 
-journal.window.home.languages.pilot.hosted.unavailable.tell = うまく動く点も動かない点もぜひ聞かせてください。いつでもサポートの"レポートを作成"からお知らせください。
+journal.window.home.languages.pilot.hosted.unavailable.tell = うまく動く点も動かない点もぜひ聞かせてください。いつでもサポートの「レポートを作成」からお知らせください。
 
 journal.window.home.languages.pilot.local.action = 文字起こし設定を開く
 
@@ -2605,13 +2605,13 @@ journal.window.home.languages.pilot.local.body.zero.extra = ジャーナルの�
 
 journal.window.home.languages.pilot.local.heading = ジャーナルのコンピューターで{ $language }の音声を試せます
 
-journal.window.home.languages.pilot.local.tell = うまく動く点も動かない点もぜひ聞かせてください。いつでもサポートの"レポートを作成"からお知らせください。
+journal.window.home.languages.pilot.local.tell = うまく動く点も動かない点もぜひ聞かせてください。いつでもサポートの「レポートを作成」からお知らせください。
 
-journal.window.home.languages.unsupported.body = { $language }を大切に考えており、完全な対応に向けて取り組んでいます。ここのボタンとメニューはジャーナルの言語設定では変わらず、journalアプリからこの画面を開いたとき（またはlinuxで"solstone journal open"を実行したとき）のコンピューターの言語に従います。{ $language }の音声をテキストにする機能はまだ準備ができていないため、その文字起こしは読める内容になりません。
+journal.window.home.languages.unsupported.body = { $language }を大切に考えており、完全な対応に向けて取り組んでいます。ここのボタンとメニューはジャーナルの言語設定では変わらず、journalアプリからこの画面を開いたとき（またはlinuxで「solstone journal open」を実行したとき）のコンピューターの言語に従います。{ $language }の音声をテキストにする機能はまだ準備ができていないため、その文字起こしは読める内容になりません。
 
 journal.window.home.languages.unsupported.heading = solstoneが{ $language }でも使えるようになりました
 
-journal.window.home.languages.unsupported.tell = うまく動いている点も動いていない点もぜひ聞かせてください。いつでもサポートの"レポートを作成"からお知らせください。
+journal.window.home.languages.unsupported.tell = うまく動いている点も動いていない点もぜひ聞かせてください。いつでもサポートの「レポートを作成」からお知らせください。
 
 journal.window.home.link.label.all.connections = すべてのつながり →
 
@@ -3079,7 +3079,7 @@ journal.window.home.originals.row.open.transcripts = 記憶画面で開く
 
 journal.window.home.originals.row.says.described = 説明: { $words }
 
-journal.window.home.originals.row.says.heard = 発話: "{ $words }"
+journal.window.home.originals.row.says.heard = 発話: 「{ $words }」
 
 journal.window.home.originals.row.says.not.read = まだ読み取っていないため、表示できる言葉がありません。
 
@@ -3089,7 +3089,7 @@ journal.window.home.originals.row.says.nothing.shown = 画面上に文字は見�
 
 journal.window.home.originals.row.says.private = 含めない設定にしたため、表示できる言葉がありません。
 
-journal.window.home.originals.row.says.shown = 画面に表示: "{ $words }"
+journal.window.home.originals.row.says.shown = 画面に表示: 「{ $words }」
 
 journal.window.home.originals.row.says.unreadable = 言葉を読み取れませんでした。
 
@@ -3513,7 +3513,7 @@ journal.window.home.week.said.leave.out.scope = 変更されるのはこの週�
 
 journal.window.home.week.said.open = 発言した場所を開く →
 
-journal.window.home.week.said.unreadable = "自分の発言"の一覧を読み取れませんでした。
+journal.window.home.week.said.unreadable = 「自分の発言」の一覧を読み取れませんでした。
 
 journal.window.home.week.source.link = ソース
 
