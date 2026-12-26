@@ -48,6 +48,8 @@
   min-width: 132px;
   padding: 0 var(--space-3);
   font-weight: var(--weight-medium);
+  /* At the largest text sizes one word can be wider than the row, and would push the next arrow out. */
+  overflow-wrap: anywhere;
 }
 
 /* A view with no calendar of its own picks with the browser's date field, laid
