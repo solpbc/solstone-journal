@@ -470,8 +470,6 @@ journal.cli.doctor.transcription.unretryable = { $quantity ->
    *[other] { $count } grabaciones que el diario no reintentará por su cuenta ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
 }
 
-journal.cli.doctor.check.deferred = conjunto de revisiones diferidas: { $set }
-
 journal.cli.doctor.execution.error = falló la ejecución de la revisión: { $kind }
 
 journal.cli.doctor.execution.error.detail = falló la ejecución de la revisión: { $kind }: { $error }

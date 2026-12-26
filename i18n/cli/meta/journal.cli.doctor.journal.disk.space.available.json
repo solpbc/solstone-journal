@@ -1,0 +1,29 @@
+{
+  "description": "Single-line doctor check output showing healthy free disk space on the drive holding the journal.",
+  "context": "Printed by 'solstone journal doctor --verbose' after 'OK journal_disk_space - ' (also emitted in JSON/JSONL). Keep lowercase, single-line, no trailing period. $free and $floor are pre-formatted decimal sizes that already include their unit (e.g., '142.8 GB', '20.0 GB'); do not add a unit. $floor is the free-space threshold below which doctor warns. $path is a literal filesystem path. Match the locale's phrasing for 'where your journal lives' in journal.window.health.integrity.finding.low.disk.title.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "free",
+      "type": "string"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    },
+    {
+      "name": "floor",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "287d3161b26c16b09f13478aa962149c7fbb9944d952742071ec254ee19e0fa9",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

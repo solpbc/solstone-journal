@@ -398,8 +398,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
    *[other] o app { $brand } em { $client } está com dificuldade para adicionar ({ $sources } precisam de atenção)
 }
 
-journal.cli.doctor.check.deferred = conjunto de verificações adiadas: { $set }
-
 journal.cli.doctor.client.binding.active = registros de cliente ativos={ $records }; unbound=0; o vínculo { $certificate_term } é o que vale
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = atividade dos dispositivos indisponível

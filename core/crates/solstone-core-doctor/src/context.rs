@@ -47,6 +47,9 @@ pub enum WindowsServiceRegistration {
 
 /// Reads this installation's Windows service registration.
 pub type WindowsServiceProbe = fn(&CheckContext) -> WindowsServiceRegistration;
+/// Test seam for reading free space on the journal's filesystem.
+pub type JournalDiskStatusProbe =
+    fn(&Path) -> Option<solstone_core_system_health::JournalDiskStatus>;
 
 #[derive(Debug, Clone)]
 pub struct CheckContext {
@@ -75,6 +78,8 @@ pub struct CheckContext {
     pub vad_runtime_probe: Option<VadRuntimeProbeResolver>,
     /// Test seam for available bytes on the installation filesystem.
     pub free_space_bytes_override: Option<u64>,
+    /// Test seam for journal-volume disk status (`None` reads the real filesystem).
+    pub journal_disk_status_probe: Option<JournalDiskStatusProbe>,
     /// How the Windows service registration is read. `None` means nobody
     /// supplied a reader, which the service checks report as unreadable.
     pub windows_service_probe: Option<WindowsServiceProbe>,
@@ -142,6 +147,7 @@ impl CheckContext {
             speakers_analyze_resolvers: None,
             vad_runtime_probe: None,
             free_space_bytes_override: None,
+            journal_disk_status_probe: None,
             windows_service_probe: None,
         })
     }

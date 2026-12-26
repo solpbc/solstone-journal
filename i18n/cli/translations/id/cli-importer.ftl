@@ -297,8 +297,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
    *[other] aplikasi { $brand } di { $client } mengalami masalah saat menambahkan data ({ $sources } perlu perhatian)
 }
 
-journal.cli.doctor.check.deferred = kumpulan pemeriksaan ditunda: { $set }
-
 journal.cli.doctor.client.binding.active = item klien aktif records={ $records }; unbound=0; binding { $certificate_term } bersifat otoritatif
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = aktivitas perangkat tidak tersedia

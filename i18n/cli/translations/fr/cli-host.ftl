@@ -464,8 +464,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
    *[other] l’app { $brand } sur { $client } rencontre un problème pour ajouter des données ({ $sources } à vérifier)
 }
 
-journal.cli.doctor.check.deferred = groupe de vérifications reporté : { $set }
-
 journal.cli.doctor.client.binding.active = active client records={ $records }; unbound=0; l’association par { $certificate_term } fait foi
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = activité des appareils indisponible

@@ -1,0 +1,16 @@
+{
+  "description": "Doctor recovery hint shown below a low journal disk-space warning.",
+  "context": "Printed on the indented fix line below journal.cli.doctor.journal.disk.space.low (also emitted as a standalone JSON 'fix' field). Keep lowercase, imperative, single-line, no trailing period. Match 'the drive where your journal lives' in journal.window.health.integrity.finding.heal.recurrence.body.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "075ebff4c8eb18a720f154174b025c10a5dea92d86b4456c67a9a0d77f43ca72",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -354,8 +354,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
    *[other] { $client } 上的 { $brand } 应用添加内容时遇到问题（需要处理的来源：{ $sources }）
 }
 
-journal.cli.doctor.check.deferred = 已延后的检查集合：{ $set }
-
 journal.cli.doctor.client.binding.active = active client records={ $records }; unbound=0; { $certificate_term } 绑定是权威来源
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = 设备活动不可用

@@ -257,8 +257,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
    *[other] { $client }上の{ $brand }アプリで、データの追加に問題が発生しています ({ $sources }は確認が必要です)
 }
 
-journal.cli.doctor.check.deferred = 延期されたチェックセット: { $set }
-
 journal.cli.doctor.client.binding.active = 有効なクライアントのレコード={ $records }; 未紐付け=0; { $certificate_term }の紐付けが正規です
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = デバイスのアクティビティは利用できません

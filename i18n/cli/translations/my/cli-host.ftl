@@ -346,8 +346,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
    *[other] { $client } ရှိ { $brand } အက်ပ်က ထည့်ပေးရာတွင် အခက်အခဲ ဖြစ်နေသည် ({ $sources } ကို စစ်ဆေးရန် လိုသည်)။
 }
 
-journal.cli.doctor.check.deferred = ဆိုင်းငံ့ထားသော စစ်ဆေးချက်အစု။ { $set }
-
 journal.cli.doctor.client.binding.active = active client records={ $records }; unbound=0; { $certificate_term } ဖြင့် ချိတ်ထားမှုက အတည်ဖြစ်သည်။
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = စက် လှုပ်ရှားမှု အချက်အလက် မရနိုင်ပါ။

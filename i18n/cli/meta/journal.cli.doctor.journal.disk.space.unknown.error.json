@@ -1,0 +1,25 @@
+{
+  "description": "Single-line doctor warning when checking free space on the journal drive failed with an OS error.",
+  "context": "Printed by 'solstone journal doctor' after 'WARN journal_disk_space - ' (also emitted in JSON/JSONL). Keep lowercase, single-line, no trailing period. $path is a literal filesystem path. $error is a raw, truncated operating-system error message (typically English or OS locale); keep it at the end after a colon or natural separator.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    },
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "68a61eb36af582b0a01116e0605c79e031bf8c89b3b0ee0220cf1e5511926de4",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -250,6 +250,18 @@ journal.cli.doctor.journal.dir.writable.not.directory = journal path exists but 
 
 journal.cli.doctor.journal.dir.writable.move = move or remove { $path }, then re-run
 
+journal.cli.doctor.journal.disk.space.available = { $free } free where your journal lives ({ $path }; warns below { $floor })
+
+journal.cli.doctor.journal.disk.space.low = only { $free } free where your journal lives ({ $path }; { $used }% full; warns below { $floor })
+
+journal.cli.doctor.journal.disk.space.low.fix = free up space on the drive where your journal lives
+
+journal.cli.doctor.journal.disk.space.unknown = couldn't check free space where your journal lives ({ $path })
+
+journal.cli.doctor.journal.disk.space.unknown.error = couldn't check free space where your journal lives ({ $path }): { $error }
+
+journal.cli.doctor.journal.disk.space.unknown.fix = make sure { $path } is accessible, and check free space on that drive directly
+
 journal.cli.doctor.journal.sources.readable.inspect.folders = check the day folders named above — a name that is not a calendar date is not a day the journal can process
 
 journal.cli.doctor.journal.sources.readable.stats.missing = couldn't check — no statistics to read
@@ -539,8 +551,6 @@ journal.cli.doctor.transcription.unretryable = { $quantity ->
     [one] { $count } recording the journal will not retry on its own ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
    *[other] { $count } recordings the journal will not retry on its own ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
 }
-
-journal.cli.doctor.check.deferred = deferred check set: { $set }
 
 journal.cli.doctor.execution.error = check execution failed: { $kind }
 

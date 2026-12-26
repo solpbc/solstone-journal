@@ -69,6 +69,7 @@ fn context() -> (CheckContext, tempfile::TempDir) {
             speakers_analyze_resolvers: None,
             vad_runtime_probe: None,
             free_space_bytes_override: None,
+            journal_disk_status_probe: None,
             windows_service_probe: None,
         },
         dir,
@@ -274,6 +275,16 @@ fn speakers_model_ready(_: &str) -> Result<PathBuf, solstone_core_transcribe::Tr
     Ok("/fixture/model.onnx".into())
 }
 
+fn journal_disk_status_ok(_: &Path) -> Option<solstone_core_system_health::JournalDiskStatus> {
+    Some(solstone_core_system_health::JournalDiskStatus {
+        free_bytes: 50_000_000_000,
+        total_bytes: 100_000_000_000,
+        floor_bytes: 20_000_000_000,
+        percent_used: 50,
+        low: false,
+    })
+}
+
 fn poison_battery_context(root: &Path) -> CheckContext {
     let journal_path = root.join("journal");
     fs::create_dir_all(&journal_path).expect("create poison-battery journal");
@@ -298,6 +309,7 @@ fn poison_battery_context(root: &Path) -> CheckContext {
         speakers_analyze_resolvers: Some((speakers_binary_missing, speakers_model_ready)),
         vad_runtime_probe: None,
         free_space_bytes_override: None,
+        journal_disk_status_probe: Some(journal_disk_status_ok),
         windows_service_probe: None,
     }
 }
@@ -342,6 +354,7 @@ fn run_poison_battery_child(root: &Path) {
         verdicts(&journal),
         BTreeMap::from([
             ("disk_space", Status::Skip),
+            ("journal_disk_space", Status::Ok),
             ("config_dir_readable", Status::Ok),
             ("journal_dir_writable", Status::Ok),
             ("storage_privacy", Status::Ok),
@@ -1018,3 +1031,4 @@ fn ac_journal_sync_still_names_a_genuinely_foreign_live_writer_when_our_supervis
         row.detail
     );
 }
+

@@ -67,6 +67,11 @@ const CHECK_DISK_SPACE: Check = Check {
     severity: Severity::Advisory,
     platforms: ALL,
 };
+const CHECK_JOURNAL_DISK_SPACE: Check = Check {
+    name: "journal_disk_space",
+    severity: Severity::Advisory,
+    platforms: ALL,
+};
 const CHECK_SERVICE_IDENTITY: Check = Check {
     name: "service_identity",
     severity: Severity::Blocker,
@@ -208,6 +213,10 @@ pub static JOURNAL: &[RegistryEntry] = &[
     RegistryEntry {
         check: CHECK_DISK_SPACE,
         runner: checks::disk_space::run,
+    },
+    RegistryEntry {
+        check: CHECK_JOURNAL_DISK_SPACE,
+        runner: checks::journal_disk_space::run,
     },
     RegistryEntry {
         check: CHECK_CONFIG,

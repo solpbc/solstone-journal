@@ -81,6 +81,7 @@ const W3C_CHECK_NAMES: &[&str] = &[
     "skill_state",
     "unretryable_transcribe_input",
     "journal_durability",
+    "journal_disk_space",
     "search_index",
 ];
 
@@ -97,10 +98,9 @@ const BASELINE_CHECK_NAMES: &[&str] = &[
     "launchd_stale_plist",
 ];
 
-// The earlier check set landed before this branch. These names carry `deferred:
-// None` now and so are indistinguishable from the baseline rows in the
-// registry — the classification cannot be derived after the fact and has to be
-// written down to keep the partition assertion below self-policing.
+// The earlier check set landed before this branch. The classification cannot
+// be derived from the registry alone and is listed explicitly to keep the
+// partition assertion below self-policing.
 #[cfg(all(test, feature = "full-tests"))]
 const EARLIER_CHECK_NAMES: &[&str] = &[
     "disk_space",
@@ -631,10 +631,7 @@ enum SecondBranch {
 
 #[cfg(all(test, feature = "full-tests"))]
 fn staged_coverage_result(name: &str, ok: bool) -> CheckResult {
-    #[cfg(unix)]
     let mut context = fixture();
-    #[cfg(not(unix))]
-    let context = fixture();
     match name {
         "journal_sync" => {
             if !ok {
@@ -842,6 +839,29 @@ fn staged_coverage_result(name: &str, ok: bool) -> CheckResult {
                 fs::write(health.join("catchup-state.wedged-1700000000.json"), b"{").unwrap();
             }
         }
+        "journal_disk_space" => {
+            context.journal_disk_status_probe = Some(if ok {
+                |_| {
+                    Some(solstone_core_system_health::JournalDiskStatus {
+                        free_bytes: 50_000_000_000,
+                        total_bytes: 100_000_000_000,
+                        floor_bytes: 20_000_000_000,
+                        percent_used: 50,
+                        low: false,
+                    })
+                }
+            } else {
+                |_| {
+                    Some(solstone_core_system_health::JournalDiskStatus {
+                        free_bytes: 262_139_904,
+                        total_bytes: 8_350_298_112,
+                        floor_bytes: 2_087_574_528,
+                        percent_used: 97,
+                        low: true,
+                    })
+                }
+            });
+        }
         "search_index" => {
             if !ok {
                 let index = context.journal_path.join("indexer");
@@ -877,6 +897,7 @@ fn check_severity_table_matches_reference() {
         ("skill_state", Severity::Advisory),
         ("unretryable_transcribe_input", Severity::Advisory),
         ("journal_durability", Severity::Advisory),
+        ("journal_disk_space", Severity::Advisory),
         ("search_index", Severity::Advisory),
     ] {
         assert_eq!(
@@ -921,6 +942,7 @@ fn fixture_covers_ok_and_non_ok_paths() {
             SecondBranch::DifferentStatus,
         ),
         ("journal_durability", SecondBranch::DifferentStatus),
+        ("journal_disk_space", SecondBranch::DifferentStatus),
         ("search_index", SecondBranch::DifferentStatus),
     ];
     let coverage_names = coverage

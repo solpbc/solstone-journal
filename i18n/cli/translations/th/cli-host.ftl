@@ -346,8 +346,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
    *[other] แอป { $brand } บน { $client } มีปัญหาในการเพิ่มข้อมูล ({ $sources } ต้องตรวจสอบ)
 }
 
-journal.cli.doctor.check.deferred = ชุดการตรวจสอบที่เลื่อนออกไป: { $set }
-
 journal.cli.doctor.client.binding.active = ข้อมูลไคลเอนต์ที่ใช้งานอยู่ { $records } รายการ; ไม่ได้ผูก 0 รายการ; ยึดการผูก { $certificate_term } เป็นหลัก
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = ไม่มีข้อมูลกิจกรรมของอุปกรณ์

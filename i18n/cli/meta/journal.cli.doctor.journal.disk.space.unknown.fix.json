@@ -1,0 +1,21 @@
+{
+  "description": "Doctor recovery hint shown below a warning that journal free disk space could not be checked.",
+  "context": "Printed on the indented fix line below journal.cli.doctor.journal.disk.space.unknown or .unknown.error (also emitted as a standalone JSON 'fix' field). Keep lowercase, imperative, single-line, no trailing period. $path is a literal filesystem path. 'directly' means checking free space using the owner's own OS or drive tools.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "079361e28d498a81211e3f70a314d771573bfe836194af83b7f35bbb885637b4",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

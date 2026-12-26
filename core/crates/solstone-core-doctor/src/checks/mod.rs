@@ -16,6 +16,7 @@ pub mod disk_space;
 pub mod facet_routing;
 pub mod journal_caught_up;
 pub mod journal_dir_writable;
+pub mod journal_disk_space;
 pub mod journal_durability;
 pub mod journal_sources_readable;
 pub mod journal_sync;

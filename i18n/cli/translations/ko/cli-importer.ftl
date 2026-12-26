@@ -257,8 +257,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
    *[other] { $client } 기기의 { $brand } 앱이 항목을 추가하는 데 문제가 있습니다(확인이 필요한 소스: { $sources })
 }
 
-journal.cli.doctor.check.deferred = 나중으로 미룬 검사 모음: { $set }
-
 journal.cli.doctor.client.binding.active = 활성 클라이언트 레코드={ $records }; 연결되지 않음=0; { $certificate_term } 바인딩이 기준입니다
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = 기기 활동을 확인할 수 없음

@@ -397,8 +397,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
        *[other] { $client } पर { $brand } ऐप को डेटा जोड़ने में समस्या आ रही है ({ $sources } पर ध्यान देने की ज़रूरत है)।
     }
 
-journal.cli.doctor.check.deferred = बाद के लिए रखी गई जाँचों का समूह: { $set }
-
 journal.cli.doctor.client.binding.active = active client records={ $records }; unbound=0; { $certificate_term } की बाइंडिंग निर्णायक है
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = डिवाइस की गतिविधि उपलब्ध नहीं है

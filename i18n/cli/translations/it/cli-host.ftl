@@ -464,8 +464,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
    *[other] l'app di { $brand } su { $client } ha problemi ad aggiungere ({ $sources } richiedono attenzione)
 }
 
-journal.cli.doctor.check.deferred = insieme di controlli rinviati: { $set }
-
 journal.cli.doctor.client.binding.active = registri dei client attivi={ $records }; non associati=0; fa fede l'associazione per { $certificate_term }
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = attività del dispositivo non disponibile

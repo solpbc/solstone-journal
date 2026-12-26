@@ -42,7 +42,8 @@ completed check failures should compute `failed - errors`.
 
 | Check | Severity | Notes |
 |-------|----------|-------|
-| `disk_space` | advisory | Free-space warning. |
+| `disk_space` | advisory | Free space for self-updating tree installs (skips package installs under `/usr/bin`). |
+| `journal_disk_space` | advisory | Free space on the filesystem holding the local journal, using the same low-space threshold as the status view. Full doctor only; excluded from setup readiness. |
 | `backup_status` | advisory | Recorded backup attempt and last successful snapshot, date and age. Optional; excluded from setup readiness. |
 | `config_dir_readable` | blocker | Home and service config directory permissions. |
 | `journal_dir_writable` | blocker | Journal directory writability when the local journal exists. |

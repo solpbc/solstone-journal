@@ -1,0 +1,21 @@
+{
+  "description": "Single-line doctor warning when free space on the journal drive could not be determined without an OS error (for example, drive reported 0 total bytes).",
+  "context": "Printed by 'solstone journal doctor' after 'WARN journal_disk_space - ' (also emitted in JSON/JSONL). Keep lowercase, single-line, no trailing period. $path is a literal filesystem path. Match 'where your journal lives' in journal.window.health.integrity.finding.low.disk.title.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d727bedddeb6b65654d2e418226fcf1ceebe9960351aca118b1007749cacb115",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

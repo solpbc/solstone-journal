@@ -1,0 +1,33 @@
+{
+  "description": "Single-line doctor warning when free disk space on the drive holding the journal is below the warning floor.",
+  "context": "Printed by 'solstone journal doctor' after 'WARN journal_disk_space - ' (also emitted in JSON/JSONL). Keep lowercase, single-line, no trailing period. $free and $floor are pre-formatted decimal sizes that already include their unit (e.g., '8.4 GB', '0 B', '20.0 GB'); do not add a unit. $used is a bare integer from 0 to 100 with no '%' sign showing percentage of the drive used (full), not free; place/space '%' per locale conventions. 'warns below $floor' refers to free space falling under the warning floor. $path is a literal filesystem path. Match 'where your journal lives' in journal.window.health.integrity.finding.low.disk.title.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "free",
+      "type": "string"
+    },
+    {
+      "name": "path",
+      "type": "string"
+    },
+    {
+      "name": "used",
+      "type": "string"
+    },
+    {
+      "name": "floor",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "bd6c84eb3580bc0f01a8b96d0b998f3af1fbe1c9329214af5c35a1ed1e9c9590",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

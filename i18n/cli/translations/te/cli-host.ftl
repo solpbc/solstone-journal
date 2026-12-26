@@ -456,8 +456,6 @@ journal.cli.doctor.transcription.unretryable = { $quantity ->
    *[other] జర్నల్ దానంతట అది మళ్ళీ ప్రయత్నించని { $count } రికార్డింగ్‌లు ({ $handler_key }: { $handler }, { $reason_key }: { $reason_code }): { $identities }
 }
 
-journal.cli.doctor.check.deferred = వాయిదాలో ఉన్న తనిఖీ సెట్: { $set }
-
 journal.cli.doctor.execution.error = తనిఖీ అమలు విఫలమైంది: { $kind }
 
 journal.cli.doctor.execution.error.detail = తనిఖీ అమలు విఫలమైంది: { $kind }: { $error }

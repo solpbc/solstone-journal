@@ -2314,8 +2314,6 @@ m6a6f75726e616c2e636c692e646f63746f722e636170747572652e74726f75626c652e736f75726
    *[other] l’app { "solstone" } sur { $client } rencontre un problème pour ajouter des données ({ $sources } à vérifier)
 }
 
-m6a6f75726e616c2e636c692e646f63746f722e636865636b2e6465666572726564 = groupe de vérifications reporté : { $set }
-
 m6a6f75726e616c2e636c692e646f63746f722e636c69656e742e62696e64696e672e616374697665 = active client records={ $records }; unbound=0; l’association par { "certificate cid" } fait foi
 
 m6a6f75726e616c2e636c692e646f63746f722e636c69656e742e64656c69766572792e7374616c6c2e61637469766974792e756e617661696c61626c65 = activité des appareils indisponible
@@ -2647,6 +2645,18 @@ m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e756e7772697461626c65 = écriture impossible dans le répertoire du journal : { $path }
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469722e7772697461626c652e7772697461626c65 = écriture possible dans le répertoire du journal : { $path }
+
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e617661696c61626c65 = { $free } free where your journal lives ({ $path }; warns below { $floor })
+
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e6c6f77 = only { $free } free where your journal lives ({ $path }; { $used }% full; warns below { $floor })
+
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e6c6f772e666978 = free up space on the drive where your journal lives
+
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e756e6b6e6f776e = couldn't check free space where your journal lives ({ $path })
+
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e756e6b6e6f776e2e6572726f72 = couldn't check free space where your journal lives ({ $path }): { $error }
+
+m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e6469736b2e73706163652e756e6b6e6f776e2e666978 = make sure { $path } is accessible, and check free space on that drive directly
 
 m6a6f75726e616c2e636c692e646f63746f722e6a6f75726e616c2e736f75726365732e7265616461626c652e6865616c746879 = le dernier examen n’a trouvé aucun jour illisible
 

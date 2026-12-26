@@ -397,8 +397,6 @@ journal.cli.doctor.capture.trouble.sources = { $quantity ->
     *[other] die { $brand }-App auf { $client } hat Schwierigkeiten beim Hinzufügen ({ $sources } brauchen Aufmerksamkeit)
 }
 
-journal.cli.doctor.check.deferred = zurückgestellter Prüfsatz: { $set }
-
 journal.cli.doctor.client.binding.active = aktive Client-Datensätze={ $records }; ungebunden=0; { $certificate_term }-Bindung ist maßgeblich
 
 journal.cli.doctor.client.delivery.stall.activity.unavailable = Geräteaktivität nicht verfügbar
