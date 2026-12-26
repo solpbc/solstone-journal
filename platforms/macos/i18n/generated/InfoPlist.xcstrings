@@ -33,6 +33,12 @@
             "value": "journal"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -98,6 +104,12 @@
           }
         },
         "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -171,6 +183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 sol pbc। सभी अधिकार सुरक्षित हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. hak cipta dilindungi undang-undang."
           }
         },
         "it": {

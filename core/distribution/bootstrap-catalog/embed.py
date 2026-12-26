@@ -23,6 +23,7 @@ LOCALES = (
     "zh-Hans",
     "fr",
     "pt-BR",
+    "id",
 )
 
 

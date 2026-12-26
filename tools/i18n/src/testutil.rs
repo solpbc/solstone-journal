@@ -2463,6 +2463,7 @@ fn test_draft_registry_and_formatting_locales() {
         ("hi", "one-zero", "hi", Some("hi")),
         ("fr", "one-zero-many", "fr", Some("fr")),
         ("pt-BR", "one-zero-many", "pt-rBR", Some("pt_BR")),
+        ("id", "other", "in", Some("id")),
     ] {
         let entry = reg
             .locales
@@ -2504,7 +2505,7 @@ fn test_draft_registry_and_formatting_locales() {
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
     assert!(!crate::locale::is_standard_formatting_locale("zh-Hans"));
 
-    for (tag, android_qual) in [("id", "in"), ("ja", "ja"), ("ko", "ko")] {
+    for (tag, android_qual) in [("ja", "ja"), ("ko", "ko")] {
         let entry = reg
             .locales
             .iter()
@@ -2556,10 +2557,10 @@ fn test_draft_registry_and_formatting_locales() {
             .get_eligible_locales(Channel::Production, &bundles, None)
             .unwrap();
         let expected_prod = vec![
-            "de", "en-US", "es-419", "fr", "hi", "it", "my", "pt-BR", "te", "th", "zh-Hans",
+            "de", "en-US", "es-419", "fr", "hi", "id", "it", "my", "pt-BR", "te", "th", "zh-Hans",
         ];
         assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
-        for tag in ["id", "ja", "ko"] {
+        for tag in ["ja", "ko"] {
             assert!(
                 !prod.iter().any(|l| l == tag),
                 "prod bundle {bundle_id} admitted {tag}: {prod:?}"

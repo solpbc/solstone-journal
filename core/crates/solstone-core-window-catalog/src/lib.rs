@@ -365,10 +365,10 @@ fn elide_italian(message: &str) -> String {
 }
 
 /// A date inside a sentence. Weekdays and months are lower case there in every
-/// language but German, which writes nouns with a capital. The page does the
-/// same (`convey_copy.js`).
+/// language but German and Indonesian, which write their names with a capital.
+/// The page does the same (`convey_copy.js`).
 pub fn date_in_sentence(date: &str, locale: &str) -> String {
-    if locale == "de" {
+    if matches!(locale, "de" | "id") {
         date.to_owned()
     } else {
         date.to_lowercase()
@@ -526,8 +526,9 @@ mod tests {
     }
 
     #[test]
-    fn a_date_in_a_sentence_keeps_its_capitals_in_german_only() {
+    fn a_date_in_a_sentence_keeps_its_capitals_in_german_and_indonesian_only() {
         assert_eq!(date_in_sentence("Mo., 14. Dez.", "de"), "Mo., 14. Dez.");
+        assert_eq!(date_in_sentence("Sen, 14 Des", "id"), "Sen, 14 Des");
         for locale in [ENGLISH, "it", "fr"] {
             assert_eq!(date_in_sentence("Lun 14 Dic", locale), "lun 14 dic");
         }

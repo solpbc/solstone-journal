@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use icu_locale_core::Locale;
+use icu_locale_core::{Locale, subtags::language};
 use icu_locale_fallback::LocaleFallbacker;
 
 use crate::ENGLISH;
@@ -24,11 +24,15 @@ pub fn negotiate_locale(requested: Option<&str>, packaged: &[&'static str]) -> &
     if packaged == [ENGLISH] {
         return ENGLISH;
     }
-    let Ok(locale) = tag.parse::<Locale>() else {
+    let Ok(mut locale) = tag.parse::<Locale>() else {
         return ENGLISH;
     };
     if locale.id.language.is_unknown() {
         return ENGLISH;
+    }
+    // Indonesian is `in` in older Java, Android and system settings.
+    if locale.id.language == language!("in") {
+        locale.id.language = language!("id");
     }
     if let Some(exact) = packaged
         .iter()

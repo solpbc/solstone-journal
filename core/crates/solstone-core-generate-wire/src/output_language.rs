@@ -279,7 +279,7 @@ mod tests {
             }
         }
         for tag in [
-            "es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr", "pt-BR",
+            "es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr", "pt-BR", "id",
         ] {
             let applied = apply(&request, &cfg(Some(json!(tag))));
             assert!(matches!(applied, Cow::Owned(_)), "prod active: {tag}");
@@ -290,6 +290,11 @@ mod tests {
             let applied = apply(&request, &cfg(Some(json!(tag))));
             let sys = applied.system_instruction.as_deref().unwrap();
             assert!(sys.contains("Brazilian Portuguese"), "{tag}: {sys:?}");
+        }
+        for tag in ["id", "id-ID", "in"] {
+            let applied = apply(&request, &cfg(Some(json!(tag))));
+            let sys = applied.system_instruction.as_deref().unwrap();
+            assert!(sys.contains("Indonesian (id)"), "{tag}: {sys:?}");
         }
     }
 

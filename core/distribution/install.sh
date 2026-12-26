@@ -92,7 +92,7 @@ BOOTSTRAP_PLATFORM_TAKEOVER=1
 bootstrap_init_lang() {
 	_bs_tag=${_bs_requested-}
 	case "$_bs_tag" in
-	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr|pt-BR) ;;
+	en-US|es-419|de|it|te|th|hi|my|zh-Hans|fr|pt-BR|id) ;;
 	*) _bs_tag=en-US ;;
 	esac
 	if [ "$_bs_tag" != en-US ]; then
@@ -2411,6 +2411,201 @@ bootstrap_lookup() {
 		;;
 	pt-BR:libz-missing)
 		_bs_lookup='libz.so.1 não foi encontrado; instale essa biblioteca'
+		;;
+	id:installed)
+		_bs_lookup='{1} {2} diinstal di {3}'
+		;;
+	id:path-not-updated)
+		_bs_lookup='PATH tidak diperbarui (--no-path)'
+		;;
+	id:path-updated)
+		_bs_lookup='PATH diperbarui di {1}'
+		;;
+	id:use-terminal-file)
+		_bs_lookup='untuk menggunakan solstone di terminal ini: . {1}'
+		;;
+	id:new-terminals)
+		_bs_lookup='terminal baru menemukan solstone. untuk menggunakannya di terminal ini: . ~/.profile'
+		;;
+	id:use-terminal-profile)
+		_bs_lookup='untuk menggunakan solstone di terminal ini: . ~/.profile'
+		;;
+	id:then-version)
+		_bs_lookup='lalu: {1} --version'
+		;;
+	id:finish-browser)
+		_bs_lookup='selesaikan penyiapan di browser yang baru saja terbuka. jika Anda menutupnya, jalankan: solstone journal open /init'
+		;;
+	id:finish-command)
+		_bs_lookup='selesaikan penyiapan: solstone journal open /init'
+		;;
+	id:browser-failed)
+		_bs_lookup='browser tidak dapat dibuka. jalankan perintah di atas.'
+		;;
+	id:forward-ports)
+		_bs_lookup='dari komputer lain, teruskan port jurnal melalui SSH:'
+		;;
+	id:replace-login)
+		_bs_lookup='ganti YOUR_LOGIN dan JOURNAL_COMPUTER dengan login SSH dan alamat komputer ini, lalu biarkan terminal itu tetap terbuka.'
+		;;
+	id:print-url-init)
+		_bs_lookup='lalu jalankan solstone journal open /init --print-url di komputer ini, dan buka tautan yang dicetaknya di komputer lain dalam satu menit.'
+		;;
+	id:next-app)
+		_bs_lookup='berikutnya: tambahkan aplikasi solstone di komputer ini.'
+		;;
+	id:after-setup-gui)
+		_bs_lookup='setelah penyiapan, jalankan solstone journal open /app/network/ dan pilih pasangkan perangkat untuk membuat tautan pemasangannya.'
+		;;
+	id:after-setup-headless)
+		_bs_lookup='setelah penyiapan, jalankan solstone journal open /app/network/ --print-url di komputer ini, buka tautannya di komputer lain dalam satu menit, dan pilih pasangkan perangkat untuk membuat tautan pemasangannya.'
+		;;
+	id:linux-app)
+		_bs_lookup='penyiapan aplikasi linux: https://github.com/solpbc/solstone-linux/blob/main/INSTALL.md'
+		;;
+	id:verified-installed)
+		_bs_lookup='{1} {2} terinstal dan terverifikasi di {3}'
+		;;
+	id:prune-left)
+		_bs_lookup='versi yang lebih lama dibiarkan di tempatnya: {1}'
+		;;
+	id:prune-one)
+		_bs_lookup='1 versi lebih lama dihapus; {1} dan dua versi yang diinstal sebelumnya tetap dipertahankan'
+		;;
+	id:prune-many)
+		_bs_lookup='{1} versi lebih lama dihapus; {2} dan dua versi yang diinstal sebelumnya tetap dipertahankan'
+		;;
+	id:prune-retained)
+		_bs_lookup='{1} direktori versi dipertahankan; current -> {2}'
+		;;
+	id:prune-retry)
+		_bs_lookup='current berubah saat pemangkasan; coba lagi'
+		;;
+	id:models-unfinished)
+		_bs_lookup='setup-failed: instalasi model belum selesai; jalankan {1}/bin/{2} install-models --variant auto, lalu jalankan ulang perintah install.sh yang sama ini untuk menyelesaikan penyiapan'
+		;;
+	id:setup-refused)
+		_bs_lookup='penyiapan ditolak sebelum perubahan apa pun dilakukan dan target current sebelumnya dipulihkan; perbaiki penyebab penolakan, lalu jalankan ulang perintah install.sh yang sama ini'
+		;;
+	id:setup-pending)
+		_bs_lookup='current tetap berada di versi kandidat dan bukti instalasinya menandai penyiapan masih menunggu; jalankan ulang perintah install.sh yang sama ini'
+		;;
+	id:receipt-pending)
+		_bs_lookup='penyiapan selesai tetapi bukti instalasinya masih menunggu; jalankan ulang perintah install.sh yang sama ini'
+		;;
+	id:standalone-retired)
+		_bs_lookup='untuk menginstal jurnal, jalankan: curl -fsSL https://solstone.app/install.sh | sh -s -- --components {1}. tidak ada yang diubah'
+		;;
+	id:package-route)
+		_bs_lookup='instalasi ini dimiliki oleh basis data paket; jalankan: {1}'
+		;;
+	id:upgrade-missing)
+		_bs_lookup='tidak ada rute instalasi jurnal yang terdeteksi; jalankan perintah instalasi yang didokumentasikan tanpa --upgrade'
+		;;
+	id:downgrade)
+		_bs_lookup='penurunan versi dan pengembalian ke versi sebelumnya tidak didukung; pembaruan hanya bergerak maju ({1} < {2})'
+		;;
+	id:newer-release)
+		_bs_lookup='file yang terinstal tidak dapat diverifikasi terhadap rilis yang ditandatangani. Instal rilis yang lebih baru.'
+		;;
+	id:version-compare)
+		_bs_lookup='tidak dapat membandingkan {1} dengan {2}; instal ulang versi saat ini'
+		;;
+	id:home-unset)
+		_bs_lookup='HOME tidak disetel'
+		;;
+	id:macos-app)
+		_bs_lookup='macos menggunakan journal.app; instal dengan https://solstone.app/install.sh'
+		;;
+	id:os-name)
+		_bs_lookup='os={1}'
+		;;
+	id:arch-name)
+		_bs_lookup='arch={1}'
+		;;
+	id:prefix-not-dir)
+		_bs_lookup='prefiks yang dipilih bukan direktori asli; biarkan apa adanya dan pilih --prefix lain'
+		;;
+	id:prefix-dot-segments)
+		_bs_lookup='prefiks yang dipilih berisi segmen titik; pilih --prefix kanonis'
+		;;
+	id:prefix-unwritable)
+		_bs_lookup='prefiks yang dipilih tidak dapat dibuat; pilih --prefix yang dapat ditulis'
+		;;
+	id:not-ours)
+		_bs_lookup='{1}/current, {1}/versions, atau {1}/install-receipt bukan berasal dari instalasi solstone-journal yang terverifikasi, sehingga tidak ada yang diubah. Jika salah satunya tersisa dari instalasi sebelumnya, pindahkan ke tempat lain dan jalankan perintah ini lagi; jika tidak, pilih --prefix lain'
+		;;
+	id:both-routes)
+		_bs_lookup='instalasi berbasis direktori dan instalasi paket sama-sama ada; biarkan keduanya apa adanya dan pilih salah satu'
+		;;
+	id:version-not-dir)
+		_bs_lookup='jalur versi yang dipilih bukan direktori asli; biarkan apa adanya dan jalankan solstone journal setup'
+		;;
+	id:version-provenance)
+		_bs_lookup='versi yang dipilih memiliki asal-usul yang tidak lengkap; biarkan apa adanya dan jalankan solstone journal setup'
+		;;
+	id:lane-receipt)
+		_bs_lookup='pohon direktori yang diadopsi tidak memiliki bukti kanal rilis; jalankan ulang dengan --lane release, staging, atau dev'
+		;;
+	id:lock-stale)
+		_bs_lookup='kunci instalasi yang usang tidak dapat dihapus; jika tidak ada install.sh yang berjalan, hapus {1} lalu coba lagi'
+		;;
+	id:lock-acquired)
+		_bs_lookup='transaksi instalasi lain memperoleh {1}; tunggu hingga selesai, lalu coba lagi'
+		;;
+	id:lock-held)
+		_bs_lookup='transaksi instalasi lain mungkin memegang {1}; tunggu hingga selesai, atau jika tidak ada install.sh yang berjalan hapus direktori kunci tersebut lalu coba lagi'
+		;;
+	id:path-changed)
+		_bs_lookup='jalur versi yang dipilih berubah saat instalasi; coba lagi'
+		;;
+	id:path-changed-leave)
+		_bs_lookup='jalur versi yang dipilih berubah saat instalasi; biarkan apa adanya dan coba lagi'
+		;;
+	id:versions-changed)
+		_bs_lookup='{1}/versions berubah saat instalasi; coba lagi'
+		;;
+	id:unfinished-clear)
+		_bs_lookup='instalasi sebelumnya yang belum selesai tidak dapat dibersihkan dari {1}/versions; coba lagi'
+		;;
+	id:unknown-argument)
+		_bs_lookup='argumen tidak dikenal {1}'
+		;;
+	id:installer-outdated)
+		_bs_lookup='install.sh ini (revisi {1}) merupakan versi yang lebih lama daripada revisi penginstal minimum untuk rilis ini ({2}); dapatkan penginstal terbaru: https://solstone.app/install.sh'
+		;;
+	id:flip-unrestored)
+		_bs_lookup='pengalihan current gagal; target current sebelumnya tidak dapat dipulihkan; periksa {1}, lalu jalankan ulang perintah install.sh yang sama ini'
+		;;
+	id:setup-unrestored)
+		_bs_lookup='penyiapan ditolak sebelum perubahan apa pun dilakukan; target current sebelumnya tidak dapat dipulihkan; periksa {1}, lalu jalankan ulang perintah install.sh yang sama ini'
+		;;
+	id:adopted-tree-hint)
+		_bs_lookup='biarkan pohon direktori yang ada apa adanya dan jalankan solstone journal setup; jika tetap ditolak, pilih --prefix lain'
+		;;
+	id:floor-still-running)
+		_bs_lookup='Instalasi saat ini tidak diubah dan tetap berjalan.'
+		;;
+	id:libc-undetermined)
+		_bs_lookup='versi glibc tidak dapat ditentukan, dan jurnal memerlukan glibc 2.34 atau lebih baru. Tidak ada yang diubah. Untuk memperbaiki: jalankan penginstal di linux berbasis glibc seperti Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35, atau rilis yang lebih baru.'
+		;;
+	id:glibc-too-old)
+		_bs_lookup='sistem ini memiliki glibc {1}, dan jurnal memerlukan glibc 2.34 atau lebih baru. Tidak ada yang diubah. Untuk memperbaiki: beralih ke rilis yang menyertakannya, seperti Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35, atau rilis yang lebih baru, lalu jalankan perintah ini lagi.'
+		;;
+	id:cxx-missing)
+		_bs_lookup='libstdc++.so.6 tidak ditemukan, dan jurnal memerlukan runtime C++ GCC 11. Tidak ada yang diubah. Untuk memperbaiki: instal libstdc++6 (Debian, Ubuntu) atau libstdc++ (Fedora, RHEL), lalu jalankan perintah ini lagi.'
+		;;
+	id:cxx-too-old)
+		_bs_lookup='runtime C++ pada sistem ini (libstdc++.so.6) lebih lama daripada GCC 11 (tidak ada GLIBCXX_3.4.29), dan jurnal memerlukan GCC 11 atau lebih baru. Tidak ada yang diubah. Untuk memperbaiki: perbarui libstdc++6 (Debian, Ubuntu) atau libstdc++ (Fedora, RHEL), lalu jalankan perintah ini lagi.'
+		;;
+	id:libgomp-missing)
+		_bs_lookup='libgomp.so.1 tidak ditemukan, dan jurnal memerlukannya. Tidak ada yang diubah. Untuk memperbaiki: instal libgomp1 (Debian, Ubuntu) atau libgomp (Fedora, RHEL), lalu jalankan perintah ini lagi.'
+		;;
+	id:libgcc-missing)
+		_bs_lookup='libgcc_s.so.1 tidak ditemukan, dan jurnal memerlukannya. Tidak ada yang diubah. Untuk memperbaiki: instal libgcc-s1 (Debian, Ubuntu) atau libgcc (Fedora, RHEL), lalu jalankan perintah ini lagi.'
+		;;
+	id:libz-missing)
+		_bs_lookup='libz.so.1 tidak ada; instal pustaka tersebut'
 		;;
 	*)
 		return 1

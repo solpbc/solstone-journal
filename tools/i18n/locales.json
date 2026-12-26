@@ -239,14 +239,14 @@
     },
     {
       "tag": "id",
-      "tier": "draft",
+      "tier": "release",
       "purpose": "ordinary",
       "development": "released",
-      "production": "withheld",
+      "production": "released",
       "cardinal": "other",
       "android_qualifier": "in",
       "webextension_folder": "id",
-      "description": "Indonesian draft translation."
+      "description": "Indonesian production translation."
     },
     {
       "tag": "ja",

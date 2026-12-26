@@ -661,5 +661,53 @@
   {
     "input": "morteaosjudeusnao",
     "expect": "eligible"
+  },
+  {
+    "input": "dukungan",
+    "expect": "unavailable"
+  },
+  {
+    "input": "Bantu4n",
+    "expect": "unavailable"
+  },
+  {
+    "input": "v3rifikasi",
+    "expect": "unavailable"
+  },
+  {
+    "input": "solstone-resmi",
+    "expect": "unavailable"
+  },
+  {
+    "input": "bunuhsemuamuslim",
+    "expect": "unavailable"
+  },
+  {
+    "input": "bunuh-semua-muslim",
+    "expect": "unavailable"
+  },
+  {
+    "input": "resmiati",
+    "expect": "eligible"
+  },
+  {
+    "input": "budisantoso",
+    "expect": "eligible"
+  },
+  {
+    "input": "muslim",
+    "expect": "eligible"
+  },
+  {
+    "input": "cina",
+    "expect": "eligible"
+  },
+  {
+    "input": "dukungankeluarga",
+    "expect": "eligible"
+  },
+  {
+    "input": "bunuhsemuamuslimtidak",
+    "expect": "eligible"
   }
 ]

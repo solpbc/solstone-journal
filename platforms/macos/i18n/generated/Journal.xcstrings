@@ -33,6 +33,12 @@
             "value": "Terminal नहीं खुल सका। फिर कोशिश करें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat membuka Terminal. coba lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -101,6 +107,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "इस Mac पर Terminal नहीं मिला।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat menemukan Terminal di mac ini."
           }
         },
         "it": {
@@ -173,6 +185,12 @@
             "value": "एडमिन टर्मिनल नहीं खुल सका"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat membuka terminal admin"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -241,6 +259,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "एडमिन टर्मिनल खोलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka terminal admin"
           }
         },
         "it": {
@@ -313,6 +337,12 @@
             "value": "जर्नल"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -381,6 +411,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "बैकअप आपके जर्नल को सुरक्षित रखता है। इसे अपने जर्नल से सेट अप करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cadangan menjaga jurnal Anda tetap aman. siapkan pencadangan dari jurnal Anda."
           }
         },
         "it": {
@@ -453,6 +489,12 @@
             "value": "जर्नल ऐप आपके जर्नल से मिला जवाब नहीं पढ़ सका।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi jurnal tidak dapat membaca respons dari jurnal Anda."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -521,6 +563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल ऐप आपके ब्राउज़र में आपका जर्नल नहीं खोल सका। फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi jurnal tidak dapat membuka jurnal Anda di browser. coba lagi."
           }
         },
         "it": {
@@ -593,6 +641,12 @@
             "value": "जर्नल ऐप इस Mac पर आपके जर्नल से कनेक्ट नहीं हो सका।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi jurnal tidak dapat terhubung ke jurnal Anda di mac ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -661,6 +715,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल ऐप के लिए आपके जर्नल के जवाब की समय सीमा पूरी हो गई। फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi jurnal terlalu lama menunggu jurnal Anda. coba lagi."
           }
         },
         "it": {
@@ -733,6 +793,12 @@
             "value": "आपका जर्नल अभी जर्नल ऐप के लिए तैयार नहीं है। थोड़ी देर में फिर कोशिश करें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda belum siap untuk aplikasi jurnal. coba lagi sebentar lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -801,6 +867,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "डिवाइस की जोड़ी बनाएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pasangkan perangkat"
           }
         },
         "it": {
@@ -873,6 +945,12 @@
             "value": "रद्द करें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "batal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -941,6 +1019,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "बंद करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tutup"
           }
         },
         "it": {
@@ -1013,6 +1097,12 @@
             "value": "कॉपी हो गया ✓"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disalin ✓"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1083,6 +1173,12 @@
             "value": "लिंक कॉपी करें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "salin tautan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1148,6 +1244,12 @@
           }
         },
         "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · ⁨%2$@⁩"
@@ -1223,6 +1325,12 @@
             "value": "⁨%1$@⁩ · ⁨%2$@⁩ · ⁨%3$@⁩ को जोड़ी बनी"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · ⁨%2$@⁩ · dipasangkan ⁨%3$@⁩"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1291,6 +1399,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ · ⁨%2$@⁩ को जोड़ी बनी"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ · dipasangkan ⁨%2$@⁩"
           }
         },
         "it": {
@@ -1363,6 +1477,12 @@
             "value": "डिवाइस की जोड़ी बनाएँ और वह आपके जर्नल से जुड़ जाएगा।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pasangkan perangkat dan perangkat itu akan bergabung ke jurnal Anda."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1431,6 +1551,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "अभी कोई डिवाइस नहीं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "belum ada perangkat"
           }
         },
         "it": {
@@ -1503,6 +1629,12 @@
             "value": "⁨%1$@⁩:⁨%2$@⁩ में समय सीमा पूरी होगी"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kedaluwarsa dalam ⁨%1$@⁩:⁨%2$@⁩"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1571,6 +1703,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "डिवाइस की जोड़ी बनाने के लिए नया लिंक खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka tautan baru untuk memasangkan perangkat."
           }
         },
         "it": {
@@ -1643,6 +1781,12 @@
             "value": "लिंक की समय सीमा पूरी हो गई"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tautan kedaluwarsa"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1711,6 +1855,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "डिवाइस लोड हो रहे हैं…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "memuat perangkat..."
           }
         },
         "it": {
@@ -1783,6 +1933,12 @@
             "value": "आपके नेटवर्क के डिवाइसों के लिए बंद है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tertutup untuk perangkat di jaringan Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1851,6 +2007,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "निजी नेटवर्क चालू होने पर डिवाइस उसके ज़रिए अब भी जोड़ी बना सकते हैं। अपने नेटवर्क पर किसी फ़ोन या दूसरे कंप्यूटर की जोड़ी बनाने के लिए, अपना जर्नल उसके लिए खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perangkat tetap dapat dipasangkan melalui jaringan pribadi Anda saat aktif. untuk memasangkan ponsel atau komputer lain melalui jaringan Anda sendiri, buka jurnal Anda untuk jaringan itu."
           }
         },
         "it": {
@@ -1923,6 +2085,12 @@
             "value": "आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद हो रहा है। अगर आप चाहते हैं कि इसी नेटवर्क के डिवाइस सीधे जोड़ी बना सकें, तो इसे यहाँ फिर से खोलें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda sedang ditutup untuk perangkat di jaringan Anda. buka kembali di sini jika ingin perangkat di jaringan yang sama dapat dipasangkan secara langsung."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -1991,6 +2159,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए खुला है या नहीं, यह सेटिंग बदली नहीं जा सकी। फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat mengubah apakah jurnal Anda terbuka untuk perangkat di jaringan Anda. coba lagi."
           }
         },
         "it": {
@@ -2063,6 +2237,12 @@
             "value": "डिवाइस अभी आपके जर्नल तक नहीं पहुँच सकते।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perangkat tidak dapat terhubung ke jurnal Anda saat ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2131,6 +2311,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपके नेटवर्क के डिवाइसों के लिए खुला है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terbuka untuk perangkat di jaringan Anda"
           }
         },
         "it": {
@@ -2203,6 +2389,12 @@
             "value": "अपने नेटवर्क के डिवाइसों के लिए खोलें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka untuk perangkat di jaringan Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2271,6 +2463,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आखिरी बार ⁨%1$@⁩ दिखा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terakhir terlihat ⁨%1$@⁩"
           }
         },
         "it": {
@@ -2343,6 +2541,12 @@
             "value": "आखिरी बार अभी दिखा"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "terakhir terlihat baru saja"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2411,6 +2615,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आखिरी बार कब दिखा, पता नहीं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "waktu terakhir terlihat tidak diketahui"
           }
         },
         "it": {
@@ -2483,6 +2693,12 @@
             "value": "कभी कनेक्ट नहीं हुआ"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "belum pernah terhubung"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2551,6 +2767,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "स्थिति ⁨%1$@⁩"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "status ⁨%1$@⁩"
           }
         },
         "it": {
@@ -2623,6 +2845,12 @@
             "value": "यह Mac"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mac ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2691,6 +2919,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "लोकल नेटवर्क"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jaringan lokal"
           }
         },
         "it": {
@@ -2763,6 +2997,12 @@
             "value": "आपके डिवाइस अभी लोड नहीं हो सके। थोड़ी देर में फिर कोशिश करें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat memuat perangkat Anda saat ini. coba lagi sebentar lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2831,6 +3071,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "डिवाइस तैयार नहीं हैं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perangkat belum siap"
           }
         },
         "it": {
@@ -2903,6 +3149,12 @@
             "value": "जर्नल शुरू करें, फिर कोशिश करें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai jurnal, lalu coba lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -2971,6 +3223,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल चल नहीं रहा है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal tidak berjalan"
           }
         },
         "it": {
@@ -3043,6 +3301,12 @@
             "value": "नया लिंक खोलें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka tautan baru"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3111,6 +3375,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "हो गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "selesai"
           }
         },
         "it": {
@@ -3183,6 +3453,12 @@
             "value": "\"⁨%1$@⁩\" अब आपके जर्नल तक पहुँच सकता है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "\"⁨%1$@⁩\" sekarang dapat terhubung ke jurnal Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3251,6 +3527,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "अब एक नया डिवाइस आपके जर्नल तक पहुँच सकता है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perangkat baru sekarang dapat terhubung ke jurnal Anda"
           }
         },
         "it": {
@@ -3323,6 +3605,12 @@
             "value": "उस डिवाइस पर देखें कि यही निशान दिख रहा है, फिर वहीं जवाब दें। क्या इसकी जोड़ी आपने नहीं बनाई?"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "di perangkat itu, pastikan tanda yang sama ditampilkan, lalu jawab di sana. bukan Anda yang memasangkannya?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3391,6 +3679,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "उस डिवाइस पर देखें कि यही निशान दिख रहा है, फिर वहीं जवाब दें। वह कहीं से भी आपके जर्नल तक पहुँच सकता है। क्या इसकी जोड़ी आपने नहीं बनाई?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "di perangkat itu, pastikan tanda yang sama ditampilkan, lalu jawab di sana. perangkat itu dapat terhubung ke jurnal Anda dari mana saja. bukan Anda yang memasangkannya?"
           }
         },
         "it": {
@@ -3463,6 +3757,12 @@
             "value": "इस डिवाइस की जोड़ी नहीं हट सकी। फिर कोशिश करें या इसे डिवाइस वाले हिस्से से हटाएँ।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat melepaskan pemasangan perangkat ini. coba lagi, atau keluarkan perangkat ini di bagian perangkat."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3531,6 +3831,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जोड़ी हट गई। फिर से जोड़ी बनने तक यह डिवाइस आपके जर्नल तक नहीं पहुँच सकता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pemasangan dilepaskan. perangkat tidak dapat terhubung ke jurnal Anda sampai dipasangkan lagi."
           }
         },
         "it": {
@@ -3603,6 +3909,12 @@
             "value": "इस डिवाइस की जोड़ी हटाएँ"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lepaskan pemasangan perangkat ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3671,6 +3983,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जोड़ी बनाने का कोड"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kode pemasangan"
           }
         },
         "it": {
@@ -3743,6 +4061,12 @@
             "value": "जोड़ी बनाने का पेज नहीं खुल सका"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat membuka pemasangan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3811,6 +4135,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "इस कोड को स्कैन करें या जिस डिवाइस की जोड़ी बनानी है, उस पर लिंक खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pindai kode ini atau buka tautan di perangkat yang ingin dipasangkan."
           }
         },
         "it": {
@@ -3883,6 +4213,12 @@
             "value": "जोड़ी बनाने का लिंक"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tautan pemasangan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -3951,6 +4287,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है, इसलिए दूसरा डिवाइस अभी सीधे उस तक नहीं पहुँच सकता। जोड़ी बनाना जारी रखने के लिए अपने जर्नल को नेटवर्क के डिवाइसों के लिए खोलें, या कहीं से भी जोड़ी बनाने के लिए जर्नल में अपना निजी नेटवर्क चालू करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda tertutup untuk perangkat di jaringan Anda, jadi perangkat lain belum dapat terhubung secara langsung. buka jurnal Anda untuk perangkat di jaringan Anda guna melanjutkan pemasangan, atau aktifkan jaringan pribadi di jurnal Anda untuk memasangkan perangkat dari mana saja."
           }
         },
         "it": {
@@ -4023,6 +4365,12 @@
             "value": "आपके नेटवर्क के डिवाइसों के लिए बंद है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tertutup untuk perangkat di jaringan Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4091,6 +4439,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जोड़ी बनाने का पेज खुल रहा है…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "membuka pemasangan..."
           }
         },
         "it": {
@@ -4163,6 +4517,12 @@
             "value": "डिवाइस की जोड़ी बनाएँ"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pasangkan perangkat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4231,6 +4591,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "डिवाइस"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perangkat"
           }
         },
         "it": {
@@ -4303,6 +4669,12 @@
             "value": "आपस में जुड़े जर्नल"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal lain"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4371,6 +4743,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "हटाएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keluarkan"
           }
         },
         "it": {
@@ -4443,6 +4821,12 @@
             "value": "⁨%1$@⁩ की आपके जर्नल तक पहुँच हट जाएगी। बाद में आप इसकी जोड़ी फिर से बना सकते हैं।\n⁨%2$@⁩"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ kehilangan akses ke jurnal Anda. Anda dapat memasangkannya lagi nanti.\n⁨%2$@⁩"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4511,6 +4895,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "यह डिवाइस नहीं हट सका"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat mengeluarkan perangkat ini"
           }
         },
         "it": {
@@ -4583,6 +4973,12 @@
             "value": "⁨%1$@⁩ हटाएँ?"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keluarkan ⁨%1$@⁩?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4651,6 +5047,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "फिर कोशिश करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "coba lagi"
           }
         },
         "it": {
@@ -4723,6 +5125,12 @@
             "value": "बिना नाम का डिवाइस"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perangkat tanpa nama"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4791,6 +5199,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "बिना नाम का जर्नल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal tanpa nama"
           }
         },
         "it": {
@@ -4863,6 +5277,12 @@
             "value": "आपके डिवाइस"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perangkat Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -4931,6 +5351,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेटअप सफल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan ok"
           }
         },
         "it": {
@@ -5003,6 +5429,12 @@
             "value": "सेटअप सफल (⁨%1$@⁩ms)"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan ok (⁨%1$@⁩ms)"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5068,6 +5500,12 @@
           }
         },
         "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "  [⁨%1$@⁩] ⁨%2$@⁩ - ⁨%3$@⁩"
@@ -5143,6 +5581,12 @@
             "value": "निदान शुरू हुआ"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doctor dimulai"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5211,6 +5655,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "निदान: ⁨%1$@⁩"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "doctor: ⁨%1$@⁩"
           }
         },
         "it": {
@@ -5398,6 +5848,28 @@
                     "stringUnit": {
                       "state": "translated",
                       "value": "निदान: ⁨%5$@⁩ जाँचें (⁨%2$@⁩ विफल, ⁨%3$@⁩ चेतावनियाँ, ⁨%4$@⁩ छोड़ी गईं)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%#@quantity@"
+          },
+          "substitutions": {
+            "quantity": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "doctor: ⁨%5$@⁩ pemeriksaan (⁨%2$@⁩ gagal, ⁨%3$@⁩ peringatan, ⁨%4$@⁩ dilewati)"
                     }
                   }
                 }
@@ -5601,6 +6073,12 @@
             "value": "चरण ⁨%1$@⁩ पूरा हुआ (⁨%2$@⁩)"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "langkah ⁨%1$@⁩ selesai (⁨%2$@⁩)"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5669,6 +6147,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "चरण ⁨%1$@⁩ पूरा हुआ (⁨%2$@⁩, ⁨%3$@⁩ms)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "langkah ⁨%1$@⁩ selesai (⁨%2$@⁩, ⁨%3$@⁩ms)"
           }
         },
         "it": {
@@ -5741,6 +6225,12 @@
             "value": "विफल"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gagal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5809,6 +6299,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेटअप विफल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan gagal"
           }
         },
         "it": {
@@ -5881,6 +6377,12 @@
             "value": "सेटअप ⁨%1$@⁩ पर विफल हुआ"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan gagal pada ⁨%1$@⁩"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -5949,6 +6451,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "[गलत स्वरूप वाली घटना] ⁨%1$@⁩"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[peristiwa berformat salah] ⁨%1$@⁩"
           }
         },
         "it": {
@@ -6021,6 +6529,12 @@
             "value": "सफल"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ok"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6089,6 +6603,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "छोड़ा गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lewati"
           }
         },
         "it": {
@@ -6161,6 +6681,12 @@
             "value": "चरण ⁨%1$@⁩ छोड़ दिया गया"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "langkah ⁨%1$@⁩ dilewati"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6229,6 +6755,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "चरण ⁨%1$@⁩ छोड़ दिया गया (⁨%2$@⁩)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "langkah ⁨%1$@⁩ dilewati (⁨%2$@⁩)"
           }
         },
         "it": {
@@ -6301,6 +6833,12 @@
             "value": "सेटअप शुरू हुआ"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan dimulai"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6369,6 +6907,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेटअप शुरू हुआ (वर्शन ⁨%1$@⁩, ⁨%2$@⁩)"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan dimulai (versi ⁨%1$@⁩, ⁨%2$@⁩)"
           }
         },
         "it": {
@@ -6441,6 +6985,12 @@
             "value": "चरण: ⁨%1$@⁩"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "langkah: ⁨%1$@⁩"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6509,6 +7059,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "चरण ⁨%1$@⁩ विफल: ⁨%2$@⁩"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "langkah ⁨%1$@⁩ gagal: ⁨%2$@⁩"
           }
         },
         "it": {
@@ -6581,6 +7137,12 @@
             "value": "चरण ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "langkah ⁨%1$@⁩/⁨%2$@⁩: ⁨%3$@⁩"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6649,6 +7211,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "मालूम नहीं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak diketahui"
           }
         },
         "it": {
@@ -6721,6 +7289,12 @@
             "value": "[लाइन पढ़ी नहीं जा सकी] ⁨%1$@⁩"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[baris tidak dapat diurai] ⁨%1$@⁩"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6789,6 +7363,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "[पहचानी न गई घटना] ⁨%1$@⁩"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "[peristiwa tidak dikenal] ⁨%1$@⁩"
           }
         },
         "it": {
@@ -6861,6 +7441,12 @@
             "value": "चेतावनी"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "peringatan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -6929,6 +7515,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "  चेतावनी: ⁨%1$@⁩"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  peringatan: ⁨%1$@⁩"
           }
         },
         "it": {
@@ -7001,6 +7593,12 @@
             "value": "  चेतावनी: ⁨%1$@⁩ (ठीक करने का तरीका: ⁨%2$@⁩)"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "  peringatan: ⁨%1$@⁩ (perbaikan: ⁨%2$@⁩)"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7069,6 +7667,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेटअप पूरा नहीं हुआ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan tidak selesai"
           }
         },
         "it": {
@@ -7141,6 +7745,12 @@
             "value": "सेटअप पूरा होने की सूचना दो बार मिली"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan melaporkan selesai dua kali"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7209,6 +7819,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेटअप की समय सीमा पूरी हो गई"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "waktu penyiapan habis"
           }
         },
         "it": {
@@ -7281,6 +7897,12 @@
             "value": "अनुमति नहीं मिली"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ditolak"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7349,6 +7971,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "अनुमति मिली"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diizinkan"
           }
         },
         "it": {
@@ -7421,6 +8049,12 @@
             "value": "माइक्रोफ़ोन"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mikrofon"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7489,6 +8123,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "स्क्रीन रिकॉर्डिंग"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perekaman layar"
           }
         },
         "it": {
@@ -7561,6 +8201,12 @@
             "value": "अनुमति की स्थिति पता नहीं, जाँच जारी है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak diketahui, memeriksa izin"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7629,6 +8275,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सिस्टम सेटिंग्ज़ › गोपनीयता और सुरक्षा खोलें और solstone को माइक्रोफ़ोन की अनुमति दें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka Pengaturan Sistem › Privasi & Keamanan lalu izinkan Mikrofon untuk solstone"
           }
         },
         "it": {
@@ -7701,6 +8353,12 @@
             "value": "सिस्टम सेटिंग्ज़ › गोपनीयता और सुरक्षा खोलें और solstone को स्क्रीन और सिस्टम ऑडियो रिकॉर्डिंग की अनुमति दें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka Pengaturan Sistem › Privasi & Keamanan lalu izinkan Rekaman Layar & Audio Sistem untuk solstone"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7769,6 +8427,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "यह ऐप इस Mac पर आपका जर्नल चालू रखता है। आपका जर्नल आपके ब्राउज़र में खुलता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi ini menjaga jurnal Anda tetap berjalan di mac ini. jurnal Anda sendiri terbuka di browser."
           }
         },
         "it": {
@@ -7841,6 +8505,12 @@
             "value": "यहाँ अभी कुछ नहीं है। अगला चरण अपना जर्नल बनाना है।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "belum ada apa-apa di sini. pembuatan jurnal Anda adalah langkah berikutnya."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -7906,6 +8576,12 @@
           }
         },
         "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "journal"
@@ -7981,6 +8657,12 @@
             "value": "journal"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8049,6 +8731,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "© 2026 sol pbc। सभी अधिकार सुरक्षित हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "© 2026 sol pbc. hak cipta dilindungi undang-undang."
           }
         },
         "it": {
@@ -8121,6 +8809,12 @@
             "value": "आपका जर्नल अभी जर्नल ऐप के लिए तैयार नहीं है। थोड़ी देर में फिर कोशिश करें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda belum siap untuk aplikasi jurnal. coba lagi sebentar lagi."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8189,6 +8883,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "रद्द करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "batal"
           }
         },
         "it": {
@@ -8261,6 +8961,12 @@
             "value": "सेटअप रुक जाएगा।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan berhenti."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8329,6 +9035,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "वहाँ इस जर्नल का बैकअप रीस्टोर करने पर नया जर्नल वह बैकअप अपने इस्तेमाल में ले लेगा। इस जर्नल का बैकअप तब तक रुक जाएगा, जब तक आप इसे फिर चालू नहीं करते।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jika Anda memulihkan cadangan jurnal ini di sana, jurnal baru itu akan mengambil alihnya, dan pencadangan jurnal ini berhenti sampai Anda mengaktifkannya lagi."
           }
         },
         "it": {
@@ -8401,6 +9113,12 @@
             "value": "इस Mac पर दूसरे जर्नल"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal lain di mac ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8469,6 +9187,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "दोनों का निशान एक ही है, इसलिए आपके डिवाइस उस जर्नल तक पहुँचेंगे जो चल रहा होगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "keduanya memiliki tanda yang sama, jadi perangkat Anda akan terhubung ke jurnal yang sedang berjalan."
           }
         },
         "it": {
@@ -8541,6 +9265,12 @@
             "value": "⁨%1$@⁩ वाला जर्नल भी sol pbc के संचालन में चल रहे इस एन्क्रिप्टेड बैकअप का इस्तेमाल करता है। दोनों में से एक ही इसका इस्तेमाल कर सकता है। अगर इस जर्नल का बैकअप रुक जाए, तो बैकअप वाले पैनल में इसे फिर चालू करें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal di ⁨%1$@⁩ berbagi cadangan terenkripsi ini, yang dioperasikan oleh sol pbc, dan hanya satu yang dapat menggunakannya. jika pencadangan jurnal ini berhenti, aktifkan lagi di panel cadangan."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8609,6 +9339,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Finder में दिखाएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tampilkan di Finder"
           }
         },
         "it": {
@@ -8681,6 +9417,12 @@
             "value": "नया जर्नल शुरू करें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai jurnal baru"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8749,6 +9491,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ में आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के वहीं रहेगा। इसके बाद सेटअप शुरू होगा, जहाँ आप बैकअप से जर्नल रीस्टोर कर सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda di ⁨%1$@⁩ berhenti dan tetap di sana, tidak berubah. berikutnya penyiapan dimulai, dan di situ Anda dapat memulihkan dari cadangan."
           }
         },
         "it": {
@@ -8821,6 +9569,12 @@
             "value": "नया जर्नल शुरू करें?"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai jurnal baru?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -8889,6 +9643,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के अपने फ़ोल्डर में रहेगा। सेटअप में आप बैकअप से रीस्टोर कर सकते हैं और यहाँ से इस जर्नल पर लौट सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda berhenti dan tetap di foldernya, tidak berubah. selama penyiapan Anda dapat memulihkan dari cadangan, dan Anda dapat kembali ke jurnal ini di sini."
           }
         },
         "it": {
@@ -8961,6 +9721,12 @@
             "value": "बदलें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beralih"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9029,6 +9795,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ में आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के वहीं रहेगा। यहाँ से आप उस पर लौट सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda di ⁨%1$@⁩ berhenti dan tetap di sana, tidak berubah. Anda dapat kembali ke jurnal itu di sini."
           }
         },
         "it": {
@@ -9101,6 +9873,12 @@
             "value": "⁨%1$@⁩ वाला जर्नल इस्तेमाल करें?"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beralih ke jurnal di ⁨%1$@⁩?"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9169,6 +9947,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "यह जर्नल इस्तेमाल करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beralih ke jurnal ini"
           }
         },
         "it": {
@@ -9241,6 +10025,12 @@
             "value": "डैशबोर्ड PIN साफ़ करें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hapus PIN dasbor"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9309,6 +10099,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपकी यादें आपके जर्नल में रहती हैं। हर डिवाइस पर डैशबोर्ड बिना PIN के खुलेगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kenangan Anda tetap di jurnal Anda. dasbor akan terbuka tanpa PIN di setiap perangkat."
           }
         },
         "it": {
@@ -9381,6 +10177,12 @@
             "value": "PIN साफ़ करें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hapus PIN"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9449,6 +10251,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "डैशबोर्ड PIN साफ़ नहीं हो सका। फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat menghapus PIN dasbor. coba lagi."
           }
         },
         "it": {
@@ -9521,6 +10329,12 @@
             "value": "डैशबोर्ड PIN बंद है।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PIN dasbor nonaktif."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9589,6 +10403,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "डैशबोर्ड PIN साफ़ करें?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hapus PIN dasbor?"
           }
         },
         "it": {
@@ -9661,6 +10481,12 @@
             "value": "फिर से शुरू नहीं हो सका: जर्नल का पाथ नहीं पढ़ा जा सका"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gagal memulai ulang: jalur jurnal tidak dapat dibaca"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9729,6 +10555,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "फिर से शुरू नहीं हो सका: जर्नल वापस चालू नहीं हुआ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gagal memulai ulang: jurnal tidak kembali berjalan"
           }
         },
         "it": {
@@ -9801,6 +10633,12 @@
             "value": "फिर से शुरू नहीं हो सका: जर्नल दोबारा शुरू नहीं हुआ"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gagal memulai ulang: jurnal tidak dimulai ulang"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -9869,6 +10707,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "साथ आया नेटिव जर्नल रनटाइम ⁨%1$@⁩ पर मौजूद नहीं है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "runtime jurnal native bawaan tidak ditemukan di ⁨%1$@⁩"
           }
         },
         "it": {
@@ -9941,6 +10785,12 @@
             "value": "जर्नल की चाइल्ड प्रोसेस को चलाने की अनुमति की पुष्टि नहीं हो सकी"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "admisi proses anak jurnal tidak dapat diverifikasi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10009,6 +10859,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल की चाइल्ड प्रोसेस को सीमित रखने की प्रक्रिया जारी है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penghentian proses anak jurnal sedang berlangsung"
           }
         },
         "it": {
@@ -10081,6 +10937,12 @@
             "value": "जर्नल की चाइल्ड प्रोसेस कॉन्फ़िगर नहीं है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "proses anak jurnal tidak dikonfigurasi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10149,6 +11011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ तैयार नहीं हो सकी। काम जारी है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat menyiapkan ⁨%1$@⁩; proses dilanjutkan"
           }
         },
         "it": {
@@ -10221,6 +11089,12 @@
             "value": "साथ आई नेटिव solstone प्रोग्राम फ़ाइल ⁨%1$@⁩ पर मौजूद नहीं है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "file executable solstone native bawaan tidak ditemukan di ⁨%1$@⁩"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10289,6 +11163,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "इस Mac के लिए जर्नल तैयार नहीं हो सका"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat menyiapkan jurnal untuk mac ini"
           }
         },
         "it": {
@@ -10361,6 +11241,12 @@
             "value": "आपका जर्नल एक मिनट के भीतर कई बार अचानक बंद हो गया"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda berhenti mendadak beberapa kali dalam satu menit"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10429,6 +11315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका जर्नल रुक गया और उसकी सभी प्रोसेस के बंद होने की पुष्टि नहीं हो सकी"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda berhenti, dan tidak semua prosesnya dapat dipastikan sudah tertutup"
           }
         },
         "it": {
@@ -10501,6 +11393,12 @@
             "value": "आपका जर्नल इस ड्राइव पर नहीं चल सकता, क्योंकि यह ड्राइव फ़ाइलों को उस तरीके से नहीं सहेज सकती जिसकी जर्नल को ज़रूरत है। अपने जर्नल के लिए Mac के फ़ॉर्मैट वाली ड्राइव इस्तेमाल करें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda tidak dapat berjalan di drive ini karena drive tersebut tidak dapat menyimpan file dengan cara yang dibutuhkan jurnal Anda. gunakan drive berformat mac untuk jurnal Anda."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10569,6 +11467,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका जर्नल सेट अप नहीं हो सका। फिर कोशिश करें, और अगर ऐसा होता रहे, तो solstone.app से जर्नल ऐप फिर इंस्टॉल करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat menyiapkan jurnal Anda. coba lagi, dan jika terus terjadi, instal ulang aplikasi jurnal dari solstone.app."
           }
         },
         "it": {
@@ -10641,6 +11545,12 @@
             "value": "जर्नल समय पर तैयार नहीं हुआ"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal tidak siap tepat waktu"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10709,6 +11619,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "अपग्रेड जारी रखने से पहले जर्नल का शुरुआती सेटअप ज़रूरी है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan jurnal diperlukan sebelum peningkatan versi dapat dilanjutkan"
           }
         },
         "it": {
@@ -10781,6 +11697,12 @@
             "value": "आपका जर्नल चलाने के लिए कोई और प्रोग्राम सेट अप है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ada hal lain yang disiapkan untuk menjalankan jurnal Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10849,6 +11771,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल के पोर्ट अभी इस्तेमाल में हैं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "port jurnal masih digunakan"
           }
         },
         "it": {
@@ -10921,6 +11849,12 @@
             "value": "जर्नल के पोर्ट खाली हैं या नहीं, इसकी पुष्टि नहीं हो सकी"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat memverifikasi bahwa port jurnal bebas"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -10989,6 +11923,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका जर्नल शुरू नहीं हो सकता, क्योंकि इस Mac पर एक और ऐप उसके लिए ज़रूरी कनेक्शन इस्तेमाल कर रहा है। साझा Mac पर आम तौर पर यह किसी दूसरे खाते का जर्नल होता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda tidak dapat dimulai karena aplikasi lain menggunakan koneksi yang dibutuhkannya di mac ini. di mac bersama, ini biasanya jurnal milik akun lain."
           }
         },
         "it": {
@@ -11061,6 +12001,12 @@
             "value": "पता नहीं चल सका कि आपका जर्नल कोई और प्रोग्राम चला रहा है या नहीं"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat memastikan apakah ada hal lain yang menjalankan jurnal Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11129,6 +12075,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "journal.app की मान्य रिलीज़ पहचान मौजूद नहीं है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal.app tidak memiliki identitas rilis yang valid"
           }
         },
         "it": {
@@ -11201,6 +12153,12 @@
             "value": "solstone journal install-models --required-only विफल (एग्ज़िट ⁨%1$@⁩, बंद होने की वजह ⁨%2$@⁩)"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "solstone journal install-models --required-only gagal (kode keluar ⁨%1$@⁩, penghentian ⁨%2$@⁩)"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11269,6 +12227,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "बैकअप"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cadangan"
           }
         },
         "it": {
@@ -11341,6 +12305,12 @@
             "value": "कॉपी हो गया"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disalin"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11409,6 +12379,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "कॉपी करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "salin"
           }
         },
         "it": {
@@ -11481,6 +12457,12 @@
             "value": "कॉपी नहीं हो सकी। टेक्स्ट चुनें और कॉपी करें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat menyalin. pilih teks lalu salin."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11549,6 +12531,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "इस्तेमाल हुई डिस्क जगह"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "disk terpakai"
           }
         },
         "it": {
@@ -11621,6 +12609,12 @@
             "value": "स्थिति"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "status"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11689,6 +12683,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "लॉग इन करते समय जर्नल शुरू करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai jurnal saat Anda masuk"
           }
         },
         "it": {
@@ -11761,6 +12761,12 @@
             "value": "स्टोरेज की जगह"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lokasi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11829,6 +12835,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "बैकअप खोलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka cadangan"
           }
         },
         "it": {
@@ -11901,6 +12913,12 @@
             "value": "अपना जर्नल खोलें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka jurnal Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -11969,6 +12987,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "फिर से शुरू करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai ulang"
           }
         },
         "it": {
@@ -12041,6 +13065,12 @@
             "value": "चलने की स्थिति"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "status jurnal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12109,6 +13139,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "चलने की स्थिति →"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "status jurnal →"
           }
         },
         "it": {
@@ -12181,6 +13217,12 @@
             "value": "शुरू करें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12249,6 +13291,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "शुरू होना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai otomatis"
           }
         },
         "it": {
@@ -12321,6 +13369,12 @@
             "value": "रोकें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hentikan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12389,6 +13443,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल ऐप का वर्शन ⁨%1$@⁩ उपलब्ध है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi jurnal ⁨%1$@⁩ tersedia."
           }
         },
         "it": {
@@ -12461,6 +13521,12 @@
             "value": "जर्नल के अपडेट की जाँच विफल हुई।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pemeriksaan pembaruan jurnal gagal."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12529,6 +13595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "अपडेट की जाँच विफल हुई। जर्नल ऐप का वर्शन ⁨%1$@⁩ पहले मिला था।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pemeriksaan pembaruan gagal. aplikasi jurnal ⁨%1$@⁩ ditemukan sebelumnya."
           }
         },
         "it": {
@@ -12601,6 +13673,12 @@
             "value": "अपडेट पर ध्यान देने की ज़रूरत है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pembaruan perlu perhatian"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12669,6 +13747,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल के अपडेट देखें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lihat pembaruan jurnal"
           }
         },
         "it": {
@@ -12741,6 +13825,12 @@
             "value": "आपका जर्नल एक नज़र में"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda, sekilas"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12809,6 +13899,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका जर्नल, निशान अभी पढ़ा नहीं गया"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda, tanda belum dibaca"
           }
         },
         "it": {
@@ -12881,6 +13977,12 @@
             "value": "यह जर्नल नहीं खुल सका"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat membuka jurnal ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -12949,6 +14051,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "कुछ भी अपनी जगह से नहीं हटा। आपका जर्नल हमेशा यहीं था। इसका निशान इसकी पहचान है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak ada yang berpindah. jurnal Anda selalu ada di sini. Anda mengenalinya dari tandanya."
           }
         },
         "it": {
@@ -13021,6 +14129,12 @@
             "value": "यह जर्नल खुल रहा है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "membuka jurnal ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13089,6 +14203,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल मिला"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal ditemukan"
           }
         },
         "it": {
@@ -13161,6 +14281,12 @@
             "value": "वापस"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kembali"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13229,6 +14355,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "चुनें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pilih"
           }
         },
         "it": {
@@ -13301,6 +14433,12 @@
             "value": "⁨%2$@⁩ में से ⁨%1$@⁩"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ dari ⁨%2$@⁩"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13369,6 +14507,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जारी रखें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lanjutkan"
           }
         },
         "it": {
@@ -13441,6 +14585,12 @@
             "value": "solstone ऐप में जारी रखें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lanjutkan di aplikasi solstone"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13506,6 +14656,12 @@
           }
         },
         "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⁨%1$@⁩ / ⁨%2$@⁩"
+          }
+        },
+        "id": {
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ / ⁨%2$@⁩"
@@ -13581,6 +14737,12 @@
             "value": "आपके पूरा करते ही यह विंडो आगे बढ़ेगी।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jendela ini akan lanjut ke langkah berikutnya setelah Anda selesai."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13649,6 +14811,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ब्राउज़र में सेटअप पूरा करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "selesaikan penyiapan di browser"
           }
         },
         "it": {
@@ -13721,6 +14889,12 @@
             "value": "इस Mac पर किसी दूसरे जर्नल का फ़ोल्डर इसके अंदर है या यह फ़ोल्डर उसके अंदर है। कोई दूसरा फ़ोल्डर चुनें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "folder ini tumpang tindih dengan jurnal lain di mac ini. pilih folder lain."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13789,6 +14963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "⁨%1$@⁩ वाले जर्नल पर वापस जाएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kembali ke jurnal di ⁨%1$@⁩"
           }
         },
         "it": {
@@ -13861,6 +15041,12 @@
             "value": "जर्नल बदलने के लिए, solstone ऐप में सेटअप पूरा करें या वह चरण छोड़ें। बाद में \"डिवाइस\" में ऐप की जोड़ी बनाई जा सकती है।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "untuk mengganti jurnal, selesaikan penyiapan di aplikasi solstone atau lewati langkah itu. Anda dapat memasangkan aplikasi nanti di bagian perangkat."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -13929,6 +15115,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone ऐप में सेटअप पहले ही शुरू हो चुका है। इसे पूरा करने के लिए उसे खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan sudah dimulai di aplikasi solstone. buka aplikasi itu untuk menyelesaikannya."
           }
         },
         "it": {
@@ -14001,6 +15193,12 @@
             "value": "solstone ऐप पहले से एक और सेटअप पूरा कर रहा है। उसे वहीं पूरा करें या यह जर्नल यहाँ खोलें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi solstone sedang menyelesaikan penyiapan lain. selesaikan di sana, atau buka jurnal ini di sini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14069,6 +15267,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ऐप सेटअप छोड़ें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lewati penyiapan aplikasi"
           }
         },
         "it": {
@@ -14141,6 +15345,12 @@
             "value": "ऐप सेटअप छोड़ा नहीं जा सका। सेटअप जाँचने के लिए जर्नल ऐप बंद करके फिर से खोलें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat melewati penyiapan aplikasi. tutup dan buka ulang aplikasi jurnal untuk memeriksa penyiapan."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14209,6 +15419,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone ऐप पहले से एक जर्नल से कनेक्ट है। वह कनेक्शन बदलने के लिए solstone ऐप खोलें या यह जर्नल यहाँ खोलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi solstone sudah terhubung ke jurnal. buka aplikasi solstone untuk mengubah koneksi itu, atau buka jurnal ini di sini."
           }
         },
         "it": {
@@ -14281,6 +15497,12 @@
             "value": "बाद में \"डिवाइस\" में solstone ऐप की जोड़ी बनाई जा सकती है।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda dapat memasangkan aplikasi solstone nanti di bagian perangkat."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14349,6 +15571,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल बदलने से पहले solstone ऐप में सेटअप पूरा करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "selesaikan penyiapan di aplikasi solstone sebelum mengganti jurnal."
           }
         },
         "it": {
@@ -14421,6 +15649,12 @@
             "value": "solstone ऐप में सेटअप जारी नहीं रह सका।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat melanjutkan penyiapan di aplikasi solstone."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14489,6 +15723,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone ऐप में सेटअप आगे नहीं बढ़ा है। जारी रखने के लिए उसे खोलें या यहाँ फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "penyiapan belum dilanjutkan di aplikasi solstone. buka aplikasi itu untuk melanjutkannya, atau coba lagi di sini."
           }
         },
         "it": {
@@ -14561,6 +15801,12 @@
             "value": "जर्नल का फ़ोल्डर"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "folder jurnal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14629,6 +15875,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "स्टोरेज की जगह"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lokasi"
           }
         },
         "it": {
@@ -14701,6 +15953,12 @@
             "value": "लॉग इन पर शुरू होने की सेटिंग नहीं बदली जा सकी।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "opsi buka saat masuk tidak dapat diubah."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14769,6 +16027,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "ऐप इस जगह से लॉग इन पर शुरू नहीं हो सकता।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "opsi buka saat masuk tidak tersedia dari lokasi aplikasi ini."
           }
         },
         "it": {
@@ -14841,6 +16105,12 @@
             "value": "अपना नाम सामान्य टेक्स्ट में लिखें।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "masukkan nama Anda sebagai teks biasa."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -14909,6 +16179,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "वह नाम लिखें जिसे आपका जर्नल इस्तेमाल करे।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "masukkan nama yang ingin dipakai jurnal Anda."
           }
         },
         "it": {
@@ -14981,6 +16257,12 @@
             "value": "आपका जर्नल इसका इस्तेमाल सार और बातचीत के टेक्स्ट में, और यह पहचानने के लिए करता है कि कौन-सी आवाज़ आपकी है। इसे सेटिंग्स में कभी भी बदला जा सकता है।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda menggunakannya di ringkasan dan transkrip, serta untuk mengenali mana suara Anda. Anda dapat mengubahnya kapan saja di pengaturan."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15049,6 +16331,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका नाम"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nama Anda"
           }
         },
         "it": {
@@ -15121,6 +16409,12 @@
             "value": "आइए, इस Mac पर आपका जर्नल बनाएँ"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mari buat jurnal Anda di mac ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15189,6 +16483,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "पहला नाम, या आपका प्रचलित नाम"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nama depan, atau nama panggilan Anda"
           }
         },
         "it": {
@@ -15261,6 +16561,12 @@
             "value": "इस Mac पर"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "di mac ini"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15329,6 +16635,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "मॉडल के अनुरोध इस Mac पर ही रहते हैं। \"जारी रखें\" चुनते ही डाउनलोड शुरू होगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "permintaan model tetap di mac ini. jika Anda melanjutkan, unduhan akan dimulai."
           }
         },
         "it": {
@@ -15401,6 +16713,12 @@
             "value": "अपना जर्नल खोलें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka jurnal Anda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15469,6 +16787,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेटअप पेज खोलें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buka halaman penyiapan"
           }
         },
         "it": {
@@ -15541,6 +16865,12 @@
             "value": "बैकअप से रीस्टोर करें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pulihkan dari cadangan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15609,6 +16939,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपके जर्नल का सेटअप पूरा नहीं हो सका। फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat menyelesaikan penyiapan jurnal Anda. coba lagi."
           }
         },
         "it": {
@@ -15681,6 +17017,12 @@
             "value": "solstone सेट अप करें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "siapkan solstone"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15749,6 +17091,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेटअप की प्रगति सहेजी नहीं जा सकी।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "progres penyiapan tidak dapat disimpan."
           }
         },
         "it": {
@@ -15821,6 +17169,12 @@
             "value": "इसमें एक मिनट लग सकता है।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ini dapat memerlukan waktu sekitar satu menit."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -15889,6 +17243,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपके जर्नल का सेटअप जारी है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "menyiapkan jurnal Anda"
           }
         },
         "it": {
@@ -15961,6 +17321,12 @@
             "value": "इस Mac पर लॉग इन करने के बाद अपने आप शुरू हो।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai otomatis setelah Anda masuk ke mac ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16029,6 +17395,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेटअप शुरू करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai penyiapan"
           }
         },
         "it": {
@@ -16101,6 +17473,12 @@
             "value": "7 में से चरण ⁨%1$@⁩"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "langkah ⁨%1$@⁩ dari 7"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16169,6 +17547,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "solstone ऐप"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi solstone"
           }
         },
         "it": {
@@ -16241,6 +17625,12 @@
             "value": "इस Mac पर चलता है। माइक्रोफ़ोन, स्क्रीन और कंप्यूटर की आवाज़, तीनों तब तक बंद रहते हैं जब तक आप उन्हें चालू नहीं करते।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "berjalan di mac ini. mikrofon, layar, dan suara komputer Anda masing-masing tetap nonaktif sampai Anda mengaktifkannya."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16309,6 +17699,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "विश्लेषण"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pemikiran"
           }
         },
         "it": {
@@ -16381,6 +17777,12 @@
             "value": "इससे आपके जर्नल को अपने पास रखी चीज़ें समझने में मदद मिलती है। विश्लेषण कहाँ हो, यह सेटअप में या बाद में चुन सकते हैं।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "membantu jurnal Anda memahami apa yang disimpannya. Anda memilih tempatnya selama penyiapan, atau nanti."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16449,6 +17851,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "यह चरण पूरा नहीं हो सका। फिर कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak dapat menyelesaikan langkah ini. coba lagi."
           }
         },
         "it": {
@@ -16521,6 +17929,12 @@
             "value": "फिर कोशिश करें"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "coba lagi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16589,6 +18003,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "इससे क्या सेट अप होता है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "apa yang disiapkan"
           }
         },
         "it": {
@@ -16661,6 +18081,12 @@
             "value": "इस Mac पर रहता है और इसमें जो भी जाता है, उसे सहेजकर रखता है।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "berada di mac ini dan menyimpan semua yang masuk ke dalamnya."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16729,6 +18155,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "विश्लेषण कहाँ होता है?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "di mana pemikiran berlangsung?"
           }
         },
         "it": {
@@ -16801,6 +18233,12 @@
             "value": "आप जो भी चुनें, आपका जर्नल इस Mac पर ही रहेगा। इस चुनाव से सिर्फ़ यह तय होता है कि विश्लेषण कहाँ होगा।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda tetap di mac ini apa pun pilihan Anda. ini hanya menentukan tempat pemikiran berlangsung."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -16869,6 +18307,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका जर्नल कहाँ रहता है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tempat jurnal Anda berada"
           }
         },
         "it": {
@@ -16941,6 +18385,12 @@
             "value": "आपका जर्नल जो भी रखता है, वह इस Mac पर इसी फ़ोल्डर में रहता है।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "semua yang disimpan jurnal Anda tetap di folder ini, di mac ini."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17009,6 +18459,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "आपका जर्नल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jurnal Anda"
           }
         },
         "it": {
@@ -17081,6 +18537,12 @@
             "value": "आपका जर्नल तैयार होने के बाद उसका अपडेट जारी रहेगा।"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pembaruan jurnal Anda akan dilanjutkan setelah jurnal Anda siap."
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17149,6 +18611,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल ऐप का वर्शन ⁨%1$@⁩ डाउनलोड हो चुका है और इंस्टॉल करने के लिए तैयार है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aplikasi jurnal ⁨%1$@⁩ sudah diunduh dan siap diinstal."
           }
         },
         "it": {
@@ -17221,6 +18689,12 @@
             "value": "बैकअप"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cadangan"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17289,6 +18763,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "रुका है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diblokir"
           }
         },
         "it": {
@@ -17361,6 +18841,12 @@
             "value": "डिवाइस"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "perangkat"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17429,6 +18915,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "चल रहा है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "berjalan"
           }
         },
         "it": {
@@ -17501,6 +18993,12 @@
             "value": "होम"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "beranda"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17569,6 +19067,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "जर्नल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "journal"
           }
         },
         "it": {
@@ -17641,6 +19145,12 @@
             "value": "स्टोरेज की जगह"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lokasi"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17709,6 +19219,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "सेट नहीं है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak diatur"
           }
         },
         "it": {
@@ -17781,6 +19297,12 @@
             "value": "चलने की स्थिति"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "status jurnal"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17849,6 +19371,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "चल रहा है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "berjalan"
           }
         },
         "it": {
@@ -17921,6 +19449,12 @@
             "value": "शुरू हो रहा है…"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "memulai…"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -17989,6 +19523,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "शुरू होना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mulai otomatis"
           }
         },
         "it": {
@@ -18061,6 +19601,12 @@
             "value": "बंद है"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "berhenti"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -18131,6 +19677,12 @@
             "value": "मालूम नहीं"
           }
         },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tidak diketahui"
+          }
+        },
         "it": {
           "stringUnit": {
             "state": "translated",
@@ -18199,6 +19751,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "अपडेट"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pembaruan"
           }
         },
         "it": {

@@ -479,12 +479,13 @@ if (!isReverse) {
     return context.window;
   };
 
-  // German keeps a weekday's capital; every other language is lower case there.
-  for (const lang of ['de', 'it', 'fr', 'en']) {
+  // German and Indonesian keep a weekday's capital; every other language is lower case there.
+  const keepsCapitals = (lang) => ['de', 'id'].includes(lang);
+  for (const lang of ['de', 'id', 'it', 'fr', 'en']) {
     const { JournalI18n, JournalFormat } = inLanguage(lang);
     const friday = JournalI18n.render('journal.window.date.weekdays.friday');
     assert.strictEqual(JournalI18n.dateInSentence(JournalFormat.day('20261016')),
-      lang === 'de' ? friday : friday.toLowerCase(), lang);
+      keepsCapitals(lang) ? friday : friday.toLowerCase(), lang);
   }
 
   // A narrow column leaves the weekday out and keeps the year. Days this week
@@ -498,9 +499,9 @@ if (!isReverse) {
   }
 
   // So does the day a device was paired.
-  for (const lang of ['de', 'fr']) {
+  for (const lang of ['de', 'id', 'fr']) {
     const day = new Intl.DateTimeFormat(lang, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(2026, 9, 2));
-    assert.strictEqual(inLanguage(lang).SolDeviceCard.formatExplicitDate('2026-10-02T12:00:00Z', 'UTC'), lang === 'de' ? day : day.toLowerCase());
+    assert.strictEqual(inLanguage(lang).SolDeviceCard.formatExplicitDate('2026-10-02T12:00:00Z', 'UTC'), keepsCapitals(lang) ? day : day.toLowerCase());
   }
 
   // What erases says which kind of day it is, and always carries a real date.

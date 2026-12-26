@@ -37,8 +37,20 @@ fn filter_bare_zh_after_non_hans(requested: &[LanguageIdentifier]) -> Vec<Langua
     filtered
 }
 
+fn canonical(mut tag: LanguageIdentifier) -> LanguageIdentifier {
+    // Indonesian is `in` in older Java, Android and system settings.
+    if tag.language.as_str() == "in" {
+        tag.language = "id".parse().expect("Indonesian language");
+    }
+    tag
+}
+
 fn negotiate(preferred: &[String], available_tags: &[&str]) -> String {
-    let parsed: Vec<LanguageIdentifier> = preferred.iter().filter_map(|s| s.parse().ok()).collect();
+    let parsed: Vec<LanguageIdentifier> = preferred
+        .iter()
+        .filter_map(|s| s.parse().ok())
+        .map(canonical)
+        .collect();
     let requested = filter_bare_zh_after_non_hans(&parsed);
     let available: Vec<LanguageIdentifier> = available_tags
         .iter()
@@ -207,6 +219,22 @@ mod tests {
             assert_eq!(negotiate(&prefs(input), supported), "pt-BR", "{input:?}");
         }
         assert_eq!(negotiate(&prefs(&["pt-PT"]), &["en-US"]), "en-US");
+    }
+
+    #[test]
+    fn indonesian_and_its_old_code_read_indonesian_and_malay_does_not() {
+        let supported = &["en-US", "de", "id"];
+        let prefs = |tags: &[&str]| tags.iter().map(|t| (*t).to_string()).collect::<Vec<_>>();
+        for (input, expected) in [
+            (&["id"][..], "id"),
+            (&["id-ID", "en-US"][..], "id"),
+            (&["in"][..], "id"),
+            (&["in-ID"][..], "id"),
+            (&["ms-MY", "id-ID"][..], "id"),
+            (&["ms-MY"][..], "en-US"),
+        ] {
+            assert_eq!(negotiate(&prefs(input), supported), expected, "{input:?}");
+        }
     }
 
     #[test]

@@ -341,6 +341,7 @@ static FTL_7: &[u8] = include_bytes!("hi.ftl.deflate");
 static FTL_8: &[u8] = include_bytes!("zh-Hans.ftl.deflate");
 static FTL_9: &[u8] = include_bytes!("fr.ftl.deflate");
 static FTL_10: &[u8] = include_bytes!("pt-BR.ftl.deflate");
+static FTL_11: &[u8] = include_bytes!("id.ftl.deflate");
 
 #[allow(dead_code, unused_parens)]
 fn plural_category(family: Option<&str>, count: i64) -> &'static str {
@@ -769,6 +770,14 @@ fn render_index(locale: &str, index: usize, args: &[(&str, Value)], use_isolatin
         ("pt-BR", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
             (BUNDLE.get_or_init(|| load_bundle(FTL_10, true)), Some("one-zero-many"))
+        }
+        ("id", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(FTL_11, false)), Some("other"))
+        }
+        ("id", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(FTL_11, true)), Some("other"))
         }
         _ => return Err(RenderError::UnknownLocale),
     };

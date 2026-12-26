@@ -29,6 +29,7 @@ LOCALES = (
     "zh-Hans",
     "fr",
     "pt-BR",
+    "id",
 )
 CODES = {
     "standalone-retired": "standalone-retired",
@@ -1375,19 +1376,20 @@ exit 0
             problem = (problem or "") + " version saw the language"
         self.check("setup receives an explicit English choice", problem or None)
 
-        code, text, records, _prefix, _home = self._spy_install(
-            ["--no-path", "--no-start"],
-            {"SOLSTONE_INSTALL_LANG": "pt-BR"},
-        )
-        setups = [env for argv, env in records if "setup" in argv]
-        problem = None if code == 0 else f"exit {code} {text[-160:]}"
-        if code == 0:
-            problem = self.has_sentence(text, "pt-BR", "path-not-updated", [])
-        if not setups:
-            problem = (problem or "") + " setup missing"
-        elif any(env.get("SOLSTONE_LOCALE") != "pt-BR" for env in setups):
-            problem = (problem or "") + " setup locale"
-        self.check("setup and this script both speak Portuguese", problem or None)
+        for tag in ("pt-BR", "id"):
+            code, text, records, _prefix, _home = self._spy_install(
+                ["--no-path", "--no-start"],
+                {"SOLSTONE_INSTALL_LANG": tag},
+            )
+            setups = [env for argv, env in records if "setup" in argv]
+            problem = None if code == 0 else f"exit {code} {text[-160:]}"
+            if code == 0:
+                problem = self.has_sentence(text, tag, "path-not-updated", [])
+            if not setups:
+                problem = (problem or "") + " setup missing"
+            elif any(env.get("SOLSTONE_LOCALE") != tag for env in setups):
+                problem = (problem or "") + " setup locale"
+            self.check(f"setup and this script both speak {tag}", problem or None)
 
     def language_selection(self):
         prefix = self.fresh("tag")

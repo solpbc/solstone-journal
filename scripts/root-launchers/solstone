@@ -59,6 +59,7 @@ write_launcher_error() {
         [eE][sS]-419) language='es-419' ;;
         [fF][rR]) language='fr' ;;
         [hH][iI]) language='hi' ;;
+        [iI][dD]) language='id' ;;
         [iI][tT]) language='it' ;;
         [mM][yY]) language='my' ;;
         [pP][tT]-[bB][rR]) language='pt-BR' ;;
@@ -108,6 +109,14 @@ write_launcher_error() {
         'hi:unix:missing') printf '%s\n' 'solstone: साथ वाला नेटिव solstone-core-sol नहीं मिला: '"$3"'। solstone और solstone-core-sol फिर इंस्टॉल करें।' >&2 ;;
         'hi:mac:executable') printf '%s\n' 'solstone: साथ वाला नेटिव solstone-core-sol चलाया नहीं जा सकता: '"$3"'। जर्नल ऐप फिर इंस्टॉल करें।' >&2 ;;
         'hi:unix:executable') printf '%s\n' 'solstone: साथ वाला नेटिव solstone-core-sol चलाया नहीं जा सकता: '"$3"'। solstone और solstone-core-sol फिर इंस्टॉल करें।' >&2 ;;
+        'id:mac:cycle') printf '%s\n' 'solstone: siklus tautan simbolis peluncur native terdeteksi. Instal ulang aplikasi jurnal.' >&2 ;;
+        'id:unix:cycle') printf '%s\n' 'solstone: siklus tautan simbolis peluncur native terdeteksi. Instal ulang solstone dan solstone-core-sol.' >&2 ;;
+        'id:mac:dangling') printf '%s\n' 'solstone: tautan simbolis peluncur native menggantung: '"$3"'. Instal ulang aplikasi jurnal.' >&2 ;;
+        'id:unix:dangling') printf '%s\n' 'solstone: tautan simbolis peluncur native menggantung: '"$3"'. Instal ulang solstone dan solstone-core-sol.' >&2 ;;
+        'id:mac:missing') printf '%s\n' 'solstone: program sejajar solstone-core-sol native tidak ada: '"$3"'. Instal ulang aplikasi jurnal.' >&2 ;;
+        'id:unix:missing') printf '%s\n' 'solstone: program sejajar solstone-core-sol native tidak ada: '"$3"'. Instal ulang solstone dan solstone-core-sol.' >&2 ;;
+        'id:mac:executable') printf '%s\n' 'solstone: program sejajar solstone-core-sol native tidak dapat dijalankan: '"$3"'. Instal ulang aplikasi jurnal.' >&2 ;;
+        'id:unix:executable') printf '%s\n' 'solstone: program sejajar solstone-core-sol native tidak dapat dijalankan: '"$3"'. Instal ulang solstone dan solstone-core-sol.' >&2 ;;
         'it:mac:cycle') printf '%s\n' 'solstone: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla l'\''app del diario.' >&2 ;;
         'it:unix:cycle') printf '%s\n' 'solstone: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla solstone e solstone-core-sol.' >&2 ;;
         'it:mac:dangling') printf '%s\n' 'solstone: il collegamento simbolico di avvio punta a una destinazione inesistente: '"$3"'. Reinstalla l'\''app del diario.' >&2 ;;

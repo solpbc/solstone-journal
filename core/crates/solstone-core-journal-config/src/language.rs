@@ -216,6 +216,7 @@ pub fn language_display_name(tag: &str) -> Option<&'static str> {
         "zh-Hans" => Some("Simplified Chinese"),
         "fr" => Some("French"),
         "pt-BR" => Some("Brazilian Portuguese"),
+        "id" => Some("Indonesian"),
         _ => None,
     }
 }
@@ -242,6 +243,13 @@ mod tests {
             .as_object()
             .unwrap()
             .clone()
+    }
+
+    #[test]
+    fn every_packaged_language_has_a_name_for_the_model() {
+        for tag in packaged_locales().iter().filter(|tag| **tag != ENGLISH) {
+            assert!(language_display_name(tag).is_some(), "{tag}");
+        }
     }
 
     #[test]
