@@ -8093,6 +8093,44 @@ for (const kept of [false, true]) {
   });
 }
 
+// The view's only unfinished work, on an item it was opened again on and then went on from.
+async function firstReopened({ fails = false } = {}) {
+  const page = await keeperPage('agents');
+  const { support } = page.kept;
+  editor(support);
+  page.item = () => page.location.pathname + page.location.search + page.location.hash;
+  page.where = () => `${entriesOf(page)} on ${page.history.index()}, asked ${page.asked.length}`;
+  await page.menu('support');
+  support.ctx.history.push('/app/support/#one');
+  support.write('words');
+  ownLink(page, '/app/sources/?item=7');
+  await page.clock.advance(300);
+  support.fails = fails;
+  await page.back();
+  await page.clock.advance(1500);
+  if (!fails) {
+    assert.deepStrictEqual([page.item(), support.text()], ['/app/support/#one', 'words'], page.where());
+    support.write('newer words');
+  }
+  await page.back();
+  await page.clock.advance(1500);
+  assert.deepStrictEqual([page.item(), page.asked.length], ['/app/support/', 0], page.where());
+  support.fails = false;
+  return page;
+}
+
+for (const fails of [false, true]) {
+  historyCase(`places: the way back has the only unfinished work, also after a jump over its item${fails ? ' that failed to open' : ''}`, async () => {
+    const page = await firstReopened({ fails });
+    page.history.go(2);
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view('sources'), last(page.returns)?.view, page.asked.length], [true, 'support', 0], page.where());
+    last(page.returns).onReturn();
+    await page.clock.advance(1500);
+    assert.deepStrictEqual([page.view('support'), page.kept.support.text(), page.asked.length], [true, fails ? 'words' : 'newer words', 0], page.where());
+  });
+}
+
 // A plain link in the page itself, not the menu's.
 function ownLink(page, href, { stays = false } = {}) {
   const link = page.document.createElement('a');
