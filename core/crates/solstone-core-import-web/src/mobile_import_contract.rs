@@ -330,7 +330,7 @@ fn base_schema_defs() -> Value {
             }
         },
         "save_request": {
-            "description": "Multipart parts, each a string except file. One of file (with a filename) or text carries the item; a file wins when both are sent. Fields other than these are ignored.",
+            "description": "Multipart parts, each a string except file. One of file (with a filename) or text carries the item; a file wins when both are sent. The journal's own dashboard also sends for_journal, which names the journal the item is for; a journal that isn't the one named refuses the request. Other clients don't need to send it. A device_noun from the list in upload_create_request is recorded with a file. A part that isn't named here or in properties is not used, but it counts toward the limits below.",
             "type": "object",
             "required": ["client_item_id"],
             "x-solstone-multipart-limits": {
