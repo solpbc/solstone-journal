@@ -8089,7 +8089,7 @@ for (const kept of [false, true]) {
     assert.strictEqual(!!page.window.solPlaces.risk({ intent: 'menu' }), kept, page.where());
     last(page.returns).onReturn();
     await page.clock.advance(1500);
-    assert.deepStrictEqual([page.view('support'), support.text(), page.asked.length], [true, kept ? 'newer' : null, 0], page.where());
+    assert.deepStrictEqual([page.item(), support.text(), page.asked.length], [kept ? '/app/support/#two' : '/app/support/', kept ? 'newer' : null, 0], page.where());
   });
 }
 
@@ -8127,7 +8127,8 @@ for (const fails of [false, true]) {
     assert.deepStrictEqual([page.view('sources'), last(page.returns)?.view, page.asked.length], [true, 'support', 0], page.where());
     last(page.returns).onReturn();
     await page.clock.advance(1500);
-    assert.deepStrictEqual([page.view('support'), page.kept.support.text(), page.asked.length], [true, fails ? 'words' : 'newer words', 0], page.where());
+    // The view had gone on to the list, and that is where the way back leads, with the words.
+    assert.deepStrictEqual([page.item(), page.kept.support.text(), page.asked.length], ['/app/support/', fails ? 'words' : 'newer words', 0], page.where());
   });
 }
 
@@ -8135,7 +8136,7 @@ historyCase('menu: a view that failed to open is opened again with its unfinishe
   const page = await firstReopened({ fails: true });
   await page.menu('support');
   await page.clock.advance(1500);
-  assert.deepStrictEqual([page.view('support'), page.kept.support.text(), page.asked.length], [true, 'words', 0], page.where());
+  assert.deepStrictEqual([page.item(), page.kept.support.text(), page.asked.length], ['/app/support/#one', 'words', 0], page.where());
 });
 
 historyCase('places: a second unfinished work let go by opening the same address again is gone from the way back', async () => {
