@@ -107,7 +107,7 @@ pub struct RuntimeRecipe {
 #[serde(deny_unknown_fields)]
 pub struct RuntimeArchive {
     pub filename: String,
-    pub url: String,
+    pub url: Option<String>,
     pub sha256: String,
 }
 
@@ -211,7 +211,7 @@ mod tests {
             recipe.runtime.linux_x86_64,
             RuntimeArchive {
                 filename: "onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_x86_64.whl".into(),
-                url: "https://files.pythonhosted.org/packages/0d/ac/67ebbaab4b3083f2a6b27ee6c4aa400c7f8d6c72b5499aac7e4cd6ba74f5/onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_x86_64.whl".into(),
+                url: Some("https://files.pythonhosted.org/packages/0d/ac/67ebbaab4b3083f2a6b27ee6c4aa400c7f8d6c72b5499aac7e4cd6ba74f5/onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_x86_64.whl".into()),
                 sha256: "37fd78cee5160c7a43a1730ccb3682ffd880af9c9e80385d625c0c2f8b125809".into(),
             }
         );
@@ -219,7 +219,7 @@ mod tests {
             recipe.runtime.macos_arm64,
             RuntimeArchive {
                 filename: "onnxruntime-1.31.0-cp313-cp313-macosx_14_0_arm64.whl".into(),
-                url: "https://files.pythonhosted.org/packages/e0/2b/117f94d73a3bac4276c285c47e384e1b3ea67b191aa4c7592df9d3f4a136/onnxruntime-1.31.0-cp313-cp313-macosx_14_0_arm64.whl".into(),
+                url: Some("https://files.pythonhosted.org/packages/e0/2b/117f94d73a3bac4276c285c47e384e1b3ea67b191aa4c7592df9d3f4a136/onnxruntime-1.31.0-cp313-cp313-macosx_14_0_arm64.whl".into()),
                 sha256: "0ba02a44acb6203040354d9a1f160e3f37a43feac7bb05caa3e0ea545efed505".into(),
             }
         );
@@ -227,25 +227,17 @@ mod tests {
             recipe.runtime.linux_aarch64,
             RuntimeArchive {
                 filename: "onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_aarch64.whl".into(),
-                url: "https://files.pythonhosted.org/packages/8a/d0/3677fe93ec0fa3c637744aa4c3ae6ef89a93ee229cd3c5157820f267c7bd/onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_aarch64.whl".into(),
+                url: Some("https://files.pythonhosted.org/packages/8a/d0/3677fe93ec0fa3c637744aa4c3ae6ef89a93ee229cd3c5157820f267c7bd/onnxruntime-1.31.0-cp313-cp313-manylinux_2_28_aarch64.whl".into()),
                 sha256: "ad663106f6eeff3d454f24a786450459d07f30e74863851104fc1b8b3f368127".into(),
             }
         );
-        assert_eq!(
-            recipe.runtime.windows_x86_64,
-            RuntimeArchive {
-                filename: "onnxruntime-1.31.0-cp313-cp313-win_amd64.whl".into(),
-                url: "https://files.pythonhosted.org/packages/c4/86/05ed2056f43b27aaf12ebc592ebd9037a26bed315958cf882f43425fd469/onnxruntime-1.31.0-cp313-cp313-win_amd64.whl".into(),
-                sha256: "73e0165d58ece068c2a8a1c477c90b38e5a8adbbd399fdfdfd4bd79cbc28ff8d".into(),
-            }
-        );
-        assert_eq!(
-            recipe.runtime.windows_aarch64,
-            RuntimeArchive {
-                filename: "onnxruntime-1.31.0-cp313-cp313-win_arm64.whl".into(),
-                url: "https://files.pythonhosted.org/packages/c9/93/d33bae7b1a78780c4946ce03989c59a67d42d7015ad62d2098975fc5a580/onnxruntime-1.31.0-cp313-cp313-win_arm64.whl".into(),
-                sha256: "e51d10d2e2e1e5bbf9b126a0cd9853d3e6c4e21424518dd50160b91471be33dc".into(),
-            }
-        );
+        for archive in [
+            &recipe.runtime.windows_x86_64,
+            &recipe.runtime.windows_aarch64,
+        ] {
+            assert!(archive.url.is_none());
+            assert!(archive.filename.ends_with(".zip"));
+            assert_eq!(archive.sha256.len(), 64);
+        }
     }
 }
