@@ -1175,6 +1175,8 @@ test('the week distinguishes a photo one day ahead from the same clock time in t
     responses: { '/app/map/api/week/20261001': week } });
   const text = elements['map-view-root'].querySelector('li').textContent;
   assert.ok(text.includes('UTC+13'), text);
+  const bar = elements['map-view-root'].querySelector('.map-strip span');
+  assert.ok(bar.getAttribute('style').includes('left:6.25%'), 'the photo is 90 minutes into the journal day');
 });
 
 test('names are escaped, never markup', async () => {

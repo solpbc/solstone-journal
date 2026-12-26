@@ -2638,6 +2638,11 @@ button.map-month-row:hover { background: var(--cream); }
         const end = item.kind === "stay" ? item.last : item.departure;
         const minute = (time, fallback) => {
           if (!time) return fallback;
+          // The strip spans one journal day. Only the label uses the device's clock.
+          if (time.utc && window.JournalClock?.zone?.()) {
+            const p = window.JournalClock.parts(time.utc);
+            time = { day: `${p.year}${p.month}${p.day}`, clock: `${p.hour}:${p.minute}` };
+          }
           if (time.day < day.day) return 0;
           if (time.day > day.day) return 1440;
           const [h, m] = String(time.clock).split(":").map(Number);
