@@ -47,7 +47,7 @@ use solstone_core_retention::summary::{
     import_segments_without_originals, is_granola_only_jsonl, is_non_media_import_stream,
     manifest_expected_raw_names, sidecar_declared_raw_name,
 };
-use solstone_core_segment::{DEFAULT_STREAM, list_segments};
+use solstone_core_segment::{DEFAULT_STREAM, Segment, list_segments};
 
 use crate::index_health::{IndexHealthState, evaluate_index_health};
 
@@ -544,7 +544,6 @@ pub fn run_integrity_scan(
     };
 
     let mut findings: Vec<IntegrityFinding> = Vec::new();
-    let mut older_missing: Vec<OlderMissingOriginal> = Vec::new();
 
     // 1. Load-bearing core records.
     check_core_records(journal, &mut findings);
@@ -605,8 +604,6 @@ pub fn run_integrity_scan(
     let days_total = all_days.len();
     let mut days_unreadable = usize::from(chronicle_unreadable);
     let mut days_checked = 0usize;
-    let mut segments_checked = 0usize;
-    let mut stopped_on_budget = false;
 
     let (target_days, next_cursor_if_finished, covers_all_days) = select_days_for_pass(
         &all_days,
@@ -622,68 +619,59 @@ pub fn run_integrity_scan(
     let trashed_segments = segments_with_originals_in_trash(journal);
 
     let mut rolling_cursor_day = next_cursor_if_finished;
-    let mut checked_day_set = BTreeSet::new();
+    let mut settled_days = BTreeSet::new();
+    let mut found = Found {
+        findings,
+        ..Found::default()
+    };
+    let inspector = SegmentInspector {
+        journal,
+        originals: &originals,
+        import_no_orig: &import_no_orig,
+        trashed_segments: &trashed_segments,
+        started,
+        budget: options.budget,
+    };
 
     for (idx, day) in target_days.iter().enumerate() {
-        if idx > 0 && started.elapsed() >= options.budget {
-            stopped_on_budget = true;
+        if idx > 0 && inspector.out_of_time() {
+            found.stopped_on_budget = true;
             rolling_cursor_day = Some(day.clone());
             break;
         }
-        let day_ok = inspect_chronicle_day(
-            journal,
-            &originals,
-            day,
-            started,
-            options.budget,
-            &import_no_orig,
-            &trashed_segments,
-            &mut segments_checked,
-            &mut findings,
-            &mut older_missing,
-            &mut stopped_on_budget,
-        );
+        let day_ok = inspector.day(day, &mut found);
         if !day_ok {
             days_unreadable += 1;
         }
-        if stopped_on_budget {
+        if found.stopped_on_budget {
             rolling_cursor_day = Some(day.clone());
             break;
         }
         days_checked += 1;
-        checked_day_set.insert(day.clone());
-    }
-
-    // Preserve older_missing_originals & per-day findings for days we didn't
-    // re-scan during a partial continue pass (while replacing any days we DID
-    // inspect in this pass).
-    if options.scope == IntegrityScopeKind::Continue
-        && let Some(prior_receipt) = &prior
-    {
-        for prior_older in &prior_receipt.older_missing_originals {
-            if !checked_day_set.contains(&prior_older.day)
-                && !older_missing
-                    .iter()
-                    .any(|current| current.path == prior_older.path)
-            {
-                older_missing.push(prior_older.clone());
-            }
-        }
-        for prior_finding in &prior_receipt.findings {
-            let is_day_scoped = matches!(
-                prior_finding.kind.as_str(),
-                "damaged_transcript_jsonl" | "missing_original" | "quarantined_ingest"
-            );
-            if is_day_scoped
-                && let Some(day) = prior_finding.day.as_deref()
-                && !checked_day_set.contains(day)
-                && !findings.contains(prior_finding)
-            {
-                findings.push(prior_finding.clone());
-            }
+        if day_ok {
+            settled_days.insert(day.as_str());
         }
     }
 
+    // 8. What an earlier pass found on any other day, as it is now. Only a day
+    // read in full above speaks for itself.
+    if let Some(prior_receipt) = &prior {
+        // With no day to be found at all, the chronicle is more likely out of
+        // reach than emptied, so no segment is known to be gone.
+        inspector.with_new_time().look_again(
+            prior_receipt,
+            &settled_days,
+            !all_days.is_empty(),
+            &mut found,
+        );
+    }
+
+    let Found {
+        mut findings,
+        mut older_missing,
+        segments_checked,
+        stopped_on_budget,
+    } = found;
     older_missing.sort_by(|a, b| a.day.cmp(&b.day).then_with(|| a.path.cmp(&b.path)));
     sort_findings(&mut findings);
 
@@ -1185,71 +1173,101 @@ fn select_days_for_pass(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-fn inspect_chronicle_day(
-    journal: &Path,
-    originals: &Originals<'_>,
-    day: &str,
+/// What reading segments found, and how much was read.
+#[derive(Default)]
+struct Found {
+    findings: Vec<IntegrityFinding>,
+    older_missing: Vec<OlderMissingOriginal>,
+    segments_checked: usize,
+    stopped_on_budget: bool,
+}
+
+/// Reads segments for the walk and for the second look, so the two can't
+/// disagree about what is wrong with one.
+struct SegmentInspector<'a> {
+    journal: &'a Path,
+    originals: &'a Originals<'a>,
+    import_no_orig: &'a BTreeSet<String>,
+    trashed_segments: &'a BTreeSet<String>,
     started: Instant,
     budget: Duration,
-    import_no_orig: &BTreeSet<String>,
-    trashed_segments: &BTreeSet<String>,
-    segments_checked: &mut usize,
-    findings: &mut Vec<IntegrityFinding>,
-    older_missing: &mut Vec<OlderMissingOriginal>,
-    stopped_on_budget: &mut bool,
-) -> bool {
-    let mut day_readable = true;
+}
 
-    // 1. Check quarantined observer/failed/ files on this day.
-    match list_quarantined_ingest_for_day(journal, day) {
-        Ok(items) => {
-            for item in items {
-                let mut finding = IntegrityFinding::base(1, "quarantined_ingest");
-                finding.path = Some(item.rel_path);
-                finding.day = Some(item.day);
-                finding.segment = Some(item.segment);
-                finding.stamp = Some(item.stamp);
-                finding.file = Some(item.file);
-                finding.size_bytes = Some(item.size_bytes);
-                findings.push(finding);
-            }
-        }
-        Err(_) => {
-            day_readable = false;
+impl SegmentInspector<'_> {
+    /// The same, with time of its own from now on for the second look.
+    fn with_new_time(self) -> Self {
+        Self {
+            started: Instant::now(),
+            budget: RECHECK_BUDGET,
+            ..self
         }
     }
 
-    // 2. Walk segments on this day.
-    let segments = match list_segments(journal, day) {
-        Ok(segments) => segments,
-        Err(_) => return false,
-    };
+    fn out_of_time(&self) -> bool {
+        self.started.elapsed() >= self.budget
+    }
 
-    for seg in segments {
-        if started.elapsed() >= budget {
-            *stopped_on_budget = true;
-            return day_readable;
+    /// Whether everything read of this day could be. It was read in full when
+    /// that holds and the budget didn't stop it.
+    fn day(&self, day: &str, found: &mut Found) -> bool {
+        let mut day_readable = true;
+
+        // 1. Check quarantined observer/failed/ files on this day.
+        match list_quarantined_ingest_for_day(self.journal, day) {
+            Ok(items) => {
+                for item in items {
+                    let mut finding = IntegrityFinding::base(1, "quarantined_ingest");
+                    finding.path = Some(item.rel_path);
+                    finding.day = Some(item.day);
+                    finding.segment = Some(item.segment);
+                    finding.stamp = Some(item.stamp);
+                    finding.file = Some(item.file);
+                    finding.size_bytes = Some(item.size_bytes);
+                    found.findings.push(finding);
+                }
+            }
+            Err(_) => {
+                day_readable = false;
+            }
         }
+
+        // 2. Walk segments on this day.
+        let segments = match list_segments(self.journal, day) {
+            Ok(segments) => segments,
+            Err(_) => return false,
+        };
+
+        for seg in segments {
+            if self.out_of_time() {
+                found.stopped_on_budget = true;
+                return day_readable;
+            }
+            let Some(seg_rel) = journal_relative_slash(self.journal, seg.path()) else {
+                continue;
+            };
+            day_readable &= self.segment(day, &seg, &seg_rel, found);
+            if found.stopped_on_budget {
+                return day_readable;
+            }
+        }
+
+        day_readable
+    }
+
+    /// As [`Self::day`], for one segment at its journal-relative path.
+    fn segment(&self, day: &str, seg: &Segment, seg_rel: &str, found: &mut Found) -> bool {
         let seg_dir = seg.path();
         let stream = seg
             .record_identity()
             .map(|id| id.stream.to_owned())
             .unwrap_or_else(|_| DEFAULT_STREAM.to_owned());
         let segment_key = seg.name().to_str().unwrap_or(seg.key()).to_owned();
-        let Some(seg_rel) = journal_relative_slash(journal, seg_dir) else {
-            continue;
+        let Ok(entries) = fs::read_dir(seg_dir) else {
+            return false;
         };
 
-        let entries = match fs::read_dir(seg_dir) {
-            Ok(entries) => entries,
-            Err(_) => {
-                day_readable = false;
-                continue;
-            }
-        };
-
-        *segments_checked += 1;
+        found.segments_checked += 1;
+        let mut readable = true;
 
         let mut present_raw: BTreeSet<String> = BTreeSet::new();
         let mut transcript_files: Vec<PathBuf> = Vec::new();
@@ -1259,11 +1277,11 @@ fn inspect_chronicle_day(
 
         for entry in entries {
             let Ok(entry) = entry else {
-                day_readable = false;
+                readable = false;
                 continue;
             };
             let Ok(ft) = entry.file_type() else {
-                day_readable = false;
+                readable = false;
                 continue;
             };
             if !ft.is_file() {
@@ -1282,21 +1300,26 @@ fn inspect_chronicle_day(
                     _ => {
                         let segment = originals::Segment {
                             dir: seg_dir.to_owned(),
-                            rel: seg_rel.clone(),
+                            rel: seg_rel.to_owned(),
                             day: day.to_owned(),
                             stream: stream.clone(),
                             name: segment_key.clone(),
                         };
-                        match originals.check_in(&segment, &file_name, started, budget) {
+                        match self.originals.check_in(
+                            &segment,
+                            &file_name,
+                            self.started,
+                            self.budget,
+                        ) {
                             OriginalCheck::Damaged(finding)
                             | OriginalCheck::NotProven(Some(finding)) => {
-                                if !originals::is_listed(findings, finding.path.as_deref()) {
-                                    findings.push(*finding);
+                                if !originals::is_listed(&found.findings, finding.path.as_deref()) {
+                                    found.findings.push(*finding);
                                 }
                             }
                             OriginalCheck::NotProven(None) | OriginalCheck::Missing => {}
                             // What was listed of it before still stands.
-                            OriginalCheck::Unknown => day_readable = false,
+                            OriginalCheck::Unknown => readable = false,
                         }
                     }
                 }
@@ -1329,11 +1352,11 @@ fn inspect_chronicle_day(
 
         // Inspect owner transcript JSONLs with the byte-safe JSONL inspector.
         for jsonl_path in &transcript_files {
-            if started.elapsed() >= budget {
-                *stopped_on_budget = true;
-                return day_readable;
+            if self.out_of_time() {
+                found.stopped_on_budget = true;
+                return readable;
             }
-            match inspect_jsonl(journal, jsonl_path) {
+            match inspect_jsonl(self.journal, jsonl_path) {
                 Ok(inspection) if inspection.is_damaged() => {
                     let truncated_tail = inspection.truncated_tail();
                     let interior_damaged = inspection.interior_damaged();
@@ -1346,11 +1369,11 @@ fn inspect_chronicle_day(
                     finding.damaged_lines = Some(inspection.damaged.len());
                     finding.truncated_tail = Some(truncated_tail);
                     finding.interior_damaged = Some(interior_damaged);
-                    findings.push(finding);
+                    found.findings.push(finding);
                 }
                 Ok(_) => {}
                 Err(_) => {
-                    day_readable = false;
+                    readable = false;
                 }
             }
         }
@@ -1358,9 +1381,9 @@ fn inspect_chronicle_day(
         // Original custody check: skip non-media imports, keep_original_at_import=false,
         // Granola-only notes, and segments currently held in trash.
         let non_media_import =
-            is_non_media_import_stream(&stream) || import_no_orig.contains(&seg_rel);
-        if non_media_import || trashed_segments.contains(&seg_rel) {
-            continue;
+            is_non_media_import_stream(&stream) || self.import_no_orig.contains(seg_rel);
+        if non_media_import || self.trashed_segments.contains(seg_rel) {
+            return readable;
         }
 
         let mut expected_raw = manifest_expected_raw_names(seg_dir);
@@ -1402,7 +1425,7 @@ fn inspect_chronicle_day(
             // and neither manifest nor header named the raw filename.
             vec![]
         } else {
-            continue;
+            return readable;
         };
 
         let is_unrecorded_missing = !missing_files.is_empty()
@@ -1415,8 +1438,8 @@ fn inspect_chronicle_day(
 
         if is_unrecorded_missing {
             if day < OLDER_MISSING_CUTOFF_DAY {
-                older_missing.push(OlderMissingOriginal {
-                    path: seg_rel,
+                found.older_missing.push(OlderMissingOriginal {
+                    path: seg_rel.to_owned(),
                     day: day.to_owned(),
                     stream,
                     segment: segment_key,
@@ -1424,19 +1447,136 @@ fn inspect_chronicle_day(
                 });
             } else {
                 let mut finding = IntegrityFinding::base(1, "missing_original");
-                finding.path = Some(seg_rel);
+                finding.path = Some(seg_rel.to_owned());
                 finding.day = Some(day.to_owned());
                 finding.stream = Some(stream);
                 finding.segment = Some(segment_key);
                 if !missing_files.is_empty() {
                     finding.files = Some(missing_files);
                 }
-                findings.push(finding);
+                found.findings.push(finding);
+            }
+        }
+
+        readable
+    }
+
+    /// Keep what an earlier pass found on the days this one didn't read in
+    /// full, as it is now. A segment that is gone, or that can be read in full,
+    /// settles what was listed of it. What can't be looked at stays as it was,
+    /// which is all of it when the chronicle isn't `in_reach`.
+    fn look_again(
+        &self,
+        prior: &IntegrityReceipt,
+        settled_days: &BTreeSet<&str>,
+        in_reach: bool,
+        found: &mut Found,
+    ) {
+        let is_day_evidence = |finding: &&IntegrityFinding| {
+            matches!(
+                finding.kind.as_str(),
+                "damaged_transcript_jsonl" | "missing_original" | "quarantined_ingest"
+            ) && finding
+                .day
+                .as_deref()
+                .is_some_and(|day| !settled_days.contains(day))
+        };
+        let owed_findings: Vec<_> = prior.findings.iter().filter(is_day_evidence).collect();
+        let owed_older: Vec<_> = prior
+            .older_missing_originals
+            .iter()
+            .filter(|older| !settled_days.contains(older.day.as_str()))
+            .collect();
+
+        // Urgent ones first, in case time runs out.
+        let segments = owed_findings
+            .iter()
+            .filter_map(|finding| Some((finding.day.as_deref()?, segment_of(finding)?)))
+            .chain(
+                owed_older
+                    .iter()
+                    .map(|older| (older.day.as_str(), older.path.as_str())),
+            );
+        let mut looked_at = BTreeSet::new();
+        let mut settled = BTreeSet::new();
+        let mut days = BTreeMap::new();
+        let mut now = Found::default();
+        for (day, seg_rel) in segments {
+            if !looked_at.insert(seg_rel) {
+                continue;
+            }
+            if !in_reach || self.out_of_time() {
+                break;
+            }
+            let listed = days.entry(day).or_insert_with(|| {
+                let segments = list_segments(self.journal, day).ok()?;
+                Some(
+                    segments
+                        .into_iter()
+                        .filter_map(|seg| {
+                            Some((journal_relative_slash(self.journal, seg.path())?, seg))
+                        })
+                        .collect::<BTreeMap<_, _>>(),
+                )
+            });
+            let whole = match listed.as_ref().map(|segments| segments.get(seg_rel)) {
+                Some(Some(seg)) => {
+                    self.segment(day, seg, seg_rel, &mut now) && !now.stopped_on_budget
+                }
+                // It was moved, trashed or deleted.
+                Some(None) => true,
+                None => false,
+            };
+            if whole {
+                settled.insert(seg_rel);
+            }
+        }
+
+        // One entry for one problem: this pass, then the second look, then what
+        // neither could settle.
+        let mut listed: BTreeSet<_> = found
+            .findings
+            .iter()
+            .map(|finding| (finding.kind.clone(), finding.path.clone()))
+            .collect();
+        let kept = owed_findings
+            .into_iter()
+            .filter(|finding| !segment_of(finding).is_some_and(|seg_rel| settled.contains(seg_rel)))
+            .cloned();
+        for finding in now.findings.into_iter().chain(kept) {
+            let is_new = listed.insert((finding.kind.clone(), finding.path.clone()));
+            if is_new
+                && !(originals::is_original_finding(&finding)
+                    && originals::is_listed(&found.findings, finding.path.as_deref()))
+            {
+                found.findings.push(finding);
+            }
+        }
+        let mut listed: BTreeSet<_> = found
+            .older_missing
+            .iter()
+            .map(|older| older.path.clone())
+            .collect();
+        let kept = owed_older
+            .into_iter()
+            .filter(|older| !settled.contains(older.path.as_str()))
+            .cloned();
+        for older in now.older_missing.into_iter().chain(kept) {
+            if listed.insert(older.path.clone()) {
+                found.older_missing.push(older);
             }
         }
     }
+}
 
-    day_readable
+/// The segment folder a transcript or a missing original was found in.
+fn segment_of(finding: &IntegrityFinding) -> Option<&str> {
+    let path = finding.path.as_deref()?;
+    match finding.kind.as_str() {
+        "damaged_transcript_jsonl" => Some(path.rsplit_once('/')?.0),
+        "missing_original" => Some(path),
+        _ => None,
+    }
 }
 
 #[derive(Default)]
@@ -1825,6 +1965,9 @@ fn sort_findings(findings: &mut [IntegrityFinding]) {
             .then_with(|| a.file.cmp(&b.file))
     });
 }
+
+#[cfg(test)]
+mod day_evidence_tests;
 
 #[cfg(test)]
 mod tests {

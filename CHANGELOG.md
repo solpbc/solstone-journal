@@ -80,6 +80,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on an iphone, editing an activity or an experience no longer zooms the page in. before, part of the form and the save button could end up off the screen.
 - on the search view on an iphone, the two dates no longer run into each other.
 - on an iphone, VoiceOver now usually tells you when a view is slow to open or can't be opened. before, it stayed silent.
+- on the status view, a damaged transcript, a missing original file or an incoming file set aside now stays listed until it's dealt with. before, if your journal had more than 90 days in it, a problem from an older day could leave the list after the next check with nothing fixed, and the view could say your journal's records look intact.
 
 ## [2.0.122] - 2026-12-26
 

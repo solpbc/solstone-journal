@@ -1333,6 +1333,7 @@ mod tests {
     use axum::http::Request;
     use sha2::{Digest, Sha256};
     use solstone_core_retention::original_trash;
+    use solstone_core_system_health::integrity::{IntegrityState, read_integrity_summary};
     use tower::ServiceExt;
 
     async fn post_json(app: Router, uri: &str, payload: Value) -> (StatusCode, Value) {
@@ -1819,6 +1820,69 @@ mod tests {
             assert!(!root.path().join(moved).exists(), "{route}");
         }
         assert_eq!(solstone_core_trash::list(root.path()).unwrap().len(), 3);
+    }
+
+    #[tokio::test]
+    async fn a_damaged_transcript_outlives_the_repair_of_another() {
+        let root = crate::test_support::root();
+        // More days than a check reads by default, which starts at the newest.
+        for month in 1..=4 {
+            for day in 1..=23 {
+                let day = format!("chronicle/2026{month:02}{day:02}/100000_60");
+                fs::create_dir_all(root.path().join(day)).unwrap();
+            }
+        }
+        let [oldest, newest] = ["20260101", "20260423"]
+            .map(|day| format!("chronicle/{day}/100000_60/mic_audio.jsonl"));
+        for rel in [&oldest, &newest] {
+            fs::write(root.path().join(rel), "{broken\n").unwrap();
+        }
+        let damaged = |receipt: &Value| {
+            let findings = receipt["findings"].as_array().unwrap();
+            let mut paths: Vec<_> = findings
+                .iter()
+                .filter(|finding| finding["kind"] == "damaged_transcript_jsonl")
+                .map(|finding| finding["path"].as_str().unwrap().to_owned())
+                .collect();
+            paths.sort();
+            paths
+        };
+        let repair = async |rel: &str| {
+            let (status, answer) = post_json(
+                crate::routes(root.path().to_path_buf()),
+                "/app/health/api/integrity/set-aside-lines",
+                json!({ "path": rel }),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{answer}");
+            answer["integrity"].clone()
+        };
+        let summary = || {
+            let summary = read_integrity_summary(root.path());
+            // A nearly full disk on this machine is counted as well.
+            (!summary.disk_low).then_some((summary.state, summary.urgent_count))
+        };
+        let (status, checked) = post_json(
+            crate::routes(root.path().to_path_buf()),
+            "/app/health/api/integrity/check",
+            json!({"mode": "full"}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            damaged(&checked["integrity"]),
+            [oldest.clone(), newest.clone()]
+        );
+
+        let answer = repair(&newest).await;
+        assert_eq!(answer["days_checked"], 90);
+        assert_eq!(damaged(&answer), [oldest.as_str()]);
+        assert_eq!(damaged(&saved_receipt(root.path())), [oldest.as_str()]);
+        assert!(summary().is_none_or(|now| now == (IntegrityState::NeedsAttention, 1)));
+
+        assert!(damaged(&repair(&oldest).await).is_empty());
+        assert!(damaged(&saved_receipt(root.path())).is_empty());
+        assert!(summary().is_none_or(|now| now == (IntegrityState::Ok, 0)));
     }
 
     #[tokio::test]
