@@ -1621,12 +1621,12 @@
     if (!root) throw new Error('export has no root');
 
     const ui = {
-      mode: 'full',
+      mode: ctx.place?.mode === 'without_processed_media' ? 'without_processed_media' : 'full',
       estimate: null,
       state: null,
       nativeState: null,
       deviceSpace: null,
-      openFolds: {},
+      openFolds: { ...ctx.place?.folds },
       startingJob: false,
       cancellingPrep: false,
       refreshingCopy: false,
@@ -1643,6 +1643,10 @@
       estimateUnread: false,
       stateUnread: false,
     };
+
+    // The copy that was chosen and what was open. How far a copy is comes from the
+    // journal each time, and a question about discarding one ends with the page.
+    ctx.keep({ save: () => ({ state: { mode: ui.mode, folds: ui.openFolds } }) });
 
     let reported = false;
     let loaded = false;
@@ -2288,6 +2292,9 @@
         ? active.getAttribute('data-export-focus')
         : null;
       const readiness = render(doc, root, ui, actions);
+      for (const node of root.querySelectorAll('[data-export-focus]')) {
+        node.setAttribute('data-place-part', node.getAttribute('data-export-focus'));
+      }
       if (focusKey) {
         const again = Array.from(root.querySelectorAll('[data-export-focus]'))
           .find((node) => node.getAttribute('data-export-focus') === focusKey);

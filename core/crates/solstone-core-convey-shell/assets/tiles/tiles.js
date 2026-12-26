@@ -326,13 +326,13 @@
       suggested: [],
       offers: [],
       installed: [],
-      expandedId: null,
+      expandedId: ctx.place?.expanded || null,
       highlightId: null,
       checkingId: null,
       busyKeys: new Set(),
       receipt: null,
       copiedPrompt: -1,
-      modal: null, // null | { kind: 'placeholder', tileId, variant } | { kind: 'add', tab, pin, address, file, busy, error, about, duplicateId } | { kind: 'remove', tileId, busy }
+      modal: ctx.place?.add ? newAdd(ctx.place.add) : null, // null | { kind: 'placeholder', tileId, variant } | { kind: 'add', tab, pin, address, file, busy, error, about, duplicateId } | { kind: 'remove', tileId, busy }
       pendingUpdateFileTileId: null,
       drawn: false, // the library has been read at least once
       doubts: new Map(), // by subject, the changes nothing has settled yet: { shown, receipt, name, text, key }
@@ -345,6 +345,23 @@
     updateFileInput.setAttribute('hidden', '');
     updateFileInput.setAttribute('data-tiles-update-input', '');
     modalRoot.appendChild(updateFileInput);
+
+    // The open row, and how a tile was being added. A file can't be kept, so the owner
+    // is asked before a chosen one goes. What is being sent goes on without the page.
+    // An address nobody could confirm was sent, so it isn't kept either, and a
+    // question about removing a tile ends with the page.
+    const adding = () => (state.modal?.kind === 'add' && !state.modal.busy ? state.modal : null);
+    ctx.keep({
+      save() {
+        let m = adding();
+        if (m?.tab === 'address' && state.doubts.has(`add:${addIntent(m)}`)) m = null;
+        return {
+          state: { expanded: state.expandedId, add: m && { tab: m.tab, pin: m.pin, address: m.address } },
+          unfinished: Boolean(m?.address.trim()),
+        };
+      },
+      blocks: () => Boolean(adding()?.file),
+    });
 
     function alive() {
       return !ctx.disposed && !(ctx.signal && ctx.signal.aborted);
@@ -936,19 +953,23 @@
       });
     }
 
-    function openAddModal(tab) {
-      if (state.readOnly) return;
-      state.modal = {
+    function newAdd({ tab, pin = false, address = '' }) {
+      return {
         kind: 'add',
         tab: tab === 'address' ? 'address' : 'file',
-        pin: false,
-        address: '',
+        pin,
+        address,
         file: null,
         busy: false,
         error: '',
         errorCode: '',
         duplicateId: null,
       };
+    }
+
+    function openAddModal(tab) {
+      if (state.readOnly) return;
+      state.modal = newAdd({ tab });
       renderModal();
     }
 
@@ -982,6 +1003,7 @@
       btn.setAttribute('type', 'button');
       if (opts.dataAttr) {
         Object.keys(opts.dataAttr).forEach((k) => btn.setAttribute(k, opts.dataAttr[k]));
+        if (opts.dataAttr['data-action']) btn.setAttribute('data-place-part', opts.dataAttr['data-action']);
       }
       if (opts.key) btn.setAttribute('data-i18n-key', opts.key);
       if (opts.ariaLabel) btn.setAttribute('aria-label', opts.ariaLabel);
@@ -1030,6 +1052,7 @@
         const pkg = isOffer ? tile : tile.active;
         const item = el(doc, 'article', 'tiles-suggested-item');
         item.setAttribute(idAttr, id);
+        item.setAttribute('data-place', id);
         item.setAttribute('data-tile-state', isOffer ? 'offer' : 'suggested');
 
         const left = el(doc, 'div', 'tiles-row-left');
@@ -1112,6 +1135,7 @@
         const highlighted = state.highlightId === tile.tile_id;
         const row = el(doc, 'article', 'tiles-row' + (highlighted ? ' is-highlight' : ''));
         row.setAttribute('data-tile-id', tile.tile_id);
+        row.setAttribute('data-place', tile.tile_id);
         row.setAttribute('data-tile-state', 'installed');
         row.setAttribute('data-pinned', String(pinned));
 

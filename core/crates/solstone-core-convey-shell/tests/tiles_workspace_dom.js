@@ -1224,6 +1224,94 @@ async function tilePage() {
   return { env, journal, band, said: () => band()?.textContent || env.modalRoot.textContent };
 }
 
+// The view as it is opened again where the owner left it, with what `save()` said.
+async function returned(journal, state) {
+  const env = makeEnv({ fetchImpl: journal.fetch });
+  env.win.solPlaces = { arriving: () => state && JSON.parse(JSON.stringify(state)), drew() {} };
+  await env.mount();
+  return env;
+}
+const kept = (env) => env.win.SolViews.current().ctx.kept;
+
+test('a return opens the row that was open and the address that was typed, and sends nothing', async () => {
+  const { env, journal } = await tilePage();
+  const id = sampleInstalledFile().tile_id;
+  assert.ok(!kept(env).save().unfinished && !kept(env).blocks());
+  env.root.querySelector(`[data-action="details"][data-tile-id="${id}"]`).click();
+  env.root.querySelector('[data-action="open-add"]').click();
+  assert.ok(!kept(env).save().unfinished, 'an empty dialog is nothing to miss');
+  env.modalRoot.querySelector('[data-add-tab="address"]').click();
+  const input = env.modalRoot.querySelector('#tiles-at-input');
+  input.value = 'at://alice.example/ing';
+  input.fire('input');
+  const pin = env.modalRoot.querySelector('#tiles-add-pin');
+  pin.checked = true;
+  pin.fire('change');
+  const { state, unfinished } = kept(env).save();
+  assert.ok(unfinished && !kept(env).blocks(), 'it is kept, so nobody has to be asked');
+  env.leave();
+
+  const again = await returned(journal, state);
+  assert.strictEqual(again.root.querySelector(`[data-action="details"][data-tile-id="${id}"]`).getAttribute('aria-expanded'), 'true');
+  assert.strictEqual(again.modalRoot.querySelector('#tiles-at-input').value, 'at://alice.example/ing');
+  assert.strictEqual(again.modalRoot.querySelector('#tiles-add-pin').checked, true);
+  assert.deepStrictEqual(journal.sent, []);
+  again.modalRoot.querySelector('[data-action="cancel-add"]').click();
+  assert.strictEqual(again.modalRoot.querySelector('[data-modal-kind]'), null);
+  assert.ok(!kept(again).save().unfinished);
+  // A link names the view and no place.
+  again.leave();
+  const linked = await returned(journal, null);
+  assert.strictEqual(linked.root.querySelector('[data-action="details"][aria-expanded="true"]'), null);
+  assert.strictEqual(linked.modalRoot.querySelector('[data-modal-kind]'), null);
+});
+
+test('leaving asks about a chosen file, which is never kept, until it is sent', async () => {
+  const { env, journal } = await tilePage();
+  env.root.querySelector('[data-action="open-add"]').click();
+  const input = env.modalRoot.querySelector('#tiles-file-input');
+  input.files = [{ name: 'mine.tile', size: 10 }];
+  input.fire('change');
+  assert.strictEqual(kept(env).blocks(), true);
+  const { state } = kept(env).save();
+  assert.ok(!JSON.stringify(state).includes('mine.tile'));
+  env.modalRoot.querySelector('[data-action="submit-add"]').click();
+  assert.strictEqual(kept(env).blocks(), false, 'it goes on without the page');
+  assert.strictEqual(kept(env).save().state.add, null);
+  await flush(); await flush();
+  assert.strictEqual(journal.commits.length, 1);
+  env.leave();
+  const again = await returned(journal, state);
+  assert.ok(again.modalRoot.querySelector('#tiles-file-input'), 'the file is chosen again there');
+  assert.strictEqual(kept(again).blocks(), false);
+});
+
+test('a question about removing a tile is never kept, nor a row whose tile has gone', async () => {
+  const { env, journal } = await tilePage();
+  const id = sampleInstalledFile().tile_id;
+  env.root.querySelector(`[data-action="details"][data-tile-id="${id}"]`).click();
+  env.root.querySelector('[data-action="remove"]').click();
+  assert.ok(env.modalRoot.querySelector('[data-modal-kind="remove"]'));
+  const { state, unfinished } = kept(env).save();
+  assert.deepStrictEqual([JSON.parse(JSON.stringify(state)), unfinished, kept(env).blocks()], [{ expanded: id, add: null }, false, false]);
+  env.leave();
+  const again = await returned(journal, state);
+  assert.strictEqual(again.modalRoot.querySelector('[data-modal-kind]'), null);
+  again.leave();
+  journal.installed = journal.installed.filter((tile) => tile.tile_id !== id);
+  const gone = await returned(journal, state);
+  assert.strictEqual(kept(gone).save().state.expanded, null);
+});
+
+test('every tile and every button in it has a name that puts the owner back on it', async () => {
+  const { env, journal } = await tilePage();
+  const rows = env.root.querySelectorAll('[data-place]').map((row) => row.getAttribute('data-place'));
+  assert.strictEqual(rows.length, journal.suggested.length + journal.offers.length + journal.installed.length);
+  assert.strictEqual(new Set(rows).size, rows.length);
+  const buttons = env.root.querySelectorAll('[data-action]');
+  assert.ok(buttons.length && buttons.every((button) => button.getAttribute('data-place-part') === button.getAttribute('data-action')));
+});
+
 test('a lock with the add dialog open: what is typed stays, and the library behind it is read again', async () => {
   const { env, journal } = await tilePage();
   env.root.querySelector('[data-action="open-add"]').click();
@@ -1477,6 +1565,9 @@ test('a second address with no answer, sent from the dialog of a first one that 
   assert.strictEqual(typed(env), other);
   assert(env.modalRoot.querySelector('[data-add-error]')?.textContent.includes(env.win.SolWrites.unsettledText('unconfirmed')));
   assert.strictEqual(band()?.getAttribute('role'), 'status');
+  assert.ok(kept(env).save().state.add === null && !kept(env).save().unfinished, 'what may be added already is not kept as typed');
+  typeAddress(env, `${other}x`);
+  assert.strictEqual(kept(env).save().state.add.address, `${other}x`);
   env.leave();
 });
 

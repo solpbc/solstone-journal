@@ -184,12 +184,15 @@ function createHarness(opts) {
       disposers.push(() => target.removeEventListener(type, fn));
     },
     onDispose(fn) { disposers.push(fn); },
+    place: opts.place ?? null,
+    keep(hooks) { ctx.kept = hooks; },
   };
   registeredView.mount(ctx);
 
   return {
     root,
     sandbox,
+    kept: () => JSON.parse(JSON.stringify(ctx.kept.save())),
     view: registeredView,
     clipboardWrites,
     timers,
@@ -2001,6 +2004,45 @@ async function run(name, fn) {
     await waiting.press('#exportPrimaryDownloadLink');
     assert.ok(asked === 1 && !card(waiting) && waiting.root.querySelector('[data-export-browser-started="1"]'));
     waiting.dispose();
+  });
+
+  await run('a return opens the copy that was chosen and what was open, never a discard', async () => {
+    const j = exportJournal();
+    const h = await open(j);
+    const lighter = 'without_processed_media';
+    const radio = (page, mode) => page.root.querySelector(`[data-export-focus="mode:${mode}"]`);
+    assert.strictEqual(radio(h, 'full').checked, true);
+    radio(h, lighter).fire('change');
+    const fold = h.root.querySelectorAll('[data-export-fold]').find((node) => !node.hasAttribute('open'));
+    const name = fold.getAttribute('data-export-fold');
+    fold.setAttribute('open', '');
+    fold.fire('toggle');
+    const left = h.kept();
+    assert.deepStrictEqual(left, { state: { mode: lighter, folds: { [name]: true } } });
+    h.dispose();
+
+    const again = await open(j, { place: left.state });
+    assert.ok(radio(again, lighter).checked && !radio(again, 'full').checked);
+    assert.ok(again.root.querySelector(`[data-export-fold="${name}"]`).hasAttribute('open'));
+    assert.deepStrictEqual(j.sent, []);
+    const parts = again.root.querySelectorAll('[data-place-part]').map((node) => node.getAttribute('data-place-part'));
+    assert.ok(parts.includes(`mode:${lighter}`) && parts.includes('prepare') && new Set(parts).size === parts.length);
+    again.dispose();
+
+    const ready = exportJournal(readyState('full', 'exp_a'));
+    const asked = await open(ready);
+    const question = (page) => page.root.querySelector('#exportDiscardConfirm');
+    asked.root.querySelector('[data-export-focus="discard-open"]').click();
+    assert.ok(question(asked), 'the question is open');
+    const place = asked.kept().state;
+    asked.dispose();
+    const back = await open(ready, { place });
+    assert.ok(back.root.querySelector('[data-export-focus="discard-open"]') && !question(back));
+    assert.deepStrictEqual(ready.sent, []);
+    back.dispose();
+    const odd = await open(exportJournal(), { place: { mode: 'all' } });
+    assert.strictEqual(radio(odd, 'full').checked, true);
+    odd.dispose();
   });
 
   console.log(`DOM CASES: ${passed} passed`);

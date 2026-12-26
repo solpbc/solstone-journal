@@ -2,10 +2,11 @@
 // Copyright (c) 2026 sol pbc
 
 // Backup on the view contract (static/views.js). The script only registers the
-// view, which always opens at its status: it keeps no place, so a shown key, a
-// typed credential and an open confirmation end with it. What the owner started
-// goes on without it. Its changes are the page's own, and tell of their end
-// wherever the owner is by then.
+// view, which always opens at its status, as far down as the owner was. Nothing
+// it holds is kept: a shown key, a typed credential and an open confirmation end
+// with it, and the owner is asked before something typed goes. What the owner
+// started goes on without it. Its changes are the page's own, and tell of their
+// end wherever the owner is by then.
 (function () {
   const STATUS = '/app/backup/status';
   window.SolViews.register('backup', { needs: (_route, read) => read(STATUS), mount: mountBackup, rereadsOnReconnect: true });
@@ -455,6 +456,8 @@
   let destinationEdits = 0;
   // What the server last saved from the first set-up's form, as it was sent.
   let destinationSaved = null;
+  // What is on its way to the server from that form. The check can take minutes.
+  let destinationSent = null;
   // The storage an owner is being asked about, kept from when it was asked: the
   // form and the saved destination can both change while the question is open.
   let existingBackup = null;
@@ -1025,12 +1028,24 @@
     field.defaultValue = value;
   }
 
+  // The numbers on their way to the journal, by field, as the last press sent them.
+  const sentNumbers = new Map();
+
   // What is typed now, and a way to say it was saved: unless it has changed
   // since, the next draw shows the saved value. `held` is false once the owner
   // has typed something else, which nothing said of this press is about.
   function typedFields(fields) {
     const typed = Array.from(fields).filter(Boolean).map((field) => [field, field.value]);
     return {
+      async sending(send) {
+        const sent = typed.map(([field, value]) => [field, { value }]);
+        for (const [field, number] of sent) sentNumbers.set(field, number);
+        try {
+          return await send();
+        } finally {
+          for (const [field, number] of sent) if (sentNumbers.get(field) === number) sentNumbers.delete(field);
+        }
+      },
       saved() {
         for (const [field, value] of typed) if (field.value === value) drawnFields.delete(field);
       },
@@ -2863,8 +2878,7 @@
     return field && typeof field.value === 'string' ? field.value.trim() : '';
   }
 
-  function destinationBody(form) {
-    const backend = formValue(form, 'backend') || 's3';
+  function destinationBody(form, backend = formValue(form, 'backend') || 's3') {
     const credentials = {};
     if (backend === 's3') {
       credentials.access_key_id = formValue(form, 'access_key_id');
@@ -3045,6 +3059,7 @@
     const body = destinationBody(form);
     const typed = () => markOf(JSON.stringify(destinationBody(form)));
     const mark = typed();
+    destinationSent = mark;
     const keep = () => { destinationSaved = mark; };
     hideExistingGate();
     destinationMessage(editCopy.checking, null);
@@ -3068,6 +3083,7 @@
       else if (status.reason_code === 'existing_backup') destinationMessage(existingCopy.saved, null);
       else destinationMessage(destinationLabels[status.reason_code] || status.message || '', null);
     } finally {
+      destinationSent = null;
       if (save) save.disabled = false;
     }
   }
@@ -3271,6 +3287,7 @@
   async function sendDestinationEdit(body) {
     const form = root.querySelector('[data-destination-form]');
     const typed = markOf(JSON.stringify(destinationBody(form)));
+    destinationSent = typed;
     const { credentials: _secret, ...edit } = body;
     const opened = destinationEdits;
     const isOpen = () => destinationEditing && destinationEdits === opened;
@@ -3315,8 +3332,37 @@
     } catch (err) {
       tell(err);
     } finally {
+      destinationSent = null;
       if (save) save.disabled = false;
     }
+  }
+
+  // Typed here, and neither saved nor on its way: it goes with the page. An open
+  // confirmation isn't: leaving is one way to say no to it.
+  function typedHere() {
+    const shown = shownPanel()?.getAttribute('data-backup-panel');
+    // The key can be looked at again while it is being typed.
+    if (['confirm', 'display'].includes(shown)) {
+      const key = root.querySelector('[data-confirm-input]').value;
+      if (key.trim() && !pressing.has(`confirm ${markOf(key)}`)) return true;
+    }
+    if (shown === 'destination' && typedStorage()) return true;
+    // The numbers stay as typed behind the storage form and a new key. They are
+    // on the page before the journal says that backup is on.
+    return (shown === 'management' || managedMode())
+      && [...root.querySelectorAll('[data-retention-field]'), ...limitFields()].some((field) => (
+        drawnFields.has(field) && ![drawnFields.get(field), sentNumbers.get(field)?.value].includes(field.value)));
+  }
+
+  // For either kind of storage, as the menu hides what was typed for the other.
+  // The menu alone isn't something typed.
+  function typedStorage() {
+    const form = root.querySelector('[data-destination-form]');
+    const bodies = ['s3', 'b2'].map((backend) => destinationBody(form, backend));
+    const settled = (body) => [destinationSaved, destinationSent].includes(markOf(JSON.stringify(body)));
+    if (bodies.some((body) => credentialsFilled(body) !== 'none' && !settled(body))) return true;
+    const address = destinationEditing ? (state.destination || {}).repository || '' : '';
+    return bodies[0].repository !== address && !bodies.some(settled);
   }
 
   function bindIntro() {
@@ -3397,8 +3443,8 @@
   }
 
   async function changeOffload(path, body, options) {
-    const { saved } = typedFields(limitFields());
-    const payload = await change(path, body, {
+    const { saved, sending } = typedFields(limitFields());
+    const send = () => change(path, body, {
       subject: 'offload',
       // The status has the settings, and the media is as it was drawn.
       seen(read) {
@@ -3413,6 +3459,7 @@
         options.tell(err);
       },
     });
+    const payload = await (body ? sending(send) : send());
     if (body) saved();
     return applyOffloadPayload(payload);
   }
@@ -3631,7 +3678,7 @@
         for (const input of fields) {
           body[input.getAttribute('data-retention-field')] = input.value;
         }
-        const { saved, held } = typedFields(fields);
+        const { saved, held, sending } = typedFields(fields);
         const tell = (err) => {
           if (err === null) saved();
           showError('[data-retention-status]', err);
@@ -3639,10 +3686,10 @@
         await once(`retention ${JSON.stringify(body)}`, retentionForm.querySelector('button[type="submit"]'), async function () {
           showMessage('[data-retention-status]', '');
           try {
-            const payload = await change('/app/backup/retention', body, {
+            const payload = await sending(() => change('/app/backup/retention', body, {
               subject: 'retention', kind: 'retention', repeatable: true, tell,
               shown: ({ retention }) => Object.keys(body).every((key) => String(retention?.[key]) === body[key]),
-            });
+            }));
             saved();
             applyPayload(payload);
             showMessage('[data-retention-status]', held() && phaseLabels.done);
@@ -3727,6 +3774,7 @@
     bindForms();
     bindBackendSwitching();
     bindModeSwitching();
+    ctx.keep({ blocks: typedHere });
     wireRealtime();
     try {
       await refreshStatus();

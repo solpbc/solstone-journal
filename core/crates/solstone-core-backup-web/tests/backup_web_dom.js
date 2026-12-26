@@ -3185,6 +3185,92 @@ for (const mode of ['ok', 'made-500', 'made-cut', 'made-lost']) {
   });
 }
 
+const holds = (harness) => harness.window.SolViews.current().ctx.kept;
+
+asyncCase('a typed recovery key is asked about before it goes, not once it is on its way, and never kept', async () => {
+  const journal = backupJournal({ ...status(), recovery_key_set: true, recovery_key_confirmed: false });
+  const harness = await openBackup(journal);
+  harness.root.querySelectorAll('[data-backup-panel]').forEach((item) => { item.hidden = item.getAttribute('data-backup-panel') !== 'confirm'; });
+  const input = harness.root.querySelector('[data-confirm-input]');
+  assert.strictEqual(holds(harness).blocks(), false);
+  input.value = 'aaaa bbbb';
+  assert.strictEqual(holds(harness).blocks(), true);
+  assert.strictEqual(holds(harness).save, undefined, 'the shell keeps where the page stood, and nothing in it');
+  journal.mode = 'held';
+  harness.confirmForm.dispatchEvent(event('submit', { bubbles: true, cancelable: true }));
+  await settle();
+  assert.strictEqual(holds(harness).blocks(), false);
+  input.value = 'aaaa cccc';
+  assert.strictEqual(holds(harness).blocks(), true, 'another one is typed since');
+  harness.root.querySelectorAll('[data-backup-panel]').forEach((item) => { item.hidden = item.getAttribute('data-backup-panel') !== 'display'; });
+  assert.strictEqual(holds(harness).blocks(), true, 'the key is looked at once more');
+});
+
+asyncCase('typed storage is asked about until it is sent, and again when it is refused', async () => {
+  const journal = backupJournal(setUp());
+  const harness = await openBackup(journal);
+  assert.strictEqual(harness.panelShown(), 'destination');
+  assert.strictEqual(holds(harness).blocks(), false);
+  harness.destinationForm.elements.backend.value = 'b2';
+  assert.strictEqual(holds(harness).blocks(), false, 'the menu alone is nothing typed');
+  harness.destinationForm.elements.backend.value = 's3';
+  typeDestination(harness, 's3:host/bucket/new');
+  assert.strictEqual(holds(harness).blocks(), true);
+  journal.mode = 'held';
+  harness.destinationForm.dispatchEvent(event('submit', { bubbles: true, cancelable: true }));
+  await settle();
+  assert.strictEqual(holds(harness).blocks(), false, 'the check goes on without the page');
+  journal.reject({ error: 'no', reason_code: 'auth_failed' }, 502);
+  await settle();
+  assert.strictEqual(holds(harness).blocks(), true);
+  journal.mode = 'ok';
+  harness.destinationForm.dispatchEvent(event('submit', { bubbles: true, cancelable: true }));
+  await settle();
+  assert.strictEqual(holds(harness).blocks(), false, 'saved');
+  const fields = harness.destinationForm.elements;
+  fields.backend.value = 'b2';
+  assert.strictEqual(holds(harness).blocks(), false, 'the menu alone, after a save too');
+  fields.account_key.value = 'made-up-other';
+  assert.strictEqual(holds(harness).blocks(), true);
+  fields.backend.value = 's3';
+  assert.strictEqual(holds(harness).blocks(), true, 'typed for the kind of storage that the menu hides now');
+});
+
+asyncCase('an opened storage form is nothing typed, and a changed one is', async () => {
+  const harness = await openBackup(backupJournal(on()));
+  await harness.press('destination-edit');
+  assert.strictEqual(harness.panelShown(), 'destination');
+  assert.strictEqual(holds(harness).blocks(), false);
+  harness.destinationForm.elements.repository.value = 's3:host/bucket/new';
+  assert.strictEqual(holds(harness).blocks(), true);
+  await harness.press('destination-edit-cancel');
+  assert.strictEqual(holds(harness).blocks(), false);
+});
+
+asyncCase('a changed number is asked about, and an open turn-off is not', async () => {
+  const harness = await openBackup(backupJournal(on()));
+  const budget = harness.root.querySelector('[data-offload-budget-input]');
+  assert.strictEqual(budget.value, '50');
+  await harness.press('teardown-open');
+  harness.teardownInput.value = 'turn off backup';
+  assert.strictEqual(holds(harness).blocks(), false);
+  budget.value = '64';
+  assert.strictEqual(holds(harness).blocks(), true);
+  await harness.press('destination-edit');
+  assert.strictEqual(harness.panelShown(), 'destination');
+  assert.strictEqual(holds(harness).blocks(), true, 'behind the storage form too');
+  await harness.press('destination-edit-cancel');
+  budget.value = '50';
+  assert.strictEqual(holds(harness).blocks(), false);
+});
+
+testCase('the page names its parts, and no control that starts or confirms something', () => {
+  const html = fs.readFileSync(path.join(crateDir, 'assets', 'workspace.html'), 'utf8');
+  const named = [...html.matchAll(/data-place="([^"]+)"/g)].map((match) => match[1]);
+  assert.ok(named.length > 5 && new Set(named).size === named.length);
+  for (const [tag] of html.matchAll(/<[^>]*data-place-part="[^"]+"[^>]*>/g)) assert.ok(tag.startsWith('<a '), tag);
+});
+
 asyncCase('an earlier key change is no proof of this one, which is not sent again unasked', async () => {
   const journal = backupJournal(rotated(), rotates);
   const harness = await openBackup(journal);
@@ -3879,6 +3965,29 @@ asyncCase('what became of a change after the owner left is said where they are',
     await settle(40);
     assert.deepStrictEqual(harness.notices, says === false ? [] : [says ? messageOf(harness, says) : 'in the journal\'s words']);
   }
+});
+
+asyncCase('a number changed while backup is still being turned on is asked about', async () => {
+  const starting = on({ enabled: false, operation: running('enable', 'setting_up') });
+  const h = await openBackup(backupJournal(on({ enabled: false }), (url, body, it) => { it.saved = starting; }));
+  await h.press('enable-backup');
+  await settle(40);
+  assert.strictEqual(h.panelShown(), 'management');
+  assert.strictEqual(holds(h).blocks(), false);
+  h.root.querySelector('[data-offload-budget-input]').value = '64';
+  assert.strictEqual(holds(h).blocks(), true);
+});
+
+asyncCase('a second save takes the first one over, and its numbers are on their way all the same', async () => {
+  const { journal, h, press } = await openLocked(LOCKED['media limits']);
+  assert.strictEqual(holds(h).blocks(), true);
+  journal.mode = 'held';
+  await press(h);
+  h.root.querySelector('[data-offload-floor-input]').value = '12';
+  assert.strictEqual(holds(h).blocks(), true);
+  await press(h);
+  await settle(40);
+  assert.strictEqual(holds(h).blocks(), false);
 });
 
 asyncCase('a backup whose turning on is answered late shows as one that is on', async () => {
@@ -4887,6 +4996,28 @@ for (const [name, selector, sent, next] of [
       assert.strictEqual(says(), '', when);
       assert.strictEqual(field.value, next);
     }
+  });
+
+  asyncCase(`${name}: a number on its way isn't asked about, and one typed since is`, async () => {
+    const { journal, h, press } = await openLocked(LOCKED[name]);
+    const field = h.root.querySelector(selector);
+    h.emit({ event: 'stopped', service: 'backup', routine: 'backup:run' });
+    await settle(40);
+    field.value = sent;
+    assert.strictEqual(holds(h).blocks(), true);
+    journal.refusal = [400, { error: 'no', reason_code: 'invalid_config_value' }];
+    await press(h);
+    await settle(40);
+    assert.strictEqual(holds(h).blocks(), true, 'refused, so it is only here');
+    Object.assign(journal, { refusal: null, mode: 'held' });
+    await press(h);
+    assert.strictEqual(holds(h).blocks(), false, 'it goes on without the page');
+    field.value = next;
+    assert.strictEqual(holds(h).blocks(), true);
+    field.value = sent;
+    journal.answer();
+    await settle(40);
+    assert.strictEqual(holds(h).blocks(), false, 'saved');
   });
 }
 

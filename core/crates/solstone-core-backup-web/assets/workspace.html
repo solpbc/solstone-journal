@@ -8,13 +8,13 @@
     <h1 class="page-title" data-copy="intro.title"></h1>
   </header>
 
-  <div class="backup-general-status">
+  <div class="backup-general-status" data-place="status">
     <p data-backup-summary role="status" tabindex="-1">{{journal.window.backup.visible.text.checking.backup.status}}</p>
     <div class="backup-way-out" data-backup-way-out hidden></div>
     <div class="backup-way-out" data-backup-restored hidden></div>
     <p class="backup-note" data-backup-schedule-note hidden></p>
-    <a class="backup-link" href="/app/health/#backup">{{journal.window.backup.link.label.backup.details.in.status}}</a>
-    <p class="backup-note" style="margin-top: 0.5rem;">{{journal.window.backup.visible.text.need.a.one.time.portable.zip}} <a class="backup-link" href="/app/export/">{{journal.window.backup.link.label.open.export}}</a></p>
+    <a class="backup-link" href="/app/health/#backup" data-place-part="health">{{journal.window.backup.link.label.backup.details.in.status}}</a>
+    <p class="backup-note" style="margin-top: 0.5rem;">{{journal.window.backup.visible.text.need.a.one.time.portable.zip}} <a class="backup-link" href="/app/export/" data-place-part="export">{{journal.window.backup.link.label.open.export}}</a></p>
   </div>
 
   <div class="backup-operation" data-operation-banner hidden>
@@ -213,7 +213,7 @@
         </div>
       </section>
 
-      <section class="backup-location" data-byo-location-section hidden>
+      <section class="backup-location" data-byo-location-section data-place="storage" hidden>
         <h2 data-copy="management.status_labels.destination"></h2>
         <p class="backup-location-meta" data-byo-location-meta></p>
         <p><code data-byo-location-repository></code></p>
@@ -223,7 +223,7 @@
         <p class="backup-status-message" data-byo-location-status data-tone="saved" role="status" hidden></p>
       </section>
 
-      <section data-hosted-location-section hidden>
+      <section data-hosted-location-section data-place="hosted-storage" hidden>
         <h2 data-copy="management.status_labels.destination"></h2>
         <p data-hosted-location></p>
         <details class="backup-disclose" data-hosted-location-detail hidden>
@@ -235,7 +235,7 @@
 
       <button type="button" data-hosted-reconnect data-action="reconnect-hosted" data-copy="destination.modes.hosted.cta" hidden></button>
 
-      <div class="backup-management-grid">
+      <div class="backup-management-grid" data-place="runs">
         <section data-backup-attempt>
           <h2 data-copy="management.status_labels.last_backup"></h2>
           <p data-last-backup data-copy="management.status_labels.not_yet"></p>
@@ -262,7 +262,7 @@
       </div>
       <p class="backup-warning" data-key-waiting hidden></p>
 
-      <details class="backup-disclose backup-rotate-key">
+      <details class="backup-disclose backup-rotate-key" data-place="new-key">
         <summary data-copy="management.rotate_key_summary"></summary>
         <p class="backup-warning" data-copy="management.rotate_key_caption"></p>
         <div class="backup-panel-actions">
@@ -278,7 +278,7 @@
         </div>
       </details>
 
-      <form data-retention-form class="backup-retention">
+      <form data-retention-form class="backup-retention" data-place="retention">
         <h2 data-copy="management.status_labels.retention"></h2>
         <p class="backup-hint" data-copy="management.retention_hint"></p>
         <div class="backup-retention-grid" data-retention-grid></div>
@@ -286,7 +286,7 @@
         <button type="submit" data-copy="action_labels.save_retention"></button>
       </form>
 
-      <section class="backup-offload" data-offload-section data-offload-state="loading">
+      <section class="backup-offload" data-offload-section data-offload-state="loading" data-place="media">
         <header class="backup-offload-header">
           <h2 data-copy="offload.title"></h2>
           <p class="backup-note" data-copy="offload.enable_hint"></p>
@@ -303,7 +303,7 @@
           <p class="backup-note" data-copy="offload.not_ready"></p>
         </div>
 
-        <form data-offload-enable-form class="backup-offload-controls">
+        <form data-offload-enable-form class="backup-offload-controls" data-place="media-limits">
           <div class="backup-offload-grid">
             <label>
               <span data-copy="offload.labels.budget_gb"></span>
@@ -331,7 +331,7 @@
           </div>
         </form>
 
-        <div data-offload-prepare hidden>
+        <div data-offload-prepare data-place="media-prepare" hidden>
           <p class="backup-note" data-copy="offload.prepare_hint"></p>
           <div class="backup-panel-actions">
             <button type="button" data-action="offload-prepare" data-copy="offload.actions.prepare" disabled></button>
@@ -433,7 +433,7 @@
         <button type="button" data-action="offload-disable" data-offload-disable data-copy="offload.actions.disable"></button>
       </section>
 
-      <section class="backup-pause" data-pause-section hidden>
+      <section class="backup-pause" data-pause-section data-place="pause" hidden>
         <h2 data-copy="management.pause.title"></h2>
         <p class="backup-note" data-copy="management.pause.caption"></p>
         <div class="backup-panel-actions">
@@ -441,7 +441,7 @@
         </div>
       </section>
 
-      <section class="backup-teardown">
+      <section class="backup-teardown" data-place="turn-off">
         <h2 data-copy="management.destructive_action"></h2>
         <p class="backup-note" data-copy="management.destructive_caption"></p>
         <div class="backup-panel-actions">
