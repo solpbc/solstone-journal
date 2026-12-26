@@ -5251,6 +5251,142 @@ module.exports = async function settingsContractCases(crateDir) {
     }
   });
 
+  await test('Settings speech notes and picker name every additional speech language including Korean and Japanese', async () => {
+    const dup = (v) => JSON.parse(JSON.stringify(v));
+    const baseAnswers = journal();
+    const additionalTags = (process.env.SOLSTONE_ADDITIONAL_SPEECH_TAGS || 'zh-Hans,hi,th,te,my,id,ko,ja')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    assert.ok(additionalTags.includes('ko'), 'additional speech tags must include ko');
+    assert.ok(additionalTags.includes('ja'), 'additional speech tags must include ja');
+
+    const keyFor = (tag) => `journal.window.settings.transcribe.language.name.${tag.toLowerCase().replace(/-/g, '.')}`;
+    const makePayload = ({
+      journalLanguageRaw = 'en-US',
+      journalLanguageAutonym = undefined,
+      pilotTags = [],
+      workingTags = [],
+      options = [
+        { value: 'en-US', tag: 'en-US', autonym: 'English', tier: 'baseline', offer_state: 'baseline', selectable: true },
+      ],
+    }) => {
+      const speechLanguage = {
+        schema_version: 1,
+        configured_mode: 'explicit',
+        configured_tag: 'en-US',
+        journal_language_raw: journalLanguageRaw,
+        effective_tag: 'en-US',
+        effective_autonym: 'English',
+        active_lane: 'local',
+        target_eligible: true,
+        offer_state: 'baseline',
+        route_tier: 'baseline',
+        route_eligibility: { local: 'baseline', confidential: 'baseline' },
+        options,
+        availability_summary: {
+          baseline_count: 25,
+          local_enabled_tags: pilotTags,
+          local_pilot_tags: pilotTags,
+          confidential_enabled_tags: [],
+          still_working_on_tags: workingTags,
+        },
+        readiness: {
+          state: 'ready',
+          usable_now: true,
+          update_status: 'none',
+          waiting_count: 0,
+          next_action: 'none',
+          family: null,
+          transfer: { model_bytes: 0, incremental_bytes: 0, total_bytes_complete: true },
+        },
+      };
+      if (journalLanguageAutonym !== undefined) {
+        speechLanguage.journal_language_autonym = journalLanguageAutonym;
+      }
+      return {
+        backends: [{ name: 'parakeet', label: 'Parakeet (local processing)', description: 'on-device Parakeet', env_key: null, settings: [] }],
+        config: { backend: 'parakeet' },
+        speech_language: speechLanguage,
+      };
+    };
+
+    const bootWith = (payload) => boot(env, '/app/settings/#transcription', {
+      answers: (url, opts) => {
+        const u = new URL(url, ORIGIN);
+        if (u.pathname === '/app/settings/api/transcribe' && String(opts?.method || 'GET').toUpperCase() === 'GET') {
+          return dup(payload);
+        }
+        return baseAnswers(url, opts);
+      },
+    });
+
+    // 1. Every additional speech language renders through its catalog name (never bare tag or endonym fallback)
+    const pAll = await bootWith(makePayload({ pilotTags: additionalTags, workingTags: [] }));
+    const tAll = (id, args) => pAll.window.JournalI18n.render(id, args);
+    const expectedAllNames = additionalTags.map((tag) => {
+      const name = tAll(keyFor(tag));
+      assert.ok(name && name.trim().length > 0, `catalog name must exist for ${tag}`);
+      assert.notStrictEqual(name, tag, `catalog name must not be bare tag for ${tag}`);
+      return name;
+    });
+    assert.notStrictEqual(tAll(keyFor('ko')), '한국어', 'ko catalog name must be localized, not endonym fallback');
+    assert.notStrictEqual(tAll(keyFor('ja')), '日本語', 'ja catalog name must be localized, not endonym fallback');
+    const allList = new Intl.ListFormat(pAll.window.JournalI18n.formatLocale || 'en-US', { style: 'long', type: 'conjunction' }).format(expectedAllNames);
+    assert.strictEqual(
+      pAll.byId('transcribeLanguagesBody').textContent,
+      tAll('journal.window.settings.transcribe.languages.body.with.local.pilot.more', [
+        ['pilot_count', pAll.window.JournalI18n.cardinalQuantity(additionalTags.length)],
+        ['pilot_languages', allList],
+      ]),
+    );
+    assert.strictEqual(
+      pAll.byId('transcribeLanguagesPilotDetail').textContent,
+      tAll('journal.window.settings.transcribe.languages.detail.pilot', [['pilot_languages', allList]]),
+    );
+    assert.ok(!/\b(ko|ja)\b/.test(pAll.byId('transcribeLanguagesBody').textContent), 'body must not contain bare ko/ja');
+    assert.ok(!/\b(ko|ja)\b/.test(pAll.byId('transcribeLanguagesPilotDetail').textContent), 'pilot detail must not contain bare ko/ja');
+
+    // 2. Korean pilot alongside Japanese in still_working_on_tags renders both catalog names in Note C
+    const pKoJa = await bootWith(makePayload({ pilotTags: ['ko'], workingTags: ['ja'] }));
+    const tKoJa = (id, args) => pKoJa.window.JournalI18n.render(id, args);
+    assert.strictEqual(
+      pKoJa.byId('transcribeLanguagesBody').textContent,
+      tKoJa('journal.window.settings.transcribe.languages.body.with.local.pilot', [
+        ['pilot_count', pKoJa.window.JournalI18n.cardinalQuantity(1)],
+        ['pilot_languages', tKoJa(keyFor('ko'))],
+        ['working_on_languages', tKoJa(keyFor('ja'))],
+      ]),
+    );
+    assert.strictEqual(
+      pKoJa.byId('transcribeLanguagesPilotDetail').textContent,
+      tKoJa('journal.window.settings.transcribe.languages.detail.pilot', [['pilot_languages', tKoJa(keyFor('ko'))]]),
+    );
+
+    // 3. Explicit-mode follow option resolves endonyms for bare ko/ja (FIXED_SPEECH_AUTONYMS)
+    //    and regional ko-KR/ja-JP (Rust-resolved journal_language_autonym) even when absent from options
+    for (const row of [
+      { raw: 'ko', autonym: null, expected: '한국어', label: 'bare ko fallback' },
+      { raw: 'ja', autonym: null, expected: '日本語', label: 'bare ja fallback' },
+      { raw: 'ko-KR', autonym: '한국어', expected: '한국어', label: 'regional ko-KR from server' },
+      { raw: 'ja-JP', autonym: '日本語', expected: '日本語', label: 'regional ja-JP from server' },
+    ]) {
+      const pPick = await bootWith(makePayload({
+        journalLanguageRaw: row.raw,
+        journalLanguageAutonym: row.autonym,
+        pilotTags: ['ko'],
+        workingTags: [],
+      }));
+      const followOption = pPick.byId('field-transcribe-language').options[0];
+      assert.strictEqual(
+        followOption.textContent,
+        pPick.window.JournalI18n.render('journal.window.settings.spoken.language.option.follow', [['language', row.expected]]),
+        row.label,
+      );
+      assert.ok(!/\b(ko|ja|ko-KR|ja-JP)\b/.test(followOption.textContent), `${row.label} must not show bare tag`);
+    }
+  });
+
   await test('settings notices card uses btn-secondary CTA, handles permission/test/paired-alerts/pause busy+focus+unconfirmed without /api/push/status fallback, and disposes cleanly', async () => {
     const baseAnswers = journal();
     const H1 = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';

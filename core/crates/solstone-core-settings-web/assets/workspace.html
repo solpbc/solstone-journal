@@ -10888,6 +10888,8 @@ const FIXED_SPEECH_AUTONYMS = Object.freeze({
   'th': 'ไทย',
   'my': 'မြန်မာ',
   'id': 'Bahasa Indonesia',
+  'ko': '한국어',
+  'ja': '日本語',
 });
 
 const LOCALIZED_SPEECH_LANGUAGE_KEYS = Object.freeze({
@@ -10897,6 +10899,8 @@ const LOCALIZED_SPEECH_LANGUAGE_KEYS = Object.freeze({
   'th': 'journal.window.settings.transcribe.language.name.th',
   'my': 'journal.window.settings.transcribe.language.name.my',
   'id': 'journal.window.settings.transcribe.language.name.id',
+  'ko': 'journal.window.settings.transcribe.language.name.ko',
+  'ja': 'journal.window.settings.transcribe.language.name.ja',
 });
 
 let latestSpeechLanguage = null;
@@ -11414,7 +11418,7 @@ function renderSpeechLanguageField(speechLanguage) {
   const followTag = speechLanguage.journal_language_raw || (speechLanguage.configured_mode === 'follow' ? speechLanguage.effective_tag : null);
   const followAutonym = speechLanguage.configured_mode === 'follow' && speechLanguage.effective_autonym
     ? speechLanguage.effective_autonym
-    : resolveSpeechAutonym(followTag, options);
+    : (speechLanguage.journal_language_autonym || resolveSpeechAutonym(followTag, options));
 
   const builtOptions = [];
   const followOpt = document.createElement('option');

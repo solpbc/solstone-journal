@@ -1,0 +1,16 @@
+{
+  "description": "Settings view. transcribe language name ko.",
+  "context": "Journal window, settings view. transcribe language name ko.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "70903a1e0fb269752522ee53bdd21a7432f9950f0a412329f62ace6b16ebcad9",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

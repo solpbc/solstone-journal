@@ -1311,12 +1311,18 @@ pub fn read_settings_speech_projections(
     let summary = catalog.availability_summary(os, arch, |tag| {
         hosted_admits_catalog_tag(catalog, hosted_caps, tag)
     });
+    let journal_language_autonym =
+        raw_journal_lang.and_then(|raw| match canonicalize_speech_language(raw) {
+            CanonicalizeOutcome::Known { autonym, .. } => Some(autonym),
+            CanonicalizeOutcome::Unsupported { .. } => None,
+        });
 
     let speech_language = Some(json!({
         "schema_version": 1,
         "configured_mode": configured_mode,
         "configured_tag": explicit_lang,
         "journal_language_raw": raw_journal_lang,
+        "journal_language_autonym": journal_language_autonym,
         "effective_tag": effective_tag,
         "effective_autonym": effective_autonym,
         "effective_source": resolved.origin().as_str(),
@@ -4044,5 +4050,50 @@ mod tests {
             p3.speech_packs.unwrap()["packs"][0]["state"],
             "failed_runtime"
         );
+    }
+
+    #[test]
+    fn settings_speech_projection_emits_canonical_journal_language_autonym_in_explicit_mode() {
+        let tmp = tempfile::tempdir().unwrap();
+        let catalog = ReleaseCatalog::default();
+        let readiness = DarkHostSpeechReadiness;
+        let hosted = HostedSpeechCapabilities::production_default();
+
+        for (raw, expected) in [
+            ("ko", Some("한국어")),
+            ("ko-KR", Some("한국어")),
+            ("ko-Hang", Some("한국어")),
+            ("ja", Some("日本語")),
+            ("ja-JP", Some("日本語")),
+            ("ja-Jpan", Some("日本語")),
+            ("ko-Latn", None),
+            ("ja-Latn", None),
+        ] {
+            let cfg = json!({
+                "identity": { "language": raw },
+                "transcribe": { "language": "en-US" }
+            })
+            .as_object()
+            .unwrap()
+            .clone();
+            let proj = read_settings_speech_projections(
+                tmp.path(),
+                Some(&cfg),
+                &catalog,
+                &readiness,
+                &hosted,
+                "linux",
+                "x86_64",
+            )
+            .speech_language
+            .expect("speech_language projected with explicit transcribe.language");
+            assert_eq!(proj["configured_mode"], "explicit", "raw={raw}");
+            assert_eq!(proj["journal_language_raw"], raw, "raw={raw}");
+            assert_eq!(
+                proj["journal_language_autonym"].as_str(),
+                expected,
+                "raw={raw}"
+            );
+        }
     }
 }

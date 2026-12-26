@@ -132,6 +132,8 @@ fn facets_dom_contract() {
         ),
         Ok(_) => {}
     }
+    let additional_speech_tags =
+        solstone_core_journal_config::speech_language::ADDITIONAL_LANGUAGE_TAGS.join(",");
     let output = Command::new("node")
         .arg("--max-old-space-size=512")
         .arg("--expose-gc")
@@ -140,6 +142,7 @@ fn facets_dom_contract() {
             env!("CARGO_MANIFEST_DIR")
         ))
         .arg(env!("CARGO_MANIFEST_DIR"))
+        .env("SOLSTONE_ADDITIONAL_SPEECH_TAGS", additional_speech_tags)
         .output()
         .expect("settings facets DOM harness starts");
     let stdout = String::from_utf8_lossy(&output.stdout);
