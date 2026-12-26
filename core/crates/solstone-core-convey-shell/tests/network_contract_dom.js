@@ -521,7 +521,7 @@ function journal(copy, overrides = {}) {
 
 // ---- one page with network in it
 
-function makePage(env, address = '/app/network/', { answers, arrival = null } = {}) {
+function makePage(env, address = '/app/network/', { answers, arrival = null, place = null } = {}) {
   let current = new URL(address, ORIGIN);
   const loads = [];
   const location = {
@@ -765,6 +765,16 @@ function makePage(env, address = '/app/network/', { answers, arrival = null } = 
   vm.runInContext(fs.readFileSync(path.join(shell, 'notice_context.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(env.manifestDir, 'assets/network/network.js'), 'utf8'), context);
   ['SolStore', 'SolViews', 'solRouter', 'SolDeviceCard', 'SolNotice', 'NetworkRender'].forEach((name) => { window[name] = context.window[name] || context[name]; });
+  // Coming back: the shell gives the view what it saved as it was left (places.js).
+  if (place) {
+    vm.runInContext(fs.readFileSync(path.join(shell, 'places.js'), 'utf8'), context);
+    window.solPlaces = { ...(context.window.solPlaces || context.solPlaces), arriving: () => place };
+  }
+  // The state is written down. What stands for words on their way is not.
+  page.kept = () => {
+    const { out, ...kept } = window.SolViews.current().ctx.kept.save();
+    return { ...JSON.parse(JSON.stringify(kept)), out };
+  };
   // How the view arrived: the real router's answer, set by the case.
   window.solRouter = Object.assign({}, window.solRouter, { arrival: () => arrivalMode });
   page.setArrival = (mode) => { arrivalMode = mode; };
@@ -945,7 +955,7 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     p.press(p.byId('link-state-gate').querySelector('.surface-state-retry'));
     await settle();
     assert.ok(p.byId('link-dashboard-content').hidden === false, 'the page is shown after "try again"');
-    assert.deepStrictEqual(p.ready, ['error'], 'ready is reported once per mount');
+    assert.deepStrictEqual(p.ready.map((state) => state === 'error'), [true, false], 'and it says it has come');
   });
 
   await test('reads out when the view goes are aborted, and their late answers draw nothing', async () => {
@@ -4009,6 +4019,600 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     net.j.changes.at(-1).answer(net.j.local());
     await settle();
     assert.ok(!busy(toggle), 'and it is free after both');
+  });
+
+  // ---- coming back
+
+  // Another view takes the page, `overrides` is what the journal says by now, and
+  // the owner returns to the address that was kept.
+  const comeBack = (p, overrides = {}) => {
+    // On a back the browser is at the next page by the time the view is asked.
+    p.window.history.pushState({}, '', '/app/home/');
+    const { state: place, href } = p.kept();
+    p.leave();
+    return boot(env, href, { answers: journal(copy, overrides), place });
+  };
+  const nameField = (p) => detail(p, '[data-label-action="input"]');
+  const nameIn = (p) => { const field = nameField(p); return field.value || field.getAttribute('value') || ''; };
+  const onDevice = (p, cid) => p.q(`.client-card[data-cid="${cid}"] .sol-device-card-head`);
+  const clientsNow = (...clients) => ({ 'GET /app/network/api/clients': { clients } });
+
+  await test('the owner comes back to a device with the name they typed, twice, and nothing is sent', async () => {
+    const p = await boot(env, '/app/network/devices/never');
+    type(p, nameField(p), 'half a na');
+    assert.strictEqual(p.kept().unfinished, true);
+    let back = await comeBack(p);
+    for (let trip = 1; trip <= 2; trip += 1) {
+      assert.strictEqual(back.window.location.pathname, '/app/network/devices/never');
+      assert.strictEqual(nameIn(back), 'half a na', `trip ${trip}`);
+      assert.ok(!detail(back, '[data-label-action="cancel"]').hidden && back.writes().length === 0 && back.kept().unfinished);
+      back = await comeBack(back);
+    }
+    back.press(detail(back, '[data-label-action="cancel"]'));
+    await settle();
+    assert.deepStrictEqual([nameIn(back), back.kept().unfinished, back.kept().state.names], ['', false, []]);
+  });
+
+  await test('the same name or address typed again, after its save and after the journal has gone on, is unsaved', async () => {
+    const at = (p) => [p.kept().unfinished, p.window.SolWrites.standing(p.kept().out)];
+    const label = (name, revision) => ({ protocol_version: 1, revision, display_label: name || 'phone', owner_label: name, reported: null, updated_at: null });
+    const p = await boot(env, '/app/network/devices/never');
+    const save = async (name) => {
+      type(p, nameField(p), name);
+      p.doc.dispatch(detail(p, '[data-label-cid]'), { type: 'submit' });
+      await settle();
+    };
+    p.holds.push((call) => call.method === 'POST' || call.method === 'PUT' || call.method === 'PATCH');
+    await save('kitchen');
+    p.writes()[0].answer(label('kitchen', 1));
+    await settle();
+    await save('hall');
+    p.writes()[1].answer(label('hall', 2));
+    await settle();
+    assert.deepStrictEqual(at(p), [false, null], 'both are saved');
+    type(p, nameField(p), 'hall!');
+    type(p, nameField(p), 'kitchen');
+    assert.deepStrictEqual(at(p), [true, null], 'a name');
+    // Clearing the name sends none of what is typed.
+    p.press(detail(p, '[data-label-action="clear"]'));
+    await settle();
+    assert.deepStrictEqual([p.writes().length, ...at(p)], [3, true, null], 'clearing it');
+
+    const own = await boot(env, '/app/network/');
+    const field = own.byId('link-host-address-input');
+    own.byId('link-host-address-override').open = true;
+    own.holds.push((call) => call.url === '/app/network/host-address');
+    type(own, field, '192.168.1.9:7657');
+    own.press(own.byId('link-host-address-apply'));
+    await settle();
+    assert.deepStrictEqual(at(own), [true, 'going']);
+    own.writes()[0].answer({ success: true });
+    await settle();
+    type(own, field, '192.168.1.10:7657');
+    type(own, field, '192.168.1.9:7657');
+    assert.strictEqual(own.window.SolWrites.standing(own.kept().out), null, 'an address');
+    type(own, field, '192.168.1.11:7657');
+    own.press(own.byId('link-host-address-clear'));
+    await settle();
+    assert.deepStrictEqual([own.writes().length, ...at(own)], [2, true, null], 'clearing the address');
+  });
+
+  await test('a name or an address says it is on its way while its save is out, and no longer once it was refused', async () => {
+    const at = (p) => [p.kept().unfinished, p.window.SolWrites.standing(p.kept().out)];
+    const named = await boot(env, '/app/network/devices/never');
+    type(named, nameField(named), 'kitchen');
+    assert.deepStrictEqual(at(named), [true, null], 'only typed');
+    named.holds.push((call) => call.method === 'POST' || call.method === 'PUT' || call.method === 'PATCH');
+    named.doc.dispatch(detail(named, '[data-label-cid]'), { type: 'submit' });
+    await settle();
+    assert.deepStrictEqual([named.writes().length, ...at(named)], [1, true, 'going']);
+    named.calls.filter((call) => call.method !== 'GET').at(-1).answer({ reason_code: 'client_description_forbidden', error: 'no' }, 403);
+    await settle();
+    assert.deepStrictEqual(at(named), [true, null], 'refused');
+
+    const offered = { posture: 'direct', reachability: 'online', device_addresses: [], vpn: null, home_address: '192.168.1.5:7657', home_candidates: [{ address: '192.168.1.5:7657', selected: true }, { address: '10.0.0.5:7657', selected: false }] };
+    const p = await boot(env, '/app/network/', { answers: journal(copy, { 'GET /app/network/api/status': offered }) });
+    p.byId('link-host-address-override').open = true;
+    type(p, p.byId('link-host-address-input'), '192.168.1.9:7657');
+    assert.deepStrictEqual(at(p), [true, null], 'only typed');
+    p.holds.push((call) => call.url === '/app/network/host-address');
+    p.press(p.byId('link-host-address-apply'));
+    await settle();
+    assert.deepStrictEqual([p.writes().length, ...at(p)], [1, true, 'going']);
+    lastCall(p, 'POST', '/app/network/host-address').answer({ reason_code: 'invalid_config_value', error: 'no' }, 400);
+    await settle();
+    assert.deepStrictEqual(at(p), [true, null], 'refused');
+
+    // One of the journal's own addresses is picked: that saves the one picked, and not
+    // what was typed.
+    const pick = p.byId('link-home-candidates-list').querySelectorAll('input')[1];
+    pick.checked = true;
+    p.doc.dispatch(pick, { type: 'change' });
+    await settle();
+    assert.deepStrictEqual([p.writes().length, lastCall(p, 'POST', '/app/network/host-address').settled], [2, false]);
+    assert.deepStrictEqual(at(p), [true, null], 'the one picked is on its way');
+
+    // An address nobody could vouch for turns out to be saved, with the next one on its way.
+    let lost = '192.168.1.5:7657';
+    const late = await boot(env, '/app/network/', { answers: journal(copy, { 'GET /app/network/api/status': () => ({ ...offered, home_address: lost }) }) });
+    late.byId('link-host-address-override').open = true;
+    late.holds.push((call) => call.url === '/app/network/host-address');
+    type(late, late.byId('link-host-address-input'), '192.168.1.9:7657');
+    late.press(late.byId('link-host-address-apply'));
+    await settle();
+    lastCall(late, 'POST', '/app/network/host-address').fail();
+    await settle();
+    await pass(late, 70000);
+    assert.deepStrictEqual(at(late), [true, null], 'the first is lost');
+    type(late, late.byId('link-host-address-input'), '192.168.1.10:7657');
+    late.press(late.byId('link-host-address-apply'));
+    await settle();
+    if (late.q('.convey-question')) { late.press(late.q('.convey-question [data-question-accept]')); await settle(); }
+    assert.deepStrictEqual(at(late), [true, 'going'], 'the next is on its way');
+    lost = '192.168.1.9:7657';
+    // With no answer to the second, the journal is asked what it has.
+    const reads = () => late.calls.filter((call) => call.method === 'GET' && call.url.startsWith('/app/network/api/status')).length;
+    const before = reads();
+    while (reads() === before && late.clock.now() < 600000) await pass(late, 1000);
+    assert.ok(reads() > before, 'the journal was asked');
+    assert.deepStrictEqual(at(late), [true, 'going'], 'and still is, with the first one saved');
+
+    // Nobody can say whether the name was taken, and the address is on its way after it.
+    const both = await boot(env, '/app/network/devices/never');
+    type(both, nameField(both), 'kitchen');
+    both.holds.push((call) => call.method !== 'GET' || call.url.startsWith('/app/network/api/clients'));
+    both.doc.dispatch(detail(both, '[data-label-cid]'), { type: 'submit' });
+    await settle();
+    both.calls.filter((call) => call.method !== 'GET').at(-1).fail();
+    await settle();
+    assert.deepStrictEqual(at(both), [true, null], 'lost');
+    type(both, both.byId('link-host-address-input'), '192.168.1.9:7657');
+    both.press(both.byId('link-host-address-apply'));
+    await settle();
+    assert.strictEqual(lastCall(both, 'POST', '/app/network/host-address').settled, false);
+    assert.deepStrictEqual([both.kept().out, ...at(both)].slice(1), [true, null], 'the address alone is on its way');
+  });
+
+  // What is typed and saved, and what the journal has after it.
+  const label = { protocol_version: 1, revision: 1, display_label: 'kitchen', owner_label: 'kitchen', reported: null, updated_at: null };
+  const CASES = {
+    name: {
+      at: '/app/network/devices/never',
+      field: (p) => nameField(p),
+      send(p, again) { if (!again) type(p, nameField(p), 'kitchen'); p.doc.dispatch(detail(p, '[data-label-cid]'), { type: 'submit' }); },
+      taken: label,
+      had: { 'GET /app/network/api/clients': { clients: [DELIVERED, { ...NEVER, ...label }] } },
+    },
+    address: {
+      at: '/app/network/',
+      field: (p) => p.byId('link-host-address-input'),
+      send(p, again) { if (!again) type(p, p.byId('link-host-address-input'), '192.168.1.9:7657'); p.press(p.byId('link-host-address-apply')); },
+      taken: { success: true },
+      had: { 'GET /app/network/api/status': { posture: 'direct', reachability: 'online', device_addresses: [], vpn: null, home_address: '192.168.1.9:7657', home_candidates: [] } },
+    },
+  };
+  const isHeld = (p, one) => Boolean(one.field(p).readOnly || one.field(p).getAttribute('readonly') !== null);
+  // Typed and saved, and the owner leaves and is back while that has no answer. `reads`
+  // answers for the journal from the return on, and `lost` says which never get one.
+  const backWhileOut = async (one, { reads = null, lost = () => false } = {}) => {
+    const usual = journal(copy);
+    const has = { answers: usual, lost: () => false };
+    const p = await boot(env, one.at, { answers: (...asked) => has.answers(...asked) });
+    p.holds.push((call) => call.method !== 'GET');
+    one.send(p);
+    await settle();
+    const { state, out } = p.kept();
+    p.leave();
+    if (reads) has.answers = journal(copy, reads);
+    p.holds.push((call) => call.method === 'GET' && lost(call));
+    p.window.solPlaces = { ...p.window.solPlaces, arriving: () => state, arrivingOut: () => out };
+    await p.arrive(one.at);
+    await settle();
+    return { p, has, sent: p.calls.filter(({ method }) => method !== 'GET') };
+  };
+
+  await test('a name or an address come back to while its save is out takes others again once that is over, however the page\'s other reads go', async () => {
+    for (const [what, one] of Object.entries(CASES)) {
+      const never = await backWhileOut(one);
+      assert.strictEqual(isHeld(never.p, one), true, what);
+      for (let n = 0; n < 7; n += 1) await pass(never.p, 10000);
+      assert.deepStrictEqual([isHeld(never.p, one), never.p.kept().unfinished, never.sent.length], [false, true, 1], `${what}: it never ends`);
+      never.p.leave();
+      for (const answer of ['taken', 'refused']) {
+        // The page's other half can't be read.
+        const { p, has, sent } = await backWhileOut(one, { lost: ({ url }) => url.includes(what === 'name' ? '/api/status' : '/api/clients') });
+        if (answer === 'taken') has.answers = journal(copy, one.had);
+        sent[0].answer(...(answer === 'taken' ? [one.taken] : [{ reason_code: 'invalid_config_value', error: 'no' }, 400]));
+        await settle();
+        assert.deepStrictEqual([isHeld(p, one), p.kept().unfinished], [false, answer === 'refused'], `${what}: ${answer}`);
+        p.leave();
+      }
+    }
+  });
+
+  await test('the journal\'s own address typed again while another can still be saved is a change, and is sent as one', async () => {
+    const one = CASES.address;
+    // Pressed while the other is still out, it doesn't go, and stays a change.
+    for (const again of [false, true]) {
+      const { p } = await backWhileOut(one);
+      for (let n = 0; n < 7; n += 1) await pass(p, 10000);
+      const had = p.byId('link-home-address').textContent;
+      assert.notStrictEqual(one.field(p).value, had);
+      type(p, one.field(p), had);
+      assert.strictEqual(p.kept().unfinished, true, 'the save can still land');
+      await pass(p, 40000);
+      assert.deepStrictEqual([one.field(p).value, p.kept().unfinished], [had, true], 'also once the status was read again');
+      const changes = () => p.calls.filter(({ method, url }) => method === 'POST' && url === '/app/network/host-address');
+      if (again) {
+        one.send(p, true);
+        for (let n = 0; n < 5; n += 1) await pass(p, 10000);
+        assert.deepStrictEqual([changes().length, one.field(p).value, p.kept().unfinished], [1, had, true], 'not sent');
+      }
+      one.send(p, true);
+      await settle();
+      // It goes once the one before it can't be made after it any more.
+      assert.strictEqual(changes().length, 1);
+      changes()[0].answer({ reason_code: 'invalid_config_value', error: 'no' }, 400);
+      await settle();
+      changes().at(-1).answer({ ok: true, home_address: had });
+      await settle();
+      await pass(p, 6000);
+      const sent = changes().map(({ body }) => JSON.parse(body).home_address);
+      assert.strictEqual(sent.length, 2);
+      assert.deepStrictEqual([sent.at(-1), p.kept().unfinished], [had, false], 'and then saved');
+      p.leave();
+    }
+  });
+
+  await test('the old name typed again, when nobody could say whether another was saved, is unsaved until it is left at that', async () => {
+    const one = CASES.name;
+    const { p } = await backWhileOut(one);
+    for (let n = 0; n < 7; n += 1) await pass(p, 10000);
+    type(p, one.field(p), '');
+    assert.strictEqual(p.kept().unfinished, true, 'the save can still land');
+    await pass(p, 40000);
+    assert.strictEqual(p.kept().unfinished, true, 'also once the list was read again');
+    // Saved while the other is still out, it doesn't go, and is unsaved.
+    p.doc.dispatch(detail(p, '[data-label-cid]'), { type: 'submit' });
+    for (let n = 0; n < 5; n += 1) await pass(p, 10000);
+    type(p, one.field(p), 'x');
+    type(p, one.field(p), '');
+    assert.deepStrictEqual([p.kept().unfinished, p.calls.filter(({ method }) => method !== 'GET').length], [true, 1], 'also after it was pressed');
+    p.press(detail(p, '[data-label-action="cancel"]'));
+    await settle();
+    assert.strictEqual(p.kept().unfinished, false);
+    p.leave();
+  });
+
+  await test('a name that was cleared is nothing the owner typed, also when the answer was lost', async () => {
+    const at = '/app/network/devices/never';
+    const named = (name, revision) => ({ ...NEVER, owner_label: name, display_label: name || 'old phone', description_revision: revision });
+    const has = { answers: journal(copy, { 'GET /app/network/api/clients': { clients: [DELIVERED, named('hall', 1)] } }) };
+    const p = await boot(env, at, { answers: (...asked) => has.answers(...asked) });
+    p.holds.push((call) => call.method !== 'GET');
+    p.press(detail(p, '[data-label-action="clear"]'));
+    await settle();
+    for (let n = 0; n < 7; n += 1) await pass(p, 10000);
+    assert.strictEqual(p.calls.filter(({ method }) => method !== 'GET').length, 1, 'sent');
+    const { state, out } = p.kept();
+    assert.deepStrictEqual(state.names, []);
+    p.leave();
+    has.answers = journal(copy, { 'GET /app/network/api/clients': { clients: [DELIVERED, named(null, 2)] } });
+    p.window.solPlaces = { ...p.window.solPlaces, arriving: () => state, arrivingOut: () => out };
+    await p.arrive(at);
+    await settle();
+    await pass(p, 1000);
+    assert.deepStrictEqual([p.kept().state.names, p.kept().state.apart, p.kept().unfinished], [[], [], false]);
+    p.leave();
+  });
+
+  await test('the journal\'s own address typed again is a change also when a clear was held back in between', async () => {
+    const one = CASES.address;
+    const { p } = await backWhileOut(one);
+    for (let n = 0; n < 7; n += 1) await pass(p, 10000);
+    const had = p.byId('link-home-address').textContent;
+    p.press(p.byId('link-host-address-clear'));
+    await settle();
+    for (let n = 0; n < 5; n += 1) await pass(p, 10000);
+    type(p, one.field(p), had);
+    assert.deepStrictEqual([p.kept().unfinished, p.kept().state.address], [true, had]);
+    p.leave();
+  });
+
+  await test('the old name or address, typed again and left while another can still be saved, is the owner\'s on the return', async () => {
+    for (const [what, one] of Object.entries(CASES)) for (const pressed of [false, true]) {
+      const why = `${what}${pressed ? ', pressed' : ''}`;
+      const { p } = await backWhileOut(one);
+      for (let n = 0; n < 7; n += 1) await pass(p, 10000);
+      const had = what === 'address' ? p.byId('link-home-address').textContent : '';
+      const field = one.field(p);
+      field.value = had;
+      p.doc.dispatch(field, { type: 'input' });
+      assert.strictEqual(p.kept().unfinished, true, `${why}: typed`);
+      if (pressed) {
+        one.send(p, true);
+        for (let n = 0; n < 5; n += 1) await pass(p, 10000);
+      }
+      const { state, out } = p.kept();
+      p.leave();
+      p.window.solPlaces = { ...p.window.solPlaces, arriving: () => state, arrivingOut: () => out };
+      await p.arrive(one.at);
+      await settle();
+      await pass(p, 1000);
+      assert.deepStrictEqual([one.field(p).value, p.kept().unfinished, p.calls.filter(({ method }) => method !== 'GET').length], [had, true, 1], why);
+      p.leave();
+    }
+  });
+
+  await test('a name or an address saved while the owner was away, and changed again since, shows what the journal has', async () => {
+    const newer = {
+      name: { 'GET /app/network/api/clients': { clients: [DELIVERED, { ...NEVER, owner_label: 'hall', display_label: 'hall', description_revision: 2 }] } },
+      address: { 'GET /app/network/api/status': { ...CASES.address.had['GET /app/network/api/status'], home_address: '192.168.1.20:7657' } },
+    };
+    for (const [what, one] of Object.entries(CASES)) {
+      const usual = journal(copy);
+      const since = journal(copy, newer[what]);
+      let reads = () => false;
+      const p = await boot(env, one.at, { answers: (...asked) => (reads() ? since : usual)(...asked) });
+      p.holds.push((call) => call.method !== 'GET');
+      one.send(p);
+      await settle();
+      const { state, out } = p.kept();
+      p.leave();
+      p.writes()[0].answer(one.taken);
+      await settle();
+      assert.strictEqual(p.window.SolWrites.standing(out), 'saved', what);
+      // What the page is first drawn from is still from before the save.
+      const from = p.calls.length;
+      const path = what === 'name' ? '/app/network/api/clients' : '/app/network/api/status';
+      reads = () => p.calls.slice(from).filter(({ method, url }) => method === 'GET' && url.split('?')[0].endsWith(path)).length > 1;
+      p.window.solPlaces = { ...p.window.solPlaces, arriving: () => state, arrivingOut: () => out };
+      await p.arrive(one.at);
+      await settle();
+      await pass(p, 6000);
+      assert.deepStrictEqual([one.field(p).value || one.field(p).getAttribute('value'), isHeld(p, one), p.kept().unfinished, p.writes().length], [what === 'name' ? 'hall' : '192.168.1.20:7657', false, false, 1], what);
+      p.leave();
+    }
+  });
+
+  await test('a name or an address come back to while its save is out is saved or not once that has ended, also when the first look fails', async () => {
+    for (const [what, one] of Object.entries(CASES)) {
+      for (const answer of ['taken', 'refused']) {
+        let has = {};
+        const usual = journal(copy);
+        const p = await boot(env, one.at, { answers: (...asked) => (has.answers || usual)(...asked) });
+        const held = () => Boolean(one.field(p).readOnly || one.field(p).getAttribute('readonly') !== null);
+        p.holds.push((call) => call.method !== 'GET');
+        one.send(p);
+        await settle();
+        assert.strictEqual(held(), true, `${what}: no other words from the press on`);
+        const { state, out } = p.kept();
+        p.leave();
+        p.window.solPlaces = { ...p.window.solPlaces, arriving: () => state, arrivingOut: () => out };
+        await p.arrive(one.at);
+        await settle();
+        const call = p.calls.filter(({ method }) => method !== 'GET');
+        assert.deepStrictEqual([call.length, p.kept().unfinished, held()], [1, true, true], `${what}: nobody knows yet`);
+        assert.strictEqual(p.window.SolWrites.standing(p.kept().out), 'going', `${what}: known for another trip too`);
+        one.send(p, true);
+        await settle();
+        let lost = true;
+        if (answer === 'taken') has = { answers: journal(copy, one.had) };
+        p.holds.push((read) => lost && read.method === 'GET');
+        call[0].answer(...(answer === 'taken' ? [one.taken] : [{ reason_code: 'invalid_config_value', error: 'no' }, 400]));
+        await settle();
+        lost = false;
+        p.calls.filter((read) => read.method === 'GET' && !read.settled).forEach((read) => read.fail(new TypeError('Failed to fetch')));
+        await settle();
+        await pass(p, 6000);
+        assert.deepStrictEqual([p.kept().unfinished, held()], [answer === 'refused', false], `${what}: ${answer}`);
+        assert.strictEqual(p.calls.filter(({ method }) => method !== 'GET').length, 1, `${what}: sent once`);
+        p.leave();
+      }
+    }
+  });
+
+  await test('a name typed on one device waits while the owner is at another, or at the list', async () => {
+    const p = await boot(env, '/app/network/devices/never');
+    type(p, nameField(p), 'half a na');
+    p.press(p.byId('device-detail-back'));
+    await settle();
+    const list = await comeBack(p);
+    assert.ok(list.byId('network-device-detail').hidden && list.kept().unfinished, 'the list is what was left');
+    list.press(onDevice(list, NEVER.cid));
+    await settle();
+    assert.strictEqual(nameIn(list), 'half a na');
+  });
+
+  const apart = (p) => p.byId('network-typed-apart').querySelectorAll('.typed-apart');
+  const typedName = async () => { const p = await boot(env, '/app/network/devices/never'); type(p, nameField(p), 'kitchen'); return p; };
+  const RENAMED = clientsNow(DELIVERED, { ...NEVER, owner_label: 'hall', display_label: 'hall', description_revision: 2 });
+
+  await test('a device renamed meanwhile keeps its new name, with the one typed shown beside it, and one that has that name by now is not unsaved', async () => {
+    const typed = typedName;
+    const other = await comeBack(await typed(), RENAMED);
+    assert.deepStrictEqual([detail(other, '.device-detail-title').textContent, nameIn(other), other.kept().unfinished, other.writes().length], ['hall', 'hall', true, 0]);
+    assert.ok(apart(other).length === 1 && apart(other)[0].textContent.includes('kitchen'));
+    const same = await comeBack(await typed(), clientsNow(DELIVERED, { ...NEVER, owner_label: 'kitchen', display_label: 'kitchen', description_revision: 2 }));
+    assert.deepStrictEqual([nameIn(same), same.kept().unfinished, detail(same, '[data-label-action="cancel"]').hidden], ['kitchen', false, true]);
+  });
+
+  await test('a name typed for a device that has gone, or has another name by now, stays to read until it is discarded, over two trips and on the list', async () => {
+    for (const now of [clientsNow(DELIVERED), RENAMED]) {
+      let back = await comeBack(await typedName(), now);
+      assert.strictEqual(Boolean(detail(back, '[data-device-not-found]')), now !== RENAMED);
+      for (let trip = 1; trip <= 2; trip += 1) {
+        assert.ok(apart(back).length === 1 && apart(back)[0].textContent.includes('kitchen') && detail(back, '.typed-apart'), `trip ${trip}`);
+        assert.ok(back.kept().unfinished && back.writes().length === 0);
+        back = await comeBack(back, now);
+      }
+      back.press(back.byId('device-detail-back'));
+      await settle();
+      assert.ok(apart(back).length === 1 && !detail(back, '.typed-apart'), 'on the list as well');
+      const drop = apart(back)[0].querySelector('button');
+      drop.focus();
+      back.press(drop);
+      assert.deepStrictEqual([apart(back).length, back.kept().unfinished, back.doc.activeElement === back.doc.body], [0, false, false]);
+      const last = await comeBack(back, now);
+      assert.deepStrictEqual([apart(last).length, last.kept().unfinished], [0, false]);
+    }
+  });
+
+  await test('a name typed for a device that goes while the page is open stays to read, and one the owner forgets takes its name along', async () => {
+    let gone = false;
+    const p = await boot(env, '/app/network/devices/never', { answers: journal(copy, { 'GET /app/network/api/clients': () => ({ clients: gone ? [DELIVERED] : [DELIVERED, NEVER] }) }) });
+    type(p, nameField(p), 'kitchen');
+    p.byId('device-detail-back').focus();
+    gone = true;
+    await pass(p, 31000);
+    assert.ok(detail(p, '[data-device-not-found]') && apart(p)[0].textContent.includes('kitchen') && p.kept().unfinished);
+
+    const own = await typedName();
+    own.press(detail(own, '[data-forget-action="ask"]'));
+    own.press(detail(own, '[data-forget-action="confirm"]'));
+    await settle();
+    assert.ok(own.byId('network-device-detail').hidden, 'forgotten');
+    assert.deepStrictEqual([apart(own).length, own.kept().unfinished], [0, false]);
+  });
+
+  await test('the page the owner was on is what is kept, though the browser is at the next one already', async () => {
+    const p = await boot(env, '/app/network/#devices');
+    const leaving = () => {
+      const { pathname, search, hash } = p.window.location;
+      p.window.history.pushState({}, '', '/app/home/');
+      const { href } = p.kept();
+      p.window.history.pushState({}, '', pathname + search + hash);
+      return href;
+    };
+    assert.strictEqual(leaving(), '/app/network/#devices');
+    p.press(onDevice(p, DELIVERED.cid));
+    await settle();
+    const device = p.window.location.pathname;
+    assert.ok(device.startsWith('/app/network/devices/') && leaving() === device, device);
+    // The browser can be there for a while, with the owner asked about something here.
+    p.window.history.pushState({}, '', '/app/home/#now');
+    p.window.fire({ type: 'hashchange' });
+    assert.strictEqual(p.kept().href, device);
+    p.window.history.pushState({}, '', device);
+    p.press(p.byId('device-detail-back'));
+    await settle();
+    assert.strictEqual(leaving(), '/app/network/');
+  });
+
+  await test('nothing is kept but what is named here', async () => {
+    const p = await boot(env, '/app/network/?pair=phone');
+    assert.ok(!p.byId('link-pairing-dialog').hidden);
+    const shown = p.byId('link-pairing-dialog').querySelector('#link-pairing-link-value').textContent;
+    assert.strictEqual(shown, material().pair_link);
+    const kept = p.kept().state;
+    assert.deepStrictEqual(Object.keys(kept).sort(), ['address', 'apart', 'list', 'names', 'reach', 'unused']);
+    for (const secret of [shown, material().nonce]) assert.ok(!JSON.stringify(kept).includes(secret), secret);
+  });
+
+  await test('a name typed for a device the owner forgets goes with it, also when the list says so before the answer', async () => {
+    let gone = false;
+    const own = await boot(env, '/app/network/devices/never', { answers: journal(copy, { 'GET /app/network/api/clients': () => ({ clients: gone ? [DELIVERED] : [DELIVERED, NEVER] }) }) });
+    type(own, nameField(own), 'kitchen');
+    own.holds.push((call) => call.url.endsWith('/forget'));
+    own.press(detail(own, '[data-forget-action="ask"]'));
+    own.press(detail(own, '[data-forget-action="confirm"]'));
+    await settle();
+    gone = true;
+    own.byId('device-detail-back').focus();
+    await pass(own, 31000);
+    const forget = own.writes().find((call) => call.url.endsWith('/forget'));
+    if (!forget.settled) forget.fail(new TypeError('Failed to fetch'));
+    await pass(own, 31000);
+    assert.deepStrictEqual([apart(own).length, own.kept().unfinished], [0, false]);
+  });
+
+  await test('a home address typed and not applied is there again, also after another way in was looked at or an offered one picked', async () => {
+    const p = await boot(env, '/app/network/');
+    p.byId('link-host-address-override').open = true;
+    type(p, p.byId('link-host-address-input'), 'journal.example:7657');
+    p.press(p.byId('link-seg-hosted'));
+    const back = await comeBack(p);
+    assert.deepStrictEqual([back.byId('link-host-address-input').value, back.byId('link-host-address-override').open, back.byId('link-seg-hosted').getAttribute('aria-checked'), back.kept().unfinished], ['journal.example:7657', true, 'true', true]);
+    const saved = await comeBack(back, { 'GET /app/network/api/status': { posture: 'direct', reachability: 'online', device_addresses: [], vpn: null, home_address: 'journal.example:7657', home_candidates: [] } });
+    assert.strictEqual(saved.kept().unfinished, false);
+    const none = await boot(env, '/app/network/', { answers: journal(copy, { 'GET /app/network/api/status': { posture: 'direct', reachability: 'online', device_addresses: [], vpn: null, home_address: '', home_candidates: [] } }) });
+    type(none, none.byId('link-host-address-input'), 'journal');
+    type(none, none.byId('link-host-address-input'), '');
+    assert.deepStrictEqual([none.kept().state.address, none.kept().unfinished], [null, false], 'typed and taken out again');
+
+    const offered = { posture: 'direct', reachability: 'online', device_addresses: [], vpn: null, home_address: '192.168.1.5:7657', home_candidates: [{ address: '192.168.1.5:7657', selected: true }, { address: '10.0.0.5:7657', selected: false }] };
+    const pick = await boot(env, '/app/network/', { answers: journal(copy, { 'GET /app/network/api/status': () => offered }) });
+    type(pick, pick.byId('link-host-address-input'), 'journal.example:7657');
+    const radio = pick.byId('link-home-candidates-list').querySelectorAll('input')[1];
+    radio.checked = true;
+    offered.home_address = '10.0.0.5:7657';
+    pick.doc.dispatch(radio, { type: 'change' });
+    await settle();
+    await pass(pick, 16000);
+    assert.strictEqual(pick.byId('link-host-address-input').value, 'journal.example:7657', 'what was typed stays');
+  });
+
+  await test('the way up from a device shows the list where it was, on that device, also after a trip', async () => {
+    const opened = async () => {
+      const p = await boot(env, '/app/network/');
+      p.q('details[data-client-details="group-never"]').open = true;
+      p.window.scrollY = 640;
+      p.press(onDevice(p, NEVER.cid));
+      await settle();
+      assert.strictEqual(p.window.scrollY, 0);
+      return p;
+    };
+    for (const p of [await opened(), await comeBack(await opened())]) {
+      p.press(p.byId('device-detail-back'));
+      await settle();
+      assert.strictEqual(p.window.scrollY, 640);
+      assert.ok(p.doc.activeElement === onDevice(p, NEVER.cid), focusOn(p));
+      assert.ok(p.q('details[data-client-details="group-never"]').open === true, 'its fold is open still');
+    }
+    const p = await opened();
+    p.window.history.back();
+    await settle();
+    assert.ok(p.window.scrollY === 640 && p.doc.activeElement === onDevice(p, NEVER.cid), 'and so does Back');
+  });
+
+  await test('another device opens with its technical details folded', async () => {
+    const p = await boot(env, '/app/network/devices/never');
+    detail(p, '.device-detail-tech').open = true;
+    p.press(p.byId('device-detail-back'));
+    p.press(onDevice(p, DELIVERED.cid));
+    await settle();
+    assert.ok(detail(p, '.device-detail-tech').open !== true);
+  });
+
+  await test('Back closes the pairing window and ends its code, and a return opens none', async () => {
+    const p = await boot(env, '/app/network/?pair=phone');
+    let back = null;
+    let released = 0;
+    const kept = JSON.stringify(p.kept());
+    assert.ok(!p.byId('link-pairing-dialog').hidden && !kept.includes('go.example') && !kept.includes('nonce') && !kept.includes('pair='), 'the code and what opened it are not kept');
+    p.doc.dispatch(p.byId('link-pairing-dialog'), { type: 'keydown', key: 'Escape' });
+    await settle();
+    p.window.solRouter.holdBack = (fn) => { back = fn; return () => { released += 1; }; };
+    p.press(p.q('[data-pairing-action="open"]'));
+    await settle();
+    assert.ok(back !== null && !p.byId('link-pairing-dialog').hidden);
+    back();
+    await settle();
+    assert.ok(p.byId('link-pairing-dialog').hidden && p.window.SolViews.current() !== null, 'the window goes, the view stays');
+    p.press(p.q('[data-pairing-action="open"]'));
+    await settle();
+    p.doc.dispatch(p.byId('link-pairing-dialog'), { type: 'keydown', key: 'Escape' });
+    await settle();
+    assert.strictEqual(released, 1, 'closed another way, it gives its step back');
+    const again = await comeBack(p);
+    assert.ok(again.byId('link-pairing-dialog').hidden && again.writes().length === 0);
+  });
+
+  await test('a question whether to forget a device is not asked again by a return', async () => {
+    const p = await boot(env, '/app/network/devices/never');
+    p.press(detail(p, '[data-forget-action="ask"]'));
+    const back = await comeBack(p);
+    assert.ok(detail(back, '.client-forget-confirm').hidden && back.writes().length === 0);
   });
 
   return cases;

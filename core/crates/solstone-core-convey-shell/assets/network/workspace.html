@@ -10,6 +10,7 @@
   <div id="network-list-shell">
   <h1 class="page-title">{{journal.window.view.network.label}}</h1>
   <p class="link-brandlock" data-copy="BRANDLOCK_LINE"></p>
+  <div id="network-typed-apart"></div>
   <div id="network-access-notice" hidden></div>
 
   <section id="link-identity-header" class="link-identity" hidden>
@@ -47,7 +48,7 @@
   <section id="network-devices-section" class="network-devices-section" aria-label="{{journal.window.network.accessible.name.devices}}">
     <div class="network-devices-head">
       <h2 class="section-title" id="devices" tabindex="-1">{{journal.window.network.section.heading.devices}}</h2>
-      <button type="button" class="modal-primary-btn" data-pairing-action="open" data-copy="DEVICE_PAIR_CTA"></button>
+      <button type="button" class="modal-primary-btn" data-pairing-action="open" data-copy="DEVICE_PAIR_CTA" data-place-part="pair"></button>
     </div>
     <div id="clientsList" role="list">
       <div class="surface-state surface-state--loading" role="status" aria-busy="true">
@@ -147,20 +148,21 @@
         <div id="link-home-candidates-list" class="link-home-candidates-list"></div>
         <p id="link-home-candidates-problem" class="link-home-candidates-problem" role="status" hidden></p>
       </div>
-      <details id="link-host-address-override" class="link-host-address-override">
+      <details id="link-host-address-override" class="link-host-address-override" data-place="home address">
         <summary data-copy="REACH_HOST_ADDRESS_DISCLOSURE"></summary>
         <p class="link-host-address-note" data-copy="REACH_HOST_ADDRESS_NOTE"></p>
         <div class="link-host-address-controls">
           <input
             type="text"
             id="link-host-address-input"
+            data-place-part="address"
             class="link-host-address-input"
             data-copy-attr="placeholder:REACH_HOST_ADDRESS_PLACEHOLDER"
             autocomplete="off"
             inputmode="url"
           >
-          <button type="button" id="link-host-address-apply" data-copy="REACH_HOST_ADDRESS_APPLY_LABEL"></button>
-          <button type="button" id="link-host-address-clear" data-copy="REACH_HOST_ADDRESS_CLEAR_LABEL"></button>
+          <button type="button" id="link-host-address-apply" data-place-part="apply" data-copy="REACH_HOST_ADDRESS_APPLY_LABEL"></button>
+          <button type="button" id="link-host-address-clear" data-place-part="clear" data-copy="REACH_HOST_ADDRESS_CLEAR_LABEL"></button>
         </div>
         <p id="link-host-address-error" class="link-host-address-error" role="alert" hidden></p>
       </details>
@@ -247,7 +249,7 @@
 
   <section id="network-device-detail" class="device-detail" data-device-detail-ready="false" hidden>
     <nav class="device-detail-nav" aria-label="{{journal.window.view.network.label}}">
-      <a id="device-detail-back" class="device-detail-back" href="/app/network/" data-device-back="true">&lsaquo; {{journal.window.view.network.label}}</a>
+      <a id="device-detail-back" class="sol-parent" href="/app/network/" data-device-back="true" data-place-part="all devices">{{journal.window.view.network.label}}</a>
     </nav>
     <div id="device-detail-access-notice" hidden></div>
     <div id="device-detail-body"></div>
@@ -374,9 +376,8 @@ solstone-linux setup &lt; pairing-link.txt
   .device-detail { display: flex; flex-direction: column; gap: 1rem; }
   #device-detail-body { display: flex; flex-direction: column; gap: 1rem; }
   .device-detail-nav { display: flex; align-items: center; }
-  .device-detail-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px 0 0; color: var(--orange-text-aa); font-weight: 600; font-size: 0.94rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-  .device-detail-back:hover { text-decoration-thickness: 2px; }
-  .device-detail-back:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+  .typed-apart { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0 0 1rem; padding: 0.75rem 0.95rem; border: 1px solid var(--hairline-2); border-radius: 8px; background: var(--cream); }
+  .typed-apart p { flex: 1 1 16rem; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
   .device-detail-access-notice-bar { margin: 0; padding: 0.75em 1em; border-left: 3px solid var(--focus); background: var(--cream-bright); border-radius: 6px; scroll-margin-top: 24px; scroll-margin-bottom: 96px; }
   .device-detail-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .device-detail-title-wrap { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
@@ -1154,11 +1155,12 @@ solstone-linux setup &lt; pairing-link.txt
     if (!workspaceRoot) throw new Error('network has no root');
     // The page's copy, from the state read. Only this mount reads it.
     let linkCopy = {};
-    // view:ready is reported once per mount: the gate's "try again" loads again.
-    let readyReported = false;
+    // Ready once per mount, but an error can still turn into content: the gate's "try
+    // again" loads again.
+    let readyReported = null;
     function reportNetworkReady(state) {
-      if (readyReported) return;
-      readyReported = true;
+      if (readyReported === state || (readyReported && readyReported !== 'error')) return;
+      readyReported = state;
       ctx.ready(state);
     }
     const stateGate = document.getElementById('link-state-gate');
@@ -1269,7 +1271,8 @@ solstone-linux setup &lt; pairing-link.txt
     const homeAddressUnusable = document.getElementById('link-home-address-unusable');
     const hostAddressInput = document.getElementById('link-host-address-input');
     // Whether the host address field holds what the owner typed, not the journal's address.
-    let hostAddressTyped = false;
+    let hostAddressTyped = typeof ctx.place?.address === 'string';
+    let homeAddressNow = '';
     const hostAddressApply = document.getElementById('link-host-address-apply');
     const hostAddressClear = document.getElementById('link-host-address-clear');
     const hostAddressError = document.getElementById('link-host-address-error');
@@ -1298,6 +1301,16 @@ solstone-linux setup &lt; pairing-link.txt
     let viewedMode = null;
     let userSelectedMode = false;
     let lastPosture = null;
+    // What the owner had on the page as they left it. Each part is used once,
+    // where it is drawn, and until then it is kept again as it was.
+    let leftReach = ctx.place?.reach || null;
+    let leftUnused = ctx.place?.unused ?? null;
+    // Where the list was when a device was opened from it.
+    let listAt = ctx.place?.list || null;
+    if (hostAddressTyped) {
+      hostAddressInput.value = ctx.place.address;
+      hostAddressOverride.open = true;
+    }
     let reachRevealed = false;
     let linkInitialized = false;
     // Private-link product phases that finish the setup poll.
@@ -1654,7 +1667,7 @@ solstone-linux setup &lt; pairing-link.txt
       homeCandidatePending = address;
       setHomeCandidateRadiosBusy(true);
       try {
-        const { state, refreshed } = await submitHostAddress(address);
+        const { state, refreshed } = await submitHostAddress(address, { picked: true });
         if (state === 'dropped') return;
         if (state === 'saved' && !refreshed) showHomeCandidateWriteError(homeCandidatesPicker?.dataset.refreshFail || '');
         if (state !== 'saved' && hostAddressOverride) hostAddressOverride.open = true;
@@ -1854,6 +1867,8 @@ solstone-linux setup &lt; pairing-link.txt
 
     function renderHomeAddress(data) {
       const homeAddress = typeof data?.home_address === 'string' ? data.home_address : '';
+      homeAddressNow = homeAddress;
+      if (hostAddressInput?.value.trim() === homeAddress && !(hostAddressTyped && hostAddressBack())) hostAddressTyped = false;
       setText(homeAddressEl, homeAddress);
       setHidden(homeAddressRow, !homeAddress);
       // An address the owner has typed stays until a write sends one; otherwise "apply" after a
@@ -1886,6 +1901,11 @@ solstone-linux setup &lt; pairing-link.txt
         viewedMode = posture === 'spl' ? 'hosted' : 'byo';
       }
       lastPosture = posture;
+      if (leftReach?.posture === posture) {
+        userSelectedMode = true;
+        viewedMode = leftReach.mode;
+      }
+      leftReach = null;
       updateReachSelectorVisibility();
       renderSelector(data || {});
 
@@ -1899,13 +1919,19 @@ solstone-linux setup &lt; pairing-link.txt
 
     // An address whose save couldn't be confirmed, until a status shows it.
     let homeAddressDoubt = null;
+    // What its field sent. While others can still land, the journal's own, typed again, is
+    // a change.
+    const addressSent = window.SolWrites.sentWords('network');
+    const hostAddressBack = () => addressSent.others('address', hostAddressInput?.value);
 
     // Saves the home address and draws what became of it. `refreshed`: the page
     // shows the journal's status from after the save.
-    async function submitHostAddress(address) {
+    async function submitHostAddress(address, { picked = false, taken = null } = {}) {
       const body = JSON.stringify({ home_address: address });
       const wanted = (address || '').trim();
       const typed = hostAddressInput?.value;
+      const carries = taken || {};
+      addressSent.went('address', picked || address === null ? wanted : typed, carries);
       async function draw(result) {
         if (result.state === 'dropped') return result;
         homeAddressDoubt = result.state === 'unconfirmed' ? { wanted, draw } : null;
@@ -1915,10 +1941,13 @@ solstone-linux setup &lt; pairing-link.txt
           return result;
         }
         setHostAddressError('');
-        // What was typed since stays.
-        if (hostAddressInput?.value === typed) hostAddressTyped = false;
+        addressSent.drawn('address');
+        // What was typed since stays, and so does what was typed before one of the
+        // journal's own addresses was picked.
+        if (!picked && hostAddressInput?.value === typed) hostAddressTyped = false;
+        if (result.value) homeAddressNow = wanted;
         // The read that showed it is drawn already, but not into a field still being typed in.
-        if (!result.value) renderHomeAddress(latestStatus);
+        if (!result.value && statusDrawn) renderHomeAddress(latestStatus);
         return { ...result, refreshed: result.value ? await refreshStatus({ fresh: true }) : true };
       }
       return draw(await during(window.SolWrites.settle(ctx, {
@@ -1926,6 +1955,7 @@ solstone-linux setup &lt; pairing-link.txt
         intent: body,
         kind: 'home-address',
         repeatable: true,
+        carries,
         send: () => ctx.read('/app/network/host-address', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body, noAuthRedirect: true,
         }),
@@ -1937,17 +1967,21 @@ solstone-linux setup &lt; pairing-link.txt
     }
 
     // Saving and clearing set the one address, so neither starts while the other is out.
-    async function changeHostAddress(address) {
-      const buttons = [hostAddressApply, hostAddressClear];
-      if (buttons.some(isBusy)) return;
-      buttons.forEach((button) => setBusy(button, true));
+    // `taken`: what it went with on the owner's last visit (`SolWrites.takeUp`).
+    async function changeHostAddress(address, taken = null) {
+      if ([hostAddressApply, hostAddressClear].some(isBusy)) return;
+      holdHostAddress(true);
       try {
-        await submitHostAddress(address);
+        await submitHostAddress(address, { taken });
       } finally {
-        buttons.forEach((button) => setBusy(button, false));
+        holdHostAddress(false);
       }
     }
-
+    // The field takes no others meanwhile: one changed back would pass for unchanged.
+    function holdHostAddress(busy) {
+      [hostAddressApply, hostAddressClear].forEach((button) => { if (button) setBusy(button, busy); });
+      if (hostAddressInput) hostAddressInput.readOnly = busy;
+    }
 
     function applyStatus(data) {
       revealStatusPanel();
@@ -2374,7 +2408,7 @@ solstone-linux setup &lt; pairing-link.txt
 
     hostAddressApply?.addEventListener('click', () => { if (hostAddressInput) changeHostAddress(hostAddressInput.value); });
     hostAddressClear?.addEventListener('click', () => changeHostAddress(null));
-    hostAddressInput?.addEventListener('input', () => { hostAddressTyped = true; setHostAddressError(''); });
+    hostAddressInput?.addEventListener('input', () => { hostAddressTyped = hostAddressInput.value.trim() !== homeAddressNow || hostAddressBack(); setHostAddressError(''); });
     splCheckAgain?.addEventListener('click', () => {
       refreshStatus();
       refreshPrivateLinkStatus();
@@ -2848,12 +2882,19 @@ solstone-linux setup &lt; pairing-link.txt
       return deviceSlugOf(window.location?.pathname);
     }
 
-    function pushSubpath(url) {
+    // The page the owner is on in here. On a back the browser is at the next one
+    // already by the time this one is asked for its place.
+    let shownAt = location.pathname + location.hash;
+    const noteShown = () => { if (/^\/app\/network(\/|$)/.test(location.pathname)) shownAt = location.pathname + location.hash; };
+    ctx.on(window, 'hashchange', noteShown);
+
+    function pushSubpath(url, options) {
       if (ctx.history && typeof ctx.history.push === 'function') {
-        ctx.history.push(url);
+        ctx.history.push(url, options);
       } else if (window.history && typeof window.history.pushState === 'function') {
         window.history.pushState(null, '', url);
       }
+      noteShown();
     }
 
     function replaceSubpath(url) {
@@ -2862,6 +2903,7 @@ solstone-linux setup &lt; pairing-link.txt
       } else if (window.history && typeof window.history.replaceState === 'function') {
         window.history.replaceState(null, '', url);
       }
+      noteShown();
     }
 
     function clientDisplayName(client, allClients = lastClients) {
@@ -2880,7 +2922,10 @@ solstone-linux setup &lt; pairing-link.txt
     let lastClients = null;
     let clientsLoadError = null;
     const clientLabels = window.NetworkRender.createClientLabels({
-      request: async (cid, label, late) => {
+      drafts: (ctx.place?.names || []).map((one, n) => ({ ...one, carries: ctx.placeOut?.[n] })),
+      apart: ctx.place?.apart || [],
+      showApart: () => { if (!ctx.disposed) drawApart(); },
+      request: async (cid, label, late, carries) => {
         ++clientsEpoch;
         const body = JSON.stringify({ label });
         try {
@@ -2888,6 +2933,7 @@ solstone-linux setup &lt; pairing-link.txt
             subject: `label ${cid}`,
             intent: body,
             repeatable: true,
+            carries,
             send: () => ctx.read(`/app/network/api/clients/${encodeURIComponent(cid)}/label`, {
               method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body, noAuthRedirect: true,
             }),
@@ -2929,6 +2975,36 @@ solstone-linux setup &lt; pairing-link.txt
       },
     });
 
+    // The names with no field to go back to, on the page that shows.
+    const apartHost = document.getElementById('network-typed-apart');
+    function drawApart() {
+      (activeDeviceSlug() ? detailBody : document.getElementById('network-access-notice')).before(apartHost);
+      const drawn = new Map([...apartHost.children].map((box) => [Number(box.dataset.apart), box]));
+      const boxes = clientLabels.apart().map(({ n, now }) => {
+        if (drawn.has(n)) return drawn.get(n);
+        const box = document.createElement('div');
+        box.className = 'typed-apart';
+        box.dataset.apart = n;
+        box.dataset.place = `typed ${n}`;
+        const text = document.createElement('p');
+        text.textContent = window.JournalI18n.render('journal.window.shared.typed.unsaved', [['text', now]]);
+        const drop = document.createElement('button');
+        drop.type = 'button';
+        drop.className = 'link-btn-secondary';
+        drop.dataset.placePart = 'discard';
+        drop.textContent = window.JournalI18n.render('journal.window.shared.typed.discard');
+        drop.addEventListener('click', () => {
+          const held = document.activeElement === drop;
+          clientLabels.discard(n);
+          if (held) (apartHost.querySelector('button') || (activeDeviceSlug() ? detailBody.querySelector('.device-detail-title, [data-device-not-found="true"]') : document.getElementById('devices')))?.focus?.();
+        });
+        box.append(text, drop);
+        return box;
+      });
+      drawn.forEach((box) => { if (!boxes.includes(box)) box.remove(); });
+      boxes.forEach((box) => { if (box.parentNode !== apartHost) apartHost.append(box); });
+    }
+
     function detailLabelFormHTML(client) {
       const state = clientLabels.editor(client.cid);
       if (!state) return '';
@@ -2936,16 +3012,16 @@ solstone-linux setup &lt; pairing-link.txt
       const hasCustomName = Boolean(client.owner_label);
       const showCancel = Boolean(state.dirty);
       return `
-        <div class="client-label-section" data-label-cid-wrap="${cid}">
+        <div class="client-label-section" data-label-cid-wrap="${cid}" data-place="name">
           <form data-label-cid="${cid}" aria-busy="${state.pending}">
             <label for="client-label-${cid}">${window.JournalI18n.renderHtml('journal.window.network.field.label.your.name.for.this.device')}</label>
-            <input id="client-label-${cid}" data-label-action="input" type="text" value="${escapeHtml(state.draft)}"
+            <input id="client-label-${cid}" data-label-action="input" data-place-part="name" type="text" value="${escapeHtml(state.draft)}"
               aria-describedby="client-label-help-${cid}" ${state.pending ? 'readonly' : ''}>
             <p id="client-label-help-${cid}">${window.JournalI18n.renderHtml('journal.window.network.visible.text.leave.blank.to.use.the.device')}</p>
             <div class="client-label-actions">
-              <button type="submit" data-label-action="save" aria-disabled="${state.pending}">${window.JournalI18n.renderHtml('journal.window.network.button.label.save.name')}</button>
-              <button type="button" data-label-action="clear" aria-disabled="${state.pending}"${hasCustomName ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.clear.your.name')}</button>
-              <button type="button" data-label-action="cancel" aria-disabled="${state.pending}"${showCancel ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.cancel.edit')}</button>
+              <button type="submit" data-label-action="save" data-place-part="save" aria-disabled="${state.pending}">${window.JournalI18n.renderHtml('journal.window.network.button.label.save.name')}</button>
+              <button type="button" data-label-action="clear" data-place-part="clear" aria-disabled="${state.pending}"${hasCustomName ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.clear.your.name')}</button>
+              <button type="button" data-label-action="cancel" data-place-part="cancel" aria-disabled="${state.pending}"${showCancel ? '' : ' hidden'}>${window.JournalI18n.renderHtml('journal.window.network.button.label.cancel.edit')}</button>
             </div>
           </form>
           <p role="status" class="client-label-status">${escapeHtml(state.message)}</p>
@@ -2957,7 +3033,7 @@ solstone-linux setup &lt; pairing-link.txt
       const name = clientDisplayName(client);
       return `
         <div class="client-forget" data-forget-cid="${escapeHtml(client.cid)}">
-          <button type="button" class="client-forget-open" data-forget-action="ask">${window.JournalI18n.renderHtml('journal.window.network.button.label.forget.this.device')}</button>
+          <button type="button" class="client-forget-open" data-forget-action="ask" data-place-part="forget">${window.JournalI18n.renderHtml('journal.window.network.button.label.forget.this.device')}</button>
           <div class="client-forget-confirm" hidden>
             <p class="client-forget-question">${window.JournalI18n.renderHtml('journal.window.network.device.forget.confirm', [['device_name', name || '']])}</p>
             <div class="client-forget-buttons">
@@ -3041,7 +3117,9 @@ solstone-linux setup &lt; pairing-link.txt
         clientsList.innerHTML = emptyStateHTML();
         return;
       }
-      const openUnused = Boolean(clientsList.querySelector('details[data-client-details="group-never"]')?.open);
+      const drawnUnused = clientsList.querySelector('details[data-client-details="group-never"]');
+      const openUnused = drawnUnused ? drawnUnused.open : Boolean(leftUnused);
+      leftUnused = null;
       const active = [];
       const unused = [];
       for (const client of clients) {
@@ -3063,11 +3141,14 @@ solstone-linux setup &lt; pairing-link.txt
         const grid = document.createElement('div');
         grid.className = 'sol-device-grid';
         for (const client of rows) {
-          grid.appendChild(dc.renderCard(document, client, {
+          const card = dc.renderCard(document, client, {
             mode: 'network',
             allClients: clients,
             nowMs: Date.now(),
-          }));
+          });
+          card.dataset.place = client.cid;
+          card.querySelector('.sol-device-card-head').dataset.placePart = 'open';
+          grid.appendChild(card);
         }
         return grid;
       };
@@ -3149,7 +3230,9 @@ solstone-linux setup &lt; pairing-link.txt
 
       ensurePairedAlertsLoaded();
 
-      const techWasOpen = Boolean(detailBody.querySelector('.device-detail-tech')?.open);
+      // Another device opens with its details folded.
+      const techWasOpen = detailBody.querySelector('.device-detail-header')?.dataset.deviceCid === client.cid
+        && Boolean(detailBody.querySelector('.device-detail-tech')?.open);
       const forgetRowBefore = detailBody.querySelector('.client-forget');
       const forgetWasOpen = forgetRowBefore?.dataset.forgetCid === client.cid
         && forgetRowBefore.querySelector('.client-forget-confirm')?.hidden === false;
@@ -3298,7 +3381,7 @@ solstone-linux setup &lt; pairing-link.txt
       if (alertsRow) factsRows.push(alertsRow);
 
       html += `
-        <section class="device-detail-card" data-device-details-card="true">
+        <section class="device-detail-card" data-device-details-card="true" data-place="details">
           <h2>${window.JournalI18n.renderHtml('journal.window.network.device.details.heading')}</h2>
           <dl class="device-detail-facts">${factsRows.join('')}</dl>
         </section>
@@ -3332,7 +3415,7 @@ solstone-linux setup &lt; pairing-link.txt
       const showForget = client.can_forget === true && !forgetRefusedCids.has(client.cid);
       const unpairBtnHtml = `<button type="button" class="device-detail-unpair-btn danger" data-cid="${escapeHtml(client.cid)}" data-network-action="unpair">${window.JournalI18n.renderHtml('journal.window.network.button.label.unpair')}</button>`;
       html += `
-        <section class="device-detail-card" data-device-remove-card="true">
+        <section class="device-detail-card" data-device-remove-card="true" data-place="remove">
           <h2>${window.JournalI18n.renderHtml('journal.window.network.device.remove.heading')}</h2>
           <div class="device-detail-remove-actions">
             ${showForget ? forgetActionHTML(client) : unpairBtnHtml}
@@ -3367,6 +3450,7 @@ solstone-linux setup &lt; pairing-link.txt
 
     function syncSubpathView() {
       if (!listShell || !detailShell) return;
+      drawApart();
       const slug = activeDeviceSlug();
       if (slug) {
         if (clientsLoadedOk) {
@@ -3418,21 +3502,65 @@ solstone-linux setup &lt; pairing-link.txt
       if (!isDetailLink && !isListLink) return;
       event.preventDefault();
       activeDetailHighlight = null;
-      pushSubpath(rawHref);
+      if (isDetailLink && !activeDeviceSlug()) {
+        listAt = { y: window.scrollY || 0, cid: anchor.closest('.client-card')?.dataset.cid || null };
+      }
+      pushSubpath(rawHref, { link: isDetailLink });
       accessHighlight?.sync?.();
       syncSubpathView();
       if (isDetailLink) {
         window.scrollTo?.(0, 0);
         (detailBody?.querySelector('.device-detail-title') || detailBody?.querySelector('[data-device-not-found="true"]'))?.focus?.({ preventScroll: true });
       } else {
-        document.getElementById('devices')?.focus?.({ preventScroll: true });
+        backToList();
       }
     });
 
+    // The list as it was when the device was opened from it, on that device's card.
+    function backToList() {
+      const at = listAt;
+      listAt = null;
+      if (at) window.scrollTo?.(0, at.y);
+      const card = at?.cid && clientsList.querySelector(`.client-card[data-cid="${CSS.escape(at.cid)}"] .sol-device-card-head`);
+      (card || document.getElementById('devices'))?.focus?.({ preventScroll: true });
+    }
+
     ctx.on(window, 'popstate', () => {
+      noteShown();
       activeDetailHighlight = null;
       syncSubpathView();
+      if (listAt && !activeDeviceSlug()) backToList();
     });
+
+    // A code, an invitation and an open question are in none of this: each is
+    // asked for again. The address leaves out what it opened with.
+    ctx.keep({
+      save() {
+        const names = clientLabels.unsent();
+        const address = hostAddressTyped ? hostAddressInput.value : null;
+        const went = address === null ? [] : [addressSent.out('address', address)];
+        const out = [...clientLabels.went(), ...went];
+        const unused = clientsList.querySelector('details[data-client-details="group-never"]');
+        return {
+          state: {
+            names,
+            apart: clientLabels.apart(),
+            address,
+            reach: leftReach || (userSelectedMode ? { mode: viewedMode, posture: lastPosture } : null),
+            unused: unused ? unused.open : leftUnused,
+            list: listAt,
+          },
+          href: shownAt,
+          unfinished: Boolean(names.length || clientLabels.apart().length || address !== null),
+          out: [...out, ...clientLabels.apart().map(() => null)],
+        };
+      },
+    });
+    ctx.whenSent(async () => (await Promise.all([refreshStatus({ fresh: true }), loadClients()])).every(Boolean));
+    const addressCame = hostAddressTyped ? ctx.placeOut?.[(ctx.place.names || []).length] : null;
+    if (window.SolWrites.standing([addressCame]) !== null) {
+      changeHostAddress(hostAddressInput.value, window.SolWrites.takeUp([addressCame])[0]);
+    }
 
     // Label form events inside Device Detail
     workspaceRoot.addEventListener('input', (event) => {
@@ -3666,10 +3794,11 @@ solstone-linux setup &lt; pairing-link.txt
       const epoch = clientsEpoch + 1;
       try {
         await readClients({ focusFrom });
+        return true;
       } catch (err) {
-        if (epoch !== clientsEpoch) return;
+        if (epoch !== clientsEpoch) return false;
         // No answer says nothing about the devices on the page.
-        if (clientsLoadedOk && window.readOutcome(err) === 'transient') return;
+        if (clientsLoadedOk && window.readOutcome(err) === 'transient') return false;
         clientsLoadedOk = false;
         clientsLoadError = err;
         drawnClientsKey = null;
@@ -3683,6 +3812,7 @@ solstone-linux setup &lt; pairing-link.txt
         if (activeDeviceSlug()) {
           renderDeviceDetailError(err);
         }
+        return false;
       }
     }
 
@@ -3796,11 +3926,13 @@ solstone-linux setup &lt; pairing-link.txt
           return;
         }
         setRemoval(cid, null);
+        clientLabels.forget(cid);
         if (said) closeError(said);
         const active = document.activeElement;
         const holds = held && here && (active === document.body || workspaceRoot.contains(active));
         if (here && from) {
           activeDetailHighlight = null;
+          listAt = null;
           replaceSubpath('/app/network/');
           accessHighlight?.sync?.();
           syncSubpathView();
@@ -3895,7 +4027,7 @@ solstone-linux setup &lt; pairing-link.txt
     });
 
     let clientsDrawn = false;
-    let landingDue = window.solRouter?.arrival?.() !== 'pop';
+    let landingDue = !ctx.place && window.solRouter?.arrival?.() !== 'pop';
     function maybeLandOnDevices() {
       if (accessHighlight?.hasOccurrence?.() || activeDeviceSlug() || !landingDue || !revealed || !clientsDrawn) return;
       landingDue = false;

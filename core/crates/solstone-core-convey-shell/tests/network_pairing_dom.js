@@ -933,6 +933,45 @@ async function main() {
     }
   });
 
+  await testCase('a back ends the code, and one that can\'t be ended lets the next back leave, and is told', async () => {
+    const invited = async () => {
+      const env = createEnvironment(manifestDir, { ceremony: { keyedPairing: true } });
+      const held = [];
+      env.window.document.querySelector = () => null;
+      env.window.solRouter = { holdBack(fn) { held.push(fn); return () => { if (held.includes(fn)) held.splice(held.indexOf(fn), 1); }; } };
+      env.back = async () => { const fn = held.pop(); fn?.(); await settle(); return Boolean(fn); };
+      env.fetchQueue.push(response(material()));
+      env.click(env.opener);
+      await settle();
+      env.fetchQueue.push(response(material({ nonce: undefined, window: '2'.repeat(32), mark: {} })));
+      env.click(env.nodes.get('link-pairing-updated'));
+      await settle();
+      return env;
+    };
+    const closing = { invitation: 'close', window: '2'.repeat(32) };
+    const refused = () => [response({}, 503), response({ present: true, used: false })];
+
+    const env = await invited();
+    env.fetchQueue.push(response({ present: false }));
+    assert.strictEqual(await env.back(), true);
+    assert.deepStrictEqual(JSON.parse(env.requests[2].request.body), closing);
+    assert.deepStrictEqual([env.dialog.hidden, await env.back()], [true, false], 'over, and the next back is the page\'s own');
+
+    const stuck = await invited();
+    stuck.fetchQueue.push(...refused());
+    assert.strictEqual(await stuck.back(), true);
+    assert.deepStrictEqual([stuck.dialog.hidden, stuck.nodes.get('link-pairing-close-failed').hidden], [false, false]);
+    assert.strictEqual(await stuck.back(), false, 'the next back leaves');
+    const notices = [];
+    stuck.window.AppServices = { notifications: { show: (notice) => notices.push(notice.title) } };
+    const before = stuck.requests.length;
+    stuck.fetchQueue.push(...refused());
+    stuck.controller.dispose();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(stuck.requests[before].request.body), closing, 'tried once more');
+    assert.deepStrictEqual(notices, [globalThis.JournalI18n.render('journal.window.network.pair.closewarning')]);
+  });
+
   await testCase('an invitation without a displayable bound mark is not shown', async () => {
     const env = await openCompatibleLink();
     env.fetchQueue.push(response(material({ nonce: undefined, window: 'd'.repeat(32) })));
@@ -1567,6 +1606,11 @@ async function main() {
     );
   });
 
+  // What counts the names that were sent is the shell's own, and network_contract_dom.js
+  // has it. These have a device's names alone.
+  const uncounted = { went() {}, drawn() {}, others: () => false };
+  globalThis.SolWrites = { unsettledText: (state) => `unsettled ${state}`, sentWords: () => uncounted };
+
   await testCase('device labels preserve drafts and serialize writes while polls advance metadata', async () => {
     const { createClientLabels } = require(activeAsset);
     const requests = [];
@@ -1607,7 +1651,6 @@ async function main() {
 
   await testCase('clear writes null; errors preserve drafts; authority and validation prevent writes', async () => {
     const { createClientLabels } = require(activeAsset);
-    globalThis.SolWrites = { unsettledText: (state) => `unsettled ${state}` };
     let outcome = { state: 'unconfirmed' };
     const requests = [];
     const settled = [];

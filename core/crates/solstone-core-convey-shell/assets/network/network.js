@@ -156,6 +156,24 @@
       return typeof options.now === 'function' ? options.now() : Date.now();
     }
 
+    // Back closes the window and leaves the view as it is, so an invitation never
+    // stays open behind a view that went. What is open over it takes the step first.
+    let releaseBack = null;
+    function holdBack() {
+      releaseBack?.();
+      releaseBack = global.solRouter?.holdBack?.(() => {
+        releaseBack = null;
+        const over = documentRef.querySelector('[data-convey-active-dialog]');
+        if (!over || over === dialog) close();
+        if (!dialog.hidden) holdBack();
+      }) || null;
+    }
+
+    function letBackGo() {
+      releaseBack?.();
+      releaseBack = null;
+    }
+
     function clearTimer() {
       if (ceremony.timer !== null) {
         timers.clearTimeout(ceremony.timer);
@@ -232,6 +250,8 @@
         next();
       } else {
         ceremony.retryClose = next;
+        // It might never close. Back leaves the view from here, which tries once more and says so.
+        letBackGo();
         renderUnavailable({});
         displayState('unavailable');
         showPart('close-failed', true);
@@ -804,6 +824,7 @@
       selectType(targetType);
       const generation = startGeneration();
       dialog.hidden = false;
+      holdBack();
       global.ConveyModalLayer?.reconcile?.();
       requestMaterial(generation);
     }
@@ -812,6 +833,7 @@
       if (dialog.hidden) return;
       if (ceremony.material?.window) return finishWindow(regenerate);
       const generation = startGeneration();
+      if (!releaseBack) holdBack();
       requestMaterial(generation);
     }
 
@@ -832,6 +854,7 @@
       startGeneration();
       displayState('idle');
       dialog.hidden = true;
+      letBackGo();
       global.ConveyModalLayer?.reconcile?.({ restore: false });
       setSameMachine(false);
       if (ceremony.previousDeviceType) {
@@ -946,6 +969,7 @@
       startGeneration();
       ceremony.state = 'idle';
       dialog.hidden = true;
+      letBackGo();
       global.ConveyModalLayer?.reconcile?.({ restore: false });
     }
 
@@ -1017,18 +1041,55 @@
     return { readable, key };
   }
 
-  // `request` answers as `SolWrites.settle` does. `confirmed` hears of a name
-  // whose save couldn't be confirmed once the journal lists it.
-  function createClientLabels({ request, changed, confirmed = () => {} }) {
+  // `request` answers as `SolWrites.settle` does, and gives it its last argument as
+  // `carries`. `confirmed` hears of a name
+  // whose save couldn't be confirmed once the journal lists it. `drafts` are names
+  // the owner had typed and not saved when they left, by device, each with what stands
+  // for it in the save it went with, if it did (`carries`).
+  function createClientLabels({ request, changed, confirmed = () => {}, drafts = [], apart = [], showApart = () => {} }) {
     const editors = new Map();
+    // Names from the owner's last visit, each with the one the device had then.
+    const waiting = new Map(drafts.map((one) => [one.cid, one]));
+    // Names with no field to go back to: the device has gone, or was named by another
+    // since. They are shown until they're discarded.
+    let over = apart;
+    function setApart(cid, now) {
+      if (now.trim()) over = [...over, { n: Math.max(0, ...over.map(({ n }) => n)) + 1, cid, now }];
+    }
+    // As the journal would save it.
+    const unsaved = (state) => state.draft.trim() !== (state.row.owner_label || '');
+    // While another name can still be saved, the one the device has, typed again, is a
+    // change as well.
+    const namesSent = global.SolWrites.sentWords('device names');
+    const takesBack = ({ row, draft }) => namesSent.others(row.cid, draft.trim() || null);
     function editor(cid) { return editors.get(cid); }
     function receive(clients) {
       const present = new Set(clients.map(row => row.cid));
-      for (const cid of editors.keys()) if (!present.has(cid)) editors.delete(cid);
-      return clients.map(row => {
+      const before = over;
+      for (const [cid, state] of editors) {
+        state.gone = !present.has(cid);
+        // One being saved is told by its answer.
+        if (!state.gone || state.pending) continue;
+        editors.delete(cid);
+        if (state.dirty) setApart(cid, state.draft);
+      }
+      for (const [cid, { now }] of waiting) if (!present.has(cid)) { waiting.delete(cid); setApart(cid, now); }
+      const rows = clients.map(row => {
         let state = editors.get(row.cid);
         if (!state) {
-          state = { row, draft: row.owner_label || '', dirty: false, pending: false, message: '' };
+          const one = waiting.get(row.cid);
+          const label = row.owner_label || '';
+          const fits = one && (one.was === label || one.now.trim() === label);
+          if (one && !fits) setApart(row.cid, one.now);
+          state = { row, draft: fits ? one.now : label, was: label, pending: false, message: '' };
+          state.dirty = unsaved(state) || Boolean(fits && takesBack(state));
+          if (!state.dirty) namesSent.drawn(row.cid);
+          // It went with a save, so that press goes on, once the list is drawn.
+          if (state.dirty && one?.carries && global.SolWrites.standing([one.carries]) !== null) {
+            state.pending = true;
+            Promise.resolve().then(() => save(row.cid, false, global.SolWrites.takeUp([one.carries])[0]));
+          }
+          waiting.delete(row.cid);
           editors.set(row.cid, state);
         } else {
           if ((state.row.description_revision || 0) > (row.description_revision || 0)) {
@@ -1042,53 +1103,72 @@
             saved(state, state.unsure);
             confirmed(row.cid);
           }
+          if (!state.pending && !unsaved(state) && !takesBack(state)) state.dirty = false;
           if (!state.dirty && !state.pending) state.draft = row.owner_label || '';
         }
         return row;
       });
+      if (over !== before) showApart();
+      return rows;
     }
     // What was typed after the save stays.
     function saved(state, sent) {
       state.unsure = null;
+      namesSent.drawn(state.row.cid);
+      // What is typed from here on goes with the next save, also if it's the same again.
+      state.sent = null;
       if (state.draft === sent.draft) state.draft = state.row.owner_label || '';
-      state.dirty = state.draft !== (state.row.owner_label || '');
+      state.was = state.row.owner_label || '';
+      state.dirty = state.draft !== state.was;
       state.message = state.dirty ? '' : global.JournalI18n.render('journal.window.network.device.label.saved');
     }
     function input(cid, value) {
       const state = editor(cid);
       if (!state || state.pending) return;
+      if (!state.dirty) state.was = state.row.owner_label || '';
       state.draft = value;
-      state.dirty = value !== (state.row.owner_label || '');
+      state.dirty = value !== (state.row.owner_label || '') || takesBack(state);
       state.message = '';
     }
     function cancel(cid) {
       const state = editor(cid);
       if (!state || state.pending) return;
-      state.draft = state.row.owner_label || ''; state.dirty = false; state.message = '';
+      state.draft = state.row.owner_label || ''; state.dirty = false; state.unsure = null; state.message = '';
       changed(cid);
     }
-    async function save(cid, clear = false) {
+    // `taken`: what the name went with on the owner's last visit (`SolWrites.takeUp`).
+    async function save(cid, clear = false, taken = null) {
       const state = editor(cid);
-      if (!state || state.pending) return;
+      if (!state || (state.pending && !taken)) return;
       const label = clear ? null : state.draft.trim() || null;
       if (label !== null && (new TextEncoder().encode(label).length > 80 || /[\p{Cc}]/u.test(label))) {
         state.message = global.JournalI18n.render('journal.window.network.window.explanation.use.a.shorter.name.without.control'); changed(cid); return;
       }
       const sent = { label, draft: state.draft };
+      const { row } = state;
+      // Clearing sends none of what is typed.
+      const carries = taken || {};
+      state.sent = clear ? null : { draft: state.draft, carries };
+      namesSent.went(cid, label, carries);
       state.pending = true;
+      const doubt = state.unsure;
       state.unsure = null;
       state.message = global.JournalI18n.render('journal.window.network.device.label.saving');
       changed(cid);
-      function draw({ state: outcome, value: resource, error }) {
+      function draw({ state: outcome, value: resource, error, earlier }) {
         if (editors.get(cid) !== state || outcome === 'dropped') return;
         state.pending = false;
-        if (outcome === 'refused' && error.status === 404) {
-          editors.delete(cid); changed(cid); return;
+        if (state.gone || (outcome === 'refused' && error.status === 404)) {
+          editors.delete(cid);
+          if (!clear && outcome !== 'saved') { setApart(cid, state.draft); showApart(); }
+          changed(cid);
+          return;
         }
         const read = outcome === 'saved' && !resource;
         if (read) {
-          // The list said so: it may be drawn only after this.
-          if ((state.row.owner_label || null) !== label) state.row = { ...state.row, owner_label: label };
+          // The list said so: it may be drawn only after this. One saved before this
+          // press can have been named again since, which a list read by now shows.
+          if ((state.row.owner_label || null) !== label && !(earlier && state.row !== row)) state.row = { ...state.row, owner_label: label };
         } else if (outcome === 'saved' && resource.protocol_version === 1 && Number.isSafeInteger(resource.revision)
             && resource.revision >= 0 && typeof resource.display_label === 'string'
             && (resource.owner_label === null || typeof resource.owner_label === 'string')) {
@@ -1103,18 +1183,39 @@
           else if (outcome === 'refused' || outcome === 'denied') state.message = error.serverMessage;
           else {
             state.message = global.SolWrites.unsettledText(outcome === 'not_sent' ? outcome : 'unconfirmed');
-            if (outcome !== 'not_sent') state.unsure = sent;
           }
-          state.dirty = true;
+          // The one before it can still land, unless this one went after it.
+          state.unsure = ['refused', 'denied', 'not_sent'].includes(outcome) ? doubt : sent;
+          // Clearing it types nothing.
+          if (!clear) state.dirty = true;
           changed(cid);
           return;
         }
         saved(state, sent);
         changed(cid);
       }
-      draw(await request(cid, label, draw));
+      draw(await request(cid, label, draw, carries));
     }
-    return { receive, editor, input, cancel, save };
+    // The names typed and not saved, for the owner's return.
+    function unsent() {
+      return [...[...waiting.values()].map(({ carries, ...one }) => one), ...[...editors].filter(([, { dirty }]) => dirty).map(([cid, { was, draft }]) => ({ cid, was, now: draft }))];
+    }
+    // For each of them what stands for it in the save it went with, or null.
+    function went() {
+      return [...[...waiting.values()].map(({ carries }) => carries || null),
+        ...[...editors.values()].filter(({ dirty }) => dirty).map(({ draft, sent }) => (sent?.draft === draft ? sent.carries : null))];
+    }
+    function discard(n) { over = over.filter((one) => one.n !== n); showApart(); }
+    // The owner took the device out themselves, and its name with it. A list read
+    // since can have set that aside already.
+    function forget(cid) {
+      editors.delete(cid);
+      waiting.delete(cid);
+      if (!over.some((one) => one.cid === cid)) return;
+      over = over.filter((one) => one.cid !== cid);
+      showApart();
+    }
+    return { receive, editor, input, cancel, save, unsent, went, apart: () => over, discard, forget };
   }
 
   const NetworkRender = {

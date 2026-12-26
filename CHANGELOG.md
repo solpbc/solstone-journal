@@ -31,6 +31,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the more view, what you type to filter the views is still there when you come back from most views. before, it was cleared each time you left.
 - on the settings view, when you leave and come back, you're in the section you left, at the same spot. anything you'd typed and not saved is still there, and so is a facet you had open, on the tab you'd picked. this lasts while the dashboard stays open. a PIN you were typing is never kept.
 - on the settings view, if something you typed couldn't be saved after you'd left, your words are back in the field when you return, marked as not saved, and choosing the notice about it opens the section they're in. before, the field showed the old text.
+- on the network view, when you leave and come back, the device you had open is still open, with any new name you'd started typing. this lasts while the dashboard stays open. going back from an open pairing window now closes only that window.
 - on most views, if you close or reload the dashboard, or leave it with back, while something you typed isn't saved, your browser now asks first. before, it was lost without a word. some phones and apps don't ask.
 - on a phone, you can now pin views from the more view. the bottom bar shows the two pinned first.
 - on a phone or in a narrow window, the bottom bar now shows each name in full, even with large text. if they don't all fit, the ones left out come first on the more view. before, long names could be cut short.
