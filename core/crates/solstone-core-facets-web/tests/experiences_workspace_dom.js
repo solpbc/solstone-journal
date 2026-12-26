@@ -258,7 +258,7 @@ test('the list and a form in progress stay until another day, facet, hidden reco
 });
 
 test('a text box reached with Tab comes into view whole, and one that is typed in stays put', async () => {
-  const env = await editing();
+  const { env } = await editing();
   const box = env.q('#exp-edit-summary');
   let moved = 0;
   box.scrollIntoView = () => { moved += 1; };
@@ -281,7 +281,7 @@ test('a page still opening is given up before unsaved words are asked about, and
   for (const [words, leave, given] of [['still mine', true, [1]], ['still mine', false, [1]], [null, true, []]]) {
     const ended = [];
     const asked = [];
-    const env = await editing();
+    const { env } = await editing();
     const box = () => env.q('#exp-edit-summary');
     if (words) await env.typeInto('#exp-edit-summary', words);
     env.win.solMoves = { current: () => (ended.length ? null : { asked: true, committed: false, mode: 'push', end: (how) => ended.push(how) }) };
