@@ -436,9 +436,13 @@
   // What the owner has said yes to losing: how far `inputs` was, and everything they
   // were asked about on the way. It doesn't cover what they do after it.
   const agreement = (risk, earlier = null) => ({
-    inputs, keys: [...(earlier?.inputs === inputs ? earlier.keys : []), risk?.key ?? null]
+    inputs, keys: [...pastOf(earlier), risk?.hold ?? risk?.key ?? null]
   });
-  const covers = (agreed, risk) => !!agreed && agreed.inputs === inputs && (!risk || agreed.keys.includes(risk.key));
+  const pastOf = (agreed) => (agreed?.inputs === inputs ? agreed.keys : []);
+  const covers = (agreed, risk) => !!agreed && agreed.inputs === inputs && (!risk || agreed.keys.includes(risk.hold ?? risk.key));
+  // What a new page would lose that the owner hasn't agreed to. One question can be
+  // about one view only, so what else is held is looked for after each.
+  const wholeRisk = (agreed = null) => window.solPlaces?.risk({ whole: true, past: pastOf(agreed) }) || null;
   let popAgreed = null;
   // The place in the history a back went to, or null for any other move.
   const poppedTo = (mode) => (mode === 'pop' ? window.history.state?.solRoute?.at ?? null : null);
@@ -851,7 +855,7 @@
   // Starts the page's one move. `commit` is what the move does to the page as
   // it takes over, after its address is in place. `trip` is how the owner asked
   // for it: `view`, `intent`, the `place` it opens, the `anchor` they pressed.
-  function startMove({ url, mode, to, again, asked = true, trip = {} }, onCommit, job) {
+  function startMove({ url, mode, to, again, asked = true, agreed = null, trip = {} }, onCommit, job) {
     const stays = drawn();
     const popped = mode === 'pop' ? window.history.state?.solRoute || {} : null;
     const target = { url, whole: false };
@@ -894,7 +898,7 @@
         onCommit?.();
       },
       restore,
-      before: trip.remembered ? ownJournal(viewOf(url.pathname)) : null
+      before: trip.remembered ? ownJournal(viewOf(url.pathname), { agreed }) : null
     }, async (move) => {
       releaseScroll();
       window.solPlaces?.release();
@@ -936,7 +940,8 @@
   // dashboard-lock.js), and again whenever the event stream that was open then isn't
   // any more. Until it has said, the view on the page stays, and nothing kept is read
   // or drawn. Another journal replaces the page by itself.
-  function ownJournal(view) {
+  // `agreed` and `pressed` are for the question that starting over asks.
+  function ownJournal(view, { agreed = null, pressed = true } = {}) {
     let stream = null;
     let asking = null;
     const open = () => window.appEvents.openStream?.() || null;
@@ -952,7 +957,7 @@
       }
       if (answer === 'unproved') {
         held.end('cancelled');
-        startOver(view);
+        startOver(view, { agreed, pressed });
       } else if (await window.appEvents.checkLink() !== false) {
         await pause(held.signal);
       }
@@ -966,24 +971,67 @@
     };
   }
 
-  // The same for a view's own read. False when it is no longer to be made.
-  async function sameJournal(signal = null) {
+  // The same for work that isn't a move. Each call of what this returns waits as a
+  // move does, sending nothing while the link is lost, and answers false when the
+  // work is no longer to go on.
+  function journalCheck(signal = null, { pressed = true } = {}) {
     const over = window.SolStore.createAbort();
-    const held = { signal: window.SolStore.eitherSignal(signal, over.signal), end: () => over.abort() };
-    const before = ownJournal(viewNow());
-    while (!held.signal.aborted) {
-      if (await before(held)) return !held.signal.aborted;
+    const held = {
+      signal: window.SolStore.eitherSignal(signal, over.signal),
+      before: ownJournal(viewNow(), { pressed }),
+      end: () => over.abort()
+    };
+    return () => window.solMoves.ready(held).then(() => true, () => false);
+  }
+
+  const sameJournal = (signal = null) => journalCheck(signal)();
+
+  // A view's own back or forward goes to the listener it has (`ctx.on`). While this
+  // journal isn't known to be the one that answers, it waits as any move out of the
+  // page's memory does, and one given up puts the address back. `tell` runs then.
+  let backHeld = null;
+  function awaitBack(event, tell) {
+    if (backHeld && (event.type === 'hashchange' || backHeld.event === event)) {
+      backHeld.tells.push(tell);
+      return true;
     }
-    return false;
+    if (!active || window.solDashboardLock?.proven !== false) return false;
+    const held = { event, tells: [tell] };
+    backHeld = held;
+    window.solMoves.run({
+      mode: 'pop',
+      to: placeName(here(), knownApp(viewNow())),
+      restore: holdAddress('pop', previous || drawn(), true),
+      before: ownJournal(viewNow())
+    }, async (move) => {
+      if (restoring) await restoring.over;
+      await move.ready();
+      if (!move.commit()) return;
+      backHeld = null;
+      held.tells.forEach((fn) => fn());
+    }).then(() => { if (backHeld === held) backHeld = null; });
+    return true;
+  }
+
+  // Whether the page may be replaced by a new one, which takes everything it holds.
+  // That is asked about, one thing at a time, when the owner pressed for it.
+  async function mayLoad({ agreed = null, pressed = true } = {}) {
+    let yes = agreed;
+    for (let risk = wholeRisk(yes); risk; risk = wholeRisk(yes)) {
+      if (!pressed || !(await askLeave(risk, true))) return false;
+      yes = agreement(risk, yes);
+    }
+    window.solPlaces?.loadAgreed();
+    return true;
   }
 
   // Nothing can tell whose journal this is any more, so nothing of this page goes on
   // into it: a new page opens the view as if for the first time. Unfinished work
   // would go with this one, so the owner is asked, and it stays here if they say no.
-  async function startOver(view) {
+  // One that nobody pressed for asks nothing, and leaves the page as it is.
+  async function startOver(view, { agreed = null, pressed = true } = {}) {
     await browserStill();
-    const risk = window.solPlaces?.risk({ whole: true });
-    if (risk && !(await window.solRouter.agreesToLoad(risk))) return;
+    if (!(await mayLoad({ agreed, pressed }))) return;
     window.solDashboardLock.startOver(`/app/${encodeURIComponent(view)}/`);
   }
 
@@ -1018,7 +1066,7 @@
     if (!move.asked) return;
     // A new page would take unfinished work with it. This one stays, behind the
     // lock, and asks for the PIN itself.
-    if (window.solPlaces?.risk({ whole: true })) return void window.solDashboardLock.pinNeeded;
+    if (wholeRisk()) return void window.solDashboardLock.pinNeeded;
     move.passLock();
     await loadWhole(move, target, null, mode);
   }
@@ -1026,15 +1074,14 @@
   // A page off the view contract, on either side of the move.
   async function leave(url, mode, agreed = null, remembered = mode === 'pop') {
     const app = knownApp(viewOf(url.pathname));
-    const wholeRisk = () => window.solPlaces?.risk({ whole: true }) || null;
-    const first = wholeRisk();
+    const first = wholeRisk(agreed);
     const to = poppedTo(mode);
     const askAbout = (risk) => askThen(to, risk, (yes) => leave(url, 'push', yes, remembered), { agreed });
     if (first && !covers(agreed, first)) return askAbout(first);
     let ask = null;
-    const result = await startMove({ url, mode, to: placeName(url, app), again: () => leave(url, 'push', null, remembered), trip: { remembered } }, null,
+    const result = await startMove({ url, mode, to: placeName(url, app), again: () => leave(url, 'push', null, remembered), agreed, trip: { remembered } }, null,
       (move, target) => loadWhole(move, target, null, mode, () => {
-        const risk = wholeRisk();
+        const risk = wholeRisk(agreed);
         if (risk && !covers(agreed, risk)) ask = risk;
         return !ask;
       }));
@@ -1088,7 +1135,7 @@
   // ended: a question isn't something to wait for.
   async function askFirst(url, mode, trip, agreed) {
     if (restoring) await restoring.over;
-    const risk = window.solPlaces?.risk({ whole: true });
+    const risk = wholeRisk(agreed);
     // What is waiting on another view goes with the page too, and the reload
     // question only speaks of this one.
     const yes = await (risk ? askLeave(risk, true) : window.SolQuestion.ask({
@@ -1133,11 +1180,11 @@
       return lost ? askAbout(lost) : stepped;
     }
     const loadNewBuild = (move, target, stampKey) => loadWhole(move, target, stampKey, mode, () => {
-      const risk = window.solPlaces?.risk({ whole: true });
+      const risk = wholeRisk(agreed);
       ask = !covers(agreed, risk) && (edited() || !!risk);
       return !ask;
     });
-    const result = await startMove({ url, mode, to: placeName(url, app), asked, trip }, () => install?.(), async (move, target) => {
+    const result = await startMove({ url, mode, to: placeName(url, app), asked, agreed, trip }, () => install?.(), async (move, target) => {
       if (!(await admitted(move))) return lockedOut(move, target, mode);
       // A page that has learned the journal is another build, or that doesn't
       // know the view's app, has the old code: it loads the new page instead.
@@ -1538,12 +1585,10 @@
     holdBack,
     confirmLoss,
     sameJournal,
+    journalCheck,
+    awaitBack,
+    mayLoad,
     // The owner's yes to a page load that takes unfinished work with it.
-    async agreesToLoad(risk) {
-      if (!(await askLeave(risk, true))) return false;
-      window.solPlaces?.loadAgreed();
-      return true;
-    },
     // The view on the page is about to be put there once more (mount-workspace.js).
     mountsAgain: () => window.solPlaces?.mountsAgain({ href: drawnHref, entry: entryId, at: position }),
     renew,

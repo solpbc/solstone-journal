@@ -551,8 +551,7 @@
       // A page that hasn't had a name takes one only while nothing has broken since it
       // began: before its first stream, or on that one. If it was answered without a
       // name before, that one stream is all that ties the two together.
-      const streams = window.appEvents?.streams?.() || 0;
-      const unbroken = !streams || (streams === 1 && !!stream);
+      const unbroken = window.appEvents?.unbroken?.() !== false;
       if (name !== 'unmarked') {
         if (!unbroken || (journalName !== null && (!current || !stream || stream !== unnamedOn))) unproved = true;
       } else if (current && stream) {
@@ -601,7 +600,7 @@
     if (unproved) return 'unproved';
     if (!answer?.name || answer.late) return 'unread';
     if (journal) return answer.name === 'unmarked' ? 'unread' : 'same';
-    return !heard || window.appEvents?.openStream?.() ? 'same' : 'unread';
+    return openNow() || (!heard && window.appEvents?.unbroken?.() !== false) ? 'same' : 'unread';
   }
 
   // Which journal answers now: `{ name }`, `{ refused: true }` when it answers but
@@ -995,6 +994,12 @@
     get journalName() { return journal ?? journalName; },
     whoAnswers,
     sameJournal,
+    // Nothing has come between since the page began, or this journal has said its
+    // name on the stream that is open now.
+    get proven() {
+      const stream = openNow();
+      return !left && !unproved && (window.appEvents?.unbroken?.() !== false || (!!stream && stream === heardOn));
+    },
     startOver,
     stay,
     // The owner's access has ended (api.js).

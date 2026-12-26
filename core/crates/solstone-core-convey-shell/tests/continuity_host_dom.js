@@ -122,7 +122,7 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
         resolve(new Response(new ReadableStream({ start(c) { controller = c; } }), { status, headers: JSON_TYPE }));
         return { push: (text) => controller.enqueue(new TextEncoder().encode(text)), end: () => controller.close() };
       },
-      fail() { if (!call.settled) { call.settled = true; reject(new TypeError('Failed to fetch')); } },
+      fail(error = new TypeError('Failed to fetch')) { if (!call.settled) { call.settled = true; reject(error); } },
     };
     init.signal?.addEventListener('abort', () => {
       call.aborted = true;
@@ -203,6 +203,8 @@ function makePage({ policyAnswers = true, start = null, scripts = FULL, pin = fa
     wakes: () => sent.filter((message) => message.type === contract.wake),
     of: (url, method = 'GET') => calls.filter((call) => call.url === url && call.method === method),
     booted: () => booted,
+    // As the browser's own, which the page knows by its class.
+    noAnswer: () => vm.runInContext('new TypeError("Failed to fetch")', context),
     covered: () => document.documentElement.hasAttribute('data-dashboard-covered'),
   });
 }
@@ -644,6 +646,196 @@ test('journal: what comes out of the page\'s memory goes on only in the journal 
     assert.deepStrictEqual([await sameJournal(), page.left.length], [answer, answer === 'other' ? 1 : 0], `${name}${cut ? ', cut' : ''}`);
   }
   assert.deepStrictEqual(page.assigned, ['/']);
+});
+
+test('journal: a page that never had a name takes none from after a break, though no stream had opened yet', async () => {
+  // The first stream fails before it opens, and another journal is there for the next.
+  const first = await pageOf('one', { stream: false, policyAnswers: false });
+  first.sources[0].onerror({});
+  await first.clock.advance(1000);
+  first.calls.filter((call) => !call.settled && !call.url.includes('dashboard-lock')).forEach((call) => call.respond(200));
+  await first.clock.advance(1000);
+  assert.strictEqual(first.sources.length, 2);
+  first.policy.journal_id = 'two';
+  first.policyAnswers = true;
+  first.sources[1].open();
+  await flush();
+  assert.strictEqual(await first.window.solDashboardLock.sameJournal(), 'unproved');
+
+  // Asked directly, with no stream there: an answer without a name is no answer then.
+  const page = await pageOf(null, { policyAnswers: false });
+  page.sources[0].onerror({});
+  page.policyAnswers = true;
+  page.policy.journal_id = 'unmarked';
+  assert.strictEqual(await page.window.solDashboardLock.sameJournal(), 'unread');
+  assert.strictEqual(page.window.solDashboardLock.proven, false);
+});
+
+// A read of what the owner searched for, and every way api.js has of sending it again.
+const WORDS = '/app/search/api/search?q=words';
+const again = {
+  'a retry': { cut: (page, call) => { call.fail(page.noAnswer()); page.sources[0].onerror({}); } },
+  'a gateway failure': { cut: (page, call) => { call.respond(502, ''); page.sources[0].onerror({}); } },
+  'after being off screen': { host: true, cut: (page) => page.says(state(2, 'hidden')), back: (page) => page.says(state(3, 'visible')) },
+  'a body cut after its headers': {
+    host: true,
+    cut: async (page, call) => { call.stream().push('{"n":'); await flush(); page.says(state(2, 'hidden')); },
+    back: (page) => page.says(state(3, 'visible'))
+  },
+  'a plain read, after being off screen': { host: true, plain: true, cut: (page) => page.says(state(2, 'hidden')), back: (page) => page.says(state(3, 'visible')) }
+};
+// The link comes back, on a stream of its own.
+async function reopen(page) {
+  for (let n = 0; n < 6 && page.sources.at(-1).closed; n += 1) {
+    await page.clock.advance(500);
+    page.of('/api/system/about').filter((call) => !call.settled).forEach((call) => call.respond(200));
+    await flush();
+  }
+  if (!page.sources.at(-1).closed && page.sources.at(-1).readyState === 0) page.sources.at(-1).open();
+  await flush();
+}
+
+test('sent again: a read goes out once more only to the journal it was for', async () => {
+  for (const [way, { host, plain, cut, back }] of Object.entries(again)) {
+    for (const who of ['one', 'two', 'nobody, then one', 'nobody']) {
+      const why = `${way}, then ${who}`;
+      const page = await pageOf('one', host ? { start: state(1, 'visible') } : {});
+      const read = settledState(plain ? page.window.fetch(WORDS).then((response) => response.json()) : page.window.apiJson(WORDS));
+      await flush();
+      assert.strictEqual(page.of(WORDS).length, 1, why);
+      page.policyAnswers = false;
+      await cut(page, page.of(WORDS)[0]);
+      await flush();
+      if (who === 'two') page.policy.journal_id = 'two';
+      back?.(page);
+      const answer = () => page.of('/api/dashboard-lock').filter((call) => !call.settled)
+        .forEach((call) => (who.startsWith('nobody') ? call.respond(503) : call.respond(200, JSON.stringify(page.policy))));
+      await reopen(page);
+      for (let n = 0; n < 4; n += 1) { answer(); await flush(); await page.clock.advance(300); }
+      if (who === 'nobody, then one') {
+        assert.strictEqual(page.of(WORDS).length, 1, `${why}: not before it has said`);
+        page.policyAnswers = true;
+        page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+      }
+      for (let n = 0; n < 40 && !read.done; n += 1) {
+        answer();
+        page.of(WORDS).slice(1).forEach((call) => call.respond(200, '{"n":2}'));
+        await flush();
+        await page.clock.advance(500);
+      }
+      const goes = who.endsWith('one');
+      assert.strictEqual(page.of(WORDS).length, goes ? 2 : 1, why);
+      if (goes) {
+        same(read.value, { n: 2 }, why);
+      } else if (who === 'nobody') {
+        assert.strictEqual(plain ? read.error.name : page.window.readOutcome(read.error), plain ? 'TypeError' : 'transient', `${why}: it ends as a read without an answer`);
+      }
+      assert.strictEqual(page.left.length, who === 'two' ? 1 : 0, why);
+    }
+  }
+});
+
+test('sent late: a read made while the page is off screen goes out only to the journal it was for', async () => {
+  for (const plain of [false, true]) {
+    for (const who of ['one', 'two']) {
+      const why = `${plain ? 'fetch' : 'apiJson'}, then ${who}`;
+      const page = await pageOf('one', { start: state(1, 'visible') });
+      page.says(state(2, 'hidden'));
+      await flush();
+      const read = settledState(plain ? page.window.fetch(WORDS).then((response) => response.json()) : page.window.apiJson(WORDS));
+      await page.clock.advance(5000);
+      page.policy.journal_id = who;
+      page.policyAnswers = false;
+      page.says(state(3, 'visible'));
+      await reopen(page);
+      assert.strictEqual(page.of(WORDS).length, 0, `${why}: not before it has said`);
+      page.policyAnswers = true;
+      page.of('/api/dashboard-lock').filter((call) => !call.settled).forEach((call) => call.respond(200, JSON.stringify(page.policy)));
+      for (let n = 0; n < 20 && !read.done; n += 1) {
+        page.of(WORDS).forEach((call) => call.respond(200, '{"n":1}'));
+        await flush();
+        await page.clock.advance(500);
+      }
+      assert.deepStrictEqual([page.of(WORDS).length, page.left.length], who === 'one' ? [1, 0] : [0, 1], why);
+      if (who === 'one') same(read.value, { n: 1 }, why);
+    }
+  }
+});
+
+test('sent again: one refused while the page goes off screen asks after it is shown, not before', async () => {
+  for (const plain of [false, true]) {
+    for (const who of ['one', 'two']) {
+      const why = `${plain ? 'fetch' : 'apiJson'}, then ${who}`;
+      let restored;
+      const page = await pageOf('one', { start: state(1, 'visible'), reply: (message) => (message.type === contract.wake ? new Promise((resolve) => { restored = resolve; }) : null) });
+      const read = settledState(plain ? page.window.fetch(WORDS).then((response) => response.json()) : page.window.apiJson(WORDS));
+      await flush();
+      page.of(WORDS)[0].respond(403, '', REFUSED);
+      await flush();
+      page.says(state(2, 'hidden'));
+      restored({ accepted: true, restored: true });
+      await page.clock.advance(5000);
+      assert.strictEqual(page.of(WORDS).length, 1, `${why}: not off screen`);
+      page.policy.journal_id = who;
+      page.says(state(3, 'visible'));
+      await reopen(page);
+      for (let n = 0; n < 20 && !read.done; n += 1) {
+        page.of(WORDS).slice(1).forEach((call) => call.respond(200, '{"n":1}'));
+        await flush();
+        await page.clock.advance(500);
+      }
+      assert.deepStrictEqual([page.of(WORDS).length, page.left.length], who === 'one' ? [2, 0] : [1, 1], why);
+    }
+  }
+});
+
+test('sent again: a retry on the stream it first went out on asks nothing', async () => {
+  const page = await pageOf('one');
+  const asked = policyReads(page);
+  const read = settledState(page.window.apiJson(WORDS));
+  await flush();
+  page.of(WORDS)[0].respond(502, '');
+  await flush();
+  await page.clock.advance(2000);
+  assert.deepStrictEqual([page.of(WORDS).length, policyReads(page)], [2, asked]);
+  page.of(WORDS)[1].respond(200, '{"n":2}');
+  await flush();
+  same(read.value, { n: 2 });
+});
+
+test('sent again: nothing goes out while the link is lost, and a cancel ends the wait', async () => {
+  const page = await pageOf('one');
+  const stop = new AbortController();
+  const read = settledState(page.window.apiJson(WORDS, { signal: stop.signal }));
+  await flush();
+  page.policyAnswers = false;
+  page.of(WORDS)[0].fail(page.noAnswer());
+  page.sources[0].onerror({});
+  for (let n = 0; n < 4; n += 1) {
+    await flush();
+    page.of('/api/system/about').filter((call) => !call.settled).forEach((call) => call.fail());
+  }
+  assert.strictEqual(page.window.appEvents.linkLost(), true);
+  const asked = policyReads(page);
+  await page.clock.advance(2000);
+  stop.abort();
+  await flush();
+  assert.strictEqual(read.done, true);
+  await page.clock.advance(20_000);
+  assert.deepStrictEqual([page.of(WORDS).length, policyReads(page)], [1, asked]);
+});
+
+test('refused: a page that holds something unfinished doesn\'t load itself again', async () => {
+  for (const risk of [null, { key: 'whole' }]) {
+    const page = await pageOf('one');
+    page.window.solPlaces = { risk: () => risk };
+    const read = settledState(page.window.apiJson('/app/x/api/state'));
+    await flush();
+    page.of('/app/x/api/state')[0].respond(403, '{}', REFUSED);
+    await flush();
+    await page.clock.advance(100);
+    assert.deepStrictEqual([read.done, page.reloads.length], [true, risk ? 0 : 1]);
+  }
 });
 
 test('journal: behind a new stream the page asks until the journal has said its name', async () => {
@@ -1283,6 +1475,7 @@ test('settled: an answer that is ready after the page was hidden again is not gi
 
 test('hidden: the stream, polls and open reads have stopped when the app\'s word returns', async () => {
   const page = makePage({ start: state(1, 'visible') });
+  page.policy.journal_id = 'one';
   await page.clock.advance(0);
   page.sources[0].open();
   let polls = 0;
@@ -1420,8 +1613,7 @@ test('link: a press a lost link holds up asks the app for its connection once, a
 
 test('hidden: a read cut off in its body is read again, unless the journal now answers otherwise', async () => {
   for (const [status, expected] of [[200, { n: 5 }], [404, undefined]]) {
-    const page = makePage({ start: state(1, 'visible') });
-    await page.clock.advance(0);
+    const page = await pageOf('one', { start: state(1, 'visible') });
     const read = settledState(page.window.apiJson('/app/x/api/big'));
     await flush();
     page.of('/app/x/api/big')[0].stream().push('{"n":');
@@ -1493,8 +1685,7 @@ test('preparing: a page hidden again before it was ever shown still sends nothin
 });
 
 test('hidden: a read started while hidden waits, and a change saved on the way out goes', async () => {
-  const page = makePage({ start: state(1, 'visible') });
-  await page.clock.advance(0);
+  const page = await pageOf('one', { start: state(1, 'visible') });
   page.says(state(2, 'hidden'));
   const reads = [page.window.apiJson('/app/x/api/a'), page.window.fetch('/app/x/api/b')].map(settledState);
   settledState(page.window.apiJson('/app/x/api/save', { method: 'POST', body: '{}' }));
@@ -1558,9 +1749,7 @@ test('retired: everything stops for good', async () => {
 const restoring = (restored) => (message) => (message.type === contract.wake ? { accepted: true, restored } : null);
 
 test('refusals: together they ask the app once, and then every read is asked again', async () => {
-  const page = makePage({ start: state(1, 'visible'), reply: restoring(true) });
-  await page.clock.advance(0);
-  page.sources[0].open();
+  const page = await pageOf('one', { start: state(1, 'visible'), reply: restoring(true) });
   const reads = [page.window.apiJson('/app/x/api/a'), page.window.apiJson('/app/x/api/b'), page.window.fetch('/app/x/api/c').then((response) => response.json())].map(settledState);
   const change = settledState(page.window.apiJson('/app/x/api/a', { method: 'POST', body: '{}' }));
   page.policyAnswers = false;

@@ -40,6 +40,11 @@
     const view = window.SolViews?.current();
     return !!on?.place && !on.drew && (!view || view.state === null || view.state === 'error');
   };
+  // The owner can have begun something in it all the same. That is newer.
+  const typedEarly = () => {
+    const saved = ask('save');
+    return saved?.unfinished ? saved : null;
+  };
   // A visit takes over the view's stored place, unless unfinished work is waiting
   // there that this visit wasn't opened with.
   const takesOver = (kept, place) => (kept === place || !unfinishedIn(kept)) && (place ? place.own : true);
@@ -132,7 +137,7 @@
   function capture({ href, entry, at, anchor }) {
     if (!on || !(undrawn() || (window.SolViews?.current() && hooks()))) return null;
     let place;
-    if (undrawn()) {
+    if (undrawn() && !typedEarly()) {
       place = Object.assign({}, on.place, { entry, at });
     } else {
       const saved = ask('save') || {};
@@ -277,15 +282,16 @@
   }
 
   // One that can't say is asked about, as a view's own is.
-  function heldNow() {
+  function heldNow(past = []) {
     for (const fn of pageHolds) {
+      if (past.includes(fn)) continue;
       let held = true;
       try {
         held = fn();
       } catch (error) {
         window.logError?.(error, { context: 'view-place', view: on?.view });
       }
-      if (held) return held;
+      if (held) return Object.assign({ hold: fn }, held === true ? {} : held);
     }
     return null;
   }
@@ -309,16 +315,18 @@
 
   // Null, or the question to ask before a move. `key` says what it was asked about,
   // and `place` is the one the move opens.
-  function risk({ whole = false, intent = null, sameView = false, place = null } = {}) {
-    const blocked = ask('blocks');
+  // `past`: what the owner has agreed to lose already, so what else there is comes next.
+  function risk({ whole = false, intent = null, sameView = false, place = null, past = [] } = {}) {
+    const blocked = !past.includes('blocks') && ask('blocks');
     const question = (value, key) => Object.assign({ key }, value === true ? {} : value);
     if (blocked) return question(blocked, 'blocks');
-    const saved = undrawn() ? on.place : ask('save');
-    if (saved === FAILED) return { key: 'blocks' };
+    const saved = undrawn() ? typedEarly() || on.place : ask('save');
+    if (saved === FAILED && !past.includes('blocks')) return { key: 'blocks' };
     const unsaved = !!saved?.unfinished;
     if (whole) {
-      const held = heldNow();
+      const held = heldNow(past);
       if (held) return question(held, 'page');
+      if (past.includes('whole')) return null;
       if (unsaved || unfinishedIn(origin?.place)
         || [...stored.values()].some(unfinishedIn)) return { key: 'whole' };
       return null;

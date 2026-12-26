@@ -296,23 +296,34 @@ What opens at the place, and what doesn't:
   visit that was opened with the unfinished work can replace it.
 - What a view was opened with stays its place until the view has drawn, however often
   it fails. From then on `save()` has the last word.
-- A page that holds unfinished work, in any view, never loads itself again. When the
-  owner presses "try again" and that needs a page load, they are asked first.
+- A page that holds unfinished work, in any view, never loads itself again
+  (`reloadOnce` in `static/api.js`). When the owner presses "try again" and that needs
+  a page load, they are asked first: once for each thing that would be lost, because a
+  question speaks of one view only.
 - A detail opened from a list in the same view keeps the list. Back, or a link to
   the list's exact address, opens it as it was.
 - Whatever comes from memory waits for the journal: a kept place, the return button,
   every Back and Forward, and "try again" on a view that failed. Its reads carry the
   owner's words, so the page first asks which journal answers now, with a read of its
   own, and nothing kept is read or drawn until it has said its name. It is asked again
-  after a lost link, before the page turns if the event stream has broken, and before a
-  page load that takes the address with it. `ctx.move` with `mode: 'pop'` does this by
-  itself. A view that reads on its own `popstate` without a move first awaits
-  `ctx.sameJournal()`: true to go on, false when there is nothing more to do.
+  after a lost link, before a page load that takes the address with it, and when the
+  event stream broke while a read was out: that read is then made again, because
+  another journal can have answered it. `ctx.move` with `mode: 'pop'` does this by
+  itself. A view's own `popstate`, heard through `ctx.on`, is told only once the
+  journal is known, so it needs nothing. For any other read out of what the page
+  remembers, a view first awaits `ctx.sameJournal()`: true to go on, false when there
+  is nothing more to do.
+- `static/api.js` asks the same before it sends any read a second time, or one that
+  waited because the page was off screen, unless the stream that was open when the
+  read was made still is. A browser that sends a cut request again by itself is
+  outside this.
 - A journal that never had a name is known by the page's first event stream. Once that
   has broken, nothing kept goes on: a new page opens the view at its root, and the
   owner is asked first when something is unfinished.
 - A layer over the view (a glance) calls `solRouter.holdBack(close)` as it opens, and
-  the release it returns as it goes. One Back then closes only that layer.
+  the release it returns as it goes. One Back then closes only that layer. A dialog a
+  link opened, with the way back inside it, marks that slot `data-view-return`. It is
+  no layer then: one Back leaves it for where the link was followed.
 
 **A move keeps the page until the next one is ready** (`static/moves.js`). From
 the press until `commit()`, the view, its address and its state stay as they are.
@@ -703,7 +714,8 @@ says nothing, `onScreen` is always true and none of the states below occurs.
   the journal, so the page treats it as a lost link: it stays as it is and goes on
   asking (`isGatewayFailure` in `static/api.js`). It never reloads, because the load
   would be refused too, and the owner's place and typing would be gone. A refused
-  change isn't sent again. Only an app that can't restore access gets one reload.
+  change isn't sent again. Only an app that can't restore access gets one reload, and
+  not while the page holds unfinished work.
   A `401` or `403` from the journal itself is never treated like this.
 - Every form of the dashboard's document has the type
   `text/html; charset=utf-8; solstone-continuity=1; solstone-window=1`. An app prepares a page only

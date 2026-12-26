@@ -6212,6 +6212,7 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
         k.draws?.();
         if (k.throws) throw new Error('no view');
         ctx.keep({ save: () => { k.saves += 1; return k.save; }, blocks: () => k.blocks });
+        ctx.on(window, 'popstate', () => k.heard?.push(location.pathname + location.search));
         ctx.ready(k.fails ? 'error' : 'content');
         return () => { k.disposes += 1; };
       }
@@ -7048,7 +7049,7 @@ asyncCase('a phone\'s Back: a second press before the first has settled does not
 // The lock as `sameJournal` sees it: `says` is the test's to change.
 function named(page, says = 'same') {
   const lock = {
-    covered: false, left: false, says, asks: 0, over: [],
+    covered: false, left: false, proven: true, says, asks: 0, over: [],
     beforeNavigation: async () => 'open',
     startOver: (path) => lock.over.push(path),
     async sameJournal() {
@@ -7297,7 +7298,174 @@ asyncCase('whose journal: a view\'s own back waits as well, by its move or by as
   assert.deepStrictEqual([answers, ctx.disposed], [[true, false], true], 'a view that has gone reads nothing');
 });
 
+asyncCase('whose journal: "try again" sends nothing while the link is lost, shows the dialog, and ends with a cancel or another view', async () => {
+  for (const end of ['the link returns', 'cancel', 'another view']) {
+    const { page, lock, support, seen } = await leftDraft();
+    await page.menu('sources');
+    support.throws = true;
+    await page.menu('support');
+    const before = seen();
+    support.throws = false;
+    page.setLinkLost(true);
+    const [asks, wanted] = [lock.asks, page.wanted.size];
+    const retry = () => page.main().walk().find((node) => node.tagName === 'BUTTON' && node.classList.contains('surface-state-retry'));
+    retry().click();
+    await page.clock.advance(20000);
+    assert.deepStrictEqual([lock.asks, seen(), page.wanted.size], [asks, before, wanted + 1], end);
+    if (end === 'cancel') [...page.wanted].at(-1).cancel();
+    if (end === 'another view') { page.setLinkLost(false); lock.says = 'unread'; await page.menu('agents'); await page.clock.advance(100); assert.ok(page.view('agents')); }
+    await page.clock.advance(50);
+    if (end !== 'the link returns') assert.strictEqual(page.wanted.size, wanted, `${end}: the wait is over`);
+    lock.says = 'same';
+    page.setLinkLost(false);
+    await page.clock.advance(12000);
+    if (end === 'another view') assert.deepStrictEqual([page.view('agents'), seen()], [true, before], end);
+    else if (end === 'cancel') { assert.ok(seen() <= before + 1, end); }
+    else assert.deepStrictEqual([seen(), last(support.places)], [before + 1, DRAFT.state], end);
+  }
+});
+
+asyncCase('whose journal: what was read while the stream broke is read again before it is drawn, in a view\'s own back and a staged day', async () => {
+  const ALPHA = '/app/search/api/search?q=alpha';
+  for (const now of ['same', 'unread']) {
+    const { page, find, at } = await finding('search');
+    const lock = named(page);
+    page.stream = {};
+    await find('beta');
+    page.server.answers.set(ALPHA, null);
+    const reads = page.server.of(ALPHA).length;
+    page.history.back();
+    await page.clock.advance(100);
+    assert.strictEqual(page.server.of(ALPHA).length, reads + 1);
+    page.stream = {};
+    lock.says = 'unread';
+    page.server.answers.set(ALPHA, page.server.json({ q: 'another journal' }));
+    page.server.of(ALPHA).at(-1).respond(200, '{"q":"another journal"}', { 'content-type': 'application/json' });
+    await page.clock.advance(6000);
+    assert.strictEqual(page.document.getElementById('search-root').textContent, 'beta', now);
+    page.server.answers.set(ALPHA, page.server.json({ q: 'alpha' }));
+    lock.says = now;
+    await page.clock.advance(6000);
+    assert.strictEqual(at(), now === 'same' ? 'alpha /app/search/?q=alpha' : 'beta /app/search/?q=alpha', now);
+  }
+
+  const page = await stagedPage();
+  const lock = named(page);
+  page.stream = {};
+  page.window.solRouter.navigate('/app/body/20260103');
+  await page.clock.advance(400);
+  const first = '/app/body/api/day/20260102';
+  page.server.answers.set(first, null);
+  const before = page.server.of(first).length;
+  page.history.back();
+  await page.clock.advance(100);
+  page.stream = {};
+  lock.says = 'unread';
+  page.server.of(first).at(-1).respond(200, '{"day":"20260102"}', { 'content-type': 'application/json' });
+  await page.clock.advance(6000);
+  const { draws } = page.window.__views.body;
+  assert.deepStrictEqual([last(draws), page.server.of(first).length], ['20260103', before + 1], 'not drawn, and not asked for again yet');
+  page.server.answers.set(first, page.server.json({ day: '20260102' }));
+  lock.says = 'same';
+  await page.clock.advance(6000);
+  assert.deepStrictEqual([last(draws), page.server.of(first).length], ['20260102', before + 2]);
+});
+
+asyncCase('whose journal: a back the view hears for itself waits after a break, and is told once', async () => {
+  for (const end of ['proven', 'same', 'cancel', 'another back']) {
+    const { page, lock, support } = await leftDraft();
+    const { ctx } = support;
+    const heard = support.heard = [];
+    ctx.history.push('/app/support/?ticket=5');
+    ctx.history.push('/app/support/?ticket=6');
+    lock.proven = end === 'proven';
+    lock.says = 'unread';
+    page.history.back();
+    if (end === 'proven') {
+      await page.clock.advance(50);
+      assert.deepStrictEqual([heard, lock.asks], [['/app/support/?ticket=5'], 0], end);
+      continue;
+    }
+    await page.clock.advance(3000);
+    assert.deepStrictEqual([heard, lock.asks > 0, page.notice()?.getAttribute('data-kind')], [[], true, 'progress'], end);
+    if (end === 'cancel') {
+      page.pressNotice(page.window.JournalI18n.render('journal.window.shared.question.visible.text.cancel'));
+      await page.clock.advance(100);
+    }
+    if (end === 'another back') { page.history.back(); await page.clock.advance(100); }
+    lock.says = 'same';
+    await page.clock.advance(6000);
+    const [told, address] = { same: [['/app/support/?ticket=5'], '/app/support/?ticket=5'], cancel: [[], '/app/support/?ticket=6'],
+      'another back': [['/app/support/?ticket=4'], '/app/support/?ticket=4'] }[end];
+    assert.deepStrictEqual([heard, page.address()], [told, address], end);
+  }
+});
+
+asyncCase('whose journal: when nothing can tell, one yes is asked for each thing held, and nothing unless the owner pressed', async () => {
+  // The view on the page holds something of its own, and another has a draft.
+  const { page, lock } = await leftDraft();
+  await page.menu('sources');
+  page.kept.sources.blocks = { message: 'the ticks' };
+  lock.says = 'unproved';
+  await page.menu('support');
+  assert.deepStrictEqual([page.asked.map((one) => one.message), lock.over], [['the ticks'], []]);
+  await page.answer(true);
+  await page.clock.advance(100);
+  assert.deepStrictEqual([page.asked.length, page.asked[1].message, lock.over],
+    [2, page.window.JournalI18n.render('journal.window.shared.leave.page.question'), []], 'then the draft in the other view, not the same thing again');
+  await page.answer(true);
+  await page.clock.advance(100);
+  assert.deepStrictEqual([page.asked.length, lock.over], [2, ['/app/support/']]);
+
+  // A failed view that is read again by itself.
+  const { page: other, lock: its, support } = await leftDraft();
+  await other.menu('sources');
+  other.kept.agents.throws = true;
+  await other.menu('agents');
+  its.says = 'unproved';
+  for (const on of [true, false, true]) { other.setConnected(on); await other.clock.advance(6000); }
+  assert.deepStrictEqual([other.asked.length, its.over, support.disposes], [0, [], 1]);
+  other.main().walk().find((node) => node.tagName === 'BUTTON' && node.classList.contains('surface-state-retry')).click();
+  await other.clock.advance(100);
+  assert.strictEqual(other.asked.length, 1, 'a press asks');
+});
+
 // ---- a draft is never dropped without a word
+
+asyncCase('drafts: a page load asks about each thing it would take, and a no at any of them keeps them all', async () => {
+  for (const second of [true, false]) {
+    const { page } = await leftDraft();
+    await page.menu('sources');
+    page.kept.sources.blocks = { message: 'the ticks' };
+    page.window.solRouter.navigate('/app/settings/?tab=2');
+    await page.clock.advance(100);
+    assert.deepStrictEqual(page.asked.map((one) => one.message), ['the ticks']);
+    await page.answer(true);
+    await page.clock.advance(100);
+    assert.strictEqual(page.asked.length, 2, 'the draft in support is another thing');
+    await page.answer(second);
+    await page.clock.advance(500);
+    assert.deepStrictEqual([page.asked.length, page.record.assigned], [2, second ? ['/app/settings/'] : []]);
+  }
+});
+
+asyncCase('drafts: what is begun in a view that failed, or before it is ready, is newer than what it was opened with', async () => {
+  const { page, support } = await leftDraft();
+  support.save = { state: 'a filter' };
+  await page.menu('sources');
+  support.fails = true;
+  await page.menu('support');
+  assert.strictEqual(last(support.places), 'a filter');
+  support.save = DRAFT;
+  page.window.solRouter.navigate('/app/settings/?tab=2');
+  await page.clock.advance(100);
+  assert.deepStrictEqual([page.asked.length, page.record.assigned], [1, []], 'a page load asks');
+  await page.answer(false);
+  await page.menu('agents');
+  support.fails = false;
+  await page.menu('support');
+  assert.deepStrictEqual(last(support.places), DRAFT.state, 'and the menu brings it back');
+});
 
 asyncCase('drafts: an older place of a view never takes the one with the draft away', async () => {
   for (const how of ['the return button', 'a back']) {
@@ -7313,6 +7481,16 @@ asyncCase('drafts: an older place of a view never takes the one with the draft a
       await page.clock.advance(50);
     }
     const asked = page.asked.length;
+    if (how === 'a back') {
+      // Past the item with the draft and the agent, to the list it began from.
+      assert.deepStrictEqual([page.address(), last(sources.places), asked], ['/app/sources/?item=1', 'the list', 0], how);
+      assert.deepStrictEqual([...page.window.solPlaces.held().unfinished], [], how);
+      sources.save = { state: 'the list' };
+      page.history.go(2);
+      await page.clock.advance(50);
+      assert.deepStrictEqual([page.address(), last(sources.places)], ['/app/sources/?item=7', DRAFT.state], how);
+      continue;
+    }
     sources.save = { state: 'the list' };
     if (how === 'the return button') {
       assert.deepStrictEqual([page.address(), last(sources.places), asked], ['/app/sources/?item=1', 'the list', 0], how);

@@ -91,8 +91,13 @@
       on(target, type, listener, options) {
         if (disposed || !target || typeof target.addEventListener !== 'function') return () => {};
         // A view hears of a back only when it is to an entry of its own.
+        // Nor before this journal is known to be the one that answers (router.js).
         const fn = target === window && (type === 'popstate' || type === 'hashchange')
-          ? (event) => { if (!window.solRouter?.tookBack?.(event)) listener.call(target, event); }
+          ? (event) => {
+            if (window.solRouter?.tookBack?.(event)) return;
+            const tell = () => { if (!disposed) listener.call(target, event); };
+            if (!window.solRouter?.awaitBack?.(event, tell)) tell();
+          }
           : listener;
         target.addEventListener(type, fn, options);
         let byTarget = listeners.get(target);

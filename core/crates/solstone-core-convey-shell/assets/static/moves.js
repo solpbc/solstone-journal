@@ -83,6 +83,8 @@
 
   // ---- one move
 
+  const openStream = () => window.appEvents.openStream?.() || null;
+
   function attemptable(held) {
     if (held.signal.aborted) return Promise.reject(held.signal.reason);
     if (!window.solContinuity.resting()) return Promise.resolve();
@@ -129,6 +131,7 @@
       if (window.solContinuity.resting()) continue;
       const controller = window.SolStore.createAbort();
       const end = () => controller.abort();
+      const on = openStream();
       let lost = false;
       held.signal.addEventListener('abort', end, { once: true });
       const stopLink = window.appEvents.onLink((gone) => {
@@ -140,7 +143,12 @@
         const answer = await ask(controller.signal);
         if (held.signal.aborted) throw held.signal.reason;
         // One that came all the same is from before the loss.
-        if (!lost) return answer;
+        if (lost) continue;
+        if (!held.before || held.committed || (on && on === openStream())) return answer;
+        // The stream broke while it was out, so another journal can have given it.
+        // Once this one has said it is there, it is asked again.
+        await ready(held);
+        if (!on && !openStream()) return answer;
       } catch (error) {
         if (held.signal.aborted) throw error;
         if (lost) continue;
@@ -343,6 +351,8 @@
 
   window.solMoves = {
     run,
+    // For a wait outside a move: `held` is `{ signal, before, end }`.
+    ready,
     current: () => out,
     forgetFailed,
     changeStopped

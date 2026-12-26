@@ -30,6 +30,7 @@
   const parseErrorHandlers = new Set();
   const connectionStateHandlers = new Set();
   let eventSource;
+  // How many streams the page has tried to open.
   let streams = 0;
   let statusIcon = null;
 
@@ -1407,6 +1408,7 @@
     updateStatusIcon('connecting');
     const source = new EventSource('/sse/events');
     eventSource = source;
+    streams += 1;
     if (watchTimer === null && typeof window.setInterval === 'function') {
       watchTimer = window.setInterval(watchStream, WATCH_INTERVAL_MS);
     }
@@ -1414,7 +1416,6 @@
 
     source.onopen = () => {
       if (source !== eventSource) return;
-      streams += 1;
       window.solDashboardLock?.refresh(true);
       lastEventAt = Date.now();
       answered();
@@ -1614,8 +1615,10 @@
     // The stream that is open, or null. As long as it is the same one, nothing
     // came between the page and the journal.
     openStream: () => (eventSource?.readyState === 1 ? eventSource : null),
-    // How many the page has had open.
-    streams: () => streams,
+    // Nothing has come between the page and the journal since the page began: its
+    // first stream is open, on its way, or not tried yet. One that failed before it
+    // opened is a break like any other.
+    unbroken: () => streams === 0 || (streams === 1 && !!eventSource && eventSource.readyState !== 2),
 
     // For api.js: which visit a read belongs to, and that part of its answer
     // arrived.

@@ -260,8 +260,11 @@
   // there is no reload at all.
   const RELOAD_ONCE_WINDOW_MS = 10000;
 
-  function reloadOnce(stampKey) {
+  // `asked` when nothing unfinished is on the page, or the owner has agreed to lose
+  // it. Otherwise that is looked at here, and a page that holds some stays.
+  function reloadOnce(stampKey, { asked = false } = {}) {
     if (window.solDashboardLock?.left) return false;
+    if (!asked && window.solPlaces?.risk({ whole: true })) return false;
     const now = Date.now();
     try {
       const last = Number(window.sessionStorage.getItem(stampKey)) || 0;
@@ -307,8 +310,8 @@
     window.location.href = address;
   }
 
-  function recoverFromLoopbackRefusal() {
-    return reloadOnce(LOOPBACK_RELOAD_STAMP_KEY);
+  function recoverFromLoopbackRefusal(options) {
+    return reloadOnce(LOOPBACK_RELOAD_STAMP_KEY, options);
   }
 
   // Code and styles are served under a hash of the build that made them, and
@@ -751,6 +754,49 @@
     return error;
   }
 
+  // A read that goes out again, or late because the page was off screen, can reach
+  // another journal than the one it was for, and its address can hold what the owner
+  // searched for in this one. So this asks first who answers now, unless the stream
+  // that was open when the read was made still is. What asks that, or whether the link
+  // works, is never held, nor anything at all before the page has had a stream. Rejects when nobody says it
+  // is still this journal: the read then ends as one without an answer.
+  function sender(url, signals) {
+    const lock = window.solDashboardLock;
+    const events = window.appEvents;
+    const open = () => events?.openStream?.() || null;
+    let on = open();
+    const mine = !!lock?.sameJournal && isOwnUrl(url)
+      && !['/api/dashboard-lock', '/api/system/about'].includes(new URL(url, window.location.href).pathname);
+    const whole = () => (on ? on === open() : events?.unbroken?.() !== false);
+    return async function again() {
+      for (let asked = 0; mine && !whole(); asked += 1) {
+        const stream = open();
+        const answer = events.linkLost?.() ? 'unread' : await lock.sameJournal();
+        const stopped = signals.find((signal) => signal.aborted);
+        if (stopped) throw reasonOf(stopped);
+        if (answer === 'same') {
+          on = stream;
+          return;
+        }
+        if (answer !== 'unread' || asked === RETRY_DELAYS_MS.length) {
+          events.checkLink?.();
+          throw new TypeError('Not sent: the journal has not said who it is');
+        }
+        await waitFor(jittered(RETRY_DELAYS_MS[asked]), signals);
+      }
+    };
+  }
+
+  // Waits until a read may go: the page is on screen, and `again` has let it when it
+  // had to wait for that or `resent` says it goes out once more.
+  async function untilSent(waits, signals, again, resent) {
+    for (let ask = resent; ; ask = false) {
+      if (waits()) await shownAgain(signals);
+      else if (!ask) return;
+      await again();
+    }
+  }
+
   async function boundedRequest(url, fetchOptions, options = {}) {
     const method = String(fetchOptions?.method || 'GET').toUpperCase();
     const bounds = options.bounds === undefined ? readBoundsFor(url) : options.bounds;
@@ -758,9 +804,16 @@
     const signals = (options.signals || []).filter(Boolean);
     let reasked = false;
     let parked = options.parked === true;
+    const again = options.again || sender(url, signals);
+    let out = parked;
     for (let attempt = 0; ; attempt += 1) {
       let result;
-      if (waitsToBeShown(method)) await shownAgain(signals);
+      if (method !== 'GET') {
+        if (waitsToBeShown(method)) await shownAgain(signals);
+      } else if (out || waitsToBeShown(method)) {
+        await untilSent(() => waitsToBeShown(method), signals, again, out);
+      }
+      out = true;
       const stopped = stoppedChange(url, method, options.resumes);
       if (stopped) throw stopped;
       const sent = window.solDashboardHost?.sending();
@@ -792,7 +845,7 @@
         continue;
       }
       if (method !== 'GET' || parked) return result;
-      return { ...result, readText: () => readParked(result, url, fetchOptions, options) };
+      return { ...result, readText: () => readParked(result, url, fetchOptions, { ...options, again }) };
     }
   }
 
@@ -804,12 +857,12 @@
     } catch (error) {
       if (!PARKED || error !== PARKED) throw error;
       await shownAgain((options.signals || []).filter(Boolean));
-      const again = await boundedRequest(url, fetchOptions, { ...options, parked: true });
-      if (again.response.status !== result.response.status) {
-        again.discard();
+      const next = await boundedRequest(url, fetchOptions, { ...options, parked: true });
+      if (next.response.status !== result.response.status) {
+        next.discard();
         throw error;
       }
-      return again.readText();
+      return next.readText();
     }
   }
 
@@ -915,18 +968,19 @@
       const wait = isOwnUrl(url) && shown();
       return wait ? wait.then(send) : send();
     }
-    const ask = (parked, reasked) => {
-      const wait = shown();
-      if (wait) return wait.then(() => ask(parked, reasked));
+    const signals = caller ? [caller] : [];
+    const again = sender(url, signals);
+    const waits = () => !init?.offScreen && waitsToBeShown(method);
+    const ask = (parked, reasked, resent = false) => {
+      if (resent || waits()) return untilSent(waits, signals, again, resent).then(() => ask(parked, reasked));
       const sent = window.solDashboardHost?.sending();
       return fetchOnce(input, init, url).then(async (response) => {
         if (reasked || !isLoopbackRefusal(response) || !(await window.solDashboardHost?.restoreAccess(sent))) return response;
         response.body?.cancel?.()?.catch?.(() => {});
-        return ask(parked, true);
+        return ask(parked, true, true);
       }, async (error) => {
         if (parked || !PARKED || error !== PARKED) throw error;
-        await shownAgain(caller ? [caller] : []);
-        return ask(true, reasked);
+        return ask(true, reasked, true);
       });
     };
     return ask(false, false);
