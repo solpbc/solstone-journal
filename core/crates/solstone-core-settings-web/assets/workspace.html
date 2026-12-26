@@ -2036,7 +2036,7 @@ button:focus:not(:focus-visible) {
 
 .trash-backups-line { margin: 0; padding: .6em 1em; border-top: 1px solid var(--hairline); color: var(--ink-soft); font-size: .9em; }
 .trash-backups-line[hidden] { display: none; }
-.trash-backups-way-out { margin: 0; padding: 0 1em .4em; font-size: .9em; }
+.trash-backups-way-out, .log-way-out { margin: 0; padding: 0 1em .4em; font-size: .9em; }
 .trash-backups-line.trash-backups-warn { color: var(--warn-ink); background: var(--warn-wash); box-shadow: inset 3px 0 0 var(--warn); border-radius: 0 0 8px 8px; }
 .trash-backups-link { color: var(--orange-text-aa); font-weight: 600; text-decoration: none; }
 .trash-backups-link:hover { text-decoration: underline; }
@@ -10489,6 +10489,11 @@ function showStashedFacetReceipt() {
 
 // ========== ACTIVITY LOG ==========
 const readLogsAgain = again => (facetDetailSlugState ? loadLogs(facetDetailSlugState, null, null, again) : undefined);
+// Opening the tab again reads again, and so does a return.
+const readLogsLater = () => {
+  facetDetailTabLoaded.delete('activity');
+  unread.add(readLogsAgain);
+};
 // The newest day as drawn. Older ones loaded below it stay while it's the same.
 let logsDrawn = null;
 let cameLogDays = came?.logDays || 0;
@@ -10500,6 +10505,14 @@ function loadLogs(facetName, cursor = null, button = null, again = false) {
 
   window.SolFocus.setBusy(button, true);
   return settingsApi(url)
+    // A log that can't be read is drawn like any other: it says why, and the
+    // days before an unreadable one can still be loaded.
+    .catch(err => {
+      if (err.reasonCode !== 'activity_log_unreadable' || (cursor && !err.payload.day)) throw err;
+      if (!cursor && facetName === facetDetailSlugState) readLogsLater();
+      const { day = null, next_cursor = null } = err.payload;
+      return { day, entries: [], next_cursor, unread: { says: err.serverMessage, code: err.reasonCode, message: err.rawDetail } };
+    })
     .then(data => {
       if (facetName !== facetDetailSlugState || (!cursor && drawnAlready(again, logsDrawn, data))) return;
       if (!cursor) logsDrawn = data;
@@ -10515,7 +10528,7 @@ function loadLogs(facetName, cursor = null, button = null, again = false) {
       // "load older" hides once nothing older is left: focus goes to the
       // first of what it loaded.
       const added = Array.from(entries.children).slice(loaded);
-      settingsLand(held, [added.map(row => row.querySelector('summary')).find(Boolean), added[0] && added[0].querySelector('.log-day-label'), document.querySelector('#facetDetailActivity h3')]);
+      settingsLand(held, [!data.unread && added.map(row => row.querySelector('summary')).find(Boolean), added[0] && added[0].querySelector('.log-day-label'), document.querySelector('#facetDetailActivity h3')]);
     })
     .catch(err => {
       if (facetName !== facetDetailSlugState) return;
@@ -10529,10 +10542,8 @@ function loadLogs(facetName, cursor = null, button = null, again = false) {
         return;
       }
       document.getElementById('logEntries').innerHTML = `<div class="log-empty">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.error.loading.logs')}</div>`;
-      // Opening the tab again reads again, and so does a return.
       logsDrawn = null;
-      facetDetailTabLoaded.delete('activity');
-      unread.add(readLogsAgain);
+      readLogsLater();
     })
     .finally(() => window.SolFocus.setBusy(button, false));
 }
@@ -10546,15 +10557,33 @@ const FACET_ACTION_LABELS = Object.freeze({
   activity_add: window.JournalI18n.render('journal.window.settings.facet.action.labels.activity.add.added.an.activity'), activity_remove: window.JournalI18n.render('journal.window.settings.facet.action.labels.activity.remove.removed.an.activity')
 });
 
+// Why a log isn't shown, a way to get help with it, and the error itself.
+function logWayOut({ says, code, message }) {
+  const block = document.createElement('div');
+  block.className = 'backup-way-out log-way-out';
+  const reason = document.createElement('p');
+  reason.textContent = says;
+  block.append(
+    reason,
+    window.BackupStatus.helpAction({ app: 'settings', code, message }, says),
+    window.BackupStatus.errorDetails([{ code, message }]),
+  );
+  return block;
+}
+
 function renderLogDay(data, isFirst) {
   const container = document.getElementById('logEntries');
 
-  if (!data.day || !data.entries.length) {
+  if (!data.unread && (!data.day || !data.entries.length)) {
     if (isFirst) container.innerHTML = `<div class="log-empty">${window.JournalI18n.renderHtml('journal.window.settings.visible.text.no.actions.logged')}</div>`;
     return;
   }
 
   if (isFirst) container.innerHTML = '';
+  if (!data.day) {
+    container.appendChild(logWayOut(data.unread));
+    return;
+  }
 
   // Day separator
   const dayLabel = formatLogDay(data.day);
@@ -10569,6 +10598,7 @@ function renderLogDay(data, isFirst) {
   dayEnd.className = 'log-day-line';
   dayRow.append(dayStart, dayText, dayEnd);
   container.appendChild(dayRow);
+  if (data.unread) container.appendChild(logWayOut(data.unread));
 
   data.entries.forEach(entry => {
     const row = document.createElement('div');

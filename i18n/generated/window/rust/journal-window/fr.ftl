@@ -22133,6 +22133,8 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e707265766965772e72657
    *[other] { $lines } lignes du log de conservation seraient compactées ({ $bytes } o).
 }
 
+m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573706f6e73652e756e7265616461626c65 = these actions couldn't be read.
+
 m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573756c742e66696c652e616e642e6469726563746f72792e636f756e74 = { $i18nCategory ->
     [one] { $files } fichier de logs de fonctionnement et { $i18nCategory-directory_quantity ->
         [one] { $directories } dossier de cache

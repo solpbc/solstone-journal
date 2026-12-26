@@ -108,6 +108,36 @@ pub fn apply_permanent_processing_default_gate_divergence(expected: &mut Value) 
     recompute_case_digests(expected);
 }
 
+/// Permanent narrow divergence introduced 2026-12-26, with no expiry
+/// condition. The frozen corpus captured each settings log page giving the next
+/// older day as its `next_cursor`, though a cursor asks for the days before it,
+/// so loading older days skipped every other one. A page with an older day now
+/// gives its own day. Keyed to the seven captured pages that have one; a page
+/// with none still gives null. Never generalize this rule.
+pub fn apply_permanent_log_cursor_divergence(expected: &mut Value) {
+    const PAGES: [&str; 7] = [
+        "GET api/logs",
+        "GET api/logs?cursor=20260899",
+        "GET api/logs?cursor=20260813",
+        "GET api/logs?cursor=20260812",
+        "GET api/facet/work-life/logs",
+        "GET api/facet/work-life/logs?cursor=20260814",
+        "GET api/facet/work-life/logs?cursor=20260812",
+    ];
+    for page in PAGES {
+        let body = &mut expected["phases"]["populated"][page]["normalized"];
+        let day = body["day"].clone();
+        assert!(
+            day.is_string()
+                && body["next_cursor"].is_string()
+                && body["next_cursor"].as_str() < day.as_str(),
+            "frozen settings corpus gives {page} the next older day"
+        );
+        body["next_cursor"] = day;
+    }
+    recompute_case_digests(expected);
+}
+
 /// Permanent narrow divergence introduced 2026-11-18, with no expiry
 /// condition. The frozen corpus captured a custom activity added to a facet
 /// that stored no activities: it stored the custom alone, and so the facet

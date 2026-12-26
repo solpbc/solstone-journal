@@ -174694,6 +174694,18 @@
       }
     },
     {
+      "id": "journal.window.settings.logs.response.unreadable",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573706f6e73652e756e7265616461626c65",
+      "namespace": "journal.window.settings.logs.response",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.logs.result.file.and.directory.count",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6c6f67732e726573756c742e66696c652e616e642e6469726563746f72792e636f756e74",
       "namespace": "journal.window.settings.logs.result.file.and.directory",

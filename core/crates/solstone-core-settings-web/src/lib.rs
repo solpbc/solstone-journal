@@ -777,11 +777,22 @@ pub(crate) fn routes_with_services(
         )
         .route(
             "/app/settings/api/logs",
-            get(move |query| logs::journal(logs_root.clone(), query)),
+            get(move |locale: Option<Extension<ResponseLocale>>, query| {
+                logs::journal(response_locale(locale), logs_root.clone(), query)
+            }),
         )
         .route(
             "/app/settings/api/facet/{facet_name}/logs",
-            get(move |path, query| logs::facet(facet_logs_root.clone(), path, query)),
+            get(
+                move |locale: Option<Extension<ResponseLocale>>, path, query| {
+                    logs::facet(
+                        response_locale(locale),
+                        facet_logs_root.clone(),
+                        path,
+                        query,
+                    )
+                },
+            ),
         )
         .route(
             "/app/settings/api/storage/removals",

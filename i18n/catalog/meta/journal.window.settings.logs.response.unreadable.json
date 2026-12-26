@@ -1,0 +1,16 @@
+{
+  "description": "Why a facet's activity log shows no rows in the journal's settings view: the file or folder it is kept in couldn't be read.",
+  "context": "Journal window, settings view, a facet's activity log tab. Shown under a day's date in place of that day's rows, or in place of the whole list, above a way to get help and the technical details. The actions are the changes made to the facet, as in \"no actions logged\".",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f0f477c7daf2c74ddade097962086a63c27fb6d50eb077d9c45ae45214e5282",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

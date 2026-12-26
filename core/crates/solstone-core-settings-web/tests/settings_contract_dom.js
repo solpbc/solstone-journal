@@ -730,6 +730,22 @@ function makePage(env, address = '/app/settings/', { answers, origin = ORIGIN, j
     warn() {},
     forget() { this.forgets += 1; },
   };
+  // The backup view's own help and error, as it draws them.
+  window.BackupStatus = {
+    helpAction: (help, heading) => {
+      const action = window.document.createElement('button');
+      action.className = 'backup-way-out-help';
+      action.asks = { help, heading };
+      return action;
+    },
+    errorDetails: (errors) => {
+      const details = window.document.createElement('details');
+      const summary = window.document.createElement('summary');
+      details.append(summary);
+      details.holds = errors;
+      return details;
+    },
+  };
   // No originals wait in the trash. trash_dom.js runs the shell's own.
   window.EraseOriginals = { ask: () => ({ node: window.document.createElement('div'), ready: true, warns: '', drop() {} }) };
   window.convey = { copyToClipboard: async () => {} };
@@ -7361,6 +7377,155 @@ module.exports = async function settingsContractCases(crateDir) {
       }
       p.leave();
     }
+  });
+
+  // The activity log, answered from `days`: the first page under '', then each
+  // cursor's. An answer with a reason code comes as a failure.
+  const LOGS = `/app/settings/api/facet/${SLUG}/logs`;
+  const logDay = (day, next) => ({ day, entries: [{ timestamp: '2026-11-01T10:00:00Z', action: 'facet_update', actor: 'owner', source: 'app', params: {} }], next_cursor: next });
+  const logUnread = (detail, where = {}) => ({ error: "these actions couldn't be read.", reason_code: 'activity_log_unreadable', detail, ...where });
+  async function logsPage(days, tab = 'activity', place = null) {
+    const base = journal();
+    const asked = (url) => { const u = new URL(url, ORIGIN); return u.pathname === LOGS ? days[u.searchParams.get('cursor') || ''] : null; };
+    const p = makePage(env, `${FP}#${tab}`, { answers: (url, opts) => asked(url) || base(url, opts), place });
+    p.statuses.push([(call) => !!asked(call.url)?.reason_code, 500]);
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await settle();
+    return p;
+  }
+  const comeBack = async (p) => {
+    for (const state of ['hidden', 'visible']) { p.doc.visibilityState = state; p.doc.fire({ type: 'visibilitychange' }); }
+    await settle();
+  };
+  const loadOlder = async (p) => { p.byId('logMoreBtn').focus(); p.press(p.byId('logMoreBtn')); await settle(); };
+  // What the log shows, top to bottom: a day, how many changes, a reason.
+  const logShows = (p) => p.byId('logEntries').children.map((el) => {
+    if (el.classList.contains('log-day')) return `day ${el.querySelector('.log-day-label').textContent}`;
+    if (el.classList.contains('log-way-out')) return el.querySelector('p').textContent;
+    return el.classList.contains('log-empty') ? el.textContent : 'a change';
+  });
+  const wayOut = (p) => {
+    const blocks = p.qa('#logEntries .log-way-out');
+    assert.strictEqual(blocks.length, 1, 'one reason');
+    return { asks: blocks[0].querySelector('.backup-way-out-help').asks, holds: blocks[0].querySelector('details').holds };
+  };
+  const helpWith = (detail) => ({
+    asks: { help: { app: 'settings', code: 'activity_log_unreadable', message: detail }, heading: "these actions couldn't be read." },
+    holds: [{ code: 'activity_log_unreadable', message: detail }],
+  });
+  const plain = (value) => JSON.parse(JSON.stringify(value));
+
+  await test("a newest day that can't be read says why, with help and the error, and the days before it still load", async () => {
+    const detail = '20261103.jsonl: Permission denied (os error 13)';
+    const days = {
+      '': logUnread(detail, { day: '20261103', next_cursor: '20261103' }),
+      20261103: logDay('20261102', '20261102'),
+      20261102: logDay('20261101', null),
+    };
+    const p = await logsPage(days);
+    const reason = "these actions couldn't be read.";
+    assert.deepStrictEqual(logShows(p).slice(1), [reason]);
+    assert.ok(logShows(p)[0].startsWith('day '), logShows(p)[0]);
+    assert.deepStrictEqual(plain(wayOut(p)), helpWith(detail));
+    assert.ok(p.byId('logMore').style.display === 'block', 'the days before it can be loaded');
+    const drawn = p.q('#logEntries .log-way-out');
+    await loadOlder(p);
+    assert.deepStrictEqual(logShows(p).filter((shown) => !shown.startsWith('day ')), [reason, 'a change']);
+    // Coming back reads it again, and the same answer leaves the page as it was.
+    let reads = p.reads(LOGS).length;
+    await comeBack(p);
+    assert.ok(p.reads(LOGS).length > reads, 'read again');
+    assert.ok(p.q('#logEntries .log-way-out') === drawn, 'the open error stays');
+    assert.strictEqual(p.qa('#logEntries .log-day').length, 2, 'and so does the older day');
+    await loadOlder(p);
+    assert.strictEqual(p.qa('#logEntries .log-day').length, 3);
+    assert.ok(p.byId('logMore').style.display === 'none', 'nothing older is left');
+    days[''] = logDay('20261103', null);
+    await comeBack(p);
+    assert.deepStrictEqual(logShows(p).slice(1), ['a change'], 'once it can be read, it is drawn');
+    assert.strictEqual(p.notices.length, 0);
+    p.leave();
+  });
+
+  await test("a newest day that couldn't be read is read again after a return on another tab, and when its tab is opened again", async () => {
+    for (const how of ['return', 'tab']) {
+      const days = { '': logUnread('20261103.jsonl: x', { day: '20261103', next_cursor: null }) };
+      const p = await logsPage(days);
+      p.press(p.byId('facetDetailTabAppearance'));
+      await settle();
+      days[''] = logDay('20261103', null);
+      const reads = p.reads(LOGS).length;
+      if (how === 'return') await comeBack(p);
+      else { p.press(p.byId('facetDetailTabActivity')); await settle(); }
+      assert.strictEqual(p.reads(LOGS).length, reads + 1, `${how}: read again`);
+      assert.deepStrictEqual(logShows(p).slice(1), ['a change'], how);
+      p.leave();
+    }
+  });
+
+  await test("'load older' reaching a day that can't be read keeps the rows, lands on that day, and goes on past it", async () => {
+    const detail = '20261102.jsonl: row 1: invalid type';
+    const p = await logsPage({
+      '': logDay('20261103', '20261103'),
+      20261103: logUnread(detail, { day: '20261102', next_cursor: '20261102' }),
+      20261102: logDay('20261101', null),
+    });
+    await loadOlder(p);
+    const reason = "these actions couldn't be read.";
+    assert.deepStrictEqual(logShows(p).filter((shown) => !shown.startsWith('day ')), ['a change', reason]);
+    assert.deepStrictEqual(plain(wayOut(p)), helpWith(detail));
+    assert.strictEqual(p.qa('#logEntries .log-day').length, 2);
+    await loadOlder(p);
+    assert.deepStrictEqual(logShows(p).map((shown) => (shown.startsWith('day ') ? 'day' : shown)), ['day', 'a change', 'day', reason, 'day', 'a change']);
+    assert.strictEqual(p.notices.length, 0, 'the page says it in place, not in a notice');
+    p.leave();
+
+    const last = await logsPage({ '': logDay('20261103', '20261103'), 20261103: logUnread(detail, { day: '20261102', next_cursor: null }) });
+    await loadOlder(last);
+    const labels = last.qa('#logEntries .log-day-label');
+    assert.ok(last.doc.activeElement === labels[1], `the day, not its error: ${last.doc.activeElement?.tagName}`);
+    last.leave();
+  });
+
+  await test("the days that were open are there again on a return, with one that can't be read among them", async () => {
+    const days = {
+      '': logDay('20261103', '20261103'),
+      20261103: logUnread('20261102.jsonl: Permission denied (os error 13)', { day: '20261102', next_cursor: '20261102' }),
+      20261102: logDay('20261101', '20261101'),
+      20261101: logDay('20261031', null),
+    };
+    const p = await logsPage(days);
+    await loadOlder(p);
+    await loadOlder(p);
+    const shown = logShows(p);
+    assert.strictEqual(p.qa('#logEntries .log-day').length, 3);
+    const { state } = p.kept();
+    p.leave();
+    const back = await logsPage(days, 'activity', state);
+    assert.deepStrictEqual(logShows(back), shown);
+    assert.ok(back.byId('logMore').style.display === 'block', 'and the day before them can still be loaded');
+    assert.strictEqual(back.notices.length, 0);
+    back.leave();
+  });
+
+  await test("a log folder that can't be read says why in place of the list, and later keeps the rows", async () => {
+    const detail = 'logs: Permission denied (os error 13)';
+    const days = { '': logUnread(detail) };
+    const p = await logsPage(days);
+    assert.deepStrictEqual(logShows(p), ["these actions couldn't be read."]);
+    assert.deepStrictEqual(plain(wayOut(p)), helpWith(detail));
+    assert.ok(p.byId('logMore').style.display === 'none', 'no day to go back from');
+    days[''] = logDay('20261103', '20261103');
+    days['20261103'] = logUnread(detail);
+    await comeBack(p);
+    assert.deepStrictEqual(logShows(p).slice(1), ['a change']);
+    await loadOlder(p);
+    assert.deepStrictEqual(logShows(p).slice(1), ['a change'], 'the rows stay');
+    assert.ok(p.notices.some((notice) => notice.title === p.window.JournalI18n.render('journal.window.settings.visible.text.error.loading.logs')), 'and it says so');
+    assert.ok(p.byId('logMore').style.display === 'block', 'and it can be tried again');
+    p.leave();
   });
 
   await test("a facet's name being typed stays through another choice's answer, and an answer for the facet before never draws on this one", async () => {

@@ -18597,6 +18597,8 @@ journal.window.settings.logs.no.deletions = no deletions
 
 journal.window.settings.logs.preview = preview
 
+journal.window.settings.logs.response.unreadable = these actions couldn't be read.
+
 journal.window.settings.option.label.about = about
 
 journal.window.settings.option.label.all.streams = all streams
