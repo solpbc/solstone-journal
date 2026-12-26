@@ -6840,6 +6840,8 @@ journal.window.settings.transcribe.language.name.th = Thai
 journal.window.settings.transcribe.language.name.my = Birmanisch
 
 journal.window.settings.transcribe.language.name.id = Indonesisch
+journal.window.settings.transcribe.language.name.ja = Japanisch
+journal.window.settings.transcribe.language.name.ko = Koreanisch
 
 journal.window.settings.transcribe.backend.description.local.multilingual = läuft auf dem Computer deines Journals: Parakeet verarbeitet Englisch und 24 weitere europäische Sprachen, und optionale lokale Sprachpakete laufen auf der CPU, wenn du eine andere unterstützte Sprache wählst.
 

@@ -6554,6 +6554,8 @@ journal.window.settings.transcribe.language.name.th = thaï
 journal.window.settings.transcribe.language.name.my = birman
 
 journal.window.settings.transcribe.language.name.id = indonésien
+journal.window.settings.transcribe.language.name.ja = japonais
+journal.window.settings.transcribe.language.name.ko = coréen
 
 journal.window.settings.transcribe.backend.description.local.multilingual = s’exécute sur l’ordinateur de ton journal : Parakeet prend en charge l’anglais et 24 autres langues européennes, et des packs vocaux locaux optionnels s’exécutent sur le processeur quand tu choisis une autre langue prise en charge.
 
