@@ -3,7 +3,7 @@
 
 // What became of a change.
 //
-//     SolWrites.settle(ctx, { subject, intent, first, send, check, shown, refused, kind, repeatable, unasked, late })
+//     SolWrites.settle(ctx, { subject, intent, first, send, check, shown, refused, kind, repeatable, unasked, late, where })
 //
 // A change is sent once. Its reply can be lost after the journal has saved
 // it, and the journal can save it and then answer with an error, so a failed
@@ -28,6 +28,9 @@
 // value and nothing else: a change that also starts, makes or sends something
 // is not. Every other change has a `kind`, a fixed word such as 'add'. A value
 // may have one too, and then it names that one setting and no other.
+//
+// A notice about a change whose view is gone leads to `where`: the page's address
+// without what follows its `#`, unless the view names a place on itself.
 //
 // `unasked` is for a change the page starts by itself. Where the owner would be
 // asked, it is `not_sent` instead, and no notice tells of it.
@@ -257,7 +260,7 @@
 
   function settle(ctx, {
     subject, intent, first = null, send, check, shown, refused = [], kind = '', repeatable = false, unasked = false, late = null,
-    answerMs = ANSWER_MS, limitMs = LIMIT_MS
+    where = window.location.pathname, answerMs = ANSWER_MS, limitMs = LIMIT_MS
   }) {
     if (intent === undefined) throw new TypeError(`no intent for ${subject}`);
     if (!repeatable && !kind) throw new TypeError(`no kind for ${subject}`);
@@ -286,7 +289,7 @@
     const act = {
       intent,
       unasked,
-      where: window.location.pathname,
+      where,
       held: false, // it hasn't been sent, and nobody has been asked about it
       result: new Promise((resolve) => { finish = resolve; })
     };
@@ -391,7 +394,7 @@
     function dispatch(loose, known) {
       vouch?.();
       const sent = {
-        view: ctx.view === 'page' ? String(act.where).split('/')[2] || 'home' : ctx.view,
+        view: ctx.view === 'page' ? String(act.where).split(/[/#]/)[2] || 'home' : ctx.view,
         mark, intent, shown, repeatable, unasked, loose, page, late,
         lostAt: null, doubted: false, answered: null, done: null, asking: new Set()
       };

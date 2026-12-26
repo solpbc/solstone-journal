@@ -1767,6 +1767,17 @@ test('a refusal the view is there to show is not also a notice', async () => {
   assert.strictEqual(page.notices.length, 0);
 });
 
+test('the notice about a change whose view is gone leads to the place the view named for it', async () => {
+  const page = await makePage();
+  page.journal.next = 'hold';
+  page.press('new', { where: '/app/things/#here' });
+  await flush();
+  page.leave();
+  page.journal.waiting.shift()('refuse');
+  await flush();
+  assert.deepStrictEqual(page.notices.map((notice) => notice.action), ['/app/things/#here']);
+});
+
 for (const [mode, count] of [['refuse', 1], ['ok', 0], ['no-answer', 1], ['late-500', 1]]) {
   test(`answered ${mode} after the owner left: ${count ? 'said in a notice that leads back' : 'nothing is said'}`, async () => {
     const page = await makePage();

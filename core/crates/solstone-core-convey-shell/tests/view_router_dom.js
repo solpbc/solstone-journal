@@ -6415,7 +6415,7 @@ const keeperMarkup = (name) => `<div class="keeper"><h1>${name}</h1>`
         k.ctx = ctx;
         k.draws?.();
         if (k.throws) throw new Error('no view');
-        if (!k.keepsNothing) ctx.keep({ save: () => { k.saves += 1; return k.save; }, blocks: () => k.blocks });
+        if (!k.keepsNothing) ctx.keep({ save: (about) => { k.saves += 1; k.told?.push(about); return k.save; }, blocks: () => k.blocks });
         ctx.on(window, 'popstate', () => k.heard?.push(location.pathname + location.search));
         ctx.on(window, 'hashchange', () => k.heard?.push('hash'));
         ctx.ready(k.fails ? 'error' : 'content');
@@ -10848,6 +10848,19 @@ asyncCase('leaving: the way back stays the way back when it is asked about first
   await page.answer(true);
   assert.strictEqual(page.address(), '/app/support/');
   assert.strictEqual(page.window.solRouter.backState(), 'none', 'the links before it are over');
+});
+
+asyncCase('places: a view is told when its words would have to outlast a load of the whole page, and never as its place is kept', async () => {
+  const page = await keeperPage();
+  const { support } = page.kept;
+  support.told = [];
+  assert.strictEqual(page.window.solPlaces.risk({ whole: true }), null);
+  assert.deepStrictEqual(support.told.map((about) => about.whole), [true]);
+  support.told = [];
+  await page.menu('sources');
+  assert.strictEqual(page.address(), '/app/sources/');
+  assert.deepStrictEqual([support.told[0]?.whole, support.told.slice(1).filter((about) => about !== undefined && about.whole !== false)], [false, []], 'the move');
+  assert.ok(support.told.includes(undefined), 'the place is asked for without it');
 });
 
 asyncCase('places: a hundred visits leave one place a view, and nothing followed', async () => {

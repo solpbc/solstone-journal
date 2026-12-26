@@ -283,6 +283,10 @@ root, as before.
   typed. `position` is `{ at, of }`, such as the 4th of 7 cards. `unfinished` says
   the state holds work the owner would miss. The shell can ask more than once,
   and once more as the page changes hands, so `save()` changes nothing.
+  It is given `{ whole }`, true when a load of the whole page is what it's asked for.
+  Work that leaving the view would send off as it goes, such as a field saved on blur,
+  counts as unfinished then, because the page may be gone first. `whole` changes
+  `unfinished` alone, never `state`: the place is kept without it.
   A view that gives `href` builds it from what it has drawn, not from
   `window.location`: on a back, the browser is at the next page already.
 - Never put a password, a code, a PIN, a key, consent, an open confirmation or

@@ -42,8 +42,8 @@
   };
   // The owner can have begun something in it all the same. That is newer, and has the
   // view's old place in it: `save()` carries that until the view has drawn it.
-  const typedEarly = () => {
-    const saved = ask('save');
+  const typedEarly = (about) => {
+    const saved = ask('save', about);
     return saved === FAILED || saved?.unfinished ? saved : null;
   };
   // A visit takes over the view's stored place, unless unfinished work is waiting
@@ -56,11 +56,11 @@
   // and the owner is asked before it goes.
   const FAILED = Object.freeze({});
 
-  function ask(name) {
+  function ask(name, about) {
     const fn = hooks()?.[name];
     if (typeof fn !== 'function') return null;
     try {
-      const answer = fn() || null;
+      const answer = fn(about) || null;
       if (name === 'save') JSON.stringify(answer?.state);
       return answer;
     } catch (error) {
@@ -387,7 +387,7 @@
     const blocked = !past.includes('blocks') && ask('blocks');
     const question = (value, key) => Object.assign({ key }, value === true ? {} : value);
     if (blocked) return question(blocked, 'blocks');
-    const saved = undrawn() ? typedEarly() || on.place : ask('save');
+    const saved = undrawn() ? typedEarly({ whole }) || on.place : ask('save', { whole });
     if (saved === FAILED && !past.includes('blocks')) return { key: 'blocks' };
     const unsaved = !!saved?.unfinished;
     if (whole) {

@@ -239,7 +239,8 @@
       // - `save()` answers `{ state, position, href, unfinished }`, each optional.
       //   `state` is plain data, kept in this page's memory. Never a password, a
       //   code, a PIN, consent, a confirmation or anything already sent. It can be
-      //   asked at any time and changes nothing.
+      //   asked at any time and changes nothing. It is given `{ whole }`, true when a
+      //   load of the whole page is what it's asked for.
       // - `blocks()` is for work `state` can't hold: true, or `{ message, action }`,
       //   when leaving would lose it.
       // The shell puts the scroll and the focus back by the `data-place` of a row
