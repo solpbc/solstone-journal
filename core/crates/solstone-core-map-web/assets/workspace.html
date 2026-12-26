@@ -690,7 +690,7 @@
    starts below both. */
 .map-row-show {
   float: inline-start;
-  margin: calc(-1 * var(--space-2)) var(--space-4) 0 0;
+  margin: calc(-1 * var(--map-tuck)) var(--space-4) 0 0;
 }
 
 .map-row-show button {
@@ -698,7 +698,7 @@
 }
 
 .map-row-more {
-  margin: calc(-1 * var(--space-2)) 0;
+  margin: calc(-1 * var(--map-tuck)) 0;
 }
 
 .map-row-more > summary + * {
@@ -707,6 +707,43 @@
 
 .map-row-more > .map-muted {
   margin: 0 0 var(--space-1);
+}
+
+/* A link's or a button's touch target reaches this far past its words, above and
+   below. Over plain text that harms nothing. Where one control stands under
+   another, they keep apart by as much, so a press opens what it was aimed at. */
+.map-row-body {
+  --map-reach: max(0px, (var(--touch-min) - 1.26rem) / 2);
+  /* What a target can give back where only text or the row's edge is beyond it. With
+     large type there is next to nothing to give. */
+  --map-tuck: min(var(--space-2), var(--map-reach));
+}
+
+.map-row-body .map-row-actions,
+.map-row-body .map-pieces ul {
+  row-gap: calc(2 * var(--map-reach));
+}
+
+.map-row-body > .map-why + .map-row-actions,
+.map-row-more > summary + .map-row-place,
+.map-row-more > summary + .map-row-actions,
+.map-row-body .map-row-actions + .map-pieces,
+.map-row-place + .map-pieces,
+.map-row-body .map-pieces ul {
+  margin-top: var(--map-reach);
+}
+
+.map-row-place + .map-row-actions {
+  margin-top: calc(2 * var(--map-reach));
+}
+
+/* These two make up for the distance, so a closed row stays as high as it was. */
+.map-row-body > .map-why:not(.map-row-more) {
+  margin-top: calc(var(--space-1) - var(--map-tuck));
+}
+
+.map-row-body > .map-pieces:not([open]) {
+  margin-bottom: calc(-1 * var(--map-tuck));
 }
 
 .map-accuracy-actions {
@@ -1246,7 +1283,7 @@ button.map-month-row:hover { background: var(--cream); }
     if (!ref || !ref.id) return "";
     const name = ref.owner_name ? window.JournalI18n.renderHtml('journal.window.map.place.named.link', [['name', String(ref.owner_name)]]) : window.JournalI18n.renderHtml('journal.window.map.window.explanation.a.place.in.your.journal');
     const hidden = ref.hidden ? ` ${window.JournalI18n.renderHtml('journal.window.map.place.visibility.hidden')}` : "";
-    return `<p class="map-muted"><a class="map-link" href="/app/map/place/${encodeURIComponent(ref.id)}">${name}</a>${hidden}</p>`;
+    return `<p class="map-muted map-row-place"><a class="map-link" href="/app/map/place/${encodeURIComponent(ref.id)}">${name}</a>${hidden}</p>`;
   }
 
   function setGate(markup) {
