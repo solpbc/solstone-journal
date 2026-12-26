@@ -2,7 +2,7 @@ journal.setup.fits.app = 선택한 각 기기에서 실행되며 앱에 공유�
 
 journal.setup.fits.app.term = { $platform_name } 앱
 
-journal.setup.fits.journal.computer = 내 저널의 컴퓨터에 있으며, 저널에 들어오는 모든 것을 보관합니다.
+journal.setup.fits.journal.computer = 내 저널이 있는 컴퓨터에 있으며, 저널에 들어오는 모든 것을 보관합니다.
 
 journal.setup.fits.journal.phone = 이 휴대전화에 있으며, 저널에 들어오는 모든 것을 보관합니다.
 
@@ -12,11 +12,11 @@ journal.setup.fits.thinking.term = 생각
 
 journal.setup.fits.title = 함께 작동하는 방식
 
-journal.setup.footer.computer = 내 저널은 저널의 컴퓨터에 보관됩니다. 생각은 선택한 옵션을 사용합니다.
+journal.setup.footer.computer = 내 저널은 저널이 있는 컴퓨터에 보관됩니다. 생각은 선택한 옵션을 사용합니다.
 
 journal.setup.footer.phone = 내 저널은 이 휴대전화에 보관됩니다. 생각은 선택한 옵션을 사용합니다.
 
-journal.window.automatic.update.notice.paused.body = 내 저널이 업데이트를 두 번 연속 설치하지 못해 시도를 멈췄습니다. 지금 있는 버전은 계속 실행됩니다.
+journal.window.automatic.update.notice.paused.body = 내 저널이 업데이트를 두 번 연속 설치하지 못해 시도를 멈췄습니다. 현재 버전은 계속 실행됩니다.
 
 journal.window.automatic.update.notice.paused.title = 자동 업데이트 중지됨
 
@@ -34,7 +34,7 @@ journal.window.briefing.coverage.location =
 
 journal.window.briefing.coverage.note = 이 브리핑에 포함되지 않은 내용: { $items }.
 
-journal.window.briefing.coverage.pulse = 가장 최근 진행 상황 요약
+journal.window.briefing.coverage.pulse = 가장 최근 현황 요약
 
 journal.window.briefing.coverage.stories =
     { $count ->
@@ -59,7 +59,7 @@ journal.window.briefing.gap.location =
        *[other] 생략된 위치 항목: { $count }개.
     }
 
-journal.window.briefing.gap.pulse = 가장 최근 펄스
+journal.window.briefing.gap.pulse = 가장 최근 하루 현황
 
 journal.window.briefing.gap.stories =
     { $count ->
@@ -297,7 +297,7 @@ journal.window.entities.copy.conn.evidence.more = { $slot2 }개 중 { $slot1 }�
 
 journal.window.entities.copy.conn.evidence.view.entity = 개체 보기 →
 
-journal.window.entities.copy.conn.horizon = 같은 장소에서 보낸 시간으로 만든 연관성은 { $slot1 }까지만 거슬러 올라갑니다. 그 이전의 { $slot2 }일은 내 저널에 그대로 있지만, 그날들의 연관성은 아직 만들어지지 않았습니다.
+journal.window.entities.copy.conn.horizon = 같은 장소에서 보낸 시간으로 만든 연관성은 { $slot1 }까지만 거슬러 올라갑니다. 그 이전 날짜 { $slot2 }일은 내 저널에 그대로 있지만, 그날들의 연관성은 아직 만들어지지 않았습니다.
 
 journal.window.entities.copy.conn.horizon.one = 같은 장소에서 보낸 시간으로 만든 연관성은 { $slot1 }까지만 거슬러 올라갑니다. 그 이전의 하루는 내 저널에 그대로 있지만, 그날의 연관성은 아직 만들어지지 않았습니다.
 
@@ -431,7 +431,7 @@ journal.window.entities.copy.detected.unhide = 숨김 해제
 
 journal.window.entities.copy.detected.unhide.failed = { $slot1 } 이름의 숨김을 해제하지 못했습니다. 바뀐 것은 없습니다.
 
-journal.window.entities.copy.detected.unreadable = 감지된 항목을 여기에 표시할 수 없습니다. 내 저널이 이 패싯에서 어떤 이름을 숨겼는지 읽지 못했습니다.
+journal.window.entities.copy.detected.unreadable = 감지된 항목을 여기에 표시할 수 없습니다. 이 패싯에서 어떤 이름을 숨겼는지 내 저널이 읽지 못했습니다.
 
 journal.window.entities.copy.faces.busy = 내 저널이 지금 얼굴 데이터를 처리하고 있어서 바뀐 것은 없습니다.
 
@@ -491,7 +491,7 @@ journal.window.entities.copy.faces.show.again = 실행 취소
 
 journal.window.entities.copy.faces.source.anchored = 이름 옆
 
-journal.window.entities.copy.faces.source.box = 본인의 동영상 타일 안
+journal.window.entities.copy.faces.source.box = 동영상 타일 안
 
 journal.window.entities.copy.faces.stale = 페이지를 불러온 뒤에 이 항목이 변경되어 아무것도 저장하지 않았습니다.
 
@@ -1053,13 +1053,13 @@ journal.window.entities.entity.delete.copy.select.all.select.all = 모두 선택
 
 journal.window.entities.entity.delete.copy.select.select = 선택
 
-journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = 내 저널의 다른 곳에 있는 전사문, 요약, 활동은 영구 삭제되지 않으며 계속 이 개체들을 언급할 수 있습니다.
+journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in = 내 저널의 다른 곳에 있는 전사문, 요약, 활동은 영구 삭제되지 않으며, 이 개체들이 여전히 언급되어 있을 수 있습니다.
 
-journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = 내 저널의 다른 곳에 있는 전사문, 요약, 활동은 그 자리에 남으며 계속 이 개체들을 언급할 수 있습니다.
+journal.window.entities.entity.delete.copy.stays.many.transcripts.summaries.and.activities.elsewhere.in.variant2 = 내 저널의 다른 곳에 있는 전사문, 요약, 활동은 그 자리에 남으며, 이 개체들이 여전히 언급되어 있을 수 있습니다.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = 내 저널의 다른 곳에 있는 전사문, 요약, 활동은 영구 삭제되지 않으며 계속 이 이름을 언급할 수 있습니다.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in = 내 저널의 다른 곳에 있는 전사문, 요약, 활동은 영구 삭제되지 않으며, 이 이름이 여전히 언급되어 있을 수 있습니다.
 
-journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = 내 저널의 다른 곳에 있는 전사문, 요약, 활동은 그 자리에 남으며 계속 이 이름을 언급할 수 있습니다.
+journal.window.entities.entity.delete.copy.stays.transcripts.summaries.and.activities.elsewhere.in.variant2 = 내 저널의 다른 곳에 있는 전사문, 요약, 활동은 그 자리에 남으며, 이 이름이 여전히 언급되어 있을 수 있습니다.
 
 journal.window.entities.entity.delete.copy.voice.unknown.what.your.journal.keeps.about.its = 저장된 목소리(있는 경우)
 
@@ -1234,7 +1234,7 @@ journal.window.entities.hide.partial =
 
 journal.window.entities.hide.paused.records =
     { $records_quantity ->
-       *[other] 숨기기가 일시 중지되었습니다: 내 저널의 기록 { $records }개를 읽을 수 없습니다({ $paths }).
+       *[other] 숨기기가 일시 중지되었습니다: 내 저널의 항목 { $records }개를 읽을 수 없습니다({ $paths }).
     }
 
 journal.window.entities.hide.progress =
@@ -1245,7 +1245,7 @@ journal.window.entities.hide.progress =
             }
     }
 
-journal.window.entities.hide.record.error = 숨기지 못했습니다: 내 저널의 기록을 읽을 수 없습니다({ $record_detail }).
+journal.window.entities.hide.record.error = 숨기지 못했습니다: 내 저널의 항목을 읽을 수 없습니다({ $record_detail }).
 
 journal.window.entities.hide.selection.count =
     { $selected_quantity ->
@@ -1291,12 +1291,12 @@ journal.window.entities.hide.undo.progress =
 
 journal.window.entities.hide.undo.records.missing.one.entity =
     { $records_quantity ->
-       *[other] 일부 패싯이 돌아오지 않았을 수 있습니다: 내 저널의 기록 { $records }개를 읽을 수 없습니다({ $paths }).
+       *[other] 일부 패싯이 돌아오지 않았을 수 있습니다: 내 저널의 항목 { $records }개를 읽을 수 없습니다({ $paths }).
     }
 
 journal.window.entities.hide.undo.records.missing.several.entities =
     { $records_quantity ->
-       *[other] 일부 개체가 원래 패싯을 모두 되찾지 못한 채 돌아왔을 수 있습니다: 내 저널의 기록 { $records }개를 읽을 수 없습니다({ $paths }).
+       *[other] 일부 개체가 원래 패싯을 모두 되찾지 못한 채 돌아왔을 수 있습니다: 내 저널의 항목 { $records }개를 읽을 수 없습니다({ $paths }).
     }
 
 journal.window.entities.hide.undo.stopped =
@@ -1317,7 +1317,7 @@ journal.window.entities.linkedin.connected = { $day }에 LinkedIn 1촌이 됨
 
 journal.window.entities.linkedin.failed = 변경하지 못했습니다. 다시 시도하세요.
 
-journal.window.entities.linkedin.heading = 내 LinkedIn 가져오기에서
+journal.window.entities.linkedin.heading = LinkedIn에서 가져온 정보
 
 journal.window.entities.linkedin.listed.both = { $day } 기준 LinkedIn에 나온 정보: { $company }, { $title }
 
@@ -1352,7 +1352,7 @@ journal.window.entities.list.select.all.count =
 
 journal.window.entities.list.select.page.count =
     { $total_quantity ->
-       *[other] 이 페이지의 { $total }개 선택
+       *[other] 이 페이지의 { $total }쌍 선택
     }
 
 journal.window.entities.list.selected.count =
@@ -1685,7 +1685,7 @@ journal.window.entities.response.detail.facet.read.failed = 패싯 읽기 실패
 
 journal.window.entities.response.detail.from.facet.is.required = { $slot1 } 필드가 필요합니다
 
-journal.window.entities.response.detail.grid.read.failed = 표 읽기 실패
+journal.window.entities.response.detail.grid.read.failed = 그리드 읽기 실패
 
 journal.window.entities.response.detail.group.resolve.failed = 그룹 해결 실패
 
@@ -1703,7 +1703,7 @@ journal.window.entities.response.detail.ids.must.be.an.array = ids 값은 배열
 
 journal.window.entities.response.detail.index.plate.task.failed = 색인 화면 작업 실패
 
-journal.window.entities.response.detail.invalid.detected.entity = 잘못된 감지된 개체
+journal.window.entities.response.detail.invalid.detected.entity = 감지된 개체가 잘못되었습니다
 
 journal.window.entities.response.detail.invalid.target.kind = 잘못된 대상 종류
 
@@ -1751,9 +1751,9 @@ journal.window.entities.response.detail.operation.is.required = operation 필드
 
 journal.window.entities.response.detail.operation.must.be.a.string = operation 값은 문자열이어야 합니다
 
-journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = 선택해 기록한 개체가 이 패싯에 없습니다
+journal.window.entities.response.detail.recorded.entity.choice.is.absent.from.this.facet = 선택해 저장한 개체가 이 패싯에 없습니다
 
-journal.window.entities.response.detail.recorded.entity.choice.is.hidden = 선택해 기록한 개체가 숨겨져 있습니다
+journal.window.entities.response.detail.recorded.entity.choice.is.hidden = 선택해 저장한 개체가 숨겨져 있습니다
 
 journal.window.entities.response.detail.request.body.could.not.be.read = 요청 본문을 읽지 못했습니다
 
@@ -1767,7 +1767,7 @@ journal.window.entities.response.detail.review.read.failed = 검토 읽기 실�
 
 journal.window.entities.response.detail.review.restore.failed = 검토 복원 실패
 
-journal.window.entities.response.detail.review.sweep.failed = 검토 항목 일괄 확인 실패
+journal.window.entities.response.detail.review.sweep.failed = 검토 일괄 점검 실패
 
 journal.window.entities.response.detail.revision.is.required = revision 필드가 필요합니다
 
@@ -1863,7 +1863,7 @@ journal.window.entities.response.photo.faces.read.failed = 그 사진들을 읽�
 
 journal.window.entities.response.photo.request.invalid = 그 사진 요청을 읽지 못했습니다.
 
-journal.window.entities.response.principal.protected = 나를 나타내는 개체에는 이 작업을 할 수 없습니다: { $entity_id }
+journal.window.entities.response.principal.protected = 중심 개체에는 이 작업을 할 수 없습니다: { $entity_id }
 
 journal.window.entities.response.query.integer.bounded = { $parameter_name } 값은 0에서 { $maximum } 사이여야 합니다
 
