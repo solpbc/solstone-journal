@@ -1559,7 +1559,7 @@
       },
       selectItem(id) {
         // The item a link was pressed in goes, and what the link was opening goes with it.
-        if (global.solMoves) global.solMoves.giveUp();
+        if (global.solMoves) global.solMoves.giveUp('item');
         const { scrollY } = global;
         const swaps = Boolean(state.item && selectedId);
         if (swaps && opened) opened.id = id;

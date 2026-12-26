@@ -6067,6 +6067,33 @@ test('back from the menu or by the return button, the page is as it was left, an
   assert.strictEqual(back.state.logLevelFilter, 'error');
   assert.ok(!back.el('#processingHolds').scrolledIntoView, 'the shell puts it where it was');
   assert.deepStrictEqual(JSON.parse(JSON.stringify(back.context.window.SolViews.current().ctx.kept.save())).state, place, 'and it can be left again');
+
+  // The list is drawn before the work in it is read, with nothing in it.
+  let answer = null;
+  const late = new Promise((resolve) => { answer = () => resolve(reads['/app/health/api/state']); });
+  const slow = await openHealth({ ...reads, '/app/health/api/state': () => late }, { hash: '#processingHolds', arrival: 'push', place });
+  await slow.advance(1000);
+  assert.deepStrictEqual(keys(slow), []);
+  assert.deepStrictEqual({ ...slow.context.window.SolViews.current().ctx.kept.save().state.heldPages }, place.heldPages);
+  answer();
+  await slow.advance(1000);
+  assert.deepStrictEqual(keys(slow), shown);
+});
+
+test('coming back, technical details the owner had closed stay closed, whatever the address names', async () => {
+  for (const hash of ['#healthSystemDetails', '#localPrograms']) {
+    const open = async (options) => {
+      const page = await openHealth({}, { hash, arrival: 'push', ...options });
+      await page.advance(1000);
+      page.doc.dispatchEvent({ type: 'health:version-placed' });
+      return page;
+    };
+    const link = await open();
+    assert.ok(link.el('#technicalDetails').open, `a link to ${hash} opens them`);
+    link.el('#technicalDetails').open = false;
+    const { state: place } = JSON.parse(JSON.stringify(link.context.window.SolViews.current().ctx.kept.save()));
+    assert.ok(!(await open({ place })).el('#technicalDetails').open, hash);
+  }
 });
 
 test('the link to where the page is goes there again, and stays with the page', async () => {

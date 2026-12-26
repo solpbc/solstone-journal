@@ -511,8 +511,10 @@
   function focusControl({ row, part }) {
     const within = row === null ? main() : rowOf(row);
     if (!within) return false;
-    const target = (part !== null && Array.from(within.querySelectorAll('[data-place-part]'))
-      .find((node) => node.getAttribute('data-place-part') === part)) || (row === null ? null : within);
+    // A control can be there twice, once for each layout: the one that is shown.
+    const named = part === null ? [] : Array.from(within.querySelectorAll('[data-place-part]'))
+      .filter((node) => node.getAttribute('data-place-part') === part);
+    const target = named.find((node) => window.SolFocus?.isShown(node)) || named[0] || (row === null ? null : within);
     if (!target) return false;
     target.focus({ preventScroll: true });
     if (document.activeElement !== target) {

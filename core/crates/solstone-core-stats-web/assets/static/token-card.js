@@ -514,7 +514,7 @@
       const prior = sorts[name];
       const first = NAME_SORT_KEYS.includes(key) ? 'ascending' : 'descending';
       const flipped = first === 'ascending' ? 'descending' : 'ascending';
-      sorts[name] = {
+      chosen[name] = sorts[name] = {
         key,
         direction: prior.key === key && prior.direction === first ? flipped : first
       };
@@ -523,10 +523,10 @@
     });
   });
 
-  // The tables in the order the owner left them in.
-  Object.keys(sorts).forEach(name => {
-    if (!kept?.[name]) return;
-    sorts[name] = kept[name];
+  // The tables the owner sorted, in the order they left them in.
+  const chosen = { ...kept };
+  Object.keys(chosen).forEach(name => {
+    sorts[name] = chosen[name];
     showSort(name);
   });
 
@@ -571,7 +571,7 @@
     select(validDay(day) ? day : today(), { focus: true });
   });
 
-  return { rollup: rollupFromStats, sorted: () => sorts };
+  return { rollup: rollupFromStats, sorted: () => chosen };
   }
 
   global.StatsTokenCard = { mount };

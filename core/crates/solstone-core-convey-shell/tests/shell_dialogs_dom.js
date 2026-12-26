@@ -2977,7 +2977,8 @@ async function main() {
       p.tick(4000);
       p.el('move-notice').querySelectorAll('button')[0].focus();
       pressCard();
-      assert.strictEqual(p.win.solMoves.giveUp(), true);
+      assert.strictEqual(p.win.solMoves.giveUp('entry'), false, 'what was asked for somewhere else goes on');
+      assert.strictEqual(p.win.solMoves.giveUp('item'), true);
       assert.ok(!p.el('move-notice') && p.doc.activeElement === b.card, 'focus was on cancel');
     }
   });

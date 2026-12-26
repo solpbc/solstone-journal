@@ -266,14 +266,15 @@ test('a text box reached with Tab comes into view whole, and one that is typed i
   assert.strictEqual(moved, 1);
 });
 
-// The shell's move, as moves.js has it: `giveUp` ends what a press was opening, and never a
-// back. What is ended and what is no longer said are told in order.
-function moving(env, mode = 'push') {
+// The shell's move, as moves.js has it: `giveUp` ends what a press was opening, of `from`
+// only when that is named, and never a back. What is ended and what is no longer said are
+// told in order.
+function moving(env, mode = 'push', from = 'experience') {
   const told = { ended: [], forgot: [] };
   env.win.solMoves = {
     current: () => (told.ended.length ? null : { asked: true, committed: false, mode, end: (how) => told.ended.push(how) }),
-    giveUp() {
-      if (mode === 'pop' || told.ended.length) return false;
+    giveUp(asked = null) {
+      if (mode === 'pop' || told.ended.length || (asked && asked !== from)) return false;
       told.ended.push('cancelled');
       return true;
     },
@@ -294,11 +295,12 @@ test('going back to the list gives up what a link in it was opening, and lets a 
 });
 
 test('opening another experience gives up what a link in the first was opening, and what is said if it failed', async () => {
-  for (const [mode, given] of [['push', ['cancelled']], ['pop', []]]) {
+  // Earlier ones they asked for were asked for on the page itself.
+  for (const [mode, from, given] of [['push', 'experience', ['cancelled']], ['push', null, []], ['pop', 'experience', []]]) {
     const env = await createPage({ list: listOf([experience('standup'), experience('chores')]) });
     await env.click('[data-exp-card-id="standup"]');
     assert.strictEqual(env.q('[data-exp-detail]').getAttribute('data-asked-from'), 'experience');
-    const { ended, forgot } = moving(env, mode);
+    const { ended, forgot } = moving(env, mode, from);
     await env.click('[data-exp-card-id="chores"]');
     assert.deepStrictEqual([ended, forgot], [given, ['experience']], mode);
     assert.ok(env.q('[data-exp-detail]').textContent.includes('chores'));

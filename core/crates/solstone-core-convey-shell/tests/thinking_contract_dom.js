@@ -6152,6 +6152,11 @@ module.exports = async function thinkingContractCases(crateDir) {
     return p;
   };
 
+  const typeIn = (p, id, value) => {
+    p.byId(id).value = value;
+    p.doc.dispatch(p.byId(id), { type: 'input' });
+  };
+
   await test('the runs are listed again as they were: only the failed ones, and the groups as they stood', async () => {
     const uses = [];
     for (const [name, count] of [['pulse', 14], ['entities', 13]]) {
@@ -6165,10 +6170,10 @@ module.exports = async function thinkingContractCases(crateDir) {
     const rows = (page) => new Set(page.qa('.thinking-runs-run-control').map((control) => control.dataset.useId)).size;
     const all = rows(p);
     failed(p).checked = true;
-    failed(p).dispatchEvent({ type: 'change', bubbles: true });
+    p.doc.dispatch(failed(p), { type: 'change' });
     const [first] = p.qa('.thinking-runs-group-detail');
     first.open = !first.open;
-    first.dispatchEvent({ type: 'toggle' });
+    p.doc.dispatch(first, { type: 'toggle' });
     const [open, shown] = [groups(p), rows(p)];
     assert.ok(shown < all && new Set(open).size === 2, 'something to come back to');
     const again = await openAt(placeOf(p), address, options);
@@ -6195,13 +6200,15 @@ module.exports = async function thinkingContractCases(crateDir) {
     await pressFrom(p, p.q('[data-byo-provider="google"]'), 200);
     assert.strictEqual(p.byId('byoPastePanel').hidden, false);
     assert.strictEqual(blocks(), false, 'an open form is no loss');
-    p.byId('byoKeyInput').value = 'synthetic-key';
+    typeIn(p, 'byoKeyInput', 'synthetic-key');
     assert.strictEqual(blocks(), true);
+    await pressFrom(p, 'thinkingRunsTab', 200);
+    assert.deepStrictEqual([p.byId('byoKeyInput').value, blocks()], ['synthetic-key', true], 'also from the runs');
     assert.ok(!JSON.stringify(keptIn(p).save()).includes('synthetic'), 'the key is not in the kept place');
     p.window.SolFocus.setBusy(p.byId('byoSaveKey'), true);
     assert.strictEqual(blocks(), false, 'on its way to the journal');
     p.window.SolFocus.setBusy(p.byId('byoSaveKey'), false);
-    p.byId('byoKeyInput').value = '  ';
+    typeIn(p, 'byoKeyInput', '  ');
     assert.strictEqual(blocks(), false);
   });
 
@@ -6213,26 +6220,27 @@ module.exports = async function thinkingContractCases(crateDir) {
     });
     const p = await bootByoModel({ 'GET /app/thinking/api/providers': fx.providers, 'GET /app/thinking/api/keys': fx.keys });
     const blocks = () => Boolean(keptIn(p).blocks());
-    const typed = (value) => {
-      p.byId('byoModelInput').value = value;
-      p.byId('byoModelInput').dispatchEvent({ type: 'input', bubbles: true });
-    };
     assert.strictEqual(p.byId('byoModelInput').value, 'gemini-2.5-flash');
     assert.strictEqual(blocks(), false);
-    typed('another-model');
+    typeIn(p, 'byoModelInput', 'another-model');
     assert.strictEqual(blocks(), true);
-    typed('gemini-2.5-flash');
+    typeIn(p, 'byoModelInput', 'gemini-2.5-flash');
     assert.strictEqual(blocks(), false, 'as it was saved');
   });
 
-  await test('a schedule chosen and not saved is asked about', async () => {
-    const p = await boot(env, '/app/thinking/#local-setup');
-    assert.strictEqual(Boolean(keptIn(p).blocks()), false);
-    const choice = [p.byId('localScheduleRealtime'), p.byId('localScheduleDeferred')].find((option) => option && !option.checked);
-    choice.checked = true;
-    choice.dispatchEvent({ type: 'change', bubbles: true });
-    await settle();
-    assert.strictEqual(Boolean(keptIn(p).blocks()), true);
+  await test('a schedule chosen and not saved is asked about, and one set back as it was is not', async () => {
+    const p = await boot(env, '/app/thinking/#local-setup', { overrides: { [`GET ${at('schedule')}`]: savedSchedule } });
+    const blocks = () => Boolean(keptIn(p).blocks());
+    const choose = async (id) => {
+      p.byId(id).checked = true;
+      p.doc.dispatch(p.byId(id), { type: 'change' });
+      await settle();
+    };
+    assert.deepStrictEqual([p.byId('localScheduleDeferred').checked, blocks()], [true, false]);
+    await choose('localScheduleRealtime');
+    assert.strictEqual(blocks(), true);
+    await choose('localScheduleDeferred');
+    assert.strictEqual(blocks(), false);
   });
 
   // ---- what the view says it needs before it opens

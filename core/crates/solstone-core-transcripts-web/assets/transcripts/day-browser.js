@@ -379,7 +379,7 @@
     function open(r, keepMinute = false, thumbnail = false) {
       if (r.event) return host.openBody(r.event);
       // The entry a link was pressed in goes, and what the link was opening goes with it.
-      window.solMoves?.giveUp();
+      window.solMoves?.giveUp('entry');
       // A photo opens on its photos, from the strip and the list alike.
       const photo = r.seg.types?.includes('image') && (thumbnail || ['image', 'screenshots'].includes(r.kind));
       const cue = photo ? null : cueFor(r);

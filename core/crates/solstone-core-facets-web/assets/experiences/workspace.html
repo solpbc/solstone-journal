@@ -3466,15 +3466,15 @@ button[data-exp-open-photo] {
   }
 
   // Closing what a link was pressed in gives up what the link was opening, and so
-  // does opening another in its place or starting a form beside it.
+  // does starting a form beside it. A back the owner took goes on.
   function giveUpOpening() {
     window.solMoves?.giveUp();
   }
 
-  // The experience on the page goes, and what is said of a link in it that failed
-  // goes with it.
+  // The experience on the page goes, and with it what a link in it was opening and
+  // what is said of one that failed.
   function leaveExperience() {
-    giveUpOpening();
+    window.solMoves?.giveUp('experience');
     window.solMoves?.forgetFailed('experience');
     dropForm();
     state.detailError = null;

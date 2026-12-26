@@ -714,9 +714,10 @@
     },
     // What the owner was opening goes with the layer they closed, or with what they opened
     // in its place. A press only: not what the page began by itself, one that has already
-    // arrived, or a Back. True when it ended one. One that has failed is `forgetFailed`'s.
-    giveUp() {
-      if (!out?.asked || out.committed || out.mode === 'pop') return false;
+    // arrived, or a Back. With `from`, only what they asked for there: a filter they chose
+    // goes on. True when it ended one. One that has failed is `forgetFailed`'s.
+    giveUp(from = null) {
+      if (!out?.asked || out.committed || out.mode === 'pop' || (from && out.from !== from)) return false;
       goOnFrom();
       out.end('cancelled');
       return true;

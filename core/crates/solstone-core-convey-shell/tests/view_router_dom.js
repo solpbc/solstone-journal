@@ -6568,6 +6568,23 @@ asyncCase('places: a row that has moved is found by its name, one drawn late is 
   assert.strictEqual(page.window.scrollY, 850, 'with none of its rows left, the page is as far down as it was');
 });
 
+asyncCase('places: of a control that is drawn for each layout, the one that is shown takes the focus', async () => {
+  const page = await keeperPage();
+  page.window.SolFocus = { isShown: (node) => node.checkVisibility() };
+  page.focusOn('support-b');
+  await page.menu('home');
+  page.kept.support.draws = () => {
+    const row = page.main().querySelector('[data-place="support:b"]');
+    const other = page.document.createElement('button');
+    other.setAttribute('data-place-part', 'open');
+    other.setAttribute('hidden', '');
+    row.replaceChildren(other, ...row.children);
+  };
+  await page.menu('support');
+  assert.strictEqual(page.main().querySelectorAll('[data-place="support:b"] [data-place-part="open"]').length, 2);
+  assert.strictEqual(page.document.activeElement.id, 'support-b');
+});
+
 asyncCase('places: a control the owner could see is in sight again when its row has grown, until the owner scrolls', async () => {
   const page = await keeperPage();
   // How far down the control stands when the view is opened again.

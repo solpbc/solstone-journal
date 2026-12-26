@@ -5118,7 +5118,8 @@
   // comes back to the list.
   function selectBlock(id, facet, { byKeyboard = false } = {}) {
     const swaps = Boolean(state.selectedId);
-    giveUpOpening();
+    // What a link in the last one was opening goes with it.
+    window.solMoves?.giveUp('activity');
     if (!justHiddenMatches(id, facet)) {
       state.justHidden = null;
       state.outlineBlock = null;
@@ -5143,7 +5144,7 @@
   }
 
   // Closing what a link was pressed in gives up what the link was opening, and so
-  // does opening another in its place or starting a form beside it.
+  // does starting a form beside it. A back the owner took goes on.
   function giveUpOpening() {
     window.solMoves?.giveUp();
   }

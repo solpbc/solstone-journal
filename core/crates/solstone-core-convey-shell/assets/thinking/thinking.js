@@ -173,7 +173,6 @@ window.SolViews.register('thinking', (() => {
     selectedByoProvider: '',
     byoMode: 'pick',
     byoSelectedModel: '',
-    byoModelTyped: false,
     byoModelResolutionTargets: [],
     byoModelStatus: {},
     byoModelVerified: {},
@@ -260,19 +259,23 @@ window.SolViews.register('thinking', (() => {
     blocks: unsavedSetup,
   });
 
-  // Something typed or chosen in setup that isn't saved, so leaving asks first. A key, a
-  // password and a sign-in address are never kept, and an emptied field counts. What is
-  // on its way to the journal goes on without the page.
+  // Something typed or chosen in setup that isn't saved, so leaving asks first, also from
+  // the runs or the hours. A key, a password and a sign-in address are never kept, and an
+  // emptied field counts. What is on its way to the journal goes on without the page.
+  const typed = new Set();
+  ctx.on(document, 'input', (event) => { typed.add(event.target.id); });
   function unsavedSetup() {
     const saving = (id) => SolFocus.isBusy($(id));
+    // Of a step the owner went on from, nothing is asked.
     const differs = (id, saved = '', asKept = (value) => value.trim()) => {
       const field = $(id);
-      return SolFocus.isShown(field) && field.value !== saved && asKept(field.value) !== saved;
+      return typed.has(id) && !field.closest('section').hidden && field.value !== saved && asKept(field.value) !== saved;
     };
     const endpoint = userEndpointConfigured() ? (state.providers.local_override || {}) : {};
-    return (state.scheduleDirty && !saving('localScheduleSave'))
+    const schedule = JSON.stringify(state.scheduleDraft) !== JSON.stringify(scheduleDraftFromPayload(state.schedule));
+    return (state.scheduleDirty && schedule && !saving('localScheduleSave'))
       || (differs('byoKeyInput') && !saving('byoSaveKey'))
-      || (state.byoModelTyped && differs('byoModelInput', preselectByoModel(selectedByoProvider(), state.providers)) && !saving('byoModelSave'))
+      || (differs('byoModelInput', preselectByoModel(selectedByoProvider(), state.providers)) && !saving('byoModelSave'))
       || (differs('chatgptRedirectUrl') && !saving('chatgptFinish'))
       || (!saving('localEndpointSave') && (differs('localEndpointCredential')
         || differs('localEndpointUrl', endpoint.endpoint_url || '', keptEndpointUrl)
@@ -4533,7 +4536,7 @@ window.SolViews.register('thinking', (() => {
 
   function resetByoDraft() {
     state.byoSelectedModel = '';
-    state.byoModelTyped = false;
+    typed.delete('byoModelInput');
   }
 
   function changeByoProvider(provider) {
@@ -8316,7 +8319,6 @@ window.SolViews.register('thinking', (() => {
     $('byoCheckAgain')?.addEventListener('click', () => pressed('byoCheckAgain', () => [$('byoKeyInput')], recheckByoKey));
     $('byoModelInput')?.addEventListener('input', (event) => {
       state.byoSelectedModel = String(event.target.value || '').trim();
-      state.byoModelTyped = true;
       delete state.byoModelStatus[selectedByoProvider()];
       renderByo();
     });

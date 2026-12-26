@@ -920,7 +920,7 @@ window.SolViews.register('health', {
       host.appendChild(note);
     }
     section.hidden = false;
-    if (arriving && window.location?.hash === '#localPrograms') focusTechnicalDetails();
+    if (arriving && !cameBack && window.location?.hash === '#localPrograms') focusTechnicalDetails();
   });
 
   function formatSpeechPacksBytes(bytes) {
@@ -4931,7 +4931,8 @@ window.SolViews.register('health', {
     const pages = Math.max(1, Math.ceil(holds.length / HELD_WORK_PAGE_SIZE));
     const placed = heldPlace ? holds.findIndex(hold => hold.key === heldPlace.key) : -1;
     if (placed >= 0) heldWorkPage[part] = Math.floor(placed / HELD_WORK_PAGE_SIZE);
-    const page = heldWorkPage[part] = Math.min(heldWorkPage[part], pages - 1);
+    // The list is drawn before all of it is read, so a page it doesn't have yet is still the owner's.
+    const page = Math.min(heldWorkPage[part], pages - 1);
     const list = section.querySelector(`[data-held-list="${part}"]`);
     const pager = list?.querySelector('nav');
     if (pager) {
@@ -8226,8 +8227,10 @@ window.SolViews.register('health', {
     });
 
 	    // Scroll logs card into view
-	    openTechnicalDetails();
-	    logsCard.scrollIntoView({behavior: 'smooth'});
+	    if (!cameBack) {
+	      openTechnicalDetails();
+	      logsCard.scrollIntoView({behavior: 'smooth'});
+	    }
 	  }
 
 	  function runRecentErrorsFocus(day, talent) {
@@ -8347,9 +8350,9 @@ window.SolViews.register('health', {
     ctx.on(window, 'hashchange', focusBackupDetails);
     ctx.on(window, 'hashchange', focusTechnicalDetails);
     ctx.on(document, 'health:version-placed', () => {
-      if (window.location.hash === '#healthSystemDetails') focusTechnicalDetails();
+      if (!cameBack && window.location.hash === '#healthSystemDetails') focusTechnicalDetails();
     });
-    focusTechnicalDetails();
+    if (!cameBack) focusTechnicalDetails();
     if (typeof focusIntegrityCard === 'function') {
       ctx.on(window, 'hashchange', focusIntegrityCard);
     }
