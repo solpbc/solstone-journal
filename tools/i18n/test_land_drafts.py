@@ -531,6 +531,81 @@ class LandDraftsTests(unittest.TestCase):
             self.assertNotEqual(proc4.returncode, 0)
             self.assertIn("retired since manifest freeze", proc4.stderr)
 
+    def test_partial_draft_cannot_replace_existing_translations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            _, seed, revs = init_sample_repo(self.compiler, tmp)
+            cat = seed / "i18n/catalog"
+            lock = cat / "source-lock.json"
+            manifest, ftl, rows = tmp / "manifest", tmp / "draft.ftl", tmp / "rows"
+            common = ["--compiler", str(self.compiler), "--locale", "es-419"]
+            inputs = ["--catalog", str(cat), "--manifest", str(manifest),
+                      "--ftl", str(ftl), "--drafts-jsonl", str(rows)]
+            first = "link.test.a1 = abre solstone en tu teléfono\n"
+            second = "link.test.a2 = mantén tu diario privado\n"
+
+            def draft(*ids: str) -> None:
+                manifest.write_text(json.dumps({"messages": [
+                    {"id": mid, "source_revision": revs[mid]} for mid in ids
+                ]}))
+                rows.write_text("".join(json.dumps({"id": mid, "status": "drafted"}) + "\n"
+                                        for mid in ids))
+
+            dest = cat / "translations/es-419.ftl"
+            dest.write_text(second)
+            before = lock.read_bytes()
+            draft("link.test.a1")
+            ftl.write_text(first)
+            for command in ("verify", "apply"):
+                result = run(["python3", str(LAND_DRAFTS), command, *common, *inputs,
+                              "--allow-drifted-source"], check=False)
+                self.assertNotEqual(result.returncode, 0, command)
+                self.assertIn("link.test.a2", result.stderr)
+                self.assertIn(dest.name, result.stderr)
+                self.assertEqual(dest.read_text(), second)
+                self.assertEqual(lock.read_bytes(), before)
+
+            draft("link.test.a1", "link.test.a2")
+            ftl.write_text(first + "\n" + second)
+            result = run(["python3", str(LAND_DRAFTS), "apply", *common, *inputs])
+            self.assertEqual(json.loads(result.stdout)["fresh_verified"], 2)
+            self.assertEqual(dest.read_text(), ftl.read_text())
+
+    def test_land_checks_fetched_shard_even_for_empty_draft(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_str:
+            tmp = Path(tmp_str)
+            remote, seed, _ = init_sample_repo(self.compiler, tmp)
+            clone = tmp / "clone"
+            run(["git", "clone", str(remote), str(clone)])
+            run(["git", "config", "user.name", "Unit"], cwd=clone)
+            run(["git", "config", "user.email", "unit@example.invalid"], cwd=clone)
+            rel = "i18n/catalog/translations/es-419/unit.ftl"
+            dest = seed / rel
+            dest.parent.mkdir()
+            dest.write_text("link.test.a2 = mantén tu diario privado\n")
+            run([str(self.compiler), "lock", str(seed / "i18n/catalog"),
+                 "--acknowledge", "es-419", "--id", "link.test.a2"])
+            run(["git", "add", "i18n"], cwd=seed)
+            run(["git", "commit", "-m", "Add translation"], cwd=seed)
+            run(["git", "push", "origin", "main"], cwd=seed)
+            tip = run(["git", "rev-parse", "HEAD"], cwd=seed).stdout
+
+            manifest, ftl, rows = tmp / "manifest", tmp / "draft.ftl", tmp / "rows"
+            manifest.write_text(json.dumps({"messages": [{"id": "link.test.a2"}]}))
+            rows.write_text(json.dumps({"id": "link.test.a2", "status": "excluded",
+                                        "reason": "uncertain", "note": "needs review"}))
+            ftl.touch()
+            result = run(["python3", str(LAND_DRAFTS), "land", "--repo", str(clone),
+                          "--compiler", str(self.compiler), "--locale", "es-419",
+                          "--entry", f"i18n/catalog:{manifest}:{ftl}:{rows}:unit",
+                          "--message", "Replace unit"], check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("link.test.a2", result.stderr)
+            self.assertIn("unit.ftl", result.stderr)
+            self.assertEqual(run(["git", "rev-parse", "main"], cwd=remote).stdout, tip)
+            self.assertEqual(run(["git", "rev-parse", "HEAD"], cwd=clone).stdout, tip)
+            self.assertEqual(run(["git", "status", "--porcelain"], cwd=clone).stdout, "")
+
     def test_parallel_push_race_retries_and_preserves_all_shards(self) -> None:
         from concurrent.futures import ThreadPoolExecutor
 

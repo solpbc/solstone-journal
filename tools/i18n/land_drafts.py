@@ -400,6 +400,17 @@ def apply_draft_to_catalog(
 
     require_draft_locale(compiler, catalog_dir, locale)
     dest = translation_dest_path(catalog_dir, locale, shard)
+    # Recheck the fetched file on every landing attempt. A valid slice can
+    # still omit translations added since its manifest was frozen.
+    if dest.exists():
+        existing = parse_ftl_entries(dest.read_text(encoding="utf-8"))
+        lost = sorted(existing.keys() - ftl_entries.keys())
+        if lost:
+            raise RuntimeError(
+                f"Refusing to remove {len(lost)} existing translations from {dest}: "
+                + ", ".join(lost[:10])
+                + ". Reconcile the draft with the current file before retrying."
+            )
     dest.parent.mkdir(parents=True, exist_ok=True)
     # Preserve manifest order for clean, deterministic diffs
     manifest_order = [m["id"] for m in manifest["messages"]]
