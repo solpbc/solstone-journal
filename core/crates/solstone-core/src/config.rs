@@ -187,7 +187,10 @@ pub(crate) fn decide(c: &JournalChange) -> Decision {
     }
     if c.action.is_none() {
         return if !c.current_active && !c.target_active {
-            decision(Action::Proceed, 0)
+            Decision {
+                plan_only: c.dry_run,
+                ..decision(Action::Proceed, 0)
+            }
         } else {
             Decision {
                 action: Action::Refuse,
@@ -198,7 +201,10 @@ pub(crate) fn decide(c: &JournalChange) -> Decision {
         };
     }
     if c.action == Some(RequestedAction::Force) {
-        return decision(Action::Switch, 0);
+        return Decision {
+            plan_only: c.dry_run,
+            ..decision(Action::Switch, 0)
+        };
     }
     if c.action == Some(RequestedAction::Move) {
         let message = if !c.target_parent_exists {
@@ -824,6 +830,15 @@ fn coordinates_agree(change: &JournalChange) -> bool {
         }
 }
 
+/// What a rewrite refuses on before it takes a lock or writes anything.
+fn preflight_rewrite(change: &JournalChange) -> Result<(), String> {
+    preflight_coordinates(change)?;
+    match read_wrapper_targets(change) {
+        Ok(_) => Ok(()),
+        Err(RewriteError::Refusal(message) | RewriteError::Install(message)) => Err(message),
+    }
+}
+
 fn preflight_coordinates(change: &JournalChange) -> Result<(), String> {
     solstone_core_setup::user_config::validate_user_config(
         &solstone_core_setup::user_config::config_path(&change.home_dir),
@@ -910,6 +925,12 @@ fn execute(c: &JournalChange, d: &Decision, service: &dyn ServiceCommandRunner) 
                 eprintln!("{error}");
                 return 1;
             }
+            if matches!(c.action, None | Some(RequestedAction::Force))
+                && let Err(error) = preflight_rewrite(c)
+            {
+                eprintln!("{error}");
+                return 1;
+            }
             println!("{}", plan(c, d));
             d.exit_code
         }
@@ -926,16 +947,8 @@ fn run_switch(c: &JournalChange, service: &dyn ServiceCommandRunner) -> u8 {
         eprintln!("{}", overlapping_paths(c));
         return 1;
     }
-    if let Err(error) = preflight_coordinates(c) {
+    if let Err(error) = preflight_rewrite(c) {
         eprintln!("{error}");
-        return 1;
-    }
-    if let Err(error) = read_wrapper_targets(c) {
-        match error {
-            RewriteError::Refusal(message) | RewriteError::Install(message) => {
-                eprintln!("{message}")
-            }
-        }
         return 1;
     }
     let mut admission = match admit_rewrite(c) {
@@ -1175,16 +1188,8 @@ fn run_move(c: &JournalChange, service: &dyn ServiceCommandRunner) -> u8 {
         eprintln!("{}", overlapping_paths(c));
         return 1;
     }
-    if let Err(error) = preflight_coordinates(c) {
+    if let Err(error) = preflight_rewrite(c) {
         eprintln!("{error}");
-        return 1;
-    }
-    if let Err(error) = read_wrapper_targets(c) {
-        match error {
-            RewriteError::Refusal(message) | RewriteError::Install(message) => {
-                eprintln!("{message}")
-            }
-        }
         return 1;
     }
     let mut admission = match admit_rewrite(c) {
@@ -1825,13 +1830,37 @@ mod tests {
     #[test]
     fn decide_preserves_reference_order_and_dry_run_landmines() {
         let mut c = change(None);
-        c.paths_equal = true;
-        assert_eq!(decide(&c).action, Action::Noop);
-        c.paths_equal = false;
-        c.dry_run = true;
-        assert_eq!(decide(&c).action, Action::Proceed);
-        c.action = Some(RequestedAction::Force);
-        assert_eq!(decide(&c).action, Action::Switch);
+        for dry_run in [false, true] {
+            c.dry_run = dry_run;
+            c.paths_equal = true;
+            c.action = None;
+            assert_eq!(decide(&c), decision(Action::Noop, 0), "dry_run={dry_run}");
+            c.paths_equal = false;
+            for (action, expected) in [
+                (None, Action::Proceed),
+                (Some(RequestedAction::Force), Action::Switch),
+            ] {
+                c.action = action;
+                assert_eq!(
+                    decide(&c),
+                    Decision {
+                        plan_only: dry_run,
+                        ..decision(expected, 0)
+                    },
+                    "action={action:?} dry_run={dry_run}"
+                );
+            }
+            // An active folder needs an explicit action, dry or not.
+            c.target_active = true;
+            assert_eq!(decide(&c).action, Action::Switch, "dry_run={dry_run}");
+            c.action = None;
+            assert_eq!(
+                (decide(&c).action, decide(&c).exit_code),
+                (Action::Refuse, 1),
+                "dry_run={dry_run}"
+            );
+            c.target_active = false;
+        }
         c.action = Some(RequestedAction::Switch);
         assert!(decide(&c).plan_only);
     }
@@ -2913,6 +2942,106 @@ mod tests {
         assert!(service.calls.lock().unwrap().is_empty());
     }
 
+    /// Every name under `root`, with the bytes of each file.
+    #[cfg(unix)]
+    fn tree(root: &Path) -> std::collections::BTreeMap<PathBuf, Option<Vec<u8>>> {
+        let mut found = std::collections::BTreeMap::new();
+        let mut folders = vec![root.to_path_buf()];
+        while let Some(folder) = folders.pop() {
+            for entry in fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    folders.push(path.clone());
+                    found.insert(path, None);
+                } else {
+                    let bytes = fs::read(&path).unwrap();
+                    found.insert(path, Some(bytes));
+                }
+            }
+        }
+        found
+    }
+
+    /// A home whose journal, wrapper, settings and binding agree, with its
+    /// service running and `action` asking for a folder that isn't there yet.
+    #[cfg(unix)]
+    fn adopted_change(root: &Path, action: Option<RequestedAction>) -> JournalChange {
+        let mut c = move_change(root);
+        let mut initial = c.clone();
+        initial.target_path = c.current_path.clone();
+        rewrite(&initial).unwrap_or_else(|_| panic!("initial adoption"));
+        c.action = action;
+        c.yes = false;
+        c.service_installed = true;
+        c.service_running = true;
+        c
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_accepted_dry_run_changes_nothing_and_never_reaches_the_service() {
+        for action in [
+            None,
+            Some(RequestedAction::Force),
+            Some(RequestedAction::Switch),
+        ] {
+            let root = test_root("dry-run-plans");
+            let mut c = adopted_change(&root, action);
+            c.dry_run = true;
+            c.target_active = action.is_some();
+            let before = tree(&root);
+            let service = FakeServiceRunner::new([]);
+
+            assert_eq!(execute(&c, &decide(&c), &service), 0, "{action:?}");
+
+            assert_eq!(tree(&root), before, "{action:?}");
+            assert!(!c.target_path.exists(), "{action:?}");
+            assert_eq!(service.prepare_calls.load(Ordering::Relaxed), 0);
+            assert!(service.published.lock().unwrap().is_empty(), "{action:?}");
+            assert!(service.calls.lock().unwrap().is_empty(), "{action:?}");
+        }
+
+        // The same change without a dry run is what the plan was for.
+        let root = test_root("dry-run-counterpart");
+        let c = adopted_change(&root, Some(RequestedAction::Force));
+        let before = tree(&root);
+        let service = FakeServiceRunner::new([
+            ServiceCommandResult::Exited { code: 0 },
+            ServiceCommandResult::Exited { code: 0 },
+        ]);
+        assert_eq!(execute(&c, &decide(&c), &service), 0);
+        let after = tree(&root);
+        assert!(c.target_path.is_dir());
+        assert_ne!(after[&c.alias], before[&c.alias]);
+        assert_eq!(service.prepare_calls.load(Ordering::Relaxed), 1);
+        assert_eq!(service.published.lock().unwrap().len(), 1);
+        assert_eq!(service.calls.lock().unwrap().len(), 2);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_dry_run_still_refuses_what_a_switch_refuses_before_it_writes() {
+        for action in [None, Some(RequestedAction::Force)] {
+            for damage in ["wrapper", "settings"] {
+                let root = test_root("dry-run-refuses");
+                let mut c = adopted_change(&root, action);
+                c.dry_run = true;
+                match damage {
+                    "wrapper" => fs::write(&c.alias, "#!/bin/sh\nexec something-else\n").unwrap(),
+                    _ => fs::write(
+                        solstone_core_setup::user_config::config_path(&c.home_dir),
+                        "journal = [not toml",
+                    )
+                    .unwrap(),
+                }
+                let before = tree(&root);
+                let service = FakeServiceRunner::new([]);
+                assert_eq!(execute(&c, &decide(&c), &service), 1, "{action:?} {damage}");
+                assert_eq!(tree(&root), before, "{action:?} {damage}");
+            }
+        }
+    }
+
     #[cfg(unix)]
     #[test]
     fn decide_and_execute_refuse_overlapping_parent_and_child_paths_without_stopping_service() {
@@ -2927,11 +3056,13 @@ mod tests {
         ] {
             for (action, dry_run) in [
                 (None, false),
+                (None, true),
                 (Some(RequestedAction::Move), false),
                 (Some(RequestedAction::Move), true),
                 (Some(RequestedAction::Switch), false),
                 (Some(RequestedAction::Switch), true),
                 (Some(RequestedAction::Force), false),
+                (Some(RequestedAction::Force), true),
             ] {
                 let mut c = base.clone();
                 c.current_path = current.clone();
