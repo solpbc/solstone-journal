@@ -206,7 +206,7 @@ journal.mac.health.check.granted = 허용됨
 
 journal.mac.health.check.microphone = 마이크
 
-journal.mac.health.check.screen.recording = 화면 녹화
+journal.mac.health.check.screen.recording = 화면 기록
 
 journal.mac.health.check.unknown.checking.permissions = 알 수 없음, 권한 확인 중
 
@@ -274,7 +274,7 @@ journal.mac.restart.restart.failed.journal.did.not.come.back = 다시 시작 실
 
 journal.mac.restart.restart.failed.journal.did.not.restart = 다시 시작 실패: 저널이 다시 시작되지 않았습니다
 
-journal.mac.runtime.bundle.missing = 기본 포함된 네이티브 저널 런타임이 { $path }에 없습니다
+journal.mac.runtime.bundle.missing = 함께 제공되는 네이티브 저널 런타임이 { $path }에 없습니다
 
 journal.mac.runtime.child.admission.failed = 저널 하위 프로세스의 진입 심사를 확인하지 못했습니다
 
@@ -284,7 +284,7 @@ journal.mac.runtime.child.unconfigured = 저널 하위 프로세스가 구성되
 
 journal.mac.runtime.couldn.t.get.ready.continuing = { $library } 항목을 준비하지 못했습니다. 계속 진행합니다
 
-journal.mac.runtime.executable.missing = 기본 포함된 네이티브 { $product } 실행 파일이 { $path }에 없습니다
+journal.mac.runtime.executable.missing = 함께 제공되는 네이티브 { $product } 실행 파일이 { $path }에 없습니다
 
 journal.mac.runtime.installer.readiness.gate.failed = 이 mac에서 저널을 사용할 준비를 하지 못했습니다
 

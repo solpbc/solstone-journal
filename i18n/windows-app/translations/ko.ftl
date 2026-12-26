@@ -536,23 +536,23 @@ journal.windows.updates.downloading.title = { $target } 다운로드 중
 
 journal.windows.updates.failure.check.body = 저널이 확인을 마치지 못했습니다.
 
-journal.windows.updates.failure.check.retained.body = 저널이 확인을 마치지 못했습니다. 다운로드한 업데이트는 아직 여기에 있습니다.
+journal.windows.updates.failure.check.retained.body = 저널이 확인을 마치지 못했습니다. 다운로드한 업데이트는 여전히 여기에 있습니다.
 
 journal.windows.updates.failure.check.title = 확인하지 못했습니다
 
 journal.windows.updates.failure.download.body = 다운로드가 끝나지 않았습니다.
 
-journal.windows.updates.failure.download.retained.body = 다운로드가 끝나지 않았습니다. { $downloaded } 버전은 아직 다운로드되어 있습니다.
+journal.windows.updates.failure.download.retained.body = 다운로드가 끝나지 않았습니다. { $downloaded } 버전은 여전히 다운로드되어 있습니다.
 
 journal.windows.updates.failure.download.title = 다운로드하지 못했습니다
 
-journal.windows.updates.failure.install.body = 다운로드한 업데이트는 아직 여기에 있습니다. 다음에 저널 앱이 시작될 때 저널이 업데이트를 설치합니다.
+journal.windows.updates.failure.install.body = 다운로드한 업데이트는 여전히 여기에 있습니다. 다음에 저널 앱이 시작될 때 저널이 업데이트를 설치합니다.
 
 journal.windows.updates.failure.install.missing = 다운로드한 업데이트를 더 이상 사용할 수 없습니다. 업데이트를 다시 확인하세요.
 
 journal.windows.updates.failure.install.title = 업데이트가 끝나지 않았습니다
 
-journal.windows.updates.failure.stop.body = 업데이트를 시작하지 못했습니다. 다운로드한 업데이트는 아직 여기에 있습니다.
+journal.windows.updates.failure.stop.body = 업데이트를 시작하지 못했습니다. 다운로드한 업데이트는 여전히 여기에 있습니다.
 
 journal.windows.updates.failure.stop.title = 업데이트가 시작되지 않았습니다
 
