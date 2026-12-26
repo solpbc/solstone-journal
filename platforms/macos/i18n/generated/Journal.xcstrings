@@ -7686,7 +7686,7 @@
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "abre Configuración del Sistema › Privacidad y seguridad y habilita \"Grabación de pantalla y audio del sistema\" para solstone"
+            "value": "abre Configuración del Sistema › Privacidad y seguridad y habilita \"Grabación de audio del sistema y pantalla\" para solstone"
           }
         },
         "fr": {
@@ -7716,7 +7716,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "abra Ajustes do Sistema › Privacidade e Segurança e permita Gravação da Tela e do Áudio do Sistema para o solstone"
+            "value": "abra Ajustes do Sistema › Privacidade e Segurança e permita Gravação do Áudio do Sistema e da Tela para o solstone"
           }
         },
         "te": {

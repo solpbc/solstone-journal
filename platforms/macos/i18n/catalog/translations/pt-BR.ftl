@@ -214,7 +214,7 @@ journal.mac.health.check.unknown.checking.permissions = desconhecido, verificand
 
 journal.mac.health.microphone.permission.help = abra Ajustes do Sistema › Privacidade e Segurança e permita Microfone para o { $product }
 
-journal.mac.health.screen.permission.help = abra Ajustes do Sistema › Privacidade e Segurança e permita Gravação da Tela e do Áudio do Sistema para o { $product }
+journal.mac.health.screen.permission.help = abra Ajustes do Sistema › Privacidade e Segurança e permita Gravação do Áudio do Sistema e da Tela para o { $product }
 
 journal.mac.home.browser.explanation = este app mantém seu diário em execução neste mac. o próprio diário abre no seu navegador.
 
