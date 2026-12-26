@@ -478,17 +478,16 @@ body.has-managed-dialog .workspace {
   overflow: hidden;
   max-height: 0;
   opacity: 0;
-  visibility: hidden;
+  /* `inert` keeps the closed console out of reach. Not visibility: with reduced
+     motion it changes a moment later, and nothing hidden can take the focus. */
   pointer-events: none;
-  transition: max-height 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
+  transition: max-height 0.25s ease, opacity 0.25s ease;
 }
 
 #diagnostic-console.visible {
   max-height: calc(100vh - var(--window-top) - var(--status-instrument-inset) - 16px);
   opacity: 1;
-  visibility: visible;
   pointer-events: auto;
-  transition: max-height 0.25s ease, opacity 0.25s ease, visibility 0s linear 0s;
 }
 
 .diagnostic-console-content {
