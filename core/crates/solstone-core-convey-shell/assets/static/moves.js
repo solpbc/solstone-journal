@@ -468,6 +468,12 @@
     // For a wait outside a move: `held` is `{ signal, before, end }`.
     ready,
     current: () => out,
+    // For an address that changes under a page that stays: VoiceOver then goes to what has
+    // focus, or to the top of the page, and a touch gives what it presses none. A field
+    // keeps its focus. It can save as it loses it.
+    focusPressed() {
+      if (!document.activeElement?.matches?.('input, textarea, select, [contenteditable]')) justPressed()?.focus({ preventScroll: true });
+    },
     // What the owner was opening goes with the layer they closed. A press only: not what
     // the page began by itself, one that has already arrived, or a Back. True when it
     // ended one.

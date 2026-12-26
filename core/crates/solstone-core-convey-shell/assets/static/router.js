@@ -1025,6 +1025,7 @@
     nextMode = mode;
     // Off the contract nothing here hears a back, so it leaves such a page as ever.
     if (active && asked && mode === 'push' && position === 0 && !onSpare() && !undrawn()) {
+      window.solMoves.focusPressed();
       window.history.pushState(spareState('router'), '', window.location.href);
       spareOut = true;
     }

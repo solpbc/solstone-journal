@@ -4112,6 +4112,42 @@ asyncCase('move: a back while the first page\'s move is out gives the move up, a
   assert.deepStrictEqual(page.record.left, ['http://elsewhere.test/'], 'the owner can still leave');
 });
 
+asyncCase('move: the first page\'s own step comes with focus on what was pressed, which a touch gives none, and takes none from a field', async () => {
+  for (const [prior, keeps] of [['nothing', false], ['button', false], ['input', true], ['textarea', true]]) {
+    const page = makePage();
+    page.answerAll();
+    answerDays(page);
+    page.server.answers.set(DAY, null);
+    await page.boot('home');
+    const { document, history } = page.window;
+    const add = (tag, name, value) => {
+      const node = document.createElement(tag);
+      if (name) node.setAttribute(name, value);
+      document.body.append(node);
+      return node;
+    };
+    const link = add('a', 'href', '/app/memories/20260102');
+    const other = prior === 'nothing' ? document.body : add(prior);
+    document.activeElement = other;
+    const push = history.pushState;
+    const during = [];
+    history.pushState = function (...args) {
+      during.push(document.activeElement);
+      return push.apply(this, args);
+    };
+    link.click();
+    await page.clock.advance(400);
+    assert.ok(page.window.solMoves.current(), `${prior}: control: it is on its way`);
+    assert.strictEqual(during.length, 1, `${prior}: control: one step of its own`);
+    assert.ok(during[0] === (keeps ? other : link), `${prior}: focus as the address changes`);
+    // The step is still there for a back to give the move up.
+    await page.history.back();
+    await page.clock.advance(400);
+    assertHomeStands(page, prior);
+    assert.deepStrictEqual([page.window.solMoves.current(), page.history.index(), page.record.left], [null, 1, []], prior);
+  }
+});
+
 asyncCase('move: once the first page\'s move is over, no step of its own is left behind', async () => {
   const ends = {
     'it arrives': [(page) => page.server.answers.set(DAY, dayAnswer('20260102')), 3],
