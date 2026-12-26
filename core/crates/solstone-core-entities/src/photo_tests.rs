@@ -556,6 +556,59 @@ async fn photos_panel_exposes_photo_match_enabled_by_default_and_omits_when_off(
 
 #[cfg(feature = "glow-dev")]
 #[tokio::test]
+async fn erasing_face_data_counts_and_forgets_a_face_only_a_glow_taught() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    fs::create_dir_all(root.join("entities")).unwrap();
+    switch(root, true);
+    let enc = fp::Encoder {
+        id: "synthetic-glow".into(),
+        sha256: "b".repeat(64),
+        width: fp::WIDTH,
+    };
+    let frame = solstone_core_segment::glow::fixture_camera(root, "front", b"selfie-frame");
+    let mut embedding = vec![0.0_f32; fp::WIDTH];
+    embedding[0] = 1.0;
+    fp::glow::record(
+        root,
+        &frame,
+        true,
+        enc.clone(),
+        &[fp::photo_match::PhotoFaceCandidate {
+            face_idx: 0,
+            bbox: [10.0, 10.0, 80.0, 80.0],
+            det_score: 0.96,
+            sharpness: 300.0,
+            quality: 0.9,
+            embedding,
+            crop_jpeg: None,
+        }],
+    )
+    .unwrap();
+    assert!(fp::glow::owner_faceprint_active(root, &enc));
+
+    switch(root, false);
+    for removed in [1, 0] {
+        let (status, _, bytes) = call(
+            root,
+            "POST",
+            "/app/entities/api/journal/faces/clear",
+            json!({}),
+        )
+        .await;
+        assert_eq!(status, 200);
+        assert_eq!(
+            serde_json::from_slice::<Value>(&bytes).unwrap()["removed"],
+            removed
+        );
+    }
+    switch(root, true);
+    assert!(!fp::glow::owner_faceprint_active(root, &enc));
+    assert_eq!(fs::read(&frame).unwrap(), b"selfie-frame");
+}
+
+#[cfg(feature = "glow-dev")]
+#[tokio::test]
 async fn glow_unlocked_owner_lifecycle_and_removal_through_routes_and_facets() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path();

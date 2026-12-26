@@ -1477,6 +1477,8 @@ mod tests {
         assert_eq!(rows[1]["text"], "A cup appears on the table.");
         assert_eq!(rows[1]["lens"], "front");
         assert_eq!(rows[1]["at_ms"], 250);
+        // With faces off, nothing about a face is kept.
+        assert!(!frame.with_extension("gfaces").exists());
     }
 
     #[test]

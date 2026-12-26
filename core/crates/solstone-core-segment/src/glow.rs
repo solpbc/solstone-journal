@@ -270,6 +270,11 @@ fn numbered_extension(name: &str) -> Option<&str> {
     (!index.is_empty() && index.bytes().all(|b| b.is_ascii_digit())).then_some(ext)
 }
 
+/// Whether `name` is what the faces in one of a Glow's camera frames gave.
+pub fn is_face_file(name: &str) -> bool {
+    numbered_extension(name) == Some("gfaces")
+}
+
 pub(super) fn is_media_entry(name: &std::ffi::OsStr) -> bool {
     matches!(
         name.to_str()

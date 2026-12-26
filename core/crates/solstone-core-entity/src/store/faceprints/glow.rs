@@ -326,4 +326,195 @@ mod disk_tests {
         fs::rename(&moved, &good_dir).unwrap();
         assert!(owner_faceprint_active(root, &enc));
     }
+
+    /// The trash holds and gives back a segment, with no references to heal.
+    struct Segments;
+    impl solstone_core_trash::Hold for Segments {
+        fn check(&self) -> Result<(), String> {
+            Ok(())
+        }
+    }
+    impl solstone_core_trash::Kind for Segments {
+        fn handles(&self, _: &solstone_core_removals::Unit) -> bool {
+            true
+        }
+        fn hold<'a>(
+            &'a self,
+            _: &Path,
+            _: &solstone_core_trash::Item,
+        ) -> Result<Box<dyn solstone_core_trash::Hold + 'a>, String> {
+            Ok(Box::new(Segments))
+        }
+        fn present(&self, journal: &Path, path: &str) -> bool {
+            journal.join(path).exists()
+        }
+        fn references(
+            &self,
+            _: &Path,
+            _: &solstone_core_trash::Item,
+            _: solstone_core_trash::Change,
+            _: &[String],
+        ) -> Result<(), String> {
+            Ok(())
+        }
+    }
+
+    fn faces(root: &Path, on: bool) {
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            serde_json::json!({"faces": {"enabled": on}}).to_string(),
+        )
+        .unwrap();
+    }
+
+    /// A Glow whose first frame taught the owner's face and whose second only
+    /// recognized somebody.
+    fn taught(root: &Path, enc: &Encoder) -> std::path::PathBuf {
+        fs::create_dir_all(root.join("entities")).unwrap();
+        faces(root, true);
+        let dir = write_published_glow(
+            root,
+            "00000000-0000-4000-8000-000000000012",
+            "120000_60",
+            &[("front", 100, b"selfie"), ("rear", 200, b"somebody")],
+        );
+        record(
+            root,
+            &dir.join("glow-0.gframe"),
+            true,
+            enc.clone(),
+            &[test_candidate(0)],
+        )
+        .unwrap();
+        fs::write(
+            dir.join("glow-1.gfaces"),
+            serde_json::json!({"encoder": enc, "owner": null, "known": ["ada"]}).to_string(),
+        )
+        .unwrap();
+        dir
+    }
+
+    /// Every file but the lock files a claim leaves behind.
+    fn files(dir: &Path) -> std::collections::BTreeMap<String, Vec<u8>> {
+        fs::read_dir(dir)
+            .unwrap()
+            .map(|entry| entry.unwrap())
+            .map(|entry| (entry.file_name().into_string().unwrap(), entry.path()))
+            .filter(|(name, _)| !name.ends_with(".lock"))
+            .map(|(name, path)| (name, fs::read(path).unwrap()))
+            .collect()
+    }
+
+    fn erase(root: &Path) -> super::super::ActionResult<usize> {
+        super::super::accumulation::clear(root, solstone_core_removals::Surface::Cli)
+    }
+
+    #[test]
+    fn erasing_face_data_takes_a_glows_and_nothing_else_of_it() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let enc = test_encoder("sface-v1");
+        let dir = taught(root, &enc);
+        for name in [
+            "glow-x.gfaces",
+            "glow-.gfaces",
+            "notes.gfaces",
+            "glow-0.gfaces.txt",
+        ] {
+            fs::write(dir.join(name), b"not a face file").unwrap();
+        }
+        if solstone_core_segment::glow::ENABLED {
+            assert!(owner_faceprint_active(root, &enc));
+        }
+        let mut expected = files(&dir);
+        expected.remove("glow-0.gfaces").unwrap();
+        expected.remove("glow-1.gfaces").unwrap();
+
+        faces(root, false);
+        assert_eq!(erase(root).unwrap(), 2);
+        assert_eq!(files(&dir), expected);
+        assert_eq!(erase(root).unwrap(), 0);
+        faces(root, true);
+        assert!(!owner_faceprint_active(root, &enc));
+    }
+
+    #[test]
+    fn a_glow_recovered_after_face_data_was_erased_brings_no_face_back() {
+        for erased in [true, false] {
+            let temp = tempfile::tempdir().unwrap();
+            let root = temp.path();
+            let enc = test_encoder("sface-v1");
+            let dir = taught(root, &enc);
+            let mut expected = files(&dir);
+            let item = solstone_core_trash::detach(
+                root,
+                &Segments,
+                solstone_core_removals::Unit::Segment {
+                    day: "20260102".into(),
+                    stream: "phone_glow_2".into(),
+                    segment: "120000_60".into(),
+                },
+                solstone_core_removals::Action::SegmentDelete,
+                solstone_core_removals::Surface::Cli,
+                vec!["chronicle/20260102/phone_glow_2/120000_60".into()],
+            )
+            .unwrap();
+            assert!(!dir.exists());
+            if erased {
+                faces(root, false);
+                assert_eq!(erase(root).unwrap(), 2);
+                faces(root, true);
+                expected.remove("glow-0.gfaces").unwrap();
+                expected.remove("glow-1.gfaces").unwrap();
+            }
+            solstone_core_trash::attach(
+                root,
+                &[&Segments],
+                &item.id,
+                solstone_core_removals::Action::SegmentDelete,
+                solstone_core_removals::Surface::Cli,
+            )
+            .unwrap();
+            assert_eq!(files(&dir), expected);
+            if solstone_core_segment::glow::ENABLED {
+                assert!(solstone_core_segment::glow::load(&dir).is_some());
+                assert_eq!(owner_faceprint_active(root, &enc), !erased);
+            }
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_glow_face_file_stops_the_erase_and_keeps_its_target() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let dir = taught(root, &test_encoder("sface-v1"));
+        let target = root.join("protected");
+        fs::write(&target, b"keep this owner data").unwrap();
+        fs::remove_file(dir.join("glow-0.gfaces")).unwrap();
+        std::os::unix::fs::symlink(&target, dir.join("glow-0.gfaces")).unwrap();
+        faces(root, false);
+        assert!(erase(root).is_err());
+        assert_eq!(fs::read(&target).unwrap(), b"keep this owner data");
+    }
+
+    #[test]
+    fn erasing_face_data_waits_for_a_glow_frame_that_is_being_read() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let dir = taught(root, &test_encoder("sface-v1"));
+        faces(root, false);
+        let reading =
+            solstone_core_segment::output_attempt::OutputClaims::discover(&dir, Default::default())
+                .unwrap();
+        assert!(matches!(
+            erase(root),
+            Err(super::super::ActionError::BusySource(_))
+        ));
+        assert!(dir.join("glow-0.gfaces").exists());
+        drop(reading);
+        assert_eq!(erase(root).unwrap(), 2);
+        assert!(!dir.join("glow-0.gfaces").exists());
+    }
 }

@@ -630,6 +630,7 @@ fn face_sidecar_name(name: &str) -> bool {
         // Source claims fence all describe publication; these unpublished
         // candidates can contain embeddings or manifests after a crash.
         || (name.starts_with(".describe-stage-") && name.ends_with(".tmp"))
+        || solstone_core_segment::glow::is_face_file(name)
 }
 fn entity_face_or_stage(name: &str) -> bool {
     [ARCHIVE, STATE, PHOTO].contains(&name)

@@ -4644,7 +4644,9 @@ fn copy_tree(source: &Path, destination: &Path) -> Result<(), io::Error> {
     Ok(())
 }
 /// Compare only the archive's entries: processing can add files to a segment,
-/// but a missing or changed archived file must still land separately.
+/// but a missing or changed archived file must still land separately. The one
+/// exception is a Glow's face files, which erasing face data takes from a
+/// segment: that is still the same recording.
 fn segment_contains(source: &Path, destination: &Path) -> Result<bool, ImportSourcesError> {
     fn file_digest(path: &Path) -> io::Result<Vec<u8>> {
         let mut hasher = Sha256::new();
@@ -4679,7 +4681,14 @@ fn segment_contains(source: &Path, destination: &Path) -> Result<bool, ImportSou
             }
             for entry in fs::read_dir(source)? {
                 let entry = entry?;
-                if !contains(&entry.path(), &destination.join(entry.file_name()))? {
+                let held = destination.join(entry.file_name());
+                let erased = entry
+                    .file_name()
+                    .to_str()
+                    .is_some_and(solstone_core_segment::glow::is_face_file)
+                    && fs::symlink_metadata(&held)
+                        .is_err_and(|error| error.kind() == io::ErrorKind::NotFound);
+                if !erased && !contains(&entry.path(), &held)? {
                     return Ok(false);
                 }
             }
@@ -7031,6 +7040,53 @@ mod tests {
             row.disposition,
             SegmentDispositionKind::Copied | SegmentDispositionKind::IdenticalExisting
         )));
+    }
+
+    #[test]
+    fn a_glow_whose_face_data_was_erased_is_still_the_archives_glow() {
+        const GLOW: &str = "chronicle/20260311/phone_glow_2/120000_60";
+        let member = |name: &str| format!("{GLOW}/{name}");
+        for (frame, faces, held) in [
+            // Erased here since the archive was made.
+            ("frame", None, true),
+            ("frame", Some("sample"), true),
+            // Another recording, or another sample, is not the same segment.
+            ("other", None, false),
+            ("frame", Some("other"), false),
+        ] {
+            let tree = PlanTree::new();
+            let archive = write_zip(
+                &tree.path,
+                &[
+                    (&member("glow.json"), b"{}"),
+                    (&member("glow-0.gframe"), b"frame"),
+                    (&member("glow-0.gfaces"), b"sample"),
+                ],
+            );
+            let target = tree.path.join("target");
+            fs::create_dir_all(target.join(GLOW)).unwrap();
+            fs::write(target.join(member("glow.json")), "{}").unwrap();
+            fs::write(target.join(member("glow-0.gframe")), frame).unwrap();
+            if let Some(faces) = faces {
+                fs::write(target.join(member("glow-0.gfaces")), faces).unwrap();
+            }
+            let merged =
+                merge_journal_archive(&archive, &target, &merge_options(&tree), None).unwrap();
+            let [row] = merged.segment_dispositions.as_slice() else {
+                panic!("one segment: {:?}", merged.segment_dispositions);
+            };
+            assert_eq!(
+                matches!(row.disposition, SegmentDispositionKind::IdenticalExisting),
+                held,
+                "{frame} {faces:?}: {:?}",
+                row.disposition
+            );
+            // Nothing of the archive is added to the Glow that is here.
+            assert_eq!(
+                fs::read_to_string(target.join(member("glow-0.gfaces"))).ok(),
+                faces.map(str::to_owned)
+            );
+        }
     }
 
     #[test]
