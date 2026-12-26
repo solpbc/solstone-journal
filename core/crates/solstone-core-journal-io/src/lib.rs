@@ -118,6 +118,8 @@ pub use append::{append_text_bound_checked, append_text_checked};
 pub use atomic::atomic_replace_from_bound_stage_checked;
 pub use atomic::serialize_json_bytes;
 #[cfg(any(unix, windows))]
+pub use atomic::write_bytes_exclusive;
+#[cfg(any(unix, windows))]
 pub use atomic::{
     AtomicWriteOptions, JsonWriteOptions, atomic_replace, atomic_replace_checked, write_json,
     write_json_checked,
@@ -137,7 +139,7 @@ pub use atomic::{DetailedAtomicError, DetailedAtomicOutcome, atomic_replace_deta
 #[cfg(any(unix, windows))]
 pub use atomic::{
     ExclusivePublication, FinalNameConfirmation, MetadataDurability, StageCleanup,
-    write_bytes_exclusive_detailed, write_reader_exclusive_detailed,
+    write_bytes_exclusive_detailed,
 };
 #[cfg(windows)]
 pub use atomic::{
@@ -161,8 +163,6 @@ pub use atomic::{is_incidental_file_name, is_publication_candidate_name};
 pub use atomic::{
     run_with_bound_publication_faults, run_with_bound_publication_faults_and_barrier,
 };
-#[cfg(any(unix, windows))]
-pub use atomic::{write_bytes_exclusive, write_reader_exclusive};
 #[cfg(any(unix, windows))]
 pub use atomic::{
     write_bytes_exclusive_bound_detailed, write_bytes_exclusive_bound_detailed_checked,

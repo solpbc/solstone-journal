@@ -5,17 +5,17 @@
 
 use std::cell::Cell;
 use std::fs::{self, OpenOptions};
-use std::io::{self, Read};
+use std::io;
 use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 
 use solstone_core_journal_io::{
-    AtomicWriteError, AtomicWriteOptions, WindowsCreateOnlyPrimitive as Primitive,
-    WindowsCreateOnlyTrace, run_with_windows_create_only_barrier,
-    run_with_windows_create_only_faults, run_with_windows_create_only_faults_and_barrier,
-    write_bytes_exclusive, write_reader_exclusive,
+    AtomicWriteError, AtomicWriteOptions, ExclusiveWriteError,
+    WindowsCreateOnlyPrimitive as Primitive, WindowsCreateOnlyTrace,
+    run_with_windows_create_only_barrier, run_with_windows_create_only_faults,
+    run_with_windows_create_only_faults_and_barrier, write_bytes_exclusive, write_file_exclusive,
 };
 use windows_sys::Win32::Foundation::{
     ERROR_ACCESS_DENIED, ERROR_LOCK_VIOLATION, ERROR_SHARING_VIOLATION,
@@ -68,17 +68,6 @@ fn assert_already_exists(error: AtomicWriteError) {
         AtomicWriteError::PublicationUncertain { .. } => {
             panic!("late collision is a pre-publication refusal")
         }
-    }
-}
-
-struct NamedFailure;
-
-impl Read for NamedFailure {
-    fn read(&mut self, _buf: &mut [u8]) -> io::Result<usize> {
-        Err(io::Error::new(
-            io::ErrorKind::UnexpectedEof,
-            "named protocol reader failure",
-        ))
     }
 }
 
@@ -230,35 +219,37 @@ fn the_live_stage_denies_write_sharing_until_publication() {
 }
 
 #[test]
-fn cleanup_failure_names_the_retained_stage_residue() {
+fn cleanup_failure_returns_the_retained_stage_name() {
     let temporary = temporary("create-only-cleanup-failure-");
     let destination = temporary.path().join("destination.bin");
-    let mut reader = NamedFailure;
     let (result, trace) = run_with_windows_create_only_faults(
         [(Primitive::Cleanup, 1, ERROR_ACCESS_DENIED as i32)],
-        || write_reader_exclusive(&destination, &mut reader, AtomicWriteOptions::default()),
+        || {
+            write_file_exclusive(
+                &destination,
+                AtomicWriteOptions::default(),
+                |_| Err::<(), _>("write failed"),
+                || Ok(()),
+            )
+        },
     );
 
-    let error = result.expect_err("reader and cleanup must fail");
-    match error {
-        AtomicWriteError::Io { source, .. } => {
-            assert_eq!(source.kind(), io::ErrorKind::UnexpectedEof);
-            let display = source.to_string();
-            assert!(
-                display.contains("named protocol reader failure"),
-                "{display}"
-            );
-            assert!(display.contains("could not remove stage"), "{display}");
-        }
-        AtomicWriteError::PublicationUncertain { .. } => {
-            panic!("reader failure happens before publication")
-        }
-    }
+    let ExclusiveWriteError::WriteCleanup {
+        write,
+        stage,
+        cleanup,
+    } = result.unwrap_err()
+    else {
+        panic!("expected write and cleanup errors");
+    };
+    assert_eq!(write, "write failed");
+    assert_eq!(cleanup.raw_os_error(), Some(ERROR_ACCESS_DENIED as i32));
     assert_complete(&trace);
     assert!(!destination.exists());
-    let stages = stage_paths(temporary.path());
-    assert_eq!(stages.len(), 1, "cleanup residue must be exact: {stages:?}");
-    fs::remove_file(&stages[0]).unwrap();
+    assert_eq!(
+        stage_paths(temporary.path()),
+        [temporary.path().join(stage)]
+    );
 }
 
 #[test]

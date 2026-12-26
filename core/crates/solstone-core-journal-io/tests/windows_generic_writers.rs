@@ -10,7 +10,6 @@ use std::path::Path;
 use serde_json::json;
 use solstone_core_journal_io::{
     AtomicWriteOptions, JsonWriteOptions, atomic_replace, write_bytes_exclusive, write_json,
-    write_reader_exclusive,
 };
 
 fn temporary(label: &str) -> tempfile::TempDir {
@@ -31,7 +30,7 @@ mod via_root {
     use serde_json::json;
     use solstone_core_journal_io::{
         AtomicWriteOptions, JsonWriteOptions, append_text, atomic_replace, write_bytes_exclusive,
-        write_json, write_jsonl, write_reader_exclusive, write_text,
+        write_json, write_jsonl, write_text,
     };
 
     #[test]
@@ -72,11 +71,6 @@ mod via_root {
         )
         .unwrap();
         assert_eq!(fs::read(&exclusive_path).unwrap(), b"exclusive-bytes");
-
-        let reader_path = temporary.path().join("exclusive-reader.bin");
-        let mut reader = &b"reader-bytes"[..];
-        write_reader_exclusive(&reader_path, &mut reader, AtomicWriteOptions::default()).unwrap();
-        assert_eq!(fs::read(&reader_path).unwrap(), b"reader-bytes");
     }
 
     #[test]
@@ -212,10 +206,4 @@ fn writers_create_missing_nested_parents() {
     write_bytes_exclusive(&exclusive_path, b"exclusive", AtomicWriteOptions::default()).unwrap();
     assert!(exclusive_path.parent().unwrap().is_dir());
     assert_eq!(fs::read(&exclusive_path).unwrap(), b"exclusive");
-
-    let reader_path = temporary.path().join("exclusive-reader/a/b/value.bin");
-    let mut reader = &b"reader"[..];
-    write_reader_exclusive(&reader_path, &mut reader, AtomicWriteOptions::default()).unwrap();
-    assert!(reader_path.parent().unwrap().is_dir());
-    assert_eq!(fs::read(&reader_path).unwrap(), b"reader");
 }

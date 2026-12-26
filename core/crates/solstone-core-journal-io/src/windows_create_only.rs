@@ -84,7 +84,7 @@ pub enum WindowsCreateOnlyPrimitive {
 }
 
 /// Trace returned by the feature-gated Windows create-only test seam.
-#[cfg(feature = "test-hooks")]
+#[cfg(any(test, feature = "test-hooks"))]
 #[derive(Debug)]
 pub struct WindowsCreateOnlyTrace {
     /// Every checkpoint reached, in order.
@@ -129,7 +129,7 @@ thread_local! {
 }
 
 /// Run one operation with injected create-only faults and a complete trace.
-#[cfg(feature = "test-hooks")]
+#[cfg(any(test, feature = "test-hooks"))]
 pub fn run_with_windows_create_only_faults<T>(
     faults: impl IntoIterator<Item = (WindowsCreateOnlyPrimitive, usize, i32)>,
     op: impl FnOnce() -> T,
@@ -140,7 +140,7 @@ pub fn run_with_windows_create_only_faults<T>(
 }
 
 /// Run one operation with a deterministic create-only barrier and a complete trace.
-#[cfg(feature = "test-hooks")]
+#[cfg(any(test, feature = "test-hooks"))]
 pub fn run_with_windows_create_only_barrier<T>(
     primitive: WindowsCreateOnlyPrimitive,
     ordinal: usize,
@@ -172,7 +172,7 @@ pub fn run_with_windows_create_only_faults_and_barrier<T>(
     (result, finish_trace())
 }
 
-#[cfg(feature = "test-hooks")]
+#[cfg(any(test, feature = "test-hooks"))]
 fn start_trace(
     faults: impl IntoIterator<Item = (WindowsCreateOnlyPrimitive, usize, i32)>,
     barriers: impl IntoIterator<Item = (WindowsCreateOnlyPrimitive, usize, Box<dyn FnOnce()>)>,
@@ -206,7 +206,7 @@ fn start_trace(
     });
 }
 
-#[cfg(feature = "test-hooks")]
+#[cfg(any(test, feature = "test-hooks"))]
 fn finish_trace() -> WindowsCreateOnlyTrace {
     let state = WINDOWS_CREATE_ONLY_TRACE.with(|trace| {
         trace
@@ -232,7 +232,7 @@ pub(super) fn write_bytes_exclusive(
     write_reader_exclusive(path, &mut reader, options).map(|_| ())
 }
 
-pub(super) fn write_reader_exclusive(
+fn write_reader_exclusive(
     path: &Path,
     reader: &mut impl Read,
     options: crate::atomic::AtomicWriteOptions,
@@ -407,7 +407,7 @@ pub(super) fn write_bytes_exclusive_detailed(
     write_reader_exclusive_detailed(path, &mut reader, options)
 }
 
-pub(super) fn write_reader_exclusive_detailed(
+fn write_reader_exclusive_detailed(
     path: &Path,
     reader: &mut impl Read,
     options: crate::atomic::AtomicWriteOptions,
@@ -1438,5 +1438,114 @@ fn dispose_stage_name_if_still_ours(
             },
             Ok(_) | Err(_) => StageCleanup::Removed,
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+    use crate::atomic::AtomicWriteOptions;
+
+    struct NamedFailure;
+
+    impl Read for NamedFailure {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                "named reader failure",
+            ))
+        }
+    }
+
+    fn only_entry(parent: &Path) -> std::path::PathBuf {
+        let mut entries = fs::read_dir(parent).unwrap();
+        let path = entries.next().unwrap().unwrap().path();
+        assert!(entries.next().is_none());
+        path
+    }
+
+    #[test]
+    fn reader_failure_leaves_destination_and_stage_absent() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("partial.bin");
+        let mut reader = b"partial".as_slice().chain(NamedFailure);
+        let error =
+            write_reader_exclusive(&dest, &mut reader, AtomicWriteOptions::default()).unwrap_err();
+        let AtomicWriteError::Io { source, .. } = error else {
+            panic!("reader failure is pre-publication");
+        };
+        assert_eq!(source.kind(), io::ErrorKind::UnexpectedEof);
+        assert!(source.to_string().contains("named reader failure"));
+        assert!(!dest.exists());
+        assert!(fs::read_dir(dir.path()).unwrap().next().is_none());
+    }
+
+    #[test]
+    fn cleanup_failure_names_the_retained_stage_residue() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("destination.bin");
+        let (result, trace) = run_with_windows_create_only_faults(
+            [(
+                WindowsCreateOnlyPrimitive::Cleanup,
+                1,
+                ERROR_ACCESS_DENIED as i32,
+            )],
+            || write_reader_exclusive(&dest, &mut NamedFailure, AtomicWriteOptions::default()),
+        );
+        let AtomicWriteError::Io { source, .. } = result.unwrap_err() else {
+            panic!("reader failure is pre-publication");
+        };
+        assert!(trace.faults_consumed && trace.barriers_fired, "{trace:?}");
+        assert!(
+            trace
+                .attempted
+                .contains(&WindowsCreateOnlyPrimitive::Cleanup)
+        );
+        assert_eq!(trace.real_moves, 0);
+        assert!(trace.backoffs.is_empty());
+        assert_eq!(source.kind(), io::ErrorKind::UnexpectedEof);
+        assert!(!dest.exists());
+        let stage = only_entry(dir.path());
+        let display = source.to_string();
+        assert!(display.contains("named reader failure"), "{display}");
+        assert!(display.contains("could not remove stage"), "{display}");
+        assert!(
+            display.contains(stage.file_name().unwrap().to_str().unwrap()),
+            "{display}"
+        );
+    }
+
+    #[test]
+    fn detailed_reader_failure_preserves_directory_substituted_at_stage_name() {
+        let dir = tempfile::tempdir().unwrap();
+        let dest = dir.path().join("record.bin");
+        let parent = dir.path().to_owned();
+        let moved = dir.path().join("moved-stage.bin");
+        let moved_at_barrier = moved.clone();
+        let (result, trace) = run_with_windows_create_only_barrier(
+            WindowsCreateOnlyPrimitive::StageReady,
+            1,
+            move || {
+                let stage = only_entry(&parent);
+                fs::rename(&stage, moved_at_barrier).unwrap();
+                fs::create_dir(stage).unwrap();
+            },
+            || {
+                write_reader_exclusive_detailed(
+                    &dest,
+                    &mut NamedFailure,
+                    AtomicWriteOptions::default(),
+                )
+            },
+        );
+        let error = result.unwrap_err();
+        assert_eq!(error.source.kind(), io::ErrorKind::UnexpectedEof, "{error}");
+        assert!(trace.barriers_fired && trace.faults_consumed, "{trace:?}");
+        assert!(!dest.exists());
+        assert_eq!(fs::read(&moved).unwrap(), b"");
+        fs::remove_file(moved).unwrap();
+        assert!(only_entry(dir.path()).is_dir());
     }
 }

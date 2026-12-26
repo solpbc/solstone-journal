@@ -3,16 +3,13 @@
 
 #![cfg(windows)]
 
-use std::collections::VecDeque;
 use std::fs::{self, File};
-use std::io::{self, Read};
+use std::io;
 use std::os::windows::io::AsRawHandle;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
 
-use solstone_core_journal_io::{
-    AtomicWriteError, AtomicWriteOptions, write_bytes_exclusive, write_reader_exclusive,
-};
+use solstone_core_journal_io::{AtomicWriteError, AtomicWriteOptions, write_bytes_exclusive};
 use windows_sys::Win32::Storage::FileSystem::{
     BY_HANDLE_FILE_INFORMATION, GetFileInformationByHandle,
 };
@@ -74,24 +71,6 @@ fn file_identity(path: &Path) -> (u32, u64) {
         information.dwVolumeSerialNumber,
         (u64::from(information.nFileIndexHigh) << 32) | u64::from(information.nFileIndexLow),
     )
-}
-
-struct FailingReader {
-    chunks: VecDeque<Vec<u8>>,
-    error: io::Error,
-}
-
-impl Read for FailingReader {
-    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        match self.chunks.pop_front() {
-            Some(chunk) => {
-                assert!(chunk.len() <= buf.len());
-                buf[..chunk.len()].copy_from_slice(&chunk);
-                Ok(chunk.len())
-            }
-            None => Err(io::Error::new(self.error.kind(), self.error.to_string())),
-        }
-    }
 }
 
 static CWD_TEST_LOCK: Mutex<()> = Mutex::new(());
@@ -221,16 +200,6 @@ fn existing_destination_is_untouched_and_leaves_no_stage() {
     assert_eq!(after_bytes.len(), before.len());
     assert_eq!(after_bytes.created().ok(), before.created().ok());
     assert_eq!(file_identity(&path), before_identity);
-
-    let mut reader = PAYLOAD;
-    let reader_error = write_reader_exclusive(&path, &mut reader, AtomicWriteOptions::default())
-        .expect_err("occupied destination must refuse reader exclusive");
-    assert!(already_exists(&reader_error), "{reader_error}");
-    assert_eq!(fs::read(&path).unwrap(), COMPETITOR);
-    let after_reader = fs::metadata(&path).unwrap();
-    assert_eq!(after_reader.len(), before.len());
-    assert_eq!(after_reader.created().ok(), before.created().ok());
-    assert_eq!(file_identity(&path), before_identity);
     assert_eq!(
         fs::read_dir(temporary.path())
             .unwrap()
@@ -250,10 +219,6 @@ fn existing_directory_is_an_already_exists_collision() {
     let bytes_error = write_bytes_exclusive(&path, PAYLOAD, AtomicWriteOptions::default())
         .expect_err("occupied directory must refuse bytes exclusive");
     assert!(already_exists(&bytes_error), "{bytes_error}");
-    let mut reader = PAYLOAD;
-    let reader_error = write_reader_exclusive(&path, &mut reader, AtomicWriteOptions::default())
-        .expect_err("occupied directory must refuse reader exclusive");
-    assert!(already_exists(&reader_error), "{reader_error}");
     assert!(path.is_dir());
     assert_no_stage_residue(temporary.path());
 }
@@ -269,10 +234,6 @@ fn over_budget_relative_destination_under_missing_ancestor_does_not_mutate() {
     let bytes_error = write_bytes_exclusive(&dest, PAYLOAD, AtomicWriteOptions::default())
         .expect_err("over-budget destination must refuse");
     assert!(invalid_input(&bytes_error), "{bytes_error}");
-    let mut reader = PAYLOAD;
-    let reader_error = write_reader_exclusive(&dest, &mut reader, AtomicWriteOptions::default())
-        .expect_err("over-budget destination must refuse the reader path");
-    assert!(invalid_input(&reader_error), "{reader_error}");
     assert!(!temporary.path().join(first).exists());
     directory_is_empty(temporary.path());
 }
@@ -289,10 +250,6 @@ fn short_destination_with_over_budget_stage_does_not_mutate() {
     let bytes_error = write_bytes_exclusive(&dest, PAYLOAD, AtomicWriteOptions::default())
         .expect_err("over-budget stage leaf must refuse");
     assert!(invalid_input(&bytes_error), "{bytes_error}");
-    let mut reader = PAYLOAD;
-    let reader_error = write_reader_exclusive(&dest, &mut reader, AtomicWriteOptions::default())
-        .expect_err("over-budget stage leaf must refuse the reader path");
-    assert!(invalid_input(&reader_error), "{reader_error}");
     assert!(!temporary.path().join(first).exists());
     directory_is_empty(temporary.path());
 }
@@ -304,40 +261,7 @@ fn exclusive_writers_publish_exact_bytes() {
     write_bytes_exclusive(&bytes_path, PAYLOAD, AtomicWriteOptions::default()).unwrap();
     assert_eq!(fs::read(&bytes_path).unwrap(), PAYLOAD);
 
-    let reader_path = temporary.path().join("reader.bin");
-    let mut reader = PAYLOAD;
-    let copied =
-        write_reader_exclusive(&reader_path, &mut reader, AtomicWriteOptions::default()).unwrap();
-    assert_eq!(copied, PAYLOAD.len() as u64);
-    assert_eq!(fs::read(&reader_path).unwrap(), PAYLOAD);
     assert_no_stage_residue(temporary.path());
-}
-
-#[test]
-fn reader_failure_leaves_destination_and_stage_absent() {
-    let temporary = temporary("create-only-reader-fail-");
-    let path = temporary.path().join("partial.bin");
-    let mut reader = FailingReader {
-        chunks: VecDeque::from([b"abc".to_vec(), b"defg".to_vec()]),
-        error: io::Error::new(io::ErrorKind::UnexpectedEof, "named reader failure"),
-    };
-
-    let error = write_reader_exclusive(&path, &mut reader, AtomicWriteOptions::default())
-        .expect_err("reader failure must not publish");
-    match error {
-        AtomicWriteError::Io { source, .. } => {
-            assert_eq!(source.kind(), io::ErrorKind::UnexpectedEof);
-            assert!(
-                source.to_string().contains("named reader failure"),
-                "{source}"
-            );
-        }
-        AtomicWriteError::PublicationUncertain { .. } => {
-            panic!("reader failure is pre-publication")
-        }
-    }
-    assert!(!path.exists());
-    directory_is_empty(temporary.path());
 }
 
 #[test]

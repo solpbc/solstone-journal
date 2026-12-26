@@ -9,11 +9,9 @@ use std::fs;
 use std::fs::File;
 #[cfg(unix)]
 use std::fs::OpenOptions;
-#[cfg(any(unix, windows))]
-use std::io::Read;
+use std::io;
 #[cfg(unix)]
-use std::io::Write;
-use std::io::{self};
+use std::io::{Read, Write};
 #[cfg(unix)]
 use std::os::fd::AsFd;
 #[cfg(unix)]
@@ -35,7 +33,7 @@ use nix::fcntl::{AT_FDCWD, AtFlags, OFlag, openat, renameat};
 #[cfg(unix)]
 use nix::sys::stat::{Mode, SFlag, fstat, fstatat};
 #[cfg(unix)]
-use nix::unistd::{UnlinkatFlags, fsync, linkat, unlinkat};
+use nix::unistd::{UnlinkatFlags, fsync, unlinkat};
 
 #[cfg(any(unix, windows))]
 use crate::errors::AtomicWriteError;
@@ -861,7 +859,7 @@ fn publish_exclusive_stage(
     stage: &OsStr,
     name: &OsStr,
 ) -> Result<(), Errno> {
-    linkat(directory, stage, directory, name, AtFlags::empty())
+    nix::unistd::linkat(directory, stage, directory, name, AtFlags::empty())
 }
 
 #[cfg(unix)]
@@ -977,42 +975,8 @@ pub fn write_bytes_exclusive_detailed(
     publish_exclusive_into_bound_directory_detailed(
         &directory,
         name,
-        &mut io::Cursor::new(contents),
+        contents,
         options.mode,
-        Some(contents),
-        path,
-        &|| Ok(()),
-    )
-}
-
-/// Publish a reader into a new dest name, reporting each post-publication fact
-/// independently.
-///
-/// Unlike [`write_reader_exclusive`], this never creates a missing parent. The
-/// parent is bound with `openat(2)` and `O_NOFOLLOW`; a missing parent is an
-/// error.
-#[cfg(unix)]
-pub fn write_reader_exclusive_detailed(
-    path: &Path,
-    reader: &mut impl Read,
-    options: AtomicWriteOptions,
-) -> Result<ExclusivePublication, DetailedAtomicError> {
-    if let Some(mode) = options.mode
-        && mode > 0o777
-    {
-        return Err(detailed_error(
-            path,
-            "validate mode",
-            io::Error::new(io::ErrorKind::InvalidInput, "mode exceeds 0o777"),
-        ));
-    }
-    let (directory, name) = bind_existing_parent(path)?;
-    publish_exclusive_into_bound_directory_detailed(
-        &directory,
-        name,
-        reader,
-        options.mode,
-        None,
         path,
         &|| Ok(()),
     )
@@ -1061,9 +1025,8 @@ pub fn write_bytes_exclusive_bound_detailed_checked(
     publish_exclusive_into_bound_directory_detailed(
         directory,
         name,
-        &mut io::Cursor::new(contents),
+        contents,
         Some(mode),
-        Some(contents),
         path,
         publish_checkpoint,
     )
@@ -1175,9 +1138,8 @@ fn bind_existing_parent(path: &Path) -> Result<(File, &OsStr), DetailedAtomicErr
 fn publish_exclusive_into_bound_directory_detailed(
     directory: &impl AsFd,
     name: &OsStr,
-    reader: &mut impl Read,
+    contents: &[u8],
     mode: Option<u32>,
-    expected_bytes: Option<&[u8]>,
     error_path: &Path,
     publish_checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<ExclusivePublication, DetailedAtomicError> {
@@ -1206,16 +1168,12 @@ fn publish_exclusive_into_bound_directory_detailed(
     let (stage_name, mut stage_file) = allocate_bound_stage(directory, name, error_path)?;
     let prepared = (|| -> io::Result<(u64, FileObservation)> {
         checkpoint(BoundPublicationPrimitive::Write)?;
-        let bytes_written = io::copy(reader, &mut stage_file)?;
+        let bytes_written = io::copy(&mut io::Cursor::new(contents), &mut stage_file)?;
         if let Some(mode) = mode {
             apply_mode(&stage_file, mode)?;
         }
         checkpoint(BoundPublicationPrimitive::FileSync)?;
         sync_file(&stage_file)?;
-        let expected = match expected_bytes {
-            Some(bytes) => bytes.to_vec(),
-            None => snapshot_bound_stage(directory, stage_name.as_os_str(), &stage_file)?,
-        };
         let status = fstat(&stage_file).map_err(errno_io)?;
         let entry = entry_from_stat(name.to_os_string(), &status, error_path)
             .map_err(|error| io::Error::other(error.to_string()))?;
@@ -1223,7 +1181,7 @@ fn publish_exclusive_into_bound_directory_detailed(
             bytes_written,
             FileObservation {
                 entry,
-                bytes: expected,
+                bytes: contents.to_vec(),
             },
         ))
     })();
@@ -1369,33 +1327,6 @@ fn publish_exclusive_into_bound_directory_detailed(
 }
 
 #[cfg(unix)]
-fn snapshot_bound_stage(
-    directory: &impl AsFd,
-    stage_name: &OsStr,
-    stage_file: &File,
-) -> io::Result<Vec<u8>> {
-    let reader = openat(
-        directory,
-        stage_name,
-        OFlag::O_RDONLY | OFlag::O_CLOEXEC | OFlag::O_NOFOLLOW,
-        Mode::empty(),
-    )
-    .map(File::from)
-    .map_err(errno_io)?;
-    let named = fstat(&reader).map_err(errno_io)?;
-    let opened = fstat(stage_file).map_err(errno_io)?;
-    if !same_identity(named, opened) {
-        return Err(io::Error::other(
-            "stage identity changed while snapshotting",
-        ));
-    }
-    let mut bytes = Vec::new();
-    let mut reader = reader;
-    reader.read_to_end(&mut bytes)?;
-    Ok(bytes)
-}
-
-#[cfg(unix)]
 fn observe_exclusive_dest(
     directory: &impl AsFd,
     name: &OsStr,
@@ -1423,36 +1354,6 @@ fn observe_exclusive_dest(
             "published destination identity or bytes changed before verification",
         ))
     }
-}
-
-/// Publish an already-open exclusive stage with `linkat(2)` without closing it.
-///
-/// The destination name is never visible with partial content. The returned
-/// `File` still refers to the published inode after the stage name is unlinked.
-#[cfg(unix)]
-#[allow(dead_code)]
-pub(crate) fn publish_open_stage_no_replace(
-    directory: &impl AsFd,
-    stage_name: &OsStr,
-    dest_name: &OsStr,
-    stage_file: File,
-) -> Result<File, AtomicWriteError> {
-    let path = Path::new(dest_name);
-    if let Err(source) = linkat(
-        directory,
-        stage_name,
-        directory,
-        dest_name,
-        AtFlags::empty(),
-    ) {
-        let _ = unlinkat(directory, stage_name, UnlinkatFlags::NoRemoveDir);
-        drop(stage_file);
-        return Err(io_error(path, errno_io(source)));
-    }
-    let _ = checkpoint(BoundPublicationPrimitive::StageUnlink);
-    let _ = unlinkat(directory, stage_name, UnlinkatFlags::NoRemoveDir);
-    let _ = fsync(directory);
-    Ok(stage_file)
 }
 
 /// Stage → fsync → rename → parent-sync on an already-bound directory.
@@ -1766,59 +1667,6 @@ pub fn write_bytes_exclusive(
     }
 }
 
-/// Create and durably fill a new file from a bounded-memory reader.
-///
-/// The destination is create-only, receives the requested final mode before
-/// publication is reported, and is synced before this function returns. A
-/// failed copy removes the incomplete destination.
-#[cfg(all(unix, not(target_os = "android")))]
-pub fn write_reader_exclusive(
-    path: &Path,
-    reader: &mut impl Read,
-    options: AtomicWriteOptions,
-) -> Result<u64, AtomicWriteError> {
-    let parent = parent_dir(path);
-    fs::create_dir_all(parent).map_err(|source| io_error(path, source))?;
-    let (temporary_path, mut temporary_file) = create_temporary(parent, path)?;
-    let operation = (|| {
-        let bytes =
-            io::copy(reader, &mut temporary_file).map_err(|source| io_error(path, source))?;
-        sync_file(&temporary_file).map_err(|source| io_error(path, source))?;
-        if let Some(mode) = options.mode {
-            apply_mode(&temporary_file, mode).map_err(|source| io_error(path, source))?;
-        }
-        drop(temporary_file);
-        fs::hard_link(&temporary_path, path).map_err(|source| io_error(path, source))?;
-        fs::remove_file(&temporary_path).map_err(|source| io_error(path, source))?;
-        fsync_dir(parent);
-        Ok(bytes)
-    })();
-    if operation.is_err() {
-        let _ = fs::remove_file(&temporary_path);
-    }
-    operation
-}
-
-/// Android counterpart of the legacy create-only streaming writer.
-#[cfg(target_os = "android")]
-pub fn write_reader_exclusive(
-    path: &Path,
-    reader: &mut impl Read,
-    options: AtomicWriteOptions,
-) -> Result<u64, AtomicWriteError> {
-    fs::create_dir_all(parent_dir(path)).map_err(|source| io_error(path, source))?;
-    let result = write_reader_exclusive_detailed(path, reader, options)
-        .map_err(|error| io_error(path, error.source))?;
-    if result.is_fully_confirmed() {
-        Ok(result.bytes_written)
-    } else {
-        Err(io_error(
-            path,
-            io::Error::other(format!("exclusive publication unconfirmed: {result:?}")),
-        ))
-    }
-}
-
 /// Publish `contents` only when `path` does not yet exist.
 #[cfg(windows)]
 pub fn write_bytes_exclusive(
@@ -1848,16 +1696,6 @@ pub enum ExclusiveWriteError<E> {
     Publish(AtomicWriteError),
 }
 
-/// Create and durably fill a new file from a bounded-memory reader.
-#[cfg(windows)]
-pub fn write_reader_exclusive(
-    path: &Path,
-    reader: &mut impl Read,
-    options: AtomicWriteOptions,
-) -> Result<u64, AtomicWriteError> {
-    windows_create_only::write_reader_exclusive(path, reader, options)
-}
-
 /// Create one exclusive stage handle beneath the admitted parent, let `writer`
 /// populate it directly (avoiding a second scratch copy), flush it, run
 /// `before_publish`, and publish create-only via `MoveFileExW(..., 0)`.
@@ -1880,17 +1718,6 @@ pub fn write_bytes_exclusive_detailed(
     options: AtomicWriteOptions,
 ) -> Result<ExclusivePublication, DetailedAtomicError> {
     windows_create_only::write_bytes_exclusive_detailed(path.as_ref(), contents, options)
-}
-
-/// Publish a reader into a new dest name, reporting each post-publication fact
-/// independently.
-#[cfg(windows)]
-pub fn write_reader_exclusive_detailed(
-    path: &Path,
-    reader: &mut impl Read,
-    options: AtomicWriteOptions,
-) -> Result<ExclusivePublication, DetailedAtomicError> {
-    windows_create_only::write_reader_exclusive_detailed(path, reader, options)
 }
 
 /// Publish an already-created temporary file by syncing and atomically renaming it.
@@ -2465,26 +2292,6 @@ mod tests {
         assert_eq!(fs::read(&outside).unwrap(), b"outside");
     }
 
-    #[test]
-    fn reader_exclusive_is_create_only_and_copies_the_full_stream() {
-        let temporary = TempDir::new();
-        let path = temporary.path().join("reader.bin");
-        let mut reader = io::Cursor::new(vec![b'x'; 131_073]);
-        let copied =
-            write_reader_exclusive(&path, &mut reader, AtomicWriteOptions { mode: Some(0o600) })
-                .unwrap();
-        assert_eq!(copied, 131_073);
-        assert_eq!(fs::read(&path).unwrap(), vec![b'x'; 131_073]);
-        assert!(
-            write_reader_exclusive(
-                &path,
-                &mut io::Cursor::new(b"replacement"),
-                AtomicWriteOptions::default(),
-            )
-            .is_err()
-        );
-        assert_eq!(fs::read(path).unwrap(), vec![b'x'; 131_073]);
-    }
     use crate::test_support::TempDir;
 
     #[cfg(target_os = "linux")]
@@ -2526,7 +2333,7 @@ mod tests {
                 .starts_with(".tmp_")
         }));
         assert!(write_bytes_exclusive(&target, b"other", AtomicWriteOptions::default()).is_err());
-        assert_eq!(fs::read(&target).unwrap().len(), 1024 * 1024);
+        assert_eq!(fs::read(&target).unwrap(), payload);
     }
 
     use std::ffi::{OsStr, OsString};
@@ -2580,7 +2387,7 @@ mod tests {
         assert_eq!(fs::read(&path).unwrap(), b"payload");
     }
 
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "android"))]
     #[test]
     fn write_bytes_exclusive_preserves_distinct_invalid_utf8_basenames() {
         let temporary = TempDir::new();
@@ -2588,30 +2395,6 @@ mod tests {
         let right = temporary.path().join(os_from_bytes(b"file-\xfe-a"));
         write_bytes_exclusive(&left, b"alpha", AtomicWriteOptions::default()).unwrap();
         write_bytes_exclusive(&right, b"beta", AtomicWriteOptions::default()).unwrap();
-        assert_eq!(fs::read(&left).unwrap(), b"alpha");
-        assert_eq!(fs::read(&right).unwrap(), b"beta");
-    }
-
-    #[cfg(target_os = "linux")]
-    #[test]
-    fn write_reader_exclusive_preserves_distinct_invalid_utf8_basenames() {
-        let temporary = TempDir::new();
-        let left = temporary.path().join(os_from_bytes(b"reader-\xff-a"));
-        let right = temporary.path().join(os_from_bytes(b"reader-\xfe-a"));
-        let copied_left = write_reader_exclusive(
-            &left,
-            &mut io::Cursor::new(b"alpha"),
-            AtomicWriteOptions::default(),
-        )
-        .unwrap();
-        let copied_right = write_reader_exclusive(
-            &right,
-            &mut io::Cursor::new(b"beta"),
-            AtomicWriteOptions::default(),
-        )
-        .unwrap();
-        assert_eq!(copied_left, 5);
-        assert_eq!(copied_right, 4);
         assert_eq!(fs::read(&left).unwrap(), b"alpha");
         assert_eq!(fs::read(&right).unwrap(), b"beta");
     }
@@ -3003,18 +2786,6 @@ mod tests {
         assert!(matches!(published.cleanup, StageCleanup::Removed));
         assert_eq!(fs::read(&bytes_path).unwrap(), EXCLUSIVE_PAYLOAD);
         assert_no_exclusive_stage(temporary.path());
-
-        let reader_path = temporary.path().join("reader.bin");
-        let mut reader = io::Cursor::new(EXCLUSIVE_PAYLOAD);
-        let published = write_reader_exclusive_detailed(
-            &reader_path,
-            &mut reader,
-            AtomicWriteOptions { mode: Some(0o600) },
-        )
-        .unwrap();
-        assert!(published.is_fully_confirmed());
-        assert_eq!(published.bytes_written, EXCLUSIVE_PAYLOAD.len() as u64);
-        assert_eq!(fs::read(&reader_path).unwrap(), EXCLUSIVE_PAYLOAD);
 
         let directory = open_directory(temporary.path());
         let published = write_bytes_exclusive_bound_detailed(

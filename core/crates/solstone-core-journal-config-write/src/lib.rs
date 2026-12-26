@@ -41,9 +41,9 @@ pub use commit::{
     commit_journal_config_checked,
 };
 pub use config::{
-    CasConfigMutationError, ConfigMutationError, InsertDailyInputSinceError, JournalConfigMutation,
+    ConfigMutationError, InsertDailyInputSinceError, JournalConfigMutation,
     JournalConfigTransaction, insert_daily_input_since, insert_daily_input_since_checked,
-    mutate_journal_config, mutate_journal_config_cas, mutate_journal_config_checked,
+    mutate_journal_config, mutate_journal_config_checked,
 };
 pub use direct_port::{persist_direct_door_port, persist_direct_door_port_at_root_checked};
 pub use solstone_core_journal_config::ConfigLoadError;
