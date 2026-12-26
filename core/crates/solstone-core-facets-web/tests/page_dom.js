@@ -31,8 +31,18 @@ function selectorMatches(element, selector) {
   return attributes.every((m) => element.hasAttribute(m[1]) && (m[2] === undefined || element.getAttribute(m[1]) === m[2]));
 }
 
+// `a b` is a `b` inside an `a`. A space in an attribute's value parts nothing.
+function matchesPath(element, path) {
+  const pieces = path.trim().split(/\s+(?![^[]*\])/);
+  if (!selectorMatches(element, pieces.pop())) return false;
+  for (let cur = element.parentElement; cur && pieces.length; cur = cur.parentElement) {
+    if (selectorMatches(cur, pieces[pieces.length - 1])) pieces.pop();
+  }
+  return !pieces.length;
+}
+
 function matchesSelector(element, selector) {
-  return selector.split(',').some((part) => selectorMatches(element, part.trim()));
+  return selector.split(',').some((part) => matchesPath(element, part));
 }
 
 function queryAll(root, selector) {
