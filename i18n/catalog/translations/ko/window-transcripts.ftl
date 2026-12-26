@@ -3210,7 +3210,7 @@ journal.window.transcripts.state.empty.screen.desc = 내 저널이 이 화면 �
 
 journal.window.transcripts.state.failed.final.audio.desc = 오디오 파일이 손상되어, 다시 시도해도 처리할 수 없습니다.
 
-journal.window.transcripts.state.failed.final.audio.part = 이 녹음의 오디오 일부를 텍스트로 변환하지 못했습니다. 내 저널은 다시 시도하지 않습니다.
+journal.window.transcripts.state.failed.final.audio.part = 이 구간의 오디오 일부를 텍스트로 변환하지 못했습니다. 내 저널은 다시 시도하지 않습니다.
 
 journal.window.transcripts.state.failed.final.exhausted.desc = 여러 번 시도했지만 이 구간을 처리하지 못했습니다.
 
@@ -3220,7 +3220,7 @@ journal.window.transcripts.state.failed.final.other.desc = 이 파일이 손상�
 
 journal.window.transcripts.state.failed.final.screen.desc = 화면 미디어 파일이 손상되어, 다시 시도해도 처리할 수 없습니다.
 
-journal.window.transcripts.state.failed.final.screen.part = 이 녹화에서 화면에 있던 내용 일부를 설명하지 못했습니다. 내 저널은 다시 시도하지 않습니다.
+journal.window.transcripts.state.failed.final.screen.part = 이 구간에서 화면에 있던 내용 일부를 설명하지 못했습니다. 내 저널은 다시 시도하지 않습니다.
 
 journal.window.transcripts.status.text.hide.location.segments = 위치 구간 숨기기
 

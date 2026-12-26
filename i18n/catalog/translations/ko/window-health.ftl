@@ -688,7 +688,7 @@ journal.window.health.device.upload.unknown.source = { $source }: 업로드가 �
 
 journal.window.health.device.upload.unknown.source.since = { $source }: { $day }부터 업로드가 거부됨
 
-journal.window.health.devices.recently.quiet = 최근 조용함
+journal.window.health.devices.recently.quiet = 최근 추가된 항목 없음
 
 journal.window.health.disclosure.label.inspection.details = 점검 세부 정보
 
@@ -3155,7 +3155,7 @@ journal.window.home.status.device.active = { $device } · { $relative }
 
 journal.window.home.status.device.awaiting = { $device } · 아직 추가된 항목 없음
 
-journal.window.home.status.device.quiet = { $device } · { $age } 동안 조용함
+journal.window.home.status.device.quiet = { $device } · { $age } 동안 추가된 항목 없음
 
 journal.window.home.status.device.turned.away = { $device } · 업로드 거부됨
 

@@ -2321,7 +2321,7 @@ journal.window.network.delivery.group.labels.failing.not.adding.right.now = 지�
 
 journal.window.network.delivery.group.labels.never.nothing.added.yet = 아직 추가된 항목 없음
 
-journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = 한동안 조용함
+journal.window.network.delivery.group.labels.quiet.quiet.for.a.while = 한동안 추가된 항목 없음
 
 journal.window.network.delivery.group.labels.recent.added.recently = 최근에 추가됨
 
