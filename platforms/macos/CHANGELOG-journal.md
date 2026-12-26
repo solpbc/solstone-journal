@@ -7,8 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.122 (build 176)] - 2026-12-26
+
+### Changed
+
+- updated the bundled journal to [2.0.122](https://solstone.app/releases#v2.0.122) →
+
 ### Fixed
 
+- in setup, a download's size is no longer cut in the middle. before, 483.3 MB could read as 83.3 MB.
+- if you start with a journal that was already on your mac, the note that says "nothing moved" now sits on the page. before, it lay across the sidebar and the page's title.
+- in setup, the thinking step now shows more of its choices under a long note about your mac.
 - in setup, if you already have another journal on your mac, the buttons at the bottom no longer break in the middle of a word while downloads run. before, in languages with longer words, such as German, they could.
 - in setup, if your name can't be used, you can now read why. before, in languages with longer words, the end of it could be hidden in a small window.
 
