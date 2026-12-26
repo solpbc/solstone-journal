@@ -83,6 +83,14 @@
     return top && top.id !== 'reconnect-modal' ? top : null;
   }
 
+  // Early in the page or the layer for who goes through it in order, however much there
+  // is: after the views, or after a layer's own close. The styles say where it is seen.
+  function place(node, home) {
+    const head = home.querySelector('[data-notice-after]');
+    if (head?.parentNode === home) head.after(node);
+    else home.appendChild(node);
+  }
+
   // Puts a notice where it is seen and can be pressed: the page is inert under a glance
   // or a dialog and lies behind it, and so would a notice there. True when it moved.
   function seat(node) {
@@ -91,7 +99,7 @@
     if (glance ? glance.layer.contains(node) : node.parentNode === home) return false;
     const focused = node.contains(document.activeElement) ? document.activeElement : null;
     if (glance) glance.showNotice(node);
-    else home.appendChild(node);
+    else place(node, home);
     focused?.focus({ preventScroll: true });
     return true;
   }

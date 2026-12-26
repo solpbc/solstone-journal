@@ -207,6 +207,12 @@ class Element extends Target {
     this.ownerDocument.mutated(this, 'childList');
   }
   appendChild(node) { this.append(node); return node; }
+  after(node) {
+    const home = this.parentNode;
+    home.adopt(node);
+    home.childNodes.splice(home.childNodes.indexOf(this) + 1, 0, node);
+    home.ownerDocument.mutated(home, 'childList');
+  }
   removeChild(node) {
     const i = this.childNodes.indexOf(node);
     if (i >= 0) this.childNodes.splice(i, 1);
@@ -1848,13 +1854,13 @@ async function main() {
   });
 
   // A sheet a view draws over itself, with a link in it that has focus.
-  function sheetOver(p) {
+  function sheetOver(p, ...parts) {
     const sheet = p.doc.createElement('div');
     sheet.setAttribute('role', 'dialog');
     sheet.setAttribute('aria-modal', 'true');
     sheet.setAttribute('tabindex', '-1');
     const draw = () => {
-      sheet.replaceChildren();
+      sheet.replaceChildren(...parts);
       const link = p.doc.createElement('a');
       link.setAttribute('href', '/app/memories/20260309');
       sheet.append(link);
@@ -1923,6 +1929,39 @@ async function main() {
     buttons[1].click();
     assert.ok(!p.el('move-notice') && p.doc.activeElement === link && again === 0);
     assert.ok(sheet.contains(link) && !height(), 'nothing is kept clear once it has gone');
+  });
+
+  await test('a notice comes early for who goes through the page in order: after its views, or after a layer\'s own head', async () => {
+    const make = (p, home, ...marks) => marks.map((mark) => {
+      const node = p.doc.createElement('div');
+      if (mark) node.setAttribute('data-notice-after', '');
+      home.append(node);
+      return node;
+    });
+    const fail = (p) => p.win.solMoves.run({ to: { view: 'today' } }, async () => { throw new Error('no'); });
+    const next = (node) => node.parentNode.children[node.parentNode.children.indexOf(node) + 1];
+    {
+      const p = glancePage();
+      const [views, rest] = make(p, p.doc.body, true, false);
+      await fail(p);
+      const notice = p.el('move-notice');
+      assert.ok(next(views) === notice && next(notice) === rest);
+      const [head, body] = make(p, p.doc.createElement('div'), true, false);
+      const { sheet } = sheetOver(p, head, body);
+      assert.ok(next(head) === notice && next(notice) === body, 'it goes along into a sheet that opens');
+      sheet.remove();
+      p.win.ConveyModalLayer.reconcile();
+      assert.ok(next(views) === notice, 'and back');
+    }
+    {
+      // A mark further in belongs to something else.
+      const p = glancePage();
+      const [inner] = make(p, p.doc.createElement('div'), false);
+      make(p, inner, true);
+      const { sheet } = sheetOver(p, inner);
+      await fail(p);
+      assert.ok(sheet.children.at(-1) === p.el('move-notice'), 'at the end of a sheet with no head of its own');
+    }
   });
 
   // A touch: the press alone, with focus left where it was.

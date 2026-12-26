@@ -1377,7 +1377,8 @@ html[data-window-top] #app-rail::before {
   left: 50%;
   bottom: calc(var(--app-dock-safe-bottom) + var(--chrome-gap) + 8px);
   transform: translateX(-50%);
-  z-index: var(--z-notifications);
+  /* Over the others of its kind, which come after it in the page. */
+  z-index: calc(var(--z-notifications) + 1);
   box-sizing: border-box;
   width: max-content;
   max-width: min(560px, calc(100vw - 24px));

@@ -27,6 +27,9 @@ function loadMoves(context) {
   root.style ??= {};
   root.style.setProperty ??= () => {};
   root.style.removeProperty ??= () => {};
+  // Its notice looks for its place among the page's own parts, and a small page has none.
+  const { body } = context.document ?? window.document;
+  if (body) body.querySelector ??= () => null;
   window.solContinuity ??= { onReturn: () => () => {}, resting: () => false };
   window.__solEarlyRoute ??= () => ({ reads: {} });
   window.installEarly ??= () => {};
