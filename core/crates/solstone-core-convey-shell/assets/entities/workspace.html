@@ -3802,7 +3802,7 @@ body.presentation-mode .entity-desc { color: var(--ink-soft); }
       <div id="detail-observations"></div>
     </div>
 
-    <div class="entity-detach-section">
+    <div class="entity-detach-section" id="detail-detach-section">
       <button class="btn" id="detail-detach-btn"></button>
     </div>
     <div id="detach-action-error" class="error-message" style="display: none;"></div>
@@ -8324,6 +8324,7 @@ function hideAllViews() {
   document.getElementById('facet-entities-empty-view').style.display = 'none';
   document.querySelector('.entities-page')?.classList.remove('is-journal-detail');
   if (typeof stopVoiceSamplePlayback === 'function') stopVoiceSamplePlayback();
+  clearMergePreview();
 }
 
 function showListView({ skipFetch = false } = {}) {
@@ -8380,9 +8381,8 @@ function showFacetDetailView(entityId) {
   document.getElementById('detail-connections').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
   document.getElementById('detail-observations-heading').textContent = ENT_COPY.ENT_OBS_HEADING || '';
   document.getElementById('detail-observations').innerHTML = `<span class="observations-empty">${window.JournalI18n.renderHtml('journal.window.entities.visible.text.loading')}</span>`;
-  // What attaches or detaches is about the one shown before.
-  document.getElementById('detail-attach-section').style.display = 'none';
-  document.querySelector('.entity-detach-section').style.display = 'none';
+  clearFacetLink();
+  hideInlineError('detach-action-error');
   loadObservationDayGrid(currentFacet, entityId, openToken);
 
   // Fetch entity details
@@ -8403,8 +8403,19 @@ function showFacetDetailView(entityId) {
     });
 }
 
+// Its badges, and what attaches or detaches it, are about the entity that was shown.
+function clearFacetLink() {
+  document.getElementById('entity-detail-view').classList.remove('detached', 'needs-attachment');
+  document.getElementById('detail-detached-badge')?.remove();
+  document.getElementById('detail-principal-badge')?.remove();
+  document.getElementById('detail-attach-section').style.display = 'none';
+  document.getElementById('detail-detach-section').style.display = 'none';
+  document.getElementById('detail-detach-btn').onclick = null;
+}
+
 function renderFacetDetailFailed(entityId, error) {
   console.error('Error loading entity details:', error);
+  clearFacetLink();
   drawKeptWords(true);
   resetObservationGridContext();
   document.getElementById('detail-name').textContent = '';
@@ -9674,6 +9685,7 @@ function entityTrustIdentitySummary(identity) {
 }
 
 function resetJournalTrustSurface() {
+  journalMergeTarget = null;
   document.getElementById('journal-detail-trust-heading').textContent = ENT_COPY.ENT_TRUST_HEADING || '';
   document.getElementById('journal-detail-merge-label').textContent = ENT_COPY.ENT_TRUST_MERGE_LABEL || '';
   document.getElementById('journal-detail-merge-btn').textContent = ENT_COPY.ENT_TRUST_MERGE_ACTION || '';
@@ -9681,8 +9693,7 @@ function resetJournalTrustSurface() {
   document.getElementById('journal-detail-history-heading').textContent = ENT_COPY.ENT_TRUST_HISTORY_HEADING || '';
   document.getElementById('journal-detail-merge-target').value = '';
   closeJournalMergeResults();
-  document.getElementById('journal-detail-merge-preview').hidden = true;
-  document.getElementById('journal-detail-merge-preview').innerHTML = '';
+  clearMergePreview();
   document.getElementById('journal-detail-merge-panel').hidden = true;
   document.getElementById('journal-detail-merge-panel').innerHTML = '';
   document.getElementById('journal-detail-suggestions').replaceChildren();
@@ -9705,7 +9716,7 @@ function selectJournalMergeTarget(candidate) {
   const input = document.getElementById('journal-detail-merge-target');
   journalMergeTarget = { id: candidate.id, entity_id: candidate.entity_id, name: candidate.name || candidate.id };
   input.value = journalMergeTarget.name;
-  document.getElementById('journal-detail-merge-btn').disabled = false;
+  clearMergePreview();
   closeJournalMergeResults();
   input.focus();
 }
@@ -9822,7 +9833,6 @@ function handleJournalMergeKeys(event, entity) {
 }
 
 function renderJournalTrustControls(entity) {
-  journalMergeTarget = null;
   resetJournalTrustSurface();
   renderJournalEntitySuggestions(entity);
   const input = document.getElementById('journal-detail-merge-target');
@@ -9830,13 +9840,12 @@ function renderJournalTrustControls(entity) {
   input.value = '';
   input.placeholder = window.JournalI18n.render('journal.window.entities.field.placeholder.type.a.name.to.find.it');
   input.disabled = entity.blocked === true;
-  mergeButton.disabled = true;
   mergeButton.onclick = () => {
     if (journalMergeTarget) previewJournalEntityMerge(currentDetailEntity, journalMergeTarget);
   };
   input.oninput = () => {
     journalMergeTarget = null;
-    mergeButton.disabled = true;
+    clearMergePreview();
     scheduleJournalMergeSearch(entity, input.value.trim());
   };
   input.onkeydown = (event) => handleJournalMergeKeys(event, entity);
@@ -10002,6 +10011,7 @@ function mergeChoice(source, target) {
 
 async function previewJournalEntityMerge(source, target, { scrollIntoView = false } = {}) {
   const button = document.getElementById('journal-detail-merge-btn');
+  const read = clearMergePreview();
   button.disabled = true;
   hideInlineError('journal-detail-trust-error');
   try {
@@ -10010,20 +10020,20 @@ async function previewJournalEntityMerge(source, target, { scrollIntoView = fals
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(mergeChoice(source, target))
     });
-    if (currentDetailEntity?.id !== source.id) return;
+    if (read !== mergePreviewRead) return;
     renderJournalEntityMergePreview(source, target, preview);
     if (scrollIntoView) {
       const panel = document.getElementById('journal-detail-merge-preview');
       if (panel && !panel.hidden) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   } catch (err) {
-    if (currentDetailEntity?.id !== source.id) return;
+    if (read !== mergePreviewRead) return;
     showInlineError(
       'journal-detail-trust-error',
       entityErrorMessage(err, window.JournalI18n.render('journal.window.entities.merge.preview.failed'))
     );
   } finally {
-    if (currentDetailEntity?.id === source.id) button.disabled = false;
+    if (read === mergePreviewRead) button.disabled = false;
   }
 }
 
@@ -10066,7 +10076,7 @@ function renderJournalEntityMergePreview(source, target, preview) {
   swap.className = 'btn btn-secondary';
   swap.dataset.action = 'swap-merge-direction';
   swap.textContent = window.JournalI18n.render('journal.window.entities.trust.merge.swap.direction', [['source_name', sourceName]]);
-  swap.onclick = () => swapJournalEntityMergeDirection(target, source, swap);
+  swap.onclick = () => swapJournalEntityMergeDirection(target, source);
   actions.appendChild(swap);
   mergePreview = { pair: mergePair(source.id, target.id), buttons: [commit, swap] };
   holdMergeButtons();
@@ -10112,8 +10122,10 @@ function formatCompactMergePreviewCounts(preview, { includeAliasesAndEmails = fa
   return parts.join(' · ');
 }
 
-async function swapJournalEntityMergeDirection(source, target, button) {
-  button.disabled = true;
+async function swapJournalEntityMergeDirection(source, target) {
+  const read = ++mergePreviewRead;
+  mergePreview.turning = true;
+  holdMergeButtons();
   hideInlineError('journal-detail-trust-error');
   try {
     const preview = await apiJson('/app/entities/api/merge', {
@@ -10121,10 +10133,12 @@ async function swapJournalEntityMergeDirection(source, target, button) {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(mergeChoice(source, target))
     });
-    if (currentDetailEntity?.id !== source.id && currentDetailEntity?.id !== target.id) return;
+    if (read !== mergePreviewRead) return;
     renderJournalEntityMergePreview(source, target, preview);
   } catch (err) {
-    button.disabled = false;
+    if (read !== mergePreviewRead) return;
+    mergePreview.turning = false;
+    holdMergeButtons();
     showInlineError(
       'journal-detail-trust-error',
       entityErrorMessage(err, window.JournalI18n.render('journal.window.entities.merge.preview.failed'))
@@ -10153,9 +10167,23 @@ function mergeProof(source, target) {
 const mergesOut = new Set();
 const mergePair = (...ids) => ids.sort().join(':');
 let mergePreview = { pair: '', buttons: [] };
+// Goes up with each preview asked for or taken down, so a late answer can tell.
+let mergePreviewRead = 0;
 
+// Nor can the one shown be made while its other direction is being read.
 function holdMergeButtons() {
-  mergePreview.buttons.forEach((button) => { button.disabled = mergesOut.has(mergePreview.pair); });
+  mergePreview.buttons.forEach((button) => { button.disabled = Boolean(mergePreview.turning) || mergesOut.has(mergePreview.pair); });
+}
+
+// A preview is about the two it was asked for. Its merge can't be undone, so it
+// goes when either of them does, and an answer still on its way draws nothing.
+function clearMergePreview() {
+  mergePreview = { pair: '', buttons: [] };
+  const panel = document.getElementById('journal-detail-merge-preview');
+  panel.replaceChildren();
+  panel.hidden = true;
+  document.getElementById('journal-detail-merge-btn').disabled = !journalMergeTarget;
+  return ++mergePreviewRead;
 }
 
 async function commitJournalEntityMerge(source, target, button, bothHaveProfilePic = false) {
@@ -10170,7 +10198,8 @@ async function commitJournalEntityMerge(source, target, button, bothHaveProfileP
     : basePrompt;
   const actionLabel = window.JournalI18n.render('journal.window.entities.trust.merge.action.named', [['target_name', targetName]]);
   const cancelLabel = window.JournalI18n.render('journal.window.entities.trust.merge.cancel');
-  if (!(await window.SolQuestion.ask({ message: prompt, action: actionLabel, cancelLabel, signal: ctx.signal, opener: button })) || ctx.disposed || (currentDetailEntity?.id !== source.id && currentDetailEntity?.id !== target.id)) return;
+  const asked = mergePreview;
+  if (!(await window.SolQuestion.ask({ message: prompt, action: actionLabel, cancelLabel, signal: ctx.signal, opener: button })) || ctx.disposed) return;
   button.disabled = true;
   const pair = mergePair(source.id, target.id);
   const proof = mergeProof(source, target);
@@ -10183,6 +10212,8 @@ async function commitJournalEntityMerge(source, target, button, bothHaveProfileP
     subject: `merge:${pair}`,
     kind: 'merge',
     refused: ['entity_changed'],
+    // Asked last, as the owner can be asked again about an earlier one first.
+    first: (end) => { if (mergePreview !== asked) end({ state: 'dropped' }); },
     check: async () => {
       read = await proof.check();
       return read;
@@ -10205,10 +10236,7 @@ async function commitJournalEntityMerge(source, target, button, bothHaveProfileP
       }
       await refreshEntitiesAfterMutation({ behind: true });
     },
-    failed: (text) => {
-      button.disabled = false;
-      showInlineError('journal-detail-trust-error', text);
-    },
+    failed: (text) => showInlineError('journal-detail-trust-error', text),
   }).finally(() => {
     mergesOut.delete(pair);
     holdMergeButtons();
@@ -11457,6 +11485,7 @@ function detachChosenFromFacet() {
     ? entityWindowText('journal.window.entities.facet.detach.confirm', { entity_name: chosen[0].name, facet_name: facetName })
     : window.JournalI18n.render('journal.window.entities.facet.detach.confirm.many', [...entityCountArgs('total', chosen.length, String(chosen.length)), ['facet_name', facetName]]);
   pendingDetachEntity = null;
+  pendingDetachFacet = currentFacet;
   pendingDetachSet = chosen;
   detachOpener = document.activeElement;
   document.getElementById('detachConfirmMessage').textContent = message;
@@ -11911,7 +11940,7 @@ function renderDetailView(entity, observations, detailData, { again = false, ane
   }
 
   // Detach/Re-attach button or Attach section
-  const detachSection = document.querySelector('.entity-detach-section');
+  const detachSection = document.getElementById('detail-detach-section');
   const attachSection = document.getElementById('detail-attach-section');
   const detachBtn = document.getElementById('detail-detach-btn');
 
@@ -12144,11 +12173,13 @@ function saveDescription(entity, field, button, filled, start, taken = null) {
 }
 
 let pendingDetachEntity = null;
+let pendingDetachFacet = null;
 let pendingDetachSet = null;
 let detachOpener = null;
 
 function showDetachConfirmModal(entity) {
   pendingDetachEntity = entity;
+  pendingDetachFacet = currentFacet;
   detachOpener = document.activeElement;
   const title = facetTitle(currentFacet);
   const message = entityWindowText('journal.window.entities.facet.detach.confirm', { entity_name: entity.name, facet_name: title });
@@ -12171,6 +12202,8 @@ function confirmDetach() {
   const entity = pendingDetachEntity;
   const set = pendingDetachSet;
   closeDetachConfirmModal();
+  // The question named the facet the page showed then.
+  if (pendingDetachFacet !== currentFacet) return;
   if (set) {
     holdReturn(() => detachFacetSet(set));
   } else if (entity) {
@@ -15642,8 +15675,7 @@ async function loadVoiceSamples(entity, cursor = 0, append = false) {
               return;
             }
             if (activeVoicePlayback?.key === sample.key) stopVoiceSamplePlayback();
-            const mergePreview = document.getElementById('journal-detail-merge-preview');
-            if (mergePreview) { mergePreview.replaceChildren(); mergePreview.hidden = true; }
+            clearMergePreview();
             row.remove();
             partsDrawn.delete('voice');
             if (!rested) await loadVoiceSamples(entity);

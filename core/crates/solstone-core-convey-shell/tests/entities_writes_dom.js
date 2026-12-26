@@ -340,6 +340,12 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     await settle();
   }
 
+  const goTo = async (p, address) => {
+    p.window.history.pushState(p.window.history.state, '', address);
+    p.window.fire({ type: 'popstate' });
+    await settle();
+  };
+
   // ---- merging two people
 
   async function readyToMerge(p) {
@@ -501,6 +507,266 @@ module.exports = async function entitiesWritesCases(manifestDir) {
       if (!landed) assert.deepStrictEqual([p.notices[0].title, p.notices[0].message], [unconfirmed(p), 'Person p3']);
     });
   }
+
+  // ---- which two a merge preview is about
+
+  // Two people of one name, p1 and p2, seen from p3.
+  const namesakes = (j) => {
+    ['p1', 'p2'].forEach((id) => { j.entities.get(id).name = 'Alex Reed'; });
+    j.get[`${API}/journal/summary`] = () => ({ items: [...j.entities.values()], total: j.entities.size, offset: 0, entity_total: j.entities.size, folder_counts: {}, facet_counts: {} });
+  };
+  const merges = (p) => p.writes().filter((call) => call.url === `${API}/merge`);
+  const pairs = (p, commit) => merges(p).filter((call) => Boolean(call.body.commit) === commit).map(({ body }) => `${body.source_folder} into ${body.target_folder}`);
+  const choose = async (p, n) => {
+    p.type('journal-detail-merge-target', 'Alex Reed');
+    await pass(p, 400);
+    p.byId('journal-detail-merge-results').querySelectorAll('button').filter((b) => /Alex Reed/.test(b.textContent))[n - 1].click();
+  };
+  const preview = async (p) => {
+    p.byId('journal-detail-merge-btn').click();
+    await settle();
+  };
+  const swapButton = (p) => p.byId('journal-detail-merge-preview').querySelector('[data-action="swap-merge-direction"]');
+  const holdPreviews = (p) => p.holds.push((call) => call.url === `${API}/merge` && !call.body?.commit);
+  const reply = async (p, call, fails = false) => {
+    if (fails) call.answer({ error: 'no', reason_code: 'entity_busy' }, 503);
+    else call.answer(p.j.answers(call.url, { method: 'POST', body: JSON.stringify(call.body) }));
+    await settle();
+  };
+  // Both are on a tab that isn't open, so what counts is whether each is put up.
+  const refused = (p) => p.byId('journal-detail-trust-error').style.display === 'block';
+  const noPreview = (p, why) => {
+    assert.strictEqual(p.byId('journal-detail-merge-preview').hidden, true, why);
+    assert.ok(!mergeButton(p), why);
+  };
+
+  for (const [how, change] of Object.entries({
+    'choosing the other one of the same name': (p) => choose(p, 2),
+    'choosing the other one from the list, without typing,': async (p) => {
+      p.doc.dispatch(p.byId('journal-detail-merge-target'), { type: 'keydown', key: 'ArrowDown', preventDefault() {} });
+      await pass(p, 400);
+      p.byId('journal-detail-merge-results').querySelectorAll('button').filter((b) => /Alex Reed/.test(b.textContent))[1].click();
+    },
+    'typing over the name': async (p) => { p.type('journal-detail-merge-target', 'Alex'); await settle(); },
+  })) {
+    await test(`${how} takes down the merge preview of the first`, async () => {
+      const p = await open('/app/entities/#p3', namesakes);
+      await choose(p, 1);
+      await preview(p);
+      assert.ok(mergeButton(p));
+      await change(p);
+      noPreview(p, 'the first one\'s merge can\'t be pressed any more');
+      await choose(p, 2);
+      await preview(p);
+      await merge(p);
+      assert.deepStrictEqual([pairs(p, false), pairs(p, true)], [['p3 into p1', 'p3 into p2'], ['p3 into p2']]);
+      assert.deepStrictEqual(p.j.commits, ['merge p3 p2']);
+    });
+  }
+
+  for (const fails of [false, true]) {
+    await test(`a merge preview whose ${fails ? 'refusal' : 'answer'} comes after the other one of the same name was chosen draws nothing`, async () => {
+      const p = await open('/app/entities/#p3', namesakes);
+      holdPreviews(p);
+      await choose(p, 1);
+      await preview(p);
+      await choose(p, 2);
+      const [first] = merges(p);
+      await reply(p, first, fails);
+      noPreview(p);
+      assert.strictEqual(refused(p), false);
+      await preview(p);
+      const [, second] = merges(p);
+      assert.strictEqual(p.byId('journal-detail-merge-btn').disabled, true, 'the second one is being read');
+      await reply(p, second);
+      await merge(p);
+      assert.deepStrictEqual(pairs(p, true), ['p3 into p2']);
+    });
+
+    await test(`a merge preview whose ${fails ? 'refusal' : 'answer'} comes after a later one leaves that one up`, async () => {
+      const p = await open('/app/entities/#p3', namesakes);
+      holdPreviews(p);
+      await choose(p, 1);
+      await preview(p);
+      await choose(p, 2);
+      await preview(p);
+      const [first, second] = merges(p);
+      await reply(p, second);
+      await reply(p, first, fails);
+      assert.strictEqual(refused(p), false);
+      await merge(p);
+      assert.deepStrictEqual(pairs(p, true), ['p3 into p2']);
+    });
+
+    await test(`while a merge is being turned round nothing can be merged, and ${fails ? 'a refusal leaves it as it was' : 'then it goes the other way'}`, async () => {
+      const p = await open('/app/entities/#p3', namesakes);
+      await choose(p, 1);
+      await preview(p);
+      holdPreviews(p);
+      swapButton(p).click();
+      await settle();
+      assert.deepStrictEqual([mergeButton(p).disabled, swapButton(p).disabled], [true, true]);
+      await reply(p, merges(p).at(-1), fails);
+      assert.deepStrictEqual([mergeButton(p).disabled, swapButton(p).disabled], [false, false]);
+      assert.strictEqual(refused(p), fails);
+      await merge(p);
+      assert.deepStrictEqual(pairs(p, true), [fails ? 'p3 into p1' : 'p1 into p3']);
+    });
+
+    await test(`a merge being turned round whose ${fails ? 'refusal' : 'answer'} comes after the other one of the same name was chosen draws nothing`, async () => {
+      const p = await open('/app/entities/#p3', namesakes);
+      await choose(p, 1);
+      await preview(p);
+      holdPreviews(p);
+      swapButton(p).click();
+      await choose(p, 2);
+      await reply(p, merges(p).at(-1), fails);
+      noPreview(p);
+      assert.strictEqual(refused(p), false);
+      assert.strictEqual(p.byId('journal-detail-merge-btn').disabled, false);
+    });
+  }
+
+  await test('a yes to merge the first, after the other one of the same name was chosen, sends nothing', async () => {
+    const p = await open('/app/entities/#p3', namesakes);
+    await choose(p, 1);
+    await preview(p);
+    mergeButton(p).click();
+    await settle();
+    assert.ok(asking(p));
+    await choose(p, 2);
+    await answer(p);
+    assert.deepStrictEqual(pairs(p, true), []);
+    assert.deepStrictEqual(p.j.commits, []);
+    await preview(p);
+    await merge(p);
+    assert.deepStrictEqual(pairs(p, true), ['p3 into p2']);
+  });
+
+  await test('a merge that may have been made, asked about again after the other one of the same name was chosen: a yes sends nothing', async () => {
+    const p = await open('/app/entities/#p3', namesakes);
+    await choose(p, 1);
+    await preview(p);
+    p.j.next = { commit: false, reply: noAnswer };
+    await merge(p);
+    p.j.next = null;
+    p.holds.push((call) => /\/history/.test(call.url));
+    await merge(p);
+    await choose(p, 2);
+    p.holds.length = 0;
+    for (const call of p.calls.filter((one) => /\/history/.test(one.url) && !one.settled)) await reply(p, call);
+    assert.ok(asking(p), 'the change is asked about again');
+    await answer(p);
+    assert.deepStrictEqual([pairs(p, true), p.j.commits], [['p3 into p1'], []]);
+  });
+
+  await test('a merge that may have been made, asked about again on another page: a yes sends nothing', async () => {
+    for (const address of ['/app/entities/', '/app/entities/?facet=work#p2', '/app/entities/#p2']) {
+      const p = await open('/app/entities/#p3', namesakes);
+      await choose(p, 1);
+      await preview(p);
+      p.j.next = { commit: false, reply: noAnswer };
+      await merge(p);
+      p.j.next = null;
+      p.holds.push((call) => /\/history/.test(call.url));
+      await merge(p);
+      await goTo(p, address);
+      p.holds.length = 0;
+      for (const call of p.calls.filter((one) => /\/history/.test(one.url) && !one.settled)) await reply(p, call);
+      assert.ok(asking(p), address);
+      await answer(p);
+      assert.deepStrictEqual([pairs(p, true), p.j.commits], [['p3 into p1'], []], address);
+    }
+  });
+
+  await test('while a merge is being turned round, the end of another one doesn\'t let it be made', async () => {
+    const p = await open('/app/entities/#p3', namesakes);
+    await choose(p, 1);
+    await preview(p);
+    p.holds.push((call) => call.body?.commit === true);
+    await merge(p);
+    await choose(p, 2);
+    await preview(p);
+    holdPreviews(p);
+    swapButton(p).click();
+    await settle();
+    merges(p).find((call) => call.body.commit).answer({ error: 'x' }, 500);
+    await settle();
+    assert.deepStrictEqual([mergeButton(p).disabled, swapButton(p).disabled], [true, true]);
+    await reply(p, merges(p).at(-1));
+    assert.deepStrictEqual([mergeButton(p).disabled, swapButton(p).disabled], [false, false]);
+  });
+
+  await test('a voice sample removed while the owner is asked about a merge: its counts are out of date, and a yes sends nothing', async () => {
+    const p = await open('/app/entities/#p3', (j) => {
+      namesakes(j);
+      j.entities.get('p3').has_voiceprint = true;
+      j.voices = [{ key: 's1', day: '20261112', stream: 'mic', stream_layout: 'named', segment_key: '120000_300', source: 'audio', sentence_id: 7 }];
+    });
+    p.byId('journal-tab-voice').click();
+    await settle();
+    await choose(p, 1);
+    await preview(p);
+    p.holds.push((call) => /\/voice-samples\/remove/.test(call.url));
+    const row = p.byId('journal-panel-voice').querySelector('.voice-sample-row');
+    row.querySelectorAll('button').find((b) => b.textContent === copy.ENT_VOICE_REMOVE).click();
+    row.querySelector('.voice-sample-confirm-remove').click();
+    await settle();
+    mergeButton(p).click();
+    await settle();
+    await reply(p, p.calls.find((call) => /\/voice-samples\/remove/.test(call.url)));
+    noPreview(p);
+    await answer(p);
+    assert.deepStrictEqual(pairs(p, true), []);
+    assert.strictEqual(p.byId('journal-detail-merge-btn').disabled, false, 'the one chosen is still there to read again');
+  });
+
+  await test('a merge preview read again is gone until it is there', async () => {
+    const p = await open('/app/entities/#p3', namesakes);
+    await choose(p, 1);
+    await preview(p);
+    holdPreviews(p);
+    await preview(p);
+    noPreview(p);
+    await reply(p, merges(p).at(-1));
+    await merge(p);
+    assert.deepStrictEqual(pairs(p, true), ['p3 into p1']);
+  });
+
+  await test('a merge preview asked for on a page the owner left draws nothing there when they are back', async () => {
+    for (const by of ['/app/entities/#p2', '/app/entities/?facet=work#p3', '/app/entities/']) {
+      const p = await open('/app/entities/#p3', namesakes);
+      holdPreviews(p);
+      await choose(p, 1);
+      await preview(p);
+      const [first] = merges(p);
+      for (const address of [by, '/app/entities/#p3']) {
+        p.window.history.pushState(p.window.history.state, '', address);
+        p.window.fire({ type: 'popstate' });
+        await settle();
+        if (address.endsWith('#p2')) assert.strictEqual(p.byId('journal-detail-merge-btn').disabled, true, 'nobody is chosen there');
+      }
+      await reply(p, first);
+      noPreview(p, by);
+      assert.strictEqual(p.byId('journal-detail-merge-btn').disabled, true, 'nobody is chosen');
+    }
+  });
+
+  await test('a suggested merge replaces the one chosen by name', async () => {
+    const p = await open('/app/entities/#p3', (j) => {
+      namesakes(j);
+      j.get[`${ONE}/p3`] = () => ({ entity: j.entities.get('p3'), open_merge_suggestions: [{ other_id: 'p2', other_dir: 'p2', other_name: 'Alex Reed', bases: [], facets: [] }] });
+    });
+    await choose(p, 1);
+    await preview(p);
+    holdPreviews(p);
+    p.byId('journal-detail-suggestions').querySelector('button').click();
+    await settle();
+    noPreview(p, 'the one chosen by name is gone while the suggested one is read');
+    await reply(p, merges(p).at(-1));
+    await merge(p);
+    assert.deepStrictEqual(pairs(p, true), ['p3 into p2']);
+  });
 
   // ---- the photo of a person
 
@@ -906,11 +1172,6 @@ module.exports = async function entitiesWritesCases(manifestDir) {
   const VIEWS = ['journal-entity-detail-view', 'entity-detail-view', 'journal-entities-view'];
   const controls = (p) => VIEWS.filter((id) => p.visible(id)).flatMap((id) => p.byId(id).querySelectorAll('button, input, select, textarea, fieldset'))
     .map((node) => [node.id || node.className, node.disabled === true, node.tagName === 'BUTTON' ? node.textContent.trim() : ''].join(' '));
-  const goTo = async (p, address) => {
-    p.window.history.pushState(p.window.history.state, '', address);
-    p.window.fire({ type: 'popstate' });
-    await settle();
-  };
   // Answers a request that was held back, as the journal does.
   const answered = async (p, call, no) => {
     if (no) call.answer({ error: 'no', reason_code: no[1] }, no[0]);
@@ -1607,6 +1868,125 @@ module.exports = async function entitiesWritesCases(manifestDir) {
     q.byId('attach-description').value = 'half a reason';
     readOnce(await locked(q), readOf('/app/entities/?facet=home#p1'));
     assert.strictEqual(q.byId('attach-description').value, 'half a reason');
+  });
+
+  // ---- detaching, from one entity to the next
+
+  // p1 is in work, and p2 isn't.
+  const onlyFirstInWork = (j) => { j.entities.get('p2').facets = [j.facetOf('home')]; };
+  const detachAsked = (p) => p.byId('detachConfirmModal').style.display === 'flex';
+  const linkWrites = (p) => p.writes().map((call) => `${call.method} ${new URL(call.url, ORIGIN).pathname}`);
+
+  for (const detached of [false, true]) {
+    await test(`an entity that isn't in the facet, opened after one that ${detached ? 'was detached' : 'is'}: the first one's button is gone, while it loads and after`, async () => {
+      for (const fails of [false, true]) {
+        const p = await open('/app/entities/?facet=work#p1', (j) => {
+          onlyFirstInWork(j);
+          facetNamed({ j }, 'p1', 'work').detached = detached;
+        });
+        assert.strictEqual(p.visible('detail-detach-btn'), true);
+        p.holds.push((call) => call.url === `${API}/work/entity/p2`);
+        await goTo(p, '/app/entities/?facet=work#p2');
+        const gone = async (when) => {
+          assert.strictEqual(p.visible('detail-detach-btn'), false, when);
+          p.byId('detail-detach-btn').click();
+          await settle();
+          assert.strictEqual(detachAsked(p), false, when);
+          assert.deepStrictEqual(linkWrites(p), [], when);
+        };
+        await gone('while it loads');
+        await answered(p, p.calls.find((call) => call.url === `${API}/work/entity/p2`), fails && [500, 'entity_operation_failed']);
+        await gone(fails ? 'when it could not be read' : 'when it is there');
+        assert.strictEqual(p.visible('attach-entity-btn'), !fails);
+      }
+    });
+  }
+
+  await test('an entity opened after another in a facet has none of its badges or its refusal, while it loads and when it can\'t be read', async () => {
+    for (const [mark, prepare, badge] of [
+      ['you', (one) => { one.is_principal = true; }, 'detail-principal-badge'],
+      ['detached', (one) => { one.facets[0].detached = true; }, 'detail-detached-badge'],
+    ]) {
+      const p = await open('/app/entities/?facet=work#p1', (j) => prepare(j.entities.get('p1')));
+      assert.strictEqual(p.visible(badge), true, mark);
+      p.j.next = { commit: false, reply: refusal(400, 'invalid_entity_type') };
+      p.byId('detail-detach-btn').click();
+      if (detachAsked(p)) p.byId('confirmDetachBtn').click();
+      await settle();
+      if (mark === 'detached') assert.strictEqual(p.visible('detach-action-error'), true);
+      p.j.next = null;
+      p.holds.push((call) => call.url === `${API}/work/entity/p2`);
+      await goTo(p, '/app/entities/?facet=work#p2');
+      const clean = () => [p.byId(badge) === null, p.visible('detach-action-error'), p.byId('entity-detail-view').classList.contains('detached')];
+      assert.deepStrictEqual(clean(), [true, false, false], `${mark}, while it loads`);
+      await answered(p, p.calls.find((call) => call.url === `${API}/work/entity/p2`), [500, 'entity_operation_failed']);
+      assert.deepStrictEqual(clean(), [true, false, false], `${mark}, when it could not be read`);
+    }
+  });
+
+  await test('a refusal to detach one entity, answered after another was opened, isn\'t shown on that one', async () => {
+    const p = await open('/app/entities/?facet=work#p1');
+    p.holds.push((call) => call.method === 'DELETE');
+    p.byId('detail-detach-btn').click();
+    p.byId('confirmDetachBtn').click();
+    await settle();
+    await goTo(p, '/app/entities/?facet=work#p2');
+    p.calls.find((call) => call.method === 'DELETE').answer({ error: 'no', reason_code: 'entity_operation_failed' }, 500);
+    await settle();
+    assert.strictEqual(p.byId('detach-action-error').style.display, 'none');
+    assert.strictEqual(p.byId('detail-name').textContent, 'Person p2');
+  });
+
+  await test('hiding and deleting an entity are still offered on its own page after it was opened in a facet', async () => {
+    for (const [principal, facet] of [[false, 'work'], [false, 'home'], [true, 'work'], [true, 'home']]) {
+      const p = await open('/app/entities/#p1', (j) => { j.entities.get('p1').is_principal = principal; });
+      const offered = () => {
+        p.byId('journal-tab-manage').click();
+        return p.visible('journal-lifecycle-section');
+      };
+      assert.strictEqual(offered(), !principal);
+      await goTo(p, `/app/entities/?facet=${facet}#p1`);
+      await goTo(p, '/app/entities/#p1');
+      assert.strictEqual(offered(), !principal, `${facet} ${principal}`);
+      await goTo(p, '/app/entities/#p2');
+      assert.strictEqual(offered(), true);
+    }
+  });
+
+  await test('an entity read again in a facet: detaching goes when the page is refused it, and stays when the read fails', async () => {
+    for (const [status, stays] of [[403, false], [500, true]]) {
+      const p = await open('/app/entities/?facet=work#p1');
+      p.j.get[`${API}/work/entity/p1`] = refusal(status, 'x');
+      await locked(p);
+      assert.strictEqual(p.visible('detail-detach-btn'), stays, String(status));
+      p.byId('detail-detach-btn').click();
+      assert.strictEqual(detachAsked(p), stays, String(status));
+    }
+  });
+
+  await test('a second question to detach, still up when the first answer moves the page out of the facet: a yes sends nothing', async () => {
+    const p = await open('/app/entities/?facet=work#p1');
+    const box = p.byId('detail-description-container');
+    box.querySelector('.entity-desc-display').click();
+    box.querySelector('textarea').value = 'half a line';
+    p.holds.push((call) => call.method === 'DELETE');
+    p.byId('detail-detach-btn').click();
+    p.byId('confirmDetachBtn').click();
+    await settle();
+    p.byId('detail-detach-btn').click();
+    await answered(p, p.calls.find((call) => call.method === 'DELETE'));
+    assert.deepStrictEqual([p.location.search, detachAsked(p)], ['', true]);
+    p.byId('confirmDetachBtn').click();
+    await settle();
+    assert.deepStrictEqual(linkWrites(p), [`DELETE ${API}/work/entity/p1`]);
+  });
+
+  await test('an entity that is in the facet, opened after one that isn\'t: there is nothing to attach while it loads', async () => {
+    const p = await open('/app/entities/?facet=work#p2', onlyFirstInWork);
+    assert.strictEqual(p.visible('attach-entity-btn'), true);
+    p.holds.push((call) => call.url === `${API}/work/entity/p1`);
+    await goTo(p, '/app/entities/?facet=work#p1');
+    assert.strictEqual(p.visible('attach-entity-btn'), false);
   });
 
   // Both pages of an entity, with something half written on each.

@@ -1353,8 +1353,10 @@ async function main() {
     followChange: followChangeAlone,
     showInlineError: (_id, message) => { shownError = message; },
   };
-  runWithJournalCatalog(chosenSource(workspace) + workspace.slice(errorStart, errorEnd) + workspace.slice(choiceStart, choiceEnd) + workspace.slice(mergeStart, mergeEnd), mergeContext);
+  runWithJournalCatalog(chosenSource(workspace) + workspace.slice(errorStart, errorEnd) + workspace.slice(choiceStart, choiceEnd) + workspace.slice(mergeStart, mergeEnd)
+    + '\nwindow.showMergePreview = (pair, buttons) => { mergePreview = { pair, buttons }; };', mergeContext);
   const mergeButton = {disabled: false};
+  mergeContext.window.showMergePreview('source:target', [mergeButton]);
   await mergeContext.commitJournalEntityMerge({id: 'source', name: 'source'}, {id: 'target', name: 'target'}, mergeButton);
   check(!mergeButton.disabled, 'a failed entity merge leaves its confirm button retryable');
   check(shownError === mergeContext.ENT_COPY.ENT_TRUST_ACTION_FAILED, 'a failed merge shows the fallback rather than diagnostics or operator advice');
@@ -1491,6 +1493,7 @@ async function main() {
     askAfterRest() {},
     restoredFocusTarget: () => null,
     closeEntityDeleteDialog: () => {},
+    clearMergePreview() {},
   };
   const scopeSource = `${workspace.slice(errorStart, errorEnd)}
 ${workspace.slice(start, scopeEnd)}\nfunction loadEntities() { window.__scopeLoads = (window.__scopeLoads || 0) + 1; showListView(); }`;

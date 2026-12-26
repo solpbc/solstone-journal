@@ -15,13 +15,14 @@ module.exports = async function(manifestDir) {
   const copy = readCopyTable(path.join(manifestDir,'../solstone-core-entities/src/data/entities_copy.json'));
   const section = new Node(null,'section');
   const previewPanel = new Node(null,'div');
+  const chooseMerge = new Node(null,'button');
   section.querySelectorAll = (selector) => section.all((n) => n.classList.contains(selector.slice(1)));
-  const doc = { createElement: tag => new Node(doc,tag), getElementById: id => id === 'journal-detail-voice-samples' ? section : id === 'journal-detail-merge-preview' ? previewPanel : null };
+  const doc = { createElement: tag => new Node(doc,tag), getElementById: id => id === 'journal-detail-voice-samples' ? section : id === 'journal-detail-merge-preview' ? previewPanel : id === 'journal-detail-merge-btn' ? chooseMerge : null };
   let fail = true;
   let samples = [{key:'selected', day:'20261112', stream:'mic', stream_layout:'named', segment_key:'120000_300', source:'audio', sentence_id:7}];
   const calls = [];
   const entity = {id:'person',type:'Person'};
-  const context = {URLSearchParams, document:doc, ENT_COPY:copy, currentDetailEntity:entity, ctx:{disposed:false},
+  const context = {URLSearchParams, document:doc, ENT_COPY:copy, currentDetailEntity:entity, journalMergeTarget:{id:'target'}, ctx:{disposed:false},
     groupedCount: value => String(value),
     entitiesEntryId: () => null, entityVoiceRows: new Map(),
     entityErrorMessage:(_e,fallback) => fallback,
