@@ -1954,7 +1954,7 @@ journal.window.entities.tooltip.last.mentioned.short.day = 마지막 언급: { $
 
 journal.window.entities.tooltip.mention.days =
     { $mentions_quantity ->
-       *[other] 지난 30일 중 { $mentions }일에 감지됨
+       *[other] 지난 30일 중 감지된 날 { $mentions }일
     }
 
 journal.window.entities.tooltip.this.entity.is.hidden = 이 개체는 숨겨져 있습니다
@@ -2171,11 +2171,11 @@ journal.window.entities.voice.play = 샘플 재생
 
 journal.window.entities.voice.playing = 샘플 재생 중…
 
-journal.window.entities.voice.recording.removed = 내 저널에서 녹음이 제거됨
+journal.window.entities.voice.recording.removed = 내 저널에서 녹음 파일이 제거됨
 
-journal.window.entities.voice.remove.body = { $name } 님의 저장된 목소리에서 이 샘플을 영구히 제거합니다. 지난 화자 이름표는 그대로 유지되며, 앞으로의 녹음에서는 { $name } 님을 찾는 데 이 샘플을 사용하지 않습니다.
+journal.window.entities.voice.remove.body = { $name } 님의 저장된 목소리에서 이 샘플을 영구히 제거합니다. 지난 화자 이름표는 그대로 유지되며, 앞으로의 녹음 파일에서는 { $name } 님을 찾는 데 이 샘플을 사용하지 않습니다.
 
-journal.window.entities.voice.remove.body.unnamed = 이 사람의 저장된 목소리에서 이 샘플을 영구히 제거합니다. 지난 화자 이름표는 그대로 유지되며, 앞으로의 녹음에서는 이 사람을 찾는 데 이 샘플을 사용하지 않습니다.
+journal.window.entities.voice.remove.body.unnamed = 이 사람의 저장된 목소리에서 이 샘플을 영구히 제거합니다. 지난 화자 이름표는 그대로 유지되며, 앞으로의 녹음 파일에서는 이 사람을 찾는 데 이 샘플을 사용하지 않습니다.
 
 journal.window.entities.voice.remove.last.body = { $name } 님의 마지막 목소리 샘플을 영구히 제거합니다. 목소리에 다시 이름을 지정할 때까지 { $name } 님의 목소리를 자동으로 찾지 않습니다. 지난 화자 이름표는 그대로 유지됩니다.
 
@@ -2357,7 +2357,7 @@ journal.window.network.device.fact.paired = 페어링한 날짜
 
 journal.window.network.device.fact.type = 유형
 
-journal.window.network.device.forget.confirm = { $device_name } 기기를 잊으시겠습니까? 무엇이든 추가하려면 다시 페어링해야 합니다.
+journal.window.network.device.forget.confirm = { $device_name } 기기를 잊으시겠습니까? 항목을 추가하려면 다시 페어링해야 합니다.
 
 journal.window.network.device.forgetting = 기기를 잊는 중…
 
@@ -2425,11 +2425,11 @@ journal.window.network.error.internal.error.couldn.t.read.journal.config = 저�
 
 journal.window.network.error.internal.error.couldn.t.unpair.this.device = 이 기기의 페어링을 해제하지 못했습니다
 
-journal.window.network.error.invalid.operation.for.state.device.label.matches.more.than = 기기 이름표가 페어링된 기기 여러 대와 일치합니다
+journal.window.network.error.invalid.operation.for.state.device.label.matches.more.than = 기기 레이블이 페어링된 기기 여러 대와 일치합니다
 
 journal.window.network.error.linked.device.access.required = 페어링된 기기로 접근해야 합니다
 
-journal.window.network.error.linked.device.revoked.or.unlisted = 페어링된 기기가 해지되었거나 목록에 없습니다
+journal.window.network.error.linked.device.revoked.or.unlisted = 페어링된 기기의 접근이 철회되었거나 목록에 없습니다
 
 journal.window.network.error.local.network.closed.your.journal.is.closed.to = 내 저널이 네트워크의 기기에 닫혀 있습니다. 다른 기기를 직접 페어링하려면 저널을 열고, 릴레이를 통해 페어링하려면 비공개 네트워크를 켜세요.
 
@@ -2599,7 +2599,7 @@ journal.window.network.mode.hosted.name = 비공개 네트워크
 
 journal.window.network.mode.hosted.setup.cta = 릴레이 설정 →
 
-journal.window.network.mode.hosted.setup.note = 릴레이는 읽을 수 없는 암호화된 트래픽을 전달하기만 합니다.
+journal.window.network.mode.hosted.setup.note = 릴레이는 암호화된 트래픽만 전달하며, 그 내용은 읽을 수 없습니다.
 
 journal.window.network.notice.pair.body = 직접 페어링하지 않았다면 네트워크 화면에서 페어링을 해제하세요.
 
@@ -2681,7 +2681,7 @@ journal.window.network.pairing.refusal.nonce.encoding = nonce 인코딩이 올�
 
 journal.window.network.pairing.refusal.randomness.unavailable = 시스템 난수를 사용할 수 없습니다
 
-journal.window.network.pairing.refusal.relay.off.machine = 릴레이 페어링은 다른 컴퓨터에서 요청해야 합니다
+journal.window.network.pairing.refusal.relay.off.machine = 릴레이 페어링은 이 컴퓨터 밖에서 요청해야 합니다
 
 journal.window.network.pairing.refusal.role.invalid = role 값이 올바르지 않습니다
 
@@ -2757,7 +2757,7 @@ journal.window.network.reach.host.address.clear.label = 지우기
 
 journal.window.network.reach.host.address.disclosure = 다른 주소 사용
 
-journal.window.network.reach.host.address.note = 내 네트워크의 주소, VPN 주소, 또는 라우터에서 포트를 전달하는 등 직접 설정한 공개 주소를 사용할 수 있습니다.
+journal.window.network.reach.host.address.note = 내 네트워크의 주소, VPN 주소, 또는 라우터에서 포트 포워딩을 설정하는 등 직접 설정한 공개 주소를 사용할 수 있습니다.
 
 journal.window.network.reach.selector.hint = 직접 선택하며 언제든 바꿀 수 있습니다. 어느 쪽이든 동기화되는 내용은 종단 간 암호화되며 내 기기만 읽을 수 있습니다.
 
@@ -2863,7 +2863,7 @@ journal.window.network.visible.text.journal = 저널
 
 journal.window.network.visible.text.last.added = 마지막으로 추가한 날짜
 
-journal.window.network.visible.text.last.check.in = 마지막 연결 확인
+journal.window.network.visible.text.last.check.in = 마지막 연락
 
 journal.window.network.visible.text.last.journal.segment = 마지막 저널 구간
 
@@ -2883,7 +2883,7 @@ journal.window.network.visible.text.your = 내
 
 journal.window.network.window.closed.button = 페어링 시간이 끝났습니다. 새로 열기
 
-journal.window.network.window.explanation.a.device.can.add.material.without = 기기는 다시 연결을 확인하지 않고도 자료를 추가할 수 있으므로, 이 둘은 서로 다를 수 있습니다.
+journal.window.network.window.explanation.a.device.can.add.material.without = 기기는 다시 연락하지 않고도 자료를 추가할 수 있으므로, 이 둘은 서로 다를 수 있습니다.
 
 journal.window.network.window.explanation.couldn.t.confirm.the.save.check = 저장되었는지 확인하지 못했습니다. 다시 시도하기 전에 현재 이름을 확인하세요.
 
@@ -2927,7 +2927,7 @@ journal.window.network.window.state.text.setting.up.your.private.network = 비�
 
 journal.window.network.window.state.text.this.device = 이 기기
 
-journal.window.stored.attachment.entry.numbered.audio = { $title } (녹음 { $index })
+journal.window.stored.attachment.entry.numbered.audio = { $title } (녹음 파일 { $index })
 
 journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index })
 
@@ -2961,7 +2961,7 @@ journal.window.stored.body.summary.deferred =
 
 journal.window.stored.body.summary.earlier.waiting =
     { $quantity ->
-       *[other] 이전 Strava 운동 { $count }개를 아직 업데이트하지 못했습니다. 업데이트될 때까지 이 가져오기에서 추가한 운동과 나란히 두 번 표시될 수 있습니다.
+       *[other] 이전 Strava 운동 { $count }회를 아직 업데이트하지 못했습니다. 업데이트될 때까지 이 가져오기에서 추가한 운동과 나란히 두 번 표시될 수 있습니다.
     }
 
 journal.window.stored.body.summary.entries.stayed.deleted =
@@ -3004,7 +3004,7 @@ journal.window.stored.body.summary.hole.unreadable = - { $endpoint }, { $place }
 
 journal.window.stored.body.summary.joined.hidden =
     { $quantity ->
-       *[other] 기록 { $count }개가 직접 숨긴 운동에 합쳐져 함께 숨겨졌습니다.
+       *[other] 항목 { $count }개가 직접 숨긴 운동에 합쳐져 함께 숨겨졌습니다.
     }
 
 journal.window.stored.body.summary.kept.facet =
@@ -3016,27 +3016,27 @@ journal.window.stored.body.summary.kept.unfiled = 이전 항목 일부는 패싯
 
 journal.window.stored.body.summary.listed.moved =
     { $quantity ->
-       *[other] 활동 화면에 이미 있던 기록 { $count }개를 { $facets }에서 이 가져오기의 패싯으로 옮겼습니다.
+       *[other] 활동 화면에 이미 있던 항목 { $count }개를 { $facets }에서 이 가져오기의 패싯으로 옮겼습니다.
     }
 
 journal.window.stored.body.summary.listed.over.none.none.shown =
     { $quantity ->
-       *[other] 이미 표시된 기록은 옮기지 않았습니다. 기록 { $count }개가 옮겨질 상황이었지만 미리 안내한 적이 없기 때문입니다.
+       *[other] 이미 표시된 항목은 옮기지 않았습니다. 항목 { $count }개가 옮겨질 상황이었지만 미리 안내한 적이 없기 때문입니다.
     }
 
 journal.window.stored.body.summary.listed.over.none.shown =
     { $quantity ->
-       *[other] 이미 표시된 기록은 옮기지 않았습니다. 기록 { $count }개가 옮겨질 상황이었지만 미리 안내한 수는 { $shown }개였기 때문입니다.
+       *[other] 이미 표시된 항목은 옮기지 않았습니다. 항목 { $count }개가 옮겨질 상황이었지만 미리 안내한 수는 { $shown }개였기 때문입니다.
     }
 
 journal.window.stored.body.summary.listed.over.some.none.shown =
     { $quantity ->
-       *[other] 이미 표시된 나머지 기록은 그대로 두었습니다. 모두 { $count }개가 옮겨질 상황이었지만 미리 안내한 적이 없기 때문입니다.
+       *[other] 이미 표시된 나머지 항목은 그대로 두었습니다. 모두 { $count }개가 옮겨질 상황이었지만 미리 안내한 적이 없기 때문입니다.
     }
 
 journal.window.stored.body.summary.listed.over.some.shown =
     { $quantity ->
-       *[other] 이미 표시된 나머지 기록은 그대로 두었습니다. 모두 { $count }개가 옮겨질 상황이었지만 미리 안내한 수는 { $shown }개였기 때문입니다.
+       *[other] 이미 표시된 나머지 항목은 그대로 두었습니다. 모두 { $count }개가 옮겨질 상황이었지만 미리 안내한 수는 { $shown }개였기 때문입니다.
     }
 
 journal.window.stored.body.summary.metric.daily.activity = 일일 활동
@@ -3113,13 +3113,13 @@ journal.window.stored.body.summary.oura.refused.part.way = - { $endpoint }: 도�
 
 journal.window.stored.body.summary.oura.through.day = Oura 날짜 { $day }
 
-journal.window.stored.body.summary.overlapping.nights = 이 가져오기에 있는 Oura의 밤 수면 { $count }개가 다른 밤 수면과 겹칩니다. 각각 Oura에서 받은 그대로 보관하므로, Oura에서 변경된 밤을 새 항목으로 등록했다면 둘 다 표시됩니다.
+journal.window.stored.body.summary.overlapping.nights = 이 가져오기에 있는 Oura의 밤 수면 { $count }일이 다른 밤 수면과 겹칩니다. 각각 Oura에서 받은 그대로 보관하므로, Oura에서 변경된 밤을 새 항목으로 등록했다면 둘 다 표시됩니다.
 
 journal.window.stored.body.summary.placed.zone = 날짜와 시각은 { $zone } 시간대를 기준으로 배치했습니다.
 
 journal.window.stored.body.summary.refiled =
     { $quantity ->
-       *[other] 내 저널의 부분 { $count }개에 이미 기록이 있었으며, 그 기록은 이제 원래 패싯 대신 이 패싯에 정리되어 있습니다.
+       *[other] 내 저널의 부분 { $count }개에 이미 항목이 있었으며, 그 항목은 이제 원래 패싯 대신 이 패싯에 정리되어 있습니다.
     }
 
 journal.window.stored.body.summary.replaced = 이 가져오기는 끝나기 전에 이후의 가져오기로 대체되었습니다.
@@ -3154,7 +3154,7 @@ journal.window.stored.body.summary.section.read = ## 읽음
 
 journal.window.stored.body.summary.split.rows =
     { $quantity ->
-       *[other] 새 항목 { $count }개를 같은 시간대의 이전 항목과 따로 저장해, 각각 자기 패싯을 유지합니다.
+       *[other] 새 항목 { $count }개를 같은 시간대의 이전 항목과 따로 저장해, 각각 원래 패싯을 유지합니다.
     }
 
 journal.window.stored.body.summary.stage.end.before.start = 시작하기 전에 끝남
@@ -3169,29 +3169,29 @@ journal.window.stored.body.summary.stage.type = 저널이 읽을 수 있는 종�
 
 journal.window.stored.body.summary.strava.added.and.updated =
     { $quantity ->
-       *[other] { $added }, 마지막 가져오기 이후 변경된 운동 { $updated }개를 최신 상태로 업데이트했습니다.
+       *[other] { $added }, 마지막 가져오기 이후 변경된 운동 { $updated }회를 최신 상태로 업데이트했습니다.
     }
 
 journal.window.stored.body.summary.strava.added.count =
     { $quantity ->
-       *[other] 운동 { $count }개 추가
+       *[other] 운동 { $count }회 추가
     }
 
 journal.window.stored.body.summary.strava.added.none = 새 운동이 없습니다.
 
 journal.window.stored.body.summary.strava.added.only =
     { $quantity ->
-       *[other] 운동 { $count }개를 추가했습니다.
+       *[other] 운동 { $count }회를 추가했습니다.
     }
 
 journal.window.stored.body.summary.strava.conversion.moves.open =
     { $quantity ->
-       *[other] 기록 { $count }개를 아직 다 옮기지 못했습니다. 내 저널이 다음에 시작할 때 다시 시도하며, 그 뒤에 편집할 수 있습니다.
+       *[other] 항목 { $count }개를 아직 다 옮기지 못했습니다. 내 저널이 다음에 시작할 때 다시 시도하며, 그 뒤에 편집할 수 있습니다.
     }
 
 journal.window.stored.body.summary.strava.conversion.no.workout =
     { $quantity ->
-       *[other] 이전 기록 { $count }개는 어느 운동의 기록인지 내 저널이 확인하지 못해 그대로 두었습니다.
+       *[other] 이전 항목 { $count }개는 어느 운동에 속하는지 내 저널이 확인하지 못해 그대로 두었습니다.
     }
 
 journal.window.stored.body.summary.strava.conversion.waiting = 이전 운동 일부를 아직 업데이트하지 못했습니다. 내 저널이 다음에 시작할 때 다시 시도합니다.
@@ -3206,54 +3206,54 @@ journal.window.stored.body.summary.strava.facet.unset = 새 운동에 패싯이 
 
 journal.window.stored.body.summary.strava.filed =
     { $quantity ->
-       *[other] 이제 운동 { $count }개가 { $facet } 패싯에 정리되어 있습니다.
+       *[other] 이제 운동 { $count }회가 { $facet } 패싯에 정리되어 있습니다.
     }
 
-journal.window.stored.body.summary.strava.filed.one.moved = 이제 운동 1개가 { $facet } 패싯에 정리되어 있습니다. 다른 패싯에서 옮겨 왔습니다.
+journal.window.stored.body.summary.strava.filed.one.moved = 이제 운동 1회가 { $facet } 패싯에 정리되어 있습니다. 다른 패싯에서 옮겨 왔습니다.
 
 journal.window.stored.body.summary.strava.filed.some.moved =
     { $quantity ->
-       *[other] 이제 운동 { $count }개가 { $facet } 패싯에 정리되어 있습니다. 그중 { $moved }개는 다른 패싯에서 옮겨 왔습니다.
+       *[other] 이제 운동 { $count }회가 { $facet } 패싯에 정리되어 있습니다. 그중 { $moved }회는 다른 패싯에서 옮겨 왔습니다.
     }
 
 journal.window.stored.body.summary.strava.kept.filed =
     { $quantity ->
-       *[other] 운동 { $count }개는 이미 정리되어 있던 { $facet }에 그대로 남았습니다.
+       *[other] 운동 { $count }회는 이미 정리되어 있던 { $facet }에 그대로 남았습니다.
     }
 
 journal.window.stored.body.summary.strava.kept.sensed =
     { $quantity ->
-       *[other] 운동 { $count }개는 이미 활동 화면에 표시되어 있어 그대로 두었습니다.
+       *[other] 운동 { $count }회는 이미 활동 화면에 표시되어 있어 그대로 두었습니다.
     }
 
 journal.window.stored.body.summary.strava.kept.unfiled =
     { $quantity ->
-       *[other] 운동 { $count }개는 패싯이 없는 상태로 남았습니다.
+       *[other] 운동 { $count }회는 패싯이 없는 상태로 남았습니다.
     }
 
 journal.window.stored.body.summary.strava.kept.unreadable =
     { $quantity ->
-       *[other] 운동 { $count }개는 해당 날짜의 활동 화면에 무엇이 있는지 내 저널이 읽지 못해 그대로 두었습니다. 다시 가져오면 한 번 더 시도합니다.
+       *[other] 운동 { $count }회는 해당 날짜의 활동 화면에 무엇이 있는지 내 저널이 읽지 못해 그대로 두었습니다. 다시 가져오면 한 번 더 시도합니다.
     }
 
 journal.window.stored.body.summary.strava.listed.moved =
     { $quantity ->
-       *[other] 운동 { $count }개를 { $facets }에서 이 가져오기의 패싯으로 옮겼습니다.
+       *[other] 운동 { $count }회를 { $facets }에서 이 가져오기의 패싯으로 옮겼습니다.
     }
 
 journal.window.stored.body.summary.strava.listed.over.none.shown =
     { $quantity ->
-       *[other] 이미 정리된 운동은 옮기지 않았습니다. 운동 { $count }개가 옮겨질 상황이었지만 미리 안내한 적이 없기 때문입니다.
+       *[other] 이미 정리된 운동은 옮기지 않았습니다. 운동 { $count }회가 옮겨질 상황이었지만 미리 안내한 적이 없기 때문입니다.
     }
 
 journal.window.stored.body.summary.strava.listed.over.shown =
     { $quantity ->
-       *[other] 이미 정리된 운동은 옮기지 않았습니다. 운동 { $count }개가 옮겨질 상황이었지만 미리 안내한 수는 { $shown }개였기 때문입니다.
+       *[other] 이미 정리된 운동은 옮기지 않았습니다. 운동 { $count }회가 옮겨질 상황이었지만 미리 안내한 수는 { $shown }회였기 때문입니다.
     }
 
 journal.window.stored.body.summary.strava.names.cached =
     { $quantity ->
-       *[other] 운동 { $count }개에 적힌 글은 이전 가져오기에서 읽었습니다.
+       *[other] 운동 { $count }회에 적힌 글은 이전 가져오기에서 읽었습니다.
     }
 
 journal.window.stored.body.summary.strava.names.created =
@@ -3263,12 +3263,12 @@ journal.window.stored.body.summary.strava.names.created =
 
 journal.window.stored.body.summary.strava.names.elsewhere =
     { $quantity ->
-       *[other] 지금 다른 가져오기가 운동에 적힌 글을 읽고 있어서, 운동 { $count }개에 적힌 글은 읽지 않았습니다. 다시 가져올 때 읽습니다.
+       *[other] 지금 다른 가져오기가 운동에 적힌 글을 읽고 있어서, 운동 { $count }회에 적힌 글은 읽지 않았습니다. 다시 가져올 때 읽습니다.
     }
 
 journal.window.stored.body.summary.strava.names.failed =
     { $quantity ->
-       *[other] 운동 { $count }개를 읽지 못했으며, 다시 가져오면 한 번 더 시도합니다.
+       *[other] 운동 { $count }회를 읽지 못했으며, 다시 가져오면 한 번 더 시도합니다.
     }
 
 journal.window.stored.body.summary.strava.names.none.created = 이번에는 추가한 사람이나 사물이 없습니다.
@@ -3277,56 +3277,56 @@ journal.window.stored.body.summary.strava.names.promotion.unavailable = 내 저�
 
 journal.window.stored.body.summary.strava.names.read =
     { $quantity ->
-       *[other] 운동 { $count }개에 적힌 글을 읽어 거기에 나오는 사람과 장비를 찾았습니다.
+       *[other] 운동 { $count }회에 적힌 글을 읽어 거기에 나오는 사람과 장비를 찾았습니다.
     }
 
 journal.window.stored.body.summary.strava.names.set.aside =
     { $quantity ->
-       *[other] 운동 { $count }개에 적힌 글은 일시 중지되었거나 없어진 패싯에 정리되어 있어 읽지 않았습니다. 그 패싯이 다시 켜지거나 가져오기에서 다른 패싯에 정리하면 읽습니다.
+       *[other] 운동 { $count }회에 적힌 글은 일시 중지되었거나 없어진 패싯에 정리되어 있어 읽지 않았습니다. 그 패싯이 다시 켜지거나 가져오기에서 다른 패싯에 정리하면 읽습니다.
     }
 
 journal.window.stored.body.summary.strava.names.store.unavailable = 내 저널이 운동에서 적어 둔 내용을 열거나 저장하지 못해, 이번에는 일부 사람이나 장비를 읽거나 추가하지 못했습니다. 다시 가져오면 한 번 더 시도합니다.
 
 journal.window.stored.body.summary.strava.names.waiting.lane =
     { $quantity ->
-       *[other] 이번에는 운동 { $count }개에 적힌 글을 읽지 않았습니다. 그 글을 읽어도 되는 생각 기능이 설정되어 있지 않아서, 설정한 뒤 다시 가져올 때 읽습니다.
+       *[other] 이번에는 운동 { $count }회에 적힌 글을 읽지 않았습니다. 그 글을 읽어도 되는 생각 기능이 설정되어 있지 않아서, 설정한 뒤 다시 가져올 때 읽습니다.
     }
 
 journal.window.stored.body.summary.strava.names.waiting.no.condition =
     { $quantity ->
-       *[other] 이번에는 운동 { $count }개에 적힌 글을 읽지 않았습니다. 내 저널은 처리 시간대를 기다리는데 설정된 시간대가 없어서, 설정한 뒤 다시 가져올 때 읽습니다.
+       *[other] 이번에는 운동 { $count }회에 적힌 글을 읽지 않았습니다. 내 저널은 처리 시간대를 기다리는데 설정된 시간대가 없어서, 설정한 뒤 다시 가져올 때 읽습니다.
     }
 
 journal.window.stored.body.summary.strava.names.waiting.settings =
     { $quantity ->
-       *[other] 이번에는 운동 { $count }개에 적힌 글을 읽지 않았습니다. 내 저널의 설정을 읽지 못해서, 다시 가져올 때 읽습니다.
+       *[other] 이번에는 운동 { $count }회에 적힌 글을 읽지 않았습니다. 내 저널의 설정을 읽지 못해서, 다시 가져올 때 읽습니다.
     }
 
 journal.window.stored.body.summary.strava.names.waiting.stopped =
     { $quantity ->
-       *[other] 이번에는 운동 { $count }개에 적힌 글을 읽지 않았습니다. 다시 가져올 때 읽습니다.
+       *[other] 이번에는 운동 { $count }회에 적힌 글을 읽지 않았습니다. 다시 가져올 때 읽습니다.
     }
 
 journal.window.stored.body.summary.strava.names.waiting.window =
     { $quantity ->
-       *[other] 이번에는 운동 { $count }개에 적힌 글을 읽지 않았습니다. 처리 시간대에 가져올 때 읽습니다.
+       *[other] 이번에는 운동 { $count }회에 적힌 글을 읽지 않았습니다. 처리 시간대에 가져올 때 읽습니다.
     }
 
 journal.window.stored.body.summary.strava.records.no.facet =
     { $quantity ->
-       *[other] 운동 { $count }개에는 패싯이 없어 활동 화면에 표시되지 않습니다.
+       *[other] 운동 { $count }회에는 패싯이 없어 활동 화면에 표시되지 않습니다.
     }
 
 journal.window.stored.body.summary.strava.records.refused = 이번에는 활동 화면에 표시하지 못한 운동이 있습니다. 다시 가져오면 한 번 더 시도합니다.
 
 journal.window.stored.body.summary.strava.records.written =
     { $quantity ->
-       *[other] 운동 { $count }개가 활동 화면의 해당 날짜에 새로 표시됩니다.
+       *[other] 운동 { $count }회가 활동 화면의 해당 날짜에 새로 표시됩니다.
     }
 
 journal.window.stored.body.summary.strava.replaced =
     { $quantity ->
-       *[other] 내 저널의 이전 버전이 잘못된 시각에 두었던 운동 { $count }개를 올바른 시각에 다시 배치했습니다.
+       *[other] 내 저널의 이전 버전이 잘못된 시각에 두었던 운동 { $count }회를 올바른 시각에 다시 배치했습니다.
     }
 
 journal.window.stored.body.summary.strava.section.activities = ## 활동
@@ -3337,7 +3337,7 @@ journal.window.stored.body.summary.strava.section.people.and.gear = ## 사람과
 
 journal.window.stored.body.summary.strava.updated.only =
     { $quantity ->
-       *[other] 새 운동은 없으며, 마지막 가져오기 이후 변경된 운동 { $updated }개를 최신 상태로 업데이트했습니다.
+       *[other] 새 운동은 없으며, 마지막 가져오기 이후 변경된 운동 { $updated }회를 최신 상태로 업데이트했습니다.
     }
 
 journal.window.stored.body.summary.took.facet =
@@ -3582,7 +3582,7 @@ journal.window.stored.evernote.tags = 태그: { $tags }
 
 journal.window.stored.evernote.task.due = { $title }, 기한: { $due }
 
-journal.window.stored.evernote.url = url: { $url }
+journal.window.stored.evernote.url = URL: { $url }
 
 journal.window.stored.image.caption = **캡션:**
 
@@ -3661,13 +3661,13 @@ journal.window.system.health.backlog.verdict.mixed =
     { $stuck_quantity ->
        *[other]
             { $pending_quantity ->
-               *[other] { $stuck_days }일은 확인이 필요합니다. 다른 { $pending_days }일은 아직 밀린 작업을 처리 중입니다.
+               *[other] 확인이 필요한 날짜가 { $stuck_days }일 있습니다. 아직 밀린 작업을 처리 중인 날짜가 { $pending_days }일 더 있습니다.
             }
     }
 
 journal.window.system.health.backlog.verdict.pending =
     { $quantity ->
-       *[other] { $count }일의 밀린 작업을 아직 처리 중입니다.
+       *[other] 밀린 작업을 아직 처리 중인 날짜가 { $count }일 있습니다.
     }
 
 journal.window.system.health.backlog.verdict.stale.day =
@@ -3684,7 +3684,7 @@ journal.window.system.health.backlog.verdict.stale.unknown = 마지막 상태 �
 
 journal.window.system.health.backlog.verdict.stuck =
     { $quantity ->
-       *[other] 확인이 필요한 { $count }일을 제외하면 밀린 항목이 없습니다.
+       *[other] 확인이 필요한 날짜 { $count }일을 제외하면 밀린 항목이 없습니다.
     }
 
 journal.window.system.health.backlog.verdict.unclear.now = 지금 내 저널에 밀린 항목이 있는지 분명하지 않습니다.
@@ -3720,7 +3720,7 @@ journal.window.system.health.index.repeated.rebuild = 이번 주에 검색을 �
 
 journal.window.system.health.index.retained.count =
     { $quantity ->
-       *[other] 더 이상 내 저널에 없는 항목 { $count }개가 아직 검색에 표시됩니다.
+       *[other] 더 이상 내 저널에 없는 항목 { $count }개가 여전히 검색에 표시됩니다.
     }
 
 journal.window.system.health.index.unreadable = 지금은 검색이 색인을 읽을 수 없습니다.
