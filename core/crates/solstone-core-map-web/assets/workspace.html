@@ -1084,7 +1084,7 @@ button.map-month-row:hover { background: var(--cream); }
       const locale = window.JournalI18n && window.JournalI18n.formatLocale;
       formatted = new Date(2000, 0, 1, h, m).toLocaleString(locale, { hour: "numeric", minute: "2-digit" });
     }
-    if (window.JournalI18n?.locale === "ko") return String(formatted).replace(/^(오전|오후)\s+/, "$1\u00a0");
+    if (window.JournalI18n?.locale === "ko") return String(formatted).replace(/^(오전|오후|AM|PM)\s+/, "$1\u00a0");
     return String(formatted).replace(/\s+([APap]\.?[Mm]\.?)/g, "\u00a0$1");
   }
 
