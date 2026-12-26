@@ -55,6 +55,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on the imports view, if you tried to choose a file for Apple Health or Strava as soon as the steps opened, nothing happened. now you can choose one right away.
 - on the memories view, more of an entry's tabs, such as activity and topics, are now in your language. before, they were in English.
 - on the items view, if the list can't be loaded when you open the view, the words you filtered by now stay on the page, so you can change or clear them. "show details" says what went wrong, when that's known. before, only "try again" was left.
+- on the memories view on a phone, the button with the entry count now shows "all sources" in full. before, it could be cut short.
+- when you close an item, an entry, an activity or an experience, a link you'd just chosen there no longer opens its page afterwards. before, if the page was slow, it still opened after you'd closed what you were looking at.
 
 ## [2.0.122] - 2026-12-26
 
